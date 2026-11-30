@@ -1,17 +1,14 @@
 import { Badge, Card, Group, Stack, Text, Title } from '@mantine/core'
-import { IconArrowLeft } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
-import { ButtonLink } from '../components/RouterLink.tsx'
 import { BlockSkeleton } from '../components/Skeletons.tsx'
 import { TableActions } from '../components/TableActions.tsx'
 import { staffWorkspacesGetOptions } from '../generated/staffee/@tanstack/react-query.gen.ts'
 import type { StaffAbuse, StaffSuspension } from '../generated/staffee/types.gen.ts'
 import { Route as consoleWorkspaceRoute } from '../routes/console/_authed/_enterprise/workspaces.$workspaceId.tsx'
-import { Route as consoleWorkspacesRoute } from '../routes/console/_authed/_enterprise/workspaces.index.tsx'
 import { AuditLogCard } from './AuditLogCard.tsx'
 import { DeliverabilityCard } from './deliverability.tsx'
 import { formatDateTime, formatPercent } from './format.ts'
@@ -134,16 +131,7 @@ function WorkspaceCards({ workspaceId }: { workspaceId: string }) {
 
   return (
     <>
-      <Group justify="space-between">
-        <Title order={1}>{workspace.name}</Title>
-        <ButtonLink
-          to={consoleWorkspacesRoute.to}
-          variant="subtle"
-          leftSection={<IconArrowLeft size={16} />}
-        >
-          {t(($) => $.console.workspace.back)}
-        </ButtonLink>
-      </Group>
+      <Title order={1}>{workspace.name}</Title>
       <Card withBorder>
         <Title order={4} mb="sm">
           {t(($) => $.console.workspace.detailsTitle)}

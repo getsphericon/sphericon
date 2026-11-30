@@ -7,7 +7,6 @@ import { useTranslation } from 'react-i18next'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { TableActions } from '../../../components/TableActions.tsx'
-import { RouteFilterReset } from '../../../components/TableFilters.tsx'
 import type { SiteAnalyticsRange } from '../../../generated/site/types.gen.ts'
 import { zSiteAnalyticsRange } from '../../../generated/site/zod.gen.ts'
 import { useAnalyticsRange } from '../../../hooks/useAnalyticsRange.ts'
@@ -16,7 +15,8 @@ import { Route as analyticsRoute } from '../../../routes/workspaces/$workspaceId
 interface ReportBoundaryProps {
   // The failure title; every report shares one unless it names its own.
   errorTitle?: string
-  queryKeyFor: (options: {
+  // A report that is a table passes its query key, for the Actions menu and its Refresh.
+  tableQueryKeyFor?: (options: {
     path: { workspaceId: string }
     query: { range: SiteAnalyticsRange }
   }) => QueryKey
@@ -25,13 +25,13 @@ interface ReportBoundaryProps {
 
 // ReportBoundary owns the load states of an analytics report: a block skeleton while its query
 // loads and the failure alert after. It starts over when the section's window changes, so a window
-// that failed does not stay on screen.
-export function ReportBoundary({ errorTitle, children, queryKeyFor }: ReportBoundaryProps) {
+// that failed does not stay on screen. Its window is its one filter and shows its own value, so it
+// has no filter reset; only a report that is a table has the Actions menu (docs/standards/ui.md).
+export function ReportBoundary({ errorTitle, tableQueryKeyFor, children }: ReportBoundaryProps) {
   const { t } = useTranslation()
   const range = useAnalyticsRange()
   const { workspaceId } = analyticsRoute.useParams()
   const navigate = useNavigate()
-  const queryKey = queryKeyFor({ path: { workspaceId }, query: { range } })
   return (
     <>
       <Group gap="xs" justify="space-between">
@@ -52,10 +52,9 @@ export function ReportBoundary({ errorTitle, children, queryKeyFor }: ReportBoun
             label: t(($) => $.analytics.range[r]),
           }))}
         />
-        <Group ml="auto" gap="xs" wrap="nowrap">
-          <RouteFilterReset />
-          <TableActions queryKey={queryKey} />
-        </Group>
+        {tableQueryKeyFor ? (
+          <TableActions queryKey={tableQueryKeyFor({ path: { workspaceId }, query: { range } })} />
+        ) : null}
       </Group>
 
       <QueryBoundary

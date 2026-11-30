@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { ArchiveViewControl } from '../../components/ArchiveViewControl.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
+import { AddButtonLink } from '../../components/PageHeader.tsx'
 import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { useTableSearch } from '../../components/useTableSearch.tsx'
@@ -77,10 +78,12 @@ export function SegmentsListPage() {
         collection={t(($) => $.nav.segments)}
         pageHeader={{
           ...textFilter.header,
-          actions: (
-            <ButtonLink to={segmentsCreateRoute.to} params={{ workspaceId }}>
-              {t(($) => $.segments.addSegment)}
-            </ButtonLink>
+          add: (
+            <AddButtonLink
+              label={t(($) => $.segments.addSegment)}
+              to={segmentsCreateRoute.to}
+              params={{ workspaceId }}
+            />
           ),
           view: (
             <ArchiveViewControl

@@ -8,9 +8,7 @@ import {
   Modal,
   Select,
   Stack,
-  Text,
   TextInput,
-  Title,
 } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useDisclosure } from '@mantine/hooks'
@@ -20,6 +18,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CopyTextButton } from '../../components/CopyTextButton.tsx'
+import { AddButton, PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ScopesBadge } from '../../components/ScopesBadge.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
@@ -164,15 +163,16 @@ export function PersonalTokensSection({ workspace }: { workspace: SiteWorkspaceR
 
   return (
     <Box>
-      <Group justify="space-between" mb="xs">
-        <Title order={4}>{t(($) => $.settings.personalTokens.title)}</Title>
-        <Button onClick={openCreate}>{t(($) => $.settings.personalTokens.create)}</Button>
-      </Group>
-      <Text c="dimmed" size="sm" mb="sm">
-        {can(workspace, 'members:manage')
-          ? t(($) => $.settings.personalTokens.descriptionManager)
-          : t(($) => $.settings.personalTokens.description)}
-      </Text>
+      <PageHeader
+        order={4}
+        title={t(($) => $.settings.personalTokens.title)}
+        add={<AddButton label={t(($) => $.settings.personalTokens.add)} onClick={openCreate} />}
+        description={
+          can(workspace, 'members:manage')
+            ? t(($) => $.settings.personalTokens.descriptionManager)
+            : t(($) => $.settings.personalTokens.description)
+        }
+      />
       <Stack>
         <TableActions
           queryKey={sitePersonalTokensListOptions({ path: { workspaceId } }).queryKey}

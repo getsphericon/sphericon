@@ -63,7 +63,7 @@ test('SMS setup offers the SMS provider', async () => {
     handleSiteWorkspacesList({ body: [workspace({ permissions: ['integrations:manage'] })] }),
   )
   const { screen } = await renderWithRouter(<SmsSettingsPage />, smsMount)
-  await screen.getByRole('button', { name: 'Connect provider' }).click()
+  await screen.getByRole('button', { name: 'Add integration' }).click()
   const dialog = screen.getByRole('dialog')
   await expect.element(dialog.getByRole('button', { name: /Twilio/ })).toBeVisible()
   await expect.element(dialog.getByRole('button', { name: 'SMTP' })).not.toBeInTheDocument()

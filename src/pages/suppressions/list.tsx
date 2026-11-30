@@ -10,7 +10,6 @@ import {
   Switch,
   Text,
   TextInput,
-  Title,
 } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useDisclosure } from '@mantine/hooks'
@@ -22,6 +21,7 @@ import { useTranslation } from 'react-i18next'
 
 import { CenteredEmptyState } from '../../components/CenteredEmptyState.tsx'
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
+import { AddButton, PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
@@ -155,7 +155,7 @@ function SuppressionsTable({
           {!search && canManage ? (
             <EmptyState.Actions>
               <Button variant="default" onClick={onCreate}>
-                {t(($) => $.suppressions.create)}
+                {t(($) => $.suppressions.addSuppression)}
               </Button>
             </EmptyState.Actions>
           ) : null}
@@ -302,10 +302,14 @@ export function SuppressionsListPage() {
 
   return (
     <Stack flex={1}>
-      <Group justify="space-between" mb="md">
-        <Title order={1}>{t(($) => $.suppressions.title)}</Title>
-        {canManage ? <Button onClick={openCreate}>{t(($) => $.suppressions.create)}</Button> : null}
-      </Group>
+      <PageHeader
+        title={t(($) => $.suppressions.title)}
+        add={
+          canManage ? (
+            <AddButton label={t(($) => $.suppressions.addSuppression)} onClick={openCreate} />
+          ) : null
+        }
+      />
 
       <Group justify="space-between">
         <Group gap="xs">

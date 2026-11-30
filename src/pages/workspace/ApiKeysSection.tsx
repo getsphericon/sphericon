@@ -10,7 +10,6 @@ import {
   Modal,
   Stack,
   TextInput,
-  Title,
 } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useDisclosure } from '@mantine/hooks'
@@ -20,6 +19,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CopyTextButton } from '../../components/CopyTextButton.tsx'
+import { AddButton, PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { ScopesBadge } from '../../components/ScopesBadge.tsx'
@@ -173,12 +173,15 @@ export function ApiKeysSection({
 
   return (
     <Box>
-      <Group justify="space-between" mb="sm">
-        <Title order={4}>{t(($) => $.settings.apiKeysTitle)}</Title>
-        {canManage ? (
-          <Button onClick={openCreate}>{t(($) => $.settings.tokens.create)}</Button>
-        ) : null}
-      </Group>
+      <PageHeader
+        order={4}
+        title={t(($) => $.settings.apiKeysTitle)}
+        add={
+          canManage ? (
+            <AddButton label={t(($) => $.settings.tokens.add)} onClick={openCreate} />
+          ) : null
+        }
+      />
 
       <Stack>
         <TableActions queryKey={siteTokensListOptions({ path: { workspaceId } }).queryKey} />

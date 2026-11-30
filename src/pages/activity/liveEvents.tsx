@@ -1,4 +1,4 @@
-import { Button, Code, Group, Stack, Switch, Text, Title } from '@mantine/core'
+import { Button, Code, Group, Stack, Switch, Text } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
 import { DataTable } from 'mantine-datatable'
 import { useState } from 'react'
@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
 import { CenteredEmptyState } from '../../components/CenteredEmptyState.tsx'
 import { FilterTextInput, FilterSelect } from '../../components/FilterInputs.tsx'
+import { PageHeader } from '../../components/PageHeader.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { siteLiveEventsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteTrackingAttempt } from '../../generated/site/types.gen.ts'
@@ -33,9 +34,7 @@ export function LiveEventsPage() {
   )
   return (
     <Stack flex={1}>
-      <Title order={1} mb="md">
-        {t(($) => $.liveEvents.title)}
-      </Title>
+      <PageHeader title={t(($) => $.liveEvents.title)} />
       <Group gap="xs">
         <FilterSelect
           placeholder={t(($) => $.liveEvents.source)}

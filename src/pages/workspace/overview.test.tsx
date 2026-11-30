@@ -587,10 +587,10 @@ test('a new Workspace sees what to do and no wall of zeros', async () => {
   await expect.element(screen.getByText(/Nothing has gone out yet/)).toBeInTheDocument()
   await expect.element(screen.getByText('Nothing is sending or scheduled.')).not.toBeInTheDocument()
   await expect
-    .element(screen.getByRole('link', { name: 'New broadcast' }))
+    .element(screen.getByRole('link', { name: 'Add broadcast' }))
     .toHaveAttribute('href', '/workspaces/TestWs01/broadcasts/new')
   await expect
-    .element(screen.getByRole('link', { name: 'Create automation' }))
+    .element(screen.getByRole('link', { name: 'Add automation' }))
     .toHaveAttribute('href', '/workspaces/TestWs01/automations')
   await expect.element(screen.getByText('Last 30 days')).not.toBeInTheDocument()
   await expect.element(screen.getByText('Sending', { exact: true })).not.toBeInTheDocument()

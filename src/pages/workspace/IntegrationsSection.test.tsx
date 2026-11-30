@@ -58,7 +58,7 @@ type Screen = Awaited<ReturnType<typeof render>>
 // Connects a `kind` of provider: opens the Connect provider dialog on it, lets `fill` type into
 // it, and sends it. The dialog is returned for what the test checks after.
 async function connect(screen: Screen, kind: string, fill?: (dialog: Locator) => Promise<void>) {
-  await screen.getByRole('button', { name: 'Connect provider' }).click()
+  await screen.getByRole('button', { name: 'Add integration' }).click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByRole('button', { name: kind }).click()
   await fill?.(dialog)
@@ -628,7 +628,7 @@ test('a member without integrations:manage reads the providers but does not chan
 
   await expect.element(screen.getByText('Primary SMTP')).toBeInTheDocument()
   await expect
-    .element(screen.getByRole('button', { name: 'Connect provider' }))
+    .element(screen.getByRole('button', { name: 'Add integration' }))
     .not.toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Delete' })).not.toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'More actions' }).elements()).toHaveLength(0)

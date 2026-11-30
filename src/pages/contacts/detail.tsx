@@ -12,7 +12,7 @@ import {
   Text,
   Title,
 } from '@mantine/core'
-import { IconChevronDown, IconChevronLeft } from '@tabler/icons-react'
+import { IconChevronDown } from '@tabler/icons-react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { DataTable } from 'mantine-datatable'
@@ -26,7 +26,7 @@ import { EventSummary } from '../../components/EventSummary.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { RemoteAvatar } from '../../components/RemoteAvatar.tsx'
-import { AnchorLink, ButtonLink } from '../../components/RouterLink.tsx'
+import { ButtonLink } from '../../components/RouterLink.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import { TableActions } from '../../components/TableActions.tsx'
 import { RouteFilterReset } from '../../components/TableFilters.tsx'
@@ -430,12 +430,6 @@ function ContactDetail({ workspaceId, contactId, activeTab, children }: ContactF
   const fullName = contactFullName(contact)
   return (
     <Stack>
-      <AnchorLink w="fit-content" size="sm" to={contactsRoute.to} params={{ workspaceId }}>
-        <Group gap={2}>
-          <IconChevronLeft size={16} aria-hidden />
-          {t(($) => $.nav.contacts)}
-        </Group>
-      </AnchorLink>
       <Flex
         direction={{ base: 'column', sm: 'row' }}
         gap="md"

@@ -23,7 +23,6 @@ import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
 import { Route as rulesDetailRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/index.tsx'
-import { Route as rulesRoute } from '../../routes/workspaces/$workspaceId/rules/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { ruleDraftActions } from './draftActions.ts'
 import { usePublishReview } from './usePublishReview.tsx'
@@ -143,9 +142,6 @@ function RuleDetail() {
               </ButtonLink>
             </>
           )}
-          <ButtonLink variant="subtle" to={rulesRoute.to} params={{ workspaceId }}>
-            {t(($) => $.actions.back)}
-          </ButtonLink>
         </Group>
       </Group>
 

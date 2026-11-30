@@ -1,10 +1,7 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 
 import { OpensByHourChart } from '../../../components/openFigure/OpenFigureChart.tsx'
-import {
-  siteAnalyticsOpensByHourOptions,
-  siteAnalyticsOpensByHourQueryKey,
-} from '../../../generated/site/@tanstack/react-query.gen.ts'
+import { siteAnalyticsOpensByHourOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import { useAnalyticsRange } from '../../../hooks/useAnalyticsRange.ts'
 import { Route as opensByHourRoute } from '../../../routes/workspaces/$workspaceId/analytics/opens-by-hour.tsx'
 import { ReportBoundary } from './ReportBoundary.tsx'
@@ -13,7 +10,7 @@ import { ReportBoundary } from './ReportBoundary.tsx'
 // Workspace time zone, for the section's window.
 export function OpensByHourPage() {
   return (
-    <ReportBoundary queryKeyFor={siteAnalyticsOpensByHourQueryKey}>
+    <ReportBoundary>
       <OpensByHourReport />
     </ReportBoundary>
   )

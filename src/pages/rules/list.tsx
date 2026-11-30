@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { EventActionNames } from '../../components/EventActionName.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
+import { AddButtonLink } from '../../components/PageHeader.tsx'
 import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { useTableSearch } from '../../components/useTableSearch.tsx'
@@ -79,10 +80,12 @@ export function RulesListPage() {
         collection={t(($) => $.nav.rules)}
         pageHeader={{
           ...textFilter.header,
-          actions: (
-            <ButtonLink to={rulesCreateRoute.to} params={{ workspaceId }}>
-              {t(($) => $.rules.addRule)}
-            </ButtonLink>
+          add: (
+            <AddButtonLink
+              label={t(($) => $.rules.addRule)}
+              to={rulesCreateRoute.to}
+              params={{ workspaceId }}
+            />
           ),
         }}
         empty={

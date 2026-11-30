@@ -1,4 +1,4 @@
-import { Button, EmptyState, Badge, Group, Stack, Switch, Title, Tooltip } from '@mantine/core'
+import { Button, EmptyState, Badge, Group, Stack, Switch, Tooltip } from '@mantine/core'
 import { IconUser } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { DataTable } from 'mantine-datatable'
@@ -11,6 +11,7 @@ import { EventActionOption } from '../../components/EventActionName.tsx'
 import { DetailedEventRowDetails } from '../../components/EventRowDetails.tsx'
 import { EventSummary } from '../../components/EventSummary.tsx'
 import { FilterSelect } from '../../components/FilterInputs.tsx'
+import { PageHeader } from '../../components/PageHeader.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
@@ -79,9 +80,7 @@ export function ActivityPage() {
 
   return (
     <Stack flex={1}>
-      <Title order={1} mb="md">
-        {t(($) => $.activity.title)}
-      </Title>
+      <PageHeader title={t(($) => $.activity.title)} />
       <Group gap="xs" wrap="nowrap">
         <Switch
           label={t(($) => $.activity.live)}

@@ -1,4 +1,4 @@
-import { Badge, EmptyState, Group, Menu, Stack, Text, TextInput, Title } from '@mantine/core'
+import { Badge, EmptyState, Group, Menu, Stack, TextInput } from '@mantine/core'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { DataTable } from 'mantine-datatable'
 import type { ReactNode } from 'react'
@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CenteredEmptyState } from '../../components/CenteredEmptyState.tsx'
+import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
@@ -38,8 +39,10 @@ export function CustomFieldsListPage() {
 
   return (
     <Stack flex={1}>
-      <Title order={1}>{t(($) => $.nav.customFields)}</Title>
-      <Text c="dimmed">{t(($) => $.customFields.hint)}</Text>
+      <PageHeader
+        title={t(($) => $.nav.customFields)}
+        description={t(($) => $.customFields.hint)}
+      />
 
       <Group gap="xs">
         {textFilter.header.search}

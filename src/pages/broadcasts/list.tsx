@@ -7,6 +7,7 @@ import { ArchiveViewControl } from '../../components/ArchiveViewControl.tsx'
 import { FilterSelect } from '../../components/FilterInputs.tsx'
 import { OpenFigure } from '../../components/openFigure/OpenFigure.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
+import { AddButtonLink } from '../../components/PageHeader.tsx'
 import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { ActiveTableFilters } from '../../components/TableFilters.tsx'
@@ -129,10 +130,12 @@ export function BroadcastsListPage() {
         loadErrorTitle={t(($) => $.alerts.broadcastLoadErrorTitle)}
         collection={t(($) => $.nav.broadcasts)}
         pageHeader={{
-          actions: (
-            <ButtonLink to={broadcastsCreateRoute.to} params={{ workspaceId }}>
-              {t(($) => $.broadcasts.addBroadcast)}
-            </ButtonLink>
+          add: (
+            <AddButtonLink
+              label={t(($) => $.broadcasts.addBroadcast)}
+              to={broadcastsCreateRoute.to}
+              params={{ workspaceId }}
+            />
           ),
           view: (
             <ArchiveViewControl
