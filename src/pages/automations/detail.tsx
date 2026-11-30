@@ -3,6 +3,7 @@ import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
+import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { DraftControls } from '../../components/DraftControls.tsx'
 import { EventActionBadge } from '../../components/EventActionName.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
@@ -15,14 +16,13 @@ import {
   siteEnrollmentsListOptions,
   siteIntegrationsGetOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { AutomationVersion, EnrollmentResource } from '../../generated/site/types.gen.ts'
+import type { AutomationVersion } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
 import { Route as automationsDetailRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/index.tsx'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
 import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
-import type { FieldColumn } from '../../utils/tableColumns.ts'
 import { AutomationReport } from './AutomationReport.tsx'
 import { AutomationStatusBadge } from './AutomationStatusBadge.tsx'
 import { automationDraftActions } from './draftActions.ts'
@@ -224,7 +224,12 @@ function AutomationDetail() {
           {
             accessor: 'contactId',
             title: t(($) => $.automations.failedEnrollmentContact),
-          } satisfies FieldColumn<EnrollmentResource>,
+            render: (record) => (
+              <ContactProfileLink workspaceId={workspaceId} contactId={record.contactId}>
+                {record.contactId}
+              </ContactProfileLink>
+            ),
+          },
           {
             accessor: 'status',
             title: t(($) => $.automations.statusLabel),

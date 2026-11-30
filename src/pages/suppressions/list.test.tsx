@@ -42,6 +42,7 @@ function suppression(over: Partial<SiteSuppressionResource> = {}): SiteSuppressi
     reason: 'bounce',
     ...TIMESTAMPS,
     liftedAt: null,
+    contactId: null,
     ...over,
   }
 }
@@ -54,17 +55,25 @@ const list = (items: SiteSuppressionResource[], totalItems = items.length) =>
 test('lists suppressed addresses with their reason', async () => {
   worker.use(
     list([
-      suppression(),
+      suppression({ contactId: testId(7) }),
       suppression({ id: testId(2), destination: 'angry@example.com', reason: 'complaint' }),
       suppression({ id: testId(3), destination: 'manual@example.com', reason: 'manual' }),
     ]),
   )
-  const { screen } = await renderWithRouter(<SuppressionsListPage />, LIST_ROUTE)
+  const { screen, router } = await renderWithRouter(<SuppressionsListPage />, LIST_ROUTE)
 
-  await expect.element(screen.getByText('bounced@example.com')).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('link', { name: 'bounced@example.com' }))
+    .toHaveAttribute('href', `/workspaces/TestWs01/contacts/${testId(7)}`)
+  expect(screen.getByRole('link', { name: 'manual@example.com' }).query()).toBeNull()
   await expect.element(screen.getByText('Bounced', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Complaint', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('Manual', { exact: true })).toBeInTheDocument()
+  await screen.getByText('Manual', { exact: true }).click()
+  expect(router.state.location.pathname).toBe('/workspaces/TestWs01/suppressions')
+  await screen.getByText('Bounced', { exact: true }).click()
+  await expect
+    .poll(() => router.state.location.pathname)
+    .toBe(`/workspaces/TestWs01/contacts/${testId(7)}`)
 })
 
 test('a number erased with its Contact shows as an erased number, never as its hash', async () => {
@@ -147,7 +156,7 @@ test('adds an SMS suppression by the phone number', async () => {
 test('lifts a suppression after confirmation', async () => {
   let deleted = false
   worker.use(
-    list([suppression()]),
+    list([suppression({ contactId: testId(7) })]),
     handleSiteSuppressionsDelete(() => {
       deleted = true
       return new HttpResponse(null, { status: 204 })

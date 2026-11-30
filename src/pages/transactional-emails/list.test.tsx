@@ -18,7 +18,7 @@ const SENT = {
   destination: 'alice@example.com',
   status: 'sent' as const,
   captured: false,
-  contactId: null,
+  contactId: testId(4),
   error: null,
   createdAt: '2026-03-04T10:15:00Z',
 }
@@ -40,7 +40,9 @@ test('lists transactional emails with status, error and sent time', async () => 
   const { screen } = await renderWithRouter(<TransactionalEmailsListPage />, LIST_ROUTE)
 
   await expect.element(screen.getByText('Transactional emails')).toBeInTheDocument()
-  await expect.element(screen.getByText('alice@example.com')).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('link', { name: 'alice@example.com' }))
+    .toHaveAttribute('href', `/workspaces/TestWs01/contacts/${testId(4)}`)
   await expect.element(screen.getByText('bob@example.com')).toBeInTheDocument()
   await expect.element(screen.getByText('Sent', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Failed', { exact: true })).toBeInTheDocument()

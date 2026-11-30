@@ -7,6 +7,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ContactCsvExportModal } from '../../components/ContactCsvExportModal.tsx'
+import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { CountryFlag } from '../../components/CountryFlag.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
@@ -234,7 +235,9 @@ export function ContactsListPage() {
                   <Stack gap={0}>
                     <Group gap={6} wrap="nowrap">
                       <Text size="sm" fw={500}>
-                        {fullName || identifier}
+                        <ContactProfileLink workspaceId={workspaceId} contactId={record.id}>
+                          {fullName || identifier || record.id}
+                        </ContactProfileLink>
                       </Text>
                       {record.country ? <CountryFlag code={record.country} /> : null}
                     </Group>

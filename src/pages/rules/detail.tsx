@@ -2,6 +2,7 @@ import { Badge, Button, Group, Stack, Text, Title } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { DetailsBadge } from '../../components/DetailsBadge.tsx'
 import { DraftControls } from '../../components/DraftControls.tsx'
 import { EventActionBadge, EventActionName } from '../../components/EventActionName.tsx'
@@ -20,7 +21,6 @@ import { RuleActionStatus } from '../../generated/site/types.gen.ts'
 import type { RuleVersion } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
-import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
 import { Route as rulesDetailRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/index.tsx'
 import { Route as rulesRoute } from '../../routes/workspaces/$workspaceId/rules/index.tsx'
@@ -175,14 +175,9 @@ function RuleDetail() {
             accessor: 'contactId',
             title: t(($) => $.rules.firingContact),
             render: (record) => (
-              <ButtonLink
-                variant="subtle"
-                size="compact-sm"
-                to={contactsDetailRoute.to}
-                params={{ workspaceId, contactId: record.contactId }}
-              >
+              <ContactProfileLink workspaceId={workspaceId} contactId={record.contactId}>
                 {record.contactId}
-              </ButtonLink>
+              </ContactProfileLink>
             ),
           },
           {

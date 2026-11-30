@@ -5336,6 +5336,7 @@ export const zSiteSuppressionResource = z.object({
   id: zEntityId,
   channel: zSuppressionChannel,
   destination: z.string(),
+  contactId: zEntityId.nullable(),
   reason: zSuppressionReason,
   liftedAt: zTimestamp.nullable(),
   createdAt: zTimestamp,

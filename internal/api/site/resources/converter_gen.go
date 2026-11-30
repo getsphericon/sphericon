@@ -3699,6 +3699,7 @@ func (c *ConverterImpl) SuppressionToResource(source *ent.Suppression) site.Site
 		siteapiSiteSuppressionResource.ID = site.EntityId((*source).ID)
 		siteapiSiteSuppressionResource.Channel = c.SuppressionChannelToResource((*source).Channel)
 		siteapiSiteSuppressionResource.Destination = (*source).Destination
+		siteapiSiteSuppressionResource.ContactId = nilEntityID((*source).ContactID)
 		siteapiSiteSuppressionResource.Reason = c.SuppressionReasonToResource((*source).Reason)
 		siteapiSiteSuppressionResource.LiftedAt = nilTimestamp((*source).LiftedAt)
 		siteapiSiteSuppressionResource.CreatedAt = timestamp((*source).CreatedAt)
