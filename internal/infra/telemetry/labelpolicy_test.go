@@ -124,19 +124,18 @@ func runJob(t *testing.T, env *testhelper.TestEnv, cfg *config.Config, srvAddr, 
 	require.Eventually(t, func() bool { return len(mail.To(contactEmail)) > 0 }, 10*time.Second, 50*time.Millisecond)
 	require.Eventually(t, func() bool { return exposes(t, srvAddr, "river_") }, 10*time.Second, 50*time.Millisecond)
 
-	// A domain event's job, which carries the event's Workspace and Contact address in its args. A
-	// soft bounce is one the suppression consumer turns down without a write, so nothing commits to
-	// this process's database.
+	// A domain event's job, which carries the event's Workspace and Contact address in its args. No enabled
+	// endpoint in Acme subscribes to bounces, so the fan-out sends no delivery.
 	data, err := json.Marshal(&events.EmailDelivery{
 		Action: systemevent.EmailBounced, WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID,
 		Email: contactEmail, BounceKind: systemevent.BounceKindSoft,
 	})
 	require.NoError(t, err)
-	_, err = admin.Insert(ctx, jobs.SuppressEventArgs{
+	_, err = admin.Insert(ctx, jobs.WebhookEventArgs{
 		ID: "01JLABELPOLICY", Name: systemevent.EmailBounced, Version: 1, WorkspaceID: fixtures.AcmeID, Data: data,
 	}, nil)
 	require.NoError(t, err)
-	worked := `kind="` + jobs.SuppressEventArgs{}.Kind() + `"`
+	worked := `kind="` + jobs.WebhookEventArgs{}.Kind() + `"`
 	require.Eventually(t, func() bool { return exposes(t, srvAddr, worked) }, 10*time.Second, 50*time.Millisecond, "the event job was worked")
 	// The fetch metrics come from otelriver's hook, which only a plugin installs.
 	require.Eventually(t, func() bool { return exposes(t, srvAddr, "river_job_get_available") }, 10*time.Second, 50*time.Millisecond)

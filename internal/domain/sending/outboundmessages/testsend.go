@@ -2,8 +2,10 @@ package outboundmessages
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/testsendreceipts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 
@@ -204,7 +206,11 @@ func (m *Module) SendTest(ctx context.Context, s *ent.Scoped, req TestRequest) (
 		return failedContent(err)
 	}
 	msg.DKIMKey = g.as.key
-	res, err := sendTestMessage(ctx, adapter.sender, msg, g.as.address, g.as.name, to)
+	if route.Integration != nil && route.Integration.Preset != nil {
+		msg.TestSendPreset = *route.Integration.Preset
+	}
+	msg.From, msg.FromName, msg.To = g.as.address, g.as.name, to
+	res, err := m.sendTestMessage(ctx, s, route, adapter.sender, msg)
 	res.Captured = res.Outcome == Sent && g.captured()
 	return res, err
 }
@@ -245,16 +251,31 @@ func (m *Module) renderTest(ctx context.Context, s *ent.Scoped, ws *ent.Workspac
 }
 
 // sendTestMessage sends a rendered Test message from the address from and reports it Sent. No
-// Outbound message is recorded, and the message carries no Origin: it is a Test send's.
-func sendTestMessage(ctx context.Context, sender messaging.EmailSender, msg messaging.EmailMessage, from, name, to string) (Result, error) {
-	msg.From, msg.FromName, msg.To = from, name, to
-	if _, err := sendEmail(ctx, sender, msg); err != nil {
+// Outbound message is recorded. Its Test origin is echoed by providers in callbacks.
+func (m *Module) sendTestMessage(ctx context.Context, s *ent.Scoped, route Route, sender messaging.EmailSender, msg messaging.EmailMessage) (Result, error) {
+	msg.Origin = &messaging.Origin{Surface: messaging.SurfaceTest}
+	var pending *ent.TestSendReceipt
+	if route.DeliversOutside && route.Integration != nil {
+		row, err := s.TestSendReceipt().Create().SetIntegrationID(route.Integration.ID).
+			SetDestinationDigest(testsendreceipts.Destination(s.WorkspaceID(), msg.To)).SetCreatedAt(m.now()).Save(ctx)
+		if err != nil {
+			return Result{}, err
+		}
+		pending = row
+	}
+	receipt, err := sendEmail(ctx, sender, msg)
+	if pending != nil {
+		if finishErr := finishTestSend(ctx, s, pending.ID, receipt.MessageID, err == nil); finishErr != nil {
+			return Result{}, errors.Join(err, finishErr)
+		}
+	}
+	if err != nil {
 		if reason := heldBy(err); reason != "" {
 			return Result{Outcome: Held, Hold: reason}, nil
 		}
-		return Result{}, fmt.Errorf("outbound: test send to %s: %w", to, err)
+		return Result{}, fmt.Errorf("outbound: test send to %s: %w", msg.To, err)
 	}
-	return Result{Outcome: Sent, From: from}, nil
+	return Result{Outcome: Sent, From: msg.From}, nil
 }
 
 // askingUser is the User a Test send is asked for by: the scope's actor when it is a User. Any other
@@ -302,5 +323,6 @@ func (m *Module) sendTestFromSystem(ctx context.Context, s *ent.Scoped, ws *ent.
 		}
 	}
 	msg.Unsigned = true
-	return sendTestMessage(ctx, m.system, msg, from, name, to)
+	msg.From, msg.FromName, msg.To = from, name, to
+	return m.sendTestMessage(ctx, s, Route{}, m.system, msg)
 }

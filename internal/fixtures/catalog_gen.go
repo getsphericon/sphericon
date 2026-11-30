@@ -3413,6 +3413,8 @@ const (
 	OutboundMessageGlobexUsageDestination = "usage@globex.test"
 	// OutboundMessageGlobexUsageID is from fixtures/outbound_messages.
 	OutboundMessageGlobexUsageID = 901
+	// OutboundMessageMailgunAliceDestination is from fixtures/outbound_messages.
+	OutboundMessageMailgunAliceDestination = "alice@example.com"
 	// OutboundMessageMailgunAliceID is from fixtures/outbound_messages.
 	OutboundMessageMailgunAliceID = 812
 	// OutboundMessageMovedOriginDestination is from fixtures/outbound_messages.
@@ -3423,8 +3425,12 @@ const (
 	OutboundMessageParkedClaimDestination = "bob@example.com"
 	// OutboundMessageParkedClaimID is from fixtures/outbound_messages.
 	OutboundMessageParkedClaimID = 5711
+	// OutboundMessagePostmarkAliceDestination is from fixtures/outbound_messages.
+	OutboundMessagePostmarkAliceDestination = "alice@example.com"
 	// OutboundMessagePostmarkAliceID is from fixtures/outbound_messages.
 	OutboundMessagePostmarkAliceID = 811
+	// OutboundMessageSesAliceDestination is from fixtures/outbound_messages.
+	OutboundMessageSesAliceDestination = "alice@example.com"
 	// OutboundMessageSesAliceID is from fixtures/outbound_messages.
 	OutboundMessageSesAliceID = 810
 	// OutboundMessageSkippedDestination is from fixtures/outbound_messages.
@@ -4513,6 +4519,10 @@ const (
 	TemplateWithVariablesName = "Order receipt"
 	// TemplateWithVariablesSubject is from fixtures/email_templates.
 	TemplateWithVariablesSubject = "{{`Hello {{ name }}`}}"
+	// TestSendReceiptAcmeID is from fixtures/test_send_receipts.
+	TestSendReceiptAcmeID = 1
+	// TestSendReceiptGlobexID is from fixtures/test_send_receipts.
+	TestSendReceiptGlobexID = 2
 	// TokenGlobexID is from fixtures/api_tokens.
 	TokenGlobexID = 900
 	// TokenGlobexName is from fixtures/api_tokens.

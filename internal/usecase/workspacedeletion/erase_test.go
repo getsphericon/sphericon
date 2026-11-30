@@ -16,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/hook"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
-	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/trackinghostchange"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
@@ -224,7 +223,7 @@ func feedTail(t *testing.T, env *testhelper.TestEnv, cursor string) (entries []w
 }
 
 // bounceIn publishes a hard bounce of address in the Workspace through the bus, which queues its
-// consumers' jobs (the suppression, the webhooks fan-out) as any producer's publish does.
+// webhooks fan-out as any producer's publish does.
 func bounceIn(t *testing.T, env *testhelper.TestEnv, workspaceID int64, address string) {
 	t.Helper()
 	require.NoError(t, env.Bus.WithinTx(t.Context(), func(_ *ent.Client, pub events.Publisher) error {
@@ -259,17 +258,15 @@ func TestEraseDueRemovesTheWorkspacesJobs(t *testing.T) {
 	}
 	env.EnqueueRunningJob(t, automations.RunStepArgs{WorkspaceID: fixtures.UmbrellaID, RunID: 1})
 	env.EnqueueJob(t, jobs.PruneEventsArgs{})
-	require.Equal(t, []int64{fixtures.UmbrellaID, fixtures.AcmeID}, workspacesOfJobs(t, env, jobs.SuppressEventArgs{}.Kind()), "the publish queued the suppression")
+	require.Equal(t, []int64{fixtures.UmbrellaID, fixtures.AcmeID}, workspacesOfJobs(t, env, jobs.WebhookEventArgs{}.Kind()), "the publish queued the webhooks fan-out")
 
 	runErase(t, env)
 
-	suppress := workspacesOfJobs(t, env, jobs.SuppressEventArgs{}.Kind())
 	fanOuts := workspacesOfJobs(t, env, jobs.WebhookEventArgs{}.Kind())
 	deliveries := workspacesOfJobs(t, env, jobs.DeliverWebhookArgs{}.Kind())
 	sends := workspacesOfJobs(t, env, broadcasts.SendArgs{}.Kind())
 	steps := workspacesOfJobs(t, env, automations.RunStepArgs{}.Kind())
 	prunes := env.JobsOf(t, jobs.PruneEventsArgs{}.Kind())
-	assert.Equal(t, []int64{fixtures.AcmeID}, suppress)
 	assert.Equal(t, []int64{fixtures.AcmeID}, fanOuts)
 	assert.Equal(t, []int64{fixtures.AcmeID}, deliveries, "a discarded delivery goes")
 	assert.Equal(t, []int64{fixtures.AcmeID}, sends, "a scheduled send goes")
@@ -277,35 +274,29 @@ func TestEraseDueRemovesTheWorkspacesJobs(t *testing.T) {
 	assert.Len(t, prunes, 1, "a job of the Instance stays")
 }
 
-// lateBounce is a suppression consumer's job for a hard bounce of address in the Workspace, as the
-// bus queued it before the erase: a job a worker fetched before the purge and runs again after it.
-func lateBounce(t *testing.T, workspaceID int64, address string) jobs.SuppressEventArgs {
+// lateOpen is a webhook fan-out a worker fetched before erasure and runs afterward.
+func lateOpen(t *testing.T, workspaceID int64) jobs.WebhookEventArgs {
 	t.Helper()
-	data, err := json.Marshal(&events.EmailDelivery{
-		Action: systemevent.EmailBounced, WorkspaceID: workspaceID, Email: address, BounceKind: systemevent.BounceKindHard,
+	data, err := json.Marshal(&events.EmailEngagement{
+		Action: systemevent.EmailOpened, WorkspaceID: workspaceID, Email: "late@example.com",
 	})
 	require.NoError(t, err)
-	return jobs.SuppressEventArgs{
-		ID: fmt.Sprintf("late-%d", workspaceID), Name: systemevent.EmailBounced, Version: 1, WorkspaceID: workspaceID, Data: data,
+	return jobs.WebhookEventArgs{
+		ID: fmt.Sprintf("late-%d", workspaceID), Name: systemevent.EmailOpened, Version: 1, WorkspaceID: workspaceID, Data: data,
 	}
 }
 
-// An event consumer writes into its envelope's Workspace without loading a row of it: one that
-// runs after the erase is cancelled before it writes, so nothing lands behind the tombstone,
-// while the same job of a live Workspace still writes.
+// A worker cancels a fan-out after Workspace erasure. The live Workspace's endpoint still gets a delivery.
 func TestAJobOfAnErasedWorkspaceWritesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	deleteUmbrella(t, env, testhelper.DeletionWindow+time.Hour)
 	runErase(t, env)
-	env.EnqueueJob(t, lateBounce(t, fixtures.UmbrellaID, "late@example.com"))
-	env.EnqueueJob(t, lateBounce(t, fixtures.AcmeID, "late@example.com"))
+	env.EnqueueJob(t, lateOpen(t, fixtures.UmbrellaID))
+	env.EnqueueJob(t, lateOpen(t, fixtures.AcmeID))
 
-	env.PerformEnqueuedJobs(t, jobs.SuppressEventArgs{})
+	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{})
 
-	umbrella := rowsOf(t, env, fixtures.UmbrellaID)
-	acme := env.DB.Suppression.Query().Where(suppression.WorkspaceID(fixtures.AcmeID), suppression.Destination("late@example.com")).CountX(t.Context())
-	states := lo.Map(env.JobRowsOf(t, jobs.SuppressEventArgs{}.Kind()), func(j *rivertype.JobRow, _ int) rivertype.JobState { return j.State })
-	assert.Zero(t, umbrella["Suppression"], "nothing is written into the erased Workspace")
-	assert.Equal(t, 1, acme, "the live Workspace's job still writes")
+	states := lo.Map(env.JobRowsOf(t, jobs.WebhookEventArgs{}.Kind()), func(j *rivertype.JobRow, _ int) rivertype.JobState { return j.State })
 	assert.Equal(t, []rivertype.JobState{rivertype.JobStateCancelled, rivertype.JobStateCompleted}, states)
+	assert.Equal(t, []int64{fixtures.AcmeID}, workspacesOfJobs(t, env, jobs.DeliverWebhookArgs{}.Kind()))
 }

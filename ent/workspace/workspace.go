@@ -113,6 +113,8 @@ const (
 	EdgeOauthCodes = "oauth_codes"
 	// EdgeIntegrations holds the string denoting the integrations edge name in mutations.
 	EdgeIntegrations = "integrations"
+	// EdgeTestSendReceipts holds the string denoting the test_send_receipts edge name in mutations.
+	EdgeTestSendReceipts = "test_send_receipts"
 	// EdgeSendingDomains holds the string denoting the sending_domains edge name in mutations.
 	EdgeSendingDomains = "sending_domains"
 	// EdgeJoinDomains holds the string denoting the join_domains edge name in mutations.
@@ -356,6 +358,13 @@ const (
 	IntegrationsInverseTable = "integrations"
 	// IntegrationsColumn is the table column denoting the integrations relation/edge.
 	IntegrationsColumn = "workspace_id"
+	// TestSendReceiptsTable is the table that holds the test_send_receipts relation/edge.
+	TestSendReceiptsTable = "test_send_receipts"
+	// TestSendReceiptsInverseTable is the table name for the TestSendReceipt entity.
+	// It exists in this package in order to avoid circular dependency with the "testsendreceipt" package.
+	TestSendReceiptsInverseTable = "test_send_receipts"
+	// TestSendReceiptsColumn is the table column denoting the test_send_receipts relation/edge.
+	TestSendReceiptsColumn = "workspace_id"
 	// SendingDomainsTable is the table that holds the sending_domains relation/edge.
 	SendingDomainsTable = "sending_domains"
 	// SendingDomainsInverseTable is the table name for the SendingDomain entity.
@@ -1299,6 +1308,20 @@ func ByIntegrations(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByTestSendReceiptsCount orders the results by test_send_receipts count.
+func ByTestSendReceiptsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newTestSendReceiptsStep(), opts...)
+	}
+}
+
+// ByTestSendReceipts orders the results by test_send_receipts terms.
+func ByTestSendReceipts(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newTestSendReceiptsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // BySendingDomainsCount orders the results by sending_domains count.
 func BySendingDomainsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -2180,6 +2203,13 @@ func newIntegrationsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, IntegrationsTable, IntegrationsColumn),
 	)
 }
+func newTestSendReceiptsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(TestSendReceiptsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, TestSendReceiptsTable, TestSendReceiptsColumn),
+	)
+}
 func newSendingDomainsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -2638,6 +2668,10 @@ const (
 	ReadsOf_HasIntegrationsWith                   = "Integration"
 	ReadsOf_ByIntegrationsCount                   = "Integration"
 	ReadsOf_ByIntegrations                        = "Integration"
+	ReadsOf_HasTestSendReceipts                   = "TestSendReceipt"
+	ReadsOf_HasTestSendReceiptsWith               = "TestSendReceipt"
+	ReadsOf_ByTestSendReceiptsCount               = "TestSendReceipt"
+	ReadsOf_ByTestSendReceipts                    = "TestSendReceipt"
 	ReadsOf_HasSendingDomains                     = "SendingDomain"
 	ReadsOf_HasSendingDomainsWith                 = "SendingDomain"
 	ReadsOf_BySendingDomainsCount                 = "SendingDomain"

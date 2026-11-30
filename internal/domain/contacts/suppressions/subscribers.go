@@ -7,11 +7,12 @@ import (
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 )
 
 // Subscribers applies semantic unreachable verdicts synchronously, with one owner of the write.
 func Subscribers() []events.Subscriber {
-	return []events.Subscriber{{
+	return []events.Subscriber{emailSubscriber(), {
 		Wants: func(_ events.Envelope, ev events.DomainEvent) bool {
 			_, ok := ev.(*events.SmsDestinationUnreachable)
 			return ok
@@ -28,4 +29,20 @@ func Subscribers() []events.Subscriber {
 			return pub.Publish(ctx, &events.SmsSuppressionRecorded{WorkspaceID: s.WorkspaceID(), Phone: e.Phone, ObservedAt: env.OccurredAt})
 		},
 	}}
+}
+
+func emailSubscriber() events.Subscriber {
+	return events.Subscriber{
+		Wants: func(_ events.Envelope, ev events.DomainEvent) bool {
+			e, ok := ev.(*events.EmailDelivery)
+			return ok && (e.Action == systemevent.EmailBounced || e.Action == systemevent.EmailComplained)
+		},
+		Handle: func(ctx context.Context, s *ent.Scoped, pub events.Publisher, env events.Envelope, ev events.DomainEvent) error {
+			e, ok := ev.(*events.EmailDelivery)
+			if !ok {
+				return nil
+			}
+			return recordEmailSuppression(ctx, s, pub, env.OccurredAt, e)
+		},
+	}
 }

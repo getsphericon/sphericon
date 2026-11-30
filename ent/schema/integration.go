@@ -99,6 +99,7 @@ func (Integration) Fields() []ent.Field {
 
 func (Integration) Edges() []ent.Edge {
 	return []ent.Edge{
+		edge.To("test_send_receipts", TestSendReceipt.Type).Annotations(entsql.OnDelete(entsql.Cascade)),
 		// Purging an Integration (Workspace erasure) deletes its Provider limit state with it.
 		edge.To("provider_limiter", ProviderLimiter.Type).
 			Unique().

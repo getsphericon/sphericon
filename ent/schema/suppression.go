@@ -51,7 +51,7 @@ func (Suppression) Fields() []ent.Field {
 		// Why the destination is suppressed. Unsubscribe is NOT a suppression
 		// reason — it lives in the separate, toggleable Unsubscribe entity.
 		field.Enum("reason").
-			Values("bounce", "complaint", "manual").
+			Values("bounce", "soft_bounce_run", "complaint", "manual").
 			Default("manual"),
 		// The contact this destination belongs to, when known (a bounce/complaint
 		// may arrive for a destination with no contact). Display only. Nullable. An active

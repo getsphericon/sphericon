@@ -4021,6 +4021,7 @@ export const zSiteCreateSuppressionInput = z.strictObject({
  */
 export const zSuppressionReason = z.enum([
   'bounce',
+  'soft_bounce_run',
   'complaint',
   'manual'
 ]);

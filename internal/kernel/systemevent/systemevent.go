@@ -15,9 +15,9 @@ import (
 )
 
 // BounceKindProperty is the property of an email.bounced Event that says which kind of bounce it
-// was, one of the two below. Only a hard bounce suppresses; a soft one, such as a full mailbox, is
-// temporary. What each means for Suppression is the suppression module's rule.
+// was, one of the two below. The Suppressions module interprets hard bounces and runs of recipient-side soft bounces.
 const (
+	StatusCodeProperty = "statusCode" // RFC 3463 enhanced status code of a bounce.
 	BounceKindProperty = "bounceKind"
 	BounceKindHard     = "hard"
 	BounceKindSoft     = "soft"

@@ -44,53 +44,26 @@ func notice(action, bounceKind, email string) *events.EmailDelivery {
 	}
 }
 
-// A hard bounce or a complaint inserts one suppression job, which carries the whole envelope; a
-// soft bounce or a delivery inserts none, and neither does a hard bounce whose transaction rolls
-// back.
-func TestABounceOrAComplaintQueuesOneSuppressionJob(t *testing.T) {
+// A rollback also rolls back its Suppression. A committed hard bounce keeps its reason
+// when a complaint for the same address arrives later.
+func TestEmailSuppressionCommitsWithTheNotice(t *testing.T) {
 	env := testhelper.Setup(t)
-	publishEvent(t, env, notice(systemevent.EmailBounced, systemevent.BounceKindHard, "hard@example.com"))
-	publishEvent(t, env, notice(systemevent.EmailComplained, "", "complained@example.com"))
-	publishEvent(t, env, notice(systemevent.EmailBounced, systemevent.BounceKindSoft, "soft@example.com"))
-	publishEvent(t, env, notice(systemevent.EmailDelivered, "", "delivered@example.com"))
+	const address = "twice@example.com"
 	boom := errors.New("boom")
 	err := env.Bus.WithinTx(t.Context(), func(_ *ent.Client, pub events.Publisher) error {
-		if err := pub.Publish(t.Context(), notice(systemevent.EmailBounced, systemevent.BounceKindHard, "rolled-back@example.com")); err != nil {
+		if err := pub.Publish(t.Context(), notice(systemevent.EmailComplained, "", address)); err != nil {
 			return err
 		}
 		return boom
 	})
 	require.ErrorIs(t, err, boom)
 
-	queued := env.EventJobs(t, jobs.SuppressEventArgs{}.Kind())
-	keys := lo.Map(queued, func(e events.Envelope, _ int) string { return e.DedupKey })
+	publishEvent(t, env, notice(systemevent.EmailBounced, systemevent.BounceKindHard, address))
+	publishEvent(t, env, notice(systemevent.EmailComplained, "", address))
 
-	assert.Equal(t, []string{"email.bounced/hard@example.com", "email.complained/complained@example.com"}, keys)
-	for _, e := range queued {
-		assert.NotEmpty(t, e.ID)
-		assert.EqualValues(t, fixtures.AcmeID, e.WorkspaceID)
-		assert.NotEmpty(t, e.CorrelationID, "the job carries the event's chain")
-		_, err := events.Decode(e)
-		assert.NoError(t, err, "the job carries the typed event")
-	}
-}
-
-// Working the suppression job suppresses the address once: a complaint after the bounce, and the
-// job worked again as river retries it, keep the first entry and its reason.
-func TestTheSuppressionJobSuppressesTheAddressOnce(t *testing.T) {
-	env := testhelper.Setup(t)
-	publishEvent(t, env, notice(systemevent.EmailBounced, systemevent.BounceKindHard, "twice@example.com"))
-	publishEvent(t, env, notice(systemevent.EmailComplained, "", "twice@example.com"))
-
-	env.PerformEnqueuedJobs(t, jobs.SuppressEventArgs{})
-	env.RetryJobs(t, jobs.SuppressEventArgs{})
-	env.PerformEnqueuedJobs(t, jobs.SuppressEventArgs{})
-
-	entries, err := env.DB.Suppression.Query().
-		Where(entsuppression.WorkspaceID(fixtures.AcmeID), entsuppression.Destination("twice@example.com")).All(t.Context())
+	entry, err := env.DB.Scoped(fixtures.AcmeID).Suppression().Query().Where(entsuppression.Destination(address)).Only(t.Context())
 	require.NoError(t, err)
-	require.Len(t, entries, 1)
-	assert.Equal(t, entsuppression.ReasonBounce, entries[0].Reason)
+	assert.Equal(t, entsuppression.ReasonBounce, entry.Reason)
 }
 
 // chainArgs is an event consumer's job of a test: its worker publishes an event.

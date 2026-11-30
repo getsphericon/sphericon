@@ -16,13 +16,11 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
@@ -63,12 +61,6 @@ func signedPost(t *testing.T, env *testhelper.TestEnv, key, secret, id, body str
 
 func failureBody(id, destination string, hard bool) string {
 	return `{"id":"` + id + `","destination":"` + destination + `","kind":"bounce","hard":` + strconv.FormatBool(hard) + `,"sending_domain":"Codebasics.dev"}`
-}
-
-// applySuppression works the suppression jobs everything published so far inserted.
-func applySuppression(t *testing.T, env *testhelper.TestEnv) {
-	t.Helper()
-	env.PerformEnqueuedJobs(t, jobs.SuppressEventArgs{})
 }
 
 func suppressed(t *testing.T, env *testhelper.TestEnv, email string) bool {
@@ -117,9 +109,8 @@ func TestTwoIntegrationsOfAWorkspaceEachAcceptOnlyTheirOwnSecret(t *testing.T) {
 	assert.Empty(t, failuresFor(t, env, fixtures.ContactAliceEmail))
 
 	require.Equal(t, http.StatusOK, signedPost(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, "msg_1", body).Code)
-	// Another event of the provider: the same one twice would be a repeat, published once.
-	other := failureBody("evt_2", strings.ToUpper(fixtures.ContactAliceEmail), true)
-	require.Equal(t, http.StatusOK, signedPost(t, env, fixtures.IntegrationAcmeGenericBIngestKey, secretB, "msg_2", other).Code)
+	// Independent Integrations can receive the same provider event id.
+	require.Equal(t, http.StatusOK, signedPost(t, env, fixtures.IntegrationAcmeGenericBIngestKey, secretB, "msg_2", body).Code)
 	got := failuresFor(t, env, fixtures.ContactAliceEmail)
 	require.Len(t, got, 2)
 	for _, f := range got {
@@ -129,7 +120,6 @@ func TestTwoIntegrationsOfAWorkspaceEachAcceptOnlyTheirOwnSecret(t *testing.T) {
 		assert.Equal(t, "generic", f.Provider, "the Preset's name is the provider")
 		assert.Equal(t, "codebasics.dev", f.SendingDomain)
 	}
-	assert.Equal(t, "evt_1/"+fixtures.ContactAliceEmail, got[0].DedupID, "the provider's event id plus the Destination")
 }
 
 func TestHookRefusesAnUnsignedOrUnreadableRequest(t *testing.T) {
@@ -193,6 +183,7 @@ func TestAnEmailIntegrationRecordsNothingOfADeliveryNoticeOnAnotherChannel(t *te
 func TestAMalformedFactIsRefusedLikeAMalformedDeliveryNotice(t *testing.T) {
 	env := setupHooks(t)
 	bodies := map[string]string{
+		"an invalid enhanced status code":              `[{"id":"evt_1","destination":"a@example.com","kind":"bounce","status_code":"452"}]`,
 		"a Delivery notice that names no address":      `[{"id":"evt_1","destination":"not an address","kind":"bounce"}]`,
 		"an Inbound message without a destination":     `[{"kind":"inbound_message","id":"evt_2","channel":"email","text":"STOP"}]`,
 		"a Reachability change with an unknown reason": `[{"kind":"reachability_change","id":"evt_3","destination":"42","reachable":false,"reason":"moved"}]`,
@@ -219,9 +210,23 @@ func TestHookSuppressesAHardBounceAndOnlyRecordsASoftOne(t *testing.T) {
 	require.Len(t, soft, 1)
 	assert.Equal(t, systemevent.BounceKindSoft, soft[0].BounceKind)
 
-	applySuppression(t, env)
 	assert.True(t, suppressed(t, env, "hard@example.com"))
 	assert.False(t, suppressed(t, env, "soft@example.com"))
+}
+
+func TestGenericBounceUsesFirstEnhancedStatusCodeUnlessPresetSuppliesOne(t *testing.T) {
+	env := setupHooks(t)
+	body := `[
+        {"id":"first","kind":"bounce","destination":"first@example.com","reason":"host [4.2.2.1]: 452 4.7.10 then 4.2.2"},
+        {"id":"explicit","kind":"bounce","destination":"explicit@example.com","status_code":"4.1.0","reason":"452 4.2.2"}
+    ]`
+	rec := signedPost(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, "msg_codes", body)
+	require.Equal(t, http.StatusOK, rec.Code)
+	for address, want := range map[string]string{"first@example.com": "4.7.10", "explicit@example.com": "4.1.0"} {
+		got := failuresFor(t, env, address)
+		require.Len(t, got, 1)
+		assert.Equal(t, want, got[0].StatusCode)
+	}
 }
 
 // A hard bounce for a destination whose Suppression was lifted suppresses it anew.
@@ -230,7 +235,6 @@ func TestHookSuppressesALiftedDestinationAgain(t *testing.T) {
 	key := fixtures.IntegrationAcmeGenericAIngestKey
 
 	require.Equal(t, http.StatusOK, signedPost(t, env, key, secretA, "msg_1", failureBody("evt_again", fixtures.ContactLiftedEmail, true)).Code)
-	applySuppression(t, env)
 
 	active, err := env.DB.Suppression.Query().
 		Where(suppression.WorkspaceID(fixtures.AcmeID), suppression.Destination(fixtures.ContactLiftedEmail), suppression.LiftedAtIsNil()).
@@ -249,11 +253,8 @@ func TestHookRedeliveryHasTheEffectOfOnce(t *testing.T) {
 
 	require.Equal(t, http.StatusOK, signedPost(t, env, key, secretA, "msg_1", body).Code)
 	require.Equal(t, http.StatusOK, signedPost(t, env, key, secretA, "msg_1", body).Code)
-	applySuppression(t, env)
 
-	n, err := env.DB.Event.Query().Where(event.SourceID(systemevent.EmailBounced + ":evt_1/" + fixtures.ContactAliceEmail)).Count(t.Context())
-	require.NoError(t, err)
-	assert.Equal(t, 1, n)
+	assert.Len(t, failuresFor(t, env, fixtures.ContactAliceEmail), 1)
 	assert.True(t, suppressed(t, env, fixtures.ContactAliceEmail))
 	scrape := metricstest.ScrapeMetrics(t)
 	assert.InDelta(t, 1, scrape.Value(t, "email_send_outcomes_total", map[string]string{"provider": "generic", "status": "bounce"}), 0)

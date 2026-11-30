@@ -31,6 +31,7 @@ const (
 const snsProbe = `
 version: 1
 name: sns-probe
+reports: []
 params: {type: object}
 verify: {kind: sns, topic: topic_arn}
 transform: "[]"

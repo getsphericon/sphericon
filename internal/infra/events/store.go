@@ -37,6 +37,7 @@ func storeEvent(ctx context.Context, client *ent.Client, env Envelope, p Project
 		SetAction(p.Action).
 		SetProperties(p.Properties).
 		SetOccurredAt(env.OccurredAt).
+		SetNillableEmailRunAt(lo.EmptyableToPtr(p.EmailRunAt)).
 		SetBackfill(IsHistory(env)).
 		SetSendLocked(env.SendLocked).
 		SetMachine(p.Machine).

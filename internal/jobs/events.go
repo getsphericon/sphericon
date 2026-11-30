@@ -10,11 +10,9 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
-	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 )
 
 // The consumers of the domain events that core owns (ADR 0101). Each is an entry of EventConsumers,
@@ -27,7 +25,6 @@ import (
 func EventConsumers() []events.Consumer {
 	return []events.Consumer{
 		{Wants: observesMessage, Job: observeMessage, Replay: events.RetainForReplay[MessageObservationArgs](1)},
-		{Wants: suppresses, Job: events.EnvelopeJob[SuppressEventArgs]},
 		{Wants: isOrder, Job: events.EnvelopeJob[OrderEventArgs]},
 		{Wants: triggers, Job: evaluateTrigger},
 		{Wants: firesRules, Job: evaluateRules},
@@ -170,65 +167,6 @@ func NewOrderEventWorker(client *ent.Client, recorder events.OrderRecorder) *Ord
 
 func (w *OrderEventWorker) Work(ctx context.Context, job *river.Job[OrderEventArgs]) error {
 	return events.RecordOrder(ctx, w.ent, w.recorder, job.Args.Envelope)
-}
-
-// SuppressEventArgs is the suppression consumer's job: a hard bounce or a complaint whose address
-// the Workspace no longer sends to.
-type SuppressEventArgs struct {
-	events.EventJob
-}
-
-func (SuppressEventArgs) Kind() string { return "event_suppress" }
-
-// suppresses wants an event that suppresses its address: a hard bounce or a complaint.
-func suppresses(_ events.Envelope, ev events.DomainEvent) bool {
-	p, _ := events.ProjectionOf(ev)
-	kind, _ := p.Properties[systemevent.BounceKindProperty].(string)
-	_, ok := suppressions.ForEvent(p.Action, kind)
-	return ok
-}
-
-// SuppressEventWorker adds the address of a hard bounce or a complaint to the Workspace's
-// Suppression list, once: a repeat keeps the first entry and its reason.
-type SuppressEventWorker struct {
-	river.WorkerDefaults[SuppressEventArgs]
-
-	ent          *ent.Client
-	suppressions *suppressions.Module
-}
-
-// NewSuppressEventWorker is the suppression consumer's worker over the raw client, whose envelope
-// names the Workspace Work scopes to, and the Suppressions module it adds the address through.
-func NewSuppressEventWorker(client *ent.Client, registry *suppressions.Module) *SuppressEventWorker {
-	return &SuppressEventWorker{ent: client, suppressions: registry}
-}
-
-// Work adds the event's destination to the Workspace's Suppression list when the action implies a
-// global do-not-send (hard bounce, complaint). No-op for other actions; a missing email is the
-// Suppression module's refusal, which ends the job (RefusalsEnd).
-// Idempotent: a redelivered or repeated event keeps the original entry rather than erroring or
-// overwriting its reason.
-func (w *SuppressEventWorker) Work(ctx context.Context, job *river.Job[SuppressEventArgs]) error {
-	env := job.Args.Envelope
-	ev, err := events.Decode(env)
-	if err != nil {
-		return err
-	}
-	p, _ := events.ProjectionOf(ev)
-	kind, _ := p.Properties[systemevent.BounceKindProperty].(string)
-	reason, ok := suppressions.ForEvent(p.Action, kind)
-	if !ok {
-		return nil
-	}
-	// The Workspace comes from the event envelope: a consumer has no membership or
-	// api token, so this is a scope source outside the site/external/job list.
-	s := w.ent.Scoped(env.WorkspaceID)
-	// A refused destination ends the job (RefusalsEnd); any other error retries it.
-	err = w.suppressions.Add(ctx, s, suppressions.Entry{Destination: p.Email, Reason: reason, ContactID: p.ContactID})
-	if err != nil {
-		return fmt.Errorf("suppress %q: %w", p.Email, err)
-	}
-	return nil
 }
 
 // BroadcastUnsubscribeEventArgs carries anonymous attribution to a received message on any

@@ -22,6 +22,5 @@ func TestHookOfAnArchivedIntegrationStillSuppressesABounce(t *testing.T) {
 	rec := signedPost(t, env, "omik_test_integrationacmearchived", secretArchived, "msg_1", failureBody("evt_1", "late@example.com", true))
 
 	require.Equal(t, http.StatusOK, rec.Code)
-	applySuppression(t, env)
 	assert.True(t, suppressed(t, env, "late@example.com"))
 }

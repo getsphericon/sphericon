@@ -2,6 +2,7 @@
 version: 1
 name: generic
 description: A body already in the Delivery notice shape, signed with Standard Webhooks.
+reports: [bounce]
 params:
   type: object
   required: [secret]

@@ -3213,6 +3213,9 @@ const (
 	RoleOf_IntegrationClient_QueryWorkspace        = RoleRead
 	RoleOf_Integration_QueryWorkspace              = RoleRead
 	RoleOf_IntegrationQuery_QueryWorkspace         = RoleRead
+	RoleOf_IntegrationClient_QueryTestSendReceipts = RoleRead
+	RoleOf_Integration_QueryTestSendReceipts       = RoleRead
+	RoleOf_IntegrationQuery_QueryTestSendReceipts  = RoleRead
 	RoleOf_IntegrationClient_QueryProviderLimiter  = RoleRead
 	RoleOf_Integration_QueryProviderLimiter        = RoleRead
 	RoleOf_IntegrationQuery_QueryProviderLimiter   = RoleRead
@@ -5808,6 +5811,71 @@ const (
 	RoleOf_TagCreateBulk_OnConflictColumns = RoleStart
 )
 
+// The types ent generates for TestSendReceipt.
+const (
+	TypeOf_TestSendReceipt             = TypeEntity
+	TypeOf_TestSendReceipts            = TypeOther
+	TypeOf_TestSendReceiptEdges        = TypeOther
+	EntityOf_TestSendReceiptEdges      = "TestSendReceipt"
+	TypeOf_TestSendReceiptMutation     = TypeOther
+	TypeOf_TestSendReceiptClient       = TypeClient
+	TypeOf_TestSendReceiptQuery        = TypeQuery
+	TypeOf_TestSendReceiptSelect       = TypeQuery
+	TypeOf_TestSendReceiptGroupBy      = TypeQuery
+	TypeOf_TestSendReceiptCreate       = TypeCreate
+	TypeOf_TestSendReceiptCreateBulk   = TypeCreate
+	TypeOf_TestSendReceiptUpdate       = TypeUpdate
+	TypeOf_TestSendReceiptUpdateOne    = TypeUpdate
+	TypeOf_TestSendReceiptDelete       = TypeDelete
+	TypeOf_TestSendReceiptDeleteOne    = TypeDelete
+	TypeOf_TestSendReceiptUpsert       = TypeUpsert
+	TypeOf_TestSendReceiptUpsertOne    = TypeUpsert
+	TypeOf_TestSendReceiptUpsertBulk   = TypeUpsert
+	EntityOf_TestSendReceipts          = "TestSendReceipt"
+	EntityOf_TestSendReceipt           = "TestSendReceipt"
+	EntityOf_TestSendReceiptMutation   = "TestSendReceipt"
+	EntityOf_TestSendReceiptClient     = "TestSendReceipt"
+	EntityOf_TestSendReceiptQuery      = "TestSendReceipt"
+	EntityOf_TestSendReceiptSelect     = "TestSendReceipt"
+	EntityOf_TestSendReceiptGroupBy    = "TestSendReceipt"
+	EntityOf_TestSendReceiptCreate     = "TestSendReceipt"
+	EntityOf_TestSendReceiptCreateBulk = "TestSendReceipt"
+	EntityOf_TestSendReceiptUpdate     = "TestSendReceipt"
+	EntityOf_TestSendReceiptUpdateOne  = "TestSendReceipt"
+	EntityOf_TestSendReceiptDelete     = "TestSendReceipt"
+	EntityOf_TestSendReceiptDeleteOne  = "TestSendReceipt"
+	EntityOf_TestSendReceiptUpsert     = "TestSendReceipt"
+	EntityOf_TestSendReceiptUpsertOne  = "TestSendReceipt"
+	EntityOf_TestSendReceiptUpsertBulk = "TestSendReceipt"
+)
+
+// The reads and the writes ent's methods for TestSendReceipt start.
+const (
+	RoleOf_TestSendReceiptClient_Create                = RoleStart
+	RoleOf_TestSendReceiptClient_CreateBulk            = RoleStart
+	RoleOf_TestSendReceiptClient_MapCreateBulk         = RoleStart
+	RoleOf_TestSendReceiptClient_Update                = RoleStart
+	RoleOf_TestSendReceiptClient_UpdateOne             = RoleStart
+	RoleOf_TestSendReceiptClient_Delete                = RoleStart
+	RoleOf_TestSendReceiptClient_Query                 = RoleRead
+	RoleOf_TestSendReceiptClient_UpdateOneID           = RoleStart
+	RoleOf_TestSendReceiptClient_DeleteOne             = RoleStart
+	RoleOf_TestSendReceiptClient_DeleteOneID           = RoleStart
+	RoleOf_TestSendReceiptClient_Get                   = RoleRead
+	RoleOf_TestSendReceiptClient_GetX                  = RoleRead
+	RoleOf_TestSendReceiptClient_QueryWorkspace        = RoleRead
+	RoleOf_TestSendReceipt_QueryWorkspace              = RoleRead
+	RoleOf_TestSendReceiptQuery_QueryWorkspace         = RoleRead
+	RoleOf_TestSendReceiptClient_QueryIntegration      = RoleRead
+	RoleOf_TestSendReceipt_QueryIntegration            = RoleRead
+	RoleOf_TestSendReceiptQuery_QueryIntegration       = RoleRead
+	RoleOf_TestSendReceipt_Update                      = RoleStart
+	RoleOf_TestSendReceiptCreate_OnConflict            = RoleStart
+	RoleOf_TestSendReceiptCreate_OnConflictColumns     = RoleStart
+	RoleOf_TestSendReceiptCreateBulk_OnConflict        = RoleStart
+	RoleOf_TestSendReceiptCreateBulk_OnConflictColumns = RoleStart
+)
+
 // The types ent generates for TrackedLink.
 const (
 	TypeOf_TrackedLink             = TypeEntity
@@ -6634,6 +6702,9 @@ const (
 	RoleOf_WorkspaceClient_QueryIntegrations                   = RoleRead
 	RoleOf_Workspace_QueryIntegrations                         = RoleRead
 	RoleOf_WorkspaceQuery_QueryIntegrations                    = RoleRead
+	RoleOf_WorkspaceClient_QueryTestSendReceipts               = RoleRead
+	RoleOf_Workspace_QueryTestSendReceipts                     = RoleRead
+	RoleOf_WorkspaceQuery_QueryTestSendReceipts                = RoleRead
 	RoleOf_WorkspaceClient_QuerySendingDomains                 = RoleRead
 	RoleOf_Workspace_QuerySendingDomains                       = RoleRead
 	RoleOf_WorkspaceQuery_QuerySendingDomains                  = RoleRead

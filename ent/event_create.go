@@ -170,6 +170,20 @@ func (_c *EventCreate) SetNillableOccurredAt(v *time.Time) *EventCreate {
 	return _c
 }
 
+// SetEmailRunAt sets the "email_run_at" field.
+func (_c *EventCreate) SetEmailRunAt(v time.Time) *EventCreate {
+	_c.mutation.SetEmailRunAt(v)
+	return _c
+}
+
+// SetNillableEmailRunAt sets the "email_run_at" field if the given value is not nil.
+func (_c *EventCreate) SetNillableEmailRunAt(v *time.Time) *EventCreate {
+	if v != nil {
+		_c.SetEmailRunAt(*v)
+	}
+	return _c
+}
+
 // SetMachine sets the "machine" field.
 func (_c *EventCreate) SetMachine(v bool) *EventCreate {
 	_c.mutation.SetMachine(v)
@@ -468,6 +482,10 @@ func (_c *EventCreate) createSpec() (*Event, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.OccurredAt(); ok {
 		_spec.SetField(event.FieldOccurredAt, field.TypeTime, value)
 		_node.OccurredAt = value
+	}
+	if value, ok := _c.mutation.EmailRunAt(); ok {
+		_spec.SetField(event.FieldEmailRunAt, field.TypeTime, value)
+		_node.EmailRunAt = &value
 	}
 	if value, ok := _c.mutation.Machine(); ok {
 		_spec.SetField(event.FieldMachine, field.TypeBool, value)
@@ -838,6 +856,9 @@ func (u *EventUpsertOne) UpdateNewValues() *EventUpsertOne {
 		}
 		if _, exists := u.create.mutation.OccurredAt(); exists {
 			s.SetIgnore(event.FieldOccurredAt)
+		}
+		if _, exists := u.create.mutation.EmailRunAt(); exists {
+			s.SetIgnore(event.FieldEmailRunAt)
 		}
 		if _, exists := u.create.mutation.Machine(); exists {
 			s.SetIgnore(event.FieldMachine)
@@ -1310,6 +1331,9 @@ func (u *EventUpsertBulk) UpdateNewValues() *EventUpsertBulk {
 			}
 			if _, exists := b.mutation.OccurredAt(); exists {
 				s.SetIgnore(event.FieldOccurredAt)
+			}
+			if _, exists := b.mutation.EmailRunAt(); exists {
+				s.SetIgnore(event.FieldEmailRunAt)
 			}
 			if _, exists := b.mutation.Machine(); exists {
 				s.SetIgnore(event.FieldMachine)

@@ -46,6 +46,7 @@ import { workspaceOptions } from '../../utils/workspace.ts'
 
 const REASON_COLORS: Record<SuppressionReason, string> = {
   bounce: 'orange',
+  soft_bounce_run: 'orange',
   complaint: 'red',
   manual: 'gray',
 }

@@ -1977,6 +1977,7 @@ var (
 		{Name: "action", Type: field.TypeString},
 		{Name: "properties", Type: field.TypeJSON, Nullable: true},
 		{Name: "occurred_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "email_run_at", Type: field.TypeTime, Nullable: true},
 		{Name: "machine", Type: field.TypeBool, Default: false},
 		{Name: "captured", Type: field.TypeBool, Default: false},
 		{Name: "url", Type: field.TypeString, Nullable: true},
@@ -1995,25 +1996,25 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "events_contacts_events",
-				Columns:    []*schema.Column{EventsColumns[16]},
+				Columns:    []*schema.Column{EventsColumns[17]},
 				RefColumns: []*schema.Column{ContactsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "events_broadcasts_broadcast",
-				Columns:    []*schema.Column{EventsColumns[17]},
+				Columns:    []*schema.Column{EventsColumns[18]},
 				RefColumns: []*schema.Column{BroadcastsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "events_automations_automation",
-				Columns:    []*schema.Column{EventsColumns[18]},
+				Columns:    []*schema.Column{EventsColumns[19]},
 				RefColumns: []*schema.Column{AutomationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "events_workspaces_events",
-				Columns:    []*schema.Column{EventsColumns[19]},
+				Columns:    []*schema.Column{EventsColumns[20]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -2022,27 +2023,35 @@ var (
 			{
 				Name:    "event_workspace_id_source_id",
 				Unique:  true,
-				Columns: []*schema.Column{EventsColumns[19], EventsColumns[3]},
+				Columns: []*schema.Column{EventsColumns[20], EventsColumns[3]},
 			},
 			{
 				Name:    "event_workspace_id_contact_id_action",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[19], EventsColumns[16], EventsColumns[8]},
+				Columns: []*schema.Column{EventsColumns[20], EventsColumns[17], EventsColumns[8]},
 			},
 			{
 				Name:    "event_workspace_id_action_occurred_at",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[19], EventsColumns[8], EventsColumns[10]},
+				Columns: []*schema.Column{EventsColumns[20], EventsColumns[8], EventsColumns[10]},
+			},
+			{
+				Name:    "event_workspace_id_email_action_email_run_at",
+				Unique:  false,
+				Columns: []*schema.Column{EventsColumns[20], EventsColumns[6], EventsColumns[8], EventsColumns[11]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "email_run_at IS NOT NULL",
+				},
 			},
 			{
 				Name:    "event_workspace_id_visitor_id",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[19], EventsColumns[4]},
+				Columns: []*schema.Column{EventsColumns[20], EventsColumns[4]},
 			},
 			{
 				Name:    "event_workspace_id_broadcast_id",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[19], EventsColumns[17]},
+				Columns: []*schema.Column{EventsColumns[20], EventsColumns[18]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "broadcast_id IS NOT NULL",
 				},
@@ -2050,7 +2059,7 @@ var (
 			{
 				Name:    "event_workspace_id_automation_id",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[19], EventsColumns[18]},
+				Columns: []*schema.Column{EventsColumns[20], EventsColumns[19]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "automation_id IS NOT NULL",
 				},
@@ -2058,7 +2067,7 @@ var (
 			{
 				Name:    "event_workspace_id_updated_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[19], EventsColumns[2], EventsColumns[0]},
+				Columns: []*schema.Column{EventsColumns[20], EventsColumns[2], EventsColumns[0]},
 			},
 			{
 				Name:    "events_created_at_analytical_idx",
@@ -4073,7 +4082,7 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms"}, Default: "email"},
 		{Name: "destination", Type: field.TypeString},
-		{Name: "reason", Type: field.TypeEnum, Enums: []string{"bounce", "complaint", "manual"}, Default: "manual"},
+		{Name: "reason", Type: field.TypeEnum, Enums: []string{"bounce", "soft_bounce_run", "complaint", "manual"}, Default: "manual"},
 		{Name: "lifted_at", Type: field.TypeTime, Nullable: true},
 		{Name: "contact_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
@@ -4140,6 +4149,53 @@ var (
 				Name:    "tags_workspace_id_name_key",
 				Unique:  true,
 				Columns: []*schema.Column{TagsColumns[5], TagsColumns[4]},
+			},
+		},
+	}
+	// TestSendReceiptsColumns holds the columns for the "test_send_receipts" table.
+	TestSendReceiptsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "destination_digest", Type: field.TypeString},
+		{Name: "provider_id_digest", Type: field.TypeString, Nullable: true},
+		{Name: "integration_id", Type: field.TypeInt64},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// TestSendReceiptsTable holds the schema information for the "test_send_receipts" table.
+	TestSendReceiptsTable = &schema.Table{
+		Name:       "test_send_receipts",
+		Columns:    TestSendReceiptsColumns,
+		PrimaryKey: []*schema.Column{TestSendReceiptsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "test_send_receipts_integrations_test_send_receipts",
+				Columns:    []*schema.Column{TestSendReceiptsColumns[5]},
+				RefColumns: []*schema.Column{IntegrationsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "test_send_receipts_workspaces_test_send_receipts",
+				Columns:    []*schema.Column{TestSendReceiptsColumns[6]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "testsendreceipt_workspace_id_integration_id_destination_digest_provider_id_digest",
+				Unique:  false,
+				Columns: []*schema.Column{TestSendReceiptsColumns[6], TestSendReceiptsColumns[5], TestSendReceiptsColumns[3], TestSendReceiptsColumns[4]},
+			},
+			{
+				Name:    "testsendreceipt_workspace_id_destination_digest",
+				Unique:  false,
+				Columns: []*schema.Column{TestSendReceiptsColumns[6], TestSendReceiptsColumns[3]},
+			},
+			{
+				Name:    "testsendreceipt_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{TestSendReceiptsColumns[1]},
 			},
 		},
 	}
@@ -4699,6 +4755,7 @@ var (
 		StartTokensTable,
 		SuppressionsTable,
 		TagsTable,
+		TestSendReceiptsTable,
 		TrackedLinksTable,
 		TrackingDomainsTable,
 		TrackingHostChangesTable,
@@ -5412,11 +5469,16 @@ func init() {
 	SuppressionsTable.Annotation.Checks = map[string]string{
 		"suppressions_channel_check":     "channel IN ('email', 'telegram', 'sms')",
 		"suppressions_destination_lower": "destination = lower(destination)",
-		"suppressions_reason_check":      "reason IN ('bounce', 'complaint', 'manual')",
+		"suppressions_reason_check":      "reason IN ('bounce', 'soft_bounce_run', 'complaint', 'manual')",
 	}
 	TagsTable.ForeignKeys[0].RefTable = WorkspacesTable
 	TagsTable.Annotation = &entsql.Annotation{
 		Table: "tags",
+	}
+	TestSendReceiptsTable.ForeignKeys[0].RefTable = IntegrationsTable
+	TestSendReceiptsTable.ForeignKeys[1].RefTable = WorkspacesTable
+	TestSendReceiptsTable.Annotation = &entsql.Annotation{
+		Table: "test_send_receipts",
 	}
 	TrackedLinksTable.ForeignKeys[0].RefTable = OutboundMessagesTable
 	TrackedLinksTable.ForeignKeys[1].RefTable = WorkspacesTable

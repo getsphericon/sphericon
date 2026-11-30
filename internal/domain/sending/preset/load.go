@@ -38,6 +38,7 @@ type file struct {
 	Params      map[string]any `json:"params"`
 	Verify      verifyConfig   `json:"verify"`
 	Transform   string         `json:"transform"`
+	Reports     []Kind         `json:"reports"`
 	Tests       []testCase     `json:"tests"`
 }
 
@@ -120,15 +121,43 @@ func Parse(name string, data []byte) (*Preset, error) {
 			return nil, parseError(name, at("tests", strconv.Itoa(i), "now"), "now is not an RFC 3339 time")
 		}
 	}
+	if err := f.validateReports(); err != nil {
+		return nil, parseError(name, at("reports"), err.Error())
+	}
 	return &Preset{
 		name:        f.Name,
 		description: f.Description,
+		reports:     f.Reports,
 		params:      f.Params,
 		paramsDoc:   paramsDoc,
 		verifier:    v,
 		transform:   code,
 		tests:       f.Tests,
 	}, nil
+}
+
+func (f *file) validateReports() error {
+	covered := map[Kind]bool{}
+	for i := range f.Tests {
+		c := &f.Tests[i]
+		if c.Expect.Notices == nil {
+			continue
+		}
+		notices := *c.Expect.Notices
+		for j := range notices {
+			kind := notices[j].Kind
+			if !slices.Contains(f.Reports, kind) {
+				return fmt.Errorf("test %q produces undeclared notice kind %q", c.Name, kind)
+			}
+			covered[kind] = true
+		}
+	}
+	for _, kind := range f.Reports {
+		if !covered[kind] {
+			return fmt.Errorf("no test produces the declared notice kind %q", kind)
+		}
+	}
+	return nil
 }
 
 func parseError(file string, line int, msg string) error {
@@ -241,10 +270,8 @@ type Registry struct {
 	byName map[string]*Preset
 }
 
-// Load parses the built-in Presets and, when custom is not nil, every *.yaml and *.yml
-// file at its root. It is the one entry the server uses at start: a file that fails to
-// parse, to validate or to compile, or a name that collides with a built-in (or with
-// another custom file), is an error naming the file.
+// Load parses the built-in Presets and the *.yaml and *.yml files at the root of custom,
+// when given. Each Preset must have a unique name and pass its test cases offline.
 func Load(custom fs.FS) (*Registry, error) {
 	r := &Registry{byName: map[string]*Preset{}}
 	sub, err := fs.Sub(builtinFS, "builtin")
@@ -284,6 +311,9 @@ func (r *Registry) add(fsys fs.FS, label string) error {
 		if _, taken := r.byName[p.name]; taken {
 			return fmt.Errorf("preset %s%s: the name %q is already taken by a built-in or another Preset", label, e.Name(), p.name)
 		}
+		if err := validateCases(context.Background(), p); err != nil {
+			return fmt.Errorf("preset %s%s: %w", label, e.Name(), err)
+		}
 		r.byName[p.name] = p
 	}
 	return nil
@@ -309,7 +339,7 @@ type CaseResult struct {
 
 // RunTests runs each case p carries: it posts the case's request with its params and expects the
 // facts, or the refusal, it names. A case runs offline, at the clock it names (the Unix epoch when
-// it names none) and with the test certificate (TestCertificates), whatever the engine's own.
+// it names none) and with the test certificate (TestCertificates).
 func (*Engine) RunTests(ctx context.Context, p *Preset) []CaseResult {
 	results := make([]CaseResult, 0, len(p.tests))
 	for i := range p.tests {
@@ -319,15 +349,24 @@ func (*Engine) RunTests(ctx context.Context, p *Preset) []CaseResult {
 	return results
 }
 
-// Test runs the cases p carries; the error lists every case that disagreed.
-func (e *Engine) Test(ctx context.Context, p *Preset) error {
-	var failed []error
-	for _, r := range e.RunTests(ctx, p) {
-		if r.Err != nil {
-			failed = append(failed, fmt.Errorf("preset %s, case %q: %w", p.name, r.Name, r.Err))
+// validateCases refuses a Preset at the first failing case on registry load.
+func validateCases(ctx context.Context, p *Preset) error {
+	for i := range p.tests {
+		c := &p.tests[i]
+		if err := runCase(ctx, p, c); err != nil {
+			return fmt.Errorf("case %q: %w", c.Name, err)
+		}
+		if c.Expect.Refused == "" && c.Expect.Notices != nil {
+			notices := *c.Expect.Notices
+			for j := range notices {
+				n := &notices[j]
+				if (n.Channel == "" || n.Channel == emailChannel) && n.Kind == Delivery {
+					p.reportsEmailDelivery = true
+				}
+			}
 		}
 	}
-	return errors.Join(failed...)
+	return nil
 }
 
 // runCase runs one case of p on an engine of its own: offline, at the case's clock.

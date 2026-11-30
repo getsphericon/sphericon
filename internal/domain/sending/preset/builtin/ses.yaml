@@ -2,6 +2,7 @@
 version: 1
 name: ses
 description: Amazon SES bounces, complaints, deliveries, delays and drops, delivered through an SNS topic.
+reports: [bounce, complaint, delivery, delay, drop]
 params:
   type: object
   required: [topic_arn]
@@ -33,11 +34,17 @@ transform: |
       ($n.Message | fromjson) as $m
       | ($m.notificationType // $m.eventType) as $type
       | ($m.mail.source | domain) as $d
-      | def notice($kind): {id: $n.MessageId, destination: .address, kind: $kind, sending_domain: $d, message_id: $m.mail.messageId, reason: .reason} | keep;
+      | (any($m.mail.tags["sphericon-origin"][]?; . == "test") or
+         any($m.mail.headers[]?; (.name | ascii_downcase) == "x-sphericon-origin" and .value == "test")) as $test
+      | def notice($kind): {id: $n.MessageId, destination: .address, test_send: $test, kind: $kind, sending_domain: $d, message_id: $m.mail.messageId, reason: .reason} | keep;
         if $type == "Bounce" then
           (($m.bounce.bounceType == "Permanent") as $hard
-          | [($m.bounce.bouncedRecipients // []) | map({address: .emailAddress, reason: .diagnosticCode}) | recipients[]
-             | notice("bounce") + {hard: $hard}])
+          | (if $m.bounce.bounceType == "Transient" then
+               {MailboxFull: "4.2.2", MessageTooLarge: "4.3.4", ContentRejected: "4.6.0", AttachmentRejected: "4.6.0"}[$m.bounce.bounceSubType // ""]
+             else null end) as $fallback
+          | [($m.bounce.bouncedRecipients // [])
+             | map({address: .emailAddress, reason: .diagnosticCode, code: ((.status | select(. != "")) // $fallback)})
+             | recipients[] | (notice("bounce") + {hard: $hard, status_code: .code}) | keep])
         elif $type == "Complaint" then
           [($m.complaint.complainedRecipients // []) | map({address: .emailAddress}) | recipients[] | notice("complaint")]
         elif $type == "Delivery" then
@@ -99,6 +106,100 @@ tests:
             hard: true,
             sending_domain: codebasics.dev,
           }
+  - name: transient MailboxFull
+    now: '2026-01-01T00:00:00Z'
+    params:
+      topic_arn: arn:aws:sns:eu-west-1:123456789012:acme-ses-events
+    request:
+      body: '{"Message":"{\"notificationType\":\"Bounce\",\"bounce\":{\"bounceType\":\"Transient\",\"bounceSubType\":\"MailboxFull\",\"bouncedRecipients\":[{\"emailAddress\":\"soft@example.com\"},{\"emailAddress\":\"override@example.com\",\"status\":\"4.7.1\"}]}}","MessageId":"sns-MailboxFull","Signature":"XOwJo2w6YOAj+IFNbBEf+GJ8I/W/RBFYYpIycvegJl6rMkBrm6eh9laJtLpB/gY2unLECGZ673vMLbrXn2NC/5PuZmQesihfaQ6oE0PfqunIYzuozY637x4NEyF7LAGrtGMH3Sa/KRh2xSHEM1yavlivFMhU8kz+kvUYmip7s7JvSWQ5Wx8UzK6zlddy7n3sPOQMJgeMv3g595TugkTRYArVCjjWZdmtwRU7jyCmrMK0ulhBfIIB7anMVEMhBSxMFFiBsBr5U9uNkbL6pfCaaUtR1q5O0PMu4hP6+1s1WbbjLzMabcKkmIARSjZ49coCYqrG2l14UwYRSXrCn6yzbQ==","SignatureVersion":"2","SigningCertURL":"https://sns.eu-west-1.amazonaws.com/SimpleNotificationService-sphericon-bounces.pem","Timestamp":"2026-01-01T00:00:00.000Z","TopicArn":"arn:aws:sns:eu-west-1:123456789012:acme-ses-events","Type":"Notification"}'
+    expect:
+      notices:
+        - id: sns-MailboxFull
+          destination: soft@example.com
+          kind: bounce
+          hard: false
+          status_code: 4.2.2
+        - id: sns-MailboxFull
+          destination: override@example.com
+          kind: bounce
+          hard: false
+          status_code: 4.7.1
+  - name: transient MessageTooLarge
+    now: '2026-01-01T00:00:00Z'
+    params:
+      topic_arn: arn:aws:sns:eu-west-1:123456789012:acme-ses-events
+    request:
+      body: '{"Message":"{\"notificationType\":\"Bounce\",\"bounce\":{\"bounceType\":\"Transient\",\"bounceSubType\":\"MessageTooLarge\",\"bouncedRecipients\":[{\"emailAddress\":\"soft@example.com\"}]}}","MessageId":"sns-MessageTooLarge","Signature":"HJ5uuHdlSFt9lgeqzYLqf9cGZ7i5cuq2oWkZ0v1CvLxWznr6JeBKxQ7f6CuL75vpYvugLDDddB06qL8JBuf+jBShTx9arAEzTSNZztdX7rkgjgBB8Wp5Jq/eGFDhPq3cMLdFhjV4FMgerXVYTkg+ZWhagcXRKPiTZlyYy6rvZbDTfpDWqmzLe+GvH6UaF4Y/y20CzxLVcDl7S0DA4jvvgmI12CqrFAjP8l7Eyi9FVEKVWWAj4dAO2OaXWDztnk74bK5fPyhkLNXrQpWtOFA5iTCr0Y0D2XUPEjRpuwfKCC/L51/NPBMKbq13Sg/etJ7WFHPCf4rkD7emiHNb9rKMMw==","SignatureVersion":"2","SigningCertURL":"https://sns.eu-west-1.amazonaws.com/SimpleNotificationService-sphericon-bounces.pem","Timestamp":"2026-01-01T00:00:00.000Z","TopicArn":"arn:aws:sns:eu-west-1:123456789012:acme-ses-events","Type":"Notification"}'
+    expect:
+      notices:
+        - id: sns-MessageTooLarge
+          destination: soft@example.com
+          kind: bounce
+          hard: false
+          status_code: 4.3.4
+  - name: transient ContentRejected
+    now: '2026-01-01T00:00:00Z'
+    params:
+      topic_arn: arn:aws:sns:eu-west-1:123456789012:acme-ses-events
+    request:
+      body: '{"Message":"{\"notificationType\":\"Bounce\",\"bounce\":{\"bounceType\":\"Transient\",\"bounceSubType\":\"ContentRejected\",\"bouncedRecipients\":[{\"emailAddress\":\"soft@example.com\"}]}}","MessageId":"sns-ContentRejected","Signature":"Yu26vdJLwrLSTVScxkv11Z2LA/YJzbX4lWnDKeWKeZGmJTSO7KkyTP/89pojXlJMB3bBNeXYJTUw3wI7eLyKMm6+F6aXN+EUQui/vJlW9DYIKIl4hKgC9os2+1sY3bPTeZw2ZCbE8JHjyE3i0NYsGmmePJrhxduIOSna9XOcfMOqPmOBz7pLdEPDFEgbaU2K+nNlHzuMZFmJa0dl7q39S/l12E2Xc5zojFttxc2JpEeOAzPvu+qSlzxUWPhQ7u4F3nvtyRpl1R/V9XTh9qnWcH9S6GgVSJQPN9MVDA6OjDGiIDJngZpiT+gTq9yKT8S3z4wq14QgZ2fvreT1t4P9eg==","SignatureVersion":"2","SigningCertURL":"https://sns.eu-west-1.amazonaws.com/SimpleNotificationService-sphericon-bounces.pem","Timestamp":"2026-01-01T00:00:00.000Z","TopicArn":"arn:aws:sns:eu-west-1:123456789012:acme-ses-events","Type":"Notification"}'
+    expect:
+      notices:
+        - id: sns-ContentRejected
+          destination: soft@example.com
+          kind: bounce
+          hard: false
+          status_code: 4.6.0
+  - name: transient AttachmentRejected
+    now: '2026-01-01T00:00:00Z'
+    params:
+      topic_arn: arn:aws:sns:eu-west-1:123456789012:acme-ses-events
+    request:
+      body: '{"Message":"{\"notificationType\":\"Bounce\",\"bounce\":{\"bounceType\":\"Transient\",\"bounceSubType\":\"AttachmentRejected\",\"bouncedRecipients\":[{\"emailAddress\":\"soft@example.com\"}]}}","MessageId":"sns-AttachmentRejected","Signature":"RuPqquKLQgOvznAF6CjnGs1VMa+CsL1oPuiGNwUujBIiNA4saJGWlmlvSVpMW1lpxONut9BnALJG8mKZq/Qz2+wc7mPboZDEZrInIi+UBI5gSU9YFluI0mVoczelgaAxozB0LGNPaib0StzxTSZgxcT51j5FKs9ihQaXB95Wiwa4H02CIZbnIu4rDRdnY3ezveLHCRYG3wfHd3uxa67QbIWbgO8BMKrwet8NUV/3fKcpptWPpmTdQGsyiohkHFS2xnJkG/1XW8nenSVccZJCf5wEJ4lUZEWhNZinFYM+CK/c3yBiZ9X2l89N2k66RtSXq1olStby2FMIjuyAoH2smQ==","SignatureVersion":"2","SigningCertURL":"https://sns.eu-west-1.amazonaws.com/SimpleNotificationService-sphericon-bounces.pem","Timestamp":"2026-01-01T00:00:00.000Z","TopicArn":"arn:aws:sns:eu-west-1:123456789012:acme-ses-events","Type":"Notification"}'
+    expect:
+      notices:
+        - id: sns-AttachmentRejected
+          destination: soft@example.com
+          kind: bounce
+          hard: false
+          status_code: 4.6.0
+  - name: a Test send identified by test-headers
+    now: '2026-01-01T00:00:00Z'
+    params:
+      topic_arn: arn:aws:sns:eu-west-1:123456789012:acme-ses-events
+    request:
+      body: '{"Message":"{\"bounce\":{\"bounceSubType\":\"General\",\"bounceType\":\"Transient\",\"bouncedRecipients\":[{\"emailAddress\":\"preview@example.com\"}]},\"mail\":{\"headers\":[{\"name\":\"X-Sphericon-Origin\",\"value\":\"test\"}]},\"notificationType\":\"Bounce\"}","MessageId":"sns-test-headers","Signature":"YZ6V2a2uZnIg2ZJiiUqvUXxNAeaBlv6Fe/Hl70L43HfYEM8o9HV3q0CpDOmAmo27AflBhIGG7eP73g3Nm9D05HypxD4mKA626oxAiMDZMdJ3U83SneRsmZ4G4ehpUl2r0tymxNxO10gyHpH//6v/Sta3J644I43lcSvV1MLaGCKFbq1L0PzHoivmH+nol8kBittKsZDEsl+cqMEtC3w6a24qG6fvI+h3lZNdG96YD1yZhYxDx11OlaNY6id22GF/CNt6L70QZJwQoaVq3wheML9Zx0i4PL7+0lpYpqwOg4aE3KJBbMxUY3m+nFHBV/m8iEWVnEGjUCYDUzuq6/fkTA==","SignatureVersion":"2","SigningCertURL":"https://sns.eu-west-1.amazonaws.com/SimpleNotificationService-sphericon-bounces.pem","Timestamp":"2026-01-01T00:00:00.000Z","TopicArn":"arn:aws:sns:eu-west-1:123456789012:acme-ses-events","Type":"Notification"}'
+    expect:
+      notices:
+        - id: sns-test-headers
+          destination: preview@example.com
+          kind: bounce
+          test_send: true
+  - name: a Test send identified by test-tags
+    now: '2026-01-01T00:00:00Z'
+    params:
+      topic_arn: arn:aws:sns:eu-west-1:123456789012:acme-ses-events
+    request:
+      body: '{"Message":"{\"bounce\":{\"bounceSubType\":\"General\",\"bounceType\":\"Transient\",\"bouncedRecipients\":[{\"emailAddress\":\"preview@example.com\"}]},\"mail\":{\"tags\":{\"sphericon-origin\":[\"test\"]}},\"notificationType\":\"Bounce\"}","MessageId":"sns-test-tags","Signature":"ZYBqCmOD8h/vqEAvcQoZebrhrWO+wBPMeF4Zo27SqCJDaN2Y9WHqzQTJkP5H2TG5p4L6A8uHxpC2C4jSaGsVR9BsztFyh0KpptkKLSoPQblOO760svDmd/D7lR6z0kFu3uxrckvM3aQJtagEezCe7PZ0lx1RgPlQ2X2+fyQHm9mpUyViIn0ojdc0VPPayJUwqXmkPLDIgFbjPw9WKER6MoGhmNR9kaoAEiMXNVhzzolGJuv1HIVd5IKK57uOiYrtSgItdPHEQ/d5INZv/bqA2rdvvaRby7HTVc36etD93qhCsZQi0WcBq0I0FqoTmTa+Z6E28zyIqpcqYRGKAzWNUA==","SignatureVersion":"2","SigningCertURL":"https://sns.eu-west-1.amazonaws.com/SimpleNotificationService-sphericon-bounces.pem","Timestamp":"2026-01-01T00:00:00.000Z","TopicArn":"arn:aws:sns:eu-west-1:123456789012:acme-ses-events","Type":"Notification"}'
+    expect:
+      notices:
+        - id: sns-test-tags
+          destination: preview@example.com
+          kind: bounce
+          test_send: true
+  - name: transient General
+    now: '2026-01-01T00:00:00Z'
+    params:
+      topic_arn: arn:aws:sns:eu-west-1:123456789012:acme-ses-events
+    request:
+      body: '{"Message":"{\"notificationType\":\"Bounce\",\"bounce\":{\"bounceType\":\"Transient\",\"bounceSubType\":\"General\",\"bouncedRecipients\":[{\"emailAddress\":\"soft@example.com\",\"diagnosticCode\":\"452 4.2.2 mailbox full\"}]}}","MessageId":"sns-General","Signature":"OA/BIBMgIhXwW7sUWy4BZ04wmz3bZpGUE2ye60jSCDxtoMgTPr1ptY8UjD8gT9PoipwS6ZqWI08DNBuL4Yvx7mMnVL0N1NCNyxnNPh3AmYWSY5qj1KOad0LPWqT7cVprZtxubHOkkn42GtHbZu1duF4Qo8SFEka6L/gpF6slmQiJ5QZuhIVd+pHZyzkKIjCY3qxyDt8bqpXoauOQ4zfSErbPf+aXyJw0Pjg8sMgyQfpYY2/JoJ2oko+CU09yCafOV7v7KFZoc2l3fL8vtNjVTy7diH7XNmdMWSbMr+nTQRiPahfxR7Urs/lfAMhTBwl3ghknB2At0NT+oWDrzYiflQ==","SignatureVersion":"2","SigningCertURL":"https://sns.eu-west-1.amazonaws.com/SimpleNotificationService-sphericon-bounces.pem","Timestamp":"2026-01-01T00:00:00.000Z","TopicArn":"arn:aws:sns:eu-west-1:123456789012:acme-ses-events","Type":"Notification"}'
+    expect:
+      notices:
+        - id: sns-General
+          destination: soft@example.com
+          kind: bounce
+          hard: false
+          reason: 452 4.2.2 mailbox full
   - name: a soft bounce is not hard
     now: '2026-01-01T00:00:00Z'
     params:

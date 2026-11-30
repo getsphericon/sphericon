@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastfigure"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations/automationsunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts/broadcastsunchecked"
@@ -63,8 +64,8 @@ func New(client *ent.Client, bus *events.Bus, catalogue *broadcasts.Module, rete
 // Pruned is how many Outbound messages a run deleted, by kind, and whether its budget ran out
 // before the Workspace's work did.
 type Pruned struct {
-	Broadcast, Automation, Transactional, Confirmation int
-	More                                               bool
+	Broadcast, Automation, Transactional, Confirmation, TestReceipts int
+	More                                                             bool
 }
 
 // Due lists the Workspaces with something past the window: a finished Broadcast not pruned yet, or
@@ -96,7 +97,12 @@ func (u *UseCase) Due(ctx context.Context) ([]int64, error) {
 	if err != nil {
 		return nil, err
 	}
-	due := slices.Concat(withBroadcasts, withMessages)
+	var withTestReceipts []int64
+	if err := u.client.TestSendReceipt.Query().Where(testsendreceipt.CreatedAtLT(cutoff)).
+		Unique(true).Select(testsendreceipt.FieldWorkspaceID).Scan(ctx, &withTestReceipts); err != nil {
+		return nil, err
+	}
+	due := slices.Concat(withBroadcasts, withMessages, withTestReceipts)
 	slices.Sort(due)
 	return slices.Compact(due), nil
 }
@@ -125,6 +131,9 @@ func (u *UseCase) Prune(ctx context.Context, workspaceID int64, budget int) (Pru
 	r := run{UseCase: u, s: u.client.Scoped(workspaceID), now: u.now(), budget: budget}
 	r.cutoff = r.now.Add(-u.retention)
 	var err error
+	if p.TestReceipts, err = r.testReceipts(ctx); err != nil {
+		return p, fmt.Errorf("prune test send receipts: %w", err)
+	}
 	if p.Broadcast, err = r.broadcasts(ctx); err != nil {
 		return p, fmt.Errorf("prune finished broadcasts: %w", err)
 	}
@@ -255,4 +264,28 @@ func (r *run) kind(ctx context.Context, kind outboundmessage.Kind, keep func(con
 		}
 	}
 	return total, nil
+}
+
+// testReceipts uses the message retention window for the callback references Test sends leave.
+// Each nonempty batch costs one slot, like a batch of Outbound messages.
+func (r *run) testReceipts(ctx context.Context) (int, error) {
+	total := 0
+	for {
+		ids, err := r.s.TestSendReceipt().Query().Where(testsendreceipt.CreatedAtLT(r.cutoff)).
+			Order(testsendreceipt.ByCreatedAt()).Limit(r.batch).IDs(ctx)
+		if err != nil || len(ids) == 0 {
+			return total, err
+		}
+		if !r.spend() {
+			return total, nil
+		}
+		deleted, err := r.messages.DeleteTestReceipts(ctx, r.s, ids)
+		if err != nil {
+			return total, err
+		}
+		total += deleted
+		if len(ids) < r.batch {
+			return total, nil
+		}
+	}
 }

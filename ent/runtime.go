@@ -92,6 +92,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
+	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
 	"github.com/getsphericon/sphericon/ent/trackinghostchange"
@@ -1168,19 +1169,19 @@ func init() {
 	// event.DefaultOccurredAt holds the default value on creation for the occurred_at field.
 	event.DefaultOccurredAt = eventDescOccurredAt.Default.(func() time.Time)
 	// eventDescMachine is the schema descriptor for machine field.
-	eventDescMachine := eventFields[10].Descriptor()
+	eventDescMachine := eventFields[11].Descriptor()
 	// event.DefaultMachine holds the default value on creation for the machine field.
 	event.DefaultMachine = eventDescMachine.Default.(bool)
 	// eventDescCaptured is the schema descriptor for captured field.
-	eventDescCaptured := eventFields[11].Descriptor()
+	eventDescCaptured := eventFields[12].Descriptor()
 	// event.DefaultCaptured holds the default value on creation for the captured field.
 	event.DefaultCaptured = eventDescCaptured.Default.(bool)
 	// eventDescBackfill is the schema descriptor for backfill field.
-	eventDescBackfill := eventFields[15].Descriptor()
+	eventDescBackfill := eventFields[16].Descriptor()
 	// event.DefaultBackfill holds the default value on creation for the backfill field.
 	event.DefaultBackfill = eventDescBackfill.Default.(bool)
 	// eventDescSendLocked is the schema descriptor for send_locked field.
-	eventDescSendLocked := eventFields[16].Descriptor()
+	eventDescSendLocked := eventFields[17].Descriptor()
 	// event.DefaultSendLocked holds the default value on creation for the send_locked field.
 	event.DefaultSendLocked = eventDescSendLocked.Default.(bool)
 	eventjournalentryMixin := schema.EventJournalEntry{}.Mixin()
@@ -2344,6 +2345,29 @@ func init() {
 	tagDescNameKey := tagFields[2].Descriptor()
 	// tag.NameKeyValidator is a validator for the "name_key" field. It is called by the builders before save.
 	tag.NameKeyValidator = tagDescNameKey.Validators[0].(func(string) error)
+	testsendreceiptMixin := schema.TestSendReceipt{}.Mixin()
+	testsendreceiptMixinFields0 := testsendreceiptMixin[0].Fields()
+	_ = testsendreceiptMixinFields0
+	testsendreceiptFields := schema.TestSendReceipt{}.Fields()
+	_ = testsendreceiptFields
+	// testsendreceiptDescCreatedAt is the schema descriptor for created_at field.
+	testsendreceiptDescCreatedAt := testsendreceiptMixinFields0[0].Descriptor()
+	// testsendreceipt.DefaultCreatedAt holds the default value on creation for the created_at field.
+	testsendreceipt.DefaultCreatedAt = testsendreceiptDescCreatedAt.Default.(func() time.Time)
+	// testsendreceiptDescUpdatedAt is the schema descriptor for updated_at field.
+	testsendreceiptDescUpdatedAt := testsendreceiptMixinFields0[1].Descriptor()
+	// testsendreceipt.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	testsendreceipt.DefaultUpdatedAt = testsendreceiptDescUpdatedAt.Default.(func() time.Time)
+	// testsendreceipt.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	testsendreceipt.UpdateDefaultUpdatedAt = testsendreceiptDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// testsendreceiptDescDestinationDigest is the schema descriptor for destination_digest field.
+	testsendreceiptDescDestinationDigest := testsendreceiptFields[2].Descriptor()
+	// testsendreceipt.DestinationDigestValidator is a validator for the "destination_digest" field. It is called by the builders before save.
+	testsendreceipt.DestinationDigestValidator = testsendreceiptDescDestinationDigest.Validators[0].(func(string) error)
+	// testsendreceiptDescProviderIDDigest is the schema descriptor for provider_id_digest field.
+	testsendreceiptDescProviderIDDigest := testsendreceiptFields[3].Descriptor()
+	// testsendreceipt.ProviderIDDigestValidator is a validator for the "provider_id_digest" field. It is called by the builders before save.
+	testsendreceipt.ProviderIDDigestValidator = testsendreceiptDescProviderIDDigest.Validators[0].(func(string) error)
 	trackedlinkMixin := schema.TrackedLink{}.Mixin()
 	trackedlinkMixinFields0 := trackedlinkMixin[0].Fields()
 	_ = trackedlinkMixinFields0

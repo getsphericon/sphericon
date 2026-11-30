@@ -108,9 +108,10 @@ const DefaultReason = ReasonManual
 
 // Reason values.
 const (
-	ReasonBounce    Reason = "bounce"
-	ReasonComplaint Reason = "complaint"
-	ReasonManual    Reason = "manual"
+	ReasonBounce        Reason = "bounce"
+	ReasonSoftBounceRun Reason = "soft_bounce_run"
+	ReasonComplaint     Reason = "complaint"
+	ReasonManual        Reason = "manual"
 )
 
 func (r Reason) String() string {
@@ -120,7 +121,7 @@ func (r Reason) String() string {
 // ReasonValidator is a validator for the "reason" field enum values. It is called by the builders before save.
 func ReasonValidator(r Reason) error {
 	switch r {
-	case ReasonBounce, ReasonComplaint, ReasonManual:
+	case ReasonBounce, ReasonSoftBounceRun, ReasonComplaint, ReasonManual:
 		return nil
 	default:
 		return fmt.Errorf("suppression: invalid enum value for reason field: %q", r)
@@ -216,5 +217,5 @@ const (
 
 // Values is every value of the Reason enum, in the schema's order.
 func (Reason) Values() []string {
-	return []string{"bounce", "complaint", "manual"}
+	return []string{"bounce", "soft_bounce_run", "complaint", "manual"}
 }

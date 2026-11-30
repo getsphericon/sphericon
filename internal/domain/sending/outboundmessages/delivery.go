@@ -14,16 +14,25 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 )
 
-// FindByProviderMessageID is the Outbound message a Delivery notice names by the provider's
+// EmailCallbackReference identifies the Integration, recipient and optional provider message id
+// from an email delivery notice.
+type EmailCallbackReference struct {
+	IntegrationID int64
+	Address       string
+	MessageID     string
+}
+
+// FindEmailMessage is the Outbound message a Delivery notice names by the provider's
 // message id (ADR 0053), nil when there is none: the notice then stays at the level of the
 // address. Several messages with the same id (a provider that reuses ids) resolve to the
 // newest.
-func (m *Module) FindByProviderMessageID(ctx context.Context, s *ent.Scoped, providerMessageID string) (*ent.OutboundMessage, error) {
-	if providerMessageID == "" {
+func (m *Module) FindEmailMessage(ctx context.Context, s *ent.Scoped, ref EmailCallbackReference) (*ent.OutboundMessage, error) {
+	if ref.MessageID == "" {
 		return nil, nil
 	}
 	msg, err := s.OutboundMessage().Query().
-		Where(outboundmessage.ProviderMessageID(providerMessageID), outboundmessage.ChannelEQ(channels.Email)).
+		Where(outboundmessage.ProviderMessageID(ref.MessageID), outboundmessage.ChannelEQ(channels.Email),
+			outboundmessage.IntegrationID(ref.IntegrationID), outboundmessage.DestinationEQ(ref.Address)).
 		Order(outboundmessage.ByID(sql.OrderDesc())).
 		First(ctx)
 	if ent.IsNotFound(err) {

@@ -39,6 +39,9 @@ type EmailMessage struct {
 	// Origin says which send the message belongs to. A provider that delivers outside ignores
 	// it; the Test inbox records it on the Captured message. Nil for a message with no send behind it.
 	Origin *Origin
+	// TestSendPreset is the Integration's callback Preset for a Test send. SMTP relays each
+	// have their own header for the metadata they return in a notification.
+	TestSendPreset string
 }
 
 // Origin is where a message came from: the Outbound message of its send (zero for a

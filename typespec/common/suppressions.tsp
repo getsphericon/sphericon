@@ -13,6 +13,7 @@ enum SuppressionChannel {
  * suppression: it is a separate, per-source opt-out. */
 enum SuppressionReason {
   bounce,
+  soft_bounce_run,
   complaint,
   manual,
 }

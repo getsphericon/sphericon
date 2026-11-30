@@ -74,9 +74,7 @@ const (
 const MaxReasonChars = 500
 
 // DeliveryNotice is the normalized shape of a delivery result, one of the facts a Preset
-// produces. Only a hard
-// bounce or a complaint enters Suppression; a soft bounce still counts in the
-// deliverability rates.
+// produces. The core interprets the result for Suppression and deliverability rates.
 type DeliveryNotice struct {
 	// ID is the provider's event id; with Destination it dedupes a redelivery.
 	ID string `json:"id"`
@@ -98,6 +96,10 @@ type DeliveryNotice struct {
 	// Reason is the provider's short explanation of a bounce, delay, drop or undelivered, capped at
 	// MaxReasonChars characters.
 	Reason string `json:"reason,omitempty"`
+	// StatusCode is the RFC 3463 enhanced status code supplied by the Preset.
+	StatusCode string `json:"status_code,omitempty"`
+	// TestSend marks a notice whose provider echoed the origin of a Test send.
+	TestSend bool `json:"test_send,omitzero"`
 	// Status is the provider's own word for the state it reports (Twilio's MessageStatus), ""
 	// when it sends none: kept as it came, so the core's reading of it loses nothing.
 	Status string `json:"status,omitempty"`
@@ -230,13 +232,15 @@ type Request struct {
 
 // Preset is a parsed, validated and compiled Preset file.
 type Preset struct {
-	name        string
-	description string
-	params      map[string]any
-	paramsDoc   *jsonschema.Schema
-	verifier    verifier
-	transform   *gojq.Code
-	tests       []testCase
+	name                 string
+	description          string
+	params               map[string]any
+	paramsDoc            *jsonschema.Schema
+	verifier             verifier
+	transform            *gojq.Code
+	reportsEmailDelivery bool
+	reports              []Kind
+	tests                []testCase
 }
 
 // Name is the Preset's name.
@@ -244,6 +248,12 @@ func (p *Preset) Name() string { return p.name }
 
 // Description is the Preset's one-line description, possibly empty.
 func (p *Preset) Description() string { return p.description }
+
+// Reports says whether this provider reports Delivery notices of kind.
+func (p *Preset) Reports(kind Kind) bool { return slices.Contains(p.reports, kind) }
+
+// ReportsEmailDelivery says whether a verified Preset case produces an email delivery.
+func (p *Preset) ReportsEmailDelivery() bool { return p.reportsEmailDelivery }
 
 // ParamsSchema is the JSON Schema of the params, as the Preset file wrote it.
 func (p *Preset) ParamsSchema() map[string]any { return p.params }

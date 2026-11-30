@@ -3,6 +3,7 @@
 # program's output are exercised through the Preset's own tests.
 version: 1
 name: hostile
+reports: [bounce]
 params:
   type: object
   required: [token]

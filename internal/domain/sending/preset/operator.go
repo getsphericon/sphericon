@@ -19,13 +19,21 @@ func Open(arg string) (*Preset, error) {
 	case !errors.Is(err, os.ErrNotExist):
 		return nil, err
 	}
-	reg, err := Load(nil)
+	entries, err := builtinFS.ReadDir("builtin")
 	if err != nil {
 		return nil, err
 	}
-	p, ok := reg.Get(arg)
-	if !ok {
-		return nil, fmt.Errorf("%q is neither a file nor a built-in Preset (%s)", arg, strings.Join(reg.Names(), ", "))
+	var names []string
+	for _, entry := range entries {
+		name := strings.TrimSuffix(entry.Name(), ".yaml")
+		if name == arg {
+			data, err := builtinFS.ReadFile("builtin/" + entry.Name())
+			if err != nil {
+				return nil, err
+			}
+			return Parse(entry.Name(), data)
+		}
+		names = append(names, name)
 	}
-	return p, nil
+	return nil, fmt.Errorf("%q is neither a file nor a built-in Preset (%s)", arg, strings.Join(names, ", "))
 }

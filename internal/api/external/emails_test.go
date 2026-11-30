@@ -171,14 +171,13 @@ func TestExternalEmailsSendRecordsTrace(t *testing.T) {
 
 	contact := env.DB.Contact.GetX(ctx, fixtures.ContactAliceID)
 
-	_, err := c.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
+	sentMessage, err := c.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
 		TemplateId:  templateID(tmpl),
 		Destination: fixtures.ContactAliceEmail,
 	}, externalapi.EmailsSendParams{})
 	require.NoError(t, err)
 
-	rec, err := env.DB.OutboundMessage.Query().
-		Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.KindEQ(outboundmessage.KindTransactional), outboundmessage.Destination(fixtures.ContactAliceEmail)).Only(ctx)
+	rec, err := env.DB.Scoped(fixtures.AcmeID).OutboundMessage().Get(ctx, int64(sentMessage.ID))
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessage.StatusSent, rec.Status)
 	assert.Equal(t, outboundmessage.KindTransactional, rec.Kind)

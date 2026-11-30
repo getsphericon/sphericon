@@ -1,0 +1,10 @@
+{
+  "Message": "{\"notificationType\":\"Bounce\",\"bounce\":{\"bounceType\":\"Transient\",\"bounceSubType\":\"General\",\"bouncedRecipients\":[{\"emailAddress\":\"soft@example.com\",\"diagnosticCode\":\"452 4.2.2 mailbox full\"}]}}",
+  "MessageId": "sns-General",
+  "Signature": "OA/BIBMgIhXwW7sUWy4BZ04wmz3bZpGUE2ye60jSCDxtoMgTPr1ptY8UjD8gT9PoipwS6ZqWI08DNBuL4Yvx7mMnVL0N1NCNyxnNPh3AmYWSY5qj1KOad0LPWqT7cVprZtxubHOkkn42GtHbZu1duF4Qo8SFEka6L/gpF6slmQiJ5QZuhIVd+pHZyzkKIjCY3qxyDt8bqpXoauOQ4zfSErbPf+aXyJw0Pjg8sMgyQfpYY2/JoJ2oko+CU09yCafOV7v7KFZoc2l3fL8vtNjVTy7diH7XNmdMWSbMr+nTQRiPahfxR7Urs/lfAMhTBwl3ghknB2At0NT+oWDrzYiflQ==",
+  "SignatureVersion": "2",
+  "SigningCertURL": "https://sns.eu-west-1.amazonaws.com/SimpleNotificationService-sphericon-bounces.pem",
+  "Timestamp": "2026-01-01T00:00:00.000Z",
+  "TopicArn": "arn:aws:sns:eu-west-1:123456789012:acme-ses-events",
+  "Type": "Notification"
+}

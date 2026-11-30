@@ -329,6 +329,8 @@
   status: sent
   tracked: true
   sending_domain: codebasics.dev
+  integration_id: 2
+  destination: alice@example.com
   provider_message_id: 'ses-msg-alice-1'
   sent_at: '{{daysAgo 1}}'
   claimed_at: '{{daysAgo 1}}'
@@ -345,6 +347,8 @@
   status: sent
   tracked: true
   sending_domain: codebasics.dev
+  integration_id: 20
+  destination: alice@example.com
   provider_message_id: 'pm-msg-alice-1'
   sent_at: '{{daysAgo 1}}'
   claimed_at: '{{daysAgo 1}}'
@@ -360,6 +364,8 @@
   status: sent
   tracked: true
   sending_domain: codebasics.dev
+  integration_id: 21
+  destination: alice@example.com
   provider_message_id: '<mg-msg-alice-1@codebasics.dev>'
   sent_at: '{{daysAgo 1}}'
   claimed_at: '{{daysAgo 1}}'

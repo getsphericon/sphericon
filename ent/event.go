@@ -46,6 +46,8 @@ type Event struct {
 	Properties map[string]interface{} `json:"properties,omitempty"`
 	// OccurredAt holds the value of the "occurred_at" field.
 	OccurredAt time.Time `json:"occurred_at,omitempty"`
+	// EmailRunAt holds the value of the "email_run_at" field.
+	EmailRunAt *time.Time `json:"email_run_at,omitempty"`
 	// Machine holds the value of the "machine" field.
 	Machine bool `json:"machine,omitempty"`
 	// Captured holds the value of the "captured" field.
@@ -138,7 +140,7 @@ func (*Event) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case event.FieldSourceID, event.FieldVisitorID, event.FieldSubjectID, event.FieldEmail, event.FieldPhone, event.FieldAction, event.FieldURL:
 			values[i] = new(sql.NullString)
-		case event.FieldCreatedAt, event.FieldUpdatedAt, event.FieldOccurredAt:
+		case event.FieldCreatedAt, event.FieldUpdatedAt, event.FieldOccurredAt, event.FieldEmailRunAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -239,6 +241,13 @@ func (_m *Event) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field occurred_at", values[i])
 			} else if value.Valid {
 				_m.OccurredAt = value.Time
+			}
+		case event.FieldEmailRunAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field email_run_at", values[i])
+			} else if value.Valid {
+				_m.EmailRunAt = new(time.Time)
+				*_m.EmailRunAt = value.Time
 			}
 		case event.FieldMachine:
 			if value, ok := values[i].(*sql.NullBool); !ok {
@@ -386,6 +395,11 @@ func (_m *Event) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("occurred_at=")
 	builder.WriteString(_m.OccurredAt.Format(time.ANSIC))
+	builder.WriteString(", ")
+	if v := _m.EmailRunAt; v != nil {
+		builder.WriteString("email_run_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
 	builder.WriteString(", ")
 	builder.WriteString("machine=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Machine))

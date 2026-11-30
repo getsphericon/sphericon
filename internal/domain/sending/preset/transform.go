@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/mail"
 	"reflect"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -189,6 +190,28 @@ func decodeStrict(raw []byte, into any) error {
 	return dec.Decode(into)
 }
 
+// RFC 3463 allows one to three digits per subject and detail, without leading zeroes.
+const statusCodePattern = `[245]\.(?:0|[1-9]\d{0,2})\.(?:0|[1-9]\d{0,2})`
+
+var (
+	validStatusCode = regexp.MustCompile("^" + statusCodePattern + "$")
+	// Match a whole code, including when a sentence ends with it. An IPv4 address
+	// or a longer dotted identifier must never classify a bounce.
+	diagnosticStatusCode = regexp.MustCompile(`(?:^|[^\w.])(` + statusCodePattern + `)(?:$|[^\w.]|\.(?:$|\s))`)
+)
+
+// BounceStatusCode reads a bounce's enhanced status code, falling back to the diagnostic
+// when the Preset supplies none.
+func (n DeliveryNotice) BounceStatusCode() string {
+	if n.StatusCode != "" {
+		return n.StatusCode
+	}
+	if match := diagnosticStatusCode.FindStringSubmatch(n.Reason); match != nil {
+		return match[1]
+	}
+	return ""
+}
+
 // rawNotice is a Delivery notice as the program returns it.
 type rawNotice struct {
 	ID            string  `json:"id"`
@@ -198,6 +221,8 @@ type rawNotice struct {
 	Hard          *bool   `json:"hard"`
 	SendingDomain *string `json:"sending_domain"`
 	MessageID     *string `json:"message_id"`
+	TestSend      bool    `json:"test_send"`
+	StatusCode    string  `json:"status_code"`
 	Reason        *string `json:"reason"`
 	Status        *string `json:"status"`
 	ErrorCode     *string `json:"error_code"`
@@ -230,9 +255,14 @@ func validateNotice(raw []byte) (DeliveryNotice, error) {
 		ID:          r.ID,
 		Channel:     ch,
 		Destination: dest,
+		TestSend:    r.TestSend,
 		Kind:        Kind(r.Kind),
 		Hard:        r.Hard != nil && *r.Hard,
 	}
+	if r.StatusCode != "" && !validStatusCode.MatchString(r.StatusCode) {
+		return DeliveryNotice{}, errors.New("status_code is not an enhanced status code")
+	}
+	f.StatusCode = r.StatusCode
 	if f.Status, err = optionalID("status", r.Status); err != nil {
 		return DeliveryNotice{}, err
 	}

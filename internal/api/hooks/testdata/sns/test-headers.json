@@ -1,0 +1,10 @@
+{
+  "Message": "{\"bounce\":{\"bounceSubType\":\"General\",\"bounceType\":\"Transient\",\"bouncedRecipients\":[{\"emailAddress\":\"preview@example.com\"}]},\"mail\":{\"headers\":[{\"name\":\"X-Sphericon-Origin\",\"value\":\"test\"}]},\"notificationType\":\"Bounce\"}",
+  "MessageId": "sns-test-headers",
+  "Signature": "YZ6V2a2uZnIg2ZJiiUqvUXxNAeaBlv6Fe/Hl70L43HfYEM8o9HV3q0CpDOmAmo27AflBhIGG7eP73g3Nm9D05HypxD4mKA626oxAiMDZMdJ3U83SneRsmZ4G4ehpUl2r0tymxNxO10gyHpH//6v/Sta3J644I43lcSvV1MLaGCKFbq1L0PzHoivmH+nol8kBittKsZDEsl+cqMEtC3w6a24qG6fvI+h3lZNdG96YD1yZhYxDx11OlaNY6id22GF/CNt6L70QZJwQoaVq3wheML9Zx0i4PL7+0lpYpqwOg4aE3KJBbMxUY3m+nFHBV/m8iEWVnEGjUCYDUzuq6/fkTA==",
+  "SignatureVersion": "2",
+  "SigningCertURL": "https://sns.eu-west-1.amazonaws.com/SimpleNotificationService-sphericon-bounces.pem",
+  "Timestamp": "2026-01-01T00:00:00.000Z",
+  "TopicArn": "arn:aws:sns:eu-west-1:123456789012:acme-ses-events",
+  "Type": "Notification"
+}

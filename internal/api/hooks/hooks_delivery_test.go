@@ -9,7 +9,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -59,7 +58,6 @@ func TestSESDeliveryNoticeLinksAndStampsTheMessage(t *testing.T) {
 	assert.Equal(t, sesAliceProviderMessageID, got[0].ProviderMessageID)
 	assert.Equal(t, "transactional", got[0].Surface)
 	assert.EqualValues(t, fixtures.ContactAliceID, got[0].ContactID)
-	assert.Equal(t, "sns-msg-20/"+fixtures.ContactAliceEmail, got[0].DedupID)
 
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	m := sesAliceMessage(t, env)
@@ -83,9 +81,7 @@ func TestSESDeliveryStampIsSetOnce(t *testing.T) {
 	m := sesAliceMessage(t, env)
 	require.NotNil(t, m.DeliveredAt)
 	assert.True(t, first.Equal(*m.DeliveredAt), "the first stamp is never replaced")
-	n, err := env.DB.Event.Query().Where(event.SourceID(systemevent.EmailDelivered + ":sns-msg-20/" + fixtures.ContactAliceEmail)).Count(t.Context())
-	require.NoError(t, err)
-	assert.Equal(t, 1, n)
+	assert.Len(t, failuresFor(t, env, fixtures.ContactAliceEmail), 1)
 }
 
 // A delay and a drop are Events with a reason, linked to the message, and stamp nothing.
@@ -127,7 +123,6 @@ func TestSESNoticeWithoutAMatchingMessageStaysAtTheAddress(t *testing.T) {
 	}
 	assert.Equal(t, "ses-msg-unknown", got[0].ProviderMessageID)
 	assert.Nil(t, sesAliceMessage(t, env).DeliveredAt)
-	applySuppression(t, env)
 	assert.True(t, suppressed(t, env, fixtures.ContactAliceEmail), "the hard bounce still suppresses")
 }
 
@@ -151,7 +146,6 @@ func TestSESBounceAndComplaintStampTheirKindAndSuppress(t *testing.T) {
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	assert.NotNil(t, sesAliceMessage(t, env).ComplainedAt)
 
-	applySuppression(t, env)
 	assert.True(t, suppressed(t, env, fixtures.ContactAliceEmail))
 }
 
@@ -162,7 +156,6 @@ func TestSESOnlyHardBouncesAndComplaintsSuppress(t *testing.T) {
 	for _, name := range []string{"delivery", "delay", "drop", "soft-bounce"} {
 		postNotice(t, env, name)
 	}
-	applySuppression(t, env)
 
 	assert.False(t, suppressed(t, env, fixtures.ContactAliceEmail))
 	assert.False(t, suppressed(t, env, "soft@example.com"))

@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
 	"github.com/getsphericon/sphericon/ent/starttoken"
+	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
@@ -296,6 +297,21 @@ func (_u *IntegrationUpdate) SetWorkspace(v *Workspace) *IntegrationUpdate {
 	return _u.SetWorkspaceID(v.ID)
 }
 
+// AddTestSendReceiptIDs adds the "test_send_receipts" edge to the TestSendReceipt entity by IDs.
+func (_u *IntegrationUpdate) AddTestSendReceiptIDs(ids ...int64) *IntegrationUpdate {
+	_u.mutation.AddTestSendReceiptIDs(ids...)
+	return _u
+}
+
+// AddTestSendReceipts adds the "test_send_receipts" edges to the TestSendReceipt entity.
+func (_u *IntegrationUpdate) AddTestSendReceipts(v ...*TestSendReceipt) *IntegrationUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddTestSendReceiptIDs(ids...)
+}
+
 // SetProviderLimiterID sets the "provider_limiter" edge to the ProviderLimiter entity by ID.
 func (_u *IntegrationUpdate) SetProviderLimiterID(id int64) *IntegrationUpdate {
 	_u.mutation.SetProviderLimiterID(id)
@@ -403,6 +419,27 @@ func (_u *IntegrationUpdate) Mutation() *IntegrationMutation {
 func (_u *IntegrationUpdate) ClearWorkspace() *IntegrationUpdate {
 	_u.mutation.ClearWorkspace()
 	return _u
+}
+
+// ClearTestSendReceipts clears all "test_send_receipts" edges to the TestSendReceipt entity.
+func (_u *IntegrationUpdate) ClearTestSendReceipts() *IntegrationUpdate {
+	_u.mutation.ClearTestSendReceipts()
+	return _u
+}
+
+// RemoveTestSendReceiptIDs removes the "test_send_receipts" edge to TestSendReceipt entities by IDs.
+func (_u *IntegrationUpdate) RemoveTestSendReceiptIDs(ids ...int64) *IntegrationUpdate {
+	_u.mutation.RemoveTestSendReceiptIDs(ids...)
+	return _u
+}
+
+// RemoveTestSendReceipts removes "test_send_receipts" edges to TestSendReceipt entities.
+func (_u *IntegrationUpdate) RemoveTestSendReceipts(v ...*TestSendReceipt) *IntegrationUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveTestSendReceiptIDs(ids...)
 }
 
 // ClearProviderLimiter clears the "provider_limiter" edge to the ProviderLimiter entity.
@@ -691,6 +728,51 @@ func (_u *IntegrationUpdate) sqlSave(ctx context.Context) (_node int, err error)
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.TestSendReceiptsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   integration.TestSendReceiptsTable,
+			Columns: []string{integration.TestSendReceiptsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(testsendreceipt.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedTestSendReceiptsIDs(); len(nodes) > 0 && !_u.mutation.TestSendReceiptsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   integration.TestSendReceiptsTable,
+			Columns: []string{integration.TestSendReceiptsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(testsendreceipt.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.TestSendReceiptsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   integration.TestSendReceiptsTable,
+			Columns: []string{integration.TestSendReceiptsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(testsendreceipt.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -1216,6 +1298,21 @@ func (_u *IntegrationUpdateOne) SetWorkspace(v *Workspace) *IntegrationUpdateOne
 	return _u.SetWorkspaceID(v.ID)
 }
 
+// AddTestSendReceiptIDs adds the "test_send_receipts" edge to the TestSendReceipt entity by IDs.
+func (_u *IntegrationUpdateOne) AddTestSendReceiptIDs(ids ...int64) *IntegrationUpdateOne {
+	_u.mutation.AddTestSendReceiptIDs(ids...)
+	return _u
+}
+
+// AddTestSendReceipts adds the "test_send_receipts" edges to the TestSendReceipt entity.
+func (_u *IntegrationUpdateOne) AddTestSendReceipts(v ...*TestSendReceipt) *IntegrationUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddTestSendReceiptIDs(ids...)
+}
+
 // SetProviderLimiterID sets the "provider_limiter" edge to the ProviderLimiter entity by ID.
 func (_u *IntegrationUpdateOne) SetProviderLimiterID(id int64) *IntegrationUpdateOne {
 	_u.mutation.SetProviderLimiterID(id)
@@ -1323,6 +1420,27 @@ func (_u *IntegrationUpdateOne) Mutation() *IntegrationMutation {
 func (_u *IntegrationUpdateOne) ClearWorkspace() *IntegrationUpdateOne {
 	_u.mutation.ClearWorkspace()
 	return _u
+}
+
+// ClearTestSendReceipts clears all "test_send_receipts" edges to the TestSendReceipt entity.
+func (_u *IntegrationUpdateOne) ClearTestSendReceipts() *IntegrationUpdateOne {
+	_u.mutation.ClearTestSendReceipts()
+	return _u
+}
+
+// RemoveTestSendReceiptIDs removes the "test_send_receipts" edge to TestSendReceipt entities by IDs.
+func (_u *IntegrationUpdateOne) RemoveTestSendReceiptIDs(ids ...int64) *IntegrationUpdateOne {
+	_u.mutation.RemoveTestSendReceiptIDs(ids...)
+	return _u
+}
+
+// RemoveTestSendReceipts removes "test_send_receipts" edges to TestSendReceipt entities.
+func (_u *IntegrationUpdateOne) RemoveTestSendReceipts(v ...*TestSendReceipt) *IntegrationUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveTestSendReceiptIDs(ids...)
 }
 
 // ClearProviderLimiter clears the "provider_limiter" edge to the ProviderLimiter entity.
@@ -1641,6 +1759,51 @@ func (_u *IntegrationUpdateOne) sqlSave(ctx context.Context) (_node *Integration
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.TestSendReceiptsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   integration.TestSendReceiptsTable,
+			Columns: []string{integration.TestSendReceiptsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(testsendreceipt.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedTestSendReceiptsIDs(); len(nodes) > 0 && !_u.mutation.TestSendReceiptsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   integration.TestSendReceiptsTable,
+			Columns: []string{integration.TestSendReceiptsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(testsendreceipt.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.TestSendReceiptsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   integration.TestSendReceiptsTable,
+			Columns: []string{integration.TestSendReceiptsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(testsendreceipt.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

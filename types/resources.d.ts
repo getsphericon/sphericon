@@ -3211,6 +3211,7 @@ export default interface Resources {
         "bounce": "Bounced",
         "complaint": "Complaint",
         "manual": "Manual",
+        "soft_bounce_run": "Repeated soft bounces",
         "unsubscribed": "Unsubscribed"
       },
       "showLifted": "Show lifted",

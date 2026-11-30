@@ -40,7 +40,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/domain/identity/noticedelivery"
 	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -221,10 +220,11 @@ type Option func(*setup)
 type setup struct {
 	// database is the URL of a committed env's own database (Committed); nil rides the test's
 	// transaction.
-	database   func(*testing.T) string
-	cfg        *config.Config
-	now        func() time.Time
-	unlicensed bool
+	duringCustomerSend func()
+	database           func(*testing.T) string
+	cfg                *config.Config
+	now                func() time.Time
+	unlicensed         bool
 	// version is the running version the Instance module judges releases against; the
 	// test build is "dev", which is no release.
 	version string
@@ -302,6 +302,9 @@ func WithRunningVersion(v string) Option { return func(s *setup) { s.version = v
 // WithSNSCertificates replaces where an `sns` Preset gets its signing certificate (the
 // test certificate by default), so a test makes the fetch fail.
 func WithSNSCertificates(c preset.Certificates) Option { return func(s *setup) { s.certs = c } }
+
+// DuringCustomerSend runs a provider action before it returns its acceptance to the sender.
+func DuringCustomerSend(f func()) Option { return func(s *setup) { s.duringCustomerSend = f } }
 
 // Committed builds the same Instance over a database of the test's own (RealDB) whose writes
 // really commit, for a test that cannot ride the rolled-back transaction: transactions that meet
@@ -429,7 +432,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 
 	// Captured sends of the jobs tests work at once, for assertions.
 	systemMail := &CapturingSender{}
-	customerMail := &CapturingSender{}
+	customerMail := &CapturingSender{duringSend: st.duringCustomerSend}
 	var systemSender messaging.EmailSender = systemMailFrom{systemMail}
 	switch {
 	case !cfg.SystemMailConfigured():
@@ -516,7 +519,6 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		add(tb, p, txDB, ws, jobs.NewSendNoticeWorker(systemSender))
 		addScheduled(tb, p, txDB, client, injector)
 		// The consumers of the domain events, core's and the Edition's (ADR 0101).
-		add(tb, p, txDB, ws, jobs.NewSuppressEventWorker(client, do.MustInvoke[*suppressions.Module](injector)))
 		add(tb, p, txDB, ws, jobs.NewOrderEventWorker(client, do.MustInvoke[*orderrecording.UseCase](injector)))
 		add(tb, p, txDB, ws, jobs.NewBroadcastUnsubscribeEventWorker(client, do.MustInvoke[*broadcasts.Module](injector)))
 		add(tb, p, txDB, ws, jobs.NewMessageObservationWorker(client, do.MustInvoke[*outboundmessages.Module](injector)))
@@ -587,9 +589,10 @@ func (env *TestEnv) CoreHolds() *holds.Holds {
 // Set Err to make Send fail with it — used to drive the send-path error branches
 // (e.g. the verified-domain gate) that the real providers are stubbed out of.
 type CapturingSender struct {
-	mu   sync.Mutex
-	sent []messaging.EmailMessage
-	Err  error
+	duringSend func()
+	mu         sync.Mutex
+	sent       []messaging.EmailMessage
+	Err        error
 
 	// pending works the Notices' jobs waiting in the queue before a read, so a test reads the mail
 	// its request queued as sent (SystemMail); nil for a sender no job sends through.
@@ -611,6 +614,9 @@ func (s *CapturingSender) DefaultFrom() (address, name string) {
 }
 
 func (s *CapturingSender) Send(_ context.Context, msg messaging.EmailMessage) (messaging.Receipt, error) {
+	if s.duringSend != nil {
+		s.duringSend()
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.Err != nil {

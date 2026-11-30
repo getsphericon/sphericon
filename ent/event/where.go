@@ -110,6 +110,11 @@ func OccurredAt(v time.Time) predicate.Event {
 	return predicate.Event(sql.FieldEQ(FieldOccurredAt, v))
 }
 
+// EmailRunAt applies equality check predicate on the "email_run_at" field. It's identical to EmailRunAtEQ.
+func EmailRunAt(v time.Time) predicate.Event {
+	return predicate.Event(sql.FieldEQ(FieldEmailRunAt, v))
+}
+
 // Machine applies equality check predicate on the "machine" field. It's identical to MachineEQ.
 func Machine(v bool) predicate.Event {
 	return predicate.Event(sql.FieldEQ(FieldMachine, v))
@@ -763,6 +768,56 @@ func OccurredAtLT(v time.Time) predicate.Event {
 // OccurredAtLTE applies the LTE predicate on the "occurred_at" field.
 func OccurredAtLTE(v time.Time) predicate.Event {
 	return predicate.Event(sql.FieldLTE(FieldOccurredAt, v))
+}
+
+// EmailRunAtEQ applies the EQ predicate on the "email_run_at" field.
+func EmailRunAtEQ(v time.Time) predicate.Event {
+	return predicate.Event(sql.FieldEQ(FieldEmailRunAt, v))
+}
+
+// EmailRunAtNEQ applies the NEQ predicate on the "email_run_at" field.
+func EmailRunAtNEQ(v time.Time) predicate.Event {
+	return predicate.Event(sql.FieldNEQ(FieldEmailRunAt, v))
+}
+
+// EmailRunAtIn applies the In predicate on the "email_run_at" field.
+func EmailRunAtIn(vs ...time.Time) predicate.Event {
+	return predicate.Event(sql.FieldIn(FieldEmailRunAt, vs...))
+}
+
+// EmailRunAtNotIn applies the NotIn predicate on the "email_run_at" field.
+func EmailRunAtNotIn(vs ...time.Time) predicate.Event {
+	return predicate.Event(sql.FieldNotIn(FieldEmailRunAt, vs...))
+}
+
+// EmailRunAtGT applies the GT predicate on the "email_run_at" field.
+func EmailRunAtGT(v time.Time) predicate.Event {
+	return predicate.Event(sql.FieldGT(FieldEmailRunAt, v))
+}
+
+// EmailRunAtGTE applies the GTE predicate on the "email_run_at" field.
+func EmailRunAtGTE(v time.Time) predicate.Event {
+	return predicate.Event(sql.FieldGTE(FieldEmailRunAt, v))
+}
+
+// EmailRunAtLT applies the LT predicate on the "email_run_at" field.
+func EmailRunAtLT(v time.Time) predicate.Event {
+	return predicate.Event(sql.FieldLT(FieldEmailRunAt, v))
+}
+
+// EmailRunAtLTE applies the LTE predicate on the "email_run_at" field.
+func EmailRunAtLTE(v time.Time) predicate.Event {
+	return predicate.Event(sql.FieldLTE(FieldEmailRunAt, v))
+}
+
+// EmailRunAtIsNil applies the IsNil predicate on the "email_run_at" field.
+func EmailRunAtIsNil() predicate.Event {
+	return predicate.Event(sql.FieldIsNull(FieldEmailRunAt))
+}
+
+// EmailRunAtNotNil applies the NotNil predicate on the "email_run_at" field.
+func EmailRunAtNotNil() predicate.Event {
+	return predicate.Event(sql.FieldNotNull(FieldEmailRunAt))
 }
 
 // MachineEQ applies the EQ predicate on the "machine" field.

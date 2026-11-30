@@ -2,6 +2,7 @@
 version: 1
 name: postmark
 description: Postmark delivery, bounce and spam complaint webhooks, authenticated with HTTP basic auth.
+reports: [bounce, complaint, delivery, delay]
 params:
   type: object
   required: [user, secret]
@@ -55,8 +56,11 @@ transform: |
   | def notice($kind):
       {id: (($b.ID // $b.MessageID) | if . == null then null else tostring end),
        destination: ($b.Email // $b.Recipient), kind: $kind, sending_domain: $domain,
+       test_send: (any(($b.Metadata // {} | to_entries[]); (.key | ascii_downcase) == "sphericon-origin" and .value == "test")),
        message_id: $b.MessageID, reason: ($b.Details // $b.Description)} | keep;
-  def bounce($hard): [notice("bounce") + {hard: $hard}];
+  def bounce($hard):
+    {SoftBounce: "4.2.0", DnsError: "4.4.0", Blocked: "4.7.0", DMARCPolicy: "4.7.0"}[$type] as $code
+    | [(notice("bounce") + {hard: $hard, status_code: $code}) | keep];
   if $b.RecordType == "SpamComplaint" then [notice("complaint")]
   elif $b.RecordType == "Delivery" then [notice("delivery")]
   elif $b.RecordType == "Bounce" then
@@ -91,6 +95,70 @@ tests:
       headers:
         Authorization: Basic cG9zdG1hcmstdXNlcjpwb3N0bWFyay10ZXN0LXRva2VuLTAxMjM0NTY3ODk=
       body: '{"RecordType":"Bounce","ID":2,"Type":"SoftBounce","TypeCode":4096,"Email":"bob@example.com","From":"hello@news.example.com","BouncedAt":"2026-01-01T00:00:00Z"}'
+    expect:
+      notices:
+        - id: '2'
+          destination: bob@example.com
+          kind: bounce
+          hard: false
+          status_code: 4.2.0
+          sending_domain: news.example.com
+  - name: DnsError is a soft bounce
+    params:
+      user: postmark-user
+      secret: postmark-test-token-0123456789
+    request:
+      headers:
+        Authorization: Basic cG9zdG1hcmstdXNlcjpwb3N0bWFyay10ZXN0LXRva2VuLTAxMjM0NTY3ODk=
+      body: '{"RecordType":"Bounce","ID":2,"Type":"DnsError","Email":"bob@example.com","From":"hello@news.example.com","BouncedAt":"2026-01-01T00:00:00Z"}'
+    expect:
+      notices:
+        - id: '2'
+          destination: bob@example.com
+          kind: bounce
+          hard: false
+          status_code: 4.4.0
+          sending_domain: news.example.com
+  - name: Blocked is a soft bounce
+    params:
+      user: postmark-user
+      secret: postmark-test-token-0123456789
+    request:
+      headers:
+        Authorization: Basic cG9zdG1hcmstdXNlcjpwb3N0bWFyay10ZXN0LXRva2VuLTAxMjM0NTY3ODk=
+      body: '{"RecordType":"Bounce","ID":2,"Type":"Blocked","Email":"bob@example.com","From":"hello@news.example.com","BouncedAt":"2026-01-01T00:00:00Z"}'
+    expect:
+      notices:
+        - id: '2'
+          destination: bob@example.com
+          kind: bounce
+          hard: false
+          status_code: 4.7.0
+          sending_domain: news.example.com
+  - name: DMARCPolicy is a soft bounce
+    params:
+      user: postmark-user
+      secret: postmark-test-token-0123456789
+    request:
+      headers:
+        Authorization: Basic cG9zdG1hcmstdXNlcjpwb3N0bWFyay10ZXN0LXRva2VuLTAxMjM0NTY3ODk=
+      body: '{"RecordType":"Bounce","ID":2,"Type":"DMARCPolicy","Email":"bob@example.com","From":"hello@news.example.com","BouncedAt":"2026-01-01T00:00:00Z"}'
+    expect:
+      notices:
+        - id: '2'
+          destination: bob@example.com
+          kind: bounce
+          hard: false
+          status_code: 4.7.0
+          sending_domain: news.example.com
+  - name: Unknown is a soft bounce
+    params:
+      user: postmark-user
+      secret: postmark-test-token-0123456789
+    request:
+      headers:
+        Authorization: Basic cG9zdG1hcmstdXNlcjpwb3N0bWFyay10ZXN0LXRva2VuLTAxMjM0NTY3ODk=
+      body: '{"RecordType":"Bounce","ID":2,"Type":"Unknown","Email":"bob@example.com","From":"hello@news.example.com","BouncedAt":"2026-01-01T00:00:00Z"}'
     expect:
       notices:
         - id: '2'

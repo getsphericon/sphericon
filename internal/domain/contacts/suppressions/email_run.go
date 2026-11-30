@@ -1,0 +1,74 @@
+package suppressions
+
+import (
+	"context"
+	"time"
+
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/event"
+	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
+	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
+)
+
+func recordEmailSuppression(ctx context.Context, s *ent.Scoped, pub events.Publisher, observedAt time.Time, e *events.EmailDelivery) error {
+	reason, immediate := ForEvent(e.Action, e.BounceKind)
+	if !immediate {
+		if e.EmailRunAt.IsZero() {
+			return nil
+		}
+		qualifies, err := softBounceRun(ctx, s, e.Email)
+		if err != nil || !qualifies {
+			return err
+		}
+		reason = entsuppression.ReasonSoftBounceRun
+	}
+	changed, err := add(ctx, s, Entry{Channel: channels.Email, Destination: e.Email, ContactID: e.ContactID, Reason: reason})
+	if err != nil || !changed {
+		return err
+	}
+	return pub.Publish(ctx, &events.EmailSuppressionRecorded{WorkspaceID: s.WorkspaceID(), Email: e.Email, Reason: string(reason), ObservedAt: observedAt})
+}
+
+// softBounceRun reads only the recipient's marked Events, ordered by the send time captured at
+// intake. A delivery or lift at the very same instant takes precedence over a bounce.
+func softBounceRun(ctx context.Context, s *ent.Scoped, address string) (bool, error) {
+	history := s.Event().Query().Where(event.EmailEQ(address), event.EmailRunAtNotNil())
+	latest, err := history.Clone().Where(event.ActionEQ(systemevent.EmailDelivered)).
+		Order(ent.Desc(event.FieldEmailRunAt)).Select(event.FieldEmailRunAt).First(ctx)
+	if err != nil && !ent.IsNotFound(err) {
+		return false, err
+	}
+	bounces := history.Where(event.ActionEQ(systemevent.EmailBounced))
+	if latest != nil {
+		bounces.Where(event.EmailRunAtGT(*latest.EmailRunAt))
+	}
+	lift, err := s.Suppression().Query().Where(entsuppression.ChannelEQ(channels.Email), entsuppression.DestinationEQ(address), entsuppression.LiftedAtNotNil()).
+		Order(ent.Desc(entsuppression.FieldLiftedAt)).Select(entsuppression.FieldLiftedAt).First(ctx)
+	if err != nil && !ent.IsNotFound(err) {
+		return false, err
+	}
+	if lift != nil {
+		bounces.Where(event.EmailRunAtGT(*lift.LiftedAt))
+	}
+
+	// Grouping produces no row for an empty run, and computes the span without transferring
+	// every delivery fact or imposing a lookback window.
+	var runs []struct {
+		Action string
+		Count  int
+		First  time.Time
+		Latest time.Time
+	}
+	err = bounces.GroupBy(event.FieldAction).
+		Aggregate(ent.As(ent.Count(), "count"),
+			ent.As(ent.Min(event.FieldEmailRunAt), "first"),
+			ent.As(ent.Max(event.FieldEmailRunAt), "latest")).
+		Scan(ctx, &runs)
+	if err != nil || len(runs) == 0 {
+		return false, err
+	}
+	run := runs[0]
+	return run.Count >= 5 && run.Latest.Sub(run.First) >= 7*24*time.Hour, nil
+}

@@ -1,0 +1,10 @@
+{
+  "Message": "{\"notificationType\":\"Bounce\",\"bounce\":{\"bounceType\":\"Transient\",\"bounceSubType\":\"General\",\"bouncedRecipients\":[{\"emailAddress\":\"run@example.com\",\"diagnosticCode\":\"smtp; 451 4.1.1 recipient unavailable\"},{\"emailAddress\":\"preview@example.com\",\"diagnosticCode\":\"smtp; 451 4.1.1 recipient unavailable\"},{\"emailAddress\":\"policy@example.com\",\"status\":\"4.7.1\",\"diagnosticCode\":\"smtp; 451 4.2.2\"},{\"emailAddress\":\"subtype@example.com\"}]},\"mail\":{\"messageId\":\"rewritten-2\"}}",
+  "MessageId": "sns-run-2",
+  "Signature": "Arwk2+mGGgqy/ML1PGbsDYoS4Z8gfvFZC3yZ2J9u/kPI18D2ZloPDHDwWMCZngsD8VrgpWQqSOuewdHVt5d0GE+rA7INWUtzembFQFCUAUPGSDlPT5bVL63eArrT+ulPukYurMR1krarBfZelwUquUCYUI4oPW9fFWn97lFfdE8hwcuPZDMqfazuvJSg7RtOnVQNlxSYmm1LFUlpNrIu0er7cO1DjMfo890/r7Ti7NJh7H3+75smka3QuwJVaoJ65S5I04JRTx7CspTdpkpZv4lxPvm96MLsNBVhzfG0aunH+0GjbwUasHh06KscxinlT1qqmqLAibrk6Bf56wvI2g==",
+  "SignatureVersion": "2",
+  "SigningCertURL": "https://sns.eu-west-1.amazonaws.com/SimpleNotificationService-sphericon-run.pem",
+  "Timestamp": "2026-01-01T00:00:00.000Z",
+  "TopicArn": "arn:aws:sns:eu-west-1:123456789012:acme-ses-events",
+  "Type": "Notification"
+}

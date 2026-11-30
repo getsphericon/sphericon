@@ -11818,6 +11818,7 @@ export type SuppressionChannel = typeof SuppressionChannel[keyof typeof Suppress
  */
 export const SuppressionReason = {
   BOUNCE: 'bounce',
+  SOFT_BOUNCE_RUN: 'soft_bounce_run',
   COMPLAINT: 'complaint',
   MANUAL: 'manual'
 } as const;

@@ -14,8 +14,10 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -123,7 +125,7 @@ func TestPostmarkIntegrationSuppressesHardBouncesAndComplaintsOnly(t *testing.T)
 	assert.EqualValues(t, fixtures.ContactAliceID, hard[0].ContactID)
 	assert.Equal(t, "postmark", hard[0].Provider)
 	assert.Equal(t, "codebasics.dev", hard[0].SendingDomain)
-	assert.Equal(t, "101/"+fixtures.ContactAliceEmail, hard[0].DedupID)
+	assert.Equal(t, "email:20:101/"+fixtures.ContactAliceEmail, hard[0].DedupID)
 
 	soft := failuresFor(t, env, "soft@example.com")
 	require.Len(t, soft, 1, "a soft bounce is published: the deliverability rates read it")
@@ -133,7 +135,6 @@ func TestPostmarkIntegrationSuppressesHardBouncesAndComplaintsOnly(t *testing.T)
 	assert.Equal(t, systemevent.EmailComplained, complaint[0].Action)
 	assert.Empty(t, failuresFor(t, env, "gone@example.com"), "an unsubscribe request is not a delivery failure")
 
-	applySuppression(t, env)
 	assert.True(t, suppressed(t, env, fixtures.ContactAliceEmail))
 	assert.True(t, suppressed(t, env, "angry@example.com"))
 	assert.False(t, suppressed(t, env, "soft@example.com"))
@@ -150,7 +151,6 @@ func TestPostmarkIntegrationRefusesWrongCredentialsAndChangesNothing(t *testing.
 	assert.Equal(t, http.StatusForbidden, postmarkPost(t, env, key, "", "", body).Code)
 
 	assert.Empty(t, failuresFor(t, env, fixtures.ContactAliceEmail))
-	applySuppression(t, env)
 	assert.False(t, suppressed(t, env, fixtures.ContactAliceEmail))
 }
 
@@ -182,7 +182,7 @@ func TestMailgunIntegrationSuppressesPermanentFailuresAndComplaintsOnly(t *testi
 	assert.EqualValues(t, fixtures.ContactAliceID, hard[0].ContactID)
 	assert.Equal(t, "mailgun", hard[0].Provider)
 	assert.Equal(t, "codebasics.dev", hard[0].SendingDomain)
-	assert.Equal(t, "evt-hard/"+fixtures.ContactAliceEmail, hard[0].DedupID)
+	assert.Equal(t, "email:21:evt-hard/"+fixtures.ContactAliceEmail, hard[0].DedupID)
 
 	soft := failuresFor(t, env, "soft@example.com")
 	require.Len(t, soft, 1, "a temporary failure is Mailgun retrying: a delay")
@@ -194,7 +194,6 @@ func TestMailgunIntegrationSuppressesPermanentFailuresAndComplaintsOnly(t *testi
 	require.Len(t, fine, 1, "a delivered event is a delivery notice")
 	assert.Equal(t, systemevent.EmailDelivered, fine[0].Action)
 
-	applySuppression(t, env)
 	assert.True(t, suppressed(t, env, fixtures.ContactAliceEmail))
 	assert.True(t, suppressed(t, env, "angry@example.com"))
 	assert.False(t, suppressed(t, env, "soft@example.com"))
@@ -208,7 +207,6 @@ func TestMailgunIntegrationRefusesAWrongSigningKeyAndChangesNothing(t *testing.T
 
 	assert.Equal(t, http.StatusForbidden, rec.Code)
 	assert.Empty(t, failuresFor(t, env, fixtures.ContactAliceEmail))
-	applySuppression(t, env)
 	assert.False(t, suppressed(t, env, fixtures.ContactAliceEmail))
 }
 
@@ -269,7 +267,6 @@ func TestPostmarkTransientIsADelayAndBounceAndComplaintStamp(t *testing.T) {
 	m = messageOf(t, env, fixtures.OutboundMessagePostmarkAliceID)
 	assert.NotNil(t, m.BouncedAt)
 	assert.NotNil(t, m.ComplainedAt)
-	applySuppression(t, env)
 	assert.True(t, suppressed(t, env, fixtures.ContactAliceEmail))
 }
 
@@ -332,6 +329,26 @@ func TestMailgunDelayAndDropAreEventsAndStampNothing(t *testing.T) {
 	assert.Nil(t, m.DeliveredAt)
 	assert.Nil(t, m.BouncedAt)
 	assert.Nil(t, m.ComplainedAt)
-	applySuppression(t, env)
 	assert.False(t, suppressed(t, env, fixtures.ContactAliceEmail))
+}
+
+func TestPostmarkRecognizesTheMetadataOfATestSend(t *testing.T) {
+	env, _ := setupPreviewHooks(t)
+	env.DB.Broadcast.UpdateOneID(fixtures.BroadcastDraftID).SetIntegrationID(fixtures.IntegrationAcmePostmarkID).ExecX(t.Context())
+	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsTestSend(t.Context(),
+		&siteapi.TestSendBroadcastInput{Email: siteapi.NewOptEmailAddress("preview@example.com")},
+		siteapi.SiteBroadcastsTestSendParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(fixtures.BroadcastDraftID)})
+	require.NoError(t, err)
+	sent := env.CustomerMail.Messages()
+	require.Len(t, sent, 1)
+	wire, err := messaging.BuildMIME(sent[0])
+	require.NoError(t, err)
+	metadata := wire.GetGenHeader("X-PM-Metadata-Sphericon-Origin")
+	require.Equal(t, []string{"test"}, metadata)
+	body := `{"ID":42,"RecordType":"Bounce","Type":"SoftBounce","Email":"preview@example.com","Metadata":{"sphericon-origin":"` + metadata[0] + `"}}`
+	rec := postmarkPost(t, env, fixtures.IntegrationAcmePostmarkIngestKey, postmarkUser, postmarkToken, body)
+	require.Equal(t, http.StatusOK, rec.Code)
+	got := failuresFor(t, env, "preview@example.com")
+	require.Len(t, got, 1)
+	assert.Equal(t, "test", got[0].Surface)
 }
