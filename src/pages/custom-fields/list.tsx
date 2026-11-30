@@ -1,6 +1,7 @@
-import { Badge, Group, Menu, Stack, Text, TextInput, Title } from '@mantine/core'
+import { Badge, EmptyState, Group, Menu, Stack, Text, TextInput, Title } from '@mantine/core'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { DataTable } from 'mantine-datatable'
+import type { ReactNode } from 'react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -9,6 +10,8 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
 import { TableActions } from '../../components/TableActions.tsx'
+import { RouteFilterReset } from '../../components/TableFilters.tsx'
+import { useTableSearch } from '../../components/useTableSearch.tsx'
 import { siteCustomFieldsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteCustomFieldResource } from '../../generated/site/types.gen.ts'
 import { Route as customFieldsRoute } from '../../routes/workspaces/$workspaceId/custom-fields/index.tsx'
@@ -24,6 +27,13 @@ export function CustomFieldsListPage() {
   const { t } = useTranslation()
   const { workspaceId } = customFieldsRoute.useParams()
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
+  const { search } = customFieldsRoute.useSearch()
+  const navigate = customFieldsRoute.useNavigate()
+  const textFilter = useTableSearch(
+    search,
+    t(($) => $.table.searchField),
+    (value) => void navigate({ search: { search: value }, replace: true, viewTransition: false }),
+  )
   const canManage = can(workspace, 'custom_fields:manage')
 
   return (
@@ -31,12 +41,28 @@ export function CustomFieldsListPage() {
       <Title order={1}>{t(($) => $.nav.customFields)}</Title>
       <Text c="dimmed">{t(($) => $.customFields.hint)}</Text>
 
-      <TableActions queryKey={siteCustomFieldsListOptions({ path: { workspaceId } }).queryKey} />
+      <Group gap="xs">
+        {textFilter.header.search}
+        <Group ml="auto" gap="xs">
+          <RouteFilterReset
+            draft={textFilter.header.draft}
+            onClearDraft={textFilter.header.onClearDraft}
+          />
+          <TableActions
+            queryKey={siteCustomFieldsListOptions({ path: { workspaceId } }).queryKey}
+          />
+        </Group>
+      </Group>
       <QueryBoundary
         fallback={<TableSkeleton />}
         errorTitle={t(($) => $.alerts.customFieldLoadErrorTitle)}
       >
-        <CustomFieldsTable workspaceId={workspaceId} canManage={canManage} />
+        <CustomFieldsTable
+          workspaceId={workspaceId}
+          canManage={canManage}
+          search={search}
+          clearSearch={textFilter.empty.action}
+        />
       </QueryBoundary>
     </Stack>
   )
@@ -45,9 +71,13 @@ export function CustomFieldsListPage() {
 function CustomFieldsTable({
   workspaceId,
   canManage,
+  search,
+  clearSearch,
 }: {
   workspaceId: string
   canManage: boolean
+  search: string | undefined
+  clearSearch: ReactNode
 }) {
   const { t } = useTranslation()
   const records = useSuspenseQuery(siteCustomFieldsListOptions({ path: { workspaceId } })).data
@@ -64,11 +94,22 @@ function CustomFieldsTable({
     )
   }
 
+  const term = search?.toLowerCase() ?? ''
+  const matches = records.filter(
+    (field) => field.name.toLowerCase().includes(term) || field.key.toLowerCase().includes(term),
+  )
+  if (matches.length === 0) {
+    return (
+      <CenteredEmptyState title={t(($) => $.table.noSearchResults)}>
+        <EmptyState.Actions>{clearSearch}</EmptyState.Actions>
+      </CenteredEmptyState>
+    )
+  }
   return (
     <>
       <DataTable
         withTableBorder
-        records={records}
+        records={matches}
         columns={[
           { accessor: 'name', title: t(($) => $.customFields.nameLabel) } satisfies FieldColumn<
             (typeof records)[number]

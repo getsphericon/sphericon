@@ -182,10 +182,19 @@ func (m *Module) AddManual(ctx context.Context, s *ent.Scoped, channel channels.
 		Only(ctx)
 }
 
+type ListFilter struct {
+	Lifted bool
+	Search string
+}
+
 // List returns one page of the Workspace's active Suppressions, newest first, or of its
 // lifted ones when lifted is true.
-func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, lifted bool) (pagination.Page[*ent.Suppression], error) {
-	return pagination.List(ctx, p, query(s, lifted).Order(ent.Desc(entsuppression.FieldID)))
+func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, filter ListFilter) (pagination.Page[*ent.Suppression], error) {
+	q := query(s, filter.Lifted)
+	if filter.Search != "" {
+		q.Where(entsuppression.DestinationContainsFold(filter.Search))
+	}
+	return pagination.List(ctx, p, q.Order(ent.Desc(entsuppression.FieldID)))
 }
 
 // query is the Workspace's active Suppressions, or its lifted ones.

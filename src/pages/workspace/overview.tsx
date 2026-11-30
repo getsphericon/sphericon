@@ -50,7 +50,7 @@ export function OverviewPage() {
         workspaceId={workspaceId}
         range={range}
         periodControl={
-          <Group justify="flex-end">
+          <Group justify="space-between">
             <SegmentedControl
               size="xs"
               value={range}

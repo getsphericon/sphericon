@@ -265,27 +265,25 @@ export function AutomationsListPage() {
         collection={t(($) => $.nav.automations)}
         pageHeader={{
           actions: <Button onClick={openCreate}>{t(($) => $.automations.addAutomation)}</Button>,
-          toolbar: (
-            <>
-              <ArchiveViewControl
-                archived={archived}
-                onChange={(next) => changeSearch({ archived: next || undefined })}
-              />
-              {state && (
-                <ActiveTableFilters
-                  filters={[
-                    {
-                      key: 'state',
-                      label: t(($) => $.table.activeFilter, {
-                        label: t(($) => $.automations.statusLabel),
-                        value: t(($) => $.automations.state[state]),
-                      }),
-                      onRemove: () => changeSearch({ state: undefined }),
-                    },
-                  ]}
-                />
-              )}
-            </>
+          view: (
+            <ArchiveViewControl
+              archived={archived}
+              onChange={(next) => changeSearch({ archived: next || undefined })}
+            />
+          ),
+          toolbar: state && (
+            <ActiveTableFilters
+              filters={[
+                {
+                  key: 'state',
+                  label: t(($) => $.table.activeFilter, {
+                    label: t(($) => $.automations.statusLabel),
+                    value: t(($) => $.automations.state[state]),
+                  }),
+                  onRemove: () => changeSearch({ state: undefined }),
+                },
+              ]}
+            />
           ),
           draft: search,
           onClearDraft: clearDraft,

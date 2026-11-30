@@ -30,6 +30,25 @@ func TestSiteTransactionalEmailsList(t *testing.T) {
 	}
 }
 
+func TestSiteTransactionalEmailsFilterByRecipientAndOutcome(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteTransactionalEmailsListParams{
+		WorkspaceId: fixtures.AcmePublicID,
+		Destination: siteapi.NewOptString("ETHAN.DATA"),
+		Status:      siteapi.NewOptSiteTransactionalEmailStatus(siteapi.SiteTransactionalEmailStatusSuppressed),
+	}
+	res, err := c.SiteTransactionalEmailsList(t.Context(), params)
+	require.NoError(t, err)
+	require.Len(t, res.Items, 1)
+	assert.Equal(t, siteapi.SiteTransactionalEmailStatusSuppressed, res.Items[0].Status)
+	assert.Equal(t, fixtures.OutboundMessageSkippedDestination, res.Items[0].Destination)
+	params.Status = siteapi.NewOptSiteTransactionalEmailStatus(siteapi.SiteTransactionalEmailStatusSent)
+	res, err = c.SiteTransactionalEmailsList(t.Context(), params)
+	require.NoError(t, err)
+	assert.Empty(t, res.Items)
+}
+
 // The list requires a valid JWT like the rest of the site API.
 func TestSiteTransactionalEmailsRequireAuth(t *testing.T) {
 	env := testhelper.Setup(t)

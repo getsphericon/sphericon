@@ -187,7 +187,11 @@ func (m *Module) DeleteAll(ctx context.Context, s *ent.Scoped) error {
 }
 
 // List returns one page of the Workspace's Captured messages, newest first.
-func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params) (pagination.Page[*ent.CapturedMessage], error) {
-	return pagination.List(ctx, p, s.CapturedMessage().Query().
+func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, search string) (pagination.Page[*ent.CapturedMessage], error) {
+	q := s.CapturedMessage().Query()
+	if search != "" {
+		q.Where(capturedmessage.Or(capturedmessage.RecipientContainsFold(search), capturedmessage.SubjectContainsFold(search)))
+	}
+	return pagination.List(ctx, p, q.
 		Order(ent.Desc(capturedmessage.FieldCreatedAt), ent.Desc(capturedmessage.FieldID)))
 }

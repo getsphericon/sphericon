@@ -1242,12 +1242,22 @@ func (m *Module) recordSent(ctx context.Context, s *ent.Scoped, req Request, msg
 	return Result{Outcome: Sent, MessageID: msg.ID}, nil
 }
 
+type TransactionalListFilter struct {
+	Destination string
+	Status      *outboundmessage.Status
+}
+
 // ListTransactional returns one page of the Workspace's Transactional Outbound messages,
 // most recent first.
-func (m *Module) ListTransactional(ctx context.Context, s *ent.Scoped, p pagination.Params) (pagination.Page[*ent.OutboundMessage], error) {
-	return pagination.List(ctx, p, s.OutboundMessage().Query().
-		Where(outboundmessage.KindEQ(outboundmessage.KindTransactional)).
-		Order(ent.Desc(outboundmessage.FieldID)))
+func (m *Module) ListTransactional(ctx context.Context, s *ent.Scoped, p pagination.Params, filter TransactionalListFilter) (pagination.Page[*ent.OutboundMessage], error) {
+	q := s.OutboundMessage().Query().Where(outboundmessage.KindEQ(outboundmessage.KindTransactional))
+	if filter.Destination != "" {
+		q.Where(outboundmessage.DestinationContainsFold(filter.Destination))
+	}
+	if filter.Status != nil {
+		q.Where(outboundmessage.StatusEQ(*filter.Status))
+	}
+	return pagination.List(ctx, p, q.Order(ent.Desc(outboundmessage.FieldID)))
 }
 
 // recordOptedOut records that the person at target stopped at the provider, which refused the send

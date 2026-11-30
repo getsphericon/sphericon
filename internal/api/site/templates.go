@@ -11,7 +11,7 @@ import (
 func (h *Handlers) SiteTemplatesList(ctx context.Context, params siteapi.SiteTemplatesListParams) (*siteapi.SiteTemplatesListOK, error) {
 	scoped := workspaceScope(ctx)
 
-	page, err := h.templates.List(ctx, scoped, pagination.ParamsOf(params.Page, params.PageSize))
+	page, err := h.templates.List(ctx, scoped, pagination.ParamsOf(params.Page, params.PageSize), params.Search.Or(""))
 	if err != nil {
 		return nil, err
 	}

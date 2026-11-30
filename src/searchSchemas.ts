@@ -24,6 +24,8 @@ export const pageParam = z.coerce.number().int().min(2).optional().catch(undefin
 // The search of a paged list page.
 export const pagedSearch = z.object({ page: pageParam })
 
+export const listTextSearch = z.object({ search: z.coerce.string().optional().catch(undefined) })
+
 // The search of a list with an archived view (ArchiveViewControl): the archived rows are shown
 // while `archived` is set.
 export const archivableSearch = pagedSearch.extend({

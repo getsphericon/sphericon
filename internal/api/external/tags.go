@@ -10,7 +10,7 @@ import (
 
 func (h *Handlers) TagsList(ctx context.Context, params externalapi.TagsListParams) (*externalapi.TagsListOK, error) {
 	scoped := auth.TokenScoped(ctx)
-	all, err := h.tags.List(ctx, scoped)
+	all, err := h.tags.List(ctx, scoped, "")
 	if err != nil {
 		return nil, err
 	}

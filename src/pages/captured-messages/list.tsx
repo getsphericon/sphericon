@@ -2,6 +2,7 @@ import { Badge, Menu, Group, Stack, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import { PagedTable } from '../../components/PagedTable.tsx'
+import { useTableSearch } from '../../components/useTableSearch.tsx'
 import {
   siteCapturedMessagesDeleteAllMutation,
   siteCapturedMessagesListOptions,
@@ -17,10 +18,20 @@ import type { FieldColumn } from '../../utils/tableColumns.ts'
 
 export function CapturedMessagesListPage() {
   const { formatDateTime } = useFormat()
-  const { page } = capturedMessagesRoute.useSearch()
+  const { page, search } = capturedMessagesRoute.useSearch()
   const { t } = useTranslation()
   const { workspaceId } = capturedMessagesRoute.useParams()
   const navigate = capturedMessagesRoute.useNavigate()
+  const textFilter = useTableSearch(
+    search,
+    t(($) => $.table.searchRecipientSubject),
+    (value) =>
+      void navigate({
+        search: (prev) => ({ ...prev, search: value, page: undefined }),
+        replace: true,
+        viewTransition: false,
+      }),
+  )
   const confirm = useConfirmation()
 
   const deleteAll = useResourceMutation({
@@ -35,10 +46,16 @@ export function CapturedMessagesListPage() {
         page={page}
         onPageChange={(next) => void navigate({ search: withPage(next), viewTransition: false })}
         pageSize={20}
-        options={(query) => siteCapturedMessagesListOptions({ path: { workspaceId }, query })}
+        options={(query) =>
+          siteCapturedMessagesListOptions({
+            path: { workspaceId },
+            query: { ...query, ...(search && { search }) },
+          })
+        }
         loadErrorTitle={t(($) => $.capturedMessages.loadError)}
         collection={t(($) => $.capturedMessages.title)}
         pageHeader={{
+          ...textFilter.header,
           tableActions: (
             <Menu.Item
               color="red"
@@ -60,7 +77,7 @@ export function CapturedMessagesListPage() {
             </Text>
           ),
         }}
-        empty={{ title: t(($) => $.capturedMessages.noRecords) }}
+        empty={search ? textFilter.empty : { title: t(($) => $.capturedMessages.noRecords) }}
         onRowClick={(record) =>
           void navigate({
             to: capturedMessageRoute.to,

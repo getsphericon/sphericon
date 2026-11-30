@@ -7887,6 +7887,11 @@ export const zSiteInvitationResourceKeyWorkspaceId = zWorkspaceId;
 export const zSiteInvitationResourceParentKey = zWorkspaceId;
 
 /**
+ * Text contained in the name or identifying text of a record
+ */
+export const zSiteListSearch = z.string();
+
+/**
  * Unique identifier
  */
 export const zSiteMembershipResourceKeyId = zEntityId;
@@ -7957,7 +7962,7 @@ export const zSiteSegmentResourceParentKey = zWorkspaceId;
 /**
  * true lists the lifted suppressions instead of the active ones; the default hides them
  */
-export const zSiteSuppressionListQuery = z.boolean();
+export const zSiteSuppressionListQueryLifted = z.boolean();
 
 /**
  * Unique identifier
@@ -8915,7 +8920,8 @@ export const zSiteCapturedMessagesListPath = z.object({
 
 export const zSiteCapturedMessagesListQuery = z.object({
   page: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional().default(1),
-  pageSize: z.int().gte(1).lte(100).optional().default(25)
+  pageSize: z.int().gte(1).lte(100).optional().default(25),
+  search: z.string().exactOptional()
 });
 
 /**
@@ -9996,6 +10002,7 @@ export const zSiteSuppressionsListPath = z.object({
 export const zSiteSuppressionsListQuery = z.object({
   page: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional().default(1),
   pageSize: z.int().gte(1).lte(100).optional().default(25),
+  search: z.string().exactOptional(),
   lifted: z.boolean().exactOptional()
 });
 
@@ -10037,7 +10044,8 @@ export const zSiteTagsListPath = z.object({
 
 export const zSiteTagsListQuery = z.object({
   page: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional().default(1),
-  pageSize: z.int().gte(1).lte(100).optional().default(25)
+  pageSize: z.int().gte(1).lte(100).optional().default(25),
+  search: z.string().exactOptional()
 });
 
 /**
@@ -10067,7 +10075,8 @@ export const zSiteTemplatesListPath = z.object({
 
 export const zSiteTemplatesListQuery = z.object({
   page: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional().default(1),
-  pageSize: z.int().gte(1).lte(100).optional().default(25)
+  pageSize: z.int().gte(1).lte(100).optional().default(25),
+  search: z.string().exactOptional()
 });
 
 /**
@@ -10223,7 +10232,9 @@ export const zSiteTransactionalEmailsListPath = z.object({
 
 export const zSiteTransactionalEmailsListQuery = z.object({
   page: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional().default(1),
-  pageSize: z.int().gte(1).lte(100).optional().default(25)
+  pageSize: z.int().gte(1).lte(100).optional().default(25),
+  destination: z.string().exactOptional(),
+  status: zSiteTransactionalEmailStatus.exactOptional()
 });
 
 /**
@@ -10462,7 +10473,8 @@ export const zSiteRulesListPath = z.object({
 
 export const zSiteRulesListQuery = z.object({
   page: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional().default(1),
-  pageSize: z.int().gte(1).lte(100).optional().default(25)
+  pageSize: z.int().gte(1).lte(100).optional().default(25),
+  search: z.string().exactOptional()
 });
 
 /**
@@ -10550,7 +10562,8 @@ export const zSiteSegmentsListPath = z.object({
 export const zSiteSegmentsListQuery = z.object({
   page: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional().default(1),
   pageSize: z.int().gte(1).lte(100).optional().default(25),
-  archived: z.boolean().exactOptional()
+  archived: z.boolean().exactOptional(),
+  search: z.string().exactOptional()
 });
 
 /**
