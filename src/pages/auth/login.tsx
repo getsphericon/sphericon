@@ -1,4 +1,4 @@
-import { Alert, Anchor, Button, Group, Stack, Text, TextInput, Title } from '@mantine/core'
+import { Alert, Button, Group, Stack, Text, TextInput, Title } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import {
   WebAuthnAbortService,
@@ -8,19 +8,17 @@ import {
 } from '@simplewebauthn/browser'
 import { IconFingerprint } from '@tabler/icons-react'
 import { useMutation } from '@tanstack/react-query'
-import { useNavigate, useRouter } from '@tanstack/react-router'
+import { useLocation, useNavigate, useRouter } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { AuthLayout } from '../../components/AuthLayout.tsx'
-import { OneTimeCodeInput } from '../../components/OneTimeCodeInput.tsx'
 import { PasswordField } from '../../components/PasswordField.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { SigninProviders } from '../../components/SigninProviders.tsx'
 import {
   siteAuthLoginMutation,
   siteAuthResendVerificationMutation,
-  siteAuthSecondFactorMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { sitePasskeyLoginBegin, sitePasskeyLoginFinish } from '../../generated/site/sdk.gen.ts'
 import type { SiteLoginInput, SiteLoginResult } from '../../generated/site/types.gen.ts'
@@ -30,6 +28,7 @@ import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as forgotPasswordRoute } from '../../routes/forgot-password.tsx'
 import { Route as indexRoute } from '../../routes/index.tsx'
 import { Route as loginRoute } from '../../routes/login.tsx'
+import { Route as secondFactorRoute } from '../../routes/login_/second-factor.tsx'
 import { Route as signUpRoute } from '../../routes/sign-up.tsx'
 import { isEmailVerificationRequiredError } from '../../utils/apiErrors.ts'
 
@@ -80,17 +79,13 @@ export function LoginPage() {
 
   const apiErrorMessage = useApiErrorMessage()
 
+  const signinEmail = useLocation({ select: (location) => location.state.signinEmail })
   const form = useForm<SiteLoginInput>({
     initialValues: {
-      email: '',
+      email: signinEmail ?? '',
       password: '',
     },
   })
-
-  // Set when the password was right (or the provider's callback came back) but the User has
-  // a Second factor (ADR 0020): the session starts only after the code step.
-  const [challenge, setChallenge] = useState<string | null>(search.challenge ?? null)
-  const codeForm = useForm({ initialValues: { code: '' } })
 
   // Set when the login was refused because the address is not proven yet (ADR 0030):
   // the refusal offers to send the verification link again to this address.
@@ -137,8 +132,11 @@ export function LoginPage() {
         return
       }
       if (result.outcome === 'challenge' && result.challenge) {
-        setChallenge(result.challenge)
-        return
+        return navigate({
+          to: secondFactorRoute.to,
+          search: { redirect },
+          state: { signinEmail: form.values.email, secondFactorChallenge: result.challenge },
+        })
       }
       return signedIn()
     },
@@ -157,25 +155,6 @@ export function LoginPage() {
     },
   })
 
-  // The code step is one attempt: Start over abandons it (reset), and what its code earns comes
-  // back only to the step it was typed on, through the callbacks of that mutate call, which TanStack
-  // drops once the mutation is reset. Its challenge cannot tell the steps apart: a login within the
-  // same second is handed the same string. A late success still signs in (the session is real).
-  const secondStepMutation = useMutation({
-    ...siteAuthSecondFactorMutation(),
-    onSuccess: signedIn,
-  })
-  const submitCode = (code: string, stepChallenge: string) =>
-    secondStepMutation.mutate(
-      { body: { challenge: stepChallenge, code } },
-      {
-        onError: (error) => {
-          codeForm.setFieldValue('code', '')
-          showError(error)
-        },
-      },
-    )
-
   // The Passkey button, and the conditional UI that runs without a click: the browser offers the
   // person's Passkeys in the email field and the login finishes when one is chosen. Only the button
   // reports a failure; the conditional ceremony is silent. It belongs to the password view: it ends
@@ -190,7 +169,6 @@ export function LoginPage() {
     },
   })
   const { mutate: passkeyLogin } = passkeyMutation
-  const onCodeStep = challenge !== null
   useEffect(() => {
     const offer = new AbortController()
     const start = async () => {
@@ -199,56 +177,17 @@ export function LoginPage() {
         passkeyLogin({ from: 'autofill', signal: offer.signal })
       }
     }
-    if (!onCodeStep) {
-      void start()
-    }
+    void start()
     return () => {
       offer.abort()
       WebAuthnAbortService.cancelCeremony()
     }
-  }, [passkeyLogin, onCodeStep])
+  }, [passkeyLogin])
 
   // One method at a time: a password login and the Passkey button wait for each other. The
   // conditional ceremony is pending for as long as the password view is open, so it blocks nothing.
   const passkeyButtonPending =
     passkeyMutation.isPending && passkeyMutation.variables.from === 'button'
-
-  const startOver = () => {
-    secondStepMutation.reset()
-    setChallenge(null)
-    codeForm.reset()
-    form.setFieldValue('password', '')
-  }
-
-  if (challenge) {
-    return (
-      <AuthLayout>
-        <Title order={1}>{t(($) => $.login.secondStepTitle)}</Title>
-        <Text size="sm" c="dimmed">
-          {t(($) => $.login.secondStepDescription)}
-        </Text>
-
-        <form onSubmit={codeForm.onSubmit((values) => submitCode(values.code.trim(), challenge))}>
-          <Stack>
-            <OneTimeCodeInput
-              label={t(($) => $.login.codeLabel)}
-              recovery
-              data-autofocus
-              {...codeForm.getInputProps('code')}
-            />
-            <Group justify="space-between" align="center">
-              <Anchor component="button" type="button" size="sm" onClick={startOver}>
-                {t(($) => $.login.startOver)}
-              </Anchor>
-              <Button type="submit" loading={secondStepMutation.isPending}>
-                {t(($) => $.login.verifyButton)}
-              </Button>
-            </Group>
-          </Stack>
-        </form>
-      </AuthLayout>
-    )
-  }
 
   const handleSubmit = (values: SiteLoginInput) => {
     setUnverifiedEmail(null)

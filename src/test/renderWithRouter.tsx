@@ -11,7 +11,13 @@ import type { ReactElement } from 'react'
 
 import { renderWithProviders } from './renderWithProviders.tsx'
 
+interface PageMount {
+  route: AnyRoute
+  ui: ReactElement
+}
+
 interface RenderWithRouterOptions {
+  destinations?: PageMount[]
   // Memory-history entry the router starts on. The default carries a `workspaceId`
   // param so components calling useParams({ strict: false }) see one, matching
   // the app's workspace-scoped routes.
@@ -26,29 +32,45 @@ interface RenderWithRouterOptions {
 
 // Bare routes with the same ids as `route` and each of its ancestors, rendering `ui` at the
 // leaf. Guards and layouts are the app's business, not the page's.
-function mirroredTree(route: AnyRoute, ui: ReactElement) {
-  const chain: AnyRoute[] = []
-  for (let r = route; !r.isRoot; r = r.options.getParentRoute()) {
-    chain.unshift(r)
-  }
-
+function mirroredTree(pages: PageMount[]) {
   const root = createRootRoute()
-  const routes: AnyRoute[] = []
-  for (const [index, { options }] of chain.entries()) {
-    const parent: AnyRoute = routes[index - 1] ?? root
-    const component = index === chain.length - 1 ? () => ui : Outlet
+  const mirrors = new Map<string, AnyRoute>()
+  const children = new Map<AnyRoute, AnyRoute[]>()
+  const screens = new Map(pages.map(({ route, ui }) => [route.id, ui]))
+  function mirror(route: AnyRoute): AnyRoute {
+    if (route.isRoot) {
+      return root
+    }
+    const known = mirrors.get(route.id)
+    if (known) {
+      return known
+    }
+    const options = route.options
+    const parent = mirror(options.getParentRoute())
     const getParentRoute = () => parent
-    routes.push(
+    const ui = screens.get(route.id)
+    const component = ui ? () => ui : Outlet
+    const copy =
       'path' in options
         ? createRoute({ getParentRoute, path: options.path, component })
-        : createRoute({ getParentRoute, id: options.id, component }),
-    )
+        : createRoute({ getParentRoute, id: options.id, component })
+    // A file route that opts out of a parent layout has a distinct id and URL path.
+    if ('path' in options && 'id' in options) {
+      Object.assign(copy.options, { id: options.id })
+    }
+    mirrors.set(route.id, copy)
+    const siblings = children.get(parent) ?? []
+    siblings.push(copy)
+    children.set(parent, siblings)
+    return copy
   }
-  let nested: AnyRoute | undefined
-  for (const step of routes.toReversed()) {
-    nested = nested ? step.addChildren([nested]) : step
+  for (const page of pages) {
+    mirror(page.route)
   }
-  return root.addChildren(nested ? [nested] : [])
+  for (const [parent, routes] of children) {
+    parent.addChildren(routes)
+  }
+  return root
 }
 
 function flatTree(path: string, ui: ReactElement) {
@@ -66,10 +88,11 @@ export async function renderWithRouter(
     initialPath = '/workspaces/TestWs01',
     path = '/workspaces/$workspaceId',
     route,
+    destinations = [],
   }: RenderWithRouterOptions = {},
 ) {
   const router = createRouter({
-    routeTree: route ? mirroredTree(route, ui) : flatTree(path, ui),
+    routeTree: route ? mirroredTree([{ route, ui }, ...destinations]) : flatTree(path, ui),
     history: createMemoryHistory({ initialEntries: [initialPath] }),
     // The page a navigation leaves for is not in the test's tree: nothing renders there.
     defaultNotFoundComponent: () => null,

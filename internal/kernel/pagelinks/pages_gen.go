@@ -99,6 +99,11 @@ func Login() applink.Link {
 	return applink.NewEndpoint("/login").Link()
 }
 
+// LoginSecondFactor is the link of the app's page /login/second-factor.
+func LoginSecondFactor() applink.Link {
+	return applink.NewEndpoint("/login/second-factor").Link()
+}
+
 // OauthConsent is the link of the app's page /oauth/consent.
 func OauthConsent() applink.Link {
 	return applink.NewEndpoint("/oauth/consent").Link()
@@ -269,9 +274,19 @@ func WorkspacesWorkspaceIdContactsContactId(workspaceId, contactId string) appli
 	return applink.NewEndpoint("/workspaces/{workspaceId}/contacts/{contactId}").Link(workspaceId, contactId)
 }
 
+// WorkspacesWorkspaceIdContactsContactIdChannels is the link of the app's page /workspaces/$workspaceId/contacts/$contactId/channels.
+func WorkspacesWorkspaceIdContactsContactIdChannels(workspaceId, contactId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/contacts/{contactId}/channels").Link(workspaceId, contactId)
+}
+
 // WorkspacesWorkspaceIdContactsContactIdEdit is the link of the app's page /workspaces/$workspaceId/contacts/$contactId/edit.
 func WorkspacesWorkspaceIdContactsContactIdEdit(workspaceId, contactId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/contacts/{contactId}/edit").Link(workspaceId, contactId)
+}
+
+// WorkspacesWorkspaceIdContactsContactIdEvents is the link of the app's page /workspaces/$workspaceId/contacts/$contactId/events.
+func WorkspacesWorkspaceIdContactsContactIdEvents(workspaceId, contactId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/contacts/{contactId}/events").Link(workspaceId, contactId)
 }
 
 // WorkspacesWorkspaceIdContactsImport is the link of the app's page /workspaces/$workspaceId/contacts/import.
@@ -349,6 +364,26 @@ func WorkspacesWorkspaceIdSettingsChannels(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/channels").Link(workspaceId)
 }
 
+// WorkspacesWorkspaceIdSettingsChannelsEmail is the link of the app's page /workspaces/$workspaceId/settings/channels/email.
+func WorkspacesWorkspaceIdSettingsChannelsEmail(workspaceId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/channels/email").Link(workspaceId)
+}
+
+// WorkspacesWorkspaceIdSettingsChannelsSms is the link of the app's page /workspaces/$workspaceId/settings/channels/sms.
+func WorkspacesWorkspaceIdSettingsChannelsSms(workspaceId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/channels/sms").Link(workspaceId)
+}
+
+// WorkspacesWorkspaceIdSettingsChannelsTelegram is the link of the app's page /workspaces/$workspaceId/settings/channels/telegram.
+func WorkspacesWorkspaceIdSettingsChannelsTelegram(workspaceId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/channels/telegram").Link(workspaceId)
+}
+
+// WorkspacesWorkspaceIdSettingsIntegrationsIntegrationIdCredentials is the link of the app's page /workspaces/$workspaceId/settings/integrations/$integrationId/credentials.
+func WorkspacesWorkspaceIdSettingsIntegrationsIntegrationIdCredentials(workspaceId, integrationId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/integrations/{integrationId}/credentials").Link(workspaceId, integrationId)
+}
+
 // WorkspacesWorkspaceIdSettingsMcp is the link of the app's page /workspaces/$workspaceId/settings/mcp.
 func WorkspacesWorkspaceIdSettingsMcp(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/mcp").Link(workspaceId)
@@ -362,6 +397,11 @@ func WorkspacesWorkspaceIdSettingsPrivacy(workspaceId string) applink.Link {
 // WorkspacesWorkspaceIdSettingsTeam is the link of the app's page /workspaces/$workspaceId/settings/team.
 func WorkspacesWorkspaceIdSettingsTeam(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/team").Link(workspaceId)
+}
+
+// WorkspacesWorkspaceIdSettingsTeamInvitations is the link of the app's page /workspaces/$workspaceId/settings/team/invitations.
+func WorkspacesWorkspaceIdSettingsTeamInvitations(workspaceId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/team/invitations").Link(workspaceId)
 }
 
 // WorkspacesWorkspaceIdSettingsTracking is the link of the app's page /workspaces/$workspaceId/settings/tracking.

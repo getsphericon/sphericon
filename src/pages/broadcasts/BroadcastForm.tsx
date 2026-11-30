@@ -32,7 +32,8 @@ import {
 import type { ResourceFormProps } from '../../resources/defineResource.tsx'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
-import { Route as channelsRoute } from '../../routes/workspaces/$workspaceId/settings/channels.tsx'
+import { Route as emailRoute } from '../../routes/workspaces/$workspaceId/settings/channels/email.tsx'
+import { Route as channelsRoute } from '../../routes/workspaces/$workspaceId/settings/channels/index.tsx'
 import { maxPageSize } from '../../utils/bounds.ts'
 import { joinEmail, splitEmail } from '../../utils/emailAddress.ts'
 import type { MessageDoc } from '../../utils/messageDoc.ts'
@@ -449,11 +450,7 @@ function EmailBroadcastForm({
         {domainsQuery.isSuccess && verifiedDomains.length === 0 ? (
           <Alert color="blue" variant="light">
             {t(($) => $.broadcasts.fromNoDomain)}{' '}
-            <AnchorLink
-              to={channelsRoute.to}
-              params={{ workspaceId }}
-              search={{ channel: 'email' }}
-            >
+            <AnchorLink to={emailRoute.to} params={{ workspaceId }}>
               {t(($) => $.broadcasts.fromNoDomainLink)}
             </AnchorLink>
           </Alert>

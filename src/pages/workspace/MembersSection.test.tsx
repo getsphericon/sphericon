@@ -21,6 +21,7 @@ import { testId, workspace as workspacePayload } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
+import { InvitationsSection } from './InvitationsSection.tsx'
 import { MembersSection } from './MembersSection.tsx'
 
 // The Workspace as the signed-in User sees it: managing the members needs members:manage and
@@ -73,8 +74,9 @@ test('lists members and pending invitations', async () => {
   const { screen } = await renderWithRouter(<MembersSection workspace={workspace} />)
 
   await expect.element(screen.getByText('ann@example.com')).toBeInTheDocument()
-  await screen.getByRole('tab', { name: /Pending invitations/ }).click()
-  await expect.element(screen.getByText('new@example.com')).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('link', { name: /Pending invitations/ }))
+    .toHaveAttribute('href', '/workspaces/TestWs01/settings/team/invitations')
 })
 
 test('labels how a member got in', async () => {
@@ -105,7 +107,7 @@ test('invites a member and reveals the invite link', async () => {
       )
     }),
   )
-  const { screen } = await renderWithRouter(<MembersSection workspace={workspace} />)
+  const { screen } = await renderWithRouter(<InvitationsSection workspace={workspace} />)
 
   await screen.getByRole('button', { name: 'Invite' }).click()
   const dialog = screen.getByRole('dialog')
@@ -131,9 +133,8 @@ test('revokes an invitation after confirmation', async () => {
       return new HttpResponse(null, { status: 204 })
     }),
   )
-  const { screen } = await renderWithRouter(<MembersSection workspace={workspace} />)
+  const { screen } = await renderWithRouter(<InvitationsSection workspace={workspace} />)
 
-  await screen.getByRole('tab', { name: /Pending invitations/ }).click()
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Revoke' }).click()
   await screen.getByRole('dialog').getByRole('button', { name: 'Delete' }).click()

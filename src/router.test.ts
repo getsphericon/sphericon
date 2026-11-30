@@ -2,6 +2,7 @@ import { QueryClient } from '@tanstack/react-query'
 import { expect, test } from 'vitest'
 
 import { handleSiteUserGetMe, handleSiteWorkspacesList } from './generated/site/msw.gen.ts'
+import { zIntegrationChannel } from './generated/site/zod.gen.ts'
 import { handleStaffMeGet } from './generated/staff/msw.gen.ts'
 import { handleStaffWorkspacesList } from './generated/staffee/msw.gen.ts'
 import { createAppRouter } from './router.ts'
@@ -312,6 +313,16 @@ test('a signed-out visitor at the acceptance screen is sent to the login', async
   await router.navigate({ to: acceptanceRoute.to })
 
   expect(router.state.location.pathname).toBe(loginRoute.to)
+})
+
+test('each configured channel has a page and an unknown channel has none', () => {
+  const router = newRouter()
+  const base = '/workspaces/AcmeWs01/settings/channels'
+  for (const channel of zIntegrationChannel.options) {
+    const matches = router.matchRoutes(`${base}/${channel}`)
+    expect(matches.at(-1)?.fullPath).toBe(`/workspaces/$workspaceId/settings/channels/${channel}`)
+  }
+  expect(router.matchRoutes(`${base}/fax`).some(({ _notFound: missing }) => missing)).toBe(true)
 })
 
 // The route tree is typed: a path no route has, or a route without its params, fails to compile.

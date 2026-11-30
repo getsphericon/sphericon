@@ -24,6 +24,8 @@ import type {
   SiteContactResource,
   SiteIntegrationResource,
 } from '../../generated/site/types.gen.ts'
+import { Route as channelsRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/channels.tsx'
+import { Route as eventsRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/events.tsx'
 import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
 import {
@@ -38,7 +40,7 @@ import { serveRemoteImage } from '../../test/remoteImage.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
-import { ContactDetailPage } from './detail.tsx'
+import { ContactDetailPage, ContactEventsPage, ContactChannelsPage } from './detail.tsx'
 
 const saved = vi.hoisted((): (string | undefined)[] => [])
 
@@ -48,10 +50,18 @@ vi.mock('file-saver', () => ({
   },
 }))
 
-const DETAIL_ROUTE = routeMount(contactsDetailRoute, {
+const mount = routeMount(contactsDetailRoute, {
   workspaceId: 'TestWs01',
   contactId: testId(9),
 })
+const DETAIL_ROUTE = {
+  ...mount,
+  destinations: [
+    { route: eventsRoute, ui: <ContactEventsPage /> },
+    { route: channelsRoute, ui: <ContactChannelsPage /> },
+  ],
+}
+const EVENTS_ROUTE = routeMount(eventsRoute, { workspaceId: 'TestWs01', contactId: testId(9) })
 const NOW = '2026-01-01T00:00:00Z'
 
 const ADA: SiteContactResource = {
@@ -91,7 +101,21 @@ test('shows the contact, its custom fields and its events', async () => {
   await expect.element(screen.getByText('plan', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('pro', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('{"beta":true}')).toBeInTheDocument()
+  await expect.element(screen.getByText('No events yet')).not.toBeInTheDocument()
+  await screen.getByRole('link', { name: 'Events' }).click()
   await expect.element(screen.getByText('No events yet')).toBeInTheDocument()
+})
+
+test('an event filter on the profile URL still opens the contact details', async () => {
+  worker.use(handleSiteContactsGet({ body: ADA }))
+  const { screen } = await renderWithRouter(
+    <ContactDetailPage />,
+    withSearch(DETAIL_ROUTE, { page: '2', machine: 'false' }),
+  )
+  await expect.element(screen.getByText('Ada Lovelace')).toBeVisible()
+  await expect
+    .element(screen.getByRole('switch', { name: 'Show machine events' }))
+    .not.toBeInTheDocument()
 })
 
 test('the timeline shows daily counts even when the selected log page is empty', async () => {
@@ -110,8 +134,8 @@ test('the timeline shows daily counts even when the selected log page is empty',
     }),
   )
   const { screen } = await renderWithRouter(
-    <ContactDetailPage />,
-    withSearch(DETAIL_ROUTE, { page: '2', machine: 'true' }),
+    <ContactEventsPage />,
+    withSearch(EVENTS_ROUTE, { page: '2', machine: 'true' }),
   )
   const timeline = screen.getByRole('table', { name: 'Activity over the last 30 days' })
   await expect.element(timeline.getByRole('rowheader', { name: 'lesson_completed' })).toBeVisible()
@@ -125,15 +149,27 @@ test('lists the contact events and filters them by contact id', async () => {
     handleSiteEventsList(({ request }) => {
       requestedContactId = new URL(request.url).searchParams.get('contactId')
       return HttpResponse.json(
-        page([{ id: 'e1', subjectId: 's1', action: 'page.viewed', createdAt: NOW }]),
+        page([
+          {
+            id: 'e1',
+            subjectId: 's1',
+            action: 'page.viewed',
+            createdAt: NOW,
+            occurredAt: NOW,
+            properties: { path: '/pricing' },
+          },
+        ]),
       )
     }),
   )
 
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
 
+  await screen.getByRole('link', { name: 'Events' }).click()
   await expect.element(screen.getByText('page.viewed')).toBeInTheDocument()
   expect(requestedContactId).toBe(testId(9))
+  await screen.getByText('page.viewed').click()
+  await expect.element(screen.getByText('"/pricing"', { exact: true })).toBeVisible()
 })
 
 const eventsBySwitch = (requested: (string | null)[]) =>
@@ -159,6 +195,7 @@ test('asks the API for machine events only when the URL says to show them', asyn
 
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
 
+  await screen.getByRole('link', { name: 'Events' }).click()
   await expect.element(screen.getByText('Clicked a link in an email')).toBeInTheDocument()
   await expect.element(screen.getByText('Opened an email')).not.toBeInTheDocument()
   expect(requested.at(-1)).not.toBe('true')
@@ -172,8 +209,8 @@ test('machine events are shown when the URL asks for them', async () => {
   )
 
   const { screen } = await renderWithRouter(
-    <ContactDetailPage />,
-    withSearch(DETAIL_ROUTE, { machine: 'true' }),
+    <ContactEventsPage />,
+    withSearch(EVENTS_ROUTE, { machine: 'true' }),
   )
 
   await expect.element(screen.getByText('Opened an email')).toBeInTheDocument()
@@ -185,11 +222,16 @@ test('the machine events switch puts the choice in the URL', async () => {
   worker.use(handleSiteContactsGet({ body: { ...ADA, customFields: null } }), eventsBySwitch([]))
 
   const { screen, router } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
+  await screen.getByRole('link', { name: 'Events' }).click()
   await screen.getByRole('switch', { name: 'Show machine events' }).click()
 
   await expect.poll(() => router.state.location.search).toEqual({ machine: true })
-  expect(router.state.location.pathname).toBe(DETAIL_ROUTE.initialPath)
-  expect(router.history.length).toBe(1)
+  expect(router.state.location.pathname).toBe(EVENTS_ROUTE.initialPath)
+  expect(router.history.length).toBe(2)
+  router.history.back()
+  await expect.element(screen.getByText('Ada Lovelace')).toBeVisible()
+  router.history.forward()
+  await expect.element(screen.getByRole('switch', { name: 'Show machine events' })).toBeChecked()
 })
 
 test('shows the city, the locale and the birthday', async () => {
@@ -254,6 +296,7 @@ test('shows an activity error when the events fail to load', async () => {
 
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
 
+  await screen.getByRole('link', { name: 'Events' }).click()
   await expect.element(screen.getByText('Failed to load activity').first()).toBeInTheDocument()
 })
 
@@ -281,6 +324,7 @@ test('moving to another contact resets the events page to the first', async () =
   const { screen, router } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
 
   await expect.element(screen.getByRole('heading', { name: 'ada@example.com' })).toBeInTheDocument()
+  await screen.getByRole('link', { name: 'Events' }).click()
   await screen.getByRole('button', { name: '2', exact: true }).click()
   await expect.poll(() => eventRequests.at(-1)).toEqual({ contactId: testId(9), page: '2' })
 
@@ -292,6 +336,7 @@ test('moving to another contact resets the events page to the first', async () =
   await expect
     .element(screen.getByRole('heading', { name: 'grace@example.com' }))
     .toBeInTheDocument()
+  await screen.getByRole('link', { name: 'Events' }).click()
   await expect.poll(() => eventRequests.at(-1)).toEqual({ contactId: testId(10), page: '1' })
 })
 
@@ -488,6 +533,7 @@ test('lists the Telegram chats of the contact and copies a start link', async ()
   )
 
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
+  await screen.getByRole('link', { name: 'Channels' }).click()
   await expect.element(screen.getByText('@acme_bot')).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Copy Telegram link' }).click()
 
@@ -517,6 +563,7 @@ test('shows the SMS consent of the contact phone with its evidence, and its opt-
   )
 
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
+  await screen.getByRole('link', { name: 'Channels' }).click()
 
   await expect.element(screen.getByRole('heading', { name: 'SMS' })).toBeInTheDocument()
   await expect.element(screen.getByText('Recorded with evidence')).toBeInTheDocument()
@@ -545,6 +592,7 @@ test('records SMS consent with its evidence and an SMS opt-out', async () => {
   )
 
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
+  await screen.getByRole('link', { name: 'Channels' }).click()
   await expect.element(screen.getByText(/^No SMS consent recorded/)).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Record consent' }).click()
   await screen.getByLabelText(/^Consent wording/).fill('  Text me offers  ')
@@ -580,6 +628,7 @@ test('a consent texted with START carries no evidence, so its evidence rows show
   )
 
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
+  await screen.getByRole('link', { name: 'Channels' }).click()
 
   await expect.element(screen.getByRole('row', { name: 'How Texted START' })).toBeInTheDocument()
   await expect.element(screen.getByRole('row', { name: 'Consent wording —' })).toBeInTheDocument()
@@ -607,6 +656,7 @@ test('an address with no tracking consent shows the default and what it means no
   worker.use(handleSiteContactsGet({ body: ADA }), NO_EVENTS, tracking({ effective: 'dont_track' }))
 
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
+  await screen.getByRole('link', { name: 'Channels' }).click()
 
   await expect
     .element(screen.getByRole('heading', { name: 'Engagement tracking' }))
@@ -624,6 +674,7 @@ test('a granted address offers only the refusal', async () => {
   )
 
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
+  await screen.getByRole('link', { name: 'Channels' }).click()
 
   await expect.element(screen.getByText('Granted')).toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Refuse tracking' })).toBeEnabled()
@@ -638,6 +689,7 @@ test('a refused address says who refused it and disables Grant with the reason',
   )
 
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
+  await screen.getByRole('link', { name: 'Channels' }).click()
   await screen.getByRole('button', { name: 'Refused' }).click()
 
   await expect
@@ -669,6 +721,7 @@ test('records a refusal of tracking once the address is typed, saying what it de
   )
 
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
+  await screen.getByRole('link', { name: 'Channels' }).click()
   await screen.getByRole('button', { name: 'Refuse tracking' }).click()
   const dialog = screen.getByRole('dialog')
   await expect
@@ -703,6 +756,7 @@ test('a grant the server refuses over a refusal recorded meanwhile says why and 
   )
 
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
+  await screen.getByRole('link', { name: 'Channels' }).click()
   await screen.getByRole('button', { name: 'Grant tracking' }).click()
 
   await expect

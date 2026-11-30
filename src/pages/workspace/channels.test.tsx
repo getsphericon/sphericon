@@ -4,14 +4,20 @@ import {
   handleSiteIntegrationsList,
   handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
-import { Route } from '../../routes/workspaces/$workspaceId/settings/channels.tsx'
+import { Route } from '../../routes/workspaces/$workspaceId/settings/channels/index.tsx'
+import { Route as smsRoute } from '../../routes/workspaces/$workspaceId/settings/channels/sms.tsx'
 import { emailIntegration, testId, workspace } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount, withSearch } from '../../test/routeMount.ts'
+import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { ChannelsPage } from './channels.tsx'
+import { SmsSettingsPage } from './settings/sms.tsx'
 
-const mount = routeMount(Route, { workspaceId: 'TestWs01' })
+const smsMount = routeMount(smsRoute, { workspaceId: 'TestWs01' })
+const mount = {
+  ...routeMount(Route, { workspaceId: 'TestWs01' }),
+  destinations: [{ route: smsRoute, ui: <SmsSettingsPage /> }],
+}
 
 test('shows every channel before setup and distinguishes disabled providers', async () => {
   worker.use(
@@ -28,7 +34,7 @@ test('shows every channel before setup and distinguishes disabled providers', as
   await Promise.all(
     channels.map(async ([channel, label]) => {
       const link = screen.getByRole('link', { name: label, exact: true })
-      await expect.element(link).toHaveAttribute('href', withSearch(mount, { channel }).initialPath)
+      await expect.element(link).toHaveAttribute('href', `${mount.initialPath}/${channel}`)
       await expect.element(link).toHaveStyle({ cursor: 'pointer' })
     }),
   )
@@ -56,7 +62,7 @@ test('SMS setup offers the SMS provider', async () => {
     handleSiteIntegrationsList({ body: [] }),
     handleSiteWorkspacesList({ body: [workspace({ permissions: ['integrations:manage'] })] }),
   )
-  const { screen } = await renderWithRouter(<ChannelsPage />, withSearch(mount, { channel: 'sms' }))
+  const { screen } = await renderWithRouter(<SmsSettingsPage />, smsMount)
   await screen.getByRole('button', { name: 'Connect provider' }).click()
   const dialog = screen.getByRole('dialog')
   await expect.element(dialog.getByRole('button', { name: /Twilio/ })).toBeVisible()

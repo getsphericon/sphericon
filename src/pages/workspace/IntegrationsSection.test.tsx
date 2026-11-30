@@ -6,6 +6,7 @@ import * as z from 'zod'
 
 import {
   handleSiteAuditList,
+  handleSiteWorkspacesList,
   handleSiteIntegrationsGet,
   handleSiteIntegrationsRegenerateKey,
   handleSitePresetsList,
@@ -19,12 +20,16 @@ import type {
   SiteIntegrationResource,
   SiteWorkspaceResource,
 } from '../../generated/site/types.gen.ts'
+import { Route as emailRoute } from '../../routes/workspaces/$workspaceId/settings/channels/email.tsx'
+import { Route as credentialsRoute } from '../../routes/workspaces/$workspaceId/settings/integrations/$integrationId/credentials.tsx'
 import { emailIntegration, testId, workspace as workspacePayload } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { IntegrationsSection } from './IntegrationsSection.tsx'
+import { IntegrationCredentialsPage } from './settings/credentials.tsx'
 
 const smtp = emailIntegration(testId(1), 'Primary SMTP', {
   isDefault: true,
@@ -41,7 +46,11 @@ const workspaceWith = (permissions: Permission[]): SiteWorkspaceResource =>
 const manager = workspaceWith(['integrations:manage'])
 
 async function render(workspace = manager) {
-  const { screen } = await renderWithRouter(<IntegrationsSection workspace={workspace} />)
+  worker.use(handleSiteWorkspacesList({ body: [workspace] }))
+  const { screen } = await renderWithRouter(<IntegrationsSection workspace={workspace} />, {
+    ...routeMount(emailRoute, { workspaceId: workspace.id }),
+    destinations: [{ route: credentialsRoute, ui: <IntegrationCredentialsPage /> }],
+  })
   return screen
 }
 type Screen = Awaited<ReturnType<typeof render>>

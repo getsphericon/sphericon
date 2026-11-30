@@ -1,11 +1,14 @@
-import { Button, Stack } from '@mantine/core'
+import { Button, EmptyState } from '@mantine/core'
+import { IconAlertCircle } from '@tabler/icons-react'
 import { QueryErrorResetBoundary, useQueryErrorResetBoundary } from '@tanstack/react-query'
 import { Suspense, useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { ErrorBoundary, useErrorBoundary } from 'react-error-boundary'
 import { useTranslation } from 'react-i18next'
 
-import { ApiErrorAlert } from './ApiErrorAlert.tsx'
+import { getProblemMessage } from '../utils/apiErrors.ts'
+import { CenteredEmptyState } from './CenteredEmptyState.tsx'
+import { ProblemDebugPanel } from './ProblemDebugPanel.tsx'
 
 interface FailedLoadProps {
   title: string
@@ -24,12 +27,23 @@ function FailedLoad({ title, renderError }: FailedLoadProps) {
     return custom
   }
   return (
-    <Stack gap="xs" align="flex-start">
-      <ApiErrorAlert error={error} title={title} />
-      <Button variant="default" size="xs" onClick={resetBoundary}>
-        {t(($) => $.actions.retry)}
-      </Button>
-    </Stack>
+    <CenteredEmptyState
+      role="alert"
+      title={title}
+      description={getProblemMessage(error)}
+      icon={<IconAlertCircle aria-hidden />}
+      color="red"
+      variant="light"
+      py="xl"
+      maw="100%"
+    >
+      <ProblemDebugPanel error={error} />
+      <EmptyState.Actions>
+        <Button variant="default" onClick={resetBoundary}>
+          {t(($) => $.actions.retry)}
+        </Button>
+      </EmptyState.Actions>
+    </CenteredEmptyState>
   )
 }
 

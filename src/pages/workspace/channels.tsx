@@ -16,12 +16,9 @@ import { AnchorLink } from '../../components/RouterLink.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { siteIntegrationsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { zIntegrationChannel } from '../../generated/site/zod.gen.ts'
-import { Route } from '../../routes/workspaces/$workspaceId/settings/channels.tsx'
-import { can } from '../../utils/permissions.ts'
-import { IntegrationsSection } from './IntegrationsSection.tsx'
+import { Route } from '../../routes/workspaces/$workspaceId/settings/channels/index.tsx'
+import { channelRoutes } from '../../utils/channelRoutes.ts'
 import { SendCapSection } from './SendCapSection.tsx'
-import { SendingDomainsSection } from './SendingDomainsSection.tsx'
-import { ConfirmedOptInSection } from './settings/ConfirmedOptInSection.tsx'
 import { SettingsFrame } from './settings/SettingsFrame.tsx'
 
 const channelIcons = { email: IconMail, sms: IconMessage, telegram: IconBrandTelegram }
@@ -45,38 +42,7 @@ function ChannelStatus({ status }: { status: keyof typeof statusColors }) {
 function ChannelSettings({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   const { data } = useSuspenseQuery(siteIntegrationsListOptions({ path: { workspaceId } }))
-  const { channel: requestedChannel, integration } = Route.useSearch()
   const navigate = Route.useNavigate()
-  const selected = data.find((record) => record.id === integration)?.channel ?? requestedChannel
-  if (selected) {
-    return (
-      <SettingsFrame
-        workspaceId={workspaceId}
-        title={t(($) => $.settings.integrations.channels[selected])}
-      >
-        {(workspace) => (
-          <Stack gap="xl">
-            <IntegrationsSection
-              key={selected}
-              workspace={workspace}
-              channelFilter={selected}
-              linkedId={integration}
-              onLinkedClosed={() => void navigate({ search: { channel: selected }, replace: true })}
-            />
-            {selected === 'email' && (
-              <>
-                <SendingDomainsSection
-                  workspaceId={workspaceId}
-                  canEdit={can(workspace, 'sending_domains:manage')}
-                />
-                <ConfirmedOptInSection workspace={workspace} />
-              </>
-            )}
-          </Stack>
-        )}
-      </SettingsFrame>
-    )
-  }
   return (
     <SettingsFrame workspaceId={workspaceId} title={t(($) => $.nav.channels)}>
       {(workspace) => (
@@ -95,7 +61,9 @@ function ChannelSettings({ workspaceId }: { workspaceId: string }) {
                     key={channel}
                     data-hover
                     styles={{ tr: { cursor: 'var(--mantine-cursor-type)' } }}
-                    onClick={() => void navigate({ search: { channel } })}
+                    onClick={() =>
+                      void navigate({ to: channelRoutes[channel], params: { workspaceId } })
+                    }
                   >
                     <Table.Td>
                       <Group gap="xs" wrap="nowrap">
@@ -105,9 +73,8 @@ function ChannelSettings({ workspaceId }: { workspaceId: string }) {
                           fw={500}
                           underline="never"
                           onClick={(event) => event.stopPropagation()}
-                          to={Route.to}
+                          to={channelRoutes[channel]}
                           params={{ workspaceId }}
-                          search={{ channel }}
                         >
                           {t(($) => $.settings.integrations.channels[channel])}
                         </AnchorLink>

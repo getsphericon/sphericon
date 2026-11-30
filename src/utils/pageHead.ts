@@ -3,6 +3,24 @@ import type { FileRoutesByTo } from '../routeTree.gen.ts'
 
 // The generated route union makes every new destination choose a human-readable title.
 const titles: Readonly<Record<string, string | undefined>> = {
+  '/workspaces/$workspaceId/settings/channels/email': i18n.t(
+    ($) => $.settings.integrations.channels.email,
+  ),
+  '/workspaces/$workspaceId/settings/channels/sms': i18n.t(
+    ($) => $.settings.integrations.channels.sms,
+  ),
+  '/workspaces/$workspaceId/settings/channels/telegram': i18n.t(
+    ($) => $.settings.integrations.channels.telegram,
+  ),
+  '/workspaces/$workspaceId/settings/integrations/$integrationId/credentials': i18n.t(
+    ($) => $.settings.integrations.credentials.open,
+  ),
+  '/workspaces/$workspaceId/settings/team/invitations': i18n.t(
+    ($) => $.settings.members.invitationsTitle,
+  ),
+  '/workspaces/$workspaceId/contacts/$contactId/events': i18n.t(($) => $.contacts.eventsTitle),
+  '/workspaces/$workspaceId/contacts/$contactId/channels': i18n.t(($) => $.contacts.channelsTitle),
+  '/login/second-factor': i18n.t(($) => $.login.secondStepTitle),
   '/': i18n.t(($) => $.nav.overview),
   '/acceptance': i18n.t(($) => $.acceptance.title),
   '/account': i18n.t(($) => $.profile.title),

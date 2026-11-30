@@ -2,10 +2,19 @@ import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import { handleSitePublicUnsubscribesPerform } from '../generated/site/msw.gen.ts'
+import { Route as unsubscribeRoute } from '../routes/unsubscribe.tsx'
+import { Route as doneRoute } from '../routes/unsubscribed.tsx'
 import { problem } from '../test/problem.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
+import { routeMount } from '../test/routeMount.ts'
 import { worker } from '../test/worker.ts'
 import { Unsubscribe } from './unsubscribe.tsx'
+import { UnsubscribedPage } from './unsubscribed.tsx'
+
+const mount = {
+  ...routeMount(unsubscribeRoute),
+  destinations: [{ route: doneRoute, ui: <UnsubscribedPage /> }],
+}
 
 test('pressing Unsubscribe performs the opt-out through the contract and offers unsubscribe-all', async () => {
   const calls: string[] = []
@@ -15,8 +24,9 @@ test('pressing Unsubscribe performs the opt-out through the contract and offers 
       return new HttpResponse(null, { status: 204 })
     }),
   )
-  const { screen } = await renderWithRouter(
+  const { screen, router } = await renderWithRouter(
     <Unsubscribe token="tok-1" all="https://app.example/e/u/everything" />,
+    mount,
   )
 
   await screen.getByRole('button', { name: 'Unsubscribe' }).click()
@@ -24,12 +34,15 @@ test('pressing Unsubscribe performs the opt-out through the contract and offers 
   await expect
     .element(screen.getByText('You will no longer receive these emails.'))
     .toBeInTheDocument()
+  expect(router.state.location.pathname).toBe(doneRoute.to)
+  expect(router.state.location.search).toEqual({ all: 'https://app.example/e/u/everything' })
+  expect(router.history.length).toBe(1)
   expect(calls).toEqual(['performed tok-1'])
 })
 
 test('shows the error state when the token is rejected', async () => {
   worker.use(handleSitePublicUnsubscribesPerform(() => problem(400, 'Bad Request')))
-  const { screen } = await renderWithRouter(<Unsubscribe token="tok-1" />)
+  const { screen } = await renderWithRouter(<Unsubscribe token="tok-1" />, mount)
 
   await screen.getByRole('button', { name: 'Unsubscribe' }).click()
 
@@ -38,7 +51,7 @@ test('shows the error state when the token is rejected', async () => {
 
 test("a text's link speaks of text messages, a Telegram message's of Telegram messages", async () => {
   worker.use(handleSitePublicUnsubscribesPerform(() => new HttpResponse(null, { status: 204 })))
-  const { screen } = await renderWithRouter(<Unsubscribe token="tok-1" channel="sms" />)
+  const { screen } = await renderWithRouter(<Unsubscribe token="tok-1" channel="sms" />, mount)
 
   await expect
     .element(screen.getByText('Press the button below to stop receiving text messages from us.'))
@@ -53,6 +66,7 @@ test("a Telegram message's link offers to leave all Telegram messages", async ()
   worker.use(handleSitePublicUnsubscribesPerform(() => new HttpResponse(null, { status: 204 })))
   const { screen } = await renderWithRouter(
     <Unsubscribe token="tok-1" all="https://app.example/e/u/everything" channel="telegram" />,
+    mount,
   )
 
   await screen.getByRole('button', { name: 'Unsubscribe' }).click()

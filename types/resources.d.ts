@@ -1482,6 +1482,7 @@ export default interface Resources {
     },
     "contacts": {
       "addContact": "Add contact",
+      "channelsTitle": "Channels",
       "confirmationRequest": "Send confirmation request",
       "confirmationRequestConfirmDescription": "The contact gets this workspace's confirmation email, with a link to confirm their address. Nothing is sent to an address that is already confirmed.",
       "confirmationRequestConfirmTitle": "Send a confirmation email?",
@@ -2540,6 +2541,7 @@ export default interface Resources {
         "credentials": {
           "cancel": "Cancel",
           "description": "Save the provider's credentials again, new ones or the stored ones, and the provider checks them. A provider that refused its credentials sends again once it accepts them.",
+          "forbidden": "You need permission to manage integrations in this workspace to edit credentials.",
           "open": "Edit credentials",
           "save": "Save credentials",
           "saveError": "Failed to save the credentials",
