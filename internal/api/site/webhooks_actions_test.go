@@ -61,6 +61,15 @@ func TestSiteWebhookTestSendReportsTheAnswerAndIsAudited(t *testing.T) {
 	assert.Equal(t, siteapi.WebhookErrorKindHTTPStatus, got.Kind.Value)
 	assert.Equal(t, int32(http.StatusGone), got.Status.Value)
 
+	detail, err := owner.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams(params))
+	require.NoError(t, err)
+	require.NotEmpty(t, detail.RecentAttempts)
+	attempt := detail.RecentAttempts[0]
+	assert.Equal(t, systemevent.EmailOpened, attempt.EventType)
+	assert.Equal(t, got.Status, attempt.HttpStatus)
+	assert.Equal(t, got.Kind, attempt.ErrorKind)
+	assert.Contains(t, attempt.DeliveryId, "evt_test_")
+
 	row, err := env.DB.WebhookEndpoint.Query().Where(webhookendpoint.ID(fixtures.WebhookCodebasicsID)).WithHealth().Only(ctx)
 	require.NoError(t, err)
 	assert.Nil(t, row.DisabledAt, "a 410 on a test does not disable the endpoint")

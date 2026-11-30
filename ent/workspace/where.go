@@ -3316,6 +3316,29 @@ func HasSendingDomainEnvelopesWith(preds ...predicate.SendingDomainEnvelope) pre
 	})
 }
 
+// HasWebhookAttempts applies the HasEdge predicate on the "webhook_attempts" edge.
+func HasWebhookAttempts() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, WebhookAttemptsTable, WebhookAttemptsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasWebhookAttemptsWith applies the HasEdge predicate on the "webhook_attempts" edge with a given conditions (other predicates).
+func HasWebhookAttemptsWith(preds ...predicate.WebhookAttempt) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newWebhookAttemptsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasWebhookEndpointHealths applies the HasEdge predicate on the "webhook_endpoint_healths" edge.
 func HasWebhookEndpointHealths() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {
