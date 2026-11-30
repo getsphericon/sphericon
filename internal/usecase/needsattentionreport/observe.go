@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 )
@@ -26,12 +27,12 @@ func (m *UseCase) Observe(ctx context.Context, s *ent.Scoped) error {
 	})
 }
 
-func (m *UseCase) blocked(ctx context.Context, s *ent.Scoped) ([]events.AttentionChange, error) {
+func (m *UseCase) blocked(ctx context.Context, s *ent.Scoped) ([]webhookendpoints.BlockedItem, error) {
 	items, err := m.Items(ctx, s)
 	if err != nil {
 		return nil, err
 	}
-	var blocked []events.AttentionChange
+	var blocked []webhookendpoints.BlockedItem
 	for _, item := range items {
 		if item.Severity != SeverityBlocked {
 			continue
@@ -39,7 +40,7 @@ func (m *UseCase) blocked(ctx context.Context, s *ent.Scoped) ([]events.Attentio
 		if item.Subject == nil {
 			return nil, fmt.Errorf("blocked attention item %s has no subject", item.Kind)
 		}
-		change := events.AttentionChange{WorkspaceID: s.WorkspaceID(), Kind: string(item.Kind), ObjectType: string(item.Subject.Type), ObjectID: publicid.Encode(item.Subject.ID)}
+		change := webhookendpoints.BlockedItem{Kind: events.AttentionKind(item.Kind), ObjectType: events.AttentionObjectType(item.Subject.Type), ObjectID: publicid.Encode(item.Subject.ID)}
 		if item.Since != nil {
 			change.StartedAt = *item.Since
 		}
@@ -49,17 +50,17 @@ func (m *UseCase) blocked(ctx context.Context, s *ent.Scoped) ([]events.Attentio
 	if err != nil {
 		return nil, err
 	}
-	addStanding := func(kind string, start time.Time) {
-		blocked = append(blocked, events.AttentionChange{
-			WorkspaceID: s.WorkspaceID(), Kind: kind, ObjectType: "workspace",
+	addStanding := func(kind events.AttentionKind, start time.Time) {
+		blocked = append(blocked, webhookendpoints.BlockedItem{
+			Kind: kind, ObjectType: events.AttentionObjectWorkspace,
 			ObjectID: standing.WorkspacePublicID, StartedAt: start,
 		})
 	}
 	if standing.SuspendedAt != nil {
-		addStanding("workspaceSuspended", *standing.SuspendedAt)
+		addStanding(events.AttentionWorkspaceSuspended, *standing.SuspendedAt)
 	}
 	if start := standing.StaffSince(); !start.IsZero() {
-		addStanding("staffHold", start)
+		addStanding(events.AttentionStaffHold, start)
 	}
 	return blocked, nil
 }

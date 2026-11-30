@@ -44,3 +44,33 @@ namespace Attention {
   @requiresScopes(#[ApiTokenScope.attentionRead])
   op get(): AttentionList | Problem;
 }
+
+/** The kind a Needs attention webhook delivers. Workspace standing adds two reasons to the report vocabulary. */
+enum AttentionWebhookKind {
+  ...AttentionKind,
+  workspaceSuspended,
+  staffHold,
+}
+
+/** The affected resource or Workspace. */
+enum AttentionWebhookObjectType {
+  ...AttentionObjectType,
+  workspace,
+}
+
+/** The data sent to a receiver of needs_attention.opened or needs_attention.resolved. */
+model AttentionWebhookData {
+  kind: AttentionWebhookKind;
+  object: {
+    type: AttentionWebhookObjectType;
+
+    /** Public id of the resource or Workspace. */
+    id: string;
+  };
+
+  /** When the source became blocked, or when first observed blocked if the source has no start time. */
+  startedAt: Timestamp;
+
+  /** When the observer first found the item clear. Present only on needs_attention.resolved. */
+  resolvedAt?: Timestamp;
+}

@@ -56,20 +56,22 @@ func (r *recording) startAttention() {
 		Revision: e.Revision, EventTypes: patch.Set([]string{"needs_attention.resolved"}),
 	})
 	require.NoError(r.t, err)
-	r.observeAttention(events.AttentionChange{
-		WorkspaceID: fixtures.AcmeID, Kind: "sendingDomainVerificationLost", ObjectType: "sendingDomain", ObjectID: publicid.Encode(fixtures.SendingDomainLostID),
+	r.observeAttention(webhookendpoints.BlockedItem{
+		Kind: events.AttentionSendingDomainVerificationLost, ObjectType: events.AttentionObjectSendingDomain, ObjectID: publicid.Encode(fixtures.SendingDomainLostID),
 	})
 }
 
 func (r *recording) subscribeToAttention() {
 	r.t.Helper()
-	_, err := r.mod.Create(r.t.Context(), r.scope(), webhookendpoints.CreateInput{
-		URL: "https://hooks.example.com/attention", EventTypes: []string{"needs_attention.resolved"},
+	ctx := r.t.Context()
+	id := int64(fixtures.WebhookCodebasicsFailingID)
+	_, err := r.mod.Update(ctx, r.scope(), id, webhookendpoints.UpdateInput{
+		Revision: testhelper.WebhookRevisionIn(ctx, r.t, r.scope(), id), EventTypes: patch.Set([]string{events.NameAttentionResolved}),
 	})
 	require.NoError(r.t, err)
 }
 
-func (r *recording) observeAttention(blocked ...events.AttentionChange) {
+func (r *recording) observeAttention(blocked ...webhookendpoints.BlockedItem) {
 	r.t.Helper()
 	ctx := r.t.Context()
 	require.NoError(r.t, r.env.Bus.WithinWorkspaceLockTx(ctx, r.scope(), func(l *ent.WorkspaceLocked, _ events.Publisher) error {

@@ -17,12 +17,12 @@ const (
 // AttentionChange identifies one opening of a blocked item, and optionally its resolution.
 // ObjectID is the public id, including the Workspace's own address for a standing change.
 type AttentionChange struct {
-	WorkspaceID int64      `json:"workspaceId"`
-	Kind        string     `json:"kind"`
-	ObjectType  string     `json:"objectType"`
-	ObjectID    string     `json:"objectId"`
-	StartedAt   time.Time  `json:"startedAt"`
-	ResolvedAt  *time.Time `json:"resolvedAt,omitempty"`
+	WorkspaceID int64               `json:"workspaceId"`
+	Kind        AttentionKind       `json:"kind"`
+	ObjectType  AttentionObjectType `json:"objectType"`
+	ObjectID    string              `json:"objectId"`
+	StartedAt   time.Time           `json:"startedAt"`
+	ResolvedAt  *time.Time          `json:"resolvedAt,omitempty"`
 }
 
 func (e *AttentionChange) EventName() string {
@@ -44,13 +44,13 @@ func (e *AttentionChange) EventID() string {
 
 func (e *AttentionChange) webhookData() (json.RawMessage, error) {
 	type object struct {
-		Type string `json:"type"`
-		ID   string `json:"id"`
+		Type AttentionObjectType `json:"type"`
+		ID   string              `json:"id"`
 	}
 	return json.Marshal(struct {
-		Kind       string     `json:"kind"`
-		Object     object     `json:"object"`
-		StartedAt  time.Time  `json:"startedAt"`
-		ResolvedAt *time.Time `json:"resolvedAt,omitempty"`
+		Kind       AttentionKind `json:"kind"`
+		Object     object        `json:"object"`
+		StartedAt  time.Time     `json:"startedAt"`
+		ResolvedAt *time.Time    `json:"resolvedAt,omitempty"`
 	}{Kind: e.Kind, Object: object{Type: e.ObjectType, ID: e.ObjectID}, StartedAt: e.StartedAt, ResolvedAt: e.ResolvedAt})
 }

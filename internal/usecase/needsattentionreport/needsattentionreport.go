@@ -42,55 +42,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
 )
 
-// Kind is what an item is about.
-type Kind string
-
-const (
-	// KindSendingDomainVerificationLost: a re-check found a verified Sending domain's DKIM record
-	// gone, and its mail is held.
-	KindSendingDomainVerificationLost Kind = "sendingDomainVerificationLost"
-	// KindSendingDomainEnvelopeBroken: an SES custom MAIL FROM failed its last check.
-	KindSendingDomainEnvelopeBroken Kind = "sendingDomainEnvelopeBroken"
-	// KindIntegrationProviderStopped: the provider has stopped the Integration's account, and
-	// every send through it is held (ADR 0067).
-	KindIntegrationProviderStopped Kind = "integrationProviderStopped"
-	// KindIntegrationProviderRefused: a send found the provider refusing the Integration's
-	// credentials or account, and every send through it is held until it is saved again.
-	KindIntegrationProviderRefused Kind = "integrationProviderRefused"
-	// KindBroadcastHeld: a Broadcast whose sending is held for a reason a member can fix.
-	KindBroadcastHeld Kind = "broadcastHeld"
-	// KindAutomationCannotSend: an active Automation whose live version has an email step that a
-	// send would hold now, for a reason of its own source.
-	KindAutomationCannotSend Kind = "automationCannotSend"
-	// KindDeliverabilityWarning: a Sending domain is in the abuse detector's warning tier.
-	KindDeliverabilityWarning Kind = "deliverabilityWarning"
-	// KindSendCapSpent: the Workspace sent its Send cap over the last 24 hours, and sending is
-	// deferred until it refills.
-	KindSendCapSpent Kind = "sendCapSpent"
-	// KindScheduledBroadcastOverSendCap: a Broadcast scheduled within the next 24 hours that the
-	// Workspace's Send cap will not let out in full when it starts, together with the Broadcasts
-	// scheduled before it, so it is deferred (ADR 0067).
-	KindScheduledBroadcastOverSendCap Kind = "scheduledBroadcastOverSendCap"
-	// KindProviderLimitSpent: an Integration sent its Provider limit over the last 24 hours.
-	KindProviderLimitSpent Kind = "providerLimitSpent"
-	// KindIntegrationProviderProbation: the provider has the Integration's account under review.
-	KindIntegrationProviderProbation Kind = "integrationProviderProbation"
-	// KindIntegrationProviderSandbox: the provider's sandbox sends only to verified addresses.
-	KindIntegrationProviderSandbox Kind = "integrationProviderSandbox"
-	// KindEnrollmentsFailed: runs of an Automation failed in the last week.
-	KindEnrollmentsFailed Kind = "enrollmentsFailed"
-	// KindBroadcastFailed: a Broadcast failed in the last week.
-	KindBroadcastFailed Kind = "broadcastFailed"
-	// KindWebhookDisabled: a Webhook endpoint disabled itself after failing deliveries.
-	KindWebhookDisabled Kind = "webhookDisabled"
-	// KindSendingDomainNotBulkReady: a verified Sending domain's last check found no published
-	// DMARC record, which bulk mail needs (ADR 0012); it still sends.
-	KindSendingDomainNotBulkReady Kind = "sendingDomainNotBulkReady"
-	// KindPostalAddressMissing: the Workspace has an email Integration and no postal address, so its
-	// marketing email cannot be armed (ADR 0156).
-	KindPostalAddressMissing Kind = "postalAddressMissing"
-)
-
 // Severity orders the items: what stops mail, then what slows it or puts it at risk, then what
 // failed and was not retried or what bulk mail needs set up.
 type Severity string

@@ -7,6 +7,7 @@ import (
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"pgregory.net/rapid"
 
 	"github.com/getsphericon/sphericon/ent"
 	enthold "github.com/getsphericon/sphericon/ent/hold"
@@ -178,4 +179,26 @@ func TestReasonHonoursTheLicenseFunctionAndReportsDeletionFirst(t *testing.T) {
 	deletedOff := reason(off)
 	assert.Equal(t, holdreason.WorkspacePendingDeletion, deletedOn)
 	assert.Equal(t, holdreason.WorkspacePendingDeletion, deletedOff)
+}
+
+func TestStaffSinceIsIndependentOfTheOrderOfRenewedAndOriginalHolds(t *testing.T) {
+	require.Zero(t, (holds.Standing{}).StaffSince())
+	rapid.Check(t, func(t *rapid.T) {
+		earliest := time.Unix(rapid.Int64Range(1, 1000).Draw(t, "earliest"), 0).UTC()
+		n := rapid.IntRange(1, 12).Draw(t, "holds")
+		staff := make([]*ent.Hold, n)
+		start := earliest
+		for i := range staff {
+			staff[i] = rapid.SampledFrom([]*ent.Hold{
+				{CreatedAt: start},
+				{CreatedAt: start.Add(-24 * time.Hour), ReactivatedAt: new(start)},
+			}).Draw(t, "original or renewed")
+			start = start.Add(time.Duration(rapid.IntRange(1, 60).Draw(t, "minutes later")) * time.Minute)
+		}
+		for i := len(staff) - 1; i > 0; i-- {
+			j := rapid.IntRange(0, i).Draw(t, "swap")
+			staff[i], staff[j] = staff[j], staff[i]
+		}
+		require.Equal(t, earliest, (holds.Standing{Staff: staff}).StaffSince())
+	})
 }

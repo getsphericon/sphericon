@@ -17,7 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-type standingDelivery struct {
+type attentionDelivery struct {
 	ID   string `json:"id"`
 	Type string `json:"type"`
 	Data struct {
@@ -32,7 +32,7 @@ type standingDelivery struct {
 }
 
 // Subscribe afresh and return the deliveries the receiver gets on each tick.
-func standingReceiver(t *testing.T, env *testhelper.TestEnv, beforeSubscribe func()) func() []standingDelivery {
+func attentionReceiver(t *testing.T, env *testhelper.TestEnv, beforeSubscribe func()) func() []attentionDelivery {
 	t.Helper()
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
@@ -49,7 +49,7 @@ func standingReceiver(t *testing.T, env *testhelper.TestEnv, beforeSubscribe fun
 	rcv := newWebhookReceiver(t)
 	require.NoError(t, s.WebhookEndpoint().UpdateOneID(fixtures.WebhookCodebasicsID).SetURL(rcv.srv.URL).Exec(ctx))
 	worker := jobs.NewDeliverWebhookWorker(env.DB, env.Cipher, webhook.NewClientAllowing(2*time.Second, rcv.allow), time.Now, lowestDraw, env.Bus)
-	return func() []standingDelivery {
+	return func() []attentionDelivery {
 		t.Helper()
 		prior := len(env.QueuedDeliveries(t))
 		start := len(rcv.received())
@@ -61,9 +61,9 @@ func standingReceiver(t *testing.T, env *testhelper.TestEnv, beforeSubscribe fun
 			}
 		}
 		bodies := rcv.received()[start:]
-		out := make([]standingDelivery, 0, len(bodies))
+		out := make([]attentionDelivery, 0, len(bodies))
 		for _, body := range bodies {
-			var delivery standingDelivery
+			var delivery attentionDelivery
 			require.NoError(t, json.Unmarshal([]byte(body), &delivery))
 			out = append(out, delivery)
 		}
@@ -73,7 +73,7 @@ func standingReceiver(t *testing.T, env *testhelper.TestEnv, beforeSubscribe fun
 
 func TestSuspendedWorkspaceDeliversItsStanding(t *testing.T) {
 	env := testhelper.Setup(t)
-	tick := standingReceiver(t, env, nil)
+	tick := attentionReceiver(t, env, nil)
 	require.Empty(t, tick())
 	start := env.FixturesNow().UTC().Truncate(time.Second)
 	env.SuspendWorkspace(t.Context(), fixtures.AcmeID, start)
@@ -100,7 +100,7 @@ func TestOverlappingStaffHoldsDeliverOneEpisodeWhileSuspended(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	now := env.FixturesNow()
-	tick := standingReceiver(t, env, func() { env.SuspendWorkspace(ctx, fixtures.AcmeID, now) })
+	tick := attentionReceiver(t, env, func() { env.SuspendWorkspace(ctx, fixtures.AcmeID, now) })
 	require.Empty(t, tick(), "subscription begins during suspension")
 
 	s := env.DB.Scoped(fixtures.AcmeID)
@@ -135,7 +135,7 @@ func TestOverlappingStaffHoldsDeliverOneEpisodeWhileSuspended(t *testing.T) {
 func TestRenewingAnExpiredStaffHoldDeliversANewOpening(t *testing.T) {
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	tick := standingReceiver(t, env, nil)
+	tick := attentionReceiver(t, env, nil)
 	require.Empty(t, tick())
 	renew := func() {
 		_, err := testhelper.Module[*holds.Holds](env).Set(t.Context(), env.DB.Scoped(fixtures.AcmeID), holds.SetInput{

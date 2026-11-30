@@ -9,11 +9,23 @@ import (
 )
 
 // attentionIdentity distinguishes items by the kind and the object they describe.
-type attentionIdentity struct{ kind, objectType, objectID string }
+type attentionIdentity struct {
+	kind       events.AttentionKind
+	objectType events.AttentionObjectType
+	objectID   string
+}
+
+// BlockedItem is a current source observation. A zero StartedAt means the source does not record it.
+type BlockedItem struct {
+	Kind       events.AttentionKind
+	ObjectType events.AttentionObjectType
+	ObjectID   string
+	StartedAt  time.Time
+}
 
 // RecordAttention compares this observation with the previous one. The first observation
 // establishes the baseline silently, including when it has no items.
-func (m *Module) RecordAttention(ctx context.Context, l *ent.WorkspaceLocked, blocked []events.AttentionChange) error {
+func (m *Module) RecordAttention(ctx context.Context, l *ent.WorkspaceLocked, blocked []BlockedItem) error {
 	baseline, err := l.AttentionBaseline().Query().Exist(ctx)
 	if err != nil {
 		return err
@@ -24,7 +36,7 @@ func (m *Module) RecordAttention(ctx context.Context, l *ent.WorkspaceLocked, bl
 	}
 	prior := make(map[attentionIdentity]*ent.AttentionItem, len(stored))
 	for _, row := range stored {
-		prior[attentionIdentity{row.Kind, row.ObjectType, row.ObjectID}] = row
+		prior[attentionIdentity{events.AttentionKind(row.Kind), events.AttentionObjectType(row.ObjectType), row.ObjectID}] = row
 	}
 	// PostgreSQL keeps microseconds. Publish exactly the start that a later resolution will read.
 	now := m.now().UTC().Truncate(time.Microsecond)
@@ -38,17 +50,18 @@ func (m *Module) RecordAttention(ctx context.Context, l *ent.WorkspaceLocked, bl
 			item.StartedAt = now
 		}
 		item.StartedAt = item.StartedAt.UTC().Truncate(time.Microsecond)
-		if err := l.AttentionItem().Create().SetKind(item.Kind).SetObjectType(item.ObjectType).SetObjectID(item.ObjectID).SetStartedAt(item.StartedAt).Exec(ctx); err != nil {
+		if err := l.AttentionItem().Create().SetKind(string(item.Kind)).SetObjectType(string(item.ObjectType)).SetObjectID(item.ObjectID).SetStartedAt(item.StartedAt).Exec(ctx); err != nil {
 			return err
 		}
 		if baseline {
-			if err := m.bus.PublishIn(ctx, l.Scope(), &item); err != nil {
+			change := events.AttentionChange{WorkspaceID: l.WorkspaceID(), Kind: item.Kind, ObjectType: item.ObjectType, ObjectID: item.ObjectID, StartedAt: item.StartedAt}
+			if err := m.bus.PublishIn(ctx, l.Scope(), &change); err != nil {
 				return err
 			}
 		}
 	}
 	for _, gone := range prior {
-		change := events.AttentionChange{WorkspaceID: l.WorkspaceID(), Kind: gone.Kind, ObjectType: gone.ObjectType, ObjectID: gone.ObjectID, StartedAt: gone.StartedAt.UTC(), ResolvedAt: &now}
+		change := events.AttentionChange{WorkspaceID: l.WorkspaceID(), Kind: events.AttentionKind(gone.Kind), ObjectType: events.AttentionObjectType(gone.ObjectType), ObjectID: gone.ObjectID, StartedAt: gone.StartedAt.UTC(), ResolvedAt: &now}
 		if err := m.bus.PublishIn(ctx, l.Scope(), &change); err != nil {
 			return err
 		}

@@ -6274,6 +6274,83 @@
         "enum": ["blocked", "degraded", "notice"],
         "description": "How urgent an item is"
       },
+      "AttentionWebhookData": {
+        "type": "object",
+        "required": ["kind", "object", "startedAt"],
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/AttentionWebhookKind"
+          },
+          "object": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "$ref": "#/components/schemas/AttentionWebhookObjectType"
+              },
+              "id": {
+                "type": "string",
+                "description": "Public id of the resource or Workspace."
+              }
+            },
+            "required": ["type", "id"]
+          },
+          "startedAt": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              }
+            ],
+            "description": "When the source became blocked, or when first observed blocked if the source has no start time."
+          },
+          "resolvedAt": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              }
+            ],
+            "description": "When the observer first found the item clear. Present only on needs_attention.resolved."
+          }
+        },
+        "description": "The data sent to a receiver of needs_attention.opened or needs_attention.resolved."
+      },
+      "AttentionWebhookKind": {
+        "type": "string",
+        "enum": [
+          "sendingDomainVerificationLost",
+          "sendingDomainEnvelopeBroken",
+          "integrationProviderStopped",
+          "integrationProviderRefused",
+          "broadcastHeld",
+          "automationCannotSend",
+          "deliverabilityWarning",
+          "sendCapSpent",
+          "providerLimitSpent",
+          "scheduledBroadcastOverSendCap",
+          "integrationProviderProbation",
+          "integrationProviderSandbox",
+          "enrollmentsFailed",
+          "broadcastFailed",
+          "webhookDisabled",
+          "sendingDomainNotBulkReady",
+          "postalAddressMissing",
+          "workspaceSuspended",
+          "staffHold"
+        ],
+        "description": "The kind a Needs attention webhook delivers. Workspace standing adds two reasons to the report vocabulary."
+      },
+      "AttentionWebhookObjectType": {
+        "type": "string",
+        "enum": [
+          "sendingDomain",
+          "sendingDomainEnvelope",
+          "integration",
+          "broadcast",
+          "automation",
+          "webhookEndpoint",
+          "workspace"
+        ],
+        "description": "The affected resource or Workspace."
+      },
       "AttributeLeaf": {
         "type": "object",
         "required": ["kind", "attribute", "test"],

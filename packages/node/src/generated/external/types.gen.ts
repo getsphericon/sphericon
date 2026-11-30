@@ -199,6 +199,76 @@ export const AttentionSeverity = {
 export type AttentionSeverity = typeof AttentionSeverity[keyof typeof AttentionSeverity];
 
 /**
+ * The data sent to a receiver of needs_attention.opened or needs_attention.resolved.
+ */
+export type AttentionWebhookData = {
+  kind: AttentionWebhookKind;
+  object: {
+    type: AttentionWebhookObjectType;
+    /**
+     * Public id of the resource or Workspace.
+     */
+    id: string;
+  };
+  /**
+   * When the source became blocked, or when first observed blocked if the source has no start time.
+   */
+  startedAt: Timestamp;
+  /**
+   * When the observer first found the item clear. Present only on needs_attention.resolved.
+   */
+  resolvedAt?: Timestamp;
+};
+
+/**
+ * The kind a Needs attention webhook delivers. Workspace standing adds two reasons to the report vocabulary.
+ */
+export const AttentionWebhookKind = {
+  SENDING_DOMAIN_VERIFICATION_LOST: 'sendingDomainVerificationLost',
+  SENDING_DOMAIN_ENVELOPE_BROKEN: 'sendingDomainEnvelopeBroken',
+  INTEGRATION_PROVIDER_STOPPED: 'integrationProviderStopped',
+  INTEGRATION_PROVIDER_REFUSED: 'integrationProviderRefused',
+  BROADCAST_HELD: 'broadcastHeld',
+  AUTOMATION_CANNOT_SEND: 'automationCannotSend',
+  DELIVERABILITY_WARNING: 'deliverabilityWarning',
+  SEND_CAP_SPENT: 'sendCapSpent',
+  PROVIDER_LIMIT_SPENT: 'providerLimitSpent',
+  SCHEDULED_BROADCAST_OVER_SEND_CAP: 'scheduledBroadcastOverSendCap',
+  INTEGRATION_PROVIDER_PROBATION: 'integrationProviderProbation',
+  INTEGRATION_PROVIDER_SANDBOX: 'integrationProviderSandbox',
+  ENROLLMENTS_FAILED: 'enrollmentsFailed',
+  BROADCAST_FAILED: 'broadcastFailed',
+  WEBHOOK_DISABLED: 'webhookDisabled',
+  SENDING_DOMAIN_NOT_BULK_READY: 'sendingDomainNotBulkReady',
+  POSTAL_ADDRESS_MISSING: 'postalAddressMissing',
+  WORKSPACE_SUSPENDED: 'workspaceSuspended',
+  STAFF_HOLD: 'staffHold'
+} as const;
+
+/**
+ * The kind a Needs attention webhook delivers. Workspace standing adds two reasons to the report vocabulary.
+ */
+export type AttentionWebhookKind = typeof AttentionWebhookKind[keyof typeof AttentionWebhookKind];
+
+/**
+ * The affected resource or Workspace.
+ */
+export const AttentionWebhookObjectType = {
+  SENDING_DOMAIN: 'sendingDomain',
+  SENDING_DOMAIN_ENVELOPE: 'sendingDomainEnvelope',
+  INTEGRATION: 'integration',
+  BROADCAST: 'broadcast',
+  AUTOMATION: 'automation',
+  WEBHOOK_ENDPOINT: 'webhookEndpoint',
+  WORKSPACE: 'workspace'
+} as const;
+
+/**
+ * The affected resource or Workspace.
+ */
+export type AttentionWebhookObjectType = typeof AttentionWebhookObjectType[keyof typeof AttentionWebhookObjectType];
+
+/**
  * A test of a Contact's text attribute
  */
 export type AttributeLeaf = {
