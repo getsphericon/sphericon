@@ -25,6 +25,7 @@ import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
+import { TableActions } from '../../components/TableActions.tsx'
 import { RouteFilterReset } from '../../components/TableFilters.tsx'
 import {
   siteSuppressionsCreateMutation,
@@ -87,6 +88,13 @@ const destinationField: Record<
 // server-side rather than rendering only the first page.
 const PAGE_SIZE = 20
 
+function listOptions(workspaceId: string, page: number, lifted: boolean) {
+  return siteSuppressionsListOptions({
+    path: { workspaceId },
+    query: { page, pageSize: PAGE_SIZE, lifted },
+  })
+}
+
 // SuppressionsTable is one page of the list; the page's boundary shows its first load and a
 // failure.
 function SuppressionsTable({
@@ -112,10 +120,7 @@ function SuppressionsTable({
   const navigate = suppressionsRoute.useNavigate()
   const paginationText = usePaginationText()
   const { items: records, totalItems } = useSuspenseQuery(
-    siteSuppressionsListOptions({
-      path: { workspaceId },
-      query: { page, pageSize: PAGE_SIZE, lifted },
-    }),
+    listOptions(workspaceId, page, lifted),
   ).data
 
   return (
@@ -285,7 +290,10 @@ export function SuppressionsListPage() {
             })
           }}
         />
-        <RouteFilterReset />
+        <Group gap="xs">
+          <RouteFilterReset />
+          <TableActions queryKey={listOptions(workspaceId, shownPage, shownLifted).queryKey} />
+        </Group>
       </Group>
 
       <QueryBoundary fallback={<TableSkeleton />} errorTitle={t(($) => $.suppressions.loadError)}>

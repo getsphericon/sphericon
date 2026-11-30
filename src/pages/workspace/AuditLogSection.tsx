@@ -7,6 +7,7 @@ import {
   Button,
   Code,
   Group,
+  Menu,
   Select,
   SimpleGrid,
   Stack,
@@ -38,6 +39,7 @@ import { LoadMore } from '../../components/LoadMore.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
+import { TableActions } from '../../components/TableActions.tsx'
 import { ActiveTableFilters, ResetFiltersButton } from '../../components/TableFilters.tsx'
 import {
   siteAuditExportOptions,
@@ -290,6 +292,18 @@ function EntryRows({ entry, filter, onFilterChange }: FilterProps & { entry: Aud
   )
 }
 
+function auditEntriesOptions(
+  workspaceId: string,
+  filter: AuditFilter,
+  timeZone: string | undefined,
+) {
+  const options = {
+    path: { workspaceId },
+    query: { ...auditQuery(filter, timeZone), limit: PAGE_SIZE },
+  }
+  return suspenseInfinite(siteAuditListInfiniteOptions(options), siteAuditListQueryKey(options))
+}
+
 // AuditEntries is the log narrowed by the filter, read a page at a time: the first under the
 // section's boundary, each next one beneath the rows already shown.
 function AuditEntries({
@@ -299,12 +313,8 @@ function AuditEntries({
 }: FilterProps & { workspaceId: string }) {
   const { t } = useTranslation()
   const timeZone = useTimeZone()
-  const options = {
-    path: { workspaceId },
-    query: { ...auditQuery(filter, timeZone), limit: PAGE_SIZE },
-  }
   const query = useSuspenseInfiniteQuery({
-    ...suspenseInfinite(siteAuditListInfiniteOptions(options), siteAuditListQueryKey(options)),
+    ...auditEntriesOptions(workspaceId, filter, timeZone),
     // The empty cursor is the log's start.
     initialPageParam: '',
     getNextPageParam: (page) => page.nextCursor ?? undefined,
@@ -357,16 +367,8 @@ function AuditEntries({
   )
 }
 
-// AuditExportButton exports the log narrowed by the filter currently applied, so the file
-// matches what the page shows. It renders nothing where the log is not offered (a plain member,
-// or no Enterprise license), so the page can place it beside its title.
-export function AuditExportButton({
-  workspaceId,
-  filter,
-}: {
-  workspaceId: string
-  filter: AuditFilter
-}) {
+// Export the same filtered entries shown in the grid.
+function AuditExportItem({ workspaceId, filter }: { workspaceId: string; filter: AuditFilter }) {
   const { t } = useTranslation()
   const offered = useAuditLogOffered(workspaceId)
   const notify = useNotify()
@@ -392,14 +394,13 @@ export function AuditExportButton({
   }
 
   return (
-    <Button
-      variant="default"
+    <Menu.Item
       leftSection={<IconDownload size={16} />}
-      loading={exportCsv.isPending}
+      disabled={exportCsv.isPending}
       onClick={() => exportCsv.mutate()}
     >
       {t(($) => $.settings.auditLog.exportCsv)}
-    </Button>
+    </Menu.Item>
   )
 }
 
@@ -495,6 +496,7 @@ function FilterChips({ filter, onFilterChange }: FilterProps) {
 // single owner of the filter.
 function FilterBar({ workspaceId, filter, onFilterChange }: FilterProps & { workspaceId: string }) {
   const { t } = useTranslation()
+  const timeZone = useTimeZone()
   const hasQuery = useLocation({ select: (location) => Boolean(location.searchStr) })
   const [range, setRange] = useState<DatesRangeValue<string>>([
     filter.from ?? null,
@@ -579,6 +581,9 @@ function FilterBar({ workspaceId, filter, onFilterChange }: FilterProps & { work
             onFilterChange({})
           }}
         />
+        <TableActions queryKey={auditEntriesOptions(workspaceId, filter, timeZone).queryKey}>
+          <AuditExportItem workspaceId={workspaceId} filter={filter} />
+        </TableActions>
       </Group>
     </Group>
   )

@@ -109,7 +109,7 @@ falling back to the browser's zone (ADR 0068).
   (`AnchorLink`), so it is reachable by keyboard and opens in a new tab. The link looks like the
   row's text (its color, weight 500, no underline): the whole row is the target, the name
   is not singled out. Numbers are right-aligned. Rows are striped.
-- Header actions act on the collection or the selection; a row's actions are in its
+- Page and section headers hold creation, import and navigation actions; a row's actions are in its
   `RowActionsMenu`. One primary button per page. Order: view, edit, other, delete, create. A row
   offers the same state actions as the resource's page (Publish where that page enables it). Only
   an action that cannot be undone is red: Delete is, Archive (undone by Restore) is not.
@@ -128,7 +128,7 @@ falling back to the browser's zone (ADR 0068).
 - Errors of an action are a toast (`useNotify`); an error loading the list is the `ApiErrorAlert`
   `PagedTable` shows above the table.
 - Show active column filters as removable pills in a Mantine `Scroller` in the toolbar. Search inputs and view selectors already show their values. Keep the clear-all icon beside Actions and outside the scroller. It restores the current route without query parameters and clears pending input. On a clean list it stays visible with a disabled state and an explanatory tooltip. Compact search inputs move above the toolbar on narrow screens.
-- `PagedTable` puts commands for the displayed collection in its Actions menu, including Refresh, Export CSV, and bulk deletion where available. Creation and import belong at the right of the page title. A visually hidden polite live region announces the last successful refresh. Keep freshness visible on screens where a decision depends on it. Rows stay visible during refresh. No list adds its own refresh.
+- Server-backed grids use the shared `TableActions` menu in their toolbar, including embedded settings lists, reports and console grids. Refresh reloads the displayed query with its current filters and page. Export CSV and bulk deletion belong in this menu where available. Creation and import belong at the right of the page title. A visually hidden polite live region announces the last successful refresh. Keep freshness visible on screens where a decision depends on it. Rows stay visible during refresh.
 
 `automations/list.tsx` is the reference list: a new list, or one brought in line, follows it.
 

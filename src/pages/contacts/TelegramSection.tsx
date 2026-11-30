@@ -3,6 +3,7 @@ import { useClipboard } from '@mantine/hooks'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { TableActions } from '../../components/TableActions.tsx'
 import {
   siteIntegrationsListOptions,
   siteTelegramIssueStartLinkMutation,
@@ -72,6 +73,10 @@ export function TelegramSection({ workspaceId, contactId }: Props) {
           </Menu>
         ) : null}
       </Group>
+      <TableActions
+        queryKey={siteTelegramListBindingsOptions({ path: { workspaceId, contactId } }).queryKey}
+      />
+
       {chats.length === 0 ? (
         <Text c="dimmed" size="sm">
           {t(($) => $.contacts.telegramNoChats)}

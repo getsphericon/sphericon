@@ -37,6 +37,7 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
+import { TableActions } from '../../components/TableActions.tsx'
 import {
   siteIntegrationsCreateMutation,
   siteIntegrationsDeleteMutation,
@@ -467,6 +468,7 @@ export function IntegrationsSection({ workspace, channelFilter }: IntegrationsSe
       </Group>
       <ProviderInstructions channel={channelFilter} />
 
+      <TableActions queryKey={integrationsOptions(workspaceId).queryKey} />
       <QueryBoundary
         fallback={<TableSkeleton />}
         errorTitle={t(($) => $.settings.integrations.loadError)}

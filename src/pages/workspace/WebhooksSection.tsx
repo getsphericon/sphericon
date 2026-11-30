@@ -12,10 +12,8 @@ import {
   Stack,
   Text,
   TextInput,
-  Title,
 } from '@mantine/core'
 import { useForm } from '@mantine/form'
-import { useDisclosure } from '@mantine/hooks'
 import { modals } from '@mantine/modals'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
@@ -30,6 +28,7 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
+import { TableActions } from '../../components/TableActions.tsx'
 import {
   siteWebhooksCreateMutation,
   siteWebhooksDeleteMutation,
@@ -330,10 +329,17 @@ function WebhooksTable({
   )
 }
 
-export function WebhooksSection({ workspaceId }: { workspaceId: string }) {
+export function WebhooksSection({
+  workspaceId,
+  createOpened,
+  closeCreate,
+}: {
+  workspaceId: string
+  createOpened: boolean
+  closeCreate: () => void
+}) {
   const { t } = useTranslation()
   const labelOf = useEventActionLabel()
-  const [createOpened, { open: openCreate, close: closeCreate }] = useDisclosure(false)
   const [testingId, setTestingId] = useState<string | null>(null)
 
   const form = useForm<Required<Pick<CreateWebhookInput, 'url' | 'eventTypes'>>>({
@@ -396,13 +402,7 @@ export function WebhooksSection({ workspaceId }: { workspaceId: string }) {
 
   return (
     <Box>
-      <Group justify="space-between" mb="sm">
-        <Title order={4}>{t(($) => $.settings.webhooksTitle)}</Title>
-        <Button size="xs" onClick={openCreate}>
-          {t(($) => $.settings.webhooks.create)}
-        </Button>
-      </Group>
-
+      <TableActions queryKey={siteWebhooksListOptions({ path: { workspaceId } }).queryKey} />
       <QueryBoundary
         fallback={<TableSkeleton />}
         errorTitle={t(($) => $.settings.webhooks.loadError)}

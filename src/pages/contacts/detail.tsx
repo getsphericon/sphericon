@@ -14,6 +14,7 @@ import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { RemoteAvatar } from '../../components/RemoteAvatar.tsx'
 import { AnchorLink, ButtonLink } from '../../components/RouterLink.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
+import { TableActions } from '../../components/TableActions.tsx'
 import { RouteFilterReset } from '../../components/TableFilters.tsx'
 import {
   siteContactsDeleteMutation,
@@ -181,12 +182,11 @@ function ContactEvents({ workspaceId, contactId }: { workspaceId: string; contac
   // Activity is keyed by the stable contact_id (ADR 0002): this also surfaces
   // anonymous events stitched onto the contact at Identify, which an email filter
   // would miss.
-  const eventsQuery = useQuery(
-    siteEventsListOptions({
-      path: { workspaceId },
-      query: { page, pageSize: EVENTS_PAGE_SIZE, contactId, includeMachine: showMachine },
-    }),
-  )
+  const listOptions = siteEventsListOptions({
+    path: { workspaceId },
+    query: { page, pageSize: EVENTS_PAGE_SIZE, contactId, includeMachine: showMachine },
+  })
+  const eventsQuery = useQuery(listOptions)
 
   // A machine Event (an open or click made by software, ADR 0053) is left out by the API unless
   // `includeMachine` asks for it.
@@ -211,6 +211,7 @@ function ContactEvents({ workspaceId, contactId }: { workspaceId: string; contac
             }
           />
           <RouteFilterReset />
+          <TableActions queryKey={listOptions.queryKey} />
         </Group>
       </Group>
 

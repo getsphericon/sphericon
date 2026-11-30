@@ -20,6 +20,7 @@ import { useTranslation } from 'react-i18next'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
+import { TableActions } from '../../components/TableActions.tsx'
 import {
   siteSendingDomainsCreateMutation,
   siteSendingDomainsDeleteMutation,
@@ -168,6 +169,7 @@ export function SendingDomainsSection({
         {t(($) => $.settings.sendingDomains.description)}
       </Text>
 
+      <TableActions queryKey={siteSendingDomainsListOptions({ path: { workspaceId } }).queryKey} />
       <QueryBoundary
         fallback={<TableSkeleton />}
         errorTitle={t(($) => $.settings.sendingDomains.loadError)}

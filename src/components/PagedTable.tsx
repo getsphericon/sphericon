@@ -1,15 +1,4 @@
-import {
-  Button,
-  Box,
-  EmptyState,
-  Group,
-  Stack,
-  Text,
-  Title,
-  Menu,
-  VisuallyHidden,
-} from '@mantine/core'
-import { IconChevronDown, IconRefresh } from '@tabler/icons-react'
+import { Box, EmptyState, Group, Stack, Text, Title, VisuallyHidden } from '@mantine/core'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import type { QueryKey, UseQueryOptions } from '@tanstack/react-query'
 import { DataTable } from 'mantine-datatable'
@@ -25,6 +14,7 @@ import { ApiErrorAlert } from './ApiErrorAlert.tsx'
 import { CenteredEmptyState } from './CenteredEmptyState.tsx'
 import { RelativeTime } from './RelativeTime.tsx'
 import { TableSkeleton } from './Skeletons.tsx'
+import { TableActions } from './TableActions.tsx'
 import { RouteFilterReset } from './TableFilters.tsx'
 
 interface Page {
@@ -100,7 +90,8 @@ export function PagedTable<TPage extends Page, TError extends ApiErrorLike, TKey
   sort,
 }: PagedTableProps<TPage, TError, TKey>) {
   const paginationText = usePaginationText()
-  const list = useQuery({ ...options({ page, pageSize }), placeholderData: keepPreviousData })
+  const listOptions = options({ page, pageSize })
+  const list = useQuery({ ...listOptions, placeholderData: keepPreviousData })
   // A deferred render is a React transition, which is what lets the ViewTransition below
   // cross-fade the old rows into the new ones when they arrive.
   const data = useDeferredValue(list.data)
@@ -126,8 +117,7 @@ export function PagedTable<TPage extends Page, TError extends ApiErrorLike, TKey
         collection={collection}
         pageHeader={pageHeader}
         refreshedAt={refreshedAt}
-        fetching={list.isFetching}
-        onRefresh={() => void list.refetch()}
+        queryKey={listOptions.queryKey}
       />
 
       {list.isError ? <ApiErrorAlert error={list.error} title={loadErrorTitle} /> : null}
@@ -181,17 +171,14 @@ function PagedTableHeader({
   collection,
   pageHeader,
   refreshedAt,
-  fetching,
-  onRefresh,
+  queryKey,
 }: {
   collection: string
   pageHeader: PageHeader | undefined
   refreshedAt: string | null
-  fetching: boolean
-  onRefresh: () => void
+  queryKey: QueryKey
 }) {
   const { t } = useTranslation()
-  const refreshLabel = t(($) => $.table.refresh)
   return (
     <>
       {pageHeader ? (
@@ -217,23 +204,7 @@ function PagedTableHeader({
             ) : null}
           </VisuallyHidden>
           <RouteFilterReset draft={pageHeader?.draft} onClearDraft={pageHeader?.onClearDraft} />
-          <Menu position="bottom-end" withArrow>
-            <Menu.Target>
-              <Button variant="default" size="xs" rightSection={<IconChevronDown size={14} />}>
-                {t(($) => $.table.actions)}
-              </Button>
-            </Menu.Target>
-            <Menu.Dropdown>
-              <Menu.Item
-                leftSection={<IconRefresh size={16} />}
-                disabled={fetching}
-                onClick={onRefresh}
-              >
-                {refreshLabel}
-              </Menu.Item>
-              {pageHeader?.tableActions}
-            </Menu.Dropdown>
-          </Menu>
+          <TableActions queryKey={queryKey}>{pageHeader?.tableActions}</TableActions>
         </Group>
       </Group>
     </>

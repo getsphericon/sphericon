@@ -1,3 +1,5 @@
+import { Button } from '@mantine/core'
+import { useDisclosure } from '@mantine/hooks'
 import { useTranslation } from 'react-i18next'
 
 import { Route as webhooksRoute } from '../../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
@@ -11,10 +13,21 @@ export function WebhooksPage() {
   const { t } = useTranslation()
   const { workspaceId } = webhooksRoute.useParams()
 
+  const [opened, { open, close }] = useDisclosure(false)
   return (
-    <SettingsFrame workspaceId={workspaceId} title={t(($) => $.settings.nav.webhooks)}>
+    <SettingsFrame
+      workspaceId={workspaceId}
+      title={t(($) => $.settings.nav.webhooks)}
+      renderActions={(workspace) =>
+        can(workspace, 'webhooks:manage') && (
+          <Button onClick={open}>{t(($) => $.settings.webhooks.create)}</Button>
+        )
+      }
+    >
       {(workspace) =>
-        can(workspace, 'webhooks:manage') ? <WebhooksSection workspaceId={workspace.id} /> : null
+        can(workspace, 'webhooks:manage') ? (
+          <WebhooksSection workspaceId={workspace.id} createOpened={opened} closeCreate={close} />
+        ) : null
       }
     </SettingsFrame>
   )

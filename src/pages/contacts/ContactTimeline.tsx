@@ -1,10 +1,11 @@
-import { Stack, Table, Text, Title } from '@mantine/core'
+import { Group, Stack, Table, Text, Title } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { EventActionName } from '../../components/EventActionName.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
+import { TableActions } from '../../components/TableActions.tsx'
 import { siteEventsContactTimelineOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 
@@ -26,19 +27,21 @@ export function ContactTimeline(props: Props) {
 function TimelineGrid({ workspaceId, contactId, includeMachine }: Props) {
   const { t } = useTranslation()
   const { formatDay, formatNumber } = useFormat()
-  const { days, points } = useSuspenseQuery(
-    siteEventsContactTimelineOptions({
-      path: { workspaceId },
-      query: { contactId, includeMachine },
-    }),
-  ).data
+  const options = siteEventsContactTimelineOptions({
+    path: { workspaceId },
+    query: { contactId, includeMachine },
+  })
+  const { days, points } = useSuspenseQuery(options).data
   const lanes = Map.groupBy(points, (point) => point.action)
   const first = days.at(0)
   const last = days.at(-1)
   const title = t(($) => $.activity.timelineTitle)
   return (
     <Stack gap="xs">
-      <Title order={6}>{title}</Title>
+      <Group justify="space-between">
+        <Title order={6}>{title}</Title>
+        <TableActions queryKey={options.queryKey} />
+      </Group>
       {points.length === 0 ? (
         <Text size="sm" c="dimmed">
           {t(($) => $.activity.timelineEmpty)}

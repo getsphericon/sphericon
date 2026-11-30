@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next'
 
 import { ApiErrorAlert } from '../components/ApiErrorAlert.tsx'
 import { CenteredEmptyState } from '../components/CenteredEmptyState.tsx'
+import { TableActions } from '../components/TableActions.tsx'
 import { staffWorkspacesListOptions } from '../generated/staffee/@tanstack/react-query.gen.ts'
 import type { StaffWorkspaceReview } from '../generated/staffee/types.gen.ts'
 import { zStaffWorkspaceReview } from '../generated/staffee/zod.gen.ts'
@@ -29,16 +30,17 @@ export function ConsoleWorkspacesPage() {
   const [page, setPage] = useState(1)
   const [review, setReview] = useState<StaffWorkspaceReview | null>(null)
 
+  const listOptions = staffWorkspacesListOptions({
+    // An empty search is no filter: the request schema takes an absent key, not undefined.
+    query: {
+      page,
+      pageSize: PAGE_SIZE,
+      ...(debounced ? { search: debounced } : {}),
+      ...(review ? { review } : {}),
+    },
+  })
   const workspacesQuery = useQuery({
-    ...staffWorkspacesListOptions({
-      // An empty search is no filter: the request schema takes an absent key, not undefined.
-      query: {
-        page,
-        pageSize: PAGE_SIZE,
-        ...(debounced ? { search: debounced } : {}),
-        ...(review ? { review } : {}),
-      },
-    }),
+    ...listOptions,
     placeholderData: keepPreviousData,
   })
 
@@ -72,6 +74,7 @@ export function ConsoleWorkspacesPage() {
           }}
           w={{ base: '100%', sm: 220 }}
         />
+        <TableActions queryKey={listOptions.queryKey} />
       </Group>
       {workspacesQuery.isError ? (
         <ApiErrorAlert

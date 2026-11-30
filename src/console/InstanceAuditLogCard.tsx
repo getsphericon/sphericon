@@ -6,6 +6,7 @@ import { AuditActionName } from '../components/AuditActionName.tsx'
 import { LoadMore } from '../components/LoadMore.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../components/Skeletons.tsx'
+import { TableActions } from '../components/TableActions.tsx'
 import {
   staffInstanceListAuditEntriesInfiniteOptions,
   staffInstanceListAuditEntriesQueryKey,
@@ -51,23 +52,31 @@ function Changes({ entry }: { entry: StaffInstanceAuditEntryResource }) {
 function AuditRows() {
   const { t } = useTranslation()
   const options = { query: { limit: PAGE_SIZE } }
+  const listOptions = suspenseInfinite(
+    staffInstanceListAuditEntriesInfiniteOptions(options),
+    staffInstanceListAuditEntriesQueryKey(options),
+  )
   const query = useSuspenseInfiniteQuery({
-    ...suspenseInfinite(
-      staffInstanceListAuditEntriesInfiniteOptions(options),
-      staffInstanceListAuditEntriesQueryKey(options),
-    ),
+    ...listOptions,
     // The empty cursor is the log's start.
     initialPageParam: '',
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   })
   const items = query.data.pages.flatMap((page) => page.items)
 
+  const actions = <TableActions queryKey={listOptions.queryKey} />
   if (items.length === 0) {
-    return <EmptyState title={t(($) => $.console.instance.auditLog.empty)} />
+    return (
+      <>
+        {actions}
+        <EmptyState title={t(($) => $.console.instance.auditLog.empty)} />
+      </>
+    )
   }
 
   return (
     <>
+      {actions}
       <Table.ScrollContainer minWidth={560}>
         <Table withTableBorder>
           <Table.Thead>

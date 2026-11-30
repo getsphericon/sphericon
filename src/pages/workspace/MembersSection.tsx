@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
+import { TableActions } from '../../components/TableActions.tsx'
 import {
   siteMembershipsDeleteMutation,
   siteMembershipsListOptions,
@@ -59,23 +60,29 @@ export function MembersSection({ workspace }: { workspace: SiteWorkspaceResource
     })
 
   return (
-    <QueryBoundary fallback={<TableSkeleton />} errorTitle={t(($) => $.settings.members.loadError)}>
-      <MembersTable
-        workspaceId={workspaceId}
-        canManage={canManage}
-        canResetSecondFactor={canResetSecondFactor}
-        roleChange={
-          roleMutation.isPending
-            ? { id: roleMutation.variables.path.id, role: roleMutation.variables.body.role }
-            : null
-        }
-        onChangeRole={(id, role) =>
-          roleMutation.mutate({ path: { workspaceId, id }, body: { role } })
-        }
-        onResetSecondFactor={onResetSecondFactor}
-        onRemove={onRemove}
-      />
-    </QueryBoundary>
+    <>
+      <TableActions queryKey={siteMembershipsListOptions({ path: { workspaceId } }).queryKey} />
+      <QueryBoundary
+        fallback={<TableSkeleton />}
+        errorTitle={t(($) => $.settings.members.loadError)}
+      >
+        <MembersTable
+          workspaceId={workspaceId}
+          canManage={canManage}
+          canResetSecondFactor={canResetSecondFactor}
+          roleChange={
+            roleMutation.isPending
+              ? { id: roleMutation.variables.path.id, role: roleMutation.variables.body.role }
+              : null
+          }
+          onChangeRole={(id, role) =>
+            roleMutation.mutate({ path: { workspaceId, id }, body: { role } })
+          }
+          onResetSecondFactor={onResetSecondFactor}
+          onRemove={onRemove}
+        />
+      </QueryBoundary>
+    </>
   )
 }
 function MembersTable({
