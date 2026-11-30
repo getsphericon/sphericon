@@ -175,6 +175,10 @@ import (
 // goverter:extend transactionalChannel
 // goverter:extend transactionalStatus
 // goverter:extend transactionalError
+// goverter:extend openCount
+// goverter:extend nilOpenCount
+// goverter:extend nilOpenRate
+// goverter:extend openRate
 // goverter:extend nilInt32
 // goverter:extend nilFloat32
 // goverter:extend count
@@ -367,6 +371,7 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	AnalyticsLinksToResources(source []analyticsreport.LinkClicks) []siteapi.SiteAnalyticsLink
 	// goverter:useEmptyOnNil:slice
+	// goverter:map Total Opens
 	AnalyticsOpensByHourToResource(source *analyticsreport.OpensByHour) *siteapi.SiteAnalyticsOpensByHour
 	// goverter:useEmptyOnNil:slice
 	// goverter:map Series Timeseries
@@ -1147,6 +1152,24 @@ func nilEmailAddress(v *string) siteapi.NilEmailAddress {
 // nilEntityID renders an optional reference: null when there is none.
 func nilEntityID(v *int64) siteapi.NilEntityId {
 	return convert.Nil[siteapi.NilEntityId]((*siteapi.EntityId)(v))
+}
+
+const openFigureConfidence = siteapi.FigureConfidenceLow
+
+func openCount(n int) siteapi.OpenCount {
+	return siteapi.OpenCount{Value: count(n), Confidence: openFigureConfidence}
+}
+
+func openRate(v float32) siteapi.OpenRate {
+	return siteapi.OpenRate{Value: v, Confidence: openFigureConfidence}
+}
+
+func nilOpenCount(v *int) siteapi.NilOpenCount {
+	return convert.NilVia[siteapi.NilOpenCount](v, openCount)
+}
+
+func nilOpenRate(v *float32) siteapi.NilOpenRate {
+	return convert.NilVia[siteapi.NilOpenRate](v, openRate)
 }
 
 // nilInt32 renders a limit: null when there is none.

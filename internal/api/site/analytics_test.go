@@ -83,9 +83,12 @@ func TestSiteAnalyticsOverviewMapsTheModule(t *testing.T) {
 	ov := res
 
 	assert.Len(t, ov.Timeseries, 7)
+	for _, point := range ov.Timeseries {
+		assert.Equal(t, siteapi.FigureConfidenceLow, point.Opened.Confidence)
+	}
 	// 11 Broadcast sends three days ago and 4 unengaged marketing messages of the last 30 hours.
 	assert.Equal(t, int32(15), ov.Current.Email.SentCount)
-	assert.Equal(t, int32(5), ov.Current.Email.OpenedCount)
+	assert.Equal(t, int32(5), ov.Current.Email.OpenedCount.Value)
 	assert.Equal(t, int32(2), ov.Current.Email.ClickedCount)
 	assert.Positive(t, ov.Contacts.Total)
 	assert.Positive(t, ov.Automations.Total)
@@ -199,7 +202,9 @@ func TestSiteAnalyticsOpensByHourMapsTheModule(t *testing.T) {
 	assert.Len(t, report.Cells, 7*24)
 	var sum int32
 	for _, cell := range report.Cells {
-		sum += cell.Opens
+		assert.Equal(t, siteapi.FigureConfidenceLow, cell.Opens.Confidence)
+		sum += cell.Opens.Value
 	}
-	assert.Equal(t, report.Total, sum)
+	assert.Equal(t, siteapi.FigureConfidenceLow, report.Opens.Confidence)
+	assert.Equal(t, report.Opens.Value, sum)
 }

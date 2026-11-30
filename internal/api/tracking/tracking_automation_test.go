@@ -100,7 +100,8 @@ func TestAutomationReportShowsOpensClicksAndTheLinkTable(t *testing.T) {
 	trackingGet(t, env, openPath(t, env, fixtures.OutboundMessageAutomationOnOpenID))
 
 	report := automationReport(t, env, fixtures.AutomationWelcomeSeriesID)
-	assert.EqualValues(t, 2, report.Opens)
+	assert.Equal(t, siteapi.FigureConfidenceLow, report.Opens.Confidence)
+	assert.EqualValues(t, 2, report.Opens.Value)
 	assert.EqualValues(t, 3, report.Clicks)
 	links := map[string]int32{}
 	for _, l := range report.Links {

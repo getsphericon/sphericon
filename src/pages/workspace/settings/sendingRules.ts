@@ -58,7 +58,7 @@ export function periodIn(minutes: number): { unit: 'days' | 'hours' | 'minutes';
 }
 
 // The form's values: a blank country is the Channel's own rule; a cap with a blank maximum and
-// period removes the cap there; a day of a window is open from opensAt to closesAt. The payload is
+// period removes the cap there; a day of a window is open from startMinute to endMinute. The payload is
 // what a save sends besides the revision, which the editor session adds.
 export type SendingRulesValues = z.input<ReturnType<typeof sendingRulesSchema>>
 export type SendingRulesPayload = z.output<ReturnType<typeof sendingRulesSchema>>
@@ -67,7 +67,7 @@ type WindowValues = SendingRulesValues['sendingWindows'][number]
 type DayValues = WindowValues['days'][Weekday]
 
 // A day a new window or a closed day starts with when it opens: the default hours.
-const DEFAULT_DAY: DayValues = { open: true, opensAt: '08:00', closesAt: '20:00' }
+const DEFAULT_DAY: DayValues = { open: true, startMinute: '08:00', endMinute: '20:00' }
 
 export function newCap(): CapValues {
   return { channel: 'sms', country: '', maxMessages: '', periodMinutes: '' }
@@ -101,8 +101,8 @@ export function toValues(rules: ResourceValues<SendingRulesPayload>): SendingRul
         return hours
           ? {
               open: true,
-              opensAt: clock(hours.opensAt),
-              closesAt: clock(hours.closesAt === MINUTES_PER_DAY ? 0 : hours.closesAt),
+              startMinute: clock(hours.startMinute),
+              endMinute: clock(hours.endMinute === MINUTES_PER_DAY ? 0 : hours.endMinute),
             }
           : { ...DEFAULT_DAY, open: false }
       }),
@@ -152,7 +152,7 @@ export function sendingRulesSchema(messages: SendingRulesMessages) {
       maxMessages: value.maxMessages === '' ? null : value.maxMessages,
       periodMinutes: value.periodMinutes === '' ? null : value.periodMinutes,
     }))
-  const day = z.object({ open: z.boolean(), opensAt: z.string(), closesAt: z.string() })
+  const day = z.object({ open: z.boolean(), startMinute: z.string(), endMinute: z.string() })
   const window = z
     .object({ country, days: z.record(zWeekday, day) })
     .superRefine((value, ctx) => {
@@ -161,26 +161,26 @@ export function sendingRulesSchema(messages: SendingRulesMessages) {
         ctx.addIssue({ code: 'custom', path: ['country'], message: messages.neverOpens })
       }
       for (const d of open) {
-        const opens = minuteOf(value.days[d].opensAt)
-        const closes = closingMinuteOf(value.days[d].closesAt)
+        const opens = minuteOf(value.days[d].startMinute)
+        const closes = closingMinuteOf(value.days[d].endMinute)
         if (opens === null) {
           ctx.addIssue({
             code: 'custom',
-            path: ['days', d, 'opensAt'],
+            path: ['days', d, 'startMinute'],
             message: messages.timeRequired,
           })
         }
         if (closes === null) {
           ctx.addIssue({
             code: 'custom',
-            path: ['days', d, 'closesAt'],
+            path: ['days', d, 'endMinute'],
             message: messages.timeRequired,
           })
         }
         if (opens !== null && closes !== null && closes <= opens) {
           ctx.addIssue({
             code: 'custom',
-            path: ['days', d, 'closesAt'],
+            path: ['days', d, 'endMinute'],
             message: messages.closesAfterOpens,
           })
         }
@@ -191,8 +191,8 @@ export function sendingRulesSchema(messages: SendingRulesMessages) {
       country: value.country,
       hours: WEEKDAYS.filter((d) => value.days[d].open).map((d) => ({
         day: d,
-        opensAt: minuteOf(value.days[d].opensAt) ?? 0,
-        closesAt: closingMinuteOf(value.days[d].closesAt) ?? 0,
+        startMinute: minuteOf(value.days[d].startMinute) ?? 0,
+        endMinute: closingMinuteOf(value.days[d].endMinute) ?? 0,
       })),
     }))
   // A Workspace has one cap and one window per Channel and country: a second is refused under
@@ -268,7 +268,7 @@ export function formPathOf(path: string, values: SendingRulesValues): string {
       return path
     }
     // A time is its input's; the day itself (listed twice) is its checkbox.
-    const input = field === 'opensAt' || field === 'closesAt' ? field : 'open'
+    const input = field === 'startMinute' || field === 'endMinute' ? field : 'open'
     return `sendingWindows.${i}.days.${weekday}.${input}`
   }
   const whole = /^sendingWindows\.(\d+)\.(?:hours|channel)$/.exec(path)

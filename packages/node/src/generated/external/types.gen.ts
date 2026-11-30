@@ -826,7 +826,7 @@ export type AutomationReport = {
   /**
    * Opens recorded on the automation's emails, every open counted; bounded by Event retention
    */
-  opens: number;
+  opens: OpenCount;
   /**
    * Clicks recorded on the automation's emails, every click counted; bounded by Event retention
    */
@@ -1849,7 +1849,7 @@ export type BroadcastReport = {
   /**
    * Tracked messages that were opened; null on a Channel that cannot tell
    */
-  openedCount: number | null;
+  openedCount: OpenCount | null;
   /**
    * Tracked messages that were clicked
    */
@@ -1885,7 +1885,7 @@ export type BroadcastReport = {
   /**
    * Unique opens ÷ tracked messages sent (0-1); null on a Channel that reports no opens
    */
-  openRate: number | null;
+  openRate: OpenRate | null;
   /**
    * Unique clicks ÷ tracked messages sent (0-1)
    */
@@ -5123,6 +5123,16 @@ export type ExportMessageRow = {
 };
 
 /**
+ * How reliably a reported figure describes a recipient's engagement
+ */
+export const FigureConfidence = { LOW: 'low' } as const;
+
+/**
+ * How reliably a reported figure describes a recipient's engagement
+ */
+export type FigureConfidence = typeof FigureConfidence[keyof typeof FigureConfidence];
+
+/**
  * A test of one property of the Event or line a filter is about, its key in a field of its own,
  * so a key holding a dot is one key. It names no subject: a filter tests the one object it is
  * about.
@@ -5961,6 +5971,22 @@ export type NumberTestInput = {
  */
 export type OnceEnrollmentOccurrence = {
   recurrence: 'once';
+};
+
+/**
+ * An open count and the confidence in its signal
+ */
+export type OpenCount = {
+  value: number;
+  confidence: FigureConfidence;
+};
+
+/**
+ * An open rate and the confidence in its signal
+ */
+export type OpenRate = {
+  value: number;
+  confidence: FigureConfidence;
 };
 
 /**
@@ -7486,11 +7512,11 @@ export type SendingWindowHours = {
   /**
    * The minute of the day it opens
    */
-  opensAt: MinuteOfDay;
+  startMinute: MinuteOfDay;
   /**
    * The minute of the day it closes, after it opens
    */
-  closesAt: MinuteOfDay;
+  endMinute: MinuteOfDay;
 };
 
 /**

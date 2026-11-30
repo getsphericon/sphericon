@@ -87,10 +87,10 @@ func TestSiteAnalyticsRangesAndEmptyWorkspace(t *testing.T) {
 		assert.Len(t, ov.Timeseries, tc.days, string(tc.r))
 		// Globex's one marketing message (a usage fixture, sent an hour ago) is in every cohort, unengaged.
 		assert.Equal(t, int32(1), ov.Current.Email.SentCount)
-		assert.Zero(t, ov.Current.Email.OpenedCount)
-		assert.Zero(t, ov.Current.Email.OpenRate)
+		assert.Zero(t, ov.Current.Email.OpenedCount.Value)
+		assert.Zero(t, ov.Current.Email.OpenRate.Value)
 		assert.Zero(t, ov.Current.Email.ClickRate)
-		assert.Zero(t, ov.Current.Email.ClickToOpenRate)
+		assert.Zero(t, ov.Current.Email.ClickToOpenRate.Value)
 	}
 
 	// No range given defaults to 7 days.

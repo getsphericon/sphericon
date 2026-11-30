@@ -163,7 +163,7 @@ func TestAMachineOpenOfAnAutomationEmailIsNoFigureOfTheReport(t *testing.T) {
 	hit(t, env, clickPathTo(t, env, id, linkB), scannerUA, personAddr)
 
 	report := automationReport(t, env, fixtures.AutomationWelcomeSeriesID)
-	assert.EqualValues(t, 1, report.Opens)
+	assert.EqualValues(t, 1, report.Opens.Value)
 	assert.EqualValues(t, 1, report.Clicks)
 	require.Len(t, report.Links, 1)
 	assert.Equal(t, linkA, report.Links[0].URL)

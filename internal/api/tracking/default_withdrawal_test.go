@@ -56,7 +56,7 @@ func TestADefaultTurnedToDontTrackWithdrawsTheMessagesOfDestinationsWithoutAGran
 	email := globexOverview(t, env).Current.Email
 	assert.Equal(t, int32(1), email.SentCount, "the granted reader's message stays tracked")
 	assert.Equal(t, int32(1), email.UntrackedCount, "the usage message is withdrawn")
-	assert.Equal(t, int32(1), email.OpenedCount, "the rates count the tracked message's open")
+	assert.Equal(t, int32(1), email.OpenedCount.Value, "the rates count the tracked message's open")
 	kept := globexOpensOf(t, env, fixtures.OutboundMessageGlobexUsageDestination)
 	assert.Len(t, kept, 1, "the open recorded of the withdrawn message is kept")
 }

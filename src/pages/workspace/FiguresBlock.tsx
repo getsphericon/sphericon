@@ -161,7 +161,12 @@ function Figures({ workspaceId, range, periodControl }: FiguresProps) {
                 label={t(($) => $.overview.audience.openRate)}
                 value={current.email.openRate}
                 percent
-                comparison={comparedRate(current.email.openRate, previous.email.openRate)}
+                comparison={{
+                  label,
+                  value: previous.email.openRate,
+                  change: null,
+                  changeTo: previous.email.sentCount ? current.email.openRate : undefined,
+                }}
               />
               <StatCard
                 label={t(($) => $.overview.audience.clickRate)}

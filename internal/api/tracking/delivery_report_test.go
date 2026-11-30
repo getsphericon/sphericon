@@ -70,7 +70,7 @@ func TestAutomationReportCountsTheDeliveryResultAndSurvivesEventPruning(t *testi
 	trackingGet(t, env, openPath(t, env, fixtures.OutboundMessageAutomationTrackedID))
 
 	before := automationReport(t, env, fixtures.AutomationWelcomeSeriesID)
-	assert.EqualValues(t, 1, before.Opens)
+	assert.EqualValues(t, 1, before.Opens.Value)
 	// Two messages of the Automation: both delivered, one bounced, one complained. The other
 	// Automation's message is not its figure.
 	assert.EqualValues(t, 2, before.Delivered)
@@ -80,7 +80,7 @@ func TestAutomationReportCountsTheDeliveryResultAndSurvivesEventPruning(t *testi
 	pruneAllAnalytical(t, env)
 
 	after := automationReport(t, env, fixtures.AutomationWelcomeSeriesID)
-	assert.Zero(t, after.Opens, "engagement counts come from Events and expire with them")
+	assert.Zero(t, after.Opens.Value, "engagement counts come from Events and expire with them")
 	assert.Equal(t, before.Delivered, after.Delivered)
 	assert.Equal(t, before.Bounced, after.Bounced)
 	assert.Equal(t, before.Complained, after.Complained)

@@ -1,0 +1,12 @@
+id: open-figure-value
+valid:
+  - <OpenFigure figure={stats.openRate} percent />
+  - stats.openLimit.value
+  - stats.reopened.value
+  - chart.clicked.value
+invalid:
+  - stats.openRate.value
+  - openRate.value
+  - report.machineOpenedCount?.value
+  - record.stats.clickToOpenRate.value
+  - report.opens.value

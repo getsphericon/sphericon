@@ -34,7 +34,7 @@ func (w Window) openIn(t time.Time, loc *time.Location) bool {
 	local := t.In(loc)
 	h, ok := w.days[localcalendar.DateOf(local).Weekday()]
 	minute := local.Hour()*60 + local.Minute()
-	return ok && h.OpensAt <= minute && minute < h.ClosesAt
+	return ok && h.StartMinute <= minute && minute < h.EndMinute
 }
 
 // openInAll reports whether the window is open at t in every one of zones.
@@ -83,7 +83,7 @@ func (w Window) starts(at, until time.Time, loc *time.Location) []time.Time {
 	for i := range 10 {
 		day := first.AddDays(i)
 		if h, ok := w.days[day.Weekday()]; ok {
-			keep(day.At(h.OpensAt, loc))
+			keep(day.At(h.StartMinute, loc))
 		}
 	}
 	for t := at; ; {

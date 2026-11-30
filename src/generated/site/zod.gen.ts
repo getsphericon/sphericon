@@ -1179,6 +1179,11 @@ export const zEntryPolicy = z.enum(['once', 'again']);
 export const zEventCountOperator = z.enum(['atLeast', 'atMost']);
 
 /**
+ * How reliably a reported figure describes a recipient's engagement
+ */
+export const zFigureConfidence = z.enum(['low']);
+
+/**
  * A Channel a Frequency cap counts marketing messages on (ADR 0137)
  */
 export const zFrequencyCapChannel = z.enum([
@@ -1720,6 +1725,22 @@ export const zNumberTestInput = z.strictObject({
  */
 export const zOnceEnrollmentOccurrence = z.object({
   recurrence: z.enum(['once'])
+});
+
+/**
+ * An open count and the confidence in its signal
+ */
+export const zOpenCount = z.object({
+  value: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  confidence: zFigureConfidence
+});
+
+/**
+ * An open rate and the confidence in its signal
+ */
+export const zOpenRate = z.object({
+  value: z.number(),
+  confidence: zFigureConfidence
 });
 
 /**
@@ -2370,12 +2391,12 @@ export const zSiteAnalyticsContacts = z.object({
  */
 export const zSiteAnalyticsEmail = z.object({
   sentCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  openedCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  openedCount: zOpenCount,
   clickedCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   untrackedCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  openRate: z.number(),
+  openRate: zOpenRate,
   clickRate: z.number(),
-  clickToOpenRate: z.number()
+  clickToOpenRate: zOpenRate
 });
 
 /**
@@ -2384,7 +2405,7 @@ export const zSiteAnalyticsEmail = z.object({
 export const zSiteAnalyticsOpensCell = z.object({
   weekday: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   hour: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  opens: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+  opens: zOpenCount
 });
 
 /**
@@ -2392,7 +2413,7 @@ export const zSiteAnalyticsOpensCell = z.object({
  */
 export const zSiteAnalyticsOpensByHour = z.object({
   cells: z.array(zSiteAnalyticsOpensCell),
-  total: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+  opens: zOpenCount
 });
 
 /**
@@ -2434,7 +2455,7 @@ export const zSiteAnalyticsClicksByLink = z.object({
 export const zSiteAnalyticsPoint = z.object({
   date: z.string(),
   sent: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  opened: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  opened: zOpenCount,
   clicked: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   untracked: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
 });
@@ -3610,7 +3631,7 @@ export const zSiteBroadcastStats = z.object({
   failedCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   pendingCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   cancelledCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  openedCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullable(),
+  openedCount: zOpenCount.nullable(),
   clickedCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   untrackedCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   unsubscribedCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
@@ -3620,9 +3641,9 @@ export const zSiteBroadcastStats = z.object({
   complainedCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullable(),
   capturedCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullable(),
   deliveryRate: z.number().nullable(),
-  openRate: z.number().nullable(),
+  openRate: zOpenRate.nullable(),
   clickRate: z.number(),
-  clickToOpenRate: z.number().nullable(),
+  clickToOpenRate: zOpenRate.nullable(),
   unsubscribeRate: z.number(),
   failureRate: z.number(),
   revenue: zMessageRevenue
@@ -3861,7 +3882,7 @@ export const zAutomationWaitUntilFigures = z.object({
  * An automation's engagement figures over its whole history and its results over a period
  */
 export const zAutomationReport = z.object({
-  opens: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  opens: zOpenCount,
   clicks: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   delivered: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   bounced: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
@@ -6131,8 +6152,8 @@ export const zWeekday = z.enum([
  */
 export const zSendingWindowHours = z.object({
   day: zWeekday,
-  opensAt: zMinuteOfDay,
-  closesAt: zMinuteOfDay
+  startMinute: zMinuteOfDay,
+  endMinute: zMinuteOfDay
 });
 
 /**
@@ -6163,8 +6184,8 @@ export const zSendingRules = z.object({
  */
 export const zSendingWindowHoursInput = z.strictObject({
   day: zWeekday,
-  opensAt: zMinuteOfDay,
-  closesAt: zMinuteOfDay
+  startMinute: zMinuteOfDay,
+  endMinute: zMinuteOfDay
 });
 
 /**

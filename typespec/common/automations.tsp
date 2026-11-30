@@ -2,6 +2,7 @@
 // bodies, HTTP step dry run and report.
 
 import "./engagement.tsp";
+import "./open-figures.tsp";
 import "./local-calendar.tsp";
 import "./segments.tsp";
 import "./signing-secret.tsp";
@@ -1120,7 +1121,7 @@ model AutomationResults {
 /** An automation's engagement figures over its whole history and its results over a period */
 model AutomationReport {
   /** Opens recorded on the automation's emails, every open counted; bounded by Event retention */
-  opens: int32;
+  opens: OpenCount;
 
   /** Clicks recorded on the automation's emails, every click counted; bounded by Event retention */
   clicks: int32;

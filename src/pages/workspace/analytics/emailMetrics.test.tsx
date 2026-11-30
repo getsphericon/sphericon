@@ -7,6 +7,7 @@ import type {
   SiteAnalyticsPeriod,
 } from '../../../generated/site/types.gen.ts'
 import { Route as emailMetricsRoute } from '../../../routes/workspaces/$workspaceId/analytics/email-metrics.tsx'
+import { openFigure } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
@@ -29,12 +30,12 @@ const period: SiteAnalyticsPeriod = {
   },
   email: {
     sentCount: 100,
-    openedCount: 60,
+    openedCount: openFigure(60),
     clickedCount: 20,
     untrackedCount: 7,
-    openRate: 0.6,
+    openRate: openFigure(0.6),
     clickRate: 0.2,
-    clickToOpenRate: 0.33,
+    clickToOpenRate: openFigure(0.33),
   },
   newContacts: 5,
 }
@@ -53,6 +54,7 @@ test('shows the contacts count', async () => {
 
   const { screen } = await renderWithRouter(<EmailMetricsPage />, mount)
 
+  await expect.element(screen.getByText('Low confidence', { exact: true }).first()).toBeVisible()
   await expect.element(screen.getByText('42', { exact: true })).toBeInTheDocument()
 })
 
@@ -105,4 +107,21 @@ test('a workspace without contacts shows the empty hint instead of the chart', a
   const { screen } = await renderWithRouter(<EmailMetricsPage />, mount)
 
   await expect.element(screen.getByText('No contacts yet')).toBeInTheDocument()
+})
+
+test('the send cohort chart labels the opened series with its confidence', async () => {
+  worker.use(
+    handleSiteAnalyticsOverview({
+      body: {
+        ...overview,
+        timeseries: [
+          { date: period.from, sent: 100, opened: openFigure(60), clicked: 20, untracked: 7 },
+        ],
+      },
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<EmailMetricsPage />, mount)
+
+  await expect.element(screen.getByText('Opened (Low confidence)', { exact: true })).toBeVisible()
 })

@@ -726,3 +726,15 @@ func TestMCPReadsTheWorkspacesStructuredPostalAddress(t *testing.T) {
 	address := object(t, object(t, decode(t, text(t, res)), "postalAddress"), "untrusted_data")
 	assert.Equal(t, map[string]any{fieldname.Country: "US", fieldname.Line1: "100 Market Street", fieldname.Locality: "Springfield", fieldname.Region: "IL", fieldname.PostalCode: "62701"}, address)
 }
+
+func TestMCPBroadcastReportLabelsTheOpenFigures(t *testing.T) {
+	env := testhelper.Setup(t)
+	client := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeBroadcastsRead))
+	res := call(t, client, "broadcasts_report", map[string]any{"id": testhelper.ID(fixtures.BroadcastSentID)})
+	require.False(t, res.IsError, text(t, res))
+	var report externalapi.BroadcastReport
+	require.NoError(t, json.Unmarshal([]byte(text(t, res)), &report))
+	assert.Equal(t, externalapi.FigureConfidenceLow, report.OpenedCount.Value.Confidence)
+	assert.Equal(t, externalapi.FigureConfidenceLow, report.OpenRate.Value.Confidence)
+	assert.EqualValues(t, 5, report.OpenedCount.Value.Value)
+}

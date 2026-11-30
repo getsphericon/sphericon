@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ArchiveViewControl } from '../../components/ArchiveViewControl.tsx'
+import { OpenFigure } from '../../components/OpenFigure.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
@@ -230,7 +231,8 @@ export function BroadcastsListPage() {
           {
             accessor: 'opened',
             title: t(($) => $.broadcasts.openedLabel),
-            render: (record) => record.stats.openedCount ?? '–',
+            render: (record) =>
+              record.stats.openedCount ? <OpenFigure figure={record.stats.openedCount} /> : '–',
           },
           {
             accessor: 'orders',

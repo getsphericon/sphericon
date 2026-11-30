@@ -14,7 +14,12 @@ import {
   siteBroadcastsGetOptions,
   siteSegmentsGetOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteBroadcastResource, SiteBroadcastStats } from '../../generated/site/types.gen.ts'
+import type {
+  OpenCount,
+  OpenRate,
+  SiteBroadcastResource,
+  SiteBroadcastStats,
+} from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as broadcastsReportRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.tsx'
 import { formatMessageRevenue } from '../../utils/messageRevenue.ts'
@@ -40,10 +45,10 @@ function statEntries(
   t: TFunction,
   broadcast: SiteBroadcastResource,
   locale: string,
-): { label: string; value: number | string }[] {
+): { label: string; value: number | string | OpenCount }[] {
   const { stats } = broadcast
   return [
-    ...reported<number | string>([
+    ...reported<number | string | OpenCount>([
       { label: t(($) => $.broadcasts.stats.recipients), value: stats.recipientsTotal },
       { label: t(($) => $.broadcasts.stats.sent), value: stats.sentCount },
       { label: t(($) => $.broadcasts.stats.skipped), value: stats.skippedCount },
@@ -84,8 +89,11 @@ function revenueEntries(
   ]
 }
 
-function rateEntries(t: TFunction, stats: SiteBroadcastStats): { label: string; value: number }[] {
-  return reported<number>([
+function rateEntries(
+  t: TFunction,
+  stats: SiteBroadcastStats,
+): { label: string; value: number | OpenRate }[] {
+  return reported<number | OpenRate>([
     { label: t(($) => $.broadcasts.stats.deliveryRate), value: stats.deliveryRate },
     { label: t(($) => $.broadcasts.stats.openRate), value: stats.openRate },
     { label: t(($) => $.broadcasts.stats.clickRate), value: stats.clickRate },

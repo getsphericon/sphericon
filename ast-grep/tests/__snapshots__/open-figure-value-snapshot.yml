@@ -1,0 +1,88 @@
+id: open-figure-value
+snapshots:
+  openRate.value:
+    labels:
+      - source: openRate.value
+        style: primary
+        start: 0
+        end: 14
+      - source: openRate
+        style: secondary
+        start: 0
+        end: 8
+      - source: value
+        style: secondary
+        start: 9
+        end: 14
+  record.stats.clickToOpenRate.value:
+    labels:
+      - source: record.stats.clickToOpenRate.value
+        style: primary
+        start: 0
+        end: 34
+      - source: clickToOpenRate
+        style: secondary
+        start: 13
+        end: 28
+      - source: record.stats.clickToOpenRate
+        style: secondary
+        start: 0
+        end: 28
+      - source: value
+        style: secondary
+        start: 29
+        end: 34
+  report.machineOpenedCount?.value:
+    labels:
+      - source: report.machineOpenedCount?.value
+        style: primary
+        start: 0
+        end: 32
+      - source: machineOpenedCount
+        style: secondary
+        start: 7
+        end: 25
+      - source: report.machineOpenedCount
+        style: secondary
+        start: 0
+        end: 25
+      - source: value
+        style: secondary
+        start: 27
+        end: 32
+  report.opens.value:
+    labels:
+      - source: report.opens.value
+        style: primary
+        start: 0
+        end: 18
+      - source: opens
+        style: secondary
+        start: 7
+        end: 12
+      - source: report.opens
+        style: secondary
+        start: 0
+        end: 12
+      - source: value
+        style: secondary
+        start: 13
+        end: 18
+  stats.openRate.value:
+    labels:
+      - source: stats.openRate.value
+        style: primary
+        start: 0
+        end: 20
+      - source: openRate
+        style: secondary
+        start: 6
+        end: 14
+      - source: stats.openRate
+        style: secondary
+        start: 0
+        end: 14
+      - source: value
+        style: secondary
+        start: 15
+        end: 20

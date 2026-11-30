@@ -144,12 +144,12 @@ func (c *ConverterImpl) AnalyticsDomainRatesToResource(source analyticsreport.Do
 func (c *ConverterImpl) AnalyticsEmailToResource(source analyticsreport.Email) site.SiteAnalyticsEmail {
 	var siteapiSiteAnalyticsEmail site.SiteAnalyticsEmail
 	siteapiSiteAnalyticsEmail.SentCount = count(source.Sent)
-	siteapiSiteAnalyticsEmail.OpenedCount = count(source.Opened)
+	siteapiSiteAnalyticsEmail.OpenedCount = openCount(source.Opened)
 	siteapiSiteAnalyticsEmail.ClickedCount = count(source.Clicked)
 	siteapiSiteAnalyticsEmail.UntrackedCount = count(source.Untracked)
-	siteapiSiteAnalyticsEmail.OpenRate = source.OpenRate
+	siteapiSiteAnalyticsEmail.OpenRate = openRate(source.OpenRate)
 	siteapiSiteAnalyticsEmail.ClickRate = source.ClickRate
-	siteapiSiteAnalyticsEmail.ClickToOpenRate = source.ClickToOpenRate
+	siteapiSiteAnalyticsEmail.ClickToOpenRate = openRate(source.ClickToOpenRate)
 	return siteapiSiteAnalyticsEmail
 }
 func (c *ConverterImpl) AnalyticsEventActionsToResources(source []analyticsreport.EventAction) []site.SiteAnalyticsEventAction {
@@ -189,7 +189,7 @@ func (c *ConverterImpl) AnalyticsOpensByHourToResource(source *analyticsreport.O
 		for i := 0; i < len((*source).Cells); i++ {
 			siteapiSiteAnalyticsOpensByHour.Cells[i] = c.analyticsreportHourCellToSiteapiSiteAnalyticsOpensCell((*source).Cells[i])
 		}
-		siteapiSiteAnalyticsOpensByHour.Total = count((*source).Total)
+		siteapiSiteAnalyticsOpensByHour.Opens = openCount((*source).Total)
 		pSiteapiSiteAnalyticsOpensByHour = &siteapiSiteAnalyticsOpensByHour
 	}
 	return pSiteapiSiteAnalyticsOpensByHour
@@ -506,7 +506,7 @@ func (c *ConverterImpl) AutomationReportPeriodToResource(source automations.Repo
 }
 func (c *ConverterImpl) AutomationReportToResource(source automations.Report) site.AutomationReport {
 	var siteapiAutomationReport site.AutomationReport
-	siteapiAutomationReport.Opens = count(source.Opens)
+	siteapiAutomationReport.Opens = openCount(source.Opens)
 	siteapiAutomationReport.Clicks = count(source.Clicks)
 	siteapiAutomationReport.Delivered = count(source.Delivered)
 	siteapiAutomationReport.Bounced = count(source.Bounced)
@@ -906,7 +906,7 @@ func (c *ConverterImpl) BroadcastStatsToResource(source broadcasts.Figures) site
 	siteapiSiteBroadcastStats.FailedCount = count(source.Failed)
 	siteapiSiteBroadcastStats.PendingCount = count(source.Pending)
 	siteapiSiteBroadcastStats.CancelledCount = count(source.Cancelled)
-	siteapiSiteBroadcastStats.OpenedCount = nilInt32(source.Opened)
+	siteapiSiteBroadcastStats.OpenedCount = nilOpenCount(source.Opened)
 	siteapiSiteBroadcastStats.ClickedCount = count(source.Clicked)
 	siteapiSiteBroadcastStats.UntrackedCount = count(source.Untracked)
 	siteapiSiteBroadcastStats.UnsubscribedCount = count(source.Unsubscribed)
@@ -916,9 +916,9 @@ func (c *ConverterImpl) BroadcastStatsToResource(source broadcasts.Figures) site
 	siteapiSiteBroadcastStats.ComplainedCount = nilInt32(source.Complained)
 	siteapiSiteBroadcastStats.CapturedCount = nilInt32(source.Captured)
 	siteapiSiteBroadcastStats.DeliveryRate = nilFloat32(source.DeliveryRate)
-	siteapiSiteBroadcastStats.OpenRate = nilFloat32(source.OpenRate)
+	siteapiSiteBroadcastStats.OpenRate = nilOpenRate(source.OpenRate)
 	siteapiSiteBroadcastStats.ClickRate = source.ClickRate
-	siteapiSiteBroadcastStats.ClickToOpenRate = nilFloat32(source.ClickToOpenRate)
+	siteapiSiteBroadcastStats.ClickToOpenRate = nilOpenRate(source.ClickToOpenRate)
 	siteapiSiteBroadcastStats.UnsubscribeRate = source.UnsubscribeRate
 	siteapiSiteBroadcastStats.FailureRate = source.FailureRate
 	siteapiSiteBroadcastStats.Revenue = c.MessageRevenueToResource(source.Revenue)
@@ -3421,8 +3421,8 @@ func (c *ConverterImpl) SendingWindowChannelToResource(source channels.Channel) 
 func (c *ConverterImpl) SendingWindowHoursToResource(source workspaces.OpenHours) site.SendingWindowHours {
 	var siteapiSendingWindowHours site.SendingWindowHours
 	siteapiSendingWindowHours.Day = c.WeekdayToResource(source.Day)
-	siteapiSendingWindowHours.OpensAt = minuteOfDay(source.OpensAt)
-	siteapiSendingWindowHours.ClosesAt = minuteOfDay(source.ClosesAt)
+	siteapiSendingWindowHours.StartMinute = minuteOfDay(source.StartMinute)
+	siteapiSendingWindowHours.EndMinute = minuteOfDay(source.EndMinute)
 	return siteapiSendingWindowHours
 }
 func (c *ConverterImpl) SendingWindowToResource(source workspaces.SendingWindow) site.SendingWindow {
@@ -4359,7 +4359,7 @@ func (c *ConverterImpl) analyticsreportHourCellToSiteapiSiteAnalyticsOpensCell(s
 	var siteapiSiteAnalyticsOpensCell site.SiteAnalyticsOpensCell
 	siteapiSiteAnalyticsOpensCell.Weekday = count(source.Weekday)
 	siteapiSiteAnalyticsOpensCell.Hour = count(source.Hour)
-	siteapiSiteAnalyticsOpensCell.Opens = count(source.Opens)
+	siteapiSiteAnalyticsOpensCell.Opens = openCount(source.Opens)
 	return siteapiSiteAnalyticsOpensCell
 }
 func (c *ConverterImpl) analyticsreportLinkClicksToSiteapiSiteAnalyticsLink(source analyticsreport.LinkClicks) site.SiteAnalyticsLink {
@@ -4395,7 +4395,7 @@ func (c *ConverterImpl) analyticsreportPointToSiteapiSiteAnalyticsPoint(source a
 	var siteapiSiteAnalyticsPoint site.SiteAnalyticsPoint
 	siteapiSiteAnalyticsPoint.Date = source.Date
 	siteapiSiteAnalyticsPoint.Sent = count(source.Sent)
-	siteapiSiteAnalyticsPoint.Opened = count(source.Opened)
+	siteapiSiteAnalyticsPoint.Opened = openCount(source.Opened)
 	siteapiSiteAnalyticsPoint.Clicked = count(source.Clicked)
 	siteapiSiteAnalyticsPoint.Untracked = count(source.Untracked)
 	return siteapiSiteAnalyticsPoint

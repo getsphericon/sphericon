@@ -19,7 +19,7 @@ import type {
   SiteBroadcastResource,
 } from '../../generated/site/types.gen.ts'
 import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/index.tsx'
-import { page, testId } from '../../test/payloads.ts'
+import { openFigure, page, testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -79,12 +79,12 @@ const period: SiteAnalyticsPeriod = {
   sending: noSends,
   email: {
     sentCount: 0,
-    openedCount: 0,
+    openedCount: openFigure(0),
     clickedCount: 0,
     untrackedCount: 0,
-    openRate: 0,
+    openRate: openFigure(0),
     clickRate: 0,
-    clickToOpenRate: 0,
+    clickToOpenRate: openFigure(0),
   },
   newContacts: 0,
 }
@@ -106,7 +106,7 @@ const broadcast = (b: Pick<SiteBroadcastResource, 'status'> & Partial<SiteBroadc
   stats: {
     recipientsTotal: 100,
     sentCount: 100,
-    openedCount: 38,
+    openedCount: openFigure(38),
     clickedCount: 0,
     unsubscribedCount: 0,
     failedCount: 0,
@@ -115,9 +115,9 @@ const broadcast = (b: Pick<SiteBroadcastResource, 'status'> & Partial<SiteBroadc
     complainedCount: 0,
     capturedCount: 0,
     deliveryRate: 1,
-    openRate: 0.38,
+    openRate: openFigure(0.38),
     clickRate: 0,
-    clickToOpenRate: 0,
+    clickToOpenRate: openFigure(0),
     unsubscribeRate: 0,
     failureRate: 0,
     revenue: { reportingCurrency: null, orders: 0, amount: 0 },
@@ -575,7 +575,7 @@ test('what is going out comes soonest first and what went out last with its open
   await expect.element(screen.getByText(/^Scheduled for/)).toBeInTheDocument()
   await expect.element(screen.getByText('Sending: 100 of 100')).toBeInTheDocument()
   await expect.element(screen.getByText('Spring launch')).toBeInTheDocument()
-  await expect.element(screen.getByText(/38% opened/)).toBeInTheDocument()
+  await expect.element(screen.getByText('38%', { exact: true }).first()).toBeInTheDocument()
   expect(asked.toSorted()).toEqual(['sending+scheduled by scheduledSoonest', 'sent by sentLatest'])
 })
 
@@ -781,13 +781,13 @@ test('each period figure shows the previous period and the change since', async 
         current: {
           ...period,
           sending: { ...noSends, broadcast: 10, delivered: 9, bounced: 3, complained: 1 },
-          email: { ...period.email, sentCount: 10, openRate: 0.5, clickRate: 0.2 },
+          email: { ...period.email, sentCount: 10, openRate: openFigure(0.5), clickRate: 0.2 },
           newContacts: 6,
         },
         previous: {
           ...overview.previous,
           sending: { ...noSends, broadcast: 5, delivered: 4, bounced: 2, complained: 2 },
-          email: { ...period.email, sentCount: 8, openRate: 0.25, clickRate: 0.1 },
+          email: { ...period.email, sentCount: 8, openRate: openFigure(0.25), clickRate: 0.1 },
           newContacts: 4,
         },
       },
@@ -798,11 +798,12 @@ test('each period figure shows the previous period and the change since', async 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
   await expect.element(screen.getByText('Previous 30 days: 5 (+100%)')).toBeInTheDocument()
+  await expect.element(screen.getByText('Low confidence', { exact: true }).first()).toBeVisible()
   await expect.element(screen.getByText('Previous 30 days: 4 (+125%)')).toBeInTheDocument()
   await expect.element(screen.getByText('Previous 30 days: 2 (+50%)')).toBeInTheDocument()
   await expect.element(screen.getByText('Previous 30 days: 2 (-50%)')).toBeInTheDocument()
   await expect.element(screen.getByText('Previous 30 days: 4 (+50%)')).toBeInTheDocument()
-  await expect.element(screen.getByText('Previous 30 days: 25% (+25 pp)')).toBeInTheDocument()
+  await expect.element(screen.getByText(/Previous 30 days: 25% \(\+25 pp\)/)).toBeInTheDocument()
   await expect.element(screen.getByText('Previous 30 days: 10% (+10 pp)')).toBeInTheDocument()
   // Eight cards, seven of them period figures: the snapshot of the subscribed has no previous period.
   expect(screen.getByText(/^Previous 30 days/).elements()).toHaveLength(7)
@@ -817,7 +818,7 @@ test('a figure the previous period had nothing of shows no change', async () => 
         current: {
           ...period,
           sending: { ...noSends, broadcast: 10 },
-          email: { ...period.email, sentCount: 10, openRate: 0.5 },
+          email: { ...period.email, sentCount: 10, openRate: openFigure(0.5) },
         },
       },
     }),
@@ -840,7 +841,7 @@ test('the audience says how many messages the rates leave out as untracked', asy
         current: {
           ...period,
           sending: { ...noSends, broadcast: 10 },
-          email: { ...period.email, sentCount: 7, untrackedCount: 3, openRate: 0.5 },
+          email: { ...period.email, sentCount: 7, untrackedCount: 3, openRate: openFigure(0.5) },
         },
       },
     }),

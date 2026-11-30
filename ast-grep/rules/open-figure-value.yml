@@ -1,0 +1,26 @@
+id: open-figure-value
+language: Tsx
+severity: error
+message: Display an open figure through OpenFigure so the reader sees its confidence.
+rule:
+  kind: member_expression
+  has:
+    field: property
+    regex: ^value$
+  all:
+    - has:
+        field: object
+        any:
+          - kind: identifier
+            regex: &openName '(?:^(?:opened|opens)(?:$|[A-Z])|(?:Opened|Opens)(?:$|[A-Z])|(?:^open|Open)Rate(?:$|[A-Z]))'
+          - kind: member_expression
+            has:
+              field: property
+              regex: *openName
+files:
+  - src/**/*.ts
+  - src/**/*.tsx
+ignores:
+  - src/generated/**
+  - src/components/OpenFigure.tsx
+  - src/components/OpenFigureChart.tsx

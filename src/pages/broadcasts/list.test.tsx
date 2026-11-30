@@ -7,7 +7,7 @@ import {
   handleSiteBroadcastsUnarchive,
 } from '../../generated/site/msw.gen.ts'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
-import { page, testId } from '../../test/payloads.ts'
+import { openFigure, page, testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
@@ -19,7 +19,7 @@ const ARCHIVED_ROUTE = withSearch(LIST_ROUTE, { archived: 'true' })
 
 const STATS = {
   recipientsTotal: 120,
-  openedCount: 45,
+  openedCount: openFigure(45),
   revenue: { reportingCurrency: 'USD', orders: 7, amount: 123456 },
 }
 const DRAFT = {
@@ -45,6 +45,7 @@ test('lists broadcasts with status, hold badge and counters', async () => {
 
   await expect.element(screen.getByText('Spring launch')).toBeInTheDocument()
   await expect.element(screen.getByText('Autumn digest')).toBeInTheDocument()
+  await expect.element(screen.getByText('Low confidence', { exact: true }).first()).toBeVisible()
   const table = screen.getByRole('table')
   await expect.element(table.getByText('Draft')).toBeInTheDocument()
   await expect.element(table.getByText('Sending', { exact: true })).toBeInTheDocument()

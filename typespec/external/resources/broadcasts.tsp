@@ -106,7 +106,7 @@ model BroadcastReport {
   cancelledCount: int32;
 
   /** Tracked messages that were opened; null on a Channel that cannot tell */
-  openedCount: int32 | null;
+  openedCount: OpenCount | null;
 
   /** Tracked messages that were clicked */
   clickedCount: int32;
@@ -133,7 +133,7 @@ model BroadcastReport {
   capturedCount: int32 | null;
 
   /** Unique opens ÷ tracked messages sent (0-1); null on a Channel that reports no opens */
-  openRate: float32 | null;
+  openRate: OpenRate | null;
 
   /** Unique clicks ÷ tracked messages sent (0-1) */
   clickRate: float32;

@@ -58,10 +58,10 @@ model SendingWindowHours {
   day: Weekday;
 
   /** The minute of the day it opens */
-  opensAt: MinuteOfDay;
+  startMinute: MinuteOfDay;
 
   /** The minute of the day it closes, after it opens */
-  closesAt: MinuteOfDay;
+  endMinute: MinuteOfDay;
 }
 
 /** One of the Workspace's Sending windows (ADR 0134): the hours of each day of the week, in the

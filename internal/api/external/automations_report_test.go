@@ -54,6 +54,7 @@ func TestExternalAutomationReportReadsThirtyDaysByDefault(t *testing.T) {
 
 	report := automationReport(t, c, externalapi.AutomationsReportParams{ID: entityIDString(fixtures.AutomationWelcomeSeriesID)})
 
+	assert.Equal(t, externalapi.FigureConfidenceLow, report.Opens.Confidence)
 	assert.Equal(t, externalapi.AutomationReportPeriod30d, report.Results.Period)
 	assert.Len(t, report.Results.Series, 30)
 }

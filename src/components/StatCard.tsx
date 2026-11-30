@@ -1,19 +1,10 @@
 import { Card, Text } from '@mantine/core'
 
+import type { OpenCount, OpenRate } from '../generated/site/types.gen.ts'
 import { useFormat } from '../hooks/useFormat.ts'
+import { OpenFigure } from './OpenFigure.tsx'
 
-type Figure = number | string
-
-type Format = Pick<ReturnType<typeof useFormat>, 'formatNumber' | 'formatPercent'>
-
-// A figure as a card shows it, in the User's Regional format: a 0–1 ratio as a percentage with
-// `percent`, a count as a number, and a string as the caller formatted it (an amount in a currency).
-function figure(value: Figure, percent: boolean, { formatNumber, formatPercent }: Format) {
-  if (typeof value !== 'number') {
-    return value
-  }
-  return percent ? formatPercent(value) : formatNumber(value)
-}
+type Figure = number | string | OpenCount | OpenRate
 
 // StatCard shows a single labelled metric. With `percent`, the value is
 // rendered as a percentage (the value is a 0–1 ratio); otherwise as a count. A string value is
@@ -30,20 +21,34 @@ export function StatCard({
   label: string
   value: Figure
   percent?: boolean
-  comparison?: { label: string; value: Figure; change: string | null }
+  comparison?: {
+    label: string
+    value: Figure
+    change: string | null
+    changeTo?: OpenRate | undefined
+  }
 }) {
-  const format = useFormat()
+  const { formatNumber, formatPercent } = useFormat()
+  function figure(metric: Figure, changeTo?: OpenRate) {
+    if (typeof metric === 'object') {
+      return <OpenFigure figure={metric} percent={percent} changeTo={changeTo} />
+    }
+    if (typeof metric === 'number') {
+      return percent ? formatPercent(metric) : formatNumber(metric)
+    }
+    return metric
+  }
   return (
     <Card withBorder padding="md">
       <Text size="xs" c="dimmed" tt="uppercase">
         {label}
       </Text>
       <Text fw={700} size="xl">
-        {figure(value, percent, format)}
+        {figure(value)}
       </Text>
       {comparison === undefined ? null : (
         <Text size="xs" c="dimmed">
-          {comparison.label}: {figure(comparison.value, percent, format)}
+          {comparison.label}: {figure(comparison.value, comparison.changeTo)}
           {comparison.change === null ? null : ` (${comparison.change})`}
         </Text>
       )}

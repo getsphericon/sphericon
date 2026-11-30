@@ -165,3 +165,7 @@ await test('an operation declares its effect consistently with its method and sc
   const publish = extension(program, 'Fixture.publish', 'x-effect')
   assert.equal(publish, 'send')
 })
+
+await test('numeric open figures must carry confidence', async () => {
+  await assertDiagnostics('open-figures.tsp')
+})
