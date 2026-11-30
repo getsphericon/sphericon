@@ -40,7 +40,6 @@ export default interface Resources {
       "back": "Back",
       "cancel": "Cancel",
       "continue": "Continue",
-      "create": "Create",
       "delete": "Delete",
       "edit": "Edit",
       "more": "More actions",
@@ -1483,6 +1482,7 @@ export default interface Resources {
       "writesColumn": "What {{column}} imports as"
     },
     "contacts": {
+      "actions": "Contact actions",
       "addContact": "Add contact",
       "channelsTitle": "Channels",
       "clearEmailSearch": "Clear email search",

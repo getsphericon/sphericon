@@ -1,4 +1,5 @@
 import {
+  ActionIcon,
   Button,
   CloseButton,
   Divider,
@@ -9,7 +10,7 @@ import {
   Text,
 } from '@mantine/core'
 import { useDebouncedCallback, useDisclosure } from '@mantine/hooks'
-import { IconCirclePlusFilled, IconDownload, IconSearch } from '@tabler/icons-react'
+import { IconDots, IconDownload, IconSearch } from '@tabler/icons-react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
@@ -200,14 +201,13 @@ export function ContactsListPage() {
               <Divider orientation="vertical" my={4} />
               <Menu position="bottom-start">
                 <Menu.Target>
-                  <Button
-                    variant="subtle"
-                    color="var(--mantine-color-text)"
-                    fw={500}
-                    leftSection={<IconCirclePlusFilled size={16} />}
+                  <ActionIcon
+                    variant="default"
+                    aria-label={t(($) => $.contacts.actions)}
+                    title={t(($) => $.contacts.actions)}
                   >
-                    {t(($) => $.actions.create)}
-                  </Button>
+                    <IconDots size={18} />
+                  </ActionIcon>
                 </Menu.Target>
                 <Menu.Dropdown>
                   <Menu.Item onClick={openCreate}>{t(($) => $.contacts.addContact)}</Menu.Item>

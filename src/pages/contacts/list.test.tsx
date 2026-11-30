@@ -48,7 +48,7 @@ test('uploads a CSV and shows its result in a dialog over the filtered list', as
     withSearch(LIST_ROUTE, { tag: 'vip' }),
   )
 
-  await screen.getByRole('button', { name: 'Create', exact: true }).click()
+  await screen.getByRole('button', { name: 'Contact actions', exact: true }).click()
   await screen.getByRole('menuitem', { name: 'Import contacts' }).click()
   const dialog = screen.getByRole('dialog', { name: 'Import contacts' })
   const upload = dialog.getByRole('button', { name: 'Upload' })
@@ -141,7 +141,7 @@ test('Add contact opens the create form in a modal', async () => {
   )
 
   const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
-  await screen.getByRole('button', { name: 'Create', exact: true }).click()
+  await screen.getByRole('button', { name: 'Contact actions', exact: true }).click()
   await screen.getByRole('menuitem', { name: 'Add contact' }).click()
 
   await expect.element(screen.getByRole('dialog')).toBeVisible()
