@@ -16,10 +16,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/messageretention"
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
+	"github.com/getsphericon/sphericon/internal/usecase/trackingwithdrawal"
 )
 
 // Attribution (ADR 0064): an Order is credited, once, to the Broadcast or Automation whose email
@@ -147,10 +149,30 @@ func TestACreditKeepsItsVersionAndStepAfterTheMessageIsPruned(t *testing.T) {
 	pruned, err := retention.Prune(t.Context(), fixtures.EmporiumID, messageretention.Budget)
 	require.NoError(t, err)
 	require.NotZero(t, pruned.Automation, "the Automation messages are gone")
+	require.False(t, pruned.More, "every message past the window is gone")
 
-	version, step := creditedStep(orderOf(t, env, "C-1"))
+	kept := orderOf(t, env, "C-1")
+	version, step := creditedStep(kept)
 	assert.EqualValues(t, fixtures.AutomationEmporiumClicksVersionID, version)
 	assert.Equal(t, emporiumClicksStep, step)
+}
+
+// A refusal of tracking by the clicked message's Destination takes the whole credit, its version
+// and Step with it (ADR 0120).
+func TestARefusalTakesTheVersionAndStepWithTheCredit(t *testing.T) {
+	env := testhelper.Setup(t)
+	placeOrder(t, env, fixtures.ContactClickerAutomationID, "C-1")
+
+	err := testhelper.Module[*trackingwithdrawal.UseCase](env).Withdraw(t.Context(), env.DB.Scoped(fixtures.EmporiumID),
+		trackingwithdrawal.Refusal{Channel: channels.Email, Destination: fixtures.OutboundEmporiumAutomationClickDestination})
+	require.NoError(t, err)
+
+	cleared := orderOf(t, env, "C-1")
+	_, a := creditedTo(cleared)
+	version, step := creditedStep(cleared)
+	assert.Zero(t, a)
+	assert.Zero(t, version)
+	assert.Zero(t, step)
 }
 
 // The first batch of the default change withdraws the later Broadcast message. Its click
