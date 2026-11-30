@@ -151,8 +151,7 @@ func (m *Module) checkEnvelopes(ctx context.Context, s *ent.Scoped, dom *ent.Sen
 		if !integ.Provider.KeepsEnvelope() {
 			continue
 		}
-		identity, err := m.integrations.ReadMailFrom(ctx, integ, dom.Domain)
-		mailFrom := identity.MailFrom
+		mailFrom, err := m.integrations.ReadMailFrom(ctx, integ, dom.Domain)
 		state := EnvelopeProviderDefault
 		switch {
 		case err != nil:
@@ -172,7 +171,7 @@ func (m *Module) checkEnvelopes(ctx context.Context, s *ent.Scoped, dom *ent.Sen
 					continue
 				}
 			}
-			records = m.checkMailFromDNS(ctx, host, identity.Region)
+			records = m.checkMailFromDNS(ctx, host, mailFrom.Region)
 		}
 		if err := recordEnvelope(ctx, s, dom.ID, integ.ID, state, mailFrom, records, m.now()); err != nil {
 			slog.WarnContext(ctx, "sending domain envelope not stored",

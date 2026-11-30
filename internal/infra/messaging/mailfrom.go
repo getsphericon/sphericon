@@ -10,6 +10,8 @@ import (
 // a Sending domain's mail with, where SPF is checked (ADR 0184). The zero value is the provider's
 // own domain: no custom one is set.
 type MailFrom struct {
+	// Region is the provider region serving the configured or recommended envelope MX.
+	Region string
 	// Domain is the custom MAIL FROM domain set at the provider; empty is none.
 	Domain string
 	// Status is the provider's status of Domain; empty when Domain is.

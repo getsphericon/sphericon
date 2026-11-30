@@ -7,6 +7,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/mjl-/mox/spf"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
 	"github.com/getsphericon/sphericon/internal/kernel/domainname"
@@ -31,8 +33,8 @@ func recordsOf(row *ent.SendingDomainEnvelope) []MailFromRecord {
 		return nil
 	}
 	return []MailFromRecord{
-		{Type: "MX", Host: *row.RecordHost, Value: "10 " + *row.MxExchanger, Found: recordFound(row.MailFromMxStatus)},
-		{Type: "TXT", Host: *row.RecordHost, Value: "v=spf1 include:amazonses.com ~all", Found: recordFound(row.MailFromSpfStatus)},
+		{Type: "MX", Host: *row.RecordHost, Value: "10 " + *row.MxExchanger, Found: foundByStatus[row.MailFromMxStatus]},
+		{Type: "TXT", Host: *row.RecordHost, Value: "v=spf1 include:amazonses.com ~all", Found: foundByStatus[row.MailFromSpfStatus]},
 	}
 }
 
@@ -74,32 +76,38 @@ func lookupStatus(err error, found bool) domainname.RecordStatus {
 	return domainname.RecordMissing
 }
 
-func recordFound(status domainname.RecordStatus) *bool {
-	if status == domainname.RecordUnknown {
-		return nil
-	}
-	return new(status == domainname.RecordFound)
+var foundByStatus = map[domainname.RecordStatus]*bool{
+	domainname.RecordUnknown: nil,
+	domainname.RecordFound:   new(true),
+	domainname.RecordMissing: new(false),
 }
 
-// SPF selects one v=spf1 record (RFC 7208 section 4.5). Only a positive include
-// mechanism authorizes the sender; modifiers, other domains and negative qualifiers do not.
+// RFC 7208 selects exactly one well-formed SPF record. A positive SES include
+// must precede any all mechanism, which matches every sender.
 func spfIncludesSES(records []string) bool {
-	seen, includes := false, false
-	for _, record := range records {
-		version, terms, _ := strings.Cut(record, " ")
-		if !strings.EqualFold(version, "v=spf1") {
+	var policy *spf.Record
+	for _, txt := range records {
+		parsed, isSPF, err := spf.ParseRecord(txt)
+		if !isSPF {
 			continue
 		}
-		if seen {
+		if policy != nil || err != nil {
 			return false
 		}
-		seen = true
-		for term := range strings.SplitSeq(terms, " ") {
-			mechanism, arg, _ := strings.Cut(strings.TrimPrefix(term, "+"), ":")
-			if strings.EqualFold(mechanism, "include") && strings.EqualFold(strings.TrimSuffix(arg, "."), "amazonses.com") {
-				includes = true
+		policy = parsed
+	}
+	if policy == nil {
+		return false
+	}
+	for _, d := range policy.Directives {
+		switch d.Mechanism {
+		case "all":
+			return false
+		case "include":
+			if strings.EqualFold(strings.TrimSuffix(d.DomainSpec, "."), "amazonses.com") {
+				return d.Qualifier == "" || d.Qualifier == "+"
 			}
 		}
 	}
-	return includes
+	return false
 }

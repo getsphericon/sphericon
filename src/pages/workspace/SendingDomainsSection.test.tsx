@@ -360,6 +360,25 @@ test('shows each integration’s envelope and checks the recommended MAIL FROM r
   await expect
     .element(screen.getByRole('textbox', { name: 'TXT: Value' }))
     .toHaveValue('v=spf1 include:amazonses.com ~all')
+  await screen.getByRole('tab', { name: 'Prompt for agent' }).click()
+  const prompt = screen.getByRole('textbox', { name: 'Copy prompt for agent' })
+  await expect
+    .element(prompt)
+    .toHaveValue(
+      expect.stringContaining('ask them to set mailfrom.mail.acme.com on this identity in SES'),
+    )
+  await expect
+    .element(prompt)
+    .toHaveValue(
+      expect.stringContaining(
+        'MX mailfrom.mail.acme.com -> 10 feedback-smtp.eu-west-1.amazonses.com',
+      ),
+    )
+  await expect
+    .element(prompt)
+    .toHaveValue(
+      expect.stringContaining('TXT mailfrom.mail.acme.com -> v=spf1 include:amazonses.com ~all'),
+    )
 })
 
 test("says no email integration sends the domain's mail when there is none", async () => {

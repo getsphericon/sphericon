@@ -23,6 +23,7 @@ type SendingDomainEnvelope struct {
 func (SendingDomainEnvelope) Annotations() []schema.Annotation {
 	a := TableWithEnumChecks("sending_domain_envelopes", SendingDomainEnvelope{}.Fields())
 	a.Checks["sending_domain_envelopes_mail_from_check"] = variantCheck("state", envelopeMailFrom)
+	a.Checks["sending_domain_envelopes_dns_check"] = `(record_host IS NULL AND mx_exchanger IS NULL AND mail_from_mx_status = 'unknown' AND mail_from_spf_status = 'unknown') OR (record_host IS NOT NULL AND mx_exchanger IS NOT NULL AND state <> 'unknown' AND (state <> 'custom' OR record_host = mail_from_domain))`
 	return []schema.Annotation{a}
 }
 

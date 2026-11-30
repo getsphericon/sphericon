@@ -5407,6 +5407,7 @@ func init() {
 		Table: "sending_domain_envelopes",
 	}
 	SendingDomainEnvelopesTable.Annotation.Checks = map[string]string{
+		"sending_domain_envelopes_dns_check":                     "(record_host IS NULL AND mx_exchanger IS NULL AND mail_from_mx_status = 'unknown' AND mail_from_spf_status = 'unknown') OR (record_host IS NOT NULL AND mx_exchanger IS NOT NULL AND state <> 'unknown' AND (state <> 'custom' OR record_host = mail_from_domain))",
 		"sending_domain_envelopes_mail_from_check":               "(state = 'provider_default' AND mail_from_domain IS NULL AND mail_from_status IS NULL AND mail_from_on_mx_failure IS NULL) OR (state = 'custom' AND mail_from_domain IS NOT NULL AND mail_from_status IS NOT NULL AND mail_from_on_mx_failure IS NOT NULL) OR (state = 'unknown' AND mail_from_domain IS NULL AND mail_from_status IS NULL AND mail_from_on_mx_failure IS NULL)",
 		"sending_domain_envelopes_mail_from_mx_status_check":     "mail_from_mx_status IN ('unknown', 'found', 'missing')",
 		"sending_domain_envelopes_mail_from_on_mx_failure_check": "mail_from_on_mx_failure IN ('fall_back', 'reject')",
