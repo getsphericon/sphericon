@@ -6,6 +6,7 @@ import (
 	"errors"
 	"reflect"
 	"slices"
+	"sort"
 	"strconv"
 
 	"github.com/go-faster/jx"
@@ -101,7 +102,8 @@ func locate(body []byte, f failure, decode bodyDecoder) (path []step, ok bool) {
 			if !ok {
 				return nil, false
 			}
-			cut := smallest(len(items)+1, func(n int) bool { return fails(cutTo(body, at, items, n)) })
+			// The cuts that fail are the ones from the smallest on, so a binary search finds it.
+			cut := sort.Search(len(items)+1, func(n int) bool { return fails(cutTo(body, at, items, n)) })
 			switch {
 			case budget < 0, cut > len(items):
 				return nil, false
@@ -146,21 +148,6 @@ func failsWith(body []byte, f failure, decode bodyDecoder) bool {
 	}
 	keys, reason, found := propertyOf(err, nil)
 	return found && f.equal(failure{keys, reason})
-}
-
-// smallest is the smallest n in [0, count) for which cuts(n) holds, or count when none does; cuts
-// holds for every n from the smallest on.
-func smallest(count int, cuts func(n int) bool) int {
-	lo, hi := 0, count
-	for lo < hi {
-		mid := lo + (hi-lo)/2
-		if cuts(mid) {
-			hi = mid
-		} else {
-			lo = mid + 1
-		}
-	}
-	return lo
 }
 
 // span is where a JSON value lies in a body: body[start:end].

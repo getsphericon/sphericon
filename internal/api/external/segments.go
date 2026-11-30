@@ -6,6 +6,7 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
+	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
@@ -110,11 +111,7 @@ func (h *Handlers) SegmentsPreview(ctx context.Context, req *externalapi.Preview
 		return nil, err
 	}
 	res := &externalapi.PreviewSegmentResult{Count: narrow.Int32(preview.Count), UnknownEngagement: narrow.Int32(preview.UnknownEngagement)}
-	if preview.Recipients != nil {
-		res.Recipients = externalapi.NewOptInt32(narrow.Int32(*preview.Recipients))
-	}
-	if preview.EventsKeptDays != nil {
-		res.EventsKeptDays = externalapi.NewOptInt32(narrow.Int32(*preview.EventsKeptDays))
-	}
+	res.Recipients = convert.Opt[externalapi.OptInt32](convert.Int32Ptr(preview.Recipients))
+	res.EventsKeptDays = convert.Opt[externalapi.OptInt32](convert.Int32Ptr(preview.EventsKeptDays))
 	return res, nil
 }

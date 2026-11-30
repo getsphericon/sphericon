@@ -21,7 +21,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/domain/insights/dataexport"
 	"github.com/getsphericon/sphericon/internal/domain/insights/exportstream"
@@ -36,7 +35,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
 	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
@@ -59,10 +57,8 @@ type Handlers struct {
 	attention *needsattentionreport.UseCase
 	// now is the Instance clock (Deps.Clock).
 	now             func() time.Time
-	workspaces      *workspaces.Module
 	revenues        *orders.Revenues
 	workspaceView   *workspaceview.UseCase
-	bus             *events.Bus
 	eventrecording  *eventrecording.Module
 	outbound        *outboundmessages.Module
 	segments        *segments.Module
@@ -127,9 +123,9 @@ func NewHandlers(d Deps) *Handlers {
 		panic("external: Deps.Clock is required: the handlers read the Instance clock")
 	}
 	return &Handlers{
-		attention:  d.Attention,
-		now:        d.Clock,
-		workspaces: d.Workspaces, revenues: d.Revenues, workspaceView: d.WorkspaceView, bus: d.Bus, webhooks: d.Webhooks, integrations: d.Integrations, integrationDeletion: d.IntegrationDeletion, sendingDomainDeletion: d.SendingDomainDeletion, captured: d.CapturedMessages, sendingDomains: d.SendingDomains, trackingDomains: d.TrackingDomains, outbound: d.Outbound, segments: d.Segments, segmentSaving: d.SegmentSaving, segmentPreview: d.SegmentPreview,
+		attention: d.Attention,
+		now:       d.Clock,
+		revenues:  d.Revenues, workspaceView: d.WorkspaceView, webhooks: d.Webhooks, integrations: d.Integrations, integrationDeletion: d.IntegrationDeletion, sendingDomainDeletion: d.SendingDomainDeletion, captured: d.CapturedMessages, sendingDomains: d.SendingDomains, trackingDomains: d.TrackingDomains, outbound: d.Outbound, segments: d.Segments, segmentSaving: d.SegmentSaving, segmentPreview: d.SegmentPreview,
 		eventrecording: d.EventRecording, contacts: d.Contacts, erasure: d.Erasure, tags: d.Tags, tagDeletion: d.TagDeletion, customFieldRetyping: d.CustomFieldRetyping, templates: d.Templates, brandKit: brandkits.New(), automations: d.Automations, rules: d.Rules,
 		broadcasts: d.Broadcasts, reputation: d.Reputation, tokens: d.Tokens,
 		audit: d.Audit, export: d.Export,

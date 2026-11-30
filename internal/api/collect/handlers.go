@@ -72,11 +72,9 @@ func eventProperties(m map[string]jx.Raw) map[string]any {
 func (h *Handlers) CollectEventsCreate(ctx context.Context, req *collectapi.CollectEventsInput) error {
 	evts := lo.Map(req.Events, func(e collectapi.CollectEventInput, _ int) visitors.CollectEventInput {
 		evt := visitors.CollectEventInput{
-			VisitorID: e.VisitorId,
-			Action:    e.Action,
-		}
-		if id, ok := e.ClientEventId.Get(); ok {
-			evt.ClientEventID = id
+			VisitorID:     e.VisitorId,
+			Action:        e.Action,
+			ClientEventID: e.ClientEventId.Or(""),
 		}
 		if props, ok := e.Properties.Get(); ok {
 			evt.Properties = eventProperties(props)
@@ -93,21 +91,12 @@ func (h *Handlers) CollectEventsCreate(ctx context.Context, req *collectapi.Coll
 
 func (h *Handlers) CollectIdentifyCreate(ctx context.Context, req *collectapi.CollectIdentifyInput) (*collectapi.CollectOkResponse, error) {
 	input := visitoridentification.Input{
-		VisitorID: req.VisitorId,
+		VisitorID:     req.VisitorId,
+		Email:         convert.StringPtr(req.Email),
+		Phone:         convert.Ptr(req.Phone),
+		SubjectID:     convert.Ptr(req.SubjectId),
+		IdentityToken: req.IdentityToken.Or(""),
 	}
-	if v, ok := req.Email.Get(); ok {
-		s := string(v)
-		input.Email = &s
-	}
-	if v, ok := req.Phone.Get(); ok {
-		s := v
-		input.Phone = &s
-	}
-	if v, ok := req.SubjectId.Get(); ok {
-		s := v
-		input.SubjectID = &s
-	}
-	input.IdentityToken = req.IdentityToken.Or("")
 	if traits, ok := req.Traits.Get(); ok {
 		input.Traits = rawMap(traits)
 	}

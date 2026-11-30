@@ -12,9 +12,6 @@ import (
 // read.
 func (h *Handlers) SiteOptionalConsentsList(ctx context.Context) (*siteapi.SiteOptionalConsentList, error) {
 	a := auth.GetSiteAuth(ctx)
-	if a == nil {
-		return nil, auth.ErrUnauthorized
-	}
 	consents, err := h.consentRecords.OptionalConsents(ctx, a.User.ID)
 	if err != nil {
 		return nil, err
@@ -25,9 +22,6 @@ func (h *Handlers) SiteOptionalConsentsList(ctx context.Context) (*siteapi.SiteO
 // SiteOptionalConsentsSet gives or withdraws one of the authenticated User's optional consents.
 func (h *Handlers) SiteOptionalConsentsSet(ctx context.Context, req *siteapi.SiteOptionalConsentChange, params siteapi.SiteOptionalConsentsSetParams) (*siteapi.SiteOptionalConsent, error) {
 	a := auth.GetSiteAuth(ctx)
-	if a == nil {
-		return nil, auth.ErrUnauthorized
-	}
 	in := inputs.OptionalConsentChange(req)
 	in.Key = string(params.Key)
 	consent, err := h.consentRecords.SetOptionalConsent(ctx, a.User.ID, in)

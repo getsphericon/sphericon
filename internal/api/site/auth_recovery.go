@@ -56,10 +56,9 @@ func (h *Handlers) SiteAuthVerifyEmail(ctx context.Context, req *siteapi.SiteVer
 // never signs anyone in.
 func (h *Handlers) SiteAuthConfirmEmailChange(ctx context.Context, req *siteapi.SiteConfirmEmailChangeInput, params siteapi.SiteAuthConfirmEmailChangeParams) (*siteapi.SiteAuthConfirmEmailChangeOK, error) {
 	raw := params.JWT.Or("")
-	// A token that records no known method is an invalid session: it is not continued.
 	var holder users.SessionHolder
-	sess, valid := h.sessions.SessionOf(raw)
-	if id, epoch, ok := h.sessions.Holder(raw); ok && valid {
+	sess, _ := h.sessions.SessionOf(raw)
+	if id, epoch, ok := h.sessions.Holder(raw); ok {
 		holder = users.SessionHolder{UserID: id, Epoch: epoch}
 	}
 	confirmed, err := h.links.ConfirmEmailChange(ctx, req.Token, holder)
