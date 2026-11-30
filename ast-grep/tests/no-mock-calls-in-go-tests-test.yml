@@ -2,8 +2,8 @@ id: no-mock-calls-in-go-tests
 valid:
   - |
     func TestResult(t *testing.T) {
-    	rows := env.DB.Scoped(fixtures.AcmeID).Contact().Query().AllX(ctx)
-    	assert.Len(t, rows, 1)
+      row := env.DB.Scoped(fixtures.AcmeID).Contact().GetX(ctx, fixtures.ContactAliceID)
+      assert.Equal(t, fixtures.ContactAliceEmail, row.Email)
     }
   - |
     func TestStub(t *testing.T) {

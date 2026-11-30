@@ -54,6 +54,58 @@ snapshots:
         style: secondary
         start: 29
         end: 42
+  "const after = records.size\nexpect(after - originalSize).toBe(2)\n":
+    labels:
+      - source: const after = records.size
+        style: primary
+        start: 0
+        end: 26
+      - source: after
+        style: secondary
+        start: 6
+        end: 11
+      - source: records.size
+        style: secondary
+        start: 14
+        end: 26
+      - source: after = records.size
+        style: secondary
+        start: 6
+        end: 26
+      - source: expect(after - originalSize)
+        style: secondary
+        start: 27
+        end: 55
+      - source: expect(after - originalSize)
+        style: secondary
+        start: 27
+        end: 55
+  "const before = contacts.length\nawait save()\nexpect(contacts.length - before).toBe(1)\n":
+    labels:
+      - source: const before = contacts.length
+        style: primary
+        start: 0
+        end: 30
+      - source: before
+        style: secondary
+        start: 6
+        end: 12
+      - source: contacts.length
+        style: secondary
+        start: 15
+        end: 30
+      - source: before = contacts.length
+        style: secondary
+        start: 6
+        end: 30
+      - source: expect(contacts.length - before)
+        style: secondary
+        start: 44
+        end: 76
+      - source: expect(contacts.length - before)
+        style: secondary
+        start: 44
+        end: 76
   expect(mock).toHaveBeenCalledTimes(1):
     labels:
       - source: expect(mock).toHaveBeenCalledTimes(1)

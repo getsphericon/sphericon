@@ -15,3 +15,10 @@ invalid:
     const after = records.length
     expect(after).toBe(before + 1)
   - 'await expect.poll(() => events.length).toBe(2)'
+  - |
+    const before = contacts.length
+    await save()
+    expect(contacts.length - before).toBe(1)
+  - |
+    const after = records.size
+    expect(after - originalSize).toBe(2)

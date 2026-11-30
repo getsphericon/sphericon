@@ -1,0 +1,38 @@
+id: no-go-quantity-assertions
+valid:
+  - 'assert.ElementsMatch(t, expectedIDs, ids)'
+  - 'require.ErrorIs(t, err, ErrNotFound)'
+  - 'assert.Equal(t, expected, segmentReport.Count)'
+  - |
+    func inspect() {
+      ids := make([]string, 0, len(rows))
+      assert.Equal(t, wanted, ids)
+    }
+  - 'assert.Equal(t, last, records[len(records)-1])'
+  - |
+    func check() {
+      counts, err := segments.Count(ctx, ws, segmentID)
+      require.NoError(t, err)
+      assert.Equal(t, 4, counts.Total)
+    }
+  - |
+    func deleted() {
+      _, err := contacts.Get(ctx, id)
+      assert.True(t, ent.IsNotFound(err))
+    }
+invalid:
+  - 'assert.Len(t, contacts, 1)'
+  - 'require.Equal(t, 1, len(records))'
+  - |
+    func check() {
+      after := len(records)
+      assert.Equal(t, before+1, after)
+    }
+  - 'require.Zero(t, query.CountX(ctx))'
+  - |
+    func check() {
+      rows, err := query.Count(ctx)
+      require.NoError(t, err)
+      assert.Equal(t, 1, rows)
+    }
+  - 'assert.Equal(t, 1, env.QueuedCount(t, eventName, fields))'

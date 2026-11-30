@@ -1,0 +1,122 @@
+id: no-go-quantity-assertions
+snapshots:
+  'assert.Equal(t, 1, env.QueuedCount(t, eventName, fields))':
+    labels:
+      - source: env.QueuedCount(t, eventName, fields)
+        style: primary
+        start: 19
+        end: 56
+      - source: assert.Equal
+        style: secondary
+        start: 0
+        end: 12
+      - source: assert.Equal(t, 1, env.QueuedCount(t, eventName, fields))
+        style: secondary
+        start: 0
+        end: 57
+  'assert.Len(t, contacts, 1)':
+    labels:
+      - source: assert.Len(t, contacts, 1)
+        style: primary
+        start: 0
+        end: 26
+      - source: assert.Len
+        style: secondary
+        start: 0
+        end: 10
+  "func check() {\n  after := len(records)\n  assert.Equal(t, before+1, after)\n}\n":
+    labels:
+      - source: after := len(records)
+        style: primary
+        start: 17
+        end: 38
+      - source: len(records)
+        style: secondary
+        start: 26
+        end: 38
+      - source: len(records)
+        style: secondary
+        start: 26
+        end: 38
+      - source: assert.Equal
+        style: secondary
+        start: 41
+        end: 53
+      - source: after
+        style: secondary
+        start: 67
+        end: 72
+      - source: after
+        style: secondary
+        start: 67
+        end: 72
+      - source: assert.Equal(t, before+1, after)
+        style: secondary
+        start: 41
+        end: 73
+      - source: assert.Equal(t, before+1, after)
+        style: secondary
+        start: 41
+        end: 73
+  "func check() {\n  rows, err := query.Count(ctx)\n  require.NoError(t, err)\n  assert.Equal(t, 1, rows)\n}\n":
+    labels:
+      - source: rows, err := query.Count(ctx)
+        style: primary
+        start: 17
+        end: 46
+      - source: query.Count(ctx)
+        style: secondary
+        start: 30
+        end: 46
+      - source: query.Count(ctx)
+        style: secondary
+        start: 30
+        end: 46
+      - source: assert.Equal
+        style: secondary
+        start: 75
+        end: 87
+      - source: rows
+        style: secondary
+        start: 94
+        end: 98
+      - source: rows
+        style: secondary
+        start: 94
+        end: 98
+      - source: assert.Equal(t, 1, rows)
+        style: secondary
+        start: 75
+        end: 99
+      - source: assert.Equal(t, 1, rows)
+        style: secondary
+        start: 75
+        end: 99
+  'require.Equal(t, 1, len(records))':
+    labels:
+      - source: len(records)
+        style: primary
+        start: 20
+        end: 32
+      - source: require.Equal
+        style: secondary
+        start: 0
+        end: 13
+      - source: require.Equal(t, 1, len(records))
+        style: secondary
+        start: 0
+        end: 33
+  'require.Zero(t, query.CountX(ctx))':
+    labels:
+      - source: query.CountX(ctx)
+        style: primary
+        start: 16
+        end: 33
+      - source: require.Zero
+        style: secondary
+        start: 0
+        end: 12
+      - source: require.Zero(t, query.CountX(ctx))
+        style: secondary
+        start: 0
+        end: 34
