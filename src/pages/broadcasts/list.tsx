@@ -1,5 +1,6 @@
-import { Group, Menu, Select, Stack, Text, Title } from '@mantine/core'
+import { Button, Group, Menu, Select, Stack, Text } from '@mantine/core'
 import { useNavigate } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ArchiveViewControl } from '../../components/ArchiveViewControl.tsx'
@@ -52,77 +53,38 @@ export function BroadcastsListPage() {
     ...(status && { status }),
   }
 
+  let empty: { title: string; action?: ReactNode } = {
+    title: t(($) => $.broadcasts.noRecords),
+    action: (
+      <ButtonLink variant="default" to={broadcastsCreateRoute.to} params={{ workspaceId }}>
+        {t(($) => $.broadcasts.addBroadcast)}
+      </ButtonLink>
+    ),
+  }
+  if (channel || status) {
+    empty = {
+      title: t(($) => $.broadcasts.noMatches),
+      action: (
+        <Button
+          variant="default"
+          onClick={() =>
+            void routeNavigate({
+              search: { archived: archived || undefined },
+              replace: true,
+              viewTransition: false,
+            })
+          }
+        >
+          {t(($) => $.table.clearFilter)}
+        </Button>
+      ),
+    }
+  } else if (archived) {
+    empty = { title: t(($) => $.broadcasts.noArchived) }
+  }
+
   return (
     <Stack flex={1}>
-      <Group justify="space-between" align="center">
-        <Title order={1}>{t(($) => $.nav.broadcasts)}</Title>
-        <ButtonLink to={broadcastsCreateRoute.to} params={{ workspaceId }}>
-          {t(($) => $.broadcasts.addBroadcast)}
-        </ButtonLink>
-      </Group>
-
-      <Group align="flex-end">
-        <ArchiveViewControl
-          archived={archived}
-          onChange={(next) =>
-            void routeNavigate({
-              search: { ...filters, archived: next || undefined },
-              replace: true,
-              viewTransition: false,
-            })
-          }
-        />
-        <Select
-          w={200}
-          clearable
-          label={t(($) => $.broadcasts.channelFilter)}
-          placeholder={t(($) => $.broadcasts.channelAll)}
-          data={zBroadcastChannel.options.map((value) => ({
-            value,
-            label: t(($) => $.broadcasts.channels[value]),
-          }))}
-          value={channel ?? null}
-          onChange={(next) =>
-            void routeNavigate({
-              // A new filter starts again from the first page.
-              search: {
-                ...filters,
-                channel: zBroadcastChannel
-                  .optional()
-                  .catch(undefined)
-                  .parse(next ?? undefined),
-              },
-              replace: true,
-              viewTransition: false,
-            })
-          }
-        />
-        <Select
-          w={200}
-          clearable
-          label={t(($) => $.broadcasts.statusFilter)}
-          placeholder={t(($) => $.broadcasts.statusAll)}
-          data={zBroadcastStatus.options.map((value) => ({
-            value,
-            label: t(($) => $.broadcasts.status[value]),
-          }))}
-          value={status ?? null}
-          onChange={(next) =>
-            void routeNavigate({
-              search: {
-                ...filters,
-                status: zBroadcastStatus
-                  .optional()
-                  .catch(undefined)
-                  .parse(next ?? undefined),
-              },
-              replace: true,
-              viewTransition: false,
-            })
-          }
-        />
-      </Group>
-
       <PagedTable
         page={page}
         onPageChange={(next) =>
@@ -141,14 +103,26 @@ export function BroadcastsListPage() {
         }
         loadErrorTitle={t(($) => $.alerts.broadcastLoadErrorTitle)}
         collection={t(($) => $.nav.broadcasts)}
-        empty={{
-          title: t(($) => $.broadcasts.noRecords),
-          action: (
-            <ButtonLink variant="default" to={broadcastsCreateRoute.to} params={{ workspaceId }}>
+        pageHeader={{
+          actions: (
+            <ButtonLink to={broadcastsCreateRoute.to} params={{ workspaceId }}>
               {t(($) => $.broadcasts.addBroadcast)}
             </ButtonLink>
           ),
+          toolbar: (
+            <ArchiveViewControl
+              archived={archived}
+              onChange={(next) =>
+                void routeNavigate({
+                  search: { ...filters, archived: next || undefined },
+                  replace: true,
+                  viewTransition: false,
+                })
+              }
+            />
+          ),
         }}
+        empty={empty}
         onRowClick={(record) =>
           void navigate({
             to: broadcastsReportRoute.to,
@@ -163,11 +137,70 @@ export function BroadcastsListPage() {
           {
             accessor: 'channel',
             title: t(($) => $.broadcasts.channelLabel),
+            filter: (
+              <Select
+                comboboxProps={{ withinPortal: false }}
+                w={200}
+                clearable
+                label={t(($) => $.broadcasts.channelFilter)}
+                placeholder={t(($) => $.broadcasts.channelAll)}
+                data={zBroadcastChannel.options.map((value) => ({
+                  value,
+                  label: t(($) => $.broadcasts.channels[value]),
+                }))}
+                value={channel ?? null}
+                onChange={(next) =>
+                  void routeNavigate({
+                    // A new filter starts again from the first page.
+                    search: {
+                      ...filters,
+                      channel: zBroadcastChannel
+                        .optional()
+                        .catch(undefined)
+                        .parse(next ?? undefined),
+                    },
+                    replace: true,
+                    viewTransition: false,
+                  })
+                }
+              />
+            ),
+            filtering: Boolean(channel),
+            filterButtonLabel: t(($) => $.broadcasts.channelFilter),
             render: (record) => t(($) => $.broadcasts.channels[record.channel]),
           },
           {
             accessor: 'status',
             title: t(($) => $.broadcasts.statusLabel),
+            filter: (
+              <Select
+                comboboxProps={{ withinPortal: false }}
+                w={200}
+                clearable
+                label={t(($) => $.broadcasts.statusFilter)}
+                placeholder={t(($) => $.broadcasts.statusAll)}
+                data={zBroadcastStatus.options.map((value) => ({
+                  value,
+                  label: t(($) => $.broadcasts.status[value]),
+                }))}
+                value={status ?? null}
+                onChange={(next) =>
+                  void routeNavigate({
+                    search: {
+                      ...filters,
+                      status: zBroadcastStatus
+                        .optional()
+                        .catch(undefined)
+                        .parse(next ?? undefined),
+                    },
+                    replace: true,
+                    viewTransition: false,
+                  })
+                }
+              />
+            ),
+            filtering: Boolean(status),
+            filterButtonLabel: t(($) => $.broadcasts.statusFilter),
             render: (record) => (
               <Group gap="xs">
                 <BroadcastStatusBadge status={record.status} />

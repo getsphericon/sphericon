@@ -1,4 +1,13 @@
-import { ActionIcon, EmptyState, Group, Stack, Text, Title, Tooltip } from '@mantine/core'
+import {
+  ActionIcon,
+  EmptyState,
+  Group,
+  Stack,
+  Text,
+  Title,
+  Tooltip,
+  VisuallyHidden,
+} from '@mantine/core'
 import { IconRefresh } from '@tabler/icons-react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import type { QueryKey, UseQueryOptions } from '@tanstack/react-query'
@@ -34,7 +43,7 @@ interface PagedTableProps<TPage extends Page, TError extends ApiErrorLike, TKey 
   columns: DataTableColumn<TPage['items'][number]>[]
   pageSize?: number
   loadErrorTitle: string
-  // The collection's name; the toolbar shows it with the total ("Contacts (0)").
+  // The title of the page or embedded collection.
   collection: string
   // What the table shows when it has no rows: a heading naming the state, a description only when
   // it says why or what to do, and one action. An empty list invites the create action; zero
@@ -48,8 +57,7 @@ interface PagedTableProps<TPage extends Page, TError extends ApiErrorLike, TKey 
   onRowClick?: (record: TPage['items'][number]) => void
   // A list that is the whole page puts its page header here (Cloudscape's full-page table): the
   // collection's name is the page title with `actions` (the create button) at its right, so the
-  // table does not repeat the title above itself. `toolbar` (the archived view, the filters) and
-  // the count of what it shows share the row of the refresh button.
+  // table does not repeat the title. The view and search share the refresh toolbar.
   pageHeader?: PageHeader
   // The order the server sorts the whole collection in, from the route's search, and the change of
   // it from a sortable column's header; a new order starts again from the first page.
@@ -66,8 +74,6 @@ interface Sort {
 interface PageHeader {
   actions?: ReactNode
   toolbar?: ReactNode
-  // The count of what the view shows ("6 automations"), beside the toolbar.
-  count: (total: number) => string
 }
 
 // A server-paged mantine-datatable over a generated list query: owns the page, the load
@@ -112,7 +118,6 @@ export function PagedTable<TPage extends Page, TError extends ApiErrorLike, TKey
     <Stack flex={1}>
       <PagedTableHeader
         collection={collection}
-        total={data?.totalItems}
         pageHeader={pageHeader}
         refreshedAt={refreshedAt}
         fetching={list.isFetching}
@@ -164,18 +169,16 @@ export function PagedTable<TPage extends Page, TError extends ApiErrorLike, TKey
 }
 
 // The rows above the table. A full-page list puts its page header first, the collection's name as
-// the title and the actions at its right, then its toolbar and count beside the refresh. Other
-// lists name the collection with its count where the toolbar goes.
+// the title and the actions at its right, then its toolbar beside the refresh. Embedded lists
+// name the collection where the toolbar goes.
 function PagedTableHeader({
   collection,
-  total,
   pageHeader,
   refreshedAt,
   fetching,
   onRefresh,
 }: {
   collection: string
-  total: number | undefined
   pageHeader: PageHeader | undefined
   refreshedAt: string | null
   fetching: boolean
@@ -193,32 +196,19 @@ function PagedTableHeader({
         </Group>
       ) : null}
       <Group justify="space-between" gap="xs">
-        {pageHeader ? (
-          <Group gap="md">
-            {pageHeader.toolbar}
-            {/* The count of the view on screen (the archived one counts its own), once the first
-                page is in: a zero before it would be a guess. */}
-            {total === undefined ? null : (
-              <Text size="sm" c="dimmed">
-                {pageHeader.count(total)}
-              </Text>
-            )}
-          </Group>
-        ) : (
-          <Text fw={600}>
-            {t(($) => $.table.collection, { name: collection, total: total ?? 0 })}
-          </Text>
-        )}
+        <Group gap="md">
+          {pageHeader ? pageHeader.toolbar : <Text fw={600}>{collection}</Text>}
+        </Group>
         <Group gap="xs">
           {/* Announced politely each time it changes, so a screen reader hears that the refresh
             landed without the focus moving. */}
-          <Text component="output" size="sm" c="dimmed" aria-live="polite">
+          <VisuallyHidden component="output" aria-live="polite">
             {refreshedAt ? (
               <>
                 {t(($) => $.table.updated)} <RelativeTime value={refreshedAt} />
               </>
             ) : null}
-          </Text>
+          </VisuallyHidden>
           <Tooltip label={refreshLabel} withArrow>
             <ActionIcon
               variant="subtle"

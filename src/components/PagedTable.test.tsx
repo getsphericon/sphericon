@@ -106,7 +106,7 @@ test('a failed refresh leaves the previous time in place', async () => {
   expect(screen.getByRole('time').element().getAttribute('datetime')).toBe(before)
 })
 
-test('an empty list shows its heading, the description and the one action under the count', async () => {
+test('an empty list shows its heading, the description and the one action', async () => {
   let clicked = 0
   const label = ['Add', 'row'].join(' ')
   const screen = await renderTable(source(0), {
@@ -123,7 +123,7 @@ test('an empty list shows its heading, the description and the one action under 
     ),
   })
 
-  await expect.element(screen.getByText('Rows (0)')).toBeInTheDocument()
+  await expect.element(screen.getByText('Rows', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('No rows yet')).toBeInTheDocument()
   await expect.element(screen.getByText('Rows appear once something happens.')).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Add row' }).click()
@@ -133,10 +133,10 @@ test('an empty list shows its heading, the description and the one action under 
 test('the count follows the total of the collection', async () => {
   const screen = await renderTable(source())
 
-  await expect.element(screen.getByText('Rows (1)')).toBeInTheDocument()
+  await expect.element(screen.getByText('1-1/1')).toBeInTheDocument()
 })
 
-test('a full-page list is its page header: the title, the actions, the toolbar and its count', async () => {
+test('a full-page list is its page header: the title, the actions, the toolbar and pagination', async () => {
   const createLabel = ['Create', 'row'].join(' ')
   const toolbarLabel = ['Tool', 'bar'].join('')
   const list = source(3)
@@ -152,13 +152,12 @@ test('a full-page list is its page header: the title, the actions, the toolbar a
       pageHeader={{
         actions: <Button>{createLabel}</Button>,
         toolbar: <span>{toolbarLabel}</span>,
-        count: (total) => `${total} rows`,
       }}
     />,
   )
 
   await expect.element(screen.getByRole('heading', { name: 'Rows' })).toBeInTheDocument()
-  await expect.element(screen.getByText('3 rows')).toBeInTheDocument()
+  await expect.element(screen.getByText('1-1/3')).toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Create row' })).toBeInTheDocument()
   await expect.element(screen.getByText('Toolbar')).toBeInTheDocument()
   // The table does not repeat the title above itself.

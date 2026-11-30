@@ -104,9 +104,7 @@ falling back to the browser's zone (ADR 0068).
 - A list of resources is a `PagedTable` (`mantine-datatable`) on a route with a `page` search
   param. Columns run left to right by importance; a header does not change when a filter applies.
 - A list that is the whole page is its page header (`pageHeader`): the collection's name is the
-  title and the create button is at its right. The row under it holds the archived view, the
-  filters and the count of what the view shows ("6 automations", the archived view counting its
-  own), with the refresh button at its right; the table does not repeat the title above itself.
+  title and the create button is at its right. The row under it holds view controls, search and refresh. The grid pagination shows the range and total.
 - When a click on the row opens the resource, the first column names it and is a link to it
   (`AnchorLink`), so it is reachable by keyboard and opens in a new tab. The link looks like the
   row's text (its color, weight 500, no underline): the whole row is the target, the name
@@ -120,9 +118,7 @@ falling back to the browser's zone (ADR 0068).
 - Filters search the whole collection, not the loaded page. A text filter for a known value; a
   single-value filter per property for a few properties; a property filter (a query builder) when
   there are many.
-- The search and the single-value filters sit in the toolbar row, after the archived view; each
-  lives in the route's search, so the view is linkable, and a change starts again from the first
-  page. A filter that matches nothing is zero results, not an empty list ("Empty states").
+- Search sits beside the view selector. A single-property filter opens from its column header using the grid's filter control. Each filter lives in the route's search and changes start on page one. A filter that matches nothing is zero results, not an empty list ("Empty states").
 - A sortable column sorts the whole collection on the server. A column picked anew starts in its
   own direction (a name A to Z, a date the newest first); a second click turns it round. The
   default order is the absent search param, so the plain URL is the list as it first shows.
@@ -131,9 +127,7 @@ falling back to the browser's zone (ADR 0068).
   applies to those rows. A bulk delete confirms with the number of resources (rule above).
 - Errors of an action are a toast (`useNotify`); an error loading the list is the `ApiErrorAlert`
   `PagedTable` shows above the table.
-- `PagedTable` has a refresh button above the table and the time of the last successful refresh
-  beside it, in a polite live region. The rows stay on screen while it runs, and a failed refresh
-  leaves the previous time. No list adds its own refresh.
+- `PagedTable` has a refresh icon above the table. A visually hidden polite live region announces the last successful refresh. Keep freshness visible on screens where a decision depends on it. Rows stay visible during refresh. No list adds its own refresh.
 
 `automations/list.tsx` is the reference list: a new list, or one brought in line, follows it.
 
@@ -177,10 +171,8 @@ unpublished changes above a live version are a detail of that status, not a seco
   zero results, "Clear filter".
 - In Mantine: `EmptyState` (`@mantine/core`) with its `title` and `description`, and the action as
   a `Button variant="default"` inside `EmptyState.Actions`.
-- The count shows with the collection ("Contacts (0)", or "0 automations" in a list with a page
-  header).
 - A list with nothing in it (its total is 0, from either state) shows the empty state in place of
-  the table, centered in the page's free height, under the count. A departure from Cloudscape,
+  the table, centered in the page's free height, under the toolbar. A departure from Cloudscape,
   which keeps it inside the table, so that an empty page does not read as a table with a strip at
   the top. A later page that comes back empty while the total is not keeps its table and
   pagination. An analytics report that is empty as a whole does the same; an empty chart beside
@@ -194,7 +186,7 @@ unpublished changes above a live version are a detail of that status, not a seco
   its place while a refresh fails.)
 - An empty value in a cell or a key-value row is a hyphen, not a blank and not `0`.
 
-`PagedTable` takes the anatomy as `collection` (the name in the count, "Contacts (0)") and `empty`
+`PagedTable` takes the anatomy as `collection` (the title of the collection) and `empty`
 (`title`, an optional `description`, and the `action` button), and centers it when the list is
 empty. A list that is not a `PagedTable` renders the same by hand (`suppressions/list.tsx`).
 

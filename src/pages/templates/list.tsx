@@ -1,4 +1,4 @@
-import { Group, Menu, Stack, Title } from '@mantine/core'
+import { Group, Menu, Stack } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import { PagedTable } from '../../components/PagedTable.tsx'
@@ -32,13 +32,6 @@ export function TemplatesListPage() {
 
   return (
     <Stack flex={1}>
-      <Group justify="space-between" align="center">
-        <Title order={1}>{t(($) => $.nav.templates)}</Title>
-        <ButtonLink to={templatesCreateRoute.to} params={{ workspaceId }}>
-          {t(($) => $.templates.addTemplate)}
-        </ButtonLink>
-      </Group>
-
       <PagedTable
         page={page}
         onPageChange={(next) =>
@@ -47,6 +40,13 @@ export function TemplatesListPage() {
         options={(query) => siteTemplatesListOptions({ path: { workspaceId }, query })}
         loadErrorTitle={t(($) => $.alerts.templateLoadErrorTitle)}
         collection={t(($) => $.nav.templates)}
+        pageHeader={{
+          actions: (
+            <ButtonLink to={templatesCreateRoute.to} params={{ workspaceId }}>
+              {t(($) => $.templates.addTemplate)}
+            </ButtonLink>
+          ),
+        }}
         empty={{
           title: t(($) => $.templates.noRecords),
           action: (

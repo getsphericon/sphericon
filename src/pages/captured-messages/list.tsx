@@ -1,4 +1,4 @@
-import { Badge, Button, Group, Stack, Text, Title } from '@mantine/core'
+import { Badge, Button, Group, Stack, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import { PagedTable } from '../../components/PagedTable.tsx'
@@ -31,27 +31,6 @@ export function CapturedMessagesListPage() {
 
   return (
     <Stack flex={1}>
-      <Group justify="space-between" align="center">
-        <Title order={1}>{t(($) => $.capturedMessages.title)}</Title>
-        <Button
-          color="red"
-          variant="light"
-          onClick={() => {
-            confirm({
-              title: t(($) => $.capturedMessages.deleteAllTitle),
-              description: t(($) => $.capturedMessages.deleteAllDescription),
-              confirmLabel: t(($) => $.capturedMessages.deleteAll),
-              onConfirm: () => deleteAll.mutate({ path: { workspaceId } }),
-            })
-          }}
-        >
-          {t(($) => $.capturedMessages.deleteAll)}
-        </Button>
-      </Group>
-      <Text c="dimmed" size="sm">
-        {t(($) => $.capturedMessages.description)}
-      </Text>
-
       <PagedTable
         page={page}
         onPageChange={(next) => void navigate({ search: withPage(next), viewTransition: false })}
@@ -59,6 +38,29 @@ export function CapturedMessagesListPage() {
         options={(query) => siteCapturedMessagesListOptions({ path: { workspaceId }, query })}
         loadErrorTitle={t(($) => $.capturedMessages.loadError)}
         collection={t(($) => $.capturedMessages.title)}
+        pageHeader={{
+          actions: (
+            <Button
+              color="red"
+              variant="light"
+              onClick={() => {
+                confirm({
+                  title: t(($) => $.capturedMessages.deleteAllTitle),
+                  description: t(($) => $.capturedMessages.deleteAllDescription),
+                  confirmLabel: t(($) => $.capturedMessages.deleteAll),
+                  onConfirm: () => deleteAll.mutate({ path: { workspaceId } }),
+                })
+              }}
+            >
+              {t(($) => $.capturedMessages.deleteAll)}
+            </Button>
+          ),
+          toolbar: (
+            <Text c="dimmed" size="sm">
+              {t(($) => $.capturedMessages.description)}
+            </Text>
+          ),
+        }}
         empty={{ title: t(($) => $.capturedMessages.noRecords) }}
         onRowClick={(record) =>
           void navigate({

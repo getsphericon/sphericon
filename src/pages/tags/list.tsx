@@ -1,4 +1,4 @@
-import { Group, Menu, Stack, Title } from '@mantine/core'
+import { Group, Menu, Stack } from '@mantine/core'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
@@ -35,8 +35,6 @@ export function TagsListPage() {
 
   return (
     <Stack flex={1}>
-      <Title order={1}>{t(($) => $.nav.tags)}</Title>
-
       <PagedTable
         page={page}
         onPageChange={(next) =>
@@ -45,6 +43,7 @@ export function TagsListPage() {
         options={(query) => siteTagsListOptions({ path: { workspaceId }, query })}
         loadErrorTitle={t(($) => $.alerts.tagLoadErrorTitle)}
         collection={t(($) => $.nav.tags)}
+        pageHeader={{}}
         empty={{
           title: t(($) => $.tags.noRecords),
           description: t(($) => $.tags.emptyState),

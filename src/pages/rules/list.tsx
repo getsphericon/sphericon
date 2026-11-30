@@ -1,4 +1,4 @@
-import { Badge, Group, Menu, Stack, Title } from '@mantine/core'
+import { Badge, Group, Menu, Stack } from '@mantine/core'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
@@ -53,13 +53,6 @@ export function RulesListPage() {
   return (
     <Stack flex={1}>
       {publishReview.modal}
-      <Group justify="space-between" align="center">
-        <Title order={1}>{t(($) => $.nav.rules)}</Title>
-        <ButtonLink to={rulesCreateRoute.to} params={{ workspaceId }}>
-          {t(($) => $.rules.addRule)}
-        </ButtonLink>
-      </Group>
-
       <PagedTable
         page={page}
         onPageChange={(next) =>
@@ -68,6 +61,13 @@ export function RulesListPage() {
         options={(query) => siteRulesListOptions({ path: { workspaceId }, query })}
         loadErrorTitle={t(($) => $.alerts.ruleLoadErrorTitle)}
         collection={t(($) => $.nav.rules)}
+        pageHeader={{
+          actions: (
+            <ButtonLink to={rulesCreateRoute.to} params={{ workspaceId }}>
+              {t(($) => $.rules.addRule)}
+            </ButtonLink>
+          ),
+        }}
         empty={{
           title: t(($) => $.rules.noRecords),
           action: (

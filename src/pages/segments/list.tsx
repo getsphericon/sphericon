@@ -1,4 +1,4 @@
-import { Group, Menu, Stack, Title } from '@mantine/core'
+import { Group, Menu, Stack } from '@mantine/core'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
@@ -40,24 +40,6 @@ export function SegmentsListPage() {
 
   return (
     <Stack flex={1}>
-      <Group justify="space-between" align="center">
-        <Title order={1}>{t(($) => $.nav.segments)}</Title>
-        <ButtonLink to={segmentsCreateRoute.to} params={{ workspaceId }}>
-          {t(($) => $.segments.addSegment)}
-        </ButtonLink>
-      </Group>
-
-      <ArchiveViewControl
-        archived={archived}
-        onChange={(next) =>
-          void routeNavigate({
-            search: { archived: next || undefined },
-            replace: true,
-            viewTransition: false,
-          })
-        }
-      />
-
       <PagedTable
         page={page}
         onPageChange={(next) =>
@@ -68,14 +50,41 @@ export function SegmentsListPage() {
         }
         loadErrorTitle={t(($) => $.alerts.segmentLoadErrorTitle)}
         collection={t(($) => $.nav.segments)}
-        empty={{
-          title: t(($) => $.segments.noRecords),
-          action: (
-            <ButtonLink variant="default" to={segmentsCreateRoute.to} params={{ workspaceId }}>
+        pageHeader={{
+          actions: (
+            <ButtonLink to={segmentsCreateRoute.to} params={{ workspaceId }}>
               {t(($) => $.segments.addSegment)}
             </ButtonLink>
           ),
+          toolbar: (
+            <ArchiveViewControl
+              archived={archived}
+              onChange={(next) =>
+                void routeNavigate({
+                  search: { archived: next || undefined },
+                  replace: true,
+                  viewTransition: false,
+                })
+              }
+            />
+          ),
         }}
+        empty={
+          archived
+            ? { title: t(($) => $.segments.noArchived) }
+            : {
+                title: t(($) => $.segments.noRecords),
+                action: (
+                  <ButtonLink
+                    variant="default"
+                    to={segmentsCreateRoute.to}
+                    params={{ workspaceId }}
+                  >
+                    {t(($) => $.segments.addSegment)}
+                  </ButtonLink>
+                ),
+              }
+        }
         onRowClick={(record) =>
           void navigate({
             to: segmentsDetailRoute.to,
