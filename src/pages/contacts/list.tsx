@@ -208,7 +208,7 @@ export function ContactsListPage() {
                     fw={500}
                     rightSection={<IconChevronDown size={14} />}
                   >
-                    {t(($) => $.contacts.addContacts)}
+                    {t(($) => $.actions.add)}
                   </Button>
                 </Menu.Target>
                 <Menu.Dropdown>

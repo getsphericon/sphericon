@@ -36,6 +36,7 @@ export default interface Resources {
       "security": "Security"
     },
     "actions": {
+      "add": "Add",
       "archive": "Archive",
       "back": "Back",
       "cancel": "Cancel",
@@ -1483,7 +1484,6 @@ export default interface Resources {
     },
     "contacts": {
       "addContact": "Add contact",
-      "addContacts": "Add contacts",
       "addManually": "Add manually",
       "channelsTitle": "Channels",
       "clearEmailSearch": "Clear email search",
