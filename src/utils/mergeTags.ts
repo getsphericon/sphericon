@@ -128,10 +128,15 @@ export function channelTags(channel: IntegrationChannel, bound: BoundTags): read
   return [...CONTACT_TAGS, ...own.before, ...bound.tags, ...own.after]
 }
 
+// A merge tag as it is written in a message's text.
+export function mergeTag(name: string): string {
+  return `{{ ${name} }}`
+}
+
 // The text with the merge tag typed over the field's selection, or after the text when the field is
 // not mounted.
 export function insertTag(text: string, field: HTMLTextAreaElement | null, tag: string): string {
   const at = field?.selectionStart ?? text.length
   const end = field?.selectionEnd ?? at
-  return `${text.slice(0, at)}{{ ${tag} }}${text.slice(end)}`
+  return `${text.slice(0, at)}${mergeTag(tag)}${text.slice(end)}`
 }

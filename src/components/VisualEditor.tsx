@@ -33,6 +33,7 @@ import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
 import type { EditorTheme } from '../utils/brandTheme.ts'
+import { mergeTag } from '../utils/mergeTags.ts'
 import { docCodec } from '../utils/messageDoc.ts'
 import type { MessageDoc } from '../utils/messageDoc.ts'
 import { MergeTagMenu } from './MergeTagMenu.tsx'
@@ -240,7 +241,7 @@ export function VisualEditor({
   const caret = useRef<number | null>(null)
 
   const insertVariable = (name: string) => {
-    const tag = `{{ ${name} }}`
+    const tag = mergeTag(name)
     if (caret.current === null) {
       tiptap?.chain().focus().insertContent(tag).run()
     } else {
