@@ -40,33 +40,73 @@ func countsPerRecipient() predicate.Order {
 	return order.And(creditedToMessages(), order.CreditedTrackingWithdrawnAtIsNil())
 }
 
-// perRecipientAmounts sums, by the Order column column, the net revenue in the Reporting currency
-// cur of the Orders that of selects and whose credit a Revenue per recipient counts
-// (countsPerRecipient), refunds included, whenever their Movements are dated. An id that earned
-// nothing is absent; with no currency nothing is summed.
-func perRecipientAmounts(ctx context.Context, s *ent.Scoped, cur *string, column string, of predicate.Order) (map[int64]int64, error) {
-	out := map[int64]int64{}
+// countedGroup is one group of a per-recipient sum (perRecipientAmounts): its amount and the
+// credit's values it is grouped by, each scanned only when the grouping selects it.
+type countedGroup struct {
+	Amount    int64             `sql:"amount"`
+	ID        int64             `sql:"id"`
+	VersionID int64             `sql:"version_id"`
+	StepID    automationstep.ID `sql:"step_id"`
+}
+
+// groupColumn is an Order column a per-recipient sum groups by, and the countedGroup field it is
+// scanned into.
+type groupColumn struct {
+	column string
+	as     string
+}
+
+// grouping is what a per-recipient sum groups the counted Orders by, chosen by its caller: the Order
+// columns and the key a group's values make.
+type grouping[K comparable] struct {
+	columns []groupColumn
+	key     func(countedGroup) K
+}
+
+// byColumn groups a per-recipient sum by one id column of the Order: a Broadcast, an Automation or
+// the clicked message.
+func byColumn(column string) grouping[int64] {
+	return grouping[int64]{
+		columns: []groupColumn{{column: column, as: "id"}},
+		key:     func(g countedGroup) int64 { return g.ID },
+	}
+}
+
+// byStep groups a per-recipient sum by the version and the Step of the clicked message, which every
+// Automation credit names (Credit).
+var byStep = grouping[VersionStep]{
+	columns: []groupColumn{
+		{column: order.FieldCreditedVersionID, as: "version_id"},
+		{column: order.FieldCreditedStepID, as: "step_id"},
+	},
+	key: func(g countedGroup) VersionStep { return VersionStep{VersionID: g.VersionID, StepID: g.StepID} },
+}
+
+// perRecipientAmounts is the one per-recipient sum: the net revenue in the Reporting currency cur
+// of the Orders that of selects and whose credit a Revenue per recipient counts
+// (countsPerRecipient), refunds included, whenever their Movements are dated, grouped as by says. A
+// key that earned nothing is absent; with no currency nothing is summed.
+func perRecipientAmounts[K comparable](ctx context.Context, s *ent.Scoped, cur *string, of predicate.Order, by grouping[K]) (map[K]int64, error) {
+	out := map[K]int64{}
 	if cur == nil {
 		return out, nil
 	}
-	var rows []struct {
-		ID     int64 `sql:"counted_id"`
-		Amount int64 `sql:"amount"`
-	}
+	var rows []countedGroup
 	err := s.OrderMovement().Query().
 		Where(ordermovement.HasOrderWith(of, order.Currency(*cur), countsPerRecipient())).
 		Modify(func(sel *sql.Selector) {
 			o := sql.Table(order.Table)
 			sel.Join(o).On(sel.C(ordermovement.FieldOrderID), o.C(order.FieldID))
-			sel.Select(sql.As(sql.Sum(sel.C(ordermovement.FieldAmount)), "amount")).
-				AppendSelectAs(o.C(column), "counted_id").
-				GroupBy(o.C(column))
+			sel.Select(sql.As(sql.Sum(sel.C(ordermovement.FieldAmount)), "amount"))
+			for _, c := range by.columns {
+				sel.AppendSelectAs(o.C(c.column), c.as).GroupBy(o.C(c.column))
+			}
 		}).Scan(ctx, &rows)
 	if err != nil {
 		return nil, fmt.Errorf("sum the revenue a per-recipient figure counts: %w", err)
 	}
 	for _, r := range rows {
-		out[r.ID] = r.Amount
+		out[by.key(r)] = r.Amount
 	}
 	return out, nil
 }
@@ -90,7 +130,7 @@ func history(ctx context.Context, s *ent.Scoped, ids []int64, column string, of 
 	}
 	counted := map[int64]int64{}
 	if len(ids) > 0 {
-		counted, err = perRecipientAmounts(ctx, s, f.Currency, column, of)
+		counted, err = perRecipientAmounts(ctx, s, f.Currency, of, byColumn(column))
 		if err != nil {
 			return HistoryFigures{}, err
 		}
@@ -174,7 +214,7 @@ func (r *Revenues) ByMessage(ctx context.Context, s *ent.Scoped, messageIDs []in
 	}
 	earned := map[int64]int64{}
 	if len(messageIDs) > 0 {
-		earned, err = perRecipientAmounts(ctx, s, ws.ReportingCurrency, order.FieldCreditedMessageID, order.CreditedMessageIDIn(messageIDs...))
+		earned, err = perRecipientAmounts(ctx, s, ws.ReportingCurrency, order.CreditedMessageIDIn(messageIDs...), byColumn(order.FieldCreditedMessageID))
 		if err != nil {
 			return nil, err
 		}
@@ -211,7 +251,7 @@ func (r *Revenues) CreditedToAutomationSteps(ctx context.Context, s *ent.Scoped,
 	if err != nil {
 		return StepAmounts{}, err
 	}
-	counted, err := perRecipientAmountsByStep(ctx, s, ws.ReportingCurrency, order.AutomationID(id))
+	counted, err := perRecipientAmounts(ctx, s, ws.ReportingCurrency, order.AutomationID(id), byStep)
 	if err != nil {
 		return StepAmounts{}, err
 	}
@@ -226,39 +266,6 @@ func (f StepAmounts) PerRecipient(t Tracked, steps ...VersionStep) PerRecipient 
 		amount += f.counted[k]
 	}
 	return Counted{Currency: f.currency, Amount: amount}.PerRecipient(t, f.windowDays)
-}
-
-// perRecipientAmountsByStep is perRecipientAmounts keyed by the credit's version and Step instead of
-// one Order column: the net revenue in the Reporting currency cur of the Orders that of selects and
-// whose credit a Revenue per recipient counts (countsPerRecipient), by the version and the Step of
-// the clicked message.
-func perRecipientAmountsByStep(ctx context.Context, s *ent.Scoped, cur *string, of predicate.Order) (map[VersionStep]int64, error) {
-	out := map[VersionStep]int64{}
-	if cur == nil {
-		return out, nil
-	}
-	var rows []struct {
-		VersionID int64             `sql:"version_id"`
-		StepID    automationstep.ID `sql:"step_id"`
-		Amount    int64             `sql:"amount"`
-	}
-	err := s.OrderMovement().Query().
-		Where(ordermovement.HasOrderWith(of, order.Currency(*cur), countsPerRecipient())).
-		Modify(func(sel *sql.Selector) {
-			o := sql.Table(order.Table)
-			sel.Join(o).On(sel.C(ordermovement.FieldOrderID), o.C(order.FieldID))
-			sel.Select(sql.As(sql.Sum(sel.C(ordermovement.FieldAmount)), "amount")).
-				AppendSelectAs(o.C(order.FieldCreditedVersionID), "version_id").
-				AppendSelectAs(o.C(order.FieldCreditedStepID), "step_id").
-				GroupBy(o.C(order.FieldCreditedVersionID), o.C(order.FieldCreditedStepID))
-		}).Scan(ctx, &rows)
-	if err != nil {
-		return nil, fmt.Errorf("sum the revenue a Step's per-recipient figure counts: %w", err)
-	}
-	for _, r := range rows {
-		out[VersionStep{VersionID: r.VersionID, StepID: r.StepID}] = r.Amount
-	}
-	return out, nil
 }
 
 // CohortCredits is what a Revenue per recipient counts of an Automation's credits
@@ -281,8 +288,8 @@ func (r *Revenues) CohortCreditedToAutomation(ctx context.Context, s *ent.Scoped
 	if err != nil {
 		return CohortCredits{}, err
 	}
-	byMessage, err := perRecipientAmounts(ctx, s, ws.ReportingCurrency, order.FieldCreditedMessageID,
-		order.And(order.AutomationID(id), order.CreditedClickAtGTE(since)))
+	byMessage, err := perRecipientAmounts(ctx, s, ws.ReportingCurrency,
+		order.And(order.AutomationID(id), order.CreditedClickAtGTE(since)), byColumn(order.FieldCreditedMessageID))
 	if err != nil {
 		return CohortCredits{}, err
 	}
