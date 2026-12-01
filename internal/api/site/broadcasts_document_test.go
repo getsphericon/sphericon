@@ -136,7 +136,7 @@ func TestSiteBroadcastsTestSendDeliversTheMessageBuiltFromADocument(t *testing.T
 	require.NoError(t, err)
 
 	msgs := env.CustomerMail.Messages()
-	recipients := mailRecipients(msgs)
+	recipients := testhelper.MailRecipients(msgs)
 	require.Equal(t, []string{"preview@example.com"}, recipients)
 	assert.Contains(t, msgs[0].HTML, "What is new")
 	assert.Contains(t, msgs[0].HTML, "Browse courses")

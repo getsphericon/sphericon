@@ -23,11 +23,6 @@ func outboundIDs(msgs []messaging.EmailMessage) []int64 {
 	})
 }
 
-// recipients is the To address of each captured email, in the order they were sent.
-func recipients(msgs []messaging.EmailMessage) []string {
-	return lo.Map(msgs, func(m messaging.EmailMessage, _ int) string { return m.To })
-}
-
 // sentFor is the captured emails sent for the Outbound message id, in the order they were sent.
 func sentFor(msgs []messaging.EmailMessage, id int64) []messaging.EmailMessage {
 	return lo.Filter(msgs, func(m messaging.EmailMessage, _ int) bool {

@@ -147,7 +147,7 @@ func TestRegisteringAPasskeyMailsTheOwner(t *testing.T) {
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 
 	sent := env.SystemMail.Messages()
-	recipients := mailRecipients(sent)
+	recipients := testhelper.MailRecipients(sent)
 	require.Equal(t, []string{fixtures.PasskeyPatEmail}, recipients)
 	assert.Contains(t, sent[0].Subject, "passkey was added")
 	assert.Contains(t, sent[0].Text, "Pat's phone")

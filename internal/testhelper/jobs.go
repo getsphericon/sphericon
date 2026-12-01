@@ -153,14 +153,17 @@ func (env *TestEnv) JobsOf(t *testing.T, kind string) []map[string]any {
 	return listArgs(t, env.riverClient(t), river.NewJobListParams().Kinds(kind))
 }
 
-// listArgs is the args of the jobs params selects, oldest first. It fails the test when the read
-// reaches its bound, so a test never asserts on part of the queue.
+// listArgs is the args of the jobs params selects, oldest first. It fails the test when a job is
+// queued past the bound of a read, so a test never asserts on part of the queue.
 func listArgs(t *testing.T, rc *river.Client[*sql.Tx], params *river.JobListParams) []map[string]any {
 	t.Helper()
-	res, err := rc.JobList(t.Context(), params.OrderBy(river.JobListOrderByID, river.SortOrderAsc).First(maxQueuedJobs))
+	ordered := params.OrderBy(river.JobListOrderByID, river.SortOrderAsc)
+	res, err := rc.JobList(t.Context(), ordered.First(maxQueuedJobs))
 	require.NoError(t, err)
-	if len(res.Jobs) >= maxQueuedJobs {
-		t.Fatalf("the test queued more jobs than a read returns (%d)", maxQueuedJobs)
+	if res.LastCursor != nil {
+		beyond, err := rc.JobList(t.Context(), ordered.After(res.LastCursor).First(1))
+		require.NoError(t, err)
+		require.Empty(t, beyond.Jobs, "the test queued more jobs than a read returns (%d)", maxQueuedJobs)
 	}
 	out := make([]map[string]any, 0, len(res.Jobs))
 	for _, job := range res.Jobs {

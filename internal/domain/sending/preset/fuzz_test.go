@@ -88,6 +88,7 @@ func FuzzTransformOutputBecomesValidFactsOrARefusal(f *testing.F) {
 		res, err := handlePassThrough(t, body)
 
 		assertValidFactsOrARefusal(t, res, err)
+		assert.LessOrEqual(t, factCount(res), preset.MaxFacts, "at most MaxFacts facts")
 	})
 }
 
@@ -138,11 +139,17 @@ func FuzzTwilioFormBodyBecomesValidFactsOrARefusal(f *testing.F) {
 		res, err := engineAt(time.Unix(0, 0)).Handle(t.Context(), p, preset.HandleInput{Request: req, Params: preset.Params{"auth_token": token}})
 
 		assertValidFactsOrARefusal(t, res, err)
+		assert.LessOrEqual(t, factCount(res), preset.MaxFacts, "at most MaxFacts facts")
 	})
 }
 
+// factCount is how many facts an answer carries, of every kind.
+func factCount(res preset.Result) int {
+	return len(res.Notices) + len(res.InboundMessages) + len(res.ReachabilityChanges)
+}
+
 // assertValidFactsOrARefusal states what holds of any answer: a refusal of a known kind with no
-// facts, or at most MaxFacts facts that each keep the rules of their kind.
+// facts, or facts that each keep the rules of their kind. Each fuzz target also bounds factCount.
 func assertValidFactsOrARefusal(t *testing.T, res preset.Result, err error) {
 	t.Helper()
 	if err != nil {
@@ -150,13 +157,6 @@ func assertValidFactsOrARefusal(t *testing.T, res preset.Result, err error) {
 		assert.True(t, res.Empty(), "a refusal carries no facts")
 		return
 	}
-	facts := slices.Concat(
-		lo.Map(res.Notices, func(n preset.DeliveryNotice, _ int) string { return n.ID }),
-		lo.Map(res.InboundMessages, func(m preset.InboundMessage, _ int) string { return m.ID }),
-		lo.Map(res.ReachabilityChanges, func(c preset.ReachabilityChange, _ int) string { return c.ID }),
-	)
-	beyondTheCap := lo.Drop(facts, preset.MaxFacts)
-	assert.Empty(t, beyondTheCap, "at most MaxFacts facts")
 	for i := range res.Notices {
 		n := &res.Notices[i]
 		assert.NotEmpty(t, n.ID)
@@ -212,5 +212,6 @@ func FuzzTelegramUpdateBecomesValidFactsOrARefusal(f *testing.F) {
 			Request: preset.Request{Header: header, Body: []byte(body)}, Params: preset.Params{"secret": "fuzz-secret"},
 		})
 		assertValidFactsOrARefusal(t, res, err)
+		assert.LessOrEqual(t, factCount(res), preset.MaxFacts, "at most MaxFacts facts")
 	})
 }
