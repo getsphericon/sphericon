@@ -55,7 +55,7 @@ func TestAnImportsEventsAreHistoryUnlessTreatedAsNewSignUps(t *testing.T) {
 			}
 
 			stored := lo.Filter(env.StoredEvents(t, systemevent.ContactCreated, systemevent.ContactTagged), func(e *ent.Event, _ int) bool {
-				return e.WorkspaceID == fixtures.AcmeID
+				return e.WorkspaceID == fixtures.AcmeID && lo.FromPtr(e.ContactID) == fixtures.ContactAliceID
 			})
 			envelopes := env.QueuedEnvelopes(t, systemevent.ContactCreated, systemevent.ContactTagged)
 			automationJobs := queuedArgs[jobs.EvaluateTriggerArgs](t, env, jobkind.EvaluateTrigger.Kind)

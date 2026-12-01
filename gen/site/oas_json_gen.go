@@ -38961,6 +38961,50 @@ func (s *NilSiteBroadcastProgress) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes SiteEventReference as json.
+func (o NilSiteEventReference) Encode(e *jx.Encoder) {
+	if o.Null {
+		e.Null()
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes SiteEventReference from json.
+func (o *NilSiteEventReference) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode NilSiteEventReference to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v SiteEventReference
+		o.Value = v
+		o.Null = true
+		return nil
+	}
+	o.Null = false
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s NilSiteEventReference) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *NilSiteEventReference) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes SkippedReason as json.
 func (o NilSkippedReason) Encode(e *jx.Encoder) {
 	if o.Null {
@@ -68908,6 +68952,117 @@ func (s *SiteEventPropertyKeysResult) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *SiteEventReference) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteEventReference) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("id")
+		s.ID.Encode(e)
+	}
+	{
+		e.FieldStart("name")
+		e.Str(s.Name)
+	}
+}
+
+var jsonFieldsNameOfSiteEventReference = [2]string{
+	0: "id",
+	1: "name",
+}
+
+// Decode decodes SiteEventReference from json.
+func (s *SiteEventReference) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteEventReference to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "id":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.ID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"id\"")
+			}
+		case "name":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.Name = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"name\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteEventReference")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSiteEventReference) {
+					name = jsonFieldsNameOfSiteEventReference[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteEventReference) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteEventReference) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *SiteEventResource) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -68945,6 +69100,22 @@ func (s *SiteEventResource) encodeFields(e *jx.Encoder) {
 		s.EmailSubject.Encode(e)
 	}
 	{
+		e.FieldStart("tag")
+		s.Tag.Encode(e)
+	}
+	{
+		e.FieldStart("customField")
+		s.CustomField.Encode(e)
+	}
+	{
+		e.FieldStart("automation")
+		s.Automation.Encode(e)
+	}
+	{
+		e.FieldStart("broadcast")
+		s.Broadcast.Encode(e)
+	}
+	{
 		e.FieldStart("occurredAt")
 		s.OccurredAt.Encode(e)
 	}
@@ -68954,16 +69125,20 @@ func (s *SiteEventResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteEventResource = [9]string{
-	0: "id",
-	1: "contactId",
-	2: "subjectId",
-	3: "email",
-	4: "action",
-	5: "properties",
-	6: "emailSubject",
-	7: "occurredAt",
-	8: "createdAt",
+var jsonFieldsNameOfSiteEventResource = [13]string{
+	0:  "id",
+	1:  "contactId",
+	2:  "subjectId",
+	3:  "email",
+	4:  "action",
+	5:  "properties",
+	6:  "emailSubject",
+	7:  "tag",
+	8:  "customField",
+	9:  "automation",
+	10: "broadcast",
+	11: "occurredAt",
+	12: "createdAt",
 }
 
 // Decode decodes SiteEventResource from json.
@@ -69049,8 +69224,48 @@ func (s *SiteEventResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"emailSubject\"")
 			}
-		case "occurredAt":
+		case "tag":
 			requiredBitSet[0] |= 1 << 7
+			if err := func() error {
+				if err := s.Tag.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"tag\"")
+			}
+		case "customField":
+			requiredBitSet[1] |= 1 << 0
+			if err := func() error {
+				if err := s.CustomField.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"customField\"")
+			}
+		case "automation":
+			requiredBitSet[1] |= 1 << 1
+			if err := func() error {
+				if err := s.Automation.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"automation\"")
+			}
+		case "broadcast":
+			requiredBitSet[1] |= 1 << 2
+			if err := func() error {
+				if err := s.Broadcast.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"broadcast\"")
+			}
+		case "occurredAt":
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				if err := s.OccurredAt.Decode(d); err != nil {
 					return err
@@ -69060,7 +69275,7 @@ func (s *SiteEventResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"occurredAt\"")
 			}
 		case "createdAt":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -69080,7 +69295,7 @@ func (s *SiteEventResource) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b00000001,
+		0b00011111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

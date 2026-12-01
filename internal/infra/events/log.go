@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
+	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 )
 
 // The reads of the Event log (GLOSSARY): the bus owns the Events (ADR 0102), so the app and the
@@ -104,6 +105,31 @@ func ClickedMessageID(e *ent.Event) (int64, bool) {
 		return 0, false
 	}
 	return messageIDOf(e)
+}
+
+// TagNameOf is the name of the Tag a Tag change (ContactTagChange) recorded; false for any other
+// Event, whose own property of that name is the customer's, and for a change that names none.
+func TagNameOf(e *ent.Event) (string, bool) {
+	if e.Action != systemevent.ContactTagged && e.Action != systemevent.ContactUntagged {
+		return "", false
+	}
+	return textOf(e, tagProperty)
+}
+
+// FieldKeyOf is the key of the Custom field a field change (ContactFieldChanged) recorded; false
+// for any other Event, whose own property of that name is the customer's, and for a change that
+// names none.
+func FieldKeyOf(e *ent.Event) (string, bool) {
+	if e.Action != systemevent.ContactFieldChanged {
+		return "", false
+	}
+	return textOf(e, fieldKeyProperty)
+}
+
+// textOf is the Event's property key as text; false when it is absent, empty or not text.
+func textOf(e *ent.Event, key string) (string, bool) {
+	v, ok := e.Properties[key].(string)
+	return v, ok && v != ""
 }
 
 // MessageIDExpr reads the bigint Outbound message ID from an email Event's properties column.

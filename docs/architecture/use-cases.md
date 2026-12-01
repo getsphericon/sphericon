@@ -142,7 +142,9 @@ use case and handed to the collect surface) upserts the Contact through `contact
 Visitor through `visitors`, hands over its Bindings through `bindings`
 and stitches its Events through the bus, in one transaction. The Analytics reports (`analyticsreport`) and what Needs
 attention (`needsattentionreport`) serve live reads. Needs attention also compares blocked items for subscribed Webhook
-endpoints (ADR 0187). The Workspace view (`workspaceview`) reads the Workspace summary, and
+endpoints (ADR 0187). The Event log (`eventlog`) serves a page of the feed with what each row names (the
+subject of its email, its Tag, Custom field, Automation and Broadcast), read once per page from their owners.
+The Workspace view (`workspaceview`) reads the Workspace summary, and
 makes the changes of a Workspace a member answers with it, its creation and its restore included:
 a change in identity, then the read of sending.
 The consent of a Destination (`internal/domain/contacts/confirmations`,

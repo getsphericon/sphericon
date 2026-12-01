@@ -35,11 +35,44 @@ model SiteEventResource {
    */
   emailSubject: string | null;
 
+  /**
+   * The Tag a Contact was tagged or untagged with, by the name the event recorded; its id is null
+   * once the Workspace no longer has the Tag. Null for any other event.
+   */
+  tag: SiteEventReference | null;
+
+  /**
+   * The Custom field whose value changed, by its name, or by the key the event recorded with a
+   * null id once the field is no longer defined. Null for any other event.
+   */
+  customField: SiteEventReference | null;
+
+  /**
+   * The Automation the event is about (an Enrollment's, or the one whose message it is about),
+   * while the Workspace has it, archived or not; null otherwise.
+   */
+  automation: SiteEventReference | null;
+
+  /**
+   * The Broadcast whose message the event is about, while the Workspace has it, archived or not;
+   * null otherwise.
+   */
+  broadcast: SiteEventReference | null;
+
   /** When the event happened: the time the source gave, or when it was published if it gave none */
   occurredAt: Timestamp;
 
   /** When the event was recorded */
   createdAt: Timestamp;
+}
+
+/** A record an event names, as the Workspace has it now */
+model SiteEventReference {
+  /** The record's id; null once the Workspace no longer has it */
+  id: EntityId | null;
+
+  /** Its name */
+  name: string;
 }
 
 /** Daily counts on the Contact's activity timeline, in Workspace report days. */

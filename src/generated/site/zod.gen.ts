@@ -2771,6 +2771,14 @@ export const zSiteEventPropertyKeysResult = z.object({
 });
 
 /**
+ * A record an event names, as the Workspace has it now
+ */
+export const zSiteEventReference = z.object({
+  id: zEntityId.nullable(),
+  name: z.string()
+});
+
+/**
  * Request a password-reset link (always accepted; no account enumeration)
  */
 export const zSiteForgotPasswordInput = z.strictObject({
@@ -5390,6 +5398,10 @@ export const zSiteEventResource = z.object({
   action: z.string(),
   properties: zJsonObject.nullable(),
   emailSubject: z.string().nullable(),
+  tag: zSiteEventReference.nullable(),
+  customField: zSiteEventReference.nullable(),
+  automation: zSiteEventReference.nullable(),
+  broadcast: zSiteEventReference.nullable(),
   occurredAt: zTimestamp,
   createdAt: zTimestamp
 });

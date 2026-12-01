@@ -9317,6 +9317,20 @@ export type SiteEventPropertyKeysResult = {
 };
 
 /**
+ * A record an event names, as the Workspace has it now
+ */
+export type SiteEventReference = {
+  /**
+   * The record's id; null once the Workspace no longer has it
+   */
+  id: EntityId | null;
+  /**
+   * Its name
+   */
+  name: string;
+};
+
+/**
  * A tracked event shown in the activity feed
  */
 export type SiteEventResource = {
@@ -9349,6 +9363,26 @@ export type SiteEventResource = {
    * an event that is about no email, or whose email kept no subject (erased with the Contact)
    */
   emailSubject: string | null;
+  /**
+   * The Tag a Contact was tagged or untagged with, by the name the event recorded; its id is null
+   * once the Workspace no longer has the Tag. Null for any other event.
+   */
+  tag: SiteEventReference | null;
+  /**
+   * The Custom field whose value changed, by its name, or by the key the event recorded with a
+   * null id once the field is no longer defined. Null for any other event.
+   */
+  customField: SiteEventReference | null;
+  /**
+   * The Automation the event is about (an Enrollment's, or the one whose message it is about),
+   * while the Workspace has it, archived or not; null otherwise.
+   */
+  automation: SiteEventReference | null;
+  /**
+   * The Broadcast whose message the event is about, while the Workspace has it, archived or not;
+   * null otherwise.
+   */
+  broadcast: SiteEventReference | null;
   /**
    * When the event happened: the time the source gave, or when it was published if it gave none
    */

@@ -133,6 +133,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/confirmationemailsaving"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
+	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	"github.com/getsphericon/sphericon/internal/usecase/eventretention"
 	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/messageretention"
@@ -1190,6 +1191,12 @@ var usecasePackage = do.Package(
 			RemovalCheck: do.MustInvoke[*removalcheck.Module](i), Confirmations: do.MustInvoke[*confirmations.Module](i),
 		}, do.MustInvoke[Clock](i)), nil
 	}),
+	do.Lazy(func(i do.Injector) (*eventlog.UseCase, error) {
+		return eventlog.New(eventlog.Modules{
+			Outbound: do.MustInvoke[*outboundmessages.Module](i), Tags: do.MustInvoke[*tags.Module](i), Contacts: do.MustInvoke[*contacts.Module](i),
+			Automations: do.MustInvoke[*automations.Module](i), Broadcasts: do.MustInvoke[*broadcasts.Module](i),
+		}), nil
+	}),
 	do.Lazy(func(i do.Injector) (*analyticsreport.UseCase, error) {
 		return analyticsreport.New(do.MustInvoke[*linkclick.Module](i), do.MustInvoke[*reputation.Module](i), do.MustInvoke[*mailboxproviders.Split](i), do.MustInvoke[Clock](i), do.MustInvoke[*config.Config](i).EventsRetention), nil
 	}),
@@ -1426,6 +1433,7 @@ func siteDeps(i do.Injector) (*apisite.Deps, error) {
 		UserDeletion:    do.MustInvoke[*userdeletion.UseCase](i),
 		Passkeys:        do.MustInvoke[*passkeys.Module](i),
 		Analytics:       do.MustInvoke[*analyticsreport.UseCase](i),
+		EventLog:        do.MustInvoke[*eventlog.UseCase](i),
 		Signin:          do.MustInvoke[*signinprovider.Providers](i),
 		Migrations:      do.MustInvoke[apisite.Migrations](i),
 	}, nil

@@ -547,6 +547,24 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Broadca
 	return b, err
 }
 
+// ByIDs returns the Workspace's Broadcasts of the ids, archived or not, keyed by id, each with its
+// id and name only: an id the Workspace has no Broadcast of is not a key.
+func (m *Module) ByIDs(ctx context.Context, s *ent.Scoped, ids []int64) (map[int64]*ent.Broadcast, error) {
+	byID := map[int64]*ent.Broadcast{}
+	if len(ids) == 0 {
+		return byID, nil
+	}
+	found, err := s.Broadcast().QueryWithArchived().Where(broadcast.IDIn(ids...)).
+		Select(broadcast.FieldID, broadcast.FieldName).All(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("look up broadcasts: %w", err)
+	}
+	for _, b := range found {
+		byID[b.ID] = b
+	}
+	return byID, nil
+}
+
 // SendTest sends the Broadcast id of the Workspace to the one address an author names, with sample
 // merge data, to preview it (outboundmessages.Module.SendBroadcastTest): no recipient rows, no
 // tracking, never the audience. The scope's actor is who asks; ErrNotFound for an unknown id.
