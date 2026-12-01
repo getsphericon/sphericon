@@ -39,14 +39,11 @@ func readingOf(ctx context.Context, s *ent.Scoped, header []string, mapping csvi
 	if err != nil {
 		return reading{}, err
 	}
-	keys := lo.FilterMap(mapping.Columns, func(c csvimport.Column, _ int) (string, bool) {
-		return c.Key, c.Kind == csvimport.KindCustomField
-	})
-	defined, err := s.CustomField().Query().Where(customfield.KeyIn(keys...)).All(ctx)
+	defined, err := customFieldTypes(ctx, s, mapping.Columns)
 	if err != nil {
 		return reading{}, err
 	}
-	fields := withNewFields(lo.SliceToMap(defined, func(f *ent.CustomField) (string, customfield.Type) { return f.Key, f.Type }), mapping)
+	fields := withNewFields(defined, mapping)
 	return reading{mapping: mapping, header: header, fields: fields, zone: zone}, nil
 }
 

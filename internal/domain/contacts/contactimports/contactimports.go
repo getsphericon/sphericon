@@ -82,10 +82,7 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (View, error)
 // load reads the import id of the Workspace, ErrNotFound when it has none.
 func load(ctx context.Context, s *ent.Scoped, id int64) (*ent.ContactImport, error) {
 	imp, err := s.ContactImport().Get(ctx, id)
-	if ent.IsNotFound(err) {
-		return nil, ErrNotFound
-	}
-	return imp, err
+	return imp, db.NotFoundAs(err, ErrNotFound)
 }
 
 // view is the View of imp: its saved mapping or the proposal, and its report's rows.

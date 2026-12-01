@@ -8,10 +8,13 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/csvimport"
@@ -39,12 +42,9 @@ var (
 	ErrTimeOf = validation.RefuseField(fieldname.Of, "contactimports: a time column times one refusal, consent or tracking column", i18n.ErrorsContactImportTimeOf)
 )
 
-// refusalChannels are the Channels a refusal column may name, consentChannels a consent or
-// tracking column's.
-var (
-	refusalChannels = []channels.Channel{channels.Email, channels.SMS, channels.Telegram}
-	consentChannels = []channels.Channel{channels.Email, channels.SMS}
-)
+// consentChannels are the Channels a consent or tracking column may name; a refusal column may name
+// any Channel.
+var consentChannels = []channels.Channel{channels.Email, channels.SMS}
 
 // checkedFactColumn is a refusal, consent, tracking or time column as a mapping keeps it, its
 // values trimmed, or its refusal. Its pairing with other columns is pairs's.
@@ -82,7 +82,7 @@ func checkedFactColumn(col *csvimport.Column) (csvimport.Column, error) {
 // an Unsubscribe (of `broadcasts` off SMS only) or a Suppression.
 func checkedRefusal(in csvimport.Fact) (csvimport.Fact, error) {
 	channel := in.Channel
-	if !lo.Contains(refusalChannels, channel) {
+	if !channel.Valid() {
 		return in, ErrUnknownTarget
 	}
 	if err := validation.Items(fieldname.Values, len(in.Refusals), bounds.ContactImportRefusalValuesMinItems, bounds.ContactImportRefusalValuesMaxItems); err != nil {
@@ -96,10 +96,8 @@ func checkedRefusal(in csvimport.Fact) (csvimport.Fact, error) {
 		}
 		switch v.Refusal {
 		case csvimport.RefusalBroadcasts:
-			switch channel {
-			case channels.SMS:
+			if !channelstop.AcceptsHand(channel, eligibility.SourceBroadcasts, events.UnsubscribedByImported) {
 				return in, ErrBroadcastsNotOnSMS
-			case channels.Email, channels.Telegram:
 			}
 		case csvimport.RefusalEverything, csvimport.RefusalSuppression:
 		default:

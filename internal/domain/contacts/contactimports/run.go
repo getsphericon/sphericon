@@ -292,13 +292,9 @@ func (m *Module) gate(ctx context.Context, s *ent.Scoped, id int64) (batchRun, b
 	if err != nil || imp.State != contactimport.StateRunning {
 		return batchRun{}, true, err
 	}
-	ms, err := m.membership(ctx, s, imp)
+	ms, member, err := m.membership(ctx, s, imp)
 	if err != nil {
 		return batchRun{}, true, err
-	}
-	var member *ent.Scoped
-	if ms != nil {
-		member = m.members.ScopeOf(ms)
 	}
 	if ms == nil || imp.CancelRequestedAt != nil || !memberships.Allows(ms.Role, memberships.PermContactsImport) {
 		return batchRun{}, true, m.end(ctx, s, imp, triggerCancel, member)
@@ -313,28 +309,27 @@ func (m *Module) fail(ctx context.Context, s *ent.Scoped, id int64) error {
 	if err != nil || imp.State != contactimport.StateRunning {
 		return err
 	}
-	ms, err := m.membership(ctx, s, imp)
+	_, member, err := m.membership(ctx, s, imp)
 	if err != nil {
 		return err
-	}
-	var member *ent.Scoped
-	if ms != nil {
-		member = m.members.ScopeOf(ms)
 	}
 	return m.end(ctx, s, imp, triggerFail, member)
 }
 
-// membership is the Membership of the Member who runs imp, with its User; nil once the Member left
-// the Workspace.
-func (m *Module) membership(ctx context.Context, s *ent.Scoped, imp *ent.ContactImport) (*ent.Membership, error) {
+// membership is the Membership of the Member who runs imp, with its User, and the Member's scope;
+// both nil once the Member left the Workspace.
+func (m *Module) membership(ctx context.Context, s *ent.Scoped, imp *ent.ContactImport) (*ent.Membership, *ent.Scoped, error) {
 	if imp.MembershipID == nil {
-		return nil, nil
+		return nil, nil, nil
 	}
 	ms, err := s.Membership().Query().Where(membership.ID(*imp.MembershipID)).WithUser().Only(ctx)
 	if ent.IsNotFound(err) {
-		return nil, nil
+		return nil, nil, nil
 	}
-	return ms, err
+	if err != nil {
+		return nil, nil, err
+	}
+	return ms, m.members.ScopeOf(ms), nil
 }
 
 // end moves the running imp by t, stamping its end and its report's expiry, and deletes its

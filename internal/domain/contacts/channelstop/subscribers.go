@@ -40,13 +40,8 @@ func (m *Module) react(ctx context.Context, s *ent.Scoped, _ events.Publisher, e
 		if err != nil || applied {
 			return err
 		}
-		contactIDs, err := contactsOf(ctx, s, e.Destination)
-		if err != nil {
-			return err
-		}
-		return m.publishSuperseded(ctx, s, contactIDs, &events.ConsentSuperseded{
-			Channel: string(channels.Telegram), Observation: events.ObservationStart, IntegrationID: e.IntegrationID,
-			DedupID: e.DedupID, ObservedAt: env.OccurredAt,
+		return m.superseded.Publish(ctx, s, consentstamps.Everything(channels.Telegram, e.Destination), events.ConsentSuperseded{
+			Observation: events.ObservationStart, IntegrationID: e.IntegrationID, DedupID: e.DedupID, ObservedAt: env.OccurredAt,
 		})
 	case *events.TelegramStopObserved:
 		return m.StopTelegram(ctx, s, TelegramStop{
@@ -59,7 +54,7 @@ func (m *Module) react(ctx context.Context, s *ent.Scoped, _ events.Publisher, e
 		if err != nil || applied {
 			return err
 		}
-		return m.publishSMSSuperseded(ctx, s, e.Phone, &events.ConsentSuperseded{
+		return m.superseded.Publish(ctx, s, consentstamps.Everything(channels.SMS, e.Phone), events.ConsentSuperseded{
 			Observation: events.ObservationStart, DedupID: e.DedupID, ObservedAt: env.OccurredAt,
 		})
 	case *events.SmsStopObserved:
@@ -72,7 +67,7 @@ func (m *Module) react(ctx context.Context, s *ent.Scoped, _ events.Publisher, e
 			return err
 		}
 		if change.Superseded {
-			return m.publishSMSSuperseded(ctx, s, number, &events.ConsentSuperseded{
+			return m.superseded.Publish(ctx, s, consentstamps.Everything(channels.SMS, number), events.ConsentSuperseded{
 				Observation: events.ObservationStop, Via: e.Via, DedupID: e.DedupID, ObservedAt: env.OccurredAt,
 			})
 		}

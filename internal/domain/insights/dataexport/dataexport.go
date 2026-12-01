@@ -30,9 +30,10 @@ import (
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/destkey"
 	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-	"github.com/getsphericon/sphericon/internal/kernel/phone"
 	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -145,7 +146,7 @@ func export(ctx context.Context, s *ent.Scoped, m Mapper, sw *streamWriter, c *e
 		destinations = append(destinations, emailcase.Of(*c.Email))
 	}
 	if c.Phone != nil {
-		destinations = append(destinations, *c.Phone, phone.Hash(*c.Phone))
+		destinations = append(destinations, destkey.Keys(channels.SMS, *c.Phone)...)
 	}
 	visitorIDs := lo.Map(visitors, func(v *ent.Visitor, _ int) string { return v.VisitorID })
 

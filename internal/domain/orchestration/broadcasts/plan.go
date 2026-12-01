@@ -286,8 +286,11 @@ func (a audiences) matching(ctx context.Context, s *ent.Scoped, ch channels.Chan
 		return audience, nil
 	}
 	pred, err := a.conditions.Compile(ctx, s, *cond)
-	if err != nil {
+	if errors.Is(err, condition.ErrInvalid) {
 		return nil, fmt.Errorf("%w: condition: %w", ErrNoAudience, err)
+	}
+	if err != nil {
+		return nil, err
 	}
 	return audience.Where(pred), nil
 }

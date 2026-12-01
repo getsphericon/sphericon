@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -32,15 +31,18 @@ type Module struct {
 	unsubs *unsubscribes.Module
 	// stamps orders the consent observations of a Destination (ADR 0154), and locks holds the
 	// Contact a Confirmation names.
-	stamps *consentstamps.Module
-	locks  *contactlock.Module
-	now    func() time.Time
+	stamps     *consentstamps.Module
+	superseded *consentstamps.Superseded
+	locks      *contactlock.Module
+	now        func() time.Time
 }
 
 // New builds the confirmations module over the bus whose transactions its operations join, the
 // opt-outs and the Instance clock, which dates a consent given now.
 func New(bus *events.Bus, unsubs *unsubscribes.Module, now func() time.Time) *Module {
-	return &Module{bus: bus, unsubs: unsubs, stamps: consentstamps.New(), locks: contactlock.New(), now: now}
+	return &Module{
+		bus: bus, unsubs: unsubs, stamps: consentstamps.New(), superseded: consentstamps.NewSuperseded(bus), locks: contactlock.New(), now: now,
+	}
 }
 
 // strength ranks how a Confirmation was obtained, the strongest highest (ADR 0077): the person
@@ -90,11 +92,6 @@ type grant struct {
 // changes nothing (ADR 0154).
 var ErrSuperseded = validation.Conflict("consent: withdrawn after this confirmation was given", i18n.ErrorsConsentSuperseded)
 
-// stampKey is the consent state a Confirmation of destination on channel sets.
-func stampKey(channel channels.Channel, destination string) consentstamps.Key {
-	return consentstamps.Key{Channel: channel, Destination: destination, Source: eligibility.SourceEverything}
-}
-
 // The unique constraint of the Confirmation's table (ADR 0106): one Confirmation
 // per (Channel, Destination), which recordIn writes ON CONFLICT DO NOTHING.
 var _ = db.Declare(
@@ -110,7 +107,7 @@ var _ = db.Declare(
 // withdrew it later) records nothing either, and is ErrSuperseded when no Confirmation stands (ADR
 // 0154): provenance is checked first, then time.
 func (m *Module) recordIn(ctx context.Context, s *ent.Scoped, g grant) (*ent.Confirmation, bool, error) {
-	key := stampKey(g.channel, g.destination)
+	key := consentstamps.Everything(g.channel, g.destination)
 	if _, err := m.stamps.Hold(ctx, s, key); err != nil {
 		return nil, false, err
 	}
@@ -236,7 +233,7 @@ type WithdrawInput struct {
 // nothing (ADR 0154). Run it inside the transaction s is bound to.
 func (m *Module) Withdraw(ctx context.Context, s *ent.Scoped, in WithdrawInput) error {
 	admitted, err := m.stamps.Admit(ctx, s, consentstamps.Observation{
-		Key: stampKey(in.Channel, in.Destination), Fact: consentstamps.Confirmation, Occurred: in.At, Refusal: true,
+		Key: consentstamps.Everything(in.Channel, in.Destination), Fact: consentstamps.Confirmation, Occurred: in.At, Refusal: true,
 	})
 	if err != nil || !admitted {
 		return err

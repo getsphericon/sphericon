@@ -13,7 +13,6 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
@@ -37,6 +36,7 @@ type UseCase struct {
 	automations *automations.Module
 	unsubs      *unsubscribes.Module
 	stops       *channelstop.Module
+	superseded  *consentstamps.Superseded
 	now         func() time.Time
 }
 
@@ -48,7 +48,9 @@ type UseCase struct {
 func New(bus *events.Bus, out *outboundmessages.Module, enrollments *automations.Module, unsubs *unsubscribes.Module,
 	stops *channelstop.Module, now func() time.Time,
 ) *UseCase {
-	return &UseCase{bus: bus, out: out, automations: enrollments, unsubs: unsubs, stops: stops, now: now}
+	return &UseCase{
+		bus: bus, out: out, automations: enrollments, unsubs: unsubs, stops: stops, superseded: consentstamps.NewSuperseded(bus), now: now,
+	}
 }
 
 // RecordLink writes a per-(channel, destination, sending source) opt-out
@@ -139,7 +141,9 @@ func (u *UseCase) stopTelegram(ctx context.Context, sc *ent.Scoped, pub events.P
 		return err
 	}
 	if change.Superseded {
-		return publishSuperseded(ctx, sc, pub, target, st)
+		return u.superseded.Publish(ctx, sc, consentstamps.Everything(channels.Telegram, target.Destination), events.ConsentSuperseded{
+			Observation: events.ObservationStop, Via: st.via, ObservedAt: st.at,
+		})
 	}
 	if change.ID == 0 {
 		return nil
@@ -184,26 +188,6 @@ func publishTelegramUnsubscribed(ctx context.Context, sc *ent.Scoped, pub events
 		WorkspaceID: target.WorkspaceID, ContactID: c.ID, Email: lo.FromPtr(c.Email), Via: events.UnsubscribedByLink,
 		BroadcastID: target.BroadcastID, AutomationID: automationID,
 		DedupID: fmt.Sprintf("opt-out:%d", optOutID),
-	})
-}
-
-// publishSuperseded records an opt-out older than the opt-out state of its destination (a later
-// return stands, ADR 0154) as contact.consent_superseded for the Contact the link was issued to:
-// it changed nothing. A link with no Contact, or one whose Contact is gone, has nobody to name.
-func publishSuperseded(ctx context.Context, sc *ent.Scoped, pub events.Publisher, target linktarget.Unsubscribe, st stop) error {
-	if target.ContactID == 0 {
-		return nil
-	}
-	c, err := contactlock.New().Reference(ctx, sc, contact.ID(target.ContactID))
-	if ent.IsNotFound(err) {
-		return nil
-	}
-	if err != nil {
-		return err
-	}
-	return pub.Publish(ctx, &events.ConsentSuperseded{
-		WorkspaceID: target.WorkspaceID, ContactID: c.ID, Email: lo.FromPtr(c.Email), Channel: string(target.Channel),
-		Observation: events.ObservationStop, Via: st.via, ObservedAt: st.at,
 	})
 }
 

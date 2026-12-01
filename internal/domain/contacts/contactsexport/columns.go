@@ -172,24 +172,11 @@ func (l layout) row(c *ent.Contact, states eligibility.ContactStates) []string {
 	return lo.Map(l.cells, func(cl cell, _ int) string { return cl.value(c, states) })
 }
 
-// stateOn is a Contact's state on the Channel.
-func stateOn(states eligibility.ContactStates, ch channels.Channel) eligibility.ChannelState {
-	switch ch {
-	case channels.Email:
-		return states.Email
-	case channels.SMS:
-		return states.SMS
-	case channels.Telegram:
-		return states.Telegram
-	}
-	return eligibility.ChannelState{}
-}
-
 // channelCells are the six columns of a Channel's state.
 func channelCells(ch channels.Channel) []cell {
 	part := func(name string, value func(st eligibility.ChannelState) string) cell {
 		return cell{header: ChannelHeader(ch, name), value: func(_ *ent.Contact, states eligibility.ContactStates) string {
-			return value(stateOn(states, ch))
+			return value(states.On(ch))
 		}}
 	}
 	return []cell{

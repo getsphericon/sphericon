@@ -46,8 +46,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/destkey"
 	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
-	"github.com/getsphericon/sphericon/internal/kernel/phone"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 )
 
@@ -434,16 +434,10 @@ func match(r ref, st store, channel channels.Channel, extra ...string) *sql.Sele
 		// raw sql: the right side is a column of the outer query (or a bound value) rendered at build
 		// time, a correlation ent predicates cannot name.
 		sql.P(func(b *sql.Builder) { b.WriteString(sub.C(st.workspace)).WriteString(" = "); r.workspace(b) }),
-		// raw sql: the same correlation, on the destination.
-		sql.P(func(b *sql.Builder) { b.WriteString(sub.C(st.destination)).WriteString(" = "); r.destination(b) }),
+		// The same correlation, on the destination: on sms by the number or, once its Contact was
+		// erased, by its hash, so an erased person's refusal holds when the number comes back.
+		destkey.Match(channel, func() string { return sub.C(st.destination) }, r.destination),
 		sql.EQ(sub.C(st.channel), string(channel)),
-	}
-	switch channel {
-	case channels.SMS:
-		// On sms a row is keyed by the number or, once its Contact was erased, by the number's hash,
-		// so an erased person's refusal holds when the number comes back.
-		conds[1] = phone.KeyedBy(func() string { return sub.C(st.destination) }, r.destination)
-	case channels.Email, channels.Telegram: // Match the stored destination directly.
 	}
 	for _, col := range st.liveWhenNull {
 		conds = append(conds, sql.IsNull(sub.C(col)))

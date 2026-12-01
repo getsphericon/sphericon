@@ -11,9 +11,9 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/binding"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
@@ -52,8 +52,8 @@ type TelegramStop struct {
 
 // StopTelegram records the opt-out of the user (its Source, `everything` by default, on Channel
 // `telegram` for the Destination) and telegram.unsubscribed for every Contact the Destination is
-// Bound to, on any bot or through a Visitor. A Destination nobody is Bound to still gets the
-// opt-out, and nothing else. It is idempotent: a user already opted out changes nothing and
+// Bound to by its own Bindings, on any bot (ADR 0171). A Destination nobody is Bound to still gets
+// the opt-out, and nothing else. It is idempotent: a user already opted out changes nothing and
 // records no second event. A stop older than the user's opt-out state (a return of theirs
 // occurred later) changes nothing and is recorded as contact.consent_superseded (ADR 0154). Run it
 // inside the bus transaction s is bound to.
@@ -79,9 +79,8 @@ func (m *Module) StopTelegram(ctx context.Context, s *ent.Scoped, st TelegramSto
 		return err
 	}
 	if change.Superseded {
-		return m.publishSuperseded(ctx, s, contactIDs, &events.ConsentSuperseded{
-			Channel: string(channels.Telegram), Observation: events.ObservationStop, Via: st.Via,
-			IntegrationID: st.IntegrationID, DedupID: st.DedupKey, ObservedAt: st.At,
+		return m.superseded.Publish(ctx, s, consentstamps.Everything(channels.Telegram, st.Destination), events.ConsentSuperseded{
+			Observation: events.ObservationStop, Via: st.Via, IntegrationID: st.IntegrationID, DedupID: st.DedupKey, ObservedAt: st.At,
 		})
 	}
 	if change.ID == 0 {
@@ -116,26 +115,13 @@ func (m *Module) StopTelegram(ctx context.Context, s *ent.Scoped, st TelegramSto
 	return nil
 }
 
-// contactsOf are the Contacts a Telegram Destination is Bound to on any bot of the Workspace, its
-// own or through a Visitor, in the order the Bindings were made.
+// contactsOf are the Contacts a Telegram Destination is Bound to on any bot of the Workspace by
+// their own Bindings, in the order the Bindings were made; a Visitor's Binding reaches no Contact
+// (ADR 0171).
 func contactsOf(ctx context.Context, s *ent.Scoped, destination string) ([]int64, error) {
-	rows, err := s.Binding().Query().
-		Where(binding.Destination(destination)).
-		WithVisitor().
-		Order(binding.ByBoundAt(), binding.ByID()).
-		All(ctx)
+	ids, err := bindings.NewReads().TelegramUserContacts(ctx, s, destination)
 	if err != nil {
 		return nil, fmt.Errorf("list bindings: %w", err)
-	}
-	var ids []int64
-	for _, b := range rows {
-		id := lo.FromPtr(b.ContactID)
-		if id == 0 && b.Edges.Visitor != nil {
-			id = lo.FromPtr(b.Edges.Visitor.ContactID)
-		}
-		if id != 0 && !slices.Contains(ids, id) {
-			ids = append(ids, id)
-		}
 	}
 	return ids, nil
 }
@@ -156,8 +142,7 @@ func (m *Module) TelegramUnsubscribe(ctx context.Context, s *ent.Scoped, in Hand
 	if err != nil {
 		return nil, err
 	}
-	imported := in.Via == events.UnsubscribedByImported && in.Source == eligibility.SourceBroadcasts
-	if in.Source != eligibility.SourceEverything && !imported {
+	if !AcceptsHand(channels.Telegram, in.Source, in.Via) {
 		return nil, ErrTelegramSource
 	}
 	at := in.At

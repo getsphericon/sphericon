@@ -11,6 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/internal/kernel/csvimport"
+	"github.com/getsphericon/sphericon/internal/kernel/localcalendar"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -111,8 +112,7 @@ func ReadDate(cell string, f csvimport.DateFormat, loc *time.Location) (time.Tim
 	if !dated {
 		t = t.In(loc)
 	}
-	year, month, day := t.Date()
-	return time.Date(year, month, day, 0, 0, 0, 0, time.UTC), ""
+	return localcalendar.DateOf(t).Midnight(), ""
 }
 
 // ReadMoment is when a consent fact occurred, written in format f (ADR 0154): a date and time

@@ -124,11 +124,11 @@ func (m *Module) checkWaits(ctx context.Context, s *ent.Scoped, steps automation
 			return refuse(st, fmt.Sprintf("a condition has at most %d groups and tests, this one has %d", rules.MaxConditionNodes, size))
 		}
 		err := m.conditions.CheckWaitForEvent(ctx, s, *cond)
-		if errors.Is(err, condition.ErrStorage) {
-			return err
+		if errors.Is(err, condition.ErrInvalid) {
+			return refuse(st, "the condition: "+err.Error())
 		}
 		if err != nil {
-			return refuse(st, "the condition: "+err.Error())
+			return err
 		}
 		unknown, err := m.senders.Unknown(ctx, s, condition.NamedSenders(cond.Group))
 		if err != nil {
@@ -244,9 +244,9 @@ func anyMatcher(matchers []eventmatcher.Matcher) (predicate.Event, error) {
 // conditionHolds reports whether the Wait for event's Condition, if any, holds for the
 // Enrollment's Contact now, its property tests reading the Event the Enrollment began with and the
 // copies of the Events its earlier Wait for event Steps of index arrived on (ADR 0136): false and
-// unknown are no match (ADR 0124). A failure to read is condition.ErrStorage; any other error is a
-// Condition that no longer compiles (a Custom field it tests was retyped since), which fails the
-// Enrollment, as a Branch's does.
+// unknown are no match (ADR 0124). A Condition that no longer compiles (a Custom field it tests was
+// retyped since) is condition.ErrInvalid, which fails the Enrollment, as a Branch's does; any other
+// error is a failure to read.
 func (m *StepExecution) conditionHolds(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, index *automationstep.Index, w automationstep.WaitForEvent) (bool, error) {
 	cond := w.Condition()
 	if cond == nil {
@@ -254,7 +254,7 @@ func (m *StepExecution) conditionHolds(ctx context.Context, s *ent.Scoped, run *
 	}
 	kept, err := keptFor(ctx, s, run.ID, index, cond.Group)
 	if err != nil {
-		return false, fmt.Errorf("%w: read the kept events: %w", condition.ErrStorage, err)
+		return false, fmt.Errorf("read the kept events: %w", err)
 	}
 	return m.conditions.Holds(ctx, s, condition.WaitForEventInput{ContactID: run.ContactID, Condition: *cond, Properties: run.EventProperties, Awaited: kept.awaited})
 }
@@ -371,11 +371,11 @@ func (m *StepExecution) timeout(ctx context.Context, s *ent.Scoped, run *ent.Aut
 	taken := pathTaken{id: w.TimedOut.ID}
 	if arrival != nil {
 		holds, err := m.conditionHolds(ctx, s, run, at.index, w)
-		if errors.Is(err, condition.ErrStorage) {
-			return err
+		if errors.Is(err, condition.ErrInvalid) {
+			return m.fail(ctx, s, run.ID, fmt.Errorf("wait for event step %s: %w", at.step, err))
 		}
 		if err != nil {
-			return m.fail(ctx, s, run.ID, fmt.Errorf("wait for event step %s: %w", at.step, err))
+			return err
 		}
 		if holds {
 			taken = pathTaken{id: w.Arrived.ID, kept: keptOf(arrival)}
@@ -436,15 +436,15 @@ func (m *StepExecution) wake(ctx context.Context, s *ent.Scoped, contactID int64
 			continue
 		}
 		holds, err := m.conditionHolds(ctx, s, run, index, w)
-		if errors.Is(err, condition.ErrStorage) {
-			return fmt.Errorf("wake enrollment %d: %w", run.ID, err)
-		}
-		if err != nil {
+		if errors.Is(err, condition.ErrInvalid) {
 			// The Enrollment fails, as at a Branch; the Event goes on to wake and enroll the others.
 			if err := quiet(m.failIn(ctx, s, run.ID, failure{})); err != nil {
 				return err
 			}
 			continue
+		}
+		if err != nil {
+			return fmt.Errorf("wake enrollment %d: %w", run.ID, err)
 		}
 		if !holds {
 			if err := decline(ctx, s, run.ID, st.ID, arrival.ID); err != nil {

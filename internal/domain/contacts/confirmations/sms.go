@@ -16,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
@@ -157,24 +156,9 @@ func (m *Module) ImportIn(ctx context.Context, s *ent.Scoped, in ImportInput) er
 	if !errors.Is(err, ErrSuperseded) {
 		return err
 	}
-	holder, err := holderOf(ctx, s, in.Channel, destination)
-	if err != nil || holder == 0 {
-		return err
-	}
-	superseded := &events.ConsentSuperseded{
-		WorkspaceID: s.WorkspaceID(), ContactID: holder, Channel: string(in.Channel),
-		Observation: events.ObservationStart, Provenance: string(confirmation.ProvenanceImported),
-		ObservedAt: m.occurred(in.Evidence),
-	}
-	switch in.Channel {
-	case channels.Email:
-		superseded.Email = destination
-	case channels.SMS:
-		superseded.Phone = destination
-	case channels.Telegram:
-		// confirmable refused it.
-	}
-	return m.bus.PublishIn(ctx, s, superseded)
+	return m.superseded.Publish(ctx, s, consentstamps.Everything(in.Channel, destination), events.ConsentSuperseded{
+		Observation: events.ObservationStart, Provenance: string(confirmation.ProvenanceImported), ObservedAt: m.occurred(in.Evidence),
+	})
 }
 
 // missingDestination is the refusal of consent for a Destination a Contact lacks on channel.
@@ -286,7 +270,7 @@ func (m *Module) ReadContactSMS(ctx context.Context, s *ent.Scoped, contactID in
 	}
 	// Every SMS opt-out is recorded with its way (unsubscribes' AddSMS), and when it occurred by
 	// its stamp (ADR 0154): an imported one at the time the import states, not when it was written.
-	stamped, err := m.stamps.Stamped(ctx, s, consentstamps.Key{Channel: channels.SMS, Destination: *c.Phone, Source: eligibility.SourceEverything}, consentstamps.OptOut)
+	stamped, err := m.stamps.Stamped(ctx, s, consentstamps.Everything(channels.SMS, *c.Phone), consentstamps.OptOut)
 	if err != nil {
 		return ContactSMS{}, err
 	}
@@ -313,14 +297,17 @@ func (m *Module) ConfirmContactSMS(ctx context.Context, s *ent.Scoped, contactID
 
 // ContactPhone is the phone of a Contact, ErrNoPhone when it has none.
 func (m *Module) ContactPhone(ctx context.Context, s *ent.Scoped, contactID int64) (string, error) {
-	read, err := m.ReadContactSMS(ctx, s, contactID)
-	if err != nil {
-		return "", err
+	c, err := s.Contact().Get(ctx, contactID)
+	if ent.IsNotFound(err) {
+		return "", ErrContactNotFound
 	}
-	if read.Phone == nil {
+	if err != nil {
+		return "", fmt.Errorf("read contact: %w", err)
+	}
+	if c.Phone == nil {
 		return "", ErrNoPhone
 	}
-	return *read.Phone, nil
+	return *c.Phone, nil
 }
 
 // checked is the evidence trimmed, refused when a part is empty.

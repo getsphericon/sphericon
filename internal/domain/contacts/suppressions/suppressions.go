@@ -141,11 +141,7 @@ func add(ctx context.Context, s *ent.Scoped, e Entry) (bool, error) {
 			entsuppression.FieldWorkspaceID, entsuppression.FieldChannel, entsuppression.FieldDestination).
 		DoNothing().
 		Exec(ctx)
-	added, err := db.Inserted(err)
-	if err != nil {
-		return false, err
-	}
-	return added, nil
+	return db.Inserted(err)
 }
 
 // AddManual is Add with the manual reason (an Owner's or an API caller's request), and
@@ -213,11 +209,8 @@ func query(s *ent.Scoped, lifted bool) *ent.SuppressionQuery {
 // stamped with the module's clock.
 func (m *Module) Remove(ctx context.Context, s *ent.Scoped, id int64) error {
 	row, err := s.Suppression().Query().Where(entsuppression.ID(id), entsuppression.LiftedAtIsNil()).Only(ctx)
-	if ent.IsNotFound(err) {
-		return ErrNotFound
-	}
 	if err != nil {
-		return err
+		return db.NotFoundAs(err, ErrNotFound)
 	}
 	switch row.Channel {
 	case channels.Email:

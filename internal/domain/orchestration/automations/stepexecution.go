@@ -386,11 +386,11 @@ func (m *StepExecution) branch(ctx context.Context, s *ent.Scoped, run *ent.Auto
 	truths, err := m.conditions.Outcomes(ctx, s, condition.OutcomesInput{
 		ContactID: run.ContactID, Conditions: conds, Properties: run.EventProperties, Awaited: kept.awaited, HTTP: kept.http, Messages: messages,
 	})
-	if errors.Is(err, condition.ErrStorage) {
-		return err
+	if errors.Is(err, condition.ErrInvalid) {
+		return m.fail(ctx, s, run.ID, fmt.Errorf("branch step %s: %w", at.step, err))
 	}
 	if err != nil {
-		return m.fail(ctx, s, run.ID, fmt.Errorf("branch step %s: %w", at.step, err))
+		return err
 	}
 	return m.advance(ctx, s, run.ID, at, stepMove{path: chosen(b, truths)})
 }

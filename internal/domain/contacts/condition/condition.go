@@ -113,6 +113,12 @@ func New(now func() time.Time) *Module { return &Module{now: now} }
 // Condition is never a silent "nobody". A relative date (in the last N days) counts back from the
 // Instance clock's time.
 func (m *Module) Compile(ctx context.Context, s *ent.Scoped, g conditiontree.Segment) (predicate.Contact, error) {
+	v, err := m.compileSegment(ctx, s, g)
+	return v, invalid(err)
+}
+
+// compileSegment is Compile, its refusals not yet marked ErrInvalid.
+func (m *Module) compileSegment(ctx context.Context, s *ent.Scoped, g conditiontree.Segment) (predicate.Contact, error) {
 	tree, err := decode(g.Group, segmentPlace)
 	if err != nil {
 		return nil, err
@@ -127,14 +133,17 @@ func (m *Module) Compile(ctx context.Context, s *ent.Scoped, g conditiontree.Seg
 // value of another type, makes the leaf false. Any key is valid, so props may be nil to only
 // validate.
 func (m *Module) RulePredicate(ctx context.Context, s *ent.Scoped, g conditiontree.Rule, props map[string]any) (predicate.Contact, error) {
+	v, err := m.rulePredicate(ctx, s, g, props)
+	return v, invalid(err)
+}
+
+// rulePredicate is RulePredicate, its refusals not yet marked ErrInvalid.
+func (m *Module) rulePredicate(ctx context.Context, s *ent.Scoped, g conditiontree.Rule, props map[string]any) (predicate.Contact, error) {
 	tree, err := decode(g.Group, rulePlace)
 	if err != nil {
 		return nil, err
 	}
-	if props == nil {
-		props = map[string]any{}
-	}
-	trigger, err := json.Marshal(props)
+	trigger, err := propertiesDocument(props)
 	if err != nil {
 		return nil, fmt.Errorf("encode the triggering Event's properties: %w", err)
 	}
@@ -147,6 +156,12 @@ func (m *Module) RulePredicate(ctx context.Context, s *ent.Scoped, g conditiontr
 // only a test of another kind reads no value (a field it does not have) is not among them. A
 // Condition that counts no engagement (CanBeUnknown) leaves nobody out.
 func (m *Module) LeftOut(ctx context.Context, s *ent.Scoped, g conditiontree.Segment) (predicate.Contact, error) {
+	v, err := m.leftOut(ctx, s, g)
+	return v, invalid(err)
+}
+
+// leftOut is LeftOut, its refusals not yet marked ErrInvalid.
+func (m *Module) leftOut(ctx context.Context, s *ent.Scoped, g conditiontree.Segment) (predicate.Contact, error) {
 	tree, err := decode(g.Group, segmentPlace)
 	if err != nil {
 		return nil, err
@@ -170,13 +185,10 @@ func (m *Module) LeftOut(ctx context.Context, s *ent.Scoped, g conditiontree.Seg
 
 // isNull is the predicate p is unknown (SQL NULL) for the row of s.
 func isNull(s *sql.Selector, p predicate.Contact) *sql.Predicate {
-	inner := s.Clone().SetP(nil)
-	p(inner)
-	held := inner.P()
+	held := predicateOf(s, p)
 	// raw sql: ent tests a column for NULL (sql.IsNull), not the value of a predicate.
 	return sql.P(func(b *sql.Builder) {
-		b.Wrap(func(b *sql.Builder) { b.Join(held) })
-		b.WriteString(" IS NULL")
+		b.Join(held).WriteString(" IS NULL")
 	})
 }
 
@@ -361,7 +373,7 @@ func (c *compiler) workspace(ctx context.Context) (*ent.Workspace, error) {
 	}
 	ws, err := c.s.Workspace(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("%w: load workspace: %w", ErrStorage, err)
+		return nil, fmt.Errorf("%w: load workspace: %w", errStorage, err)
 	}
 	c.ws = ws
 	return ws, nil
@@ -392,20 +404,14 @@ func jsonPath(key string, at target, filter string, vars map[string]any) (predic
 	if err != nil {
 		return nil, fmt.Errorf("encode operands: %w", err)
 	}
-	path := "strict $ ? (" + filter + ")"
+	// ent's JSON comparisons (sqljson.ValueGT …) cast the value, which fails the whole query on one
+	// Contact's value of another type; a path in silent mode is false there instead (Path.On). A
+	// missing key or column reads as the empty object, on which the filter is false, not NULL, so a
+	// negated group holds for it as for a Rule's property test.
+	path := Path{Text: "strict $ ? (" + filter + ")", Vars: operands}
 	return predicate.Contact(func(s *sql.Selector) {
 		column := s.C(contact.FieldCustomFields)
-		// raw sql: ent has no jsonpath predicate, and its JSON comparisons (sqljson.ValueGT …) cast
-		// the value, which fails the whole query on one Contact's value of another type. A jsonpath
-		// filter in silent mode is false there instead; COALESCE makes a missing key or column false,
-		// not NULL, so a negated group holds for it as for a Rule's property test. The key, the filter
-		// and the operands are bound arguments.
-		s.Where(sql.P(func(b *sql.Builder) {
-			b.WriteString("COALESCE(jsonb_path_exists(")
-			at(b, column, key)
-			b.WriteString(", ").Arg(path).WriteString("::jsonpath, ").Arg(string(operands)).
-				WriteString("::jsonb, true), false)")
-		}))
+		s.Where(path.On(func(b *sql.Builder) { at(b, column, key) }))
 	}), nil
 }
 
@@ -672,16 +678,38 @@ func isIndexKey(key string) bool {
 	return len(key) > 2 && key[0] == '[' && key[len(key)-1] == ']'
 }
 
-// ErrStorage marks a failure to read what compiling needs from the database, as opposed to a
-// condition that does not compile.
-var ErrStorage = errors.New("condition: storage")
+// ErrInvalid marks a Condition that does not compile (one that does not decode, or names what the
+// Workspace has not, by a test its type does not take): its caller refuses it or fails what reads
+// it, and a retry changes nothing. Any other error of the module is a failure to read, which a retry
+// may fix. Its message is the refusal's, safe to show to the Condition's author.
+var ErrInvalid = errors.New("condition: invalid")
+
+// errStorage marks, inside the module, a failure to read what compiling needs, which invalid leaves
+// unmarked.
+var errStorage = errors.New("condition: storage")
+
+// invalid marks err with ErrInvalid, its message kept, unless it is a failure to read (errStorage).
+func invalid(err error) error {
+	if err == nil || errors.Is(err, errStorage) {
+		return err
+	}
+	return invalidError{err: err}
+}
+
+// invalidError is an error of a Condition that does not compile: it is ErrInvalid and reads as the
+// error it wraps.
+type invalidError struct{ err error }
+
+func (e invalidError) Error() string      { return e.err.Error() }
+func (e invalidError) Unwrap() error      { return e.err }
+func (invalidError) Is(target error) bool { return target == ErrInvalid }
 
 // customFieldType checks key against the Workspace's Custom field catalogue and returns its type.
 func (c *compiler) customFieldType(ctx context.Context, key string) (customfield.Type, error) {
 	if c.keys == nil {
 		fields, err := c.s.CustomField().Query().All(ctx)
 		if err != nil {
-			return "", fmt.Errorf("%w: load custom fields: %w", ErrStorage, err)
+			return "", fmt.Errorf("%w: load custom fields: %w", errStorage, err)
 		}
 		c.keys = make(map[string]customfield.Type, len(fields))
 		for _, f := range fields {

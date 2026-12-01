@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
@@ -25,6 +26,7 @@ type Module struct {
 	bus           *events.Bus
 	confirmations *confirmations.Module
 	unsubs        *unsubscribes.Module
+	superseded    *consentstamps.Superseded
 	now           func() time.Time
 }
 
@@ -32,7 +34,7 @@ type Module struct {
 // the rows a stop writes (the Confirmations a stop drops and a START records, and the opt-outs)
 // and the Instance clock, which dates a stop recorded by hand.
 func New(bus *events.Bus, confs *confirmations.Module, unsubs *unsubscribes.Module, now func() time.Time) *Module {
-	return &Module{bus: bus, confirmations: confs, unsubs: unsubs, now: now}
+	return &Module{bus: bus, confirmations: confs, unsubs: unsubs, superseded: consentstamps.NewSuperseded(bus), now: now}
 }
 
 // stopKeywords are the messages that are a stop by themselves, lower-cased. The list is the core's,
