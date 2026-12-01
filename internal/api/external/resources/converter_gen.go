@@ -348,6 +348,7 @@ func (c *ConverterImpl) AutomationPeriodResultsToResource(source automations.Per
 	externalapiAutomationPeriodResults.Skipped = c.automationsSkippedCountsToExternalapiAutomationSkippedCounts(source.Skipped)
 	externalapiAutomationPeriodResults.AverageDurationSeconds = durationSeconds(source.AverageDuration)
 	externalapiAutomationPeriodResults.Revenue = c.MessageRevenueToResource(source.Revenue)
+	externalapiAutomationPeriodResults.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
 	return externalapiAutomationPeriodResults
 }
 func (c *ConverterImpl) AutomationReportPeriodToResource(source automations.ReportPeriod) external.AutomationReportPeriod {

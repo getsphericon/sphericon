@@ -164,6 +164,11 @@ function ResultsFigures({ results }: { results: AutomationResults }) {
             />
           </>
         )}
+        <RevenuePerRecipientCard
+          label={t(($) => $.automations.results.perRecipient)}
+          figure={current.revenuePerRecipient}
+          comparison={{ label, figure: previous.revenuePerRecipient }}
+        />
       </SimpleGrid>
     </>
   )
