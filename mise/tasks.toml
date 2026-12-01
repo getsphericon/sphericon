@@ -153,15 +153,12 @@ if [ -z "${CI:-}" ] && [ -z "${SPHERICON_PG_HOST:-}" ] && [ "$(git rev-parse --a
   fi
 fi
 # The Go build cache can fill the disk within a day, and it is the machine's, not a checkout's:
-# any checkout trims it, at most once an hour, in the background (gocache:trim, output in
-# <git dir>/sphericon-gocache.log). Never on CI, whose cache is not ours to size.
+# every db:up of any checkout (every test run goes through it) trims it in the background
+# (gocache:trim, a no-op under the limit, output in <git dir>/sphericon-gocache.log). Never on CI,
+# whose cache is not ours to size.
 if [ -z "${CI:-}" ]; then
-  stamp="$common/sphericon-gocache.stamp"
-  if [ -z "$(find "$stamp" -mmin -60 2>/dev/null)" ]; then
-    touch "$stamp"
-    (mise run gocache:trim --apply >"$common/sphericon-gocache.log" 2>&1 || true) &
-    disown
-  fi
+  (mise run gocache:trim --apply >"$common/sphericon-gocache.log" 2>&1 || true) &
+  disown
 fi
 '''
 
@@ -314,7 +311,7 @@ mise daemons prune --yes
 '''
 
 ["worktrees:gc"]
-description = "Drop the databases of deleted worktrees from the shared Postgres and the daemon state they left (mise daemons prune), and trim the Go build cache (gocache:trim); idempotent, dry run unless --apply"
+description = "Drop the databases of deleted worktrees from the shared Postgres and the daemon state they left (mise daemons prune); idempotent, dry run unless --apply"
 lock = "sphericon-worktrees"
 usage = 'flag "--apply" help="actually drop and prune, instead of listing"'
 quiet = true
@@ -388,9 +385,6 @@ fi
 # 3. Daemon state of deleted worktrees and projects (stops their daemons, deletes state and
 #    data). Live checkouts, the primary and its Postgres included, are never touched.
 if [ -z "$apply" ]; then mise daemons prune --dry-run; else mise daemons prune --yes; fi
-
-# 4. The Go build cache (gocache:trim, which db:up also runs every hour).
-mise run gocache:trim ${apply:+--apply}
 '''
 
 # The Go build cache is one for the whole machine. GOFLAGS=-trimpath (.mise.toml) keeps the
@@ -402,6 +396,8 @@ mise run gocache:trim ${apply:+--apply}
 # a build running now and is kept: `go clean -cache` would pull it from under that build.
 ["gocache:trim"]
 description = "Trim the Go build cache, least recently used entries first, to 3/4 of SPHERICON_GO_CACHE_LIMIT_GB (default 40) once it outgrows the limit; entries used within two hours stay; dry run unless --apply"
+# db:up starts it on every run: concurrent runs queue, and each measures after the one before it.
+lock = "sphericon-gocache"
 usage = 'flag "--apply" help="actually delete, instead of reporting"'
 quiet = true
 run = '''
