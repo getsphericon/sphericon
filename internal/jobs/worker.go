@@ -45,10 +45,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/logging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/jobextension"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
-	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/usecase/messageretention"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
@@ -86,7 +84,6 @@ type Deps struct {
 	// Ent is the raw client of the job entry points (ADR 0017), which scope to a loaded row's
 	// Workspace, and of the instance-wide prunes.
 	Ent      *ent.Client
-	Bus      *events.Bus
 	Outbound *outboundmessages.Module
 	// Broadcasts records an unsubscribe on the Broadcast that sent the message, and
 	// BroadcastDelivery plans and sends a Broadcast, its sends scheduled as RecipientJobs.
@@ -94,7 +91,6 @@ type Deps struct {
 	BroadcastDelivery *broadcasts.Delivery
 	// ConfirmationRequests sends the email of a Confirmation request (ADR 0013).
 	ConfirmationRequests *confirmationrequests.Module
-	Cipher               *secrets.Cipher
 	// SystemSender is the platform's own sender, which delivers the Notices (nil on an Instance
 	// with no outbound mail).
 	SystemSender messaging.EmailSender
@@ -121,7 +117,9 @@ type Deps struct {
 	// MessageRetention deletes old Outbound messages, keeping their figures (ADR 0143).
 	MessageRetention *messageretention.UseCase
 	Attention        *needsattentionreport.UseCase
-	Endpoints        *webhookendpoints.Module
+	// Endpoints delivers the queued webhook deliveries (the one module the test sends use too) and
+	// lists the Workspaces whose endpoints ask for a Needs attention transition.
+	Endpoints *webhookendpoints.Module
 	// TrackingWithdrawal reaches back from a refusal of tracking to its Destination's earlier
 	// messages (ADR 0120).
 	TrackingWithdrawal *trackingwithdrawal.UseCase
@@ -146,10 +144,7 @@ type Deps struct {
 	// MailboxProviders keeps the recipient domains' Mailbox providers (ADR 0185).
 	MailboxProviders *mailboxproviders.Module
 	// Clock is the Instance's clock (app.Clock), which every worker reads; NewClient refuses none.
-	Clock func() time.Time
-	// Delivery is the outbound HTTP client of the webhook deliveries, under the Instance's internal
-	// allowlist (ADR 0039): the one the Rules' and the Automations' HTTP steps send through.
-	Delivery  webhook.Doer
+	Clock     func() time.Time
 	Retention Retention
 	// Webhooks, when set, wraps the dispatcher the webhooks consumer fans an event out with (the
 	// Edition's license gate on Audit entries, ADR 0022).
@@ -162,7 +157,7 @@ type Deps struct {
 // connection that tells the client of a new job, a cancellation or a paused queue at once, and
 // built with riverdatabasesql.New (tests on one transaction) the client only polls.
 func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.Extension) (*Client, error) {
-	entClient, mod, bus, cipher, systemSender := deps.Ent, deps.Outbound, deps.Bus, deps.Cipher, deps.SystemSender
+	entClient, mod, systemSender := deps.Ent, deps.Outbound, deps.SystemSender
 	now := deps.Clock
 	if now == nil {
 		return nil, errors.New("jobs: Deps.Clock is required: the workers read the Instance clock")
@@ -182,7 +177,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewRunRuleActionsWorker(entClient, deps.Rules, RuleActionRunners(mod, deps.Contacts, stepper)))
 	river.AddWorker(workers, NewRunRuleHTTPWorker(entClient, deps.Rules, rand.Float64))
 	river.AddWorker(workers, NewRunHTTPStepWorker(entClient, stepper, rand.Float64))
-	river.AddWorker(workers, NewDeliverWebhookWorker(entClient, cipher, deps.Delivery, now, rand.Float64, bus))
+	river.AddWorker(workers, NewDeliverWebhookWorker(entClient, deps.Endpoints, rand.Float64))
 	river.AddWorker(workers, NewNoticeEventWorker(deps.Notices, systemSender))
 	river.AddWorker(workers, NewSendNoticeWorker(systemSender))
 	river.AddWorker(workers, NewRemindSecondFactorWorker(deps.SecondFactor))
