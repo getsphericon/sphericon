@@ -42,7 +42,7 @@ model SiteBroadcastStats {
   cancelledCount: int32;
 
   /** Tracked messages that were opened; null on a Channel that cannot tell */
-  openedCount: int32 | null;
+  openedCount: OpenCount | null;
 
   /** Tracked messages that were clicked */
   clickedCount: int32;
@@ -72,13 +72,13 @@ model SiteBroadcastStats {
   deliveryRate: float32 | null;
 
   /** Unique opens ÷ tracked messages sent (0–1); null on a Channel that reports no opens */
-  openRate: float32 | null;
+  openRate: OpenRate | null;
 
   /** Unique clicks ÷ tracked messages sent (0–1) */
   clickRate: float32;
 
   /** Unique clicks ÷ unique opens (0–1); null on a Channel that reports no opens */
-  clickToOpenRate: float32 | null;
+  clickToOpenRate: OpenRate | null;
 
   /** Unsubscribes ÷ messages sent (0–1) */
   unsubscribeRate: float32;
@@ -122,11 +122,27 @@ model SiteBroadcastProgress {
   limitedBy: SiteBroadcastLimit | null;
 }
 
+/** Delivery figures on the single Broadcast read, including opens counted over retained Events. */
+model SiteBroadcastDetailStats {
+  ...SiteBroadcastStats;
+
+  /** Distinct tracked messages opened by a machine. Null when the Channel does not report opens, or when Events from the start of sending may have expired. */
+  machineOpenedCount: OpenCount | null;
+
+  /** How long Events are kept, in whole days. Zero means they are kept forever. */
+  eventsRetentionDays: int32;
+}
+
 /** Broadcast resource used by the site UI */
 @resource("broadcasts")
 @segment("broadcasts")
 @parentResource(SiteWorkspaceResource)
-model SiteBroadcastResource {
+model SiteBroadcastResource is SiteBroadcastOf<SiteBroadcastStats>;
+
+/** The Broadcast on its single read. */
+model SiteBroadcastDetail is SiteBroadcastOf<SiteBroadcastDetailStats>;
+
+model SiteBroadcastOf<Stats> {
   /** Unique identifier */
   @key
   id: EntityId;
@@ -175,7 +191,7 @@ model SiteBroadcastResource {
   failedAt: Timestamp | null;
 
   /** Delivery counters */
-  stats: SiteBroadcastStats;
+  stats: Stats;
 
   /** Progress and ETA while the broadcast is sending; null otherwise. Returned by get and send only, never by the list */
   progress: SiteBroadcastProgress | null;
@@ -276,7 +292,8 @@ interface SiteBroadcasts
       UpdateBroadcastInput,
       #[],
       #[],
-      SiteBroadcastsListFilter
+      SiteBroadcastsListFilter,
+      SiteBroadcastDetail
     > {
   /** Send a broadcast immediately. A draft copies its segment's condition, which its recipients are resolved from; an archived segment is refused. An archived broadcast is a 409, and so is one changed since the `revision` it names (revision_changed): nothing is sent. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (ADR 0156). */
   @action("send")

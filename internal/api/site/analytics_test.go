@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/config"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -87,9 +88,11 @@ func TestSiteAnalyticsOverviewMapsTheModule(t *testing.T) {
 
 	dates := lo.Map(ov.Timeseries, func(p siteapi.SiteAnalyticsPoint, _ int) string { return p.Date })
 	assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().UTC(), 7), dates)
+	confidences := lo.Uniq(lo.Map(ov.Timeseries, func(p siteapi.SiteAnalyticsPoint, _ int) siteapi.FigureConfidence { return p.Opened.Confidence }))
+	assert.Equal(t, []siteapi.FigureConfidence{siteapi.FigureConfidenceLow}, confidences, "every Report day's opened count is an open figure")
 	// 11 Broadcast sends three days ago and 4 unengaged marketing messages of the last 30 hours.
 	assert.Equal(t, int32(15), ov.Current.Email.SentCount)
-	assert.Equal(t, int32(5), ov.Current.Email.OpenedCount)
+	assert.Equal(t, int32(5), ov.Current.Email.OpenedCount.Value)
 	assert.Equal(t, int32(2), ov.Current.Email.ClickedCount)
 	assert.Positive(t, ov.Contacts.Total)
 	assert.Positive(t, ov.Automations.Total)
@@ -122,6 +125,36 @@ func TestSiteAnalyticsOverviewHasThePeriodBeforeTheRangeInTheWorkspaceTimeZone(t
 	assert.Equal(t, siteapi.SiteAnalyticsSending{Broadcast: 1}, ov.Previous.Sending)
 	assert.Equal(t, int32(1), ov.Previous.Email.SentCount)
 	assert.Equal(t, ov.Current.From, ov.Timeseries[0].Date, "the series is the current period's")
+}
+
+// At 05:00 UTC on March 14, the current period started exactly six days ago
+// (March 8 midnight EST). A single nanosecond decides whether its count is complete.
+func TestAnalyticsMachineOpensUseEachPeriodsLocalMidnight(t *testing.T) {
+	now := time.Date(2026, 3, 14, 5, 0, 0, 0, time.UTC)
+	zero := siteapi.NewNilOpenCount(siteapi.OpenCount{Confidence: siteapi.FigureConfidenceLow})
+	unknown := siteapi.NilOpenCount{Null: true}
+	for _, tc := range []struct {
+		name              string
+		retention         time.Duration
+		days              int32
+		current, previous siteapi.NilOpenCount
+	}{
+		{"at cutoff", 6 * 24 * time.Hour, 6, zero, unknown},
+		{"past cutoff", 6*24*time.Hour - time.Nanosecond, 6, unknown, unknown},
+		{"one hour", time.Hour, 1, unknown, unknown},
+		{"forever", 0, 0, zero, zero},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }), testhelper.WithConfig(func(c *config.Config) { c.EventsRetention = tc.retention }))
+			client := env.SiteActor(t, fixtures.GothamOwnerGusEmail)
+			report, err := client.SiteAnalyticsOverview(t.Context(), siteapi.SiteAnalyticsOverviewParams{WorkspaceId: fixtures.GothamPublicID})
+			require.NoError(t, err)
+			assert.Equal(t, tc.days, report.Current.Email.EventsRetentionDays)
+			assert.Equal(t, tc.days, report.Previous.Email.EventsRetentionDays)
+			assert.Equal(t, tc.current, report.Current.Email.MachineOpenedCount)
+			assert.Equal(t, tc.previous, report.Previous.Email.MachineOpenedCount)
+		})
+	}
 }
 
 func TestSubscribedPeopleRequiresAuth(t *testing.T) {
@@ -210,9 +243,11 @@ func TestSiteAnalyticsOpensByHourMapsTheModule(t *testing.T) {
 	assert.Equal(t, everyWeekHour(), slots, "one cell per ISO weekday and hour, Monday midnight first")
 	var sum int32
 	for _, cell := range report.Cells {
-		sum += cell.Opens
+		assert.Equal(t, siteapi.FigureConfidenceLow, cell.Opens.Confidence)
+		sum += cell.Opens.Value
 	}
-	assert.Equal(t, report.Total, sum)
+	assert.Equal(t, siteapi.FigureConfidenceLow, report.Opens.Confidence)
+	assert.Equal(t, report.Opens.Value, sum)
 }
 
 // everyWeekHour is each ISO weekday and hour of a week, Monday midnight first: the cells of the

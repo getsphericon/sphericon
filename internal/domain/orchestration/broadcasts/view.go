@@ -22,12 +22,25 @@ import (
 // the Broadcast would take at that moment (ADR 0149), and the one Cancel returns the Recipients it
 // left unsent (ADR 0150).
 type View struct {
-	Broadcast  *ent.Broadcast
-	Stats      Stats
-	Progress   *Progress
-	Warnings   []emailrender.Finding
-	Recipients *int
-	Unsent     *int
+	MachineOpens MachineOpens
+	Broadcast    *ent.Broadcast
+	Stats        Stats
+	Progress     *Progress
+	Warnings     []emailrender.Finding
+	Recipients   *int
+	Unsent       *int
+}
+
+// DetailFigures are the figures of a Broadcast's own read: its Figures and the machine count beside
+// them, which no list reads (ADR 0189).
+type DetailFigures struct {
+	Figures
+	MachineOpens
+}
+
+// DetailFigures are the View's figures as its Get answers them.
+func (v View) DetailFigures() DetailFigures {
+	return DetailFigures{Figures: v.Stats.Figures(), MachineOpens: v.MachineOpens}
 }
 
 // Views are the Module's operations answered with the View: the figures, the Progress and the lint
@@ -50,6 +63,10 @@ func (v *Views) Get(ctx context.Context, s *ent.Scoped, id int64) (View, error) 
 		return View{}, err
 	}
 	view, err := v.detailed(ctx, s, b)
+	if err != nil {
+		return View{}, err
+	}
+	view.MachineOpens, err = v.m.machineOpens(ctx, s, b)
 	if err != nil || b.Status != broadcast.StatusDraft {
 		return view, err
 	}

@@ -48,7 +48,11 @@ func TestADefaultTurnedToDontTrackWithdrawsTheMessagesOfDestinationsWithoutAGran
 	globexTracking(t, env, fixtures.ContactGlobexReaderEmail, externalapi.EngagementTrackingStateGranted)
 	html := sendToReader(t, env)
 	trackingGet(t, env, capturedPixel.FindString(html))
-	trackingGet(t, env, openPath(t, env, fixtures.OutboundMessageGlobexUsageID))
+	usagePixel := openPath(t, env, fixtures.OutboundMessageGlobexUsageID)
+	trackingGet(t, env, usagePixel)
+	hit(t, env, usagePixel, scannerUA, personAddr)
+	machineOpened := globexOverview(t, env).Current.Email.MachineOpenedCount.Value.Value
+	require.EqualValues(t, 1, machineOpened)
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 
 	setGlobexDefault(t, env, siteapi.EngagementTrackingDecisionDontTrack)
@@ -57,7 +61,8 @@ func TestADefaultTurnedToDontTrackWithdrawsTheMessagesOfDestinationsWithoutAGran
 	email := globexOverview(t, env).Current.Email
 	assert.Equal(t, int32(1), email.SentCount, "the granted reader's message stays tracked")
 	assert.Equal(t, int32(1), email.UntrackedCount, "the usage message is withdrawn")
-	assert.Equal(t, int32(1), email.OpenedCount, "the rates count the tracked message's open")
+	assert.Equal(t, int32(1), email.OpenedCount.Value, "the rates count the tracked message's open")
+	assert.Equal(t, siteapi.NewNilOpenCount(siteapi.OpenCount{Confidence: siteapi.FigureConfidenceLow}), email.MachineOpenedCount, "a withdrawn message leaves the machine count too")
 	kept := globexOpensOf(t, env, fixtures.OutboundMessageGlobexUsageDestination)
 	keptFor := lo.Map(kept, func(e siteapi.SiteEventResource, _ int) string { return e.Email.Value })
 	assert.Equal(t, []string{fixtures.OutboundMessageGlobexUsageDestination}, keptFor, "the open recorded of the withdrawn message is kept")

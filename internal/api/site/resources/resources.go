@@ -175,6 +175,10 @@ import (
 // goverter:extend transactionalChannel
 // goverter:extend transactionalStatus
 // goverter:extend transactionalError
+// goverter:extend openCount
+// goverter:extend nilOpenCount
+// goverter:extend nilOpenRate
+// goverter:extend openRate
 // goverter:extend nilInt32
 // goverter:extend nilFloat32
 // goverter:extend count
@@ -347,6 +351,7 @@ type Converter interface {
 	AnalyticsPeriodToResource(source analyticsreport.Period) siteapi.SiteAnalyticsPeriod
 	// goverter:map Sent SentCount
 	// goverter:map Opened OpenedCount
+	// goverter:map MachineOpened MachineOpenedCount
 	// goverter:map Clicked ClickedCount
 	// goverter:map Untracked UntrackedCount
 	AnalyticsEmailToResource(source analyticsreport.Email) siteapi.SiteAnalyticsEmail
@@ -367,6 +372,7 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	AnalyticsLinksToResources(source []analyticsreport.LinkClicks) []siteapi.SiteAnalyticsLink
 	// goverter:useEmptyOnNil:slice
+	// goverter:map Total Opens
 	AnalyticsOpensByHourToResource(source *analyticsreport.OpensByHour) *siteapi.SiteAnalyticsOpensByHour
 	// goverter:useEmptyOnNil:slice
 	// goverter:map Series Timeseries
@@ -417,6 +423,11 @@ type Converter interface {
 	// goverter:ignore Unsent
 	// goverter:map . Content | broadcastContent
 	BroadcastToResource(source *ent.Broadcast) siteapi.SiteBroadcastResource
+	// The detail carries Get's progress and draft warnings. Only the corresponding
+	// write answers Recipients or Unsent.
+	// goverter:ignore Stats Progress Warnings Recipients Unsent
+	// goverter:map . Content | broadcastContent
+	BroadcastDetailToResource(source *ent.Broadcast) siteapi.SiteBroadcastDetail
 	// The email content of an email Broadcast, the arm of its content that broadcastContent wraps.
 	EmailBroadcastContentToResource(source *ent.Broadcast) siteapi.EmailBroadcastContent
 	// The Telegram content of a Telegram Broadcast, the arm of its content that broadcastContent wraps.
@@ -444,6 +455,29 @@ type Converter interface {
 	// goverter:map SingleZone SingleZoneCount
 	BroadcastStatsToResource(source broadcasts.Figures) siteapi.SiteBroadcastStats
 
+	// The figures of a Broadcast's own read: its stats, as BroadcastStatsToResource maps them, and
+	// the machine count beside them, which no list reads (ADR 0189).
+	// goverter:autoMap Figures
+	// goverter:map Figures.Recipients RecipientsTotal
+	// goverter:map Figures.Sent SentCount
+	// goverter:map Figures.Skipped SkippedCount
+	// goverter:map Figures.Pending PendingCount
+	// goverter:map Figures.Opened OpenedCount
+	// goverter:map Figures.Clicked ClickedCount
+	// goverter:map Figures.Unsubscribed UnsubscribedCount
+	// goverter:map Figures.Failed FailedCount
+	// goverter:map Figures.Cancelled CancelledCount
+	// goverter:map Figures.Delivered DeliveredCount
+	// goverter:map Figures.Undelivered UndeliveredCount
+	// goverter:map Figures.Bounced BouncedCount
+	// goverter:map Figures.Complained ComplainedCount
+	// goverter:map Figures.Captured CapturedCount
+	// goverter:map Figures.Untracked UntrackedCount
+	// goverter:map Figures.SingleZone SingleZoneCount
+	// goverter:map MachineOpens.MachineOpenedCount MachineOpenedCount
+	// goverter:map MachineOpens.EventsRetentionDays EventsRetentionDays
+	BroadcastDetailStatsToResource(source broadcasts.DetailFigures) siteapi.SiteBroadcastDetailStats
+
 	// goverter:map Processed ProcessedCount
 	// goverter:map Remaining RemainingCount
 	// goverter:map EstimatedCompletion EstimatedCompletionAt
@@ -466,8 +500,8 @@ type Converter interface {
 	EmailTemplatesToResources(source []*ent.EmailTemplate) []siteapi.SiteEmailTemplateResource
 
 	// A lint finding (ADR 0040) names its element and detail only when the check has one.
-	// goverter:map Element Element | optNonEmpty
-	// goverter:map Detail Detail | optNonEmpty
+	// goverter:map Element | optNonEmpty
+	// goverter:map Detail | optNonEmpty
 	LintFindingToResource(source emailrender.Finding) siteapi.LintFinding
 	// goverter:useEmptyOnNil:slice
 	LintFindingsToResource(source []emailrender.Finding) []siteapi.LintFinding
@@ -857,7 +891,7 @@ type Converter interface {
 	// The review of a Broadcast (ADR 0132): the revision it was read on, its unapproved authors, its
 	// Segment's last author and the hosts its message reaches.
 	// goverter:useEmptyOnNil:slice
-	// goverter:map SegmentAuthor SegmentAuthor | optAuthor
+	// goverter:map SegmentAuthor | optAuthor
 	BroadcastReviewToResource(source broadcasts.Review) siteapi.BroadcastReview
 	// An author's User, token and client are columns of its row, nested in the contract, each only
 	// when the author has one.
@@ -1147,6 +1181,24 @@ func nilEmailAddress(v *string) siteapi.NilEmailAddress {
 // nilEntityID renders an optional reference: null when there is none.
 func nilEntityID(v *int64) siteapi.NilEntityId {
 	return convert.Nil[siteapi.NilEntityId]((*siteapi.EntityId)(v))
+}
+
+const openFigureConfidence = siteapi.FigureConfidenceLow
+
+func openCount(n int) siteapi.OpenCount {
+	return siteapi.OpenCount{Value: count(n), Confidence: openFigureConfidence}
+}
+
+func openRate(v float32) siteapi.OpenRate {
+	return siteapi.OpenRate{Value: v, Confidence: openFigureConfidence}
+}
+
+func nilOpenCount(v *int) siteapi.NilOpenCount {
+	return convert.NilVia[siteapi.NilOpenCount](v, openCount)
+}
+
+func nilOpenRate(v *float32) siteapi.NilOpenRate {
+	return convert.NilVia[siteapi.NilOpenRate](v, openRate)
 }
 
 // nilInt32 renders a limit: null when there is none.

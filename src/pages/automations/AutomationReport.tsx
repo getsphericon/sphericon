@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
 import { LinkClickTable } from '../../components/LinkClickTable.tsx'
+import { MachineOpensLine } from '../../components/openFigure/MachineOpensLine.tsx'
 import { OutcomeLines } from '../../components/OutcomeCounts.tsx'
 import { StatCard } from '../../components/StatCard.tsx'
 import { TableActions } from '../../components/TableActions.tsx'
@@ -319,7 +320,12 @@ function Engagement({ report }: { report: AutomationReport }) {
         {t(($) => $.automations.engagementHint)}
       </Text>
       <SimpleGrid cols={{ base: 2, sm: 3 }}>
-        <StatCard label={t(($) => $.automations.opens)} value={report.opens} />
+        <StatCard label={t(($) => $.automations.opens)} value={report.opens}>
+          <MachineOpensLine
+            figure={report.machineOpens}
+            eventsRetentionDays={report.eventsRetentionDays}
+          />
+        </StatCard>
         <StatCard label={t(($) => $.automations.clicks)} value={report.clicks} />
         <StatCard label={t(($) => $.automations.delivered)} value={report.delivered} />
         <StatCard label={t(($) => $.automations.bounced)} value={report.bounced} />

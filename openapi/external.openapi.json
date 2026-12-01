@@ -7088,6 +7088,8 @@
         "type": "object",
         "required": [
           "opens",
+          "machineOpens",
+          "eventsRetentionDays",
           "clicks",
           "delivered",
           "bounced",
@@ -7103,9 +7105,25 @@
         ],
         "properties": {
           "opens": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenCount"
+              }
+            ],
+            "description": "Human opens recorded on the automation's emails, every open counted; bounded by Event retention"
+          },
+          "machineOpens": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenCount"
+              }
+            ],
+            "description": "Machine opens recorded on the automation's emails, every open counted; bounded by Event retention"
+          },
+          "eventsRetentionDays": {
             "type": "integer",
             "format": "int32",
-            "description": "Opens recorded on the automation's emails, every open counted; bounded by Event retention"
+            "description": "Event retention in whole days; zero when Events are kept forever"
           },
           "clicks": {
             "type": "integer",
@@ -8619,6 +8637,8 @@
           "pendingCount",
           "cancelledCount",
           "openedCount",
+          "machineOpenedCount",
+          "eventsRetentionDays",
           "clickedCount",
           "untrackedCount",
           "unsubscribedCount",
@@ -8699,10 +8719,29 @@
             "description": "Recipients a Cancel left unsent: no message was created for them (ADR 0150). Zero unless the broadcast is cancelled."
           },
           "openedCount": {
-            "type": "integer",
-            "format": "int32",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenCount"
+              }
+            ],
             "nullable": true,
             "description": "Tracked messages that were opened; null on a Channel that cannot tell"
+          },
+          "machineOpenedCount": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenCount"
+              }
+            ],
+            "nullable": true,
+            "description": "Distinct tracked messages opened by a machine. Null when the Channel does not report opens, or when Events from the start of sending may have expired."
+          },
+          "eventsRetentionDays": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How long Events are kept, in whole days. Zero means they are kept forever."
           },
           "clickedCount": {
             "type": "integer",
@@ -8750,8 +8789,12 @@
             "description": "Messages that went through a Test inbox: captured, not delivered; they count as delivered too. Null off email."
           },
           "openRate": {
-            "type": "number",
-            "format": "float",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenRate"
+              }
+            ],
             "nullable": true,
             "description": "Unique opens ÷ tracked messages sent (0-1); null on a Channel that reports no opens"
           },
@@ -13678,6 +13721,11 @@
         },
         "description": "One row of the Outbound messages stream: the delivery record of one send, whichever\nsurface asked for it. It carries provenance and outcome only, never a subject or a body.\nA row is delivered again whenever it changes (a status change, an Erasure clearing the\ndestination and the Contact, a withdrawal of its tracking)."
       },
+      "FigureConfidence": {
+        "type": "string",
+        "enum": ["low"],
+        "description": "How reliably a reported figure describes a recipient's engagement"
+      },
       "FilterPropertyLeaf": {
         "type": "object",
         "required": ["kind", "key", "test"],
@@ -14778,6 +14826,34 @@
           }
         },
         "description": "The occurrence of a once date Trigger an Enrollment was made for: the one it has"
+      },
+      "OpenCount": {
+        "type": "object",
+        "required": ["value", "confidence"],
+        "properties": {
+          "value": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "confidence": {
+            "$ref": "#/components/schemas/FigureConfidence"
+          }
+        },
+        "description": "An open count and the confidence in its signal"
+      },
+      "OpenRate": {
+        "type": "object",
+        "required": ["value", "confidence"],
+        "properties": {
+          "value": {
+            "type": "number",
+            "format": "float"
+          },
+          "confidence": {
+            "$ref": "#/components/schemas/FigureConfidence"
+          }
+        },
+        "description": "An open rate and the confidence in its signal"
       },
       "OptOutVia": {
         "type": "string",
@@ -16984,7 +17060,7 @@
       },
       "SendingWindowHours": {
         "type": "object",
-        "required": ["day", "opensAt", "closesAt"],
+        "required": ["day", "startMinute", "endMinute"],
         "properties": {
           "day": {
             "allOf": [
@@ -16994,7 +17070,7 @@
             ],
             "description": "The day, in the recipient's local time"
           },
-          "opensAt": {
+          "startMinute": {
             "allOf": [
               {
                 "$ref": "#/components/schemas/MinuteOfDay"
@@ -17002,7 +17078,7 @@
             ],
             "description": "The minute of the day it opens"
           },
-          "closesAt": {
+          "endMinute": {
             "allOf": [
               {
                 "$ref": "#/components/schemas/MinuteOfDay"

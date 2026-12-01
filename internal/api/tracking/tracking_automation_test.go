@@ -9,6 +9,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/config"
+
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -102,11 +104,28 @@ func TestAutomationReportShowsOpensClicksAndTheLinkTable(t *testing.T) {
 	trackingGet(t, env, openPath(t, env, fixtures.OutboundMessageAutomationOnOpenID))
 
 	report := automationReport(t, env, fixtures.AutomationWelcomeSeriesID)
-	assert.EqualValues(t, 2, report.Opens)
+	assert.Equal(t, siteapi.FigureConfidenceLow, report.Opens.Confidence)
+	assert.EqualValues(t, 2, report.Opens.Value)
 	assert.EqualValues(t, 3, report.Clicks)
 	links := map[string]int32{}
 	for _, l := range report.Links {
 		links[l.URL] = l.Clicks
 	}
 	assert.Equal(t, map[string]int32{linkA: 2, linkB: 1}, links)
+}
+
+func TestAutomationOpenWindowAppliesBeforeEventPruning(t *testing.T) {
+	const retention = 30 * time.Minute
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now), testhelper.WithConfig(func(c *config.Config) { c.EventsRetention = retention }))
+	const id = fixtures.OutboundMessageAutomationTrackedID
+	path := openPath(t, env, id)
+	hit(t, env, path, personUA, personAddr)
+	hit(t, env, path, scannerUA, personAddr)
+	hit(t, env, clickPathTo(t, env, id, linkA), personUA, personAddr)
+	clock.Advance(retention + time.Minute)
+	report := automationReport(t, env, fixtures.AutomationWelcomeSeriesID)
+	assert.Zero(t, report.Opens.Value)
+	assert.Zero(t, report.MachineOpens.Value)
+	assert.EqualValues(t, 1, report.Clicks)
 }

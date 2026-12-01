@@ -3,6 +3,7 @@ import { useSuspenseQueries } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { OpenFigure } from '../../components/openFigure/OpenFigure.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink, ButtonLink } from '../../components/RouterLink.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
@@ -27,7 +28,7 @@ function BroadcastLine({
 }: {
   workspaceId: string
   broadcast: SiteBroadcastResource
-  detail: string
+  detail: ReactNode
 }) {
   return (
     <Stack gap={0}>
@@ -59,7 +60,7 @@ function BroadcastColumn({
   title: string
   empty: string
   items: SiteBroadcastResource[]
-  detail: (b: SiteBroadcastResource) => string
+  detail: (b: SiteBroadcastResource) => ReactNode
   children?: ReactNode
 }) {
   return (
@@ -123,13 +124,18 @@ function SendsLists({ workspaceId }: { workspaceId: string }) {
   const sentDetail = (b: SiteBroadcastResource) => {
     const date = b.sentAt ? formatDateTime(b.sentAt) : ''
     const clicked = formatPercent(b.stats.clickRate)
-    return b.stats.openRate === null
-      ? t(($) => $.overview.sends.sentDetailNoOpens, { date, clicked })
-      : t(($) => $.overview.sends.sentDetail, {
-          date,
-          opened: formatPercent(b.stats.openRate),
-          clicked,
-        })
+    return (
+      <>
+        {t(($) => $.overview.sends.sentDetail, { date, clicked })}
+        {b.stats.openRate !== null && (
+          <>
+            {' '}
+            {t(($) => $.overview.audience.openRate)}:{' '}
+            <OpenFigure figure={b.stats.openRate} percent />
+          </>
+        )}
+      </>
+    )
   }
 
   return (

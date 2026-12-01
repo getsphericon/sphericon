@@ -100,7 +100,7 @@ func TestExternalWorkspaceCarriesItsSendingRules(t *testing.T) {
 		externalapi.WeekdayMonday, externalapi.WeekdayTuesday, externalapi.WeekdayWednesday, externalapi.WeekdayThursday,
 		externalapi.WeekdayFriday, externalapi.WeekdaySaturday, externalapi.WeekdaySunday,
 	}, func(day externalapi.Weekday, _ int) externalapi.SendingWindowHours {
-		return externalapi.SendingWindowHours{Day: day, OpensAt: 0, ClosesAt: 1440}
+		return externalapi.SendingWindowHours{Day: day, StartMinute: 0, EndMinute: 1440}
 	})
 	assert.Equal(t, allDay, window.Hours, "Acme's window in the fixtures is open all day")
 }

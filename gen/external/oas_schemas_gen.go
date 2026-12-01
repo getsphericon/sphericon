@@ -2982,8 +2982,12 @@ func (s *AutomationPeriodResults) SetRevenue(val MessageRevenue) {
 // An automation's engagement figures over its whole history and its results over a period.
 // Ref: #/components/schemas/AutomationReport
 type AutomationReport struct {
-	// Opens recorded on the automation's emails, every open counted; bounded by Event retention.
-	Opens int32 `json:"opens"`
+	// Human opens recorded on the automation's emails, every open counted; bounded by Event retention.
+	Opens OpenCount `json:"opens"`
+	// Machine opens recorded on the automation's emails, every open counted; bounded by Event retention.
+	MachineOpens OpenCount `json:"machineOpens"`
+	// Event retention in whole days; zero when Events are kept forever.
+	EventsRetentionDays int32 `json:"eventsRetentionDays"`
 	// Clicks recorded on the automation's emails, every click counted; bounded by Event retention.
 	Clicks int32 `json:"clicks"`
 	// Messages the provider reported delivered, read from the delivery result stamped on each message; not
@@ -3024,8 +3028,18 @@ type AutomationReport struct {
 }
 
 // GetOpens returns the value of Opens.
-func (s *AutomationReport) GetOpens() int32 {
+func (s *AutomationReport) GetOpens() OpenCount {
 	return s.Opens
+}
+
+// GetMachineOpens returns the value of MachineOpens.
+func (s *AutomationReport) GetMachineOpens() OpenCount {
+	return s.MachineOpens
+}
+
+// GetEventsRetentionDays returns the value of EventsRetentionDays.
+func (s *AutomationReport) GetEventsRetentionDays() int32 {
+	return s.EventsRetentionDays
 }
 
 // GetClicks returns the value of Clicks.
@@ -3089,8 +3103,18 @@ func (s *AutomationReport) GetWaitUntilSteps() []AutomationWaitUntilFigures {
 }
 
 // SetOpens sets the value of Opens.
-func (s *AutomationReport) SetOpens(val int32) {
+func (s *AutomationReport) SetOpens(val OpenCount) {
 	s.Opens = val
+}
+
+// SetMachineOpens sets the value of MachineOpens.
+func (s *AutomationReport) SetMachineOpens(val OpenCount) {
+	s.MachineOpens = val
+}
+
+// SetEventsRetentionDays sets the value of EventsRetentionDays.
+func (s *AutomationReport) SetEventsRetentionDays(val int32) {
+	s.EventsRetentionDays = val
 }
 
 // SetClicks sets the value of Clicks.
@@ -7769,7 +7793,12 @@ type BroadcastReport struct {
 	// broadcast is cancelled.
 	CancelledCount int32 `json:"cancelledCount"`
 	// Tracked messages that were opened; null on a Channel that cannot tell.
-	OpenedCount NilInt32 `json:"openedCount"`
+	OpenedCount NilOpenCount `json:"openedCount"`
+	// Distinct tracked messages opened by a machine. Null when the Channel does not report opens, or when
+	// Events from the start of sending may have expired.
+	MachineOpenedCount NilOpenCount `json:"machineOpenedCount"`
+	// How long Events are kept, in whole days. Zero means they are kept forever.
+	EventsRetentionDays int32 `json:"eventsRetentionDays"`
 	// Tracked messages that were clicked.
 	ClickedCount int32 `json:"clickedCount"`
 	// Messages sent that are not tracked: sent untracked, or whose tracking was withdrawn since (ADR
@@ -7794,7 +7823,7 @@ type BroadcastReport struct {
 	// off email.
 	CapturedCount NilInt32 `json:"capturedCount"`
 	// Unique opens ÷ tracked messages sent (0-1); null on a Channel that reports no opens.
-	OpenRate NilFloat32 `json:"openRate"`
+	OpenRate NilOpenRate `json:"openRate"`
 	// Unique clicks ÷ tracked messages sent (0-1).
 	ClickRate float32 `json:"clickRate"`
 }
@@ -7855,8 +7884,18 @@ func (s *BroadcastReport) GetCancelledCount() int32 {
 }
 
 // GetOpenedCount returns the value of OpenedCount.
-func (s *BroadcastReport) GetOpenedCount() NilInt32 {
+func (s *BroadcastReport) GetOpenedCount() NilOpenCount {
 	return s.OpenedCount
+}
+
+// GetMachineOpenedCount returns the value of MachineOpenedCount.
+func (s *BroadcastReport) GetMachineOpenedCount() NilOpenCount {
+	return s.MachineOpenedCount
+}
+
+// GetEventsRetentionDays returns the value of EventsRetentionDays.
+func (s *BroadcastReport) GetEventsRetentionDays() int32 {
+	return s.EventsRetentionDays
 }
 
 // GetClickedCount returns the value of ClickedCount.
@@ -7900,7 +7939,7 @@ func (s *BroadcastReport) GetCapturedCount() NilInt32 {
 }
 
 // GetOpenRate returns the value of OpenRate.
-func (s *BroadcastReport) GetOpenRate() NilFloat32 {
+func (s *BroadcastReport) GetOpenRate() NilOpenRate {
 	return s.OpenRate
 }
 
@@ -7965,8 +8004,18 @@ func (s *BroadcastReport) SetCancelledCount(val int32) {
 }
 
 // SetOpenedCount sets the value of OpenedCount.
-func (s *BroadcastReport) SetOpenedCount(val NilInt32) {
+func (s *BroadcastReport) SetOpenedCount(val NilOpenCount) {
 	s.OpenedCount = val
+}
+
+// SetMachineOpenedCount sets the value of MachineOpenedCount.
+func (s *BroadcastReport) SetMachineOpenedCount(val NilOpenCount) {
+	s.MachineOpenedCount = val
+}
+
+// SetEventsRetentionDays sets the value of EventsRetentionDays.
+func (s *BroadcastReport) SetEventsRetentionDays(val int32) {
+	s.EventsRetentionDays = val
 }
 
 // SetClickedCount sets the value of ClickedCount.
@@ -8010,7 +8059,7 @@ func (s *BroadcastReport) SetCapturedCount(val NilInt32) {
 }
 
 // SetOpenRate sets the value of OpenRate.
-func (s *BroadcastReport) SetOpenRate(val NilFloat32) {
+func (s *BroadcastReport) SetOpenRate(val NilOpenRate) {
 	s.OpenRate = val
 }
 
@@ -17599,6 +17648,42 @@ func (s *ExportMessagesOKHeaders) SetResponse(val ExportMessagesOK) {
 	s.Response = val
 }
 
+// How reliably a reported figure describes a recipient's engagement.
+// Ref: #/components/schemas/FigureConfidence
+type FigureConfidence string
+
+const (
+	FigureConfidenceLow FigureConfidence = "low"
+)
+
+// AllValues returns all FigureConfidence values.
+func (FigureConfidence) AllValues() []FigureConfidence {
+	return []FigureConfidence{
+		FigureConfidenceLow,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s FigureConfidence) MarshalText() ([]byte, error) {
+	switch s {
+	case FigureConfidenceLow:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *FigureConfidence) UnmarshalText(data []byte) error {
+	switch FigureConfidence(data) {
+	case FigureConfidenceLow:
+		*s = FigureConfidenceLow
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // A test of one property of the Event or line a filter is about, its key in a field of its own, so a
 // key holding a dot is one key. It names no subject: a filter tests the one object it is about.
 // Ref: #/components/schemas/FilterPropertyLeaf
@@ -20851,51 +20936,6 @@ func (o NilEventMatcher) Or(d EventMatcher) EventMatcher {
 	return d
 }
 
-// NewNilFloat32 returns new NilFloat32 with value set to v.
-func NewNilFloat32(v float32) NilFloat32 {
-	return NilFloat32{
-		Value: v,
-	}
-}
-
-// NilFloat32 is nullable float32.
-type NilFloat32 struct {
-	Value float32
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilFloat32) SetTo(v float32) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilFloat32) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilFloat32) SetToNull() {
-	o.Null = true
-	var v float32
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilFloat32) Get() (v float32, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilFloat32) Or(d float32) float32 {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewNilFloat64 returns new NilFloat64 with value set to v.
 func NewNilFloat64(v float64) NilFloat64 {
 	return NilFloat64{
@@ -21295,6 +21335,96 @@ func (o NilLocaleTag) Get() (v LocaleTag, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o NilLocaleTag) Or(d LocaleTag) LocaleTag {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilOpenCount returns new NilOpenCount with value set to v.
+func NewNilOpenCount(v OpenCount) NilOpenCount {
+	return NilOpenCount{
+		Value: v,
+	}
+}
+
+// NilOpenCount is nullable OpenCount.
+type NilOpenCount struct {
+	Value OpenCount
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilOpenCount) SetTo(v OpenCount) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilOpenCount) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilOpenCount) SetToNull() {
+	o.Null = true
+	var v OpenCount
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilOpenCount) Get() (v OpenCount, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilOpenCount) Or(d OpenCount) OpenCount {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilOpenRate returns new NilOpenRate with value set to v.
+func NewNilOpenRate(v OpenRate) NilOpenRate {
+	return NilOpenRate{
+		Value: v,
+	}
+}
+
+// NilOpenRate is nullable OpenRate.
+type NilOpenRate struct {
+	Value OpenRate
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilOpenRate) SetTo(v OpenRate) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilOpenRate) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilOpenRate) SetToNull() {
+	o.Null = true
+	var v OpenRate
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilOpenRate) Get() (v OpenRate, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilOpenRate) Or(d OpenRate) OpenRate {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -22142,6 +22272,60 @@ func (s *OnceEnrollmentOccurrenceRecurrence) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// An open count and the confidence in its signal.
+// Ref: #/components/schemas/OpenCount
+type OpenCount struct {
+	Value      int32            `json:"value"`
+	Confidence FigureConfidence `json:"confidence"`
+}
+
+// GetValue returns the value of Value.
+func (s *OpenCount) GetValue() int32 {
+	return s.Value
+}
+
+// GetConfidence returns the value of Confidence.
+func (s *OpenCount) GetConfidence() FigureConfidence {
+	return s.Confidence
+}
+
+// SetValue sets the value of Value.
+func (s *OpenCount) SetValue(val int32) {
+	s.Value = val
+}
+
+// SetConfidence sets the value of Confidence.
+func (s *OpenCount) SetConfidence(val FigureConfidence) {
+	s.Confidence = val
+}
+
+// An open rate and the confidence in its signal.
+// Ref: #/components/schemas/OpenRate
+type OpenRate struct {
+	Value      float32          `json:"value"`
+	Confidence FigureConfidence `json:"confidence"`
+}
+
+// GetValue returns the value of Value.
+func (s *OpenRate) GetValue() float32 {
+	return s.Value
+}
+
+// GetConfidence returns the value of Confidence.
+func (s *OpenRate) GetConfidence() FigureConfidence {
+	return s.Confidence
+}
+
+// SetValue sets the value of Value.
+func (s *OpenRate) SetValue(val float32) {
+	s.Value = val
+}
+
+// SetConfidence sets the value of Confidence.
+func (s *OpenRate) SetConfidence(val FigureConfidence) {
+	s.Confidence = val
 }
 
 // NewOptAuditAction returns new OptAuditAction with value set to v.
@@ -31744,9 +31928,9 @@ type SendingWindowHours struct {
 	// The day, in the recipient's local time.
 	Day Weekday `json:"day"`
 	// The minute of the day it opens.
-	OpensAt MinuteOfDay `json:"opensAt"`
+	StartMinute MinuteOfDay `json:"startMinute"`
 	// The minute of the day it closes, after it opens.
-	ClosesAt MinuteOfDay `json:"closesAt"`
+	EndMinute MinuteOfDay `json:"endMinute"`
 }
 
 // GetDay returns the value of Day.
@@ -31754,14 +31938,14 @@ func (s *SendingWindowHours) GetDay() Weekday {
 	return s.Day
 }
 
-// GetOpensAt returns the value of OpensAt.
-func (s *SendingWindowHours) GetOpensAt() MinuteOfDay {
-	return s.OpensAt
+// GetStartMinute returns the value of StartMinute.
+func (s *SendingWindowHours) GetStartMinute() MinuteOfDay {
+	return s.StartMinute
 }
 
-// GetClosesAt returns the value of ClosesAt.
-func (s *SendingWindowHours) GetClosesAt() MinuteOfDay {
-	return s.ClosesAt
+// GetEndMinute returns the value of EndMinute.
+func (s *SendingWindowHours) GetEndMinute() MinuteOfDay {
+	return s.EndMinute
 }
 
 // SetDay sets the value of Day.
@@ -31769,14 +31953,14 @@ func (s *SendingWindowHours) SetDay(val Weekday) {
 	s.Day = val
 }
 
-// SetOpensAt sets the value of OpensAt.
-func (s *SendingWindowHours) SetOpensAt(val MinuteOfDay) {
-	s.OpensAt = val
+// SetStartMinute sets the value of StartMinute.
+func (s *SendingWindowHours) SetStartMinute(val MinuteOfDay) {
+	s.StartMinute = val
 }
 
-// SetClosesAt sets the value of ClosesAt.
-func (s *SendingWindowHours) SetClosesAt(val MinuteOfDay) {
-	s.ClosesAt = val
+// SetEndMinute sets the value of EndMinute.
+func (s *SendingWindowHours) SetEndMinute(val MinuteOfDay) {
+	s.EndMinute = val
 }
 
 // A test of what sent the message a message's sent, delivery or engagement System event is about (ADR

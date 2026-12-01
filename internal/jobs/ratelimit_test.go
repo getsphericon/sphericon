@@ -125,7 +125,7 @@ func TestBroadcastLargerThanTheSendCapStaysSendingAndFinishesAsTheWindowFreesUp(
 		e.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetSendCap(sendCap).ExecX(ctx)
 		perToken := 24 * time.Hour / time.Duration(sendCap)
 
-		detail, err := broadcasts.New(e.Bus, testhelper.Renderer(), mod, linkclick.New()).
+		detail, err := broadcasts.New(e.Bus, testhelper.Renderer(), mod, linkclick.New(), 0).
 			Detail(ctx, e.DB.Scoped(fixtures.AcmeID), e.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID))
 		require.NoError(t, err)
 		require.NotNil(t, detail.Progress)

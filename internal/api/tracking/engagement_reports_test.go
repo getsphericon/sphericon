@@ -47,10 +47,13 @@ func TestTheEngagementRatesCountTrackedMessagesAndTheUntrackedOnesBeside(t *test
 	ov := globexOverview(t, env)
 
 	email := ov.Current.Email
+	assert.Equal(t, siteapi.FigureConfidenceLow, email.OpenedCount.Confidence)
+	assert.Equal(t, siteapi.FigureConfidenceLow, email.OpenRate.Confidence)
+	assert.Equal(t, siteapi.FigureConfidenceLow, email.ClickToOpenRate.Confidence)
 	assert.Equal(t, int32(1), email.SentCount, "the denominator is the tracked message")
 	assert.Equal(t, int32(1), email.UntrackedCount)
-	assert.Equal(t, int32(1), email.OpenedCount)
-	assert.InDelta(t, 1, email.OpenRate, 1e-6)
+	assert.Equal(t, int32(1), email.OpenedCount.Value)
+	assert.InDelta(t, 1, email.OpenRate.Value, 1e-6)
 	assert.Equal(t, int32(2), ov.Current.Sending.Broadcast, "both messages were sent")
 	untracked := lo.SumBy(ov.Timeseries, func(p siteapi.SiteAnalyticsPoint) int32 { return p.Untracked })
 	assert.Equal(t, int32(1), untracked, "the series reconciles with the cards")
@@ -72,9 +75,14 @@ func TestABroadcastsFiguresReportItsUntrackedCount(t *testing.T) {
 	report, err := api.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: externalapi.EntityId(fixtures.BroadcastGlobexID)})
 	require.NoError(t, err)
 
+	assert.Equal(t, siteapi.FigureConfidenceLow, site.Stats.OpenedCount.Value.Confidence)
+	assert.Equal(t, siteapi.FigureConfidenceLow, site.Stats.OpenRate.Value.Confidence)
+	assert.Equal(t, siteapi.FigureConfidenceLow, site.Stats.ClickToOpenRate.Value.Confidence)
 	assert.Equal(t, int32(1), site.Stats.SentCount)
 	assert.Equal(t, int32(1), site.Stats.UntrackedCount)
-	assert.Zero(t, site.Stats.OpenRate.Value, "no tracked message to open")
+	assert.Zero(t, site.Stats.OpenRate.Value.Value, "no tracked message to open")
+	assert.Equal(t, externalapi.FigureConfidenceLow, report.OpenedCount.Value.Confidence)
+	assert.Equal(t, externalapi.FigureConfidenceLow, report.OpenRate.Value.Confidence)
 	assert.Equal(t, int32(1), report.SentCount)
 	assert.Equal(t, int32(1), report.UntrackedCount)
 }
@@ -91,8 +99,8 @@ func TestABroadcastsOpenedAndClickedAreCountedOverItsTrackedMessages(t *testing.
 
 	assert.Equal(t, int32(3), report.SentCount)
 	assert.Equal(t, int32(2), report.UntrackedCount)
-	assert.Equal(t, int32(1), report.OpenedCount.Value)
+	assert.Equal(t, int32(1), report.OpenedCount.Value.Value)
 	assert.Equal(t, int32(1), report.ClickedCount)
-	assert.InDelta(t, 1, report.OpenRate.Value, 1e-6, "opened ÷ the tracked message")
+	assert.InDelta(t, 1, report.OpenRate.Value.Value, 1e-6, "opened ÷ the tracked message")
 	assert.InDelta(t, 1, report.ClickRate, 1e-6, "clicked ÷ the tracked message")
 }

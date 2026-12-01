@@ -5926,3 +5926,27 @@
   workspace_id: 76
   occurred_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
+
+# Umbrella's tracking mix Broadcast (broadcasts.yml): a privacy proxy opened its tracked message and,
+# before its tracking was withdrawn, the withdrawn one. Its machine count is over the tracked one
+# (ADR 0189), before message retention deletes the messages and after.
+- id: 60035 # fixture: EventUmbrellaMachineOpenTracked
+  subject_id: tracked@umbrella.test
+  email: tracked@umbrella.test
+  action: email.opened
+  properties: '{"broadcastId":7347,"outboundMessageId":7360,"machine":true}'
+  machine: true
+  broadcast_id: 7347
+  workspace_id: 4
+  occurred_at: '{{hoursAgo 2}}'
+  created_at: '{{hoursAgo 2}}'
+- id: 60036 # fixture: EventUmbrellaMachineOpenWithdrawn
+  subject_id: withdrawn@umbrella.test
+  email: withdrawn@umbrella.test
+  action: email.opened
+  properties: '{"broadcastId":7347,"outboundMessageId":7361,"machine":true}'
+  machine: true
+  broadcast_id: 7347
+  workspace_id: 4
+  occurred_at: '{{hoursAgo 2}}'
+  created_at: '{{hoursAgo 2}}'

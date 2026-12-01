@@ -19581,6 +19581,24 @@ func (x *BroadcastScopedCreate) SetNillableScheduledAt(v *time.Time) *BroadcastS
 
 const RoleOf_BroadcastScopedCreate_SetNillableScheduledAt = RoleStep
 
+// SetSendingStartedAt sets the "sending_started_at" field.
+func (x *BroadcastScopedCreate) SetSendingStartedAt(v time.Time) *BroadcastScopedCreate {
+	x.set = append(x.set, func(b *BroadcastCreate) { b.SetSendingStartedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetSendingStartedAt = RoleStep
+
+// SetNillableSendingStartedAt sets the "sending_started_at" field if the given value is not nil.
+func (x *BroadcastScopedCreate) SetNillableSendingStartedAt(v *time.Time) *BroadcastScopedCreate {
+	if v != nil {
+		x.SetSendingStartedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetNillableSendingStartedAt = RoleStep
+
 // SetSentAt sets the "sent_at" field.
 func (x *BroadcastScopedCreate) SetSentAt(v time.Time) *BroadcastScopedCreate {
 	x.set = append(x.set, func(b *BroadcastCreate) { b.SetSentAt(v) })
@@ -20293,6 +20311,30 @@ func (u *BroadcastScopedUpsert) ClearScheduledAt() *BroadcastScopedUpsert {
 }
 
 const RoleOf_BroadcastScopedUpsert_ClearScheduledAt = RoleStep
+
+// SetSendingStartedAt sets the "sending_started_at" field.
+func (u *BroadcastScopedUpsert) SetSendingStartedAt(v time.Time) *BroadcastScopedUpsert {
+	u.u.Set(broadcast.FieldSendingStartedAt, v)
+	return u
+}
+
+const RoleOf_BroadcastScopedUpsert_SetSendingStartedAt = RoleStep
+
+// UpdateSendingStartedAt sets the "sending_started_at" field to the value that was provided on create.
+func (u *BroadcastScopedUpsert) UpdateSendingStartedAt() *BroadcastScopedUpsert {
+	u.u.SetExcluded(broadcast.FieldSendingStartedAt)
+	return u
+}
+
+const RoleOf_BroadcastScopedUpsert_UpdateSendingStartedAt = RoleStep
+
+// ClearSendingStartedAt clears the value of the "sending_started_at" field.
+func (u *BroadcastScopedUpsert) ClearSendingStartedAt() *BroadcastScopedUpsert {
+	u.u.SetNull(broadcast.FieldSendingStartedAt)
+	return u
+}
+
+const RoleOf_BroadcastScopedUpsert_ClearSendingStartedAt = RoleStep
 
 // SetSentAt sets the "sent_at" field.
 func (u *BroadcastScopedUpsert) SetSentAt(v time.Time) *BroadcastScopedUpsert {
@@ -21166,6 +21208,32 @@ func (x *BroadcastScopedUpdateOne) ClearScheduledAt() *BroadcastScopedUpdateOne 
 
 const RoleOf_BroadcastScopedUpdateOne_ClearScheduledAt = RoleStep
 
+// SetSendingStartedAt sets the "sending_started_at" field.
+func (x *BroadcastScopedUpdateOne) SetSendingStartedAt(v time.Time) *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.SetSendingStartedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_SetSendingStartedAt = RoleStep
+
+// SetNillableSendingStartedAt sets the "sending_started_at" field if the given value is not nil.
+func (x *BroadcastScopedUpdateOne) SetNillableSendingStartedAt(v *time.Time) *BroadcastScopedUpdateOne {
+	if v != nil {
+		x.SetSendingStartedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_SetNillableSendingStartedAt = RoleStep
+
+// ClearSendingStartedAt clears the value of the "sending_started_at" field.
+func (x *BroadcastScopedUpdateOne) ClearSendingStartedAt() *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.ClearSendingStartedAt() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_ClearSendingStartedAt = RoleStep
+
 // SetSentAt sets the "sent_at" field.
 func (x *BroadcastScopedUpdateOne) SetSentAt(v time.Time) *BroadcastScopedUpdateOne {
 	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.SetSentAt(v) })
@@ -21965,6 +22033,32 @@ func (x *BroadcastScopedUpdate) ClearScheduledAt() *BroadcastScopedUpdate {
 }
 
 const RoleOf_BroadcastScopedUpdate_ClearScheduledAt = RoleStep
+
+// SetSendingStartedAt sets the "sending_started_at" field.
+func (x *BroadcastScopedUpdate) SetSendingStartedAt(v time.Time) *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.SetSendingStartedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_SetSendingStartedAt = RoleStep
+
+// SetNillableSendingStartedAt sets the "sending_started_at" field if the given value is not nil.
+func (x *BroadcastScopedUpdate) SetNillableSendingStartedAt(v *time.Time) *BroadcastScopedUpdate {
+	if v != nil {
+		x.SetSendingStartedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_SetNillableSendingStartedAt = RoleStep
+
+// ClearSendingStartedAt clears the value of the "sending_started_at" field.
+func (x *BroadcastScopedUpdate) ClearSendingStartedAt() *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.ClearSendingStartedAt() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_ClearSendingStartedAt = RoleStep
 
 // SetSentAt sets the "sent_at" field.
 func (x *BroadcastScopedUpdate) SetSentAt(v time.Time) *BroadcastScopedUpdate {
@@ -45473,6 +45567,24 @@ func (x *EventScopedCreate) SetNillableMachine(v *bool) *EventScopedCreate {
 
 const RoleOf_EventScopedCreate_SetNillableMachine = RoleStep
 
+// SetPrunedMessageTracking sets the "pruned_message_tracking" field.
+func (x *EventScopedCreate) SetPrunedMessageTracking(v event.PrunedMessageTracking) *EventScopedCreate {
+	x.set = append(x.set, func(b *EventCreate) { b.SetPrunedMessageTracking(v) })
+	return x
+}
+
+const RoleOf_EventScopedCreate_SetPrunedMessageTracking = RoleStep
+
+// SetNillablePrunedMessageTracking sets the "pruned_message_tracking" field if the given value is not nil.
+func (x *EventScopedCreate) SetNillablePrunedMessageTracking(v *event.PrunedMessageTracking) *EventScopedCreate {
+	if v != nil {
+		x.SetPrunedMessageTracking(*v)
+	}
+	return x
+}
+
+const RoleOf_EventScopedCreate_SetNillablePrunedMessageTracking = RoleStep
+
 // SetCaptured sets the "captured" field.
 func (x *EventScopedCreate) SetCaptured(v bool) *EventScopedCreate {
 	x.set = append(x.set, func(b *EventCreate) { b.SetCaptured(v) })
@@ -45894,6 +46006,30 @@ func (u *EventScopedUpsert) ClearProperties() *EventScopedUpsert {
 
 const RoleOf_EventScopedUpsert_ClearProperties = RoleStep
 
+// SetPrunedMessageTracking sets the "pruned_message_tracking" field.
+func (u *EventScopedUpsert) SetPrunedMessageTracking(v event.PrunedMessageTracking) *EventScopedUpsert {
+	u.u.Set(event.FieldPrunedMessageTracking, v)
+	return u
+}
+
+const RoleOf_EventScopedUpsert_SetPrunedMessageTracking = RoleStep
+
+// UpdatePrunedMessageTracking sets the "pruned_message_tracking" field to the value that was provided on create.
+func (u *EventScopedUpsert) UpdatePrunedMessageTracking() *EventScopedUpsert {
+	u.u.SetExcluded(event.FieldPrunedMessageTracking)
+	return u
+}
+
+const RoleOf_EventScopedUpsert_UpdatePrunedMessageTracking = RoleStep
+
+// ClearPrunedMessageTracking clears the value of the "pruned_message_tracking" field.
+func (u *EventScopedUpsert) ClearPrunedMessageTracking() *EventScopedUpsert {
+	u.u.SetNull(event.FieldPrunedMessageTracking)
+	return u
+}
+
+const RoleOf_EventScopedUpsert_ClearPrunedMessageTracking = RoleStep
+
 // UpdateBroadcastID sets the "broadcast_id" field to the value that was provided on create.
 func (u *EventScopedUpsert) UpdateBroadcastID() *EventScopedUpsert {
 	u.u.SetExcluded(event.FieldBroadcastID)
@@ -46312,6 +46448,32 @@ func (x *EventScopedUpdateOne) ClearProperties() *EventScopedUpdateOne {
 
 const RoleOf_EventScopedUpdateOne_ClearProperties = RoleStep
 
+// SetPrunedMessageTracking sets the "pruned_message_tracking" field.
+func (x *EventScopedUpdateOne) SetPrunedMessageTracking(v event.PrunedMessageTracking) *EventScopedUpdateOne {
+	x.set = append(x.set, func(b *EventUpdateOne) { b.SetPrunedMessageTracking(v) })
+	return x
+}
+
+const RoleOf_EventScopedUpdateOne_SetPrunedMessageTracking = RoleStep
+
+// SetNillablePrunedMessageTracking sets the "pruned_message_tracking" field if the given value is not nil.
+func (x *EventScopedUpdateOne) SetNillablePrunedMessageTracking(v *event.PrunedMessageTracking) *EventScopedUpdateOne {
+	if v != nil {
+		x.SetPrunedMessageTracking(*v)
+	}
+	return x
+}
+
+const RoleOf_EventScopedUpdateOne_SetNillablePrunedMessageTracking = RoleStep
+
+// ClearPrunedMessageTracking clears the value of the "pruned_message_tracking" field.
+func (x *EventScopedUpdateOne) ClearPrunedMessageTracking() *EventScopedUpdateOne {
+	x.set = append(x.set, func(b *EventUpdateOne) { b.ClearPrunedMessageTracking() })
+	return x
+}
+
+const RoleOf_EventScopedUpdateOne_ClearPrunedMessageTracking = RoleStep
+
 // SetBroadcastID sets the "broadcast_id" field.
 func (x *EventScopedUpdateOne) SetBroadcastID(v int64) *EventScopedUpdateOne {
 	x.set = append(x.set, func(b *EventUpdateOne) { b.SetBroadcastID(v) })
@@ -46700,6 +46862,32 @@ func (x *EventScopedUpdate) ClearProperties() *EventScopedUpdate {
 }
 
 const RoleOf_EventScopedUpdate_ClearProperties = RoleStep
+
+// SetPrunedMessageTracking sets the "pruned_message_tracking" field.
+func (x *EventScopedUpdate) SetPrunedMessageTracking(v event.PrunedMessageTracking) *EventScopedUpdate {
+	x.set = append(x.set, func(b *EventUpdate) { b.SetPrunedMessageTracking(v) })
+	return x
+}
+
+const RoleOf_EventScopedUpdate_SetPrunedMessageTracking = RoleStep
+
+// SetNillablePrunedMessageTracking sets the "pruned_message_tracking" field if the given value is not nil.
+func (x *EventScopedUpdate) SetNillablePrunedMessageTracking(v *event.PrunedMessageTracking) *EventScopedUpdate {
+	if v != nil {
+		x.SetPrunedMessageTracking(*v)
+	}
+	return x
+}
+
+const RoleOf_EventScopedUpdate_SetNillablePrunedMessageTracking = RoleStep
+
+// ClearPrunedMessageTracking clears the value of the "pruned_message_tracking" field.
+func (x *EventScopedUpdate) ClearPrunedMessageTracking() *EventScopedUpdate {
+	x.set = append(x.set, func(b *EventUpdate) { b.ClearPrunedMessageTracking() })
+	return x
+}
+
+const RoleOf_EventScopedUpdate_ClearPrunedMessageTracking = RoleStep
 
 // SetBroadcastID sets the "broadcast_id" field.
 func (x *EventScopedUpdate) SetBroadcastID(v int64) *EventScopedUpdate {

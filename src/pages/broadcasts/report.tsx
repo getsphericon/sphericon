@@ -1,9 +1,11 @@
 import { Badge, Button, Group, SimpleGrid, Stack, Text, Title } from '@mantine/core'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import type { TFunction } from 'i18next'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { LinkClickTable } from '../../components/LinkClickTable.tsx'
+import { MachineOpensLine } from '../../components/openFigure/MachineOpensLine.tsx'
 import { OutcomeCards } from '../../components/OutcomeCounts.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
@@ -14,7 +16,13 @@ import {
   siteBroadcastsGetOptions,
   siteSegmentsGetOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteBroadcastResource, SiteBroadcastStats } from '../../generated/site/types.gen.ts'
+import type {
+  OpenCount,
+  OpenRate,
+  SiteBroadcastDetail,
+  SiteBroadcastResource,
+  SiteBroadcastStats,
+} from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as broadcastsReportRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.tsx'
 import { formatMessageRevenue } from '../../utils/messageRevenue.ts'
@@ -23,27 +31,34 @@ import { BroadcastProgress } from './BroadcastProgress.tsx'
 import { BroadcastStatusBadge } from './BroadcastStatusBadge.tsx'
 import { useCancelBroadcast } from './cancelBroadcast.tsx'
 
+// A report card's figure: a count, an amount formatted in its currency, or an open count.
+type StatValue = number | string | OpenCount
+
 interface Entry<V> {
   label: string
   value: V | null
+  // A line under the figure that qualifies it, as the machine opens qualify the opened count.
+  details?: ReactNode
 }
 
 // Only the figures the Broadcast's Channel reports are shown: one it does not report is null, and
 // has no card (Telegram has no delivered, opened, bounced or complained count; only SMS has an
 // undelivered one, and a count of the sends its Sending window judged by one time zone).
-function reported<V>(entries: Entry<V>[]): { label: string; value: V }[] {
-  return entries.flatMap(({ label, value }) => (value === null ? [] : [{ label, value }]))
+function reported<V>(entries: Entry<V>[]): (Entry<V> & { value: V })[] {
+  return entries.flatMap((entry) =>
+    entry.value === null ? [] : [{ ...entry, value: entry.value }],
+  )
 }
 
 // The cancelled figure is a cancelled Broadcast's own: on any other it is zero, and has no card.
 function statEntries(
   t: TFunction,
-  broadcast: SiteBroadcastResource,
+  broadcast: SiteBroadcastDetail,
   locale: string,
-): { label: string; value: number | string }[] {
+): (Entry<StatValue> & { value: StatValue })[] {
   const { stats } = broadcast
   return [
-    ...reported<number | string>([
+    ...reported<StatValue>([
       { label: t(($) => $.broadcasts.stats.recipients), value: stats.recipientsTotal },
       { label: t(($) => $.broadcasts.stats.sent), value: stats.sentCount },
       { label: t(($) => $.broadcasts.stats.skipped), value: stats.skippedCount },
@@ -58,7 +73,16 @@ function statEntries(
       { label: t(($) => $.broadcasts.stats.bounced), value: stats.bouncedCount },
       { label: t(($) => $.broadcasts.stats.complained), value: stats.complainedCount },
       { label: t(($) => $.broadcasts.stats.captured), value: stats.capturedCount },
-      { label: t(($) => $.broadcasts.stats.opened), value: stats.openedCount },
+      {
+        label: t(($) => $.broadcasts.stats.opened),
+        value: stats.openedCount,
+        details: (
+          <MachineOpensLine
+            figure={stats.machineOpenedCount}
+            eventsRetentionDays={stats.eventsRetentionDays}
+          />
+        ),
+      },
       { label: t(($) => $.broadcasts.stats.clicked), value: stats.clickedCount },
       { label: t(($) => $.broadcasts.stats.untracked), value: stats.untrackedCount },
       { label: t(($) => $.broadcasts.stats.unsubscribed), value: stats.unsubscribedCount },
@@ -84,8 +108,11 @@ function revenueEntries(
   ]
 }
 
-function rateEntries(t: TFunction, stats: SiteBroadcastStats): { label: string; value: number }[] {
-  return reported<number>([
+function rateEntries(
+  t: TFunction,
+  stats: SiteBroadcastStats,
+): { label: string; value: number | OpenRate }[] {
+  return reported<number | OpenRate>([
     { label: t(($) => $.broadcasts.stats.deliveryRate), value: stats.deliveryRate },
     { label: t(($) => $.broadcasts.stats.openRate), value: stats.openRate },
     { label: t(($) => $.broadcasts.stats.clickRate), value: stats.clickRate },
@@ -198,7 +225,9 @@ function BroadcastReport() {
 
       <SimpleGrid cols={{ base: 2, sm: 3 }}>
         {statEntries(t, broadcast, locale).map((entry) => (
-          <StatCard key={entry.label} label={entry.label} value={entry.value} />
+          <StatCard key={entry.label} label={entry.label} value={entry.value}>
+            {entry.details}
+          </StatCard>
         ))}
       </SimpleGrid>
 

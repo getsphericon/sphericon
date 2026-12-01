@@ -8,7 +8,7 @@ import {
   handleSiteSegmentsGet,
 } from '../../generated/site/msw.gen.ts'
 import { Route as broadcastsReportRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.tsx'
-import { testId } from '../../test/payloads.ts'
+import { openFigure, testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -28,7 +28,9 @@ const STATS = {
   singleZoneCount: null,
   pendingCount: 0,
   cancelledCount: 0,
-  openedCount: 80,
+  openedCount: openFigure(80),
+  machineOpenedCount: openFigure(17),
+  eventsRetentionDays: 15,
   clickedCount: 20,
   untrackedCount: 12,
   unsubscribedCount: 3,
@@ -39,9 +41,9 @@ const STATS = {
   complainedCount: 6,
   capturedCount: 9,
   deliveryRate: 0.95,
-  openRate: 0.5,
+  openRate: openFigure(0.5),
   clickRate: 0.125,
-  clickToOpenRate: 0.25,
+  clickToOpenRate: openFigure(0.25),
   unsubscribeRate: 0.015,
   failureRate: 0.05,
   revenue: { reportingCurrency: 'USD', orders: 11, amount: 4550 },
@@ -64,6 +66,9 @@ test('renders the broadcast header, counters and rates', async () => {
 
   const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
 
+  await expect.element(screen.getByText('Low confidence', { exact: true }).first()).toBeVisible()
+  await expect.element(screen.getByText('Machine opens', { exact: true })).toBeVisible()
+  await expect.element(screen.getByText('17', { exact: true })).toBeVisible()
   await expect.element(screen.getByText('Big news')).toBeInTheDocument()
   await expect.element(screen.getByText('Read this')).toBeInTheDocument()
   await expect.element(screen.getByText('Sent', { exact: true }).first()).toBeInTheDocument()
@@ -358,4 +363,16 @@ test('an SMS broadcast shows its delivered and undelivered figures', async () =>
     const absentMessage = screen.getByText(absent, { exact: true }).elements()
     expect(absentMessage).toEqual([])
   }
+})
+
+test('explains the unavailable machine count past Event retention', async () => {
+  worker.use(
+    handleSiteBroadcastsGet(() =>
+      HttpResponse.json({ ...BROADCAST, stats: { ...STATS, machineOpenedCount: null } }),
+    ),
+    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
+  )
+  const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
+  await expect.element(screen.getByText(/Unavailable\./)).toBeVisible()
+  await expect.element(screen.getByText('Events retained for 15 days.')).toBeVisible()
 })

@@ -22,7 +22,7 @@ import (
 
 // module is the Broadcasts module over the delivery's Outbound send.
 func (d *delivery) module() *broadcasts.Module {
-	return broadcasts.New(d.env.Bus, testhelper.Renderer(), d.out, linkclick.New())
+	return broadcasts.New(d.env.Bus, testhelper.Renderer(), d.out, linkclick.New(), 0)
 }
 
 // cancel cancels the Broadcast through the module.

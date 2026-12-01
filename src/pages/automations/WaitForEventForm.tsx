@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { emptyGroup } from '../../components/conditions/condition.ts'
 import { ConditionBuilder } from '../../components/conditions/ConditionBuilder.tsx'
 import type { MessageStep } from '../../components/conditions/ConditionBuilder.tsx'
+import { WeakOpenWarning } from '../../components/conditions/WeakOpenWarning.tsx'
 import { zMessageEngagement, zWaitForEventStepInput } from '../../generated/site/zod.gen.ts'
 import { useSchemaForm } from '../../resources/schemaForm.ts'
 import type { SchemaForm } from '../../resources/schemaForm.ts'
@@ -122,6 +123,7 @@ function AwaitedMessageFields({
           }}
         />
       </Input.Wrapper>
+      <WeakOpenWarning test={{ kind: 'message', engagement: form.values.engagement }} />
     </>
   )
 }

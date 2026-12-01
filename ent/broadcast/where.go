@@ -152,6 +152,11 @@ func ScheduledAt(v time.Time) predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldEQ(FieldScheduledAt, v))
 }
 
+// SendingStartedAt applies equality check predicate on the "sending_started_at" field. It's identical to SendingStartedAtEQ.
+func SendingStartedAt(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldEQ(FieldSendingStartedAt, v))
+}
+
 // SentAt applies equality check predicate on the "sent_at" field. It's identical to SentAtEQ.
 func SentAt(v time.Time) predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldEQ(FieldSentAt, v))
@@ -1235,6 +1240,56 @@ func ScheduledAtIsNil() predicate.Broadcast {
 // ScheduledAtNotNil applies the NotNil predicate on the "scheduled_at" field.
 func ScheduledAtNotNil() predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldNotNull(FieldScheduledAt))
+}
+
+// SendingStartedAtEQ applies the EQ predicate on the "sending_started_at" field.
+func SendingStartedAtEQ(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldEQ(FieldSendingStartedAt, v))
+}
+
+// SendingStartedAtNEQ applies the NEQ predicate on the "sending_started_at" field.
+func SendingStartedAtNEQ(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNEQ(FieldSendingStartedAt, v))
+}
+
+// SendingStartedAtIn applies the In predicate on the "sending_started_at" field.
+func SendingStartedAtIn(vs ...time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIn(FieldSendingStartedAt, vs...))
+}
+
+// SendingStartedAtNotIn applies the NotIn predicate on the "sending_started_at" field.
+func SendingStartedAtNotIn(vs ...time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotIn(FieldSendingStartedAt, vs...))
+}
+
+// SendingStartedAtGT applies the GT predicate on the "sending_started_at" field.
+func SendingStartedAtGT(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldGT(FieldSendingStartedAt, v))
+}
+
+// SendingStartedAtGTE applies the GTE predicate on the "sending_started_at" field.
+func SendingStartedAtGTE(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldGTE(FieldSendingStartedAt, v))
+}
+
+// SendingStartedAtLT applies the LT predicate on the "sending_started_at" field.
+func SendingStartedAtLT(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldLT(FieldSendingStartedAt, v))
+}
+
+// SendingStartedAtLTE applies the LTE predicate on the "sending_started_at" field.
+func SendingStartedAtLTE(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldLTE(FieldSendingStartedAt, v))
+}
+
+// SendingStartedAtIsNil applies the IsNil predicate on the "sending_started_at" field.
+func SendingStartedAtIsNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIsNull(FieldSendingStartedAt))
+}
+
+// SendingStartedAtNotNil applies the NotNil predicate on the "sending_started_at" field.
+func SendingStartedAtNotNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotNull(FieldSendingStartedAt))
 }
 
 // SentAtEQ applies the EQ predicate on the "sent_at" field.

@@ -61,7 +61,8 @@ func TestSendMovesDraftToSendingAndQueuesTheJobImmediately(t *testing.T) {
 }
 
 func TestSendClearsTheScheduleOfAScheduledBroadcast(t *testing.T) {
-	env := testhelper.Setup(t)
+	now := time.Date(2026, 1, 9, 10, 30, 0, 0, time.UTC)
+	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }))
 	m := testhelper.Module[*broadcasts.Module](env)
 
 	b, err := m.Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastScheduledID, testhelper.BroadcastRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastScheduledID))
@@ -69,6 +70,8 @@ func TestSendClearsTheScheduleOfAScheduledBroadcast(t *testing.T) {
 
 	assert.Equal(t, broadcast.StatusSending, b.Status)
 	assert.Nil(t, b.ScheduledAt)
+	require.NotNil(t, b.SendingStartedAt)
+	assert.True(t, now.Equal(*b.SendingStartedAt))
 }
 
 func TestSendLeavesTheBroadcastADraftWhenTheJobCannotBeQueued(t *testing.T) {

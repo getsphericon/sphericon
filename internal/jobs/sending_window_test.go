@@ -78,7 +78,7 @@ func TestABroadcastTextsTheRecipientsInsideTheirWindowAndTheOthersWhenItOpens(t 
 	env.DB.Confirmation.UpdateOneID(fixtures.ConfirmationLacunaDotID).SetDestination(dotInHonolulu).ExecX(ctx)
 	ids, err := planAudience(ctx, env.DB, mod, id)
 	require.NoError(t, err)
-	env.DB.Broadcast.UpdateOneID(id).SetStatus(broadcast.StatusSending).ExecX(ctx)
+	env.DB.Broadcast.UpdateOneID(id).SetStatus(broadcast.StatusSending).SetSendingStartedAt(time.Now()).ExecX(ctx)
 	dot := env.DB.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(id), broadcastrecipient.ContactID(fixtures.ContactLacunaDotID)).OnlyX(ctx)
 	errs := lo.Map(ids, func(rid int64, _ int) error { return deliverRecipient(ctx, env.DB, mod, rid) })
 
@@ -172,7 +172,7 @@ func TestABroadcastTextHeldByTheWindowKeepsItsWaitOnItsMessage(t *testing.T) {
 	env.WindowSMS(t, fixtures.LacunaID, 9*time.Hour, 17*time.Hour)
 	_, err := planAudience(ctx, env.DB, mod, id)
 	require.NoError(t, err)
-	env.DB.Broadcast.UpdateOneID(id).SetStatus(broadcast.StatusSending).ExecX(ctx)
+	env.DB.Broadcast.UpdateOneID(id).SetStatus(broadcast.StatusSending).SetSendingStartedAt(time.Now()).ExecX(ctx)
 	ada := env.DB.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(id), broadcastrecipient.ContactID(fixtures.ContactLacunaAdaID)).OnlyX(ctx)
 	atSix := deliverRecipient(ctx, env.DB, mod, ada.ID)
 	require.Error(t, atSix, "6:00 is outside the window")

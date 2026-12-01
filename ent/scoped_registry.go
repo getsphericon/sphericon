@@ -1111,6 +1111,9 @@ func ScopedEntities() []*ScopedEntity {
 				if src.ScheduledAt != nil {
 					b.SetScheduledAt(*src.ScheduledAt)
 				}
+				if src.SendingStartedAt != nil {
+					b.SetSendingStartedAt(*src.SendingStartedAt)
+				}
 				if src.SentAt != nil {
 					b.SetSentAt(*src.SentAt)
 				}
@@ -2305,6 +2308,9 @@ func ScopedEntities() []*ScopedEntity {
 					b.SetEmailRunAt(*src.EmailRunAt)
 				}
 				b.SetMachine(src.Machine)
+				if src.PrunedMessageTracking != nil {
+					b.SetPrunedMessageTracking(*src.PrunedMessageTracking)
+				}
 				b.SetCaptured(src.Captured)
 				if src.BroadcastID != nil {
 					b.SetBroadcastID(remap("Broadcast", *src.BroadcastID))

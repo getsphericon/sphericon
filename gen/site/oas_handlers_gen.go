@@ -10243,7 +10243,7 @@ func (s *Server) handleSiteBroadcastsGetRequest(args [2]string, argsEscaped bool
 
 	var rawBody []byte
 
-	var response *SiteBroadcastResource
+	var response *SiteBroadcastDetail
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -10268,7 +10268,7 @@ func (s *Server) handleSiteBroadcastsGetRequest(args [2]string, argsEscaped bool
 		type (
 			Request  = struct{}
 			Params   = SiteBroadcastsGetParams
-			Response = *SiteBroadcastResource
+			Response = *SiteBroadcastDetail
 		)
 		response, err = middleware.HookMiddleware[
 			Request,

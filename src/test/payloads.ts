@@ -19,6 +19,8 @@ import type {
 
 // Typed building blocks for the contract-typed `{ body }` responses of the generated MSW handlers.
 
+export const openFigure = (value: number) => ({ value, confidence: 'low' as const })
+
 export const TIMESTAMPS = { createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' }
 
 // The properties of a Contact that may have no value, each null as the API returns it (ADR 0197):
@@ -216,7 +218,9 @@ export const NO_AUTOMATION_RESULTS: AutomationResults = {
 
 // The report of an Automation nothing went through: no message, no Enrollment, no path taken.
 export const NO_AUTOMATION_REPORT: AutomationReport = {
-  opens: 0,
+  opens: openFigure(0),
+  machineOpens: openFigure(0),
+  eventsRetentionDays: 400,
   clicks: 0,
   delivered: 0,
   bounced: 0,

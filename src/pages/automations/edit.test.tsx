@@ -525,3 +525,31 @@ test('Publish shows the warnings of the email steps beside the review, and still
   await expect.poll(() => published).toEqual([testId(5)])
   await expect.element(screen.getByText('Automation published')).toBeInTheDocument()
 })
+
+test.each(['Trigger', 'exit', 'goal'] as const)(
+  'the %s warns on an open and saves the matcher',
+  async (editor) => {
+    const { screen, bodies } = await renderEditor(STORED)
+    await openNode(screen, 'Trigger')
+    if (editor !== 'Trigger') {
+      await screen.getByRole('button', { name: `Add ${editor} event` }).click()
+    }
+    const field = screen.getByRole('combobox', {
+      name: editor === 'Trigger' ? 'Trigger event' : 'Event',
+      exact: true,
+    })
+    const warning = screen.getByText(/clicks are a stronger signal/i)
+    await field.fill('email.clicked')
+    await expect.element(warning).not.toBeInTheDocument()
+    await field.fill('email.opened')
+    await expect.element(warning).toBeVisible()
+    await save(screen)
+    const matcher = { action: 'email.opened' }
+    const expected = {
+      Trigger: { trigger: matcher },
+      exit: { exitEvents: [matcher] },
+      goal: { goalEvent: matcher },
+    }
+    await expect.poll(() => bodies).toMatchObject([expected[editor]])
+  },
+)

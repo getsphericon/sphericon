@@ -141,7 +141,7 @@ func (d *Delivery) plan(ctx context.Context, s *ent.Scoped, id int64, t trigger)
 
 	// The move wins the compare-and-swap before the hold is cleared, so a stale plan never
 	// touches a Broadcast it lost.
-	if err := begin(ctx, s, b.ID, t); err != nil {
+	if err := begin(ctx, s, b.ID, t, d.out.Now()); err != nil {
 		return nil, err
 	}
 	if err := clearHold(ctx, s, b.ID); err != nil {

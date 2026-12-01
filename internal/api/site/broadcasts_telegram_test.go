@@ -41,6 +41,7 @@ func TestSiteTelegramBroadcastIsCreatedWithItsTextAndReportsFiguresPerChannel(t 
 	assert.Empty(t, made.Warnings, "email's lint does not apply to a text")
 	st := read.Stats
 	assert.True(t, st.OpenedCount.Null)
+	assert.True(t, st.MachineOpenedCount.Null)
 	assert.True(t, st.DeliveredCount.Null)
 	assert.True(t, st.BouncedCount.Null)
 	assert.True(t, st.ComplainedCount.Null)

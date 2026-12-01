@@ -441,7 +441,7 @@ type EmailEngagement struct {
 	URL         string    `json:"url,omitempty"`
 	DedupID     string    `json:"dedupId,omitempty"`
 	// Machine is set on an open or click made by software (ADR 0053): it stays in the Event log
-	// but counts toward no figure, sets no rollup and starts no Automation.
+	// and only a machine open figure counts it. It sets no rollup and starts no Automation.
 	Machine bool `json:"machine,omitempty"`
 
 	// The envelope an Outbound send stamps on email.sent (ADR 0015, ADR 0011):

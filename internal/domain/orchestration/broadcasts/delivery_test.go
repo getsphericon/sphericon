@@ -88,7 +88,7 @@ func newDelivery(t *testing.T, now func() time.Time) *delivery {
 
 // broadcasts is the Broadcasts module over the delivery's Outbound send, whose clock it reads.
 func (d *delivery) broadcasts() *broadcasts.Module {
-	return broadcasts.New(d.env.Bus, testhelper.Renderer(), d.out, linkclick.New())
+	return broadcasts.New(d.env.Bus, testhelper.Renderer(), d.out, linkclick.New(), 0)
 }
 
 // detail is the sending Broadcast's figures and progress at now on the clock of the delivery's

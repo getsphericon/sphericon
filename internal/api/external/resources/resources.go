@@ -349,6 +349,9 @@ func optEditorDocument(doc json.RawMessage) externalapi.OptEditorDocument {
 // goverter:extend ruleActions
 // goverter:extend ruleResults
 // goverter:extend editorDocument
+// goverter:extend openCount
+// goverter:extend nilOpenCount
+// goverter:extend nilOpenRate
 // goverter:extend nilInt32
 // goverter:extend count
 // goverter:extend maxPerDay
@@ -370,7 +373,6 @@ func optEditorDocument(doc json.RawMessage) externalapi.OptEditorDocument {
 // goverter:extend durationSeconds
 // goverter:extend eventAction
 // goverter:extend broadcastContent
-// goverter:extend nilFloat32
 // goverter:extend nilFloat64
 // goverter:extend emailContentChannel
 // goverter:extend automationPath
@@ -440,6 +442,8 @@ type Converter interface {
 	// goverter:map Figures.Pending PendingCount
 	// goverter:map Figures.Failed FailedCount
 	// goverter:map Figures.Cancelled CancelledCount
+	// goverter:map MachineOpens.MachineOpenedCount MachineOpenedCount
+	// goverter:map MachineOpens.EventsRetentionDays EventsRetentionDays
 	// goverter:map Figures.Opened OpenedCount
 	// goverter:map Figures.Clicked ClickedCount
 	// goverter:map Figures.Unsubscribed UnsubscribedCount
@@ -1054,6 +1058,24 @@ func nilEntityID(v *int64) externalapi.NilEntityId {
 	return convert.Nil[externalapi.NilEntityId]((*externalapi.EntityId)(v))
 }
 
+const openFigureConfidence = externalapi.FigureConfidenceLow
+
+func openCount(n int) externalapi.OpenCount {
+	return externalapi.OpenCount{Value: count(n), Confidence: openFigureConfidence}
+}
+
+func openRate(v float32) externalapi.OpenRate {
+	return externalapi.OpenRate{Value: v, Confidence: openFigureConfidence}
+}
+
+func nilOpenCount(v *int) externalapi.NilOpenCount {
+	return convert.NilVia[externalapi.NilOpenCount](v, openCount)
+}
+
+func nilOpenRate(v *float32) externalapi.NilOpenRate {
+	return convert.NilVia[externalapi.NilOpenRate](v, openRate)
+}
+
 // nilInt32 renders a limit: null when there is none.
 func nilInt32(v *int) externalapi.NilInt32 {
 	return convert.Nil[externalapi.NilInt32](convert.Int32Ptr(v))
@@ -1069,11 +1091,6 @@ func providerLimitSource(c Converter, v providerlimit.Source) externalapi.NilPro
 
 // jsonObject renders a stored JSON object (custom fields, event properties): absent when it has
 // no keys.
-// nilFloat32 renders a figure a Channel may not report: null when it does not.
-func nilFloat32(v *float32) externalapi.NilFloat32 {
-	return convert.Nil[externalapi.NilFloat32](v)
-}
-
 // nilFloat64 is a ratio that is undefined (null) when its denominator is zero.
 func nilFloat64(v *float64) externalapi.NilFloat64 {
 	return convert.Nil[externalapi.NilFloat64](v)

@@ -62,8 +62,8 @@ function WindowLine({ window }: { window: SendingWindow }) {
     .map((h) =>
       t(($) => $.settings.sendingRules.dayHours, {
         day: weekdayName(h.day, i18n.language),
-        opens: clock(h.opensAt),
-        closes: clock(h.closesAt),
+        opens: clock(h.startMinute),
+        closes: clock(h.endMinute),
       }),
     )
     .join(', ')

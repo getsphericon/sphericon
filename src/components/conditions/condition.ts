@@ -14,11 +14,14 @@ import {
   MomentOperator,
   NumberOperator,
   PresenceOperator,
+  SystemEventAction,
   TextOperator,
 } from '../../generated/site/types.gen.ts'
 import type {
   BranchPropertySource,
   AttributeLeafInput,
+  AwaitedMessageInput,
+  EventMatcherInput,
   BirthdayLeafInput,
   BranchCondition,
   BranchPropertyLeafInput,
@@ -733,6 +736,19 @@ export function toDraft(query: RuleGroupType, timeZone?: string): ConditionDraft
       return toLeaf(node, timeZone)
     }),
   }
+}
+
+// A Condition, Event matcher or awaited message whose result depends on an open (ADR 0189).
+export function testsOpen(
+  test: NodeDraft | EventMatcherInput | Pick<AwaitedMessageInput, 'kind' | 'engagement'>,
+): boolean {
+  if ('action' in test) {
+    return test.action === SystemEventAction.EMAIL_OPENED
+  }
+  if (test.kind === 'group') {
+    return test.entries.some(testsOpen)
+  }
+  return 'engagement' in test && test.engagement === MessageEngagement.OPENED
 }
 
 // Each place's Condition schema, typed.

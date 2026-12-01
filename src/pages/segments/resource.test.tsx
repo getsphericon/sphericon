@@ -443,3 +443,39 @@ test("a Segment's Condition edited in the builder is saved in the typed shape it
       },
     ])
 })
+
+// The Condition builder's caveat on a test of an open (ADR 0189).
+const WEAK_OPEN_WARNING =
+  'Email opens are a weak signal because mail apps can open messages automatically or block tracking images. Clicks are a stronger signal.'
+
+test.each([
+  ['email.opened', [WEAK_OPEN_WARNING]],
+  ['email.clicked', []],
+] as const)('saving a Segment that counts %s explains weak opens', async (action, warnings) => {
+  const condition: SegmentCondition = {
+    ...EMPTY_CONDITION,
+    entries: [{ kind: 'event', action, operator: 'atLeast', times: 1 }],
+  }
+  const stored = {
+    archivedAt: null,
+    id: testId(7),
+    name: 'Openers',
+    condition,
+    authors: [],
+    revision: 1,
+    ...TIMESTAMPS,
+  }
+  const bodies: unknown[] = []
+  serveCatalogue()
+  worker.use(
+    handleSiteEventsActions({ body: eventActions([action, 'signed_up']) }),
+    handleSiteSegmentsGet({ body: stored }),
+    handleSiteSegmentsUpdate(recording(bodies, stored)),
+  )
+  const { screen } = await renderWithRouter(<SegmentEditPage />, EDIT_ROUTE)
+  await screen.getByLabelText('Name', { exact: false }).fill('Engaged')
+  const warning = screen.getByText(/clicks are a stronger signal/i)
+  await expect.poll(() => warning.elements().map((el) => el.textContent)).toEqual(warnings)
+  await screen.getByRole('button', { name: 'Save' }).click()
+  await expect.poll(() => bodies).toMatchObject([{ name: 'Engaged', condition }])
+})

@@ -17,17 +17,22 @@ import (
 	"slices"
 	"time"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastfigure"
+	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations/automationsunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts/broadcastsunchecked"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/outboundmessagesunchecked"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/eventsunchecked"
 )
 
 // Batch is the rows one transaction removes: few enough that a large backlog never holds a long
@@ -47,10 +52,12 @@ type UseCase struct {
 	retention time.Duration
 	batch     int
 	now       func() time.Time
-	// messages deletes the Outbound messages and automations counts an Automation's into its
-	// figures, which New builds (ADR 0110: only a use case imports them).
+	// messages deletes the Outbound messages, automations counts an Automation's into its figures
+	// and eventMarks marks the machine opens of a Broadcast's pruned messages, which New builds
+	// (ADR 0110: only a use case imports them).
 	messages    *outboundmessagesunchecked.Module
 	automations *automationsunchecked.Module
+	eventMarks  *eventsunchecked.Module
 }
 
 // New returns the use case deleting messages older than retention (0 disables it), batch rows to a
@@ -58,7 +65,7 @@ type UseCase struct {
 // Broadcast of catalogue is frozen and pruned by its unchecked steps.
 func New(client *ent.Client, bus *events.Bus, catalogue *broadcasts.Module, retention time.Duration, batch int, now func() time.Time) *UseCase {
 	return &UseCase{client: client, bus: bus, unchecked: broadcastsunchecked.New(catalogue, bus, now), retention: retention, batch: batch, now: now,
-		messages: outboundmessagesunchecked.New(), automations: automationsunchecked.New(bus)}
+		messages: outboundmessagesunchecked.New(), automations: automationsunchecked.New(bus), eventMarks: eventsunchecked.New()}
 }
 
 // Pruned is how many Outbound messages a run deleted, by kind, and whether its budget ran out
@@ -212,7 +219,12 @@ func (r *run) broadcast(ctx context.Context, id int64) (int, error) {
 			if ids, err = r.unchecked.RecipientsOf(ctx, ts, id, r.batch); err != nil || len(ids) == 0 {
 				return err
 			}
-			if deleted, err = r.messages.DeleteOfRecipients(ctx, ts, ids); err != nil {
+			msgs, err := r.messages.TakeOfRecipients(ctx, ts, ids)
+			if err != nil {
+				return err
+			}
+			deleted = len(msgs)
+			if err := r.markMachineOpens(ctx, ts, id, msgs); err != nil {
 				return err
 			}
 			return r.unchecked.DeleteRecipients(ctx, ts, ids)
@@ -229,11 +241,19 @@ func (r *run) broadcast(ctx context.Context, id int64) (int, error) {
 		if !r.spend() {
 			return total, nil
 		}
-		n, err := r.messages.DeleteOfBroadcast(ctx, r.s, id, r.batch)
-		total += n
+		var n int
+		err := r.bus.WithinAuditTx(ctx, r.s, func(ts *ent.Scoped) error {
+			msgs, err := r.messages.TakeOfBroadcast(ctx, ts, id, r.batch)
+			if err != nil {
+				return err
+			}
+			n = len(msgs)
+			return r.markMachineOpens(ctx, ts, id, msgs)
+		})
 		if err != nil {
 			return total, err
 		}
+		total += n
 		if n < r.batch {
 			break
 		}
@@ -288,4 +308,15 @@ func (r *run) testReceipts(ctx context.Context) (int, error) {
 			return total, nil
 		}
 	}
+}
+
+// markMachineOpens copies the tracking of the Broadcast's messages deleted in ts onto their machine
+// opens, so the machine count keeps its tracked cohort without the rows (ADR 0189).
+func (r *run) markMachineOpens(ctx context.Context, ts *ent.Scoped, broadcastID int64, msgs []*ent.OutboundMessage) error {
+	tracked, untracked := lo.FilterReject(msgs, func(msg *ent.OutboundMessage, _ int) bool { return outboundmessages.IsTracked(msg) })
+	ids := func(msg *ent.OutboundMessage, _ int) int64 { return msg.ID }
+	if err := r.eventMarks.MarkBroadcastMachineOpens(ctx, ts, broadcastID, lo.Map(tracked, ids), event.PrunedMessageTrackingTracked); err != nil {
+		return err
+	}
+	return r.eventMarks.MarkBroadcastMachineOpens(ctx, ts, broadcastID, lo.Map(untracked, ids), event.PrunedMessageTrackingUntracked)
 }

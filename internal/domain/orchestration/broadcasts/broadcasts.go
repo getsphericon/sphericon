@@ -97,10 +97,11 @@ func (SendArgs) InsertOpts() river.InsertOpts { return river.InsertOpts{Queue: Q
 // call receives the Workspace-scoped client (ADR 0017) built by the entry point, so
 // the module writes no Workspace predicate and cannot name another Workspace.
 type Module struct {
-	bus      *events.Bus
-	renderer *emaildoc.Renderer
-	out      *outboundmessages.Module
-	clicks   *linkclick.Module
+	eventsRetention time.Duration
+	bus             *events.Bus
+	renderer        *emaildoc.Renderer
+	out             *outboundmessages.Module
+	clicks          *linkclick.Module
 	// audiences resolves the Contacts a plan takes; revenues reads what a Broadcast earned.
 	audiences audiences
 	revenues  *orders.Revenues
@@ -113,8 +114,8 @@ type Module struct {
 // New builds the module. The bus runs a claim and its send job in one transaction; the renderer
 // builds a body from its document; out is Outbound send, whose Send route Schedule asks whether the
 // Broadcast can send and the progress estimate paces by; clicks counts its Link clicks.
-func New(bus *events.Bus, renderer *emaildoc.Renderer, out *outboundmessages.Module, clicks *linkclick.Module) *Module {
-	return &Module{bus: bus, renderer: renderer, out: out, clicks: clicks, audiences: newAudiences(out), revenues: orders.NewRevenues(), windows: sendingwindow.New(), hosts: knownhosts.New()}
+func New(bus *events.Bus, renderer *emaildoc.Renderer, out *outboundmessages.Module, clicks *linkclick.Module, eventsRetention time.Duration) *Module {
+	return &Module{eventsRetention: eventsRetention, bus: bus, renderer: renderer, out: out, clicks: clicks, audiences: newAudiences(out), revenues: orders.NewRevenues(), windows: sendingwindow.New(), hosts: knownhosts.New()}
 }
 
 // Send moves a draft or scheduled Broadcast to sending (dropping any schedule) and queues
@@ -226,7 +227,7 @@ func checkWritten(b *ent.Broadcast) error {
 // Unschedule returns a scheduled Broadcast to draft and drops its schedule. The
 // delayed job stays queued; when it fires it finds a draft and does nothing.
 func (m *Module) Unschedule(ctx context.Context, s *ent.Scoped, id int64) (*ent.Broadcast, error) {
-	err := fire(ctx, s, id, triggerUnschedule, func(u *ent.BroadcastScopedUpdate) { u.ClearScheduledAt() })
+	err := fire(ctx, s, id, triggerUnschedule, m.out.Now(), func(u *ent.BroadcastScopedUpdate) { u.ClearScheduledAt() })
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
 		return nil, fmt.Errorf("%w: %w", ErrNotScheduled, err)
 	}
@@ -254,7 +255,7 @@ type Cancelled struct {
 // written before it is not in it, and neither are the rows of a plan the move overtook. The
 // report's cancelled figure, derived from the rows, counts every one that ends unsent.
 func (m *Module) Cancel(ctx context.Context, s *ent.Scoped, id int64) (Cancelled, error) {
-	err := fire(ctx, s, id, triggerCancel, func(u *ent.BroadcastScopedUpdate) {
+	err := fire(ctx, s, id, triggerCancel, m.out.Now(), func(u *ent.BroadcastScopedUpdate) {
 		u.SetCancelledAt(m.out.Now()).ClearHoldReason()
 	})
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
@@ -334,7 +335,7 @@ func (m *Module) arm(ctx context.Context, wl *ent.WorkspaceLocked, id, revision 
 		}
 	}
 	ts := wl.Scope()
-	if err := fire(ctx, ts, id, t, unarchived); err != nil {
+	if err := fire(ctx, ts, id, t, m.out.Now(), unarchived); err != nil {
 		b, getErr := m.Get(ctx, ts, id)
 		if getErr != nil {
 			return getErr
@@ -718,6 +719,7 @@ func (m *Module) Unarchive(ctx context.Context, s *ent.Scoped, id int64) (*ent.B
 // Report is a Broadcast's delivery report: its status, why it is held and its Figures, the Stats
 // as its Channel reports them. The rates are ratios in [0,1] where a zero denominator yields 0.
 type Report struct {
+	MachineOpens
 	Figures
 
 	Status     broadcast.Status
@@ -734,7 +736,11 @@ func (m *Module) Report(ctx context.Context, s *ent.Scoped, id int64) (Report, e
 	if err != nil {
 		return Report{}, err
 	}
-	return Report{Status: b.Status, HoldReason: b.HoldReason, Figures: figures[id].Figures()}, nil
+	machine, err := m.machineOpens(ctx, s, b)
+	if err != nil {
+		return Report{}, err
+	}
+	return Report{MachineOpens: machine, Status: b.Status, HoldReason: b.HoldReason, Figures: figures[id].Figures()}, nil
 }
 
 // editOfDraft is the edit of the Broadcast made on revision (ADR 0119), which writes only while it is

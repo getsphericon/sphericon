@@ -19,6 +19,7 @@ import type {
 } from '../../generated/site/types.gen.ts'
 import { Route as automationsDetailRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/index.tsx'
 import {
+  openFigure,
   connectionAuthor,
   emailIntegration,
   inAppAuthor,
@@ -74,19 +75,9 @@ test('shows the automation and the contacts enrolled in it', async () => {
     }),
     handleSiteAutomationReportsGet({
       body: {
-        opens: 0,
-        clicks: 0,
-        delivered: 0,
-        bounced: 0,
-        complained: 0,
-        captured: 0,
+        ...NO_AUTOMATION_REPORT,
+        eventsRetentionDays: 0,
         revenue: { reportingCurrency: 'USD', orders: 0, amount: 0 },
-        links: [],
-        steps: [],
-        versionSteps: [],
-        paths: [],
-        waitUntilSteps: [],
-        results: NO_AUTOMATION_RESULTS,
       },
     }),
     handleSiteEnrollmentsList({
@@ -123,6 +114,7 @@ test('shows the automation and the contacts enrolled in it', async () => {
   const { screen } = await renderWithRouter(<AutomationDetailPage />, MOUNT)
 
   await expect.element(screen.getByText('Welcome series')).toBeInTheDocument()
+  await expect.element(screen.getByText('Events retained indefinitely.')).toBeVisible()
   await expect.element(screen.getByText(testId(42))).toBeInTheDocument()
   await expect.element(screen.getByRole('cell', { name: 'Completed' })).toBeInTheDocument()
   // An Enrollment on a wait shows when the wait is due.
@@ -157,7 +149,9 @@ test('shows the opens, the clicks and the clicked links of the automation', asyn
     }),
     handleSiteAutomationReportsGet({
       body: {
-        opens: 12,
+        opens: openFigure(12),
+        machineOpens: openFigure(17),
+        eventsRetentionDays: 45,
         clicks: 9,
         delivered: 31,
         bounced: 4,
@@ -180,8 +174,12 @@ test('shows the opens, the clicks and the clicked links of the automation', asyn
 
   const { screen } = await renderWithRouter(<AutomationDetailPage />, MOUNT)
 
+  await expect.element(screen.getByText('Low confidence', { exact: true }).first()).toBeVisible()
   await expect.element(screen.getByText('Opens', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('12', { exact: true })).toBeInTheDocument()
+  await expect.element(screen.getByText('Machine opens')).toBeVisible()
+  await expect.element(screen.getByText('17', { exact: true })).toBeVisible()
+  await expect.element(screen.getByText('Events retained for 45 days.')).toBeVisible()
   await expect.element(screen.getByText('Delivered', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('31', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Bounced', { exact: true })).toBeInTheDocument()
@@ -221,19 +219,8 @@ test('shows the orders and the net revenue credited to the automation', async ()
     }),
     handleSiteAutomationReportsGet({
       body: {
-        opens: 0,
-        clicks: 0,
-        delivered: 0,
-        bounced: 0,
-        complained: 0,
-        captured: 0,
+        ...NO_AUTOMATION_REPORT,
         revenue: { reportingCurrency: 'USD', orders: 4, amount: 12000 },
-        links: [],
-        steps: [],
-        versionSteps: [],
-        paths: [],
-        waitUntilSteps: [],
-        results: NO_AUTOMATION_RESULTS,
       },
     }),
     handleSiteEnrollmentsList({ body: page([], 0) }),
@@ -766,19 +753,8 @@ test('an archived automation is read-only: it offers no edit and no publish', as
     }),
     handleSiteAutomationReportsGet({
       body: {
-        opens: 0,
-        clicks: 0,
-        delivered: 0,
-        bounced: 0,
-        complained: 0,
-        captured: 0,
+        ...NO_AUTOMATION_REPORT,
         revenue: { reportingCurrency: 'USD', orders: 0, amount: 0 },
-        links: [],
-        steps: [],
-        versionSteps: [],
-        paths: [],
-        waitUntilSteps: [],
-        results: NO_AUTOMATION_RESULTS,
       },
     }),
     handleSiteEnrollmentsList({ body: page([], 0) }),

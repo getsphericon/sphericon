@@ -133,14 +133,14 @@ export function SendingRulesFields({
                     day: weekdayName(day, i18n.language),
                   })}
                   w={120}
-                  {...form.getInputProps(`sendingWindows.${i}.days.${day}.opensAt`)}
+                  {...form.getInputProps(`sendingWindows.${i}.days.${day}.startMinute`)}
                 />
                 <TimeInput
                   aria-label={t(($) => $.settings.sendingRules.closesLabel, {
                     day: weekdayName(day, i18n.language),
                   })}
                   w={120}
-                  {...form.getInputProps(`sendingWindows.${i}.days.${day}.closesAt`)}
+                  {...form.getInputProps(`sendingWindows.${i}.days.${day}.endMinute`)}
                 />
               </Group>
             ))}

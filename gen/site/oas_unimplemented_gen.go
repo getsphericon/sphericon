@@ -577,7 +577,7 @@ func (UnimplementedHandler) SiteBroadcastsCreate(ctx context.Context, req *Creat
 // Get a resource by ID for the site UI.
 //
 // GET /workspaces/{workspaceId}/broadcasts/{id}
-func (UnimplementedHandler) SiteBroadcastsGet(ctx context.Context, params SiteBroadcastsGetParams) (r *SiteBroadcastResource, _ error) {
+func (UnimplementedHandler) SiteBroadcastsGet(ctx context.Context, params SiteBroadcastsGetParams) (r *SiteBroadcastDetail, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

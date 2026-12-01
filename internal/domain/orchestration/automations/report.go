@@ -32,7 +32,8 @@ import (
 // click is an Event (ADR 0053), so these are repeat counts, and they cover the Event retention
 // window; the engagement figures are not cut to the period.
 type Report struct {
-	Opens, Clicks int
+	Opens, MachineOpens, Clicks int
+	EventsRetentionDays         int
 	// Delivered, Bounced and Complained count the Automation's Outbound messages by their
 	// delivery result stamp (ADR 0053), so they do not shrink when Events expire, and add what its
 	// pruned messages counted (ADR 0143).
@@ -101,16 +102,21 @@ type VersionStepFigures struct {
 	SingleZone      int
 }
 
-// ReportOf counts, leaving out machine engagement (ADR 0053), the `email.opened` Events and the click Events
+// ReportOf counts human and machine `email.opened` Events separately and counts the human click Events
 // (`email.clicked`, `telegram.clicked`, `sms.clicked`) that carry the Automation, and the clicks by link, and reads its Results
 // over the period p.
 func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, p ReportPeriod) (Report, error) {
 	if _, err := m.Get(ctx, s, id); err != nil {
 		return Report{}, err
 	}
-	opens, err := s.Event().Query().
-		Where(event.ActionEQ(systemevent.EmailOpened), events.HumanOnly(), event.AutomationID(id)).
-		Count(ctx)
+	var opens []struct {
+		Machine bool `json:"machine"`
+		Count   int  `json:"count"`
+	}
+	horizon := events.HorizonAt(m.eventsRetention, m.now())
+	err := s.Event().Query().
+		Where(event.ActionEQ(systemevent.EmailOpened), event.AutomationID(id), horizon.Kept()).
+		GroupBy(event.FieldMachine).Aggregate(ent.Count()).Scan(ctx, &opens)
 	if err != nil {
 		return Report{}, err
 	}
@@ -152,7 +158,15 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, p Report
 		return Report{}, err
 	}
 	report := Report{
-		Opens: opens, Clicks: linkclick.Total(links), Links: links, Revenue: revenue.Of(id), Results: results,
+		EventsRetentionDays: events.RetentionDays(m.eventsRetention),
+		Clicks:              linkclick.Total(links), Links: links, Revenue: revenue.Of(id), Results: results,
+	}
+	for _, row := range opens {
+		if row.Machine {
+			report.MachineOpens = row.Count
+		} else {
+			report.Opens = row.Count
+		}
 	}
 	if len(delivery) > 0 {
 		report.Delivered, report.Bounced, report.Complained = delivery[0].Delivered, delivery[0].Bounced, delivery[0].Complained

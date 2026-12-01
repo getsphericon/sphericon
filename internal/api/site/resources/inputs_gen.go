@@ -1254,8 +1254,8 @@ func (c *InputsImpl) SendingWindowChannelIn(source site.SendingWindowChannel) ch
 func (c *InputsImpl) SendingWindowHoursIn(source site.SendingWindowHoursInput) workspaces.OpenHours {
 	var workspacesOpenHours workspaces.OpenHours
 	workspacesOpenHours.Day = c.WeekdayIn(source.Day)
-	workspacesOpenHours.OpensAt = minuteOfDayIn(source.OpensAt)
-	workspacesOpenHours.ClosesAt = minuteOfDayIn(source.ClosesAt)
+	workspacesOpenHours.StartMinute = minuteOfDayIn(source.StartMinute)
+	workspacesOpenHours.EndMinute = minuteOfDayIn(source.EndMinute)
 	return workspacesOpenHours
 }
 func (c *InputsImpl) SendingWindowIn(source site.SendingWindowInput) workspaces.SendingWindow {

@@ -308,3 +308,17 @@ func TestExternalSegmentsPreviewLeavesOutAContactWhoRefusedTracking(t *testing.T
 	assert.EqualValues(t, 1, afterNegated.UnknownEngagement, "Alice, under the negation too")
 	assert.Equal(t, all.Count, after.Count+afterNegated.Count+after.UnknownEngagement)
 }
+
+// A test of an open is saved as it is (ADR 0189): its caveat is the confidence the figures carry
+// and the description of email.opened, not a refusal.
+func TestExternalSegmentsSaveATestOfAnOpen(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeSegmentsWrite)
+	const condition = `{"kind":"group","combinator":"and","entries":[{"kind":"event","action":"email.opened","operator":"atLeast","times":1}]}`
+
+	created, err := c.SegmentsCreate(t.Context(), &externalapi.CreateSegmentInput{Name: "Openers", Condition: testhelper.ConditionInput[externalapi.SegmentConditionInput](t, condition)})
+	require.NoError(t, err)
+	saved := testhelper.JSONOf(t, &created.Condition)
+
+	assert.JSONEq(t, condition, saved)
+}

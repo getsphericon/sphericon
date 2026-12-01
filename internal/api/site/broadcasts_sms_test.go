@@ -80,6 +80,7 @@ func TestSiteSMSBroadcastToASegmentTextsTheConfirmedNumbersAndReportsItsFigures(
 	assert.Zero(t, st.FailedCount)
 	assert.Zero(t, st.PendingCount)
 	assert.True(t, st.OpenedCount.Null)
+	assert.True(t, st.MachineOpenedCount.Null)
 	assert.Equal(t, siteapi.NewNilInt32(0), st.DeliveredCount, "SMS reports deliveries, none yet")
 	assert.Equal(t, siteapi.NewNilInt32(0), st.UndeliveredCount)
 	assert.True(t, st.BouncedCount.Null)

@@ -41,7 +41,7 @@ func capOf(ch siteapi.FrequencyCapChannel, country string, maxMessages, period i
 func hoursOf(opens, closes int32, days ...siteapi.Weekday) []siteapi.SendingWindowHours {
 	hours := make([]siteapi.SendingWindowHours, 0, len(days))
 	for _, d := range days {
-		hours = append(hours, siteapi.SendingWindowHours{Day: d, OpensAt: siteapi.MinuteOfDay(opens), ClosesAt: siteapi.MinuteOfDay(closes)})
+		hours = append(hours, siteapi.SendingWindowHours{Day: d, StartMinute: siteapi.MinuteOfDay(opens), EndMinute: siteapi.MinuteOfDay(closes)})
 	}
 	return hours
 }
@@ -143,20 +143,20 @@ func TestAnOwnerReplacesTheSendingRulesAndTheChangeIsAudited(t *testing.T) {
 		},
 		"sending_windows": {
 			"from": [{"channel": "sms", "country": null, "hours": [
-				{"day": "monday", "opensAt": 0, "closesAt": 1440}, {"day": "tuesday", "opensAt": 0, "closesAt": 1440},
-				{"day": "wednesday", "opensAt": 0, "closesAt": 1440}, {"day": "thursday", "opensAt": 0, "closesAt": 1440},
-				{"day": "friday", "opensAt": 0, "closesAt": 1440}, {"day": "saturday", "opensAt": 0, "closesAt": 1440},
-				{"day": "sunday", "opensAt": 0, "closesAt": 1440}]}],
+				{"day": "monday", "startMinute": 0, "endMinute": 1440}, {"day": "tuesday", "startMinute": 0, "endMinute": 1440},
+				{"day": "wednesday", "startMinute": 0, "endMinute": 1440}, {"day": "thursday", "startMinute": 0, "endMinute": 1440},
+				{"day": "friday", "startMinute": 0, "endMinute": 1440}, {"day": "saturday", "startMinute": 0, "endMinute": 1440},
+				{"day": "sunday", "startMinute": 0, "endMinute": 1440}]}],
 			"to": [
 				{"channel": "sms", "country": null, "hours": [
-					{"day": "monday", "opensAt": 480, "closesAt": 1200}, {"day": "tuesday", "opensAt": 480, "closesAt": 1200},
-					{"day": "wednesday", "opensAt": 480, "closesAt": 1200}, {"day": "thursday", "opensAt": 480, "closesAt": 1200},
-					{"day": "friday", "opensAt": 480, "closesAt": 1200}, {"day": "saturday", "opensAt": 480, "closesAt": 1200},
-					{"day": "sunday", "opensAt": 480, "closesAt": 1200}]},
+					{"day": "monday", "startMinute": 480, "endMinute": 1200}, {"day": "tuesday", "startMinute": 480, "endMinute": 1200},
+					{"day": "wednesday", "startMinute": 480, "endMinute": 1200}, {"day": "thursday", "startMinute": 480, "endMinute": 1200},
+					{"day": "friday", "startMinute": 480, "endMinute": 1200}, {"day": "saturday", "startMinute": 480, "endMinute": 1200},
+					{"day": "sunday", "startMinute": 480, "endMinute": 1200}]},
 				{"channel": "sms", "country": "US", "hours": [
-					{"day": "monday", "opensAt": 540, "closesAt": 1080}, {"day": "tuesday", "opensAt": 540, "closesAt": 1080},
-					{"day": "wednesday", "opensAt": 540, "closesAt": 1080}, {"day": "thursday", "opensAt": 540, "closesAt": 1080},
-					{"day": "friday", "opensAt": 540, "closesAt": 1080}]}
+					{"day": "monday", "startMinute": 540, "endMinute": 1080}, {"day": "tuesday", "startMinute": 540, "endMinute": 1080},
+					{"day": "wednesday", "startMinute": 540, "endMinute": 1080}, {"day": "thursday", "startMinute": 540, "endMinute": 1080},
+					{"day": "friday", "startMinute": 540, "endMinute": 1080}]}
 			]
 		}
 	}`, string(diff))
@@ -274,7 +274,7 @@ func TestARuleTheChannelOrItsShapeCannotHoldIsRefused(t *testing.T) {
 		{"a day listed twice", asInput(nil, []siteapi.SendingWindow{windowOf("", hoursOf(480, 1200, siteapi.WeekdayMonday, siteapi.WeekdayMonday))}),
 			"sendingWindows.0.hours.1.day", "listed twice"},
 		{"a window that closes as it opens", asInput(nil, []siteapi.SendingWindow{windowOf("", hoursOf(600, 600, siteapi.WeekdayMonday))}),
-			"sendingWindows.0.hours.0.closesAt", "closes after it opens"},
+			"sendingWindows.0.hours.0.endMinute", "closes after it opens"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

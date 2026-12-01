@@ -26,7 +26,11 @@ const workspace = (permissions: Permission[]): SiteWorkspaceResource =>
 const defaults: SiteSendingRulesResource = {
   frequencyCaps: [{ channel: 'sms', country: null, maxMessages: 3, periodMinutes: 1440 }],
   sendingWindows: [
-    { channel: 'sms', country: null, hours: [{ day: 'monday', opensAt: 480, closesAt: 1200 }] },
+    {
+      channel: 'sms',
+      country: null,
+      hours: [{ day: 'monday', startMinute: 480, endMinute: 1200 }],
+    },
   ],
   revision: 3,
 }
@@ -81,7 +85,7 @@ test('a refusal of a window day shows under that day', async () => {
     handleSiteWorkspacesReplaceSendingRules(() =>
       problem(422, {
         title: 'Unprocessable',
-        errors: { 'sendingWindows.0.hours.0.closesAt': ['Close after it opens.'] },
+        errors: { 'sendingWindows.0.hours.0.endMinute': ['Close after it opens.'] },
       }),
     ),
   )

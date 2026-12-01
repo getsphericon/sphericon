@@ -910,6 +910,7 @@ var (
 		{Name: "condition", Type: field.TypeJSON, Nullable: true},
 		{Name: "status", Type: field.TypeEnum, Enums: []string{"draft", "scheduled", "sending", "sent", "failed", "cancelled"}, Default: "draft"},
 		{Name: "scheduled_at", Type: field.TypeTime, Nullable: true},
+		{Name: "sending_started_at", Type: field.TypeTime, Nullable: true},
 		{Name: "sent_at", Type: field.TypeTime, Nullable: true},
 		{Name: "failed_at", Type: field.TypeTime, Nullable: true},
 		{Name: "cancelled_at", Type: field.TypeTime, Nullable: true},
@@ -927,19 +928,19 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "broadcasts_segments_segment",
-				Columns:    []*schema.Column{BroadcastsColumns[27]},
+				Columns:    []*schema.Column{BroadcastsColumns[28]},
 				RefColumns: []*schema.Column{SegmentsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "broadcasts_integrations_integration",
-				Columns:    []*schema.Column{BroadcastsColumns[28]},
+				Columns:    []*schema.Column{BroadcastsColumns[29]},
 				RefColumns: []*schema.Column{IntegrationsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "broadcasts_workspaces_broadcasts",
-				Columns:    []*schema.Column{BroadcastsColumns[29]},
+				Columns:    []*schema.Column{BroadcastsColumns[30]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -948,12 +949,12 @@ var (
 			{
 				Name:    "broadcast_workspace_id_segment_id",
 				Unique:  false,
-				Columns: []*schema.Column{BroadcastsColumns[29], BroadcastsColumns[27]},
+				Columns: []*schema.Column{BroadcastsColumns[30], BroadcastsColumns[28]},
 			},
 			{
 				Name:    "broadcast_workspace_id_integration_id",
 				Unique:  false,
-				Columns: []*schema.Column{BroadcastsColumns[29], BroadcastsColumns[28]},
+				Columns: []*schema.Column{BroadcastsColumns[30], BroadcastsColumns[29]},
 			},
 		},
 	}
@@ -2039,6 +2040,7 @@ var (
 		{Name: "occurred_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "email_run_at", Type: field.TypeTime, Nullable: true},
 		{Name: "machine", Type: field.TypeBool, Default: false},
+		{Name: "pruned_message_tracking", Type: field.TypeEnum, Nullable: true, Enums: []string{"tracked", "untracked"}},
 		{Name: "captured", Type: field.TypeBool, Default: false},
 		{Name: "url", Type: field.TypeString, Nullable: true},
 		{Name: "backfill", Type: field.TypeBool, Default: false},
@@ -2056,25 +2058,25 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "events_contacts_events",
-				Columns:    []*schema.Column{EventsColumns[17]},
+				Columns:    []*schema.Column{EventsColumns[18]},
 				RefColumns: []*schema.Column{ContactsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "events_broadcasts_broadcast",
-				Columns:    []*schema.Column{EventsColumns[18]},
+				Columns:    []*schema.Column{EventsColumns[19]},
 				RefColumns: []*schema.Column{BroadcastsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "events_automations_automation",
-				Columns:    []*schema.Column{EventsColumns[19]},
+				Columns:    []*schema.Column{EventsColumns[20]},
 				RefColumns: []*schema.Column{AutomationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "events_workspaces_events",
-				Columns:    []*schema.Column{EventsColumns[20]},
+				Columns:    []*schema.Column{EventsColumns[21]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -2083,22 +2085,22 @@ var (
 			{
 				Name:    "event_workspace_id_source_id",
 				Unique:  true,
-				Columns: []*schema.Column{EventsColumns[20], EventsColumns[3]},
+				Columns: []*schema.Column{EventsColumns[21], EventsColumns[3]},
 			},
 			{
 				Name:    "event_workspace_id_contact_id_action",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[20], EventsColumns[17], EventsColumns[8]},
+				Columns: []*schema.Column{EventsColumns[21], EventsColumns[18], EventsColumns[8]},
 			},
 			{
 				Name:    "event_workspace_id_action_occurred_at",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[20], EventsColumns[8], EventsColumns[10]},
+				Columns: []*schema.Column{EventsColumns[21], EventsColumns[8], EventsColumns[10]},
 			},
 			{
 				Name:    "event_workspace_id_email_action_email_run_at",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[20], EventsColumns[6], EventsColumns[8], EventsColumns[11]},
+				Columns: []*schema.Column{EventsColumns[21], EventsColumns[6], EventsColumns[8], EventsColumns[11]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "email_run_at IS NOT NULL",
 				},
@@ -2106,12 +2108,12 @@ var (
 			{
 				Name:    "event_workspace_id_visitor_id",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[20], EventsColumns[4]},
+				Columns: []*schema.Column{EventsColumns[21], EventsColumns[4]},
 			},
 			{
 				Name:    "event_workspace_id_broadcast_id",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[20], EventsColumns[18]},
+				Columns: []*schema.Column{EventsColumns[21], EventsColumns[19]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "broadcast_id IS NOT NULL",
 				},
@@ -2119,7 +2121,7 @@ var (
 			{
 				Name:    "event_workspace_id_automation_id",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[20], EventsColumns[19]},
+				Columns: []*schema.Column{EventsColumns[21], EventsColumns[20]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "automation_id IS NOT NULL",
 				},
@@ -2127,7 +2129,7 @@ var (
 			{
 				Name:    "event_workspace_id_updated_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[20], EventsColumns[2], EventsColumns[0]},
+				Columns: []*schema.Column{EventsColumns[21], EventsColumns[2], EventsColumns[0]},
 			},
 			{
 				Name:    "events_created_at_analytical_idx",
@@ -5089,16 +5091,17 @@ func init() {
 		Table: "broadcasts",
 	}
 	BroadcastsTable.Annotation.Checks = map[string]string{
-		"broadcasts_cancelled_at_check":      "status <> 'cancelled' OR cancelled_at IS NOT NULL",
-		"broadcasts_channel_check":           "channel IN ('email', 'telegram', 'sms')",
-		"broadcasts_condition_check":         "jsonb_typeof(condition) = 'object'",
-		"broadcasts_condition_entries_check": "condition IS NULL OR COALESCE(jsonb_typeof(condition -> 'entries') = 'array', false)",
-		"broadcasts_content_check":           "(channel = 'email' AND subject IS NOT NULL AND body IS NOT NULL AND text IS NULL AND buttons IS NULL AND image_url IS NULL AND unsubscribe_button IS NULL) OR (channel = 'telegram' AND text IS NOT NULL AND buttons IS NOT NULL AND subject IS NULL AND body IS NULL AND from_name IS NULL AND from_email IS NULL AND doc IS NULL AND editor_version IS NULL) OR (channel = 'sms' AND text IS NOT NULL AND subject IS NULL AND body IS NULL AND from_name IS NULL AND from_email IS NULL AND doc IS NULL AND editor_version IS NULL AND buttons IS NULL AND image_url IS NULL AND unsubscribe_button IS NULL)",
-		"broadcasts_failed_at_check":         "status <> 'failed' OR failed_at IS NOT NULL",
-		"broadcasts_hold_reason_check":       "hold_reason IN ('workspace_suspended', 'workspace_pending_deletion', 'staff_hold', 'no_integration', 'unverified_domain', 'provider_stopped', 'provider_refused')",
-		"broadcasts_scheduled_at_check":      "status <> 'scheduled' OR scheduled_at IS NOT NULL",
-		"broadcasts_sent_at_check":           "status <> 'sent' OR sent_at IS NOT NULL",
-		"broadcasts_status_check":            "status IN ('draft', 'scheduled', 'sending', 'sent', 'failed', 'cancelled')",
+		"broadcasts_cancelled_at_check":       "status <> 'cancelled' OR cancelled_at IS NOT NULL",
+		"broadcasts_channel_check":            "channel IN ('email', 'telegram', 'sms')",
+		"broadcasts_condition_check":          "jsonb_typeof(condition) = 'object'",
+		"broadcasts_condition_entries_check":  "condition IS NULL OR COALESCE(jsonb_typeof(condition -> 'entries') = 'array', false)",
+		"broadcasts_content_check":            "(channel = 'email' AND subject IS NOT NULL AND body IS NOT NULL AND text IS NULL AND buttons IS NULL AND image_url IS NULL AND unsubscribe_button IS NULL) OR (channel = 'telegram' AND text IS NOT NULL AND buttons IS NOT NULL AND subject IS NULL AND body IS NULL AND from_name IS NULL AND from_email IS NULL AND doc IS NULL AND editor_version IS NULL) OR (channel = 'sms' AND text IS NOT NULL AND subject IS NULL AND body IS NULL AND from_name IS NULL AND from_email IS NULL AND doc IS NULL AND editor_version IS NULL AND buttons IS NULL AND image_url IS NULL AND unsubscribe_button IS NULL)",
+		"broadcasts_failed_at_check":          "status <> 'failed' OR failed_at IS NOT NULL",
+		"broadcasts_hold_reason_check":        "hold_reason IN ('workspace_suspended', 'workspace_pending_deletion', 'staff_hold', 'no_integration', 'unverified_domain', 'provider_stopped', 'provider_refused')",
+		"broadcasts_scheduled_at_check":       "status <> 'scheduled' OR scheduled_at IS NOT NULL",
+		"broadcasts_sending_started_at_check": "status IN ('draft', 'scheduled') OR sending_started_at IS NOT NULL",
+		"broadcasts_sent_at_check":            "status <> 'sent' OR sent_at IS NOT NULL",
+		"broadcasts_status_check":             "status IN ('draft', 'scheduled', 'sending', 'sent', 'failed', 'cancelled')",
 	}
 	BroadcastAuthorsTable.ForeignKeys[0].RefTable = BroadcastsTable
 	BroadcastAuthorsTable.ForeignKeys[1].RefTable = UsersTable
@@ -5296,7 +5299,8 @@ func init() {
 		Table: "events",
 	}
 	EventsTable.Annotation.Checks = map[string]string{
-		"events_email_lower": "email = lower(email)",
+		"events_email_lower":                   "email = lower(email)",
+		"events_pruned_message_tracking_check": "pruned_message_tracking IN ('tracked', 'untracked')",
 	}
 	EventJournalEntriesTable.ForeignKeys[0].RefTable = WorkspacesTable
 	EventJournalEntriesTable.Annotation = &entsql.Annotation{

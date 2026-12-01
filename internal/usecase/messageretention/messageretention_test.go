@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastfigure"
@@ -310,4 +311,37 @@ func TestAFrozenBroadcastKeepsItsUntrackedCount(t *testing.T) {
 	assert.Equal(t, 2, mix.Untracked)
 	assert.Equal(t, 1, mix.Opened)
 	assert.Equal(t, 1, mix.Clicked)
+}
+
+// Fixtures (events.yml): a privacy proxy opened the tracking mix Broadcast's tracked message and
+// the one whose tracking was withdrawn since; the Broadcast began sending three hours ago.
+func TestBroadcastMachineOpensKeepTheTrackedCohortUntilItsEventHorizon(t *testing.T) {
+	const retention = 4 * time.Hour
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now), testhelper.WithConfig(func(c *config.Config) { c.EventsRetention = retention }))
+	ctx := t.Context()
+	b := testhelper.Module[*broadcasts.Module](env)
+	scope := env.DB.Scoped(fixtures.UmbrellaID)
+	read := func() *int {
+		t.Helper()
+		r, err := b.Report(ctx, scope, fixtures.BroadcastUmbrellaTrackingMixID)
+		require.NoError(t, err)
+		return r.MachineOpenedCount
+	}
+	now := clock.Now()
+
+	inside := read()
+	clock.Advance(2 * time.Hour)
+	past := read()
+	clock.Set(now)
+	_, err := retentionAt(env, time.Hour, 1, now).Prune(ctx, fixtures.UmbrellaID, messageretention.Budget)
+	require.NoError(t, err)
+	frozen := read()
+	clock.Advance(2 * time.Hour)
+	frozenPast := read()
+
+	assert.Equal(t, new(1), inside, "the withdrawn message is outside the tracked cohort")
+	assert.Nil(t, past, "past the horizon while the message rows still exist")
+	assert.Equal(t, new(1), frozen, "pruning keeps the withdrawn message outside the count")
+	assert.Nil(t, frozenPast, "the frozen Broadcast keeps its horizon")
 }

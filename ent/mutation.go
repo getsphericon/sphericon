@@ -19492,6 +19492,7 @@ type BroadcastMutation struct {
 	condition          **conditiontree.Segment
 	status             *broadcast.Status
 	scheduled_at       *time.Time
+	sending_started_at *time.Time
 	sent_at            *time.Time
 	failed_at          *time.Time
 	cancelled_at       *time.Time
@@ -20730,6 +20731,55 @@ func (m *BroadcastMutation) ResetScheduledAt() {
 	delete(m.clearedFields, broadcast.FieldScheduledAt)
 }
 
+// SetSendingStartedAt sets the "sending_started_at" field.
+func (m *BroadcastMutation) SetSendingStartedAt(t time.Time) {
+	m.sending_started_at = &t
+}
+
+// SendingStartedAt returns the value of the "sending_started_at" field in the mutation.
+func (m *BroadcastMutation) SendingStartedAt() (r time.Time, exists bool) {
+	v := m.sending_started_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSendingStartedAt returns the old "sending_started_at" field's value of the Broadcast entity.
+// If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastMutation) OldSendingStartedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSendingStartedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSendingStartedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSendingStartedAt: %w", err)
+	}
+	return oldValue.SendingStartedAt, nil
+}
+
+// ClearSendingStartedAt clears the value of the "sending_started_at" field.
+func (m *BroadcastMutation) ClearSendingStartedAt() {
+	m.sending_started_at = nil
+	m.clearedFields[broadcast.FieldSendingStartedAt] = struct{}{}
+}
+
+// SendingStartedAtCleared returns if the "sending_started_at" field was cleared in this mutation.
+func (m *BroadcastMutation) SendingStartedAtCleared() bool {
+	_, ok := m.clearedFields[broadcast.FieldSendingStartedAt]
+	return ok
+}
+
+// ResetSendingStartedAt resets all changes to the "sending_started_at" field.
+func (m *BroadcastMutation) ResetSendingStartedAt() {
+	m.sending_started_at = nil
+	delete(m.clearedFields, broadcast.FieldSendingStartedAt)
+}
+
 // SetSentAt sets the "sent_at" field.
 func (m *BroadcastMutation) SetSentAt(t time.Time) {
 	m.sent_at = &t
@@ -21198,7 +21248,7 @@ func (m *BroadcastMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *BroadcastMutation) Fields() []string {
-	fields := make([]string, 0, 29)
+	fields := make([]string, 0, 30)
 	if m.created_at != nil {
 		fields = append(fields, broadcast.FieldCreatedAt)
 	}
@@ -21271,6 +21321,9 @@ func (m *BroadcastMutation) Fields() []string {
 	if m.scheduled_at != nil {
 		fields = append(fields, broadcast.FieldScheduledAt)
 	}
+	if m.sending_started_at != nil {
+		fields = append(fields, broadcast.FieldSendingStartedAt)
+	}
 	if m.sent_at != nil {
 		fields = append(fields, broadcast.FieldSentAt)
 	}
@@ -21342,6 +21395,8 @@ func (m *BroadcastMutation) Field(name string) (ent.Value, bool) {
 		return m.Status()
 	case broadcast.FieldScheduledAt:
 		return m.ScheduledAt()
+	case broadcast.FieldSendingStartedAt:
+		return m.SendingStartedAt()
 	case broadcast.FieldSentAt:
 		return m.SentAt()
 	case broadcast.FieldFailedAt:
@@ -21409,6 +21464,8 @@ func (m *BroadcastMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldStatus(ctx)
 	case broadcast.FieldScheduledAt:
 		return m.OldScheduledAt(ctx)
+	case broadcast.FieldSendingStartedAt:
+		return m.OldSendingStartedAt(ctx)
 	case broadcast.FieldSentAt:
 		return m.OldSentAt(ctx)
 	case broadcast.FieldFailedAt:
@@ -21596,6 +21653,13 @@ func (m *BroadcastMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetScheduledAt(v)
 		return nil
+	case broadcast.FieldSendingStartedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSendingStartedAt(v)
+		return nil
 	case broadcast.FieldSentAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -21721,6 +21785,9 @@ func (m *BroadcastMutation) ClearedFields() []string {
 	if m.FieldCleared(broadcast.FieldScheduledAt) {
 		fields = append(fields, broadcast.FieldScheduledAt)
 	}
+	if m.FieldCleared(broadcast.FieldSendingStartedAt) {
+		fields = append(fields, broadcast.FieldSendingStartedAt)
+	}
 	if m.FieldCleared(broadcast.FieldSentAt) {
 		fields = append(fields, broadcast.FieldSentAt)
 	}
@@ -21794,6 +21861,9 @@ func (m *BroadcastMutation) ClearField(name string) error {
 		return nil
 	case broadcast.FieldScheduledAt:
 		m.ClearScheduledAt()
+		return nil
+	case broadcast.FieldSendingStartedAt:
+		m.ClearSendingStartedAt()
 		return nil
 	case broadcast.FieldSentAt:
 		m.ClearSentAt()
@@ -21889,6 +21959,9 @@ func (m *BroadcastMutation) ResetField(name string) error {
 		return nil
 	case broadcast.FieldScheduledAt:
 		m.ResetScheduledAt()
+		return nil
+	case broadcast.FieldSendingStartedAt:
+		m.ResetSendingStartedAt()
 		return nil
 	case broadcast.FieldSentAt:
 		m.ResetSentAt()
@@ -47377,37 +47450,38 @@ func (m *ErasureMutation) ResetEdge(name string) error {
 // EventMutation represents an operation that mutates the Event nodes in the graph.
 type EventMutation struct {
 	config
-	op                Op
-	typ               string
-	id                *int64
-	created_at        *time.Time
-	updated_at        *time.Time
-	source_id         *string
-	visitor_id        *string
-	subject_id        *string
-	email             *string
-	phone             *string
-	action            *string
-	properties        *map[string]interface{}
-	occurred_at       *time.Time
-	email_run_at      *time.Time
-	machine           *bool
-	captured          *bool
-	url               *string
-	backfill          *bool
-	send_locked       *bool
-	clearedFields     map[string]struct{}
-	workspace         *int64
-	clearedworkspace  bool
-	contact           *int64
-	clearedcontact    bool
-	broadcast         *int64
-	clearedbroadcast  bool
-	automation        *int64
-	clearedautomation bool
-	done              bool
-	oldValue          func(context.Context) (*Event, error)
-	predicates        []predicate.Event
+	op                      Op
+	typ                     string
+	id                      *int64
+	created_at              *time.Time
+	updated_at              *time.Time
+	source_id               *string
+	visitor_id              *string
+	subject_id              *string
+	email                   *string
+	phone                   *string
+	action                  *string
+	properties              *map[string]interface{}
+	occurred_at             *time.Time
+	email_run_at            *time.Time
+	machine                 *bool
+	pruned_message_tracking *event.PrunedMessageTracking
+	captured                *bool
+	url                     *string
+	backfill                *bool
+	send_locked             *bool
+	clearedFields           map[string]struct{}
+	workspace               *int64
+	clearedworkspace        bool
+	contact                 *int64
+	clearedcontact          bool
+	broadcast               *int64
+	clearedbroadcast        bool
+	automation              *int64
+	clearedautomation       bool
+	done                    bool
+	oldValue                func(context.Context) (*Event, error)
+	predicates              []predicate.Event
 }
 
 var _ ent.Mutation = (*EventMutation)(nil)
@@ -48122,6 +48196,55 @@ func (m *EventMutation) ResetMachine() {
 	m.machine = nil
 }
 
+// SetPrunedMessageTracking sets the "pruned_message_tracking" field.
+func (m *EventMutation) SetPrunedMessageTracking(emt event.PrunedMessageTracking) {
+	m.pruned_message_tracking = &emt
+}
+
+// PrunedMessageTracking returns the value of the "pruned_message_tracking" field in the mutation.
+func (m *EventMutation) PrunedMessageTracking() (r event.PrunedMessageTracking, exists bool) {
+	v := m.pruned_message_tracking
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPrunedMessageTracking returns the old "pruned_message_tracking" field's value of the Event entity.
+// If the Event object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventMutation) OldPrunedMessageTracking(ctx context.Context) (v *event.PrunedMessageTracking, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPrunedMessageTracking is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPrunedMessageTracking requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPrunedMessageTracking: %w", err)
+	}
+	return oldValue.PrunedMessageTracking, nil
+}
+
+// ClearPrunedMessageTracking clears the value of the "pruned_message_tracking" field.
+func (m *EventMutation) ClearPrunedMessageTracking() {
+	m.pruned_message_tracking = nil
+	m.clearedFields[event.FieldPrunedMessageTracking] = struct{}{}
+}
+
+// PrunedMessageTrackingCleared returns if the "pruned_message_tracking" field was cleared in this mutation.
+func (m *EventMutation) PrunedMessageTrackingCleared() bool {
+	_, ok := m.clearedFields[event.FieldPrunedMessageTracking]
+	return ok
+}
+
+// ResetPrunedMessageTracking resets all changes to the "pruned_message_tracking" field.
+func (m *EventMutation) ResetPrunedMessageTracking() {
+	m.pruned_message_tracking = nil
+	delete(m.clearedFields, event.FieldPrunedMessageTracking)
+}
+
 // SetCaptured sets the "captured" field.
 func (m *EventMutation) SetCaptured(b bool) {
 	m.captured = &b
@@ -48519,7 +48642,7 @@ func (m *EventMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *EventMutation) Fields() []string {
-	fields := make([]string, 0, 20)
+	fields := make([]string, 0, 21)
 	if m.created_at != nil {
 		fields = append(fields, event.FieldCreatedAt)
 	}
@@ -48561,6 +48684,9 @@ func (m *EventMutation) Fields() []string {
 	}
 	if m.machine != nil {
 		fields = append(fields, event.FieldMachine)
+	}
+	if m.pruned_message_tracking != nil {
+		fields = append(fields, event.FieldPrunedMessageTracking)
 	}
 	if m.captured != nil {
 		fields = append(fields, event.FieldCaptured)
@@ -48616,6 +48742,8 @@ func (m *EventMutation) Field(name string) (ent.Value, bool) {
 		return m.EmailRunAt()
 	case event.FieldMachine:
 		return m.Machine()
+	case event.FieldPrunedMessageTracking:
+		return m.PrunedMessageTracking()
 	case event.FieldCaptured:
 		return m.Captured()
 	case event.FieldBroadcastID:
@@ -48665,6 +48793,8 @@ func (m *EventMutation) OldField(ctx context.Context, name string) (ent.Value, e
 		return m.OldEmailRunAt(ctx)
 	case event.FieldMachine:
 		return m.OldMachine(ctx)
+	case event.FieldPrunedMessageTracking:
+		return m.OldPrunedMessageTracking(ctx)
 	case event.FieldCaptured:
 		return m.OldCaptured(ctx)
 	case event.FieldBroadcastID:
@@ -48784,6 +48914,13 @@ func (m *EventMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetMachine(v)
 		return nil
+	case event.FieldPrunedMessageTracking:
+		v, ok := value.(event.PrunedMessageTracking)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPrunedMessageTracking(v)
+		return nil
 	case event.FieldCaptured:
 		v, ok := value.(bool)
 		if !ok {
@@ -48883,6 +49020,9 @@ func (m *EventMutation) ClearedFields() []string {
 	if m.FieldCleared(event.FieldEmailRunAt) {
 		fields = append(fields, event.FieldEmailRunAt)
 	}
+	if m.FieldCleared(event.FieldPrunedMessageTracking) {
+		fields = append(fields, event.FieldPrunedMessageTracking)
+	}
 	if m.FieldCleared(event.FieldBroadcastID) {
 		fields = append(fields, event.FieldBroadcastID)
 	}
@@ -48929,6 +49069,9 @@ func (m *EventMutation) ClearField(name string) error {
 		return nil
 	case event.FieldEmailRunAt:
 		m.ClearEmailRunAt()
+		return nil
+	case event.FieldPrunedMessageTracking:
+		m.ClearPrunedMessageTracking()
 		return nil
 	case event.FieldBroadcastID:
 		m.ClearBroadcastID()
@@ -48988,6 +49131,9 @@ func (m *EventMutation) ResetField(name string) error {
 		return nil
 	case event.FieldMachine:
 		m.ResetMachine()
+		return nil
+	case event.FieldPrunedMessageTracking:
+		m.ResetPrunedMessageTracking()
 		return nil
 	case event.FieldCaptured:
 		m.ResetCaptured()

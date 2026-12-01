@@ -15,6 +15,8 @@ import {
   getSourceLocation,
   getSummary,
   isArrayModelType,
+  isNullType,
+  isNumericType,
   navigateProgram,
   paramMessage,
   serializeValueAsJson,
@@ -39,6 +41,12 @@ import { $extension, getExtensions, setExtension } from '@typespec/openapi'
 export const $lib = createTypeSpecLibrary({
   name: 'sphericon',
   diagnostics: {
+    'open-figure': {
+      severity: 'error',
+      messages: {
+        default: paramMessage`The open figure ${'name'} must use OpenCount or OpenRate, optionally with null`,
+      },
+    },
     'raw-extension': {
       severity: 'error',
       messages: {
@@ -870,10 +878,29 @@ function closeModel(program: Program, model: Model) {
   writeClosed(program, model)
 }
 
+// Camel-case words, as in the console's open-figure-value rule.
+export const openFigureName =
+  /(?:^(?:opened|opens)(?:$|[A-Z])|(?:Opened|Opens)(?:$|[A-Z])|(?:^open|Open)Rate(?:$|[A-Z]))/
+
+function checkOpenFigures(program: Program) {
+  visitDeclarations(program, (property) => {
+    if (property.kind !== 'ModelProperty' || !openFigureName.test(property.name)) {
+      return
+    }
+    const type = property.type
+    const variants = type.kind === 'Union' ? [...type.variants.values()].map((v) => v.type) : [type]
+    const nonNull = variants.filter((v) => !isNullType(v))
+    if (nonNull.length > 0 && nonNull.every((v) => isNumericType(program, v))) {
+      report(program, { code: 'open-figure', target: property, format: { name: property.name } })
+    }
+  })
+}
+
 export function $onValidate(program: Program) {
   checkGrantedWith(program)
   checkRawExtensions(program)
   checkDescriptions(program)
+  checkOpenFigures(program)
   // The rest reads the HTTP operations, which only a surface that declares a rule needs resolved.
   if (program.stateMap(rulesKey).size === 0 && program.stateSet(closedSurfacesKey).size === 0) {
     return

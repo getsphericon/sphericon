@@ -39,7 +39,7 @@ func readerOrders(t *testing.T, env *testhelper.TestEnv, orderID string) {
 
 // globexBroadcast is the Globex Broadcast's figures as its Owner reads them, once the stamps'
 // projection ran.
-func globexBroadcast(t *testing.T, env *testhelper.TestEnv) siteapi.SiteBroadcastStats {
+func globexBroadcast(t *testing.T, env *testhelper.TestEnv) siteapi.SiteBroadcastDetailStats {
 	t.Helper()
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
@@ -67,7 +67,7 @@ func TestARefusalDeletesTheOpensClicksAndCreditOfTheDestinationsEarlierEmail(t *
 	readerOrders(t, env, "R-1")
 	before := globexBroadcast(t, env)
 	overviewBefore := globexOverview(t, env).Current.Email
-	require.Equal(t, int32(1), before.OpenedCount.Value, "the open was counted")
+	require.Equal(t, int32(1), before.OpenedCount.Value.Value, "the open was counted")
 	require.Equal(t, int32(1), before.ClickedCount)
 	require.Equal(t, int32(1), before.Revenue.Orders, "the Order was credited through the click")
 
@@ -75,11 +75,11 @@ func TestARefusalDeletesTheOpensClicksAndCreditOfTheDestinationsEarlierEmail(t *
 
 	after := globexBroadcast(t, env)
 	overviewAfter := globexOverview(t, env).Current.Email
-	assert.Zero(t, after.OpenedCount.Value, "the open is gone")
+	assert.Zero(t, after.OpenedCount.Value.Value, "the open is gone")
 	assert.Zero(t, after.ClickedCount, "the click is gone")
 	assert.Equal(t, before.UntrackedCount+1, after.UntrackedCount, "the message counts as untracked")
 	assert.Zero(t, after.Revenue.Orders, "the Order has no credit")
-	assert.Equal(t, overviewBefore.OpenedCount-1, overviewAfter.OpenedCount, "the report lost the open")
+	assert.Equal(t, overviewBefore.OpenedCount.Value-1, overviewAfter.OpenedCount.Value, "the report lost the open")
 	assert.Equal(t, overviewBefore.ClickedCount-1, overviewAfter.ClickedCount, "and the click")
 	assert.Equal(t, overviewBefore.SentCount-1, overviewAfter.SentCount, "the message left the rates' cohort")
 	assert.Equal(t, overviewBefore.UntrackedCount+1, overviewAfter.UntrackedCount, "and is counted beside it")
@@ -116,7 +116,7 @@ func TestARefusalKeepsTheEnrollmentItsDestinationsOpenStarted(t *testing.T) {
 	trackingGet(t, env, openPath(t, env, message))
 	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
 	before := automationReport(t, env, fixtures.AutomationOnOpenID)
-	require.EqualValues(t, 1, before.Opens, "the open was counted")
+	require.EqualValues(t, 1, before.Opens.Value, "the open was counted")
 	require.EqualValues(t, 1, before.Results.Current.Entered, "the open enrolled the Contact")
 
 	acme := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.AcmeID, apitokens.ScopeContactsWrite))
@@ -128,7 +128,7 @@ func TestARefusalKeepsTheEnrollmentItsDestinationsOpenStarted(t *testing.T) {
 	env.PerformEnqueuedJobs(t, jobs.TrackingWithdrawalArgs{})
 
 	after := automationReport(t, env, fixtures.AutomationOnOpenID)
-	assert.Zero(t, after.Opens, "the open is gone")
+	assert.Zero(t, after.Opens.Value, "the open is gone")
 	assert.Equal(t, before.Results.Current.Entered, after.Results.Current.Entered, "the Enrollment stays")
 }
 
@@ -139,7 +139,7 @@ func TestARefusalLeavesAFrozenBroadcastsFiguresAsTheyAre(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	figures := func() siteapi.SiteBroadcastStats {
+	figures := func() siteapi.SiteBroadcastDetailStats {
 		b, err := jane.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.GlobexPublicID, ID: siteapi.EntityId(fixtures.BroadcastGlobexRecentSendsID)})
 		require.NoError(t, err)
 		return b.Stats

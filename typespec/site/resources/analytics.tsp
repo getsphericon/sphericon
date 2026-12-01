@@ -72,7 +72,13 @@ model SiteAnalyticsEmail {
   sentCount: int32;
 
   /** Tracked messages sent in the range that were opened */
-  openedCount: int32;
+  openedCount: OpenCount;
+
+  /** Tracked messages sent in the range with a machine open, or null when the first Report day predates Event retention. Machine opens enter no rate. */
+  machineOpenedCount: OpenCount | null;
+
+  /** Event retention in whole days, 0 when Events are kept forever */
+  eventsRetentionDays: int32;
 
   /** Tracked messages sent in the range that were clicked */
   clickedCount: int32;
@@ -81,13 +87,13 @@ model SiteAnalyticsEmail {
   untrackedCount: int32;
 
   /** Opened ÷ sent (0–1) */
-  openRate: float32;
+  openRate: OpenRate;
 
   /** Clicked ÷ sent (0–1) */
   clickRate: float32;
 
   /** Clicked ÷ opened (0–1) */
-  clickToOpenRate: float32;
+  clickToOpenRate: OpenRate;
 }
 
 /** Automation counts (point-in-time snapshot) */
@@ -117,7 +123,7 @@ model SiteAnalyticsPoint {
   sent: int32;
 
   /** Tracked messages sent that day that were opened */
-  opened: int32;
+  opened: OpenCount;
 
   /** Tracked messages sent that day that were clicked */
   clicked: int32;
@@ -289,7 +295,7 @@ model SiteAnalyticsOpensCell {
   hour: int32;
 
   /** Human opens in that hour of that weekday within the range */
-  opens: int32;
+  opens: OpenCount;
 }
 
 /** Opens by hour report: a cell for every weekday and hour, Monday 00:00 first; machine opens are left out */
@@ -297,7 +303,7 @@ model SiteAnalyticsOpensByHour {
   cells: SiteAnalyticsOpensCell[];
 
   /** Human opens in the range */
-  total: int32;
+  opens: OpenCount;
 }
 
 /** One action of the Events report */

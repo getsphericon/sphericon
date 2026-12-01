@@ -1232,6 +1232,28 @@ func (s *AutomationReport) Validate() error {
 
 	var failures []validate.FieldError
 	if err := func() error {
+		if err := s.Opens.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "opens",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.MachineOpens.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "machineOpens",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Revenue.Validate(); err != nil {
 			return err
 		}
@@ -3613,10 +3635,46 @@ func (s *BroadcastReport) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.OpenedCount.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "openedCount",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.MachineOpenedCount.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "machineOpenedCount",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if value, ok := s.OpenRate.Get(); ok {
 			if err := func() error {
-				if err := (validate.Float{}).Validate(float64(value)); err != nil {
-					return errors.Wrap(err, "float")
+				if err := value.Validate(); err != nil {
+					return err
 				}
 				return nil
 			}(); err != nil {
@@ -8469,6 +8527,15 @@ func (s EventTriggerKind) Validate() error {
 	}
 }
 
+func (s FigureConfidence) Validate() error {
+	switch s {
+	case "low":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s *FilterPropertyLeaf) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -10040,6 +10107,63 @@ func (s OnceEnrollmentOccurrenceRecurrence) Validate() error {
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
+}
+
+func (s *OpenCount) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Confidence.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "confidence",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *OpenRate) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := (validate.Float{}).Validate(float64(s.Value)); err != nil {
+			return errors.Wrap(err, "float")
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "value",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Confidence.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "confidence",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
 }
 
 func (s OptOutVia) Validate() error {
@@ -13161,24 +13285,24 @@ func (s *SendingWindowHours) Validate() error {
 		})
 	}
 	if err := func() error {
-		if err := s.OpensAt.Validate(); err != nil {
+		if err := s.StartMinute.Validate(); err != nil {
 			return err
 		}
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "opensAt",
+			Name:  "startMinute",
 			Error: err,
 		})
 	}
 	if err := func() error {
-		if err := s.ClosesAt.Validate(); err != nil {
+		if err := s.EndMinute.Validate(); err != nil {
 			return err
 		}
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "closesAt",
+			Name:  "endMinute",
 			Error: err,
 		})
 	}

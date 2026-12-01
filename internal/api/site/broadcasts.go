@@ -49,7 +49,7 @@ func (h *Handlers) SiteBroadcastsCreate(ctx context.Context, req *siteapi.Create
 	return &res, nil
 }
 
-func (h *Handlers) SiteBroadcastsGet(ctx context.Context, params siteapi.SiteBroadcastsGetParams) (*siteapi.SiteBroadcastResource, error) {
+func (h *Handlers) SiteBroadcastsGet(ctx context.Context, params siteapi.SiteBroadcastsGetParams) (*siteapi.SiteBroadcastDetail, error) {
 	ws := workspaceScope(ctx)
 
 	id := int64(params.ID)
@@ -57,7 +57,10 @@ func (h *Handlers) SiteBroadcastsGet(ctx context.Context, params siteapi.SiteBro
 	if err != nil {
 		return nil, err
 	}
-	res := broadcastResource(v)
+	res := mapper.BroadcastDetailToResource(v.Broadcast)
+	res.Progress = convert.NilVia[siteapi.NilSiteBroadcastProgress](v.Progress, mapper.BroadcastProgressToResource)
+	res.Warnings = mapper.LintFindingsToResource(v.Warnings)
+	res.Stats = mapper.BroadcastDetailStatsToResource(v.DetailFigures())
 	return &res, nil
 }
 

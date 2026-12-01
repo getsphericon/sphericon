@@ -36,8 +36,10 @@ func ExternalEmailEdit(c externalapi.EmailBroadcastContentInput) externalapi.Opt
 
 // SiteEmailOf is the email content of a site API Broadcast resource; the zero value when the
 // Broadcast is on another Channel.
-func SiteEmailOf(b *siteapi.SiteBroadcastResource) siteapi.EmailBroadcastContent {
-	return b.Content.OneOf.EmailBroadcastContent
+func SiteEmailOf(b interface {
+	GetContent() siteapi.BroadcastContent
+}) siteapi.EmailBroadcastContent {
+	return b.GetContent().OneOf.EmailBroadcastContent
 }
 
 // ExternalEmailOf is SiteEmailOf for the external API.
@@ -70,8 +72,10 @@ func SiteTelegramEdit(text string) siteapi.OptBroadcastContentInput {
 
 // SiteTelegramOf is the Telegram content of a site API Broadcast resource; the zero value when the
 // Broadcast is on another Channel.
-func SiteTelegramOf(b *siteapi.SiteBroadcastResource) siteapi.TelegramBroadcastContent {
-	return b.Content.OneOf.TelegramBroadcastContent
+func SiteTelegramOf(b interface {
+	GetContent() siteapi.BroadcastContent
+}) siteapi.TelegramBroadcastContent {
+	return b.GetContent().OneOf.TelegramBroadcastContent
 }
 
 // ExternalTelegram is SiteTelegram for the external API.
@@ -103,8 +107,10 @@ func SiteSMSEdit(text string) siteapi.OptBroadcastContentInput {
 
 // SiteSMSOf is the SMS content of a site API Broadcast resource; the zero value when the Broadcast
 // is on another Channel.
-func SiteSMSOf(b *siteapi.SiteBroadcastResource) siteapi.SmsBroadcastContent {
-	return b.Content.OneOf.SmsBroadcastContent
+func SiteSMSOf(b interface {
+	GetContent() siteapi.BroadcastContent
+}) siteapi.SmsBroadcastContent {
+	return b.GetContent().OneOf.SmsBroadcastContent
 }
 
 // ExternalSMS is SiteSMS for the external API.

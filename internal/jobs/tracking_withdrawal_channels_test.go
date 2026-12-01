@@ -22,7 +22,7 @@ import (
 
 // lacunaStats is a Lacuna Broadcast's figures as its Owner reads them, once the stamps' projection
 // ran.
-func lacunaStats(t *testing.T, env *testhelper.TestEnv, id int64) siteapi.SiteBroadcastStats {
+func lacunaStats(t *testing.T, env *testhelper.TestEnv, id int64) siteapi.SiteBroadcastDetailStats {
 	t.Helper()
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	lena := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)

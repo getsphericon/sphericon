@@ -177,9 +177,10 @@ export default interface Resources {
         "total": "New people"
       },
       "opensByHour": {
-        "cell": "{{day}} {{hour}}:00, {{count, number}} open" | "{{day}} {{hour}}:00, {{count, number}} opens",
+        "cell": "{{day}} {{hour}}:00, {{count, number}} open, {{confidence}}" | "{{day}} {{hour}}:00, {{count, number}} opens, {{confidence}}",
         "empty": "No opens in this window",
-        "note": "Human opens by hour of day in the workspace time zone. Opens by mail software that fetches images for the reader are left out."
+        "note": "Human opens by hour of day in the workspace time zone. Opens by mail software that fetches images for the reader are left out.",
+        "total": "Human opens"
       },
       "range": {
         "30d": "Last 30 days",
@@ -193,7 +194,7 @@ export default interface Resources {
       },
       "series": {
         "clicked": "Clicked",
-        "opened": "Opened",
+        "opened": "Opened ({{confidence}})",
         "sent": "Sent (tracked)",
         "untracked": "Untracked"
       },
@@ -952,6 +953,7 @@ export default interface Resources {
         "denied": "denied",
         "granted": "granted"
       },
+      "weakOpenWarning": "Email opens are a weak signal because mail apps can open messages automatically or block tracking images. Clicks are a stronger signal.",
       "withinLast": "within the last (days)"
     },
     "confirmEmailChange": {
@@ -1932,6 +1934,14 @@ export default interface Resources {
       "useAppCode": "Use a code from the app",
       "useRecoveryCode": "Use a recovery code"
     },
+    "openFigure": {
+      "explanation": "Low confidence. Privacy proxies can open an email automatically, and blocked images can hide a real open.",
+      "low": "Low confidence",
+      "machineOpens": "Machine opens",
+      "retainedDays": "Events retained for {{count, number}} day." | "Events retained for {{count, number}} days.",
+      "retainedForever": "Events retained indefinitely.",
+      "unavailable": "Unavailable."
+    },
     "outcomes": {
       "deferralCause": {
         "frequency_cap": "Frequency cap",
@@ -2058,8 +2068,7 @@ export default interface Resources {
         "loadError": "Failed to load what is going out",
         "scheduledFor": "Scheduled for {{date}}",
         "sending": "Sending: {{sent, number}} of {{total, number}}",
-        "sentDetail": "Sent {{date}}: {{opened}} opened, {{clicked}} clicked",
-        "sentDetailNoOpens": "Sent {{date}}: {{clicked}} clicked",
+        "sentDetail": "Sent {{date}}: {{clicked}} clicked",
         "title": "Sends",
         "upcomingEmpty": "Nothing is sending or scheduled.",
         "upcomingTitle": "Sending and scheduled"

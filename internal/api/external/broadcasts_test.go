@@ -165,8 +165,13 @@ func TestExternalBroadcastReport(t *testing.T) {
 	// The figures are the recipients' (fixtures: 11 sent, 5 opened, 2 clicked).
 	assert.EqualValues(t, 11, sr.RecipientsTotal)
 	assert.EqualValues(t, 11, sr.SentCount)
-	assert.EqualValues(t, 5, sr.OpenedCount.Value)
+	assert.EqualValues(t, 5, sr.OpenedCount.Value.Value)
 	assert.EqualValues(t, 2, sr.ClickedCount)
+	assert.EqualValues(t, 400, sr.EventsRetentionDays)
+	cancelled, err := c.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: fixtures.BroadcastCancelledID})
+	require.NoError(t, err)
+	require.False(t, cancelled.MachineOpenedCount.Null, "a cancelled Broadcast began sending inside the Event retention")
+	assert.Zero(t, cancelled.MachineOpenedCount.Value.Value)
 }
 
 func TestExternalBroadcastsRequireScopes(t *testing.T) {

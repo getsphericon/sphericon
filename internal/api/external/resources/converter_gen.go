@@ -368,7 +368,9 @@ func (c *ConverterImpl) AutomationReportPeriodToResource(source automations.Repo
 }
 func (c *ConverterImpl) AutomationReportToResource(source automations.Report) external.AutomationReport {
 	var externalapiAutomationReport external.AutomationReport
-	externalapiAutomationReport.Opens = count(source.Opens)
+	externalapiAutomationReport.Opens = openCount(source.Opens)
+	externalapiAutomationReport.MachineOpens = openCount(source.MachineOpens)
+	externalapiAutomationReport.EventsRetentionDays = count(source.EventsRetentionDays)
 	externalapiAutomationReport.Clicks = count(source.Clicks)
 	externalapiAutomationReport.Delivered = count(source.Delivered)
 	externalapiAutomationReport.Bounced = count(source.Bounced)
@@ -638,7 +640,9 @@ func (c *ConverterImpl) BroadcastReportToResource(source broadcasts.Report) exte
 	externalapiBroadcastReport.FailedCount = count(source.Figures.Failed)
 	externalapiBroadcastReport.PendingCount = count(source.Figures.Pending)
 	externalapiBroadcastReport.CancelledCount = count(source.Figures.Cancelled)
-	externalapiBroadcastReport.OpenedCount = nilInt32(source.Figures.Opened)
+	externalapiBroadcastReport.OpenedCount = nilOpenCount(source.Figures.Opened)
+	externalapiBroadcastReport.MachineOpenedCount = nilOpenCount(source.MachineOpens.MachineOpenedCount)
+	externalapiBroadcastReport.EventsRetentionDays = count(source.MachineOpens.EventsRetentionDays)
 	externalapiBroadcastReport.ClickedCount = count(source.Figures.Clicked)
 	externalapiBroadcastReport.UntrackedCount = count(source.Figures.Untracked)
 	externalapiBroadcastReport.UnsubscribedCount = count(source.Figures.Unsubscribed)
@@ -647,7 +651,7 @@ func (c *ConverterImpl) BroadcastReportToResource(source broadcasts.Report) exte
 	externalapiBroadcastReport.BouncedCount = nilInt32(source.Figures.Bounced)
 	externalapiBroadcastReport.ComplainedCount = nilInt32(source.Figures.Complained)
 	externalapiBroadcastReport.CapturedCount = nilInt32(source.Figures.Captured)
-	externalapiBroadcastReport.OpenRate = nilFloat32(source.Figures.OpenRate)
+	externalapiBroadcastReport.OpenRate = nilOpenRate(source.Figures.OpenRate)
 	externalapiBroadcastReport.ClickRate = source.Figures.ClickRate
 	return externalapiBroadcastReport
 }
@@ -2301,8 +2305,8 @@ func (c *ConverterImpl) SendingWindowChannelToResource(source channels.Channel) 
 func (c *ConverterImpl) SendingWindowHoursToResource(source workspaces.OpenHours) external.SendingWindowHours {
 	var externalapiSendingWindowHours external.SendingWindowHours
 	externalapiSendingWindowHours.Day = c.WeekdayToResource(source.Day)
-	externalapiSendingWindowHours.OpensAt = minuteOfDay(source.OpensAt)
-	externalapiSendingWindowHours.ClosesAt = minuteOfDay(source.ClosesAt)
+	externalapiSendingWindowHours.StartMinute = minuteOfDay(source.StartMinute)
+	externalapiSendingWindowHours.EndMinute = minuteOfDay(source.EndMinute)
 	return externalapiSendingWindowHours
 }
 func (c *ConverterImpl) SendingWindowToResource(source workspaces.SendingWindow) external.SendingWindow {

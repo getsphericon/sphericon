@@ -38,7 +38,7 @@ type update func(*ent.BroadcastScopedUpdate)
 // unschedule that lands after the job was queued is not undone by it. Cancel ends a sending
 // Broadcast, held or not, in cancelled (ADR 0150), final like sent and failed: a plan or a
 // finalize that lands after it is refused, so a job queued before it cannot revive the send.
-func machine(s *ent.Scoped, id int64, set update) *stateless.StateMachine {
+func machine(s *ent.Scoped, id int64, at time.Time, set update) *stateless.StateMachine {
 	m := lifecycle.New(lifecycle.Storage[broadcast.Status]{
 		Read: func(ctx context.Context) (broadcast.Status, error) {
 			b, err := s.Broadcast().Get(ctx, id)
@@ -54,6 +54,9 @@ func machine(s *ent.Scoped, id int64, set update) *stateless.StateMachine {
 			u := s.Broadcast().Update().
 				Where(broadcast.ID(id), broadcast.StatusEQ(from)).
 				SetStatus(to)
+			if to == broadcast.StatusSending && from != to {
+				u.SetSendingStartedAt(at)
+			}
 			if set != nil {
 				set(u)
 			}
@@ -119,22 +122,22 @@ func copyCondition(ctx context.Context, s *ent.Scoped, id int64, from, to broadc
 
 // fire makes one move of the Broadcast, writing set with the status. An unpermitted move, or
 // one that lost the race, is lifecycle.ErrInvalidTransition; an unknown Broadcast is ErrNotFound.
-func fire(ctx context.Context, s *ent.Scoped, id int64, t trigger, set update) error {
-	return machine(s, id, set).FireCtx(ctx, t)
+func fire(ctx context.Context, s *ent.Scoped, id int64, t trigger, at time.Time, set update) error {
+	return machine(s, id, at, set).FireCtx(ctx, t)
 }
 
 // begin moves a Broadcast to sending for its plan, by trigger t (triggerPlan for a direct
 // caller, triggerResume for a queued job). A claimable Broadcast is claimed; one already
 // sending stays (a re-plan converges on the same recipient rows). A sent or failed one, and a
 // draft for triggerResume, is lifecycle.ErrInvalidTransition and keeps its status.
-func begin(ctx context.Context, s *ent.Scoped, id int64, t trigger) error {
-	return fire(ctx, s, id, t, nil)
+func begin(ctx context.Context, s *ent.Scoped, id int64, t trigger, at time.Time) error {
+	return fire(ctx, s, id, t, at, nil)
 }
 
 // canBegin reports begin's verdict without writing: nil, ErrNotFound, or
 // lifecycle.ErrInvalidTransition.
 func canBegin(ctx context.Context, s *ent.Scoped, id int64, t trigger) error {
-	m := machine(s, id, nil)
+	m := machine(s, id, time.Time{}, nil)
 	ok, err := m.CanFireCtx(ctx, t)
 	if err != nil {
 		return err
@@ -147,7 +150,7 @@ func canBegin(ctx context.Context, s *ent.Scoped, id int64, t trigger) error {
 
 // fail moves a sending Broadcast to failed, stamping when it failed.
 func fail(ctx context.Context, s *ent.Scoped, id int64, at time.Time) error {
-	return fire(ctx, s, id, triggerFail, func(u *ent.BroadcastScopedUpdate) {
+	return fire(ctx, s, id, triggerFail, at, func(u *ent.BroadcastScopedUpdate) {
 		u.SetFailedAt(at)
 	})
 }

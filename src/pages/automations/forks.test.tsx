@@ -378,6 +378,7 @@ test("a Branch path's Condition tests whether the message of a send Step before 
     .element(screen.getByRole('option', { name: /^Message of .*SMS/ }))
     .not.toBeInTheDocument()
   await screen.getByRole('option', { name: 'Message of 1. Send email: Welcome' }).click()
+  await expect.element(panel.getByText(/clicks are a stronger signal/i)).toBeVisible()
   await expect.element(screen.getByRole('button', { name: /^Unknown/ })).toBeVisible()
   await save(screen)
 

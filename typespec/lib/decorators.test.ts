@@ -12,6 +12,8 @@ import type { Program } from '@typespec/compiler'
 import { getExtensions } from '@typespec/openapi'
 import { getOpenAPI3 } from '@typespec/openapi3'
 
+import { openFigureName } from './decorators.ts'
+
 const testdata = join(import.meta.dirname, 'testdata')
 
 interface Expected {
@@ -164,4 +166,16 @@ await test('an operation declares its effect consistently with its method and sc
   assert.equal(preview, 'read')
   const publish = extension(program, 'Fixture.publish', 'x-effect')
   assert.equal(publish, 'send')
+})
+
+await test('numeric open figures must carry confidence', async () => {
+  await assertDiagnostics('open-figures.tsp')
+})
+
+await test('the console and contract use the same open figure names', () => {
+  const rule = readFileSync(
+    new URL('../../ast-grep/rules/open-figure-value.yml', import.meta.url),
+    'utf8',
+  )
+  assert.equal(/open-name:\s*regex: '([^']+)'/.exec(rule)?.[1], openFigureName.source)
 })

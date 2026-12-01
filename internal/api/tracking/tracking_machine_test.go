@@ -6,12 +6,16 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/config"
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/sending/privaterelayranges"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -21,7 +25,7 @@ import (
 )
 
 // Machine engagement (ADR 0053): an open or click made by software is an Event flagged machine and
-// counts nowhere. The hit's user-agent and address are read for the verdict and never kept.
+// stays out of human engagement. The hit's user-agent and address are read for the verdict and never kept.
 
 const (
 	personUA  = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15"
@@ -61,7 +65,7 @@ func onlyEngagement(t *testing.T, env *testhelper.TestEnv, name string) *events.
 	return e
 }
 
-func TestAScannerOpenIsAMachineEventAndCountsNowhere(t *testing.T) {
+func TestAScannerOpenIsAMachineEventAndLeavesHumanOpensAtZero(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
@@ -161,17 +165,33 @@ func TestADisplayProxyOpenIsThePersonsAndItsClickIsMachine(t *testing.T) {
 	}
 }
 
-func TestAMachineOpenOfAnAutomationEmailIsNoFigureOfTheReport(t *testing.T) {
-	env := testhelper.Setup(t)
+func TestAutomationReportsCountRepeatedMachineAndHumanOpensSeparately(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.EventsRetention = 45*24*time.Hour + time.Hour }))
 	const id = fixtures.OutboundMessageAutomationTrackedID
-
-	hit(t, env, openPath(t, env, id), personUA, personAddr)
-	hit(t, env, openPath(t, env, id), scannerUA, personAddr)
+	const automationID = fixtures.AutomationWelcomeSeriesID
+	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead)
+	check := func(human, machine int32) {
+		t.Helper()
+		site := automationReport(t, env, automationID)
+		assert.Equal(t, siteapi.OpenCount{Value: human, Confidence: siteapi.FigureConfidenceLow}, site.Opens)
+		assert.Equal(t, siteapi.OpenCount{Value: machine, Confidence: siteapi.FigureConfidenceLow}, site.MachineOpens)
+		assert.EqualValues(t, 46, site.EventsRetentionDays)
+		external, err := c.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{ID: externalapi.EntityId(automationID)})
+		require.NoError(t, err)
+		assert.Equal(t, externalapi.OpenCount{Value: human, Confidence: externalapi.FigureConfidenceLow}, external.Opens)
+		assert.Equal(t, externalapi.OpenCount{Value: machine, Confidence: externalapi.FigureConfidenceLow}, external.MachineOpens)
+		assert.EqualValues(t, 46, external.EventsRetentionDays)
+	}
+	path := openPath(t, env, id)
+	hit(t, env, path, scannerUA, personAddr)
+	hit(t, env, path, personUA, relayAddr)
+	check(0, 2)
+	hit(t, env, path, personUA, personAddr)
+	hit(t, env, path, personUA, personAddr)
 	hit(t, env, clickPathTo(t, env, id, linkA), personUA, personAddr)
 	hit(t, env, clickPathTo(t, env, id, linkB), scannerUA, personAddr)
-
-	report := automationReport(t, env, fixtures.AutomationWelcomeSeriesID)
-	assert.EqualValues(t, 1, report.Opens)
+	check(2, 2)
+	report := automationReport(t, env, automationID)
 	assert.EqualValues(t, 1, report.Clicks)
 	linkURLs := lo.Map(report.Links, func(l siteapi.LinkClicks, _ int) string { return l.URL })
 	assert.Equal(t, []string{linkA}, linkURLs)

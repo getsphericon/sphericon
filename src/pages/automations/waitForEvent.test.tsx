@@ -97,9 +97,10 @@ test('a Wait for event inserted on the canvas, its Event, timeout and Condition 
   await screen.getByRole('button', { name: 'Add a step here' }).first().click()
   await screen.getByRole('menuitem', { name: 'Wait for event' }).click()
   const panel = panelOf(screen, 'Wait for event')
-  await panel.getByRole('textbox', { name: 'Name' }).fill('purchase')
+  await panel.getByRole('textbox', { name: 'Name' }).fill('opened')
   await panel.getByRole('textbox', { name: 'Timeout (seconds)' }).fill('259200')
-  await panel.getByRole('combobox', { name: 'Event' }).fill('order.created')
+  await panel.getByRole('combobox', { name: 'Event' }).fill('email.opened')
+  await expect.element(panel.getByText(/clicks are a stronger signal/i)).toBeVisible()
   await panel.getByRole('button', { name: /Rule/ }).last().click()
   await panel.getByRole('combobox', { name: 'Field' }).last().click()
   await screen.getByRole('option', { name: 'Event property' }).click()
@@ -112,9 +113,9 @@ test('a Wait for event inserted on the canvas, its Event, timeout and Condition 
       {
         id: anyId,
         type: 'wait_for_event',
-        name: 'purchase',
+        name: 'opened',
         timeoutSeconds: 259_200,
-        awaits: { kind: 'event', matchers: [{ action: 'order.created' }], condition: PRO },
+        awaits: { kind: 'event', matchers: [{ action: 'email.opened' }], condition: PRO },
         arrived: { id: anyId, steps: [] },
         timedOut: { id: anyId, steps: [] },
       },
@@ -222,7 +223,10 @@ test('switching to an open or click adds the unknown path and picks a send Step 
   await expect.element(screen.getByRole('option', { name: /SMS/ })).not.toBeInTheDocument()
   await expect.element(screen.getByRole('option', { name: /Later/ })).not.toBeInTheDocument()
   await screen.getByRole('option', { name: '1. Send email: Welcome' }).click()
+  const warning = panel.getByText(/clicks are a stronger signal/i)
+  await expect.element(warning).toBeVisible()
   await panel.getByText('Clicked').click()
+  await expect.element(warning).not.toBeInTheDocument()
   await save(screen)
 
   const stored = purchase([NUDGE])

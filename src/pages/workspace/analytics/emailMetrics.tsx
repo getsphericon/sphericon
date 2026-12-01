@@ -1,14 +1,15 @@
-import { AreaChart, DonutChart } from '@mantine/charts'
+import { DonutChart } from '@mantine/charts'
 import { SimpleGrid, Stack, Text, Title } from '@mantine/core'
 import { IconChartBar } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { CenteredEmptyState } from '../../../components/CenteredEmptyState.tsx'
+import { MachineOpensLine } from '../../../components/openFigure/MachineOpensLine.tsx'
+import { EmailEngagementChart } from '../../../components/openFigure/OpenFigureChart.tsx'
 import { StatCard } from '../../../components/StatCard.tsx'
 import { siteAnalyticsOverviewOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import { useAnalyticsRange } from '../../../hooks/useAnalyticsRange.ts'
-import { useFormat } from '../../../hooks/useFormat.ts'
 import { Route as emailMetricsRoute } from '../../../routes/workspaces/$workspaceId/analytics/email-metrics.tsx'
 import { ReportBoundary } from './ReportBoundary.tsx'
 
@@ -23,7 +24,6 @@ export function EmailMetricsPage() {
 
 function EmailMetricsReport() {
   const { t } = useTranslation()
-  const { formatDay, formatNumber } = useFormat()
   const { workspaceId } = emailMetricsRoute.useParams()
   const range = useAnalyticsRange()
 
@@ -44,7 +44,12 @@ function EmailMetricsReport() {
           <SimpleGrid cols={{ base: 2, sm: 4, lg: 7 }}>
             <StatCard label={t(($) => $.analytics.email.sent)} value={email.sentCount} />
             <StatCard label={t(($) => $.analytics.email.untracked)} value={email.untrackedCount} />
-            <StatCard label={t(($) => $.analytics.email.opened)} value={email.openedCount} />
+            <StatCard label={t(($) => $.analytics.email.opened)} value={email.openedCount}>
+              <MachineOpensLine
+                figure={email.machineOpenedCount}
+                eventsRetentionDays={email.eventsRetentionDays}
+              />
+            </StatCard>
             <StatCard label={t(($) => $.analytics.email.clicked)} value={email.clickedCount} />
             <StatCard label={t(($) => $.analytics.email.openRate)} value={email.openRate} percent />
             <StatCard
@@ -65,29 +70,7 @@ function EmailMetricsReport() {
               title={t(($) => $.analytics.email.empty)}
             />
           ) : (
-            <AreaChart
-              h={260}
-              data={overview.timeseries}
-              dataKey="date"
-              xAxisProps={{ tickFormatter: formatDay }}
-              valueFormatter={formatNumber}
-              withLegend
-              curveType="monotone"
-              series={[
-                { name: 'sent', label: t(($) => $.analytics.series.sent), color: 'blue.6' },
-                { name: 'opened', label: t(($) => $.analytics.series.opened), color: 'teal.6' },
-                {
-                  name: 'clicked',
-                  label: t(($) => $.analytics.series.clicked),
-                  color: 'grape.6',
-                },
-                {
-                  name: 'untracked',
-                  label: t(($) => $.analytics.series.untracked),
-                  color: 'gray.5',
-                },
-              ]}
-            />
+            <EmailEngagementChart points={overview.timeseries} />
           )}
         </Stack>
 
