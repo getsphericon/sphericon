@@ -110,7 +110,8 @@ func (a *Agent) call(name string, args map[string]any) (result map[string]any, e
 		types = append(types, reflect.TypeOf(part))
 	}
 	require.Equal(a.w.t, []reflect.Type{reflect.TypeFor[*mcp.TextContent]()}, types, name)
-	tc := res.Content[0].(*mcp.TextContent)
+	tc, ok := res.Content[0].(*mcp.TextContent)
+	require.True(a.w.t, ok, name)
 	if res.IsError {
 		return nil, tc.Text
 	}
