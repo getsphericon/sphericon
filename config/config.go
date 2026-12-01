@@ -130,8 +130,13 @@ type Environment struct {
 	// refused.
 	StaffHoldMaxExpiry time.Duration `env:"SPHERICON_STAFF_HOLD_MAX_EXPIRY" envDefault:"720h"`
 
+	// The fewest deliveries in a window, per Sending domain, to the mailbox providers that report
+	// complaints for the Complaint rate to be defined (ADR 0185); below it the rate is shown as
+	// undefined everywhere, and the abuse detector (`staff` license) does not judge it.
+	ComplaintRateFloor int `env:"SPHERICON_COMPLAINT_RATE_FLOOR" envDefault:"1000"`
 	// The fewest sends in the trailing 24 hours, per Sending domain, for the abuse detector (`staff`
-	// license, ADR 0026) to judge its rates; below it nothing is warned or frozen.
+	// license, ADR 0026) to judge its Bounce rate; below it nothing is warned or frozen on bounces.
+	// The Complaint rate has its own floor, SPHERICON_COMPLAINT_RATE_FLOOR.
 	AbuseVolumeFloor int `env:"SPHERICON_ABUSE_VOLUME_FLOOR" envDefault:"1000"`
 	// The complaint rate, in percent, at which the abuse detector warns the Workspace's Owners by
 	// email, freezing nothing.

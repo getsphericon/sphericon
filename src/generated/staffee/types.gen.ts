@@ -597,9 +597,14 @@ export type StaffDeliverability = {
    */
   windowHours: number;
   /**
-   * Fewest sends in the window (per Sending domain) for a rate to be defined
+   * Fewest sends in the window (per Sending domain) for the Bounce rate to be defined
    */
   volumeFloor: number;
+  /**
+   * Fewest deliveries to the mailbox providers that report complaints in the window (per
+   * Sending domain) for the Complaint rate to be defined
+   */
+  complaintFloor: number;
   /**
    * Messages sent in the window across all Sending domains
    */
@@ -623,9 +628,14 @@ export type StaffDomainRates = {
    */
   domain: string;
   /**
-   * Complaints over delivered mail; the rate is null when nothing was delivered in the window
+   * Complaints over deliveries, both to the mailbox providers that report complaints
    */
   complaintRate: StaffRate;
+  /**
+   * The share of the window's deliveries the Complaint rate counts: its deliveries over every
+   * delivery; the rate is null when nothing was delivered
+   */
+  complaintCoverage: StaffRate;
   /**
    * Hard bounces over sent
    */
@@ -679,8 +689,9 @@ export type StaffRate = {
    */
   denominator: number;
   /**
-   * numerator / denominator; null (undefined) when fewer sends than the volume floor
-   * were made in the window, never reported as 0
+   * numerator / denominator; null (undefined) under the rate's floor: for the Bounce rate
+   * fewer sends than the volume floor in the window, for the Complaint rate fewer deliveries to
+   * the mailbox providers that report complaints than the complaint floor; never reported as 0
    */
   rate: number | null;
 };

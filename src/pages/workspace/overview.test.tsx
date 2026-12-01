@@ -645,12 +645,14 @@ test('the Sending card shows each domain with its rates over their denominators 
               sendingDomainId: testId(1),
               domain: 'mail.acme.com',
               complaintRate: { numerator: 1, denominator: 2, rate: 0.5 },
+              complaintCoverage: { numerator: 2, denominator: 2, rate: 1 },
               bounceRate: { numerator: 0, denominator: 2, rate: 0 },
             },
             {
               sendingDomainId: testId(2),
               domain: 'news.acme.com',
               complaintRate: { numerator: 0, denominator: 0, rate: null },
+              complaintCoverage: { numerator: 0, denominator: 0, rate: null },
               bounceRate: { numerator: 1, denominator: 1, rate: 1 },
             },
           ],
@@ -664,14 +666,14 @@ test('the Sending card shows each domain with its rates over their denominators 
   await expect
     .element(
       screen.getByText(
-        'mail.acme.com: Complaint rate 50% of 2 delivered · Bounce rate 0% of 2 sent',
+        'mail.acme.com: Complaint rate 50% of 2 counted deliveries · Bounce rate 0% of 2 sent',
       ),
     )
     .toBeInTheDocument()
   await expect
     .element(
       screen.getByText(
-        'news.acme.com: Complaint rate – of 0 delivered · Bounce rate 100% of 1 sent',
+        'news.acme.com: Complaint rate – of 0 counted deliveries · Bounce rate 100% of 1 sent',
       ),
     )
     .toBeInTheDocument()
@@ -692,6 +694,7 @@ test('the Sending card shows the rates of the last 24 hours even when the period
               sendingDomainId: testId(1),
               domain: 'mail.acme.com',
               complaintRate: { numerator: 0, denominator: 3, rate: 0 },
+              complaintCoverage: { numerator: 3, denominator: 3, rate: 1 },
               bounceRate: { numerator: 0, denominator: 3, rate: 0 },
             },
           ],
@@ -705,7 +708,7 @@ test('the Sending card shows the rates of the last 24 hours even when the period
   await expect
     .element(
       screen.getByText(
-        'mail.acme.com: Complaint rate 0% of 3 delivered · Bounce rate 0% of 3 sent',
+        'mail.acme.com: Complaint rate 0% of 3 counted deliveries · Bounce rate 0% of 3 sent',
       ),
     )
     .toBeInTheDocument()

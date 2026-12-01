@@ -81,6 +81,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/privaterelayrange"
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
+	"github.com/getsphericon/sphericon/ent/recipientdomain"
 	"github.com/getsphericon/sphericon/ent/recoverycode"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/ruleauthor"
@@ -130,6 +131,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/domainname"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
+	"github.com/getsphericon/sphericon/internal/kernel/mailboxprovider"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
 	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
@@ -213,6 +215,7 @@ const (
 	TypePendingSignup                 = "PendingSignup"
 	TypePrivateRelayRange             = "PrivateRelayRange"
 	TypeProviderLimiter               = "ProviderLimiter"
+	TypeRecipientDomain               = "RecipientDomain"
 	TypeRecoveryCode                  = "RecoveryCode"
 	TypeRule                          = "Rule"
 	TypeRuleAuthor                    = "RuleAuthor"
@@ -76250,6 +76253,595 @@ func (m *ProviderLimiterMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown ProviderLimiter edge %s", name)
+}
+
+// RecipientDomainMutation represents an operation that mutates the RecipientDomain nodes in the graph.
+type RecipientDomainMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *int64
+	created_at    *time.Time
+	updated_at    *time.Time
+	domain        *string
+	provider      *mailboxprovider.Provider
+	looked_up_at  *time.Time
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*RecipientDomain, error)
+	predicates    []predicate.RecipientDomain
+}
+
+var _ ent.Mutation = (*RecipientDomainMutation)(nil)
+
+// recipientdomainOption allows management of the mutation configuration using functional options.
+type recipientdomainOption func(*RecipientDomainMutation)
+
+// newRecipientDomainMutation creates new mutation for the RecipientDomain entity.
+func newRecipientDomainMutation(c config, op Op, opts ...recipientdomainOption) *RecipientDomainMutation {
+	m := &RecipientDomainMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeRecipientDomain,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withRecipientDomainID sets the ID field of the mutation.
+func withRecipientDomainID(id int64) recipientdomainOption {
+	return func(m *RecipientDomainMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *RecipientDomain
+		)
+		m.oldValue = func(ctx context.Context) (*RecipientDomain, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().RecipientDomain.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withRecipientDomain sets the old RecipientDomain of the mutation.
+func withRecipientDomain(node *RecipientDomain) recipientdomainOption {
+	return func(m *RecipientDomainMutation) {
+		m.oldValue = func(context.Context) (*RecipientDomain, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m RecipientDomainMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m RecipientDomainMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of RecipientDomain entities.
+func (m *RecipientDomainMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *RecipientDomainMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *RecipientDomainMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().RecipientDomain.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *RecipientDomainMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *RecipientDomainMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the RecipientDomain entity.
+// If the RecipientDomain object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RecipientDomainMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *RecipientDomainMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *RecipientDomainMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *RecipientDomainMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the RecipientDomain entity.
+// If the RecipientDomain object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RecipientDomainMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *RecipientDomainMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetDomain sets the "domain" field.
+func (m *RecipientDomainMutation) SetDomain(s string) {
+	m.domain = &s
+}
+
+// Domain returns the value of the "domain" field in the mutation.
+func (m *RecipientDomainMutation) Domain() (r string, exists bool) {
+	v := m.domain
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDomain returns the old "domain" field's value of the RecipientDomain entity.
+// If the RecipientDomain object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RecipientDomainMutation) OldDomain(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDomain is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDomain requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDomain: %w", err)
+	}
+	return oldValue.Domain, nil
+}
+
+// ResetDomain resets all changes to the "domain" field.
+func (m *RecipientDomainMutation) ResetDomain() {
+	m.domain = nil
+}
+
+// SetProvider sets the "provider" field.
+func (m *RecipientDomainMutation) SetProvider(value mailboxprovider.Provider) {
+	m.provider = &value
+}
+
+// Provider returns the value of the "provider" field in the mutation.
+func (m *RecipientDomainMutation) Provider() (r mailboxprovider.Provider, exists bool) {
+	v := m.provider
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldProvider returns the old "provider" field's value of the RecipientDomain entity.
+// If the RecipientDomain object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RecipientDomainMutation) OldProvider(ctx context.Context) (v *mailboxprovider.Provider, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldProvider is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldProvider requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProvider: %w", err)
+	}
+	return oldValue.Provider, nil
+}
+
+// ClearProvider clears the value of the "provider" field.
+func (m *RecipientDomainMutation) ClearProvider() {
+	m.provider = nil
+	m.clearedFields[recipientdomain.FieldProvider] = struct{}{}
+}
+
+// ProviderCleared returns if the "provider" field was cleared in this mutation.
+func (m *RecipientDomainMutation) ProviderCleared() bool {
+	_, ok := m.clearedFields[recipientdomain.FieldProvider]
+	return ok
+}
+
+// ResetProvider resets all changes to the "provider" field.
+func (m *RecipientDomainMutation) ResetProvider() {
+	m.provider = nil
+	delete(m.clearedFields, recipientdomain.FieldProvider)
+}
+
+// SetLookedUpAt sets the "looked_up_at" field.
+func (m *RecipientDomainMutation) SetLookedUpAt(t time.Time) {
+	m.looked_up_at = &t
+}
+
+// LookedUpAt returns the value of the "looked_up_at" field in the mutation.
+func (m *RecipientDomainMutation) LookedUpAt() (r time.Time, exists bool) {
+	v := m.looked_up_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLookedUpAt returns the old "looked_up_at" field's value of the RecipientDomain entity.
+// If the RecipientDomain object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RecipientDomainMutation) OldLookedUpAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLookedUpAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLookedUpAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLookedUpAt: %w", err)
+	}
+	return oldValue.LookedUpAt, nil
+}
+
+// ClearLookedUpAt clears the value of the "looked_up_at" field.
+func (m *RecipientDomainMutation) ClearLookedUpAt() {
+	m.looked_up_at = nil
+	m.clearedFields[recipientdomain.FieldLookedUpAt] = struct{}{}
+}
+
+// LookedUpAtCleared returns if the "looked_up_at" field was cleared in this mutation.
+func (m *RecipientDomainMutation) LookedUpAtCleared() bool {
+	_, ok := m.clearedFields[recipientdomain.FieldLookedUpAt]
+	return ok
+}
+
+// ResetLookedUpAt resets all changes to the "looked_up_at" field.
+func (m *RecipientDomainMutation) ResetLookedUpAt() {
+	m.looked_up_at = nil
+	delete(m.clearedFields, recipientdomain.FieldLookedUpAt)
+}
+
+// Where appends a list predicates to the RecipientDomainMutation builder.
+func (m *RecipientDomainMutation) Where(ps ...predicate.RecipientDomain) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the RecipientDomainMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *RecipientDomainMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.RecipientDomain, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *RecipientDomainMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *RecipientDomainMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (RecipientDomain).
+func (m *RecipientDomainMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *RecipientDomainMutation) Fields() []string {
+	fields := make([]string, 0, 5)
+	if m.created_at != nil {
+		fields = append(fields, recipientdomain.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, recipientdomain.FieldUpdatedAt)
+	}
+	if m.domain != nil {
+		fields = append(fields, recipientdomain.FieldDomain)
+	}
+	if m.provider != nil {
+		fields = append(fields, recipientdomain.FieldProvider)
+	}
+	if m.looked_up_at != nil {
+		fields = append(fields, recipientdomain.FieldLookedUpAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *RecipientDomainMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case recipientdomain.FieldCreatedAt:
+		return m.CreatedAt()
+	case recipientdomain.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case recipientdomain.FieldDomain:
+		return m.Domain()
+	case recipientdomain.FieldProvider:
+		return m.Provider()
+	case recipientdomain.FieldLookedUpAt:
+		return m.LookedUpAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *RecipientDomainMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case recipientdomain.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case recipientdomain.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case recipientdomain.FieldDomain:
+		return m.OldDomain(ctx)
+	case recipientdomain.FieldProvider:
+		return m.OldProvider(ctx)
+	case recipientdomain.FieldLookedUpAt:
+		return m.OldLookedUpAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown RecipientDomain field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *RecipientDomainMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case recipientdomain.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case recipientdomain.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case recipientdomain.FieldDomain:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDomain(v)
+		return nil
+	case recipientdomain.FieldProvider:
+		v, ok := value.(mailboxprovider.Provider)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProvider(v)
+		return nil
+	case recipientdomain.FieldLookedUpAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLookedUpAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown RecipientDomain field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *RecipientDomainMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *RecipientDomainMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *RecipientDomainMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown RecipientDomain numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *RecipientDomainMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(recipientdomain.FieldProvider) {
+		fields = append(fields, recipientdomain.FieldProvider)
+	}
+	if m.FieldCleared(recipientdomain.FieldLookedUpAt) {
+		fields = append(fields, recipientdomain.FieldLookedUpAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *RecipientDomainMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *RecipientDomainMutation) ClearField(name string) error {
+	switch name {
+	case recipientdomain.FieldProvider:
+		m.ClearProvider()
+		return nil
+	case recipientdomain.FieldLookedUpAt:
+		m.ClearLookedUpAt()
+		return nil
+	}
+	return fmt.Errorf("unknown RecipientDomain nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *RecipientDomainMutation) ResetField(name string) error {
+	switch name {
+	case recipientdomain.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case recipientdomain.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case recipientdomain.FieldDomain:
+		m.ResetDomain()
+		return nil
+	case recipientdomain.FieldProvider:
+		m.ResetProvider()
+		return nil
+	case recipientdomain.FieldLookedUpAt:
+		m.ResetLookedUpAt()
+		return nil
+	}
+	return fmt.Errorf("unknown RecipientDomain field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *RecipientDomainMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *RecipientDomainMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *RecipientDomainMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *RecipientDomainMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *RecipientDomainMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *RecipientDomainMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *RecipientDomainMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown RecipientDomain unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *RecipientDomainMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown RecipientDomain edge %s", name)
 }
 
 // RecoveryCodeMutation represents an operation that mutates the RecoveryCode nodes in the graph.

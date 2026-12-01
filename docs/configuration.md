@@ -74,8 +74,12 @@ requires it. Generate one with `openssl rand -hex 32`.
  - `SPHERICON_STAFF_SESSION_TTL` (default: `4h`) - The lifetime of a Staff member session, a Go duration: no refresh and no "remember me".
  - `SPHERICON_STAFF_HOLD_MAX_EXPIRY` (default: `720h`) - How far ahead a service may set a Staff hold's expiry, a Go duration; a later expiry is
 refused.
+ - `SPHERICON_COMPLAINT_RATE_FLOOR` (default: `1000`) - The fewest deliveries in a window, per Sending domain, to the mailbox providers that report
+complaints for the Complaint rate to be defined (ADR 0185); below it the rate is shown as
+undefined everywhere, and the abuse detector (`staff` license) does not judge it.
  - `SPHERICON_ABUSE_VOLUME_FLOOR` (default: `1000`) - The fewest sends in the trailing 24 hours, per Sending domain, for the abuse detector (`staff`
-license, ADR 0026) to judge its rates; below it nothing is warned or frozen.
+license, ADR 0026) to judge its Bounce rate; below it nothing is warned or frozen on bounces.
+The Complaint rate has its own floor, SPHERICON_COMPLAINT_RATE_FLOOR.
  - `SPHERICON_ABUSE_WARN_COMPLAINT_PERCENT` (default: `0.1`) - The complaint rate, in percent, at which the abuse detector warns the Workspace's Owners by
 email, freezing nothing.
  - `SPHERICON_ABUSE_WARN_BOUNCE_PERCENT` (default: `5`) - The bounce rate, in percent, at which the abuse detector warns the Workspace's Owners.

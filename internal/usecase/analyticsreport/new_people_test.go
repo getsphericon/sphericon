@@ -9,6 +9,8 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
+	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
+	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
@@ -16,7 +18,7 @@ import (
 
 func newPeopleAt(t *testing.T, env *testhelper.TestEnv, ws int64, w analyticsreport.Window, now time.Time) *analyticsreport.NewPeople {
 	t.Helper()
-	m := analyticsreport.New(linkclick.New(), func() time.Time { return now }, 0)
+	m := analyticsreport.New(linkclick.New(), testhelper.Module[*reputation.Module](env), testhelper.Module[*mailboxproviders.Split](env), func() time.Time { return now }, 0)
 	report, err := m.NewPeople(t.Context(), env.DB.Scoped(ws), w)
 	require.NoError(t, err)
 	return report

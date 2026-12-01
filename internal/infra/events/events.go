@@ -533,7 +533,7 @@ func (e *EmailDelivery) Project() Projection {
 	props := map[string]any{}
 	setNonZero(props, systemevent.BounceKindProperty, e.BounceKind)
 	setNonZero(props, systemevent.StatusCodeProperty, e.StatusCode)
-	setNonZero(props, "provider", e.Provider)
+	setNonZero(props, systemevent.ProviderProperty, e.Provider)
 	setNonZero(props, "sendingDomain", e.SendingDomain)
 	setNonZero(props, "reason", e.Reason)
 	setNonZero(props, "providerMessageId", e.ProviderMessageID)

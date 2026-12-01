@@ -114,7 +114,7 @@ func TestTheUsageTickRefreshesEachWorkspaceInAJobOfItsOwn(t *testing.T) {
 // to retry, Vandelay is frozen all the same.
 func TestTheAbuseTickJudgesEachWorkspaceInAJobOfItsOwn(t *testing.T) {
 	overDay := time.Now().Add(-3 * 24 * time.Hour) // Vandelay at 15% complaints, Kramerica at 50%
-	env := testhelper.Setup(t, testhelper.WithStaffVolumeFloor(20), testhelper.WithClock(func() time.Time { return overDay }))
+	env := testhelper.Setup(t, testhelper.WithStaffVolumeFloor(20), testhelper.WithComplaintRateFloor(20), testhelper.WithClock(func() time.Time { return overDay }))
 	env.DB.Workspace.UpdateOneID(fixtures.KramericaID).SetAbuseExempt(false).ExecX(t.Context())
 	// The suspension is written in a transaction of the bus, whose client runs the bus's hooks.
 	env.Bus.Use(failingRows(ent.TypeWorkspace, fixtures.KramericaID))

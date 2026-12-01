@@ -23,6 +23,10 @@ const (
 	BounceKindSoft     = "soft"
 )
 
+// ProviderProperty is the property of an email delivery Event that names the Preset its Delivery
+// notice came through. An Event that came through no Preset carries none.
+const ProviderProperty = "provider"
+
 // The properties a message's System event carries for what sent the message (MessageActions): the
 // Broadcast, or the Automation, by its key. A message sent by neither carries none.
 const (
@@ -34,11 +38,17 @@ const (
 // what became of its delivery, and how its recipient engaged with it (an open, a click, an
 // unsubscribe from it), on every Channel. Each carries what sent the message, so an Event filter
 // may name it (a sent-by test). Web push joins them when it is built.
-var MessageActions = []string{
-	EmailSent, EmailDelivered, EmailDelayed, EmailDropped, EmailBounced, EmailComplained,
+var MessageActions = slices.Concat(EmailDeliveryActions, []string{
 	EmailOpened, EmailClicked, EmailUnsubscribed,
 	SmsSent, SmsDelivered, SmsUndelivered, SmsClicked, SmsUnsubscribed,
 	TelegramSent, TelegramClicked, TelegramUnsubscribed,
+})
+
+// EmailDeliveryActions are the System events of an email's send and of what became of its
+// delivery (a Delivery notice on email, ADR 0053): the Events whose recipient addresses name the
+// domains a Mailbox provider is looked up for (ADR 0185).
+var EmailDeliveryActions = []string{
+	EmailSent, EmailDelivered, EmailDelayed, EmailDropped, EmailBounced, EmailComplained,
 }
 
 // KeptActions are the evidentiary System events Event retention never deletes by age (ADR 0019):

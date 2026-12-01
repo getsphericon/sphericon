@@ -2750,8 +2750,11 @@ func (s *StaffAuditEntryResource) SetUserAgent(val NilString) {
 type StaffDeliverability struct {
 	// Length of the trailing window, in hours.
 	WindowHours int32 `json:"windowHours"`
-	// Fewest sends in the window (per Sending domain) for a rate to be defined.
+	// Fewest sends in the window (per Sending domain) for the Bounce rate to be defined.
 	VolumeFloor int32 `json:"volumeFloor"`
+	// Fewest deliveries to the mailbox providers that report complaints in the window (per Sending domain)
+	// for the Complaint rate to be defined.
+	ComplaintFloor int32 `json:"complaintFloor"`
 	// Messages sent in the window across all Sending domains.
 	SendVolume int32 `json:"sendVolume"`
 	// One entry per Sending domain, oldest first.
@@ -2766,6 +2769,11 @@ func (s *StaffDeliverability) GetWindowHours() int32 {
 // GetVolumeFloor returns the value of VolumeFloor.
 func (s *StaffDeliverability) GetVolumeFloor() int32 {
 	return s.VolumeFloor
+}
+
+// GetComplaintFloor returns the value of ComplaintFloor.
+func (s *StaffDeliverability) GetComplaintFloor() int32 {
+	return s.ComplaintFloor
 }
 
 // GetSendVolume returns the value of SendVolume.
@@ -2788,6 +2796,11 @@ func (s *StaffDeliverability) SetVolumeFloor(val int32) {
 	s.VolumeFloor = val
 }
 
+// SetComplaintFloor sets the value of ComplaintFloor.
+func (s *StaffDeliverability) SetComplaintFloor(val int32) {
+	s.ComplaintFloor = val
+}
+
 // SetSendVolume sets the value of SendVolume.
 func (s *StaffDeliverability) SetSendVolume(val int32) {
 	s.SendVolume = val
@@ -2805,8 +2818,11 @@ type StaffDomainRates struct {
 	SendingDomainId EntityId `json:"sendingDomainId"`
 	// The domain the rates are for.
 	Domain string `json:"domain"`
-	// Complaints over delivered mail; the rate is null when nothing was delivered in the window.
+	// Complaints over deliveries, both to the mailbox providers that report complaints.
 	ComplaintRate StaffRate `json:"complaintRate"`
+	// The share of the window's deliveries the Complaint rate counts: its deliveries over every delivery;
+	// the rate is null when nothing was delivered.
+	ComplaintCoverage StaffRate `json:"complaintCoverage"`
 	// Hard bounces over sent.
 	BounceRate StaffRate `json:"bounceRate"`
 }
@@ -2824,6 +2840,11 @@ func (s *StaffDomainRates) GetDomain() string {
 // GetComplaintRate returns the value of ComplaintRate.
 func (s *StaffDomainRates) GetComplaintRate() StaffRate {
 	return s.ComplaintRate
+}
+
+// GetComplaintCoverage returns the value of ComplaintCoverage.
+func (s *StaffDomainRates) GetComplaintCoverage() StaffRate {
+	return s.ComplaintCoverage
 }
 
 // GetBounceRate returns the value of BounceRate.
@@ -2844,6 +2865,11 @@ func (s *StaffDomainRates) SetDomain(val string) {
 // SetComplaintRate sets the value of ComplaintRate.
 func (s *StaffDomainRates) SetComplaintRate(val StaffRate) {
 	s.ComplaintRate = val
+}
+
+// SetComplaintCoverage sets the value of ComplaintCoverage.
+func (s *StaffDomainRates) SetComplaintCoverage(val StaffRate) {
+	s.ComplaintCoverage = val
 }
 
 // SetBounceRate sets the value of BounceRate.
@@ -2947,8 +2973,9 @@ type StaffRate struct {
 	Numerator int32 `json:"numerator"`
 	// The population the rate is over.
 	Denominator int32 `json:"denominator"`
-	// Numerator / denominator; null (undefined) when fewer sends than the volume floor were made in the
-	// window, never reported as 0.
+	// Numerator / denominator; null (undefined) under the rate's floor: for the Bounce rate fewer sends
+	// than the volume floor in the window, for the Complaint rate fewer deliveries to the mailbox
+	// providers that report complaints than the complaint floor; never reported as 0.
 	Rate NilFloat64 `json:"rate"`
 }
 

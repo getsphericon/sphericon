@@ -34,6 +34,7 @@ export default defineConfig({
       'console.workspaces.review.warned',
       'customFields.types.*',
       'eventActions.*',
+      'mailboxProviders.provider.*',
       'outcomes.deferralCause.*',
       'outcomes.skippedReason.*',
       'overview.attention.metrics.*',

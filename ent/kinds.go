@@ -88,6 +88,7 @@ var Kinds = map[string]Kind{
 	"PendingSignup":                 {Table: "pending_signups", Kind: schema.Kind{}},
 	"PrivateRelayRange":             {Table: "private_relay_ranges", Kind: schema.Kind{}},
 	"ProviderLimiter":               {Table: "provider_limiters", Kind: schema.Kind{WorkspaceOwned: true}},
+	"RecipientDomain":               {Table: "recipient_domains", Kind: schema.Kind{}},
 	"RecoveryCode":                  {Table: "recovery_codes", Kind: schema.Kind{}},
 	"Rule":                          {Table: "rules", Kind: schema.Kind{WorkspaceOwned: true, Discardable: true, Versioned: true, Revised: true}},
 	"RuleAuthor":                    {Table: "rule_authors", Kind: schema.Kind{WorkspaceOwned: true}},

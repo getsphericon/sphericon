@@ -137,6 +137,7 @@ export default interface Resources {
       },
       "deliverability": {
         "bounceRate": "Bounce rate",
+        "complaintCoverage": "Covered",
         "complaintRate": "Complaint rate",
         "complaints": "Complaints",
         "delivered": "Delivered",
@@ -144,8 +145,9 @@ export default interface Resources {
         "empty": "No Sending domain sent or delivered mail in this window",
         "hardBounces": "Hard bounces",
         "loadError": "Failed to load deliverability",
-        "note": "Complaint rate is complaints over delivered mail; Bounce rate is hard bounces over sent mail. A rate is shown as it is, however few messages it is over.",
-        "sent": "Sent"
+        "note": "Complaint rate is complaints over deliveries, both counted only at the mailbox providers that report complaints (Outlook.com and the Yahoo family), and is shown once enough such deliveries were made; Covered is the share of delivered mail it counts. Bounce rate is hard bounces over sent mail, shown however few messages it is over.",
+        "sent": "Sent",
+        "tooFew": "Too little data"
       },
       "email": {
         "clickRate": "Click rate",
@@ -1238,8 +1240,10 @@ export default interface Resources {
         "noReason": "No reason given",
         "notSuspended": "Sending is not suspended.",
         "rates": {
+          "belowComplaintFloor": "Not enough data (fewer than {{floor, number}} deliveries to providers that report complaints)",
           "belowFloor": "Not enough data (fewer than {{floor, number}} sent)",
           "bounceRate": "Bounce rate",
+          "complaintCoverage": "Covers {{share}} of deliveries",
           "complaintRate": "Complaint rate",
           "domain": "Sending domain",
           "noDomains": "No sending domains.",
@@ -1810,6 +1814,28 @@ export default interface Resources {
       "verifyRequiredMessage": "Follow the link we emailed you to confirm your address and set your password, then sign in.",
       "verifyRequiredTitle": "Verify your email first"
     },
+    "mailboxProviders": {
+      "columns": {
+        "bounced": "Bounced",
+        "clicked": "Clicked",
+        "complaintRate": "Complaint rate",
+        "complaints": "Complaints",
+        "delivered": "Delivered",
+        "provider": "Mailbox provider",
+        "sent": "Sent"
+      },
+      "notLookedUp": "Not looked up yet",
+      "note": "Each rate is over the count beside it: delivered and bounced over the messages sent, clicked over the tracked messages sent, complaints over the delivered ones. Only Microsoft's consumer mail and the Yahoo family report complaints, so the other rows show no complaint rate. A domain is placed once its mail host has been looked up.",
+      "provider": {
+        "gmail": "Gmail and Google Workspace",
+        "icloud": "Apple iCloud",
+        "microsoft_365": "Microsoft 365",
+        "microsoft_consumer": "Outlook.com and Hotmail",
+        "other": "Other",
+        "yahoo": "Yahoo and AOL"
+      },
+      "title": "By mailbox provider"
+    },
     "messageEditor": {
       "insertVariable": "Insert variable",
       "label": "Message",
@@ -2061,7 +2087,7 @@ export default interface Resources {
         "deliverability": "Sending domains, last 24 hours",
         "deliverabilityReport": "Deliverability",
         "delivered": "Delivered",
-        "domainRates": "{{domain}}: Complaint rate {{complaintRate}} of {{delivered, number}} delivered · Bounce rate {{bounceRate}} of {{sent, number}} sent",
+        "domainRates": "{{domain}}: Complaint rate {{complaintRate}} of {{delivered, number}} counted deliveries · Bounce rate {{bounceRate}} of {{sent, number}} sent",
         "report": "Email metrics",
         "sent": "Sent",
         "split": "Broadcasts {{broadcast}} · Automations {{automation}} · Transactional {{transactional}}",

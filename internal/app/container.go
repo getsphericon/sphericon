@@ -96,6 +96,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
+	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/engagement"
@@ -496,6 +497,7 @@ var infraPackage = do.Package(
 			Chats:                do.MustInvoke[*bindings.Chats](i),
 			TrackingDomains:      do.MustInvoke[*trackingdomains.Module](i),
 			Machine:              do.MustInvoke[*privaterelayranges.Detector](i),
+			MailboxProviders:     do.MustInvoke[*mailboxproviders.Module](i),
 			Clock:                do.MustInvoke[Clock](i),
 			Retention:            jobs.Retention{Events: cfg.EventsRetention, UnverifiedUsers: cfg.UnverifiedUserRetention, CapturedMessages: cfg.TestInboxRetention},
 			Webhooks:             edition.Webhooks,
@@ -916,6 +918,17 @@ var sendingPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*privaterelayranges.Detector, error) {
 		return privaterelayranges.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[privaterelayranges.Source](i), do.MustInvoke[Clock](i)), nil
 	}),
+	// The Mailbox providers of the recipient domains (ADR 0185), looked up by their jobs through the
+	// host's resolver, the one the Contact intake's address check reads.
+	do.Lazy(func(i do.Injector) (*mailboxproviders.Module, error) {
+		return mailboxproviders.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[addresscheck.Resolver](i).LookupMX,
+			do.MustInvoke[*config.Config](i).EventsRetention, do.MustInvoke[Clock](i)), nil
+	}),
+	// The split of the email messages by the Mailbox provider of their recipient domain (ADR 0185),
+	// which the Deliverability report reads.
+	do.Lazy(func(do.Injector) (*mailboxproviders.Split, error) {
+		return mailboxproviders.NewSplit(), nil
+	}),
 	// Whether the Instance has Send caps (ADR 0067): the saas Mode has them. It is decided here,
 	// once, and every module that enforces, shows or sets a Send cap takes this one value.
 	do.Lazy(func(i do.Injector) (providerlimit.SendCaps, error) {
@@ -993,8 +1006,8 @@ var sendingPackage = do.Package(
 		return engagement.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*engagementtracking.Module](i), do.MustInvoke[*messagetoken.Tracker](i),
 			do.MustInvoke[*privaterelayranges.Detector](i), do.MustInvoke[Clock](i)), nil
 	}),
-	do.Lazy(func(do.Injector) (*reputation.Module, error) {
-		return reputation.New(), nil
+	do.Lazy(func(i do.Injector) (*reputation.Module, error) {
+		return reputation.New(do.MustInvoke[*config.Config](i).ComplaintRateFloor, do.MustInvoke[*preset.Registry](i)), nil
 	}),
 )
 
@@ -1170,7 +1183,7 @@ var usecasePackage = do.Package(
 		}, do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*analyticsreport.UseCase, error) {
-		return analyticsreport.New(do.MustInvoke[*linkclick.Module](i), do.MustInvoke[Clock](i), do.MustInvoke[*config.Config](i).EventsRetention), nil
+		return analyticsreport.New(do.MustInvoke[*linkclick.Module](i), do.MustInvoke[*reputation.Module](i), do.MustInvoke[*mailboxproviders.Split](i), do.MustInvoke[Clock](i), do.MustInvoke[*config.Config](i).EventsRetention), nil
 	}),
 )
 

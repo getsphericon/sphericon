@@ -57,6 +57,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
+	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
@@ -365,6 +366,8 @@ func optEditorDocument(doc json.RawMessage) externalapi.OptEditorDocument {
 // goverter:extend optEditorDocument
 // goverter:extend optTrackingReason
 // goverter:extend nilSkippedReason
+// goverter:extend nilMailboxProvider
+// goverter:extend nilMailboxProviderRate
 // goverter:extend optDeferralCause
 // goverter:extend auditDiff
 // goverter:extend nilAuditCredential
@@ -912,6 +915,13 @@ type Converter interface {
 	// goverter:map WindowDays | windowDaysOf
 	SendingDomainRatesToResource(source reputation.DomainRates, windowDays int32) externalapi.SendingDomainRatesResource
 	RateToTriple(source reputation.Rate) externalapi.RateTriple
+	// A row of the split by Mailbox provider (ADR 0185): the complaint rate is null where the
+	// provider reports none.
+	// goverter:map Complained ComplainedCount
+	MailboxProviderFiguresToResource(source mailboxproviders.Figures) externalapi.MailboxProviderFigures
+	MailboxProviderRateToResource(source mailboxproviders.Rate) externalapi.RateTriple
+	// goverter:enum:transform value
+	MailboxProviderToResource(source mailboxproviders.Provider) externalapi.MailboxProvider
 
 	// Enums: goverter checks each member, matched by value (tools/goverter); a member with no
 	// counterpart is mapped with enum:map.
@@ -1306,6 +1316,16 @@ func optString(v *string) externalapi.OptString {
 
 func optTrackingReason(c Converter, v *trackingdomain.Reason) externalapi.OptTrackingReason {
 	return convert.OptVia[externalapi.OptTrackingReason](v, c.TrackingReasonToResource)
+}
+
+// nilMailboxProvider is null on the row of the domains not yet looked up.
+func nilMailboxProvider(c Converter, v *mailboxproviders.Provider) externalapi.NilMailboxProvider {
+	return convert.NilVia[externalapi.NilMailboxProvider](v, c.MailboxProviderToResource)
+}
+
+// nilMailboxProviderRate is null on the row of a provider that reports no complaints.
+func nilMailboxProviderRate(c Converter, v *mailboxproviders.Rate) externalapi.NilRateTriple {
+	return convert.NilVia[externalapi.NilRateTriple](v, c.MailboxProviderRateToResource)
 }
 
 // nilSkippedReason is absent on every message but a skipped one.

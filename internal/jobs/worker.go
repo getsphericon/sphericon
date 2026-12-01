@@ -37,6 +37,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/privaterelayranges"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
@@ -140,6 +141,8 @@ type Deps struct {
 	Chats           *bindings.Chats
 	TrackingDomains *trackingdomains.Module
 	Machine         *privaterelayranges.Detector
+	// MailboxProviders keeps the recipient domains' Mailbox providers (ADR 0185).
+	MailboxProviders *mailboxproviders.Module
 	// Clock is the Instance's clock (app.Clock), which every worker reads; NewClient refuses none.
 	Clock     func() time.Time
 	Retention Retention
@@ -194,6 +197,8 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewReleaseWebhookWorker(entClient, deps.Integrations))
 	river.AddWorker(workers, NewPurgeAuthAttemptsWorker(entClient, now))
 	river.AddWorker(workers, NewRefreshPrivateRelayWorker(deps.Machine))
+	river.AddWorker(workers, NewLookUpRecipientDomainsWorker(deps.MailboxProviders))
+	river.AddWorker(workers, NewSweepRecipientDomainsWorker(deps.MailboxProviders))
 	river.AddWorker(workers, NewPruneTrackingAttemptsWorker(entClient, now))
 	river.AddWorker(workers, NewPruneEventsWorker(entClient, deps.Rules, deps.Retention.Events, now))
 	river.AddWorker(workers, NewPruneSkippedEntriesWorker(deps.Automations, entClient))
@@ -370,6 +375,10 @@ func periodicJobs(extra []*river.PeriodicJob) []*river.PeriodicJob {
 		every(secondFactorReminderInterval, RemindSecondFactorArgs{}),
 		// Refresh the iCloud Private Relay egress ranges machine detection reads (ADR 0053).
 		every(privateRelayRefreshInterval, RefreshPrivateRelayArgs{}),
+		// Look up the Mailbox providers of the recipient domains due one, and sweep the domains
+		// the delivery Events of the retention window name (ADR 0185).
+		every(recipientDomainsLookupInterval, LookUpRecipientDomainsArgs{}),
+		every(recipientDomainsSweepInterval, SweepRecipientDomainsArgs{}),
 		// Delete expired analytical Events (ADR 0019).
 		dailyUTC(3, PruneEventsArgs{}),
 		every(time.Minute, PruneTrackingAttemptsArgs{}),

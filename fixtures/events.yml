@@ -169,10 +169,13 @@
   workspace_id: 1
   occurred_at: '{{daysAgo 3}}'
   created_at: '{{daysAgo 3}}'
-# --- Deliverability rates (ADR 0011): stamped with the Sending domain, no contact link.
-# mail.acme.com, trailing 7 days: 8 sent, 1 hard bounce, 1 soft bounce, 1 complaint, so
-#   6 delivered, so complaint rate 1/6 (over delivered, ADR 0053) and bounce rate 1/8. 40 days ago: 1 sent,
-#   1 delivered and 1 complaint (90-day window only).
+# --- Deliverability rates (ADR 0011): stamped with the Sending domain, no contact link. The
+# deliveries and complaints came through the ses Preset, which reports complaints, to
+# yahoo-hosted.test, recorded at the Yahoo family (recipient_domains.yml), so the Complaint rate
+# counts them (ADR 0185); one delivery (220) is at example.com, which has no record, and is not.
+# mail.acme.com, trailing 7 days: 8 sent, 1 hard bounce, 1 soft bounce, 1 complaint and
+#   6 delivered, 5 of them counted, so complaint rate 1/5 covering 5/6 of the deliveries, and
+#   bounce rate 1/8. 40 days ago: 1 sent, 1 delivered and 1 complaint (90-day window only).
 # codebasics.dev: 2 sent, 2 delivered, no failures. news.acme.com: no traffic (undefined rates).
 - id: 200
   email: rates200@example.com
@@ -245,9 +248,9 @@
   occurred_at: '{{daysAgo 2}}'
   created_at: '{{daysAgo 2}}'
 - id: 210
-  email: rates210@example.com
+  email: rates210@yahoo-hosted.test
   action: email.complained
-  properties: '{"sendingDomain":"mail.acme.com"}'
+  properties: '{"sendingDomain":"mail.acme.com","provider":"ses"}'
   workspace_id: 1
   occurred_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
@@ -259,9 +262,9 @@
   occurred_at: '{{daysAgo 40}}'
   created_at: '{{daysAgo 40}}'
 - id: 212
-  email: rates212@example.com
+  email: rates212@yahoo-hosted.test
   action: email.complained
-  properties: '{"sendingDomain":"mail.acme.com"}'
+  properties: '{"sendingDomain":"mail.acme.com","provider":"ses"}'
   workspace_id: 1
   occurred_at: '{{daysAgo 40}}'
   created_at: '{{daysAgo 40}}'
@@ -280,65 +283,65 @@
   occurred_at: '{{daysAgo 3}}'
   created_at: '{{daysAgo 3}}'
 - id: 215
-  email: rates215@example.com
+  email: rates215@yahoo-hosted.test
   action: email.delivered
-  properties: '{"sendingDomain":"mail.acme.com"}'
+  properties: '{"sendingDomain":"mail.acme.com","provider":"ses"}'
   workspace_id: 1
   occurred_at: '{{daysAgo 2}}'
   created_at: '{{daysAgo 2}}'
 - id: 216
-  email: rates216@example.com
+  email: rates216@yahoo-hosted.test
   action: email.delivered
-  properties: '{"sendingDomain":"mail.acme.com"}'
+  properties: '{"sendingDomain":"mail.acme.com","provider":"ses"}'
   workspace_id: 1
   occurred_at: '{{daysAgo 2}}'
   created_at: '{{daysAgo 2}}'
 - id: 217
-  email: rates217@example.com
+  email: rates217@yahoo-hosted.test
   action: email.delivered
-  properties: '{"sendingDomain":"mail.acme.com"}'
+  properties: '{"sendingDomain":"mail.acme.com","provider":"ses"}'
   workspace_id: 1
   occurred_at: '{{daysAgo 2}}'
   created_at: '{{daysAgo 2}}'
 - id: 218
-  email: rates218@example.com
+  email: rates218@yahoo-hosted.test
   action: email.delivered
-  properties: '{"sendingDomain":"mail.acme.com"}'
+  properties: '{"sendingDomain":"mail.acme.com","provider":"ses"}'
   workspace_id: 1
   occurred_at: '{{daysAgo 2}}'
   created_at: '{{daysAgo 2}}'
 - id: 219
-  email: rates219@example.com
+  email: rates219@yahoo-hosted.test
   action: email.delivered
-  properties: '{"sendingDomain":"mail.acme.com"}'
+  properties: '{"sendingDomain":"mail.acme.com","provider":"ses"}'
   workspace_id: 1
   occurred_at: '{{daysAgo 2}}'
   created_at: '{{daysAgo 2}}'
 - id: 220
   email: rates220@example.com
   action: email.delivered
-  properties: '{"sendingDomain":"mail.acme.com"}'
+  properties: '{"sendingDomain":"mail.acme.com","provider":"ses"}'
   workspace_id: 1
   occurred_at: '{{daysAgo 2}}'
   created_at: '{{daysAgo 2}}'
 - id: 221
-  email: rates221@example.com
+  email: rates221@yahoo-hosted.test
   action: email.delivered
-  properties: '{"sendingDomain":"mail.acme.com"}'
+  properties: '{"sendingDomain":"mail.acme.com","provider":"ses"}'
   workspace_id: 1
   occurred_at: '{{daysAgo 40}}'
   created_at: '{{daysAgo 40}}'
 - id: 222
-  email: rates222@example.com
+  email: rates222@yahoo-hosted.test
   action: email.delivered
-  properties: '{"sendingDomain":"codebasics.dev"}'
+  properties: '{"sendingDomain":"codebasics.dev","provider":"ses"}'
   workspace_id: 1
   occurred_at: '{{daysAgo 3}}'
   created_at: '{{daysAgo 3}}'
 - id: 223
-  email: rates223@example.com
+  email: rates223@yahoo-hosted.test
   action: email.delivered
-  properties: '{"sendingDomain":"codebasics.dev"}'
+  properties: '{"sendingDomain":"codebasics.dev","provider":"ses"}'
   workspace_id: 1
   occurred_at: '{{daysAgo 3}}'
   created_at: '{{daysAgo 3}}'
@@ -622,7 +625,8 @@
 
 # --- Soylent (workspace 6), Staff console rates (ADR 0026): on mail.soylent.test in the last
 # 24 hours 8 sent, 6 delivered, 1 hard bounce, 1 soft bounce and 1 complaint, so complaint rate 1/6
-# (over delivered, ADR 0053) and bounce rate 1/8; one older send (48 hours ago) falls outside the window.
+# (the deliveries and the complaint are at yahoo-hosted.test through the ses Preset, all counted,
+# ADR 0185) and bounce rate 1/8; one older send (48 hours ago) falls outside the window.
 - id: 400
   email: soylent400@example.com
   action: email.sent
@@ -694,9 +698,9 @@
   occurred_at: '{{hoursAgo 2}}'
   created_at: '{{hoursAgo 2}}'
 - id: 410
-  email: soylent410@example.com
+  email: soylent410@yahoo-hosted.test
   action: email.complained
-  properties: '{"sendingDomain":"mail.soylent.test"}'
+  properties: '{"sendingDomain":"mail.soylent.test","provider":"ses"}'
   workspace_id: 6
   occurred_at: '{{hoursAgo 1}}'
   created_at: '{{hoursAgo 1}}'
@@ -708,44 +712,44 @@
   occurred_at: '{{hoursAgo 48}}'
   created_at: '{{hoursAgo 48}}'
 - id: 412
-  email: soylent412@example.com
+  email: soylent412@yahoo-hosted.test
   action: email.delivered
-  properties: '{"sendingDomain":"mail.soylent.test"}'
+  properties: '{"sendingDomain":"mail.soylent.test","provider":"ses"}'
   workspace_id: 6
   occurred_at: '{{hoursAgo 2}}'
   created_at: '{{hoursAgo 2}}'
 - id: 413
-  email: soylent413@example.com
+  email: soylent413@yahoo-hosted.test
   action: email.delivered
-  properties: '{"sendingDomain":"mail.soylent.test"}'
+  properties: '{"sendingDomain":"mail.soylent.test","provider":"ses"}'
   workspace_id: 6
   occurred_at: '{{hoursAgo 2}}'
   created_at: '{{hoursAgo 2}}'
 - id: 414
-  email: soylent414@example.com
+  email: soylent414@yahoo-hosted.test
   action: email.delivered
-  properties: '{"sendingDomain":"mail.soylent.test"}'
+  properties: '{"sendingDomain":"mail.soylent.test","provider":"ses"}'
   workspace_id: 6
   occurred_at: '{{hoursAgo 2}}'
   created_at: '{{hoursAgo 2}}'
 - id: 415
-  email: soylent415@example.com
+  email: soylent415@yahoo-hosted.test
   action: email.delivered
-  properties: '{"sendingDomain":"mail.soylent.test"}'
+  properties: '{"sendingDomain":"mail.soylent.test","provider":"ses"}'
   workspace_id: 6
   occurred_at: '{{hoursAgo 2}}'
   created_at: '{{hoursAgo 2}}'
 - id: 416
-  email: soylent416@example.com
+  email: soylent416@yahoo-hosted.test
   action: email.delivered
-  properties: '{"sendingDomain":"mail.soylent.test"}'
+  properties: '{"sendingDomain":"mail.soylent.test","provider":"ses"}'
   workspace_id: 6
   occurred_at: '{{hoursAgo 2}}'
   created_at: '{{hoursAgo 2}}'
 - id: 417
-  email: soylent417@example.com
+  email: soylent417@yahoo-hosted.test
   action: email.delivered
-  properties: '{"sendingDomain":"mail.soylent.test"}'
+  properties: '{"sendingDomain":"mail.soylent.test","provider":"ses"}'
   workspace_id: 6
   occurred_at: '{{hoursAgo 2}}'
   created_at: '{{hoursAgo 2}}'
@@ -4447,8 +4451,9 @@
 
 # Abuse detector traffic (ADR 0026, ee/domain/insights/abusedetector tests): one scenario per day offset, so a test runs the
 # detector at `now - days` and sees only its own scenario in the trailing 24 hours. Rows are one
-# hour before the scenario's day. Volumes are small: the tests judge with a volume floor of 20
-# sent. Ids 30000 and up (day 2: 7100 and up). ee/domain/insights/abusedetector/detector_test.go names the day of each
+# hour before the scenario's day. Volumes are small: the tests judge with floors of 20 sent (the
+# Bounce rate) and 20 counted deliveries (the Complaint rate). The deliveries and complaints are at yahoo-hosted.test through the ses Preset, which the
+# Complaint rate counts (ADR 0185). Ids 30000 and up (day 2: 7100 and up). ee/domain/insights/abusedetector/detector_test.go names the day of each
 # scenario.
 
 # day 3, over the freeze limit (Vandelay 15% complaints; Kramerica, exempt, 50%)
@@ -4463,9 +4468,9 @@
 # {{end}}
 # {{range $i := seq 30040 30045}}
 - id: '{{$i}}'
-  email: 'complained-{{$i}}@example.com'
+  email: 'complained-{{$i}}@yahoo-hosted.test'
   action: email.complained
-  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 73}}'
   created_at: '{{hoursAgo 73}}'
@@ -4481,27 +4486,27 @@
 # {{end}}
 # {{range $i := seq 30086 30105}}
 - id: '{{$i}}'
-  email: 'complained-{{$i}}@example.com'
+  email: 'complained-{{$i}}@yahoo-hosted.test'
   action: email.complained
-  properties: '{"sendingDomain":"mail.kramerica.test"}'
+  properties: '{"sendingDomain":"mail.kramerica.test","provider":"ses"}'
   workspace_id: 8
   occurred_at: '{{hoursAgo 73}}'
   created_at: '{{hoursAgo 73}}'
 # {{end}}
 # {{range $i := seq 40000 40039}}
 - id: '{{$i}}'
-  email: 'delivered-{{$i}}@example.com'
+  email: 'delivered-{{$i}}@yahoo-hosted.test'
   action: email.delivered
-  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 73}}'
   created_at: '{{hoursAgo 73}}'
 # {{end}}
 # {{range $i := seq 40040 40079}}
 - id: '{{$i}}'
-  email: 'delivered-{{$i}}@example.com'
+  email: 'delivered-{{$i}}@yahoo-hosted.test'
   action: email.delivered
-  properties: '{"sendingDomain":"mail.kramerica.test"}'
+  properties: '{"sendingDomain":"mail.kramerica.test","provider":"ses"}'
   workspace_id: 8
   occurred_at: '{{hoursAgo 73}}'
   created_at: '{{hoursAgo 73}}'
@@ -4539,18 +4544,18 @@
 # {{end}}
 # {{range $i := seq 30184 30187}}
 - id: '{{$i}}'
-  email: 'complained-{{$i}}@example.com'
+  email: 'complained-{{$i}}@yahoo-hosted.test'
   action: email.complained
-  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 217}}'
   created_at: '{{hoursAgo 217}}'
 # {{end}}
 # {{range $i := seq 40080 40119}}
 - id: '{{$i}}'
-  email: 'delivered-{{$i}}@example.com'
+  email: 'delivered-{{$i}}@yahoo-hosted.test'
   action: email.delivered
-  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 217}}'
   created_at: '{{hoursAgo 217}}'
@@ -4568,18 +4573,18 @@
 # {{end}}
 # {{range $i := seq 30228 30230}}
 - id: '{{$i}}'
-  email: 'complained-{{$i}}@example.com'
+  email: 'complained-{{$i}}@yahoo-hosted.test'
   action: email.complained
-  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 289}}'
   created_at: '{{hoursAgo 289}}'
 # {{end}}
 # {{range $i := seq 40120 40159}}
 - id: '{{$i}}'
-  email: 'delivered-{{$i}}@example.com'
+  email: 'delivered-{{$i}}@yahoo-hosted.test'
   action: email.delivered
-  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 289}}'
   created_at: '{{hoursAgo 289}}'
@@ -4597,18 +4602,18 @@
 # {{end}}
 # {{range $i := seq 30271 30272}}
 - id: '{{$i}}'
-  email: 'complained-{{$i}}@example.com'
+  email: 'complained-{{$i}}@yahoo-hosted.test'
   action: email.complained
-  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 361}}'
   created_at: '{{hoursAgo 361}}'
 # {{end}}
 # {{range $i := seq 40160 40199}}
 - id: '{{$i}}'
-  email: 'delivered-{{$i}}@example.com'
+  email: 'delivered-{{$i}}@yahoo-hosted.test'
   action: email.delivered
-  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 361}}'
   created_at: '{{hoursAgo 361}}'
@@ -4626,18 +4631,18 @@
 # {{end}}
 # {{range $i := seq 30313 30313}}
 - id: '{{$i}}'
-  email: 'complained-{{$i}}@example.com'
+  email: 'complained-{{$i}}@yahoo-hosted.test'
   action: email.complained
-  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 433}}'
   created_at: '{{hoursAgo 433}}'
 # {{end}}
 # {{range $i := seq 40200 40239}}
 - id: '{{$i}}'
-  email: 'delivered-{{$i}}@example.com'
+  email: 'delivered-{{$i}}@yahoo-hosted.test'
   action: email.delivered
-  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 433}}'
   created_at: '{{hoursAgo 433}}'
@@ -4664,9 +4669,9 @@
 # {{end}}
 # {{range $i := seq 40240 40271}}
 - id: '{{$i}}'
-  email: 'delivered-{{$i}}@example.com'
+  email: 'delivered-{{$i}}@yahoo-hosted.test'
   action: email.delivered
-  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 505}}'
   created_at: '{{hoursAgo 505}}'
@@ -4693,9 +4698,9 @@
 # {{end}}
 # {{range $i := seq 40272 40304}}
 - id: '{{$i}}'
-  email: 'delivered-{{$i}}@example.com'
+  email: 'delivered-{{$i}}@yahoo-hosted.test'
   action: email.delivered
-  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 577}}'
   created_at: '{{hoursAgo 577}}'
@@ -4722,9 +4727,9 @@
 # {{end}}
 # {{range $i := seq 40305 40340}}
 - id: '{{$i}}'
-  email: 'delivered-{{$i}}@example.com'
+  email: 'delivered-{{$i}}@yahoo-hosted.test'
   action: email.delivered
-  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 649}}'
   created_at: '{{hoursAgo 649}}'
@@ -4751,9 +4756,9 @@
 # {{end}}
 # {{range $i := seq 40341 40377}}
 - id: '{{$i}}'
-  email: 'delivered-{{$i}}@example.com'
+  email: 'delivered-{{$i}}@yahoo-hosted.test'
   action: email.delivered
-  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 721}}'
   created_at: '{{hoursAgo 721}}'
@@ -4780,27 +4785,27 @@
 # {{end}}
 # {{range $i := seq 30636 30641}}
 - id: '{{$i}}'
-  email: 'complained-{{$i}}@example.com'
+  email: 'complained-{{$i}}@yahoo-hosted.test'
   action: email.complained
-  properties: '{"sendingDomain":"news.vandelay.test"}'
+  properties: '{"sendingDomain":"news.vandelay.test","provider":"ses"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 793}}'
   created_at: '{{hoursAgo 793}}'
 # {{end}}
 # {{range $i := seq 40378 40477}}
 - id: '{{$i}}'
-  email: 'delivered-{{$i}}@example.com'
+  email: 'delivered-{{$i}}@yahoo-hosted.test'
   action: email.delivered
-  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 793}}'
   created_at: '{{hoursAgo 793}}'
 # {{end}}
 # {{range $i := seq 40478 40517}}
 - id: '{{$i}}'
-  email: 'delivered-{{$i}}@example.com'
+  email: 'delivered-{{$i}}@yahoo-hosted.test'
   action: email.delivered
-  properties: '{"sendingDomain":"news.vandelay.test"}'
+  properties: '{"sendingDomain":"news.vandelay.test","provider":"ses"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 793}}'
   created_at: '{{hoursAgo 793}}'
@@ -4818,9 +4823,9 @@
 # {{end}}
 # {{range $i := seq 30682 30684}}
 - id: '{{$i}}'
-  email: 'complained-{{$i}}@example.com'
+  email: 'complained-{{$i}}@yahoo-hosted.test'
   action: email.complained
-  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 865}}'
   created_at: '{{hoursAgo 865}}'
@@ -4836,27 +4841,27 @@
 # {{end}}
 # {{range $i := seq 30725 30727}}
 - id: '{{$i}}'
-  email: 'complained-{{$i}}@example.com'
+  email: 'complained-{{$i}}@yahoo-hosted.test'
   action: email.complained
-  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 817}}'
   created_at: '{{hoursAgo 817}}'
 # {{end}}
 # {{range $i := seq 40518 40557}}
 - id: '{{$i}}'
-  email: 'delivered-{{$i}}@example.com'
+  email: 'delivered-{{$i}}@yahoo-hosted.test'
   action: email.delivered
-  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 865}}'
   created_at: '{{hoursAgo 865}}'
 # {{end}}
 # {{range $i := seq 40558 40597}}
 - id: '{{$i}}'
-  email: 'delivered-{{$i}}@example.com'
+  email: 'delivered-{{$i}}@yahoo-hosted.test'
   action: email.delivered
-  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 817}}'
   created_at: '{{hoursAgo 817}}'
@@ -4875,12 +4880,122 @@
 # {{end}}
 # {{range $i := seq 30840 30849}}
 - id: '{{$i}}'
-  email: 'complained-{{$i}}@example.com'
+  email: 'complained-{{$i}}@yahoo-hosted.test'
   action: email.complained
-  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 937}}'
   created_at: '{{hoursAgo 937}}'
+# {{end}}
+
+# days 42 and 45, most of the mail at Gmail: Vandelay's deliveries through ses, 1,000 of them at
+# google-hosted.test, and one complaint among those at yahoo-hosted.test. Over every delivery the
+# complaint is under the default warning limit (0.1%); over the reporting ones it is not. No sends:
+# the bounce rate is not judged.
+# day 42, in the warning tier: 1 complaint on 500 reporting deliveries (0.2%; 1 of 1,500 delivered)
+# {{range $i := seq 30902 30902}}
+- id: '{{$i}}'
+  email: 'complained-{{$i}}@yahoo-hosted.test'
+  action: email.complained
+  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
+  workspace_id: 7
+  occurred_at: '{{hoursAgo 1009}}'
+  created_at: '{{hoursAgo 1009}}'
+# {{end}}
+# {{range $i := seq 42000 42499}}
+- id: '{{$i}}'
+  email: 'delivered-{{$i}}@yahoo-hosted.test'
+  action: email.delivered
+  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
+  workspace_id: 7
+  occurred_at: '{{hoursAgo 1009}}'
+  created_at: '{{hoursAgo 1009}}'
+# {{end}}
+# {{range $i := seq 43000 43999}}
+- id: '{{$i}}'
+  email: 'delivered-{{$i}}@google-hosted.test'
+  action: email.delivered
+  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
+  workspace_id: 7
+  occurred_at: '{{hoursAgo 1009}}'
+  created_at: '{{hoursAgo 1009}}'
+# {{end}}
+# day 45, over the freeze limit: 1 complaint on 200 reporting deliveries (0.5%; 1 of 1,200 delivered)
+# {{range $i := seq 30903 30903}}
+- id: '{{$i}}'
+  email: 'complained-{{$i}}@yahoo-hosted.test'
+  action: email.complained
+  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
+  workspace_id: 7
+  occurred_at: '{{hoursAgo 1081}}'
+  created_at: '{{hoursAgo 1081}}'
+# {{end}}
+# {{range $i := seq 40738 40937}}
+- id: '{{$i}}'
+  email: 'delivered-{{$i}}@yahoo-hosted.test'
+  action: email.delivered
+  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
+  workspace_id: 7
+  occurred_at: '{{hoursAgo 1081}}'
+  created_at: '{{hoursAgo 1081}}'
+# {{end}}
+# {{range $i := seq 41000 41999}}
+- id: '{{$i}}'
+  email: 'delivered-{{$i}}@google-hosted.test'
+  action: email.delivered
+  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
+  workspace_id: 7
+  occurred_at: '{{hoursAgo 1081}}'
+  created_at: '{{hoursAgo 1081}}'
+# {{end}}
+
+# day 48, under the Complaint rate's floor: Vandelay sent 40, 2 bounced hard (5%, the default warning
+# limit), 19 were delivered at yahoo-hosted.test with 10 complaints and 19 at google-hosted.test.
+# The 19 reporting deliveries are under the floor of 20, so the complaints are not judged.
+# {{range $i := seq 30850 30889}}
+- id: '{{$i}}'
+  email: 'sent-{{$i}}@example.com'
+  action: email.sent
+  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  workspace_id: 7
+  occurred_at: '{{hoursAgo 1153}}'
+  created_at: '{{hoursAgo 1153}}'
+# {{end}}
+# {{range $i := seq 30890 30891}}
+- id: '{{$i}}'
+  email: 'bounced-{{$i}}@example.com'
+  action: email.bounced
+  properties: '{"sendingDomain":"mail.vandelay.test","bounceKind":"hard"}'
+  workspace_id: 7
+  occurred_at: '{{hoursAgo 1153}}'
+  created_at: '{{hoursAgo 1153}}'
+# {{end}}
+# {{range $i := seq 30892 30901}}
+- id: '{{$i}}'
+  email: 'complained-{{$i}}@yahoo-hosted.test'
+  action: email.complained
+  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
+  workspace_id: 7
+  occurred_at: '{{hoursAgo 1153}}'
+  created_at: '{{hoursAgo 1153}}'
+# {{end}}
+# {{range $i := seq 40700 40718}}
+- id: '{{$i}}'
+  email: 'delivered-{{$i}}@yahoo-hosted.test'
+  action: email.delivered
+  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
+  workspace_id: 7
+  occurred_at: '{{hoursAgo 1153}}'
+  created_at: '{{hoursAgo 1153}}'
+# {{end}}
+# {{range $i := seq 40719 40737}}
+- id: '{{$i}}'
+  email: 'delivered-{{$i}}@google-hosted.test'
+  action: email.delivered
+  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
+  workspace_id: 7
+  occurred_at: '{{hoursAgo 1153}}'
+  created_at: '{{hoursAgo 1153}}'
 # {{end}}
 
 # day 0 (Kramerica, whose exemption the test lifts), a clearance: over the freeze limit an hour ago; then, after the Staff member clears the
@@ -4896,9 +5011,9 @@
 # {{end}}
 # {{range $i := seq 30768 30773}}
 - id: '{{$i}}'
-  email: 'complained-{{$i}}@example.com'
+  email: 'complained-{{$i}}@yahoo-hosted.test'
   action: email.complained
-  properties: '{"sendingDomain":"mail.kramerica.test"}'
+  properties: '{"sendingDomain":"mail.kramerica.test","provider":"ses"}'
   workspace_id: 8
   occurred_at: '{{hoursAgo 1}}'
   created_at: '{{hoursAgo 1}}'
@@ -4914,9 +5029,9 @@
 # {{end}}
 # {{range $i := seq 30793 30795}}
 - id: '{{$i}}'
-  email: 'complained-{{$i}}@example.com'
+  email: 'complained-{{$i}}@yahoo-hosted.test'
   action: email.complained
-  properties: '{"sendingDomain":"mail.kramerica.test"}'
+  properties: '{"sendingDomain":"mail.kramerica.test","provider":"ses"}'
   workspace_id: 8
   occurred_at: '{{hoursAhead 1}}'
   created_at: '{{hoursAhead 1}}'
@@ -4932,27 +5047,27 @@
 # {{end}}
 # {{range $i := seq 40598 40637}}
 - id: '{{$i}}'
-  email: 'delivered-{{$i}}@example.com'
+  email: 'delivered-{{$i}}@yahoo-hosted.test'
   action: email.delivered
-  properties: '{"sendingDomain":"mail.kramerica.test"}'
+  properties: '{"sendingDomain":"mail.kramerica.test","provider":"ses"}'
   workspace_id: 8
   occurred_at: '{{hoursAgo 1}}'
   created_at: '{{hoursAgo 1}}'
 # {{end}}
 # {{range $i := seq 40638 40656}}
 - id: '{{$i}}'
-  email: 'delivered-{{$i}}@example.com'
+  email: 'delivered-{{$i}}@yahoo-hosted.test'
   action: email.delivered
-  properties: '{"sendingDomain":"mail.kramerica.test"}'
+  properties: '{"sendingDomain":"mail.kramerica.test","provider":"ses"}'
   workspace_id: 8
   occurred_at: '{{hoursAhead 1}}'
   created_at: '{{hoursAhead 1}}'
 # {{end}}
 # {{range $i := seq 40657 40657}}
 - id: '{{$i}}'
-  email: 'delivered-{{$i}}@example.com'
+  email: 'delivered-{{$i}}@yahoo-hosted.test'
   action: email.delivered
-  properties: '{"sendingDomain":"mail.kramerica.test"}'
+  properties: '{"sendingDomain":"mail.kramerica.test","provider":"ses"}'
   workspace_id: 8
   occurred_at: '{{hoursAhead 2}}'
   created_at: '{{hoursAhead 2}}'
@@ -4971,18 +5086,18 @@
 # {{end}}
 # {{range $i := seq 7120 7122}}
 - id: '{{$i}}'
-  email: 'complained-{{$i}}@example.com'
+  email: 'complained-{{$i}}@yahoo-hosted.test'
   action: email.complained
-  properties: '{"sendingDomain":"mail.monarch.test"}'
+  properties: '{"sendingDomain":"mail.monarch.test","provider":"ses"}'
   workspace_id: 73
   occurred_at: '{{hoursAgo 49}}'
   created_at: '{{hoursAgo 49}}'
 # {{end}}
 # {{range $i := seq 7123 7142}}
 - id: '{{$i}}'
-  email: 'delivered-{{$i}}@example.com'
+  email: 'delivered-{{$i}}@yahoo-hosted.test'
   action: email.delivered
-  properties: '{"sendingDomain":"mail.monarch.test"}'
+  properties: '{"sendingDomain":"mail.monarch.test","provider":"ses"}'
   workspace_id: 73
   occurred_at: '{{hoursAgo 49}}'
   created_at: '{{hoursAgo 49}}'
@@ -4998,18 +5113,18 @@
 # {{end}}
 # {{range $i := seq 7163 7165}}
 - id: '{{$i}}'
-  email: 'complained-{{$i}}@example.com'
+  email: 'complained-{{$i}}@yahoo-hosted.test'
   action: email.complained
-  properties: '{"sendingDomain":"mail.bluth.test"}'
+  properties: '{"sendingDomain":"mail.bluth.test","provider":"ses"}'
   workspace_id: 12
   occurred_at: '{{hoursAgo 49}}'
   created_at: '{{hoursAgo 49}}'
 # {{end}}
 # {{range $i := seq 7166 7185}}
 - id: '{{$i}}'
-  email: 'delivered-{{$i}}@example.com'
+  email: 'delivered-{{$i}}@yahoo-hosted.test'
   action: email.delivered
-  properties: '{"sendingDomain":"mail.bluth.test"}'
+  properties: '{"sendingDomain":"mail.bluth.test","provider":"ses"}'
   workspace_id: 12
   occurred_at: '{{hoursAgo 49}}'
   created_at: '{{hoursAgo 49}}'
@@ -5581,7 +5696,10 @@
 
 # Sending-domain rates of the last 24 hours (Site API overview and Deliverability report), on the
 # Acme domains that have no other traffic. Ids 60000 and up. Rows are two hours old unless said.
-# launch.acme.com: 7 sent, 2 hard bounces, 5 delivered, 1 complaint: Bounce rate 2/7, Complaint rate 1/5.
+# The deliveries and complaints are at yahoo-hosted.test through the ses Preset (ADR 0185).
+# launch.acme.com: 7 sent, 2 hard bounces, 6 delivered, 1 complaint: Bounce rate 2/7, Complaint rate
+# 1/5 covering 5/6 of the deliveries: one delivery came through the generic Preset, which declares
+# no complaint, and is not counted.
 # {{range $i := seq 60000 60006}}
 - id: '{{$i}}'
   email: 'rates{{$i}}@example.com'
@@ -5602,17 +5720,24 @@
 # {{end}}
 # {{range $i := seq 60009 60013}}
 - id: '{{$i}}'
-  email: 'rates{{$i}}@example.com'
+  email: 'rates{{$i}}@yahoo-hosted.test'
   action: email.delivered
-  properties: '{"sendingDomain":"launch.acme.com"}'
+  properties: '{"sendingDomain":"launch.acme.com","provider":"ses"}'
   workspace_id: 1
   occurred_at: '{{hoursAgo 2}}'
   created_at: '{{hoursAgo 2}}'
 # {{end}}
 - id: 60014
-  email: rates60014@example.com
+  email: rates60014@yahoo-hosted.test
   action: email.complained
-  properties: '{"sendingDomain":"launch.acme.com"}'
+  properties: '{"sendingDomain":"launch.acme.com","provider":"ses"}'
+  workspace_id: 1
+  occurred_at: '{{hoursAgo 2}}'
+  created_at: '{{hoursAgo 2}}'
+- id: 60015
+  email: rates60015@yahoo-hosted.test
+  action: email.delivered
+  properties: '{"sendingDomain":"launch.acme.com","provider":"generic"}'
   workspace_id: 1
   occurred_at: '{{hoursAgo 2}}'
   created_at: '{{hoursAgo 2}}'
@@ -5634,9 +5759,9 @@
 # old.acme.com (archived): a complaint two hours ago, which the overview lists, and 4 sent three days
 # ago, which only the 7-day report counts.
 - id: 60030
-  email: rates60030@example.com
+  email: rates60030@yahoo-hosted.test
   action: email.complained
-  properties: '{"sendingDomain":"old.acme.com"}'
+  properties: '{"sendingDomain":"old.acme.com","provider":"ses"}'
   workspace_id: 1
   occurred_at: '{{hoursAgo 2}}'
   created_at: '{{hoursAgo 2}}'
@@ -5950,3 +6075,50 @@
   workspace_id: 4
   occurred_at: '{{hoursAgo 2}}'
   created_at: '{{hoursAgo 2}}'
+
+# Wayne's mail at the recipient domains the Mailbox provider lookup reads (ADR 0185,
+# internal/domain/sending/mailboxproviders): a test's resolver says who hosts each domain. Wayne
+# reads no rate, so these move no other suite's figures. lapsed.test is named only before the Event
+# retention window; fresh.test and stale.test have records (recipient_domains.yml). An Erasure
+# cleared the address of the last one, so it names no domain.
+- id: 60100 # fixture: EventWayneDeliveredGoogleHosted
+  email: ann@hosted-by-google.test
+  action: email.delivered
+  workspace_id: 9
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 60101 # fixture: EventWayneDeliveredOutlookCom
+  email: bob@outlook.com
+  action: email.delivered
+  workspace_id: 9
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 60102 # fixture: EventWayneComplainedYahooHosted
+  email: cat@hosted-by-yahoo.test
+  action: email.complained
+  workspace_id: 9
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+- id: 60103 # fixture: EventWayneDeliveredLapsed
+  email: dan@lapsed.test
+  action: email.delivered
+  workspace_id: 9
+  occurred_at: '{{daysAgo 500}}'
+  created_at: '{{daysAgo 500}}'
+- id: 60104 # fixture: EventWayneDeliveredFresh
+  email: eve@fresh.test
+  action: email.delivered
+  workspace_id: 9
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 60105 # fixture: EventWayneSentStale
+  email: fay@stale.test
+  action: email.sent
+  workspace_id: 9
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 60106 # fixture: EventWayneDeliveredErased
+  action: email.delivered
+  workspace_id: 9
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'

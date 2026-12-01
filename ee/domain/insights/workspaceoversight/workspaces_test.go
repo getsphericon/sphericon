@@ -15,7 +15,10 @@ import (
 	"github.com/getsphericon/sphericon/ee/domain/insights/abusedetector"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	externalapi "github.com/getsphericon/sphericon/gen/external"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
@@ -255,14 +258,17 @@ func TestBelowTheVolumeFloorTheRatesAreUndefinedButTheCountsShow(t *testing.T) {
 
 	assert.EqualValues(t, 24, d.WindowHours)
 	assert.EqualValues(t, 1000, d.VolumeFloor)
+	assert.EqualValues(t, 1000, d.ComplaintFloor)
 	assert.EqualValues(t, 8, d.SendVolume, "the send 48 hours ago is outside the window")
 	domains := lo.Map(d.Domains, func(r staffeeapi.StaffDomainRates, _ int) string { return r.Domain })
 	require.ElementsMatch(t, []string{fixtures.SendingDomainSoylentDomain, fixtures.SendingDomainSoylentIdleDomain}, domains)
 
 	mail := domainRates(t, d, fixtures.SendingDomainSoylentDomain)
 	assert.EqualValues(t, 1, mail.ComplaintRate.Numerator)
-	assert.EqualValues(t, 6, mail.ComplaintRate.Denominator, "complaints are over delivered")
-	assert.True(t, mail.ComplaintRate.Rate.Null, "8 sent is below the floor")
+	assert.EqualValues(t, 6, mail.ComplaintRate.Denominator, "complaints are over the counted deliveries")
+	assert.True(t, mail.ComplaintRate.Rate.Null, "6 counted deliveries are below the complaint floor")
+	assert.EqualValues(t, 6, mail.ComplaintCoverage.Numerator)
+	assert.EqualValues(t, 6, mail.ComplaintCoverage.Denominator)
 	assert.EqualValues(t, 1, mail.BounceRate.Numerator, "a soft bounce is not counted")
 	assert.EqualValues(t, 8, mail.BounceRate.Denominator)
 	assert.True(t, mail.BounceRate.Rate.Null)
@@ -297,9 +303,10 @@ func TestTheSendVolumeIsTheCountOfSentEventsInTheWindow(t *testing.T) {
 }
 
 func TestAtOrAboveTheVolumeFloorTheRatesAreDefined(t *testing.T) {
-	d := soylentDeliverability(t, newHarness(t, testhelper.WithStaffVolumeFloor(8)))
+	d := soylentDeliverability(t, newHarness(t, testhelper.WithStaffVolumeFloor(8), testhelper.WithComplaintRateFloor(6)))
 
 	assert.EqualValues(t, 8, d.VolumeFloor)
+	assert.EqualValues(t, 6, d.ComplaintFloor)
 	mail := domainRates(t, d, fixtures.SendingDomainSoylentDomain)
 	require.False(t, mail.ComplaintRate.Rate.Null)
 	assert.InDelta(t, 1.0/6.0, mail.ComplaintRate.Rate.Value, 1e-9)
@@ -308,6 +315,59 @@ func TestAtOrAboveTheVolumeFloorTheRatesAreDefined(t *testing.T) {
 
 	idle := domainRates(t, d, fixtures.SendingDomainSoylentIdleDomain)
 	assert.True(t, idle.BounceRate.Rate.Null, "no traffic is below any floor")
+}
+
+// Each rate has its own floor (ADR 0185): Soylent's 6 counted deliveries reach a complaint floor of
+// 6 while its 8 sends are under a volume floor of 9, so its Complaint rate is defined and its
+// Bounce rate is not.
+func TestTheComplaintRateIsJudgedAgainstItsOwnFloor(t *testing.T) {
+	d := soylentDeliverability(t, newHarness(t, testhelper.WithStaffVolumeFloor(9), testhelper.WithComplaintRateFloor(6)))
+
+	mail := domainRates(t, d, fixtures.SendingDomainSoylentDomain)
+	require.False(t, mail.ComplaintRate.Rate.Null)
+	assert.InDelta(t, 1.0/6.0, mail.ComplaintRate.Rate.Value, 1e-9)
+	assert.True(t, mail.BounceRate.Rate.Null)
+}
+
+// The Staff console shows the Complaint rate and its share as /api and /site do: launch.acme.com's
+// last 24 hours (fixtures/events.yml) read the same on all three.
+func TestTheStaffConsoleShowsTheComplaintRateAndShareOfAPIAndSite(t *testing.T) {
+	h := newHarness(t, testhelper.WithComplaintRateFloor(1))
+	c, _ := h.staffSession(t)
+	acme, err := h.getWorkspace(t, c, fixtures.AcmePublicID)
+	require.NoError(t, err)
+	api, err := h.env.ExternalScoped(t, apitokens.ScopeSendingDomainsRead).SendingDomainRatesList(t.Context(),
+		externalapi.SendingDomainRatesListParams{WindowDays: externalapi.NewOptInt32(1)})
+	require.NoError(t, err)
+	site, err := h.env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAnalyticsOverview(t.Context(),
+		siteapi.SiteAnalyticsOverviewParams{WorkspaceId: fixtures.AcmePublicID})
+	require.NoError(t, err)
+
+	staff := domainRates(t, acme.Deliverability, fixtures.SendingDomainLaunchDomain)
+	apiLaunch, _ := lo.Find(api.Items, func(r externalapi.SendingDomainRatesResource) bool {
+		return r.Domain == fixtures.SendingDomainLaunchDomain
+	})
+	siteLaunch, _ := lo.Find(site.Deliverability.Domains, func(r siteapi.SiteSendingDomainRates) bool { return r.Domain == fixtures.SendingDomainLaunchDomain })
+
+	want := complaintFigures{Complaints: 1, Counted: 5, Rate: 0.2, Delivered: 6, Share: 5.0 / 6.0}
+	assert.Equal(t, want, complaintFigures{
+		Complaints: staff.ComplaintRate.Numerator, Counted: staff.ComplaintRate.Denominator, Rate: staff.ComplaintRate.Rate.Value,
+		Delivered: staff.ComplaintCoverage.Denominator, Share: staff.ComplaintCoverage.Rate.Value,
+	}, "Staff")
+	assert.Equal(t, want, complaintFigures{
+		Complaints: apiLaunch.ComplaintRate.Numerator, Counted: apiLaunch.ComplaintRate.Denominator, Rate: apiLaunch.ComplaintRate.Rate.Value,
+		Delivered: apiLaunch.ComplaintCoverage.Denominator, Share: apiLaunch.ComplaintCoverage.Rate.Value,
+	}, "/api")
+	assert.Equal(t, want, complaintFigures{
+		Complaints: siteLaunch.ComplaintRate.Numerator, Counted: siteLaunch.ComplaintRate.Denominator, Rate: siteLaunch.ComplaintRate.Rate.Value,
+		Delivered: siteLaunch.ComplaintCoverage.Denominator, Share: siteLaunch.ComplaintCoverage.Rate.Value,
+	}, "/site")
+}
+
+// complaintFigures are a Complaint rate and its share as every surface shows them.
+type complaintFigures struct {
+	Complaints, Counted, Delivered int32
+	Rate, Share                    float64
 }
 
 func TestAWorkspaceWithoutSendingDomainsHasNoRatesAndNoVolume(t *testing.T) {

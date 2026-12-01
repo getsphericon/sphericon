@@ -1190,7 +1190,7 @@
       },
       "StaffDeliverability": {
         "type": "object",
-        "required": ["windowHours", "volumeFloor", "sendVolume", "domains"],
+        "required": ["windowHours", "volumeFloor", "complaintFloor", "sendVolume", "domains"],
         "properties": {
           "windowHours": {
             "type": "integer",
@@ -1200,7 +1200,12 @@
           "volumeFloor": {
             "type": "integer",
             "format": "int32",
-            "description": "Fewest sends in the window (per Sending domain) for a rate to be defined"
+            "description": "Fewest sends in the window (per Sending domain) for the Bounce rate to be defined"
+          },
+          "complaintFloor": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Fewest deliveries to the mailbox providers that report complaints in the window (per\nSending domain) for the Complaint rate to be defined"
           },
           "sendVolume": {
             "type": "integer",
@@ -1219,7 +1224,13 @@
       },
       "StaffDomainRates": {
         "type": "object",
-        "required": ["sendingDomainId", "domain", "complaintRate", "bounceRate"],
+        "required": [
+          "sendingDomainId",
+          "domain",
+          "complaintRate",
+          "complaintCoverage",
+          "bounceRate"
+        ],
         "properties": {
           "sendingDomainId": {
             "allOf": [
@@ -1239,7 +1250,15 @@
                 "$ref": "#/components/schemas/StaffRate"
               }
             ],
-            "description": "Complaints over delivered mail; the rate is null when nothing was delivered in the window"
+            "description": "Complaints over deliveries, both to the mailbox providers that report complaints"
+          },
+          "complaintCoverage": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StaffRate"
+              }
+            ],
+            "description": "The share of the window's deliveries the Complaint rate counts: its deliveries over every\ndelivery; the rate is null when nothing was delivered"
           },
           "bounceRate": {
             "allOf": [
@@ -1322,7 +1341,7 @@
             "type": "number",
             "format": "double",
             "nullable": true,
-            "description": "numerator / denominator; null (undefined) when fewer sends than the volume floor\nwere made in the window, never reported as 0"
+            "description": "numerator / denominator; null (undefined) under the rate's floor: for the Bounce rate\nfewer sends than the volume floor in the window, for the Complaint rate fewer deliveries to\nthe mailbox providers that report complaints than the complaint floor; never reported as 0"
           }
         },
         "description": "A rate as the (numerator, denominator, rate) triple (ADR 0011)"

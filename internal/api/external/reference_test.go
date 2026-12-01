@@ -109,10 +109,12 @@ func ratesByDomain(t *testing.T, res *externalapi.SendingDomainRatesListOK) map[
 	return out
 }
 
-// The rates are the (numerator, denominator, rate) triple of ADR 0011: complaints over
-// delivered (ADR 0053), hard bounces over sent, by each Event's own timestamp.
+// The rates are the (numerator, denominator, rate) triple of ADR 0011: complaints over the
+// deliveries to the providers that report complaints (ADR 0185), with the share of the deliveries
+// they cover, and hard bounces over sent, by each Event's own timestamp. The Complaint rate's
+// floor is lowered to one delivery here.
 func TestExternalSendingDomainRates(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := testhelper.Setup(t, testhelper.WithComplaintRateFloor(1))
 	ctx := t.Context()
 
 	_, err := env.ExternalScoped(t, apitokens.ScopeContactsRead).
@@ -122,7 +124,7 @@ func TestExternalSendingDomainRates(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeSendingDomainsRead)
 
 	// Default 7-day window: mail.acme.com has 8 sent, 1 hard bounce (the soft one is
-	// excluded), 6 delivered, 1 complaint; the 40-day-old events fall outside.
+	// excluded), 6 delivered, 5 of them counted, 1 complaint; the 40-day-old events fall outside.
 	res, err := c.SendingDomainRatesList(ctx, externalapi.SendingDomainRatesListParams{})
 	require.NoError(t, err)
 	rates := ratesByDomain(t, res)
@@ -130,8 +132,11 @@ func TestExternalSendingDomainRates(t *testing.T) {
 	mail := rates["mail.acme.com"]
 	assert.EqualValues(t, 7, mail.WindowDays)
 	assert.EqualValues(t, 1, mail.ComplaintRate.Numerator)
-	assert.EqualValues(t, 6, mail.ComplaintRate.Denominator)
-	assert.InDelta(t, 1.0/6.0, mail.ComplaintRate.Rate.Value, 1e-9)
+	assert.EqualValues(t, 5, mail.ComplaintRate.Denominator)
+	assert.InDelta(t, 1.0/5.0, mail.ComplaintRate.Rate.Value, 1e-9)
+	assert.EqualValues(t, 5, mail.ComplaintCoverage.Numerator)
+	assert.EqualValues(t, 6, mail.ComplaintCoverage.Denominator)
+	assert.InDelta(t, 5.0/6.0, mail.ComplaintCoverage.Rate.Value, 1e-9)
 	assert.EqualValues(t, 1, mail.BounceRate.Numerator)
 	assert.EqualValues(t, 8, mail.BounceRate.Denominator)
 	assert.InDelta(t, 1.0/8.0, mail.BounceRate.Rate.Value, 1e-9)
@@ -146,9 +151,10 @@ func TestExternalSendingDomainRates(t *testing.T) {
 	idle := rates["news.acme.com"]
 	assert.EqualValues(t, 0, idle.ComplaintRate.Denominator)
 	assert.True(t, idle.ComplaintRate.Rate.Null)
+	assert.True(t, idle.ComplaintCoverage.Rate.Null)
 	assert.True(t, idle.BounceRate.Rate.Null)
 
-	// A 90-day window pulls in the old send and complaint: 2/7 (delivered).
+	// A 90-day window pulls in the old delivery and complaint: 2/6 (counted deliveries).
 	res, err = c.SendingDomainRatesList(ctx, externalapi.SendingDomainRatesListParams{
 		WindowDays: externalapi.NewOptInt32(90),
 	})
@@ -156,5 +162,25 @@ func TestExternalSendingDomainRates(t *testing.T) {
 	wide := ratesByDomain(t, res)["mail.acme.com"]
 	assert.EqualValues(t, 90, wide.WindowDays)
 	assert.EqualValues(t, 2, wide.ComplaintRate.Numerator)
-	assert.EqualValues(t, 7, wide.ComplaintRate.Denominator)
+	assert.EqualValues(t, 6, wide.ComplaintRate.Denominator)
+	assert.EqualValues(t, 7, wide.ComplaintCoverage.Denominator)
+}
+
+// Under its floor of 1,000 counted deliveries the Complaint rate is undefined, its counts still
+// shown, while the Bounce rate over the same mail is defined: its floor is not the Complaint
+// rate's (ADR 0185).
+func TestExternalComplaintRateIsUndefinedUnderItsFloorWhileTheBounceRateIsDefined(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	res, err := env.ExternalScoped(t, apitokens.ScopeSendingDomainsRead).
+		SendingDomainRatesList(t.Context(), externalapi.SendingDomainRatesListParams{})
+	require.NoError(t, err)
+	mail := ratesByDomain(t, res)["mail.acme.com"]
+
+	assert.True(t, mail.ComplaintRate.Rate.Null, "5 counted deliveries are under the floor")
+	assert.EqualValues(t, 1, mail.ComplaintRate.Numerator)
+	assert.EqualValues(t, 5, mail.ComplaintRate.Denominator)
+	assert.False(t, mail.ComplaintCoverage.Rate.Null)
+	require.False(t, mail.BounceRate.Rate.Null)
+	assert.InDelta(t, 1.0/8.0, mail.BounceRate.Rate.Value, 1e-9)
 }

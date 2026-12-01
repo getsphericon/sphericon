@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -76,20 +77,27 @@ func (p *pass) Run(ctx context.Context, at time.Time) (outcomes, error) {
 // tells the owners through the platform sender.
 func newDetector(env *testhelper.TestEnv, lic *licensekey.License, limits abusedetector.Limits) *pass {
 	p := &pass{}
-	watch := abusedetector.NewWatch(lic, limits, reputation.New(), func() time.Time { return p.now })
+	watch := abusedetector.NewWatch(lic, limits, rates(env, limits), func() time.Time { return p.now })
 	p.detector = abusedetector.NewDetector(env.DB, env.Bus, watch, testhelper.Module[*suspension.Suspender](env), testhelper.Module[*workspaces.Module](env))
 	return p
 }
 
-// watchAt is the staff-licensed Watch over the tests' limits, on a clock stopped at when.
-func watchAt(t *testing.T, when time.Time) *abusedetector.Watch {
+// rates are the Instance's rates with the Complaint rate's floor scaled down to the tests' volume
+// floor.
+func rates(env *testhelper.TestEnv, limits abusedetector.Limits) *reputation.Module {
+	return reputation.New(limits.VolumeFloor, testhelper.Module[*preset.Registry](env))
+}
+
+// watchAt is the staff-licensed Watch over limits, on a clock stopped at when.
+func watchAt(t *testing.T, env *testhelper.TestEnv, limits abusedetector.Limits, when time.Time) *abusedetector.Watch {
 	t.Helper()
-	return abusedetector.NewWatch(testhelper.License(t, licensekey.FeatureStaff), limits, reputation.New(), func() time.Time { return when })
+	return abusedetector.NewWatch(testhelper.License(t, licensekey.FeatureStaff), limits, rates(env, limits), func() time.Time { return when })
 }
 
 // The traffic the tests judge is in fixtures/events.yml, one scenario per day offset: a test runs
 // the detector at `at(days)` and sees only that scenario in the trailing 24 hours. The volumes are
-// small, so the detector judges with a volume floor of 20 sent instead of the default 1000.
+// small, so the detector judges with floors of 20 instead of the default 1000: 20 sent for the Bounce
+// rate, 20 deliveries to the providers that report complaints for the Complaint rate.
 const (
 	overDay       = 3  // Vandelay: 15% complaints, over the freeze limit; Kramerica, exempt: 50%
 	floorDay      = 6  // Vandelay: 19 sent, all bounced hard, under the floor
@@ -101,6 +109,16 @@ const (
 )
 
 var limits = abusedetector.Limits{VolumeFloor: 20, WarnComplaintBP: 500, WarnBounceBP: 1000, FreezeComplaintBP: 1000, FreezeBounceBP: 2000}
+
+// The scenarios at the default thresholds (0.1% and 0.3% complaints, 5% and 10% bounces), with the
+// floors scaled down to 20 as in limits.
+const (
+	gmailWarnDay           = 42 // Vandelay: 1 complaint on 500 reporting deliveries (0.2%) and 1,000 at Gmail
+	gmailFreezeDay         = 45 // Vandelay: 1 complaint on 200 reporting deliveries (0.5%) and 1,000 at Gmail
+	underComplaintFloorDay = 48 // Vandelay: 2 of 40 bounced hard; 10 complaints on 19 reporting deliveries
+)
+
+var defaultThresholds = abusedetector.Limits{VolumeFloor: 20, WarnComplaintBP: 10, WarnBounceBP: 500, FreezeComplaintBP: 30, FreezeBounceBP: 1000}
 
 func at(days int) time.Time { return time.Now().Add(-time.Duration(days) * 24 * time.Hour) }
 
@@ -114,7 +132,7 @@ func TestAWorkspaceOverTheFreezeLimitIsFrozenAndItsOwnersTold(t *testing.T) {
 	ws := env.DB.Workspace.GetX(t.Context(), fixtures.VandelayID)
 	require.NotNil(t, ws.SuspendedAt)
 	assert.Equal(t, workspace.SuspendedByKindSystem, *ws.SuspendedByKind)
-	assert.Contains(t, *ws.SuspensionReason, "complaint")
+	assert.Contains(t, *ws.SuspensionReason, "complaint rate 15% (6 of 40 deliveries to providers that report complaints)")
 	assert.Contains(t, *ws.SuspensionReason, "mail.vandelay.test")
 	assert.ElementsMatch(t, []string{fixtures.VandelayOwnerArtEmail, fixtures.VandelayOwnerCosmoEmail}, recipients(env), "both owners are told")
 	for _, m := range env.SystemMail.Messages() {
@@ -203,7 +221,7 @@ func TestWithNoDeliveryNoticesTheComplaintRateIsNotJudged(t *testing.T) {
 	d := detector(t, env)
 	ws := env.DB.Workspace.GetX(t.Context(), fixtures.VandelayID)
 
-	breach, err := watchAt(t, at(noDeliveryDay)).Warning(t.Context(), env.DB.Scoped(fixtures.VandelayID), ws)
+	breach, err := watchAt(t, env, limits, at(noDeliveryDay)).Warning(t.Context(), env.DB.Scoped(fixtures.VandelayID), ws)
 	require.NoError(t, err)
 	summary, err := d.Run(t.Context(), at(noDeliveryDay))
 
@@ -213,6 +231,63 @@ func TestWithNoDeliveryNoticesTheComplaintRateIsNotJudged(t *testing.T) {
 	isSuspended := suspended(t, env, fixtures.VandelayID)
 	assert.False(t, isSuspended)
 	assert.Empty(t, env.SystemMail.Messages())
+}
+
+// The complaint tiers read the Complaint rate of the mail that can bring a complaint back (ADR 0185):
+// a Workspace with most of its mail at Gmail, which reports none, is judged on its complaints at the
+// providers that do. Over every delivery each scenario's rate is under the warning limit.
+func TestComplaintsAtReportingProvidersAreJudgedWhenMostMailIsAtGmail(t *testing.T) {
+	cases := []struct {
+		name        string
+		day         int
+		tier        abusedetector.Tier
+		denominator int
+	}{
+		{"0.2% of the reporting deliveries is warned", gmailWarnDay, abusedetector.TierWarn, 500},
+		{"0.5% of the reporting deliveries is frozen", gmailFreezeDay, abusedetector.TierFreeze, 200},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			d := newDetector(env, testhelper.License(t, licensekey.FeatureStaff), defaultThresholds)
+			ws := env.DB.Workspace.GetX(t.Context(), fixtures.VandelayID)
+
+			breach, err := watchAt(t, env, defaultThresholds, at(c.day)).Warning(t.Context(), env.DB.Scoped(fixtures.VandelayID), ws)
+			require.NoError(t, err)
+			summary, err := d.Run(t.Context(), at(c.day))
+
+			require.NoError(t, err)
+			assert.Equal(t, c.tier, breach.Tier)
+			assert.Equal(t, abusedetector.Complaint, breach.Metric)
+			assert.Equal(t, 1, breach.Numerator)
+			assert.Equal(t, c.denominator, breach.Denominator, "the reporting deliveries only")
+			assert.Equal(t, c.tier == abusedetector.TierWarn, slices.Contains(summary.Warned, fixtures.VandelayID))
+			assert.Equal(t, c.tier == abusedetector.TierFreeze, slices.Contains(summary.Frozen, fixtures.VandelayID))
+			isSuspended := suspended(t, env, fixtures.VandelayID)
+			assert.Equal(t, c.tier == abusedetector.TierFreeze, isSuspended)
+		})
+	}
+}
+
+// The Complaint rate's floor counts the deliveries to providers that report complaints (ADR 0185):
+// under it the complaint tiers are silent however high the complaints run, and the bounce tiers are
+// judged on sent mail as before.
+func TestUnderTheComplaintRatesFloorOnlyTheBouncesAreJudged(t *testing.T) {
+	env := testhelper.Setup(t)
+	d := newDetector(env, testhelper.License(t, licensekey.FeatureStaff), defaultThresholds)
+	ws := env.DB.Workspace.GetX(t.Context(), fixtures.VandelayID)
+
+	breach, err := watchAt(t, env, defaultThresholds, at(underComplaintFloorDay)).Warning(t.Context(), env.DB.Scoped(fixtures.VandelayID), ws)
+	require.NoError(t, err)
+	summary, err := d.Run(t.Context(), at(underComplaintFloorDay))
+
+	require.NoError(t, err)
+	assert.Equal(t, abusedetector.TierWarn, breach.Tier)
+	assert.Equal(t, abusedetector.Bounce, breach.Metric)
+	assert.Equal(t, []int64{fixtures.VandelayID}, summary.Warned)
+	assert.Empty(t, summary.Frozen)
+	isSuspended := suspended(t, env, fixtures.VandelayID)
+	assert.False(t, isSuspended)
 }
 
 func TestAWarningMailsEveryOwnerOnceAndFreezesNothing(t *testing.T) {
@@ -394,7 +469,7 @@ func TestTheDashboardWarningIsTheDetectorsOwnComputation(t *testing.T) {
 	env := testhelper.Setup(t)
 	ws := env.DB.Workspace.GetX(t.Context(), fixtures.VandelayID)
 
-	breach, err := watchAt(t, at(warnDay)).Warning(t.Context(), env.DB.Scoped(fixtures.VandelayID), ws)
+	breach, err := watchAt(t, env, limits, at(warnDay)).Warning(t.Context(), env.DB.Scoped(fixtures.VandelayID), ws)
 
 	require.NoError(t, err)
 	assert.Equal(t, abusedetector.TierWarn, breach.Tier)

@@ -999,6 +999,12 @@ const (
 	BroadcastGothamDaylightSavingName = "Daylight saving edges"
 	// BroadcastGothamDaylightSavingSubject is from fixtures/broadcasts.
 	BroadcastGothamDaylightSavingSubject = "Daylight saving edges"
+	// BroadcastGothamProviderMixID is from fixtures/broadcasts.
+	BroadcastGothamProviderMixID = 18520
+	// BroadcastGothamProviderMixName is from fixtures/broadcasts.
+	BroadcastGothamProviderMixName = "Gotham provider mix"
+	// BroadcastGothamProviderMixSubject is from fixtures/broadcasts.
+	BroadcastGothamProviderMixSubject = "Gotham provider mix"
 	// BroadcastHooliID is from fixtures/broadcasts.
 	BroadcastHooliID = 910
 	// BroadcastHooliName is from fixtures/broadcasts.
@@ -2287,6 +2293,46 @@ const (
 	EventUmbrellaMachineOpenWithdrawnEmail = "withdrawn@umbrella.test"
 	// EventUmbrellaMachineOpenWithdrawnID is from fixtures/events.
 	EventUmbrellaMachineOpenWithdrawnID = 60036
+	// EventWayneComplainedYahooHostedAction is from fixtures/events.
+	EventWayneComplainedYahooHostedAction = "email.complained"
+	// EventWayneComplainedYahooHostedEmail is from fixtures/events.
+	EventWayneComplainedYahooHostedEmail = "cat@hosted-by-yahoo.test"
+	// EventWayneComplainedYahooHostedID is from fixtures/events.
+	EventWayneComplainedYahooHostedID = 60102
+	// EventWayneDeliveredErasedAction is from fixtures/events.
+	EventWayneDeliveredErasedAction = "email.delivered"
+	// EventWayneDeliveredErasedID is from fixtures/events.
+	EventWayneDeliveredErasedID = 60106
+	// EventWayneDeliveredFreshAction is from fixtures/events.
+	EventWayneDeliveredFreshAction = "email.delivered"
+	// EventWayneDeliveredFreshEmail is from fixtures/events.
+	EventWayneDeliveredFreshEmail = "eve@fresh.test"
+	// EventWayneDeliveredFreshID is from fixtures/events.
+	EventWayneDeliveredFreshID = 60104
+	// EventWayneDeliveredGoogleHostedAction is from fixtures/events.
+	EventWayneDeliveredGoogleHostedAction = "email.delivered"
+	// EventWayneDeliveredGoogleHostedEmail is from fixtures/events.
+	EventWayneDeliveredGoogleHostedEmail = "ann@hosted-by-google.test"
+	// EventWayneDeliveredGoogleHostedID is from fixtures/events.
+	EventWayneDeliveredGoogleHostedID = 60100
+	// EventWayneDeliveredLapsedAction is from fixtures/events.
+	EventWayneDeliveredLapsedAction = "email.delivered"
+	// EventWayneDeliveredLapsedEmail is from fixtures/events.
+	EventWayneDeliveredLapsedEmail = "dan@lapsed.test"
+	// EventWayneDeliveredLapsedID is from fixtures/events.
+	EventWayneDeliveredLapsedID = 60103
+	// EventWayneDeliveredOutlookComAction is from fixtures/events.
+	EventWayneDeliveredOutlookComAction = "email.delivered"
+	// EventWayneDeliveredOutlookComEmail is from fixtures/events.
+	EventWayneDeliveredOutlookComEmail = "bob@outlook.com"
+	// EventWayneDeliveredOutlookComID is from fixtures/events.
+	EventWayneDeliveredOutlookComID = 60101
+	// EventWayneSentStaleAction is from fixtures/events.
+	EventWayneSentStaleAction = "email.sent"
+	// EventWayneSentStaleEmail is from fixtures/events.
+	EventWayneSentStaleEmail = "fay@stale.test"
+	// EventWayneSentStaleID is from fixtures/events.
+	EventWayneSentStaleID = 60105
 	// ExpiredTokenID is from fixtures/api_tokens.
 	ExpiredTokenID = 102
 	// ExpiredTokenName is from fixtures/api_tokens.
@@ -3425,6 +3471,22 @@ const (
 	OutboundMessageGlobexUsageDestination = "usage@globex.test"
 	// OutboundMessageGlobexUsageID is from fixtures/outbound_messages.
 	OutboundMessageGlobexUsageID = 901
+	// OutboundMessageGothamGoogleBouncedDestination is from fixtures/outbound_messages.
+	OutboundMessageGothamGoogleBouncedDestination = "bea@hosted-by-google.test"
+	// OutboundMessageGothamGoogleBouncedID is from fixtures/outbound_messages.
+	OutboundMessageGothamGoogleBouncedID = 18531
+	// OutboundMessageGothamGoogleClickedDestination is from fixtures/outbound_messages.
+	OutboundMessageGothamGoogleClickedDestination = "ann@hosted-by-google.test"
+	// OutboundMessageGothamGoogleClickedID is from fixtures/outbound_messages.
+	OutboundMessageGothamGoogleClickedID = 18530
+	// OutboundMessageGothamNotLookedUpDestination is from fixtures/outbound_messages.
+	OutboundMessageGothamNotLookedUpDestination = "dan@not-looked-up.test"
+	// OutboundMessageGothamNotLookedUpID is from fixtures/outbound_messages.
+	OutboundMessageGothamNotLookedUpID = 18533
+	// OutboundMessageGothamYahooComplainedDestination is from fixtures/outbound_messages.
+	OutboundMessageGothamYahooComplainedDestination = "cat@hosted-by-yahoo.test"
+	// OutboundMessageGothamYahooComplainedID is from fixtures/outbound_messages.
+	OutboundMessageGothamYahooComplainedID = 18532
 	// OutboundMessageMailgunAliceDestination is from fixtures/outbound_messages.
 	OutboundMessageMailgunAliceDestination = "alice@example.com"
 	// OutboundMessageMailgunAliceID is from fixtures/outbound_messages.
@@ -3701,6 +3763,36 @@ const (
 	QuahogName = "Quahog"
 	// QuahogPublicID is from fixtures/workspaces.
 	QuahogPublicID = "QuahgW92"
+	// RecipientDomainFreshDomain is from fixtures/recipient_domains.
+	RecipientDomainFreshDomain = "fresh.test"
+	// RecipientDomainFreshID is from fixtures/recipient_domains.
+	RecipientDomainFreshID = 1
+	// RecipientDomainFreshProvider is from fixtures/recipient_domains.
+	RecipientDomainFreshProvider = "other"
+	// RecipientDomainGoogleHostedDomain is from fixtures/recipient_domains.
+	RecipientDomainGoogleHostedDomain = "google-hosted.test"
+	// RecipientDomainGoogleHostedID is from fixtures/recipient_domains.
+	RecipientDomainGoogleHostedID = 5
+	// RecipientDomainGoogleHostedProvider is from fixtures/recipient_domains.
+	RecipientDomainGoogleHostedProvider = "gmail"
+	// RecipientDomainLapsedDomain is from fixtures/recipient_domains.
+	RecipientDomainLapsedDomain = "lapsed.test"
+	// RecipientDomainLapsedID is from fixtures/recipient_domains.
+	RecipientDomainLapsedID = 3
+	// RecipientDomainLapsedProvider is from fixtures/recipient_domains.
+	RecipientDomainLapsedProvider = "other"
+	// RecipientDomainStaleDomain is from fixtures/recipient_domains.
+	RecipientDomainStaleDomain = "stale.test"
+	// RecipientDomainStaleID is from fixtures/recipient_domains.
+	RecipientDomainStaleID = 2
+	// RecipientDomainStaleProvider is from fixtures/recipient_domains.
+	RecipientDomainStaleProvider = "other"
+	// RecipientDomainYahooHostedDomain is from fixtures/recipient_domains.
+	RecipientDomainYahooHostedDomain = "yahoo-hosted.test"
+	// RecipientDomainYahooHostedID is from fixtures/recipient_domains.
+	RecipientDomainYahooHostedID = 4
+	// RecipientDomainYahooHostedProvider is from fixtures/recipient_domains.
+	RecipientDomainYahooHostedProvider = "yahoo"
 	// ReeseSecondFactorID is from fixtures/second_factors.
 	ReeseSecondFactorID = 3
 	// ReeseSecondFactorTotpSecret is from fixtures/second_factors.

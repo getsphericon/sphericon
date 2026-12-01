@@ -39,7 +39,13 @@ const HOOLI: StaffWorkspaceDetailResource = {
     actor: { kind: 'staff', id: 'op-fixture' },
     reason: 'abuse report',
   },
-  deliverability: { windowHours: 24, volumeFloor: 1000, sendVolume: 0, domains: [] },
+  deliverability: {
+    windowHours: 24,
+    volumeFloor: 1000,
+    complaintFloor: 1000,
+    sendVolume: 0,
+    domains: [],
+  },
   holds: [],
   exempt: false,
   warned: false,
@@ -56,6 +62,7 @@ const ABOVE_FLOOR = {
   sendingDomainId: testId(400),
   domain: 'mail.soylent.test',
   complaintRate: { numerator: 3, denominator: 1200, rate: 0.0025 },
+  complaintCoverage: { numerator: 1200, denominator: 1250, rate: 0.96 },
   bounceRate: { numerator: 60, denominator: 1300, rate: 0.046 },
 }
 
@@ -63,6 +70,7 @@ const BELOW_FLOOR = {
   sendingDomainId: testId(401),
   domain: 'promo.soylent.test',
   complaintRate: { numerator: 1, denominator: 7, rate: null },
+  complaintCoverage: { numerator: 7, denominator: 7, rate: 1 },
   bounceRate: { numerator: 1, denominator: 8, rate: null },
 }
 
@@ -304,6 +312,7 @@ test('shows the send volume and the rates with their counts per sending domain',
         deliverability: {
           windowHours: 24,
           volumeFloor: 1000,
+          complaintFloor: 1000,
           sendVolume: 1308,
           domains: [ABOVE_FLOOR],
         },
@@ -315,12 +324,13 @@ test('shows the send volume and the rates with their counts per sending domain',
   await expect.element(screen.getByText('mail.soylent.test')).toBeInTheDocument()
   await expect.element(screen.getByText('0.25%')).toBeInTheDocument()
   await expect.element(screen.getByText('3 / 1200')).toBeInTheDocument()
+  await expect.element(screen.getByText('Covers 96% of deliveries')).toBeInTheDocument()
   await expect.element(screen.getByText('4.6%')).toBeInTheDocument()
   await expect.element(screen.getByText('1,308')).toBeInTheDocument()
   await expect.element(screen.getByText('Last 24 hours')).toBeInTheDocument()
 })
 
-test('a rate below the volume floor shows the notice and its counts, never a percentage', async () => {
+test('a rate below its floor shows the notice and its counts, never a percentage', async () => {
   worker.use(
     handleStaffWorkspacesGet({
       body: {
@@ -328,6 +338,7 @@ test('a rate below the volume floor shows the notice and its counts, never a per
         deliverability: {
           windowHours: 24,
           volumeFloor: 1000,
+          complaintFloor: 1000,
           sendVolume: 8,
           domains: [BELOW_FLOOR],
         },
@@ -338,7 +349,14 @@ test('a rate below the volume floor shows the notice and its counts, never a per
 
   await expect.element(screen.getByText('promo.soylent.test')).toBeInTheDocument()
   await expect
-    .element(screen.getByText('Not enough data (fewer than 1,000 sent)').first())
+    .element(screen.getByText('Not enough data (fewer than 1,000 sent)'))
+    .toBeInTheDocument()
+  await expect
+    .element(
+      screen.getByText(
+        'Not enough data (fewer than 1,000 deliveries to providers that report complaints)',
+      ),
+    )
     .toBeInTheDocument()
   await expect.element(screen.getByText('1 / 8')).toBeInTheDocument()
   await expect.element(screen.getByText('1 / 7')).toBeInTheDocument()

@@ -1,3 +1,5 @@
+import "../../common/mailbox-providers.tsp";
+
 using TypeSpec.Http;
 using TypeSpec.Rest;
 using TypeSpec.Rest.Resource;
@@ -134,6 +136,9 @@ model SiteBroadcastDetailStats {
 
   /** How long Events are kept, in whole days. Zero means they are kept forever. */
   eventsRetentionDays: int32;
+
+  /** The email messages sent, split by the Mailbox provider of their recipient domain (ADR 0185): one row per provider in the table's order, other last, then the row of the domains not yet looked up; the rows add up to the sent, delivered, bounced, complained and clicked counts. Null off email, and once message retention has frozen the figures (ADR 0143): the messages the rows are read from are gone. */
+  mailboxProviders: MailboxProviderFigures[] | null;
 }
 
 /** Broadcast resource used by the site UI */

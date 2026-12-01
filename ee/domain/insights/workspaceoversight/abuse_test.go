@@ -135,11 +135,12 @@ func TestAnExemptWorkspaceHasNoWarningButKeepsItsRates(t *testing.T) {
 }
 
 // The detector judges the traffic of the "over the freeze limit" scenario in fixtures/events.yml
-// (Vandelay, three days ago, at a floor of 20 sent), at the moment of that scenario.
+// (Vandelay, three days ago, at floors of 20 sent and 20 counted deliveries), at the moment of that
+// scenario.
 func TestAWorkspaceFrozenByTheDetectorRefusesSendsOnTheAPI(t *testing.T) {
 	// The pass runs at the moment of the scenario: the env's clock is three days back.
 	scenario := time.Now().Add(-3 * 24 * time.Hour)
-	h := newHarness(t, testhelper.WithStaffVolumeFloor(20), testhelper.WithClock(func() time.Time { return scenario }))
+	h := newHarness(t, testhelper.WithStaffVolumeFloor(20), testhelper.WithComplaintRateFloor(20), testhelper.WithClock(func() time.Time { return scenario }))
 	outcome, err := h.env.Abuse().Judge(t.Context(), fixtures.VandelayID)
 	require.NoError(t, err)
 	require.Equal(t, abusedetector.Frozen, outcome)

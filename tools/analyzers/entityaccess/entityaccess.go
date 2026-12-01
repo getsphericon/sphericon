@@ -143,6 +143,7 @@ var owners = map[string]string{
 	"PendingSignup":                 "internal/domain/identity/users",
 	"PrivateRelayRange":             "internal/domain/sending/privaterelayranges",
 	"ProviderLimiter":               "internal/domain/sending/providerlimit",
+	"RecipientDomain":               "internal/domain/sending/mailboxproviders",
 	"RecoveryCode":                  "internal/domain/identity/secondfactors",
 	"Rule":                          rulesPath,
 	"RuleAuthor":                    rulesPath,

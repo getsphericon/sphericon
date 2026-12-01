@@ -80,6 +80,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/pendingsignup"
 	"github.com/getsphericon/sphericon/ent/privaterelayrange"
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
+	"github.com/getsphericon/sphericon/ent/recipientdomain"
 	"github.com/getsphericon/sphericon/ent/recoverycode"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/ruleauthor"
@@ -245,6 +246,7 @@ func checkColumn(t, c string) error {
 			pendingsignup.Table:                 pendingsignup.ValidColumn,
 			privaterelayrange.Table:             privaterelayrange.ValidColumn,
 			providerlimiter.Table:               providerlimiter.ValidColumn,
+			recipientdomain.Table:               recipientdomain.ValidColumn,
 			recoverycode.Table:                  recoverycode.ValidColumn,
 			rule.Table:                          rule.ValidColumn,
 			ruleauthor.Table:                    ruleauthor.ValidColumn,

@@ -330,6 +330,7 @@ export const zStaffDomainRates = z.object({
   sendingDomainId: zEntityId,
   domain: z.string(),
   complaintRate: zStaffRate,
+  complaintCoverage: zStaffRate,
   bounceRate: zStaffRate
 });
 
@@ -340,6 +341,7 @@ export const zStaffDomainRates = z.object({
 export const zStaffDeliverability = z.object({
   windowHours: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   volumeFloor: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  complaintFloor: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   sendVolume: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   domains: z.array(zStaffDomainRates)
 });

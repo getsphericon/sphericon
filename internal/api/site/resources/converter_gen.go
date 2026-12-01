@@ -52,6 +52,7 @@ import (
 	integrations "github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	knownhosts "github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	linkclick "github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
+	mailboxproviders "github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	outboundmessages "github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	providerlimit "github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	reputation "github.com/getsphericon/sphericon/internal/domain/sending/reputation"
@@ -71,6 +72,7 @@ import (
 	emailrender "github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	holdreason "github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	localcalendar "github.com/getsphericon/sphericon/internal/kernel/localcalendar"
+	mailboxprovider "github.com/getsphericon/sphericon/internal/kernel/mailboxprovider"
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
 	postaladdress "github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	providers "github.com/getsphericon/sphericon/internal/kernel/providers"
@@ -124,6 +126,19 @@ func (c *ConverterImpl) AnalyticsContactsToResource(source analyticsreport.Conta
 	siteapiSiteAnalyticsContacts.Unsubscribed = count(source.Unsubscribed)
 	return siteapiSiteAnalyticsContacts
 }
+func (c *ConverterImpl) AnalyticsDeliverabilityReportToResource(source analyticsreport.DeliverabilityReport) site.SiteAnalyticsDeliverabilityReport {
+	var siteapiSiteAnalyticsDeliverabilityReport site.SiteAnalyticsDeliverabilityReport
+	siteapiSiteAnalyticsDeliverabilityReport.WindowHours = windowHours(source.Deliverability.Window)
+	siteapiSiteAnalyticsDeliverabilityReport.Domains = make([]site.SiteSendingDomainRates, len(source.Deliverability.Domains))
+	for i := 0; i < len(source.Deliverability.Domains); i++ {
+		siteapiSiteAnalyticsDeliverabilityReport.Domains[i] = c.AnalyticsDomainRatesToResource(source.Deliverability.Domains[i])
+	}
+	siteapiSiteAnalyticsDeliverabilityReport.MailboxProviders = make([]site.MailboxProviderFigures, len(source.MailboxProviders))
+	for j := 0; j < len(source.MailboxProviders); j++ {
+		siteapiSiteAnalyticsDeliverabilityReport.MailboxProviders[j] = c.MailboxProviderFiguresToResource(source.MailboxProviders[j])
+	}
+	return siteapiSiteAnalyticsDeliverabilityReport
+}
 func (c *ConverterImpl) AnalyticsDeliverabilityToResource(source analyticsreport.Deliverability) site.SiteAnalyticsDeliverability {
 	var siteapiSiteAnalyticsDeliverability site.SiteAnalyticsDeliverability
 	siteapiSiteAnalyticsDeliverability.WindowHours = windowHours(source.Window)
@@ -138,6 +153,7 @@ func (c *ConverterImpl) AnalyticsDomainRatesToResource(source analyticsreport.Do
 	siteapiSiteSendingDomainRates.SendingDomainId = site.EntityId(source.SendingDomainID)
 	siteapiSiteSendingDomainRates.Domain = source.Domain
 	siteapiSiteSendingDomainRates.ComplaintRate = c.AnalyticsRateToResource(source.Complaint)
+	siteapiSiteSendingDomainRates.ComplaintCoverage = c.AnalyticsRateToResource(source.ComplaintCoverage)
 	siteapiSiteSendingDomainRates.BounceRate = c.AnalyticsRateToResource(source.Bounce)
 	return siteapiSiteSendingDomainRates
 }
@@ -813,6 +829,12 @@ func (c *ConverterImpl) BroadcastDetailStatsToResource(source broadcasts.DetailF
 	siteapiSiteBroadcastDetailStats.Revenue = c.MessageRevenueToResource(source.Revenue)
 	siteapiSiteBroadcastDetailStats.MachineOpenedCount = nilOpenCount(source.MachineOpens.MachineOpenedCount)
 	siteapiSiteBroadcastDetailStats.EventsRetentionDays = count(source.MachineOpens.EventsRetentionDays)
+	if source.MailboxProviders != nil {
+		siteapiSiteBroadcastDetailStats.MailboxProviders = make([]site.MailboxProviderFigures, len(source.MailboxProviders))
+		for k := 0; k < len(source.MailboxProviders); k++ {
+			siteapiSiteBroadcastDetailStats.MailboxProviders[k] = c.MailboxProviderFiguresToResource(source.MailboxProviders[k])
+		}
+	}
 	return siteapiSiteBroadcastDetailStats
 }
 func (c *ConverterImpl) BroadcastDetailToResource(source *ent.Broadcast) site.SiteBroadcastDetail {
@@ -2415,6 +2437,43 @@ func (c *ConverterImpl) MailFromStatusToResource(source providers.MailFromStatus
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiMailFromStatus
+}
+func (c *ConverterImpl) MailboxProviderFiguresToResource(source mailboxproviders.Figures) site.MailboxProviderFigures {
+	var siteapiMailboxProviderFigures site.MailboxProviderFigures
+	siteapiMailboxProviderFigures.Provider = nilMailboxProvider(c, source.Provider)
+	siteapiMailboxProviderFigures.Delivered = c.MailboxProviderRateToResource(source.Delivered)
+	siteapiMailboxProviderFigures.Bounced = c.MailboxProviderRateToResource(source.Bounced)
+	siteapiMailboxProviderFigures.Clicked = c.MailboxProviderRateToResource(source.Clicked)
+	siteapiMailboxProviderFigures.ComplainedCount = count(source.Complained)
+	siteapiMailboxProviderFigures.ComplaintRate = nilMailboxProviderRate(c, source.ComplaintRate)
+	return siteapiMailboxProviderFigures
+}
+func (c *ConverterImpl) MailboxProviderRateToResource(source mailboxproviders.Rate) site.RateTriple {
+	var siteapiRateTriple site.RateTriple
+	siteapiRateTriple.Numerator = count(source.Numerator)
+	siteapiRateTriple.Denominator = count(source.Denominator)
+	siteapiRateTriple.Rate = nilFloat64(source.Rate)
+	return siteapiRateTriple
+}
+func (c *ConverterImpl) MailboxProviderToResource(source mailboxprovider.Provider) site.MailboxProvider {
+	var siteapiMailboxProvider site.MailboxProvider
+	switch source {
+	case mailboxprovider.Gmail:
+		siteapiMailboxProvider = site.MailboxProviderGmail
+	case mailboxprovider.ICloud:
+		siteapiMailboxProvider = site.MailboxProviderIcloud
+	case mailboxprovider.Microsoft365:
+		siteapiMailboxProvider = site.MailboxProviderMicrosoft365
+	case mailboxprovider.MicrosoftConsumer:
+		siteapiMailboxProvider = site.MailboxProviderMicrosoftConsumer
+	case mailboxprovider.Other:
+		siteapiMailboxProvider = site.MailboxProviderOther
+	case mailboxprovider.Yahoo:
+		siteapiMailboxProvider = site.MailboxProviderYahoo
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiMailboxProvider
 }
 func (c *ConverterImpl) MembershipRoleToResource(source membership.Role) site.SiteMembershipRole {
 	var siteapiSiteMembershipRole site.SiteMembershipRole

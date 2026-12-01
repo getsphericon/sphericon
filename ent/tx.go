@@ -150,6 +150,8 @@ type Tx struct {
 	PrivateRelayRange *PrivateRelayRangeClient
 	// ProviderLimiter is the client for interacting with the ProviderLimiter builders.
 	ProviderLimiter *ProviderLimiterClient
+	// RecipientDomain is the client for interacting with the RecipientDomain builders.
+	RecipientDomain *RecipientDomainClient
 	// RecoveryCode is the client for interacting with the RecoveryCode builders.
 	RecoveryCode *RecoveryCodeClient
 	// Rule is the client for interacting with the Rule builders.
@@ -423,6 +425,7 @@ func (tx *Tx) init() {
 	tx.PendingSignup = NewPendingSignupClient(tx.config)
 	tx.PrivateRelayRange = NewPrivateRelayRangeClient(tx.config)
 	tx.ProviderLimiter = NewProviderLimiterClient(tx.config)
+	tx.RecipientDomain = NewRecipientDomainClient(tx.config)
 	tx.RecoveryCode = NewRecoveryCodeClient(tx.config)
 	tx.Rule = NewRuleClient(tx.config)
 	tx.RuleAuthor = NewRuleAuthorClient(tx.config)

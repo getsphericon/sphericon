@@ -1,4 +1,5 @@
 import "../../common/rates.tsp";
+import "../../common/mailbox-providers.tsp";
 import "../../common/abuse.tsp";
 
 using TypeSpec.Http;
@@ -140,8 +141,13 @@ model SiteSendingDomainRates {
   /** The domain the rates are for */
   domain: string;
 
-  /** Complaints over delivered mail; the rate is null when nothing was delivered in the window */
+  /** Complaints over deliveries, both to the mailbox providers that report complaints; the rate
+   * is null while those deliveries are under the volume floor */
   complaintRate: RateTriple;
+
+  /** The share of the window's deliveries the Complaint rate counts: its deliveries over every
+   * delivery; the rate is null when nothing was delivered */
+  complaintCoverage: RateTriple;
 
   /** Hard bounces over sent */
   bounceRate: RateTriple;
@@ -149,13 +155,22 @@ model SiteSendingDomainRates {
 
 /** The Sending domains' deliverability over a window: one entry per domain that had sends or
  * deliveries in it, archived ones included (ADR 0049), oldest first. Numbers only: the core
- * sets no limit on them. */
+ * sets no limit on them, and holds back only a Complaint rate under its volume floor. */
 model SiteAnalyticsDeliverability {
   /** Length of the window, in hours */
   windowHours: int32;
 
   /** The domains with traffic in the window */
   domains: SiteSendingDomainRates[];
+}
+
+/** The Deliverability report: the Sending domains' rates over the range, and beside them the email
+ * messages sent in it split by Mailbox provider (ADR 0185), which the overview does not show */
+model SiteAnalyticsDeliverabilityReport {
+  ...SiteAnalyticsDeliverability;
+
+  /** The email messages sent in the window, split by the Mailbox provider of their recipient domain (ADR 0185): one row per provider in the table's order, other last, then the row of the domains not yet looked up */
+  mailboxProviders: MailboxProviderFigures[];
 }
 
 /** The figures of one period of Report days */
@@ -478,7 +493,7 @@ namespace SiteAnalytics {
 
     /** Window to report over (defaults to 7d) */
     @query range?: SiteAnalyticsRange,
-  ): SiteAnalyticsDeliverability | Problem;
+  ): SiteAnalyticsDeliverabilityReport | Problem;
 
   /** Events in the range, grouped by action */
   @get

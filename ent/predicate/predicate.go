@@ -210,6 +210,9 @@ type PrivateRelayRange func(*sql.Selector)
 // ProviderLimiter is the predicate function for providerlimiter builders.
 type ProviderLimiter func(*sql.Selector)
 
+// RecipientDomain is the predicate function for recipientdomain builders.
+type RecipientDomain func(*sql.Selector)
+
 // RecoveryCode is the predicate function for recoverycode builders.
 type RecoveryCode func(*sql.Selector)
 

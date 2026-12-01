@@ -83,6 +83,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/pendingsignup"
 	"github.com/getsphericon/sphericon/ent/privaterelayrange"
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
+	"github.com/getsphericon/sphericon/ent/recipientdomain"
 	"github.com/getsphericon/sphericon/ent/recoverycode"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/ruleauthor"
@@ -265,6 +266,8 @@ type Client struct {
 	PrivateRelayRange *PrivateRelayRangeClient
 	// ProviderLimiter is the client for interacting with the ProviderLimiter builders.
 	ProviderLimiter *ProviderLimiterClient
+	// RecipientDomain is the client for interacting with the RecipientDomain builders.
+	RecipientDomain *RecipientDomainClient
 	// RecoveryCode is the client for interacting with the RecoveryCode builders.
 	RecoveryCode *RecoveryCodeClient
 	// Rule is the client for interacting with the Rule builders.
@@ -418,6 +421,7 @@ func (c *Client) init() {
 	c.PendingSignup = NewPendingSignupClient(c.config)
 	c.PrivateRelayRange = NewPrivateRelayRangeClient(c.config)
 	c.ProviderLimiter = NewProviderLimiterClient(c.config)
+	c.RecipientDomain = NewRecipientDomainClient(c.config)
 	c.RecoveryCode = NewRecoveryCodeClient(c.config)
 	c.Rule = NewRuleClient(c.config)
 	c.RuleAuthor = NewRuleAuthorClient(c.config)
@@ -615,6 +619,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		PendingSignup:                 NewPendingSignupClient(cfg),
 		PrivateRelayRange:             NewPrivateRelayRangeClient(cfg),
 		ProviderLimiter:               NewProviderLimiterClient(cfg),
+		RecipientDomain:               NewRecipientDomainClient(cfg),
 		RecoveryCode:                  NewRecoveryCodeClient(cfg),
 		Rule:                          NewRuleClient(cfg),
 		RuleAuthor:                    NewRuleAuthorClient(cfg),
@@ -739,6 +744,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		PendingSignup:                 NewPendingSignupClient(cfg),
 		PrivateRelayRange:             NewPrivateRelayRangeClient(cfg),
 		ProviderLimiter:               NewProviderLimiterClient(cfg),
+		RecipientDomain:               NewRecipientDomainClient(cfg),
 		RecoveryCode:                  NewRecoveryCodeClient(cfg),
 		Rule:                          NewRuleClient(cfg),
 		RuleAuthor:                    NewRuleAuthorClient(cfg),
@@ -821,15 +827,16 @@ func (c *Client) Use(hooks ...Hook) {
 		c.JoinDomain, c.KnownHost, c.LegalDocumentDraft, c.LegalDocumentVersion,
 		c.Membership, c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken, c.Order,
 		c.OrderMovement, c.OutboundMessage, c.Passkey, c.PasskeyChallenge,
-		c.PendingSignup, c.PrivateRelayRange, c.ProviderLimiter, c.RecoveryCode,
-		c.Rule, c.RuleAuthor, c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger,
-		c.SchemaState, c.SecondFactor, c.Segment, c.SegmentAuthor, c.SendCapLimiter,
-		c.SendingDomain, c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential,
-		c.SignupItem, c.SignupSurveyResponse, c.StaffMember, c.StartToken,
-		c.Suppression, c.Tag, c.TestSendReceipt, c.TrackedLink, c.TrackingAttempt,
-		c.TrackingDomain, c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User,
-		c.UserIdentity, c.UserTombstone, c.Visitor, c.WebhookAttempt,
-		c.WebhookEndpoint, c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
+		c.PendingSignup, c.PrivateRelayRange, c.ProviderLimiter, c.RecipientDomain,
+		c.RecoveryCode, c.Rule, c.RuleAuthor, c.RuleFiring, c.RuleVersion,
+		c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
+		c.SegmentAuthor, c.SendCapLimiter, c.SendingDomain, c.SendingDomainEnvelope,
+		c.SendingWindow, c.ServiceCredential, c.SignupItem, c.SignupSurveyResponse,
+		c.StaffMember, c.StartToken, c.Suppression, c.Tag, c.TestSendReceipt,
+		c.TrackedLink, c.TrackingAttempt, c.TrackingDomain, c.TrackingHostChange,
+		c.Unsubscribe, c.Usage, c.User, c.UserIdentity, c.UserTombstone, c.Visitor,
+		c.WebhookAttempt, c.WebhookEndpoint, c.WebhookEndpointHealth, c.Workspace,
+		c.WorkspaceStanding,
 	} {
 		n.Use(hooks...)
 	}
@@ -855,15 +862,16 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.JoinDomain, c.KnownHost, c.LegalDocumentDraft, c.LegalDocumentVersion,
 		c.Membership, c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken, c.Order,
 		c.OrderMovement, c.OutboundMessage, c.Passkey, c.PasskeyChallenge,
-		c.PendingSignup, c.PrivateRelayRange, c.ProviderLimiter, c.RecoveryCode,
-		c.Rule, c.RuleAuthor, c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger,
-		c.SchemaState, c.SecondFactor, c.Segment, c.SegmentAuthor, c.SendCapLimiter,
-		c.SendingDomain, c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential,
-		c.SignupItem, c.SignupSurveyResponse, c.StaffMember, c.StartToken,
-		c.Suppression, c.Tag, c.TestSendReceipt, c.TrackedLink, c.TrackingAttempt,
-		c.TrackingDomain, c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User,
-		c.UserIdentity, c.UserTombstone, c.Visitor, c.WebhookAttempt,
-		c.WebhookEndpoint, c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
+		c.PendingSignup, c.PrivateRelayRange, c.ProviderLimiter, c.RecipientDomain,
+		c.RecoveryCode, c.Rule, c.RuleAuthor, c.RuleFiring, c.RuleVersion,
+		c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
+		c.SegmentAuthor, c.SendCapLimiter, c.SendingDomain, c.SendingDomainEnvelope,
+		c.SendingWindow, c.ServiceCredential, c.SignupItem, c.SignupSurveyResponse,
+		c.StaffMember, c.StartToken, c.Suppression, c.Tag, c.TestSendReceipt,
+		c.TrackedLink, c.TrackingAttempt, c.TrackingDomain, c.TrackingHostChange,
+		c.Unsubscribe, c.Usage, c.User, c.UserIdentity, c.UserTombstone, c.Visitor,
+		c.WebhookAttempt, c.WebhookEndpoint, c.WebhookEndpointHealth, c.Workspace,
+		c.WorkspaceStanding,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -1008,6 +1016,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.PrivateRelayRange.mutate(ctx, m)
 	case *ProviderLimiterMutation:
 		return c.ProviderLimiter.mutate(ctx, m)
+	case *RecipientDomainMutation:
+		return c.RecipientDomain.mutate(ctx, m)
 	case *RecoveryCodeMutation:
 		return c.RecoveryCode.mutate(ctx, m)
 	case *RuleMutation:
@@ -12745,6 +12755,139 @@ func (c *ProviderLimiterClient) mutate(ctx context.Context, m *ProviderLimiterMu
 	}
 }
 
+// RecipientDomainClient is a client for the RecipientDomain schema.
+type RecipientDomainClient struct {
+	config
+}
+
+// NewRecipientDomainClient returns a client for the RecipientDomain from the given config.
+func NewRecipientDomainClient(c config) *RecipientDomainClient {
+	return &RecipientDomainClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `recipientdomain.Hooks(f(g(h())))`.
+func (c *RecipientDomainClient) Use(hooks ...Hook) {
+	c.hooks.RecipientDomain = append(c.hooks.RecipientDomain, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `recipientdomain.Intercept(f(g(h())))`.
+func (c *RecipientDomainClient) Intercept(interceptors ...Interceptor) {
+	c.inters.RecipientDomain = append(c.inters.RecipientDomain, interceptors...)
+}
+
+// Create returns a builder for creating a RecipientDomain entity.
+func (c *RecipientDomainClient) Create() *RecipientDomainCreate {
+	mutation := newRecipientDomainMutation(c.config, OpCreate)
+	return &RecipientDomainCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of RecipientDomain entities.
+func (c *RecipientDomainClient) CreateBulk(builders ...*RecipientDomainCreate) *RecipientDomainCreateBulk {
+	return &RecipientDomainCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *RecipientDomainClient) MapCreateBulk(slice any, setFunc func(*RecipientDomainCreate, int)) *RecipientDomainCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &RecipientDomainCreateBulk{err: fmt.Errorf("calling to RecipientDomainClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*RecipientDomainCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &RecipientDomainCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for RecipientDomain.
+func (c *RecipientDomainClient) Update() *RecipientDomainUpdate {
+	mutation := newRecipientDomainMutation(c.config, OpUpdate)
+	return &RecipientDomainUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *RecipientDomainClient) UpdateOne(_m *RecipientDomain) *RecipientDomainUpdateOne {
+	mutation := newRecipientDomainMutation(c.config, OpUpdateOne, withRecipientDomain(_m))
+	return &RecipientDomainUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *RecipientDomainClient) UpdateOneID(id int64) *RecipientDomainUpdateOne {
+	mutation := newRecipientDomainMutation(c.config, OpUpdateOne, withRecipientDomainID(id))
+	return &RecipientDomainUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for RecipientDomain.
+func (c *RecipientDomainClient) Delete() *RecipientDomainDelete {
+	mutation := newRecipientDomainMutation(c.config, OpDelete)
+	return &RecipientDomainDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *RecipientDomainClient) DeleteOne(_m *RecipientDomain) *RecipientDomainDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *RecipientDomainClient) DeleteOneID(id int64) *RecipientDomainDeleteOne {
+	builder := c.Delete().Where(recipientdomain.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &RecipientDomainDeleteOne{builder}
+}
+
+// Query returns a query builder for RecipientDomain.
+func (c *RecipientDomainClient) Query() *RecipientDomainQuery {
+	return &RecipientDomainQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeRecipientDomain},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a RecipientDomain entity by its id.
+func (c *RecipientDomainClient) Get(ctx context.Context, id int64) (*RecipientDomain, error) {
+	return c.Query().Where(recipientdomain.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *RecipientDomainClient) GetX(ctx context.Context, id int64) *RecipientDomain {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *RecipientDomainClient) Hooks() []Hook {
+	return c.hooks.RecipientDomain
+}
+
+// Interceptors returns the client interceptors.
+func (c *RecipientDomainClient) Interceptors() []Interceptor {
+	return c.inters.RecipientDomain
+}
+
+func (c *RecipientDomainClient) mutate(ctx context.Context, m *RecipientDomainMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&RecipientDomainCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&RecipientDomainUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&RecipientDomainUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&RecipientDomainDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown RecipientDomain mutation op: %q", m.Op())
+	}
+}
+
 // RecoveryCodeClient is a client for the RecoveryCode schema.
 type RecoveryCodeClient struct {
 	config
@@ -20180,14 +20323,14 @@ type (
 		LegalDocumentDraft, LegalDocumentVersion, Membership, OAuthClient, OAuthCode,
 		OAuthRefreshToken, Order, OrderMovement, OutboundMessage, Passkey,
 		PasskeyChallenge, PendingSignup, PrivateRelayRange, ProviderLimiter,
-		RecoveryCode, Rule, RuleAuthor, RuleFiring, RuleVersion, RuleVersionTrigger,
-		SchemaState, SecondFactor, Segment, SegmentAuthor, SendCapLimiter,
-		SendingDomain, SendingDomainEnvelope, SendingWindow, ServiceCredential,
-		SignupItem, SignupSurveyResponse, StaffMember, StartToken, Suppression, Tag,
-		TestSendReceipt, TrackedLink, TrackingAttempt, TrackingDomain,
-		TrackingHostChange, Unsubscribe, Usage, User, UserIdentity, UserTombstone,
-		Visitor, WebhookAttempt, WebhookEndpoint, WebhookEndpointHealth, Workspace,
-		WorkspaceStanding []ent.Hook
+		RecipientDomain, RecoveryCode, Rule, RuleAuthor, RuleFiring, RuleVersion,
+		RuleVersionTrigger, SchemaState, SecondFactor, Segment, SegmentAuthor,
+		SendCapLimiter, SendingDomain, SendingDomainEnvelope, SendingWindow,
+		ServiceCredential, SignupItem, SignupSurveyResponse, StaffMember, StartToken,
+		Suppression, Tag, TestSendReceipt, TrackedLink, TrackingAttempt,
+		TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User, UserIdentity,
+		UserTombstone, Visitor, WebhookAttempt, WebhookEndpoint, WebhookEndpointHealth,
+		Workspace, WorkspaceStanding []ent.Hook
 	}
 	inters struct {
 		ApiToken, AttentionBaseline, AttentionItem, AuditEntry, AuthAttempt, Automation,
@@ -20205,14 +20348,14 @@ type (
 		LegalDocumentDraft, LegalDocumentVersion, Membership, OAuthClient, OAuthCode,
 		OAuthRefreshToken, Order, OrderMovement, OutboundMessage, Passkey,
 		PasskeyChallenge, PendingSignup, PrivateRelayRange, ProviderLimiter,
-		RecoveryCode, Rule, RuleAuthor, RuleFiring, RuleVersion, RuleVersionTrigger,
-		SchemaState, SecondFactor, Segment, SegmentAuthor, SendCapLimiter,
-		SendingDomain, SendingDomainEnvelope, SendingWindow, ServiceCredential,
-		SignupItem, SignupSurveyResponse, StaffMember, StartToken, Suppression, Tag,
-		TestSendReceipt, TrackedLink, TrackingAttempt, TrackingDomain,
-		TrackingHostChange, Unsubscribe, Usage, User, UserIdentity, UserTombstone,
-		Visitor, WebhookAttempt, WebhookEndpoint, WebhookEndpointHealth, Workspace,
-		WorkspaceStanding []ent.Interceptor
+		RecipientDomain, RecoveryCode, Rule, RuleAuthor, RuleFiring, RuleVersion,
+		RuleVersionTrigger, SchemaState, SecondFactor, Segment, SegmentAuthor,
+		SendCapLimiter, SendingDomain, SendingDomainEnvelope, SendingWindow,
+		ServiceCredential, SignupItem, SignupSurveyResponse, StaffMember, StartToken,
+		Suppression, Tag, TestSendReceipt, TrackedLink, TrackingAttempt,
+		TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User, UserIdentity,
+		UserTombstone, Visitor, WebhookAttempt, WebhookEndpoint, WebhookEndpointHealth,
+		Workspace, WorkspaceStanding []ent.Interceptor
 	}
 )
 

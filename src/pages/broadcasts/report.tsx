@@ -6,6 +6,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { LinkClickTable } from '../../components/LinkClickTable.tsx'
+import { MailboxProviderTable } from '../../components/MailboxProviderTable.tsx'
 import { MachineOpensLine } from '../../components/openFigure/MachineOpensLine.tsx'
 import { OutcomeCards } from '../../components/OutcomeCounts.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
@@ -246,6 +247,10 @@ function BroadcastReport() {
           <StatCard key={entry.label} label={entry.label} value={entry.value} percent />
         ))}
       </SimpleGrid>
+
+      {broadcast.stats.mailboxProviders && (
+        <MailboxProviderTable rows={broadcast.stats.mailboxProviders} />
+      )}
 
       <OutcomeCards
         skippedByReason={broadcast.stats.skippedByReason}

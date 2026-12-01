@@ -37,8 +37,9 @@ model CustomFieldResource {
 
 /**
  * Complaint and bounce rates of one Sending domain over a trailing window (ADR 0011).
- * Complaint rate is complaints / delivered (ADR 0053), undefined with no delivery notice in the
- * window; bounce rate is hard bounces / sent.
+ * Complaint rate is complaints / deliveries, both to the mailbox providers that report complaints
+ * (Outlook.com and the Yahoo family, ADR 0185), undefined while those deliveries are under the
+ * volume floor; bounce rate is hard bounces / sent.
  */
 model SendingDomainRatesResource {
   /** Sending domain id */
@@ -50,8 +51,13 @@ model SendingDomainRatesResource {
   /** Trailing window the rates cover, in days */
   windowDays: int32;
 
-  /** Complaints over delivered mail; the rate is null when nothing was delivered in the window */
+  /** Complaints over deliveries, both to the mailbox providers that report complaints; the rate
+   * is null while those deliveries are under the Instance's floor of reporting deliveries */
   complaintRate: RateTriple;
+
+  /** The share of the window's deliveries the Complaint rate counts: its deliveries over every
+   * delivery; the rate is null when nothing was delivered */
+  complaintCoverage: RateTriple;
 
   /** Hard bounces over sent */
   bounceRate: RateTriple;

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { CenteredEmptyState } from '../../../components/CenteredEmptyState.tsx'
 import { DataTable } from '../../../components/DataTable.tsx'
+import { MailboxProviderTable } from '../../../components/MailboxProviderTable.tsx'
 import {
   siteAnalyticsDeliverabilityOptions,
   siteAnalyticsDeliverabilityQueryKey,
@@ -15,8 +16,9 @@ import type { FieldColumn } from '../../../utils/tableColumns.ts'
 import { ReportBoundary } from './ReportBoundary.tsx'
 
 // DeliverabilityPage is the Deliverability report: each Sending domain's Complaint and Bounce
-// rate over the section's window, with the counts they are made of. Numbers only: the core sets no
-// limit on them, so no rate is coloured as good or bad.
+// rate over the section's window, with the counts they are made of and the share of the
+// deliveries the Complaint rate counts (ADR 0185). Numbers only: the core sets no limit on them, so
+// no rate is coloured as good or bad.
 export function DeliverabilityPage() {
   const { t } = useTranslation()
   return (
@@ -24,7 +26,10 @@ export function DeliverabilityPage() {
       tableQueryKeyFor={siteAnalyticsDeliverabilityQueryKey}
       errorTitle={t(($) => $.analytics.deliverability.loadError)}
     >
-      <DeliverabilityReport />
+      <Stack>
+        <DeliverabilityReport />
+        <DeliverabilityByProvider />
+      </Stack>
     </ReportBoundary>
   )
 }
@@ -69,7 +74,7 @@ function DeliverabilityReport() {
             accessor: 'delivered',
             title: t(($) => $.analytics.deliverability.delivered),
             textAlign: 'right',
-            render: (record) => record.complaintRate.denominator,
+            render: (record) => record.complaintCoverage.denominator,
           },
           {
             accessor: 'hardBounces',
@@ -87,7 +92,18 @@ function DeliverabilityReport() {
             accessor: 'complaintRate',
             title: t(($) => $.analytics.deliverability.complaintRate),
             textAlign: 'right',
-            render: (record) => formatRate(record.complaintRate.rate),
+            // Undefined over some delivered mail is under the volume floor of counted deliveries,
+            // none counted included: too little to judge.
+            render: (record) =>
+              record.complaintRate.rate === null && record.complaintCoverage.denominator > 0
+                ? t(($) => $.analytics.deliverability.tooFew)
+                : formatRate(record.complaintRate.rate),
+          },
+          {
+            accessor: 'complaintCoverage',
+            title: t(($) => $.analytics.deliverability.complaintCoverage),
+            textAlign: 'right',
+            render: (record) => formatRate(record.complaintCoverage.rate),
           },
           {
             accessor: 'bounceRate',
@@ -99,4 +115,17 @@ function DeliverabilityReport() {
       />
     </Stack>
   )
+}
+
+// The window's email messages split by Mailbox provider (ADR 0185): a send cohort of the messages
+// themselves, beside the domains' rates, shown whether or not a domain had traffic.
+function DeliverabilityByProvider() {
+  const { workspaceId } = deliverabilityRoute.useParams()
+  const range = useAnalyticsRange()
+
+  const rows = useSuspenseQuery(
+    siteAnalyticsDeliverabilityOptions({ path: { workspaceId }, query: { range } }),
+  ).data.mailboxProviders
+
+  return <MailboxProviderTable rows={rows} />
 }

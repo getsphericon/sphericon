@@ -30,7 +30,7 @@ func overviewDeliverability(t *testing.T, env *testhelper.TestEnv) siteapi.SiteA
 	return ov.Deliverability
 }
 
-func deliverabilityReport(t *testing.T, env *testhelper.TestEnv, email string, rng siteapi.SiteAnalyticsRange) siteapi.SiteAnalyticsDeliverability {
+func deliverabilityReport(t *testing.T, env *testhelper.TestEnv, email string, rng siteapi.SiteAnalyticsRange) siteapi.SiteAnalyticsDeliverabilityReport {
 	t.Helper()
 	res, err := env.SiteActor(t, email).SiteAnalyticsDeliverability(t.Context(), siteapi.SiteAnalyticsDeliverabilityParams{
 		WorkspaceId: fixtures.AcmePublicID,
@@ -42,9 +42,11 @@ func deliverabilityReport(t *testing.T, env *testhelper.TestEnv, email string, r
 }
 
 // Without any license, the overview carries each domain's rates over the last 24 hours as the
-// triples they are made of: launch.acme.com has 1 complaint on 5 delivered and 2 hard bounces on 7 sent.
+// triples they are made of: launch.acme.com has 1 complaint on the 5 counted of its 6 deliveries
+// (one came through a Preset that declares no complaint) and 2 hard bounces on 7 sent. The
+// Complaint rate's floor is lowered to one delivery here.
 func TestOverviewCarriesTheSendingDomainRatesOfTheLast24Hours(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := testhelper.Setup(t, testhelper.WithComplaintRateFloor(1))
 
 	deliverability := overviewDeliverability(t, env)
 	rates, listed := ratesOf(deliverability.Domains, fixtures.SendingDomainLaunchDomain)
@@ -54,14 +56,17 @@ func TestOverviewCarriesTheSendingDomainRatesOfTheLast24Hours(t *testing.T) {
 	assert.EqualValues(t, 1, rates.ComplaintRate.Numerator)
 	assert.EqualValues(t, 5, rates.ComplaintRate.Denominator)
 	assert.InDelta(t, 0.2, rates.ComplaintRate.Rate.Value, 1e-9)
+	assert.EqualValues(t, 5, rates.ComplaintCoverage.Numerator)
+	assert.EqualValues(t, 6, rates.ComplaintCoverage.Denominator)
+	assert.InDelta(t, 5.0/6.0, rates.ComplaintCoverage.Rate.Value, 1e-9)
 	assert.EqualValues(t, 2, rates.BounceRate.Numerator)
 	assert.EqualValues(t, 7, rates.BounceRate.Denominator)
 	assert.InDelta(t, 2.0/7.0, rates.BounceRate.Rate.Value, 1e-9)
 }
 
-// There is no display floor: one send and one hard bounce are a Bounce rate of 1.0, and with
-// nothing delivered the Complaint rate is undefined, never 0.
-func TestOverviewShowsARateWithoutAFloorAndNullWithoutADenominator(t *testing.T) {
+// The Bounce rate has no display floor: one send and one hard bounce are a Bounce rate of 1.0, and
+// with nothing delivered the Complaint rate and its share are undefined, never 0.
+func TestOverviewShowsTheBounceRateWithoutAFloorAndNullWithoutADenominator(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	rates, listed := ratesOf(overviewDeliverability(t, env).Domains, fixtures.SendingDomainLostDomain)
@@ -71,6 +76,7 @@ func TestOverviewShowsARateWithoutAFloorAndNullWithoutADenominator(t *testing.T)
 	assert.InDelta(t, 1.0, rates.BounceRate.Rate.Value, 1e-9)
 	assert.True(t, rates.ComplaintRate.Rate.Null)
 	assert.Zero(t, rates.ComplaintRate.Denominator)
+	assert.True(t, rates.ComplaintCoverage.Rate.Null)
 }
 
 // Mail sent 3 days ago is in the 7d report and not in the overview's 24-hour cut.
