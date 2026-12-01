@@ -62,6 +62,10 @@ type PeriodResults struct {
 	// Revenue is what the Automation earned in the period (ADR 0064): the Orders credited to it
 	// that were completed then, and the net revenue of the Movements of its Orders then.
 	Revenue orders.Revenue
+	// RevenuePerRecipient is the period's send cohort's (ADR 0191): the revenue credited to clicks
+	// of the messages the Automation sent in the period, whenever its Movements are dated, over the
+	// tracked messages sent in it (cohortPerRecipient). It differs from Revenue, dated by Movements.
+	RevenuePerRecipient orders.PerRecipient
 }
 
 // SkippedCounts is how many entries were skipped for each reason. Missed and SendLocked are the
@@ -135,11 +139,16 @@ func (m *Module) resultsOf(ctx context.Context, s *ent.Scoped, id int64, p Repor
 	if err != nil {
 		return Results{}, err
 	}
-	current, err := m.periodResultsOf(ctx, s, id, cur, byDay)
+	// The credits of both periods' cohorts: the messages sent from the previous period's start on.
+	credits, err := m.revenues.CohortCreditedToAutomation(ctx, s, id, prev.Since)
 	if err != nil {
 		return Results{}, err
 	}
-	previous, err := m.periodResultsOf(ctx, s, id, prev, byDay)
+	current, err := m.periodResultsOf(ctx, s, id, cur, byDay, credits)
+	if err != nil {
+		return Results{}, err
+	}
+	previous, err := m.periodResultsOf(ctx, s, id, prev, byDay, credits)
 	if err != nil {
 		return Results{}, err
 	}
@@ -209,8 +218,9 @@ func countsByDay(ctx context.Context, s *ent.Scoped, id int64, w reportday.Windo
 	return byDay, nil
 }
 
-// periodResultsOf sums the days of w and reads its average duration and revenue.
-func (m *Module) periodResultsOf(ctx context.Context, s *ent.Scoped, id int64, w reportday.Window, byDay map[string]ResultCounts) (PeriodResults, error) {
+// periodResultsOf sums the days of w and reads its average duration, its revenue and its send
+// cohort's Revenue per recipient from credits.
+func (m *Module) periodResultsOf(ctx context.Context, s *ent.Scoped, id int64, w reportday.Window, byDay map[string]ResultCounts, credits orders.CohortCredits) (PeriodResults, error) {
 	out := PeriodResults{From: w.First(), To: w.Last()}
 	for _, day := range w.Dates {
 		out.plus(byDay[day])
@@ -247,6 +257,9 @@ func (m *Module) periodResultsOf(ctx context.Context, s *ent.Scoped, id int64, w
 		return PeriodResults{}, err
 	}
 	out.Revenue = revenue.Of(id)
+	if out.RevenuePerRecipient, err = cohortPerRecipient(ctx, s, id, w, credits); err != nil {
+		return PeriodResults{}, err
+	}
 	return out, nil
 }
 

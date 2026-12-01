@@ -3,6 +3,8 @@ package orders
 import (
 	"context"
 	"fmt"
+	"maps"
+	"slices"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -181,4 +183,49 @@ func (r *Revenues) ByMessage(ctx context.Context, s *ent.Scoped, messageIDs []in
 		out = append(out, MessageAmount{MessageID: id, Amount: earned[id]})
 	}
 	return out, nil
+}
+
+// CohortCredits is what a Revenue per recipient counts of an Automation's credits
+// (countsPerRecipient), by the message whose click earned each, for its send cohorts: the messages
+// it sent in a period of Report days (ADR 0191). Orders does not read the messages, so their owner
+// tells which of Messages were sent in a period, and PerRecipient sums those alone, whenever their
+// Movements are dated.
+type CohortCredits struct {
+	currency   *string
+	windowDays int
+	// byMessage is the counted amount of each credited message (perRecipientAmounts).
+	byMessage map[int64]int64
+}
+
+// CohortCreditedToAutomation reads what a Revenue per recipient counts of the Automation id's
+// credits earned by its messages sent at since or later: a message is clicked after it was sent, so
+// only the credits of clicks from since on are read.
+func (r *Revenues) CohortCreditedToAutomation(ctx context.Context, s *ent.Scoped, id int64, since time.Time) (CohortCredits, error) {
+	ws, err := s.Workspace(ctx)
+	if err != nil {
+		return CohortCredits{}, err
+	}
+	byMessage, err := perRecipientAmounts(ctx, s, ws.ReportingCurrency, order.FieldCreditedMessageID,
+		order.And(order.AutomationID(id), order.CreditedClickAtGTE(since)))
+	if err != nil {
+		return CohortCredits{}, err
+	}
+	return CohortCredits{currency: ws.ReportingCurrency, windowDays: ws.AttributionWindowDays, byMessage: byMessage}, nil
+}
+
+// Messages is the messages whose clicks earned a counted credit, in ascending order.
+func (c CohortCredits) Messages() []int64 {
+	out := slices.Collect(maps.Keys(c.byMessage))
+	slices.Sort(out)
+	return out
+}
+
+// PerRecipient is the Revenue per recipient of a send cohort: the counted credits of the messages
+// sent, which the owner found sent in the period (each once), over its tracked messages t.
+func (c CohortCredits) PerRecipient(sent []int64, t Tracked) PerRecipient {
+	var amount int64
+	for _, id := range sent {
+		amount += c.byMessage[id]
+	}
+	return Counted{Currency: c.currency, Amount: amount}.PerRecipient(t, c.windowDays)
 }
