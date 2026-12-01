@@ -96,6 +96,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
+	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/engagement"
@@ -497,6 +498,7 @@ var infraPackage = do.Package(
 			Chats:                do.MustInvoke[*bindings.Chats](i),
 			TrackingDomains:      do.MustInvoke[*trackingdomains.Module](i),
 			Machine:              do.MustInvoke[*privaterelayranges.Detector](i),
+			MailboxProviders:     do.MustInvoke[*mailboxproviders.Module](i),
 			Clock:                do.MustInvoke[Clock](i),
 			Delivery:             do.MustInvoke[deliveryClient](i).Doer,
 			Retention:            jobs.Retention{Events: cfg.EventsRetention, UnverifiedUsers: cfg.UnverifiedUserRetention, CapturedMessages: cfg.TestInboxRetention},
@@ -918,6 +920,12 @@ var sendingPackage = do.Package(
 	// keeps current.
 	do.Lazy(func(i do.Injector) (*privaterelayranges.Detector, error) {
 		return privaterelayranges.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[privaterelayranges.Source](i), do.MustInvoke[Clock](i)), nil
+	}),
+	// The Mailbox providers of the recipient domains (ADR 0185), looked up by their jobs through the
+	// host's resolver, the one the Contact intake's address check reads.
+	do.Lazy(func(i do.Injector) (*mailboxproviders.Module, error) {
+		return mailboxproviders.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[addresscheck.Resolver](i).LookupMX,
+			do.MustInvoke[*config.Config](i).EventsRetention, do.MustInvoke[Clock](i)), nil
 	}),
 	// Whether the Instance has Send caps (ADR 0067): the saas Mode has them. It is decided here,
 	// once, and every module that enforces, shows or sets a Send cap takes this one value.

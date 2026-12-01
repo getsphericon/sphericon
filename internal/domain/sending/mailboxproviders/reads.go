@@ -1,0 +1,79 @@
+package mailboxproviders
+
+import (
+	"entgo.io/ent/dialect/sql"
+
+	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/recipientdomain"
+)
+
+// The reads by Mailbox provider (ADR 0185) join an Event to the record of its recipient domain
+// when they are made, never through a provider stamped on the Event, so a domain the job looks up
+// later is counted from then on. Each is a predicate a reader adds to its own Event query, scoped
+// to its Workspace as every read of Events is; the records it joins belong to no Workspace.
+
+// Reporting selects the Events whose recipient domain is recorded at a provider that reports
+// complaints (ReportsComplaints): the mail the Complaint rate counts, on both sides.
+func Reporting() predicate.Event {
+	return atRecord(func(t *sql.SelectTable) *sql.Predicate {
+		return sql.In(t.C(recipientdomain.FieldProvider), toAny(reporting())...)
+	})
+}
+
+// AtProvider selects the Events whose recipient domain is recorded at p.
+func AtProvider(p Provider) predicate.Event {
+	return atRecord(func(t *sql.SelectTable) *sql.Predicate {
+		return sql.EQ(t.C(recipientdomain.FieldProvider), p)
+	})
+}
+
+// NotLookedUp selects the Events with an address whose domain is at no provider yet: it has no
+// record, or the job has not had an answer for it.
+func NotLookedUp() predicate.Event {
+	return func(s *sql.Selector) {
+		answered := recordExists(s, func(t *sql.SelectTable) *sql.Predicate {
+			return sql.NotNull(t.C(recipientdomain.FieldProvider))
+		})
+		s.Where(sql.And(sql.NotNull(s.C(event.FieldEmail)), sql.Not(answered)))
+	}
+}
+
+// atRecord selects the Events whose recipient domain has a record that where selects.
+func atRecord(where func(t *sql.SelectTable) *sql.Predicate) predicate.Event {
+	return func(s *sql.Selector) {
+		s.Where(recordExists(s, where))
+	}
+}
+
+// recordExists is the EXISTS of a record of the recipient domain of the Event s selects that where
+// selects.
+func recordExists(s *sql.Selector, where func(t *sql.SelectTable) *sql.Predicate) *sql.Predicate {
+	b := sql.Dialect(s.Dialect())
+	t := b.Table(recipientdomain.Table)
+	domain := t.C(recipientdomain.FieldDomain)
+	email := s.C(event.FieldEmail)
+	sub := b.Select(t.C(recipientdomain.FieldID)).From(t).Where(sql.And(
+		// raw sql: the domain part of the address (split_part), which ent has no function for.
+		sql.P(func(pb *sql.Builder) {
+			pb.WriteString(domain).WriteOp(sql.OpEQ).WriteString(recipientDomain(email))
+		}),
+		where(t),
+	))
+	return sql.Exists(sub)
+}
+
+// recipientDomain is the SQL of the domain part of the address in column: the text after its "@"
+// (an empty text without one), as the records store it.
+func recipientDomain(column string) string {
+	// raw sql: split_part has no ent builder.
+	return "split_part(" + column + ", '@', 2)"
+}
+
+func toAny(providers []Provider) []any {
+	out := make([]any, len(providers))
+	for i, p := range providers {
+		out[i] = p
+	}
+	return out
+}

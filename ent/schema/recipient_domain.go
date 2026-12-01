@@ -1,0 +1,47 @@
+package schema
+
+import (
+	"entgo.io/ent"
+	"entgo.io/ent/schema"
+	"entgo.io/ent/schema/field"
+)
+
+// RecipientDomain is the domain part of the addresses delivery Events name, with its Mailbox
+// provider (ADR 0185): who runs the domain's mail, read from its MX hosts by the lookup job of
+// internal/domain/sending/mailboxproviders. It belongs to the Instance, not a Workspace (no
+// Workspace edge, no scoped wrapper), and holds no person: a domain, its provider and when it was
+// looked up.
+type RecipientDomain struct {
+	ent.Schema
+}
+
+func (RecipientDomain) Annotations() []schema.Annotation {
+	return []schema.Annotation{
+		WithLowerCheck(TableWithEnumChecks("recipient_domains", RecipientDomain{}.Fields()), "domain"),
+	}
+}
+
+func (RecipientDomain) Fields() []ent.Field {
+	return []ent.Field{
+		field.Int64("id").Immutable(),
+		// The domain part of an Event's address as the Event stores it (lower case, after its
+		// "@"), so a read joins an Event to its row on that text alone.
+		field.String("domain").
+			NotEmpty().
+			Immutable().
+			Unique(),
+		// The Mailbox provider the domain's most preferred MX hosts name; null until the first
+		// lookup that got an answer.
+		field.Enum("provider").
+			Values("gmail", "microsoft_consumer", "microsoft_365", "yahoo", "icloud", "other").
+			Annotations(Attribute(reasonLatest)).
+			Optional().
+			Nillable(),
+		// When the job last looked the domain up, answered or not; null until it first has. The
+		// job looks a domain up again by it.
+		field.Time("looked_up_at").
+			Annotations(Attribute(reasonLatest)).
+			Optional().
+			Nillable(),
+	}
+}

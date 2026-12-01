@@ -3350,6 +3350,19 @@ var (
 			},
 		},
 	}
+	// RecipientDomainsColumns holds the columns for the "recipient_domains" table.
+	RecipientDomainsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "domain", Type: field.TypeString, Unique: true},
+		{Name: "provider", Type: field.TypeEnum, Nullable: true, Enums: []string{"gmail", "microsoft_consumer", "microsoft_365", "yahoo", "icloud", "other"}},
+		{Name: "looked_up_at", Type: field.TypeTime, Nullable: true},
+	}
+	// RecipientDomainsTable holds the schema information for the "recipient_domains" table.
+	RecipientDomainsTable = &schema.Table{
+		Name:       "recipient_domains",
+		Columns:    RecipientDomainsColumns,
+		PrimaryKey: []*schema.Column{RecipientDomainsColumns[0]},
+	}
 	// RecoveryCodesColumns holds the columns for the "recovery_codes" table.
 	RecoveryCodesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -4907,6 +4920,7 @@ var (
 		PendingSignupsTable,
 		PrivateRelayRangesTable,
 		ProviderLimitersTable,
+		RecipientDomainsTable,
 		RecoveryCodesTable,
 		RulesTable,
 		RuleAuthorsTable,
@@ -5490,6 +5504,13 @@ func init() {
 	ProviderLimitersTable.ForeignKeys[1].RefTable = WorkspacesTable
 	ProviderLimitersTable.Annotation = &entsql.Annotation{
 		Table: "provider_limiters",
+	}
+	RecipientDomainsTable.Annotation = &entsql.Annotation{
+		Table: "recipient_domains",
+	}
+	RecipientDomainsTable.Annotation.Checks = map[string]string{
+		"recipient_domains_domain_lower":   "domain = lower(domain)",
+		"recipient_domains_provider_check": "provider IN ('gmail', 'microsoft_consumer', 'microsoft_365', 'yahoo', 'icloud', 'other')",
 	}
 	RecoveryCodesTable.ForeignKeys[0].RefTable = UsersTable
 	RecoveryCodesTable.Annotation = &entsql.Annotation{

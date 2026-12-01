@@ -1,0 +1,15 @@
+# Recipient domains with their Mailbox provider (ADR 0185), Instance-wide. Only Wayne's Events name
+# them (events.yml 60100 and up): fresh.test was looked up a day ago, stale.test past the refresh
+# period, and lapsed.test is named only by an Event older than the retention window.
+- id: 1 # fixture: RecipientDomainFresh
+  domain: fresh.test
+  provider: other
+  looked_up_at: '{{daysAgo 1}}'
+- id: 2 # fixture: RecipientDomainStale
+  domain: stale.test
+  provider: other
+  looked_up_at: '{{daysAgo 30}}'
+- id: 3 # fixture: RecipientDomainLapsed
+  domain: lapsed.test
+  provider: other
+  looked_up_at: '{{daysAgo 1}}'

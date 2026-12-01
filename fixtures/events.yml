@@ -5950,3 +5950,44 @@
   workspace_id: 4
   occurred_at: '{{hoursAgo 2}}'
   created_at: '{{hoursAgo 2}}'
+
+# Wayne's mail at the recipient domains the Mailbox provider lookup reads (ADR 0185,
+# internal/domain/sending/mailboxproviders): a test's resolver says who hosts each domain. Wayne
+# reads no rate, so these move no other suite's figures. lapsed.test is named only before the Event
+# retention window; fresh.test and stale.test have records (recipient_domains.yml).
+- id: 60100 # fixture: EventWayneDeliveredGoogleHosted
+  email: ann@hosted-by-google.test
+  action: email.delivered
+  workspace_id: 9
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 60101 # fixture: EventWayneDeliveredOutlookCom
+  email: bob@outlook.com
+  action: email.delivered
+  workspace_id: 9
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 60102 # fixture: EventWayneComplainedYahooHosted
+  email: cat@hosted-by-yahoo.test
+  action: email.complained
+  workspace_id: 9
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+- id: 60103 # fixture: EventWayneDeliveredLapsed
+  email: dan@lapsed.test
+  action: email.delivered
+  workspace_id: 9
+  occurred_at: '{{daysAgo 500}}'
+  created_at: '{{daysAgo 500}}'
+- id: 60104 # fixture: EventWayneDeliveredFresh
+  email: eve@fresh.test
+  action: email.delivered
+  workspace_id: 9
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 60105 # fixture: EventWayneSentStale
+  email: fay@stale.test
+  action: email.sent
+  workspace_id: 9
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'

@@ -133,8 +133,8 @@ definition shares. `emailtemplates` reads the brand its lint compares a message 
 so the Brand kit's save, whose first save writes the starter Templates, is the use case
 `brandkitsaving` (ADR 0195). Sending, above content, is `outboundmessages`, `holds`, `providerlimit`, `frequencycap`,
 `integrations`, `sendingdomains`, `trackingdomains`, `trackinghostchanges`, `messagetoken`,
-`linkclick`, `reputation`, `capturedmessages`, `privaterelayranges` (the spec's list) and `knownhosts` (the
-Known hosts, ADR 0132), with two packages
+`linkclick`, `reputation`, `capturedmessages`, `privaterelayranges` (the spec's list), `mailboxproviders` (the
+Mailbox providers of the recipient domains, ADR 0185) and `knownhosts` (the Known hosts, ADR 0132), with two packages
 placed by the same rule: `preset`, the engine that reads an Integration's callbacks
 (`integrations` uses it), and `callbackinterpretation` (the Callback interpretation, which has no
 table: what the facts a Preset parsed mean, ADR 0112). The DKIM and DMARC primitives of a Sending

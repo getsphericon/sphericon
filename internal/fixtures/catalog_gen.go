@@ -2287,6 +2287,42 @@ const (
 	EventUmbrellaMachineOpenWithdrawnEmail = "withdrawn@umbrella.test"
 	// EventUmbrellaMachineOpenWithdrawnID is from fixtures/events.
 	EventUmbrellaMachineOpenWithdrawnID = 60036
+	// EventWayneComplainedYahooHostedAction is from fixtures/events.
+	EventWayneComplainedYahooHostedAction = "email.complained"
+	// EventWayneComplainedYahooHostedEmail is from fixtures/events.
+	EventWayneComplainedYahooHostedEmail = "cat@hosted-by-yahoo.test"
+	// EventWayneComplainedYahooHostedID is from fixtures/events.
+	EventWayneComplainedYahooHostedID = 60102
+	// EventWayneDeliveredFreshAction is from fixtures/events.
+	EventWayneDeliveredFreshAction = "email.delivered"
+	// EventWayneDeliveredFreshEmail is from fixtures/events.
+	EventWayneDeliveredFreshEmail = "eve@fresh.test"
+	// EventWayneDeliveredFreshID is from fixtures/events.
+	EventWayneDeliveredFreshID = 60104
+	// EventWayneDeliveredGoogleHostedAction is from fixtures/events.
+	EventWayneDeliveredGoogleHostedAction = "email.delivered"
+	// EventWayneDeliveredGoogleHostedEmail is from fixtures/events.
+	EventWayneDeliveredGoogleHostedEmail = "ann@hosted-by-google.test"
+	// EventWayneDeliveredGoogleHostedID is from fixtures/events.
+	EventWayneDeliveredGoogleHostedID = 60100
+	// EventWayneDeliveredLapsedAction is from fixtures/events.
+	EventWayneDeliveredLapsedAction = "email.delivered"
+	// EventWayneDeliveredLapsedEmail is from fixtures/events.
+	EventWayneDeliveredLapsedEmail = "dan@lapsed.test"
+	// EventWayneDeliveredLapsedID is from fixtures/events.
+	EventWayneDeliveredLapsedID = 60103
+	// EventWayneDeliveredOutlookComAction is from fixtures/events.
+	EventWayneDeliveredOutlookComAction = "email.delivered"
+	// EventWayneDeliveredOutlookComEmail is from fixtures/events.
+	EventWayneDeliveredOutlookComEmail = "bob@outlook.com"
+	// EventWayneDeliveredOutlookComID is from fixtures/events.
+	EventWayneDeliveredOutlookComID = 60101
+	// EventWayneSentStaleAction is from fixtures/events.
+	EventWayneSentStaleAction = "email.sent"
+	// EventWayneSentStaleEmail is from fixtures/events.
+	EventWayneSentStaleEmail = "fay@stale.test"
+	// EventWayneSentStaleID is from fixtures/events.
+	EventWayneSentStaleID = 60105
 	// ExpiredTokenID is from fixtures/api_tokens.
 	ExpiredTokenID = 102
 	// ExpiredTokenName is from fixtures/api_tokens.
@@ -3701,6 +3737,24 @@ const (
 	QuahogName = "Quahog"
 	// QuahogPublicID is from fixtures/workspaces.
 	QuahogPublicID = "QuahgW92"
+	// RecipientDomainFreshDomain is from fixtures/recipient_domains.
+	RecipientDomainFreshDomain = "fresh.test"
+	// RecipientDomainFreshID is from fixtures/recipient_domains.
+	RecipientDomainFreshID = 1
+	// RecipientDomainFreshProvider is from fixtures/recipient_domains.
+	RecipientDomainFreshProvider = "other"
+	// RecipientDomainLapsedDomain is from fixtures/recipient_domains.
+	RecipientDomainLapsedDomain = "lapsed.test"
+	// RecipientDomainLapsedID is from fixtures/recipient_domains.
+	RecipientDomainLapsedID = 3
+	// RecipientDomainLapsedProvider is from fixtures/recipient_domains.
+	RecipientDomainLapsedProvider = "other"
+	// RecipientDomainStaleDomain is from fixtures/recipient_domains.
+	RecipientDomainStaleDomain = "stale.test"
+	// RecipientDomainStaleID is from fixtures/recipient_domains.
+	RecipientDomainStaleID = 2
+	// RecipientDomainStaleProvider is from fixtures/recipient_domains.
+	RecipientDomainStaleProvider = "other"
 	// ReeseSecondFactorID is from fixtures/second_factors.
 	ReeseSecondFactorID = 3
 	// ReeseSecondFactorTotpSecret is from fixtures/second_factors.

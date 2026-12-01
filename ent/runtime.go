@@ -72,6 +72,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/pendingsignup"
 	"github.com/getsphericon/sphericon/ent/privaterelayrange"
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
+	"github.com/getsphericon/sphericon/ent/recipientdomain"
 	"github.com/getsphericon/sphericon/ent/recoverycode"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/ruleauthor"
@@ -1888,6 +1889,12 @@ func init() {
 	providerlimiter.DefaultUpdatedAt = providerlimiterDescUpdatedAt.Default.(func() time.Time)
 	// providerlimiter.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	providerlimiter.UpdateDefaultUpdatedAt = providerlimiterDescUpdatedAt.UpdateDefault.(func() time.Time)
+	recipientdomainFields := schema.RecipientDomain{}.Fields()
+	_ = recipientdomainFields
+	// recipientdomainDescDomain is the schema descriptor for domain field.
+	recipientdomainDescDomain := recipientdomainFields[1].Descriptor()
+	// recipientdomain.DomainValidator is a validator for the "domain" field. It is called by the builders before save.
+	recipientdomain.DomainValidator = recipientdomainDescDomain.Validators[0].(func(string) error)
 	recoverycodeMixin := schema.RecoveryCode{}.Mixin()
 	recoverycodeMixinFields0 := recoverycodeMixin[0].Fields()
 	_ = recoverycodeMixinFields0

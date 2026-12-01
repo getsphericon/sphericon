@@ -4564,6 +4564,63 @@ const (
 	RoleOf_ProviderLimiterCreateBulk_OnConflictColumns = RoleStart
 )
 
+// The types ent generates for RecipientDomain.
+const (
+	TypeOf_RecipientDomain             = TypeEntity
+	TypeOf_RecipientDomains            = TypeOther
+	TypeOf_RecipientDomainMutation     = TypeOther
+	TypeOf_RecipientDomainClient       = TypeClient
+	TypeOf_RecipientDomainQuery        = TypeQuery
+	TypeOf_RecipientDomainSelect       = TypeQuery
+	TypeOf_RecipientDomainGroupBy      = TypeQuery
+	TypeOf_RecipientDomainCreate       = TypeCreate
+	TypeOf_RecipientDomainCreateBulk   = TypeCreate
+	TypeOf_RecipientDomainUpdate       = TypeUpdate
+	TypeOf_RecipientDomainUpdateOne    = TypeUpdate
+	TypeOf_RecipientDomainDelete       = TypeDelete
+	TypeOf_RecipientDomainDeleteOne    = TypeDelete
+	TypeOf_RecipientDomainUpsert       = TypeUpsert
+	TypeOf_RecipientDomainUpsertOne    = TypeUpsert
+	TypeOf_RecipientDomainUpsertBulk   = TypeUpsert
+	EntityOf_RecipientDomains          = "RecipientDomain"
+	EntityOf_RecipientDomain           = "RecipientDomain"
+	EntityOf_RecipientDomainMutation   = "RecipientDomain"
+	EntityOf_RecipientDomainClient     = "RecipientDomain"
+	EntityOf_RecipientDomainQuery      = "RecipientDomain"
+	EntityOf_RecipientDomainSelect     = "RecipientDomain"
+	EntityOf_RecipientDomainGroupBy    = "RecipientDomain"
+	EntityOf_RecipientDomainCreate     = "RecipientDomain"
+	EntityOf_RecipientDomainCreateBulk = "RecipientDomain"
+	EntityOf_RecipientDomainUpdate     = "RecipientDomain"
+	EntityOf_RecipientDomainUpdateOne  = "RecipientDomain"
+	EntityOf_RecipientDomainDelete     = "RecipientDomain"
+	EntityOf_RecipientDomainDeleteOne  = "RecipientDomain"
+	EntityOf_RecipientDomainUpsert     = "RecipientDomain"
+	EntityOf_RecipientDomainUpsertOne  = "RecipientDomain"
+	EntityOf_RecipientDomainUpsertBulk = "RecipientDomain"
+)
+
+// The reads and the writes ent's methods for RecipientDomain start.
+const (
+	RoleOf_RecipientDomainClient_Create                = RoleStart
+	RoleOf_RecipientDomainClient_CreateBulk            = RoleStart
+	RoleOf_RecipientDomainClient_MapCreateBulk         = RoleStart
+	RoleOf_RecipientDomainClient_Update                = RoleStart
+	RoleOf_RecipientDomainClient_UpdateOne             = RoleStart
+	RoleOf_RecipientDomainClient_Delete                = RoleStart
+	RoleOf_RecipientDomainClient_Query                 = RoleRead
+	RoleOf_RecipientDomainClient_UpdateOneID           = RoleStart
+	RoleOf_RecipientDomainClient_DeleteOne             = RoleStart
+	RoleOf_RecipientDomainClient_DeleteOneID           = RoleStart
+	RoleOf_RecipientDomainClient_Get                   = RoleRead
+	RoleOf_RecipientDomainClient_GetX                  = RoleRead
+	RoleOf_RecipientDomain_Update                      = RoleStart
+	RoleOf_RecipientDomainCreate_OnConflict            = RoleStart
+	RoleOf_RecipientDomainCreate_OnConflictColumns     = RoleStart
+	RoleOf_RecipientDomainCreateBulk_OnConflict        = RoleStart
+	RoleOf_RecipientDomainCreateBulk_OnConflictColumns = RoleStart
+)
+
 // The types ent generates for RecoveryCode.
 const (
 	TypeOf_RecoveryCode             = TypeEntity

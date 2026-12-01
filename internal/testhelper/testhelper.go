@@ -49,6 +49,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
@@ -793,7 +794,8 @@ var testPresets = sync.OnceValues(func() (*preset.Registry, error) {
 // addScheduled registers the workers of the scheduled work a test runs: the Integration quota
 // refresh, the release of a deleted Telegram bot's webhook, the Sending domain check, message
 // retention's daily tick with the prune of one Workspace it queues (ADR 0143), and the CSV
-// import's run with its hourly sweep and the check of a run's job it queues (ADR 0138).
+// import's run with its hourly sweep and the check of a run's job it queues (ADR 0138), and the
+// Mailbox providers' sweep and lookup (ADR 0185).
 func addScheduled(tb testing.TB, p performers, sqlDB *sql.DB, client *ent.Client, injector do.Injector) {
 	tb.Helper()
 	ws := do.MustInvoke[*workspaces.Module](injector)
@@ -809,6 +811,10 @@ func addScheduled(tb testing.TB, p performers, sqlDB *sql.DB, client *ent.Client
 	add(tb, p, sqlDB, ws, jobs.NewPruneTrackingAttemptsWorker(client, do.MustInvoke[app.Clock](injector)))
 	add(tb, p, sqlDB, ws, jobs.NewPruneMessagesWorker(retention))
 	add(tb, p, sqlDB, ws, jobs.NewPruneWorkspaceMessagesWorker(retention))
+	// The Mailbox providers' sweep and lookup (ADR 0185), which LookUpMailboxProviders runs.
+	mailbox := do.MustInvoke[*mailboxproviders.Module](injector)
+	add(tb, p, sqlDB, ws, jobs.NewSweepRecipientDomainsWorker(mailbox))
+	add(tb, p, sqlDB, ws, jobs.NewLookUpRecipientDomainsWorker(mailbox))
 	// The Edition's ticks over every Workspace and the job each fans out into (ADR 0144).
 	edition := do.MustInvoke[*ee.Edition](injector)
 	auditRetention := do.MustInvoke[*auditlogretention.UseCase](injector)
