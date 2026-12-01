@@ -12,6 +12,7 @@ import { EventActionName } from '../../components/EventActionName.tsx'
 import { FilterTextInput, FilterSelect } from '../../components/FilterInputs.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
+import { RevenuePerRecipientFigure } from '../../components/RevenuePerRecipientFigure.tsx'
 import { AnchorLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { ActiveTableFilters } from '../../components/TableFilters.tsx'
@@ -390,6 +391,17 @@ export function AutomationsListPage() {
             title: t(($) => $.messageRevenue.revenue),
             textAlign: 'right',
             render: (record) => messageRevenueCells(record.revenue, locale).revenue,
+          },
+          {
+            accessor: 'revenuePerRecipient',
+            title: t(($) => $.messageRevenue.perRecipient),
+            textAlign: 'right',
+            render: (record) =>
+              record.revenuePerRecipient === undefined ? (
+                '-'
+              ) : (
+                <RevenuePerRecipientFigure figure={record.revenuePerRecipient} />
+              ),
           },
           {
             accessor: SiteAutomationsSort.CREATED_AT,

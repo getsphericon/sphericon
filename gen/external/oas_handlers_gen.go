@@ -2821,10 +2821,11 @@ func (s *Server) handleAutomationsPublishRequest(args [1]string, argsEscaped boo
 
 // handleAutomationsReportRequest handles Automations_report operation.
 //
-// Read the report: the engagement of the automation's emails over its whole history, and its results
-// over a period of Report days in the Workspace time zone (entered, completed, goal_reached, exited
-// and failed enrollments, their average duration and the revenue credited), each with the period just
-// before it. Needs the automations:read scope.
+// Read the report: the engagement of the automation's emails over its whole history, the orders and
+// revenue credited to it and its Revenue per recipient, and its results over a period of Report days
+// in the Workspace time zone (entered, completed, goal_reached, exited and failed enrollments, their
+// average duration and the revenue credited), each with the period just before it. Needs the
+// automations:read scope.
 //
 // GET /automations/{id}/report
 func (s *Server) handleAutomationsReportRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

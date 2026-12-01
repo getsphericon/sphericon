@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
 import { LinkClickTable } from '../../components/LinkClickTable.tsx'
 import { OutcomeLines } from '../../components/OutcomeCounts.tsx'
+import { RevenuePerRecipientCard } from '../../components/RevenuePerRecipientFigure.tsx'
 import { StatCard } from '../../components/StatCard.tsx'
 import { TableActions } from '../../components/TableActions.tsx'
 import { siteAutomationReportsGetOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
@@ -331,6 +332,7 @@ function Engagement({ report }: { report: AutomationReport }) {
             <StatCard label={t(($) => $.messageRevenue.revenue)} value={revenue} />
           </>
         )}
+        <RevenuePerRecipientCard figure={report.revenuePerRecipient} />
       </SimpleGrid>
       <LinkClickTable links={report.links} />
     </Stack>

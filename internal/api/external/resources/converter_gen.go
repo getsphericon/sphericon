@@ -375,6 +375,7 @@ func (c *ConverterImpl) AutomationReportToResource(source automations.Report) ex
 	externalapiAutomationReport.Complained = count(source.Complained)
 	externalapiAutomationReport.Captured = count(source.Captured)
 	externalapiAutomationReport.Revenue = c.MessageRevenueToResource(source.Revenue)
+	externalapiAutomationReport.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
 	if source.Links != nil {
 		externalapiAutomationReport.Links = make([]external.LinkClicks, len(source.Links))
 		for i := 0; i < len(source.Links); i++ {

@@ -1,17 +1,22 @@
 package testhelper
 
 import (
+	"context"
 	"net/http"
 	"net/http/httptest"
 	"regexp"
 	"testing"
+	"time"
 
 	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
 	"github.com/getsphericon/sphericon/internal/jobs"
 )
@@ -44,6 +49,32 @@ func (env *TestEnv) FollowTextLink(t *testing.T, phone string) {
 // does, with its properties as raw JSON, and works it into its Order.
 func (env *TestEnv) ShopOrder(t *testing.T, workspaceID int64, phone, action string, properties map[string]string) {
 	t.Helper()
+	env.shopEvent(t, workspaceID, phone, action, properties)
+	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+}
+
+// ShopEvent sends an Event of the person at phone to the Workspace through /api, as a shop does, and
+// works the Automations it starts, so the messages of their first Steps go out.
+func (env *TestEnv) ShopEvent(t *testing.T, workspaceID int64, phone, action string) {
+	t.Helper()
+	env.shopEvent(t, workspaceID, phone, action, nil)
+	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
+	env.RunQueuedSteps(t, env.unfencedSteps())
+}
+
+// unfencedSteps is the Step execution over the Instance's Outbound send, without the fence a send
+// takes on a pool connection of its own: the test's database is one transaction on one connection.
+func (env *TestEnv) unfencedSteps() *automations.StepExecution {
+	unfenced := func(ctx context.Context, _ *ent.Scoped, _ int64, effect func(context.Context) error) error {
+		return effect(ctx)
+	}
+	return automations.NewStepExecution(env.Bus, env.OutboundModule(), Module[*contacts.Module](env), unfenced, env.Cipher, nil, time.Now)
+}
+
+// shopEvent sends an Event of the person at phone to the Workspace through /api, with its properties
+// as raw JSON.
+func (env *TestEnv) shopEvent(t *testing.T, workspaceID int64, phone, action string, properties map[string]string) {
+	t.Helper()
 	raw := make(externalapi.JsonObject, len(properties))
 	for k, v := range properties {
 		raw[k] = jx.Raw(v)
@@ -56,5 +87,4 @@ func (env *TestEnv) ShopOrder(t *testing.T, workspaceID int64, phone, action str
 		Properties: externalapi.NewOptNilJsonObject(raw),
 	}}})
 	require.NoError(t, err)
-	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 }

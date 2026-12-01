@@ -513,6 +513,7 @@ func (c *ConverterImpl) AutomationReportToResource(source automations.Report) si
 	siteapiAutomationReport.Complained = count(source.Complained)
 	siteapiAutomationReport.Captured = count(source.Captured)
 	siteapiAutomationReport.Revenue = c.MessageRevenueToResource(source.Revenue)
+	siteapiAutomationReport.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
 	siteapiAutomationReport.Links = c.LinkClicksToResource(source.Links)
 	siteapiAutomationReport.Results = c.AutomationResultsToResource(source.Results)
 	if source.Steps != nil {
@@ -609,6 +610,7 @@ func (c *ConverterImpl) AutomationToResource(source *ent.Automation) (site.SiteA
 		siteapiSiteAutomationResource.Draft = siteapiNilAutomationVersion2
 		siteapiSiteAutomationResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
 		// siteapiSiteAutomationResource.Revenue: ignore
+		// siteapiSiteAutomationResource.RevenuePerRecipient: ignore
 		// siteapiSiteAutomationResource.Warnings: ignore
 		siteapiSiteAutomationResource.Revision = revision((*source).Revision)
 		siteapiSiteAutomationResource.CreatedAt = timestamp((*source).CreatedAt)
@@ -690,6 +692,7 @@ func (c *ConverterImpl) AutomationWithRevenueToResource(source automations.WithR
 	}
 	siteapiSiteAutomationResource.ArchivedAt = nilTimestamp(pTimeTime)
 	siteapiSiteAutomationResource.Revenue = optMessageRevenue(c, source.Revenue)
+	siteapiSiteAutomationResource.RevenuePerRecipient = optRevenuePerRecipient(c, source.RevenuePerRecipient)
 	// siteapiSiteAutomationResource.Warnings: ignore
 	var pInt642 *int64
 	if source.Automation != nil {

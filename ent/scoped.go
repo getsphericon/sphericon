@@ -7519,6 +7519,42 @@ func (x *AutomationFigureScopedCreate) SetNillableCaptured(v *int) *AutomationFi
 
 const RoleOf_AutomationFigureScopedCreate_SetNillableCaptured = RoleStep
 
+// SetUntracked sets the "untracked" field.
+func (x *AutomationFigureScopedCreate) SetUntracked(v int) *AutomationFigureScopedCreate {
+	x.set = append(x.set, func(b *AutomationFigureCreate) { b.SetUntracked(v) })
+	return x
+}
+
+const RoleOf_AutomationFigureScopedCreate_SetUntracked = RoleStep
+
+// SetNillableUntracked sets the "untracked" field if the given value is not nil.
+func (x *AutomationFigureScopedCreate) SetNillableUntracked(v *int) *AutomationFigureScopedCreate {
+	if v != nil {
+		x.SetUntracked(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationFigureScopedCreate_SetNillableUntracked = RoleStep
+
+// SetLastTrackedSentAt sets the "last_tracked_sent_at" field.
+func (x *AutomationFigureScopedCreate) SetLastTrackedSentAt(v time.Time) *AutomationFigureScopedCreate {
+	x.set = append(x.set, func(b *AutomationFigureCreate) { b.SetLastTrackedSentAt(v) })
+	return x
+}
+
+const RoleOf_AutomationFigureScopedCreate_SetLastTrackedSentAt = RoleStep
+
+// SetNillableLastTrackedSentAt sets the "last_tracked_sent_at" field if the given value is not nil.
+func (x *AutomationFigureScopedCreate) SetNillableLastTrackedSentAt(v *time.Time) *AutomationFigureScopedCreate {
+	if v != nil {
+		x.SetLastTrackedSentAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationFigureScopedCreate_SetNillableLastTrackedSentAt = RoleStep
+
 // SetAutomation sets the "automation" edge to the Automation entity.
 func (x *AutomationFigureScopedCreate) SetAutomation(v *Automation) *AutomationFigureScopedCreate {
 	x.set = append(x.set, func(b *AutomationFigureCreate) { b.SetAutomation(v) })
@@ -8047,6 +8083,54 @@ func (u *AutomationFigureScopedUpsert) UpdateCaptured() *AutomationFigureScopedU
 }
 
 const RoleOf_AutomationFigureScopedUpsert_UpdateCaptured = RoleStep
+
+// SetUntracked sets the "untracked" field.
+func (u *AutomationFigureScopedUpsert) SetUntracked(v int) *AutomationFigureScopedUpsert {
+	u.u.Set(automationfigure.FieldUntracked, v)
+	return u
+}
+
+const RoleOf_AutomationFigureScopedUpsert_SetUntracked = RoleStep
+
+// AddUntracked adds v to the "untracked" field.
+func (u *AutomationFigureScopedUpsert) AddUntracked(v int) *AutomationFigureScopedUpsert {
+	u.u.Add(automationfigure.FieldUntracked, v)
+	return u
+}
+
+const RoleOf_AutomationFigureScopedUpsert_AddUntracked = RoleStep
+
+// UpdateUntracked sets the "untracked" field to the value that was provided on create.
+func (u *AutomationFigureScopedUpsert) UpdateUntracked() *AutomationFigureScopedUpsert {
+	u.u.SetExcluded(automationfigure.FieldUntracked)
+	return u
+}
+
+const RoleOf_AutomationFigureScopedUpsert_UpdateUntracked = RoleStep
+
+// SetLastTrackedSentAt sets the "last_tracked_sent_at" field.
+func (u *AutomationFigureScopedUpsert) SetLastTrackedSentAt(v time.Time) *AutomationFigureScopedUpsert {
+	u.u.Set(automationfigure.FieldLastTrackedSentAt, v)
+	return u
+}
+
+const RoleOf_AutomationFigureScopedUpsert_SetLastTrackedSentAt = RoleStep
+
+// UpdateLastTrackedSentAt sets the "last_tracked_sent_at" field to the value that was provided on create.
+func (u *AutomationFigureScopedUpsert) UpdateLastTrackedSentAt() *AutomationFigureScopedUpsert {
+	u.u.SetExcluded(automationfigure.FieldLastTrackedSentAt)
+	return u
+}
+
+const RoleOf_AutomationFigureScopedUpsert_UpdateLastTrackedSentAt = RoleStep
+
+// ClearLastTrackedSentAt clears the value of the "last_tracked_sent_at" field.
+func (u *AutomationFigureScopedUpsert) ClearLastTrackedSentAt() *AutomationFigureScopedUpsert {
+	u.u.SetNull(automationfigure.FieldLastTrackedSentAt)
+	return u
+}
+
+const RoleOf_AutomationFigureScopedUpsert_ClearLastTrackedSentAt = RoleStep
 
 // AutomationFigureScopedUpsertOne is the "upsert" of one AutomationFigure: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
@@ -8654,6 +8738,58 @@ func (x *AutomationFigureScopedUpdateOne) AddCaptured(v int) *AutomationFigureSc
 
 const RoleOf_AutomationFigureScopedUpdateOne_AddCaptured = RoleStep
 
+// SetUntracked sets the "untracked" field.
+func (x *AutomationFigureScopedUpdateOne) SetUntracked(v int) *AutomationFigureScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationFigureUpdateOne) { b.SetUntracked(v) })
+	return x
+}
+
+const RoleOf_AutomationFigureScopedUpdateOne_SetUntracked = RoleStep
+
+// SetNillableUntracked sets the "untracked" field if the given value is not nil.
+func (x *AutomationFigureScopedUpdateOne) SetNillableUntracked(v *int) *AutomationFigureScopedUpdateOne {
+	if v != nil {
+		x.SetUntracked(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationFigureScopedUpdateOne_SetNillableUntracked = RoleStep
+
+// AddUntracked adds value to the "untracked" field.
+func (x *AutomationFigureScopedUpdateOne) AddUntracked(v int) *AutomationFigureScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationFigureUpdateOne) { b.AddUntracked(v) })
+	return x
+}
+
+const RoleOf_AutomationFigureScopedUpdateOne_AddUntracked = RoleStep
+
+// SetLastTrackedSentAt sets the "last_tracked_sent_at" field.
+func (x *AutomationFigureScopedUpdateOne) SetLastTrackedSentAt(v time.Time) *AutomationFigureScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationFigureUpdateOne) { b.SetLastTrackedSentAt(v) })
+	return x
+}
+
+const RoleOf_AutomationFigureScopedUpdateOne_SetLastTrackedSentAt = RoleStep
+
+// SetNillableLastTrackedSentAt sets the "last_tracked_sent_at" field if the given value is not nil.
+func (x *AutomationFigureScopedUpdateOne) SetNillableLastTrackedSentAt(v *time.Time) *AutomationFigureScopedUpdateOne {
+	if v != nil {
+		x.SetLastTrackedSentAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationFigureScopedUpdateOne_SetNillableLastTrackedSentAt = RoleStep
+
+// ClearLastTrackedSentAt clears the value of the "last_tracked_sent_at" field.
+func (x *AutomationFigureScopedUpdateOne) ClearLastTrackedSentAt() *AutomationFigureScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationFigureUpdateOne) { b.ClearLastTrackedSentAt() })
+	return x
+}
+
+const RoleOf_AutomationFigureScopedUpdateOne_ClearLastTrackedSentAt = RoleStep
+
 // Save verifies the references against the Workspace, then updates the AutomationFigure.
 func (x *AutomationFigureScopedUpdateOne) Save(ctx context.Context) (*AutomationFigure, error) {
 	return x.save(ctx, "update", skipUnchanged)
@@ -9160,6 +9296,58 @@ func (x *AutomationFigureScopedUpdate) AddCaptured(v int) *AutomationFigureScope
 }
 
 const RoleOf_AutomationFigureScopedUpdate_AddCaptured = RoleStep
+
+// SetUntracked sets the "untracked" field.
+func (x *AutomationFigureScopedUpdate) SetUntracked(v int) *AutomationFigureScopedUpdate {
+	x.set = append(x.set, func(b *AutomationFigureUpdate) { b.SetUntracked(v) })
+	return x
+}
+
+const RoleOf_AutomationFigureScopedUpdate_SetUntracked = RoleStep
+
+// SetNillableUntracked sets the "untracked" field if the given value is not nil.
+func (x *AutomationFigureScopedUpdate) SetNillableUntracked(v *int) *AutomationFigureScopedUpdate {
+	if v != nil {
+		x.SetUntracked(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationFigureScopedUpdate_SetNillableUntracked = RoleStep
+
+// AddUntracked adds value to the "untracked" field.
+func (x *AutomationFigureScopedUpdate) AddUntracked(v int) *AutomationFigureScopedUpdate {
+	x.set = append(x.set, func(b *AutomationFigureUpdate) { b.AddUntracked(v) })
+	return x
+}
+
+const RoleOf_AutomationFigureScopedUpdate_AddUntracked = RoleStep
+
+// SetLastTrackedSentAt sets the "last_tracked_sent_at" field.
+func (x *AutomationFigureScopedUpdate) SetLastTrackedSentAt(v time.Time) *AutomationFigureScopedUpdate {
+	x.set = append(x.set, func(b *AutomationFigureUpdate) { b.SetLastTrackedSentAt(v) })
+	return x
+}
+
+const RoleOf_AutomationFigureScopedUpdate_SetLastTrackedSentAt = RoleStep
+
+// SetNillableLastTrackedSentAt sets the "last_tracked_sent_at" field if the given value is not nil.
+func (x *AutomationFigureScopedUpdate) SetNillableLastTrackedSentAt(v *time.Time) *AutomationFigureScopedUpdate {
+	if v != nil {
+		x.SetLastTrackedSentAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationFigureScopedUpdate_SetNillableLastTrackedSentAt = RoleStep
+
+// ClearLastTrackedSentAt clears the value of the "last_tracked_sent_at" field.
+func (x *AutomationFigureScopedUpdate) ClearLastTrackedSentAt() *AutomationFigureScopedUpdate {
+	x.set = append(x.set, func(b *AutomationFigureUpdate) { b.ClearLastTrackedSentAt() })
+	return x
+}
+
+const RoleOf_AutomationFigureScopedUpdate_ClearLastTrackedSentAt = RoleStep
 
 // build makes the ent update on the client of s and verifies the references it sets.
 func (x *AutomationFigureScopedUpdate) build(ctx context.Context, s *Scoped) (*AutomationFigureUpdate, error) {

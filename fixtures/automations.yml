@@ -892,6 +892,24 @@
   workspace_id: 96
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Lacuna: texts a Contact a link to the cart when the shop reports one left (cart_abandoned), and
+# the same with link tracking off.
+- id: 7742 # fixture: AutomationLacunaSmsCart
+  revision: 1
+  name: Text the cart
+  status: active
+  live_version_id: 7742
+  workspace_id: 96
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 7743 # fixture: AutomationLacunaSmsCartUntracked
+  revision: 1
+  name: Text the cart untracked
+  status: active
+  live_version_id: 7743
+  workspace_id: 96
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 
 # Halcyon (workspace 99): one Automation on each Event a write through a Connection publishes, each
 # parking its Contact on a wait, and a course whose exit and goal Events end Ida's Enrollment.

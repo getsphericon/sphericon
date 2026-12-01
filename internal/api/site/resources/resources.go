@@ -188,6 +188,7 @@ import (
 // goverter:extend optEmail
 // goverter:extend optEditorDocument
 // goverter:extend optMessageRevenue
+// goverter:extend optRevenuePerRecipient
 // goverter:extend nilAttentionSubject
 // goverter:extend nilAbuseWarning
 // goverter:extend optTrackingReason
@@ -482,10 +483,12 @@ type Converter interface {
 	// The revenue is summed from Order Movements, which the mapper cannot see: an Automation the
 	// automations module read with its revenue maps through AutomationWithRevenueToResource.
 	// goverter:ignore Revenue
+	// goverter:ignore RevenuePerRecipient
 	// The lint of the email steps reads the Brand kit: a handler attaches what automations.Views linted.
 	// goverter:ignore Warnings
 	AutomationToResource(source *ent.Automation) (siteapi.SiteAutomationResource, error)
-	// An Automation with the revenue the automations module read for it (ADR 0064).
+	// An Automation with the revenue and the Revenue per recipient the automations module read for it
+	// (ADR 0064, ADR 0191).
 	// goverter:autoMap Automation
 	// goverter:ignore Warnings
 	// goverter:map Automation.Edges.LiveVersion Live | automationVersionOrNull
@@ -2014,6 +2017,12 @@ func nilAbuseWarning(c Converter, v *abusewarning.Warning) siteapi.NilAbuseWarni
 // optMessageRevenue is the revenue of a message, present wherever the module read it.
 func optMessageRevenue(c Converter, r orders.Revenue) siteapi.OptMessageRevenue {
 	return siteapi.NewOptMessageRevenue(c.MessageRevenueToResource(r))
+}
+
+// optRevenuePerRecipient is the Revenue per recipient of a set of messages, present wherever the
+// module read it.
+func optRevenuePerRecipient(c Converter, r orders.PerRecipient) siteapi.OptRevenuePerRecipient {
+	return siteapi.NewOptRevenuePerRecipient(c.RevenuePerRecipientToResource(r))
 }
 
 func windowHours(d time.Duration) int32 { return narrow.Int32(d / time.Hour) }

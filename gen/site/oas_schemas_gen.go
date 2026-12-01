@@ -2838,6 +2838,10 @@ type AutomationReport struct {
 	Captured int32 `json:"captured"`
 	// Orders credited to the automation and their net revenue, over its whole history (ADR 0064).
 	Revenue MessageRevenue `json:"revenue"`
+	// The automation's attributed revenue over its tracked messages on every channel, over its whole
+	// history and its pruned messages included (ADR 0191); untracked messages excluded, not revenue per
+	// Contact.
+	RevenuePerRecipient RevenuePerRecipient `json:"revenuePerRecipient"`
 	// One entry per clicked link, most clicked first.
 	Links []LinkClicks `json:"links"`
 	// What the automation's enrollments did over the chosen period and the period before it.
@@ -2895,6 +2899,11 @@ func (s *AutomationReport) GetCaptured() int32 {
 // GetRevenue returns the value of Revenue.
 func (s *AutomationReport) GetRevenue() MessageRevenue {
 	return s.Revenue
+}
+
+// GetRevenuePerRecipient returns the value of RevenuePerRecipient.
+func (s *AutomationReport) GetRevenuePerRecipient() RevenuePerRecipient {
+	return s.RevenuePerRecipient
 }
 
 // GetLinks returns the value of Links.
@@ -2960,6 +2969,11 @@ func (s *AutomationReport) SetCaptured(val int32) {
 // SetRevenue sets the value of Revenue.
 func (s *AutomationReport) SetRevenue(val MessageRevenue) {
 	s.Revenue = val
+}
+
+// SetRevenuePerRecipient sets the value of RevenuePerRecipient.
+func (s *AutomationReport) SetRevenuePerRecipient(val RevenuePerRecipient) {
+	s.RevenuePerRecipient = val
 }
 
 // SetLinks sets the value of Links.
@@ -25616,6 +25630,52 @@ func (o OptProblemDetailsFields) Or(d ProblemDetailsFields) ProblemDetailsFields
 	return d
 }
 
+// NewOptRevenuePerRecipient returns new OptRevenuePerRecipient with value set to v.
+func NewOptRevenuePerRecipient(v RevenuePerRecipient) OptRevenuePerRecipient {
+	return OptRevenuePerRecipient{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptRevenuePerRecipient is optional RevenuePerRecipient.
+type OptRevenuePerRecipient struct {
+	Value RevenuePerRecipient
+	Set   bool
+}
+
+// IsSet returns true if OptRevenuePerRecipient was set.
+func (o OptRevenuePerRecipient) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptRevenuePerRecipient) Reset() {
+	var v RevenuePerRecipient
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptRevenuePerRecipient) SetTo(v RevenuePerRecipient) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptRevenuePerRecipient) Get() (v RevenuePerRecipient, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptRevenuePerRecipient) Or(d RevenuePerRecipient) RevenuePerRecipient {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptRuleConditionInput returns new OptRuleConditionInput with value set to v.
 func NewOptRuleConditionInput(v RuleConditionInput) OptRuleConditionInput {
 	return OptRuleConditionInput{
@@ -36024,6 +36084,10 @@ type SiteAutomationResource struct {
 	// Orders credited to the automation and their net revenue (ADR 0064); set on the list and on the
 	// single read, absent on the responses of a change.
 	Revenue OptMessageRevenue `json:"revenue"`
+	// The automation's attributed revenue over its tracked messages over its whole history (ADR 0191),
+	// untracked messages excluded, not revenue per Contact; set on the list and on the single read, absent
+	// on the responses of a change.
+	RevenuePerRecipient OptRevenuePerRecipient `json:"revenuePerRecipient"`
 	// Warnings of the lint over each email step of the draft, else the live version (ADR 0040): the steps
 	// that have any, in no particular order. Set on the single read and on the response of a save; they
 	// never block a save or Publish.
@@ -36069,6 +36133,11 @@ func (s *SiteAutomationResource) GetArchivedAt() NilTimestamp {
 // GetRevenue returns the value of Revenue.
 func (s *SiteAutomationResource) GetRevenue() OptMessageRevenue {
 	return s.Revenue
+}
+
+// GetRevenuePerRecipient returns the value of RevenuePerRecipient.
+func (s *SiteAutomationResource) GetRevenuePerRecipient() OptRevenuePerRecipient {
+	return s.RevenuePerRecipient
 }
 
 // GetWarnings returns the value of Warnings.
@@ -36124,6 +36193,11 @@ func (s *SiteAutomationResource) SetArchivedAt(val NilTimestamp) {
 // SetRevenue sets the value of Revenue.
 func (s *SiteAutomationResource) SetRevenue(val OptMessageRevenue) {
 	s.Revenue = val
+}
+
+// SetRevenuePerRecipient sets the value of RevenuePerRecipient.
+func (s *SiteAutomationResource) SetRevenuePerRecipient(val OptRevenuePerRecipient) {
+	s.RevenuePerRecipient = val
 }
 
 // SetWarnings sets the value of Warnings.

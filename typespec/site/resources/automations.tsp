@@ -33,6 +33,11 @@ model SiteAutomationResource {
    * the single read, absent on the responses of a change */
   revenue?: MessageRevenue;
 
+  /** The automation's attributed revenue over its tracked messages over its whole history (ADR
+   * 0191), untracked messages excluded, not revenue per Contact; set on the list and on the single
+   * read, absent on the responses of a change */
+  revenuePerRecipient?: RevenuePerRecipient;
+
   /**
    * Warnings of the lint over each email step of the draft, else the live version (ADR 0040): the
    * steps that have any, in no particular order. Set on the single read and on the response of a

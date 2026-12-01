@@ -25,6 +25,7 @@ import {
   NO_AUTOMATION_REPORT,
   NO_DRAFT_REVIEW,
   NO_AUTOMATION_RESULTS,
+  NO_REVENUE_PER_RECIPIENT,
   page,
   stepId,
   testId,
@@ -81,6 +82,7 @@ test('shows the automation and the contacts enrolled in it', async () => {
         complained: 0,
         captured: 0,
         revenue: { reportingCurrency: 'USD', orders: 0, amount: 0 },
+        revenuePerRecipient: NO_REVENUE_PER_RECIPIENT,
         links: [],
         steps: [],
         versionSteps: [],
@@ -164,6 +166,7 @@ test('shows the opens, the clicks and the clicked links of the automation', asyn
         complained: 5,
         captured: 8,
         revenue: { reportingCurrency: 'USD', orders: 0, amount: 0 },
+        revenuePerRecipient: NO_REVENUE_PER_RECIPIENT,
         links: [
           { url: 'https://dest.test/a', clicks: 7 },
           { url: 'https://dest.test/b', clicks: 2 },
@@ -194,7 +197,7 @@ test('shows the opens, the clicks and the clicked links of the automation', asyn
   await expect.element(screen.getByText('https://dest.test/b')).toBeInTheDocument()
 })
 
-test('shows the orders and the net revenue credited to the automation', async () => {
+test('shows the orders, the net revenue and the revenue per recipient credited to the automation', async () => {
   worker.use(
     handleSiteAutomationsGet({
       body: {
@@ -228,6 +231,13 @@ test('shows the orders and the net revenue credited to the automation', async ()
         complained: 0,
         captured: 0,
         revenue: { reportingCurrency: 'USD', orders: 4, amount: 12000 },
+        revenuePerRecipient: {
+          reportingCurrency: 'USD',
+          amount: 12000,
+          trackedMessages: 32,
+          value: 375,
+          creditClosesAt: '2026-01-06T00:00:00Z',
+        },
         links: [],
         steps: [],
         versionSteps: [],
@@ -244,6 +254,8 @@ test('shows the orders and the net revenue credited to the automation', async ()
   await expect.element(screen.getByText('Orders', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('4', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('$120.00')).toBeInTheDocument()
+  await expect.element(screen.getByText('Revenue per recipient')).toBeInTheDocument()
+  await expect.element(screen.getByText('$3.75')).toBeInTheDocument()
 })
 
 // An active Automation with a draft above its live version (ADR 0065).
@@ -773,6 +785,7 @@ test('an archived automation is read-only: it offers no edit and no publish', as
         complained: 0,
         captured: 0,
         revenue: { reportingCurrency: 'USD', orders: 0, amount: 0 },
+        revenuePerRecipient: NO_REVENUE_PER_RECIPIENT,
         links: [],
         steps: [],
         versionSteps: [],

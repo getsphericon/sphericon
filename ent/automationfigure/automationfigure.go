@@ -58,6 +58,10 @@ const (
 	FieldComplained = "complained"
 	// FieldCaptured holds the string denoting the captured field in the database.
 	FieldCaptured = "captured"
+	// FieldUntracked holds the string denoting the untracked field in the database.
+	FieldUntracked = "untracked"
+	// FieldLastTrackedSentAt holds the string denoting the last_tracked_sent_at field in the database.
+	FieldLastTrackedSentAt = "last_tracked_sent_at"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// EdgeAutomation holds the string denoting the automation edge name in mutations.
@@ -114,6 +118,8 @@ var Columns = []string{
 	FieldBounced,
 	FieldComplained,
 	FieldCaptured,
+	FieldUntracked,
+	FieldLastTrackedSentAt,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -197,6 +203,10 @@ var (
 	DefaultCaptured int
 	// CapturedValidator is a validator for the "captured" field. It is called by the builders before save.
 	CapturedValidator func(int) error
+	// DefaultUntracked holds the default value on creation for the "untracked" field.
+	DefaultUntracked int
+	// UntrackedValidator is a validator for the "untracked" field. It is called by the builders before save.
+	UntrackedValidator func(int) error
 )
 
 // OrderOption defines the ordering options for the AutomationFigure queries.
@@ -315,6 +325,16 @@ func ByComplained(opts ...sql.OrderTermOption) OrderOption {
 // ByCaptured orders the results by the captured field.
 func ByCaptured(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldCaptured, opts...).ToFunc()
+}
+
+// ByUntracked orders the results by the untracked field.
+func ByUntracked(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldUntracked, opts...).ToFunc()
+}
+
+// ByLastTrackedSentAt orders the results by the last_tracked_sent_at field.
+func ByLastTrackedSentAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLastTrackedSentAt, opts...).ToFunc()
 }
 
 // ByWorkspaceField orders the results by workspace field.

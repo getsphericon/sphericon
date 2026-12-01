@@ -975,7 +975,7 @@
     "/automations/{id}/report": {
       "get": {
         "operationId": "Automations_report",
-        "description": "Read the report: the engagement of the automation's emails over its whole history, and its\nresults over a period of Report days in the Workspace time zone (entered, completed,\ngoal_reached, exited and failed enrollments, their average duration and the revenue credited),\neach with the period just before it. Needs the automations:read scope.",
+        "description": "Read the report: the engagement of the automation's emails over its whole history, the orders\nand revenue credited to it and its Revenue per recipient, and its results over a period of Report days in the Workspace time zone (entered, completed,\ngoal_reached, exited and failed enrollments, their average duration and the revenue credited),\neach with the period just before it. Needs the automations:read scope.",
         "parameters": [
           {
             "$ref": "#/components/parameters/AutomationResourceKey"
@@ -7094,6 +7094,7 @@
           "complained",
           "captured",
           "revenue",
+          "revenuePerRecipient",
           "links",
           "results",
           "steps",
@@ -7139,6 +7140,14 @@
               }
             ],
             "description": "Orders credited to the automation and their net revenue, over its whole history (ADR 0064)"
+          },
+          "revenuePerRecipient": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RevenuePerRecipient"
+              }
+            ],
+            "description": "The automation's attributed revenue over its tracked messages on every channel, over its whole history and its pruned messages included (ADR 0191); untracked messages excluded, not revenue per Contact"
           },
           "links": {
             "type": "array",

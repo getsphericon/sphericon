@@ -19,6 +19,7 @@ import {
   connectionAuthor,
   inAppAuthor,
   NO_DRAFT_REVIEW,
+  NO_REVENUE_PER_RECIPIENT,
   page,
   stepId,
   testId,
@@ -52,6 +53,13 @@ const WELCOME: SiteAutomationResource = {
   },
   draft: null,
   revenue: { reportingCurrency: 'USD', orders: 2, amount: 9900 },
+  revenuePerRecipient: {
+    reportingCurrency: 'USD',
+    amount: 9900,
+    trackedMessages: 4,
+    value: 2475,
+    creditClosesAt: '2026-01-06T00:00:00Z',
+  },
   createdAt: NOW,
   updatedAt: NOW,
 }
@@ -69,6 +77,7 @@ const NURTURE: SiteAutomationResource = {
     steps: { id: stepId(1), steps: [] },
   },
   revenue: { reportingCurrency: null, orders: 0, amount: 0 },
+  revenuePerRecipient: NO_REVENUE_PER_RECIPIENT,
 }
 
 const PAUSED: SiteAutomationResource = {
@@ -91,6 +100,19 @@ test('lists automations with their status: Draft until first published', async (
   await expect.element(table.getByText('Active', { exact: true })).toBeInTheDocument()
   await expect.element(table.getByText('Draft', { exact: true })).toBeInTheDocument()
   await expect.element(table.getByText('Inactive', { exact: true })).toBeInTheDocument()
+})
+
+test('shows the orders, the revenue and the revenue per recipient of each automation', async () => {
+  worker.use(handleSiteAutomationsList({ body: page([WELCOME, NURTURE]) }))
+
+  const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
+
+  const welcome = screen.getByRole('row', { name: /Welcome flow/ })
+  await expect.element(welcome.getByText('$99.00')).toBeInTheDocument()
+  await expect.element(welcome.getByText('$24.75')).toBeInTheDocument()
+  await expect.element(screen.getByText('Revenue per recipient')).toBeInTheDocument()
+  const nurture = screen.getByRole('row', { name: /Nurture flow/ })
+  await expect.element(nurture.getByText('-', { exact: true }).last()).toBeInTheDocument()
 })
 
 test('shows an error alert when the list fails to load', async () => {

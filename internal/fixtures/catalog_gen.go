@@ -401,6 +401,18 @@ const (
 	AutomationLacunaOnSmsUndeliveredName = "On text undelivered"
 	// AutomationLacunaOnSmsUndeliveredVersionID is from fixtures/automation_versions.
 	AutomationLacunaOnSmsUndeliveredVersionID = 7740
+	// AutomationLacunaSmsCartID is from fixtures/automations.
+	AutomationLacunaSmsCartID = 7742
+	// AutomationLacunaSmsCartName is from fixtures/automations.
+	AutomationLacunaSmsCartName = "Text the cart"
+	// AutomationLacunaSmsCartUntrackedID is from fixtures/automations.
+	AutomationLacunaSmsCartUntrackedID = 7743
+	// AutomationLacunaSmsCartUntrackedName is from fixtures/automations.
+	AutomationLacunaSmsCartUntrackedName = "Text the cart untracked"
+	// AutomationLacunaSmsCartUntrackedVersionID is from fixtures/automation_versions.
+	AutomationLacunaSmsCartUntrackedVersionID = 7743
+	// AutomationLacunaSmsCartVersionID is from fixtures/automation_versions.
+	AutomationLacunaSmsCartVersionID = 7742
 	// AutomationMeridianArchivedDraftVersionID is from fixtures/automation_versions.
 	AutomationMeridianArchivedDraftVersionID = 7409
 	// AutomationMeridianArchivedID is from fixtures/automations.

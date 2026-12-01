@@ -167,6 +167,16 @@ func Captured(v int) predicate.AutomationFigure {
 	return predicate.AutomationFigure(sql.FieldEQ(FieldCaptured, v))
 }
 
+// Untracked applies equality check predicate on the "untracked" field. It's identical to UntrackedEQ.
+func Untracked(v int) predicate.AutomationFigure {
+	return predicate.AutomationFigure(sql.FieldEQ(FieldUntracked, v))
+}
+
+// LastTrackedSentAt applies equality check predicate on the "last_tracked_sent_at" field. It's identical to LastTrackedSentAtEQ.
+func LastTrackedSentAt(v time.Time) predicate.AutomationFigure {
+	return predicate.AutomationFigure(sql.FieldEQ(FieldLastTrackedSentAt, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.AutomationFigure {
 	return predicate.AutomationFigure(sql.FieldEQ(FieldCreatedAt, v))
@@ -1029,6 +1039,96 @@ func CapturedLT(v int) predicate.AutomationFigure {
 // CapturedLTE applies the LTE predicate on the "captured" field.
 func CapturedLTE(v int) predicate.AutomationFigure {
 	return predicate.AutomationFigure(sql.FieldLTE(FieldCaptured, v))
+}
+
+// UntrackedEQ applies the EQ predicate on the "untracked" field.
+func UntrackedEQ(v int) predicate.AutomationFigure {
+	return predicate.AutomationFigure(sql.FieldEQ(FieldUntracked, v))
+}
+
+// UntrackedNEQ applies the NEQ predicate on the "untracked" field.
+func UntrackedNEQ(v int) predicate.AutomationFigure {
+	return predicate.AutomationFigure(sql.FieldNEQ(FieldUntracked, v))
+}
+
+// UntrackedIn applies the In predicate on the "untracked" field.
+func UntrackedIn(vs ...int) predicate.AutomationFigure {
+	return predicate.AutomationFigure(sql.FieldIn(FieldUntracked, vs...))
+}
+
+// UntrackedNotIn applies the NotIn predicate on the "untracked" field.
+func UntrackedNotIn(vs ...int) predicate.AutomationFigure {
+	return predicate.AutomationFigure(sql.FieldNotIn(FieldUntracked, vs...))
+}
+
+// UntrackedGT applies the GT predicate on the "untracked" field.
+func UntrackedGT(v int) predicate.AutomationFigure {
+	return predicate.AutomationFigure(sql.FieldGT(FieldUntracked, v))
+}
+
+// UntrackedGTE applies the GTE predicate on the "untracked" field.
+func UntrackedGTE(v int) predicate.AutomationFigure {
+	return predicate.AutomationFigure(sql.FieldGTE(FieldUntracked, v))
+}
+
+// UntrackedLT applies the LT predicate on the "untracked" field.
+func UntrackedLT(v int) predicate.AutomationFigure {
+	return predicate.AutomationFigure(sql.FieldLT(FieldUntracked, v))
+}
+
+// UntrackedLTE applies the LTE predicate on the "untracked" field.
+func UntrackedLTE(v int) predicate.AutomationFigure {
+	return predicate.AutomationFigure(sql.FieldLTE(FieldUntracked, v))
+}
+
+// LastTrackedSentAtEQ applies the EQ predicate on the "last_tracked_sent_at" field.
+func LastTrackedSentAtEQ(v time.Time) predicate.AutomationFigure {
+	return predicate.AutomationFigure(sql.FieldEQ(FieldLastTrackedSentAt, v))
+}
+
+// LastTrackedSentAtNEQ applies the NEQ predicate on the "last_tracked_sent_at" field.
+func LastTrackedSentAtNEQ(v time.Time) predicate.AutomationFigure {
+	return predicate.AutomationFigure(sql.FieldNEQ(FieldLastTrackedSentAt, v))
+}
+
+// LastTrackedSentAtIn applies the In predicate on the "last_tracked_sent_at" field.
+func LastTrackedSentAtIn(vs ...time.Time) predicate.AutomationFigure {
+	return predicate.AutomationFigure(sql.FieldIn(FieldLastTrackedSentAt, vs...))
+}
+
+// LastTrackedSentAtNotIn applies the NotIn predicate on the "last_tracked_sent_at" field.
+func LastTrackedSentAtNotIn(vs ...time.Time) predicate.AutomationFigure {
+	return predicate.AutomationFigure(sql.FieldNotIn(FieldLastTrackedSentAt, vs...))
+}
+
+// LastTrackedSentAtGT applies the GT predicate on the "last_tracked_sent_at" field.
+func LastTrackedSentAtGT(v time.Time) predicate.AutomationFigure {
+	return predicate.AutomationFigure(sql.FieldGT(FieldLastTrackedSentAt, v))
+}
+
+// LastTrackedSentAtGTE applies the GTE predicate on the "last_tracked_sent_at" field.
+func LastTrackedSentAtGTE(v time.Time) predicate.AutomationFigure {
+	return predicate.AutomationFigure(sql.FieldGTE(FieldLastTrackedSentAt, v))
+}
+
+// LastTrackedSentAtLT applies the LT predicate on the "last_tracked_sent_at" field.
+func LastTrackedSentAtLT(v time.Time) predicate.AutomationFigure {
+	return predicate.AutomationFigure(sql.FieldLT(FieldLastTrackedSentAt, v))
+}
+
+// LastTrackedSentAtLTE applies the LTE predicate on the "last_tracked_sent_at" field.
+func LastTrackedSentAtLTE(v time.Time) predicate.AutomationFigure {
+	return predicate.AutomationFigure(sql.FieldLTE(FieldLastTrackedSentAt, v))
+}
+
+// LastTrackedSentAtIsNil applies the IsNil predicate on the "last_tracked_sent_at" field.
+func LastTrackedSentAtIsNil() predicate.AutomationFigure {
+	return predicate.AutomationFigure(sql.FieldIsNull(FieldLastTrackedSentAt))
+}
+
+// LastTrackedSentAtNotNil applies the NotNil predicate on the "last_tracked_sent_at" field.
+func LastTrackedSentAtNotNil() predicate.AutomationFigure {
+	return predicate.AutomationFigure(sql.FieldNotNull(FieldLastTrackedSentAt))
 }
 
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.

@@ -397,6 +397,12 @@ func init() {
 	automationfigure.DefaultCaptured = automationfigureDescCaptured.Default.(int)
 	// automationfigure.CapturedValidator is a validator for the "captured" field. It is called by the builders before save.
 	automationfigure.CapturedValidator = automationfigureDescCaptured.Validators[0].(func(int) error)
+	// automationfigureDescUntracked is the schema descriptor for untracked field.
+	automationfigureDescUntracked := automationfigureFields[20].Descriptor()
+	// automationfigure.DefaultUntracked holds the default value on creation for the untracked field.
+	automationfigure.DefaultUntracked = automationfigureDescUntracked.Default.(int)
+	// automationfigure.UntrackedValidator is a validator for the "untracked" field. It is called by the builders before save.
+	automationfigure.UntrackedValidator = automationfigureDescUntracked.Validators[0].(func(int) error)
 	automationoccurrencecursorMixin := schema.AutomationOccurrenceCursor{}.Mixin()
 	automationoccurrencecursorMixinFields0 := automationoccurrencecursorMixin[0].Fields()
 	_ = automationoccurrencecursorMixinFields0

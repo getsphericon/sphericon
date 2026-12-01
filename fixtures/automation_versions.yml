@@ -905,6 +905,22 @@
   workspace_id: 96
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 7742 # fixture: AutomationLacunaSmsCartVersion
+  automation_id: 7742
+  trigger_action: cart_abandoned
+  version: 1
+  steps: '{"id":"7742a000-0000-4000-8000-000000000000","steps":[{"id":"7742a000-0000-4000-8000-000000000001","type":"sms","integrationId":7740,"text":"Your cart: https://shop.test/cart"}]}'
+  workspace_id: 96
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 7743 # fixture: AutomationLacunaSmsCartUntrackedVersion
+  automation_id: 7743
+  trigger_action: cart_abandoned_untracked
+  version: 1
+  steps: '{"id":"7743a000-0000-4000-8000-000000000000","steps":[{"id":"7743a000-0000-4000-8000-000000000001","type":"sms","integrationId":7740,"text":"Your cart: https://shop.test/cart","linkTracking":false}]}'
+  workspace_id: 96
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 
 # Halcyon (workspace 99): the versions of its Automations, one wait step each.
 - id: 9900 # fixture: AutomationHalcyonOnSignalVersion
