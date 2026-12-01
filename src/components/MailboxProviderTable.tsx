@@ -3,15 +3,21 @@ import { useTranslation } from 'react-i18next'
 
 import type { MailboxProviderFigures, RateTriple } from '../generated/site/types.gen.ts'
 import { useFormat } from '../hooks/useFormat.ts'
-import type { FieldColumn } from '../utils/tableColumns.ts'
 import { DataTable } from './DataTable.tsx'
 import { RateCell } from './RateCell.tsx'
 
 // A row's rate over its counts, aligned with its column's numbers. The rows have no floor (ADR
 // 0185): a rate is undefined only where nothing was counted.
 function ProviderRate({ rate }: { rate: RateTriple }) {
-  const { formatRate } = useFormat()
-  return <RateCell counts={rate} rate={formatRate(rate.rate)} align="flex-end" />
+  const { formatNumber, formatRate } = useFormat()
+  return (
+    <RateCell
+      counts={rate}
+      formatNumber={formatNumber}
+      rate={formatRate(rate.rate)}
+      align="flex-end"
+    />
+  )
 }
 
 // MailboxProviderTable is the email messages split by the Mailbox provider of their recipient
@@ -28,7 +34,7 @@ export function MailboxProviderTable({
   inWindow?: boolean
 }) {
   const { t } = useTranslation()
-  const { formatRate } = useFormat()
+  const { formatNumber, formatRate } = useFormat()
   if (rows.every((row) => row.delivered.denominator === 0)) {
     return null
   }
@@ -61,7 +67,7 @@ export function MailboxProviderTable({
             accessor: 'sent',
             title: t(($) => $.mailboxProviders.columns.sent),
             textAlign: 'right',
-            render: (row) => row.delivered.denominator,
+            render: (row) => formatNumber(row.delivered.denominator),
           },
           {
             accessor: 'delivered',
@@ -85,7 +91,8 @@ export function MailboxProviderTable({
             accessor: 'complainedCount',
             title: t(($) => $.mailboxProviders.columns.complaints),
             textAlign: 'right',
-          } satisfies FieldColumn<MailboxProviderFigures>,
+            render: (row) => formatNumber(row.complainedCount),
+          },
           {
             accessor: 'complaintRate',
             title: t(($) => $.mailboxProviders.columns.complaintRate),
