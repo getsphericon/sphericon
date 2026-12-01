@@ -22,11 +22,12 @@ func New(ingest *callbackinterpretation.Module) http.Handler {
 	mux.HandleFunc(paths.HookEndpoint.Pattern(http.MethodPost), func(w http.ResponseWriter, r *http.Request) {
 		// Bounded to what the engine parses, so an oversized body is never held in memory.
 		body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, preset.MaxBodyBytes))
+		if _, tooBig := errors.AsType[*http.MaxBytesError](err); tooBig {
+			// Answered as on every surface, with the cap in its words.
+			problem.ErrorHandler(r.Context(), w, r, err)
+			return
+		}
 		if err != nil {
-			if tooBig, ok := errors.AsType[*http.MaxBytesError](err); ok {
-				problem.WriteDetail(r.Context(), w, http.StatusRequestEntityTooLarge, tooBig.Error())
-				return
-			}
 			problem.WriteDetail(r.Context(), w, http.StatusBadRequest, "read body")
 			return
 		}
@@ -37,7 +38,7 @@ func New(ingest *callbackinterpretation.Module) http.Handler {
 		case err == nil:
 			w.WriteHeader(http.StatusOK)
 		case errors.Is(err, callbackinterpretation.ErrNoHook):
-			http.NotFound(w, r)
+			problem.WriteDetail(r.Context(), w, http.StatusNotFound, "no such hook")
 		case errors.Is(err, preset.ErrUnauthentic):
 			problem.WriteDetail(r.Context(), w, http.StatusForbidden, "the request is not authentic")
 		case errors.Is(err, preset.ErrUnavailable):

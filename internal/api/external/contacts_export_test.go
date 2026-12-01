@@ -227,7 +227,7 @@ func TestExternalContactsExportNeedsTheExportScope(t *testing.T) {
 		ID: externalapi.NewOptEntityId(entityIDString(fixtures.ContactExportSubjectID)),
 	})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	assert.Equal(t, "the API token lacks the scope contacts:export", refused.Detail.Value)
+	assert.Equal(t, "the API token lacks a scope this operation needs: contacts:export", refused.Detail.Value)
 }
 
 func TestExternalContactsExportIsWorkspaceScoped(t *testing.T) {

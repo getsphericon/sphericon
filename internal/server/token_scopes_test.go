@@ -28,7 +28,7 @@ func TestATokenWithoutTheScopeOfItsOperationAnswers403(t *testing.T) {
 
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 	assert.Equal(t, http.StatusForbidden, got.status)
-	assert.JSONEq(t, `{"status":403,"title":"Forbidden","detail":"the API token lacks the scope contacts:write"}`, got.body)
+	assert.JSONEq(t, `{"status":403,"title":"Forbidden","detail":"the API token lacks a scope this operation needs: contacts:write"}`, got.body)
 	created := env.DB.Contact.Query().Where(contact.Email("scopeless@example.com")).ExistX(t.Context())
 	assert.False(t, created, "the refused call created nothing")
 }
@@ -44,7 +44,7 @@ func TestATokenWithoutEveryScopeOfItsOperationAnswers403NamingThem(t *testing.T)
 	})
 
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	assert.JSONEq(t, `{"status":403,"title":"Forbidden","detail":"the API token lacks the scopes automations:write, contacts:read"}`, got.body)
+	assert.JSONEq(t, `{"status":403,"title":"Forbidden","detail":"the API token lacks a scope this operation needs: automations:write, contacts:read"}`, got.body)
 }
 
 // 401 is only for a credential that is no valid token: missing, malformed, unknown, revoked or

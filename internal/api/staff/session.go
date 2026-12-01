@@ -2,10 +2,10 @@ package staff
 
 import (
 	"errors"
-	"log/slog"
 	"net/http"
 
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 )
 
@@ -17,17 +17,16 @@ func RequireSession(sessions *staffmembers.Sessions, next http.Handler) http.Han
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		cookie, err := r.Cookie(staffmembers.SessionCookie)
 		if err != nil {
-			http.Error(w, http.StatusText(http.StatusUnauthorized), http.StatusUnauthorized)
+			problem.WriteDetail(r.Context(), w, http.StatusUnauthorized, "a staff session is required")
 			return
 		}
 		ctx, err := auth.AuthenticateStaff(r.Context(), sessions, cookie.Value)
 		if errors.Is(err, staffmembers.ErrUnauthorized) {
-			http.Error(w, http.StatusText(http.StatusUnauthorized), http.StatusUnauthorized)
+			problem.WriteDetail(r.Context(), w, http.StatusUnauthorized, "a staff session is required")
 			return
 		}
 		if err != nil {
-			slog.ErrorContext(r.Context(), "staff session check failed", "error", err)
-			http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+			problem.ErrorHandler(r.Context(), w, r, err)
 			return
 		}
 		next.ServeHTTP(w, r.WithContext(ctx))

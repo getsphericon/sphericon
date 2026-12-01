@@ -13,7 +13,9 @@ import (
 	serviceapi "github.com/getsphericon/sphericon/gen/service"
 	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
 // ServiceSurface is the service endpoints of the Staff surface (ADR 0026): what a
@@ -76,7 +78,7 @@ func NewServiceSecurity(m *servicecredentials.Module, requires map[serviceapi.Op
 }
 
 // HandleBearerAuth authenticates the Service credential, refuses one whose scopes do
-// not cover the operation (ErrForbidden), and applies the rate limits (ADR 0025): a
+// not cover the operation (ErrScopeNotCovered), and applies the rate limits (ADR 0025): a
 // client address that spent its failed-authentication budget is refused before the
 // value is looked at, a failure counts against it, and a success charges the
 // credential's own budget.
@@ -97,13 +99,16 @@ func (h *ServiceSecurityHandler) HandleBearerAuth(ctx context.Context, op servic
 	}
 	required, known := h.requires[op]
 	if !known || !covers(cred.Scopes, required) {
-		return ctx, servicecredentials.ErrForbidden
+		return ctx, ErrScopeNotCovered
 	}
 	if err := limits.ChargeService(cred.ID); err != nil {
 		return ctx, err
 	}
 	return context.WithValue(ctx, serviceContextKey{}, cred), nil
 }
+
+// ErrScopeNotCovered refuses a valid Service credential whose scopes do not cover the operation (403).
+var ErrScopeNotCovered = validation.Denied("staff: the credential's scopes do not allow this", i18n.ErrorsServiceCredentialForbidden)
 
 func covers(have []string, need []serviceapi.ServiceScope) bool {
 	return !slices.ContainsFunc(need, func(s serviceapi.ServiceScope) bool { return !slices.Contains(have, string(s)) })

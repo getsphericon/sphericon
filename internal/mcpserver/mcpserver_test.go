@@ -509,7 +509,7 @@ func TestMCPToolCallReturnsTheAPIError(t *testing.T) {
 	res := call(t, ro, "contacts_create", map[string]any{"email": "nope@example.com"})
 	require.True(t, res.IsError)
 	assert.Contains(t, res.Text, "HTTP 403 Forbidden")
-	assert.Contains(t, res.Text, "the API token lacks the scope contacts:write")
+	assert.Contains(t, res.Text, "the API token lacks a scope this operation needs: contacts:write")
 
 	// Not found.
 	res = call(t, ro, "contacts_get", map[string]any{"id": testhelper.ID(999999)})
