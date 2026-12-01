@@ -1,5 +1,3 @@
-import type { MouseEvent } from 'react'
-
 import { Route as contactRoute } from '../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { AnchorLink } from './RouterLink.tsx'
 
@@ -23,7 +21,6 @@ export function ContactProfileLink({
       underline="never"
       to={contactRoute.to}
       params={{ workspaceId, contactId }}
-      onClick={(event: MouseEvent) => event.stopPropagation()}
     >
       {children}
     </AnchorLink>

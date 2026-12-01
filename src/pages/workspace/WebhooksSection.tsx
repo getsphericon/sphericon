@@ -243,17 +243,9 @@ function WebhooksTable({
       minHeight={records.length === 0 ? 200 : 0}
       withTableBorder
       highlightOnHover
-      onRowClick={({ record, event }) => {
-        const target = event.target
-        if (
-          !(target instanceof Element) ||
-          !event.currentTarget.contains(target) ||
-          target.closest('a,button,[role="menuitem"],[role="dialog"]')
-        ) {
-          return
-        }
+      onRowClick={({ record }) =>
         void navigate({ to: webhookRoute.to, params: { workspaceId, webhookId: record.id } })
-      }}
+      }
       records={records}
       idAccessor="id"
       columns={[

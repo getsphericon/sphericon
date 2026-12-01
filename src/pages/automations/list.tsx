@@ -11,7 +11,7 @@ import {
 } from '@tabler/icons-react'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
-import type { MouseEvent, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ArchiveViewControl } from '../../components/ArchiveViewControl.tsx'
@@ -342,8 +342,7 @@ export function AutomationsListPage() {
             title: t(($) => $.automations.nameLabel),
             sortable: true,
             // The name is the link to the automation, so it is reachable by keyboard and opens in
-            // a new tab; it looks like the row's text, not underlined even on hover, since the whole row opens it. The link keeps
-            // the row's own click from navigating a second time.
+            // a new tab; it looks like the row's text, not underlined even on hover, since the whole row opens it.
             render: (record) => (
               <AnchorLink
                 inherit
@@ -352,7 +351,6 @@ export function AutomationsListPage() {
                 underline="never"
                 to={automationsDetailRoute.to}
                 params={{ workspaceId, automationId: record.id }}
-                onClick={(event: MouseEvent) => event.stopPropagation()}
               >
                 {record.name}
               </AnchorLink>

@@ -15,7 +15,6 @@ import { useDisclosure } from '@mantine/hooks'
 import { IconArrowDown, IconArrowUp } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import type { MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
@@ -150,11 +149,8 @@ function MoveButtons({
 }) {
   const { t } = useTranslation()
   const title = items[index]?.title ?? ''
-  const move = (by: number) => (event: MouseEvent) => {
-    // The row opens the item; a move stays on the list.
-    event.stopPropagation()
-    onMove(swapped(items, index, index + by))
-  }
+  // The row opens the item; a move, a click on a button, stays on the list.
+  const move = (by: number) => () => onMove(swapped(items, index, index + by))
 
   return (
     <Group gap={4} wrap="nowrap">
