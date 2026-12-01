@@ -4,10 +4,12 @@ import (
 	"encoding/json"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -81,7 +83,16 @@ func TestMCPToolCarriesTheStepUnionInDefs(t *testing.T) {
 
 	assert.Equal(t, "#/$defs/AutomationPathInput", refOf(schema.Properties["steps"]))
 	assert.Equal(t, "#/$defs/AutomationStepInput", steps["items"].(map[string]any)["$ref"])
-	assert.Equal(t, map[string]any{"email": "#/$defs/EmailStepInput", "telegram": "#/$defs/TelegramStepInput", "sms": "#/$defs/SmsStepInput", "wait": "#/$defs/WaitStepInput", "wait_until": "#/$defs/WaitUntilStepInput", "apply_tag": "#/$defs/ApplyTagStepInput", "remove_tag": "#/$defs/RemoveTagStepInput", "http": "#/$defs/HttpStepInput", "end": "#/$defs/EndStepInput", "branch": "#/$defs/BranchStepInput", "split": "#/$defs/SplitStepInput", "wait_for_event": "#/$defs/WaitForEventStepInput"}, mapping)
+	everyKind := lo.Map([]automationstep.Kind{
+		automationstep.KindEmail, automationstep.KindTelegram, automationstep.KindSMS, automationstep.KindWait,
+		automationstep.KindWaitUntil, automationstep.KindApplyTag, automationstep.KindRemoveTag, automationstep.KindHTTP,
+		automationstep.KindEnd, automationstep.KindBranch, automationstep.KindSplit, automationstep.KindWaitForEvent,
+	}, func(k automationstep.Kind, _ int) string { return string(k) })
+	mappedKinds := lo.Keys(mapping)
+	assert.ElementsMatch(t, everyKind, mappedKinds, "every kind of Step")
+	assert.Equal(t, "#/$defs/WaitStepInput", mapping["wait"])
+	assert.Equal(t, "#/$defs/WaitForEventStepInput", mapping["wait_for_event"])
+	assert.Equal(t, "#/$defs/BranchStepInput", mapping["branch"])
 	until := schema.Defs["WaitUntilMomentInput"]["discriminator"].(map[string]any)["mapping"].(map[string]any)
 	assert.Equal(t, map[string]any{"time_of_day": "#/$defs/WaitUntilTimeOfDayInput", "date": "#/$defs/WaitUntilDateInput"}, until, "a Wait until's moment is a union of its own, by form")
 	assert.Empty(t, unresolvedRefs(raw, schema.Defs))
