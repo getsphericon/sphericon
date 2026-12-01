@@ -5,6 +5,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 )
 
@@ -245,7 +246,8 @@ func (e *SmsDelivery) Project() Projection {
 }
 
 // LinkClick is a click on a short tracked link of a message that is not an email (ADR 0083): the
-// URL it led to and the Broadcast or Automation and Outbound message it came from. Machine is set on
+// URL it led to and the Broadcast or Automation and Outbound message it came from, with an
+// Automation message's version and Step id (ADR 0122). Machine is set on
 // a hit made by software (a messaging app fetching the link for its preview, a carrier's filter):
 // it stays in the log and counts toward no figure, no rollup, no Trigger and no Attribution.
 // Destination is the one the message went to, as the Outbound message holds it (the number in
@@ -263,6 +265,9 @@ type LinkClick struct {
 	OutboundMessageID int64     `json:"outboundMessageId"`
 	Machine           bool      `json:"machine,omitempty"`
 	DedupID           string    `json:"dedupId,omitempty"`
+	// The version and the Step id of the Automation message, as EmailEngagement's.
+	AutomationVersionID int64             `json:"automationVersionId,omitempty"`
+	AutomationStepID    automationstep.ID `json:"automationStepId,omitempty"`
 }
 
 // project is the click's Event row, as the action names it.
@@ -271,11 +276,13 @@ func (e *LinkClick) project(action string) Projection {
 	setNonZero(props, "integrationId", e.IntegrationID)
 	setNonZero(props, "broadcastId", e.BroadcastID)
 	setNonZero(props, "automationId", e.AutomationID)
+	setAutomationStep(props, e.AutomationVersionID, e.AutomationStepID)
 	setNonZero(props, MachineProperty, e.Machine)
 	return Projection{
 		OccurredAt: e.ObservedAt,
 		Action:     action, ContactID: e.ContactID,
-		AutomationID: e.AutomationID, BroadcastID: e.BroadcastID, URL: e.URL, Machine: e.Machine, Properties: props,
+		AutomationID: e.AutomationID, AutomationVersionID: e.AutomationVersionID, AutomationStepID: e.AutomationStepID,
+		BroadcastID: e.BroadcastID, URL: e.URL, Machine: e.Machine, Properties: props,
 	}
 }
 

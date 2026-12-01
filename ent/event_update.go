@@ -12,11 +12,13 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/automation"
+	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 )
 
 // EventUpdate is the builder for updating Event entities.
@@ -225,6 +227,46 @@ func (_u *EventUpdate) ClearAutomationID() *EventUpdate {
 	return _u
 }
 
+// SetAutomationVersionID sets the "automation_version_id" field.
+func (_u *EventUpdate) SetAutomationVersionID(v int64) *EventUpdate {
+	_u.mutation.SetAutomationVersionID(v)
+	return _u
+}
+
+// SetNillableAutomationVersionID sets the "automation_version_id" field if the given value is not nil.
+func (_u *EventUpdate) SetNillableAutomationVersionID(v *int64) *EventUpdate {
+	if v != nil {
+		_u.SetAutomationVersionID(*v)
+	}
+	return _u
+}
+
+// ClearAutomationVersionID clears the value of the "automation_version_id" field.
+func (_u *EventUpdate) ClearAutomationVersionID() *EventUpdate {
+	_u.mutation.ClearAutomationVersionID()
+	return _u
+}
+
+// SetAutomationStepID sets the "automation_step_id" field.
+func (_u *EventUpdate) SetAutomationStepID(v automationstep.ID) *EventUpdate {
+	_u.mutation.SetAutomationStepID(v)
+	return _u
+}
+
+// SetNillableAutomationStepID sets the "automation_step_id" field if the given value is not nil.
+func (_u *EventUpdate) SetNillableAutomationStepID(v *automationstep.ID) *EventUpdate {
+	if v != nil {
+		_u.SetAutomationStepID(*v)
+	}
+	return _u
+}
+
+// ClearAutomationStepID clears the value of the "automation_step_id" field.
+func (_u *EventUpdate) ClearAutomationStepID() *EventUpdate {
+	_u.mutation.ClearAutomationStepID()
+	return _u
+}
+
 // SetURL sets the "url" field.
 func (_u *EventUpdate) SetURL(v string) *EventUpdate {
 	_u.mutation.SetURL(v)
@@ -265,6 +307,11 @@ func (_u *EventUpdate) SetAutomation(v *Automation) *EventUpdate {
 	return _u.SetAutomationID(v.ID)
 }
 
+// SetAutomationVersion sets the "automation_version" edge to the AutomationVersion entity.
+func (_u *EventUpdate) SetAutomationVersion(v *AutomationVersion) *EventUpdate {
+	return _u.SetAutomationVersionID(v.ID)
+}
+
 // Mutation returns the EventMutation object of the builder.
 func (_u *EventUpdate) Mutation() *EventMutation {
 	return _u.mutation
@@ -291,6 +338,12 @@ func (_u *EventUpdate) ClearBroadcast() *EventUpdate {
 // ClearAutomation clears the "automation" edge to the Automation entity.
 func (_u *EventUpdate) ClearAutomation() *EventUpdate {
 	_u.mutation.ClearAutomation()
+	return _u
+}
+
+// ClearAutomationVersion clears the "automation_version" edge to the AutomationVersion entity.
+func (_u *EventUpdate) ClearAutomationVersion() *EventUpdate {
+	_u.mutation.ClearAutomationVersion()
 	return _u
 }
 
@@ -397,6 +450,12 @@ func (_u *EventUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.EmailRunAtCleared() {
 		_spec.ClearField(event.FieldEmailRunAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.AutomationStepID(); ok {
+		_spec.SetField(event.FieldAutomationStepID, field.TypeString, value)
+	}
+	if _u.mutation.AutomationStepIDCleared() {
+		_spec.ClearField(event.FieldAutomationStepID, field.TypeString)
 	}
 	if value, ok := _u.mutation.URL(); ok {
 		_spec.SetField(event.FieldURL, field.TypeString, value)
@@ -513,6 +572,35 @@ func (_u *EventUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(automation.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AutomationVersionCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   event.AutomationVersionTable,
+			Columns: []string{event.AutomationVersionColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(automationversion.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AutomationVersionIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   event.AutomationVersionTable,
+			Columns: []string{event.AutomationVersionColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(automationversion.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -734,6 +822,46 @@ func (_u *EventUpdateOne) ClearAutomationID() *EventUpdateOne {
 	return _u
 }
 
+// SetAutomationVersionID sets the "automation_version_id" field.
+func (_u *EventUpdateOne) SetAutomationVersionID(v int64) *EventUpdateOne {
+	_u.mutation.SetAutomationVersionID(v)
+	return _u
+}
+
+// SetNillableAutomationVersionID sets the "automation_version_id" field if the given value is not nil.
+func (_u *EventUpdateOne) SetNillableAutomationVersionID(v *int64) *EventUpdateOne {
+	if v != nil {
+		_u.SetAutomationVersionID(*v)
+	}
+	return _u
+}
+
+// ClearAutomationVersionID clears the value of the "automation_version_id" field.
+func (_u *EventUpdateOne) ClearAutomationVersionID() *EventUpdateOne {
+	_u.mutation.ClearAutomationVersionID()
+	return _u
+}
+
+// SetAutomationStepID sets the "automation_step_id" field.
+func (_u *EventUpdateOne) SetAutomationStepID(v automationstep.ID) *EventUpdateOne {
+	_u.mutation.SetAutomationStepID(v)
+	return _u
+}
+
+// SetNillableAutomationStepID sets the "automation_step_id" field if the given value is not nil.
+func (_u *EventUpdateOne) SetNillableAutomationStepID(v *automationstep.ID) *EventUpdateOne {
+	if v != nil {
+		_u.SetAutomationStepID(*v)
+	}
+	return _u
+}
+
+// ClearAutomationStepID clears the value of the "automation_step_id" field.
+func (_u *EventUpdateOne) ClearAutomationStepID() *EventUpdateOne {
+	_u.mutation.ClearAutomationStepID()
+	return _u
+}
+
 // SetURL sets the "url" field.
 func (_u *EventUpdateOne) SetURL(v string) *EventUpdateOne {
 	_u.mutation.SetURL(v)
@@ -774,6 +902,11 @@ func (_u *EventUpdateOne) SetAutomation(v *Automation) *EventUpdateOne {
 	return _u.SetAutomationID(v.ID)
 }
 
+// SetAutomationVersion sets the "automation_version" edge to the AutomationVersion entity.
+func (_u *EventUpdateOne) SetAutomationVersion(v *AutomationVersion) *EventUpdateOne {
+	return _u.SetAutomationVersionID(v.ID)
+}
+
 // Mutation returns the EventMutation object of the builder.
 func (_u *EventUpdateOne) Mutation() *EventMutation {
 	return _u.mutation
@@ -800,6 +933,12 @@ func (_u *EventUpdateOne) ClearBroadcast() *EventUpdateOne {
 // ClearAutomation clears the "automation" edge to the Automation entity.
 func (_u *EventUpdateOne) ClearAutomation() *EventUpdateOne {
 	_u.mutation.ClearAutomation()
+	return _u
+}
+
+// ClearAutomationVersion clears the "automation_version" edge to the AutomationVersion entity.
+func (_u *EventUpdateOne) ClearAutomationVersion() *EventUpdateOne {
+	_u.mutation.ClearAutomationVersion()
 	return _u
 }
 
@@ -937,6 +1076,12 @@ func (_u *EventUpdateOne) sqlSave(ctx context.Context) (_node *Event, err error)
 	if _u.mutation.EmailRunAtCleared() {
 		_spec.ClearField(event.FieldEmailRunAt, field.TypeTime)
 	}
+	if value, ok := _u.mutation.AutomationStepID(); ok {
+		_spec.SetField(event.FieldAutomationStepID, field.TypeString, value)
+	}
+	if _u.mutation.AutomationStepIDCleared() {
+		_spec.ClearField(event.FieldAutomationStepID, field.TypeString)
+	}
 	if value, ok := _u.mutation.URL(); ok {
 		_spec.SetField(event.FieldURL, field.TypeString, value)
 	}
@@ -1052,6 +1197,35 @@ func (_u *EventUpdateOne) sqlSave(ctx context.Context) (_node *Event, err error)
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(automation.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AutomationVersionCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   event.AutomationVersionTable,
+			Columns: []string{event.AutomationVersionColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(automationversion.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AutomationVersionIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   event.AutomationVersionTable,
+			Columns: []string{event.AutomationVersionColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(automationversion.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

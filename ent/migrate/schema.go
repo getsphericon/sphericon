@@ -2043,12 +2043,14 @@ var (
 		{Name: "email_run_at", Type: field.TypeTime, Nullable: true},
 		{Name: "machine", Type: field.TypeBool, Default: false},
 		{Name: "captured", Type: field.TypeBool, Default: false},
+		{Name: "automation_step_id", Type: field.TypeString, Nullable: true},
 		{Name: "url", Type: field.TypeString, Nullable: true},
 		{Name: "backfill", Type: field.TypeBool, Default: false},
 		{Name: "send_locked", Type: field.TypeBool, Default: false},
 		{Name: "contact_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "broadcast_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "automation_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "automation_version_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
 	// EventsTable holds the schema information for the "events" table.
@@ -2059,25 +2061,31 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "events_contacts_events",
-				Columns:    []*schema.Column{EventsColumns[17]},
+				Columns:    []*schema.Column{EventsColumns[18]},
 				RefColumns: []*schema.Column{ContactsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "events_broadcasts_broadcast",
-				Columns:    []*schema.Column{EventsColumns[18]},
+				Columns:    []*schema.Column{EventsColumns[19]},
 				RefColumns: []*schema.Column{BroadcastsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "events_automations_automation",
-				Columns:    []*schema.Column{EventsColumns[19]},
+				Columns:    []*schema.Column{EventsColumns[20]},
 				RefColumns: []*schema.Column{AutomationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
+				Symbol:     "events_automation_versions_automation_version",
+				Columns:    []*schema.Column{EventsColumns[21]},
+				RefColumns: []*schema.Column{AutomationVersionsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
 				Symbol:     "events_workspaces_events",
-				Columns:    []*schema.Column{EventsColumns[20]},
+				Columns:    []*schema.Column{EventsColumns[22]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -2086,22 +2094,22 @@ var (
 			{
 				Name:    "event_workspace_id_source_id",
 				Unique:  true,
-				Columns: []*schema.Column{EventsColumns[20], EventsColumns[3]},
+				Columns: []*schema.Column{EventsColumns[22], EventsColumns[3]},
 			},
 			{
 				Name:    "event_workspace_id_contact_id_action",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[20], EventsColumns[17], EventsColumns[8]},
+				Columns: []*schema.Column{EventsColumns[22], EventsColumns[18], EventsColumns[8]},
 			},
 			{
 				Name:    "event_workspace_id_action_occurred_at",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[20], EventsColumns[8], EventsColumns[10]},
+				Columns: []*schema.Column{EventsColumns[22], EventsColumns[8], EventsColumns[10]},
 			},
 			{
 				Name:    "event_workspace_id_email_action_email_run_at",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[20], EventsColumns[6], EventsColumns[8], EventsColumns[11]},
+				Columns: []*schema.Column{EventsColumns[22], EventsColumns[6], EventsColumns[8], EventsColumns[11]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "email_run_at IS NOT NULL",
 				},
@@ -2109,12 +2117,12 @@ var (
 			{
 				Name:    "event_workspace_id_visitor_id",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[20], EventsColumns[4]},
+				Columns: []*schema.Column{EventsColumns[22], EventsColumns[4]},
 			},
 			{
 				Name:    "event_workspace_id_broadcast_id",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[20], EventsColumns[18]},
+				Columns: []*schema.Column{EventsColumns[22], EventsColumns[19]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "broadcast_id IS NOT NULL",
 				},
@@ -2122,15 +2130,23 @@ var (
 			{
 				Name:    "event_workspace_id_automation_id",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[20], EventsColumns[19]},
+				Columns: []*schema.Column{EventsColumns[22], EventsColumns[20]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "automation_id IS NOT NULL",
 				},
 			},
 			{
+				Name:    "event_workspace_id_automation_version_id_automation_step_id",
+				Unique:  false,
+				Columns: []*schema.Column{EventsColumns[22], EventsColumns[21], EventsColumns[14]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "automation_version_id IS NOT NULL",
+				},
+			},
+			{
 				Name:    "event_workspace_id_updated_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[20], EventsColumns[2], EventsColumns[0]},
+				Columns: []*schema.Column{EventsColumns[22], EventsColumns[2], EventsColumns[0]},
 			},
 			{
 				Name:    "events_created_at_analytical_idx",
@@ -5307,12 +5323,14 @@ func init() {
 	EventsTable.ForeignKeys[0].RefTable = ContactsTable
 	EventsTable.ForeignKeys[1].RefTable = BroadcastsTable
 	EventsTable.ForeignKeys[2].RefTable = AutomationsTable
-	EventsTable.ForeignKeys[3].RefTable = WorkspacesTable
+	EventsTable.ForeignKeys[3].RefTable = AutomationVersionsTable
+	EventsTable.ForeignKeys[4].RefTable = WorkspacesTable
 	EventsTable.Annotation = &entsql.Annotation{
 		Table: "events",
 	}
 	EventsTable.Annotation.Checks = map[string]string{
-		"events_email_lower": "email = lower(email)",
+		"events_automation_step_check": "(automation_version_id IS NULL OR automation_step_id IS NOT NULL) AND (automation_step_id IS NULL OR broadcast_id IS NULL)",
+		"events_email_lower":           "email = lower(email)",
 	}
 	EventJournalEntriesTable.ForeignKeys[0].RefTable = WorkspacesTable
 	EventJournalEntriesTable.Annotation = &entsql.Annotation{

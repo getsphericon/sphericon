@@ -24,6 +24,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -155,6 +156,11 @@ type Projection struct {
 	// An author filters a Trigger by it to leave the Automation's own Events out; the cycle guard
 	// reads the chain (Envelope.Automations), not this (ADR 0053 as amended, ADR 0127).
 	AutomationID int64
+	// AutomationVersionID and AutomationStepID are the version and the Step id of the Automation
+	// message the Event is about (→ events.automation_version_id, events.automation_step_id,
+	// ADR 0122), zero for any other Event.
+	AutomationVersionID int64
+	AutomationStepID    automationstep.ID
 	// BroadcastID is the Broadcast whose email the Event came from (→ events.broadcast_id), 0 for
 	// any other Event.
 	BroadcastID int64
@@ -216,6 +222,13 @@ func setNonZero[T comparable](props map[string]any, key string, v T) {
 	if v != zero {
 		props[key] = v
 	}
+}
+
+// setAutomationStep names on an Event's properties the version and the Step id of the Automation
+// message it is about (ADR 0122): none for any other message.
+func setAutomationStep(props map[string]any, versionID int64, stepID automationstep.ID) {
+	setNonZero(props, systemevent.AutomationVersionIDProperty, versionID)
+	setNonZero(props, systemevent.AutomationStepIDProperty, string(stepID))
 }
 
 // IsUnprojected reports whether name is the bus type of events that are not Projected (an Audit
@@ -453,6 +466,11 @@ type EmailEngagement struct {
 	AutomationID      int64  `json:"automationId,omitempty"`
 	OutboundMessageID int64  `json:"outboundMessageId,omitempty"`
 	ProviderMessageID string `json:"providerMessageId,omitempty"`
+	// The version and the Step id of the Automation message an open or a click is about (ADR 0122),
+	// as the message holds them: a credit the click earns names its Step after message retention
+	// deleted the message (ADR 0191).
+	AutomationVersionID int64             `json:"automationVersionId,omitempty"`
+	AutomationStepID    automationstep.ID `json:"automationStepId,omitempty"`
 	// Captured is set when the send went through a sender that delivers nowhere outside (a
 	// Test inbox): Activity says "captured, not delivered".
 	Captured bool `json:"captured,omitempty"`
@@ -476,6 +494,7 @@ func (e *EmailEngagement) Project() Projection {
 	setNonZero(props, "sendingDomain", e.SendingDomain)
 	setNonZero(props, "providerMessageId", e.ProviderMessageID)
 	setNonZero(props, "automationId", e.AutomationID)
+	setAutomationStep(props, e.AutomationVersionID, e.AutomationStepID)
 	setNonZero(props, outboundMessageIDProperty, e.OutboundMessageID)
 	setNonZero(props, CapturedProperty, e.Captured)
 	setNonZero(props, MachineProperty, e.Machine)
@@ -483,7 +502,8 @@ func (e *EmailEngagement) Project() Projection {
 	return Projection{
 		OccurredAt: e.ObservedAt,
 		Subject:    e.Email, Action: e.Action, Email: e.Email, Properties: props, ContactID: e.ContactID,
-		AutomationID: e.AutomationID, BroadcastID: e.BroadcastID, URL: e.URL, Machine: e.Machine, Captured: e.Captured,
+		AutomationID: e.AutomationID, AutomationVersionID: e.AutomationVersionID, AutomationStepID: e.AutomationStepID,
+		BroadcastID: e.BroadcastID, URL: e.URL, Machine: e.Machine, Captured: e.Captured,
 	}
 }
 

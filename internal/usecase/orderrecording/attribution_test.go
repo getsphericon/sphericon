@@ -157,6 +157,27 @@ func TestACreditKeepsItsVersionAndStepAfterTheMessageIsPruned(t *testing.T) {
 	assert.Equal(t, emporiumClicksStep, step)
 }
 
+// Message retention deletes the clicked message before the Order comes (ADR 0143); its click, still
+// kept, names the message's version and Step, so the credit set now carries them (ADR 0191).
+func TestACreditSetAfterTheMessageIsPrunedCarriesItsVersionAndStep(t *testing.T) {
+	env := testhelper.Setup(t)
+	retention := messageretention.New(env.DB, env.Bus, testhelper.Module[*broadcasts.Module](env), day,
+		messageretention.Batch, func() time.Time { return time.Now().Add(1000 * day) })
+	pruned, err := retention.Prune(t.Context(), fixtures.EmporiumID, messageretention.Budget)
+	require.NoError(t, err)
+	require.NotZero(t, pruned.Automation, "the Automation messages are gone")
+	require.False(t, pruned.More, "every message past the window is gone")
+
+	o := placeOrder(t, env, fixtures.ContactClickerAutomationID, "C-1")
+
+	_, a := creditedTo(o)
+	version, step := creditedStep(o)
+	assert.EqualValues(t, fixtures.AutomationEmporiumClicksID, a)
+	assert.EqualValues(t, fixtures.OutboundEmporiumAutomationClickID, creditedMessage(o), "the message the kept click names")
+	assert.EqualValues(t, fixtures.AutomationEmporiumClicksVersionID, version)
+	assert.Equal(t, emporiumClicksStep, step)
+}
+
 // A refusal of tracking by the clicked message's Destination takes the whole credit, its version
 // and Step with it (ADR 0120).
 func TestARefusalTakesTheVersionAndStepWithTheCredit(t *testing.T) {

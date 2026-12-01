@@ -45360,6 +45360,7 @@ func (s *Scoped) checkEvent(ctx context.Context, ms ...*EventMutation) error {
 		scopedRef{name: "contact", entity: "Contact", table: "contacts", ids: refIDs(ms, (*EventMutation).ContactIDs)},
 		scopedRef{name: "broadcast", entity: "Broadcast", table: "broadcasts", ids: refIDs(ms, (*EventMutation).BroadcastIDs)},
 		scopedRef{name: "automation", entity: "Automation", table: "automations", ids: refIDs(ms, (*EventMutation).AutomationIDs)},
+		scopedRef{name: "automation_version", entity: "AutomationVersion", table: "automation_versions", ids: refIDs(ms, (*EventMutation).AutomationVersionIDs)},
 	)
 }
 
@@ -45733,6 +45734,42 @@ func (x *EventScopedCreate) SetNillableAutomationID(v *int64) *EventScopedCreate
 
 const RoleOf_EventScopedCreate_SetNillableAutomationID = RoleStep
 
+// SetAutomationVersionID sets the "automation_version_id" field.
+func (x *EventScopedCreate) SetAutomationVersionID(v int64) *EventScopedCreate {
+	x.set = append(x.set, func(b *EventCreate) { b.SetAutomationVersionID(v) })
+	return x
+}
+
+const RoleOf_EventScopedCreate_SetAutomationVersionID = RoleStep
+
+// SetNillableAutomationVersionID sets the "automation_version_id" field if the given value is not nil.
+func (x *EventScopedCreate) SetNillableAutomationVersionID(v *int64) *EventScopedCreate {
+	if v != nil {
+		x.SetAutomationVersionID(*v)
+	}
+	return x
+}
+
+const RoleOf_EventScopedCreate_SetNillableAutomationVersionID = RoleStep
+
+// SetAutomationStepID sets the "automation_step_id" field.
+func (x *EventScopedCreate) SetAutomationStepID(v automationstep.ID) *EventScopedCreate {
+	x.set = append(x.set, func(b *EventCreate) { b.SetAutomationStepID(v) })
+	return x
+}
+
+const RoleOf_EventScopedCreate_SetAutomationStepID = RoleStep
+
+// SetNillableAutomationStepID sets the "automation_step_id" field if the given value is not nil.
+func (x *EventScopedCreate) SetNillableAutomationStepID(v *automationstep.ID) *EventScopedCreate {
+	if v != nil {
+		x.SetAutomationStepID(*v)
+	}
+	return x
+}
+
+const RoleOf_EventScopedCreate_SetNillableAutomationStepID = RoleStep
+
 // SetURL sets the "url" field.
 func (x *EventScopedCreate) SetURL(v string) *EventScopedCreate {
 	x.set = append(x.set, func(b *EventCreate) { b.SetURL(v) })
@@ -45810,6 +45847,14 @@ func (x *EventScopedCreate) SetAutomation(v *Automation) *EventScopedCreate {
 }
 
 const RoleOf_EventScopedCreate_SetAutomation = RoleStep
+
+// SetAutomationVersion sets the "automation_version" edge to the AutomationVersion entity.
+func (x *EventScopedCreate) SetAutomationVersion(v *AutomationVersion) *EventScopedCreate {
+	x.set = append(x.set, func(b *EventCreate) { b.SetAutomationVersion(v) })
+	return x
+}
+
+const RoleOf_EventScopedCreate_SetAutomationVersion = RoleStep
 
 const (
 	TypeOf_EventScopedCreate                        = TypeScopedCreate
@@ -46131,6 +46176,46 @@ func (u *EventScopedUpsert) ClearAutomationID() *EventScopedUpsert {
 }
 
 const RoleOf_EventScopedUpsert_ClearAutomationID = RoleStep
+
+// UpdateAutomationVersionID sets the "automation_version_id" field to the value that was provided on create.
+func (u *EventScopedUpsert) UpdateAutomationVersionID() *EventScopedUpsert {
+	u.u.SetExcluded(event.FieldAutomationVersionID)
+	return u
+}
+
+const RoleOf_EventScopedUpsert_UpdateAutomationVersionID = RoleStep
+
+// ClearAutomationVersionID clears the value of the "automation_version_id" field.
+func (u *EventScopedUpsert) ClearAutomationVersionID() *EventScopedUpsert {
+	u.u.SetNull(event.FieldAutomationVersionID)
+	return u
+}
+
+const RoleOf_EventScopedUpsert_ClearAutomationVersionID = RoleStep
+
+// SetAutomationStepID sets the "automation_step_id" field.
+func (u *EventScopedUpsert) SetAutomationStepID(v automationstep.ID) *EventScopedUpsert {
+	u.u.Set(event.FieldAutomationStepID, v)
+	return u
+}
+
+const RoleOf_EventScopedUpsert_SetAutomationStepID = RoleStep
+
+// UpdateAutomationStepID sets the "automation_step_id" field to the value that was provided on create.
+func (u *EventScopedUpsert) UpdateAutomationStepID() *EventScopedUpsert {
+	u.u.SetExcluded(event.FieldAutomationStepID)
+	return u
+}
+
+const RoleOf_EventScopedUpsert_UpdateAutomationStepID = RoleStep
+
+// ClearAutomationStepID clears the value of the "automation_step_id" field.
+func (u *EventScopedUpsert) ClearAutomationStepID() *EventScopedUpsert {
+	u.u.SetNull(event.FieldAutomationStepID)
+	return u
+}
+
+const RoleOf_EventScopedUpsert_ClearAutomationStepID = RoleStep
 
 // SetURL sets the "url" field.
 func (u *EventScopedUpsert) SetURL(v string) *EventScopedUpsert {
@@ -46570,6 +46655,58 @@ func (x *EventScopedUpdateOne) ClearAutomationID() *EventScopedUpdateOne {
 
 const RoleOf_EventScopedUpdateOne_ClearAutomationID = RoleStep
 
+// SetAutomationVersionID sets the "automation_version_id" field.
+func (x *EventScopedUpdateOne) SetAutomationVersionID(v int64) *EventScopedUpdateOne {
+	x.set = append(x.set, func(b *EventUpdateOne) { b.SetAutomationVersionID(v) })
+	return x
+}
+
+const RoleOf_EventScopedUpdateOne_SetAutomationVersionID = RoleStep
+
+// SetNillableAutomationVersionID sets the "automation_version_id" field if the given value is not nil.
+func (x *EventScopedUpdateOne) SetNillableAutomationVersionID(v *int64) *EventScopedUpdateOne {
+	if v != nil {
+		x.SetAutomationVersionID(*v)
+	}
+	return x
+}
+
+const RoleOf_EventScopedUpdateOne_SetNillableAutomationVersionID = RoleStep
+
+// ClearAutomationVersionID clears the value of the "automation_version_id" field.
+func (x *EventScopedUpdateOne) ClearAutomationVersionID() *EventScopedUpdateOne {
+	x.set = append(x.set, func(b *EventUpdateOne) { b.ClearAutomationVersionID() })
+	return x
+}
+
+const RoleOf_EventScopedUpdateOne_ClearAutomationVersionID = RoleStep
+
+// SetAutomationStepID sets the "automation_step_id" field.
+func (x *EventScopedUpdateOne) SetAutomationStepID(v automationstep.ID) *EventScopedUpdateOne {
+	x.set = append(x.set, func(b *EventUpdateOne) { b.SetAutomationStepID(v) })
+	return x
+}
+
+const RoleOf_EventScopedUpdateOne_SetAutomationStepID = RoleStep
+
+// SetNillableAutomationStepID sets the "automation_step_id" field if the given value is not nil.
+func (x *EventScopedUpdateOne) SetNillableAutomationStepID(v *automationstep.ID) *EventScopedUpdateOne {
+	if v != nil {
+		x.SetAutomationStepID(*v)
+	}
+	return x
+}
+
+const RoleOf_EventScopedUpdateOne_SetNillableAutomationStepID = RoleStep
+
+// ClearAutomationStepID clears the value of the "automation_step_id" field.
+func (x *EventScopedUpdateOne) ClearAutomationStepID() *EventScopedUpdateOne {
+	x.set = append(x.set, func(b *EventUpdateOne) { b.ClearAutomationStepID() })
+	return x
+}
+
+const RoleOf_EventScopedUpdateOne_ClearAutomationStepID = RoleStep
+
 // SetURL sets the "url" field.
 func (x *EventScopedUpdateOne) SetURL(v string) *EventScopedUpdateOne {
 	x.set = append(x.set, func(b *EventUpdateOne) { b.SetURL(v) })
@@ -46643,6 +46780,22 @@ func (x *EventScopedUpdateOne) ClearAutomation() *EventScopedUpdateOne {
 }
 
 const RoleOf_EventScopedUpdateOne_ClearAutomation = RoleStep
+
+// SetAutomationVersion sets the "automation_version" edge to the AutomationVersion entity.
+func (x *EventScopedUpdateOne) SetAutomationVersion(v *AutomationVersion) *EventScopedUpdateOne {
+	x.set = append(x.set, func(b *EventUpdateOne) { b.SetAutomationVersion(v) })
+	return x
+}
+
+const RoleOf_EventScopedUpdateOne_SetAutomationVersion = RoleStep
+
+// ClearAutomationVersion clears the "automation_version" edge to the AutomationVersion entity.
+func (x *EventScopedUpdateOne) ClearAutomationVersion() *EventScopedUpdateOne {
+	x.set = append(x.set, func(b *EventUpdateOne) { b.ClearAutomationVersion() })
+	return x
+}
+
+const RoleOf_EventScopedUpdateOne_ClearAutomationVersion = RoleStep
 
 // Save verifies the references against the Workspace, then updates the Event.
 func (x *EventScopedUpdateOne) Save(ctx context.Context) (*Event, error) {
@@ -46959,6 +47112,58 @@ func (x *EventScopedUpdate) ClearAutomationID() *EventScopedUpdate {
 
 const RoleOf_EventScopedUpdate_ClearAutomationID = RoleStep
 
+// SetAutomationVersionID sets the "automation_version_id" field.
+func (x *EventScopedUpdate) SetAutomationVersionID(v int64) *EventScopedUpdate {
+	x.set = append(x.set, func(b *EventUpdate) { b.SetAutomationVersionID(v) })
+	return x
+}
+
+const RoleOf_EventScopedUpdate_SetAutomationVersionID = RoleStep
+
+// SetNillableAutomationVersionID sets the "automation_version_id" field if the given value is not nil.
+func (x *EventScopedUpdate) SetNillableAutomationVersionID(v *int64) *EventScopedUpdate {
+	if v != nil {
+		x.SetAutomationVersionID(*v)
+	}
+	return x
+}
+
+const RoleOf_EventScopedUpdate_SetNillableAutomationVersionID = RoleStep
+
+// ClearAutomationVersionID clears the value of the "automation_version_id" field.
+func (x *EventScopedUpdate) ClearAutomationVersionID() *EventScopedUpdate {
+	x.set = append(x.set, func(b *EventUpdate) { b.ClearAutomationVersionID() })
+	return x
+}
+
+const RoleOf_EventScopedUpdate_ClearAutomationVersionID = RoleStep
+
+// SetAutomationStepID sets the "automation_step_id" field.
+func (x *EventScopedUpdate) SetAutomationStepID(v automationstep.ID) *EventScopedUpdate {
+	x.set = append(x.set, func(b *EventUpdate) { b.SetAutomationStepID(v) })
+	return x
+}
+
+const RoleOf_EventScopedUpdate_SetAutomationStepID = RoleStep
+
+// SetNillableAutomationStepID sets the "automation_step_id" field if the given value is not nil.
+func (x *EventScopedUpdate) SetNillableAutomationStepID(v *automationstep.ID) *EventScopedUpdate {
+	if v != nil {
+		x.SetAutomationStepID(*v)
+	}
+	return x
+}
+
+const RoleOf_EventScopedUpdate_SetNillableAutomationStepID = RoleStep
+
+// ClearAutomationStepID clears the value of the "automation_step_id" field.
+func (x *EventScopedUpdate) ClearAutomationStepID() *EventScopedUpdate {
+	x.set = append(x.set, func(b *EventUpdate) { b.ClearAutomationStepID() })
+	return x
+}
+
+const RoleOf_EventScopedUpdate_ClearAutomationStepID = RoleStep
+
 // SetURL sets the "url" field.
 func (x *EventScopedUpdate) SetURL(v string) *EventScopedUpdate {
 	x.set = append(x.set, func(b *EventUpdate) { b.SetURL(v) })
@@ -47032,6 +47237,22 @@ func (x *EventScopedUpdate) ClearAutomation() *EventScopedUpdate {
 }
 
 const RoleOf_EventScopedUpdate_ClearAutomation = RoleStep
+
+// SetAutomationVersion sets the "automation_version" edge to the AutomationVersion entity.
+func (x *EventScopedUpdate) SetAutomationVersion(v *AutomationVersion) *EventScopedUpdate {
+	x.set = append(x.set, func(b *EventUpdate) { b.SetAutomationVersion(v) })
+	return x
+}
+
+const RoleOf_EventScopedUpdate_SetAutomationVersion = RoleStep
+
+// ClearAutomationVersion clears the "automation_version" edge to the AutomationVersion entity.
+func (x *EventScopedUpdate) ClearAutomationVersion() *EventScopedUpdate {
+	x.set = append(x.set, func(b *EventUpdate) { b.ClearAutomationVersion() })
+	return x
+}
+
+const RoleOf_EventScopedUpdate_ClearAutomationVersion = RoleStep
 
 // build makes the ent update on the client of s and verifies the references it sets.
 func (x *EventScopedUpdate) build(ctx context.Context, s *Scoped) (*EventUpdate, error) {

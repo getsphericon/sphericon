@@ -7988,6 +7988,22 @@ func (c *EventClient) QueryAutomation(_m *Event) *AutomationQuery {
 	return query
 }
 
+// QueryAutomationVersion queries the automation_version edge of a Event.
+func (c *EventClient) QueryAutomationVersion(_m *Event) *AutomationVersionQuery {
+	query := (&AutomationVersionClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(event.Table, event.FieldID, id),
+			sqlgraph.To(automationversion.Table, automationversion.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, event.AutomationVersionTable, event.AutomationVersionColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *EventClient) Hooks() []Hook {
 	return c.hooks.Event

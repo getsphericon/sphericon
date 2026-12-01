@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/automation"
+	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
@@ -23,15 +24,16 @@ import (
 // EventQuery is the builder for querying Event entities.
 type EventQuery struct {
 	config
-	ctx            *QueryContext
-	order          []event.OrderOption
-	inters         []Interceptor
-	predicates     []predicate.Event
-	withWorkspace  *WorkspaceQuery
-	withContact    *ContactQuery
-	withBroadcast  *BroadcastQuery
-	withAutomation *AutomationQuery
-	modifiers      []func(*sql.Selector)
+	ctx                   *QueryContext
+	order                 []event.OrderOption
+	inters                []Interceptor
+	predicates            []predicate.Event
+	withWorkspace         *WorkspaceQuery
+	withContact           *ContactQuery
+	withBroadcast         *BroadcastQuery
+	withAutomation        *AutomationQuery
+	withAutomationVersion *AutomationVersionQuery
+	modifiers             []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -149,6 +151,28 @@ func (_q *EventQuery) QueryAutomation() *AutomationQuery {
 			sqlgraph.From(event.Table, event.FieldID, selector),
 			sqlgraph.To(automation.Table, automation.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, false, event.AutomationTable, event.AutomationColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryAutomationVersion chains the current query on the "automation_version" edge.
+func (_q *EventQuery) QueryAutomationVersion() *AutomationVersionQuery {
+	query := (&AutomationVersionClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(event.Table, event.FieldID, selector),
+			sqlgraph.To(automationversion.Table, automationversion.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, event.AutomationVersionTable, event.AutomationVersionColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -343,15 +367,16 @@ func (_q *EventQuery) Clone() *EventQuery {
 		return nil
 	}
 	return &EventQuery{
-		config:         _q.config,
-		ctx:            _q.ctx.Clone(),
-		order:          append([]event.OrderOption{}, _q.order...),
-		inters:         append([]Interceptor{}, _q.inters...),
-		predicates:     append([]predicate.Event{}, _q.predicates...),
-		withWorkspace:  _q.withWorkspace.Clone(),
-		withContact:    _q.withContact.Clone(),
-		withBroadcast:  _q.withBroadcast.Clone(),
-		withAutomation: _q.withAutomation.Clone(),
+		config:                _q.config,
+		ctx:                   _q.ctx.Clone(),
+		order:                 append([]event.OrderOption{}, _q.order...),
+		inters:                append([]Interceptor{}, _q.inters...),
+		predicates:            append([]predicate.Event{}, _q.predicates...),
+		withWorkspace:         _q.withWorkspace.Clone(),
+		withContact:           _q.withContact.Clone(),
+		withBroadcast:         _q.withBroadcast.Clone(),
+		withAutomation:        _q.withAutomation.Clone(),
+		withAutomationVersion: _q.withAutomationVersion.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -400,6 +425,17 @@ func (_q *EventQuery) WithAutomation(opts ...func(*AutomationQuery)) *EventQuery
 		opt(query)
 	}
 	_q.withAutomation = query
+	return _q
+}
+
+// WithAutomationVersion tells the query-builder to eager-load the nodes that are connected to
+// the "automation_version" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *EventQuery) WithAutomationVersion(opts ...func(*AutomationVersionQuery)) *EventQuery {
+	query := (&AutomationVersionClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withAutomationVersion = query
 	return _q
 }
 
@@ -481,11 +517,12 @@ func (_q *EventQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Event,
 	var (
 		nodes       = []*Event{}
 		_spec       = _q.querySpec()
-		loadedTypes = [4]bool{
+		loadedTypes = [5]bool{
 			_q.withWorkspace != nil,
 			_q.withContact != nil,
 			_q.withBroadcast != nil,
 			_q.withAutomation != nil,
+			_q.withAutomationVersion != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -530,6 +567,12 @@ func (_q *EventQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Event,
 	if query := _q.withAutomation; query != nil {
 		if err := _q.loadAutomation(ctx, query, nodes, nil,
 			func(n *Event, e *Automation) { n.Edges.Automation = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withAutomationVersion; query != nil {
+		if err := _q.loadAutomationVersion(ctx, query, nodes, nil,
+			func(n *Event, e *AutomationVersion) { n.Edges.AutomationVersion = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -661,6 +704,38 @@ func (_q *EventQuery) loadAutomation(ctx context.Context, query *AutomationQuery
 	}
 	return nil
 }
+func (_q *EventQuery) loadAutomationVersion(ctx context.Context, query *AutomationVersionQuery, nodes []*Event, init func(*Event), assign func(*Event, *AutomationVersion)) error {
+	ids := make([]int64, 0, len(nodes))
+	nodeids := make(map[int64][]*Event)
+	for i := range nodes {
+		if nodes[i].AutomationVersionID == nil {
+			continue
+		}
+		fk := *nodes[i].AutomationVersionID
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(automationversion.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "automation_version_id" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
 
 func (_q *EventQuery) sqlCount(ctx context.Context) (int, error) {
 	_spec := _q.querySpec()
@@ -701,6 +776,9 @@ func (_q *EventQuery) querySpec() *sqlgraph.QuerySpec {
 		}
 		if _q.withAutomation != nil {
 			_spec.Node.AddColumnOnce(event.FieldAutomationID)
+		}
+		if _q.withAutomationVersion != nil {
+			_spec.Node.AddColumnOnce(event.FieldAutomationVersionID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
