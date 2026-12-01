@@ -30,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/drain"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -444,10 +445,12 @@ func (p *Module) RemoveAllIn(ctx context.Context, tx *ent.Client, userID int64) 
 }
 
 // PruneSpentChallenges deletes the spent challenges recorded more than SpentChallengeRetention ago,
-// longer than a ceremony can live, and returns how many went.
+// longer than a ceremony can live, drain.Size rows per DELETE, and returns how many went.
 func (p *Module) PruneSpentChallenges(ctx context.Context) (int, error) {
-	cutoff := p.now().Add(-SpentChallengeRetention)
-	return p.ent.PasskeyChallenge.Delete().Where(passkeychallenge.CreatedAtLT(cutoff)).Exec(ctx)
+	spent := db.Batch(drain.Size, passkeychallenge.CreatedAtLT(p.now().Add(-SpentChallengeRetention)))
+	return drain.Batches(drain.Size, func() (int, error) {
+		return p.ent.PasskeyChallenge.Delete().Where(spent).Exec(ctx)
+	})
 }
 
 // ceremonyClaims is the sealed ceremony cookie: the library's session data, the User it was
