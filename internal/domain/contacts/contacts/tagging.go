@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contacttag"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 )
@@ -104,7 +105,24 @@ func (m *Module) RemoveTagIn(ctx context.Context, s *ent.Scoped, contactID int64
 // locked and its set read once, so each change is the write of its join row and its event, and the
 // Contact's row is written once for the whole set.
 func (m *Module) SetTagsIn(ctx context.Context, s *ent.Scoped, contactID int64, names []string) error {
-	want := lo.UniqBy(lo.Filter(names, func(n string, _ int) bool { return tagname.Key(n) != "" }), tagname.Key)
+	nonBlank := lo.Filter(names, func(n string, _ int) bool { return tagname.Key(n) != "" })
+	return m.changeTags(ctx, s, contactID, nonBlank, true)
+}
+
+// addTagsIn gives the Contact the named Tags it lacks inside the transaction s is bound to, as
+// SetTagsIn applies them, and removes none: the Contact is locked, its set read and its row written
+// once for all of them. A blank name is refused, as ApplyTagIn refuses it.
+func (m *Module) addTagsIn(ctx context.Context, s *ent.Scoped, contactID int64, names []string) error {
+	if len(names) == 0 {
+		return nil
+	}
+	return m.changeTags(ctx, s, contactID, names, false)
+}
+
+// changeTags applies the named Tags the Contact lacks and, when exclusive, removes the ones it has
+// that are not named, as SetTagsIn describes.
+func (m *Module) changeTags(ctx context.Context, s *ent.Scoped, contactID int64, names []string, exclusive bool) error {
+	want := lo.UniqBy(names, tagname.Key)
 	c, err := m.lockTagged(ctx, s, contactID)
 	if err != nil {
 		return err
@@ -133,7 +151,7 @@ func (m *Module) SetTagsIn(ctx context.Context, s *ent.Scoped, contactID int64, 
 		changed = true
 	}
 	for _, t := range have {
-		if wanted[t.NameKey] {
+		if !exclusive || wanted[t.NameKey] {
 			continue
 		}
 		if _, err := s.ContactTag().Delete().Where(contacttag.ContactID(contactID), contacttag.TagID(t.ID)).Exec(ctx); err != nil {
@@ -156,10 +174,7 @@ func (m *Module) SetTagsIn(ctx context.Context, s *ent.Scoped, contactID int64, 
 // in the Workspace.
 func (m *Module) lockTagged(ctx context.Context, s *ent.Scoped, contactID int64) (*ent.Contact, error) {
 	locked, err := m.locks.Lock(ctx, s, contactID)
-	if ent.IsNotFound(err) {
-		return nil, ErrNotFound
-	}
-	return locked.Contact(), err
+	return locked.Contact(), db.NotFoundAs(err, ErrNotFound)
 }
 
 // hasTag reports whether the Contact has the Tag.

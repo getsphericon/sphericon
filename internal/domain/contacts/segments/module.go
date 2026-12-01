@@ -4,6 +4,7 @@ package segments
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -96,20 +97,24 @@ type UpdateInput struct {
 // field catalogue. A condition with no tests is valid. This is the single rule set behind
 // a save (segmentsunchecked), Preview and Count.
 func (s *Module) Validate(ctx context.Context, ws *ent.Scoped, cond conditiontree.Segment) error {
-	if _, err := s.conditions.Compile(ctx, ws, cond); err != nil {
+	_, err := s.conditions.Compile(ctx, ws, cond)
+	return refused(err)
+}
+
+// refused is ErrInvalidCondition for a Condition that does not compile (condition.ErrInvalid), with
+// its refusal; a failure to read stays what it is.
+func refused(err error) error {
+	if errors.Is(err, condition.ErrInvalid) {
 		return ErrInvalidCondition.With(err.Error())
 	}
-	return nil
+	return err
 }
 
 // Get returns one Segment, archived or not, with its authors (ADR 0132). An unknown id is
 // ErrNotFound.
 func (s *Module) Get(ctx context.Context, ws *ent.Scoped, id int64) (*ent.Segment, error) {
 	seg, err := ws.Segment().QueryWithArchived().Where(segment.ID(id)).WithAuthors(ent.SegmentAuthorsEarliestFirst).Only(ctx)
-	if ent.IsNotFound(err) {
-		return nil, ErrNotFound
-	}
-	return seg, err
+	return seg, db.NotFoundAs(err, ErrNotFound)
 }
 
 // RefuseArchived is ErrArchived for an archived Segment, which is read-only until it is unarchived:
@@ -154,7 +159,7 @@ func (s *Module) Preview(ctx context.Context, ws *ent.Scoped, in PreviewInput) (
 	}
 	pred, err := s.conditions.Compile(ctx, ws, cond)
 	if err != nil {
-		return Counts{}, ErrInvalidCondition.With(err.Error())
+		return Counts{}, refused(err)
 	}
 	count, err := ws.Contact().Query().Where(pred).Count(ctx)
 	if err != nil {
@@ -168,7 +173,7 @@ func (s *Module) Preview(ctx context.Context, ws *ent.Scoped, in PreviewInput) (
 	if condition.CanBeUnknown(cond.Group) {
 		leftOut, err := s.conditions.LeftOut(ctx, ws, cond)
 		if err != nil {
-			return Counts{}, ErrInvalidCondition.With(err.Error())
+			return Counts{}, refused(err)
 		}
 		res.UnknownEngagement, err = ws.Contact().Query().Where(leftOut).Count(ctx)
 		if err != nil {
@@ -194,11 +199,8 @@ func (s *Module) Preview(ctx context.Context, ws *ent.Scoped, in PreviewInput) (
 // because their engagement is unknown, as Preview does.
 func (s *Module) Count(ctx context.Context, ws *ent.Scoped, id int64) (Counts, error) {
 	seg, err := ws.Segment().Get(ctx, id)
-	if ent.IsNotFound(err) {
-		return Counts{}, ErrNotFound
-	}
 	if err != nil {
-		return Counts{}, err
+		return Counts{}, db.NotFoundAs(err, ErrNotFound)
 	}
 	return s.Preview(ctx, ws, PreviewInput{Condition: &seg.Condition})
 }
@@ -257,17 +259,14 @@ func (s *Module) Contacts(ctx context.Context, ws *ent.Scoped, in ContactsInput)
 	cond := conditiontree.Segment{Group: conditiontree.Empty()}
 	if in.SegmentID != nil {
 		seg, err := ws.Segment().Get(ctx, *in.SegmentID)
-		if ent.IsNotFound(err) {
-			return pagination.IDPage[*ent.Contact]{}, ErrNotFound
-		}
 		if err != nil {
-			return pagination.IDPage[*ent.Contact]{}, err
+			return pagination.IDPage[*ent.Contact]{}, db.NotFoundAs(err, ErrNotFound)
 		}
 		cond = seg.Condition
 	}
 	pred, err := s.conditions.Compile(ctx, ws, cond)
 	if err != nil {
-		return pagination.IDPage[*ent.Contact]{}, ErrInvalidCondition.With(err.Error())
+		return pagination.IDPage[*ent.Contact]{}, refused(err)
 	}
 	limit := in.Limit
 	if limit < 1 {
@@ -318,11 +317,8 @@ var _ = db.Declare(
 func (s *Module) Archive(ctx context.Context, ws *ent.Scoped, id int64) (*ent.Segment, error) {
 	err := s.bus.WithinWorkspaceLockTx(ctx, ws, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
 		seg, err := wl.Segment().Get(ctx, id)
-		if ent.IsNotFound(err) {
-			return ErrNotFound
-		}
 		if err != nil {
-			return err
+			return db.NotFoundAs(err, ErrNotFound)
 		}
 		if seg.ArchivedAt != nil {
 			return nil
@@ -339,11 +335,8 @@ func (s *Module) Archive(ctx context.Context, ws *ent.Scoped, id int64) (*ent.Se
 // archived changes nothing; a missing Segment is ErrNotFound.
 func (s *Module) Unarchive(ctx context.Context, ws *ent.Scoped, id int64) (*ent.Segment, error) {
 	err := ws.Segment().Unarchive(ctx, id)
-	if ent.IsNotFound(err) {
-		return nil, ErrNotFound
-	}
 	if err != nil {
-		return nil, err
+		return nil, db.NotFoundAs(err, ErrNotFound)
 	}
 	return s.Get(ctx, ws, id)
 }

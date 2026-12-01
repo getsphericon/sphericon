@@ -52,10 +52,11 @@ func TestTelegramResumePreservesASourceScopedOptOut(t *testing.T) {
 	assert.Nil(t, everything)
 }
 
-func TestTelegramStopFansOutToTheMessageAndVisitorOwnersOnlyOnTransitions(t *testing.T) {
+func TestTelegramStopReachesTheMessagesContactButNoVisitorsOnlyOnTransitions(t *testing.T) {
 	env := testhelper.Setup(t)
 	botA := env.AcmeTelegram(t)
-	// The received message names Liam; the chat now reaches Emma through her fixture Visitor.
+	// The received message names Liam; Emma's fixture Visitor has the chat too, but a Visitor's
+	// Binding reaches no Contact (ADR 0171).
 	env.DB.OutboundMessage.UpdateOneID(fixtures.OutboundMessageParkedClaimID).
 		SetStatus(outboundmessage.StatusSent).SetChannel(channels.Telegram).
 		SetContactID(fixtures.ContactLiamID).SetDestination(fixtures.BindingEmmaPhoneDestination).
@@ -68,11 +69,11 @@ func TestTelegramStopFansOutToTheMessageAndVisitorOwnersOnlyOnTransitions(t *tes
 	stopped := optedOut(t, env, user)
 	assert.False(t, stopped)
 	transitions := unsubscribedContacts(t, env)
-	assert.Equal(t, []int64{fixtures.ContactLiamID, fixtures.ContactEmmaID}, transitions)
+	assert.Equal(t, []int64{fixtures.ContactLiamID}, transitions)
 	fresh := env.PostTelegramUpdate(t, botA, pressed(4, user, 77, "cb-4", "unsubscribe"))
 	require.Equal(t, http.StatusOK, fresh.Code)
 	stopped = optedOut(t, env, user)
 	assert.True(t, stopped)
 	transitions = unsubscribedContacts(t, env)
-	assert.Equal(t, []int64{fixtures.ContactLiamID, fixtures.ContactEmmaID, fixtures.ContactLiamID, fixtures.ContactEmmaID}, transitions)
+	assert.Equal(t, []int64{fixtures.ContactLiamID, fixtures.ContactLiamID}, transitions)
 }

@@ -134,16 +134,10 @@ func Named(name string) predicate.Tag {
 // Get returns the Tag with the given id, ErrNotFound when the Workspace has none.
 func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Tag, error) {
 	t, err := s.Tag().Get(ctx, id)
-	if ent.IsNotFound(err) {
-		return nil, ErrNotFound
-	}
-	return t, err
+	return t, db.NotFoundAs(err, ErrNotFound)
 }
 
 func requireContact(ctx context.Context, s *ent.Scoped, contactID int64) error {
 	_, err := s.Contact().Get(ctx, contactID)
-	if ent.IsNotFound(err) {
-		return ErrContactNotFound
-	}
-	return err
+	return db.NotFoundAs(err, ErrContactNotFound)
 }

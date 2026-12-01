@@ -351,9 +351,6 @@ type importSummary struct {
 	Created, Updated, Failed int
 }
 
-// recordImport records one contact.import Audit entry for a whole import: the actor of
-// s and the row counts, never a Contact or a value. The Contact intake writes its rows through
-// an unaudited scope (events.Unaudited) so only this entry reaches the log.
 // The keys of a Contact import's Audit diff: the counts of its rows, a shape of the Audit log's own.
 const (
 	importDiffCreated = "created"
@@ -361,6 +358,9 @@ const (
 	importDiffFailed  = "failed"
 )
 
+// recordImport records one contact.import Audit entry for a whole import: the actor of
+// s and the row counts, never a Contact or a value. The Contact intake writes its rows through
+// an unaudited scope (events.Unaudited) so only this entry reaches the log.
 func (m *Module) recordImport(ctx context.Context, s *ent.Scoped, sum importSummary) error {
 	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
 		return events.RecordAudit(ctx, pub, &events.AuditEntry{
@@ -729,8 +729,6 @@ func (m *Module) publishCreated(ctx context.Context, s *ent.Scoped, c *ent.Conta
 	return m.bus.PublishIn(ctx, s, &events.ContactCreated{WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email)})
 }
 
-// normalized trims alias keys, lower-cases the email and drops blank ones, so
-// "Alice@X.com " and "alice@x.com" are the same alias key everywhere.
 // normalized trims the alias keys and lowercases the email; one set blank keeps the stored value.
 func (in UpdateInput) normalized() UpdateInput {
 	in.SubjectID = trimmedPatch(in.SubjectID)

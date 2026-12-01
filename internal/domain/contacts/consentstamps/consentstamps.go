@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
@@ -61,6 +62,12 @@ type Key struct {
 	Channel     channels.Channel
 	Destination string
 	Source      string
+}
+
+// Everything is the Key of destination's `everything` source on channel: its Channel-wide opt-out,
+// and the Confirmation and Engagement tracking consent, which are stamped on it.
+func Everything(channel channels.Channel, destination string) Key {
+	return Key{Channel: channel, Destination: destination, Source: eligibility.SourceEverything}
 }
 
 // The unique constraint of the stamp's table: one row per key, which Hold inserts ON CONFLICT DO

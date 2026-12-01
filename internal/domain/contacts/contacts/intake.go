@@ -175,10 +175,8 @@ func (m *Module) intake(ctx context.Context, s *ent.Scoped, src contact.Source, 
 			in.EngagementTracking = engagementtracking.RefusalsOf(in.EngagementTracking)
 			return m.recordTracking(ctx, ts, res, in)
 		}
-		for _, name := range in.Tags {
-			if _, err := m.ApplyTagIn(ctx, ts, res.Contact.ID, name); err != nil {
-				return err
-			}
+		if err := m.addTagsIn(ctx, ts, res.Contact.ID, in.Tags); err != nil {
+			return err
 		}
 		if err := m.confirm(ctx, ts, res, in); err != nil {
 			return err
@@ -254,10 +252,11 @@ func admitAddress(ctx context.Context, s *ent.Scoped, email *string, mail map[st
 // evidence was collected for them. Consent for a Destination the Contact lacks is refused, so an
 // import row never drops it silently.
 func (m *Module) confirm(ctx context.Context, s *ent.Scoped, res Result, in IntakeInput) error {
+	email, phone := consentDestinations(res, in)
 	if ev := in.EmailConsent; ev != nil {
 		err := m.confirmations.ImportIn(ctx, s, confirmations.ImportInput{
 			Channel:     channels.Email,
-			Destination: lo.CoalesceOrEmpty(emailcase.Of(lo.FromPtr(in.Email)), lo.FromPtr(res.Contact.Email)),
+			Destination: email,
 			Evidence:    *ev,
 		})
 		if err != nil {
@@ -267,7 +266,7 @@ func (m *Module) confirm(ctx context.Context, s *ent.Scoped, res Result, in Inta
 	if ev := in.SMSConsent; ev != nil {
 		return m.confirmations.ImportIn(ctx, s, confirmations.ImportInput{
 			Channel:     channels.SMS,
-			Destination: lo.CoalesceOrEmpty(lo.FromPtr(res.Phone), lo.FromPtr(res.Contact.Phone)),
+			Destination: phone,
 			Evidence:    *ev,
 		})
 	}
@@ -279,11 +278,20 @@ func (m *Module) confirm(ctx context.Context, s *ent.Scoped, res Result, in Inta
 // Contact lacks is refused. The consent was collected for the address and the number the row
 // names, as SMS consent for its phone.
 func (m *Module) recordTracking(ctx context.Context, s *ent.Scoped, res Result, in IntakeInput) error {
+	email, phone := consentDestinations(res, in)
 	return m.tracking.ImportIn(ctx, s, engagementtracking.ImportInput{
-		Email:        lo.CoalesceOrEmpty(emailcase.Of(lo.FromPtr(in.Email)), lo.FromPtr(res.Contact.Email)),
-		Phone:        lo.CoalesceOrEmpty(lo.FromPtr(res.Phone), lo.FromPtr(res.Contact.Phone)),
+		Email:        email,
+		Phone:        phone,
 		Observations: in.EngagementTracking,
 	})
+}
+
+// consentDestinations are the email address and the phone a row's consent was collected for: the
+// row's, else the ones its Contact has ("" when neither has one).
+func consentDestinations(res Result, in IntakeInput) (email, phone string) {
+	email = lo.CoalesceOrEmpty(emailcase.Of(lo.FromPtr(in.Email)), lo.FromPtr(res.Contact.Email))
+	phone = lo.CoalesceOrEmpty(lo.FromPtr(res.Phone), lo.FromPtr(res.Contact.Phone))
+	return email, phone
 }
 
 // Verdicts judge rows as the intake would, writing nothing (a CSV import's preview, ADR 0138): an

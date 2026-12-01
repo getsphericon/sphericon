@@ -654,11 +654,11 @@ func (m *Module) checkBranches(ctx context.Context, s *ent.Scoped, steps automat
 				return refuse(st, fmt.Sprintf("path %d: a condition has at most %d groups and tests, this one has %d", i+1, rules.MaxConditionNodes, size))
 			}
 			err := m.conditions.CheckBranch(ctx, s, p.Condition)
-			if errors.Is(err, condition.ErrStorage) {
-				return err
+			if errors.Is(err, condition.ErrInvalid) {
+				return refuse(st, fmt.Sprintf("path %d: %s", i+1, err.Error()))
 			}
 			if err != nil {
-				return refuse(st, fmt.Sprintf("path %d: %s", i+1, err.Error()))
+				return err
 			}
 			unknown, err := m.senders.Unknown(ctx, s, condition.NamedSenders(p.Condition.Group))
 			if err != nil {

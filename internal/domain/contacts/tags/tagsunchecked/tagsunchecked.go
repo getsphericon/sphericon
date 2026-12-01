@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 )
 
 // Module is the tags module's unchecked removal: it opens a Deletion on the Tag's row and applies
@@ -47,8 +48,5 @@ func (m *Module) DeletionIn(ctx context.Context, l *ent.WorkspaceLocked, id int6
 // opened in.
 func (m *Module) ApplyDeletion(ctx context.Context, l *ent.WorkspaceLocked, d *Deletion) error {
 	err := l.Tag().DeleteOneID(d.tag.ID).Exec(ctx)
-	if ent.IsNotFound(err) {
-		return tags.ErrNotFound
-	}
-	return err
+	return db.NotFoundAs(err, tags.ErrNotFound)
 }

@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/destkey"
 	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -211,7 +212,7 @@ type AddSMSInput struct {
 // opt-out state is superseded, as Add's.
 func (m *Module) AddSMS(ctx context.Context, s *ent.Scoped, in AddSMSInput) (Change, error) {
 	number := in.Number
-	admitted, err := m.stamps.Admit(ctx, s, consentstamps.Observation{Key: smsKey(number), Fact: consentstamps.OptOut, Occurred: in.At, Refusal: true})
+	admitted, err := m.stamps.Admit(ctx, s, consentstamps.Observation{Key: consentstamps.Everything(channels.SMS, number), Fact: consentstamps.OptOut, Occurred: in.At, Refusal: true})
 	if err != nil || !admitted {
 		return Change{Superseded: err == nil}, err
 	}
@@ -233,9 +234,11 @@ func (m *Module) AddSMS(ctx context.Context, s *ent.Scoped, in AddSMSInput) (Cha
 		SetDestination(number).
 		SetSendingSource(eligibility.SourceEverything).
 		SetVia(in.Via)
-	holder, err := s.Contact().Query().Where(contact.Phone(number)).OnlyID(ctx)
+	var holder int64
+	c, err := m.locks.Reference(ctx, s, contact.Phone(number))
 	switch {
 	case err == nil:
+		holder = c.ID
 		create.SetContactID(holder)
 	case !ent.IsNotFound(err):
 		return Change{}, fmt.Errorf("find the number's contact: %w", err)
@@ -244,24 +247,13 @@ func (m *Module) AddSMS(ctx context.Context, s *ent.Scoped, in AddSMSInput) (Cha
 	return Change{ID: id, ContactID: holder}, err
 }
 
-// smsKey is the consent state of the Channel-wide SMS opt-out of number.
-func smsKey(number string) consentstamps.Key {
-	return consentstamps.Key{Channel: channels.SMS, Destination: number, Source: eligibility.SourceEverything}
-}
-
 // LiftSMS lifts the Channel-wide opt-out of a phone number: the person texted START, at at. Nothing
 // to lift is a no-op. It records no consent: the START's Confirmation is the caller's to record.
 // It reports false and lifts nothing for a START older than the number's opt-out state: the
 // person stopped after it (ADR 0154).
 func (m *Module) LiftSMS(ctx context.Context, s *ent.Scoped, number string, at consentstamps.Occurrence) (bool, error) {
-	admitted, err := m.stamps.Admit(ctx, s, consentstamps.Observation{Key: smsKey(number), Fact: consentstamps.OptOut, Occurred: at})
-	if err != nil || !admitted {
-		return false, err
-	}
-	if _, err := s.Unsubscribe().Delete().Where(smsEverything(number)...).Exec(ctx); err != nil {
-		return false, fmt.Errorf("lift opt-out: %w", err)
-	}
-	return true, nil
+	admitted, _, err := m.liftEverything(ctx, s, channels.SMS, number, at)
+	return admitted, err
 }
 
 // LiftEmail lifts the opt-out of everything of an email address: the person confirmed a fresh
@@ -269,25 +261,13 @@ func (m *Module) LiftSMS(ctx context.Context, s *ent.Scoped, number string, at c
 // lifted: none to lift, or a return older than the address's opt-out state (the person left after
 // it, ADR 0154), lifts nothing. The return's Event is the caller's to publish.
 func (m *Module) LiftEmail(ctx context.Context, s *ent.Scoped, address string, at consentstamps.Occurrence) (bool, error) {
-	k := consentstamps.Key{Channel: channels.Email, Destination: address, Source: eligibility.SourceEverything}
-	admitted, err := m.stamps.Admit(ctx, s, consentstamps.Observation{Key: k, Fact: consentstamps.OptOut, Occurred: at})
-	if err != nil || !admitted {
-		return false, err
-	}
-	n, err := s.Unsubscribe().Delete().Where(
-		unsubscribe.ChannelEQ(channels.Email),
-		unsubscribe.DestinationEQ(address),
-		unsubscribe.SendingSourceEQ(eligibility.SourceEverything),
-	).Exec(ctx)
-	if err != nil {
-		return false, fmt.Errorf("lift opt-out: %w", err)
-	}
-	return n > 0, nil
+	admitted, n, err := m.liftEverything(ctx, s, channels.Email, address, at)
+	return admitted && n > 0, err
 }
 
 // SMSOptOut is the Channel-wide opt-out of a phone number, nil when it has none.
 func (m *Module) SMSOptOut(ctx context.Context, s *ent.Scoped, number string) (*ent.Unsubscribe, error) {
-	u, err := s.Unsubscribe().Query().Where(smsEverything(number)...).Order(ent.Asc(unsubscribe.FieldID)).First(ctx)
+	u, err := s.Unsubscribe().Query().Where(everything(channels.SMS, number)...).Order(ent.Asc(unsubscribe.FieldID)).First(ctx)
 	if ent.IsNotFound(err) {
 		return nil, nil
 	}
@@ -311,15 +291,31 @@ func (m *Module) SMSNumbersOf(ctx context.Context, s *ent.Scoped, contactID int6
 	return numbers, nil
 }
 
-// smsEverything is the Channel-wide opt-out of the number: kept by the number, or by its hash once
-// the Contact whose phone it was is erased (unsubscribesunchecked), so a STOP, a START and the
-// Contact card find an erased person's opt-out when the number comes back.
-func smsEverything(number string) []predicate.Unsubscribe {
+// everything is the Channel-wide opt-out of destination on channel, by any key it is kept by
+// (destkey): a STOP, a START and the Contact card find an erased person's SMS opt-out when the
+// number comes back.
+func everything(channel channels.Channel, destination string) []predicate.Unsubscribe {
 	return []predicate.Unsubscribe{
-		unsubscribe.ChannelEQ(channels.SMS),
-		unsubscribe.DestinationIn(number, phone.Hash(number)),
+		unsubscribe.ChannelEQ(channel),
+		unsubscribe.DestinationIn(destkey.Keys(channel, destination)...),
 		unsubscribe.SendingSourceEQ(eligibility.SourceEverything),
 	}
+}
+
+// liftEverything deletes the Channel-wide opt-out of destination on channel, once a return that
+// occurred at is admitted over the opt-out state (ADR 0154). It reports whether the return was
+// admitted and how many rows it deleted.
+func (m *Module) liftEverything(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination string, at consentstamps.Occurrence) (admitted bool, lifted int, err error) {
+	obs := consentstamps.Observation{Key: consentstamps.Everything(channel, destination), Fact: consentstamps.OptOut, Occurred: at}
+	admitted, err = m.stamps.Admit(ctx, s, obs)
+	if err != nil || !admitted {
+		return false, 0, err
+	}
+	lifted, err = s.Unsubscribe().Delete().Where(everything(channel, destination)...).Exec(ctx)
+	if err != nil {
+		return false, 0, fmt.Errorf("lift opt-out: %w", err)
+	}
+	return true, lifted, nil
 }
 
 // LiftTelegram lifts the Channel-wide opt-out of a Telegram user: they asked to receive again, at
@@ -327,17 +323,6 @@ func smsEverything(number string) []predicate.Unsubscribe {
 // scope is lifted: a source-scoped opt-out the person chose by a link in a message stays. It
 // reports false and lifts nothing for a return older than the user's opt-out state (ADR 0154).
 func (m *Module) LiftTelegram(ctx context.Context, s *ent.Scoped, destination string, at consentstamps.Occurrence) (bool, error) {
-	k := consentstamps.Key{Channel: channels.Telegram, Destination: destination, Source: eligibility.SourceEverything}
-	admitted, err := m.stamps.Admit(ctx, s, consentstamps.Observation{Key: k, Fact: consentstamps.OptOut, Occurred: at})
-	if err != nil || !admitted {
-		return false, err
-	}
-	if _, err := s.Unsubscribe().Delete().Where(
-		unsubscribe.ChannelEQ(channels.Telegram),
-		unsubscribe.DestinationEQ(destination),
-		unsubscribe.SendingSourceEQ(eligibility.SourceEverything),
-	).Exec(ctx); err != nil {
-		return false, fmt.Errorf("lift opt-out: %w", err)
-	}
-	return true, nil
+	admitted, _, err := m.liftEverything(ctx, s, channels.Telegram, destination, at)
+	return admitted, err
 }

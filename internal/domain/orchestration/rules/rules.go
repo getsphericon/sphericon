@@ -480,8 +480,12 @@ func (m *Module) validateCondition(ctx context.Context, s *ent.Scoped, cond cond
 	if size > MaxConditionNodes {
 		return ErrInvalid.With(fmt.Sprintf("a Condition has at most %d groups and tests, this one has %d", MaxConditionNodes, size))
 	}
-	if _, err := m.conditions.RulePredicate(ctx, s, cond, nil); err != nil {
+	_, err := m.conditions.RulePredicate(ctx, s, cond, nil)
+	if errors.Is(err, condition.ErrInvalid) {
 		return ErrInvalid.With(err.Error())
+	}
+	if err != nil {
+		return err
 	}
 	unknown, err := m.senders.Unknown(ctx, s, condition.NamedSenders(cond.Group))
 	if err != nil {
@@ -645,11 +649,11 @@ func (m *Module) Evaluate(ctx context.Context, s *ent.Scoped, ev Event) ([]int64
 // retrying cannot fix it, and the other Rules must still run.
 func (m *Module) holds(ctx context.Context, s *ent.Scoped, cond conditiontree.Rule, ev Event) (bool, error) {
 	pred, err := m.conditions.RulePredicate(ctx, s, cond, ev.Properties)
-	if errors.Is(err, condition.ErrStorage) {
-		return false, err
+	if errors.Is(err, condition.ErrInvalid) {
+		return false, nil
 	}
 	if err != nil {
-		return false, nil
+		return false, err
 	}
 	match := contact.And(contact.ID(ev.ContactID), pred)
 	return s.Contact().Query().Where(match).Exist(ctx)

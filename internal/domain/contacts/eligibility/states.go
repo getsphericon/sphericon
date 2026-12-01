@@ -17,7 +17,7 @@ import (
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
-	"github.com/getsphericon/sphericon/internal/kernel/phone"
+	"github.com/getsphericon/sphericon/internal/kernel/destkey"
 )
 
 // State is a Destination's standing on its Channel, as Send eligibility decides a Broadcast to it
@@ -77,6 +77,19 @@ type ContactStates struct {
 	Telegram ChannelState
 }
 
+// On is the Contact's standing on ch.
+func (cs ContactStates) On(ch channels.Channel) ChannelState {
+	switch ch {
+	case channels.Email:
+		return cs.Email
+	case channels.SMS:
+		return cs.SMS
+	case channels.Telegram:
+		return cs.Telegram
+	}
+	return ChannelState{}
+}
+
 // broadcastMode is the mode a Channel state is decided in: a Broadcast's.
 var broadcastMode = Marketing(SourceBroadcasts)
 
@@ -106,10 +119,9 @@ func (m *Module) ChannelStates(ctx context.Context, s *ent.Scoped, contacts []*e
 	if err != nil {
 		return nil, err
 	}
-	dests := map[channels.Channel][]string{
-		channels.Email:    lo.Map(email, func(r stateRow, _ int) string { return r.Destination }),
-		channels.SMS:      lo.FlatMap(sms, func(r stateRow, _ int) []string { return []string{r.Destination, phone.Hash(r.Destination)} }),
-		channels.Telegram: lo.Map(telegram, func(r stateRow, _ int) string { return r.Destination }),
+	dests := map[channels.Channel][]string{}
+	for ch, rows := range map[channels.Channel][]stateRow{channels.Email: email, channels.SMS: sms, channels.Telegram: telegram} {
+		dests[ch] = lo.FlatMap(rows, func(r stateRow, _ int) []string { return destkey.Keys(ch, r.Destination) })
 	}
 	f, err := readFacts(ctx, s, dests)
 	if err != nil {
@@ -244,7 +256,7 @@ func readFacts(ctx context.Context, s *ent.Scoped, dests map[channels.Channel][]
 	// table names its columns as the Unsubscribe's do.
 	of := func(sel *sql.Selector) {
 		ps := make([]*sql.Predicate, 0, len(dests))
-		for _, ch := range []channels.Channel{channels.Email, channels.SMS, channels.Telegram} {
+		for _, ch := range channels.All() {
 			ps = append(ps, sql.And(
 				sql.EQ(sel.C(unsubscribe.FieldChannel), string(ch)),
 				sql.In(sel.C(unsubscribe.FieldDestination), lo.ToAnySlice(dests[ch])...),
@@ -283,17 +295,9 @@ func readFacts(ctx context.Context, s *ent.Scoped, dests map[channels.Channel][]
 	return f, nil
 }
 
-// keys are the keys a Destination's rows may be kept by, as the layers match them: on sms the
-// number or its hash.
+// keys are the keys a Destination's rows may be kept by, as the layers match them (destkey).
 func keys(channel channels.Channel, destination string) []destKey {
-	k := destKey{channel, destination}
-	switch channel {
-	case channels.SMS:
-		return []destKey{k, {channel, phone.Hash(destination)}}
-	case channels.Email, channels.Telegram:
-		// Kept by the Destination alone.
-	}
-	return []destKey{k}
+	return lo.Map(destkey.Keys(channel, destination), func(d string, _ int) destKey { return destKey{channel, d} })
 }
 
 // state is the ChannelState of the Destination r, with its rows.

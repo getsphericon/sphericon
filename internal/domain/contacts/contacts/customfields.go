@@ -136,10 +136,7 @@ type CustomFieldUpdateInput struct {
 // has none.
 func (m *Module) CustomField(ctx context.Context, s *ent.Scoped, id int64) (*ent.CustomField, error) {
 	field, err := s.CustomField().Get(ctx, id)
-	if ent.IsNotFound(err) {
-		return nil, ErrCustomFieldNotFound
-	}
-	return field, err
+	return field, db.NotFoundAs(err, ErrCustomFieldNotFound)
 }
 
 // CustomFields returns the Workspace's whole Custom field catalogue, ascending by key.

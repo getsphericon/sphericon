@@ -5,8 +5,8 @@ import (
 	"fmt"
 
 	"github.com/getsphericon/sphericon/ent"
-	entbinding "github.com/getsphericon/sphericon/ent/binding"
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
@@ -41,7 +41,7 @@ func (b batchRun) refuse(ctx context.Context, t *tally, r readRecord, item batch
 		}
 		switch f.channel {
 		case channels.Telegram:
-			users, err := telegramUsersOf(ctx, s, contactID)
+			users, err := ownTelegramUsers(ctx, s, contactID)
 			if err != nil {
 				return nil, err
 			}
@@ -92,32 +92,18 @@ func (b batchRun) record(ctx context.Context, s *ent.Scoped, f refusalFact, dest
 	if f.refusal == csvimport.RefusalBroadcasts {
 		in.Source = eligibility.SourceBroadcasts
 	}
-	var optOut *ent.Unsubscribe
-	var err error
-	switch f.channel {
-	case channels.Email:
-		optOut, err = b.m.stops.EmailUnsubscribe(ctx, s, in)
-	case channels.Telegram:
-		optOut, err = b.m.stops.TelegramUnsubscribe(ctx, s, in)
-	case channels.SMS:
-		optOut, err = b.m.stops.SMSUnsubscribe(ctx, s, in)
-	}
+	optOut, err := b.m.stops.Unsubscribe(ctx, s, f.channel, in)
 	if ent.IsNotFound(err) {
 		return false, nil
 	}
 	return optOut != nil, err
 }
 
-// telegramUsersOf are the Telegram users of the Contact's own Bindings, its Destinations on
+// ownTelegramUsers are the Telegram users of the Contact's own Bindings, its Destinations on
 // Telegram; none for no Contact.
-func telegramUsersOf(ctx context.Context, s *ent.Scoped, contactID int64) ([]string, error) {
+func ownTelegramUsers(ctx context.Context, s *ent.Scoped, contactID int64) ([]string, error) {
 	if contactID == 0 {
 		return nil, nil
 	}
-	return s.Binding().Query().
-		Where(entbinding.ChannelEQ(entbinding.ChannelTelegram), entbinding.ContactID(contactID)).
-		Unique(true).
-		Order(entbinding.ByDestination()).
-		Select(entbinding.FieldDestination).
-		Strings(ctx)
+	return bindings.NewReads().OwnTelegramUsers(ctx, s, contactID)
 }

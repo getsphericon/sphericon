@@ -3,6 +3,7 @@ package events
 import (
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 )
 
@@ -39,6 +40,21 @@ type ConsentSuperseded struct {
 	IntegrationID int64     `json:"integrationId,omitempty"`
 	DedupID       string    `json:"dedupId,omitempty"`
 	ObservedAt    time.Time `json:"observedAt"`
+}
+
+// On names the observation's Channel and its Destination there: an address as Email, a number as
+// Phone. A Telegram user id has no column of the Event row: the Event names it by its Contact.
+func (e *ConsentSuperseded) On(channel channels.Channel, destination string) *ConsentSuperseded {
+	e.Channel = string(channel)
+	switch channel {
+	case channels.Email:
+		e.Email = destination
+	case channels.SMS:
+		e.Phone = destination
+	case channels.Telegram:
+		// Named by its Contact.
+	}
+	return e
 }
 
 func (*ConsentSuperseded) EventName() string            { return systemevent.ContactConsentSuperseded }
