@@ -1835,7 +1835,7 @@ export default interface Resources {
         "yahoo": "Yahoo and AOL"
       },
       "title": "By mailbox provider",
-      "windowNote": "The rows count the messages sent in the window and what became of them since, so they can differ from the domains' rates above, which count deliveries when they happened. Bounced counts every bounce, soft or hard; Bounce rate counts hard bounces only."
+      "windowNote": "The rows count the messages sent in the window and what became of them since, so they can differ from the domains' rates above, which count each event when it happened. Bounced counts every bounce, soft or hard; Bounce rate counts hard bounces only."
     },
     "messageEditor": {
       "insertVariable": "Insert variable",
