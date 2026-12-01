@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/drain"
 	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
@@ -129,20 +130,9 @@ func (m *Module) Purge(ctx context.Context, retention time.Duration, batch int) 
 		return 0, nil
 	}
 	cutoff := m.now().Add(-retention)
-	client := m.client
+	expired := db.BatchBy(batch, capturedmessage.FieldID, capturedmessage.CreatedAtLT(cutoff))
 	total, err := drain.Batches(batch, func() (int, error) {
-		ids, err := client.CapturedMessage.Query().
-			Where(capturedmessage.CreatedAtLT(cutoff)).
-			Order(capturedmessage.ByID()).
-			Limit(batch).
-			IDs(ctx)
-		if err != nil {
-			return 0, fmt.Errorf("capturedmessages: find expired: %w", err)
-		}
-		if len(ids) == 0 {
-			return 0, nil
-		}
-		n, err := client.CapturedMessage.Delete().Where(capturedmessage.IDIn(ids...)).Exec(ctx)
+		n, err := m.client.CapturedMessage.Delete().Where(expired).Exec(ctx)
 		if err != nil {
 			return 0, fmt.Errorf("capturedmessages: purge expired: %w", err)
 		}

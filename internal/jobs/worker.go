@@ -196,7 +196,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewRefreshPrivateRelayWorker(deps.Machine))
 	river.AddWorker(workers, NewPruneTrackingAttemptsWorker(entClient, now))
 	river.AddWorker(workers, NewPruneEventsWorker(entClient, deps.Rules, deps.Retention.Events, now))
-	river.AddWorker(workers, NewPruneSkippedEntriesWorker(deps.Automations, entClient, deps.Retention.Events))
+	river.AddWorker(workers, NewPruneSkippedEntriesWorker(deps.Automations, entClient))
 	river.AddWorker(workers, NewPruneFrequencyCountsWorker(deps.FrequencyCaps, entClient))
 	river.AddWorker(workers, NewDateTickWorker(entClient, deps.Automations))
 	river.AddWorker(workers, NewDecideOccurrencesWorker(entClient, stepper))

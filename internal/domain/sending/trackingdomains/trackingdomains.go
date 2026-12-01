@@ -29,6 +29,7 @@ import (
 	"strings"
 	"time"
 
+	"entgo.io/ent/dialect/sql"
 	"github.com/qmuntal/stateless"
 	"golang.org/x/net/publicsuffix"
 
@@ -423,12 +424,15 @@ func (m *Module) Recheck(ctx context.Context, id int64) error {
 	return m.checkRow(ctx, m.client.Scoped(row.WorkspaceID), row)
 }
 
-// Due returns every Tracking domain whose host is verified, retired ones included, so a host that
-// stops answering is demoted, and a retired one whose CNAME left is dropped, within one tick. A
-// pending host is checked only when its Owner asks. Each row holds only its id and its Workspace
-// (the check job names both).
-func (m *Module) Due(ctx context.Context) ([]*ent.TrackingDomain, error) {
+// Due returns up to limit Tracking domains whose host is verified, retired ones included, so a host
+// that stops answering is demoted, and a retired one whose CNAME left is dropped, over successive
+// ticks: least-recently-checked first, never-checked ones before the rest (plain ascending order
+// would put NULLs last in Postgres). A pending host is checked only when its Owner asks. Each row
+// holds only its id and its Workspace (the check job names both).
+func (m *Module) Due(ctx context.Context, limit int) ([]*ent.TrackingDomain, error) {
 	return m.client.TrackingDomain.Query().Where(trackinghostchanges.Serving()).
+		Order(trackingdomain.ByCheckedAt(sql.OrderAsc(), sql.OrderNullsFirst())).
+		Limit(limit).
 		Select(trackingdomain.FieldID, trackingdomain.FieldWorkspaceID).
 		All(ctx)
 }

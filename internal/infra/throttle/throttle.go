@@ -14,6 +14,8 @@ import (
 	stdsql "database/sql"
 	"encoding/hex"
 	"errors"
+	"maps"
+	"slices"
 	"strconv"
 	"time"
 
@@ -23,8 +25,10 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/authattempt"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
+	"github.com/getsphericon/sphericon/internal/kernel/drain"
 	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 )
 
@@ -346,20 +350,22 @@ func confirmationKey(workspaceID int64, destination string) string {
 }
 
 // Purge deletes the rows whose last failure is past their Kind's window (a delay is
-// never longer than the window, so they no longer matter) and reports how many.
+// never longer than the window, so they no longer matter) and reports how many. One DELETE
+// covers every Kind, drain.Size rows at a time; a Kind without a Rule is left alone.
 func (a *Attempts) Purge(ctx context.Context) (int, error) {
-	now := a.now()
-	total := 0
-	for kind, rule := range a.rules {
-		n, err := a.ent.AuthAttempt.Delete().
-			Where(authattempt.KindEQ(kind), authattempt.LastAttemptAtLT(now.Add(-rule.Window))).
-			Exec(ctx)
-		if err != nil {
-			return total, err
-		}
-		total += n
+	if len(a.rules) == 0 {
+		return 0, nil
 	}
-	return total, nil
+	now := a.now()
+	stale := make([]predicate.AuthAttempt, 0, len(a.rules))
+	for _, kind := range slices.Sorted(maps.Keys(a.rules)) {
+		cutoff := now.Add(-a.rules[kind].Window)
+		stale = append(stale, authattempt.And(authattempt.KindEQ(kind), authattempt.LastAttemptAtLT(cutoff)))
+	}
+	batch := db.Batch(drain.Size, authattempt.Or(stale...))
+	return drain.Batches(drain.Size, func() (int, error) {
+		return a.ent.AuthAttempt.Delete().Where(batch).Exec(ctx)
+	})
 }
 
 // Counter is the counter of one Kind, as the login and signup modules see it: the Kind is

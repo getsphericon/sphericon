@@ -26,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
+	"github.com/getsphericon/sphericon/internal/kernel/drain"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 )
@@ -350,16 +351,17 @@ func (c *Chats) Receive(ctx context.Context, s *ent.Scoped, integrationID int64,
 }
 
 // PruneStartTokens deletes the Start tokens that lapsed by the clock or were used, in every
-// Workspace, and returns how many went. A lapsed or used token redeems nothing; the tracker and a
-// merge tag issue a fresh one per call, so they would otherwise pile up. The one operation of the
-// package that takes the raw client, called by a river job: the tokens belong to no one Workspace's
-// request.
+// Workspace, drain.Size rows per DELETE so a large backlog never holds a long lock, and returns how
+// many went. A lapsed or used token redeems nothing; the tracker and a merge tag issue a fresh one
+// per call, so they would otherwise pile up. The one operation of the package that takes the raw
+// client, called by a river job: the tokens belong to no one Workspace's request.
 func (c *Chats) PruneStartTokens(ctx context.Context, client *ent.Client) (int, error) {
-	n, err := client.StartToken.Delete().
-		Where(starttoken.Or(starttoken.ExpiresAtLTE(c.now()), starttoken.UsedAtNotNil())).
-		Exec(ctx)
+	spent := db.Batch(drain.Size, starttoken.Or(starttoken.ExpiresAtLTE(c.now()), starttoken.UsedAtNotNil()))
+	n, err := drain.Batches(drain.Size, func() (int, error) {
+		return client.StartToken.Delete().Where(spent).Exec(ctx)
+	})
 	if err != nil {
-		return 0, fmt.Errorf("prune start tokens: %w", err)
+		return n, fmt.Errorf("prune start tokens: %w", err)
 	}
 	return n, nil
 }

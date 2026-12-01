@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/drain"
 	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -195,7 +196,11 @@ func (a *Module) declinePendingSignup(ctx context.Context, id int64) error {
 }
 
 // PruneExpiredPendingSignups deletes the pending sign-ups no longer open now, by the module's
-// clock, so what an abandoned provider sign-up proved is not kept, and returns how many went.
+// clock, so what an abandoned provider sign-up proved is not kept, drain.Size rows per DELETE, and
+// returns how many went.
 func (a *Module) PruneExpiredPendingSignups(ctx context.Context) (int, error) {
-	return a.ent.PendingSignup.Delete().Where(pendingsignup.ExpiresAtLTE(a.now())).Exec(ctx)
+	expired := db.Batch(drain.Size, pendingsignup.ExpiresAtLTE(a.now()))
+	return drain.Batches(drain.Size, func() (int, error) {
+		return a.ent.PendingSignup.Delete().Where(expired).Exec(ctx)
+	})
 }

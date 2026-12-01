@@ -126,14 +126,15 @@ type RecheckTrackingDomainsWorker struct {
 	mod *trackingdomains.Module
 }
 
-// NewRecheckTrackingDomainsWorker builds the worker that queues a check of every verified tracking host.
+// NewRecheckTrackingDomainsWorker builds the worker that queues a check of the verified tracking hosts due one.
 func NewRecheckTrackingDomainsWorker(mod *trackingdomains.Module) *RecheckTrackingDomainsWorker {
 	return &RecheckTrackingDomainsWorker{mod: mod}
 }
 
-// Work fans the tick out into one VerifyTrackingDomain job per verified host.
+// Work fans the tick out into one VerifyTrackingDomain job per verified host, up to
+// recheckBatchSize, least-recently-checked first.
 func (w *RecheckTrackingDomainsWorker) Work(ctx context.Context, _ *river.Job[RecheckTrackingDomainsArgs]) error {
-	due, err := w.mod.Due(ctx)
+	due, err := w.mod.Due(ctx, recheckBatchSize)
 	if err != nil {
 		return err
 	}

@@ -597,7 +597,7 @@ func TestARetiredHostWhoseCnameLeftGoes(t *testing.T) {
 func TestDueIsEveryVerifiedHostInAnyRole(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	due, err := module(t, env, nil, nil).Due(t.Context())
+	due, err := module(t, env, nil, nil).Due(t.Context(), 100)
 	require.NoError(t, err)
 	ids := lo.Map(due, func(d *ent.TrackingDomain, _ int) int64 { return d.ID })
 	assert.Contains(t, ids, int64(fixtures.TrackingDomainServingID))
@@ -605,6 +605,20 @@ func TestDueIsEveryVerifiedHostInAnyRole(t *testing.T) {
 	assert.Contains(t, ids, int64(fixtures.TrackingDomainRetiredID))
 	assert.NotContains(t, ids, int64(fixtures.TrackingDomainReplacementID))
 	assert.NotContains(t, ids, int64(fixtures.TrackingDomainClaimID))
+}
+
+// A tick takes the hosts checked longest ago: of the five verified hosts, the four checked a day ago
+// come before Brightpath's, checked an hour ago.
+func TestDueTakesTheLeastRecentlyCheckedHostsFirst(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	due, err := module(t, env, nil, nil).Due(t.Context(), 4)
+	require.NoError(t, err)
+	ids := lo.Map(due, func(d *ent.TrackingDomain, _ int) int64 { return d.ID })
+	assert.ElementsMatch(t, []int64{
+		fixtures.TrackingDomainGlobexID, fixtures.TrackingDomainServingID,
+		fixtures.TrackingDomainRetiredID, fixtures.TrackingDomainDNSVerifiedID,
+	}, ids)
 }
 
 // The lifecycle lists six edges: each of the three states moves to both others, and the check

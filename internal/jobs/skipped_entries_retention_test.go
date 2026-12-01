@@ -2,12 +2,12 @@ package jobs_test
 
 import (
 	"testing"
-	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -26,28 +26,28 @@ func welcomeSkipped(t *testing.T, env *testhelper.TestEnv) []int64 {
 	return lo.Map(page.Items, func(e *ent.AutomationSkippedEntry, _ int) int64 { return e.ID })
 }
 
-// pruneSkippedEntries works the daily prune of skipped entries with the retention window.
-func pruneSkippedEntries(t *testing.T, env *testhelper.TestEnv, retention time.Duration) {
+// pruneSkippedEntries works the daily prune of skipped entries with the configured Event retention.
+func pruneSkippedEntries(t *testing.T, env *testhelper.TestEnv) {
 	t.Helper()
-	w := jobs.NewPruneSkippedEntriesWorker(testhelper.Module[*automations.Module](env), env.DB, retention)
+	w := jobs.NewPruneSkippedEntriesWorker(testhelper.Module[*automations.Module](env), env.DB)
 	require.NoError(t, w.Work(t.Context(), job(jobs.PruneSkippedEntriesArgs{})))
 }
 
 // Skipped entries expire with the analytical Events (ADR 0019): the one past the window goes, the
 // younger ones stay, and a zero retention keeps them all.
 func TestPruneSkippedEntriesDeletesThosePastTheEventsWindow(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.EventsRetention = eventsRetention }))
 
-	pruneSkippedEntries(t, env, eventsRetention)
+	pruneSkippedEntries(t, env)
 
 	left := welcomeSkipped(t, env)
 	assert.ElementsMatch(t, []int64{fixtures.SkippedEntryWelcomeLiamID, fixtures.SkippedEntryWelcomeEmmaID}, left)
 }
 
 func TestPruneSkippedEntriesKeepsThemWhenRetentionIsZero(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.EventsRetention = 0 }))
 
-	pruneSkippedEntries(t, env, 0)
+	pruneSkippedEntries(t, env)
 
 	left := welcomeSkipped(t, env)
 	assert.Contains(t, left, int64(fixtures.SkippedEntryExpiredID))

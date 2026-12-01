@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
@@ -344,18 +345,10 @@ func (m *Module) Counted(ctx context.Context, s *ent.Scoped, in CountedInput) (i
 // more. It spans every Workspace, so it takes the raw client.
 func (m *Module) Prune(ctx context.Context, client *ent.Client, batchSize int) (int64, error) {
 	cutoff := m.now().Add(-Retention)
+	// No order: no index leads with counted_at, and which expired rows go first does not matter.
+	batch := db.Batch(batchSize, frequencycount.CountedAtLT(cutoff))
 	total, err := drain.Batches(batchSize, func() (int, error) {
-		ids, err := client.FrequencyCount.Query().
-			Where(frequencycount.CountedAtLT(cutoff)).
-			Limit(batchSize).
-			IDs(ctx)
-		if err != nil {
-			return 0, fmt.Errorf("frequencycap: select expired count rows: %w", err)
-		}
-		if len(ids) == 0 {
-			return 0, nil
-		}
-		n, err := client.FrequencyCount.Delete().Where(frequencycount.IDIn(ids...)).Exec(ctx)
+		n, err := client.FrequencyCount.Delete().Where(batch).Exec(ctx)
 		if err != nil {
 			return 0, fmt.Errorf("frequencycap: delete expired count rows: %w", err)
 		}

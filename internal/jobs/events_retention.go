@@ -10,11 +10,8 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/drain"
 )
-
-// eventsRetentionBatch bounds the rows one DELETE removes so a large backlog
-// never holds a long lock.
-const eventsRetentionBatch = 2000
 
 // PruneEventsArgs is the daily tick that deletes expired analytical Events
 // (ADR 0019).
@@ -42,15 +39,15 @@ func NewPruneEventsWorker(client *ent.Client, firings *rules.Module, retention t
 }
 
 func (w *PruneEventsWorker) Work(ctx context.Context, _ *river.Job[PruneEventsArgs]) error {
-	deleted, err := events.PruneEvents(ctx, w.ent, w.retention, eventsRetentionBatch, w.now())
+	deleted, err := events.PruneEvents(ctx, w.ent, w.retention, drain.Size, w.now())
 	if err := logPruned(ctx, "expired events pruned", deleted, err); err != nil {
 		return err
 	}
-	receipts, err := events.PruneReceipts(ctx, w.ent, w.retention, eventsRetentionBatch, w.now())
+	receipts, err := events.PruneReceipts(ctx, w.ent, w.retention, drain.Size, w.now())
 	if err := logPruned(ctx, "expired event receipts pruned", receipts, err); err != nil {
 		return err
 	}
-	firings, err := w.rules.PruneFirings(ctx, w.ent, w.retention, eventsRetentionBatch)
+	firings, err := w.rules.PruneFirings(ctx, w.ent, w.retention, drain.Size)
 	return logPruned(ctx, "expired rule firings pruned", firings, err)
 }
 
@@ -83,5 +80,5 @@ func NewPruneTrackingAttemptsWorker(client *ent.Client, now func() time.Time) *P
 }
 
 func (w *PruneTrackingAttemptsWorker) Work(ctx context.Context, _ *river.Job[PruneTrackingAttemptsArgs]) error {
-	return events.PruneAttempts(ctx, w.client, w.now(), eventsRetentionBatch)
+	return events.PruneAttempts(ctx, w.client, w.now(), drain.Size)
 }
