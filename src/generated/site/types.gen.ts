@@ -5193,6 +5193,59 @@ export const MailFromStatus = {
 export type MailFromStatus = typeof MailFromStatus[keyof typeof MailFromStatus];
 
 /**
+ * Who runs a recipient domain's mail, read from where its mail goes (its MX hosts), whatever the
+ * domain's name (ADR 0185)
+ */
+export const MailboxProvider = {
+  GMAIL: 'gmail',
+  MICROSOFT_CONSUMER: 'microsoft_consumer',
+  MICROSOFT_365: 'microsoft_365',
+  YAHOO: 'yahoo',
+  ICLOUD: 'icloud',
+  OTHER: 'other'
+} as const;
+
+/**
+ * Who runs a recipient domain's mail, read from where its mail goes (its MX hosts), whatever the
+ * domain's name (ADR 0185)
+ */
+export type MailboxProvider = typeof MailboxProvider[keyof typeof MailboxProvider];
+
+/**
+ * The figures of the email messages sent to one Mailbox provider's domains (ADR 0185), each rate
+ * beside its denominator as a (numerator, denominator, rate) triple, with no volume floor: a small
+ * row reads as small. Display only: no limit reads a row. The provider is read when the figures
+ * are read, from where the recipient domain's mail goes, so a domain not yet looked up is in the
+ * row of its own until it is.
+ */
+export type MailboxProviderFigures = {
+  /**
+   * The Mailbox provider; null on the row of the domains not yet looked up (and of the messages whose address an Erasure cleared)
+   */
+  provider: MailboxProvider | null;
+  /**
+   * Messages the provider reported delivered over the messages sent
+   */
+  delivered: RateTriple;
+  /**
+   * Messages the provider reported bounced, soft or hard, over the messages sent
+   */
+  bounced: RateTriple;
+  /**
+   * Tracked messages a person clicked, over the tracked messages sent (ADR 0120), as the click rate counts them
+   */
+  clicked: RateTriple;
+  /**
+   * Messages a recipient complained about, whatever the provider
+   */
+  complainedCount: number;
+  /**
+   * Complaints over delivered messages; null on the row of a provider that reports no complaints (only Microsoft's consumer mail and the Yahoo family do), and on the row of the domains not yet looked up, never 0
+   */
+  complaintRate: RateTriple | null;
+};
+
+/**
  * A rolling 24-hour limit the caller may set: a Provider limit's daily value or a Send cap
  */
 export type MaxPerDay = number;
@@ -7205,6 +7258,10 @@ export type SiteAnalyticsDeliverability = {
    * The domains with traffic in the window
    */
   domains: Array<SiteSendingDomainRates>;
+  /**
+   * The email messages sent in the window, split by the Mailbox provider of their recipient domain (ADR 0185): one row per provider in the table's order, other last, then the row of the domains not yet looked up
+   */
+  mailboxProviders: Array<MailboxProviderFigures>;
 };
 
 /**
@@ -8034,6 +8091,10 @@ export type SiteBroadcastDetailStats = {
    * How long Events are kept, in whole days. Zero means they are kept forever.
    */
   eventsRetentionDays: number;
+  /**
+   * The email messages sent, split by the Mailbox provider of their recipient domain (ADR 0185): one row per provider in the table's order, other last, then the row of the domains not yet looked up; the rows add up to the sent, delivered, bounced, complained and clicked counts. Null off email, and once message retention has frozen the figures (ADR 0143): the messages the rows are read from are gone.
+   */
+  mailboxProviders: Array<MailboxProviderFigures> | null;
 };
 
 /**

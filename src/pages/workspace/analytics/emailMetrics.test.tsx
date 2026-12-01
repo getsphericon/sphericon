@@ -48,7 +48,7 @@ const overview: SiteAnalyticsOverview = {
   current: period,
   previous: { ...period, from: '2026-09-02', to: '2026-10-01' },
   timeseries: [],
-  deliverability: { windowHours: 24, domains: [] },
+  deliverability: { windowHours: 24, domains: [], mailboxProviders: [] },
 }
 
 test('shows the number of machine-opened messages beside human opens', async () => {

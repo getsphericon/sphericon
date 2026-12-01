@@ -19725,6 +19725,73 @@
         "enum": ["pending", "success", "failed", "temporary_failure"],
         "description": "SES's status of a custom MAIL FROM domain: whether it found the domain's MX record"
       },
+      "MailboxProvider": {
+        "type": "string",
+        "enum": ["gmail", "microsoft_consumer", "microsoft_365", "yahoo", "icloud", "other"],
+        "description": "Who runs a recipient domain's mail, read from where its mail goes (its MX hosts), whatever the\ndomain's name (ADR 0185)"
+      },
+      "MailboxProviderFigures": {
+        "type": "object",
+        "required": [
+          "provider",
+          "delivered",
+          "bounced",
+          "clicked",
+          "complainedCount",
+          "complaintRate"
+        ],
+        "properties": {
+          "provider": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MailboxProvider"
+              }
+            ],
+            "nullable": true,
+            "description": "The Mailbox provider; null on the row of the domains not yet looked up (and of the messages whose address an Erasure cleared)"
+          },
+          "delivered": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RateTriple"
+              }
+            ],
+            "description": "Messages the provider reported delivered over the messages sent"
+          },
+          "bounced": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RateTriple"
+              }
+            ],
+            "description": "Messages the provider reported bounced, soft or hard, over the messages sent"
+          },
+          "clicked": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RateTriple"
+              }
+            ],
+            "description": "Tracked messages a person clicked, over the tracked messages sent (ADR 0120), as the click rate counts them"
+          },
+          "complainedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages a recipient complained about, whatever the provider"
+          },
+          "complaintRate": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RateTriple"
+              }
+            ],
+            "nullable": true,
+            "description": "Complaints over delivered messages; null on the row of a provider that reports no complaints (only Microsoft's consumer mail and the Yahoo family do), and on the row of the domains not yet looked up, never 0"
+          }
+        },
+        "description": "The figures of the email messages sent to one Mailbox provider's domains (ADR 0185), each rate\nbeside its denominator as a (numerator, denominator, rate) triple, with no volume floor: a small\nrow reads as small. Display only: no limit reads a row. The provider is read when the figures\nare read, from where the recipient domain's mail goes, so a domain not yet looked up is in the\nrow of its own until it is."
+      },
       "MaxPerDay": {
         "type": "integer",
         "format": "int32",
@@ -22377,7 +22444,7 @@
       },
       "SiteAnalyticsDeliverability": {
         "type": "object",
-        "required": ["windowHours", "domains"],
+        "required": ["windowHours", "domains", "mailboxProviders"],
         "properties": {
           "windowHours": {
             "type": "integer",
@@ -22390,6 +22457,13 @@
               "$ref": "#/components/schemas/SiteSendingDomainRates"
             },
             "description": "The domains with traffic in the window"
+          },
+          "mailboxProviders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailboxProviderFigures"
+            },
+            "description": "The email messages sent in the window, split by the Mailbox provider of their recipient domain (ADR 0185): one row per provider in the table's order, other last, then the row of the domains not yet looked up"
           }
         },
         "description": "The Sending domains' deliverability over a window: one entry per domain that had sends or\ndeliveries in it, archived ones included (ADR 0049), oldest first. Numbers only: the core\nsets no limit on them."
@@ -23554,7 +23628,8 @@
           "failureRate",
           "revenue",
           "machineOpenedCount",
-          "eventsRetentionDays"
+          "eventsRetentionDays",
+          "mailboxProviders"
         ],
         "properties": {
           "recipientsTotal": {
@@ -23725,6 +23800,14 @@
             "type": "integer",
             "format": "int32",
             "description": "How long Events are kept, in whole days. Zero means they are kept forever."
+          },
+          "mailboxProviders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailboxProviderFigures"
+            },
+            "nullable": true,
+            "description": "The email messages sent, split by the Mailbox provider of their recipient domain (ADR 0185): one row per provider in the table's order, other last, then the row of the domains not yet looked up; the rows add up to the sent, delivered, bounced, complained and clicked counts. Null off email, and once message retention has frozen the figures (ADR 0143): the messages the rows are read from are gone."
           }
         },
         "description": "Delivery figures on the single Broadcast read, including opens counted over retained Events and\nthe revenue credited to it, which no list reads (ADR 0191)."

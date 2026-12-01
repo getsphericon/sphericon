@@ -17,6 +17,7 @@ import (
 	contact "github.com/getsphericon/sphericon/ent/contact"
 	customfield "github.com/getsphericon/sphericon/ent/customfield"
 	engagementtrackingconsent "github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
+	recipientdomain "github.com/getsphericon/sphericon/ent/recipientdomain"
 	rule "github.com/getsphericon/sphericon/ent/rule"
 	schema "github.com/getsphericon/sphericon/ent/schema"
 	suppression "github.com/getsphericon/sphericon/ent/suppression"
@@ -39,6 +40,7 @@ import (
 	integrations "github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	knownhosts "github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	linkclick "github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
+	mailboxproviders "github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	outboundmessages "github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	providerlimit "github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	reputation "github.com/getsphericon/sphericon/internal/domain/sending/reputation"
@@ -653,6 +655,12 @@ func (c *ConverterImpl) BroadcastReportToResource(source broadcasts.Report) exte
 	externalapiBroadcastReport.CapturedCount = nilInt32(source.Figures.Captured)
 	externalapiBroadcastReport.OpenRate = nilOpenRate(source.Figures.OpenRate)
 	externalapiBroadcastReport.ClickRate = source.Figures.ClickRate
+	if source.MailboxProviders != nil {
+		externalapiBroadcastReport.MailboxProviders = make([]external.MailboxProviderFigures, len(source.MailboxProviders))
+		for k := 0; k < len(source.MailboxProviders); k++ {
+			externalapiBroadcastReport.MailboxProviders[k] = c.MailboxProviderFiguresToResource(source.MailboxProviders[k])
+		}
+	}
 	return externalapiBroadcastReport
 }
 func (c *ConverterImpl) BroadcastReviewToResource(source broadcasts.Review) external.BroadcastReview {
@@ -1669,6 +1677,43 @@ func (c *ConverterImpl) MailFromStatusToResource(source providers.MailFromStatus
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiMailFromStatus
+}
+func (c *ConverterImpl) MailboxProviderFiguresToResource(source mailboxproviders.Figures) external.MailboxProviderFigures {
+	var externalapiMailboxProviderFigures external.MailboxProviderFigures
+	externalapiMailboxProviderFigures.Provider = nilMailboxProvider(c, source.Provider)
+	externalapiMailboxProviderFigures.Delivered = c.MailboxProviderRateToResource(source.Delivered)
+	externalapiMailboxProviderFigures.Bounced = c.MailboxProviderRateToResource(source.Bounced)
+	externalapiMailboxProviderFigures.Clicked = c.MailboxProviderRateToResource(source.Clicked)
+	externalapiMailboxProviderFigures.ComplainedCount = count(source.Complained)
+	externalapiMailboxProviderFigures.ComplaintRate = nilMailboxProviderRate(c, source.ComplaintRate)
+	return externalapiMailboxProviderFigures
+}
+func (c *ConverterImpl) MailboxProviderRateToResource(source mailboxproviders.Rate) external.RateTriple {
+	var externalapiRateTriple external.RateTriple
+	externalapiRateTriple.Numerator = count(source.Numerator)
+	externalapiRateTriple.Denominator = count(source.Denominator)
+	externalapiRateTriple.Rate = nilFloat64(source.Rate)
+	return externalapiRateTriple
+}
+func (c *ConverterImpl) MailboxProviderToResource(source recipientdomain.Provider) external.MailboxProvider {
+	var externalapiMailboxProvider external.MailboxProvider
+	switch source {
+	case recipientdomain.ProviderGmail:
+		externalapiMailboxProvider = external.MailboxProviderGmail
+	case recipientdomain.ProviderIcloud:
+		externalapiMailboxProvider = external.MailboxProviderIcloud
+	case recipientdomain.ProviderMicrosoft365:
+		externalapiMailboxProvider = external.MailboxProviderMicrosoft365
+	case recipientdomain.ProviderMicrosoftConsumer:
+		externalapiMailboxProvider = external.MailboxProviderMicrosoftConsumer
+	case recipientdomain.ProviderOther:
+		externalapiMailboxProvider = external.MailboxProviderOther
+	case recipientdomain.ProviderYahoo:
+		externalapiMailboxProvider = external.MailboxProviderYahoo
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiMailboxProvider
 }
 func (c *ConverterImpl) MessageEngagementToResource(source conditiontree.Engagement) external.MessageEngagement {
 	var externalapiMessageEngagement external.MessageEngagement

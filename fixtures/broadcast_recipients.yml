@@ -1856,3 +1856,24 @@
   workspace_id: 63
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# Postbox's Broadcast (broadcasts.yml 18520): recipients whose Contacts are gone since.
+- id: 18520
+  broadcast_id: 18520
+  workspace_id: 1852
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 18521
+  broadcast_id: 18520
+  workspace_id: 1852
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 18522
+  broadcast_id: 18520
+  workspace_id: 1852
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 18523
+  broadcast_id: 18520
+  workspace_id: 1852
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

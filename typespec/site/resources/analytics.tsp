@@ -1,4 +1,5 @@
 import "../../common/rates.tsp";
+import "../../common/mailbox-providers.tsp";
 import "../../common/abuse.tsp";
 
 using TypeSpec.Http;
@@ -156,6 +157,9 @@ model SiteAnalyticsDeliverability {
 
   /** The domains with traffic in the window */
   domains: SiteSendingDomainRates[];
+
+  /** The email messages sent in the window, split by the Mailbox provider of their recipient domain (ADR 0185): one row per provider in the table's order, other last, then the row of the domains not yet looked up */
+  mailboxProviders: MailboxProviderFigures[];
 }
 
 /** The figures of one period of Report days */

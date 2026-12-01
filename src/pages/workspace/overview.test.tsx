@@ -96,7 +96,7 @@ const overview: SiteAnalyticsOverview = {
   current: period,
   previous: { ...period, from: '2026-09-02', to: '2026-10-01' },
   timeseries: [],
-  deliverability: { windowHours: 24, domains: [] },
+  deliverability: { windowHours: 24, domains: [], mailboxProviders: [] },
 }
 
 const broadcast = (b: Pick<SiteBroadcastResource, 'status'> & Partial<SiteBroadcastResource>) => ({
@@ -638,6 +638,7 @@ test('the Sending card shows each domain with its rates over their denominators 
         current: { ...period, sending: { ...noSends, broadcast: 2, delivered: 2 } },
         deliverability: {
           windowHours: 24,
+          mailboxProviders: [],
           domains: [
             {
               sendingDomainId: testId(1),
@@ -685,6 +686,7 @@ test('the Sending card shows the rates of the last 24 hours even when the period
         ...overview,
         deliverability: {
           windowHours: 24,
+          mailboxProviders: [],
           domains: [
             {
               sendingDomainId: testId(1),

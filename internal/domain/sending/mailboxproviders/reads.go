@@ -4,14 +4,16 @@ import (
 	"entgo.io/ent/dialect/sql"
 
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/recipientdomain"
 )
 
-// The reads by Mailbox provider (ADR 0185) join an Event to the record of its recipient domain
-// when they are made, never through a provider stamped on the Event, so a domain the job looks up
-// later is counted from then on. Each is a predicate a reader adds to its own Event query, scoped
-// to its Workspace as every read of Events is; the records it joins belong to no Workspace.
+// The reads by Mailbox provider (ADR 0185) join an Event or an Outbound message to the record of its
+// recipient domain when they are made, never through a provider stamped on the row, so a domain the
+// job looks up later is counted from then on. Each is a predicate a reader adds to its own Event
+// query, or the split of the messages (Split), scoped to its Workspace as every read of Events and
+// messages is; the records it joins belong to no Workspace.
 
 // Reporting selects the Events whose recipient domain is recorded at a provider that reports
 // complaints (ReportsComplaints): the mail the Complaint rate counts, on both sides.
@@ -63,6 +65,23 @@ func recordExists(s *sql.Selector, where func(t *sql.SelectTable) *sql.Predicate
 		where(t),
 	))
 	return sql.Exists(sub)
+}
+
+// joinProvider joins the Outbound messages sel selects to the record of their recipient domain,
+// keeping a message whose domain has none, and returns the column of the record's provider: NULL
+// for a domain not yet looked up, and for a message without an address (an Erasure cleared it).
+// The reads that group messages by provider (Split) group by that column.
+func joinProvider(sel *sql.Selector) string {
+	t := sql.Dialect(sel.Dialect()).Table(recipientdomain.Table).As("recipient_domain")
+	domain := t.C(recipientdomain.FieldDomain)
+	destination := sel.C(outboundmessage.FieldDestination)
+	sel.LeftJoin(t).OnP(
+		// raw sql: the domain part of the address (split_part), which ent has no function for.
+		sql.P(func(pb *sql.Builder) {
+			pb.WriteString(domain).WriteOp(sql.OpEQ).WriteString(recipientDomain(destination))
+		}),
+	)
+	return t.C(recipientdomain.FieldProvider)
 }
 
 // recipientDomain is the SQL of the domain part of the address in column: the text after its "@"

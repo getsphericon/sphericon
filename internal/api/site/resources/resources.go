@@ -63,6 +63,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
+	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
@@ -195,6 +196,8 @@ import (
 // goverter:extend nilAbuseWarning
 // goverter:extend optTrackingReason
 // goverter:extend nilSkippedReason
+// goverter:extend nilMailboxProvider
+// goverter:extend nilMailboxProviderRate
 // goverter:extend optDeferralCause
 // goverter:extend timestampOf
 // goverter:extend tagNames
@@ -346,6 +349,13 @@ type Converter interface {
 	// goverter:map Bounce BounceRate
 	AnalyticsDomainRatesToResource(source analyticsreport.DomainRates) siteapi.SiteSendingDomainRates
 	AnalyticsRateToResource(source reputation.Rate) siteapi.RateTriple
+	// A row of the split by Mailbox provider (ADR 0185): the complaint rate is null where the
+	// provider reports none.
+	// goverter:map Complained ComplainedCount
+	MailboxProviderFiguresToResource(source mailboxproviders.Figures) siteapi.MailboxProviderFigures
+	MailboxProviderRateToResource(source mailboxproviders.Rate) siteapi.RateTriple
+	// goverter:enum:transform value
+	MailboxProviderToResource(source mailboxproviders.Provider) siteapi.MailboxProvider
 	AnalyticsContactsToResource(source analyticsreport.Contacts) siteapi.SiteAnalyticsContacts
 	AnalyticsPeriodToResource(source analyticsreport.Period) siteapi.SiteAnalyticsPeriod
 	// goverter:map Sent SentCount
@@ -1761,6 +1771,16 @@ func optTrackingReason(c Converter, v *trackingdomain.Reason) siteapi.OptTrackin
 }
 
 // nilSkippedReason is absent on every message but a skipped one.
+// nilMailboxProvider is null on the row of the domains not yet looked up.
+func nilMailboxProvider(c Converter, v *mailboxproviders.Provider) siteapi.NilMailboxProvider {
+	return convert.NilVia[siteapi.NilMailboxProvider](v, c.MailboxProviderToResource)
+}
+
+// nilMailboxProviderRate is null on the row of a provider that reports no complaints.
+func nilMailboxProviderRate(c Converter, v *mailboxproviders.Rate) siteapi.NilRateTriple {
+	return convert.NilVia[siteapi.NilRateTriple](v, c.MailboxProviderRateToResource)
+}
+
 func nilSkippedReason(c Converter, v *skipreason.Reason) siteapi.NilSkippedReason {
 	return convert.NilVia[siteapi.NilSkippedReason](v, c.SkippedReasonToResource)
 }

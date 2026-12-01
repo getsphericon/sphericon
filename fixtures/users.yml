@@ -461,3 +461,11 @@
   updated_at: '2026-01-01 00:00:00'
   email_verified_at: '2026-01-01 00:00:00'
   email_proven_at: '2026-01-01 00:00:00'
+# Postbox's owner, who reads its Broadcast's report and its deliverability through the Site API.
+- id: 1852 # fixture: PostboxOwnerPia
+  name: Pia
+  email: pia@postbox.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'

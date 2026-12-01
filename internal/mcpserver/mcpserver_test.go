@@ -750,3 +750,32 @@ func TestMCPBroadcastReportLabelsTheOpenFigures(t *testing.T) {
 	assert.Equal(t, externalapi.FigureConfidenceLow, rate)
 	assert.EqualValues(t, 5, report.OpenedCount.Value.Value)
 }
+
+// The broadcasts_report tool answers the /api report, its split by Mailbox provider included (ADR
+// 0185): once the lookup job has run, Postbox's Google-hosted messages are on the Gmail row and its
+// Yahoo-hosted one on the Yahoo row, the only one of the two with a complaint rate.
+func TestMCPBroadcastReportSplitsByMailboxProvider(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithMailResolver(testhelper.NewMailExchangers(map[string]string{
+		"hosted-by-google.test": "aspmx.l.google.com",
+		"hosted-by-yahoo.test":  "mta6.am0.yahoodns.net",
+	})))
+	client := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.PostboxID, apitokens.ScopeBroadcastsRead))
+	env.LookUpMailboxProviders(t)
+
+	res := call(t, client, "broadcasts_report", map[string]any{"id": testhelper.ID(fixtures.BroadcastPostboxSentID)})
+	body := res.Text
+	require.False(t, res.IsError, body)
+	var report externalapi.BroadcastReport
+	err := json.Unmarshal([]byte(body), &report)
+	require.NoError(t, err)
+	byProvider := lo.SliceToMap(report.MailboxProviders, func(row externalapi.MailboxProviderFigures) (externalapi.NilMailboxProvider, externalapi.MailboxProviderFigures) {
+		return row.Provider, row
+	})
+
+	gmail := byProvider[externalapi.NewNilMailboxProvider(externalapi.MailboxProviderGmail)]
+	yahoo := byProvider[externalapi.NewNilMailboxProvider(externalapi.MailboxProviderYahoo)]
+	assert.Equal(t, externalapi.RateTriple{Numerator: 1, Denominator: 2, Rate: externalapi.NewNilFloat64(0.5)}, gmail.Delivered)
+	assert.True(t, gmail.ComplaintRate.Null, "Gmail reports no complaints")
+	assert.EqualValues(t, 1, yahoo.ComplainedCount)
+	assert.Equal(t, externalapi.NewNilRateTriple(externalapi.RateTriple{Numerator: 1, Denominator: 1, Rate: externalapi.NewNilFloat64(1)}), yahoo.ComplaintRate)
+}

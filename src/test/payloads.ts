@@ -8,6 +8,7 @@ import type {
   AutomationResults,
   BrandKitResource,
   CustomFieldConditionTests,
+  MailboxProviderFigures,
   RuleCondition,
   SegmentCondition,
   SiteContactImport,
@@ -20,6 +21,35 @@ import type {
 // Typed building blocks for the contract-typed `{ body }` responses of the generated MSW handlers.
 
 export const openFigure = (value: number) => ({ value, confidence: 'low' as const })
+
+// Mail split by Mailbox provider (ADR 0185): Gmail reports no complaints, the Yahoo family does,
+// and one domain is not looked up yet.
+export const MAILBOX_PROVIDER_ROWS: MailboxProviderFigures[] = [
+  {
+    provider: 'gmail',
+    delivered: { numerator: 1, denominator: 2, rate: 0.5 },
+    bounced: { numerator: 1, denominator: 2, rate: 0.5 },
+    clicked: { numerator: 1, denominator: 1, rate: 1 },
+    complainedCount: 0,
+    complaintRate: null,
+  },
+  {
+    provider: 'yahoo',
+    delivered: { numerator: 1, denominator: 1, rate: 1 },
+    bounced: { numerator: 0, denominator: 1, rate: 0 },
+    clicked: { numerator: 0, denominator: 1, rate: 0 },
+    complainedCount: 1,
+    complaintRate: { numerator: 1, denominator: 1, rate: 1 },
+  },
+  {
+    provider: null,
+    delivered: { numerator: 0, denominator: 1, rate: 0 },
+    bounced: { numerator: 1, denominator: 1, rate: 1 },
+    clicked: { numerator: 0, denominator: 0, rate: null },
+    complainedCount: 0,
+    complaintRate: null,
+  },
+]
 
 export const TIMESTAMPS = { createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' }
 

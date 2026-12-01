@@ -1085,3 +1085,20 @@
   workspace_id: 60
   created_at: '{{daysAgo 31}}'
   updated_at: '{{daysAgo 2}}'
+# Postbox's sent Broadcast (workspaces.yml): its four messages (outbound_messages.yml 18530 up) go
+# to hosted-by-google.test and hosted-by-yahoo.test, which Wayne's Events name (events.yml 60100 up)
+# so the Mailbox provider jobs record them, and to not-looked-up.test, which no Event names.
+- id: 18520 # fixture: BroadcastPostboxSent
+  channel: email
+  revision: 1
+  name: Postbox launch
+  subject: Postbox launch
+  from_name: Postbox
+  from_email: hello@postbox.test
+  body: '<p>Lorem ipsum.</p>'
+  status: sent
+  sending_started_at: '{{daysAgo 1}}'
+  sent_at: '{{daysAgo 1}}'
+  workspace_id: 1852
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'

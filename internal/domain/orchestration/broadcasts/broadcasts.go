@@ -32,6 +32,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
+	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
@@ -107,6 +108,8 @@ type Module struct {
 	revenues  *orders.Revenues
 	// windows reads the Sending window an audience would meet (OutsideWindow).
 	windows *sendingwindow.Module
+	// split reads the messages sent by the Mailbox provider of their recipient domain.
+	split *mailboxproviders.Split
 	// hosts marks the hosts a review lists new and makes those of a confirmed claim known.
 	hosts *knownhosts.Module
 }
@@ -115,7 +118,7 @@ type Module struct {
 // builds a body from its document; out is Outbound send, whose Send route Schedule asks whether the
 // Broadcast can send and the progress estimate paces by; clicks counts its Link clicks.
 func New(bus *events.Bus, renderer *emaildoc.Renderer, out *outboundmessages.Module, clicks *linkclick.Module, eventsRetention time.Duration) *Module {
-	return &Module{eventsRetention: eventsRetention, bus: bus, renderer: renderer, out: out, clicks: clicks, audiences: newAudiences(out), revenues: orders.NewRevenues(), windows: sendingwindow.New(), hosts: knownhosts.New()}
+	return &Module{eventsRetention: eventsRetention, bus: bus, renderer: renderer, out: out, clicks: clicks, audiences: newAudiences(out), revenues: orders.NewRevenues(), windows: sendingwindow.New(), hosts: knownhosts.New(), split: mailboxproviders.NewSplit()}
 }
 
 // Send moves a draft or scheduled Broadcast to sending (dropping any schedule) and queues
@@ -724,6 +727,9 @@ type Report struct {
 
 	Status     broadcast.Status
 	HoldReason *holdreason.Reason
+	// MailboxProviders is the messages sent, split by the Mailbox provider of their recipient
+	// domain (ADR 0185); nil off email and once the figures are frozen (MailboxProviders).
+	MailboxProviders []mailboxproviders.Figures
 }
 
 // Report reads the Broadcast's delivery figures (see Stats).
@@ -740,7 +746,11 @@ func (m *Module) Report(ctx context.Context, s *ent.Scoped, id int64) (Report, e
 	if err != nil {
 		return Report{}, err
 	}
-	return Report{MachineOpens: machine, Status: b.Status, HoldReason: b.HoldReason, Figures: figures[id].Figures()}, nil
+	providers, err := m.mailboxProviders(ctx, s, b)
+	if err != nil {
+		return Report{}, err
+	}
+	return Report{MachineOpens: machine, Status: b.Status, HoldReason: b.HoldReason, Figures: figures[id].Figures(), MailboxProviders: providers}, nil
 }
 
 // editOfDraft is the edit of the Broadcast made on revision (ADR 0119), which writes only while it is

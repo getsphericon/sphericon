@@ -8648,7 +8648,8 @@
           "complainedCount",
           "capturedCount",
           "openRate",
-          "clickRate"
+          "clickRate",
+          "mailboxProviders"
         ],
         "properties": {
           "status": {
@@ -8802,6 +8803,14 @@
             "type": "number",
             "format": "float",
             "description": "Unique clicks ÷ tracked messages sent (0-1)"
+          },
+          "mailboxProviders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailboxProviderFigures"
+            },
+            "nullable": true,
+            "description": "The email messages sent, split by the Mailbox provider of their recipient domain (ADR 0185): one row per provider in the table's order, other last, then the row of the domains not yet looked up; the rows add up to the sent, delivered, bounced, complained and clicked counts. Null off email, and once message retention has frozen the figures (ADR 0143): the messages the rows are read from are gone."
           }
         },
         "description": "Delivery report of a broadcast, per Channel (ADR 0080). A figure the broadcast's Channel does\nnot report is null, never zero: Telegram reports no delivered, opened, bounced or complained\ncount and so no open rate; SMS reports delivered and undelivered, and no opened, bounced or\ncomplained count or open rate; only SMS reports undelivered."
@@ -14633,6 +14642,73 @@
         "type": "string",
         "enum": ["pending", "success", "failed", "temporary_failure"],
         "description": "SES's status of a custom MAIL FROM domain: whether it found the domain's MX record"
+      },
+      "MailboxProvider": {
+        "type": "string",
+        "enum": ["gmail", "microsoft_consumer", "microsoft_365", "yahoo", "icloud", "other"],
+        "description": "Who runs a recipient domain's mail, read from where its mail goes (its MX hosts), whatever the\ndomain's name (ADR 0185)"
+      },
+      "MailboxProviderFigures": {
+        "type": "object",
+        "required": [
+          "provider",
+          "delivered",
+          "bounced",
+          "clicked",
+          "complainedCount",
+          "complaintRate"
+        ],
+        "properties": {
+          "provider": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MailboxProvider"
+              }
+            ],
+            "nullable": true,
+            "description": "The Mailbox provider; null on the row of the domains not yet looked up (and of the messages whose address an Erasure cleared)"
+          },
+          "delivered": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RateTriple"
+              }
+            ],
+            "description": "Messages the provider reported delivered over the messages sent"
+          },
+          "bounced": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RateTriple"
+              }
+            ],
+            "description": "Messages the provider reported bounced, soft or hard, over the messages sent"
+          },
+          "clicked": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RateTriple"
+              }
+            ],
+            "description": "Tracked messages a person clicked, over the tracked messages sent (ADR 0120), as the click rate counts them"
+          },
+          "complainedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages a recipient complained about, whatever the provider"
+          },
+          "complaintRate": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RateTriple"
+              }
+            ],
+            "nullable": true,
+            "description": "Complaints over delivered messages; null on the row of a provider that reports no complaints (only Microsoft's consumer mail and the Yahoo family do), and on the row of the domains not yet looked up, never 0"
+          }
+        },
+        "description": "The figures of the email messages sent to one Mailbox provider's domains (ADR 0185), each rate\nbeside its denominator as a (numerator, denominator, rate) triple, with no volume floor: a small\nrow reads as small. Display only: no limit reads a row. The provider is read when the figures\nare read, from where the recipient domain's mail goes, so a domain not yet looked up is in the\nrow of its own until it is."
       },
       "MaxPerDay": {
         "type": "integer",

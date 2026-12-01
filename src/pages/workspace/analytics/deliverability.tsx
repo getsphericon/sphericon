@@ -4,6 +4,7 @@ import { DataTable } from 'mantine-datatable'
 import { useTranslation } from 'react-i18next'
 
 import { CenteredEmptyState } from '../../../components/CenteredEmptyState.tsx'
+import { MailboxProviderTable } from '../../../components/MailboxProviderTable.tsx'
 import {
   siteAnalyticsDeliverabilityOptions,
   siteAnalyticsDeliverabilityQueryKey,
@@ -24,7 +25,10 @@ export function DeliverabilityPage() {
       tableQueryKeyFor={siteAnalyticsDeliverabilityQueryKey}
       errorTitle={t(($) => $.analytics.deliverability.loadError)}
     >
-      <DeliverabilityReport />
+      <Stack>
+        <DeliverabilityReport />
+        <DeliverabilityByProvider />
+      </Stack>
     </ReportBoundary>
   )
 }
@@ -98,4 +102,17 @@ function DeliverabilityReport() {
       />
     </Stack>
   )
+}
+
+// The window's email messages split by Mailbox provider (ADR 0185): a send cohort of the messages
+// themselves, beside the domains' rates, shown whether or not a domain had traffic.
+function DeliverabilityByProvider() {
+  const { workspaceId } = deliverabilityRoute.useParams()
+  const range = useAnalyticsRange()
+
+  const rows = useSuspenseQuery(
+    siteAnalyticsDeliverabilityOptions({ path: { workspaceId }, query: { range } }),
+  ).data.mailboxProviders
+
+  return <MailboxProviderTable rows={rows} />
 }
