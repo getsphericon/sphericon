@@ -19778,6 +19778,17 @@ func (s *SiteSendingDomainRates) Validate() error {
 		})
 	}
 	if err := func() error {
+		if err := s.ComplaintCoverage.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "complaintCoverage",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.BounceRate.Validate(); err != nil {
 			return err
 		}

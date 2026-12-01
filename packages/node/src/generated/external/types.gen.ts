@@ -6513,9 +6513,10 @@ export const ProviderLimitWarning = {
 export type ProviderLimitWarning = typeof ProviderLimitWarning[keyof typeof ProviderLimitWarning];
 
 /**
- * A rate as the (numerator, denominator, rate) triple (ADR 0011), shown as it is, with no
- * display floor: the rate is null only when the denominator is zero, an undefined rate never
- * being reported as 0.
+ * A rate as the (numerator, denominator, rate) triple (ADR 0011). The rate is null when it is
+ * undefined: when the denominator is zero, and for the Complaint rate while its denominator is
+ * under the volume floor (ADR 0185). An undefined rate is never reported as 0; the counts always
+ * show.
  */
 export type RateTriple = {
   /**
@@ -6527,7 +6528,7 @@ export type RateTriple = {
    */
   denominator: number;
   /**
-   * numerator / denominator, null when the denominator is zero, never reported as 0
+   * numerator / denominator, null when the rate is undefined, never reported as 0
    */
   rate: number | null;
 };
@@ -7426,8 +7427,9 @@ export type SendingDomainMailFrom = {
 
 /**
  * Complaint and bounce rates of one Sending domain over a trailing window (ADR 0011).
- * Complaint rate is complaints / delivered (ADR 0053), undefined with no delivery notice in the
- * window; bounce rate is hard bounces / sent.
+ * Complaint rate is complaints / deliveries, both to the mailbox providers that report complaints
+ * (Outlook.com and the Yahoo family, ADR 0185), undefined while those deliveries are under the
+ * volume floor; bounce rate is hard bounces / sent.
  */
 export type SendingDomainRatesResource = {
   /**
@@ -7443,9 +7445,15 @@ export type SendingDomainRatesResource = {
    */
   windowDays: number;
   /**
-   * Complaints over delivered mail; the rate is null when nothing was delivered in the window
+   * Complaints over deliveries, both to the mailbox providers that report complaints; the rate
+   * is null while those deliveries are under the volume floor (1,000 by default)
    */
   complaintRate: RateTriple;
+  /**
+   * The share of the window's deliveries the Complaint rate counts: its deliveries over every
+   * delivery; the rate is null when nothing was delivered
+   */
+  complaintCoverage: RateTriple;
   /**
    * Hard bounces over sent
    */

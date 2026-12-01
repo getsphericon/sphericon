@@ -3781,6 +3781,12 @@ const (
 	RecipientDomainStaleID = 2
 	// RecipientDomainStaleProvider is from fixtures/recipient_domains.
 	RecipientDomainStaleProvider = "other"
+	// RecipientDomainYahooHostedDomain is from fixtures/recipient_domains.
+	RecipientDomainYahooHostedDomain = "yahoo-hosted.test"
+	// RecipientDomainYahooHostedID is from fixtures/recipient_domains.
+	RecipientDomainYahooHostedID = 4
+	// RecipientDomainYahooHostedProvider is from fixtures/recipient_domains.
+	RecipientDomainYahooHostedProvider = "yahoo"
 	// ReeseSecondFactorID is from fixtures/second_factors.
 	ReeseSecondFactorID = 3
 	// ReeseSecondFactorTotpSecret is from fixtures/second_factors.

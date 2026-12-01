@@ -20687,10 +20687,10 @@
             "type": "number",
             "format": "double",
             "nullable": true,
-            "description": "numerator / denominator, null when the denominator is zero, never reported as 0"
+            "description": "numerator / denominator, null when the rate is undefined, never reported as 0"
           }
         },
-        "description": "A rate as the (numerator, denominator, rate) triple (ADR 0011), shown as it is, with no\ndisplay floor: the rate is null only when the denominator is zero, an undefined rate never\nbeing reported as 0."
+        "description": "A rate as the (numerator, denominator, rate) triple (ADR 0011). The rate is null when it is\nundefined: when the denominator is zero, and for the Complaint rate while its denominator is\nunder the volume floor (ADR 0185). An undefined rate is never reported as 0; the counts always\nshow."
       },
       "RegionalFormat": {
         "type": "string",
@@ -22459,7 +22459,7 @@
             "description": "The domains with traffic in the window"
           }
         },
-        "description": "The Sending domains' deliverability over a window: one entry per domain that had sends or\ndeliveries in it, archived ones included (ADR 0049), oldest first. Numbers only: the core\nsets no limit on them."
+        "description": "The Sending domains' deliverability over a window: one entry per domain that had sends or\ndeliveries in it, archived ones included (ADR 0049), oldest first. Numbers only: the core\nsets no limit on them, and holds back only a Complaint rate under its volume floor."
       },
       "SiteAnalyticsDeliverabilityReport": {
         "type": "object",
@@ -27905,7 +27905,13 @@
       },
       "SiteSendingDomainRates": {
         "type": "object",
-        "required": ["sendingDomainId", "domain", "complaintRate", "bounceRate"],
+        "required": [
+          "sendingDomainId",
+          "domain",
+          "complaintRate",
+          "complaintCoverage",
+          "bounceRate"
+        ],
         "properties": {
           "sendingDomainId": {
             "allOf": [
@@ -27925,7 +27931,15 @@
                 "$ref": "#/components/schemas/RateTriple"
               }
             ],
-            "description": "Complaints over delivered mail; the rate is null when nothing was delivered in the window"
+            "description": "Complaints over deliveries, both to the mailbox providers that report complaints; the rate\nis null while those deliveries are under the volume floor"
+          },
+          "complaintCoverage": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RateTriple"
+              }
+            ],
+            "description": "The share of the window's deliveries the Complaint rate counts: its deliveries over every\ndelivery; the rate is null when nothing was delivered"
           },
           "bounceRate": {
             "allOf": [

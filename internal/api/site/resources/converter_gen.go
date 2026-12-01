@@ -153,6 +153,7 @@ func (c *ConverterImpl) AnalyticsDomainRatesToResource(source analyticsreport.Do
 	siteapiSiteSendingDomainRates.SendingDomainId = site.EntityId(source.SendingDomainID)
 	siteapiSiteSendingDomainRates.Domain = source.Domain
 	siteapiSiteSendingDomainRates.ComplaintRate = c.AnalyticsRateToResource(source.Complaint)
+	siteapiSiteSendingDomainRates.ComplaintCoverage = c.AnalyticsRateToResource(source.ComplaintCoverage)
 	siteapiSiteSendingDomainRates.BounceRate = c.AnalyticsRateToResource(source.Bounce)
 	return siteapiSiteSendingDomainRates
 }

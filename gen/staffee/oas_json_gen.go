@@ -3125,6 +3125,10 @@ func (s *StaffDeliverability) encodeFields(e *jx.Encoder) {
 		e.Int32(s.VolumeFloor)
 	}
 	{
+		e.FieldStart("complaintFloor")
+		e.Int32(s.ComplaintFloor)
+	}
+	{
 		e.FieldStart("sendVolume")
 		e.Int32(s.SendVolume)
 	}
@@ -3138,11 +3142,12 @@ func (s *StaffDeliverability) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfStaffDeliverability = [4]string{
+var jsonFieldsNameOfStaffDeliverability = [5]string{
 	0: "windowHours",
 	1: "volumeFloor",
-	2: "sendVolume",
-	3: "domains",
+	2: "complaintFloor",
+	3: "sendVolume",
+	4: "domains",
 }
 
 // Decode decodes StaffDeliverability from json.
@@ -3178,8 +3183,20 @@ func (s *StaffDeliverability) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"volumeFloor\"")
 			}
-		case "sendVolume":
+		case "complaintFloor":
 			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Int32()
+				s.ComplaintFloor = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"complaintFloor\"")
+			}
+		case "sendVolume":
+			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
 				v, err := d.Int32()
 				s.SendVolume = int32(v)
@@ -3191,7 +3208,7 @@ func (s *StaffDeliverability) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"sendVolume\"")
 			}
 		case "domains":
-			requiredBitSet[0] |= 1 << 3
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				s.Domains = make([]StaffDomainRates, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -3218,7 +3235,7 @@ func (s *StaffDeliverability) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00001111,
+		0b00011111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -3286,16 +3303,21 @@ func (s *StaffDomainRates) encodeFields(e *jx.Encoder) {
 		s.ComplaintRate.Encode(e)
 	}
 	{
+		e.FieldStart("complaintCoverage")
+		s.ComplaintCoverage.Encode(e)
+	}
+	{
 		e.FieldStart("bounceRate")
 		s.BounceRate.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfStaffDomainRates = [4]string{
+var jsonFieldsNameOfStaffDomainRates = [5]string{
 	0: "sendingDomainId",
 	1: "domain",
 	2: "complaintRate",
-	3: "bounceRate",
+	3: "complaintCoverage",
+	4: "bounceRate",
 }
 
 // Decode decodes StaffDomainRates from json.
@@ -3339,8 +3361,18 @@ func (s *StaffDomainRates) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"complaintRate\"")
 			}
-		case "bounceRate":
+		case "complaintCoverage":
 			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.ComplaintCoverage.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"complaintCoverage\"")
+			}
+		case "bounceRate":
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				if err := s.BounceRate.Decode(d); err != nil {
 					return err
@@ -3359,7 +3391,7 @@ func (s *StaffDomainRates) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00001111,
+		0b00011111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

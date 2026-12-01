@@ -5994,9 +5994,10 @@ export const ProviderLimitWarning = {
 export type ProviderLimitWarning = typeof ProviderLimitWarning[keyof typeof ProviderLimitWarning];
 
 /**
- * A rate as the (numerator, denominator, rate) triple (ADR 0011), shown as it is, with no
- * display floor: the rate is null only when the denominator is zero, an undefined rate never
- * being reported as 0.
+ * A rate as the (numerator, denominator, rate) triple (ADR 0011). The rate is null when it is
+ * undefined: when the denominator is zero, and for the Complaint rate while its denominator is
+ * under the volume floor (ADR 0185). An undefined rate is never reported as 0; the counts always
+ * show.
  */
 export type RateTriple = {
   /**
@@ -6008,7 +6009,7 @@ export type RateTriple = {
    */
   denominator: number;
   /**
-   * numerator / denominator, null when the denominator is zero, never reported as 0
+   * numerator / denominator, null when the rate is undefined, never reported as 0
    */
   rate: number | null;
 };
@@ -7247,7 +7248,7 @@ export type SiteAnalyticsContacts = {
 /**
  * The Sending domains' deliverability over a window: one entry per domain that had sends or
  * deliveries in it, archived ones included (ADR 0049), oldest first. Numbers only: the core
- * sets no limit on them.
+ * sets no limit on them, and holds back only a Complaint rate under its volume floor.
  */
 export type SiteAnalyticsDeliverability = {
   /**
@@ -10746,9 +10747,15 @@ export type SiteSendingDomainRates = {
    */
   domain: string;
   /**
-   * Complaints over delivered mail; the rate is null when nothing was delivered in the window
+   * Complaints over deliveries, both to the mailbox providers that report complaints; the rate
+   * is null while those deliveries are under the volume floor
    */
   complaintRate: RateTriple;
+  /**
+   * The share of the window's deliveries the Complaint rate counts: its deliveries over every
+   * delivery; the rate is null when nothing was delivered
+   */
+  complaintCoverage: RateTriple;
   /**
    * Hard bounces over sent
    */

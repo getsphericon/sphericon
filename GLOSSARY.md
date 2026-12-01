@@ -1397,8 +1397,9 @@ where connected, Gmail's own spam rate beside it. A **flow rate**: each event co
 send. Derived from the `email.complained` / `email.delivered` Events (source of truth), **not** a
 stored status — a core, user-facing number computed live; the automated-suspension _thresholds_ that
 read it are EE (ADR 0007). Always exposed as the triple `(numerator, denominator, rate)`; the rate is
-**undefined** below a volume floor, never a scary ratio off a handful of sends, and so for a Preset
-that reports no delivery.
+**undefined** below a volume floor of counted deliveries, never a scary ratio off a handful of sends,
+and so for a Preset that reports no delivery; mail through a Preset that declares no complaint is not
+counted.
 _Avoid_: Spam score, sender score, reputation score (we expose honest ratios, not a black-box score)
 
 **Bounce rate**:

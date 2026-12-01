@@ -141,8 +141,13 @@ model SiteSendingDomainRates {
   /** The domain the rates are for */
   domain: string;
 
-  /** Complaints over delivered mail; the rate is null when nothing was delivered in the window */
+  /** Complaints over deliveries, both to the mailbox providers that report complaints; the rate
+   * is null while those deliveries are under the volume floor */
   complaintRate: RateTriple;
+
+  /** The share of the window's deliveries the Complaint rate counts: its deliveries over every
+   * delivery; the rate is null when nothing was delivered */
+  complaintCoverage: RateTriple;
 
   /** Hard bounces over sent */
   bounceRate: RateTriple;
@@ -150,7 +155,7 @@ model SiteSendingDomainRates {
 
 /** The Sending domains' deliverability over a window: one entry per domain that had sends or
  * deliveries in it, archived ones included (ADR 0049), oldest first. Numbers only: the core
- * sets no limit on them. */
+ * sets no limit on them, and holds back only a Complaint rate under its volume floor. */
 model SiteAnalyticsDeliverability {
   /** Length of the window, in hours */
   windowHours: int32;

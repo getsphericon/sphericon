@@ -34,6 +34,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
@@ -111,15 +112,16 @@ type Point struct {
 // UseCase computes Overviews.
 type UseCase struct {
 	clicks          *linkclick.Module
+	rates           *reputation.Module
 	now             func() time.Time
 	eventsRetention time.Duration
 	revenues        *orders.Revenues
 }
 
-// New builds the use case over the count of the Link clicks and the Instance clock, with eventsRetention the Event retention it reports
+// New builds the use case over the count of the Link clicks, the Sending domains' rates and the Instance clock, with eventsRetention the Event retention it reports
 // (config.EventsRetention): the age past which Events are deleted, 0 when they are kept forever.
-func New(clicks *linkclick.Module, now func() time.Time, eventsRetention time.Duration) *UseCase {
-	return &UseCase{clicks: clicks, now: now, eventsRetention: eventsRetention, revenues: orders.NewRevenues()}
+func New(clicks *linkclick.Module, rates *reputation.Module, now func() time.Time, eventsRetention time.Duration) *UseCase {
+	return &UseCase{clicks: clicks, rates: rates, now: now, eventsRetention: eventsRetention, revenues: orders.NewRevenues()}
 }
 
 // RetentionDays is the Event retention in whole days, which a report over history states next

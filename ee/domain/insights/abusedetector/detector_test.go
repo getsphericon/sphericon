@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -76,15 +77,21 @@ func (p *pass) Run(ctx context.Context, at time.Time) (outcomes, error) {
 // tells the owners through the platform sender.
 func newDetector(env *testhelper.TestEnv, lic *licensekey.License, limits abusedetector.Limits) *pass {
 	p := &pass{}
-	watch := abusedetector.NewWatch(lic, limits, reputation.New(), func() time.Time { return p.now })
+	watch := abusedetector.NewWatch(lic, limits, rates(env, limits), func() time.Time { return p.now })
 	p.detector = abusedetector.NewDetector(env.DB, env.Bus, watch, testhelper.Module[*suspension.Suspender](env), testhelper.Module[*workspaces.Module](env))
 	return p
 }
 
+// rates are the Instance's rates with the Complaint rate's floor scaled down to the tests' volume
+// floor.
+func rates(env *testhelper.TestEnv, limits abusedetector.Limits) *reputation.Module {
+	return reputation.New(limits.VolumeFloor, testhelper.Module[*preset.Registry](env))
+}
+
 // watchAt is the staff-licensed Watch over the tests' limits, on a clock stopped at when.
-func watchAt(t *testing.T, when time.Time) *abusedetector.Watch {
+func watchAt(t *testing.T, env *testhelper.TestEnv, when time.Time) *abusedetector.Watch {
 	t.Helper()
-	return abusedetector.NewWatch(testhelper.License(t, licensekey.FeatureStaff), limits, reputation.New(), func() time.Time { return when })
+	return abusedetector.NewWatch(testhelper.License(t, licensekey.FeatureStaff), limits, rates(env, limits), func() time.Time { return when })
 }
 
 // The traffic the tests judge is in fixtures/events.yml, one scenario per day offset: a test runs
@@ -203,7 +210,7 @@ func TestWithNoDeliveryNoticesTheComplaintRateIsNotJudged(t *testing.T) {
 	d := detector(t, env)
 	ws := env.DB.Workspace.GetX(t.Context(), fixtures.VandelayID)
 
-	breach, err := watchAt(t, at(noDeliveryDay)).Warning(t.Context(), env.DB.Scoped(fixtures.VandelayID), ws)
+	breach, err := watchAt(t, env, at(noDeliveryDay)).Warning(t.Context(), env.DB.Scoped(fixtures.VandelayID), ws)
 	require.NoError(t, err)
 	summary, err := d.Run(t.Context(), at(noDeliveryDay))
 
@@ -394,7 +401,7 @@ func TestTheDashboardWarningIsTheDetectorsOwnComputation(t *testing.T) {
 	env := testhelper.Setup(t)
 	ws := env.DB.Workspace.GetX(t.Context(), fixtures.VandelayID)
 
-	breach, err := watchAt(t, at(warnDay)).Warning(t.Context(), env.DB.Scoped(fixtures.VandelayID), ws)
+	breach, err := watchAt(t, env, at(warnDay)).Warning(t.Context(), env.DB.Scoped(fixtures.VandelayID), ws)
 
 	require.NoError(t, err)
 	assert.Equal(t, abusedetector.TierWarn, breach.Tier)

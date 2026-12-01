@@ -1,6 +1,8 @@
 # Recipient domains with their Mailbox provider (ADR 0185), Instance-wide. Only Wayne's Events name
-# them (events.yml 60100 and up): fresh.test was looked up a day ago, stale.test past the refresh
-# period, and lapsed.test is named only by an Event older than the retention window.
+# the first three (events.yml 60100 and up): fresh.test was looked up a day ago, stale.test past the
+# refresh period, and lapsed.test is named only by an Event older than the retention window.
+# yahoo-hosted.test holds the deliveries and complaints of the rates' fixtures, which the
+# Complaint rate counts.
 - id: 1 # fixture: RecipientDomainFresh
   domain: fresh.test
   provider: other
@@ -12,4 +14,8 @@
 - id: 3 # fixture: RecipientDomainLapsed
   domain: lapsed.test
   provider: other
+  looked_up_at: '{{daysAgo 1}}'
+- id: 4 # fixture: RecipientDomainYahooHosted
+  domain: yahoo-hosted.test
+  provider: yahoo
   looked_up_at: '{{daysAgo 1}}'
