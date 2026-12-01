@@ -7,6 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/drain"
 )
 
@@ -20,19 +21,9 @@ func (m *Module) PruneFirings(ctx context.Context, client *ent.Client, retention
 		return 0, nil
 	}
 	cutoff := m.now().Add(-retention)
+	batch := db.BatchBy(batchSize, rulefiring.FieldCreatedAt, rulefiring.CreatedAtLT(cutoff))
 	total, err := drain.Batches(batchSize, func() (int, error) {
-		ids, err := client.RuleFiring.Query().
-			Where(rulefiring.CreatedAtLT(cutoff)).
-			Order(rulefiring.ByCreatedAt()).
-			Limit(batchSize).
-			IDs(ctx)
-		if err != nil {
-			return 0, fmt.Errorf("select expired rule firings batch: %w", err)
-		}
-		if len(ids) == 0 {
-			return 0, nil
-		}
-		n, err := client.RuleFiring.Delete().Where(rulefiring.IDIn(ids...)).Exec(ctx)
+		n, err := client.RuleFiring.Delete().Where(batch).Exec(ctx)
 		if err != nil {
 			return 0, fmt.Errorf("delete expired rule firings batch: %w", err)
 		}

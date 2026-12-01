@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/eventreceipt"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/schema"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/drain"
 )
 
@@ -60,7 +61,7 @@ func PruneEvents(ctx context.Context, client *ent.Client, retention time.Duratio
 		return 0, nil
 	}
 	cutoff := now.Add(-retention)
-	batch := predicate.Event(oldest(event.Table, batchSize, event.CreatedAtLT(cutoff), expirable()))
+	batch := db.BatchBy(batchSize, event.FieldCreatedAt, event.CreatedAtLT(cutoff), expirable())
 	return pruneBatches(ctx, "events", batchSize, func(ctx context.Context) (int, error) {
 		return client.Event.Delete().Where(batch).Exec(ctx)
 	})
@@ -87,22 +88,10 @@ func PruneReceipts(ctx context.Context, client *ent.Client, retention time.Durat
 		return 0, nil
 	}
 	cutoff := now.Add(-retention)
-	batch := predicate.EventReceipt(oldest(eventreceipt.Table, batchSize, eventreceipt.CreatedAtLT(cutoff)))
+	batch := db.BatchBy(batchSize, eventreceipt.FieldCreatedAt, eventreceipt.CreatedAtLT(cutoff))
 	return pruneBatches(ctx, "receipts", batchSize, func(ctx context.Context) (int, error) {
 		return client.EventReceipt.Delete().Where(batch).Exec(ctx)
 	})
-}
-
-// oldest narrows a delete to the batchSize oldest rows of table, by created_at, among those where
-// selects, so one statement deletes a batch. Both tables prune by their id and created_at columns.
-func oldest[P ~func(*sql.Selector)](table string, batchSize int, where ...P) func(*sql.Selector) {
-	return func(s *sql.Selector) {
-		batch := sql.Select(event.FieldID).From(sql.Table(table))
-		for _, p := range where {
-			p(batch)
-		}
-		s.Where(sql.In(s.C(event.FieldID), batch.OrderBy(event.FieldCreatedAt).Limit(batchSize)))
-	}
 }
 
 // pruneBatches runs deleteBatch, which deletes at most batchSize rows, until a batch comes back short,

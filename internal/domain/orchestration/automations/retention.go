@@ -7,6 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/drain"
 )
 
@@ -19,19 +20,9 @@ func (m *Module) PruneSkippedEntries(ctx context.Context, client *ent.Client, re
 		return 0, nil
 	}
 	cutoff := m.now().Add(-retention)
+	batch := db.BatchBy(batchSize, automationskippedentry.FieldCreatedAt, automationskippedentry.CreatedAtLT(cutoff))
 	total, err := drain.Batches(batchSize, func() (int, error) {
-		ids, err := client.AutomationSkippedEntry.Query().
-			Where(automationskippedentry.CreatedAtLT(cutoff)).
-			Order(automationskippedentry.ByCreatedAt()).
-			Limit(batchSize).
-			IDs(ctx)
-		if err != nil {
-			return 0, fmt.Errorf("select expired skipped entries batch: %w", err)
-		}
-		if len(ids) == 0 {
-			return 0, nil
-		}
-		n, err := client.AutomationSkippedEntry.Delete().Where(automationskippedentry.IDIn(ids...)).Exec(ctx)
+		n, err := client.AutomationSkippedEntry.Delete().Where(batch).Exec(ctx)
 		if err != nil {
 			return 0, fmt.Errorf("delete expired skipped entries batch: %w", err)
 		}

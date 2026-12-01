@@ -2,5 +2,6 @@
 // and the checks that a Major upgrade did not skip a release. It builds no application client:
 // the wiring does, with the hooks other modules install (internal/app/entclient). Its one client
 // is a bare one for the guard's read of the schema state row. It also reads a write's violation
-// against the declarations of the table's owner (Declare, Constraints.Write: ADR 0106).
+// against the declarations of the table's owner (Declare, Constraints.Write: ADR 0106), and narrows
+// a prune's delete to one batch (Batch).
 package db
