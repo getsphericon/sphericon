@@ -2,7 +2,6 @@ package jobs
 
 import (
 	"context"
-	"log/slog"
 
 	"github.com/riverqueue/river"
 
@@ -30,11 +29,5 @@ func NewPrunePasskeyChallengesWorker(keys *passkeys.Module) *PrunePasskeyChallen
 
 func (w *PrunePasskeyChallengesWorker) Work(ctx context.Context, _ *river.Job[PrunePasskeyChallengesArgs]) error {
 	deleted, err := w.keys.PruneSpentChallenges(ctx)
-	if err != nil {
-		return err
-	}
-	if deleted > 0 {
-		slog.InfoContext(ctx, "spent passkey challenges pruned", "deleted", deleted)
-	}
-	return nil
+	return logPruned(ctx, "spent passkey challenges pruned", deleted, err)
 }

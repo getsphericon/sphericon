@@ -28,7 +28,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
-	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -155,9 +154,6 @@ type Deps struct {
 	// Webhooks, when set, wraps the dispatcher the webhooks consumer fans an event out with (the
 	// Edition's license gate on Audit entries, ADR 0022).
 	Webhooks func(next events.WebhookDispatcher) events.WebhookDispatcher
-	// Instance is the Instance state, whose Release check and Telemetry report are the Instance's
-	// own ticks (instance.go); nil schedules neither.
-	Instance *instancestates.Module
 }
 
 // NewClient builds the river client with every worker registered over deps. ext plugs in the
@@ -237,7 +233,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 		dispatcher = deps.Webhooks(dispatcher)
 	}
 
-	extraPeriodic := instanceJobs(workers, deps)
+	var extraPeriodic []*river.PeriodicJob
 	for _, e := range ext {
 		if e.Workers != nil {
 			e.Workers(workers)

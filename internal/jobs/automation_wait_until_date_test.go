@@ -25,11 +25,11 @@ import (
 
 // enrollOnItsTrigger enrolls the Contact in the fixture Automation on its Trigger, the Event
 // occurring at the clock's moment, and returns its one Enrollment.
-func enrollOnItsTrigger(t *testing.T, env *testhelper.TestEnv, clock *harnessClock, automationID, contactID int64) int64 {
+func enrollOnItsTrigger(t *testing.T, env *testhelper.TestEnv, clock *testhelper.Clock, automationID, contactID int64) int64 {
 	t.Helper()
 	err := testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.AcmeID), automations.OnEventInput{
 		ContactID: contactID,
-		Event:     automations.Event{Action: triggerOf(t, env, automationID), OccurredAt: clock.now},
+		Event:     automations.Event{Action: triggerOf(t, env, automationID), OccurredAt: clock.Now()},
 	})
 	require.NoError(t, err)
 	return enrollmentOf(t, env, automationID, contactID)
@@ -53,7 +53,7 @@ func TestAWaitUntilADateAheadStandsOnItUntilItsMoment(t *testing.T) {
 	ctx := t.Context()
 	updateContact(t, env, fixtures.ContactLiamID, contacts.UpdateInput{CustomFields: patch.Set(map[string]any{"trial_ends_at": "2027-01-20"})})
 	fs := &fakeSender{}
-	stepper := stepperAt(env, newMod(env, resolvingTo(fs), clock.read), clock.read)
+	stepper := stepperAt(env, newMod(env, resolvingTo(fs), clock.Now), clock.Now)
 	sunday := time.Date(2027, time.January, 17, 10, 0, 0, 0, newYork)
 
 	runID := enrollOnItsTrigger(t, env, clock, fixtures.AutomationJobsWaitUntilDateID, fixtures.ContactLiamID)
@@ -68,7 +68,7 @@ func TestAWaitUntilADateAheadStandsOnItUntilItsMoment(t *testing.T) {
 	assert.Nil(t, records[0].WentOn)
 	assert.Empty(t, fs.sent)
 
-	clock.now = sunday
+	clock.Set(sunday)
 	env.RunQueuedSteps(t, stepper)
 
 	ended := env.DB.AutomationRun.GetX(ctx, runID)
@@ -95,7 +95,7 @@ func TestAWaitUntilADateItCannotReachGoesOnAtOnceWithItsReason(t *testing.T) {
 			ctx := t.Context()
 			updateContact(t, env, fixtures.ContactLiamID, contacts.UpdateInput{CustomFields: patch.Set(tc.fields)})
 			fs := &fakeSender{}
-			stepper := stepperAt(env, newMod(env, resolvingTo(fs), clock.read), clock.read)
+			stepper := stepperAt(env, newMod(env, resolvingTo(fs), clock.Now), clock.Now)
 			runID := enrollOnItsTrigger(t, env, clock, fixtures.AutomationJobsWaitUntilDateID, fixtures.ContactLiamID)
 
 			env.RunQueuedSteps(t, stepper)

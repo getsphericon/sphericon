@@ -2,7 +2,6 @@ package jobs
 
 import (
 	"context"
-	"log/slog"
 	"time"
 
 	"github.com/riverqueue/river"
@@ -37,11 +36,5 @@ func NewPruneUnverifiedUsersWorker(acc *users.Module, retention time.Duration) *
 
 func (w *PruneUnverifiedUsersWorker) Work(ctx context.Context, _ *river.Job[PruneUnverifiedUsersArgs]) error {
 	deleted, err := w.users.PruneUnverified(ctx, w.retention, unverifiedUsersBatch)
-	if err != nil {
-		return err
-	}
-	if deleted > 0 {
-		slog.InfoContext(ctx, "stale unverified users pruned", "deleted", deleted)
-	}
-	return nil
+	return logPruned(ctx, "stale unverified users pruned", deleted, err)
 }

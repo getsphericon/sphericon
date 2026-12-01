@@ -7,7 +7,6 @@ import (
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -53,20 +52,13 @@ func NewEvaluateRulesWorker(client *ent.Client, mod *rules.Module) *EvaluateRule
 
 func (w *EvaluateRulesWorker) Work(ctx context.Context, job *river.Job[EvaluateRulesArgs]) error {
 	// Job entry point (ADR 0017): the scope is built from the loaded Contact's Workspace, not
-	// from the job argument.
-	// Only its Workspace is read: the module reads the Contact again in its own scope.
-	c, err := w.ent.Contact.Query().Where(contact.ID(job.Args.ContactID)).Select(contact.FieldWorkspaceID).Only(ctx)
-	if ent.IsNotFound(err) {
-		return nil // erased since the Event was recorded: nothing to act on
-	}
-	if err != nil {
+	// from the job argument. A Contact erased since the Event was recorded fires nothing.
+	s, err := contactScope(ctx, w.ent, job.Args.ContactID, job.Args.WorkspaceID)
+	if err != nil || s == nil {
 		return err
 	}
-	if c.WorkspaceID != job.Args.WorkspaceID {
-		return nil // stale or forged job args; never fire across Workspaces
-	}
-	_, err = w.mod.Evaluate(ctx, w.ent.Scoped(c.WorkspaceID), rules.Event{
-		ContactID:  c.ID,
+	_, err = w.mod.Evaluate(ctx, s, rules.Event{
+		ContactID:  job.Args.ContactID,
 		Action:     job.Args.Action,
 		SourceID:   job.Args.SourceID,
 		RecordedAt: job.Args.RecordedAt,
@@ -92,14 +84,11 @@ func NewRunRuleActionsWorker(client *ent.Client, mod *rules.Module, runners rule
 
 func (w *RunRuleActionsWorker) Work(ctx context.Context, job *river.Job[rules.ActionsArgs]) error {
 	// Job entry point (ADR 0017): the scope is built from the Workspace of the loaded Firing.
-	f, err := w.ent.RuleFiring.Get(ctx, job.Args.FiringID)
-	if ent.IsNotFound(err) {
-		return nil // erased with its Contact after the job was queued
-	}
-	if err != nil {
+	s, err := firingScope(ctx, w.ent, job.Args.FiringID)
+	if err != nil || s == nil {
 		return err
 	}
-	return w.mod.RunActions(ctx, w.ent.Scoped(f.WorkspaceID), f.ID, w.runners)
+	return w.mod.RunActions(ctx, s, job.Args.FiringID, w.runners)
 }
 
 // RuleActionRunners are the Runners of the Actions a Rule can have. Each reuses the module that

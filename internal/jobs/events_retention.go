@@ -43,25 +43,25 @@ func NewPruneEventsWorker(client *ent.Client, firings *rules.Module, retention t
 
 func (w *PruneEventsWorker) Work(ctx context.Context, _ *river.Job[PruneEventsArgs]) error {
 	deleted, err := events.PruneEvents(ctx, w.ent, w.retention, eventsRetentionBatch, w.now())
+	if err := logPruned(ctx, "expired events pruned", deleted, err); err != nil {
+		return err
+	}
+	receipts, err := events.PruneReceipts(ctx, w.ent, w.retention, eventsRetentionBatch, w.now())
+	if err := logPruned(ctx, "expired event receipts pruned", receipts, err); err != nil {
+		return err
+	}
+	firings, err := w.rules.PruneFirings(ctx, w.ent, w.retention, eventsRetentionBatch)
+	return logPruned(ctx, "expired rule firings pruned", firings, err)
+}
+
+// logPruned is the end of a prune job: its error, or else what it pruned, logged when it pruned
+// any rows.
+func logPruned[N int | int64](ctx context.Context, msg string, deleted N, err error) error {
 	if err != nil {
 		return err
 	}
 	if deleted > 0 {
-		slog.InfoContext(ctx, "expired events pruned", "deleted", deleted)
-	}
-	receipts, err := events.PruneReceipts(ctx, w.ent, w.retention, eventsRetentionBatch, w.now())
-	if err != nil {
-		return err
-	}
-	if receipts > 0 {
-		slog.InfoContext(ctx, "expired event receipts pruned", "deleted", receipts)
-	}
-	firings, err := w.rules.PruneFirings(ctx, w.ent, w.retention, eventsRetentionBatch)
-	if err != nil {
-		return err
-	}
-	if firings > 0 {
-		slog.InfoContext(ctx, "expired rule firings pruned", "deleted", firings)
+		slog.InfoContext(ctx, msg, "deleted", deleted)
 	}
 	return nil
 }
