@@ -61,7 +61,7 @@ func TestPasswordChangeEndsOtherSessionsAndKeepsTheActingOne(t *testing.T) {
 	require.Equal(t, http.StatusOK, res.Code)
 
 	messages := env.SystemMail.Messages()
-	recipients := mailRecipients(messages)
+	recipients := testhelper.MailRecipients(messages)
 	require.Equal(t, []string{fixtures.OwnerJohnEmail}, recipients)
 	assert.Contains(t, messages[0].Text, "reset your password")
 	otherStatus := workspacesStatus(t, env, other)
@@ -132,7 +132,7 @@ func TestEmailChangeEndsOtherSessionsAndKeepsTheConfirmingOne(t *testing.T) {
 	actingStatus := workspacesStatus(t, env, acting)
 	assert.Equal(t, http.StatusUnauthorized, actingStatus, "the acting cookie as it was sent")
 	messages := env.SystemMail.Messages()
-	recipients := mailRecipients(messages)
+	recipients := testhelper.MailRecipients(messages)
 	require.Equal(t, []string{"moved@example.com", fixtures.OwnerJohnEmail}, recipients, "the link to the new address, then the notice to the old one")
 	assert.Contains(t, messages[1].Text, "m***@e***.com")
 	assert.NotContains(t, messages[1].Text, "moved@example.com")

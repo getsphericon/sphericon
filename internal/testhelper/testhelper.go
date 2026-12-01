@@ -820,3 +820,8 @@ func addScheduled(tb testing.TB, p performers, sqlDB *sql.DB, client *ent.Client
 	add(tb, p, sqlDB, ws, eejobs.NewAbuseDetectionWorker(detector))
 	add(tb, p, sqlDB, ws, eejobs.NewWorkspaceAbuseDetectionWorker(detector))
 }
+
+// MailRecipients is the To address of each sent message, in the order they were sent.
+func MailRecipients(msgs []messaging.EmailMessage) []string {
+	return lo.Map(msgs, func(m messaging.EmailMessage, _ int) string { return m.To })
+}

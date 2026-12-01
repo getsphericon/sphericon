@@ -45,7 +45,7 @@ func TestTestSendThroughASenderThatDeliversNowhereIsCapturedNotRoutedToTheSystem
 
 	assert.Equal(t, outboundmessages.Sent, res.Outcome)
 	assert.True(t, res.Captured)
-	require.Equal(t, []string{"someone-else@example.com"}, recipients(kept.sent), "the message goes through the Integration, to the address named, not only the asker's")
+	require.Equal(t, []string{"someone-else@example.com"}, testhelper.MailRecipients(kept.sent), "the message goes through the Integration, to the address named, not only the asker's")
 	assert.Empty(t, env.SystemMail.Messages())
 }
 
@@ -66,7 +66,7 @@ func TestTestSendWithoutVerifiedDomainKeepsTheSystemSenderForASenderThatDelivers
 			assert.Equal(t, outboundmessages.Sent, res.Outcome)
 			assert.False(t, res.Captured)
 			notices := env.SystemMail.Messages()
-			require.Equal(t, []string{fixtures.OwnerJaneEmail}, recipients(notices))
+			require.Equal(t, []string{fixtures.OwnerJaneEmail}, testhelper.MailRecipients(notices))
 			assert.Equal(t, notices[0].From, res.From)
 			assert.Empty(t, env.CustomerMail.Messages())
 

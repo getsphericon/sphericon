@@ -51,7 +51,7 @@ func TestOwnerResetsAMembersSecondFactorAndEndsTheirSessions(t *testing.T) {
 		assert.Equal(t, "user", got[0].Target.Type)
 	}
 	sent := env.SystemMail.Messages()
-	recipients := mailRecipients(sent)
+	recipients := testhelper.MailRecipients(sent)
 	assert.Equal(t, []string{fixtures.SecondFactorReeseEmail}, recipients)
 }
 

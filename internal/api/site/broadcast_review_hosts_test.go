@@ -184,7 +184,7 @@ func TestATestSendMakesNoHostKnown(t *testing.T) {
 		siteapi.SiteBroadcastsTestSendParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 	sent := env.CustomerMail.Messages()
-	recipients := mailRecipients(sent)
+	recipients := testhelper.MailRecipients(sent)
 	require.Equal(t, []string{fixtures.OwnerJohnEmail}, recipients)
 
 	review := reviewOf(t, env, id)
@@ -208,7 +208,7 @@ func TestATransactionalSendMakesNoHostKnown(t *testing.T) {
 	}, externalapi.EmailsSendParams{})
 	require.NoError(t, err)
 	sent := env.CustomerMail.Messages()
-	recipients := mailRecipients(sent)
+	recipients := testhelper.MailRecipients(sent)
 	require.Equal(t, []string{"customer@shop.test"}, recipients)
 	id := int64(fixtures.BroadcastDraftID)
 	writeBody(t, env, id, body)

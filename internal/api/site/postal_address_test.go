@@ -120,7 +120,7 @@ func TestSiteTestSendGoesOutWithoutAPostalAddress(t *testing.T) {
 
 	require.NoError(t, err)
 	sent := env.SystemMail.Messages()
-	recipients := mailRecipients(sent)
+	recipients := testhelper.MailRecipients(sent)
 	assert.Equal(t, []string{fixtures.OwnerJaneEmail}, recipients)
 }
 
@@ -136,7 +136,7 @@ func TestSiteTestSendThroughTheWorkspacesIntegrationGoesOutWithoutAPostalAddress
 
 	require.NoError(t, err)
 	sent := env.CustomerMail.Messages()
-	recipients := mailRecipients(sent)
+	recipients := testhelper.MailRecipients(sent)
 	assert.Equal(t, []string{"anyone@example.com"}, recipients, "through the Workspace's Integration")
 }
 

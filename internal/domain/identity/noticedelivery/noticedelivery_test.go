@@ -4,7 +4,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -13,7 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -25,11 +23,6 @@ import (
 func publish(t *testing.T, env *testhelper.TestEnv, ev events.DomainEvent) {
 	t.Helper()
 	require.NoError(t, env.Bus.Publish(t.Context(), ev))
-}
-
-// recipients are the addresses msgs are sent to, in the order they were sent.
-func recipients(msgs []messaging.EmailMessage) []string {
-	return lo.Map(msgs, func(m messaging.EmailMessage, _ int) string { return m.To })
 }
 
 // A link request that is delivered mails the address the page its link opens, with a token minted
@@ -52,7 +45,7 @@ func TestALinkRequestMailsItsLink(t *testing.T) {
 			publish(t, env, &events.LinkRequested{Action: action, UserID: c.userID, Email: c.email, Deliver: true})
 
 			msgs := env.SystemMail.Messages()
-			to := recipients(msgs)
+			to := testhelper.MailRecipients(msgs)
 			require.Equal(t, []string{c.email}, to)
 			assert.Contains(t, msgs[0].Text, env.AppURL+c.page)
 		})
@@ -80,7 +73,7 @@ func TestTheTakenAddressNoticeCarriesNoToken(t *testing.T) {
 	publish(t, env, &events.AddressClaimed{Email: fixtures.OwnerJaneEmail})
 
 	msgs := env.SystemMail.Messages()
-	to := recipients(msgs)
+	to := testhelper.MailRecipients(msgs)
 	require.Equal(t, []string{fixtures.OwnerJohnEmail}, to, "only the delivered claim is mailed")
 	assert.NotContains(t, msgs[0].Text, "token")
 	assert.Contains(t, msgs[0].Text, env.AppURL+"/login")
@@ -95,7 +88,7 @@ func TestACompletedSignUpIsWelcomed(t *testing.T) {
 	publish(t, env, &events.UserSignedUp{UserID: fixtures.OwnerJaneID, Email: fixtures.OwnerJaneEmail})
 
 	msgs := env.SystemMail.Messages()
-	to := recipients(msgs)
+	to := testhelper.MailRecipients(msgs)
 	require.Equal(t, []string{fixtures.OwnerJohnEmail, fixtures.OwnerJaneEmail}, to)
 	assert.Contains(t, msgs[0].Text, "Wendy")
 	assert.Contains(t, msgs[1].Text, i18n.T(i18n.EmailWelcomeGreetingFallback, nil))
@@ -109,7 +102,7 @@ func TestASecondFactorResetIsMailedToTheMember(t *testing.T) {
 	publish(t, env, &events.SecondFactorReset{UserID: fixtures.SecondFactorSamID, Email: fixtures.SecondFactorSamEmail})
 
 	msgs := env.SystemMail.Messages()
-	to := recipients(msgs)
+	to := testhelper.MailRecipients(msgs)
 	require.Equal(t, []string{fixtures.SecondFactorSamEmail}, to)
 	assert.Equal(t, "The two-factor authentication of your Sphericon account was reset", msgs[0].Subject)
 	assert.Contains(t, msgs[0].Text, "your authenticator app, your recovery codes and your passkeys no longer work")
@@ -127,7 +120,7 @@ func TestAnInvitationMailsItsLink(t *testing.T) {
 	publish(t, env, &events.InvitationCreated{WorkspaceID: fixtures.AcmeID, InvitationID: 2, Email: "j@example.com", Token: "tok-2", InvitedBy: 999999})
 
 	msgs := env.SystemMail.Messages()
-	to := recipients(msgs)
+	to := testhelper.MailRecipients(msgs)
 	require.Equal(t, []string{"i@example.com", "j@example.com"}, to)
 	john := env.DB.User.GetX(t.Context(), fixtures.OwnerJohnID)
 	assert.Equal(t, "You're invited to Acme on sphericon", msgs[0].Subject)
@@ -149,7 +142,7 @@ func TestASuspensionTellsTheOwners(t *testing.T) {
 	require.NoError(t, err)
 
 	msgs := env.SystemMail.Messages()
-	to := recipients(msgs)
+	to := testhelper.MailRecipients(msgs)
 	require.Equal(t, []string{fixtures.OwnerJohnEmail}, to, "the workspace owner")
 	assert.Contains(t, msgs[0].Subject, "Acme")
 	assert.Contains(t, msgs[0].Text, "complaint rate above 0.3%", "the reason is stated")
@@ -170,7 +163,7 @@ func TestASuspensionNamesStaffForStaffAndCLI(t *testing.T) {
 			require.NoError(t, err)
 
 			msgs := env.SystemMail.Messages()
-			to := recipients(msgs)
+			to := testhelper.MailRecipients(msgs)
 			require.Equal(t, []string{fixtures.OwnerJohnEmail}, to)
 			assert.Contains(t, msgs[0].Text, "Set by: Sphericon staff")
 			assert.NotContains(t, msgs[0].Text, "op-42")
@@ -195,7 +188,7 @@ func TestASuspensionNoticeNamesSystemOrSphericonStaffAsTheActor(t *testing.T) {
 			publish(t, env, &events.WorkspaceSuspended{WorkspaceID: tc.id})
 
 			msgs := env.SystemMail.Messages()
-			to := recipients(msgs)
+			to := testhelper.MailRecipients(msgs)
 			require.Equal(t, []string{tc.owner}, to)
 			assert.Contains(t, msgs[0].Text, i18n.T(tc.key, nil))
 		})
@@ -225,7 +218,7 @@ func TestADisabledEndpointNoticeStatesTheFailuresAndTheWindowOfItsEvent(t *testi
 	})
 
 	msgs := env.SystemMail.Messages()
-	to := recipients(msgs)
+	to := testhelper.MailRecipients(msgs)
 	require.Equal(t, []string{fixtures.OwnerJohnEmail}, to)
 	assert.Contains(t, msgs[0].Text, "https://hooks.example.com")
 	assert.Contains(t, msgs[0].Text, "at least 7 in a row over more than 45m0s")
@@ -242,7 +235,7 @@ func TestADisabledEndpointNoticeOfAVersion1EventIsSentWithoutTheNumbers(t *testi
 	})
 
 	msgs := env.SystemMail.Messages()
-	to := recipients(msgs)
+	to := testhelper.MailRecipients(msgs)
 	require.Equal(t, []string{fixtures.OwnerJohnEmail}, to)
 	assert.Contains(t, msgs[0].Text, "Deliveries kept failing.")
 	assert.NotContains(t, msgs[0].Text, "in a row")

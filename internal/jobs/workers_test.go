@@ -46,7 +46,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
@@ -163,11 +162,6 @@ func (e *riverEnv) queued(t *testing.T) []string {
 	return kinds
 }
 
-// mailRecipients are the addresses of the messages, in their order.
-func mailRecipients(msgs []messaging.EmailMessage) []string {
-	return lo.Map(msgs, func(m messaging.EmailMessage, _ int) string { return m.To })
-}
-
 // stepOfRun is a queued step job: the Enrollment and the step it runs.
 type stepOfRun struct {
 	RunID  int64
@@ -280,7 +274,7 @@ func TestSendNoticeWorker(t *testing.T) {
 	require.NoError(t, jobs.NewSendNoticeWorker(env.SystemMail).Work(t.Context(),
 		job(jobs.SendNoticeArgs{EventID: "01NOTICE", To: "w@example.com", Subject: "Welcome", Text: "Hello Wendy"})))
 	msgs := env.SystemMail.Messages()
-	recipients := mailRecipients(msgs)
+	recipients := testhelper.MailRecipients(msgs)
 	require.Equal(t, []string{"w@example.com"}, recipients)
 	assert.True(t, msgs[0].Unsigned)
 	assert.Equal(t, "w@example.com", msgs[0].To)
@@ -535,7 +529,7 @@ func TestDeliverWebhookWorkerDisablesOnGone(t *testing.T) {
 
 	// One mail to each owner, through the platform sender; the notice names the endpoint's origin only.
 	msgs := h.env.SystemMail.Messages()
-	notified := mailRecipients(msgs)
+	notified := testhelper.MailRecipients(msgs)
 	assert.ElementsMatch(t, ownerEmails, notified)
 	for _, m := range msgs {
 		assert.Contains(t, m.Subject, "webhook")
@@ -557,7 +551,7 @@ func TestDeliverWebhookWorkerDisablesOnGone(t *testing.T) {
 	received := h.rcv.receivedJSON(t)
 	assert.Equal(t, []any{map[string]any{}}, received, "only the delivery that met the 410")
 	msgs = h.env.SystemMail.Messages()
-	notified = mailRecipients(msgs)
+	notified = testhelper.MailRecipients(msgs)
 	assert.ElementsMatch(t, ownerEmails, notified)
 }
 
@@ -570,7 +564,7 @@ func TestVerifySendingDomainWorker(t *testing.T) {
 	w := jobs.NewVerifySendingDomainWorker(env.DB, sendingdomains.New(env.DB, env.Bus, nil, gone, testhelper.Module[domainname.MXLookup](env), testhelper.Module[*integrations.Module](env), time.Now))
 	require.NoError(t, w.Work(ctx, job(jobs.VerifySendingDomainArgs{SendingDomainID: fixtures.SendingDomainVerifiedID})))
 	msgs := env.SystemMail.Messages()
-	alerted := mailRecipients(msgs)
+	alerted := testhelper.MailRecipients(msgs)
 	assert.Equal(t, []string{fixtures.OwnerJohnEmail}, alerted)
 
 	// A failing alert never fails the verification.

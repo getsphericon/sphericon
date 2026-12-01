@@ -72,7 +72,7 @@ func TestEachSendIssuesAFreshToken(t *testing.T) {
 	}
 
 	msgs := env.CustomerMail.Messages()
-	require.Equal(t, []string{fixtures.ContactAliceEmail, fixtures.ContactAliceEmail}, recipients(msgs))
+	require.Equal(t, []string{fixtures.ContactAliceEmail, fixtures.ContactAliceEmail}, testhelper.MailRecipients(msgs))
 	assert.NotEqual(t, startLinkIn.FindString(msgs[0].HTML), startLinkIn.FindString(msgs[1].HTML))
 	issued := env.DB.StartToken.Query().Where(starttoken.IDNotIn(before...)).AllX(t.Context())
 	owners := lo.Map(issued, func(tok *ent.StartToken, _ int) *int64 { return tok.ContactID })
@@ -108,7 +108,7 @@ func TestAPreviewRendersAPlaceholderAndIssuesNothing(t *testing.T) {
 	require.NoError(t, err)
 
 	msgs := env.CustomerMail.Messages()
-	require.Equal(t, []string{"me@example.com"}, recipients(msgs))
+	require.Equal(t, []string{"me@example.com"}, testhelper.MailRecipients(msgs))
 	assert.Contains(t, msgs[0].HTML, outboundmessages.PreviewStartLink)
 	issued := env.DB.StartToken.Query().Where(starttoken.IDNotIn(before...)).IDsX(t.Context())
 	assert.Empty(t, issued)

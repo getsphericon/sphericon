@@ -497,7 +497,7 @@ func TestSendTestSkipsEligibilityAndRecordsNothingButHonorsTheFreeze(t *testing.
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Sent, res.Outcome)
 	msgs := env.CustomerMail.Messages()
-	require.Equal(t, []string{suppressd}, recipients(msgs))
+	require.Equal(t, []string{suppressd}, testhelper.MailRecipients(msgs))
 	assert.Empty(t, msgs[0].ListUnsubscribeURL, "a preview carries no unsubscribe header")
 	after := env.DB.OutboundMessage.Query().IDsX(ctx)
 	assert.ElementsMatch(t, before, after, "a test send records no Outbound message")
@@ -512,7 +512,7 @@ func TestSendTestSkipsEligibilityAndRecordsNothingButHonorsTheFreeze(t *testing.
 	assert.Equal(t, outboundmessages.Held, res.Outcome)
 	assert.Equal(t, holdreason.WorkspaceSuspended, res.Hold)
 	msgs = env.CustomerMail.Messages()
-	assert.Equal(t, []string{suppressd}, recipients(msgs))
+	assert.Equal(t, []string{suppressd}, testhelper.MailRecipients(msgs))
 }
 
 // reentrantSender lets a test run code from inside the provider call, i.e. while the

@@ -655,10 +655,7 @@ func TestMCPEmailsSendAcceptsTrack(t *testing.T) {
 	require.False(t, res.IsError, res.Text)
 
 	msgs := env.CustomerMail.Messages()
-	recipients := make([]string, 0, len(msgs))
-	for _, msg := range msgs {
-		recipients = append(recipients, msg.To)
-	}
+	recipients := testhelper.MailRecipients(msgs)
 	require.Equal(t, []string{fixtures.ContactAliceEmail}, recipients)
 	assert.Contains(t, msgs[0].HTML, "/e/o/")
 	assert.Contains(t, msgs[0].HTML, "/e/c/")

@@ -45,7 +45,7 @@ func TestAMemberSendsAConfirmationRequestFromTheConsole(t *testing.T) {
 	env.PerformEnqueuedJobs(t, confirmationrequests.SendArgs{})
 
 	mail := env.CustomerMail.Messages()
-	recipients := mailRecipients(mail)
+	recipients := testhelper.MailRecipients(mail)
 	assert.Equal(t, []string{fixtures.ContactAliceEmail}, recipients)
 }
 
@@ -73,7 +73,7 @@ func TestTheRenewalOfAnExpiredLinkReachesAnAddressThatLeftEverything(t *testing.
 	assert.Equal(t, siteapi.ConfirmationRequestStatusAccepted, renewed.Status)
 	env.PerformEnqueuedJobs(t, confirmationrequests.SendArgs{})
 	mail := env.CustomerMail.Messages()
-	recipients := mailRecipients(mail)
+	recipients := testhelper.MailRecipients(mail)
 	require.Equal(t, []string{fixtures.ContactAliceEmail}, recipients, "the opt-out of everything does not stop the person's request")
 	link := confirmLinkToken.FindStringSubmatch(mail[0].HTML)
 	token, err := lo.Nth(link, 1)

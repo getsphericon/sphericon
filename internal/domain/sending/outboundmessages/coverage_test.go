@@ -689,7 +689,7 @@ func TestSendTestOutcomes(t *testing.T) {
 		require.NoError(t, err)
 		assert.Equal(t, outboundmessages.Sent, res.Outcome)
 		sent := env.CustomerMail.Messages()
-		require.Equal(t, []string{"preview@example.com"}, recipients(sent))
+		require.Equal(t, []string{"preview@example.com"}, testhelper.MailRecipients(sent))
 	})
 
 	t.Run("domain loses verification at sign time", func(t *testing.T) {
@@ -723,7 +723,7 @@ func TestSendBroadcastTestRefusesEveryOutcomeButSent(t *testing.T) {
 		require.NoError(t, err)
 
 		msgs := env.CustomerMail.Messages()
-		require.Equal(t, []string{"me@example.com"}, recipients(msgs))
+		require.Equal(t, []string{"me@example.com"}, testhelper.MailRecipients(msgs))
 		assert.Equal(t, "[Test] Launch Alex", msgs[0].Subject, "marked as a test, merged with sample data")
 		assert.Equal(t, "me@example.com", msgs[0].To)
 		assert.Contains(t, msgs[0].HTML, "Hi Alex")
