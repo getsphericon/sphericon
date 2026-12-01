@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { MessageEditor } from '../../components/MessageEditor.tsx'
 import type { EditorDocument } from '../../generated/site/types.gen.ts'
-import type { BoundTags } from './StepForms.tsx'
+import type { BoundTags } from '../../utils/mergeTags.ts'
 
 // The side panel is narrow, so an email step's message is edited in a dialog opened from it. An
 // edit in the editor writes the document, an edit of a message that has none writes the body and
@@ -41,8 +41,7 @@ export function MessageControl({
           <MessageEditor
             doc={doc}
             body={body}
-            extraTags={bound.tags}
-            propertySources={bound.sources}
+            bound={bound}
             onChange={(edit) => {
               onChange('doc' in edit ? { doc: edit.doc, body } : { doc: null, body: edit.body })
             }}

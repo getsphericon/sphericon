@@ -2,7 +2,7 @@ import type { TelegramButton } from '../generated/site/types.gen.ts'
 import { zTelegramBroadcastContentInput } from '../generated/site/zod.gen.ts'
 import { maxItemsOf, maxLengthOf } from './bounds.ts'
 import { EVENT_ACTION_TAG, TELEGRAM_START_TAG, UNSUBSCRIBE_URL_TAG } from './mergeTags.ts'
-import type { CONTACT_TAGS } from './mergeTags.ts'
+import type { ChannelTag } from './mergeTags.ts'
 
 // The most characters Telegram takes in a text message, and in the caption of a photo.
 // Telegram's own limits, which the editor counts live; the API refuses a longer text
@@ -33,13 +33,9 @@ export function telegramLimit(imageUrl: string): number {
   return imageUrl.trim() === '' ? TELEGRAM_TEXT_LIMIT : TELEGRAM_CAPTION_LIMIT
 }
 
-// A merge tag the preview fills in: the Contact's core fields and the tags every Telegram message may
-// carry.
-type SampleTag =
-  | (typeof CONTACT_TAGS)[number]
-  | typeof EVENT_ACTION_TAG
-  | typeof UNSUBSCRIBE_URL_TAG
-  | typeof TELEGRAM_START_TAG
+// A merge tag the preview fills in: each a Telegram message binds on its Channel, and the action of
+// the Event an Automation's Enrollment began on.
+type SampleTag = ChannelTag | typeof EVENT_ACTION_TAG
 
 // The sample Contact the preview resolves merge tags for, one value per tag it knows.
 const SAMPLE_CONTACT: Record<SampleTag, string> = {

@@ -1,3 +1,5 @@
+import type { IntegrationChannel } from '../generated/site/types.gen.ts'
+
 // The merge tags every send binds from the Contact's core fields (outboundmessages.Bindings, whose
 // contactTag is the server's side of this vocabulary). A merge tag is no Condition attribute: the
 // country tag renders the country's name, for one.
@@ -15,6 +17,16 @@ export const CONTACT_TAGS = Object.values(contactTag)
 // The Telegram start link of the message's Contact, on the Workspace's default Telegram bot: it
 // renders empty when the Workspace has none. A token is issued only for a message that uses it.
 export const TELEGRAM_START_TAG = 'telegram_start_url'
+
+// The source-scoped unsubscribe link a Telegram message or an SMS may carry (ADR 0078): it opts the
+// Destination out of the message's source on its Channel only. Email keeps its footer.
+export const UNSUBSCRIBE_URL_TAG = 'unsubscribe_url'
+
+// A merge tag a message binds on its Channel, whoever sends it.
+export type ChannelTag =
+  | (typeof CONTACT_TAGS)[number]
+  | typeof TELEGRAM_START_TAG
+  | typeof UNSUBSCRIBE_URL_TAG
 
 // The action of the Event an Automation's Enrollment began on (#752). An Automation's messages bind
 // that Event as `event`, the shape a Rule's HTTP action binds: `event.action` and `event.properties`.
@@ -68,21 +80,20 @@ export function propertyTag(source: string, name: string): string | null {
   return PLAIN_NAME.test(key) ? `${of}.${key}` : `${of}["${key}"]`
 }
 
-// The source-scoped unsubscribe link a Telegram message may carry (ADR 0078): it opts the chat out
-// of the message's source on Telegram only. Email keeps its footer.
-export const UNSUBSCRIBE_URL_TAG = 'unsubscribe_url'
+// What a message binds beyond its Channel's tags: the merge tags of its surface, and the Events and
+// responses whose properties it reads by name (PropertyTagInsert). A Broadcast's binds nothing more.
+export interface BoundTags {
+  tags: readonly string[]
+  sources: readonly string[]
+}
+
+export const NOTHING_BOUND: BoundTags = { tags: [], sources: [] }
 
 // What an Automation's message binds beyond the Contact's, given the names of the Wait for events
 // and of the HTTP steps that can come before its Step: the merge tags of the Events' actions and of
 // the responses' statuses, and the Events and responses whose properties it reads by name (`event`,
 // then each `awaited.<name>`, then each `http.<name>`).
-export function automationTags(
-  awaited: readonly string[],
-  http: readonly string[],
-): {
-  tags: string[]
-  sources: string[]
-} {
+export function automationTags(awaited: readonly string[], http: readonly string[]): BoundTags {
   return {
     tags: [
       EVENT_ACTION_TAG,
@@ -95,6 +106,26 @@ export function automationTags(
       ...http.map((name) => httpResponse(name)),
     ],
   }
+}
+
+// The tags a message binds on its Channel beyond the Contact's, keyed by every Channel as the
+// server's renders bind them (outboundmessages): the Telegram start link where startLinkBinding runs
+// (email, Telegram), listed before the surface's bound tags, and the unsubscribe link where
+// bindUnsubscribeURL runs (SMS, Telegram), listed after them.
+const CHANNEL_OWN_TAGS: Record<
+  IntegrationChannel,
+  { before: readonly ChannelTag[]; after: readonly ChannelTag[] }
+> = {
+  email: { before: [TELEGRAM_START_TAG], after: [] },
+  sms: { before: [], after: [UNSUBSCRIBE_URL_TAG] },
+  telegram: { before: [TELEGRAM_START_TAG], after: [UNSUBSCRIBE_URL_TAG] },
+}
+
+// The merge tags a message on the Channel offers: the Contact's core fields (Bindings), the
+// Channel's own and the surface's bound tags.
+export function channelTags(channel: IntegrationChannel, bound: BoundTags): readonly string[] {
+  const own = CHANNEL_OWN_TAGS[channel]
+  return [...CONTACT_TAGS, ...own.before, ...bound.tags, ...own.after]
 }
 
 // The text with the merge tag typed over the field's selection, or after the text when the field is

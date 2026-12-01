@@ -4,6 +4,7 @@ import {
   automationTags,
   awaitedActionTag,
   awaitedEvent,
+  channelTags,
   EVENT,
   httpResponse,
   propertyTag,
@@ -41,4 +42,18 @@ test("a key of an HTTP step's response is read from its body, and its status is 
     tags: ['event.action', 'awaited.purchase.action', 'http.coupon.status'],
     sources: ['event', 'awaited.purchase', 'http.coupon'],
   })
+})
+
+test('each Channel offers the tags its render binds around the bound ones', () => {
+  const bound = automationTags([], [])
+  const contact = ['first_name', 'last_name', 'email', 'city', 'country', 'locale']
+
+  expect(channelTags('email', bound)).toEqual([...contact, 'telegram_start_url', 'event.action'])
+  expect(channelTags('sms', bound)).toEqual([...contact, 'event.action', 'unsubscribe_url'])
+  expect(channelTags('telegram', bound)).toEqual([
+    ...contact,
+    'telegram_start_url',
+    'event.action',
+    'unsubscribe_url',
+  ])
 })

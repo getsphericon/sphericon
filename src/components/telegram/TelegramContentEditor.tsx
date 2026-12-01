@@ -4,25 +4,18 @@ import type { ReactNode } from 'react'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import {
-  CONTACT_TAGS,
-  TELEGRAM_START_TAG,
-  UNSUBSCRIBE_URL_TAG,
-  insertTag,
-} from '../../utils/mergeTags.ts'
+import { channelTags, insertTag, NOTHING_BOUND } from '../../utils/mergeTags.ts'
+import type { BoundTags } from '../../utils/mergeTags.ts'
 import type { TelegramContentValue } from '../../utils/telegramContent.ts'
 import { TELEGRAM_MAX_BUTTONS, telegramLimit } from '../../utils/telegramContent.ts'
 import { MergeTagMenu } from '../MergeTagMenu.tsx'
-import { PropertyTagInsert } from '../PropertyTagInsert.tsx'
 import { TelegramPreview } from './TelegramPreview.tsx'
 
 interface Props {
   value: TelegramContentValue
   onChange: (next: TelegramContentValue) => void
-  // Merge tags of the surface beyond the Contact's, and the Events whose property it offers by name
-  // (an Automation's: the Event its Enrollment began on and those Wait for events arrived on).
-  extraTags?: readonly string[]
-  propertySources?: readonly string[]
+  // What the surface binds beyond the Channel's tags (an Automation's: automationTags).
+  bound?: BoundTags
   // Controls of the content that other tickets own (the unsubscribe button), shown after the
   // link-preview toggle.
   children?: ReactNode
@@ -32,20 +25,11 @@ interface Props {
 // image URL, the link buttons, the link-preview toggle, a counter that knows which limit applies
 // and a preview for a sample Contact. The Automation step and the Broadcast use it; it holds no
 // state of its own.
-const NO_TAGS: readonly string[] = []
-
-export function TelegramContentEditor({
-  value,
-  onChange,
-  extraTags = NO_TAGS,
-  propertySources = NO_TAGS,
-  children,
-}: Props) {
+export function TelegramContentEditor({ value, onChange, bound = NOTHING_BOUND, children }: Props) {
   const { t } = useTranslation()
   const field = useRef<HTMLTextAreaElement>(null)
   const limit = telegramLimit(value.imageUrl)
   const over = value.text.length > limit
-  const tags = [...CONTACT_TAGS, TELEGRAM_START_TAG, ...extraTags, UNSUBSCRIBE_URL_TAG]
   const patch = (next: Partial<TelegramContentValue>) => onChange({ ...value, ...next })
 
   const insert = (tag: string) => {
@@ -80,14 +64,12 @@ export function TelegramContentEditor({
           onChange={(e) => patch({ text: e.currentTarget.value })}
         />
         <Group justify="space-between">
-          <Group gap="xs">
-            <MergeTagMenu
-              label={t(($) => $.telegramEditor.insertMergeTag)}
-              tags={tags}
-              onInsert={insert}
-            />
-            <PropertyTagInsert sources={propertySources} onInsert={insert} />
-          </Group>
+          <MergeTagMenu
+            label={t(($) => $.telegramEditor.insertMergeTag)}
+            tags={channelTags('telegram', bound)}
+            sources={bound.sources}
+            onInsert={insert}
+          />
           <Text size="sm" c={over ? 'red' : 'dimmed'}>
             {t(($) => $.telegramEditor.counter, { length: value.text.length, limit })}
           </Text>
