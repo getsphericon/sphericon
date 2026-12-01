@@ -2,7 +2,6 @@ package jobs
 
 import (
 	"context"
-	"log/slog"
 
 	"github.com/riverqueue/river"
 
@@ -31,11 +30,5 @@ func NewPruneStartTokensWorker(client *ent.Client, chats *bindings.Chats) *Prune
 
 func (w *PruneStartTokensWorker) Work(ctx context.Context, _ *river.Job[PruneStartTokensArgs]) error {
 	deleted, err := w.chats.PruneStartTokens(ctx, w.ent)
-	if err != nil {
-		return err
-	}
-	if deleted > 0 {
-		slog.InfoContext(ctx, "lapsed and used start tokens pruned", "deleted", deleted)
-	}
-	return nil
+	return logPruned(ctx, "lapsed and used start tokens pruned", deleted, err)
 }

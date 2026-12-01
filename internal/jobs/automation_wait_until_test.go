@@ -24,26 +24,20 @@ import (
 // Contact's zone, then sends an email (ADR 0126). Its moments are read on 15 January 2027, a
 // Friday, away from any daylight-saving change.
 
-// harnessClock is an Instance clock a test moves: the env reads it, and so does the Step execution
-// the test builds on it.
-type harnessClock struct{ now time.Time }
-
-func (c *harnessClock) read() time.Time { return c.now }
-
 // waitUntilEnv is the env on a clock at the moment given, and that clock.
-func waitUntilEnv(t *testing.T, at time.Time) (*testhelper.TestEnv, *harnessClock) {
+func waitUntilEnv(t *testing.T, at time.Time) (*testhelper.TestEnv, *testhelper.Clock) {
 	t.Helper()
-	clock := &harnessClock{now: at}
-	return testhelper.Setup(t, testhelper.WithClock(clock.read)), clock
+	clock := testhelper.NewClock(at)
+	return testhelper.Setup(t, testhelper.WithClock(clock.Now)), clock
 }
 
 // enrollInWaitUntil enrolls the Contact in AutomationJobsWaitUntil on its Trigger, the Event
 // occurring at the clock's moment, and returns its one Enrollment.
-func enrollInWaitUntil(t *testing.T, env *testhelper.TestEnv, clock *harnessClock, contactID int64) int64 {
+func enrollInWaitUntil(t *testing.T, env *testhelper.TestEnv, clock *testhelper.Clock, contactID int64) int64 {
 	t.Helper()
 	err := testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.AcmeID), automations.OnEventInput{
 		ContactID: contactID,
-		Event:     automations.Event{Action: triggerOf(t, env, fixtures.AutomationJobsWaitUntilID), OccurredAt: clock.now},
+		Event:     automations.Event{Action: triggerOf(t, env, fixtures.AutomationJobsWaitUntilID), OccurredAt: clock.Now()},
 	})
 	require.NoError(t, err)
 	return enrollmentOf(t, env, fixtures.AutomationJobsWaitUntilID, contactID)
@@ -66,7 +60,7 @@ func TestAWaitUntilTheNextWeekdayStandsOnItUntilMondayInTheContactsZone(t *testi
 	ctx := t.Context()
 	monday := time.Date(2027, time.January, 18, 9, 0, 0, 0, newYork)
 	fs := &fakeSender{}
-	stepper := stepperAt(env, newMod(env, resolvingTo(fs), clock.read), clock.read)
+	stepper := stepperAt(env, newMod(env, resolvingTo(fs), clock.Now), clock.Now)
 	runID := enrollInWaitUntil(t, env, clock, fixtures.ContactLiamID)
 
 	reached := env.DB.AutomationRun.GetX(ctx, runID)
@@ -84,7 +78,7 @@ func TestAWaitUntilTheNextWeekdayStandsOnItUntilMondayInTheContactsZone(t *testi
 	require.NotEmpty(t, schedules)
 	assert.WithinDuration(t, monday, schedules[0], time.Millisecond, "for the due moment")
 
-	clock.now = time.Date(2027, time.January, 16, 12, 0, 0, 0, newYork) // a restart on Saturday
+	clock.Set(time.Date(2027, time.January, 16, 12, 0, 0, 0, newYork)) // a restart on Saturday
 	ran := env.RunNextStep(t, stepper)
 	require.True(t, ran)
 
@@ -95,7 +89,7 @@ func TestAWaitUntilTheNextWeekdayStandsOnItUntilMondayInTheContactsZone(t *testi
 	requeued := queuedSteps(t, env)
 	assert.Equal(t, []map[string]any{waitJob}, requeued, "the job is queued once")
 
-	clock.now = monday
+	clock.Set(monday)
 	env.RunQueuedSteps(t, stepper)
 
 	ended := env.DB.AutomationRun.GetX(ctx, runID)
@@ -128,12 +122,12 @@ func TestAContactsTimeZoneChangedDuringAWaitUntilDoesNotMoveIt(t *testing.T) {
 	env, clock := waitUntilEnv(t, time.Date(2027, time.January, 15, 18, 0, 0, 0, newYork))
 	ctx := t.Context()
 	fs := &fakeSender{}
-	stepper := stepperAt(env, newMod(env, resolvingTo(fs), clock.read), clock.read)
+	stepper := stepperAt(env, newMod(env, resolvingTo(fs), clock.Now), clock.Now)
 	runID := enrollInWaitUntil(t, env, clock, fixtures.ContactLiamID)
 	due := env.DB.AutomationRun.GetX(ctx, runID).ResumeAt
 
 	updateContact(t, env, fixtures.ContactLiamID, contacts.UpdateInput{TimeZone: patch.Set("Asia/Tokyo")})
-	clock.now = time.Date(2027, time.January, 18, 9, 0, 0, 0, newYork)
+	clock.Set(time.Date(2027, time.January, 18, 9, 0, 0, 0, newYork))
 	env.RunQueuedSteps(t, stepper)
 
 	records := stepRecordsOf(t, env, runID)
@@ -148,11 +142,11 @@ func TestAnExitEventDuringAWaitUntilEndsTheEnrollmentThere(t *testing.T) {
 	env, clock := waitUntilEnv(t, time.Date(2027, time.January, 15, 18, 0, 0, 0, newYork))
 	ctx := t.Context()
 	runID := enrollInWaitUntil(t, env, clock, fixtures.ContactLiamID)
-	clock.now = time.Date(2027, time.January, 16, 10, 0, 0, 0, newYork)
+	clock.Set(time.Date(2027, time.January, 16, 10, 0, 0, 0, newYork))
 
 	err := testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.AcmeID), automations.OnEventInput{
 		ContactID: fixtures.ContactLiamID,
-		Event:     automations.Event{Action: "job_wait_until_left", OccurredAt: clock.now},
+		Event:     automations.Event{Action: "job_wait_until_left", OccurredAt: clock.Now()},
 	})
 	require.NoError(t, err)
 

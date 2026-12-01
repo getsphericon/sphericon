@@ -2,7 +2,6 @@ package jobs
 
 import (
 	"context"
-	"log/slog"
 	"time"
 
 	"github.com/riverqueue/river"
@@ -38,11 +37,5 @@ func NewPruneCapturedMessagesWorker(captured *capturedmessages.Module, retention
 
 func (w *PruneCapturedMessagesWorker) Work(ctx context.Context, _ *river.Job[PruneCapturedMessagesArgs]) error {
 	deleted, err := w.captured.Purge(ctx, w.retention, capturedMessagesBatch)
-	if err != nil {
-		return err
-	}
-	if deleted > 0 {
-		slog.InfoContext(ctx, "expired captured messages pruned", "deleted", deleted)
-	}
-	return nil
+	return logPruned(ctx, "expired captured messages pruned", deleted, err)
 }

@@ -18,13 +18,10 @@ import (
 // again: a module's (a validation refusal) and a provider's (messaging.ErrRefused, the same answer
 // on every retry until a person changes the account). Any other error retries the job.
 
-// refused reports whether err is a refusal of a module: a validation.RefusalError or a
-// validation.FieldsError in its chain.
+// refused reports whether err is a refusal of a module (validation.Shown: a
+// validation.RefusalError or a validation.FieldsError in its chain).
 func refused(err error) bool {
-	if _, ok := errors.AsType[*validation.RefusalError](err); ok {
-		return true
-	}
-	_, ok := errors.AsType[*validation.FieldsError](err)
+	_, ok := validation.Shown(err)
 	return ok
 }
 
@@ -67,13 +64,13 @@ func actionResult(err error) (rules.Result, error) {
 	if err == nil {
 		return rules.Result{Status: rules.Succeeded}, nil
 	}
-	if !refused(err) {
+	detail, ok := validation.Shown(err)
+	if !ok {
 		return rules.Result{}, err
 	}
 	status := rules.Failed
 	if r, ok := errors.AsType[*validation.RefusalError](err); ok && r.Kind() == validation.KindConflict {
 		status = rules.Skipped
 	}
-	detail, _ := validation.Shown(err)
 	return rules.Result{Status: status, Detail: detail}, nil
 }

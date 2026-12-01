@@ -28,8 +28,5 @@ func NewSendConfirmationWorker(client *ent.Client, requests *confirmationrequest
 func (w *SendConfirmationWorker) Work(ctx context.Context, job *river.Job[confirmationrequests.SendArgs]) error {
 	attempt := confirmationrequests.Attempt{Number: job.Attempt, Limit: job.MaxAttempts}
 	out := w.requests.Deliver(ctx, w.ent.Scoped(job.Args.WorkspaceID), job.Args, attempt)
-	if out.Wait > 0 {
-		return river.JobSnooze(out.Wait)
-	}
-	return out.Err
+	return riverResult(out.Wait, out.Err)
 }

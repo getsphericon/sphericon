@@ -2,7 +2,6 @@ package jobs
 
 import (
 	"context"
-	"log/slog"
 	"time"
 
 	"github.com/riverqueue/river"
@@ -35,11 +34,5 @@ func NewPruneSkippedEntriesWorker(module *automations.Module, client *ent.Client
 
 func (w *PruneSkippedEntriesWorker) Work(ctx context.Context, _ *river.Job[PruneSkippedEntriesArgs]) error {
 	deleted, err := w.automations.PruneSkippedEntries(ctx, w.ent, w.retention, eventsRetentionBatch)
-	if err != nil {
-		return err
-	}
-	if deleted > 0 {
-		slog.InfoContext(ctx, "expired automation skipped entries pruned", "deleted", deleted)
-	}
-	return nil
+	return logPruned(ctx, "expired automation skipped entries pruned", deleted, err)
 }

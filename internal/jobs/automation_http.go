@@ -26,17 +26,13 @@ func NewRunHTTPStepWorker(client *ent.Client, step *automations.StepExecution, j
 }
 
 func (w *RunHTTPStepWorker) Work(ctx context.Context, job *river.Job[automations.RunHTTPStepArgs]) error {
-	// Job entry point: the Workspace is read off the loaded run (ADR 0017). A run or Contact
-	// erased after the job was queued (ADR 0021) ends the job quietly, and nothing is sent.
-	run, err := w.ent.AutomationRun.Get(ctx, job.Args.RunID)
-	if ent.IsNotFound(err) {
-		return nil
-	}
-	if err != nil {
+	// Job entry point: the Workspace is read off the loaded run (ADR 0017). A run erased after the
+	// job was queued ends the job quietly, and nothing is sent.
+	s, err := runScope(ctx, w.ent, job.Args.RunID)
+	if err != nil || s == nil {
 		return err
 	}
-	s := w.ent.Scoped(run.WorkspaceID)
-	decision, err := w.step.ExecuteHTTP(ctx, s, automations.ExecuteHTTPInput{RunID: run.ID, StepID: job.Args.StepID, Attempt: hookAttempt(job.JobRow)})
+	decision, err := w.step.ExecuteHTTP(ctx, s, automations.ExecuteHTTPInput{RunID: job.Args.RunID, StepID: job.Args.StepID, Attempt: hookAttempt(job.JobRow)})
 	if err != nil {
 		return err
 	}
