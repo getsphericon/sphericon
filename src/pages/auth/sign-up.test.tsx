@@ -7,6 +7,7 @@ import {
   handleSiteLegalDocumentsSignupItems,
 } from '../../generated/site/msw.gen.ts'
 import { SignupItemKind } from '../../generated/site/types.gen.ts'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
@@ -30,6 +31,8 @@ test('signs up with trimmed name and email and the password, then asks to check 
   )
   const { screen } = await renderWithRouter(<SignUpPage />)
 
+  await expect.element(screen.getByLabelText(/^Confirm password/)).toBeVisible()
+  await expectAccessible()
   await fillAndSubmit(screen)
 
   await expect.element(screen.getByText('Check your email')).toBeInTheDocument()

@@ -6,6 +6,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import type { SiteContactImport } from '../../generated/site/types.gen.ts'
 import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/$importId.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { contactImport, TIMESTAMPS, testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -44,6 +45,7 @@ test('an ended import shows its counts, and a report link refused says why', asy
   await expect
     .element(screen.getByText('2 created, 0 updated, 1 refused, 0 values dropped.'))
     .toBeVisible()
+  await expectAccessible()
   await expect.element(screen.getByText('1 opt-outs and 1 suppressions recorded.')).toBeVisible()
   await expect.element(screen.getByText(/1 row was refused/)).toBeVisible()
   await screen.getByRole('button', { name: 'Download refused rows' }).click()

@@ -1,0 +1,60 @@
+id: page-test-checks-accessibility
+snapshots:
+  "test('adds a Wait step', async () => {\n  const { screen } = await renderEditor(draftAutomation([]))\n  await expect.element(screen.getByRole('button', { name: 'Add step' })).toBeVisible()\n})\n":
+    labels:
+      - source: renderEditor(draftAutomation([]))
+        style: primary
+        start: 66
+        end: 99
+      - source: |
+          test('adds a Wait step', async () => {
+            const { screen } = await renderEditor(draftAutomation([]))
+            await expect.element(screen.getByRole('button', { name: 'Add step' })).toBeVisible()
+          })
+        style: secondary
+        start: 0
+        end: 190
+  "test('asks before it deletes', async () => {\n  await screen.getByRole('button', { name: 'Delete' }).click()\n  await expect.element(screen.getByRole('dialog', { name: 'Delete the token?' })).toBeVisible()\n})\n":
+    labels:
+      - source: "screen.getByRole('dialog', { name: 'Delete the token?' })"
+        style: primary
+        start: 131
+        end: 188
+      - source: getByRole
+        style: secondary
+        start: 138
+        end: 147
+      - source: screen.getByRole
+        style: secondary
+        start: 131
+        end: 147
+      - source: "'dialog'"
+        style: secondary
+        start: 148
+        end: 156
+      - source: "'dialog'"
+        style: secondary
+        start: 148
+        end: 156
+      - source: |
+          test('asks before it deletes', async () => {
+            await screen.getByRole('button', { name: 'Delete' }).click()
+            await expect.element(screen.getByRole('dialog', { name: 'Delete the token?' })).toBeVisible()
+          })
+        style: secondary
+        start: 0
+        end: 207
+  "test('lists the Contacts', async () => {\n  const { screen } = await renderWithRouter(<ContactsPage />, routeMount(Route, { workspaceId }))\n  await expect.element(screen.getByRole('row', { name: /Ada/ })).toBeVisible()\n})\n":
+    labels:
+      - source: routeMount(Route, { workspaceId })
+        style: primary
+        start: 103
+        end: 137
+      - source: |
+          test('lists the Contacts', async () => {
+            const { screen } = await renderWithRouter(<ContactsPage />, routeMount(Route, { workspaceId }))
+            await expect.element(screen.getByRole('row', { name: /Ada/ })).toBeVisible()
+          })
+        style: secondary
+        start: 0
+        end: 221

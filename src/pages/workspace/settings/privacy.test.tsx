@@ -12,6 +12,7 @@ import type {
   SiteWorkspaceResource,
 } from '../../../generated/site/types.gen.ts'
 import { Route as privacyRoute } from '../../../routes/workspaces/$workspaceId/settings/privacy.tsx'
+import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { testId, workspace as workspacePayload } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
@@ -66,6 +67,7 @@ test('contacts:erase looks up an address and sees what is held as counts', async
   await lookUp(screen, '  Alice@Example.com ')
 
   await expect.element(screen.getByText('Contact: held')).toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByText('Events: 12')).toBeInTheDocument()
   await expect.element(screen.getByText('Delivery records: 3')).toBeInTheDocument()
   await expect.element(screen.getByText('Unsubscribes: 1')).toBeInTheDocument()
@@ -205,6 +207,7 @@ test('Erase asks for a confirmation that says what is removed, anonymized and ke
   await expect
     .element(screen.getByText(/Unsubscribes and suppressions are kept/))
     .toBeInTheDocument()
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Erase' }).click()
 
   await expect.element(screen.getByText('Address erased')).toBeInTheDocument()

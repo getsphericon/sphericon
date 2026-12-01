@@ -8,6 +8,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import { SetupScope } from '../../generated/site/types.gen.ts'
 import type { GrantableScope, Permission, SendScope } from '../../generated/site/types.gen.ts'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -69,6 +70,7 @@ test('shows the client and its permissions, with sending off by default', async 
   await expect
     .element(screen.getByText('Connect Fixture Connector to Sphericon'))
     .toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByText('contacts:read', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByLabelText(/Also allow sending/)).not.toBeChecked()
 })

@@ -16,6 +16,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import type { SiteAutomationResource, AutomationVersion } from '../../generated/site/types.gen.ts'
 import { AUTOMATION_EDIT, eventTrigger, openNode } from '../../test/automationEditor.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   eventActions,
   NO_AUTOMATION_REPORT,
@@ -103,6 +104,7 @@ test.each([
   await screen.getByRole('button', { name: 'Save' }).click()
   await received.promise
   await expect.element(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
+  await expectAccessible()
   await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeDisabled()
   await expect.element(screen.getByLabelText('Name', { exact: false })).toBeEnabled()
   await screen.getByLabelText('Name', { exact: false }).fill('Newer local name')
@@ -180,6 +182,7 @@ test('Revert replaces local content with live and prevents editing during the op
   await expect
     .element(confirmation.getByText('Your changes to this automation are not saved.'))
     .toBeInTheDocument()
+  await expectAccessible()
   await confirmation.getByRole('button', { name: 'Revert' }).click()
   await received.promise
   try {
@@ -265,6 +268,7 @@ test('leaving while Save is pending asks when the content changed since', async 
   router.history.push('/workspaces/TestWs01')
 
   await expect.element(screen.getByRole('dialog', { name: 'Leave without saving?' })).toBeVisible()
+  await expectAccessible()
   answer()
 })
 

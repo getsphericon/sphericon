@@ -14,6 +14,7 @@ import type {
   SiteUpdateControlGroupInput,
   SiteWorkspaceResource,
 } from '../../../generated/site/types.gen.ts'
+import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../../test/payloads.ts'
 import { recording } from '../../../test/recording.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
@@ -80,8 +81,10 @@ test('revenue:configure turns the control group on at the share it chooses', asy
       screen.getByText('No figures yet: the report starts when the control group is turned on.'),
     )
     .toBeInTheDocument()
+  await expectAccessible()
   await screen.getByRole('button', { name: 'Turn on' }).click()
   await screen.getByRole('textbox', { name: /Share held back/ }).fill('10')
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Turn on' }).click()
 
   await expect.poll(() => sent).toEqual([{ revision: 4, enabled: true, share: 10 }])
@@ -126,6 +129,7 @@ test('a reset before 30 days says the period is short, then draws a new group', 
   await screen.getByRole('button', { name: 'Reset group' }).click()
   const dialog = screen.getByRole('dialog')
   await expect.element(dialog.getByText(/began less than 30 days ago/)).toBeInTheDocument()
+  await expectAccessible()
   await dialog.getByRole('button', { name: 'Reset group' }).click()
 
   await expect.poll(() => sent).toEqual([{ revision: 6, reset: true }])

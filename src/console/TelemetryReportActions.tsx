@@ -1,8 +1,9 @@
-import { Alert, Anchor, Button, Code, Group, Loader, Modal, Stack, Text } from '@mantine/core'
+import { Alert, Anchor, Button, Group, Loader, Modal, Stack, Text } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { CodeBlock } from '../components/CodeBlock.tsx'
 import { staffInstancePreviewTelemetryReportOptions } from '../generated/staff/@tanstack/react-query.gen.ts'
 
 // TelemetryReportActions lets a Staff member read what the Instance sends: a link to the schema
@@ -42,7 +43,7 @@ export function TelemetryReportActions({ schemaUrl }: { schemaUrl: string }) {
           {report.isError ? (
             <Alert color="red">{t(($) => $.console.instance.report.loadError)}</Alert>
           ) : null}
-          {report.data ? <Code block>{JSON.stringify(report.data, null, 2)}</Code> : null}
+          {report.data ? <CodeBlock>{JSON.stringify(report.data, null, 2)}</CodeBlock> : null}
         </Stack>
       </Modal>
     </>

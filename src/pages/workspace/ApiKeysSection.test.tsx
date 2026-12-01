@@ -7,6 +7,7 @@ import {
   handleSiteTokensList,
 } from '../../generated/site/msw.gen.ts'
 import type { SiteApiTokenResource } from '../../generated/site/types.gen.ts'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -59,6 +60,7 @@ test('creates a token and reveals the one-time secret', async () => {
 
   // The full secret is shown once.
   await expect.element(screen.getByText('omtk_newprefix_supersecret')).toBeInTheDocument()
+  await expectAccessible()
 })
 
 test('a plain member who is forbidden to create a token sees why', async () => {
@@ -112,6 +114,7 @@ test('revokes a token after confirmation', async () => {
   await expect.element(screen.getByText('Revoke token?')).toBeInTheDocument()
   const dialog = screen.getByRole('dialog')
   await expect.element(dialog.getByRole('button', { name: 'Delete' })).toBeDisabled()
+  await expectAccessible()
   await dialog.getByLabelText('Type CI to confirm').fill('CI')
   await dialog.getByRole('button', { name: 'Delete' }).click()
 

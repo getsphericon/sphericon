@@ -4,6 +4,7 @@ import { userEvent } from 'vitest/browser'
 
 import { handleSiteLiveEventsList } from '../../generated/site/msw.gen.ts'
 import { Route } from '../../routes/workspaces/$workspaceId/live-events.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
@@ -45,6 +46,7 @@ test('looks up a rejected Identify and keeps its payload visible while paused', 
   })
   const { screen } = await renderWithRouter(<LiveEventsPage />, mount)
   await expect.element(screen.getByText('Invalid identity token')).toBeVisible()
+  await expectAccessible()
   const query = new URLSearchParams(lastQuery)
   expect(Object.fromEntries(query)).toMatchObject({
     identifier: 'visitor-one',

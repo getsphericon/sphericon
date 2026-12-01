@@ -1,9 +1,10 @@
-import { Alert, Button, Code, Group, Select, Stack, Text } from '@mantine/core'
+import { Alert, Button, Group, Select, Stack, Text } from '@mantine/core'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
+import { CodeBlock } from '../../components/CodeBlock.tsx'
 import {
   siteAutomationsDryRunHttpStepMutation,
   siteContactsListOptions,
@@ -65,7 +66,7 @@ export function HttpDryRun({ body }: { body: string }) {
       {result?.body === undefined ? null : (
         <Stack gap={4}>
           <Text size="sm">{t(($) => $.automations.httpDryRunRendered)}</Text>
-          <Code block>{result.body}</Code>
+          <CodeBlock>{result.body}</CodeBlock>
         </Stack>
       )}
     </Stack>

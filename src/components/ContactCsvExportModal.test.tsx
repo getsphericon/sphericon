@@ -3,6 +3,7 @@ import { expect, test, vi } from 'vitest'
 
 import { handleSiteContactCsvExportsCreate } from '../generated/site/msw.gen.ts'
 import type { SiteContactCsvExportInput } from '../generated/site/types.gen.ts'
+import { expectAccessible } from '../test/expectAccessible.ts'
 import { testId } from '../test/payloads.ts'
 import { problem } from '../test/problem.ts'
 import { renderWithProviders } from '../test/renderWithProviders.tsx'
@@ -27,6 +28,7 @@ test('describes the export of every contact, and Cancel closes it', async () => 
   await expect
     .element(screen.getByText('Every contact of the workspace, one row each', { exact: false }))
     .toBeVisible()
+  await expectAccessible()
   await screen.getByRole('button', { name: 'Cancel' }).click()
 
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()

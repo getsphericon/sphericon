@@ -13,12 +13,12 @@ import {
 } from '@mantine/core'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { DataTable } from 'mantine-datatable'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
 import { CountryFlag } from '../../components/CountryFlag.tsx'
+import { DataTable } from '../../components/DataTable.tsx'
 import { ContactEventRowDetails } from '../../components/EventRowDetails.tsx'
 import { EventSummary } from '../../components/EventSummary.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'

@@ -24,6 +24,7 @@ import {
   renderEditor,
   save,
 } from '../../test/automationEditor.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { inAppAuthor, NO_DRAFT_REVIEW, stepId, testId, workspace } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
@@ -513,6 +514,7 @@ test('Publish shows the warnings of the email steps beside the review, and still
 
   const dialog = screen.getByRole('dialog', { name: 'Publish this automation?' })
   await expect.element(dialog.getByText('Send email: Hi')).toBeVisible()
+  await expectAccessible()
   await expect.element(dialog.getByText('Image has no alt text')).toBeVisible()
   await expect.element(dialog.getByText(missingAlt.element)).toBeVisible()
   // The review of the draft sits beside the warnings, in the same dialog.

@@ -1,9 +1,9 @@
 import { Badge, Button, EmptyState, Group, Stack, Text, Title } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { DataTable } from 'mantine-datatable'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { DataTable } from '../../../components/DataTable.tsx'
 import { EventActionName, EventActionNames } from '../../../components/EventActionName.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'

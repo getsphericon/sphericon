@@ -1,4 +1,4 @@
-import { Menu, Text } from '@mantine/core'
+import { Anchor, Menu } from '@mantine/core'
 
 // MergeTagMenu lists the merge tags a text binds, by name, and inserts the one picked.
 export function MergeTagMenu({
@@ -13,9 +13,9 @@ export function MergeTagMenu({
   return (
     <Menu>
       <Menu.Target>
-        <Text component="button" type="button" size="sm" c="blue">
+        <Anchor component="button" type="button" size="sm">
           {label}
-        </Text>
+        </Anchor>
       </Menu.Target>
       <Menu.Dropdown>
         {tags.map((tag) => (

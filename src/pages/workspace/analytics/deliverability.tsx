@@ -1,9 +1,9 @@
 import { Stack, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { DataTable } from 'mantine-datatable'
 import { useTranslation } from 'react-i18next'
 
 import { CenteredEmptyState } from '../../../components/CenteredEmptyState.tsx'
+import { DataTable } from '../../../components/DataTable.tsx'
 import {
   siteAnalyticsDeliverabilityOptions,
   siteAnalyticsDeliverabilityQueryKey,
@@ -51,6 +51,7 @@ function DeliverabilityReport() {
       <DataTable
         withTableBorder
         highlightOnHover
+        // A table wider than the page scrolls sideways; a keyboard reaches the scroll through its focus.
         records={domains}
         idAccessor="sendingDomainId"
         columns={[

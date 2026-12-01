@@ -3,6 +3,7 @@ import { modals } from '@mantine/modals'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { CodeBlock } from '../../../components/CodeBlock.tsx'
 import { CopyTextButton } from '../../../components/CopyTextButton.tsx'
 import {
   siteIdentitySecretGetOptions,
@@ -62,7 +63,7 @@ export function IdentitySecretSection({ workspaceId }: { workspaceId: string }) 
           {t(($) => $.settings.identitySecret.none)}
         </Text>
       )}
-      <Code block>{IDENTIFY_SNIPPET}</Code>
+      <CodeBlock>{IDENTIFY_SNIPPET}</CodeBlock>
       <Button
         size="xs"
         mt="sm"

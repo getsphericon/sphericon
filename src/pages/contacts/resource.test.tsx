@@ -17,6 +17,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/edit.tsx'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { page, TIMESTAMPS, testId, NO_CONTACT_FIELDS } from '../../test/payloads.ts'
 import { recording, requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -73,6 +74,7 @@ test('creating a contact sends the filled keys and its tags, refreshes the list 
   await screen.getByLabelText('Email').fill('ada@example.com')
   await screen.getByLabelText('First name').fill('Ada')
   await screen.getByRole('combobox', { name: 'Tags' }).fill('lead')
+  await expectAccessible()
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect

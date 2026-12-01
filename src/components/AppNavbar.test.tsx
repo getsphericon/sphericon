@@ -6,6 +6,7 @@ import { Route as contactsRoute } from '../routes/workspaces/$workspaceId/contac
 import { Route as customFieldsRoute } from '../routes/workspaces/$workspaceId/custom-fields/index.tsx'
 import { Route as rulesRoute } from '../routes/workspaces/$workspaceId/rules/index.tsx'
 import { Route as transactionalEmailsRoute } from '../routes/workspaces/$workspaceId/transactional-emails/index.tsx'
+import { expectAccessible } from '../test/expectAccessible.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../test/routeMount.ts'
 import { AppNavbar } from './AppNavbar.tsx'
@@ -21,6 +22,7 @@ test('an analytics report links in the default window outside the section', asyn
       withSearch(routeMount(newPeopleRoute, { workspaceId: 'AcmeWs01' }), { range: '7d' })
         .initialPath,
     )
+  await expectAccessible()
 })
 
 test('the analytics group is open on one of its reports, and keeps the chosen window', async () => {

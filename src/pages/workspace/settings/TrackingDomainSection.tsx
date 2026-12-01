@@ -70,10 +70,15 @@ function HostTakenNote({ domain }: { domain: TrackingDomainResource }) {
 }
 
 function CopyValue({ value }: { value: string }) {
+  const { t } = useTranslation()
   return (
     <Group gap="xs" wrap="nowrap" align="center">
       <Code>{value}</Code>
-      <CopyTextButton value={value} size="compact-xs" aria-label={value} />
+      <CopyTextButton
+        value={value}
+        size="compact-xs"
+        aria-label={t(($) => $.settings.copyValue, { value })}
+      />
     </Group>
   )
 }

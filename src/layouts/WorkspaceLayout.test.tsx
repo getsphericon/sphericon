@@ -15,6 +15,7 @@ import { Route as overviewRoute } from '../routes/workspaces/$workspaceId/index.
 import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route.tsx'
 import { Route as teamRoute } from '../routes/workspaces/$workspaceId/settings/team.tsx'
 import { Route as newWorkspaceRoute } from '../routes/workspaces/new.tsx'
+import { expectAccessible } from '../test/expectAccessible.ts'
 import { page, workspace as workspacePayload } from '../test/payloads.ts'
 import { problem } from '../test/problem.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
@@ -45,6 +46,7 @@ test('an active workspace renders its sidebar and neither a suspension nor a hol
   const { screen } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
 
   await expect.element(screen.getByText('Overview', { exact: true })).toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByText('Sending is suspended')).not.toBeInTheDocument()
   await expect.element(screen.getByText('Sending is on hold')).not.toBeInTheDocument()
 })

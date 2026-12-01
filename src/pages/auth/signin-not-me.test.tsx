@@ -4,6 +4,7 @@ import { expect, test } from 'vitest'
 import { handleSiteAuthSigninNotMe } from '../../generated/site/msw.gen.ts'
 import { Route as loginRoute } from '../../routes/login.tsx'
 import { Route as signinNotMeRoute } from '../../routes/signin-not-me.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -25,6 +26,7 @@ test('unlinks the provider once, under StrictMode too, and links to sign in', as
   )
 
   await expect.element(screen.getByText('Provider unlinked')).toBeInTheDocument()
+  await expectAccessible()
   expect(bodies).toEqual([{ token: 'tok-n' }])
   await expect
     .element(screen.getByRole('link', { name: 'Go to sign in' }))

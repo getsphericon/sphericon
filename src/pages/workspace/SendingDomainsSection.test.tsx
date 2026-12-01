@@ -11,6 +11,7 @@ import type {
   SendingDomainEnvelope,
   SendingDomainResource,
 } from '../../generated/site/types.gen.ts'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { page, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
@@ -49,6 +50,7 @@ test('shows pending and verified domains', async () => {
   )
 
   await expect.element(screen.getByText('mail.acme.com')).toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByText('Pending', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Verified', { exact: true })).toBeInTheDocument()
 })
@@ -94,6 +96,7 @@ test('adds a domain', async () => {
   await screen.getByRole('button', { name: 'Add domain' }).click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Domain/).fill(' mail.acme.com ')
+  await expectAccessible()
   await dialog.getByRole('button', { name: 'Add domain' }).click()
 
   await expect.poll(() => bodies).toEqual([{ domain: 'mail.acme.com' }])
@@ -140,6 +143,7 @@ async function confirmDelete(screen: Awaited<ReturnType<typeof renderWithRouter>
   await screen.getByRole('menuitem', { name: 'Delete' }).click()
   const dialog = screen.getByRole('dialog')
   await expect.element(dialog.getByText(/cannot be restored/)).toBeInTheDocument()
+  await expectAccessible()
   await dialog.getByLabelText('Type mail.acme.com to confirm').fill('mail.acme.com')
   await dialog.getByRole('button', { name: 'Delete' }).click()
 }

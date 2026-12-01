@@ -13,6 +13,7 @@ import {
 import type { SiteEventResource, SiteRuleResource } from '../../generated/site/types.gen.ts'
 import { useSchemaForm } from '../../resources/schemaForm.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { EMPTY_CONDITION, eventActions, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
@@ -79,6 +80,7 @@ test('a dry run that would not fire says why and lists no actions', async () => 
   await expect
     .element(screen.getByText('Would not fire: the event is not one of the trigger events'))
     .toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByRole('listitem')).not.toBeInTheDocument()
 })
 

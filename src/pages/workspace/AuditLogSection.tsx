@@ -1,16 +1,17 @@
 import {
-  Anchor,
-  Box,
-  EmptyState,
   ActionIcon,
+  Anchor,
   Badge,
+  Box,
   Button,
   Code,
+  EmptyState,
   Group,
   SimpleGrid,
   Stack,
   Table,
   Text,
+  VisuallyHidden,
 } from '@mantine/core'
 import { DatePickerInput } from '@mantine/dates'
 import type { DatesRangeValue } from '@mantine/dates'
@@ -447,7 +448,9 @@ function PeriodInput({
       type="range"
       clearable
       valueFormat="L"
-      aria-label={t(($) => $.settings.auditLog.period)}
+      // A label, not an aria-label: the button shows the period chosen (or "Any time"), and a name
+      // set with aria-label that leaves that text out would differ from what a voice user reads.
+      label={<VisuallyHidden>{t(($) => $.settings.auditLog.period)}</VisuallyHidden>}
       placeholder={t(($) => $.settings.auditLog.anyTime)}
       presets={[
         { value: [today, today], label: t(($) => $.settings.auditLog.today) },

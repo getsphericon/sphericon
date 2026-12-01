@@ -3,6 +3,7 @@ import { expect, test } from 'vitest'
 
 import { handleSiteEventsActions, handleSiteEventsList } from '../../generated/site/msw.gen.ts'
 import { Route as activityRoute } from '../../routes/workspaces/$workspaceId/activity.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { eventActions, testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -53,6 +54,7 @@ test('an event without an email shows its subject id', async () => {
   const { screen } = await renderWithRouter(<ActivityPage />, mount)
 
   await expect.element(screen.getByText('anon:1')).toBeInTheDocument()
+  await expectAccessible()
 })
 
 test('picking a System event by its name puts its action in the URL, on the first page, in the same window', async () => {

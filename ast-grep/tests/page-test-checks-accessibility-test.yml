@@ -1,0 +1,35 @@
+id: page-test-checks-accessibility
+valid:
+  - |
+    test('lists the Contacts', async () => {
+      const { screen } = await renderWithRouter(<ContactsPage />, routeMount(Route, { workspaceId }))
+      await expect.element(screen.getByRole('row', { name: /Ada/ })).toBeVisible()
+      await expectAccessible()
+    })
+  - |
+    test('asks before it deletes', async () => {
+      await screen.getByRole('button', { name: 'Delete' }).click()
+      await expect.element(screen.getByRole('dialog', { name: 'Delete the token?' })).toBeVisible()
+      await expectAccessible()
+    })
+  - |
+    test('formats the amount', async () => {
+      const screen = await renderWithProviders(<Amount value={12} />)
+      await expect.element(screen.getByText('12')).toBeVisible()
+    })
+invalid:
+  - |
+    test('lists the Contacts', async () => {
+      const { screen } = await renderWithRouter(<ContactsPage />, routeMount(Route, { workspaceId }))
+      await expect.element(screen.getByRole('row', { name: /Ada/ })).toBeVisible()
+    })
+  - |
+    test('asks before it deletes', async () => {
+      await screen.getByRole('button', { name: 'Delete' }).click()
+      await expect.element(screen.getByRole('dialog', { name: 'Delete the token?' })).toBeVisible()
+    })
+  - |
+    test('adds a Wait step', async () => {
+      const { screen } = await renderEditor(draftAutomation([]))
+      await expect.element(screen.getByRole('button', { name: 'Add step' })).toBeVisible()
+    })

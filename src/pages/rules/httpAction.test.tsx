@@ -9,6 +9,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import type { SiteRuleResource } from '../../generated/site/types.gen.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { EMPTY_CONDITION, eventActions, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -59,6 +60,7 @@ test('editing an http action keeps its id and sends no URL or header value it wa
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
 
   await expect.element(screen.getByLabelText('Request body')).toHaveValue('{"text":"hi"}')
+  await expectAccessible()
   await expect.element(screen.getByLabelText('URL', { exact: true })).toHaveValue('')
   await screen.getByLabelText('Request body').fill('{"text":"edited"}')
   await screen.getByRole('button', { name: 'Save' }).click()

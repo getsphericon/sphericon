@@ -12,6 +12,7 @@ import {
   renderEditor,
   save,
 } from '../../test/automationEditor.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   emailIntegration,
   stepId,
@@ -65,6 +66,7 @@ test('an SMS step round-trips: its Integration and text load, an edit saves them
   await openNode(screen, 'Send SMS')
   const picker = screen.getByRole('combobox', { name: 'Integration' })
   await expect.element(picker).toHaveValue('Acme Twilio')
+  await expectAccessible()
   await picker.click()
   await expect.element(screen.getByRole('option', { name: 'Acme bot' })).not.toBeInTheDocument()
   await expect.element(screen.getByRole('option', { name: 'Primary SMTP' })).not.toBeInTheDocument()

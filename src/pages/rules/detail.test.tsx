@@ -11,6 +11,7 @@ import {
 import { HostUse } from '../../generated/site/types.gen.ts'
 import type { RuleFiringResource, SiteRuleResource } from '../../generated/site/types.gen.ts'
 import { Route as rulesDetailRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/index.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   connectionAuthor,
   EMPTY_CONDITION,
@@ -90,6 +91,7 @@ test('shows the rule and each Firing with its Event, Contact and every Action re
   const { screen } = await renderWithRouter(<RuleDetailPage />, DETAIL_ROUTE)
 
   await expect.element(screen.getByRole('heading', { name: 'Tag signups' })).toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByRole('cell', { name: 'signed_up' })).toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: testId(33) }))
@@ -162,6 +164,7 @@ test('Publish confirms with the draft review and publishes only once confirmed',
   const dialog = screen.getByRole('dialog', { name: PUBLISH_DIALOG })
   const authors = dialog.getByRole('list', { name: 'Authors' })
   await expect.element(authors.getByText('Connection acting for Lena Park')).toBeVisible()
+  await expectAccessible()
   await expect.element(authors.getByText('agent.example', { exact: true })).toBeVisible()
   await expect.element(authors.getByText('Ada Lovelace in the app')).toBeVisible()
   const host = dialog.getByRole('list', { name: 'Hosts' }).getByRole('listitem')

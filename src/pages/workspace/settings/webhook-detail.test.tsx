@@ -2,6 +2,7 @@ import { expect, test } from 'vitest'
 
 import { handleSiteWebhooksGet } from '../../../generated/site/msw.gen.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/webhooks_/$webhookId.tsx'
+import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { testId, TIMESTAMPS } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
@@ -37,6 +38,7 @@ test('shows the latest delivery outcome and expands its earlier failed request',
     routeMount(Route, { workspaceId: 'TestWs01', webhookId: id }),
   )
   await expect.element(screen.getByText('HTTP 204')).toBeVisible()
+  await expectAccessible()
   await screen.getByRole('button', { name: 'Show 2 attempts' }).click()
   await expect.element(screen.getByText('Timed out')).toBeVisible()
 })

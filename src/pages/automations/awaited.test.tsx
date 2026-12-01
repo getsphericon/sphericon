@@ -10,6 +10,7 @@ import {
   renderEditor,
   save,
 } from '../../test/automationEditor.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { stepId } from '../../test/payloads.ts'
 
 // The editor helps an author use the Event a Wait for event arrived on (ADR 0136): the merge tag
@@ -65,6 +66,7 @@ test('the merge tag picker offers awaited.purchase after the Wait for event purc
   await nodeButton(screen, 'Send SMS', 0).click()
   await panelOf(screen, 'Send SMS').getByText('Insert a merge tag').click()
   await expect.element(screen.getByRole('menuitem', { name: 'event.action' })).toBeVisible()
+  await expectAccessible()
   await expect
     .element(screen.getByRole('menuitem', { name: 'awaited.purchase.action' }))
     .not.toBeInTheDocument()

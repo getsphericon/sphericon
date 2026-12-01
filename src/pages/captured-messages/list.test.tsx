@@ -7,6 +7,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import type { SiteCapturedMessageSummary } from '../../generated/site/types.gen.ts'
 import { Route as capturedMessagesRoute } from '../../routes/workspaces/$workspaceId/captured-messages/index.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { page, testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
@@ -45,6 +46,7 @@ test('lists captured messages with recipient, subject, surface and time', async 
   const { screen } = await renderWithRouter(<CapturedMessagesListPage />, LIST_ROUTE)
 
   await expect.element(screen.getByText('Captured messages').first()).toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByText('alice@example.com')).toBeInTheDocument()
   await expect.element(screen.getByText('March news')).toBeInTheDocument()
   await expect.element(screen.getByText('Broadcast', { exact: true })).toBeInTheDocument()
@@ -66,6 +68,8 @@ test('deletes all captured messages after a confirmation', async () => {
   const { screen } = await renderWithRouter(<CapturedMessagesListPage />, LIST_ROUTE)
 
   await screen.getByRole('button', { name: 'Delete all' }).click()
+  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Delete all' }).click()
 
   await expect.poll(() => deleted).toBe(true)

@@ -9,6 +9,7 @@ import {
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
 import { Route as apiKeysRoute } from '../../../routes/workspaces/$workspaceId/settings/api-keys.tsx'
+import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { testId, workspace as workspacePayload } from '../../../test/payloads.ts'
 import { recording } from '../../../test/recording.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
@@ -62,6 +63,7 @@ test('shows the API tokens of the workspace and, apart, the personal tokens', as
   await expect
     .element(screen.getByRole('heading', { name: 'API access', level: 1 }))
     .toBeInTheDocument()
+  await expectAccessible()
   await expect
     .element(screen.getByRole('heading', { name: 'API tokens', level: 4 }))
     .toBeInTheDocument()

@@ -19,6 +19,7 @@ import {
   save,
 } from '../../test/automationEditor.tsx'
 import type { EditorScreen } from '../../test/automationEditor.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { page as pageOf, stepId, testId, TIMESTAMPS, workspace } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { worker } from '../../test/worker.ts'
@@ -90,6 +91,7 @@ test('switching the Trigger to a date hides the Entry policy, cooldown and key, 
   const trigger = panelOf(screen, 'Trigger')
   await expect.element(select(screen, 'Trigger', 'Enroll a contact')).toBeVisible()
   await expect.element(trigger.getByLabelText('Cooldown, hours')).toBeVisible()
+  await expectAccessible()
   await trigger.getByText('A date').click()
 
   await expect.element(select(screen, 'Trigger', 'Enroll a contact')).not.toBeInTheDocument()

@@ -4,6 +4,7 @@ import { expect, test } from 'vitest'
 import { handleSiteAuthUndoEmailChange } from '../../generated/site/msw.gen.ts'
 import { Route as forgotPasswordRoute } from '../../routes/forgot-password.tsx'
 import { Route as undoEmailChangeRoute } from '../../routes/undo-email-change.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
@@ -24,6 +25,7 @@ test('restores the email once and offers password reset', async () => {
   )
 
   await expect.element(screen.getByText('Email address restored')).toBeInTheDocument()
+  await expectAccessible()
   expect(bodies).toEqual([{ token: 'tok-n' }])
   await expect
     .element(screen.getByRole('link', { name: 'Reset your password' }))

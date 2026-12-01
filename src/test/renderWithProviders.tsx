@@ -6,7 +6,7 @@ import { render } from 'vitest-browser-react'
 
 import { NotificationsProvider } from '../components/NotificationsProvider.tsx'
 import { RegionalNumberInputs } from '../components/RegionalNumberInputs.tsx'
-import { theme } from '../theme.tsx'
+import { cssVariablesResolver, theme } from '../theme.tsx'
 import { trackQueryClient } from './queryClients.ts'
 
 // Mirrors the provider stack from src/main.tsx so components render the same way
@@ -31,7 +31,7 @@ export async function renderWithProviders(ui: ReactNode) {
   function Wrapper({ children }: { children: ReactNode }) {
     return (
       <QueryClientProvider client={queryClient}>
-        <MantineProvider theme={theme} env="test">
+        <MantineProvider theme={theme} cssVariablesResolver={cssVariablesResolver} env="test">
           <RegionalNumberInputs>
             <ModalsProvider>
               <NotificationsProvider>{children}</NotificationsProvider>

@@ -2,6 +2,7 @@ import { expect, test } from 'vitest'
 
 import { handleStaffAuthLogin, handleStaffAuthSecondFactor } from '../generated/staff/msw.gen.ts'
 import { Route as consoleHomeRoute } from '../routes/console/_authed/index.tsx'
+import { expectAccessible } from '../test/expectAccessible.ts'
 import { testId } from '../test/payloads.ts'
 import { problem } from '../test/problem.ts'
 import { recording } from '../test/recording.ts'
@@ -57,6 +58,7 @@ test('first login shows the enrolment secret and confirms it with the first code
   await screen.getByRole('button', { name: 'Sign in' }).click()
 
   await expect.element(screen.getByText('JBSWY3DPEHPK3PXP')).toBeInTheDocument()
+  await expectAccessible()
   await screen.getByLabelText(/^Authentication code/).fill('654321')
   await screen.getByRole('button', { name: 'Confirm and sign in' }).click()
 

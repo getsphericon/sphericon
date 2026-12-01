@@ -2,6 +2,7 @@ import { expect, test } from 'vitest'
 
 import { handleSiteAnalyticsNewPeople } from '../../../generated/site/msw.gen.ts'
 import { Route as newPeopleRoute } from '../../../routes/workspaces/$workspaceId/analytics/new-people.tsx'
+import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
@@ -26,6 +27,7 @@ test('shows how many people joined in the window and the legend of the sources',
   const { screen } = await renderWithRouter(<NewPeoplePage />, mount)
 
   await expect.element(screen.getByText('7', { exact: true })).toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByText('Manual')).toBeInTheDocument()
   await expect.element(screen.getByText('Tracker')).toBeInTheDocument()
   await expect.element(screen.getByText('CSV import')).toBeInTheDocument()
