@@ -141,8 +141,10 @@ func TestADateTriggerEnrollsAtTheLocalTimeOfEachContact(t *testing.T) {
 
 	assert.Equal(t, []time.Time{at(2027, time.March, 14, 9, 0)}, berlinFirst, "10:00 CET")
 	assert.Empty(t, aliceFirst)
-	assert.Equal(t, []time.Time{at(2027, time.March, 14, 10, 0)}, c.beganAt(id, fixtures.ContactAliceID))
-	require.Len(t, runs, 1)
+	aliceBegan := c.beganAt(id, fixtures.ContactAliceID)
+	assert.Equal(t, []time.Time{at(2027, time.March, 14, 10, 0)}, aliceBegan)
+	began := lo.Map(runs, func(r *ent.AutomationRun, _ int) time.Time { return r.BeganAt.UTC() })
+	require.Equal(t, []time.Time{at(2027, time.March, 14, 10, 0)}, began)
 	assert.Nil(t, runs[0].EventAction, "no Event began it")
 	assert.Empty(t, runs[0].EventProperties)
 }
@@ -158,8 +160,8 @@ func TestADateTriggerCountsTheAnniversaryYearOfTheDateTheOffsetCountsFrom(t *tes
 	c.tickAt(id, at(2026, time.December, 30, 18, 0))
 	runs := runsOf(t, c.env, id, fixtures.ContactAliceID)
 
-	require.Len(t, runs, 1)
-	assert.Equal(t, at(2026, time.December, 30, 10, 0), runs[0].BeganAt.UTC())
+	began := lo.Map(runs, func(r *ent.AutomationRun, _ int) time.Time { return r.BeganAt.UTC() })
+	require.Equal(t, []time.Time{at(2026, time.December, 30, 10, 0)}, began)
 	assert.Equal(t, new(datetrigger.Stored(datetrigger.Yearly{Year: 2027})), runs[0].Occurrence)
 }
 

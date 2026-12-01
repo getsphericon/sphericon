@@ -74,7 +74,8 @@ func TestTwoRemovalsCannotTakeAPasswordlessUsersLastTwoPasskeys(t *testing.T) {
 		return remove(fixtures.PasskeyRueKeyID)
 	}})
 
-	require.NoError(t, testhelper.Receive(t, first, "the first removal finished"))
+	err := testhelper.Receive(t, first, "the first removal finished")
+	require.NoError(t, err)
 	require.ErrorIs(t, errs["second removal"], passkeys.ErrLastSignIn)
 	left, err := r.client.Passkey.Query().Where(passkey.UserID(fixtures.PasskeyPairRueID)).IDs(t.Context())
 	require.NoError(t, err)

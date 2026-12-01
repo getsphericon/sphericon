@@ -99,10 +99,14 @@ test('batches tracked events into one authenticated POST after the flush delay',
 
   await vi.advanceTimersByTimeAsync(200)
 
-  expect(fetchStub).toHaveBeenCalledTimes(1)
-  const { url, collectKey } = firstCall()
-  expect(url).toBe('https://collect.example/collect/events')
-  expect(collectKey).toBe('ck_test')
+  const requests = sentRequests.map((request) => ({
+    url: request.url,
+    method: request.method,
+    collectKey: request.headers.get('x-collect-key'),
+  }))
+  expect(requests).toEqual([
+    { url: 'https://collect.example/collect/events', method: 'POST', collectKey: 'ck_test' },
+  ])
   const { events } = await sentBody('/collect/events')
   expect(events.map((e) => e.action)).toEqual(['signup', 'click'])
   expect(events[0]?.properties).toEqual({ plan: 'pro' })
@@ -231,6 +235,11 @@ async function sentEvents(): Promise<Sent[][]> {
   return bodies.map((b) => b.events)
 }
 
+async function sentActions(): Promise<string[][]> {
+  const batches = await sentEvents()
+  return batches.map((batch) => batch.map((event) => event.action))
+}
+
 function storedQueue(): Sent[] {
   const raw: Sent[] = JSON.parse(localStorage.getItem(QUEUE_KEY) ?? '[]')
   return raw
@@ -314,10 +323,12 @@ test('429 and 5xx are retried, honouring Retry-After', async () => {
   track('first')
   await vi.advanceTimersByTimeAsync(200)
   await vi.advanceTimersByTimeAsync(4000)
-  expect(await sentEvents()).toHaveLength(1)
+  const duringRetryAfter = await sentActions()
+  expect(duringRetryAfter).toEqual([['first']])
 
   await vi.advanceTimersByTimeAsync(1000)
-  expect(await sentEvents()).toHaveLength(2)
+  const afterRetry = await sentActions()
+  expect(afterRetry).toEqual([['first'], ['first']])
   expect(storedQueue()).toEqual([])
 })
 
@@ -329,12 +340,15 @@ test('the backoff grows while the instance keeps failing', async () => {
   track('first')
   await vi.advanceTimersByTimeAsync(200)
   await vi.advanceTimersByTimeAsync(1000)
-  expect(await sentEvents()).toHaveLength(2)
+  const firstRetry = await sentActions()
+  expect(firstRetry).toEqual([['first'], ['first']])
 
   await vi.advanceTimersByTimeAsync(1999)
-  expect(await sentEvents()).toHaveLength(2)
+  const duringBackoff = await sentActions()
+  expect(duringBackoff).toEqual([['first'], ['first']])
   await vi.advanceTimersByTimeAsync(1)
-  expect(await sentEvents()).toHaveLength(3)
+  const secondRetry = await sentActions()
+  expect(secondRetry).toEqual([['first'], ['first'], ['first']])
 })
 
 test('a 4xx other than 429 drops the batch instead of retrying it', async () => {
@@ -346,7 +360,8 @@ test('a 4xx other than 429 drops the batch instead of retrying it', async () => 
   await vi.advanceTimersByTimeAsync(200)
   await vi.advanceTimersByTimeAsync(60_000)
 
-  expect(await sentEvents()).toHaveLength(1)
+  const attempts = await sentActions()
+  expect(attempts).toEqual([['bad']])
   expect(storedQueue()).toEqual([])
 })
 
@@ -384,9 +399,8 @@ test('the queue never grows past its bound and drops the oldest first', async ()
   await vi.advanceTimersByTimeAsync(200)
 
   const actions = storedQueue().map((e) => e.action)
-  expect(actions).toHaveLength(100)
-  expect(actions[0]).toBe('e50')
-  expect(actions.at(-1)).toBe('e149')
+  const newestActions = Array.from({ length: 100 }, (_, i) => `e${i + 50}`)
+  expect(actions).toEqual(newestActions)
 })
 
 test('a corrupt stored queue is ignored', async () => {
@@ -405,7 +419,11 @@ test('calls made before init are queued on window._omq and replayed by init', as
 
   track('early', { a: 1 })
   await identify({ subjectId: 's1' })
-  expect(window._omq).toHaveLength(2)
+  const commands = window._omq
+  expect(commands).toEqual([
+    ['track', 'early', { a: 1 }],
+    ['identify', { subjectId: 's1' }],
+  ])
 
   initTracking(CONFIG)
   await vi.advanceTimersByTimeAsync(200)
@@ -490,7 +508,7 @@ test('pagehide flushes pending events without waiting for the timer', async () =
   // Trackers loaded by earlier tests keep their pagehide listeners, so look for this event only.
   const batches = await sentEvents()
   const sent = batches.flat().filter((e) => e.action === 'leaving')
-  expect(sent).toHaveLength(1)
+  expect(sent).toMatchObject([{ action: 'leaving' }])
 })
 
 test('appending during a submission preserves its batch and delivers the newer events afterward', async () => {

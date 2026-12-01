@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -16,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/domainname"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -26,6 +28,11 @@ func runStatus(ctx context.Context, t *testing.T, env *testhelper.TestEnv, id in
 	return env.DB.AutomationRun.GetX(ctx, id).Status
 }
 
+// systemMailRecipients is the address of every message the System sender sent, in order.
+func systemMailRecipients(env *testhelper.TestEnv) []string {
+	return lo.Map(env.SystemMail.Messages(), func(m messaging.EmailMessage, _ int) string { return m.To })
+}
+
 func TestRunStepOutcomes(t *testing.T) {
 	t.Run("a finished run stays finished and the step ends quietly", func(t *testing.T) {
 		env := testhelper.Setup(t)
@@ -33,8 +40,10 @@ func TestRunStepOutcomes(t *testing.T) {
 		env.DB.AutomationRun.UpdateOneID(id).SetStatus(automationrun.StatusFailed).ExecX(t.Context())
 		queueStep(t, env, id)
 		env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
-		assert.Equal(t, automationrun.StatusFailed, runStatus(t.Context(), t, env, id))
-		assert.Empty(t, queuedSteps(t, env))
+		status := runStatus(t.Context(), t, env, id)
+		assert.Equal(t, automationrun.StatusFailed, status)
+		queued := queuedSteps(t, env)
+		assert.Empty(t, queued)
 	})
 
 	t.Run("a contact without an email completes the run", func(t *testing.T) {
@@ -42,8 +51,10 @@ func TestRunStepOutcomes(t *testing.T) {
 		id := int64(fixtures.AutomationRunJobsNoEmailID)
 		queueStep(t, env, id)
 		env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
-		assert.Equal(t, automationrun.StatusCompleted, runStatus(t.Context(), t, env, id))
-		assert.Empty(t, queuedSteps(t, env))
+		status := runStatus(t.Context(), t, env, id)
+		assert.Equal(t, automationrun.StatusCompleted, status)
+		queued := queuedSteps(t, env)
+		assert.Empty(t, queued)
 	})
 
 	t.Run("a template that cannot render fails the run", func(t *testing.T) {
@@ -51,7 +62,8 @@ func TestRunStepOutcomes(t *testing.T) {
 		id := int64(fixtures.AutomationRunJobsBrokenTemplateID)
 		err := stepOnce(t, env, stepperOf(env, resolvingTo(&fakeSender{})), id)
 		require.Error(t, err)
-		assert.Equal(t, automationrun.StatusFailed, runStatus(t.Context(), t, env, id))
+		status := runStatus(t.Context(), t, env, id)
+		assert.Equal(t, automationrun.StatusFailed, status)
 	})
 
 	t.Run("a held workspace waits and asks again later", func(t *testing.T) {
@@ -61,11 +73,17 @@ func TestRunStepOutcomes(t *testing.T) {
 		_, err := testhelper.Module[*suspension.Suspender](env).Suspend(t.Context(), fixtures.AcmeID, suspension.SuspendInput{By: suspension.System, Reason: "complaints"})
 		require.NoError(t, err)
 		fs := &fakeSender{}
-		require.True(t, env.RunNextStep(t, stepperOf(env, resolvingTo(fs))))
-		assert.Equal(t, []map[string]any{stepAt(t, env, id)}, queuedSteps(t, env), "the same step is queued again")
-		assert.True(t, env.JobSchedules(t, automations.RunStepArgs{}.Kind())[0].After(time.Now().Add(10*time.Minute)))
+		ran := env.RunNextStep(t, stepperOf(env, resolvingTo(fs)))
+		require.True(t, ran)
+		current := stepAt(t, env, id)
+		queued := queuedSteps(t, env)
+		assert.Equal(t, []map[string]any{current}, queued, "the same step is queued again")
+		schedules := env.JobSchedules(t, automations.RunStepArgs{}.Kind())
+		require.NotEmpty(t, schedules)
+		assert.True(t, schedules[0].After(time.Now().Add(10*time.Minute)))
 		assert.Empty(t, fs.sent)
-		assert.Equal(t, automationrun.StatusActive, runStatus(t.Context(), t, env, id), "the enrollment is unchanged")
+		status := runStatus(t.Context(), t, env, id)
+		assert.Equal(t, automationrun.StatusActive, status, "the enrollment is unchanged")
 	})
 
 	// A run that is gone was erased with its Contact (ADR 0021) after its job was
@@ -74,7 +92,8 @@ func TestRunStepOutcomes(t *testing.T) {
 		env := testhelper.Setup(t)
 		env.EnqueueJob(t, automations.RunStepArgs{RunID: 424242})
 		env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
-		assert.Empty(t, queuedSteps(t, env))
+		queued := queuedSteps(t, env)
+		assert.Empty(t, queued)
 	})
 }
 
@@ -83,9 +102,15 @@ func TestEvaluateTriggerEnrollsOnlyMatchingActiveAutomations(t *testing.T) {
 	ctx := t.Context()
 
 	// The greeting's trigger is shared by an active and an inactive automation; Bob is in neither.
-	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.AcmeID), automations.OnEventInput{ContactID: fixtures.ContactBobID, Event: automations.Event{Action: triggerOf(t, env, fixtures.AutomationJobsGreetingID), OccurredAt: time.Now()}}))
+	trigger := triggerOf(t, env, fixtures.AutomationJobsGreetingID)
+	err := testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.AcmeID), automations.OnEventInput{ContactID: fixtures.ContactBobID, Event: automations.Event{Action: trigger, OccurredAt: time.Now()}})
+	require.NoError(t, err)
 
-	assert.Len(t, enrollmentsOf(t, env, fixtures.AutomationJobsGreetingID, fixtures.ContactBobID), 1)
+	enrolled, err := env.DB.AutomationRun.Query().
+		Where(automationrun.ContactID(fixtures.ContactBobID), automationrun.AutomationIDIn(fixtures.AutomationJobsGreetingID, fixtures.AutomationJobsGreetingInactiveID)).
+		Only(ctx)
+	require.NoError(t, err, "Bob is enrolled once")
+	assert.EqualValues(t, fixtures.AutomationJobsGreetingID, enrolled.AutomationID)
 	assert.False(t, env.DB.AutomationRun.Query().Where(automationrun.AutomationID(fixtures.AutomationJobsGreetingInactiveID)).ExistX(ctx), "the inactive one enrolled nobody")
 }
 
@@ -101,9 +126,8 @@ func TestOwnerNoticeIsRetriedWhenTheSystemSenderFails(t *testing.T) {
 
 	env.SystemMail.SetErr(nil)
 	env.RetryJobs(t, jobs.SendNoticeArgs{})
-	msgs := env.SystemMail.Messages()
-	require.Len(t, msgs, 1)
-	assert.Equal(t, fixtures.OwnerJohnEmail, msgs[0].To)
+	recipients := systemMailRecipients(env)
+	assert.Equal(t, []string{fixtures.OwnerJohnEmail}, recipients)
 }
 
 // A re-check that flips a domain to unverified tells the owner, and a failed send never fails
@@ -114,17 +138,23 @@ func TestSendingDomainVerifyNotifiesOnFlip(t *testing.T) {
 	gone := dnstest.Resolver(t, nil).LookupTXT
 	w := jobs.NewVerifySendingDomainWorker(env.DB, sendingdomains.New(env.DB, env.Bus, nil, gone, testhelper.Module[domainname.MXLookup](env), testhelper.Module[*integrations.Module](env), time.Now))
 
-	require.NoError(t, testhelper.Work(ctx, t, w, jobs.VerifySendingDomainArgs{WorkspaceID: fixtures.AcmeID, SendingDomainID: fixtures.SendingDomainVerifiedID}))
-	require.Len(t, env.SystemMail.Messages(), 1)
+	err := testhelper.Work(ctx, t, w, jobs.VerifySendingDomainArgs{WorkspaceID: fixtures.AcmeID, SendingDomainID: fixtures.SendingDomainVerifiedID})
+	require.NoError(t, err)
+	alerted := systemMailRecipients(env)
+	require.Equal(t, []string{fixtures.OwnerJohnEmail}, alerted)
 
 	// Already unverified now: no second alert.
-	require.NoError(t, testhelper.Work(ctx, t, w, jobs.VerifySendingDomainArgs{WorkspaceID: fixtures.AcmeID, SendingDomainID: fixtures.SendingDomainVerifiedID}))
-	assert.Len(t, env.SystemMail.Messages(), 1)
+	err = testhelper.Work(ctx, t, w, jobs.VerifySendingDomainArgs{WorkspaceID: fixtures.AcmeID, SendingDomainID: fixtures.SendingDomainVerifiedID})
+	require.NoError(t, err)
+	alertedAgain := systemMailRecipients(env)
+	assert.Equal(t, []string{fixtures.OwnerJohnEmail}, alertedAgain)
 
 	// A failing send on a fresh flip leaves the check done.
 	env.DB.SendingDomain.UpdateOneID(fixtures.SendingDomainVerifiedID).SetVerifiedAt(time.Now()).ClearVerificationLostAt().ExecX(ctx)
 	env.SystemMail.SetErr(errors.New("smtp down"))
-	require.NoError(t, testhelper.Work(ctx, t, w, jobs.VerifySendingDomainArgs{WorkspaceID: fixtures.AcmeID, SendingDomainID: fixtures.SendingDomainVerifiedID}))
+	err = testhelper.Work(ctx, t, w, jobs.VerifySendingDomainArgs{WorkspaceID: fixtures.AcmeID, SendingDomainID: fixtures.SendingDomainVerifiedID})
+	require.NoError(t, err)
 
-	require.Error(t, testhelper.Work(ctx, t, w, jobs.VerifySendingDomainArgs{WorkspaceID: fixtures.AcmeID, SendingDomainID: 424242}))
+	err = testhelper.Work(ctx, t, w, jobs.VerifySendingDomainArgs{WorkspaceID: fixtures.AcmeID, SendingDomainID: 424242})
+	require.Error(t, err)
 }

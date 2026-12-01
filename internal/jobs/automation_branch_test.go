@@ -89,9 +89,7 @@ func enrollIn(t *testing.T, env *testhelper.TestEnv, ws, automationID, contactID
 	err := testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(ws),
 		automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: branchTrigger, OccurredAt: time.Now()}})
 	require.NoError(t, err)
-	runIDs := enrollmentsOf(t, env, automationID, contactID)
-	require.Len(t, runIDs, 1)
-	return runIDs[0]
+	return enrollmentOf(t, env, automationID, contactID)
 }
 
 // tagContact applies the Tag to the Contact of the Workspace.
@@ -151,7 +149,8 @@ func TestABranchTakesTheFirstPathWhoseConditionHolds(t *testing.T) {
 			assert.Equal(t, automationsteprecord.OutcomePath, lo.FromPtr(rec.Outcome))
 			assert.Equal(t, tc.want, tookPath(rec))
 			assert.Equal(t, tc.outcomes, rec.PathOutcomes)
-			assert.NotNil(t, recordOf(t, env, runID, after.ID).LeftAt, "the Step after the Branch ran")
+			afterRec := recordOf(t, env, runID, after.ID)
+			assert.NotNil(t, afterRec.LeftAt, "the Step after the Branch ran")
 			assert.Equal(t, automationrun.StatusCompleted, run.Status)
 		})
 	}
@@ -176,7 +175,8 @@ func TestABranchReadsAPurchaseRecordedDuringTheWaitBeforeIt(t *testing.T) {
 	require.NoError(t, err)
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
 
-	assert.Equal(t, bought, tookPath(recordOf(t, env, runID, branch.ID)))
+	rec := recordOf(t, env, runID, branch.ID)
+	assert.Equal(t, bought, tookPath(rec))
 }
 
 // An empty path goes on to the Step after its Branch, and a Branch nested in a path is a Branch like
@@ -203,11 +203,16 @@ func TestAnEmptyPathGoesOnAndANestedBranchWorks(t *testing.T) {
 
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
 
-	assert.Equal(t, outer, tookPath(recordOf(t, env, alice, branch.ID)))
-	assert.Equal(t, inner, tookPath(recordOf(t, env, alice, nested.ID)))
-	assert.NotNil(t, recordOf(t, env, alice, after.ID).LeftAt)
-	assert.Equal(t, otherwise, tookPath(recordOf(t, env, bob, branch.ID)))
-	assert.NotNil(t, recordOf(t, env, bob, after.ID).LeftAt, "the empty otherwise goes on to the Step after the Branch")
+	aliceBranch := recordOf(t, env, alice, branch.ID)
+	assert.Equal(t, outer, tookPath(aliceBranch))
+	aliceNested := recordOf(t, env, alice, nested.ID)
+	assert.Equal(t, inner, tookPath(aliceNested))
+	aliceAfter := recordOf(t, env, alice, after.ID)
+	assert.NotNil(t, aliceAfter.LeftAt)
+	bobBranch := recordOf(t, env, bob, branch.ID)
+	assert.Equal(t, otherwise, tookPath(bobBranch))
+	bobAfter := recordOf(t, env, bob, after.ID)
+	assert.NotNil(t, bobAfter.LeftAt, "the empty otherwise goes on to the Step after the Branch")
 }
 
 // A Contact whose address is not tracked has an unknown open count (ADR 0123): the first path not

@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -31,8 +32,8 @@ func TestExternalTrackingDomainLifecycle(t *testing.T) {
 
 	list, err := c.TrackingDomainsList(ctx)
 	require.NoError(t, err)
-	require.Len(t, list, 1)
-	assert.Equal(t, "links.acme.com", list[0].Host)
+	hosts := lo.Map(list, func(d externalapi.TrackingDomainResource, _ int) string { return d.Host })
+	require.Equal(t, []string{"links.acme.com"}, hosts)
 
 	_, err = c.TrackingDomainsVerify(ctx, externalapi.TrackingDomainsVerifyParams{ID: set.ID})
 	require.NoError(t, err)

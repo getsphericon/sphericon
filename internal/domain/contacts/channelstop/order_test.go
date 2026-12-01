@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -13,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -42,14 +44,14 @@ func TestAnSMSStartOlderThanTheStopItFollowsLeavesTheNumberOptedOut(t *testing.T
 	}))
 	consent := smsConsent(t, env)
 	history := superseded(t, env, fixtures.ContactTexterID)
-	confirmed := env.DB.Event.Query().Where(event.ContactID(fixtures.ContactTexterID), event.Action(systemevent.SmsConfirmed)).CountX(t.Context())
+	confirmed := env.DB.Event.Query().Where(event.ContactID(fixtures.ContactTexterID), event.Action(systemevent.SmsConfirmed)).IDsX(t.Context())
 
 	require.NotNil(t, consent.OptOut, "the person's last word was stop")
 	assert.Nil(t, consent.Confirmation, "the older START records no consent")
-	assert.Zero(t, confirmed)
-	require.Len(t, history, 1, "the START is in the Contact's history, as changing nothing")
+	assert.Empty(t, confirmed)
+	observations := lo.Map(history, eventProperties)
+	require.Equal(t, []map[string]any{{"channel": "sms", "observation": "start"}}, observations, "the START is in the Contact's history, as changing nothing")
 	assert.Equal(t, t1, history[0].OccurredAt.UTC(), "at the time it occurred")
-	assert.Equal(t, map[string]any{"channel": "sms", "observation": "start"}, history[0].Properties)
 }
 
 func TestAStopOlderThanTheReturnThatLiftedAnOptOutChangesNothing(t *testing.T) {
@@ -61,16 +63,17 @@ func TestAStopOlderThanTheReturnThatLiftedAnOptOutChangesNothing(t *testing.T) {
 	publish(&events.SmsStopObserved{WorkspaceID: fixtures.AcmeID, Phone: texter, Via: events.UnsubscribedByKeyword, DedupID: "late-stop", ObservedAt: t1.Add(time.Minute)})
 
 	consent := smsConsent(t, env)
-	unsubscribed := env.QueuedCount(t, systemevent.SmsUnsubscribed, nil)
-	transitions := env.QueuedCount(t, events.NameSmsOptOutRecorded, nil)
+	unsubscribed := testhelper.Queued[*events.SmsUnsubscribed](t, env, systemevent.SmsUnsubscribed)
+	transitions := testhelper.Queued[*events.SmsOptOutRecorded](t, env, events.NameSmsOptOutRecorded)
 	history := superseded(t, env, fixtures.ContactTexterID)
 
 	assert.Nil(t, consent.OptOut, "the return lifted the opt-out after the late STOP occurred")
 	assert.NotNil(t, consent.Confirmation)
-	assert.Equal(t, 1, unsubscribed, "the late STOP is no transition")
-	assert.Equal(t, 1, transitions)
-	require.Len(t, history, 1)
-	assert.Equal(t, map[string]any{"channel": "sms", "observation": "stop", "via": events.UnsubscribedByKeyword}, history[0].Properties)
+	unsubscribedContacts := lo.Map(unsubscribed, func(e *events.SmsUnsubscribed, _ int) int64 { return e.ContactID })
+	assert.Equal(t, []int64{fixtures.ContactTexterID}, unsubscribedContacts, "the late STOP is no transition")
+	assert.Equal(t, []time.Time{t1}, transitionTimes(transitions), "only the first STOP is a transition")
+	observations := lo.Map(history, eventProperties)
+	require.Equal(t, []map[string]any{{"channel": "sms", "observation": "stop", "via": events.UnsubscribedByKeyword}}, observations)
 	assert.Equal(t, t1.Add(time.Minute), history[0].OccurredAt.UTC())
 }
 
@@ -113,9 +116,9 @@ func TestAStopSaidAgainKeepsAnOlderStartFromLiftingIt(t *testing.T) {
 	publish(&events.SmsStartObserved{WorkspaceID: fixtures.AcmeID, Phone: texter, DedupID: "start", ObservedAt: t1.Add(time.Minute)})
 
 	consent := smsConsent(t, env)
-	transitions := env.QueuedCount(t, events.NameSmsOptOutRecorded, nil)
+	transitions := testhelper.Queued[*events.SmsOptOutRecorded](t, env, events.NameSmsOptOutRecorded)
 	assert.NotNil(t, consent.OptOut, "the person stopped again after the START")
-	assert.Equal(t, 1, transitions, "the second STOP is no transition")
+	assert.Equal(t, []time.Time{t1}, transitionTimes(transitions), "the second STOP is no transition")
 }
 
 // The time a number's consent was set is kept by the number's hash, never by the number: an
@@ -126,11 +129,13 @@ func TestTheStampOfANumberKeepsOnlyItsHash(t *testing.T) {
 		WorkspaceID: fixtures.AcmeID, Phone: texter, Via: events.UnsubscribedByKeyword, DedupID: "stop",
 	}))
 
-	plain := env.DB.ConsentStamp.Query().Where(consentstamp.Destination(texter)).CountX(t.Context())
-	hashed := env.DB.ConsentStamp.Query().Where(consentstamp.Destination(phone.Hash(texter))).CountX(t.Context())
+	plain := env.DB.ConsentStamp.Query().Where(consentstamp.Destination(texter)).IDsX(t.Context())
+	hashed, err := env.DB.ConsentStamp.Query().Where(consentstamp.Destination(phone.Hash(texter))).Only(t.Context())
 
-	assert.Zero(t, plain)
-	assert.Equal(t, 1, hashed)
+	assert.Empty(t, plain)
+	require.NoError(t, err, "the number's hash holds the one stamp")
+	assert.Equal(t, channels.SMS, hashed.Channel)
+	assert.NotNil(t, hashed.OptOutOccurredAt)
 }
 
 func TestALaterObservationStillTransitions(t *testing.T) {
@@ -151,6 +156,13 @@ func TestALaterObservationStillTransitions(t *testing.T) {
 
 // superseded are the contact.consent_superseded Events of a Contact: its observations that
 // changed nothing.
+func eventProperties(e *ent.Event, _ int) map[string]any { return e.Properties }
+
+// transitionTimes are the times of the opt-out transitions, in the order they were recorded.
+func transitionTimes(recorded []*events.SmsOptOutRecorded) []time.Time {
+	return lo.Map(recorded, func(e *events.SmsOptOutRecorded, _ int) time.Time { return e.ObservedAt.UTC() })
+}
+
 func superseded(t *testing.T, env *testhelper.TestEnv, contactID int64) []*ent.Event {
 	t.Helper()
 	return env.DB.Event.Query().Where(

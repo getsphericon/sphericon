@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -124,7 +125,8 @@ func TestSquawkIgnoreAllowsOneCheckedStatement(t *testing.T) {
 CREATE INDEX IF NOT EXISTS t_a ON t (a);
 CREATE INDEX IF NOT EXISTS t_b ON t (b);`})
 
-	require.Len(t, findings, 1)
+	codes := codesOf(findings)
+	require.Equal(t, []string{"require-concurrent-index-creation"}, codes)
 	assert.Equal(t, upgradecheck.Blocking, findings[0].Class)
 }
 
@@ -156,16 +158,19 @@ func TestOnlyTheUpSectionIsLinted(t *testing.T) {
 	safeUp := map[string]string{"20260106000000_add.sql": "ALTER TABLE t ADD COLUMN IF NOT EXISTS a bigint NULL;"}
 	destructiveUp := map[string]string{"20260107000000_drop.sql": "ALTER TABLE t DROP COLUMN IF EXISTS a;"}
 
-	assert.Empty(t, lintWithDown(t, safeUp, "ALTER TABLE t DROP COLUMN IF EXISTS a;"))
-	assert.NotEmpty(t, lintWithDown(t, destructiveUp, ""))
-	assert.NotEmpty(t, lintWithDown(t, destructiveUp, "ALTER TABLE t ADD COLUMN IF NOT EXISTS a bigint NULL;"))
+	safe := lintWithDown(t, safeUp, "ALTER TABLE t DROP COLUMN IF EXISTS a;")
+	assert.Empty(t, safe)
+	destructive := lintWithDown(t, destructiveUp, "")
+	assert.NotEmpty(t, destructive)
+	reversed := lintWithDown(t, destructiveUp, "ALTER TABLE t ADD COLUMN IF NOT EXISTS a bigint NULL;")
+	assert.NotEmpty(t, reversed)
 }
 
 func TestFindingsKeepTheMigrationFileName(t *testing.T) {
 	findings := lintWithDown(t, map[string]string{"20260108000000_drop.sql": "DROP TABLE IF EXISTS t;"}, "SELECT 1;")
 
-	require.Len(t, findings, 1)
-	assert.Equal(t, "20260108000000_drop.sql", findings[0].File)
+	files := lo.Map(findings, func(f upgradecheck.Finding, _ int) string { return f.File })
+	assert.Equal(t, []string{"20260108000000_drop.sql"}, files)
 }
 
 func codesOf(findings []upgradecheck.Finding) []string {
@@ -207,7 +212,8 @@ func TestALockWaitThatQueuesQueriesFailsWithoutATransaction(t *testing.T) {
 
 			assert.Contains(t, codesOf(findings), upgradecheck.UnboundedWaitRule)
 			require.ErrorContains(t, upgradecheck.CheckMigrations("feat!: a", findings), "20260115000000_no_tx.sql")
-			assert.NotContains(t, codesOf(lint(t, map[string]string{"20260115000000_tx.sql": sql})), upgradecheck.UnboundedWaitRule)
+			inTx := lint(t, map[string]string{"20260115000000_tx.sql": sql})
+			assert.NotContains(t, codesOf(inTx), upgradecheck.UnboundedWaitRule)
 		})
 	}
 }
@@ -220,8 +226,8 @@ func TestSquawkIgnoreAllowsOneStatementWithAnUnboundedWait(t *testing.T) {
 ALTER TABLE fresh ADD COLUMN IF NOT EXISTS a bigint NULL;
 ALTER TABLE t ADD COLUMN IF NOT EXISTS a bigint NULL;`})
 
-	require.Len(t, findings, 1)
-	assert.Equal(t, upgradecheck.UnboundedWaitRule, findings[0].Code)
+	codes := codesOf(findings)
+	require.Equal(t, []string{upgradecheck.UnboundedWaitRule}, codes)
 	assert.Contains(t, findings[0].Text, "ALTER TABLE t ADD COLUMN")
 }
 

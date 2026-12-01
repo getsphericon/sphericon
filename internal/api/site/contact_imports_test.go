@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/event"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	apiauth "github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
@@ -71,6 +72,16 @@ func runImport(t *testing.T, env *testhelper.TestEnv, client *siteapi.Client, im
 }
 
 // contactByEmail is Acme's Contact of address with its Tags, nil when it has none.
+// previewRowNumbers are the numbers of a preview's rows, in their order.
+func previewRowNumbers(rows []siteapi.ContactImportPreviewRow) []int32 {
+	return lo.Map(rows, func(row siteapi.ContactImportPreviewRow, _ int) int32 { return row.Row })
+}
+
+// issueReasons are the reasons of an import row's issues, in their order.
+func issueReasons(issues []siteapi.ContactImportIssue) []siteapi.ContactImportIssueReason {
+	return lo.Map(issues, func(issue siteapi.ContactImportIssue, _ int) siteapi.ContactImportIssueReason { return issue.Reason })
+}
+
 func contactByEmail(t *testing.T, env *testhelper.TestEnv, address string) *ent.Contact {
 	t.Helper()
 	c, err := env.DB.Scoped(fixtures.AcmeID).Contact().Query().Where(contact.Email(address)).WithTags().Only(t.Context())
@@ -117,7 +128,12 @@ func TestAContactImportUploadsAFileWithABOMAndSemicolons(t *testing.T) {
 	assert.Equal(t, int32(2), imp.Rows)
 	assert.Equal(t, int32(1), imp.MalformedRows)
 	assert.Equal(t, siteapi.ContactImportDecimalSeparatorComma, imp.Mapping.DecimalSeparator)
-	require.Len(t, imp.Mapping.Columns, 5)
+	kinds := lo.Map(imp.Mapping.Columns, func(c siteapi.ContactImportColumn, _ int) siteapi.ContactImportColumnSumType { return c.OneOf.Type })
+	require.Equal(t, []siteapi.ContactImportColumnSumType{
+		siteapi.ContactImportKeyColumnContactImportColumnSum, siteapi.ContactImportAttributeColumnContactImportColumnSum,
+		siteapi.ContactImportAttributeColumnContactImportColumnSum, siteapi.ContactImportIgnoreColumnContactImportColumnSum,
+		siteapi.ContactImportIgnoreColumnContactImportColumnSum,
+	}, kinds)
 	assert.Equal(t, siteapi.ContactImportKeyEmail, imp.Mapping.Columns[0].OneOf.ContactImportKeyColumn.Key)
 	assert.Equal(t, siteapi.ContactImportAttributeFirstName, imp.Mapping.Columns[1].OneOf.ContactImportAttributeColumn.Attribute)
 	assert.Equal(t, siteapi.ContactImportDateFormatYyyyMinusMmMinusDd, imp.Mapping.Columns[2].OneOf.ContactImportAttributeColumn.DateFormat.Value)
@@ -173,11 +189,12 @@ func TestAContactImportPreviewShowsDroppedValuesAndRefusedRows(t *testing.T) {
 	preview, err := owner.SiteContactImportsPreview(t.Context(), siteapi.SiteContactImportsPreviewParams{WorkspaceId: fixtures.AcmePublicID, ImportId: imp.ID})
 	require.NoError(t, err)
 
-	require.Len(t, preview.Rows, 2)
+	rowNumbers := previewRowNumbers(preview.Rows)
+	require.Equal(t, []int32{1, 2}, rowNumbers)
 	assert.Equal(t, []string{"ann@example.com", "Ann", "31/02/1990", "vip"}, preview.Rows[0].Cells)
 	assert.True(t, preview.Rows[0].Refusal.Null)
-	require.Len(t, preview.Rows[0].Dropped, 1)
-	assert.Equal(t, siteapi.ContactImportIssueReasonNotDate, preview.Rows[0].Dropped[0].Reason)
+	dropped := issueReasons(preview.Rows[0].Dropped)
+	require.Equal(t, []siteapi.ContactImportIssueReason{siteapi.ContactImportIssueReasonNotDate}, dropped)
 	assert.Equal(t, int32(2), preview.Rows[0].Dropped[0].Column.Value)
 	assert.Equal(t, siteapi.ContactImportIssueReasonNoKey, preview.Rows[1].Refusal.Value.Reason)
 	assert.Equal(t, int32(2), preview.TotalRows)
@@ -232,7 +249,8 @@ func TestAContactImportWritesItsRows(t *testing.T) {
 	assert.ElementsMatch(t, []string{"vip", "newsletter", "From Mailchimp"}, lo.Map(fresh.Edges.Tags, func(tg *ent.Tag, _ int) string { return tg.Name }))
 	assert.Equal(t, "Alice", lo.FromPtr(alice.FirstName), "a blank cell changes nothing")
 	assert.Equal(t, "Jones", lo.FromPtr(alice.LastName))
-	require.Len(t, imports, 1)
+	importActors := lo.Map(imports, func(e *events.AuditEntry, _ int) string { return e.Actor.ID })
+	require.Equal(t, []string{testhelper.ID(fixtures.OwnerJohnID)}, importActors, "one entry, as the Member who ran it")
 	assert.Equal(t, events.ActorUser, imports[0].Actor.Kind)
 }
 
@@ -284,19 +302,18 @@ func TestAContactImportOfNewSignUpsPublishesLiveEvents(t *testing.T) {
 			// Only the run: the jobs its live Events queue are their consumers' to test.
 			env.PerformEnqueuedJobs(t, contactimports.RunArgs{})
 			signedUp := contactByEmail(t, env, "signed-up@example.com")
-			stored := lo.Filter(env.StoredEvents(t, systemevent.ContactCreated), func(e *ent.Event, _ int) bool {
-				return lo.FromPtr(e.ContactID) == signedUp.ID
-			})
+			stored, err := env.DB.Event.Query().Where(event.ContactID(signedUp.ID), event.Action(systemevent.ContactCreated)).Only(ctx)
+			require.NoError(t, err, "one contact.created of the signed-up Contact")
 			queued := lo.Map(env.QueuedEnvelopes(t, systemevent.ContactCreated), func(e events.Envelope, _ int) events.Cause { return e.Cause })
 			imports := lo.Filter(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(e *events.AuditEntry, _ int) bool {
 				return e.Action == events.ActionContactImport
 			})
 
 			assert.Equal(t, tc.asNewSignUps, saved.Mapping.AsNewSignUps, "the import keeps the choice")
-			require.Len(t, stored, 1)
-			assert.Equal(t, !tc.asNewSignUps, events.WasHistory(stored[0]))
+			assert.Equal(t, !tc.asNewSignUps, events.WasHistory(stored))
 			assert.Equal(t, slices.Repeat([]events.Cause{events.ImportAsNew(int64(imp.ID))}, tc.live), queued, "a live Event still names the job")
-			require.Len(t, imports, 1)
+			importActors := lo.Map(imports, func(e *events.AuditEntry, _ int) string { return e.Actor.ID })
+			require.Equal(t, []string{testhelper.ID(fixtures.OwnerJohnID)}, importActors)
 			assert.Equal(t, tc.asNewSignUps, imports[0].Diff["as_new_sign_ups"], "the Audit entry keeps the choice")
 		})
 	}
@@ -341,7 +358,8 @@ func TestAContactImportReportDownloadsOnceInItsSession(t *testing.T) {
 	assert.Equal(t, int32(2), done.ReportRows)
 	assert.Contains(t, res.ContentDisposition, "attachment")
 	testhelper.SiteRefusal(t, elsewhere, http.StatusBadRequest)
-	require.Len(t, records, 3)
+	firstCells := lo.Map(records, func(record []string, _ int) string { return record[0] })
+	require.Equal(t, []string{"email", "", "not an address"}, firstCells, "the header and the two rows with issues")
 	assert.Equal(t, []string{"email", "first_name", "Issues"}, records[0])
 	assert.Equal(t, []string{"", "'=Nobody"}, records[1][:2], "a cell a spreadsheet would run is neutralised")
 	assert.Contains(t, records[1][2], "no subject ID, email or phone")
@@ -387,6 +405,7 @@ func TestAContactImportRunsAloneAndIsCancelledOnce(t *testing.T) {
 	testhelper.SiteRefusal(t, twice, http.StatusConflict)
 	testhelper.SiteRefusal(t, notRunning, http.StatusConflict)
 	assert.Equal(t, siteapi.ContactImportStateCancelled, ended.State)
-	assert.Nil(t, contactByEmail(t, env, "first@example.com"), "it stopped before its batch")
+	stopped := contactByEmail(t, env, "first@example.com")
+	assert.Nil(t, stopped, "it stopped before its batch")
 	require.NoError(t, run(second), "the next import runs once the first ended")
 }

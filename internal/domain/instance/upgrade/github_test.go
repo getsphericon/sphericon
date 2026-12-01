@@ -23,7 +23,8 @@ func TestUpgradeDownloadsTheLatestRelease(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, []string{"0.2.0"}, versions(of[upgrade.Installed](got)))
-	assert.Equal(t, "old binary", s.read(t, "sphericon.old"))
+	previous := s.read(t, "sphericon.old")
+	assert.Equal(t, "old binary", previous)
 	assert.True(t, s.exists("migrated"))
 }
 
@@ -64,5 +65,6 @@ func TestUpgradeRejectsATamperedDownload(t *testing.T) {
 	_, err := drain(with(seams).Step(t.Context(), s.opts("")))
 
 	require.ErrorContains(t, err, "checksum mismatch")
-	assert.Equal(t, "old binary", s.read(t, "sphericon"))
+	binary := s.read(t, "sphericon")
+	assert.Equal(t, "old binary", binary)
 }

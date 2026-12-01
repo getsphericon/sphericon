@@ -18,11 +18,10 @@ import (
 
 // declaredKeys names the package-level variables of jobkind.go initialised with a Key
 // literal, read from the source so a new kind cannot be forgotten by this test.
-func declaredKeys(t *testing.T) []string {
+func declaredKeys(t *testing.T) (declared, purged []string) {
 	t.Helper()
 	file, err := parser.ParseFile(token.NewFileSet(), "jobkind.go", nil, 0)
 	require.NoError(t, err)
-	var names []string
 	for _, decl := range file.Decls {
 		gen, ok := decl.(*ast.GenDecl)
 		if !ok || gen.Tok != token.VAR {
@@ -35,25 +34,32 @@ func declaredKeys(t *testing.T) []string {
 				if !ok {
 					continue
 				}
+				if vs.Names[i].Name == "Purged" {
+					for _, entry := range lit.Elts {
+						identifier, ok := entry.(*ast.Ident)
+						require.True(t, ok, "Purged must refer to a declared Key")
+						purged = append(purged, identifier.Name)
+					}
+				}
 				if ident, ok := lit.Type.(*ast.Ident); ok && ident.Name == "Key" {
-					names = append(names, vs.Names[i].Name)
+					declared = append(declared, vs.Names[i].Name)
 				}
 			}
 		}
 	}
-	return names
+	return declared, purged
 }
 
 // Every kind declared with a purge key is listed in Purged, and each declares its
 // argument: a kind added without being listed fails here.
 func TestEveryDeclaredKeyIsPurgedAndNamesItsArgument(t *testing.T) {
-	declared := declaredKeys(t)
+	declared, purged := declaredKeys(t)
 	require.NotEmpty(t, declared)
-	assert.Len(t, jobkind.Purged, len(declared), "Purged must list every declared Key: %v", declared)
-
-	kinds := lo.Map(jobkind.Purged, func(k jobkind.Key, _ int) string { return k.Kind })
-	assert.Len(t, lo.Uniq(kinds), len(kinds), "a kind is listed twice")
+	assert.ElementsMatch(t, declared, purged)
+	seen := map[string]bool{}
 	for _, k := range jobkind.Purged {
+		assert.NotContains(t, seen, k.Kind)
+		seen[k.Kind] = true
 		assert.NotEmpty(t, k.Arg, "kind %q has no declared purge key", k.Kind)
 	}
 }

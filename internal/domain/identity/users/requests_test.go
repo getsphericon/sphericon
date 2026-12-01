@@ -43,11 +43,12 @@ func TestAPasswordResetIsPublishedForEveryAddressAndDeliveredOnlyToAUser(t *test
 	require.NoError(t, r.PasswordReset(t.Context(), fixtures.OwnerJohnEmail))
 	require.NoError(t, r.PasswordReset(t.Context(), "   "))
 
+	queued := published(t, env)
 	assert.Equal(t, []events.DomainEvent{
 		&events.LinkRequested{Action: events.NameUserPasswordResetRequested, UserID: fixtures.OwnerJohnID, Email: fixtures.OwnerJohnEmail, Deliver: true},
 		&events.LinkRequested{Action: events.NameUserPasswordResetRequested, Email: "nobody@example.com"},
 		&events.LinkRequested{Action: events.NameUserPasswordResetRequested, UserID: fixtures.OwnerJohnID, Email: fixtures.OwnerJohnEmail},
-	}, published(t, env), "the second request of the address is past its budget; a blank address asks for nothing")
+	}, queued, "the second request of the address is past its budget; a blank address asks for nothing")
 }
 
 // The verification link is sent again only to an Unverified User, trusting the Sign-up browser of
@@ -59,6 +60,7 @@ func TestAVerificationIsDeliveredOnlyToAnUnverifiedUser(t *testing.T) {
 	require.NoError(t, r.Verification(t.Context(), fixtures.FreshUnverifiedUserEmail, "browser-1"))
 	require.NoError(t, r.Verification(t.Context(), fixtures.OwnerJohnEmail, ""))
 
+	queued := published(t, env)
 	assert.Equal(t, []events.DomainEvent{
 		&events.LinkRequested{
 			Action: events.NameUserVerificationRequested, UserID: fixtures.FreshUnverifiedUserID, Email: fixtures.FreshUnverifiedUserEmail,
@@ -68,7 +70,7 @@ func TestAVerificationIsDeliveredOnlyToAnUnverifiedUser(t *testing.T) {
 			Action: events.NameUserVerificationRequested, UserID: fixtures.OwnerJohnID, Email: fixtures.OwnerJohnEmail,
 			BrowserHash: users.BrowserHash(""),
 		},
-	}, published(t, env), "a Verified User's request is not delivered")
+	}, queued, "a Verified User's request is not delivered")
 }
 
 // ADR 0031: a free new address gets the confirm link, a Taken one the claim its owner is told of;
@@ -81,10 +83,11 @@ func TestAnEmailChangeAsksForTheLinkOrClaimsATakenAddress(t *testing.T) {
 	require.NoError(t, r.EmailChange(t.Context(), john, users.EmailChangeInput{NewEmail: " john.new@example.com ", CurrentPassword: fixtures.OwnerJohnPassword}))
 	require.NoError(t, r.EmailChange(t.Context(), john, users.EmailChangeInput{NewEmail: fixtures.OwnerJaneEmail, CurrentPassword: fixtures.OwnerJohnPassword}))
 
+	queued := published(t, env)
 	assert.Equal(t, []events.DomainEvent{
 		&events.LinkRequested{Action: events.NameUserEmailChangeRequested, UserID: fixtures.OwnerJohnID, Email: "john.new@example.com", Deliver: true},
 		&events.AddressClaimed{Email: fixtures.OwnerJaneEmail, Deliver: true},
-	}, published(t, env))
+	}, queued)
 }
 
 // An email change is asked with the current password; a refused address costs no proof, and a
@@ -99,7 +102,8 @@ func TestAnEmailChangeIsAskedOnlyWithTheCurrentPassword(t *testing.T) {
 
 	require.ErrorIs(t, wrong, login.ErrPasswordIncorrect)
 	require.ErrorIs(t, same, users.ErrNewEmailSame, "the address is checked before the password")
-	assert.Empty(t, published(t, env))
+	queued := published(t, env)
+	assert.Empty(t, queued)
 }
 
 // ADR 0050: only a User with no password asks for a deletion link, with their own address; a User
@@ -112,7 +116,8 @@ func TestADeletionLinkIsAskedOnlyByAUserWithNoPassword(t *testing.T) {
 	err := r.DeletionLink(t.Context(), fixtures.OwnerJohnID, fixtures.OwnerJohnEmail)
 
 	require.ErrorIs(t, err, users.ErrDeletionUsePassword)
+	queued := published(t, env)
 	assert.Equal(t, []events.DomainEvent{
 		&events.LinkRequested{Action: events.NameUserDeletionRequested, UserID: fixtures.ProviderOnlyPiaID, Email: fixtures.ProviderOnlyPiaEmail, Deliver: true},
-	}, published(t, env))
+	}, queued)
 }

@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -36,7 +37,8 @@ func automationReport(t *testing.T, env *testhelper.TestEnv, automationID int64)
 func TestAutomationOpensAndClicksAreEventsCarryingTheAutomation(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	assert.Equal(t, http.StatusOK, trackingGet(t, env, openPath(t, env, fixtures.OutboundMessageAutomationTrackedID)).Code)
+	opened := trackingGet(t, env, openPath(t, env, fixtures.OutboundMessageAutomationTrackedID))
+	assert.Equal(t, http.StatusOK, opened.Code)
 	link, err := env.Tracker.ClickURL(env.Tracked(t, fixtures.OutboundMessageAutomationTrackedID), linkA)
 	require.NoError(t, err)
 	resp := trackingGet(t, env, "/e/c/"+link[len(env.Tracker.Origin()+"/e/c/"):])
@@ -45,10 +47,10 @@ func TestAutomationOpensAndClicksAreEventsCarryingTheAutomation(t *testing.T) {
 
 	for _, name := range []string{systemevent.EmailOpened, systemevent.EmailClicked} {
 		got := testhelper.Queued[*events.EmailEngagement](t, env, name)
-		require.Len(t, got, 1, name)
+		messageIDs := lo.Map(got, func(e *events.EmailEngagement, _ int) int64 { return e.OutboundMessageID })
+		require.Equal(t, []int64{fixtures.OutboundMessageAutomationTrackedID}, messageIDs, name)
 		e := got[0]
 		assert.EqualValues(t, fixtures.AutomationWelcomeSeriesID, e.AutomationID)
-		assert.EqualValues(t, fixtures.OutboundMessageAutomationTrackedID, e.OutboundMessageID)
 		assert.Zero(t, e.BroadcastID, "an Automation email belongs to no Broadcast")
 	}
 }

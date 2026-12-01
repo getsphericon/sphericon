@@ -16,6 +16,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -149,7 +150,13 @@ func assertValidFactsOrARefusal(t *testing.T, res preset.Result, err error) {
 		assert.True(t, res.Empty(), "a refusal carries no facts")
 		return
 	}
-	assert.LessOrEqual(t, len(res.Notices)+len(res.InboundMessages)+len(res.ReachabilityChanges), preset.MaxFacts)
+	facts := slices.Concat(
+		lo.Map(res.Notices, func(n preset.DeliveryNotice, _ int) string { return n.ID }),
+		lo.Map(res.InboundMessages, func(m preset.InboundMessage, _ int) string { return m.ID }),
+		lo.Map(res.ReachabilityChanges, func(c preset.ReachabilityChange, _ int) string { return c.ID }),
+	)
+	beyondTheCap := lo.Drop(facts, preset.MaxFacts)
+	assert.Empty(t, beyondTheCap, "at most MaxFacts facts")
 	for i := range res.Notices {
 		n := &res.Notices[i]
 		assert.NotEmpty(t, n.ID)
@@ -179,7 +186,8 @@ func TestAnInboundMessageTextOverTheLimitIsCut(t *testing.T) {
 	res, err := handlePassThrough(t, `[{"kind":"inbound_message","id":"1","channel":"telegram","destination":" 42 ","text":"`+long+`"}]`)
 
 	require.NoError(t, err)
-	require.Len(t, res.InboundMessages, 1)
+	ids := lo.Map(res.InboundMessages, func(m preset.InboundMessage, _ int) string { return m.ID })
+	require.Equal(t, []string{"1"}, ids)
 	got := res.InboundMessages[0]
 	assert.Equal(t, strings.Repeat("é", preset.MaxTextChars), got.Text)
 	assert.Equal(t, "42", got.Destination, "the destination is trimmed")

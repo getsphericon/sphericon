@@ -104,7 +104,8 @@ func TestExternalContactsBatchUpsertReportsARowWithABadPhone(t *testing.T) {
 			Country: externalapi.NewOptNilCountryCode("GB")},
 	}})
 	require.NoError(t, err)
-	require.Len(t, got.Results, 3)
+	indexes := lo.Map(got.Results, func(r externalapi.ContactBatchItemResult, _ int) int32 { return r.Index })
+	require.Equal(t, []int32{0, 1, 2}, indexes)
 
 	assert.Equal(t, externalapi.ContactBatchStatusCreated, got.Results[0].Status)
 	assert.Equal(t, externalapi.ContactBatchStatusFailed, got.Results[1].Status)

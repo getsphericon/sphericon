@@ -132,7 +132,8 @@ func TestAUserWithAPasswordRegistersAPasskeyAndSeesItListed(t *testing.T) {
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 	list := listPasskeys(t, env, session)
 	assert.Equal(t, []string{fixtures.PasskeyPatLaptopName, "Pat's phone"}, names(list.Items))
-	assert.Equal(t, http.StatusOK, workspacesStatus(t, env, other), "another session goes on")
+	otherStatus := workspacesStatus(t, env, other)
+	assert.Equal(t, http.StatusOK, otherStatus, "another session goes on")
 }
 
 func TestRegisteringAPasskeyMailsTheOwner(t *testing.T) {
@@ -146,8 +147,8 @@ func TestRegisteringAPasskeyMailsTheOwner(t *testing.T) {
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 
 	sent := env.SystemMail.Messages()
-	require.Len(t, sent, 1)
-	assert.Equal(t, fixtures.PasskeyPatEmail, sent[0].To)
+	recipients := mailRecipients(sent)
+	require.Equal(t, []string{fixtures.PasskeyPatEmail}, recipients)
 	assert.Contains(t, sent[0].Subject, "passkey was added")
 	assert.Contains(t, sent[0].Text, "Pat's phone")
 }
@@ -169,8 +170,11 @@ func TestTheCreationOptionsAskForADiscoverableCredentialAndUserVerification(t *t
 	require.NoError(t, json.Unmarshal(options, &parsed))
 	assert.Equal(t, "required", parsed.AuthenticatorSelection.ResidentKey)
 	assert.Equal(t, "required", parsed.AuthenticatorSelection.UserVerification)
-	require.Len(t, parsed.ExcludeCredentials, 1, "the Passkey the User holds is excluded")
-	assert.Equal(t, fixtures.PasskeyPatLaptopCredentialID, parsed.ExcludeCredentials[0].ID)
+	excluded := make([]string, 0, len(parsed.ExcludeCredentials))
+	for _, credential := range parsed.ExcludeCredentials {
+		excluded = append(excluded, credential.ID)
+	}
+	assert.Equal(t, []string{fixtures.PasskeyPatLaptopCredentialID}, excluded, "the Passkey the User holds is excluded")
 }
 
 func TestRegistrationIsRefusedWhenTheAuthenticatorCannotVerifyTheUser(t *testing.T) {
@@ -183,7 +187,8 @@ func TestRegistrationIsRefusedWhenTheAuthenticatorCannotVerifyTheUser(t *testing
 		finishBody(t, fixtures.PasskeyPatPassword, "A key without a PIN", credential))
 
 	assert.Equal(t, http.StatusUnprocessableEntity, rec.Code)
-	assert.Equal(t, []string{fixtures.PasskeyPatLaptopName}, names(listPasskeys(t, env, session).Items))
+	listed := listPasskeys(t, env, session)
+	assert.Equal(t, []string{fixtures.PasskeyPatLaptopName}, names(listed.Items))
 }
 
 func TestAReplayedFinishIsRefused(t *testing.T) {
@@ -198,7 +203,8 @@ func TestAReplayedFinishIsRefused(t *testing.T) {
 	replay := passkeyCall(t, env, http.MethodPost, passkeyFinishPath, session, ceremony, body)
 
 	assert.Equal(t, http.StatusUnprocessableEntity, replay.Code)
-	assert.Equal(t, []string{fixtures.PasskeyPatLaptopName, "Pat's phone"}, names(listPasskeys(t, env, session).Items))
+	listed := listPasskeys(t, env, session)
+	assert.Equal(t, []string{fixtures.PasskeyPatLaptopName, "Pat's phone"}, names(listed.Items))
 }
 
 func TestAnotherUserCannotSeeOrFinishAPasskeyCeremonyOfTheFirst(t *testing.T) {
@@ -212,8 +218,10 @@ func TestAnotherUserCannotSeeOrFinishAPasskeyCeremonyOfTheFirst(t *testing.T) {
 		finishBody(t, fixtures.OwnerJohnPassword, "John's phone", credential))
 
 	assert.Equal(t, http.StatusUnprocessableEntity, rec.Code, "the ceremony belongs to Pat")
-	assert.Empty(t, listPasskeys(t, env, john).Items, "John sees none of Pat's Passkeys")
-	assert.Equal(t, []string{fixtures.PasskeyPatLaptopName}, names(listPasskeys(t, env, pat).Items))
+	johns := listPasskeys(t, env, john)
+	assert.Empty(t, johns.Items, "John sees none of Pat's Passkeys")
+	pats := listPasskeys(t, env, pat)
+	assert.Equal(t, []string{fixtures.PasskeyPatLaptopName}, names(pats.Items))
 }
 
 func TestAWrongPasswordRegistersNothing(t *testing.T) {
@@ -226,7 +234,8 @@ func TestAWrongPasswordRegistersNothing(t *testing.T) {
 		finishBody(t, "not the password", "Pat's phone", credential))
 
 	assert.Equal(t, http.StatusForbidden, rec.Code)
-	assert.Equal(t, []string{fixtures.PasskeyPatLaptopName}, names(listPasskeys(t, env, session).Items))
+	listed := listPasskeys(t, env, session)
+	assert.Equal(t, []string{fixtures.PasskeyPatLaptopName}, names(listed.Items))
 	assert.Empty(t, env.SystemMail.Messages())
 }
 

@@ -6,9 +6,11 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/authattempt"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
@@ -53,29 +55,35 @@ func delay(t *testing.T, a *throttle.Attempts, email string) time.Duration {
 func TestNoDelayBeforeTheThreshold(t *testing.T) {
 	a, _, _ := newAttempts(t)
 	fail(t, a, "x@attempts.test", 4)
-	assert.Zero(t, delay(t, a, "x@attempts.test"))
+	wait := delay(t, a, "x@attempts.test")
+	assert.Zero(t, wait)
 }
 
 func TestDelayDoublesPerFailureAndIsCapped(t *testing.T) {
 	a, _, _ := newAttempts(t)
 	fail(t, a, "x@attempts.test", 5)
-	assert.Equal(t, 1*time.Second, delay(t, a, "x@attempts.test"))
+	wait := delay(t, a, "x@attempts.test")
+	assert.Equal(t, 1*time.Second, wait)
 	want := []time.Duration{2 * time.Second, 4 * time.Second, 8 * time.Second}
 	for _, w := range want {
 		fail(t, a, "x@attempts.test", 1)
-		assert.Equal(t, w, delay(t, a, "x@attempts.test"))
+		wait = delay(t, a, "x@attempts.test")
+		assert.Equal(t, w, wait)
 	}
 	fail(t, a, "x@attempts.test", 40)
-	assert.Equal(t, 15*time.Minute, delay(t, a, "x@attempts.test"), "capped at 15 minutes")
+	wait = delay(t, a, "x@attempts.test")
+	assert.Equal(t, 15*time.Minute, wait, "capped at 15 minutes")
 }
 
 func TestDelayShrinksAsTheClockAdvancesAndEnds(t *testing.T) {
 	a, c, _ := newAttempts(t)
 	fail(t, a, "x@attempts.test", 7) // 4 s
 	c.advance(3 * time.Second)
-	assert.Equal(t, 1*time.Second, delay(t, a, "x@attempts.test"))
+	wait := delay(t, a, "x@attempts.test")
+	assert.Equal(t, 1*time.Second, wait)
 	c.advance(1 * time.Second)
-	assert.Zero(t, delay(t, a, "x@attempts.test"))
+	wait = delay(t, a, "x@attempts.test")
+	assert.Zero(t, wait)
 }
 
 // A clock that reads earlier than the last failure (another replica's, or one stepped back)
@@ -84,7 +92,8 @@ func TestNoDelayBeforeTheThresholdWhenTheClockReadsEarlier(t *testing.T) {
 	a, c, _ := newAttempts(t)
 	fail(t, a, "x@attempts.test", 1)
 	c.advance(-time.Second)
-	assert.Zero(t, delay(t, a, "x@attempts.test"))
+	wait := delay(t, a, "x@attempts.test")
+	assert.Zero(t, wait)
 }
 
 func TestSuccessResetsTheCounter(t *testing.T) {
@@ -92,7 +101,8 @@ func TestSuccessResetsTheCounter(t *testing.T) {
 	fail(t, a, "x@attempts.test", 4)
 	require.NoError(t, a.RecordSuccess(t.Context(), throttle.KindLogin, "x@attempts.test"))
 	fail(t, a, "x@attempts.test", 4)
-	assert.Zero(t, delay(t, a, "x@attempts.test"), "the earlier failures no longer count")
+	wait := delay(t, a, "x@attempts.test")
+	assert.Zero(t, wait, "the earlier failures no longer count")
 }
 
 func TestFailuresOutsideTheWindowStartOver(t *testing.T) {
@@ -100,28 +110,33 @@ func TestFailuresOutsideTheWindowStartOver(t *testing.T) {
 	fail(t, a, "x@attempts.test", 4)
 	c.advance(16 * time.Minute)
 	fail(t, a, "x@attempts.test", 1)
-	assert.Zero(t, delay(t, a, "x@attempts.test"), "4 old failures plus 1 new one is not 5")
+	wait := delay(t, a, "x@attempts.test")
+	assert.Zero(t, wait, "4 old failures plus 1 new one is not 5")
 }
 
 func TestEmailsAreNormalizedAndKindsAreSeparate(t *testing.T) {
 	a, _, env := newAttempts(t)
 	require.NoError(t, a.RecordFailure(t.Context(), throttle.KindLogin, " X@Attempts.Test "))
 	fail(t, a, "x@attempts.test", 4)
-	assert.Equal(t, 1*time.Second, delay(t, a, "X@ATTEMPTS.TEST"))
+	wait := delay(t, a, "X@ATTEMPTS.TEST")
+	assert.Equal(t, 1*time.Second, wait)
 
 	d, err := a.Delay(t.Context(), throttle.KindPasswordReset, "x@attempts.test")
 	require.NoError(t, err)
 	assert.Zero(t, d, "another kind has its own counter")
 
-	n, err := env.DB.AuthAttempt.Query().Where(authattempt.Email("x@attempts.test")).Count(t.Context())
+	rows, err := env.DB.AuthAttempt.Query().Where(authattempt.Email("x@attempts.test")).All(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, 1, n, "one login counter for every spelling of the address")
+	kinds := lo.Map(rows, func(row *ent.AuthAttempt, _ int) authattempt.Kind { return row.Kind })
+	require.Equal(t, []authattempt.Kind{authattempt.KindLogin}, kinds, "one login counter for every spelling of the address")
+	assert.Equal(t, 5, rows[0].Failures)
 }
 
 func TestUnknownEmailsGetRowsLikeKnownOnes(t *testing.T) {
 	a, _, env := newAttempts(t)
 	fail(t, a, unknownAddress, 5)
-	assert.Equal(t, 1*time.Second, delay(t, a, unknownAddress))
+	wait := delay(t, a, unknownAddress)
+	assert.Equal(t, 1*time.Second, wait)
 	row, err := env.DB.AuthAttempt.Query().
 		Where(authattempt.Email(unknownAddress), authattempt.KindEQ(authattempt.KindLogin)).Only(t.Context())
 	require.NoError(t, err)
@@ -132,10 +147,11 @@ func TestDisabledRuleNeverDelaysOrWrites(t *testing.T) {
 	env := testhelper.Setup(t)
 	a := throttle.NewAttempts(env.DB, time.Now, throttle.WithRule(throttle.KindLogin, throttle.LoginRule(0)))
 	fail(t, a, "x@attempts.test", 20)
-	assert.Zero(t, delay(t, a, "x@attempts.test"))
-	n, err := env.DB.AuthAttempt.Query().Where(authattempt.Email("x@attempts.test")).Count(t.Context())
+	wait := delay(t, a, "x@attempts.test")
+	assert.Zero(t, wait)
+	rows, err := env.DB.AuthAttempt.Query().Where(authattempt.Email("x@attempts.test")).All(t.Context())
 	require.NoError(t, err)
-	assert.Zero(t, n)
+	assert.Empty(t, rows)
 }
 
 func TestPurgeRemovesStaleRowsOnly(t *testing.T) {

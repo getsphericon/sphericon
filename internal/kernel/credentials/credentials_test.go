@@ -1,6 +1,8 @@
 package credentials_test
 
 import (
+	"maps"
+	"slices"
 	"strings"
 	"testing"
 
@@ -13,8 +15,8 @@ import (
 func TestAGeneratedCredentialParsesBackIntoItsParts(t *testing.T) {
 	for _, kind := range []credentials.Kind{credentials.APIToken, credentials.ServiceCredential} {
 		issued := kind.Generate()
-		assert.Len(t, issued.Prefix, 12)
-		assert.Len(t, issued.Secret, 40)
+		assert.Regexp(t, `^[a-z0-9]{12}$`, issued.Prefix)
+		assert.Regexp(t, `^[A-Za-z0-9_-]{40}$`, issued.Secret)
 
 		parsed := kind.Parse(issued.Value)
 		require.NotNil(t, parsed)
@@ -58,8 +60,10 @@ func TestGeneratedPrefixesAndSecretsDrawFromTheWholeAlphabetOnly(t *testing.T) {
 			secretChars[c] = true
 		}
 	}
-	assert.Len(t, prefixChars, 36, "every prefix character turns up")
-	assert.Len(t, secretChars, 64, "every secret character turns up")
+	prefixAlphabet := slices.Sorted(maps.Keys(prefixChars))
+	secretAlphabet := slices.Sorted(maps.Keys(secretChars))
+	assert.Equal(t, []rune("0123456789abcdefghijklmnopqrstuvwxyz"), prefixAlphabet)
+	assert.Equal(t, []rune("-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz"), secretAlphabet)
 }
 
 func TestAPITokenAndServiceCredentialDoNotParseAsEachOther(t *testing.T) {
@@ -82,10 +86,8 @@ func TestSecretHashVerifiesOnlyTheOriginal(t *testing.T) {
 func TestWorkspaceKeysAreTypedAndUnique(t *testing.T) {
 	collect := credentials.GenerateCollectKey()
 	ingest := credentials.GenerateIngestKey()
-	assert.True(t, strings.HasPrefix(collect, "omck_"))
-	assert.True(t, strings.HasPrefix(ingest, "omik_"))
-	assert.Len(t, collect, len("omck_")+40)
-	assert.Len(t, ingest, len("omik_")+40)
+	assert.Regexp(t, `^omck_[A-Za-z0-9_-]{40}$`, collect)
+	assert.Regexp(t, `^omik_[A-Za-z0-9_-]{40}$`, ingest)
 
 	again := credentials.GenerateCollectKey()
 	assert.NotEqual(t, collect, again)

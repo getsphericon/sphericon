@@ -7,9 +7,11 @@ import (
 	"testing"
 
 	"github.com/go-faster/jx"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/emailtemplate"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -96,7 +98,6 @@ func TestExternalTemplatesRefuseAnInvalidDocumentWithTheReasonAndStoreNothing(t 
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite)
 	ctx := t.Context()
-	before := env.DB.EmailTemplate.Query().CountX(ctx)
 
 	_, err := c.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{
 		Name: "Bad", Doc: externalapi.NewOptEditorDocument(badHeadingDoc()),
@@ -123,7 +124,8 @@ func TestExternalTemplatesRefuseAnInvalidDocumentWithTheReasonAndStoreNothing(t 
 	hostileRefused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Contains(t, hostileRefused.Detail.Or(""), "absolute URL")
 
-	assert.Equal(t, before, env.DB.EmailTemplate.Query().CountX(ctx), "nothing is stored")
+	stored := env.DB.EmailTemplate.Query().Where(emailtemplate.NameIn("Bad", "Both", "Hostile")).IDsX(ctx)
+	assert.Empty(t, stored, "nothing is stored")
 }
 
 func TestExternalBroadcastsSaveADocumentAndRefuseAnInvalidOne(t *testing.T) {
@@ -232,7 +234,8 @@ func TestExternalEmailLintTakesADocument(t *testing.T) {
 
 	got, err := c.EmailLintLint(ctx, &externalapi.LintEmailInput{Doc: externalapi.NewOptEditorDocument(badHeadingDoc())})
 	require.NoError(t, err)
-	require.Len(t, got.Errors, 1)
+	codes := lo.Map(got.Errors, func(f externalapi.LintFinding, _ int) externalapi.LintCode { return f.Code })
+	require.Equal(t, []externalapi.LintCode{externalapi.LintCodeInvalidContent}, codes)
 	assert.Contains(t, got.Errors[0].Detail.Or(""), "level")
 
 	_, err = c.EmailLintLint(ctx, &externalapi.LintEmailInput{

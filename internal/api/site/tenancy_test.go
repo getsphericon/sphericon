@@ -40,8 +40,8 @@ func TestSiteWorkspacesList(t *testing.T) {
 
 	got, err := c.SiteWorkspacesList(t.Context())
 	require.NoError(t, err)
-	require.Len(t, got, 1)
-	assert.Equal(t, siteapi.WorkspaceId(fixtures.AcmePublicID), got[0].ID)
+	ids := listedWorkspaceIDs(got)
+	assert.Equal(t, []siteapi.WorkspaceId{fixtures.AcmePublicID}, ids)
 }
 
 // Access is by Membership, not single ownership: a User with no Membership on a
@@ -71,8 +71,8 @@ func TestSiteWorkspaceIsolatedBetweenTenants(t *testing.T) {
 
 	got, err := c.SiteWorkspacesList(ctx)
 	require.NoError(t, err)
-	require.Len(t, got, 1)
-	assert.Equal(t, siteapi.WorkspaceId(fixtures.GlobexPublicID), got[0].ID)
+	ids := listedWorkspaceIDs(got)
+	assert.Equal(t, []siteapi.WorkspaceId{fixtures.GlobexPublicID}, ids)
 
 	_, err = c.SiteContactsList(ctx, siteapi.SiteContactsListParams{WorkspaceId: fixtures.AcmePublicID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)

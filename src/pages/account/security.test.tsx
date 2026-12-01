@@ -151,7 +151,8 @@ test('enrolls an authenticator app and shows the recovery codes once', async () 
   ])
 
   await screen.getByRole('button', { name: 'I have saved them' }).click()
-  expect(screen.getByText(codes[0]).elements()).toHaveLength(0)
+  const codesMessage = screen.getByText(codes[0]).elements()
+  expect(codesMessage).toEqual([])
   await expect.element(screen.getByText('On', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('2 recovery codes left')).toBeInTheDocument()
 })
@@ -176,7 +177,7 @@ test('shows the recovery codes once the confirmed status has loaded', async () =
   // Confirm has answered and the status is being refetched: no codes yet.
   await expect.poll(() => refetched).toBe(true)
   const codesBeforeStatus = screen.getByText('Save your recovery codes').elements()
-  expect(codesBeforeStatus).toHaveLength(0)
+  expect(codesBeforeStatus).toEqual([])
 
   // The refetch answers `enabled: true`, and only then are the codes shown.
   refetch.resolve(undefined)
@@ -234,7 +235,8 @@ test('reports a wrong confirmation code and keeps the setup open', async () => {
     .element(screen.getByText('Could not turn on two-factor authentication'))
     .toBeInTheDocument()
   await expect.element(screen.getByText(enrollment.secret)).toBeInTheDocument()
-  expect(screen.getByText('Save your recovery codes').elements()).toHaveLength(0)
+  const saveYourRecoveryCodesMessage = screen.getByText('Save your recovery codes').elements()
+  expect(saveYourRecoveryCodesMessage).toEqual([])
 })
 
 test('regenerates the recovery codes with the password', async () => {
@@ -284,7 +286,8 @@ test('a User with no password enrolls with a fresh provider login and no passwor
     .toBeInTheDocument()
   await screen.getByRole('button', { name: 'Set up authenticator app' }).click()
   await expect.element(screen.getByRole('button', { name: 'Continue' })).toBeInTheDocument()
-  expect(screen.getByLabelText(/^Current password/).elements()).toHaveLength(0)
+  const currentPasswordControl = screen.getByLabelText(/^Current password/).elements()
+  expect(currentPasswordControl).toEqual([])
   await screen.getByRole('button', { name: 'Continue' }).click()
   await screen.getByLabelText(/^Code from the app/).fill('123456')
   await screen.getByRole('button', { name: 'Turn on' }).click()
@@ -313,9 +316,9 @@ test('a User with no password and a Passkey is offered a Passkey check for the S
   await expect
     .element(screen.getByRole('button', { name: 'Verify with a passkey' }).first())
     .toBeInTheDocument()
-  expect(screen.getByRole('button', { name: 'Set up authenticator app' }).elements()).toHaveLength(
-    0,
-  )
+  await expect
+    .element(screen.getByRole('button', { name: 'Set up authenticator app' }))
+    .not.toBeInTheDocument()
 })
 
 test('a User with no password and an old provider login is sent to sign in with a provider again', async () => {
@@ -329,7 +332,7 @@ test('a User with no password and an old provider login is sent to sign in with 
   await expect
     .element(screen.getByRole('link', { name: 'Continue with Google' }))
     .toHaveAttribute('href', '/site/auth/signin/google/start?return_to=%2Faccount%2Fsecurity')
-  expect(screen.getByRole('button', { name: 'Set up authenticator app' }).elements()).toHaveLength(
-    0,
-  )
+  await expect
+    .element(screen.getByRole('button', { name: 'Set up authenticator app' }))
+    .not.toBeInTheDocument()
 })

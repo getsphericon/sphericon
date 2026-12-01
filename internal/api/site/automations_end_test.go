@@ -43,8 +43,8 @@ func TestSiteAutomationKeepsAnEndThatFinishesItsPath(t *testing.T) {
 	require.NoError(t, err)
 
 	steps := got.Draft.Value.Steps.Steps
-	require.Len(t, steps, 2)
-	assert.Equal(t, siteapi.EndStepAutomationStepSum, steps[1].OneOf.Type)
+	types := stepTypes(steps)
+	require.Equal(t, []siteapi.AutomationStepSumType{siteapi.ApplyTagStepAutomationStepSum, siteapi.EndStepAutomationStepSum}, types)
 	assert.Equal(t, []string{siteStepIDs(got.Draft.Value.Steps)[0], endStepID}, siteStepIDs(got.Draft.Value.Steps))
 }
 

@@ -84,7 +84,8 @@ func TestTheProviderLimitRunsOnTheInjectedClock(t *testing.T) {
 	c := startClock()
 	m := newModule(env, c.Now)
 	limited(t, env, new(1), nil)
-	require.Equal(t, outboundmessages.Sent, send(t, m, env, "bc:1").Outcome)
+	first := send(t, m, env, "bc:1")
+	require.Equal(t, outboundmessages.Sent, first.Outcome)
 
 	res := send(t, m, env, "bc:2")
 	require.Equal(t, outboundmessages.Deferral, res.Outcome)

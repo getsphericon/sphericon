@@ -57,9 +57,12 @@ func TestArchiveHidesFromListsAndKeepsByIDReadsAndWrites(t *testing.T) {
 
 	require.NoError(t, s.Automation().Archive(ctx, keptAutomation, time.Now()))
 
-	assert.False(t, automationListed(t, s.Automation().Query()), "a list query hides the archived row")
-	assert.True(t, automationListed(t, s.Automation().QueryArchived()), "the archived view lists it")
-	assert.True(t, automationListed(t, s.Automation().QueryWithArchived()))
+	listed := automationListed(t, s.Automation().Query())
+	assert.False(t, listed, "a list query hides the archived row")
+	inArchive := automationListed(t, s.Automation().QueryArchived())
+	assert.True(t, inArchive, "the archived view lists it")
+	withArchived := automationListed(t, s.Automation().QueryWithArchived())
+	assert.True(t, withArchived)
 	got, err := s.Automation().Get(ctx, keptAutomation)
 	require.NoError(t, err)
 	assert.NotNil(t, got.ArchivedAt, "a by-id read sees the archived row")
@@ -69,8 +72,10 @@ func TestArchiveHidesFromListsAndKeepsByIDReadsAndWrites(t *testing.T) {
 
 	require.NoError(t, s.Automation().Unarchive(ctx, keptAutomation))
 
-	assert.True(t, automationListed(t, s.Automation().Query()))
-	assert.False(t, automationListed(t, s.Automation().QueryArchived()))
+	listed = automationListed(t, s.Automation().Query())
+	assert.True(t, listed)
+	inArchive = automationListed(t, s.Automation().QueryArchived())
+	assert.False(t, inArchive)
 }
 
 // Archive applies only to a kept row its predicates match, never across Workspaces; Unarchive of a
@@ -83,7 +88,8 @@ func TestArchiveIsFencedByPredicatesStateAndWorkspace(t *testing.T) {
 	fenced := s.Automation().Archive(ctx, keptAutomation, time.Now(), automation.Name("another name"))
 	assert.True(t, ent.IsNotFound(fenced), "a predicate the row does not match fences it")
 	require.NoError(t, s.Automation().Unarchive(ctx, keptAutomation), "unarchiving a kept row changes nothing")
-	assert.True(t, automationListed(t, s.Automation().Query()))
+	listed := automationListed(t, s.Automation().Query())
+	assert.True(t, listed)
 
 	require.NoError(t, s.Automation().Archive(ctx, keptAutomation, time.Now()))
 	twice := s.Automation().Archive(ctx, keptAutomation, time.Now())

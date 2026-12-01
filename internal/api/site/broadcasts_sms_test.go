@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -68,8 +69,8 @@ func TestSiteSMSBroadcastToASegmentTextsTheConfirmedNumbersAndReportsItsFigures(
 	assert.Equal(t, "Hi {{ first_name }}, 20% off today", content.Text)
 	assert.Empty(t, made.Warnings, "email's lint does not apply to a text")
 	texts := env.Twilio.Messages()
-	require.Len(t, texts, 1, "the Segment's other phone has no Confirmation")
-	assert.Equal(t, fixtures.ContactKrustyBayConfirmedPhone, texts[0].To)
+	textedTo := lo.Map(texts, func(m twiliotest.Message, _ int) string { return m.To })
+	require.Equal(t, []string{fixtures.ContactKrustyBayConfirmedPhone}, textedTo, "the Segment's other phone has no Confirmation")
 	assert.Equal(t, "Hi Tess, 20% off today", texts[0].Body)
 	assert.Equal(t, siteapi.BroadcastStatusSent, read.Status)
 	st := read.Stats
@@ -111,8 +112,6 @@ func TestSiteSMSBroadcastTestSendGoesToTheTypedNumberAndLeavesNoMessage(t *testi
 	testSend := func(in siteapi.TestSendBroadcastInput) (*siteapi.SiteTestSendBroadcastResult, error) {
 		return c.SiteBroadcastsTestSend(ctx, &in, siteapi.SiteBroadcastsTestSendParams{WorkspaceId: fixtures.LacunaPublicID, ID: idStr(fixtures.BroadcastLacunaSmsStopID)})
 	}
-	messagesBefore := env.DB.OutboundMessage.Query().CountX(ctx)
-
 	result, err := testSend(siteapi.TestSendBroadcastInput{Phone: siteapi.NewOptString("+1 (415) 555-0199")})
 	require.NoError(t, err)
 	_, invalid := testSend(siteapi.TestSendBroadcastInput{Phone: siteapi.NewOptString("415 555 0199")})
@@ -121,13 +120,15 @@ func TestSiteSMSBroadcastTestSendGoesToTheTypedNumberAndLeavesNoMessage(t *testi
 	assert.False(t, result.From.Set, "a text has no From address")
 	assert.False(t, result.Captured)
 	texts := env.Twilio.Messages()
-	require.Len(t, texts, 1)
-	assert.Equal(t, "+14155550199", texts[0].To, "the typed number in E.164")
+	textedTo := lo.Map(texts, func(m twiliotest.Message, _ int) string { return m.To })
+	require.Equal(t, []string{"+14155550199"}, textedTo, "the typed number in E.164")
 	assert.Equal(t, testhelper.TwilioNumber, texts[0].From)
 	assert.Equal(t, "Hi Alex, stop: ", texts[0].Body, "sample merge data, no unsubscribe link")
 	assert.Empty(t, texts[0].StatusCallback, "no delivery report: there is no message for it to land on")
-	messagesAfter := env.DB.OutboundMessage.Query().CountX(ctx)
-	assert.Equal(t, messagesBefore, messagesAfter, "a Test send leaves no Outbound message")
+	messages := env.DB.OutboundMessage.Query().Where(outboundmessage.Or(
+		outboundmessage.BroadcastID(fixtures.BroadcastLacunaSmsStopID), outboundmessage.Destination("+14155550199"),
+	)).IDsX(ctx)
+	assert.Empty(t, messages, "a Test send leaves no Outbound message")
 	testhelper.SiteRefusal(t, invalid, http.StatusUnprocessableEntity, "a number without its country code is refused")
 	testhelper.SiteRefusal(t, emailOnly, http.StatusUnprocessableEntity, "an SMS Broadcast is tested on a phone")
 }
@@ -221,7 +222,7 @@ func TestSiteSMSBroadcastSaveCountsTrackedLinksAsShortLinks(t *testing.T) {
 	require.True(t, found)
 	assert.EqualValues(t, linkLength, acme.ShortLinkLength)
 	assert.Equal(t, siteapi.SiteSmsLengthLimit{Gsm7: 1600, Ucs2: 700}, acme.SmsMaxLength, "Twilio's limit, for the counter")
-	assert.Greater(t, linkLength, len("https://x/c/")+10)
+	assert.Greater(t, linkLength, 22, "longer than https://x/c/ and a token of ten")
 	content := testhelper.SiteSMSOf(b)
 	assert.True(t, content.LinkTracking, "tracking is on by default")
 	refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)

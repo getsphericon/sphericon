@@ -36,12 +36,11 @@ func TestAWorkspaceIsCreatedWithItsOwnerTheSendCapItIsHandedAndItsAuditEntry(t *
 
 	assert.Equal(t, "Second Brand", ws.Name)
 	assert.Equal(t, 500, lo.FromPtr(ws.SendCap), "the Workspace starts with the Send cap it is handed")
-	members, err := env.DB.Membership.Query().Where(membership.WorkspaceID(ws.ID)).All(ctx)
+	member, err := env.DB.Membership.Query().Where(membership.WorkspaceID(ws.ID)).Only(ctx)
 	require.NoError(t, err)
-	require.Len(t, members, 1)
-	assert.EqualValues(t, fixtures.UmbrellaOwnerRitaID, members[0].UserID)
-	assert.Equal(t, membership.RoleOwner, members[0].Role)
-	assert.Equal(t, membership.SourceCreator, members[0].Source)
+	assert.EqualValues(t, fixtures.UmbrellaOwnerRitaID, member.UserID)
+	assert.Equal(t, membership.RoleOwner, member.Role)
+	assert.Equal(t, membership.SourceCreator, member.Source)
 
 	entry, err := env.DB.AuditEntry.Query().
 		Where(auditentry.WorkspaceID(ws.ID), auditentry.Action(events.ActionWorkspaceCreate)).Only(ctx)
@@ -57,7 +56,6 @@ func TestAnUnverifiedUserCreatesNoWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	creator := env.DB.User.GetX(ctx, fixtures.FreshUnverifiedUserID)
-	before := env.DB.Workspace.Query().CountX(ctx)
 
 	ms := testhelper.Module[*memberships.Module](env)
 
@@ -67,7 +65,9 @@ func TestAnUnverifiedUserCreatesNoWorkspace(t *testing.T) {
 	})
 
 	require.ErrorIs(t, err, memberships.ErrCreatorUnverified)
-	assert.Equal(t, before, env.DB.Workspace.Query().CountX(ctx))
+	created, err := env.DB.Workspace.Query().Where(workspace.Name("Fresh")).Exist(ctx)
+	require.NoError(t, err)
+	assert.False(t, created)
 }
 
 // A Send cap outside the contract's bounds is refused by the Workspace's own rule

@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -22,6 +23,11 @@ func queuedCollected(t *testing.T, env *testhelper.TestEnv) []*events.CollectedE
 	return testhelper.Queued[*events.CollectedEvent](t, env)
 }
 
+// collectedSubjects are the subject ids of the collected Events, in the order they were published.
+func collectedSubjects(got []*events.CollectedEvent) []string {
+	return lo.Map(got, func(e *events.CollectedEvent, _ int) string { return e.SubjectID })
+}
+
 func TestRecordAttachesEventToExistingContactByAlias(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := newModule(env)
@@ -33,7 +39,8 @@ func TestRecordAttachesEventToExistingContactByAlias(t *testing.T) {
 	require.NoError(t, err)
 
 	got := queuedCollected(t, env)
-	require.Len(t, got, 2)
+	subjects := collectedSubjects(got)
+	require.Equal(t, []string{"s-1", "nobody"}, subjects)
 	assert.Equal(t, int64(fixtures.ContactAliceID), got[0].ContactID, "email alias resolves to the existing contact")
 	assert.Equal(t, int64(0), got[1].ContactID, "unknown identity stays anonymous")
 	assert.Equal(t, int64(fixtures.AcmeID), got[0].WorkspaceID)
@@ -49,7 +56,8 @@ func TestRecordCarriesPropertiesVerbatim(t *testing.T) {
 	}))
 
 	got := queuedCollected(t, env)
-	require.Len(t, got, 1)
+	subjects := collectedSubjects(got)
+	require.Equal(t, []string{"s"}, subjects)
 	assert.Equal(t, "A1", got[0].Properties["sku"])
 }
 

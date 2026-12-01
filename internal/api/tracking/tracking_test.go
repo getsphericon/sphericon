@@ -107,13 +107,12 @@ func TestConfirmEndpoint(t *testing.T) {
 
 	// A repeated POST is a complete no-op: still one row.
 	post(sitePath)
-	n, err := env.DB.Confirmation.Query().Where(confirmation.DestinationEQ(*c.Email)).Count(ctx)
-	require.NoError(t, err)
-	assert.Equal(t, 1, n, "repeated POST does not duplicate the confirmation")
+	again, err := env.DB.Confirmation.Query().Where(confirmation.DestinationEQ(*c.Email)).Only(ctx)
+	require.NoError(t, err, "repeated POST does not duplicate the confirmation")
+	assert.Equal(t, row.ID, again.ID, "repeated POST does not duplicate the confirmation")
 
-	// Exactly one marketing.confirmed event was published.
-	count := env.QueuedCount(t, systemevent.MarketingConfirmed, map[string]any{"email": *c.Email})
-	assert.Equal(t, 1, count, "one confirmation event, published once")
+	// Exactly one marketing.confirmed event was published: one confirmation event, published once.
+	env.QueuedOne(t, systemevent.MarketingConfirmed, map[string]any{"email": *c.Email})
 }
 
 // The deliberate "unsubscribe from everything" invalidates a confirmation (ADR
@@ -188,7 +187,8 @@ func TestTrackingEndpoints(t *testing.T) {
 
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	assert.NotNil(t, env.DB.OutboundMessage.GetX(ctx, fixtures.OutboundMessageTrackingSampleID).OpenedAt)
-	assert.Equal(t, 1, figures(t, env, b.ID).Opened)
+	afterOpen := figures(t, env, b.ID)
+	assert.Equal(t, 1, afterOpen.Opened)
 
 	// Click: records the click and 302-redirects to the destination.
 	clickLink, err := tr.ClickURL(env.Tracked(t, fixtures.OutboundMessageTrackingSampleID), "https://dest.test/x")
@@ -199,7 +199,8 @@ func TestTrackingEndpoints(t *testing.T) {
 	assert.Equal(t, "https://dest.test/x", resp.Header().Get("Location"))
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	assert.NotNil(t, env.DB.OutboundMessage.GetX(ctx, fixtures.OutboundMessageTrackingSampleID).ClickedAt)
-	assert.Equal(t, 1, figures(t, env, b.ID).Clicked)
+	afterClick := figures(t, env, b.ID)
+	assert.Equal(t, 1, afterClick.Clicked)
 
 	// Unsubscribe (ADR 0012 / RFC 8058): the broadcast footer link is a
 	// "broadcasts"-scoped token. GET is safe — it 303-redirects to the SPA confirm
@@ -225,20 +226,23 @@ func TestTrackingEndpoints(t *testing.T) {
 	assert.Equal(t, http.StatusSeeOther, resp.Code)
 	assert.True(t, strings.HasPrefix(resp.Header().Get("Location"), env.AppURL+"/unsubscribe?"))
 	assert.False(t, optedOut(), "GET records nothing")
-	assert.Equal(t, 0, figures(t, env, b.ID).Unsubscribed)
+	afterGet := figures(t, env, b.ID)
+	assert.Equal(t, 0, afterGet.Unsubscribed)
 
 	// POST performs the opt-out and queues attribution to the received message.
 	resp = post(uPath)
 	assert.Equal(t, http.StatusNoContent, resp.Code)
 	assert.True(t, optedOut(), "POST writes a broadcasts-scoped opt-out")
 	env.PerformEnqueuedJobs(t, jobs.BroadcastUnsubscribeEventArgs{})
-	assert.Equal(t, 1, figures(t, env, b.ID).Unsubscribed)
+	afterPost := figures(t, env, b.ID)
+	assert.Equal(t, 1, afterPost.Unsubscribed)
 	unsubscribedAt := env.DB.BroadcastRecipient.GetX(ctx, rec.ID).UnsubscribedAt
 	require.NotNil(t, unsubscribedAt, "the recipient records the unsubscribe")
 
 	// A repeated POST (mailbox retry / double click) must not double-count.
 	post(uPath)
-	assert.Equal(t, 1, figures(t, env, b.ID).Unsubscribed)
+	afterRepeat := figures(t, env, b.ID)
+	assert.Equal(t, 1, afterRepeat.Unsubscribed)
 	assert.True(t, unsubscribedAt.Equal(*env.DB.BroadcastRecipient.GetX(ctx, rec.ID).UnsubscribedAt), "set once")
 
 	// Each endpoint published an engagement event, which its consumers' jobs carry. Assert all
@@ -275,8 +279,8 @@ func TestUnsubscribeEventNamesTheEmailTheLinkWasIn(t *testing.T) {
 	require.Equal(t, http.StatusNoContent, w.Code)
 
 	unsubscribed := env.QueuedMessages(t, systemevent.EmailUnsubscribed)
-	require.Len(t, unsubscribed, 1)
-	assert.Equal(t, json.Number(strconv.Itoa(fixtures.OutboundMessageWelcomeID)), unsubscribed[0].Data["outboundMessageId"])
+	aboutMessages := lo.Map(unsubscribed, func(m testhelper.QueuedMessage, _ int) any { return m.Data["outboundMessageId"] })
+	assert.Equal(t, []any{json.Number(strconv.Itoa(fixtures.OutboundMessageWelcomeID))}, aboutMessages)
 }
 
 // Unsubscribing from an automation records the opt-out AND exits the in-flight

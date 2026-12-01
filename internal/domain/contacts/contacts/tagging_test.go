@@ -29,9 +29,6 @@ func TestApplyAutoCreatesOnFirstUseAndIsIdempotent(t *testing.T) {
 	m, c := testhelper.Module[*tags.Module](env), testhelper.Module[*contacts.Module](env)
 	ctx := t.Context()
 
-	before, err := env.DB.Tag.Query().Count(ctx)
-	require.NoError(t, err)
-
 	got, err := c.ApplyTag(ctx, acme, fixtures.ContactBobID, "  churn-risk ")
 	require.NoError(t, err)
 	assert.Equal(t, "churn-risk", got.Name, "names are trimmed")
@@ -40,9 +37,9 @@ func TestApplyAutoCreatesOnFirstUseAndIsIdempotent(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, got.ID, again.ID, "applying twice reuses the one Tag")
 
-	after, err := env.DB.Tag.Query().Count(ctx)
-	require.NoError(t, err)
-	assert.Equal(t, before+1, after)
+	created, err := env.DB.Tag.Query().Where(tag.WorkspaceID(fixtures.AcmeID), tag.Name("churn-risk")).Only(ctx)
+	require.NoError(t, err, "one Tag of the name is created")
+	assert.Equal(t, got.ID, created.ID)
 
 	has, err := m.ForContact(ctx, acme, fixtures.ContactBobID)
 	require.NoError(t, err)
@@ -68,9 +65,9 @@ func TestApplyRejectsBlankNameAndUnknownContact(t *testing.T) {
 	_, err = c.ApplyTag(ctx, globex, fixtures.ContactAliceID, "x")
 	require.ErrorIs(t, err, contacts.ErrNotFound)
 
-	n, err := env.DB.Tag.Query().Where(tag.Name("x")).Count(ctx)
+	made, err := env.DB.Tag.Query().Where(tag.Name("x")).IDs(ctx)
 	require.NoError(t, err)
-	assert.Zero(t, n, "a failed apply creates no Tag")
+	assert.Empty(t, made, "a failed apply creates no Tag")
 }
 
 func TestRemoveDetachesAndKeepsTheTag(t *testing.T) {

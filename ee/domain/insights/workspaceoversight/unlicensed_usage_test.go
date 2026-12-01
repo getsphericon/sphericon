@@ -6,18 +6,40 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ee/domain/insights/usages"
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/usage"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
+// usageRow is what a Usage row holds: its id, Workspace, period, metric and figure.
+type usageRow struct {
+	id, workspaceID int64
+	period          time.Time
+	metric          string
+	value           int64
+	computedAt      time.Time
+}
+
+// usageRows reads every Usage row, in id order.
+func usageRows(t *testing.T, h *harness) []usageRow {
+	t.Helper()
+	rows := h.env.DB.Usage.Query().Order(usage.ByID()).AllX(t.Context())
+	return lo.Map(rows, func(u *ent.Usage, _ int) usageRow {
+		return usageRow{id: u.ID, workspaceID: u.WorkspaceID, period: u.PeriodStart.UTC(), metric: u.Metric, value: u.Value, computedAt: u.ComputedAt.UTC()}
+	})
+}
+
 func TestWithoutALicenseSendingAndContactChangesWriteNoUsageRows(t *testing.T) {
 	h := newHarness(t, testhelper.WithoutLicense())
-	fixtureRows := h.env.DB.Usage.Query().CountX(t.Context())
+	fixtureRows := usageRows(t, h)
 	// test writes: the contacts-peak hook fires on this Contact write
 	require.NoError(t, h.env.DB.Scoped(fixtures.AcmeID).Contact().Create().SetSource(contact.SourceManual).SetEmail("new@example.com").Exec(t.Context()))
 	h.sendOnAPI(t, "unlicensed@example.com")
@@ -28,7 +50,8 @@ func TestWithoutALicenseSendingAndContactChangesWriteNoUsageRows(t *testing.T) {
 	require.NoError(t, m.Refresh(t.Context(), fixtures.AcmeID))
 
 	assert.Empty(t, due, "the job queues no refresh")
-	assert.Equal(t, fixtureRows, h.env.DB.Usage.Query().CountX(t.Context()), "no snapshot, counter or live row is written")
+	rows := usageRows(t, h)
+	assert.Equal(t, fixtureRows, rows, "no snapshot, counter or live row is written")
 }
 
 func TestWithoutALicenseTheServiceEndpointsAnswer404OnThePublicPort(t *testing.T) {
@@ -51,5 +74,8 @@ func TestSendOutcomesMatchWithAndWithoutALicenseUntilAHoldExists(t *testing.T) {
 
 	licensedMail := licensed.env.CustomerMail.Messages()
 	plainMail := plain.env.CustomerMail.Messages()
-	assert.Len(t, plainMail, len(licensedMail))
+	licensedTo := lo.Map(licensedMail, func(m messaging.EmailMessage, _ int) string { return m.To })
+	plainTo := lo.Map(plainMail, func(m messaging.EmailMessage, _ int) string { return m.To })
+	require.Equal(t, []string{"a@example.com"}, licensedTo)
+	assert.Equal(t, licensedTo, plainTo)
 }

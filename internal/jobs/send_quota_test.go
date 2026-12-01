@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -20,14 +21,16 @@ import (
 
 func TestRefreshSendQuotasWorkerFansOutOneJobPerSESIntegration(t *testing.T) {
 	e := newRiverEnv(t)
-	ses, err := e.DB.Integration.Query().Where(integration.ProviderEQ(providers.SES), integration.DiscardedAtIsNil()).Count(t.Context())
+	ses, err := e.DB.Integration.Query().Where(integration.ProviderEQ(providers.SES), integration.DiscardedAtIsNil()).IDs(t.Context())
 	require.NoError(t, err)
-	require.Positive(t, ses)
+	require.NotEmpty(t, ses)
 
 	require.NoError(t, jobs.NewRefreshSendQuotasWorker(e.DB, testhelper.Module[*integrations.Module](e.TestEnv)).Work(e.workCtx(), job(jobs.RefreshSendQuotasArgs{})))
 
+	refreshes := queuedArgs[integrations.RefreshQuotaArgs](t, e.TestEnv, "integration_quota_refresh")
+	refreshed := lo.Map(refreshes, func(args integrations.RefreshQuotaArgs, _ int) int64 { return args.IntegrationID })
+	assert.ElementsMatch(t, ses, refreshed, "SMTP Integrations report no quota and are not queued")
 	kinds := e.queued(t)
-	assert.Len(t, kinds, ses, "SMTP Integrations report no quota and are not queued")
 	for _, k := range kinds {
 		assert.Equal(t, "integration_quota_refresh", k)
 	}

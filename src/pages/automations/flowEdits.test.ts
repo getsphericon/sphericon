@@ -63,7 +63,9 @@ test('a Step inserted on an edge goes there, with a new id of its own', () => {
     stepId(12),
     last.id,
   ])
-  expect(new Set([between.id, first.id, last.id]).size).toBe(3)
+  expect(between.id).not.toBe(first.id)
+  expect(between.id).not.toBe(last.id)
+  expect(first.id).not.toBe(last.id)
 })
 
 test('a removed Step leaves the path, the others keeping their order', () => {

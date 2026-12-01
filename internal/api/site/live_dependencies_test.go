@@ -112,7 +112,8 @@ func TestSiteIntegrationArchiveNamedByALiveBroadcast(t *testing.T) {
 
 	_, err := meridian.Broadcast().UpdateOneID(fixtures.BroadcastMeridianNamedID).SetStatus(broadcast.StatusSent).SetSendingStartedAt(time.Now()).SetSentAt(time.Now()).Save(ctx)
 	require.NoError(t, err)
-	require.NoError(t, deleteIntegrationOf(t, c, fixtures.MeridianPublicID, fixtures.IntegrationMeridianNamedID))
+	deleteErr := deleteIntegrationOf(t, c, fixtures.MeridianPublicID, fixtures.IntegrationMeridianNamedID)
+	require.NoError(t, deleteErr)
 }
 
 // A Sending domain is used through the domain of a From address, not an id: a scheduled Broadcast
@@ -125,7 +126,8 @@ func TestSiteSendingDomainDeleteRefusedThroughAFromAddress(t *testing.T) {
 	refused := testhelper.SiteRefusal(t, deleteSendingDomainOf(t, c, fixtures.MeridianPublicID, fixtures.SendingDomainMeridianNewsID), http.StatusConflict)
 	assert.Equal(t, map[siteapi.UsedByKind][]string{siteapi.UsedByKindBroadcast: {fixtures.BroadcastMeridianFromNewsName}}, usedBy(refused))
 
-	require.NoError(t, deleteSendingDomainOf(t, c, fixtures.MeridianPublicID, fixtures.SendingDomainMeridianMailID))
+	deleteErr := deleteSendingDomainOf(t, c, fixtures.MeridianPublicID, fixtures.SendingDomainMeridianMailID)
+	require.NoError(t, deleteErr)
 }
 
 // A Broadcast with no From and an active Automation send from the default Integration's configured
@@ -225,5 +227,6 @@ func TestSiteIntegrationIsUsedByTheVersionAnUnfinishedEnrollmentStandsOn(t *test
 
 	require.NoError(t, meridian.AutomationRun().UpdateOneID(fixtures.AutomationRunMeridianEnrolledID).
 		SetStatus(automationrun.StatusCompleted).SetEndedAt(time.Now()).Exec(ctx))
-	require.NoError(t, deleteIntegrationOf(t, c, fixtures.MeridianPublicID, fixtures.IntegrationMeridianEnrolledID))
+	deleteErr := deleteIntegrationOf(t, c, fixtures.MeridianPublicID, fixtures.IntegrationMeridianEnrolledID)
+	require.NoError(t, deleteErr)
 }

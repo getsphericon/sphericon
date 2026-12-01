@@ -30,10 +30,14 @@ func TestPruneCapturedMessagesDeletesTheExpiredAndKeepsTheRest(t *testing.T) {
 
 	pruneCaptured(t, env, 7*24*time.Hour)
 
-	assert.False(t, capturedExists(t, env, fixtures.CapturedMessageUmbrellaExpiredOneID))
-	assert.False(t, capturedExists(t, env, fixtures.CapturedMessageUmbrellaExpiredTwoID))
-	assert.True(t, capturedExists(t, env, fixtures.CapturedMessageGlobexNewsletterID), "three days old, inside the window")
-	assert.True(t, capturedExists(t, env, fixtures.CapturedMessageAcmeArchivedInboxID), "six days old, inside the window")
+	expiredOne := capturedExists(t, env, fixtures.CapturedMessageUmbrellaExpiredOneID)
+	assert.False(t, expiredOne)
+	expiredTwo := capturedExists(t, env, fixtures.CapturedMessageUmbrellaExpiredTwoID)
+	assert.False(t, expiredTwo)
+	newsletter := capturedExists(t, env, fixtures.CapturedMessageGlobexNewsletterID)
+	assert.True(t, newsletter, "three days old, inside the window")
+	archivedInbox := capturedExists(t, env, fixtures.CapturedMessageAcmeArchivedInboxID)
+	assert.True(t, archivedInbox, "six days old, inside the window")
 }
 
 func TestPruneCapturedMessagesFollowsTheConfiguredWindow(t *testing.T) {
@@ -41,8 +45,10 @@ func TestPruneCapturedMessagesFollowsTheConfiguredWindow(t *testing.T) {
 
 	pruneCaptured(t, env, 2*24*time.Hour)
 
-	assert.False(t, capturedExists(t, env, fixtures.CapturedMessageGlobexNewsletterID))
-	assert.True(t, capturedExists(t, env, fixtures.CapturedMessageGlobexWelcomeID), "one day old")
+	newsletter := capturedExists(t, env, fixtures.CapturedMessageGlobexNewsletterID)
+	assert.False(t, newsletter)
+	welcome := capturedExists(t, env, fixtures.CapturedMessageGlobexWelcomeID)
+	assert.True(t, welcome, "one day old")
 }
 
 func TestPruneCapturedMessagesDisabledByZeroRetention(t *testing.T) {
@@ -50,5 +56,6 @@ func TestPruneCapturedMessagesDisabledByZeroRetention(t *testing.T) {
 
 	pruneCaptured(t, env, 0)
 
-	assert.True(t, capturedExists(t, env, fixtures.CapturedMessageUmbrellaExpiredOneID))
+	expired := capturedExists(t, env, fixtures.CapturedMessageUmbrellaExpiredOneID)
+	assert.True(t, expired)
 }

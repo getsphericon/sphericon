@@ -30,7 +30,8 @@ func TestAnAutomationEmailRendersTheTriggeringEventsProperties(t *testing.T) {
 	fs := &fakeSender{}
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))
 
-	require.Len(t, fs.sent, 2)
+	subjects := subjectsOf(fs)
+	require.Equal(t, []string{"Your payment did not go through", "Last reminder"}, subjects)
 	assert.Contains(t, fs.sent[0].Text, `Your payment of €49 for <b>Pro</b> "annual" did not go through. Please update your card.`)
 	assert.NotContains(t, fs.sent[0].HTML, "<b>Pro</b>", "the value is escaped, not markup")
 }
@@ -47,6 +48,7 @@ func TestAnAutomationEmailOfAnEnrollmentNoEventBeganRendersTheEventEmpty(t *test
 	fs := &fakeSender{}
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))
 
-	require.Len(t, fs.sent, 2)
+	subjects := subjectsOf(fs)
+	require.Equal(t, []string{"Your payment did not go through", "Last reminder"}, subjects)
 	assert.Contains(t, fs.sent[0].Text, "Your payment of for did not go through. Please update your card.", "the text part collapses the spaces")
 }

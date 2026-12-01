@@ -39,10 +39,12 @@ func TestMCPToolCarriesThePlacesConditionInDefs(t *testing.T) {
 		assert.Equal(t, "#/$defs/"+place+"Input", mapping["group"], "%s: the group refers back to its own place", tool)
 		assert.Empty(t, unresolved, tool)
 	}
-	assert.NotContains(t, listedDefs(t, tools["segments_create"]), "RulePropertyLeafInput", "a Segment's tree holds no property test")
-	assert.Contains(t, listedDefs(t, tools["rules_create"]), "RulePropertyLeafInput")
-	assert.Contains(t, listedDefs(t, tools["segments_create"]), "EngagementTrackingLeafInput", "a Segment tests the tracking consent")
-	assert.Contains(t, listedDefs(t, tools["rules_create"]), "EngagementTrackingLeafInput", "a Rule tests the tracking consent")
+	segmentDefs := listedDefs(t, tools["segments_create"])
+	assert.NotContains(t, segmentDefs, "RulePropertyLeafInput", "a Segment's tree holds no property test")
+	ruleDefs := listedDefs(t, tools["rules_create"])
+	assert.Contains(t, ruleDefs, "RulePropertyLeafInput")
+	assert.Contains(t, segmentDefs, "EngagementTrackingLeafInput", "a Segment tests the tracking consent")
+	assert.Contains(t, ruleDefs, "EngagementTrackingLeafInput", "a Rule tests the tracking consent")
 }
 
 // A Condition an agent sends that its place does not admit is refused, naming the offending
@@ -61,7 +63,7 @@ func TestMCPRefusesAConditionLeafByItsPath(t *testing.T) {
 	res := call(t, s, "segments_create", map[string]any{"name": "Misplaced", "condition": condition})
 
 	assert.True(t, res.IsError)
-	assert.Contains(t, text(t, res), "condition.entries.1.entries.0.test.operator")
+	assert.Contains(t, res.Text, "condition.entries.1.entries.0.test.operator")
 }
 
 // refOf is the ref a property's schema names: its own, or the one of its allOf, which a property
@@ -141,20 +143,20 @@ func TestMCPWritesTheTriggerAsAnEventMatcher(t *testing.T) {
 	]}}`), &misplaced))
 
 	created := call(t, s, "automations_create", map[string]any{"name": "Paid orders", "trigger": matcher})
-	require.False(t, created.IsError, text(t, created))
+	require.False(t, created.IsError, created.Text)
 	var made struct {
 		ID    string `json:"id"`
 		Draft struct {
 			Trigger json.RawMessage `json:"trigger"`
 		} `json:"draft"`
 	}
-	require.NoError(t, json.Unmarshal([]byte(text(t, created)), &made))
+	require.NoError(t, json.Unmarshal([]byte(created.Text), &made))
 	refused := call(t, s, "automations_create", map[string]any{"name": "Misplaced", "trigger": misplaced})
 
 	readBack := strings.TrimSuffix(trigger, "}") + `,"entryPolicy":"once","cooldown":3600}`
 	assert.JSONEq(t, readBack, string(made.Draft.Trigger))
 	assert.True(t, refused.IsError)
-	assert.Contains(t, text(t, refused), "trigger.filter.entries.0")
+	assert.Contains(t, refused.Text, "trigger.filter.entries.0")
 }
 
 // An agent writes exit and goal events as Event matchers and reads them back as it wrote them; a
@@ -176,18 +178,18 @@ func TestMCPWritesExitAndGoalEventsAsEventMatchers(t *testing.T) {
 	trigger := map[string]any{"kind": "event", "action": "order.placed"}
 
 	created := call(t, s, "automations_create", map[string]any{"name": "Orders", "trigger": trigger, "exitEvents": exitList, "goalEvent": goalMatcher})
-	require.False(t, created.IsError, text(t, created))
+	require.False(t, created.IsError, created.Text)
 	var made struct {
 		Draft struct {
 			ExitEvents json.RawMessage `json:"exitEvents"`
 			GoalEvent  json.RawMessage `json:"goalEvent"`
 		} `json:"draft"`
 	}
-	require.NoError(t, json.Unmarshal([]byte(text(t, created)), &made))
+	require.NoError(t, json.Unmarshal([]byte(created.Text), &made))
 	refused := call(t, s, "automations_create", map[string]any{"name": "Misplaced", "trigger": trigger, "goalEvent": misplaced})
 
 	assert.JSONEq(t, exits, string(made.Draft.ExitEvents))
 	assert.JSONEq(t, goal, string(made.Draft.GoalEvent))
 	assert.True(t, refused.IsError)
-	assert.Contains(t, text(t, refused), "goalEvent.filter.entries.0")
+	assert.Contains(t, refused.Text, "goalEvent.filter.entries.0")
 }

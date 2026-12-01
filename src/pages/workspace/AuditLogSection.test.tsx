@@ -12,6 +12,7 @@ import {
 import type { AuditEntryResource } from '../../generated/site/types.gen.ts'
 import { testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
+import { requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
 import type { AuditFilter } from '../../utils/auditFilter.ts'
@@ -453,11 +454,11 @@ test.each([402, 403])('renders nothing when the API answers %i', async (status) 
 })
 
 test('exports the log as CSV through the generated client', async () => {
-  let exported = 0
+  const exportRequests: string[] = []
   worker.use(
     handleSiteAuditList({ body: { nextCursor: null, items: [entry()] } }),
-    handleSiteAuditExport(() => {
-      exported += 1
+    handleSiteAuditExport(({ request }) => {
+      exportRequests.push(requestTarget(request))
       return new HttpResponse('id,action\n2,membership.update\n', {
         headers: { 'content-type': 'text/csv' },
       })
@@ -473,7 +474,9 @@ test('exports the log as CSV through the generated client', async () => {
 
   await screen.getByRole('button', { name: 'Actions', exact: true }).click()
   await screen.getByRole('menuitem', { name: 'Export CSV' }).click()
-  await expect.poll(() => exported).toBe(1)
+  await expect
+    .poll(() => exportRequests)
+    .toEqual([`GET /site/workspaces/${WORKSPACE_ID}/audit-entries/export`])
 })
 
 test('shows the retention window and saves a new one', async () => {
@@ -554,11 +557,11 @@ test('a failed retention save is reported', async () => {
 })
 
 test('the retention control is not offered without its license', async () => {
-  let retentionAnswered = 0
+  const retentionRequests: string[] = []
   worker.use(
     handleSiteAuditList({ body: { nextCursor: null, items: [entry()] } }),
-    handleSiteAuditGetRetention(() => {
-      retentionAnswered++
+    handleSiteAuditGetRetention(({ request }) => {
+      retentionRequests.push(requestTarget(request))
       return problem(402, { detail: 'no' })
     }),
   )
@@ -571,7 +574,9 @@ test('the retention control is not offered without its license', async () => {
   )
 
   await expect.element(screen.getByRole('combobox', { name: 'Action' })).toBeInTheDocument()
-  await expect.poll(() => retentionAnswered).toBeGreaterThan(0)
+  await expect
+    .poll(() => retentionRequests)
+    .toEqual([`GET /site/workspaces/${WORKSPACE_ID}/audit-entries/retention`])
   await expect
     .element(screen.getByRole('button', { name: 'Change retention' }))
     .not.toBeInTheDocument()

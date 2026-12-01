@@ -35,7 +35,8 @@ func TestAnInvitationForAVerifiedUserNeedsTheirSession(t *testing.T) {
 
 	err := acceptInvitation(t, env.SiteAnonymous(t), token, &siteapi.SiteAcceptInvitationInput{})
 	testhelper.SiteRefusal(t, err, http.StatusUnauthorized)
-	assert.False(t, isMemberOfAcme(t, env, fixtures.OutsiderOscarEmail))
+	oscarMember := isMemberOfAcme(t, env, fixtures.OutsiderOscarEmail)
+	assert.False(t, oscarMember)
 }
 
 func TestAnInvitationForAVerifiedUserRefusesAnotherUsersSession(t *testing.T) {
@@ -44,8 +45,10 @@ func TestAnInvitationForAVerifiedUserRefusesAnotherUsersSession(t *testing.T) {
 
 	err := acceptInvitation(t, env.SiteActor(t, fixtures.OwnerJaneEmail), token, &siteapi.SiteAcceptInvitationInput{})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	assert.False(t, isMemberOfAcme(t, env, fixtures.OutsiderOscarEmail))
-	assert.False(t, isMemberOfAcme(t, env, fixtures.OwnerJaneEmail))
+	oscarMember := isMemberOfAcme(t, env, fixtures.OutsiderOscarEmail)
+	assert.False(t, oscarMember)
+	janeMember := isMemberOfAcme(t, env, fixtures.OwnerJaneEmail)
+	assert.False(t, janeMember)
 }
 
 func TestAnInvitationForAVerifiedUserAcceptsTheirSessionAndReadsNoPassword(t *testing.T) {
@@ -58,7 +61,8 @@ func TestAnInvitationForAVerifiedUserAcceptsTheirSessionAndReadsNoPassword(t *te
 		Name: siteapi.NewOptUserName("Hijacker"), Password: siteapi.NewOptString("another-password-1"),
 	})
 	require.NoError(t, err)
-	assert.True(t, isMemberOfAcme(t, env, fixtures.OutsiderOscarEmail))
+	oscarMember := isMemberOfAcme(t, env, fixtures.OutsiderOscarEmail)
+	assert.True(t, oscarMember)
 
 	after, err := env.DB.User.Query().Where(user.Email(fixtures.OutsiderOscarEmail)).Only(t.Context())
 	require.NoError(t, err)
@@ -75,7 +79,8 @@ func TestAnInvitationForAnUnverifiedAddressNeedsNoSession(t *testing.T) {
 		Name: siteapi.NewOptUserName("Victim"), Password: siteapi.NewOptString("victim-password-1"),
 	})
 	require.NoError(t, err)
-	assert.True(t, isMemberOfAcme(t, env, fixtures.FreshUnverifiedUserEmail))
+	member := isMemberOfAcme(t, env, fixtures.FreshUnverifiedUserEmail)
+	assert.True(t, member)
 }
 
 func TestAStaleSessionDoesNotBlockAnInvitationForAnUnverifiedAddress(t *testing.T) {

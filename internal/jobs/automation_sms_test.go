@@ -81,9 +81,9 @@ func TestAnSMSStepSendsTheRenderedTextToTheConfirmedPhone(t *testing.T) {
 	runSteps(t, env)
 
 	sent := env.Twilio.Messages()
-	require.Len(t, sent, 1)
+	textedTo := recipientsOf(sent)
+	require.Equal(t, []string{fixtures.ContactTexterConfirmedPhone}, textedTo)
 	assert.Equal(t, account.Account.SID, sent[0].Account)
-	assert.Equal(t, fixtures.ContactTexterConfirmedPhone, sent[0].To)
 	assert.Equal(t, testhelper.TwilioNumber, sent[0].From)
 	assert.Equal(t, "Hi Tessa & co, your cart <is> waiting", sent[0].Body, "plain text: nothing is escaped")
 	assert.Equal(t, account.Integration.HookUrl, sent[0].StatusCallback, "every send asks for its delivery reports at the hook")
@@ -94,11 +94,10 @@ func TestAnSMSStepSendsTheRenderedTextToTheConfirmedPhone(t *testing.T) {
 	assert.Equal(t, channels.SMS, msg.Channel)
 	assert.Equal(t, fixtures.ContactTexterConfirmedPhone, msg.Destination)
 	assert.Equal(t, sent[0].SID, lo.FromPtr(msg.ProviderMessageID), "Twilio's SID is the provider reference")
-	smsSent := env.QueuedCount(t, systemevent.SmsSent, map[string]any{
+	env.QueuedOne(t, systemevent.SmsSent, map[string]any{
 		"contactId": fixtures.ContactTexterConfirmedID, "automationId": automationID, "destination": fixtures.ContactTexterConfirmedPhone,
 		"integrationId": account.Integration.ID, "outboundMessageId": msg.ID,
 	})
-	assert.Equal(t, 1, smsSent)
 }
 
 func TestAnSMSStepThroughAMessagingServiceSendsFromTheService(t *testing.T) {
@@ -118,7 +117,8 @@ func TestAnSMSStepThroughAMessagingServiceSendsFromTheService(t *testing.T) {
 	runSteps(t, env)
 
 	sent := env.Twilio.Messages()
-	require.Len(t, sent, 1)
+	textedTo := recipientsOf(sent)
+	require.Equal(t, []string{fixtures.ContactTexterPhone}, textedTo)
 	assert.Equal(t, service, sent[0].MessagingServiceSID)
 	assert.Empty(t, sent[0].From)
 	assert.Equal(t, row.HookUrl, sent[0].StatusCallback)
@@ -153,8 +153,8 @@ func TestAnSMSStepSkipsAContactItCannotTextAndMovesOn(t *testing.T) {
 			assert.Equal(t, outboundmessage.StatusSkipped, skipped.Status)
 			assert.Equal(t, channels.SMS, skipped.Channel)
 			assert.Equal(t, tc.reason, lo.FromPtr(skipped.SkippedReason))
-			smsSent := env.QueuedCount(t, systemevent.SmsSent, nil)
-			assert.Zero(t, smsSent)
+			smsSent := env.QueuedMatching(t, systemevent.SmsSent, nil)
+			assert.Empty(t, smsSent)
 		})
 	}
 }
@@ -176,7 +176,8 @@ func TestAMixedSequenceSendsTheEmailsAndRecordsTheSMSSkipForAContactWithNoPhone(
 	assert.Equal(t, automationrun.StatusCompleted, run.Status)
 	skipped := env.DB.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID), outboundmessage.StatusEQ(outboundmessage.StatusSkipped)).OnlyX(t.Context())
 	assert.Equal(t, skipreason.NoDestination, lo.FromPtr(skipped.SkippedReason))
-	assert.Equal(t, env.StepIDAt(t, runID, 1), lo.FromPtr(skipped.AutomationStepID))
+	smsStep := env.StepIDAt(t, runID, 1)
+	assert.Equal(t, smsStep, lo.FromPtr(skipped.AutomationStepID))
 }
 
 // The unsubscribe link of a text is the number's Channel-wide opt-out (ADR 0077): a person who
@@ -188,11 +189,13 @@ func TestTheSMSUnsubscribeLinkOptsTheNumberOutOfEverySMS(t *testing.T) {
 	queueStep(t, env, fixtures.AutomationRunJobsSMSStopLinkConfirmedID)
 	runSteps(t, env)
 	sent := env.Twilio.Messages()
-	require.Len(t, sent, 1)
-	link := regexp.MustCompile(`/e/u/(\S+)$`).FindStringSubmatch(sent[0].Body)
-	require.Len(t, link, 2, "the text carries the unsubscribe link, appended to nothing")
+	textedTo := recipientsOf(sent)
+	require.Equal(t, []string{fixtures.ContactTexterConfirmedPhone}, textedTo)
+	stopLink := regexp.MustCompile(`^Stop: \S+/e/u/(\S+)$`)
+	require.Regexp(t, stopLink, sent[0].Body, "the text carries the unsubscribe link, appended to nothing")
+	token := stopLink.FindStringSubmatch(sent[0].Body)[1]
 
-	err := env.SiteAnonymous(t).SitePublicUnsubscribesPerform(ctx, siteapi.SitePublicUnsubscribesPerformParams{Token: link[1]})
+	err := env.SiteAnonymous(t).SitePublicUnsubscribesPerform(ctx, siteapi.SitePublicUnsubscribesPerformParams{Token: token})
 
 	require.NoError(t, err)
 	// The number's opt-out of SMS Broadcasts (UnsubscribeTexterConfirmedBroadcasts) stays beside it.
@@ -207,15 +210,17 @@ func TestTheSMSUnsubscribeLinkOptsTheNumberOutOfEverySMS(t *testing.T) {
 	// link itself does not name: an SMS link is for everything.
 	run := env.DB.AutomationRun.GetX(ctx, fixtures.AutomationRunJobsSMSStopLinkConfirmedID)
 	unsubscribed := env.QueuedMessages(t, systemevent.SmsUnsubscribed)
-	require.Len(t, unsubscribed, 1)
+	unsubscribedContacts := lo.Map(unsubscribed, func(m testhelper.QueuedMessage, _ int) string { return fmt.Sprint(m.Data["contactId"]) })
+	require.Equal(t, []string{strconv.Itoa(fixtures.ContactTexterConfirmedID)}, unsubscribedContacts)
 	data := unsubscribed[0].Data
-	assert.Equal(t, strconv.Itoa(fixtures.ContactTexterConfirmedID), fmt.Sprint(data["contactId"]))
 	assert.Equal(t, fixtures.ContactTexterConfirmedPhone, data["phone"])
 	assert.Equal(t, events.UnsubscribedByLink, data["via"])
 	assert.Equal(t, strconv.FormatInt(run.AutomationID, 10), fmt.Sprint(data["automationId"]))
 	assert.NotContains(t, data, "broadcastId")
-	attributions := env.JobsOf(t, jobs.BroadcastUnsubscribeEventArgs{}.Kind())
-	assert.Len(t, attributions, 1, "the public Event is no second attribution fact")
+	text := env.DB.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(fixtures.AutomationRunJobsSMSStopLinkConfirmedID)).OnlyX(ctx)
+	attributions := queuedArgs[jobs.BroadcastUnsubscribeEventArgs](t, env, jobs.BroadcastUnsubscribeEventArgs{}.Kind())
+	attributed := lo.Map(attributions, func(args jobs.BroadcastUnsubscribeEventArgs, _ int) int64 { return args.MessageID })
+	assert.Equal(t, []int64{text.ID}, attributed, "the public Event is no second attribution fact")
 }
 
 // Opening a text's unsubscribe link lands on the confirmation page told the link is a text's, so
@@ -226,7 +231,8 @@ func TestTheSMSUnsubscribeLinkTellsThePageItIsAText(t *testing.T) {
 	queueStep(t, env, fixtures.AutomationRunJobsSMSStopLinkConfirmedID)
 	runSteps(t, env)
 	sent := env.Twilio.Messages()
-	require.Len(t, sent, 1)
+	textedTo := recipientsOf(sent)
+	require.Equal(t, []string{fixtures.ContactTexterConfirmedPhone}, textedTo)
 	link := regexp.MustCompile(`/e/u/\S+$`).FindString(sent[0].Body)
 	require.NotEmpty(t, link)
 
@@ -248,9 +254,10 @@ func TestASTOPBetweenTwoTextsOfAnEnrollmentSkipsTheSecond(t *testing.T) {
 	runID := int64(fixtures.AutomationRunJobsSMSFirstSecondConfirmedID)
 	queueStep(t, env, runID)
 	stepper := stepperAt(env, env.OutboundModule(), passingClock())
-	require.True(t, env.RunNextStep(t, stepper))
-	first := env.Twilio.Messages()
-	require.Len(t, first, 1)
+	stepped := env.RunNextStep(t, stepper)
+	require.True(t, stepped)
+	first := textBodies(env.Twilio.Messages())
+	require.Equal(t, []string{"First"}, first)
 
 	stopped := env.PostTwilioCallback(t, account.Integration.HookUrl, account.Account.AuthToken, url.Values{
 		"MessageSid": {"SM0201"}, "AccountSid": {account.Account.SID}, "From": {fixtures.ContactTexterConfirmedPhone},
@@ -259,12 +266,12 @@ func TestASTOPBetweenTwoTextsOfAnEnrollmentSkipsTheSecond(t *testing.T) {
 	require.Equal(t, http.StatusOK, stopped.Code, stopped.Body.String())
 	env.RunQueuedSteps(t, stepper)
 
-	sent := env.Twilio.Messages()
-	require.Len(t, sent, 1, "only the text before the STOP went out")
-	assert.Equal(t, "First", sent[0].Body)
+	sent := textBodies(env.Twilio.Messages())
+	assert.Equal(t, []string{"First"}, sent, "only the text before the STOP went out")
 	run := env.DB.AutomationRun.GetX(ctx, runID)
 	assert.Equal(t, automationrun.StatusCompleted, run.Status)
 	second := env.DB.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID), outboundmessage.StatusEQ(outboundmessage.StatusSkipped)).OnlyX(ctx)
-	assert.Equal(t, env.StepIDAt(t, runID, 1), lo.FromPtr(second.AutomationStepID))
+	secondStep := env.StepIDAt(t, runID, 1)
+	assert.Equal(t, secondStep, lo.FromPtr(second.AutomationStepID))
 	assert.Equal(t, skipreason.UnsubscribedEverything, lo.FromPtr(second.SkippedReason))
 }

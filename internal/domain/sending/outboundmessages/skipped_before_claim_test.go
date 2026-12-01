@@ -127,8 +127,8 @@ func TestTwoSendsRacingToASkippedDecisionLeaveOneRow(t *testing.T) {
 			require.NoError(t, won.err)
 			assert.Equal(t, []any{outboundmessages.Skipped, tc.reason}, []any{won.res.Outcome, won.res.SkippedReason})
 			assert.Equal(t, []any{outboundmessages.Skipped, tc.reason, won.res.MessageID}, []any{first.Outcome, first.SkippedReason, first.MessageID})
-			n := env.DB.OutboundMessage.Query().Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.IdempotencyKey(req.Key)).CountX(t.Context())
-			assert.Equal(t, 1, n)
+			rows := env.DB.OutboundMessage.Query().Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.IdempotencyKey(req.Key)).IDsX(t.Context())
+			assert.Equal(t, []int64{first.MessageID}, rows)
 		})
 	}
 }
@@ -171,8 +171,8 @@ func TestASkippedDecisionOfAStoppedSourceWritesNoRow(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.Equal(t, outboundmessages.Withdrawn, res.Outcome)
-	n := env.DB.OutboundMessage.Query().Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.IdempotencyKey(req.Key)).CountX(t.Context())
-	assert.Zero(t, n)
+	rows := env.DB.OutboundMessage.Query().Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.IdempotencyKey(req.Key)).IDsX(t.Context())
+	assert.Empty(t, rows)
 }
 
 // A send Skipped before the claim keeps, like any decided message, since when and why it waited at

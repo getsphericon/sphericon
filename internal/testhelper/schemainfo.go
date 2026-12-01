@@ -12,15 +12,22 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 )
 
-// ColumnsOf counts how many of the named columns the table has.
-func ColumnsOf(t *testing.T, sqlDB *sql.DB, table string, columns ...string) int {
+// ColumnsOf is the names of the table's columns, in their order in the table.
+func ColumnsOf(t *testing.T, sqlDB *sql.DB, table string) []string {
 	t.Helper()
-	var n int
 	// raw sql: reads information_schema, which is not an ent entity.
-	require.NoError(t, sqlDB.QueryRowContext(t.Context(),
-		`SELECT count(*) FROM information_schema.columns WHERE table_name = $1 AND column_name::text = ANY($2::text[])`,
-		table, columns).Scan(&n))
-	return n
+	rows, err := sqlDB.QueryContext(t.Context(),
+		`SELECT column_name FROM information_schema.columns WHERE table_name = $1 ORDER BY ordinal_position`, table)
+	require.NoError(t, err)
+	defer func() { _ = rows.Close() }()
+	var names []string
+	for rows.Next() {
+		var name string
+		require.NoError(t, rows.Scan(&name))
+		names = append(names, name)
+	}
+	require.NoError(t, rows.Err())
+	return names
 }
 
 // ConstraintTables maps each declared foreign key and each unique index of the public schema that is no primary key, and holds no

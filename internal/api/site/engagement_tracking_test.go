@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -43,19 +44,19 @@ func TestAMemberRecordsARefusalOfTrackingOnTheContactCard(t *testing.T) {
 	after, err := member.SiteEngagementTrackingGet(ctx, trackingParams(fixtures.ContactAliceID))
 	require.NoError(t, err)
 
-	require.Len(t, before.Destinations, 1)
-	assert.Equal(t, fixtures.ContactAliceEmail, before.Destinations[0].Destination)
+	beforeDestinations := consentDestinations(before.Destinations)
+	require.Equal(t, []string{fixtures.ContactAliceEmail}, beforeDestinations)
 	assert.Equal(t, siteapi.EngagementTrackingReadingDefault, before.Destinations[0].State)
 	assert.Equal(t, siteapi.EngagementTrackingDecisionTrack, before.Destinations[0].Effective, "the default tracks")
 	assert.Equal(t, siteapi.EngagementTrackingOutcomeApplied, recorded.Outcome)
-	require.Len(t, after.Destinations, 1)
+	afterDestinations := consentDestinations(after.Destinations)
+	require.Equal(t, []string{fixtures.ContactAliceEmail}, afterDestinations)
 	assert.Equal(t, siteapi.EngagementTrackingReadingDenied, after.Destinations[0].State)
 	assert.Equal(t, siteapi.EngagementTrackingProvenanceManual, after.Destinations[0].Provenance.Value)
 	assert.Equal(t, siteapi.EngagementTrackingDecisionDontTrack, after.Destinations[0].Effective)
-	denied := env.QueuedCount(t, systemevent.EmailEngagementTrackingDenied, map[string]any{
+	env.QueuedOne(t, systemevent.EmailEngagementTrackingDenied, map[string]any{
 		"destination": fixtures.ContactAliceEmail, "contactId": fixtures.ContactAliceID, "provenance": "manual",
 	})
-	assert.Equal(t, 1, denied)
 }
 
 // A member's grant applies where nothing stands; over a standing refusal it is a conflict, since
@@ -78,7 +79,8 @@ func TestAMembersGrantAppliesWhereNothingStandsAndIsAConflictOverARefusal(t *tes
 	assert.Equal(t, siteapi.EngagementTrackingDecisionTrack, granted.Consent.Effective)
 	refused := testhelper.SiteRefusal(t, regrant, http.StatusConflict)
 	assert.Contains(t, refused.Detail.Value, "only the person can lift a refusal")
-	require.Len(t, read.Destinations, 1)
+	readDestinations := consentDestinations(read.Destinations)
+	require.Equal(t, []string{fixtures.ContactAliceEmail}, readDestinations)
 	assert.Equal(t, siteapi.EngagementTrackingReadingDenied, read.Destinations[0].State)
 }
 
@@ -98,8 +100,14 @@ func TestTrackingConsentOnTheCardIsTheContactsOwnAndNotFoundInAnotherWorkspace(t
 	testhelper.SiteRefusal(t, notHers, http.StatusUnprocessableEntity)
 	testhelper.SiteRefusal(t, foreignRead, http.StatusNotFound)
 	testhelper.SiteRefusal(t, foreignWrite, http.StatusNotFound)
-	require.Len(t, bob.Destinations, 1)
+	bobDestinations := consentDestinations(bob.Destinations)
+	require.Equal(t, []string{fixtures.ContactBobEmail}, bobDestinations)
 	assert.Equal(t, siteapi.EngagementTrackingReadingDefault, bob.Destinations[0].State, "Bob's address was not touched")
+}
+
+// consentDestinations is the Destination of each consent the card lists, in its order.
+func consentDestinations(consents []siteapi.EngagementTrackingConsent) []string {
+	return lo.Map(consents, func(c siteapi.EngagementTrackingConsent, _ int) string { return c.Destination })
 }
 
 // destinationsOnCard is the Channel and Destination of each consent the card lists for a Contact.
@@ -143,8 +151,7 @@ func TestTheCardListsThePhoneAndEachChatAndRecordsTheirConsent(t *testing.T) {
 	assert.Equal(t, siteapi.EngagementTrackingProvenanceManual, refused.Consent.Provenance.Value)
 	testhelper.SiteRefusal(t, regrant, http.StatusConflict)
 	testhelper.SiteRefusal(t, notHis, http.StatusUnprocessableEntity)
-	denied := env.QueuedCount(t, systemevent.TelegramEngagementTrackingDenied, map[string]any{
+	env.QueuedOne(t, systemevent.TelegramEngagementTrackingDenied, map[string]any{
 		"destination": fixtures.BindingLiamDestination, "contactId": fixtures.ContactLiamID, "provenance": "manual",
 	})
-	assert.Equal(t, 1, denied)
 }

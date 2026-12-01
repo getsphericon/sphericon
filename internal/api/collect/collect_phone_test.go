@@ -33,9 +33,9 @@ func TestCollectIdentifyWithALocalPhoneResolvesTheContactStoredInE164(t *testing
 		Traits:    collectapi.NewOptNilJsonObject(collectapi.JsonObject{"country": jx.Raw(`"US"`)}),
 	})
 
-	n, err := env.DB.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.PhoneContains("5550810")).Count(ctx)
+	withNumber, err := env.DB.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.PhoneContains("5550810")).IDs(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, 1, n, "one number in two formats is one Contact")
+	assert.Equal(t, []int64{fixtures.ContactTexterID}, withNumber, "one number in two formats is one Contact")
 	v, err := env.DB.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID("dev-phone-2")).Only(ctx)
 	require.NoError(t, err)
 	require.NotNil(t, v.ContactID)
@@ -73,7 +73,7 @@ func TestCollectIdentifyRefusesALocalPhoneWithoutACountry(t *testing.T) {
 	})
 	testhelper.CollectRefusal(t, err, http.StatusUnprocessableEntity)
 
-	n, err := env.DB.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.PhoneContains("5550107")).Count(ctx)
+	withNumber, err := env.DB.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.PhoneContains("5550107")).IDs(ctx)
 	require.NoError(t, err)
-	assert.Zero(t, n)
+	assert.Empty(t, withNumber)
 }

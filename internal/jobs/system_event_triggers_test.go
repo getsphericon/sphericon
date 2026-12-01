@@ -40,11 +40,18 @@ func queuedArgs[T any](t *testing.T, env *testhelper.TestEnv, kind string) []T {
 	return out
 }
 
+// triggerContacts are the Contacts the trigger evaluations are of, in their queued order.
+func triggerContacts(triggers []jobs.EvaluateTriggerArgs) []int64 {
+	return lo.Map(triggers, func(args jobs.EvaluateTriggerArgs, _ int) int64 { return args.ContactID })
+}
+
 // onlyEnvelope is the one envelope of the name the test published.
 func onlyEnvelope(t *testing.T, env *testhelper.TestEnv, name string) events.Envelope {
 	t.Helper()
 	envelopes := env.QueuedEnvelopes(t, name)
-	require.Len(t, envelopes, 1)
+	require.NotEmptyf(t, envelopes, "a %s is queued", name)
+	ids := lo.Map(envelopes, func(envelope events.Envelope, _ int) string { return envelope.ID })
+	require.Equalf(t, []string{envelopes[0].ID}, ids, "only one %s is queued", name)
 	return envelopes[0]
 }
 
@@ -59,7 +66,8 @@ func TestAnAutomationTriggeredByATagEnrollsTheTaggedContact(t *testing.T) {
 	require.NoError(t, err)
 	onlyEnvelope(t, env, systemevent.ContactTagged)
 	triggers := triggersOn(t, env, systemevent.ContactTagged)
-	require.Len(t, triggers, 1)
+	triggered := triggerContacts(triggers)
+	require.Equal(t, []int64{fixtures.ContactLiamID}, triggered)
 	require.NoError(t, jobs.NewEvaluateTriggerWorker(env.DB, testhelper.Module[*automations.StepExecution](env)).Work(ctx, job(triggers[0])))
 
 	run, err := env.DB.AutomationRun.Query().
@@ -83,14 +91,16 @@ func TestARuleTriggeredByACompletedEnrollmentFiresAndItsTagFiresNoRule(t *testin
 	onlyEnvelope(t, env, systemevent.AutomationCompleted)
 	evaluations := lo.Filter(queuedArgs[jobs.EvaluateRulesArgs](t, env, jobkind.RuleEvaluate.Kind),
 		func(args jobs.EvaluateRulesArgs, _ int) bool { return args.Action == systemevent.AutomationCompleted })
-	require.Len(t, evaluations, 1)
+	evaluated := lo.Map(evaluations, func(args jobs.EvaluateRulesArgs, _ int) int64 { return args.ContactID })
+	require.Equal(t, []int64{fixtures.ContactAliceID}, evaluated)
 	m := testhelper.Module[*rules.Module](env)
 	fired, err := m.Evaluate(ctx, acme, rules.Event{
 		ContactID: evaluations[0].ContactID, Action: evaluations[0].Action, SourceID: evaluations[0].SourceID,
 		RecordedAt: evaluations[0].RecordedAt, Properties: evaluations[0].Properties,
 	})
 	require.NoError(t, err)
-	require.Len(t, fired, 1)
+	firedRules := lo.Map(fired, func(id int64, _ int) int64 { return env.DB.RuleFiring.GetX(ctx, id).RuleID })
+	require.Equal(t, []int64{fixtures.RuleEnrollmentCompletedID}, firedRules)
 	require.NoError(t, m.RunActions(ctx, acme, fired[0], ruleRunners(env)))
 	tagged := onlyEnvelope(t, env, systemevent.ContactTagged)
 	taggedEvaluations := lo.Filter(queuedArgs[jobs.EvaluateRulesArgs](t, env, jobkind.RuleEvaluate.Kind),
@@ -157,6 +167,7 @@ func TestAnAutomationTriggeredByMarketingConfirmedIgnoresAnSMSConfirmation(t *te
 	assert.Equal(t, []string{systemevent.SmsConfirmed}, onSMS, "the SMS consent is an Event of the Contact")
 	assert.Empty(t, afterSMS, "an SMS Confirmation starts no welcome email")
 	assert.Equal(t, []string{systemevent.MarketingConfirmed}, onEmail)
-	require.Len(t, afterEmail, 1, "the address's confirmation does")
+	emailActions := lo.Map(afterEmail, func(run *ent.AutomationRun, _ int) string { return *run.EventAction })
+	require.Equal(t, []string{systemevent.MarketingConfirmed}, emailActions, "the address's confirmation does")
 	assert.Equal(t, systemevent.MarketingConfirmed, *afterEmail[0].EventAction)
 }

@@ -46,12 +46,14 @@ func TestListIsNewestFirstAndWorkspaceScoped(t *testing.T) {
 
 	page, err := m.List(t.Context(), env.DB.Scoped(fixtures.AcmeID), pagination.Params{Page: 1, PageSize: 100}, broadcasts.ListFilter{})
 	require.NoError(t, err)
-	require.Len(t, page.Items, page.TotalItems)
+	all, err := env.DB.Scoped(fixtures.AcmeID).Broadcast().Query().Order(ent.Desc(broadcast.FieldID)).IDs(t.Context())
+	require.NoError(t, err)
 	require.Greater(t, page.TotalItems, 2)
 	for _, b := range page.Items {
 		assert.EqualValues(t, fixtures.AcmeID, b.WorkspaceID)
 	}
 	ids := lo.Map(page.Items, func(b *ent.Broadcast, _ int) int64 { return b.ID })
+	assert.Equal(t, all, ids, "every Broadcast of the Workspace, on one page")
 	assert.IsDecreasing(t, ids, "newest first")
 }
 

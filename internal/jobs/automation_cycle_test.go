@@ -84,14 +84,11 @@ func TestAChainThatComesBackToAnAutomationIsSkippedAsACycle(t *testing.T) {
 	tagIn(request, t, env, fixtures.ContactOuroborosOttoID, "ring")
 	env.PerformEnqueuedJobs(t)
 
-	umaInA := enrollmentsOf(t, env, a, fixtures.ContactOuroborosUmaID)
-	umaInB := enrollmentsOf(t, env, b, fixtures.ContactOuroborosUmaID)
 	umaSkips := skipsOf(t, env, a, fixtures.ContactOuroborosUmaID)
-	ottoInA := enrollmentsOf(t, env, a, fixtures.ContactOuroborosOttoID)
-	assert.Len(t, umaInA, 1)
-	assert.Len(t, umaInB, 1, "A's Step enrolled Uma in B")
+	enrollmentOf(t, env, a, fixtures.ContactOuroborosUmaID, "Uma's own Tag enrolled her in A")
+	enrollmentOf(t, env, b, fixtures.ContactOuroborosUmaID, "A's Step enrolled Uma in B")
 	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonCycle}, umaSkips)
-	assert.Len(t, ottoInA, 1, "an Event no Automation caused enrolls, whatever request it shares")
+	enrollmentOf(t, env, a, fixtures.ContactOuroborosOttoID, "an Event no Automation caused enrolls, whatever request it shares")
 }
 
 // An Automation on `contact.tagged` whose Step applies a Tag: its own `contact.tagged` never enrolls
@@ -105,10 +102,9 @@ func TestAnAutomationsOwnTagIsSkippedAsACycleRatherThanAnActiveEnrollment(t *tes
 	tagIn(t.Context(), t, env, fixtures.ContactOuroborosUmaID, "start")
 	env.PerformEnqueuedJobs(t)
 
-	enrolled := enrollmentsOf(t, env, selfTagger, fixtures.ContactOuroborosUmaID)
+	enrolled := enrollmentOf(t, env, selfTagger, fixtures.ContactOuroborosUmaID)
 	skips := skipsOf(t, env, selfTagger, fixtures.ContactOuroborosUmaID)
-	require.Len(t, enrolled, 1)
-	run := env.DB.AutomationRun.GetX(t.Context(), enrolled[0])
+	run := env.DB.AutomationRun.GetX(t.Context(), enrolled)
 	assert.Equal(t, automationrun.StatusActive, run.Status, "the Enrollment waits after its Tag")
 	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonCycle}, skips)
 }
@@ -124,9 +120,8 @@ func TestAnAutomationsOwnCompletionIsSkippedAsACycle(t *testing.T) {
 	publishIn(t.Context(), t, env, &events.CollectedEvent{WorkspaceID: fixtures.OuroborosID, ContactID: fixtures.ContactOuroborosUmaID, Action: "ouro_start"})
 	env.PerformEnqueuedJobs(t)
 
-	enrolled := enrollmentsOf(t, env, onCompleted, fixtures.ContactOuroborosUmaID)
 	skips := skipsOf(t, env, onCompleted, fixtures.ContactOuroborosUmaID)
-	assert.Len(t, enrolled, 1, "Starter's completion enrolls her")
+	enrollmentOf(t, env, onCompleted, fixtures.ContactOuroborosUmaID, "Starter's completion enrolls her")
 	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonCycle}, skips)
 }
 
@@ -138,16 +133,14 @@ func TestAChainThroughAWaitIsStillSkippedAsACycle(t *testing.T) {
 	onlyActive(t, env, a, b)
 	tagIn(t.Context(), t, env, fixtures.ContactOuroborosUmaID, "ring")
 	env.PerformEnqueuedJobs(t)
-	waiting := enrollmentsOf(t, env, a, fixtures.ContactOuroborosUmaID)
-	require.Len(t, waiting, 1)
+	enrollmentOf(t, env, a, fixtures.ContactOuroborosUmaID, "Uma waits in A")
 
 	ran := env.RunNextStep(t, stepperOf(env, resolvingTo(&fakeSender{})))
 	env.PerformEnqueuedJobs(t)
 
 	require.True(t, ran, "the wait was queued")
-	umaInB := enrollmentsOf(t, env, b, fixtures.ContactOuroborosUmaID)
 	skips := skipsOf(t, env, a, fixtures.ContactOuroborosUmaID)
-	assert.Len(t, umaInB, 1, "A's Step after the wait enrolled Uma in B")
+	enrollmentOf(t, env, b, fixtures.ContactOuroborosUmaID, "A's Step after the wait enrolled Uma in B")
 	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonCycle}, skips)
 }
 
@@ -163,13 +156,13 @@ func TestARulesEnrollBackIntoTheAutomationItsEventCameFromIsSkippedAsACycle(t *t
 	publishIn(t.Context(), t, env, &events.CollectedEvent{WorkspaceID: fixtures.OuroborosID, ContactID: fixtures.ContactOuroborosUmaID, Action: "ouro_paid"})
 	env.PerformEnqueuedJobs(t)
 
-	enrolled := enrollmentsOf(t, env, goal, fixtures.ContactOuroborosUmaID)
-	require.Len(t, enrolled, 1)
-	run := env.DB.AutomationRun.GetX(t.Context(), enrolled[0])
+	enrolled := enrollmentOf(t, env, goal, fixtures.ContactOuroborosUmaID)
+	run := env.DB.AutomationRun.GetX(t.Context(), enrolled)
 	skips := skipsOf(t, env, goal, fixtures.ContactOuroborosUmaID)
-	firings := env.DB.RuleFiring.Query().Where(rulefiring.RuleID(fixtures.RuleOuroborosEnrollOnGoalID)).CountX(t.Context())
+	firing, err := env.DB.RuleFiring.Query().Where(rulefiring.RuleID(fixtures.RuleOuroborosEnrollOnGoalID)).Only(t.Context())
 	assert.Equal(t, automationrun.StatusGoalReached, run.Status)
-	assert.Equal(t, 1, firings, "the Rule fired on the goal")
+	require.NoError(t, err, "the Rule fired on the goal")
+	assert.Equal(t, int64(fixtures.ContactOuroborosUmaID), firing.ContactID)
 	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonCycle}, skips)
 }
 
@@ -197,9 +190,8 @@ func TestAClickOnTheAutomationsOwnEmailIsBoundedByTheEntryChecks(t *testing.T) {
 	publishIn(t.Context(), t, env, click(time.Now().Add(time.Minute)))
 	env.PerformEnqueuedJobs(t)
 
-	enrolled := enrollmentsOf(t, env, onClick, fixtures.ContactOuroborosUmaID)
 	afterEnd := skipsOf(t, env, onClick, fixtures.ContactOuroborosUmaID)
-	assert.Len(t, enrolled, 1, "the first click enrolled her")
+	enrollmentOf(t, env, onClick, fixtures.ContactOuroborosUmaID, "the first click enrolled her")
 	assert.True(t, exited)
 	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonActiveEnrollment}, whileActive)
 	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonOnce, automationskippedentry.ReasonActiveEnrollment}, afterEnd)

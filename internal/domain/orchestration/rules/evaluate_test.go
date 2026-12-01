@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -60,14 +61,24 @@ func TestEvaluateFiresTheActiveRuleOfTheTriggerEvent(t *testing.T) {
 	assert.Nil(t, firing.CompletedAt, "the Actions run on a job of their own")
 }
 
+// queuedFirings is the Firing each queued Actions job runs, in the order queued.
+func queuedFirings(t *testing.T, env *testhelper.TestEnv) []any {
+	t.Helper()
+	return lo.Map(env.JobsOf(t, rules.ActionsKind), func(args map[string]any, _ int) any { return args["firing_id"] })
+}
+
 func TestEvaluateQueuesTheActionsJobOfEachFiring(t *testing.T) {
 	env := testhelper.Setup(t)
-	before := len(env.JobsOf(t, rules.ActionsKind))
 
-	evaluate(t, env, fixtures.ContactAliceID, "rule_click", "evt-queue")
+	fired := evaluate(t, env, fixtures.ContactAliceID, "rule_click", "evt-queue")
 
-	queued := env.JobsOf(t, rules.ActionsKind)
-	assert.Len(t, queued, before+1)
+	require.Equal(t, []int64{fixtures.RuleTagClickedID}, fired)
+	firing, err := env.DB.RuleFiring.Query().
+		Where(rulefiring.RuleID(fixtures.RuleTagClickedID), rulefiring.SourceID("evt-queue")).
+		Only(t.Context())
+	require.NoError(t, err)
+	queued := queuedFirings(t, env)
+	assert.Equal(t, []any{float64(firing.ID)}, queued)
 }
 
 func TestEvaluateFiresAnyOneOfSeveralTriggerEvents(t *testing.T) {
@@ -88,12 +99,12 @@ func TestEvaluateFiresAnEventDeliveredTwiceOnce(t *testing.T) {
 
 	assert.Equal(t, []int64{fixtures.RuleTagClickedID}, first)
 	assert.Empty(t, again)
-	firings := env.DB.RuleFiring.Query().
+	firing, err := env.DB.RuleFiring.Query().
 		Where(rulefiring.RuleID(fixtures.RuleTagClickedID), rulefiring.SourceID("evt-twice")).
-		AllX(t.Context())
-	assert.Len(t, firings, 1)
-	queued := env.JobsOf(t, rules.ActionsKind)
-	assert.Len(t, queued, 1, "the second delivery queued nothing")
+		Only(t.Context())
+	require.NoError(t, err, "one Firing of the Event")
+	queued := queuedFirings(t, env)
+	assert.Equal(t, []any{float64(firing.ID)}, queued, "the second delivery queued nothing")
 }
 
 func TestEvaluateFiresEveryDistinctEvent(t *testing.T) {

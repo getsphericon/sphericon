@@ -213,7 +213,8 @@ test('typing in the search field puts the email in the URL search', async () => 
 
   // The email joins the tag, back to the first page, in place of the entry it was typed on.
   await expect.poll(() => router.state.location.search).toEqual({ email: 'bob', tag: 'vip' })
-  expect(router.history.length).toBe(1)
+  const canReturnToPreviousPage = router.history.canGoBack()
+  expect(canReturnToPreviousPage).toBe(false)
 })
 
 test('a search typed while the list is still loading reaches the URL search', async () => {

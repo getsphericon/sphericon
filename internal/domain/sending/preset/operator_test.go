@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -103,8 +104,8 @@ func TestHandleOfASampleMakesTheDeliveryNotices(t *testing.T) {
 	res, err := engineAt(now).Handle(t.Context(), p, preset.HandleInput{Request: req, Params: params})
 
 	require.NoError(t, err)
-	require.Len(t, res.Notices, 1)
-	assert.Equal(t, "evt_1", res.Notices[0].ID)
+	ids := lo.Map(res.Notices, func(n preset.DeliveryNotice, _ int) string { return n.ID })
+	require.Equal(t, []string{"evt_1"}, ids)
 	assert.Equal(t, "alice@example.com", res.Notices[0].Destination)
 	assert.Equal(t, preset.Bounce, res.Notices[0].Kind)
 	assert.True(t, res.Notices[0].Hard)

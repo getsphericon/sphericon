@@ -67,7 +67,8 @@ test('shows who signs up, asks the items unticked and completes the sign-up with
   await screen.getByRole('button', { name: 'Create account' }).click()
 
   await expect.poll(() => router.state.location.pathname).toBe('/w/next')
-  expect(router.history.length).toBe(2)
+  router.history.back()
+  await expect.poll(() => router.history.location.href).toBe(MOUNT.initialPath)
   expect(bodies).toEqual([
     {
       token: 'tok-p',
@@ -99,7 +100,8 @@ test('shows the refusal of a required acceptance under its box, focused, and cle
   await expect.element(terms).toHaveFocus()
   await expect.element(screen.getByText('Sign-up failed')).not.toBeInTheDocument()
   expect(router.state.location.pathname).toBe(mount.initialPath)
-  expect(router.history.length).toBe(1)
+  const canReturnToPreviousPage = router.history.canGoBack()
+  expect(canReturnToPreviousPage).toBe(false)
 
   await terms.click()
   await expect.element(terms).not.toHaveAccessibleDescription(/accept the Terms of service/)
@@ -119,7 +121,8 @@ test('declining sends the reference and goes back to sign up', async () => {
   await screen.getByRole('button', { name: 'Cancel' }).click()
 
   await expect.poll(() => router.state.location.pathname).toBe(signUpRoute.to)
-  expect(router.history.length).toBe(2)
+  router.history.back()
+  await expect.poll(() => router.history.location.href).toBe(MOUNT.initialPath)
   expect(bodies).toEqual([{ token: 'tok-p' }])
 })
 

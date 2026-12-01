@@ -21,12 +21,14 @@ import {
 } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { confirmPublish } from '../../test/publishConfirmation.ts'
+import { requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { RulesListPage } from './list.tsx'
 
 const LIST_ROUTE = routeMount(rulesRoute, { workspaceId: 'TestWs01' })
+const LIST_REQUEST = 'GET /site/workspaces/TestWs01/rules?page=1&pageSize=10'
 
 const PUBLISH_DIALOG = 'Publish this rule?'
 
@@ -69,10 +71,10 @@ test('lists the workspace rules with their trigger events and status', async () 
 
 test('publishing an inactive rule calls publish and refreshes the list', async () => {
   const published: string[] = []
-  let listFetches = 0
+  const listRequests: string[] = []
   worker.use(
-    handleSiteRulesList(() => {
-      listFetches++
+    handleSiteRulesList(({ request }) => {
+      listRequests.push(requestTarget(request))
       return HttpResponse.json(
         page(published.length > 0 ? [{ ...WELCOME, status: 'active' }] : [WELCOME]),
       )
@@ -93,7 +95,7 @@ test('publishing an inactive rule calls publish and refreshes the list', async (
 
   await expect.poll(() => published).toEqual([testId(1)])
   await expect.element(screen.getByText('Rule published')).toBeInTheDocument()
-  await expect.poll(() => listFetches).toBe(2)
+  await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
   await expect.element(screen.getByText('Active')).toBeInTheDocument()
 })
 

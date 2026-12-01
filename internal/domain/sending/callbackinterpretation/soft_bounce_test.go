@@ -50,7 +50,8 @@ func (r *bounceRun) report(t *testing.T, id string, kind preset.Kind, code, prov
 
 func (r *bounceRun) mailbox(t *testing.T, id string) {
 	t.Helper()
-	require.NoError(t, r.report(t, id, preset.Bounce, "4.2.2", ""))
+	err := r.report(t, id, preset.Bounce, "4.2.2", "")
+	require.NoError(t, err)
 }
 
 func (r *bounceRun) entry(t *testing.T) *siteapi.SiteSuppressionResource {
@@ -106,7 +107,8 @@ func TestOnlyRecipientBouncesFromAPresetReportingDeliveryCount(t *testing.T) {
 			start := r.clock.Now()
 			for i := range 5 {
 				r.clock.Set(start.Add(time.Duration(i) * 2 * day))
-				require.NoError(t, r.report(t, strconv.Itoa(i), preset.Bounce, tc.code, ""))
+				bounced := r.report(t, strconv.Itoa(i), preset.Bounce, tc.code, "")
+				require.NoError(t, bounced)
 			}
 			entry := r.entry(t)
 			require.Nil(t, entry)
@@ -125,7 +127,8 @@ func TestLateDeliveryBreaksTheRunInSendingOrderAndNeverLiftsTheEntry(t *testing.
 		r.mailbox(t, strconv.Itoa(i))
 	}
 	r.clock.Set(sent.Add(9 * day))
-	require.NoError(t, r.report(t, "late-delivery", preset.Delivery, "", *message.ProviderMessageID))
+	delivered := r.report(t, "late-delivery", preset.Delivery, "", *message.ProviderMessageID)
+	require.NoError(t, delivered)
 	r.mailbox(t, "third")
 	r.mailbox(t, "fourth")
 	r.mailbox(t, "fourth")
@@ -134,7 +137,8 @@ func TestLateDeliveryBreaksTheRunInSendingOrderAndNeverLiftsTheEntry(t *testing.
 	r.mailbox(t, "fifth")
 	suppressed := r.entry(t)
 	require.NotNil(t, suppressed)
-	require.NoError(t, r.report(t, "later-delivery", preset.Delivery, "", ""))
+	redelivered := r.report(t, "later-delivery", preset.Delivery, "", "")
+	require.NoError(t, redelivered)
 	after := r.entry(t)
 	require.NotNil(t, after)
 }
@@ -149,9 +153,11 @@ func TestALiftStartsTheRunAfterItsOwnTime(t *testing.T) {
 	}
 	entry := r.entry(t)
 	require.NotNil(t, entry)
-	require.NoError(t, r.env.SiteActor(t, fixtures.OwnerJohnEmail).SiteSuppressionsDelete(t.Context(), siteapi.SiteSuppressionsDeleteParams{WorkspaceId: fixtures.AcmePublicID, ID: entry.ID}))
+	owner := r.env.SiteActor(t, fixtures.OwnerJohnEmail)
+	require.NoError(t, owner.SiteSuppressionsDelete(t.Context(), siteapi.SiteSuppressionsDeleteParams{WorkspaceId: fixtures.AcmePublicID, ID: entry.ID}))
 	r.clock.Advance(day)
-	require.NoError(t, r.report(t, "late-bounce", preset.Bounce, "4.1.1", *msg.ProviderMessageID))
+	bounced := r.report(t, "late-bounce", preset.Bounce, "4.1.1", *msg.ProviderMessageID)
+	require.NoError(t, bounced)
 	for i := range 4 {
 		r.mailbox(t, "new-"+strconv.Itoa(i))
 		r.clock.Advance(2 * day)

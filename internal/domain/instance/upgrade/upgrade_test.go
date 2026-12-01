@@ -124,8 +124,10 @@ func TestUpgradeMigratesWithTheNewBinarySwapsAndKeepsTheOldOne(t *testing.T) {
 		Version: "0.2.0", Binary: s.target, Old: s.target + ".old",
 		Service: "sphericon",
 	}}, of[upgrade.Installed](got), "installed, with the service to restart")
-	assert.Equal(t, "old binary", s.read(t, "sphericon.old"))
-	assert.Contains(t, s.read(t, "sphericon"), "upgrade-notes")
+	previous := s.read(t, "sphericon.old")
+	assert.Equal(t, "old binary", previous)
+	binary := s.read(t, "sphericon")
+	assert.Contains(t, binary, "upgrade-notes")
 	assert.True(t, s.exists("migrated"))
 	assert.False(t, s.exists("sphericon.new"))
 }
@@ -139,7 +141,8 @@ func TestUpgradeWithAChecksumMismatchChangesNothing(t *testing.T) {
 	_, err := drain(s.upgrader().Step(t.Context(), s.opts("")))
 
 	require.ErrorContains(t, err, "checksum")
-	assert.Equal(t, "old binary", s.read(t, "sphericon"))
+	binary := s.read(t, "sphericon")
+	assert.Equal(t, "old binary", binary)
 	assert.False(t, s.exists("migrated"))
 	assert.False(t, s.exists("sphericon.old"))
 	assert.False(t, s.exists("sphericon.new"))
@@ -152,7 +155,8 @@ func TestUpgradeStopsBeforeTheSwapWhenTheMigrationFails(t *testing.T) {
 	_, err := drain(s.upgrader().Step(t.Context(), s.opts("")))
 
 	require.Error(t, err)
-	assert.Equal(t, "old binary", s.read(t, "sphericon"))
+	binary := s.read(t, "sphericon")
+	assert.Equal(t, "old binary", binary)
 	assert.False(t, s.exists("sphericon.old"))
 	assert.False(t, s.exists("sphericon.new"))
 }
@@ -165,7 +169,8 @@ func TestUpgradeWaitsForYesWhenThereAreNotes(t *testing.T) {
 
 	require.ErrorIs(t, err, upgrade.ErrNeedsConfirmation)
 	assert.Equal(t, []upgrade.Notes{{From: "v0.1.0", To: "0.2.0", Text: "0.2.0\n  - export your segments\n"}}, of[upgrade.Notes](got))
-	assert.Equal(t, "old binary", s.read(t, "sphericon"))
+	binary := s.read(t, "sphericon")
+	assert.Equal(t, "old binary", binary)
 	assert.False(t, s.exists("migrated"))
 
 	o := s.opts("")
@@ -174,7 +179,8 @@ func TestUpgradeWaitsForYesWhenThereAreNotes(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.True(t, s.exists("migrated"))
-	assert.Equal(t, "old binary", s.read(t, "sphericon.old"))
+	previous := s.read(t, "sphericon.old")
+	assert.Equal(t, "old binary", previous)
 }
 
 func TestUpgradeRefusesInAContainerAndNamesTheCommand(t *testing.T) {
@@ -187,7 +193,8 @@ func TestUpgradeRefusesInAContainerAndNamesTheCommand(t *testing.T) {
 		_, err := drain(with(seams).Step(t.Context(), s.opts("")))
 
 		require.ErrorContains(t, err, want)
-		assert.Equal(t, "old binary", s.read(t, "sphericon"))
+		binary := s.read(t, "sphericon")
+		assert.Equal(t, "old binary", binary)
 	}
 }
 
@@ -202,7 +209,8 @@ func TestUpgradeRefusesADowngradeAndLeavesACurrentInstanceAlone(t *testing.T) {
 	got, err := drain(s2.upgrader().Step(t.Context(), s2.opts("")))
 	require.NoError(t, err)
 	assert.Equal(t, []upgrade.Progress{upgrade.AlreadyRunning{Version: "0.1.0"}}, got)
-	assert.Equal(t, "old binary", s2.read(t, "sphericon"))
+	binary := s2.read(t, "sphericon")
+	assert.Equal(t, "old binary", binary)
 }
 
 func TestUpgradeTakesTheNewestReleaseInTheDirectoryUnlessOnePinned(t *testing.T) {
@@ -228,7 +236,8 @@ func TestUpgradeNeedsAnArchiveForThisPlatform(t *testing.T) {
 	_, err := drain(s.upgrader().Step(t.Context(), s.opts("v0.2.0")))
 
 	require.Error(t, err)
-	assert.Equal(t, "old binary", s.read(t, "sphericon"))
+	binary := s.read(t, "sphericon")
+	assert.Equal(t, "old binary", binary)
 }
 
 func TestTheRestartHintNamesTheServiceItWasGiven(t *testing.T) {
@@ -241,7 +250,8 @@ func TestTheRestartHintNamesTheServiceItWasGiven(t *testing.T) {
 
 	require.NoError(t, err)
 	installed := of[upgrade.Installed](got)
-	require.Len(t, installed, 1)
+	installedVersions := versions(installed)
+	require.Equal(t, []string{"0.2.0"}, installedVersions)
 	assert.Equal(t, "sphericon-prod", installed[0].Service)
 	assert.False(t, installed[0].Restarted, "the restart is left to the Self-hoster")
 }
@@ -258,8 +268,8 @@ func TestPostSwapStepDecidesWhatTheInstallReports(t *testing.T) {
 
 	require.NoError(t, err)
 	installed := of[upgrade.Installed](got)
-	require.Len(t, installed, 1)
-	assert.Equal(t, "0.2.0", installed[0].Version)
+	installedVersions := versions(installed)
+	require.Equal(t, []string{"0.2.0"}, installedVersions)
 	assert.Equal(t, "custom", installed[0].Service)
 	assert.True(t, installed[0].Restarted)
 }

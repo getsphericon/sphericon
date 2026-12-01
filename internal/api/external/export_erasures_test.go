@@ -7,9 +7,12 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/erasure"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -91,29 +94,26 @@ func TestExportErasuresAnnouncesAnErasureByAddressAlone(t *testing.T) {
 func TestExportErasuresRedeliveryWritesOneRow(t *testing.T) {
 	env := testhelper.Setup(t)
 	eraseErasable(t, env)
-	before, err := env.DB.Erasure.Query().Count(t.Context())
-	require.NoError(t, err)
 
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 	env.RetryJobs(t, testhelper.EditionJobs...)
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 
-	after, err := env.DB.Erasure.Query().Count(t.Context())
+	erased, err := env.DB.Erasure.Query().Where(erasure.WorkspaceID(fixtures.InitechID)).All(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, before+1, after)
+	erasedContacts := lo.Map(erased, func(e *ent.Erasure, _ int) int64 { return lo.FromPtr(e.ContactID) })
+	assert.Equal(t, []int64{fixtures.ContactErasableID}, erasedContacts, "the redelivered Erasure writes one row")
 }
 
 func TestExportErasuresUnlicensedStoresNothing(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithoutLicense())
-	before, err := env.DB.Erasure.Query().Count(t.Context())
-	require.NoError(t, err)
 	eraseErasable(t, env)
 
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 
-	after, err := env.DB.Erasure.Query().Count(t.Context())
+	erased, err := env.DB.Erasure.Query().Where(erasure.WorkspaceID(fixtures.InitechID)).IDs(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, before, after)
+	assert.Empty(t, erased)
 }
 
 func TestExportErasuresAnswers404WithoutTheLicense(t *testing.T) {
@@ -149,7 +149,8 @@ func TestExportErasuresNeverReadAnotherWorkspace(t *testing.T) {
 	acme := readExportErasures(t, exportClient(t, env, fixtures.AcmeID), "")
 	globex := readExportErasures(t, exportClient(t, env, fixtures.GlobexID), "")
 
-	require.Len(t, globex.rows, 1)
-	assert.Equal(t, testhelper.ID(900), globex.rows[0]["id"])
-	assert.Nil(t, acme.row(900), "Acme never sees Globex's row")
+	globexIDs := globex.ids()
+	require.Equal(t, []int64{fixtures.GlobexErasureID}, globexIDs)
+	acmeRow := acme.row(fixtures.GlobexErasureID)
+	assert.Nil(t, acmeRow, "Acme never sees Globex's row")
 }

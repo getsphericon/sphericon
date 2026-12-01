@@ -137,8 +137,10 @@ func TestSiteIntegrationsCRUD(t *testing.T) {
 	assert.Equal(t, "Renamed SMTP", updRes.Name)
 
 	// Delete takes it out of the list for good; the row is discarded, not removed (ADR 0049).
-	require.NoError(t, deleteIntegration(t, c, int64(res.ID)))
-	assert.NotContains(t, integrationIDs(listIntegrations(t, c)), int64(res.ID))
+	deleteErr := deleteIntegration(t, c, int64(res.ID))
+	require.NoError(t, deleteErr)
+	listed := listIntegrations(t, c)
+	assert.NotContains(t, integrationIDs(listed), int64(res.ID))
 }
 
 func TestSiteIntegrationsRejectsWrongProviderOnUpdate(t *testing.T) {
@@ -174,11 +176,11 @@ func TestSiteIntegrationsSingleDefaultPerChannel(t *testing.T) {
 	assert.False(t, gotFirst.IsDefault, "only one default per channel")
 
 	// Exactly one row is default for the email channel.
-	n, err := env.DB.Scoped(fixtures.AcmeID).Integration().Query().
+	defaults, err := env.DB.Scoped(fixtures.AcmeID).Integration().Query().
 		Where(integration.ChannelEQ(channels.Email), integration.IsDefault(true)).
-		Count(ctx)
+		IDs(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, 1, n)
+	assert.Equal(t, []int64{int64(created.ID)}, defaults)
 }
 
 func TestSiteIntegrationsPromoteViaUpdate(t *testing.T) {
@@ -198,11 +200,11 @@ func TestSiteIntegrationsPromoteViaUpdate(t *testing.T) {
 	require.NoError(t, err)
 	assert.False(t, gotFirst.IsDefault, "promoting a relay demotes the old default")
 
-	n, err := env.DB.Scoped(fixtures.AcmeID).Integration().Query().
+	defaults, err := env.DB.Scoped(fixtures.AcmeID).Integration().Query().
 		Where(integration.ChannelEQ(channels.Email), integration.IsDefault(true)).
-		Count(ctx)
+		IDs(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, 1, n)
+	assert.Equal(t, []int64{int64(fixtures.IntegrationAcmeGenericAID)}, defaults)
 }
 
 func TestSiteIntegrationsScopedToWorkspace(t *testing.T) {

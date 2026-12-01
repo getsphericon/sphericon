@@ -48,7 +48,8 @@ func TestBroadcastReportCountsTheDeliveryResultAndSurvivesEventPruning(t *testin
 
 	pruneAllAnalytical(t, env)
 
-	assert.Equal(t, before, broadcastStats(t, env))
+	after := broadcastStats(t, env)
+	assert.Equal(t, before, after)
 }
 
 func TestExternalBroadcastReportCountsTheDeliveryResult(t *testing.T) {

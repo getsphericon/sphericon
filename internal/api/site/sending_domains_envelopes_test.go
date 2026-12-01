@@ -59,6 +59,11 @@ func TestSiteSendingDomainShowsACustomMailFromOfSES(t *testing.T) {
 	assert.False(t, ses.CheckedAt.Null, "the check read it")
 }
 
+// mailFromRecordTypes are the Types of an envelope's records, in their order.
+func mailFromRecordTypes(records []siteapi.MailFromRecord) []siteapi.MailFromRecordType {
+	return lo.Map(records, func(r siteapi.MailFromRecord, _ int) siteapi.MailFromRecordType { return r.Type })
+}
+
 func TestSiteSendingDomainShowsSESOwnMailFromWithoutACustomOne(t *testing.T) {
 	env := testhelper.Setup(t)
 
@@ -67,12 +72,11 @@ func TestSiteSendingDomainShowsSESOwnMailFromWithoutACustomOne(t *testing.T) {
 	ses := envelopeOf(t, res, fixtures.IntegrationAcmeSesID)
 	assert.Equal(t, siteapi.SendingDomainEnvelopeStateProviderDefault, ses.State)
 	assert.True(t, ses.MailFrom.Null)
-	require.Len(t, ses.Records, 2)
+	recordTypes := mailFromRecordTypes(ses.Records)
+	require.Equal(t, []siteapi.MailFromRecordType{siteapi.MailFromRecordTypeMX, siteapi.MailFromRecordTypeTXT}, recordTypes)
 	assert.Equal(t, "mailfrom.news.acme.com", ses.Records[0].Host)
-	assert.Equal(t, siteapi.MailFromRecordTypeMX, ses.Records[0].Type)
 	assert.Equal(t, "10 feedback-smtp.eu-west-1.amazonses.com", ses.Records[0].Value)
 	assert.Equal(t, "mailfrom.news.acme.com", ses.Records[1].Host)
-	assert.Equal(t, siteapi.MailFromRecordTypeTXT, ses.Records[1].Type)
 	assert.Equal(t, "v=spf1 include:amazonses.com ~all", ses.Records[1].Value)
 	assert.True(t, ses.PermissionNeeded.Null)
 }
@@ -137,7 +141,8 @@ func TestSiteCustomEnvelopeChecksEachDNSRecord(t *testing.T) {
 			env.SES.SetMailFrom(fixtures.SendingDomainUnverifiedDomain, messaging.MailFrom{Domain: "bounce.news.acme.com", Status: providers.MailFromSuccess, OnMXFailure: providers.MXFailureFallBack})
 			view := verifyNews(t, env)
 			e := envelopeOf(t, view, fixtures.IntegrationAcmeSesID)
-			require.Len(t, e.Records, 2)
+			recordTypes := mailFromRecordTypes(e.Records)
+			require.Equal(t, []siteapi.MailFromRecordType{siteapi.MailFromRecordTypeMX, siteapi.MailFromRecordTypeTXT}, recordTypes)
 			assert.Equal(t, "bounce.news.acme.com", e.Records[0].Host)
 			assert.Equal(t, "bounce.news.acme.com", e.Records[1].Host)
 			assert.False(t, e.Records[0].Found.Null)

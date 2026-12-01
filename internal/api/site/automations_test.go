@@ -3,6 +3,7 @@ package site_test
 import (
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -11,6 +12,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
+
+// stepTypes are the kinds of an Automation path's steps, in their order.
+func stepTypes(steps []siteapi.AutomationStep) []siteapi.AutomationStepSumType {
+	return lo.Map(steps, func(step siteapi.AutomationStep, _ int) siteapi.AutomationStepSumType { return step.OneOf.Type })
+}
 
 func TestSiteAutomationsCRUDPublishAndDeactivate(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -35,10 +41,9 @@ func TestSiteAutomationsCRUDPublishAndDeactivate(t *testing.T) {
 	// Steps round-trip through the typed contract (stored as the executor's JSON
 	// string, decoded back into the typed DTO).
 	steps := res.Draft.Value.Steps.Steps
-	require.Len(t, steps, 2)
-	assert.Equal(t, siteapi.EmailStepAutomationStepSum, steps[0].OneOf.Type)
+	types := stepTypes(steps)
+	require.Equal(t, []siteapi.AutomationStepSumType{siteapi.EmailStepAutomationStepSum, siteapi.WaitStepAutomationStepSum}, types)
 	assert.Equal(t, "Hi", steps[0].OneOf.EmailStep.Subject)
-	assert.Equal(t, siteapi.WaitStepAutomationStepSum, steps[1].OneOf.Type)
 	assert.Equal(t, int32(3600), steps[1].OneOf.WaitStep.Seconds)
 
 	// Publish / deactivate flip the status.

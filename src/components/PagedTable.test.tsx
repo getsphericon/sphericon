@@ -1,6 +1,6 @@
 import { Button } from '@mantine/core'
 import type { ComponentProps } from 'react'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import type { FieldColumn } from '../utils/tableColumns.ts'
@@ -12,7 +12,8 @@ interface Row {
 }
 
 interface Source {
-  calls: () => number
+  // What each load answered, in order: the row it named, or `boom` for a failure.
+  answers: string[]
   fail: (value: boolean) => void
   options: (paging: { page: number; pageSize: number }) => {
     queryKey: string[]
@@ -20,25 +21,26 @@ interface Source {
   }
 }
 
-// A list that answers with a row naming the call, and fails on demand.
+// A list that answers with a row naming the load, and fails on demand.
 function source(rows = 1): Source {
-  let calls = 0
+  const answers: string[] = []
   let failing = false
   return {
-    calls: () => calls,
+    answers,
     fail: (value) => {
       failing = value
     },
     options: () => ({
       queryKey: ['paged-table-test'],
       queryFn: async () => {
-        calls += 1
+        const id = `row-${answers.length + 1}`
+        answers.push(failing ? 'boom' : id)
         // Settled a tick later, as a request is.
         await Promise.resolve()
         if (failing) {
           throw new Error('boom')
         }
-        return { items: rows ? [{ id: `row-${calls}` }] : [], totalItems: rows }
+        return { items: rows ? [{ id }] : [], totalItems: rows }
       },
     }),
   }
@@ -72,7 +74,8 @@ test('the refresh button fetches the current page again and the rows stay on scr
   await screen.getByRole('menuitem', { name: 'Refresh' }).click()
 
   await expect.element(screen.getByText('row-2')).toBeInTheDocument()
-  expect(list.calls()).toBe(2)
+  const answers = list.answers
+  expect(answers).toEqual(['row-1', 'row-2'])
   // The time moves on after a success, where a failure leaves it (the test below).
   expect(screen.getByRole('time').element().getAttribute('datetime')).not.toBe(before)
 })
@@ -111,27 +114,20 @@ test('a failed refresh leaves the previous time in place', async () => {
 })
 
 test('an empty list shows its heading, the description and the one action', async () => {
-  let clicked = 0
+  const onAdd = vi.fn<() => void>()
   const label = ['Add', 'row'].join(' ')
   const screen = await renderTable(source(0), {
     title: 'No rows yet',
     description: 'Rows appear once something happens.',
-    action: (
-      <Button
-        onClick={() => {
-          clicked += 1
-        }}
-      >
-        {label}
-      </Button>
-    ),
+    action: <Button onClick={() => onAdd()}>{label}</Button>,
   })
 
   await expect.element(screen.getByText('Rows', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('No rows yet')).toBeInTheDocument()
   await expect.element(screen.getByText('Rows appear once something happens.')).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Add row' }).click()
-  expect(clicked).toBe(1)
+  const calls = onAdd.mock.calls
+  expect(calls).toEqual([[]])
 })
 
 test('the count follows the total of the collection', async () => {

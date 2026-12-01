@@ -119,7 +119,10 @@ test('a User with no password and no fresh provider login is sent to sign in aga
   await screen.getByRole('button', { name: 'Add a passkey' }).click()
 
   await expect.element(screen.getByText('Confirm it is you')).toBeVisible()
-  expect(screen.getByRole('button', { name: 'Verify with a passkey' }).elements()).toHaveLength(0)
+  const verifyWithAPasskeyButton = screen
+    .getByRole('button', { name: 'Verify with a passkey' })
+    .elements()
+  expect(verifyWithAPasskeyButton).toEqual([])
 })
 
 const REQUEST_OPTIONS = { challenge: 'Y2hhbGxlbmdl', rpId: 'sphericon.test' }

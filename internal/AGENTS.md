@@ -72,8 +72,9 @@ asserts the brand or the markup only there. The nightly run sets `SPHERICON_TEST
 
 **Build test scenarios on the committed fixtures (review rules 10 and 11).** Reference fixture rows through the catalog constants below
 (`fixtures.BroadcastDraftID`, `fixtures.ContactAliceID`, `fixtures.SegmentActiveID`, …),
-never bare id literals (a deliberately missing id such as `999999` is fine). Query counts
-that vary with the dataset dynamically instead of hardcoding them. If a
+never bare id literals (a deliberately missing id such as `999999` is fine). Select the rows a
+test expects by those constants rather than counting rows (CODING_STANDARDS.md, "Tests select the
+entities they expect"); a figure the operation reports is the one the fixtures give. If a
 scenario isn't covered, **add a fixture row** rather than a `client.X.Create()` in the
 test. Anchor rows flagged "DO NOT change" in the YAML are referenced across the suite —
 leave them. txdb rolls back each test, so mutating a fixture row inside a test is fine, and

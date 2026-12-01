@@ -89,7 +89,8 @@ test('an accept failure shows the API error and stays on the page', async () => 
 
   await expect.element(screen.getByText('Invitation revoked')).toBeInTheDocument()
   expect(router.state.location.pathname).toBe(MOUNT.initialPath)
-  expect(router.history.length).toBe(1)
+  const canReturnToPreviousPage = router.history.canGoBack()
+  expect(canReturnToPreviousPage).toBe(false)
 })
 
 test('shows a refused password under it, with no toast, and focuses it', async () => {

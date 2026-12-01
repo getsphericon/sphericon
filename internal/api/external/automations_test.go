@@ -4,9 +4,11 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automation"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -22,22 +24,28 @@ func TestExternalAutomationsRead(t *testing.T) {
 	ctx := t.Context()
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead)
 
-	listed, err := c.AutomationsList(ctx, externalapi.AutomationsListParams{})
+	listed, err := c.AutomationsList(ctx, externalapi.AutomationsListParams{PageSize: externalapi.NewOptInt32(100)})
 	require.NoError(t, err)
-	total, err := env.DB.Automation.Query().Where(automation.WorkspaceID(fixtures.AcmeID), automation.ArchivedAtIsNil()).Count(ctx)
+	kept, err := env.DB.Automation.Query().Where(automation.WorkspaceID(fixtures.AcmeID), automation.ArchivedAtIsNil()).
+		Order(ent.Desc(automation.FieldID)).IDs(ctx)
 	require.NoError(t, err)
-	assert.EqualValues(t, total, listed.TotalItems)
+	listedIDs := lo.Map(listed.Items, func(a externalapi.AutomationResource, _ int) int64 { return int64(a.ID) })
+	assert.Equal(t, kept, listedIDs, "the kept Automations, newest first")
+	last, err := c.AutomationsList(ctx, externalapi.AutomationsListParams{Page: externalapi.NewOptInt32(listed.TotalItems), PageSize: externalapi.NewOptInt32(1)})
+	require.NoError(t, err)
+	lastIDs := lo.Map(last.Items, func(a externalapi.AutomationResource, _ int) int64 { return int64(a.ID) })
+	assert.Equal(t, []int64{lo.LastOrEmpty(kept)}, lastIDs, "the total counts every kept Automation: its last page of one holds the oldest")
 
 	a, err := c.AutomationsGet(ctx, externalapi.AutomationsGetParams{ID: entityIDString(fixtures.AutomationWelcomeSeriesID)})
 	require.NoError(t, err)
 	assert.Equal(t, "Welcome series", a.Name)
 	assert.Equal(t, externalapi.AutomationStatusActive, a.Status)
 	live, draft := a.Live.Value, a.Draft.Value
-	require.Len(t, live.Steps.Steps, 3)
+	liveTypes := stepTypes(live.Steps.Steps)
+	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.EmailStepAutomationStepSum, externalapi.WaitStepAutomationStepSum, externalapi.EmailStepAutomationStepSum}, liveTypes)
 	assert.EqualValues(t, 1, live.Number)
 	assert.Equal(t, "signup", live.Trigger.OneOf.EventTrigger.Action)
 	assert.Equal(t, "Welcome to CodeBasics", live.Steps.Steps[0].OneOf.EmailStep.Subject)
-	assert.Equal(t, externalapi.WaitStepAutomationStepSum, live.Steps.Steps[1].OneOf.Type)
 	assert.EqualValues(t, 86400, live.Steps.Steps[1].OneOf.WaitStep.Seconds)
 	assert.EqualValues(t, 2, draft.Number, "the draft is the version above live")
 	assert.Equal(t, "Welcome aboard CodeBasics", draft.Steps.Steps[0].OneOf.EmailStep.Subject)
@@ -45,10 +53,9 @@ func TestExternalAutomationsRead(t *testing.T) {
 	tagged, err := c.AutomationsGet(ctx, externalapi.AutomationsGetParams{ID: entityIDString(fixtures.AutomationTagOnEngagementID)})
 	require.NoError(t, err)
 	steps := tagged.Live.Value.Steps.Steps
-	require.Len(t, steps, 2)
-	assert.Equal(t, externalapi.ApplyTagStepAutomationStepSum, steps[0].OneOf.Type)
+	taggedTypes := stepTypes(steps)
+	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.ApplyTagStepAutomationStepSum, externalapi.RemoveTagStepAutomationStepSum}, taggedTypes)
 	assert.Equal(t, "engaged", steps[0].OneOf.ApplyTagStep.Tag)
-	assert.Equal(t, externalapi.RemoveTagStepAutomationStepSum, steps[1].OneOf.Type)
 
 	_, err = c.AutomationsGet(ctx, externalapi.AutomationsGetParams{ID: 999999})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
@@ -76,7 +83,8 @@ func TestExternalAutomationsCreateUpdateDelete(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.AutomationStatusInactive, a.Status)
 	assert.True(t, a.Live.Null, "nothing is live until it is published")
-	require.Len(t, a.Draft.Value.Steps.Steps, 2)
+	createdTypes := stepTypes(a.Draft.Value.Steps.Steps)
+	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.ApplyTagStepAutomationStepSum, externalapi.WaitStepAutomationStepSum}, createdTypes)
 	assert.Equal(t, "newcomer", a.Draft.Value.Steps.Steps[0].OneOf.ApplyTagStep.Tag)
 
 	_, err = c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{
@@ -91,8 +99,8 @@ func TestExternalAutomationsCreateUpdateDelete(t *testing.T) {
 	}, externalapi.AutomationsUpdateParams{ID: a.ID})
 	require.NoError(t, err)
 	assert.Equal(t, "Tag newcomers 2", updated.Name)
-	require.Len(t, updated.Draft.Value.Steps.Steps, 1)
-	assert.Equal(t, externalapi.RemoveTagStepAutomationStepSum, updated.Draft.Value.Steps.Steps[0].OneOf.Type)
+	updatedTypes := stepTypes(updated.Draft.Value.Steps.Steps)
+	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.RemoveTagStepAutomationStepSum}, updatedTypes)
 
 	_, err = c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Revision: externalapi.Revision(env.AutomationRevision(ctx, t, int64(a.ID))),
 		Steps: testhelper.ExternalPathEdit(externalapi.WaitStepInput{Seconds: -1}),

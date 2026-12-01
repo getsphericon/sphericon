@@ -46,6 +46,7 @@ func SchemaBefore(t *testing.T, name, dir string) *sql.DB {
 	_, err = db.MigrateFS(ctx, sqlDB, older)
 	require.NoError(t, err)
 
-	require.NoError(t, fixtures.Load(ctx, sqlDB, Cipher(t), dir))
+	cipher := Cipher(t)
+	require.NoError(t, fixtures.Load(ctx, sqlDB, cipher, dir))
 	return sqlDB
 }

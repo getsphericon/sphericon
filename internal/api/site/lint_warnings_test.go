@@ -1,13 +1,18 @@
 package site_test
 
 import (
+	"maps"
 	"net/http"
+	"slices"
+	"strings"
 	"testing"
 	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/emailtemplate"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
@@ -23,10 +28,20 @@ const lintBody = `<table><tbody><tr><td>` +
 	`<p style="color:#202124">Brand text</p>` +
 	`</td></tr></tbody></table>`
 
+const heroImage = `<img src="https://cdn.example.com/hero.png">`
+
+var templateWarnings = map[siteapi.LintCode][]string{
+	siteapi.LintCodeMissingAlt:    {heroImage},
+	siteapi.LintCodeLowContrast:   {`<p> "Faint print" 1.2:1, needs 4.5:1`},
+	siteapi.LintCodeOffBrandColor: {`<p> "Sale" #cc0000`, `<p> "Faint print" #eeeeee`},
+	siteapi.LintCodeOffBrandFont:  {`<p> "Sale" Georgia,serif`},
+	siteapi.LintCodeReservedHost:  {heroImage + " https://cdn.example.com/hero.png"},
+}
+
 func findings(list []siteapi.LintFinding) map[siteapi.LintCode][]string {
 	got := map[siteapi.LintCode][]string{}
 	for _, f := range list {
-		got[f.Code] = append(got[f.Code], f.Element.Value+" "+f.Detail.Value)
+		got[f.Code] = append(got[f.Code], strings.TrimSpace(f.Element.Value+" "+f.Detail.Value))
 	}
 	return got
 }
@@ -43,19 +58,7 @@ func TestSiteTemplateSaveReturnsWarningsAndStoresTheContent(t *testing.T) {
 	res := created
 
 	got := findings(res.Warnings)
-	require.Len(t, got[siteapi.LintCodeMissingAlt], 1)
-	assert.Contains(t, got[siteapi.LintCodeMissingAlt][0], "https://cdn.example.com/hero.png")
-	require.Len(t, got[siteapi.LintCodeLowContrast], 1)
-	assert.Contains(t, got[siteapi.LintCodeLowContrast][0], "Faint print")
-	assert.Contains(t, got[siteapi.LintCodeLowContrast][0], "needs 4.5:1")
-	require.Len(t, got[siteapi.LintCodeOffBrandColor], 2, "red and light gray; white and #202124 are the kit's")
-	assert.Contains(t, got[siteapi.LintCodeOffBrandColor][0], "Sale")
-	assert.Contains(t, got[siteapi.LintCodeOffBrandColor][0], "#cc0000")
-	assert.Contains(t, got[siteapi.LintCodeOffBrandColor][1], "#eeeeee")
-	require.Len(t, got[siteapi.LintCodeOffBrandFont], 1)
-	assert.Contains(t, got[siteapi.LintCodeOffBrandFont][0], "Sale")
-	assert.Equal(t, []string{`<img src="https://cdn.example.com/hero.png"> https://cdn.example.com/hero.png`},
-		got[siteapi.LintCodeReservedHost], "the image is at a name reserved for examples")
+	assert.Equal(t, templateWarnings, got)
 
 	// Warnings never block: the template is stored as written.
 	row := env.DB.EmailTemplate.GetX(ctx, int64(res.ID))
@@ -73,8 +76,8 @@ func TestSiteTemplateSaveWithoutABrandKitSkipsBrandWarnings(t *testing.T) {
 	res := created
 
 	got := findings(res.Warnings)
-	assert.Len(t, got[siteapi.LintCodeMissingAlt], 1)
-	assert.Len(t, got[siteapi.LintCodeLowContrast], 1)
+	assert.Equal(t, templateWarnings[siteapi.LintCodeMissingAlt], got[siteapi.LintCodeMissingAlt])
+	assert.Equal(t, templateWarnings[siteapi.LintCodeLowContrast], got[siteapi.LintCodeLowContrast])
 	assert.Empty(t, got[siteapi.LintCodeOffBrandColor], "no Brand kit saved: nothing to compare to")
 	assert.Empty(t, got[siteapi.LintCodeOffBrandFont])
 }
@@ -105,13 +108,13 @@ func TestSiteTemplateSaveRefusesOnlyWhatCannotRender(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	before := env.DB.EmailTemplate.Query().CountX(ctx)
 
 	_, err := c.SiteTemplatesCreate(ctx, &siteapi.CreateTemplateInput{
 		Name: "Broken", Body: siteapi.NewOptString("<div><span>unclosed</div>"),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmePublicID})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Equal(t, before, env.DB.EmailTemplate.Query().CountX(ctx), "nothing stored")
+	_, lookupErr := env.DB.Scoped(fixtures.AcmeID).EmailTemplate().Query().Where(emailtemplate.Name("Broken")).Only(ctx)
+	assert.True(t, ent.IsNotFound(lookupErr))
 }
 
 func TestSiteBroadcastSaveReturnsWarnings(t *testing.T) {
@@ -127,16 +130,17 @@ func TestSiteBroadcastSaveReturnsWarnings(t *testing.T) {
 	require.NoError(t, err)
 	res := created
 	got := findings(res.Warnings)
-	assert.Len(t, got[siteapi.LintCodeMissingAlt], 1)
-	assert.Len(t, got[siteapi.LintCodeOffBrandFont], 1)
-	assert.Len(t, got[siteapi.LintCodeReservedHost], 1)
+	assert.Equal(t, templateWarnings[siteapi.LintCodeMissingAlt], got[siteapi.LintCodeMissingAlt])
+	assert.Equal(t, templateWarnings[siteapi.LintCodeOffBrandFont], got[siteapi.LintCodeOffBrandFont])
+	assert.Equal(t, templateWarnings[siteapi.LintCodeReservedHost], got[siteapi.LintCodeReservedHost])
 
 	// A write of the subject alone lints what is stored.
 	updated, err := c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(res.ID))), Content: testhelper.SiteEmailEdit(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Hello")})},
 		siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: res.ID})
 	require.NoError(t, err)
 	upd := updated
-	assert.Len(t, findings(upd.Warnings)[siteapi.LintCodeMissingAlt], 1)
+	altWarnings := findings(upd.Warnings)[siteapi.LintCodeMissingAlt]
+	assert.Equal(t, []string{heroImage}, altWarnings)
 }
 
 func TestSiteTemplateSaveOfACleanMessageHasNoWarnings(t *testing.T) {
@@ -165,7 +169,8 @@ func TestSiteTemplateReadReturnsWarnings(t *testing.T) {
 	// The editor opened later shows what a save would answer.
 	got, err := c.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: fixtures.AcmePublicID, ID: created.ID})
 	require.NoError(t, err)
-	assert.Len(t, findings(got.Warnings)[siteapi.LintCodeMissingAlt], 1)
+	altWarnings := findings(got.Warnings)[siteapi.LintCodeMissingAlt]
+	assert.Equal(t, []string{heroImage}, altWarnings)
 }
 
 func TestSiteBroadcastDraftReadReturnsWarningsAndSchedules(t *testing.T) {
@@ -182,7 +187,8 @@ func TestSiteBroadcastDraftReadReturnsWarningsAndSchedules(t *testing.T) {
 
 	got, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: created.ID})
 	require.NoError(t, err)
-	assert.Len(t, findings(got.Warnings)[siteapi.LintCodeMissingAlt], 1, "a draft's read carries the warnings Schedule shows")
+	altWarnings := findings(got.Warnings)[siteapi.LintCodeMissingAlt]
+	assert.Equal(t, []string{heroImage}, altWarnings)
 
 	// Warnings never block a Schedule.
 	scheduled, err := c.SiteBroadcastsSchedule(ctx, &siteapi.ScheduleBroadcastInput{
@@ -216,20 +222,22 @@ func TestSiteAutomationSaveReturnsTheWarningsOfEachEmailStep(t *testing.T) {
 	require.NoError(t, err)
 
 	byStep := stepFindings(created.Warnings)
-	assert.Len(t, byStep, 2, "only the steps with warnings are listed: %v", byStep)
-	require.Len(t, byStep[warned][siteapi.LintCodeMissingAlt], 1)
-	assert.Contains(t, byStep[warned][siteapi.LintCodeMissingAlt][0], "https://cdn.example.com/hero.png")
-	assert.Len(t, byStep[nested][siteapi.LintCodeMissingAlt], 1, "a step inside a fork is linted too")
+	steps := slices.Sorted(maps.Keys(byStep))
+	assert.ElementsMatch(t, []string{warned, nested}, steps)
+	assert.Equal(t, []string{heroImage}, byStep[warned][siteapi.LintCodeMissingAlt])
+	assert.Equal(t, []string{`<img src="https://cdn.example.com/a.png">`}, byStep[nested][siteapi.LintCodeMissingAlt])
 
 	// A rename lints what the draft holds, and so does a read.
 	updated, err := c.SiteAutomationsUpdate(ctx, &siteapi.UpdateAutomationInput{
 		Revision: siteapi.Revision(env.AutomationRevision(ctx, t, int64(created.ID))), Name: siteapi.NewOptName("Renamed"),
 	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: ws, ID: created.ID})
 	require.NoError(t, err)
-	assert.Len(t, stepFindings(updated.Warnings)[warned][siteapi.LintCodeMissingAlt], 1)
+	afterRename := stepFindings(updated.Warnings)
+	assert.Equal(t, byStep, afterRename)
 	got, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: ws, ID: created.ID})
 	require.NoError(t, err)
-	assert.Len(t, stepFindings(got.Warnings)[warned][siteapi.LintCodeMissingAlt], 1)
+	readWarnings := stepFindings(got.Warnings)
+	assert.Equal(t, byStep, readWarnings)
 
 	// Warnings never block a Publish; the live version is linted once there is no draft.
 	published, err := c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, int64(created.ID)))},
@@ -238,7 +246,8 @@ func TestSiteAutomationSaveReturnsTheWarningsOfEachEmailStep(t *testing.T) {
 	assert.Equal(t, siteapi.AutomationStatusActive, published.Status)
 	got, err = c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: ws, ID: created.ID})
 	require.NoError(t, err)
-	assert.Len(t, stepFindings(got.Warnings)[warned][siteapi.LintCodeMissingAlt], 1)
+	liveWarnings := stepFindings(got.Warnings)
+	assert.Equal(t, byStep, liveWarnings)
 }
 
 func TestSiteAutomationSaveRefusesAnEmailStepThatCannotRender(t *testing.T) {

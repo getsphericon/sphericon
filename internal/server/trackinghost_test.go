@@ -266,5 +266,6 @@ func TestAnEmailLinkOfADeletedMessageStillRedirects(t *testing.T) {
 	resp := hostReq(env, http.MethodGet, fixtures.TrackingDomainServingHost, "/e/c/"+token)
 	assert.Equal(t, http.StatusFound, resp.Code)
 	assert.Equal(t, "https://example.com/old", resp.Header().Get("Location"))
-	assert.Empty(t, env.QueuedEnvelopes(t), "a click on a deleted message records nothing")
+	queued := env.QueuedEnvelopes(t)
+	assert.Empty(t, queued, "a click on a deleted message records nothing")
 }

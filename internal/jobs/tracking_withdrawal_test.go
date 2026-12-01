@@ -33,8 +33,10 @@ func TestADefaultTurnedToDontTrackWithdrawsSMSAndTelegramMessagesWithoutAGrant(t
 	env.LacunaTwilio(t)
 	env.LacunaTelegram(t)
 	lacunaTracking(t, env, externalapi.EngagementTrackingChannelTelegram, fayChat, externalapi.EngagementTrackingStateGranted)
-	require.NoError(t, env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaSmsLinksID))
-	require.NoError(t, env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaTelegramClicksID))
+	smsErr := env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaSmsLinksID)
+	require.NoError(t, smsErr)
+	telegramErr := env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaTelegramClicksID)
+	require.NoError(t, telegramErr)
 	telegramBefore := lacunaReport(t, env, fixtures.BroadcastLacunaTelegramClicksID)
 	require.Zero(t, telegramBefore.UntrackedCount, "every Telegram message went out tracked")
 	require.Greater(t, telegramBefore.SentCount, int32(1), "the chat that granted is not the only one")
@@ -64,8 +66,10 @@ func sendToLacunasChatsThenStopTracking(t *testing.T, env *testhelper.TestEnv, g
 	for _, chat := range granted {
 		lacunaTracking(t, env, externalapi.EngagementTrackingChannelTelegram, chat, externalapi.EngagementTrackingStateGranted)
 	}
-	require.NoError(t, env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaTelegramClicksID))
-	require.Zero(t, lacunaReport(t, env, fixtures.BroadcastLacunaTelegramClicksID).UntrackedCount, "every message went out tracked")
+	sendErr := env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaTelegramClicksID)
+	require.NoError(t, sendErr)
+	before := lacunaReport(t, env, fixtures.BroadcastLacunaTelegramClicksID)
+	require.Zero(t, before.UntrackedCount, "every message went out tracked")
 	lena := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
 	_, err := lena.SiteWorkspacesSetEngagementTrackingDefault(ctx, &siteapi.SiteSetEngagementTrackingDefaultInput{
 		Revision:                  siteapi.Revision(env.WorkspaceRevision(ctx, t, fixtures.LacunaPublicID)),

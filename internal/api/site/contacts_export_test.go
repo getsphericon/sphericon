@@ -6,9 +6,13 @@ import (
 	"testing"
 
 	"github.com/go-faster/jx"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -41,9 +45,20 @@ func TestSiteContactsExportIsForOwnersAndAdmins(t *testing.T) {
 	res, err := env.SiteActor(t, fixtures.AdminAliceEmail).SiteContactsExport(t.Context(), params)
 	require.NoError(t, err)
 	doc := readSiteExport(t, res)
-	assert.Len(t, doc.Events, 3)
-	assert.Len(t, doc.OutboundMessages, 3)
-	assert.Len(t, doc.BroadcastRecipients, 1)
+	ctx := t.Context()
+	wantEvents := env.DB.Event.Query().Where(event.ContactID(fixtures.ContactExportSubjectID)).IDsX(ctx)
+	eventIDs := lo.Map(doc.Events, func(e siteapi.ContactExportEvent, _ int) int64 { return int64(e.ID) })
+	assert.ElementsMatch(t, wantEvents, eventIDs)
+	// The Contact's messages and the ones sent to its address with no Contact named, such as a
+	// Transactional send.
+	wantMessages := env.DB.OutboundMessage.Query().Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.Or(
+		outboundmessage.ContactID(fixtures.ContactExportSubjectID), outboundmessage.Destination(fixtures.ContactExportSubjectEmail),
+	)).IDsX(ctx)
+	messageIDs := lo.Map(doc.OutboundMessages, func(m siteapi.ContactExportOutboundMessage, _ int) int64 { return int64(m.ID) })
+	assert.ElementsMatch(t, wantMessages, messageIDs)
+	wantRecipients := env.DB.BroadcastRecipient.Query().Where(broadcastrecipient.ContactID(fixtures.ContactExportSubjectID)).IDsX(ctx)
+	recipientIDs := lo.Map(doc.BroadcastRecipients, func(r siteapi.ContactExportBroadcastRecipient, _ int) int64 { return int64(r.ID) })
+	assert.ElementsMatch(t, wantRecipients, recipientIDs)
 
 	_, err = env.SiteActor(t, fixtures.MemberMaryEmail).SiteContactsExport(t.Context(), params)
 	refused := testhelper.SiteRefusal(t, err, http.StatusForbidden)

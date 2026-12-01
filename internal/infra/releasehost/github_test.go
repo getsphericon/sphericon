@@ -51,5 +51,6 @@ func TestGitHubHonoursTheProxyVariables(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, "9.9.9", v)
-	assert.Equal(t, "/repos/"+releasehosttest.Repo+"/releases/latest", testhelper.Receive(t, hit, "the release source is called"))
+	path := testhelper.Receive(t, hit, "the release source is called")
+	assert.Equal(t, "/repos/"+releasehosttest.Repo+"/releases/latest", path)
 }

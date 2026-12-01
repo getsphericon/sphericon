@@ -43,5 +43,6 @@ func TestDeletingATestInboxKeepsItsCapturedMessages(t *testing.T) {
 	})
 
 	require.NoError(t, err)
-	assert.Equal(t, 2, env.DB.CapturedMessage.Query().Where(capturedmessage.WorkspaceID(fixtures.GlobexID)).CountX(t.Context()))
+	kept := env.DB.CapturedMessage.Query().Where(capturedmessage.WorkspaceID(fixtures.GlobexID)).IDsX(t.Context())
+	assert.ElementsMatch(t, []int64{fixtures.CapturedMessageGlobexWelcomeID, fixtures.CapturedMessageGlobexNewsletterID}, kept)
 }

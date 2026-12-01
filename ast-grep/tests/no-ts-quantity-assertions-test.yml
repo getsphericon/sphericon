@@ -1,0 +1,62 @@
+id: no-ts-quantity-assertions
+valid:
+  - |
+    let attempts = 0
+    worker.use(handle(() => {
+      attempts += 1
+      return attempts === 1 ? refused() : accepted()
+    }))
+    await expect.element(screen.getByText('Signed up')).toBeVisible()
+  - 'expect(ids).toEqual(expectedIDs)'
+  - 'expect(report.count).toBe(3)'
+  - |
+    const last = records[records.length - 1]
+    expect(last).toEqual(expected)
+  - 'await expect.poll(() => report.count).toBe(3)'
+  - 'assert.deepEqual(ids, expectedIDs)'
+  - 'assert.deepEqual(items[items.length - 1], expected)'
+  - |
+    const at = unmatched.findIndex((d) => d.code === code)
+    assert.notEqual(at, -1)
+invalid:
+  - 'expect(records).toHaveLength(1)'
+  - 'await expect(locator).toHaveCount(1)'
+  - 'expect(mock).toHaveBeenCalledTimes(1)'
+  - 'expect(records.length).toBe(3)'
+  - |
+    const after = records.length
+    expect(after).toBe(before + 1)
+  - 'await expect.poll(() => events.length).toBe(2)'
+  - |
+    const before = contacts.length
+    await save()
+    expect(contacts.length - before).toBe(1)
+  - |
+    const after = records.size
+    expect(after - originalSize).toBe(2)
+  - 'assert.equal(records.length, 1)'
+  - 'assert.strictEqual(records.length, 1, "one record")'
+  - 'assert.deepStrictEqual(seen.size, 2)'
+  - 'assert.ok(records.length > 0)'
+  - 'assert(records.length === 2)'
+  - |
+    const after = records.length
+    assert.equal(after, before + 1)
+  - |
+    const before = contacts.length
+    await save()
+    assert.strictEqual(contacts.length - before, 1)
+  - |
+    let listFetches = 0
+    worker.use(handleList(() => {
+      listFetches++
+      return HttpResponse.json(page([]))
+    }))
+    await expect.poll(() => listFetches).toBe(2)
+  - |
+    let calls = 0
+    const load = async () => {
+      calls += 1
+      return 'loaded'
+    }
+    expect(calls).toBe(1)

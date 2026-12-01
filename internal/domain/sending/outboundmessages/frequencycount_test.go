@@ -72,7 +72,8 @@ func TestAMarketingEmailWithNoCapIsCountedWithoutItsDestinationLock(t *testing.T
 
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Sent, res.Outcome)
-	assert.Equal(t, 1, counted(t, env, fixtures.AcmeID, channels.Email, *alice.Email))
+	places := counted(t, env, fixtures.AcmeID, channels.Email, *alice.Email)
+	assert.Equal(t, 1, places)
 }
 
 // Acme's SMS cap holds every number: a marketing text waits for its number's lock, and counts once it
@@ -91,7 +92,8 @@ func TestAMarketingTextToACappedNumberWaitsForItsDestinationLock(t *testing.T) {
 
 	require.NoError(t, errs["text"])
 	assert.Equal(t, outboundmessages.Sent, res.Outcome)
-	assert.Equal(t, 1, counted(t, env, fixtures.AcmeID, channels.SMS, fixtures.ContactTexterPhone))
+	places := counted(t, env, fixtures.AcmeID, channels.SMS, fixtures.ContactTexterPhone)
+	assert.Equal(t, 1, places)
 }
 
 func TestATelegramMessageCountsAtEachBindingAndADroppedBindingLosesItsPlace(t *testing.T) {
@@ -104,8 +106,10 @@ func TestATelegramMessageCountsAtEachBindingAndADroppedBindingLosesItsPlace(t *t
 
 	require.Equal(t, outboundmessages.Sent, first.Outcome)
 	require.Equal(t, outboundmessages.Sent, second.Outcome, "the other chat took it")
-	assert.Equal(t, 2, counted(t, env, fixtures.LacunaID, channels.Telegram, tiaChat), "both messages reached the first chat")
-	assert.Equal(t, 1, counted(t, env, fixtures.LacunaID, channels.Telegram, tiaOtherChat), "only the first reached the chat that is gone")
+	firstChatPlaces := counted(t, env, fixtures.LacunaID, channels.Telegram, tiaChat)
+	assert.Equal(t, 2, firstChatPlaces, "both messages reached the first chat")
+	goneChatPlaces := counted(t, env, fixtures.LacunaID, channels.Telegram, tiaOtherChat)
+	assert.Equal(t, 1, goneChatPlaces, "only the first reached the chat that is gone")
 }
 
 func TestASendCapDeferralLeavesNoPlaceCounted(t *testing.T) {
@@ -114,11 +118,13 @@ func TestASendCapDeferralLeavesNoPlaceCounted(t *testing.T) {
 	m := sendCapModule(env, c)
 	capped(t, env, fixtures.AcmeID, new(1))
 
-	require.Equal(t, outboundmessages.Sent, send(t, m, env, "count:cap:1").Outcome)
+	first := send(t, m, env, "count:cap:1")
+	require.Equal(t, outboundmessages.Sent, first.Outcome)
 	res := send(t, m, env, "count:cap:2")
 
 	require.Equal(t, outboundmessages.Deferral, res.Outcome)
-	assert.Equal(t, 1, counted(t, env, fixtures.AcmeID, channels.Email, fixtures.ContactAliceEmail), "the deferred message holds no place")
+	places := counted(t, env, fixtures.AcmeID, channels.Email, fixtures.ContactAliceEmail)
+	assert.Equal(t, 1, places, "the deferred message holds no place")
 }
 
 func TestAFailedMessageFreesItsPlace(t *testing.T) {
@@ -129,7 +135,8 @@ func TestAFailedMessageFreesItsPlace(t *testing.T) {
 
 	require.NoError(t, err)
 	require.Equal(t, outboundmessages.Failed, res.Outcome)
-	assert.Zero(t, counted(t, env, fixtures.AcmeID, channels.Email, fixtures.ContactAliceEmail))
+	places := counted(t, env, fixtures.AcmeID, channels.Email, fixtures.ContactAliceEmail)
+	assert.Zero(t, places)
 }
 
 func TestASkippedMessageFreesItsPlaces(t *testing.T) {
@@ -141,8 +148,10 @@ func TestASkippedMessageFreesItsPlaces(t *testing.T) {
 	res := sendToTia(t, env, telegramToTia(t, env, bot, "count:skipped"))
 
 	require.Equal(t, outboundmessages.Skipped, res.Outcome)
-	assert.Zero(t, counted(t, env, fixtures.LacunaID, channels.Telegram, tiaChat))
-	assert.Zero(t, counted(t, env, fixtures.LacunaID, channels.Telegram, tiaOtherChat))
+	firstChatPlaces := counted(t, env, fixtures.LacunaID, channels.Telegram, tiaChat)
+	assert.Zero(t, firstChatPlaces)
+	otherChatPlaces := counted(t, env, fixtures.LacunaID, channels.Telegram, tiaOtherChat)
+	assert.Zero(t, otherChatPlaces)
 }
 
 // A claim handed back after a provider failure keeps its place; when its Contact opts out before the
@@ -161,7 +170,8 @@ func TestAMessageSkippedAfterItsClaimFreesItsPlace(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, outboundmessages.Skipped, res.Outcome)
 	assert.Equal(t, 1, held, "the handed-back claim held its place")
-	assert.Zero(t, counted(t, env, fixtures.AcmeID, channels.Email, fixtures.ContactAliceEmail))
+	places := counted(t, env, fixtures.AcmeID, channels.Email, fixtures.ContactAliceEmail)
+	assert.Zero(t, places)
 }
 
 // A provider failure hands the claim back, and the retry takes it over: the claim held its place all
@@ -178,7 +188,8 @@ func TestAClaimTakenOverDoesNotCountTwice(t *testing.T) {
 
 	require.NoError(t, err)
 	require.Equal(t, outboundmessages.Sent, res.Outcome)
-	assert.Equal(t, 1, counted(t, env, fixtures.AcmeID, channels.Email, fixtures.ContactAliceEmail))
+	places := counted(t, env, fixtures.AcmeID, channels.Email, fixtures.ContactAliceEmail)
+	assert.Equal(t, 1, places)
 }
 
 func TestATransactionalEmailIsNotCounted(t *testing.T) {
@@ -188,5 +199,6 @@ func TestATransactionalEmailIsNotCounted(t *testing.T) {
 
 	require.NoError(t, err)
 	require.Equal(t, outboundmessages.Sent, res.Outcome)
-	assert.Zero(t, counted(t, env, fixtures.AcmeID, channels.Email, fixtures.ContactAliceEmail))
+	places := counted(t, env, fixtures.AcmeID, channels.Email, fixtures.ContactAliceEmail)
+	assert.Zero(t, places)
 }

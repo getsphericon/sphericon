@@ -154,7 +154,8 @@ func (env *TestEnv) StartTelegram(t *testing.T, bot TelegramBot, updateID, from 
 	u, err := url.Parse(link)
 	require.NoError(t, err)
 	update := TelegramMessage(updateID, from, "/start "+u.Query().Get("start"))
-	require.Equal(t, http.StatusOK, env.PostTelegramUpdate(t, bot, update).Code)
+	rec := env.PostTelegramUpdate(t, bot, update)
+	require.Equal(t, http.StatusOK, rec.Code)
 }
 
 // TelegramMessage is the update Telegram posts when person `from` writes text to the bot in their

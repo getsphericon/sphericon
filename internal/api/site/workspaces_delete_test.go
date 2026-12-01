@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -59,7 +60,8 @@ func TestDeleteWithWrongNameIsUnprocessable(t *testing.T) {
 	}
 	list, err := c.SiteWorkspacesList(t.Context())
 	require.NoError(t, err)
-	assert.Len(t, list, 1, "nothing was deleted")
+	ids := listedWorkspaceIDs(list)
+	assert.Equal(t, []siteapi.WorkspaceId{fixtures.InitechPublicID}, ids, "nothing was deleted")
 }
 
 func TestOnlyAnOwnerDeletesAWorkspace(t *testing.T) {
@@ -89,7 +91,8 @@ func TestDeletedWorkspaceIsHiddenFromEveryMemberAndListedForOwners(t *testing.T)
 	for _, email := range []string{fixtures.InitechOwnerOlgaEmail, fixtures.InitechCoOwnerOwenEmail} {
 		got, err := env.SiteActor(t, email).SiteWorkspacesListDeleted(ctx)
 		require.NoError(t, err)
-		require.Len(t, got, 1, email)
+		ids := lo.Map(got, func(w siteapi.SiteDeletedWorkspaceResource, _ int) siteapi.WorkspaceId { return w.ID })
+		require.Equal(t, []siteapi.WorkspaceId{fixtures.InitechPublicID}, ids, email)
 		assert.Equal(t, "Initech", got[0].Name)
 		assert.Equal(t, time.Time(got[0].DiscardedAt).Add(testhelper.DeletionWindow), time.Time(got[0].EraseAt))
 		assert.False(t, got[0].OnlyOwner, "Initech has two Owners, either can restore it: "+email)
@@ -107,7 +110,8 @@ func TestADeletedWorkspaceOfItsOnlyOwnerSaysSo(t *testing.T) {
 	got, err := env.SiteActor(t, fixtures.DeletedWorkspaceOwnerDanEmail).SiteWorkspacesListDeleted(t.Context())
 
 	require.NoError(t, err)
-	require.Len(t, got, 1)
+	ids := lo.Map(got, func(w siteapi.SiteDeletedWorkspaceResource, _ int) siteapi.WorkspaceId { return w.ID })
+	require.Equal(t, []siteapi.WorkspaceId{fixtures.BluthPublicID}, ids)
 	assert.Equal(t, fixtures.BluthName, got[0].Name)
 	assert.True(t, got[0].OnlyOwner)
 }
@@ -120,8 +124,8 @@ func TestDeletingOneWorkspaceLeavesTheOthers(t *testing.T) {
 
 	list, err := dora.SiteWorkspacesList(ctx)
 	require.NoError(t, err)
-	require.Len(t, list, 1)
-	assert.Equal(t, siteapi.WorkspaceId(fixtures.PiedPiperPublicID), list[0].ID)
+	ids := listedWorkspaceIDs(list)
+	assert.Equal(t, []siteapi.WorkspaceId{fixtures.PiedPiperPublicID}, ids)
 }
 
 func TestOwnerRestoresADeletedWorkspaceWithItsMembers(t *testing.T) {
@@ -140,8 +144,8 @@ func TestOwnerRestoresADeletedWorkspaceWithItsMembers(t *testing.T) {
 	for _, email := range []string{fixtures.InitechOwnerOlgaEmail, fixtures.InitechAdminAdaEmail, fixtures.InitechMemberMaxEmail} {
 		list, err := env.SiteActor(t, email).SiteWorkspacesList(ctx)
 		require.NoError(t, err)
-		require.Len(t, list, 1, email)
-		assert.Equal(t, siteapi.WorkspaceId(fixtures.InitechPublicID), list[0].ID)
+		ids := listedWorkspaceIDs(list)
+		assert.Equal(t, []siteapi.WorkspaceId{fixtures.InitechPublicID}, ids, email)
 	}
 }
 
@@ -198,7 +202,8 @@ func TestDeleteAndRestoreAreAuditEntries(t *testing.T) {
 
 	for _, action := range []string{events.ActionWorkspaceDelete, events.ActionWorkspaceRestore} {
 		got := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID, action)
-		require.Len(t, got, 1, action)
+		targets := auditTargetIDs(got)
+		require.Equal(t, []string{testhelper.ID(fixtures.AcmeID)}, targets, action)
 		assert.Equal(t, siteapi.AuditActorKindUser, got[0].Actor.Kind)
 		assert.Equal(t, "Acme", got[0].Target.Name.Value)
 	}

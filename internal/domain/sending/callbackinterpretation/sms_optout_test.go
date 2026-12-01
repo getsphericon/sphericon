@@ -42,6 +42,8 @@ func TestRedeliveredSTOPCannotUndoLaterSTART(t *testing.T) {
 		require.Equal(t, http.StatusOK, response.Code, response.Body.String())
 	}
 	post("SM-consent-stop", "STOP")
+	firstStop := optOutOf(t, env, knownNumber)
+	require.NotNil(t, firstStop)
 	post("SM-consent-start", "START")
 	post("SM-consent-stop", "STOP")
 	decision := textable(t, env, knownNumber)
@@ -51,12 +53,17 @@ func TestRedeliveredSTOPCannotUndoLaterSTART(t *testing.T) {
 	post("SM-consent-already-stopped", "STOP")
 	decision = textable(t, env, knownNumber)
 	assert.False(t, decision.Eligible, "an old START cannot undo a new STOP either")
-	changes := env.QueuedCount(t, events.NameSmsOptOutRecorded, nil)
-	assert.Equal(t, 2, changes, "observations of a standing opt-out do not repeat its transition")
-	public := env.QueuedCount(t, systemevent.SmsUnsubscribed, map[string]any{
+	newStop := optOutOf(t, env, knownNumber)
+	require.NotNil(t, newStop)
+	changes := env.QueuedMatching(t, events.NameSmsOptOutRecorded, nil)
+	changed := lo.Map(changes, func(m testhelper.QueuedMessage, _ int) any { return m.Data["phone"] })
+	assert.Equal(t, []any{knownNumber, knownNumber}, changed, "observations of a standing opt-out do not repeat its transition")
+	public := env.QueuedMatching(t, systemevent.SmsUnsubscribed, map[string]any{
 		"contactId": fixtures.ContactTexterID, "via": events.UnsubscribedByKeyword,
 	})
-	assert.Equal(t, 2, public, "each transition, and only a transition, is the Contact's sms.unsubscribed")
+	optOuts := lo.Map(public, func(m testhelper.QueuedMessage, _ int) any { return m.Data["dedupId"] })
+	assert.Equal(t, []any{fmt.Sprintf("opt-out:%d", firstStop.ID), fmt.Sprintf("opt-out:%d", newStop.ID)}, optOuts,
+		"each transition, and only a transition, is the Contact's sms.unsubscribed")
 }
 
 // confirmNumber records the Confirmation an API client asserts for the number.
@@ -80,14 +87,14 @@ func textable(t *testing.T, env *testhelper.TestEnv, number string) eligibility.
 // optOutOf is the number's opt-out on sms, nil when it has none.
 func optOutOf(t *testing.T, env *testhelper.TestEnv, number string) *ent.Unsubscribe {
 	t.Helper()
-	rows := env.DB.Unsubscribe.Query().Where(
+	row, err := env.DB.Unsubscribe.Query().Where(
 		unsubscribe.ChannelEQ(channels.SMS), unsubscribe.DestinationEQ(number),
-	).AllX(t.Context())
-	require.LessOrEqual(t, len(rows), 1)
-	if len(rows) == 0 {
+	).Only(t.Context())
+	if ent.IsNotFound(err) {
 		return nil
 	}
-	return rows[0]
+	require.NoError(t, err, "at most one opt-out of the number")
+	return row
 }
 
 // smsConfirmationOf is the number's Confirmation on sms, nil when it has none.
@@ -119,11 +126,10 @@ func TestASTOPFromAContactsNumberOptsTheNumberOutOfEverySMS(t *testing.T) {
 	assert.Equal(t, int64(fixtures.ContactTexterID), lo.FromPtr(stop.ContactID))
 	consent := smsConfirmationOf(t, env, knownNumber)
 	assert.Nil(t, consent, "the stop drops the consent it ends")
-	replies := env.QueuedCount(t, systemevent.SmsReceived, nil)
-	assert.Zero(t, replies, "a STOP is no reply")
-	unsubscribed := env.QueuedMessages(t, systemevent.SmsUnsubscribed)
-	require.Len(t, unsubscribed, 1)
-	data := unsubscribed[0].Data
+	replies := env.QueuedMatching(t, systemevent.SmsReceived, nil)
+	assert.Empty(t, replies, "a STOP is no reply")
+	unsubscribed := env.QueuedOne(t, systemevent.SmsUnsubscribed, nil)
+	data := unsubscribed.Data
 	assert.Equal(t, strconv.Itoa(fixtures.ContactTexterID), fmt.Sprint(data["contactId"]))
 	assert.Equal(t, knownNumber, data["phone"])
 	assert.Equal(t, events.UnsubscribedByKeyword, data["via"])
@@ -134,7 +140,7 @@ func TestASTOPFromAContactsNumberOptsTheNumberOutOfEverySMS(t *testing.T) {
 func TestASTOPFromANumberNoContactHasStillOptsItOut(t *testing.T) {
 	env := testhelper.Setup(t)
 	sms := env.AcmeTwilio(t)
-	contacts := env.DB.Contact.Query().CountX(t.Context())
+	contacts := env.DB.Contact.Query().IDsX(t.Context())
 
 	posted := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
 		inbound(sms, "SM0102", "+14155550199", "стоп"))
@@ -145,10 +151,10 @@ func TestASTOPFromANumberNoContactHasStillOptsItOut(t *testing.T) {
 	assert.Nil(t, stop.ContactID)
 	dec := textable(t, env, "+14155550199")
 	assert.Equal(t, skipreason.UnsubscribedEverything, dec.Reason)
-	contactsAfter := env.DB.Contact.Query().CountX(t.Context())
-	assert.Equal(t, contacts, contactsAfter, "a stranger's STOP creates no Contact")
-	unsubscribed := env.QueuedCount(t, systemevent.SmsUnsubscribed, nil)
-	assert.Zero(t, unsubscribed, "nor a Contact's Event")
+	contactsAfter := env.DB.Contact.Query().IDsX(t.Context())
+	assert.ElementsMatch(t, contacts, contactsAfter, "a stranger's STOP creates no Contact")
+	unsubscribed := env.QueuedMatching(t, systemevent.SmsUnsubscribed, nil)
+	assert.Empty(t, unsubscribed, "nor a Contact's Event")
 }
 
 func TestAStopInsideASentenceIsAReplyNotAnOptOut(t *testing.T) {
@@ -164,8 +170,7 @@ func TestAStopInsideASentenceIsAReplyNotAnOptOut(t *testing.T) {
 	assert.Nil(t, stop)
 	dec := textable(t, env, knownNumber)
 	assert.True(t, dec.Eligible)
-	replies := env.QueuedCount(t, systemevent.SmsReceived, map[string]any{"text": "please don't stop"})
-	assert.Equal(t, 1, replies)
+	env.QueuedOne(t, systemevent.SmsReceived, map[string]any{"text": "please don't stop"})
 }
 
 func TestARedeliveredSTOPRecordsOneOptOut(t *testing.T) {
@@ -202,14 +207,13 @@ func TestSTARTAfterSTOPLiftsTheOptOutWithAKeywordConfirmationAndTheNextTextGoesO
 	require.NotNil(t, consent)
 	assert.Equal(t, confirmation.ProvenanceKeyword, consent.Provenance)
 	assert.Equal(t, int64(fixtures.ContactTexterID), lo.FromPtr(consent.ContactID))
-	smsConfirmed := env.QueuedCount(t, systemevent.SmsConfirmed, map[string]any{
+	env.QueuedOne(t, systemevent.SmsConfirmed, map[string]any{
 		"provenance": "keyword", "contactId": fixtures.ContactTexterID,
 	})
-	assert.Equal(t, 1, smsConfirmed)
-	marketingConfirmed := env.QueuedCount(t, systemevent.MarketingConfirmed, nil)
-	assert.Zero(t, marketingConfirmed, "SMS consent is not email's")
-	replies := env.QueuedCount(t, systemevent.SmsReceived, nil)
-	assert.Zero(t, replies, "a START is no reply")
+	marketingConfirmed := env.QueuedMatching(t, systemevent.MarketingConfirmed, nil)
+	assert.Empty(t, marketingConfirmed, "SMS consent is not email's")
+	replies := env.QueuedMatching(t, systemevent.SmsReceived, nil)
+	assert.Empty(t, replies, "a START is no reply")
 
 	contact := env.DB.Contact.GetX(t.Context(), int64(fixtures.ContactTexterID))
 	id := int64(sms.Integration.ID)
@@ -243,7 +247,7 @@ func TestNeitherSTOPNorSTARTIsAnswered(t *testing.T) {
 func TestASTARTFromANumberNoContactHasLiftsItsStop(t *testing.T) {
 	env := testhelper.Setup(t)
 	sms := env.AcmeTwilio(t)
-	contacts := env.DB.Contact.Query().CountX(t.Context())
+	contacts := env.DB.Contact.Query().IDsX(t.Context())
 	stopped := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
 		inbound(sms, "SM0109", "+14155550199", "STOP"))
 	require.Equal(t, http.StatusOK, stopped.Code, stopped.Body.String())
@@ -258,6 +262,6 @@ func TestASTARTFromANumberNoContactHasLiftsItsStop(t *testing.T) {
 	require.NotNil(t, consent)
 	assert.Equal(t, confirmation.ProvenanceKeyword, consent.Provenance)
 	assert.Nil(t, consent.ContactID)
-	contactsAfter := env.DB.Contact.Query().CountX(t.Context())
-	assert.Equal(t, contacts, contactsAfter)
+	contactsAfter := env.DB.Contact.Query().IDsX(t.Context())
+	assert.ElementsMatch(t, contacts, contactsAfter)
 }

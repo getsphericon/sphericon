@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -62,6 +63,11 @@ func (h *harness) listHolds(t *testing.T) []serviceapi.HoldResource {
 	return list.Items
 }
 
+// holdKeys is the keys of listed holds, in the list's order.
+func holdKeys(items []serviceapi.HoldResource) []string {
+	return lo.Map(items, func(hold serviceapi.HoldResource, _ int) string { return hold.Key })
+}
+
 func (h *harness) requireHeld(t *testing.T, to string) {
 	t.Helper()
 	held := h.refusedSendOnAPI(t, to, "a send is refused with a 4xx")
@@ -76,13 +82,15 @@ func TestAHoldFreezesSendingAndClearingItResumes(t *testing.T) {
 	assert.Equal(t, "review", set.ReasonCode)
 	assert.Equal(t, "Sending is paused for now.", set.Message)
 	assert.Equal(t, fixtures.ServiceCredentialPrimaryName, set.SetBy)
-	require.Len(t, h.listHolds(t), 1)
+	listed := h.listHolds(t)
+	require.Equal(t, []string{"k1"}, holdKeys(listed))
 
 	h.requireHeld(t, "held@example.com")
 	assert.Empty(t, h.env.CustomerMail.Messages(), "a held message goes nowhere")
 
 	h.clearHold(t, "k1")
-	assert.Empty(t, h.listHolds(t))
+	remaining := h.listHolds(t)
+	assert.Empty(t, remaining)
 	h.sendOnAPI(t, "after@example.com")
 }
 
@@ -90,13 +98,14 @@ func TestSettingTheSameHoldTwiceIsHarmlessAndRenewingMovesItsExpiry(t *testing.T
 	h := newHarness(t)
 	h.setHold(t, "k1", time.Hour)
 	h.setHold(t, "k1", time.Hour)
-	require.Len(t, h.listHolds(t), 1, "the key is unique per Workspace")
+	listed := h.listHolds(t)
+	require.Equal(t, []string{"k1"}, holdKeys(listed), "the key is unique per Workspace")
 
 	h.setHold(t, "k1", 3*time.Hour)
 	h.clock.Advance(2 * time.Hour)
 	h.requireHeld(t, "renewed@example.com")
 	items := h.listHolds(t)
-	require.Len(t, items, 1)
+	require.Equal(t, []string{"k1"}, holdKeys(items))
 	assert.WithinDuration(t, h.clock.Now().Add(time.Hour), time.Time(items[0].ExpiresAt), time.Second)
 }
 
@@ -108,8 +117,11 @@ func TestAHoldPastItsExpiryIsIgnoredAtOnceWithNoCleanup(t *testing.T) {
 	h.clock.Advance(time.Hour + time.Second)
 
 	h.sendOnAPI(t, "lapsed@example.com")
-	assert.Empty(t, h.listHolds(t), "a lapsed hold is not listed")
-	assert.Equal(t, 1, h.env.DB.Hold.Query().Where(enthold.Key("k1")).CountX(t.Context()), "the row stays: nothing depends on a sweep")
+	listed := h.listHolds(t)
+	assert.Empty(t, listed, "a lapsed hold is not listed")
+	row, err := h.env.DB.Hold.Query().Where(enthold.WorkspaceID(fixtures.AcmeID), enthold.Key("k1")).Only(t.Context())
+	require.NoError(t, err, "the row stays: nothing depends on a sweep")
+	assert.True(t, row.ExpiresAt.Before(h.clock.Now()), "the stored row is the lapsed hold")
 }
 
 func TestASecondHoldKeepsSendingFrozenAfterTheFirstIsCleared(t *testing.T) {
@@ -144,7 +156,8 @@ func TestAHoldNeedsAFutureExpiryWithinTheMaximum(t *testing.T) {
 		refused := testhelper.ServiceRefusal(t, err, http.StatusUnprocessableEntity, name)
 		assert.NotEmpty(t, refused.Detail.Value, name)
 	}
-	assert.Zero(t, h.env.DB.Hold.Query().Where(enthold.Key("k")).CountX(t.Context()), "a refused hold stores nothing")
+	stored := h.env.DB.Hold.Query().Where(enthold.Key("k")).AllX(t.Context())
+	assert.Empty(t, stored, "a refused hold stores nothing")
 
 	_, err := h.trySetHold(t, "k", 30*24*time.Hour)
 	assert.NoError(t, err, "the maximum itself is accepted")
@@ -168,17 +181,14 @@ func TestAHoldListReportsThePendingDeletionOfADeletedWorkspace(t *testing.T) {
 	h.env.DeleteWorkspace(t, fixtures.AcmeID, discardedAt)
 
 	items := h.listHolds(t)
-	require.Len(t, items, 2)
-	assert.Equal(t, holds.KeyPendingDeletion, items[0].Key)
+	require.Equal(t, []string{holds.KeyPendingDeletion, fixtures.HoldAcmeLapsedKey}, holdKeys(items))
 	assert.Equal(t, string(holdreason.WorkspacePendingDeletion), items[0].ReasonCode)
-	assert.Equal(t, fixtures.HoldAcmeLapsedKey, items[1].Key)
 
 	h.env.Feed(t, func(tx *ent.Client) error {
 		return tx.Workspace.UpdateOneID(fixtures.AcmeID).ClearDiscardedAt().Exec(t.Context())
 	})
 	items = h.listHolds(t)
-	require.Len(t, items, 1)
-	assert.Equal(t, fixtures.HoldAcmeLapsedKey, items[0].Key)
+	assert.Equal(t, []string{fixtures.HoldAcmeLapsedKey}, holdKeys(items))
 }
 
 func TestHoldsOfAnUnknownWorkspaceAreNotFound(t *testing.T) {
@@ -204,7 +214,8 @@ func TestHoldsNeedTheWriteHoldsScope(t *testing.T) {
 		ReasonCode: "r", Message: "m", ExpiresAt: serviceapi.Timestamp(h.clock.Now().Add(time.Hour)),
 	}, serviceapi.ServiceHoldsSetParams{WorkspaceId: acme, Key: "k"})
 	require.Error(t, err)
-	assert.Zero(t, h.env.DB.Hold.Query().Where(enthold.Key("k")).CountX(t.Context()))
+	stored := h.env.DB.Hold.Query().Where(enthold.Key("k")).AllX(t.Context())
+	assert.Empty(t, stored)
 }
 
 func TestHoldEndpointsAreAbsentFromThePublicPort(t *testing.T) {

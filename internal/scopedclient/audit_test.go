@@ -48,22 +48,23 @@ func TestAuditedTagWritesRecordActorActionAndDiff(t *testing.T) {
 	require.NoError(t, s.Tag().DeleteOneID(created.ID).Exec(ctx))
 
 	got := auditEntries(t, env)
-	require.Len(t, got, 3)
+	actions := lo.Map(got, func(e *events.AuditEntry, _ int) string { return e.Action })
+	require.Equal(t, []string{"tag.create", "tag.update", "tag.delete"}, actions)
 	for _, e := range got {
 		assert.Equal(t, johnActor, e.Actor)
 		assert.Equal(t, acme, e.WorkspaceID)
 		assert.Equal(t, "tag", e.TargetType)
 		assert.Equal(t, testhelper.ID(created.ID), e.TargetID)
 	}
-	assert.Equal(t, "tag.create", got[0].Action)
 	assert.Equal(t, "audited", got[0].TargetName)
-	assert.JSONEq(t, `{"name":{"to":"audited"}}`, diffJSON(t, got[0]))
-	assert.Equal(t, "tag.update", got[1].Action)
+	createDiff := diffJSON(t, got[0])
+	assert.JSONEq(t, `{"name":{"to":"audited"}}`, createDiff)
 	assert.Equal(t, "renamed", got[1].TargetName)
-	assert.JSONEq(t, `{"name":{"from":"audited","to":"renamed"}}`, diffJSON(t, got[1]))
-	assert.Equal(t, "tag.delete", got[2].Action)
+	updateDiff := diffJSON(t, got[1])
+	assert.JSONEq(t, `{"name":{"from":"audited","to":"renamed"}}`, updateDiff)
 	assert.Equal(t, "renamed", got[2].TargetName, "the name is snapshotted before the row is gone")
-	assert.JSONEq(t, `{"name":{"from":"renamed"}}`, diffJSON(t, got[2]))
+	deleteDiff := diffJSON(t, got[2])
+	assert.JSONEq(t, `{"name":{"from":"renamed"}}`, deleteDiff)
 }
 
 func TestAuditedBulkWritesRecordOneEntryPerRow(t *testing.T) {
@@ -99,7 +100,8 @@ func TestAuditedWriteRollsBackWithItsTransaction(t *testing.T) {
 	// test writes: the scoped wrapper is the subject
 	_, err := s.Tag().Create().SetName("vip").SetNameKey("vip").Save(ctx)
 	require.Error(t, err)
-	assert.Empty(t, auditEntries(t, env))
+	entries := auditEntries(t, env)
+	assert.Empty(t, entries)
 
 	// An outer transaction that rolls back takes the entry with it.
 	err = env.Bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
@@ -108,7 +110,8 @@ func TestAuditedWriteRollsBackWithItsTransaction(t *testing.T) {
 		return boom
 	})
 	require.ErrorIs(t, err, boom)
-	assert.Empty(t, auditEntries(t, env))
+	entries = auditEntries(t, env)
+	assert.Empty(t, entries)
 	exists, err := env.DB.Scoped(acme).Tag().Query().Where(tag.Name("rolled-back")).Exist(ctx)
 	require.NoError(t, err)
 	assert.False(t, exists)
@@ -119,9 +122,9 @@ func TestAuditedWriteRollsBackWithItsTransaction(t *testing.T) {
 		return ts.Tag().Create().SetName("kept").SetNameKey("kept").Exec(ctx)
 	}))
 	got := auditEntries(t, env)
-	require.Len(t, got, 1, "WithinScopedTx keeps the actor of the scope")
+	targets := lo.Map(got, func(e *events.AuditEntry, _ int) string { return e.Action + ":" + e.TargetName })
+	require.Equal(t, []string{"tag.create:kept"}, targets, "WithinScopedTx keeps the actor of the scope")
 	assert.Equal(t, johnActor, got[0].Actor)
-	assert.Equal(t, "kept", got[0].TargetName)
 }
 
 type countingOpener struct{ calls int }
@@ -150,8 +153,8 @@ func TestAuditedWriteJoinsTheTransactionOfItsScope(t *testing.T) {
 	require.NoError(t, s.Tag().Create().SetName("joined").SetNameKey("joined").Exec(t.Context()))
 
 	assert.Zero(t, opener.calls)
-	require.Len(t, pub.changes, 1)
-	assert.Equal(t, "tag.create", pub.changes[0].Action)
+	actions := lo.Map(pub.changes, func(c ent.AuditChange, _ int) string { return c.Action })
+	require.Equal(t, []string{"tag.create"}, actions)
 	assert.Equal(t, johnActor, pub.changes[0].Actor)
 }
 
@@ -178,9 +181,9 @@ func TestIngestAndAnonymousScopesAreNeverAudited(t *testing.T) {
 	require.NoError(t, env.Bus.Act(env.DB.Scoped(acme), events.Actor{Kind: events.ActorSystem}).Tag().Create().SetName("by-system").SetNameKey("by-system").Exec(ctx))
 
 	got := auditEntries(t, env)
-	require.Len(t, got, 1)
+	targets := lo.Map(got, func(e *events.AuditEntry, _ int) string { return e.Action + ":" + e.TargetName })
+	require.Equal(t, []string{"tag.create:by-system"}, targets)
 	assert.Equal(t, events.ActorSystem, got[0].Actor.Kind)
-	assert.Equal(t, "by-system", got[0].TargetName)
 }
 
 // An upsert of an audited entity can only be DO NOTHING: an insert is audited, a conflict
@@ -197,7 +200,9 @@ func TestAuditedUpsertRecordsOnlyTheInsert(t *testing.T) {
 	require.NoError(t, upsert("upserted"))
 	require.ErrorContains(t, upsert("upserted"), "no rows")
 	require.ErrorContains(t, upsert("vip"), "no rows")
-	assert.Len(t, auditEntries(t, env), 1)
+	entries := auditEntries(t, env)
+	targets := lo.Map(entries, func(e *events.AuditEntry, _ int) string { return e.Action + ":" + e.TargetName })
+	assert.Equal(t, []string{"tag.create:upserted"}, targets)
 
 	// test writes: the scoped wrapper is the subject
 	err := s.Tag().Create().SetName("x").SetNameKey("x").OnConflictColumns(tag.FieldNameKey, tag.FieldWorkspaceID).Ignore().Exec(ctx)
@@ -260,7 +265,11 @@ func TestEveryAuditedEntityEmitsOnCreateAndDeleteButNotOnAnUnchangedUpdate(t *te
 		require.NoError(t, e.Delete(ctx, s, planted), e.Name)
 
 		got := auditEntries(t, env)[before:]
-		require.Len(t, got, 2, e.Name)
+		plantedID := testhelper.ID(planted)
+		facts := lo.Map(got, func(entry *events.AuditEntry, _ int) string {
+			return entry.Action[strings.LastIndex(entry.Action, ".")+1:] + ":" + entry.TargetID
+		})
+		require.Equal(t, []string{"create:" + plantedID, "delete:" + plantedID}, facts, e.Name)
 		for i, verb := range []string{"create", "delete"} {
 			assert.True(t, strings.HasSuffix(got[i].Action, "."+verb), "%s: %s", e.Name, got[i].Action)
 			assert.Equal(t, johnActor, got[i].Actor, e.Name)

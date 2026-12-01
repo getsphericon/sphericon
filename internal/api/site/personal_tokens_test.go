@@ -75,8 +75,8 @@ func TestAMemberMintsAPersonalTokenOfHerOwn(t *testing.T) {
 	assert.Equal(t, marysMembership, row.MembershipID)
 
 	marys := personalTokensOf(t, env, fixtures.MemberMaryEmail, fixtures.AcmePublicID)
-	require.Len(t, marys, 1)
-	assert.Equal(t, minted.Resource.ID, marys[0].ID)
+	marysIDs := lo.Map(marys, func(r siteapi.SitePersonalTokenResource, _ int) siteapi.EntityId { return r.ID })
+	assert.Equal(t, []siteapi.EntityId{minted.Resource.ID}, marysIDs)
 
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	workspaceTokens, err := john.SiteTokensList(t.Context(), siteapi.SiteTokensListParams{WorkspaceId: fixtures.AcmePublicID})
@@ -237,7 +237,8 @@ func TestAPersonalTokenActsAsItsUser(t *testing.T) {
 			TokenName: fixtures.VehementMemberPersonalTokenName,
 		},
 	}
-	require.Len(t, entries, 1)
+	targets := lo.Map(entries, func(entry *events.AuditEntry, _ int) string { return entry.TargetID })
+	require.Equal(t, []string{testhelper.ID(fixtures.ContactVehementVicID)}, targets)
 	assert.Equal(t, mel, entries[0].Actor)
 }
 

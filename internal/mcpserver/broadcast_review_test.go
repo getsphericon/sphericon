@@ -22,26 +22,28 @@ func TestAConnectionWithoutMCPSendReadsTheReviewWithItsClientWrapped(t *testing.
 	bearer := env.AgentConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeBroadcastsRead, apitokens.ScopeBroadcastsWrite)
 	s := env.MCPClient(t, bearer)
 	read := call(t, s, "broadcasts_get", map[string]any{"id": testhelper.ID(fixtures.BroadcastDraftID)})
-	require.False(t, read.IsError, text(t, read))
+	require.False(t, read.IsError, read.Text)
 	renamed := call(t, s, "broadcasts_update", map[string]any{
-		"id": testhelper.ID(fixtures.BroadcastDraftID), "revision": decode(t, text(t, read))["revision"], "name": "Renamed by an agent",
+		"id": testhelper.ID(fixtures.BroadcastDraftID), "revision": decode(t, read.Text)["revision"], "name": "Renamed by an agent",
 	})
-	require.False(t, renamed.IsError, text(t, renamed))
+	require.False(t, renamed.IsError, renamed.Text)
 
 	res := call(t, s, "broadcasts_review", map[string]any{"id": testhelper.ID(fixtures.BroadcastDraftID)})
 
-	require.False(t, res.IsError, text(t, res))
-	author := item(t, decode(t, text(t, res)), "authors", 0)
+	require.False(t, res.IsError, res.Text)
+	author := item(t, decode(t, res.Text), "authors", 0)
 	assert.Equal(t, "connection", author["kind"])
-	assert.Equal(t, map[string]any{"name": wrapped("Example Agent"), "host": wrapped("agent.example")}, object(t, author, "client"))
-	assert.Equal(t, fixtures.MemberMaryName, object(t, author, "user")["name"])
+	clientInfo := object(t, author, "client")
+	assert.Equal(t, map[string]any{"name": wrapped("Example Agent"), "host": wrapped("agent.example")}, clientInfo)
+	userInfo := object(t, author, "user")
+	assert.Equal(t, fixtures.MemberMaryName, userInfo["name"])
 
 	api, err := env.ExternalWithToken(t, bearer).BroadcastsReview(t.Context(), externalapi.BroadcastsReviewParams{ID: externalapi.EntityId(fixtures.BroadcastDraftID)})
 	require.NoError(t, err)
 	site, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsReview(t.Context(),
 		siteapi.SiteBroadcastsReviewParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(fixtures.BroadcastDraftID)})
 	require.NoError(t, err)
-	revision := decode(t, text(t, res))["revision"]
+	revision := decode(t, res.Text)["revision"]
 	assert.InDelta(t, float64(api.Revision), revision, 0)
 	assert.Equal(t, int64(api.Revision), int64(site.Revision))
 	assert.Equal(t, api.Authors[0].Client.Value.Host.Value, site.Authors[0].Client.Value.Host.Value)

@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { HttpResponse } from 'msw'
+import { useState } from 'react'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
@@ -17,7 +18,7 @@ import {
 import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/edit.tsx'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { page, TIMESTAMPS, testId, NO_CONTACT_FIELDS } from '../../test/payloads.ts'
-import { recording } from '../../test/recording.ts'
+import { recording, requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -29,6 +30,7 @@ beforeEach(() => {
 })
 
 const CREATE_ROUTE = routeMount(contactsRoute, { workspaceId: 'TestWs01' })
+const LIST_REQUEST = 'GET /site/workspaces/TestWs01/contacts'
 
 // Stands in for the contacts list screen: an active list query, so invalidation after a save
 // is observable as a refetch.
@@ -37,9 +39,14 @@ function ListProbe() {
   return null
 }
 
+function CreateContact() {
+  const [opened, setOpened] = useState(true)
+  return <ContactCreateModal opened={opened} onClose={() => setOpened(false)} />
+}
+
 test('creating a contact sends the filled keys and its tags, refreshes the list and closes the modal', async () => {
   const bodies: unknown[] = []
-  let listFetches = 0
+  const requests: string[] = []
   worker.use(
     handleSiteContactsCreate(async ({ request }) => {
       bodies.push(await request.json())
@@ -48,21 +55,20 @@ test('creating a contact sends the filled keys and its tags, refreshes the list 
         { status: 201 },
       )
     }),
-    handleSiteContactsList(() => {
-      listFetches++
+    handleSiteContactsList(({ request }) => {
+      requests.push(requestTarget(request))
       return HttpResponse.json(page([]))
     }),
   )
 
-  const onClose = vi.fn<() => void>()
   const { screen } = await renderWithRouter(
     <>
       <ListProbe />
-      <ContactCreateModal opened onClose={onClose} />
+      <CreateContact />
     </>,
     CREATE_ROUTE,
   )
-  await expect.poll(() => listFetches).toBe(1)
+  await expect.poll(() => requests).toEqual([LIST_REQUEST])
 
   await screen.getByLabelText('Email').fill('ada@example.com')
   await screen.getByLabelText('First name').fill('Ada')
@@ -73,8 +79,8 @@ test('creating a contact sends the filled keys and its tags, refreshes the list 
     .poll(() => bodies)
     .toEqual([{ email: 'ada@example.com', firstName: 'Ada', tags: ['lead'] }])
   await expect.element(screen.getByText('Contact created')).toBeInTheDocument()
-  await expect.poll(() => listFetches).toBe(2)
-  await expect.poll(() => onClose).toHaveBeenCalledOnce()
+  await expect.poll(() => requests).toEqual([LIST_REQUEST, LIST_REQUEST])
+  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
 })
 
 test('picking a country sends its code', async () => {
@@ -143,6 +149,7 @@ test('a malformed email is rejected before anything is sent', async () => {
 })
 
 const EDIT_ROUTE = routeMount(contactsEditRoute, { workspaceId: 'TestWs01', contactId: testId(7) })
+const DETAIL_REQUEST = `GET /site/workspaces/TestWs01/contacts/${testId(7)}`
 
 const LOADED_CONTACT = {
   id: testId(7),
@@ -162,18 +169,18 @@ function DetailProbe() {
 
 test('editing shows existing values with nulls as blanks; a cleared field is sent as null', async () => {
   const bodies: unknown[] = []
-  let detailFetches = 0
-  let listFetches = 0
+  const listRequests: string[] = []
+  const detailRequests: string[] = []
   worker.use(
     handleSiteContactsUpdate(
       recording(bodies, { id: testId(7), email: 'ada@example.com', revision: 2 }),
     ),
-    handleSiteContactsList(() => {
-      listFetches++
+    handleSiteContactsList(({ request }) => {
+      listRequests.push(requestTarget(request))
       return HttpResponse.json(page([]))
     }),
-    handleSiteContactsGet(() => {
-      detailFetches++
+    handleSiteContactsGet(({ request }) => {
+      detailRequests.push(requestTarget(request))
       return HttpResponse.json(LOADED_CONTACT)
     }),
   )
@@ -213,8 +220,8 @@ test('editing shows existing values with nulls as blanks; a cleared field is sen
       },
     ])
   await expect.element(screen.getByText('Contact updated')).toBeInTheDocument()
-  await expect.poll(() => listFetches).toBe(2)
-  await expect.poll(() => detailFetches).toBeGreaterThan(1)
+  await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
+  await expect.poll(() => detailRequests).toEqual([DETAIL_REQUEST, DETAIL_REQUEST])
 })
 
 test('clearing the last Tag submits an empty collection and shows the normalized saved contact', async () => {

@@ -323,7 +323,8 @@ test('a Telegram broadcast shows its figures without open or delivery ones', asy
     'Open rate',
     'Delivery rate',
   ]) {
-    expect(screen.getByText(absent, { exact: true }).elements()).toHaveLength(0)
+    const absentMessage = screen.getByText(absent, { exact: true }).elements()
+    expect(absentMessage).toEqual([])
   }
 })
 
@@ -359,7 +360,8 @@ test('an SMS broadcast shows its delivered and undelivered figures', async () =>
   await expect.element(screen.getByText('Undelivered', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('17', { exact: true })).toBeInTheDocument()
   for (const absent of ['Opened', 'Bounced', 'Complained', 'Open rate', 'Delivery rate']) {
-    expect(screen.getByText(absent, { exact: true }).elements()).toHaveLength(0)
+    const absentMessage = screen.getByText(absent, { exact: true }).elements()
+    expect(absentMessage).toEqual([])
   }
 })
 

@@ -80,9 +80,8 @@ func TestSiteContactsEraseByEmailRecordsTheUserRequester(t *testing.T) {
 	require.NoError(t, err)
 
 	msgs := env.QueuedMessages(t, systemevent.ContactErased)
-	require.Len(t, msgs, 1)
-	assert.Equal(t, "user", msgs[0].Data["requesterKind"])
-	assert.NotZero(t, msgs[0].Data["requesterId"])
+	requesters := erasedRequesters(msgs)
+	assert.Equal(t, []string{fmt.Sprintf("user %d", fixtures.OwnerJohnID)}, requesters)
 }
 
 // Erase by address leaves an Audit entry for the removed Contact that carries no address
@@ -95,7 +94,8 @@ func TestSiteContactsEraseByEmailAuditEntryHoldsNoAddress(t *testing.T) {
 
 	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID, "contact.delete")
 
-	require.Len(t, got, 1)
+	targets := auditTargetIDs(got)
+	require.Equal(t, []string{testhelper.ID(fixtures.ContactExportSubjectID)}, targets)
 	assert.Equal(t, siteapi.AuditActorKindUser, got[0].Actor.Kind)
 	assert.NotContains(t, fmt.Sprintf("%+v", got[0]), fixtures.ContactExportSubjectEmail)
 	assert.Empty(t, got[0].Target.Name.Value, "no name of the erased Contact")

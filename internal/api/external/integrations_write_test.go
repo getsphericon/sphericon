@@ -58,9 +58,9 @@ func TestExternalIntegrationsWritesNeedTheWriteScope(t *testing.T) {
 	_, err = writer.IntegrationsGet(ctx, externalapi.IntegrationsGetParams{ID: id})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden, "write does not imply read")
 
-	n, err := env.DB.Scoped(fixtures.AcmeID).Integration().Query().Where(integration.ID(fixtures.IntegrationAcmeSesID)).Count(ctx)
-	require.NoError(t, err)
-	assert.Equal(t, 1, n, "a refused delete leaves the row")
+	kept, err := env.DB.Scoped(fixtures.AcmeID).Integration().Query().Where(integration.ID(fixtures.IntegrationAcmeSesID)).Only(ctx)
+	require.NoError(t, err, "a refused delete leaves the row")
+	assert.Nil(t, kept.DiscardedAt, "a refused delete leaves the row")
 }
 
 func TestExternalIntegrationsCreateNeverReturnsSecrets(t *testing.T) {

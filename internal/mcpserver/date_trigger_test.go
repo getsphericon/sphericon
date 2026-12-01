@@ -32,13 +32,13 @@ func TestMCPWritesADateTrigger(t *testing.T) {
 	trigger["entryPolicy"] = "again"
 	refused := call(t, s, "automations_create", map[string]any{"name": "Trial ending again", "trigger": trigger})
 
-	require.False(t, created.IsError, text(t, created))
-	read := decode(t, text(t, created))["draft"].(map[string]any)["trigger"].(map[string]any)
+	require.False(t, created.IsError, created.Text)
+	read := decode(t, created.Text)["draft"].(map[string]any)["trigger"].(map[string]any)
 	assert.Equal(t, map[string]any{
 		"kind": "date", "field": map[string]any{"kind": "customField", "key": "trial_ends_at"},
 		"recurrence": "once", "offsetDays": float64(-3), "localTime": "10:00",
 	}, read)
-	assert.True(t, refused.IsError, text(t, refused))
+	assert.True(t, refused.IsError, refused.Text)
 }
 
 // A birthday written through a Connection without mcp:send is send-locked (ADR 0132 as amended by
@@ -46,12 +46,12 @@ func TestMCPWritesADateTrigger(t *testing.T) {
 // mcp:send, it enrolls the Contact.
 func TestABirthdayWrittenThroughAConnectionStartsASendOnlyWithMCPSend(t *testing.T) {
 	for name, c := range map[string]struct {
-		scopes      []apitokens.Scope
-		enrollments int
-		skipped     []automationskippedentry.Reason
+		scopes   []apitokens.Scope
+		contacts []int
+		skipped  []automationskippedentry.Reason
 	}{
 		"without mcp:send": {scopes: writerScopes, skipped: []automationskippedentry.Reason{automationskippedentry.ReasonSendLocked}},
-		"with mcp:send":    {scopes: withSend, enrollments: 1},
+		"with mcp:send":    {scopes: withSend, contacts: []int{fixtures.ContactAliceID}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			clock := testhelper.NewClock(time.Date(2027, time.March, 13, 12, 0, 0, 0, time.UTC))
@@ -70,18 +70,18 @@ func TestABirthdayWrittenThroughAConnectionStartsASendOnlyWithMCPSend(t *testing
 			written := call(t, s, "contacts_update", map[string]any{
 				"id": testhelper.ID(fixtures.ContactAliceID), "revision": 1, "birthday": "1990-03-14",
 			})
-			require.False(t, written.IsError, text(t, written))
+			require.False(t, written.IsError, written.Text)
 			clock.Set(time.Date(2027, time.March, 14, 10, 5, 0, 0, time.UTC))
 			require.NoError(t, testhelper.Module[*automations.StepExecution](env).DecideOccurrences(ctx, acme, created.ID))
 			enrollments, err := env.DB.AutomationRun.Query().
-				Where(automationrun.AutomationID(created.ID), automationrun.ContactID(fixtures.ContactAliceID)).Count(ctx)
+				Where(automationrun.AutomationID(created.ID), automationrun.ContactID(fixtures.ContactAliceID)).Select(automationrun.FieldContactID).Ints(ctx)
 			require.NoError(t, err)
 			skipped, err := env.DB.AutomationSkippedEntry.Query().
 				Where(automationskippedentry.AutomationID(created.ID), automationskippedentry.ContactID(fixtures.ContactAliceID)).
 				Select(automationskippedentry.FieldReason).Strings(ctx)
 			require.NoError(t, err)
 
-			assert.Equal(t, c.enrollments, enrollments)
+			assert.ElementsMatch(t, c.contacts, enrollments)
 			assert.ElementsMatch(t, lo.Map(c.skipped, func(r automationskippedentry.Reason, _ int) string { return string(r) }), skipped)
 		})
 	}
@@ -100,8 +100,10 @@ func TestMCPEnrollmentsShowTheAnniversaryYearOfADateTrigger(t *testing.T) {
 		"automationId": testhelper.ID(fixtures.AutomationWelcomeSeriesID), "enrollmentId": testhelper.ID(fixtures.AutomationRunWelcomeCompletedID),
 	})
 
-	require.False(t, dated.IsError, text(t, dated))
-	assert.Equal(t, map[string]any{"recurrence": "yearly", "year": float64(2026)}, decode(t, text(t, dated))["occurrence"])
-	require.False(t, evented.IsError, text(t, evented))
-	assert.NotContains(t, decode(t, text(t, evented)), "occurrence")
+	require.False(t, dated.IsError, dated.Text)
+	datedTrigger := decode(t, dated.Text)
+	assert.Equal(t, map[string]any{"recurrence": "yearly", "year": float64(2026)}, datedTrigger["occurrence"])
+	require.False(t, evented.IsError, evented.Text)
+	eventTrigger := decode(t, evented.Text)
+	assert.NotContains(t, eventTrigger, "occurrence")
 }

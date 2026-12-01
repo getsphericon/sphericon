@@ -42,7 +42,8 @@ func TestCollectCarriesTheIdentityTheDeviceResolvesTo(t *testing.T) {
 	}))
 
 	got := queuedCollected(t, env)
-	require.Len(t, got, 2)
+	visitorIDs := lo.Map(got, func(e *events.CollectedEvent, _ int) string { return e.VisitorID })
+	require.Equal(t, []string{"dev-id", "dev-anon"}, visitorIDs)
 	known, anon := got[0], got[1]
 	assert.Equal(t, "signup", known.Action)
 	assert.EqualValues(t, fixtures.ContactAliceID, known.ContactID)
@@ -57,9 +58,9 @@ func TestCollectCarriesTheIdentityTheDeviceResolvesTo(t *testing.T) {
 	assert.Equal(t, "dev-anon", anon.VisitorID)
 	assert.True(t, anon.OccurredAt.IsZero())
 
-	n, err := env.DB.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID("dev-anon")).Count(ctx)
-	require.NoError(t, err)
-	assert.Equal(t, 1, n, "an unseen device is recorded on first event")
+	unseen, err := env.DB.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID("dev-anon")).Only(ctx)
+	require.NoError(t, err, "an unseen device is recorded on first event")
+	assert.Nil(t, unseen.ContactID, "an unidentified device is anonymous")
 }
 
 // Deleting a Contact clears its Visitors' contact_id (ON DELETE SET NULL), so the device of a
@@ -70,7 +71,8 @@ func TestCollectTreatsTheDeviceOfADeletedContactAsAnonymous(t *testing.T) {
 
 	require.NoError(t, testhelper.Module[*visitors.Module](env).Collect(ctx, env.DB.Scoped(fixtures.StarkID), []visitors.CollectEventInput{{VisitorID: fixtures.VisitorStarkVanishedVisitorID, Action: "login"}}))
 	got := queuedCollected(t, env)
-	require.Len(t, got, 1)
+	visitorIDs := lo.Map(got, func(e *events.CollectedEvent, _ int) string { return e.VisitorID })
+	require.Equal(t, []string{fixtures.VisitorStarkVanishedVisitorID}, visitorIDs)
 	assert.Zero(t, got[0].ContactID)
 }
 
@@ -94,5 +96,6 @@ func TestCollectRefusesABatchWithAnEventOutsideTheContractsBounds(t *testing.T) 
 		require.True(t, isRefusal, "%s: %v", name, err)
 		assert.Equal(t, validation.KindRefused, refusal.Kind(), name)
 	}
-	assert.Empty(t, queuedCollected(t, env), "no event of a refused batch is accepted")
+	accepted := queuedCollected(t, env)
+	assert.Empty(t, accepted, "no event of a refused batch is accepted")
 }

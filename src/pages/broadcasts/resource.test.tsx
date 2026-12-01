@@ -42,7 +42,7 @@ import {
   workspace as workspacePayload,
 } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
-import { recording } from '../../test/recording.ts'
+import { recording, requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
 import { routeMount } from '../../test/routeMount.ts'
@@ -56,6 +56,9 @@ const EDIT_ROUTE = routeMount(broadcastsEditRoute, {
   workspaceId: 'TestWs01',
   broadcastId: testId(7),
 })
+
+const LIST_REQUEST = 'GET /site/workspaces/TestWs01/broadcasts'
+const DETAIL_REQUEST = `GET /site/workspaces/TestWs01/broadcasts/${testId(7)}`
 
 // Where a sent or scheduled broadcast takes the person: its report.
 const REPORT = routeMount(broadcastsReportRoute, {
@@ -125,22 +128,22 @@ function domainsPage(items: ReturnType<typeof sendingDomain>[]) {
   })
 }
 
-// Serves the broadcasts API: records write bodies and counts list/detail fetches. The Workspace
+// Serves the broadcasts API: records write bodies and the list and detail requests. The Workspace
 // has one verified Sending domain unless `domains` says otherwise.
 function serve(status: string, domains = [sendingDomain('example.com', true)]) {
   const bodies: unknown[] = []
-  const fetches = { list: 0, detail: 0 }
+  const requests: { list: string[]; detail: string[] } = { list: [], detail: [] }
   worker.use(
     workspaces,
     handleSiteBroadcastsCreate(recording(bodies, { ...broadcast('draft'), id: testId(42) }, 201)),
     handleSiteBroadcastsUpdate(recording(bodies, broadcast(status))),
     handleSiteBroadcastsSend(() => HttpResponse.json(broadcast(status))),
-    handleSiteBroadcastsList(() => {
-      fetches.list++
+    handleSiteBroadcastsList(({ request }) => {
+      requests.list.push(requestTarget(request))
       return empty()
     }),
-    handleSiteBroadcastsGet(() => {
-      fetches.detail++
+    handleSiteBroadcastsGet(({ request }) => {
+      requests.detail.push(requestTarget(request))
       return HttpResponse.json(broadcast(status))
     }),
     handleSiteSegmentsList(empty),
@@ -152,7 +155,7 @@ function serve(status: string, domains = [sendingDomain('example.com', true)]) {
     handleSiteSegmentsPreview({ body: { count: 0, recipients: 0, unknownEngagement: 0 } }),
     handleSiteBroadcastsReview({ body: { revision: 1, authors: [], hosts: [] } }),
   )
-  return { bodies, fetches }
+  return { bodies, requests }
 }
 
 // Send now asks first (ADR 0132): the click, then the confirmation's own button.
@@ -165,7 +168,7 @@ async function confirmSendNow(screen: Awaited<ReturnType<typeof renderWithRouter
 }
 
 test('creating a broadcast sends only the filled keys, refreshes the list and opens the edit page', async () => {
-  const { bodies, fetches } = serve('draft')
+  const { bodies, requests } = serve('draft')
 
   const { screen, router } = await renderWithRouter(
     <>
@@ -174,7 +177,7 @@ test('creating a broadcast sends only the filled keys, refreshes the list and op
     </>,
     CREATE_ROUTE,
   )
-  await expect.poll(() => fetches.list).toBe(1)
+  await expect.poll(() => requests.list).toEqual([LIST_REQUEST])
 
   await screen.getByRole('button', { name: 'Continue' }).click()
   await screen.getByLabelText(/^Name/).fill('Launch')
@@ -187,7 +190,7 @@ test('creating a broadcast sends only the filled keys, refreshes the list and op
     .poll(() => bodies)
     .toEqual([{ name: 'Launch', segmentId: null, content: { channel: 'email', subject: 'Hello' } }])
   await expect.element(screen.getByText('Broadcast created')).toBeInTheDocument()
-  await expect.poll(() => fetches.list).toBe(2)
+  await expect.poll(() => requests.list).toEqual([LIST_REQUEST, LIST_REQUEST])
   await expect
     .poll(() => router.state.location.pathname)
     .toBe(
@@ -219,7 +222,7 @@ test('a new broadcast is not saved until its audience is chosen', async () => {
 })
 
 test('editing a draft; a cleared sender name is sent as null and the Segment is cleared too', async () => {
-  const { bodies, fetches } = serve('draft')
+  const { bodies, requests } = serve('draft')
 
   const { screen } = await renderWithRouter(
     <>
@@ -254,8 +257,8 @@ test('editing a draft; a cleared sender name is sent as null and the Segment is 
       },
     ])
   await expect.element(screen.getByText('Broadcast updated')).toBeInTheDocument()
-  await expect.poll(() => fetches.list).toBe(2)
-  await expect.poll(() => fetches.detail).toBeGreaterThan(1)
+  await expect.poll(() => requests.list).toEqual([LIST_REQUEST, LIST_REQUEST])
+  await expect.poll(() => requests.detail).toEqual([DETAIL_REQUEST, DETAIL_REQUEST])
 })
 
 test('editing a Telegram draft loads its message content and clears what is emptied', async () => {
@@ -497,7 +500,8 @@ test('the Integration a broadcast sends through is chosen among the email ones a
   const picker = screen.getByRole('combobox', { name: 'Send through' })
   await expect.element(picker).toHaveValue('Workspace default')
   await picker.click()
-  expect(screen.getByRole('option', { name: 'SMS gateway' }).elements()).toHaveLength(0)
+  const smsGatewayOption = screen.getByRole('option', { name: 'SMS gateway' }).elements()
+  expect(smsGatewayOption).toEqual([])
   await screen.getByRole('option', { name: 'Postmark' }).click()
   await screen.getByRole('combobox', { name: /^Audience/ }).click()
   await screen.getByRole('option', { name: 'All contacts' }).click()
@@ -574,7 +578,8 @@ test('an archived broadcast opens its report instead of the form', async () => {
   const { screen, router } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
 
   await expect.poll(() => router.state.location.pathname).toBe(REPORT)
-  expect(router.history.length).toBe(1)
+  const canReturnToPreviousPage = router.history.canGoBack()
+  expect(canReturnToPreviousPage).toBe(false)
   await expect.element(screen.getByRole('button', { name: 'Save' })).not.toBeInTheDocument()
 })
 
@@ -673,7 +678,9 @@ test('scheduling first shows the recipients counted now, without a Send cap', as
   expect(previews).toEqual([{ channel: 'email' }])
   expect(bodies).toEqual([])
   await screen.getByRole('button', { name: 'Schedule broadcast' }).click()
-  await expect.poll(() => bodies).toHaveLength(1)
+  await expect
+    .poll(() => bodies)
+    .toEqual([{ scheduledAt: new Date('2030-05-06T07:08').toISOString(), revision: 1 }])
 })
 
 // A Broadcast to a Segment through a chosen Integration is counted by the Segment's Condition as it
@@ -873,8 +880,10 @@ test('a Telegram broadcast offers no test send and can be scheduled', async () =
 
   await expect.element(screen.getByText('Broadcast scheduled')).toBeInTheDocument()
   expect(bodies).toEqual([{ scheduledAt: new Date('2030-05-06T07:08').toISOString(), revision: 1 }])
-  expect(screen.getByLabelText('Send a test to').elements()).toHaveLength(0)
-  expect(screen.getByRole('button', { name: 'Send test' }).elements()).toHaveLength(0)
+  const sendATestToControl = screen.getByLabelText('Send a test to').elements()
+  expect(sendATestToControl).toEqual([])
+  const sendTestButton = screen.getByRole('button', { name: 'Send test' }).elements()
+  expect(sendTestButton).toEqual([])
 })
 
 // An SMS Broadcast is tested on a phone number the author types (ADR 0080), then scheduled.
@@ -895,7 +904,8 @@ test('an SMS broadcast is test-sent to the typed number, then scheduled', async 
 
   await expect.element(screen.getByText('Test text sent')).toBeInTheDocument()
   expect(bodies).toEqual([{ phone: '+1 415 555 0100' }])
-  expect(screen.getByLabelText('Send a test to').elements()).toHaveLength(0)
+  const sendATestToControl = screen.getByLabelText('Send a test to').elements()
+  expect(sendATestToControl).toEqual([])
   await expect.element(screen.getByText(/Sent from/)).not.toBeInTheDocument()
 
   await screen.getByLabelText('Schedule for').fill('2030-05-06T07:08')
@@ -958,7 +968,7 @@ test('scheduling shows the warnings of the saved message and still schedules', a
   await dialog.getByRole('button', { name: 'Schedule broadcast' }).click()
 
   await expect.element(screen.getByText('Broadcast scheduled')).toBeInTheDocument()
-  expect(bodies).toHaveLength(1)
+  expect(bodies).toEqual([{ scheduledAt: new Date('2030-05-06T07:08').toISOString(), revision: 1 }])
   await expect.poll(() => router.state.location.pathname).toBe(REPORT)
 })
 
@@ -1046,7 +1056,9 @@ test('scheduling shows the review beside the count, a new host marked, and still
   expect(bodies).toEqual([])
 
   await dialog.getByRole('button', { name: 'Schedule broadcast' }).click()
-  await expect.poll(() => bodies).toHaveLength(1)
+  await expect
+    .poll(() => bodies)
+    .toEqual([{ scheduledAt: new Date('2030-05-06T07:08').toISOString(), revision: 1 }])
 })
 
 // A Connection whose client declared no host says so, and a link whose host a merge tag decides

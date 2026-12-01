@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -27,9 +28,9 @@ func TestExternalAuditListNeedsTheAuditReadScope(t *testing.T) {
 
 	page, err := env.ExternalScoped(t, apitokens.ScopeAuditRead).AuditEntriesList(ctx, externalapi.AuditEntriesListParams{})
 	require.NoError(t, err)
-	require.Len(t, page.Items, 1, "only the Workspace's own fixture entry")
+	ids := lo.Map(page.Items, func(e externalapi.AuditEntryResource, _ int) int64 { return int64(e.ID) })
+	require.Equal(t, []int64{fixtures.AcmeAuditEntryID}, ids, "only the Workspace's own fixture entry")
 	e := page.Items[0]
-	assert.EqualValues(t, fixtures.AcmeAuditEntryID, e.ID)
 	assert.Equal(t, fixtures.AcmeAuditEntryAction, string(e.Action))
 	assert.Equal(t, externalapi.AuditActorKindUser, e.Actor.Kind)
 	diff, err := json.Marshal(e.Diff.Value)
@@ -42,8 +43,11 @@ func TestExternalAuditListIsTenantIsolated(t *testing.T) {
 	globex := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeAuditRead))
 	page, err := globex.AuditEntriesList(t.Context(), externalapi.AuditEntriesListParams{})
 	require.NoError(t, err)
-	require.Len(t, page.Items, 5, "Globex's own fixture entries, none of Acme's")
-	assert.EqualValues(t, fixtures.GlobexAuditEntryID, page.Items[len(page.Items)-1].ID, "oldest last")
+	ids := lo.Map(page.Items, func(e externalapi.AuditEntryResource, _ int) int64 { return int64(e.ID) })
+	assert.Equal(t, []int64{
+		fixtures.GlobexAuditFormulaEntryID, fixtures.GlobexAuditIntegrationDeleteID, fixtures.GlobexAuditWebhookCreateID,
+		fixtures.GlobexAuditIntegrationUpdateID, fixtures.GlobexAuditEntryID,
+	}, ids, "Globex's own fixture entries, none of Acme's, oldest last")
 }
 
 func TestExternalAuditListPaginatesByCursor(t *testing.T) {

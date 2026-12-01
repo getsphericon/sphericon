@@ -6,10 +6,12 @@ import (
 	"net/url"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -38,13 +40,12 @@ func TestAReplyFromAKnownNumberIsRecordedAsSmsReceivedOnItsContact(t *testing.T)
 	require.Equal(t, http.StatusOK, posted.Code, posted.Body.String())
 	require.Equal(t, http.StatusOK, redelivered.Code, redelivered.Body.String())
 	got := env.QueuedMessages(t, systemevent.SmsReceived)
-	require.Len(t, got, 1, "a redelivered message carries the same key, so the Event is stored and published once")
+	keys := lo.Map(got, func(m testhelper.QueuedMessage, _ int) string { return m.Envelope.DedupKey })
 	key := fmt.Sprintf("sms:%d:SM0001", sms.Integration.ID)
-	assert.Equal(t, key, got[0].Envelope.DedupKey)
-	received := env.QueuedCount(t, systemevent.SmsReceived, map[string]any{
+	require.Equal(t, []string{key}, keys, "a redelivered message carries the same key, so the Event is stored and published once")
+	env.QueuedOne(t, systemevent.SmsReceived, map[string]any{
 		"contactId": fixtures.ContactTexterID, "integrationId": sms.Integration.ID, "text": "Is the sale still on?",
 	})
-	assert.Equal(t, 1, received)
 }
 
 // A sender Twilio names in a local format is read with the country Twilio says it is in: ContactTexter's
@@ -58,17 +59,16 @@ func TestAReplyFromAKnownNumberInALocalFormatIsRecordedOnItsContact(t *testing.T
 	posted := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken, form)
 
 	require.Equal(t, http.StatusOK, posted.Code, posted.Body.String())
-	received := env.QueuedCount(t, systemevent.SmsReceived, map[string]any{
+	env.QueuedOne(t, systemevent.SmsReceived, map[string]any{
 		"contactId": fixtures.ContactTexterID, "phone": fixtures.ContactTexterPhone, "text": "See you at 5",
 	})
-	assert.Equal(t, 1, received)
 }
 
 func TestATextFromAnUnknownNumberCreatesNoContactAndNoEvent(t *testing.T) {
 	env := testhelper.Setup(t)
 	sms := env.AcmeTwilio(t)
-	contacts := env.DB.Contact.Query().CountX(t.Context())
-	before := len(env.QueuedEnvelopes(t))
+	contacts := env.DB.Contact.Query().IDsX(t.Context())
+	before := lo.Map(env.QueuedEnvelopes(t), func(e events.Envelope, _ int) string { return e.ID })
 
 	stranger := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
 		inbound(sms, "SM0002", "+14155550199", "Who is this?"))
@@ -77,8 +77,8 @@ func TestATextFromAnUnknownNumberCreatesNoContactAndNoEvent(t *testing.T) {
 
 	require.Equal(t, http.StatusOK, stranger.Code, stranger.Body.String())
 	require.Equal(t, http.StatusOK, notANumber.Code, notANumber.Body.String())
-	contactsAfter := env.DB.Contact.Query().CountX(t.Context())
-	assert.Equal(t, contacts, contactsAfter)
-	envelopes := env.QueuedEnvelopes(t)
-	assert.Len(t, envelopes, before)
+	contactsAfter := env.DB.Contact.Query().IDsX(t.Context())
+	assert.ElementsMatch(t, contacts, contactsAfter)
+	after := lo.Map(env.QueuedEnvelopes(t), func(e events.Envelope, _ int) string { return e.ID })
+	assert.Equal(t, before, after)
 }

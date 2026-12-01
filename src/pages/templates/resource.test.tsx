@@ -15,8 +15,9 @@ import {
 import { Route as templatesEditRoute } from '../../routes/workspaces/$workspaceId/templates/$templateId/edit.tsx'
 import { Route as templatesCreateRoute } from '../../routes/workspaces/$workspaceId/templates/new.tsx'
 import { page, testId } from '../../test/payloads.ts'
-import { recording } from '../../test/recording.ts'
+import { recording, requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { requestGate } from '../../test/requestGate.ts'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { TemplateCreatePage, TemplateEditPage } from './resource.tsx'
@@ -27,6 +28,9 @@ const EDIT_ROUTE = routeMount(templatesEditRoute, {
   workspaceId: 'TestWs01',
   templateId: testId(7),
 })
+
+const LIST_REQUEST = 'GET /site/workspaces/TestWs01/templates'
+const DETAIL_REQUEST = `GET /site/workspaces/TestWs01/templates/${testId(7)}`
 
 function ListProbe() {
   useQuery(siteTemplatesListOptions({ path: { workspaceId: 'TestWs01' } }))
@@ -40,11 +44,11 @@ function DetailProbe() {
 
 test('creating a template sends the filled keys, refreshes the list and opens the edit page', async () => {
   const bodies: unknown[] = []
-  let listFetches = 0
+  const listRequests: string[] = []
   worker.use(
     handleSiteTemplatesCreate(recording(bodies, { id: testId(42), name: 'Welcome' }, 201)),
-    handleSiteTemplatesList(() => {
-      listFetches++
+    handleSiteTemplatesList(({ request }) => {
+      listRequests.push(requestTarget(request))
       return HttpResponse.json(page([]))
     }),
   )
@@ -56,7 +60,7 @@ test('creating a template sends the filled keys, refreshes the list and opens th
     </>,
     CREATE_ROUTE,
   )
-  await expect.poll(() => listFetches).toBe(1)
+  await expect.poll(() => listRequests).toEqual([LIST_REQUEST])
 
   await screen.getByLabelText('Name', { exact: false }).fill('Welcome')
   await screen.getByLabelText('Subject').fill('Hi')
@@ -64,7 +68,7 @@ test('creating a template sends the filled keys, refreshes the list and opens th
 
   await expect.poll(() => bodies).toEqual([{ name: 'Welcome', subject: 'Hi' }])
   await expect.element(screen.getByText('Template created')).toBeInTheDocument()
-  await expect.poll(() => listFetches).toBe(2)
+  await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
   await expect
     .poll(() => router.state.location.pathname)
     .toBe(
@@ -86,20 +90,18 @@ test('a blank required name is rejected with a readable message before anything 
 
 test('editing shows a loader, then existing values; cleared fields are sent as empty strings', async () => {
   const bodies: unknown[] = []
-  let detailFetches = 0
-  let listFetches = 0
-  const detailGate = Promise.withResolvers<undefined>()
+  const listRequests: string[] = []
+  const detailRequests: string[] = []
+  const detailGate = requestGate()
   worker.use(
     handleSiteTemplatesUpdate(recording(bodies, { id: testId(7), name: 'Welcome', revision: 2 })),
-    handleSiteTemplatesList(() => {
-      listFetches++
+    handleSiteTemplatesList(({ request }) => {
+      listRequests.push(requestTarget(request))
       return HttpResponse.json(page([]))
     }),
-    handleSiteTemplatesGet(async () => {
-      detailFetches++
-      if (detailFetches === 1) {
-        await detailGate.promise
-      }
+    handleSiteTemplatesGet(async ({ request }) => {
+      detailRequests.push(requestTarget(request))
+      await detailGate.hold()
       return HttpResponse.json({
         id: testId(7),
         name: 'Welcome',
@@ -120,7 +122,7 @@ test('editing shows a loader, then existing values; cleared fields are sent as e
   )
 
   await expect.element(screen.getByLabelText('Name', { exact: false })).not.toBeInTheDocument()
-  detailGate.resolve(undefined)
+  detailGate.release()
 
   await expect.element(screen.getByLabelText('Name', { exact: false })).toHaveValue('Welcome')
   await expect.element(screen.getByLabelText('Subject')).toHaveValue('Hi')
@@ -132,8 +134,8 @@ test('editing shows a loader, then existing values; cleared fields are sent as e
     .poll(() => bodies)
     .toEqual([{ name: 'Welcome', subject: '', body: '<p>x</p>', revision: 1 }])
   await expect.element(screen.getByText('Template updated')).toBeInTheDocument()
-  await expect.poll(() => listFetches).toBe(2)
-  await expect.poll(() => detailFetches).toBeGreaterThan(1)
+  await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
+  await expect.poll(() => detailRequests).toEqual([DETAIL_REQUEST, DETAIL_REQUEST])
 })
 
 // The lint's warnings of a save (ADR 0040), as the server words them: never a refusal.

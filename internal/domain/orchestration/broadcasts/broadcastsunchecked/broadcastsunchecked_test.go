@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -38,20 +39,22 @@ func TestCancelPendingRemovesTheContactsUnsentRecipientsAndTheirJobs(t *testing.
 		env.EnqueueJob(t, jobs.SendRecipientArgs{WorkspaceID: fixtures.InitechID, RecipientID: id, BroadcastID: 1})
 	}
 
-	require.NoError(t, cancelFor(t, env, fixtures.ContactErasableID))
+	err := cancelFor(t, env, fixtures.ContactErasableID)
+	require.NoError(t, err)
 
 	assert.True(t, recipientGone(env, fixtures.BroadcastRecipientErasablePendingID))
 	assert.True(t, recipientGone(env, fixtures.BroadcastRecipientErasableSoloID))
 	assert.False(t, recipientGone(env, fixtures.BroadcastRecipientBystanderPendingID), "another Contact's recipient stays")
 	left := env.JobsOf(t, jobkind.SendRecipient.Kind)
-	require.Len(t, left, 1)
-	assert.EqualValues(t, fixtures.BroadcastRecipientBystanderPendingID, left[0]["recipient_id"])
+	leftRecipients := lo.Map(left, func(args map[string]any, _ int) any { return args["recipient_id"] })
+	assert.Equal(t, []any{float64(fixtures.BroadcastRecipientBystanderPendingID)}, leftRecipients)
 }
 
 func TestCancelPendingKeepsARecipientWhoseSendEnded(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	require.NoError(t, cancelFor(t, env, fixtures.ContactErasableID))
+	err := cancelFor(t, env, fixtures.ContactErasableID)
+	require.NoError(t, err)
 
 	assert.False(t, recipientGone(env, fixtures.BroadcastRecipientErasableID),
 		"a recipient whose send ended stays as an anonymous record")
@@ -61,7 +64,8 @@ func TestCancelPendingSettlesABroadcastLeftWithNothingPending(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	require.NoError(t, cancelFor(t, env, fixtures.ContactErasableID))
+	err := cancelFor(t, env, fixtures.ContactErasableID)
+	require.NoError(t, err)
 
 	solo := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastInitechSendingSoloID)
 	assert.Equal(t, broadcast.StatusSent, solo.Status)

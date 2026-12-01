@@ -6,6 +6,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
+	"github.com/getsphericon/sphericon/ent/broadcast"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -17,7 +18,6 @@ func TestSiteBroadcastsCreateRefusesAnArchivedSegmentOrIntegration(t *testing.T)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	workspaceID := siteapi.SiteBroadcastsCreateParams{WorkspaceId: fixtures.AcmePublicID}
-	before := env.DB.Broadcast.Query().CountX(ctx)
 
 	_, err := c.SiteBroadcastsCreate(ctx, &siteapi.CreateBroadcastInput{
 		Name:      "retired",
@@ -34,8 +34,8 @@ func TestSiteBroadcastsCreateRefusesAnArchivedSegmentOrIntegration(t *testing.T)
 	}, workspaceID)
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 
-	after := env.DB.Broadcast.Query().CountX(ctx)
-	assert.Equal(t, before, after, "a refused create stores nothing")
+	stored := env.DB.Broadcast.Query().Where(broadcast.Name("retired")).IDsX(ctx)
+	assert.Empty(t, stored, "a refused create stores nothing")
 }
 
 func TestSiteBroadcastsUpdateRefusesAnArchivedSegmentOrIntegration(t *testing.T) {

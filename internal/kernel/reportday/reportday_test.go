@@ -27,6 +27,16 @@ func TestADaylightSavingDayIsOneBucket(t *testing.T) {
 	assert.Equal(t, 7*24*time.Hour+time.Hour, fall.Until.Sub(fall.Since), "the window holds the 25-hour day")
 }
 
+// datesEndingOn lists the expected labels back from the local calendar date of last.
+func datesEndingOn(last time.Time, days int) []string {
+	year, month, day := last.Date()
+	dates := make([]string, days)
+	for i := range dates {
+		dates[i] = time.Date(year, month, day-days+1+i, 12, 0, 0, 0, time.UTC).Format(time.DateOnly)
+	}
+	return dates
+}
+
 func TestTrailingWindowsAreWholeConsecutiveLocalDays(t *testing.T) {
 	rapid.Check(t, func(t *rapid.T) {
 		loc, err := timezone.Load(rapid.SampledFrom(zones).Draw(t, "zone"))
@@ -36,7 +46,8 @@ func TestTrailingWindowsAreWholeConsecutiveLocalDays(t *testing.T) {
 
 		w := reportday.Trailing(now, loc, days)
 
-		require.Len(t, w.Dates, days)
+		expected := datesEndingOn(now.In(loc), days)
+		require.Equal(t, expected, w.Dates)
 		assert.False(t, now.Before(w.Since), "now is inside the window")
 		assert.True(t, now.Before(w.Until), "now is inside the window")
 		assert.Equal(t, w.Since.In(loc).Format(reportday.Format), w.Dates[0])
@@ -61,7 +72,9 @@ func TestThePreviousWindowIsAsManyLocalDaysEndingWhereTheWindowBegins(t *testing
 
 		prev := w.Previous()
 
-		require.Len(t, prev.Dates, days)
+		lastDay := w.Since.Add(-time.Nanosecond).In(loc)
+		expected := datesEndingOn(lastDay, days)
+		require.Equal(t, expected, prev.Dates)
 		assert.Equal(t, w.Since, prev.Until, "the previous window ends where the window begins")
 		since := prev.Since.In(loc)
 		assert.Equal(t, 0, since.Hour()+since.Minute(), "the previous window starts at local midnight")

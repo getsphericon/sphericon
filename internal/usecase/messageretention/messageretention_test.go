@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastfigure"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
@@ -108,6 +109,16 @@ func TestPruneMessagesKeepsEveryReportsFigures(t *testing.T) {
 	require.True(t, lo.SomeBy(lo.Values(beforeFigures), func(f automationFigures) bool {
 		return lo.SomeBy(f.Steps, func(st automations.StepFigures) bool { return st.SingleZone > 0 })
 	}), "an Automation has sends a Sending window judged by a single zone, which its pruned figures keep")
+	finished := env.DB.Broadcast.Query().
+		Where(broadcast.StatusIn(broadcast.StatusSent, broadcast.StatusFailed, broadcast.StatusCancelled)).
+		IDsX(ctx)
+	// A pending message of a finished Broadcast goes with its frozen rows; any other stays.
+	pendingQuery := env.DB.OutboundMessage.Query().Where(
+		outboundmessage.StatusEQ(outboundmessage.StatusPending),
+		outboundmessage.Or(outboundmessage.BroadcastIDIsNil(), outboundmessage.BroadcastIDNotIn(finished...)),
+	)
+	pending := pendingQuery.Clone().IDsX(ctx)
+	require.NotEmpty(t, pending, "the fixtures hold a message still pending outside a finished Broadcast")
 
 	// Batches of one and a budget of three: every loop of the prune turns, and every run stops
 	// before its Workspace's work is done and the next one continues from what is left.
@@ -120,21 +131,21 @@ func TestPruneMessagesKeepsEveryReportsFigures(t *testing.T) {
 	assert.Equal(t, beforeStats, afterStats, "a frozen Broadcast reports what its rows counted")
 	assert.Equal(t, beforeFigures, afterFigures, "an Automation's pruned messages still count")
 
-	finished := env.DB.Broadcast.Query().
-		Where(broadcast.StatusIn(broadcast.StatusSent, broadcast.StatusFailed, broadcast.StatusCancelled)).
-		IDsX(ctx)
-	assert.Zero(t, env.DB.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastIDIn(finished...)).CountX(ctx))
-	assert.Zero(t, env.DB.OutboundMessage.Query().Where(outboundmessage.BroadcastIDIn(finished...)).CountX(ctx))
-	assert.Zero(t, env.DB.BroadcastFigure.Query().Where(broadcastfigure.PrunedAtIsNil()).CountX(ctx),
-		"every frozen Broadcast is marked pruned once its rows are gone")
-	assert.Zero(t, env.DB.OutboundMessage.Query().
+	recipients := env.DB.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastIDIn(finished...)).IDsX(ctx)
+	assert.Empty(t, recipients)
+	broadcastMessages := env.DB.OutboundMessage.Query().Where(outboundmessage.BroadcastIDIn(finished...)).IDsX(ctx)
+	assert.Empty(t, broadcastMessages)
+	unmarked := env.DB.BroadcastFigure.Query().Where(broadcastfigure.PrunedAtIsNil()).IDsX(ctx)
+	assert.Empty(t, unmarked, "every frozen Broadcast is marked pruned once its rows are gone")
+	finishedMessages := env.DB.OutboundMessage.Query().
 		Where(
 			outboundmessage.KindIn(outboundmessage.KindAutomation, outboundmessage.KindTransactional),
 			outboundmessage.StatusNEQ(outboundmessage.StatusPending),
 		).
-		CountX(ctx))
-	assert.Positive(t, env.DB.OutboundMessage.Query().Where(outboundmessage.StatusEQ(outboundmessage.StatusPending)).CountX(ctx),
-		"a message still pending is never pruned")
+		IDsX(ctx)
+	assert.Empty(t, finishedMessages)
+	stillPending := pendingQuery.Clone().IDsX(ctx)
+	assert.ElementsMatch(t, pending, stillPending, "a message still pending is never pruned")
 }
 
 // The Onboarding drip's first email is one Step that both its versions hold (ADR 0122): what its
@@ -166,12 +177,14 @@ func TestPruneMessagesIsIdempotent(t *testing.T) {
 	stats, figures := reports(t, env)
 	frozen := frozenRows(t, env)
 
-	assert.Zero(t, pruneMessages(t, env, messagesRetention, now), "nothing is left to delete")
+	again := pruneMessages(t, env, messagesRetention, now)
+	assert.Zero(t, again, "nothing is left to delete")
 
 	againStats, againFigures := reports(t, env)
 	assert.Equal(t, stats, againStats)
 	assert.Equal(t, figures, againFigures)
-	assert.Equal(t, frozen, frozenRows(t, env), "a figures row is never recomputed")
+	frozenAgain := frozenRows(t, env)
+	assert.Equal(t, frozen, frozenAgain, "a figures row is never recomputed")
 }
 
 // frozenRows is every BroadcastFigure as text, its columns and nothing of the client.
@@ -188,15 +201,18 @@ func frozenRows(t *testing.T, env *testhelper.TestEnv) []string {
 func TestPruneMessagesLeavesRowsInsideTheWindow(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	messages := env.DB.OutboundMessage.Query().CountX(ctx)
-	frozen := env.DB.BroadcastFigure.Query().CountX(ctx)
+	messages := env.DB.OutboundMessage.Query().IDsX(ctx)
+	frozen := env.DB.BroadcastFigure.Query().IDsX(ctx)
 
 	pruneMessages(t, env, 0, past())
-	assert.Equal(t, messages, env.DB.OutboundMessage.Query().CountX(ctx), "a zero retention disables the prune")
+	kept := env.DB.OutboundMessage.Query().IDsX(ctx)
+	assert.ElementsMatch(t, messages, kept, "a zero retention disables the prune")
 
 	pruneMessages(t, env, messagesRetention, time.Now().Add(-messagesRetention))
-	assert.Equal(t, messages, env.DB.OutboundMessage.Query().CountX(ctx), "nothing is older than the window")
-	assert.Equal(t, frozen, env.DB.BroadcastFigure.Query().CountX(ctx), "no Broadcast is frozen")
+	inside := env.DB.OutboundMessage.Query().IDsX(ctx)
+	assert.ElementsMatch(t, messages, inside, "nothing is older than the window")
+	stillFrozen := env.DB.BroadcastFigure.Query().IDsX(ctx)
+	assert.ElementsMatch(t, frozen, stillFrozen, "no Broadcast is frozen")
 }
 
 // A send job of a frozen Broadcast's recipient finds its recipient gone and sends nothing.
@@ -204,14 +220,19 @@ func TestAFrozenBroadcastsRecipientSendsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
-	messages := env.DB.OutboundMessage.Query().CountX(ctx)
+	untracked := env.DB.BroadcastRecipient.Query().Where(broadcastrecipient.ID(fixtures.BroadcastRecipientUntrackedID))
+	present := untracked.Clone().ExistX(ctx)
+	require.True(t, present, "the recipient is there before the prune")
 
 	pruneMessages(t, env, messagesRetention, past())
-	pruned := env.DB.OutboundMessage.Query().CountX(ctx)
-	require.Less(t, pruned, messages)
+	remains := untracked.Clone().ExistX(ctx)
+	require.False(t, remains, "the prune froze its Broadcast and deleted the recipient")
+	pruned := env.DB.OutboundMessage.Query().IDsX(ctx)
 
-	require.NoError(t, testhelper.Module[*broadcasts.Delivery](env).SendRecipient(ctx, s, fixtures.BroadcastRecipientUntrackedID))
-	assert.Equal(t, pruned, env.DB.OutboundMessage.Query().CountX(ctx))
+	err := testhelper.Module[*broadcasts.Delivery](env).SendRecipient(ctx, s, fixtures.BroadcastRecipientUntrackedID)
+	require.NoError(t, err)
+	after := env.DB.OutboundMessage.Query().IDsX(ctx)
+	assert.ElementsMatch(t, pruned, after, "no message is sent")
 }
 
 // cancelledFigures is the cancelled fixture Broadcast's figures: both its recipients left unsent.
@@ -225,11 +246,12 @@ func cancelledStats(t *testing.T, env *testhelper.TestEnv) broadcasts.Stats {
 	return stats[fixtures.BroadcastCancelledID]
 }
 
-// cancelledRows counts the cancelled Broadcast's recipients and says whether its figures are
-// frozen.
-func cancelledRows(env *testhelper.TestEnv) (recipients int, frozen bool) {
+// cancelledRows is the Contacts the cancelled Broadcast's recipients are of and whether its figures
+// are frozen.
+func cancelledRows(env *testhelper.TestEnv) (recipients []int64, frozen bool) {
 	ctx := context.Background()
-	recipients = env.DB.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(fixtures.BroadcastCancelledID)).CountX(ctx)
+	rows := env.DB.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(fixtures.BroadcastCancelledID)).AllX(ctx)
+	recipients = lo.Map(rows, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ContactID })
 	frozen = env.DB.BroadcastFigure.Query().Where(broadcastfigure.BroadcastID(fixtures.BroadcastCancelledID)).ExistX(ctx)
 	return recipients, frozen
 }
@@ -252,7 +274,7 @@ func TestPruneMessagesFreezesACancelledBroadcastPastTheWindow(t *testing.T) {
 	assert.Equal(t, 2, figure.Cancelled)
 	assert.NotNil(t, figure.PrunedAt)
 	recipients, _ := cancelledRows(env)
-	assert.Zero(t, recipients)
+	assert.Empty(t, recipients)
 }
 
 // The window of a cancelled Broadcast counts from its Cancel (two days ago in the fixtures), not
@@ -269,7 +291,7 @@ func TestPruneMessagesLeavesACancelledBroadcastInsideTheWindow(t *testing.T) {
 
 	recipients, frozen := cancelledRows(env)
 	assert.False(t, frozen)
-	assert.Equal(t, 2, recipients)
+	assert.ElementsMatch(t, []int64{fixtures.ContactLiamID, fixtures.ContactEmmaID}, recipients)
 	stats := cancelledStats(t, env)
 	assert.Equal(t, cancelledFigures, stats)
 }

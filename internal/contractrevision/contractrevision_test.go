@@ -26,15 +26,18 @@ func TestEveryUpdateOfAResourceWithARevisionRequiresIt(t *testing.T) {
 	require.NoError(t, err)
 	require.NotEmpty(t, docs)
 	for _, path := range docs {
-		assert.Empty(t, check(t, path).Missing, path)
+		result := check(t, path)
+		assert.Empty(t, result.Missing, path)
 	}
 }
 
 // The check sees the Template update on both surfaces that have one, so it cannot pass by reading
 // nothing (a resource schema it could not resolve).
 func TestTheCheckExaminesTheTemplateUpdateOfEachSurface(t *testing.T) {
-	assert.Contains(t, check(t, "../../openapi/site.openapi.json").Examined, "PUT /workspaces/{workspaceId}/templates/{id}")
-	assert.Contains(t, check(t, "../../openapi/external.openapi.json").Examined, "PUT /templates/{id}")
+	site := check(t, "../../openapi/site.openapi.json")
+	assert.Contains(t, site.Examined, "PUT /workspaces/{workspaceId}/templates/{id}")
+	external := check(t, "../../openapi/external.openapi.json")
+	assert.Contains(t, external.Examined, "PUT /templates/{id}")
 }
 
 // The check names an update whose body leaves the revision optional, and only that one.

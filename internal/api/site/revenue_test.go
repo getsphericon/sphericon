@@ -80,8 +80,14 @@ func chooseCurrency(t *testing.T, c *siteapi.Client, code string) {
 	require.NoError(t, err)
 }
 
+// revenueDates are the Report days of a revenue series, in its order.
+func revenueDates(series []siteapi.SiteRevenuePoint) []string {
+	return lo.Map(series, func(p siteapi.SiteRevenuePoint, _ int) string { return p.Date })
+}
+
 func TestACompletedOrderIsRevenueInTheMinorUnitOfTheReportingCurrency(t *testing.T) {
-	env := testhelper.Setup(t)
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	chooseCurrency(t, owner, "USD")
 
@@ -92,14 +98,17 @@ func TestACompletedOrderIsRevenueInTheMinorUnitOfTheReportingCurrency(t *testing
 	assert.Equal(t, siteapi.CurrencyCode("USD"), got.ReportingCurrency.Value)
 	assert.EqualValues(t, 1999, got.Current.Total)
 	assert.EqualValues(t, 1, got.Current.Orders)
-	assert.Len(t, got.Series, 30, "the range is 30 Report days until another is asked for")
-	today := got.Series[len(got.Series)-1]
-	assert.EqualValues(t, 1999, today.Amount)
-	assert.EqualValues(t, 1, today.Orders)
+	dates := revenueDates(got.Series)
+	today := acmeToday(t, env, clock.Now())
+	assert.Equal(t, testhelper.TrailingDays(today, 30), dates, "the range is 30 Report days until another is asked for")
+	last := got.Series[len(got.Series)-1]
+	assert.EqualValues(t, 1999, last.Amount)
+	assert.EqualValues(t, 1, last.Orders)
 }
 
 func TestYenAreWholeUnitsAndTheRangeCanBeSevenDays(t *testing.T) {
-	env := testhelper.Setup(t)
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 	chooseCurrency(t, env.SiteActor(t, fixtures.OwnerJohnEmail), "JPY")
 
 	newShop(t, env).completed("A-1", "1500", "JPY")
@@ -107,7 +116,9 @@ func TestYenAreWholeUnitsAndTheRangeCanBeSevenDays(t *testing.T) {
 
 	got := revenue(t, env.SiteActor(t, fixtures.MemberMaryEmail), siteapi.NewOptSiteAnalyticsRevenueRange(siteapi.SiteAnalyticsRevenueRange7d))
 	assert.EqualValues(t, 1500, got.Current.Total)
-	assert.Len(t, got.Series, 7)
+	dates := revenueDates(got.Series)
+	today := acmeToday(t, env, clock.Now())
+	assert.Equal(t, testhelper.TrailingDays(today, 7), dates)
 }
 
 func TestARepeatOfTheSameOrderIdChangesNothing(t *testing.T) {
@@ -216,7 +227,8 @@ func TestAnOrderOfAnUnknownContactCountsAndCreatesNoContact(t *testing.T) {
 
 	got := revenue(t, env.SiteActor(t, fixtures.MemberMaryEmail), siteapi.OptSiteAnalyticsRevenueRange{})
 	assert.EqualValues(t, 725, got.Current.Total)
-	assert.Equal(t, 0, env.QueuedCount(t, systemevent.ContactCreated, map[string]any{"email": ""}), "no Contact is created")
+	created := env.QueuedMatching(t, systemevent.ContactCreated, map[string]any{"email": ""})
+	assert.Empty(t, created, "no Contact is created")
 	guest := env.DB.Scoped(fixtures.AcmeID).Order().Query().Where(order.OrderID("G-1")).OnlyX(t.Context())
 	assert.Nil(t, guest.ContactID)
 }
@@ -317,7 +329,8 @@ func TestALiveOrderEventOlderThanTheLiveWindowIsRefusedNamingBackfill(t *testing
 	res, err := newShop(t, env).api.EventsBatchSubmit(t.Context(), &externalapi.RecordEventsBatchInput{Events: []externalapi.EventInput{in}})
 	require.NoError(t, err)
 	batch := res
-	require.Len(t, batch.Results, 1)
+	indexes := lo.Map(batch.Results, func(r externalapi.EventBatchItemResult, _ int) int32 { return r.Index })
+	require.Equal(t, []int32{0}, indexes)
 	assert.Equal(t, externalapi.EventBatchStatusFailed, batch.Results[0].Status)
 	assert.Contains(t, batch.Results[0].Error.Or(""), "backfill")
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})

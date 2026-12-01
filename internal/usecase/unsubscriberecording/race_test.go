@@ -44,17 +44,17 @@ func TestAClickThatLosesTheRaceToTheOptOutRecordsNothingMore(t *testing.T) {
 
 	require.NoError(t, errs["second click"])
 	client := env.DB
-	rows, err := client.Unsubscribe.Query().Where(
+	optOut, err := client.Unsubscribe.Query().Where(
 		unsubscribe.WorkspaceID(fixtures.AcmeID), unsubscribe.DestinationEQ(dest),
 		unsubscribe.SendingSourceEQ(eligibility.SourceEverything),
-	).Count(ctx)
-	require.NoError(t, err)
-	assert.Equal(t, 1, rows)
+	).Only(ctx)
+	require.NoError(t, err, "one opt-out")
+	assert.Equal(t, channels.Email, optOut.Channel)
 	logged, err := client.Event.Query().Where(
 		event.WorkspaceID(fixtures.AcmeID), event.Action(systemevent.EmailUnsubscribed), event.Email(dest),
-	).Count(ctx)
+	).IDs(ctx)
 	require.NoError(t, err)
-	assert.Zero(t, logged, "the click that found the opt-out written publishes nothing")
+	assert.Empty(t, logged, "the click that found the opt-out written publishes nothing")
 }
 
 // firstOptOut is the write of the click that wins the race: the opt-out of dest from everything,

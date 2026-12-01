@@ -59,8 +59,8 @@ func TestSiteSkippedEntriesOfAContact(t *testing.T) {
 		ContactId:    siteapi.NewOptEntityId(siteapi.EntityId(fixtures.ContactEmmaID)),
 	})
 	require.NoError(t, err)
-	require.Len(t, listed.Items, 1)
-	assert.Equal(t, siteapi.EntityId(fixtures.SkippedEntryWelcomeEmmaID), listed.Items[0].ID)
+	skippedIDs := lo.Map(listed.Items, func(e siteapi.SkippedEntryResource, _ int) siteapi.EntityId { return e.ID })
+	require.Equal(t, []siteapi.EntityId{siteapi.EntityId(fixtures.SkippedEntryWelcomeEmmaID)}, skippedIDs)
 	assert.Equal(t, siteapi.SkippedEntryReasonActiveEnrollment, listed.Items[0].Reason)
 
 	_, err = c.SiteSkippedEntriesList(ctx, siteapi.SiteSkippedEntriesListParams{
@@ -84,7 +84,8 @@ func TestSiteEnrollmentsShowTheAnniversaryYearOfADateTrigger(t *testing.T) {
 
 	occurrence, ok := dated.Occurrence.Get()
 	require.True(t, ok)
-	assert.JSONEq(t, `{"recurrence":"yearly","year":2026}`, testhelper.JSONOf(t, &occurrence))
+	occurrenceJSON := testhelper.JSONOf(t, &occurrence)
+	assert.JSONEq(t, `{"recurrence":"yearly","year":2026}`, occurrenceJSON)
 }
 
 // An Enrollment of a once date Trigger carries the once date's one occurrence, and no year
@@ -98,9 +99,10 @@ func TestSiteEnrollmentsShowTheOnceOccurrence(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	require.Len(t, listed.Items, 1)
-	assert.Equal(t, siteapi.EntityId(fixtures.AutomationRunRenewalNoticeAliceID), listed.Items[0].ID)
+	enrollmentIDs := lo.Map(listed.Items, func(e siteapi.EnrollmentResource, _ int) siteapi.EntityId { return e.ID })
+	require.Equal(t, []siteapi.EntityId{siteapi.EntityId(fixtures.AutomationRunRenewalNoticeAliceID)}, enrollmentIDs)
 	occurrence, ok := listed.Items[0].Occurrence.Get()
 	require.True(t, ok)
-	assert.JSONEq(t, `{"recurrence":"once"}`, testhelper.JSONOf(t, &occurrence))
+	occurrenceJSON := testhelper.JSONOf(t, &occurrence)
+	assert.JSONEq(t, `{"recurrence":"once"}`, occurrenceJSON)
 }

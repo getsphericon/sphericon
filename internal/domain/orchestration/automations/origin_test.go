@@ -4,9 +4,11 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -30,7 +32,8 @@ func TestATriggeredEnrollmentCopiesItsEventsActionAndProperties(t *testing.T) {
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.AcmeID), in))
 
 	runs := runsOf(t, env, fixtures.AutomationPaymentRecoveryID, fixtures.ContactPaymentFailedID)
-	require.Len(t, runs, 1)
+	sources := runSources(runs)
+	require.Equal(t, []string{ev.SourceID}, sources)
 	assert.Equal(t, new(fixtures.EventPaymentFailedAction), runs[0].EventAction)
 	assert.Equal(t, map[string]any{"amount": "€49", "plan": `<b>Pro</b> "annual"`}, runs[0].EventProperties)
 }
@@ -47,8 +50,8 @@ func TestAnEventOverTheBoundGivesNoPropertiesToCopy(t *testing.T) {
 
 	require.NoError(t, err)
 	runs := runsOf(t, env, fixtures.AutomationPaymentRecoveryID, fixtures.ContactPaymentFailedID)
-	require.Len(t, runs, 1)
-	assert.Equal(t, new(fixtures.EventRuleUrlOversizedAction), runs[0].EventAction)
+	actions := lo.Map(runs, func(r *ent.AutomationRun, _ int) *string { return r.EventAction })
+	require.Equal(t, []*string{new(fixtures.EventRuleUrlOversizedAction)}, actions)
 	assert.Nil(t, runs[0].EventProperties)
 }
 
@@ -63,5 +66,6 @@ func TestAnEventWithoutItsTimeIsRefused(t *testing.T) {
 	err := testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.AcmeID), in)
 
 	require.Error(t, err)
-	assert.Empty(t, runsOf(t, env, fixtures.AutomationPaymentRecoveryID, fixtures.ContactPaymentFailedID))
+	runs := runsOf(t, env, fixtures.AutomationPaymentRecoveryID, fixtures.ContactPaymentFailedID)
+	assert.Empty(t, runs)
 }

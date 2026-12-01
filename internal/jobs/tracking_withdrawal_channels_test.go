@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -60,9 +61,11 @@ func refuseInLacuna(t *testing.T, env *testhelper.TestEnv, channel externalapi.E
 func TestARefusalDeletesTheClicksAndCreditOfTheNumbersEarlierSMS(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.LacunaTwilio(t)
-	require.NoError(t, env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaSmsLinksID))
+	sendErr := env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaSmsLinksID)
+	require.NoError(t, sendErr)
 	paths := smsShortPaths(t, env)
-	require.Len(t, paths, 2)
+	tracked := lacunaTrackedLinks(t, env, fixtures.BroadcastLacunaSmsLinksID, outboundmessage.Destination(fixtures.ContactLacunaBeaPhone))
+	requireTrackedAs(t, tracked, paths, []string{smsOffer, smsCart})
 	follow(t, env, paths[1], browserUA)
 	lacunaOrder(t, env, fixtures.ContactLacunaBeaPhone, "S-1")
 	before := lacunaStats(t, env, fixtures.BroadcastLacunaSmsLinksID)
@@ -93,11 +96,14 @@ func TestARefusalDeletesTheClicksAndCreditOfTheChatsEarlierTelegramMessage(t *te
 		Phone:    siteapi.NewOptNilString(benPhone),
 	}, siteapi.SiteContactsUpdateParams{WorkspaceId: fixtures.LacunaPublicID, ID: siteapi.EntityId(fixtures.ContactLacunaBenID)})
 	require.NoError(t, err)
-	require.NoError(t, env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaTelegramClicksID))
-	bens, _ := shortPaths(t, env, benChat)
-	fays, _ := shortPaths(t, env, fayChat)
-	require.Len(t, bens, 1)
-	require.Len(t, fays, 1)
+	sendErr := env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaTelegramClicksID)
+	require.NoError(t, sendErr)
+	bens, benButtons := shortPaths(t, env, benChat)
+	fays, fayButtons := shortPaths(t, env, fayChat)
+	benTracked := lacunaTrackedLinks(t, env, fixtures.BroadcastLacunaTelegramClicksID, outboundmessage.Destination(benChat))
+	requireTrackedAs(t, benTracked, append(bens, benButtons...), []string{textLink, buttonLink})
+	fayTracked := lacunaTrackedLinks(t, env, fixtures.BroadcastLacunaTelegramClicksID, outboundmessage.Destination(fayChat))
+	requireTrackedAs(t, fayTracked, append(fays, fayButtons...), []string{textLink, buttonLink})
 	follow(t, env, bens[0], browserUA)
 	follow(t, env, fays[0], browserUA)
 	lacunaOrder(t, env, benPhone, "T-1")
@@ -119,9 +125,12 @@ func TestARefusalDeletesTheClicksAndCreditOfTheChatsEarlierTelegramMessage(t *te
 func TestARefusalOfEitherChatReachesATelegramMessageToTwo(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.LacunaTelegram(t)
-	require.NoError(t, env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaTelegramClicksID))
-	tias, _ := shortPaths(t, env, tiaOtherChat)
-	require.Len(t, tias, 1)
+	sendErr := env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaTelegramClicksID)
+	require.NoError(t, sendErr)
+	tias, tiaButtons := shortPaths(t, env, tiaOtherChat)
+	// The message to Tia's two chats is one, stored under the chat it reached first.
+	tiaTracked := lacunaTrackedLinks(t, env, fixtures.BroadcastLacunaTelegramClicksID, outboundmessage.ContactID(fixtures.ContactLacunaTwoChatsID))
+	requireTrackedAs(t, tiaTracked, append(tias, tiaButtons...), []string{textLink, buttonLink})
 	follow(t, env, tias[0], browserUA)
 	before := lacunaStats(t, env, fixtures.BroadcastLacunaTelegramClicksID)
 	require.Equal(t, int32(1), before.ClickedCount, "Tia's click was counted")
@@ -141,9 +150,11 @@ func TestARefusalOfEitherChatReachesATelegramMessageToTwo(t *testing.T) {
 func TestAnErasureBeforeTheReachBackLeavesNothingTheRefusalDeletes(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.LacunaTwilio(t)
-	require.NoError(t, env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaSmsLinksID))
+	sendErr := env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaSmsLinksID)
+	require.NoError(t, sendErr)
 	paths := smsShortPaths(t, env)
-	require.Len(t, paths, 2)
+	tracked := lacunaTrackedLinks(t, env, fixtures.BroadcastLacunaSmsLinksID, outboundmessage.Destination(fixtures.ContactLacunaBeaPhone))
+	requireTrackedAs(t, tracked, paths, []string{smsOffer, smsCart})
 	follow(t, env, paths[1], browserUA)
 	lacunaOrder(t, env, fixtures.ContactLacunaBeaPhone, "S-2")
 	before := lacunaStats(t, env, fixtures.BroadcastLacunaSmsLinksID)

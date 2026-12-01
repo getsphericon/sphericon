@@ -24,6 +24,7 @@ import { Route as consoleSignupItemRoute } from '../routes/console/_authed/signu
 import { Route as consoleSignupItemsRoute } from '../routes/console/_authed/signup-items.index.tsx'
 import { testId } from '../test/payloads.ts'
 import { problem } from '../test/problem.ts'
+import { recording, requestTarget } from '../test/recording.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount } from '../test/routeMount.ts'
 import { worker } from '../test/worker.ts'
@@ -146,13 +147,10 @@ test('adding an item sends it and opens it', async () => {
 })
 
 test('an item is checked against the contract before it is sent', async () => {
-  let sent = 0
+  const sent: unknown[] = []
   worker.use(
     handleStaffSignupItemsList({ body: { items: [] } }),
-    handleStaffSignupItemsCreate(() => {
-      sent++
-      return HttpResponse.json(item(), { status: 201 })
-    }),
+    handleStaffSignupItemsCreate(recording(sent, item(), 201)),
   )
   const { screen } = await renderWithRouter(<ConsoleSignupItemsPage />, LIST)
 
@@ -161,11 +159,19 @@ test('an item is checked against the contract before it is sent', async () => {
   await screen.getByLabelText('Title').fill('   ')
   await userEvent.keyboard('{Enter}')
 
-  await expect.poll(() => screen.getByText('This field is required').elements().length).toBe(3)
+  await Promise.all(
+    [
+      screen.getByRole('textbox', { name: 'Key' }),
+      screen.getByRole('textbox', { name: 'Title' }),
+      screen.getByRole('combobox', { name: 'Kind' }),
+    ].map(async (field) => {
+      await expect.element(field).toHaveAccessibleDescription(/This field is required/)
+    }),
+  )
   await screen.getByLabelText('Key').fill('Not A Key')
   await userEvent.keyboard('{Enter}')
   await expect.element(screen.getByText(/match pattern/)).toBeInTheDocument()
-  expect(sent).toBe(0)
+  expect(sent).toEqual([])
 })
 
 test('saving the draft sends its Markdown, and the preview renders it', async () => {
@@ -333,11 +339,11 @@ test('retitling sends the new title', async () => {
 // A delete cannot be undone, so it takes the additional confirmation (docs/standards/ui.md,
 // "Deleting"): the item's key is typed before the button enables.
 test('deleting asks for the key first, then goes back to the list', async () => {
-  let deleted = 0
+  const deleteRequests: string[] = []
   serveItem(item())
   worker.use(
-    handleStaffSignupItemsDelete(() => {
-      deleted += 1
+    handleStaffSignupItemsDelete(({ request }) => {
+      deleteRequests.push(requestTarget(request))
       return new HttpResponse(null, { status: 204 })
     }),
   )
@@ -349,11 +355,11 @@ test('deleting asks for the key first, then goes back to the list', async () => 
     .element(dialog.getByText('leaves the sign-up form, its public page', { exact: false }))
     .toBeInTheDocument()
   await expect.element(dialog.getByRole('button', { name: 'Delete' })).toBeDisabled()
-  expect(deleted).toBe(0)
+  expect(deleteRequests).toEqual([])
   await dialog.getByLabelText('Type terms to confirm').fill('terms')
   await dialog.getByRole('button', { name: 'Delete' }).click()
 
-  await expect.poll(() => deleted).toBe(1)
+  await expect.poll(() => deleteRequests).toEqual([`DELETE /staff/signup-items/${testId(7)}`])
   await expect.poll(() => router.state.location.pathname).toBe(LIST.initialPath)
 })
 

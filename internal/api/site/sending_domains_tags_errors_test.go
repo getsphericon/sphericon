@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -118,7 +119,11 @@ func TestSiteTagsErrorBranches(t *testing.T) {
 	// The workspace list pages and is workspace-scoped.
 	p, err := c.SiteTagsList(ctx, siteapi.SiteTagsListParams{WorkspaceId: acme, Page: siteapi.NewOptInt32(1), PageSize: siteapi.NewOptInt32(1)})
 	require.NoError(t, err)
-	assert.LessOrEqual(t, len(p.Items), 1)
+	all, err := c.SiteTagsList(ctx, siteapi.SiteTagsListParams{WorkspaceId: acme})
+	require.NoError(t, err)
+	firstTag, err := lo.Nth(all.Items, 0)
+	require.NoError(t, err, "Acme has Tags")
+	assert.Equal(t, []siteapi.SiteTagResource{firstTag}, p.Items, "a page of one holds the first Tag")
 	_, err = c.SiteTagsList(ctx, siteapi.SiteTagsListParams{WorkspaceId: foreign})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }

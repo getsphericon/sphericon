@@ -33,11 +33,8 @@ func TestTelegramIdentityAcceptsExactlyNonnegativeIntegers(t *testing.T) {
 		malformed := errors.Is(err, preset.ErrMalformed)
 		wantMalformed := id < 0
 		assert.Equal(t, wantMalformed, malformed)
-		wantFacts := lo.Ternary(wantMalformed, 0, 1)
-		require.Len(t, res.InboundMessages, wantFacts)
-		wantID := strconv.FormatInt(id, 10)
-		for _, message := range res.InboundMessages {
-			assert.Equal(t, wantID, message.ID, "the provider identity must survive without loss")
-		}
+		wantIDs := lo.Ternary(wantMalformed, []string{}, []string{strconv.FormatInt(id, 10)})
+		ids := lo.Map(res.InboundMessages, func(m preset.InboundMessage, _ int) string { return m.ID })
+		require.Equal(t, wantIDs, ids, "the provider identity must survive without loss")
 	})
 }

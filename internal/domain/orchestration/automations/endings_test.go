@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
@@ -45,11 +46,23 @@ func handEvent(t *testing.T, env *testhelper.TestEnv, contactID int64, action st
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.AcmeID), in))
 }
 
-// runsOf is the Contact's Enrollments in the Automation.
+// onlyRun is the Contact's one Enrollment in the Automation: the test fails unless exactly one is
+// stored.
+func onlyRun(t *testing.T, env *testhelper.TestEnv, automationID, contactID int64) *ent.AutomationRun {
+	t.Helper()
+	run, err := env.DB.AutomationRun.Query().
+		Where(automationrun.AutomationID(automationID), automationrun.ContactID(contactID)).
+		Only(t.Context())
+	require.NoError(t, err, "one Enrollment of the Contact in the Automation")
+	return run
+}
+
+// runsOf is the Contact's Enrollments in the Automation, oldest first.
 func runsOf(t *testing.T, env *testhelper.TestEnv, automationID, contactID int64) []*ent.AutomationRun {
 	t.Helper()
 	runs, err := env.DB.AutomationRun.Query().
 		Where(automationrun.AutomationID(automationID), automationrun.ContactID(contactID)).
+		Order(ent.Asc(automationrun.FieldID)).
 		All(t.Context())
 	require.NoError(t, err)
 	return runs
@@ -60,9 +73,8 @@ func runsOf(t *testing.T, env *testhelper.TestEnv, automationID, contactID int64
 func triggerRecovery(t *testing.T, env *testhelper.TestEnv, contactID int64, at time.Time) int64 {
 	t.Helper()
 	handEvent(t, env, contactID, "payment_failed", at)
-	runs := runsOf(t, env, fixtures.AutomationPaymentRecoveryID, contactID)
-	require.Len(t, runs, 1)
-	return runs[0].ID
+	run := onlyRun(t, env, fixtures.AutomationPaymentRecoveryID, contactID)
+	return run.ID
 }
 
 // recoveryRun is the active Enrollment in Payment recovery the fixtures hold, begun a day ago, and
@@ -111,13 +123,16 @@ func TestAnEnrollmentEndedByAnEventLeavesTheStepItStoodOn(t *testing.T) {
 		t.Run(action, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			runID, contactID := recoveryRun(t, env)
+			standing, err := env.DB.AutomationRun.Get(t.Context(), runID)
+			require.NoError(t, err)
 			at := time.Now().Add(-time.Minute).Truncate(time.Microsecond)
 
 			handEvent(t, env, contactID, action, at)
 
 			records, err := testhelper.Module[*automations.Module](env).StepRecords(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationPaymentRecoveryID, runID)
 			require.NoError(t, err)
-			require.Len(t, records, 1)
+			recordedSteps := lo.Map(records, func(r *ent.AutomationStepRecord, _ int) automationstep.ID { return r.StepID })
+			require.Equal(t, []automationstep.ID{lo.FromPtr(standing.CurrentStepID)}, recordedSteps)
 			require.NotNil(t, records[0].LeftAt, "the Step it stood on is left")
 			assert.WithinDuration(t, at, *records[0].LeftAt, 0, "when the Event that ended it occurred")
 			assert.Nil(t, records[0].Outcome, "the Enrollment's end says why")
@@ -210,7 +225,8 @@ func TestAStepEndsAnEnrollmentAtTheStepExecutionsClock(t *testing.T) {
 	steps := automations.NewStepExecution(env.Bus, env.OutboundModule(), testhelper.Module[*contacts.Module](env), noFence, env.Cipher, nil, func() time.Time { return at })
 
 	// The Enrollment walks its two tag steps and completes.
-	require.NoError(t, steps.Step(ctx, s, fixtures.AutomationRunTagOnEngagementAliceID, env.StepIDAt(t, fixtures.AutomationRunTagOnEngagementAliceID, 0)))
+	firstStep := env.StepIDAt(t, fixtures.AutomationRunTagOnEngagementAliceID, 0)
+	require.NoError(t, steps.Step(ctx, s, fixtures.AutomationRunTagOnEngagementAliceID, firstStep))
 	env.RunQueuedSteps(t, steps)
 
 	run, err := env.DB.AutomationRun.Get(ctx, fixtures.AutomationRunTagOnEngagementAliceID)
@@ -230,14 +246,14 @@ func TestAnEnrollmentIsMadeEndedByAnExitOrGoalEventRecordedSinceTheTrigger(t *te
 		name       string
 		triggered  time.Duration
 		wantStatus automationrun.Status
-		wantQueued int      // the jobs of a first step: one when a step is to run
+		wantStep   bool     // whether the job of a first step is queued
 		wantEvents []string // the System events the Enrollment records (#897)
 	}{
-		{"the first since the trigger is an exit", 6 * day, automationrun.StatusExited, 0,
+		{"the first since the trigger is an exit", 6 * day, automationrun.StatusExited, false,
 			[]string{systemevent.AutomationEnrolled, systemevent.AutomationExited}},
-		{"the first since the trigger is the goal", 4 * day, automationrun.StatusGoalReached, 0,
+		{"the first since the trigger is the goal", 4 * day, automationrun.StatusGoalReached, false,
 			[]string{systemevent.AutomationEnrolled, systemevent.AutomationGoalReached}},
-		{"only a machine click and loaded history since", 2 * day, automationrun.StatusActive, 1,
+		{"only a machine click and loaded history since", 2 * day, automationrun.StatusActive, true,
 			[]string{systemevent.AutomationEnrolled}},
 	}
 	for _, tc := range cases {
@@ -249,10 +265,12 @@ func TestAnEnrollmentIsMadeEndedByAnExitOrGoalEventRecordedSinceTheTrigger(t *te
 			handEvent(t, env, fixtures.ContactPaidBeforeEnrolledID, "payment_failed", time.Now())
 			runs := runsOf(t, env, fixtures.AutomationPaymentRecoveryID, fixtures.ContactPaidBeforeEnrolledID)
 			queued := env.JobsOf(t, automations.RunStepArgs{}.Kind())
+			queuedRuns := lo.Map(queued, func(args map[string]any, _ int) any { return args["run_id"] })
+			runIDs := lo.Map(runs, func(r *ent.AutomationRun, _ int) int64 { return r.ID })
 
-			assert.Len(t, queued, tc.wantQueued, "a step is to run")
+			assert.Equal(t, lo.Ternary(tc.wantStep, []any{float64(runID)}, []any{}), queuedRuns, "a step is to run")
 			assert.Equal(t, tc.wantStatus, status)
-			assert.Len(t, runs, 1, "enrolled once ever: no second Enrollment is made")
+			assert.Equal(t, []int64{runID}, runIDs, "enrolled once ever: no second Enrollment is made")
 			recorded := lo.Map(env.QueuedEnvelopes(t,
 				systemevent.AutomationEnrolled, systemevent.AutomationExited, systemevent.AutomationGoalReached),
 				func(e events.Envelope, _ int) string { return e.Name })
@@ -314,9 +332,7 @@ func TestARuleEnrollmentWithoutItsStoredEventBeginsNow(t *testing.T) {
 	})
 	require.NoError(t, err)
 	latest := time.Now()
-	runs := runsOf(t, env, fixtures.AutomationPaymentRecoveryID, fixtures.ContactPaidBeforeEnrolledID)
-	require.Len(t, runs, 1)
-	run := runs[0]
+	run := onlyRun(t, env, fixtures.AutomationPaymentRecoveryID, fixtures.ContactPaidBeforeEnrolledID)
 
 	assert.True(t, made.Enrolled)
 	assert.Equal(t, automationrun.StatusActive, run.Status)
@@ -462,5 +478,6 @@ func TestSavingUnchangedExitAndGoalEventsStoresNothing(t *testing.T) {
 
 	_, draft := automations.LiveAndDraft(resaved)
 	assert.Nil(t, draft)
-	assert.Equal(t, published, versionsOf(t, env, fixtures.AutomationPaymentRecoveryID))
+	versions := versionsOf(t, env, fixtures.AutomationPaymentRecoveryID)
+	assert.Equal(t, published, versions)
 }

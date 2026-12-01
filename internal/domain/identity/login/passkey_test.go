@@ -93,23 +93,27 @@ func TestAResponseThatNamesNoCredentialFailsAndMovesNoCounter(t *testing.T) {
 
 	require.ErrorIs(t, err, login.ErrPasskeyFailed)
 	assert.Zero(t, adapter.verifyHits, "nothing is verified for an unknown credential")
-	assert.Zero(t, delayOf(t, r.login, fixtures.OwnerJohnEmail))
+	delay := delayOf(t, r.login, fixtures.OwnerJohnEmail)
+	assert.Zero(t, delay)
 }
 
 func TestAResponseThatDoesNotVerifyFailsAndCountsNothing(t *testing.T) {
 	r, _ := newPasskeyRig(t)
 	for range 3 {
-		require.ErrorIs(t, r.passkeyErr(t, forgedResponse(fixtures.OwnerJohnID)), login.ErrPasskeyFailed)
+		err := r.passkeyErr(t, forgedResponse(fixtures.OwnerJohnID))
+		require.ErrorIs(t, err, login.ErrPasskeyFailed)
 	}
 
-	assert.Zero(t, delayOf(t, r.login, fixtures.OwnerJohnEmail))
+	delay := delayOf(t, r.login, fixtures.OwnerJohnEmail)
+	assert.Zero(t, delay)
 	r.passkey(t, userResponse(fixtures.OwnerJohnID))
 }
 
 func TestTheThrottleOfTheUserFoundPrecedesTheVerification(t *testing.T) {
 	r, adapter := newPasskeyRig(t)
 	for range 2 {
-		require.ErrorIs(t, r.passwordErr(t, fixtures.OwnerJohnEmail, "wrong"), login.ErrInvalidCredentials)
+		err := r.passwordErr(t, fixtures.OwnerJohnEmail, "wrong")
+		require.ErrorIs(t, err, login.ErrInvalidCredentials)
 	}
 
 	wait := waitOf(t, r.passkeyErr(t, userResponse(fixtures.OwnerJohnID)))
@@ -122,13 +126,15 @@ func TestTheThrottleOfTheUserFoundPrecedesTheVerification(t *testing.T) {
 func TestAPasskeyLoginWorksAgainOnceTheDelayHasPassed(t *testing.T) {
 	r, _ := newPasskeyRig(t)
 	for range 2 {
-		require.ErrorIs(t, r.passwordErr(t, fixtures.OwnerJohnEmail, "wrong"), login.ErrInvalidCredentials)
+		err := r.passwordErr(t, fixtures.OwnerJohnEmail, "wrong")
+		require.ErrorIs(t, err, login.ErrInvalidCredentials)
 	}
 	waitOf(t, r.passkeyErr(t, userResponse(fixtures.OwnerJohnID)))
 
 	r.clock.Advance(2 * time.Second)
 
-	assert.Equal(t, int64(fixtures.OwnerJohnID), r.passkey(t, userResponse(fixtures.OwnerJohnID)).Principal.ID)
+	res := r.passkey(t, userResponse(fixtures.OwnerJohnID))
+	assert.Equal(t, int64(fixtures.OwnerJohnID), res.Principal.ID)
 }
 
 func TestTheVerificationGateRefusesAPasskeyLoginLikeAnyOtherFailure(t *testing.T) {
@@ -146,16 +152,20 @@ func TestTheVerificationGateRefusesAPasskeyLoginLikeAnyOtherFailure(t *testing.T
 
 	require.ErrorIs(t, err, login.ErrPasskeyFailed, "not the verification refusal: a Passkey login does not tell that the address waits")
 	assert.Zero(t, adapter.verifyHits)
-	assert.Zero(t, delayOf(t, r.login, fixtures.SecondFactorSamEmail))
+	delay := delayOf(t, r.login, fixtures.SecondFactorSamEmail)
+	assert.Zero(t, delay)
 }
 
 func TestAVerifiedPasskeyResetsTheCounter(t *testing.T) {
 	r, _ := newPasskeyRig(t)
-	require.ErrorIs(t, r.passwordErr(t, fixtures.OwnerJohnEmail, "wrong"), login.ErrInvalidCredentials)
+	err := r.passwordErr(t, fixtures.OwnerJohnEmail, "wrong")
+	require.ErrorIs(t, err, login.ErrInvalidCredentials)
 	r.passkey(t, userResponse(fixtures.OwnerJohnID))
 
-	require.ErrorIs(t, r.passwordErr(t, fixtures.OwnerJohnEmail, "wrong"), login.ErrInvalidCredentials)
-	require.ErrorIs(t, r.passwordErr(t, fixtures.OwnerJohnEmail, "wrong"), login.ErrInvalidCredentials, "the count restarted at the Passkey login")
+	err = r.passwordErr(t, fixtures.OwnerJohnEmail, "wrong")
+	require.ErrorIs(t, err, login.ErrInvalidCredentials)
+	err = r.passwordErr(t, fixtures.OwnerJohnEmail, "wrong")
+	require.ErrorIs(t, err, login.ErrInvalidCredentials, "the count restarted at the Passkey login")
 }
 
 func TestAFailedCounterResetDoesNotCostAVerifiedPasskeyLogin(t *testing.T) {

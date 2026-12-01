@@ -40,11 +40,12 @@ func squatterSession(t *testing.T, env *testhelper.TestEnv) *testhelper.Redirect
 
 // squatterLinksGoogle links the squatter's Google account to John's account from the squatter's
 // session.
-func squatterLinksGoogle(t *testing.T, fake *testhelper.FakeSignin, squatter *testhelper.RedirectBrowser) {
+func squatterLinksGoogle(t *testing.T, env *testhelper.TestEnv, fake *testhelper.FakeSignin, squatter *testhelper.RedirectBrowser) {
 	t.Helper()
 	link(t, fake, squatter, squatterWithGoogle, fixtures.OwnerJohnPassword)
 	linked := listIdentities(t, squatter)
-	require.Len(t, linked.Items, 1, "the squatter's Google account is linked to John's")
+	squatterIdentity := providerIdentityID(t, env, squatterWithGoogle.Subject)
+	require.Equal(t, []string{squatterIdentity}, linked.ids(), "the squatter's Google account is linked to John's")
 }
 
 // enrollFactor enrolls a TOTP Second factor on John's account with its password.
@@ -76,7 +77,7 @@ func meEmail(t *testing.T, b *testhelper.RedirectBrowser) string {
 func TestAProviderProofDropsTheIdentitiesAndSessionsOfBeforeIt(t *testing.T) {
 	env, fake := signinEnv(t)
 	squatter := squatterSession(t, env)
-	squatterLinksGoogle(t, fake, squatter)
+	squatterLinksGoogle(t, env, fake, squatter)
 
 	owner := signedIn(t, env, fake, johnWithGoogle)
 
@@ -85,7 +86,8 @@ func TestAProviderProofDropsTheIdentitiesAndSessionsOfBeforeIt(t *testing.T) {
 	again := env.NewRedirectBrowser(t)
 	signInWith(t, fake, again, squatterWithGoogle, "")
 	landed := meEmail(t, again)
-	require.Len(t, identities.Items, 1, "only the owner's own identity is left")
+	ownerIdentity := providerIdentityID(t, env, johnWithGoogle.Subject)
+	require.Equal(t, []string{ownerIdentity}, identities.ids(), "only the owner's own identity is left")
 	assert.Empty(t, squatterNow, "the squatter's session ended")
 	assert.NotEqual(t, fixtures.OwnerJohnEmail, landed, "the squatter's Google account no longer signs in to John's account")
 }
@@ -126,7 +128,7 @@ func TestAProviderProofRevokesThePersonalTokensAndConnectionsOfBeforeIt(t *testi
 func TestAResetLinkProofDropsWhatWasSetUpBeforeIt(t *testing.T) {
 	env, fake := signinEnv(t)
 	squatter := squatterSession(t, env)
-	squatterLinksGoogle(t, fake, squatter)
+	squatterLinksGoogle(t, env, fake, squatter)
 	enrollFactor(t, env)
 	minted := mintedPersonal(t, env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID, siteapi.PersonalScopeContactsRead)
 

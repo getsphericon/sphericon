@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/automationrun"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -41,13 +42,13 @@ func TestSiteAutomationsArchiveRefusedWithActiveEnrollments(t *testing.T) {
 
 	_, err := archiveAutomation(c, fixtures.AutomationWelcomeSeriesID)
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	require.Len(t, refused.UsedBy, 1)
-	assert.Equal(t, siteapi.UsedByKindEnrollment, refused.UsedBy[0].Kind)
-	assert.EqualValues(t, fixtures.AutomationWelcomeSeriesID, refused.UsedBy[0].ID)
+	usedBy := lo.Map(refused.UsedBy, func(u siteapi.UsedBy, _ int) siteapi.UsedBy { return siteapi.UsedBy{Kind: u.Kind, ID: u.ID} })
+	require.Equal(t, []siteapi.UsedBy{{Kind: siteapi.UsedByKindEnrollment, ID: idStr(fixtures.AutomationWelcomeSeriesID)}}, usedBy)
 	assert.Equal(t, fixtures.AutomationWelcomeSeriesName, refused.UsedBy[0].Name)
 	assert.EqualValues(t, 2, refused.UsedBy[0].Count.Or(0))
 
-	assert.Contains(t, listAutomations(t, c, false), int64(fixtures.AutomationWelcomeSeriesID))
+	listed := listAutomations(t, c, false)
+	assert.Contains(t, listed, int64(fixtures.AutomationWelcomeSeriesID))
 }
 
 // With no active Enrollment the Automation is archived: it leaves the default list, shows with
@@ -63,7 +64,8 @@ func TestSiteAutomationsArchiveAndUnarchive(t *testing.T) {
 	archived := out
 	assert.False(t, archived.ArchivedAt.IsNull())
 
-	assert.NotContains(t, listAutomations(t, c, false), id)
+	listed := listAutomations(t, c, false)
+	assert.NotContains(t, listed, id)
 	shown := listAutomations(t, c, true)
 	assert.Contains(t, shown, id)
 	assert.Contains(t, shown, int64(fixtures.AutomationArchivedID))
@@ -76,7 +78,8 @@ func TestSiteAutomationsArchiveAndUnarchive(t *testing.T) {
 	require.NoError(t, err)
 	restored := back
 	assert.True(t, restored.ArchivedAt.IsNull())
-	assert.Contains(t, listAutomations(t, c, false), id)
+	relisted := listAutomations(t, c, false)
+	assert.Contains(t, relisted, id)
 }
 
 // An archived Automation enrolls nobody: archiving deactivates it, so restoring it does not re-arm
@@ -91,17 +94,23 @@ func TestArchivedAutomationEnrollsNobody(t *testing.T) {
 	_, err := archiveAutomation(c, id)
 	require.NoError(t, err)
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, acme, automations.OnEventInput{ContactID: fixtures.ContactAliceID, Event: automations.Event{Action: "hold_demo", OccurredAt: time.Now()}}))
-	assert.Empty(t, env.JobsOf(t, automations.RunStepArgs{}.Kind()), "an archived Automation starts no Enrollment")
+	queued := env.JobsOf(t, automations.RunStepArgs{}.Kind())
+	assert.Empty(t, queued, "an archived Automation starts no Enrollment")
 
 	_, err = c.SiteAutomationsUnarchive(ctx, siteapi.SiteAutomationsUnarchiveParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, acme, automations.OnEventInput{ContactID: fixtures.ContactAliceID, Event: automations.Event{Action: "hold_demo", OccurredAt: time.Now()}}))
-	assert.Empty(t, env.JobsOf(t, automations.RunStepArgs{}.Kind()), "the unarchived Automation is inactive")
+	queued = env.JobsOf(t, automations.RunStepArgs{}.Kind())
+	assert.Empty(t, queued, "the unarchived Automation is inactive")
 
 	_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, int64(siteapi.EntityId(id))))}, siteapi.SiteAutomationsPublishParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, acme, automations.OnEventInput{ContactID: fixtures.ContactAliceID, Event: automations.Event{Action: "hold_demo", OccurredAt: time.Now()}}))
-	assert.Len(t, env.JobsOf(t, automations.RunStepArgs{}.Kind()), 1, "the published Automation enrolls the Contact")
+	run, err := env.DB.AutomationRun.Query().Where(automationrun.AutomationID(id), automationrun.ContactID(fixtures.ContactAliceID)).Only(ctx)
+	require.NoError(t, err)
+	queued = env.JobsOf(t, automations.RunStepArgs{}.Kind())
+	runIDs := lo.Map(queued, func(args map[string]any, _ int) any { return args["run_id"] })
+	assert.Equal(t, []any{float64(run.ID)}, runIDs, "the published Automation enrolls the Contact")
 }
 
 // An Automation is archived, never deleted (ADR 0100): one never published and one that has sent

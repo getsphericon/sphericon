@@ -76,12 +76,18 @@ func TestSiteConditionOfEachPlaceIsReadBackAsSent(t *testing.T) {
 	updatedDraft, _ := updatedRule.Draft.Get()
 	readDraft, _ := readRule.Draft.Get()
 
-	assert.JSONEq(t, segmentConditionOfEveryLeaf, testhelper.JSONOf(t, &created.Condition))
-	assert.JSONEq(t, segmentConditionOfEveryLeaf, testhelper.JSONOf(t, &updated.Condition))
-	assert.JSONEq(t, segmentConditionOfEveryLeaf, testhelper.JSONOf(t, &readSegment.Condition))
-	assert.JSONEq(t, ruleConditionOfEveryLeaf, testhelper.JSONOf(t, &createdDraft.Condition))
-	assert.JSONEq(t, ruleConditionOfEveryLeaf, testhelper.JSONOf(t, &updatedDraft.Condition))
-	assert.JSONEq(t, ruleConditionOfEveryLeaf, testhelper.JSONOf(t, &readDraft.Condition))
+	createdSegmentCondition := testhelper.JSONOf(t, &created.Condition)
+	assert.JSONEq(t, segmentConditionOfEveryLeaf, createdSegmentCondition)
+	updatedSegmentCondition := testhelper.JSONOf(t, &updated.Condition)
+	assert.JSONEq(t, segmentConditionOfEveryLeaf, updatedSegmentCondition)
+	readSegmentCondition := testhelper.JSONOf(t, &readSegment.Condition)
+	assert.JSONEq(t, segmentConditionOfEveryLeaf, readSegmentCondition)
+	createdRuleCondition := testhelper.JSONOf(t, &createdDraft.Condition)
+	assert.JSONEq(t, ruleConditionOfEveryLeaf, createdRuleCondition)
+	updatedRuleCondition := testhelper.JSONOf(t, &updatedDraft.Condition)
+	assert.JSONEq(t, ruleConditionOfEveryLeaf, updatedRuleCondition)
+	readRuleCondition := testhelper.JSONOf(t, &readDraft.Condition)
+	assert.JSONEq(t, ruleConditionOfEveryLeaf, readRuleCondition)
 }
 
 // A leaf a place does not admit, or a test a leaf does not take, has no value in the place's type:

@@ -412,7 +412,8 @@ test('an archived automation opens its page instead of the builder', async () =>
       routeMount(automationsDetailRoute, { workspaceId: 'TestWs01', automationId: testId(5) })
         .initialPath,
     )
-  expect(router.history.length).toBe(1)
+  const canReturnToPreviousPage = router.history.canGoBack()
+  expect(canReturnToPreviousPage).toBe(false)
   await expect.element(screen.getByRole('button', { name: 'Save' })).not.toBeInTheDocument()
 })
 

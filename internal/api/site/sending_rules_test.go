@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -125,9 +126,9 @@ func TestAnOwnerReplacesTheSendingRulesAndTheChangeIsAudited(t *testing.T) {
 	assert.Equal(t, wantCaps, read.FrequencyCaps)
 	assert.Equal(t, wantWindows, read.SendingWindows)
 	published := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	require.Len(t, published, 1)
+	actions := lo.Map(published, func(e *events.AuditEntry, _ int) string { return e.Action })
+	require.Equal(t, []string{events.ActionWorkspaceSendingRulesChange}, actions)
 	entry := published[0]
-	assert.Equal(t, events.ActionWorkspaceSendingRulesChange, entry.Action)
 	diff, err := json.Marshal(entry.Diff)
 	require.NoError(t, err)
 	assert.JSONEq(t, `{
@@ -160,8 +161,8 @@ func TestAnOwnerReplacesTheSendingRulesAndTheChangeIsAudited(t *testing.T) {
 		}
 	}`, string(diff))
 	recorded := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID, events.ActionWorkspaceSendingRulesChange)
-	require.Len(t, recorded, 1)
-	assert.Equal(t, fixtures.OwnerJohnName, recorded[0].Actor.Name.Value)
+	actors := lo.Map(recorded, func(e siteapi.AuditEntryResource, _ int) string { return e.Actor.Name.Value })
+	assert.Equal(t, []string{fixtures.OwnerJohnName}, actors)
 }
 
 // Removing every cap leaves the Workspace with none, and the window's change alone is what the
@@ -175,7 +176,8 @@ func TestAnAuditEntryNamesOnlyTheListThatChanged(t *testing.T) {
 	require.NoError(t, err)
 
 	published := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	require.Len(t, published, 1)
+	actions := lo.Map(published, func(e *events.AuditEntry, _ int) string { return e.Action })
+	require.Equal(t, []string{events.ActionWorkspaceSendingRulesChange}, actions)
 	assert.Contains(t, published[0].Diff, "sending_windows")
 	assert.NotContains(t, published[0].Diff, "frequency_caps")
 }

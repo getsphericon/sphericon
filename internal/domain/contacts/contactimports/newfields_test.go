@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -40,11 +41,11 @@ func newFieldImport(t *testing.T, env *testhelper.TestEnv, role membership.Role)
 }
 
 // visitsFields are the Custom fields of the key `visits` Acme has.
-func visitsFields(t *testing.T, env *testhelper.TestEnv) int {
+func visitsFields(t *testing.T, env *testhelper.TestEnv) []*ent.CustomField {
 	t.Helper()
-	n, err := env.DB.Scoped(fixtures.AcmeID).CustomField().Query().Where(customfield.Key("visits")).Count(t.Context())
+	fields, err := env.DB.Scoped(fixtures.AcmeID).CustomField().Query().Where(customfield.Key("visits")).All(t.Context())
 	require.NoError(t, err)
-	return n
+	return fields
 }
 
 // A Role without custom_fields:manage cannot map a column to a new Custom field: the save is
@@ -76,10 +77,12 @@ func TestRunningAnImportThatCreatesACustomFieldNeedsCustomFieldsManage(t *testin
 	require.NoError(t, err)
 
 	require.ErrorIs(t, refused, memberships.Refusal(memberships.PermCustomFieldsManage))
-	assert.Zero(t, afterRefusal)
+	assert.Empty(t, afterRefusal)
 	assert.Equal(t, contactimport.StateReady, ready.Import.State)
 	assert.Equal(t, contactimport.StateRunning, ran.Import.State)
-	assert.Equal(t, 1, visitsFields(t, env), "the field is created when the import runs")
+	created := visitsFields(t, env)
+	createdTypes := lo.Map(created, func(f *ent.CustomField, _ int) customfield.Type { return f.Type })
+	assert.Equal(t, []customfield.Type{customfield.TypeNumber}, createdTypes, "the field is created when the import runs")
 }
 
 // A key the Workspace takes after the mapping was saved (here declared by an ingest's use) refuses

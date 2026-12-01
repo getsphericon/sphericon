@@ -13,12 +13,15 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/passkey"
 	"github.com/getsphericon/sphericon/ent/recoverycode"
 	entuser "github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/useridentity"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -46,12 +49,13 @@ func TestAUserWithAPasswordDeletesThemself(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	assert.False(t, userExists(t, env, fixtures.MemberMaryEmail))
+	exists := userExists(t, env, fixtures.MemberMaryEmail)
+	assert.False(t, exists)
 	old := sendWithSession(t, env, http.MethodGet, "/site/me", session, "")
 	assert.Equal(t, http.StatusUnauthorized, old.Code, "a deleted User's session is dead")
 	mail := env.SystemMail.Messages()
-	require.Len(t, mail, 1)
-	assert.Equal(t, fixtures.MemberMaryEmail, mail[0].To)
+	recipients := lo.Map(mail, func(m messaging.EmailMessage, _ int) string { return m.To })
+	require.Equal(t, []string{fixtures.MemberMaryEmail}, recipients)
 	assert.Contains(t, mail[0].Subject, "deleted")
 }
 
@@ -64,11 +68,14 @@ func TestAWrongPasswordDeletesNothingAndCountsOnTheLoginBudget(t *testing.T) {
 		testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	}
 
-	assert.True(t, userExists(t, env, fixtures.MemberMaryEmail))
-	assert.Equal(t, http.StatusTooManyRequests, loginStatus(t, env, fixtures.MemberMaryEmail, fixtures.MemberMaryPassword))
+	exists := userExists(t, env, fixtures.MemberMaryEmail)
+	assert.True(t, exists)
+	status := loginStatus(t, env, fixtures.MemberMaryEmail, fixtures.MemberMaryPassword)
+	assert.Equal(t, http.StatusTooManyRequests, status)
 	right := deleteUser(t, mary, &siteapi.SiteDeleteUserInput{Email: fixtures.MemberMaryEmail, CurrentPassword: siteapi.NewOptString(fixtures.MemberMaryPassword)})
 	testhelper.SiteRefusal(t, right, http.StatusTooManyRequests, "while the delay runs even the right password is refused")
-	assert.True(t, userExists(t, env, fixtures.MemberMaryEmail))
+	exists = userExists(t, env, fixtures.MemberMaryEmail)
+	assert.True(t, exists)
 }
 
 func TestATypedEmailThatIsNotTheirsIsRefused(t *testing.T) {
@@ -80,7 +87,8 @@ func TestATypedEmailThatIsNotTheirsIsRefused(t *testing.T) {
 	refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Contains(t, refused.Errors.Value["email"][0], "own email")
 	assert.Empty(t, refused.Workspaces)
-	assert.True(t, userExists(t, env, fixtures.MemberMaryEmail))
+	exists := userExists(t, env, fixtures.MemberMaryEmail)
+	assert.True(t, exists)
 }
 
 func totpCode(t *testing.T) string {
@@ -101,16 +109,17 @@ func TestAUserWithASecondFactorConfirmsWithTheirCodeAndItsRowsGo(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	assert.False(t, userExists(t, env, fixtures.SecondFactorSamEmail))
-	codes, err := env.DB.RecoveryCode.Query().Where(recoverycode.UserID(fixtures.SecondFactorSamID)).Count(t.Context())
+	exists := userExists(t, env, fixtures.SecondFactorSamEmail)
+	assert.False(t, exists)
+	codes, err := env.DB.RecoveryCode.Query().Where(recoverycode.UserID(fixtures.SecondFactorSamID)).IDs(t.Context())
 	require.NoError(t, err)
-	assert.Zero(t, codes)
-	identities, err := env.DB.UserIdentity.Query().Where(useridentity.UserID(fixtures.SecondFactorSamID)).Count(t.Context())
+	assert.Empty(t, codes)
+	identities, err := env.DB.UserIdentity.Query().Where(useridentity.UserID(fixtures.SecondFactorSamID)).IDs(t.Context())
 	require.NoError(t, err)
-	assert.Zero(t, identities)
-	memberships, err := env.DB.Membership.Query().Where(membership.UserID(fixtures.SecondFactorSamID)).Count(t.Context())
+	assert.Empty(t, identities)
+	memberships, err := env.DB.Membership.Query().Where(membership.UserID(fixtures.SecondFactorSamID)).IDs(t.Context())
 	require.NoError(t, err)
-	assert.Zero(t, memberships)
+	assert.Empty(t, memberships)
 }
 
 func TestAUserWithASecondFactorCanConfirmWithARecoveryCode(t *testing.T) {
@@ -140,10 +149,12 @@ func TestAMissingOrWrongCodeDeletesNothingAndCountsOnTheLoginBudget(t *testing.T
 		testhelper.SiteRefusal(t, wrong, http.StatusForbidden)
 	}
 
-	assert.True(t, userExists(t, env, fixtures.SecondFactorSamEmail))
+	exists := userExists(t, env, fixtures.SecondFactorSamEmail)
+	assert.True(t, exists)
 	right := deleteUser(t, sam, input(siteapi.NewOptString(totpCode(t))))
 	testhelper.SiteRefusal(t, right, http.StatusTooManyRequests, "three wrong codes took the delay, even the right code waits")
-	assert.True(t, userExists(t, env, fixtures.SecondFactorSamEmail))
+	exists = userExists(t, env, fixtures.SecondFactorSamEmail)
+	assert.True(t, exists)
 }
 
 func TestTheOnlyOwnerOfLiveWorkspacesIsRefusedWithTheirList(t *testing.T) {
@@ -156,9 +167,11 @@ func TestTheOnlyOwnerOfLiveWorkspacesIsRefusedWithTheirList(t *testing.T) {
 	listed := lo.Map(refused.Workspaces, func(w siteapi.SoleOwnedWorkspace, _ int) string { return w.Name })
 	assert.Equal(t, []string{fixtures.PiedPiperName, fixtures.AviatoName}, listed)
 	assert.Equal(t, siteapi.WorkspaceId(fixtures.PiedPiperPublicID), refused.Workspaces[0].ID)
-	assert.True(t, userExists(t, env, fixtures.SoleOwnerDoraEmail))
+	exists := userExists(t, env, fixtures.SoleOwnerDoraEmail)
+	assert.True(t, exists)
 	assert.Empty(t, env.SystemMail.Messages())
-	assert.Equal(t, []siteapi.WorkspaceId{fixtures.PiedPiperPublicID, fixtures.AviatoPublicID}, workspaceIDs(t, dora))
+	remaining := workspaceIDs(t, dora)
+	assert.Equal(t, []siteapi.WorkspaceId{fixtures.PiedPiperPublicID, fixtures.AviatoPublicID}, remaining)
 }
 
 func TestTheOnlyOwnerOfAWorkspaceInItsDeletionWindowIsNotBlocked(t *testing.T) {
@@ -170,17 +183,19 @@ func TestTheOnlyOwnerOfAWorkspaceInItsDeletionWindowIsNotBlocked(t *testing.T) {
 	})
 
 	require.NoError(t, err)
-	assert.False(t, userExists(t, env, fixtures.DeletedWorkspaceOwnerDanEmail))
-	left, err := env.DB.Membership.Query().Where(membership.WorkspaceID(fixtures.BluthID)).Count(t.Context())
+	exists := userExists(t, env, fixtures.DeletedWorkspaceOwnerDanEmail)
+	assert.False(t, exists)
+	left, err := env.DB.Membership.Query().Where(membership.WorkspaceID(fixtures.BluthID)).IDs(t.Context())
 	require.NoError(t, err)
-	assert.Zero(t, left)
+	assert.Empty(t, left)
 }
 
 func TestADeletedAddressSignsUpAgainWhereSignupIsOpen(t *testing.T) {
 	env := testhelper.Setup(t)
-	require.NoError(t, deleteUser(t, env.SiteActor(t, fixtures.MemberMaryEmail), &siteapi.SiteDeleteUserInput{
+	err := deleteUser(t, env.SiteActor(t, fixtures.MemberMaryEmail), &siteapi.SiteDeleteUserInput{
 		Email: fixtures.MemberMaryEmail, CurrentPassword: siteapi.NewOptString(fixtures.MemberMaryPassword),
-	}))
+	})
+	require.NoError(t, err)
 
 	signUpWithPassword(t, env, "Mary Again", fixtures.MemberMaryEmail, formPassword)
 
@@ -192,9 +207,10 @@ func TestADeletedAddressSignsUpAgainWhereSignupIsOpen(t *testing.T) {
 
 func TestAnInvitationSentByTheDeletedUserStaysValidWithoutASenderAndCanBeRevoked(t *testing.T) {
 	env := testhelper.Setup(t)
-	require.NoError(t, deleteUser(t, env.SiteActor(t, fixtures.AdminAliceEmail), &siteapi.SiteDeleteUserInput{
+	err := deleteUser(t, env.SiteActor(t, fixtures.AdminAliceEmail), &siteapi.SiteDeleteUserInput{
 		Email: fixtures.AdminAliceEmail, CurrentPassword: siteapi.NewOptString(fixtures.AdminAlicePassword),
-	}))
+	})
+	require.NoError(t, err)
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	items, err := john.SiteInvitationsList(t.Context(), siteapi.SiteInvitationsListParams{WorkspaceId: fixtures.AcmePublicID})
@@ -240,24 +256,28 @@ func TestAContactAndAStaffMemberWithTheUsersAddressAreUntouched(t *testing.T) {
 
 func TestAuditEntriesOfTheDeletedUserKeepTheirIdAndName(t *testing.T) {
 	env := testhelper.Setup(t)
-	require.NoError(t, deleteUser(t, env.SiteActor(t, fixtures.MemberMaryEmail), &siteapi.SiteDeleteUserInput{
+	err := deleteUser(t, env.SiteActor(t, fixtures.MemberMaryEmail), &siteapi.SiteDeleteUserInput{
 		Email: fixtures.MemberMaryEmail, CurrentPassword: siteapi.NewOptString(fixtures.MemberMaryPassword),
-	}))
+	})
+	require.NoError(t, err)
 
 	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID, events.ActionMembershipDelete)
 
-	require.Len(t, got, 1)
+	targets := auditTargetIDs(got)
+	require.Equal(t, []string{publicid.Encode(fixtures.AcmeMemberMembershipID)}, targets)
 	assert.Equal(t, siteapi.AuditActorKindUser, got[0].Actor.Kind)
 	assert.Equal(t, fixtures.MemberMaryName, got[0].Actor.Name.Value)
 	assert.Equal(t, testhelper.ID(fixtures.MemberMaryID), got[0].Actor.ID.Value)
 	globex := entriesNamed(t, env, fixtures.OwnerJaneEmail, fixtures.GlobexPublicID, events.ActionMembershipDelete)
-	assert.Len(t, globex, 1, "every Workspace the User belonged to records its own removal")
+	globexTargets := auditTargetIDs(globex)
+	assert.Equal(t, []string{publicid.Encode(fixtures.GlobexMaryMembershipID)}, globexTargets, "every Workspace the User belonged to records its own removal")
 }
 
 func TestDeletingAUserRemovesTheirPasskeys(t *testing.T) {
 	env := testhelper.Setup(t)
 	pat := env.SiteActor(t, fixtures.PasskeyPatEmail)
-	require.Equal(t, 1, passkeysOf(t, env, fixtures.PasskeyPatID))
+	passkeys := env.DB.Passkey.Query().Where(passkey.UserID(fixtures.PasskeyPatID)).IDsX(t.Context())
+	require.Equal(t, []int64{fixtures.PasskeyPatLaptopID}, passkeys)
 
 	err := deleteUser(t, pat, &siteapi.SiteDeleteUserInput{
 		Email:           fixtures.PasskeyPatEmail,
@@ -265,6 +285,8 @@ func TestDeletingAUserRemovesTheirPasskeys(t *testing.T) {
 	})
 
 	require.NoError(t, err)
-	assert.False(t, userExists(t, env, fixtures.PasskeyPatEmail))
-	assert.Zero(t, passkeysOf(t, env, fixtures.PasskeyPatID))
+	exists := userExists(t, env, fixtures.PasskeyPatEmail)
+	assert.False(t, exists)
+	left := env.DB.Passkey.Query().Where(passkey.UserID(fixtures.PasskeyPatID)).IDsX(t.Context())
+	assert.Empty(t, left)
 }

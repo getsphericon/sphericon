@@ -40,9 +40,11 @@ func TestSiteEntryPolicyAndCooldownRoundTrip(t *testing.T) {
 	require.NoError(t, err)
 
 	want := `{"kind":"event","action":"order.completed","entryPolicy":"again","cooldown":7200}`
-	assert.JSONEq(t, want, testhelper.JSONOf(t, &read.Draft.Value.Trigger))
-	assert.JSONEq(t, `{"kind":"event","action":"order.completed","entryPolicy":"once","cooldown":3600}`,
-		testhelper.JSONOf(t, &reset.Draft.Value.Trigger), "a Trigger replaces its Entry policy with it")
+	stored := testhelper.JSONOf(t, &read.Draft.Value.Trigger)
+	assert.JSONEq(t, want, stored)
+	replaced := testhelper.JSONOf(t, &reset.Draft.Value.Trigger)
+	assert.JSONEq(t, `{"kind":"event","action":"order.completed","entryPolicy":"once","cooldown":3600}`, replaced,
+		"a Trigger replaces its Entry policy with it")
 }
 
 // A cooldown under an hour is refused on save: the contract bounds it, so the body is a 400 naming

@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/go-faster/jx"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -34,19 +35,22 @@ func TestTagChangesRecordSystemEvents(t *testing.T) {
 		require.NoError(t, err)
 	}
 
-	apply()
-	taggedOnce := env.QueuedCount(t, systemevent.ContactTagged, vip)
-	apply()
-	taggedAgain := env.QueuedCount(t, systemevent.ContactTagged, vip)
-	remove()
-	untaggedOnce := env.QueuedCount(t, systemevent.ContactUntagged, vip)
-	remove()
-	untaggedAgain := env.QueuedCount(t, systemevent.ContactUntagged, vip)
+	envelopeIDs := func(queued []testhelper.QueuedMessage) []string {
+		return lo.Map(queued, func(m testhelper.QueuedMessage, _ int) string { return m.Envelope.ID })
+	}
 
-	assert.Equal(t, 1, taggedOnce, "applying a Tag the Contact lacks records contact.tagged")
-	assert.Equal(t, 1, taggedAgain, "applying it again records nothing")
-	assert.Equal(t, 1, untaggedOnce, "removing it records contact.untagged")
-	assert.Equal(t, 1, untaggedAgain, "removing a Tag the Contact lacks records nothing")
+	apply()
+	// Applying a Tag the Contact lacks records contact.tagged.
+	tagged := env.QueuedOne(t, systemevent.ContactTagged, vip)
+	apply()
+	taggedAgain := env.QueuedMatching(t, systemevent.ContactTagged, vip)
+	assert.Equal(t, []string{tagged.Envelope.ID}, envelopeIDs(taggedAgain), "applying it again records nothing")
+	remove()
+	// Removing it records contact.untagged.
+	untagged := env.QueuedOne(t, systemevent.ContactUntagged, vip)
+	remove()
+	untaggedAgain := env.QueuedMatching(t, systemevent.ContactUntagged, vip)
+	assert.Equal(t, []string{untagged.Envelope.ID}, envelopeIDs(untaggedAgain), "removing a Tag the Contact lacks records nothing")
 }
 
 // A Contact's update replaces its Custom fields: a field it drops is cleared, one it changes is
@@ -96,8 +100,9 @@ func TestBatchImportRecordsNoFieldChanges(t *testing.T) {
 	require.NoError(t, err)
 
 	changes := env.FieldChanges(t)
-	created := env.QueuedEnvelopes(t, systemevent.ContactCreated)
+	created := env.QueuedMessages(t, systemevent.ContactCreated)
+	createdEmails := lo.Map(created, func(m testhelper.QueuedMessage, _ int) any { return m.Data["email"] })
 
 	assert.Empty(t, changes)
-	assert.Len(t, created, 1, "the import still records the Contact it creates")
+	assert.Equal(t, []any{"imported@example.org"}, createdEmails, "the import still records the Contact it creates")
 }

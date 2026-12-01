@@ -3,6 +3,8 @@ package schema_test
 import (
 	"testing"
 
+	"entgo.io/ent"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/schema"
@@ -14,11 +16,12 @@ func TestWorkspaceMixinScopesAnEntityToItsWorkspace(t *testing.T) {
 	m := schema.WorkspaceMixin{Ref: "contacts"}
 
 	fields := m.Fields()
-	require.Len(t, fields, 1)
-	require.Equal(t, "workspace_id", fields[0].Descriptor().Name)
+	fieldNames := lo.Map(fields, func(f ent.Field, _ int) string { return f.Descriptor().Name })
+	require.Equal(t, []string{"workspace_id"}, fieldNames)
 
 	edges := m.Edges()
-	require.Len(t, edges, 1)
+	edgeNames := lo.Map(edges, func(e ent.Edge, _ int) string { return e.Descriptor().Name })
+	require.Equal(t, []string{"workspace"}, edgeNames)
 	d := edges[0].Descriptor()
 	require.Equal(t, "workspace", d.Name)
 	require.Equal(t, "contacts", d.RefName)

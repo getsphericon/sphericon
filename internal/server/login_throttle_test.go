@@ -77,30 +77,34 @@ func TestLoginWorksAgainOnceTheDelayHasPassedAndResetsTheCounter(t *testing.T) {
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 	assert.NotEmpty(t, jwtOf(rec))
 
-	n, err := env.DB.AuthAttempt.Query().Where(authattempt.Email(fixtures.OwnerJohnEmail)).Count(t.Context())
+	counted, err := env.DB.AuthAttempt.Query().Where(authattempt.Email(fixtures.OwnerJohnEmail)).Exist(t.Context())
 	require.NoError(t, err)
-	assert.Zero(t, n, "a success resets the counter")
+	assert.False(t, counted, "a success resets the counter")
 }
 
 func TestASuccessBeforeTheThresholdResetsTheCounter(t *testing.T) {
 	env, _ := loginEnv(t, 0)
 	failLogins(t, env, fixtures.OwnerJohnEmail, loginFailures-1)
-	require.Equal(t, http.StatusOK, login(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword).Code)
+	first := login(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword)
+	require.Equal(t, http.StatusOK, first.Code)
 	failLogins(t, env, fixtures.OwnerJohnEmail, loginFailures-1)
-	assert.Equal(t, http.StatusOK, login(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword).Code)
+	second := login(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword)
+	assert.Equal(t, http.StatusOK, second.Code)
 }
 
 func TestUnknownEmailsThrottleLikeKnownOnesAndLeaveRows(t *testing.T) {
 	env, _ := loginEnv(t, 0)
 	failLogins(t, env, unknownLoginEmail, loginFailures)
-	assert.Equal(t, http.StatusTooManyRequests, login(t, env, unknownLoginEmail, "whatever").Code)
+	rec := login(t, env, unknownLoginEmail, "whatever")
+	assert.Equal(t, http.StatusTooManyRequests, rec.Code)
 
 	row, err := env.DB.AuthAttempt.Query().Where(authattempt.Email(unknownLoginEmail)).Only(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, loginFailures, row.Failures)
 
 	// A counter deep into its delay (fixture) answers 429 straight away.
-	assert.Equal(t, http.StatusTooManyRequests, login(t, env, fixtures.GhostLoginAttemptEmail, "whatever").Code)
+	ghost := login(t, env, fixtures.GhostLoginAttemptEmail, "whatever")
+	assert.Equal(t, http.StatusTooManyRequests, ghost.Code)
 }
 
 func TestLoginIsLimitedPerIPAcrossAccounts(t *testing.T) {
@@ -121,7 +125,8 @@ func TestLoginIsLimitedPerIPAcrossAccounts(t *testing.T) {
 func TestDisabledLoginLimitsNeverThrottle(t *testing.T) {
 	env := testhelper.Setup(t)
 	failLogins(t, env, fixtures.OwnerJohnEmail, loginFailures+3)
-	assert.Equal(t, http.StatusOK, login(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword).Code)
+	rec := login(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword)
+	assert.Equal(t, http.StatusOK, rec.Code)
 }
 
 func jwtOf(rec *httptest.ResponseRecorder) string {
@@ -156,7 +161,8 @@ func TestWrongSecondStepCodesFeedTheLoginThrottle(t *testing.T) {
 	env, clock := loginEnv(t, 0)
 	challenge := samChallenge(t, env)
 	for i := range loginFailures {
-		require.Equal(t, http.StatusUnauthorized, secondStep(t, env, challenge, "000000").Code, "failure %d", i+1)
+		wrong := secondStep(t, env, challenge, "000000")
+		require.Equal(t, http.StatusUnauthorized, wrong.Code, "failure %d", i+1)
 	}
 
 	good, err := totp.GenerateCode(fixtures.SamSecondFactorTotpSecret, clock.Now())
@@ -164,8 +170,8 @@ func TestWrongSecondStepCodesFeedTheLoginThrottle(t *testing.T) {
 	rec := secondStep(t, env, challenge, good)
 	assert.Equal(t, http.StatusTooManyRequests, rec.Code, "a correct code during the delay must not log in")
 	assert.Empty(t, jwtOf(rec))
-	assert.Equal(t, http.StatusTooManyRequests,
-		login(t, env, fixtures.SecondFactorSamEmail, fixtures.SecondFactorSamPassword).Code, "one counter for both steps")
+	password := login(t, env, fixtures.SecondFactorSamEmail, fixtures.SecondFactorSamPassword)
+	assert.Equal(t, http.StatusTooManyRequests, password.Code, "one counter for both steps")
 }
 
 // Knowing the password must not buy a fresh round of code guesses: the password
@@ -173,18 +179,23 @@ func TestWrongSecondStepCodesFeedTheLoginThrottle(t *testing.T) {
 func TestThePasswordStepDoesNotResetSecondStepFailures(t *testing.T) {
 	env, _ := loginEnv(t, 0)
 	for i := range loginFailures - 1 {
-		require.Equal(t, http.StatusUnauthorized, secondStep(t, env, samChallenge(t, env), "000000").Code, "failure %d", i+1)
+		challenge := samChallenge(t, env)
+		wrong := secondStep(t, env, challenge, "000000")
+		require.Equal(t, http.StatusUnauthorized, wrong.Code, "failure %d", i+1)
 	}
-	require.Equal(t, http.StatusUnauthorized, secondStep(t, env, samChallenge(t, env), "000000").Code)
-	assert.Equal(t, http.StatusTooManyRequests,
-		login(t, env, fixtures.SecondFactorSamEmail, fixtures.SecondFactorSamPassword).Code)
+	challenge := samChallenge(t, env)
+	wrong := secondStep(t, env, challenge, "000000")
+	require.Equal(t, http.StatusUnauthorized, wrong.Code)
+	rec := login(t, env, fixtures.SecondFactorSamEmail, fixtures.SecondFactorSamPassword)
+	assert.Equal(t, http.StatusTooManyRequests, rec.Code)
 }
 
 func TestASuccessfulSecondStepResetsTheCounter(t *testing.T) {
 	env, clock := loginEnv(t, 0)
 	challenge := samChallenge(t, env)
 	for range loginFailures - 1 {
-		require.Equal(t, http.StatusUnauthorized, secondStep(t, env, challenge, "000000").Code)
+		wrong := secondStep(t, env, challenge, "000000")
+		require.Equal(t, http.StatusUnauthorized, wrong.Code)
 	}
 	good, err := totp.GenerateCode(fixtures.SamSecondFactorTotpSecret, clock.Now())
 	require.NoError(t, err)
@@ -192,18 +203,20 @@ func TestASuccessfulSecondStepResetsTheCounter(t *testing.T) {
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 	assert.NotEmpty(t, jwtOf(rec))
 
-	n, err := env.DB.AuthAttempt.Query().Where(authattempt.Email(fixtures.SecondFactorSamEmail)).Count(t.Context())
+	counted, err := env.DB.AuthAttempt.Query().Where(authattempt.Email(fixtures.SecondFactorSamEmail)).Exist(t.Context())
 	require.NoError(t, err)
-	assert.Zero(t, n)
+	assert.False(t, counted)
 }
 
 func TestTheSecondStepSharesThePerIPLoginCap(t *testing.T) {
 	const ipLimit = 2
 	env, _ := loginEnv(t, ipLimit)
 	for range ipLimit {
-		require.Equal(t, http.StatusUnauthorized, secondStep(t, env, "forged", "000000").Code)
+		forged := secondStep(t, env, "forged", "000000")
+		require.Equal(t, http.StatusUnauthorized, forged.Code)
 	}
-	assert.Equal(t, http.StatusTooManyRequests, secondStep(t, env, "forged", "000000").Code)
+	rec := secondStep(t, env, "forged", "000000")
+	assert.Equal(t, http.StatusTooManyRequests, rec.Code)
 }
 
 // A session holder proving the password to manage the Second factor guesses the same
@@ -225,8 +238,9 @@ func TestSecondFactorPasswordChecksFeedTheLoginThrottle(t *testing.T) {
 		"/site/me/second-factor/disable":    fmt.Sprintf(`{"currentPassword":%q,"code":%q}`, fixtures.SecondFactorSamPassword, fixtures.SecondFactorSamRecoveryCode),
 		"/site/me/second-factor/enrollment": fmt.Sprintf(`{"currentPassword":%q}`, fixtures.SecondFactorSamPassword),
 	} {
-		assert.Equal(t, http.StatusTooManyRequests, postJSON(t, env, path, body, cookie).Code, path)
+		rec := postJSON(t, env, path, body, cookie)
+		assert.Equal(t, http.StatusTooManyRequests, rec.Code, path)
 	}
-	assert.Equal(t, http.StatusTooManyRequests,
-		login(t, env, fixtures.SecondFactorSamEmail, fixtures.SecondFactorSamPassword).Code, "one counter with the login")
+	rec := login(t, env, fixtures.SecondFactorSamEmail, fixtures.SecondFactorSamPassword)
+	assert.Equal(t, http.StatusTooManyRequests, rec.Code, "one counter with the login")
 }

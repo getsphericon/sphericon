@@ -315,7 +315,7 @@ test('a Passkey from autofill that signs in after a password login leaves the pa
     }),
   )
   const { screen, router } = await renderLogin()
-  const entries = router.history.length
+  const loginPage = router.history.location.href
 
   await ceremony.started
   ceremony.choose()
@@ -325,7 +325,8 @@ test('a Passkey from autofill that signs in after a password login leaves the pa
   finished.resolve(HttpResponse.json({ outcome: 'session' }))
 
   await idle()
-  expect(router.history.length).toBe(entries + 1)
+  router.history.back()
+  await expect.poll(() => router.history.location.href).toBe(loginPage)
 })
 
 test('a challenge cancels the Passkey ceremony the browser offers in the email field', async () => {

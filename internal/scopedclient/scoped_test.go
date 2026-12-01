@@ -9,6 +9,7 @@ import (
 
 	"entgo.io/ent/dialect"
 	entsql "entgo.io/ent/dialect/sql"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/apitoken"
@@ -161,12 +162,12 @@ func TestScopedConditionalBulkDelete(t *testing.T) {
 	require.NoError(t, err)
 	assert.Positive(t, n)
 
-	mine, err := env.DB.Tag.Query().Where(tag.WorkspaceID(acme)).Count(ctx)
+	mine, err := env.DB.Tag.Query().Where(tag.WorkspaceID(acme)).All(ctx)
 	require.NoError(t, err)
-	assert.Zero(t, mine, "every Acme tag is deleted")
-	foreign, err := env.DB.Tag.Query().Where(tag.WorkspaceID(globex)).Count(ctx)
+	assert.Empty(t, mine, "every Acme tag is deleted")
+	foreign, err := env.DB.Tag.Query().Where(tag.WorkspaceID(globex)).IDs(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, 1, foreign, "the foreign tag is left")
+	assert.Equal(t, []int64{fixtures.TagGlobexID}, foreign, "the foreign tag is left")
 }
 
 func TestScopedUpsert(t *testing.T) {
@@ -180,9 +181,10 @@ func TestScopedUpsert(t *testing.T) {
 			require.NoError(t, acmeScope.Tag().Create().SetName("upserted").SetNameKey("upserted").
 				OnConflictColumns(tag.FieldNameKey, tag.FieldWorkspaceID).Ignore().Exec(ctx))
 		}
-		n, err := acmeScope.Tag().Query().Where(tag.Name("upserted")).Count(ctx)
-		require.NoError(t, err)
-		assert.Equal(t, 1, n)
+		upserted, err := acmeScope.Tag().Query().Where(tag.Name("upserted")).Only(ctx)
+		require.NoError(t, err, "one row")
+		assert.Equal(t, "upserted", upserted.NameKey)
+		assert.Equal(t, acme, upserted.WorkspaceID)
 	})
 
 	t.Run("update new values on the unique key", func(t *testing.T) {
@@ -252,9 +254,9 @@ func TestScopedCreateBulk(t *testing.T) {
 		// test writes: the scoped wrapper is the subject
 		err := br.CreateBulk(newRecipient(fixtures.ContactAliceID), newRecipient(fixtures.ContactGlobexID)).Exec(ctx)
 		require.ErrorIs(t, err, ent.ErrNotInWorkspace)
-		n, err := br.Query().Where(broadcastrecipient.BroadcastID(fixtures.BroadcastDraftID)).Count(ctx)
+		rows, err := br.Query().Where(broadcastrecipient.BroadcastID(fixtures.BroadcastDraftID)).All(ctx)
 		require.NoError(t, err)
-		assert.Zero(t, n)
+		assert.Empty(t, rows)
 	})
 
 	t.Run("creates the rows in the Workspace, idempotently with on-conflict ignore", func(t *testing.T) {
@@ -267,7 +269,8 @@ func TestScopedCreateBulk(t *testing.T) {
 		}
 		rows, err := br.Query().Where(broadcastrecipient.BroadcastID(fixtures.BroadcastDraftID)).All(ctx)
 		require.NoError(t, err)
-		require.Len(t, rows, 2)
+		contactIDs := lo.Map(rows, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ContactID })
+		require.ElementsMatch(t, []int64{fixtures.ContactAliceID, fixtures.ContactBobID}, contactIDs)
 		for _, r := range rows {
 			assert.Equal(t, acme, r.WorkspaceID)
 		}

@@ -34,16 +34,18 @@ func publishAndEnqueueIn(ctx context.Context, bus *events.Bus, in events.InTx, e
 	return bus.EnqueueIn(ctx, in, jobs.SendRecipientArgs{WorkspaceID: fixtures.AcmeID, RecipientID: recipient, BroadcastID: 1}, nil)
 }
 
-// queuedSends counts the send jobs queued for recipient.
-func queuedSends(t *testing.T, env *testhelper.TestEnv, recipient int64) int {
+// queuedBroadcastsFor returns the broadcast IDs in send jobs for this recipient.
+func queuedBroadcastsFor(t *testing.T, env *testhelper.TestEnv, recipient int64) []float64 {
 	t.Helper()
-	n := 0
+	var broadcastIDs []float64
 	for _, args := range env.JobsOf(t, jobkind.SendRecipient.Kind) {
-		if v, ok := args["recipient_id"].(float64); ok && int64(v) == recipient {
-			n++
+		if args["recipient_id"] == float64(recipient) {
+			id, ok := args["broadcast_id"].(float64)
+			require.True(t, ok)
+			broadcastIDs = append(broadcastIDs, id)
 		}
 	}
-	return n
+	return broadcastIDs
 }
 
 // The event and the job go in the transaction the scope is bound to: they commit with it and
@@ -59,14 +61,18 @@ func TestPublishInAndEnqueueInJoinTheScopesTransaction(t *testing.T) {
 		return boom
 	})
 	require.ErrorIs(t, err, boom)
-	assert.Zero(t, publishedTo(t, env, "in-rolled-back@example.com"), "the event rolls back with the transaction")
-	assert.Zero(t, queuedSends(t, env, 901), "and so does the job")
+	matchingCreated := createdFor(t, env, "in-rolled-back@example.com")
+	assert.Empty(t, matchingCreated, "the event rolls back with the transaction")
+	matchingBroadcasts := queuedBroadcastsFor(t, env, 901)
+	assert.Empty(t, matchingBroadcasts, "and so does the job")
 
 	require.NoError(t, env.Bus.WithinScopedTx(ctx, scope, func(ts *ent.Scoped, _ events.Publisher) error {
 		return publishAndEnqueueIn(ctx, env.Bus, ts, "in-committed@example.com", 902)
 	}))
-	assert.Equal(t, 1, publishedTo(t, env, "in-committed@example.com"), "the event commits with the transaction")
-	assert.Equal(t, 1, queuedSends(t, env, 902), "and so does the job")
+	committedCreated := createdFor(t, env, "in-committed@example.com")
+	assert.Equal(t, []*events.ContactCreated{{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: "in-committed@example.com"}}, committedCreated, "the event commits with the transaction")
+	committedBroadcasts := queuedBroadcastsFor(t, env, 902)
+	assert.Equal(t, []float64{1}, committedBroadcasts, "and so does the job")
 }
 
 // Every client a transaction of the bus hands out reaches its transaction: the tx-bound client,
@@ -92,8 +98,10 @@ func TestPublishInReachesEveryClientOfABusTransaction(t *testing.T) {
 	for email, recipient := range map[string]int64{
 		"in-client@example.com": 911, "in-to@example.com": 912, "in-from@example.com": 913, "in-locked@example.com": 914,
 	} {
-		assert.Equal(t, 1, publishedTo(t, env, email), email)
-		assert.Equal(t, 1, queuedSends(t, env, recipient), email)
+		committedCreated := createdFor(t, env, email)
+		assert.Equal(t, []*events.ContactCreated{{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: email}}, committedCreated, email)
+		committedBroadcasts := queuedBroadcastsFor(t, env, recipient)
+		assert.Equal(t, []float64{1}, committedBroadcasts, email)
 	}
 }
 
@@ -136,8 +144,10 @@ func TestPublishInRefusesAClientOutsideABusTransaction(t *testing.T) {
 			return nil
 		}))
 	})
-	assert.Zero(t, publishedTo(t, env, "in-refused@example.com"))
-	assert.Zero(t, queuedSends(t, env, 921))
+	matchingCreated := createdFor(t, env, "in-refused@example.com")
+	assert.Empty(t, matchingCreated)
+	matchingBroadcasts := queuedBroadcastsFor(t, env, 921)
+	assert.Empty(t, matchingBroadcasts)
 }
 
 // RecordAuditIn is RecordAudit in the transaction in is bound to: the entry commits and rolls back
@@ -154,7 +164,8 @@ func TestRecordAuditInRecordsInTheTransactionOfItsClient(t *testing.T) {
 		return boom
 	})
 	require.ErrorIs(t, err, boom)
-	assert.Empty(t, env.QueuedEnvelopes(t, events.NameAuditEntry), "the entry rolls back with the transaction")
+	rolledBack := env.QueuedEnvelopes(t, events.NameAuditEntry)
+	assert.Empty(t, rolledBack, "the entry rolls back with the transaction")
 
 	require.ErrorIs(t, env.Bus.RecordAuditIn(ctx, scope, auditEntry(events.ActorUser)), events.ErrNotInBusTx)
 
@@ -162,5 +173,6 @@ func TestRecordAuditInRecordsInTheTransactionOfItsClient(t *testing.T) {
 		require.NoError(t, env.Bus.RecordAuditIn(ctx, tx, auditEntry(events.ActorIngest)))
 		return env.Bus.RecordAuditIn(ctx, tx, auditEntry(events.ActorUser))
 	}))
-	assert.Len(t, env.QueuedEnvelopes(t, events.NameAuditEntry), 1, "the entry commits with it, and the ingest actor's is skipped")
+	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
+	assert.Equal(t, []*events.AuditEntry{auditEntry(events.ActorUser)}, entries, "the entry commits with it, and the ingest actor's is skipped")
 }

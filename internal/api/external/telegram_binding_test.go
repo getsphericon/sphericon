@@ -4,9 +4,11 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"strconv"
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -49,6 +51,11 @@ func bindingsOf(t *testing.T, env *testhelper.TestEnv, destination string) []str
 	return out
 }
 
+// telegramContactIDs are the Contacts the queued Telegram events name, in the order they were published.
+func telegramContactIDs(queued []testhelper.QueuedMessage) []string {
+	return lo.Map(queued, func(m testhelper.QueuedMessage, _ int) string { return fmt.Sprint(m.Data["contactId"]) })
+}
+
 func TestAStartLinkBindsTheChatToItsContact(t *testing.T) {
 	env := testhelper.Setup(t)
 	bot := env.AcmeTelegram(t)
@@ -62,9 +69,11 @@ func TestAStartLinkBindsTheChatToItsContact(t *testing.T) {
 	assert.Regexp(t, `^[A-Za-z0-9_-]{1,64}$`, token)
 	assert.Equal(t, http.StatusOK, posted.Code)
 	assert.Equal(t, http.StatusOK, redelivered.Code)
-	assert.Equal(t, []string{fmt.Sprintf("contact:%d", fixtures.ContactBobID)}, bindingsOf(t, env, "555"))
-	bound := env.QueuedCount(t, systemevent.TelegramBound, map[string]any{"contactId": fixtures.ContactBobID, "integrationId": bot.Integration.ID})
-	assert.Equal(t, 1, bound, "a redelivered update records nothing more")
+	bindings := bindingsOf(t, env, "555")
+	assert.Equal(t, []string{fmt.Sprintf("contact:%d", fixtures.ContactBobID)}, bindings)
+	bound := env.QueuedMatching(t, systemevent.TelegramBound, map[string]any{"integrationId": bot.Integration.ID})
+	boundContacts := telegramContactIDs(bound)
+	assert.Equal(t, []string{strconv.Itoa(fixtures.ContactBobID)}, boundContacts, "a redelivered update records nothing more")
 }
 
 func TestAStartLinkUsesTheDefaultBotWhenNoneIsNamed(t *testing.T) {
@@ -91,8 +100,10 @@ func TestAStartLinkLapsesAfterThirtyDays(t *testing.T) {
 	now = now.Add(30*24*time.Hour + time.Minute)
 	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(901, 556, "/start "+token))
 
-	assert.Empty(t, bindingsOf(t, env, "556"))
-	assert.Zero(t, env.QueuedCount(t, systemevent.TelegramBound, nil))
+	bindings := bindingsOf(t, env, "556")
+	assert.Empty(t, bindings)
+	bound := env.QueuedMatching(t, systemevent.TelegramBound, nil)
+	assert.Empty(t, bound)
 }
 
 func TestAStartLinkWorksOnce(t *testing.T) {
@@ -104,8 +115,11 @@ func TestAStartLinkWorksOnce(t *testing.T) {
 	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(902, 557, "/start "+token))
 	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(903, 558, "/start "+token))
 
-	assert.Empty(t, bindingsOf(t, env, "558"), "the second chat to use the token binds nothing")
-	assert.Equal(t, 1, env.QueuedCount(t, systemevent.TelegramBound, nil))
+	bindings := bindingsOf(t, env, "558")
+	assert.Empty(t, bindings, "the second chat to use the token binds nothing")
+	bound := env.QueuedMatching(t, systemevent.TelegramBound, nil)
+	boundContacts := telegramContactIDs(bound)
+	assert.Equal(t, []string{strconv.Itoa(fixtures.ContactBobID)}, boundContacts)
 }
 
 func TestAnotherBotsStartLinkBindsNothing(t *testing.T) {
@@ -118,8 +132,10 @@ func TestAnotherBotsStartLinkBindsNothing(t *testing.T) {
 
 	env.PostTelegramUpdate(t, second, testhelper.TelegramMessage(904, 559, "/start "+token))
 
-	assert.Empty(t, bindingsOf(t, env, "559"))
-	assert.Zero(t, env.QueuedCount(t, systemevent.TelegramBound, nil))
+	bindings := bindingsOf(t, env, "559")
+	assert.Empty(t, bindings)
+	bound := env.QueuedMatching(t, systemevent.TelegramBound, nil)
+	assert.Empty(t, bound)
 }
 
 func TestABareStartBindsNothing(t *testing.T) {
@@ -129,8 +145,10 @@ func TestABareStartBindsNothing(t *testing.T) {
 	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(905, 560, "/start"))
 	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(906, 560, "/start not-a-token"))
 
-	assert.Empty(t, bindingsOf(t, env, "560"))
-	assert.Zero(t, env.QueuedCount(t, systemevent.TelegramBound, nil))
+	bindings := bindingsOf(t, env, "560")
+	assert.Empty(t, bindings)
+	bound := env.QueuedMatching(t, systemevent.TelegramBound, nil)
+	assert.Empty(t, bound)
 }
 
 func TestAStartInAGroupBindsNothing(t *testing.T) {
@@ -143,8 +161,10 @@ func TestAStartInAGroupBindsNothing(t *testing.T) {
 	posted := env.PostTelegramUpdate(t, bot, inGroup)
 
 	assert.Equal(t, http.StatusOK, posted.Code)
-	assert.Empty(t, bindingsOf(t, env, "561"))
-	assert.Zero(t, env.QueuedCount(t, systemevent.TelegramBound, nil))
+	bindings := bindingsOf(t, env, "561")
+	assert.Empty(t, bindings)
+	bound := env.QueuedMatching(t, systemevent.TelegramBound, nil)
+	assert.Empty(t, bound)
 }
 
 func TestAChatThatStartsWithAnotherContactsTokenMovesToThatContact(t *testing.T) {
@@ -157,12 +177,14 @@ func TestAChatThatStartsWithAnotherContactsTokenMovesToThatContact(t *testing.T)
 	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(908, 562, "/start "+bobs))
 	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(909, 562, "/start "+carols))
 
-	assert.Equal(t, []string{fmt.Sprintf("contact:%d", fixtures.ContactCarolID)}, bindingsOf(t, env, "562"))
-	byBob := map[string]any{"contactId": fixtures.ContactBobID}
-	byCarol := map[string]any{"contactId": fixtures.ContactCarolID}
-	assert.Equal(t, 1, env.QueuedCount(t, systemevent.TelegramUnbound, byBob), "the old Contact is told")
-	assert.Equal(t, 1, env.QueuedCount(t, systemevent.TelegramBound, byCarol))
-	assert.Zero(t, env.QueuedCount(t, systemevent.TelegramUnbound, byCarol))
+	bindings := bindingsOf(t, env, "562")
+	assert.Equal(t, []string{fmt.Sprintf("contact:%d", fixtures.ContactCarolID)}, bindings)
+	unbound := env.QueuedMatching(t, systemevent.TelegramUnbound, nil)
+	unboundContacts := telegramContactIDs(unbound)
+	assert.Equal(t, []string{strconv.Itoa(fixtures.ContactBobID)}, unboundContacts, "the old Contact is told")
+	bound := env.QueuedMatching(t, systemevent.TelegramBound, nil)
+	boundContacts := telegramContactIDs(bound)
+	assert.Equal(t, []string{strconv.Itoa(fixtures.ContactBobID), strconv.Itoa(fixtures.ContactCarolID)}, boundContacts)
 }
 
 func TestStartLinkRefusals(t *testing.T) {

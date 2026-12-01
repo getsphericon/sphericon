@@ -10,6 +10,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"slices"
+	"strconv"
 	"sync"
 	"testing"
 	"time"
@@ -28,6 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
@@ -44,8 +46,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/kernel/domainname"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -159,6 +163,26 @@ func (e *riverEnv) queued(t *testing.T) []string {
 	return kinds
 }
 
+// mailRecipients are the addresses of the messages, in their order.
+func mailRecipients(msgs []messaging.EmailMessage) []string {
+	return lo.Map(msgs, func(m messaging.EmailMessage, _ int) string { return m.To })
+}
+
+// stepOfRun is a queued step job: the Enrollment and the step it runs.
+type stepOfRun struct {
+	RunID  int64
+	StepID automationstep.ID
+}
+
+// queuedRunSteps are the step jobs on the queue, oldest first.
+func queuedRunSteps(t *testing.T, env *testhelper.TestEnv) []stepOfRun {
+	t.Helper()
+	queued := queuedArgs[automations.RunStepArgs](t, env, automations.RunStepArgs{}.Kind())
+	return lo.Map(queued, func(args automations.RunStepArgs, _ int) stepOfRun {
+		return stepOfRun{RunID: args.RunID, StepID: args.StepID}
+	})
+}
+
 func job[T river.JobArgs](args T) *river.Job[T] {
 	return &river.Job[T]{JobRow: &rivertype.JobRow{Attempt: 1, MaxAttempts: 3}, Args: args}
 }
@@ -189,15 +213,20 @@ func TestDispatchFansOutToMatchingEnabledEndpoints(t *testing.T) {
 
 	// Endpoint 100 filters to three event types; 101 is disabled.
 	require.NoError(t, jobs.NewWebhookDispatcher().Dispatch(e.workCtx(), e.DB.Scoped(fixtures.AcmeID), emptyDelivery(systemevent.EmailOpened, "d-1")))
-	assert.Equal(t, []string{jobkind.DeliverWebhook.Kind}, e.queued(t))
+	kinds := e.queued(t)
+	assert.Equal(t, []string{jobkind.DeliverWebhook.Kind}, kinds)
+	endpoints := e.queuedEndpoints(t)
+	assert.Equal(t, []int64{fixtures.WebhookCodebasicsID}, endpoints)
 
 	// Filtered out: no endpoint of the workspace subscribes to it.
 	require.NoError(t, jobs.NewWebhookDispatcher().Dispatch(e.workCtx(), e.DB.Scoped(fixtures.AcmeID), emptyDelivery("segment.created", "d-2")))
-	assert.Len(t, e.queued(t), 1)
+	endpoints = e.queuedEndpoints(t)
+	assert.Equal(t, []int64{fixtures.WebhookCodebasicsID}, endpoints)
 
 	// An endpoint with no filter receives every event (Globex's, workspace 2).
 	require.NoError(t, jobs.NewWebhookDispatcher().Dispatch(e.workCtx(), e.DB.Scoped(fixtures.GlobexID), emptyDelivery("segment.created", "d-3")))
-	assert.Len(t, e.queued(t), 2)
+	endpoints = e.queuedEndpoints(t)
+	assert.Equal(t, []int64{fixtures.WebhookCodebasicsID, fixtures.WebhookGlobexID}, endpoints)
 }
 
 // A dispatch retried after it failed midway queues no delivery twice: a delivery is unique on its
@@ -208,10 +237,12 @@ func TestDispatchRetriedQueuesEachDeliveryOnce(t *testing.T) {
 
 	require.NoError(t, jobs.NewWebhookDispatcher().Dispatch(e.workCtx(), initech, emptyDelivery(events.NameAuditEntry, "d-1")))
 	require.NoError(t, jobs.NewWebhookDispatcher().Dispatch(e.workCtx(), initech, emptyDelivery(events.NameAuditEntry, "d-1")))
-	assert.Equal(t, []int64{fixtures.WebhookInitechAuditID}, e.queuedEndpoints(t))
+	endpoints := e.queuedEndpoints(t)
+	assert.Equal(t, []int64{fixtures.WebhookInitechAuditID}, endpoints)
 
 	require.NoError(t, jobs.NewWebhookDispatcher().Dispatch(e.workCtx(), initech, emptyDelivery(events.NameAuditEntry, "d-2")))
-	assert.Equal(t, []int64{fixtures.WebhookInitechAuditID, fixtures.WebhookInitechAuditID}, e.queuedEndpoints(t))
+	endpoints = e.queuedEndpoints(t)
+	assert.Equal(t, []int64{fixtures.WebhookInitechAuditID, fixtures.WebhookInitechAuditID}, endpoints)
 }
 
 // queuedEndpoints returns the endpoints of the queued webhook deliveries, oldest first.
@@ -234,11 +265,13 @@ func TestDispatchSendsAuditEntriesOnlyToEndpointsThatSelectThem(t *testing.T) {
 	initech := e.DB.Scoped(fixtures.InitechID)
 
 	require.NoError(t, jobs.NewWebhookDispatcher().Dispatch(e.workCtx(), initech, emptyDelivery(events.NameAuditEntry, "d-audit")))
-	assert.Equal(t, []int64{fixtures.WebhookInitechAuditID}, e.queuedEndpoints(t))
+	endpoints := e.queuedEndpoints(t)
+	assert.Equal(t, []int64{fixtures.WebhookInitechAuditID}, endpoints)
 
 	e.clearQueue(t)
 	require.NoError(t, jobs.NewWebhookDispatcher().Dispatch(e.workCtx(), initech, emptyDelivery(systemevent.ContactCreated, "d-contact")))
-	assert.Equal(t, []int64{fixtures.WebhookInitechID}, e.queuedEndpoints(t), "an empty filter still receives customer events")
+	endpoints = e.queuedEndpoints(t)
+	assert.Equal(t, []int64{fixtures.WebhookInitechID}, endpoints, "an empty filter still receives customer events")
 }
 
 // A Notice is sent through the System sender as it was queued.
@@ -247,7 +280,8 @@ func TestSendNoticeWorker(t *testing.T) {
 	require.NoError(t, jobs.NewSendNoticeWorker(env.SystemMail).Work(t.Context(),
 		job(jobs.SendNoticeArgs{EventID: "01NOTICE", To: "w@example.com", Subject: "Welcome", Text: "Hello Wendy"})))
 	msgs := env.SystemMail.Messages()
-	require.Len(t, msgs, 1)
+	recipients := mailRecipients(msgs)
+	require.Equal(t, []string{"w@example.com"}, recipients)
 	assert.True(t, msgs[0].Unsigned)
 	assert.Equal(t, "w@example.com", msgs[0].To)
 	assert.Equal(t, "Hello Wendy", msgs[0].Text)
@@ -307,6 +341,12 @@ func (r *webhookReceiver) received() []string {
 	return slices.Clone(r.bodies)
 }
 
+// receivedJSON is the bodies the receiver got, each decoded from its JSON, in their order.
+func (r *webhookReceiver) receivedJSON(t *testing.T) []any {
+	t.Helper()
+	return lo.Map(r.received(), func(body string, _ int) any { return decodedJSON(t, body) })
+}
+
 // webhookSecret is the signing secret of the WebhookCodebasics fixture.
 const webhookSecret = "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
 
@@ -325,26 +365,30 @@ func TestDeliverWebhookWorker(t *testing.T) {
 	require.NoError(t, err)
 
 	// A delivery reaches the receiver, which verifies the signature with the endpoint secret.
+	body := decodedJSON(t, `{"a":1}`)
 	require.NoError(t, worker(rcv.allow).Work(ctx, job(args(fixtures.WebhookCodebasicsID))))
-	require.Len(t, rcv.received(), 1)
-	assert.JSONEq(t, `{"a":1}`, rcv.received()[0])
+	received := rcv.receivedJSON(t)
+	require.Equal(t, []any{body}, received)
 	assert.NoError(t, rcv.verify[0])
 
 	// Deleted or disabled since enqueue: dropped without a request.
 	require.NoError(t, worker(rcv.allow).Work(ctx, job(args(424242))))
 	require.NoError(t, worker(rcv.allow).Work(ctx, job(args(fixtures.WebhookCodebasicsDisabledID))))
-	assert.Len(t, rcv.received(), 1)
+	received = rcv.receivedJSON(t)
+	assert.Equal(t, []any{body}, received)
 
 	// A non-2xx answer surfaces so river retries.
 	rcv.mu.Lock()
 	rcv.status = http.StatusInternalServerError
 	rcv.mu.Unlock()
 	require.Error(t, worker(rcv.allow).Work(ctx, job(args(fixtures.WebhookCodebasicsID))))
-	assert.Len(t, rcv.received(), 2)
+	received = rcv.receivedJSON(t)
+	assert.Equal(t, []any{body, body}, received)
 
 	// With the allowlist unset the loopback receiver is refused and gets nothing.
 	require.Error(t, worker(webhook.Allowlist{}).Work(ctx, job(args(fixtures.WebhookCodebasicsID))))
-	assert.Len(t, rcv.received(), 2)
+	received = rcv.receivedJSON(t)
+	assert.Equal(t, []any{body, body}, received)
 }
 
 // A failed delivery is remembered on the endpoint with a closed error kind, the run of
@@ -429,7 +473,13 @@ func TestDeliverWebhookWorkerRemembersFailures(t *testing.T) {
 	attempts, err := ws.WebhookAttempt().Query().Where(webhookattempt.DeliveryID("msg_1")).
 		Order(ent.Desc(webhookattempt.FieldID)).All(ctx)
 	require.NoError(t, err)
-	require.Len(t, attempts, 5)
+	outcomes := lo.Map(attempts, func(a *ent.WebhookAttempt, _ int) string {
+		if a.HTTPStatus != nil {
+			return strconv.Itoa(*a.HTTPStatus)
+		}
+		return string(lo.FromPtr(a.ErrorKind))
+	})
+	require.Equal(t, []string{"200", string(webhook.KindTimeout), string(webhook.KindBlockedAddress), "503", "200"}, outcomes)
 	assert.Equal(t, new(http.StatusOK), attempts[0].HTTPStatus)
 	assert.Equal(t, new(webhook.KindTimeout), attempts[1].ErrorKind)
 	assert.Equal(t, new(webhook.KindBlockedAddress), attempts[2].ErrorKind)
@@ -473,6 +523,7 @@ func TestDeliverWebhookWorkerDisablesOnGone(t *testing.T) {
 	owners, err := h.env.DB.Scoped(fixtures.AcmeID).Membership().Query().Where(membership.RoleEQ(membership.RoleOwner)).WithUser().All(ctx)
 	require.NoError(t, err)
 	require.NotEmpty(t, owners)
+	ownerEmails := lo.Map(owners, func(m *ent.Membership, _ int) string { return m.Edges.User.Email })
 
 	h.rcv.setStatus(http.StatusGone)
 	require.Error(t, h.deliver(), "river still sees the failed delivery")
@@ -484,7 +535,8 @@ func TestDeliverWebhookWorkerDisablesOnGone(t *testing.T) {
 
 	// One mail to each owner, through the platform sender; the notice names the endpoint's origin only.
 	msgs := h.env.SystemMail.Messages()
-	assert.Len(t, msgs, len(owners))
+	notified := mailRecipients(msgs)
+	assert.ElementsMatch(t, ownerEmails, notified)
 	for _, m := range msgs {
 		assert.Contains(t, m.Subject, "webhook")
 		assert.Contains(t, m.Text, "410")
@@ -495,15 +547,18 @@ func TestDeliverWebhookWorkerDisablesOnGone(t *testing.T) {
 	entries := lo.Filter(testhelper.Queued[*events.AuditEntry](t, h.env, events.NameAuditEntry), func(a *events.AuditEntry, _ int) bool {
 		return a.Action == "webhook_endpoint.update"
 	})
-	require.Len(t, entries, 1)
+	targets := lo.Map(entries, func(a *events.AuditEntry, _ int) string { return a.TargetID })
+	require.Equal(t, []string{testhelper.ID(fixtures.WebhookCodebasicsID)}, targets)
 	assert.Equal(t, events.ActorSystem, entries[0].Actor.Kind)
 	assert.Contains(t, entries[0].Diff, "disabled_at")
 
 	// A delivery that was already enqueued finds the endpoint off: no request, no second mail.
-	before := len(h.rcv.received())
 	require.NoError(t, h.deliver())
-	assert.Len(t, h.rcv.received(), before)
-	assert.Len(t, h.env.SystemMail.Messages(), len(owners))
+	received := h.rcv.receivedJSON(t)
+	assert.Equal(t, []any{map[string]any{}}, received, "only the delivery that met the 410")
+	msgs = h.env.SystemMail.Messages()
+	notified = mailRecipients(msgs)
+	assert.ElementsMatch(t, ownerEmails, notified)
 }
 
 func TestVerifySendingDomainWorker(t *testing.T) {
@@ -514,7 +569,9 @@ func TestVerifySendingDomainWorker(t *testing.T) {
 	// Verified domain whose DNS vanished: flips, owner is emailed.
 	w := jobs.NewVerifySendingDomainWorker(env.DB, sendingdomains.New(env.DB, env.Bus, nil, gone, testhelper.Module[domainname.MXLookup](env), testhelper.Module[*integrations.Module](env), time.Now))
 	require.NoError(t, w.Work(ctx, job(jobs.VerifySendingDomainArgs{SendingDomainID: fixtures.SendingDomainVerifiedID})))
-	assert.Len(t, env.SystemMail.Messages(), 1)
+	msgs := env.SystemMail.Messages()
+	alerted := mailRecipients(msgs)
+	assert.Equal(t, []string{fixtures.OwnerJohnEmail}, alerted)
 
 	// A failing alert never fails the verification.
 	env.SystemMail.SetErr(errors.New("smtp down"))
@@ -527,13 +584,15 @@ func TestVerifySendingDomainWorker(t *testing.T) {
 
 func TestRecheckSendingDomainsWorkerFansOut(t *testing.T) {
 	e := newRiverEnv(t)
-	total, err := e.DB.SendingDomain.Query().Where(sendingdomain.DiscardedAtIsNil()).Count(t.Context())
+	kept, err := e.DB.SendingDomain.Query().Where(sendingdomain.DiscardedAtIsNil()).IDs(t.Context())
 	require.NoError(t, err)
 
 	require.NoError(t, jobs.NewRecheckSendingDomainsWorker(sendingdomains.New(e.DB, e.Bus, nil, nil, testhelper.Module[domainname.MXLookup](e.TestEnv), testhelper.Module[*integrations.Module](e.TestEnv), time.Now)).Work(e.workCtx(), job(jobs.RecheckSendingDomainsArgs{})))
 
+	checks := queuedArgs[jobs.VerifySendingDomainArgs](t, e.TestEnv, jobs.VerifySendingDomainArgs{}.Kind())
+	checked := lo.Map(checks, func(args jobs.VerifySendingDomainArgs, _ int) int64 { return args.SendingDomainID })
+	assert.ElementsMatch(t, kept, checked)
 	kinds := e.queued(t)
-	assert.Len(t, kinds, total)
 	for _, k := range kinds {
 		assert.Equal(t, "sending_domain_verify", k)
 	}
@@ -561,21 +620,28 @@ func TestEvaluateTriggerAndRunStepWorkers(t *testing.T) {
 	require.NoError(t, jobs.NewEvaluateTriggerWorker(e.DB, testhelper.Module[*automations.StepExecution](e.TestEnv)).Work(ctx, job(jobs.EvaluateTriggerArgs{
 		WorkspaceID: fixtures.AcmeID, ContactID: c.ID, Action: trigger, OccurredAt: time.Now(), SourceID: "evt-liam-greeting",
 	})))
-	require.Len(t, e.JobsOf(t, automations.RunStepArgs{}.Kind()), 1, "the Enrollment is queued with its first step")
 	run := e.DB.AutomationRun.Query().Where(automationrun.AutomationID(fixtures.AutomationJobsGreetingID), automationrun.ContactID(c.ID)).OnlyX(ctx)
+	first, wait, last := e.StepIDAt(t, run.ID, 0), e.StepIDAt(t, run.ID, 1), e.StepIDAt(t, run.ID, 2)
+	steps := queuedRunSteps(t, e.TestEnv)
+	require.Equal(t, []stepOfRun{{run.ID, first}}, steps, "the Enrollment is queued with its first step")
 
 	// Step 1 sends and moves onto the wait, whose job is queued for its due moment; the wait,
 	// past it, queues the last step; the last step completes the run without queueing more.
 	w := jobs.NewRunStepWorker(e.DB, stepperOf(e.TestEnv, resolvingTo(e.sender)))
-	require.NoError(t, w.Work(ctx, job(automations.RunStepArgs{RunID: run.ID, StepID: e.StepIDAt(t, run.ID, 0)})))
-	assert.Len(t, e.sender.sent, 1)
-	assert.Len(t, e.JobsOf(t, automations.RunStepArgs{}.Kind()), 2, "reaching the wait queues its delayed job")
-	require.NoError(t, w.Work(ctx, job(automations.RunStepArgs{RunID: run.ID, StepID: e.StepIDAt(t, run.ID, 1)})))
-	assert.Len(t, e.JobsOf(t, automations.RunStepArgs{}.Kind()), 3)
-	require.NoError(t, w.Work(ctx, job(automations.RunStepArgs{RunID: run.ID, StepID: e.StepIDAt(t, run.ID, 2)})))
-	assert.Len(t, e.sender.sent, 2)
+	require.NoError(t, w.Work(ctx, job(automations.RunStepArgs{RunID: run.ID, StepID: first})))
+	sent := e.sender.recipients()
+	assert.Equal(t, []string{lo.FromPtr(c.Email)}, sent)
+	steps = queuedRunSteps(t, e.TestEnv)
+	assert.Equal(t, []stepOfRun{{run.ID, first}, {run.ID, wait}}, steps, "reaching the wait queues its delayed job")
+	require.NoError(t, w.Work(ctx, job(automations.RunStepArgs{RunID: run.ID, StepID: wait})))
+	steps = queuedRunSteps(t, e.TestEnv)
+	assert.Equal(t, []stepOfRun{{run.ID, first}, {run.ID, wait}, {run.ID, last}}, steps)
+	require.NoError(t, w.Work(ctx, job(automations.RunStepArgs{RunID: run.ID, StepID: last})))
+	sent = e.sender.recipients()
+	assert.Equal(t, []string{lo.FromPtr(c.Email), lo.FromPtr(c.Email)}, sent)
 	assert.Equal(t, automationrun.StatusCompleted, e.DB.AutomationRun.GetX(ctx, run.ID).Status)
-	assert.Len(t, e.JobsOf(t, automations.RunStepArgs{}.Kind()), 3, "a finished run queues nothing")
+	steps = queuedRunSteps(t, e.TestEnv)
+	assert.Equal(t, []stepOfRun{{run.ID, first}, {run.ID, wait}, {run.ID, last}}, steps, "a finished run queues nothing")
 
 	// An unknown run (erased with its Contact) is finished, not retried.
 	require.NoError(t, w.Work(ctx, job(automations.RunStepArgs{RunID: 424242})))
@@ -617,11 +683,10 @@ func TestEvaluateTriggerRetryAfterTheFirstStepFailedToQueueLeavesAQueuedEnrollme
 	e.Bus.UseJobs(realQueue)
 	require.NoError(t, w.Work(ctx, job(args)))
 
-	runs := e.DB.AutomationRun.Query().Where(automationrun.AutomationID(fixtures.AutomationJobsGreetingID), automationrun.ContactID(fixtures.ContactLiamID)).AllX(ctx)
-	require.Len(t, runs, 1)
-	queued := e.JobsOf(t, automations.RunStepArgs{}.Kind())
-	require.Len(t, queued, 1, "the Enrollment has its first step queued")
-	assert.EqualValues(t, runs[0].ID, queued[0]["run_id"])
+	run := e.DB.AutomationRun.Query().Where(automationrun.AutomationID(fixtures.AutomationJobsGreetingID), automationrun.ContactID(fixtures.ContactLiamID)).OnlyX(ctx)
+	first := e.StepIDAt(t, run.ID, 0)
+	steps := queuedRunSteps(t, e.TestEnv)
+	require.Equal(t, []stepOfRun{{run.ID, first}}, steps, "the Enrollment has its first step queued")
 }
 
 func TestBroadcastWorkers(t *testing.T) {
@@ -639,20 +704,29 @@ func TestBroadcastWorkers(t *testing.T) {
 		assert.Equal(t, jobkind.SendRecipient.Kind, k)
 	}
 	recs := e.DB.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(fixtures.BroadcastDraftID)).AllX(ctx)
-	require.Len(t, recs, len(kinds))
+	recipientIDs := lo.Map(recs, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ID })
+	recipientJobs := queuedArgs[jobs.SendRecipientArgs](t, e.TestEnv, jobs.SendRecipientArgs{}.Kind())
+	queuedRecipients := lo.Map(recipientJobs, func(args jobs.SendRecipientArgs, _ int) int64 { return args.RecipientID })
+	require.ElementsMatch(t, recipientIDs, queuedRecipients)
 
 	// Delivering every recipient finalizes the broadcast.
 	rw := jobs.NewSendRecipientWorker(e.DB, deliveryOf(newMod(e.TestEnv, resolvingTo(e.sender), time.Now)))
 	for _, r := range recs {
 		require.NoError(t, rw.Work(ctx, job(jobs.SendRecipientArgs{RecipientID: r.ID, BroadcastID: fixtures.BroadcastDraftID})))
 	}
-	assert.Len(t, e.sender.sent, len(recs))
+	audience := e.DB.Contact.Query().Where(contact.IDIn(lo.Map(recs, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ContactID })...)).AllX(ctx)
+	audienceEmails := lo.Map(audience, func(c *ent.Contact, _ int) string { return lo.FromPtr(c.Email) })
+	sent := e.sender.recipients()
+	assert.ElementsMatch(t, audienceEmails, sent)
 	assert.Equal(t, broadcast.StatusSent, e.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).Status)
 
 	// An empty audience finalizes in the plan phase and queues nothing more.
-	before := len(e.queued(t))
 	require.NoError(t, w.Work(ctx, job(broadcasts.SendArgs{BroadcastID: fixtures.BroadcastEmptyAudienceID})))
-	assert.Len(t, e.queued(t), before)
+	recipientJobs = queuedArgs[jobs.SendRecipientArgs](t, e.TestEnv, jobs.SendRecipientArgs{}.Kind())
+	emptyAudienceJobs := lo.Filter(recipientJobs, func(args jobs.SendRecipientArgs, _ int) bool {
+		return args.BroadcastID == fixtures.BroadcastEmptyAudienceID
+	})
+	assert.Empty(t, emptyAudienceJobs)
 
 	// A resolver failure is a plain error: river retries it, spending an attempt.
 	e.DB.Broadcast.UpdateOneID(fixtures.BroadcastProSegmentID).SetStatus(broadcast.StatusSending).SetSendingStartedAt(time.Now()).ExecX(ctx)
@@ -695,15 +769,17 @@ func TestRecheckTrackingDomainsWorkerFansOutOneJobPerVerifiedHost(t *testing.T) 
 	ctx := e.workCtx()
 	due, err := e.DB.TrackingDomain.Query().
 		Where(trackingdomain.StateIn(trackingdomain.StateDNSVerified, trackingdomain.StateServing)).
-		Count(ctx)
+		IDs(ctx)
 	require.NoError(t, err)
-	require.Positive(t, due)
+	require.NotEmpty(t, due)
 
 	mod := trackingdomains.New(e.DB, e.Bus, trackingdomains.Config{Now: time.Now})
 	require.NoError(t, jobs.NewRecheckTrackingDomainsWorker(mod).Work(ctx, job(jobs.RecheckTrackingDomainsArgs{})))
 
+	checks := queuedArgs[jobs.VerifyTrackingDomainArgs](t, e.TestEnv, jobs.VerifyTrackingDomainArgs{}.Kind())
+	checked := lo.Map(checks, func(args jobs.VerifyTrackingDomainArgs, _ int) int64 { return args.TrackingDomainID })
+	assert.ElementsMatch(t, due, checked)
 	kinds := e.queued(t)
-	assert.Len(t, kinds, due)
 	for _, k := range kinds {
 		assert.Equal(t, "tracking_domain_verify", k)
 	}

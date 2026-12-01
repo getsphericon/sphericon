@@ -34,16 +34,16 @@ func TestSendToAnErasedContactIsDroppedAtTheChokepoint(t *testing.T) {
 
 	require.NoError(t, contacterasure.New(env.Bus, testhelper.Module[*broadcasts.Module](env), testhelper.Module[*contacts.Module](env), testhelper.Module[*unsubscribes.Module](env), testhelper.Module[*bindings.Chats](env), testhelper.Module[*engagementtracking.Module](env), testhelper.Module[*outboundmessages.Module](env), testhelper.Module[*orders.Module](env), testhelper.Module[*automations.Module](env), time.Now).Erase(ctx, s, contacterasure.Identifier{ContactID: fixtures.ContactAliceID},
 		contacterasure.Requester{Kind: contacterasure.RequesterAPIToken}))
-	before := len(env.CustomerMail.Messages())
+	before := env.CustomerMail.Messages()
 
 	res, err := newModule(env, time.Now).Send(ctx, s, req)
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Skipped, res.Outcome)
 	assert.Equal(t, skipreason.ContactErased, res.SkippedReason)
-	assert.Len(t, env.CustomerMail.Messages(), before, "nothing reached the provider")
-	n, err := env.DB.OutboundMessage.Query().Where(outboundmessage.IdempotencyKey("bc:erased")).Count(ctx)
-	require.NoError(t, err)
-	assert.Zero(t, n, "no claim or record keeps the address")
+	after := env.CustomerMail.Messages()
+	assert.Equal(t, before, after, "nothing reached the provider")
+	_, err = env.DB.OutboundMessage.Query().Where(outboundmessage.IdempotencyKey("bc:erased")).Only(ctx)
+	assert.True(t, ent.IsNotFound(err), "no claim or record keeps the address")
 }
 
 // A send that names its Contact only by id (the Transactional path) cannot carry a
@@ -56,15 +56,15 @@ func TestSendToAnErasedContactIdIsRefusedAtTheClaim(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 	require.NoError(t, contacterasure.New(env.Bus, testhelper.Module[*broadcasts.Module](env), testhelper.Module[*contacts.Module](env), testhelper.Module[*unsubscribes.Module](env), testhelper.Module[*bindings.Chats](env), testhelper.Module[*engagementtracking.Module](env), testhelper.Module[*outboundmessages.Module](env), testhelper.Module[*orders.Module](env), testhelper.Module[*automations.Module](env), time.Now).Erase(ctx, s, contacterasure.Identifier{ContactID: fixtures.ContactAliceID},
 		contacterasure.Requester{Kind: contacterasure.RequesterAPIToken}))
-	before := len(env.CustomerMail.Messages())
+	before := env.CustomerMail.Messages()
 
 	req := transactional("tx:erased-id", fixtures.ContactAliceEmail)
 	req.ContactID = fixtures.ContactAliceID
 	_, err := newModule(env, time.Now).Send(ctx, s, req)
 
 	require.ErrorIs(t, err, ent.ErrNotInWorkspace)
-	assert.Len(t, env.CustomerMail.Messages(), before, "nothing reached the provider")
-	n, err := env.DB.OutboundMessage.Query().Where(outboundmessage.IdempotencyKey("tx:erased-id")).Count(ctx)
-	require.NoError(t, err)
-	assert.Zero(t, n)
+	after := env.CustomerMail.Messages()
+	assert.Equal(t, before, after, "nothing reached the provider")
+	_, err = env.DB.OutboundMessage.Query().Where(outboundmessage.IdempotencyKey("tx:erased-id")).Only(ctx)
+	assert.True(t, ent.IsNotFound(err))
 }

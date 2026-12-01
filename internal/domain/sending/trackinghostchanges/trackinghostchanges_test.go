@@ -40,8 +40,8 @@ func TestAHostThatFallsBackToPendingIsRemoved(t *testing.T) {
 			SetState(trackingdomain.StatePending).Exec(t.Context())
 	})
 
-	assert.Equal(t, []trackinghostchange.State{trackinghostchange.StateRemoved},
-		logged(t, env, fixtures.TrackingDomainServingHost))
+	serving := logged(t, env, fixtures.TrackingDomainServingHost)
+	assert.Equal(t, []trackinghostchange.State{trackinghostchange.StateRemoved}, serving)
 }
 
 // A deleted host that was verified is removed; one that never was has nothing to take back.
@@ -53,9 +53,10 @@ func TestDeletingAHostLogsItOnlyWhenItWasVerified(t *testing.T) {
 		})
 	}
 
-	assert.Equal(t, []trackinghostchange.State{trackinghostchange.StateRemoved},
-		logged(t, env, fixtures.TrackingDomainRetiredHost))
-	assert.Empty(t, logged(t, env, fixtures.TrackingDomainReplacementHost))
+	retired := logged(t, env, fixtures.TrackingDomainRetiredHost)
+	assert.Equal(t, []trackinghostchange.State{trackinghostchange.StateRemoved}, retired)
+	replacement := logged(t, env, fixtures.TrackingDomainReplacementHost)
+	assert.Empty(t, replacement)
 }
 
 func TestACreatedHostIsLoggedOnlyWhenItIsAlreadyVerified(t *testing.T) {
@@ -72,9 +73,10 @@ func TestACreatedHostIsLoggedOnlyWhenItIsAlreadyVerified(t *testing.T) {
 			SetRole(trackingdomain.RoleRetired).SetState(trackingdomain.StateDNSVerified).SetOwnershipToken("dns-token").Exec(t.Context())
 	})
 
-	assert.Empty(t, logged(t, env, "new-pending.kramerica.test"))
-	assert.Equal(t, []trackinghostchange.State{trackinghostchange.StateDNSVerified},
-		logged(t, env, "new-dns.kramerica.test"))
+	pending := logged(t, env, "new-pending.kramerica.test")
+	assert.Empty(t, pending)
+	verified := logged(t, env, "new-dns.kramerica.test")
+	assert.Equal(t, []trackinghostchange.State{trackinghostchange.StateDNSVerified}, verified)
 }
 
 // A change of role keeps the host served: a retired host still serves what was sent on it.
@@ -88,7 +90,8 @@ func TestRetiringAServingHostLogsNothing(t *testing.T) {
 			SetRole(trackingdomain.RoleRetired).Exec(t.Context())
 	})
 
-	assert.Empty(t, logged(t, env, fixtures.TrackingDomainServingHost))
+	serving := logged(t, env, fixtures.TrackingDomainServingHost)
+	assert.Empty(t, serving)
 }
 
 // A log row written outside the transaction of its change is a separate statement: a

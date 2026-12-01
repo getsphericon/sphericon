@@ -13,7 +13,7 @@ func TestNewIsEightBase62CharactersAndDiffersEachTime(t *testing.T) {
 	for range 200 {
 		id := workspaceid.New()
 		assert.Regexp(t, workspaceid.Pattern, id)
+		assert.NotContains(t, seen, id)
 		seen[id] = true
 	}
-	assert.Greater(t, len(seen), 190)
 }

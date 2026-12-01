@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -41,8 +42,8 @@ func TestListEventsReadsTheWorkspaceAnOperatorNamesByItsID(t *testing.T) {
 
 	require.NoError(t, err)
 	page := listed(t, &out)
-	require.Len(t, page.Entries, 1)
-	assert.Equal(t, fixtures.JournalOtherWorkspaceEventID, page.Entries[0].EventID)
+	eventIDs := lo.Map(page.Entries, func(e events.JournalEntry, _ int) string { return e.EventID })
+	assert.Equal(t, []string{fixtures.JournalOtherWorkspaceEventID}, eventIDs)
 }
 
 func TestListEventsOfTheInstanceReadsOnlyItsOwnFacts(t *testing.T) {
@@ -53,8 +54,8 @@ func TestListEventsOfTheInstanceReadsOnlyItsOwnFacts(t *testing.T) {
 
 	require.NoError(t, err)
 	page := listed(t, &out)
-	require.Len(t, page.Entries, 1)
-	assert.Equal(t, fixtures.JournalInstanceEventID, page.Entries[0].EventID)
+	eventIDs := lo.Map(page.Entries, func(e events.JournalEntry, _ int) string { return e.EventID })
+	assert.Equal(t, []string{fixtures.JournalInstanceEventID}, eventIDs)
 }
 
 func TestListEventsRefusesAnUnknownWorkspaceInsteadOfReadingTheInstance(t *testing.T) {

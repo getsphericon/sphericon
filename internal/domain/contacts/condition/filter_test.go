@@ -367,8 +367,10 @@ func TestASentByTestMatchesTheSenderAMessagesEventCarries(t *testing.T) {
 		`{"url":"x"}`:                  {want: false},
 	}
 	for doc, tc := range cases {
-		assert.Equal(t, tc.want, filterHolds(t, env, byBroadcast, doc), doc)
-		assert.Equal(t, !tc.want, filterHolds(t, env, notByBroadcast, doc), "not: "+doc)
+		holds := filterHolds(t, env, byBroadcast, doc)
+		assert.Equal(t, tc.want, holds, doc)
+		negatedHolds := filterHolds(t, env, notByBroadcast, doc)
+		assert.Equal(t, !tc.want, negatedHolds, "not: "+doc)
 	}
 	byAnAutomation := filterHolds(t, env, byAutomation, `{"automationId":7}`)
 

@@ -4,9 +4,12 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/contacttag"
+	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
@@ -26,24 +29,33 @@ func TestDryRunReportsTheActionsAStoredEventWouldRun(t *testing.T) {
 	res := dryRun(t, env, fixtures.RuleUrlPricingID, fixtures.EventRuleUrlPricingID)
 
 	assert.Equal(t, rules.WouldFire, res.Outcome)
-	require.Len(t, res.Actions, 1)
-	assert.Equal(t, ruleaction.ApplyTag, res.Actions[0].Type)
+	types := lo.Map(res.Actions, func(a rules.PlannedAction, _ int) ruleaction.Type { return a.Type })
+	require.Equal(t, []ruleaction.Type{ruleaction.ApplyTag}, types)
 	assert.Contains(t, res.Actions[0].Summary, "rule-pricing")
 }
 
 func TestDryRunWritesAndRunsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	firings := env.DB.RuleFiring.Query().CountX(ctx)
-	tags := env.DB.ContactTag.Query().CountX(ctx)
-	jobs := len(env.JobsOf(t, rules.ActionsKind))
+	firingsOf := func() []int64 {
+		return env.DB.RuleFiring.Query().Where(rulefiring.RuleID(fixtures.RuleTagClickedID)).IDsX(ctx)
+	}
+	liamsTags := func() []int {
+		return env.DB.ContactTag.Query().Where(contacttag.ContactID(fixtures.ContactLiamID)).Select(contacttag.FieldTagID).IntsX(ctx)
+	}
+	firingsBefore := firingsOf()
+	tagsBefore := liamsTags()
+	jobsBefore := env.JobsOf(t, rules.ActionsKind)
 
 	dryRun(t, env, fixtures.RuleTagClickedID, fixtures.EventRuleClickLiamID)
 	dryRun(t, env, fixtures.RuleTagClickedID, fixtures.EventRuleClickLiamID)
 
-	assert.Equal(t, firings, env.DB.RuleFiring.Query().CountX(ctx), "no Firing")
-	assert.Equal(t, tags, env.DB.ContactTag.Query().CountX(ctx), "no Tag change")
-	assert.Len(t, env.JobsOf(t, rules.ActionsKind), jobs, "no Actions job queued")
+	firingsAfter := firingsOf()
+	assert.Equal(t, firingsBefore, firingsAfter, "no Firing")
+	tagsAfter := liamsTags()
+	assert.Equal(t, tagsBefore, tagsAfter, "no Tag change")
+	jobsAfter := env.JobsOf(t, rules.ActionsKind)
+	assert.Equal(t, jobsBefore, jobsAfter, "no Actions job queued")
 }
 
 func TestDryRunSaysWhyARuleWouldNotFire(t *testing.T) {
@@ -51,10 +63,13 @@ func TestDryRunSaysWhyARuleWouldNotFire(t *testing.T) {
 
 	// RuleVipOnly needs the vip Tag, which Liam lacks; the Event has no Contact; the Rule has
 	// another Trigger event.
-	assert.Equal(t, rules.ConditionNotMet, dryRun(t, env, fixtures.RuleVipOnlyID, fixtures.EventRuleVipLiamID).Outcome)
-	assert.Equal(t, rules.NoContact, dryRun(t, env, fixtures.RuleTagClickedID, fixtures.EventRuleClickAnonymousID).Outcome)
-	assert.Equal(t, rules.NotTriggered, dryRun(t, env, fixtures.RuleVipOnlyID, fixtures.EventRuleClickLiamID).Outcome)
-	assert.Empty(t, dryRun(t, env, fixtures.RuleVipOnlyID, fixtures.EventRuleVipLiamID).Actions)
+	notVip := dryRun(t, env, fixtures.RuleVipOnlyID, fixtures.EventRuleVipLiamID)
+	assert.Equal(t, rules.ConditionNotMet, notVip.Outcome)
+	anonymous := dryRun(t, env, fixtures.RuleTagClickedID, fixtures.EventRuleClickAnonymousID)
+	assert.Equal(t, rules.NoContact, anonymous.Outcome)
+	otherTrigger := dryRun(t, env, fixtures.RuleVipOnlyID, fixtures.EventRuleClickLiamID)
+	assert.Equal(t, rules.NotTriggered, otherTrigger.Outcome)
+	assert.Empty(t, notVip.Actions)
 }
 
 // A mail scanner's open or click never fires a Rule, so a dry run on one must not say it would.
@@ -81,8 +96,10 @@ func TestDryRunSaysABackfilledEventNeverFires(t *testing.T) {
 func TestDryRunTestsTheStoredEventsProperties(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	assert.Equal(t, rules.WouldFire, dryRun(t, env, fixtures.RuleUrlPricingID, fixtures.EventRuleUrlPricingID).Outcome)
-	assert.Equal(t, rules.ConditionNotMet, dryRun(t, env, fixtures.RuleUrlPricingID, fixtures.EventRuleUrlDocsID).Outcome)
+	pricing := dryRun(t, env, fixtures.RuleUrlPricingID, fixtures.EventRuleUrlPricingID)
+	assert.Equal(t, rules.WouldFire, pricing.Outcome)
+	docs := dryRun(t, env, fixtures.RuleUrlPricingID, fixtures.EventRuleUrlDocsID)
+	assert.Equal(t, rules.ConditionNotMet, docs.Outcome)
 }
 
 // An Event too heavy to be shown to a Rule has no properties for a real firing; a dry run must
@@ -90,7 +107,8 @@ func TestDryRunTestsTheStoredEventsProperties(t *testing.T) {
 func TestDryRunSeesAnOversizedEventsPropertiesAsAbsent(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	assert.Equal(t, rules.ConditionNotMet, dryRun(t, env, fixtures.RuleUrlPricingID, fixtures.EventRuleUrlOversizedID).Outcome)
+	oversized := dryRun(t, env, fixtures.RuleUrlPricingID, fixtures.EventRuleUrlOversizedID)
+	assert.Equal(t, rules.ConditionNotMet, oversized.Outcome)
 }
 
 func TestDryRunTestsAnInactiveRuleWithoutLookingAtActivation(t *testing.T) {

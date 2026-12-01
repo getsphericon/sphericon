@@ -4,9 +4,13 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/contacttag"
+	"github.com/getsphericon/sphericon/ent/rulefiring"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -16,8 +20,8 @@ func TestSiteRulesDryRunShowsTheActionsAndWritesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	firings := env.DB.RuleFiring.Query().CountX(ctx)
-	tags := env.DB.ContactTag.Query().CountX(ctx)
+	firings := env.DB.RuleFiring.Query().Order(ent.Asc(rulefiring.FieldID)).IDsX(ctx)
+	tags := contactTagPairs(t, env)
 	params := siteapi.SiteRulesDryRunParams{WorkspaceId: siteapi.WorkspaceId(fixtures.AcmePublicID), ID: fixtures.RuleTagClickedID}
 
 	out, err := c.SiteRulesDryRun(ctx, &siteapi.DryRunRuleInput{EventId: fixtures.EventRuleClickLiamID}, params)
@@ -25,11 +29,31 @@ func TestSiteRulesDryRunShowsTheActionsAndWritesNothing(t *testing.T) {
 	require.NoError(t, err)
 	res := out
 	assert.Equal(t, siteapi.RuleDryRunOutcomeWouldFire, res.Outcome)
-	require.Len(t, res.Actions, 1)
-	assert.Equal(t, "apply_tag", res.Actions[0].Type)
+	types := lo.Map(res.Actions, func(a siteapi.RuleDryRunAction, _ int) string { return a.Type })
+	require.Equal(t, []string{"apply_tag"}, types)
 	assert.Contains(t, res.Actions[0].Summary, "rule-clicked")
-	assert.Equal(t, firings, env.DB.RuleFiring.Query().CountX(ctx), "no Firing")
-	assert.Equal(t, tags, env.DB.ContactTag.Query().CountX(ctx), "no Tag change")
+	firingsAfter := env.DB.RuleFiring.Query().Order(ent.Asc(rulefiring.FieldID)).IDsX(ctx)
+	assert.Equal(t, firings, firingsAfter, "no Firing")
+	tagsAfter := contactTagPairs(t, env)
+	assert.Equal(t, tags, tagsAfter, "no Tag change")
+}
+
+// contactTagPair is a Tag a Contact holds.
+type contactTagPair struct {
+	ContactID int64 `json:"contact_id"`
+	TagID     int64 `json:"tag_id"`
+}
+
+// contactTagPairs are the Tags every Contact holds, by Contact and then Tag.
+func contactTagPairs(t *testing.T, env *testhelper.TestEnv) []contactTagPair {
+	t.Helper()
+	var pairs []contactTagPair
+	err := env.DB.ContactTag.Query().
+		Order(ent.Asc(contacttag.FieldContactID), ent.Asc(contacttag.FieldTagID)).
+		Select(contacttag.FieldContactID, contacttag.FieldTagID).
+		Scan(t.Context(), &pairs)
+	require.NoError(t, err)
+	return pairs
 }
 
 func TestSiteRulesDryRunSaysWhyItWouldNotFire(t *testing.T) {

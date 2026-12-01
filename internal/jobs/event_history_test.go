@@ -27,6 +27,9 @@ func aliceCreatedAndTagged() []events.DomainEvent {
 	}
 }
 
+// bothEvents are the two Events each case records.
+var bothEvents = []string{systemevent.ContactCreated, systemevent.ContactTagged}
+
 // An Event an import brings is history (ADR 0138): it is stored, but queues no evaluation against
 // the Automations (so it enrolls no one, ends no Enrollment as an exit or goal and wakes no Wait for
 // event), none against the Rules and no webhooks job. With "treat them as new sign-ups" chosen, the
@@ -34,13 +37,15 @@ func aliceCreatedAndTagged() []events.DomainEvent {
 func TestAnImportsEventsAreHistoryUnlessTreatedAsNewSignUps(t *testing.T) {
 	for name, tc := range map[string]struct {
 		cause events.Cause
-		// reactions is how many jobs each reacting consumer queues for the two Events.
-		reactions int
+		// history is whether the Events are stored as history, which no consumer reacts to.
+		history bool
+		// reactedTo are the Events each reacting consumer queues a job for.
+		reactedTo []string
 	}{
-		"an import":                 {cause: events.Import(7), reactions: 0},
-		"an import of new sign-ups": {cause: events.ImportAsNew(7), reactions: 2},
-		"a Backfill":                {cause: events.Backfill(), reactions: 0},
-		"no cause, as a live Event": {cause: events.Cause{}, reactions: 2},
+		"an import":                 {cause: events.Import(7), history: true},
+		"an import of new sign-ups": {cause: events.ImportAsNew(7), reactedTo: bothEvents},
+		"a Backfill":                {cause: events.Backfill(), history: true},
+		"no cause, as a live Event": {cause: events.Cause{}, reactedTo: bothEvents},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
@@ -53,20 +58,24 @@ func TestAnImportsEventsAreHistoryUnlessTreatedAsNewSignUps(t *testing.T) {
 				return e.WorkspaceID == fixtures.AcmeID
 			})
 			envelopes := env.QueuedEnvelopes(t, systemevent.ContactCreated, systemevent.ContactTagged)
-			automationJobs := env.JobsOf(t, jobkind.EvaluateTrigger.Kind)
-			ruleJobs := env.JobsOf(t, jobkind.RuleEvaluate.Kind)
+			automationJobs := queuedArgs[jobs.EvaluateTriggerArgs](t, env, jobkind.EvaluateTrigger.Kind)
+			ruleJobs := queuedArgs[jobs.EvaluateRulesArgs](t, env, jobkind.RuleEvaluate.Kind)
 			webhookJobs := env.EventJobs(t, jobs.WebhookEventArgs{}.Kind())
 
-			assert.Len(t, stored, 2, "the Events are stored either way")
+			storedActions := lo.Map(stored, func(e *ent.Event, _ int) string { return e.Action })
+			assert.ElementsMatch(t, bothEvents, storedActions, "the Events are stored either way")
 			for _, e := range stored {
-				assert.Equal(t, tc.reactions == 0, events.WasHistory(e), "the stored Event's flag is the envelope's")
+				assert.Equal(t, tc.history, events.WasHistory(e), "the stored Event's flag is the envelope's")
 			}
 			for _, e := range envelopes {
 				assert.Equal(t, tc.cause, e.Cause, "the envelope names what brought the Event")
 			}
-			assert.Len(t, automationJobs, tc.reactions)
-			assert.Len(t, ruleJobs, tc.reactions)
-			assert.Len(t, webhookJobs, tc.reactions)
+			automationActions := lo.Map(automationJobs, func(args jobs.EvaluateTriggerArgs, _ int) string { return args.Action })
+			assert.ElementsMatch(t, tc.reactedTo, automationActions)
+			ruleActions := lo.Map(ruleJobs, func(args jobs.EvaluateRulesArgs, _ int) string { return args.Action })
+			assert.ElementsMatch(t, tc.reactedTo, ruleActions)
+			webhookNames := lo.Map(webhookJobs, func(e events.Envelope, _ int) string { return e.Name })
+			assert.ElementsMatch(t, tc.reactedTo, webhookNames)
 		})
 	}
 }

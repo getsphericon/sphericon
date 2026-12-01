@@ -18,17 +18,19 @@ func TestASegmentsReadOverMCPListsItsAuthorsWithTheClientWrapped(t *testing.T) {
 	s := env.MCPClient(t, env.AgentConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite))
 	id := testhelper.ID(fixtures.SegmentNewsletterID)
 	read := call(t, s, "segments_get", map[string]any{"id": id})
-	require.False(t, read.IsError, text(t, read))
-	renamed := call(t, s, "segments_update", map[string]any{"id": id, "revision": decode(t, text(t, read))["revision"], "name": "Renamed by an agent"})
-	require.False(t, renamed.IsError, text(t, renamed))
+	require.False(t, read.IsError, read.Text)
+	renamed := call(t, s, "segments_update", map[string]any{"id": id, "revision": decode(t, read.Text)["revision"], "name": "Renamed by an agent"})
+	require.False(t, renamed.IsError, renamed.Text)
 
 	res := call(t, s, "segments_get", map[string]any{"id": id})
 
-	require.False(t, res.IsError, text(t, res))
-	author := item(t, decode(t, text(t, res)), "authors", 0)
+	require.False(t, res.IsError, res.Text)
+	author := item(t, decode(t, res.Text), "authors", 0)
 	assert.Equal(t, "connection", author["kind"])
-	assert.Equal(t, map[string]any{"name": wrapped("Example Agent"), "host": wrapped("agent.example")}, object(t, author, "client"))
-	assert.Equal(t, fixtures.MemberMaryName, object(t, author, "user")["name"])
+	clientInfo := object(t, author, "client")
+	assert.Equal(t, map[string]any{"name": wrapped("Example Agent"), "host": wrapped("agent.example")}, clientInfo)
+	userInfo := object(t, author, "user")
+	assert.Equal(t, fixtures.MemberMaryName, userInfo["name"])
 }
 
 // A Template's read over MCP lists the Connection that edited it the same way. Fixture: Acme's
@@ -38,14 +40,15 @@ func TestATemplatesReadOverMCPListsItsAuthorsWithTheClientWrapped(t *testing.T) 
 	s := env.MCPClient(t, env.AgentConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite))
 	id := testhelper.ID(fixtures.TemplateAuthoredID)
 	read := call(t, s, "templates_get", map[string]any{"id": id})
-	require.False(t, read.IsError, text(t, read))
-	edited := call(t, s, "templates_update", map[string]any{"id": id, "revision": decode(t, text(t, read))["revision"], "name": "Edited by an agent"})
-	require.False(t, edited.IsError, text(t, edited))
+	require.False(t, read.IsError, read.Text)
+	edited := call(t, s, "templates_update", map[string]any{"id": id, "revision": decode(t, read.Text)["revision"], "name": "Edited by an agent"})
+	require.False(t, edited.IsError, edited.Text)
 
 	res := call(t, s, "templates_get", map[string]any{"id": id})
 
-	require.False(t, res.IsError, text(t, res))
-	author := item(t, decode(t, text(t, res)), "authors", 0)
+	require.False(t, res.IsError, res.Text)
+	author := item(t, decode(t, res.Text), "authors", 0)
 	assert.Equal(t, "connection", author["kind"])
-	assert.Equal(t, map[string]any{"name": wrapped("Example Agent"), "host": wrapped("agent.example")}, object(t, author, "client"))
+	clientInfo := object(t, author, "client")
+	assert.Equal(t, map[string]any{"name": wrapped("Example Agent"), "host": wrapped("agent.example")}, clientInfo)
 }

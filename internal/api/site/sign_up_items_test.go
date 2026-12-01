@@ -64,7 +64,8 @@ func TestASignUpWithoutARequiredAcceptanceIsRefusedWithAFieldNamingIt(t *testing
 		"signupItems." + fixtures.ServiceTermsKey: {"accept the Terms of service to sign up"},
 	}, problem.Errors.Value)
 	assert.Equal(t, "accept the Terms of service to sign up", problem.Detail.Value)
-	assert.False(t, userExists(t, env, "grace@example.com"))
+	exists := userExists(t, env, "grace@example.com")
+	assert.False(t, exists)
 	assert.Empty(t, env.SystemMail.Messages())
 }
 
@@ -87,11 +88,12 @@ func TestASignUpWithOptionalConsentsLeftUntickedSucceedsAndRecordsEveryAnswer(t 
 
 	require.NoError(t, err)
 	grace := userByEmail(t, env, "grace@example.com")
+	answers := currentAnswers(t, env, grace.ID)
 	assert.Equal(t, []string{
 		fixtures.ServiceTermsKey + ": accepted",
 		fixtures.OperatorNewsKey + ": declined",
 		fixtures.DataNoticeKey + ": shown",
-	}, currentAnswers(t, env, grace.ID))
+	}, answers)
 }
 
 func TestAnUnknownItemOrAStaleVersionIsRefused(t *testing.T) {
@@ -107,7 +109,8 @@ func TestAnUnknownItemOrAStaleVersionIsRefused(t *testing.T) {
 
 			problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 			assert.Equal(t, []string{"signupItems"}, lo.Keys(problem.Errors.Value))
-			assert.False(t, userExists(t, env, "grace@example.com"))
+			exists := userExists(t, env, "grace@example.com")
+			assert.False(t, exists)
 		})
 	}
 }
@@ -119,7 +122,8 @@ func TestWithNoSignupItemsASignUpAsksNothingAndRecordsNothing(t *testing.T) {
 
 	require.NoError(t, err)
 	grace := userByEmail(t, env, "grace@example.com")
-	assert.Empty(t, currentAnswers(t, env, grace.ID))
+	answers := currentAnswers(t, env, grace.ID)
+	assert.Empty(t, answers)
 }
 
 // The record keeps the client's address as the rate limiter resolves it (the rightmost entry our
@@ -158,5 +162,6 @@ func TestDeletingTheAccountRemovesTheUsersConsentRecords(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.NotEmpty(t, before)
-	assert.Empty(t, currentAnswers(t, env, fixtures.MemberMaryID))
+	answers := currentAnswers(t, env, fixtures.MemberMaryID)
+	assert.Empty(t, answers)
 }

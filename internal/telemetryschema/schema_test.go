@@ -59,21 +59,24 @@ func TestReportWithExactCountIsRejected(t *testing.T) {
 	fields := marshalFields(t, sampleReport())
 	fields["contacts"] = "137"
 
-	require.Error(t, validate(t, fields))
+	err := validate(t, fields)
+	require.Error(t, err)
 }
 
 func TestReportWithUnlistedFieldIsRejected(t *testing.T) {
 	fields := marshalFields(t, sampleReport())
 	fields["workspaceName"] = "Acme"
 
-	require.Error(t, validate(t, fields))
+	err := validate(t, fields)
+	require.Error(t, err)
 }
 
 func TestReportMissingFieldIsRejected(t *testing.T) {
 	fields := marshalFields(t, sampleReport())
 	delete(fields, "instanceId")
 
-	require.Error(t, validate(t, fields))
+	err := validate(t, fields)
+	require.Error(t, err)
 }
 
 func TestNonJSONIsRejected(t *testing.T) {

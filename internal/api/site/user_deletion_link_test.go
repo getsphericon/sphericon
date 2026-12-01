@@ -39,8 +39,10 @@ func TestAProviderOnlyUserDeletesThemselfThroughTheMailedLink(t *testing.T) {
 	err := deleteUser(t, pia, &siteapi.SiteDeleteUserInput{Email: fixtures.ProviderOnlyPiaEmail, Token: siteapi.NewOptString(token)})
 	require.NoError(t, err)
 
-	assert.False(t, userExists(t, env, fixtures.ProviderOnlyPiaEmail))
-	assert.Equal(t, http.StatusUnauthorized, sendWithSession(t, env, http.MethodGet, "/site/me", session, "").Code)
+	exists := userExists(t, env, fixtures.ProviderOnlyPiaEmail)
+	assert.False(t, exists)
+	rec := sendWithSession(t, env, http.MethodGet, "/site/me", session, "")
+	assert.Equal(t, http.StatusUnauthorized, rec.Code)
 	assert.Contains(t, env.SystemMail.Messages()[1].Subject, "deleted", "the notice follows the link mail")
 }
 
@@ -51,7 +53,8 @@ func TestAProviderOnlyUserWithoutTheTokenIsRefused(t *testing.T) {
 	err := deleteUser(t, pia, &siteapi.SiteDeleteUserInput{Email: fixtures.ProviderOnlyPiaEmail})
 
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.True(t, userExists(t, env, fixtures.ProviderOnlyPiaEmail))
+	exists := userExists(t, env, fixtures.ProviderOnlyPiaEmail)
+	assert.True(t, exists)
 }
 
 func TestAProviderOnlyUserWithASecondFactorNeedsTheCodeToo(t *testing.T) {
@@ -61,7 +64,8 @@ func TestAProviderOnlyUserWithASecondFactorNeedsTheCodeToo(t *testing.T) {
 
 	missing := deleteUser(t, pax, &siteapi.SiteDeleteUserInput{Email: fixtures.ProviderOnlyPaxEmail, Token: siteapi.NewOptString(token)})
 	testhelper.SiteRefusal(t, missing, http.StatusForbidden)
-	assert.True(t, userExists(t, env, fixtures.ProviderOnlyPaxEmail), "the link alone does not delete")
+	exists := userExists(t, env, fixtures.ProviderOnlyPaxEmail)
+	assert.True(t, exists, "the link alone does not delete")
 
 	code, err := totp.GenerateCode(fixtures.SamSecondFactorTotpSecret, time.Now())
 	require.NoError(t, err)
@@ -69,14 +73,16 @@ func TestAProviderOnlyUserWithASecondFactorNeedsTheCodeToo(t *testing.T) {
 		Email: fixtures.ProviderOnlyPaxEmail, Token: siteapi.NewOptString(token), Code: siteapi.NewOptString(code),
 	})
 	require.NoError(t, done, "a refused code leaves the link usable")
-	assert.False(t, userExists(t, env, fixtures.ProviderOnlyPaxEmail))
+	exists = userExists(t, env, fixtures.ProviderOnlyPaxEmail)
+	assert.False(t, exists)
 }
 
 func TestAUsedLinkIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	pia := env.SiteActor(t, fixtures.ProviderOnlyPiaEmail)
 	token := requestLink(t, env, pia, fixtures.ProviderOnlyPiaEmail)
-	require.NoError(t, deleteUser(t, pia, &siteapi.SiteDeleteUserInput{Email: fixtures.ProviderOnlyPiaEmail, Token: siteapi.NewOptString(token)}))
+	first := deleteUser(t, pia, &siteapi.SiteDeleteUserInput{Email: fixtures.ProviderOnlyPiaEmail, Token: siteapi.NewOptString(token)})
+	require.NoError(t, first)
 	// The same address signs up again as a new User; the old link is bound to the old id.
 	env.Feed(t, func(tx *ent.Client) error {
 		// test writes: production Sign-up cannot make a password-less User, the successor of a provider-only User under test; a provider sign-in flow is a far heavier setup than the one row
@@ -87,7 +93,8 @@ func TestAUsedLinkIsRefused(t *testing.T) {
 	err := deleteUser(t, again, &siteapi.SiteDeleteUserInput{Email: fixtures.ProviderOnlyPiaEmail, Token: siteapi.NewOptString(token)})
 
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest, "a link issued to a deleted User cannot act on its successor")
-	assert.True(t, userExists(t, env, fixtures.ProviderOnlyPiaEmail))
+	exists := userExists(t, env, fixtures.ProviderOnlyPiaEmail)
+	assert.True(t, exists)
 }
 
 func TestAnExpiredLinkIsRefused(t *testing.T) {
@@ -100,7 +107,8 @@ func TestAnExpiredLinkIsRefused(t *testing.T) {
 	err := deleteUser(t, pia, &siteapi.SiteDeleteUserInput{Email: fixtures.ProviderOnlyPiaEmail, Token: siteapi.NewOptString(token)})
 
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.True(t, userExists(t, env, fixtures.ProviderOnlyPiaEmail))
+	exists := userExists(t, env, fixtures.ProviderOnlyPiaEmail)
+	assert.True(t, exists)
 }
 
 func TestAnotherUsersLinkIsRefused(t *testing.T) {
@@ -111,7 +119,8 @@ func TestAnotherUsersLinkIsRefused(t *testing.T) {
 	err := deleteUser(t, pia, &siteapi.SiteDeleteUserInput{Email: fixtures.ProviderOnlyPiaEmail, Token: siteapi.NewOptString(token)})
 
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.True(t, userExists(t, env, fixtures.ProviderOnlyPiaEmail))
+	exists := userExists(t, env, fixtures.ProviderOnlyPiaEmail)
+	assert.True(t, exists)
 }
 
 func TestALinkDiesWhenTheUserSignsOutEverywhere(t *testing.T) {
@@ -130,14 +139,17 @@ func TestAWrongTypedEmailIsRefusedAtTheLinkAndAtTheDeletion(t *testing.T) {
 	env := testhelper.Setup(t)
 	pia := env.SiteActor(t, fixtures.ProviderOnlyPiaEmail)
 	token := requestLink(t, env, pia, fixtures.ProviderOnlyPiaEmail)
+	linkMail := noticeHeaders(env.SystemMail.Messages())
 
 	err := pia.SiteUserDeleteUserLink(t.Context(), &siteapi.SiteDeleteUserLinkInput{Email: fixtures.OwnerJohnEmail})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Len(t, env.SystemMail.Messages(), 1, "no second mail")
+	sent := noticeHeaders(env.SystemMail.Messages())
+	assert.Equal(t, linkMail, sent, "no second mail")
 
 	err = deleteUser(t, pia, &siteapi.SiteDeleteUserInput{Email: fixtures.OwnerJohnEmail, Token: siteapi.NewOptString(token)})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.True(t, userExists(t, env, fixtures.ProviderOnlyPiaEmail))
+	exists := userExists(t, env, fixtures.ProviderOnlyPiaEmail)
+	assert.True(t, exists)
 }
 
 func TestAUserWithAPasswordGetsNoLink(t *testing.T) {
@@ -170,7 +182,8 @@ func TestWrongCodesOfAProviderOnlyUserAreThrottledOnTheLoginBudget(t *testing.T)
 	err = deleteUser(t, pax, input(right))
 
 	testhelper.SiteRefusal(t, err, http.StatusTooManyRequests, "three wrong codes took the delay, even the right code waits")
-	assert.True(t, userExists(t, env, fixtures.ProviderOnlyPaxEmail))
+	exists := userExists(t, env, fixtures.ProviderOnlyPaxEmail)
+	assert.True(t, exists)
 }
 
 func TestAProviderOnlySoleOwnerOfALiveWorkspaceIsRefusedEvenWithTheLink(t *testing.T) {
@@ -183,6 +196,8 @@ func TestAProviderOnlySoleOwnerOfALiveWorkspaceIsRefusedEvenWithTheLink(t *testi
 	refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	listed := lo.Map(refused.Workspaces, func(w siteapi.SoleOwnedWorkspace, _ int) string { return w.Name })
 	assert.Equal(t, []string{fixtures.CyberdyneName}, listed)
-	assert.True(t, userExists(t, env, fixtures.ProviderOnlyOwnerPruEmail))
-	assert.Equal(t, []siteapi.WorkspaceId{fixtures.CyberdynePublicID}, workspaceIDs(t, pru))
+	exists := userExists(t, env, fixtures.ProviderOnlyOwnerPruEmail)
+	assert.True(t, exists)
+	remaining := workspaceIDs(t, pru)
+	assert.Equal(t, []siteapi.WorkspaceId{fixtures.CyberdynePublicID}, remaining)
 }

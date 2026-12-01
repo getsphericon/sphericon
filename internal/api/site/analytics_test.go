@@ -72,7 +72,10 @@ func TestSiteAnalyticsRequireOwnedWorkspace(t *testing.T) {
 // The handler only maps the Analytics report use case's Overview (rules are tested in
 // internal/usecase/analyticsreport): the range param picks the window and the fields carry over.
 func TestSiteAnalyticsOverviewMapsTheModule(t *testing.T) {
-	env := testhelper.Setup(t)
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	// The report runs on the instant the fixtures count from, so its days are known.
+	clock.Set(env.FixturesNow())
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 
@@ -83,10 +86,10 @@ func TestSiteAnalyticsOverviewMapsTheModule(t *testing.T) {
 	require.NoError(t, err)
 	ov := res
 
-	assert.Len(t, ov.Timeseries, 7)
-	for _, point := range ov.Timeseries {
-		assert.Equal(t, siteapi.FigureConfidenceLow, point.Opened.Confidence)
-	}
+	dates := lo.Map(ov.Timeseries, func(p siteapi.SiteAnalyticsPoint, _ int) string { return p.Date })
+	assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().UTC(), 7), dates)
+	confidences := lo.Uniq(lo.Map(ov.Timeseries, func(p siteapi.SiteAnalyticsPoint, _ int) siteapi.FigureConfidence { return p.Opened.Confidence }))
+	assert.Equal(t, []siteapi.FigureConfidence{siteapi.FigureConfidenceLow}, confidences, "every Report day's opened count is an open figure")
 	// 11 Broadcast sends three days ago and 4 unengaged marketing messages of the last 30 hours.
 	assert.Equal(t, int32(15), ov.Current.Email.SentCount)
 	assert.Equal(t, int32(5), ov.Current.Email.OpenedCount.Value)
@@ -96,7 +99,8 @@ func TestSiteAnalyticsOverviewMapsTheModule(t *testing.T) {
 
 	res, err = c.SiteAnalyticsOverview(ctx, siteapi.SiteAnalyticsOverviewParams{WorkspaceId: fixtures.AcmePublicID})
 	require.NoError(t, err)
-	assert.Len(t, res.Timeseries, 7, "7d is the default window")
+	defaultDates := lo.Map(res.Timeseries, func(p siteapi.SiteAnalyticsPoint, _ int) string { return p.Date })
+	assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().UTC(), 7), defaultDates, "7d is the default window")
 }
 
 // Read on 14 March 2026 over 7 days, Gotham's periods are cut in New York: 8-14 March and 1-7
@@ -163,7 +167,10 @@ func TestSubscribedPeopleRequiresAuth(t *testing.T) {
 
 // The handler maps the module's report (rules are tested in internal/usecase/analyticsreport).
 func TestSubscribedPeopleMapsTheModule(t *testing.T) {
-	env := testhelper.Setup(t)
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	// The report runs on the instant the fixtures count from, so its days are known.
+	clock.Set(env.FixturesNow())
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 
@@ -174,7 +181,8 @@ func TestSubscribedPeopleMapsTheModule(t *testing.T) {
 	require.NoError(t, err)
 	report := res
 
-	assert.Len(t, report.Series, 7)
+	dates := lo.Map(report.Series, func(p siteapi.SiteAnalyticsSubscribedPoint, _ int) string { return p.Date })
+	assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().UTC(), 7), dates)
 	assert.Positive(t, report.Current)
 	for _, p := range report.Series {
 		assert.Equal(t, p.Subscribed-p.Unsubscribed, p.Net)
@@ -202,7 +210,8 @@ func TestSiteAnalyticsClicksByLinkIsReadByAMemberAndCarriesTheRetention(t *testi
 	require.NoError(t, err)
 	report := res
 
-	require.Len(t, report.Links, 1)
+	urls := lo.Map(report.Links, func(link siteapi.SiteAnalyticsLink, _ int) string { return link.URL })
+	require.Equal(t, []string{"https://codebasics.dev/pricing"}, urls)
 	assert.Equal(t, "https://codebasics.dev/pricing", report.Links[0].URL)
 	assert.Equal(t, int32(3), report.Links[0].Clicks)
 	assert.Equal(t, []siteapi.SiteAnalyticsLinkOwner{
@@ -230,7 +239,8 @@ func TestSiteAnalyticsOpensByHourMapsTheModule(t *testing.T) {
 	require.NoError(t, err)
 	report := res
 
-	assert.Len(t, report.Cells, 7*24)
+	slots := lo.Map(report.Cells, func(cell siteapi.SiteAnalyticsOpensCell, _ int) [2]int32 { return [2]int32{cell.Weekday, cell.Hour} })
+	assert.Equal(t, everyWeekHour(), slots, "one cell per ISO weekday and hour, Monday midnight first")
 	var sum int32
 	for _, cell := range report.Cells {
 		assert.Equal(t, siteapi.FigureConfidenceLow, cell.Opens.Confidence)
@@ -238,4 +248,16 @@ func TestSiteAnalyticsOpensByHourMapsTheModule(t *testing.T) {
 	}
 	assert.Equal(t, siteapi.FigureConfidenceLow, report.Opens.Confidence)
 	assert.Equal(t, report.Opens.Value, sum)
+}
+
+// everyWeekHour is each ISO weekday and hour of a week, Monday midnight first: the cells of the
+// Opens by hour report.
+func everyWeekHour() [][2]int32 {
+	slots := make([][2]int32, 0, 7*24)
+	for weekday := int32(1); weekday <= 7; weekday++ {
+		for hour := range int32(24) {
+			slots = append(slots, [2]int32{weekday, hour})
+		}
+	}
+	return slots
 }

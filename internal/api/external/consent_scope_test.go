@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -19,16 +20,13 @@ import (
 func TestExternalUnsubscribesCreateRejectsForeignAutomation(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
-	before, err := env.DB.Unsubscribe.Query().Count(t.Context())
-	require.NoError(t, err)
-
-	_, err = c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
+	_, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
 		Destination:   fixtures.ContactAliceEmail,
 		SendingSource: externalapi.NewOptString(eligibility.AutomationSource(fixtures.AutomationGlobexID)),
 	})
 	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
 
-	after, err := env.DB.Unsubscribe.Query().Count(t.Context())
+	written, err := env.DB.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(fixtures.ContactAliceEmail)).IDs(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, before, after)
+	assert.Empty(t, written)
 }

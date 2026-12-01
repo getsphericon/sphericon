@@ -8,28 +8,24 @@ import { ruleSchema } from './ruleEditor.ts'
 // The generated create input reaches the Condition through a lazy schema typed any: what the
 // editor sends must still be a Rule's typed tree (ADR 0181), checked by tsc.
 test("a Rule's payload carries the Rule's typed Condition", () => {
+  const planCondition = {
+    kind: 'property',
+    of: { kind: 'trigger' },
+    key: 'plan',
+    test: { kind: 'text', operator: 'eq', value: 'pro' },
+  } as const
   const payload = ruleSchema.create.parse({
     name: 'Pricing',
     triggerEvents: ['pricing_viewed'],
-    condition: {
-      kind: 'group',
-      combinator: 'and',
-      entries: [
-        {
-          kind: 'property',
-          of: { kind: 'trigger' },
-          key: 'plan',
-          test: { kind: 'text', operator: 'eq', value: 'pro' },
-        },
-      ],
-    },
+    condition: { kind: 'group', combinator: 'and', entries: [planCondition] },
     actions: [],
   })
 
   expectTypeOf<
     z.output<typeof ruleSchema.create>['condition']
   >().toEqualTypeOf<RuleConditionInput>()
-  expect(payload.condition.entries).toHaveLength(1)
+  const entries = payload.condition.entries
+  expect(entries).toEqual([planCondition])
 })
 
 // A field left from the kind an Action was is dropped before the generated schema checks it: it is

@@ -33,11 +33,11 @@ func user(t *testing.T, env *testhelper.TestEnv, id int64) *ent.User {
 	return u
 }
 
-func passkeysOf(t *testing.T, env *testhelper.TestEnv, userID int64) int {
+func passkeysOf(t *testing.T, env *testhelper.TestEnv, userID int64) []int64 {
 	t.Helper()
-	n, err := env.DB.Passkey.Query().Where(passkey.UserID(userID)).Count(t.Context())
+	ids, err := env.DB.Passkey.Query().Where(passkey.UserID(userID)).Order(ent.Asc(passkey.FieldID)).IDs(t.Context())
 	require.NoError(t, err)
-	return n
+	return ids
 }
 
 // A ceremony finished twice spends its challenge once: passkey_challenges_challenge_key refuses
@@ -90,12 +90,13 @@ func TestRemovingAPasskeyTakesTheIdentityProofAndTellsWhetherNoneIsLeft(t *testi
 	removal, err := m.Remove(t.Context(), pat, passkeys.RemoveInput{ID: fixtures.PasskeyPatLaptopID, Proof: users.IdentityProof{Password: fixtures.PasskeyPatPassword}})
 
 	require.ErrorIs(t, refused, login.ErrPasswordIncorrect)
-	assert.Equal(t, 1, kept)
+	assert.Equal(t, []int64{fixtures.PasskeyPatLaptopID}, kept)
 	require.NoError(t, err)
 	assert.True(t, removal.NoneLeft)
 	assert.Equal(t, int64(fixtures.PasskeyPatLaptopID), removal.Passkey.ID)
 	assert.Equal(t, pat.SessionEpoch+1, removal.User.SessionEpoch)
-	assert.Zero(t, passkeysOf(t, env, pat.ID))
+	held := passkeysOf(t, env, pat.ID)
+	assert.Empty(t, held)
 }
 
 // A Passkey is registered only once its User proves their identity: a wrong password refuses the
@@ -106,12 +107,13 @@ func TestRegisteringAPasskeyTakesTheIdentityProof(t *testing.T) {
 	begun, err := m.BeginRegistration(t.Context(), pat)
 	require.NoError(t, err)
 	response := env.NewAuthenticator(t).Attest(begun.Options)
-	held := passkeysOf(t, env, pat.ID)
+	before := passkeysOf(t, env, pat.ID)
 
 	_, err = m.FinishRegistration(t.Context(), pat, passkeys.Registration{Proof: users.IdentityProof{Password: "wrong"}, Ceremony: begun.Ceremony, Response: response, Name: "Pat's phone"})
 
 	require.ErrorIs(t, err, login.ErrPasswordIncorrect)
-	assert.Equal(t, held, passkeysOf(t, env, pat.ID))
+	after := passkeysOf(t, env, pat.ID)
+	assert.Equal(t, before, after)
 }
 
 func TestANameLeftBlankRefusesTheRegistrationBeforeAnyProof(t *testing.T) {

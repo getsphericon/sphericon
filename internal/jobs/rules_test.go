@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -34,9 +35,16 @@ func fireAndRun(t *testing.T, env *testhelper.TestEnv, contactID int64, action, 
 	m := rules.New(env.Cipher, env.Bus, nil, time.Now)
 	fired, err := m.Evaluate(ctx, s, rules.Event{ContactID: contactID, Action: action, SourceID: sourceID, RecordedAt: time.Now()})
 	require.NoError(t, err)
-	require.Len(t, fired, 1)
+	firing, err := env.DB.RuleFiring.Query().Where(rulefiring.ContactID(contactID), rulefiring.SourceID(sourceID)).OnlyID(ctx)
+	require.NoError(t, err, "the Event fired one Rule")
+	require.Equal(t, []int64{firing}, fired)
 	require.NoError(t, m.RunActions(ctx, s, fired[0], ruleRunners(env)))
 	return env.DB.RuleFiring.GetX(ctx, fired[0])
+}
+
+// resultOutcomes is the outcome of each Result, in the order of the Actions.
+func resultOutcomes(results []rules.Result) []rules.Outcome {
+	return lo.Map(results, func(r rules.Result, _ int) rules.Outcome { return r.Status })
 }
 
 func resultsOf(t *testing.T, f *ent.RuleFiring) []rules.Result {
@@ -51,8 +59,10 @@ func TestRuleActionAppliesATag(t *testing.T) {
 
 	f := runFiring(t, env, fixtures.RuleFiringPendingID)
 
-	assert.Equal(t, []string{"rule-clicked"}, tagNames(t, env, fixtures.ContactBobID))
-	assert.Equal(t, []rules.Result{{Type: ruleaction.ApplyTag, Status: rules.Succeeded}}, resultsOf(t, f))
+	tags := tagNames(t, env, fixtures.ContactBobID)
+	assert.Equal(t, []string{"rule-clicked"}, tags)
+	results := resultsOf(t, f)
+	assert.Equal(t, []rules.Result{{Type: ruleaction.ApplyTag, Status: rules.Succeeded}}, results)
 	assert.NotNil(t, f.CompletedAt)
 }
 
@@ -62,11 +72,13 @@ func TestRuleActionsRunInOrder(t *testing.T) {
 	// RuleMultiTrigger applies rule-multi, then removes vip: Alice starts with vip and newsletter.
 	f := runFiring(t, env, fixtures.RuleFiringMultiPendingID)
 
-	assert.Equal(t, []string{"newsletter", "rule-multi"}, tagNames(t, env, fixtures.ContactAliceID))
+	tags := tagNames(t, env, fixtures.ContactAliceID)
+	assert.Equal(t, []string{"newsletter", "rule-multi"}, tags)
+	results := resultsOf(t, f)
 	assert.Equal(t, []rules.Result{
 		{Type: ruleaction.ApplyTag, Status: rules.Succeeded},
 		{Type: ruleaction.RemoveTag, Status: rules.Succeeded},
-	}, resultsOf(t, f))
+	}, results)
 }
 
 func TestOneFailedRuleActionDoesNotStopTheNext(t *testing.T) {
@@ -74,12 +86,11 @@ func TestOneFailedRuleActionDoesNotStopTheNext(t *testing.T) {
 
 	f := runFiring(t, env, fixtures.RuleFiringFailThenTagPendingID)
 
-	assert.Equal(t, []string{"rule-after-failure"}, tagNames(t, env, fixtures.ContactBobID))
+	tags := tagNames(t, env, fixtures.ContactBobID)
+	assert.Equal(t, []string{"rule-after-failure"}, tags)
 	results := resultsOf(t, f)
-	require.Len(t, results, 2)
-	assert.Equal(t, rules.Failed, results[0].Status)
+	require.Equal(t, []rules.Outcome{rules.Failed, rules.Succeeded}, resultOutcomes(results))
 	assert.NotEmpty(t, results[0].Detail)
-	assert.Equal(t, rules.Succeeded, results[1].Status)
 	assert.NotNil(t, f.CompletedAt, "a failed Action still lets the Firing finish")
 }
 
@@ -93,8 +104,10 @@ func TestRunningAFinishedFiringAgainChangesNothing(t *testing.T) {
 	err := rules.New(env.Cipher, env.Bus, nil, time.Now).RunActions(ctx, s, f.ID, ruleRunners(env))
 
 	require.NoError(t, err)
-	assert.Empty(t, tagNames(t, env, fixtures.ContactBobID), "the Action did not run a second time")
-	assert.Len(t, resultsOf(t, env.DB.RuleFiring.GetX(ctx, f.ID)), 1)
+	tags := tagNames(t, env, fixtures.ContactBobID)
+	assert.Empty(t, tags, "the Action did not run a second time")
+	results := resultsOf(t, env.DB.RuleFiring.GetX(ctx, f.ID))
+	assert.Equal(t, []rules.Result{{Type: ruleaction.ApplyTag, Status: rules.Succeeded}}, results)
 }
 
 func TestRunActionsOfAFiringThatIsGoneDoesNothing(t *testing.T) {

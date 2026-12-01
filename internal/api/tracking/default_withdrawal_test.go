@@ -3,6 +3,7 @@ package tracking_test
 import (
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -50,7 +51,8 @@ func TestADefaultTurnedToDontTrackWithdrawsTheMessagesOfDestinationsWithoutAGran
 	usagePixel := openPath(t, env, fixtures.OutboundMessageGlobexUsageID)
 	trackingGet(t, env, usagePixel)
 	hit(t, env, usagePixel, scannerUA, personAddr)
-	require.EqualValues(t, 1, globexOverview(t, env).Current.Email.MachineOpenedCount.Value.Value)
+	machineOpened := globexOverview(t, env).Current.Email.MachineOpenedCount.Value.Value
+	require.EqualValues(t, 1, machineOpened)
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 
 	setGlobexDefault(t, env, siteapi.EngagementTrackingDecisionDontTrack)
@@ -62,7 +64,8 @@ func TestADefaultTurnedToDontTrackWithdrawsTheMessagesOfDestinationsWithoutAGran
 	assert.Equal(t, int32(1), email.OpenedCount.Value, "the rates count the tracked message's open")
 	assert.Equal(t, siteapi.NewNilOpenCount(siteapi.OpenCount{Confidence: siteapi.FigureConfidenceLow}), email.MachineOpenedCount, "a withdrawn message leaves the machine count too")
 	kept := globexOpensOf(t, env, fixtures.OutboundMessageGlobexUsageDestination)
-	assert.Len(t, kept, 1, "the open recorded of the withdrawn message is kept")
+	keptFor := lo.Map(kept, func(e siteapi.SiteEventResource, _ int) string { return e.Email.Value })
+	assert.Equal(t, []string{fixtures.OutboundMessageGlobexUsageDestination}, keptFor, "the open recorded of the withdrawn message is kept")
 }
 
 // A default turned back to track gives no message its tracking back.

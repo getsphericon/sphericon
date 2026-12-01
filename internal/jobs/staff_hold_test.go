@@ -50,13 +50,18 @@ func TestAnStaffHoldMidBroadcastPausesRecipientsAndResumesOnItsOwn(t *testing.T)
 	var held *broadcasts.HeldError
 	require.ErrorAs(t, err, &held)
 	assert.Equal(t, holdreason.StaffHold, held.Reason)
-	assert.True(t, stillPending(ctx, env.DB, ids[1]), "the recipient is neither failed nor consumed")
-	assert.Len(t, fs.sent, 1)
+	pending := stillPending(ctx, env.DB, ids[1])
+	assert.True(t, pending, "the recipient is neither failed nor consumed")
+	sentBeforeTheHold := fs.recipients()
+	assert.Equal(t, []string{fixtures.ContactAliceEmail}, sentBeforeTheHold)
 
 	clock.Advance(2 * time.Hour)
-	require.NoError(t, deliverRecipient(ctx, env.DB, mod, ids[1]), "the retry goes through with no one clearing anything")
-	assert.False(t, stillPending(ctx, env.DB, ids[1]))
-	assert.Len(t, fs.sent, 2)
+	retryErr := deliverRecipient(ctx, env.DB, mod, ids[1])
+	require.NoError(t, retryErr, "the retry goes through with no one clearing anything")
+	pending = stillPending(ctx, env.DB, ids[1])
+	assert.False(t, pending)
+	sent := fs.recipients()
+	assert.Equal(t, []string{fixtures.ContactAliceEmail, fixtures.ContactCarolEmail}, sent)
 }
 
 func TestAnStaffHoldMakesAnAutomationStepWaitAndContinue(t *testing.T) {
@@ -66,19 +71,25 @@ func TestAnStaffHoldMakesAnAutomationStepWaitAndContinue(t *testing.T) {
 	fs := &fakeSender{}
 
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.AcmeID), automations.OnEventInput{ContactID: fixtures.ContactHoldDemoID, Event: automations.Event{Action: "hold_demo", OccurredAt: time.Now()}}))
-	runIDs := enrollmentsOf(t, env, fixtures.AutomationHoldDemoID, fixtures.ContactHoldDemoID)
-	require.Len(t, runIDs, 1)
+	enrolled := env.DB.AutomationRun.Query().
+		Where(automationrun.AutomationID(fixtures.AutomationHoldDemoID), automationrun.ContactID(fixtures.ContactHoldDemoID)).
+		OnlyX(ctx)
 	setHold(t, env, clock.Now().Add(time.Hour))
 
 	held := stepperAt(env, heldMod(env, clock, resolvingTo(fs)), clock.Now)
-	require.True(t, env.RunNextStep(t, held))
-	run := env.DB.AutomationRun.GetX(ctx, runIDs[0])
+	ran := env.RunNextStep(t, held)
+	require.True(t, ran)
+	run := env.DB.AutomationRun.GetX(ctx, enrolled.ID)
 	assert.Equal(t, automationrun.StatusActive, run.Status)
-	assert.Equal(t, env.StepIDAt(t, runIDs[0], 0), lo.FromPtr(run.CurrentStepID))
-	assert.Equal(t, []map[string]any{stepJob(t, env, runIDs[0], 0)}, queuedSteps(t, env), "the same step is queued again")
+	firstStep := env.StepIDAt(t, enrolled.ID, 0)
+	assert.Equal(t, firstStep, lo.FromPtr(run.CurrentStepID))
+	firstStepJob := stepJob(t, env, enrolled.ID, 0)
+	queued := queuedSteps(t, env)
+	assert.Equal(t, []map[string]any{firstStepJob}, queued, "the same step is queued again")
 	assert.Empty(t, fs.sent)
 
 	clock.Advance(2 * time.Hour)
 	env.RunQueuedSteps(t, held)
-	assert.Len(t, fs.sent, 1, "the step sends once the hold has lapsed")
+	sent := fs.recipients()
+	assert.Equal(t, []string{fixtures.ContactHoldDemoEmail}, sent, "the step sends once the hold has lapsed")
 }

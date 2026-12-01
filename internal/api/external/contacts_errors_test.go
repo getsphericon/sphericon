@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/go-faster/jx"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -40,9 +41,9 @@ func TestExternalContactsUpdatePersistsAttributesAndCustomFields(t *testing.T) {
 	assert.Equal(t, "pro", stored.CustomFields["plan"])
 	assert.EqualValues(t, 4, stored.CustomFields["seats"])
 	assert.Equal(t, fixtures.ContactAliceEmail, *stored.Email, "an absent email is left alone")
-	n, err := env.DB.CustomField.Query().Where(customfield.WorkspaceID(fixtures.AcmeID), customfield.Key("seats"), customfield.TypeEQ(customfield.TypeNumber)).Count(ctx)
-	require.NoError(t, err)
-	assert.Equal(t, 1, n, "the field is declared by use, typed")
+	field, err := env.DB.CustomField.Query().Where(customfield.WorkspaceID(fixtures.AcmeID), customfield.Key("seats")).Only(ctx)
+	require.NoError(t, err, "the field is declared by use")
+	assert.Equal(t, customfield.TypeNumber, field.Type, "the field is declared by use, typed")
 }
 
 // Isolated: the unique violation aborts this test's transaction.
@@ -89,15 +90,21 @@ func TestExternalContactsListRequiresReadScopeAndPaginates(t *testing.T) {
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 
 	c := env.ExternalScoped(t, apitokens.ScopeContactsRead)
+	contactIDs := func(items []externalapi.ContactResource) []externalapi.EntityId {
+		return lo.Map(items, func(it externalapi.ContactResource, _ int) externalapi.EntityId { return it.ID })
+	}
+	// Acme's Contacts are listed by id: Alice and Bob lead its 43 fixture Contacts.
 	p1, err := c.ContactsList(ctx, externalapi.ContactsListParams{PageSize: externalapi.NewOptInt32(1)})
 	require.NoError(t, err)
-	require.Len(t, p1.Items, 1)
-	assert.Greater(t, p1.TotalItems, int32(1))
+	require.Equal(t, int32(43), p1.TotalItems)
+	first := contactIDs(p1.Items)
+	require.Equal(t, []externalapi.EntityId{fixtures.ContactAliceID}, first)
 	assert.Equal(t, p1.TotalItems, p1.TotalPages, "one item per page")
 
 	p2, err := c.ContactsList(ctx, externalapi.ContactsListParams{PageSize: externalapi.NewOptInt32(1), Page: externalapi.NewOptInt32(2)})
 	require.NoError(t, err)
-	require.Len(t, p2.Items, 1)
+	second := contactIDs(p2.Items)
+	require.Equal(t, []externalapi.EntityId{fixtures.ContactBobID}, second)
 	assert.NotEqual(t, p1.Items[0].ID, p2.Items[0].ID)
 }
 
@@ -113,7 +120,8 @@ func TestExternalContactsBatchUpsertCarriesCustomFields(t *testing.T) {
 		}),
 	}}})
 	require.NoError(t, err)
-	require.Len(t, out.Results, 1)
+	indexes := lo.Map(out.Results, func(r externalapi.ContactBatchItemResult, _ int) int32 { return r.Index })
+	require.Equal(t, []int32{0}, indexes)
 	assert.Equal(t, externalapi.ContactBatchStatusCreated, out.Results[0].Status)
 	stored, err := env.DB.Contact.Get(ctx, int64(out.Results[0].ContactId.Value))
 	require.NoError(t, err)
@@ -134,7 +142,8 @@ func TestABatchItemFailureIsWordedForTheCaller(t *testing.T) {
 		},
 	})
 	require.NoError(t, err)
-	require.Len(t, out.Results, 2)
+	indexes := lo.Map(out.Results, func(r externalapi.ContactBatchItemResult, _ int) int32 { return r.Index })
+	require.Equal(t, []int32{0, 1}, indexes)
 
 	assert.Equal(t, contacts.ErrPhoneTaken.Message(), out.Results[0].Error.Or(""))
 	assert.Equal(t, contacts.ErrIdentityRequired.Message(), out.Results[1].Error.Or(""))
@@ -156,7 +165,8 @@ func TestABatchItemStorageFailureHidesTheCause(t *testing.T) {
 		Contacts: []externalapi.UpsertContactInput{{Email: externalapi.NewOptNilEmailAddress("batch.down@example.com")}},
 	})
 	require.NoError(t, err)
-	require.Len(t, out.Results, 1)
+	indexes := lo.Map(out.Results, func(r externalapi.ContactBatchItemResult, _ int) int32 { return r.Index })
+	require.Equal(t, []int32{0}, indexes)
 
 	assert.Equal(t, externalapi.ContactBatchStatusFailed, out.Results[0].Status)
 	assert.Equal(t, "internal error", out.Results[0].Error.Or(""))

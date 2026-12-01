@@ -31,9 +31,9 @@ func TestSiteAutomationVersionIsARootPathOfTypedStepsWithIDs(t *testing.T) {
 	require.NoError(t, err)
 
 	first := created.Draft.Value.Steps
-	require.Len(t, first.Steps, 2)
+	firstTypes := stepTypes(first.Steps)
+	require.Equal(t, []siteapi.AutomationStepSumType{siteapi.EmailStepAutomationStepSum, siteapi.WaitStepAutomationStepSum}, firstTypes)
 	assert.NotEmpty(t, first.ID, "the root path is given an id")
-	assert.Equal(t, siteapi.EmailStepAutomationStepSum, first.Steps[0].OneOf.Type)
 	assert.Equal(t, "Hi", first.Steps[0].OneOf.EmailStep.Subject)
 	assert.EqualValues(t, 60, first.Steps[1].OneOf.WaitStep.Seconds)
 	ids := siteStepIDs(first)
@@ -54,8 +54,11 @@ func TestSiteAutomationVersionIsARootPathOfTypedStepsWithIDs(t *testing.T) {
 
 	second := updated.Draft.Value.Steps
 	assert.Equal(t, first.ID, second.ID, "the path keeps its id")
+	secondTypes := stepTypes(second.Steps)
+	require.Equal(t, []siteapi.AutomationStepSumType{
+		siteapi.ApplyTagStepAutomationStepSum, siteapi.EmailStepAutomationStepSum, siteapi.WaitStepAutomationStepSum,
+	}, secondTypes)
 	got := siteStepIDs(second)
-	require.Len(t, got, 3)
 	assert.NotEmpty(t, got[0])
 	assert.NotContains(t, ids, got[0], "an added Step gets an id of its own")
 	assert.Equal(t, ids, got[1:], "each Step keeps the id it was saved with")

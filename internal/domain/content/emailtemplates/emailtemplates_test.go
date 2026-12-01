@@ -4,9 +4,11 @@ import (
 	"encoding/json"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
@@ -24,9 +26,16 @@ func TestListIsAscendingByIDAndPaged(t *testing.T) {
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 
+	all, err := m.List(ctx, s, pagination.Params{Page: 1, PageSize: 100}, "")
+	require.NoError(t, err)
+	templateID := func(tpl *ent.EmailTemplate, _ int) int64 { return tpl.ID }
+	allIDs := lo.Map(all.Items, templateID)
+	assert.IsIncreasing(t, allIDs)
+
 	p, err := m.List(ctx, s, pagination.Params{Page: 1, PageSize: 2}, "")
 	require.NoError(t, err)
-	require.Len(t, p.Items, 2)
+	ids := lo.Map(p.Items, templateID)
+	require.Equal(t, lo.Slice(allIDs, 0, 2), ids, "the first page is the first two by id")
 	assert.EqualValues(t, fixtures.TemplateWelcomeID, p.Items[0].ID)
 	assert.Less(t, p.Items[0].ID, p.Items[1].ID)
 	assert.GreaterOrEqual(t, p.TotalItems, 3)
@@ -66,10 +75,11 @@ func TestCreateRefusesABlankName(t *testing.T) {
 	m := testhelper.Module[*emailtemplates.Module](env)
 	ctx := t.Context()
 
-	before := env.DB.EmailTemplate.Query().CountX(ctx)
 	_, err := m.Create(ctx, env.DB.Scoped(fixtures.AcmeID), emailtemplates.CreateInput{Name: ""})
 	require.ErrorIs(t, err, validation.ErrNameBlank)
-	assert.Equal(t, before, env.DB.EmailTemplate.Query().CountX(ctx), "nothing persisted")
+	blank, err := env.DB.EmailTemplate.Query().Where(emailtemplate.Name("")).IDs(ctx)
+	require.NoError(t, err)
+	assert.Empty(t, blank, "nothing persisted")
 }
 
 func TestUpdateRefusesABlankNameAndLeavesTheRow(t *testing.T) {

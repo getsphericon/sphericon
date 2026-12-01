@@ -140,8 +140,9 @@ test('renames the workspace', async () => {
   // The General section's Save comes first; the Brand kit has its own.
   await screen.getByRole('button', { name: 'Save' }).first().click()
 
-  await expect.poll(() => puts.length).toBeGreaterThan(0)
-  expect(puts[0]).toContain('"name":"Acme Inc"')
+  await expect
+    .poll(() => puts.map((body) => JSON.parse(body)))
+    .toEqual([expect.objectContaining({ name: 'Acme Inc' })])
 })
 
 test('without workspace:update the name is read-only', async () => {
@@ -180,8 +181,9 @@ test('workspace:timezone sets the time zone', async () => {
   await screen.getByRole('option', { name: 'Europe/Berlin' }).click()
   await screen.getByRole('button', { name: 'Save' }).nth(1).click()
 
-  await expect.poll(() => bodies.length).toBe(1)
-  expect(bodies[0]).toContain('"timezone":"Europe/Berlin"')
+  await expect
+    .poll(() => bodies.map((body) => JSON.parse(body)))
+    .toEqual([expect.objectContaining({ timezone: 'Europe/Berlin' })])
 })
 
 test('without workspace:timezone the time zone is read-only', async () => {
@@ -243,8 +245,9 @@ test('workspace:delete deletes the workspace only after typing its name', async 
   await screen.getByLabelText(/^Type Acme to confirm/).fill('Acme')
   await confirm.click()
 
-  await expect.poll(() => posts.length).toBe(1)
-  expect(posts[0]).toContain('"name":"Acme"')
+  await expect
+    .poll(() => posts.map((body) => JSON.parse(body)))
+    .toEqual([expect.objectContaining({ name: 'Acme' })])
   await expect.poll(() => router.state.location.pathname).toBe('/')
 })
 
@@ -369,7 +372,10 @@ test('two sections of one Workspace save in turn, and only the one changed elsew
 
   await expect.poll(() => stored.timezone).toBe('Europe/Berlin')
   expect(refused).toEqual([])
-  expect(screen.getByRole('button', { name: 'Load the saved version' }).elements()).toHaveLength(0)
+  const loadTheSavedVersionButton = screen
+    .getByRole('button', { name: 'Load the saved version' })
+    .elements()
+  expect(loadTheSavedVersionButton).toEqual([])
 
   // Another window changes the time zone; the page reads the Workspace again when it is back.
   stored = { ...stored, timezone: 'Asia/Tokyo', revision: stored.revision + 1 }
@@ -378,7 +384,9 @@ test('two sections of one Workspace save in turn, and only the one changed elsew
   await expect
     .element(screen.getByRole('button', { name: 'Load the saved version' }))
     .toBeInTheDocument()
-  expect(screen.getByRole('button', { name: 'Load the saved version' }).elements()).toHaveLength(1)
+  await expect
+    .element(screen.getByRole('button', { name: 'Load the saved version' }))
+    .toBeInTheDocument()
   await screen.getByLabelText(/^Workspace name/).fill('Acme Two')
   await screen.getByRole('button', { name: 'Save' }).first().click()
   await expect.poll(() => stored.name).toBe('Acme Two')

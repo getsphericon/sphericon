@@ -310,11 +310,12 @@ test('a refusal of two nodes shows each its own error, on its node and in its pr
 
   // The first refused node is opened.
   await expect.element(panelOf(screen, 'Trigger').getByText(triggerError)).toBeVisible()
-  expect(screen.getByText(triggerError).elements()).toHaveLength(2)
-  expect(screen.getByText(waitError).elements()).toHaveLength(1)
+  await expect.element(nodeButton(screen, 'Trigger').getByText(triggerError)).toBeVisible()
+  const waitErrorMessage = screen.getByText(waitError)
+  await expect.element(waitErrorMessage).toBeInTheDocument()
   await expect.element(screen.getByText('The request is not valid.')).not.toBeInTheDocument()
 
   await nodeButton(screen, 'Wait until').click()
   await expect.element(panelOf(screen, 'Wait until').getByText(waitError)).toBeVisible()
-  expect(screen.getByText(waitError).elements()).toHaveLength(2)
+  await expect.element(nodeButton(screen, 'Wait until').getByText(waitError)).toBeVisible()
 })

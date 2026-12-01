@@ -2,6 +2,8 @@ package versioneddefinition_test
 
 import (
 	"context"
+	"maps"
+	"slices"
 	"testing"
 	"time"
 
@@ -328,7 +330,8 @@ func TestASecondEditRewritesTheDraftInPlace(t *testing.T) {
 
 			require.NoError(t, err)
 			assert.Equal(t, version{number: 2, mark: "drafts-second"}, got.draft)
-			assert.Equal(t, []int{1, 2}, k.versions(t, k.live), "one draft, rewritten in place")
+			versions := k.versions(t, k.live)
+			assert.Equal(t, []int{1, 2}, versions, "one draft, rewritten in place")
 		})
 	}
 }
@@ -349,7 +352,8 @@ func TestEditingANeverPublishedObjectRewritesItsDraft(t *testing.T) {
 			require.NoError(t, err)
 			assert.Equal(t, version{}, got.live, "nothing is live until it is published")
 			assert.Equal(t, version{number: 1, mark: "drafts-second"}, got.draft)
-			assert.Equal(t, []int{1}, k.versions(t, k.neverPublished))
+			versions := k.versions(t, k.neverPublished)
+			assert.Equal(t, []int{1}, versions)
 		})
 	}
 }
@@ -367,7 +371,8 @@ func TestAnUnchangedEditStoresNothing(t *testing.T) {
 			require.NoError(t, err)
 			assert.Equal(t, before.updatedAt, got.updatedAt)
 			assert.Equal(t, version{}, got.draft)
-			assert.Equal(t, []int{1}, k.versions(t, k.live))
+			versions := k.versions(t, k.live)
+			assert.Equal(t, []int{1}, versions)
 			named, err := k.rename(t.Context(), acme(env), k.live, before.name)
 			require.NoError(t, err)
 			assert.Equal(t, before.updatedAt, named.updatedAt)
@@ -394,7 +399,8 @@ func TestPublishMakesTheDraftLiveAndKeepsTheOldLiveVersion(t *testing.T) {
 			assert.Equal(t, version{}, got.draft, "the draft became live")
 			assert.True(t, got.active)
 			assert.Equal(t, edited.activatedAt, got.activatedAt, "republishing an active object keeps its activation time")
-			assert.Equal(t, []int{1, 2}, k.versions(t, k.live), "the old live version stays as history")
+			versions := k.versions(t, k.live)
+			assert.Equal(t, []int{1, 2}, versions, "the old live version stays as history")
 		})
 	}
 }
@@ -416,7 +422,8 @@ func TestPublishWithoutADraftReactivatesTheLiveVersion(t *testing.T) {
 			require.NoError(t, err)
 			assert.True(t, got.active)
 			assert.Equal(t, version{number: 1, mark: k.liveMark}, got.live)
-			assert.Equal(t, []int{1}, k.versions(t, k.live))
+			versions := k.versions(t, k.live)
+			assert.Equal(t, []int{1}, versions)
 			require.NotNil(t, got.activatedAt)
 			assert.False(t, got.activatedAt.Before(start), "the object acts from the moment it is published again")
 		})
@@ -442,7 +449,8 @@ func TestRevertDropsTheDraftAboveALiveVersionOnly(t *testing.T) {
 			require.ErrorIs(t, neverPublished, k.errNothingToRevert)
 			assert.Equal(t, version{}, got.draft)
 			assert.Equal(t, 1, got.live.number)
-			assert.Equal(t, []int{1}, k.versions(t, k.liveWithDraft), "the draft's version goes")
+			versions := k.versions(t, k.liveWithDraft)
+			assert.Equal(t, []int{1}, versions, "the draft's version goes")
 			require.ErrorIs(t, again, k.errNothingToRevert, "there is no draft any more")
 			after, err := k.get(ctx, acme(env), k.neverPublished)
 			require.NoError(t, err)
@@ -515,14 +523,14 @@ func TestTheMovesAreAudited(t *testing.T) {
 			entries := lo.Filter(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(e *events.AuditEntry, _ int) bool {
 				return e.TargetType == k.target && e.TargetID == testhelper.ID(k.live)
 			})
-			diffs := lo.Map(entries, func(e *events.AuditEntry, _ int) map[string]any { return e.Diff })
+			changed := lo.Map(entries, func(e *events.AuditEntry, _ int) []string { return slices.Sorted(maps.Keys(e.Diff)) })
 
-			require.Len(t, diffs, 4, "the draft made, published, made again and reverted")
-			assert.Contains(t, diffs[0], automation.FieldDraftVersionID)
-			assert.Contains(t, diffs[1], automation.FieldLiveVersionID)
-			assert.Contains(t, diffs[1], automation.FieldDraftVersionID)
-			assert.Contains(t, diffs[2], automation.FieldDraftVersionID)
-			assert.Contains(t, diffs[3], automation.FieldDraftVersionID)
+			require.Equal(t, [][]string{
+				{automation.FieldDraftVersionID},
+				{automation.FieldDraftVersionID, automation.FieldLiveVersionID},
+				{automation.FieldDraftVersionID},
+				{automation.FieldDraftVersionID},
+			}, changed, "the draft made, published, made again and reverted")
 		})
 	}
 }

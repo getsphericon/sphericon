@@ -3,6 +3,7 @@ package suspension_test
 import (
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -28,12 +29,16 @@ func TestSuspendAndUnsuspendAWorkspaceByItsID(t *testing.T) {
 	assert.Equal(t, workspace.SuspendedByKindStaff, *ws.SuspendedByKind)
 	assert.Equal(t, "op-42", *ws.SuspendedByID)
 	assert.Equal(t, "complaint rate", *ws.SuspensionReason)
-	require.Len(t, env.QueuedEnvelopes(t, events.NameWorkspaceSuspended), 1, "the owner is told")
+	suspended := testhelper.Queued[*events.WorkspaceSuspended](t, env, events.NameWorkspaceSuspended)
+	notified := lo.Map(suspended, func(e *events.WorkspaceSuspended, _ int) int64 { return e.WorkspaceID })
+	require.Equal(t, []int64{fixtures.KramericaID}, notified, "the owner is told")
 
 	changed, err = suspender.SuspendByPublicID(ctx, fixtures.KramericaPublicID, suspension.SuspendInput{By: suspension.CLI, Reason: "again"})
 	require.NoError(t, err)
 	assert.False(t, changed, "already suspended: nothing changes")
-	assert.Len(t, env.QueuedEnvelopes(t, events.NameWorkspaceSuspended), 1, "and the owner is not told twice")
+	suspended = testhelper.Queued[*events.WorkspaceSuspended](t, env, events.NameWorkspaceSuspended)
+	notified = lo.Map(suspended, func(e *events.WorkspaceSuspended, _ int) int64 { return e.WorkspaceID })
+	assert.Equal(t, []int64{fixtures.KramericaID}, notified, "and the owner is not told twice")
 	assert.Equal(t, "complaint rate", *env.DB.Workspace.GetX(ctx, fixtures.KramericaID).SuspensionReason)
 
 	changed, err = suspender.UnsuspendByPublicID(ctx, fixtures.KramericaPublicID, suspension.CLI)

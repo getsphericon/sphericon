@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -113,7 +114,8 @@ func TestExternalContactsEraseIsWorkspaceScoped(t *testing.T) {
 	still, err := env.DB.Contact.Query().Where(contact.ID(fixtures.ContactErasableID)).Exist(ctx)
 	require.NoError(t, err)
 	assert.True(t, still)
-	assert.Equal(t, fixtures.ContactErasableEmail, *eventByID(t, env, fixtures.EventErasableSentID).Email)
+	sent := eventByID(t, env, fixtures.EventErasableSentID)
+	assert.Equal(t, fixtures.ContactErasableEmail, *sent.Email)
 }
 
 // An erased person who reappears is a new Contact, and the surviving opt-out still binds
@@ -129,9 +131,9 @@ func TestExternalContactsEraseDoesNotBlockReappearance(t *testing.T) {
 	require.NoError(t, err)
 	assert.NotEqual(t, entityIDString(fixtures.ContactErasableID), created.ID)
 
-	n, err := env.DB.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(fixtures.ContactErasableEmail), unsubscribe.WorkspaceID(fixtures.InitechID)).Count(ctx)
+	optOuts, err := env.DB.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(fixtures.ContactErasableEmail), unsubscribe.WorkspaceID(fixtures.InitechID)).IDs(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, 1, n, "the opt-out outlives the gap")
+	assert.Equal(t, []int64{fixtures.UnsubscribeErasableID}, optOuts, "the opt-out outlives the gap")
 }
 
 // The contact.erased signal names the API token that asked for the Erasure.
@@ -141,7 +143,7 @@ func TestExternalContactsEraseRecordsTheTokenRequester(t *testing.T) {
 	eraseErasable(t, env)
 
 	msgs := env.QueuedMessages(t, systemevent.ContactErased)
-	require.Len(t, msgs, 1)
-	assert.Equal(t, "api_token", msgs[0].Data["requesterKind"])
+	requesterKinds := lo.Map(msgs, func(m testhelper.QueuedMessage, _ int) any { return m.Data["requesterKind"] })
+	require.Equal(t, []any{"api_token"}, requesterKinds)
 	assert.NotZero(t, msgs[0].Data["requesterId"])
 }

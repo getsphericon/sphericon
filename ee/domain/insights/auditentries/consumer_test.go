@@ -3,6 +3,7 @@ package auditentries_test
 import (
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -27,14 +28,21 @@ func recordEntry(t *testing.T, env *testhelper.TestEnv) {
 	}))
 }
 
-// entries counts Initech's stored Audit entries of the change recordEntry records.
-func entries(t *testing.T, env *testhelper.TestEnv) int {
+// entryKeys are the keys (the event ids) of Initech's stored Audit entries of the change
+// recordEntry records.
+func entryKeys(t *testing.T, env *testhelper.TestEnv) []string {
 	t.Helper()
-	n, err := env.DB.AuditEntry.Query().
+	keys, err := env.DB.AuditEntry.Query().
 		Where(auditentry.WorkspaceID(fixtures.InitechID), auditentry.Action("segment.update"), auditentry.TargetID("11")).
-		Count(t.Context())
+		Select(auditentry.FieldEntryKey).
+		Strings(t.Context())
 	require.NoError(t, err)
-	return n
+	return keys
+}
+
+// envelopeNames are the event names of the queued envelopes.
+func envelopeNames(queued []events.Envelope) []string {
+	return lo.Map(queued, func(e events.Envelope, _ int) string { return e.Name })
 }
 
 // An audited change inserts one audit job; working it stores the Audit entry once, also when
@@ -43,14 +51,15 @@ func TestAnAuditedChangeIsStoredOnceThroughItsJob(t *testing.T) {
 	env := testhelper.Setup(t)
 	recordEntry(t, env)
 	queued := env.EventJobs(t, eejobs.EntryEventArgs{}.Kind())
-	require.Len(t, queued, 1)
+	names := envelopeNames(queued)
+	require.Equal(t, []string{events.NameAuditEntry}, names)
 
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 	env.RetryJobs(t, testhelper.EditionJobs...)
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 
-	stored := entries(t, env)
-	assert.Equal(t, 1, stored)
+	stored := entryKeys(t, env)
+	assert.Equal(t, []string{queued[0].ID}, stored)
 }
 
 // Without the audit license the job is worked and stores nothing.
@@ -58,10 +67,11 @@ func TestAnUnlicensedInstanceStoresNoAuditEntry(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithoutLicense())
 	recordEntry(t, env)
 	queued := env.EventJobs(t, eejobs.EntryEventArgs{}.Kind())
-	require.Len(t, queued, 1, "the job is queued whatever the license")
+	names := envelopeNames(queued)
+	require.Equal(t, []string{events.NameAuditEntry}, names, "the job is queued whatever the license")
 
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 
-	stored := entries(t, env)
-	assert.Zero(t, stored)
+	stored := entryKeys(t, env)
+	assert.Empty(t, stored)
 }

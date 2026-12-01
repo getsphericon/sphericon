@@ -31,8 +31,10 @@ func TestExternalAutomationExitAndGoalEvents(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	assert.JSONEq(t, `[{"action":"account_closed"}]`, testhelper.JSONOfEach(t, created.Draft.Value.ExitEvents))
-	assert.JSONEq(t, `{"action":"`+systemevent.ContactTagged+`","filter":`+tagIsVip+`}`, testhelper.JSONOf(t, &created.Draft.Value.GoalEvent))
+	exits := testhelper.JSONOfEach(t, created.Draft.Value.ExitEvents)
+	assert.JSONEq(t, `[{"action":"account_closed"}]`, exits)
+	goal := testhelper.JSONOf(t, &created.Draft.Value.GoalEvent)
+	assert.JSONEq(t, `{"action":"`+systemevent.ContactTagged+`","filter":`+tagIsVip+`}`, goal)
 }
 
 // On a published Automation an edit of the exit and goal events writes the draft (ADR 0065): the
@@ -49,8 +51,12 @@ func TestExternalAutomationEndingsEditOfAPublishedAutomationWritesTheDraft(t *te
 	require.NoError(t, err)
 
 	live, draft := res.Live.Value, res.Draft.Value
-	assert.JSONEq(t, `[{"action":"account_closed"},{"action":"plan_downgraded"},{"action":"`+systemevent.EmailClicked+`"}]`, testhelper.JSONOfEach(t, live.ExitEvents))
-	assert.JSONEq(t, `{"action":"payment_succeeded"}`, testhelper.JSONOf(t, &live.GoalEvent))
-	assert.JSONEq(t, `[{"action":"card_removed"}]`, testhelper.JSONOfEach(t, draft.ExitEvents))
-	assert.JSONEq(t, `{"action":"invoice_paid"}`, testhelper.JSONOf(t, &draft.GoalEvent))
+	liveExits := testhelper.JSONOfEach(t, live.ExitEvents)
+	assert.JSONEq(t, `[{"action":"account_closed"},{"action":"plan_downgraded"},{"action":"`+systemevent.EmailClicked+`"}]`, liveExits)
+	liveGoal := testhelper.JSONOf(t, &live.GoalEvent)
+	assert.JSONEq(t, `{"action":"payment_succeeded"}`, liveGoal)
+	draftExits := testhelper.JSONOfEach(t, draft.ExitEvents)
+	assert.JSONEq(t, `[{"action":"card_removed"}]`, draftExits)
+	draftGoal := testhelper.JSONOf(t, &draft.GoalEvent)
+	assert.JSONEq(t, `{"action":"invoice_paid"}`, draftGoal)
 }

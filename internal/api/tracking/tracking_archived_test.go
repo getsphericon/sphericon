@@ -33,5 +33,6 @@ func TestTrackingKeepsRecordingForAnArchivedBroadcast(t *testing.T) {
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	opened := env.DB.OutboundMessage.GetX(ctx, fixtures.OutboundMessageTrackingSampleID).OpenedAt
 	assert.NotNil(t, opened)
-	assert.Equal(t, 1, figures(t, env, b.ID).Opened)
+	stats := figures(t, env, b.ID)
+	assert.Equal(t, 1, stats.Opened)
 }

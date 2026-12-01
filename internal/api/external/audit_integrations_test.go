@@ -35,11 +35,10 @@ func tokenActor(t *testing.T, env *testhelper.TestEnv) events.Actor {
 func assertTokenAudited(t *testing.T, env *testhelper.TestEnv, targetID externalapi.EntityId, targetName string, wantActions, sensitiveFields, secrets []string) {
 	t.Helper()
 	got := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	require.Len(t, got, len(wantActions))
+	actions := lo.Map(got, func(e *events.AuditEntry, _ int) string { return e.Action })
+	require.Equal(t, wantActions, actions)
 	actor := tokenActor(t, env)
-	actions := make([]string, 0, len(got))
 	for _, e := range got {
-		actions = append(actions, e.Action)
 		assert.Equal(t, actor, e.Actor)
 		assert.Equal(t, testhelper.ID(targetID), e.TargetID)
 		assert.Equal(t, targetName, e.TargetName)
@@ -54,7 +53,6 @@ func assertTokenAudited(t *testing.T, env *testhelper.TestEnv, targetID external
 			}
 		}
 	}
-	assert.Equal(t, wantActions, actions)
 }
 
 // Integration writes through /api are audited under the token, and the credentials never
@@ -118,8 +116,9 @@ func TestExternalSendingDomainWritesAreAuditedUnderTheToken(t *testing.T) {
 	domainEntries := lo.Filter(page.Items, func(item siteapi.AuditEntryResource, _ int) bool {
 		return strings.HasPrefix(string(item.Action), "sending_domain.")
 	})
+	domainActions := lo.Map(domainEntries, func(item siteapi.AuditEntryResource, _ int) string { return string(item.Action) })
+	assert.Equal(t, []string{"sending_domain.discard", "sending_domain.update", "sending_domain.create"}, domainActions, "newest first")
 	for _, item := range domainEntries {
 		assert.Equal(t, siteapi.AuditActorKindAPIToken, item.Actor.Kind)
 	}
-	assert.Len(t, domainEntries, 3)
 }

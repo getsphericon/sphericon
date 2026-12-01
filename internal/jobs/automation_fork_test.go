@@ -38,9 +38,12 @@ func TestAnEndInAForksPathCompletesTheEnrollmentBeforeTheStepsAfterTheFork(t *te
 	aliceRun := env.DB.AutomationRun.GetX(t.Context(), alice)
 	assert.Equal(t, automationrun.StatusCompleted, aliceRun.Status)
 	assert.Equal(t, end.ID, lo.FromPtr(aliceRun.CurrentStepID), "it ended on the End inside the path")
-	assert.NotNil(t, recordOf(t, env, alice, end.ID).LeftAt, "the End is left as it completes the Enrollment")
-	assert.NotContains(t, reachedSteps(t, env, alice), after.ID, "the Step after the fork does not run")
-	assert.NotNil(t, recordOf(t, env, bob, after.ID).LeftAt, "the path without an End goes on after the fork")
+	aliceEnd := recordOf(t, env, alice, end.ID)
+	assert.NotNil(t, aliceEnd.LeftAt, "the End is left as it completes the Enrollment")
+	aliceReached := reachedSteps(t, env, alice)
+	assert.NotContains(t, aliceReached, after.ID, "the Step after the fork does not run")
+	bobAfter := recordOf(t, env, bob, after.ID)
+	assert.NotNil(t, bobAfter.LeftAt, "the path without an End goes on after the fork")
 }
 
 // reachedSteps is the ids of the Steps the Enrollment reached, in order.
@@ -93,14 +96,17 @@ func TestABranchDeliveredAgainKeepsThePathTaken(t *testing.T) {
 	auto := publishedBranching(t, env, fixtures.AcmeID, branch)
 	alice := enrollIn(t, env, fixtures.AcmeID, auto.ID, fixtures.ContactAliceID)
 	stepper := stepperOf(env, resolvingTo(&fakeSender{}))
-	require.True(t, env.RunNextStep(t, stepper), "the Branch's job")
+	stepped := env.RunNextStep(t, stepper)
+	require.True(t, stepped, "the Branch's job")
 	before := placeOf(t, env, alice)
-	require.Equal(t, otherwise, tookPath(recordOf(t, env, alice, branch.ID)))
+	rec := recordOf(t, env, alice, branch.ID)
+	require.Equal(t, otherwise, tookPath(rec))
 	tagContact(t, env, fixtures.AcmeID, fixtures.ContactAliceID, "redelivered")
 
 	require.NoError(t, stepper.Step(t.Context(), env.DB.Scoped(fixtures.AcmeID), alice, branch.ID))
 
-	assert.Equal(t, before, placeOf(t, env, alice))
+	after := placeOf(t, env, alice)
+	assert.Equal(t, before, after)
 }
 
 // A Split's job delivered again for the same Enrollment draws nothing again (#1564, a retry never
@@ -116,11 +122,14 @@ func TestASplitDeliveredAgainKeepsThePathTaken(t *testing.T) {
 	enterSplitAt(t, env, fixtures.ContactAliceID, time.Now())
 	alice := onlyEnrollment(t, env, auto.ID, fixtures.ContactAliceID)
 	stepper := stepperOf(env, resolvingTo(&fakeSender{}))
-	require.True(t, env.RunNextStep(t, stepper), "the Split's job")
+	stepped := env.RunNextStep(t, stepper)
+	require.True(t, stepped, "the Split's job")
 	before := placeOf(t, env, alice)
-	require.Equal(t, variantPathID, tookPath(recordOf(t, env, alice, pinnedSplitID)))
+	rec := recordOf(t, env, alice, pinnedSplitID)
+	require.Equal(t, variantPathID, tookPath(rec))
 
 	require.NoError(t, stepper.Step(t.Context(), env.DB.Scoped(fixtures.AcmeID), alice, pinnedSplitID))
 
-	assert.Equal(t, before, placeOf(t, env, alice))
+	after := placeOf(t, env, alice)
+	assert.Equal(t, before, after)
 }

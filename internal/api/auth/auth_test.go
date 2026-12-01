@@ -89,16 +89,22 @@ func TestBearerAuthRejectsEveryUnusableToken(t *testing.T) {
 	revoked := env.ScopedBearer(t, apitokens.ScopeContactsRead)
 	parsed := credentials.APIToken.Parse(revoked)
 	require.NotNil(t, parsed)
-	n, err := env.DB.ApiToken.Update().Where(apitoken.Prefix(parsed.Prefix)).SetRevokedAt(time.Now()).Save(ctx)
+	revokedAt := time.Now()
+	require.NoError(t, env.DB.ApiToken.Update().Where(apitoken.Prefix(parsed.Prefix)).SetRevokedAt(revokedAt).Exec(ctx))
+	revokedToken, err := env.DB.ApiToken.Query().Where(apitoken.Prefix(parsed.Prefix)).Only(ctx)
 	require.NoError(t, err)
-	require.Equal(t, 1, n)
+	require.NotNil(t, revokedToken.RevokedAt)
+	require.WithinDuration(t, revokedAt, *revokedToken.RevokedAt, time.Millisecond)
 
 	expired := env.ScopedBearer(t, apitokens.ScopeContactsRead)
 	parsed = credentials.APIToken.Parse(expired)
 	require.NotNil(t, parsed)
-	n, err = env.DB.ApiToken.Update().Where(apitoken.Prefix(parsed.Prefix)).SetExpiresAt(time.Now().Add(-time.Minute)).Save(ctx)
+	expiresAt := time.Now().Add(-time.Minute)
+	require.NoError(t, env.DB.ApiToken.Update().Where(apitoken.Prefix(parsed.Prefix)).SetExpiresAt(expiresAt).Exec(ctx))
+	expiredToken, err := env.DB.ApiToken.Query().Where(apitoken.Prefix(parsed.Prefix)).Only(ctx)
 	require.NoError(t, err)
-	require.Equal(t, 1, n)
+	require.NotNil(t, expiredToken.ExpiresAt)
+	require.WithinDuration(t, expiresAt, *expiredToken.ExpiresAt, time.Millisecond)
 
 	for name, token := range map[string]string{
 		"empty":            "",

@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -16,8 +17,17 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/kernel/timezone"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
+
+// acmeLocation is the time zone of Acme, whose dates the report's series counts in.
+func acmeLocation(t *testing.T, env *testhelper.TestEnv) *time.Location {
+	t.Helper()
+	loc, err := timezone.Location(env.DB.Workspace.GetX(t.Context(), fixtures.AcmeID).Timezone)
+	require.NoError(t, err)
+	return loc
+}
 
 func automationReport(t *testing.T, c *externalapi.Client, params externalapi.AutomationsReportParams) *externalapi.AutomationReport {
 	t.Helper()
@@ -29,8 +39,12 @@ func automationReport(t *testing.T, c *externalapi.Client, params externalapi.Au
 // The results are read from the Enrollments (#753): one that ends today counts in the current
 // period under its outcome, and the period before does not move.
 func TestExternalAutomationReportCountsAnEnrollmentThatEndsTodayInThePeriod(t *testing.T) {
-	env := testhelper.Setup(t)
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	// The report runs on the instant the fixtures count from, so its days are known.
+	clock.Set(env.FixturesNow())
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead)
+	loc := acmeLocation(t, env)
 	params := externalapi.AutomationsReportParams{
 		ID:     entityIDString(fixtures.AutomationTagOnEngagementID),
 		Period: externalapi.NewOptAutomationsReportPeriod(externalapi.AutomationsReportPeriod14d),
@@ -38,25 +52,34 @@ func TestExternalAutomationReportCountsAnEnrollmentThatEndsTodayInThePeriod(t *t
 	before := automationReport(t, c, params)
 
 	// The Enrollment walks its two tag steps and completes.
-	require.NoError(t, testhelper.Module[*automations.StepExecution](env).Step(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationRunTagOnEngagementAliceID, env.StepIDAt(t, fixtures.AutomationRunTagOnEngagementAliceID, 0)))
-	env.RunQueuedSteps(t, testhelper.Module[*automations.StepExecution](env))
+	stepper := testhelper.Module[*automations.StepExecution](env)
+	firstStep := env.StepIDAt(t, fixtures.AutomationRunTagOnEngagementAliceID, 0)
+	err := stepper.Step(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationRunTagOnEngagementAliceID, firstStep)
+	require.NoError(t, err)
+	env.RunQueuedSteps(t, stepper)
 	after := automationReport(t, c, params)
 
 	assert.Equal(t, externalapi.AutomationReportPeriod14d, after.Results.Period)
-	assert.Len(t, after.Results.Series, 14)
+	dates := lo.Map(after.Results.Series, func(p externalapi.AutomationResultsPoint, _ int) string { return p.Date })
+	assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().In(loc), 14), dates)
 	assert.Equal(t, before.Results.Current.Completed+1, after.Results.Current.Completed)
 	assert.Equal(t, before.Results.Previous, after.Results.Previous)
 }
 
 func TestExternalAutomationReportReadsThirtyDaysByDefault(t *testing.T) {
-	env := testhelper.Setup(t)
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	// The report runs on the instant the fixtures count from, so its days are known.
+	clock.Set(env.FixturesNow())
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead)
+	loc := acmeLocation(t, env)
 
 	report := automationReport(t, c, externalapi.AutomationsReportParams{ID: entityIDString(fixtures.AutomationWelcomeSeriesID)})
 
 	assert.Equal(t, externalapi.FigureConfidenceLow, report.Opens.Confidence)
 	assert.Equal(t, externalapi.AutomationReportPeriod30d, report.Results.Period)
-	assert.Len(t, report.Results.Series, 30)
+	dates := lo.Map(report.Results.Series, func(p externalapi.AutomationResultsPoint, _ int) string { return p.Date })
+	assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().In(loc), 30), dates)
 }
 
 // The report shows the skipped entries of the period by reason (ADR 0127): Liam's `once` a day ago

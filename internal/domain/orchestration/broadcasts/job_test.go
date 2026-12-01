@@ -53,7 +53,8 @@ func TestAQueuedPlanOfADraftIsDoneWithNothingPlanned(t *testing.T) {
 	assert.Equal(t, broadcasts.Outcome{}, out, "draft: unscheduled after the job was queued")
 	assert.Empty(t, sched.sends)
 	assert.Equal(t, broadcast.StatusDraft, d.status(fixtures.BroadcastDraftID))
-	assert.Zero(t, d.recipientCount(fixtures.BroadcastDraftID))
+	planned := d.recipientIDs(fixtures.BroadcastDraftID)
+	assert.Empty(t, planned)
 }
 
 func TestAQueuedPlanPlansAScheduledBroadcast(t *testing.T) {
@@ -268,7 +269,8 @@ func TestALateLastAttemptAfterTheMailLeftKeepsTheRecipientSent(t *testing.T) {
 	assert.Equal(t, broadcasts.Outcome{}, out)
 	assert.False(t, d.pending(id))
 	assert.Equal(t, outboundmessage.StatusSent, d.messageOf(id).Status)
-	assert.Len(t, d.box.sent, 1)
+	sentTo := d.box.recipients()
+	assert.Equal(t, []string{fixtures.ContactAliceEmail}, sentTo)
 }
 
 // A recipient that is already decided keeps its outcome: a late attempt neither fails it nor

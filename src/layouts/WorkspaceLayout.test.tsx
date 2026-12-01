@@ -284,7 +284,7 @@ test('a withheld member is not offered to turn the requirement off', async () =>
   const { screen } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
 
   await expect.element(screen.getByText('Two-factor authentication required')).toBeInTheDocument()
-  expect(screen.getByRole('button', { name: 'Turn off the requirement' }).elements()).toHaveLength(
-    0,
-  )
+  await expect
+    .element(screen.getByRole('button', { name: 'Turn off the requirement' }))
+    .not.toBeInTheDocument()
 })

@@ -28,7 +28,8 @@ func FuzzNoWrittenCellStartsAFormula(f *testing.F) {
 
 		body, found := strings.CutPrefix(buf.String(), bom)
 		assert.True(t, found, "the file begins with a BOM")
-		assert.Falsef(t, strings.ContainsAny(firstCharacters(t, body), "=+-@\t\r"), "%q", body)
+		firsts := firstCharacters(t, body)
+		assert.Falsef(t, strings.ContainsAny(firsts, "=+-@\t\r"), "%q", body)
 	})
 }
 

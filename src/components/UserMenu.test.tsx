@@ -7,6 +7,7 @@ import {
   handleSiteWorkspacesListDeleted,
   handleSiteWorkspacesRestore,
 } from '../generated/site/msw.gen.ts'
+import { requestTarget } from '../test/recording.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { worker } from '../test/worker.ts'
 import { UserMenu } from './UserMenu.tsx'
@@ -17,10 +18,10 @@ beforeEach(() => {
 })
 
 test('logout calls the site logout operation and navigates to login', async () => {
-  let calls = 0
+  const requests: string[] = []
   worker.use(
-    handleSiteAuthLogout(() => {
-      calls += 1
+    handleSiteAuthLogout(({ request }) => {
+      requests.push(requestTarget(request))
       return new HttpResponse(null, { status: 204 })
     }),
   )
@@ -29,7 +30,7 @@ test('logout calls the site logout operation and navigates to login', async () =
   await screen.getByRole('button').click()
   await screen.getByText('Sign out').click()
 
-  await expect.poll(() => calls).toBe(1)
+  await expect.poll(() => requests).toEqual(['POST /site/auth/logout'])
   await expect.poll(() => router.state.location.pathname).toBe('/login')
 })
 

@@ -3,11 +3,13 @@ package users_test
 import (
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -21,8 +23,8 @@ func TestLinkingAProviderAccountMailsTheOwnerTheNotice(t *testing.T) {
 	require.NoError(t, err)
 	assert.True(t, link.Added)
 	sent := env.SystemMail.Messages()
-	require.Len(t, sent, 1)
-	assert.Equal(t, fixtures.MemberMaryEmail, sent[0].To)
+	recipients := lo.Map(sent, func(m messaging.EmailMessage, _ int) string { return m.To })
+	require.Equal(t, []string{fixtures.MemberMaryEmail}, recipients)
 	assert.Contains(t, sent[0].Subject, "sign-in provider was linked")
 	assert.Contains(t, sent[0].Text, "/signin-not-me?token=")
 }

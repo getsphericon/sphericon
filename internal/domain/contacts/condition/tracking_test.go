@@ -182,7 +182,9 @@ func TestATrackingConsentConditionRefusesWhatItCannotRead(t *testing.T) {
 	}
 
 	for _, def := range refusals {
-		require.Error(t, validate(t, env, def), def)
+		err := validate(t, env, def)
+		require.Error(t, err, def)
 	}
-	require.NoError(t, validate(t, env, `{"kind":"group","combinator":"and","entries":[{"kind":"engagementTracking","channel":"sms","test":{"kind":"text","operator":"neq","value":"granted"}}]}`))
+	err := validate(t, env, `{"kind":"group","combinator":"and","entries":[{"kind":"engagementTracking","channel":"sms","test":{"kind":"text","operator":"neq","value":"granted"}}]}`)
+	require.NoError(t, err)
 }

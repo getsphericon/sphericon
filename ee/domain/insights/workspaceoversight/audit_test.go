@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -23,6 +24,11 @@ func (h *harness) auditPage(t *testing.T, c *staffeeapi.Client, workspaceID stri
 	page, err := h.auditEntries(t, c, workspaceID, params)
 	require.NoError(t, err, "an audit page")
 	return page
+}
+
+// auditEntryIDs is the ids of a page of audit entries, in the page's order.
+func auditEntryIDs(items []staffeeapi.StaffAuditEntryResource) []staffeeapi.EntityId {
+	return lo.Map(items, func(e staffeeapi.StaffAuditEntryResource, _ int) staffeeapi.EntityId { return e.ID })
 }
 
 func TestTheWorkspaceAuditLogListsThatWorkspacesEntriesNewestFirst(t *testing.T) {
@@ -45,16 +51,16 @@ func TestTheWorkspaceAuditLogIsPaginatedByCursor(t *testing.T) {
 	c, _ := h.staffSession(t)
 
 	first := h.auditPage(t, c, fixtures.GlobexPublicID, staffeeapi.StaffWorkspaceAuditListParams{Limit: staffeeapi.NewOptInt32(2)})
-	require.Len(t, first.Items, 2)
+	firstIDs := auditEntryIDs(first.Items)
+	require.Equal(t, []staffeeapi.EntityId{6, 5}, firstIDs)
 	cursor, ok := first.NextCursor.Get()
 	require.True(t, ok)
 
 	second := h.auditPage(t, c, fixtures.GlobexPublicID, staffeeapi.StaffWorkspaceAuditListParams{
 		Limit: staffeeapi.NewOptInt32(2), Cursor: staffeeapi.NewOptString(cursor),
 	})
-	require.Len(t, second.Items, 2)
-	assert.Equal(t, staffeeapi.EntityId(4), second.Items[0].ID)
-	assert.Equal(t, staffeeapi.EntityId(3), second.Items[1].ID)
+	secondIDs := auditEntryIDs(second.Items)
+	assert.Equal(t, []staffeeapi.EntityId{4, 3}, secondIDs)
 }
 
 func TestAStaffMembersEntryShowsAsSphericonStaffWithoutTheStaffId(t *testing.T) {
@@ -63,9 +69,9 @@ func TestAStaffMembersEntryShowsAsSphericonStaffWithoutTheStaffId(t *testing.T) 
 
 	page := h.auditPage(t, c, fixtures.InitechPublicID, staffeeapi.StaffWorkspaceAuditListParams{})
 
-	require.Len(t, page.Items, 2)
+	ids := auditEntryIDs(page.Items)
+	require.Equal(t, []staffeeapi.EntityId{fixtures.InitechAuditUserTagID, fixtures.InitechAuditStaffSuspendID}, ids)
 	staff := page.Items[1]
-	assert.Equal(t, staffeeapi.EntityId(int64(fixtures.InitechAuditStaffSuspendID)), staff.ID)
 	assert.Equal(t, staffeeapi.StaffAuditActorKindStaff, staff.Actor.Kind)
 	assert.Equal(t, "Sphericon staff", staff.Actor.Name.Value)
 	assert.True(t, staff.Actor.ID.IsNull(), "no StaffMember id")
@@ -92,12 +98,15 @@ func TestTheWorkspaceAuditLogRequiresAnStaffSession(t *testing.T) {
 	userToken := h.env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
 	path := "/staff/workspaces/" + fixtures.AcmePublicID + "/audit-entries"
 
-	assert.Equal(t, http.StatusUnauthorized, get(t, h.env.Server, path).Code)
-	assert.Equal(t, http.StatusUnauthorized, get(t, h.env.Server, path, testhelper.RequestCookie("JWT", userToken)).Code)
+	anonymous := get(t, h.env.Server, path)
+	assert.Equal(t, http.StatusUnauthorized, anonymous.Code)
+	asUser := get(t, h.env.Server, path, testhelper.RequestCookie("JWT", userToken))
+	assert.Equal(t, http.StatusUnauthorized, asUser.Code)
 }
 
 func TestTheWorkspaceAuditLogAnswers404WithoutTheStaffLicense(t *testing.T) {
 	h := newHarness(t, testhelper.WithoutLicense())
 
-	assert.Equal(t, http.StatusNotFound, get(t, h.env.Server, "/staff/workspaces/"+fixtures.AcmePublicID+"/audit-entries").Code)
+	rec := get(t, h.env.Server, "/staff/workspaces/"+fixtures.AcmePublicID+"/audit-entries")
+	assert.Equal(t, http.StatusNotFound, rec.Code)
 }

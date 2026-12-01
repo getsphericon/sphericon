@@ -56,5 +56,6 @@ func TestAToolCallEndsWithItsRequest(t *testing.T) {
 
 	h.ServeHTTP(httptest.NewRecorder(), req)
 
-	assert.True(t, testhelper.Receive(t, api.ended, "the /api call ends"), "the /api call is cancelled with the request")
+	cancelled := testhelper.Receive(t, api.ended, "the /api call ends")
+	assert.True(t, cancelled, "the /api call is cancelled with the request")
 }

@@ -654,9 +654,13 @@ test("a Rule's Condition with a property's key cleared is refused, then saves on
     ])
 })
 
+// The Condition builder's caveat on a test of an open (ADR 0189).
+const WEAK_OPEN_WARNING =
+  'Email opens are a weak signal because mail apps can open messages automatically or block tracking images. Clicks are a stronger signal.'
+
 test.each([
-  ['email.opened', 1],
-  ['email.clicked', 0],
+  ['email.opened', [WEAK_OPEN_WARNING]],
+  ['email.clicked', []],
 ] as const)('saving a Rule that counts %s explains weak opens', async (action, warnings) => {
   const condition: RuleCondition = {
     ...EMPTY_CONDITION,
@@ -676,7 +680,7 @@ test.each([
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
   await screen.getByLabelText('Name', { exact: false }).fill('Engaged')
   const warning = screen.getByText(/clicks are a stronger signal/i)
-  await expect.poll(() => warning.elements()).toHaveLength(warnings)
+  await expect.poll(() => warning.elements().map((el) => el.textContent)).toEqual(warnings)
   await screen.getByRole('button', { name: 'Save' }).click()
   await expect.poll(() => bodies).toMatchObject([{ name: 'Engaged', condition }])
 })

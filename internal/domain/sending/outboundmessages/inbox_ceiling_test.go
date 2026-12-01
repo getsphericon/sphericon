@@ -5,9 +5,11 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/internal/domain/sending/capturedmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
@@ -60,8 +62,11 @@ func TestTestInboxDefersTheMessageAfterItsDailyCeilingAndSendsItLater(t *testing
 	s := env.DB.Scoped(fixtures.PinewoodID)
 	sendTo := func(key string) outboundmessages.Result { return sendToReader(t, env, m, key) }
 
+	accepted := make([]int64, 0, inbox.PerDay+1)
 	for i := range inbox.PerDay {
-		require.Equalf(t, outboundmessages.Sent, sendTo(fmt.Sprintf("bc:%d", i)).Outcome, "message %d", i+1)
+		res := sendTo(fmt.Sprintf("bc:%d", i))
+		require.Equalf(t, outboundmessages.Sent, res.Outcome, "message %d", i+1)
+		accepted = append(accepted, res.MessageID)
 	}
 
 	res := sendTo("bc:201")
@@ -70,9 +75,15 @@ func TestTestInboxDefersTheMessageAfterItsDailyCeilingAndSendsItLater(t *testing
 	assert.Zero(t, res.MessageID, "a Deferral leaves no Outbound message")
 
 	c.Advance(res.Wait)
-	assert.Equal(t, outboundmessages.Sent, sendTo("bc:201").Outcome, "sent later with the same key")
-	kept := s.CapturedMessage().Query().Where(capturedmessage.IntegrationID(fixtures.IntegrationPinewoodInboxID)).CountX(ctx)
-	assert.GreaterOrEqual(t, kept, inbox.PerDay, "every accepted message was captured")
+	later := sendTo("bc:201")
+	assert.Equal(t, outboundmessages.Sent, later.Outcome, "sent later with the same key")
+	accepted = append(accepted, later.MessageID)
+	kept := s.CapturedMessage().Query().
+		Where(capturedmessage.IntegrationID(fixtures.IntegrationPinewoodInboxID), capturedmessage.OutboundMessageIDIn(accepted...)).
+		AllX(ctx)
+	keptIDs := lo.Map(kept, func(c *ent.CapturedMessage, _ int) int64 { return *c.OutboundMessageID })
+	// The Workspace keeps its newest inbox.PerDay Captured messages: the 201st pushed the first out.
+	assert.ElementsMatch(t, accepted[1:], keptIDs, "every accepted message was captured")
 }
 
 // A lower limit the user sets on the Test inbox applies as for any Integration.

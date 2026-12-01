@@ -4,9 +4,11 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
@@ -35,8 +37,8 @@ func TestAnOlderUpdateOfTheSameBotChangesNothing(t *testing.T) {
 		event.ContactID(fixtures.ContactLiamID), event.Action(systemevent.ContactConsentSuperseded),
 	).AllX(t.Context())
 	assert.True(t, stopped, "update 100 came before the stop in 101")
-	require.Len(t, superseded, 1, "the start is in the history, as changing nothing")
-	assert.Equal(t, "start", superseded[0].Properties["observation"])
+	observations := lo.Map(superseded, func(row *ent.Event, _ int) any { return row.Properties["observation"] })
+	require.Equal(t, []any{"start"}, observations, "the start is in the history, as changing nothing")
 }
 
 // telegramUpdate is an update posted to one of Acme's two bots.

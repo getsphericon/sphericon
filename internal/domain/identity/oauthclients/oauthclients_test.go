@@ -151,9 +151,9 @@ func TestDecideAdmitsTheUserToTheWorkspaceFirst(t *testing.T) {
 	require.ErrorIs(t, notMember, workspaces.ErrNotFound)
 	require.ErrorIs(t, none, workspaces.ErrNotFound)
 	require.ErrorIs(t, pending, users.ErrAcceptancePending)
-	minted, err := env.DB.OAuthCode.Query().Where(oauthcode.CodeChallenge(approval.CodeChallenge)).Count(t.Context())
+	minted, err := env.DB.OAuthCode.Query().Where(oauthcode.CodeChallenge(approval.CodeChallenge)).IDs(t.Context())
 	require.NoError(t, err)
-	assert.Zero(t, minted)
+	assert.Empty(t, minted)
 }
 
 // A code is spent only by the request it was issued for: a refused claim (another client, another

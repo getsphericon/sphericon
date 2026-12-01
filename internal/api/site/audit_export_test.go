@@ -5,12 +5,16 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"strconv"
 	"strings"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/auditentry"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -39,12 +43,28 @@ func auditCSV(t *testing.T, res *siteapi.SiteAuditExportOKHeaders) [][]string {
 	return rows
 }
 
+// exportedIDs are the ids of an export's entries, the rows below its header, in their order.
+func exportedIDs(t *testing.T, rows [][]string) []int64 {
+	t.Helper()
+	return lo.Map(lo.Drop(rows, 1), func(row []string, _ int) int64 {
+		id, err := strconv.ParseInt(row[0], 10, 64)
+		require.NoError(t, err)
+		return id
+	})
+}
+
 func TestAuditExportIsTheWholeLogAsCSV(t *testing.T) {
 	env := testhelper.Setup(t)
 	promoteMary(t, env)
 
-	rows := auditCSV(t, auditExport(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmePublicID))
-	require.Len(t, rows, 3, "header, the new entry, the fixture entry")
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	listed := auditPage(t, owner, fixtures.AcmePublicID)
+	listedIDs := auditEntryIDs(listed.Items)
+	require.Equal(t, []string{string(siteapi.AuditActionMembershipUpdate), fixtures.AcmeAuditEntryAction}, actions(listed.Items),
+		"the new entry and the fixture entry")
+	rows := auditCSV(t, auditExport(t, owner, fixtures.AcmePublicID))
+	ids := exportedIDs(t, rows)
+	require.Equal(t, listedIDs, ids, "header, the new entry, the fixture entry")
 	header := rows[0]
 	assert.Equal(t, []string{
 		"id", "occurred_at", "actor_kind", "actor_id", "actor_name",
@@ -71,12 +91,16 @@ func TestAuditExportIsTheWholeLogAsCSV(t *testing.T) {
 
 func TestAuditExportSpansPagesAndNeverLeaksAnotherTenant(t *testing.T) {
 	env := testhelper.Setup(t)
-	logged, err := env.DB.Scoped(fixtures.HooliID).AuditEntry().Query().Count(t.Context())
+	// The export lists the newest entry first, as the log does.
+	logged, err := env.DB.Scoped(fixtures.HooliID).AuditEntry().Query().Order(ent.Desc(auditentry.FieldID)).IDs(t.Context())
 	require.NoError(t, err)
-	require.Greater(t, logged, 500, "the fixture log is longer than one export page")
+	secondPage, err := lo.Nth(logged, 500)
+	require.NoError(t, err, "the fixture log is longer than one export page")
 
 	rows := auditCSV(t, auditExport(t, env.SiteActor(t, fixtures.OwnerSallyEmail), fixtures.HooliPublicID))
-	assert.Len(t, rows, 1+logged, "the header and every entry of the Workspace, none of another tenant's")
+	ids := exportedIDs(t, rows)
+	assert.Contains(t, ids, secondPage, "the first entry of the second page is exported")
+	assert.Equal(t, logged, ids, "the header and every entry of the Workspace, none of another tenant's")
 }
 
 func TestAuditExportNeutralisesSpreadsheetFormulas(t *testing.T) {
@@ -85,7 +109,8 @@ func TestAuditExportNeutralisesSpreadsheetFormulas(t *testing.T) {
 
 	rows := auditCSV(t, mustExport(ctx, t, env.SiteActor(t, fixtures.OwnerJaneEmail), siteapi.SiteAuditExportParams{
 		WorkspaceId: fixtures.GlobexPublicID, Action: siteapi.NewOptAuditAction(siteapi.AuditActionTagCreate)}))
-	require.Len(t, rows, 2)
+	ids := exportedIDs(t, rows)
+	require.Equal(t, []int64{fixtures.GlobexAuditFormulaEntryID}, ids)
 	for _, cell := range rows[1] {
 		assert.False(t, strings.ContainsAny(cell[:min(1, len(cell))], "=+-@\t\r"), "cell %q starts a formula", cell)
 	}
@@ -125,7 +150,8 @@ func TestAuditExportIsItselfAudited(t *testing.T) {
 	auditCSV(t, mustExport(ctx, t, owner, siteapi.SiteAuditExportParams{WorkspaceId: fixtures.AcmePublicID, Action: siteapi.NewOptAuditAction(siteapi.AuditActionMembershipUpdate)}))
 
 	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID, events.ActionAuditLogExport)
-	require.Len(t, got, 1)
+	actors := lo.Map(got, func(e siteapi.AuditEntryResource, _ int) string { return e.Actor.ID.Value })
+	require.Equal(t, []string{testhelper.ID(fixtures.OwnerJohnID)}, actors, "one entry, recorded for the caller")
 	assert.Equal(t, siteapi.AuditActorKindUser, got[0].Actor.Kind)
 	assert.Equal(t, "John", got[0].Actor.Name.Value)
 	assert.Equal(t, "audit_log", got[0].Target.Type)

@@ -130,7 +130,8 @@ test('a link to an Integration opens the form that saves its credentials', async
   await expect
     .poll(() => router.state.location.pathname)
     .toBe('/workspaces/TestWs01/settings/channels/telegram')
-  expect(router.history.length).toBe(1)
+  const canReturnToPreviousPage = router.history.canGoBack()
+  expect(canReturnToPreviousPage).toBe(false)
 })
 
 test('credentials require permission to manage integrations', async () => {

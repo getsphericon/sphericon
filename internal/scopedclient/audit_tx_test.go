@@ -111,8 +111,8 @@ func TestAnAuditedWriteRunsInTheTransactionItsOpenerOpens(t *testing.T) {
 				assert.JSONEq(t, row, now, "a rolled-back %s leaves the row as it was", name)
 			}
 			onRow := actions(e, testhelper.ID(id))
-			require.Len(t, onRow, 1, "a rolled-back update or delete leaves no entry")
-			assert.True(t, strings.HasSuffix(onRow[0], ".create"), onRow[0])
+			verbs := lo.Map(onRow, func(action string, _ int) string { return action[strings.LastIndex(action, ".")+1:] })
+			require.Equal(t, []string{"create"}, verbs, "a rolled-back update or delete leaves no entry")
 		})
 	}
 }

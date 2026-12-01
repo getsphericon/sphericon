@@ -195,14 +195,16 @@ func TestEditingTheDraftChangesNothingAVisitorSeesUntilItIsPublished(t *testing.
 	assert.EqualValues(t, fixtures.ServiceTermsCurrentLabel, edited.CurrentVersion.Value.Label)
 	unchanged := h.readDocument(t, fixtures.ServiceTermsKey)
 	assert.Equal(t, before, unchanged)
-	assert.EqualValues(t, fixtures.ServiceTermsCurrentLabel, h.visibleItems(t)[0].Version)
+	visibleBefore := h.visibleItems(t)
+	assert.EqualValues(t, fixtures.ServiceTermsCurrentLabel, visibleBefore[0].Version)
 
 	published(t, c, fixtures.ServiceTermsID, "2026-03")
 
 	after := h.readDocument(t, fixtures.ServiceTermsKey)
 	assert.EqualValues(t, "third text", after.Markdown)
 	assert.EqualValues(t, "2026-03", after.Version)
-	assert.EqualValues(t, "2026-03", h.visibleItems(t)[0].Version)
+	visibleAfter := h.visibleItems(t)
+	assert.EqualValues(t, "2026-03", visibleAfter[0].Version)
 }
 
 func TestAPublishedVersionCannotBeRepublishedUnderItsLabel(t *testing.T) {
@@ -214,7 +216,8 @@ func TestAPublishedVersionCannotBeRepublishedUnderItsLabel(t *testing.T) {
 
 	_, err := publish(t, c, fixtures.ServiceTermsID, fixtures.ServiceTermsCurrentLabel)
 
-	assert.Equal(t, []string{"label"}, conflictFields(t, err))
+	conflicting := conflictFields(t, err)
+	assert.Equal(t, []string{"label"}, conflicting)
 	after := h.readDocument(t, fixtures.ServiceTermsKey)
 	assert.Equal(t, before, after, "the published version is unchanged")
 }
@@ -241,7 +244,8 @@ func TestPublishingAnItemWithoutADraftIsRefused(t *testing.T) {
 	_, err := publish(t, c, fixtures.ServiceTermsID, "2026-03")
 
 	unprocessable(t, err)
-	assert.EqualValues(t, fixtures.ServiceTermsCurrentLabel, h.visibleItems(t)[0].Version, "no version is published")
+	visible := h.visibleItems(t)
+	assert.EqualValues(t, fixtures.ServiceTermsCurrentLabel, visible[0].Version, "no version is published")
 }
 
 func TestATakenKeyIsRefused(t *testing.T) {
@@ -250,7 +254,8 @@ func TestATakenKeyIsRefused(t *testing.T) {
 
 	_, err := c.StaffSignupItemsCreate(t.Context(), &staffapi.StaffSignupItemInput{Key: fixtures.ServiceTermsKey, Title: "Other terms", Kind: staffapi.SignupItemKindNotice})
 
-	assert.Equal(t, []string{"key"}, conflictFields(t, err))
+	conflicting := conflictFields(t, err)
+	assert.Equal(t, []string{"key"}, conflicting)
 }
 
 func TestAMailingsConsentIsOnlyAnOptionalConsent(t *testing.T) {
@@ -261,8 +266,10 @@ func TestAMailingsConsentIsOnlyAnOptionalConsent(t *testing.T) {
 	_, required := c.StaffSignupItemsCreate(t.Context(), &staffapi.StaffSignupItemInput{Key: "terms", Title: "Terms", Kind: staffapi.SignupItemKindRequiredAcceptance, MailingsConsent: staffapi.NewOptBool(true)})
 	_, marked := tryUpdate(t, c, fixtures.DataNoticeID, staffapi.StaffSignupItemUpdate{MailingsConsent: staffapi.NewOptBool(true)})
 
-	assert.Equal(t, []string{"mailingsConsent"}, refusedFields(t, required))
-	assert.Equal(t, []string{"mailingsConsent"}, refusedFields(t, marked))
+	refusedCreate := refusedFields(t, required)
+	assert.Equal(t, []string{"mailingsConsent"}, refusedCreate)
+	refusedUpdate := refusedFields(t, marked)
+	assert.Equal(t, []string{"mailingsConsent"}, refusedUpdate)
 }
 
 func TestASecondMailingsConsentIsRefused(t *testing.T) {
@@ -274,8 +281,10 @@ func TestASecondMailingsConsentIsRefused(t *testing.T) {
 	_, added := c.StaffSignupItemsCreate(t.Context(), &staffapi.StaffSignupItemInput{Key: "events", Title: "Events", Kind: staffapi.SignupItemKindOptionalConsent, MailingsConsent: staffapi.NewOptBool(true)})
 	_, marked := tryUpdate(t, c, fixtures.PartnerOffersID, staffapi.StaffSignupItemUpdate{MailingsConsent: staffapi.NewOptBool(true)})
 
-	assert.Equal(t, []string{"mailingsConsent"}, conflictFields(t, added))
-	assert.Equal(t, []string{"mailingsConsent"}, conflictFields(t, marked))
+	conflictingCreate := conflictFields(t, added)
+	assert.Equal(t, []string{"mailingsConsent"}, conflictingCreate)
+	conflictingUpdate := conflictFields(t, marked)
+	assert.Equal(t, []string{"mailingsConsent"}, conflictingUpdate)
 	news := getItem(t, c, fixtures.OperatorNewsID)
 	assert.True(t, news.MailingsConsent, "the first item keeps the mark")
 }

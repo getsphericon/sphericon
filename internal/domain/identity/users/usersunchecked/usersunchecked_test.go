@@ -3,6 +3,7 @@ package usersunchecked_test
 import (
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -72,6 +73,7 @@ func TestApplyingTheDeletionOfAProofThatStillFitsRemovesTheUser(t *testing.T) {
 	_, err = env.DB.User.Get(ctx, fixtures.PasskeyOnlyPegID)
 	notFound := ent.IsNotFound(err)
 	assert.True(t, notFound, "the User is deleted")
-	published := env.QueuedEnvelopes(t, events.NameUserDeleted)
-	assert.Len(t, published, 1)
+	published := testhelper.Queued[*events.UserDeleted](t, env, events.NameUserDeleted)
+	deletedIDs := lo.Map(published, func(e *events.UserDeleted, _ int) int64 { return e.UserID })
+	assert.Equal(t, []int64{fixtures.PasskeyOnlyPegID}, deletedIDs)
 }

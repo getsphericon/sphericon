@@ -169,7 +169,8 @@ func TestExternalSendingDomainsDelete(t *testing.T) {
 
 	err := c.SendingDomainsDelete(ctx, externalapi.SendingDomainsDeleteParams{ID: id})
 	require.NoError(t, err)
-	assert.NotContains(t, listedSendingDomainIDs(t, c), id)
+	listed := listedSendingDomainIDs(t, c)
+	assert.NotContains(t, listed, id)
 
 	deleted, err := c.SendingDomainsGet(ctx, externalapi.SendingDomainsGetParams{ID: id})
 	require.NoError(t, err)
@@ -223,7 +224,7 @@ func TestExternalSendingDomainsStayInTheirWorkspace(t *testing.T) {
 	err = c.SendingDomainsDelete(ctx, externalapi.SendingDomainsDeleteParams{ID: foreign})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
-	n, err := env.DB.Scoped(fixtures.GlobexID).SendingDomain().Query().Count(ctx)
+	kept, err := env.DB.Scoped(fixtures.GlobexID).SendingDomain().Query().IDs(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, 1, n, "the foreign row survives")
+	assert.Equal(t, []int64{fixtures.SendingDomainGlobexID}, kept, "the foreign row survives")
 }

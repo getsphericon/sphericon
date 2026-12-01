@@ -59,10 +59,12 @@ func TestTheReportCountsEachWaitForEventPathsEnrollmentsAndGoals(t *testing.T) {
 	w.timeout(t, firstIdle)
 	w.timeout(t, secondIdle)
 	paths := w.waitPaths(t)
+	arrivedPath := w.pathOf(t, w.arrived)
+	timedOutPath := w.pathOf(t, w.timedOut)
 
 	assert.Equal(t, []automations.PathFigures{
-		{StepID: w.wait, PathID: w.pathOf(t, w.arrived), Enrollments: 3, GoalReached: 1},
-		{StepID: w.wait, PathID: w.pathOf(t, w.timedOut), Enrollments: 2},
+		{StepID: w.wait, PathID: arrivedPath, Enrollments: 3, GoalReached: 1},
+		{StepID: w.wait, PathID: timedOutPath, Enrollments: 2},
 	}, paths)
 }
 
@@ -100,8 +102,10 @@ func TestAWaitForEventPathKeepsItsFiguresWhenALaterVersionMovesTheStep(t *testin
 
 	assert.NotEqual(t, w.wait, minute, "version 2 holds a Step before the Wait for event")
 	assert.Equal(t, w.wait, reached, "version 2 reaches the moved Wait for event after its minute")
-	assert.Equal(t, 1, versionOfRun(t, w.env, firstRun))
-	assert.Equal(t, 2, versionOfRun(t, w.env, secondRun))
+	firstVersion := versionOfRun(t, w.env, firstRun)
+	assert.Equal(t, 1, firstVersion)
+	secondVersion := versionOfRun(t, w.env, secondRun)
+	assert.Equal(t, 2, secondVersion)
 	assert.Equal(t, []automations.PathFigures{
 		{StepID: w.wait, PathID: arrivedPath, Enrollments: 2, GoalReached: 1},
 	}, paths)
