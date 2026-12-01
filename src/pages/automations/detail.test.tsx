@@ -591,7 +591,8 @@ const MONTH: AutomationResults = {
       amount: 2400,
       trackedMessages: 6,
       value: 400,
-      creditClosesAt: '2026-02-20T10:00:00Z',
+      // The previous period ended less than the Attribution window ago.
+      creditClosesAt: '2999-02-20T10:00:00Z',
     },
   },
   series: [],
@@ -631,10 +632,9 @@ test('shows what the enrollments did in the period against the period before', a
     .element(screen.getByText('Revenue per recipient by messages sent in the period'))
     .toBeInTheDocument()
   await expect.element(screen.getByText('$5.00', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText(/Still accruing until .*2999/)).toBeInTheDocument()
-  await expect
-    .element(screen.getByText('Previous 30 days: $4.00', { exact: true }))
-    .toBeInTheDocument()
+  await expect.element(screen.getByText('$4.00', { exact: true })).toBeInTheDocument()
+  // Both periods are still accruing: the current one and the one before, under it.
+  expect(screen.getByText(/^Still accruing until .*2999$/).elements()).toHaveLength(2)
   await expect.element(screen.getByText('Contacts', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Previous 30 days: 2 (+100%)')).toBeInTheDocument()
   await expect.element(screen.getByText('Skipped: a cycle')).toBeInTheDocument()
