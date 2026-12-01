@@ -3979,9 +3979,13 @@ func (s *AutomationPeriodResults) encodeFields(e *jx.Encoder) {
 		e.FieldStart("revenue")
 		s.Revenue.Encode(e)
 	}
+	{
+		e.FieldStart("revenuePerRecipient")
+		s.RevenuePerRecipient.Encode(e)
+	}
 }
 
-var jsonFieldsNameOfAutomationPeriodResults = [11]string{
+var jsonFieldsNameOfAutomationPeriodResults = [12]string{
 	0:  "entered",
 	1:  "completed",
 	2:  "goalReached",
@@ -3993,6 +3997,7 @@ var jsonFieldsNameOfAutomationPeriodResults = [11]string{
 	8:  "skipped",
 	9:  "averageDurationSeconds",
 	10: "revenue",
+	11: "revenuePerRecipient",
 }
 
 // Decode decodes AutomationPeriodResults from json.
@@ -4130,6 +4135,16 @@ func (s *AutomationPeriodResults) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"revenue\"")
 			}
+		case "revenuePerRecipient":
+			requiredBitSet[1] |= 1 << 3
+			if err := func() error {
+				if err := s.RevenuePerRecipient.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"revenuePerRecipient\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -4141,7 +4156,7 @@ func (s *AutomationPeriodResults) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b00000111,
+		0b00001111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

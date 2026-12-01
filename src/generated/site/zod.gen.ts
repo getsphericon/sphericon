@@ -1528,36 +1528,6 @@ export const zMessageRevenue = z.object({
 });
 
 /**
- * One period of an automation's results. Each count is what happened in the period: an
- * enrollment counts as entered on the Report day it began and under its outcome on the Report day
- * it ended, whenever it began, so an enrollment still running counts as entered only.
- */
-export const zAutomationPeriodResults = z.object({
-  entered: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  completed: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  goalReached: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  exited: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  failed: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  from: z.string(),
-  to: z.string(),
-  contacts: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  skipped: zAutomationSkippedCounts,
-  averageDurationSeconds: z.string().regex(/^[0-9]+$/).nullable(),
-  revenue: zMessageRevenue
-});
-
-/**
- * An automation's results over a period of Report days, read from its enrollments, with the
- * period just before it to compare with
- */
-export const zAutomationResults = z.object({
-  period: zAutomationReportPeriod,
-  current: zAutomationPeriodResults,
-  previous: zAutomationPeriodResults,
-  series: z.array(zAutomationResultsPoint)
-});
-
-/**
  * What sends the message a message's System event is about
  */
 export const zMessageSender = z.enum(['broadcast', 'automation']);
@@ -4816,6 +4786,37 @@ export const zRevenuePerRecipient = z.object({
   trackedMessages: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   value: z.number().nullable(),
   creditClosesAt: zTimestamp.nullable()
+});
+
+/**
+ * One period of an automation's results. Each count is what happened in the period: an
+ * enrollment counts as entered on the Report day it began and under its outcome on the Report day
+ * it ended, whenever it began, so an enrollment still running counts as entered only.
+ */
+export const zAutomationPeriodResults = z.object({
+  entered: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  completed: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  goalReached: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  exited: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  failed: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  from: z.string(),
+  to: z.string(),
+  contacts: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  skipped: zAutomationSkippedCounts,
+  averageDurationSeconds: z.string().regex(/^[0-9]+$/).nullable(),
+  revenue: zMessageRevenue,
+  revenuePerRecipient: zRevenuePerRecipient
+});
+
+/**
+ * An automation's results over a period of Report days, read from its enrollments, with the
+ * period just before it to compare with
+ */
+export const zAutomationResults = z.object({
+  period: zAutomationReportPeriod,
+  current: zAutomationPeriodResults,
+  previous: zAutomationPeriodResults,
+  series: z.array(zAutomationResultsPoint)
 });
 
 /**

@@ -67,6 +67,16 @@ func trackedOf(ctx context.Context, s *ent.Scoped, ids []int64) (trackedSends, e
 	return ts, nil
 }
 
+// liveTrackedOf is the given Automations' live tracked messages: sent, tracked and not withdrawn
+// since (outboundmessages.TrackedMessages).
+func liveTrackedOf(ids ...int64) []predicate.OutboundMessage {
+	return []predicate.OutboundMessage{
+		outboundmessage.AutomationIDIn(ids...),
+		outboundmessage.StatusEQ(outboundmessage.StatusSent),
+		outboundmessages.TrackedMessages(),
+	}
+}
+
 // liveTracked counts the given Automations' live tracked messages, those of them that match where
 // (a window of sends) when it is given, and when the last of them was sent.
 func liveTracked(ctx context.Context, s *ent.Scoped, ids []int64, where ...predicate.OutboundMessage) (trackedSends, error) {
@@ -78,11 +88,7 @@ func liveTracked(ctx context.Context, s *ent.Scoped, ids []int64, where ...predi
 		SentAt       *time.Time        `json:"sent_at"`
 	}
 	err := s.OutboundMessage().Query().
-		Where(
-			outboundmessage.AutomationIDIn(ids...),
-			outboundmessage.StatusEQ(outboundmessage.StatusSent),
-			outboundmessages.TrackedMessages(),
-		).
+		Where(liveTrackedOf(ids...)...).
 		Where(where...).
 		GroupBy(outboundmessage.FieldAutomationID, outboundmessage.FieldAutomationVersionID, outboundmessage.FieldAutomationStepID).
 		Aggregate(ent.Count(), ent.As(ent.Max(outboundmessage.FieldSentAt), "sent_at")).

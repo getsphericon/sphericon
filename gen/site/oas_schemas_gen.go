@@ -2706,6 +2706,11 @@ type AutomationPeriodResults struct {
 	// The orders credited to the automation that were completed in the period, and the net change of its
 	// revenue in the period: every Movement of a credited Order counts on its own day (ADR 0064).
 	Revenue MessageRevenue `json:"revenue"`
+	// The period's send cohort (ADR 0191): the revenue credited to clicks of the automation's messages
+	// sent in the period, whenever its Movements are dated, refunds included, over the tracked messages
+	// sent in it; untracked messages excluded, not revenue per Contact. It differs from `revenue`, which
+	// is dated by Movements. Both sides read the messages message retention still keeps.
+	RevenuePerRecipient RevenuePerRecipient `json:"revenuePerRecipient"`
 }
 
 // GetEntered returns the value of Entered.
@@ -2763,6 +2768,11 @@ func (s *AutomationPeriodResults) GetRevenue() MessageRevenue {
 	return s.Revenue
 }
 
+// GetRevenuePerRecipient returns the value of RevenuePerRecipient.
+func (s *AutomationPeriodResults) GetRevenuePerRecipient() RevenuePerRecipient {
+	return s.RevenuePerRecipient
+}
+
 // SetEntered sets the value of Entered.
 func (s *AutomationPeriodResults) SetEntered(val int32) {
 	s.Entered = val
@@ -2816,6 +2826,11 @@ func (s *AutomationPeriodResults) SetAverageDurationSeconds(val NilInt64) {
 // SetRevenue sets the value of Revenue.
 func (s *AutomationPeriodResults) SetRevenue(val MessageRevenue) {
 	s.Revenue = val
+}
+
+// SetRevenuePerRecipient sets the value of RevenuePerRecipient.
+func (s *AutomationPeriodResults) SetRevenuePerRecipient(val RevenuePerRecipient) {
+	s.RevenuePerRecipient = val
 }
 
 // An automation's engagement figures over its whole history and its results over a period.

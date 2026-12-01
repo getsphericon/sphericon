@@ -6,7 +6,6 @@ import (
 	"net/http/httptest"
 	"regexp"
 	"testing"
-	"time"
 
 	"github.com/go-faster/jx"
 	"github.com/samber/lo"
@@ -70,7 +69,7 @@ func (env *TestEnv) unfencedSteps() *automations.StepExecution {
 	unfenced := func(ctx context.Context, _ *ent.Scoped, _ int64, effect func(context.Context) error) error {
 		return effect(ctx)
 	}
-	return automations.NewStepExecution(env.Bus, env.OutboundModule(), Module[*contacts.Module](env), unfenced, env.Cipher, nil, time.Now)
+	return automations.NewStepExecution(env.Bus, env.OutboundModule(), Module[*contacts.Module](env), unfenced, env.Cipher, nil, env.now)
 }
 
 // shopEvent sends an Event of the person at phone to the Workspace through /api, with its properties
