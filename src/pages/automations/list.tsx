@@ -1,6 +1,14 @@
 import { Anchor, Button, Group, Menu, Stack } from '@mantine/core'
 import { useDebouncedCallback, useDisclosure } from '@mantine/hooks'
-import { IconSearch } from '@tabler/icons-react'
+import {
+  IconArchive,
+  IconArchiveOff,
+  IconEye,
+  IconPencil,
+  IconPlayerPause,
+  IconSearch,
+  IconUpload,
+} from '@tabler/icons-react'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import type { MouseEvent, ReactNode } from 'react'
@@ -203,7 +211,10 @@ export function AutomationsListPage() {
     const path = { workspaceId, id: record.id }
     if (record.archivedAt) {
       return (
-        <Menu.Item onClick={() => unarchiveMutation.mutate({ path })}>
+        <Menu.Item
+          leftSection={<IconArchiveOff size={16} />}
+          onClick={() => unarchiveMutation.mutate({ path })}
+        >
           {t(($) => $.actions.unarchive)}
         </Menu.Item>
       )
@@ -217,14 +228,23 @@ export function AutomationsListPage() {
     const params = { workspaceId, automationId: record.id }
     return (
       <>
-        <MenuItemLink to={automationsDetailRoute.to} params={params}>
+        <MenuItemLink
+          leftSection={<IconEye size={16} />}
+          to={automationsDetailRoute.to}
+          params={params}
+        >
           {t(($) => $.actions.view)}
         </MenuItemLink>
-        <MenuItemLink to={automationsEditRoute.to} params={params}>
+        <MenuItemLink
+          leftSection={<IconPencil size={16} />}
+          to={automationsEditRoute.to}
+          params={params}
+        >
           {t(($) => $.actions.edit)}
         </MenuItemLink>
         {publishable ? (
           <Menu.Item
+            leftSection={<IconUpload size={16} />}
             onClick={() =>
               publishReview.review({
                 automationId: record.id,
@@ -237,11 +257,17 @@ export function AutomationsListPage() {
           </Menu.Item>
         ) : null}
         {record.status === 'active' ? (
-          <Menu.Item onClick={() => deactivateMutation.mutate({ path })}>
+          <Menu.Item
+            leftSection={<IconPlayerPause size={16} />}
+            onClick={() => deactivateMutation.mutate({ path })}
+          >
             {t(($) => $.automations.deactivate)}
           </Menu.Item>
         ) : null}
-        <Menu.Item onClick={() => archiveMutation.mutate({ path })}>
+        <Menu.Item
+          leftSection={<IconArchive size={16} />}
+          onClick={() => archiveMutation.mutate({ path })}
+        >
           {t(($) => $.actions.archive)}
         </Menu.Item>
       </>

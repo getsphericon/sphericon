@@ -1,4 +1,5 @@
 import { Group, Menu, Stack } from '@mantine/core'
+import { IconEye, IconTrash } from '@tabler/icons-react'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
@@ -93,13 +94,18 @@ export function TagsListPage() {
               <Group justify="flex-end">
                 <RowActionsMenu>
                   <MenuItemLink
+                    leftSection={<IconEye size={16} />}
                     to={contactsRoute.to}
                     params={{ workspaceId }}
                     search={{ tag: record.name }}
                   >
                     {t(($) => $.tags.viewContacts)}
                   </MenuItemLink>
-                  <Menu.Item color="red" onClick={() => deleteTag(record.id)}>
+                  <Menu.Item
+                    leftSection={<IconTrash size={16} />}
+                    color="red"
+                    onClick={() => deleteTag(record.id)}
+                  >
                     {t(($) => $.actions.delete)}
                   </Menu.Item>
                 </RowActionsMenu>

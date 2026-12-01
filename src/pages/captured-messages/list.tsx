@@ -1,7 +1,9 @@
-import { Badge, Menu, Group, Stack, Text } from '@mantine/core'
+import { Badge, Group, Stack, Text } from '@mantine/core'
+import { IconTrash } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
 import { PagedTable } from '../../components/PagedTable.tsx'
+import { TableToolbarAction } from '../../components/TableRefresh.tsx'
 import { useTableSearch } from '../../components/useTableSearch.tsx'
 import {
   siteCapturedMessagesDeleteAllMutation,
@@ -56,9 +58,13 @@ export function CapturedMessagesListPage() {
         collection={t(($) => $.capturedMessages.title)}
         pageHeader={{
           ...textFilter.header,
+          // Deleting every message acts on the table, so it is an icon in its toolbar, not red:
+          // a destructive action does not catch the eye. It asks first.
           tableActions: (
-            <Menu.Item
-              color="red"
+            <TableToolbarAction
+              label={t(($) => $.capturedMessages.deleteAll)}
+              icon={<IconTrash size={16} />}
+              loading={deleteAll.isPending}
               onClick={() => {
                 confirm({
                   title: t(($) => $.capturedMessages.deleteAllTitle),
@@ -67,9 +73,7 @@ export function CapturedMessagesListPage() {
                   onConfirm: () => deleteAll.mutate({ path: { workspaceId } }),
                 })
               }}
-            >
-              {t(($) => $.capturedMessages.deleteAll)}
-            </Menu.Item>
+            />
           ),
           toolbar: (
             <Text c="dimmed" size="sm">

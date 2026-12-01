@@ -53,8 +53,7 @@ test('a member who reads the log sees it with its export', async () => {
   const { screen } = await renderWithRouter(<AuditLogPage />, AUDIT_LOG_ROUTE)
 
   await expect.element(screen.getByText('John')).toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Actions', exact: true }).click()
-  await expect.element(screen.getByRole('menuitem', { name: 'Export CSV' })).toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Export CSV' })).toBeInTheDocument()
 })
 
 test('a member without audit:read sees the title and neither the log nor its export', async () => {
@@ -65,7 +64,5 @@ test('a member without audit:read sees the title and neither the log nor its exp
 
   await expect.element(screen.getByRole('heading', { name: 'Audit log' })).toBeInTheDocument()
   await expect.element(screen.getByText('John')).not.toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('button', { name: 'Actions', exact: true }))
-    .not.toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Export CSV' })).not.toBeInTheDocument()
 })

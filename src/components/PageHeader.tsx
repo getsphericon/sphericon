@@ -1,4 +1,4 @@
-import { Button, Divider, Group, Menu, Stack, Text, Title } from '@mantine/core'
+import { Button, Group, Menu, Stack, Text, Title } from '@mantine/core'
 import type { ButtonProps, TitleOrder } from '@mantine/core'
 import { IconPlus } from '@tabler/icons-react'
 import { createLink } from '@tanstack/react-router'
@@ -7,11 +7,14 @@ import { forwardRef } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { headerControl } from './headerControl.ts'
+
 // The heading of a collection: a page's list (order 1) or a section's (order 4). The collection's
-// name, then, after a short divider, the one control that adds to it (docs/standards/ui.md, "Lists
-// and tables"). The control is one of AddButton, AddButtonLink or AddMenu below, so every
-// collection adds the same way. A `description` sits dimmed under the name, inside the header, so the
-// gap below the header parts it from what follows and not from its title.
+// name at the left, and at its right the one control that adds to it (docs/standards/ui.md, "Page
+// header"). The control is one of AddButton, AddButtonLink or AddMenu below, so every collection
+// adds the same way; what acts on the table is in its toolbar. A `description` sits dimmed under
+// the name, inside the header, so the gap below the header parts it from what follows and not from
+// its title.
 export function PageHeader({
   title,
   order = 1,
@@ -26,14 +29,9 @@ export function PageHeader({
   const page = order === 1
   return (
     <Stack gap="xs" mb={page ? 'md' : 'sm'}>
-      <Group align="center">
+      <Group justify="space-between" align="center" wrap="nowrap">
         <Title order={order}>{title}</Title>
-        {add ? (
-          <>
-            <Divider orientation="vertical" my={2} />
-            {add}
-          </>
-        ) : null}
+        {add}
       </Group>
       {description ? (
         <Text c="dimmed" size={page ? 'md' : 'sm'}>
@@ -44,15 +42,9 @@ export function PageHeader({
   )
 }
 
-// The add control reads "Add" beside the collection's name and is named in full for a screen
-// reader ("Add automation"), which is also the label of the empty state's button.
-const addControl = {
-  variant: 'subtle',
-  color: 'gray',
-  c: 'var(--mantine-color-text)',
-  size: 'compact-sm',
-  fw: 500,
-} as const satisfies ButtonProps
+// The add control reads "Add" and is named in full for a screen reader ("Add automation"), which is
+// also the label of the empty state's button.
+const addControl = headerControl
 
 function AddLabel() {
   const { t } = useTranslation()

@@ -65,8 +65,7 @@ test('deletes all captured messages after a confirmation', async () => {
   )
   const { screen } = await renderWithRouter(<CapturedMessagesListPage />, LIST_ROUTE)
 
-  await screen.getByRole('button', { name: 'Actions', exact: true }).click()
-  await screen.getByRole('menuitem', { name: 'Delete all' }).click()
+  await screen.getByRole('button', { name: 'Delete all' }).click()
   await screen.getByRole('dialog').getByRole('button', { name: 'Delete all' }).click()
 
   await expect.poll(() => deleted).toBe(true)

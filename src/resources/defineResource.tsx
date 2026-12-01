@@ -1,4 +1,4 @@
-import { Fieldset, Modal, Stack, Title } from '@mantine/core'
+import { Fieldset, Group, Modal, Stack, Title } from '@mantine/core'
 import type { MantineSize } from '@mantine/core'
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import type {
@@ -16,6 +16,7 @@ import { useTranslation } from 'react-i18next'
 
 import { LeaveDialog } from '../components/LeaveDialog.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
+import { ViewLink } from '../components/ResourceLinks.tsx'
 import { PageSkeleton } from '../components/Skeletons.tsx'
 import { ChangedNotice } from '../editing/ChangedNotice.tsx'
 import { defineEditorSession } from '../editing/editorSession.ts'
@@ -130,6 +131,9 @@ export interface ResourceDescription<
   texts: (t: TFunction) => ResourceTexts
   // Where to go after creating: the edit route, expressed with route references.
   editTarget: (created: TCreated, params: { workspaceId: string }) => NavigateOptions
+  // The resource's own page, which the edit page links to from its header (View); undefined for a
+  // resource whose edit page is its only page.
+  viewTarget?: (params: { workspaceId: string; id: string }) => NavigateOptions
   // The edited values of a loaded resource whose fields are not at its top level (a Rule keeps
   // its definition in its draft or live version). Without it the resource is edited as it is.
   editedValues?: (loaded: TResource) => ResourceValues<TPayload>
@@ -248,12 +252,14 @@ export function defineResource<
       return <Navigate {...readOnly} replace />
     }
 
+    const view = resource.viewTarget?.({ workspaceId, id })
     return (
       <EditForm
         key={id}
         workspaceId={workspaceId}
         id={id}
         loaded={data}
+        {...(view && { headerActions: <ViewLink target={view} /> })}
         {...(children && { children })}
       />
     )
@@ -346,6 +352,7 @@ export function defineEditForm<
     loaded,
     children,
     titled = true,
+    headerActions,
     onSaved,
     onCancel,
     onFailed,
@@ -355,6 +362,8 @@ export function defineEditForm<
     loaded: TResource
     // False in a modal, which carries the title itself.
     titled?: boolean
+    // At the right of the title (the resource page's View link).
+    headerActions?: ReactNode
     // Called once a Save is acknowledged: a modal closes.
     onSaved?: () => void
     // Given to the form as its Cancel: a modal closes.
@@ -455,7 +464,12 @@ export function defineEditForm<
 
     return (
       <Stack>
-        {titled && <Title order={1}>{texts.editTitle}</Title>}
+        {titled && (
+          <Group justify="space-between" align="center" wrap="nowrap">
+            <Title order={1}>{texts.editTitle}</Title>
+            {headerActions}
+          </Group>
+        )}
         {session.context.changed && (
           <ChangedNotice
             isDirty={() => dirty(form.getValues())}

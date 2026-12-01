@@ -33,30 +33,46 @@ error toast available until dismissed. A success toast closes after the usual de
 
 ## Page header
 
-[Header](https://cloudscape.design/components/header/) and
-[creation](https://cloudscape.design/patterns/resource-management/create/).
+[Header](https://cloudscape.design/components/header/),
+[creation](https://cloudscape.design/patterns/resource-management/create/) and
+[button dropdown](https://cloudscape.design/components/button-dropdown/).
 
-- A list page, an analytics section and a settings page open with `PageHeader`
-  (`src/components/PageHeader.tsx`): the page's name as `Title order={1}` at the theme's size, then
-  a gap of `md` before the toolbar or content. A section of a page that holds a collection of its
-  own (API tokens, Sending domains) takes the same header at `order={4}`, with a gap of `sm`. A line
-  that says what the page or section is for sits dimmed under the name, inside the header
-  (`description`), so the gap parts it from the content and not from its title.
-- The control that adds to the collection comes right after the name, behind a short vertical
-  divider, and never at the far right. It reads "Add" with a plus at its right: a subtle button in
-  the text color, `compact-sm`, weight 500. One way of adding is an `AddButton` (a modal) or an
-  `AddButtonLink` (the create page); several ways (by hand, from a file) are an `AddMenu`, whose
-  items name each way ("Add manually", "Import CSV"). Its accessible name says what it adds ("Add
-  automation"), and the empty state's button carries the same label; an `AddMenu` is named for the
-  whole choice ("Add contacts"), and the empty state offers its first way ("Add contact").
-- A departure from Cloudscape, which puts creation at the right of the header as the primary
-  button: a list page has no filled button, so the table takes the eye and not the header, and the
-  control stays beside the name it adds to at every width.
+- Every page opens with its name as `Title order={1}` at the theme's size, at the left, and its
+  controls at the right of the same row, at every width a row fits. A list page, an analytics
+  section and a settings page use `PageHeader` (`src/components/PageHeader.tsx`), then a gap of
+  `md` before the toolbar or content. A section of a page that holds a collection of its own (API
+  tokens, Sending domains) takes the same header at `order={4}`, with a gap of `sm`. A line that
+  says what the page or section is for sits dimmed under the name, inside the header
+  (`description`).
+- A header control is the theme's `quiet` button (`headerControl`,
+  `src/components/headerControl.ts`): no fill, the text color and the light border of an input,
+  size `sm`, with its icon at the right of its label. The variant is defined once in the theme
+  (`src/theme.tsx`), so it reads the same in light and dark; a screen never restyles it.
+- **A collection** has one header control, the one that adds to it: "Add" with a plus. One way of
+  adding is an `AddButton` (a modal) or an `AddButtonLink` (the create page); several ways (by
+  hand, from a file) are an `AddMenu`, whose items name each way ("Add manually", "Import CSV").
+  Its accessible name says what it adds ("Add automation"), and the empty state's button carries
+  the same label; an `AddMenu` is named for the whole choice ("Add contacts"), and the empty state
+  offers its first way ("Add contact"). What acts on the table (Refresh, an export, a delete of
+  every row) is not in the header but at the table ("Lists and tables").
+- **A page of one resource** has, at the right of its title: its state actions (Publish, Revert,
+  Deactivate), then Edit (`EditLink`, a pencil), then its menu (`ResourceActionsMenu`): three
+  vertical dots, named for the resource ("Contact actions") in its tooltip and for a screen reader.
+  The menu holds what is rare (an export of the resource's data) and every destructive action
+  (Delete, Erase, Cancel of a send), the destructive ones last and red behind a divider. A
+  destructive action never stands in view as a button, even when it is the page's only action:
+  the menu then holds it alone.
+- **An edit page** has the resource's own page at the right of its title (`ViewLink`, an eye),
+  when the resource has one (`viewTarget` in `defineResource`). Its Cancel and Save stay under the
+  form.
+- A page has at most one filled button, the action of its state (Publish); every other header
+  control is `quiet`. A list page has none.
 - No Back button or link in a page header: the navigation shows where the page belongs, and the
   browser's Back returns. A full-screen editor that covers the navigation (the Automation builder)
   keeps its way out.
-- A page of one resource keeps its actions (Edit, the state actions, its overflow menu) at the
-  right of its title; this section is about collections.
+- A departure from Cloudscape, which shows a resource's actions as buttons up to four and Delete
+  among them: a destructive action is always in the menu, and an export of one resource's data is
+  too, so the header holds what is done often and nothing that can do harm by a slip.
 
 ## Deleting
 
@@ -131,18 +147,23 @@ falling back to the browser's zone (ADR 0068).
 - A list of resources is a `PagedTable` (`mantine-datatable`) on a route with a `page` search
   param. Columns run left to right by importance; a header does not change when a filter applies.
 - A list that is the whole page is its page header (`pageHeader`): the collection's name is the
-  title, with the add control beside it ("Page header"). The row under it holds view controls,
-  search and the Actions menu. The grid pagination shows the range and total.
+  title, with the add control at its right ("Page header"). The row under it, the table's toolbar,
+  holds view controls, search and filters at the left and the table's actions at the right. The
+  grid pagination shows the range and total.
 - When a click on the row opens the resource, the first column names it and is a link to it
   (`AnchorLink`), so it is reachable by keyboard and opens in a new tab. The link looks like the
   row's text (its color, weight 500, no underline): the whole row is the target, the name
   is not singled out. Numbers are right-aligned. Rows are striped.
 - A collection's header holds its add control, which covers creation and import ("Page header");
   a row's actions are in its `RowActionsMenu`, the last column, right-aligned. Order: view, edit,
-  other, delete, create. A list page has no primary button (above); any other page has one at
-  most. A row offers the same state actions as the resource's page (Publish where
+  other, delete, create. A row offers the same state actions as the resource's page (Publish where
   that page enables it). Only an action that cannot be undone is red: Delete is, Archive (undone by
   Restore) is not.
+- Every item of a menu of actions (a row's, a resource page's, an `AddMenu`) has its icon at the
+  left of its label, and an action has the same icon wherever it appears: View an eye, Edit a
+  pencil, an export a download, Delete and Erase a trash can, Archive and Restore an archive box,
+  Publish an upload, Deactivate a pause, Revoke a ban sign, Cancel a cross. A menu that inserts a
+  value (merge tags, variables) is a list of values, not actions, and has none.
 - An archived view is a place of its own, not a filter: its empty state names it ("No archived
   automations") and offers no create action.
 - Filters search the whole collection, not the loaded page. A text filter for a known value; a
@@ -157,11 +178,18 @@ falling back to the browser's zone (ADR 0068).
   applies to those rows. A bulk delete confirms with the number of resources (rule above).
 - Errors of an action are a toast (`useNotify`); an error loading the list is the `ApiErrorAlert`
   `PagedTable` shows above the table.
-- Show active column filters as removable pills in a Mantine `Scroller` in the toolbar. Search inputs and view selectors already show their values. Keep the clear-all icon beside Actions and outside the scroller. It restores the current route without query parameters and clears pending input. On a clean list it stays visible with a disabled state and an explanatory tooltip. Compact search inputs move above the toolbar on narrow screens.
+- Show active column filters as removable pills in a Mantine `Scroller` in the toolbar. Search inputs and view selectors already show their values. Keep the clear-all icon at the right of the toolbar, first of the table's actions and outside the scroller. It restores the current route without query parameters and clears pending input. On a clean list it stays visible, faded rather than filled as disabled, with an explanatory tooltip. Compact search inputs move above the toolbar on narrow screens.
 - An analytics report has no filter reset: its window is its one filter and shows its own value.
-  Only a report that is a table (Events, Deliverability, Clicks by link) has the Actions menu; a
-  chart is read, not managed (`ReportBoundary`).
-- Server-backed grids use the shared `TableActions` menu in their toolbar, including embedded settings lists and console grids. Refresh reloads the displayed query with its current filters and page. Export CSV and bulk deletion belong in this menu where available. Creation and import belong to the add control beside the page title. A visually hidden polite live region announces the last successful refresh. Keep freshness visible on screens where a decision depends on it. Rows stay visible during refresh.
+  Only a report that is a table (Events, Deliverability, Clicks by link) has Refresh; a chart is
+  read, not managed (`ReportBoundary`).
+- A table's actions are icons with their name in a tooltip at the right of its toolbar
+  (`TableToolbarAction`, `src/components/TableRefresh.tsx`), never a menu: the filter reset, then
+  what acts on the rows (Export CSV, Delete all, a destructive one not red, behind its
+  confirmation), then `TableRefresh` last. Every server-backed grid has Refresh, including embedded
+  settings lists and console grids; it reloads the displayed query with its current filters and
+  page. Creation and import belong to the add control of the page header. A visually hidden polite
+  live region announces the last successful refresh. Keep freshness visible on screens where a
+  decision depends on it. Rows stay visible during refresh.
 
 `contacts/list.tsx` is the reference list (its header, toolbar, filters and rows), and
 `automations/list.tsx` the reference for sorting and an archived view: a new list, or one brought in

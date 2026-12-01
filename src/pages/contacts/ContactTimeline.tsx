@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { EventActionName } from '../../components/EventActionName.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
-import { TableActions } from '../../components/TableActions.tsx'
+import { TableRefresh } from '../../components/TableRefresh.tsx'
 import { siteEventsContactTimelineOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 
@@ -40,7 +40,7 @@ function TimelineGrid({ workspaceId, contactId, includeMachine }: Props) {
     <Stack>
       <Group justify="space-between">
         <Title order={6}>{title}</Title>
-        <TableActions queryKey={options.queryKey} />
+        <TableRefresh queryKey={options.queryKey} />
       </Group>
       {points.length === 0 ? (
         <Text size="sm" c="dimmed">

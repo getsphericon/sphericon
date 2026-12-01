@@ -1,4 +1,5 @@
 import { Group, Menu, Stack } from '@mantine/core'
+import { IconPencil, IconTrash } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
 import { PagedTable } from '../../components/PagedTable.tsx'
@@ -99,12 +100,17 @@ export function TemplatesListPage() {
               <Group justify="flex-end">
                 <RowActionsMenu>
                   <MenuItemLink
+                    leftSection={<IconPencil size={16} />}
                     to={templatesEditRoute.to}
                     params={{ workspaceId, templateId: record.id }}
                   >
                     {t(($) => $.actions.edit)}
                   </MenuItemLink>
-                  <Menu.Item color="red" onClick={() => deleteTemplate(record.id)}>
+                  <Menu.Item
+                    leftSection={<IconTrash size={16} />}
+                    color="red"
+                    onClick={() => deleteTemplate(record.id)}
+                  >
                     {t(($) => $.actions.delete)}
                   </Menu.Item>
                 </RowActionsMenu>

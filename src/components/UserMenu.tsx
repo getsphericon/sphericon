@@ -70,7 +70,7 @@ export function UserMenu({
       </Menu.Target>
 
       <Menu.Dropdown>
-        <MenuItemLink to={profileRoute.to} py="xs">
+        <MenuItemLink leftSection={<IconUser size={16} />} to={profileRoute.to} py="xs">
           <Group gap="sm" wrap="nowrap">
             <Avatar radius="xl" size={36} color="blue">
               {me ? me.name.charAt(0).toUpperCase() : <IconUser size={18} />}

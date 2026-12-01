@@ -1,4 +1,5 @@
 import { Badge, Button, Group, Stack, Text, Title } from '@mantine/core'
+import { IconPlayerPause } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
@@ -6,9 +7,10 @@ import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { DetailsBadge } from '../../components/DetailsBadge.tsx'
 import { DraftControls } from '../../components/DraftControls.tsx'
 import { EventActionBadge, EventActionName } from '../../components/EventActionName.tsx'
+import { headerControl } from '../../components/headerControl.ts'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
-import { ButtonLink } from '../../components/RouterLink.tsx'
+import { EditLink } from '../../components/ResourceLinks.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import {
   siteRuleFiringsListOptions,
@@ -130,16 +132,15 @@ function RuleDetail() {
               />
               {rule.status === 'active' ? (
                 <Button
-                  variant="default"
+                  {...headerControl}
+                  rightSection={<IconPlayerPause size={14} aria-hidden />}
                   loading={deactivate.isPending}
                   onClick={() => deactivate.mutate({ path })}
                 >
                   {t(($) => $.rules.deactivate)}
                 </Button>
               ) : null}
-              <ButtonLink variant="default" to={rulesEditRoute.to} params={{ workspaceId, ruleId }}>
-                {t(($) => $.actions.edit)}
-              </ButtonLink>
+              <EditLink target={{ to: rulesEditRoute.to, params: { workspaceId, ruleId } }} />
             </>
           )}
         </Group>

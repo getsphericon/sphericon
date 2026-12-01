@@ -1,4 +1,5 @@
 import { Button, Group, Menu, Stack, Text } from '@mantine/core'
+import { IconArchive, IconArchiveOff, IconChartBar, IconPencil, IconX } from '@tabler/icons-react'
 import { useNavigate } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -240,12 +241,14 @@ export function BroadcastsListPage() {
               <Group justify="flex-end">
                 <RowActionsMenu>
                   <MenuItemLink
+                    leftSection={<IconChartBar size={16} />}
                     to={broadcastsReportRoute.to}
                     params={{ workspaceId, broadcastId: record.id }}
                   >
                     {t(($) => $.broadcasts.report)}
                   </MenuItemLink>
                   <MenuItemLink
+                    leftSection={<IconPencil size={16} />}
                     disabled={record.status !== 'draft' || Boolean(record.archivedAt)}
                     to={broadcastsEditRoute.to}
                     params={{ workspaceId, broadcastId: record.id }}
@@ -253,7 +256,11 @@ export function BroadcastsListPage() {
                     {t(($) => $.actions.edit)}
                   </MenuItemLink>
                   {record.status === 'sending' && (
-                    <Menu.Item color="red" onClick={() => cancelBroadcast(record)}>
+                    <Menu.Item
+                      leftSection={<IconX size={16} />}
+                      color="red"
+                      onClick={() => cancelBroadcast(record)}
+                    >
                       {t(($) => $.broadcasts.cancel.action)}
                     </Menu.Item>
                   )}
@@ -261,6 +268,7 @@ export function BroadcastsListPage() {
                     record.status !== 'sending' &&
                     (record.archivedAt ? (
                       <Menu.Item
+                        leftSection={<IconArchiveOff size={16} />}
                         onClick={() =>
                           restoreBroadcast.mutate({ path: { workspaceId, id: record.id } })
                         }
@@ -269,6 +277,7 @@ export function BroadcastsListPage() {
                       </Menu.Item>
                     ) : (
                       <Menu.Item
+                        leftSection={<IconArchive size={16} />}
                         onClick={() =>
                           archiveBroadcast.mutate({ path: { workspaceId, id: record.id } })
                         }

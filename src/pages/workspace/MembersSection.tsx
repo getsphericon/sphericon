@@ -1,4 +1,5 @@
 import { EmptyState, Group, Menu, Select, Stack } from '@mantine/core'
+import { IconShieldOff, IconUserMinus } from '@tabler/icons-react'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { DataTable } from 'mantine-datatable'
 import { useTranslation } from 'react-i18next'
@@ -6,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
-import { TableActions } from '../../components/TableActions.tsx'
+import { TableRefresh } from '../../components/TableRefresh.tsx'
 import {
   siteMembershipsDeleteMutation,
   siteMembershipsListOptions,
@@ -61,7 +62,7 @@ export function MembersSection({ workspace }: { workspace: SiteWorkspaceResource
 
   return (
     <Stack>
-      <TableActions queryKey={siteMembershipsListOptions({ path: { workspaceId } }).queryKey} />
+      <TableRefresh queryKey={siteMembershipsListOptions({ path: { workspaceId } }).queryKey} />
       <QueryBoundary
         fallback={<TableSkeleton />}
         errorTitle={t(($) => $.settings.members.loadError)}
@@ -164,12 +165,20 @@ function MembersTable({
               <Group justify="flex-end">
                 <RowActionsMenu>
                   {canReset ? (
-                    <Menu.Item color="orange" onClick={() => onResetSecondFactor(record.id)}>
+                    <Menu.Item
+                      leftSection={<IconShieldOff size={16} />}
+                      color="orange"
+                      onClick={() => onResetSecondFactor(record.id)}
+                    >
                       {t(($) => $.settings.members.resetSecondFactor)}
                     </Menu.Item>
                   ) : null}
                   {canManage ? (
-                    <Menu.Item color="red" onClick={() => onRemove(record.id)}>
+                    <Menu.Item
+                      leftSection={<IconUserMinus size={16} />}
+                      color="red"
+                      onClick={() => onRemove(record.id)}
+                    >
                       {t(($) => $.settings.members.remove)}
                     </Menu.Item>
                   ) : null}

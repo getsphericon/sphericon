@@ -8,7 +8,7 @@ import { EventActionName, EventActionNames } from '../../../components/EventActi
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
-import { TableActions } from '../../../components/TableActions.tsx'
+import { TableRefresh } from '../../../components/TableRefresh.tsx'
 import { siteWebhooksGetOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteWebhookAttempt } from '../../../generated/site/types.gen.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
@@ -77,7 +77,7 @@ function WebhookDetail() {
         </Text>
       </Group>
       <Title order={2}>{t(($) => $.settings.webhooks.recentDeliveries)}</Title>
-      <TableActions queryKey={listOptions.queryKey} />
+      <TableRefresh queryKey={listOptions.queryKey} />
       <DataTable
         withTableBorder
         minHeight={deliveries.length > 0 ? 0 : 200}
