@@ -3,7 +3,7 @@ import { expect, test } from 'vitest'
 import { renderWithProviders } from '../../test/renderWithProviders.tsx'
 import { TelegramPreview } from './TelegramPreview.tsx'
 
-const BASE = { text: '', imageUrl: '', buttons: [], linkPreview: true }
+const BASE = { text: '', imageUrl: '', buttons: [], linkPreview: true, unsubscribeButton: '' }
 
 test('the allowed formatting is applied and a merge tag shows the sample Contact', async () => {
   const screen = await renderWithProviders(

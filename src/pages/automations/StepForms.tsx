@@ -14,7 +14,6 @@ import { HttpHeaderRows } from '../../components/HttpHeaderRows.tsx'
 import { MergeTagMenu } from '../../components/MergeTagMenu.tsx'
 import { SmsContentEditor } from '../../components/sms/SmsContentEditor.tsx'
 import { TelegramContentEditor } from '../../components/telegram/TelegramContentEditor.tsx'
-import { TelegramUnsubscribeControl } from '../../components/telegram/TelegramUnsubscribeControl.tsx'
 import type { WaitUntilMomentInput } from '../../generated/site/types.gen.ts'
 import { zWaitUntilMomentInput } from '../../generated/site/zod.gen.ts'
 import { useSchemaForm } from '../../resources/schemaForm.ts'
@@ -91,15 +90,8 @@ function TelegramForm({ step, onEdit, validatorRef, bound }: StepFormProps<'tele
       <TelegramContentEditor
         bound={bound}
         value={values}
-        onChange={({ text, imageUrl, buttons, linkPreview }) =>
-          form.setValues({ text, imageUrl, buttons, linkPreview })
-        }
-      >
-        <TelegramUnsubscribeControl
-          label={values.unsubscribeButton}
-          onChange={(label) => form.setFieldValue('unsubscribeButton', label)}
-        />
-      </TelegramContentEditor>
+        onChange={(content) => form.setValues(content)}
+      />
     </Stack>
   )
 }

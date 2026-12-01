@@ -1,4 +1,4 @@
-import type { TelegramButton } from '../generated/site/types.gen.ts'
+import type { TelegramBroadcastContentInput, TelegramButton } from '../generated/site/types.gen.ts'
 import { zTelegramBroadcastContentInput } from '../generated/site/zod.gen.ts'
 import { maxItemsOf, maxLengthOf } from './bounds.ts'
 import { EVENT_ACTION_TAG, TELEGRAM_START_TAG, UNSUBSCRIBE_URL_TAG } from './mergeTags.ts'
@@ -18,15 +18,10 @@ export const TELEGRAM_MAX_BUTTONS = maxItemsOf(
   zTelegramBroadcastContentInput.shape.buttons.unwrap(),
 )
 
-// Telegram's message content (ADR 0078) as the editor holds it. The Automation step and the
-// Broadcast both edit this value.
-export interface TelegramContentValue {
-  text: string
-  // An https image URL, '' for a text message.
-  imageUrl: string
-  buttons: TelegramButton[]
-  linkPreview: boolean
-}
+// Telegram's message content (ADR 0078) as the editor holds it, every field of the contract's: an
+// imageUrl of '' is a text message, an unsubscribeButton of '' carries no button. The Automation step
+// and the Broadcast both edit this value.
+export type TelegramContentValue = Required<Omit<TelegramBroadcastContentInput, 'channel'>>
 
 // The limit that applies: a caption with an image, a text without one.
 export function telegramLimit(imageUrl: string): number {
