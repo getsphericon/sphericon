@@ -2,11 +2,13 @@
 // Rule's Trigger events is recorded for a Contact and its Condition holds, its Actions run at
 // once, in order. The module writes and validates Rules, evaluates an Event against the active
 // ones (Evaluate, the entry both the evaluation job and the tests call, no queue needed) and runs
-// a Firing's Actions (RunActions), including its pending HTTP Actions (ExecuteHTTP).
+// a Firing's Actions (Runner.Run), including its pending HTTP Actions (ExecuteHTTP).
 //
-// It takes a *ent.Scoped on every call and holds no database client. Tag and Enrollment Actions
-// are Runners supplied by the caller (internal/jobs); a pending HTTP Action is executed through
-// the module, with the queue adapter supplying the protected transport and attempt information.
+// It takes a *ent.Scoped on every call and holds no database client. It runs a tag Action through
+// the Contacts and maps every Action's outcome to the Result its Firing stores; an Enroll Action is
+// done by an Enroller the caller supplies (internal/jobs), since the Automations import the Rules.
+// A pending HTTP Action is executed through the module, with the queue adapter supplying the
+// protected transport and attempt information.
 package rules
 
 import (
@@ -29,6 +31,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/ruleversion"
 	"github.com/getsphericon/sphericon/ent/ruleversiontrigger"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/content/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/messagesenders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
@@ -104,25 +107,28 @@ type Result struct {
 	Detail string          `json:"detail,omitempty"`
 }
 
-// ActionInput is what a Runner is handed: the Action and the Firing it runs for, and the
-// Action's position in the Firing (where its Result is recorded).
-type ActionInput struct {
-	Action    ruleaction.Action
-	Index     int
-	ContactID int64
-	Firing    *ent.RuleFiring
+// EnrollInput is an Enroll Action of a Firing: the Automation it names, the Firing's Contact, the
+// Firing and the source id of the Event the Rule fired on.
+type EnrollInput struct {
+	AutomationID int64
+	ContactID    int64
+	FiringID     int64
+	SourceID     string
 }
 
-// Runner performs one kind of Action. It reports how it ended in the Result and never fails the
-// others: an Action that cannot be done returns a Failed Result, and only an infrastructure
-// error (the database) is returned as an error, which retries the Actions job. The http Action
-// has no Runner: the module hands it to a job of its own (HTTPArgs).
-type Runner interface {
-	Run(ctx context.Context, s *ent.Scoped, in ActionInput) (Result, error)
+// Enrollment is what an Enroll Action made: whether the Contact was enrolled and, when it was not,
+// why, as the Firing records it (SkipDetail).
+type Enrollment struct {
+	Enrolled   bool
+	SkipDetail string
 }
 
-// ActionRunners maps an Action type to the Runner that does it.
-type ActionRunners map[ruleaction.Type]Runner
+// Enroller does a Rule's Enroll Action: it enrolls the Contact in the Automation. The Automations
+// import the Rules, so the job runner fills it (internal/jobs, with the Step execution) and hands it
+// to NewRunner. Its error is mapped like a tag Action's (actionResult).
+type Enroller interface {
+	Enroll(ctx context.Context, s *ent.Scoped, in EnrollInput) (Enrollment, error)
+}
 
 // Module is the one place a Rule is written, validated, evaluated and run.
 type Module struct {
@@ -131,6 +137,8 @@ type Module struct {
 	life   *versioneddefinition.Lifecycle[ent.Rule, ent.RuleVersion, UpdateInput, definition]
 	// conditions compiles a Rule's Condition.
 	conditions *condition.Module
+	// tags changes a Contact's Tags for a tag Action.
+	tags *contacts.Module
 	// senders answers for the Broadcasts and Automations an event test's filter names.
 	senders *messagesenders.Module
 	// client makes the call of an http Action.
@@ -144,10 +152,11 @@ type Module struct {
 
 // New builds the Rules module. The cipher seals an http Action's secrets; the bus runs a Firing
 // and the job that executes it in one transaction, and each move of a Rule's definition
-// (internal/domain/content/versioneddefinition); client is the protected HTTP client an http
-// Action calls through (ADR 0039). now is the Instance clock.
-func New(cipher *secrets.Cipher, bus *events.Bus, client webhook.Doer, now func() time.Time) *Module {
-	m := &Module{cipher: cipher, bus: bus, client: client, now: now, conditions: condition.New(now), senders: messagesenders.New(),
+// (internal/domain/content/versioneddefinition); tags is the Contacts module a tag Action changes a
+// Contact's Tags through; client is the protected HTTP client an http Action calls through (ADR
+// 0039). now is the Instance clock.
+func New(cipher *secrets.Cipher, bus *events.Bus, tags *contacts.Module, client webhook.Doer, now func() time.Time) *Module {
+	m := &Module{cipher: cipher, bus: bus, tags: tags, client: client, now: now, conditions: condition.New(now), senders: messagesenders.New(),
 		hosts: knownhosts.New()}
 	m.life = versioneddefinition.New(bus, versioned{m: m}, versioneddefinition.Errors{
 		NotFound: ErrNotFound,
@@ -550,7 +559,7 @@ func (m *Module) sealHTTP(a ruleaction.Action, prev map[string]ruleaction.Action
 	return out, err
 }
 
-// OpenHTTP decrypts a stored http Action's URL, header values and secret, for its Runner.
+// OpenHTTP decrypts a stored http Action's URL, header values and secret, for its call.
 func (m *Module) OpenHTTP(a ruleaction.Action) (httpcall.Opened, error) {
 	return httpcall.Open(m.cipher, a.Call)
 }
@@ -717,14 +726,27 @@ func recordFiring(ctx context.Context, s *ent.Scoped, live firingVersion, ev Eve
 	return id, inserted, err
 }
 
-// RunActions runs a Firing's Actions in order, each independent of the others: one that fails
+// Runner runs a Firing's Actions (Run) for the Rule module, with the Enroller of its Enroll
+// Actions, which the Automations above the Rules fill.
+type Runner struct {
+	m        *Module
+	enroller Enroller
+}
+
+// NewRunner builds the Runner of the module's Firings; enroller does their Enroll Actions.
+func NewRunner(m *Module, enroller Enroller) *Runner {
+	return &Runner{m: m, enroller: enroller}
+}
+
+// Run runs a Firing's Actions in order, each independent of the others: one that fails
 // is recorded as failed and the next still runs. Each result is stored as soon as it is known,
 // so a retry of the job (after a database error) resumes after the last recorded Action instead
 // of repeating it. An Action that outlives this job (an http call, retried for days) is recorded
 // Pending and its own job queued in the same transaction; the Actions after it do not wait for
-// it, and the Firing finishes when the last Pending one is recorded. A Firing that is gone
-// (erased with its Contact) or finished does nothing.
-func (m *Module) RunActions(ctx context.Context, s *ent.Scoped, firingID int64, runners ActionRunners) error {
+// it, and the Firing finishes when the last Pending one is recorded. A Firing that is gone (erased
+// with its Contact) or finished does nothing.
+func (r *Runner) Run(ctx context.Context, s *ent.Scoped, firingID int64) error {
+	m := r.m
 	f, err := s.RuleFiring().Get(ctx, firingID)
 	if ent.IsNotFound(err) || (err == nil && f.CompletedAt != nil) {
 		return nil
@@ -746,20 +768,72 @@ func (m *Module) RunActions(ctx context.Context, s *ent.Scoped, firingID int64, 
 	for len(results) < len(actions) {
 		i := len(results)
 		a := &actions[i]
-		res := Result{Type: a.Type, Status: Failed, Detail: "no runner for this action type"}
-		if a.Type == ruleaction.HTTP {
-			res = Result{Type: a.Type, Status: Pending}
-		} else if runner, ok := runners[a.Type]; ok {
-			if res, err = runner.Run(acting, s, ActionInput{Action: *a, Index: i, ContactID: f.ContactID, Firing: f}); err != nil {
-				return err
-			}
-			res.Type = a.Type
+		var res Result
+		if res, err = r.runAction(acting, s, f, *a); err != nil {
+			return err
 		}
+		res.Type = a.Type
 		if results, err = m.record(ctx, s, f.ID, i, res, len(actions)); err != nil {
 			return err
 		}
 	}
 	return nil
+}
+
+// runAction does one Action of the Firing and returns how it ended, the one place an Action's
+// outcome becomes its Result: an http Action is Pending, handed to a job of its own (HTTPArgs); a
+// tag Action changes the Contact's Tags as the `system` actor (ADR 0022), as an Automation's tag step
+// does, so a Tag it creates is audited; an Enroll Action that made no Enrollment is Skipped, naming
+// why (Enrollment.SkipDetail); any other outcome is actionResult's. An Action of a type nothing does
+// (an Enroll Action without an Enroller) is Failed.
+func (r *Runner) runAction(ctx context.Context, s *ent.Scoped, f *ent.RuleFiring, a ruleaction.Action) (Result, error) {
+	m, enroller := r.m, r.enroller
+	switch {
+	case a.Type == ruleaction.HTTP:
+		return Result{Status: Pending}, nil
+	case a.Type == ruleaction.ApplyTag:
+		sys := m.asSystem(s)
+		_, err := m.tags.ApplyTag(ctx, sys, f.ContactID, a.Tag)
+		return actionResult(err)
+	case a.Type == ruleaction.RemoveTag:
+		sys := m.asSystem(s)
+		err := m.tags.RemoveTag(ctx, sys, f.ContactID, a.Tag)
+		return actionResult(err)
+	case a.Type == ruleaction.Enroll && enroller != nil:
+		made, err := enroller.Enroll(ctx, s, EnrollInput{
+			AutomationID: a.AutomationID, ContactID: f.ContactID, FiringID: f.ID, SourceID: f.SourceID,
+		})
+		if err == nil && !made.Enrolled {
+			return Result{Status: Skipped, Detail: made.SkipDetail}, nil
+		}
+		return actionResult(err)
+	}
+	return Result{Status: Failed, Detail: "no runner for this action type"}, nil
+}
+
+// asSystem returns s acting as the `system` actor (ADR 0022), for an Action that changes an
+// audited entity in the normal course of work.
+func (m *Module) asSystem(s *ent.Scoped) *ent.Scoped {
+	return m.bus.Act(s, events.Actor{Kind: events.ActorSystem})
+}
+
+// actionResult is an Action's outcome for the error the module that did it returned: nil
+// succeeds; a refusal ends the Action, Skipped when the subject's state does not allow it now (a
+// conflict, such as an Automation that is not active) and Failed otherwise, with the refusal's
+// message as the detail; any other error is returned, so the Actions job retries.
+func actionResult(err error) (Result, error) {
+	if err == nil {
+		return Result{Status: Succeeded}, nil
+	}
+	detail, ok := validation.Shown(err)
+	if !ok {
+		return Result{}, err
+	}
+	status := Failed
+	if r, ok := errors.AsType[*validation.RefusalError](err); ok && r.Kind() == validation.KindConflict {
+		status = Skipped
+	}
+	return Result{Status: status, Detail: detail}, nil
 }
 
 // record stores the Result of the index-th of a Firing's actionCount Actions and finishes the

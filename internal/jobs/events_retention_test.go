@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/eventreceipt"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -41,7 +42,7 @@ var (
 
 func pruneEvents(t *testing.T, env *testhelper.TestEnv, retention time.Duration) {
 	t.Helper()
-	w := jobs.NewPruneEventsWorker(env.DB, rules.New(env.Cipher, env.Bus, nil, time.Now), retention, time.Now)
+	w := jobs.NewPruneEventsWorker(env.DB, rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now), retention, time.Now)
 	require.NoError(t, w.Work(t.Context(), job(jobs.PruneEventsArgs{})))
 }
 

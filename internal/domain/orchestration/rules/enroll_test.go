@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
@@ -15,7 +16,7 @@ import (
 
 func TestAnEnrollActionNeedsAnAutomationOfTheWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := rules.New(env.Cipher, env.Bus, nil, time.Now)
+	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now)
 	s := env.DB.Scoped(fixtures.AcmeID)
 	create := func(a ruleaction.Action) error {
 		_, err := m.Create(t.Context(), s, rules.CreateInput{Name: "Enroller", TriggerEvents: []string{"x"}, Actions: []ruleaction.Action{a}})

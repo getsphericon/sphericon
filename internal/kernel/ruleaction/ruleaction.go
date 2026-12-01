@@ -12,7 +12,7 @@ import (
 // Type is the kind of an Action; its values are the contract's RuleActionType.
 type Type string
 
-// The Action types. Each has a Runner (rules.ActionRunners) that does it.
+// The Action types. The Rule module does each (rules.Runner.Run).
 const (
 	ApplyTag  Type = "apply_tag"
 	RemoveTag Type = "remove_tag"

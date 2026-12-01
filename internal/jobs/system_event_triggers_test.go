@@ -101,7 +101,7 @@ func TestARuleTriggeredByACompletedEnrollmentFiresAndItsTagFiresNoRule(t *testin
 	require.NoError(t, err)
 	firedRules := lo.Map(fired, func(id int64, _ int) int64 { return env.DB.RuleFiring.GetX(ctx, id).RuleID })
 	require.Equal(t, []int64{fixtures.RuleEnrollmentCompletedID}, firedRules)
-	require.NoError(t, m.RunActions(ctx, acme, fired[0], ruleRunners(env)))
+	require.NoError(t, rules.NewRunner(m, ruleEnroller(env)).Run(ctx, acme, fired[0]))
 	tagged := onlyEnvelope(t, env, systemevent.ContactTagged)
 	taggedEvaluations := lo.Filter(queuedArgs[jobs.EvaluateRulesArgs](t, env, jobkind.RuleEvaluate.Kind),
 		func(args jobs.EvaluateRulesArgs, _ int) bool { return args.Action == systemevent.ContactTagged })

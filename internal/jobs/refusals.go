@@ -8,7 +8,6 @@ import (
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/rivertype"
 
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -54,23 +53,4 @@ func (*RefusalsEnd) Work(ctx context.Context, job *rivertype.JobRow, doInner fun
 		slog.Any("error", err),
 	)
 	return river.JobCancel(err)
-}
-
-// actionResult is a Rule Action's outcome for the error its module returned: nil succeeds; a
-// refusal ends the Action, Skipped when the subject's state does not allow it now (a conflict,
-// such as an Automation that is not active) and Failed otherwise, with the refusal's message as
-// the detail; any other error is returned, so the Actions job retries.
-func actionResult(err error) (rules.Result, error) {
-	if err == nil {
-		return rules.Result{Status: rules.Succeeded}, nil
-	}
-	detail, ok := validation.Shown(err)
-	if !ok {
-		return rules.Result{}, err
-	}
-	status := rules.Failed
-	if r, ok := errors.AsType[*validation.RefusalError](err); ok && r.Kind() == validation.KindConflict {
-		status = rules.Skipped
-	}
-	return rules.Result{Status: status, Detail: detail}, nil
 }
