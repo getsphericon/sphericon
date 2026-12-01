@@ -27,6 +27,7 @@ import { useMatchRoute, useSearch } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import type { SiteAnalyticsRange } from '../generated/site/types.gen.ts'
 import { zSiteAnalyticsRange } from '../generated/site/zod.gen.ts'
 import { Route as clicksByLinkRoute } from '../routes/workspaces/$workspaceId/analytics/clicks-by-link.tsx'
 import { Route as deliverabilityRoute } from '../routes/workspaces/$workspaceId/analytics/deliverability.tsx'
@@ -51,42 +52,48 @@ import { Route as suppressionsRoute } from '../routes/workspaces/$workspaceId/su
 import { Route as tagsRoute } from '../routes/workspaces/$workspaceId/tags/index.tsx'
 import { Route as templatesRoute } from '../routes/workspaces/$workspaceId/templates/index.tsx'
 import { Route as transactionalEmailsRoute } from '../routes/workspaces/$workspaceId/transactional-emails/index.tsx'
-import { NavLinkLink } from './RouterLink.tsx'
-import type { WorkspacePage } from './RouterLink.tsx'
+import { WorkspaceNavLink } from './WorkspaceNavLink.tsx'
+import type { WorkspaceNavPage } from './WorkspaceNavLink.tsx'
+
+// A group of the sidebar: closed by default and open when one of its pages is being viewed.
+// `search` rides along on every page of the group.
+function NavGroup({
+  workspaceId,
+  label,
+  icon,
+  pages,
+  search,
+}: {
+  workspaceId: string
+  label: string
+  icon: ReactNode
+  pages: WorkspaceNavPage[]
+  search?: { range: SiteAnalyticsRange }
+}) {
+  const matchRoute = useMatchRoute()
+  const viewing = pages.some(({ route }) =>
+    matchRoute({ to: route.to, params: { workspaceId }, fuzzy: true }),
+  )
+  return (
+    <NavLink component="button" label={label} leftSection={icon} defaultOpened={viewing}>
+      {pages.map((page) => (
+        <WorkspaceNavLink
+          key={page.route.to}
+          workspaceId={workspaceId}
+          page={page}
+          search={search}
+        />
+      ))}
+    </NavLink>
+  )
+}
 
 // AppNavbar renders the workspace-scoped sidebar: one link per section, active on the
-// section's route or anything under it (the overview only on itself). The router's own active
-// state drives the highlight: Mantine styles `aria-current="page"`, which the router sets.
+// section's route or anything under it (the overview only on itself).
 export function AppNavbar({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
-  const matchRoute = useMatchRoute()
   // The analytics window rides along from one report to the next; outside analytics it is the default.
   const range = zSiteAnalyticsRange.catch('7d').parse(useSearch({ strict: false }).range)
-
-  const link = ({
-    route,
-    label,
-    icon,
-    exact = false,
-  }: {
-    route: { to: WorkspacePage }
-    label: string
-    icon: ReactNode
-    exact?: boolean
-  }) => (
-    <NavLinkLink
-      key={route.to}
-      to={route.to}
-      params={{ workspaceId }}
-      label={label}
-      leftSection={icon}
-      activeOptions={{ exact }}
-    />
-  )
-
-  // A group is closed by default and open when one of its pages is being viewed.
-  const viewing = (items: { route: { to: WorkspacePage } }[]) =>
-    items.some((item) => matchRoute({ to: item.route.to, params: { workspaceId }, fuzzy: true }))
 
   // Everything that describes or selects the people a workspace talks to.
   const people = [
@@ -148,41 +155,41 @@ export function AppNavbar({ workspaceId }: { workspaceId: string }) {
 
   return (
     <Stack gap="xs">
-      {link({
-        route: overviewRoute,
-        label: t(($) => $.nav.overview),
-        icon: <IconLayoutDashboard size={18} />,
-        exact: true,
-      })}
-      <NavLink
-        component="button"
+      <WorkspaceNavLink
+        workspaceId={workspaceId}
+        page={{
+          route: overviewRoute,
+          label: t(($) => $.nav.overview),
+          icon: <IconLayoutDashboard size={18} />,
+          exact: true,
+        }}
+      />
+      <NavGroup
+        workspaceId={workspaceId}
         label={t(($) => $.nav.people)}
-        leftSection={<IconUsers size={18} />}
-        defaultOpened={viewing(people)}
-      >
-        {people.map((item) => link(item))}
-      </NavLink>
-      {link({
-        route: broadcastsRoute,
-        label: t(($) => $.nav.broadcasts),
-        icon: <IconMailbox size={18} />,
-      })}
-      <NavLink
-        component="button"
+        icon={<IconUsers size={18} />}
+        pages={people}
+      />
+      <WorkspaceNavLink
+        workspaceId={workspaceId}
+        page={{
+          route: broadcastsRoute,
+          label: t(($) => $.nav.broadcasts),
+          icon: <IconMailbox size={18} />,
+        }}
+      />
+      <NavGroup
+        workspaceId={workspaceId}
         label={t(($) => $.nav.emails)}
-        leftSection={<IconMail size={18} />}
-        defaultOpened={viewing(emails)}
-      >
-        {emails.map((item) => link(item))}
-      </NavLink>
-      <NavLink
-        component="button"
+        icon={<IconMail size={18} />}
+        pages={emails}
+      />
+      <NavGroup
+        workspaceId={workspaceId}
         label={t(($) => $.nav.workflows)}
-        leftSection={<IconRoute size={18} />}
-        defaultOpened={viewing(workflows)}
-      >
-        {workflows.map((item) => link(item))}
-      </NavLink>
+        icon={<IconRoute size={18} />}
+        pages={workflows}
+      />
       <NavLink
         component="button"
         label={t(($) => $.nav.website)}
@@ -198,32 +205,29 @@ export function AppNavbar({ workspaceId }: { workspaceId: string }) {
           />
         ))}
       </NavLink>
-      <NavLink
-        component="button"
+      <NavGroup
+        workspaceId={workspaceId}
         label={t(($) => $.nav.analytics)}
-        leftSection={<IconChartBar size={18} />}
-        defaultOpened={viewing(reports)}
-      >
-        {reports.map((item) => (
-          <NavLinkLink
-            key={item.route.to}
-            to={item.route.to}
-            params={{ workspaceId }}
-            search={{ range }}
-            label={item.label}
-          />
-        ))}
-      </NavLink>
-      {link({
-        route: liveEventsRoute,
-        label: t(($) => $.liveEvents.title),
-        icon: <IconActivity size={18} />,
-      })}
-      {link({
-        route: settingsRoute,
-        label: t(($) => $.nav.settings),
-        icon: <IconSettings size={18} />,
-      })}
+        icon={<IconChartBar size={18} />}
+        pages={reports}
+        search={{ range }}
+      />
+      <WorkspaceNavLink
+        workspaceId={workspaceId}
+        page={{
+          route: liveEventsRoute,
+          label: t(($) => $.liveEvents.title),
+          icon: <IconActivity size={18} />,
+        }}
+      />
+      <WorkspaceNavLink
+        workspaceId={workspaceId}
+        page={{
+          route: settingsRoute,
+          label: t(($) => $.nav.settings),
+          icon: <IconSettings size={18} />,
+        }}
+      />
     </Stack>
   )
 }

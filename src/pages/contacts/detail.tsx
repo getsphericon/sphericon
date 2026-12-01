@@ -19,7 +19,7 @@ import { useTranslation } from 'react-i18next'
 import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
 import { CountryFlag } from '../../components/CountryFlag.tsx'
 import { DataTable } from '../../components/DataTable.tsx'
-import { ContactEventRowDetails } from '../../components/EventRowDetails.tsx'
+import { EventRowDetails } from '../../components/EventRowDetails.tsx'
 import { EventSummary } from '../../components/EventSummary.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
@@ -34,7 +34,7 @@ import {
   siteEventsListOptions,
   siteConfirmationRequestsCreateMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteContactResource } from '../../generated/site/types.gen.ts'
+import type { SiteContactResource, SiteEventResource } from '../../generated/site/types.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { usePaginationText } from '../../hooks/usePaginationText.ts'
@@ -222,7 +222,7 @@ function ContactEvents({ workspaceId, contactId }: { workspaceId: string; contac
               render: (record) => <EventSummary workspaceId={workspaceId} event={record} />,
             },
           ]}
-          rowExpansion={{ content: ContactEventRowDetails }}
+          rowExpansion={{ content: renderEventDetails }}
           totalRecords={eventsTotal}
           paginationText={paginationText}
           recordsPerPage={EVENTS_PAGE_SIZE}
@@ -421,4 +421,9 @@ function ContactDetail({ workspaceId, contactId, activeTab, children }: ContactF
       </Tabs>
     </Stack>
   )
+}
+
+// The expanded row of an Event: DataTable calls it as a function, so it mounts the component.
+function renderEventDetails({ record }: { record: SiteEventResource }) {
+  return <EventRowDetails record={record} />
 }

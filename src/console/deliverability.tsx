@@ -21,6 +21,7 @@ function FlooredRate({
   return (
     <RateCell
       counts={rate}
+      formatNumber={formatNumber}
       rate={rate.rate === null ? belowFloor : formatPercent(rate.rate)}
       dimmed={rate.rate === null}
     >

@@ -382,7 +382,7 @@ test('saving a broadcast written in the editor sends its document and no body', 
   )
 
   const { screen } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
-  await expect.element(screen.getByRole('button', { name: 'Insert variable' })).toBeEnabled()
+  await expect.element(screen.getByRole('button', { name: 'Insert a merge tag' })).toBeEnabled()
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect
@@ -413,7 +413,7 @@ test('a broadcast written in the editor opens clean: Send now is offered, and ag
   )
 
   const { screen } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
-  await expect.element(screen.getByRole('button', { name: 'Insert variable' })).toBeEnabled()
+  await expect.element(screen.getByRole('button', { name: 'Insert a merge tag' })).toBeEnabled()
   await expect.element(screen.getByRole('button', { name: 'Send now' })).toBeEnabled()
   await screen.getByRole('button', { name: 'Save' }).click()
 

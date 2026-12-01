@@ -81,8 +81,7 @@ function SendingDomainsTable({
                 return null
               }
               return (
-                // A click in the cell must not toggle the row's expansion.
-                <Group justify="flex-end" onClick={(event) => event.stopPropagation()}>
+                <Group justify="flex-end">
                   <RowActionsMenu>
                     <Menu.Item
                       leftSection={<IconListDetails size={16} />}

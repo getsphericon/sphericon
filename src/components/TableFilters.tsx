@@ -1,7 +1,9 @@
-import { ActionIcon, Group, Pill, Scroller, Tooltip } from '@mantine/core'
+import { Group, Pill, Scroller } from '@mantine/core'
 import { IconFilterOff } from '@tabler/icons-react'
 import { useLocation, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+
+import { TableToolbarAction } from './TableRefresh.tsx'
 
 interface TableFilter {
   key: string
@@ -38,26 +40,13 @@ export function ActiveTableFilters({ filters }: { filters: TableFilter[] }) {
 
 export function ResetFiltersButton({ active, onClear }: { active: boolean; onClear: () => void }) {
   const { t } = useTranslation()
-  const label = t(($) => $.table.clearFilters)
   return (
-    <Tooltip
-      withArrow
-      label={active ? label : t(($) => $.table.noFiltersToClear)}
-      events={{ hover: true, focus: true, touch: false }}
-    >
-      {/* Inactive, it fades rather than takes the disabled fill, so it sits level with the other
-          icons of the toolbar. */}
-      <ActionIcon
-        variant="subtle"
-        color="gray"
-        aria-label={label}
-        aria-disabled={!active}
-        opacity={active ? 1 : 0.4}
-        onClick={active ? onClear : undefined}
-      >
-        <IconFilterOff size={16} />
-      </ActionIcon>
-    </Tooltip>
+    <TableToolbarAction
+      label={t(($) => $.table.clearFilters)}
+      icon={<IconFilterOff size={16} />}
+      idleHint={active ? undefined : t(($) => $.table.noFiltersToClear)}
+      onClick={onClear}
+    />
   )
 }
 

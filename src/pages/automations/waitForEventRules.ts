@@ -2,7 +2,7 @@ import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
-import type { MessageStep } from '../../components/conditions/ConditionBuilder.tsx'
+import type { MessageStep } from '../../components/conditions/branchFields.ts'
 import {
   zMessageEngagement,
   zStepName,

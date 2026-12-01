@@ -8,7 +8,7 @@ import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
 import { CenteredEmptyState } from '../../components/CenteredEmptyState.tsx'
 import { DataTable } from '../../components/DataTable.tsx'
 import { EventActionOption } from '../../components/EventActionName.tsx'
-import { DetailedEventRowDetails } from '../../components/EventRowDetails.tsx'
+import { EventRowDetails } from '../../components/EventRowDetails.tsx'
 import { EventSummary } from '../../components/EventSummary.tsx'
 import { FilterSelect } from '../../components/FilterInputs.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
@@ -21,6 +21,7 @@ import {
   siteEventsActionsOptions,
   siteEventsListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
+import type { SiteEventResource } from '../../generated/site/types.gen.ts'
 import { useEventActionFilter, useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
 import { usePaginationText } from '../../hooks/usePaginationText.ts'
 import { Route as activityRoute } from '../../routes/workspaces/$workspaceId/activity.tsx'
@@ -185,7 +186,7 @@ export function ActivityPage() {
                 ) : null,
             },
           ]}
-          rowExpansion={{ content: DetailedEventRowDetails }}
+          rowExpansion={{ content: renderEventDetails }}
           totalRecords={totalItems}
           paginationText={paginationText}
           recordsPerPage={PAGE_SIZE}
@@ -212,4 +213,9 @@ export function ActivityPage() {
       )}
     </Stack>
   )
+}
+
+// The expanded row of an Event: DataTable calls it as a function, so it mounts the component.
+function renderEventDetails({ record }: { record: SiteEventResource }) {
+  return <EventRowDetails record={record} detailed />
 }

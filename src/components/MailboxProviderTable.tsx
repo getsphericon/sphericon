@@ -3,32 +3,30 @@ import { useTranslation } from 'react-i18next'
 
 import type { MailboxProviderFigures, RateTriple } from '../generated/site/types.gen.ts'
 import { useFormat } from '../hooks/useFormat.ts'
-import type { FieldColumn } from '../utils/tableColumns.ts'
 import { DataTable } from './DataTable.tsx'
 import { RateCell } from './RateCell.tsx'
 
 // A row's rate over its counts, aligned with its column's numbers. The rows have no floor (ADR
 // 0185): a rate is undefined only where nothing was counted.
 function ProviderRate({ rate }: { rate: RateTriple }) {
-  const { formatRate } = useFormat()
-  return <RateCell counts={rate} rate={formatRate(rate.rate)} align="flex-end" />
+  const { formatNumber, formatRate } = useFormat()
+  return (
+    <RateCell
+      counts={rate}
+      formatNumber={formatNumber}
+      rate={formatRate(rate.rate)}
+      align="flex-end"
+    />
+  )
 }
 
 // MailboxProviderTable is the email messages split by the Mailbox provider of their recipient
 // domain (ADR 0185): one row per provider, then the domains not yet looked up. The complaint rate
 // shows only where the provider reports complaints; elsewhere it is a dash, never 0. With no
 // message sent there is nothing to split, and no table: a row of zeros per provider says nothing.
-// inWindow is set where the table sits under the Sending domains' rates of a window: its rows are
-// the messages sent in the window, which the note then sets apart from those rates.
-export function MailboxProviderTable({
-  rows,
-  inWindow = false,
-}: {
-  rows: MailboxProviderFigures[]
-  inWindow?: boolean
-}) {
+export function MailboxProviderTable({ rows }: { rows: MailboxProviderFigures[] }) {
   const { t } = useTranslation()
-  const { formatRate } = useFormat()
+  const { formatNumber, formatRate } = useFormat()
   if (rows.every((row) => row.delivered.denominator === 0)) {
     return null
   }
@@ -38,11 +36,6 @@ export function MailboxProviderTable({
       <Text size="sm" c="dimmed">
         {t(($) => $.mailboxProviders.note)}
       </Text>
-      {inWindow && (
-        <Text size="sm" c="dimmed">
-          {t(($) => $.mailboxProviders.windowNote)}
-        </Text>
-      )}
       <DataTable
         withTableBorder
         highlightOnHover
@@ -61,7 +54,7 @@ export function MailboxProviderTable({
             accessor: 'sent',
             title: t(($) => $.mailboxProviders.columns.sent),
             textAlign: 'right',
-            render: (row) => row.delivered.denominator,
+            render: (row) => formatNumber(row.delivered.denominator),
           },
           {
             accessor: 'delivered',
@@ -85,7 +78,8 @@ export function MailboxProviderTable({
             accessor: 'complainedCount',
             title: t(($) => $.mailboxProviders.columns.complaints),
             textAlign: 'right',
-          } satisfies FieldColumn<MailboxProviderFigures>,
+            render: (row) => formatNumber(row.complainedCount),
+          },
           {
             accessor: 'complaintRate',
             title: t(($) => $.mailboxProviders.columns.complaintRate),

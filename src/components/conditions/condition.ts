@@ -117,7 +117,7 @@ export const subjectFields = {
   property: 'property',
 } as const
 const customFieldIdPrefix = 'customField:'
-export const eventFieldPrefix = 'event:'
+const eventFieldPrefix = 'event:'
 const trackingFieldPrefix = 'engagementTracking:'
 const sentByFieldPrefix = 'sentBy:'
 const stepMessageFieldPrefix = 'stepMessage:'
@@ -127,6 +127,16 @@ const httpFieldPrefix = 'http:'
 // A sent-by test is edited as a rule on the field "sentBy:<sender>", whose one operator names the
 // Broadcast or Automation picked as its value.
 export const sentByOperator = 'is'
+
+// eventFieldId is the field of the event test that counts the action, and eventActionOf the action
+// an event field counts.
+export function eventFieldId(action: string): string {
+  return `${eventFieldPrefix}${action}`
+}
+
+export function eventActionOf(field: string): string {
+  return field.slice(eventFieldPrefix.length)
+}
 
 // sentByFieldId is the field of the test that a sender of the kind sent the message.
 export function sentByFieldId(sender: MessageSender): string {
@@ -183,16 +193,6 @@ function propertySourceOf(field: string): BranchPropertySource {
     return { kind: 'http', name: field.slice(httpFieldPrefix.length) }
   }
   return { kind: 'trigger' }
-}
-
-// isPropertyField tells a field whose rule is a property test: of the triggering Event, of an
-// awaited one, or of an HTTP step's response.
-export function isPropertyField(field: string): boolean {
-  return (
-    field === subjectFields.property ||
-    field.startsWith(awaitedFieldPrefix) ||
-    field.startsWith(httpFieldPrefix)
-  )
 }
 
 export function customFieldId(key: string): string {
@@ -293,7 +293,7 @@ function presetOf(leaf: EventLeaf): string | undefined {
 function toEventRule(leaf: EventLeaf): RuleType {
   const preset = presetOf(leaf)
   return {
-    field: `${eventFieldPrefix}${leaf.action}`,
+    field: eventFieldId(leaf.action),
     operator: preset ?? leaf.operator,
     value: eventCountOf(
       preset === undefined ? leaf.times : undefined,
@@ -306,10 +306,7 @@ function toEventRule(leaf: EventLeaf): RuleType {
 // The value of a property rule: the property's key, typed in an input of its own, and the value
 // its test compares with. A value that does not fit is read as a blank key.
 const zPropertyValue = z.object({ key: z.string(), value: z.unknown().optional() })
-interface PropertyValue {
-  key: string
-  value?: unknown
-}
+type PropertyValue = z.infer<typeof zPropertyValue>
 
 export function propertyValue(value: unknown): PropertyValue {
   const parsed = zPropertyValue.safeParse(value)
@@ -654,7 +651,7 @@ type LeafKind = Exclude<NodeDraft['kind'], 'group'>
 // How a builder rule reads as a leaf of each kind, or as nothing when its operator names no test
 // the leaf takes. tsc checks that every kind of leaf is here.
 const leaves: Record<LeafKind, (rule: RuleType, timeZone?: string) => NodeDraft[]> = {
-  event: (rule) => toEventLeaf(rule.field.slice(eventFieldPrefix.length), rule),
+  event: (rule) => toEventLeaf(eventActionOf(rule.field), rule),
   tag: (rule) =>
     toHaveLeaf(rule, (operator) => ({ kind: 'tag', name: textOf(rule.value), operator })),
   telegram: (rule) => toHaveLeaf(rule, (operator) => ({ kind: 'telegram', operator })),
@@ -692,7 +689,7 @@ const subjectKinds = new Map<string, LeafKind>(
 )
 
 // leafKindOf is the kind of leaf a builder field edits, or undefined for a field that names none.
-function leafKindOf(field: string): LeafKind | undefined {
+export function leafKindOf(field: string): LeafKind | undefined {
   if (field.startsWith(eventFieldPrefix)) {
     return 'event'
   }

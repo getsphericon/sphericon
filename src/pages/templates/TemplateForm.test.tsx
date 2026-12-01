@@ -64,7 +64,7 @@ test('saving a message written in the editor sends its document unchanged and no
   const bodies = captureUpdates(WITH_DOC)
 
   const { screen } = await renderWithRouter(<TemplateEditPage />, EDIT_ROUTE)
-  await expect.element(screen.getByRole('button', { name: 'Insert variable' })).toBeEnabled()
+  await expect.element(screen.getByRole('button', { name: 'Insert a merge tag' })).toBeEnabled()
   await expectAccessible()
   await screen.getByRole('button', { name: 'Save' }).click()
 
@@ -81,8 +81,8 @@ test.each(['first_name', 'telegram_start_url'])(
     const bodies = captureUpdates(WITH_DOC)
 
     const { screen } = await renderWithRouter(<TemplateEditPage />, EDIT_ROUTE)
-    await expect.element(screen.getByRole('button', { name: 'Insert variable' })).toBeEnabled()
-    await screen.getByRole('button', { name: 'Insert variable' }).click()
+    await expect.element(screen.getByRole('button', { name: 'Insert a merge tag' })).toBeEnabled()
+    await screen.getByRole('button', { name: 'Insert a merge tag' }).click()
     await screen.getByRole('menuitem', { name: tag }).click()
     await screen.getByRole('button', { name: 'Save' }).click()
 
@@ -136,8 +136,8 @@ test('a new message is authored in the Brand kit and its palette is written into
     routeMount(templatesCreateRoute, { workspaceId: 'TestWs01' }),
   )
   await screen.getByLabelText('Name', { exact: false }).fill('Branded')
-  await expect.element(screen.getByRole('button', { name: 'Insert variable' })).toBeEnabled()
-  await screen.getByRole('button', { name: 'Insert variable' }).click()
+  await expect.element(screen.getByRole('button', { name: 'Insert a merge tag' })).toBeEnabled()
+  await screen.getByRole('button', { name: 'Insert a merge tag' }).click()
   await screen.getByRole('menuitem', { name: 'first_name' }).click()
   await screen.getByRole('button', { name: 'Save' }).click()
 

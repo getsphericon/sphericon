@@ -1,5 +1,4 @@
 import {
-  Group,
   Input,
   NumberInput,
   SegmentedControl,
@@ -13,15 +12,13 @@ import { useTranslation } from 'react-i18next'
 
 import { HttpHeaderRows } from '../../components/HttpHeaderRows.tsx'
 import { MergeTagMenu } from '../../components/MergeTagMenu.tsx'
-import { PropertyTagInsert } from '../../components/PropertyTagInsert.tsx'
 import { SmsContentEditor } from '../../components/sms/SmsContentEditor.tsx'
 import { TelegramContentEditor } from '../../components/telegram/TelegramContentEditor.tsx'
-import { TelegramUnsubscribeControl } from '../../components/telegram/TelegramUnsubscribeControl.tsx'
 import type { WaitUntilMomentInput } from '../../generated/site/types.gen.ts'
 import { zWaitUntilMomentInput } from '../../generated/site/zod.gen.ts'
 import { useSchemaForm } from '../../resources/schemaForm.ts'
-import { CONTACT_TAGS } from '../../utils/mergeTags.ts'
-import type { automationTags } from '../../utils/mergeTags.ts'
+import { CONTACT_TAGS, insertTag } from '../../utils/mergeTags.ts'
+import type { BoundTags } from '../../utils/mergeTags.ts'
 import type { EditedKind, EditedStep } from './definition.ts'
 import { HttpDryRun } from './HttpStepControls.tsx'
 import { IntegrationControl } from './IntegrationControl.tsx'
@@ -32,11 +29,6 @@ import { useValidator } from './stepValidator.ts'
 import type { StepValidator } from './stepValidator.ts'
 
 type StepOf<K extends EditedKind> = Extract<EditedStep, { kind: K }>
-
-// What a Step's content binds beyond the Contact's (automationTags): the merge tags of the Event its
-// Enrollment began on and of the Events the Wait for events before it arrived on, and those Events,
-// whose properties it reads by name.
-export type BoundTags = ReturnType<typeof automationTags>
 
 interface StepFormProps<K extends EditedKind> {
   step: StepOf<K>
@@ -96,18 +88,10 @@ function TelegramForm({ step, onEdit, validatorRef, bound }: StepFormProps<'tele
       />
       {/* An Automation's message also binds the Events its Enrollment began on and awaited. */}
       <TelegramContentEditor
-        extraTags={bound.tags}
-        propertySources={bound.sources}
+        bound={bound}
         value={values}
-        onChange={({ text, imageUrl, buttons, linkPreview }) =>
-          form.setValues({ text, imageUrl, buttons, linkPreview })
-        }
-      >
-        <TelegramUnsubscribeControl
-          label={values.unsubscribeButton}
-          onChange={(label) => form.setFieldValue('unsubscribeButton', label)}
-        />
-      </TelegramContentEditor>
+        onChange={(content) => form.setValues(content)}
+      />
     </Stack>
   )
 }
@@ -126,8 +110,7 @@ function SmsForm({ step, onEdit, validatorRef, bound }: StepFormProps<'sms'>) {
       />
       {/* An Automation's message also binds the Events its Enrollment began on and awaited. */}
       <SmsContentEditor
-        extraTags={bound.tags}
-        propertySources={bound.sources}
+        bound={bound}
         value={values}
         onChange={({ text, linkTracking }) => form.setValues({ text, linkTracking })}
       />
@@ -154,9 +137,7 @@ export function HttpForm({
   const locked = storedName !== undefined && values.name === storedName
   const body = useRef<HTMLTextAreaElement>(null)
   const insert = (tag: string) => {
-    const at = body.current?.selectionStart ?? values.body.length
-    const end = body.current?.selectionEnd ?? at
-    form.setFieldValue('body', `${values.body.slice(0, at)}{{ ${tag} }}${values.body.slice(end)}`)
+    form.setFieldValue('body', insertTag(values.body, body.current, tag))
   }
 
   return (
@@ -182,6 +163,7 @@ export function HttpForm({
           headers={values.headers}
           saved={values.stored}
           onChange={(headers) => form.setFieldValue('headers', headers)}
+          inputProps={(field) => form.getInputProps(`headers.${field}`)}
         />
       </Stack>
       <Stack gap="xs">
@@ -193,14 +175,11 @@ export function HttpForm({
           minRows={6}
           {...form.getInputProps('body')}
         />
-        <Group gap="xs">
-          <MergeTagMenu
-            label={t(($) => $.automations.httpInsertMergeTag)}
-            tags={[...CONTACT_TAGS, ...bound.tags]}
-            onInsert={insert}
-          />
-          <PropertyTagInsert sources={bound.sources} onInsert={insert} />
-        </Group>
+        <MergeTagMenu
+          tags={[...CONTACT_TAGS, ...bound.tags]}
+          sources={bound.sources}
+          onInsert={insert}
+        />
       </Stack>
       <HttpDryRun body={values.body} />
       <TextInput

@@ -26,7 +26,8 @@ import { Route as trackingRoute } from '../routes/workspaces/$workspaceId/settin
 import { Route as webhooksRoute } from '../routes/workspaces/$workspaceId/settings/webhooks.tsx'
 import { can } from '../utils/permissions.ts'
 import { workspaceOptions } from '../utils/workspace.ts'
-import { NavLinkLink } from './RouterLink.tsx'
+import { WorkspaceNavLink } from './WorkspaceNavLink.tsx'
+import type { WorkspaceNavPage } from './WorkspaceNavLink.tsx'
 
 // SettingsNavbar is the sidebar of the workspace settings area: a way back to the
 // workspace plus one link per settings page. General is the area's index, so it is
@@ -35,96 +36,57 @@ export function SettingsNavbar({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
 
-  const pages = [
+  // The Audit log, Webhooks and Privacy requests are offered only to a member who holds their
+  // Permission; the API refuses everyone else.
+  const pages: (WorkspaceNavPage & { visible?: boolean })[] = [
+    {
+      route: overviewRoute,
+      label: t(($) => $.settings.backToWorkspace),
+      icon: <IconArrowLeft size={18} />,
+      exact: true,
+    },
     {
       route: generalRoute,
       label: t(($) => $.settings.nav.general),
       icon: <IconSettings size={18} />,
       exact: true,
     },
+    { route: teamRoute, label: t(($) => $.settings.nav.team), icon: <IconUsers size={18} /> },
     {
-      route: teamRoute,
-      label: t(($) => $.settings.nav.team),
-      icon: <IconUsers size={18} />,
-      exact: false,
+      route: auditLogRoute,
+      label: t(($) => $.settings.nav.auditLog),
+      icon: <IconHistory size={18} />,
+      visible: can(workspace, 'audit:read'),
     },
-    // The Audit log, Webhooks and Privacy requests are offered only to a member who holds
-    // their Permission; the API refuses everyone else.
-    ...(can(workspace, 'audit:read')
-      ? [
-          {
-            route: auditLogRoute,
-            label: t(($) => $.settings.nav.auditLog),
-            icon: <IconHistory size={18} />,
-            exact: false,
-          },
-        ]
-      : []),
     {
       route: trackingRoute,
       label: t(($) => $.settings.nav.tracking),
       icon: <IconRadar size={18} />,
-      exact: false,
     },
+    { route: channelsRoute, label: t(($) => $.nav.channels), icon: <IconMessages size={18} /> },
+    { route: apiKeysRoute, label: t(($) => $.settings.nav.apiKeys), icon: <IconKey size={18} /> },
     {
-      route: channelsRoute,
-      label: t(($) => $.nav.channels),
-      icon: <IconMessages size={18} />,
-      exact: false,
+      route: webhooksRoute,
+      label: t(($) => $.settings.nav.webhooks),
+      icon: <IconWebhook size={18} />,
+      visible: can(workspace, 'webhooks:manage'),
     },
+    { route: mcpRoute, label: t(($) => $.settings.nav.mcp), icon: <IconRobot size={18} /> },
     {
-      route: apiKeysRoute,
-      label: t(($) => $.settings.nav.apiKeys),
-      icon: <IconKey size={18} />,
-      exact: false,
+      route: privacyRoute,
+      label: t(($) => $.settings.nav.privacy),
+      icon: <IconLock size={18} />,
+      visible: can(workspace, 'contacts:erase'),
     },
-    ...(can(workspace, 'webhooks:manage')
-      ? [
-          {
-            route: webhooksRoute,
-            label: t(($) => $.settings.nav.webhooks),
-            icon: <IconWebhook size={18} />,
-            exact: false,
-          },
-        ]
-      : []),
-    {
-      route: mcpRoute,
-      label: t(($) => $.settings.nav.mcp),
-      icon: <IconRobot size={18} />,
-      exact: false,
-    },
-    ...(can(workspace, 'contacts:erase')
-      ? [
-          {
-            route: privacyRoute,
-            label: t(($) => $.settings.nav.privacy),
-            icon: <IconLock size={18} />,
-            exact: false,
-          },
-        ]
-      : []),
   ]
 
   return (
     <Stack gap="xs">
-      <NavLinkLink
-        to={overviewRoute.to}
-        params={{ workspaceId }}
-        label={t(($) => $.settings.backToWorkspace)}
-        leftSection={<IconArrowLeft size={18} />}
-        activeOptions={{ exact: true }}
-      />
-      {pages.map(({ route, label, icon, exact }) => (
-        <NavLinkLink
-          key={route.to}
-          to={route.to}
-          params={{ workspaceId }}
-          label={label}
-          leftSection={icon}
-          activeOptions={{ exact }}
-        />
-      ))}
+      {pages
+        .filter(({ visible = true }) => visible)
+        .map((page) => (
+          <WorkspaceNavLink key={page.route.to} workspaceId={workspaceId} page={page} />
+        ))}
     </Stack>
   )
 }

@@ -4,18 +4,31 @@ import { beforeEach, expect, test, vi } from 'vitest'
 import {
   handleSiteAuthLogout,
   handleSiteWorkspacesAccountLink,
+  handleSiteWorkspacesList,
   handleSiteWorkspacesListDeleted,
   handleSiteWorkspacesRestore,
 } from '../generated/site/msw.gen.ts'
+import { workspace } from '../test/payloads.ts'
 import { requestTarget } from '../test/recording.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { worker } from '../test/worker.ts'
 import { UserMenu } from './UserMenu.tsx'
 
-// Opening the menu asks for the deleted workspaces; most tests have none.
+// Opening the menu asks for the deleted workspaces, and for the active one whether it offers the
+// Account link; most tests have no deleted workspace and an active one without the link.
 beforeEach(() => {
-  worker.use(handleSiteWorkspacesListDeleted({ body: [] }))
+  worker.use(
+    handleSiteWorkspacesListDeleted({ body: [] }),
+    handleSiteWorkspacesList({ body: [workspace({ id: 'AcmeWs01' })] }),
+  )
 })
+
+// The active workspace offers the Account link.
+function offerAccountLink() {
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace({ id: 'AcmeWs01', accountLinkAvailable: true })] }),
+  )
+}
 
 test('logout calls the site logout operation and navigates to login', async () => {
   const requests: string[] = []
@@ -60,25 +73,28 @@ test('a failed logout shows an error and stays put', async () => {
   expect(router.state.location.pathname).toBe('/workspaces/TestWs01')
 })
 
-test('shows the label and its initial in the avatar when given', async () => {
-  const { screen } = await renderWithRouter(<UserMenu label="ada@example.com" />)
-
-  await expect.element(screen.getByText('ada@example.com')).toBeInTheDocument()
-  await expect.element(screen.getByText('A', { exact: true })).toBeInTheDocument()
-})
-
 test('the account link item is absent unless the workspace offers it', async () => {
+  const served: string[] = []
+  worker.use(
+    handleSiteWorkspacesList(({ request }) => {
+      served.push(requestTarget(request))
+      return HttpResponse.json([workspace({ id: 'AcmeWs01' })])
+    }),
+  )
   const { screen } = await renderWithRouter(<UserMenu workspaceId="AcmeWs01" />)
   await screen.getByRole('button', { expanded: false }).click()
 
+  // The menu decides once the Workspace list has answered.
+  await expect.poll(() => served).toEqual(['GET /site/workspaces'])
   await expect.element(screen.getByText('Sign out')).toBeInTheDocument()
   expect(screen.container.textContent).not.toContain('Account')
 })
 
 test('a failed account link shows an error and opens nothing', async () => {
+  offerAccountLink()
   worker.use(handleSiteWorkspacesAccountLink(() => HttpResponse.error()))
   const open = vi.spyOn(window, 'open').mockReturnValue(null)
-  const { screen } = await renderWithRouter(<UserMenu workspaceId="AcmeWs01" accountLink />)
+  const { screen } = await renderWithRouter(<UserMenu workspaceId="AcmeWs01" />)
   await screen.getByRole('button', { expanded: false }).click()
   await screen.getByText('Account', { exact: true }).click()
 
@@ -87,6 +103,7 @@ test('a failed account link shows an error and opens nothing', async () => {
 })
 
 test('the account link item opens the external page with the token', async () => {
+  offerAccountLink()
   worker.use(
     handleSiteWorkspacesAccountLink({
       body: {
@@ -97,7 +114,7 @@ test('the account link item opens the external page with the token', async () =>
     }),
   )
   const open = vi.spyOn(window, 'open').mockReturnValue(null)
-  const { screen } = await renderWithRouter(<UserMenu workspaceId="AcmeWs01" accountLink />)
+  const { screen } = await renderWithRouter(<UserMenu workspaceId="AcmeWs01" />)
   await screen.getByRole('button', { expanded: false }).click()
   await screen.getByText('Account', { exact: true }).click()
 

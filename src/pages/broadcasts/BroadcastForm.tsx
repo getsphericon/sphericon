@@ -9,7 +9,6 @@ import { PostalAddressNotice } from '../../components/PostalAddressNotice.tsx'
 import { AnchorLink, ButtonLink } from '../../components/RouterLink.tsx'
 import { SmsContentEditor } from '../../components/sms/SmsContentEditor.tsx'
 import { TelegramContentEditor } from '../../components/telegram/TelegramContentEditor.tsx'
-import { TelegramUnsubscribeControl } from '../../components/telegram/TelegramUnsubscribeControl.tsx'
 import {
   siteIntegrationsListOptions,
   siteSegmentsListOptions,
@@ -229,19 +228,16 @@ function TelegramBroadcastForm({
             imageUrl: form.values.imageUrl,
             buttons: form.values.buttons,
             linkPreview: form.values.linkPreview,
+            unsubscribeButton: form.values.unsubscribeButton,
           }}
           onChange={(next) => {
             form.setFieldValue('text', next.text)
             form.setFieldValue('imageUrl', next.imageUrl)
             form.setFieldValue('buttons', next.buttons)
             form.setFieldValue('linkPreview', next.linkPreview)
+            form.setFieldValue('unsubscribeButton', next.unsubscribeButton)
           }}
-        >
-          <TelegramUnsubscribeControl
-            label={form.values.unsubscribeButton}
-            onChange={(label) => form.setFieldValue('unsubscribeButton', label)}
-          />
-        </TelegramContentEditor>
+        />
         <Group justify="flex-end">
           <ButtonLink variant="default" to={broadcastsRoute.to} params={{ workspaceId }}>
             {t(($) => $.actions.cancel)}

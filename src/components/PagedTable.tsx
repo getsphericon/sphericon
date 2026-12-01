@@ -113,6 +113,7 @@ export function PagedTable<TPage extends Page, TError extends ApiErrorLike, TKey
         onSortStatusChange: (next) => sort.onChange(String(next.columnAccessor), next.direction),
       }
     : {}
+  const emptyActions = empty.action ? <EmptyState.Actions>{empty.action}</EmptyState.Actions> : null
 
   return (
     // It grows into the page's free height, so an empty list's state sits in the page's middle.
@@ -128,7 +129,7 @@ export function PagedTable<TPage extends Page, TError extends ApiErrorLike, TKey
 
       {nothing ? (
         <CenteredEmptyState title={empty.title} description={empty.description}>
-          {empty.action ? <EmptyState.Actions>{empty.action}</EmptyState.Actions> : null}
+          {emptyActions}
         </CenteredEmptyState>
       ) : null}
 
@@ -159,7 +160,7 @@ export function PagedTable<TPage extends Page, TError extends ApiErrorLike, TKey
             fetching={list.isFetching}
             emptyState={
               <EmptyState title={empty.title} description={empty.description}>
-                {empty.action ? <EmptyState.Actions>{empty.action}</EmptyState.Actions> : null}
+                {emptyActions}
               </EmptyState>
             }
           />

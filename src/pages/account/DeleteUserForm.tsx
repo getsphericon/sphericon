@@ -16,6 +16,7 @@ import { useActionModal } from '../../hooks/useActionModal.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as loginRoute } from '../../routes/login.tsx'
 import { getSoleOwnedWorkspaces } from '../../utils/apiErrors.ts'
+import { FormActions } from './FormActions.tsx'
 
 // What a page does with the Workspaces a refused deletion names, the ones the User is the only
 // Owner of (ADR 0050): the acceptance screen offers to delete each.
@@ -131,16 +132,12 @@ export function DeleteUserForm({
             {...form.getInputProps('code')}
           />
         ) : null}
-        <Group justify="flex-end">
-          {onCancel ? (
-            <Button variant="default" onClick={onCancel}>
-              {t(($) => $.actions.cancel)}
-            </Button>
-          ) : null}
-          <Button type="submit" color="red" loading={deleteUser.isPending}>
-            {t(($) => $.profile.deleteUserButton)}
-          </Button>
-        </Group>
+        <FormActions
+          submitLabel={t(($) => $.profile.deleteUserButton)}
+          loading={deleteUser.isPending}
+          destructive
+          onCancel={onCancel}
+        />
       </Stack>
     </form>
   )
@@ -183,14 +180,12 @@ function DeleteUserLinkForm({
           data-autofocus
           {...form.getInputProps('email')}
         />
-        <Group justify="flex-end">
-          <Button variant="default" onClick={onCancel}>
-            {t(($) => $.actions.cancel)}
-          </Button>
-          <Button type="submit" color="red" loading={requestLink.isPending}>
-            {t(($) => $.profile.deleteUserLinkButton)}
-          </Button>
-        </Group>
+        <FormActions
+          submitLabel={t(($) => $.profile.deleteUserLinkButton)}
+          loading={requestLink.isPending}
+          destructive
+          onCancel={onCancel}
+        />
       </Stack>
     </form>
   )

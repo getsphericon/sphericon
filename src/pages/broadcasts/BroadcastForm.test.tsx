@@ -104,7 +104,7 @@ test('picking a template copies its subject and document, and saves the document
   await screen.getByRole('option', { name: 'Template 1' }).click()
   await expect.element(screen.getByLabelText(/^Subject/)).toHaveValue('Welcome aboard')
   await expectAccessible()
-  await expect.element(screen.getByRole('button', { name: 'Insert variable' })).toBeEnabled()
+  await expect.element(screen.getByRole('button', { name: 'Insert a merge tag' })).toBeEnabled()
   await chooseAudience(screen)
   await screen.getByRole('button', { name: 'Save' }).click()
 

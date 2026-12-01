@@ -11,14 +11,14 @@ import {
   handleSitePasskeysList,
   handleSitePasskeysRemove,
   handleSitePasskeysRename,
-} from '../generated/site/msw.gen.ts'
-import type { SitePasskeyList } from '../generated/site/types.gen.ts'
-import { expectAccessible } from '../test/expectAccessible.ts'
-import { testId } from '../test/payloads.ts'
-import { problem } from '../test/problem.ts'
-import { recording } from '../test/recording.ts'
-import { renderWithRouter } from '../test/renderWithRouter.tsx'
-import { worker } from '../test/worker.ts'
+} from '../../generated/site/msw.gen.ts'
+import type { SitePasskeyList } from '../../generated/site/types.gen.ts'
+import { expectAccessible } from '../../test/expectAccessible.ts'
+import { testId } from '../../test/payloads.ts'
+import { problem } from '../../test/problem.ts'
+import { recording } from '../../test/recording.ts'
+import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { worker } from '../../test/worker.ts'
 import { Passkeys } from './Passkeys.tsx'
 
 const registration = vi.hoisted(() => ({
@@ -60,7 +60,7 @@ function serve(list: SitePasskeyList) {
 
 test('the list shows each Passkey with its last use', async () => {
   serve({ items: [LAPTOP, PHONE], available: true, passwordSet: true, identityProofFresh: false })
-  const { screen } = await renderWithRouter(<Passkeys returnTo="/account/security" />)
+  const { screen } = await renderWithRouter(<Passkeys />)
 
   await expect.element(screen.getByText('My laptop')).toBeVisible()
   await expectAccessible()
@@ -70,7 +70,7 @@ test('the list shows each Passkey with its last use', async () => {
 
 test('a User with no Passkey is told what one is for', async () => {
   serve({ items: [], available: true, passwordSet: true, identityProofFresh: false })
-  const { screen } = await renderWithRouter(<Passkeys returnTo="/account/security" />)
+  const { screen } = await renderWithRouter(<Passkeys />)
 
   await expect.element(screen.getByText(/You have no passkeys yet/)).toBeVisible()
 })
@@ -83,7 +83,7 @@ test('adding a Passkey passes the options to the authenticator and finishes with
     handleSitePasskeysBeginRegistration({ body: { options: OPTIONS } }),
     handleSitePasskeysFinishRegistration(recording(finished, LAPTOP)),
   )
-  const { screen } = await renderWithRouter(<Passkeys returnTo="/account/security" />)
+  const { screen } = await renderWithRouter(<Passkeys />)
 
   await screen.getByRole('button', { name: 'Add a passkey' }).click()
   await screen.getByLabelText(/^Name this passkey/).fill('My laptop')
@@ -105,7 +105,7 @@ test('a User with no password adds one after a fresh provider login, with no pas
     handleSitePasskeysBeginRegistration({ body: { options: OPTIONS } }),
     handleSitePasskeysFinishRegistration(recording(finished, LAPTOP)),
   )
-  const { screen } = await renderWithRouter(<Passkeys returnTo="/account/security" />)
+  const { screen } = await renderWithRouter(<Passkeys />)
 
   await screen.getByRole('button', { name: 'Add a passkey' }).click()
   await screen.getByLabelText(/^Name this passkey/).fill('My laptop')
@@ -116,7 +116,7 @@ test('a User with no password adds one after a fresh provider login, with no pas
 
 test('a User with no password and no fresh provider login is sent to sign in again', async () => {
   serve({ items: [], available: true, passwordSet: false, identityProofFresh: false })
-  const { screen } = await renderWithRouter(<Passkeys returnTo="/account/security" />)
+  const { screen } = await renderWithRouter(<Passkeys />)
 
   await screen.getByRole('button', { name: 'Add a passkey' }).click()
 
@@ -159,7 +159,7 @@ test('a User with no password and a Passkey proves it with a Passkey check', asy
       return new HttpResponse(null, { status: 204 })
     }),
   )
-  const { screen } = await renderWithRouter(<Passkeys returnTo="/account/security" />)
+  const { screen } = await renderWithRouter(<Passkeys />)
 
   await screen.getByRole('button', { name: 'Add a passkey' }).click()
   await screen.getByRole('button', { name: 'Verify with a passkey' }).click()
@@ -178,7 +178,7 @@ test('a refused registration is reported', async () => {
       problem(422, 'the passkey could not be added: start again'),
     ),
   )
-  const { screen } = await renderWithRouter(<Passkeys returnTo="/account/security" />)
+  const { screen } = await renderWithRouter(<Passkeys />)
 
   await screen.getByRole('button', { name: 'Add a passkey' }).click()
   await screen.getByLabelText(/^Name this passkey/).fill('My laptop')
@@ -197,7 +197,7 @@ test('renaming a Passkey sends the new name', async () => {
       return HttpResponse.json({ ...LAPTOP, name: 'My desk' })
     }),
   )
-  const { screen } = await renderWithRouter(<Passkeys returnTo="/account/security" />)
+  const { screen } = await renderWithRouter(<Passkeys />)
 
   await screen.getByRole('button', { name: 'Rename' }).click()
   await screen.getByLabelText(/^Passkey name/).fill('My desk')
@@ -216,7 +216,7 @@ test('removing a Passkey asks for the password', async () => {
       return new HttpResponse(null, { status: 204 })
     }),
   )
-  const { screen } = await renderWithRouter(<Passkeys returnTo="/account/security" />)
+  const { screen } = await renderWithRouter(<Passkeys />)
 
   await screen.getByRole('button', { name: 'Remove' }).click()
   await screen.getByLabelText(/^Current password/).fill('secret-password')
@@ -230,7 +230,7 @@ test('removing a Passkey asks for the password', async () => {
 
 test('a User with no password and no fresh provider login is sent to sign in again to remove one', async () => {
   serve({ items: [LAPTOP], available: true, passwordSet: false, identityProofFresh: false })
-  const { screen } = await renderWithRouter(<Passkeys returnTo="/account/security" />)
+  const { screen } = await renderWithRouter(<Passkeys />)
 
   await screen.getByRole('button', { name: 'Remove' }).click()
 
@@ -240,7 +240,7 @@ test('a User with no password and no fresh provider login is sent to sign in aga
 test('a refused removal is reported', async () => {
   serve({ items: [LAPTOP], available: true, passwordSet: true, identityProofFresh: false })
   worker.use(handleSitePasskeysRemove(() => problem(409, 'this passkey is the last way')))
-  const { screen } = await renderWithRouter(<Passkeys returnTo="/account/security" />)
+  const { screen } = await renderWithRouter(<Passkeys />)
 
   await screen.getByRole('button', { name: 'Remove' }).click()
   await screen.getByLabelText(/^Current password/).fill('secret-password')
@@ -251,7 +251,7 @@ test('a refused removal is reported', async () => {
 
 test('an Instance without a host name shows no Passkeys', async () => {
   serve({ items: [], available: false, passwordSet: true, identityProofFresh: false })
-  const { screen } = await renderWithRouter(<Passkeys returnTo="/account/security" />)
+  const { screen } = await renderWithRouter(<Passkeys />)
 
   await expect.element(screen.getByText('Passkeys')).not.toBeInTheDocument()
 })

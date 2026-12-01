@@ -68,6 +68,7 @@ const BROWSER_LOGIC = [
   'src/pages/auth/signupSurveySchema.test.ts',
   'src/instance.test.ts',
   'src/router.test.ts',
+  'src/utils/rowClick.test.ts',
 ]
 
 export default defineConfig({

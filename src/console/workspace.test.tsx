@@ -323,7 +323,7 @@ test('shows the send volume and the rates with their counts per sending domain',
 
   await expect.element(screen.getByText('mail.soylent.test')).toBeInTheDocument()
   await expect.element(screen.getByText('0.25%')).toBeInTheDocument()
-  await expect.element(screen.getByText('3 / 1200')).toBeInTheDocument()
+  await expect.element(screen.getByText('3 / 1,200')).toBeInTheDocument()
   await expect.element(screen.getByText('Covers 96% of deliveries')).toBeInTheDocument()
   await expect.element(screen.getByText('4.6%')).toBeInTheDocument()
   await expect.element(screen.getByText('1,308')).toBeInTheDocument()

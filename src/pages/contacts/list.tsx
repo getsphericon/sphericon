@@ -1,5 +1,5 @@
 import { Button, CloseButton, Group, Menu, Modal, Stack, Text } from '@mantine/core'
-import { useDebouncedCallback, useDisclosure } from '@mantine/hooks'
+import { useDisclosure } from '@mantine/hooks'
 import {
   IconDownload,
   IconEye,
@@ -25,6 +25,7 @@ import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { ActiveTableFilters } from '../../components/TableFilters.tsx'
 import { TableToolbarAction } from '../../components/TableRefresh.tsx'
+import { useTableSearch } from '../../components/useTableSearch.tsx'
 import {
   siteContactsListOptions,
   siteContactsListQueryKey,
@@ -119,34 +120,21 @@ export function ContactsListPage() {
   // Importing a file is offered only with contacts:import (the API refuses everyone else).
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
   const contactActions = useContactActions(workspaceId)
-  const [search, setSearch] = useState(email ?? '')
-  // Back/forward or a link changes the URL search: the field follows it, unless it already
-  // shows that search (typing trims before it navigates).
-  const [seenEmail, setSeenEmail] = useState(email)
-  if (email !== seenEmail) {
-    setSeenEmail(email)
-    if (search.trim() !== (email ?? '')) {
-      setSearch(email ?? '')
-    }
-  }
   // A filter changes only its own key of the search and starts again from the first page.
   const setFilter = (patch: {
     email?: string | undefined
     tag?: string | undefined
     country?: string | undefined
   }) => void navigate({ search: (prev) => ({ ...prev, ...patch, page: undefined }), replace: true })
-  const applySearch = useDebouncedCallback((value: string) => {
-    setFilter({ email: value.trim() || undefined })
-  }, 300)
+  const searchPlaceholder = t(($) => $.contacts.searchPlaceholder)
+  const textFilter = useTableSearch(email, searchPlaceholder, (value) =>
+    setFilter({ email: value }),
+  )
   const showImport = (next: string | undefined) =>
     void pageNavigate({ search: (prev) => ({ ...prev, importId: next }), replace: true })
   const filtered = Boolean(email || tag || country)
-  const clearDraft = () => {
-    applySearch.cancel()
-    setSearch('')
-  }
   const clearFilters = () => {
-    clearDraft()
+    textFilter.header.onClearDraft()
     void pageNavigate({ search: {}, replace: true, viewTransition: false })
   }
 
@@ -219,23 +207,15 @@ export function ContactsListPage() {
           search: (
             <Group gap="xs" wrap="nowrap">
               <FilterTextInput
-                value={search}
-                onChange={(event) => {
-                  setSearch(event.currentTarget.value)
-                  applySearch(event.currentTarget.value)
-                }}
-                placeholder={t(($) => $.contacts.searchPlaceholder)}
+                {...textFilter.field}
+                placeholder={searchPlaceholder}
                 leftSection={<IconSearch size={14} />}
                 rightSection={
-                  search && (
+                  textFilter.field.value && (
                     <CloseButton
                       size="sm"
                       aria-label={t(($) => $.contacts.clearEmailSearch)}
-                      onClick={() => {
-                        applySearch.cancel()
-                        setSearch('')
-                        setFilter({ email: undefined })
-                      }}
+                      onClick={textFilter.clear}
                     />
                   )
                 }
@@ -247,8 +227,8 @@ export function ContactsListPage() {
               />
             </Group>
           ),
-          draft: search,
-          onClearDraft: clearDraft,
+          draft: textFilter.header.draft,
+          onClearDraft: textFilter.header.onClearDraft,
           toolbar: country && (
             <ActiveTableFilters
               filters={[

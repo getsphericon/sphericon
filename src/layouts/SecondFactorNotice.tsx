@@ -1,12 +1,12 @@
 import { Alert, Button, Card, Divider, Group, Stack, Text, Title } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
+import { ButtonLink } from '../components/RouterLink.tsx'
 import type { SiteWorkspaceResource } from '../generated/site/types.gen.ts'
 import { useFormat } from '../hooks/useFormat.ts'
 import { useLiftSecondFactorRequirement } from '../hooks/useSecondFactorRequirement.ts'
 import { Route as securityRoute } from '../routes/account/security.tsx'
 import { can } from '../utils/permissions.ts'
-import { ButtonLink } from './RouterLink.tsx'
 
 // SecondFactorGraceBanner reminds the User, on every page of the Workspace, of the
 // date by which they must set up a Second factor.

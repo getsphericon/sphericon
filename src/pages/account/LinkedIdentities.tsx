@@ -8,49 +8,40 @@ import {
   siteIdentitiesLinkMutation,
   siteIdentitiesListOptions,
   siteIdentitiesUnlinkMutation,
-} from '../generated/site/@tanstack/react-query.gen.ts'
+} from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
+  SiteLinkedIdentities,
   SiteLinkedIdentity,
   SiteSigninError,
   SiteSigninProvider,
-} from '../generated/site/types.gen.ts'
-import { useActionModal } from '../hooks/useActionModal.tsx'
-import { useResourceMutation } from '../hooks/useResourceMutation.ts'
-import { IdentityProof } from './IdentityProof.tsx'
-import { PasswordField } from './PasswordField.tsx'
-import { QueryBoundary } from './QueryBoundary.tsx'
-import { BlockSkeleton } from './Skeletons.tsx'
+} from '../../generated/site/types.gen.ts'
+import { useActionModal } from '../../hooks/useActionModal.tsx'
+import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { FormActions } from './FormActions.tsx'
+import { proofOf } from './proof.ts'
+import { ProofGate, ProofPasswordField } from './ProofGate.tsx'
+import { SecuritySection } from './SecuritySection.tsx'
 
 // The account's Linked identities (ADR 0048): one row per Sign-in provider the Instance enabled,
 // with Connect while the User has no account of it linked and Disconnect once they have, and a
 // Disconnect row for an identity whose provider the Instance no longer offers. Connecting asks for
-// the same proof as adding a Passkey (ADR 0176): the password, or a fresh provider sign-in or
-// Passkey check for a User with none, which lands back on `returnTo`. Nothing is shown on an
-// Instance with no provider and an account with no identity, so the title is part of what loads.
+// the same proof as adding a Passkey (ProofGate, ADR 0176). Nothing is shown on an Instance with no
+// provider and an account with no identity, so the title is part of what loads.
 interface LinkedIdentitiesProps {
-  returnTo: string
-  // Why a link just made did not succeed, which the provider's callback put on `returnTo`.
+  // Why a link just made did not succeed, which the provider's callback put on the security page.
   linkError: SiteSigninError | undefined
 }
 
-export function LinkedIdentities({ returnTo, linkError }: LinkedIdentitiesProps) {
+export function LinkedIdentities({ linkError }: LinkedIdentitiesProps) {
   const { t } = useTranslation()
   return (
-    <QueryBoundary
-      fallback={
-        <Stack>
-          <Title order={4}>{t(($) => $.signin.linked.title)}</Title>
-          <BlockSkeleton />
-        </Stack>
-      }
-      errorTitle={t(($) => $.security.loadErrorTitle)}
-    >
-      <IdentityList returnTo={returnTo} linkError={linkError} />
-    </QueryBoundary>
+    <SecuritySection title={t(($) => $.signin.linked.title)}>
+      <IdentityList linkError={linkError} />
+    </SecuritySection>
   )
 }
 
-function IdentityList({ returnTo, linkError }: LinkedIdentitiesProps) {
+function IdentityList({ linkError }: LinkedIdentitiesProps) {
   const { t } = useTranslation()
   // Both lists are fetched at once rather than one after the other.
   const [identities, providers] = useSuspenseQueries({
@@ -62,15 +53,10 @@ function IdentityList({ returnTo, linkError }: LinkedIdentitiesProps) {
     errorTitle: t(($) => $.signin.linked.disconnectErrorTitle),
   })
 
-  const { items, passwordSet, identityProofFresh } = identities.data
+  const { items } = identities.data
   const enabled = providers.data.items
   if (items.length === 0 && enabled.length === 0) {
     return null
-  }
-  const proof: LinkProof = {
-    passwordless: !passwordSet,
-    needsProof: !passwordSet && !identityProofFresh,
-    returnTo,
   }
 
   const disconnect = (identity: SiteLinkedIdentity) => (
@@ -99,7 +85,7 @@ function IdentityList({ returnTo, linkError }: LinkedIdentitiesProps) {
         return linked.length > 0 ? (
           linked.map((identity) => disconnect(identity))
         ) : (
-          <ConnectRow key={provider.name} provider={provider} proof={proof} />
+          <ConnectRow key={provider.name} provider={provider} standing={identities.data} />
         )
       })}
       {items
@@ -109,29 +95,24 @@ function IdentityList({ returnTo, linkError }: LinkedIdentitiesProps) {
   )
 }
 
-// What a link asks of the User: the password (`passwordless` false), nothing more for a User with
-// no password whose session holds a fresh proof, or a fresh proof first (`needsProof`), after which
-// the browser lands back on `returnTo`.
-interface LinkProof {
-  passwordless: boolean
-  needsProof: boolean
-  returnTo: string
-}
-
 // One provider the User has no account of linked: Connect opens the proof in a modal.
-function ConnectRow({ provider, proof }: { provider: SiteSigninProvider; proof: LinkProof }) {
+function ConnectRow({
+  provider,
+  standing,
+}: {
+  provider: SiteSigninProvider
+  standing: SiteLinkedIdentities
+}) {
   const { t } = useTranslation()
   const connect = useActionModal(
     t(($) => $.signin.linked.connectTitle, { provider: provider.displayName }),
-    (close) =>
-      proof.needsProof ? (
-        <IdentityProof
-          hint={t(($) => $.signin.linked.providerLoginHint)}
-          returnTo={proof.returnTo}
-        />
-      ) : (
-        <ConnectForm provider={provider} passwordless={proof.passwordless} onClose={close} />
-      ),
+    (close) => (
+      <ProofGate standing={standing} hint={t(($) => $.signin.linked.providerLoginHint)}>
+        {(passwordless) => (
+          <ConnectForm provider={provider} passwordless={passwordless} onClose={close} />
+        )}
+      </ProofGate>
+    ),
   )
   return (
     <>
@@ -146,9 +127,8 @@ function ConnectRow({ provider, proof }: { provider: SiteSigninProvider; proof: 
   )
 }
 
-// ConnectForm gives the proof (the password, or nothing for a User with no password whose proof
-// is fresh) and starts the link: the server answers the provider's URL, which the browser follows;
-// the provider sends it back to the security page.
+// ConnectForm gives the proof and starts the link: the server answers the provider's URL, which
+// the browser follows; the provider sends it back to the security page.
 function ConnectForm({
   provider,
   passwordless,
@@ -172,9 +152,7 @@ function ConnectForm({
     <form
       onSubmit={form.onSubmit((v) =>
         start.mutate({
-          body: passwordless
-            ? { provider: provider.name }
-            : { provider: provider.name, currentPassword: v.currentPassword },
+          body: { provider: provider.name, ...proofOf(passwordless, v.currentPassword) },
         }),
       )}
     >
@@ -182,22 +160,16 @@ function ConnectForm({
         <Text size="sm">
           {t(($) => $.signin.linked.connectDescription, { provider: provider.displayName })}
         </Text>
-        {passwordless ? null : (
-          <PasswordField
-            label={t(($) => $.security.passwordLabel)}
-            required
-            data-autofocus
-            {...form.getInputProps('currentPassword')}
-          />
-        )}
-        <Group justify="flex-end">
-          <Button variant="default" onClick={onClose}>
-            {t(($) => $.actions.cancel)}
-          </Button>
-          <Button type="submit" loading={start.isPending}>
-            {t(($) => $.actions.continue)}
-          </Button>
-        </Group>
+        <ProofPasswordField
+          passwordless={passwordless}
+          data-autofocus
+          {...form.getInputProps('currentPassword')}
+        />
+        <FormActions
+          submitLabel={t(($) => $.actions.continue)}
+          loading={start.isPending}
+          onCancel={onClose}
+        />
       </Stack>
     </form>
   )

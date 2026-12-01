@@ -1,5 +1,3 @@
-import { QueryClient } from '@tanstack/react-query'
-import { createMemoryHistory, RouterProvider } from '@tanstack/react-router'
 import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
@@ -10,18 +8,10 @@ import {
   handleSiteWorkspacesList,
   handleSiteSecondFactorGetStatus,
 } from '../generated/site/msw.gen.ts'
-import { createAppRouter } from '../router.ts'
 import { workspace } from '../test/payloads.ts'
-import { renderWithProviders } from '../test/renderWithProviders.tsx'
+import { renderApp } from '../test/renderWithRouter.tsx'
 import { requestGate } from '../test/requestGate.ts'
 import { worker } from '../test/worker.ts'
-
-async function openPage(path: string) {
-  const router = createAppRouter(new QueryClient({ defaultOptions: { queries: { retry: false } } }))
-  router.update({ ...router.options, history: createMemoryHistory({ initialEntries: [path] }) })
-  await renderWithProviders(<RouterProvider router={router} />)
-  return router
-}
 
 test.each([
   ['/forgot-password', 'Reset your password'],
@@ -44,13 +34,13 @@ test.each([
     }),
     handleSiteWorkspacesList({ body: [workspace({ id: 'AcmeWs01', name: 'Acme' })] }),
   )
-  await openPage(path)
+  await renderApp(path)
   await expect.poll(() => document.title).toBe(`${title} · sphericon`)
 })
 
 test('the first Tab skips navigation and a page change focuses the new heading', async () => {
   await page.viewport(1280, 800)
-  const router = await openPage('/forgot-password')
+  const { router } = await renderApp('/forgot-password')
   const skip = page.getByRole('link', { name: 'Skip to main content' })
   await expect.element(page.getByRole('heading', { name: 'Reset your password' })).toBeVisible()
   await userEvent.tab()
@@ -78,7 +68,7 @@ test('the main landmark keeps focus while an invitation finishes loading', async
       { baseUrl: '/site' },
     ),
   )
-  const router = await openPage('/console/login')
+  const { router } = await renderApp('/console/login')
   await expect.element(page.getByRole('heading', { name: 'Staff sign in' })).toBeVisible()
   const navigation = router.navigate({ to: '/invitations/$token', params: { token: 'inv-1' } })
   await gate.received

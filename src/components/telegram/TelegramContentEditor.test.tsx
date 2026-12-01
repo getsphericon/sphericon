@@ -5,7 +5,13 @@ import { renderWithProviders } from '../../test/renderWithProviders.tsx'
 import type { TelegramContentValue } from '../../utils/telegramContent.ts'
 import { TelegramContentEditor } from './TelegramContentEditor.tsx'
 
-const BASE: TelegramContentValue = { text: '', imageUrl: '', buttons: [], linkPreview: true }
+const BASE: TelegramContentValue = {
+  text: '',
+  imageUrl: '',
+  buttons: [],
+  linkPreview: true,
+  unsubscribeButton: '',
+}
 
 function Harness({ initial }: { initial: TelegramContentValue }) {
   const [value, setValue] = useState(initial)
@@ -47,4 +53,16 @@ test('a merge tag is inserted into the text', async () => {
   await screen.getByRole('menuitem', { name: 'first_name' }).click()
 
   await expect.element(screen.getByLabelText('Message')).toHaveValue('{{ first_name }}')
+})
+
+test('the unsubscribe button is part of the content and shows last in the preview', async () => {
+  const screen = await renderWithProviders(
+    <Harness initial={{ ...BASE, buttons: [{ label: 'Open', url: 'https://example.com/a' }] }} />,
+  )
+
+  await screen.getByRole('switch', { name: /^Unsubscribe button/ }).click()
+  await screen.getByLabelText('Button label').fill('Stop')
+
+  const preview = screen.getByRole('figure', { name: 'Preview for a sample contact' })
+  await expect.element(preview).toHaveTextContent('OpenStop')
 })

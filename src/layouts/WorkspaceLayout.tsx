@@ -6,9 +6,6 @@ import { useCallback, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
-import { AppNavbar } from '../components/AppNavbar.tsx'
-import { SecondFactorBlocked, SecondFactorGraceBanner } from '../components/SecondFactorNotice.tsx'
-import { SettingsNavbar } from '../components/SettingsNavbar.tsx'
 import { UpdateBanner } from '../components/UpdateBanner.tsx'
 import { UserMenu } from '../components/UserMenu.tsx'
 import { siteWorkspacesListOptions } from '../generated/site/@tanstack/react-query.gen.ts'
@@ -20,7 +17,10 @@ import { Route as newWorkspaceRoute } from '../routes/workspaces/new.tsx'
 import { isSecondFactorRequiredError } from '../utils/apiErrors.ts'
 import { can } from '../utils/permissions.ts'
 import { secondFactorStanding } from '../utils/secondFactorStanding.ts'
+import { AppNavbar } from './AppNavbar.tsx'
 import { DashboardShell } from './DashboardShell.tsx'
+import { SecondFactorBlocked, SecondFactorGraceBanner } from './SecondFactorNotice.tsx'
+import { SettingsNavbar } from './SettingsNavbar.tsx'
 
 // The last option of the switcher is not a Workspace: choosing it opens the create screen.
 const CREATE_OPTION = '+new'
@@ -229,10 +229,7 @@ export function WorkspaceLayout() {
       headerRight={
         <Group gap="sm" wrap="nowrap" flex={1} miw={0} justify="flex-end">
           <WorkspaceSwitcher workspaceId={workspaceId} workspaces={workspaces} />
-          <UserMenu
-            workspaceId={workspaceId}
-            accountLink={current?.accountLinkAvailable ?? false}
-          />
+          <UserMenu workspaceId={workspaceId} />
         </Group>
       }
     />

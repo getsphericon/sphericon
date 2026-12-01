@@ -77,8 +77,8 @@ function toNodes(parent: Node, prefix: string): ReactNode[] {
 }
 
 // TelegramPreview approximates the message's bubble for a sample Contact: the merge tags resolved,
-// the allowed formatting applied, the image above and the buttons below, one per row. It is a figure
-// named as the editor heads it.
+// the allowed formatting applied, the image above and the buttons below, one per row, the unsubscribe
+// button last as the bot sends it. It is a figure named as the editor heads it.
 export function TelegramPreview({ content }: { content: TelegramContentValue }) {
   const { t } = useTranslation()
   const resolved = useMemo(() => resolveTags(content.text), [content.text])
@@ -102,13 +102,15 @@ export function TelegramPreview({ content }: { content: TelegramContentValue }) 
         )}
         <Text size="sm">{nodes}</Text>
       </Paper>
-      {buttons.map((b, i) => (
-        <Paper key={i} withBorder radius="sm" py={4} px="sm" ta="center">
-          <Text size="sm" c="blue">
-            {b.label}
-          </Text>
-        </Paper>
-      ))}
+      {[...buttons.map((b) => b.label), content.unsubscribeButton]
+        .filter((label) => label !== '')
+        .map((label, i) => (
+          <Paper key={i} withBorder radius="sm" py={4} px="sm" ta="center">
+            <Text size="sm" c="blue">
+              {label}
+            </Text>
+          </Paper>
+        ))}
     </Stack>
   )
 }
