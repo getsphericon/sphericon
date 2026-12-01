@@ -9,7 +9,8 @@ import {
 import type { AnyRoute } from '@tanstack/react-router'
 import type { ReactElement } from 'react'
 
-import { renderWithProviders } from './renderWithProviders.tsx'
+import { createAppRouter } from '../router.ts'
+import { makeQueryClient, renderWithProviders } from './renderWithProviders.tsx'
 
 interface PageMount {
   route: AnyRoute
@@ -98,5 +99,15 @@ export async function renderWithRouter(
     defaultNotFoundComponent: () => null,
   })
   const screen = await renderWithProviders(<RouterProvider router={router} />)
+  return { screen, router }
+}
+
+// renderApp mounts the whole app at `path`: the real route tree with its guards and layouts, its
+// loaders and its pages on one tracked QueryClient, as src/main.tsx does.
+export async function renderApp(path: string) {
+  const queryClient = makeQueryClient()
+  const router = createAppRouter(queryClient)
+  router.update({ ...router.options, history: createMemoryHistory({ initialEntries: [path] }) })
+  const screen = await renderWithProviders(<RouterProvider router={router} />, queryClient)
   return { screen, router }
 }

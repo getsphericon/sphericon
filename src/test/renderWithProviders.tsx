@@ -17,15 +17,15 @@ import { trackQueryClient } from './queryClients.ts'
 // suite takes about 40% longer and times out under load.
 //
 // Components that depend on the router (useNavigate/useParams) need the router
-// wrapper from renderWithRouter.tsx instead.
-function makeQueryClient() {
+// wrapper from renderWithRouter.tsx instead; the whole app (renderApp there) passes the client its
+// router loads with, so the router and the pages share one cache, as in src/main.tsx.
+export function makeQueryClient() {
   return new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   })
 }
 
-export async function renderWithProviders(ui: ReactNode) {
-  const queryClient = makeQueryClient()
+export async function renderWithProviders(ui: ReactNode, queryClient = makeQueryClient()) {
   trackQueryClient(queryClient)
 
   function Wrapper({ children }: { children: ReactNode }) {
