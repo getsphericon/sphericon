@@ -193,6 +193,7 @@ func TestACreditSetAfterTheMessageIsPrunedCountsOnItsStep(t *testing.T) {
 func TestARefusalTakesTheCreditOffItsStep(t *testing.T) {
 	env := testhelper.Setup(t)
 	placeOrder(t, env, fixtures.ContactClickerAutomationID, "C-1")
+	_, credited := clicksStepRevenue(t, env)
 
 	err := testhelper.Module[*trackingwithdrawal.UseCase](env).Withdraw(t.Context(), env.DB.Scoped(fixtures.EmporiumID),
 		trackingwithdrawal.Refusal{Channel: channels.Email, Destination: fixtures.OutboundEmporiumAutomationClickDestination})
@@ -201,6 +202,7 @@ func TestARefusalTakesTheCreditOffItsStep(t *testing.T) {
 	cleared := orderOf(t, env, "C-1")
 	_, a := creditedTo(cleared)
 	version, step := clicksStepRevenue(t, env)
+	assert.EqualValues(t, 2000, credited, "the Step counted the Order before the refusal")
 	assert.Zero(t, a)
 	assert.Zero(t, version)
 	assert.Zero(t, step)
