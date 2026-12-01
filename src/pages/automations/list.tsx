@@ -15,7 +15,6 @@ import type { MouseEvent, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ArchiveViewControl } from '../../components/ArchiveViewControl.tsx'
-import { draftState } from '../../components/draftState.ts'
 import { EventActionName } from '../../components/EventActionName.tsx'
 import { FilterTextInput, FilterSelect } from '../../components/FilterInputs.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
@@ -24,6 +23,7 @@ import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { AnchorLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { ActiveTableFilters } from '../../components/TableFilters.tsx'
+import { draftState } from '../../editing/draftState.ts'
 import {
   siteAutomationsPublishMutation,
   siteAutomationsArchiveMutation,

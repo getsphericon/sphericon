@@ -3,10 +3,10 @@ import { IconArrowBackUp, IconUpload } from '@tabler/icons-react'
 import type { UseMutationOptions } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { draftState } from '../editing/draftState.ts'
+import type { DraftStatus } from '../editing/draftState.ts'
 import { useConfirmation } from '../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
-import { draftState } from './draftState.ts'
-import type { DraftStatus } from './draftState.ts'
 import { headerControl } from './headerControl.ts'
 
 // Publish and Revert act on the stored content the page shows, so they name its revision (ADR 0119).
