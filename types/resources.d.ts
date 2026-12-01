@@ -101,6 +101,7 @@ export default interface Resources {
       "saveErrorTitle": "Failed to save contact",
       "segmentArchiveErrorTitle": "Failed to archive segment",
       "segmentLoadErrorTitle": "Failed to load segments",
+      "segmentPreviewErrorTitle": "Failed to preview segment",
       "segmentRestoreErrorTitle": "Failed to restore segment",
       "segmentSaveErrorTitle": "Failed to save segment",
       "tagDeleteErrorTitle": "Failed to delete tag",

@@ -12,6 +12,7 @@ import {
   handleSiteSegmentsCreate,
   handleSiteSegmentsGet,
   handleSiteSegmentsList,
+  handleSiteSegmentsPreview,
   handleSiteSegmentsUpdate,
 } from '../../generated/site/msw.gen.ts'
 import { NumberOperator, PresenceOperator, TextOperator } from '../../generated/site/types.gen.ts'
@@ -22,6 +23,7 @@ import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspace
 import { Route as segmentsCreateRoute } from '../../routes/workspaces/$workspaceId/segments/new.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { EMPTY_CONDITION, eventActions, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
+import { problem } from '../../test/problem.ts'
 import { recording, requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
@@ -445,6 +447,70 @@ test("a Segment's Condition edited in the builder is saved in the typed shape it
         },
       },
     ])
+})
+
+// A stored Segment that counts purchases over all time.
+const BOUGHT_TWICE: SegmentCondition = {
+  ...EMPTY_CONDITION,
+  entries: [{ kind: 'event', action: 'purchase', operator: 'atLeast', times: 2 }],
+}
+const BUYERS = {
+  archivedAt: null,
+  id: testId(7),
+  name: 'Buyers',
+  condition: BOUGHT_TWICE,
+  authors: [],
+  revision: 1,
+  ...TIMESTAMPS,
+}
+
+test('the preview counts the Contacts the Condition being edited matches, once it is complete', async () => {
+  const previews: unknown[] = []
+  serveCatalogue()
+  worker.use(
+    handleSiteEventsActions({ body: eventActions(['purchase']) }),
+    handleSiteSegmentsGet({ body: BUYERS }),
+    handleSiteSegmentsPreview(
+      recording(previews, { count: 3, unknownEngagement: 2, eventsKeptDays: 30 }),
+    ),
+  )
+  const { screen } = await renderWithRouter(<SegmentEditPage />, EDIT_ROUTE)
+  const preview = screen.getByRole('button', { name: 'Preview segment' })
+
+  await screen.getByLabelText('Times').clear()
+  await expect.element(preview).toBeDisabled()
+  await screen.getByLabelText('Times').fill('3')
+  await preview.click()
+
+  await expect
+    .poll(() => previews)
+    .toEqual([
+      {
+        condition: {
+          ...EMPTY_CONDITION,
+          entries: [{ kind: 'event', action: 'purchase', operator: 'atLeast', times: 3 }],
+        },
+      },
+    ])
+  await expect.element(screen.getByText('3 matching contacts')).toBeInTheDocument()
+  await expect
+    .element(screen.getByText('2 contacts left out: their opens and clicks are not tracked'))
+    .toBeInTheDocument()
+  await expect.element(screen.getByText('Events of the last 30 days are kept')).toBeInTheDocument()
+})
+
+test('a preview the server refuses says so', async () => {
+  serveCatalogue()
+  worker.use(
+    handleSiteEventsActions({ body: eventActions(['purchase']) }),
+    handleSiteSegmentsGet({ body: BUYERS }),
+    handleSiteSegmentsPreview(() => problem(500)),
+  )
+  const { screen } = await renderWithRouter(<SegmentEditPage />, EDIT_ROUTE)
+
+  await screen.getByRole('button', { name: 'Preview segment' }).click()
+
+  await expect.element(screen.getByText('Failed to preview segment')).toBeInTheDocument()
 })
 
 // The Condition builder's caveat on a test of an open (ADR 0189).

@@ -9,6 +9,7 @@ import type { CreateSegmentInput } from '../../generated/site/types.gen.ts'
 import type { ResourceFormProps } from '../../resources/defineResource.tsx'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { Route as segmentsRoute } from '../../routes/workspaces/$workspaceId/segments/index.tsx'
+import { SegmentPreview } from './SegmentPreview.tsx'
 
 // What the form submits: the create input, which always carries a Condition (a Segment is one).
 export type SegmentPayload = Pick<CreateSegmentInput, 'name' | 'condition'>
@@ -36,12 +37,15 @@ export function SegmentForm({
           label={t(($) => $.segments.conditionLabel)}
           description={t(($) => $.segments.conditionHint)}
         >
-          <ConditionBuilder
-            workspaceId={workspaceId}
-            place="segment"
-            initialValue={toCondition(form.values.condition, 'segment') ?? emptyGroup}
-            onChange={(next) => form.setFieldValue('condition', next)}
-          />
+          <Stack gap="xs">
+            <ConditionBuilder
+              workspaceId={workspaceId}
+              place="segment"
+              initialValue={toCondition(form.values.condition, 'segment') ?? emptyGroup}
+              onChange={(next) => form.setFieldValue('condition', next)}
+            />
+            <SegmentPreview workspaceId={workspaceId} draft={form.values.condition} />
+          </Stack>
         </Input.Wrapper>
 
         <Group justify="flex-end">

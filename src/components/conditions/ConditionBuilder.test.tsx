@@ -9,7 +9,6 @@ import {
   handleSiteCustomFieldsList,
   handleSiteEventsActions,
   handleSiteEventsPropertyKeys,
-  handleSiteSegmentsPreview,
 } from '../../generated/site/msw.gen.ts'
 import {
   MomentOperator,
@@ -20,7 +19,6 @@ import {
 import type { RuleCondition, SegmentCondition } from '../../generated/site/types.gen.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { eventActions, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
-import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
 import { emptyGroup } from './condition.ts'
@@ -48,7 +46,7 @@ async function renderBuilder(
   )
 }
 
-function serve(previewBodies: unknown[] = []) {
+function serve() {
   worker.use(
     handleSiteEventsActions({
       body: eventActions(['purchase']),
@@ -102,7 +100,6 @@ function serve(previewBodies: unknown[] = []) {
         },
       ]),
     }),
-    handleSiteSegmentsPreview(recording(previewBodies, { count: 3, unknownEngagement: 2 })),
   )
 }
 
@@ -118,20 +115,6 @@ const emailContains: SegmentCondition = {
   ],
 }
 
-test('sends the current Condition to the segment preview', async () => {
-  const previews: unknown[] = []
-  serve(previews)
-  const { screen } = await renderBuilder(emailContains)
-
-  await screen.getByRole('button', { name: 'Preview segment' }).click()
-
-  await expect.poll(() => previews).toEqual([{ condition: emailContains }])
-  await expect.element(screen.getByText('3 matching contacts')).toBeInTheDocument()
-  await expect
-    .element(screen.getByText('2 contacts left out: their opens and clicks are not tracked'))
-    .toBeInTheDocument()
-})
-
 test("a Segment's builder offers no test of the triggering Event", async () => {
   serve()
   const { screen } = await renderBuilder(emailContains)
@@ -142,7 +125,6 @@ test("a Segment's builder offers no test of the triggering Event", async () => {
   await expect
     .element(screen.getByRole('option', { name: 'Event property' }))
     .not.toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Preview segment' })).toBeInTheDocument()
 })
 
 // An event field reads as its action: a System event by its words, a tracked action by its name.
@@ -161,7 +143,7 @@ test('an event field names a System event by its words and a tracked action as i
   await expect.element(screen.getByRole('option', { name: 'Did "purchase"' })).toBeVisible()
 })
 
-test("a Rule's builder offers the test of the triggering Event, with its key, and no segment preview", async () => {
+test("a Rule's builder offers the test of the triggering Event, with its key", async () => {
   serve()
   const onChange = vi.fn<(draft: ConditionDraft) => void>()
   const { screen } = await renderBuilder(emptyGroup, { place: 'rule', onChange })
@@ -186,9 +168,6 @@ test("a Rule's builder offers the test of the triggering Event, with its key, an
         },
       ],
     })
-  await expect
-    .element(screen.getByRole('button', { name: 'Preview segment' }))
-    .not.toBeInTheDocument()
 })
 
 test("a property's presence test keeps its key and asks for no value", async () => {
@@ -252,36 +231,27 @@ const counted: SegmentCondition = {
   entries: [{ kind: 'event', action: 'purchase', operator: 'atLeast', times: 2, withinDays: 7 }],
 }
 
-test('an event rule edits its count and its window, and previews what it shows', async () => {
-  const previews: unknown[] = []
-  serve(previews)
-  const { screen } = await renderBuilder(counted)
+test('an event rule edits its count and its window', async () => {
+  serve()
+  const onChange = vi.fn<(draft: ConditionDraft) => void>()
+  const { screen } = await renderBuilder(counted, { onChange })
 
   await screen.getByLabelText('Times').fill('3')
   await screen.getByLabelText('In the last (days)').fill('14')
-  await screen.getByRole('button', { name: 'Preview segment' }).click()
 
   await expect.element(screen.getByLabelText('Times')).toHaveValue('3')
   await expect.element(screen.getByLabelText('In the last (days)')).toHaveValue('14')
   await expect
-    .poll(() => previews)
-    .toEqual([
-      {
-        condition: {
-          ...counted,
-          entries: [
-            { kind: 'event', action: 'purchase', operator: 'atLeast', times: 3, withinDays: 14 },
-          ],
-        },
-      },
-    ])
+    .poll(() => onChange.mock.lastCall?.[0].entries)
+    .toEqual([{ kind: 'event', action: 'purchase', operator: 'atLeast', times: 3, withinDays: 14 }])
 })
 
 // The operator the user picked stays picked while the count is typed: "at least 1" on the way to
 // 15 is not turned into the "performed" preset, and an emptied count stays empty and required.
 test('a count is typed digit by digit and can be emptied', async () => {
   serve()
-  const { screen } = await renderBuilder(counted)
+  const onChange = vi.fn<(draft: ConditionDraft) => void>()
+  const { screen } = await renderBuilder(counted, { onChange })
   const times = screen.getByLabelText('Times')
 
   await userEvent.clear(times)
@@ -299,7 +269,9 @@ test('a count is typed digit by digit and can be emptied', async () => {
   await expect
     .element(screen.getByRole('combobox', { name: 'Operator' }))
     .toHaveValue('at least (times)')
-  await expect.element(screen.getByRole('button', { name: 'Preview segment' })).toBeDisabled()
+  await expect
+    .poll(() => onChange.mock.lastCall?.[0].entries)
+    .toEqual([{ kind: 'event', action: 'purchase', operator: 'atLeast', withinDays: 7 }])
 })
 
 test('a loaded count of at least once shows as the performed preset, with only its window', async () => {
@@ -445,7 +417,7 @@ const clickedLastMonth: SegmentCondition = {
 
 // What the filter of a click offers: the keys of recent clicks, the kept Broadcasts and, asked
 // for, the archived ones.
-function serveClicks(previewBodies: unknown[]) {
+function serveClicks() {
   worker.use(
     handleSiteEventsActions({
       body: eventActions(['email.clicked'], { messageActions: ['email.clicked'] }),
@@ -460,20 +432,14 @@ function serveClicks(previewBodies: unknown[]) {
       return HttpResponse.json({ items, page: 1, pageSize: 100, totalItems: 1, totalPages: 1 })
     }),
     handleSiteAutomationsList(() => HttpResponse.json(page([]))),
-    handleSiteSegmentsPreview(
-      recording(previewBodies, { count: 1, unknownEngagement: 0, eventsKeptDays: 400 }),
-    ),
   )
 }
 
 test("an event test's filter opens in its own builder, offering the senders of the message", async () => {
-  const previews: unknown[] = []
-  serveClicks(previews)
+  serveClicks()
   const { screen } = await renderBuilder(clickedLastMonth)
 
-  await expect
-    .element(screen.getByText('Events of the last 400 days are kept').first())
-    .toBeInTheDocument()
+  await expect.element(screen.getByText('Events of the last 400 days are kept')).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Filter (2 tests)' }).click()
 
   const archived = screen.getByLabelText('Offer archived broadcasts and automations')
@@ -482,14 +448,12 @@ test("an event test's filter opens in its own builder, offering the senders of t
   await expect.element(sender).toHaveValue('Last month (archived)')
   await expectAccessible()
   await screen.getByRole('button', { name: 'Done' }).click()
-  await screen.getByRole('button', { name: 'Preview segment' }).click()
 
-  await expect.poll(() => previews).toEqual([{ condition: clickedLastMonth }])
-  await expect.element(screen.getByText('1 matching contact')).toBeInTheDocument()
+  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
 })
 
 test("a Branch path's event test opens its filter's builder as a Segment's does", async () => {
-  serveClicks([])
+  serveClicks()
   const { screen } = await renderBuilder(clickedLastMonth, { place: 'branch' })
 
   await screen.getByRole('button', { name: 'Filter (2 tests)' }).click()

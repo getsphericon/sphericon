@@ -1,6 +1,6 @@
-import { Button, Checkbox, Group, Stack, Text } from '@mantine/core'
+import { Checkbox, Stack } from '@mantine/core'
 import { QueryBuilderMantine } from '@react-querybuilder/mantine'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import type { TFunction } from 'i18next'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -13,7 +13,6 @@ import {
   siteCustomFieldsListOptions,
   siteEventsActionsOptions,
   siteEventsPropertyKeysOptions,
-  siteSegmentsPreviewMutation,
   siteTagsListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import {
@@ -39,7 +38,6 @@ import {
   stepMessageFieldId,
   subjectFields,
   subjectless,
-  toCondition,
   toDraft,
   toQuery,
   trackingFieldId,
@@ -231,7 +229,7 @@ interface ConditionBuilderProps {
   onChange: (draft: ConditionDraft) => void
   // Whose Condition it is (ADR 0181): the builder offers what the place admits. A Rule has an
   // Event, whose properties it tests beside the Contact, an Event filter only the Event's
-  // properties; only a Segment's Condition is previewed.
+  // properties.
   place: ConditionPlace
   // The values offered for a property's text test, by the property's key: the names of the
   // catalogue a property holds (an Event filter's `tag` of contact.tagged). A suggestion, not a
@@ -260,7 +258,7 @@ const controlElements = { valueEditor: ConditionValueEditor }
 
 // ConditionBuilder is the visual Condition editor (react-querybuilder + the official
 // Mantine compat package — no hand-rolled condition rows, no custom CSS). It edits the
-// API's typed rule group and offers a live preview of how many active contacts match.
+// API's typed rule group and hands every edit to its form as a draft.
 export function ConditionBuilder({
   workspaceId,
   initialValue,
@@ -279,8 +277,6 @@ export function ConditionBuilder({
   const timeZone = useTimeZone()
   const [initialQuery] = useState(() => toQuery(initialValue, timeZone))
   const [draft, setDraft] = useState<ConditionDraft>(initialValue)
-  const condition = toCondition(draft, 'segment')
-  const preview = useMutation(siteSegmentsPreviewMutation())
 
   // The workspace's distinct event actions become behavioral fields ("event:<action>"), each an
   // event leaf: a count of the action in the events log.
@@ -373,44 +369,6 @@ export function ConditionBuilder({
         />
       </QueryBuilderMantine>
       <WeakOpenWarning test={draft} />
-      {place === 'segment' ? (
-        <Group>
-          <Button
-            variant="light"
-            size="compact-sm"
-            loading={preview.isPending}
-            disabled={condition === undefined}
-            onClick={() => {
-              if (condition) {
-                preview.mutate({ path: { workspaceId }, body: { condition } })
-              }
-            }}
-          >
-            {t(($) => $.segments.previewButton)}
-          </Button>
-          {preview.data ? (
-            <Text size="sm">
-              {t(($) => $.segments.previewCount, { count: preview.data.count })}
-            </Text>
-          ) : null}
-          {/* A count of opens or clicks is unknown for a Contact who is not tracked (ADR 0123): it
-              is left out either way, and the author sees how many. */}
-          {preview.data && preview.data.unknownEngagement > 0 ? (
-            <Text size="sm" c="dimmed">
-              {t(($) => $.segments.previewUnknownEngagement, {
-                count: preview.data.unknownEngagement,
-              })}
-            </Text>
-          ) : null}
-          {/* An event test with no window, or a longer one, counts only the Events kept (ADR
-              0153): the preview says how far back they reach. */}
-          {preview.data?.eventsKeptDays === undefined ? null : (
-            <Text size="sm" c="dimmed">
-              {t(($) => $.segments.eventsKept, { count: preview.data.eventsKeptDays })}
-            </Text>
-          )}
-        </Group>
-      ) : null}
     </Stack>
   )
 }
