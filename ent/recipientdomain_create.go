@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/recipientdomain"
+	"github.com/getsphericon/sphericon/internal/kernel/mailboxprovider"
 )
 
 // RecipientDomainCreate is the builder for creating a RecipientDomain entity.
@@ -22,6 +23,34 @@ type RecipientDomainCreate struct {
 	conflict []sql.ConflictOption
 }
 
+// SetCreatedAt sets the "created_at" field.
+func (_c *RecipientDomainCreate) SetCreatedAt(v time.Time) *RecipientDomainCreate {
+	_c.mutation.SetCreatedAt(v)
+	return _c
+}
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (_c *RecipientDomainCreate) SetNillableCreatedAt(v *time.Time) *RecipientDomainCreate {
+	if v != nil {
+		_c.SetCreatedAt(*v)
+	}
+	return _c
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (_c *RecipientDomainCreate) SetUpdatedAt(v time.Time) *RecipientDomainCreate {
+	_c.mutation.SetUpdatedAt(v)
+	return _c
+}
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (_c *RecipientDomainCreate) SetNillableUpdatedAt(v *time.Time) *RecipientDomainCreate {
+	if v != nil {
+		_c.SetUpdatedAt(*v)
+	}
+	return _c
+}
+
 // SetDomain sets the "domain" field.
 func (_c *RecipientDomainCreate) SetDomain(v string) *RecipientDomainCreate {
 	_c.mutation.SetDomain(v)
@@ -29,13 +58,13 @@ func (_c *RecipientDomainCreate) SetDomain(v string) *RecipientDomainCreate {
 }
 
 // SetProvider sets the "provider" field.
-func (_c *RecipientDomainCreate) SetProvider(v recipientdomain.Provider) *RecipientDomainCreate {
+func (_c *RecipientDomainCreate) SetProvider(v mailboxprovider.Provider) *RecipientDomainCreate {
 	_c.mutation.SetProvider(v)
 	return _c
 }
 
 // SetNillableProvider sets the "provider" field if the given value is not nil.
-func (_c *RecipientDomainCreate) SetNillableProvider(v *recipientdomain.Provider) *RecipientDomainCreate {
+func (_c *RecipientDomainCreate) SetNillableProvider(v *mailboxprovider.Provider) *RecipientDomainCreate {
 	if v != nil {
 		_c.SetProvider(*v)
 	}
@@ -69,6 +98,7 @@ func (_c *RecipientDomainCreate) Mutation() *RecipientDomainMutation {
 
 // Save creates the RecipientDomain in the database.
 func (_c *RecipientDomainCreate) Save(ctx context.Context) (*RecipientDomain, error) {
+	_c.defaults()
 	return withHooks(ctx, _c.sqlSave, _c.mutation, _c.hooks)
 }
 
@@ -94,8 +124,26 @@ func (_c *RecipientDomainCreate) ExecX(ctx context.Context) {
 	}
 }
 
+// defaults sets the default values of the builder before save.
+func (_c *RecipientDomainCreate) defaults() {
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		v := recipientdomain.DefaultCreatedAt()
+		_c.mutation.SetCreatedAt(v)
+	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		v := recipientdomain.DefaultUpdatedAt()
+		_c.mutation.SetUpdatedAt(v)
+	}
+}
+
 // check runs all checks and user-defined validators on the builder.
 func (_c *RecipientDomainCreate) check() error {
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "RecipientDomain.created_at"`)}
+	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "RecipientDomain.updated_at"`)}
+	}
 	if _, ok := _c.mutation.Domain(); !ok {
 		return &ValidationError{Name: "domain", err: errors.New(`ent: missing required field "RecipientDomain.domain"`)}
 	}
@@ -142,6 +190,14 @@ func (_c *RecipientDomainCreate) createSpec() (*RecipientDomain, *sqlgraph.Creat
 		_node.ID = id
 		_spec.ID.Value = id
 	}
+	if value, ok := _c.mutation.CreatedAt(); ok {
+		_spec.SetField(recipientdomain.FieldCreatedAt, field.TypeTime, value)
+		_node.CreatedAt = value
+	}
+	if value, ok := _c.mutation.UpdatedAt(); ok {
+		_spec.SetField(recipientdomain.FieldUpdatedAt, field.TypeTime, value)
+		_node.UpdatedAt = value
+	}
 	if value, ok := _c.mutation.Domain(); ok {
 		_spec.SetField(recipientdomain.FieldDomain, field.TypeString, value)
 		_node.Domain = value
@@ -161,7 +217,7 @@ func (_c *RecipientDomainCreate) createSpec() (*RecipientDomain, *sqlgraph.Creat
 // of the `INSERT` statement. For example:
 //
 //	client.RecipientDomain.Create().
-//		SetDomain(v).
+//		SetCreatedAt(v).
 //		OnConflict(
 //			// Update the row with the new values
 //			// the was proposed for insertion.
@@ -170,7 +226,7 @@ func (_c *RecipientDomainCreate) createSpec() (*RecipientDomain, *sqlgraph.Creat
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.RecipientDomainUpsert) {
-//			SetDomain(v+v).
+//			SetCreatedAt(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *RecipientDomainCreate) OnConflict(opts ...sql.ConflictOption) *RecipientDomainUpsertOne {
@@ -206,8 +262,20 @@ type (
 	}
 )
 
+// SetUpdatedAt sets the "updated_at" field.
+func (u *RecipientDomainUpsert) SetUpdatedAt(v time.Time) *RecipientDomainUpsert {
+	u.Set(recipientdomain.FieldUpdatedAt, v)
+	return u
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *RecipientDomainUpsert) UpdateUpdatedAt() *RecipientDomainUpsert {
+	u.SetExcluded(recipientdomain.FieldUpdatedAt)
+	return u
+}
+
 // SetProvider sets the "provider" field.
-func (u *RecipientDomainUpsert) SetProvider(v recipientdomain.Provider) *RecipientDomainUpsert {
+func (u *RecipientDomainUpsert) SetProvider(v mailboxprovider.Provider) *RecipientDomainUpsert {
 	u.Set(recipientdomain.FieldProvider, v)
 	return u
 }
@@ -259,6 +327,9 @@ func (u *RecipientDomainUpsertOne) UpdateNewValues() *RecipientDomainUpsertOne {
 		if _, exists := u.create.mutation.ID(); exists {
 			s.SetIgnore(recipientdomain.FieldID)
 		}
+		if _, exists := u.create.mutation.CreatedAt(); exists {
+			s.SetIgnore(recipientdomain.FieldCreatedAt)
+		}
 		if _, exists := u.create.mutation.Domain(); exists {
 			s.SetIgnore(recipientdomain.FieldDomain)
 		}
@@ -293,8 +364,22 @@ func (u *RecipientDomainUpsertOne) Update(set func(*RecipientDomainUpsert)) *Rec
 	return u
 }
 
+// SetUpdatedAt sets the "updated_at" field.
+func (u *RecipientDomainUpsertOne) SetUpdatedAt(v time.Time) *RecipientDomainUpsertOne {
+	return u.Update(func(s *RecipientDomainUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *RecipientDomainUpsertOne) UpdateUpdatedAt() *RecipientDomainUpsertOne {
+	return u.Update(func(s *RecipientDomainUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
 // SetProvider sets the "provider" field.
-func (u *RecipientDomainUpsertOne) SetProvider(v recipientdomain.Provider) *RecipientDomainUpsertOne {
+func (u *RecipientDomainUpsertOne) SetProvider(v mailboxprovider.Provider) *RecipientDomainUpsertOne {
 	return u.Update(func(s *RecipientDomainUpsert) {
 		s.SetProvider(v)
 	})
@@ -387,6 +472,7 @@ func (_c *RecipientDomainCreateBulk) Save(ctx context.Context) ([]*RecipientDoma
 	for i := range _c.builders {
 		func(i int, root context.Context) {
 			builder := _c.builders[i]
+			builder.defaults()
 			var mut Mutator = MutateFunc(func(ctx context.Context, m Mutation) (Value, error) {
 				mutation, ok := m.(*RecipientDomainMutation)
 				if !ok {
@@ -469,7 +555,7 @@ func (_c *RecipientDomainCreateBulk) ExecX(ctx context.Context) {
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.RecipientDomainUpsert) {
-//			SetDomain(v+v).
+//			SetCreatedAt(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *RecipientDomainCreateBulk) OnConflict(opts ...sql.ConflictOption) *RecipientDomainUpsertBulk {
@@ -516,6 +602,9 @@ func (u *RecipientDomainUpsertBulk) UpdateNewValues() *RecipientDomainUpsertBulk
 			if _, exists := b.mutation.ID(); exists {
 				s.SetIgnore(recipientdomain.FieldID)
 			}
+			if _, exists := b.mutation.CreatedAt(); exists {
+				s.SetIgnore(recipientdomain.FieldCreatedAt)
+			}
 			if _, exists := b.mutation.Domain(); exists {
 				s.SetIgnore(recipientdomain.FieldDomain)
 			}
@@ -551,8 +640,22 @@ func (u *RecipientDomainUpsertBulk) Update(set func(*RecipientDomainUpsert)) *Re
 	return u
 }
 
+// SetUpdatedAt sets the "updated_at" field.
+func (u *RecipientDomainUpsertBulk) SetUpdatedAt(v time.Time) *RecipientDomainUpsertBulk {
+	return u.Update(func(s *RecipientDomainUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *RecipientDomainUpsertBulk) UpdateUpdatedAt() *RecipientDomainUpsertBulk {
+	return u.Update(func(s *RecipientDomainUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
 // SetProvider sets the "provider" field.
-func (u *RecipientDomainUpsertBulk) SetProvider(v recipientdomain.Provider) *RecipientDomainUpsertBulk {
+func (u *RecipientDomainUpsertBulk) SetProvider(v mailboxprovider.Provider) *RecipientDomainUpsertBulk {
 	return u.Update(func(s *RecipientDomainUpsert) {
 		s.SetProvider(v)
 	})

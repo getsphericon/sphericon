@@ -265,12 +265,12 @@ func (_q *RecipientDomainQuery) Clone() *RecipientDomainQuery {
 // Example:
 //
 //	var v []struct {
-//		Domain string `json:"domain,omitempty"`
+//		CreatedAt time.Time `json:"created_at,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
 //	client.RecipientDomain.Query().
-//		GroupBy(recipientdomain.FieldDomain).
+//		GroupBy(recipientdomain.FieldCreatedAt).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *RecipientDomainQuery) GroupBy(field string, fields ...string) *RecipientDomainGroupBy {
@@ -288,11 +288,11 @@ func (_q *RecipientDomainQuery) GroupBy(field string, fields ...string) *Recipie
 // Example:
 //
 //	var v []struct {
-//		Domain string `json:"domain,omitempty"`
+//		CreatedAt time.Time `json:"created_at,omitempty"`
 //	}
 //
 //	client.RecipientDomain.Query().
-//		Select(recipientdomain.FieldDomain).
+//		Select(recipientdomain.FieldCreatedAt).
 //		Scan(ctx, &v)
 func (_q *RecipientDomainQuery) Select(fields ...string) *RecipientDomainSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)

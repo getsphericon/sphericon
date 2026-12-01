@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/recipientdomain"
+	"github.com/getsphericon/sphericon/internal/kernel/mailboxprovider"
 )
 
 // RecipientDomain is the model entity for the RecipientDomain schema.
@@ -17,10 +18,14 @@ type RecipientDomain struct {
 	config `json:"-"`
 	// ID of the ent.
 	ID int64 `json:"id,omitempty"`
+	// CreatedAt holds the value of the "created_at" field.
+	CreatedAt time.Time `json:"created_at,omitempty"`
+	// UpdatedAt holds the value of the "updated_at" field.
+	UpdatedAt time.Time `json:"updated_at,omitempty"`
 	// Domain holds the value of the "domain" field.
 	Domain string `json:"domain,omitempty"`
 	// Provider holds the value of the "provider" field.
-	Provider *recipientdomain.Provider `json:"provider,omitempty"`
+	Provider *mailboxprovider.Provider `json:"provider,omitempty"`
 	// LookedUpAt holds the value of the "looked_up_at" field.
 	LookedUpAt   *time.Time `json:"looked_up_at,omitempty"`
 	selectValues sql.SelectValues
@@ -35,7 +40,7 @@ func (*RecipientDomain) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case recipientdomain.FieldDomain, recipientdomain.FieldProvider:
 			values[i] = new(sql.NullString)
-		case recipientdomain.FieldLookedUpAt:
+		case recipientdomain.FieldCreatedAt, recipientdomain.FieldUpdatedAt, recipientdomain.FieldLookedUpAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -58,6 +63,18 @@ func (_m *RecipientDomain) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field id", value)
 			}
 			_m.ID = int64(value.Int64)
+		case recipientdomain.FieldCreatedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field created_at", values[i])
+			} else if value.Valid {
+				_m.CreatedAt = value.Time
+			}
+		case recipientdomain.FieldUpdatedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field updated_at", values[i])
+			} else if value.Valid {
+				_m.UpdatedAt = value.Time
+			}
 		case recipientdomain.FieldDomain:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field domain", values[i])
@@ -68,8 +85,8 @@ func (_m *RecipientDomain) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field provider", values[i])
 			} else if value.Valid {
-				_m.Provider = new(recipientdomain.Provider)
-				*_m.Provider = recipientdomain.Provider(value.String)
+				_m.Provider = new(mailboxprovider.Provider)
+				*_m.Provider = mailboxprovider.Provider(value.String)
 			}
 		case recipientdomain.FieldLookedUpAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -114,6 +131,12 @@ func (_m *RecipientDomain) String() string {
 	var builder strings.Builder
 	builder.WriteString("RecipientDomain(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
+	builder.WriteString("created_at=")
+	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))
+	builder.WriteString(", ")
+	builder.WriteString("updated_at=")
+	builder.WriteString(_m.UpdatedAt.Format(time.ANSIC))
+	builder.WriteString(", ")
 	builder.WriteString("domain=")
 	builder.WriteString(_m.Domain)
 	builder.WriteString(", ")

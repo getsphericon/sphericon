@@ -3353,6 +3353,8 @@ var (
 	// RecipientDomainsColumns holds the columns for the "recipient_domains" table.
 	RecipientDomainsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "domain", Type: field.TypeString, Unique: true},
 		{Name: "provider", Type: field.TypeEnum, Nullable: true, Enums: []string{"gmail", "microsoft_consumer", "microsoft_365", "yahoo", "icloud", "other"}},
 		{Name: "looked_up_at", Type: field.TypeTime, Nullable: true},

@@ -7,6 +7,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/kernel/mailboxprovider"
 )
 
 // ID filters vertices based on their ID field.
@@ -54,6 +55,16 @@ func IDLTE(id int64) predicate.RecipientDomain {
 	return predicate.RecipientDomain(sql.FieldLTE(FieldID, id))
 }
 
+// CreatedAt applies equality check predicate on the "created_at" field. It's identical to CreatedAtEQ.
+func CreatedAt(v time.Time) predicate.RecipientDomain {
+	return predicate.RecipientDomain(sql.FieldEQ(FieldCreatedAt, v))
+}
+
+// UpdatedAt applies equality check predicate on the "updated_at" field. It's identical to UpdatedAtEQ.
+func UpdatedAt(v time.Time) predicate.RecipientDomain {
+	return predicate.RecipientDomain(sql.FieldEQ(FieldUpdatedAt, v))
+}
+
 // Domain applies equality check predicate on the "domain" field. It's identical to DomainEQ.
 func Domain(v string) predicate.RecipientDomain {
 	return predicate.RecipientDomain(sql.FieldEQ(FieldDomain, v))
@@ -62,6 +73,86 @@ func Domain(v string) predicate.RecipientDomain {
 // LookedUpAt applies equality check predicate on the "looked_up_at" field. It's identical to LookedUpAtEQ.
 func LookedUpAt(v time.Time) predicate.RecipientDomain {
 	return predicate.RecipientDomain(sql.FieldEQ(FieldLookedUpAt, v))
+}
+
+// CreatedAtEQ applies the EQ predicate on the "created_at" field.
+func CreatedAtEQ(v time.Time) predicate.RecipientDomain {
+	return predicate.RecipientDomain(sql.FieldEQ(FieldCreatedAt, v))
+}
+
+// CreatedAtNEQ applies the NEQ predicate on the "created_at" field.
+func CreatedAtNEQ(v time.Time) predicate.RecipientDomain {
+	return predicate.RecipientDomain(sql.FieldNEQ(FieldCreatedAt, v))
+}
+
+// CreatedAtIn applies the In predicate on the "created_at" field.
+func CreatedAtIn(vs ...time.Time) predicate.RecipientDomain {
+	return predicate.RecipientDomain(sql.FieldIn(FieldCreatedAt, vs...))
+}
+
+// CreatedAtNotIn applies the NotIn predicate on the "created_at" field.
+func CreatedAtNotIn(vs ...time.Time) predicate.RecipientDomain {
+	return predicate.RecipientDomain(sql.FieldNotIn(FieldCreatedAt, vs...))
+}
+
+// CreatedAtGT applies the GT predicate on the "created_at" field.
+func CreatedAtGT(v time.Time) predicate.RecipientDomain {
+	return predicate.RecipientDomain(sql.FieldGT(FieldCreatedAt, v))
+}
+
+// CreatedAtGTE applies the GTE predicate on the "created_at" field.
+func CreatedAtGTE(v time.Time) predicate.RecipientDomain {
+	return predicate.RecipientDomain(sql.FieldGTE(FieldCreatedAt, v))
+}
+
+// CreatedAtLT applies the LT predicate on the "created_at" field.
+func CreatedAtLT(v time.Time) predicate.RecipientDomain {
+	return predicate.RecipientDomain(sql.FieldLT(FieldCreatedAt, v))
+}
+
+// CreatedAtLTE applies the LTE predicate on the "created_at" field.
+func CreatedAtLTE(v time.Time) predicate.RecipientDomain {
+	return predicate.RecipientDomain(sql.FieldLTE(FieldCreatedAt, v))
+}
+
+// UpdatedAtEQ applies the EQ predicate on the "updated_at" field.
+func UpdatedAtEQ(v time.Time) predicate.RecipientDomain {
+	return predicate.RecipientDomain(sql.FieldEQ(FieldUpdatedAt, v))
+}
+
+// UpdatedAtNEQ applies the NEQ predicate on the "updated_at" field.
+func UpdatedAtNEQ(v time.Time) predicate.RecipientDomain {
+	return predicate.RecipientDomain(sql.FieldNEQ(FieldUpdatedAt, v))
+}
+
+// UpdatedAtIn applies the In predicate on the "updated_at" field.
+func UpdatedAtIn(vs ...time.Time) predicate.RecipientDomain {
+	return predicate.RecipientDomain(sql.FieldIn(FieldUpdatedAt, vs...))
+}
+
+// UpdatedAtNotIn applies the NotIn predicate on the "updated_at" field.
+func UpdatedAtNotIn(vs ...time.Time) predicate.RecipientDomain {
+	return predicate.RecipientDomain(sql.FieldNotIn(FieldUpdatedAt, vs...))
+}
+
+// UpdatedAtGT applies the GT predicate on the "updated_at" field.
+func UpdatedAtGT(v time.Time) predicate.RecipientDomain {
+	return predicate.RecipientDomain(sql.FieldGT(FieldUpdatedAt, v))
+}
+
+// UpdatedAtGTE applies the GTE predicate on the "updated_at" field.
+func UpdatedAtGTE(v time.Time) predicate.RecipientDomain {
+	return predicate.RecipientDomain(sql.FieldGTE(FieldUpdatedAt, v))
+}
+
+// UpdatedAtLT applies the LT predicate on the "updated_at" field.
+func UpdatedAtLT(v time.Time) predicate.RecipientDomain {
+	return predicate.RecipientDomain(sql.FieldLT(FieldUpdatedAt, v))
+}
+
+// UpdatedAtLTE applies the LTE predicate on the "updated_at" field.
+func UpdatedAtLTE(v time.Time) predicate.RecipientDomain {
+	return predicate.RecipientDomain(sql.FieldLTE(FieldUpdatedAt, v))
 }
 
 // DomainEQ applies the EQ predicate on the "domain" field.
@@ -130,23 +221,33 @@ func DomainContainsFold(v string) predicate.RecipientDomain {
 }
 
 // ProviderEQ applies the EQ predicate on the "provider" field.
-func ProviderEQ(v Provider) predicate.RecipientDomain {
-	return predicate.RecipientDomain(sql.FieldEQ(FieldProvider, v))
+func ProviderEQ(v mailboxprovider.Provider) predicate.RecipientDomain {
+	vc := v
+	return predicate.RecipientDomain(sql.FieldEQ(FieldProvider, vc))
 }
 
 // ProviderNEQ applies the NEQ predicate on the "provider" field.
-func ProviderNEQ(v Provider) predicate.RecipientDomain {
-	return predicate.RecipientDomain(sql.FieldNEQ(FieldProvider, v))
+func ProviderNEQ(v mailboxprovider.Provider) predicate.RecipientDomain {
+	vc := v
+	return predicate.RecipientDomain(sql.FieldNEQ(FieldProvider, vc))
 }
 
 // ProviderIn applies the In predicate on the "provider" field.
-func ProviderIn(vs ...Provider) predicate.RecipientDomain {
-	return predicate.RecipientDomain(sql.FieldIn(FieldProvider, vs...))
+func ProviderIn(vs ...mailboxprovider.Provider) predicate.RecipientDomain {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.RecipientDomain(sql.FieldIn(FieldProvider, v...))
 }
 
 // ProviderNotIn applies the NotIn predicate on the "provider" field.
-func ProviderNotIn(vs ...Provider) predicate.RecipientDomain {
-	return predicate.RecipientDomain(sql.FieldNotIn(FieldProvider, vs...))
+func ProviderNotIn(vs ...mailboxprovider.Provider) predicate.RecipientDomain {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.RecipientDomain(sql.FieldNotIn(FieldProvider, v...))
 }
 
 // ProviderIsNil applies the IsNil predicate on the "provider" field.

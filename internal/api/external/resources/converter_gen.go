@@ -17,7 +17,6 @@ import (
 	contact "github.com/getsphericon/sphericon/ent/contact"
 	customfield "github.com/getsphericon/sphericon/ent/customfield"
 	engagementtrackingconsent "github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
-	recipientdomain "github.com/getsphericon/sphericon/ent/recipientdomain"
 	rule "github.com/getsphericon/sphericon/ent/rule"
 	schema "github.com/getsphericon/sphericon/ent/schema"
 	suppression "github.com/getsphericon/sphericon/ent/suppression"
@@ -60,6 +59,7 @@ import (
 	emailrender "github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	holdreason "github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	localcalendar "github.com/getsphericon/sphericon/internal/kernel/localcalendar"
+	mailboxprovider "github.com/getsphericon/sphericon/internal/kernel/mailboxprovider"
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
 	postaladdress "github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	providers "github.com/getsphericon/sphericon/internal/kernel/providers"
@@ -1695,20 +1695,20 @@ func (c *ConverterImpl) MailboxProviderRateToResource(source mailboxproviders.Ra
 	externalapiRateTriple.Rate = nilFloat64(source.Rate)
 	return externalapiRateTriple
 }
-func (c *ConverterImpl) MailboxProviderToResource(source recipientdomain.Provider) external.MailboxProvider {
+func (c *ConverterImpl) MailboxProviderToResource(source mailboxprovider.Provider) external.MailboxProvider {
 	var externalapiMailboxProvider external.MailboxProvider
 	switch source {
-	case recipientdomain.ProviderGmail:
+	case mailboxprovider.Gmail:
 		externalapiMailboxProvider = external.MailboxProviderGmail
-	case recipientdomain.ProviderIcloud:
+	case mailboxprovider.ICloud:
 		externalapiMailboxProvider = external.MailboxProviderIcloud
-	case recipientdomain.ProviderMicrosoft365:
+	case mailboxprovider.Microsoft365:
 		externalapiMailboxProvider = external.MailboxProviderMicrosoft365
-	case recipientdomain.ProviderMicrosoftConsumer:
+	case mailboxprovider.MicrosoftConsumer:
 		externalapiMailboxProvider = external.MailboxProviderMicrosoftConsumer
-	case recipientdomain.ProviderOther:
+	case mailboxprovider.Other:
 		externalapiMailboxProvider = external.MailboxProviderOther
-	case recipientdomain.ProviderYahoo:
+	case mailboxprovider.Yahoo:
 		externalapiMailboxProvider = external.MailboxProviderYahoo
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))

@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/recipientdomain"
+	"github.com/getsphericon/sphericon/internal/kernel/mailboxprovider"
 )
 
 // RecipientDomainUpdate is the builder for updating RecipientDomain entities.
@@ -29,14 +30,20 @@ func (_u *RecipientDomainUpdate) Where(ps ...predicate.RecipientDomain) *Recipie
 	return _u
 }
 
+// SetUpdatedAt sets the "updated_at" field.
+func (_u *RecipientDomainUpdate) SetUpdatedAt(v time.Time) *RecipientDomainUpdate {
+	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
 // SetProvider sets the "provider" field.
-func (_u *RecipientDomainUpdate) SetProvider(v recipientdomain.Provider) *RecipientDomainUpdate {
+func (_u *RecipientDomainUpdate) SetProvider(v mailboxprovider.Provider) *RecipientDomainUpdate {
 	_u.mutation.SetProvider(v)
 	return _u
 }
 
 // SetNillableProvider sets the "provider" field if the given value is not nil.
-func (_u *RecipientDomainUpdate) SetNillableProvider(v *recipientdomain.Provider) *RecipientDomainUpdate {
+func (_u *RecipientDomainUpdate) SetNillableProvider(v *mailboxprovider.Provider) *RecipientDomainUpdate {
 	if v != nil {
 		_u.SetProvider(*v)
 	}
@@ -76,6 +83,7 @@ func (_u *RecipientDomainUpdate) Mutation() *RecipientDomainMutation {
 
 // Save executes the query and returns the number of nodes affected by the update operation.
 func (_u *RecipientDomainUpdate) Save(ctx context.Context) (int, error) {
+	_u.defaults()
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
@@ -98,6 +106,14 @@ func (_u *RecipientDomainUpdate) Exec(ctx context.Context) error {
 func (_u *RecipientDomainUpdate) ExecX(ctx context.Context) {
 	if err := _u.Exec(ctx); err != nil {
 		panic(err)
+	}
+}
+
+// defaults sets the default values of the builder before save.
+func (_u *RecipientDomainUpdate) defaults() {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
+		v := recipientdomain.UpdateDefaultUpdatedAt()
+		_u.mutation.SetUpdatedAt(v)
 	}
 }
 
@@ -128,6 +144,9 @@ func (_u *RecipientDomainUpdate) sqlSave(ctx context.Context) (_node int, err er
 				ps[i](selector)
 			}
 		}
+	}
+	if value, ok := _u.mutation.UpdatedAt(); ok {
+		_spec.SetField(recipientdomain.FieldUpdatedAt, field.TypeTime, value)
 	}
 	if value, ok := _u.mutation.Provider(); ok {
 		_spec.SetField(recipientdomain.FieldProvider, field.TypeEnum, value)
@@ -163,14 +182,20 @@ type RecipientDomainUpdateOne struct {
 	modifiers []func(*sql.UpdateBuilder)
 }
 
+// SetUpdatedAt sets the "updated_at" field.
+func (_u *RecipientDomainUpdateOne) SetUpdatedAt(v time.Time) *RecipientDomainUpdateOne {
+	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
 // SetProvider sets the "provider" field.
-func (_u *RecipientDomainUpdateOne) SetProvider(v recipientdomain.Provider) *RecipientDomainUpdateOne {
+func (_u *RecipientDomainUpdateOne) SetProvider(v mailboxprovider.Provider) *RecipientDomainUpdateOne {
 	_u.mutation.SetProvider(v)
 	return _u
 }
 
 // SetNillableProvider sets the "provider" field if the given value is not nil.
-func (_u *RecipientDomainUpdateOne) SetNillableProvider(v *recipientdomain.Provider) *RecipientDomainUpdateOne {
+func (_u *RecipientDomainUpdateOne) SetNillableProvider(v *mailboxprovider.Provider) *RecipientDomainUpdateOne {
 	if v != nil {
 		_u.SetProvider(*v)
 	}
@@ -223,6 +248,7 @@ func (_u *RecipientDomainUpdateOne) Select(field string, fields ...string) *Reci
 
 // Save executes the query and returns the updated RecipientDomain entity.
 func (_u *RecipientDomainUpdateOne) Save(ctx context.Context) (*RecipientDomain, error) {
+	_u.defaults()
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
@@ -245,6 +271,14 @@ func (_u *RecipientDomainUpdateOne) Exec(ctx context.Context) error {
 func (_u *RecipientDomainUpdateOne) ExecX(ctx context.Context) {
 	if err := _u.Exec(ctx); err != nil {
 		panic(err)
+	}
+}
+
+// defaults sets the default values of the builder before save.
+func (_u *RecipientDomainUpdateOne) defaults() {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
+		v := recipientdomain.UpdateDefaultUpdatedAt()
+		_u.mutation.SetUpdatedAt(v)
 	}
 }
 
@@ -292,6 +326,9 @@ func (_u *RecipientDomainUpdateOne) sqlSave(ctx context.Context) (_node *Recipie
 				ps[i](selector)
 			}
 		}
+	}
+	if value, ok := _u.mutation.UpdatedAt(); ok {
+		_spec.SetField(recipientdomain.FieldUpdatedAt, field.TypeTime, value)
 	}
 	if value, ok := _u.mutation.Provider(); ok {
 		_spec.SetField(recipientdomain.FieldProvider, field.TypeEnum, value)

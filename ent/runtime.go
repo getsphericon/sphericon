@@ -1889,8 +1889,21 @@ func init() {
 	providerlimiter.DefaultUpdatedAt = providerlimiterDescUpdatedAt.Default.(func() time.Time)
 	// providerlimiter.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	providerlimiter.UpdateDefaultUpdatedAt = providerlimiterDescUpdatedAt.UpdateDefault.(func() time.Time)
+	recipientdomainMixin := schema.RecipientDomain{}.Mixin()
+	recipientdomainMixinFields0 := recipientdomainMixin[0].Fields()
+	_ = recipientdomainMixinFields0
 	recipientdomainFields := schema.RecipientDomain{}.Fields()
 	_ = recipientdomainFields
+	// recipientdomainDescCreatedAt is the schema descriptor for created_at field.
+	recipientdomainDescCreatedAt := recipientdomainMixinFields0[0].Descriptor()
+	// recipientdomain.DefaultCreatedAt holds the default value on creation for the created_at field.
+	recipientdomain.DefaultCreatedAt = recipientdomainDescCreatedAt.Default.(func() time.Time)
+	// recipientdomainDescUpdatedAt is the schema descriptor for updated_at field.
+	recipientdomainDescUpdatedAt := recipientdomainMixinFields0[1].Descriptor()
+	// recipientdomain.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	recipientdomain.DefaultUpdatedAt = recipientdomainDescUpdatedAt.Default.(func() time.Time)
+	// recipientdomain.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	recipientdomain.UpdateDefaultUpdatedAt = recipientdomainDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// recipientdomainDescDomain is the schema descriptor for domain field.
 	recipientdomainDescDomain := recipientdomainFields[1].Descriptor()
 	// recipientdomain.DomainValidator is a validator for the "domain" field. It is called by the builders before save.

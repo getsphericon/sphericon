@@ -6,32 +6,31 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/getsphericon/sphericon/ent/recipientdomain"
+	"github.com/getsphericon/sphericon/internal/kernel/mailboxprovider"
 )
 
-// Provider is a Mailbox provider (GLOSSARY): who runs a recipient domain's mail.
-type Provider = recipientdomain.Provider
+// Provider is a Mailbox provider (GLOSSARY): who runs a recipient domain's mail, a closed enum
+// whose members the kernel keeps.
+type Provider = mailboxprovider.Provider
 
 // The Mailbox providers of the table (ADR 0185).
 const (
 	// Gmail is Gmail and Google Workspace.
-	Gmail = recipientdomain.ProviderGmail
+	Gmail = mailboxprovider.Gmail
 	// MicrosoftConsumer is Microsoft's consumer mail: Outlook.com, Hotmail, Live.
-	MicrosoftConsumer = recipientdomain.ProviderMicrosoftConsumer
+	MicrosoftConsumer = mailboxprovider.MicrosoftConsumer
 	// Microsoft365 is Microsoft 365's business tenants.
-	Microsoft365 = recipientdomain.ProviderMicrosoft365
+	Microsoft365 = mailboxprovider.Microsoft365
 	// Yahoo is the Yahoo family: Yahoo, AOL and the domains Yahoo hosts.
-	Yahoo = recipientdomain.ProviderYahoo
+	Yahoo = mailboxprovider.Yahoo
 	// ICloud is Apple iCloud.
-	ICloud = recipientdomain.ProviderIcloud
+	ICloud = mailboxprovider.ICloud
 	// Other is every domain whose mail goes to none of the above.
-	Other = recipientdomain.ProviderOther
+	Other = mailboxprovider.Other
 )
 
 // Providers is every Mailbox provider, in the table's order, other last.
-func Providers() []Provider {
-	return []Provider{Gmail, MicrosoftConsumer, Microsoft365, Yahoo, ICloud, Other}
-}
+func Providers() []Provider { return mailboxprovider.All() }
 
 // ReportsComplaints reports whether p sends per-message complaints to senders' providers (ADR
 // 0185): only Microsoft's consumer mail and the Yahoo family, the two feedback loops every email

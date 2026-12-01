@@ -4,8 +4,10 @@ package recipientdomain
 
 import (
 	"fmt"
+	"time"
 
 	"entgo.io/ent/dialect/sql"
+	"github.com/getsphericon/sphericon/internal/kernel/mailboxprovider"
 )
 
 const (
@@ -13,6 +15,10 @@ const (
 	Label = "recipient_domain"
 	// FieldID holds the string denoting the id field in the database.
 	FieldID = "id"
+	// FieldCreatedAt holds the string denoting the created_at field in the database.
+	FieldCreatedAt = "created_at"
+	// FieldUpdatedAt holds the string denoting the updated_at field in the database.
+	FieldUpdatedAt = "updated_at"
 	// FieldDomain holds the string denoting the domain field in the database.
 	FieldDomain = "domain"
 	// FieldProvider holds the string denoting the provider field in the database.
@@ -26,6 +32,8 @@ const (
 // Columns holds all SQL columns for recipientdomain fields.
 var Columns = []string{
 	FieldID,
+	FieldCreatedAt,
+	FieldUpdatedAt,
 	FieldDomain,
 	FieldProvider,
 	FieldLookedUpAt,
@@ -42,31 +50,20 @@ func ValidColumn(column string) bool {
 }
 
 var (
+	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
+	DefaultCreatedAt func() time.Time
+	// DefaultUpdatedAt holds the default value on creation for the "updated_at" field.
+	DefaultUpdatedAt func() time.Time
+	// UpdateDefaultUpdatedAt holds the default value on update for the "updated_at" field.
+	UpdateDefaultUpdatedAt func() time.Time
 	// DomainValidator is a validator for the "domain" field. It is called by the builders before save.
 	DomainValidator func(string) error
 )
 
-// Provider defines the type for the "provider" enum field.
-type Provider string
-
-// Provider values.
-const (
-	ProviderGmail             Provider = "gmail"
-	ProviderMicrosoftConsumer Provider = "microsoft_consumer"
-	ProviderMicrosoft365      Provider = "microsoft_365"
-	ProviderYahoo             Provider = "yahoo"
-	ProviderIcloud            Provider = "icloud"
-	ProviderOther             Provider = "other"
-)
-
-func (pr Provider) String() string {
-	return string(pr)
-}
-
 // ProviderValidator is a validator for the "provider" field enum values. It is called by the builders before save.
-func ProviderValidator(pr Provider) error {
+func ProviderValidator(pr mailboxprovider.Provider) error {
 	switch pr {
-	case ProviderGmail, ProviderMicrosoftConsumer, ProviderMicrosoft365, ProviderYahoo, ProviderIcloud, ProviderOther:
+	case "gmail", "microsoft_consumer", "microsoft_365", "yahoo", "icloud", "other":
 		return nil
 	default:
 		return fmt.Errorf("recipientdomain: invalid enum value for provider field: %q", pr)
@@ -79,6 +76,16 @@ type OrderOption func(*sql.Selector)
 // ByID orders the results by the id field.
 func ByID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldID, opts...).ToFunc()
+}
+
+// ByCreatedAt orders the results by the created_at field.
+func ByCreatedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCreatedAt, opts...).ToFunc()
+}
+
+// ByUpdatedAt orders the results by the updated_at field.
+func ByUpdatedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldUpdatedAt, opts...).ToFunc()
 }
 
 // ByDomain orders the results by the domain field.
@@ -94,9 +101,4 @@ func ByProvider(opts ...sql.OrderTermOption) OrderOption {
 // ByLookedUpAt orders the results by the looked_up_at field.
 func ByLookedUpAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldLookedUpAt, opts...).ToFunc()
-}
-
-// Values is every value of the Provider enum, in the schema's order.
-func (Provider) Values() []string {
-	return []string{"gmail", "microsoft_consumer", "microsoft_365", "yahoo", "icloud", "other"}
 }

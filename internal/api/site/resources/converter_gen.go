@@ -20,7 +20,6 @@ import (
 	engagementtrackingconsent "github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	invitation "github.com/getsphericon/sphericon/ent/invitation"
 	membership "github.com/getsphericon/sphericon/ent/membership"
-	recipientdomain "github.com/getsphericon/sphericon/ent/recipientdomain"
 	rule "github.com/getsphericon/sphericon/ent/rule"
 	schema "github.com/getsphericon/sphericon/ent/schema"
 	signupitem "github.com/getsphericon/sphericon/ent/signupitem"
@@ -73,6 +72,7 @@ import (
 	emailrender "github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	holdreason "github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	localcalendar "github.com/getsphericon/sphericon/internal/kernel/localcalendar"
+	mailboxprovider "github.com/getsphericon/sphericon/internal/kernel/mailboxprovider"
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
 	postaladdress "github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	providers "github.com/getsphericon/sphericon/internal/kernel/providers"
@@ -2455,20 +2455,20 @@ func (c *ConverterImpl) MailboxProviderRateToResource(source mailboxproviders.Ra
 	siteapiRateTriple.Rate = nilFloat64(source.Rate)
 	return siteapiRateTriple
 }
-func (c *ConverterImpl) MailboxProviderToResource(source recipientdomain.Provider) site.MailboxProvider {
+func (c *ConverterImpl) MailboxProviderToResource(source mailboxprovider.Provider) site.MailboxProvider {
 	var siteapiMailboxProvider site.MailboxProvider
 	switch source {
-	case recipientdomain.ProviderGmail:
+	case mailboxprovider.Gmail:
 		siteapiMailboxProvider = site.MailboxProviderGmail
-	case recipientdomain.ProviderIcloud:
+	case mailboxprovider.ICloud:
 		siteapiMailboxProvider = site.MailboxProviderIcloud
-	case recipientdomain.ProviderMicrosoft365:
+	case mailboxprovider.Microsoft365:
 		siteapiMailboxProvider = site.MailboxProviderMicrosoft365
-	case recipientdomain.ProviderMicrosoftConsumer:
+	case mailboxprovider.MicrosoftConsumer:
 		siteapiMailboxProvider = site.MailboxProviderMicrosoftConsumer
-	case recipientdomain.ProviderOther:
+	case mailboxprovider.Other:
 		siteapiMailboxProvider = site.MailboxProviderOther
-	case recipientdomain.ProviderYahoo:
+	case mailboxprovider.Yahoo:
 		siteapiMailboxProvider = site.MailboxProviderYahoo
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))

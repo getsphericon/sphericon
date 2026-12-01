@@ -4,6 +4,8 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
+
+	"github.com/getsphericon/sphericon/internal/kernel/mailboxprovider"
 )
 
 // RecipientDomain is the domain part of the addresses delivery Events name, with its Mailbox
@@ -13,6 +15,10 @@ import (
 // looked up.
 type RecipientDomain struct {
 	ent.Schema
+}
+
+func (RecipientDomain) Mixin() []ent.Mixin {
+	return []ent.Mixin{TimeMixin{}}
 }
 
 func (RecipientDomain) Annotations() []schema.Annotation {
@@ -31,9 +37,9 @@ func (RecipientDomain) Fields() []ent.Field {
 			Immutable().
 			Unique(),
 		// The Mailbox provider the domain's most preferred MX hosts name; null until the first
-		// lookup that got an answer.
+		// lookup that got an answer. The providers are mailboxprovider's, the one closed list.
 		field.Enum("provider").
-			Values("gmail", "microsoft_consumer", "microsoft_365", "yahoo", "icloud", "other").
+			GoType(mailboxprovider.Provider("")).
 			Annotations(Attribute(reasonLatest)).
 			Optional().
 			Nillable(),
