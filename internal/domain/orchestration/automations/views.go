@@ -16,12 +16,12 @@ type StepWarnings struct {
 	Warnings []emailrender.Finding
 }
 
-// EditorView is an Automation as its editor shows it: the row, read with its revenue on the single
-// read, and the lint warnings of each email step of the version Publish arms.
+// EditorView is an Automation as its editor shows it: the row and the lint warnings of each email
+// step of the version Publish arms. The Automation is a field, not embedded: an embedded entity
+// would promote its client's operations onto this value.
 type EditorView struct {
-	WithRevenue
-
-	Warnings []StepWarnings
+	Automation *ent.Automation
+	Warnings   []StepWarnings
 }
 
 // Views are the Module's reads and saves answered with the lint of the email steps: the lint reads
@@ -36,9 +36,9 @@ func NewViews(m *Module) *Views {
 	return &Views{m: m}
 }
 
-// Get returns one Automation of the Workspace with its revenue and the warnings of its steps.
+// Get returns one Automation of the Workspace with the warnings of its steps.
 func (v *Views) Get(ctx context.Context, s *ent.Scoped, id int64) (EditorView, error) {
-	a, err := v.m.GetWithRevenue(ctx, s, id)
+	a, err := v.m.Get(ctx, s, id)
 	if err != nil {
 		return EditorView{}, err
 	}
@@ -51,7 +51,7 @@ func (v *Views) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (Edit
 	if err != nil {
 		return EditorView{}, err
 	}
-	return v.linted(ctx, s, WithRevenue{Automation: a})
+	return v.linted(ctx, s, a)
 }
 
 // Update applies an edit (Module.Update) and returns the Automation with the warnings of its steps.
@@ -60,18 +60,18 @@ func (v *Views) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateIn
 	if err != nil {
 		return EditorView{}, err
 	}
-	return v.linted(ctx, s, WithRevenue{Automation: a})
+	return v.linted(ctx, s, a)
 }
 
 // linted lints each email step of the draft, else the live version, at any depth of its tree: the
 // version Publish arms. A step's body is stored rendered, so it is linted as it was written or as
 // its document rendered, as it goes out through its Integration (Outbound send's LintEmail); a step
 // that cannot render was refused by the save.
-func (v *Views) linted(ctx context.Context, s *ent.Scoped, a WithRevenue) (EditorView, error) {
-	out := EditorView{WithRevenue: a}
-	version := a.Automation.Edges.DraftVersion
+func (v *Views) linted(ctx context.Context, s *ent.Scoped, a *ent.Automation) (EditorView, error) {
+	out := EditorView{Automation: a}
+	version := a.Edges.DraftVersion
 	if version == nil {
-		version = a.Automation.Edges.LiveVersion
+		version = a.Edges.LiveVersion
 	}
 	if version == nil {
 		return out, nil

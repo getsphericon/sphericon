@@ -53,7 +53,6 @@ const WELCOME: SiteAutomationResource = {
     steps: { id: stepId(1), steps: [] },
   },
   draft: null,
-  revenue: { reportingCurrency: 'USD', orders: 2, amount: 9900 },
   createdAt: NOW,
   updatedAt: NOW,
 }
@@ -70,7 +69,6 @@ const NURTURE: SiteAutomationResource = {
     goalEvent: null,
     steps: { id: stepId(1), steps: [] },
   },
-  revenue: { reportingCurrency: null, orders: 0, amount: 0 },
 }
 
 const PAUSED: SiteAutomationResource = {

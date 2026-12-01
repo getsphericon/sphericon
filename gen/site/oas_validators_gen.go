@@ -15073,24 +15073,6 @@ func (s *SiteAutomationResource) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.Revenue.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "revenue",
-			Error: err,
-		})
-	}
-	if err := func() error {
 		var failures []validate.FieldError
 		for i, elem := range s.Warnings {
 			if err := func() error {
@@ -15923,17 +15905,6 @@ func (s *SiteBroadcastStats) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "failureRate",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.Revenue.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "revenue",
 			Error: err,
 		})
 	}

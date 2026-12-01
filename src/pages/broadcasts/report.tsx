@@ -20,6 +20,7 @@ import type {
   OpenCount,
   OpenRate,
   SiteBroadcastDetail,
+  SiteBroadcastDetailStats,
   SiteBroadcastResource,
   SiteBroadcastStats,
 } from '../../generated/site/types.gen.ts'
@@ -95,7 +96,7 @@ function statEntries(
 // Orders and Revenue are left out while the Reporting currency is unset: no figure, not a zero.
 function revenueEntries(
   t: TFunction,
-  stats: SiteBroadcastStats,
+  stats: SiteBroadcastDetailStats,
   locale: string,
 ): { label: string; value: number | string }[] {
   const revenue = formatMessageRevenue(stats.revenue, locale)

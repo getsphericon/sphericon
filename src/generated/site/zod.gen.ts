@@ -3616,7 +3616,8 @@ export const zSkippedReasonCount = z.object({
 });
 
 /**
- * Delivery figures on the single Broadcast read, including opens counted over retained Events.
+ * Delivery figures on the single Broadcast read, including opens counted over retained Events and
+ * the revenue credited to it, which no list reads (ADR 0191).
  */
 export const zSiteBroadcastDetailStats = z.object({
   recipientsTotal: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
@@ -3680,8 +3681,7 @@ export const zSiteBroadcastStats = z.object({
   clickRate: z.number(),
   clickToOpenRate: zOpenRate.nullable(),
   unsubscribeRate: z.number(),
-  failureRate: z.number(),
-  revenue: zMessageRevenue
+  failureRate: z.number()
 });
 
 /**
@@ -7246,7 +7246,6 @@ export const zSiteAutomationResource = z.object({
   live: zAutomationVersion.nullable(),
   draft: zAutomationVersion.nullable(),
   archivedAt: zTimestamp.nullable(),
-  revenue: zMessageRevenue.exactOptional(),
   warnings: z.array(zAutomationStepWarnings).exactOptional(),
   revision: zRevision,
   createdAt: zTimestamp,

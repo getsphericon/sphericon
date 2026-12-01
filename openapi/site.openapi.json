@@ -23252,14 +23252,6 @@
             "nullable": true,
             "description": "When the automation was archived; null while it is kept"
           },
-          "revenue": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/MessageRevenue"
-              }
-            ],
-            "description": "Orders credited to the automation and their net revenue (ADR 0064); set on the list and on\nthe single read, absent on the responses of a change"
-          },
           "warnings": {
             "type": "array",
             "items": {
@@ -23735,7 +23727,7 @@
             "description": "How long Events are kept, in whole days. Zero means they are kept forever."
           }
         },
-        "description": "Delivery figures on the single Broadcast read, including opens counted over retained Events."
+        "description": "Delivery figures on the single Broadcast read, including opens counted over retained Events and\nthe revenue credited to it, which no list reads (ADR 0191)."
       },
       "SiteBroadcastLimit": {
         "type": "string",
@@ -24069,8 +24061,7 @@
           "clickRate",
           "clickToOpenRate",
           "unsubscribeRate",
-          "failureRate",
-          "revenue"
+          "failureRate"
         ],
         "properties": {
           "recipientsTotal": {
@@ -24218,14 +24209,6 @@
             "type": "number",
             "format": "float",
             "description": "Send failures ÷ recipients targeted (0–1)"
-          },
-          "revenue": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/MessageRevenue"
-              }
-            ],
-            "description": "Orders credited to the Broadcast and their net revenue (ADR 0064)"
           }
         },
         "description": "Delivery figures of a broadcast, derived from its recipients and their messages, per Channel\n(ADR 0080): every Channel reports recipients, sent, skipped, failed, pending, clicked and\nunsubscribed. A figure the broadcast's Channel does not report is null, never zero: Telegram\nreports no delivered, opened, bounced or complained count and so no delivery or open rate; SMS\nreports delivered and undelivered, and no opened, bounced or complained count, delivery or open\nrate; only SMS reports undelivered."

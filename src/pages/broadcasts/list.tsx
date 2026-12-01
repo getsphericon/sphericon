@@ -18,14 +18,12 @@ import {
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteBroadcastResource } from '../../generated/site/types.gen.ts'
 import { zBroadcastChannel, zBroadcastStatus } from '../../generated/site/zod.gen.ts'
-import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as broadcastsEditRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/edit.tsx'
 import { Route as broadcastsReportRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.tsx'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
 import { Route as broadcastsCreateRoute } from '../../routes/workspaces/$workspaceId/broadcasts/new.tsx'
 import { withPage } from '../../searchSchemas.ts'
-import { messageRevenueCells } from '../../utils/messageRevenue.ts'
 import type { FieldColumn } from '../../utils/tableColumns.ts'
 import { BroadcastHoldBadge } from './BroadcastHold.tsx'
 import { BroadcastStatusBadge } from './BroadcastStatusBadge.tsx'
@@ -33,7 +31,6 @@ import { useCancelBroadcast } from './cancelBroadcast.tsx'
 
 export function BroadcastsListPage() {
   const { t } = useTranslation()
-  const { locale } = useFormat()
   const { workspaceId } = broadcastsRoute.useParams()
   const navigate = useNavigate()
 
@@ -235,16 +232,6 @@ export function BroadcastsListPage() {
             title: t(($) => $.broadcasts.openedLabel),
             render: (record) =>
               record.stats.openedCount ? <OpenFigure figure={record.stats.openedCount} /> : '–',
-          },
-          {
-            accessor: 'orders',
-            title: t(($) => $.messageRevenue.orders),
-            render: (record) => messageRevenueCells(record.stats.revenue, locale).orders,
-          },
-          {
-            accessor: 'revenue',
-            title: t(($) => $.messageRevenue.revenue),
-            render: (record) => messageRevenueCells(record.stats.revenue, locale).revenue,
           },
           {
             accessor: 'actions',
