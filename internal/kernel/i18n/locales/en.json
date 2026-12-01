@@ -323,6 +323,7 @@
   "errors.order_event_invalid": "the order event is refused",
   "errors.suspension_actor_invalid": "the actor must be a Staff member with an id, or the system or the command line without one",
   "errors.service_credential_scope": "a service credential needs one or more known scopes",
+  "errors.service_credential_forbidden": "the credential's scopes do not allow this operation",
   "errors.service_credential_invalid": "a service credential needs an expiry in the future",
   "errors.service_credential_not_found": "service credential not found",
   "errors.service_credential_inactive": "the service credential is revoked or expired",

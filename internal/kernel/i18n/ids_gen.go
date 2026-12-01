@@ -416,6 +416,7 @@ var (
 	ErrorsSendingWindowDayRepeated                        = ID{key: "errors.sending_window_day_repeated"}
 	ErrorsSendingWindowHours                              = ID{key: "errors.sending_window_hours"}
 	ErrorsSendingWindowNeverOpens                         = ID{key: "errors.sending_window_never_opens"}
+	ErrorsServiceCredentialForbidden                      = ID{key: "errors.service_credential_forbidden"}
 	ErrorsServiceCredentialInactive                       = ID{key: "errors.service_credential_inactive"}
 	ErrorsServiceCredentialInvalid                        = ID{key: "errors.service_credential_invalid"}
 	ErrorsServiceCredentialNotFound                       = ID{key: "errors.service_credential_not_found"}
