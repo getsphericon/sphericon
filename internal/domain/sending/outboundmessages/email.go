@@ -295,12 +295,22 @@ func (a emailAdapter) send(ctx context.Context, as sendAs, msg any, to target, o
 	email.DKIMKey = as.key
 	email.From, email.FromName, email.To, email.Origin = as.address, as.name, to.dest, &origin
 	receipt, err := sendEmail(ctx, a.sender, email)
-	if errors.Is(err, messaging.ErrRefused) {
-		// The provider refuses the account's sends (ADR 0079): the Integration holds until a person
-		// saves it again, as on SMS and Telegram.
-		return messaging.Receipt{}, fmt.Errorf("%w: %w", holdError{reason: holdreason.ProviderRefused}, err)
+	return receipt, classifyEmail(err)
+}
+
+// classifyEmail takes the course a refusal of the provider calls for, by whom it concerns (ADR
+// 0079), as classifySMS does: a refusal of the account holds the Integration
+// (holdreason.ProviderRefused) until a person saves it again, and a refusal of the message fails it
+// alone (ReasonMessageRefused), with the provider's words. Any other error is left as it came.
+func classifyEmail(err error) error {
+	switch {
+	case errors.Is(err, messaging.ErrRefused):
+		return fmt.Errorf("%w: %w", holdError{reason: holdreason.ProviderRefused}, err)
+	case errors.Is(err, messaging.ErrMessageRefused):
+		return chatRefusedError{description: ReasonMessageRefused + ": " + err.Error()}
+	default:
+		return err
 	}
-	return receipt, err
 }
 
 // sendEmail maps a provider's unverified-domain refusal to a Hold.

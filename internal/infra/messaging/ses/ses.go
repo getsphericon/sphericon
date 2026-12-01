@@ -165,29 +165,35 @@ func (s *sender) Send(ctx context.Context, msg messaging.EmailMessage) (messagin
 		if throttled == aws.TrueTernary {
 			return messaging.Receipt{}, fmt.Errorf("ses: send: %w: %w", messaging.ErrBusy, err)
 		}
-		if refused(err) {
-			return messaging.Receipt{}, fmt.Errorf("ses: send: %w: %w", messaging.ErrRefused, err)
+		if refusal := refusalOf(err); refusal != nil {
+			return messaging.Receipt{}, fmt.Errorf("ses: send: %w: %w", refusal, err)
 		}
 		return messaging.Receipt{}, fmt.Errorf("ses: send: %w", err)
 	}
 	return messaging.Receipt{MessageID: aws.ToString(out.MessageId)}, nil
 }
 
-// refusedCodes are the error codes SES answers with when no retry changes the answer: the
-// credentials may not send as the identity (IAM's AccessDenied), the message or its Mail-from
-// domain is refused, the identity does not exist. An account that is paused or suspended is not
-// among them: a person lifts that, often within the time a job queue keeps retrying.
-var refusedCodes = map[string]bool{
-	"AccessDeniedException":              true,
-	"MessageRejected":                    true,
-	"MailFromDomainNotVerifiedException": true,
-	"NotFoundException":                  true,
+// refusals are the error codes SES answers with when no retry changes the answer, by whom they
+// concern (ADR 0079). The account's (messaging.ErrRefused): the credentials may not send as the
+// identity (IAM's AccessDenied), the Mail-from domain is not verified, the identity does not exist.
+// The message's own (messaging.ErrMessageRefused): MessageRejected, "the message can't be sent
+// because it contains invalid content", which the sandbox also answers for a recipient it does not
+// allow. An account that is paused or suspended is not among them: a person lifts that, often within
+// the time a job queue keeps retrying.
+var refusals = map[string]error{
+	"AccessDeniedException":              messaging.ErrRefused,
+	"MailFromDomainNotVerifiedException": messaging.ErrRefused,
+	"NotFoundException":                  messaging.ErrRefused,
+	"MessageRejected":                    messaging.ErrMessageRefused,
 }
 
-// refused tells whether err is one of refusedCodes.
-func refused(err error) bool {
+// refusalOf is the refusal err's code is among refusals, nil for any other error.
+func refusalOf(err error) error {
 	api, ok := errors.AsType[smithy.APIError](err)
-	return ok && refusedCodes[api.ErrorCode()]
+	if !ok {
+		return nil
+	}
+	return refusals[api.ErrorCode()]
 }
 
 // SendQuota reads the account's send quota and standing (GetAccount): MaxSendRate messages

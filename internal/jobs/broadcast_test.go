@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"testing"
 	"time"
 
@@ -17,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/starttoken"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
@@ -323,14 +325,16 @@ func TestABroadcastWithTheStartTagIssuesTokensOnlyForContactsWithoutTelegram(t *
 type refusingSender struct {
 	err   error
 	asked int
+	to    []string
 }
 
 func (*refusingSender) DefaultFrom() (address, name string) {
 	return "hello@codebasics.dev", "CodeBasics"
 }
 
-func (s *refusingSender) Send(context.Context, messaging.EmailMessage) (messaging.Receipt, error) {
+func (s *refusingSender) Send(_ context.Context, msg messaging.EmailMessage) (messaging.Receipt, error) {
 	s.asked++
+	s.to = append(s.to, msg.To)
 	return messaging.Receipt{}, s.err
 }
 
@@ -340,7 +344,7 @@ func (s *refusingSender) Send(context.Context, messaging.EmailMessage) (messagin
 func TestAnEmailProviderRefusalHoldsTheBroadcastInsteadOfEndingItsRecipients(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	sender := &refusingSender{err: fmt.Errorf("ses: send: %w: MessageRejected", messaging.ErrRefused)}
+	sender := &refusingSender{err: fmt.Errorf("ses: send: %w: AccessDeniedException", messaging.ErrRefused)}
 	mod := newMod(env, resolvingTo(sender), time.Now)
 
 	err := env.SendBroadcastThrough(t, mod, fixtures.BroadcastScheduledID)
@@ -363,6 +367,58 @@ func TestAnEmailProviderRefusalHoldsTheBroadcastInsteadOfEndingItsRecipients(t *
 	again := env.DeliverQueuedBroadcastsThrough(t, mod)
 	require.ErrorIs(t, again, testhelper.ErrBroadcastWaits)
 	assert.Equal(t, 1, sender.asked, "the held Integration asks the provider no more")
+
+	// The Owner fixes the account at the provider and saves the Integration's settings again, no new
+	// credentials among them.
+	sender.err = nil
+	_, err = env.SiteActor(t, fixtures.OwnerJohnEmail).SiteIntegrationsUpdate(ctx, &siteapi.UpdateIntegrationInput{
+		Revision: siteapi.Revision(env.IntegrationRevision(ctx, t, fixtures.IntegrationAcmeDefaultID)),
+		Config: siteapi.NewOptIntegrationConfigInput(siteapi.IntegrationConfigInput{
+			OneOf: siteapi.NewSmtpConfigInputIntegrationConfigInputSum(siteapi.SmtpConfigInput{
+				Kind: siteapi.SmtpConfigInputKindSMTP, Host: "mailpit", Port: 587, From: "hello@codebasics.dev",
+				FromName: siteapi.NewOptNilString("CodeBasics"),
+			}),
+		}),
+	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: fixtures.IntegrationAcmeDefaultID})
+	require.NoError(t, err)
+
+	resumed := env.DeliverQueuedBroadcastsThrough(t, mod)
+	require.NoError(t, resumed)
+	settled := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastScheduledID)
+	assert.Equal(t, broadcast.StatusSent, settled.Status)
+	assert.Nil(t, settled.HoldReason, "the save lifts the hold")
+	sent := env.DB.OutboundMessage.Query().
+		Where(outboundmessage.BroadcastID(fixtures.BroadcastScheduledID), outboundmessage.StatusEQ(outboundmessage.StatusSent)).AllX(ctx)
+	assert.ElementsMatch(t, audience, lo.Map(sent, func(m *ent.OutboundMessage, _ int) int64 { return lo.FromPtr(m.BroadcastRecipientID) }),
+		"every recipient is sent once the hold lifts")
+}
+
+// An email provider that refuses a message for its own sake (SES's MessageRejected: invalid content)
+// fails that message alone (ADR 0079): each recipient fails on its first attempt, the Broadcast
+// settles, and the Integration goes on sending.
+func TestAnEmailProviderRefusalOfTheMessageFailsItAlone(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	sender := &refusingSender{err: fmt.Errorf("ses: send: %w: MessageRejected", messaging.ErrMessageRefused)}
+	mod := newMod(env, resolvingTo(sender), time.Now)
+
+	err := env.SendBroadcastThrough(t, mod, fixtures.BroadcastScheduledID)
+
+	require.NoError(t, err)
+	b := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastScheduledID)
+	assert.Equal(t, broadcast.StatusSent, b.Status)
+	assert.Nil(t, b.HoldReason)
+	route, err := mod.Route(ctx, env.DB.Scoped(fixtures.AcmeID), channels.Email, nil)
+	require.NoError(t, err)
+	assert.Empty(t, route.Hold, "the Integration goes on sending")
+	msgs := env.DB.OutboundMessage.Query().Where(outboundmessage.BroadcastID(fixtures.BroadcastScheduledID)).AllX(ctx)
+	require.NotEmpty(t, msgs)
+	for _, m := range msgs {
+		assert.Equal(t, outboundmessage.StatusFailed, m.Status)
+		assert.True(t, strings.HasPrefix(lo.FromPtr(m.Failure), outboundmessages.ReasonMessageRefused+":"), "failed alone: %v", lo.FromPtr(m.Failure))
+	}
+	failedTo := messageDestinations(t, env, fixtures.BroadcastScheduledID)
+	assert.ElementsMatch(t, failedTo, sender.to, "one attempt each: a refusal is not retried")
 }
 
 // A refusal of a module, which the job runner ends on any attempt (ADR 0107), gives the recipient up

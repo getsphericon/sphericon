@@ -89,9 +89,9 @@ func (SendNoticeArgs) InsertOpts() river.InsertOpts {
 
 // SendNoticeWorker sends a Notice through the System sender: sphericon's own provider, never a
 // Workspace's Integration, so the mail bypasses the Workspace's suppression and eligibility
-// (ADR 0015). A send the provider refuses for good (messaging.ErrRefused) ends the job: there is no
-// Integration to hold, a retry is the same refusal, and the Instance's operator must change the
-// account, so it is logged as an error.
+// (ADR 0015). A send the provider refuses for good (messaging.ErrRefused or ErrMessageRefused) ends
+// the job: there is no Integration to hold, a retry is the same refusal, and the Instance's operator
+// must look into it, so it is logged as an error.
 type SendNoticeWorker struct {
 	river.WorkerDefaults[SendNoticeArgs]
 
@@ -108,7 +108,7 @@ func (w *SendNoticeWorker) Work(ctx context.Context, job *river.Job[SendNoticeAr
 		return errors.New("send notice: no system email sender configured")
 	}
 	_, err := w.sender.Send(ctx, messaging.EmailMessage{Unsigned: true, To: job.Args.To, Subject: job.Args.Subject, Text: job.Args.Text})
-	if errors.Is(err, messaging.ErrRefused) {
+	if errors.Is(err, messaging.ErrRefused) || errors.Is(err, messaging.ErrMessageRefused) {
 		// river logs a cancel only at debug level.
 		slog.ErrorContext(ctx, "notice refused by the system sender's provider, cancelled",
 			slog.Int64("job_id", job.ID),
