@@ -657,7 +657,7 @@ test('the period picked shows the results of that period', async () => {
   await expect.element(screen.getByText('Previous 30 days: 3 (+33.33%)')).not.toBeInTheDocument()
 })
 
-test('shows what each send step sent, skipped by reason and has waiting by cause, by its id across versions, named by the live version', async () => {
+test('shows what each send step sent, skipped by reason, has waiting by cause and earned per recipient, by its id across versions, named by the live version', async () => {
   const live = {
     number: 2,
     trigger: {
@@ -689,6 +689,13 @@ test('shows what each send step sent, skipped by reason and has waiting by cause
             skippedByReason: [{ reason: 'suppressed', count: 3 }],
             waitingByCause: [{ cause: 'provider_limit', count: 2 }],
             singleZone: 0,
+            revenuePerRecipient: {
+              reportingCurrency: 'USD',
+              amount: 3100,
+              trackedMessages: 41,
+              value: 3100 / 41,
+              creditClosesAt: null,
+            },
           },
           {
             stepId: stepId(13),
@@ -697,6 +704,7 @@ test('shows what each send step sent, skipped by reason and has waiting by cause
             skippedByReason: [],
             waitingByCause: [],
             singleZone: 0,
+            revenuePerRecipient: NO_REVENUE_PER_RECIPIENT,
           },
         ],
         versionSteps: [
@@ -708,6 +716,7 @@ test('shows what each send step sent, skipped by reason and has waiting by cause
             skippedByReason: [],
             waitingByCause: [],
             singleZone: 0,
+            revenuePerRecipient: NO_REVENUE_PER_RECIPIENT,
           },
           {
             version: 1,
@@ -717,6 +726,13 @@ test('shows what each send step sent, skipped by reason and has waiting by cause
             skippedByReason: [],
             waitingByCause: [],
             singleZone: 0,
+            revenuePerRecipient: {
+              reportingCurrency: 'USD',
+              amount: 1000,
+              trackedMessages: 20,
+              value: 50,
+              creditClosesAt: null,
+            },
           },
           {
             version: 2,
@@ -726,6 +742,13 @@ test('shows what each send step sent, skipped by reason and has waiting by cause
             skippedByReason: [],
             waitingByCause: [],
             singleZone: 0,
+            revenuePerRecipient: {
+              reportingCurrency: 'USD',
+              amount: 2100,
+              trackedMessages: 21,
+              value: 100,
+              creditClosesAt: null,
+            },
           },
         ],
       },
@@ -739,15 +762,15 @@ test('shows what each send step sent, skipped by reason and has waiting by cause
 
   await expect.element(screen.getByText('Send steps')).toBeInTheDocument()
   await expect
-    .element(screen.getByRole('row', { name: /^1\. Send email: Welcome aboard 41 3/ }))
+    .element(screen.getByRole('row', { name: /^1\. Send email: Welcome aboard 41 3.* \$0\.76$/ }))
     .toBeInTheDocument()
   await expect.element(screen.getByText('Suppressed: 3')).toBeInTheDocument()
   await expect.element(screen.getByText('Provider limit: 2')).toBeInTheDocument()
   await expect
-    .element(screen.getByRole('row', { name: 'Not in the live version 17 29 0' }))
+    .element(screen.getByRole('row', { name: 'Not in the live version 17 29 0 -' }))
     .toBeInTheDocument()
   await expect
-    .element(screen.getByRole('row', { name: '2 1. Send email: Welcome aboard 21 0 0' }))
+    .element(screen.getByRole('row', { name: '2 1. Send email: Welcome aboard 21 0 0 $1.00' }))
     .toBeInTheDocument()
 })
 

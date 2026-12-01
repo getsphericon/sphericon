@@ -4477,6 +4477,7 @@ func (c *ConverterImpl) automationsStepFiguresToSiteapiAutomationStepFigures(sou
 		}
 	}
 	siteapiAutomationStepFigures.SingleZone = count(source.SingleZone)
+	siteapiAutomationStepFigures.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
 	return siteapiAutomationStepFigures
 }
 func (c *ConverterImpl) automationsVersionStepFiguresToSiteapiAutomationVersionStepFigures(source automations.VersionStepFigures) site.AutomationVersionStepFigures {
@@ -4498,6 +4499,7 @@ func (c *ConverterImpl) automationsVersionStepFiguresToSiteapiAutomationVersionS
 		}
 	}
 	siteapiAutomationVersionStepFigures.SingleZone = count(source.SingleZone)
+	siteapiAutomationVersionStepFigures.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
 	return siteapiAutomationVersionStepFigures
 }
 func (c *ConverterImpl) automationsWaitUntilFiguresToSiteapiAutomationWaitUntilFigures(source automations.WaitUntilFigures) site.AutomationWaitUntilFigures {

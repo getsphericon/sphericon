@@ -33,11 +33,26 @@ const personBrowser = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebK
 var shortLink = regexp.MustCompile(`https?://[^/\s]+(/c/[A-Za-z0-9_-]{11})\b`)
 
 // FollowTextLink has the person at phone follow, in a browser, the first Short tracked link of the
-// text Twilio got for them, and records their click.
+// first text Twilio got for them, and records their click.
 func (env *TestEnv) FollowTextLink(t *testing.T, phone string) {
 	t.Helper()
 	text, found := lo.Find(env.Twilio.Messages(), func(m twiliotest.Message) bool { return m.To == phone })
 	require.True(t, found, "no text was sent to %s", phone)
+	env.followLinkOf(t, text)
+}
+
+// FollowLatestTextLink is FollowTextLink on the latest text Twilio got for the person at phone.
+func (env *TestEnv) FollowLatestTextLink(t *testing.T, phone string) {
+	t.Helper()
+	text, _, found := lo.FindLastIndexOf(env.Twilio.Messages(), func(m twiliotest.Message) bool { return m.To == phone })
+	require.True(t, found, "no text was sent to %s", phone)
+	env.followLinkOf(t, text)
+}
+
+// followLinkOf follows the first Short tracked link of the text in a person's browser.
+func (env *TestEnv) followLinkOf(t *testing.T, text twiliotest.Message) {
+	t.Helper()
+	phone := text.To
 	link := shortLink.FindStringSubmatch(text.Body)
 	require.Len(t, link, 2, "the text to %s has no Short tracked link", phone)
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, link[1], nil)

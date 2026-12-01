@@ -6001,15 +6001,20 @@ func (s *AutomationStepFigures) encodeFields(e *jx.Encoder) {
 		e.FieldStart("singleZone")
 		e.Int32(s.SingleZone)
 	}
+	{
+		e.FieldStart("revenuePerRecipient")
+		s.RevenuePerRecipient.Encode(e)
+	}
 }
 
-var jsonFieldsNameOfAutomationStepFigures = [6]string{
+var jsonFieldsNameOfAutomationStepFigures = [7]string{
 	0: "stepId",
 	1: "sent",
 	2: "skipped",
 	3: "skippedByReason",
 	4: "waitingByCause",
 	5: "singleZone",
+	6: "revenuePerRecipient",
 }
 
 // Decode decodes AutomationStepFigures from json.
@@ -6103,6 +6108,16 @@ func (s *AutomationStepFigures) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"singleZone\"")
 			}
+		case "revenuePerRecipient":
+			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.RevenuePerRecipient.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"revenuePerRecipient\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -6113,7 +6128,7 @@ func (s *AutomationStepFigures) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00111111,
+		0b01111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -7704,9 +7719,13 @@ func (s *AutomationVersionStepFigures) encodeFields(e *jx.Encoder) {
 		e.FieldStart("singleZone")
 		e.Int32(s.SingleZone)
 	}
+	{
+		e.FieldStart("revenuePerRecipient")
+		s.RevenuePerRecipient.Encode(e)
+	}
 }
 
-var jsonFieldsNameOfAutomationVersionStepFigures = [7]string{
+var jsonFieldsNameOfAutomationVersionStepFigures = [8]string{
 	0: "version",
 	1: "stepId",
 	2: "sent",
@@ -7714,6 +7733,7 @@ var jsonFieldsNameOfAutomationVersionStepFigures = [7]string{
 	4: "skippedByReason",
 	5: "waitingByCause",
 	6: "singleZone",
+	7: "revenuePerRecipient",
 }
 
 // Decode decodes AutomationVersionStepFigures from json.
@@ -7819,6 +7839,16 @@ func (s *AutomationVersionStepFigures) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"singleZone\"")
 			}
+		case "revenuePerRecipient":
+			requiredBitSet[0] |= 1 << 7
+			if err := func() error {
+				if err := s.RevenuePerRecipient.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"revenuePerRecipient\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -7829,7 +7859,7 @@ func (s *AutomationVersionStepFigures) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

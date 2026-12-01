@@ -405,6 +405,14 @@ const (
 	AutomationLacunaSmsCartID = 7742
 	// AutomationLacunaSmsCartName is from fixtures/automations.
 	AutomationLacunaSmsCartName = "Text the cart"
+	// AutomationLacunaSmsCartRevisedDraftVersionID is from fixtures/automation_versions.
+	AutomationLacunaSmsCartRevisedDraftVersionID = 7745
+	// AutomationLacunaSmsCartRevisedID is from fixtures/automations.
+	AutomationLacunaSmsCartRevisedID = 7744
+	// AutomationLacunaSmsCartRevisedName is from fixtures/automations.
+	AutomationLacunaSmsCartRevisedName = "Text the cart, revised"
+	// AutomationLacunaSmsCartRevisedVersionID is from fixtures/automation_versions.
+	AutomationLacunaSmsCartRevisedVersionID = 7744
 	// AutomationLacunaSmsCartUntrackedID is from fixtures/automations.
 	AutomationLacunaSmsCartUntrackedID = 7743
 	// AutomationLacunaSmsCartUntrackedName is from fixtures/automations.

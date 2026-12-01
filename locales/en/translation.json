@@ -562,7 +562,7 @@
     "stepEmail": "Send email",
     "stepEnd": "End",
     "stepFigures": {
-      "hint": "What each send step sent and skipped, across every version that had it, and each version's share, with why contacts were skipped and what the ones waiting at a step wait for now. A contact skipped at a step (no address, opted out of the channel, or suppressed) moves on to the next step.",
+      "hint": "What each send step sent and skipped, across every version that had it, and each version's share, with why contacts were skipped and what the ones waiting at a step wait for now. A contact skipped at a step (no address, opted out of the channel, or suppressed) moves on to the next step. Revenue per recipient is the revenue credited to clicks of the step's messages over its tracked messages.",
       "notLive": "Not in the live version",
       "sent": "Sent",
       "singleZone_one": "{{count, number}} judged by one time zone",

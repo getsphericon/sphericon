@@ -7525,7 +7525,8 @@
           "skipped",
           "skippedByReason",
           "waitingByCause",
-          "singleZone"
+          "singleZone",
+          "revenuePerRecipient"
         ],
         "properties": {
           "stepId": {
@@ -7564,6 +7565,14 @@
             "type": "integer",
             "format": "int32",
             "description": "Messages sent whose Sending window judged them by a single time zone (ADR 0134): the\nrecipient could be in one zone only. Zero on a Channel with no Sending window."
+          },
+          "revenuePerRecipient": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RevenuePerRecipient"
+              }
+            ],
+            "description": "The revenue of the Orders credited to clicks of the Step's messages over its tracked messages,\nover every version that had the Step, its pruned messages included (ADR 0191): every\nAutomation credit names its Step, so the Steps' amounts and tracked messages add up to the\nautomation's `revenuePerRecipient`"
           }
         },
         "description": "The messages of one send Step, over every version that had it"
@@ -7719,7 +7728,8 @@
           "skipped",
           "skippedByReason",
           "waitingByCause",
-          "singleZone"
+          "singleZone",
+          "revenuePerRecipient"
         ],
         "properties": {
           "version": {
@@ -7763,6 +7773,14 @@
             "type": "integer",
             "format": "int32",
             "description": "Messages sent whose Sending window judged them by a single time zone, as in\nAutomationStepFigures"
+          },
+          "revenuePerRecipient": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RevenuePerRecipient"
+              }
+            ],
+            "description": "The revenue of the Orders credited to clicks of the version's Step's messages over its\ntracked messages, as in AutomationStepFigures"
           }
         },
         "description": "The messages one version's send Step sent"

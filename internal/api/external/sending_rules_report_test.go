@@ -89,6 +89,10 @@ func TestExternalAutomationReportCountsEachStepsSkippedByReasonAndItsWaitingByCa
 		StepId: externalapi.StepId(step), Skipped: 1,
 		SkippedByReason: skippedBy(map[externalapi.SkippedReason]int32{externalapi.SkippedReasonSuppressed: 1}),
 		WaitingByCause:  waitingFor(map[externalapi.DeferralCause]int32{externalapi.DeferralCauseProviderLimit: 1}),
+		// Nothing went out, and Acme has no Reporting currency: no Revenue per recipient.
+		RevenuePerRecipient: externalapi.RevenuePerRecipient{
+			ReportingCurrency: externalapi.NilCurrencyCode{Null: true}, Value: externalapi.NilFloat64{Null: true}, CreditClosesAt: externalapi.NilTimestamp{Null: true},
+		},
 	}}, report.Steps)
 }
 

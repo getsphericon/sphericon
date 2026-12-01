@@ -1145,6 +1145,13 @@ export type AutomationStepFigures = {
    * recipient could be in one zone only. Zero on a Channel with no Sending window.
    */
   singleZone: number;
+  /**
+   * The revenue of the Orders credited to clicks of the Step's messages over its tracked messages,
+   * over every version that had the Step, its pruned messages included (ADR 0191): every
+   * Automation credit names its Step, so the Steps' amounts and tracked messages add up to the
+   * automation's `revenuePerRecipient`
+   */
+  revenuePerRecipient: RevenuePerRecipient;
 };
 
 /**
@@ -1256,6 +1263,11 @@ export type AutomationVersionStepFigures = {
    * AutomationStepFigures
    */
   singleZone: number;
+  /**
+   * The revenue of the Orders credited to clicks of the version's Step's messages over its
+   * tracked messages, as in AutomationStepFigures
+   */
+  revenuePerRecipient: RevenuePerRecipient;
 };
 
 /**

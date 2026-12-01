@@ -3062,6 +3062,7 @@ func (c *ConverterImpl) automationsStepFiguresToExternalapiAutomationStepFigures
 		}
 	}
 	externalapiAutomationStepFigures.SingleZone = count(source.SingleZone)
+	externalapiAutomationStepFigures.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
 	return externalapiAutomationStepFigures
 }
 func (c *ConverterImpl) automationsVersionStepFiguresToExternalapiAutomationVersionStepFigures(source automations.VersionStepFigures) external.AutomationVersionStepFigures {
@@ -3083,6 +3084,7 @@ func (c *ConverterImpl) automationsVersionStepFiguresToExternalapiAutomationVers
 		}
 	}
 	externalapiAutomationVersionStepFigures.SingleZone = count(source.SingleZone)
+	externalapiAutomationVersionStepFigures.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
 	return externalapiAutomationVersionStepFigures
 }
 func (c *ConverterImpl) automationsWaitUntilFiguresToExternalapiAutomationWaitUntilFigures(source automations.WaitUntilFigures) external.AutomationWaitUntilFigures {

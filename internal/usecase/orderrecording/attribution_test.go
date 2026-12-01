@@ -10,12 +10,13 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/order"
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -108,39 +109,49 @@ func TestAnOrderIsCreditedToTheAutomationTheContactClicked(t *testing.T) {
 
 // emporiumClicksStep is the Step of the Emporium clicks version that sent the clicked Automation
 // email (fixtures/outbound_messages.yml, OutboundEmporiumAutomationClick).
-const emporiumClicksStep = automationstep.ID("0245f8a8-d748-5892-a036-75c8761fefa4")
+const emporiumClicksStep = externalapi.StepId("0245f8a8-d748-5892-a036-75c8761fefa4")
 
-// creditedStep is the version and the Step id of the Automation message whose click earned the
-// credit (ADR 0191), zero for none.
-func creditedStep(o *ent.Order) (version int64, step automationstep.ID) {
-	return lo.FromPtr(o.CreditedVersionID), lo.FromPtr(o.CreditedStepID)
+// clicksStepRevenue is what the Emporium clicks Automation's report on /api shows its Step earned
+// (ADR 0191): the amount of its version 1's Step figure, and of the Step by its id over every
+// version.
+func clicksStepRevenue(t *testing.T, env *testhelper.TestEnv) (version, step int64) {
+	t.Helper()
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.EmporiumID, apitokens.ScopeAutomationsRead))
+	report, err := c.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{ID: externalapi.EntityId(fixtures.AutomationEmporiumClicksID)})
+	require.NoError(t, err)
+	inVersion, found := lo.Find(report.VersionSteps, func(f externalapi.AutomationVersionStepFigures) bool {
+		return f.Version == 1 && f.StepId == emporiumClicksStep
+	})
+	require.True(t, found, "the report shows version 1's Step")
+	byID, found := lo.Find(report.Steps, func(f externalapi.AutomationStepFigures) bool { return f.StepId == emporiumClicksStep })
+	require.True(t, found, "the report shows the Step")
+	return inVersion.RevenuePerRecipient.Amount, byID.RevenuePerRecipient.Amount
 }
 
-// No surface shows a credit's Step yet (the per-Step figures read it), so the Order is read where
-// the credit is kept.
-func TestAnOrderCreditedByAnAutomationClickCarriesTheMessagesVersionAndStep(t *testing.T) {
+// The credit names the clicked message's version and Step, so the Order shows on that Step's figure.
+func TestAnOrderCreditedByAnAutomationClickCountsOnTheMessagesStep(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	o := placeOrder(t, env, fixtures.ContactClickerAutomationID, "C-1")
+	placeOrder(t, env, fixtures.ContactClickerAutomationID, "C-1")
 
-	version, step := creditedStep(o)
-	assert.EqualValues(t, fixtures.AutomationEmporiumClicksVersionID, version)
-	assert.Equal(t, emporiumClicksStep, step)
+	version, step := clicksStepRevenue(t, env)
+	assert.EqualValues(t, 2000, version)
+	assert.EqualValues(t, 2000, step)
 }
 
-func TestAnOrderCreditedByABroadcastClickCarriesNoVersionOrStep(t *testing.T) {
+func TestAnOrderCreditedByABroadcastClickCountsOnNoAutomationStep(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	o := placeOrder(t, env, fixtures.ContactClickerBroadcastID, "C-1")
+	placeOrder(t, env, fixtures.ContactClickerBroadcastID, "C-1")
 
-	version, step := creditedStep(o)
+	version, step := clicksStepRevenue(t, env)
 	assert.Zero(t, version)
 	assert.Zero(t, step)
 }
 
 // Message retention deletes the clicked message (ADR 0143); the credit, fixed when it was set
-// (ADR 0064), keeps its version and Step.
-func TestACreditKeepsItsVersionAndStepAfterTheMessageIsPruned(t *testing.T) {
+// (ADR 0064), keeps its version and Step, so the Step's figure keeps the Order.
+func TestACreditStaysOnItsStepAfterTheMessageIsPruned(t *testing.T) {
 	env := testhelper.Setup(t)
 	placeOrder(t, env, fixtures.ContactClickerAutomationID, "C-1")
 	retention := messageretention.New(env.DB, env.Bus, testhelper.Module[*broadcasts.Module](env), day,
@@ -151,15 +162,14 @@ func TestACreditKeepsItsVersionAndStepAfterTheMessageIsPruned(t *testing.T) {
 	require.NotZero(t, pruned.Automation, "the Automation messages are gone")
 	require.False(t, pruned.More, "every message past the window is gone")
 
-	kept := orderOf(t, env, "C-1")
-	version, step := creditedStep(kept)
-	assert.EqualValues(t, fixtures.AutomationEmporiumClicksVersionID, version)
-	assert.Equal(t, emporiumClicksStep, step)
+	version, step := clicksStepRevenue(t, env)
+	assert.EqualValues(t, 2000, version)
+	assert.EqualValues(t, 2000, step)
 }
 
 // Message retention deletes the clicked message before the Order comes (ADR 0143); its click, still
-// kept, names the message's version and Step, so the credit set now carries them (ADR 0191).
-func TestACreditSetAfterTheMessageIsPrunedCarriesItsVersionAndStep(t *testing.T) {
+// kept, names the message's version and Step, so the credit set now counts on the Step (ADR 0191).
+func TestACreditSetAfterTheMessageIsPrunedCountsOnItsStep(t *testing.T) {
 	env := testhelper.Setup(t)
 	retention := messageretention.New(env.DB, env.Bus, testhelper.Module[*broadcasts.Module](env), day,
 		messageretention.Batch, func() time.Time { return time.Now().Add(1000 * day) })
@@ -171,16 +181,16 @@ func TestACreditSetAfterTheMessageIsPrunedCarriesItsVersionAndStep(t *testing.T)
 	o := placeOrder(t, env, fixtures.ContactClickerAutomationID, "C-1")
 
 	_, a := creditedTo(o)
-	version, step := creditedStep(o)
+	version, step := clicksStepRevenue(t, env)
 	assert.EqualValues(t, fixtures.AutomationEmporiumClicksID, a)
 	assert.EqualValues(t, fixtures.OutboundEmporiumAutomationClickID, creditedMessage(o), "the message the kept click names")
-	assert.EqualValues(t, fixtures.AutomationEmporiumClicksVersionID, version)
-	assert.Equal(t, emporiumClicksStep, step)
+	assert.EqualValues(t, 2000, version)
+	assert.EqualValues(t, 2000, step)
 }
 
 // A refusal of tracking by the clicked message's Destination takes the whole credit, its version
-// and Step with it (ADR 0120).
-func TestARefusalTakesTheVersionAndStepWithTheCredit(t *testing.T) {
+// and Step with it (ADR 0120): the Step's figure loses the Order.
+func TestARefusalTakesTheCreditOffItsStep(t *testing.T) {
 	env := testhelper.Setup(t)
 	placeOrder(t, env, fixtures.ContactClickerAutomationID, "C-1")
 
@@ -190,7 +200,7 @@ func TestARefusalTakesTheVersionAndStepWithTheCredit(t *testing.T) {
 
 	cleared := orderOf(t, env, "C-1")
 	_, a := creditedTo(cleared)
-	version, step := creditedStep(cleared)
+	version, step := clicksStepRevenue(t, env)
 	assert.Zero(t, a)
 	assert.Zero(t, version)
 	assert.Zero(t, step)

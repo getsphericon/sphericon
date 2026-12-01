@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 )
 
 // Revenue per recipient (ADR 0191) is a set of messages' attributed revenue in the Reporting
@@ -179,6 +180,81 @@ func (r *Revenues) ByMessage(ctx context.Context, s *ent.Scoped, messageIDs []in
 	out := make([]MessageAmount, 0, len(messageIDs))
 	for _, id := range messageIDs {
 		out = append(out, MessageAmount{MessageID: id, Amount: earned[id]})
+	}
+	return out, nil
+}
+
+// VersionStep names a send Step of one version of an Automation: the version's row id and the Step's
+// id, as an Automation credit names the clicked message's (Credit) and as Step figures are keyed
+// (ADR 0122).
+type VersionStep struct {
+	VersionID int64
+	StepID    automationstep.ID
+}
+
+// StepAmounts is what a Revenue per recipient counts of the Orders credited to one Automation, by
+// the version and the Step of the message whose click earned each credit (ADR 0191). Every
+// Automation credit names its Step, so the Steps' amounts add up to the Automation's
+// (HistoryFigures.PerRecipient).
+type StepAmounts struct {
+	currency   *string
+	windowDays int
+	counted    map[VersionStep]int64
+}
+
+// CreditedToAutomationSteps reads what a Revenue per recipient counts of the Orders credited to the
+// Automation id, by version and Step.
+func (r *Revenues) CreditedToAutomationSteps(ctx context.Context, s *ent.Scoped, id int64) (StepAmounts, error) {
+	ws, err := s.Workspace(ctx)
+	if err != nil {
+		return StepAmounts{}, err
+	}
+	counted, err := perRecipientAmountsByStep(ctx, s, ws.ReportingCurrency, order.AutomationID(id))
+	if err != nil {
+		return StepAmounts{}, err
+	}
+	return StepAmounts{currency: ws.ReportingCurrency, windowDays: ws.AttributionWindowDays, counted: counted}, nil
+}
+
+// PerRecipient is the Revenue per recipient of the messages of the given Steps, one version's Step
+// or every version of one Step, over their tracked messages t.
+func (f StepAmounts) PerRecipient(t Tracked, steps ...VersionStep) PerRecipient {
+	var amount int64
+	for _, k := range steps {
+		amount += f.counted[k]
+	}
+	return Counted{Currency: f.currency, Amount: amount}.PerRecipient(t, f.windowDays)
+}
+
+// perRecipientAmountsByStep is perRecipientAmounts keyed by the credit's version and Step instead of
+// one Order column: the net revenue in the Reporting currency cur of the Orders that of selects and
+// whose credit a Revenue per recipient counts (countsPerRecipient), by the version and the Step of
+// the clicked message.
+func perRecipientAmountsByStep(ctx context.Context, s *ent.Scoped, cur *string, of predicate.Order) (map[VersionStep]int64, error) {
+	out := map[VersionStep]int64{}
+	if cur == nil {
+		return out, nil
+	}
+	var rows []struct {
+		VersionID int64             `sql:"version_id"`
+		StepID    automationstep.ID `sql:"step_id"`
+		Amount    int64             `sql:"amount"`
+	}
+	err := s.OrderMovement().Query().
+		Where(ordermovement.HasOrderWith(of, order.Currency(*cur), countsPerRecipient())).
+		Modify(func(sel *sql.Selector) {
+			o := sql.Table(order.Table)
+			sel.Join(o).On(sel.C(ordermovement.FieldOrderID), o.C(order.FieldID))
+			sel.Select(sql.As(sql.Sum(sel.C(ordermovement.FieldAmount)), "amount")).
+				AppendSelectAs(o.C(order.FieldCreditedVersionID), "version_id").
+				AppendSelectAs(o.C(order.FieldCreditedStepID), "step_id").
+				GroupBy(o.C(order.FieldCreditedVersionID), o.C(order.FieldCreditedStepID))
+		}).Scan(ctx, &rows)
+	if err != nil {
+		return nil, fmt.Errorf("sum the revenue a Step's per-recipient figure counts: %w", err)
+	}
+	for _, r := range rows {
+		out[VersionStep{VersionID: r.VersionID, StepID: r.StepID}] = r.Amount
 	}
 	return out, nil
 }

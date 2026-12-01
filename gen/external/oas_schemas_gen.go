@@ -3655,6 +3655,11 @@ type AutomationStepFigures struct {
 	// Messages sent whose Sending window judged them by a single time zone (ADR 0134): the recipient could
 	// be in one zone only. Zero on a Channel with no Sending window.
 	SingleZone int32 `json:"singleZone"`
+	// The revenue of the Orders credited to clicks of the Step's messages over its tracked messages, over
+	// every version that had the Step, its pruned messages included (ADR 0191): every Automation credit
+	// names its Step, so the Steps' amounts and tracked messages add up to the automation's
+	// `revenuePerRecipient`.
+	RevenuePerRecipient RevenuePerRecipient `json:"revenuePerRecipient"`
 }
 
 // GetStepId returns the value of StepId.
@@ -3687,6 +3692,11 @@ func (s *AutomationStepFigures) GetSingleZone() int32 {
 	return s.SingleZone
 }
 
+// GetRevenuePerRecipient returns the value of RevenuePerRecipient.
+func (s *AutomationStepFigures) GetRevenuePerRecipient() RevenuePerRecipient {
+	return s.RevenuePerRecipient
+}
+
 // SetStepId sets the value of StepId.
 func (s *AutomationStepFigures) SetStepId(val StepId) {
 	s.StepId = val
@@ -3715,6 +3725,11 @@ func (s *AutomationStepFigures) SetWaitingByCause(val []DeferralCauseCount) {
 // SetSingleZone sets the value of SingleZone.
 func (s *AutomationStepFigures) SetSingleZone(val int32) {
 	s.SingleZone = val
+}
+
+// SetRevenuePerRecipient sets the value of RevenuePerRecipient.
+func (s *AutomationStepFigures) SetRevenuePerRecipient(val RevenuePerRecipient) {
+	s.RevenuePerRecipient = val
 }
 
 // One Step of an automation, by `type`, as a request writes it. A field of another kind is refused.
@@ -4662,6 +4677,9 @@ type AutomationVersionStepFigures struct {
 	WaitingByCause []DeferralCauseCount `json:"waitingByCause"`
 	// Messages sent whose Sending window judged them by a single time zone, as in AutomationStepFigures.
 	SingleZone int32 `json:"singleZone"`
+	// The revenue of the Orders credited to clicks of the version's Step's messages over its tracked
+	// messages, as in AutomationStepFigures.
+	RevenuePerRecipient RevenuePerRecipient `json:"revenuePerRecipient"`
 }
 
 // GetVersion returns the value of Version.
@@ -4699,6 +4717,11 @@ func (s *AutomationVersionStepFigures) GetSingleZone() int32 {
 	return s.SingleZone
 }
 
+// GetRevenuePerRecipient returns the value of RevenuePerRecipient.
+func (s *AutomationVersionStepFigures) GetRevenuePerRecipient() RevenuePerRecipient {
+	return s.RevenuePerRecipient
+}
+
 // SetVersion sets the value of Version.
 func (s *AutomationVersionStepFigures) SetVersion(val int32) {
 	s.Version = val
@@ -4732,6 +4755,11 @@ func (s *AutomationVersionStepFigures) SetWaitingByCause(val []DeferralCauseCoun
 // SetSingleZone sets the value of SingleZone.
 func (s *AutomationVersionStepFigures) SetSingleZone(val int32) {
 	s.SingleZone = val
+}
+
+// SetRevenuePerRecipient sets the value of RevenuePerRecipient.
+func (s *AutomationVersionStepFigures) SetRevenuePerRecipient(val RevenuePerRecipient) {
+	s.RevenuePerRecipient = val
 }
 
 // The enrollments that went on at once from one Wait until on a date instead of waiting, by why: read

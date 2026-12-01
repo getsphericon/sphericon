@@ -138,15 +138,20 @@ func TestTheAutomationReportCountsEachStepsSkippedByReasonAndItsWaitingByCause(t
 	})
 	require.NoError(t, err)
 
+	// Nothing went out, and Acme has no Reporting currency: no Revenue per recipient.
+	none := siteapi.RevenuePerRecipient{
+		ReportingCurrency: siteapi.NilCurrencyCode{Null: true}, Value: siteapi.NilFloat64{Null: true}, CreditClosesAt: siteapi.NilTimestamp{Null: true},
+	}
 	figures := siteapi.AutomationStepFigures{
 		StepId: siteapi.StepId(step), Skipped: 1,
-		SkippedByReason: skippedBy(map[siteapi.SkippedReason]int32{siteapi.SkippedReasonSuppressed: 1}),
-		WaitingByCause:  waitingFor(map[siteapi.DeferralCause]int32{siteapi.DeferralCauseProviderLimit: 1}),
+		SkippedByReason:     skippedBy(map[siteapi.SkippedReason]int32{siteapi.SkippedReasonSuppressed: 1}),
+		WaitingByCause:      waitingFor(map[siteapi.DeferralCause]int32{siteapi.DeferralCauseProviderLimit: 1}),
+		RevenuePerRecipient: none,
 	}
 	assert.Equal(t, []siteapi.AutomationStepFigures{figures}, report.Steps)
 	assert.Equal(t, []siteapi.AutomationVersionStepFigures{{
 		Version: 1, StepId: figures.StepId, Skipped: 1,
-		SkippedByReason: figures.SkippedByReason, WaitingByCause: figures.WaitingByCause,
+		SkippedByReason: figures.SkippedByReason, WaitingByCause: figures.WaitingByCause, RevenuePerRecipient: none,
 	}}, report.VersionSteps)
 }
 

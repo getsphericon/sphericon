@@ -60,3 +60,27 @@ func TestAnAgentReadsAWithdrawnTextOutOfAnAutomationsRevenuePerRecipient(t *test
 	assert.Equal(t, map[string]any{"reportingCurrency": "USD", "amount": float64(0), "trackedMessages": float64(1), "value": float64(0)},
 		lo.OmitByKeys(perRecipient, []string{"creditClosesAt"}))
 }
+
+// The same per send Step (ADR 0191): the cart Automation's one Step, in its one version and by its
+// id, carries Bea's Order over the two texts it sent.
+func TestAnAgentReadsAStepsRevenuePerRecipient(t *testing.T) {
+	env := testhelper.Setup(t)
+	env.LacunaTwilio(t)
+	env.ShopEvent(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "cart_abandoned")
+	env.ShopEvent(t, fixtures.LacunaID, fixtures.ContactLacunaDotPhone, "cart_abandoned")
+	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
+	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed",
+		map[string]string{"order_id": `"B-1"`, "total": "20.00", "currency": `"USD"`})
+	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeAutomationsRead))
+
+	res := call(t, s, "automations_report", map[string]any{"id": testhelper.ID(fixtures.AutomationLacunaSmsCartID)})
+
+	require.False(t, res.IsError, text(t, res))
+	report := decode(t, text(t, res))
+	want := map[string]any{"reportingCurrency": "USD", "amount": float64(2000), "trackedMessages": float64(2), "value": float64(1000)}
+	step := object(t, item(t, report, "steps", 0), "revenuePerRecipient")
+	versionStep := object(t, item(t, report, "versionSteps", 0), "revenuePerRecipient")
+	assert.Equal(t, want, lo.OmitByKeys(step, []string{"creditClosesAt"}))
+	assert.Equal(t, want, lo.OmitByKeys(versionStep, []string{"creditClosesAt"}))
+	assert.NotNil(t, step["creditClosesAt"])
+}

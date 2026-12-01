@@ -1227,6 +1227,12 @@ model AutomationStepFigures {
   /** Messages sent whose Sending window judged them by a single time zone (ADR 0134): the
    * recipient could be in one zone only. Zero on a Channel with no Sending window. */
   singleZone: int32;
+
+  /** The revenue of the Orders credited to clicks of the Step's messages over its tracked messages,
+   * over every version that had the Step, its pruned messages included (ADR 0191): every
+   * Automation credit names its Step, so the Steps' amounts and tracked messages add up to the
+   * automation's `revenuePerRecipient` */
+  revenuePerRecipient: RevenuePerRecipient;
 }
 
 /** The messages one version's send Step sent */
@@ -1253,4 +1259,8 @@ model AutomationVersionStepFigures {
   /** Messages sent whose Sending window judged them by a single time zone, as in
    * AutomationStepFigures */
   singleZone: int32;
+
+  /** The revenue of the Orders credited to clicks of the version's Step's messages over its
+   * tracked messages, as in AutomationStepFigures */
+  revenuePerRecipient: RevenuePerRecipient;
 }

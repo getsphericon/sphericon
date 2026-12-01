@@ -9,7 +9,7 @@ import {
   renderEditor,
   save,
 } from '../../test/automationEditor.tsx'
-import { NO_AUTOMATION_REPORT, stepId } from '../../test/payloads.ts'
+import { NO_AUTOMATION_REPORT, NO_REVENUE_PER_RECIPIENT, stepId } from '../../test/payloads.ts'
 
 const UUID = /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/
 
@@ -126,6 +126,7 @@ test("a send Step's node shows what it sent and skipped by its id, none of them 
         skippedByReason: [],
         waitingByCause: [],
         singleZone: 0,
+        revenuePerRecipient: NO_REVENUE_PER_RECIPIENT,
       },
       {
         stepId: stepId(99),
@@ -134,6 +135,7 @@ test("a send Step's node shows what it sent and skipped by its id, none of them 
         skippedByReason: [],
         waitingByCause: [],
         singleZone: 0,
+        revenuePerRecipient: NO_REVENUE_PER_RECIPIENT,
       },
     ],
   })

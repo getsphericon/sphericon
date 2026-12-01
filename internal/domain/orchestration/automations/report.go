@@ -84,24 +84,28 @@ type PathFigures struct {
 // it: a skip moves the Enrollment on (ADR 0081), so the report shows each Step's skips, by their
 // Skipped reason, and the active Enrollments whose send there waits now, by the cause of its latest
 // Deferral (ADR 0178). Both name every reason and cause of the closed lists. SingleZone counts the
-// sent messages a Sending window judged by a single zone (ADR 0134).
+// sent messages a Sending window judged by a single zone (ADR 0134). RevenuePerRecipient is the
+// revenue credited to clicks of the Step's messages over its tracked messages, live and pruned (ADR
+// 0191).
 type StepFigures struct {
-	StepID          automationstep.ID
-	Sent, Skipped   int
-	SkippedByReason []closedset.Count[skipreason.Reason]
-	WaitingByCause  []closedset.Count[deferralcause.Cause]
-	SingleZone      int
+	StepID              automationstep.ID
+	Sent, Skipped       int
+	SkippedByReason     []closedset.Count[skipreason.Reason]
+	WaitingByCause      []closedset.Count[deferralcause.Cause]
+	SingleZone          int
+	RevenuePerRecipient orders.PerRecipient
 }
 
 // VersionStepFigures is StepFigures for one send Step of one version; Version is the version's
 // number.
 type VersionStepFigures struct {
-	Version         int
-	StepID          automationstep.ID
-	Sent, Skipped   int
-	SkippedByReason []closedset.Count[skipreason.Reason]
-	WaitingByCause  []closedset.Count[deferralcause.Cause]
-	SingleZone      int
+	Version             int
+	StepID              automationstep.ID
+	Sent, Skipped       int
+	SkippedByReason     []closedset.Count[skipreason.Reason]
+	WaitingByCause      []closedset.Count[deferralcause.Cause]
+	SingleZone          int
+	RevenuePerRecipient orders.PerRecipient
 }
 
 // ReportOf counts, leaving out machine engagement (ADR 0053), the `email.opened` Events and the click Events
@@ -169,7 +173,12 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, p Report
 	if err := addPruned(ctx, s, id, &report, sent); err != nil {
 		return Report{}, err
 	}
-	if err := stepFiguresOf(ctx, s, id, sent, &report); err != nil {
+	stepAmounts, err := m.revenues.CreditedToAutomationSteps(ctx, s, id)
+	if err != nil {
+		return Report{}, err
+	}
+	steps := stepRevenue{automationID: id, tracked: tracked, amounts: stepAmounts}
+	if err := stepFiguresOf(ctx, s, id, sent, steps, &report); err != nil {
 		return Report{}, err
 	}
 	taken, err := pathsTaken(ctx, s, id)
@@ -415,10 +424,10 @@ func waitingByStep(ctx context.Context, s *ent.Scoped, id int64, sent map[versio
 }
 
 // stepFiguresOf sets the report's Steps and VersionSteps from what each version's send Steps
-// sent: per version in version order, then each Step's place in its version, a Step the version
-// no longer holds after the ones it does; and summed by Step id, in the order of the newest version
-// that had each Step.
-func stepFiguresOf(ctx context.Context, s *ent.Scoped, id int64, sent map[versionStep]*sentSkipped, report *Report) error {
+// sent and earned: per version in version order, then each Step's place in its version, a Step the
+// version no longer holds after the ones it does; and summed by Step id, in the order of the newest
+// version that had each Step.
+func stepFiguresOf(ctx context.Context, s *ent.Scoped, id int64, sent map[versionStep]*sentSkipped, revenue stepRevenue, report *Report) error {
 	versionIDs := lo.Uniq(lo.Map(lo.Keys(sent), func(k versionStep, _ int) int64 { return k.versionID }))
 	versions, err := s.AutomationVersion().Query().
 		Where(automationversion.AutomationID(id), automationversion.IDIn(versionIDs...)).
@@ -439,6 +448,7 @@ func stepFiguresOf(ctx context.Context, s *ent.Scoped, id int64, sent map[versio
 				figures = append(figures, VersionStepFigures{
 					Version: v.Version, StepID: k.stepID, Sent: c.sent, Skipped: c.skipped, SingleZone: c.singleZone,
 					SkippedByReason: closedset.Counts(skipreason.All(), c.skippedBy), WaitingByCause: closedset.Counts(deferralcause.All(), c.waiting),
+					RevenuePerRecipient: revenue.of(k),
 				})
 			}
 		}
@@ -451,15 +461,19 @@ func stepFiguresOf(ctx context.Context, s *ent.Scoped, id int64, sent map[versio
 	versionOf := lo.SliceToMap(versions, func(v *ent.AutomationVersion) (int, int64) { return v.Version, v.ID })
 	var order []automationstep.ID
 	sums := map[automationstep.ID]*sentSkipped{}
+	versionsOf := map[automationstep.ID][]versionStep{}
 	for _, figures := range slices.Backward(byVersion) {
-		for _, f := range figures {
+		for i := range figures {
+			f := &figures[i]
 			sum, ok := sums[f.StepID]
 			if !ok {
 				sum = &sentSkipped{}
 				sums[f.StepID] = sum
 				order = append(order, f.StepID)
 			}
-			sum.add(sent[versionStep{versionID: versionOf[f.Version], stepID: f.StepID}])
+			k := versionStep{versionID: versionOf[f.Version], stepID: f.StepID}
+			sum.add(sent[k])
+			versionsOf[f.StepID] = append(versionsOf[f.StepID], k)
 		}
 	}
 	report.Steps = lo.Map(order, func(stepID automationstep.ID, _ int) StepFigures {
@@ -467,6 +481,7 @@ func stepFiguresOf(ctx context.Context, s *ent.Scoped, id int64, sent map[versio
 		return StepFigures{
 			StepID: stepID, Sent: sum.sent, Skipped: sum.skipped, SingleZone: sum.singleZone,
 			SkippedByReason: closedset.Counts(skipreason.All(), sum.skippedBy), WaitingByCause: closedset.Counts(deferralcause.All(), sum.waiting),
+			RevenuePerRecipient: revenue.of(versionsOf[stepID]...),
 		}
 	})
 	return nil

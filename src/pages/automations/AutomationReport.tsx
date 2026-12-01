@@ -6,7 +6,10 @@ import { useTranslation } from 'react-i18next'
 import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
 import { LinkClickTable } from '../../components/LinkClickTable.tsx'
 import { OutcomeLines } from '../../components/OutcomeCounts.tsx'
-import { RevenuePerRecipientCard } from '../../components/RevenuePerRecipientFigure.tsx'
+import {
+  RevenuePerRecipientCard,
+  RevenuePerRecipientFigure,
+} from '../../components/RevenuePerRecipientFigure.tsx'
 import { StatCard } from '../../components/StatCard.tsx'
 import { TableActions } from '../../components/TableActions.tsx'
 import { siteAutomationReportsGetOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
@@ -200,6 +203,7 @@ function StepFigures({
               <Table.Th>{t(($) => $.automations.stepFigures.sent)}</Table.Th>
               <Table.Th>{t(($) => $.automations.stepFigures.skipped)}</Table.Th>
               <Table.Th>{t(($) => $.automations.stepFigures.waiting)}</Table.Th>
+              <Table.Th>{t(($) => $.messageRevenue.perRecipient)}</Table.Th>
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
@@ -224,6 +228,9 @@ function StepFigures({
                   {formatNumber(waitingTotal(figures.waitingByCause))}
                   <OutcomeLines waitingByCause={figures.waitingByCause} />
                 </Table.Td>
+                <Table.Td>
+                  <RevenuePerRecipientFigure figure={figures.revenuePerRecipient} />
+                </Table.Td>
               </Table.Tr>
             ))}
           </Table.Tbody>
@@ -239,6 +246,7 @@ function StepFigures({
                 <Table.Th>{t(($) => $.automations.stepFigures.sent)}</Table.Th>
                 <Table.Th>{t(($) => $.automations.stepFigures.skipped)}</Table.Th>
                 <Table.Th>{t(($) => $.automations.stepFigures.waiting)}</Table.Th>
+                <Table.Th>{t(($) => $.messageRevenue.perRecipient)}</Table.Th>
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
@@ -249,6 +257,9 @@ function StepFigures({
                   <Table.Td>{formatNumber(figures.sent)}</Table.Td>
                   <Table.Td>{formatNumber(figures.skipped)}</Table.Td>
                   <Table.Td>{formatNumber(waitingTotal(figures.waitingByCause))}</Table.Td>
+                  <Table.Td>
+                    <RevenuePerRecipientFigure figure={figures.revenuePerRecipient} />
+                  </Table.Td>
                 </Table.Tr>
               ))}
             </Table.Tbody>
