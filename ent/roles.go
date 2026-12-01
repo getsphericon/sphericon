@@ -6856,6 +6856,68 @@ const (
 	RoleOf_WebhookEndpointHealthCreateBulk_OnConflictColumns = RoleStart
 )
 
+// The types ent generates for WithdrawalTombstone.
+const (
+	TypeOf_WithdrawalTombstone             = TypeEntity
+	TypeOf_WithdrawalTombstones            = TypeOther
+	TypeOf_WithdrawalTombstoneEdges        = TypeOther
+	EntityOf_WithdrawalTombstoneEdges      = "WithdrawalTombstone"
+	TypeOf_WithdrawalTombstoneMutation     = TypeOther
+	TypeOf_WithdrawalTombstoneClient       = TypeClient
+	TypeOf_WithdrawalTombstoneQuery        = TypeQuery
+	TypeOf_WithdrawalTombstoneSelect       = TypeQuery
+	TypeOf_WithdrawalTombstoneGroupBy      = TypeQuery
+	TypeOf_WithdrawalTombstoneCreate       = TypeCreate
+	TypeOf_WithdrawalTombstoneCreateBulk   = TypeCreate
+	TypeOf_WithdrawalTombstoneUpdate       = TypeUpdate
+	TypeOf_WithdrawalTombstoneUpdateOne    = TypeUpdate
+	TypeOf_WithdrawalTombstoneDelete       = TypeDelete
+	TypeOf_WithdrawalTombstoneDeleteOne    = TypeDelete
+	TypeOf_WithdrawalTombstoneUpsert       = TypeUpsert
+	TypeOf_WithdrawalTombstoneUpsertOne    = TypeUpsert
+	TypeOf_WithdrawalTombstoneUpsertBulk   = TypeUpsert
+	EntityOf_WithdrawalTombstones          = "WithdrawalTombstone"
+	EntityOf_WithdrawalTombstone           = "WithdrawalTombstone"
+	EntityOf_WithdrawalTombstoneMutation   = "WithdrawalTombstone"
+	EntityOf_WithdrawalTombstoneClient     = "WithdrawalTombstone"
+	EntityOf_WithdrawalTombstoneQuery      = "WithdrawalTombstone"
+	EntityOf_WithdrawalTombstoneSelect     = "WithdrawalTombstone"
+	EntityOf_WithdrawalTombstoneGroupBy    = "WithdrawalTombstone"
+	EntityOf_WithdrawalTombstoneCreate     = "WithdrawalTombstone"
+	EntityOf_WithdrawalTombstoneCreateBulk = "WithdrawalTombstone"
+	EntityOf_WithdrawalTombstoneUpdate     = "WithdrawalTombstone"
+	EntityOf_WithdrawalTombstoneUpdateOne  = "WithdrawalTombstone"
+	EntityOf_WithdrawalTombstoneDelete     = "WithdrawalTombstone"
+	EntityOf_WithdrawalTombstoneDeleteOne  = "WithdrawalTombstone"
+	EntityOf_WithdrawalTombstoneUpsert     = "WithdrawalTombstone"
+	EntityOf_WithdrawalTombstoneUpsertOne  = "WithdrawalTombstone"
+	EntityOf_WithdrawalTombstoneUpsertBulk = "WithdrawalTombstone"
+)
+
+// The reads and the writes ent's methods for WithdrawalTombstone start.
+const (
+	RoleOf_WithdrawalTombstoneClient_Create                = RoleStart
+	RoleOf_WithdrawalTombstoneClient_CreateBulk            = RoleStart
+	RoleOf_WithdrawalTombstoneClient_MapCreateBulk         = RoleStart
+	RoleOf_WithdrawalTombstoneClient_Update                = RoleStart
+	RoleOf_WithdrawalTombstoneClient_UpdateOne             = RoleStart
+	RoleOf_WithdrawalTombstoneClient_Delete                = RoleStart
+	RoleOf_WithdrawalTombstoneClient_Query                 = RoleRead
+	RoleOf_WithdrawalTombstoneClient_UpdateOneID           = RoleStart
+	RoleOf_WithdrawalTombstoneClient_DeleteOne             = RoleStart
+	RoleOf_WithdrawalTombstoneClient_DeleteOneID           = RoleStart
+	RoleOf_WithdrawalTombstoneClient_Get                   = RoleRead
+	RoleOf_WithdrawalTombstoneClient_GetX                  = RoleRead
+	RoleOf_WithdrawalTombstoneClient_QueryWorkspace        = RoleRead
+	RoleOf_WithdrawalTombstone_QueryWorkspace              = RoleRead
+	RoleOf_WithdrawalTombstoneQuery_QueryWorkspace         = RoleRead
+	RoleOf_WithdrawalTombstone_Update                      = RoleStart
+	RoleOf_WithdrawalTombstoneCreate_OnConflict            = RoleStart
+	RoleOf_WithdrawalTombstoneCreate_OnConflictColumns     = RoleStart
+	RoleOf_WithdrawalTombstoneCreateBulk_OnConflict        = RoleStart
+	RoleOf_WithdrawalTombstoneCreateBulk_OnConflictColumns = RoleStart
+)
+
 // The types ent generates for Workspace.
 const (
 	TypeOf_Workspace             = TypeEntity
@@ -7109,6 +7171,9 @@ const (
 	RoleOf_WorkspaceClient_QueryTrackedLinks                   = RoleRead
 	RoleOf_Workspace_QueryTrackedLinks                         = RoleRead
 	RoleOf_WorkspaceQuery_QueryTrackedLinks                    = RoleRead
+	RoleOf_WorkspaceClient_QueryWithdrawalTombstones           = RoleRead
+	RoleOf_Workspace_QueryWithdrawalTombstones                 = RoleRead
+	RoleOf_WorkspaceQuery_QueryWithdrawalTombstones            = RoleRead
 	RoleOf_WorkspaceClient_QueryCapturedMessages               = RoleRead
 	RoleOf_Workspace_QueryCapturedMessages                     = RoleRead
 	RoleOf_WorkspaceQuery_QueryCapturedMessages                = RoleRead

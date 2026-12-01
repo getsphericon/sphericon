@@ -1,6 +1,6 @@
 // Package messageretention is the use case of message retention (ADR 0143): it deletes the
 // Outbound messages, Broadcast recipients and tracked links older than the window and keeps the
-// figures they made. A finished Broadcast is frozen whole (broadcastsunchecked), an Automation's
+// figures they made, and the tombstone of each message whose tracking was withdrawn (ADR 0120). A finished Broadcast is frozen whole (broadcastsunchecked), an Automation's
 // old messages are counted into its figures as they go (automationsunchecked), and a Transactional
 // message just goes; the deletes are Outbound send's (outboundmessagesunchecked).
 //
@@ -229,7 +229,12 @@ func (r *run) broadcast(ctx context.Context, id int64) (int, error) {
 		if !r.spend() {
 			return total, nil
 		}
-		n, err := r.messages.DeleteOfBroadcast(ctx, r.s, id, r.batch)
+		var n int
+		err := r.bus.WithinAuditTx(ctx, r.s, func(ts *ent.Scoped) error {
+			var err error
+			n, err = r.messages.DeleteOfBroadcast(ctx, ts, id, r.batch)
+			return err
+		})
 		total += n
 		if err != nil {
 			return total, err

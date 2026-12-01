@@ -17,8 +17,8 @@ import (
 
 // The withdrawal by the default (ADR 0120): a Workspace's Engagement tracking default turned to
 // dont_track withdraws the tracking of every message already sent to a Destination without a
-// granted, and deletes nothing: their Events, stamps and credits stay, the Events and the credits
-// marked (internal/usecase/trackingwithdrawal).
+// granted, and deletes nothing: their Events, stamps and credits stay, the credits marked
+// (internal/usecase/trackingwithdrawal).
 
 // UngrantedBatch is how many messages one transaction of the withdrawal by the default takes;
 // UngrantedBudget is how many batches one run of its job works, so a run fits the job's timeout

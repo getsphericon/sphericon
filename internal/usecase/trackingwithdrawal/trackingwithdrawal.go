@@ -10,12 +10,12 @@
 // path a Wait for event took on one, a send, a Rule's action, a picked Winner, a Broadcast's frozen
 // figures.
 //
-// A default turned to `dont_track` withdraws, but deletes nothing: each message of a Destination
-// without a granted records the withdrawal of its tracking, and so do the opens and clicks recorded
-// of it (eventsunchecked), whose clicks credit no Order from then on, even once message retention
-// has deleted the message, and the credit of every Order credited through one of its clicks
-// (orders.MarkCreditsWithdrawn), so the attributed revenue keeps the Order and no Revenue per
-// recipient counts it (ADR 0191).
+// A default turned to `dont_track` withdraws, but deletes nothing, and leaves the Events as they
+// are (they are immutable, ADR 0002): each message of a Destination without a granted records the
+// withdrawal of its tracking, so its clicks credit no Order from then on (outboundmessages.LastClick
+// reads the message, and message retention keeps the withdrawal of a message it deletes), and so
+// does the credit of every Order credited through one of its clicks (orders.MarkCreditsWithdrawn),
+// so the attributed revenue keeps the Order and no Revenue per recipient counts it (ADR 0191).
 //
 // It writes the rows of four owners, each through the owner's function: the Outbound messages
 // (outboundmessages), the Events (eventsunchecked, which only a use case imports), the Orders
@@ -28,7 +28,6 @@ package trackingwithdrawal
 import (
 	"context"
 	"fmt"
-	"time"
 
 	"github.com/samber/lo"
 
@@ -54,13 +53,12 @@ type UseCase struct {
 	automations *automations.Module
 	events      *eventsunchecked.Module
 	batch       int
-	now         func() time.Time
 }
 
 // New returns the withdrawals, a reach-back taking batch messages to a transaction (Batch; a test
-// passes 1 to turn every loop), by the Instance clock now.
-func New(bus *events.Bus, messages *outboundmessages.Module, credits *orders.Module, automationsModule *automations.Module, batch int, now func() time.Time) *UseCase {
-	return &UseCase{bus: bus, messages: messages, orders: credits, automations: automationsModule, events: eventsunchecked.New(), batch: batch, now: now}
+// passes 1 to turn every loop).
+func New(bus *events.Bus, messages *outboundmessages.Module, credits *orders.Module, automationsModule *automations.Module, batch int) *UseCase {
+	return &UseCase{bus: bus, messages: messages, orders: credits, automations: automationsModule, events: eventsunchecked.New(), batch: batch}
 }
 
 // Refusal is the Destination that refused tracking, in the form its consent is stored in.
@@ -119,10 +117,10 @@ func (u *UseCase) forget(ctx context.Context, ts *ent.Scoped, msgs []*ent.Outbou
 // WithdrawUngranted withdraws the tracking of the tracked messages of the Workspace of s created up
 // to in.Before whose Destination has no granted Engagement tracking consent on their Channel (ADR
 // 0120), in up to in.Batches batches of in.Limit messages after the message id in.After, each in a
-// transaction of its own that persists at once. Each batch marks the opens and clicks recorded of
-// the withdrawn messages and the credits their clicks earned in the transaction that withdraws
-// them, and deletes nothing. It is idempotent: a message withdrawn stays so, a mark keeps its first
-// moment, and a run over them again changes nothing more.
+// transaction of its own that persists at once. Each batch marks the credits the withdrawn
+// messages' clicks earned in the transaction that withdraws them, and deletes nothing. It is
+// idempotent: a message withdrawn stays so, a mark keeps its first moment, and a run over them
+// again changes nothing more.
 func (u *UseCase) WithdrawUngranted(ctx context.Context, s *ent.Scoped, in outboundmessages.UngrantedWithdrawal) (outboundmessages.WithdrawalProgress, error) {
 	out := outboundmessages.WithdrawalProgress{Last: in.After, More: true}
 	for range in.Batches {
@@ -136,9 +134,6 @@ func (u *UseCase) WithdrawUngranted(ctx context.Context, s *ent.Scoped, in outbo
 				return nil
 			}
 			out.Last = taken[len(taken)-1].ID
-			if err := u.events.MarkEngagementWithdrawn(ctx, ts, taken, u.now()); err != nil {
-				return err
-			}
 			return u.orders.MarkCreditsWithdrawn(ctx, ts, lo.Map(taken, func(m *ent.OutboundMessage, _ int) int64 { return m.ID }))
 		})
 		if err != nil {

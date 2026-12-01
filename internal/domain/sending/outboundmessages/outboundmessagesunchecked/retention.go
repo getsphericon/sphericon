@@ -2,6 +2,7 @@ package outboundmessagesunchecked
 
 import (
 	"context"
+	"fmt"
 	"time"
 
 	"github.com/samber/lo"
@@ -9,28 +10,65 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
+	"github.com/getsphericon/sphericon/ent/withdrawaltombstone"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/kernel/drain"
 )
 
 // The deletes of message retention (ADR 0143), which the use case internal/usecase/messageretention
 // runs once the figures the messages made are kept: alone, each would take a report's figures with
-// the rows. Each message's tracked links go with it (ON DELETE CASCADE).
+// the rows. Each one runs in a transaction (s is bound to it) and goes through prune, which keeps
+// the tombstone of a withdrawn message. Each message's tracked links go with it (ON DELETE
+// CASCADE).
 
 // DeleteOfRecipients deletes the messages of the Broadcast recipients, in the transaction that
 // deletes the recipients, so none of them reads as pending without its message.
 func (m *Module) DeleteOfRecipients(ctx context.Context, s *ent.Scoped, recipientIDs []int64) (int, error) {
-	return s.OutboundMessage().Delete().Where(outboundmessage.BroadcastRecipientIDIn(recipientIDs...)).Exec(ctx)
+	msgs, err := s.OutboundMessage().Query().
+		Where(outboundmessage.BroadcastRecipientIDIn(recipientIDs...)).
+		Select(outboundmessage.FieldID, outboundmessage.FieldTrackingWithdrawnAt).
+		ForUpdate().
+		All(ctx)
+	if err != nil {
+		return 0, err
+	}
+	return prune(ctx, s, msgs)
 }
 
 // DeleteOfBroadcast deletes up to limit of the Broadcast's messages and returns how many: the ones
 // left once its recipients are gone, whose recipient an Erasure had removed.
 func (m *Module) DeleteOfBroadcast(ctx context.Context, s *ent.Scoped, broadcastID int64, limit int) (int, error) {
-	ids, err := s.OutboundMessage().Query().
+	msgs, err := s.OutboundMessage().Query().
 		Where(outboundmessage.BroadcastID(broadcastID)).
+		Select(outboundmessage.FieldID, outboundmessage.FieldTrackingWithdrawnAt).
 		Limit(limit).
-		IDs(ctx)
-	if err != nil || len(ids) == 0 {
+		ForUpdate().
+		All(ctx)
+	if err != nil {
 		return 0, err
 	}
+	return prune(ctx, s, msgs)
+}
+
+// prune deletes the messages and keeps a WithdrawalTombstone of each whose tracking was withdrawn
+// (outboundmessages.TrackingWithdrawn), so a click Event that names it credits no Order once it is
+// gone (outboundmessages.LastClick, ADR 0120); the Events stay as they were (ADR 0002). The caller
+// read the messages FOR UPDATE in the transaction s is bound to, so no withdrawal commits between
+// the read and the delete. It returns how many went.
+func prune(ctx context.Context, s *ent.Scoped, msgs []*ent.OutboundMessage) (int, error) {
+	if len(msgs) == 0 {
+		return 0, nil
+	}
+	withdrawn := lo.Filter(msgs, func(m *ent.OutboundMessage, _ int) bool { return outboundmessages.TrackingWithdrawn(m) })
+	if len(withdrawn) > 0 {
+		tombstones := lo.Map(withdrawn, func(m *ent.OutboundMessage, _ int) *ent.WithdrawalTombstoneScopedCreate {
+			return s.WithdrawalTombstone().Create().SetOutboundMessageID(m.ID)
+		})
+		if err := s.WithdrawalTombstone().CreateBulk(tombstones...).Exec(ctx); err != nil {
+			return 0, fmt.Errorf("keep the tombstones of the withdrawn messages: %w", err)
+		}
+	}
+	ids := lo.Map(msgs, func(m *ent.OutboundMessage, _ int) int64 { return m.ID })
 	return s.OutboundMessage().Delete().Where(outboundmessage.IDIn(ids...)).Exec(ctx)
 }
 
@@ -60,8 +98,7 @@ func (m *Module) TakeExpired(ctx context.Context, s *ent.Scoped, in TakeExpiredI
 	if err != nil || len(msgs) == 0 {
 		return nil, err
 	}
-	ids := lo.Map(msgs, func(m *ent.OutboundMessage, _ int) int64 { return m.ID })
-	if _, err := s.OutboundMessage().Delete().Where(outboundmessage.IDIn(ids...)).Exec(ctx); err != nil {
+	if _, err := prune(ctx, s, msgs); err != nil {
 		return nil, err
 	}
 	return msgs, nil
@@ -70,4 +107,34 @@ func (m *Module) TakeExpired(ctx context.Context, s *ent.Scoped, in TakeExpiredI
 // DeleteTestReceipts removes a batch of Test send references past the retention window.
 func (m *Module) DeleteTestReceipts(ctx context.Context, s *ent.Scoped, ids []int64) (int, error) {
 	return s.TestSendReceipt().Delete().Where(testsendreceipt.IDIn(ids...)).Exec(ctx)
+}
+
+// TombstonePrune names the WithdrawalTombstones PruneTombstones deletes: those kept before Before,
+// Batch of them to a statement.
+type TombstonePrune struct {
+	Before time.Time
+	Batch  int
+}
+
+// PruneTombstones deletes the WithdrawalTombstones of every Workspace kept before in.Before and
+// returns how many. A tombstone ends with the Events that may name its message (ADR 0019): no click
+// of a message is recorded once it is gone, so each was stored before its tombstone. The Event
+// retention run (internal/usecase/eventretention) calls it with its own cutoff once its Events are
+// pruned, which this module cannot check. It spans every Workspace, so it takes the raw client.
+func (m *Module) PruneTombstones(ctx context.Context, client *ent.Client, in TombstonePrune) (int64, error) {
+	total, err := drain.Batches(in.Batch, func() (int, error) {
+		ids, err := client.WithdrawalTombstone.Query().
+			Where(withdrawaltombstone.CreatedAtLT(in.Before)).
+			Order(withdrawaltombstone.ByCreatedAt()).
+			Limit(in.Batch).
+			IDs(ctx)
+		if err != nil || len(ids) == 0 {
+			return 0, err
+		}
+		return client.WithdrawalTombstone.Delete().Where(withdrawaltombstone.IDIn(ids...)).Exec(ctx)
+	})
+	if err != nil {
+		return int64(total), fmt.Errorf("prune the withdrawal tombstones: %w", err)
+	}
+	return int64(total), nil
 }

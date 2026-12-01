@@ -90,6 +90,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
+	"github.com/getsphericon/sphericon/ent/withdrawaltombstone"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/authorkind"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
@@ -45824,24 +45825,6 @@ func (x *EventScopedCreate) SetNillableSendLocked(v *bool) *EventScopedCreate {
 
 const RoleOf_EventScopedCreate_SetNillableSendLocked = RoleStep
 
-// SetTrackingWithdrawnAt sets the "tracking_withdrawn_at" field.
-func (x *EventScopedCreate) SetTrackingWithdrawnAt(v time.Time) *EventScopedCreate {
-	x.set = append(x.set, func(b *EventCreate) { b.SetTrackingWithdrawnAt(v) })
-	return x
-}
-
-const RoleOf_EventScopedCreate_SetTrackingWithdrawnAt = RoleStep
-
-// SetNillableTrackingWithdrawnAt sets the "tracking_withdrawn_at" field if the given value is not nil.
-func (x *EventScopedCreate) SetNillableTrackingWithdrawnAt(v *time.Time) *EventScopedCreate {
-	if v != nil {
-		x.SetTrackingWithdrawnAt(*v)
-	}
-	return x
-}
-
-const RoleOf_EventScopedCreate_SetNillableTrackingWithdrawnAt = RoleStep
-
 // SetContact sets the "contact" edge to the Contact entity.
 func (x *EventScopedCreate) SetContact(v *Contact) *EventScopedCreate {
 	x.set = append(x.set, func(b *EventCreate) { b.SetContact(v) })
@@ -46258,36 +46241,6 @@ func (u *EventScopedUpsert) ClearURL() *EventScopedUpsert {
 }
 
 const RoleOf_EventScopedUpsert_ClearURL = RoleStep
-
-// SetTrackingWithdrawnAt sets the "tracking_withdrawn_at" field.
-func (u *EventScopedUpsert) SetTrackingWithdrawnAt(v time.Time) *EventScopedUpsert {
-	u.u.Set(event.FieldTrackingWithdrawnAt, v)
-	return u
-}
-
-const RoleOf_EventScopedUpsert_SetTrackingWithdrawnAt = RoleStep
-
-const SetsState_EventScopedUpsert_SetTrackingWithdrawnAt = "TrackingWithdrawnAt"
-
-// UpdateTrackingWithdrawnAt sets the "tracking_withdrawn_at" field to the value that was provided on create.
-func (u *EventScopedUpsert) UpdateTrackingWithdrawnAt() *EventScopedUpsert {
-	u.u.SetExcluded(event.FieldTrackingWithdrawnAt)
-	return u
-}
-
-const RoleOf_EventScopedUpsert_UpdateTrackingWithdrawnAt = RoleStep
-
-const SetsState_EventScopedUpsert_UpdateTrackingWithdrawnAt = "TrackingWithdrawnAt"
-
-// ClearTrackingWithdrawnAt clears the value of the "tracking_withdrawn_at" field.
-func (u *EventScopedUpsert) ClearTrackingWithdrawnAt() *EventScopedUpsert {
-	u.u.SetNull(event.FieldTrackingWithdrawnAt)
-	return u
-}
-
-const RoleOf_EventScopedUpsert_ClearTrackingWithdrawnAt = RoleStep
-
-const ClearsState_EventScopedUpsert_ClearTrackingWithdrawnAt = "TrackingWithdrawnAt"
 
 // EventScopedUpsertOne is the "upsert" of one Event: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
@@ -46781,38 +46734,6 @@ func (x *EventScopedUpdateOne) ClearURL() *EventScopedUpdateOne {
 
 const RoleOf_EventScopedUpdateOne_ClearURL = RoleStep
 
-// SetTrackingWithdrawnAt sets the "tracking_withdrawn_at" field.
-func (x *EventScopedUpdateOne) SetTrackingWithdrawnAt(v time.Time) *EventScopedUpdateOne {
-	x.set = append(x.set, func(b *EventUpdateOne) { b.SetTrackingWithdrawnAt(v) })
-	return x
-}
-
-const RoleOf_EventScopedUpdateOne_SetTrackingWithdrawnAt = RoleStep
-
-const SetsState_EventScopedUpdateOne_SetTrackingWithdrawnAt = "TrackingWithdrawnAt"
-
-// SetNillableTrackingWithdrawnAt sets the "tracking_withdrawn_at" field if the given value is not nil.
-func (x *EventScopedUpdateOne) SetNillableTrackingWithdrawnAt(v *time.Time) *EventScopedUpdateOne {
-	if v != nil {
-		x.SetTrackingWithdrawnAt(*v)
-	}
-	return x
-}
-
-const RoleOf_EventScopedUpdateOne_SetNillableTrackingWithdrawnAt = RoleStep
-
-const SetsState_EventScopedUpdateOne_SetNillableTrackingWithdrawnAt = "TrackingWithdrawnAt"
-
-// ClearTrackingWithdrawnAt clears the value of the "tracking_withdrawn_at" field.
-func (x *EventScopedUpdateOne) ClearTrackingWithdrawnAt() *EventScopedUpdateOne {
-	x.set = append(x.set, func(b *EventUpdateOne) { b.ClearTrackingWithdrawnAt() })
-	return x
-}
-
-const RoleOf_EventScopedUpdateOne_ClearTrackingWithdrawnAt = RoleStep
-
-const ClearsState_EventScopedUpdateOne_ClearTrackingWithdrawnAt = "TrackingWithdrawnAt"
-
 // SetContact sets the "contact" edge to the Contact entity.
 func (x *EventScopedUpdateOne) SetContact(v *Contact) *EventScopedUpdateOne {
 	x.set = append(x.set, func(b *EventUpdateOne) { b.SetContact(v) })
@@ -47269,38 +47190,6 @@ func (x *EventScopedUpdate) ClearURL() *EventScopedUpdate {
 }
 
 const RoleOf_EventScopedUpdate_ClearURL = RoleStep
-
-// SetTrackingWithdrawnAt sets the "tracking_withdrawn_at" field.
-func (x *EventScopedUpdate) SetTrackingWithdrawnAt(v time.Time) *EventScopedUpdate {
-	x.set = append(x.set, func(b *EventUpdate) { b.SetTrackingWithdrawnAt(v) })
-	return x
-}
-
-const RoleOf_EventScopedUpdate_SetTrackingWithdrawnAt = RoleStep
-
-const SetsState_EventScopedUpdate_SetTrackingWithdrawnAt = "TrackingWithdrawnAt"
-
-// SetNillableTrackingWithdrawnAt sets the "tracking_withdrawn_at" field if the given value is not nil.
-func (x *EventScopedUpdate) SetNillableTrackingWithdrawnAt(v *time.Time) *EventScopedUpdate {
-	if v != nil {
-		x.SetTrackingWithdrawnAt(*v)
-	}
-	return x
-}
-
-const RoleOf_EventScopedUpdate_SetNillableTrackingWithdrawnAt = RoleStep
-
-const SetsState_EventScopedUpdate_SetNillableTrackingWithdrawnAt = "TrackingWithdrawnAt"
-
-// ClearTrackingWithdrawnAt clears the value of the "tracking_withdrawn_at" field.
-func (x *EventScopedUpdate) ClearTrackingWithdrawnAt() *EventScopedUpdate {
-	x.set = append(x.set, func(b *EventUpdate) { b.ClearTrackingWithdrawnAt() })
-	return x
-}
-
-const RoleOf_EventScopedUpdate_ClearTrackingWithdrawnAt = RoleStep
-
-const ClearsState_EventScopedUpdate_ClearTrackingWithdrawnAt = "TrackingWithdrawnAt"
 
 // SetContact sets the "contact" edge to the Contact entity.
 func (x *EventScopedUpdate) SetContact(v *Contact) *EventScopedUpdate {
@@ -97496,4 +97385,655 @@ const (
 	RoleOf_WebhookEndpointHealthScopedUpdate_Modify = RoleStep
 	RoleOf_WebhookEndpointHealthScopedUpdate_Save   = RoleStep
 	RoleOf_WebhookEndpointHealthScopedUpdate_Exec   = RoleStep
+)
+
+// WithdrawalTombstoneScoped reaches WithdrawalTombstone entities of one Workspace.
+type WithdrawalTombstoneScoped struct{ s *Scoped }
+
+// WithdrawalTombstone returns the WithdrawalTombstone entities of the Workspace.
+func (s *Scoped) WithdrawalTombstone() *WithdrawalTombstoneScoped {
+	return &WithdrawalTombstoneScoped{s: s}
+}
+
+const (
+	TypeOf_WithdrawalTombstoneScoped             = TypeWrapper
+	EntityOf_WithdrawalTombstoneScoped           = "WithdrawalTombstone"
+	RoleOf_Scoped_WithdrawalTombstone            = RoleNone
+	RoleOf_WithdrawalTombstoneScoped_Query       = RoleRead
+	RoleOf_WithdrawalTombstoneScoped_Get         = RoleRead
+	RoleOf_WithdrawalTombstoneScoped_DeleteOneID = RoleStart
+	RoleOf_WithdrawalTombstoneScoped_UpdateOneID = RoleStart
+	RoleOf_WithdrawalTombstoneScoped_Delete      = RoleStart
+	RoleOf_WithdrawalTombstoneScoped_Create      = RoleStart
+	RoleOf_WithdrawalTombstoneScoped_CreateBulk  = RoleStart
+	RoleOf_WithdrawalTombstoneScoped_Update      = RoleStart
+)
+
+// inWithdrawalTombstone confines predicates of WithdrawalTombstone rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inWithdrawalTombstone(ps ...predicate.WithdrawalTombstone) []predicate.WithdrawalTombstone {
+	return append([]predicate.WithdrawalTombstone{withdrawaltombstone.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a WithdrawalTombstone query already confined to the Workspace.
+func (t *WithdrawalTombstoneScoped) Query() *WithdrawalTombstoneQuery {
+	return t.s.c.WithdrawalTombstone.Query().Where(t.s.inWithdrawalTombstone()...)
+}
+
+// Get returns the WithdrawalTombstone with the id; a row of another Workspace is not found.
+func (t *WithdrawalTombstoneScoped) Get(ctx context.Context, id int64) (*WithdrawalTombstone, error) {
+	return t.Query().Where(withdrawaltombstone.ID(id)).Only(ctx)
+}
+
+// writeWithdrawalTombstone runs a write of WithdrawalTombstone rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeWithdrawalTombstone(ctx context.Context, verb string, where []predicate.WithdrawalTombstone, unchanged unchangedRows, run func(s *Scoped) (wrote[WithdrawalTombstone], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// checkWithdrawalTombstone verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
+func (s *Scoped) checkWithdrawalTombstone(ctx context.Context, ms ...*WithdrawalTombstoneMutation) error {
+	return nil
+}
+
+// WithdrawalTombstoneScopedDeleteOne deletes one WithdrawalTombstone: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type WithdrawalTombstoneScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.WithdrawalTombstone
+}
+
+// DeleteOneID deletes the WithdrawalTombstone with the id; a row of another Workspace is not found.
+func (t *WithdrawalTombstoneScoped) DeleteOneID(id int64) *WithdrawalTombstoneScopedDeleteOne {
+	return &WithdrawalTombstoneScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *WithdrawalTombstoneScopedDeleteOne) Where(ps ...predicate.WithdrawalTombstone) *WithdrawalTombstoneScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_WithdrawalTombstoneScopedDeleteOne       = TypeScopedDelete
+	EntityOf_WithdrawalTombstoneScopedDeleteOne     = "WithdrawalTombstone"
+	RoleOf_WithdrawalTombstoneScopedDeleteOne_Where = RoleStep
+	RoleOf_WithdrawalTombstoneScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *WithdrawalTombstoneScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inWithdrawalTombstone(x.where...)
+	return x.s.writeWithdrawalTombstone(ctx, "delete", append([]predicate.WithdrawalTombstone{withdrawaltombstone.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[WithdrawalTombstone], error) {
+		return wrote[WithdrawalTombstone]{gone: true}, s.c.WithdrawalTombstone.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// WithdrawalTombstoneScopedDelete deletes the WithdrawalTombstone rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type WithdrawalTombstoneScopedDelete struct {
+	s     *Scoped
+	where []predicate.WithdrawalTombstone
+}
+
+// Delete deletes the WithdrawalTombstone entities of the Workspace that match the predicates.
+func (t *WithdrawalTombstoneScoped) Delete() *WithdrawalTombstoneScopedDelete {
+	return &WithdrawalTombstoneScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *WithdrawalTombstoneScopedDelete) Where(ps ...predicate.WithdrawalTombstone) *WithdrawalTombstoneScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_WithdrawalTombstoneScopedDelete       = TypeScopedDelete
+	EntityOf_WithdrawalTombstoneScopedDelete     = "WithdrawalTombstone"
+	RoleOf_WithdrawalTombstoneScopedDelete_Where = RoleStep
+	RoleOf_WithdrawalTombstoneScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *WithdrawalTombstoneScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inWithdrawalTombstone(x.where...)
+	var n int
+	err := x.s.writeWithdrawalTombstone(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[WithdrawalTombstone], error) {
+		var err error
+		n, err = s.c.WithdrawalTombstone.Delete().Where(where...).Exec(ctx)
+		return wrote[WithdrawalTombstone]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// WithdrawalTombstoneScopedCreate creates a WithdrawalTombstone of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type WithdrawalTombstoneScopedCreate struct {
+	s   *Scoped
+	set []func(*WithdrawalTombstoneCreate)
+}
+
+// Create starts a WithdrawalTombstone in the Workspace.
+func (t *WithdrawalTombstoneScoped) Create() *WithdrawalTombstoneScopedCreate {
+	return &WithdrawalTombstoneScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace, its references not yet verified
+// (a bulk create verifies all of its creates' at once).
+func (x *WithdrawalTombstoneScopedCreate) raw(s *Scoped) *WithdrawalTombstoneCreate {
+	b := s.c.WithdrawalTombstone.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s and verifies its references.
+func (x *WithdrawalTombstoneScopedCreate) build(ctx context.Context, s *Scoped) (*WithdrawalTombstoneCreate, error) {
+	b := x.raw(s)
+	return written(b, s.checkWithdrawalTombstone(ctx, b.Mutation()))
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *WithdrawalTombstoneScopedCreate) SetCreatedAt(v time.Time) *WithdrawalTombstoneScopedCreate {
+	x.set = append(x.set, func(b *WithdrawalTombstoneCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_WithdrawalTombstoneScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *WithdrawalTombstoneScopedCreate) SetNillableCreatedAt(v *time.Time) *WithdrawalTombstoneScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WithdrawalTombstoneScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *WithdrawalTombstoneScopedCreate) SetUpdatedAt(v time.Time) *WithdrawalTombstoneScopedCreate {
+	x.set = append(x.set, func(b *WithdrawalTombstoneCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_WithdrawalTombstoneScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *WithdrawalTombstoneScopedCreate) SetNillableUpdatedAt(v *time.Time) *WithdrawalTombstoneScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WithdrawalTombstoneScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetOutboundMessageID sets the "outbound_message_id" field.
+func (x *WithdrawalTombstoneScopedCreate) SetOutboundMessageID(v int64) *WithdrawalTombstoneScopedCreate {
+	x.set = append(x.set, func(b *WithdrawalTombstoneCreate) { b.SetOutboundMessageID(v) })
+	return x
+}
+
+const RoleOf_WithdrawalTombstoneScopedCreate_SetOutboundMessageID = RoleStep
+
+const (
+	TypeOf_WithdrawalTombstoneScopedCreate                        = TypeScopedCreate
+	EntityOf_WithdrawalTombstoneScopedCreate                      = "WithdrawalTombstone"
+	RoleOf_WithdrawalTombstoneScopedCreate_Save                   = RoleStep
+	RoleOf_WithdrawalTombstoneScopedCreate_Exec                   = RoleStep
+	RoleOf_WithdrawalTombstoneScopedCreate_OnConflictColumns      = RoleStart
+	RoleOf_WithdrawalTombstoneScopedCreate_OnConflictColumnsWhere = RoleStart
+)
+
+// Save verifies the references against the Workspace, then creates the WithdrawalTombstone.
+func (x *WithdrawalTombstoneScopedCreate) Save(ctx context.Context) (*WithdrawalTombstone, error) {
+	var created *WithdrawalTombstone
+	err := x.s.writeWithdrawalTombstone(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WithdrawalTombstone], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[WithdrawalTombstone]{}, err
+		}
+		if created, err = b.Save(ctx); err != nil {
+			return wrote[WithdrawalTombstone]{}, err
+		}
+		return wrote[WithdrawalTombstone]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *WithdrawalTombstoneScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// WithdrawalTombstoneScopedCreateBulk creates several WithdrawalTombstone entities of one Workspace at once.
+type WithdrawalTombstoneScopedCreateBulk struct {
+	s  *Scoped
+	xs []*WithdrawalTombstoneScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *WithdrawalTombstoneScoped) CreateBulk(xs ...*WithdrawalTombstoneScopedCreate) *WithdrawalTombstoneScopedCreateBulk {
+	return &WithdrawalTombstoneScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *WithdrawalTombstoneScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("WithdrawalTombstone: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace, and
+// verifies the references of all of them, one query per reference rather than one per row.
+func (b *WithdrawalTombstoneScopedCreateBulk) build(ctx context.Context, s *Scoped) (*WithdrawalTombstoneCreateBulk, error) {
+	builders := make([]*WithdrawalTombstoneCreate, len(b.xs))
+	ms := make([]*WithdrawalTombstoneMutation, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+		ms[i] = builders[i].Mutation()
+	}
+	if err := s.checkWithdrawalTombstone(ctx, ms...); err != nil {
+		return nil, err
+	}
+	return s.c.WithdrawalTombstone.CreateBulk(builders...), nil
+}
+
+// Save verifies every builder's references, then creates the WithdrawalTombstone entities.
+func (b *WithdrawalTombstoneScopedCreateBulk) Save(ctx context.Context) ([]*WithdrawalTombstone, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*WithdrawalTombstone
+	err := b.s.writeWithdrawalTombstone(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WithdrawalTombstone], error) {
+		raw, err := b.build(ctx, s)
+		if err != nil {
+			return wrote[WithdrawalTombstone]{}, err
+		}
+		if created, err = raw.Save(ctx); err != nil {
+			return wrote[WithdrawalTombstone]{}, err
+		}
+		return wrote[WithdrawalTombstone]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *WithdrawalTombstoneScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_WithdrawalTombstoneScopedCreateBulk                   = TypeScopedCreate
+	EntityOf_WithdrawalTombstoneScopedCreateBulk                 = "WithdrawalTombstone"
+	RoleOf_WithdrawalTombstoneScopedCreateBulk_Save              = RoleStep
+	RoleOf_WithdrawalTombstoneScopedCreateBulk_Exec              = RoleStep
+	RoleOf_WithdrawalTombstoneScopedCreateBulk_OnConflictColumns = RoleStart
+)
+
+// ---------------------------------------------------------------- upsert
+
+// WithdrawalTombstoneScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at a value that was not verified on create.
+type WithdrawalTombstoneScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_WithdrawalTombstoneScopedUpsert   = TypeScopedUpsert
+	EntityOf_WithdrawalTombstoneScopedUpsert = "WithdrawalTombstone"
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *WithdrawalTombstoneScopedUpsert) SetUpdatedAt(v time.Time) *WithdrawalTombstoneScopedUpsert {
+	u.u.Set(withdrawaltombstone.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_WithdrawalTombstoneScopedUpsert_SetUpdatedAt = RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *WithdrawalTombstoneScopedUpsert) UpdateUpdatedAt() *WithdrawalTombstoneScopedUpsert {
+	u.u.SetExcluded(withdrawaltombstone.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_WithdrawalTombstoneScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// WithdrawalTombstoneScopedUpsertOne is the "upsert" of one WithdrawalTombstone: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type WithdrawalTombstoneScopedUpsertOne struct {
+	x        *WithdrawalTombstoneScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*WithdrawalTombstoneUpsertOne)
+}
+
+const (
+	TypeOf_WithdrawalTombstoneScopedUpsertOne                 = TypeScopedUpsert
+	EntityOf_WithdrawalTombstoneScopedUpsertOne               = "WithdrawalTombstone"
+	RoleOf_WithdrawalTombstoneScopedUpsertOne_UpdateNewValues = RoleStep
+	RoleOf_WithdrawalTombstoneScopedUpsertOne_Ignore          = RoleStep
+	RoleOf_WithdrawalTombstoneScopedUpsertOne_DoNothing       = RoleStep
+	RoleOf_WithdrawalTombstoneScopedUpsertOne_Update          = RoleStep
+	RoleOf_WithdrawalTombstoneScopedUpsertOne_Exec            = RoleStep
+	RoleOf_WithdrawalTombstoneScopedUpsertOne_ID              = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *WithdrawalTombstoneScopedCreate) OnConflictColumns(columns ...string) *WithdrawalTombstoneScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *WithdrawalTombstoneScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *WithdrawalTombstoneScopedUpsertOne {
+	return &WithdrawalTombstoneScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *WithdrawalTombstoneScopedUpsertOne) UpdateNewValues() *WithdrawalTombstoneScopedUpsertOne {
+	u.set = append(u.set, func(r *WithdrawalTombstoneUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *WithdrawalTombstoneScopedUpsertOne) Ignore() *WithdrawalTombstoneScopedUpsertOne {
+	u.set = append(u.set, func(r *WithdrawalTombstoneUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *WithdrawalTombstoneScopedUpsertOne) DoNothing() *WithdrawalTombstoneScopedUpsertOne {
+	u.set = append(u.set, func(r *WithdrawalTombstoneUpsertOne) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *WithdrawalTombstoneScopedUpsertOne) Update(set func(*WithdrawalTombstoneScopedUpsert)) *WithdrawalTombstoneScopedUpsertOne {
+	u.set = append(u.set, func(r *WithdrawalTombstoneUpsertOne) {
+		r.Update(func(s *WithdrawalTombstoneUpsert) { set(&WithdrawalTombstoneScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s and verifies the create's references.
+func (u *WithdrawalTombstoneScopedUpsertOne) build(ctx context.Context, s *Scoped) (*WithdrawalTombstoneUpsertOne, error) {
+	b, err := u.x.build(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, nil
+}
+
+// Exec verifies the references, then executes the upsert.
+func (u *WithdrawalTombstoneScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id.
+func (u *WithdrawalTombstoneScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	var id int64
+	err := u.x.s.writeWithdrawalTombstone(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WithdrawalTombstone], error) {
+		r, err := u.build(ctx, s)
+		if err != nil {
+			return wrote[WithdrawalTombstone]{}, err
+		}
+		if id, err = r.ID(ctx); err != nil {
+			return wrote[WithdrawalTombstone]{}, err
+		}
+		return wrote[WithdrawalTombstone]{created: []int64{id}}, nil
+	})
+	return written(id, err)
+}
+
+// WithdrawalTombstoneScopedUpsertBulk is the "upsert" of several WithdrawalTombstone entities.
+type WithdrawalTombstoneScopedUpsertBulk struct {
+	b        *WithdrawalTombstoneScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*WithdrawalTombstoneUpsertBulk)
+}
+
+const (
+	TypeOf_WithdrawalTombstoneScopedUpsertBulk                 = TypeScopedUpsert
+	EntityOf_WithdrawalTombstoneScopedUpsertBulk               = "WithdrawalTombstone"
+	RoleOf_WithdrawalTombstoneScopedUpsertBulk_UpdateNewValues = RoleStep
+	RoleOf_WithdrawalTombstoneScopedUpsertBulk_Ignore          = RoleStep
+	RoleOf_WithdrawalTombstoneScopedUpsertBulk_DoNothing       = RoleStep
+	RoleOf_WithdrawalTombstoneScopedUpsertBulk_Update          = RoleStep
+	RoleOf_WithdrawalTombstoneScopedUpsertBulk_Exec            = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *WithdrawalTombstoneScopedCreateBulk) OnConflictColumns(columns ...string) *WithdrawalTombstoneScopedUpsertBulk {
+	return &WithdrawalTombstoneScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *WithdrawalTombstoneScopedUpsertBulk) UpdateNewValues() *WithdrawalTombstoneScopedUpsertBulk {
+	u.set = append(u.set, func(r *WithdrawalTombstoneUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *WithdrawalTombstoneScopedUpsertBulk) Ignore() *WithdrawalTombstoneScopedUpsertBulk {
+	u.set = append(u.set, func(r *WithdrawalTombstoneUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *WithdrawalTombstoneScopedUpsertBulk) DoNothing() *WithdrawalTombstoneScopedUpsertBulk {
+	u.set = append(u.set, func(r *WithdrawalTombstoneUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *WithdrawalTombstoneScopedUpsertBulk) Update(set func(*WithdrawalTombstoneScopedUpsert)) *WithdrawalTombstoneScopedUpsertBulk {
+	u.set = append(u.set, func(r *WithdrawalTombstoneUpsertBulk) {
+		r.Update(func(s *WithdrawalTombstoneUpsert) { set(&WithdrawalTombstoneScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// Exec verifies every builder's references, then executes the upsert.
+func (u *WithdrawalTombstoneScopedUpsertBulk) Exec(ctx context.Context) error {
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeWithdrawalTombstone(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WithdrawalTombstone], error) {
+		raw, err := u.b.build(ctx, s)
+		if err != nil {
+			return wrote[WithdrawalTombstone]{}, err
+		}
+		r := raw.OnConflict(u.conflict...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return wrote[WithdrawalTombstone]{}, r.Exec(ctx)
+	})
+}
+
+// ---------------------------------------------------------------- update
+
+// WithdrawalTombstoneScopedUpdateOne updates one WithdrawalTombstone. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type WithdrawalTombstoneScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.WithdrawalTombstone
+	set   []func(*WithdrawalTombstoneUpdateOne)
+}
+
+// UpdateOneID updates the WithdrawalTombstone with the id; a row of another Workspace is not found.
+func (t *WithdrawalTombstoneScoped) UpdateOneID(id int64) *WithdrawalTombstoneScopedUpdateOne {
+	return &WithdrawalTombstoneScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *WithdrawalTombstoneScopedUpdateOne) Where(ps ...predicate.WithdrawalTombstone) *WithdrawalTombstoneScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *WithdrawalTombstoneScopedUpdateOne) SetUpdatedAt(v time.Time) *WithdrawalTombstoneScopedUpdateOne {
+	x.set = append(x.set, func(b *WithdrawalTombstoneUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_WithdrawalTombstoneScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// Save verifies the references against the Workspace, then updates the WithdrawalTombstone.
+func (x *WithdrawalTombstoneScopedUpdateOne) Save(ctx context.Context) (*WithdrawalTombstone, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *WithdrawalTombstoneScopedUpdateOne) build(ctx context.Context, s *Scoped) (*WithdrawalTombstoneUpdateOne, error) {
+	b := s.c.WithdrawalTombstone.UpdateOneID(x.id).Where(s.inWithdrawalTombstone(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkWithdrawalTombstone(ctx, b.Mutation()))
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *WithdrawalTombstoneScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*WithdrawalTombstone, error) {
+	where := x.s.inWithdrawalTombstone(x.where...)
+	var updated *WithdrawalTombstone
+	err := x.s.writeWithdrawalTombstone(ctx, verb, append([]predicate.WithdrawalTombstone{withdrawaltombstone.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[WithdrawalTombstone], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[WithdrawalTombstone]{}, err
+		}
+		updated, err = b.Save(ctx)
+		return wrote[WithdrawalTombstone]{rows: []*WithdrawalTombstone{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *WithdrawalTombstoneScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_WithdrawalTombstoneScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_WithdrawalTombstoneScopedUpdateOne     = "WithdrawalTombstone"
+	RoleOf_WithdrawalTombstoneScopedUpdateOne_Where = RoleStep
+	RoleOf_WithdrawalTombstoneScopedUpdateOne_Save  = RoleStep
+	RoleOf_WithdrawalTombstoneScopedUpdateOne_Exec  = RoleStep
+)
+
+// WithdrawalTombstoneScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type WithdrawalTombstoneScopedUpdate struct {
+	s     *Scoped
+	where []predicate.WithdrawalTombstone
+	set   []func(*WithdrawalTombstoneUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the WithdrawalTombstone entities of the Workspace that match the predicates.
+func (t *WithdrawalTombstoneScoped) Update() *WithdrawalTombstoneScopedUpdate {
+	return &WithdrawalTombstoneScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *WithdrawalTombstoneScopedUpdate) Where(ps ...predicate.WithdrawalTombstone) *WithdrawalTombstoneScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *WithdrawalTombstoneScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *WithdrawalTombstoneScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(withdrawaltombstone.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *WithdrawalTombstoneUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *WithdrawalTombstoneScopedUpdate) SetUpdatedAt(v time.Time) *WithdrawalTombstoneScopedUpdate {
+	x.set = append(x.set, func(b *WithdrawalTombstoneUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_WithdrawalTombstoneScopedUpdate_SetUpdatedAt = RoleStep
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *WithdrawalTombstoneScopedUpdate) build(ctx context.Context, s *Scoped) (*WithdrawalTombstoneUpdate, error) {
+	b := s.c.WithdrawalTombstone.Update().Where(s.inWithdrawalTombstone(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkWithdrawalTombstone(ctx, b.Mutation()))
+}
+
+// Save verifies the references against the Workspace, then updates the rows and
+// returns how many changed.
+func (x *WithdrawalTombstoneScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inWithdrawalTombstone(x.where...)
+	var n int
+	err := x.s.writeWithdrawalTombstone(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[WithdrawalTombstone], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[WithdrawalTombstone]{}, err
+		}
+		n, err = b.Save(ctx)
+		return wrote[WithdrawalTombstone]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *WithdrawalTombstoneScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_WithdrawalTombstoneScopedUpdate        = TypeScopedUpdate
+	EntityOf_WithdrawalTombstoneScopedUpdate      = "WithdrawalTombstone"
+	RoleOf_WithdrawalTombstoneScopedUpdate_Where  = RoleStep
+	RoleOf_WithdrawalTombstoneScopedUpdate_Modify = RoleStep
+	RoleOf_WithdrawalTombstoneScopedUpdate_Save   = RoleStep
+	RoleOf_WithdrawalTombstoneScopedUpdate_Exec   = RoleStep
 )

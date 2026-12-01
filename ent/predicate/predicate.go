@@ -315,6 +315,9 @@ type WebhookEndpoint func(*sql.Selector)
 // WebhookEndpointHealth is the predicate function for webhookendpointhealth builders.
 type WebhookEndpointHealth func(*sql.Selector)
 
+// WithdrawalTombstone is the predicate function for withdrawaltombstone builders.
+type WithdrawalTombstone func(*sql.Selector)
+
 // Workspace is the predicate function for workspace builders.
 type Workspace func(*sql.Selector)
 

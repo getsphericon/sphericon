@@ -46,6 +46,10 @@ Consequences:
 
 - A late delivery report, an open or a click on a pruned message records nothing. An unsubscribe
   still opts the Contact out, but is no longer counted on its frozen Broadcast.
+- A message whose tracking was withdrawn (ADR 0120) leaves a tombstone of its id, written in the
+  transaction that deletes it, so a click of it kept as an Event credits no later Order (ADR 0191).
+  No click of a message is recorded once it is gone, so the Event retention run deletes the
+  tombstone by its age, after the Events of that age.
 - A Transactional `Idempotency-Key` sent again after the window sends again.
 - An evidentiary Event outlives its message (ADR 0019), so the activity feed shows it without the
   message's subject.

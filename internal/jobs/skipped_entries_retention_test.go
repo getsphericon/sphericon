@@ -26,6 +26,9 @@ func welcomeSkipped(t *testing.T, env *testhelper.TestEnv) []int64 {
 	return lo.Map(page.Items, func(e *ent.AutomationSkippedEntry, _ int) int64 { return e.ID })
 }
 
+// eventsRetention is the analytical Event window the fixtures' old rows are past.
+const eventsRetention = 400 * 24 * time.Hour
+
 // pruneSkippedEntries works the daily prune of skipped entries with the retention window.
 func pruneSkippedEntries(t *testing.T, env *testhelper.TestEnv, retention time.Duration) {
 	t.Helper()

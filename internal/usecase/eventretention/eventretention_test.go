@@ -1,4 +1,4 @@
-package jobs_test
+package eventretention_test
 
 import (
 	"testing"
@@ -12,9 +12,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/eventretention"
 )
 
 const eventsRetention = 400 * 24 * time.Hour
@@ -41,8 +40,15 @@ var (
 
 func pruneEvents(t *testing.T, env *testhelper.TestEnv, retention time.Duration) {
 	t.Helper()
-	w := jobs.NewPruneEventsWorker(env.DB, rules.New(env.Cipher, env.Bus, nil, time.Now), retention, time.Now)
-	require.NoError(t, w.Work(t.Context(), job(jobs.PruneEventsArgs{})))
+	pruneInBatches(t, env, retention, eventretention.Batch)
+}
+
+func pruneInBatches(t *testing.T, env *testhelper.TestEnv, retention time.Duration, batch int) eventretention.Pruned {
+	t.Helper()
+	u := eventretention.New(env.DB, rules.New(env.Cipher, env.Bus, nil, time.Now), retention, batch, time.Now)
+	p, err := u.Prune(t.Context())
+	require.NoError(t, err)
+	return p
 }
 
 func presentEvents(t *testing.T, env *testhelper.TestEnv, ids []int64) int {
@@ -90,10 +96,9 @@ func TestPruneEventsDeletesInBoundedBatches(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	// A batch of one forces several rounds; every expired row still goes.
-	deleted, err := events.PruneEvents(t.Context(), env.DB, eventsRetention, 1, time.Now())
+	pruned := pruneInBatches(t, env, eventsRetention, 1)
 
-	require.NoError(t, err)
-	assert.GreaterOrEqual(t, deleted, int64(len(expiring)))
+	assert.GreaterOrEqual(t, pruned.Events, int64(len(expiring)))
 	assert.Zero(t, presentEvents(t, env, expiring))
 	assert.Equal(t, len(evidentiary), presentEvents(t, env, evidentiary))
 }
