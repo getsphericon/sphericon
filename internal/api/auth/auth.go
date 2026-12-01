@@ -35,7 +35,6 @@ var ErrUnauthorized = errors.New("unauthorized")
 type TokenAuth struct {
 	TokenID     int64
 	WorkspaceID int64
-	Name        string
 	Scopes      []string
 	// Membership is, for a Connection or a Personal token (ADR 0061), its User's Membership as this
 	// request loaded it, with its User and Workspace: its current Role bounds what the scopes allow.
@@ -288,7 +287,6 @@ func (h *ExternalSecurityHandler) authenticate(ctx context.Context, t externalap
 	auth := &TokenAuth{
 		TokenID:     token.ID,
 		WorkspaceID: token.WorkspaceID,
-		Name:        token.Name,
 		Scopes:      token.Scopes,
 		Membership:  m,
 		Connection:  token.OauthClientID != nil,

@@ -402,7 +402,7 @@ func (c *ConverterImpl) AuditTargetToResource(source auditlog.View) site.AuditTa
 func (c *ConverterImpl) AuthorClientToResource(source ent.Author) site.AuthorClient {
 	var siteapiAuthorClient site.AuthorClient
 	siteapiAuthorClient.Name = source.ClientName
-	siteapiAuthorClient.Host = nilNonEmpty(source.ClientHost)
+	siteapiAuthorClient.Host = omitEmpty(source.ClientHost)
 	return siteapiAuthorClient
 }
 func (c *ConverterImpl) AuthorKindToResource(source authorkind.Kind) site.AuthorKind {

@@ -21,7 +21,7 @@ const workspace = workspacePayload({
   permissions: ['tokens:manage' as const],
 })
 
-test('shows the API keys of the workspace and, apart, the personal tokens', async () => {
+test('shows the API tokens of the workspace and, apart, the personal tokens', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteTokensList({ body: [] }),
@@ -60,7 +60,10 @@ test('shows the API keys of the workspace and, apart, the personal tokens', asyn
   )
 
   await expect
-    .element(screen.getByRole('heading', { name: 'API keys', level: 4 }))
+    .element(screen.getByRole('heading', { name: 'API access', level: 1 }))
+    .toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('heading', { name: 'API tokens', level: 4 }))
     .toBeInTheDocument()
   await expect
     .element(screen.getByRole('heading', { name: 'Personal tokens', level: 4 }))

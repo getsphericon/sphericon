@@ -121,12 +121,8 @@ func (h *Handlers) SiteSegmentsPreview(ctx context.Context, req *siteapi.SitePre
 		return nil, err
 	}
 	res := &siteapi.SitePreviewSegmentResult{Count: narrow.Int32(preview.Count), UnknownEngagement: narrow.Int32(preview.UnknownEngagement)}
-	if preview.Recipients != nil {
-		res.Recipients = siteapi.NewOptInt32(narrow.Int32(*preview.Recipients))
-	}
-	if preview.EventsKeptDays != nil {
-		res.EventsKeptDays = siteapi.NewOptInt32(narrow.Int32(*preview.EventsKeptDays))
-	}
+	res.Recipients = convert.Opt[siteapi.OptInt32](convert.Int32Ptr(preview.Recipients))
+	res.EventsKeptDays = convert.Opt[siteapi.OptInt32](convert.Int32Ptr(preview.EventsKeptDays))
 	return res, nil
 }
 

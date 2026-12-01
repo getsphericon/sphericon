@@ -909,7 +909,7 @@ type Converter interface {
 	// goverter:map TokenName Name
 	AuthorTokenToResource(source ent.Author) siteapi.AuthorToken
 	// goverter:map ClientName Name
-	// goverter:map ClientHost Host | nilNonEmpty
+	// goverter:map ClientHost Host | omitEmpty
 	AuthorClientToResource(source ent.Author) siteapi.AuthorClient
 	// goverter:enum:transform value
 	AuthorKindToResource(source authorkind.Kind) siteapi.AuthorKind
@@ -2138,11 +2138,6 @@ func authorClient(c Converter, a ent.AuthorRecord) siteapi.OptAuthorClient {
 		return siteapi.OptAuthorClient{}
 	}
 	return siteapi.NewOptAuthorClient(c.AuthorClientToResource(a.Author))
-}
-
-// nilNonEmpty renders a text that may be empty: null for none.
-func nilNonEmpty(s string) siteapi.NilString {
-	return convert.Nil[siteapi.NilString](lo.EmptyableToPtr(s))
 }
 
 // optAuthor is an author that may be absent: the review's Segment author.

@@ -2375,7 +2375,6 @@ export default interface Resources {
       "propertyKeyLabel": "Event property name"
     },
     "settings": {
-      "apiKeysTitle": "API keys",
       "auditLog": {
         "action": "Action",
         "actor": "Actor",
@@ -2771,7 +2770,7 @@ export default interface Resources {
       },
       "nameLabel": "Workspace name",
       "nav": {
-        "apiKeys": "API keys",
+        "apiKeys": "API access",
         "auditLog": "Audit log",
         "general": "General",
         "mcp": "AI agents (MCP)",
@@ -2967,11 +2966,11 @@ export default interface Resources {
       "timezoneDescription": "The time zone your reports count days and hours in. Only an owner or admin can change it; a change applies to all history at once.",
       "timezoneLabel": "Time zone",
       "tokens": {
-        "add": "Add API key",
+        "add": "Add API token",
         "create": "Create token",
         "createError": "Failed to create token",
         "created": "Created",
-        "empty": "No API keys yet",
+        "empty": "No API tokens yet",
         "expires": "Expires",
         "forbidden": "Only workspace owners and admins can manage API tokens. Ask an owner or admin to do it for you.",
         "loadError": "Failed to load tokens",
@@ -2985,7 +2984,8 @@ export default interface Resources {
         "revokeError": "Failed to revoke token",
         "revoked": "Revoked",
         "scopesLabel": "Scopes",
-        "secretNotice": "Copy this token now — it won't be shown again."
+        "secretNotice": "Copy this token now — it won't be shown again.",
+        "title": "API tokens"
       },
       "trackingDescription": "Paste this snippet into the <head> of your site to start collecting events. It loads the tracker without blocking the page, and calls such as _omq.push(['track', 'signed_up']) made before it has loaded are queued and sent once it is ready.",
       "trackingDomain": {

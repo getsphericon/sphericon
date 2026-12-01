@@ -29,27 +29,11 @@ func contactImportMapping(c Converter, v contactimports.View) siteapi.ContactImp
 	return siteapi.ContactImportMapping{
 		Columns:          columns,
 		DecimalSeparator: siteapi.ContactImportDecimalSeparator(string(v.Mapping.DecimalSeparator)),
-		DefaultCountry:   convert.Nil[siteapi.NilCountryCode](optionalCountry(v.Mapping.DefaultCountry)),
-		Tag:              convert.Nil[siteapi.NilName](optionalName(v.Mapping.Tag)),
+		DefaultCountry:   convert.NilNonZero[siteapi.NilCountryCode](siteapi.CountryCode(v.Mapping.DefaultCountry)),
+		Tag:              convert.NilNonZero[siteapi.NilName](siteapi.Name(v.Mapping.Tag)),
 		OnlyAddNew:       v.Import.OnlyAddNew,
 		AsNewSignUps:     v.Import.AsNewSignUps,
 	}
-}
-
-// optionalCountry is a country code, nil for none.
-func optionalCountry(s string) *siteapi.CountryCode {
-	if s == "" {
-		return nil
-	}
-	return new(siteapi.CountryCode(s))
-}
-
-// optionalName is a name, nil for none.
-func optionalName(s string) *siteapi.Name {
-	if s == "" {
-		return nil
-	}
-	return new(siteapi.Name(s))
 }
 
 // contactImportColumn is a column of a mapping by its kind. A stored mapping is checked when it is
@@ -184,7 +168,7 @@ func contactImportFactColumn(c Converter, col csvimport.Column, format siteapi.N
 		})}
 	case csvimport.KindTime:
 		return siteapi.ContactImportColumn{OneOf: siteapi.NewContactImportTimeColumnContactImportColumnSum(siteapi.ContactImportTimeColumn{
-			Kind: siteapi.ContactImportTimeColumnKindTime, Of: nilColumn(fact.Of), DateFormat: format,
+			Kind: siteapi.ContactImportTimeColumnKindTime, Of: nilInt32(fact.Of), DateFormat: format,
 		})}
 	case csvimport.KindKey, csvimport.KindAttribute, csvimport.KindCustomField, csvimport.KindNewCustomField,
 		csvimport.KindTags, csvimport.KindIgnore:
@@ -202,15 +186,7 @@ func evidenceText(p csvimport.EvidencePart) siteapi.NilString {
 }
 
 // evidenceColumn is the column of an evidence part, null when its text is given.
-func evidenceColumn(p csvimport.EvidencePart) siteapi.NilInt32 { return nilColumn(p.Column) }
-
-// nilColumn is a column of the file, counted from 0, null for none.
-func nilColumn(at *int) siteapi.NilInt32 {
-	if at == nil {
-		return siteapi.NilInt32{Null: true}
-	}
-	return siteapi.NewNilInt32(count(*at))
-}
+func evidenceColumn(p csvimport.EvidencePart) siteapi.NilInt32 { return nilInt32(p.Column) }
 
 // contactImportFactColumnIn is a refusal, consent, Engagement tracking or time column a request
 // maps.

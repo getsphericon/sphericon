@@ -71,7 +71,6 @@ func TestBearerAuthResolvesAValidTokenToItsWorkspaceAndScopes(t *testing.T) {
 	require.NotNil(t, got)
 	assert.EqualValues(t, fixtures.AnchorTokenID, got.TokenID)
 	assert.EqualValues(t, fixtures.AcmeID, got.WorkspaceID)
-	assert.Equal(t, fixtures.AnchorTokenName, got.Name)
 	assert.Contains(t, got.Scopes, "contacts:read")
 
 	scoped := env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeEventsRead)

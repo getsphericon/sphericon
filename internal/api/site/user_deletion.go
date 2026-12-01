@@ -12,11 +12,8 @@ import (
 // transaction. The handler answers a running Login throttle delay with the 429 and clears the
 // session cookie.
 func (h *Handlers) SiteUserDeleteUser(ctx context.Context, req *siteapi.SiteDeleteUserInput) (*siteapi.SiteUserDeleteUserNoContent, error) {
-	userID, err := sessionUserID(ctx)
-	if err != nil {
-		return nil, err
-	}
-	err = h.userDeletion.Delete(ctx, userdeletion.Request{
+	userID := sessionUser(ctx).ID
+	err := h.userDeletion.Delete(ctx, userdeletion.Request{
 		UserID:   userID,
 		Email:    string(req.Email),
 		Password: req.CurrentPassword.Or(""),
@@ -32,9 +29,6 @@ func (h *Handlers) SiteUserDeleteUser(ctx context.Context, req *siteapi.SiteDele
 // SiteUserDeleteUserLink mails the one-time deletion link to a User with no password (ADR
 // 0050): the typed email must be the User's, and the link goes to that Verified address.
 func (h *Handlers) SiteUserDeleteUserLink(ctx context.Context, req *siteapi.SiteDeleteUserLinkInput) error {
-	userID, err := sessionUserID(ctx)
-	if err != nil {
-		return err
-	}
+	userID := sessionUser(ctx).ID
 	return h.requests.DeletionLink(ctx, userID, string(req.Email))
 }

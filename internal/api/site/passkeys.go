@@ -14,10 +14,7 @@ import (
 
 // SitePasskeysList lists the session User's Passkeys, oldest first (ADR 0052).
 func (h *Handlers) SitePasskeysList(ctx context.Context) (*siteapi.SitePasskeyList, error) {
-	u, err := sessionUser(ctx)
-	if err != nil {
-		return nil, err
-	}
+	u := sessionUser(ctx)
 	rows, err := h.passkeys.List(ctx, u.ID)
 	if err != nil {
 		return nil, err
@@ -31,10 +28,7 @@ func (h *Handlers) SitePasskeysList(ctx context.Context) (*siteapi.SitePasskeyLi
 // SitePasskeysBeginRegistration answers the creation options for the browser and sets the
 // ceremony cookie. It writes nothing.
 func (h *Handlers) SitePasskeysBeginRegistration(ctx context.Context) (*siteapi.SitePasskeyRegistrationBegunHeaders, error) {
-	u, err := sessionUser(ctx)
-	if err != nil {
-		return nil, err
-	}
+	u := sessionUser(ctx)
 	begun, err := h.passkeys.BeginRegistration(ctx, u)
 	if err != nil {
 		return nil, err
@@ -53,10 +47,7 @@ func (h *Handlers) SitePasskeysBeginRegistration(ctx context.Context) (*siteapi.
 // password, or a fresh provider login) and the authenticator's response checks out; the owner
 // is told by mail. Every session of the User goes on.
 func (h *Handlers) SitePasskeysFinishRegistration(ctx context.Context, req *siteapi.SitePasskeyRegistrationInput, params siteapi.SitePasskeysFinishRegistrationParams) (*siteapi.SitePasskey, error) {
-	u, proof, err := h.identityProof(ctx, req.CurrentPassword)
-	if err != nil {
-		return nil, err
-	}
+	u, proof := h.identityProof(ctx, req.CurrentPassword)
 	response, err := credentialJSON(req.Credential)
 	if err != nil {
 		return nil, err
@@ -72,10 +63,7 @@ func (h *Handlers) SitePasskeysFinishRegistration(ctx context.Context, req *site
 // SitePasskeysBeginCheck answers the request options of a fresh Passkey check of the session
 // User, who holds at least one Passkey, and sets the ceremony cookie.
 func (h *Handlers) SitePasskeysBeginCheck(ctx context.Context) (*siteapi.SitePasskeyCheckBegunHeaders, error) {
-	u, err := sessionUser(ctx)
-	if err != nil {
-		return nil, err
-	}
+	u := sessionUser(ctx)
 	begun, err := h.passkeys.BeginCheck(ctx, u)
 	if err != nil {
 		return nil, err
@@ -95,10 +83,7 @@ func (h *Handlers) SitePasskeysBeginCheck(ctx context.Context) (*siteapi.SitePas
 // with the time of the check, which stands in for the password for a few minutes
 // (users.IdentityProof.FreshAt).
 func (h *Handlers) SitePasskeysFinishCheck(ctx context.Context, req *siteapi.SitePasskeyCheckInput, params siteapi.SitePasskeysFinishCheckParams) (*siteapi.SitePasskeysFinishCheckNoContent, error) {
-	u, err := sessionUser(ctx)
-	if err != nil {
-		return nil, err
-	}
+	u := sessionUser(ctx)
 	response, err := credentialJSON(req.Credential)
 	if err != nil {
 		return nil, err
@@ -140,10 +125,7 @@ func (h *Handlers) ceremonyCookie(path, ceremony string) string {
 
 // SitePasskeysRename renames a Passkey of the session User.
 func (h *Handlers) SitePasskeysRename(ctx context.Context, req *siteapi.SitePasskeyRenameInput, params siteapi.SitePasskeysRenameParams) (*siteapi.SitePasskey, error) {
-	userID, err := sessionUserID(ctx)
-	if err != nil {
-		return nil, err
-	}
+	userID := sessionUser(ctx).ID
 	in := inputs.PasskeyRename(req)
 	in.ID = int64(params.ID)
 	row, err := h.passkeys.Rename(ctx, userID, in)
@@ -158,10 +140,7 @@ func (h *Handlers) SitePasskeysRename(ctx context.Context, req *siteapi.SitePass
 // password, or a fresh provider login). It ends the other sessions, reissues the acting one and
 // mails the owner.
 func (h *Handlers) SitePasskeysRemove(ctx context.Context, req *siteapi.SitePasskeyRemoveInput, params siteapi.SitePasskeysRemoveParams) (*siteapi.SitePasskeysRemoveNoContent, error) {
-	u, proof, err := h.identityProof(ctx, req.CurrentPassword)
-	if err != nil {
-		return nil, err
-	}
+	u, proof := h.identityProof(ctx, req.CurrentPassword)
 	in := inputs.PasskeyRemove(params)
 	in.Proof = proof
 	removal, err := h.passkeys.Remove(ctx, u, in)
