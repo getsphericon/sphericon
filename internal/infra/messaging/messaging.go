@@ -108,13 +108,8 @@ type OutsideDeliverer interface {
 // metrics decorator Catalog.BuildEmail wraps every sender in. A sender that says nothing
 // delivers outside.
 func DeliversOutside(sender EmailSender) bool {
-	if i, ok := sender.(instrumentedSender); ok {
-		sender = i.EmailSender
-	}
-	if d, ok := sender.(OutsideDeliverer); ok {
-		return d.DeliversOutside()
-	}
-	return true
+	d, ok := providerAs[OutsideDeliverer](sender)
+	return !ok || d.DeliversOutside()
 }
 
 // DKIMKey is a verified Sending domain's DKIM identity: the signing domain (d=), the

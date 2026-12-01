@@ -199,7 +199,7 @@ func (b *Bot) refusal(err error) error {
 	}
 	apiErr, ok := errors.AsType[*ta.Error](err)
 	if !ok {
-		return redacted{msg: strings.ReplaceAll(err.Error(), b.token, "<token>"), cause: err}
+		return messaging.Redact(err, b.token, "<token>")
 	}
 	out := &messaging.TelegramError{Code: apiErr.ErrorCode, Description: apiErr.Description}
 	if apiErr.Parameters != nil {
@@ -207,12 +207,3 @@ func (b *Bot) refusal(err error) error {
 	}
 	return out
 }
-
-// redacted is an error whose text has the bot token removed and whose cause is kept for Is and As.
-type redacted struct {
-	msg   string
-	cause error
-}
-
-func (e redacted) Error() string { return e.msg }
-func (e redacted) Unwrap() error { return e.cause }

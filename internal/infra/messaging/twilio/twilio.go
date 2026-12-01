@@ -156,6 +156,8 @@ func parse(config []byte) (Config, error) {
 type Account struct {
 	base *url.URL
 	cfg  Config
+	// from is the kind of sender cfg.From names, read once: Validate refuses a From of none.
+	from messaging.SMSFromKind
 }
 
 // New builds the account of cfg at the REST API base URL apiURL.
@@ -167,7 +169,8 @@ func New(apiURL string, cfg Config) (*Account, error) {
 	if err != nil || base.Host == "" {
 		return nil, fmt.Errorf("twilio: the API URL %q is not a URL", apiURL)
 	}
-	return &Account{base: base, cfg: cfg}, nil
+	from, _ := FromKind(cfg.From)
+	return &Account{base: base, cfg: cfg, from: from}, nil
 }
 
 // Sender reads the configured sender: the account's number of that value, its Messaging Service of
@@ -175,7 +178,7 @@ func New(apiURL string, cfg Config) (*Account, error) {
 // the credentials. A Standard API key may not read the Account resource itself, so the read is of
 // what the key is used for.
 func (a *Account) Sender(ctx context.Context) (messaging.SMSFrom, error) {
-	kind, _ := FromKind(a.cfg.From)
+	kind := a.from
 	switch kind {
 	case messaging.SMSFromMessagingService:
 		svc, err := a.messaging(ctx).FetchService(a.cfg.From)
@@ -238,7 +241,7 @@ func (a *Account) PointCallbacks(ctx context.Context, from messaging.SMSFrom, ho
 func (a *Account) Send(ctx context.Context, msg messaging.SMSMessage) (messaging.SMSSent, error) {
 	params := (&api.CreateMessageParams{}).SetPathAccountSid(a.cfg.AccountSID).
 		SetTo(msg.To).SetBody(msg.Body).SetStatusCallback(msg.StatusCallback)
-	if kind, _ := FromKind(a.cfg.From); kind == messaging.SMSFromMessagingService {
+	if a.from == messaging.SMSFromMessagingService {
 		params.SetMessagingServiceSid(a.cfg.From)
 	} else {
 		params.SetFrom(a.cfg.From)
@@ -362,28 +365,13 @@ func (f roundTripper) RoundTrip(req *http.Request) (*http.Response, error) { ret
 // secret taken out of its text, its chain kept for errors.Is and errors.As.
 func (a *Account) refusal(err error) error {
 	if rest, ok := errors.AsType[*twclient.TwilioRestError](err); ok {
-		return &messaging.SMSError{Status: rest.Status, Code: rest.Code, Message: rest.Message, Refusal: Classify(rest.Status, rest.Code, a.fromKind())}
+		return &messaging.SMSError{Status: rest.Status, Code: rest.Code, Message: rest.Message, Refusal: Classify(rest.Status, rest.Code, a.from)}
 	}
 	if rest, ok := errors.AsType[*twclient.RestErrorV1](err); ok {
-		return &messaging.SMSError{Status: rest.HttpStatusCode, Code: rest.Code, Message: rest.Message, Refusal: Classify(rest.HttpStatusCode, rest.Code, a.fromKind())}
+		return &messaging.SMSError{Status: rest.HttpStatusCode, Code: rest.Code, Message: rest.Message, Refusal: Classify(rest.HttpStatusCode, rest.Code, a.from)}
 	}
-	return redacted{msg: strings.ReplaceAll(err.Error(), a.cfg.Secret, "<secret>"), cause: err}
+	return messaging.Redact(err, a.cfg.Secret, "<secret>")
 }
-
-// fromKind is the kind of sender the account sends from.
-func (a *Account) fromKind() messaging.SMSFromKind {
-	kind, _ := FromKind(a.cfg.From)
-	return kind
-}
-
-// redacted is an error whose text has the secret removed and whose cause is kept for Is and As.
-type redacted struct {
-	msg   string
-	cause error
-}
-
-func (e redacted) Error() string { return e.msg }
-func (e redacted) Unwrap() error { return e.cause }
 
 // codeFromNotCapable is Twilio's 21606: the From cannot send to the To.
 const codeFromNotCapable = 21606

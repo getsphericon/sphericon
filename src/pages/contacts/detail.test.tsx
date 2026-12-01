@@ -361,13 +361,24 @@ function holding(permissions: Permission[]) {
 }
 
 test('contacts:export without contacts:erase offers Export data but not Erase', async () => {
-  await browserPage.viewport(1280, 800)
   worker.use(handleSiteContactsGet({ body: ADA }), NO_EVENTS, holding(['contacts:export']))
 
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
 
-  await expect.element(screen.getByRole('button', { name: 'Export data' })).toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Erase' })).not.toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Contact actions' }).click()
+  await expect.element(screen.getByRole('menuitem', { name: 'Export data' })).toBeInTheDocument()
+  await expect.element(screen.getByRole('menuitem', { name: 'Erase' })).not.toBeInTheDocument()
+})
+
+test('without contacts:export and contacts:erase the profile offers Edit and no actions menu', async () => {
+  worker.use(handleSiteContactsGet({ body: ADA }), NO_EVENTS, holding([]))
+
+  const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
+
+  await expect.element(screen.getByRole('link', { name: 'Edit' })).toBeVisible()
+  await expect
+    .element(screen.getByRole('button', { name: 'Contact actions' }))
+    .not.toBeInTheDocument()
 })
 
 test('a narrow profile keeps Edit visible and offers permitted contact actions in a menu', async () => {
@@ -377,7 +388,7 @@ test('a narrow profile keeps Edit visible and offers permitted contact actions i
     await browserPage.viewport(390, 800)
     const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
     await expect.element(screen.getByRole('link', { name: 'Edit' })).toBeVisible()
-    await screen.getByRole('button', { name: 'Actions' }).click()
+    await screen.getByRole('button', { name: 'Contact actions' }).click()
     await expect
       .element(screen.getByRole('menuitem', { name: 'Export data' }))
       .not.toBeInTheDocument()
@@ -390,7 +401,6 @@ test('a narrow profile keeps Edit visible and offers permitted contact actions i
 
 test('contacts:erase erases a contact only after confirming the irreversible action', async () => {
   const erased: string[] = []
-  await browserPage.viewport(1280, 800)
   worker.use(
     handleSiteContactsGet({ body: ADA }),
     NO_EVENTS,
@@ -403,7 +413,8 @@ test('contacts:erase erases a contact only after confirming the irreversible act
 
   const { screen, router } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
 
-  await screen.getByRole('button', { name: 'Erase' }).click()
+  await screen.getByRole('button', { name: 'Contact actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Erase' }).click()
   await expect.element(screen.getByRole('dialog').getByText(/cannot be undone/)).toBeInTheDocument()
   expect(erased).toEqual([])
 
@@ -462,7 +473,6 @@ test('a contact with no email has no confirmation request', async () => {
 })
 
 test('exporting a contact saves the document under the filename the server suggested', async () => {
-  await browserPage.viewport(1280, 800)
   worker.use(
     handleSiteContactsGet({ body: ADA }),
     NO_EVENTS,
@@ -481,7 +491,8 @@ test('exporting a contact saves the document under the filename the server sugge
   )
 
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
-  await screen.getByRole('button', { name: 'Export data' }).click()
+  await screen.getByRole('button', { name: 'Contact actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Export data' }).click()
 
   await expect.poll(() => saved).toEqual(['Ада.json'])
 })

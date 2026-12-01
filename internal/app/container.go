@@ -1090,11 +1090,10 @@ var instancePackage = do.Package(
 		lic := do.MustInvoke[*licensekey.License](i)
 		lapsedAt, _ := lic.LapsedAt()
 		version := string(do.MustInvoke[Version](i))
-		endpoint, err := releasehost.NewGitHubEndpoint(cfg.GitHubAPIURL)
+		source, err := releasehost.NewGitHub(cfg.GitHubAPIURL)
 		if err != nil {
 			return nil, err
 		}
-		source := releasehost.NewGitHub(endpoint)
 		receiver, err := telemetryapi.NewClient(config.TelemetryReceiverURL)
 		if err != nil {
 			return nil, err

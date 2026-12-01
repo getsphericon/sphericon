@@ -110,25 +110,37 @@ func (c *Catalog) Build(provider providers.Provider, config []byte, deps Deps) (
 
 // instruments checks that a freshly built sender of each Channel is of the Channel's send
 // interface and decorates it: with the metrics decorator on email.
-var instruments = map[channels.Channel]func(providers.Provider, any) (any, error){channels.Email: func(provider providers.Provider, built any) (any, error) {
-	sender, ok := built.(EmailSender)
-	if !ok {
-		return nil, fmt.Errorf("provider %q did not build an EmailSender", provider)
+var instruments = map[channels.Channel]func(providers.Provider, any) (any, error){
+	channels.Email: func(provider providers.Provider, built any) (any, error) {
+		sender, err := as[EmailSender](built, "provider %q did not build an EmailSender", provider)
+		if err != nil {
+			return nil, err
+		}
+		return instrumentedSender{EmailSender: sender, provider: provider}, nil
+	},
+	channels.Telegram: checked[TelegramBot]("a TelegramBot"),
+	channels.SMS:      checked[SMSSender]("an SMSSender"),
+}
+
+// checked is the entry of instruments for a Channel whose sender needs no decorator: it only
+// checks that the sender is a T, which what names.
+func checked[T any](what string) func(providers.Provider, any) (any, error) {
+	return func(provider providers.Provider, built any) (any, error) {
+		sender, err := as[T](built, "provider %q did not build %s", provider, what)
+		if err != nil {
+			return nil, err
+		}
+		return sender, nil
 	}
-	return instrumentedSender{EmailSender: sender, provider: provider}, nil
-}, channels.Telegram: func(provider providers.Provider, built any) (any, error) {
-	bot, ok := built.(TelegramBot)
+}
+
+// as is built typed as T, or the error format and args describe when it is not one.
+func as[T any](built any, format string, args ...any) (T, error) {
+	typed, ok := built.(T)
 	if !ok {
-		return nil, fmt.Errorf("provider %q did not build a TelegramBot", provider)
+		return typed, fmt.Errorf(format, args...)
 	}
-	return bot, nil
-}, channels.SMS: func(provider providers.Provider, built any) (any, error) {
-	sender, ok := built.(SMSSender)
-	if !ok {
-		return nil, fmt.Errorf("provider %q did not build an SMSSender", provider)
-	}
-	return sender, nil
-},
+	return typed, nil
 }
 
 // BuildEmail builds an EmailSender for an email-channel provider from deps: Build, typed.
@@ -137,11 +149,7 @@ func (c *Catalog) BuildEmail(provider providers.Provider, config []byte, deps De
 	if err != nil {
 		return nil, err
 	}
-	sender, ok := built.(EmailSender)
-	if !ok {
-		return nil, fmt.Errorf("provider %q did not build an EmailSender", provider)
-	}
-	return sender, nil
+	return as[EmailSender](built, "provider %q did not build an EmailSender", provider)
 }
 
 // BuildTelegram builds the TelegramBot of a telegram-channel provider: Build, typed.
@@ -150,11 +158,7 @@ func (c *Catalog) BuildTelegram(provider providers.Provider, config []byte) (Tel
 	if err != nil {
 		return nil, err
 	}
-	bot, ok := built.(TelegramBot)
-	if !ok {
-		return nil, fmt.Errorf("provider %q did not build a TelegramBot", provider)
-	}
-	return bot, nil
+	return as[TelegramBot](built, "provider %q did not build a TelegramBot", provider)
 }
 
 // BuildSMS builds the SMSSender of an sms-channel provider: Build, typed.
@@ -163,9 +167,5 @@ func (c *Catalog) BuildSMS(provider providers.Provider, config []byte) (SMSSende
 	if err != nil {
 		return nil, err
 	}
-	sender, ok := built.(SMSSender)
-	if !ok {
-		return nil, fmt.Errorf("provider %q did not build an SMSSender", provider)
-	}
-	return sender, nil
+	return as[SMSSender](built, "provider %q did not build an SMSSender", provider)
 }

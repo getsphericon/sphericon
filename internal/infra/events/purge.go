@@ -6,6 +6,7 @@ import (
 
 	"github.com/samber/lo"
 
+	"github.com/getsphericon/sphericon/internal/kernel/drain"
 	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 
@@ -124,15 +125,14 @@ func (p *txPublisher) deleteJobs(ctx context.Context, params *river.JobDeleteMan
 		return ErrNoJobQueue
 	}
 	params = params.First(purgeBatch)
-	for {
+	_, err := drain.Batches(purgeBatch, func() (int, error) {
 		res, err := p.bus.jobs.JobDeleteManyTx(ctx, p.tx, params)
 		if err != nil {
-			return err
+			return 0, err
 		}
-		if len(res.Jobs) < purgeBatch {
-			return nil
-		}
-	}
+		return len(res.Jobs), nil
+	})
+	return err
 }
 
 // inEmailCase is a Destination in the Email case it is stored in (lo.Map's iteratee).
