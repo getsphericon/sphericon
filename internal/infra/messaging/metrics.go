@@ -59,6 +59,16 @@ type instrumentedSender struct {
 	provider providers.Provider
 }
 
+// providerAs reports the provider's own C behind sender, looking through the decorator: a type
+// assertion on the decorator alone would never see an optional interface of the provider.
+func providerAs[C any](sender EmailSender) (C, bool) {
+	if i, ok := sender.(instrumentedSender); ok {
+		sender = i.EmailSender
+	}
+	c, ok := sender.(C)
+	return c, ok
+}
+
 // DefaultFrom forwards the wrapped sender's DefaultFromer, which the decorator
 // would otherwise hide from the send path (see DefaultFromer).
 func (s instrumentedSender) DefaultFrom() (address, name string) {

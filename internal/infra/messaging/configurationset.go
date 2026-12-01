@@ -15,9 +15,5 @@ type ConfigurationSetChecker interface {
 // AsConfigurationSetChecker reports the ConfigurationSetChecker behind sender, looking through
 // the metrics decorator Catalog.BuildEmail wraps every sender in, as AsQuotaReader does.
 func AsConfigurationSetChecker(sender EmailSender) (ConfigurationSetChecker, bool) {
-	if i, ok := sender.(instrumentedSender); ok {
-		sender = i.EmailSender
-	}
-	checker, ok := sender.(ConfigurationSetChecker)
-	return checker, ok
+	return providerAs[ConfigurationSetChecker](sender)
 }

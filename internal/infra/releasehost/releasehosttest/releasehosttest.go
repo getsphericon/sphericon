@@ -75,9 +75,9 @@ func New(t *testing.T, dir string, releases ...Published) *releasehost.GitHub {
 	})
 	srv := httptest.NewServer(mux)
 	t.Cleanup(srv.Close)
-	endpoint, err := releasehost.NewGitHubEndpoint(srv.URL)
+	remote, err := releasehost.NewGitHub(srv.URL)
 	require.NoError(t, err)
-	return releasehost.NewGitHub(endpoint)
+	return remote
 }
 
 // assetID derives a stable id from a file name.
