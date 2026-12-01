@@ -126,16 +126,25 @@ func (c *ConverterImpl) AnalyticsContactsToResource(source analyticsreport.Conta
 	siteapiSiteAnalyticsContacts.Unsubscribed = count(source.Unsubscribed)
 	return siteapiSiteAnalyticsContacts
 }
+func (c *ConverterImpl) AnalyticsDeliverabilityReportToResource(source analyticsreport.DeliverabilityReport) site.SiteAnalyticsDeliverabilityReport {
+	var siteapiSiteAnalyticsDeliverabilityReport site.SiteAnalyticsDeliverabilityReport
+	siteapiSiteAnalyticsDeliverabilityReport.WindowHours = windowHours(source.Deliverability.Window)
+	siteapiSiteAnalyticsDeliverabilityReport.Domains = make([]site.SiteSendingDomainRates, len(source.Deliverability.Domains))
+	for i := 0; i < len(source.Deliverability.Domains); i++ {
+		siteapiSiteAnalyticsDeliverabilityReport.Domains[i] = c.AnalyticsDomainRatesToResource(source.Deliverability.Domains[i])
+	}
+	siteapiSiteAnalyticsDeliverabilityReport.MailboxProviders = make([]site.MailboxProviderFigures, len(source.MailboxProviders))
+	for j := 0; j < len(source.MailboxProviders); j++ {
+		siteapiSiteAnalyticsDeliverabilityReport.MailboxProviders[j] = c.MailboxProviderFiguresToResource(source.MailboxProviders[j])
+	}
+	return siteapiSiteAnalyticsDeliverabilityReport
+}
 func (c *ConverterImpl) AnalyticsDeliverabilityToResource(source analyticsreport.Deliverability) site.SiteAnalyticsDeliverability {
 	var siteapiSiteAnalyticsDeliverability site.SiteAnalyticsDeliverability
 	siteapiSiteAnalyticsDeliverability.WindowHours = windowHours(source.Window)
 	siteapiSiteAnalyticsDeliverability.Domains = make([]site.SiteSendingDomainRates, len(source.Domains))
 	for i := 0; i < len(source.Domains); i++ {
 		siteapiSiteAnalyticsDeliverability.Domains[i] = c.AnalyticsDomainRatesToResource(source.Domains[i])
-	}
-	siteapiSiteAnalyticsDeliverability.MailboxProviders = make([]site.MailboxProviderFigures, len(source.MailboxProviders))
-	for j := 0; j < len(source.MailboxProviders); j++ {
-		siteapiSiteAnalyticsDeliverability.MailboxProviders[j] = c.MailboxProviderFiguresToResource(source.MailboxProviders[j])
 	}
 	return siteapiSiteAnalyticsDeliverability
 }

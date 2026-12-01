@@ -344,6 +344,10 @@ type Converter interface {
 	// goverter:map Window WindowHours | windowHours
 	// goverter:useEmptyOnNil:slice
 	AnalyticsDeliverabilityToResource(source analyticsreport.Deliverability) siteapi.SiteAnalyticsDeliverability
+	// goverter:map Deliverability.Window WindowHours | windowHours
+	// goverter:map Deliverability.Domains Domains
+	// goverter:useEmptyOnNil:slice
+	AnalyticsDeliverabilityReportToResource(source analyticsreport.DeliverabilityReport) siteapi.SiteAnalyticsDeliverabilityReport
 	// goverter:map SendingDomainID SendingDomainId
 	// goverter:map Complaint ComplaintRate
 	// goverter:map Bounce BounceRate

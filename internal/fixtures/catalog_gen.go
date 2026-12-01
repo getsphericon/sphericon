@@ -999,6 +999,12 @@ const (
 	BroadcastGothamDaylightSavingName = "Daylight saving edges"
 	// BroadcastGothamDaylightSavingSubject is from fixtures/broadcasts.
 	BroadcastGothamDaylightSavingSubject = "Daylight saving edges"
+	// BroadcastGothamProviderMixID is from fixtures/broadcasts.
+	BroadcastGothamProviderMixID = 18520
+	// BroadcastGothamProviderMixName is from fixtures/broadcasts.
+	BroadcastGothamProviderMixName = "Gotham provider mix"
+	// BroadcastGothamProviderMixSubject is from fixtures/broadcasts.
+	BroadcastGothamProviderMixSubject = "Gotham provider mix"
 	// BroadcastHooliID is from fixtures/broadcasts.
 	BroadcastHooliID = 910
 	// BroadcastHooliName is from fixtures/broadcasts.
@@ -1127,12 +1133,6 @@ const (
 	BroadcastPinewoodTestSendsName = "Pinewood test sends"
 	// BroadcastPinewoodTestSendsSubject is from fixtures/broadcasts.
 	BroadcastPinewoodTestSendsSubject = "News"
-	// BroadcastPostboxSentID is from fixtures/broadcasts.
-	BroadcastPostboxSentID = 18520
-	// BroadcastPostboxSentName is from fixtures/broadcasts.
-	BroadcastPostboxSentName = "Postbox launch"
-	// BroadcastPostboxSentSubject is from fixtures/broadcasts.
-	BroadcastPostboxSentSubject = "Postbox launch"
 	// BroadcastProSegmentID is from fixtures/broadcasts.
 	BroadcastProSegmentID = 105
 	// BroadcastProSegmentName is from fixtures/broadcasts.
@@ -3471,6 +3471,22 @@ const (
 	OutboundMessageGlobexUsageDestination = "usage@globex.test"
 	// OutboundMessageGlobexUsageID is from fixtures/outbound_messages.
 	OutboundMessageGlobexUsageID = 901
+	// OutboundMessageGothamGoogleBouncedDestination is from fixtures/outbound_messages.
+	OutboundMessageGothamGoogleBouncedDestination = "bea@hosted-by-google.test"
+	// OutboundMessageGothamGoogleBouncedID is from fixtures/outbound_messages.
+	OutboundMessageGothamGoogleBouncedID = 18531
+	// OutboundMessageGothamGoogleClickedDestination is from fixtures/outbound_messages.
+	OutboundMessageGothamGoogleClickedDestination = "ann@hosted-by-google.test"
+	// OutboundMessageGothamGoogleClickedID is from fixtures/outbound_messages.
+	OutboundMessageGothamGoogleClickedID = 18530
+	// OutboundMessageGothamNotLookedUpDestination is from fixtures/outbound_messages.
+	OutboundMessageGothamNotLookedUpDestination = "dan@not-looked-up.test"
+	// OutboundMessageGothamNotLookedUpID is from fixtures/outbound_messages.
+	OutboundMessageGothamNotLookedUpID = 18533
+	// OutboundMessageGothamYahooComplainedDestination is from fixtures/outbound_messages.
+	OutboundMessageGothamYahooComplainedDestination = "cat@hosted-by-yahoo.test"
+	// OutboundMessageGothamYahooComplainedID is from fixtures/outbound_messages.
+	OutboundMessageGothamYahooComplainedID = 18532
 	// OutboundMessageMailgunAliceDestination is from fixtures/outbound_messages.
 	OutboundMessageMailgunAliceDestination = "alice@example.com"
 	// OutboundMessageMailgunAliceID is from fixtures/outbound_messages.
@@ -3483,22 +3499,6 @@ const (
 	OutboundMessageParkedClaimDestination = "bob@example.com"
 	// OutboundMessageParkedClaimID is from fixtures/outbound_messages.
 	OutboundMessageParkedClaimID = 5711
-	// OutboundMessagePostboxGoogleBouncedDestination is from fixtures/outbound_messages.
-	OutboundMessagePostboxGoogleBouncedDestination = "bea@hosted-by-google.test"
-	// OutboundMessagePostboxGoogleBouncedID is from fixtures/outbound_messages.
-	OutboundMessagePostboxGoogleBouncedID = 18531
-	// OutboundMessagePostboxGoogleClickedDestination is from fixtures/outbound_messages.
-	OutboundMessagePostboxGoogleClickedDestination = "ann@hosted-by-google.test"
-	// OutboundMessagePostboxGoogleClickedID is from fixtures/outbound_messages.
-	OutboundMessagePostboxGoogleClickedID = 18530
-	// OutboundMessagePostboxNotLookedUpDestination is from fixtures/outbound_messages.
-	OutboundMessagePostboxNotLookedUpDestination = "dan@not-looked-up.test"
-	// OutboundMessagePostboxNotLookedUpID is from fixtures/outbound_messages.
-	OutboundMessagePostboxNotLookedUpID = 18533
-	// OutboundMessagePostboxYahooComplainedDestination is from fixtures/outbound_messages.
-	OutboundMessagePostboxYahooComplainedDestination = "cat@hosted-by-yahoo.test"
-	// OutboundMessagePostboxYahooComplainedID is from fixtures/outbound_messages.
-	OutboundMessagePostboxYahooComplainedID = 18532
 	// OutboundMessagePostmarkAliceDestination is from fixtures/outbound_messages.
 	OutboundMessagePostmarkAliceDestination = "alice@example.com"
 	// OutboundMessagePostmarkAliceID is from fixtures/outbound_messages.
@@ -3717,24 +3717,6 @@ const (
 	PinewoodName = "Pinewood"
 	// PinewoodPublicID is from fixtures/workspaces.
 	PinewoodPublicID = "PinewW85"
-	// PostboxCollectKey is from fixtures/workspaces.
-	PostboxCollectKey = "omck_test_postbox_collect_key"
-	// PostboxID is from fixtures/workspaces.
-	PostboxID = 1852
-	// PostboxName is from fixtures/workspaces.
-	PostboxName = "Postbox"
-	// PostboxOwnerPiaEmail is from fixtures/users.
-	PostboxOwnerPiaEmail = "pia@postbox.test"
-	// PostboxOwnerPiaID is from fixtures/users.
-	PostboxOwnerPiaID = 1852
-	// PostboxOwnerPiaName is from fixtures/users.
-	PostboxOwnerPiaName = "Pia"
-	// PostboxOwnerPiaPassword is from fixtures/users.
-	PostboxOwnerPiaPassword = "password"
-	// PostboxPiaMembershipID is from fixtures/memberships.
-	PostboxPiaMembershipID = 1852
-	// PostboxPublicID is from fixtures/workspaces.
-	PostboxPublicID = "PostW185"
 	// PrivateRelayRangeID is from fixtures/private_relay_ranges.
 	PrivateRelayRangeID = 1
 	// PrivateRelayRangeV6ID is from fixtures/private_relay_ranges.

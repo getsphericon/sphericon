@@ -7258,6 +7258,21 @@ export type SiteAnalyticsDeliverability = {
    * The domains with traffic in the window
    */
   domains: Array<SiteSendingDomainRates>;
+};
+
+/**
+ * The Deliverability report: the Sending domains' rates over the range, and beside them the email
+ * messages sent in it split by Mailbox provider (ADR 0185), which the overview does not show
+ */
+export type SiteAnalyticsDeliverabilityReport = {
+  /**
+   * Length of the window, in hours
+   */
+  windowHours: number;
+  /**
+   * The domains with traffic in the window
+   */
+  domains: Array<SiteSendingDomainRates>;
   /**
    * The email messages sent in the window, split by the Mailbox provider of their recipient domain (ADR 0185): one row per provider in the table's order, other last, then the row of the domains not yet looked up
    */
@@ -16353,7 +16368,7 @@ export type SiteAnalyticsDeliverabilityResponses = {
   /**
    * The request has succeeded.
    */
-  200: SiteAnalyticsDeliverability;
+  200: SiteAnalyticsDeliverabilityReport;
 };
 
 export type SiteAnalyticsDeliverabilityResponse = SiteAnalyticsDeliverabilityResponses[keyof SiteAnalyticsDeliverabilityResponses];

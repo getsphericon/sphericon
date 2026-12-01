@@ -41,7 +41,7 @@ type Invoker interface {
 	// Deliverability report: the Complaint and Bounce rates of each Sending domain over the range.
 	//
 	// GET /workspaces/{workspaceId}/analytics/deliverability
-	SiteAnalyticsDeliverability(ctx context.Context, params SiteAnalyticsDeliverabilityParams) (*SiteAnalyticsDeliverability, error)
+	SiteAnalyticsDeliverability(ctx context.Context, params SiteAnalyticsDeliverabilityParams) (*SiteAnalyticsDeliverabilityReport, error)
 	// SiteAnalyticsEvents invokes SiteAnalytics_events operation.
 	//
 	// Events in the range, grouped by action.
@@ -2076,12 +2076,12 @@ func (c *Client) sendSiteAnalyticsClicksByLink(ctx context.Context, params SiteA
 // Deliverability report: the Complaint and Bounce rates of each Sending domain over the range.
 //
 // GET /workspaces/{workspaceId}/analytics/deliverability
-func (c *Client) SiteAnalyticsDeliverability(ctx context.Context, params SiteAnalyticsDeliverabilityParams) (*SiteAnalyticsDeliverability, error) {
+func (c *Client) SiteAnalyticsDeliverability(ctx context.Context, params SiteAnalyticsDeliverabilityParams) (*SiteAnalyticsDeliverabilityReport, error) {
 	res, err := c.sendSiteAnalyticsDeliverability(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendSiteAnalyticsDeliverability(ctx context.Context, params SiteAnalyticsDeliverabilityParams) (res *SiteAnalyticsDeliverability, err error) {
+func (c *Client) sendSiteAnalyticsDeliverability(ctx context.Context, params SiteAnalyticsDeliverabilityParams) (res *SiteAnalyticsDeliverabilityReport, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteAnalytics_deliverability"),
 		semconv.HTTPRequestMethodKey.String("GET"),

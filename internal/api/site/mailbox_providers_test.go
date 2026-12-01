@@ -25,7 +25,7 @@ func providerRow(p siteapi.MailboxProvider, delivered, bounced, clicked siteapi.
 	}
 }
 
-// Postbox's only messages are its Broadcast's (fixtures BroadcastPostboxSent), to two
+// Gotham's only email of the last 7 days is its provider mix (fixtures BroadcastGothamProviderMix), to two
 // Google-hosted addresses, one Yahoo-hosted and one at a domain no delivery Event names. Once the
 // lookup job has run, the Broadcast's report and the Workspace's deliverability over the last 7
 // days read the same rows: the complaint rate only on the Yahoo row, as the providers that report
@@ -35,15 +35,15 @@ func TestSiteBroadcastReportAndDeliverabilitySplitTheSameRowsByMailboxProvider(t
 		"hosted-by-google.test": "aspmx.l.google.com",
 		"hosted-by-yahoo.test":  "mta6.am0.yahoodns.net",
 	})))
-	c := env.SiteActor(t, fixtures.PostboxOwnerPiaEmail)
+	c := env.SiteActor(t, fixtures.GothamOwnerGusEmail)
 
 	env.LookUpMailboxProviders(t)
 	broadcast, err := c.SiteBroadcastsGet(t.Context(), siteapi.SiteBroadcastsGetParams{
-		WorkspaceId: fixtures.PostboxPublicID, ID: siteapi.EntityId(fixtures.BroadcastPostboxSentID),
+		WorkspaceId: fixtures.GothamPublicID, ID: siteapi.EntityId(fixtures.BroadcastGothamProviderMixID),
 	})
 	require.NoError(t, err)
 	deliverability, err := c.SiteAnalyticsDeliverability(t.Context(), siteapi.SiteAnalyticsDeliverabilityParams{
-		WorkspaceId: fixtures.PostboxPublicID, Range: siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
+		WorkspaceId: fixtures.GothamPublicID, Range: siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
 	})
 	require.NoError(t, err)
 

@@ -118,7 +118,7 @@ func decodeSiteAnalyticsClicksByLinkResponse(resp *http.Response) (res *SiteAnal
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeSiteAnalyticsDeliverabilityResponse(resp *http.Response) (res *SiteAnalyticsDeliverability, _ error) {
+func decodeSiteAnalyticsDeliverabilityResponse(resp *http.Response) (res *SiteAnalyticsDeliverabilityReport, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -134,7 +134,7 @@ func decodeSiteAnalyticsDeliverabilityResponse(resp *http.Response) (res *SiteAn
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response SiteAnalyticsDeliverability
+			var response SiteAnalyticsDeliverabilityReport
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err

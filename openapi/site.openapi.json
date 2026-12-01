@@ -2966,7 +2966,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SiteAnalyticsDeliverability"
+                  "$ref": "#/components/schemas/SiteAnalyticsDeliverabilityReport"
                 }
               }
             }
@@ -22444,6 +22444,25 @@
       },
       "SiteAnalyticsDeliverability": {
         "type": "object",
+        "required": ["windowHours", "domains"],
+        "properties": {
+          "windowHours": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Length of the window, in hours"
+          },
+          "domains": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteSendingDomainRates"
+            },
+            "description": "The domains with traffic in the window"
+          }
+        },
+        "description": "The Sending domains' deliverability over a window: one entry per domain that had sends or\ndeliveries in it, archived ones included (ADR 0049), oldest first. Numbers only: the core\nsets no limit on them."
+      },
+      "SiteAnalyticsDeliverabilityReport": {
+        "type": "object",
         "required": ["windowHours", "domains", "mailboxProviders"],
         "properties": {
           "windowHours": {
@@ -22466,7 +22485,7 @@
             "description": "The email messages sent in the window, split by the Mailbox provider of their recipient domain (ADR 0185): one row per provider in the table's order, other last, then the row of the domains not yet looked up"
           }
         },
-        "description": "The Sending domains' deliverability over a window: one entry per domain that had sends or\ndeliveries in it, archived ones included (ADR 0049), oldest first. Numbers only: the core\nsets no limit on them."
+        "description": "The Deliverability report: the Sending domains' rates over the range, and beside them the email\nmessages sent in it split by Mailbox provider (ADR 0185), which the overview does not show"
       },
       "SiteAnalyticsEmail": {
         "type": "object",

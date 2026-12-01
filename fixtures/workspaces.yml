@@ -684,18 +684,3 @@
   postal_postal_code: '62701'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-# Postbox: one sent email Broadcast to Google-hosted, Yahoo-hosted and never looked-up recipient
-# domains, its messages the only ones Postbox has, for the split by Mailbox provider (ADR 0185):
-# the Broadcast's report and the deliverability analytics read the same rows.
-- id: 1852 # fixture: Postbox
-  revision: 1
-  name: Postbox
-  public_id: PostW185
-  collect_key: omck_test_postbox_collect_key
-  postal_country: US
-  postal_line1: 100 Market Street
-  postal_locality: Springfield
-  postal_region: IL
-  postal_postal_code: '62701'
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'

@@ -30,7 +30,7 @@ func overviewDeliverability(t *testing.T, env *testhelper.TestEnv) siteapi.SiteA
 	return ov.Deliverability
 }
 
-func deliverabilityReport(t *testing.T, env *testhelper.TestEnv, email string, rng siteapi.SiteAnalyticsRange) siteapi.SiteAnalyticsDeliverability {
+func deliverabilityReport(t *testing.T, env *testhelper.TestEnv, email string, rng siteapi.SiteAnalyticsRange) siteapi.SiteAnalyticsDeliverabilityReport {
 	t.Helper()
 	res, err := env.SiteActor(t, email).SiteAnalyticsDeliverability(t.Context(), siteapi.SiteAnalyticsDeliverabilityParams{
 		WorkspaceId: fixtures.AcmePublicID,

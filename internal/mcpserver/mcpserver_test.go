@@ -752,17 +752,17 @@ func TestMCPBroadcastReportLabelsTheOpenFigures(t *testing.T) {
 }
 
 // The broadcasts_report tool answers the /api report, its split by Mailbox provider included (ADR
-// 0185): once the lookup job has run, Postbox's Google-hosted messages are on the Gmail row and its
+// 0185): once the lookup job has run, Gotham's Google-hosted messages are on the Gmail row and its
 // Yahoo-hosted one on the Yahoo row, the only one of the two with a complaint rate.
 func TestMCPBroadcastReportSplitsByMailboxProvider(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithMailResolver(testhelper.NewMailExchangers(map[string]string{
 		"hosted-by-google.test": "aspmx.l.google.com",
 		"hosted-by-yahoo.test":  "mta6.am0.yahoodns.net",
 	})))
-	client := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.PostboxID, apitokens.ScopeBroadcastsRead))
+	client := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.GothamID, apitokens.ScopeBroadcastsRead))
 	env.LookUpMailboxProviders(t)
 
-	res := call(t, client, "broadcasts_report", map[string]any{"id": testhelper.ID(fixtures.BroadcastPostboxSentID)})
+	res := call(t, client, "broadcasts_report", map[string]any{"id": testhelper.ID(fixtures.BroadcastGothamProviderMixID)})
 	body := res.Text
 	require.False(t, res.IsError, body)
 	var report externalapi.BroadcastReport

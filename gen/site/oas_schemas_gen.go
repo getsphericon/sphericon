@@ -34736,10 +34736,6 @@ type SiteAnalyticsDeliverability struct {
 	WindowHours int32 `json:"windowHours"`
 	// The domains with traffic in the window.
 	Domains []SiteSendingDomainRates `json:"domains"`
-	// The email messages sent in the window, split by the Mailbox provider of their recipient domain (ADR
-	// 0185): one row per provider in the table's order, other last, then the row of the domains not yet
-	// looked up.
-	MailboxProviders []MailboxProviderFigures `json:"mailboxProviders"`
 }
 
 // GetWindowHours returns the value of WindowHours.
@@ -34752,11 +34748,6 @@ func (s *SiteAnalyticsDeliverability) GetDomains() []SiteSendingDomainRates {
 	return s.Domains
 }
 
-// GetMailboxProviders returns the value of MailboxProviders.
-func (s *SiteAnalyticsDeliverability) GetMailboxProviders() []MailboxProviderFigures {
-	return s.MailboxProviders
-}
-
 // SetWindowHours sets the value of WindowHours.
 func (s *SiteAnalyticsDeliverability) SetWindowHours(val int32) {
 	s.WindowHours = val
@@ -34767,8 +34758,47 @@ func (s *SiteAnalyticsDeliverability) SetDomains(val []SiteSendingDomainRates) {
 	s.Domains = val
 }
 
+// The Deliverability report: the Sending domains' rates over the range, and beside them the email
+// messages sent in it split by Mailbox provider (ADR 0185), which the overview does not show.
+// Ref: #/components/schemas/SiteAnalyticsDeliverabilityReport
+type SiteAnalyticsDeliverabilityReport struct {
+	// Length of the window, in hours.
+	WindowHours int32 `json:"windowHours"`
+	// The domains with traffic in the window.
+	Domains []SiteSendingDomainRates `json:"domains"`
+	// The email messages sent in the window, split by the Mailbox provider of their recipient domain (ADR
+	// 0185): one row per provider in the table's order, other last, then the row of the domains not yet
+	// looked up.
+	MailboxProviders []MailboxProviderFigures `json:"mailboxProviders"`
+}
+
+// GetWindowHours returns the value of WindowHours.
+func (s *SiteAnalyticsDeliverabilityReport) GetWindowHours() int32 {
+	return s.WindowHours
+}
+
+// GetDomains returns the value of Domains.
+func (s *SiteAnalyticsDeliverabilityReport) GetDomains() []SiteSendingDomainRates {
+	return s.Domains
+}
+
+// GetMailboxProviders returns the value of MailboxProviders.
+func (s *SiteAnalyticsDeliverabilityReport) GetMailboxProviders() []MailboxProviderFigures {
+	return s.MailboxProviders
+}
+
+// SetWindowHours sets the value of WindowHours.
+func (s *SiteAnalyticsDeliverabilityReport) SetWindowHours(val int32) {
+	s.WindowHours = val
+}
+
+// SetDomains sets the value of Domains.
+func (s *SiteAnalyticsDeliverabilityReport) SetDomains(val []SiteSendingDomainRates) {
+	s.Domains = val
+}
+
 // SetMailboxProviders sets the value of MailboxProviders.
-func (s *SiteAnalyticsDeliverability) SetMailboxProviders(val []MailboxProviderFigures) {
+func (s *SiteAnalyticsDeliverabilityReport) SetMailboxProviders(val []MailboxProviderFigures) {
 	s.MailboxProviders = val
 }
 

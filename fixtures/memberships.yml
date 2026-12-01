@@ -401,10 +401,3 @@
   role: owner
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-- id: 1852 # fixture: PostboxPiaMembership
-  source: creator
-  user_id: 1852
-  workspace_id: 1852
-  role: owner
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'

@@ -19,7 +19,7 @@ type Handler interface {
 	// Deliverability report: the Complaint and Bounce rates of each Sending domain over the range.
 	//
 	// GET /workspaces/{workspaceId}/analytics/deliverability
-	SiteAnalyticsDeliverability(ctx context.Context, params SiteAnalyticsDeliverabilityParams) (*SiteAnalyticsDeliverability, error)
+	SiteAnalyticsDeliverability(ctx context.Context, params SiteAnalyticsDeliverabilityParams) (*SiteAnalyticsDeliverabilityReport, error)
 	// SiteAnalyticsEvents implements SiteAnalytics_events operation.
 	//
 	// Events in the range, grouped by action.

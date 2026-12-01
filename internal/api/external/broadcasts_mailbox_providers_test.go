@@ -12,7 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// Postbox's Broadcast (fixtures BroadcastPostboxSent) went to two Google-hosted addresses, one
+// Gotham's provider mix (fixtures BroadcastGothamProviderMix) went to two Google-hosted addresses, one
 // Yahoo-hosted and one at a domain no delivery Event names, so no job ever looks it up.
 func postboxExchangers() *testhelper.MailExchangers {
 	return testhelper.NewMailExchangers(map[string]string{
@@ -45,7 +45,7 @@ func emptyRow(p externalapi.MailboxProvider, complaintRate externalapi.NilRateTr
 
 func postboxReport(t *testing.T, c *externalapi.Client) *externalapi.BroadcastReport {
 	t.Helper()
-	r, err := c.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{ID: entityIDString(fixtures.BroadcastPostboxSentID)})
+	r, err := c.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{ID: entityIDString(fixtures.BroadcastGothamProviderMixID)})
 	require.NoError(t, err)
 	return r
 }
@@ -57,7 +57,7 @@ func postboxReport(t *testing.T, c *externalapi.Client) *externalapi.BroadcastRe
 // up to the report's own counts.
 func TestExternalBroadcastReportSplitsByMailboxProvider(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithMailResolver(postboxExchangers()))
-	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.PostboxID, apitokens.ScopeBroadcastsRead))
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GothamID, apitokens.ScopeBroadcastsRead))
 
 	before := postboxReport(t, c)
 	env.LookUpMailboxProviders(t)

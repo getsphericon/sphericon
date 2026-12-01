@@ -3314,6 +3314,15 @@ export const zSiteSendingDomainRates = z.object({
  */
 export const zSiteAnalyticsDeliverability = z.object({
   windowHours: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  domains: z.array(zSiteSendingDomainRates)
+});
+
+/**
+ * The Deliverability report: the Sending domains' rates over the range, and beside them the email
+ * messages sent in it split by Mailbox provider (ADR 0185), which the overview does not show
+ */
+export const zSiteAnalyticsDeliverabilityReport = z.object({
+  windowHours: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   domains: z.array(zSiteSendingDomainRates),
   mailboxProviders: z.array(zMailboxProviderFigures)
 });
@@ -8507,7 +8516,7 @@ export const zSiteAnalyticsDeliverabilityQuery = z.object({
 /**
  * The request has succeeded.
  */
-export const zSiteAnalyticsDeliverabilityResponse = zSiteAnalyticsDeliverability;
+export const zSiteAnalyticsDeliverabilityResponse = zSiteAnalyticsDeliverabilityReport;
 
 export const zSiteAnalyticsEventsPath = z.object({
   workspaceId: zWorkspaceId

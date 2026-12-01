@@ -21,10 +21,14 @@ function RateCell({ rate }: { rate: RateTriple }) {
 
 // MailboxProviderTable is the email messages split by the Mailbox provider of their recipient
 // domain (ADR 0185): one row per provider, then the domains not yet looked up. The complaint rate
-// shows only where the provider reports complaints; elsewhere it is a dash, never 0.
+// shows only where the provider reports complaints; elsewhere it is a dash, never 0. With no
+// message sent there is nothing to split, and no table: a row of zeros per provider says nothing.
 export function MailboxProviderTable({ rows }: { rows: MailboxProviderFigures[] }) {
   const { t } = useTranslation()
   const { formatRate } = useFormat()
+  if (rows.every((row) => row.delivered.denominator === 0)) {
+    return null
+  }
   return (
     <Stack gap="xs">
       <Title order={3}>{t(($) => $.mailboxProviders.title)}</Title>
