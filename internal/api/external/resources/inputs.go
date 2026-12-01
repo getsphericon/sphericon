@@ -418,12 +418,7 @@ func buttonsPatch(c Inputs, list []externalapi.TelegramButtonInput) patch.Field[
 }
 
 func timestampPtrIn(o externalapi.OptNilTimestamp) *time.Time {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	t := time.Time(v)
-	return &t
+	return convert.PtrVia(o, timeIn)
 }
 
 // automationPathPtrIn is the root path a write replaces the steps with: omitted (nil) keeps the
@@ -835,12 +830,7 @@ func nilObjectPatch(o externalapi.OptNilJsonObject) patch.Field[map[string]any] 
 }
 
 func intPtr[T ~int32](o interface{ Get() (T, bool) }) *int {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	n := int(v)
-	return &n
+	return convert.PtrVia(o, func(v T) int { return int(v) })
 }
 
 // errUnknownChannel: content whose channel the contract does not know, which the decoder never

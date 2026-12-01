@@ -262,7 +262,7 @@ func (c *ConverterImpl) AuditTargetToResource(source auditlog.View) external.Aud
 func (c *ConverterImpl) AuthorClientToResource(source ent.Author) external.AuthorClient {
 	var externalapiAuthorClient external.AuthorClient
 	externalapiAuthorClient.Name = source.ClientName
-	externalapiAuthorClient.Host = nilNonEmpty(source.ClientHost)
+	externalapiAuthorClient.Host = omitEmpty(source.ClientHost)
 	return externalapiAuthorClient
 }
 func (c *ConverterImpl) AuthorKindToResource(source authorkind.Kind) external.AuthorKind {
