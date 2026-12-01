@@ -9,7 +9,7 @@ import { EventActionBadge } from '../../components/EventActionName.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { PostalAddressNotice } from '../../components/PostalAddressNotice.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
-import { ButtonLink } from '../../components/RouterLink.tsx'
+import { EditLink } from '../../components/ResourceLinks.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import {
   siteAutomationsGetOptions,
@@ -179,13 +179,9 @@ function AutomationDetail() {
                   })
                 }
               />
-              <ButtonLink
-                variant="default"
-                to={automationsEditRoute.to}
-                params={{ workspaceId, automationId }}
-              >
-                {t(($) => $.actions.edit)}
-              </ButtonLink>
+              <EditLink
+                target={{ to: automationsEditRoute.to, params: { workspaceId, automationId } }}
+              />
             </>
           )}
         </Group>

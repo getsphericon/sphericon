@@ -1,5 +1,6 @@
-import { Menu, Group, Stack, Text, Title } from '@mantine/core'
+import { Group, Stack, Text, Title } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
+import { IconDownload } from '@tabler/icons-react'
 import { useQuery, useSuspenseInfiniteQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { DataTable } from 'mantine-datatable'
@@ -11,9 +12,9 @@ import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { LoadMore } from '../../components/LoadMore.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RemoteAvatar } from '../../components/RemoteAvatar.tsx'
-import { ButtonLink } from '../../components/RouterLink.tsx'
+import { EditLink } from '../../components/ResourceLinks.tsx'
 import { PageSkeleton, TableSkeleton } from '../../components/Skeletons.tsx'
-import { TableActions } from '../../components/TableActions.tsx'
+import { TableRefresh, TableToolbarAction } from '../../components/TableRefresh.tsx'
 import {
   siteSegmentContactsListInfiniteOptions,
   siteSegmentContactsListQueryKey,
@@ -65,24 +66,23 @@ function SegmentDetail() {
         <Title order={1}>{segmentQuery.data.name}</Title>
         <Group gap="xs">
           {segmentQuery.data.archivedAt ? null : (
-            <ButtonLink
-              variant="default"
-              to={segmentsEditRoute.to}
-              params={{ workspaceId, segmentId }}
-            >
-              {t(($) => $.actions.edit)}
-            </ButtonLink>
+            <EditLink target={{ to: segmentsEditRoute.to, params: { workspaceId, segmentId } }} />
           )}
         </Group>
       </Group>
 
       <Group justify="space-between">
         <Text fw={600}>{t(($) => $.segments.matchingContacts)}</Text>
-        <TableActions queryKey={contactsOptions(workspaceId, segmentId).queryKey}>
+        <Group gap="xs">
           {can(workspace, 'contacts:export') && (
-            <Menu.Item onClick={openExport}>{t(($) => $.contactCsvExport.action)}</Menu.Item>
+            <TableToolbarAction
+              label={t(($) => $.contactCsvExport.action)}
+              icon={<IconDownload size={16} />}
+              onClick={openExport}
+            />
           )}
-        </TableActions>
+          <TableRefresh queryKey={contactsOptions(workspaceId, segmentId).queryKey} />
+        </Group>
       </Group>
       <QueryBoundary fallback={<TableSkeleton />} errorTitle={t(($) => $.alerts.loadErrorTitle)}>
         <SegmentContacts workspaceId={workspaceId} segmentId={segmentId} />

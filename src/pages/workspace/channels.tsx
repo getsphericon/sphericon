@@ -14,7 +14,7 @@ import { DetailsBadge } from '../../components/DetailsBadge.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
-import { TableActions } from '../../components/TableActions.tsx'
+import { TableRefresh } from '../../components/TableRefresh.tsx'
 import { siteIntegrationsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { zIntegrationChannel } from '../../generated/site/zod.gen.ts'
 import { Route } from '../../routes/workspaces/$workspaceId/settings/channels/index.tsx'
@@ -48,7 +48,7 @@ function ChannelSettings({ workspaceId }: { workspaceId: string }) {
     <SettingsFrame workspaceId={workspaceId} title={t(($) => $.nav.channels)}>
       {(workspace) => (
         <Stack>
-          <TableActions
+          <TableRefresh
             queryKey={siteIntegrationsListOptions({ path: { workspaceId } }).queryKey}
           />
           <Table striped withTableBorder verticalSpacing="sm" aria-label={t(($) => $.nav.channels)}>

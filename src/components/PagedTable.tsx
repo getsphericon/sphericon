@@ -15,8 +15,8 @@ import { CenteredEmptyState } from './CenteredEmptyState.tsx'
 import { PageHeader } from './PageHeader.tsx'
 import { RelativeTime } from './RelativeTime.tsx'
 import { TableSkeleton } from './Skeletons.tsx'
-import { TableActions } from './TableActions.tsx'
 import { RouteFilterReset } from './TableFilters.tsx'
+import { TableRefresh } from './TableRefresh.tsx'
 
 interface Page {
   items: object[]
@@ -66,6 +66,8 @@ interface Sort {
 
 interface PageHeaderSlots {
   add?: ReactNode
+  // The actions on the table besides Refresh (an export of its rows), each a TableToolbarAction
+  // in its toolbar.
   tableActions?: ReactNode
   draft?: string
   onClearDraft?: () => void
@@ -167,8 +169,9 @@ export function PagedTable<TPage extends Page, TError extends ApiErrorLike, TKey
 }
 
 // The rows above the table. A full-page list puts its page header first, the collection's name as
-// the title and the add control beside it, then its toolbar beside the Actions menu. Embedded lists
-// name the collection where the toolbar goes.
+// the title and the add control at its right, then its toolbar: view, search and filters at the
+// left, the table's actions as icons at the right (filter reset, `tableActions`, Refresh). Embedded
+// lists name the collection where the toolbar goes.
 function PagedTableHeader({
   collection,
   pageHeader,
@@ -205,7 +208,8 @@ function PagedTableHeader({
             ) : null}
           </VisuallyHidden>
           <RouteFilterReset draft={pageHeader?.draft} onClearDraft={pageHeader?.onClearDraft} />
-          <TableActions queryKey={queryKey}>{pageHeader?.tableActions}</TableActions>
+          {pageHeader?.tableActions}
+          <TableRefresh queryKey={queryKey} />
         </Group>
       </Group>
     </>

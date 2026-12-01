@@ -20,12 +20,17 @@ import {
 import { useForm } from '@mantine/form'
 import { useDisclosure } from '@mantine/hooks'
 import {
+  IconAdjustments,
   IconBrandAws,
   IconBrandTelegram,
+  IconInbox,
+  IconKey,
   IconMailOpened,
   IconMessage,
   IconPlugConnected,
   IconServer,
+  IconStar,
+  IconTrash,
 } from '@tabler/icons-react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { DataTable } from 'mantine-datatable'
@@ -38,7 +43,7 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
-import { TableActions } from '../../components/TableActions.tsx'
+import { TableRefresh } from '../../components/TableRefresh.tsx'
 import {
   siteIntegrationsCreateMutation,
   siteIntegrationsDeleteMutation,
@@ -289,7 +294,10 @@ function IntegrationsList({
                           />
                         ) : null}
                         {canManage && !record.isDefault ? (
-                          <Menu.Item onClick={() => onMakeDefault(record)}>
+                          <Menu.Item
+                            leftSection={<IconStar size={16} />}
+                            onClick={() => onMakeDefault(record)}
+                          >
                             {t(($) => $.settings.integrations.makeDefault)}
                           </Menu.Item>
                         ) : null}
@@ -297,19 +305,30 @@ function IntegrationsList({
                           <>
                             {hasCredentials(record) ? (
                               <MenuItemLink
+                                leftSection={<IconKey size={16} />}
                                 to={credentialsRoute.to}
                                 params={{ workspaceId, integrationId: record.id }}
                               >
                                 {t(($) => $.settings.integrations.credentials.open)}
                               </MenuItemLink>
                             ) : null}
-                            <Menu.Item onClick={() => onEditLimits(record)}>
+                            <Menu.Item
+                              leftSection={<IconAdjustments size={16} />}
+                              onClick={() => onEditLimits(record)}
+                            >
                               {t(($) => $.settings.integrations.providerLimit.edit)}
                             </Menu.Item>
-                            <Menu.Item onClick={() => onInbound(record)}>
+                            <Menu.Item
+                              leftSection={<IconInbox size={16} />}
+                              onClick={() => onInbound(record)}
+                            >
                               {t(($) => $.settings.integrations.inbound.open)}
                             </Menu.Item>
-                            <Menu.Item color="red" onClick={() => onDelete(record)}>
+                            <Menu.Item
+                              leftSection={<IconTrash size={16} />}
+                              color="red"
+                              onClick={() => onDelete(record)}
+                            >
                               {t(($) => $.actions.delete)}
                             </Menu.Item>
                           </>
@@ -471,7 +490,7 @@ export function IntegrationsSection({ workspace, channelFilter }: IntegrationsSe
       <ProviderInstructions channel={channelFilter} />
 
       <Stack>
-        <TableActions queryKey={integrationsOptions(workspaceId).queryKey} />
+        <TableRefresh queryKey={integrationsOptions(workspaceId).queryKey} />
         <QueryBoundary
           fallback={<TableSkeleton />}
           errorTitle={t(($) => $.settings.integrations.loadError)}

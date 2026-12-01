@@ -8,7 +8,7 @@ import { LinkClickTable } from '../../components/LinkClickTable.tsx'
 import { MachineOpensLine } from '../../components/openFigure/MachineOpensLine.tsx'
 import { OutcomeLines } from '../../components/OutcomeCounts.tsx'
 import { StatCard } from '../../components/StatCard.tsx'
-import { TableActions } from '../../components/TableActions.tsx'
+import { TableRefresh } from '../../components/TableRefresh.tsx'
 import { siteAutomationReportsGetOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   AutomationReport,
@@ -387,7 +387,7 @@ export function AutomationReport({
                 label: t(($) => $.automations.results.periods[p]),
               }))}
             />
-            <TableActions queryKey={reportOptions.queryKey} />
+            <TableRefresh queryKey={reportOptions.queryKey} />
           </Group>
         </Group>
         {reportQuery.isError && (

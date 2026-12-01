@@ -6,7 +6,7 @@ import * as z from 'zod'
 
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
-import { TableActions } from '../../../components/TableActions.tsx'
+import { TableRefresh } from '../../../components/TableRefresh.tsx'
 import {
   siteWorkspacesGetControlGroupOptions,
   siteWorkspacesGetControlGroupReportOptions,
@@ -310,7 +310,7 @@ function ControlGroup({ workspace }: { workspace: SiteWorkspaceResource }) {
               })}
         </Text>
       )}
-      <TableActions queryKey={siteWorkspacesGetControlGroupReportOptions({ path }).queryKey} />
+      <TableRefresh queryKey={siteWorkspacesGetControlGroupReportOptions({ path }).queryKey} />
       {report.periods.length === 0 ? (
         <Text size="sm" c="dimmed">
           {t(($) => $.settings.controlGroup.noPeriods)}

@@ -43,7 +43,6 @@ export default interface Resources {
       "continue": "Continue",
       "delete": "Delete",
       "edit": "Edit",
-      "menu": "Actions",
       "more": "More actions",
       "retry": "Try again",
       "save": "Save",
@@ -691,6 +690,7 @@ export default interface Resources {
       "websiteUrlLabel": "Website"
     },
     "broadcasts": {
+      "actions": "Broadcast actions",
       "addBroadcast": "Add broadcast",
       "audience": {
         "all": "Audience: all contacts",
@@ -821,6 +821,7 @@ export default interface Resources {
       "useTemplateNone": "— none —"
     },
     "capturedMessages": {
+      "actions": "Message actions",
       "capturedAt": "Captured at",
       "deleteAll": "Delete all",
       "deleteAllDescription": "Every captured message of this workspace is removed. This cannot be undone.",

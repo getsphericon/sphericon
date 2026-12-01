@@ -11,7 +11,7 @@ import { ApiErrorAlert } from '../components/ApiErrorAlert.tsx'
 import { CenteredEmptyState } from '../components/CenteredEmptyState.tsx'
 import { FilterTextInput, FilterSelect } from '../components/FilterInputs.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
-import { TableActions } from '../components/TableActions.tsx'
+import { TableRefresh } from '../components/TableRefresh.tsx'
 import { staffWorkspacesListOptions } from '../generated/staffee/@tanstack/react-query.gen.ts'
 import type { StaffWorkspaceReview } from '../generated/staffee/types.gen.ts'
 import { zStaffWorkspaceReview } from '../generated/staffee/zod.gen.ts'
@@ -76,7 +76,7 @@ export function ConsoleWorkspacesPage() {
           }}
           w={{ base: '100%', sm: 220 }}
         />
-        <TableActions queryKey={listOptions.queryKey} />
+        <TableRefresh queryKey={listOptions.queryKey} />
       </Group>
       {workspacesQuery.isError ? (
         <ApiErrorAlert

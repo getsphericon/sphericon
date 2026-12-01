@@ -242,8 +242,7 @@ test('sends the applied filter to the list and to the export', async () => {
     .element(screen.getByRole('combobox', { name: 'Target type' }))
     .toHaveValue('integration')
 
-  await screen.getByRole('button', { name: 'Actions', exact: true }).click()
-  await screen.getByRole('menuitem', { name: 'Export CSV' }).click()
+  await screen.getByRole('button', { name: 'Export CSV' }).click()
   await expect.poll(() => exported).toContain('targetType=integration')
   expect(exported).toContain(`targetId=${testId(5)}`)
 })
@@ -448,9 +447,7 @@ test.each([402, 403])('renders nothing when the API answers %i', async (status) 
   )
 
   await expect.element(screen.getByRole('combobox', { name: 'Action' })).not.toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('button', { name: 'Actions', exact: true }))
-    .not.toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Refresh' })).not.toBeInTheDocument()
 })
 
 test('exports the log as CSV through the generated client', async () => {
@@ -472,8 +469,7 @@ test('exports the log as CSV through the generated client', async () => {
     />,
   )
 
-  await screen.getByRole('button', { name: 'Actions', exact: true }).click()
-  await screen.getByRole('menuitem', { name: 'Export CSV' }).click()
+  await screen.getByRole('button', { name: 'Export CSV' }).click()
   await expect
     .poll(() => exportRequests)
     .toEqual([`GET /site/workspaces/${WORKSPACE_ID}/audit-entries/export`])

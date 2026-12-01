@@ -6,6 +6,7 @@ import { siteContactsUpdate } from '../../generated/site/sdk.gen.ts'
 import { defineResource } from '../../resources/defineResource.tsx'
 import { withRevision } from '../../resources/resourceEditor.ts'
 import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/edit.tsx'
+import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { ContactForm } from './ContactForm.tsx'
 import { contactSchema } from './contactSchema.ts'
 
@@ -29,6 +30,10 @@ const contactResource = defineResource({
   editTarget: (created, { workspaceId }) => ({
     to: contactsEditRoute.to,
     params: { workspaceId, contactId: created.id },
+  }),
+  viewTarget: ({ workspaceId, id }) => ({
+    to: contactsDetailRoute.to,
+    params: { workspaceId, contactId: id },
   }),
 })
 

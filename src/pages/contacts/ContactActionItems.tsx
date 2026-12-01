@@ -1,4 +1,5 @@
 import { Menu } from '@mantine/core'
+import { IconDownload, IconTrash } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
 import type { ContactActions } from './useContactActions.ts'
@@ -20,13 +21,21 @@ export function ContactActionItems({
   return (
     <>
       {actions.canExport && (
-        <Menu.Item disabled={actions.exporting} onClick={() => actions.exportData(contactId)}>
+        <Menu.Item
+          leftSection={<IconDownload size={16} />}
+          disabled={actions.exporting}
+          onClick={() => actions.exportData(contactId)}
+        >
           {t(($) => $.contacts.export)}
         </Menu.Item>
       )}
       {actions.canErase && (afterOthers || actions.canExport) && <Menu.Divider />}
       {actions.canErase && (
-        <Menu.Item color="red" onClick={() => actions.erase(contactId, name)}>
+        <Menu.Item
+          color="red"
+          leftSection={<IconTrash size={16} />}
+          onClick={() => actions.erase(contactId, name)}
+        >
           {t(($) => $.contacts.erase)}
         </Menu.Item>
       )}

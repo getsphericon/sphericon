@@ -14,6 +14,7 @@ import {
 } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { modals } from '@mantine/modals'
+import { IconKey, IconPower, IconSend, IconTrash } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { DataTable } from 'mantine-datatable'
@@ -27,7 +28,7 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
-import { TableActions } from '../../components/TableActions.tsx'
+import { TableRefresh } from '../../components/TableRefresh.tsx'
 import {
   siteWebhooksCreateMutation,
   siteWebhooksDeleteMutation,
@@ -304,18 +305,25 @@ function WebhooksTable({
                     targetId={record.id}
                   />
                 ) : null}
-                <Menu.Item onClick={() => onTest(record.id)}>
+                <Menu.Item leftSection={<IconSend size={16} />} onClick={() => onTest(record.id)}>
                   {t(($) => $.settings.webhooks.sendTest)}
                 </Menu.Item>
-                <Menu.Item onClick={() => onRegenerate(record.id)}>
+                <Menu.Item
+                  leftSection={<IconKey size={16} />}
+                  onClick={() => onRegenerate(record.id)}
+                >
                   {t(($) => $.settings.webhooks.regenerate)}
                 </Menu.Item>
-                <Menu.Item onClick={() => onToggle(record)}>
+                <Menu.Item leftSection={<IconPower size={16} />} onClick={() => onToggle(record)}>
                   {record.enabled
                     ? t(($) => $.settings.webhooks.disable)
                     : t(($) => $.settings.webhooks.enable)}
                 </Menu.Item>
-                <Menu.Item color="red" onClick={() => onDelete(record)}>
+                <Menu.Item
+                  leftSection={<IconTrash size={16} />}
+                  color="red"
+                  onClick={() => onDelete(record)}
+                >
                   {t(($) => $.settings.webhooks.delete)}
                 </Menu.Item>
               </RowActionsMenu>
@@ -401,7 +409,7 @@ export function WebhooksSection({
 
   return (
     <Stack>
-      <TableActions queryKey={siteWebhooksListOptions({ path: { workspaceId } }).queryKey} />
+      <TableRefresh queryKey={siteWebhooksListOptions({ path: { workspaceId } }).queryKey} />
       <QueryBoundary
         fallback={<TableSkeleton />}
         errorTitle={t(($) => $.settings.webhooks.loadError)}

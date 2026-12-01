@@ -1,4 +1,4 @@
-import { Anchor, createTheme, EmptyState } from '@mantine/core'
+import { Anchor, createTheme, defaultVariantColorsResolver, EmptyState } from '@mantine/core'
 import { IconInbox } from '@tabler/icons-react'
 
 // The app's Mantine theme. It starts as Mantine's defaults and grows one decision at a time:
@@ -7,6 +7,18 @@ import { IconInbox } from '@tabler/icons-react'
 export const theme = createTheme({
   cursorType: 'pointer',
   respectReducedMotion: true,
+  // `quiet`: a control that should not take the eye (a page header's Add, Edit and Actions). No
+  // fill, the text color and the light border of an input, with the default hover; each value is
+  // the color scheme's own, so it reads the same in light and dark.
+  variantColorResolver: (input) =>
+    input.variant === 'quiet'
+      ? {
+          background: 'transparent',
+          hover: 'var(--mantine-color-default-hover)',
+          color: 'var(--mantine-color-text)',
+          border: '1px solid var(--mantine-color-default-border)',
+        }
+      : defaultVariantColorsResolver(input),
   headings: {
     // Scale between 20rem and 70rem viewports, up to Mantine's desktop sizes.
     sizes: {

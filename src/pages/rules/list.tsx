@@ -1,4 +1,5 @@
 import { Badge, Group, Menu, Stack } from '@mantine/core'
+import { IconEye, IconPencil, IconPlayerPause, IconTrash, IconUpload } from '@tabler/icons-react'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
@@ -134,6 +135,7 @@ export function RulesListPage() {
               <Group justify="flex-end">
                 <RowActionsMenu>
                   <MenuItemLink
+                    leftSection={<IconEye size={16} />}
                     to={rulesDetailRoute.to}
                     params={{ workspaceId, ruleId: record.id }}
                   >
@@ -141,12 +143,14 @@ export function RulesListPage() {
                   </MenuItemLink>
                   {record.status === 'active' ? (
                     <Menu.Item
+                      leftSection={<IconPlayerPause size={16} />}
                       onClick={() => deactivate.mutate({ path: { workspaceId, id: record.id } })}
                     >
                       {t(($) => $.rules.deactivate)}
                     </Menu.Item>
                   ) : (
                     <Menu.Item
+                      leftSection={<IconUpload size={16} />}
                       onClick={() =>
                         publishReview.review({
                           ruleId: record.id,
@@ -161,10 +165,18 @@ export function RulesListPage() {
                       {t(($) => $.rules.publish)}
                     </Menu.Item>
                   )}
-                  <MenuItemLink to={rulesEditRoute.to} params={{ workspaceId, ruleId: record.id }}>
+                  <MenuItemLink
+                    leftSection={<IconPencil size={16} />}
+                    to={rulesEditRoute.to}
+                    params={{ workspaceId, ruleId: record.id }}
+                  >
                     {t(($) => $.actions.edit)}
                   </MenuItemLink>
-                  <Menu.Item color="red" onClick={() => deleteRule(record.id)}>
+                  <Menu.Item
+                    leftSection={<IconTrash size={16} />}
+                    color="red"
+                    onClick={() => deleteRule(record.id)}
+                  >
                     {t(($) => $.actions.delete)}
                   </Menu.Item>
                 </RowActionsMenu>

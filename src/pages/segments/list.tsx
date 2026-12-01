@@ -1,4 +1,5 @@
 import { Group, Menu, Stack } from '@mantine/core'
+import { IconArchive, IconArchiveOff, IconEye, IconPencil } from '@tabler/icons-react'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
@@ -117,6 +118,7 @@ export function SegmentsListPage() {
               <Group justify="flex-end">
                 <RowActionsMenu>
                   <MenuItemLink
+                    leftSection={<IconEye size={16} />}
                     to={segmentsDetailRoute.to}
                     params={{ workspaceId, segmentId: record.id }}
                   >
@@ -124,6 +126,7 @@ export function SegmentsListPage() {
                   </MenuItemLink>
                   {record.archivedAt ? (
                     <Menu.Item
+                      leftSection={<IconArchiveOff size={16} />}
                       onClick={() =>
                         restoreSegment.mutate({ path: { workspaceId, id: record.id } })
                       }
@@ -133,12 +136,14 @@ export function SegmentsListPage() {
                   ) : (
                     <>
                       <MenuItemLink
+                        leftSection={<IconPencil size={16} />}
                         to={segmentsEditRoute.to}
                         params={{ workspaceId, segmentId: record.id }}
                       >
                         {t(($) => $.actions.edit)}
                       </MenuItemLink>
                       <Menu.Item
+                        leftSection={<IconArchive size={16} />}
                         onClick={() =>
                           archiveSegment.mutate({ path: { workspaceId, id: record.id } })
                         }

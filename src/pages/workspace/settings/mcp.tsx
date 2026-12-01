@@ -19,7 +19,7 @@ import { useTranslation } from 'react-i18next'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { ScopesBadge } from '../../../components/ScopesBadge.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
-import { TableActions } from '../../../components/TableActions.tsx'
+import { TableRefresh } from '../../../components/TableRefresh.tsx'
 import {
   siteConnectionsDeleteMutation,
   siteConnectionsListOptions,
@@ -96,7 +96,7 @@ function ConnectionsSection({ workspace }: { workspace: SiteWorkspaceResource })
           : t(($) => $.settings.connections.description)}
       </Text>
       <Stack>
-        <TableActions
+        <TableRefresh
           queryKey={siteConnectionsListOptions({ path: { workspaceId: workspace.id } }).queryKey}
         />
         <QueryBoundary

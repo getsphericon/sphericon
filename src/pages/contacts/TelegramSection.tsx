@@ -3,7 +3,7 @@ import { useClipboard } from '@mantine/hooks'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { TableActions } from '../../components/TableActions.tsx'
+import { TableRefresh } from '../../components/TableRefresh.tsx'
 import {
   siteIntegrationsListOptions,
   siteTelegramIssueStartLinkMutation,
@@ -73,7 +73,7 @@ export function TelegramSection({ workspaceId, contactId }: Props) {
           </Menu>
         ) : null}
       </Group>
-      <TableActions
+      <TableRefresh
         queryKey={siteTelegramListBindingsOptions({ path: { workspaceId, contactId } }).queryKey}
       />
 

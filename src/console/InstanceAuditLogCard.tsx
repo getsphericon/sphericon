@@ -6,7 +6,7 @@ import { AuditActionName } from '../components/AuditActionName.tsx'
 import { LoadMore } from '../components/LoadMore.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../components/Skeletons.tsx'
-import { TableActions } from '../components/TableActions.tsx'
+import { TableRefresh } from '../components/TableRefresh.tsx'
 import {
   staffInstanceListAuditEntriesInfiniteOptions,
   staffInstanceListAuditEntriesQueryKey,
@@ -64,7 +64,7 @@ function AuditRows() {
   })
   const items = query.data.pages.flatMap((page) => page.items)
 
-  const actions = <TableActions queryKey={listOptions.queryKey} />
+  const actions = <TableRefresh queryKey={listOptions.queryKey} />
   if (items.length === 0) {
     return (
       <>

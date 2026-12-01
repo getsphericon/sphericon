@@ -11,6 +11,7 @@ import {
   TextInput,
 } from '@mantine/core'
 import { useForm } from '@mantine/form'
+import { IconBan } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { DataTable } from 'mantine-datatable'
 import { useState } from 'react'
@@ -20,7 +21,7 @@ import { CopyTextButton } from '../../components/CopyTextButton.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
-import { TableActions } from '../../components/TableActions.tsx'
+import { TableRefresh } from '../../components/TableRefresh.tsx'
 import {
   siteInvitationsCreateMutation,
   siteInvitationsDeleteMutation,
@@ -119,7 +120,7 @@ export function InvitationsSection({ workspace }: { workspace: SiteWorkspaceReso
 
   return (
     <Stack>
-      <TableActions queryKey={siteInvitationsListOptions({ path: { workspaceId } }).queryKey} />
+      <TableRefresh queryKey={siteInvitationsListOptions({ path: { workspaceId } }).queryKey} />
       <QueryBoundary
         fallback={<TableSkeleton />}
         errorTitle={t(($) => $.settings.members.loadError)}
@@ -169,7 +170,11 @@ function InvitationsTable({
             canManage ? (
               <Group justify="flex-end">
                 <RowActionsMenu>
-                  <Menu.Item color="red" onClick={() => onRevoke(record.id)}>
+                  <Menu.Item
+                    leftSection={<IconBan size={16} />}
+                    color="red"
+                    onClick={() => onRevoke(record.id)}
+                  >
                     {t(($) => $.settings.members.revoke)}
                   </Menu.Item>
                 </RowActionsMenu>

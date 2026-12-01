@@ -25,10 +25,10 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { RemoteAvatar } from '../../components/RemoteAvatar.tsx'
 import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
-import { ButtonLink } from '../../components/RouterLink.tsx'
+import { EditLink } from '../../components/ResourceLinks.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
-import { TableActions } from '../../components/TableActions.tsx'
 import { RouteFilterReset } from '../../components/TableFilters.tsx'
+import { TableRefresh } from '../../components/TableRefresh.tsx'
 import {
   siteContactsGetOptions,
   siteEventsListOptions,
@@ -137,9 +137,7 @@ function ContactActions({ workspaceId, contactId, name }: ContactParams & { name
 
   return (
     <Group gap="xs">
-      <ButtonLink variant="default" to={contactsEditRoute.to} params={{ workspaceId, contactId }}>
-        {t(($) => $.actions.edit)}
-      </ButtonLink>
+      <EditLink target={{ to: contactsEditRoute.to, params: { workspaceId, contactId } }} />
       {(actions.canExport || actions.canErase) && (
         <ResourceActionsMenu label={t(($) => $.contacts.actions)}>
           <ContactActionItems actions={actions} contactId={contactId} name={name} />
@@ -198,7 +196,7 @@ function ContactEvents({ workspaceId, contactId }: { workspaceId: string; contac
               }
             />
             <RouteFilterReset />
-            <TableActions queryKey={listOptions.queryKey} />
+            <TableRefresh queryKey={listOptions.queryKey} />
           </Group>
         </Group>
 

@@ -7,7 +7,6 @@ import {
   Button,
   Code,
   Group,
-  Menu,
   SimpleGrid,
   Stack,
   Table,
@@ -16,7 +15,7 @@ import {
 import { DatePickerInput } from '@mantine/dates'
 import type { DatesRangeValue } from '@mantine/dates'
 import { useDisclosure } from '@mantine/hooks'
-import { IconChevronDown, IconChevronRight, IconDownload } from '@tabler/icons-react'
+import { IconChevronDown, IconChevronRight, IconDownload, IconHistory } from '@tabler/icons-react'
 import {
   hashKey,
   useMutation,
@@ -39,8 +38,8 @@ import { LoadMore } from '../../components/LoadMore.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
-import { TableActions } from '../../components/TableActions.tsx'
 import { ActiveTableFilters, ResetFiltersButton } from '../../components/TableFilters.tsx'
+import { TableRefresh, TableToolbarAction } from '../../components/TableRefresh.tsx'
 import {
   siteAuditExportOptions,
   siteAuditFacetsOptions,
@@ -368,7 +367,7 @@ function AuditEntries({
 }
 
 // Export the same filtered entries shown in the grid.
-function AuditExportItem({ workspaceId, filter }: { workspaceId: string; filter: AuditFilter }) {
+function AuditExportAction({ workspaceId, filter }: { workspaceId: string; filter: AuditFilter }) {
   const { t } = useTranslation()
   const offered = useAuditLogOffered(workspaceId)
   const notify = useNotify()
@@ -394,13 +393,12 @@ function AuditExportItem({ workspaceId, filter }: { workspaceId: string; filter:
   }
 
   return (
-    <Menu.Item
-      leftSection={<IconDownload size={16} />}
-      disabled={exportCsv.isPending}
+    <TableToolbarAction
+      label={t(($) => $.settings.auditLog.exportCsv)}
+      icon={<IconDownload size={16} />}
+      loading={exportCsv.isPending}
       onClick={() => exportCsv.mutate()}
-    >
-      {t(($) => $.settings.auditLog.exportCsv)}
-    </Menu.Item>
+    />
   )
 }
 
@@ -578,9 +576,8 @@ function FilterBar({ workspaceId, filter, onFilterChange }: FilterProps & { work
             onFilterChange({})
           }}
         />
-        <TableActions queryKey={auditEntriesOptions(workspaceId, filter, timeZone).queryKey}>
-          <AuditExportItem workspaceId={workspaceId} filter={filter} />
-        </TableActions>
+        <AuditExportAction workspaceId={workspaceId} filter={filter} />
+        <TableRefresh queryKey={auditEntriesOptions(workspaceId, filter, timeZone).queryKey} />
       </Group>
     </Group>
   )
@@ -599,7 +596,12 @@ export function HistoryMenuItem({
 }) {
   const { t } = useTranslation()
   return (
-    <MenuItemLink to={auditLogRoute.to} params={{ workspaceId }} search={{ targetType, targetId }}>
+    <MenuItemLink
+      leftSection={<IconHistory size={16} />}
+      to={auditLogRoute.to}
+      params={{ workspaceId }}
+      search={{ targetType, targetId }}
+    >
       {t(($) => $.settings.auditLog.viewHistory)}
     </MenuItemLink>
   )

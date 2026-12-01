@@ -95,7 +95,7 @@ test('opens a link of the message in a new tab without an opener', async () => {
     .toBeInTheDocument()
 })
 
-test('deletes the message in one click', async () => {
+test('deletes the message from its menu without a confirmation', async () => {
   let deleted = false
   serve()
   worker.use(
@@ -106,7 +106,8 @@ test('deletes the message in one click', async () => {
   )
   const { screen } = await renderWithRouter(<CapturedMessagePage />, MESSAGE_ROUTE)
 
-  await screen.getByRole('button', { name: 'Delete' }).click()
+  await screen.getByRole('button', { name: 'Message actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Delete' }).click()
 
   await expect.poll(() => deleted).toBe(true)
 })
