@@ -10,6 +10,7 @@ import { Route as tagsRoute } from '../routes/workspaces/$workspaceId/tags/index
 import { displayValue } from '../utils/displayValue.ts'
 import { shortUrl } from '../utils/shortUrl.ts'
 import { PAGE_VIEW_ACTION } from '../utils/systemEvents.ts'
+import { ActionName } from './ActionName.tsx'
 import { EventActionName } from './EventActionName.tsx'
 import { AnchorLink } from './RouterLink.tsx'
 
@@ -83,17 +84,6 @@ function subjectOf(event: SiteEventResource): string | undefined {
   return event.emailSubject === null || event.emailSubject === '' ? undefined : event.emailSubject
 }
 
-// Verb is the row's verb, its action's code on hover as EventActionName's.
-function Verb({ action, children }: { action: string; children: string }) {
-  return (
-    <Tooltip label={action}>
-      <Text span inherit>
-        {children}
-      </Text>
-    </Tooltip>
-  )
-}
-
 function TagChange({ workspaceId, event, verb }: Row & { verb: string }) {
   const { t } = useTranslation()
   const { tag } = event
@@ -103,7 +93,7 @@ function TagChange({ workspaceId, event, verb }: Row & { verb: string }) {
   const quoted = t(($) => $.eventRows.quoted, { name: tag.name })
   return (
     <Text span inherit>
-      <Verb action={event.action}>{verb}</Verb>{' '}
+      <ActionName action={event.action} label={verb} />{' '}
       {tag.id === null ? (
         quoted
       ) : (
@@ -125,11 +115,14 @@ function FieldChange({ event }: { event: SiteEventResource }) {
   const field = customField.name
   const value = text(event.properties, 'value')
   return (
-    <Verb action={event.action}>
-      {value === undefined
-        ? t(($) => $.eventRows.fieldCleared, { field })
-        : t(($) => $.eventRows.fieldSet, { field, value })}
-    </Verb>
+    <ActionName
+      action={event.action}
+      label={
+        value === undefined
+          ? t(($) => $.eventRows.fieldCleared, { field })
+          : t(($) => $.eventRows.fieldSet, { field, value })
+      }
+    />
   )
 }
 
@@ -139,7 +132,7 @@ function EnrollmentChange({ workspaceId, event, verb }: Row & { verb: string }) 
   if (automation !== null && automation.id !== null) {
     return (
       <Text span inherit>
-        <Verb action={event.action}>{verb}</Verb>{' '}
+        <ActionName action={event.action} label={verb} />{' '}
         <AnchorLink to={automationRoute.to} params={{ workspaceId, automationId: automation.id }}>
           {t(($) => $.eventRows.quoted, { name: automation.name })}
         </AnchorLink>
@@ -194,7 +187,7 @@ function EmailEvent({
   }
   return (
     <Text span inherit>
-      <Verb action={event.action}>{prefix}</Verb>{' '}
+      <ActionName action={event.action} label={prefix} />{' '}
       <EmailSubject workspaceId={workspaceId} event={event} subject={subject} />
       {suffix === undefined ? null : ` ${suffix}`}
     </Text>
@@ -212,7 +205,7 @@ function ClickedLink({ workspaceId, event }: Row) {
   }
   return (
     <Text span inherit>
-      <Verb action={event.action}>{t(($) => $.eventRows.clicked)}</Verb>{' '}
+      <ActionName action={event.action} label={t(($) => $.eventRows.clicked)} />{' '}
       <Tooltip label={url}>
         <Text span inherit>
           {shortUrl(url)}
@@ -243,7 +236,7 @@ function SmsUndelivered({ event }: { event: SiteEventResource }) {
   if (code === undefined) {
     return <EventActionName action={event.action} />
   }
-  return <Verb action={event.action}>{t(($) => $.eventRows.smsUndelivered, { code })}</Verb>
+  return <ActionName action={event.action} label={t(($) => $.eventRows.smsUndelivered, { code })} />
 }
 
 function PageView({ event }: { event: SiteEventResource }) {
