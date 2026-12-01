@@ -177,10 +177,7 @@ func TestIdentitiesLinkingMailsTheOwnerANoticeWhoseLinkUndoesIt(t *testing.T) {
 	require.Empty(t, before)
 	link(t, fake, acting, maryAtWork, fixtures.MemberMaryPassword)
 	messages := env.SystemMail.Messages()
-	recipients := make([]string, 0, len(messages))
-	for _, message := range messages {
-		recipients = append(recipients, message.To)
-	}
+	recipients := testhelper.MailRecipients(messages)
 	require.Equal(t, []string{fixtures.MemberMaryEmail}, recipients)
 	token := notMeLink(t, env)
 

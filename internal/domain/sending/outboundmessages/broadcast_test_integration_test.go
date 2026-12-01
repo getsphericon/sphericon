@@ -80,7 +80,7 @@ func TestBroadcastTestSendGoesThroughTheBroadcastsOwnIntegration(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Sent, report.Outcome)
 	sent := own.Messages()
-	assert.Equal(t, []string{fixtures.OwnerJaneEmail}, recipients(sent), "the Test send is the mail the Broadcast will send")
+	assert.Equal(t, []string{fixtures.OwnerJaneEmail}, testhelper.MailRecipients(sent), "the Test send is the mail the Broadcast will send")
 	assert.Empty(t, byDefault.Messages())
 }
 
@@ -93,7 +93,7 @@ func TestBroadcastTestSendWithoutAnIntegrationGoesThroughTheDefault(t *testing.T
 
 	require.NoError(t, err)
 	sent := byDefault.Messages()
-	assert.Equal(t, []string{fixtures.OwnerJaneEmail}, recipients(sent))
+	assert.Equal(t, []string{fixtures.OwnerJaneEmail}, testhelper.MailRecipients(sent))
 	assert.Empty(t, own.Messages())
 }
 
@@ -106,7 +106,7 @@ func TestBroadcastTestSendThroughATestInboxOfTheBroadcastIsCapturedWhateverTheDe
 
 	require.NoError(t, err)
 	assert.True(t, report.Captured)
-	assert.Equal(t, []string{fixtures.OwnerJaneEmail}, recipients(kept.sent))
+	assert.Equal(t, []string{fixtures.OwnerJaneEmail}, testhelper.MailRecipients(kept.sent))
 	assert.Empty(t, env.CustomerMail.Messages())
 }
 
@@ -120,7 +120,7 @@ func TestBroadcastTestSendThroughARealIntegrationOfTheBroadcastIsNotCapturedWhat
 	require.NoError(t, err)
 	assert.False(t, report.Captured)
 	sent := env.CustomerMail.Messages()
-	assert.Equal(t, []string{fixtures.OwnerJaneEmail}, recipients(sent))
+	assert.Equal(t, []string{fixtures.OwnerJaneEmail}, testhelper.MailRecipients(sent))
 	assert.Empty(t, kept.sent, "the default Test inbox does not take the Test send of another Integration")
 }
 
@@ -154,7 +154,7 @@ func TestBroadcastTestSendWithoutAVerifiedDomainKeepsTheSystemSenderForARealInte
 	require.NoError(t, err)
 	assert.False(t, report.Captured)
 	notices := env.SystemMail.Messages()
-	assert.Equal(t, []string{fixtures.OwnerJaneEmail}, recipients(notices))
+	assert.Equal(t, []string{fixtures.OwnerJaneEmail}, testhelper.MailRecipients(notices))
 	assert.Empty(t, env.CustomerMail.Messages())
 
 	_, err = globexBroadcastTestVia(env, "stranger@example.com", via, own)
@@ -171,7 +171,7 @@ func TestBroadcastTestSendWithoutAVerifiedDomainIsCapturedByATestInboxOfTheBroad
 
 	require.NoError(t, err)
 	assert.True(t, report.Captured)
-	assert.Equal(t, []string{"someone-else@example.com"}, recipients(kept.sent), "to the address named, not only the asker's")
+	assert.Equal(t, []string{"someone-else@example.com"}, testhelper.MailRecipients(kept.sent), "to the address named, not only the asker's")
 	assert.Empty(t, env.SystemMail.Messages())
 }
 

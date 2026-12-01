@@ -52,10 +52,7 @@ func TestACommittedEnvWorksTheJobsItsPublishQueued(t *testing.T) {
 	env.PerformEnqueuedJobs(t)
 
 	msgs := env.SystemMail.Messages()
-	recipients := make([]string, 0, len(msgs))
-	for _, msg := range msgs {
-		recipients = append(recipients, msg.To)
-	}
+	recipients := testhelper.MailRecipients(msgs)
 	require.Equal(t, []string{fixtures.OwnerJohnEmail}, recipients)
 	assert.Equal(t, "Reset your Sphericon password", msgs[0].Subject)
 }

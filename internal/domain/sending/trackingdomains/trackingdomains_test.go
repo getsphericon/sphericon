@@ -21,7 +21,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -113,11 +112,6 @@ func logged(t *testing.T, env *testhelper.TestEnv, host string) []trackinghostch
 		out[i] = r.State
 	}
 	return out
-}
-
-// recipients are who each mail was sent to, in the order it was sent.
-func recipients(msgs []messaging.EmailMessage) []string {
-	return lo.Map(msgs, func(m messaging.EmailMessage, _ int) string { return m.To })
 }
 
 // changedDomains are the Tracking domains of the published changes, in the order they were published.
@@ -238,7 +232,7 @@ func TestSettingARetiredHostThatServesBringsItBackAtOnce(t *testing.T) {
 	assert.True(t, replacementGone)
 
 	msgs := env.SystemMail.Messages()
-	require.Equal(t, []string{fixtures.UmbrellaOwnerRitaEmail}, recipients(msgs))
+	require.Equal(t, []string{fixtures.UmbrellaOwnerRitaEmail}, testhelper.MailRecipients(msgs))
 	assert.Contains(t, msgs[0].Subject, fixtures.TrackingDomainRetiredHost)
 }
 
@@ -403,7 +397,7 @@ func TestAServingCurrentHostThatStopsAnsweringIsDemotedAndTheOwnersAreTold(t *te
 	assert.Equal(t, trackingdomain.StateDNSVerified, row.State)
 
 	msgs := env.SystemMail.Messages()
-	require.Equal(t, []string{fixtures.UmbrellaOwnerRitaEmail}, recipients(msgs))
+	require.Equal(t, []string{fixtures.UmbrellaOwnerRitaEmail}, testhelper.MailRecipients(msgs))
 	assert.Contains(t, msgs[0].Subject, fixtures.TrackingDomainServingHost)
 }
 
@@ -480,7 +474,7 @@ func TestAReplacementThatServesTakesOverAndRetiresTheCurrentHost(t *testing.T) {
 	assert.Equal(t, fixtures.TrackingDomainReplacementHost, host)
 
 	msgs := env.SystemMail.Messages()
-	require.Equal(t, []string{fixtures.UmbrellaOwnerRitaEmail}, recipients(msgs))
+	require.Equal(t, []string{fixtures.UmbrellaOwnerRitaEmail}, testhelper.MailRecipients(msgs))
 	assert.Contains(t, msgs[0].Subject, fixtures.TrackingDomainReplacementHost)
 	assert.Contains(t, msgs[0].Text, fixtures.TrackingDomainServingHost)
 }
@@ -596,7 +590,7 @@ func TestARetiredHostWhoseCnameLeftGoes(t *testing.T) {
 	retiredLog := logged(t, env, fixtures.TrackingDomainRetiredHost)
 	assert.Equal(t, []trackinghostchange.State{trackinghostchange.StateRemoved}, retiredLog)
 	msgs := env.SystemMail.Messages()
-	require.Equal(t, []string{fixtures.UmbrellaOwnerRitaEmail}, recipients(msgs))
+	require.Equal(t, []string{fixtures.UmbrellaOwnerRitaEmail}, testhelper.MailRecipients(msgs))
 	assert.Contains(t, msgs[0].Subject, fixtures.TrackingDomainRetiredHost)
 }
 

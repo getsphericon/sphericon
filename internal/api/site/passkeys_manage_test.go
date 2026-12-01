@@ -100,7 +100,7 @@ func TestRemovingAPasskeyMailsTheOwner(t *testing.T) {
 	require.Equal(t, http.StatusNoContent, rec.Code, rec.Body.String())
 
 	sent := env.SystemMail.Messages()
-	recipients := mailRecipients(sent)
+	recipients := testhelper.MailRecipients(sent)
 	require.Equal(t, []string{fixtures.PasskeyPatEmail}, recipients)
 	assert.Contains(t, sent[0].Subject, "passkey was removed")
 	assert.Contains(t, sent[0].Text, fixtures.PasskeyPatLaptopName)

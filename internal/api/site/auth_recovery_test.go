@@ -7,21 +7,14 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
-
-// mailRecipients are the addresses of sent mail, in the order it was sent.
-func mailRecipients(messages []messaging.EmailMessage) []string {
-	return lo.Map(messages, func(mail messaging.EmailMessage, _ int) string { return mail.To })
-}
 
 // tokenFromEmail extracts the token query param from an account email's link.
 func tokenFromEmail(t *testing.T, body string) string {
@@ -131,7 +124,7 @@ func TestEmailChangeToATakenAddressAnswersLikeAFreeOneAndNoticesItsOwner(t *test
 	}
 
 	msgs := env.SystemMail.Messages()
-	recipients := mailRecipients(msgs)
+	recipients := testhelper.MailRecipients(msgs)
 	require.Equal(t, []string{"free@example.com", fixtures.MemberMaryEmail}, recipients, "one mail job per request")
 	assert.Contains(t, msgs[0].Text, "token=")
 	assert.NotContains(t, msgs[1].Text, "token=", "a notice must never carry a token")
@@ -151,7 +144,7 @@ func TestEmailChangeStopsMailingAnAddressOnceItsBudgetIsSpent(t *testing.T) {
 	}
 
 	msgs := env.SystemMail.Messages()
-	recipients := mailRecipients(msgs)
+	recipients := testhelper.MailRecipients(msgs)
 	assert.Equal(t, slices.Repeat([]string{fixtures.MemberMaryEmail}, limit), recipients)
 }
 

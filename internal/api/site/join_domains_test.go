@@ -213,7 +213,7 @@ func TestJoinDomainsDomainMovesWhenTheHoldersRecordIsGone(t *testing.T) {
 	assert.Equal(t, siteapi.AuditActorKindUser, gained[0].Actor.Kind)
 
 	msgs := env.SystemMail.Messages()
-	recipients := mailRecipients(msgs)
+	recipients := testhelper.MailRecipients(msgs)
 	require.Equal(t, []string{fixtures.OwnerJohnEmail}, recipients, "the previous Owners are told, and only they")
 	assert.Equal(t, fixtures.OwnerJohnEmail, msgs[0].To)
 	assert.Contains(t, msgs[0].Subject, fixtures.JoinDomainAcmeHeldDomain)
