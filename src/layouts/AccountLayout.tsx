@@ -1,6 +1,6 @@
-import { AccountNavbar } from '../components/AccountNavbar.tsx'
 import { UpdateBanner } from '../components/UpdateBanner.tsx'
 import { UserMenu } from '../components/UserMenu.tsx'
+import { AccountNavbar } from './AccountNavbar.tsx'
 import { DashboardShell } from './DashboardShell.tsx'
 
 // AccountLayout is the shell for workspace-independent account pages (profile,
