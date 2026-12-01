@@ -401,4 +401,5 @@ test('splits the messages by mailbox provider, a dash where the provider reports
   await expect
     .element(screen.getByRole('row', { name: /Yahoo and AOL/ }))
     .toHaveTextContent('Yahoo and AOL1100%1 / 10%0 / 10%0 / 11100%1 / 1')
+  await expect.element(screen.getByText(/messages sent in the window/)).not.toBeInTheDocument()
 })

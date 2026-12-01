@@ -119,4 +119,9 @@ test('splits the mail of the window by mailbox provider, a dash where the provid
   await expect
     .element(screen.getByRole('row', { name: /Not looked up yet/ }))
     .toHaveTextContent('Not looked up yet10%0 / 1100%1 / 1–0 / 00–')
+  await expect
+    .element(
+      screen.getByText(/count the messages sent in the window and what became of them since/),
+    )
+    .toBeVisible()
 })

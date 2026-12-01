@@ -127,5 +127,5 @@ function DeliverabilityByProvider() {
     siteAnalyticsDeliverabilityOptions({ path: { workspaceId }, query: { range } }),
   ).data.mailboxProviders
 
-  return <MailboxProviderTable rows={rows} />
+  return <MailboxProviderTable rows={rows} inWindow />
 }
