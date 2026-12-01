@@ -49,9 +49,9 @@
 - **Migration rules (ADR 0033, amended until 1.0 by ADR 0200).** Until 1.0 a migration keeps no
   data of earlier releases: it drops, renames, retypes or tightens directly, in the release that
   stops using the old shape, with no `DO` block that checks for stranded data, no backfill river
-  job and no guard over rows an earlier release wrote; a review asks for none of them. The rows the
-  new schema needs are filled by the migration itself, and a migration that touches rows is tested
-  over rows (ADR 0047). From 1.0 ADR 0033 applies in full again: between two Majors a migration
+  job and no guard over rows an earlier release wrote; a review asks for none of them, nor for a
+  backfill of those rows in the migration. A migration may still change rows, and one that does is
+  tested over rows (ADR 0047). From 1.0 ADR 0033 applies in full again: between two Majors a migration
   only adds, a removal waits for a Major, a destructive migration first checks that its stranded
   data has moved, and heavy data work is a river job after the Upgrade. A long DDL is built
   concurrently without a transaction (`CREATE INDEX CONCURRENTLY` under
