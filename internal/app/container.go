@@ -1004,8 +1004,8 @@ var sendingPackage = do.Package(
 		return engagement.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*engagementtracking.Module](i), do.MustInvoke[*messagetoken.Tracker](i),
 			do.MustInvoke[*privaterelayranges.Detector](i), do.MustInvoke[Clock](i)), nil
 	}),
-	do.Lazy(func(do.Injector) (*reputation.Module, error) {
-		return reputation.New(), nil
+	do.Lazy(func(i do.Injector) (*reputation.Module, error) {
+		return reputation.New(do.MustInvoke[*config.Config](i).ComplaintRateFloor, do.MustInvoke[*preset.Registry](i)), nil
 	}),
 )
 
@@ -1183,7 +1183,7 @@ var usecasePackage = do.Package(
 		}, do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*analyticsreport.UseCase, error) {
-		return analyticsreport.New(do.MustInvoke[*linkclick.Module](i), do.MustInvoke[Clock](i), do.MustInvoke[*config.Config](i).EventsRetention), nil
+		return analyticsreport.New(do.MustInvoke[*linkclick.Module](i), do.MustInvoke[*reputation.Module](i), do.MustInvoke[Clock](i), do.MustInvoke[*config.Config](i).EventsRetention), nil
 	}),
 )
 

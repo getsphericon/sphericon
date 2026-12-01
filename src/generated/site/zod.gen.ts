@@ -1997,9 +1997,10 @@ export const zProviderLimitStatus = z.object({
 });
 
 /**
- * A rate as the (numerator, denominator, rate) triple (ADR 0011), shown as it is, with no
- * display floor: the rate is null only when the denominator is zero, an undefined rate never
- * being reported as 0.
+ * A rate as the (numerator, denominator, rate) triple (ADR 0011). The rate is null when it is
+ * undefined: when the denominator is zero, and for the Complaint rate while its denominator is
+ * under the volume floor (ADR 0185). An undefined rate is never reported as 0; the counts always
+ * show.
  */
 export const zRateTriple = z.object({
   numerator: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
@@ -3275,13 +3276,14 @@ export const zSiteSendingDomainRates = z.object({
   sendingDomainId: zEntityId,
   domain: z.string(),
   complaintRate: zRateTriple,
+  complaintCoverage: zRateTriple,
   bounceRate: zRateTriple
 });
 
 /**
  * The Sending domains' deliverability over a window: one entry per domain that had sends or
  * deliveries in it, archived ones included (ADR 0049), oldest first. Numbers only: the core
- * sets no limit on them.
+ * sets no limit on them, and holds back only a Complaint rate under its volume floor.
  */
 export const zSiteAnalyticsDeliverability = z.object({
   windowHours: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),

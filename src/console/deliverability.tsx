@@ -6,15 +6,23 @@ import { formatNumber, formatPercent } from './format.ts'
 
 // A rate as its percentage over its "<numerator> / <denominator>" counts: the counts always
 // show, and the percentage is replaced by the floor notice while the rate is undefined
-// (ADR 0011).
-function RateCell({ rate, floor }: { rate: StaffRate; floor: number }) {
+// (ADR 0011). A Complaint rate also says the share of the deliveries it counts (ADR 0185).
+function RateCell({
+  rate,
+  belowFloor,
+  coverage,
+}: {
+  rate: StaffRate
+  belowFloor: string
+  coverage?: StaffRate
+}) {
   const { t } = useTranslation()
 
   return (
     <Stack gap={0}>
       {rate.rate === null ? (
         <Text size="sm" c="dimmed">
-          {t(($) => $.console.workspace.rates.belowFloor, { floor })}
+          {belowFloor}
         </Text>
       ) : (
         <Text size="sm">{formatPercent(rate.rate)}</Text>
@@ -22,6 +30,13 @@ function RateCell({ rate, floor }: { rate: StaffRate; floor: number }) {
       <Text size="xs" c="dimmed">
         {`${rate.numerator} / ${rate.denominator}`}
       </Text>
+      {coverage !== undefined && coverage.rate !== null && (
+        <Text size="xs" c="dimmed">
+          {t(($) => $.console.workspace.rates.complaintCoverage, {
+            share: formatPercent(coverage.rate),
+          })}
+        </Text>
+      )}
     </Stack>
   )
 }
@@ -66,10 +81,21 @@ export function DeliverabilityCard({ deliverability }: { deliverability: StaffDe
                 <Table.Tr key={domain.sendingDomainId}>
                   <Table.Td>{domain.domain}</Table.Td>
                   <Table.Td>
-                    <RateCell rate={domain.complaintRate} floor={deliverability.volumeFloor} />
+                    <RateCell
+                      rate={domain.complaintRate}
+                      coverage={domain.complaintCoverage}
+                      belowFloor={t(($) => $.console.workspace.rates.belowComplaintFloor, {
+                        floor: deliverability.complaintFloor,
+                      })}
+                    />
                   </Table.Td>
                   <Table.Td>
-                    <RateCell rate={domain.bounceRate} floor={deliverability.volumeFloor} />
+                    <RateCell
+                      rate={domain.bounceRate}
+                      belowFloor={t(($) => $.console.workspace.rates.belowFloor, {
+                        floor: deliverability.volumeFloor,
+                      })}
+                    />
                   </Table.Td>
                 </Table.Tr>
               ))}

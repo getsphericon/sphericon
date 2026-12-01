@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
+	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
@@ -16,7 +17,7 @@ import (
 
 func opensByHourAt(t *testing.T, env *testhelper.TestEnv, ws int64, w analyticsreport.Window, now time.Time) *analyticsreport.OpensByHour {
 	t.Helper()
-	m := analyticsreport.New(linkclick.New(), func() time.Time { return now }, 0)
+	m := analyticsreport.New(linkclick.New(), testhelper.Module[*reputation.Module](env), func() time.Time { return now }, 0)
 	r, err := m.OpensByHour(t.Context(), env.DB.Scoped(ws), w)
 	require.NoError(t, err)
 	return r

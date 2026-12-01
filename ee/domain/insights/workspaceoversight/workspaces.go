@@ -188,8 +188,10 @@ func (m *Module) GetWorkspace(ctx context.Context, publicID string) (WorkspaceDe
 }
 
 // deliverability is the rates of one Workspace, by the existing reputation
-// computation (ADR 0011, no new one), and its send volume. A rate stays undefined
-// while its Sending domain sent fewer than the volume floor in the window. The
+// computation (ADR 0011, no new one), and its send volume. The Bounce rate stays undefined
+// while its Sending domain sent fewer than the volume floor in the window; the Complaint rate is
+// the reputation module's as it is, under that module's own floor (ADR 0185), so the console
+// shows the rate /api and /site show. The
 // reputation module reads through a Workspace scope, so one is built here over the
 // Workspace being looked at, for this read and the Audit read (AuditEntries) only.
 //
@@ -203,13 +205,13 @@ func (m *Module) deliverability(ctx context.Context, w *ent.Workspace) (abusedet
 	if err != nil {
 		return abusedetector.Deliverability{}, err
 	}
-	out := abusedetector.Deliverability{Window: abusedetector.Window, VolumeFloor: floor, Domains: make([]abusedetector.DomainRates, 0, len(rates))}
+	out := abusedetector.Deliverability{Window: abusedetector.Window, VolumeFloor: floor, ComplaintFloor: m.rates.ComplaintFloor(), Domains: make([]abusedetector.DomainRates, 0, len(rates))}
 	for _, r := range rates {
 		sent := r.Bounce.Denominator
 		out.SendVolume += sent
-		d := abusedetector.DomainRates{SendingDomainID: r.Domain.ID, Domain: r.Domain.Domain, Complaint: r.Complaint, Bounce: r.Bounce}
+		d := abusedetector.DomainRates{SendingDomainID: r.Domain.ID, Domain: r.Domain.Domain, Complaint: r.Complaint, ComplaintCoverage: r.ComplaintCoverage, Bounce: r.Bounce}
 		if sent < floor {
-			d.Complaint.Rate, d.Bounce.Rate = nil, nil
+			d.Bounce.Rate = nil
 		}
 		out.Domains = append(out.Domains, d)
 	}

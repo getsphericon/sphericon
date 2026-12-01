@@ -98,6 +98,7 @@ func (c *StaffConverterImpl) DeliverabilityToResource(source abusedetector.Deliv
 	var staffeeapiStaffDeliverability staffee.StaffDeliverability
 	staffeeapiStaffDeliverability.WindowHours = windowHours(source.Window)
 	staffeeapiStaffDeliverability.VolumeFloor = count(source.VolumeFloor)
+	staffeeapiStaffDeliverability.ComplaintFloor = count(source.ComplaintFloor)
 	staffeeapiStaffDeliverability.SendVolume = count(source.SendVolume)
 	if source.Domains != nil {
 		staffeeapiStaffDeliverability.Domains = make([]staffee.StaffDomainRates, len(source.Domains))
@@ -112,6 +113,7 @@ func (c *StaffConverterImpl) DomainRatesToResource(source abusedetector.DomainRa
 	staffeeapiStaffDomainRates.SendingDomainId = staffee.EntityId(source.SendingDomainID)
 	staffeeapiStaffDomainRates.Domain = source.Domain
 	staffeeapiStaffDomainRates.ComplaintRate = c.RateToResource(source.Complaint)
+	staffeeapiStaffDomainRates.ComplaintCoverage = c.RateToResource(source.ComplaintCoverage)
 	staffeeapiStaffDomainRates.BounceRate = c.RateToResource(source.Bounce)
 	return staffeeapiStaffDomainRates
 }

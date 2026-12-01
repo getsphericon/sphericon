@@ -23,6 +23,10 @@ const (
 	BounceKindSoft     = "soft"
 )
 
+// ProviderProperty is the property of an email delivery Event that names the Preset its Delivery
+// notice came through. An Event that came through no Preset carries none.
+const ProviderProperty = "provider"
+
 // The properties a message's System event carries for what sent the message (MessageActions): the
 // Broadcast, or the Automation, by its key. A message sent by neither carries none.
 const (

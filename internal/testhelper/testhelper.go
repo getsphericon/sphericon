@@ -349,6 +349,10 @@ func WithoutStaffSecret() Option { return func(s *setup) { s.cfg.StaffJWTSecret 
 // rate to be defined, so a test crosses the floor with a handful of fixture Events.
 func WithStaffVolumeFloor(n int) Option { return func(s *setup) { s.cfg.AbuseVolumeFloor = n } }
 
+// WithComplaintRateFloor sets the fewest counted deliveries in a window for the Complaint rate
+// to be defined (ADR 0185), so a test crosses the floor with a handful of Events.
+func WithComplaintRateFloor(n int) Option { return func(s *setup) { s.cfg.ComplaintRateFloor = n } }
+
 // WithMode runs the test Instance in a Mode, with every setting the Mode decides.
 func WithMode(m config.Mode) Option { return func(s *setup) { s.cfg.ApplyMode(m) } }
 

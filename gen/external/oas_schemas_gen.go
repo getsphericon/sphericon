@@ -27654,16 +27654,16 @@ func (s *ProviderLimitWarning) UnmarshalText(data []byte) error {
 	}
 }
 
-// A rate as the (numerator, denominator, rate) triple (ADR 0011), shown as it is, with no display
-// floor: the rate is null only when the denominator is zero, an undefined rate never being reported as
-// 0.
+// A rate as the (numerator, denominator, rate) triple (ADR 0011). The rate is null when it is
+// undefined: when the denominator is zero, and for the Complaint rate while its denominator is under
+// the volume floor (ADR 0185). An undefined rate is never reported as 0; the counts always show.
 // Ref: #/components/schemas/RateTriple
 type RateTriple struct {
 	// Events counted against the rate.
 	Numerator int32 `json:"numerator"`
 	// The population the rate is over.
 	Denominator int32 `json:"denominator"`
-	// Numerator / denominator, null when the denominator is zero, never reported as 0.
+	// Numerator / denominator, null when the rate is undefined, never reported as 0.
 	Rate NilFloat64 `json:"rate"`
 }
 
@@ -31485,8 +31485,9 @@ func (s *SendingDomainRatesListOK) SetTotalPages(val int32) {
 }
 
 // Complaint and bounce rates of one Sending domain over a trailing window (ADR 0011). Complaint rate
-// is complaints / delivered (ADR 0053), undefined with no delivery notice in the window; bounce rate
-// is hard bounces / sent.
+// is complaints / deliveries, both to the mailbox providers that report complaints (Outlook.com and
+// the Yahoo family, ADR 0185), undefined while those deliveries are under the volume floor; bounce
+// rate is hard bounces / sent.
 // Ref: #/components/schemas/SendingDomainRatesResource
 type SendingDomainRatesResource struct {
 	// Sending domain id.
@@ -31495,8 +31496,12 @@ type SendingDomainRatesResource struct {
 	Domain string `json:"domain"`
 	// Trailing window the rates cover, in days.
 	WindowDays int32 `json:"windowDays"`
-	// Complaints over delivered mail; the rate is null when nothing was delivered in the window.
+	// Complaints over deliveries, both to the mailbox providers that report complaints; the rate is null
+	// while those deliveries are under the volume floor (1,000 by default).
 	ComplaintRate RateTriple `json:"complaintRate"`
+	// The share of the window's deliveries the Complaint rate counts: its deliveries over every delivery;
+	// the rate is null when nothing was delivered.
+	ComplaintCoverage RateTriple `json:"complaintCoverage"`
 	// Hard bounces over sent.
 	BounceRate RateTriple `json:"bounceRate"`
 }
@@ -31519,6 +31524,11 @@ func (s *SendingDomainRatesResource) GetWindowDays() int32 {
 // GetComplaintRate returns the value of ComplaintRate.
 func (s *SendingDomainRatesResource) GetComplaintRate() RateTriple {
 	return s.ComplaintRate
+}
+
+// GetComplaintCoverage returns the value of ComplaintCoverage.
+func (s *SendingDomainRatesResource) GetComplaintCoverage() RateTriple {
+	return s.ComplaintCoverage
 }
 
 // GetBounceRate returns the value of BounceRate.
@@ -31544,6 +31554,11 @@ func (s *SendingDomainRatesResource) SetWindowDays(val int32) {
 // SetComplaintRate sets the value of ComplaintRate.
 func (s *SendingDomainRatesResource) SetComplaintRate(val RateTriple) {
 	s.ComplaintRate = val
+}
+
+// SetComplaintCoverage sets the value of ComplaintCoverage.
+func (s *SendingDomainRatesResource) SetComplaintCoverage(val RateTriple) {
+	s.ComplaintCoverage = val
 }
 
 // SetBounceRate sets the value of BounceRate.

@@ -2243,6 +2243,7 @@ func (c *ConverterImpl) SendingDomainRatesToResource(source reputation.DomainRat
 	}
 	externalapiSendingDomainRatesResource.WindowDays = windowDaysOf(context)
 	externalapiSendingDomainRatesResource.ComplaintRate = c.RateToTriple(source.Complaint)
+	externalapiSendingDomainRatesResource.ComplaintCoverage = c.RateToTriple(source.ComplaintCoverage)
 	externalapiSendingDomainRatesResource.BounceRate = c.RateToTriple(source.Bounce)
 	return externalapiSendingDomainRatesResource
 }
