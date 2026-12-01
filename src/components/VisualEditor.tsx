@@ -52,13 +52,26 @@ export interface VisualEditorProps {
 }
 
 type Editor = NonNullable<EmailEditorRef['editor']>
+type Chain = ReturnType<Editor['chain']>
 
 interface ToolbarButton {
   label: string
   Icon: ComponentType<{ size?: number }>
-  active: (editor: Editor) => boolean
-  run: (editor: Editor) => void
+  // The command, chained after the editor takes focus.
+  command: (chain: Chain) => Chain
+  // Whether the selection is in what the button toggles; a button that toggles nothing has none.
+  active?: (editor: Editor) => boolean
   enabled?: (editor: Editor) => boolean
+}
+
+// What makes a button toggle a mark or a node of the type on the selection (of the attributes: a
+// heading's level): its command, and pressed while the selection is in one.
+function toggles(
+  type: string,
+  command: ToolbarButton['command'],
+  attributes?: Record<string, unknown>,
+): Pick<ToolbarButton, 'command' | 'active'> {
+  return { command, active: (editor) => editor.isActive(type, attributes) }
 }
 
 function EditorToolbar({ editor }: { editor: Editor }) {
@@ -74,98 +87,65 @@ function EditorToolbar({ editor }: { editor: Editor }) {
       {
         label: t(($) => $.messageEditor.toolbar.undo),
         Icon: IconArrowBackUp,
-        active: () => false,
         enabled: (e) => e.can().undo(),
-        run: (e) => {
-          e.chain().focus().undo().run()
-        },
+        command: (chain) => chain.undo(),
       },
       {
         label: t(($) => $.messageEditor.toolbar.redo),
         Icon: IconArrowForwardUp,
-        active: () => false,
         enabled: (e) => e.can().redo(),
-        run: (e) => {
-          e.chain().focus().redo().run()
-        },
+        command: (chain) => chain.redo(),
       },
     ],
     [
       {
         label: t(($) => $.messageEditor.toolbar.heading1),
         Icon: IconH1,
-        active: (e) => e.isActive('heading', { level: 1 }),
-        run: (e) => {
-          e.chain().focus().toggleHeading({ level: 1 }).run()
-        },
+        ...toggles('heading', (chain) => chain.toggleHeading({ level: 1 }), { level: 1 }),
       },
       {
         label: t(($) => $.messageEditor.toolbar.heading2),
         Icon: IconH2,
-        active: (e) => e.isActive('heading', { level: 2 }),
-        run: (e) => {
-          e.chain().focus().toggleHeading({ level: 2 }).run()
-        },
+        ...toggles('heading', (chain) => chain.toggleHeading({ level: 2 }), { level: 2 }),
       },
     ],
     [
       {
         label: t(($) => $.messageEditor.toolbar.bold),
         Icon: IconBold,
-        active: (e) => e.isActive('bold'),
-        run: (e) => {
-          e.chain().focus().toggleBold().run()
-        },
+        ...toggles('bold', (chain) => chain.toggleBold()),
       },
       {
         label: t(($) => $.messageEditor.toolbar.italic),
         Icon: IconItalic,
-        active: (e) => e.isActive('italic'),
-        run: (e) => {
-          e.chain().focus().toggleItalic().run()
-        },
+        ...toggles('italic', (chain) => chain.toggleItalic()),
       },
       {
         label: t(($) => $.messageEditor.toolbar.underline),
         Icon: IconUnderline,
-        active: (e) => e.isActive('underline'),
-        run: (e) => {
-          e.chain().focus().toggleUnderline().run()
-        },
+        ...toggles('underline', (chain) => chain.toggleUnderline()),
       },
       {
         label: t(($) => $.messageEditor.toolbar.strike),
         Icon: IconStrikethrough,
-        active: (e) => e.isActive('strike'),
-        run: (e) => {
-          e.chain().focus().toggleStrike().run()
-        },
+        ...toggles('strike', (chain) => chain.toggleStrike()),
       },
     ],
     [
       {
         label: t(($) => $.messageEditor.toolbar.bulletList),
         Icon: IconList,
-        active: (e) => e.isActive('bulletList'),
-        run: (e) => {
-          e.chain().focus().toggleBulletList().run()
-        },
+        ...toggles('bulletList', (chain) => chain.toggleBulletList()),
       },
       {
         label: t(($) => $.messageEditor.toolbar.orderedList),
         Icon: IconListNumbers,
-        active: (e) => e.isActive('orderedList'),
-        run: (e) => {
-          e.chain().focus().toggleOrderedList().run()
-        },
+        ...toggles('orderedList', (chain) => chain.toggleOrderedList()),
       },
       {
         label: t(($) => $.messageEditor.toolbar.quote),
         Icon: IconQuote,
-        active: (e) => e.isActive('blockquote'),
-        run: (e) => {
-          e.chain().focus().toggleBlockquote().run()
-        },
+        ...toggles('blockquote', (chain) => chain.toggleBlockquote()),
       },
     ],
   ]
@@ -185,21 +165,26 @@ function EditorToolbar({ editor }: { editor: Editor }) {
       {groups.map((group, index) => (
         <Group key={group[0]?.label} gap={2}>
           {index > 0 ? <Divider orientation="vertical" mr={2} /> : null}
-          {group.map(({ label, Icon, active, enabled, run }) => (
-            <Tooltip key={label} label={label}>
-              <ActionIcon
-                variant={active(editor) ? 'filled' : 'default'}
-                aria-label={label}
-                aria-pressed={active(editor)}
-                disabled={enabled ? !enabled(editor) : false}
-                // Keeps the selection in the editor when the button is pressed.
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={() => run(editor)}
-              >
-                <Icon size={16} />
-              </ActionIcon>
-            </Tooltip>
-          ))}
+          {group.map(({ label, Icon, command, active, enabled }) => {
+            const pressed = active?.(editor) ?? false
+            return (
+              <Tooltip key={label} label={label}>
+                <ActionIcon
+                  variant={pressed ? 'filled' : 'default'}
+                  aria-label={label}
+                  aria-pressed={pressed}
+                  disabled={enabled ? !enabled(editor) : false}
+                  // Keeps the selection in the editor when the button is pressed.
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => {
+                    command(editor.chain().focus()).run()
+                  }}
+                >
+                  <Icon size={16} />
+                </ActionIcon>
+              </Tooltip>
+            )
+          })}
         </Group>
       ))}
       <Divider orientation="vertical" />
