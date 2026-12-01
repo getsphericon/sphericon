@@ -16,6 +16,7 @@ import type {
 } from '../../generated/site/types.gen.ts'
 import { draftAutomation, nodeButton, renderEditor, save } from '../../test/automationEditor.tsx'
 import type { EditorScreen } from '../../test/automationEditor.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { eventActions, NO_AUTOMATION_REPORT, stepId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { confirmPublish } from '../../test/publishConfirmation.ts'
@@ -145,6 +146,7 @@ test('removing a Branch whose paths hold Steps asks first, naming how many go wi
   await expect
     .element(screen.getByText('Removing this Branch also removes the 2 steps it holds.'))
     .toBeVisible()
+  await expectAccessible()
   await screen.getByRole('button', { name: 'Remove', exact: true }).click()
   await save(screen)
 

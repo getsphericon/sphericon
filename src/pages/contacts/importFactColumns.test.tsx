@@ -10,6 +10,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import type { ContactImportMappingInput } from '../../generated/site/types.gen.ts'
 import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/$importId.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { contactImport, page, testId, workspace } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -73,6 +74,7 @@ test('maps a consent with its evidence, its time and a tracking column', async (
   }
 
   await choose('What Consent imports as', 'Consent')
+  await expectAccessible()
   await choose('Channel of Consent', 'SMS')
   await screen.getByRole('combobox', { name: 'Values that mean consent' }).fill('yes')
   await userEvent.keyboard('{Enter}')

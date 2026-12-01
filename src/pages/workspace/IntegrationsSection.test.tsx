@@ -1,3 +1,4 @@
+import { escapeRegExp } from 'es-toolkit'
 import { HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
@@ -22,6 +23,7 @@ import type {
 } from '../../generated/site/types.gen.ts'
 import { Route as emailRoute } from '../../routes/workspaces/$workspaceId/settings/channels/email.tsx'
 import { Route as credentialsRoute } from '../../routes/workspaces/$workspaceId/settings/integrations/$integrationId/credentials.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { emailIntegration, testId, workspace as workspacePayload } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
@@ -60,7 +62,8 @@ type Screen = Awaited<ReturnType<typeof render>>
 async function connect(screen: Screen, kind: string, fill?: (dialog: Locator) => Promise<void>) {
   await screen.getByRole('button', { name: 'Add integration' }).click()
   const dialog = screen.getByRole('dialog')
-  await dialog.getByRole('button', { name: kind }).click()
+  // A tile is named by its title and the hint under it.
+  await dialog.getByRole('button', { name: new RegExp(`^${escapeRegExp(kind)} `) }).click()
   await fill?.(dialog)
   await dialog.getByRole('button', { name: 'Connect provider' }).click()
   return dialog
@@ -93,6 +96,7 @@ test('lists connected providers', async () => {
   const screen = await render()
 
   await expect.element(screen.getByText('Primary SMTP')).toBeInTheDocument()
+  await expectAccessible()
 })
 
 test('connects an SMTP provider and names it after its host', async () => {
@@ -133,6 +137,7 @@ test('a second provider is the default only when asked, and may be named', async
     await dialog.getByRole('button', { name: 'Advanced settings' }).click()
     await dialog.getByLabelText(/^Name/).fill(' Mailer ')
     await dialog.getByLabelText('Set as default').click()
+    await expectAccessible()
   })
 
   await expect.poll(() => bodies).toMatchObject([{ name: 'Mailer', isDefault: true }])
@@ -594,6 +599,8 @@ test('a Provider limit window whose provider was deleted closes and the list dro
 
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Provider limit' }).click()
+  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Save limits' }).click()
 
   await expect.element(screen.getByText(GONE)).toBeInTheDocument()
@@ -866,6 +873,10 @@ test('regenerates the hook URL after a confirmation', async () => {
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Inbound' }).click()
   await screen.getByRole('button', { name: 'Regenerate URL' }).click()
+  await expect
+    .element(screen.getByRole('dialog', { name: 'Regenerate the hook URL?' }))
+    .toBeVisible()
+  await expectAccessible()
   await screen
     .getByRole('dialog', { name: 'Regenerate the hook URL?' })
     .getByRole('button', { name: 'Regenerate URL' })
@@ -911,6 +922,7 @@ test('one Inbound window saves, retires, regenerates and saves again, never refu
   await openInbound(screen)
   const dialog = screen.getByRole('dialog', { name: /^Inbound/ })
 
+  await expectAccessible()
   await dialog.getByRole('button', { name: 'Save' }).click()
   await expect.poll(() => sent).toEqual([1])
   await dialog.getByRole('button', { name: 'Retire old secrets' }).click()

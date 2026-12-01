@@ -59,7 +59,7 @@ export function OpensByHourChart({ report }: { report: SiteAnalyticsOpensByHour 
       <Text size="sm" c="dimmed">
         {t(($) => $.analytics.opensByHour.note)}
       </Text>
-      <ScrollArea>
+      <ScrollArea viewportProps={{ tabIndex: 0 }}>
         <MatrixChart
           aria-label={t(($) => $.analytics.nav.opensByHour)}
           data={data}
@@ -75,7 +75,7 @@ export function OpensByHourChart({ report }: { report: SiteAnalyticsOpensByHour 
           colors={['blue.1', 'blue.3', 'blue.5', 'blue.7', 'blue.9']}
           withTooltip
           getTooltipLabel={(cell) => labels.get(cell)}
-          getCellProps={(cell) => ({ 'aria-label': labels.get(cell) })}
+          getCellProps={(cell) => ({ role: 'img', 'aria-label': labels.get(cell) })}
         />
       </ScrollArea>
     </Stack>

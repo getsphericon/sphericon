@@ -19,6 +19,7 @@ import type {
   SiteWorkspaceResource,
 } from '../../../generated/site/types.gen.ts'
 import { Route as trackingRoute } from '../../../routes/workspaces/$workspaceId/settings/tracking.tsx'
+import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { page, testId, TIMESTAMPS, workspace as workspacePayload } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
 import { recording } from '../../../test/recording.ts'
@@ -88,6 +89,7 @@ test('shows the tracking snippet and the test command with the collect key', asy
   const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
 
   await expect.element(screen.getByText(/omck_test_key/).first()).toBeInTheDocument()
+  await expectAccessible()
   // The snippet is a queue stub that loads t.js asynchronously, not a bare script tag.
   await expect
     .element(screen.getByText(/_omq\.push\(\['init', \{ collectKey: "omck_test_key"/))
@@ -262,6 +264,7 @@ test('removing a host that served retires it after saying sent links keep workin
   await expect
     .element(screen.getByRole('dialog').getByText(/t\.acme\.test is retired/))
     .toBeInTheDocument()
+  await expectAccessible()
   expect(removed).toEqual([])
   await screen.getByRole('dialog').getByRole('button', { name: 'Remove' }).click()
 
@@ -286,6 +289,7 @@ test('forgetting a retired host warns that its links stop working', async () => 
   await expect
     .element(screen.getByRole('dialog').getByText(/sent on old\.acme\.test .* will stop working/))
     .toBeInTheDocument()
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Forget' }).click()
 
   await expect.poll(() => removed).toEqual([testId(3)])

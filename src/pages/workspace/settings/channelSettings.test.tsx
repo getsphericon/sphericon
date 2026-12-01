@@ -11,6 +11,7 @@ import type { SiteIntegrationResource } from '../../../generated/site/types.gen.
 import { Route as emailRoute } from '../../../routes/workspaces/$workspaceId/settings/channels/email.tsx'
 import { Route as channelsRoute } from '../../../routes/workspaces/$workspaceId/settings/channels/index.tsx'
 import { Route as credentialsRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations/$integrationId/credentials.tsx'
+import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { page, testId, TIMESTAMPS, workspace as workspacePayload } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
@@ -39,6 +40,7 @@ test('shows the providers and the sending domains', async () => {
   )
 
   await expect.element(screen.getByRole('heading', { name: 'Providers' })).toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByRole('heading', { name: 'Domains' })).toBeInTheDocument()
 })
 
@@ -125,6 +127,7 @@ test('a link to an Integration opens the form that saves its credentials', async
 
   const dialog = screen.getByRole('dialog', { name: 'Credentials: News bot' })
   await expect.element(dialog.getByLabelText(/^Bot token/)).toBeInTheDocument()
+  await expectAccessible()
   await dialog.getByRole('button', { name: 'Cancel' }).click()
 
   await expect

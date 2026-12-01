@@ -12,6 +12,7 @@ import {
 import { Route as indexRoute } from '../../routes/index.tsx'
 import { Route as loginRoute } from '../../routes/login.tsx'
 import { Route as secondFactorRoute } from '../../routes/login_/second-factor.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { problem } from '../../test/problem.ts'
 import { idle } from '../../test/queryClients.ts'
 import { recording } from '../../test/recording.ts'
@@ -119,6 +120,7 @@ test('shows an error notification when login fails', async () => {
   await signInWithPassword(screen, 'user@example.com', 'wrong')
 
   await expect.element(screen.getByText('Invalid credentials')).toBeInTheDocument()
+  await expectAccessible()
   expect(router.state.location.pathname).toBe(LOGIN.initialPath)
 })
 

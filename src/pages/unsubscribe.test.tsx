@@ -4,6 +4,7 @@ import { expect, test } from 'vitest'
 import { handleSitePublicUnsubscribesPerform } from '../generated/site/msw.gen.ts'
 import { Route as unsubscribeRoute } from '../routes/unsubscribe.tsx'
 import { Route as doneRoute } from '../routes/unsubscribed.tsx'
+import { expectAccessible } from '../test/expectAccessible.ts'
 import { problem } from '../test/problem.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount } from '../test/routeMount.ts'
@@ -34,6 +35,7 @@ test('pressing Unsubscribe performs the opt-out through the contract and offers 
   await expect
     .element(screen.getByText('You will no longer receive these emails.'))
     .toBeInTheDocument()
+  await expectAccessible()
   expect(router.state.location.pathname).toBe(doneRoute.to)
   expect(router.state.location.search).toEqual({ all: 'https://app.example/e/u/everything' })
   const canReturnToPreviousPage = router.history.canGoBack()

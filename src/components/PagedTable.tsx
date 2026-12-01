@@ -1,7 +1,6 @@
 import { EmptyState, Group, Stack, Text, VisuallyHidden } from '@mantine/core'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import type { QueryKey, UseQueryOptions } from '@tanstack/react-query'
-import { DataTable } from 'mantine-datatable'
 import type { DataTableColumn, DataTableSortProps } from 'mantine-datatable'
 import { useDeferredValue, ViewTransition } from 'react'
 import type { ReactNode } from 'react'
@@ -12,6 +11,7 @@ import { usePaginationText } from '../hooks/usePaginationText.ts'
 import type { ApiErrorLike } from '../utils/apiErrors.ts'
 import { ApiErrorAlert } from './ApiErrorAlert.tsx'
 import { CenteredEmptyState } from './CenteredEmptyState.tsx'
+import { DataTable } from './DataTable.tsx'
 import { PageHeader } from './PageHeader.tsx'
 import { RelativeTime } from './RelativeTime.tsx'
 import { TableSkeleton } from './Skeletons.tsx'
@@ -144,6 +144,7 @@ export function PagedTable<TPage extends Page, TError extends ApiErrorLike, TKey
             withTableBorder
             // Striped, so the eye keeps its row across the columns (docs/standards/ui.md).
             striped
+            // A table wider than the page scrolls sideways; a keyboard reaches the scroll through its focus.
             {...(onRowClick
               ? { highlightOnHover: true, onRowClick: ({ record }) => onRowClick(record) }
               : {})}

@@ -19,6 +19,7 @@ import {
   renderEditor,
   save,
 } from '../../test/automationEditor.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { stepId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { confirmPublish } from '../../test/publishConfirmation.ts'
@@ -101,6 +102,7 @@ test('a Wait for event inserted on the canvas, its Event, timeout and Condition 
   await panel.getByRole('textbox', { name: 'Timeout (seconds)' }).fill('259200')
   await panel.getByRole('combobox', { name: 'Event' }).fill('email.opened')
   await expect.element(panel.getByText(/clicks are a stronger signal/i)).toBeVisible()
+  await expectAccessible()
   await panel.getByRole('button', { name: /Rule/ }).last().click()
   await panel.getByRole('combobox', { name: 'Field' }).last().click()
   await screen.getByRole('option', { name: 'Event property' }).click()

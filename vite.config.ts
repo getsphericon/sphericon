@@ -107,6 +107,7 @@ export default defineConfig({
       '@tiptap/react',
       '@xyflow/react',
       'ahooks',
+      'axe-core',
       'ajv/dist/2020.js',
       'dayjs',
       'dayjs/plugin/customParseFormat.js',

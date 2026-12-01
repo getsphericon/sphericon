@@ -2,6 +2,7 @@ import { expect, test } from 'vitest'
 
 import { handleSiteAnalyticsOpensByHour } from '../../../generated/site/msw.gen.ts'
 import { Route as opensByHourRoute } from '../../../routes/workspaces/$workspaceId/analytics/opens-by-hour.tsx'
+import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { openFigure } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../../test/routeMount.ts'
@@ -26,6 +27,7 @@ test('names the opens of each hour by weekday and hour', async () => {
   const { screen } = await renderWithRouter(<OpensByHourPage />, mount)
 
   await expect.element(screen.getByText('Low confidence', { exact: true })).toBeVisible()
+  await expectAccessible()
   await expect
     .element(screen.getByLabelText('Tuesday 22:00, 7 opens, Low confidence'))
     .toBeInTheDocument()

@@ -12,6 +12,7 @@ import type { SiteInvitationLookupResult } from '../../generated/site/types.gen.
 import { Route as acceptanceRoute } from '../../routes/acceptance.tsx'
 import { Route as acceptInvitationRoute } from '../../routes/invitations/$token.tsx'
 import { Route as loginRoute } from '../../routes/login.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -35,6 +36,7 @@ test('a signed-out invitee supplies a name and password to accept', async () => 
   await expect
     .element(screen.getByText("You've been invited to join Acme on Sphericon."))
     .toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByText('ada@example.com')).toBeInTheDocument()
   await screen.getByLabelText(/^Your name/).fill('  Ada  ')
   await screen.getByLabelText(/^Password/).fill('s3cret')

@@ -633,7 +633,10 @@ function RunProgress({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
   const counts = imp.counts
   return (
     <Stack gap={4}>
-      <Progress value={imp.rows === 0 ? 0 : (100 * counts.processed) / imp.rows} />
+      <Progress
+        value={imp.rows === 0 ? 0 : (100 * counts.processed) / imp.rows}
+        aria-label={t(($) => $.contactImports.progressLabel)}
+      />
       <Group justify="space-between">
         <Text size="sm" c="dimmed">
           {stopping

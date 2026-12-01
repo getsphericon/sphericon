@@ -3,6 +3,7 @@ import { beforeEach, expect, test } from 'vitest'
 
 import { handleSiteWorkspacesList } from '../../generated/site/msw.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
@@ -41,6 +42,7 @@ test('a tracked link counts as the short link it goes out as, and as written onc
   const { screen } = await render(`Shop https://shop.example/${'p'.repeat(100)}`)
 
   await expect.element(screen.getByText('35 characters · GSM-7 · 1 segment')).toBeVisible()
+  await expectAccessible()
 
   await screen.getByRole('switch', { name: /^Track links/ }).click()
 

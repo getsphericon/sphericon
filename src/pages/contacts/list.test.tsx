@@ -12,6 +12,7 @@ import {
   handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   contactImport,
   page,
@@ -54,6 +55,7 @@ test('uploads a CSV and shows its result in a dialog over the filtered list', as
   const dialog = screen.getByRole('dialog', { name: 'Import contacts' })
   const upload = dialog.getByRole('button', { name: 'Upload' })
   await expect.element(upload).toBeDisabled()
+  await expectAccessible()
   await userEvent.upload(
     screen.container.querySelector('input[type="file"]') ?? document.body,
     new File(['email\nann@example.com'], 'contacts.csv', { type: 'text/csv' }),
@@ -146,6 +148,7 @@ test('Add contact opens the create form in a modal', async () => {
   await screen.getByRole('menuitem', { name: 'Add manually' }).click()
 
   await expect.element(screen.getByRole('dialog')).toBeVisible()
+  await expectAccessible()
   await expect.element(screen.getByLabelText('Email')).toBeVisible()
 })
 
@@ -494,6 +497,7 @@ test('Export CSV opens the choice of columns', async () => {
   await expect
     .element(screen.getByRole('dialog', { name: 'Export contacts as CSV' }))
     .toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByRole('checkbox', { name: 'Custom fields' })).toBeChecked()
 })
 

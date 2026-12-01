@@ -1,8 +1,9 @@
-import { Anchor, Code, Group, Menu, Stack, Table, Tabs, Text, Title } from '@mantine/core'
+import { Anchor, Group, Menu, Stack, Table, Tabs, Text, Title } from '@mantine/core'
 import { IconTrash } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { CodeBlock } from '../../components/CodeBlock.tsx'
 import { MessageFrame } from '../../components/MessageFrame.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
@@ -81,10 +82,10 @@ function CapturedMessage() {
           <MessageFrame html={message.html} title={t(($) => $.capturedMessages.renderedTitle)} />
         </Tabs.Panel>
         <Tabs.Panel value="html" pt="md">
-          <Code block>{message.html}</Code>
+          <CodeBlock>{message.html}</CodeBlock>
         </Tabs.Panel>
         <Tabs.Panel value="text" pt="md">
-          <Code block>{message.text}</Code>
+          <CodeBlock>{message.text}</CodeBlock>
         </Tabs.Panel>
         <Tabs.Panel value="headers" pt="md">
           <Table withTableBorder>

@@ -1,10 +1,10 @@
 import { Stack, Text, Title } from '@mantine/core'
-import { DataTable } from 'mantine-datatable'
 import { useTranslation } from 'react-i18next'
 
 import type { MailboxProviderFigures, RateTriple } from '../generated/site/types.gen.ts'
 import { useFormat } from '../hooks/useFormat.ts'
 import type { FieldColumn } from '../utils/tableColumns.ts'
+import { DataTable } from './DataTable.tsx'
 import { RateCell } from './RateCell.tsx'
 
 // A row's rate over its counts, aligned with its column's numbers. The rows have no floor (ADR

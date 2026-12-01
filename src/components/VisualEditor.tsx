@@ -309,6 +309,13 @@ export function VisualEditor({
           {...(initial && { content: initial })}
           placeholder={t(($) => $.messageEditor.placeholder)}
           onReady={(current) => {
+            // The editable area is a textbox of its own, which the editor leaves without a name. Set on
+            // its element: ProseMirror keeps an attribute it did not set, while `editorProps` would be
+            // replaced the next time the editor's options change.
+            current.editor?.view.dom.setAttribute(
+              'aria-label',
+              t(($) => $.messageEditor.label),
+            )
             current.editor?.on('selectionUpdate', ({ editor: instance }) => {
               if (instance.isFocused) {
                 caret.current = instance.state.selection.to

@@ -3,6 +3,7 @@ import { expect, test } from 'vitest'
 import { handleSiteAnalyticsEvents } from '../generated/site/msw.gen.ts'
 import { EventsReportPage } from '../pages/workspace/analytics/eventsReport.tsx'
 import { Route as eventsRoute } from '../routes/workspaces/$workspaceId/analytics/events.tsx'
+import { expectAccessible } from '../test/expectAccessible.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../test/routeMount.ts'
 import { worker } from '../test/worker.ts'
@@ -24,6 +25,7 @@ test('choosing a window keeps the report and puts the window in the URL', async 
   )
 
   await expect.element(screen.getByRole('heading', { level: 1, name: 'Events' })).toBeVisible()
+  await expectAccessible()
 
   await screen.getByText('Last 90 days').click()
 

@@ -22,6 +22,7 @@ import type {
 } from '../generated/staff/types.gen.ts'
 import { Route as consoleSignupItemRoute } from '../routes/console/_authed/signup-items.$itemId.tsx'
 import { Route as consoleSignupItemsRoute } from '../routes/console/_authed/signup-items.index.tsx'
+import { expectAccessible } from '../test/expectAccessible.ts'
 import { testId } from '../test/payloads.ts'
 import { problem } from '../test/problem.ts'
 import { recording, requestTarget } from '../test/recording.ts'
@@ -80,6 +81,7 @@ test('lists the items with their current version, or that none is published', as
   const { screen } = await renderWithRouter(<ConsoleSignupItemsPage />, LIST)
 
   await expect.element(screen.getByText('Terms of service', { exact: true })).toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByText('2026-10', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Not published', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Mailings consent', { exact: true })).toBeInTheDocument()
@@ -134,6 +136,7 @@ test('adding an item sends it and opens it', async () => {
   await screen.getByRole('combobox', { name: 'Kind' }).click()
   await screen.getByRole('option', { name: 'Optional consent' }).click()
   await screen.getByLabelText('Consent to the mailings').click()
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Add item' }).click()
 
   await expect
@@ -244,6 +247,7 @@ test('publishing a required acceptance warns that it stops every User who has no
   await expect
     .element(dialog.getByText('every User who has not accepted it', { exact: false }))
     .toBeInTheDocument()
+  await expectAccessible()
   expect(labels).toEqual([])
   await dialog.getByRole('button', { name: 'Publish' }).click()
   await expect.poll(() => labels).toEqual(['v2'])
@@ -263,6 +267,8 @@ test('a warning cancelled publishes nothing', async () => {
 
   await screen.getByLabelText('Version label').fill('v1')
   await screen.getByRole('button', { name: 'Publish' }).click()
+  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click()
 
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()

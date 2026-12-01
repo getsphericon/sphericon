@@ -20,6 +20,7 @@ import { zSiteSegmentsUpdateBody } from '../../generated/site/zod.gen.ts'
 import { Route as segmentsEditRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/edit.tsx'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
 import { Route as segmentsCreateRoute } from '../../routes/workspaces/$workspaceId/segments/new.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { EMPTY_CONDITION, eventActions, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { recording, requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -97,6 +98,7 @@ test('creating a segment sends name and a rule, refreshes the list and opens the
   // A new segment starts as the empty rule group, which matches every contact.
   await expect.poll(() => bodies).toEqual([{ name: 'Everyone', condition: EMPTY_CONDITION }])
   await expect.element(screen.getByText('Segment created')).toBeInTheDocument()
+  await expectAccessible()
   await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
   await expect
     .poll(() => router.state.location.pathname)
@@ -283,6 +285,7 @@ test('an edit made while Save is pending stays after the acknowledgement, and le
   await expect.element(screen.getByLabelText('Name', { exact: false })).toHaveValue('Newer name')
   router.history.push('/workspaces/TestWs01')
   await expect.element(screen.getByRole('dialog', { name: 'Leave without saving?' })).toBeVisible()
+  await expectAccessible()
 })
 
 test('leaving while Save is pending does not ask when nothing was edited since', async () => {

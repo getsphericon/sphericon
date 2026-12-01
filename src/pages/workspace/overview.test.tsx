@@ -19,6 +19,7 @@ import type {
   SiteBroadcastResource,
 } from '../../generated/site/types.gen.ts'
 import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/index.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { openFigure, page, testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
@@ -145,6 +146,7 @@ test('nothing that needs attention shows no block', async () => {
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
   await expect.element(screen.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible()
+  await expectAccessible()
 
   await expect.element(screen.getByText('Sends', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Needs attention')).not.toBeInTheDocument()

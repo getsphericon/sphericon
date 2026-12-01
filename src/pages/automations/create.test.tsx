@@ -4,6 +4,7 @@ import { expect, test, vi } from 'vitest'
 import { handleSiteAutomationsCreate } from '../../generated/site/msw.gen.ts'
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -46,6 +47,7 @@ test('creating an automation sends the trimmed name and the default trigger, the
     CREATE_ROUTE,
   )
   await expect.element(screen.getByText('New automation')).toBeInTheDocument()
+  await expectAccessible()
 
   await screen.getByLabelText('Name', { exact: false }).fill('  Welcome  ')
   await screen.getByRole('button', { name: 'Continue' }).click()

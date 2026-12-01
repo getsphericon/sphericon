@@ -34,6 +34,7 @@ import type {
 import { Route as broadcastsEditRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/edit.tsx'
 import { Route as broadcastsReportRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.tsx'
 import { Route as broadcastsCreateRoute } from '../../routes/workspaces/$workspaceId/broadcasts/new.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   emailIntegration,
   page,
@@ -190,6 +191,7 @@ test('creating a broadcast sends only the filled keys, refreshes the list and op
     .poll(() => bodies)
     .toEqual([{ name: 'Launch', segmentId: null, content: { channel: 'email', subject: 'Hello' } }])
   await expect.element(screen.getByText('Broadcast created')).toBeInTheDocument()
+  await expectAccessible()
   await expect.poll(() => requests.list).toEqual([LIST_REQUEST, LIST_REQUEST])
   await expect
     .poll(() => router.state.location.pathname)
@@ -321,7 +323,15 @@ test('a draft can be sent now', async () => {
 
   const send = screen.getByRole('button', { name: 'Send now' })
   await expect.element(send).toBeEnabled()
-  await confirmSendNow(screen)
+  await send.click()
+  await expect
+    .element(screen.getByRole('dialog', { name: 'Send this broadcast now?' }))
+    .toBeVisible()
+  await expectAccessible()
+  await screen
+    .getByRole('dialog', { name: 'Send this broadcast now?' })
+    .getByRole('button', { name: 'Send broadcast' })
+    .click()
 
   await expect.element(screen.getByText('Broadcast is sending')).toBeInTheDocument()
   await expect.poll(() => router.state.location.pathname).toBe(REPORT)
@@ -964,6 +974,7 @@ test('scheduling shows the warnings of the saved message and still schedules', a
 
   const dialog = screen.getByRole('dialog', { name: 'Schedule this broadcast?' })
   await expect.element(dialog.getByText('Image has no alt text')).toBeVisible()
+  await expectAccessible()
   await expect.element(dialog.getByText(missingAlt.element)).toBeVisible()
   await dialog.getByRole('button', { name: 'Schedule broadcast' }).click()
 

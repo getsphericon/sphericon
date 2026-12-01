@@ -155,6 +155,7 @@ export function AppNavbar({ workspaceId }: { workspaceId: string }) {
         exact: true,
       })}
       <NavLink
+        component="button"
         label={t(($) => $.nav.people)}
         leftSection={<IconUsers size={18} />}
         defaultOpened={viewing(people)}
@@ -167,6 +168,7 @@ export function AppNavbar({ workspaceId }: { workspaceId: string }) {
         icon: <IconMailbox size={18} />,
       })}
       <NavLink
+        component="button"
         label={t(($) => $.nav.emails)}
         leftSection={<IconMail size={18} />}
         defaultOpened={viewing(emails)}
@@ -174,13 +176,18 @@ export function AppNavbar({ workspaceId }: { workspaceId: string }) {
         {emails.map((item) => link(item))}
       </NavLink>
       <NavLink
+        component="button"
         label={t(($) => $.nav.workflows)}
         leftSection={<IconRoute size={18} />}
         defaultOpened={viewing(workflows)}
       >
         {workflows.map((item) => link(item))}
       </NavLink>
-      <NavLink label={t(($) => $.nav.website)} leftSection={<IconBrowser size={18} />}>
+      <NavLink
+        component="button"
+        label={t(($) => $.nav.website)}
+        leftSection={<IconBrowser size={18} />}
+      >
         {website.map((item) => (
           <NavLink
             key={item.label}
@@ -192,6 +199,7 @@ export function AppNavbar({ workspaceId }: { workspaceId: string }) {
         ))}
       </NavLink>
       <NavLink
+        component="button"
         label={t(($) => $.nav.analytics)}
         leftSection={<IconChartBar size={18} />}
         defaultOpened={viewing(reports)}

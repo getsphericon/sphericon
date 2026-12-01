@@ -13,9 +13,9 @@ import {
 } from '@mantine/core'
 import { IconCheck, IconCopy } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { DataTable } from 'mantine-datatable'
 import { useTranslation } from 'react-i18next'
 
+import { DataTable } from '../../../components/DataTable.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { ScopesBadge } from '../../../components/ScopesBadge.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'

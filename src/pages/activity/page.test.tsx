@@ -2,6 +2,7 @@ import { expect, test } from 'vitest'
 
 import { handleSiteEventsActions, handleSiteEventsList } from '../../generated/site/msw.gen.ts'
 import { Route as activityRoute } from '../../routes/workspaces/$workspaceId/activity.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { eventActions, testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
@@ -44,6 +45,7 @@ test('renders the event feed with a live toggle and action filter', async () => 
   const { screen } = await renderWithRouter(<ActivityPage />, mount)
 
   await expect.element(screen.getByText('purchase')).toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByText('bob@example.com')).toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Open contact profile' }))

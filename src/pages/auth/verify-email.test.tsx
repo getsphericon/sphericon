@@ -6,6 +6,7 @@ import { handleSiteAuthVerifyEmail } from '../../generated/site/msw.gen.ts'
 import { Route as loginRoute } from '../../routes/login.tsx'
 import { Route as verifyEmailRoute } from '../../routes/verify-email.tsx'
 import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/index.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -79,6 +80,7 @@ test('does not send a password when the confirmation differs', async () => {
   await fillAndSubmit(screen, 'something-else')
 
   await expect.element(screen.getByText('Passwords do not match')).toBeInTheDocument()
+  await expectAccessible()
   expect(bodies).toEqual([{ token: 'tok-v' }])
 })
 

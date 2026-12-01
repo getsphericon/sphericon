@@ -29,6 +29,7 @@ import { Route as channelsRoute } from '../../routes/workspaces/$workspaceId/con
 import { Route as eventsRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/events.tsx'
 import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   page,
   testId,
@@ -98,6 +99,7 @@ test('shows the contact, its custom fields and its events', async () => {
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
 
   await expect.element(screen.getByRole('heading', { name: 'ada@example.com' })).toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByText('Ada Lovelace')).toBeInTheDocument()
   await expect.element(screen.getByText('plan', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('pro', { exact: true })).toBeInTheDocument()
@@ -394,6 +396,7 @@ test('a narrow profile keeps Edit visible and offers permitted contact actions i
       .not.toBeInTheDocument()
     await screen.getByRole('menuitem', { name: 'Erase' }).click()
     await expect.element(screen.getByRole('dialog')).toBeVisible()
+    await expectAccessible()
   } finally {
     await browserPage.viewport(innerWidth, innerHeight)
   }
@@ -418,6 +421,7 @@ test('contacts:erase erases a contact only after confirming the irreversible act
   await expect.element(screen.getByRole('dialog').getByText(/cannot be undone/)).toBeInTheDocument()
   expect(erased).toEqual([])
 
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Erase' }).click()
 
   await expect.poll(() => erased).toEqual([testId(9)])
@@ -449,6 +453,8 @@ test('a member sends a confirmation request after confirming, and is told the em
     .getByRole('button', { name: 'Send confirmation request' })
     .click()
   expect(asked).toEqual([])
+  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  await expectAccessible()
   await screen
     .getByRole('dialog')
     .getByRole('button', { name: 'Send confirmation request' })
@@ -644,9 +650,12 @@ test('records SMS consent with its evidence and an SMS opt-out', async () => {
   await screen.getByLabelText(/^Consent wording/).fill('  Text me offers  ')
   await screen.getByLabelText(/^Source/).fill('phone call')
   await screen.getByLabelText(/^Brand/).fill('Acme')
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Record consent' }).click()
   await expect.element(screen.getByText('SMS consent recorded.')).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Record opt-out' }).click()
+  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Record opt-out' }).click()
 
   await expect.element(screen.getByText('SMS opt-out recorded.')).toBeInTheDocument()

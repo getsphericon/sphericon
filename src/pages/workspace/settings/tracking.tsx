@@ -1,7 +1,8 @@
-import { Anchor, Box, Badge, Code, Group, Stack, Text, Title } from '@mantine/core'
+import { Anchor, Box, Badge, Group, Stack, Text, Title } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { CodeBlock } from '../../../components/CodeBlock.tsx'
 import { CopyTextButton } from '../../../components/CopyTextButton.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
 import {
@@ -75,7 +76,7 @@ function TestEvent({ collectKey, trackerUrl }: { collectKey: string; trackerUrl:
       <Text c="dimmed" size="sm" mb="sm">
         {t(($) => $.settings.testEventDescription)}
       </Text>
-      <Code block>{command}</Code>
+      <CodeBlock>{command}</CodeBlock>
       <CopyTextButton value={command} size="xs" mt="sm" />
     </Box>
   )
@@ -115,7 +116,7 @@ function TrackingSection({
       <Text c="dimmed" size="sm" mb="sm">
         {t(($) => $.settings.trackingDescription)}
       </Text>
-      <Code block>{snippet}</Code>
+      <CodeBlock>{snippet}</CodeBlock>
       <CopyTextButton value={snippet} size="xs" mt="sm" />
       <InstallStatus workspaceId={workspaceId} />
     </Box>

@@ -8,6 +8,7 @@ import {
   handleSiteSegmentsGet,
 } from '../../generated/site/msw.gen.ts'
 import { Route as broadcastsReportRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { MAILBOX_PROVIDER_ROWS, openFigure, testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
@@ -67,6 +68,7 @@ test('renders the broadcast header, counters and rates', async () => {
   const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
 
   await expect.element(screen.getByText('Low confidence', { exact: true }).first()).toBeVisible()
+  await expectAccessible()
   await expect.element(screen.getByText('Machine opens', { exact: true })).toBeVisible()
   await expect.element(screen.getByText('17', { exact: true })).toBeVisible()
   await expect.element(screen.getByText('Big news')).toBeInTheDocument()
@@ -168,6 +170,7 @@ test('cancels a sending broadcast after a confirmation that names the unsent', a
   await expect
     .element(dialog.getByText(/42 recipients have not been sent it yet.*cannot be recalled/))
     .toBeVisible()
+  await expectAccessible()
   await dialog.getByRole('button', { name: 'Cancel broadcast' }).click()
 
   await expect.poll(() => cancelled).toEqual([testId(5)])

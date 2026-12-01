@@ -11,6 +11,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import type { SiteLinkedIdentities } from '../../generated/site/types.gen.ts'
 import { Route as securityRoute } from '../../routes/account/security.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
@@ -55,6 +56,7 @@ test('a linked provider offers only Disconnect', async () => {
   const { screen } = await renderWithRouter(<SecurityPage />, SECURITY)
 
   await expect.element(screen.getByRole('button', { name: 'Disconnect' })).toBeVisible()
+  await expectAccessible()
   const connectButton = screen.getByRole('button', { name: 'Connect' }).elements()
   expect(connectButton).toEqual([])
 })

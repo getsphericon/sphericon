@@ -15,6 +15,7 @@ import { HostUse } from '../../generated/site/types.gen.ts'
 import type { SiteAutomationResource } from '../../generated/site/types.gen.ts'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
 import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   connectionAuthor,
   inAppAuthor,
@@ -86,6 +87,7 @@ test('lists automations with their status: Draft until first published', async (
   await expect
     .element(screen.getByRole('link', { name: 'Welcome flow' }))
     .toHaveAttribute('href', `/workspaces/TestWs01/automations/${testId(1)}`)
+  await expectAccessible()
   // In the table: the state filter above it offers the same words.
   const table = screen.getByRole('table')
   await expect.element(table.getByText('Active', { exact: true })).toBeInTheDocument()
@@ -155,6 +157,7 @@ test('Publish from the row menu confirms with the draft review and publishes onl
   const dialog = screen.getByRole('dialog', { name: PUBLISH_DIALOG })
   const authors = dialog.getByRole('list', { name: 'Authors' })
   await expect.element(authors.getByText('Connection acting for Lena Park')).toBeVisible()
+  await expectAccessible()
   await expect.element(authors.getByText('no host')).toBeVisible()
   await expect.element(authors.getByText('Ada Lovelace in the app')).toBeVisible()
   const host = dialog.getByRole('list', { name: 'Hosts' }).getByRole('listitem')
@@ -217,6 +220,7 @@ test('Publish from the row menu shows the Content checks beside the review', asy
 
   const dialog = screen.getByRole('dialog', { name: PUBLISH_DIALOG })
   await expect.element(dialog.getByText('Send email: Hi')).toBeVisible()
+  await expectAccessible()
   await expect.element(dialog.getByText('Image has no alt text')).toBeVisible()
   await expect
     .element(dialog.getByRole('list', { name: 'Authors' }).getByText('Ada in the app'))

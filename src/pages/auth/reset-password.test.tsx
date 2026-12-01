@@ -3,6 +3,7 @@ import { expect, test } from 'vitest'
 import { handleSiteAuthResetPassword } from '../../generated/site/msw.gen.ts'
 import { Route as loginRoute } from '../../routes/login.tsx'
 import { Route as resetPasswordRoute } from '../../routes/reset-password.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -33,6 +34,7 @@ test('sends the token and new password, then navigates to login', async () => {
   await expect
     .element(screen.getByText('Your password has been reset. Please sign in.'))
     .toBeInTheDocument()
+  await expectAccessible()
   expect(bodies).toEqual([{ token: 'tok-9', password: 'new-secret' }])
   await expect.poll(() => router.state.location.pathname).toBe(loginRoute.to)
 })

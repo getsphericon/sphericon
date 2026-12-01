@@ -18,6 +18,7 @@ import {
   TextOperator,
 } from '../../generated/site/types.gen.ts'
 import type { RuleCondition, SegmentCondition } from '../../generated/site/types.gen.ts'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { eventActions, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -479,6 +480,7 @@ test("an event test's filter opens in its own builder, offering the senders of t
   await expect.element(archived).toBeChecked()
   const sender = screen.getByRole('dialog').getByRole('combobox', { name: 'Value' }).first()
   await expect.element(sender).toHaveValue('Last month (archived)')
+  await expectAccessible()
   await screen.getByRole('button', { name: 'Done' }).click()
   await screen.getByRole('button', { name: 'Preview segment' }).click()
 

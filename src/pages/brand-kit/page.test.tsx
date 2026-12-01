@@ -13,6 +13,7 @@ import type {
   SiteWorkspaceResource,
 } from '../../generated/site/types.gen.ts'
 import { Route as brandKitRoute } from '../../routes/workspaces/$workspaceId/brand-kit.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { hex, workspace as workspacePayload } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { recording, requestTarget } from '../../test/recording.ts'
@@ -72,6 +73,7 @@ test('brand_kit:manage saves the Brand kit and the first save announces the star
   const { screen } = await renderPage(['brand_kit:manage'])
 
   await expect.element(screen.getByText(/also creates four starter templates/)).toBeInTheDocument()
+  await expectAccessible()
   await expect
     .element(screen.getByRole('button', { name: 'Recreate the starter templates' }))
     .not.toBeInTheDocument()

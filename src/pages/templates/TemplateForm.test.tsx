@@ -8,6 +8,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import { Route as templatesEditRoute } from '../../routes/workspaces/$workspaceId/templates/$templateId/edit.tsx'
 import { Route as templatesCreateRoute } from '../../routes/workspaces/$workspaceId/templates/new.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { hex, TIMESTAMPS, UNSAVED_BRAND_KIT, testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
@@ -64,6 +65,7 @@ test('saving a message written in the editor sends its document unchanged and no
 
   const { screen } = await renderWithRouter(<TemplateEditPage />, EDIT_ROUTE)
   await expect.element(screen.getByRole('button', { name: 'Insert variable' })).toBeEnabled()
+  await expectAccessible()
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect

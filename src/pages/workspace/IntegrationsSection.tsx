@@ -4,7 +4,6 @@ import {
   Alert,
   Button,
   Checkbox,
-  Code,
   Collapse,
   Group,
   Menu,
@@ -33,11 +32,12 @@ import {
   IconTrash,
 } from '@tabler/icons-react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
-import { DataTable } from 'mantine-datatable'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { CodeBlock } from '../../components/CodeBlock.tsx'
 import { CopyTextButton } from '../../components/CopyTextButton.tsx'
+import { DataTable } from '../../components/DataTable.tsx'
 import { AddButton, PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
@@ -218,7 +218,7 @@ function IntegrationsList({
           >
             <Stack gap="xs">
               <Text size="sm">{t(($) => $.settings.integrations.twilioCallbacks.body)}</Text>
-              <Code block>{record.hookUrl}</Code>
+              <CodeBlock>{record.hookUrl}</CodeBlock>
               <Group>
                 <CopyTextButton value={record.hookUrl} size="compact-sm" />
               </Group>
@@ -640,7 +640,6 @@ export function IntegrationsSection({ workspace, channelFilter }: IntegrationsSe
                 (kind) => (
                   <UnstyledButton
                     key={kind}
-                    aria-label={providerLabels[kind].title}
                     onClick={() => {
                       form.setFieldValue('provider', providerOf(kind))
                       form.setFieldValue('endpoint', '')

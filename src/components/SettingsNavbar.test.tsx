@@ -3,6 +3,7 @@ import { beforeEach, expect, test } from 'vitest'
 import { handleSiteWorkspacesList } from '../generated/site/msw.gen.ts'
 import type { Permission } from '../generated/site/types.gen.ts'
 import { Route as teamRoute } from '../routes/workspaces/$workspaceId/settings/team.tsx'
+import { expectAccessible } from '../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../test/payloads.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount } from '../test/routeMount.ts'
@@ -35,6 +36,7 @@ test('General is not current on a page under settings', async () => {
   await expect
     .element(screen.getByRole('link', { name: 'Channels', exact: true }))
     .toHaveAttribute('href', '/workspaces/AcmeWs01/settings/channels')
+  await expectAccessible()
   await expect
     .element(screen.getByRole('link', { name: 'Team and security', exact: true }))
     .toHaveAttribute('aria-current', 'page')

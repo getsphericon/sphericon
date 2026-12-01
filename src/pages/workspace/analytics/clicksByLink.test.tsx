@@ -3,6 +3,7 @@ import { expect, test } from 'vitest'
 import { handleSiteAnalyticsClicksByLink } from '../../../generated/site/msw.gen.ts'
 import type { SiteAnalyticsClicksByLink } from '../../../generated/site/types.gen.ts'
 import { Route as clicksByLinkRoute } from '../../../routes/workspaces/$workspaceId/analytics/clicks-by-link.tsx'
+import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { testId } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../../test/routeMount.ts'
@@ -33,6 +34,7 @@ test('lists each link with its clicks and the Broadcast or Automation that carri
   const { screen } = await renderWithRouter(<ClicksByLinkPage />, mountFor('30d'))
 
   await expect.element(screen.getByText('https://shop.test/pricing')).toBeInTheDocument()
+  await expectAccessible()
   await expect
     .element(screen.getByRole('link', { name: 'Spring sale' }))
     .toHaveAttribute('href', `/workspaces/TestWs01/broadcasts/${testId(200)}/report`)

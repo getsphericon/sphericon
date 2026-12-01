@@ -7,6 +7,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import type { SiteCapturedMessageResource } from '../../generated/site/types.gen.ts'
 import { Route as capturedMessageRoute } from '../../routes/workspaces/$workspaceId/captured-messages/$messageId/index.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
@@ -47,6 +48,7 @@ test('renders the message in a frame with no same-origin allowance and no script
   const { screen } = await renderWithRouter(<CapturedMessagePage />, MESSAGE_ROUTE)
 
   await expect.element(screen.getByText('Welcome aboard').first()).toBeInTheDocument()
+  await expectAccessible()
   const frame = screen.getByTitle('Rendered message')
   await expect.element(frame).toBeInTheDocument()
   expect(frame.element().getAttribute('sandbox')).toBe('')

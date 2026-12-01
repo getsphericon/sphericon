@@ -25,6 +25,7 @@ import type {
 import { zUpdateRuleInput } from '../../generated/site/zod.gen.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
 import { Route as rulesCreateRoute } from '../../routes/workspaces/$workspaceId/rules/new.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   EMPTY_CONDITION,
   eventActions,
@@ -149,6 +150,7 @@ test('creating a rule sends its name, trigger events, empty condition and action
       },
     ])
   await expect.element(screen.getByText('Rule created')).toBeInTheDocument()
+  await expectAccessible()
   await expect
     .poll(() => router.state.location.pathname)
     .toBe(routeMount(rulesEditRoute, { workspaceId: 'TestWs01', ruleId: testId(42) }).initialPath)
@@ -231,6 +233,7 @@ test('Publish from the editor confirms with the draft review', async () => {
         .getByText('Ada Lovelace in the app'),
     )
     .toBeVisible()
+  await expectAccessible()
   expect(published).toEqual([])
   await confirmPublish(screen, 'Publish this rule?')
 
@@ -477,6 +480,8 @@ test('Revert clears the field errors of the content it replaces', async () => {
   await screen.getByLabelText('Tag').click()
   await expect.element(screen.getByText('This field is required')).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Revert' }).click()
+  await expect.element(screen.getByRole('dialog', { name: 'Revert without saving?' })).toBeVisible()
+  await expectAccessible()
   await screen
     .getByRole('dialog', { name: 'Revert without saving?' })
     .getByRole('button', { name: 'Revert' })

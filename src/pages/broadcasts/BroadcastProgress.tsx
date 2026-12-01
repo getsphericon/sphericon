@@ -64,7 +64,11 @@ export function BroadcastProgress({ progress }: BroadcastProgressProps) {
           </Text>
         ) : null}
       </Group>
-      <Progress value={percent} animated={progress.remainingCount > 0} />
+      <Progress
+        value={percent}
+        animated={progress.remainingCount > 0}
+        aria-label={t(($) => $.broadcasts.progress.label)}
+      />
       {progress.limitedBy ? (
         <Text size="sm" c="dimmed">
           {limitText(t, progress.limitedBy)}

@@ -1,9 +1,9 @@
 import { Stack } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { DataTable } from 'mantine-datatable'
 import { useTranslation } from 'react-i18next'
 
 import { CenteredEmptyState } from '../../../components/CenteredEmptyState.tsx'
+import { DataTable } from '../../../components/DataTable.tsx'
 import { EventActionName } from '../../../components/EventActionName.tsx'
 import { FilterTextInput } from '../../../components/FilterInputs.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'

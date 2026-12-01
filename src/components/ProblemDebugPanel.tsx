@@ -1,7 +1,8 @@
-import { Code, Stack, Text } from '@mantine/core'
+import { Stack, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import { getProblemDebug } from '../utils/apiErrors.ts'
+import { CodeBlock } from './CodeBlock.tsx'
 
 interface ProblemDebugPanelProps {
   error: unknown
@@ -20,16 +21,14 @@ export function ProblemDebugPanel({ error }: ProblemDebugPanelProps) {
 
   return (
     <Stack gap="xs" ta="left" w="100%">
-      <Code block c="red">
-        {debug.error}
-      </Code>
+      <CodeBlock c="red">{debug.error}</CodeBlock>
       <Text size="sm" c="dimmed">
         {t(($) => $.appError.debugRequest, { method: debug.method, path: debug.path })}
         {debug.requestId === undefined
           ? ''
           : ` · ${t(($) => $.appError.debugRequestId, { id: debug.requestId })}`}
       </Text>
-      {debug.stack === undefined ? null : <Code block>{debug.stack}</Code>}
+      {debug.stack === undefined ? null : <CodeBlock>{debug.stack}</CodeBlock>}
     </Stack>
   )
 }

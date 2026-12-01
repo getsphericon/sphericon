@@ -10,6 +10,7 @@ import {
 import { SignupItemKind } from '../../generated/site/types.gen.ts'
 import { Route as signUpRoute } from '../../routes/sign-up.tsx'
 import { Route as signinPendingRoute } from '../../routes/signin-pending.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
@@ -57,6 +58,7 @@ test('shows who signs up, asks the items unticked and completes the sign-up with
   const { screen, router } = await renderWithRouter(<SigninPendingPage />, MOUNT)
 
   await expect.element(screen.getByText(/nina@gmail\.com with Google/)).toBeInTheDocument()
+  await expectAccessible()
   const terms = screen.getByRole('checkbox', { name: 'Terms of service' })
   await expect.element(terms).not.toBeChecked()
   await expect.element(screen.getByRole('checkbox', { name: 'News from us' })).not.toBeChecked()

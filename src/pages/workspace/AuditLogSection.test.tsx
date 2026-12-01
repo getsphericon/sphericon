@@ -10,6 +10,7 @@ import {
   handleSiteAuditSetRetention,
 } from '../../generated/site/msw.gen.ts'
 import type { AuditEntryResource } from '../../generated/site/types.gen.ts'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { requestTarget } from '../../test/recording.ts'
@@ -64,6 +65,7 @@ test('lists who changed what, with the change', async () => {
   )
 
   await expect.element(screen.getByRole('combobox', { name: 'Action' })).toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByText('John', { exact: true })).toBeInTheDocument()
   await expect
     .element(screen.getByRole('cell', { name: "Changed a member's role" }))
@@ -500,6 +502,7 @@ test('shows the retention window and saves a new one', async () => {
   const dialog = screen.getByRole('dialog')
   const input = dialog.getByLabelText('Keep the log for (days)')
   await expect.element(input).toHaveValue('90')
+  await expectAccessible()
   await input.fill('30')
   await userEvent.keyboard('{Enter}')
   await expect.poll(() => saved).toEqual({ retentionDays: 30, revision: 1 })

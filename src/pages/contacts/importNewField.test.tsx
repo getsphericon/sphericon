@@ -9,6 +9,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import type { ContactImportMappingInput, Permission } from '../../generated/site/types.gen.ts'
 import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/$importId.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { contactImport, page, testId, workspace } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -71,6 +72,7 @@ test('maps a column to a new datetime field, and its preview counts the new fiel
       dateFormat: 'dd/mm/yyyy',
     })
   await expect.element(screen.getByText(/1 new custom fields/)).toBeVisible()
+  await expectAccessible()
 })
 
 test('offers no new field to a Member who cannot manage Custom fields', async () => {

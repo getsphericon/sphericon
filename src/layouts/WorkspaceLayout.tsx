@@ -47,6 +47,7 @@ function WorkspaceSwitcher({
     <Select
       data={data}
       value={workspaceId}
+      aria-label={t(($) => $.accessibility.workspace)}
       allowDeselect={false}
       // The closed select is narrow on a phone: the list sizes to its options, or they wrap and clip.
       comboboxProps={{ width: 'max-content', position: 'bottom-end' }}

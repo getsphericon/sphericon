@@ -3,6 +3,7 @@ import { expect, test } from 'vitest'
 
 import { handleSiteSkippedEntriesList } from '../../generated/site/msw.gen.ts'
 import { Route as skippedEntriesRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/skipped-entries.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { page, testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
@@ -49,6 +50,7 @@ test('lists the skipped entries with their reasons, each contact a link to the c
   const { screen } = await renderWithRouter(<SkippedEntriesPage />, ROUTE)
 
   await expect.element(screen.getByText('Enrolled before')).toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByText('An enrollment was active')).toBeInTheDocument()
   await expect.element(screen.getByText('1-2/2')).toBeInTheDocument()
   await expect
