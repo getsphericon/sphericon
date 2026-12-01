@@ -41,6 +41,12 @@ staffeeClient.setConfig({ baseUrl: '/staff' })
 // tree (the app builds one in src/main.tsx); tests read them off the routes they import.
 createAppRouter(new QueryClient())
 
+// A navigation animates through a View Transition in the app. One still running when a test changes
+// the viewport is aborted, and the browser rejects it as an unhandled error that fails the run
+// whichever test is current. Tests navigate without it, as the router does in a browser without the
+// API (router-core checks that document.startViewTransition is a function).
+Object.defineProperty(document, 'startViewTransition', { value: undefined, configurable: true })
+
 // A native dialog blocks the page, so Vitest answers it with a default (confirm is false) and only
 // warns. The app asks through Mantine modals; one that does not fails the test that opened it.
 for (const name of ['alert', 'confirm', 'prompt', 'print'] as const) {
