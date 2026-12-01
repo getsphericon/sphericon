@@ -1,13 +1,13 @@
-import { Card, Group, Stack, Table, Text, Title } from '@mantine/core'
+import { Card, Group, Table, Text, Title } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
+import { RateCell } from '../components/RateCell.tsx'
 import type { StaffDeliverability, StaffRate } from '../generated/staffee/types.gen.ts'
 import { formatNumber, formatPercent } from './format.ts'
 
-// A rate as its percentage over its "<numerator> / <denominator>" counts: the counts always
-// show, and the percentage is replaced by the floor notice while the rate is undefined
-// (ADR 0011). A Complaint rate also says the share of the deliveries it counts (ADR 0185).
-function RateCell({
+// A rate whose percentage is replaced by the floor notice while it is undefined (ADR 0011). A
+// Complaint rate also says the share of the deliveries it counts (ADR 0185).
+function FlooredRate({
   rate,
   belowFloor,
   coverage,
@@ -19,17 +19,11 @@ function RateCell({
   const { t } = useTranslation()
 
   return (
-    <Stack gap={0}>
-      {rate.rate === null ? (
-        <Text size="sm" c="dimmed">
-          {belowFloor}
-        </Text>
-      ) : (
-        <Text size="sm">{formatPercent(rate.rate)}</Text>
-      )}
-      <Text size="xs" c="dimmed">
-        {`${rate.numerator} / ${rate.denominator}`}
-      </Text>
+    <RateCell
+      counts={rate}
+      rate={rate.rate === null ? belowFloor : formatPercent(rate.rate)}
+      dimmed={rate.rate === null}
+    >
       {coverage !== undefined && coverage.rate !== null && (
         <Text size="xs" c="dimmed">
           {t(($) => $.console.workspace.rates.complaintCoverage, {
@@ -37,7 +31,7 @@ function RateCell({
           })}
         </Text>
       )}
-    </Stack>
+    </RateCell>
   )
 }
 
@@ -81,7 +75,7 @@ export function DeliverabilityCard({ deliverability }: { deliverability: StaffDe
                 <Table.Tr key={domain.sendingDomainId}>
                   <Table.Td>{domain.domain}</Table.Td>
                   <Table.Td>
-                    <RateCell
+                    <FlooredRate
                       rate={domain.complaintRate}
                       coverage={domain.complaintCoverage}
                       belowFloor={t(($) => $.console.workspace.rates.belowComplaintFloor, {
@@ -90,7 +84,7 @@ export function DeliverabilityCard({ deliverability }: { deliverability: StaffDe
                     />
                   </Table.Td>
                   <Table.Td>
-                    <RateCell
+                    <FlooredRate
                       rate={domain.bounceRate}
                       belowFloor={t(($) => $.console.workspace.rates.belowFloor, {
                         floor: deliverability.volumeFloor,

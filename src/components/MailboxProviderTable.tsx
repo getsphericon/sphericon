@@ -5,18 +5,13 @@ import { useTranslation } from 'react-i18next'
 import type { MailboxProviderFigures, RateTriple } from '../generated/site/types.gen.ts'
 import { useFormat } from '../hooks/useFormat.ts'
 import type { FieldColumn } from '../utils/tableColumns.ts'
+import { RateCell } from './RateCell.tsx'
 
-// A rate over the counts it is made of, so a small row reads as small: no floor (ADR 0185).
-function RateCell({ rate }: { rate: RateTriple }) {
+// A row's rate over its counts, aligned with its column's numbers. The rows have no floor (ADR
+// 0185): a rate is undefined only where nothing was counted.
+function ProviderRate({ rate }: { rate: RateTriple }) {
   const { formatRate } = useFormat()
-  return (
-    <Stack gap={0} align="flex-end">
-      <Text size="sm">{formatRate(rate.rate)}</Text>
-      <Text size="xs" c="dimmed">
-        {`${rate.numerator} / ${rate.denominator}`}
-      </Text>
-    </Stack>
-  )
+  return <RateCell counts={rate} rate={formatRate(rate.rate)} align="flex-end" />
 }
 
 // MailboxProviderTable is the email messages split by the Mailbox provider of their recipient
@@ -59,19 +54,19 @@ export function MailboxProviderTable({ rows }: { rows: MailboxProviderFigures[] 
             accessor: 'delivered',
             title: t(($) => $.mailboxProviders.columns.delivered),
             textAlign: 'right',
-            render: (row) => <RateCell rate={row.delivered} />,
+            render: (row) => <ProviderRate rate={row.delivered} />,
           },
           {
             accessor: 'bounced',
             title: t(($) => $.mailboxProviders.columns.bounced),
             textAlign: 'right',
-            render: (row) => <RateCell rate={row.bounced} />,
+            render: (row) => <ProviderRate rate={row.bounced} />,
           },
           {
             accessor: 'clicked',
             title: t(($) => $.mailboxProviders.columns.clicked),
             textAlign: 'right',
-            render: (row) => <RateCell rate={row.clicked} />,
+            render: (row) => <ProviderRate rate={row.clicked} />,
           },
           {
             accessor: 'complainedCount',
@@ -83,7 +78,11 @@ export function MailboxProviderTable({ rows }: { rows: MailboxProviderFigures[] 
             title: t(($) => $.mailboxProviders.columns.complaintRate),
             textAlign: 'right',
             render: (row) =>
-              row.complaintRate === null ? formatRate(null) : <RateCell rate={row.complaintRate} />,
+              row.complaintRate === null ? (
+                formatRate(null)
+              ) : (
+                <ProviderRate rate={row.complaintRate} />
+              ),
           },
         ]}
       />
