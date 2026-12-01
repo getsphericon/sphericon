@@ -5,27 +5,39 @@ import type { QueryKey } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-// An action on the table, an icon with its name in a tooltip in the table's toolbar, beside the
-// filter reset: Refresh, an export of the rows. The page's general actions are in its header.
+// An action on the table, an icon with its name in a tooltip in the table's toolbar: the filter
+// reset, Refresh, an export of the rows. The page's general actions are in its header. An action
+// with nothing to act on (the reset of a clean list) gets `idleHint`, which its tooltip shows
+// instead of its name: it stays in view and focusable, aria-disabled, and fades rather than takes
+// the disabled fill, so it sits level with the other icons (docs/standards/ui.md).
 export function TableToolbarAction({
   label,
   icon,
   loading = false,
+  idleHint,
   onClick,
 }: {
   label: string
   icon: ReactNode
   loading?: boolean
+  idleHint?: string | undefined
   onClick: () => void
 }) {
+  const idle = idleHint !== undefined
   return (
-    <Tooltip withArrow label={label} events={{ hover: true, focus: true, touch: false }}>
+    <Tooltip
+      withArrow
+      label={idleHint ?? label}
+      events={{ hover: true, focus: true, touch: false }}
+    >
       <ActionIcon
         variant="subtle"
         color="gray"
         aria-label={label}
+        aria-disabled={idle}
+        opacity={idle ? 0.4 : 1}
         loading={loading}
-        onClick={onClick}
+        onClick={idle ? undefined : onClick}
       >
         {icon}
       </ActionIcon>
