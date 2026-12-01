@@ -39,7 +39,7 @@ error toast available until dismissed. A success toast closes after the usual de
 - A list page, an analytics section and a settings page open with `PageHeader`
   (`src/components/PageHeader.tsx`): the page's name as `Title order={1}` at the theme's size, then
   a gap of `md` before the toolbar or content. A section of a page that holds a collection of its
-  own (API keys, Sending domains) takes the same header at `order={4}`, with a gap of `sm`. A line
+  own (API tokens, Sending domains) takes the same header at `order={4}`, with a gap of `sm`. A line
   that says what the page or section is for sits dimmed under the name, inside the header
   (`description`), so the gap parts it from the content and not from its title.
 - The control that adds to the collection comes right after the name, behind a short vertical
