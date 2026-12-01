@@ -185,6 +185,17 @@ type messaged interface {
 	Message() string
 }
 
+// IsRefusal reports whether err is a refusal of a domain module: a RefusalError or a FieldsError in
+// its chain. A refusal is the same answer to the same input every time, so a job that gets one
+// ends with it instead of retrying (ADR 0107).
+func IsRefusal(err error) bool {
+	if _, ok := errors.AsType[*RefusalError](err); ok {
+		return true
+	}
+	_, ok := errors.AsType[*FieldsError](err)
+	return ok
+}
+
 // Shown is the text a user is shown for err when it is a refusal of a domain module (a
 // RefusalError or a FieldsError in its chain), and false for any other error, whose text is not
 // written for a user. A result that reports several items at once (a batch) words each failed item

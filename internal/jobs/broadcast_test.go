@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/riverqueue/river/rivertype"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -22,9 +23,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -312,6 +317,69 @@ func TestABroadcastWithTheStartTagIssuesTokensOnlyForContactsWithoutTelegram(t *
 		return lo.FromPtr(env.DB.Contact.GetX(ctx, *tok.ContactID).Email)
 	})
 	assert.ElementsMatch(t, emailed, tokenHolders, "one token per email sent")
+}
+
+// refusingSender answers every send with err and counts the sends it was asked for.
+type refusingSender struct {
+	err   error
+	asked int
+}
+
+func (*refusingSender) DefaultFrom() (address, name string) {
+	return "hello@codebasics.dev", "CodeBasics"
+}
+
+func (s *refusingSender) Send(context.Context, messaging.EmailMessage) (messaging.Receipt, error) {
+	s.asked++
+	return messaging.Receipt{}, s.err
+}
+
+// An email provider that refuses the account (SES's AccessDenied, an unverified identity) holds the
+// Integration with provider_refused, as Telegram's and SMS's refusals do (ADR 0079): the recipients
+// wait pending with their jobs, none is cancelled, and no later run asks the provider again.
+func TestAnEmailProviderRefusalHoldsTheBroadcastInsteadOfEndingItsRecipients(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	sender := &refusingSender{err: fmt.Errorf("ses: send: %w: MessageRejected", messaging.ErrRefused)}
+	mod := newMod(env, resolvingTo(sender), time.Now)
+
+	err := env.SendBroadcastThrough(t, mod, fixtures.BroadcastScheduledID)
+
+	require.ErrorIs(t, err, testhelper.ErrBroadcastWaits)
+	assert.Equal(t, holdreason.ProviderRefused, *env.DB.Broadcast.GetX(ctx, fixtures.BroadcastScheduledID).HoldReason)
+	route, err := mod.Route(ctx, env.DB.Scoped(fixtures.AcmeID), channels.Email, nil)
+	require.NoError(t, err)
+	assert.Equal(t, holdreason.ProviderRefused, route.Hold, "the Integration is held")
+	audience := env.DB.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(fixtures.BroadcastScheduledID)).IDsX(ctx)
+	require.NotEmpty(t, audience)
+	pending := env.DB.BroadcastRecipient.Query().
+		Where(broadcastrecipient.BroadcastID(fixtures.BroadcastScheduledID), broadcasts.Pending()).IDsX(ctx)
+	assert.ElementsMatch(t, audience, pending, "every recipient waits on the hold")
+	for _, job := range env.JobRowsOf(t, jobs.SendRecipientArgs{}.Kind()) {
+		assert.NotContains(t, []rivertype.JobState{rivertype.JobStateCancelled, rivertype.JobStateDiscarded}, job.State,
+			"a held recipient keeps its job")
+	}
+
+	again := env.DeliverQueuedBroadcastsThrough(t, mod)
+	require.ErrorIs(t, again, testhelper.ErrBroadcastWaits)
+	assert.Equal(t, 1, sender.asked, "the held Integration asks the provider no more")
+}
+
+// A refusal of a module, which the job runner ends on any attempt (ADR 0107), gives the recipient up
+// on that attempt: the Broadcast settles instead of waiting on recipients no job will send.
+func TestARefusedRecipientIsGivenUpOnTheAttemptThatEndsItsJob(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	sender := &refusingSender{err: validation.Refuse("test: refused", i18n.ErrorsNameEmpty)}
+
+	err := env.SendBroadcastThrough(t, newMod(env, resolvingTo(sender), time.Now), fixtures.BroadcastScheduledID)
+
+	require.NoError(t, err)
+	assert.Equal(t, broadcast.StatusSent, env.DB.Broadcast.GetX(ctx, fixtures.BroadcastScheduledID).Status)
+	const audience = 31 // Acme's Contacts with an address the Broadcast may reach
+	figures := figuresOf(t, env, fixtures.BroadcastScheduledID)
+	assert.Equal(t, broadcasts.Stats{Recipients: audience, Failed: audience}, figures)
+	assert.Equal(t, audience, sender.asked, "one attempt each: a refusal is not retried")
 }
 
 // A send failure marks the recipient rows failed, finalizes the broadcast with

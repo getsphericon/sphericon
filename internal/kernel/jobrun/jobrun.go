@@ -4,7 +4,11 @@
 // the outcome and never names the queue.
 package jobrun
 
-import "time"
+import (
+	"time"
+
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
+)
 
 // Attempt is the queue's count of a job's runs: Number is this one, from 1, and Limit the last.
 // CreatedAt is when the job was first queued, which a wait bounded since then reads (a call the
@@ -18,6 +22,11 @@ type Attempt struct {
 
 // Last reports whether no attempt follows this one, so that a failure of it is final.
 func (a Attempt) Last() bool { return a.Number >= a.Limit }
+
+// Final reports whether no attempt follows one that failed with err: the last one, or one refused
+// by a module (validation.IsRefusal), which the job runner ends at once (ADR 0107). A module that
+// settles a record when its job gives up settles it on Final, so no refusal leaves it pending.
+func (a Attempt) Final(err error) bool { return a.Last() || validation.IsRefusal(err) }
 
 // Outcome is what one run of a job comes to. The zero Outcome is a job that is done: its work is
 // recorded, there was nothing left to do, or the job was stale.

@@ -221,7 +221,7 @@ func (m *Module) Work(ctx context.Context, s *ent.Scoped, in WorkInput) jobrun.O
 	}
 	// A refusal is not tried again (the job runner ends a refused job), so it is as final as the
 	// last try's failure.
-	if _, refused := validation.Shown(err); !in.Attempt.Last() && !refused {
+	if !in.Attempt.Final(err) {
 		return jobrun.Outcome{Err: err}
 	}
 	// A try that ran out of time fails the import as any other error does. A shutdown that lands
