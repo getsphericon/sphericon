@@ -28,6 +28,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/csvimport"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -194,6 +195,10 @@ func TestARunStoppedMidFileResumesWithTheCountsOfAnUninterruptedRun(t *testing.T
 	assert.Equal(t, created, made, "each Contact written once")
 }
 
+// firstTry is a try of an import's job with tries left after it, so that its failure alone does
+// not fail the import.
+var firstTry = jobrun.Attempt{Number: 1, Limit: contactimports.RunAttempts}
+
 // A try past its time yields after the batch it wrote, the import still running with its
 // checkpoint after that batch, and the next try ends it.
 func TestATryPastItsTimeYieldsAfterABatchAndTheNextResumes(t *testing.T) {
@@ -203,19 +208,19 @@ func TestATryPastItsTimeYieldsAfterABatchAndTheNextResumes(t *testing.T) {
 	imports := testhelper.Module[*contactimports.Module](env)
 	id := runningImport(t, env, emailFile(1500, func(row int) string { return fmt.Sprintf("r%d@example.com", row) }), fixtures.AcmeOwnerMembershipID)
 
-	first, err := imports.Work(ctx, acme, contactimports.WorkInput{ImportID: id, Until: env.FixturesNow().Add(-time.Hour)})
-	require.NoError(t, err)
+	first := imports.Work(ctx, acme, contactimports.WorkInput{ImportID: id, Attempt: firstTry, Until: env.FixturesNow().Add(-time.Hour)})
+	require.NoError(t, first.Err)
 	paused, err := imports.Get(ctx, acme, id)
 	require.NoError(t, err)
-	second, err := imports.Work(ctx, acme, contactimports.WorkInput{ImportID: id})
-	require.NoError(t, err)
+	second := imports.Work(ctx, acme, contactimports.WorkInput{ImportID: id, Attempt: firstTry})
+	require.NoError(t, second.Err)
 	done, err := imports.Get(ctx, acme, id)
 	require.NoError(t, err)
 
-	assert.Equal(t, contactimports.Paused, first)
+	assert.Equal(t, jobrun.Outcome{Yield: true}, first, "the try yields")
 	assert.Equal(t, contactimport.StateRunning, paused.Import.State)
 	assert.Equal(t, 1000, paused.Import.CheckpointRow)
-	assert.Equal(t, contactimports.Ended, second)
+	assert.Equal(t, jobrun.Outcome{}, second, "the try is done")
 	assert.Equal(t, contactimport.StateDone, done.Import.State)
 	assert.Equal(t, 1500, done.Import.Created)
 }
@@ -231,10 +236,10 @@ func pausedAfterABatch(t *testing.T, env *testhelper.TestEnv, membershipID int64
 		return fmt.Sprintf("r%d@example.com", row)
 	})
 	id := runningImport(t, env, file, membershipID)
-	out, err := testhelper.Module[*contactimports.Module](env).Work(t.Context(), env.DB.Scoped(fixtures.AcmeID),
-		contactimports.WorkInput{ImportID: id, Until: env.FixturesNow().Add(-time.Hour)})
-	require.NoError(t, err)
-	require.Equal(t, contactimports.Paused, out)
+	out := testhelper.Module[*contactimports.Module](env).Work(t.Context(), env.DB.Scoped(fixtures.AcmeID),
+		contactimports.WorkInput{ImportID: id, Attempt: firstTry, Until: env.FixturesNow().Add(-time.Hour)})
+	require.NoError(t, out.Err)
+	require.Equal(t, jobrun.Outcome{Yield: true}, out)
 	return id
 }
 
@@ -250,8 +255,8 @@ func TestACancelledRunStopsAfterItsBatchAndKeepsWhatItWrote(t *testing.T) {
 	asked, err := imports.Cancel(ctx, acme, id)
 	require.NoError(t, err)
 	_, again := imports.Cancel(ctx, acme, id)
-	out, err := imports.Work(ctx, acme, contactimports.WorkInput{ImportID: id})
-	require.NoError(t, err)
+	out := imports.Work(ctx, acme, contactimports.WorkInput{ImportID: id, Attempt: firstTry})
+	require.NoError(t, out.Err)
 	ended, err := imports.Get(ctx, acme, id)
 	require.NoError(t, err)
 	chunks, err := acme.ContactImportChunk().Query().Where(contactimportchunk.ContactImportID(id)).IDs(ctx)
@@ -260,7 +265,7 @@ func TestACancelledRunStopsAfterItsBatchAndKeepsWhatItWrote(t *testing.T) {
 
 	assert.Equal(t, contactimport.StateRunning, asked.Import.State, "the job stops it")
 	require.ErrorIs(t, again, contactimports.ErrNotRunning)
-	assert.Equal(t, contactimports.Ended, out)
+	assert.Equal(t, jobrun.Outcome{}, out, "the try is done")
 	assert.Equal(t, contactimport.StateCancelled, ended.Import.State)
 	assert.Equal(t, 1000, ended.Import.Processed)
 	assert.Equal(t, 999, ended.Import.Created)
@@ -285,8 +290,8 @@ func TestARunWhoseMemberLostContactsImportEndsCancelled(t *testing.T) {
 		memberships.ChangeRoleInput{ID: fixtures.AcmeAdminMembershipID, Role: membership.RoleMember})
 	require.NoError(t, err)
 
-	_, err = imports.Work(ctx, acme, contactimports.WorkInput{ImportID: id})
-	require.NoError(t, err)
+	out := imports.Work(ctx, acme, contactimports.WorkInput{ImportID: id, Attempt: firstTry})
+	require.NoError(t, out.Err)
 	ended, err := imports.Get(ctx, acme, id)
 	require.NoError(t, err)
 
@@ -306,8 +311,8 @@ func TestARunWhoseMemberLeftEndsCancelledWithItsAuditEntry(t *testing.T) {
 	id := pausedAfterABatch(t, env, fixtures.AcmeAdminMembershipID)
 	require.NoError(t, testhelper.Module[*memberships.Module](env).Leave(ctx, acme, fixtures.AdminAliceID))
 
-	_, err := imports.Work(ctx, acme, contactimports.WorkInput{ImportID: id})
-	require.NoError(t, err)
+	out := imports.Work(ctx, acme, contactimports.WorkInput{ImportID: id, Attempt: firstTry})
+	require.NoError(t, out.Err)
 	ended, err := imports.Get(ctx, acme, id)
 	require.NoError(t, err)
 	entries := lo.Filter(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(e *events.AuditEntry, _ int) bool {
@@ -413,10 +418,10 @@ func TestARunStoppedByARefusalEndsFailedAtOnce(t *testing.T) {
 		})
 	})
 
-	_, err := testhelper.Module[*contactimports.Module](env).Work(ctx, acme, contactimports.WorkInput{ImportID: id})
+	out := testhelper.Module[*contactimports.Module](env).Work(ctx, acme, contactimports.WorkInput{ImportID: id, Attempt: firstTry})
 	ended, getErr := testhelper.Module[*contactimports.Module](env).Get(ctx, acme, id)
 	require.NoError(t, getErr)
 
-	require.ErrorIs(t, err, refusal)
+	require.ErrorIs(t, out.Err, refusal)
 	assert.Equal(t, contactimport.StateFailed, ended.Import.State)
 }

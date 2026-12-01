@@ -17,11 +17,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
+	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 )
 
 // runQueued runs the plan job queued for a Broadcast (at the schedule given, nil for a send now)
 // and returns its outcome with what the scheduler saw.
-func (d *delivery) runQueued(id int64, scheduledAt *time.Time) (broadcasts.Outcome, *recordingScheduler) {
+func (d *delivery) runQueued(id int64, scheduledAt *time.Time) (jobrun.Outcome, *recordingScheduler) {
 	*d.sched = recordingScheduler{}
 	out := d.del.RunQueued(d.t.Context(), d.s, broadcasts.SendArgs{BroadcastID: id, ScheduledAt: scheduledAt})
 	return out, d.sched
@@ -29,12 +30,12 @@ func (d *delivery) runQueued(id int64, scheduledAt *time.Time) (broadcasts.Outco
 
 // firstAttempt and lastAttempt are a recipient job's runs under a budget of three.
 var (
-	firstAttempt = broadcasts.Attempt{Number: 1, Limit: 3}
-	lastAttempt  = broadcasts.Attempt{Number: 3, Limit: 3}
+	firstAttempt = jobrun.Attempt{Number: 1, Limit: 3}
+	lastAttempt  = jobrun.Attempt{Number: 3, Limit: 3}
 )
 
 // deliver runs one attempt at a recipient's send job.
-func (d *delivery) deliver(recipientID int64, attempt broadcasts.Attempt) broadcasts.Outcome {
+func (d *delivery) deliver(recipientID int64, attempt jobrun.Attempt) jobrun.Outcome {
 	return d.del.DeliverRecipient(d.t.Context(), d.s, recipientID, attempt)
 }
 
@@ -50,7 +51,7 @@ func TestAQueuedPlanOfADraftIsDoneWithNothingPlanned(t *testing.T) {
 
 	out, sched := d.runQueued(fixtures.BroadcastDraftID, nil)
 
-	assert.Equal(t, broadcasts.Outcome{}, out, "draft: unscheduled after the job was queued")
+	assert.Equal(t, jobrun.Outcome{}, out, "draft: unscheduled after the job was queued")
 	assert.Empty(t, sched.sends)
 	assert.Equal(t, broadcast.StatusDraft, d.status(fixtures.BroadcastDraftID))
 	planned := d.recipientIDs(fixtures.BroadcastDraftID)
@@ -62,7 +63,7 @@ func TestAQueuedPlanPlansAScheduledBroadcast(t *testing.T) {
 
 	out, sched := d.runQueued(fixtures.BroadcastScheduledID, nil)
 
-	assert.Equal(t, broadcasts.Outcome{}, out)
+	assert.Equal(t, jobrun.Outcome{}, out)
 	assert.NotEmpty(t, sched.sends)
 	assert.Equal(t, broadcast.StatusSending, d.status(fixtures.BroadcastScheduledID))
 }
@@ -78,13 +79,13 @@ func TestAQueuedPlanOfASupersededScheduleIsDoneWithNothingPlanned(t *testing.T) 
 
 	superseded, sched := d.runQueued(fixtures.BroadcastScheduledID, oldAt)
 
-	assert.Equal(t, broadcasts.Outcome{}, superseded)
+	assert.Equal(t, jobrun.Outcome{}, superseded)
 	assert.Empty(t, sched.sends, "job for the old schedule is superseded")
 	assert.Equal(t, broadcast.StatusScheduled, d.status(fixtures.BroadcastScheduledID))
 
 	current, sched := d.runQueued(fixtures.BroadcastScheduledID, &newAt)
 
-	assert.Equal(t, broadcasts.Outcome{}, current)
+	assert.Equal(t, jobrun.Outcome{}, current)
 	assert.NotEmpty(t, sched.sends, "job for the current schedule runs")
 }
 
@@ -97,13 +98,13 @@ func TestAQueuedPlanOfADelayedJobAcrossSendAndRetry(t *testing.T) {
 
 	retry, sched := d.runQueued(fixtures.BroadcastScheduledID, &at)
 
-	assert.Equal(t, broadcasts.Outcome{}, retry)
+	assert.Equal(t, jobrun.Outcome{}, retry)
 	assert.NotEmpty(t, sched.sends, "retry of the job that started the send")
 
 	d.env.DB.Broadcast.UpdateOneID(fixtures.BroadcastScheduledID).ClearScheduledAt().ExecX(d.t.Context())
 	sentNow, sched := d.runQueued(fixtures.BroadcastScheduledID, &at)
 
-	assert.Equal(t, broadcasts.Outcome{}, sentNow)
+	assert.Equal(t, jobrun.Outcome{}, sentNow)
 	assert.Empty(t, sched.sends, "sent now: the delayed job is superseded")
 }
 
@@ -115,8 +116,8 @@ func TestAQueuedPlanOfAFinishedBroadcastIsDone(t *testing.T) {
 	sent, sentSched := d.runQueued(fixtures.BroadcastSentID, nil)
 	failed, failedSched := d.runQueued(fixtures.BroadcastFailedID, nil)
 
-	assert.Equal(t, broadcasts.Outcome{}, sent)
-	assert.Equal(t, broadcasts.Outcome{}, failed)
+	assert.Equal(t, jobrun.Outcome{}, sent)
+	assert.Equal(t, jobrun.Outcome{}, failed)
 	assert.Empty(t, sentSched.sends)
 	assert.Empty(t, failedSched.sends)
 	assert.Equal(t, broadcast.StatusSent, d.status(fixtures.BroadcastSentID))
@@ -266,7 +267,7 @@ func TestALateLastAttemptAfterTheMailLeftKeepsTheRecipientSent(t *testing.T) {
 
 	out := d.deliver(id, lastAttempt)
 
-	assert.Equal(t, broadcasts.Outcome{}, out)
+	assert.Equal(t, jobrun.Outcome{}, out)
 	assert.False(t, d.pending(id))
 	assert.Equal(t, outboundmessage.StatusSent, d.messageOf(id).Status)
 	sentTo := d.box.recipients()
@@ -279,12 +280,12 @@ func TestALateLastAttemptAfterTheSendKeepsItsOutcome(t *testing.T) {
 	d := newDelivery(t, time.Now)
 	id := d.recipient(fixtures.ContactAliceID)
 	sent := d.deliver(id, firstAttempt)
-	require.Equal(t, broadcasts.Outcome{}, sent)
+	require.Equal(t, jobrun.Outcome{}, sent)
 	d.box.err = errors.New("late")
 
 	out := d.deliver(id, lastAttempt)
 
-	assert.Equal(t, broadcasts.Outcome{}, out)
+	assert.Equal(t, jobrun.Outcome{}, out)
 	assert.Equal(t, outboundmessage.StatusSent, d.messageOf(id).Status)
 	assert.Equal(t, broadcasts.Stats{Recipients: 1, Sent: 1}, d.stats())
 }
@@ -309,5 +310,5 @@ func TestAnUnknownRecipientsJobIsDone(t *testing.T) {
 
 	out := d.deliver(424242, lastAttempt)
 
-	assert.Equal(t, broadcasts.Outcome{}, out)
+	assert.Equal(t, jobrun.Outcome{}, out)
 }

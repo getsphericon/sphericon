@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -54,8 +55,8 @@ func TestCancelStopsTheRecipientsNotSentYet(t *testing.T) {
 	assert.Equal(t, 1, cancelled.Unsent)
 	first := d.deliver(carol, firstAttempt)
 	last := d.deliver(carol, lastAttempt)
-	assert.Equal(t, broadcasts.Outcome{}, first, "a queued job of a cancelled Broadcast is done")
-	assert.Equal(t, broadcasts.Outcome{}, last, "its last attempt gives nothing up")
+	assert.Equal(t, jobrun.Outcome{}, first, "a queued job of a cancelled Broadcast is done")
+	assert.Equal(t, jobrun.Outcome{}, last, "its last attempt gives nothing up")
 	sentTo := d.box.recipients()
 	assert.Equal(t, []string{fixtures.ContactAliceEmail}, sentTo, "only the message sent before Cancel went out")
 	sent := d.messages(carol)
@@ -72,7 +73,7 @@ func TestAPlanOfACancelledBroadcastIsDone(t *testing.T) {
 
 	out, sched := d.runQueued(fixtures.BroadcastSendingID, nil)
 
-	assert.Equal(t, broadcasts.Outcome{}, out)
+	assert.Equal(t, jobrun.Outcome{}, out)
 	assert.Empty(t, sched.sends)
 	planned := d.recipientIDs(fixtures.BroadcastSendingID)
 	assert.Empty(t, planned)
@@ -146,7 +147,7 @@ func TestAPlanRacingCancelSchedulesNothing(t *testing.T) {
 	out, sched := d.runQueued(fixtures.BroadcastSendingID, nil)
 
 	testhelper.Receive(t, cancelled, "Cancel landed after the first Recipients were written")
-	assert.Equal(t, broadcasts.Outcome{}, out, "the plan job is stale")
+	assert.Equal(t, jobrun.Outcome{}, out, "the plan job is stale")
 	assert.Empty(t, sched.sends)
 	rows := d.env.DB.BroadcastRecipient.Query().
 		Where(broadcastrecipient.BroadcastID(fixtures.BroadcastSendingID)).Order(ent.Asc(broadcastrecipient.FieldContactID)).
@@ -263,7 +264,7 @@ func TestAHeldBroadcastIsCancelled(t *testing.T) {
 
 	assert.Equal(t, broadcast.StatusCancelled, cancelled.Broadcast.Status)
 	assert.Equal(t, 1, cancelled.Unsent)
-	assert.Equal(t, broadcasts.Outcome{}, after, "the job of a cancelled Broadcast is done, held or not")
+	assert.Equal(t, jobrun.Outcome{}, after, "the job of a cancelled Broadcast is done, held or not")
 	assert.Nil(t, d.broadcastRow().HoldReason)
 }
 

@@ -19,7 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/httpcall"
+	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -86,7 +86,7 @@ func TestAStepReadsItsVersionsStepsOncePerWrite(t *testing.T) {
 	for range 3 {
 		decision, err := steps.ExecuteHTTP(ctx, s, in)
 		require.NoError(t, err)
-		assert.Equal(t, httpcall.Execution{Wait: 120 * time.Second}, decision)
+		assert.Equal(t, jobrun.Outcome{Wait: 120 * time.Second}, decision)
 	}
 	loaded := loads.all()
 	assert.Equal(t, []int64{version.ID}, loaded, "an unwritten version's steps are read once")
@@ -129,7 +129,7 @@ func TestAStepOpensTheSealedFieldsTheSweepRewrote(t *testing.T) {
 
 	decision, err := steps.ExecuteHTTP(ctx, s, in)
 	require.NoError(t, err, "the step reads the version as the sweep rewrote it")
-	assert.Equal(t, httpcall.Execution{Wait: 120 * time.Second}, decision)
+	assert.Equal(t, jobrun.Outcome{Wait: 120 * time.Second}, decision)
 }
 
 // One kept tree serves the steps that run on its version at once: they only read it.
@@ -141,7 +141,7 @@ func TestAKeptTreeServesConcurrentSteps(t *testing.T) {
 	_, err := steps.ExecuteHTTP(ctx, s, in)
 	require.NoError(t, err)
 
-	decisions := make([]httpcall.Execution, 8)
+	decisions := make([]jobrun.Outcome, 8)
 	errs := make([]error, len(decisions))
 	var wg sync.WaitGroup
 	for i := range decisions {
@@ -150,6 +150,6 @@ func TestAKeptTreeServesConcurrentSteps(t *testing.T) {
 	wg.Wait()
 	for i := range decisions {
 		require.NoError(t, errs[i])
-		assert.Equal(t, httpcall.Execution{Wait: 120 * time.Second}, decisions[i])
+		assert.Equal(t, jobrun.Outcome{Wait: 120 * time.Second}, decisions[i])
 	}
 }

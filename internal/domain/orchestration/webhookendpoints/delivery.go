@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
+	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 )
 
@@ -24,7 +25,7 @@ const (
 type DeliverInput struct {
 	EventName, DeliveryID string
 	Body                  []byte
-	Attempt               httpcall.Attempt
+	Attempt               jobrun.Attempt
 }
 
 // Deliver makes one attempt at a queued delivery to e, the endpoint loaded by the job, through
@@ -32,28 +33,28 @@ type DeliverInput struct {
 // (RecordDelivery, which may disable it and tell its owners) and decides what the job does next by
 // the Subscription policy. A disabled endpoint receives nothing. A receiver that never lets up
 // cancels the delivery; the last attempt's failure is left to end the job as exhausted.
-func (m *Module) Deliver(ctx context.Context, s *ent.Scoped, e *ent.WebhookEndpoint, in DeliverInput) (httpcall.Execution, error) {
+func (m *Module) Deliver(ctx context.Context, s *ent.Scoped, e *ent.WebhookEndpoint, in DeliverInput) (jobrun.Outcome, error) {
 	to, ok, err := m.DeliveryTo(e)
 	if err != nil || !ok {
-		return httpcall.Execution{}, err
+		return jobrun.Outcome{}, err
 	}
 	res, sendErr := m.send(ctx, to.URL, to.Secret, in.EventName, in.DeliveryID, in.Body)
 	if err := m.recordDelivery(ctx, s, e, sendErr, func(ts *ent.Scoped) error {
 		return m.saveAttempt(ctx, ts, e.ID, in.DeliveryID, in.EventName, res)
 	}); err != nil {
-		return httpcall.Execution{}, err
+		return jobrun.Outcome{}, err
 	}
 	if sendErr == nil {
-		return httpcall.Execution{}, nil
+		return jobrun.Outcome{}, nil
 	}
 	decision := httpcall.Subscription.Decide(sendErr, in.Attempt, m.now())
 	switch {
 	case decision.Outcome == httpcall.Wait:
-		return httpcall.Execution{Wait: decision.Wait}, nil
+		return jobrun.Outcome{Wait: decision.Wait}, nil
 	case decision.Outcome == httpcall.GiveUp && decision.Reason != httpcall.AttemptsExhausted:
-		return httpcall.Execution{Cancel: sendErr}, nil
+		return jobrun.Outcome{Cancel: sendErr}, nil
 	}
-	return httpcall.Execution{Retry: sendErr}, nil
+	return jobrun.Outcome{Err: sendErr}, nil
 }
 
 // RecordDelivery applies an outcome to the current failure run, in commit order, at the Instance
