@@ -409,7 +409,8 @@ run = '''
 set -euo pipefail
 cache=$(go env GOCACHE)
 limit_gb=${SPHERICON_GO_CACHE_LIMIT_GB:-40}
-used_kb=$(du -sk "$cache" 2>/dev/null | cut -f1)
+# du fails when an entry vanishes mid-walk (a build, Go's own trim), yet still prints the total.
+used_kb=$(du -sk "$cache" 2>/dev/null | cut -f1 || true)
 used_gb=$(( used_kb / 1024 / 1024 ))
 if [ "$used_kb" -le $(( limit_gb * 1024 * 1024 )) ]; then
   echo "keep    Go build cache ($used_gb GB, limit $limit_gb GB)"
