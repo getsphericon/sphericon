@@ -1,4 +1,4 @@
-import type { MessageStep } from '../../components/conditions/ConditionBuilder.tsx'
+import type { MessageStep } from '../../components/conditions/branchFields.ts'
 import { allSteps, sendsMessage, stepsBefore } from './definition.ts'
 import type { FlowPath, FlowStep } from './definition.ts'
 

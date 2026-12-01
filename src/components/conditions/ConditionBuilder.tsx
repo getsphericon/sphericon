@@ -21,21 +21,17 @@ import {
   EngagementTrackingState,
   EventCountOperator,
   HasOperator,
-  MessageEngagement,
   MessageSender,
   SystemEventAction,
 } from '../../generated/site/types.gen.ts'
 import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
 import { useTimeZone } from '../../hooks/useFormat.ts'
 import {
-  awaitedFieldId,
-  httpFieldId,
   customFieldId,
   eventFieldPrefix,
   eventPresets,
   sentByFieldId,
   sentByOperator,
-  stepMessageFieldId,
   subjectFields,
   subjectless,
   toDraft,
@@ -167,51 +163,6 @@ const placeFields: Record<ConditionPlace, (t: TFunction, contact: Field[]) => Fi
   eventFilter: (t) => [propertyField(t)],
 }
 
-// A send Step whose message a Branch path's Condition may test (ADR 0122): one an Enrollment may
-// have passed when it reaches the Branch. Its label names it on the canvas; opens tells an email's,
-// whose message is opened or clicked, from another Channel's, whose message is only clicked.
-export interface MessageStep {
-  id: string
-  label: string
-  opens: boolean
-}
-
-// The fields of the tests of the Enrollment's own messages, one per send Step: whether its message
-// was opened or clicked, with no value to type. "Did not open" is a negated group.
-function messageFields(t: TFunction, steps: readonly MessageStep[]): Field[] {
-  return steps.map((step) => ({
-    name: stepMessageFieldId(step.id),
-    label: t(($) => $.conditions.stepMessage, { step: step.label }),
-    operators: Object.values(MessageEngagement)
-      .filter((engagement) => step.opens || engagement !== MessageEngagement.OPENED)
-      .map((engagement) => ({
-        name: engagement,
-        label: t(($) => $.conditions.messageEngagements[engagement]),
-        arity: 'unary' as const,
-      })),
-  }))
-}
-
-// The fields of the property tests of the Events earlier Wait for events arrived on (ADR 0136), one
-// per Wait for event by its name, the property's key typed beside it as the triggering Event's.
-function awaitedFields(t: TFunction, names: readonly string[]): Field[] {
-  return names.map((name) => ({
-    name: awaitedFieldId(name),
-    label: t(($) => $.conditions.awaitedProperty, { name }),
-    operators: propertyOperators(t),
-  }))
-}
-
-// The fields of the tests of the bodies earlier HTTP steps kept of their responses (ADR 0161), one
-// per HTTP step by its name, the key typed beside it as an Event's property.
-function httpFields(t: TFunction, names: readonly string[]): Field[] {
-  return names.map((name) => ({
-    name: httpFieldId(name),
-    label: t(($) => $.conditions.httpProperty, { name }),
-    operators: propertyOperators(t),
-  }))
-}
-
 // What a place reads of the Workspace's catalogue to offer the Contact's fields: an Event filter
 // offers none.
 function testsContact(place: ConditionPlace): boolean {
@@ -238,17 +189,10 @@ interface ConditionBuilderProps {
   // The keys offered for a property test: those seen on recent Events of the action an Event filter
   // is about. A suggestion, not a limit.
   propertyKeys?: readonly string[]
-  // The fields an Event filter adds to its property tests: what sent a message's System event.
-  filterFields?: Field[]
-  // The send Steps a Branch path's Condition may test the message of (ADR 0122), in the order the
-  // Enrollment passes them; a Condition of any other place tests none.
-  messageSteps?: readonly MessageStep[]
-  // The names of the Wait for events whose arrived Event a Branch path's Condition may test (ADR
-  // 0136): those an Enrollment may have passed when it reaches the Branch.
-  awaitedNames?: readonly string[]
-  // The names of the HTTP steps whose kept response a Branch path's Condition may test (ADR 0161):
-  // those an Enrollment may have passed when it reaches the Branch. No other place tests one.
-  httpNames?: readonly string[]
+  // The fields the caller adds after the place's own, built by it and kept stable across renders:
+  // an Event filter's what sent a message's System event, a Branch path's what the Enrollment met
+  // before the Branch (branchFields.ts). No other place adds any.
+  extraFields?: readonly Field[]
 }
 
 // Module-level, so the builder's memoized rules see the same props on every render.
@@ -266,10 +210,7 @@ export function ConditionBuilder({
   place,
   propertyValues,
   propertyKeys,
-  filterFields,
-  messageSteps,
-  awaitedNames,
-  httpNames,
+  extraFields,
 }: ConditionBuilderProps) {
   const { t } = useTranslation()
   const labelOf = useEventActionLabel()
@@ -310,22 +251,9 @@ export function ConditionBuilder({
     }))
     return [
       ...placeFields[place](t, [...contactFields(t), ...customFields, ...eventFields]),
-      ...(filterFields ?? []),
-      ...messageFields(t, messageSteps ?? []),
-      ...awaitedFields(t, awaitedNames ?? []),
-      ...httpFields(t, httpNames ?? []),
+      ...(extraFields ?? []),
     ]
-  }, [
-    actionsQuery.data,
-    customFieldsQuery.data,
-    labelOf,
-    t,
-    place,
-    filterFields,
-    messageSteps,
-    awaitedNames,
-    httpNames,
-  ])
+  }, [actionsQuery.data, customFieldsQuery.data, labelOf, t, place, extraFields])
   // What the value editors read: the values and keys a property test is offered, and, where an
   // event test is edited, the Workspace, the editor of its filter and how far back Events are kept.
   const context = useMemo<ValueEditorContext>(
@@ -510,7 +438,7 @@ export function EventFilterBuilder({
         initialValue={initialValue}
         propertyValues={offered}
         propertyKeys={keys.data?.keys ?? NO_KEYS}
-        filterFields={senderFields}
+        extraFields={senderFields}
         onChange={(draft) => onChange(subjectless(draft))}
       />
     </Stack>

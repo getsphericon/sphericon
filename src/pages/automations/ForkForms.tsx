@@ -3,7 +3,8 @@ import { IconArrowDown, IconArrowUp, IconPlus, IconTrash } from '@tabler/icons-r
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { emptyGroup } from '../../components/conditions/condition.ts'
+import { messageFields, propertySourceFields } from '../../components/conditions/branchFields.ts'
+import { awaitedFieldId, emptyGroup, httpFieldId } from '../../components/conditions/condition.ts'
 import { ConditionBuilder } from '../../components/conditions/ConditionBuilder.tsx'
 import { zSplitPathInput } from '../../generated/site/zod.gen.ts'
 import { useSchemaForm } from '../../resources/schemaForm.ts'
@@ -124,9 +125,22 @@ export function BranchForm({
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
   const infoOf = useStepInfo()
-  const messageSteps = useMemo(() => messageStepsOf(infoOf, root, step.id), [infoOf, root, step.id])
-  const awaitedNames = useMemo(() => awaitedBefore(root, step.id), [root, step.id])
-  const httpNames = useMemo(() => httpBefore(root, step.id), [root, step.id])
+  // What the Enrollment met before the Branch, in this order: its messages, the Events its Wait for
+  // events arrived on and the responses its HTTP steps kept.
+  const extraFields = useMemo(
+    () => [
+      ...messageFields(t, messageStepsOf(infoOf, root, step.id)),
+      ...propertySourceFields(t, awaitedBefore(root, step.id), {
+        idOf: awaitedFieldId,
+        labelOf: (name) => t(($) => $.conditions.awaitedProperty, { name }),
+      }),
+      ...propertySourceFields(t, httpBefore(root, step.id), {
+        idOf: httpFieldId,
+        labelOf: (name) => t(($) => $.conditions.httpProperty, { name }),
+      }),
+    ],
+    [t, infoOf, root, step.id],
+  )
   const form = useSchemaForm(
     forkSchemas.branch,
     { paths: step.paths.map(({ id, conditionText }) => ({ id, conditionText })) },
@@ -166,9 +180,7 @@ export function BranchForm({
               <ConditionBuilder
                 workspaceId={workspaceId}
                 place="branch"
-                messageSteps={messageSteps}
-                awaitedNames={awaitedNames}
-                httpNames={httpNames}
+                extraFields={extraFields}
                 initialValue={branchConditionOf(path.conditionText) ?? emptyGroup}
                 onChange={(draft) => form.setFieldValue(field, filterText(draft))}
               />
