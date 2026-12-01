@@ -1,0 +1,15 @@
+id: per-recipient-sum-selects-counted-credits
+valid:
+  - |
+    func sum(s *ent.Scoped, cur string, of predicate.Order) *ent.OrderMovementQuery {
+    	return s.OrderMovement().Query().Where(ordermovement.HasOrderWith(of, order.Currency(cur), countsPerRecipient()))
+    }
+invalid:
+  - |
+    func sum(s *ent.Scoped, cur string, of predicate.Order) *ent.OrderMovementQuery {
+    	return s.OrderMovement().Query().Where(ordermovement.HasOrderWith(of, order.Currency(cur)))
+    }
+  - |
+    func sum(s *ent.Scoped, cur string, of predicate.Order) *ent.OrderMovementQuery {
+    	return s.OrderMovement().Query().Where(ordermovement.HasOrderWith(of, order.Currency(cur), creditedToMessages()))
+    }

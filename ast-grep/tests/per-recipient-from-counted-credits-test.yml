@@ -5,6 +5,10 @@ valid:
     	return revenue.PerRecipient(id, t)
     }
   - |
+    func stepOf(revenue orders.StepAmounts, t orders.Tracked, k orders.VersionStep) orders.PerRecipient {
+    	return revenue.PerRecipient(t, k)
+    }
+  - |
     func counts(st Stats) Stats {
     	st.RevenuePerRecipient = orders.PerRecipient{}
     	return st

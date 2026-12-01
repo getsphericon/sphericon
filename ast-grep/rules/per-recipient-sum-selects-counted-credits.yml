@@ -1,0 +1,22 @@
+id: per-recipient-sum-selects-counted-credits
+language: Go
+severity: error
+message: 'rule 6: a per-recipient amount sums Order Movements without countsPerRecipient; fix: add countsPerRecipient() to the Orders the sum selects (ordermovement.HasOrderWith), as perRecipientAmounts does'
+note: >-
+  Every per-recipient numerator (a Broadcast's, an Automation's, a message's, a send cohort's, a
+  Step's) sums only the Orders whose credit countsPerRecipient selects (ADR 0191): a credit whose
+  message's tracking a default withdrew counts in none. A sum in
+  internal/domain/contacts/orders/perrecipient.go, the one file that builds such amounts, selects its
+  Orders through ordermovement.HasOrderWith with that predicate among them, whatever it groups by.
+rule:
+  kind: call_expression
+  has:
+    field: function
+    regex: ^ordermovement\.HasOrderWith$
+  not:
+    has:
+      field: arguments
+      has:
+        pattern: countsPerRecipient()
+files:
+  - internal/domain/contacts/orders/perrecipient.go
