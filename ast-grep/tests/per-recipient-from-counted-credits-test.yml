@@ -26,3 +26,9 @@ invalid:
     func earned(id, amount int64) orders.MessageAmount { return orders.MessageAmount{MessageID: id, Amount: amount} }
   - |
     func counted(cur *string, amount int64) Counted { return Counted{cur, amount} }
+  - |
+    func counted(figures orders.Figures, id int64) orders.Counted {
+    	var c orders.Counted
+    	c.Amount = figures.Of(id).Amount
+    	return c
+    }

@@ -130,8 +130,9 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   rule refuses a read or a write of the credit's mark (`CreditedTrackingWithdrawnAt…`) outside that
   file and `MarkCreditsWithdrawn` (`attribution.go`); the second refuses a non-empty
   `orders.Counted`, `orders.PerRecipient` or `orders.MessageAmount` literal outside that file and the
-  Orders module's tests, so every per-recipient amount, a cohort's and a Step's included, is summed
-  there through `perRecipientAmounts`.
+  Orders module's tests, and any naming of `orders.Counted` outside the module, so every
+  per-recipient amount, a cohort's and a Step's included, is summed there through
+  `perRecipientAmounts`.
 - **Rule 7, a state is moved by a conditional write.** Each state-shaped field in `ent/schema` carries `schema.Machine()`, `schema.Latch()` or `schema.Attribute(reason)`, a `schema.State` (`ent/schema/state.go`, ADR 0109); the generation (`internal/entgen`) fails on a `_at` field, a `status` or `state` enum or a bool without one. It generates the machine and latch fields into `ent/stateform.go`, with the methods of the update and upsert builders that set or clear each (`SetsState_<Type>_<Method>`, `ClearsState_<Type>_<Method>`, the manifest of roles), and the analyzer `statemoment` reads them, never a method's name: a machine field is set or cleared only inside the `Write` of a `lifecycle.Storage{...}` literal, with a `.Where(...)` on the state it leaves (a machine constructor takes the `lifecycle.Storage` from its caller, as `newMachine` of `secondfactors` does), and a latch only inside the closure passed to `lifecycle.Latch`, conditioned on `<Field>IsNil()`, and never cleared. A lost race is `lifecycle.ErrInvalidTransition`, which the caller handles. Creation, the generated `ent` package and test code (the harness included) are not checked.
 - **Rule 10, `testwrites`.** A call that starts a create through ent (`Create`, `CreateBulk`, `MapCreateBulk` of the
   raw client, a transaction's client or a scoped wrapper: a method the manifest of roles gives the role Start

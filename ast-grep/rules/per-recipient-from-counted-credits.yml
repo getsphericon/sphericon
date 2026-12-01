@@ -7,20 +7,25 @@ note: >-
   (internal/domain/contacts/orders/perrecipient.go, ADR 0191): a credit whose message's tracking a
   default withdrew counts in none, though the attributed revenue keeps it. A value built from any
   other amount (the attributed revenue of figures.Of, a sum of its own) would count that credit, so
-  only that file builds one. The Orders module's own tests build one to check the arithmetic, and
-  the zero value is no amount.
+  only that file builds one, and no package outside the Orders module names an orders.Counted. The
+  Orders module's own tests build one to check the arithmetic, and the zero value is no amount.
 rule:
-  kind: composite_literal
-  all:
-    - has:
-        field: type
-        regex: ^(orders\.)?(Counted|PerRecipient|MessageAmount)$
-    - has:
-        field: body
-        has:
-          any:
-            - kind: keyed_element
-            - kind: literal_element
+  any:
+    - kind: composite_literal
+      all:
+        - has:
+            field: type
+            regex: ^(orders\.)?(Counted|PerRecipient|MessageAmount)$
+        - has:
+            field: body
+            has:
+              any:
+                - kind: keyed_element
+                - kind: literal_element
+    # The numerator itself is named nowhere outside the Orders module: a zero value filled field by
+    # field is a literal by other means.
+    - kind: qualified_type
+      regex: ^orders\.Counted$
 files:
   - '**/*.go'
 ignores:

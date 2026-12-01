@@ -18,6 +18,12 @@ snapshots:
         style: secondary
         start: 65
         end: 68
+  "func counted(figures orders.Figures, id int64) orders.Counted {\n\tvar c orders.Counted\n\tc.Amount = figures.Of(id).Amount\n\treturn c\n}\n":
+    labels:
+      - source: orders.Counted
+        style: primary
+        start: 47
+        end: 61
   "func earned(id, amount int64) orders.MessageAmount { return orders.MessageAmount{MessageID: id, Amount: amount} }\n":
     labels:
       - source: 'orders.MessageAmount{MessageID: id, Amount: amount}'
