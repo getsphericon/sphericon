@@ -4,7 +4,6 @@ import {
   Badge,
   Group,
   Flex,
-  Menu,
   Stack,
   Switch,
   Table,
@@ -12,7 +11,6 @@ import {
   Text,
   Title,
 } from '@mantine/core'
-import { IconChevronDown } from '@tabler/icons-react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { DataTable } from 'mantine-datatable'
@@ -26,19 +24,18 @@ import { EventSummary } from '../../components/EventSummary.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { RemoteAvatar } from '../../components/RemoteAvatar.tsx'
+import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import { TableActions } from '../../components/TableActions.tsx'
 import { RouteFilterReset } from '../../components/TableFilters.tsx'
 import {
-  siteContactsDeleteMutation,
   siteContactsGetOptions,
   siteEventsListOptions,
   siteConfirmationRequestsCreateMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteContactResource } from '../../generated/site/types.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
-import { useContactExport } from '../../hooks/useContactExport.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { usePaginationText } from '../../hooks/usePaginationText.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
@@ -51,13 +48,13 @@ import { withPage } from '../../searchSchemas.ts'
 import { contactFullName, contactIdentifier, contactName } from '../../utils/contactName.ts'
 import { countryName } from '../../utils/countries.ts'
 import { displayValue } from '../../utils/displayValue.ts'
-import { can } from '../../utils/permissions.ts'
 import { formatPhone } from '../../utils/phone.ts'
-import { workspaceOptions } from '../../utils/workspace.ts'
+import { ContactActionItems } from './ContactActionItems.tsx'
 import { ContactTimeline } from './ContactTimeline.tsx'
 import { SmsSection } from './SmsSection.tsx'
 import { TelegramSection } from './TelegramSection.tsx'
 import { TrackingSection } from './TrackingSection.tsx'
+import { useContactActions } from './useContactActions.ts'
 
 const EVENTS_PAGE_SIZE = 10
 
@@ -129,81 +126,24 @@ function ConfirmationRequestButton({ workspaceId, contactId }: ContactParams) {
   )
 }
 
-function ContactActions({ workspaceId, contactId }: ContactParams) {
+// Edit beside one Actions menu, the same at every width: a contact has no state action, so the page
+// has no filled button (docs/standards/ui.md, "Page header").
+function ContactActions({ workspaceId, contactId, name }: ContactParams & { name: string }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const confirm = useConfirmation()
-  const { data: workspace } = useQuery(workspaceOptions(workspaceId))
-  // Erasure is irreversible, so it is offered only with contacts:erase, and exporting only
-  // with contacts:export (the API refuses everyone else with 403).
-  const canErase = can(workspace, 'contacts:erase')
-  const canExport = can(workspace, 'contacts:export')
-
-  const eraseMutation = useResourceMutation({
-    mutation: siteContactsDeleteMutation(),
-    successMessage: t(($) => $.notifications.contactErased),
-    errorTitle: t(($) => $.alerts.eraseErrorTitle),
-    forbiddenMessage: t(($) => $.contacts.eraseForbidden),
-    onDone: async () => navigate({ to: contactsRoute.to, params: { workspaceId } }),
-  })
-
-  const exportMutation = useContactExport(workspaceId)
-
-  const exportData = () => exportMutation.mutate({ id: contactId })
-  const erase = () =>
-    confirm({
-      title: t(($) => $.contacts.eraseConfirmTitle),
-      description: t(($) => $.contacts.eraseConfirmDescription),
-      confirmLabel: t(($) => $.contacts.erase),
-      onConfirm: () => eraseMutation.mutate({ path: { workspaceId, id: contactId } }),
-    })
+  const actions = useContactActions(workspaceId, async () =>
+    navigate({ to: contactsRoute.to, params: { workspaceId } }),
+  )
 
   return (
     <Group gap="xs">
-      <ButtonLink to={contactsEditRoute.to} params={{ workspaceId, contactId }}>
+      <ButtonLink variant="default" to={contactsEditRoute.to} params={{ workspaceId, contactId }}>
         {t(($) => $.actions.edit)}
       </ButtonLink>
-      {canExport && (
-        <Button
-          visibleFrom="sm"
-          variant="default"
-          loading={exportMutation.isPending}
-          onClick={exportData}
-        >
-          {t(($) => $.contacts.export)}
-        </Button>
-      )}
-      {canErase && (
-        <Button visibleFrom="sm" color="red" variant="light" onClick={erase}>
-          {t(($) => $.contacts.erase)}
-        </Button>
-      )}
-      {(canExport || canErase) && (
-        <Menu position="bottom-end">
-          <Menu.Target>
-            <Button
-              hiddenFrom="sm"
-              variant="default"
-              size="xs"
-              rightSection={<IconChevronDown size={14} />}
-            >
-              {t(($) => $.table.actions)}
-            </Button>
-          </Menu.Target>
-          <Menu.Dropdown>
-            {canExport && (
-              <Menu.Item disabled={exportMutation.isPending} onClick={exportData}>
-                {t(($) => $.contacts.export)}
-              </Menu.Item>
-            )}
-            {canExport && canErase && <Menu.Divider />}
-            {canErase && (
-              <Menu.Item color="red" onClick={erase}>
-                {t(($) => $.contacts.erase)}
-              </Menu.Item>
-            )}
-          </Menu.Dropdown>
-        </Menu>
+      {(actions.canExport || actions.canErase) && (
+        <ResourceActionsMenu label={t(($) => $.contacts.actions)}>
+          <ContactActionItems actions={actions} contactId={contactId} name={name} />
+        </ResourceActionsMenu>
       )}
     </Group>
   )
@@ -444,7 +384,11 @@ function ContactDetail({ workspaceId, contactId, activeTab, children }: ContactF
             {fullName ? <Text c="dimmed">{fullName}</Text> : null}
           </Stack>
         </Group>
-        <ContactActions workspaceId={workspaceId} contactId={contactId} />
+        <ContactActions
+          workspaceId={workspaceId}
+          contactId={contactId}
+          name={contactIdentifier(contact) ?? contactId}
+        />
       </Flex>
 
       <Tabs value={activeTab}>

@@ -43,6 +43,7 @@ export default interface Resources {
       "continue": "Continue",
       "delete": "Delete",
       "edit": "Edit",
+      "menu": "Actions",
       "more": "More actions",
       "retry": "Try again",
       "save": "Save",
@@ -1484,6 +1485,7 @@ export default interface Resources {
       "writesColumn": "What {{column}} imports as"
     },
     "contacts": {
+      "actions": "Contact actions",
       "addContact": "Add contact",
       "addContacts": "Add contacts",
       "addManually": "Add manually",
@@ -1499,7 +1501,7 @@ export default interface Resources {
       "detailsTitle": "Details",
       "erase": "Erase",
       "eraseConfirmDescription": "This permanently removes the contact's personal data, events, tags and custom fields, and anonymizes its delivery records. Unsubscribes and suppressions are kept so the person is never mailed again. This cannot be undone.",
-      "eraseConfirmTitle": "Erase this contact?",
+      "eraseConfirmTitle": "Erase {{name}}?",
       "eraseForbidden": "Only workspace owners and admins can erase a contact",
       "eventsTitle": "Events",
       "export": "Export data",

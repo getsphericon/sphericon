@@ -6,6 +6,7 @@ import { page as browserPage, userEvent } from 'vitest/browser'
 import {
   handleSiteContactImportsGet,
   handleSiteContactImportsUpload,
+  handleSiteContactsDelete,
   handleSiteContactsList,
   handleSiteTagsList,
   handleSiteWorkspacesList,
@@ -162,7 +163,7 @@ test('offers manual entry in the same menu when the member cannot import contact
   await expect.element(screen.getByLabelText('Email')).toBeVisible()
 })
 
-test('offers view and edit per contact, and no delete', async () => {
+test('offers view, edit and export per contact, and no erase without contacts:erase', async () => {
   worker.use(handleSiteContactsList({ body: page([ALICE], 1) }))
 
   const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
@@ -171,7 +172,34 @@ test('offers view and edit per contact, and no delete', async () => {
   await screen.getByRole('button', { name: 'More actions' }).first().click()
   await expect.element(screen.getByRole('menuitem', { name: 'View' })).toBeInTheDocument()
   await expect.element(screen.getByRole('menuitem', { name: 'Edit' })).toBeInTheDocument()
-  await expect.element(screen.getByRole('menuitem', { name: 'Delete' })).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('menuitem', { name: 'Export data' })).toBeInTheDocument()
+  await expect.element(screen.getByRole('menuitem', { name: 'Erase' })).not.toBeInTheDocument()
+})
+
+test('a row erases its contact after a confirmation that names it, and the list stays', async () => {
+  const erased: string[] = []
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace({ permissions: ['contacts:erase'] })] }),
+    handleSiteContactsList({ body: page([ALICE], 1) }),
+    handleSiteContactsDelete(({ params }) => {
+      erased.push(params.id)
+      return new HttpResponse(null, { status: 204 })
+    }),
+  )
+
+  const { screen, router } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
+  await screen.getByRole('button', { name: 'More actions' }).first().click()
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'Export data' }))
+    .not.toBeInTheDocument()
+  await screen.getByRole('menuitem', { name: 'Erase' }).click()
+
+  const dialog = screen.getByRole('dialog', { name: 'Erase alice@example.com?' })
+  await expect.element(dialog.getByText(/cannot be undone/)).toBeInTheDocument()
+  await dialog.getByRole('button', { name: 'Erase' }).click()
+
+  await expect.poll(() => erased).toEqual([testId(1)])
+  expect(router.state.location.pathname).toBe(LIST_ROUTE.initialPath)
 })
 
 test('the page in the URL is the page of the contacts requested', async () => {

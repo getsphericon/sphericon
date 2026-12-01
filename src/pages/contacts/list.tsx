@@ -32,9 +32,11 @@ import { contactFullName, contactIdentifier, contactName } from '../../utils/con
 import { countryOptions } from '../../utils/countries.ts'
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
+import { ContactActionItems } from './ContactActionItems.tsx'
 import { ContactImportDetails } from './importPage.tsx'
 import { ContactImportUpload } from './importUpload.tsx'
 import { ContactCreateModal } from './resource.tsx'
+import { useContactActions } from './useContactActions.ts'
 
 // The Workspace's Tags to filter by (the first hundred). The Tag in the URL is always an option, so a link to a Tag
 // the first page of Tags misses still shows what it filters by.
@@ -108,6 +110,7 @@ export function ContactsListPage() {
   const [exportOpened, { open: openExport, close: closeExport }] = useDisclosure(false)
   // Importing a file is offered only with contacts:import (the API refuses everyone else).
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
+  const contactActions = useContactActions(workspaceId)
   const [search, setSearch] = useState(email ?? '')
   // Back/forward or a link changes the URL search: the field follows it, unless it already
   // shows that search (typing trims before it navigates).
@@ -338,6 +341,12 @@ export function ContactsListPage() {
                   >
                     {t(($) => $.actions.edit)}
                   </MenuItemLink>
+                  <ContactActionItems
+                    actions={contactActions}
+                    contactId={record.id}
+                    name={contactIdentifier(record) ?? record.id}
+                    afterOthers
+                  />
                 </RowActionsMenu>
               </Group>
             ),
