@@ -46,6 +46,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/jobextension"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
+	"github.com/getsphericon/sphericon/internal/usecase/eventretention"
 	"github.com/getsphericon/sphericon/internal/usecase/messageretention"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
@@ -66,8 +67,6 @@ type Client struct {
 
 // Retention groups the data-retention settings of the prune jobs.
 type Retention struct {
-	// Events is the age past which analytical Events are deleted (0 disables).
-	Events time.Duration
 	// UnverifiedUsers is the age past which an Unverified User with no Membership is
 	// deleted (0 disables; ADR 0030).
 	UnverifiedUsers time.Duration
@@ -113,7 +112,10 @@ type Deps struct {
 	Workspaces *workspaces.Module
 	// MessageRetention deletes old Outbound messages, keeping their figures (ADR 0143).
 	MessageRetention *messageretention.UseCase
-	Attention        *needsattentionreport.UseCase
+	// EventRetention deletes the analytical Events, their receipts and the Rule Firings past the
+	// window (ADR 0019).
+	EventRetention *eventretention.UseCase
+	Attention      *needsattentionreport.UseCase
 	// Endpoints delivers the queued webhook deliveries (the one module the test sends use too) and
 	// lists the Workspaces whose endpoints ask for a Needs attention transition.
 	Endpoints *webhookendpoints.Module
@@ -197,7 +199,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewLookUpRecipientDomainsWorker(deps.MailboxProviders))
 	river.AddWorker(workers, NewSweepRecipientDomainsWorker(deps.MailboxProviders))
 	river.AddWorker(workers, NewPruneTrackingAttemptsWorker(entClient, now))
-	river.AddWorker(workers, NewPruneEventsWorker(entClient, deps.Rules, deps.Retention.Events, now))
+	river.AddWorker(workers, NewPruneEventsWorker(deps.EventRetention))
 	river.AddWorker(workers, NewPruneSkippedEntriesWorker(deps.Automations, entClient))
 	river.AddWorker(workers, NewPruneFrequencyCountsWorker(deps.FrequencyCaps, entClient))
 	river.AddWorker(workers, NewDateTickWorker(entClient, deps.Automations))

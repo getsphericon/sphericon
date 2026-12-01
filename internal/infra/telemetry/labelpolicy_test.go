@@ -103,7 +103,7 @@ func runJob(t *testing.T, env *testhelper.TestEnv, cfg *config.Config, srvAddr, 
 	client, err := jobs.NewClient(riverdatabasesql.New(pool), jobs.Deps{
 		Ent: env.DB, Outbound: mod, SystemSender: mail,
 		Clock: time.Now, Workspaces: testhelper.Module[*workspaces.Module](env),
-		Retention: jobs.Retention{Events: cfg.EventsRetention, UnverifiedUsers: cfg.UnverifiedUserRetention},
+		Retention: jobs.Retention{UnverifiedUsers: cfg.UnverifiedUserRetention},
 	})
 	require.NoError(t, err)
 	admin := testhelper.RiverClientOn(t, pool)

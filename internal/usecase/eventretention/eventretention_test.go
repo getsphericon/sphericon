@@ -1,4 +1,4 @@
-package jobs_test
+package eventretention_test
 
 import (
 	"testing"
@@ -14,8 +14,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/eventretention"
 )
 
 const eventsRetention = 400 * 24 * time.Hour
@@ -42,8 +42,9 @@ var (
 
 func pruneEvents(t *testing.T, env *testhelper.TestEnv, retention time.Duration) {
 	t.Helper()
-	w := jobs.NewPruneEventsWorker(env.DB, rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now), retention, time.Now)
-	require.NoError(t, w.Work(t.Context(), job(jobs.PruneEventsArgs{})))
+	u := eventretention.New(env.DB, rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now), retention, time.Now)
+	_, err := u.Prune(t.Context())
+	require.NoError(t, err)
 }
 
 // presentEvents are the Events of ids still stored.
@@ -112,7 +113,7 @@ func firingPresent(t *testing.T, env *testhelper.TestEnv, id int64) bool {
 	return env.DB.RuleFiring.Query().Where(rulefiring.ID(id)).ExistX(t.Context())
 }
 
-// Firings expire with the analytical window (ADR 0019): the same job, the same cutoff.
+// Firings expire with the analytical window (ADR 0019): the same use case, the same cutoff.
 func TestPruneEventsDeletesRuleFiringsPastTheWindowOnly(t *testing.T) {
 	env := testhelper.Setup(t)
 

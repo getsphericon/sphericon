@@ -8,9 +8,9 @@ import (
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/drain"
+	"github.com/getsphericon/sphericon/internal/usecase/eventretention"
 )
 
 // PruneEventsArgs is the daily tick that deletes expired analytical Events
@@ -19,36 +19,25 @@ type PruneEventsArgs struct{}
 
 func (PruneEventsArgs) Kind() string { return "events_retention" }
 
-// PruneEventsWorker deletes analytical Events older than the retention window, with the Rule
-// Firings and the receipts of external facts kept for the same window.
-// Evidentiary Events are never deleted by age. It is instance-wide, so it holds
-// the raw ent client; a zero retention disables it.
+// PruneEventsWorker runs Event retention: the analytical Events, their receipts and the Rule
+// Firings past the window (eventretention.UseCase.Prune).
 type PruneEventsWorker struct {
 	river.WorkerDefaults[PruneEventsArgs]
 
-	ent       *ent.Client
-	rules     *rules.Module
-	retention time.Duration
-	now       func() time.Time
+	retention *eventretention.UseCase
 }
 
-// NewPruneEventsWorker builds the prune of analytical Events older than retention (0 disables it),
-// by the Instance clock now; firings, the Rules module, prunes its Firings by the same window.
-func NewPruneEventsWorker(client *ent.Client, firings *rules.Module, retention time.Duration, now func() time.Time) *PruneEventsWorker {
-	return &PruneEventsWorker{ent: client, rules: firings, retention: retention, now: now}
+// NewPruneEventsWorker builds the tick over the use case.
+func NewPruneEventsWorker(retention *eventretention.UseCase) *PruneEventsWorker {
+	return &PruneEventsWorker{retention: retention}
 }
 
 func (w *PruneEventsWorker) Work(ctx context.Context, _ *river.Job[PruneEventsArgs]) error {
-	deleted, err := events.PruneEvents(ctx, w.ent, w.retention, drain.Size, w.now())
-	if err := logPruned(ctx, "expired events pruned", deleted, err); err != nil {
-		return err
-	}
-	receipts, err := events.PruneReceipts(ctx, w.ent, w.retention, drain.Size, w.now())
-	if err := logPruned(ctx, "expired event receipts pruned", receipts, err); err != nil {
-		return err
-	}
-	firings, err := w.rules.PruneFirings(ctx, w.ent, w.retention, drain.Size)
-	return logPruned(ctx, "expired rule firings pruned", firings, err)
+	pruned, err := w.retention.Prune(ctx)
+	logDeleted(ctx, "expired events pruned", pruned.Events)
+	logDeleted(ctx, "expired event receipts pruned", pruned.Receipts)
+	logDeleted(ctx, "expired rule firings pruned", pruned.Firings)
+	return err
 }
 
 // logPruned is the end of a prune job: its error, or else what it pruned, logged when it pruned
@@ -57,10 +46,15 @@ func logPruned[N int | int64](ctx context.Context, msg string, deleted N, err er
 	if err != nil {
 		return err
 	}
+	logDeleted(ctx, msg, deleted)
+	return nil
+}
+
+// logDeleted logs what a prune deleted, when it deleted any rows.
+func logDeleted[N int | int64](ctx context.Context, msg string, deleted N) {
 	if deleted > 0 {
 		slog.InfoContext(ctx, msg, "deleted", deleted)
 	}
-	return nil
 }
 
 // PruneTrackingAttemptsArgs expires diagnostic payloads independently of analytical Event retention.

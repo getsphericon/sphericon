@@ -2,6 +2,7 @@ package jobs_test
 
 import (
 	"testing"
+	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -15,6 +16,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
+
+// eventsRetention is the Event retention window the skipped entries expire with.
+const eventsRetention = 400 * 24 * time.Hour
 
 // welcomeSkipped is the ids of the Welcome series' skipped entries, as the automations module lists
 // them.
