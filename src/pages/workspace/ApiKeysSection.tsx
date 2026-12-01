@@ -175,7 +175,7 @@ export function ApiKeysSection({
     <Box>
       <PageHeader
         order={4}
-        title={t(($) => $.settings.apiKeysTitle)}
+        title={t(($) => $.settings.tokens.title)}
         add={
           canManage ? (
             <AddButton label={t(($) => $.settings.tokens.add)} onClick={openCreate} />
