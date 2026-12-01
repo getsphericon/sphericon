@@ -70,7 +70,7 @@ func New(spec []byte, api http.Handler, auth Authenticator, opts ...Option) (htt
 	for _, book := range books {
 		srv.AddPrompt(book.prompt(), book.handler)
 	}
-	srv.AddReceivingMiddleware(sendLock(sendTools, auth))
+	srv.AddReceivingMiddleware(sendLock(sendTools))
 	streamable := mcp.NewStreamableHTTPHandler(
 		func(*http.Request) *mcp.Server { return srv },
 		&mcp.StreamableHTTPOptions{Stateless: true, JSONResponse: true, PropagateRequestCancellation: true},
@@ -80,14 +80,14 @@ func New(spec []byte, api http.Handler, auth Authenticator, opts ...Option) (htt
 
 // sendLock hides send-class tools from tools/list and refuses a direct call to
 // them unless the connecting token carries mcp:send.
-func sendLock(sendTools map[string]bool, auth Authenticator) mcp.Middleware {
+func sendLock(sendTools map[string]bool) mcp.Middleware {
 	return func(next mcp.MethodHandler) mcp.MethodHandler {
 		return func(ctx context.Context, method string, req mcp.Request) (mcp.Result, error) {
 			switch method {
 			case "tools/list":
 				res, err := next(ctx, method, req)
 				list, ok := res.(*mcp.ListToolsResult)
-				if err != nil || !ok || canSend(ctx, auth, req.GetExtra()) {
+				if err != nil || !ok || canSend(ctx) {
 					return res, err
 				}
 				kept := *list
@@ -95,7 +95,7 @@ func sendLock(sendTools map[string]bool, auth Authenticator) mcp.Middleware {
 				return &kept, nil
 			case "tools/call":
 				if params, ok := req.GetParams().(*mcp.CallToolParamsRaw); ok && sendTools[params.Name] &&
-					!canSend(ctx, auth, req.GetExtra()) {
+					!canSend(ctx) {
 					return toolError("refused: " + params.Name + " is a send-class tool and needs the " + string(apitokens.ScopeMcpSend) + " scope on the API token"), nil
 				}
 			}
@@ -104,17 +104,9 @@ func sendLock(sendTools map[string]bool, auth Authenticator) mcp.Middleware {
 	}
 }
 
-// canSend reports whether the connecting token carries mcp:send.
-func canSend(ctx context.Context, auth Authenticator, extra *mcp.RequestExtra) bool {
-	if extra == nil || extra.Header == nil {
-		return false
-	}
-	token, ok := strings.CutPrefix(extra.Header.Get("Authorization"), "Bearer ")
-	if !ok {
-		return false
-	}
-	ctx, err := auth.Authenticate(ctx, externalapi.BearerAuth{Token: token})
-	return err == nil && apiauth.HasScope(apiauth.GetTokenAuth(ctx), apitokens.ScopeMcpSend)
+// canSend reports whether the connecting token, which requireToken authenticated, carries mcp:send.
+func canSend(ctx context.Context) bool {
+	return apiauth.HasScope(apiauth.GetTokenAuth(ctx), apitokens.ScopeMcpSend)
 }
 
 // Option configures [New].
@@ -147,7 +139,8 @@ func requireToken(auth Authenticator, metadataURL string, next http.Handler) htt
 			problem.WriteDetail(r.Context(), w, http.StatusUnauthorized, "missing bearer token")
 			return
 		}
-		if _, err := auth.Authenticate(r.Context(), externalapi.BearerAuth{Token: token}); err != nil {
+		authed, err := auth.Authenticate(r.Context(), externalapi.BearerAuth{Token: token})
+		if err != nil {
 			if errors.Is(err, apiauth.ErrUnauthorized) {
 				challenge(w, `error="invalid_token"`)
 				problem.WriteDetail(r.Context(), w, http.StatusUnauthorized, "invalid bearer token")
@@ -158,7 +151,9 @@ func requireToken(auth Authenticator, metadataURL string, next http.Handler) htt
 			problem.ErrorHandler(r.Context(), w, r, err)
 			return
 		}
-		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), mcpRequestKey{}, r.Context())))
+		// The token's context goes on to every tool call of the request: the send lock reads it, and the
+		// /api request a call dispatches is not authenticated or charged again (ExternalSecurityHandler).
+		next.ServeHTTP(w, r.WithContext(context.WithValue(authed, mcpRequestKey{}, authed)))
 	})
 }
 

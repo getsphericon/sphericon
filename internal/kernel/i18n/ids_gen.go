@@ -316,6 +316,7 @@ var (
 	ErrorsOauthRedirectUrisCount                          = ID{key: "errors.oauth_redirect_uris_count"}
 	ErrorsOauthRequestInvalid                             = ID{key: "errors.oauth_request_invalid"}
 	ErrorsOauthScopeExceedsGrant                          = ID{key: "errors.oauth_scope_exceeds_grant"}
+	ErrorsOperationClosedToTokens                         = ID{key: "errors.operation_closed_to_tokens"}
 	ErrorsOptionalConsentNotFound                         = ID{key: "errors.optional_consent_not_found"}
 	ErrorsOptionalConsentNotOptional                      = ID{key: "errors.optional_consent_not_optional"}
 	ErrorsOptionalConsentStale                            = ID{key: "errors.optional_consent_stale"}
@@ -415,6 +416,7 @@ var (
 	ErrorsSendingWindowDayRepeated                        = ID{key: "errors.sending_window_day_repeated"}
 	ErrorsSendingWindowHours                              = ID{key: "errors.sending_window_hours"}
 	ErrorsSendingWindowNeverOpens                         = ID{key: "errors.sending_window_never_opens"}
+	ErrorsServiceCredentialForbidden                      = ID{key: "errors.service_credential_forbidden"}
 	ErrorsServiceCredentialInactive                       = ID{key: "errors.service_credential_inactive"}
 	ErrorsServiceCredentialInvalid                        = ID{key: "errors.service_credential_invalid"}
 	ErrorsServiceCredentialNotFound                       = ID{key: "errors.service_credential_not_found"}
@@ -456,6 +458,7 @@ var (
 	ErrorsTimezoneUnknown                                 = ID{key: "errors.timezone_unknown"}
 	ErrorsTokenNotFound                                   = ID{key: "errors.token_not_found"}
 	ErrorsTokenScopeEscalation                            = ID{key: "errors.token_scope_escalation"}
+	ErrorsTokenScopeRequired                              = ID{key: "errors.token_scope_required"}
 	ErrorsTokenScopeUnknown                               = ID{key: "errors.token_scope_unknown"}
 	ErrorsTooFew                                          = ID{key: "errors.too_few"}
 	ErrorsTooLong                                         = ID{key: "errors.too_long"}

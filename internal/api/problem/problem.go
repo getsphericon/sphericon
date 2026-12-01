@@ -56,16 +56,6 @@ type Error struct {
 
 func (e *Error) Error() string { return e.Detail }
 
-// Problem is the status and the detail the request is answered with.
-func (e *Error) Problem() (status int, detail string) { return e.Status, e.Detail }
-
-// Known is an error a handler or a security handler returns that carries the problem it is
-// answered with: the HTTP status and the localized detail (a token without a scope, Error).
-type Known interface {
-	error
-	Problem() (status int, detail string)
-}
-
 type exchangeKey struct{}
 
 // exchange is the request a problem answers and its writer: the log line names the request, a
@@ -123,10 +113,9 @@ func decide(ctx context.Context, ex *exchange, err error) (int, *siteapi.Problem
 		}
 		return http.StatusTooManyRequests, p
 	}
-	// A handler error that knows its own problem (a token without a scope) is answered as it says.
-	if known, ok := errors.AsType[Known](err); ok {
-		status, detail := known.Problem()
-		return status, Body(status, detail)
+	// A handler error that knows its own problem (a link that expired) is answered as it says.
+	if known, ok := errors.AsType[*Error](err); ok {
+		return known.Status, Body(known.Status, known.Detail)
 	}
 	// A refusal of a module that every surface answers alike (review rule 15).
 	if status, body, ok := refusal(err); ok {
