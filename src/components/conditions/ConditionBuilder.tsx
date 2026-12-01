@@ -24,8 +24,14 @@ import {
   MessageSender,
   SystemEventAction,
 } from '../../generated/site/types.gen.ts'
+import {
+  zSiteAutomationsListQuery,
+  zSiteBroadcastsListQuery,
+  zSiteTagsListQuery,
+} from '../../generated/site/zod.gen.ts'
 import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
 import { useTimeZone } from '../../hooks/useFormat.ts'
+import { maxPageSize } from '../../utils/bounds.ts'
 import {
   customFieldId,
   eventFieldId,
@@ -302,8 +308,10 @@ export function ConditionBuilder({
 }
 
 // How many Tags, Broadcasts and Automations an Event filter offers: the first page of each list,
-// as a suggestion.
-const SUGGESTIONS = 100
+// the most a page of the contract holds, as a suggestion.
+const TAG_SUGGESTIONS = maxPageSize(zSiteTagsListQuery)
+const BROADCAST_SUGGESTIONS = maxPageSize(zSiteBroadcastsListQuery)
+const AUTOMATION_SUGGESTIONS = maxPageSize(zSiteAutomationsListQuery)
 
 // The actions whose `tag` names a Tag of the catalogue.
 const TAG_ACTIONS = new Set<string>([
@@ -367,25 +375,31 @@ export function EventFilterBuilder({
   const keys = useQuery(siteEventsPropertyKeysOptions({ path: { workspaceId }, query: { action } }))
   const message = actions.data?.messageActions.includes(action) ?? false
   const tags = useQuery({
-    ...siteTagsListOptions({ path: { workspaceId }, query: { pageSize: SUGGESTIONS } }),
+    ...siteTagsListOptions({ path: { workspaceId }, query: { pageSize: TAG_SUGGESTIONS } }),
     enabled: TAG_ACTIONS.has(action),
   })
   const fields = useQuery({
     ...siteCustomFieldsListOptions({ path: { workspaceId } }),
     enabled: action === SystemEventAction.CONTACT_FIELD_CHANGED,
   })
-  const page = (withArchived: boolean) => ({
+  const page = (pageSize: number, withArchived: boolean) => ({
     path: { workspaceId },
-    query: { pageSize: SUGGESTIONS, archived: withArchived },
+    query: { pageSize, archived: withArchived },
   })
-  const broadcasts = useQuery({ ...siteBroadcastsListOptions(page(false)), enabled: message })
-  const automations = useQuery({ ...siteAutomationsListOptions(page(false)), enabled: message })
+  const broadcasts = useQuery({
+    ...siteBroadcastsListOptions(page(BROADCAST_SUGGESTIONS, false)),
+    enabled: message,
+  })
+  const automations = useQuery({
+    ...siteAutomationsListOptions(page(AUTOMATION_SUGGESTIONS, false)),
+    enabled: message,
+  })
   const oldBroadcasts = useQuery({
-    ...siteBroadcastsListOptions(page(true)),
+    ...siteBroadcastsListOptions(page(BROADCAST_SUGGESTIONS, true)),
     enabled: message && archived,
   })
   const oldAutomations = useQuery({
-    ...siteAutomationsListOptions(page(true)),
+    ...siteAutomationsListOptions(page(AUTOMATION_SUGGESTIONS, true)),
     enabled: message && archived,
   })
   const offered = useMemo<PropertyValues>(() => {
