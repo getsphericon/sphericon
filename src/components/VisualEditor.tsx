@@ -3,7 +3,6 @@ import {
   Button,
   Divider,
   Group,
-  Menu,
   Paper,
   Popover,
   Stack,
@@ -36,7 +35,7 @@ import * as z from 'zod'
 import type { EditorTheme } from '../utils/brandTheme.ts'
 import { docCodec } from '../utils/messageDoc.ts'
 import type { MessageDoc } from '../utils/messageDoc.ts'
-import { PropertyTagInsert } from './PropertyTagInsert.tsx'
+import { MergeTagMenu } from './MergeTagMenu.tsx'
 
 export interface VisualEditorProps {
   // The document the editor opens with; read once, the editor owns it afterwards.
@@ -251,27 +250,13 @@ export function VisualEditor({
 
   return (
     <Stack gap="xs">
-      <Group>
-        <Menu>
-          <Menu.Target>
-            <Button variant="default" size="xs" disabled={tiptap === null}>
-              {t(($) => $.messageEditor.insertVariable)}
-            </Button>
-          </Menu.Target>
-          <Menu.Dropdown>
-            {variables.map((name) => (
-              <Menu.Item key={name} onClick={() => insertVariable(name)}>
-                {name}
-              </Menu.Item>
-            ))}
-          </Menu.Dropdown>
-        </Menu>
-        <PropertyTagInsert
-          sources={propertySources}
-          disabled={tiptap === null}
-          onInsert={insertVariable}
-        />
-      </Group>
+      <MergeTagMenu
+        label={t(($) => $.messageEditor.insertVariable)}
+        tags={variables}
+        sources={propertySources}
+        disabled={tiptap === null}
+        onInsert={insertVariable}
+      />
       {tiptap ? <EditorToolbar editor={tiptap} /> : null}
       {/* The sheet is white and its text black in both app schemes, on purpose: it is a preview of the
           email, and the email does not follow the app's scheme. The editor's basic theme sets no
