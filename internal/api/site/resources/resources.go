@@ -99,6 +99,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/timezone"
 	"github.com/getsphericon/sphericon/internal/kernel/tokenscope"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
+	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 )
 
@@ -187,6 +188,7 @@ import (
 // goverter:extend providerLimitSource
 // goverter:extend broadcastLimit
 // goverter:extend nilSendCap
+// goverter:extend nilEventReference
 // goverter:extend optTimestamp
 // goverter:extend optInt32
 // goverter:extend optString
@@ -400,13 +402,13 @@ type Converter interface {
 
 	// goverter:useEmptyOnNil:slice
 	ContactTimelineToResource(source *analyticsreport.ContactTimeline) *siteapi.SiteContactTimeline
-	// The email's subject is not on the Event: the handler reads it from the Outbound message.
-	// goverter:map ContactID ContactId | nilEntityID
-	// goverter:ignore EmailSubject
-	// goverter:map . Properties | eventProperties
-	EventToResource(source *ent.Event) siteapi.SiteEventResource
-	// goverter:useEmptyOnNil:slice
-	EventsToResources(source []*ent.Event) []siteapi.SiteEventResource
+	// An entry of the Event log: the Event's own fields, and what its row names as the Event log
+	// resolved it.
+	// goverter:autoMap Event
+	// goverter:map Event.ContactID ContactId | nilEntityID
+	// goverter:map Event Properties | eventProperties
+	EventLogEntryToResource(source eventlog.Entry) siteapi.SiteEventResource
+	EventReferenceToResource(source eventlog.Reference) siteapi.SiteEventReference
 	LinkClicksToResource(source []linkclick.Clicks) []siteapi.LinkClicks
 	// The Reporting currency is the Workspace's, null until chosen; the sums are minor units.
 	// goverter:autoMap Credited
@@ -1013,7 +1015,7 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	AutomationsListPage(source pagination.Page[*ent.Automation]) (*siteapi.SiteAutomationsListOK, error)
 	// goverter:useEmptyOnNil:slice
-	EventsListPage(source pagination.Page[*ent.Event]) *siteapi.SiteEventsListOK
+	EventsListPage(source pagination.Page[eventlog.Entry]) *siteapi.SiteEventsListOK
 	// goverter:useEmptyOnNil:slice
 	TemplatesListPage(source pagination.Page[*ent.EmailTemplate]) *siteapi.SiteTemplatesListOK
 	// goverter:useEmptyOnNil:slice
@@ -1216,6 +1218,11 @@ func providerLimitSource(c Converter, v providerlimit.Source) siteapi.NilProvide
 		return siteapi.NilProviderLimitSource{Null: true}
 	}
 	return siteapi.NewNilProviderLimitSource(c.ProviderLimitSourceToResource(v))
+}
+
+// nilEventReference is null on an Event that names no such record.
+func nilEventReference(c Converter, v *eventlog.Reference) siteapi.NilSiteEventReference {
+	return convert.NilVia[siteapi.NilSiteEventReference](v, c.EventReferenceToResource)
 }
 
 // nilSendCap is null exactly when no Send cap applies.

@@ -992,6 +992,24 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Automat
 	return a, db.NotFoundAs(err, ErrNotFound)
 }
 
+// ByIDs returns the Workspace's Automations of the ids, archived or not, keyed by id, each with its
+// id and name only: an id the Workspace has no Automation of is not a key.
+func (m *Module) ByIDs(ctx context.Context, s *ent.Scoped, ids []int64) (map[int64]*ent.Automation, error) {
+	byID := map[int64]*ent.Automation{}
+	if len(ids) == 0 {
+		return byID, nil
+	}
+	found, err := s.Automation().QueryWithArchived().Where(automation.IDIn(ids...)).
+		Select(automation.FieldID, automation.FieldName).All(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("look up automations: %w", err)
+	}
+	for _, a := range found {
+		byID[a.ID] = a
+	}
+	return byID, nil
+}
+
 // Create stores a new inactive Automation whose first version is its draft: nothing is live until
 // it is published (ADR 0065).
 func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*ent.Automation, error) {

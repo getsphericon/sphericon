@@ -170,6 +170,23 @@ func (m *Module) CustomFieldByKey(ctx context.Context, s *ent.Scoped, key string
 	return field, nil
 }
 
+// CustomFieldsByKey returns the Workspace's Custom fields of the keys, keyed by key: a key the
+// catalogue has no field of is not a key.
+func (m *Module) CustomFieldsByKey(ctx context.Context, s *ent.Scoped, keys []string) (map[string]*ent.CustomField, error) {
+	byKey := map[string]*ent.CustomField{}
+	if len(keys) == 0 {
+		return byKey, nil
+	}
+	fields, err := s.CustomField().Query().Where(customfield.KeyIn(keys...)).All(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("look up custom fields by key: %w", err)
+	}
+	for _, f := range fields {
+		byKey[f.Key] = f
+	}
+	return byKey, nil
+}
+
 // inferFieldType maps a JSON-decoded value to a CustomField type. Numbers decode to
 // float64 (encoding/json) or json.Number; booleans to bool; a string in one of the ISO forms of a
 // date is a datetime (localcalendar.IsISODate); everything else (other strings, objects, arrays,

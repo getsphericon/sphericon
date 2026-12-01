@@ -25849,6 +25849,27 @@
         },
         "description": "The property keys seen on the most recent events of an action, sorted (for the Enrollment key\npicker): a hint, not a catalogue, since property keys have none"
       },
+      "SiteEventReference": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "nullable": true,
+            "description": "The record's id; null once the Workspace no longer has it"
+          },
+          "name": {
+            "type": "string",
+            "description": "Its name"
+          }
+        },
+        "description": "A record an event names, as the Workspace has it now"
+      },
       "SiteEventResource": {
         "type": "object",
         "required": [
@@ -25859,6 +25880,10 @@
           "action",
           "properties",
           "emailSubject",
+          "tag",
+          "customField",
+          "automation",
+          "broadcast",
           "occurredAt",
           "createdAt"
         ],
@@ -25908,6 +25933,46 @@
             "type": "string",
             "nullable": true,
             "description": "The subject the Contact received on the email the event is about, merge tags filled; null for\nan event that is about no email, or whose email kept no subject (erased with the Contact)"
+          },
+          "tag": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteEventReference"
+              }
+            ],
+            "nullable": true,
+            "description": "The Tag a Contact was tagged or untagged with, by the name the event recorded; its id is null\nonce the Workspace no longer has the Tag. Null for any other event."
+          },
+          "customField": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteEventReference"
+              }
+            ],
+            "nullable": true,
+            "description": "The Custom field whose value changed, by its name, or by the key the event recorded with a\nnull id once the field is no longer defined. Null for any other event."
+          },
+          "automation": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteEventReference"
+              }
+            ],
+            "nullable": true,
+            "description": "The Automation the event is about (an Enrollment's, or the one whose message it is about),\nwhile the Workspace has it, archived or not; null otherwise."
+          },
+          "broadcast": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteEventReference"
+              }
+            ],
+            "nullable": true,
+            "description": "The Broadcast whose message the event is about, while the Workspace has it, archived or not;\nnull otherwise."
           },
           "occurredAt": {
             "allOf": [

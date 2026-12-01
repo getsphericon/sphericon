@@ -1931,6 +1931,12 @@ const (
 	EventComplainedKeptSubjectEmail = "liam.python@codebasics.dev"
 	// EventComplainedKeptSubjectID is from fixtures/events.
 	EventComplainedKeptSubjectID = 20437
+	// EventEnrolledArchivedAutomationAction is from fixtures/events.
+	EventEnrolledArchivedAutomationAction = "automation.enrolled"
+	// EventEnrolledArchivedAutomationEmail is from fixtures/events.
+	EventEnrolledArchivedAutomationEmail = "feed.names@example.com"
+	// EventEnrolledArchivedAutomationID is from fixtures/events.
+	EventEnrolledArchivedAutomationID = 20442
 	// EventErasableAnonymousAction is from fixtures/events.
 	EventErasableAnonymousAction = "pricing_viewed"
 	// EventErasableAnonymousID is from fixtures/events.
@@ -2021,6 +2027,18 @@ const (
 	EventExportCustomID = 800
 	// EventExportCustomVisitorID is from fixtures/events.
 	EventExportCustomVisitorID = "vis-export-laptop"
+	// EventFieldChangedGoneFieldAction is from fixtures/events.
+	EventFieldChangedGoneFieldAction = "contact.field_changed"
+	// EventFieldChangedGoneFieldEmail is from fixtures/events.
+	EventFieldChangedGoneFieldEmail = "feed.names@example.com"
+	// EventFieldChangedGoneFieldID is from fixtures/events.
+	EventFieldChangedGoneFieldID = 20441
+	// EventFieldChangedKnownFieldAction is from fixtures/events.
+	EventFieldChangedKnownFieldAction = "contact.field_changed"
+	// EventFieldChangedKnownFieldEmail is from fixtures/events.
+	EventFieldChangedKnownFieldEmail = "feed.names@example.com"
+	// EventFieldChangedKnownFieldID is from fixtures/events.
+	EventFieldChangedKnownFieldID = 20440
 	// EventGlobexAction is from fixtures/events.
 	EventGlobexAction = "globex_only"
 	// EventGlobexID is from fixtures/events.
@@ -2175,6 +2193,12 @@ const (
 	EventOpenedKeptSubjectEmail = "liam.python@codebasics.dev"
 	// EventOpenedKeptSubjectID is from fixtures/events.
 	EventOpenedKeptSubjectID = 20435
+	// EventOpenedSentBroadcastAction is from fixtures/events.
+	EventOpenedSentBroadcastAction = "email.opened"
+	// EventOpenedSentBroadcastEmail is from fixtures/events.
+	EventOpenedSentBroadcastEmail = "feed.names@example.com"
+	// EventOpenedSentBroadcastID is from fixtures/events.
+	EventOpenedSentBroadcastID = 20443
 	// EventPaymentFailedAction is from fixtures/events.
 	EventPaymentFailedAction = "payment_failed"
 	// EventPaymentFailedEmail is from fixtures/events.
@@ -2237,6 +2261,18 @@ const (
 	EventSoukClickID = 7200
 	// EventSoukClickURL is from fixtures/events.
 	EventSoukClickURL = "https://shop.test/"
+	// EventTaggedGoneTagAction is from fixtures/events.
+	EventTaggedGoneTagAction = "contact.tagged"
+	// EventTaggedGoneTagEmail is from fixtures/events.
+	EventTaggedGoneTagEmail = "feed.names@example.com"
+	// EventTaggedGoneTagID is from fixtures/events.
+	EventTaggedGoneTagID = 20439
+	// EventTaggedKnownTagAction is from fixtures/events.
+	EventTaggedKnownTagAction = "contact.tagged"
+	// EventTaggedKnownTagEmail is from fixtures/events.
+	EventTaggedKnownTagEmail = "feed.names@example.com"
+	// EventTaggedKnownTagID is from fixtures/events.
+	EventTaggedKnownTagID = 20438
 	// EventTelegramBystanderReceivedAction is from fixtures/events.
 	EventTelegramBystanderReceivedAction = "telegram.received"
 	// EventTelegramBystanderReceivedEmail is from fixtures/events.

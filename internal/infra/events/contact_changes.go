@@ -29,7 +29,7 @@ func (e *ContactTagChange) Workspace() int64  { return e.WorkspaceID }
 func (e *ContactTagChange) Project() Projection {
 	return Projection{
 		Subject: e.Email, Action: e.Action, Email: e.Email, ContactID: e.ContactID,
-		Properties: map[string]any{"tag": e.Tag},
+		Properties: map[string]any{tagProperty: e.Tag},
 	}
 }
 
@@ -48,7 +48,7 @@ func (*ContactFieldChanged) EventName() string  { return systemevent.ContactFiel
 func (*ContactFieldChanged) EventVersion() int  { return 1 }
 func (e *ContactFieldChanged) Workspace() int64 { return e.WorkspaceID }
 func (e *ContactFieldChanged) Project() Projection {
-	props := map[string]any{"key": e.Key}
+	props := map[string]any{fieldKeyProperty: e.Key}
 	if e.Value != nil {
 		props["value"] = e.Value
 	}
@@ -108,6 +108,13 @@ func (e *BindingChange) Project() Projection {
 // MaxReceivedText is the most of a message a received Event (TelegramReceived, SmsReceived)
 // keeps, in bytes (1 KiB).
 const MaxReceivedText = 1024
+
+// tagProperty is the key of the property naming the Tag of a ContactTagChange, by its name.
+const tagProperty = "tag"
+
+// fieldKeyProperty is the key of the property naming the Custom field of a ContactFieldChanged, by
+// its key.
+const fieldKeyProperty = "key"
 
 // outboundMessageIDProperty is the key of the Event property naming the Outbound message an Event
 // of a send is about.

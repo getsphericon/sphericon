@@ -82,6 +82,7 @@ import (
 	telegramrender "github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 	tokenscope "github.com/getsphericon/sphericon/internal/kernel/tokenscope"
 	analyticsreport "github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
+	eventlog "github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	needsattentionreport "github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"time"
 )
@@ -2006,6 +2007,63 @@ func (c *ConverterImpl) EntryPolicyToResource(source automationversion.EntryPoli
 	}
 	return siteapiEntryPolicy
 }
+func (c *ConverterImpl) EventLogEntryToResource(source eventlog.Entry) site.SiteEventResource {
+	var siteapiSiteEventResource site.SiteEventResource
+	var pInt64 *int64
+	if source.Event != nil {
+		pInt64 = &source.Event.ID
+	}
+	if pInt64 != nil {
+		siteapiSiteEventResource.ID = site.EntityId(*pInt64)
+	}
+	var pInt642 *int64
+	if source.Event != nil {
+		pInt642 = source.Event.ContactID
+	}
+	siteapiSiteEventResource.ContactId = nilEntityID(pInt642)
+	var pString *string
+	if source.Event != nil {
+		pString = &source.Event.SubjectID
+	}
+	if pString != nil {
+		siteapiSiteEventResource.SubjectId = *pString
+	}
+	var pString2 *string
+	if source.Event != nil {
+		pString2 = source.Event.Email
+	}
+	siteapiSiteEventResource.Email = nilString(pString2)
+	var pString3 *string
+	if source.Event != nil {
+		pString3 = &source.Event.Action
+	}
+	if pString3 != nil {
+		siteapiSiteEventResource.Action = *pString3
+	}
+	siteapiSiteEventResource.Properties = eventProperties(source.Event)
+	siteapiSiteEventResource.EmailSubject = nilString(source.EmailSubject)
+	siteapiSiteEventResource.Tag = nilEventReference(c, source.Tag)
+	siteapiSiteEventResource.CustomField = nilEventReference(c, source.CustomField)
+	siteapiSiteEventResource.Automation = nilEventReference(c, source.Automation)
+	siteapiSiteEventResource.Broadcast = nilEventReference(c, source.Broadcast)
+	var pTimeTime *time.Time
+	if source.Event != nil {
+		pTimeTime = &source.Event.OccurredAt
+	}
+	siteapiSiteEventResource.OccurredAt = timestampOf(pTimeTime)
+	var pTimeTime2 *time.Time
+	if source.Event != nil {
+		pTimeTime2 = &source.Event.CreatedAt
+	}
+	siteapiSiteEventResource.CreatedAt = timestampOf(pTimeTime2)
+	return siteapiSiteEventResource
+}
+func (c *ConverterImpl) EventReferenceToResource(source eventlog.Reference) site.SiteEventReference {
+	var siteapiSiteEventReference site.SiteEventReference
+	siteapiSiteEventReference.ID = nilEntityID(source.ID)
+	siteapiSiteEventReference.Name = source.Name
+	return siteapiSiteEventReference
+}
 func (c *ConverterImpl) EventToExport(source *ent.Event) site.ContactExportEvent {
 	var siteapiContactExportEvent site.ContactExportEvent
 	if source != nil {
@@ -2023,37 +2081,17 @@ func (c *ConverterImpl) EventToExport(source *ent.Event) site.ContactExportEvent
 	}
 	return siteapiContactExportEvent
 }
-func (c *ConverterImpl) EventToResource(source *ent.Event) site.SiteEventResource {
-	var siteapiSiteEventResource site.SiteEventResource
-	if source != nil {
-		siteapiSiteEventResource.ID = site.EntityId((*source).ID)
-		siteapiSiteEventResource.ContactId = nilEntityID((*source).ContactID)
-		siteapiSiteEventResource.SubjectId = (*source).SubjectID
-		siteapiSiteEventResource.Email = nilString((*source).Email)
-		siteapiSiteEventResource.Action = (*source).Action
-		siteapiSiteEventResource.Properties = eventProperties(source)
-		// siteapiSiteEventResource.EmailSubject: ignore
-		siteapiSiteEventResource.OccurredAt = timestamp((*source).OccurredAt)
-		siteapiSiteEventResource.CreatedAt = timestamp((*source).CreatedAt)
-	}
-	return siteapiSiteEventResource
-}
-func (c *ConverterImpl) EventsListPage(source pagination.Page[*ent.Event]) *site.SiteEventsListOK {
+func (c *ConverterImpl) EventsListPage(source pagination.Page[eventlog.Entry]) *site.SiteEventsListOK {
 	var siteapiSiteEventsListOK site.SiteEventsListOK
-	siteapiSiteEventsListOK.Items = c.EventsToResources(source.Items)
+	siteapiSiteEventsListOK.Items = make([]site.SiteEventResource, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		siteapiSiteEventsListOK.Items[i] = c.EventLogEntryToResource(source.Items[i])
+	}
 	siteapiSiteEventsListOK.Page = count(source.Page)
 	siteapiSiteEventsListOK.PageSize = count(source.PageSize)
 	siteapiSiteEventsListOK.TotalItems = count(source.TotalItems)
 	siteapiSiteEventsListOK.TotalPages = count(source.TotalPages)
 	return &siteapiSiteEventsListOK
-}
-func (c *ConverterImpl) EventsToResources(source []*ent.Event) []site.SiteEventResource {
-	var siteapiSiteEventResourceList []site.SiteEventResource
-	siteapiSiteEventResourceList = make([]site.SiteEventResource, len(source))
-	for i := 0; i < len(source); i++ {
-		siteapiSiteEventResourceList[i] = c.EventToResource(source[i])
-	}
-	return siteapiSiteEventResourceList
 }
 func (c *ConverterImpl) FrequencyCapChannelToResource(source channels.Channel) site.FrequencyCapChannel {
 	var siteapiFrequencyCapChannel site.FrequencyCapChannel

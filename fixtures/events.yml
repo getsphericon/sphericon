@@ -5694,6 +5694,55 @@
   occurred_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
 
+# What an Event's row names (the Event log): a Tag the Workspace has under another case and one it
+# no longer has, a Custom field it defines and one it does not, an archived Automation and a sent
+# Broadcast. Anonymous, by one address the feed filters on, and old enough to stay out of every
+# report window.
+- id: 20438 # fixture: EventTaggedKnownTag
+  email: feed.names@example.com
+  action: contact.tagged
+  properties: '{"tag":"VIP"}'
+  workspace_id: 1
+  occurred_at: '{{daysAgo 120}}'
+  created_at: '{{daysAgo 120}}'
+- id: 20439 # fixture: EventTaggedGoneTag
+  email: feed.names@example.com
+  action: contact.tagged
+  properties: '{"tag":"retired-tag"}'
+  workspace_id: 1
+  occurred_at: '{{daysAgo 120}}'
+  created_at: '{{daysAgo 120}}'
+- id: 20440 # fixture: EventFieldChangedKnownField
+  email: feed.names@example.com
+  action: contact.field_changed
+  properties: '{"key":"plan","value":"pro"}'
+  workspace_id: 1
+  occurred_at: '{{daysAgo 120}}'
+  created_at: '{{daysAgo 120}}'
+- id: 20441 # fixture: EventFieldChangedGoneField
+  email: feed.names@example.com
+  action: contact.field_changed
+  properties: '{"key":"seats","value":4}'
+  workspace_id: 1
+  occurred_at: '{{daysAgo 120}}'
+  created_at: '{{daysAgo 120}}'
+- id: 20442 # fixture: EventEnrolledArchivedAutomation
+  email: feed.names@example.com
+  action: automation.enrolled
+  properties: '{"automationId":107}'
+  automation_id: 107
+  workspace_id: 1
+  occurred_at: '{{daysAgo 120}}'
+  created_at: '{{daysAgo 120}}'
+- id: 20443 # fixture: EventOpenedSentBroadcast
+  email: feed.names@example.com
+  action: email.opened
+  properties: '{"broadcastId":200}'
+  broadcast_id: 200
+  workspace_id: 1
+  occurred_at: '{{daysAgo 120}}'
+  created_at: '{{daysAgo 120}}'
+
 # Sending-domain rates of the last 24 hours (Site API overview and Deliverability report), on the
 # Acme domains that have no other traffic. Ids 60000 and up. Rows are two hours old unless said.
 # The deliveries and complaints are at yahoo-hosted.test through the ses Preset (ADR 0185).

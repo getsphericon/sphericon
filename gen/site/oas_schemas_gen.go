@@ -22567,6 +22567,51 @@ func (o NilSiteBroadcastProgress) Or(d SiteBroadcastProgress) SiteBroadcastProgr
 	return d
 }
 
+// NewNilSiteEventReference returns new NilSiteEventReference with value set to v.
+func NewNilSiteEventReference(v SiteEventReference) NilSiteEventReference {
+	return NilSiteEventReference{
+		Value: v,
+	}
+}
+
+// NilSiteEventReference is nullable SiteEventReference.
+type NilSiteEventReference struct {
+	Value SiteEventReference
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSiteEventReference) SetTo(v SiteEventReference) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSiteEventReference) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSiteEventReference) SetToNull() {
+	o.Null = true
+	var v SiteEventReference
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSiteEventReference) Get() (v SiteEventReference, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSiteEventReference) Or(d SiteEventReference) SiteEventReference {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewNilSkippedReason returns new NilSkippedReason with value set to v.
 func NewNilSkippedReason(v SkippedReason) NilSkippedReason {
 	return NilSkippedReason{
@@ -40959,6 +41004,35 @@ func (s *SiteEventPropertyKeysResult) SetKeys(val []string) {
 	s.Keys = val
 }
 
+// A record an event names, as the Workspace has it now.
+// Ref: #/components/schemas/SiteEventReference
+type SiteEventReference struct {
+	// The record's id; null once the Workspace no longer has it.
+	ID NilEntityId `json:"id"`
+	// Its name.
+	Name string `json:"name"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteEventReference) GetID() NilEntityId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteEventReference) GetName() string {
+	return s.Name
+}
+
+// SetID sets the value of ID.
+func (s *SiteEventReference) SetID(val NilEntityId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteEventReference) SetName(val string) {
+	s.Name = val
+}
+
 // A tracked event shown in the activity feed.
 // Ref: #/components/schemas/SiteEventResource
 type SiteEventResource struct {
@@ -40977,6 +41051,18 @@ type SiteEventResource struct {
 	// The subject the Contact received on the email the event is about, merge tags filled; null for an
 	// event that is about no email, or whose email kept no subject (erased with the Contact).
 	EmailSubject NilString `json:"emailSubject"`
+	// The Tag a Contact was tagged or untagged with, by the name the event recorded; its id is null once
+	// the Workspace no longer has the Tag. Null for any other event.
+	Tag NilSiteEventReference `json:"tag"`
+	// The Custom field whose value changed, by its name, or by the key the event recorded with a null id
+	// once the field is no longer defined. Null for any other event.
+	CustomField NilSiteEventReference `json:"customField"`
+	// The Automation the event is about (an Enrollment's, or the one whose message it is about), while the
+	// Workspace has it, archived or not; null otherwise.
+	Automation NilSiteEventReference `json:"automation"`
+	// The Broadcast whose message the event is about, while the Workspace has it, archived or not; null
+	// otherwise.
+	Broadcast NilSiteEventReference `json:"broadcast"`
 	// When the event happened: the time the source gave, or when it was published if it gave none.
 	OccurredAt Timestamp `json:"occurredAt"`
 	// When the event was recorded.
@@ -41016,6 +41102,26 @@ func (s *SiteEventResource) GetProperties() NilJsonObject {
 // GetEmailSubject returns the value of EmailSubject.
 func (s *SiteEventResource) GetEmailSubject() NilString {
 	return s.EmailSubject
+}
+
+// GetTag returns the value of Tag.
+func (s *SiteEventResource) GetTag() NilSiteEventReference {
+	return s.Tag
+}
+
+// GetCustomField returns the value of CustomField.
+func (s *SiteEventResource) GetCustomField() NilSiteEventReference {
+	return s.CustomField
+}
+
+// GetAutomation returns the value of Automation.
+func (s *SiteEventResource) GetAutomation() NilSiteEventReference {
+	return s.Automation
+}
+
+// GetBroadcast returns the value of Broadcast.
+func (s *SiteEventResource) GetBroadcast() NilSiteEventReference {
+	return s.Broadcast
 }
 
 // GetOccurredAt returns the value of OccurredAt.
@@ -41061,6 +41167,26 @@ func (s *SiteEventResource) SetProperties(val NilJsonObject) {
 // SetEmailSubject sets the value of EmailSubject.
 func (s *SiteEventResource) SetEmailSubject(val NilString) {
 	s.EmailSubject = val
+}
+
+// SetTag sets the value of Tag.
+func (s *SiteEventResource) SetTag(val NilSiteEventReference) {
+	s.Tag = val
+}
+
+// SetCustomField sets the value of CustomField.
+func (s *SiteEventResource) SetCustomField(val NilSiteEventReference) {
+	s.CustomField = val
+}
+
+// SetAutomation sets the value of Automation.
+func (s *SiteEventResource) SetAutomation(val NilSiteEventReference) {
+	s.Automation = val
+}
+
+// SetBroadcast sets the value of Broadcast.
+func (s *SiteEventResource) SetBroadcast(val NilSiteEventReference) {
+	s.Broadcast = val
 }
 
 // SetOccurredAt sets the value of OccurredAt.
