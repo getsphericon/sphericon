@@ -18,16 +18,17 @@ type Order struct {
 }
 
 // Annotations checks the credit (at most one of the Broadcast and the Automation, and the click time
-// and the clicked message exactly when one is set; the clicked message's version and Step id
-// together, and only on an Automation's credit) and the currency's form.
+// and the clicked message exactly when one is set; the clicked message's version and Step id exactly
+// when the Automation is, so its per-Step revenue sums to its whole, ADR 0191) and the currency's
+// form.
 func (Order) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		WithFormatCheck(entsql.Annotation{Table: "orders", Checks: map[string]string{
 			"orders_credit_check": "(broadcast_id IS NULL OR automation_id IS NULL) AND " +
 				"(credited_click_at IS NULL) = (broadcast_id IS NULL AND automation_id IS NULL) AND " +
 				"(credited_message_id IS NULL) = (broadcast_id IS NULL AND automation_id IS NULL)",
-			"orders_credited_step_check": "(credited_version_id IS NULL) = (credited_step_id IS NULL) AND " +
-				"(credited_version_id IS NULL OR automation_id IS NOT NULL)",
+			"orders_credited_step_check": "(credited_version_id IS NULL) = (automation_id IS NULL) AND " +
+				"(credited_step_id IS NULL) = (automation_id IS NULL)",
 		}}, "currency", currencyPattern),
 	}
 }
@@ -84,10 +85,10 @@ func (Order) Fields() []ent.Field {
 					"the message while the credit stays (ADR 0143), and a Backfilled Order is credited by a click " +
 					"still kept whose message may already be gone (ADR 0064)",
 			}),
-		// The version and the Step id of the clicked Automation message (ADR 0122), copied from it
-		// when the credit is set, so a Step's revenue outlives the message's retention (ADR 0191).
-		// Null on a Broadcast's credit, and on an Automation's whose message was already gone when
-		// the credit was set (a Backfilled Order credited by a kept click).
+		// The version and the Step id of the clicked Automation message (ADR 0122), copied from the
+		// click Event when the credit is set, so a Step's revenue outlives the message's retention
+		// (ADR 0191), a Backfilled Order credited by a kept click of a pruned message included. Set
+		// on every Automation's credit, null on a Broadcast's.
 		field.Int64("credited_version_id").
 			Optional().
 			Nillable(),

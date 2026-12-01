@@ -5465,7 +5465,7 @@ func init() {
 	}
 	OrdersTable.Annotation.Checks = map[string]string{
 		"orders_credit_check":        "(broadcast_id IS NULL OR automation_id IS NULL) AND (credited_click_at IS NULL) = (broadcast_id IS NULL AND automation_id IS NULL) AND (credited_message_id IS NULL) = (broadcast_id IS NULL AND automation_id IS NULL)",
-		"orders_credited_step_check": "(credited_version_id IS NULL) = (credited_step_id IS NULL) AND (credited_version_id IS NULL OR automation_id IS NOT NULL)",
+		"orders_credited_step_check": "(credited_version_id IS NULL) = (automation_id IS NULL) AND (credited_step_id IS NULL) = (automation_id IS NULL)",
 		"orders_currency_format":     "currency ~ '^[A-Z]{3}$'",
 	}
 	OrderMovementsTable.ForeignKeys[0].RefTable = OrdersTable
