@@ -4,6 +4,10 @@ status: accepted
 
 # An Upgrade only adds within a Major, and never stops a running Instance
 
+> Amended by [[0200-until-1-0-a-migration-keeps-no-data-of-earlier-releases]]: until 1.0 a
+> migration drops, renames, retypes or tightens directly, with no check for stranded data and no
+> backfill job; the Squawk rules and the breaking commit stay.
+
 A self-hosted Instance is upgraded by whoever runs it, often several releases late, while customer
 sites keep sending events to it. So an Upgrade has to work from any release, and neither it nor a
 failed one may take a running Instance down: the tracker would lose the events of that window. The
