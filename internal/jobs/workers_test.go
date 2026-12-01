@@ -596,7 +596,7 @@ func TestPurgeAuthAttemptsWorkerRemovesStaleRowsOnly(t *testing.T) {
 	e := newRiverEnv(t)
 	ctx := e.workCtx()
 
-	require.NoError(t, jobs.NewPurgeAuthAttemptsWorker(e.DB, time.Now).Work(ctx, job(jobs.PurgeAuthAttemptsArgs{})))
+	require.NoError(t, jobs.NewPruneWorker[jobs.PurgeAuthAttemptsArgs](jobs.Deps{Ent: e.DB, Clock: time.Now}).Work(ctx, job(jobs.PurgeAuthAttemptsArgs{})))
 
 	_, err := e.DB.AuthAttempt.Get(ctx, fixtures.StaleLoginAttemptID)
 	assert.True(t, ent.IsNotFound(err), "the stale row is purged")

@@ -33,7 +33,7 @@ func welcomeSkipped(t *testing.T, env *testhelper.TestEnv) []int64 {
 // pruneSkippedEntries works the daily prune of skipped entries with the configured Event retention.
 func pruneSkippedEntries(t *testing.T, env *testhelper.TestEnv) {
 	t.Helper()
-	w := jobs.NewPruneSkippedEntriesWorker(testhelper.Module[*automations.Module](env), env.DB)
+	w := jobs.NewPruneWorker[jobs.PruneSkippedEntriesArgs](jobs.Deps{Automations: testhelper.Module[*automations.Module](env), Ent: env.DB})
 	require.NoError(t, w.Work(t.Context(), job(jobs.PruneSkippedEntriesArgs{})))
 }
 

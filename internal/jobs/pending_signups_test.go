@@ -15,7 +15,7 @@ import (
 
 func prunePendingSignups(t *testing.T, env *testhelper.TestEnv) {
 	t.Helper()
-	w := jobs.NewPrunePendingSignupsWorker(testhelper.Module[*users.Module](env))
+	w := jobs.NewPruneWorker[jobs.PrunePendingSignupsArgs](jobs.Deps{Users: testhelper.Module[*users.Module](env)})
 	require.NoError(t, w.Work(t.Context(), job(jobs.PrunePendingSignupsArgs{})))
 }
 
