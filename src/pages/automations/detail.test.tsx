@@ -254,7 +254,9 @@ test('shows the orders, the net revenue and the revenue per recipient credited t
   await expect.element(screen.getByText('Orders', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('4', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('$120.00')).toBeInTheDocument()
-  await expect.element(screen.getByText('Revenue per recipient')).toBeInTheDocument()
+  await expect
+    .element(screen.getByText('Revenue per recipient', { exact: true }))
+    .toBeInTheDocument()
   await expect.element(screen.getByText('$3.75')).toBeInTheDocument()
 })
 
@@ -554,6 +556,14 @@ const MONTH: AutomationResults = {
     },
     averageDurationSeconds: 85_050,
     revenue: { reportingCurrency: 'USD', orders: 1, amount: 3500 },
+    // The period's texts are still in their Attribution window.
+    revenuePerRecipient: {
+      reportingCurrency: 'USD',
+      amount: 3500,
+      trackedMessages: 7,
+      value: 500,
+      creditClosesAt: '2999-03-22T10:00:00Z',
+    },
   },
   previous: {
     entered: 3,
@@ -576,6 +586,13 @@ const MONTH: AutomationResults = {
     },
     averageDurationSeconds: 57_600,
     revenue: { reportingCurrency: 'USD', orders: 1, amount: 2500 },
+    revenuePerRecipient: {
+      reportingCurrency: 'USD',
+      amount: 2400,
+      trackedMessages: 6,
+      value: 400,
+      creditClosesAt: '2026-02-20T10:00:00Z',
+    },
   },
   series: [],
 }
@@ -610,6 +627,14 @@ test('shows what the enrollments did in the period against the period before', a
   await expect.element(screen.getByText('Previous 30 days: 16h (+47.66%)')).toBeInTheDocument()
   await expect.element(screen.getByText('$35.00')).toBeInTheDocument()
   await expect.element(screen.getByText('Previous 30 days: $25.00 (+40%)')).toBeInTheDocument()
+  await expect
+    .element(screen.getByText('Revenue per recipient by messages sent in the period'))
+    .toBeInTheDocument()
+  await expect.element(screen.getByText('$5.00', { exact: true })).toBeInTheDocument()
+  await expect.element(screen.getByText(/Still accruing until .*2999/)).toBeInTheDocument()
+  await expect
+    .element(screen.getByText('Previous 30 days: $4.00', { exact: true }))
+    .toBeInTheDocument()
   await expect.element(screen.getByText('Contacts', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Previous 30 days: 2 (+100%)')).toBeInTheDocument()
   await expect.element(screen.getByText('Skipped: a cycle')).toBeInTheDocument()

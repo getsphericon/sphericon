@@ -29,17 +29,31 @@ export function RevenuePerRecipientFigure({ figure }: { figure: RevenuePerRecipi
   )
 }
 
-// The figure on a report, as a card beside its revenue (StatCard's look).
-export function RevenuePerRecipientCard({ figure }: { figure: RevenuePerRecipient }) {
+// The figure on a report, as a card beside its revenue (StatCard's look). A period's card names its
+// basis in its label and, like a StatCard's comparison, shows the previous period's figure under it.
+export function RevenuePerRecipientCard({
+  figure,
+  label,
+  comparison,
+}: {
+  figure: RevenuePerRecipient
+  label?: string
+  comparison?: { label: string; figure: RevenuePerRecipient }
+}) {
   const { t } = useTranslation()
   return (
     <Card withBorder padding="md">
       <Text size="xs" c="dimmed" tt="uppercase">
-        {t(($) => $.messageRevenue.perRecipient)}
+        {label ?? t(($) => $.messageRevenue.perRecipient)}
       </Text>
       <Text component="div" fw={700} size="xl">
         <RevenuePerRecipientFigure figure={figure} />
       </Text>
+      {comparison === undefined ? null : (
+        <Text component="div" size="xs" c="dimmed">
+          {comparison.label}: <RevenuePerRecipientFigure figure={comparison.figure} />
+        </Text>
+      )}
     </Card>
   )
 }

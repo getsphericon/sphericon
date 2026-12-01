@@ -213,6 +213,7 @@ function nothingDone(from: string, to: string): AutomationPeriodResults {
     },
     averageDurationSeconds: null,
     revenue: NO_REVENUE,
+    revenuePerRecipient: NO_REVENUE_PER_RECIPIENT,
   }
 }
 
