@@ -2,11 +2,6 @@ package jobs
 
 import (
 	"context"
-	"time"
-
-	"github.com/riverqueue/river"
-
-	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 )
 
 // unverifiedUsersBatch bounds the rows one DELETE removes so a large backlog never
@@ -19,22 +14,9 @@ type PruneUnverifiedUsersArgs struct{}
 
 func (PruneUnverifiedUsersArgs) Kind() string { return "unverified_users_prune" }
 
-// PruneUnverifiedUsersWorker frees the addresses held by Sign-ups whose verify
-// link was never used; the users module decides which Users are stale. A zero
-// retention disables it.
-type PruneUnverifiedUsersWorker struct {
-	river.WorkerDefaults[PruneUnverifiedUsersArgs]
-
-	users     *users.Module
-	retention time.Duration
-}
-
-// NewPruneUnverifiedUsersWorker builds the prune of Unverified Users older than retention (0 disables it).
-func NewPruneUnverifiedUsersWorker(acc *users.Module, retention time.Duration) *PruneUnverifiedUsersWorker {
-	return &PruneUnverifiedUsersWorker{users: acc, retention: retention}
-}
-
-func (w *PruneUnverifiedUsersWorker) Work(ctx context.Context, _ *river.Job[PruneUnverifiedUsersArgs]) error {
-	deleted, err := w.users.PruneUnverified(ctx, w.retention, unverifiedUsersBatch)
+// prune frees the addresses held by Sign-ups whose verify link was never used; the users module
+// decides which Users are stale. A zero retention disables it.
+func (PruneUnverifiedUsersArgs) prune(ctx context.Context, d Deps) error {
+	deleted, err := d.Users.PruneUnverified(ctx, d.Retention.UnverifiedUsers, unverifiedUsersBatch)
 	return logPruned(ctx, "stale unverified users pruned", deleted, err)
 }

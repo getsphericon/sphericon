@@ -29,7 +29,7 @@ func acmeEmailCountRows(t *testing.T, env *testhelper.TestEnv, address string) [
 // FrequencyCountExpired was counted eight days ago, FrequencyCountRecent an hour ago.
 func TestPruneFrequencyCountsDeletesTheRowsOlderThanSevenDays(t *testing.T) {
 	env := testhelper.Setup(t)
-	w := jobs.NewPruneFrequencyCountsWorker(testhelper.Module[*frequencycap.Module](env), env.DB)
+	w := jobs.NewPruneWorker[jobs.PruneFrequencyCountsArgs](jobs.Deps{FrequencyCaps: testhelper.Module[*frequencycap.Module](env), Ent: env.DB})
 
 	require.NoError(t, w.Work(t.Context(), job(jobs.PruneFrequencyCountsArgs{})))
 

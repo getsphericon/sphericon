@@ -133,6 +133,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/confirmationemailsaving"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
+	"github.com/getsphericon/sphericon/internal/usecase/eventretention"
 	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/messageretention"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
@@ -486,6 +487,7 @@ var infraPackage = do.Package(
 			Attention:            do.MustInvoke[*needsattentionreport.UseCase](i),
 			Endpoints:            do.MustInvoke[*webhookendpoints.Module](i),
 			MessageRetention:     do.MustInvoke[*messageretention.UseCase](i),
+			EventRetention:       do.MustInvoke[*eventretention.UseCase](i),
 			TrackingWithdrawal:   do.MustInvoke[*trackingwithdrawal.UseCase](i),
 			SendingDomains:       do.MustInvoke[*sendingdomains.Module](i),
 			StepExecution:        do.MustInvoke[*automations.StepExecution](i),
@@ -498,7 +500,7 @@ var infraPackage = do.Package(
 			Machine:              do.MustInvoke[*privaterelayranges.Detector](i),
 			MailboxProviders:     do.MustInvoke[*mailboxproviders.Module](i),
 			Clock:                do.MustInvoke[Clock](i),
-			Retention:            jobs.Retention{Events: cfg.EventsRetention, UnverifiedUsers: cfg.UnverifiedUserRetention, CapturedMessages: cfg.TestInboxRetention},
+			Retention:            jobs.Retention{UnverifiedUsers: cfg.UnverifiedUserRetention, CapturedMessages: cfg.TestInboxRetention},
 			Webhooks:             edition.Webhooks,
 		}, jobs.InstanceExtension(do.MustInvoke[*instancestates.Module](i)), eejobs.Extension(eejobs.Deps{
 			Retention:       do.MustInvoke[*auditlogretention.UseCase](i),
@@ -1113,6 +1115,12 @@ var usecasePackage = do.Package(
 	do.Lazy(func(i do.Injector) (*messageretention.UseCase, error) {
 		return messageretention.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*broadcasts.Module](i),
 			do.MustInvoke[*config.Config](i).MessagesRetention, messageretention.Batch, do.MustInvoke[Clock](i)), nil
+	}),
+	// The use case of Event retention (ADR 0019), over the raw client: the Events, their receipts
+	// and the Rule Firings past the window.
+	do.Lazy(func(i do.Injector) (*eventretention.UseCase, error) {
+		return eventretention.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*rules.Module](i),
+			do.MustInvoke[*config.Config](i).EventsRetention, do.MustInvoke[Clock](i)), nil
 	}),
 	// The use case of the Workspace deletion cycle (ADR 0043, ADR 0102), over the raw client; its
 	// erase removes every Workspace-owned table's rows itself, the Enterprise Edition's too (ADR 0110).

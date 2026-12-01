@@ -2,6 +2,7 @@ package jobs_test
 
 import (
 	"testing"
+	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -16,6 +17,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
+// eventsRetention is the Event retention window the skipped entries expire with.
+const eventsRetention = 400 * 24 * time.Hour
+
 // welcomeSkipped is the ids of the Welcome series' skipped entries, as the automations module lists
 // them.
 func welcomeSkipped(t *testing.T, env *testhelper.TestEnv) []int64 {
@@ -29,7 +33,7 @@ func welcomeSkipped(t *testing.T, env *testhelper.TestEnv) []int64 {
 // pruneSkippedEntries works the daily prune of skipped entries with the configured Event retention.
 func pruneSkippedEntries(t *testing.T, env *testhelper.TestEnv) {
 	t.Helper()
-	w := jobs.NewPruneSkippedEntriesWorker(testhelper.Module[*automations.Module](env), env.DB)
+	w := jobs.NewPruneWorker[jobs.PruneSkippedEntriesArgs](jobs.Deps{Automations: testhelper.Module[*automations.Module](env), Ent: env.DB})
 	require.NoError(t, w.Work(t.Context(), job(jobs.PruneSkippedEntriesArgs{})))
 }
 

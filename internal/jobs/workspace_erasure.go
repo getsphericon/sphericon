@@ -4,10 +4,6 @@ import (
 	"context"
 	"log/slog"
 	"time"
-
-	"github.com/riverqueue/river"
-
-	"github.com/getsphericon/sphericon/internal/usecase/workspacedeletion"
 )
 
 // workspaceErasureInterval is how often the erasure job looks for Workspaces whose
@@ -20,21 +16,10 @@ type EraseWorkspacesArgs struct{}
 
 func (EraseWorkspacesArgs) Kind() string { return "workspace_erasure" }
 
-// EraseWorkspacesWorker triggers the Workspace deletion use case's erase.
-type EraseWorkspacesWorker struct {
-	river.WorkerDefaults[EraseWorkspacesArgs]
-
-	deletion *workspacedeletion.UseCase
-}
-
-// NewEraseWorkspacesWorker builds the worker that erases the Workspaces whose deletion window has
-// passed by the use case's clock.
-func NewEraseWorkspacesWorker(deletion *workspacedeletion.UseCase) *EraseWorkspacesWorker {
-	return &EraseWorkspacesWorker{deletion: deletion}
-}
-
-func (w *EraseWorkspacesWorker) Work(ctx context.Context, _ *river.Job[EraseWorkspacesArgs]) error {
-	n, err := w.deletion.EraseDue(ctx)
+// prune triggers the Workspace deletion use case's erase of the Workspaces whose deletion window
+// has passed by its clock, and logs those it erased even when it fails.
+func (EraseWorkspacesArgs) prune(ctx context.Context, d Deps) error {
+	n, err := d.Deletion.EraseDue(ctx)
 	if n > 0 {
 		slog.InfoContext(ctx, "workspaces erased", "count", n)
 	}

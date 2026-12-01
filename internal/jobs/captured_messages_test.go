@@ -16,7 +16,10 @@ import (
 
 func pruneCaptured(t *testing.T, env *testhelper.TestEnv, retention time.Duration) {
 	t.Helper()
-	w := jobs.NewPruneCapturedMessagesWorker(testhelper.Module[*capturedmessages.Module](env), retention)
+	w := jobs.NewPruneWorker[jobs.PruneCapturedMessagesArgs](jobs.Deps{
+		CapturedMessages: testhelper.Module[*capturedmessages.Module](env),
+		Retention:        jobs.Retention{CapturedMessages: retention},
+	})
 	require.NoError(t, w.Work(t.Context(), job(jobs.PruneCapturedMessagesArgs{})))
 }
 

@@ -2,11 +2,7 @@ package jobs
 
 import (
 	"context"
-	"time"
 
-	"github.com/riverqueue/river"
-
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
 )
 
@@ -17,20 +13,8 @@ type PurgeAuthAttemptsArgs struct{}
 
 func (PurgeAuthAttemptsArgs) Kind() string { return "auth_attempts_purge" }
 
-type PurgeAuthAttemptsWorker struct {
-	river.WorkerDefaults[PurgeAuthAttemptsArgs]
-
-	ent *ent.Client
-	now func() time.Time
-}
-
-// NewPurgeAuthAttemptsWorker builds the purge of failed sign-in attempts past their window, by the
-// Instance clock now.
-func NewPurgeAuthAttemptsWorker(client *ent.Client, now func() time.Time) *PurgeAuthAttemptsWorker {
-	return &PurgeAuthAttemptsWorker{ent: client, now: now}
-}
-
-func (w *PurgeAuthAttemptsWorker) Work(ctx context.Context, _ *river.Job[PurgeAuthAttemptsArgs]) error {
-	_, err := throttle.NewAttempts(w.ent, w.now).Purge(ctx)
+// prune purges the failed sign-in attempts past their window, by the Instance clock.
+func (PurgeAuthAttemptsArgs) prune(ctx context.Context, d Deps) error {
+	_, err := throttle.NewAttempts(d.Ent, d.Clock).Purge(ctx)
 	return err
 }

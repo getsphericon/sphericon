@@ -119,7 +119,7 @@ func riverEnvOf(t *testing.T, env *testhelper.TestEnv) *riverEnv {
 	client, err := jobs.NewClient(riverdatabasesql.New(pool), jobs.Deps{
 		Ent: env.DB, Outbound: mod, SystemSender: env.SystemMail,
 		Clock: time.Now, Workspaces: testhelper.Module[*workspaces.Module](env),
-		Retention: jobs.Retention{Events: cfg.EventsRetention, UnverifiedUsers: cfg.UnverifiedUserRetention},
+		Retention: jobs.Retention{UnverifiedUsers: cfg.UnverifiedUserRetention},
 	})
 	require.NoError(t, err)
 	queue, err := jobs.NewInserter(pool)
@@ -596,7 +596,7 @@ func TestPurgeAuthAttemptsWorkerRemovesStaleRowsOnly(t *testing.T) {
 	e := newRiverEnv(t)
 	ctx := e.workCtx()
 
-	require.NoError(t, jobs.NewPurgeAuthAttemptsWorker(e.DB, time.Now).Work(ctx, job(jobs.PurgeAuthAttemptsArgs{})))
+	require.NoError(t, jobs.NewPruneWorker[jobs.PurgeAuthAttemptsArgs](jobs.Deps{Ent: e.DB, Clock: time.Now}).Work(ctx, job(jobs.PurgeAuthAttemptsArgs{})))
 
 	_, err := e.DB.AuthAttempt.Get(ctx, fixtures.StaleLoginAttemptID)
 	assert.True(t, ent.IsNotFound(err), "the stale row is purged")

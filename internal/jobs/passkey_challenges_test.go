@@ -18,7 +18,7 @@ import (
 func prunePasskeyChallenges(t *testing.T, env *testhelper.TestEnv, now time.Time) {
 	t.Helper()
 	keys := passkeys.New(env.DB, env.Bus, testhelper.Module[*users.Module](env), passkeys.RelyingParty{}, func() time.Time { return now })
-	w := jobs.NewPrunePasskeyChallengesWorker(keys)
+	w := jobs.NewPruneWorker[jobs.PrunePasskeyChallengesArgs](jobs.Deps{Passkeys: keys})
 	require.NoError(t, w.Work(t.Context(), job(jobs.PrunePasskeyChallengesArgs{})))
 }
 

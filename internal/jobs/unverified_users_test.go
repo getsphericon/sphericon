@@ -19,7 +19,10 @@ const unverifiedRetention = 7 * 24 * time.Hour
 
 func pruneUnverified(t *testing.T, env *testhelper.TestEnv, retention time.Duration) {
 	t.Helper()
-	w := jobs.NewPruneUnverifiedUsersWorker(testhelper.Module[*users.Module](env), retention)
+	w := jobs.NewPruneWorker[jobs.PruneUnverifiedUsersArgs](jobs.Deps{
+		Users:     testhelper.Module[*users.Module](env),
+		Retention: jobs.Retention{UnverifiedUsers: retention},
+	})
 	require.NoError(t, w.Work(t.Context(), job(jobs.PruneUnverifiedUsersArgs{})))
 }
 

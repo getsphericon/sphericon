@@ -3,10 +3,6 @@ package jobs
 import (
 	"context"
 	"time"
-
-	"github.com/riverqueue/river"
-
-	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 )
 
 // pendingSignupsInterval is how often expired pending sign-ups are pruned: a pending sign-up lives
@@ -19,21 +15,9 @@ type PrunePendingSignupsArgs struct{}
 
 func (PrunePendingSignupsArgs) Kind() string { return "pending_signups_prune" }
 
-// PrunePendingSignupsWorker deletes the provider sign-ups whose Sign-up items were never answered;
-// the users module decides which are expired.
-type PrunePendingSignupsWorker struct {
-	river.WorkerDefaults[PrunePendingSignupsArgs]
-
-	users *users.Module
-}
-
-// NewPrunePendingSignupsWorker builds the prune of the pending sign-ups expired by the users
-// module's clock.
-func NewPrunePendingSignupsWorker(acc *users.Module) *PrunePendingSignupsWorker {
-	return &PrunePendingSignupsWorker{users: acc}
-}
-
-func (w *PrunePendingSignupsWorker) Work(ctx context.Context, _ *river.Job[PrunePendingSignupsArgs]) error {
-	deleted, err := w.users.PruneExpiredPendingSignups(ctx)
+// prune deletes the provider sign-ups whose Sign-up items were never answered; the users module
+// decides by its clock which are expired.
+func (PrunePendingSignupsArgs) prune(ctx context.Context, d Deps) error {
+	deleted, err := d.Users.PruneExpiredPendingSignups(ctx)
 	return logPruned(ctx, "expired pending sign-ups pruned", deleted, err)
 }
