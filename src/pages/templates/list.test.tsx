@@ -4,6 +4,7 @@ import { expect, test } from 'vitest'
 import { handleSiteTemplatesDelete, handleSiteTemplatesList } from '../../generated/site/msw.gen.ts'
 import { Route as templatesRoute } from '../../routes/workspaces/$workspaceId/templates/index.tsx'
 import { page, TIMESTAMPS, testId } from '../../test/payloads.ts'
+import { requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -11,6 +12,7 @@ import { TemplatesListPage } from './list.tsx'
 
 const WORKSPACE_ID = { workspaceId: 'TestWs01' }
 const LIST_ROUTE = routeMount(templatesRoute, WORKSPACE_ID)
+const LIST_REQUEST = 'GET /site/workspaces/TestWs01/templates?page=1&pageSize=10'
 
 const WELCOME = {
   id: testId(1),
@@ -48,10 +50,10 @@ test('lists the workspace templates', async () => {
 
 test('deleting a template asks for confirmation, deletes it and refreshes the list', async () => {
   const deleted: string[] = []
-  let listFetches = 0
+  const listRequests: string[] = []
   worker.use(
-    handleSiteTemplatesList(() => {
-      listFetches++
+    handleSiteTemplatesList(({ request }) => {
+      listRequests.push(requestTarget(request))
       return HttpResponse.json(page(deleted.length > 0 ? [RECEIPT] : [WELCOME, RECEIPT], 2))
     }),
     handleSiteTemplatesDelete(({ params }) => {
@@ -70,6 +72,6 @@ test('deleting a template asks for confirmation, deletes it and refreshes the li
 
   await expect.poll(() => deleted).toEqual([testId(1)])
   await expect.element(screen.getByText('Template deleted')).toBeInTheDocument()
-  await expect.poll(() => listFetches).toBe(2)
+  await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
   await expect.element(screen.getByText('Welcome')).not.toBeInTheDocument()
 })

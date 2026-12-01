@@ -36,7 +36,7 @@ import {
   NO_CONTACT_FIELDS,
 } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
-import { recording } from '../../test/recording.ts'
+import { recording, requestTarget } from '../../test/recording.ts'
 import { serveRemoteImage } from '../../test/remoteImage.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
@@ -611,14 +611,14 @@ test('shows the SMS consent of the contact phone with its evidence, and its opt-
 
 test('records SMS consent with its evidence and an SMS opt-out', async () => {
   const consents: unknown[] = []
-  let optOuts = 0
+  const optOutRequests: string[] = []
   worker.use(
     handleSiteContactsGet({ body: TEXTER }),
     NO_EVENTS,
     handleSiteSmsConsentsGet({ body: { confirmation: null, optOut: null, phone: '+14155550810' } }),
     handleSiteSmsConsentsConfirm(recording(consents, { phone: '+14155550810' })),
-    handleSiteSmsConsentsOptOut(() => {
-      optOuts += 1
+    handleSiteSmsConsentsOptOut(({ request }) => {
+      optOutRequests.push(requestTarget(request))
       return HttpResponse.json({
         phone: '+14155550810',
         optOut: { via: 'manual', optedOutAt: NOW },
@@ -640,7 +640,9 @@ test('records SMS consent with its evidence and an SMS opt-out', async () => {
 
   await expect.element(screen.getByText('SMS opt-out recorded.')).toBeInTheDocument()
   expect(consents).toEqual([{ wording: 'Text me offers', source: 'phone call', brand: 'Acme' }])
-  expect(optOuts).toBe(1)
+  expect(optOutRequests).toEqual([
+    `POST /site/workspaces/TestWs01/contacts/${testId(9)}/sms-opt-outs`,
+  ])
 })
 
 test('a consent texted with START carries no evidence, so its evidence rows show a dash', async () => {

@@ -35,7 +35,7 @@ func TestEveryRoleReadsTheNewPeopleReport(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 	// The report runs on the instant the fixtures count from, so its days are known.
 	clock.Set(env.FixturesNow())
-	days := reportDays(env.FixturesNow().UTC(), 7)
+	days := testhelper.TrailingDays(env.FixturesNow().UTC(), 7)
 	ctx := t.Context()
 
 	for _, email := range []string{fixtures.OwnerJohnEmail, fixtures.AdminAliceEmail, fixtures.MemberMaryEmail} {

@@ -17,15 +17,18 @@ const unverifiedRetention = 7 * 24 * time.Hour
 
 func TestPruneUnverifiedDeletesInBoundedBatches(t *testing.T) {
 	env := testhelper.Setup(t)
-	stale := []int64{fixtures.StaleUnverifiedUserID, fixtures.StaleUnverifiedBulkOneID, fixtures.StaleUnverifiedBulkTwoID}
+	// PasskeyUnverifiedUna is stale too: no Verified email, no Membership, registered on 2026-01-01.
+	stale := []int64{fixtures.StaleUnverifiedUserID, fixtures.StaleUnverifiedBulkOneID, fixtures.StaleUnverifiedBulkTwoID, fixtures.PasskeyUnverifiedUnaID}
 
 	// A batch of one forces several rounds; every stale row still goes.
 	deleted, err := testhelper.Module[*users.Module](env).PruneUnverified(t.Context(), unverifiedRetention, 1)
 
 	require.NoError(t, err)
-	assert.GreaterOrEqual(t, deleted, int64(3), "at least the stale Users go, one batch at a time")
+	assert.Equal(t, int64(4), deleted, "the four stale Users go, one batch at a time")
 	remaining, err := env.DB.User.Query().Where(user.IDIn(stale...)).IDs(t.Context())
 	require.NoError(t, err)
 	assert.Empty(t, remaining)
-	assert.True(t, env.DB.User.Query().Where(user.ID(fixtures.FreshUnverifiedUserID)).ExistX(t.Context()), "younger than the window")
+	fresh, err := env.DB.User.Query().Where(user.ID(fixtures.FreshUnverifiedUserID)).Exist(t.Context())
+	require.NoError(t, err)
+	assert.True(t, fresh, "younger than the window")
 }

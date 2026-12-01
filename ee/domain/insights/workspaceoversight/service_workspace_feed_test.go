@@ -91,22 +91,21 @@ func TestTheFeedFromAnEmptyCursorListsEveryWorkspaceWithAllOfItsOwners(t *testin
 	require.Subset(t, want, []string{fixtures.AcmePublicID, fixtures.GlobexPublicID, fixtures.InitechPublicID, fixtures.KramericaPublicID})
 	assert.ElementsMatch(t, want, feedIDs(entries), "every Workspace is in the feed at least once")
 	initech := entry(t, entries, fixtures.InitechPublicID)
-	assert.ElementsMatch(t, []int64{5, 6}, ownerIDs(initech), "a co-owned Workspace carries both owners")
-	emails := map[int64]string{5: fixtures.InitechOwnerOlgaEmail, 6: fixtures.InitechCoOwnerOwenEmail}
+	assert.ElementsMatch(t, []int64{fixtures.InitechOwnerOlgaID, fixtures.InitechCoOwnerOwenID}, ownerIDs(initech), "a co-owned Workspace carries both owners")
+	emails := map[int64]string{fixtures.InitechOwnerOlgaID: fixtures.InitechOwnerOlgaEmail, fixtures.InitechCoOwnerOwenID: fixtures.InitechCoOwnerOwenEmail}
 	for _, o := range initech.Owners {
 		assert.Equal(t, emails[int64(o.UserId)], string(o.Email))
 	}
 	acme := entry(t, entries, fixtures.AcmePublicID)
-	assert.Equal(t, []int64{1}, ownerIDs(acme), "only owners, never members")
+	assert.Equal(t, []int64{fixtures.OwnerJohnID}, ownerIDs(acme), "only owners, never members")
 }
 
 func TestReplayingACursorReturnsTheSameEntriesAndTheCursorOnlyMovesWhenSaved(t *testing.T) {
 	h := newHarness(t)
 	c := h.env.ServiceClient(t, primary)
 	first := feedPage(t, c, "", 2)
-	all, _ := feedFrom(t, c, "")
-	allIDs := feedIDs(all)
-	require.Equal(t, allIDs[:2], feedIDs(first.Items))
+	// No fixture Workspace has changed yet, so the feed starts with the lowest ids.
+	require.Equal(t, []string{fixtures.AcmePublicID, fixtures.GlobexPublicID}, feedIDs(first.Items))
 	require.True(t, first.HasMore)
 
 	again := feedPage(t, c, "", 2)

@@ -3,6 +3,8 @@ package testhelper
 import (
 	"sync"
 	"time"
+
+	"github.com/samber/lo"
 )
 
 // Clock is a clock a test sets and moves by hand: the Instance reads it through
@@ -35,4 +37,13 @@ func (c *Clock) Advance(d time.Duration) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	c.at = c.at.Add(d)
+}
+
+// TrailingDays are the n calendar days that end on today's date, oldest first, as a report's
+// series names them (YYYY-MM-DD).
+func TrailingDays(today time.Time, n int) []string {
+	y, m, d := today.Date()
+	return lo.Times(n, func(i int) string {
+		return time.Date(y, m, d-(n-1)+i, 0, 0, 0, 0, time.UTC).Format(time.DateOnly)
+	})
 }

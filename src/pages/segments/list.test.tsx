@@ -9,6 +9,7 @@ import {
 import { Route as segmentsRoute } from '../../routes/workspaces/$workspaceId/segments/index.tsx'
 import { EMPTY_CONDITION, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
+import { requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -16,6 +17,7 @@ import { SegmentsListPage } from './list.tsx'
 
 const WORKSPACE_ID = { workspaceId: 'TestWs01' }
 const LIST_ROUTE = routeMount(segmentsRoute, WORKSPACE_ID)
+const LIST_REQUEST = 'GET /site/workspaces/TestWs01/segments?page=1&pageSize=10&archived=false'
 const ARCHIVED_ROUTE = withSearch(LIST_ROUTE, { archived: 'true' })
 
 const VIPS = {
@@ -50,10 +52,10 @@ test('lists the workspace segments', async () => {
 
 test('archiving a segment calls archive and refreshes the list', async () => {
   const archived: string[] = []
-  let listFetches = 0
+  const listRequests: string[] = []
   worker.use(
-    handleSiteSegmentsList(() => {
-      listFetches++
+    handleSiteSegmentsList(({ request }) => {
+      listRequests.push(requestTarget(request))
       return HttpResponse.json(page(archived.length > 0 ? [TRIAL] : [VIPS, TRIAL], 2))
     }),
     handleSiteSegmentsArchive(({ params }) => {
@@ -70,7 +72,7 @@ test('archiving a segment calls archive and refreshes the list', async () => {
 
   await expect.poll(() => archived).toEqual([testId(1)])
   await expect.element(screen.getByText('Segment archived')).toBeInTheDocument()
-  await expect.poll(() => listFetches).toBe(2)
+  await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
   await expect.element(screen.getByText('VIP customers')).not.toBeInTheDocument()
 })
 

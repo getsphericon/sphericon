@@ -112,13 +112,14 @@ test('offers no form when the address carries no token', async () => {
 })
 
 test('offers a retry that sends the token again after a server failure', async () => {
-  let calls = 0
+  const bodies: unknown[] = []
   worker.use(
-    handleSiteAuthVerifyEmail(() => {
-      calls += 1
-      return calls === 1
-        ? problem(500, { detail: 'boom' })
-        : HttpResponse.json({ landingWorkspaceId: LANDING })
+    handleSiteAuthVerifyEmail(async ({ request }) => {
+      const retried = bodies.length > 0
+      bodies.push(await request.json())
+      return retried
+        ? HttpResponse.json({ landingWorkspaceId: LANDING })
+        : problem(500, { detail: 'boom' })
     }),
   )
   const { screen, router } = await renderWithRouter(<VerifyEmailPage />, MOUNT)
@@ -128,5 +129,5 @@ test('offers a retry that sends the token again after a server failure', async (
   await expect.poll(() => router.state.location.pathname).toBe(LANDING_PATH)
   const canReturnToPreviousPage = router.history.canGoBack()
   expect(canReturnToPreviousPage).toBe(false)
-  expect(calls).toBe(2)
+  expect(bodies).toEqual([{ token: 'tok-v' }, { token: 'tok-v' }])
 })

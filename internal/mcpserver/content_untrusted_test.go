@@ -6,6 +6,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -35,10 +36,9 @@ func item(t *testing.T, of map[string]any, key string, i int) map[string]any {
 	t.Helper()
 	list, ok := of[key].([]any)
 	require.True(t, ok, "%s is an array: %v", key, of[key])
-	if i < 0 || i >= len(list) {
-		t.Fatalf("%s has no item at index %d", key, i)
-	}
-	got, ok := list[i].(map[string]any)
+	entry, err := lo.Nth(list, i)
+	require.NoError(t, err, "%s has an item %d", key, i)
+	got, ok := entry.(map[string]any)
 	require.True(t, ok, "%s.%d is an object", key, i)
 	return got
 }

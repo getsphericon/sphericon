@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -170,13 +171,15 @@ func TestAuditCursorPaginates(t *testing.T) {
 		string(siteapi.AuditActionMembershipUpdate), string(siteapi.AuditActionMembershipUpdate), string(siteapi.AuditActionMembershipUpdate),
 		fixtures.AcmeAuditEntryAction,
 	}, allActions, "three new entries and the fixture entry")
-	allIDs := auditEntryIDs(all.Items)
+	// The log lists Acme's entries newest first, which is by id.
+	stored, err := env.DB.AuditEntry.Query().Where(auditentry.WorkspaceID(fixtures.AcmeID)).Order(ent.Desc(auditentry.FieldID)).IDs(ctx)
+	require.NoError(t, err)
 
 	first, err := owner.SiteAuditList(ctx, siteapi.SiteAuditListParams{WorkspaceId: fixtures.AcmePublicID, Limit: siteapi.NewOptInt32(2)})
 	require.NoError(t, err)
 	p1 := first
 	p1IDs := auditEntryIDs(p1.Items)
-	require.Equal(t, allIDs[:2], p1IDs)
+	require.Equal(t, stored[:2], p1IDs)
 	require.False(t, p1.NextCursor.IsNull())
 
 	second, err := owner.SiteAuditList(ctx, siteapi.SiteAuditListParams{
@@ -185,7 +188,7 @@ func TestAuditCursorPaginates(t *testing.T) {
 	require.NoError(t, err)
 	p2 := second
 	p2IDs := auditEntryIDs(p2.Items)
-	require.Equal(t, allIDs[2:], p2IDs, "the remaining entries")
+	require.Equal(t, stored[2:], p2IDs, "the remaining entries")
 	assert.Empty(t, p2.NextCursor.Value, "last page")
 	assert.NotEqual(t, p1.Items[1].ID, p2.Items[0].ID)
 

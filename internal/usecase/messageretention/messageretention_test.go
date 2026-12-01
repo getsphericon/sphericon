@@ -220,10 +220,12 @@ func TestAFrozenBroadcastsRecipientSendsNothing(t *testing.T) {
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 	untracked := env.DB.BroadcastRecipient.Query().Where(broadcastrecipient.ID(fixtures.BroadcastRecipientUntrackedID))
-	require.True(t, untracked.Clone().ExistX(ctx), "the recipient is there before the prune")
+	present := untracked.Clone().ExistX(ctx)
+	require.True(t, present, "the recipient is there before the prune")
 
 	pruneMessages(t, env, messagesRetention, past())
-	require.False(t, untracked.Clone().ExistX(ctx), "the prune froze its Broadcast and deleted the recipient")
+	remains := untracked.Clone().ExistX(ctx)
+	require.False(t, remains, "the prune froze its Broadcast and deleted the recipient")
 	pruned := env.DB.OutboundMessage.Query().IDsX(ctx)
 
 	err := testhelper.Module[*broadcasts.Delivery](env).SendRecipient(ctx, s, fixtures.BroadcastRecipientUntrackedID)

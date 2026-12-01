@@ -127,14 +127,6 @@ func TestSiteEventsPropertyKeysOfAnAction(t *testing.T) {
 	assert.Empty(t, none.Keys)
 }
 
-// trailingDays is the n calendar dates ending on today's date, oldest first.
-func trailingDays(today time.Time, n int) []string {
-	y, m, d := today.Date()
-	return lo.Times(n, func(i int) string {
-		return time.Date(y, m, d-(n-1)+i, 0, 0, 0, 0, time.UTC).Format(time.DateOnly)
-	})
-}
-
 // acmeToday is the instant at in Acme's time zone, whose date is its Report day.
 func acmeToday(t *testing.T, env *testhelper.TestEnv, at time.Time) time.Time {
 	t.Helper()
@@ -152,7 +144,7 @@ func TestSiteContactTimelineCountsLinkedEventsByOccurrence(t *testing.T) {
 	clock.Set(env.FixturesNow())
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	days := trailingDays(acmeToday(t, env, env.FixturesNow()), 30)
+	days := testhelper.TrailingDays(acmeToday(t, env, env.FixturesNow()), 30)
 	params := siteapi.SiteEventsContactTimelineParams{WorkspaceId: fixtures.AcmePublicID, ContactId: fixtures.ContactLiamID}
 	for _, tc := range []struct {
 		machine bool

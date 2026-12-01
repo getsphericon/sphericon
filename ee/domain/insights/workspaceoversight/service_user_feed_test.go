@@ -109,9 +109,8 @@ func TestReplayingAUserFeedCursorReturnsTheSamePage(t *testing.T) {
 	h := newHarness(t)
 	c := controlPlane(t, h)
 	first := userPage(t, c, "", 2)
-	all, _ := usersFrom(t, c, "")
-	allIDs := userIDs(all)
-	require.Equal(t, allIDs[:2], userIDs(first.Items))
+	// No fixture User has changed yet, so the feed starts with the lowest ids.
+	require.Equal(t, []int64{fixtures.OwnerJohnID, fixtures.OwnerJaneID}, userIDs(first.Items))
 	require.True(t, first.HasMore)
 
 	again := userPage(t, c, "", 2)

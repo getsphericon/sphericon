@@ -5,7 +5,6 @@ import (
 	"net/http"
 	"slices"
 	"sync"
-	"sync/atomic"
 	"testing"
 	"time"
 
@@ -25,18 +24,41 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// stepLoads counts the reads of an Automation version that load its steps.
-func stepLoads(env *testhelper.TestEnv) *atomic.Int32 {
-	var n atomic.Int32
+// versionLoads is the ids of the Automation versions read with their steps, in the order read.
+type versionLoads struct {
+	mu  sync.Mutex
+	ids []int64
+}
+
+// recordStepLoads records every read of an Automation version that loads its steps.
+func recordStepLoads(env *testhelper.TestEnv) *versionLoads {
+	loads := &versionLoads{}
 	env.DB.AutomationVersion.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {
 		return ent.QuerierFunc(func(ctx context.Context, q ent.Query) (ent.Value, error) {
+			v, err := next.Query(ctx, q)
 			if qc := entgo.QueryFromContext(ctx); qc != nil && (len(qc.Fields) == 0 || slices.Contains(qc.Fields, automationversion.FieldSteps)) {
-				n.Add(1)
+				versions, _ := v.([]*ent.AutomationVersion)
+				loads.add(versions)
 			}
-			return next.Query(ctx, q)
+			return v, err
 		})
 	}))
-	return &n
+	return loads
+}
+
+func (l *versionLoads) add(versions []*ent.AutomationVersion) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	for _, v := range versions {
+		l.ids = append(l.ids, v.ID)
+	}
+}
+
+// all is the ids of the versions read so far.
+func (l *versionLoads) all() []int64 {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return slices.Clone(l.ids)
 }
 
 // pendingHTTPStep is the fixture Enrollment waiting on its HTTP step, the call answered with a 429
@@ -55,23 +77,25 @@ func TestAStepReadsItsVersionsStepsOncePerWrite(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
+	// The test's own read of the version comes before the recording starts.
+	version, err := s.AutomationVersion().Get(ctx, fixtures.AutomationHTTPExecutionVersionID)
+	require.NoError(t, err)
 	steps, in := pendingHTTPStep(t, env, env.Cipher)
-	loads := stepLoads(env)
+	loads := recordStepLoads(env)
 
 	for range 3 {
 		decision, err := steps.ExecuteHTTP(ctx, s, in)
 		require.NoError(t, err)
 		assert.Equal(t, httpcall.Execution{Wait: 120 * time.Second}, decision)
 	}
-	assert.EqualValues(t, 1, loads.Load(), "an unwritten version's steps are read once")
+	loaded := loads.all()
+	assert.Equal(t, []int64{version.ID}, loaded, "an unwritten version's steps are read once")
 
-	version, err := s.AutomationVersion().Get(ctx, fixtures.AutomationHTTPExecutionVersionID)
-	require.NoError(t, err)
 	require.NoError(t, s.AutomationVersion().UpdateOneID(version.ID).SetSteps(version.Steps).Exec(ctx))
-	read := loads.Load()
 	_, err = steps.ExecuteHTTP(ctx, s, in)
 	require.NoError(t, err)
-	assert.Equal(t, read+1, loads.Load(), "a written version's steps are read again")
+	loaded = loads.all()
+	assert.Equal(t, []int64{version.ID, version.ID}, loaded, "a written version's steps are read again")
 }
 
 // The Secret re-encryption sweep rewrites a version's sealed fields in place: a step after it opens

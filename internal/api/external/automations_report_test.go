@@ -21,14 +21,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// reportDays are the n days of a report's series that ends on the day of today, oldest first.
-func reportDays(today time.Time, n int) []string {
-	y, m, d := today.Date()
-	return lo.Times(n, func(i int) string {
-		return time.Date(y, m, d-(n-1)+i, 0, 0, 0, 0, time.UTC).Format(time.DateOnly)
-	})
-}
-
 // acmeLocation is the time zone of Acme, whose dates the report's series counts in.
 func acmeLocation(t *testing.T, env *testhelper.TestEnv) *time.Location {
 	t.Helper()
@@ -69,7 +61,7 @@ func TestExternalAutomationReportCountsAnEnrollmentThatEndsTodayInThePeriod(t *t
 
 	assert.Equal(t, externalapi.AutomationReportPeriod14d, after.Results.Period)
 	dates := lo.Map(after.Results.Series, func(p externalapi.AutomationResultsPoint, _ int) string { return p.Date })
-	assert.Equal(t, reportDays(env.FixturesNow().In(loc), 14), dates)
+	assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().In(loc), 14), dates)
 	assert.Equal(t, before.Results.Current.Completed+1, after.Results.Current.Completed)
 	assert.Equal(t, before.Results.Previous, after.Results.Previous)
 }
@@ -86,7 +78,7 @@ func TestExternalAutomationReportReadsThirtyDaysByDefault(t *testing.T) {
 
 	assert.Equal(t, externalapi.AutomationReportPeriod30d, report.Results.Period)
 	dates := lo.Map(report.Results.Series, func(p externalapi.AutomationResultsPoint, _ int) string { return p.Date })
-	assert.Equal(t, reportDays(env.FixturesNow().In(loc), 30), dates)
+	assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().In(loc), 30), dates)
 }
 
 // The report shows the skipped entries of the period by reason (ADR 0127): Liam's `once` a day ago

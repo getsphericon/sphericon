@@ -53,7 +53,7 @@ func TestTheAutomationReportCountsAnEnrollmentThatEndsTodayInThePeriod(t *testin
 
 	assert.Equal(t, siteapi.AutomationReportPeriod7d, after.Period)
 	dates := lo.Map(after.Series, func(p siteapi.AutomationResultsPoint, _ int) string { return p.Date })
-	assert.Equal(t, reportDays(env.FixturesNow().In(loc), 7), dates)
+	assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().In(loc), 7), dates)
 	assert.Equal(t, before.Current.Exited+1, after.Current.Exited)
 	assert.Equal(t, before.Previous, after.Previous)
 }
@@ -94,7 +94,7 @@ func TestTheAutomationReportReadsThirtyDaysByDefault(t *testing.T) {
 
 	assert.Equal(t, siteapi.AutomationReportPeriod30d, results.Period)
 	dates := lo.Map(results.Series, func(p siteapi.AutomationResultsPoint, _ int) string { return p.Date })
-	assert.Equal(t, reportDays(env.FixturesNow().In(loc), 30), dates)
+	assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().In(loc), 30), dates)
 }
 
 // The console reads each fork path's Enrollments and goals in the report (ADR 0124): Bob has no

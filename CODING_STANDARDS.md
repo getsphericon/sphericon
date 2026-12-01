@@ -7,8 +7,10 @@ built, run and generated is in `AGENTS.md`; the vocabulary is in `GLOSSARY.md`.
 ## Code shape
 
 - **Getting data is separate from using it.** Read the value into a named variable on its own
-  line, then use it. In Go tests, `read-before-go-assertion` flags a helper that takes `t`
-  inside an assertion. In production code, read the rows before the condition or return that uses them.
+  line, then use it: never an assertion, argument or condition that holds a query, a call chain or
+  a computation. In production code, read the rows before the condition or return that uses them.
+  A test that fails then shows which step produced the wrong value. In Go tests,
+  `read-before-go-assertion` flags a helper that takes `t` inside an assertion.
 - **Tests select the entities they expect.** Across Go, frontend, SDK and end-to-end tests, select
   a record by its identity and check its fields. For a list, compare the returned records or IDs
   with the expected collection, preserving order when significant. For deletion, look up the

@@ -93,7 +93,7 @@ func TestSiteAnalyticsRangesAndEmptyWorkspace(t *testing.T) {
 		require.NoError(t, err)
 		ov := res
 		dates := lo.Map(ov.Timeseries, func(p siteapi.SiteAnalyticsPoint, _ int) string { return p.Date })
-		assert.Equal(t, reportDays(env.FixturesNow().In(loc), tc.days), dates, string(tc.r))
+		assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().In(loc), tc.days), dates, string(tc.r))
 		// Globex's one marketing message (a usage fixture, sent an hour ago) is in every cohort, unengaged.
 		assert.Equal(t, int32(1), ov.Current.Email.SentCount)
 		assert.Zero(t, ov.Current.Email.OpenedCount)
@@ -106,7 +106,7 @@ func TestSiteAnalyticsRangesAndEmptyWorkspace(t *testing.T) {
 	def, err := jane.SiteAnalyticsOverview(ctx, siteapi.SiteAnalyticsOverviewParams{WorkspaceId: fixtures.GlobexPublicID})
 	require.NoError(t, err)
 	defaultDates := lo.Map(def.Timeseries, func(p siteapi.SiteAnalyticsPoint, _ int) string { return p.Date })
-	assert.Equal(t, reportDays(env.FixturesNow().In(loc), 7), defaultDates)
+	assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().In(loc), 7), defaultDates)
 }
 
 func TestSiteOAuthConsentErrorBranches(t *testing.T) {

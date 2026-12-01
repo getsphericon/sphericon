@@ -100,7 +100,7 @@ func TestACompletedOrderIsRevenueInTheMinorUnitOfTheReportingCurrency(t *testing
 	assert.EqualValues(t, 1, got.Current.Orders)
 	dates := revenueDates(got.Series)
 	today := acmeToday(t, env, clock.Now())
-	assert.Equal(t, trailingDays(today, 30), dates, "the range is 30 Report days until another is asked for")
+	assert.Equal(t, testhelper.TrailingDays(today, 30), dates, "the range is 30 Report days until another is asked for")
 	last := got.Series[len(got.Series)-1]
 	assert.EqualValues(t, 1999, last.Amount)
 	assert.EqualValues(t, 1, last.Orders)
@@ -118,7 +118,7 @@ func TestYenAreWholeUnitsAndTheRangeCanBeSevenDays(t *testing.T) {
 	assert.EqualValues(t, 1500, got.Current.Total)
 	dates := revenueDates(got.Series)
 	today := acmeToday(t, env, clock.Now())
-	assert.Equal(t, trailingDays(today, 7), dates)
+	assert.Equal(t, testhelper.TrailingDays(today, 7), dates)
 }
 
 func TestARepeatOfTheSameOrderIdChangesNothing(t *testing.T) {

@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/frequencycount"
 	"github.com/getsphericon/sphericon/ent/hook"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
@@ -37,7 +38,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
-	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -398,34 +398,35 @@ func TestAnErasureDeletesTheCountOfTheContactsDestinations(t *testing.T) {
 
 	eraseErasable(t, env)
 
-	erased := countedEver(t, env, fixtures.InitechID, channels.Email, fixtures.FrequencyCountErasableDestination)
-	assert.Zero(t, erased)
-	bystander := countedEver(t, env, fixtures.InitechID, channels.Email, fixtures.FrequencyCountBystanderDestination)
-	assert.Equal(t, 1, bystander, "a bystander's count stays")
+	erased := frequencyCountRows(t, env, fixtures.InitechID, channels.Email, fixtures.FrequencyCountErasableDestination)
+	assert.Empty(t, erased)
+	bystander := frequencyCountRows(t, env, fixtures.InitechID, channels.Email, fixtures.FrequencyCountBystanderDestination)
+	assert.Equal(t, []int64{fixtures.FrequencyCountBystanderID}, bystander, "a bystander's count stays")
 }
 
 // The count of an erased Contact's number restarts too. Fixtures: FrequencyCountTexter is the place
 // of the text to ContactTexter.
 func TestAnErasureDeletesTheCountOfTheContactsNumber(t *testing.T) {
 	env := testhelper.Setup(t)
-	before := countedEver(t, env, fixtures.AcmeID, channels.SMS, fixtures.FrequencyCountTexterDestination)
+	before := frequencyCountRows(t, env, fixtures.AcmeID, channels.SMS, fixtures.FrequencyCountTexterDestination)
+	require.Equal(t, []int64{fixtures.FrequencyCountTexterID}, before, "the number holds its place before the Erasure")
 
 	err := erase(t, env, fixtures.AcmeID, contacterasure.Identifier{ContactID: fixtures.ContactTexterID})
 	require.NoError(t, err)
 
-	assert.Equal(t, 1, before)
-	after := countedEver(t, env, fixtures.AcmeID, channels.SMS, fixtures.FrequencyCountTexterDestination)
-	assert.Zero(t, after)
+	after := frequencyCountRows(t, env, fixtures.AcmeID, channels.SMS, fixtures.FrequencyCountTexterDestination)
+	assert.Empty(t, after)
 }
 
-// countedEver is how many places the count of the Destination on ch holds in the Workspace, however
-// old.
-func countedEver(t *testing.T, env *testhelper.TestEnv, ws int64, ch channels.Channel, dest string) int {
+// frequencyCountRows selects the ids of the Frequency count rows of the Destination on ch in the Workspace,
+// however old.
+func frequencyCountRows(t *testing.T, env *testhelper.TestEnv, ws int64, ch channels.Channel, dest string) []int64 {
 	t.Helper()
-	n, err := testhelper.Module[*frequencycap.Module](env).Counted(t.Context(), env.DB.Scoped(ws),
-		frequencycap.CountedInput{Channel: ch, Destination: dest})
+	ids, err := env.DB.FrequencyCount.Query().
+		Where(frequencycount.WorkspaceID(ws), frequencycount.ChannelEQ(ch), frequencycount.Destination(dest)).
+		IDs(t.Context())
 	require.NoError(t, err)
-	return n
+	return ids
 }
 
 // An opt-out of a number keeps refusing it after the Erasure, keyed by the number's hash and never

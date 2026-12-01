@@ -2,7 +2,6 @@ package testhelper
 
 import (
 	"context"
-	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	"net/http"
 	"testing"
 
@@ -11,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ee/domain/insights/abusedetector"
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
+	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 )
 
 const staffBase = "http://local/staff"

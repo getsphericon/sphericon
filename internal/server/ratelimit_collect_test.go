@@ -155,8 +155,6 @@ func TestPerEventCapInABatchIsExactInSerializedBytes(t *testing.T) {
 		return postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey, body: body}).Code
 	}
 	const head = `{"visitorId":"v1","action":"viewed","properties":{"p":"x"}}`
-	// The event fits under the cap: a negative constant converted to uint does not compile.
-	const _ = uint(eventCap - len(head))
 	// eventCap bytes by construction: the head with whitespace before its closing brace.
 	atCap := head[:len(head)-1] + strings.Repeat(" ", eventCap-len(head)) + "}"
 	require.JSONEq(t, head, atCap)

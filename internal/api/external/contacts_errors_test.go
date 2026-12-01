@@ -93,21 +93,18 @@ func TestExternalContactsListRequiresReadScopeAndPaginates(t *testing.T) {
 	contactIDs := func(items []externalapi.ContactResource) []externalapi.EntityId {
 		return lo.Map(items, func(it externalapi.ContactResource, _ int) externalapi.EntityId { return it.ID })
 	}
-	firstTwo, err := c.ContactsList(ctx, externalapi.ContactsListParams{PageSize: externalapi.NewOptInt32(2)})
-	require.NoError(t, err)
-	both := contactIDs(firstTwo.Items)
-
+	// Acme's Contacts are listed by id: Alice and Bob lead its 43 fixture Contacts.
 	p1, err := c.ContactsList(ctx, externalapi.ContactsListParams{PageSize: externalapi.NewOptInt32(1)})
 	require.NoError(t, err)
-	require.Greater(t, p1.TotalItems, int32(1))
+	require.Equal(t, int32(43), p1.TotalItems)
 	first := contactIDs(p1.Items)
-	require.Equal(t, both[:1], first)
+	require.Equal(t, []externalapi.EntityId{fixtures.ContactAliceID}, first)
 	assert.Equal(t, p1.TotalItems, p1.TotalPages, "one item per page")
 
 	p2, err := c.ContactsList(ctx, externalapi.ContactsListParams{PageSize: externalapi.NewOptInt32(1), Page: externalapi.NewOptInt32(2)})
 	require.NoError(t, err)
 	second := contactIDs(p2.Items)
-	require.Equal(t, both[1:], second)
+	require.Equal(t, []externalapi.EntityId{fixtures.ContactBobID}, second)
 	assert.NotEqual(t, p1.Items[0].ID, p2.Items[0].ID)
 }
 

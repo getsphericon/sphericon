@@ -15,6 +15,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
+// acmeEventActions is how many distinct actions Acme's fixture Events log.
+const acmeEventActions int32 = 39
+
 // A page of the distinct actions holds the ones at its place in the ascending order.
 func TestExternalEventActionsListPagesTheActionsAscending(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -27,7 +30,7 @@ func TestExternalEventActionsListPagesTheActionsAscending(t *testing.T) {
 	require.NoError(t, err)
 	allActions := lo.Map(all.Items, func(a externalapi.EventActionResource, _ int) string { return a.Action })
 	require.Equal(t, want, allActions)
-	require.GreaterOrEqual(t, all.TotalItems, int32(2), "the fixtures log two actions or more")
+	require.Equal(t, acmeEventActions, all.TotalItems, "the total counts every action of the fixtures")
 
 	second, err := c.EventActionsList(ctx, externalapi.EventActionsListParams{
 		Page: externalapi.NewOptInt32(2), PageSize: externalapi.NewOptInt32(1),
@@ -35,11 +38,11 @@ func TestExternalEventActionsListPagesTheActionsAscending(t *testing.T) {
 	require.NoError(t, err)
 	secondActions := lo.Map(second.Items, func(a externalapi.EventActionResource, _ int) string { return a.Action })
 	assert.Equal(t, []string{want[1]}, secondActions)
-	assert.Equal(t, all.TotalItems, second.TotalItems)
-	assert.Equal(t, all.TotalItems, second.TotalPages)
+	assert.Equal(t, acmeEventActions, second.TotalItems)
+	assert.Equal(t, acmeEventActions, second.TotalPages)
 
 	last, err := c.EventActionsList(ctx, externalapi.EventActionsListParams{
-		Page: externalapi.NewOptInt32(all.TotalItems), PageSize: externalapi.NewOptInt32(1),
+		Page: externalapi.NewOptInt32(acmeEventActions), PageSize: externalapi.NewOptInt32(1),
 	})
 	require.NoError(t, err)
 	lastActions := lo.Map(last.Items, func(a externalapi.EventActionResource, _ int) string { return a.Action })
@@ -52,15 +55,10 @@ func TestExternalEventActionsListPageBeyondTheTotal(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeEventsRead)
 	ctx := t.Context()
 
-	first, err := c.EventActionsList(ctx, externalapi.EventActionsListParams{})
-	require.NoError(t, err)
-	all := first
-	require.NotZero(t, all.TotalItems, "the fixtures log some actions")
-
 	res, err := c.EventActionsList(ctx, externalapi.EventActionsListParams{Page: externalapi.NewOptInt32(500)})
 	require.NoError(t, err)
 	beyond := res
 	assert.Empty(t, beyond.Items)
-	assert.Equal(t, all.TotalItems, beyond.TotalItems)
+	assert.Equal(t, acmeEventActions, beyond.TotalItems)
 	assert.EqualValues(t, 500, beyond.Page)
 }

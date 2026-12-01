@@ -7,12 +7,21 @@ files:
   - '**/*.test.tsx'
   - '**/*.spec.ts'
   - '**/*.spec.tsx'
+  # The shared test helpers, which call expect for the tests that use them.
+  - 'src/test/**/*.ts'
+  - 'src/test/**/*.tsx'
 utils:
   quantity:
     any:
       - pattern: $ITEMS.length
       - pattern: $ITEMS.size
       - pattern: $LOCATOR.count()
+  # An assertion of Vitest or of node:assert (the TypeSpec decorators' tests run on node:test).
+  assertion:
+    any:
+      - pattern: expect($$$ARGS)
+      - pattern: assert($$$ARGS)
+      - pattern: assert.$METHOD($$$ARGS)
 rule:
   any:
     - kind: call_expression
@@ -29,7 +38,7 @@ rule:
             - kind: subscript_expression
             - kind: arrow_function
             - kind: call_expression
-        pattern: expect($$$ARGS)
+        matches: assertion
     - pattern: expect.poll(() => $VALUE)
       has:
         stopBy: end
@@ -56,3 +65,37 @@ rule:
                 - pattern: expect($N)
                 - pattern: expect($N - $BEFORE)
                 - pattern: expect($AFTER - $N)
+                - pattern: assert($N, $$$REST)
+                - pattern: assert.$METHOD($$$FIRST, $N, $$$REST)
+                - pattern: assert.$METHOD($$$FIRST, $N - $BEFORE, $$$REST)
+                - pattern: assert.$METHOD($$$FIRST, $AFTER - $N, $$$REST)
+    # A hand-rolled counter: a variable that starts at zero, is incremented (in a mocked handler,
+    # say) and then asserted. Record the requests or calls themselves and compare them instead.
+    - all:
+        - kind: lexical_declaration
+          has:
+            kind: variable_declarator
+            all:
+              - has:
+                  field: name
+                  pattern: $N
+              - has:
+                  field: value
+                  regex: '^0$'
+        - precedes:
+            stopBy: end
+            has:
+              stopBy: end
+              any:
+                - pattern: $N++
+                - pattern: ++$N
+                - pattern: $N += 1
+        - precedes:
+            stopBy: end
+            has:
+              stopBy: end
+              any:
+                - pattern: expect($N)
+                - pattern: expect.poll(() => $N)
+                - pattern: assert($N, $$$REST)
+                - pattern: assert.$METHOD($$$FIRST, $N, $$$REST)

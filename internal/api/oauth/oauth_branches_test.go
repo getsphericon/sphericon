@@ -61,12 +61,14 @@ func TestAnExpiredCodeCannotBeExchanged(t *testing.T) {
 	env := testhelper.Setup(t)
 	code := consent(t, env, approval("contacts:read", false)).Query().Get("code")
 	hash := credentials.HashSecret(code)
-	n, err := env.DB.OAuthCode.Update().
+	expiresAt := time.Now().Add(-time.Minute)
+	require.NoError(t, env.DB.OAuthCode.Update().
 		Where(oauthcode.CodeHash(hash)).
-		SetExpiresAt(time.Now().Add(-time.Minute)).
-		Save(t.Context())
+		SetExpiresAt(expiresAt).
+		Exec(t.Context()))
+	expiredCode, err := env.DB.OAuthCode.Query().Where(oauthcode.CodeHash(hash)).Only(t.Context())
 	require.NoError(t, err)
-	require.Equal(t, 1, n)
+	require.WithinDuration(t, expiresAt, expiredCode.ExpiresAt, time.Millisecond)
 
 	rec := exchange(t, env, tokenForm(code))
 

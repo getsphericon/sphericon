@@ -26,15 +26,23 @@ func TestTheMessageRetentionTickFansOutAPrunePerWorkspace(t *testing.T) {
 	)
 	var withExpired []int64
 	require.NoError(t, left.Clone().Unique(true).Select(outboundmessage.FieldWorkspaceID).Scan(ctx, &withExpired))
-	require.Subset(t, withExpired, []int64{fixtures.AcmeID, fixtures.GlobexID, fixtures.BrightpathID, fixtures.EmporiumID},
-		"the fixtures hold messages that left pending in several Workspaces")
+	require.ElementsMatch(t, []int64{
+		fixtures.AcmeID, fixtures.GlobexID, fixtures.InitechID, fixtures.HooliID, fixtures.KramericaID,
+		fixtures.BrightpathID, fixtures.GothamID, fixtures.EmporiumID, fixtures.MeterID,
+	}, withExpired, "the fixtures hold messages that left pending in several Workspaces")
 
 	env.EnqueueJob(t, jobs.PruneMessagesArgs{})
 	env.PerformEnqueuedJobs(t, jobs.PruneMessagesArgs{})
 	queued := queuedArgs[jobs.PruneWorkspaceMessagesArgs](t, env, jobs.PruneWorkspaceMessagesArgs{}.Kind())
 	pruned := lo.Map(queued, func(args jobs.PruneWorkspaceMessagesArgs, _ int) int64 { return args.WorkspaceID })
 	assert.Equal(t, lo.Uniq(pruned), pruned, "one prune per Workspace")
-	assert.Subset(t, pruned, withExpired, "one prune per Workspace with expired messages")
+	// Those Workspaces, and the ones whose finished Broadcasts alone are past the window.
+	assert.ElementsMatch(t, []int64{
+		fixtures.AcmeID, fixtures.GlobexID, fixtures.InitechID, fixtures.HooliID, fixtures.KramericaID,
+		fixtures.BrightpathID, fixtures.GothamID, fixtures.EmporiumID, fixtures.MeterID,
+		fixtures.UmbrellaID, fixtures.DunderID, fixtures.BazaarID, fixtures.MercadoID, fixtures.SoukID,
+		fixtures.MeridianID, fixtures.PinewoodID,
+	}, pruned, "one prune per Workspace with expired messages")
 
 	env.PerformEnqueuedJobs(t, jobs.PruneWorkspaceMessagesArgs{})
 	gone := left.Clone().IDsX(ctx)

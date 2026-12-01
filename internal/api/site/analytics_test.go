@@ -86,7 +86,7 @@ func TestSiteAnalyticsOverviewMapsTheModule(t *testing.T) {
 	ov := res
 
 	dates := lo.Map(ov.Timeseries, func(p siteapi.SiteAnalyticsPoint, _ int) string { return p.Date })
-	assert.Equal(t, reportDays(env.FixturesNow().UTC(), 7), dates)
+	assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().UTC(), 7), dates)
 	// 11 Broadcast sends three days ago and 4 unengaged marketing messages of the last 30 hours.
 	assert.Equal(t, int32(15), ov.Current.Email.SentCount)
 	assert.Equal(t, int32(5), ov.Current.Email.OpenedCount)
@@ -97,7 +97,7 @@ func TestSiteAnalyticsOverviewMapsTheModule(t *testing.T) {
 	res, err = c.SiteAnalyticsOverview(ctx, siteapi.SiteAnalyticsOverviewParams{WorkspaceId: fixtures.AcmePublicID})
 	require.NoError(t, err)
 	defaultDates := lo.Map(res.Timeseries, func(p siteapi.SiteAnalyticsPoint, _ int) string { return p.Date })
-	assert.Equal(t, reportDays(env.FixturesNow().UTC(), 7), defaultDates, "7d is the default window")
+	assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().UTC(), 7), defaultDates, "7d is the default window")
 }
 
 // Read on 14 March 2026 over 7 days, Gotham's periods are cut in New York: 8-14 March and 1-7
@@ -149,7 +149,7 @@ func TestSubscribedPeopleMapsTheModule(t *testing.T) {
 	report := res
 
 	dates := lo.Map(report.Series, func(p siteapi.SiteAnalyticsSubscribedPoint, _ int) string { return p.Date })
-	assert.Equal(t, reportDays(env.FixturesNow().UTC(), 7), dates)
+	assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().UTC(), 7), dates)
 	assert.Positive(t, report.Current)
 	for _, p := range report.Series {
 		assert.Equal(t, p.Subscribed-p.Unsubscribed, p.Net)
@@ -225,13 +225,4 @@ func everyWeekHour() [][2]int32 {
 		}
 	}
 	return slots
-}
-
-// reportDays are the n Report days that end on today's calendar date, oldest first, as a report
-// labels them.
-func reportDays(today time.Time, n int) []string {
-	y, m, d := today.Date()
-	return lo.Times(n, func(i int) string {
-		return time.Date(y, m, d-(n-1)+i, 0, 0, 0, 0, time.UTC).Format(time.DateOnly)
-	})
 }

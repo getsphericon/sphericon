@@ -83,10 +83,9 @@ func TestTheUsageReadIsPageable(t *testing.T) {
 	second := readUsage(t, h.env.ServiceClient(t, primary), serviceapi.ServiceUsageListParams{PageSize: serviceapi.NewOptInt32(1), Page: serviceapi.NewOptInt32(2)})
 
 	require.Greater(t, first.TotalPages, int32(1))
-	all := readUsage(t, h.env.ServiceClient(t, primary), serviceapi.ServiceUsageListParams{PageSize: serviceapi.NewOptInt32(2)})
-	allIDs := usageWorkspaceIDs(all.Items)
-	assert.Equal(t, allIDs[:1], usageWorkspaceIDs(first.Items))
-	assert.Equal(t, allIDs[1:2], usageWorkspaceIDs(second.Items))
+	// The Workspaces are listed by id.
+	assert.Equal(t, []serviceapi.WorkspaceId{fixtures.AcmePublicID}, usageWorkspaceIDs(first.Items))
+	assert.Equal(t, []serviceapi.WorkspaceId{fixtures.GlobexPublicID}, usageWorkspaceIDs(second.Items))
 }
 
 func TestTheUsageReadNeedsTheReadUsageScope(t *testing.T) {
