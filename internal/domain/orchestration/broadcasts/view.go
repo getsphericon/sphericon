@@ -7,6 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
@@ -20,9 +21,11 @@ import (
 // view a save returns (Create, Update) adds the lint warnings of its email content (ADR 0040),
 // advice for the author that never blocks the save. The view Schedule returns adds the Recipients
 // the Broadcast would take at that moment (ADR 0149), and the one Cancel returns the Recipients it
-// left unsent (ADR 0150).
+// left unsent (ADR 0150). Get alone adds the machine opens (ADR 0189) and the revenue credited to
+// the Broadcast (ADR 0191), which no list reads.
 type View struct {
 	MachineOpens MachineOpens
+	Revenue      orders.Revenue
 	Broadcast    *ent.Broadcast
 	Stats        Stats
 	Progress     *Progress
@@ -31,16 +34,19 @@ type View struct {
 	Unsent       *int
 }
 
-// DetailFigures are the figures of a Broadcast's own read: its Figures and the machine count beside
-// them, which no list reads (ADR 0189).
+// DetailFigures are the figures of a Broadcast's own read: its Figures, and beside them the machine
+// count (ADR 0189) and the Orders credited to it with their net revenue in the Reporting currency
+// (ADR 0064), which no list reads (ADR 0191).
 type DetailFigures struct {
 	Figures
 	MachineOpens
+
+	Revenue orders.Revenue
 }
 
 // DetailFigures are the View's figures as its Get answers them.
 func (v View) DetailFigures() DetailFigures {
-	return DetailFigures{Figures: v.Stats.Figures(), MachineOpens: v.MachineOpens}
+	return DetailFigures{Figures: v.Stats.Figures(), MachineOpens: v.MachineOpens, Revenue: v.Revenue}
 }
 
 // Views are the Module's operations answered with the View: the figures, the Progress and the lint
@@ -67,8 +73,16 @@ func (v *Views) Get(ctx context.Context, s *ent.Scoped, id int64) (View, error) 
 		return View{}, err
 	}
 	view.MachineOpens, err = v.m.machineOpens(ctx, s, b)
-	if err != nil || b.Status != broadcast.StatusDraft {
-		return view, err
+	if err != nil {
+		return View{}, err
+	}
+	revenue, err := v.m.revenues.CreditedToBroadcasts(ctx, s, b.ID)
+	if err != nil {
+		return View{}, err
+	}
+	view.Revenue = revenue.Of(b.ID)
+	if b.Status != broadcast.StatusDraft {
+		return view, nil
 	}
 	return v.linted(ctx, s, view)
 }

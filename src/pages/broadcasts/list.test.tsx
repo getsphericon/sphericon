@@ -22,7 +22,6 @@ const ARCHIVED_ROUTE = withSearch(LIST_ROUTE, { archived: 'true' })
 const STATS = {
   recipientsTotal: 120,
   openedCount: openFigure(45),
-  revenue: { reportingCurrency: 'USD', orders: 7, amount: 123456 },
 }
 const DRAFT = {
   id: testId(1),
@@ -53,18 +52,6 @@ test('lists broadcasts with status, hold badge and counters', async () => {
   await expect.element(table.getByText('Sending', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('On hold')).toBeInTheDocument()
   await expect.element(screen.getByText('45').first()).toBeInTheDocument()
-  await expect.element(screen.getByText('$1,234.56').first()).toBeInTheDocument()
-  await expect.element(screen.getByText('7', { exact: true }).first()).toBeInTheDocument()
-})
-
-test('shows no revenue figure while the reporting currency is unset', async () => {
-  const unset = { ...STATS, revenue: { reportingCurrency: null, orders: 0, amount: 0 } }
-  worker.use(handleSiteBroadcastsList(() => HttpResponse.json(page([{ ...DRAFT, stats: unset }]))))
-
-  const { screen } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
-
-  await expect.element(screen.getByText('Spring launch')).toBeInTheDocument()
-  await expect.element(screen.getByText('$0.00')).not.toBeInTheDocument()
 })
 
 test('Report and Edit link with the broadcast id; Edit is only enabled for drafts', async () => {

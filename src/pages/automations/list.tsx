@@ -26,7 +26,6 @@ import {
 import { SiteAutomationsSort } from '../../generated/site/types.gen.ts'
 import type { SiteAutomationResource, SortDirection } from '../../generated/site/types.gen.ts'
 import { zSiteAutomationState } from '../../generated/site/zod.gen.ts'
-import { useFormat } from '../../hooks/useFormat.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
@@ -35,7 +34,6 @@ import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/
 import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { getApiErrorMessage, isPostalAddressRequiredError } from '../../utils/apiErrors.ts'
-import { messageRevenueCells } from '../../utils/messageRevenue.ts'
 import { AutomationStatusBadge } from './AutomationStatusBadge.tsx'
 import { AutomationCreateModal } from './create.tsx'
 import { usePublishReview } from './usePublishReview.tsx'
@@ -61,7 +59,6 @@ function postalAddressRefusal(props: { message: string; link: string; onOpen: ()
 
 export function AutomationsListPage() {
   const { t } = useTranslation()
-  const { locale } = useFormat()
   const { workspaceId } = automationsRoute.useParams()
   const navigate = useNavigate()
 
@@ -379,18 +376,6 @@ export function AutomationsListPage() {
                 t(($) => $.automations.triggerOnDate)
               )
             },
-          },
-          {
-            accessor: 'orders',
-            title: t(($) => $.messageRevenue.orders),
-            textAlign: 'right',
-            render: (record) => messageRevenueCells(record.revenue, locale).orders,
-          },
-          {
-            accessor: 'revenue',
-            title: t(($) => $.messageRevenue.revenue),
-            textAlign: 'right',
-            render: (record) => messageRevenueCells(record.revenue, locale).revenue,
           },
           {
             accessor: SiteAutomationsSort.CREATED_AT,

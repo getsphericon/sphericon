@@ -24374,52 +24374,6 @@ func (o OptJsonObject) Or(d JsonObject) JsonObject {
 	return d
 }
 
-// NewOptMessageRevenue returns new OptMessageRevenue with value set to v.
-func NewOptMessageRevenue(v MessageRevenue) OptMessageRevenue {
-	return OptMessageRevenue{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptMessageRevenue is optional MessageRevenue.
-type OptMessageRevenue struct {
-	Value MessageRevenue
-	Set   bool
-}
-
-// IsSet returns true if OptMessageRevenue was set.
-func (o OptMessageRevenue) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptMessageRevenue) Reset() {
-	var v MessageRevenue
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptMessageRevenue) SetTo(v MessageRevenue) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptMessageRevenue) Get() (v MessageRevenue, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptMessageRevenue) Or(d MessageRevenue) MessageRevenue {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewOptName returns new OptName with value set to v.
 func NewOptName(v Name) OptName {
 	return OptName{
@@ -36179,9 +36133,6 @@ type SiteAutomationResource struct {
 	Draft NilAutomationVersion `json:"draft"`
 	// When the automation was archived; null while it is kept.
 	ArchivedAt NilTimestamp `json:"archivedAt"`
-	// Orders credited to the automation and their net revenue (ADR 0064); set on the list and on the
-	// single read, absent on the responses of a change.
-	Revenue OptMessageRevenue `json:"revenue"`
 	// Warnings of the lint over each email step of the draft, else the live version (ADR 0040): the steps
 	// that have any, in no particular order. Set on the single read and on the response of a save; they
 	// never block a save or Publish.
@@ -36222,11 +36173,6 @@ func (s *SiteAutomationResource) GetDraft() NilAutomationVersion {
 // GetArchivedAt returns the value of ArchivedAt.
 func (s *SiteAutomationResource) GetArchivedAt() NilTimestamp {
 	return s.ArchivedAt
-}
-
-// GetRevenue returns the value of Revenue.
-func (s *SiteAutomationResource) GetRevenue() OptMessageRevenue {
-	return s.Revenue
 }
 
 // GetWarnings returns the value of Warnings.
@@ -36277,11 +36223,6 @@ func (s *SiteAutomationResource) SetDraft(val NilAutomationVersion) {
 // SetArchivedAt sets the value of ArchivedAt.
 func (s *SiteAutomationResource) SetArchivedAt(val NilTimestamp) {
 	s.ArchivedAt = val
-}
-
-// SetRevenue sets the value of Revenue.
-func (s *SiteAutomationResource) SetRevenue(val OptMessageRevenue) {
-	s.Revenue = val
 }
 
 // SetWarnings sets the value of Warnings.
@@ -36781,7 +36722,8 @@ func (s *SiteBroadcastDetail) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
 }
 
-// Delivery figures on the single Broadcast read, including opens counted over retained Events.
+// Delivery figures on the single Broadcast read, including opens counted over retained Events and the
+// revenue credited to it, which no list reads (ADR 0191).
 // Ref: #/components/schemas/SiteBroadcastDetailStats
 type SiteBroadcastDetailStats struct {
 	// Number of recipients the broadcast targets.
@@ -37652,8 +37594,6 @@ type SiteBroadcastStats struct {
 	UnsubscribeRate float32 `json:"unsubscribeRate"`
 	// Send failures ÷ recipients targeted (0–1).
 	FailureRate float32 `json:"failureRate"`
-	// Orders credited to the Broadcast and their net revenue (ADR 0064).
-	Revenue MessageRevenue `json:"revenue"`
 }
 
 // GetRecipientsTotal returns the value of RecipientsTotal.
@@ -37776,11 +37716,6 @@ func (s *SiteBroadcastStats) GetFailureRate() float32 {
 	return s.FailureRate
 }
 
-// GetRevenue returns the value of Revenue.
-func (s *SiteBroadcastStats) GetRevenue() MessageRevenue {
-	return s.Revenue
-}
-
 // SetRecipientsTotal sets the value of RecipientsTotal.
 func (s *SiteBroadcastStats) SetRecipientsTotal(val int32) {
 	s.RecipientsTotal = val
@@ -37899,11 +37834,6 @@ func (s *SiteBroadcastStats) SetUnsubscribeRate(val float32) {
 // SetFailureRate sets the value of FailureRate.
 func (s *SiteBroadcastStats) SetFailureRate(val float32) {
 	s.FailureRate = val
-}
-
-// SetRevenue sets the value of Revenue.
-func (s *SiteBroadcastStats) SetRevenue(val MessageRevenue) {
-	s.Revenue = val
 }
 
 // Paginated response.

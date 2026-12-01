@@ -191,7 +191,6 @@ import (
 // goverter:extend optString
 // goverter:extend optEmail
 // goverter:extend optEditorDocument
-// goverter:extend optMessageRevenue
 // goverter:extend nilAttentionSubject
 // goverter:extend nilAbuseWarning
 // goverter:extend optTrackingReason
@@ -509,24 +508,15 @@ type Converter interface {
 	// The live version and the draft are the edges the automations module loads (ADR 0065).
 	// goverter:map Edges.LiveVersion Live | automationVersionOrNull
 	// goverter:map Edges.DraftVersion Draft | automationVersionOrNull
-	// The revenue is summed from Order Movements, which the mapper cannot see: an Automation the
-	// automations module read with its revenue maps through AutomationWithRevenueToResource.
-	// goverter:ignore Revenue
 	// The lint of the email steps reads the Brand kit: a handler attaches what automations.Views linted.
 	// goverter:ignore Warnings
 	AutomationToResource(source *ent.Automation) (siteapi.SiteAutomationResource, error)
-	// An Automation with the revenue the automations module read for it (ADR 0064).
-	// goverter:autoMap Automation
-	// goverter:ignore Warnings
-	// goverter:map Automation.Edges.LiveVersion Live | automationVersionOrNull
-	// goverter:map Automation.Edges.DraftVersion Draft | automationVersionOrNull
-	AutomationWithRevenueToResource(source automations.WithRevenue) (siteapi.SiteAutomationResource, error)
 	// goverter:map Step StepId
 	AutomationStepWarningsToResource(source automations.StepWarnings) siteapi.AutomationStepWarnings
 	// goverter:useEmptyOnNil:slice
 	AutomationStepsWarningsToResource(source []automations.StepWarnings) []siteapi.AutomationStepWarnings
 	// goverter:useEmptyOnNil:slice
-	AutomationsWithRevenueToResources(source []automations.WithRevenue) ([]siteapi.SiteAutomationResource, error)
+	AutomationsToResources(source []*ent.Automation) ([]siteapi.SiteAutomationResource, error)
 	// The stored definition string (the executor's JSON format) is decoded into the typed steps
 	// DTO at this boundary. The contract names the version "number".
 	// goverter:map Version Number | count
@@ -1007,7 +997,7 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	SuppressionsListPage(source pagination.Page[*ent.Suppression]) *siteapi.SiteSuppressionsListOK
 	// goverter:useEmptyOnNil:slice
-	AutomationsListPage(source pagination.Page[automations.WithRevenue]) (*siteapi.SiteAutomationsListOK, error)
+	AutomationsListPage(source pagination.Page[*ent.Automation]) (*siteapi.SiteAutomationsListOK, error)
 	// goverter:useEmptyOnNil:slice
 	EventsListPage(source pagination.Page[*ent.Event]) *siteapi.SiteEventsListOK
 	// goverter:useEmptyOnNil:slice
@@ -2057,11 +2047,6 @@ func nilAttentionSubject(c Converter, v *needsattentionreport.Subject) siteapi.N
 // nilAbuseWarning is the rate behind a deliverability warning, absent on every other item.
 func nilAbuseWarning(c Converter, v *abusewarning.Warning) siteapi.NilAbuseWarning {
 	return convert.NilVia[siteapi.NilAbuseWarning](v, c.AbuseWarningToResource)
-}
-
-// optMessageRevenue is the revenue of a message, present wherever the module read it.
-func optMessageRevenue(c Converter, r orders.Revenue) siteapi.OptMessageRevenue {
-	return siteapi.NewOptMessageRevenue(c.MessageRevenueToResource(r))
 }
 
 func windowHours(d time.Duration) int32 { return narrow.Int32(d / time.Hour) }

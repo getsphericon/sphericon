@@ -28,37 +28,11 @@ func broadcastRevenue(t *testing.T, c *siteapi.Client, ws siteapi.WorkspaceId, i
 	return b.Stats.Revenue
 }
 
-func broadcastListRevenue(t *testing.T, c *siteapi.Client, ws siteapi.WorkspaceId, id int64) siteapi.MessageRevenue {
-	t.Helper()
-	res, err := c.SiteBroadcastsList(t.Context(), siteapi.SiteBroadcastsListParams{WorkspaceId: ws, PageSize: siteapi.NewOptInt32(100)})
-	require.NoError(t, err)
-	list := res
-	for i := range list.Items {
-		if int64(list.Items[i].ID) == id {
-			return list.Items[i].Stats.Revenue
-		}
-	}
-	require.FailNow(t, "broadcast not listed")
-	return siteapi.MessageRevenue{}
-}
-
-func automationRevenue(t *testing.T, c *siteapi.Client, ws siteapi.WorkspaceId, id int64) (report, listed, got siteapi.MessageRevenue) {
+func automationRevenue(t *testing.T, c *siteapi.Client, ws siteapi.WorkspaceId, id int64) siteapi.MessageRevenue {
 	t.Helper()
 	rep, err := c.SiteAutomationReportsGet(t.Context(), siteapi.SiteAutomationReportsGetParams{WorkspaceId: ws, AutomationId: idStr(id)})
 	require.NoError(t, err)
-	r := rep
-	lst, err := c.SiteAutomationsList(t.Context(), siteapi.SiteAutomationsListParams{WorkspaceId: ws, PageSize: siteapi.NewOptInt32(100)})
-	require.NoError(t, err)
-	l := lst
-	for i := range l.Items {
-		if int64(l.Items[i].ID) == id {
-			listed = l.Items[i].Revenue.Value
-		}
-	}
-	one, err := c.SiteAutomationsGet(t.Context(), siteapi.SiteAutomationsGetParams{WorkspaceId: ws, ID: idStr(id)})
-	require.NoError(t, err)
-	a := one
-	return r.Revenue, listed, a.Revenue.Value
+	return rep.Revenue
 }
 
 // fixtureDay is the report day, in a UTC Workspace, of a fixture row dated '{{daysAgo n}}': the date
@@ -78,24 +52,20 @@ func TestABroadcastShowsItsOrdersAndNetRevenueAndARefundLowersItOnItsDay(t *test
 	assert.Equal(t, siteapi.NewNilCurrencyCode("USD"), got.ReportingCurrency)
 	assert.EqualValues(t, 1, got.Orders, "a refund is not another order, and the Order in EUR is counted in no sum")
 	assert.EqualValues(t, 1500, got.Amount)
-	listed := broadcastListRevenue(t, c, fixtures.BazaarPublicID, id)
-	assert.Equal(t, got, listed)
 	_, days := byDayOf(t, c, fixtures.BazaarPublicID)
 	assert.EqualValues(t, 2000, days[fixtureDay(env, 3)], "the day of the sale is left alone")
 	assert.EqualValues(t, -500, days[fixtureDay(env, 1)])
 }
 
 // Emporium's revenue Automation earned A-1, 40.00 cancelled the next day, and A-2, 10.00.
-func TestAnAutomationShowsItsOrdersAndNetRevenueOnItsReportItsListAndItsRead(t *testing.T) {
+func TestAnAutomationShowsItsOrdersAndNetRevenueOnItsReport(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.RevenueOwnerRitaEmail)
 
-	report, listed, got := automationRevenue(t, c, fixtures.EmporiumPublicID, fixtures.AutomationEmporiumRevenueID)
+	report := automationRevenue(t, c, fixtures.EmporiumPublicID, fixtures.AutomationEmporiumRevenueID)
 
 	assert.EqualValues(t, 2, report.Orders)
 	assert.EqualValues(t, 1000, report.Amount)
-	assert.Equal(t, report, listed)
-	assert.Equal(t, report, got)
 }
 
 // Souk has no Order and no Reporting currency; its Contact clicked its Broadcast four days ago.
@@ -130,7 +100,7 @@ func TestAnUnattributedOrderIsCreditedToNoBroadcastAndNoAutomation(t *testing.T)
 
 	revenue := broadcastRevenue(t, c, fixtures.AcmePublicID, int64(fixtures.BroadcastSentUntrackedID))
 	assert.Zero(t, revenue.Amount)
-	report, _, _ := automationRevenue(t, c, fixtures.AcmePublicID, int64(fixtures.AutomationWelcomeSeriesID))
+	report := automationRevenue(t, c, fixtures.AcmePublicID, int64(fixtures.AutomationWelcomeSeriesID))
 	assert.Zero(t, report.Amount)
 }
 

@@ -85,9 +85,6 @@ model SiteBroadcastStats {
 
   /** Send failures ÷ recipients targeted (0–1) */
   failureRate: float32;
-
-  /** Orders credited to the Broadcast and their net revenue (ADR 0064) */
-  revenue: MessageRevenue;
 }
 
 /** What slows a sending broadcast */
@@ -122,9 +119,15 @@ model SiteBroadcastProgress {
   limitedBy: SiteBroadcastLimit | null;
 }
 
-/** Delivery figures on the single Broadcast read, including opens counted over retained Events. */
+/**
+ * Delivery figures on the single Broadcast read, including opens counted over retained Events and
+ * the revenue credited to it, which no list reads (ADR 0191).
+ */
 model SiteBroadcastDetailStats {
   ...SiteBroadcastStats;
+
+  /** Orders credited to the Broadcast and their net revenue (ADR 0064) */
+  revenue: MessageRevenue;
 
   /** Distinct tracked messages opened by a machine. Null when the Channel does not report opens, or when Events from the start of sending may have expired. */
   machineOpenedCount: OpenCount | null;

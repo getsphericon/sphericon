@@ -12,7 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
@@ -69,9 +68,6 @@ type Stats struct {
 	// Test inbox): captured, not delivered. They are stamped delivered too, so a reader
 	// can tell them apart from a real delivery.
 	Captured int
-	// Revenue is the Orders credited to the Broadcast and their net revenue, in the Reporting
-	// currency (ADR 0064).
-	Revenue orders.Revenue
 }
 
 // Figures is the Stats as the Broadcast's Channel reports them (ADR 0080): every Channel reports
@@ -91,8 +87,6 @@ type Figures struct {
 
 	DeliveryRate, OpenRate, ClickToOpenRate *float32
 	ClickRate, UnsubscribeRate, FailureRate float32
-
-	Revenue orders.Revenue
 }
 
 // Figures reads the Stats as the Channel of the Broadcast reports them.
@@ -103,7 +97,6 @@ func (st Stats) Figures() Figures {
 		SkippedByReason: closedset.Counts(skipreason.All(), st.SkippedBy), WaitingByCause: closedset.Counts(deferralcause.All(), st.Waiting),
 		Clicked: st.Clicked, Unsubscribed: st.Unsubscribed, Untracked: st.Untracked,
 		ClickRate: st.ClickRate(), UnsubscribeRate: st.UnsubscribeRate(), FailureRate: st.FailureRate(),
-		Revenue: st.Revenue,
 	}
 	if st.ReportsOpens() {
 		f.Opened, f.OpenRate, f.ClickToOpenRate = &st.Opened, new(st.OpenRate()), new(st.ClickToOpenRate())
@@ -238,8 +231,9 @@ func (m *Module) StatsFor(ctx context.Context, s *ent.Scoped, bs ...*ent.Broadca
 }
 
 // StatsOf reads the figures of the given Broadcasts, whatever their number: a frozen Broadcast's
-// from its BroadcastFigure and nothing live, the others' in two grouped queries over their rows,
-// and every one's Revenue from its Orders. A Broadcast with no rows yet has zero figures.
+// from its BroadcastFigure and nothing live, the others' in two grouped queries over their rows.
+// A Broadcast with no rows yet has zero figures. Its revenue is not a figure of these: only its own
+// read shows it (View.Revenue, ADR 0191).
 func (m *Module) StatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (map[int64]Stats, error) {
 	if len(ids) == 0 {
 		return map[int64]Stats{}, nil
@@ -257,20 +251,11 @@ func (m *Module) StatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (map[
 	for _, f := range frozen {
 		out[f.BroadcastID] = frozenStats(f)
 	}
-	revenue, err := m.revenues.CreditedToBroadcasts(ctx, s, ids...)
-	if err != nil {
-		return nil, err
-	}
-	for id := range out {
-		st := out[id]
-		st.Revenue = revenue.Of(id)
-		out[id] = st
-	}
 	return out, nil
 }
 
 // Frozen sets every count of the Stats on the create of a Broadcast's frozen figures row (ADR
-// 0143): Channel and Revenue are not stored. frozenStats reads the row back; the two are the one
+// 0143): Channel is not stored. frozenStats reads the row back; the two are the one
 // mapping between Stats and BroadcastFigure, kept side by side.
 func (st Stats) Frozen(c *ent.BroadcastFigureScopedCreate) *ent.BroadcastFigureScopedCreate {
 	c.
@@ -362,7 +347,7 @@ func counted[K comparable](by map[K]int) map[K]int {
 	return out
 }
 
-// RowStatsOf counts the given Broadcasts' figures from their rows, Revenue aside, whether or not
+// RowStatsOf counts the given Broadcasts' figures from their rows, whether or not
 // they are frozen: what message retention freezes (ADR 0143).
 func (m *Module) RowStatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (map[int64]Stats, error) {
 	out := make(map[int64]Stats, len(ids))

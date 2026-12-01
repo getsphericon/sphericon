@@ -73,7 +73,6 @@ const RESOURCE: SiteBroadcastResource = {
     clickToOpenRate: openFigure(0),
     unsubscribeRate: 0,
     failureRate: 0,
-    revenue: { reportingCurrency: null, orders: 0, amount: 0 },
   },
   revision: 1,
   ...TIMESTAMPS,

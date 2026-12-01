@@ -7762,11 +7762,6 @@ export type SiteAutomationResource = {
    */
   archivedAt: Timestamp | null;
   /**
-   * Orders credited to the automation and their net revenue (ADR 0064); set on the list and on
-   * the single read, absent on the responses of a change
-   */
-  revenue?: MessageRevenue;
-  /**
    * Warnings of the lint over each email step of the draft, else the live version (ADR 0040): the
    * steps that have any, in no particular order. Set on the single read and on the response of a
    * save; they never block a save or Publish
@@ -7927,7 +7922,8 @@ export type SiteBroadcastDetail = {
 };
 
 /**
- * Delivery figures on the single Broadcast read, including opens counted over retained Events.
+ * Delivery figures on the single Broadcast read, including opens counted over retained Events and
+ * the revenue credited to it, which no list reads (ADR 0191).
  */
 export type SiteBroadcastDetailStats = {
   /**
@@ -8317,10 +8313,6 @@ export type SiteBroadcastStats = {
    * Send failures ÷ recipients targeted (0–1)
    */
   failureRate: number;
-  /**
-   * Orders credited to the Broadcast and their net revenue (ADR 0064)
-   */
-  revenue: MessageRevenue;
 };
 
 /**

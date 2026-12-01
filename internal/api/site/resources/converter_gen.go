@@ -612,7 +612,6 @@ func (c *ConverterImpl) AutomationToResource(source *ent.Automation) (site.SiteA
 		}
 		siteapiSiteAutomationResource.Draft = siteapiNilAutomationVersion2
 		siteapiSiteAutomationResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
-		// siteapiSiteAutomationResource.Revenue: ignore
 		// siteapiSiteAutomationResource.Warnings: ignore
 		siteapiSiteAutomationResource.Revision = revision((*source).Revision)
 		siteapiSiteAutomationResource.CreatedAt = timestamp((*source).CreatedAt)
@@ -647,76 +646,9 @@ func (c *ConverterImpl) AutomationVersionToResource(source *ent.AutomationVersio
 	}
 	return siteapiAutomationVersion, nil
 }
-func (c *ConverterImpl) AutomationWithRevenueToResource(source automations.WithRevenue) (site.SiteAutomationResource, error) {
-	var siteapiSiteAutomationResource site.SiteAutomationResource
-	var pInt64 *int64
-	if source.Automation != nil {
-		pInt64 = &source.Automation.ID
-	}
-	if pInt64 != nil {
-		siteapiSiteAutomationResource.ID = site.EntityId(*pInt64)
-	}
-	var pString *string
-	if source.Automation != nil {
-		pString = &source.Automation.Name
-	}
-	if pString != nil {
-		siteapiSiteAutomationResource.Name = *pString
-	}
-	var pAutomationStatus *automation.Status
-	if source.Automation != nil {
-		pAutomationStatus = &source.Automation.Status
-	}
-	if pAutomationStatus != nil {
-		siteapiSiteAutomationResource.Status = c.AutomationStatusToResource(*pAutomationStatus)
-	}
-	var pEntAutomationVersion *ent.AutomationVersion
-	if source.Automation != nil {
-		pEntAutomationVersion = source.Automation.Edges.LiveVersion
-	}
-	siteapiNilAutomationVersion, err := automationVersionOrNull(c, pEntAutomationVersion)
-	if err != nil {
-		return siteapiSiteAutomationResource, err
-	}
-	siteapiSiteAutomationResource.Live = siteapiNilAutomationVersion
-	var pEntAutomationVersion2 *ent.AutomationVersion
-	if source.Automation != nil {
-		pEntAutomationVersion2 = source.Automation.Edges.DraftVersion
-	}
-	siteapiNilAutomationVersion2, err := automationVersionOrNull(c, pEntAutomationVersion2)
-	if err != nil {
-		return siteapiSiteAutomationResource, err
-	}
-	siteapiSiteAutomationResource.Draft = siteapiNilAutomationVersion2
-	var pTimeTime *time.Time
-	if source.Automation != nil {
-		pTimeTime = source.Automation.ArchivedAt
-	}
-	siteapiSiteAutomationResource.ArchivedAt = nilTimestamp(pTimeTime)
-	siteapiSiteAutomationResource.Revenue = optMessageRevenue(c, source.Revenue)
-	// siteapiSiteAutomationResource.Warnings: ignore
-	var pInt642 *int64
-	if source.Automation != nil {
-		pInt642 = &source.Automation.Revision
-	}
-	if pInt642 != nil {
-		siteapiSiteAutomationResource.Revision = revision(*pInt642)
-	}
-	var pTimeTime2 *time.Time
-	if source.Automation != nil {
-		pTimeTime2 = &source.Automation.CreatedAt
-	}
-	siteapiSiteAutomationResource.CreatedAt = timestampOf(pTimeTime2)
-	var pTimeTime3 *time.Time
-	if source.Automation != nil {
-		pTimeTime3 = &source.Automation.UpdatedAt
-	}
-	siteapiSiteAutomationResource.UpdatedAt = timestampOf(pTimeTime3)
-	return siteapiSiteAutomationResource, nil
-}
-func (c *ConverterImpl) AutomationsListPage(source pagination.Page[automations.WithRevenue]) (*site.SiteAutomationsListOK, error) {
+func (c *ConverterImpl) AutomationsListPage(source pagination.Page[*ent.Automation]) (*site.SiteAutomationsListOK, error) {
 	var siteapiSiteAutomationsListOK site.SiteAutomationsListOK
-	siteapiSiteAutomationResourceList, err := c.AutomationsWithRevenueToResources(source.Items)
+	siteapiSiteAutomationResourceList, err := c.AutomationsToResources(source.Items)
 	if err != nil {
 		return nil, err
 	}
@@ -727,11 +659,11 @@ func (c *ConverterImpl) AutomationsListPage(source pagination.Page[automations.W
 	siteapiSiteAutomationsListOK.TotalPages = count(source.TotalPages)
 	return &siteapiSiteAutomationsListOK, nil
 }
-func (c *ConverterImpl) AutomationsWithRevenueToResources(source []automations.WithRevenue) ([]site.SiteAutomationResource, error) {
+func (c *ConverterImpl) AutomationsToResources(source []*ent.Automation) ([]site.SiteAutomationResource, error) {
 	var siteapiSiteAutomationResourceList []site.SiteAutomationResource
 	siteapiSiteAutomationResourceList = make([]site.SiteAutomationResource, len(source))
 	for i := 0; i < len(source); i++ {
-		siteapiSiteAutomationResource, err := c.AutomationWithRevenueToResource(source[i])
+		siteapiSiteAutomationResource, err := c.AutomationToResource(source[i])
 		if err != nil {
 			return nil, err
 		}
@@ -878,7 +810,7 @@ func (c *ConverterImpl) BroadcastDetailStatsToResource(source broadcasts.DetailF
 	siteapiSiteBroadcastDetailStats.ClickToOpenRate = nilOpenRate(source.Figures.ClickToOpenRate)
 	siteapiSiteBroadcastDetailStats.UnsubscribeRate = source.Figures.UnsubscribeRate
 	siteapiSiteBroadcastDetailStats.FailureRate = source.Figures.FailureRate
-	siteapiSiteBroadcastDetailStats.Revenue = c.MessageRevenueToResource(source.Figures.Revenue)
+	siteapiSiteBroadcastDetailStats.Revenue = c.MessageRevenueToResource(source.Revenue)
 	siteapiSiteBroadcastDetailStats.MachineOpenedCount = nilOpenCount(source.MachineOpens.MachineOpenedCount)
 	siteapiSiteBroadcastDetailStats.EventsRetentionDays = count(source.MachineOpens.EventsRetentionDays)
 	return siteapiSiteBroadcastDetailStats
@@ -992,7 +924,6 @@ func (c *ConverterImpl) BroadcastStatsToResource(source broadcasts.Figures) site
 	siteapiSiteBroadcastStats.ClickToOpenRate = nilOpenRate(source.ClickToOpenRate)
 	siteapiSiteBroadcastStats.UnsubscribeRate = source.UnsubscribeRate
 	siteapiSiteBroadcastStats.FailureRate = source.FailureRate
-	siteapiSiteBroadcastStats.Revenue = c.MessageRevenueToResource(source.Revenue)
 	return siteapiSiteBroadcastStats
 }
 func (c *ConverterImpl) BroadcastStatusToResource(source broadcast.Status) site.BroadcastStatus {
