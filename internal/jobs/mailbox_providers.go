@@ -51,7 +51,8 @@ func (w *LookUpRecipientDomainsWorker) Work(ctx context.Context, _ *river.Job[Lo
 }
 
 // SweepRecipientDomainsArgs is the daily tick that records every recipient domain the delivery
-// Events of the retention window name and deletes the records of the others (ADR 0185).
+// Events of the retention window or the retained sent email messages name and deletes the records
+// of the others (ADR 0185).
 type SweepRecipientDomainsArgs struct{}
 
 func (SweepRecipientDomainsArgs) Kind() string { return "recipient_domains_sweep" }
@@ -73,7 +74,7 @@ func NewSweepRecipientDomainsWorker(providers *mailboxproviders.Module) *SweepRe
 const recipientDomainsSweepInterval = 24 * time.Hour
 
 // recipientDomainsSweepTimeout bounds one sweep: a read of the delivery Events of the whole
-// retention window.
+// retention window and of the retained sent email messages.
 const recipientDomainsSweepTimeout = 10 * time.Minute
 
 func (*SweepRecipientDomainsWorker) Timeout(*river.Job[SweepRecipientDomainsArgs]) time.Duration {

@@ -81,7 +81,7 @@ func (m *MailExchangers) LookupNetIP(context.Context, string, string) ([]netip.A
 
 // LookUpMailboxProviders runs the Mailbox provider jobs as the Instance's schedule does, one after
 // the other (ADR 0185): the sweep, which records every recipient domain the delivery Events of the
-// retention window name and deletes the rest, then the lookup, which reads the MX of every
+// retention window or the retained sent email messages name and deletes the rest, then the lookup, which reads the MX of every
 // domain due one through the host's resolver (WithMailResolver). A test that sends or posts
 // callbacks and then reads a figure by Mailbox provider calls it in between.
 func (env *TestEnv) LookUpMailboxProviders(t *testing.T) {

@@ -373,7 +373,7 @@ func periodicJobs(extra []*river.PeriodicJob) []*river.PeriodicJob {
 		// Refresh the iCloud Private Relay egress ranges machine detection reads (ADR 0053).
 		every(privateRelayRefreshInterval, RefreshPrivateRelayArgs{}),
 		// Look up the Mailbox providers of the recipient domains due one, and sweep the domains
-		// the delivery Events of the retention window name (ADR 0185).
+		// the delivery Events of the retention window or the retained messages name (ADR 0185).
 		every(recipientDomainsLookupInterval, LookUpRecipientDomainsArgs{}),
 		every(recipientDomainsSweepInterval, SweepRecipientDomainsArgs{}),
 		// Delete expired analytical Events (ADR 0019).

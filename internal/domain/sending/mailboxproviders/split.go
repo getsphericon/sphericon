@@ -55,9 +55,7 @@ func NewSplit() *Split { return &Split{} }
 // in exactly one row, so the rows add up to the messages' own counts. The provider is joined
 // when the rows are read (ADR 0185): a domain the job looks up later moves to its provider's row.
 func (*Split) Of(ctx context.Context, s *ent.Scoped, messages predicate.OutboundMessage) ([]Figures, error) {
-	sent := outboundmessage.And(messages,
-		outboundmessage.ChannelEQ(channels.Email),
-		outboundmessage.StatusEQ(outboundmessage.StatusSent))
+	sent := outboundmessage.And(messages, sentEmail())
 	var stamps []struct {
 		Provider   *Provider `sql:"provider"`
 		Sent       int       `sql:"sent"`
@@ -123,6 +121,14 @@ func (*Split) Of(ctx context.Context, s *ent.Scoped, messages predicate.Outbound
 		out = append(out, row(&p).figures(&p))
 	}
 	return append(out, notLookedUp.figures(nil)), nil
+}
+
+// sentEmail selects the sent email messages: those the split counts, and those whose domains the
+// sweep keeps (Sweep).
+func sentEmail() predicate.OutboundMessage {
+	return outboundmessage.And(
+		outboundmessage.ChannelEQ(channels.Email),
+		outboundmessage.StatusEQ(outboundmessage.StatusSent))
 }
 
 // counted is one row's counts as the two grouped reads give them.
