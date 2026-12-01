@@ -2,14 +2,15 @@
 // provider", ADR 0185): who runs a domain's mail, read from its MX hosts against a fixed table
 // (table.go), and whether that provider reports complaints. The provider is kept in an
 // Instance-wide record per recipient domain, which two jobs keep: the sweep (Sweep) records every
-// domain the delivery Events of the retention window name and deletes the records of the others,
-// and the lookup (LookUp) reads the MX of the domains due one through the host's resolver. No send
-// and no Ingest hook call waits on DNS: only these jobs look a domain up, and a read joins an
-// Event to its domain's record when it is made (reads.go), so a domain not yet looked up is at no
-// provider until the job has run.
+// domain that the delivery Events of the Event retention window or the retained sent email
+// messages name, and deletes the records of the others, and the lookup (LookUp) reads the MX of
+// the domains due one through the host's resolver. No send and no Ingest hook call waits on DNS:
+// only these jobs look a domain up, and a read joins an Event or a message to its domain's record
+// when it is made (reads.go), so a domain not yet looked up is at no provider until the job has
+// run.
 //
 // The records belong to no Workspace and hold no person, and the sweep reads the delivery Events
-// of every Workspace, so the package holds the raw ent client.
+// and the sent email messages of every Workspace, so the package holds the raw ent client.
 package mailboxproviders
 
 import (
@@ -25,6 +26,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/recipientdomain"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -68,7 +70,8 @@ type Module struct {
 
 // New builds the module over the raw client and the host's resolver; retention is the Event
 // retention window (0: Events never expire, so a record lasts while any delivery Event names its
-// domain), now the Instance clock.
+// domain), now the Instance clock. The Outbound messages follow a retention of their own: the
+// sweep keeps the domain of every sent email message still kept, whatever its age.
 func New(client *ent.Client, lookup MXLookup, retention time.Duration, now func() time.Time) *Module {
 	return &Module{client: client, lookup: lookup, retention: retention, now: now}
 }
@@ -81,21 +84,29 @@ var _ = db.Declare(
 
 // Swept is what one sweep did.
 type Swept struct {
-	// Named is the domains the delivery Events of the window name.
+	// Named is the domains the delivery Events of the window or the retained messages name.
 	Named int
-	// Deleted is the records of the domains no delivery Event named within the window.
+	// Deleted is the records of the domains neither names.
 	Deleted int
 }
 
-// Sweep records every domain the delivery Events of the retention window name, to be looked up,
-// and deletes the records of the domains none of them names (ADR 0185): the records then never
-// outlive the Events that make them matter.
+// Sweep records every domain that a delivery Event of the Event retention window or a retained
+// sent email message names, to be looked up, and deletes the records of the domains none of them
+// names (ADR 0185): the records then never outlive the Events and the messages that make them
+// matter. The messages count because they follow a retention of their own, which can outlast the
+// Events', and the split by Mailbox provider (Split) reads them: a domain only they name keeps its
+// provider while they last.
 func (m *Module) Sweep(ctx context.Context) (Swept, error) {
 	now := m.now()
-	named, err := m.named(ctx, m.windowStart(now))
+	byEvents, err := m.named(ctx, m.windowStart(now))
 	if err != nil {
 		return Swept{}, err
 	}
+	byMessages, err := m.sentTo(ctx)
+	if err != nil {
+		return Swept{}, err
+	}
+	named := slices.Compact(slices.Sorted(slices.Values(slices.Concat(byEvents, byMessages))))
 	if err := m.add(ctx, named); err != nil {
 		return Swept{}, err
 	}
@@ -146,7 +157,8 @@ func (m *Module) LookUp(ctx context.Context) (Looked, error) {
 	return Looked{Answered: len(due) - len(answers.unanswered), Unanswered: len(answers.unanswered)}, nil
 }
 
-// windowStart is where the retention window starts at now; the zero time when Events never expire.
+// windowStart is where the Event retention window starts at now; the zero time when Events never
+// expire.
 func (m *Module) windowStart(now time.Time) time.Time {
 	if m.retention <= 0 {
 		return time.Time{}
@@ -158,9 +170,7 @@ func (m *Module) windowStart(now time.Time) time.Time {
 // since, as the reads join them (recipientDomain): the mail kept in a Test inbox reached no
 // mailbox, so it names none.
 func (m *Module) named(ctx context.Context, since time.Time) ([]string, error) {
-	var rows []struct {
-		Domain string `json:"domain"`
-	}
+	var rows []namedDomain
 	err := m.client.Event.Query().
 		Where(
 			event.ActionIn(systemevent.EmailDeliveryActions...),
@@ -175,13 +185,39 @@ func (m *Module) named(ctx context.Context, since time.Time) ([]string, error) {
 	if err != nil {
 		return nil, fmt.Errorf("mailbox providers: read the named domains: %w", err)
 	}
+	return domainsOf(rows), nil
+}
+
+// sentTo is the recipient domains of the sent email messages of every Workspace still kept, as
+// the split reads them (Split): captured messages included, since the split counts them.
+func (m *Module) sentTo(ctx context.Context) ([]string, error) {
+	var rows []namedDomain
+	err := m.client.OutboundMessage.Query().
+		Where(sentEmail(), outboundmessage.DestinationNotNil()).
+		Modify(func(s *sql.Selector) {
+			s.Select(sql.As(recipientDomain(s.C(outboundmessage.FieldDestination)), "domain")).Distinct()
+		}).
+		Scan(ctx, &rows)
+	if err != nil {
+		return nil, fmt.Errorf("mailbox providers: read the domains of the sent messages: %w", err)
+	}
+	return domainsOf(rows), nil
+}
+
+// namedDomain is a row of a read of recipient domains.
+type namedDomain struct {
+	Domain string `json:"domain"`
+}
+
+// domainsOf is the domains of rows, without the empty one of an address with no "@".
+func domainsOf(rows []namedDomain) []string {
 	out := make([]string, 0, len(rows))
 	for _, r := range rows {
 		if r.Domain != "" {
 			out = append(out, r.Domain)
 		}
 	}
-	return out, nil
+	return out
 }
 
 // add inserts a record, not looked up yet, for each domain that has none.

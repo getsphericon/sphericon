@@ -26,15 +26,17 @@ func providerRow(p siteapi.MailboxProvider, delivered, bounced, clicked siteapi.
 }
 
 // Gotham's only email of the last 7 days is its provider mix (fixtures BroadcastGothamProviderMix), to two
-// Google-hosted addresses, one Yahoo-hosted and one at a domain no delivery Event names. Once the
+// Google-hosted addresses, one Yahoo-hosted and one at a domain whose lookup gets no answer. Once the
 // lookup job has run, the Broadcast's report and the Workspace's deliverability over the last 7
 // days read the same rows: the complaint rate only on the Yahoo row, as the providers that report
 // complaints are Microsoft's consumer mail and the Yahoo family alone (ADR 0185).
 func TestSiteBroadcastReportAndDeliverabilitySplitTheSameRowsByMailboxProvider(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithMailResolver(testhelper.NewMailExchangers(map[string]string{
+	dns := testhelper.NewMailExchangers(map[string]string{
 		"hosted-by-google.test": "aspmx.l.google.com",
 		"hosted-by-yahoo.test":  "mta6.am0.yahoodns.net",
-	})))
+	})
+	dns.Fail("not-looked-up.test")
+	env := testhelper.Setup(t, testhelper.WithMailResolver(dns))
 	c := env.SiteActor(t, fixtures.GothamOwnerGusEmail)
 
 	env.LookUpMailboxProviders(t)

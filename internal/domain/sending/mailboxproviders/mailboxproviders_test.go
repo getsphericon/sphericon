@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -108,6 +109,30 @@ func TestADomainNoDeliveryNamedWithinTheRetentionWindowIsDeleted(t *testing.T) {
 
 	assert.Equal(t, []int64{fixtures.EventWayneDeliveredLapsedID, fixtures.EventWayneDeliveredFreshID, fixtures.EventWayneSentStaleID}, before)
 	assert.Equal(t, []int64{fixtures.EventWayneDeliveredLapsedID, fixtures.EventWayneDeliveredErasedID}, lapsed)
+}
+
+// Outbound messages follow a retention of their own, which can outlast the Events': a domain that
+// only a retained sent message names (Gotham's not-looked-up.test, which no Event names) is recorded
+// and looked up, and every later sweep keeps it, so the split of the messages puts it at its
+// provider rather than among the domains not looked up.
+func TestADomainOnlyARetainedMessageNamesIsKeptAndLookedUp(t *testing.T) {
+	clock := testhelper.NewClock(time.Now())
+	dns := testhelper.NewMailExchangers(map[string]string{"not-looked-up.test": "mx01.mail.icloud.com"})
+	env := testhelper.Setup(t, testhelper.WithMailResolver(dns), testhelper.WithClock(clock.Now))
+	message := outboundmessage.ID(fixtures.OutboundMessageGothamNotLookedUpID)
+
+	env.LookUpMailboxProviders(t)
+	clock.Advance(day)
+	env.LookUpMailboxProviders(t)
+	rows, err := mailboxproviders.NewSplit().Of(t.Context(), env.DB.Scoped(fixtures.GothamID), message)
+	require.NoError(t, err)
+
+	sent := make([]int, 0, len(rows))
+	for _, r := range rows {
+		sent = append(sent, r.Delivered.Denominator)
+	}
+	assert.Equal(t, []int{0, 0, 0, 0, 1, 0, 0}, sent,
+		"the messages sent to Gmail, Microsoft's consumer mail, Microsoft 365, Yahoo, iCloud, other, and not looked up")
 }
 
 // A lookup that gets no answer (a server failure, a timeout) records nothing: a domain never looked

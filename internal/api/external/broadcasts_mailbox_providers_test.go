@@ -13,12 +13,14 @@ import (
 )
 
 // Gotham's provider mix (fixtures BroadcastGothamProviderMix) went to two Google-hosted addresses, one
-// Yahoo-hosted and one at a domain no delivery Event names, so no job ever looks it up.
+// Yahoo-hosted and one at a domain whose lookup gets no answer, so it stays not looked up.
 func postboxExchangers() *testhelper.MailExchangers {
-	return testhelper.NewMailExchangers(map[string]string{
+	dns := testhelper.NewMailExchangers(map[string]string{
 		"hosted-by-google.test": "aspmx.l.google.com",
 		"hosted-by-yahoo.test":  "mta6.am0.yahoodns.net",
 	})
+	dns.Fail("not-looked-up.test")
+	return dns
 }
 
 func triple(numerator, denominator int32, rate float64) externalapi.RateTriple {
