@@ -1,13 +1,12 @@
-import { Button, Stack } from '@mantine/core'
-import { useDebouncedCallback } from '@mantine/hooks'
+import { Stack } from '@mantine/core'
 import { useNavigate } from '@tanstack/react-router'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { FilterTextInput } from '../../components/FilterInputs.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
+import { useTableSearch } from '../../components/useTableSearch.tsx'
 import { siteSkippedEntriesListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as skippedEntriesRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/skipped-entries.tsx'
@@ -45,33 +44,17 @@ export function SkippedEntriesPage() {
   const { contactId, page } = skippedEntriesRoute.useSearch()
   const pageNavigate = skippedEntriesRoute.useNavigate()
   const navigate = useNavigate({ from: skippedEntriesRoute.fullPath })
-  const [search, setSearch] = useState(contactId ?? '')
-  // Back/forward or a link changes the URL search: the field follows it, unless it already shows
-  // that contact (typing trims before it navigates).
-  const [seenContact, setSeenContact] = useState(contactId)
-  if (contactId !== seenContact) {
-    setSeenContact(contactId)
-    if (search.trim() !== (contactId ?? '')) {
-      setSearch(contactId ?? '')
-    }
-  }
+  const contactFilter = t(($) => $.automations.skippedEntriesContactFilter)
   // A filter starts again from the first page.
-  const setContact = (next: string | undefined) =>
-    void navigate({
-      search: (prev) => ({ ...prev, contactId: next, page: undefined }),
-      replace: true,
-    })
-  const applySearch = useDebouncedCallback((value: string) => {
-    setContact(value.trim() || undefined)
-  }, 300)
-  const clearDraft = () => {
-    applySearch.cancel()
-    setSearch('')
-  }
-  const clearFilter = () => {
-    clearDraft()
-    void pageNavigate({ search: {}, replace: true, viewTransition: false })
-  }
+  const textFilter = useTableSearch(
+    contactId,
+    contactFilter,
+    (next) =>
+      void navigate({
+        search: (prev) => ({ ...prev, contactId: next, page: undefined }),
+        replace: true,
+      }),
+  )
 
   return (
     <Stack flex={1}>
@@ -89,31 +72,15 @@ export function SkippedEntriesPage() {
         loadErrorTitle={t(($) => $.automations.skippedEntriesLoadError)}
         collection={t(($) => $.automations.skippedEntriesTitle)}
         pageHeader={{
-          draft: search,
-          onClearDraft: clearDraft,
-          search: (
-            <FilterTextInput
-              value={search}
-              onChange={(event) => {
-                setSearch(event.currentTarget.value)
-                applySearch(event.currentTarget.value)
-              }}
-              placeholder={t(($) => $.automations.skippedEntriesContactFilter)}
-            />
-          ),
+          draft: textFilter.header.draft,
+          onClearDraft: textFilter.header.onClearDraft,
+          search: <FilterTextInput {...textFilter.field} placeholder={contactFilter} />,
         }}
         // A contact that matches nothing is not an automation that skipped nobody: it offers to
         // clear the filter.
         empty={
           contactId
-            ? {
-                title: t(($) => $.automations.noSkippedEntriesMatch),
-                action: (
-                  <Button variant="default" onClick={clearFilter}>
-                    {t(($) => $.table.clearFilter)}
-                  </Button>
-                ),
-              }
+            ? { ...textFilter.empty, title: t(($) => $.automations.noSkippedEntriesMatch) }
             : { title: t(($) => $.automations.noSkippedEntries) }
         }
         onRowClick={(record) =>

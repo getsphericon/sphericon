@@ -1,28 +1,27 @@
 import { Anchor, Button, Group, Menu, Stack } from '@mantine/core'
-import { useDebouncedCallback, useDisclosure } from '@mantine/hooks'
+import { useDisclosure } from '@mantine/hooks'
 import {
   IconArchive,
   IconArchiveOff,
   IconEye,
   IconPencil,
   IconPlayerPause,
-  IconSearch,
   IconUpload,
 } from '@tabler/icons-react'
 import { useNavigate } from '@tanstack/react-router'
-import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ArchiveViewControl } from '../../components/ArchiveViewControl.tsx'
 import { EventActionName } from '../../components/EventActionName.tsx'
-import { FilterTextInput, FilterSelect } from '../../components/FilterInputs.tsx'
+import { FilterSelect } from '../../components/FilterInputs.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { AddButton } from '../../components/PageHeader.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { AnchorLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { ActiveTableFilters } from '../../components/TableFilters.tsx'
+import { useTableSearch } from '../../components/useTableSearch.tsx'
 import { draftState } from '../../editing/draftState.ts'
 import {
   siteAutomationsPublishMutation,
@@ -123,16 +122,6 @@ export function AutomationsListPage() {
   const routeNavigate = automationsRoute.useNavigate()
   const [createOpened, { open: openCreate, close: closeCreate }] = useDisclosure(false)
 
-  // The search field follows the URL when Back, forward or a link changes it, unless it already
-  // shows that search (typing trims before it navigates).
-  const [search, setSearch] = useState(name ?? '')
-  const [seenName, setSeenName] = useState(name)
-  if (name !== seenName) {
-    setSeenName(name)
-    if (search.trim() !== (name ?? '')) {
-      setSearch(name ?? '')
-    }
-  }
   // A change of the view, a filter or the order changes only its own keys of the search and
   // starts again from the first page.
   type ListSearch = ReturnType<typeof automationsRoute.useSearch>
@@ -142,16 +131,14 @@ export function AutomationsListPage() {
       replace: true,
       viewTransition: false,
     })
-  const applySearch = useDebouncedCallback((value: string) => {
-    changeSearch({ name: value.trim() || undefined })
-  }, 300)
+  const textFilter = useTableSearch(
+    name,
+    t(($) => $.automations.searchPlaceholder),
+    (value) => changeSearch({ name: value }),
+  )
   const filtered = Boolean(name || state)
-  const clearDraft = () => {
-    applySearch.cancel()
-    setSearch('')
-  }
   const clearFilters = () => {
-    clearDraft()
+    textFilter.header.onClearDraft()
     void routeNavigate({ search: {}, replace: true, viewTransition: false })
   }
 
@@ -310,19 +297,7 @@ export function AutomationsListPage() {
               ]}
             />
           ),
-          draft: search,
-          onClearDraft: clearDraft,
-          search: (
-            <FilterTextInput
-              value={search}
-              onChange={(event) => {
-                setSearch(event.currentTarget.value)
-                applySearch(event.currentTarget.value)
-              }}
-              placeholder={t(($) => $.automations.searchPlaceholder)}
-              leftSection={<IconSearch size={16} />}
-            />
-          ),
+          ...textFilter.header,
         }}
         sort={{
           column,
