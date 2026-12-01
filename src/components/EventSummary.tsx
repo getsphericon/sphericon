@@ -250,11 +250,7 @@ function ClickedLink({ workspaceId, event }: Row) {
   }
   return (
     <Text span inherit>
-      <Tooltip label={event.action}>
-        <Text span inherit>
-          {t(($) => $.eventRows.clicked)}
-        </Text>
-      </Tooltip>{' '}
+      <Verb action={event.action}>{t(($) => $.eventRows.clicked)}</Verb>{' '}
       <Tooltip label={url}>
         <Text span inherit>
           {shortUrl(url)}

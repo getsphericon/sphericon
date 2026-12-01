@@ -306,10 +306,7 @@ function toEventRule(leaf: EventLeaf): RuleType {
 // The value of a property rule: the property's key, typed in an input of its own, and the value
 // its test compares with. A value that does not fit is read as a blank key.
 const zPropertyValue = z.object({ key: z.string(), value: z.unknown().optional() })
-interface PropertyValue {
-  key: string
-  value?: unknown
-}
+type PropertyValue = z.infer<typeof zPropertyValue>
 
 export function propertyValue(value: unknown): PropertyValue {
   const parsed = zPropertyValue.safeParse(value)

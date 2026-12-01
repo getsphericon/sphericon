@@ -15,22 +15,18 @@ interface RevisedPath {
   body: { revision: number }
 }
 
-// Publish with nothing shown first.
-const publishAtOnce = (publish: () => void) => publish()
-
 // DraftControls shows what an Automation or a Rule has beside its live version (ADR 0065): a
 // pending-draft badge, Publish and Revert, which run the generated mutations it is given (each
-// refreshes its resource's queries). `dirty` holds Publish back while the editor has unsaved
-// changes. A never-published draft is not offered Revert. `beforePublish`, given, takes Publish
-// over to show something first, and runs the publish it is handed to go ahead.
+// refreshes its resource's queries). A never-published draft is not offered Revert.
+// `beforePublish` takes Publish over to show something first, and runs the publish it is handed to
+// go ahead.
 export function DraftControls<TPublished, TPublishError, TReverted, TRevertError>({
   workspaceId,
   resource,
-  dirty = false,
   publishMutation,
   revertMutation,
   messages,
-  beforePublish = publishAtOnce,
+  beforePublish,
 }: {
   workspaceId: string
   resource: {
@@ -40,11 +36,10 @@ export function DraftControls<TPublished, TPublishError, TReverted, TRevertError
     draft: object | null
     revision: number
   }
-  dirty?: boolean
   publishMutation: UseMutationOptions<TPublished, TPublishError, RevisedPath>
   revertMutation: UseMutationOptions<TReverted, TRevertError, RevisedPath>
   messages: { published: string; reverted: string; errorTitle: string }
-  beforePublish?: (publish: () => void) => void
+  beforePublish: (publish: () => void) => void
 }) {
   const path = { workspaceId, id: resource.id }
   const publish = useResourceMutation({
@@ -61,7 +56,7 @@ export function DraftControls<TPublished, TPublishError, TReverted, TRevertError
     active: resource.status === 'active',
     hasLive: resource.live !== null,
     hasDraft: resource.draft !== null,
-    dirty,
+    dirty: false,
   })
 
   return (

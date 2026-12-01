@@ -4,7 +4,12 @@ import type { ReactNode } from 'react'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { CONTACT_TAGS, TELEGRAM_START_TAG, UNSUBSCRIBE_URL_TAG } from '../../utils/mergeTags.ts'
+import {
+  CONTACT_TAGS,
+  TELEGRAM_START_TAG,
+  UNSUBSCRIBE_URL_TAG,
+  insertTag,
+} from '../../utils/mergeTags.ts'
 import type { TelegramContentValue } from '../../utils/telegramContent.ts'
 import { TELEGRAM_MAX_BUTTONS, telegramLimit } from '../../utils/telegramContent.ts'
 import { MergeTagMenu } from '../MergeTagMenu.tsx'
@@ -44,9 +49,7 @@ export function TelegramContentEditor({
   const patch = (next: Partial<TelegramContentValue>) => onChange({ ...value, ...next })
 
   const insert = (tag: string) => {
-    const at = field.current?.selectionStart ?? value.text.length
-    const end = field.current?.selectionEnd ?? at
-    patch({ text: `${value.text.slice(0, at)}{{ ${tag} }}${value.text.slice(end)}` })
+    patch({ text: insertTag(value.text, field.current, tag) })
   }
   const setButton = (index: number, next: Partial<TelegramContentValue['buttons'][number]>) =>
     patch({ buttons: value.buttons.map((b, i) => (i === index ? { ...b, ...next } : b)) })

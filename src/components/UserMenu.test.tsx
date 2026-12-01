@@ -60,13 +60,6 @@ test('a failed logout shows an error and stays put', async () => {
   expect(router.state.location.pathname).toBe('/workspaces/TestWs01')
 })
 
-test('shows the label and its initial in the avatar when given', async () => {
-  const { screen } = await renderWithRouter(<UserMenu label="ada@example.com" />)
-
-  await expect.element(screen.getByText('ada@example.com')).toBeInTheDocument()
-  await expect.element(screen.getByText('A', { exact: true })).toBeInTheDocument()
-})
-
 test('the account link item is absent unless the workspace offers it', async () => {
   const { screen } = await renderWithRouter(<UserMenu workspaceId="AcmeWs01" />)
   await screen.getByRole('button', { expanded: false }).click()

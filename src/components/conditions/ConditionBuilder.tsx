@@ -135,10 +135,6 @@ function propertyField(t: TFunction): Field {
   }
 }
 
-// The fields each place offers, given the Contact's (its attributes, Custom fields and history): a
-// Segment's tests the Contact, a Rule's also a property of the Event that fired it, a Branch path's
-// and a Wait for event's a property of the Event its Enrollment began with, and an Event filter only
-// the properties of the Event it is about.
 // The builder's own controls in the UI's language: a selector's title is its name to assistive
 // technology, and the adders and removers are buttons.
 function builderTranslations(t: TFunction): Partial<Translations> {
@@ -161,6 +157,10 @@ function builderTranslations(t: TFunction): Partial<Translations> {
   }
 }
 
+// The fields each place offers, given the Contact's (its attributes, Custom fields and history): a
+// Segment's tests the Contact, a Rule's also a property of the Event that fired it, a Branch path's
+// and a Wait for event's a property of the Event its Enrollment began with, and an Event filter only
+// the properties of the Event it is about.
 const placeFields: Record<ConditionPlace, (t: TFunction, contact: Field[]) => Field[]> = {
   segment: (_t, contact) => contact,
   rule: (t, contact) => [...contact, propertyField(t)],
@@ -253,6 +253,11 @@ interface ConditionBuilderProps {
   httpNames?: readonly string[]
 }
 
+// Module-level, so the builder's memoized rules see the same props on every render.
+const getInputType = (_field: string, operator: string, { fieldData }: { fieldData: Field }) =>
+  inputTypeOf(operator, fieldData)
+const controlElements = { valueEditor: ConditionValueEditor }
+
 // ConditionBuilder is the visual Condition editor (react-querybuilder + the official
 // Mantine compat package — no hand-rolled condition rows, no custom CSS). It edits the
 // API's typed rule group and offers a live preview of how many active contacts match.
@@ -327,33 +332,37 @@ export function ConditionBuilder({
   ])
   // What the value editors read: the values and keys a property test is offered, and, where an
   // event test is edited, the Workspace, the editor of its filter and how far back Events are kept.
-  const context: ValueEditorContext = {
-    ...(propertyValues === undefined ? {} : { propertyValues }),
-    ...(propertyKeys === undefined ? {} : { propertyKeys }),
-    ...(testsContact(place)
-      ? {
-          workspaceId,
-          eventFilterEditor: EventFilterBuilder,
-          ...(actionsQuery.data
-            ? {
-                eventsKeptDays: actionsQuery.data.eventsKeptDays,
-                keptActions: actionsQuery.data.keptActions,
-              }
-            : {}),
-        }
-      : {}),
-  }
+  const context = useMemo<ValueEditorContext>(
+    () => ({
+      ...(propertyValues === undefined ? {} : { propertyValues }),
+      ...(propertyKeys === undefined ? {} : { propertyKeys }),
+      ...(testsContact(place)
+        ? {
+            workspaceId,
+            eventFilterEditor: EventFilterBuilder,
+            ...(actionsQuery.data
+              ? {
+                  eventsKeptDays: actionsQuery.data.eventsKeptDays,
+                  keptActions: actionsQuery.data.keptActions,
+                }
+              : {}),
+          }
+        : {}),
+    }),
+    [propertyValues, propertyKeys, place, workspaceId, actionsQuery.data],
+  )
+  const operators = useMemo(() => attributeOperators(t), [t])
 
   return (
     <Stack gap="xs">
       <QueryBuilderMantine>
         <QueryBuilder
           fields={fields}
-          operators={attributeOperators(t)}
-          getInputType={(_field, operator, { fieldData }) => inputTypeOf(operator, fieldData)}
+          operators={operators}
+          getInputType={getInputType}
           defaultQuery={initialQuery}
           enableMountQueryChange={false}
-          controlElements={{ valueEditor: ConditionValueEditor }}
+          controlElements={controlElements}
           translations={translations}
           context={context}
           onQueryChange={(q) => {
@@ -451,6 +460,8 @@ function namesSender(filter: AnyCondition | ConditionDraft): boolean {
   )
 }
 
+const NO_KEYS: readonly string[] = []
+
 // EventFilterBuilder is the builder of the filter of the Events of an action (ADR 0133, ADR 0153):
 // an Event matcher's, and an event test's in a Condition. It offers the keys seen on recent Events
 // of the action, the Workspace's Tags for the `tag` of contact.tagged and contact.untagged and its
@@ -491,13 +502,16 @@ export function EventFilterBuilder({
     ...siteAutomationsListOptions(page(true)),
     enabled: message && archived,
   })
-  const offered: PropertyValues = {}
-  if (TAG_ACTIONS.has(action)) {
-    offered.tag = (tags.data?.items ?? []).map((tag) => tag.name)
-  }
-  if (action === SystemEventAction.CONTACT_FIELD_CHANGED) {
-    offered.key = (fields.data?.items ?? []).map((field) => field.key)
-  }
+  const offered = useMemo<PropertyValues>(() => {
+    const values: PropertyValues = {}
+    if (TAG_ACTIONS.has(action)) {
+      values.tag = (tags.data?.items ?? []).map((tag) => tag.name)
+    }
+    if (action === SystemEventAction.CONTACT_FIELD_CHANGED) {
+      values.key = (fields.data?.items ?? []).map((field) => field.key)
+    }
+    return values
+  }, [action, tags.data, fields.data])
   const senderFields = useMemo<Field[]>(() => {
     if (!message) {
       return []
@@ -537,7 +551,7 @@ export function EventFilterBuilder({
         place="eventFilter"
         initialValue={initialValue}
         propertyValues={offered}
-        propertyKeys={keys.data?.keys ?? []}
+        propertyKeys={keys.data?.keys ?? NO_KEYS}
         filterFields={senderFields}
         onChange={(draft) => onChange(subjectless(draft))}
       />

@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import type { SmsBroadcastContent } from '../../generated/site/types.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
-import { CONTACT_TAGS, UNSUBSCRIBE_URL_TAG } from '../../utils/mergeTags.ts'
+import { CONTACT_TAGS, UNSUBSCRIBE_URL_TAG, insertTag } from '../../utils/mergeTags.ts'
 import { measureSms, smsLimitOf, tooLongForSms } from '../../utils/smsParts.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { MergeTagMenu } from '../MergeTagMenu.tsx'
@@ -49,9 +49,7 @@ export function SmsContentEditor({
   const tooLong = workspace ? tooLongForSms(size, workspace.smsMaxLength) : false
 
   const insert = (tag: string) => {
-    const at = field.current?.selectionStart ?? value.text.length
-    const end = field.current?.selectionEnd ?? at
-    onChange({ ...value, text: `${value.text.slice(0, at)}{{ ${tag} }}${value.text.slice(end)}` })
+    onChange({ ...value, text: insertTag(value.text, field.current, tag) })
   }
 
   return (

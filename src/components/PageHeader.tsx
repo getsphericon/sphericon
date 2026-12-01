@@ -44,8 +44,6 @@ export function PageHeader({
 
 // The add control reads "Add" and is named in full for a screen reader ("Add automation"), which is
 // also the label of the empty state's button.
-const addControl = headerControl
-
 function AddLabel() {
   const { t } = useTranslation()
   return t(($) => $.actions.add)
@@ -56,13 +54,13 @@ const addIcon = <IconPlus size={14} aria-hidden />
 // Adds in one way: opens a modal.
 export function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <Button {...addControl} rightSection={addIcon} aria-label={label} onClick={onClick}>
+    <Button {...headerControl} rightSection={addIcon} aria-label={label} onClick={onClick}>
       <AddLabel />
     </Button>
   )
 }
 
-type AddButtonLinkBaseProps = Omit<ButtonProps, 'href' | keyof typeof addControl> & {
+type AddButtonLinkBaseProps = Omit<ButtonProps, 'href' | keyof typeof headerControl> & {
   label: string
 }
 
@@ -73,7 +71,7 @@ const AddButtonLinkBase = forwardRef<HTMLAnchorElement, AddButtonLinkBaseProps>(
         ref={ref}
         component="a"
         {...props}
-        {...addControl}
+        {...headerControl}
         rightSection={addIcon}
         aria-label={label}
       >
@@ -95,7 +93,7 @@ export function AddMenu({ label, children }: { label: string; children: ReactNod
   return (
     <Menu position="bottom-start">
       <Menu.Target>
-        <Button {...addControl} rightSection={addIcon} aria-label={label}>
+        <Button {...headerControl} rightSection={addIcon} aria-label={label}>
           <AddLabel />
         </Button>
       </Menu.Target>

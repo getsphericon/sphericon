@@ -26,11 +26,9 @@ import { MenuItemLink } from './RouterLink.tsx'
 // settings item only renders when one is set. Logout is useLogout.
 export function UserMenu({
   workspaceId,
-  label,
   accountLink = false,
 }: {
   workspaceId?: string
-  label?: string
   accountLink?: boolean
 }) {
   const { t } = useTranslation()
@@ -59,9 +57,8 @@ export function UserMenu({
         <UnstyledButton aria-label={t(($) => $.userMenu.menuLabel)}>
           <Group gap="xs" wrap="nowrap">
             <Avatar radius="xl" size={32} color="blue">
-              {label ? label.charAt(0).toUpperCase() : <IconUser size={18} />}
+              <IconUser size={18} />
             </Avatar>
-            {label ? <Text size="sm">{label}</Text> : null}
             <Box visibleFrom="sm" lh={0}>
               <IconChevronDown size={16} />
             </Box>

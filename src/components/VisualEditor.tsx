@@ -249,8 +249,6 @@ export function VisualEditor({
   theme,
 }: VisualEditorProps) {
   const { t } = useTranslation()
-  const editor = useRef<EmailEditorRef>(null)
-  const [ready, setReady] = useState(false)
   const [tiptap, setTiptap] = useState<Editor | null>(null)
 
   // Opening the menu moves the editor's selection to the start of the message, so the caret is
@@ -258,12 +256,11 @@ export function VisualEditor({
   const caret = useRef<number | null>(null)
 
   const insertVariable = (name: string) => {
-    const current = editor.current?.editor
     const tag = `{{ ${name} }}`
     if (caret.current === null) {
-      current?.chain().focus().insertContent(tag).run()
+      tiptap?.chain().focus().insertContent(tag).run()
     } else {
-      current?.chain().insertContentAt(caret.current, tag).focus().run()
+      tiptap?.chain().insertContentAt(caret.current, tag).focus().run()
     }
   }
 
@@ -272,7 +269,7 @@ export function VisualEditor({
       <Group>
         <Menu>
           <Menu.Target>
-            <Button variant="default" size="xs" disabled={!ready}>
+            <Button variant="default" size="xs" disabled={tiptap === null}>
               {t(($) => $.messageEditor.insertVariable)}
             </Button>
           </Menu.Target>
@@ -284,7 +281,11 @@ export function VisualEditor({
             ))}
           </Menu.Dropdown>
         </Menu>
-        <PropertyTagInsert sources={propertySources} disabled={!ready} onInsert={insertVariable} />
+        <PropertyTagInsert
+          sources={propertySources}
+          disabled={tiptap === null}
+          onInsert={insertVariable}
+        />
       </Group>
       {tiptap ? <EditorToolbar editor={tiptap} /> : null}
       {/* The sheet is white and its text black in both app schemes, on purpose: it is a preview of the
@@ -300,11 +301,10 @@ export function VisualEditor({
         bg="white"
         c="black"
         onClick={() => {
-          editor.current?.editor?.commands.focus('end')
+          tiptap?.commands.focus('end')
         }}
       >
         <EmailEditor
-          ref={editor}
           theme={theme}
           {...(initial && { content: initial })}
           placeholder={t(($) => $.messageEditor.placeholder)}
@@ -322,7 +322,6 @@ export function VisualEditor({
               }
             })
             setTiptap(current.editor)
-            setReady(true)
           }}
           // Through its JSON text: the editor's theme leaves `undefined` values in the document, which
           // are not JSON and which the API's document object cannot carry.

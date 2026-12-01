@@ -1,6 +1,6 @@
 import { Input, Textarea } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { siteBrandKitGetOptions } from '../generated/site/@tanstack/react-query.gen.ts'
@@ -56,6 +56,12 @@ export function MessageEditor({
     enabled: isNew,
   })
 
+  // The Brand kit is written into a message when the message is authored (ADR 0040): a new message
+  // opens with its palette, an existing one keeps the look it was written with. The editor reads
+  // its theme once, on mount, so a new message waits for the kit. A stable theme keeps the editor
+  // from rebuilding its extensions on every keystroke.
+  const theme = useMemo(() => brandTheme(isNew ? brandKit.data : undefined), [isNew, brandKit.data])
+
   if (asSource) {
     return (
       <Textarea
@@ -68,11 +74,6 @@ export function MessageEditor({
       />
     )
   }
-
-  // The Brand kit is written into a message when the message is authored (ADR 0040): a new message
-  // opens with its palette, an existing one keeps the look it was written with. The editor reads
-  // its theme once, on mount, so a new message waits for the kit.
-  const theme = brandTheme(isNew ? brandKit.data : undefined)
 
   return (
     <Input.Wrapper label={t(($) => $.messageEditor.label)}>

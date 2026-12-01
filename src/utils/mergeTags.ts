@@ -96,3 +96,11 @@ export function automationTags(
     ],
   }
 }
+
+// The text with the merge tag typed over the field's selection, or after the text when the field is
+// not mounted.
+export function insertTag(text: string, field: HTMLTextAreaElement | null, tag: string): string {
+  const at = field?.selectionStart ?? text.length
+  const end = field?.selectionEnd ?? at
+  return `${text.slice(0, at)}{{ ${tag} }}${text.slice(end)}`
+}

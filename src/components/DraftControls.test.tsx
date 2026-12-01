@@ -6,19 +6,19 @@ import { DraftControls } from './DraftControls.tsx'
 
 const NOOP = { mutationFn: async () => Promise.resolve() }
 
-test('a draft above a live version shows the pending badge and Revert; Publish waits for a save', async () => {
+test('a draft above a live version shows the pending badge, Revert and Publish', async () => {
   const screen = await renderWithProviders(
     <DraftControls
       workspaceId="TestWs01"
       resource={{ id: testId(1), status: 'active', live: {}, draft: {}, revision: 1 }}
-      dirty
       publishMutation={NOOP}
       revertMutation={NOOP}
       messages={{ published: 'Published', reverted: 'Reverted', errorTitle: 'Failed' }}
+      beforePublish={(publish) => publish()}
     />,
   )
 
   await expect.element(screen.getByText('Unpublished changes')).toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Revert' })).toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeDisabled()
+  await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeEnabled()
 })

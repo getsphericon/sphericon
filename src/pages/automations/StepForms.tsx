@@ -20,7 +20,7 @@ import { TelegramUnsubscribeControl } from '../../components/telegram/TelegramUn
 import type { WaitUntilMomentInput } from '../../generated/site/types.gen.ts'
 import { zWaitUntilMomentInput } from '../../generated/site/zod.gen.ts'
 import { useSchemaForm } from '../../resources/schemaForm.ts'
-import { CONTACT_TAGS } from '../../utils/mergeTags.ts'
+import { CONTACT_TAGS, insertTag } from '../../utils/mergeTags.ts'
 import type { automationTags } from '../../utils/mergeTags.ts'
 import type { EditedKind, EditedStep } from './definition.ts'
 import { HttpDryRun } from './HttpStepControls.tsx'
@@ -154,9 +154,7 @@ export function HttpForm({
   const locked = storedName !== undefined && values.name === storedName
   const body = useRef<HTMLTextAreaElement>(null)
   const insert = (tag: string) => {
-    const at = body.current?.selectionStart ?? values.body.length
-    const end = body.current?.selectionEnd ?? at
-    form.setFieldValue('body', `${values.body.slice(0, at)}{{ ${tag} }}${values.body.slice(end)}`)
+    form.setFieldValue('body', insertTag(values.body, body.current, tag))
   }
 
   return (
