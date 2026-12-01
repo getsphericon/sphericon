@@ -15,12 +15,14 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram/telegramtest"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -114,6 +116,32 @@ func TestALinkAndAButtonOfASentTelegramMessageAreShortLinksThatRedirectAndRecord
 	require.Len(t, clicks, 2)
 	assert.NotZero(t, clicks[0].OutboundMessageID)
 	assert.False(t, clicks[0].Machine)
+}
+
+// A click of an Automation's Telegram message names the version and the Step id that sent it
+// (ADR 0191), as the Event resource shows them beside the Automation.
+func TestAClickOfAnAutomationTelegramMessageNamesItsVersionAndStep(t *testing.T) {
+	env := testhelper.Setup(t)
+	bot := env.AcmeTelegram(t)
+	env.BindTelegram(t, bot, fixtures.ContactBobID, 701001, 701001)
+	queueStep(t, env, fixtures.AutomationRunJobsTelegramLinkAndButtonBobID)
+	runSteps(t, env)
+	text, _ := shortPaths(t, env, "701001")
+	require.Len(t, text, 1)
+	follow(t, env, text[0], browserUA)
+
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	page, err := john.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
+		WorkspaceId: fixtures.AcmePublicID, Action: siteapi.NewOptString(systemevent.TelegramClicked),
+		ContactId: siteapi.NewOptEntityId(siteapi.EntityId(fixtures.ContactBobID)),
+	})
+	require.NoError(t, err)
+
+	require.Len(t, page.Items, 1)
+	click := page.Items[0].Properties.Value
+	assert.JSONEq(t, `"`+publicid.Encode(fixtures.AutomationJobsTelegramLinkAndButtonID)+`"`, string(click[systemevent.AutomationIDProperty]))
+	assert.JSONEq(t, `"`+publicid.Encode(fixtures.AutomationJobsTelegramLinkAndButtonVersionID)+`"`, string(click[systemevent.AutomationVersionIDProperty]))
+	assert.JSONEq(t, `"c8fc3bb4-c049-5b2f-882e-a269977ee912"`, string(click[systemevent.AutomationStepIDProperty]), "the Telegram Step")
 }
 
 func TestTheSameUrlOfAMessageKeepsOneShortLink(t *testing.T) {

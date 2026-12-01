@@ -28,7 +28,7 @@ const eraseChunk = 10_000
 // non-personal delivery facts the complaint and bounce rates are computed from
 // (ADR 0011). Everything else a system Event carries (urls, provider and message ids,
 // provenance) is dropped, and so are the columns that copy them (url, broadcast_id,
-// automation_id) and the source id, which may name the destination or the provider's reference
+// automation_id, automation_version_id, automation_step_id) and the source id, which may name the destination or the provider's reference
 // (an email notice's address, an SMS report's SID); machine and captured stay, facts about the
 // send and not the person.
 var anonymousKeep = []string{"sendingDomain", systemevent.BounceKindProperty}
@@ -146,7 +146,7 @@ func (m *Module) EraseSubject(ctx context.Context, s *ent.Scoped, subj Subject) 
 		for _, chunk := range lo.Chunk(g.ids, eraseChunk) {
 			if _, err := s.Event().Update().Where(event.IDIn(chunk...)).
 				ClearContactID().ClearVisitorID().ClearEmail().ClearPhone().ClearSubjectID().
-				ClearURL().ClearBroadcastID().ClearAutomationID().ClearSourceID().
+				ClearURL().ClearBroadcastID().ClearAutomationID().ClearAutomationVersionID().ClearAutomationStepID().ClearSourceID().
 				SetProperties(g.props).
 				Save(ctx); err != nil {
 				return err

@@ -28,6 +28,8 @@
   automation_id: 6100
   credited_click_at: '2026-03-12 14:00:00+00'
   credited_message_id: 6100
+  credited_version_id: 6100
+  credited_step_id: '339a0cff-c0e7-5700-9cd8-68c1ce0f3bc6'
   workspace_id: 61
   created_at: '2026-03-12 15:00:00+00'
   updated_at: '2026-03-12 15:00:00+00'
@@ -38,6 +40,8 @@
   automation_id: 6100
   credited_click_at: '2026-03-05 14:00:00+00'
   credited_message_id: 6101
+  credited_version_id: 6100
+  credited_step_id: '339a0cff-c0e7-5700-9cd8-68c1ce0f3bc6'
   workspace_id: 61
   created_at: '2026-03-05 15:00:00+00'
   updated_at: '2026-03-05 15:00:00+00'
@@ -49,6 +53,8 @@
   automation_id: 6100
   credited_click_at: '2026-03-12 15:00:00+00'
   credited_message_id: 6102
+  credited_version_id: 6100
+  credited_step_id: '339a0cff-c0e7-5700-9cd8-68c1ce0f3bc6'
   workspace_id: 61
   created_at: '2026-03-12 16:00:00+00'
   updated_at: '2026-03-12 16:00:00+00'
@@ -81,6 +87,8 @@
   automation_id: 7200
   credited_click_at: '{{daysAgo 4}}'
   credited_message_id: 7271
+  credited_version_id: 7200
+  credited_step_id: 'a2fd4329-e801-5ccf-9ace-082f4415334d'
   workspace_id: 76
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 2}}'
@@ -90,6 +98,8 @@
   automation_id: 7200
   credited_click_at: '{{daysAgo 4}}'
   credited_message_id: 7271
+  credited_version_id: 7200
+  credited_step_id: 'a2fd4329-e801-5ccf-9ace-082f4415334d'
   workspace_id: 76
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'

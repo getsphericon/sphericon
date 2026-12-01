@@ -47613,38 +47613,41 @@ func (m *ErasureMutation) ResetEdge(name string) error {
 // EventMutation represents an operation that mutates the Event nodes in the graph.
 type EventMutation struct {
 	config
-	op                    Op
-	typ                   string
-	id                    *int64
-	created_at            *time.Time
-	updated_at            *time.Time
-	source_id             *string
-	visitor_id            *string
-	subject_id            *string
-	email                 *string
-	phone                 *string
-	action                *string
-	properties            *map[string]interface{}
-	occurred_at           *time.Time
-	email_run_at          *time.Time
-	machine               *bool
-	captured              *bool
-	url                   *string
-	backfill              *bool
-	send_locked           *bool
-	tracking_withdrawn_at *time.Time
-	clearedFields         map[string]struct{}
-	workspace             *int64
-	clearedworkspace      bool
-	contact               *int64
-	clearedcontact        bool
-	broadcast             *int64
-	clearedbroadcast      bool
-	automation            *int64
-	clearedautomation     bool
-	done                  bool
-	oldValue              func(context.Context) (*Event, error)
-	predicates            []predicate.Event
+	op                        Op
+	typ                       string
+	id                        *int64
+	created_at                *time.Time
+	updated_at                *time.Time
+	source_id                 *string
+	visitor_id                *string
+	subject_id                *string
+	email                     *string
+	phone                     *string
+	action                    *string
+	properties                *map[string]interface{}
+	occurred_at               *time.Time
+	email_run_at              *time.Time
+	machine                   *bool
+	captured                  *bool
+	automation_step_id        *automationstep.ID
+	url                       *string
+	backfill                  *bool
+	send_locked               *bool
+	tracking_withdrawn_at     *time.Time
+	clearedFields             map[string]struct{}
+	workspace                 *int64
+	clearedworkspace          bool
+	contact                   *int64
+	clearedcontact            bool
+	broadcast                 *int64
+	clearedbroadcast          bool
+	automation                *int64
+	clearedautomation         bool
+	automation_version        *int64
+	clearedautomation_version bool
+	done                      bool
+	oldValue                  func(context.Context) (*Event, error)
+	predicates                []predicate.Event
 }
 
 var _ ent.Mutation = (*EventMutation)(nil)
@@ -48493,6 +48496,104 @@ func (m *EventMutation) ResetAutomationID() {
 	delete(m.clearedFields, event.FieldAutomationID)
 }
 
+// SetAutomationVersionID sets the "automation_version_id" field.
+func (m *EventMutation) SetAutomationVersionID(i int64) {
+	m.automation_version = &i
+}
+
+// AutomationVersionID returns the value of the "automation_version_id" field in the mutation.
+func (m *EventMutation) AutomationVersionID() (r int64, exists bool) {
+	v := m.automation_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAutomationVersionID returns the old "automation_version_id" field's value of the Event entity.
+// If the Event object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventMutation) OldAutomationVersionID(ctx context.Context) (v *int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAutomationVersionID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAutomationVersionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAutomationVersionID: %w", err)
+	}
+	return oldValue.AutomationVersionID, nil
+}
+
+// ClearAutomationVersionID clears the value of the "automation_version_id" field.
+func (m *EventMutation) ClearAutomationVersionID() {
+	m.automation_version = nil
+	m.clearedFields[event.FieldAutomationVersionID] = struct{}{}
+}
+
+// AutomationVersionIDCleared returns if the "automation_version_id" field was cleared in this mutation.
+func (m *EventMutation) AutomationVersionIDCleared() bool {
+	_, ok := m.clearedFields[event.FieldAutomationVersionID]
+	return ok
+}
+
+// ResetAutomationVersionID resets all changes to the "automation_version_id" field.
+func (m *EventMutation) ResetAutomationVersionID() {
+	m.automation_version = nil
+	delete(m.clearedFields, event.FieldAutomationVersionID)
+}
+
+// SetAutomationStepID sets the "automation_step_id" field.
+func (m *EventMutation) SetAutomationStepID(a automationstep.ID) {
+	m.automation_step_id = &a
+}
+
+// AutomationStepID returns the value of the "automation_step_id" field in the mutation.
+func (m *EventMutation) AutomationStepID() (r automationstep.ID, exists bool) {
+	v := m.automation_step_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAutomationStepID returns the old "automation_step_id" field's value of the Event entity.
+// If the Event object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventMutation) OldAutomationStepID(ctx context.Context) (v *automationstep.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAutomationStepID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAutomationStepID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAutomationStepID: %w", err)
+	}
+	return oldValue.AutomationStepID, nil
+}
+
+// ClearAutomationStepID clears the value of the "automation_step_id" field.
+func (m *EventMutation) ClearAutomationStepID() {
+	m.automation_step_id = nil
+	m.clearedFields[event.FieldAutomationStepID] = struct{}{}
+}
+
+// AutomationStepIDCleared returns if the "automation_step_id" field was cleared in this mutation.
+func (m *EventMutation) AutomationStepIDCleared() bool {
+	_, ok := m.clearedFields[event.FieldAutomationStepID]
+	return ok
+}
+
+// ResetAutomationStepID resets all changes to the "automation_step_id" field.
+func (m *EventMutation) ResetAutomationStepID() {
+	m.automation_step_id = nil
+	delete(m.clearedFields, event.FieldAutomationStepID)
+}
+
 // SetURL sets the "url" field.
 func (m *EventMutation) SetURL(s string) {
 	m.url = &s
@@ -48771,6 +48872,33 @@ func (m *EventMutation) ResetAutomation() {
 	m.clearedautomation = false
 }
 
+// ClearAutomationVersion clears the "automation_version" edge to the AutomationVersion entity.
+func (m *EventMutation) ClearAutomationVersion() {
+	m.clearedautomation_version = true
+	m.clearedFields[event.FieldAutomationVersionID] = struct{}{}
+}
+
+// AutomationVersionCleared reports if the "automation_version" edge to the AutomationVersion entity was cleared.
+func (m *EventMutation) AutomationVersionCleared() bool {
+	return m.AutomationVersionIDCleared() || m.clearedautomation_version
+}
+
+// AutomationVersionIDs returns the "automation_version" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// AutomationVersionID instead. It exists only for internal usage by the builders.
+func (m *EventMutation) AutomationVersionIDs() (ids []int64) {
+	if id := m.automation_version; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetAutomationVersion resets all changes to the "automation_version" edge.
+func (m *EventMutation) ResetAutomationVersion() {
+	m.automation_version = nil
+	m.clearedautomation_version = false
+}
+
 // Where appends a list predicates to the EventMutation builder.
 func (m *EventMutation) Where(ps ...predicate.Event) {
 	m.predicates = append(m.predicates, ps...)
@@ -48805,7 +48933,7 @@ func (m *EventMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *EventMutation) Fields() []string {
-	fields := make([]string, 0, 21)
+	fields := make([]string, 0, 23)
 	if m.created_at != nil {
 		fields = append(fields, event.FieldCreatedAt)
 	}
@@ -48856,6 +48984,12 @@ func (m *EventMutation) Fields() []string {
 	}
 	if m.automation != nil {
 		fields = append(fields, event.FieldAutomationID)
+	}
+	if m.automation_version != nil {
+		fields = append(fields, event.FieldAutomationVersionID)
+	}
+	if m.automation_step_id != nil {
+		fields = append(fields, event.FieldAutomationStepID)
 	}
 	if m.url != nil {
 		fields = append(fields, event.FieldURL)
@@ -48911,6 +49045,10 @@ func (m *EventMutation) Field(name string) (ent.Value, bool) {
 		return m.BroadcastID()
 	case event.FieldAutomationID:
 		return m.AutomationID()
+	case event.FieldAutomationVersionID:
+		return m.AutomationVersionID()
+	case event.FieldAutomationStepID:
+		return m.AutomationStepID()
 	case event.FieldURL:
 		return m.URL()
 	case event.FieldBackfill:
@@ -48962,6 +49100,10 @@ func (m *EventMutation) OldField(ctx context.Context, name string) (ent.Value, e
 		return m.OldBroadcastID(ctx)
 	case event.FieldAutomationID:
 		return m.OldAutomationID(ctx)
+	case event.FieldAutomationVersionID:
+		return m.OldAutomationVersionID(ctx)
+	case event.FieldAutomationStepID:
+		return m.OldAutomationStepID(ctx)
 	case event.FieldURL:
 		return m.OldURL(ctx)
 	case event.FieldBackfill:
@@ -49098,6 +49240,20 @@ func (m *EventMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetAutomationID(v)
 		return nil
+	case event.FieldAutomationVersionID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAutomationVersionID(v)
+		return nil
+	case event.FieldAutomationStepID:
+		v, ok := value.(automationstep.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAutomationStepID(v)
+		return nil
 	case event.FieldURL:
 		v, ok := value.(string)
 		if !ok {
@@ -49189,6 +49345,12 @@ func (m *EventMutation) ClearedFields() []string {
 	if m.FieldCleared(event.FieldAutomationID) {
 		fields = append(fields, event.FieldAutomationID)
 	}
+	if m.FieldCleared(event.FieldAutomationVersionID) {
+		fields = append(fields, event.FieldAutomationVersionID)
+	}
+	if m.FieldCleared(event.FieldAutomationStepID) {
+		fields = append(fields, event.FieldAutomationStepID)
+	}
 	if m.FieldCleared(event.FieldURL) {
 		fields = append(fields, event.FieldURL)
 	}
@@ -49238,6 +49400,12 @@ func (m *EventMutation) ClearField(name string) error {
 		return nil
 	case event.FieldAutomationID:
 		m.ClearAutomationID()
+		return nil
+	case event.FieldAutomationVersionID:
+		m.ClearAutomationVersionID()
+		return nil
+	case event.FieldAutomationStepID:
+		m.ClearAutomationStepID()
 		return nil
 	case event.FieldURL:
 		m.ClearURL()
@@ -49304,6 +49472,12 @@ func (m *EventMutation) ResetField(name string) error {
 	case event.FieldAutomationID:
 		m.ResetAutomationID()
 		return nil
+	case event.FieldAutomationVersionID:
+		m.ResetAutomationVersionID()
+		return nil
+	case event.FieldAutomationStepID:
+		m.ResetAutomationStepID()
+		return nil
 	case event.FieldURL:
 		m.ResetURL()
 		return nil
@@ -49322,7 +49496,7 @@ func (m *EventMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *EventMutation) AddedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	if m.workspace != nil {
 		edges = append(edges, event.EdgeWorkspace)
 	}
@@ -49334,6 +49508,9 @@ func (m *EventMutation) AddedEdges() []string {
 	}
 	if m.automation != nil {
 		edges = append(edges, event.EdgeAutomation)
+	}
+	if m.automation_version != nil {
+		edges = append(edges, event.EdgeAutomationVersion)
 	}
 	return edges
 }
@@ -49358,13 +49535,17 @@ func (m *EventMutation) AddedIDs(name string) []ent.Value {
 		if id := m.automation; id != nil {
 			return []ent.Value{*id}
 		}
+	case event.EdgeAutomationVersion:
+		if id := m.automation_version; id != nil {
+			return []ent.Value{*id}
+		}
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *EventMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	return edges
 }
 
@@ -49376,7 +49557,7 @@ func (m *EventMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *EventMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	if m.clearedworkspace {
 		edges = append(edges, event.EdgeWorkspace)
 	}
@@ -49388,6 +49569,9 @@ func (m *EventMutation) ClearedEdges() []string {
 	}
 	if m.clearedautomation {
 		edges = append(edges, event.EdgeAutomation)
+	}
+	if m.clearedautomation_version {
+		edges = append(edges, event.EdgeAutomationVersion)
 	}
 	return edges
 }
@@ -49404,6 +49588,8 @@ func (m *EventMutation) EdgeCleared(name string) bool {
 		return m.clearedbroadcast
 	case event.EdgeAutomation:
 		return m.clearedautomation
+	case event.EdgeAutomationVersion:
+		return m.clearedautomation_version
 	}
 	return false
 }
@@ -49424,6 +49610,9 @@ func (m *EventMutation) ClearEdge(name string) error {
 	case event.EdgeAutomation:
 		m.ClearAutomation()
 		return nil
+	case event.EdgeAutomationVersion:
+		m.ClearAutomationVersion()
+		return nil
 	}
 	return fmt.Errorf("unknown Event unique edge %s", name)
 }
@@ -49443,6 +49632,9 @@ func (m *EventMutation) ResetEdge(name string) error {
 		return nil
 	case event.EdgeAutomation:
 		m.ResetAutomation()
+		return nil
+	case event.EdgeAutomationVersion:
+		m.ResetAutomationVersion()
 		return nil
 	}
 	return fmt.Errorf("unknown Event edge %s", name)

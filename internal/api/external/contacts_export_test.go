@@ -119,7 +119,8 @@ func TestExternalContactsExportMembersCoverEveryStoredColumn(t *testing.T) {
 	// withdrew the tracking of the message an open or a click names is the Workspace's choice, exported
 	// on the Outbound message; the Event's copy only keeps the click from earning a credit (ADR 0120).
 	covered(reflect.TypeFor[externalapi.ContactExportEvent](), event.Columns, "workspace_id", "contact_id", "updated_at",
-		event.FieldMachine, event.FieldCaptured, event.FieldBroadcastID, event.FieldAutomationID, event.FieldURL, event.FieldSendLocked, event.FieldEmailRunAt,
+		event.FieldMachine, event.FieldCaptured, event.FieldBroadcastID, event.FieldAutomationID,
+		event.FieldAutomationVersionID, event.FieldAutomationStepID, event.FieldURL, event.FieldSendLocked, event.FieldEmailRunAt,
 		event.FieldTrackingWithdrawnAt)
 	covered(reflect.TypeFor[externalapi.ContactExportUnsubscribe](), unsubscribe.Columns, "workspace_id", "contact_id", "updated_at")
 	covered(reflect.TypeFor[externalapi.ContactExportSuppression](), suppression.Columns, "workspace_id", "contact_id", "updated_at")

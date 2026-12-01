@@ -13,9 +13,9 @@ import (
 )
 
 // Credit records the human click that earned an Order its attribution (ADR 0064). VersionID and
-// StepID are the clicked Automation message's version and Step (ADR 0122), so a Step's revenue
-// outlives the message (ADR 0191): zero for a Broadcast message, and for a message already gone
-// when the click was read.
+// StepID are the clicked Automation message's version and Step (ADR 0122), as the click Event names
+// them, so a Step's revenue outlives the message (ADR 0191): set on an Automation's credit, zero for
+// a Broadcast's.
 type Credit struct {
 	BroadcastID  int64
 	AutomationID int64
@@ -33,10 +33,7 @@ func (c *Credit) apply(create *ent.OrderScopedCreate) {
 	case c.BroadcastID != 0:
 		create.SetBroadcastID(c.BroadcastID)
 	case c.AutomationID != 0:
-		create.SetAutomationID(c.AutomationID)
-		if c.VersionID != 0 && c.StepID != "" {
-			create.SetCreditedVersionID(c.VersionID).SetCreditedStepID(c.StepID)
-		}
+		create.SetAutomationID(c.AutomationID).SetCreditedVersionID(c.VersionID).SetCreditedStepID(c.StepID)
 	default:
 		return
 	}

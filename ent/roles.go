@@ -2700,35 +2700,38 @@ const (
 
 // The reads and the writes ent's methods for Event start.
 const (
-	RoleOf_EventClient_Create                = RoleStart
-	RoleOf_EventClient_CreateBulk            = RoleStart
-	RoleOf_EventClient_MapCreateBulk         = RoleStart
-	RoleOf_EventClient_Update                = RoleStart
-	RoleOf_EventClient_UpdateOne             = RoleStart
-	RoleOf_EventClient_Delete                = RoleStart
-	RoleOf_EventClient_Query                 = RoleRead
-	RoleOf_EventClient_UpdateOneID           = RoleStart
-	RoleOf_EventClient_DeleteOne             = RoleStart
-	RoleOf_EventClient_DeleteOneID           = RoleStart
-	RoleOf_EventClient_Get                   = RoleRead
-	RoleOf_EventClient_GetX                  = RoleRead
-	RoleOf_EventClient_QueryWorkspace        = RoleRead
-	RoleOf_Event_QueryWorkspace              = RoleRead
-	RoleOf_EventQuery_QueryWorkspace         = RoleRead
-	RoleOf_EventClient_QueryContact          = RoleRead
-	RoleOf_Event_QueryContact                = RoleRead
-	RoleOf_EventQuery_QueryContact           = RoleRead
-	RoleOf_EventClient_QueryBroadcast        = RoleRead
-	RoleOf_Event_QueryBroadcast              = RoleRead
-	RoleOf_EventQuery_QueryBroadcast         = RoleRead
-	RoleOf_EventClient_QueryAutomation       = RoleRead
-	RoleOf_Event_QueryAutomation             = RoleRead
-	RoleOf_EventQuery_QueryAutomation        = RoleRead
-	RoleOf_Event_Update                      = RoleStart
-	RoleOf_EventCreate_OnConflict            = RoleStart
-	RoleOf_EventCreate_OnConflictColumns     = RoleStart
-	RoleOf_EventCreateBulk_OnConflict        = RoleStart
-	RoleOf_EventCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_EventClient_Create                 = RoleStart
+	RoleOf_EventClient_CreateBulk             = RoleStart
+	RoleOf_EventClient_MapCreateBulk          = RoleStart
+	RoleOf_EventClient_Update                 = RoleStart
+	RoleOf_EventClient_UpdateOne              = RoleStart
+	RoleOf_EventClient_Delete                 = RoleStart
+	RoleOf_EventClient_Query                  = RoleRead
+	RoleOf_EventClient_UpdateOneID            = RoleStart
+	RoleOf_EventClient_DeleteOne              = RoleStart
+	RoleOf_EventClient_DeleteOneID            = RoleStart
+	RoleOf_EventClient_Get                    = RoleRead
+	RoleOf_EventClient_GetX                   = RoleRead
+	RoleOf_EventClient_QueryWorkspace         = RoleRead
+	RoleOf_Event_QueryWorkspace               = RoleRead
+	RoleOf_EventQuery_QueryWorkspace          = RoleRead
+	RoleOf_EventClient_QueryContact           = RoleRead
+	RoleOf_Event_QueryContact                 = RoleRead
+	RoleOf_EventQuery_QueryContact            = RoleRead
+	RoleOf_EventClient_QueryBroadcast         = RoleRead
+	RoleOf_Event_QueryBroadcast               = RoleRead
+	RoleOf_EventQuery_QueryBroadcast          = RoleRead
+	RoleOf_EventClient_QueryAutomation        = RoleRead
+	RoleOf_Event_QueryAutomation              = RoleRead
+	RoleOf_EventQuery_QueryAutomation         = RoleRead
+	RoleOf_EventClient_QueryAutomationVersion = RoleRead
+	RoleOf_Event_QueryAutomationVersion       = RoleRead
+	RoleOf_EventQuery_QueryAutomationVersion  = RoleRead
+	RoleOf_Event_Update                       = RoleStart
+	RoleOf_EventCreate_OnConflict             = RoleStart
+	RoleOf_EventCreate_OnConflictColumns      = RoleStart
+	RoleOf_EventCreateBulk_OnConflict         = RoleStart
+	RoleOf_EventCreateBulk_OnConflictColumns  = RoleStart
 )
 
 // The types ent generates for EventJournalEntry.

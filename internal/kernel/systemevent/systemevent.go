@@ -24,10 +24,14 @@ const (
 )
 
 // The properties a message's System event carries for what sent the message (MessageActions): the
-// Broadcast, or the Automation, by its key. A message sent by neither carries none.
+// Broadcast, or the Automation, by its key. A message sent by neither carries none. An open and a
+// click of an Automation's message also name the version, by its key, and the Step id that sent it
+// (ADR 0122), so a credit they earn names its Step (ADR 0191).
 const (
-	BroadcastIDProperty  = "broadcastId"
-	AutomationIDProperty = "automationId"
+	BroadcastIDProperty         = "broadcastId"
+	AutomationIDProperty        = "automationId"
+	AutomationVersionIDProperty = "automationVersionId"
+	AutomationStepIDProperty    = "automationStepId"
 )
 
 // MessageActions are the System events about one message the Workspace sent (ADR 0153): its send,
@@ -52,8 +56,9 @@ var KeptActions = []string{
 }
 
 // KeyProperties are the properties of a System event that hold a primary key: what the Event is
-// about (an Automation, a Broadcast, an Integration), the message it came from, who asked.
-var KeyProperties = []string{AutomationIDProperty, BroadcastIDProperty, "integrationId", "outboundMessageId", "requesterId"}
+// about (an Automation and its version, a Broadcast, an Integration), the message it came from, who
+// asked.
+var KeyProperties = []string{AutomationIDProperty, AutomationVersionIDProperty, BroadcastIDProperty, "integrationId", "outboundMessageId", "requesterId"}
 
 // PublicProperties is the properties of an Event of action as a client sees them (ADR 0142): a
 // System event's KeyProperties by their public form (publicid). A customer's own Event is its

@@ -12,10 +12,12 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/automation"
+	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 )
 
 // EventCreate is the builder for creating a Event entity.
@@ -240,6 +242,34 @@ func (_c *EventCreate) SetNillableAutomationID(v *int64) *EventCreate {
 	return _c
 }
 
+// SetAutomationVersionID sets the "automation_version_id" field.
+func (_c *EventCreate) SetAutomationVersionID(v int64) *EventCreate {
+	_c.mutation.SetAutomationVersionID(v)
+	return _c
+}
+
+// SetNillableAutomationVersionID sets the "automation_version_id" field if the given value is not nil.
+func (_c *EventCreate) SetNillableAutomationVersionID(v *int64) *EventCreate {
+	if v != nil {
+		_c.SetAutomationVersionID(*v)
+	}
+	return _c
+}
+
+// SetAutomationStepID sets the "automation_step_id" field.
+func (_c *EventCreate) SetAutomationStepID(v automationstep.ID) *EventCreate {
+	_c.mutation.SetAutomationStepID(v)
+	return _c
+}
+
+// SetNillableAutomationStepID sets the "automation_step_id" field if the given value is not nil.
+func (_c *EventCreate) SetNillableAutomationStepID(v *automationstep.ID) *EventCreate {
+	if v != nil {
+		_c.SetAutomationStepID(*v)
+	}
+	return _c
+}
+
 // SetURL sets the "url" field.
 func (_c *EventCreate) SetURL(v string) *EventCreate {
 	_c.mutation.SetURL(v)
@@ -320,6 +350,11 @@ func (_c *EventCreate) SetBroadcast(v *Broadcast) *EventCreate {
 // SetAutomation sets the "automation" edge to the Automation entity.
 func (_c *EventCreate) SetAutomation(v *Automation) *EventCreate {
 	return _c.SetAutomationID(v.ID)
+}
+
+// SetAutomationVersion sets the "automation_version" edge to the AutomationVersion entity.
+func (_c *EventCreate) SetAutomationVersion(v *AutomationVersion) *EventCreate {
+	return _c.SetAutomationVersionID(v.ID)
 }
 
 // Mutation returns the EventMutation object of the builder.
@@ -509,6 +544,10 @@ func (_c *EventCreate) createSpec() (*Event, *sqlgraph.CreateSpec) {
 		_spec.SetField(event.FieldCaptured, field.TypeBool, value)
 		_node.Captured = value
 	}
+	if value, ok := _c.mutation.AutomationStepID(); ok {
+		_spec.SetField(event.FieldAutomationStepID, field.TypeString, value)
+		_node.AutomationStepID = &value
+	}
 	if value, ok := _c.mutation.URL(); ok {
 		_spec.SetField(event.FieldURL, field.TypeString, value)
 		_node.URL = &value
@@ -591,6 +630,23 @@ func (_c *EventCreate) createSpec() (*Event, *sqlgraph.CreateSpec) {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.AutomationID = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.AutomationVersionIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   event.AutomationVersionTable,
+			Columns: []string{event.AutomationVersionColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(automationversion.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.AutomationVersionID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec
@@ -828,6 +884,42 @@ func (u *EventUpsert) UpdateAutomationID() *EventUpsert {
 // ClearAutomationID clears the value of the "automation_id" field.
 func (u *EventUpsert) ClearAutomationID() *EventUpsert {
 	u.SetNull(event.FieldAutomationID)
+	return u
+}
+
+// SetAutomationVersionID sets the "automation_version_id" field.
+func (u *EventUpsert) SetAutomationVersionID(v int64) *EventUpsert {
+	u.Set(event.FieldAutomationVersionID, v)
+	return u
+}
+
+// UpdateAutomationVersionID sets the "automation_version_id" field to the value that was provided on create.
+func (u *EventUpsert) UpdateAutomationVersionID() *EventUpsert {
+	u.SetExcluded(event.FieldAutomationVersionID)
+	return u
+}
+
+// ClearAutomationVersionID clears the value of the "automation_version_id" field.
+func (u *EventUpsert) ClearAutomationVersionID() *EventUpsert {
+	u.SetNull(event.FieldAutomationVersionID)
+	return u
+}
+
+// SetAutomationStepID sets the "automation_step_id" field.
+func (u *EventUpsert) SetAutomationStepID(v automationstep.ID) *EventUpsert {
+	u.Set(event.FieldAutomationStepID, v)
+	return u
+}
+
+// UpdateAutomationStepID sets the "automation_step_id" field to the value that was provided on create.
+func (u *EventUpsert) UpdateAutomationStepID() *EventUpsert {
+	u.SetExcluded(event.FieldAutomationStepID)
+	return u
+}
+
+// ClearAutomationStepID clears the value of the "automation_step_id" field.
+func (u *EventUpsert) ClearAutomationStepID() *EventUpsert {
+	u.SetNull(event.FieldAutomationStepID)
 	return u
 }
 
@@ -1153,6 +1245,48 @@ func (u *EventUpsertOne) UpdateAutomationID() *EventUpsertOne {
 func (u *EventUpsertOne) ClearAutomationID() *EventUpsertOne {
 	return u.Update(func(s *EventUpsert) {
 		s.ClearAutomationID()
+	})
+}
+
+// SetAutomationVersionID sets the "automation_version_id" field.
+func (u *EventUpsertOne) SetAutomationVersionID(v int64) *EventUpsertOne {
+	return u.Update(func(s *EventUpsert) {
+		s.SetAutomationVersionID(v)
+	})
+}
+
+// UpdateAutomationVersionID sets the "automation_version_id" field to the value that was provided on create.
+func (u *EventUpsertOne) UpdateAutomationVersionID() *EventUpsertOne {
+	return u.Update(func(s *EventUpsert) {
+		s.UpdateAutomationVersionID()
+	})
+}
+
+// ClearAutomationVersionID clears the value of the "automation_version_id" field.
+func (u *EventUpsertOne) ClearAutomationVersionID() *EventUpsertOne {
+	return u.Update(func(s *EventUpsert) {
+		s.ClearAutomationVersionID()
+	})
+}
+
+// SetAutomationStepID sets the "automation_step_id" field.
+func (u *EventUpsertOne) SetAutomationStepID(v automationstep.ID) *EventUpsertOne {
+	return u.Update(func(s *EventUpsert) {
+		s.SetAutomationStepID(v)
+	})
+}
+
+// UpdateAutomationStepID sets the "automation_step_id" field to the value that was provided on create.
+func (u *EventUpsertOne) UpdateAutomationStepID() *EventUpsertOne {
+	return u.Update(func(s *EventUpsert) {
+		s.UpdateAutomationStepID()
+	})
+}
+
+// ClearAutomationStepID clears the value of the "automation_step_id" field.
+func (u *EventUpsertOne) ClearAutomationStepID() *EventUpsertOne {
+	return u.Update(func(s *EventUpsert) {
+		s.ClearAutomationStepID()
 	})
 }
 
@@ -1650,6 +1784,48 @@ func (u *EventUpsertBulk) UpdateAutomationID() *EventUpsertBulk {
 func (u *EventUpsertBulk) ClearAutomationID() *EventUpsertBulk {
 	return u.Update(func(s *EventUpsert) {
 		s.ClearAutomationID()
+	})
+}
+
+// SetAutomationVersionID sets the "automation_version_id" field.
+func (u *EventUpsertBulk) SetAutomationVersionID(v int64) *EventUpsertBulk {
+	return u.Update(func(s *EventUpsert) {
+		s.SetAutomationVersionID(v)
+	})
+}
+
+// UpdateAutomationVersionID sets the "automation_version_id" field to the value that was provided on create.
+func (u *EventUpsertBulk) UpdateAutomationVersionID() *EventUpsertBulk {
+	return u.Update(func(s *EventUpsert) {
+		s.UpdateAutomationVersionID()
+	})
+}
+
+// ClearAutomationVersionID clears the value of the "automation_version_id" field.
+func (u *EventUpsertBulk) ClearAutomationVersionID() *EventUpsertBulk {
+	return u.Update(func(s *EventUpsert) {
+		s.ClearAutomationVersionID()
+	})
+}
+
+// SetAutomationStepID sets the "automation_step_id" field.
+func (u *EventUpsertBulk) SetAutomationStepID(v automationstep.ID) *EventUpsertBulk {
+	return u.Update(func(s *EventUpsert) {
+		s.SetAutomationStepID(v)
+	})
+}
+
+// UpdateAutomationStepID sets the "automation_step_id" field to the value that was provided on create.
+func (u *EventUpsertBulk) UpdateAutomationStepID() *EventUpsertBulk {
+	return u.Update(func(s *EventUpsert) {
+		s.UpdateAutomationStepID()
+	})
+}
+
+// ClearAutomationStepID clears the value of the "automation_step_id" field.
+func (u *EventUpsertBulk) ClearAutomationStepID() *EventUpsertBulk {
+	return u.Update(func(s *EventUpsert) {
+		s.ClearAutomationStepID()
 	})
 }
 
