@@ -31,11 +31,11 @@ import (
 func EventConsumers() []events.Consumer {
 	return []events.Consumer{
 		{
-			Wants: func(env events.Envelope, _ events.DomainEvent) bool { return env.Name == events.NameAuditEntry },
+			Wants: func(p events.Published) bool { return p.Envelope.Name == events.NameAuditEntry },
 			Job:   events.EnvelopeJob[EntryEventArgs],
 		},
 		{
-			Wants: func(env events.Envelope, _ events.DomainEvent) bool { return env.Name == systemevent.ContactErased },
+			Wants: func(p events.Published) bool { return p.Envelope.Name == systemevent.ContactErased },
 			Job:   events.EnvelopeJob[ErasureEventArgs],
 		},
 	}

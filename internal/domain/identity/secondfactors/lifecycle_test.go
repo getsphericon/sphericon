@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"github.com/pquerna/otp/totp"
-	"github.com/riverqueue/river"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -219,12 +218,10 @@ func TestLifecycleAnAuditFailureRollsBackConfirmationAndCodes(t *testing.T) {
 	require.NoError(t, err)
 	r.bus.UseJobs(nil)
 	r.bus.UseConsumers(events.Consumer{
-		Wants: func(_ events.Envelope, event events.DomainEvent) bool {
-			return event.EventName() == events.NameAuditEntry
+		Wants: func(p events.Published) bool {
+			return p.Event.EventName() == events.NameAuditEntry
 		},
-		Job: func(envelope events.Envelope, _ events.DomainEvent) river.JobArgs {
-			return factorAuditArgs{events.EventJob{Envelope: envelope}}
-		},
+		Job: events.EnvelopeJob[factorAuditArgs],
 	})
 	code := enrollmentCode(t, enrollment.Secret, r.now)
 

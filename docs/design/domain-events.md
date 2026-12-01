@@ -81,8 +81,9 @@ password reset, a verification link sent again) publishes in a transaction of it
   (`internal/domain/contacts/consentstamps`); an older one changes nothing and is projected for the
   Contact as `contact.consent_superseded`, at its own time, with none of a transition's reactions.
 - **The jobs**: each consumer is an entry of the consumer registry (`events.Consumer`): a filter that
-  reads only the envelope and the event decoded from it, never the database, and the args of its
-  job kind. The bus inserts the jobs of every entry that wants the event with one `InsertManyTx` on
+  reads only the published event (`events.Published`: the envelope, the event and its projection,
+  which the bus computes once for the Event row and every consumer), never the database, and the
+  args of its job kind. The bus inserts the jobs of every entry that wants the event with one `InsertManyTx` on
   the producer's transaction. The entries are registered on the bus when the application is wired
   (`internal/app`): core's (`jobs.EventConsumers`) and the Enterprise Edition's
   (`ee/jobs.EventConsumers`), so the events module imports no consumer module.
@@ -128,7 +129,9 @@ Rule's Condition that counts the Contact's Events see the Event that triggered t
 
 The notices consumer asks Notice delivery (`internal/domain/identity/noticedelivery`) for the Notices of the
 event (who is told and what, read when the event is handled, a link minted then) and queues their
-sends, which the System sender delivers, each retried on its own. Its events are the account's
+sends, which the System sender delivers, each retried on its own. Which events call for Notices is
+Notice delivery's too: the consumer's filter is `noticedelivery.CallsForNotices`, which reads the
+event alone, in the one switch `Issue` answers from. Its events are the account's
 (`account.go`) and the Workspace's changes its people are told of (`workspace_changes.go`); none is
 Projected, so none reaches a Webhook endpoint (an Invitation's event carries its link's token).
 
