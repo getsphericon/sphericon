@@ -7,6 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/kernel/drain"
 )
 
 // PruneSkippedEntriesArgs is the daily tick that deletes the skipped entries into Automations past
@@ -31,6 +32,6 @@ func NewPruneSkippedEntriesWorker(module *automations.Module, client *ent.Client
 }
 
 func (w *PruneSkippedEntriesWorker) Work(ctx context.Context, _ *river.Job[PruneSkippedEntriesArgs]) error {
-	deleted, err := w.automations.PruneSkippedEntries(ctx, w.ent, eventsRetentionBatch)
+	deleted, err := w.automations.PruneSkippedEntries(ctx, w.ent, drain.Size)
 	return logPruned(ctx, "expired automation skipped entries pruned", deleted, err)
 }
