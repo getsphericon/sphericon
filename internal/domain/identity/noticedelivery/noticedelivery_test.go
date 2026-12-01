@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
+	"github.com/getsphericon/sphericon/internal/domain/identity/noticedelivery"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -204,6 +205,41 @@ func TestALiftedSuspensionTellsNobody(t *testing.T) {
 	_, err = testhelper.Module[*suspension.Suspender](env).Unsuspend(t.Context(), fixtures.AcmeID, suspension.CLI)
 	require.NoError(t, err)
 
+	assert.Empty(t, env.SystemMail.Messages())
+}
+
+// A current Tracking host that fell back to an earlier state tells the Workspace's Owners what it
+// must point at again.
+func TestARegressedTrackingHostTellsTheOwners(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	publish(t, env, &events.TrackingDomainChanged{
+		WorkspaceID: fixtures.AcmeID, TrackingDomainID: fixtures.TrackingDomainAcmeID, Host: fixtures.TrackingDomainAcmeHost,
+		From: "serving", To: "pending", Regressed: true,
+	})
+
+	msgs := env.SystemMail.Messages()
+	to := testhelper.MailRecipients(msgs)
+	require.Equal(t, []string{fixtures.OwnerJohnEmail}, to, "the workspace owner")
+	assert.Contains(t, msgs[0].Subject, fixtures.TrackingDomainAcmeHost)
+}
+
+// Any other move of a Tracking host (one that progressed, or a host not in use) calls for no
+// Notice: Notice delivery issues none for it, and its consumer is not handed it.
+func TestATrackingHostThatDidNotFallBackTellsNobody(t *testing.T) {
+	env := testhelper.Setup(t)
+	progressed := &events.TrackingDomainChanged{
+		WorkspaceID: fixtures.AcmeID, TrackingDomainID: fixtures.TrackingDomainAcmeID, Host: fixtures.TrackingDomainAcmeHost,
+		From: "pending", To: "serving",
+	}
+
+	calls := noticedelivery.CallsForNotices(progressed)
+	issued, err := testhelper.Module[*noticedelivery.Module](env).Issue(t.Context(), progressed)
+	publish(t, env, progressed)
+
+	assert.False(t, calls)
+	require.NoError(t, err)
+	assert.Empty(t, issued)
 	assert.Empty(t, env.SystemMail.Messages())
 }
 

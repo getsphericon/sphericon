@@ -75,16 +75,15 @@ type optInWebhook interface {
 	webhookData() (json.RawMessage, error)
 }
 
-// ReachesWebhooks reports whether ev, published as env, may leave the platform through a Webhook
+// ReachesWebhooks reports whether the published event may leave the platform through a Webhook
 // endpoint: a live Event (history is recorded, never delivered: IsHistory), or an event an
 // endpoint opts into (optInWebhook). An event of the Instance and a change told only to a
 // Workspace's people leave through none.
-func ReachesWebhooks(env Envelope, ev DomainEvent) bool {
-	if _, optIn := ev.(optInWebhook); optIn {
+func ReachesWebhooks(p Published) bool {
+	if _, optIn := p.Event.(optInWebhook); optIn {
 		return true
 	}
-	_, projected := ev.(Projected)
-	return projected && !IsHistory(env)
+	return p.Projected && !IsHistory(p.Envelope)
 }
 
 // webhookBody is the public body of a webhook delivery (webhookPayload).

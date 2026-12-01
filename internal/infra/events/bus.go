@@ -312,7 +312,8 @@ func (p *txPublisher) Publish(ctx context.Context, ev DomainEvent) (err error) {
 	if err := p.react(ctx, env, ev); err != nil {
 		return err
 	}
-	if err := p.journalAndQueueConsumers(Handling(ctx, env), env, ev); err != nil {
+	published := Published{Envelope: env, Event: ev, Projection: projection, Projected: projected}
+	if err := p.journalAndQueueConsumers(Handling(ctx, env), published); err != nil {
 		return fmt.Errorf("journal and queue the consumers of %q: %w", env.Name, err)
 	}
 	return nil

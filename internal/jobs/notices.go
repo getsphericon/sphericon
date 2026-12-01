@@ -28,21 +28,10 @@ type NoticeEventArgs struct {
 
 func (NoticeEventArgs) Kind() string { return "event_notice" }
 
-// callsForNotices wants an event that calls for Notices (noticedelivery.Module.Issue), reading the
-// event alone, as a consumer's filter must: an account's event, a change of a Workspace its people
-// are told of, and a Tracking host that fell back.
-func callsForNotices(_ events.Envelope, ev events.DomainEvent) bool {
-	switch e := ev.(type) {
-	case *events.LinkRequested, *events.AddressClaimed, *events.UserSignedUp, *events.IdentityLinked,
-		*events.EmailChanged, *events.PasswordChanged, *events.UserDeleted, *events.PasskeyChange, *events.InvitationCreated, *events.SecondFactorRequired,
-		*events.SecondFactorReminderDue, *events.WorkspaceSuspended, *events.AbuseWarned, *events.JoinDomainLost,
-		*events.SendingDomainVerificationLost, *events.TrackingDomainReplaced, *events.TrackingDomainRemoved,
-		*events.WebhookEndpointDisabled, *events.SecondFactorReset:
-		return true
-	case *events.TrackingDomainChanged:
-		return e.Regressed
-	}
-	return false
+// callsForNotices wants an event that calls for Notices, as Notice delivery decides it
+// (noticedelivery.CallsForNotices), reading the event alone, as a consumer's filter must.
+func callsForNotices(p events.Published) bool {
+	return noticedelivery.CallsForNotices(p.Event)
 }
 
 // NoticeEventWorker turns an event into its Notices' send jobs. On an Instance with no System
