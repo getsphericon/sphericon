@@ -92,13 +92,11 @@ type Module struct {
 }
 
 // New builds the module. lic may be nil (unlicensed). client is the one hardened
-// outbound client, used by TestSend. now is the Instance clock.
+// outbound client, which a queued delivery (Deliver) and a test delivery (TestSend) both send
+// through. now is the Instance clock.
 func New(bus *events.Bus, cipher *secrets.Cipher, lic Licensing, client webhook.Doer, now func() time.Time) *Module {
 	return &Module{bus: bus, cipher: cipher, lic: lic, client: client, now: now}
 }
-
-// TestSendTimeout bounds a test delivery, the same budget as a real one.
-const TestSendTimeout = 15 * time.Second
 
 // TestResult is the outcome of one test delivery: Delivered with the receiver's Status
 // on a 2xx, otherwise the closed error Kind (and the Status of an http_status failure).

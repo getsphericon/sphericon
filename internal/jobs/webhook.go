@@ -3,7 +3,6 @@ package jobs
 import (
 	"context"
 	"encoding/json"
-	"time"
 
 	"github.com/riverqueue/river"
 
@@ -13,7 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/jobextension"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
-	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 )
 
 // DeliverWebhookArgs is one delivery attempt of an event to one endpoint. river
@@ -49,14 +47,14 @@ type DeliverWebhookWorker struct {
 	mod *webhookendpoints.Module
 }
 
-// NewDeliverWebhookWorker builds the worker that delivers a webhook through doer on the clock now,
-// spreading its retries by jitter; an endpoint the delivery turns off publishes it on bus, which
+// NewDeliverWebhookWorker builds the worker that delivers a webhook through endpoints, spreading
+// its retries by jitter; an endpoint the delivery turns off is published by the module, which
 // tells the owners (ADR 0105).
-func NewDeliverWebhookWorker(client *ent.Client, cipher *secrets.Cipher, doer webhook.Doer, now func() time.Time, jitter webhook.HookJitter, bus *events.Bus) *DeliverWebhookWorker {
+func NewDeliverWebhookWorker(client *ent.Client, endpoints *webhookendpoints.Module, jitter webhook.HookJitter) *DeliverWebhookWorker {
 	return &DeliverWebhookWorker{
 		jitter: jitter,
 		ent:    client,
-		mod:    webhookendpoints.New(bus, cipher, nil, doer, now),
+		mod:    endpoints,
 	}
 }
 

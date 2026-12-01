@@ -92,7 +92,7 @@ func newRiverEnvWithRealQueue(t *testing.T) *riverEnv {
 func TestTheJobRunnerRefusesToStartWithoutTheInstanceClock(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	_, err := jobs.NewClient(riverdatabasesql.New(env.SQLDB), jobs.Deps{Ent: env.DB, Bus: env.Bus})
+	_, err := jobs.NewClient(riverdatabasesql.New(env.SQLDB), jobs.Deps{Ent: env.DB})
 
 	require.ErrorContains(t, err, "Deps.Clock is required")
 }
@@ -102,7 +102,7 @@ func TestTheJobRunnerRefusesToStartWithoutTheInstanceClock(t *testing.T) {
 func TestTheJobRunnerRefusesToStartWithoutTheWorkspaces(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	_, err := jobs.NewClient(riverdatabasesql.New(env.SQLDB), jobs.Deps{Ent: env.DB, Bus: env.Bus, Clock: time.Now})
+	_, err := jobs.NewClient(riverdatabasesql.New(env.SQLDB), jobs.Deps{Ent: env.DB, Clock: time.Now})
 
 	require.ErrorContains(t, err, "Deps.Workspaces is required")
 }
@@ -117,8 +117,8 @@ func riverEnvOf(t *testing.T, env *testhelper.TestEnv) *riverEnv {
 	fs := &fakeSender{}
 	mod := newMod(env, resolvingTo(fs), time.Now)
 	client, err := jobs.NewClient(riverdatabasesql.New(pool), jobs.Deps{
-		Ent: env.DB, Bus: env.Bus, Outbound: mod, Cipher: cipher, SystemSender: env.SystemMail,
-		Delivery: webhook.NewClientAllowing(webhook.DeliveryTimeout, cfg.OutboundAllow), Clock: time.Now, Workspaces: testhelper.Module[*workspaces.Module](env),
+		Ent: env.DB, Outbound: mod, SystemSender: env.SystemMail,
+		Clock: time.Now, Workspaces: testhelper.Module[*workspaces.Module](env),
 		Retention: jobs.Retention{Events: cfg.EventsRetention, UnverifiedUsers: cfg.UnverifiedUserRetention},
 	})
 	require.NoError(t, err)
@@ -352,7 +352,7 @@ func TestDeliverWebhookWorker(t *testing.T) {
 	}
 	rcv := newWebhookReceiver(t)
 	worker := func(allow webhook.Allowlist) *jobs.DeliverWebhookWorker {
-		return jobs.NewDeliverWebhookWorker(env.DB, env.Cipher, webhook.NewClientAllowing(2*time.Second, allow), time.Now, lowestDraw, env.Bus)
+		return deliverWebhookWorker(env, webhook.NewClientAllowing(2*time.Second, allow), time.Now)
 	}
 	ws := env.DB.Scoped(fixtures.AcmeID)
 	_, err := ws.WebhookEndpoint().UpdateOneID(fixtures.WebhookCodebasicsID).SetURL(rcv.srv.URL).Save(ctx)
@@ -397,7 +397,7 @@ func TestDeliverWebhookWorkerRemembersFailures(t *testing.T) {
 
 	clock := time.Date(2026, 10, 18, 9, 0, 0, 0, time.UTC)
 	worker := func(allow webhook.Allowlist, timeout time.Duration) *jobs.DeliverWebhookWorker {
-		return jobs.NewDeliverWebhookWorker(env.DB, env.Cipher, webhook.NewClientAllowing(timeout, allow), func() time.Time { return clock }, lowestDraw, env.Bus)
+		return deliverWebhookWorker(env, webhook.NewClientAllowing(timeout, allow), func() time.Time { return clock })
 	}
 	deliver := func(w *jobs.DeliverWebhookWorker) error {
 		return w.Work(ctx, job(jobs.DeliverWebhookArgs{EndpointID: fixtures.WebhookCodebasicsID, EventName: systemevent.EmailOpened, DeliveryID: "msg_1", Body: []byte(`{}`)}))
@@ -496,7 +496,7 @@ func newDisableHarness(t *testing.T) *disableHarness {
 	h := &disableHarness{t: t, env: env, rcv: newWebhookReceiver(t), clock: time.Date(2026, 10, 18, 9, 0, 0, 0, time.UTC)}
 	_, err := env.DB.Scoped(fixtures.AcmeID).WebhookEndpoint().UpdateOneID(fixtures.WebhookCodebasicsID).SetURL(h.rcv.srv.URL).Save(t.Context())
 	require.NoError(t, err)
-	h.w = jobs.NewDeliverWebhookWorker(env.DB, env.Cipher, webhook.NewClientAllowing(2*time.Second, h.rcv.allow), func() time.Time { return h.clock }, lowestDraw, env.Bus)
+	h.w = deliverWebhookWorker(env, webhook.NewClientAllowing(2*time.Second, h.rcv.allow), func() time.Time { return h.clock })
 	return h
 }
 
