@@ -163,6 +163,7 @@ export function HttpForm({
           headers={values.headers}
           saved={values.stored}
           onChange={(headers) => form.setFieldValue('headers', headers)}
+          inputProps={(field) => form.getInputProps(`headers.${field}`)}
         />
       </Stack>
       <Stack gap="xs">

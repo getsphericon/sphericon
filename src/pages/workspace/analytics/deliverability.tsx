@@ -118,8 +118,10 @@ function DeliverabilityReport() {
 }
 
 // The window's email messages split by Mailbox provider (ADR 0185): a send cohort of the messages
-// themselves, beside the domains' rates, shown whether or not a domain had traffic.
+// themselves, beside the domains' rates, shown whether or not a domain had traffic. Its rows are
+// the messages sent in the window, which the note under them sets apart from those rates.
 function DeliverabilityByProvider() {
+  const { t } = useTranslation()
   const { workspaceId } = deliverabilityRoute.useParams()
   const range = useAnalyticsRange()
 
@@ -127,5 +129,16 @@ function DeliverabilityByProvider() {
     siteAnalyticsDeliverabilityOptions({ path: { workspaceId }, query: { range } }),
   ).data.mailboxProviders
 
-  return <MailboxProviderTable rows={rows} inWindow />
+  // With no message sent the table shows nothing, and so does its note.
+  if (rows.every((row) => row.delivered.denominator === 0)) {
+    return null
+  }
+  return (
+    <Stack gap="xs">
+      <MailboxProviderTable rows={rows} />
+      <Text size="sm" c="dimmed">
+        {t(($) => $.mailboxProviders.windowNote)}
+      </Text>
+    </Stack>
+  )
 }

@@ -6,8 +6,9 @@ import type { SiteEventResource } from '../generated/site/types.gen.ts'
 import { useFormat } from '../hooks/useFormat.ts'
 
 // Expanded-row body for tracking-event tables. `detailed` adds the heading and the
-// created-at row used by the workspace activity feed.
-function EventRowDetails({
+// created-at row used by the workspace activity feed. DataTable calls its expansion renderer as a
+// function, so a table's renderer mounts it as a component, which then owns its hooks.
+export function EventRowDetails({
   record,
   detailed = false,
 }: {
@@ -45,13 +46,4 @@ function EventRowDetails({
       </SimpleGrid>
     </Stack>
   )
-}
-
-// DataTable calls its expansion renderer directly. Mount the component so React owns its hooks.
-export function ContactEventRowDetails({ record }: { record: SiteEventResource }) {
-  return <EventRowDetails record={record} />
-}
-
-export function DetailedEventRowDetails({ record }: { record: SiteEventResource }) {
-  return <EventRowDetails record={record} detailed />
 }

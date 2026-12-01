@@ -24,15 +24,7 @@ function ProviderRate({ rate }: { rate: RateTriple }) {
 // domain (ADR 0185): one row per provider, then the domains not yet looked up. The complaint rate
 // shows only where the provider reports complaints; elsewhere it is a dash, never 0. With no
 // message sent there is nothing to split, and no table: a row of zeros per provider says nothing.
-// inWindow is set where the table sits under the Sending domains' rates of a window: its rows are
-// the messages sent in the window, which the note then sets apart from those rates.
-export function MailboxProviderTable({
-  rows,
-  inWindow = false,
-}: {
-  rows: MailboxProviderFigures[]
-  inWindow?: boolean
-}) {
+export function MailboxProviderTable({ rows }: { rows: MailboxProviderFigures[] }) {
   const { t } = useTranslation()
   const { formatNumber, formatRate } = useFormat()
   if (rows.every((row) => row.delivered.denominator === 0)) {
@@ -44,11 +36,6 @@ export function MailboxProviderTable({
       <Text size="sm" c="dimmed">
         {t(($) => $.mailboxProviders.note)}
       </Text>
-      {inWindow && (
-        <Text size="sm" c="dimmed">
-          {t(($) => $.mailboxProviders.windowNote)}
-        </Text>
-      )}
       <DataTable
         withTableBorder
         highlightOnHover

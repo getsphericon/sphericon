@@ -18,18 +18,17 @@ interface HttpHeaderRowsProps {
   headers: AutomationHttpHeader[]
   // Whether the headers were saved before: a header with no value then keeps its stored one.
   saved: boolean
+  // The change of the whole list: a header added or removed.
   onChange: (headers: AutomationHttpHeader[]) => void
-  // In a form: the form's props of a header's field (`0.name`, `0.value`), which bring its error
-  // and its path, so a refusal shows under the field and a failed submit focuses it.
-  inputProps?: (field: string) => GetInputPropsReturnType
+  // The form's props of a header's field (`0.name`, `0.value`): its change, its error and its
+  // path, so a refusal shows under the field and a failed submit focuses it.
+  inputProps: (field: string) => GetInputPropsReturnType
 }
 
 // The request headers of an outgoing HTTP call as rows of name and value, added up to the limit
 // and removed one by one. A value is a secret (an API key, a bearer token), so it is masked.
 export function HttpHeaderRows({ headers, saved, onChange, inputProps }: HttpHeaderRowsProps) {
   const { t } = useTranslation()
-  const change = (index: number, edit: Partial<AutomationHttpHeader>) =>
-    onChange(headers.map((header, at) => (at === index ? { ...header, ...edit } : header)))
 
   return (
     <Stack gap="xs">
@@ -37,15 +36,13 @@ export function HttpHeaderRows({ headers, saved, onChange, inputProps }: HttpHea
         <Group key={index} align="flex-end" wrap="nowrap">
           <TextInput
             label={t(($) => $.httpHeaders.nameLabel)}
-            onChange={(event) => change(index, { name: event.currentTarget.value })}
-            {...inputProps?.(`${index}.name`)}
+            {...inputProps(`${index}.name`)}
             value={header.name}
           />
           <PasswordField
             label={t(($) => $.httpHeaders.valueLabel)}
             description={saved && !header.value ? t(($) => $.httpHeaders.keepHint) : undefined}
-            onChange={(event) => change(index, { value: event.currentTarget.value })}
-            {...inputProps?.(`${index}.value`)}
+            {...inputProps(`${index}.value`)}
             value={header.value ?? ''}
           />
           <ActionIcon
