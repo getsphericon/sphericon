@@ -138,11 +138,11 @@ func TestBearerAuthLetsATokenCallOnlyWhatItsScopesCover(t *testing.T) {
 	require.NoError(t, err, "an operation that declares no scope is open to any valid token")
 
 	_, err = h.HandleBearerAuth(t.Context(), externalapi.ContactsCreateOperation, reader)
-	require.EqualError(t, err, "the API token lacks the scope contacts:write")
+	require.ErrorIs(t, err, auth.ErrScopeRequired)
 	require.NotErrorIs(t, err, auth.ErrUnauthorized)
 
 	_, err = h.HandleBearerAuth(t.Context(), "NotListed", reader)
-	require.EqualError(t, err, "the operation NotListed is not open to API tokens")
+	require.ErrorIs(t, err, auth.ErrClosedToTokens)
 	require.NotErrorIs(t, err, auth.ErrUnauthorized)
 }
 

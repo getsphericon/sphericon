@@ -1,7 +1,6 @@
 package resources
 
 import (
-	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -787,24 +786,9 @@ func ruleConditionIn(o externalapi.OptRuleConditionInput) (*conditiontree.Rule, 
 	return condition.FromOptionalDTO[conditiontree.Rule](o)
 }
 
-// eventPropertiesIn decodes each property keeping numbers as the text that was sent: an amount of
-// an order Event is checked for its decimal places (ADR 0064), which a float64 would blur.
-func eventPropertiesIn(o externalapi.OptNilJsonObject) (map[string]any, error) {
-	props, ok := o.Get()
-	if !ok {
-		return nil, nil
-	}
-	out := make(map[string]any, len(props))
-	for key, raw := range props {
-		dec := json.NewDecoder(bytes.NewReader(raw))
-		dec.UseNumber()
-		var value any
-		if err := dec.Decode(&value); err != nil {
-			return nil, err
-		}
-		out[key] = value
-	}
-	return out, nil
+// eventPropertiesIn is an Event's properties with their numbers as sent (convert.NumberMap).
+func eventPropertiesIn(o externalapi.OptNilJsonObject) map[string]any {
+	return convert.NumberMap(o.Or(nil))
 }
 
 // documentIn is the editor document of a write as the JSON the modules render; nil when the

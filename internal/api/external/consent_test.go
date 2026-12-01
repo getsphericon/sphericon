@@ -161,7 +161,7 @@ func TestExternalSuppressionsCreateNeedsTheSuppressionsWriteScope(t *testing.T) 
 
 	_, err := c.SuppressionsCreate(t.Context(), &externalapi.CreateSuppressionInput{Destination: fixtures.ContactAliceEmail})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	assert.Equal(t, "the API token lacks the scope suppressions:write", refused.Detail.Value)
+	assert.Equal(t, "the API token lacks a scope this operation needs: suppressions:write", refused.Detail.Value)
 	transactional := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Transactional())
 	assert.True(t, transactional.Eligible, "the refused call suppressed nothing")
 }
