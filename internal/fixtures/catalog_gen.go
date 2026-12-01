@@ -2293,6 +2293,10 @@ const (
 	EventWayneComplainedYahooHostedEmail = "cat@hosted-by-yahoo.test"
 	// EventWayneComplainedYahooHostedID is from fixtures/events.
 	EventWayneComplainedYahooHostedID = 60102
+	// EventWayneDeliveredErasedAction is from fixtures/events.
+	EventWayneDeliveredErasedAction = "email.delivered"
+	// EventWayneDeliveredErasedID is from fixtures/events.
+	EventWayneDeliveredErasedID = 60106
 	// EventWayneDeliveredFreshAction is from fixtures/events.
 	EventWayneDeliveredFreshAction = "email.delivered"
 	// EventWayneDeliveredFreshEmail is from fixtures/events.

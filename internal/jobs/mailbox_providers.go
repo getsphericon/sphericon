@@ -68,6 +68,10 @@ func NewSweepRecipientDomainsWorker(providers *mailboxproviders.Module) *SweepRe
 	return &SweepRecipientDomainsWorker{providers: providers}
 }
 
+// recipientDomainsSweepInterval is how often the recipient domains are swept; the sweep also runs
+// at start, so an Instance's first lookups cover the whole retention window at once.
+const recipientDomainsSweepInterval = 24 * time.Hour
+
 // recipientDomainsSweepTimeout bounds one sweep: a read of the delivery Events of the whole
 // retention window.
 const recipientDomainsSweepTimeout = 10 * time.Minute

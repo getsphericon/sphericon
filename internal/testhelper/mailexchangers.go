@@ -18,7 +18,7 @@ import (
 // failure it gave it, and every other domain answers as the fixtures' DNS does (allAccept), so the
 // Contact intake's address check, which reads the same resolver, still accepts their addresses.
 // A test hands it to Setup with WithMailResolver and changes an answer between two lookups with
-// Serve or Fail.
+// Serve, Missing or Fail.
 type MailExchangers struct {
 	mu      sync.Mutex
 	answers map[string]mxAnswer
@@ -42,6 +42,11 @@ func NewMailExchangers(hosts map[string]string) *MailExchangers {
 // Serve makes domain answer with host as its one MX host from now on.
 func (m *MailExchangers) Serve(domain, host string) {
 	m.set(domain, mxAnswer{host: strings.TrimSuffix(host, ".") + "."})
+}
+
+// Missing makes domain answer as a name that does not exist does (NXDOMAIN).
+func (m *MailExchangers) Missing(domain string) {
+	m.set(domain, mxAnswer{err: &net.DNSError{Err: "no such host", Name: domain, IsNotFound: true}})
 }
 
 // Fail makes domain's lookups fail as an unreachable server does (a temporary error, no answer).

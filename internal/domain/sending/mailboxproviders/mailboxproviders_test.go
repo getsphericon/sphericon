@@ -1,6 +1,7 @@
 package mailboxproviders_test
 
 import (
+	"slices"
 	"testing"
 	"time"
 
@@ -67,9 +68,10 @@ func TestADomainNotYetLookedUpIsAtNoProviderUntilTheJobRuns(t *testing.T) {
 
 	assert.Equal(t, []int64{
 		fixtures.EventWayneDeliveredGoogleHostedID, fixtures.EventWayneDeliveredOutlookComID,
-		fixtures.EventWayneComplainedYahooHostedID,
+		fixtures.EventWayneComplainedYahooHostedID, fixtures.EventWayneDeliveredErasedID,
 	}, before)
-	assert.Equal(t, []int64{fixtures.EventWayneDeliveredLapsedID}, after, "only the domain past the retention window is left without a record")
+	assert.Equal(t, []int64{fixtures.EventWayneDeliveredLapsedID, fixtures.EventWayneDeliveredErasedID}, after,
+		"only the domain past the retention window is left without a record, and the Event that names none")
 }
 
 // A domain the job has looked up is not looked up again until its record is older than the
@@ -105,7 +107,7 @@ func TestADomainNoDeliveryNamedWithinTheRetentionWindowIsDeleted(t *testing.T) {
 	lapsed := waynesEvents(t, env, mailboxproviders.NotLookedUp())
 
 	assert.Equal(t, []int64{fixtures.EventWayneDeliveredLapsedID, fixtures.EventWayneDeliveredFreshID, fixtures.EventWayneSentStaleID}, before)
-	assert.Equal(t, []int64{fixtures.EventWayneDeliveredLapsedID}, lapsed)
+	assert.Equal(t, []int64{fixtures.EventWayneDeliveredLapsedID, fixtures.EventWayneDeliveredErasedID}, lapsed)
 }
 
 // A lookup that gets no answer (a server failure, a timeout) records nothing: a domain never looked
@@ -122,7 +124,39 @@ func TestALookupWithoutAnAnswerKeepsWhatWasKnown(t *testing.T) {
 	unanswered := waynesEvents(t, env, mailboxproviders.NotLookedUp())
 	kept := waynesEvents(t, env, mailboxproviders.AtProvider(mailboxproviders.Other))
 	gmail := waynesEvents(t, env, mailboxproviders.AtProvider(mailboxproviders.Gmail))
-	assert.Equal(t, []int64{fixtures.EventWayneDeliveredOutlookComID, fixtures.EventWayneDeliveredLapsedID}, unanswered)
+	assert.Equal(t, []int64{fixtures.EventWayneDeliveredOutlookComID, fixtures.EventWayneDeliveredLapsedID, fixtures.EventWayneDeliveredErasedID}, unanswered)
 	assert.Equal(t, []int64{fixtures.EventWayneDeliveredFreshID, fixtures.EventWayneSentStaleID}, kept)
 	assert.Equal(t, []int64{fixtures.EventWayneDeliveredGoogleHostedID}, gmail)
+}
+
+// A definite "no such domain" is an answer: the domain takes no mail at a provider of the table, so
+// it is other.
+func TestADomainThatDoesNotExistIsOther(t *testing.T) {
+	dns := waynesExchangers()
+	dns.Missing("hosted-by-google.test")
+	env := testhelper.Setup(t, testhelper.WithMailResolver(dns))
+
+	env.LookUpMailboxProviders(t)
+
+	other := waynesEvents(t, env, mailboxproviders.AtProvider(mailboxproviders.Other))
+	assert.Equal(t, []int64{fixtures.EventWayneDeliveredGoogleHostedID, fixtures.EventWayneDeliveredFreshID}, other)
+}
+
+// Each Event is at exactly one provider or at none yet, an Event whose address an Erasure cleared
+// included, so figures split by Mailbox provider sum to the total (ADR 0185).
+func TestEveryEventIsInExactlyOneRow(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithMailResolver(waynesExchangers()))
+	env.LookUpMailboxProviders(t)
+
+	rows := waynesEvents(t, env, mailboxproviders.NotLookedUp())
+	for _, p := range mailboxproviders.Providers() {
+		rows = append(rows, waynesEvents(t, env, mailboxproviders.AtProvider(p))...)
+	}
+	slices.Sort(rows)
+
+	assert.Equal(t, []int64{
+		fixtures.EventWayneDeliveredGoogleHostedID, fixtures.EventWayneDeliveredOutlookComID,
+		fixtures.EventWayneComplainedYahooHostedID, fixtures.EventWayneDeliveredLapsedID,
+		fixtures.EventWayneDeliveredFreshID, fixtures.EventWayneSentStaleID, fixtures.EventWayneDeliveredErasedID,
+	}, rows)
 }

@@ -5954,7 +5954,8 @@
 # Wayne's mail at the recipient domains the Mailbox provider lookup reads (ADR 0185,
 # internal/domain/sending/mailboxproviders): a test's resolver says who hosts each domain. Wayne
 # reads no rate, so these move no other suite's figures. lapsed.test is named only before the Event
-# retention window; fresh.test and stale.test have records (recipient_domains.yml).
+# retention window; fresh.test and stale.test have records (recipient_domains.yml). An Erasure
+# cleared the address of the last one, so it names no domain.
 - id: 60100 # fixture: EventWayneDeliveredGoogleHosted
   email: ann@hosted-by-google.test
   action: email.delivered
@@ -5988,6 +5989,11 @@
 - id: 60105 # fixture: EventWayneSentStale
   email: fay@stale.test
   action: email.sent
+  workspace_id: 9
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 60106 # fixture: EventWayneDeliveredErased
+  action: email.delivered
   workspace_id: 9
   occurred_at: '{{daysAgo 2}}'
   created_at: '{{daysAgo 2}}'

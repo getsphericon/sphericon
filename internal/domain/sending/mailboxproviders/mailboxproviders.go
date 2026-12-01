@@ -47,8 +47,9 @@ const (
 	lookupBatch = 500
 	// lookupConcurrency bounds the MX queries in flight at once.
 	lookupConcurrency = 16
-	// lookupTimeout bounds one domain's MX query.
-	lookupTimeout = 10 * time.Second
+	// lookupTimeout bounds one domain's MX query, so a batch of queries that all time out
+	// (lookupBatch / lookupConcurrency * lookupTimeout) still fits the job's timeout.
+	lookupTimeout = 5 * time.Second
 	// writeBatch bounds the rows one statement inserts or deletes.
 	writeBatch = 1000
 )

@@ -387,7 +387,7 @@ func periodicJobs(extra []*river.PeriodicJob) []*river.PeriodicJob {
 		// Look up the Mailbox providers of the recipient domains due one, and sweep the domains
 		// the delivery Events of the retention window name (ADR 0185).
 		every(recipientDomainsLookupInterval, LookUpRecipientDomainsArgs{}),
-		dailyUTC(2, SweepRecipientDomainsArgs{}),
+		every(recipientDomainsSweepInterval, SweepRecipientDomainsArgs{}),
 		// Delete expired analytical Events (ADR 0019).
 		dailyUTC(3, PruneEventsArgs{}),
 		every(time.Minute, PruneTrackingAttemptsArgs{}),

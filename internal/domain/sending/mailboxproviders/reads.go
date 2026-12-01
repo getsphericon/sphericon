@@ -28,14 +28,16 @@ func AtProvider(p Provider) predicate.Event {
 	})
 }
 
-// NotLookedUp selects the Events with an address whose domain is at no provider yet: it has no
-// record, or the job has not had an answer for it.
+// NotLookedUp selects the Events whose recipient domain is at no provider yet: it has no record,
+// or the job has not had an answer for it, or the Event names no domain (an Erasure cleared its
+// address). With AtProvider of each of Providers it partitions the Events: each Event is selected
+// by exactly one of them, so rows read with them sum to the total.
 func NotLookedUp() predicate.Event {
 	return func(s *sql.Selector) {
 		answered := recordExists(s, func(t *sql.SelectTable) *sql.Predicate {
 			return sql.NotNull(t.C(recipientdomain.FieldProvider))
 		})
-		s.Where(sql.And(sql.NotNull(s.C(event.FieldEmail)), sql.Not(answered)))
+		s.Where(sql.Not(answered))
 	}
 }
 

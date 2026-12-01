@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -28,7 +29,8 @@ func acmeEventsTo(t *testing.T, env *testhelper.TestEnv, address string, where p
 }
 
 // The Ingest hook records a delivery without asking DNS who hosts its domain (ADR 0185): the
-// delivery is at no Mailbox provider until the lookup job has run, and at Google's after.
+// delivery is at no Mailbox provider until the hourly lookup job has run, and at Google's after,
+// with no sweep in between.
 func TestADeliveryToANewDomainIsAtNoProviderUntilTheLookupJobRuns(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return hookClock }),
 		testhelper.WithMailResolver(testhelper.NewMailExchangers(map[string]string{"brand-new.test": "aspmx.l.google.com"})))
@@ -38,7 +40,8 @@ func TestADeliveryToANewDomainIsAtNoProviderUntilTheLookupJobRuns(t *testing.T) 
 	require.Equal(t, http.StatusOK, rec.Code)
 	delivered := acmeEventsTo(t, env, newDomainRecipient, event.Action(systemevent.EmailDelivered))
 	before := acmeEventsTo(t, env, newDomainRecipient, mailboxproviders.NotLookedUp())
-	env.LookUpMailboxProviders(t)
+	env.EnqueueJob(t, jobs.LookUpRecipientDomainsArgs{})
+	env.PerformEnqueuedJobs(t, jobs.LookUpRecipientDomainsArgs{})
 	after := acmeEventsTo(t, env, newDomainRecipient, mailboxproviders.AtProvider(mailboxproviders.Gmail))
 
 	require.NotEmpty(t, delivered)
