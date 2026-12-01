@@ -560,12 +560,7 @@ func buttonsPatch(c Inputs, list []siteapi.TelegramButtonInput) patch.Field[[]te
 func timeIn(v siteapi.Timestamp) time.Time { return time.Time(v) }
 
 func timestampPtrIn(o siteapi.OptNilTimestamp) *time.Time {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	t := time.Time(v)
-	return &t
+	return convert.PtrVia(o, timeIn)
 }
 
 // signupSourcePtrIn is where the User heard about the product, nil when the request does not say.
@@ -965,12 +960,7 @@ func nilObjectPatch(o siteapi.OptNilJsonObject) patch.Field[map[string]any] {
 }
 
 func intPtr[T ~int32](o interface{ Get() (T, bool) }) *int {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	n := int(v)
-	return &n
+	return convert.PtrVia(o, func(v T) int { return int(v) })
 }
 
 // errUnknownProvider: a config whose kind the contract does not know, which the decoder never

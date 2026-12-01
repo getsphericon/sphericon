@@ -168,7 +168,7 @@ func contactImportFactColumn(c Converter, col csvimport.Column, format siteapi.N
 		})}
 	case csvimport.KindTime:
 		return siteapi.ContactImportColumn{OneOf: siteapi.NewContactImportTimeColumnContactImportColumnSum(siteapi.ContactImportTimeColumn{
-			Kind: siteapi.ContactImportTimeColumnKindTime, Of: nilColumn(fact.Of), DateFormat: format,
+			Kind: siteapi.ContactImportTimeColumnKindTime, Of: nilInt32(fact.Of), DateFormat: format,
 		})}
 	case csvimport.KindKey, csvimport.KindAttribute, csvimport.KindCustomField, csvimport.KindNewCustomField,
 		csvimport.KindTags, csvimport.KindIgnore:
@@ -186,15 +186,7 @@ func evidenceText(p csvimport.EvidencePart) siteapi.NilString {
 }
 
 // evidenceColumn is the column of an evidence part, null when its text is given.
-func evidenceColumn(p csvimport.EvidencePart) siteapi.NilInt32 { return nilColumn(p.Column) }
-
-// nilColumn is a column of the file, counted from 0, null for none.
-func nilColumn(at *int) siteapi.NilInt32 {
-	if at == nil {
-		return siteapi.NilInt32{Null: true}
-	}
-	return siteapi.NewNilInt32(count(*at))
-}
+func evidenceColumn(p csvimport.EvidencePart) siteapi.NilInt32 { return nilInt32(p.Column) }
 
 // contactImportFactColumnIn is a refusal, consent, Engagement tracking or time column a request
 // maps.
