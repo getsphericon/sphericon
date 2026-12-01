@@ -16,6 +16,7 @@ import type {
   SiteSecondFactorStatus,
 } from '../../generated/site/types.gen.ts'
 import { Route as securityRoute } from '../../routes/account/security.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -123,6 +124,7 @@ test('enrolls an authenticator app and shows the recovery codes once', async () 
   const { screen } = await renderPage()
 
   await expect.element(screen.getByText('Off', { exact: true })).toBeInTheDocument()
+  await expectAccessible()
   await screen.getByRole('button', { name: 'Set up authenticator app' }).click()
   await screen.getByLabelText(/^Current password/).fill('pw-123456')
   await screen.getByRole('button', { name: 'Continue' }).click()
@@ -131,6 +133,7 @@ test('enrolls an authenticator app and shows the recovery codes once', async () 
     .element(screen.getByRole('img', { name: 'QR code for the authenticator app' }))
     .toBeInTheDocument()
   await expect.element(screen.getByText(enrollment.secret)).toBeInTheDocument()
+  await expectAccessible()
 
   await screen.getByLabelText(/^Code from the app/).fill('123456')
   await screen.getByRole('button', { name: 'Turn on' }).click()
@@ -142,6 +145,7 @@ test('enrolls an authenticator app and shows the recovery codes once', async () 
       await expect.element(screen.getByText(code)).toBeInTheDocument()
     }),
   )
+  await expectAccessible()
   expect(calls).toEqual([
     { op: 'start', body: { currentPassword: 'pw-123456' } },
     {
@@ -247,6 +251,7 @@ test('regenerates the recovery codes with the password', async () => {
   await expect.element(screen.getByText('3 recovery codes left')).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Generate new codes' }).click()
   await screen.getByLabelText(/^Current password/).fill('pw-123456')
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Generate new codes' }).click()
 
   await expect.element(screen.getByText(codes[1])).toBeInTheDocument()
@@ -262,6 +267,7 @@ test('disables the second factor with the password and a code', async () => {
   await screen.getByRole('button', { name: 'Turn off two-factor authentication' }).click()
   await screen.getByLabelText(/^Current password/).fill('pw-123456')
   await screen.getByLabelText(/^Code from the app/).fill('654321')
+  await expectAccessible()
   await screen
     .getByRole('dialog')
     .getByRole('button', { name: 'Turn off two-factor authentication' })

@@ -4,6 +4,7 @@ import { expect, test } from 'vitest'
 import { handleSiteTagsDelete, handleSiteTagsList } from '../../generated/site/msw.gen.ts'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { Route as tagsRoute } from '../../routes/workspaces/$workspaceId/tags/index.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { page, testId } from '../../test/payloads.ts'
 import { requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -23,6 +24,7 @@ test('lists the workspace tags', async () => {
   const { screen } = await renderWithRouter(<TagsListPage />, LIST_ROUTE)
 
   await expect.element(screen.getByText('vip')).toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByText('trial')).toBeInTheDocument()
 })
 
@@ -46,6 +48,8 @@ test('deleting a tag asks for confirmation, deletes it and refreshes the list', 
   await screen.getByRole('button', { name: 'More actions' }).first().click()
   await screen.getByRole('menuitem', { name: 'Delete' }).click()
   expect(deleted).toEqual([])
+  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Delete' }).click()
 
   await expect.poll(() => deleted).toEqual([testId(1)])

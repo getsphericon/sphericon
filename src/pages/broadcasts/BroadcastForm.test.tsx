@@ -12,6 +12,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import type { SegmentCondition, SendCap } from '../../generated/site/types.gen.ts'
 import { Route as broadcastsCreateRoute } from '../../routes/workspaces/$workspaceId/broadcasts/new.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   emailIntegration,
   page,
@@ -102,6 +103,7 @@ test('picking a template copies its subject and document, and saves the document
   await screen.getByRole('combobox', { name: 'Start from template' }).click()
   await screen.getByRole('option', { name: 'Template 1' }).click()
   await expect.element(screen.getByLabelText(/^Subject/)).toHaveValue('Welcome aboard')
+  await expectAccessible()
   await expect.element(screen.getByRole('button', { name: 'Insert variable' })).toBeEnabled()
   await chooseAudience(screen)
   await screen.getByRole('button', { name: 'Save' }).click()

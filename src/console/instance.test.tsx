@@ -12,6 +12,7 @@ import {
 import { StaffInstanceTelemetryLock } from '../generated/staff/types.gen.ts'
 import type { StaffDefaultSendCapInput, StaffInstanceState } from '../generated/staff/types.gen.ts'
 import { Route as consoleInstanceRoute } from '../routes/console/_authed/instance.tsx'
+import { expectAccessible } from '../test/expectAccessible.ts'
 import { testId } from '../test/payloads.ts'
 import { recording, requestTarget } from '../test/recording.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
@@ -48,6 +49,7 @@ test('a Staff member switches the report off', async () => {
   const { screen } = await renderWithRouter(<ConsoleInstancePage />, PAGE)
   const toggle = screen.getByRole('switch', { name: SWITCH })
   await expect.element(toggle).toBeChecked()
+  await expectAccessible()
 
   await toggle.click()
 
@@ -152,6 +154,7 @@ test('warns while no default Send cap is set, and a Staff member sets one', asyn
   await screen.getByRole('button', { name: 'Set default' }).click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByRole('textbox', { name: /Messages per 24 hours/ }).fill('5000')
+  await expectAccessible()
   await dialog.getByRole('button', { name: 'Save' }).click()
 
   await expect.poll(() => set).toEqual([{ perDay: 5000 }])
@@ -197,6 +200,7 @@ test('shows the default Send cap and removes it only after the confirm button', 
   await expect
     .element(screen.getByRole('dialog').getByText('Remove the default Send cap?'))
     .toBeInTheDocument()
+  await expectAccessible()
   expect(clearRequests).toEqual([])
 
   await screen.getByRole('dialog').getByRole('button', { name: 'Remove default' }).click()

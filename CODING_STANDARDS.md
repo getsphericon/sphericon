@@ -298,6 +298,18 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   (`internal/contractcopy`, `CheckImages`): every field the site, staff or staffee contract marks
   `x-untrusted` that is an `ImageUrl` or named as an image is in the rule's names, or in its
   `metadata.memberWritten` when only a Member writes it (a Telegram image, the Brand kit's logo).
+- **Rule 17, `page-test-checks-accessibility` (ast-grep).** A frontend test file that mounts a route
+  (`routeMount`, or `renderEditor` for the automation editor) or finds a dialog by its role, and never
+  calls `expectAccessible()` (`src/test/expectAccessible.ts`), is a finding. The helper runs axe-core
+  over the document against WCAG 2.x A and AA in the light scheme, then its color rules again in the
+  dark one, and fails the test with each violation's scheme, rule, impact and element. A violation is fixed in the component through Mantine props, markup or the theme's
+  colors; a rule the check leaves out is listed in the helper with its reason, and a test has no
+  opt-out of its own.
+- **Rule 17, `code-block-is-focusable` (ast-grep) and the `DataTable` import (oxlint).** A region
+  that scrolls takes keyboard focus once, in its component: a block of code is `CodeBlock` and a
+  table is `DataTable`, both in `src/components`. A bare Mantine `Code block` is an ast-grep finding,
+  and importing `DataTable` from `mantine-datatable` anywhere but its wrapper is refused by oxlint's
+  `no-restricted-imports`. Mantine's own `Table.ScrollContainer` takes the focus from the theme.
 - **Adding an analyzer.** (1) Create `tools/analyzers/<name>/` with `Analyzer` (see `noprint`) and report
   through `rule.Message`. (2) Write `<name>_test.go` with `analysistest.Run` and a test data package per
   case under `testdata/src/` (a `bad` package whose violating lines carry `// want` with the message
@@ -399,6 +411,9 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   request, sharded over three runners, with the coverage floor (`test:frontend:shard`, then
   `test:frontend:merge`). `mise run test:frontend` runs both locally, and
   `mise run test:frontend:logic` only the Node ones, in about a second.
+- **A page or modal test checks accessibility (rule 17).** The test of each page and each modal calls
+  `expectAccessible()` once the page or the dialog shows its data; the check and its rule are under
+  "Project checks".
 - **A setting shows its value; its form opens on demand.** A value people set once and rarely
   change (a retention window, a cap, a default) shows on the page as text with a Change action that
   opens its form in a `Modal` (`src/console/SendCapCard.tsx`, the Audit log retention), never as an

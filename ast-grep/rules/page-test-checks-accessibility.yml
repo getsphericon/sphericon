@@ -1,0 +1,38 @@
+id: page-test-checks-accessibility
+language: Tsx
+severity: error
+message: 'rule 17: a test file mounts a page or opens a dialog and never checks it with axe-core; fix: call `await expectAccessible()` (src/test/expectAccessible.ts) in the test of each page and each dialog, once it shows its data'
+note: >-
+  A page test mounts a route through `routeMount`, or through `renderEditor`
+  (src/test/automationEditor.tsx), which mounts the automation editor's route; a modal test finds
+  the dialog by its role.
+  Each such file runs axe-core over what it rendered at least once, in a test where the page or the
+  dialog has its data; the rules left out for every test are listed in the helper, with their
+  reasons, and a test has no opt-out of its own.
+rule:
+  any:
+    - pattern: routeMount($$$ARGS)
+    - pattern: renderEditor($$$ARGS)
+    - kind: call_expression
+      all:
+        - has:
+            field: function
+            kind: member_expression
+            has:
+              field: property
+              regex: ^getByRole$
+        - has:
+            field: arguments
+            has:
+              nthChild: 1
+              kind: string
+              regex: ^['"]dialog['"]$
+  inside:
+    kind: program
+    stopBy: end
+    not:
+      has:
+        stopBy: end
+        pattern: expectAccessible()
+files:
+  - src/**/*.test.tsx

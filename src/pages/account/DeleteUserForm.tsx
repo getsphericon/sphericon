@@ -21,15 +21,17 @@ import { getSoleOwnedWorkspaces } from '../../utils/apiErrors.ts'
 // Owner of (ADR 0050): the acceptance screen offers to delete each.
 type OnSoleOwned = (workspaces: SoleOwnedWorkspace[]) => void
 
-// soleOwnedHandler hands the Workspaces a refused deletion names to onSoleOwned and lets the
-// refusal toast as any other.
+// soleOwnedHandler hands the Workspaces a refused deletion names to onSoleOwned, which shows the
+// refusal on the page with each Workspace to delete, so it does not toast as well. Without
+// onSoleOwned the refusal toasts as any other.
 function soleOwnedHandler(onSoleOwned?: OnSoleOwned) {
   return (error: unknown) => {
     const workspaces = getSoleOwnedWorkspaces(error)
-    if (workspaces) {
-      onSoleOwned?.(workspaces)
+    if (workspaces === undefined || onSoleOwned === undefined) {
+      return false
     }
-    return false
+    onSoleOwned(workspaces)
+    return true
   }
 }
 
@@ -151,7 +153,7 @@ function DeleteUserLinkForm({
   onCancel,
   onSent,
 }: {
-  onSoleOwned: OnSoleOwned
+  onSoleOwned: OnSoleOwned | undefined
   onCancel: () => void
   onSent: () => void
 }) {
@@ -199,7 +201,8 @@ function DeleteUserLinkForm({
 // waiting for erasure that the User solely owns is named, since it can no longer be restored
 // afterwards. A User with no password asks there for a one-time link to their Verified email
 // instead of typing a password; the link lands on the confirm page. onSoleOwned gets the
-// Workspaces a refused deletion names, and the modal closes so the page can offer them.
+// Workspaces a refused deletion names, and the modal closes so the page can offer them; without
+// it the refusal toasts as any other and the modal stays open.
 export function DeleteUserSection({ onSoleOwned }: { onSoleOwned?: OnSoleOwned }) {
   const { t } = useTranslation()
   const statusQuery = useQuery(siteSecondFactorGetStatusOptions())
@@ -207,10 +210,12 @@ export function DeleteUserSection({ onSoleOwned }: { onSoleOwned?: OnSoleOwned }
   const { open, modal } = useActionModal(
     t(($) => $.profile.deleteUserTitle),
     (close) => {
-      const closeOnSoleOwned = (workspaces: SoleOwnedWorkspace[]) => {
-        close()
-        onSoleOwned?.(workspaces)
-      }
+      const closeOnSoleOwned =
+        onSoleOwned &&
+        ((workspaces: SoleOwnedWorkspace[]) => {
+          close()
+          onSoleOwned(workspaces)
+        })
       return passwordSet ? (
         <DeleteUserForm onSoleOwned={closeOnSoleOwned} onCancel={close} />
       ) : (

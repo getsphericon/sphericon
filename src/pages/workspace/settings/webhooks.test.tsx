@@ -6,6 +6,7 @@ import {
 } from '../../../generated/site/msw.gen.ts'
 import type { SiteWorkspaceResource } from '../../../generated/site/types.gen.ts'
 import { Route as webhooksRoute } from '../../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
+import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { page, workspace as workspacePayload } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
@@ -31,6 +32,7 @@ test('shows the webhooks of the workspace', async () => {
   )
 
   await expect.element(screen.getByRole('button', { name: 'Add endpoint' })).toBeInTheDocument()
+  await expectAccessible()
 })
 
 test('does not offer the webhooks, whose secrets are read with webhooks:manage, to anyone without it', async () => {

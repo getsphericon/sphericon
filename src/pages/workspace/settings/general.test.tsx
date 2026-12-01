@@ -21,6 +21,7 @@ import type {
   SiteWorkspaceResource,
 } from '../../../generated/site/types.gen.ts'
 import { Route as generalRoute } from '../../../routes/workspaces/$workspaceId/settings/index.tsx'
+import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
 import { readAgain } from '../../../test/queryClients.ts'
@@ -136,6 +137,7 @@ test('renames the workspace', async () => {
 
   const nameInput = screen.getByLabelText(/^Workspace name/)
   await expect.element(nameInput).toHaveValue('Acme')
+  await expectAccessible()
   await nameInput.fill('Acme Inc')
   // The General section's Save comes first; the Brand kit has its own.
   await screen.getByRole('button', { name: 'Save' }).first().click()
@@ -241,6 +243,7 @@ test('workspace:delete deletes the workspace only after typing its name', async 
   await screen.getByRole('button', { name: 'Delete workspace' }).click()
   const confirm = screen.getByRole('dialog').getByRole('button', { name: 'Delete workspace' })
   await expect.element(confirm).toBeDisabled()
+  await expectAccessible()
 
   await screen.getByLabelText(/^Type Acme to confirm/).fill('Acme')
   await confirm.click()
@@ -288,6 +291,8 @@ test('leaves the workspace after confirmation', async () => {
   const { screen, router } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
 
   await screen.getByRole('button', { name: 'Leave workspace' }).click()
+  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Leave' }).click()
 
   await expect.poll(() => left).toBe(true)

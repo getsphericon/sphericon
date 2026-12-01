@@ -51,7 +51,13 @@ export function DashboardShell({
       <AppShell.Header>
         <Group h="100%" px={{ base: 'xs', sm: 'md' }} justify="space-between" wrap="nowrap">
           <Group gap="sm" wrap="nowrap">
-            <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" />
+            <Burger
+              opened={opened}
+              onClick={toggle}
+              hiddenFrom="sm"
+              size="sm"
+              aria-label={t(($) => $.accessibility.toggleNavigation)}
+            />
             <Title order={3}>{t(($) => $.app.name)}</Title>
             <Button
               component="a"

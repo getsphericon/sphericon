@@ -7,6 +7,7 @@ import {
   handleSiteSegmentsUnarchive,
 } from '../../generated/site/msw.gen.ts'
 import { Route as segmentsRoute } from '../../routes/workspaces/$workspaceId/segments/index.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { EMPTY_CONDITION, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { requestTarget } from '../../test/recording.ts'
@@ -45,6 +46,7 @@ test('lists the workspace segments', async () => {
   const { screen } = await renderWithRouter(<SegmentsListPage />, LIST_ROUTE)
 
   await expect.element(screen.getByRole('heading', { level: 1, name: 'Segments' })).toBeVisible()
+  await expectAccessible()
 
   await expect.element(screen.getByText('VIP customers')).toBeInTheDocument()
   await expect.element(screen.getByText('Trial users')).toBeInTheDocument()

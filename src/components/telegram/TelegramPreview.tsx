@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import type { TelegramContentValue } from '../../utils/telegramContent.ts'
 import { completeButtons, resolveTags } from '../../utils/telegramContent.ts'
+import { CodeBlock } from '../CodeBlock.tsx'
 
 function span(key: string, children: ReactNode[], props: Record<string, unknown>) {
   return (
@@ -36,11 +37,7 @@ function element(tag: string, key: string, children: ReactNode[]): ReactNode {
     case 'code':
       return <Code key={key}>{children}</Code>
     case 'pre':
-      return (
-        <Code key={key} block>
-          {children}
-        </Code>
-      )
+      return <CodeBlock key={key}>{children}</CodeBlock>
     case 'blockquote':
       return <Blockquote key={key}>{children}</Blockquote>
     case 'tg-spoiler':
@@ -99,7 +96,7 @@ export function TelegramPreview({ content }: { content: TelegramContentValue }) 
       maw={360}
       aria-label={t(($) => $.telegramEditor.previewTitle)}
     >
-      <Paper withBorder radius="md" p="sm" bg="blue.0">
+      <Paper withBorder radius="md" p="sm" bg="var(--mantine-color-blue-light)">
         {content.imageUrl.trim() === '' ? null : (
           <Image src={content.imageUrl} alt="" radius="sm" mb="xs" />
         )}

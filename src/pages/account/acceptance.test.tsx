@@ -15,6 +15,7 @@ import type { SiteUserResource } from '../../generated/site/types.gen.ts'
 import { Route as acceptanceRoute } from '../../routes/acceptance.tsx'
 import { Route as indexRoute } from '../../routes/index.tsx'
 import { Route as loginRoute } from '../../routes/login.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
@@ -79,6 +80,7 @@ test('the screen shows the new text and accepting sends the versions shown', asy
   await expect
     .element(screen.getByRole('heading', { name: 'Terms of service' }))
     .toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByRole('heading', { name: 'What changed' })).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Accept and continue' }).click()
 
@@ -134,6 +136,7 @@ test('a gated user deletes their account from the screen', async () => {
   await screen.getByRole('button', { name: 'Delete my user' }).click()
   await screen.getByLabelText(/^Type your email/).fill('info@getsphericon.com')
   await screen.getByLabelText(/^Password to confirm/).fill('secret-pass')
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Delete my user' }).click()
 
   await expect
@@ -174,8 +177,14 @@ test('a gated sole owner deletes the workspace the refused deletion names, then 
   }
 
   await deleteAccount()
+  // The page shows the refusal with the Workspaces to delete, and no toast repeats it.
+  await expect
+    .element(screen.getByText(/^You are the only owner of these workspaces/))
+    .toBeVisible()
+  await expect.element(screen.getByText('Could not delete your user')).not.toBeInTheDocument()
   await screen.getByRole('button', { name: 'Delete Pied Piper' }).click()
   await screen.getByLabelText(/^Type Pied Piper to confirm/).fill('Pied Piper')
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Delete workspace' }).click()
 
   await expect.poll(() => workspaceBodies).toEqual([{ name: 'Pied Piper' }])

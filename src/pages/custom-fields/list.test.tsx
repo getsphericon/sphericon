@@ -8,6 +8,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import type { SiteWorkspaceResource } from '../../generated/site/types.gen.ts'
 import { Route as customFieldsRoute } from '../../routes/workspaces/$workspaceId/custom-fields/index.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   NO_CONDITION_TESTS,
   page,
@@ -49,6 +50,7 @@ test('lists the custom fields with their key and type', async () => {
   const { screen } = await renderWithRouter(<CustomFieldsListPage />, LIST_ROUTE)
 
   await expect.element(screen.getByText('Plan', { exact: true })).toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByText('plan', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Text', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Seats', { exact: true })).toBeInTheDocument()
@@ -102,6 +104,7 @@ test('changes a field name and type when the member may manage custom fields', a
   await screen.getByRole('menuitem', { name: 'Edit' }).click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Name/).fill('Renewal')
+  await expectAccessible()
   await dialog.getByRole('combobox', { name: 'Type' }).click()
   await screen.getByRole('option', { name: 'Date and time' }).click()
   await dialog.getByRole('button', { name: 'Save' }).click()
@@ -131,6 +134,7 @@ test('a rename on a field changed since the modal opened is refused and said so'
   await expect
     .element(dialog.getByRole('button', { name: 'Load the saved version' }))
     .toBeInTheDocument()
+  await expectAccessible()
   await expect.element(dialog.getByLabelText(/^Name/)).toHaveValue('Renewal')
 })
 

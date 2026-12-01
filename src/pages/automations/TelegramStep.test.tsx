@@ -9,6 +9,7 @@ import {
   renderEditor,
   save,
 } from '../../test/automationEditor.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { emailIntegration, stepId, testId } from '../../test/payloads.ts'
 
 const STEP: AutomationStep = {
@@ -57,6 +58,7 @@ test('a Telegram step round-trips: its bot and text load, an edit saves them bac
   const text = screen.getByRole('textbox', { name: 'Message' })
   await expect.element(text).toHaveValue('Hi <b>there</b>')
   await expect.element(screen.getByText('15 / 4,096')).toBeVisible()
+  await expectAccessible()
   await text.fill('Welcome')
   await expect.element(screen.getByText('7 / 4,096')).toBeVisible()
   await save(screen)

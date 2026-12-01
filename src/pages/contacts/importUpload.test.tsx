@@ -5,6 +5,7 @@ import { userEvent } from 'vitest/browser'
 import { handleSiteContactImportsUpload } from '../../generated/site/msw.gen.ts'
 import { Route as importRoute } from '../../routes/workspaces/$workspaceId/contacts/import.tsx'
 import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/$importId.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { contactImport, testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -53,6 +54,7 @@ test('uploads nothing without a file, and says why a file is refused', async () 
   )
 
   await expect.element(screen.getByRole('button', { name: 'Upload' })).toBeDisabled()
+  await expectAccessible()
   const input = screen.container.querySelector('input[type="file"]')
   await userEvent.upload(
     input ?? document.body,

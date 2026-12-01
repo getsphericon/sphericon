@@ -6,6 +6,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import { Route } from '../../routes/workspaces/$workspaceId/settings/channels/index.tsx'
 import { Route as smsRoute } from '../../routes/workspaces/$workspaceId/settings/channels/sms.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { emailIntegration, testId, workspace } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
@@ -38,6 +39,7 @@ test('shows every channel before setup and distinguishes disabled providers', as
       await expect.element(link).toHaveStyle({ cursor: 'pointer' })
     }),
   )
+  await expectAccessible()
   await Promise.all(
     ['Web Push', 'WhatsApp', 'Mobile Push'].map(async (name) => {
       const row = screen.getByRole('row', { name: name + ' In development' })
@@ -70,5 +72,6 @@ test('SMS setup offers the SMS provider', async () => {
   await screen.getByRole('button', { name: 'Add integration' }).click()
   const dialog = screen.getByRole('dialog')
   await expect.element(dialog.getByRole('button', { name: /Twilio/ })).toBeVisible()
+  await expectAccessible()
   await expect.element(dialog.getByRole('button', { name: 'SMTP' })).not.toBeInTheDocument()
 })

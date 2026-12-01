@@ -18,6 +18,7 @@ import type {
   AutomationResults,
 } from '../../generated/site/types.gen.ts'
 import { Route as automationsDetailRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/index.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   openFigure,
   connectionAuthor,
@@ -114,6 +115,7 @@ test('shows the automation and the contacts enrolled in it', async () => {
   const { screen } = await renderWithRouter(<AutomationDetailPage />, MOUNT)
 
   await expect.element(screen.getByText('Welcome series')).toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByText('Events retained indefinitely.')).toBeVisible()
   await expect.element(screen.getByText(testId(42))).toBeInTheDocument()
   await expect.element(screen.getByRole('cell', { name: 'Completed' })).toBeInTheDocument()
@@ -303,6 +305,7 @@ test('Publish confirms with the draft review and publishes only once confirmed',
   const dialog = screen.getByRole('dialog', { name: PUBLISH_DIALOG })
   const authors = dialog.getByRole('list', { name: 'Authors' })
   await expect.element(authors.getByText('Connection acting for Lena Park')).toBeVisible()
+  await expectAccessible()
   await expect.element(authors.getByText('agent.example', { exact: true })).toBeVisible()
   await expect.element(authors.getByText('Ada Lovelace in the app')).toBeVisible()
   const hosts = dialog.getByRole('list', { name: 'Hosts' }).getByRole('listitem')

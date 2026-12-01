@@ -28,7 +28,10 @@ export default interface Resources {
       "title": "Before you go on"
     },
     "accessibility": {
-      "skipToMain": "Skip to main content"
+      "eyeDropper": "Pick a color from the screen",
+      "skipToMain": "Skip to main content",
+      "toggleNavigation": "Toggle navigation",
+      "workspace": "Workspace"
     },
     "account": {
       "backToDashboard": "Dashboard",
@@ -40,6 +43,8 @@ export default interface Resources {
       "archive": "Archive",
       "back": "Back",
       "cancel": "Cancel",
+      "clear": "Clear",
+      "close": "Close",
       "continue": "Continue",
       "delete": "Delete",
       "edit": "Edit",
@@ -742,6 +747,7 @@ export default interface Resources {
       "openedLabel": "Opened",
       "progress": {
         "almostDone": "almost done",
+        "label": "Sending progress",
         "limitedByProviderLimit": "Paced by the Provider limit of its Integration",
         "limitedBySendCap": "Slowed by the Send cap set by the platform: the rest goes out as the 24-hour window frees up",
         "remainingDays": "about {{count, number}} day remaining" | "about {{count, number}} days remaining",
@@ -1459,6 +1465,7 @@ export default interface Resources {
       "previewTitle": "Preview",
       "previewTotals": "{{rows}} rows, {{withoutKey}} without an email, phone or subject ID, {{malformed}} with another number of cells, {{tags}} distinct tags, {{newFields}} new custom fields.",
       "progress": "{{processed}} of {{rows}} rows read",
+      "progressLabel": "Import progress",
       "reportError": "Could not download the report",
       "reportHint": "{{count, number}} row was refused or written without some of its values." | "{{count, number}} rows were refused or written without some of their values.",
       "row": "Row",
@@ -2508,6 +2515,7 @@ export default interface Resources {
       },
       "copied": "Copied",
       "copy": "Copy",
+      "copyValue": "Copy {{value}}",
       "danger": {
         "confirmButton": "Delete workspace",
         "confirmLabel": "Type {{name}} to confirm",

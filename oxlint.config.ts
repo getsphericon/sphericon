@@ -128,6 +128,12 @@ export default defineConfig({
               "Toasts live in the NotificationsProvider's own store: call `useNotify()` (src/hooks/useNotify.ts).",
           },
           {
+            name: 'mantine-datatable',
+            importNames: ['DataTable'],
+            message:
+              'A table is `DataTable` (src/components/DataTable.tsx): its scroll area takes keyboard focus.',
+          },
+          {
             name: '@mantine/core',
             importNames: ['PasswordInput'],
             message:
@@ -163,9 +169,9 @@ export default defineConfig({
       files: ['src/**'],
       rules: { 'react/jsx-no-literals': ['error', { allowedStrings: [':', '(', ')'] }] },
     },
-    // The one file that wraps Mantine's PasswordInput.
+    // The files that wrap a restricted import: Mantine's PasswordInput and mantine-datatable's table.
     {
-      files: ['src/components/PasswordField.tsx'],
+      files: ['src/components/PasswordField.tsx', 'src/components/DataTable.tsx'],
       rules: { 'eslint/no-restricted-imports': 'off' },
     },
   ],

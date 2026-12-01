@@ -1,8 +1,9 @@
-import { Alert, Button, Code, Group, Modal, Stack, Text } from '@mantine/core'
+import { Alert, Button, Group, Modal, Stack, Text } from '@mantine/core'
 import { modals } from '@mantine/modals'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { CodeBlock } from '../../components/CodeBlock.tsx'
 import { CopyTextButton } from '../../components/CopyTextButton.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
@@ -119,7 +120,7 @@ function InboundHook({
         <Text size="sm" fw={500}>
           {t(($) => $.settings.integrations.inbound.hookUrl)}
         </Text>
-        <Code block>{stored.hookUrl}</Code>
+        <CodeBlock>{stored.hookUrl}</CodeBlock>
         <Group>
           <CopyTextButton value={stored.hookUrl} size="compact-sm" />
           <Button

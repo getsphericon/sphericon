@@ -7,6 +7,7 @@ import {
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
 import { Route as auditLogRoute } from '../../../routes/workspaces/$workspaceId/settings/audit-log.tsx'
+import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { testId, workspace as workspacePayload } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
@@ -53,6 +54,7 @@ test('a member who reads the log sees it with its export', async () => {
   const { screen } = await renderWithRouter(<AuditLogPage />, AUDIT_LOG_ROUTE)
 
   await expect.element(screen.getByText('John')).toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByRole('button', { name: 'Export CSV' })).toBeInTheDocument()
 })
 

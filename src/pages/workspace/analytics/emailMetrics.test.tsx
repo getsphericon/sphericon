@@ -7,6 +7,7 @@ import type {
   SiteAnalyticsPeriod,
 } from '../../../generated/site/types.gen.ts'
 import { Route as emailMetricsRoute } from '../../../routes/workspaces/$workspaceId/analytics/email-metrics.tsx'
+import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { openFigure } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../../test/routeMount.ts'
@@ -55,6 +56,7 @@ test('shows the number of machine-opened messages beside human opens', async () 
   worker.use(handleSiteAnalyticsOverview({ body: overview }))
   const { screen } = await renderWithRouter(<EmailMetricsPage />, mount)
   await expect.element(screen.getByText('Machine opens', { exact: true })).toBeVisible()
+  await expectAccessible()
   await expect.element(screen.getByText('13', { exact: true })).toBeVisible()
 })
 

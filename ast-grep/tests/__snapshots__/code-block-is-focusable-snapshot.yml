@@ -1,0 +1,56 @@
+id: code-block-is-focusable
+snapshots:
+  "<Code block />\n":
+    labels:
+      - source: block
+        style: primary
+        start: 6
+        end: 11
+      - source: Code
+        style: secondary
+        start: 1
+        end: 5
+      - source: <Code block />
+        style: secondary
+        start: 0
+        end: 14
+      - source: block
+        style: secondary
+        start: 6
+        end: 11
+  "<Code block>{snippet}</Code>\n":
+    labels:
+      - source: block
+        style: primary
+        start: 6
+        end: 11
+      - source: Code
+        style: secondary
+        start: 1
+        end: 5
+      - source: <Code block>
+        style: secondary
+        start: 0
+        end: 12
+      - source: block
+        style: secondary
+        start: 6
+        end: 11
+  "<Code c=\"red\" block tabIndex={0}>\n  {detail}\n</Code>\n":
+    labels:
+      - source: block
+        style: primary
+        start: 14
+        end: 19
+      - source: Code
+        style: secondary
+        start: 1
+        end: 5
+      - source: <Code c="red" block tabIndex={0}>
+        style: secondary
+        start: 0
+        end: 33
+      - source: block
+        style: secondary
+        start: 14
+        end: 19

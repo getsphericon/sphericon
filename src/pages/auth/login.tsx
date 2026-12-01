@@ -241,7 +241,8 @@ export function LoginPage() {
           />
 
           <Group justify="space-between" align="center">
-            <Stack gap={2}>
+            {/* Apart enough that each link keeps the 24px target WCAG 2.2 asks of it. */}
+            <Stack gap="xs">
               <AnchorLink to={signUpRoute.to} size="sm">
                 {t(($) => $.login.signUpLink)}
               </AnchorLink>

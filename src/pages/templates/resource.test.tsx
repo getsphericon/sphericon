@@ -14,6 +14,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import { Route as templatesEditRoute } from '../../routes/workspaces/$workspaceId/templates/$templateId/edit.tsx'
 import { Route as templatesCreateRoute } from '../../routes/workspaces/$workspaceId/templates/new.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { page, testId } from '../../test/payloads.ts'
 import { recording, requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -68,6 +69,7 @@ test('creating a template sends the filled keys, refreshes the list and opens th
 
   await expect.poll(() => bodies).toEqual([{ name: 'Welcome', subject: 'Hi' }])
   await expect.element(screen.getByText('Template created')).toBeInTheDocument()
+  await expectAccessible()
   await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
   await expect
     .poll(() => router.state.location.pathname)

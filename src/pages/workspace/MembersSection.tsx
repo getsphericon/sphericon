@@ -1,9 +1,9 @@
 import { EmptyState, Group, Menu, Select, Stack } from '@mantine/core'
 import { IconShieldOff, IconUserMinus } from '@tabler/icons-react'
 import { useSuspenseQueries } from '@tanstack/react-query'
-import { DataTable } from 'mantine-datatable'
 import { useTranslation } from 'react-i18next'
 
+import { DataTable } from '../../components/DataTable.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
@@ -137,6 +137,7 @@ function MembersTable({
               <Select
                 size="xs"
                 w={130}
+                aria-label={t(($) => $.settings.members.roleLabel)}
                 allowDeselect={false}
                 data={MEMBER_ROLES}
                 value={changing ? roleChange.role : record.role}

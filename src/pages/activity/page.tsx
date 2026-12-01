@@ -1,12 +1,12 @@
 import { Button, EmptyState, Badge, Group, Stack, Switch, Tooltip } from '@mantine/core'
 import { IconUser } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
-import { DataTable } from 'mantine-datatable'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
 import { CenteredEmptyState } from '../../components/CenteredEmptyState.tsx'
+import { DataTable } from '../../components/DataTable.tsx'
 import { EventActionOption } from '../../components/EventActionName.tsx'
 import { DetailedEventRowDetails } from '../../components/EventRowDetails.tsx'
 import { EventSummary } from '../../components/EventSummary.tsx'

@@ -14,6 +14,7 @@ import type {
   SiteContactImportPreview,
 } from '../../generated/site/types.gen.ts'
 import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/$importId.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { contactImport, page, testId, workspace } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -102,6 +103,7 @@ test('a date column without a format is pointed out under it before anything is 
   const { screen } = await renderMapping(sent)
 
   await expect.element(screen.getByRole('button', { name: 'Run import' })).toBeDisabled()
+  await expectAccessible()
   await screen.getByRole('button', { name: 'Save and preview' }).click()
 
   await expect.element(screen.getByText('Choose the date format.')).toBeVisible()

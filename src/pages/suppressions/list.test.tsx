@@ -9,6 +9,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import type { SiteSuppressionResource } from '../../generated/site/types.gen.ts'
 import { Route as suppressionsRoute } from '../../routes/workspaces/$workspaceId/suppressions/index.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId, TIMESTAMPS, workspace as workspacePayload } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
@@ -66,6 +67,7 @@ test('lists suppressed addresses with their reason', async () => {
   await expect
     .element(screen.getByRole('link', { name: 'bounced@example.com' }))
     .toHaveAttribute('href', `/workspaces/TestWs01/contacts/${testId(7)}`)
+  await expectAccessible()
   expect(screen.getByRole('link', { name: 'manual@example.com' }).query()).toBeNull()
   await expect.element(screen.getByText('Bounced', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Complaint', { exact: true })).toBeInTheDocument()
@@ -106,6 +108,7 @@ test('adds a suppression', async () => {
   await screen.getByRole('button', { name: 'Add suppression' }).first().click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Email address/).fill('blocked@example.com')
+  await expectAccessible()
   await dialog.getByRole('button', { name: 'Suppress' }).click()
 
   await expect
@@ -129,6 +132,7 @@ test('adds a Telegram suppression by the user id', async () => {
   await screen.getByRole('button', { name: 'Add suppression' }).first().click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText('Channel').selectOptions('telegram')
+  await expectAccessible()
   await dialog.getByLabelText(/^Telegram user id/).fill('123456789')
   await dialog.getByRole('button', { name: 'Suppress' }).click()
 
@@ -170,6 +174,8 @@ test('lifts a suppression after confirmation', async () => {
 
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Lift' }).click()
+  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Lift' }).click()
 
   await expect.poll(() => deleted).toBe(true)

@@ -5,6 +5,7 @@ import { handleStaffWorkspacesList } from '../generated/staffee/msw.gen.ts'
 import type { StaffWorkspaceResource } from '../generated/staffee/types.gen.ts'
 import { Route as consoleWorkspaceRoute } from '../routes/console/_authed/_enterprise/workspaces.$workspaceId.tsx'
 import { Route as consoleWorkspacesRoute } from '../routes/console/_authed/_enterprise/workspaces.index.tsx'
+import { expectAccessible } from '../test/expectAccessible.ts'
 import { problem } from '../test/problem.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount } from '../test/routeMount.ts'
@@ -55,6 +56,7 @@ test('lists workspaces with their suspension state', async () => {
   const { screen } = await renderWithRouter(<ConsoleWorkspacesPage />, HOME)
 
   await expect.element(screen.getByText('AcmeWs01', { exact: true })).toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByText('HooliWs5', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Suspended', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Active', { exact: true })).toBeInTheDocument()

@@ -10,6 +10,7 @@ import {
   save,
 } from '../../test/automationEditor.tsx'
 import type { EditorScreen } from '../../test/automationEditor.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { emailIntegration, stepId, testId } from '../../test/payloads.ts'
 
 const FIRST: EmailStep = { id: stepId(11), type: 'email', subject: 'Hi', body: '<p>Hi</p>' }
@@ -41,6 +42,7 @@ test('each email step picks its own Integration among the email ones, and saves 
 
   const picker = await integrationPickerOf(screen, 0)
   await expect.element(picker).toHaveValue('Workspace default')
+  await expectAccessible()
   await picker.click()
   await expect.element(screen.getByRole('option', { name: 'Text relay' })).not.toBeInTheDocument()
   await screen.getByRole('option', { name: 'Mailgun relay' }).click()

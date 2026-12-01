@@ -2,6 +2,7 @@ import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import { handleSiteAuthForgotPassword } from '../../generated/site/msw.gen.ts'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
@@ -13,6 +14,7 @@ test('shows the confirmation state after submitting', async () => {
   const { screen } = await renderWithRouter(<ForgotPasswordPage />)
 
   await screen.getByLabelText(/^Email/).fill('user@example.com')
+  await expectAccessible()
   await screen.getByRole('button', { name: 'Send reset link' }).click()
 
   await expect.element(screen.getByText('Check your email')).toBeInTheDocument()

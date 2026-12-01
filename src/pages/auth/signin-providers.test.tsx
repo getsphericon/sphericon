@@ -6,6 +6,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import { Route as loginRoute } from '../../routes/login.tsx'
 import { Route as secondFactorRoute } from '../../routes/login_/second-factor.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
@@ -34,6 +35,7 @@ test('every enabled provider gets its own button, in the order the server lists 
   await expect
     .element(screen.getByRole('link', { name: 'Continue with GitHub' }))
     .toHaveAttribute('href', '/site/auth/signin/github/start')
+  await expectAccessible()
   await expect.element(screen.getByRole('link', { name: 'Continue with Google' })).toBeVisible()
 })
 

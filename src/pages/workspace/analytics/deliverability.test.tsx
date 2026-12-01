@@ -2,6 +2,7 @@ import { expect, test } from 'vitest'
 
 import { handleSiteAnalyticsDeliverability } from '../../../generated/site/msw.gen.ts'
 import { Route as deliverabilityRoute } from '../../../routes/workspaces/$workspaceId/analytics/deliverability.tsx'
+import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { testId } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../../test/routeMount.ts'
@@ -40,6 +41,7 @@ test('lists each domain with its counts and its rates, an undefined one as a das
   const mail = screen.getByRole('row', { name: /mail\.acme\.com/ })
   // domain, sent, delivered, hard bounces, complaints, Complaint rate, Bounce rate
   await expect.element(mail).toHaveTextContent('mail.acme.com105010002030.3%1.9%')
+  await expectAccessible()
   const news = screen.getByRole('row', { name: /news\.acme\.com/ })
   await expect.element(news).toHaveTextContent('news.acme.com1010–100%')
 })

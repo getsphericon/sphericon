@@ -4,6 +4,7 @@ import { expect, test } from 'vitest'
 import { handleSiteSignupSurveySubmit } from '../../generated/site/msw.gen.ts'
 import { Route as indexRoute } from '../../routes/index.tsx'
 import { Route } from '../../routes/signup-survey.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
@@ -43,6 +44,7 @@ test('a required question does not let the User on without an answer', async () 
 
   await screen.getByRole('button', { name: 'Next' }).click()
   await expect.element(screen.getByText('This field is required')).toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByText('What do you do?')).toBeVisible()
 
   await screen.getByLabelText('Founder').click()

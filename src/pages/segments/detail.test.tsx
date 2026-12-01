@@ -8,6 +8,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import type { SiteContactResource } from '../../generated/site/types.gen.ts'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   EMPTY_CONDITION,
   testId,
@@ -55,6 +56,7 @@ test('shows the segment name and the contacts it matches', async () => {
   const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
 
   await expect.element(screen.getByText('VIP customers')).toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByText('vip@example.com')).toBeInTheDocument()
   await expect
     .element(screen.getByRole('button', { name: 'Load more contacts' }))
@@ -133,4 +135,5 @@ test('the table refreshes the matching contacts and opens the segment export', a
   await expect.element(screen.getByText('vip-2@example.com')).toBeVisible()
   await screen.getByRole('button', { name: 'Export CSV' }).click()
   await expect.element(screen.getByRole('dialog')).toBeVisible()
+  await expectAccessible()
 })

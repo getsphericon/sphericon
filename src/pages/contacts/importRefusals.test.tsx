@@ -9,6 +9,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import type { ContactImportMappingInput, Permission } from '../../generated/site/types.gen.ts'
 import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/$importId.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { contactImport, page, testId, workspace } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -69,6 +70,7 @@ test('maps a status column as refusals, and the preview counts them with the war
   await expect
     .element(screen.getByText('The file would record up to 1 opt-outs and 0 suppressions.'))
     .toBeVisible()
+  await expectAccessible()
   await expect.element(screen.getByText(/cannot be undone/)).toBeVisible()
 })
 

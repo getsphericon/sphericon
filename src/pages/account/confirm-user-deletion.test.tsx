@@ -9,6 +9,7 @@ import {
 import type { SiteDeletedWorkspaceResource } from '../../generated/site/types.gen.ts'
 import { Route as deleteRoute } from '../../routes/delete-account.tsx'
 import { Route as loginRoute } from '../../routes/login.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -78,5 +79,6 @@ test('only a workspace the user solely owns is named in the no-restore warning',
   const { screen } = await renderWithRouter(<ConfirmUserDeletionPage />, linked)
 
   await expect.element(screen.getByText(/once you are gone: Bluth\./)).toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByText(/Dunder/)).not.toBeInTheDocument()
 })

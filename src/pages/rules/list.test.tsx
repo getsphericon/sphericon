@@ -11,6 +11,7 @@ import {
 import { HostUse } from '../../generated/site/types.gen.ts'
 import type { SiteRuleResource } from '../../generated/site/types.gen.ts'
 import { Route as rulesRoute } from '../../routes/workspaces/$workspaceId/rules/index.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   connectionAuthor,
   EMPTY_CONDITION,
@@ -63,6 +64,7 @@ test('lists the workspace rules with their trigger events and status', async () 
   const { screen } = await renderWithRouter(<RulesListPage />, LIST_ROUTE)
 
   await expect.element(screen.getByText('Tag signups')).toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByText('Untag churned')).toBeInTheDocument()
   await expect.element(screen.getByText('signed_up, trial_started').first()).toBeInTheDocument()
   await expect.element(screen.getByText('Inactive')).toBeInTheDocument()
@@ -129,6 +131,7 @@ test('Publish from the row menu confirms with the draft review and publishes onl
       dialog.getByRole('list', { name: 'Authors' }).getByText('Connection acting for Lena Park'),
     )
     .toBeVisible()
+  await expectAccessible()
   const host = dialog.getByRole('list', { name: 'Hosts' }).getByRole('listitem')
   await expect.element(host.getByText('hooks.example.net', { exact: true })).toBeVisible()
   await expect.element(host.getByText('HTTP', { exact: true })).toBeVisible()
@@ -201,6 +204,8 @@ test('a rule is deleted, never archived, after a confirmation', async () => {
   await expect.element(screen.getByRole('menuitem', { name: 'Archive' })).not.toBeInTheDocument()
   await screen.getByRole('menuitem', { name: 'Delete' }).click()
   expect(deleted).toEqual([])
+  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Delete' }).click()
 
   await expect.poll(() => deleted).toEqual([testId(1)])

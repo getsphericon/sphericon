@@ -31,6 +31,14 @@ restored position. Keep focus in place on initial load and when only a filter or
 Honor the system's reduced-motion preference in component and route transitions. Keep an action's
 error toast available until dismissed. A success toast closes after the usual delay.
 
+Every control has a name, every input a label and all text its contrast in the light and the dark
+scheme, through Mantine props, markup and the theme's colors, never custom CSS. A link is
+underlined. A region that scrolls is reachable by keyboard: a block of code is a `CodeBlock`, a
+table a `DataTable` (`src/components`), and each takes the focus. The test of a page or a modal
+calls `expectAccessible()` once it shows its data: axe-core checks it against the WCAG 2.x A and AA
+rules it automates in the light scheme, and its color rules again in the dark one (rule 17,
+`page-test-checks-accessibility` in `CODING_STANDARDS.md`).
+
 ## Page header
 
 [Header](https://cloudscape.design/components/header/),

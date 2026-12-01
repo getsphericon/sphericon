@@ -13,6 +13,7 @@ import {
   handleSitePasskeysRename,
 } from '../generated/site/msw.gen.ts'
 import type { SitePasskeyList } from '../generated/site/types.gen.ts'
+import { expectAccessible } from '../test/expectAccessible.ts'
 import { testId } from '../test/payloads.ts'
 import { problem } from '../test/problem.ts'
 import { recording } from '../test/recording.ts'
@@ -62,6 +63,7 @@ test('the list shows each Passkey with its last use', async () => {
   const { screen } = await renderWithRouter(<Passkeys returnTo="/account/security" />)
 
   await expect.element(screen.getByText('My laptop')).toBeVisible()
+  await expectAccessible()
   await expect.element(screen.getByText('Never used')).toBeVisible()
   await expect.element(screen.getByText('My phone')).toBeVisible()
 })
@@ -218,6 +220,7 @@ test('removing a Passkey asks for the password', async () => {
 
   await screen.getByRole('button', { name: 'Remove' }).click()
   await screen.getByLabelText(/^Current password/).fill('secret-password')
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Remove' }).click()
 
   await expect

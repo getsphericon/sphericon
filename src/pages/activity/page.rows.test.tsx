@@ -10,6 +10,7 @@ import {
   handleSiteTagsList,
 } from '../../generated/site/msw.gen.ts'
 import { Route as activityRoute } from '../../routes/workspaces/$workspaceId/activity.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { eventActions, NO_CONDITION_TESTS, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -77,6 +78,7 @@ test('a Tag change names the Tag, linked while it exists', async () => {
   const { screen } = await renderWithRouter(<ActivityPage />, mount)
 
   await expect.element(screen.getByRole('link', { name: '"vip"' })).toBeVisible()
+  await expectAccessible()
   await expect.element(screen.getByRole('row', { name: /Untagged "gone"/ })).toBeVisible()
   await expect.element(screen.getByRole('link', { name: '"gone"' })).not.toBeInTheDocument()
 })

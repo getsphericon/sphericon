@@ -6,6 +6,7 @@ import {
   handleSiteContactsList,
 } from '../../generated/site/msw.gen.ts'
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { stepId, testId, TIMESTAMPS, NO_CONTACT_FIELDS } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
@@ -109,6 +110,7 @@ test('a header of a stored step shows its name and keeps its value when left emp
   )
 
   await expect.element(screen.getByLabelText('Header name')).toHaveValue('X-Key')
+  await expectAccessible()
   await expect.element(screen.getByText('Stored. Leave empty to keep it.')).toBeInTheDocument()
 })
 

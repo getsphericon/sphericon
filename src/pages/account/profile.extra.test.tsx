@@ -11,6 +11,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import type { SiteUserResource } from '../../generated/site/types.gen.ts'
 import { Route as loginRoute } from '../../routes/login.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -82,6 +83,7 @@ test('changing the password sends the current and new password', async () => {
   await screen.getByRole('button', { name: 'Change password' }).click()
   await screen.getByLabelText(/^Current password/).fill('old-pass')
   await screen.getByLabelText(/^New password/).fill('new-pass-123')
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Change password' }).click()
 
   await expect.element(screen.getByText('Password changed')).toBeInTheDocument()
@@ -161,6 +163,8 @@ test('signing out everywhere asks first, then ends the sessions and goes to logi
 
   await screen.getByRole('button', { name: 'Sign out everywhere' }).click()
   expect(calls).toEqual([])
+  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Sign out everywhere' }).click()
 
   await expect.poll(() => calls.map((c) => c.op)).toEqual(['signOutEverywhere'])
