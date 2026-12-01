@@ -9,6 +9,7 @@ import { siteRulesUpdate } from '../../generated/site/sdk.gen.ts'
 import { defineResource } from '../../resources/defineResource.tsx'
 import { withRevision } from '../../resources/resourceEditor.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
+import { Route as rulesDetailRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/index.tsx'
 import { RuleDryRun } from './RuleDryRun.tsx'
 import { editedRule, ruleOperations, ruleSchema } from './ruleEditor.ts'
 import { RuleForm } from './RuleForm.tsx'
@@ -34,6 +35,10 @@ const ruleResource = defineResource({
   editTarget: (created, { workspaceId }) => ({
     to: rulesEditRoute.to,
     params: { workspaceId, ruleId: created.id },
+  }),
+  viewTarget: ({ workspaceId, id }) => ({
+    to: rulesDetailRoute.to,
+    params: { workspaceId, ruleId: id },
   }),
   editedValues: editedRule,
 })

@@ -15,8 +15,8 @@ import { PageHeader } from '../../components/PageHeader.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
-import { TableActions } from '../../components/TableActions.tsx'
 import { ActiveTableFilters, RouteFilterReset } from '../../components/TableFilters.tsx'
+import { TableRefresh } from '../../components/TableRefresh.tsx'
 import {
   siteEventsActionsOptions,
   siteEventsListOptions,
@@ -103,7 +103,7 @@ export function ActivityPage() {
         )}
         <Group ml="auto">
           <RouteFilterReset />
-          <TableActions queryKey={listOptions.queryKey} />
+          <TableRefresh queryKey={listOptions.queryKey} />
         </Group>
       </Group>
 

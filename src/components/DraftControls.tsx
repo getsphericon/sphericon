@@ -1,4 +1,5 @@
 import { Badge, Button, Group } from '@mantine/core'
+import { IconArrowBackUp, IconUpload } from '@tabler/icons-react'
 import type { UseMutationOptions } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
@@ -6,6 +7,7 @@ import { useConfirmation } from '../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 import { draftState } from './draftState.ts'
 import type { DraftStatus } from './draftState.ts'
+import { headerControl } from './headerControl.ts'
 
 // Publish and Revert act on the stored content the page shows, so they name its revision (ADR 0119).
 interface RevisedPath {
@@ -121,11 +123,23 @@ export function DraftActions({
         </Badge>
       )}
       {pending && (
-        <Button variant="default" loading={reverting} disabled={disabled} onClick={revert}>
+        <Button
+          {...headerControl}
+          rightSection={<IconArrowBackUp size={14} aria-hidden />}
+          loading={reverting}
+          disabled={disabled}
+          onClick={revert}
+        >
           {t(($) => $.draft.revert)}
         </Button>
       )}
-      <Button disabled={disabled || !publishable} loading={publishing} onClick={onPublish}>
+      {/* Publish is the page's one filled button: the action of its state. */}
+      <Button
+        rightSection={<IconUpload size={14} aria-hidden />}
+        disabled={disabled || !publishable}
+        loading={publishing}
+        onClick={onPublish}
+      >
         {t(($) => $.draft.publish)}
       </Button>
     </Group>

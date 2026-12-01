@@ -13,6 +13,7 @@ import {
 } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useDisclosure } from '@mantine/hooks'
+import { IconBan, IconPencil } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { DataTable } from 'mantine-datatable'
 import { useState } from 'react'
@@ -24,7 +25,7 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { ScopesBadge } from '../../components/ScopesBadge.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
-import { TableActions } from '../../components/TableActions.tsx'
+import { TableRefresh } from '../../components/TableRefresh.tsx'
 import {
   siteTokensCreateMutation,
   siteTokensDeleteMutation,
@@ -99,10 +100,17 @@ function ApiKeysTable({
             return (
               <Group justify="flex-end">
                 <RowActionsMenu>
-                  <Menu.Item onClick={() => onRename(record)}>
+                  <Menu.Item
+                    leftSection={<IconPencil size={16} />}
+                    onClick={() => onRename(record)}
+                  >
                     {t(($) => $.settings.tokens.rename)}
                   </Menu.Item>
-                  <Menu.Item color="red" onClick={() => onRevoke(record)}>
+                  <Menu.Item
+                    leftSection={<IconBan size={16} />}
+                    color="red"
+                    onClick={() => onRevoke(record)}
+                  >
                     {t(($) => $.settings.tokens.revoke)}
                   </Menu.Item>
                 </RowActionsMenu>
@@ -184,7 +192,7 @@ export function ApiKeysSection({
       />
 
       <Stack>
-        <TableActions queryKey={siteTokensListOptions({ path: { workspaceId } }).queryKey} />
+        <TableRefresh queryKey={siteTokensListOptions({ path: { workspaceId } }).queryKey} />
         <QueryBoundary
           fallback={<TableSkeleton />}
           errorTitle={t(($) => $.settings.tokens.loadError)}

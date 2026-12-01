@@ -31,6 +31,10 @@ const segmentResource = defineResource({
     to: segmentsEditRoute.to,
     params: { workspaceId, segmentId: created.id },
   }),
+  viewTarget: ({ workspaceId, id }) => ({
+    to: segmentsDetailRoute.to,
+    params: { workspaceId, segmentId: id },
+  }),
   readOnlyTarget: (loaded, { workspaceId, id }) =>
     loaded.archivedAt
       ? { to: segmentsDetailRoute.to, params: { workspaceId, segmentId: id } }

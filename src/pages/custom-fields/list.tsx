@@ -1,4 +1,5 @@
 import { Badge, EmptyState, Group, Menu, Stack, TextInput } from '@mantine/core'
+import { IconPencil } from '@tabler/icons-react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { DataTable } from 'mantine-datatable'
 import type { ReactNode } from 'react'
@@ -10,8 +11,8 @@ import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
-import { TableActions } from '../../components/TableActions.tsx'
 import { RouteFilterReset } from '../../components/TableFilters.tsx'
+import { TableRefresh } from '../../components/TableRefresh.tsx'
 import { useTableSearch } from '../../components/useTableSearch.tsx'
 import { siteCustomFieldsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteCustomFieldResource } from '../../generated/site/types.gen.ts'
@@ -51,7 +52,7 @@ export function CustomFieldsListPage() {
             draft={textFilter.header.draft}
             onClearDraft={textFilter.header.onClearDraft}
           />
-          <TableActions
+          <TableRefresh
             queryKey={siteCustomFieldsListOptions({ path: { workspaceId } }).queryKey}
           />
         </Group>
@@ -135,7 +136,10 @@ function CustomFieldsTable({
               canManage ? (
                 <Group justify="flex-end">
                   <RowActionsMenu>
-                    <Menu.Item onClick={() => setEditing(record)}>
+                    <Menu.Item
+                      leftSection={<IconPencil size={16} />}
+                      onClick={() => setEditing(record)}
+                    >
                       {t(($) => $.actions.edit)}
                     </Menu.Item>
                   </RowActionsMenu>

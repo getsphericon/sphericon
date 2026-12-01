@@ -13,6 +13,7 @@ import {
 } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useDisclosure } from '@mantine/hooks'
+import { IconLockOpen } from '@tabler/icons-react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import type { TFunction } from 'i18next'
 import { DataTable } from 'mantine-datatable'
@@ -25,8 +26,8 @@ import { AddButton, PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
-import { TableActions } from '../../components/TableActions.tsx'
 import { RouteFilterReset } from '../../components/TableFilters.tsx'
+import { TableRefresh } from '../../components/TableRefresh.tsx'
 import { useTableSearch } from '../../components/useTableSearch.tsx'
 import {
   siteSuppressionsCreateMutation,
@@ -218,7 +219,10 @@ function SuppressionsTable({
                 return (
                   <Group justify="flex-end">
                     <RowActionsMenu>
-                      <Menu.Item onClick={() => onLift(record.id)}>
+                      <Menu.Item
+                        leftSection={<IconLockOpen size={16} />}
+                        onClick={() => onLift(record.id)}
+                      >
                         {t(($) => $.suppressions.lift)}
                       </Menu.Item>
                     </RowActionsMenu>
@@ -332,7 +336,7 @@ export function SuppressionsListPage() {
             draft={textFilter.header.draft}
             onClearDraft={textFilter.header.onClearDraft}
           />
-          <TableActions
+          <TableRefresh
             queryKey={
               listOptions(workspaceId, {
                 page: shownPage,

@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../components/Skeletons.tsx'
-import { TableActions } from '../components/TableActions.tsx'
+import { TableRefresh } from '../components/TableRefresh.tsx'
 import { staffWorkspacesGetOptions } from '../generated/staffee/@tanstack/react-query.gen.ts'
 import type { StaffAbuse, StaffSuspension } from '../generated/staffee/types.gen.ts'
 import { Route as consoleWorkspaceRoute } from '../routes/console/_authed/_enterprise/workspaces.$workspaceId.tsx'
@@ -148,7 +148,7 @@ function WorkspaceCards({ workspaceId }: { workspaceId: string }) {
         <WorkspaceSendCapCard workspaceId={workspace.id} sendCap={workspace.sendCap} />
       ) : null}
       <AbuseCard workspaceId={workspace.id} abuse={workspace.abuse} />
-      <TableActions queryKey={staffWorkspacesGetOptions({ path: { workspaceId } }).queryKey} />
+      <TableRefresh queryKey={staffWorkspacesGetOptions({ path: { workspaceId } }).queryKey} />
       <HoldsCard holds={workspace.holds} />
       <DeliverabilityCard deliverability={workspace.deliverability} />
       <AuditLogCard workspaceId={workspace.id} />

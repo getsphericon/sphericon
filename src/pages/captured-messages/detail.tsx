@@ -1,9 +1,11 @@
-import { Anchor, Button, Code, Group, Stack, Table, Tabs, Text, Title } from '@mantine/core'
+import { Anchor, Code, Group, Menu, Stack, Table, Tabs, Text, Title } from '@mantine/core'
+import { IconTrash } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { MessageFrame } from '../../components/MessageFrame.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import {
   siteCapturedMessagesDeleteMutation,
@@ -46,16 +48,17 @@ function CapturedMessage() {
     <Stack>
       <Group justify="space-between" align="center">
         <Title order={1}>{message.subject}</Title>
-        <Group>
-          <Button
+        {/* A destructive action never stands in view: it is in the menu, even alone. */}
+        <ResourceActionsMenu label={t(($) => $.capturedMessages.actions)}>
+          <Menu.Item
             color="red"
-            variant="light"
-            loading={deleteMessage.isPending}
+            leftSection={<IconTrash size={16} />}
+            disabled={deleteMessage.isPending}
             onClick={() => deleteMessage.mutate({ path: { workspaceId, id: message.id } })}
           >
             {t(($) => $.actions.delete)}
-          </Button>
-        </Group>
+          </Menu.Item>
+        </ResourceActionsMenu>
       </Group>
       <Text c="dimmed" size="sm">
         {t(($) => $.capturedMessages.envelope, {

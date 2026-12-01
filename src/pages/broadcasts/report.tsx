@@ -1,4 +1,5 @@
-import { Badge, Button, Group, SimpleGrid, Stack, Text, Title } from '@mantine/core'
+import { Badge, Group, Menu, SimpleGrid, Stack, Text, Title } from '@mantine/core'
+import { IconX } from '@tabler/icons-react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import type { TFunction } from 'i18next'
 import type { ReactNode } from 'react'
@@ -8,9 +9,10 @@ import { LinkClickTable } from '../../components/LinkClickTable.tsx'
 import { MachineOpensLine } from '../../components/openFigure/MachineOpensLine.tsx'
 import { OutcomeCards } from '../../components/OutcomeCounts.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import { StatCard } from '../../components/StatCard.tsx'
-import { TableActions } from '../../components/TableActions.tsx'
+import { TableRefresh } from '../../components/TableRefresh.tsx'
 import {
   siteBroadcastLinksListOptions,
   siteBroadcastsGetOptions,
@@ -178,7 +180,7 @@ function BroadcastLinks({
   const linksQuery = useQuery(options)
   return (
     <>
-      <TableActions queryKey={options.queryKey} />
+      <TableRefresh queryKey={options.queryKey} />
       <LinkClickTable links={linksQuery.data?.items ?? []} />
     </>
   )
@@ -208,16 +210,23 @@ function BroadcastReport() {
 
   return (
     <Stack>
-      <Group justify="space-between">
-        <Title order={1}>{broadcast.name}</Title>
+      <Group justify="space-between" wrap="nowrap">
         <Group gap="sm">
-          {broadcast.status === 'sending' && (
-            <Button variant="default" color="red" onClick={() => cancelBroadcast(broadcast)}>
-              {t(($) => $.broadcasts.cancel.action)}
-            </Button>
-          )}
+          <Title order={1}>{broadcast.name}</Title>
           <BroadcastStatusBadge status={broadcast.status} size="lg" />
         </Group>
+        {/* Cancelling stops a send for good, so it is in the menu, never in view. */}
+        {broadcast.status === 'sending' && (
+          <ResourceActionsMenu label={t(($) => $.broadcasts.actions)}>
+            <Menu.Item
+              color="red"
+              leftSection={<IconX size={16} />}
+              onClick={() => cancelBroadcast(broadcast)}
+            >
+              {t(($) => $.broadcasts.cancel.action)}
+            </Menu.Item>
+          </ResourceActionsMenu>
+        )}
       </Group>
       {broadcast.content.channel === 'email' && <Text c="dimmed">{broadcast.content.subject}</Text>}
       <BroadcastAudience workspaceId={workspaceId} broadcast={broadcast} />

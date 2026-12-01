@@ -14,6 +14,7 @@ import {
 } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useDisclosure } from '@mantine/hooks'
+import { IconTrash } from '@tabler/icons-react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
@@ -75,7 +76,7 @@ function JoinDomainRow({
               </Button>
             )}
             <RowActionsMenu>
-              <Menu.Item color="red" onClick={onRemove}>
+              <Menu.Item leftSection={<IconTrash size={16} />} color="red" onClick={onRemove}>
                 {t(($) => $.joinDomains.remove)}
               </Menu.Item>
             </RowActionsMenu>

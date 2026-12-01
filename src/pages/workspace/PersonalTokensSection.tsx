@@ -22,7 +22,7 @@ import { AddButton, PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ScopesBadge } from '../../components/ScopesBadge.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
-import { TableActions } from '../../components/TableActions.tsx'
+import { TableRefresh } from '../../components/TableRefresh.tsx'
 import {
   sitePersonalTokensCreateMutation,
   sitePersonalTokensDeleteMutation,
@@ -174,7 +174,7 @@ export function PersonalTokensSection({ workspace }: { workspace: SiteWorkspaceR
         }
       />
       <Stack>
-        <TableActions
+        <TableRefresh
           queryKey={sitePersonalTokensListOptions({ path: { workspaceId } }).queryKey}
         />
         <QueryBoundary

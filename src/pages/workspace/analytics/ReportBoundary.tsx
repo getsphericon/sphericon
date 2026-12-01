@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
-import { TableActions } from '../../../components/TableActions.tsx'
+import { TableRefresh } from '../../../components/TableRefresh.tsx'
 import type { SiteAnalyticsRange } from '../../../generated/site/types.gen.ts'
 import { zSiteAnalyticsRange } from '../../../generated/site/zod.gen.ts'
 import { useAnalyticsRange } from '../../../hooks/useAnalyticsRange.ts'
@@ -53,7 +53,7 @@ export function ReportBoundary({ errorTitle, tableQueryKeyFor, children }: Repor
           }))}
         />
         {tableQueryKeyFor ? (
-          <TableActions queryKey={tableQueryKeyFor({ path: { workspaceId }, query: { range } })} />
+          <TableRefresh queryKey={tableQueryKeyFor({ path: { workspaceId }, query: { range } })} />
         ) : null}
       </Group>
 

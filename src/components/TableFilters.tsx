@@ -45,12 +45,14 @@ export function ResetFiltersButton({ active, onClear }: { active: boolean; onCle
       label={active ? label : t(($) => $.table.noFiltersToClear)}
       events={{ hover: true, focus: true, touch: false }}
     >
+      {/* Inactive, it fades rather than takes the disabled fill, so it sits level with the other
+          icons of the toolbar. */}
       <ActionIcon
         variant="subtle"
         color="gray"
         aria-label={label}
         aria-disabled={!active}
-        data-disabled={!active}
+        opacity={active ? 1 : 0.4}
         onClick={active ? onClear : undefined}
       >
         <IconFilterOff size={16} />

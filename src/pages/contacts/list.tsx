@@ -1,6 +1,13 @@
 import { Button, CloseButton, Group, Menu, Modal, Stack, Text } from '@mantine/core'
 import { useDebouncedCallback, useDisclosure } from '@mantine/hooks'
-import { IconDownload, IconSearch } from '@tabler/icons-react'
+import {
+  IconDownload,
+  IconEye,
+  IconPencil,
+  IconPlus,
+  IconSearch,
+  IconUpload,
+} from '@tabler/icons-react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
@@ -17,6 +24,7 @@ import { RemoteAvatar } from '../../components/RemoteAvatar.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { ActiveTableFilters } from '../../components/TableFilters.tsx'
+import { TableToolbarAction } from '../../components/TableRefresh.tsx'
 import {
   siteContactsListOptions,
   siteContactsListQueryKey,
@@ -191,18 +199,22 @@ export function ContactsListPage() {
         pageHeader={{
           add: (
             <AddMenu label={t(($) => $.contacts.addContacts)}>
-              <Menu.Item onClick={openCreate}>{t(($) => $.contacts.addManually)}</Menu.Item>
+              <Menu.Item leftSection={<IconPlus size={16} />} onClick={openCreate}>
+                {t(($) => $.contacts.addManually)}
+              </Menu.Item>
               {can(workspace, 'contacts:import') && (
-                <Menu.Item onClick={() => showImport('new')}>
+                <Menu.Item leftSection={<IconUpload size={16} />} onClick={() => showImport('new')}>
                   {t(($) => $.contacts.importCsv)}
                 </Menu.Item>
               )}
             </AddMenu>
           ),
           tableActions: can(workspace, 'contacts:export') && (
-            <Menu.Item leftSection={<IconDownload size={16} />} onClick={openExport}>
-              {t(($) => $.contactCsvExport.action)}
-            </Menu.Item>
+            <TableToolbarAction
+              label={t(($) => $.contactCsvExport.action)}
+              icon={<IconDownload size={16} />}
+              onClick={openExport}
+            />
           ),
           search: (
             <Group gap="xs" wrap="nowrap">
@@ -330,12 +342,14 @@ export function ContactsListPage() {
               <Group justify="flex-end">
                 <RowActionsMenu>
                   <MenuItemLink
+                    leftSection={<IconEye size={16} />}
                     to={contactsDetailRoute.to}
                     params={{ workspaceId, contactId: record.id }}
                   >
                     {t(($) => $.actions.view)}
                   </MenuItemLink>
                   <MenuItemLink
+                    leftSection={<IconPencil size={16} />}
                     to={contactsEditRoute.to}
                     params={{ workspaceId, contactId: record.id }}
                   >

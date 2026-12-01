@@ -162,7 +162,8 @@ test('cancels a sending broadcast after a confirmation that names the unsent', a
   )
   const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
 
-  await screen.getByRole('button', { name: 'Cancel sending' }).click()
+  await screen.getByRole('button', { name: 'Broadcast actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Cancel sending' }).click()
   const dialog = screen.getByRole('dialog')
   await expect
     .element(dialog.getByText(/42 recipients have not been sent it yet.*cannot be recalled/))

@@ -23,7 +23,7 @@ import * as z from 'zod'
 import { AddButton, PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { TableSkeleton } from '../components/Skeletons.tsx'
-import { TableActions } from '../components/TableActions.tsx'
+import { TableRefresh } from '../components/TableRefresh.tsx'
 import {
   staffSignupItemsCreateMutation,
   staffSignupItemsListOptions,
@@ -270,7 +270,7 @@ export function ConsoleSignupItemsPage() {
         add={<AddButton label={t(($) => $.console.signupItems.add.submit)} onClick={open} />}
         description={t(($) => $.console.signupItems.description)}
       />
-      <TableActions queryKey={staffSignupItemsListOptions().queryKey} />
+      <TableRefresh queryKey={staffSignupItemsListOptions().queryKey} />
       <QueryBoundary
         fallback={<TableSkeleton />}
         errorTitle={t(($) => $.console.signupItems.loadError)}
