@@ -309,8 +309,9 @@ type consentBus struct {
 	stops         *channelstop.Module
 }
 
-// deliveryClient is the outbound HTTP client of a Rule's HTTP action and an Automation's HTTP
-// step: one, so both reuse the same connections to a host.
+// deliveryClient is the outbound HTTP client of a Webhook endpoint's deliveries and test
+// deliveries, a Rule's HTTP action and an Automation's HTTP step: one, so all of them reuse the
+// same connections to a host.
 type deliveryClient struct{ webhook.Doer }
 
 // externalAPI is the external (/api) ogen server; the MCP surface dispatches through it.
@@ -465,12 +466,10 @@ var infraPackage = do.Package(
 		pool := do.MustInvoke[*riverPool](i)
 		jc, err := jobs.NewClient(riverdatabasesql.NewWithPgxListener(pool.DB, pool.listener), jobs.Deps{
 			Ent:                  do.MustInvoke[*ent.Client](i),
-			Bus:                  do.MustInvoke[*events.Bus](i),
 			Outbound:             do.MustInvoke[*outboundmessages.Module](i),
 			Broadcasts:           do.MustInvoke[*broadcasts.Module](i),
 			BroadcastDelivery:    do.MustInvoke[*broadcasts.Delivery](i),
 			ConfirmationRequests: do.MustInvoke[*confirmationrequests.Module](i),
-			Cipher:               do.MustInvoke[*secrets.Cipher](i),
 			SystemSender:         do.MustInvoke[SystemSender](i).EmailSender,
 			Notices:              do.MustInvoke[*noticedelivery.Module](i),
 			Callbacks:            do.MustInvoke[*callbackinterpretation.Module](i),
@@ -498,7 +497,6 @@ var infraPackage = do.Package(
 			TrackingDomains:      do.MustInvoke[*trackingdomains.Module](i),
 			Machine:              do.MustInvoke[*privaterelayranges.Detector](i),
 			Clock:                do.MustInvoke[Clock](i),
-			Delivery:             do.MustInvoke[deliveryClient](i).Doer,
 			Retention:            jobs.Retention{Events: cfg.EventsRetention, UnverifiedUsers: cfg.UnverifiedUserRetention, CapturedMessages: cfg.TestInboxRetention},
 			Webhooks:             edition.Webhooks,
 		}, jobs.InstanceExtension(do.MustInvoke[*instancestates.Module](i)), eejobs.Extension(eejobs.Deps{
@@ -1008,11 +1006,10 @@ var orchestrationPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*removalcheck.Module, error) {
 		return removalcheck.New(do.MustInvoke[*messaging.Resolver](i)), nil
 	}),
-	// Webhooks: the audit.entry rule asks the Edition whether the license is active.
+	// Webhooks, the one module of the test sends and of the delivery worker: the audit.entry rule
+	// asks the Edition whether the license is active.
 	do.Lazy(func(i do.Injector) (*webhookendpoints.Module, error) {
-		cfg := do.MustInvoke[*config.Config](i)
-		client := webhook.NewClientAllowing(webhookendpoints.TestSendTimeout, cfg.OutboundAllow)
-		return webhookendpoints.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*ee.Edition](i).Audit, client, do.MustInvoke[Clock](i)), nil
+		return webhookendpoints.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*ee.Edition](i).Audit, do.MustInvoke[deliveryClient](i).Doer, do.MustInvoke[Clock](i)), nil
 	}),
 	// Publish asks the Send route of Outbound send whether the email steps can send.
 	do.Lazy(func(i do.Injector) (*automations.Module, error) {

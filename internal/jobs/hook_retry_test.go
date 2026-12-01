@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -30,6 +31,13 @@ import (
 // lowestDraw is the jitter source of the hook workers under test: it always draws 0, so every
 // retry waits the shortest wait of its attempt, 10% under its delay.
 func lowestDraw() float64 { return 0 }
+
+// deliverWebhookWorker is the delivery worker over a webhooks module of the test's own, which
+// sends through doer on the clock now and holds no license; its retries draw lowestDraw.
+func deliverWebhookWorker(env *testhelper.TestEnv, doer webhook.Doer, now func() time.Time) *jobs.DeliverWebhookWorker {
+	endpoints := webhookendpoints.New(env.Bus, env.Cipher, nil, doer, now)
+	return jobs.NewDeliverWebhookWorker(env.DB, endpoints, lowestDraw)
+}
 
 func TestHookSnoozeReadsRetryAfter(t *testing.T) {
 	now := time.Date(2026, 10, 18, 9, 0, 0, 0, time.UTC)
@@ -90,7 +98,7 @@ func newHookRetryHarnessAt(t *testing.T, status int, retryAfter string, now time
 
 	h := &hookRetryHarness{t: t, env: env, clock: &riversharedtest.TimeStub{}, now: now}
 	h.clock.StubNow(h.now)
-	w := jobs.NewDeliverWebhookWorker(env.DB, env.cipher, webhook.NewClientAllowing(2*time.Second, allow), h.clock.Now, lowestDraw, env.Bus)
+	w := deliverWebhookWorker(env.TestEnv, webhook.NewClientAllowing(2*time.Second, allow), h.clock.Now)
 	// river's rows live in a database of their own: rivertest hands the job to the worker inside a
 	// transaction, which would hold the one connection the test's txdb has, and the worker reads
 	// and writes the endpoint through it.

@@ -60,7 +60,7 @@ func attentionReceiver(t *testing.T, env *testhelper.TestEnv, beforeSubscribe fu
 	subscribe([]string{events.NameAttentionOpened, events.NameAttentionResolved})
 	rcv := newWebhookReceiver(t)
 	require.NoError(t, s.WebhookEndpoint().UpdateOneID(fixtures.WebhookCodebasicsID).SetURL(rcv.srv.URL).Exec(ctx))
-	worker := jobs.NewDeliverWebhookWorker(env.DB, env.Cipher, webhook.NewClientAllowing(2*time.Second, rcv.allow), time.Now, lowestDraw, env.Bus)
+	worker := deliverWebhookWorker(env, webhook.NewClientAllowing(2*time.Second, rcv.allow), time.Now)
 	return func() []attentionDelivery {
 		t.Helper()
 		prior := len(env.QueuedDeliveries(t))
