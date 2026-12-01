@@ -56,7 +56,7 @@ func (m *UseCase) Deliverability(ctx context.Context, s *ent.Scoped, w Window) (
 	if err != nil {
 		return nil, err
 	}
-	providers, err := mailboxproviders.NewSplit().Of(ctx, s, outboundmessage.And(outboundmessage.SentAtGTE(days.Since), outboundmessage.SentAtLT(days.Until)))
+	providers, err := m.split.Of(ctx, s, outboundmessage.And(outboundmessage.SentAtGTE(days.Since), outboundmessage.SentAtLT(days.Until)))
 	if err != nil {
 		return nil, err
 	}

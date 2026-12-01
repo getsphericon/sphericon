@@ -1774,7 +1774,6 @@ func optTrackingReason(c Converter, v *trackingdomain.Reason) siteapi.OptTrackin
 	return convert.OptVia[siteapi.OptTrackingReason](v, c.TrackingReasonToResource)
 }
 
-// nilSkippedReason is absent on every message but a skipped one.
 // nilMailboxProvider is null on the row of the domains not yet looked up.
 func nilMailboxProvider(c Converter, v *mailboxproviders.Provider) siteapi.NilMailboxProvider {
 	return convert.NilVia[siteapi.NilMailboxProvider](v, c.MailboxProviderToResource)
@@ -1785,6 +1784,7 @@ func nilMailboxProviderRate(c Converter, v *mailboxproviders.Rate) siteapi.NilRa
 	return convert.NilVia[siteapi.NilRateTriple](v, c.MailboxProviderRateToResource)
 }
 
+// nilSkippedReason is absent on every message but a skipped one.
 func nilSkippedReason(c Converter, v *skipreason.Reason) siteapi.NilSkippedReason {
 	return convert.NilVia[siteapi.NilSkippedReason](v, c.SkippedReasonToResource)
 }

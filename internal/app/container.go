@@ -927,6 +927,11 @@ var sendingPackage = do.Package(
 		return mailboxproviders.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[addresscheck.Resolver](i).LookupMX,
 			do.MustInvoke[*config.Config](i).EventsRetention, do.MustInvoke[Clock](i)), nil
 	}),
+	// The split of the email messages by the Mailbox provider of their recipient domain (ADR 0185),
+	// which the Deliverability report reads.
+	do.Lazy(func(do.Injector) (*mailboxproviders.Split, error) {
+		return mailboxproviders.NewSplit(), nil
+	}),
 	// Whether the Instance has Send caps (ADR 0067): the saas Mode has them. It is decided here,
 	// once, and every module that enforces, shows or sets a Send cap takes this one value.
 	do.Lazy(func(i do.Injector) (providerlimit.SendCaps, error) {
@@ -1183,7 +1188,7 @@ var usecasePackage = do.Package(
 		}, do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*analyticsreport.UseCase, error) {
-		return analyticsreport.New(do.MustInvoke[*linkclick.Module](i), do.MustInvoke[*reputation.Module](i), do.MustInvoke[Clock](i), do.MustInvoke[*config.Config](i).EventsRetention), nil
+		return analyticsreport.New(do.MustInvoke[*linkclick.Module](i), do.MustInvoke[*reputation.Module](i), do.MustInvoke[*mailboxproviders.Split](i), do.MustInvoke[Clock](i), do.MustInvoke[*config.Config](i).EventsRetention), nil
 	}),
 )
 

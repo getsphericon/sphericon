@@ -31759,7 +31759,7 @@ type SendingDomainRatesResource struct {
 	// Trailing window the rates cover, in days.
 	WindowDays int32 `json:"windowDays"`
 	// Complaints over deliveries, both to the mailbox providers that report complaints; the rate is null
-	// while those deliveries are under the volume floor (1,000 by default).
+	// while those deliveries are under the Instance's floor of reporting deliveries.
 	ComplaintRate RateTriple `json:"complaintRate"`
 	// The share of the window's deliveries the Complaint rate counts: its deliveries over every delivery;
 	// the rate is null when nothing was delivered.

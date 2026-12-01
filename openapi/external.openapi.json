@@ -16928,7 +16928,7 @@
                 "$ref": "#/components/schemas/RateTriple"
               }
             ],
-            "description": "Complaints over deliveries, both to the mailbox providers that report complaints; the rate\nis null while those deliveries are under the volume floor (1,000 by default)"
+            "description": "Complaints over deliveries, both to the mailbox providers that report complaints; the rate\nis null while those deliveries are under the Instance's floor of reporting deliveries"
           },
           "complaintCoverage": {
             "allOf": [

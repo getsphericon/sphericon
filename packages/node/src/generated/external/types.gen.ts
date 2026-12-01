@@ -7446,7 +7446,7 @@ export type SendingDomainRatesResource = {
   windowDays: number;
   /**
    * Complaints over deliveries, both to the mailbox providers that report complaints; the rate
-   * is null while those deliveries are under the volume floor (1,000 by default)
+   * is null while those deliveries are under the Instance's floor of reporting deliveries
    */
   complaintRate: RateTriple;
   /**

@@ -52,7 +52,7 @@ model SendingDomainRatesResource {
   windowDays: int32;
 
   /** Complaints over deliveries, both to the mailbox providers that report complaints; the rate
-   * is null while those deliveries are under the volume floor (1,000 by default) */
+   * is null while those deliveries are under the Instance's floor of reporting deliveries */
   complaintRate: RateTriple;
 
   /** The share of the window's deliveries the Complaint rate counts: its deliveries over every

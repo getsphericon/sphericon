@@ -143,8 +143,7 @@ func (m *Module) LookUp(ctx context.Context) (Looked, error) {
 	if err := m.record(ctx, answers, now); err != nil {
 		return Looked{}, err
 	}
-	unanswered := answers[""]
-	return Looked{Answered: len(due) - len(unanswered), Unanswered: len(unanswered)}, nil
+	return Looked{Answered: len(due) - len(answers.unanswered), Unanswered: len(answers.unanswered)}, nil
 }
 
 // windowStart is where the retention window starts at now; the zero time when Events never expire.
@@ -251,64 +250,81 @@ func (m *Module) due(ctx context.Context, now time.Time) ([]*ent.RecipientDomain
 	return rows, nil
 }
 
+// answers are the ids of the records a lookup run tried: by the provider their answer named, and
+// those that got no answer.
+type answers struct {
+	byProvider map[Provider][]int64
+	unanswered []int64
+}
+
 // resolveAll looks each record's domain up, a few at a time, and returns the ids of the records by
-// the provider their answer names; the ids under "" got no answer. It fails only when ctx ends
-// first (the job's timeout), and then records nothing.
-func (m *Module) resolveAll(ctx context.Context, records []*ent.RecipientDomain) (map[Provider][]int64, error) {
+// their answer. It fails only when ctx ends first (the job's timeout), and then records nothing.
+func (m *Module) resolveAll(ctx context.Context, records []*ent.RecipientDomain) (answers, error) {
 	providers := make([]Provider, len(records))
+	answered := make([]bool, len(records))
 	var g errgroup.Group
 	g.SetLimit(lookupConcurrency)
 	for i, r := range records {
 		g.Go(func() error {
-			providers[i] = m.resolve(ctx, r.Domain)
+			providers[i], answered[i] = m.resolve(ctx, r.Domain)
 			return nil
 		})
 	}
 	if err := g.Wait(); err != nil {
-		return nil, err
+		return answers{}, err
 	}
 	if err := ctx.Err(); err != nil {
-		return nil, fmt.Errorf("mailbox providers: look the domains up: %w", err)
+		return answers{}, fmt.Errorf("mailbox providers: look the domains up: %w", err)
 	}
-	out := map[Provider][]int64{}
+	out := answers{byProvider: map[Provider][]int64{}}
 	for i, r := range records {
-		out[providers[i]] = append(out[providers[i]], r.ID)
+		if !answered[i] {
+			out.unanswered = append(out.unanswered, r.ID)
+			continue
+		}
+		out.byProvider[providers[i]] = append(out.byProvider[providers[i]], r.ID)
 	}
 	return out, nil
 }
 
-// resolve is the provider of domain, or "" when its lookup got no answer. A domain part that is no
-// domain name takes no mail: it is other.
-func (m *Module) resolve(ctx context.Context, domain string) Provider {
+// resolve is the provider of domain, and false when its lookup got no answer. A domain part that
+// is no domain name takes no mail: it is other.
+func (m *Module) resolve(ctx context.Context, domain string) (Provider, bool) {
 	name, ok := domainname.Normalize(domain)
 	if !ok {
-		return Other
+		return Other, true
 	}
 	ctx, cancel := context.WithTimeout(ctx, lookupTimeout)
 	defer cancel()
 	mx, err := m.lookup(ctx, name)
 	switch {
 	case err == nil:
-		return Classify(mx)
+		return Classify(mx), true
 	case domainname.NotFound(err):
-		return Other
+		return Other, true
 	default:
 		slog.WarnContext(ctx, "mailbox providers: a domain's MX lookup got no answer, tried again later", "domain", domain, "err", err)
-		return ""
+		return "", false
 	}
 }
 
 // record writes the answers at now: each answered record gets its provider, and every record its
 // moment, so one that got no answer goes behind the others.
-func (m *Module) record(ctx context.Context, answers map[Provider][]int64, now time.Time) error {
-	for provider, ids := range answers {
-		update := m.client.RecipientDomain.Update().Where(recipientdomain.IDIn(ids...)).SetLookedUpAt(now)
-		if provider != "" {
-			update.SetProvider(provider)
-		}
-		if _, err := update.Save(ctx); err != nil {
+func (m *Module) record(ctx context.Context, a answers, now time.Time) error {
+	for provider, ids := range a.byProvider {
+		err := m.client.RecipientDomain.Update().Where(recipientdomain.IDIn(ids...)).
+			SetProvider(provider).SetLookedUpAt(now).Exec(ctx)
+		if err != nil {
 			return fmt.Errorf("mailbox providers: record the answers: %w", err)
 		}
+	}
+	if len(a.unanswered) == 0 {
+		return nil
+	}
+	err := m.client.RecipientDomain.Update().Where(recipientdomain.IDIn(a.unanswered...)).
+		SetLookedUpAt(now).Exec(ctx)
+	if err != nil {
+		return fmt.Errorf("mailbox providers: record the unanswered lookups: %w", err)
 	}
 	return nil
 }

@@ -14,6 +14,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqljson"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
@@ -71,17 +72,18 @@ func Trailing(d time.Duration, now time.Time) Window {
 // Module reads the rates.
 type Module struct {
 	floor     int
-	reporting []any
+	reporting []string
 }
 
 // New builds the module. complaintFloor is the fewest counted deliveries in a window for the
 // Complaint rate to be defined (ADR 0185); presets are the Presets the Instance offers, of which
 // only those that declare complaints carry mail the Complaint rate counts.
 func New(complaintFloor int, presets *preset.Registry) *Module {
-	var reporting []any
+	var reporting []string
 	for _, name := range presets.Names() {
-		p, _ := presets.Get(name)
-		if p.Reports(preset.Complaint) {
+		// A name the registry does not hold names no Preset, and no mail it could report a
+		// complaint of.
+		if p, ok := presets.Get(name); ok && p.Reports(preset.Complaint) {
 			reporting = append(reporting, name)
 		}
 	}
@@ -163,13 +165,13 @@ func onDomain(domain string) predicate.Event {
 
 // throughPresets selects the Events whose Delivery notice came through one of the named Presets;
 // an Event that names none is not selected.
-func throughPresets(names []any) predicate.Event {
+func throughPresets(names []string) predicate.Event {
 	return func(s *sql.Selector) {
 		if len(names) == 0 {
 			s.Where(sql.False())
 			return
 		}
-		s.Where(sqljson.ValueIn(event.FieldProperties, names, sqljson.Path(systemevent.ProviderProperty)))
+		s.Where(sqljson.ValueIn(event.FieldProperties, lo.ToAnySlice(names), sqljson.Path(systemevent.ProviderProperty)))
 	}
 }
 

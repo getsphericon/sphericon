@@ -58,10 +58,7 @@ func recordExists(s *sql.Selector, where func(t *sql.SelectTable) *sql.Predicate
 	domain := t.C(recipientdomain.FieldDomain)
 	email := s.C(event.FieldEmail)
 	sub := b.Select(t.C(recipientdomain.FieldID)).From(t).Where(sql.And(
-		// raw sql: the domain part of the address (split_part), which ent has no function for.
-		sql.P(func(pb *sql.Builder) {
-			pb.WriteString(domain).WriteOp(sql.OpEQ).WriteString(recipientDomain(email))
-		}),
+		isDomainOf(domain, email),
 		where(t),
 	))
 	return sql.Exists(sub)
@@ -75,13 +72,17 @@ func joinProvider(sel *sql.Selector) string {
 	t := sql.Dialect(sel.Dialect()).Table(recipientdomain.Table).As("recipient_domain")
 	domain := t.C(recipientdomain.FieldDomain)
 	destination := sel.C(outboundmessage.FieldDestination)
-	sel.LeftJoin(t).OnP(
-		// raw sql: the domain part of the address (split_part), which ent has no function for.
-		sql.P(func(pb *sql.Builder) {
-			pb.WriteString(domain).WriteOp(sql.OpEQ).WriteString(recipientDomain(destination))
-		}),
-	)
+	sel.LeftJoin(t).OnP(isDomainOf(domain, destination))
 	return t.C(recipientdomain.FieldProvider)
+}
+
+// isDomainOf is the predicate that the record's domain column is the domain part of the address
+// in address (recipientDomain): how every read joins a record to an Event or a message.
+func isDomainOf(domain, address string) *sql.Predicate {
+	// raw sql: the domain part of the address (split_part), which ent has no function for.
+	return sql.P(func(pb *sql.Builder) {
+		pb.WriteString(domain).WriteOp(sql.OpEQ).WriteString(recipientDomain(address))
+	})
 }
 
 // recipientDomain is the SQL of the domain part of the address in column: the text after its "@"
