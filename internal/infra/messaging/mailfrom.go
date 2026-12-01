@@ -33,9 +33,5 @@ type MailFromReader interface {
 // AsMailFromReader reports the MailFromReader behind sender, looking through the metrics decorator
 // Catalog.BuildEmail wraps every sender in, as AsConfigurationSetChecker does.
 func AsMailFromReader(sender EmailSender) (MailFromReader, bool) {
-	if i, ok := sender.(instrumentedSender); ok {
-		sender = i.EmailSender
-	}
-	reader, ok := sender.(MailFromReader)
-	return reader, ok
+	return providerAs[MailFromReader](sender)
 }

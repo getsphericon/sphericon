@@ -29,9 +29,5 @@ type QuotaReader interface {
 // decorator Catalog.BuildEmail wraps every sender in (a type assertion on the
 // decorator alone would never see the provider's own interface).
 func AsQuotaReader(sender EmailSender) (QuotaReader, bool) {
-	if i, ok := sender.(instrumentedSender); ok {
-		sender = i.EmailSender
-	}
-	reader, ok := sender.(QuotaReader)
-	return reader, ok
+	return providerAs[QuotaReader](sender)
 }

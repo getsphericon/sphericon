@@ -33,7 +33,7 @@ func upgradeCommand() *cli.Command {
 		}}},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
 			from, restart, service := cmd.String(flagFrom), cmd.Bool(flagRestart), cmd.String(flagService)
-			endpoint, err := releasehost.NewGitHubEndpoint("")
+			remote, err := releasehost.NewGitHub("")
 			if err != nil {
 				return err
 			}
@@ -45,7 +45,7 @@ func upgradeCommand() *cli.Command {
 				sd := upgrade.NewSystemd(service)
 				seams.Run, seams.PostSwap = sd.Run, sd.PostSwap
 			}
-			progress := upgrade.New(releasehost.NewGitHub(endpoint), seams).Run(ctx, upgrade.Request{
+			progress := upgrade.New(remote, seams).Run(ctx, upgrade.Request{
 				Version: cmd.String(flagVersion),
 				Yes:     cmd.Bool(flagYes),
 				Check:   cmd.Bool(flagCheck),

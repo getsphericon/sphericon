@@ -47,10 +47,10 @@ func NewResolver(cipher *secrets.Cipher, catalog *Catalog, opts ...ResolverOptio
 	return r
 }
 
-// Sender decrypts the config of row, the Integration supplied by the caller, and
+// sender decrypts the config of row, the Integration supplied by the caller, and
 // builds a ready sender of row's Channel (Catalog.Build). Returns ErrNoProvider when row is nil,
 // and ErrUnusableConfig when its configuration does not decrypt or does not build.
-func (r *Resolver) Sender(_ context.Context, s *ent.Scoped, row *ent.Integration) (any, error) {
+func (r *Resolver) sender(s *ent.Scoped, row *ent.Integration) (any, error) {
 	if row == nil {
 		return nil, ErrNoProvider
 	}
@@ -70,44 +70,32 @@ func (r *Resolver) Sender(_ context.Context, s *ent.Scoped, row *ent.Integration
 	return built, nil
 }
 
-// EmailSender is Sender for an email Integration, typed: the sender of an Integration of another
-// Channel sends no email and is an error.
-func (r *Resolver) EmailSender(ctx context.Context, s *ent.Scoped, row *ent.Integration) (EmailSender, error) {
-	built, err := r.Sender(ctx, s, row)
+// EmailSender is the sender of an email Integration, typed: the sender of an Integration of
+// another Channel sends no email and is an error.
+func (r *Resolver) EmailSender(_ context.Context, s *ent.Scoped, row *ent.Integration) (EmailSender, error) {
+	built, err := r.sender(s, row)
 	if err != nil {
 		return nil, err
 	}
-	sender, ok := built.(EmailSender)
-	if !ok {
-		return nil, fmt.Errorf("integration %d of channel %q sends no email", row.ID, row.Channel)
-	}
-	return sender, nil
+	return as[EmailSender](built, "integration %d of channel %q sends no email", row.ID, row.Channel)
 }
 
-// TelegramBot is Sender for a Telegram Integration, typed: the sender of an Integration of another
-// Channel is no bot and is an error.
-func (r *Resolver) TelegramBot(ctx context.Context, s *ent.Scoped, row *ent.Integration) (TelegramBot, error) {
-	built, err := r.Sender(ctx, s, row)
+// TelegramBot is the sender of a Telegram Integration, typed: the sender of an Integration of
+// another Channel is no bot and is an error.
+func (r *Resolver) TelegramBot(_ context.Context, s *ent.Scoped, row *ent.Integration) (TelegramBot, error) {
+	built, err := r.sender(s, row)
 	if err != nil {
 		return nil, err
 	}
-	bot, ok := built.(TelegramBot)
-	if !ok {
-		return nil, fmt.Errorf("integration %d of channel %q is no Telegram bot", row.ID, row.Channel)
-	}
-	return bot, nil
+	return as[TelegramBot](built, "integration %d of channel %q is no Telegram bot", row.ID, row.Channel)
 }
 
-// SMSSender is Sender for an SMS Integration, typed: the sender of an Integration of another
+// SMSSender is the sender of an SMS Integration, typed: the sender of an Integration of another
 // Channel sends no text and is an error.
-func (r *Resolver) SMSSender(ctx context.Context, s *ent.Scoped, row *ent.Integration) (SMSSender, error) {
-	built, err := r.Sender(ctx, s, row)
+func (r *Resolver) SMSSender(_ context.Context, s *ent.Scoped, row *ent.Integration) (SMSSender, error) {
+	built, err := r.sender(s, row)
 	if err != nil {
 		return nil, err
 	}
-	sender, ok := built.(SMSSender)
-	if !ok {
-		return nil, fmt.Errorf("integration %d of channel %q sends no SMS", row.ID, row.Channel)
-	}
-	return sender, nil
+	return as[SMSSender](built, "integration %d of channel %q sends no SMS", row.ID, row.Channel)
 }
