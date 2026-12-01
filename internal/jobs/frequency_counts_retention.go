@@ -2,7 +2,6 @@ package jobs
 
 import (
 	"context"
-	"log/slog"
 
 	"github.com/riverqueue/river"
 
@@ -32,11 +31,5 @@ func NewPruneFrequencyCountsWorker(module *frequencycap.Module, client *ent.Clie
 
 func (w *PruneFrequencyCountsWorker) Work(ctx context.Context, _ *river.Job[PruneFrequencyCountsArgs]) error {
 	deleted, err := w.caps.Prune(ctx, w.ent, eventsRetentionBatch)
-	if err != nil {
-		return err
-	}
-	if deleted > 0 {
-		slog.InfoContext(ctx, "expired frequency count rows pruned", "deleted", deleted)
-	}
-	return nil
+	return logPruned(ctx, "expired frequency count rows pruned", deleted, err)
 }

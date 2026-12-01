@@ -501,8 +501,7 @@ var infraPackage = do.Package(
 			Delivery:             do.MustInvoke[deliveryClient](i).Doer,
 			Retention:            jobs.Retention{Events: cfg.EventsRetention, UnverifiedUsers: cfg.UnverifiedUserRetention, CapturedMessages: cfg.TestInboxRetention},
 			Webhooks:             edition.Webhooks,
-			Instance:             do.MustInvoke[*instancestates.Module](i),
-		}, eejobs.Extension(eejobs.Deps{
+		}, jobs.InstanceExtension(do.MustInvoke[*instancestates.Module](i)), eejobs.Extension(eejobs.Deps{
 			Retention:       do.MustInvoke[*auditlogretention.UseCase](i),
 			Detector:        do.MustInvoke[*abusedetector.Detector](i),
 			Audit:           edition.Audit,

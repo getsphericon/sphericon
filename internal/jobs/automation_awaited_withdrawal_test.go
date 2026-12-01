@@ -65,10 +65,10 @@ func publishedAwaiting(t *testing.T, env *testhelper.TestEnv, trigger, name, act
 
 // enrollOn enrolls the Contact of Acme on the Trigger's Event, occurred now on the clock, and
 // returns its one Enrollment in the Automation.
-func enrollOn(t *testing.T, env *testhelper.TestEnv, clock *harnessClock, trigger string, automationID, contactID int64) int64 {
+func enrollOn(t *testing.T, env *testhelper.TestEnv, clock *testhelper.Clock, trigger string, automationID, contactID int64) int64 {
 	t.Helper()
 	err := testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.AcmeID),
-		automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: trigger, OccurredAt: clock.now}})
+		automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: trigger, OccurredAt: clock.Now()}})
 	require.NoError(t, err)
 	return enrollmentOf(t, env, automationID, contactID)
 }
@@ -88,9 +88,9 @@ func clickAs(t *testing.T, env *testhelper.TestEnv, messageID int64) {
 
 // orderAs records the Contact's order, occurred now on the clock, and works the trigger job it
 // queues.
-func orderAs(t *testing.T, env *testhelper.TestEnv, clock *harnessClock, contactID int64) {
+func orderAs(t *testing.T, env *testhelper.TestEnv, clock *testhelper.Clock, contactID int64) {
 	t.Helper()
-	ev := &events.CollectedEvent{WorkspaceID: fixtures.AcmeID, ContactID: contactID, Action: "order.created", Properties: map[string]any{"product": "Lamp"}, OccurredAt: clock.now}
+	ev := &events.CollectedEvent{WorkspaceID: fixtures.AcmeID, ContactID: contactID, Action: "order.created", Properties: map[string]any{"product": "Lamp"}, OccurredAt: clock.Now()}
 	require.NoError(t, env.Publisher().Publish(t.Context(), ev))
 	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
 }
@@ -118,7 +118,7 @@ func TestARefusalOfTrackingDeletesTheKeptCopyOfTheDestinationsClick(t *testing.T
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 	fs := &fakeSender{}
-	stepper := stepperAt(env, newMod(env, resolvingTo(fs), clock.read), clock.read)
+	stepper := stepperAt(env, newMod(env, resolvingTo(fs), clock.Now), clock.Now)
 	welcome := welcomeEmail()
 	thanks := automationstep.Step{ID: automationstep.NewID(), Payload: automationstep.Email{Subject: "Thanks", Body: "<p>Clicked [{{ awaited.click.action }}]</p>"}}
 	clicks := publishedAwaiting(t, env, clickFlowTrigger, "click", systemevent.EmailClicked, []automationstep.Step{welcome}, []automationstep.Step{thanks})
@@ -158,7 +158,7 @@ func TestARefusalOfTrackingDeletesTheKeptCopyOfTheDestinationsClick(t *testing.T
 	againOrder, _ := keptBy(t, env, alicesOrder, purchases.wait)
 	assert.Equal(t, []any{"", clicks.arrived, systemevent.EmailClicked, "order.created"}, []any{againAlice, againPath, againBob, againOrder}, "a second run changes nothing more")
 
-	clock.now = clock.now.Add(2 * time.Hour)
+	clock.Advance(2 * time.Hour)
 	env.RunQueuedSteps(t, stepper)
 
 	thanksMails := thanksSent(fs)
@@ -191,7 +191,7 @@ func moveAddress(t *testing.T, env *testhelper.TestEnv, contactID int64, address
 func TestAnErasureBeforeTheReachBackDeletesTheKeptCopyOfTheAddressesClick(t *testing.T) {
 	env, clock := waitUntilEnv(t, time.Now().UTC().Truncate(time.Second))
 	fs := &fakeSender{}
-	stepper := stepperAt(env, newMod(env, resolvingTo(fs), clock.read), clock.read)
+	stepper := stepperAt(env, newMod(env, resolvingTo(fs), clock.Now), clock.Now)
 	welcome := welcomeEmail()
 	clicks := publishedAwaiting(t, env, clickFlowTrigger, "click", systemevent.EmailClicked, []automationstep.Step{welcome}, nil)
 	alice := enrollOn(t, env, clock, clickFlowTrigger, clicks.automationID, fixtures.ContactAliceID)

@@ -2,7 +2,6 @@ package jobs
 
 import (
 	"context"
-	"log/slog"
 	"time"
 
 	"github.com/riverqueue/river"
@@ -36,11 +35,5 @@ func NewPrunePendingSignupsWorker(acc *users.Module) *PrunePendingSignupsWorker 
 
 func (w *PrunePendingSignupsWorker) Work(ctx context.Context, _ *river.Job[PrunePendingSignupsArgs]) error {
 	deleted, err := w.users.PruneExpiredPendingSignups(ctx)
-	if err != nil {
-		return err
-	}
-	if deleted > 0 {
-		slog.InfoContext(ctx, "expired pending sign-ups pruned", "deleted", deleted)
-	}
-	return nil
+	return logPruned(ctx, "expired pending sign-ups pruned", deleted, err)
 }

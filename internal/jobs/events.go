@@ -28,7 +28,7 @@ func EventConsumers() []events.Consumer {
 		{Wants: isOrder, Job: events.EnvelopeJob[OrderEventArgs]},
 		{Wants: triggers, Job: evaluateTrigger},
 		{Wants: firesRules, Job: evaluateRules},
-		{Wants: reachesWebhooks, Job: events.EnvelopeJob[WebhookEventArgs]},
+		{Wants: events.ReachesWebhooks, Job: events.EnvelopeJob[WebhookEventArgs]},
 		{Wants: countsOnBroadcast, Job: func(env events.Envelope, ev events.DomainEvent) river.JobArgs {
 			e, _ := ev.(*events.MessageUnsubscribed) // countsOnBroadcast established the type.
 			return BroadcastUnsubscribeEventArgs{WorkspaceID: env.WorkspaceID, MessageID: e.OutboundMessageID, ObservedAt: e.ObservedAt}
@@ -45,12 +45,6 @@ type WebhookEventArgs struct {
 }
 
 func (WebhookEventArgs) Kind() string { return "event_webhook" }
-
-// reachesWebhooks wants every event a Workspace's endpoints may receive (events.ReachesWebhooks).
-// Which endpoints receive one is the job's to find.
-func reachesWebhooks(env events.Envelope, ev events.DomainEvent) bool {
-	return events.ReachesWebhooks(env, ev)
-}
 
 // WebhookEventWorker serializes an event into its public webhook body (events.WebhookDeliveryOf)
 // and hands it to the dispatcher, which queues one delivery job per enabled endpoint whose filter
@@ -87,8 +81,11 @@ func (w *WebhookEventWorker) Work(ctx context.Context, job *river.Job[WebhookEve
 // events.IsHistory) and made by a person (a scanner's open or click neither enrolls nor ends an
 // Enrollment, ADR 0053). An administrative action (an Audit entry) is never one.
 func triggers(env events.Envelope, ev events.DomainEvent) bool {
+	if events.IsHistory(env) {
+		return false
+	}
 	p, projected := events.ProjectionOf(ev)
-	return projected && !events.IsHistory(env) && p.ContactID != 0 && !p.Machine
+	return projected && p.ContactID != 0 && !p.Machine
 }
 
 // firesRules wants what triggers wants, except an event a Rule's Action published (its envelope
