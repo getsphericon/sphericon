@@ -229,10 +229,7 @@ export function WorkspaceLayout() {
       headerRight={
         <Group gap="sm" wrap="nowrap" flex={1} miw={0} justify="flex-end">
           <WorkspaceSwitcher workspaceId={workspaceId} workspaces={workspaces} />
-          <UserMenu
-            workspaceId={workspaceId}
-            accountLink={current?.accountLinkAvailable ?? false}
-          />
+          <UserMenu workspaceId={workspaceId} />
         </Group>
       }
     />

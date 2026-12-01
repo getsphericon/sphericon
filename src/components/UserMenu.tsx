@@ -6,7 +6,7 @@ import {
   IconSettings,
   IconUser,
 } from '@tabler/icons-react'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import {
@@ -14,40 +14,50 @@ import {
   siteWorkspacesAccountLinkMutation,
 } from '../generated/site/@tanstack/react-query.gen.ts'
 import { useLogout } from '../hooks/useLogout.ts'
-import { useNotify } from '../hooks/useNotify.ts'
+import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 import { Route as profileRoute } from '../routes/account/index.tsx'
 import { Route as settingsRoute } from '../routes/workspaces/$workspaceId/settings/index.tsx'
+import { workspaceOptions } from '../utils/workspace.ts'
 import { DeletedWorkspacesMenuSection } from './DeletedWorkspacesMenuSection.tsx'
 import { MenuItemLink } from './RouterLink.tsx'
 
-// UserMenu is the header account dropdown: the signed-in User's block (it opens the profile),
-// workspace settings, logout.
-// `workspaceId` is the active workspace (absent in the account layout); the workspace
-// settings item only renders when one is set. Logout is useLogout.
-export function UserMenu({
-  workspaceId,
-  accountLink = false,
-}: {
-  workspaceId?: string
-  accountLink?: boolean
-}) {
+// The Account link of a Workspace that offers one (`accountLinkAvailable`): the server mints a
+// short-lived token and names the page; the app only opens it.
+function AccountLinkItem({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
-  const notify = useNotify()
-  const me = useQuery(siteUserGetMeOptions()).data
-
-  // The Account link: the server mints a short-lived token and names the page; the
-  // app only opens it.
-  const accountLinkMutation = useMutation({
-    ...siteWorkspacesAccountLinkMutation(),
-    onSuccess: ({ url, token }) => {
+  const { data: workspace } = useQuery(workspaceOptions(workspaceId))
+  const accountLink = useResourceMutation({
+    mutation: siteWorkspacesAccountLinkMutation(),
+    // Opening the page changes nothing the app holds.
+    invalidate: false,
+    errorTitle: t(($) => $.userMenu.accountErrorTitle),
+    onDone: ({ url, token }) => {
       const target = new URL(url)
       target.searchParams.set('token', token)
       window.open(target.toString(), '_blank', 'noopener')
     },
-    onError: () => {
-      notify({ outcome: 'error', message: t(($) => $.userMenu.accountErrorTitle) })
-    },
   })
+
+  if (!workspace?.accountLinkAvailable) {
+    return null
+  }
+  return (
+    <Menu.Item
+      leftSection={<IconExternalLink size={16} />}
+      onClick={() => accountLink.mutate({ path: { workspaceId } })}
+    >
+      {t(($) => $.userMenu.account)}
+    </Menu.Item>
+  )
+}
+
+// UserMenu is the header account dropdown: the signed-in User's block (it opens the profile),
+// workspace settings, the Account link, logout.
+// `workspaceId` is the active workspace (absent in the account layout); the workspace
+// items only render when one is set. Logout is useLogout.
+export function UserMenu({ workspaceId }: { workspaceId?: string }) {
+  const { t } = useTranslation()
+  const me = useQuery(siteUserGetMeOptions()).data
 
   const logoutMutation = useLogout()
 
@@ -68,11 +78,9 @@ export function UserMenu({
 
       <Menu.Dropdown>
         <MenuItemLink leftSection={<IconUser size={16} />} to={profileRoute.to} py="xs">
-          <Group gap="sm" wrap="nowrap">
-            <Avatar radius="xl" size={36} color="blue">
-              {me ? me.name.charAt(0).toUpperCase() : <IconUser size={18} />}
-            </Avatar>
-            {me ? (
+          {me ? (
+            <Group gap="sm" wrap="nowrap">
+              <Avatar radius="xl" size={36} color="initials" name={me.name} />
               <div>
                 <Text size="sm" fw={500}>
                   {me.name}
@@ -81,10 +89,15 @@ export function UserMenu({
                   {me.email}
                 </Text>
               </div>
-            ) : (
+            </Group>
+          ) : (
+            <Group gap="sm" wrap="nowrap">
+              <Avatar radius="xl" size={36} color="blue">
+                <IconUser size={18} />
+              </Avatar>
               <Text size="sm">{t(($) => $.userMenu.profile)}</Text>
-            )}
-          </Group>
+            </Group>
+          )}
         </MenuItemLink>
         <Menu.Divider />
         {workspaceId ? (
@@ -96,14 +109,7 @@ export function UserMenu({
             {t(($) => $.userMenu.workspaceSettings)}
           </MenuItemLink>
         ) : null}
-        {workspaceId && accountLink ? (
-          <Menu.Item
-            leftSection={<IconExternalLink size={16} />}
-            onClick={() => accountLinkMutation.mutate({ path: { workspaceId } })}
-          >
-            {t(($) => $.userMenu.account)}
-          </Menu.Item>
-        ) : null}
+        {workspaceId ? <AccountLinkItem workspaceId={workspaceId} /> : null}
         <DeletedWorkspacesMenuSection />
         <Menu.Divider />
         <Menu.Item leftSection={<IconLogout size={16} />} onClick={() => logoutMutation.mutate({})}>
