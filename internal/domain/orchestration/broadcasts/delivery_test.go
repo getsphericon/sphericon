@@ -42,6 +42,11 @@ func (m *mailbox) Send(_ context.Context, msg messaging.EmailMessage) (messaging
 	return messaging.Receipt{}, nil
 }
 
+// recipients is the address each sent message went to, in the order sent.
+func (m *mailbox) recipients() []string {
+	return lo.Map(m.sent, func(msg messaging.EmailMessage, _ int) string { return msg.To })
+}
+
 // provider resolves the Workspace's email provider: the mailbox, or err when set (no usable
 // Integration).
 type provider struct {
@@ -140,7 +145,8 @@ func TestSentRecipientIsRecordedAndSettlesTheBroadcast(t *testing.T) {
 	msg := d.messageOf(id)
 	assert.Equal(t, outboundmessage.StatusSent, msg.Status)
 	assert.NotNil(t, msg.SentAt)
-	assert.Len(t, d.box.sent, 1)
+	sentTo := d.box.recipients()
+	assert.Equal(t, []string{fixtures.ContactAliceEmail}, sentTo)
 	b := d.broadcastRow()
 	assert.Nil(t, b.HoldReason, "a send clears the hold reason")
 	assert.Equal(t, broadcast.StatusSent, b.Status, "the last pending recipient settles the Broadcast")
@@ -154,7 +160,8 @@ func TestSendRecipientIsIdempotent(t *testing.T) {
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, id))
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, id))
 
-	assert.Len(t, d.box.sent, 1)
+	sentTo := d.box.recipients()
+	assert.Equal(t, []string{fixtures.ContactAliceEmail}, sentTo)
 }
 
 func TestRecipientWithoutEmailFailsWithAReason(t *testing.T) {

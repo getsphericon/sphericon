@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	standardwebhooks "github.com/standard-webhooks/standard-webhooks/libraries/go"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -15,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -53,8 +55,8 @@ func TestACallbackIsInterpretedInTheWorkspaceItsIngestKeyNames(t *testing.T) {
 
 	require.NoError(t, err)
 	got := env.QueuedEnvelopes(t, systemevent.EmailBounced)
-	require.Len(t, got, 1)
-	assert.Equal(t, int64(fixtures.AcmeID), got[0].WorkspaceID)
+	workspaces := lo.Map(got, func(e events.Envelope, _ int) int64 { return e.WorkspaceID })
+	assert.Equal(t, []int64{fixtures.AcmeID}, workspaces)
 }
 
 func TestACallbackToAnUnknownKeyHasNoHook(t *testing.T) {
@@ -73,7 +75,8 @@ func TestACallbackToADeletedWorkspacesKeyHasNoHook(t *testing.T) {
 	err := receiver(env).Receive(t.Context(), bounce(t, fixtures.IntegrationAcmeGenericAIngestKey, secretGenericA, fixtures.ContactAliceEmail))
 
 	require.ErrorIs(t, err, callbackinterpretation.ErrNoHook)
-	assert.Empty(t, env.QueuedEnvelopes(t, systemevent.EmailBounced))
+	bounces := env.QueuedEnvelopes(t, systemevent.EmailBounced)
+	assert.Empty(t, bounces)
 }
 
 // An Integration accepts only its own secret: the Preset's refusal comes back as it is.
@@ -83,5 +86,6 @@ func TestACallbackSignedForAnotherIntegrationIsNotAuthentic(t *testing.T) {
 	err := receiver(env).Receive(t.Context(), bounce(t, fixtures.IntegrationAcmeGenericBIngestKey, secretGenericA, fixtures.ContactAliceEmail))
 
 	require.ErrorIs(t, err, preset.ErrUnauthentic)
-	assert.Empty(t, env.QueuedEnvelopes(t, systemevent.EmailBounced))
+	bounces := env.QueuedEnvelopes(t, systemevent.EmailBounced)
+	assert.Empty(t, bounces)
 }

@@ -15,7 +15,7 @@ import type {
 import { Route as brandKitRoute } from '../../routes/workspaces/$workspaceId/brand-kit.tsx'
 import { hex, workspace as workspacePayload } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
-import { recording } from '../../test/recording.ts'
+import { recording, requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -99,11 +99,11 @@ test('brand_kit:manage saves the Brand kit and the first save announces the star
 })
 
 test('a saved kit is recreated into starter templates only after a confirmation', async () => {
-  let recreated = 0
+  const recreateRequests: string[] = []
   worker.use(
     handleSiteBrandKitGet({ body: KIT }),
-    handleSiteBrandKitRecreateStarterTemplates(() => {
-      recreated += 1
+    handleSiteBrandKitRecreateStarterTemplates(({ request }) => {
+      recreateRequests.push(requestTarget(request))
       return HttpResponse.json([], { status: 201 })
     }),
   )
@@ -112,11 +112,13 @@ test('a saved kit is recreated into starter templates only after a confirmation'
   await screen.getByRole('button', { name: 'Recreate the starter templates' }).click()
   await expect.element(screen.getByText(/Templates and messages that already exist/)).toBeVisible()
   await screen.getByRole('button', { name: 'Cancel' }).click()
-  expect(recreated).toBe(0)
+  expect(recreateRequests).toEqual([])
 
   await screen.getByRole('button', { name: 'Recreate the starter templates' }).click()
   await screen.getByRole('button', { name: 'Recreate', exact: true }).click()
-  await expect.poll(() => recreated).toBe(1)
+  await expect
+    .poll(() => recreateRequests)
+    .toEqual(['POST /site/workspaces/AcmeWs01/brand-kit/starter-templates'])
 })
 
 // A save made on a revision someone moved past (ADR 0119): the page keeps the edit and says the

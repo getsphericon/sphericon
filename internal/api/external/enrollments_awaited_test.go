@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -80,12 +81,13 @@ func TestExternalEnrollmentsReturnTheKeptEventWhileTheEnrollmentRuns(t *testing.
 	require.NoError(t, err)
 
 	assert.Empty(t, waiting.Awaited, "nothing arrived yet")
-	require.Len(t, running.Awaited, 1)
+	awaited := lo.Map(running.Awaited, func(e externalapi.KeptEvent, _ int) string { return e.Name })
+	require.Equal(t, []string{"purchase"}, awaited)
 	kept := running.Awaited[0]
-	assert.Equal(t, "purchase", kept.Name)
 	assert.Equal(t, "order.created", kept.Action)
 	assert.JSONEq(t, `"Lamp"`, string(kept.Properties["product"]))
-	require.Len(t, listed.Items, 1)
+	listedIDs := lo.Map(listed.Items, func(e externalapi.EnrollmentResource, _ int) int64 { return int64(e.ID) })
+	require.Equal(t, []int64{runID}, listedIDs)
 	assert.Equal(t, running.Awaited, listed.Items[0].Awaited, "the list returns it too")
 	assert.Equal(t, externalapi.EnrollmentStatusExited, ended.Status)
 	assert.Empty(t, ended.Awaited, "cleared when it ended")

@@ -4,7 +4,9 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"io/fs"
 	"maps"
+	"path"
 	"strings"
 	"sync"
 	"testing"
@@ -13,9 +15,11 @@ import (
 
 	_ "github.com/jackc/pgx/v5/stdlib"
 	"github.com/pressly/goose/v3/lock"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	sphericon "github.com/getsphericon/sphericon"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -61,15 +65,22 @@ func TestStatusOnAnEmptyDatabaseListsEveryMigrationAndLeavesItEmpty(t *testing.T
 	require.NoError(t, err)
 	assert.Zero(t, st.Current)
 	assert.Positive(t, st.Newest)
-	assert.NotEmpty(t, st.Pending)
+	embedded, err := fs.Glob(sphericon.MigrationsFS, "migrations/*.sql")
+	require.NoError(t, err)
+	wantSQL := lo.Map(embedded, func(p string, _ int) string { return path.Base(p) })
+	pendingSQL := lo.FilterMap(st.Pending, func(p string, _ int) (string, bool) { return path.Base(p), strings.HasSuffix(p, ".sql") })
+	assert.Equal(t, wantSQL, pendingSQL, "every embedded SQL migration is pending, oldest first")
 
 	again, err := db.Status(t.Context(), sqlDB)
 	require.NoError(t, err)
 	assert.Equal(t, st, again)
 
-	applied, err := db.Migrate(t.Context(), sqlDB)
+	_, err = db.Migrate(t.Context(), sqlDB)
 	require.NoError(t, err)
-	assert.Len(t, st.Pending, applied)
+	migrated, err := db.Status(t.Context(), sqlDB)
+	require.NoError(t, err)
+	assert.Empty(t, migrated.Pending, "every migration Status listed ran")
+	assert.Equal(t, st.Newest, migrated.Current)
 }
 
 // Migrate has no time limit of its own: it applies a migration under a context with no
@@ -127,7 +138,8 @@ func TestMigrateFSAppliesMissingOlderMigrationsOnce(t *testing.T) {
 	applied, err := db.MigrateFS(t.Context(), sqlDB, files)
 	require.NoError(t, err)
 	assert.Equal(t, 2, applied)
-	assert.Equal(t, 1, testhelper.ColumnsOf(t, sqlDB, "older", "note"))
+	olderColumns := testhelper.ColumnsOf(t, sqlDB, "older")
+	assert.Equal(t, []string{"id", "note"}, olderColumns)
 
 	applied, err = db.MigrateFS(t.Context(), sqlDB, files)
 	require.NoError(t, err)
@@ -154,8 +166,10 @@ func TestMigrateFSRetriesALockWaitWithoutStallingTheTablesQueries(t *testing.T) 
 	require.NoError(t, err)
 
 	commit()
-	require.NoError(t, testhelper.Receive(t, done, "the migration finishes"))
-	assert.Equal(t, 1, testhelper.ColumnsOf(t, sqlDB, "busy", "note"))
+	migrated := testhelper.Receive(t, done, "the migration finishes")
+	require.NoError(t, migrated)
+	busyColumns := testhelper.ColumnsOf(t, sqlDB, "busy")
+	assert.Equal(t, []string{"id", "note"}, busyColumns)
 }
 
 // A migration whose lock stays taken until its context ends fails naming the migration.
@@ -187,8 +201,10 @@ func TestMigrateFSLetsANoTransactionMigrationWaitForOlderTransactions(t *testing
 		"the build still waits past the limit a transaction's wait has")
 	commit()
 
-	require.NoError(t, testhelper.Receive(t, done, "the migration finishes"))
-	assert.True(t, testhelper.IndexIsValid(t, sqlDB, "busy_id"))
+	migrated := testhelper.Receive(t, done, "the migration finishes")
+	require.NoError(t, migrated)
+	valid := testhelper.IndexIsValid(t, sqlDB, "busy_id")
+	assert.True(t, valid)
 }
 
 // A migration that finds the migration lock taken reports who holds it while it waits, and once
@@ -212,6 +228,6 @@ func TestMigrateFSReportsWhoHoldsTheMigrationLockWhileItWaits(t *testing.T) {
 	require.NoError(t, err)
 	taken := logs.String()
 	assert.Contains(t, taken, "took the migration lock")
-	columns := testhelper.ColumnsOf(t, sqlDB, "busy", "id")
-	assert.Equal(t, 1, columns)
+	columns := testhelper.ColumnsOf(t, sqlDB, "busy")
+	assert.Equal(t, []string{"id"}, columns)
 }

@@ -4,13 +4,16 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
 	entuser "github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/useridentity"
+	"github.com/getsphericon/sphericon/ent/workspace"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -37,11 +40,11 @@ func identitiesOf(t *testing.T, env *testhelper.TestEnv, u *ent.User) []*ent.Use
 	return identities
 }
 
-func usersWithEmail(t *testing.T, env *testhelper.TestEnv, email string) int {
+func userIDsWithEmail(t *testing.T, env *testhelper.TestEnv, email string) []int64 {
 	t.Helper()
-	n, err := env.DB.User.Query().Where(entuser.EmailEqualFold(email)).Count(t.Context())
+	ids, err := env.DB.User.Query().Where(entuser.EmailEqualFold(email)).IDs(t.Context())
 	require.NoError(t, err)
-	return n
+	return ids
 }
 
 // notMeLink is the token of the "this was not me" link in the newest system mail.
@@ -64,41 +67,48 @@ func TestSigninAProvenUserIsLinkedSilentlyAndKeepsThePassword(t *testing.T) {
 	resp := signInWith(t, fake, b, patWithGoogle, "")
 
 	assert.Equal(t, "/", resp.Header.Get("Location"))
-	assert.Equal(t, http.StatusOK, meStatus(t, b), "the person is in")
-	assert.Equal(t, 1, usersWithEmail(t, env, patEmail), "no duplicate account")
+	status := meStatus(t, b)
+	assert.Equal(t, http.StatusOK, status, "the person is in")
+	accounts := userIDsWithEmail(t, env, patEmail)
+	assert.Equal(t, []int64{pat.ID}, accounts, "no duplicate account")
 	identities := identitiesOf(t, env, pat)
-	require.Len(t, identities, 1)
-	assert.Equal(t, patWithGoogle.Subject, identities[0].Subject)
-	assert.Equal(t, http.StatusOK, loginStatus(t, env, patEmail, patPassword), "the password still works")
+	subjects := lo.Map(identities, func(i *ent.UserIdentity, _ int) string { return i.Subject })
+	assert.Equal(t, []string{patWithGoogle.Subject}, subjects)
+	login := loginStatus(t, env, patEmail, patPassword)
+	assert.Equal(t, http.StatusOK, login, "the password still works")
 	after := userByEmail(t, env, patEmail)
 	assert.Equal(t, pat.SessionEpoch+1, after.SessionEpoch, "a link ends the other sessions")
-	assert.Equal(t, http.StatusUnauthorized, sendWithSession(t, env, http.MethodGet, "/site/me", patSession.Value, "").Code, "Pat's earlier session ended")
+	rec := sendWithSession(t, env, http.MethodGet, "/site/me", patSession.Value, "")
+	assert.Equal(t, http.StatusUnauthorized, rec.Code, "Pat's earlier session ended")
 	assert.Equal(t, "Pat", after.Name, "the account keeps its own name")
 }
 
 func TestSigninLinkingNoticesTheOwnerByMail(t *testing.T) {
 	env, fake := signinEnv(t)
 	signUpAndVerify(t, env, "Pat", patEmail, patPassword)
-	before := len(env.SystemMail.Messages())
+	previous := noticeHeaders(env.SystemMail.Messages())
 
 	signInWith(t, fake, env.NewRedirectBrowser(t), patWithGoogle, "")
 
 	messages := env.SystemMail.Messages()
-	require.Len(t, messages, before+1)
+	headers := noticeHeaders(messages)
+	require.Equal(t, append(previous, noticeHeader{patEmail, "A sign-in provider was linked to your Sphericon account"}), headers)
 	notice := messages[len(messages)-1]
 	assert.Equal(t, patEmail, notice.To)
 	assert.Contains(t, notice.Text, "Google")
-	assert.NotEmpty(t, notMeLink(t, env))
+	notMe := notMeLink(t, env)
+	assert.NotEmpty(t, notMe)
 }
 
 func TestSigninAKnownIdentityOrANewPersonSendsNoLinkNotice(t *testing.T) {
 	env, fake := signinEnv(t)
-	before := len(env.SystemMail.Messages())
+	before := env.SystemMail.Messages()
 
 	signInWith(t, fake, env.NewRedirectBrowser(t), newcomer, "")
 	signInWith(t, fake, env.NewRedirectBrowser(t), newcomer, "")
 
-	assert.Len(t, env.SystemMail.Messages(), before)
+	after := env.SystemMail.Messages()
+	assert.Equal(t, before, after)
 }
 
 func TestSigninTheNotMeLinkUnlinksTheIdentityAndEndsEverySession(t *testing.T) {
@@ -114,10 +124,14 @@ func TestSigninTheNotMeLinkUnlinksTheIdentityAndEndsEverySession(t *testing.T) {
 	err := env.SiteAnonymous(t).SiteAuthSigninNotMe(t.Context(), &siteapi.SiteSigninNotMeInput{Token: token})
 
 	require.NoError(t, err)
-	assert.Empty(t, identitiesOf(t, env, pat), "the identity is gone")
-	assert.Equal(t, http.StatusUnauthorized, workspacesStatus(t, env, patSession.Value), "the old session ended")
-	assert.Equal(t, http.StatusUnauthorized, meStatus(t, linked), "so did the one the link started")
-	assert.Equal(t, http.StatusOK, loginStatus(t, env, patEmail, patPassword), "the password still works")
+	identities := identitiesOf(t, env, pat)
+	assert.Empty(t, identities, "the identity is gone")
+	sessionStatus := workspacesStatus(t, env, patSession.Value)
+	assert.Equal(t, http.StatusUnauthorized, sessionStatus, "the old session ended")
+	status := meStatus(t, linked)
+	assert.Equal(t, http.StatusUnauthorized, status, "so did the one the link started")
+	login := loginStatus(t, env, patEmail, patPassword)
+	assert.Equal(t, http.StatusOK, login, "the password still works")
 }
 
 func TestSigninTheNotMeLinkWorksOnce(t *testing.T) {
@@ -135,7 +149,8 @@ func TestSigninTheNotMeLinkWorksOnce(t *testing.T) {
 	err = anonymous.SiteAuthSigninNotMe(t.Context(), &siteapi.SiteSigninNotMeInput{Token: token})
 
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, http.StatusOK, meStatus(t, b), "the old link ended nothing of the new link")
+	status := meStatus(t, b)
+	assert.Equal(t, http.StatusOK, status, "the old link ended nothing of the new link")
 }
 
 func TestSigninTheNotMeLinkRefusesATokenOfAnotherKind(t *testing.T) {
@@ -157,14 +172,18 @@ func TestSigninLinkingAnUnprovenAddressClearsThePasswordAndEndsTheSessions(t *te
 	resp := signInWith(t, fake, b, johnWithGoogle, "")
 
 	assert.Equal(t, "/", resp.Header.Get("Location"))
-	assert.Equal(t, http.StatusOK, meStatus(t, b), "the provider's proof signs in")
-	assert.Equal(t, http.StatusUnauthorized, loginStatus(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword), "the old password stops working")
-	assert.Equal(t, http.StatusUnauthorized, workspacesStatus(t, env, oldSession.Value), "the old session ended")
+	status := meStatus(t, b)
+	assert.Equal(t, http.StatusOK, status, "the provider's proof signs in")
+	login := loginStatus(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword)
+	assert.Equal(t, http.StatusUnauthorized, login, "the old password stops working")
+	sessionStatus := workspacesStatus(t, env, oldSession.Value)
+	assert.Equal(t, http.StatusUnauthorized, sessionStatus, "the old session ended")
 	after := userByEmail(t, env, fixtures.OwnerJohnEmail)
 	assert.Empty(t, after.PasswordHash)
 	assert.Greater(t, after.SessionEpoch, john.SessionEpoch)
 	assert.NotNil(t, after.EmailProvenAt, "the provider proved the address")
-	assert.Equal(t, 1, usersWithEmail(t, env, fixtures.OwnerJohnEmail))
+	accounts := userIDsWithEmail(t, env, fixtures.OwnerJohnEmail)
+	assert.Equal(t, []int64{fixtures.OwnerJohnID}, accounts)
 }
 
 func TestSigninLinkingAnUnprovenAddressNoticesTheOwnerToo(t *testing.T) {
@@ -172,7 +191,8 @@ func TestSigninLinkingAnUnprovenAddressNoticesTheOwnerToo(t *testing.T) {
 
 	signInWith(t, fake, env.NewRedirectBrowser(t), johnWithGoogle, "")
 
-	assert.NotEmpty(t, notMeLink(t, env))
+	notMe := notMeLink(t, env)
+	assert.NotEmpty(t, notMe)
 }
 
 func TestSigninTheNotMeLinkOfAnUnprovenTakeoverLeavesNoWayInButTheReset(t *testing.T) {
@@ -188,7 +208,8 @@ func TestSigninTheNotMeLinkOfAnUnprovenTakeoverLeavesNoWayInButTheReset(t *testi
 	_, body := lastSystemEmail(t, env)
 	err = env.SiteAnonymous(t).SiteAuthResetPassword(t.Context(), &siteapi.SiteResetPasswordInput{Token: tokenFromEmail(t, body), Password: "brandnewpass1"})
 	require.NoError(t, err, "the owner takes the account back by resetting the password")
-	assert.Equal(t, http.StatusOK, loginStatus(t, env, fixtures.OwnerJohnEmail, "brandnewpass1"))
+	login := loginStatus(t, env, fixtures.OwnerJohnEmail, "brandnewpass1")
+	assert.Equal(t, http.StatusOK, login)
 }
 
 func TestSigninTheVisitorSeesTheSameWhetherOrNotTheAddressExisted(t *testing.T) {
@@ -202,7 +223,10 @@ func TestSigninTheVisitorSeesTheSameWhetherOrNotTheAddressExisted(t *testing.T) 
 
 	assert.Equal(t, created.StatusCode, linked.StatusCode)
 	assert.Equal(t, created.Header.Get("Location"), linked.Header.Get("Location"))
-	assert.Len(t, linked.Cookies(), len(created.Cookies()))
+	cookieName := func(c *http.Cookie, _ int) string { return c.Name }
+	createdCookies := lo.Map(created.Cookies(), cookieName)
+	linkedCookies := lo.Map(linked.Cookies(), cookieName)
+	assert.Equal(t, createdCookies, linkedCookies)
 	assert.Equal(t, created.Body, linked.Body)
 }
 
@@ -216,17 +240,19 @@ func TestSigninAnUnverifiedUserIsTakenOverAndItsPendingPasswordRejected(t *testi
 	resp := signInWith(t, fake, b, victim, "")
 
 	assert.Equal(t, "/", resp.Header.Get("Location"))
-	assert.Equal(t, http.StatusOK, meStatus(t, b))
+	status := meStatus(t, b)
+	assert.Equal(t, http.StatusOK, status)
 	after := userByEmail(t, env, fixtures.VictimGmailSquatterEmail)
 	assert.Equal(t, squatter.ID, after.ID, "the same row, no duplicate")
 	assert.NotNil(t, after.EmailVerifiedAt, "the provider's proof makes it Verified")
 	assert.NotNil(t, after.EmailProvenAt)
 	assert.Empty(t, after.PasswordHash, "the stranger's pending password is gone")
 	assert.Equal(t, "Victim", after.Name)
-	assert.Equal(t, http.StatusUnauthorized, loginStatus(t, env, fixtures.VictimGmailSquatterEmail, fixtures.VictimGmailSquatterPassword))
-	workspaces, err := after.QueryMemberships().Count(t.Context())
+	login := loginStatus(t, env, fixtures.VictimGmailSquatterEmail, fixtures.VictimGmailSquatterPassword)
+	assert.Equal(t, http.StatusUnauthorized, login)
+	workspaces, err := after.QueryMemberships().QueryWorkspace().Select(workspace.FieldName).Strings(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, 1, workspaces, "the first Workspace is made as a verify link makes it")
+	assert.Equal(t, []string{users.FirstWorkspaceName}, workspaces, "the first Workspace is made as a verify link makes it")
 }
 
 func TestSigninATakeoverWithANameNoUserMayHaveKeepsTheRegisteredName(t *testing.T) {
@@ -236,7 +262,8 @@ func TestSigninATakeoverWithANameNoUserMayHaveKeepsTheRegisteredName(t *testing.
 	resp := signInWith(t, fake, env.NewRedirectBrowser(t), victim, "")
 
 	assert.Equal(t, "/", resp.Header.Get("Location"))
-	assert.Equal(t, fixtures.VictimGmailSquatterName, userByEmail(t, env, fixtures.VictimGmailSquatterEmail).Name)
+	user := userByEmail(t, env, fixtures.VictimGmailSquatterEmail)
+	assert.Equal(t, fixtures.VictimGmailSquatterName, user.Name)
 }
 
 func TestSigninATakenOverSignUpKeepsThePendingInvitation(t *testing.T) {
@@ -254,11 +281,12 @@ func TestSigninATakenOverSignUpKeepsThePendingInvitation(t *testing.T) {
 
 func TestSigninATakeoverOfAnUnverifiedAddressSendsNoNotice(t *testing.T) {
 	env, fake := signinEnv(t)
-	before := len(env.SystemMail.Messages())
+	before := env.SystemMail.Messages()
 
 	signInWith(t, fake, env.NewRedirectBrowser(t), testhelper.SigninIdentity{Subject: "google-subject-of-victim", Email: fixtures.VictimGmailSquatterEmail, EmailVerified: true, Name: "Victim"}, "")
 
-	assert.Len(t, env.SystemMail.Messages(), before, "the address's owner is the one signing in")
+	after := env.SystemMail.Messages()
+	assert.Equal(t, before, after, "the address's owner is the one signing in")
 }
 
 func TestSigninALinkedUserWithASecondFactorStillGetsTheChallenge(t *testing.T) {
@@ -292,7 +320,8 @@ func TestAnAcceptedInvitationProvesNoAddress(t *testing.T) {
 			&siteapi.SiteAcceptInvitationInput{}, siteapi.SitePublicInvitationsAcceptParams{Token: token})
 		require.NoError(t, err)
 		assert.Nil(t, before, "the fixture's address was never proven")
-		assert.Nil(t, userByEmail(t, env, fixtures.OutsiderOscarEmail).EmailProvenAt)
+		user := userByEmail(t, env, fixtures.OutsiderOscarEmail)
+		assert.Nil(t, user.EmailProvenAt)
 	})
 }
 
@@ -300,7 +329,8 @@ func TestTheAddressIsProvenByEveryLinkItIsMailedTo(t *testing.T) {
 	t.Run("a verify link", func(t *testing.T) {
 		env := testhelper.Setup(t)
 		signUpAndVerify(t, env, "Pat", patEmail, patPassword)
-		assert.NotNil(t, userByEmail(t, env, patEmail).EmailProvenAt)
+		user := userByEmail(t, env, patEmail)
+		assert.NotNil(t, user.EmailProvenAt)
 	})
 	t.Run("a Sign-up with verification off proves nothing", func(t *testing.T) {
 		env := gateOff(t)
@@ -319,7 +349,8 @@ func TestTheAddressIsProvenByEveryLinkItIsMailedTo(t *testing.T) {
 		_, err = env.SiteAnonymous(t).SiteAuthConfirmEmailChange(t.Context(),
 			&siteapi.SiteConfirmEmailChangeInput{Token: tokenFromEmail(t, body)}, siteapi.SiteAuthConfirmEmailChangeParams{})
 		require.NoError(t, err)
-		assert.NotNil(t, userByEmail(t, env, "moved@example.com").EmailProvenAt)
+		user := userByEmail(t, env, "moved@example.com")
+		assert.NotNil(t, user.EmailProvenAt)
 	})
 	t.Run("a reset link", func(t *testing.T) {
 		env := testhelper.Setup(t)
@@ -328,7 +359,8 @@ func TestTheAddressIsProvenByEveryLinkItIsMailedTo(t *testing.T) {
 		_, body := lastSystemEmail(t, env)
 		err = env.SiteAnonymous(t).SiteAuthResetPassword(t.Context(), &siteapi.SiteResetPasswordInput{Token: tokenFromEmail(t, body), Password: "brandnewpass1"})
 		require.NoError(t, err)
-		assert.NotNil(t, userByEmail(t, env, fixtures.OwnerJohnEmail).EmailProvenAt)
+		user := userByEmail(t, env, fixtures.OwnerJohnEmail)
+		assert.NotNil(t, user.EmailProvenAt)
 	})
 }
 
@@ -338,17 +370,21 @@ func TestAuditASilentLinkAndItsNotMeUndoNameOnlyTheProvider(t *testing.T) {
 
 	linked := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID, events.ActionUserIdentityLink)
 
-	require.Len(t, linked, 1)
-	assert.JSONEq(t, `{"provider":"google"}`, diffOf(t, linked[0]))
-	assert.NotContains(t, diffOf(t, linked[0]), johnWithGoogle.Subject)
+	linkedTargets := auditTargetIDs(linked)
+	require.Equal(t, []string{testhelper.ID(fixtures.OwnerJohnID)}, linkedTargets)
+	linkDiff := diffOf(t, linked[0])
+	assert.JSONEq(t, `{"provider":"google"}`, linkDiff)
+	assert.NotContains(t, linkDiff, johnWithGoogle.Subject)
 
 	token := notMeLink(t, env)
 	err := env.SiteAnonymous(t).SiteAuthSigninNotMe(t.Context(), &siteapi.SiteSigninNotMeInput{Token: token})
 	require.NoError(t, err)
 
 	unlinked := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID, events.ActionUserIdentityUnlink)
-	require.Len(t, unlinked, 1)
-	assert.JSONEq(t, `{"provider":"google"}`, diffOf(t, unlinked[0]))
+	unlinkedTargets := auditTargetIDs(unlinked)
+	require.Equal(t, []string{testhelper.ID(fixtures.OwnerJohnID)}, unlinkedTargets)
+	unlinkDiff := diffOf(t, unlinked[0])
+	assert.JSONEq(t, `{"provider":"google"}`, unlinkDiff)
 }
 
 // signUpPending signs up an address and leaves its verify link unused: an

@@ -169,7 +169,8 @@ func TestASelfHostedInstanceHasNoDefaultSendCap(t *testing.T) {
 			testhelper.StaffRefusal(t, setErr, http.StatusNotFound)
 			testhelper.StaffRefusal(t, clearErr, http.StatusNotFound)
 			assert.False(t, state.DefaultSendCap.IsSet())
-			assert.Equal(t, fixtureLog, diffs(t, log.Items), "the refused calls record nothing")
+			logged := diffs(t, log.Items)
+			assert.Equal(t, fixtureLog, logged, "the refused calls record nothing")
 		})
 	}
 }

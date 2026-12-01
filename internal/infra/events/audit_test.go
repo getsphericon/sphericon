@@ -30,18 +30,19 @@ func auditEntry(actorKind string) *events.AuditEntry {
 func TestAuditEntryIsNotProjectedToAnEvent(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	before, err := env.DB.Event.Query().Count(ctx)
+	before, err := env.DB.Event.Query().IDs(ctx)
 	require.NoError(t, err)
 
 	require.NoError(t, env.Bus.WithinTx(ctx, func(_ *ent.Client, pub events.Publisher) error {
 		return events.RecordAudit(ctx, pub, auditEntry(events.ActorUser))
 	}))
-	published := env.QueuedEnvelopes(t, events.NameAuditEntry)
-	require.Len(t, published, 1)
+	published := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
+	expected := auditEntry(events.ActorUser)
+	require.Equal(t, []*events.AuditEntry{expected}, published)
 
-	after, err := env.DB.Event.Query().Count(ctx)
+	after, err := env.DB.Event.Query().IDs(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, before, after)
+	assert.ElementsMatch(t, before, after)
 	assert.True(t, events.IsUnprojected(events.NameAuditEntry))
 	assert.False(t, events.IsUnprojected(systemevent.ContactCreated))
 }
@@ -56,7 +57,8 @@ func TestRecordAuditSkipsIngestAndAnonymousActors(t *testing.T) {
 		require.NoError(t, events.RecordAudit(ctx, pub, auditEntry(events.ActorIngest)))
 		return events.RecordAudit(ctx, pub, auditEntry(""))
 	}))
-	assert.Empty(t, env.QueuedEnvelopes(t, events.NameAuditEntry))
+	published := env.QueuedEnvelopes(t, events.NameAuditEntry)
+	assert.Empty(t, published)
 }
 
 // A rolled-back mutation leaves no Audit entry.
@@ -70,5 +72,6 @@ func TestRecordAuditRollsBackWithTheMutation(t *testing.T) {
 		return boom
 	})
 	require.ErrorIs(t, err, boom)
-	assert.Empty(t, env.QueuedEnvelopes(t, events.NameAuditEntry))
+	published := env.QueuedEnvelopes(t, events.NameAuditEntry)
+	assert.Empty(t, published)
 }

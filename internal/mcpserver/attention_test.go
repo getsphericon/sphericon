@@ -22,6 +22,6 @@ func TestMCPAttentionGetReturnsTheAPIReport(t *testing.T) {
 	require.NoError(t, err)
 
 	res := call(t, env.MCPClient(t, bearer), "attention_get", nil)
-	require.False(t, res.IsError, text(t, res))
-	assert.JSONEq(t, string(want), text(t, res))
+	require.False(t, res.IsError, res.Text)
+	assert.JSONEq(t, string(want), res.Text)
 }

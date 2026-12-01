@@ -3,7 +3,9 @@ package site_test
 import (
 	"net/http"
 	"testing"
+	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -29,7 +31,11 @@ func TestSiteAnalyticsNewPeopleIsRefusedForAForeignWorkspace(t *testing.T) {
 }
 
 func TestEveryRoleReadsTheNewPeopleReport(t *testing.T) {
-	env := testhelper.Setup(t)
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	// The report runs on the instant the fixtures count from, so its days are known.
+	clock.Set(env.FixturesNow())
+	days := testhelper.TrailingDays(env.FixturesNow().UTC(), 7)
 	ctx := t.Context()
 
 	for _, email := range []string{fixtures.OwnerJohnEmail, fixtures.AdminAliceEmail, fixtures.MemberMaryEmail} {
@@ -40,6 +46,7 @@ func TestEveryRoleReadsTheNewPeopleReport(t *testing.T) {
 		})
 		require.NoError(t, err, email)
 		report := res
-		assert.Len(t, report.Timeseries, 7, email)
+		dates := lo.Map(report.Timeseries, func(p siteapi.SiteNewPeoplePoint, _ int) string { return p.Date })
+		assert.Equal(t, days, dates, email)
 	}
 }

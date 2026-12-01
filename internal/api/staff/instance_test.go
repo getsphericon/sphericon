@@ -62,11 +62,13 @@ func TestAStaffMemberSwitchesTheTelemetryReportOffAndOn(t *testing.T) {
 	row, err := h.env.DB.InstanceState.Get(t.Context(), 1)
 	require.NoError(t, err)
 	assert.False(t, row.TelemetryEnabled)
-	assert.False(t, instanceState(t, c).Telemetry.Enabled)
+	switchedOff := instanceState(t, c)
+	assert.False(t, switchedOff.Telemetry.Enabled)
 
 	_, err = setTelemetry(t, c, true)
 	require.NoError(t, err)
-	assert.True(t, instanceState(t, c).Telemetry.Enabled)
+	switchedOn := instanceState(t, c)
+	assert.True(t, switchedOn.Telemetry.Enabled)
 }
 
 func TestAcknowledgingTheNoticeKeepsTheFirstTime(t *testing.T) {
@@ -150,7 +152,8 @@ func TestALockedSettingIsRefusedAndShownLocked(t *testing.T) {
 func TestThePreviewIsTheValidReportAndWorksWithSendingOff(t *testing.T) {
 	h := newHarness(t, testhelper.WithConfig(func(c *config.Config) { c.DoNotTrack = true }))
 	c := h.console(t)
-	require.False(t, instanceState(t, c).Telemetry.Enabled)
+	state := instanceState(t, c)
+	require.False(t, state.Telemetry.Enabled)
 
 	preview, err := c.StaffInstancePreviewTelemetryReport(t.Context())
 
@@ -211,7 +214,8 @@ func TestTheConsoleShowsWhenTheLicenseKeyExpired(t *testing.T) {
 func TestAValidLicenseKeyShowsNoLapse(t *testing.T) {
 	h := licensed(t, time.Now().Add(24*time.Hour))
 
-	assert.False(t, instanceState(t, h.console(t)).LicenseExpiredAt.Set)
+	state := instanceState(t, h.console(t))
+	assert.False(t, state.LicenseExpiredAt.Set)
 }
 
 func TestTheInstanceSectionNeedsASignedInStaffMember(t *testing.T) {

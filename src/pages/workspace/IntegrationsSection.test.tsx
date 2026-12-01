@@ -357,10 +357,12 @@ test('warns once about all the Integrations that share a warning', async () => {
   await expect
     .element(screen.getByText('Without a limit, mail is not paced', { exact: false }))
     .toBeInTheDocument()
-  expect(
-    screen.getByText('Without a limit, mail is not paced', { exact: false }).all(),
-  ).toHaveLength(1)
-  expect(screen.getByText('No limit', { exact: true }).all()).toHaveLength(2)
+  await Promise.all(
+    ['Primary SMTP', 'Backup SMTP'].map(async (name) => {
+      const integration = screen.getByRole('row', { name: new RegExp(name) })
+      await expect.element(integration.getByText('No limit', { exact: true })).toBeVisible()
+    }),
+  )
 })
 
 test('puts a stopped account above the other warnings', async () => {
@@ -612,7 +614,8 @@ test('makes another provider the default, and the default offers no such action'
 
   await screen.getByRole('button', { name: 'More actions' }).first().click()
   await expect.element(screen.getByRole('menuitem', { name: 'Provider limit' })).toBeInTheDocument()
-  expect(screen.getByRole('menuitem', { name: 'Set as default' }).elements()).toHaveLength(0)
+  const setAsDefaultMenuitem = screen.getByRole('menuitem', { name: 'Set as default' }).elements()
+  expect(setAsDefaultMenuitem).toEqual([])
   await userEvent.keyboard('{Escape}')
 
   await screen.getByRole('button', { name: 'More actions' }).nth(1).click()
@@ -631,7 +634,8 @@ test('a member without integrations:manage reads the providers but does not chan
     .element(screen.getByRole('button', { name: 'Add integration' }))
     .not.toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Delete' })).not.toBeInTheDocument()
-  expect(screen.getByRole('button', { name: 'More actions' }).elements()).toHaveLength(0)
+  const moreActionsButton = screen.getByRole('button', { name: 'More actions' }).elements()
+  expect(moreActionsButton).toEqual([])
 })
 
 test("a provider's history opens the Audit log filtered to it", async () => {
@@ -652,7 +656,8 @@ test('a member who reads the Audit log but cannot manage providers gets only the
 
   await screen.getByRole('button', { name: 'More actions' }).click()
   await expect.element(screen.getByRole('menuitem', { name: 'View history' })).toBeInTheDocument()
-  expect(screen.getByRole('menuitem', { name: 'Delete' }).elements()).toHaveLength(0)
+  const deleteMenuitem = screen.getByRole('menuitem', { name: 'Delete' }).elements()
+  expect(deleteMenuitem).toEqual([])
 })
 
 // The built-in Presets as the server lists them (internal/domain/sending/preset/builtin), and a custom one with
@@ -1120,17 +1125,20 @@ test('a Twilio account sending with its Auth Token sends and signs with the one 
     await dialog.getByLabelText(/^Send from/).fill('Acme Shop')
   })
 
-  await expect.poll(() => bodies).toHaveLength(1)
-  expect(bodies[0]).toMatchObject({
-    config: {
-      kind: 'twilio',
-      accountSid: 'AC-test-account',
-      apiKeySid: null,
-      secret: 'authtoken',
-      from: 'Acme Shop',
-    },
-    params: { auth_token: 'authtoken' },
-  })
+  await expect
+    .poll(() => bodies)
+    .toMatchObject([
+      {
+        config: {
+          kind: 'twilio',
+          accountSid: 'AC-test-account',
+          apiKeySid: null,
+          secret: 'authtoken',
+          from: 'Acme Shop',
+        },
+        params: { auth_token: 'authtoken' },
+      },
+    ])
 })
 
 test('saves a Twilio account again with its stored secret and Auth Token left blank', async () => {

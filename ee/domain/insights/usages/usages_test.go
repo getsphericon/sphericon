@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ee/licensekey"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	entusage "github.com/getsphericon/sphericon/ent/usage"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -47,6 +48,9 @@ func refresh(t *testing.T, env *testhelper.TestEnv, lic *licensekey.License, now
 	}
 	return errors.Join(errs...)
 }
+
+// workspaceIDOf is the Workspace a listed usage belongs to.
+func workspaceIDOf(w usages.WorkspaceUsage, _ int) int64 { return w.WorkspaceID }
 
 // usage is the module whose reads the tests check what a refresh stored with.
 func usage(env *testhelper.TestEnv) *usages.Module { return usages.New(env.DB, nil, time.Now) }
@@ -102,7 +106,9 @@ func TestEmailsSentCountsOnePerRecipientOverAllSurfacesAndNeverASkippedOrFailedO
 	env := testhelper.Setup(t)
 	// Meter's month 17 holds three sends (a Broadcast, an Automation, a Transactional), one skipped
 	// and one failed; the first instant of the next month holds a fourth.
-	require.NoError(t, refresh(t, env, testhelper.License(t, licensekey.FeatureStaff), month(16).Add(time.Hour)))
+	lic := testhelper.License(t, licensekey.FeatureStaff)
+	err := refresh(t, env, lic, month(16).Add(time.Hour))
+	require.NoError(t, err)
 
 	f := figure(t, env, month(17))
 	assert.EqualValues(t, 3, f.Value)
@@ -112,8 +118,10 @@ func TestEmailsSentCountsOnePerRecipientOverAllSurfacesAndNeverASkippedOrFailedO
 func TestLiveUsageReportsSendsStillInFlightApartFromEmailsSent(t *testing.T) {
 	env := testhelper.Setup(t)
 	now := moment(14, 10, 12)
+	lic := testhelper.License(t, licensekey.FeatureStaff)
 
-	require.NoError(t, refresh(t, env, testhelper.License(t, licensekey.FeatureStaff), now))
+	err := refresh(t, env, lic, now)
+	require.NoError(t, err)
 
 	f := figure(t, env, month(14))
 	assert.EqualValues(t, 1, f.Value, "an in-flight send is not yet sent")
@@ -127,37 +135,47 @@ func TestLiveUsageReportsSendsStillInFlightApartFromEmailsSent(t *testing.T) {
 func TestLiveUsageIsRefreshedAndNeverRecountedOnRead(t *testing.T) {
 	env := testhelper.Setup(t)
 	lic := testhelper.License(t, licensekey.FeatureStaff)
-	require.NoError(t, refresh(t, env, lic, moment(12, 10, 12)))
+	err := refresh(t, env, lic, moment(12, 10, 12))
+	require.NoError(t, err)
 	settle(t, env, "late", moment(12, 10, 13))
 
-	assert.EqualValues(t, 0, figure(t, env, month(12)).Value, "a read does not recount")
+	read := figure(t, env, month(12))
+	assert.EqualValues(t, 0, read.Value, "a read does not recount")
 
-	require.NoError(t, refresh(t, env, lic, moment(12, 10, 14)))
-	assert.EqualValues(t, 1, figure(t, env, month(12)).Value)
+	err = refresh(t, env, lic, moment(12, 10, 14))
+	require.NoError(t, err)
+	refreshed := figure(t, env, month(12))
+	assert.EqualValues(t, 1, refreshed.Value)
 }
 
 func TestAClosedSnapshotNeverChangesAndARerunIsTheSame(t *testing.T) {
 	env := testhelper.Setup(t)
 	lic := testhelper.License(t, licensekey.FeatureStaff)
-	require.NoError(t, refresh(t, env, lic, month(9).Add(time.Minute)))
+	err := refresh(t, env, lic, month(9).Add(time.Minute))
+	require.NoError(t, err)
 	closed := figure(t, env, month(10))
 
 	// A message dated inside the closed month is accepted after the close, and the job runs again.
 	settle(t, env, "closed-straggler", moment(10, 20, 10))
-	require.NoError(t, refresh(t, env, lic, month(9).Add(time.Hour)))
-	require.NoError(t, refresh(t, env, lic, month(9).Add(2*time.Hour)))
+	err = refresh(t, env, lic, month(9).Add(time.Hour))
+	require.NoError(t, err)
+	err = refresh(t, env, lic, month(9).Add(2*time.Hour))
+	require.NoError(t, err)
 
-	assert.Equal(t, closed.Value, figure(t, env, month(10)).Value)
-	assert.EqualValues(t, 1, figure(t, env, month(10)).Value)
-	assert.True(t, closed.ComputedAt.Equal(figure(t, env, month(10)).ComputedAt))
+	rerun := figure(t, env, month(10))
+	assert.Equal(t, closed.Value, rerun.Value)
+	assert.EqualValues(t, 1, rerun.Value)
+	assert.True(t, closed.ComputedAt.Equal(rerun.ComputedAt))
 }
 
 func TestALateRunClosesEveryElapsedPeriodWithTheSameFiguresAsAnOnTimeRun(t *testing.T) {
 	env := testhelper.Setup(t)
 	lic := testhelper.License(t, licensekey.FeatureStaff)
-	require.NoError(t, refresh(t, env, lic, month(7).Add(24*time.Hour)), "an early run leaves the first month open")
+	err := refresh(t, env, lic, month(7).Add(24*time.Hour))
+	require.NoError(t, err, "an early run leaves the first month open")
 
-	require.NoError(t, refresh(t, env, lic, moment(4, 9, 0)))
+	err = refresh(t, env, lic, moment(4, 9, 0))
+	require.NoError(t, err)
 
 	for period, want := range map[time.Time]int64{month(7): 1, month(6): 2, month(5): 1} {
 		f := figure(t, env, period)
@@ -169,20 +187,26 @@ func TestALateRunClosesEveryElapsedPeriodWithTheSameFiguresAsAnOnTimeRun(t *test
 func TestAMessageInFlightAtTheCloseIsCountedInThePeriodItWasSentIn(t *testing.T) {
 	env := testhelper.Setup(t)
 	lic := testhelper.License(t, licensekey.FeatureStaff)
-	require.NoError(t, refresh(t, env, lic, month(2).Add(time.Minute)))
-	assert.EqualValues(t, 0, figure(t, env, month(3)).Value, "a send not yet accepted is not in a snapshot")
+	err := refresh(t, env, lic, month(2).Add(time.Minute))
+	require.NoError(t, err)
+	closedBefore := figure(t, env, month(3))
+	assert.EqualValues(t, 0, closedBefore.Value, "a send not yet accepted is not in a snapshot")
 
 	settle(t, env, "close-inflight", month(2).Add(2*time.Minute))
-	require.NoError(t, refresh(t, env, lic, month(2).Add(time.Hour)))
+	err = refresh(t, env, lic, month(2).Add(time.Hour))
+	require.NoError(t, err)
 
-	assert.EqualValues(t, 0, figure(t, env, month(3)).Value)
-	assert.EqualValues(t, 1, figure(t, env, month(2)).Value)
+	closedAfter := figure(t, env, month(3))
+	assert.EqualValues(t, 0, closedAfter.Value)
+	sentIn := figure(t, env, month(2))
+	assert.EqualValues(t, 1, sentIn.Value)
 }
 
 func TestNothingIsMaterializedWithoutTheStaffLicense(t *testing.T) {
 	env := testhelper.Setup(t)
 	for _, lic := range []*licensekey.License{nil, testhelper.License(t), testhelper.License(t, licensekey.FeatureAudit)} {
-		require.NoError(t, refresh(t, env, lic, month(5)))
+		err := refresh(t, env, lic, month(5))
+		require.NoError(t, err)
 	}
 
 	page, err := usage(env).List(t.Context(), month(7), pagination.Params{Page: 1, PageSize: 25})
@@ -192,17 +216,25 @@ func TestNothingIsMaterializedWithoutTheStaffLicense(t *testing.T) {
 
 func TestListPagesEveryWorkspaceByIdAndDefaultsNothingItselfToARowlessPeriod(t *testing.T) {
 	env := testhelper.Setup(t)
-	require.NoError(t, refresh(t, env, testhelper.License(t, licensekey.FeatureStaff), month(6).Add(time.Hour)))
+	lic := testhelper.License(t, licensekey.FeatureStaff)
+	err := refresh(t, env, lic, month(6).Add(time.Hour))
+	require.NoError(t, err)
 
+	all, err := usage(env).List(t.Context(), month(6), pagination.Params{Page: 1, PageSize: 100})
+	require.NoError(t, err)
 	first, err := usage(env).List(t.Context(), month(6), pagination.Params{Page: 1, PageSize: 1})
 	require.NoError(t, err)
 	second, err := usage(env).List(t.Context(), month(6), pagination.Params{Page: 2, PageSize: 1})
 	require.NoError(t, err)
 
-	require.Len(t, first.Items, 1)
-	require.Len(t, second.Items, 1)
-	assert.Less(t, first.Items[0].WorkspaceID, second.Items[0].WorkspaceID)
-	assert.GreaterOrEqual(t, first.TotalItems, 4, "every Workspace has a figure")
+	// The 47 fixture Workspaces but Bluth, discarded, and Brightpath, created after the period.
+	require.Equal(t, 45, first.TotalItems, "every Workspace has a figure")
+	allIDs := lo.Map(all.Items, workspaceIDOf)
+	assert.IsIncreasing(t, allIDs, "the Workspaces are listed by id")
+	firstIDs := lo.Map(first.Items, workspaceIDOf)
+	require.Equal(t, []int64{fixtures.AcmeID}, firstIDs)
+	secondIDs := lo.Map(second.Items, workspaceIDOf)
+	require.Equal(t, []int64{fixtures.GlobexID}, secondIDs)
 	assert.Equal(t, month(6), first.Items[0].Period)
 }
 
@@ -228,7 +260,7 @@ func TestAWorkspaceThatFailsLeavesTheOthersToClose(t *testing.T) {
 	require.NoError(t, globex)
 	page, err := usage(env).List(t.Context(), month(6), pagination.Params{Page: 1, PageSize: 100})
 	require.NoError(t, err)
-	ids := lo.Map(page.Items, func(w usages.WorkspaceUsage, _ int) int64 { return w.WorkspaceID })
+	ids := lo.Map(page.Items, workspaceIDOf)
 	assert.Contains(t, ids, int64(fixtures.GlobexID), "Globex closes its own period")
 	assert.NotContains(t, ids, int64(fixtures.AcmeID))
 }
@@ -237,16 +269,16 @@ func TestAWorkspaceThatFailsLeavesTheOthersToClose(t *testing.T) {
 // after the tick queued its job is left alone when the job runs.
 func TestRefreshSkipsAWorkspaceInItsDeletionWindow(t *testing.T) {
 	env := testhelper.Setup(t) // Bluth has been in its deletion window for 5 days
-	m := usages.New(env.DB, testhelper.License(t, licensekey.FeatureStaff), time.Now)
-	bluth := env.DB.Scoped(fixtures.BluthID).Usage().Query()
-	before := bluth.Clone().CountX(t.Context())
+	now := time.Now().Truncate(time.Second)
+	m := usages.New(env.DB, testhelper.License(t, licensekey.FeatureStaff), func() time.Time { return now })
 
 	due, err := m.Due(t.Context())
 	require.NoError(t, err)
 	require.NoError(t, m.Refresh(t.Context(), fixtures.BluthID))
-	after := bluth.Clone().CountX(t.Context())
+	stored, err := env.DB.Scoped(fixtures.BluthID).Usage().Query().Where(entusage.ComputedAt(now)).All(t.Context())
+	require.NoError(t, err)
 
 	assert.Contains(t, due, int64(fixtures.AcmeID), "live Workspaces are still measured")
 	assert.NotContains(t, due, int64(fixtures.BluthID))
-	assert.Equal(t, before, after, "Bluth's job stores nothing")
+	assert.Empty(t, stored, "Bluth's job stores nothing")
 }

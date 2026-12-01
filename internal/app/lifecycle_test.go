@@ -34,12 +34,15 @@ func TestStartServesAndCloseStopsEverything(t *testing.T) {
 		return err == nil && code == http.StatusOK
 	}, 5*time.Second, 20*time.Millisecond, "the public server answers once Start returned")
 
-	require.NoError(t, a.Close(closeCtx(t)))
-	assert.NoError(t, a.Close(closeCtx(t)), "Close is idempotent")
+	firstClose := a.Close(closeCtx(t))
+	require.NoError(t, firstClose)
+	secondClose := a.Close(closeCtx(t))
+	require.NoError(t, secondClose, "Close is idempotent")
 
 	closeErr := testhelper.Receive(t, a.Done(), "Done never reported")
 	require.NoError(t, closeErr, "a graceful close is not a server error")
-	assert.False(t, answers(t, base+"/healthz"), "the listener is closed")
+	served := answers(t, base+"/healthz")
+	assert.False(t, served, "the listener is closed")
 }
 
 func TestStartServesEveryAPISurfaceOnACallerProvidedListener(t *testing.T) {
@@ -69,8 +72,10 @@ func TestStartServesMetricsAndCloseStopsThem(t *testing.T) {
 	require.Eventually(t, func() bool { return answers(t, url) }, 5*time.Second, 20*time.Millisecond,
 		"the metrics listener accepts once Start returned")
 
-	require.NoError(t, a.Close(closeCtx(t)))
-	assert.False(t, answers(t, url), "the metrics listener stopped accepting after Close")
+	closeErr := a.Close(closeCtx(t))
+	require.NoError(t, closeErr)
+	served := answers(t, url)
+	assert.False(t, served, "the metrics listener stopped accepting after Close")
 }
 
 func TestCloseStopsAnAppWhoseStartContextWasCancelled(t *testing.T) {
@@ -78,7 +83,8 @@ func TestCloseStopsAnAppWhoseStartContextWasCancelled(t *testing.T) {
 	ctx, cancel := context.WithCancel(t.Context())
 	require.NoError(t, a.Start(ctx))
 	cancel()
-	require.NoError(t, a.Close(closeCtx(t)))
+	closeErr := a.Close(closeCtx(t))
+	require.NoError(t, closeErr)
 }
 
 func TestStartUnwindsWhenTheMetricsAddressIsTaken(t *testing.T) {
@@ -92,7 +98,9 @@ func TestStartUnwindsWhenTheMetricsAddressIsTaken(t *testing.T) {
 
 	require.Error(t, a.Start(t.Context()))
 
-	assert.False(t, answers(t, "http://"+ln.Addr().String()+"/healthz"), "nothing serves after a failed Start")
+	served := answers(t, "http://"+ln.Addr().String()+"/healthz")
+	assert.False(t, served, "nothing serves after a failed Start")
 	assert.NotNil(t, a.Shutdown(t.Context()), "the container is already shut down")
-	assert.NoError(t, a.Close(closeCtx(t)), "Close after a failed Start is harmless")
+	closeErr := a.Close(closeCtx(t))
+	assert.NoError(t, closeErr, "Close after a failed Start is harmless")
 }

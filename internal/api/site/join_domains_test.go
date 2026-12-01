@@ -11,7 +11,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/joindomain"
+	"github.com/getsphericon/sphericon/ent/membership"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/dnstest"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -211,7 +213,8 @@ func TestJoinDomainsDomainMovesWhenTheHoldersRecordIsGone(t *testing.T) {
 	assert.Equal(t, siteapi.AuditActorKindUser, gained[0].Actor.Kind)
 
 	msgs := env.SystemMail.Messages()
-	require.Len(t, msgs, 1, "the previous Owners are told, and only they")
+	recipients := mailRecipients(msgs)
+	require.Equal(t, []string{fixtures.OwnerJohnEmail}, recipients, "the previous Owners are told, and only they")
 	assert.Equal(t, fixtures.OwnerJohnEmail, msgs[0].To)
 	assert.Contains(t, msgs[0].Subject, fixtures.JoinDomainAcmeHeldDomain)
 }
@@ -236,7 +239,7 @@ func TestJoinDomainsRemoveDeletesOnlyTheClaim(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ws := siteapi.WorkspaceId(fixtures.AcmePublicID)
 	claim := joinDomain(t, owner, ws, fixtures.JoinDomainPendingID)
-	members := env.DB.Scoped(fixtures.AcmeID).Membership().Query().CountX(ctx)
+	members := env.DB.Scoped(fixtures.AcmeID).Membership().Query().Order(ent.Asc(membership.FieldID)).IDsX(ctx)
 
 	err := owner.SiteJoinDomainsRemove(ctx, siteapi.SiteJoinDomainsRemoveParams{WorkspaceId: ws, ID: claim.ID})
 
@@ -244,7 +247,7 @@ func TestJoinDomainsRemoveDeletesOnlyTheClaim(t *testing.T) {
 	left := listJoinDomains(t, owner, ws)
 	_, still := lo.Find(left, func(d siteapi.SiteJoinDomainResource) bool { return d.ID == claim.ID })
 	assert.False(t, still)
-	after := env.DB.Scoped(fixtures.AcmeID).Membership().Query().CountX(ctx)
+	after := env.DB.Scoped(fixtures.AcmeID).Membership().Query().Order(ent.Asc(membership.FieldID)).IDsX(ctx)
 	assert.Equal(t, members, after, "removing a Join domain touches no Membership")
 	err = owner.SiteJoinDomainsRemove(ctx, siteapi.SiteJoinDomainsRemoveParams{WorkspaceId: ws, ID: claim.ID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)

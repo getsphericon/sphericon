@@ -84,12 +84,18 @@ func TestPropertyTestFoldsIntoTheRestOfTheTree(t *testing.T) {
 	not := conditiontree.Rule{Group: groupOf(conditiontree.And, true, miss)}
 	notHit := conditiontree.Rule{Group: groupOf(conditiontree.And, true, hit)}
 
-	assert.True(t, triggerMatches(t, s, ruleOf(hit, annaRow), props, anna))
-	assert.False(t, triggerMatches(t, s, ruleOf(miss, annaRow), props, anna))
-	assert.True(t, triggerMatches(t, s, or, props, anna))
-	assert.True(t, triggerMatches(t, s, not, props, anna), "not of a false leaf holds")
-	assert.False(t, triggerMatches(t, s, notHit, props, anna), "not of a true leaf holds for no one")
-	assert.True(t, triggerMatches(t, s, ruleOf(opsGroup(hit)), props, anna), "inside a nested group")
+	both := triggerMatches(t, s, ruleOf(hit, annaRow), props, anna)
+	assert.True(t, both)
+	missed := triggerMatches(t, s, ruleOf(miss, annaRow), props, anna)
+	assert.False(t, missed)
+	either := triggerMatches(t, s, or, props, anna)
+	assert.True(t, either)
+	notMissed := triggerMatches(t, s, not, props, anna)
+	assert.True(t, notMissed, "not of a false leaf holds")
+	notHitMatches := triggerMatches(t, s, notHit, props, anna)
+	assert.False(t, notHitMatches, "not of a true leaf holds for no one")
+	nested := triggerMatches(t, s, ruleOf(opsGroup(hit)), props, anna)
+	assert.True(t, nested, "inside a nested group")
 }
 
 // Any key is valid on save: nothing says which properties an Event will carry. A property test

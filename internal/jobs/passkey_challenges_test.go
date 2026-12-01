@@ -34,7 +34,8 @@ func TestPruneDeletesSpentPasskeyChallengesOlderThanTheRetention(t *testing.T) {
 
 	prunePasskeyChallenges(t, env, time.Now())
 
-	assert.False(t, challengeKept(t, env, fixtures.SpentPasskeyChallengeOldID))
+	kept := challengeKept(t, env, fixtures.SpentPasskeyChallengeOldID)
+	assert.False(t, kept)
 }
 
 func TestPruneKeepsSpentPasskeyChallengesInsideTheRetention(t *testing.T) {
@@ -42,5 +43,6 @@ func TestPruneKeepsSpentPasskeyChallengesInsideTheRetention(t *testing.T) {
 
 	prunePasskeyChallenges(t, env, time.Now())
 
-	assert.True(t, challengeKept(t, env, fixtures.SpentPasskeyChallengeYoungID), "a challenge a cookie could still carry is kept")
+	kept := challengeKept(t, env, fixtures.SpentPasskeyChallengeYoungID)
+	assert.True(t, kept, "a challenge a cookie could still carry is kept")
 }

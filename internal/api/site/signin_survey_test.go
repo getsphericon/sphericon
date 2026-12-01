@@ -20,7 +20,8 @@ func TestSigninANewPersonOwesTheSurveyWhenTheInstanceAsksIt(t *testing.T) {
 
 	signInWith(t, fake, env.NewRedirectBrowser(t), newcomer, "")
 
-	assert.True(t, surveyDue(t, env.SiteActor(t, newcomer.Email)))
+	due := surveyDue(t, env.SiteActor(t, newcomer.Email))
+	assert.True(t, due)
 }
 
 func TestSigninANewPersonIsNotAskedWhenTheSurveyIsOff(t *testing.T) {
@@ -28,7 +29,8 @@ func TestSigninANewPersonIsNotAskedWhenTheSurveyIsOff(t *testing.T) {
 
 	signInWith(t, fake, env.NewRedirectBrowser(t), newcomer, "")
 
-	assert.False(t, surveyDue(t, env.SiteActor(t, newcomer.Email)))
+	due := surveyDue(t, env.SiteActor(t, newcomer.Email))
+	assert.False(t, due)
 }
 
 func TestSigninTheSecondSignInOfTheSamePersonKeepsTheSurveyDue(t *testing.T) {
@@ -37,7 +39,8 @@ func TestSigninTheSecondSignInOfTheSamePersonKeepsTheSurveyDue(t *testing.T) {
 
 	signInWith(t, fake, env.NewRedirectBrowser(t), newcomer, "")
 
-	assert.True(t, surveyDue(t, env.SiteActor(t, newcomer.Email)))
+	due := surveyDue(t, env.SiteActor(t, newcomer.Email))
+	assert.True(t, due)
 }
 
 func TestSigninANewPersonWhoAcceptsAnInvitationIsNeverAsked(t *testing.T) {
@@ -46,7 +49,8 @@ func TestSigninANewPersonWhoAcceptsAnInvitationIsNeverAsked(t *testing.T) {
 
 	signInToAccept(t, fake, env.NewRedirectBrowser(t), newcomer, token)
 
-	assert.False(t, surveyDue(t, env.SiteActor(t, newcomer.Email)))
+	due := surveyDue(t, env.SiteActor(t, newcomer.Email))
+	assert.False(t, due)
 }
 
 func TestSigninLinkingAProviderToAnExistingUserDoesNotAskTheSurvey(t *testing.T) {
@@ -55,7 +59,8 @@ func TestSigninLinkingAProviderToAnExistingUserDoesNotAskTheSurvey(t *testing.T)
 
 	signInWith(t, fake, env.NewRedirectBrowser(t), oscar, "")
 
-	assert.False(t, surveyDue(t, env.SiteActor(t, fixtures.OutsiderOscarEmail)))
+	due := surveyDue(t, env.SiteActor(t, fixtures.OutsiderOscarEmail))
+	assert.False(t, due)
 }
 
 func TestSigninANewPersonAdmittedThroughAJoinDomainIsNeverAsked(t *testing.T) {
@@ -65,7 +70,8 @@ func TestSigninANewPersonAdmittedThroughAJoinDomainIsNeverAsked(t *testing.T) {
 
 	signInWith(t, fake, env.NewRedirectBrowser(t), colleague, "")
 
-	assert.False(t, surveyDue(t, env.SiteActor(t, colleague.Email)))
+	due := surveyDue(t, env.SiteActor(t, colleague.Email))
+	assert.False(t, due)
 }
 
 func TestAPasswordSignUpAdmittedThroughAJoinDomainIsNeverAsked(t *testing.T) {
@@ -74,7 +80,8 @@ func TestAPasswordSignUpAdmittedThroughAJoinDomainIsNeverAsked(t *testing.T) {
 
 	joiner := signUp(t, env, "newbie@acme.com")
 
-	assert.False(t, surveyDue(t, joiner.client))
+	due := surveyDue(t, joiner.client)
+	assert.False(t, due)
 }
 
 func TestAPasswordSignUpOnAJoinDomainWithTheSwitchOffStaysDue(t *testing.T) {
@@ -82,5 +89,6 @@ func TestAPasswordSignUpOnAJoinDomainWithTheSwitchOffStaysDue(t *testing.T) {
 
 	outsider := signUp(t, env, "newbie@acme.com")
 
-	assert.True(t, surveyDue(t, outsider.client))
+	due := surveyDue(t, outsider.client)
+	assert.True(t, due)
 }

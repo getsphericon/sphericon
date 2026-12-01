@@ -12,6 +12,7 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -64,11 +65,13 @@ func TestSiteSegmentsScopedToWorkspace(t *testing.T) {
 }
 
 // bodyCapture records the raw response bodies so tests can assert on the wire
-// format, which the typed client cannot show (it drops unknown fields).
+// format, which the typed client cannot show (it drops unknown fields), and the path of the
+// request each answers.
 type bodyCapture struct {
 	inner interface {
 		Do(req *http.Request) (*http.Response, error)
 	}
+	paths  []string
 	bodies []string
 }
 
@@ -81,6 +84,7 @@ func (b *bodyCapture) Do(r *http.Request) (*http.Response, error) {
 	if err != nil {
 		return nil, err
 	}
+	b.paths = append(b.paths, r.URL.Path)
 	b.bodies = append(b.bodies, string(raw))
 	resp.Body = io.NopCloser(strings.NewReader(string(raw)))
 	return resp, nil
@@ -101,7 +105,10 @@ func TestSiteSegmentResponsesHaveNoType(t *testing.T) {
 	_, err = c.SiteSegmentsList(ctx, siteapi.SiteSegmentsListParams{WorkspaceId: fixtures.AcmePublicID})
 	require.NoError(t, err)
 
-	require.Len(t, capture.bodies, 2)
+	require.Equal(t, []string{
+		"/site/workspaces/" + string(fixtures.AcmePublicID) + "/segments/" + publicid.Encode(1),
+		"/site/workspaces/" + string(fixtures.AcmePublicID) + "/segments",
+	}, capture.paths)
 	for _, body := range capture.bodies {
 		assert.Contains(t, body, `"name"`)
 		assert.NotContains(t, body, `"type"`)

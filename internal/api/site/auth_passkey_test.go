@@ -1,13 +1,13 @@
 package site_test
 
 import (
-	"encoding/base64"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 
+	"github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -68,12 +68,9 @@ func loginWithFixturePasskey(t *testing.T, env *testhelper.TestEnv, opts ...test
 // Two-factor requirement reads it.
 func methodOf(t *testing.T, token string) string {
 	t.Helper()
-	parts := strings.Split(token, ".")
-	require.Len(t, parts, 3)
-	payload, err := base64.RawURLEncoding.DecodeString(parts[1])
-	require.NoError(t, err)
 	var claims apiauth.SessionClaims
-	require.NoError(t, json.Unmarshal(payload, &claims))
+	_, _, err := jwt.NewParser().ParseUnverified(token, &claims)
+	require.NoError(t, err)
 	return string(claims.Method)
 }
 
@@ -86,7 +83,8 @@ func TestAUserLogsInWithAPasskeyWithoutAnEmailOrAPasswordOrASecondStep(t *testin
 	assert.JSONEq(t, `{"outcome":"session"}`, rec.Body.String())
 	cookie := sessionCookie(rec.Result())
 	require.NotNil(t, cookie, "the login sets the session cookie")
-	assert.Equal(t, http.StatusOK, workspacesStatus(t, env, cookie.Value), "the cookie authorizes /site")
+	status := workspacesStatus(t, env, cookie.Value)
+	assert.Equal(t, http.StatusOK, status, "the cookie authorizes /site")
 }
 
 func TestAPasskeyLoginStartsASessionWhoseMethodIsPasskey(t *testing.T) {
@@ -97,7 +95,8 @@ func TestAPasskeyLoginStartsASessionWhoseMethodIsPasskey(t *testing.T) {
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 	cookie := sessionCookie(rec.Result())
 	require.NotNil(t, cookie)
-	assert.Equal(t, "passkey", methodOf(t, cookie.Value))
+	method := methodOf(t, cookie.Value)
+	assert.Equal(t, "passkey", method)
 }
 
 func TestAPasskeyLoginReplacesTheSecondFactorOfAUserWhoHasOne(t *testing.T) {
@@ -132,7 +131,9 @@ func TestThePasskeyLoginOptionsAskForUserVerificationAndNameNoCredential(t *test
 
 func TestAPasskeyLoginRecordsTheUseOnThePasskey(t *testing.T) {
 	env := testhelper.Setup(t)
-	require.Nil(t, listPasskeys(t, env, patSession(t, env)).Items[0].LastUsedAt)
+	session := patSession(t, env)
+	before := listPasskeys(t, env, session)
+	require.Nil(t, before.Items[0].LastUsedAt)
 
 	rec := loginWithFixturePasskey(t, env)
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
@@ -219,9 +220,11 @@ func TestAnUnknownCredentialGetsTheAnswerOfAnyOtherFailureAndMovesNoCounter(t *t
 	assert.Equal(t, unverified.Body.String(), unknown.Body.String())
 	for range 5 {
 		options, ceremony := beginLogin(t, env)
-		require.Equal(t, http.StatusUnauthorized, finishLogin(t, env, ceremony, stranger.Assert(options)).Code)
+		refused := finishLogin(t, env, ceremony, stranger.Assert(options))
+		require.Equal(t, http.StatusUnauthorized, refused.Code)
 	}
-	assert.Equal(t, http.StatusOK, loginStatus(t, env, fixtures.PasskeyPatEmail, fixtures.PasskeyPatPassword), "no failure was counted against anyone")
+	status := loginStatus(t, env, fixtures.PasskeyPatEmail, fixtures.PasskeyPatPassword)
+	assert.Equal(t, http.StatusOK, status, "no failure was counted against anyone")
 }
 
 func TestAPasskeyThatFailsVerificationCountsNoFailure(t *testing.T) {
@@ -231,13 +234,15 @@ func TestAPasskeyThatFailsVerificationCountsNoFailure(t *testing.T) {
 		require.Equal(t, http.StatusUnauthorized, rec.Code)
 	}
 
-	assert.Equal(t, http.StatusOK, loginStatus(t, env, fixtures.PasskeyPatEmail, fixtures.PasskeyPatPassword))
+	status := loginStatus(t, env, fixtures.PasskeyPatEmail, fixtures.PasskeyPatPassword)
+	assert.Equal(t, http.StatusOK, status)
 }
 
 func TestTheLoginThrottleOfTheUserFoundStopsAPasskeyLogin(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{LoginFailures: 2}))
 	for range 2 {
-		require.Equal(t, http.StatusUnauthorized, loginStatus(t, env, fixtures.PasskeyPatEmail, "wrong"))
+		status := loginStatus(t, env, fixtures.PasskeyPatEmail, "wrong")
+		require.Equal(t, http.StatusUnauthorized, status)
 	}
 
 	rec := loginWithFixturePasskey(t, env)

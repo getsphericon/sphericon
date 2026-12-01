@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -31,7 +32,8 @@ func TestExternalHTTPStepIsMaskedOnRead(t *testing.T) {
 	require.NoError(t, err)
 	step := res.Draft.Value.Steps.Steps[0].OneOf.HttpStep
 	assert.True(t, step.HasSecret)
-	require.Len(t, step.Headers, 1)
+	headers := lo.Map(step.Headers, func(h externalapi.AutomationHttpHeader, _ int) string { return h.Name })
+	require.Equal(t, []string{"X-Key"}, headers)
 	assert.False(t, step.Headers[0].Value.Set)
 	read := testhelper.JSONOf(t, &res.Draft.Value.Steps)
 	assert.NotContains(t, read, "SECRETPATH", "the URL is never returned")

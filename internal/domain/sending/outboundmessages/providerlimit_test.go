@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
@@ -46,8 +47,10 @@ func TestSpentPerSecondLimitIsADeferralWithTheWaitUntilCapacityReturns(t *testin
 	m := newModule(env, c.Now)
 	limited(t, env, new(2), nil)
 
-	assert.Equal(t, outboundmessages.Sent, send(t, m, env, "bc:1").Outcome)
-	assert.Equal(t, outboundmessages.Sent, send(t, m, env, "bc:2").Outcome)
+	first := send(t, m, env, "bc:1")
+	assert.Equal(t, outboundmessages.Sent, first.Outcome)
+	second := send(t, m, env, "bc:2")
+	assert.Equal(t, outboundmessages.Sent, second.Outcome)
 
 	res := send(t, m, env, "bc:3")
 	assert.Equal(t, outboundmessages.Deferral, res.Outcome)
@@ -55,7 +58,8 @@ func TestSpentPerSecondLimitIsADeferralWithTheWaitUntilCapacityReturns(t *testin
 	assert.Empty(t, res.Failure)
 	assert.Equal(t, 500*time.Millisecond, res.Wait, "one token at 2 per second takes half a second")
 	assert.Zero(t, res.MessageID)
-	assert.Len(t, env.CustomerMail.Messages(), 2, "the provider is not called")
+	sent := env.CustomerMail.Messages()
+	assert.Equal(t, []int64{first.MessageID, second.MessageID}, outboundIDs(sent), "the provider is not called")
 }
 
 func TestDeferredSendLeavesNoClaimAndSendsExactlyOnceAfterTheWait(t *testing.T) {
@@ -64,24 +68,26 @@ func TestDeferredSendLeavesNoClaimAndSendsExactlyOnceAfterTheWait(t *testing.T) 
 	m := newModule(env, c.Now)
 	limited(t, env, new(1), nil)
 
-	require.Equal(t, outboundmessages.Sent, send(t, m, env, "bc:a").Outcome)
+	first := send(t, m, env, "bc:a")
+	require.Equal(t, outboundmessages.Sent, first.Outcome)
 	res := send(t, m, env, "bc:b")
 	require.Equal(t, outboundmessages.Deferral, res.Outcome)
 	assert.Equal(t, time.Second, res.Wait)
 
-	n, err := acme(env).OutboundMessage().Query().Count(t.Context())
-	require.NoError(t, err)
-	before := n
 	// The deferred key left no row: no claim, so nothing for a retry to trip on.
+	deferredRows, err := acme(env).OutboundMessage().Query().Where(outboundmessage.IdempotencyKey("bc:b")).IDs(t.Context())
+	require.NoError(t, err)
+	assert.Empty(t, deferredRows)
 	c.Advance(res.Wait)
 	retry := send(t, m, env, "bc:b")
 	assert.Equal(t, outboundmessages.Sent, retry.Outcome)
 	assert.False(t, retry.Replayed)
 
-	n, err = acme(env).OutboundMessage().Query().Count(t.Context())
+	retriedRows, err := acme(env).OutboundMessage().Query().Where(outboundmessage.IdempotencyKey("bc:b")).IDs(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, before+1, n, "exactly one message row for the deferred key")
-	assert.Len(t, env.CustomerMail.Messages(), 2)
+	assert.Equal(t, []int64{retry.MessageID}, retriedRows, "exactly one message row for the deferred key")
+	sent := env.CustomerMail.Messages()
+	assert.Equal(t, []int64{first.MessageID, retry.MessageID}, outboundIDs(sent))
 }
 
 func TestDailyLimitIsRollingAndReportsItsOwnWait(t *testing.T) {
@@ -90,16 +96,20 @@ func TestDailyLimitIsRollingAndReportsItsOwnWait(t *testing.T) {
 	m := newModule(env, c.Now)
 	limited(t, env, nil, new(2))
 
-	require.Equal(t, outboundmessages.Sent, send(t, m, env, "bc:1").Outcome)
-	require.Equal(t, outboundmessages.Sent, send(t, m, env, "bc:2").Outcome)
+	first := send(t, m, env, "bc:1")
+	require.Equal(t, outboundmessages.Sent, first.Outcome)
+	second := send(t, m, env, "bc:2")
+	require.Equal(t, outboundmessages.Sent, second.Outcome)
 
 	res := send(t, m, env, "bc:3")
 	require.Equal(t, outboundmessages.Deferral, res.Outcome)
 	assert.Equal(t, 12*time.Hour, res.Wait, "2 per 24h refills one token every 12 hours")
 
 	c.Advance(12 * time.Hour)
-	assert.Equal(t, outboundmessages.Sent, send(t, m, env, "bc:3").Outcome, "capacity returns gradually, not at a window edge")
-	assert.Equal(t, outboundmessages.Deferral, send(t, m, env, "bc:4").Outcome)
+	retry := send(t, m, env, "bc:3")
+	assert.Equal(t, outboundmessages.Sent, retry.Outcome, "capacity returns gradually, not at a window edge")
+	fourth := send(t, m, env, "bc:4")
+	assert.Equal(t, outboundmessages.Deferral, fourth.Outcome)
 }
 
 func TestReservationTakesFromBothBucketsOrNone(t *testing.T) {
@@ -108,15 +118,20 @@ func TestReservationTakesFromBothBucketsOrNone(t *testing.T) {
 	m := newModule(env, c.Now)
 	limited(t, env, new(1), new(2))
 
-	require.Equal(t, outboundmessages.Sent, send(t, m, env, "bc:1").Outcome) // second 0, day 1
-	require.Equal(t, outboundmessages.Deferral, send(t, m, env, "bc:2").Outcome)
-	require.Equal(t, outboundmessages.Deferral, send(t, m, env, "bc:2").Outcome)
+	first := send(t, m, env, "bc:1") // second 0, day 1
+	require.Equal(t, outboundmessages.Sent, first.Outcome)
+	denied := send(t, m, env, "bc:2")
+	require.Equal(t, outboundmessages.Deferral, denied.Outcome)
+	deniedAgain := send(t, m, env, "bc:2")
+	require.Equal(t, outboundmessages.Deferral, deniedAgain.Outcome)
 
 	// Had the denials taken a daily token, the daily bucket would now be empty.
 	c.Advance(time.Second)
-	assert.Equal(t, outboundmessages.Sent, send(t, m, env, "bc:2").Outcome, "the denied attempts spent no daily capacity")
+	second := send(t, m, env, "bc:2")
+	assert.Equal(t, outboundmessages.Sent, second.Outcome, "the denied attempts spent no daily capacity")
 	c.Advance(time.Second)
-	assert.Equal(t, outboundmessages.Deferral, send(t, m, env, "bc:3").Outcome, "the daily bucket is now spent")
+	third := send(t, m, env, "bc:3")
+	assert.Equal(t, outboundmessages.Deferral, third.Outcome, "the daily bucket is now spent")
 }
 
 func TestSkippedAndHeldMessagesSpendNoCapacity(t *testing.T) {
@@ -140,7 +155,8 @@ func TestSkippedAndHeldMessagesSpendNoCapacity(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, outboundmessages.Held, res.Outcome)
 
-	assert.Equal(t, outboundmessages.Sent, send(t, m, env, "bc:ok").Outcome, "the one token was still there")
+	ok := send(t, m, env, "bc:ok")
+	assert.Equal(t, outboundmessages.Sent, ok.Outcome, "the one token was still there")
 }
 
 func TestNoLimitMeansNoLimiterStateAndNoDeferral(t *testing.T) {
@@ -149,11 +165,12 @@ func TestNoLimitMeansNoLimiterStateAndNoDeferral(t *testing.T) {
 	m := newModule(env, c.Now)
 
 	for _, key := range []string{"bc:1", "bc:2", "bc:3", "bc:4", "bc:5"} {
-		assert.Equal(t, outboundmessages.Sent, send(t, m, env, key).Outcome)
+		res := send(t, m, env, key)
+		assert.Equal(t, outboundmessages.Sent, res.Outcome)
 	}
-	n, err := env.DB.ProviderLimiter.Query().Where(providerlimiter.IntegrationID(fixtures.IntegrationAcmeDefaultID)).Count(t.Context())
+	limiters, err := env.DB.ProviderLimiter.Query().Where(providerlimiter.IntegrationID(fixtures.IntegrationAcmeDefaultID)).All(t.Context())
 	require.NoError(t, err)
-	assert.Zero(t, n)
+	assert.Empty(t, limiters)
 }
 
 func TestTransactionalSendsAreNeverDeferredEvenWithTheLimitSpent(t *testing.T) {
@@ -162,8 +179,10 @@ func TestTransactionalSendsAreNeverDeferredEvenWithTheLimitSpent(t *testing.T) {
 	m := newModule(env, c.Now)
 	limited(t, env, new(1), nil)
 
-	require.Equal(t, outboundmessages.Sent, send(t, m, env, "bc:1").Outcome)
-	require.Equal(t, outboundmessages.Deferral, send(t, m, env, "bc:2").Outcome)
+	first := send(t, m, env, "bc:1")
+	require.Equal(t, outboundmessages.Sent, first.Outcome)
+	deferred := send(t, m, env, "bc:2")
+	require.Equal(t, outboundmessages.Deferral, deferred.Outcome)
 	for _, key := range []string{"tx:1", "tx:2", "tx:3"} {
 		res, err := m.Send(t.Context(), acme(env), transactional(key, "a@example.com"))
 		require.NoError(t, err)
@@ -191,9 +210,11 @@ func TestTransactionalSendsSpendCapacityAndDelayLaterMarketingSends(t *testing.T
 	assert.Equal(t, 3*time.Second, res.Wait, "debt of two tokens plus the one the Broadcast needs")
 
 	c.Advance(2 * time.Second)
-	assert.Equal(t, outboundmessages.Deferral, send(t, m, env, "bc:1").Outcome)
+	early := send(t, m, env, "bc:1")
+	assert.Equal(t, outboundmessages.Deferral, early.Outcome)
 	c.Advance(time.Second)
-	assert.Equal(t, outboundmessages.Sent, send(t, m, env, "bc:1").Outcome)
+	retry := send(t, m, env, "bc:1")
+	assert.Equal(t, outboundmessages.Sent, retry.Outcome)
 }
 
 func TestTransactionalSendsCountTowardTheDailyBucketToo(t *testing.T) {
@@ -222,7 +243,8 @@ func TestTransactionalThatIsSkippedSpendsNoCapacity(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, outboundmessages.Skipped, res.Outcome)
 
-	assert.Equal(t, outboundmessages.Sent, send(t, m, env, "bc:1").Outcome, "the suppressed Transactional took no token")
+	marketingRes := send(t, m, env, "bc:1")
+	assert.Equal(t, outboundmessages.Sent, marketingRes.Outcome, "the suppressed Transactional took no token")
 }
 
 func TestUnlimitedIntegrationKeepsNoStateForTransactional(t *testing.T) {
@@ -233,9 +255,9 @@ func TestUnlimitedIntegrationKeepsNoStateForTransactional(t *testing.T) {
 	res, err := m.Send(t.Context(), acme(env), transactional("tx:1", "a@example.com"))
 	require.NoError(t, err)
 	require.Equal(t, outboundmessages.Sent, res.Outcome)
-	n, err := env.DB.ProviderLimiter.Query().Where(providerlimiter.IntegrationID(fixtures.IntegrationAcmeDefaultID)).Count(t.Context())
+	limiters, err := env.DB.ProviderLimiter.Query().Where(providerlimiter.IntegrationID(fixtures.IntegrationAcmeDefaultID)).All(t.Context())
 	require.NoError(t, err)
-	assert.Zero(t, n)
+	assert.Empty(t, limiters)
 }
 
 func TestAutomationAndBroadcastSendsShareOneLimit(t *testing.T) {
@@ -250,7 +272,8 @@ func TestAutomationAndBroadcastSendsShareOneLimit(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, outboundmessages.Sent, res.Outcome)
 
-	assert.Equal(t, outboundmessages.Deferral, send(t, m, env, "bc:1").Outcome, "the Automation send spent the Broadcast's token")
+	broadcast := send(t, m, env, "bc:1")
+	assert.Equal(t, outboundmessages.Deferral, broadcast.Outcome, "the Automation send spent the Broadcast's token")
 }
 
 // A changed limit takes effect at once and keeps the bucket's messages (#1808): a lowered one caps
@@ -261,7 +284,8 @@ func TestALoweredLimitTakesEffectAtOnceAndCapsTheBucket(t *testing.T) {
 	m := newModule(env, c.Now)
 	limited(t, env, new(10), nil)
 
-	require.Equal(t, outboundmessages.Sent, send(t, m, env, "bc:1").Outcome) // 9 of 10 left
+	first := send(t, m, env, "bc:1") // 9 of 10 left
+	require.Equal(t, outboundmessages.Sent, first.Outcome)
 	limited(t, env, new(1), nil)
 
 	capped := send(t, m, env, "bc:2")

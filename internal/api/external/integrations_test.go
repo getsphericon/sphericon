@@ -5,14 +5,15 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integration"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -28,12 +29,16 @@ func TestExternalIntegrationsListReportsProviderLimitAndUsage(t *testing.T) {
 
 	list, err := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead).IntegrationsList(ctx, externalapi.IntegrationsListParams{})
 	require.NoError(t, err)
-	require.GreaterOrEqual(t, len(list.Items), 2, "Acme's Integrations, ascending by id")
+	acme, err := env.DB.Scoped(fixtures.AcmeID).Integration().Query().Order(ent.Asc(integration.FieldID)).IDs(ctx)
+	require.NoError(t, err)
+	listed := lo.Map(list.Items, func(it externalapi.IntegrationResource, _ int) int64 { return int64(it.ID) })
+	require.Equal(t, acme, listed, "Acme's Integrations, ascending by id")
 	for _, it := range list.Items {
 		assert.NotEqual(t, fixtures.IntegrationGlobexName, it.Name, "Globex's Integrations are not visible")
 	}
 
 	def := list.Items[0]
+	assert.EqualValues(t, fixtures.IntegrationAcmeDefaultID, def.ID)
 	assert.Equal(t, fixtures.IntegrationAcmeDefaultName, def.Name)
 	assert.True(t, def.IsDefault)
 	assert.Equal(t, int32(14), def.ProviderLimit.PerSecond.Limit.Or(0))
@@ -43,6 +48,7 @@ func TestExternalIntegrationsListReportsProviderLimitAndUsage(t *testing.T) {
 	assert.Empty(t, def.ProviderLimit.Warnings)
 
 	ses := list.Items[1]
+	assert.EqualValues(t, fixtures.IntegrationAcmeSesID, ses.ID)
 	assert.True(t, ses.ProviderLimit.PerSecond.Limit.Null)
 	assert.True(t, ses.ProviderLimit.PerSecond.Source.Null)
 	assert.Equal(t, []externalapi.ProviderLimitWarning{externalapi.ProviderLimitWarningUnlimited}, ses.ProviderLimit.Warnings)
@@ -56,17 +62,22 @@ func TestExternalIntegrationsListIsPaginatedAndWorkspaceScoped(t *testing.T) {
 
 	list, err := c.IntegrationsList(ctx, externalapi.IntegrationsListParams{PageSize: externalapi.NewOptInt32(1)})
 	require.NoError(t, err)
-	assert.Len(t, list.Items, 1)
-	total, err := env.DB.Scoped(fixtures.AcmeID).Integration().Query().Count(ctx)
+	acme, err := env.DB.Scoped(fixtures.AcmeID).Integration().Query().Order(ent.Asc(integration.FieldID)).IDs(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, narrow.Int32(total), list.TotalItems)
-	assert.Equal(t, narrow.Int32(total), list.TotalPages, "one Integration a page")
+	firstPage := lo.Map(list.Items, func(it externalapi.IntegrationResource, _ int) int64 { return int64(it.ID) })
+	assert.Equal(t, acme[:1], firstPage)
+	assert.Equal(t, list.TotalItems, list.TotalPages, "one Integration a page")
+	last, err := c.IntegrationsList(ctx, externalapi.IntegrationsListParams{Page: externalapi.NewOptInt32(list.TotalPages), PageSize: externalapi.NewOptInt32(1)})
+	require.NoError(t, err)
+	lastPage := lo.Map(last.Items, func(it externalapi.IntegrationResource, _ int) int64 { return int64(it.ID) })
+	assert.Equal(t, []int64{lo.LastOrEmpty(acme)}, lastPage, "the total counts every Integration: its last page holds the last")
 
 	all, err := c.IntegrationsList(ctx, externalapi.IntegrationsListParams{})
 	require.NoError(t, err)
-	n, err := env.DB.Scoped(fixtures.AcmeID).Integration().Query().Where(integration.ProviderIn(providers.SMTP, providers.SES, providers.Telegram, providers.Twilio)).Count(ctx)
+	kept, err := env.DB.Scoped(fixtures.AcmeID).Integration().Query().Where(integration.ProviderIn(providers.SMTP, providers.SES, providers.Telegram, providers.Twilio)).Order(ent.Asc(integration.FieldID)).IDs(ctx)
 	require.NoError(t, err)
-	assert.Len(t, all.Items, n)
+	allIDs := lo.Map(all.Items, func(it externalapi.IntegrationResource, _ int) int64 { return int64(it.ID) })
+	assert.Equal(t, kept, allIDs)
 	for _, it := range all.Items {
 		assert.NotEqual(t, fixtures.IntegrationGlobexName, it.Name)
 	}

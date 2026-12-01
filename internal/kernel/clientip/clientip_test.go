@@ -44,14 +44,16 @@ func TestTheClientAddressIsReadBehindTrustedProxiesOnly(t *testing.T) {
 		"an IPv6 client behind an IPv6 proxy":       {"[::1]:4000", "2001:db8::7", "2001:db8::7"},
 	} {
 		t.Run(name, func(t *testing.T) {
-			assert.Equal(t, tc.want, c.FromRequest(request(t, tc.remote, tc.xff)))
+			r := request(t, tc.remote, tc.xff)
+			assert.Equal(t, tc.want, c.FromRequest(r))
 		})
 	}
 }
 
 // With no trusted proxy the connection's own address is the client's, whatever the header says.
 func TestNoTrustedProxyIgnoresTheHeader(t *testing.T) {
-	assert.Equal(t, "10.0.0.1", clientip.New(nil).FromRequest(request(t, "10.0.0.1:4000", "198.51.100.7")))
+	r := request(t, "10.0.0.1:4000", "198.51.100.7")
+	assert.Equal(t, "10.0.0.1", clientip.New(nil).FromRequest(r))
 }
 
 func TestMiddlewareExposesAddressToContext(t *testing.T) {

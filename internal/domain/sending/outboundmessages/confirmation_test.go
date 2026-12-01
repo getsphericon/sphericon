@@ -60,8 +60,8 @@ func TestConfirmationEmailCarriesItsLinkAndNothingOfMarketing(t *testing.T) {
 	for _, link := range []string{trackingBase + "/e/o/", trackingBase + "/e/c/", trackingBase + "/e/u/"} {
 		assert.NotContains(t, msg.HTML, link, "no pixel, rewritten link or unsubscribe link")
 	}
+	require.Regexp(t, confirmLink, msg.HTML, "the Confirm button carries the link")
 	found := confirmLink.FindStringSubmatch(msg.HTML)
-	require.Len(t, found, 2, "the Confirm button carries the link")
 	assert.Contains(t, msg.Text, found[0], "the text part carries the link")
 	target, err := messagetoken.New("test-secret", trackingBase, time.Now).DecodeConfirm(found[1])
 	require.NoError(t, err)

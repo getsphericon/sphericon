@@ -42,14 +42,17 @@ func TestSiteAutomationExitAndGoalEventsWriteTheDraft(t *testing.T) {
 	cleared, err := c.SiteAutomationsUpdate(ctx, &siteapi.UpdateAutomationInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, int64(params.ID))), GoalEvent: noGoal}, params)
 	require.NoError(t, err)
 
-	assert.JSONEq(t, `[{"action":"account_closed"},{"action":"plan_downgraded"},{"action":"`+systemevent.EmailClicked+`"}]`,
-		testhelper.JSONOfEach(t, edited.Live.Value.ExitEvents))
-	assert.JSONEq(t, `{"action":"payment_succeeded"}`, testhelper.JSONOf(t, &edited.Live.Value.GoalEvent))
-	assert.JSONEq(t, `[{"action":"payment_failed"},{"action":"order.closed","filter":`+statusIs("cancelled")+`}]`,
-		testhelper.JSONOfEach(t, edited.Draft.Value.ExitEvents))
-	assert.JSONEq(t, `{"action":"order.closed","filter":`+statusIs("paid")+`}`, testhelper.JSONOf(t, &edited.Draft.Value.GoalEvent))
+	liveExits := testhelper.JSONOfEach(t, edited.Live.Value.ExitEvents)
+	assert.JSONEq(t, `[{"action":"account_closed"},{"action":"plan_downgraded"},{"action":"`+systemevent.EmailClicked+`"}]`, liveExits)
+	liveGoal := testhelper.JSONOf(t, &edited.Live.Value.GoalEvent)
+	assert.JSONEq(t, `{"action":"payment_succeeded"}`, liveGoal)
+	draftExits := testhelper.JSONOfEach(t, edited.Draft.Value.ExitEvents)
+	assert.JSONEq(t, `[{"action":"payment_failed"},{"action":"order.closed","filter":`+statusIs("cancelled")+`}]`, draftExits)
+	draftGoal := testhelper.JSONOf(t, &edited.Draft.Value.GoalEvent)
+	assert.JSONEq(t, `{"action":"order.closed","filter":`+statusIs("paid")+`}`, draftGoal)
 	assert.True(t, cleared.Draft.Value.GoalEvent.Null, "null removes the goal event")
-	assert.Len(t, cleared.Draft.Value.ExitEvents, 2, "an omitted list is kept")
+	keptExits := testhelper.JSONOfEach(t, cleared.Draft.Value.ExitEvents)
+	assert.JSONEq(t, draftExits, keptExits, "an omitted list is kept")
 }
 
 // An exit's or the goal's filter says which Event, never which Contact: a test of the Contact is
@@ -94,7 +97,8 @@ func TestSiteGoalFilterRefusesAnUnknownTag(t *testing.T) {
 		GoalEvent: siteapi.NewOptNilEventMatcherInput(testhelper.SiteMatcher(systemevent.ContactTagged, unknown))},
 		siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmePublicID})
 
-	assert.Contains(t, testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity).Detail.Or(""), `"no-such-tag"`)
+	refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	assert.Contains(t, refused.Detail.Or(""), `"no-such-tag"`)
 }
 
 // An exit or goal event is a closed object (ADR 0148): a property the contract does not declare is

@@ -82,7 +82,7 @@ func TestSiteTemplatesRefuseADocumentThatCannotBeRendered(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	workspaceID := siteapi.WorkspaceId(fixtures.AcmePublicID)
-	before := env.DB.EmailTemplate.Query().CountX(ctx)
+	before := env.DB.EmailTemplate.Query().IDsX(ctx)
 	welcome := env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
 
 	badLevel := map[string]jx.Raw{
@@ -94,7 +94,8 @@ func TestSiteTemplatesRefuseADocumentThatCannotBeRendered(t *testing.T) {
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: workspaceID})
 	refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Contains(t, refused.Detail.Value, "level")
-	assert.Equal(t, before, env.DB.EmailTemplate.Query().CountX(ctx), "nothing is stored")
+	stored := env.DB.EmailTemplate.Query().IDsX(ctx)
+	assert.ElementsMatch(t, before, stored, "nothing is stored")
 
 	notADoc := map[string]jx.Raw{"type": jx.Raw(`"nope"`)}
 	_, err = c.SiteTemplatesUpdate(ctx, &siteapi.UpdateTemplateInput{

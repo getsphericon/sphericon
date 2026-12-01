@@ -99,10 +99,9 @@ func TestSiteInvitationsErrorBranches(t *testing.T) {
 	r1, r2 := first, second
 	assert.Equal(t, r1.Resource.ID, r2.Resource.ID)
 	assert.NotEqual(t, r1.InviteUrl, r2.InviteUrl)
-	rows, err := env.DB.Invitation.Query().Where(invitation.Email("twice@acme.test")).All(ctx)
+	invited, err := env.DB.Invitation.Query().Where(invitation.Email("twice@acme.test")).Only(ctx)
 	require.NoError(t, err)
-	require.Len(t, rows, 1)
-	assert.Equal(t, invitation.RoleAdmin, rows[0].Role)
+	assert.Equal(t, invitation.RoleAdmin, invited.Role)
 
 	// Delete: foreign, forbidden, bad id, unknown, success.
 	id := r1.Resource.ID

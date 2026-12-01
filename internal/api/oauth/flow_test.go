@@ -318,10 +318,12 @@ func assertResourceIndicator(t *testing.T, env *testhelper.TestEnv, mcpResource,
 
 		good := tokenForm(consent(t, env, approval("contacts:read", false)).Query().Get("code"))
 		good.Set("resource", mcpResource)
-		assert.Equal(t, http.StatusOK, exchange(t, env, good).Code)
+		goodRec := exchange(t, env, good)
+		assert.Equal(t, http.StatusOK, goodRec.Code)
 
 		omitted := tokenForm(consent(t, env, approval("contacts:read", false)).Query().Get("code"))
-		assert.Equal(t, http.StatusOK, exchange(t, env, omitted).Code, "a missing resource stays accepted")
+		omittedRec := exchange(t, env, omitted)
+		assert.Equal(t, http.StatusOK, omittedRec.Code, "a missing resource stays accepted")
 	})
 }
 

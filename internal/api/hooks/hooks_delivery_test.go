@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -52,8 +53,8 @@ func TestSESDeliveryNoticeLinksAndStampsTheMessage(t *testing.T) {
 	postNotice(t, env, "delivery")
 
 	got := failuresFor(t, env, fixtures.ContactAliceEmail)
-	require.Len(t, got, 1)
-	assert.Equal(t, systemevent.EmailDelivered, got[0].Action)
+	actions := deliveryActions(got)
+	require.Equal(t, []string{systemevent.EmailDelivered}, actions)
 	assert.EqualValues(t, fixtures.OutboundMessageSesAliceID, got[0].OutboundMessageID)
 	assert.Equal(t, sesAliceProviderMessageID, got[0].ProviderMessageID)
 	assert.Equal(t, "transactional", got[0].Surface)
@@ -81,7 +82,9 @@ func TestSESDeliveryStampIsSetOnce(t *testing.T) {
 	m := sesAliceMessage(t, env)
 	require.NotNil(t, m.DeliveredAt)
 	assert.True(t, first.Equal(*m.DeliveredAt), "the first stamp is never replaced")
-	assert.Len(t, failuresFor(t, env, fixtures.ContactAliceEmail), 1)
+	got := failuresFor(t, env, fixtures.ContactAliceEmail)
+	actions := deliveryActions(got)
+	assert.Equal(t, []string{systemevent.EmailDelivered}, actions)
 }
 
 // A delay and a drop are Events with a reason, linked to the message, and stamp nothing.
@@ -91,11 +94,10 @@ func TestSESDelayAndDropAreEventsWithAReasonAndStampNothing(t *testing.T) {
 	postNotice(t, env, "delay")
 	postNotice(t, env, "drop")
 
-	byAction := map[string]events.EmailDelivery{}
-	for _, ev := range failuresFor(t, env, fixtures.ContactAliceEmail) {
-		byAction[ev.Action] = ev
-	}
-	require.Len(t, byAction, 2)
+	got := failuresFor(t, env, fixtures.ContactAliceEmail)
+	actions := deliveryActions(got)
+	require.ElementsMatch(t, []string{systemevent.EmailDelayed, systemevent.EmailDropped}, actions)
+	byAction := lo.KeyBy(got, func(ev events.EmailDelivery) string { return ev.Action })
 	assert.Equal(t, "smtp; 451 4.7.1 try again later", byAction[systemevent.EmailDelayed].Reason)
 	assert.Equal(t, "Bad content", byAction[systemevent.EmailDropped].Reason)
 	for _, ev := range byAction {
@@ -117,13 +119,16 @@ func TestSESNoticeWithoutAMatchingMessageStaysAtTheAddress(t *testing.T) {
 	require.Equal(t, http.StatusOK, rec.Code)
 
 	got := failuresFor(t, env, fixtures.ContactAliceEmail)
-	require.Len(t, got, 2)
+	actions := deliveryActions(got)
+	require.Equal(t, []string{systemevent.EmailDelivered, systemevent.EmailBounced}, actions)
 	for _, ev := range got {
 		assert.Zero(t, ev.OutboundMessageID)
 	}
 	assert.Equal(t, "ses-msg-unknown", got[0].ProviderMessageID)
-	assert.Nil(t, sesAliceMessage(t, env).DeliveredAt)
-	assert.True(t, suppressed(t, env, fixtures.ContactAliceEmail), "the hard bounce still suppresses")
+	m := sesAliceMessage(t, env)
+	assert.Nil(t, m.DeliveredAt)
+	active := suppressed(t, env, fixtures.ContactAliceEmail)
+	assert.True(t, active, "the hard bounce still suppresses")
 }
 
 // A hard bounce stamps the message as bounced and a complaint stamps it as
@@ -138,15 +143,18 @@ func TestSESBounceAndComplaintStampTheirKindAndSuppress(t *testing.T) {
 	assert.Nil(t, m.ComplainedAt)
 	assert.Nil(t, m.DeliveredAt)
 	bounces := failuresFor(t, env, fixtures.ContactAliceEmail)
-	require.Len(t, bounces, 1)
+	actions := deliveryActions(bounces)
+	require.Equal(t, []string{systemevent.EmailBounced}, actions)
 	assert.Equal(t, "smtp; 550 5.1.1 user unknown", bounces[0].Reason)
 	assert.Equal(t, systemevent.BounceKindHard, bounces[0].BounceKind)
 
 	postNotice(t, env, "complaint-for-message")
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	assert.NotNil(t, sesAliceMessage(t, env).ComplainedAt)
+	complained := sesAliceMessage(t, env)
+	assert.NotNil(t, complained.ComplainedAt)
 
-	assert.True(t, suppressed(t, env, fixtures.ContactAliceEmail))
+	active := suppressed(t, env, fixtures.ContactAliceEmail)
+	assert.True(t, active)
 }
 
 // Delivery, delay, drop and a soft bounce never suppress.
@@ -157,6 +165,8 @@ func TestSESOnlyHardBouncesAndComplaintsSuppress(t *testing.T) {
 		postNotice(t, env, name)
 	}
 
-	assert.False(t, suppressed(t, env, fixtures.ContactAliceEmail))
-	assert.False(t, suppressed(t, env, "soft@example.com"))
+	aliceSuppressed := suppressed(t, env, fixtures.ContactAliceEmail)
+	assert.False(t, aliceSuppressed)
+	softSuppressed := suppressed(t, env, "soft@example.com")
+	assert.False(t, softSuppressed)
 }

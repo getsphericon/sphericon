@@ -44,7 +44,7 @@ func TestARetryOfAnAttemptThatRenderedUntrackedStaysUntracked(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Sent, res.Outcome)
 	msgs := env.CustomerMail.Messages()
-	require.Len(t, msgs, 1)
+	require.Equal(t, []int64{res.MessageID}, outboundIDs(msgs))
 	assert.NotContains(t, msgs[0].HTML, "/e/o/", "the retry carries no pixel")
 	assert.Contains(t, msgs[0].HTML, "/e/u/", "and keeps its unsubscribe footer")
 	assert.NotEmpty(t, msgs[0].ListUnsubscribeURL, "and List-Unsubscribe")
@@ -63,10 +63,10 @@ func TestARetryOfAnAttemptThatRenderedTrackedStaysTracked(t *testing.T) {
 	_, err := mod.Send(t.Context(), s, req)
 	require.Error(t, err, "the provider failed: the send is retried")
 	env.CustomerMail.SetErr(nil)
-	_, err = mod.Send(t.Context(), s, req)
+	res, err := mod.Send(t.Context(), s, req)
 
 	require.NoError(t, err)
 	msgs := env.CustomerMail.Messages()
-	require.Len(t, msgs, 1)
+	require.Equal(t, []int64{res.MessageID}, outboundIDs(msgs))
 	assert.Contains(t, msgs[0].HTML, "http://local/e/o/", "the retry carries the pixel")
 }

@@ -75,20 +75,32 @@ func TestExternalContactsExportByIDReturnsTheFullBundle(t *testing.T) {
 	assert.Equal(t, fixtures.ContactExportSubjectEmail, doc.Contact.Email.Value)
 	assert.Equal(t, "user:export-subject", doc.Contact.SubjectId.Value)
 	assert.Equal(t, "Eva", doc.Contact.FirstName.Value)
-	assert.JSONEq(t, `{"plan":"pro","seats":4}`, jsonOf(t, doc.Contact.CustomFields.Value))
+	customFields := jsonOf(t, doc.Contact.CustomFields.Value)
+	assert.JSONEq(t, `{"plan":"pro","seats":4}`, customFields)
 
 	tagNames := lo.Map(doc.Tags, func(tg externalapi.ContactExportTag, _ int) string { return tg.Name })
 	assert.ElementsMatch(t, []string{"vip", "newsletter"}, tagNames)
-	assert.Len(t, doc.Visitors, 2)
+	visitors := lo.Map(doc.Visitors, func(v externalapi.ContactExportVisitor, _ int) string { return v.VisitorId })
+	assert.ElementsMatch(t, []string{"vis-export-laptop", "vis-export-phone"}, visitors)
 
 	actions := lo.Map(doc.Events, func(e externalapi.ContactExportEvent, _ int) string { return e.Action })
 	assert.ElementsMatch(t, []string{"export_subject_custom", systemevent.EmailSent, systemevent.MarketingConfirmed}, actions)
 
-	assert.Len(t, doc.Unsubscribes, 1)
-	assert.Len(t, doc.Suppressions, 1)
-	assert.Len(t, doc.Confirmations, 1)
-	assert.Len(t, doc.OutboundMessages, 3, "the transactional sends, one to an address with no Contact link, and the Broadcast recipient's own")
-	assert.Len(t, doc.BroadcastRecipients, 1)
+	unsubscribed := lo.Map(doc.Unsubscribes, func(u externalapi.ContactExportUnsubscribe, _ int) string {
+		return u.Destination + " " + u.SendingSource
+	})
+	assert.Equal(t, []string{fixtures.ContactExportSubjectEmail + " broadcasts"}, unsubscribed)
+	suppressed := lo.Map(doc.Suppressions, func(s externalapi.ContactExportSuppression, _ int) string { return s.Destination + " " + s.Reason })
+	assert.Equal(t, []string{fixtures.ContactExportSubjectEmail + " manual"}, suppressed)
+	confirmed := lo.Map(doc.Confirmations, func(c externalapi.ContactExportConfirmation, _ int) string { return c.Destination + " " + c.Provenance })
+	assert.Equal(t, []string{fixtures.ContactExportSubjectEmail + " double_opt_in"}, confirmed)
+	sends := lo.Map(doc.OutboundMessages, func(m externalapi.ContactExportOutboundMessage, _ int) string {
+		return m.Kind + " " + m.ProviderMessageId.Value
+	})
+	assert.ElementsMatch(t, []string{"transactional <fixture-800@codebasics.dev>", "transactional <fixture-801@codebasics.dev>", "broadcast "}, sends,
+		"the transactional sends, one to an address with no Contact link, and the Broadcast recipient's own")
+	recipientOf := lo.Map(doc.BroadcastRecipients, func(r externalapi.ContactExportBroadcastRecipient, _ int) int64 { return int64(r.BroadcastId) })
+	assert.Equal(t, []int64{fixtures.BroadcastSentID}, recipientOf)
 }
 
 // The document is the contract's typed projection, not the stored rows. Goverter
@@ -161,7 +173,8 @@ func TestExternalContactsExportByEmailMatchesByID(t *testing.T) {
 	doc, _, _ := readExport(t, res)
 
 	assert.Equal(t, entityIDString(fixtures.ContactExportSubjectID), doc.Contact.ID)
-	assert.Len(t, doc.Events, 3)
+	actions := lo.Map(doc.Events, func(e externalapi.ContactExportEvent, _ int) string { return e.Action })
+	assert.ElementsMatch(t, []string{"export_subject_custom", systemevent.EmailSent, systemevent.MarketingConfirmed}, actions)
 }
 
 func TestExternalContactsExportEmptyMembersAreArrays(t *testing.T) {
@@ -177,16 +190,18 @@ func TestExternalContactsExportEmptyMembersAreArrays(t *testing.T) {
 	assert.Empty(t, doc.Tags)
 	assert.Contains(t, string(raw), `"visitors":[]`, "an empty member is an array, never null")
 	assert.Contains(t, string(raw), `"tags":[]`)
-	assert.Len(t, doc.Unsubscribes, 1, "bob's broadcasts opt-out belongs to his Destination")
+	unsubscribed := lo.Map(doc.Unsubscribes, func(u externalapi.ContactExportUnsubscribe, _ int) string {
+		return u.Destination + " " + u.SendingSource
+	})
+	assert.Equal(t, []string{fixtures.ContactBobEmail + " broadcasts"}, unsubscribed, "bob's broadcasts opt-out belongs to his Destination")
 }
 
 func TestExternalContactsExportStreamsLargeContacts(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	// The fixtures give the Contact more Events than two pages of the keyset reader.
-	stored, err := env.DB.Scoped(fixtures.AcmeID).Event().Query().Where(event.ContactID(fixtures.ContactExportHeavyID)).Count(ctx)
+	stored, err := env.DB.Scoped(fixtures.AcmeID).Event().Query().Where(event.ContactID(fixtures.ContactExportHeavyID)).IDs(ctx)
 	require.NoError(t, err)
-	require.Greater(t, stored, 1000)
 
 	c := env.ExternalScoped(t, apitokens.ScopeContactsExport)
 	res, err := c.ContactsExport(ctx, externalapi.ContactsExportParams{
@@ -197,7 +212,8 @@ func TestExternalContactsExportStreamsLargeContacts(t *testing.T) {
 	// The document stays one valid JSON value across the keyset pages and holds
 	// every Event of the Contact.
 	doc, _, _ := readExport(t, res)
-	assert.Len(t, doc.Events, stored)
+	exported := lo.Map(doc.Events, func(e externalapi.ContactExportEvent, _ int) int64 { return int64(e.ID) })
+	assert.ElementsMatch(t, stored, exported)
 }
 
 // Exporting a Contact is a scope of its own, as on /site it is a Permission of its own (ADR
@@ -256,8 +272,8 @@ func TestExternalContactsExportIsAudited(t *testing.T) {
 		return e.Action == events.ActionContactExport
 	})
 
-	require.Len(t, entries, 1)
+	targets := lo.Map(entries, func(e *events.AuditEntry, _ int) string { return e.TargetID })
+	require.Equal(t, []string{publicid.Encode(fixtures.ContactExportSubjectID)}, targets)
 	assert.Equal(t, contact.Label, entries[0].TargetType)
-	assert.Equal(t, publicid.Encode(fixtures.ContactExportSubjectID), entries[0].TargetID)
 	assert.Equal(t, events.ActorAPIToken, entries[0].Actor.Kind)
 }

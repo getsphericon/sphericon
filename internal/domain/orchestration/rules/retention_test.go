@@ -28,5 +28,6 @@ func TestPruneRuleFiringsDeletesInBoundedBatches(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, int64(1), deleted)
-	assert.False(t, firingPresent(t, env, fixtures.RuleFiringExpiredID))
+	present := firingPresent(t, env, fixtures.RuleFiringExpiredID)
+	assert.False(t, present)
 }

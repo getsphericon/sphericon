@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/rule"
+	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules/rulesuse"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -41,7 +42,8 @@ func TestCreateStoresTheDefinitionAsTheDraftOfAnInactiveRule(t *testing.T) {
 	require.NotNil(t, draft)
 	assert.Equal(t, 1, draft.Version)
 	assert.Equal(t, []string{"signed_up"}, rules.Triggers(draft))
-	assert.Equal(t, []string{"fresh"}, appliedTags(t, draft))
+	tags := appliedTags(t, draft)
+	assert.Equal(t, []string{"fresh"}, tags)
 	assert.Equal(t, rule.StatusInactive, r.Status)
 }
 
@@ -63,17 +65,20 @@ func TestUpdatingAnActiveRuleWritesADraftAndLeavesTheLiveVersion(t *testing.T) {
 	assert.Equal(t, 2, draft.Version, "the draft is the version above the newest")
 	assert.Equal(t, triggers, rules.Triggers(draft))
 	assert.Equal(t, conditiontree.Rule{Group: conditiontree.Empty()}, draft.Condition, "an empty group matches every Contact")
-	assert.Equal(t, []string{"rule-vip-edited"}, appliedTags(t, draft))
+	draftTags := appliedTags(t, draft)
+	assert.Equal(t, []string{"rule-vip-edited"}, draftTags)
 	assert.EqualValues(t, fixtures.RuleVipOnlyID, live.ID, "the live version is untouched")
-	assert.Equal(t, []string{"rule-vip-seen"}, appliedTags(t, live))
+	liveTags := appliedTags(t, live)
+	assert.Equal(t, []string{"rule-vip-seen"}, liveTags)
 	assert.Equal(t, rule.StatusActive, r.Status)
 
 	// Alice has the vip Tag and Bob has not: the live Condition still decides, and the draft's
 	// Trigger event fires nothing.
 	fired, err := m.Evaluate(ctx, acme(env), rules.Event{ContactID: fixtures.ContactAliceID, Action: "rule_vip", SourceID: "evt-748", RecordedAt: time.Now()})
 	require.NoError(t, err)
-	require.Len(t, fired, 1)
-	firing := env.DB.RuleFiring.GetX(ctx, fired[0])
+	firing, err := env.DB.RuleFiring.Query().Where(rulefiring.SourceID("evt-748")).Only(ctx)
+	require.NoError(t, err)
+	require.Equal(t, []int64{firing.ID}, fired)
 	assert.EqualValues(t, fixtures.RuleVipOnlyID, firing.VersionID, "the Firing stands on the live version")
 	runs, err := m.FiringActions(ctx, acme(env), firing)
 	require.NoError(t, err)
@@ -98,7 +103,8 @@ func TestARewrittenDraftKeepsTheFieldsAnEditLeavesOut(t *testing.T) {
 	require.NoError(t, err)
 	_, draft := rules.LiveAndDraft(r)
 	assert.EqualValues(t, fixtures.RuleTagClickedDraftVersionID, draft.ID)
-	assert.Equal(t, []string{"rule-clicked-v3"}, appliedTags(t, draft))
+	tags := appliedTags(t, draft)
+	assert.Equal(t, []string{"rule-clicked-v3"}, tags)
 	assert.Equal(t, []string{"rule_click"}, rules.Triggers(draft), "a field left out keeps the draft's")
 }
 
@@ -199,6 +205,7 @@ func TestDryRunUsesTheDraft(t *testing.T) {
 	res := dryRun(t, env, fixtures.RuleTagClickedID, fixtures.EventRuleClickLiamID)
 
 	assert.Equal(t, rules.WouldFire, res.Outcome)
-	require.Len(t, res.Actions, 1)
+	types := lo.Map(res.Actions, func(a rules.PlannedAction, _ int) ruleaction.Type { return a.Type })
+	require.Equal(t, []ruleaction.Type{ruleaction.ApplyTag}, types)
 	assert.Contains(t, res.Actions[0].Summary, `"rule-clicked-v2"`)
 }

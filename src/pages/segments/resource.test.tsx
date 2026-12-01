@@ -21,7 +21,7 @@ import { Route as segmentsEditRoute } from '../../routes/workspaces/$workspaceId
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
 import { Route as segmentsCreateRoute } from '../../routes/workspaces/$workspaceId/segments/new.tsx'
 import { EMPTY_CONDITION, eventActions, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
-import { recording } from '../../test/recording.ts'
+import { recording, requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
 import { routeMount } from '../../test/routeMount.ts'
@@ -43,6 +43,9 @@ const RULE: SegmentCondition = {
 const CREATE_ROUTE = routeMount(segmentsCreateRoute, { workspaceId: 'TestWs01' })
 
 const EDIT_ROUTE = routeMount(segmentsEditRoute, { workspaceId: 'TestWs01', segmentId: testId(7) })
+
+const LIST_REQUEST = 'GET /site/workspaces/TestWs01/segments'
+const DETAIL_REQUEST = `GET /site/workspaces/TestWs01/segments/${testId(7)}`
 
 // Stands in for the segments list screen: an active list query, so invalidation after a save
 // is observable as a refetch.
@@ -68,12 +71,12 @@ function serveCatalogue() {
 
 test('creating a segment sends name and a rule, refreshes the list and opens the edit page; there is no type selector', async () => {
   const bodies: unknown[] = []
-  let listFetches = 0
+  const listRequests: string[] = []
   serveCatalogue()
   worker.use(
     handleSiteSegmentsCreate(recording(bodies, { id: testId(42), name: 'Everyone' }, 201)),
-    handleSiteSegmentsList(() => {
-      listFetches++
+    handleSiteSegmentsList(({ request }) => {
+      listRequests.push(requestTarget(request))
       return HttpResponse.json(page([]))
     }),
   )
@@ -85,17 +88,16 @@ test('creating a segment sends name and a rule, refreshes the list and opens the
     </>,
     CREATE_ROUTE,
   )
-  await expect.poll(() => listFetches).toBe(1)
+  await expect.poll(() => listRequests).toEqual([LIST_REQUEST])
   expect(screen.getByLabelText('Type').elements()).toEqual([])
 
   await screen.getByLabelText('Name', { exact: false }).fill('Everyone')
   await screen.getByRole('button', { name: 'Save' }).click()
 
-  await expect.poll(() => bodies.length).toBe(1)
   // A new segment starts as the empty rule group, which matches every contact.
-  expect(bodies).toEqual([{ name: 'Everyone', condition: EMPTY_CONDITION }])
+  await expect.poll(() => bodies).toEqual([{ name: 'Everyone', condition: EMPTY_CONDITION }])
   await expect.element(screen.getByText('Segment created')).toBeInTheDocument()
-  await expect.poll(() => listFetches).toBe(2)
+  await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
   await expect
     .poll(() => router.state.location.pathname)
     .toBe(
@@ -120,19 +122,19 @@ test('a blank name is rejected before anything is sent', async () => {
 
 test('editing shows the stored rule untouched, saves a renamed segment and refreshes list and detail', async () => {
   const bodies: unknown[] = []
-  let detailFetches = 0
-  let listFetches = 0
+  const listRequests: string[] = []
+  const detailRequests: string[] = []
   serveCatalogue()
   worker.use(
     handleSiteSegmentsUpdate(
       recording(bodies, { id: testId(7), name: 'Renamed', condition: RULE, revision: 2 }),
     ),
-    handleSiteSegmentsList(() => {
-      listFetches++
+    handleSiteSegmentsList(({ request }) => {
+      listRequests.push(requestTarget(request))
       return HttpResponse.json(page([]))
     }),
-    handleSiteSegmentsGet(() => {
-      detailFetches++
+    handleSiteSegmentsGet(({ request }) => {
+      detailRequests.push(requestTarget(request))
       return HttpResponse.json({ id: testId(7), name: 'Mail users', condition: RULE, revision: 1 })
     }),
   )
@@ -154,8 +156,8 @@ test('editing shows the stored rule untouched, saves a renamed segment and refre
 
   await expect.poll(() => bodies).toEqual([{ revision: 1, name: 'Renamed', condition: RULE }])
   await expect.element(screen.getByText('Segment updated')).toBeInTheDocument()
-  await expect.poll(() => listFetches).toBe(2)
-  await expect.poll(() => detailFetches).toBeGreaterThan(1)
+  await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
+  await expect.poll(() => detailRequests).toEqual([DETAIL_REQUEST, DETAIL_REQUEST])
 })
 
 test('a successful save reloads the Condition editor from the saved definition', async () => {
@@ -338,7 +340,8 @@ test('an archived segment opens its page instead of the form', async () => {
       routeMount(segmentsDetailRoute, { workspaceId: 'TestWs01', segmentId: testId(7) })
         .initialPath,
     )
-  expect(router.history.length).toBe(1)
+  const canReturnToPreviousPage = router.history.canGoBack()
+  expect(canReturnToPreviousPage).toBe(false)
   await expect.element(screen.getByRole('button', { name: 'Save' })).not.toBeInTheDocument()
 })
 

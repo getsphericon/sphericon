@@ -27,6 +27,11 @@ import (
 
 // The work still queued for the subject is cancelled by the Erasure, in its transaction.
 
+// argIDs is the id each queued job's args hold under key, in the order the jobs were queued.
+func argIDs(queued []map[string]any, key string) []int64 {
+	return lo.Map(queued, func(args map[string]any, _ int) int64 { return int64(args[key].(float64)) })
+}
+
 func TestAnErasureCancelsTheContactsUnsentBroadcastRecipients(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
@@ -72,7 +77,9 @@ func TestAnErasureCancelsTheQueuedJobsThatNameTheContact(t *testing.T) {
 		}
 		return nil
 	}))
-	require.Len(t, env.QueuedMessages(t, systemevent.EmailSent, systemevent.ContactCreated), 3)
+	published := env.QueuedMessages(t, systemevent.EmailSent, systemevent.ContactCreated)
+	publishedNames := lo.Map(published, func(m testhelper.QueuedMessage, _ int) string { return m.Envelope.Name })
+	require.Equal(t, []string{systemevent.EmailSent, systemevent.ContactCreated, systemevent.EmailSent}, publishedNames)
 	env.EnqueueJob(t, jobs.EvaluateTriggerArgs{WorkspaceID: fixtures.InitechID, ContactID: erasedID, Action: "x", OccurredAt: time.Now(), SourceID: "evt-1"})
 	env.EnqueueJob(t, jobs.EvaluateTriggerArgs{WorkspaceID: fixtures.InitechID, ContactID: bystanderID, Action: "x", OccurredAt: time.Now(), SourceID: "evt-2"})
 	env.EnqueueJob(t, automations.RunStepArgs{WorkspaceID: fixtures.InitechID, RunID: fixtures.AutomationRunErasableID})
@@ -82,17 +89,16 @@ func TestAnErasureCancelsTheQueuedJobsThatNameTheContact(t *testing.T) {
 	eraseErasable(t, env)
 
 	left := env.QueuedMessages(t, systemevent.EmailSent, systemevent.ContactCreated)
-	require.Len(t, left, 1, "only the bystander's envelope is left")
-	assert.Equal(t, strconv.FormatInt(bystanderID, 10), fmt.Sprint(left[0].Data["contactId"]))
+	leftContacts := lo.Map(left, func(m testhelper.QueuedMessage, _ int) string { return fmt.Sprint(m.Data["contactId"]) })
+	require.Equal(t, []string{strconv.FormatInt(bystanderID, 10)}, leftContacts, "only the bystander's envelope is left")
 	evaluate := env.JobsOf(t, jobs.EvaluateTriggerArgs{}.Kind())
-	require.Len(t, evaluate, 2, "the bystander's: the one his email.sent queued and the one put here")
-	for _, args := range evaluate {
-		assert.EqualValues(t, bystanderID, args["contact_id"])
-	}
-	assert.Empty(t, env.JobsOf(t, automations.RunStepArgs{}.Kind()))
+	evaluated := argIDs(evaluate, "contact_id")
+	assert.Equal(t, []int64{bystanderID, bystanderID}, evaluated, "the bystander's: the one his email.sent queued and the one put here")
+	steps := env.JobsOf(t, automations.RunStepArgs{}.Kind())
+	assert.Empty(t, steps)
 	recipients := env.JobsOf(t, jobs.SendRecipientArgs{}.Kind())
-	require.Len(t, recipients, 1)
-	assert.EqualValues(t, fixtures.BroadcastRecipientBystanderPendingID, recipients[0]["recipient_id"])
+	recipientIDs := argIDs(recipients, "recipient_id")
+	assert.Equal(t, []int64{fixtures.BroadcastRecipientBystanderPendingID}, recipientIDs)
 }
 
 func TestAnErasureCancelsTheQueuedWebhookDeliveriesThatNameTheContact(t *testing.T) {
@@ -158,6 +164,6 @@ func TestAnErasureCancelsTheContactsRuleFiringsAndQueuedEvaluations(t *testing.T
 	assert.False(t, env.DB.RuleFiring.Query().Where(rulefiring.ContactID(fixtures.ContactErasableID)).ExistX(ctx))
 	assert.True(t, env.DB.RuleFiring.Query().Where(rulefiring.ID(fixtures.RuleFiringBystanderID)).ExistX(ctx))
 	queued := env.JobsOf(t, jobkind.RuleEvaluate.Kind)
-	require.Len(t, queued, 1)
-	assert.EqualValues(t, fixtures.ContactBystanderID, queued[0]["contact_id"])
+	contactIDs := argIDs(queued, "contact_id")
+	assert.Equal(t, []int64{fixtures.ContactBystanderID}, contactIDs)
 }

@@ -36,7 +36,8 @@ func TestSiteSegmentSaveOnAStaleRevisionIsRefused(t *testing.T) {
 	assert.Equal(t, siteapi.ProblemCodeRevisionChanged, refused.Code.Value)
 	assert.Equal(t, read.Revision+1, first.Revision)
 	stored := env.DB.Segment.GetX(ctx, fixtures.SegmentProPlanID)
-	assert.JSONEq(t, firstCondition, testhelper.Document(t, stored.Condition))
+	storedCondition := testhelper.Document(t, stored.Condition)
+	assert.JSONEq(t, firstCondition, storedCondition)
 	assert.EqualValues(t, first.Revision, stored.Revision)
 }
 

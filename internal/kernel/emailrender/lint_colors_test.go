@@ -29,7 +29,10 @@ func TestLintReadsEveryFormOfACSSColorForContrast(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			report := emailrender.Lint(emailrender.Message{Subject: "Hi", Body: body})
 			require.NoError(t, report.Error)
-			assert.Len(t, details(report, emailrender.CodeLowContrast), 1, "a pale text on the default white background")
+			elements := lo.FilterMap(report.Warnings, func(f emailrender.Finding, _ int) (string, bool) {
+				return f.Element, f.Code == emailrender.CodeLowContrast
+			})
+			assert.Equal(t, []string{`<p> "Pale"`}, elements)
 		})
 	}
 }
@@ -39,7 +42,7 @@ func TestLintReadsTheColorAfterAMalformedDeclaration(t *testing.T) {
 	lowContrast := details(report, emailrender.CodeLowContrast)
 
 	require.NoError(t, report.Error)
-	assert.Len(t, lowContrast, 1, "the malformed declaration is skipped, not the rest of the style")
+	assert.Equal(t, []string{"1.1:1, needs 4.5:1"}, lowContrast, "the malformed declaration is skipped, not the rest of the style")
 }
 
 func TestLintSkipsATransparentBackground(t *testing.T) {

@@ -108,13 +108,14 @@ func TestTwoCoOwnersDeletingThemselvesAtOnceDeleteExactlyOne(t *testing.T) {
 	}
 	wg.Wait()
 
-	refused := lo.Filter(errs, func(err error, _ int) bool { return err != nil })
-	require.Len(t, refused, 1)
-	require.ErrorIs(t, refused[0], users.ErrSoleOwner)
+	outcomes := lo.Map(errs, func(err error, _ int) bool { return err != nil })
+	require.ElementsMatch(t, []bool{true, false}, outcomes, "one deletion is refused, the other goes through")
+	refused, at, _ := lo.FindIndexOf(errs, func(err error) bool { return err != nil })
+	require.ErrorIs(t, refused, users.ErrSoleOwner)
 	var sole *users.DeletionRefusedError
-	require.ErrorAs(t, refused[0], &sole)
+	require.ErrorAs(t, refused, &sole)
 	assert.Equal(t, fixtures.InitechName, sole.Workspaces[0].Name)
-	left, err := client.Scoped(fixtures.InitechID).Membership().Query().Where(membership.RoleEQ(membership.RoleOwner)).Count(t.Context())
-	require.NoError(t, err)
-	assert.Equal(t, 1, left)
+	left, err := client.Scoped(fixtures.InitechID).Membership().Query().Where(membership.RoleEQ(membership.RoleOwner)).Only(t.Context())
+	require.NoError(t, err, "one owner is left")
+	assert.Equal(t, owners[at].UserID, left.UserID, "the owner whose deletion was refused")
 }

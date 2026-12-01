@@ -15,16 +15,15 @@ import (
 
 func TestPruneNeverRemovesAClosedUsageSnapshot(t *testing.T) {
 	env := testhelper.Setup(t)
-	before, err := env.DB.Scoped(fixtures.AcmeID).Usage().Query().Where(entusage.FinalizedAtNotNil()).Count(t.Context())
+	closed, err := env.DB.Scoped(fixtures.AcmeID).Usage().Query().Where(entusage.FinalizedAtNotNil()).IDs(t.Context())
 	require.NoError(t, err)
-	require.Positive(t, before, "the fixture snapshot of December 2025 is closed")
+	require.Equal(t, []int64{fixtures.AcmeUsageSnapshotID}, closed, "the fixture snapshot of December 2025 is closed")
 	env.DB.Workspace.Update().SetRetentionDays(1).ExecX(t.Context())
 
 	n := pruneEach(t, retention(env, testhelper.License(t, licensekey.FeatureRetention), func() time.Time { return febFirst.AddDate(5, 0, 0) }))
 
 	assert.Positive(t, n, "the prune ran and removed the old Audit entries")
-	after, err := env.DB.Scoped(fixtures.AcmeID).Usage().Query().Where(entusage.FinalizedAtNotNil()).Count(t.Context())
+	kept, err := env.DB.Scoped(fixtures.AcmeID).Usage().Query().Where(entusage.FinalizedAtNotNil()).IDs(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, before, after, "snapshots outlive the retention window")
-	assert.True(t, env.DB.Usage.Query().Where(entusage.ID(fixtures.AcmeUsageSnapshotID)).ExistX(t.Context()))
+	assert.Equal(t, []int64{fixtures.AcmeUsageSnapshotID}, kept, "snapshots outlive the retention window")
 }

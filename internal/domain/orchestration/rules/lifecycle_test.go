@@ -43,7 +43,8 @@ func TestDeleteOfARuleWithFiringsHidesItStopsItFiringAndKeepsTheFirings(t *testi
 	kept, err := m.List(ctx, acme(env), page, "")
 	require.NoError(t, err)
 	assert.NotContains(t, lo.Map(kept.Items, func(r *ent.Rule, _ int) int64 { return r.ID }), int64(fixtures.RuleTagClickedID))
-	assert.Empty(t, evaluate(t, env, fixtures.ContactAliceID, "rule_click", "evt-after-delete"))
+	fired := evaluate(t, env, fixtures.ContactAliceID, "rule_click", "evt-after-delete")
+	assert.Empty(t, fired)
 	got, err := m.Get(ctx, acme(env), fixtures.RuleTagClickedID)
 	require.NoError(t, err, "a deleted Rule is still read by id")
 	assert.NotNil(t, got.DiscardedAt)
@@ -277,10 +278,10 @@ func TestRuleChangesAreAudited(t *testing.T) {
 		assert.Equal(t, actor, e.Actor)
 		assert.NotContains(t, fmt.Sprint(e.Diff), "secretish")
 	}
-	assert.Equal(t, "rule.create", seen[0])
-	assert.Contains(t, seen, "rule.update")
-	assert.Equal(t, "rule.discard", seen[len(seen)-1])
-	assert.GreaterOrEqual(t, len(seen), 5, "update, publish, deactivate and delete each wrote one")
+	// Create inserts the Rule and moves it onto its draft; update, publish and deactivate each move
+	// it once more, and delete discards it.
+	assert.Equal(t, []string{"rule.create", "rule.update", "rule.update", "rule.update", "rule.update", "rule.discard"}, seen,
+		"update, publish, deactivate and delete each wrote one")
 }
 
 // A Rule fires on an Event, so one whose Trigger events are none, or only blanks, is refused

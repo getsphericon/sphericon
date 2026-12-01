@@ -58,7 +58,8 @@ func TestATemplateListsEveryAuthorAcrossSchedules(t *testing.T) {
 			TokenName: "Example Agent", ClientName: "Example Agent", ClientHost: siteapi.NewNilString("agent.example")},
 		{Kind: siteapi.AuthorKindUser, UserID: siteapi.NewOptEntityId(fixtures.OwnerJohnID), UserName: fixtures.OwnerJohnName},
 	}
-	assert.Equal(t, want, shownList(templateOf(t, env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID, fixtures.TemplateAuthoredID).Authors))
+	read := templateOf(t, env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID, fixtures.TemplateAuthoredID)
+	assert.Equal(t, want, shownList(read.Authors))
 	assert.Equal(t, want, shownList(updated.Authors), "the update's answer lists them too")
 	editedKinds := lo.Map(edited.Authors, func(a externalapi.Author, _ int) externalapi.AuthorKind { return a.Kind })
 	assert.Equal(t, []externalapi.AuthorKind{externalapi.AuthorKindConnection}, editedKinds, "/api answers with the authors so far")
@@ -86,7 +87,8 @@ func TestABrandKitsStarterTemplateRecordsNoAuthor(t *testing.T) {
 	after, err := c.SiteTemplatesList(t.Context(), siteapi.SiteTemplatesListParams{WorkspaceId: fixtures.VandelayPublicID, PageSize: siteapi.NewOptInt32(100)})
 	require.NoError(t, err)
 	starters := lo.Reject(after.Items, func(tpl siteapi.SiteEmailTemplateResource, _ int) bool { return lo.Contains(known, tpl.ID) })
-	require.Len(t, starters, 4)
+	starterNames := lo.Map(starters, func(tpl siteapi.SiteEmailTemplateResource, _ int) string { return tpl.Name })
+	require.ElementsMatch(t, []string{"Welcome", "Receipt", "Digest", "One button"}, starterNames)
 	authors := lo.FlatMap(starters, func(tpl siteapi.SiteEmailTemplateResource, _ int) []siteapi.Author { return tpl.Authors })
 	assert.Empty(t, authors)
 
@@ -102,7 +104,8 @@ func TestRecreatedStarterTemplatesRecordNoAuthor(t *testing.T) {
 
 	made, err := c.SiteBrandKitRecreateStarterTemplates(t.Context(), siteapi.SiteBrandKitRecreateStarterTemplatesParams{WorkspaceId: fixtures.InitechPublicID})
 	require.NoError(t, err)
-	require.Len(t, made, 4)
+	madeNames := lo.Map(made, func(tpl siteapi.SiteEmailTemplateResource, _ int) string { return tpl.Name })
+	require.ElementsMatch(t, []string{"Welcome", "Receipt", "Digest", "One button"}, madeNames)
 
 	read := templateOf(t, env, fixtures.InitechOwnerOlgaEmail, fixtures.InitechPublicID, int64(made[0].ID))
 	assert.Empty(t, read.Authors)

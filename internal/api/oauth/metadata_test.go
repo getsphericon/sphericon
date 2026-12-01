@@ -100,9 +100,9 @@ func TestMetadataDocumentClientCompletesTheAuthorizationCodeFlow(t *testing.T) {
 	assert.Equal(t, "Claude", stored.Name)
 	assert.Equal(t, []string{metadataRedirectURI}, stored.RedirectUris)
 	assert.NotNil(t, stored.MetadataExpiresAt)
-	minted, err := env.DB.Scoped(fixtures.AcmeID).ApiToken().Query().Where(apitoken.Name("Claude"), apitoken.MembershipIDNotNil()).Count(t.Context())
+	minted, err := env.DB.Scoped(fixtures.AcmeID).ApiToken().Query().Where(apitoken.Name("Claude"), apitoken.MembershipIDNotNil()).Only(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, 1, minted)
+	assert.Equal(t, &stored.ID, minted.OauthClientID, "the Connection is the metadata client's")
 }
 
 func TestMetadataDocumentClientIsRefusedWhenTheDocumentIsWrong(t *testing.T) {
@@ -130,9 +130,9 @@ func TestMetadataDocumentClientIsRefusedWhenTheDocumentIsWrong(t *testing.T) {
 
 			assert.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())
 			assert.Empty(t, rec.Header().Get("Location"))
-			n, err := env.DB.OAuthClient.Query().Where(oauthclient.ClientID(m.ClientID)).Count(t.Context())
+			storedIDs, err := env.DB.OAuthClient.Query().Where(oauthclient.ClientID(m.ClientID)).IDs(t.Context())
 			require.NoError(t, err)
-			assert.Zero(t, n, "a refused document is not stored")
+			assert.Empty(t, storedIDs, "a refused document is not stored")
 		})
 	}
 }
@@ -169,9 +169,9 @@ func TestMetadataDocumentClientIsRefusedForUnsafeURLs(t *testing.T) {
 		})
 	}
 
-	stored, err := env.DB.OAuthClient.Query().Where(oauthclient.ClientIDIn(lo.Values(refused)...)).Count(t.Context())
+	stored, err := env.DB.OAuthClient.Query().Where(oauthclient.ClientIDIn(lo.Values(refused)...)).IDs(t.Context())
 	require.NoError(t, err)
-	assert.Zero(t, stored, "no refused URL was stored")
+	assert.Empty(t, stored, "no refused URL was stored")
 }
 
 func TestConsentScreenRefusesAMetadataClientWithAWrongDocument(t *testing.T) {
@@ -186,9 +186,9 @@ func TestConsentScreenRefusesAMetadataClientWithAWrongDocument(t *testing.T) {
 	decision.ClientId, decision.RedirectUri = m.ClientID, metadataRedirectURI
 	_, err = actor.SiteOAuthDecide(t.Context(), &decision)
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	codes, err := env.DB.OAuthCode.Query().Where(oauthcode.HasClientWith(oauthclient.ClientID(m.ClientID))).Count(t.Context())
+	codes, err := env.DB.OAuthCode.Query().Where(oauthcode.HasClientWith(oauthclient.ClientID(m.ClientID))).IDs(t.Context())
 	require.NoError(t, err)
-	assert.Zero(t, codes, "no authorization code is minted for a refused client")
+	assert.Empty(t, codes, "no authorization code is minted for a refused client")
 }
 
 func TestMetadataDocumentIsCachedByHTTPHeaders(t *testing.T) {
@@ -230,15 +230,16 @@ func TestMetadataDocumentIsFetchedAgainOnceStale(t *testing.T) {
 		return string(body)
 	})
 	env := setupWithFetcher(t, m)
-	require.Equal(t, http.StatusFound, metadataAuthorize(t, env, m.ClientID, metadataRedirectURI).Code)
+	first := metadataAuthorize(t, env, m.ClientID, metadataRedirectURI)
+	require.Equal(t, http.StatusFound, first.Code)
 
 	renamed.Store(true)
-	require.Equal(t, http.StatusFound, metadataAuthorize(t, env, m.ClientID, metadataRedirectURI).Code)
+	second := metadataAuthorize(t, env, m.ClientID, metadataRedirectURI)
+	require.Equal(t, http.StatusFound, second.Code)
 
-	rows, err := env.DB.OAuthClient.Query().Where(oauthclient.ClientID(m.ClientID)).All(t.Context())
-	require.NoError(t, err)
-	require.Len(t, rows, 1, "the refresh updates the row")
-	assert.Equal(t, "Claude v2", rows[0].Name)
+	row, err := env.DB.OAuthClient.Query().Where(oauthclient.ClientID(m.ClientID)).Only(t.Context())
+	require.NoError(t, err, "the refresh updates the row")
+	assert.Equal(t, "Claude v2", row.Name)
 }
 
 func TestConsentScreenNamesTheMetadataClientHostAndWarnsAboutLocalhost(t *testing.T) {

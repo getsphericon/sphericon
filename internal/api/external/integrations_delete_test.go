@@ -94,7 +94,8 @@ func TestExternalIntegrationDeleteIsRefusedWhileAnAutomationNamesIt(t *testing.T
 
 	users := usersOfRefusal(t, del(fixtures.IntegrationAcmeMailgunID))
 
-	assert.Len(t, automationUsers(users, fixtures.AutomationJobsEmailsThenTagID), 1)
+	jobs := lo.Map(automationUsers(users, fixtures.AutomationJobsEmailsThenTagID), func(u externalapi.UsedBy, _ int) string { return u.Name })
+	assert.Equal(t, []string{fixtures.AutomationJobsEmailsThenTagName}, jobs)
 	assert.Empty(t, automationUsers(users, fixtures.AutomationJobsGreetingID), "its steps send through the default")
 }
 
@@ -107,7 +108,8 @@ func TestExternalDefaultIntegrationIsNotUsedByAnAutomationThatNamesAnother(t *te
 	err := c.IntegrationsDelete(t.Context(), externalapi.IntegrationsDeleteParams{ID: entityIDString(fixtures.IntegrationMeridianDefaultID)})
 	users := usersOfRefusal(t, err)
 
-	assert.Len(t, automationUsers(users, fixtures.AutomationMeridianWelcomeID), 1, "naming none, it uses the default")
+	welcome := lo.Map(automationUsers(users, fixtures.AutomationMeridianWelcomeID), func(u externalapi.UsedBy, _ int) string { return u.Name })
+	assert.Equal(t, []string{fixtures.AutomationMeridianWelcomeName}, welcome, "naming none, it uses the default")
 	assert.Empty(t, automationUsers(users, fixtures.AutomationMeridianViaRelayID))
 }
 

@@ -38,6 +38,11 @@ func setControlGroup(t *testing.T, env *testhelper.TestEnv, in workspaces.SetCon
 	require.NoError(t, err)
 }
 
+// periodStarts are the start of each period of the report, in its order.
+func periodStarts(periods []orders.ControlGroupPeriod) []time.Time {
+	return lo.Map(periods, func(p orders.ControlGroupPeriod, _ int) time.Time { return p.StartedAt.UTC() })
+}
+
 func report(t *testing.T, env *testhelper.TestEnv) []orders.ControlGroupPeriod {
 	t.Helper()
 	got, err := testhelper.Module[*orders.Revenues](env).ControlGroupReport(t.Context(), holdout(env))
@@ -53,9 +58,9 @@ func TestTheReportComparesThePeriodsGroupsByHand(t *testing.T) {
 
 	periods := report(t, env)
 
-	require.Len(t, periods, 1)
+	starts := periodStarts(periods)
+	require.Equal(t, []time.Time{time.Date(2026, 3, 1, 0, 0, 0, 0, time.UTC)}, starts)
 	march := periods[0]
-	assert.Equal(t, time.Date(2026, 3, 1, 0, 0, 0, 0, time.UTC), march.StartedAt.UTC())
 	assert.Equal(t, 10, march.Share)
 	assert.Equal(t, "USD", lo.FromPtr(march.Currency))
 	assert.Equal(t, 185, march.ControlGroupContacts)
@@ -100,7 +105,9 @@ func TestAResetDrawsAnotherGroupAndKeepsTheEarlierPeriod(t *testing.T) {
 	before := members(t, env, rows[0])
 	after := members(t, env, rows[1])
 
-	require.Len(t, periods, 3)
+	starts := periodStarts(periods)
+	require.Equal(t, []time.Time{rows[1].StartedAt.UTC(), rows[0].StartedAt.UTC(), time.Date(2026, 3, 1, 0, 0, 0, 0, time.UTC)}, starts,
+		"the new period, the one the reset ended and March")
 	assert.Nil(t, periods[0].EndedAt, "the new period runs")
 	assert.NotNil(t, periods[1].EndedAt, "the reset ended the one before")
 	assert.Equal(t, 185, periods[2].ControlGroupContacts, "March keeps its figures")

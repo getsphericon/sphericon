@@ -146,10 +146,12 @@ func TestACredentialExpiresWhenTheClockPassesItsExpiry(t *testing.T) {
 	expiresAt := h.env.DB.ServiceCredential.GetX(t.Context(), fixtures.ServiceCredentialSecondID).ExpiresAt
 	require.NotNil(t, expiresAt)
 
-	assert.Equal(t, http.StatusOK, getIdentity(t, h.env.Internal, second).Code)
+	live := getIdentity(t, h.env.Internal, second)
+	assert.Equal(t, http.StatusOK, live.Code)
 
 	h.clock.Set(expiresAt.Add(time.Second))
-	assert.Equal(t, http.StatusUnauthorized, getIdentity(t, h.env.Internal, second).Code)
+	expired := getIdentity(t, h.env.Internal, second)
+	assert.Equal(t, http.StatusUnauthorized, expired.Code)
 }
 
 func TestTwoActiveCredentialsOfOneServiceWorkAtOnce(t *testing.T) {
@@ -164,22 +166,29 @@ func TestTwoActiveCredentialsOfOneServiceWorkAtOnce(t *testing.T) {
 func TestTheServiceEndpointsAreRateLimitedPerCredential(t *testing.T) {
 	h := newHarness(t, testhelper.WithRateLimits(config.RateLimits{ServicePerMinute: 2}))
 
-	assert.Equal(t, http.StatusOK, getIdentity(t, h.env.Internal, primary).Code)
-	assert.Equal(t, http.StatusOK, getIdentity(t, h.env.Internal, primary).Code)
+	firstCall := getIdentity(t, h.env.Internal, primary)
+	assert.Equal(t, http.StatusOK, firstCall.Code)
+	secondCall := getIdentity(t, h.env.Internal, primary)
+	assert.Equal(t, http.StatusOK, secondCall.Code)
 	limited := getIdentity(t, h.env.Internal, primary)
 	assert.Equal(t, http.StatusTooManyRequests, limited.Code)
 	assert.NotEmpty(t, limited.Header().Get("Retry-After"))
 
-	assert.Equal(t, http.StatusOK, getIdentity(t, h.env.Internal, readOnly).Code, "each credential draws a budget of its own")
+	other := getIdentity(t, h.env.Internal, readOnly)
+	assert.Equal(t, http.StatusOK, other.Code, "each credential draws a budget of its own")
 }
 
 func TestARunOfFailedCredentialsBlocksTheClientAddress(t *testing.T) {
 	h := newHarness(t, testhelper.WithRateLimits(config.RateLimits{FailedAuth: 2}))
 
-	assert.Equal(t, http.StatusUnauthorized, getIdentity(t, h.env.Internal, "garbage").Code)
-	assert.Equal(t, http.StatusUnauthorized, getIdentity(t, h.env.Internal, "garbage").Code)
-	assert.Equal(t, http.StatusTooManyRequests, getIdentity(t, h.env.Internal, "garbage").Code)
-	assert.Equal(t, http.StatusTooManyRequests, getIdentity(t, h.env.Internal, primary).Code, "even a good credential waits out the block")
+	firstFailure := getIdentity(t, h.env.Internal, "garbage")
+	assert.Equal(t, http.StatusUnauthorized, firstFailure.Code)
+	secondFailure := getIdentity(t, h.env.Internal, "garbage")
+	assert.Equal(t, http.StatusUnauthorized, secondFailure.Code)
+	blocked := getIdentity(t, h.env.Internal, "garbage")
+	assert.Equal(t, http.StatusTooManyRequests, blocked.Code)
+	blockedGood := getIdentity(t, h.env.Internal, primary)
+	assert.Equal(t, http.StatusTooManyRequests, blockedGood.Code, "even a good credential waits out the block")
 }
 
 // A write made under a credential is attributed to its name in the Audit log, and the
@@ -219,7 +228,8 @@ func TestAWriteUnderACredentialIsAttributedToItsNameInTheAuditLog(t *testing.T) 
 func TestWithoutALicenseNothingIsServedAndTheModuleRefuses(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithoutLicense())
 
-	assert.Equal(t, http.StatusNotFound, getIdentity(t, env.Internal, primary).Code, "the service endpoints are not routed without the license")
+	internal := getIdentity(t, env.Internal, primary)
+	assert.Equal(t, http.StatusNotFound, internal.Code, "the service endpoints are not routed without the license")
 	_, err := env.ServiceCredentials.IssueServiceCredential(t.Context(), servicecredentials.IssueInput{Name: "s", Scopes: []servicecredentials.Scope{servicecredentials.ScopeUsageRead}})
 	require.ErrorIs(t, err, servicecredentials.ErrNotLicensed)
 	_, err = env.ServiceCredentials.RotateServiceCredential(t.Context(), fixtures.ServiceCredentialPrimaryID, nil)
@@ -233,5 +243,6 @@ func TestWithoutALicenseNothingIsServedAndTheModuleRefuses(t *testing.T) {
 	require.ErrorIs(t, err, workspaceoversight.ErrNotLicensed)
 	_, err = env.ServiceCredentials.AuthenticateService(t.Context(), primary)
 	require.ErrorIs(t, err, servicecredentials.ErrUnauthorized, "a valid value is refused without the license")
-	assert.Equal(t, http.StatusNotFound, getIdentity(t, env.Server, primary).Code)
+	public := getIdentity(t, env.Server, primary)
+	assert.Equal(t, http.StatusNotFound, public.Code)
 }

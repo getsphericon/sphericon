@@ -96,7 +96,8 @@ func TestAuditFiltersNarrowListAndExportAlike(t *testing.T) {
 			assert.Equal(t, tc.want, actions(page.Items))
 
 			rows := auditCSV(t, mustExport(ctx, t, owner, tc.export))
-			assert.Len(t, rows, 1+len(tc.want), "the export matches the filter")
+			ids := exportedIDs(t, rows)
+			assert.Equal(t, auditEntryIDs(page.Items), ids, "the export matches the filter")
 		})
 	}
 }

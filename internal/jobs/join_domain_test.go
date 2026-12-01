@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/dnstest"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joindomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -33,7 +34,7 @@ func TestVerifyJoinDomainWorkerKeepsADomainWhoseRecordIsStillPublished(t *testin
 	ctx := t.Context()
 	zone := dnstest.NewZone(t)
 	zone.PublishTXT(t, acmeJoinRecord, acmeJoinToken)
-	members := env.DB.Scoped(fixtures.AcmeID).Membership().Query().CountX(ctx)
+	members := env.DB.Scoped(fixtures.AcmeID).Membership().Query().IDsX(ctx)
 
 	err := jobs.NewVerifyJoinDomainWorker(joinModule(env, zone)).
 		Work(ctx, job(jobs.VerifyJoinDomainArgs{JoinDomainID: fixtures.JoinDomainVerifiedID}))
@@ -43,7 +44,8 @@ func TestVerifyJoinDomainWorkerKeepsADomainWhoseRecordIsStillPublished(t *testin
 	assert.NotNil(t, row.VerifiedAt, "a published record keeps the domain verified")
 	assert.WithinDuration(t, time.Now(), *row.LastCheckedAt, time.Minute)
 	assert.Empty(t, env.SystemMail.Messages())
-	assert.Equal(t, members, env.DB.Scoped(fixtures.AcmeID).Membership().Query().CountX(ctx))
+	kept := env.DB.Scoped(fixtures.AcmeID).Membership().Query().IDsX(ctx)
+	assert.ElementsMatch(t, members, kept)
 }
 
 func TestVerifyJoinDomainWorkerRevertsADomainWhoseRecordIsGoneAndMailsTheOwnersOnce(t *testing.T) {
@@ -51,7 +53,7 @@ func TestVerifyJoinDomainWorkerRevertsADomainWhoseRecordIsGoneAndMailsTheOwnersO
 	ctx := t.Context()
 	zone := dnstest.NewZone(t)
 	w := jobs.NewVerifyJoinDomainWorker(joinModule(env, zone))
-	members := env.DB.Scoped(fixtures.AcmeID).Membership().Query().CountX(ctx)
+	members := env.DB.Scoped(fixtures.AcmeID).Membership().Query().IDsX(ctx)
 	args := job(jobs.VerifyJoinDomainArgs{JoinDomainID: fixtures.JoinDomainVerifiedID})
 
 	require.NoError(t, w.Work(ctx, args))
@@ -60,11 +62,12 @@ func TestVerifyJoinDomainWorkerRevertsADomainWhoseRecordIsGoneAndMailsTheOwnersO
 	row := env.DB.JoinDomain.GetX(ctx, fixtures.JoinDomainVerifiedID)
 	assert.Nil(t, row.VerifiedAt)
 	msgs := env.SystemMail.Messages()
-	require.Len(t, msgs, 1, "one mail per loss")
-	assert.Equal(t, fixtures.OwnerJohnEmail, msgs[0].To)
+	mailedTo := lo.Map(msgs, func(m messaging.EmailMessage, _ int) string { return m.To })
+	require.Equal(t, []string{fixtures.OwnerJohnEmail}, mailedTo, "one mail per loss")
 	assert.Equal(t, "Action required: join domain acme.com is no longer verified", msgs[0].Subject)
 	assert.Contains(t, msgs[0].Text, acmeJoinRecord)
-	assert.Equal(t, members, env.DB.Scoped(fixtures.AcmeID).Membership().Query().CountX(ctx), "Memberships stay")
+	kept := env.DB.Scoped(fixtures.AcmeID).Membership().Query().IDsX(ctx)
+	assert.ElementsMatch(t, members, kept, "Memberships stay")
 }
 
 func TestVerifyJoinDomainWorkerRevertsADomainWhoseRecordCarriesAnotherValue(t *testing.T) {
@@ -121,15 +124,17 @@ func TestVerifyJoinDomainWorkerSurvivesAFailingMail(t *testing.T) {
 func TestRecheckJoinDomainsWorkerQueuesOnlyVerifiedDomains(t *testing.T) {
 	e := newRiverEnv(t)
 	ctx := t.Context()
-	verified := e.DB.JoinDomain.Query().Where(joindomain.VerifiedAtNotNil()).CountX(ctx)
-	require.Positive(t, verified)
+	verified := e.DB.JoinDomain.Query().Where(joindomain.VerifiedAtNotNil()).IDsX(ctx)
+	require.NotEmpty(t, verified)
 
 	err := jobs.NewRecheckJoinDomainsWorker(joinModule(e.TestEnv, dnstest.NewZone(t))).
 		Work(e.workCtx(), job(jobs.RecheckJoinDomainsArgs{}))
 
 	require.NoError(t, err)
+	verifications := queuedArgs[jobs.VerifyJoinDomainArgs](t, e.TestEnv, "join_domain_verify")
+	verifying := lo.Map(verifications, func(args jobs.VerifyJoinDomainArgs, _ int) int64 { return args.JoinDomainID })
+	assert.ElementsMatch(t, verified, verifying)
 	kinds := e.queued(t)
-	assert.Len(t, kinds, verified)
 	for _, k := range kinds {
 		assert.Equal(t, "join_domain_verify", k)
 	}

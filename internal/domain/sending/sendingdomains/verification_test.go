@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/domainname"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -88,8 +89,8 @@ func TestVerify_flipsToUnverifiedWhenRecordGoneAndEmailsOwner(t *testing.T) {
 	lostAt := *reloaded.VerificationLostAt
 
 	msgs := env.SystemMail.Messages()
-	require.Len(t, msgs, 1)
-	assert.Equal(t, fixtures.OwnerJohnEmail, msgs[0].To)
+	recipients := lo.Map(msgs, func(m messaging.EmailMessage, _ int) string { return m.To })
+	require.Equal(t, []string{fixtures.OwnerJohnEmail}, recipients)
 	assert.Equal(t, "Action required: sending domain mail.acme.com is no longer verified", msgs[0].Subject)
 	assert.Contains(t, msgs[0].Text, "sphericon._domainkey.mail.acme.com")
 	assert.Contains(t, msgs[0].Text, "is now blocked")
@@ -97,7 +98,8 @@ func TestVerify_flipsToUnverifiedWhenRecordGoneAndEmailsOwner(t *testing.T) {
 	// The flip self-clears: the next check finds it already unverified and tells nobody again.
 	err = domains(env, gone).Recheck(ctx, acme(env), fixtures.SendingDomainVerifiedID)
 	require.NoError(t, err)
-	assert.Len(t, env.SystemMail.Messages(), 1)
+	afterRecheck := env.SystemMail.Messages()
+	assert.Equal(t, msgs, afterRecheck, "the recheck tells nobody again")
 	again, err := env.DB.SendingDomain.Get(ctx, fixtures.SendingDomainVerifiedID)
 	require.NoError(t, err)
 	assert.True(t, lostAt.Equal(*again.VerificationLostAt), "a repeated check keeps the first loss moment")
@@ -191,7 +193,9 @@ func TestRecheck_staleCheckDoesNotReportASecondFlip(t *testing.T) {
 	err := domains(env, concurrent).Recheck(ctx, acme(env), fixtures.SendingDomainVerifiedID)
 
 	require.NoError(t, err)
-	assert.Len(t, env.SystemMail.Messages(), 1, "the owner is told once, by the check that won")
+	told := lo.Map(env.SystemMail.Messages(), func(m messaging.EmailMessage, _ int) string { return m.To + ": " + m.Subject })
+	assert.Equal(t, []string{fixtures.OwnerJohnEmail + ": Action required: sending domain mail.acme.com is no longer verified"}, told,
+		"the owner is told once, by the check that won")
 }
 
 // A check judges the selector and key it read. An Owner who moves the selector of an unverified

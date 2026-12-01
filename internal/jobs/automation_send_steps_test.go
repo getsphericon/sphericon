@@ -106,9 +106,11 @@ func TestASkippedEmailMovesTheEnrollmentOnToTheStepsAfterIt(t *testing.T) {
 
 			assert.Empty(t, fs.sent, "no email goes out")
 			assert.Equal(t, automationrun.StatusCompleted, env.DB.AutomationRun.GetX(t.Context(), runID).Status, "the skips do not end the Enrollment")
-			assert.Contains(t, tagNames(t, env, contactID), "walked-past", "the step after the emails ran")
+			tags := tagNames(t, env, contactID)
+			assert.Contains(t, tags, "walked-past", "the step after the emails ran")
 			skipped := map[externalapi.SkippedReason]int32{enrolled.reason: 1}
-			assert.Equal(t, []externalapi.AutomationStepFigures{sendStep(firstEmailStepID, 0, skipped), sendStep(secondEmailStepID, 0, skipped)}, stepFigures(t, env, fixtures.AutomationJobsEmailsThenTagID))
+			figures := stepFigures(t, env, fixtures.AutomationJobsEmailsThenTagID)
+			assert.Equal(t, []externalapi.AutomationStepFigures{sendStep(firstEmailStepID, 0, skipped), sendStep(secondEmailStepID, 0, skipped)}, figures)
 		})
 	}
 }
@@ -154,9 +156,11 @@ func TestAnEnrollmentInTheControlGroupSkipsItsSendsAndGoesOn(t *testing.T) {
 
 	assert.Empty(t, fs.sent, "no email goes out")
 	assert.Equal(t, automationrun.StatusCompleted, env.DB.AutomationRun.GetX(t.Context(), runID).Status)
-	assert.Contains(t, tagNames(t, env, fixtures.ContactAliceID), "walked-past", "the step after the emails ran")
+	tags := tagNames(t, env, fixtures.ContactAliceID)
+	assert.Contains(t, tags, "walked-past", "the step after the emails ran")
+	records := stepRecordsOf(t, env, runID)
 	assert.Equal(t, []skipreason.Reason{skipreason.ControlGroup, "", skipreason.ControlGroup, ""},
-		lo.Map(stepRecordsOf(t, env, runID), func(r *ent.AutomationStepRecord, _ int) skipreason.Reason { return lo.FromPtr(r.SkipReason) }))
+		lo.Map(records, func(r *ent.AutomationStepRecord, _ int) skipreason.Reason { return lo.FromPtr(r.SkipReason) }))
 }
 
 // Each email step sends through the Integration it names: the first through the Workspace default,
@@ -173,7 +177,8 @@ func TestEachEmailStepSendsThroughItsOwnIntegration(t *testing.T) {
 	assert.Equal(t, []string{"First", "Second"}, subjectsOf(fs))
 	assert.Equal(t, []int64{fixtures.IntegrationAcmeDefaultID, fixtures.IntegrationAcmeMailgunID}, through)
 	assert.Equal(t, automationrun.StatusCompleted, env.DB.AutomationRun.GetX(t.Context(), runID).Status)
-	assert.Equal(t, []externalapi.AutomationStepFigures{sendStep(firstEmailStepID, 1, nil), sendStep(secondEmailStepID, 1, nil)}, stepFigures(t, env, fixtures.AutomationJobsEmailsThenTagID))
+	figures := stepFigures(t, env, fixtures.AutomationJobsEmailsThenTagID)
+	assert.Equal(t, []externalapi.AutomationStepFigures{sendStep(firstEmailStepID, 1, nil), sendStep(secondEmailStepID, 1, nil)}, figures)
 }
 
 // A held Integration stops only the Enrollments at the steps that send through it: the step
@@ -200,17 +205,24 @@ func TestAHeldIntegrationStopsOnlyTheStepsThatSendThroughIt(t *testing.T) {
 			var through []int64
 			mod := stepperOf(env, recordingSenders(fs, &through))
 
-			require.True(t, env.RunNextStep(t, mod)) // the email through the default
-			require.True(t, env.RunNextStep(t, mod)) // the wait
-			require.True(t, env.RunNextStep(t, mod)) // the email through the relay
+			stepped := env.RunNextStep(t, mod) // the email through the default
+			require.True(t, stepped)
+			stepped = env.RunNextStep(t, mod) // the wait
+			require.True(t, stepped)
+			stepped = env.RunNextStep(t, mod) // the email through the relay
+			require.True(t, stepped)
 
 			assert.Equal(t, []string{"First"}, subjectsOf(fs), "the default's step sent")
 			assert.Equal(t, []int64{fixtures.IntegrationAcmeDefaultID}, through, "nothing fell back to the default")
 			run := env.DB.AutomationRun.GetX(ctx, runID)
 			assert.Equal(t, automationrun.StatusActive, run.Status)
-			assert.Equal(t, env.StepIDAt(t, runID, 2), lo.FromPtr(run.CurrentStepID), "the Enrollment waits at the held step")
-			assert.Equal(t, []map[string]any{stepJob(t, env, runID, 2)}, queuedSteps(t, env), "the held step is asked again later")
-			assert.NotContains(t, tagNames(t, env, fixtures.ContactAliceID), "walked-past")
+			heldStep := env.StepIDAt(t, runID, 2)
+			assert.Equal(t, heldStep, lo.FromPtr(run.CurrentStepID), "the Enrollment waits at the held step")
+			heldJob := stepJob(t, env, runID, 2)
+			queued := queuedSteps(t, env)
+			assert.Equal(t, []map[string]any{heldJob}, queued, "the held step is asked again later")
+			tags := tagNames(t, env, fixtures.ContactAliceID)
+			assert.NotContains(t, tags, "walked-past")
 		})
 	}
 }

@@ -78,8 +78,10 @@ func TestExternalAutomationReportCountsEachStepsSkippedByReasonAndItsWaitingByCa
 	for _, contactID := range []int64{fixtures.ContactAliceID, fixtures.ContactHoldDemoID} {
 		require.NoError(t, stepper.OnEvent(ctx, acme, automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: "hold_demo", OccurredAt: time.Now()}}))
 	}
-	require.True(t, env.RunNextStep(t, stepper))
-	require.True(t, env.RunNextStep(t, stepper))
+	ranFirst := env.RunNextStep(t, stepper)
+	require.True(t, ranFirst)
+	ranSecond := env.RunNextStep(t, stepper)
+	require.True(t, ranSecond)
 	waiting := env.DB.AutomationRun.Query().Where(automationrun.AutomationID(fixtures.AutomationHoldDemoID), automationrun.ContactID(fixtures.ContactHoldDemoID)).OnlyX(ctx)
 	step := env.StepIDAt(t, waiting.ID, 0)
 

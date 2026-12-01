@@ -22,7 +22,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/batch"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
+	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -37,12 +39,13 @@ func TestUpsertBatchRunsEachItemIndependentlyAndInOrder(t *testing.T) {
 		{FirstName: patch.Set("No identity")},
 	})
 	require.NoError(t, err)
-	require.Len(t, out.Items, 3)
+	written := itemEmails(out)
+	require.Equal(t, []string{"batch.new@example.com", fixtures.ContactAliceEmail, ""}, written)
 
 	require.NoError(t, out.Items[0].Err)
 	assert.True(t, out.Items[0].Value.Created)
 	assert.Equal(t, "import", out.Items[0].Value.Contact.CustomFields["source"])
-	assert.Equal(t, 1, createdEvents(t, env, out.Items[0].Value.Contact.ID))
+	env.QueuedOne(t, systemevent.ContactCreated, map[string]any{"contactId": out.Items[0].Value.Contact.ID})
 
 	require.NoError(t, out.Items[1].Err)
 	assert.False(t, out.Items[1].Value.Created)
@@ -50,6 +53,16 @@ func TestUpsertBatchRunsEachItemIndependentlyAndInOrder(t *testing.T) {
 	assert.Equal(t, "Alicia", lo.FromPtr(out.Items[1].Value.Contact.FirstName), "an asserted attribute overwrites")
 
 	require.ErrorIs(t, out.Items[2].Err, contacts.ErrIdentityRequired, "a failing item does not stop the batch")
+}
+
+// itemEmails is the address of each item's Contact, in the batch's order: "" for an item refused.
+func itemEmails(out batch.Result[contacts.Result]) []string {
+	return lo.Map(out.Items, func(it batch.Item[contacts.Result], _ int) string {
+		if it.Err != nil {
+			return ""
+		}
+		return lo.FromPtr(it.Value.Contact.Email)
+	})
 }
 
 // mailZones are the domains of the address check tests: one with a mail exchanger, one with a
@@ -74,7 +87,8 @@ func TestUpsertBatchRefusesANewAddressAtADomainWithoutMail(t *testing.T) {
 		{Email: new("cat@mx.test")},
 	})
 	require.NoError(t, err)
-	require.Len(t, out.Items, 3)
+	written := itemEmails(out)
+	require.Equal(t, []string{"", "", "cat@mx.test"}, written)
 
 	require.ErrorIs(t, out.Items[0].Err, contacts.ErrEmailDomainNoMail, "a null MX")
 	require.ErrorIs(t, out.Items[1].Err, contacts.ErrEmailDomainNoMail, "NXDOMAIN")

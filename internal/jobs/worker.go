@@ -237,7 +237,9 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 		if e.Workers != nil {
 			e.Workers(workers)
 		}
-		extraPeriodic = append(extraPeriodic, e.PeriodicJobs...)
+		for _, p := range e.Every {
+			extraPeriodic = append(extraPeriodic, every(p.Interval, p.Args))
+		}
 	}
 	river.AddWorker(workers, NewWebhookEventWorker(entClient, dispatcher))
 

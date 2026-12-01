@@ -40,7 +40,8 @@ func TestExternalAutomationStepsNameTheirIntegration(t *testing.T) {
 	_, refusedUpdate := c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Revision: externalapi.Revision(env.AutomationRevision(ctx, t, int64(res.ID))), Steps: testhelper.ExternalPathEdit(emailStepVia(bad))},
 		externalapi.AutomationsUpdateParams{ID: res.ID})
 
-	require.Len(t, steps, 2)
+	types := stepTypes(steps)
+	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.EmailStepAutomationStepSum, externalapi.EmailStepAutomationStepSum}, types)
 	assert.EqualValues(t, fixtures.IntegrationAcmeMailgunID, steps[0].OneOf.EmailStep.IntegrationId.Or(0), "the first step through the relay")
 	assert.False(t, steps[1].OneOf.EmailStep.IntegrationId.Set, "the second step names none: the default")
 	testhelper.ExternalRefusal(t, refusedCreate, http.StatusUnprocessableEntity)

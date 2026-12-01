@@ -17,9 +17,9 @@ import (
 
 // Fixtures: workspace Acme owns contacts Alice and Bob. No other workspace owns them.
 
-func createdEvents(t *testing.T, env *testhelper.TestEnv, contactID int64) int {
+func createdEvents(t *testing.T, env *testhelper.TestEnv, contactID int64) []testhelper.QueuedMessage {
 	t.Helper()
-	return env.QueuedCount(t, systemevent.ContactCreated, map[string]any{"contactId": contactID})
+	return env.QueuedMatching(t, systemevent.ContactCreated, map[string]any{"contactId": contactID})
 }
 
 func TestCreatePersistsAndPublishesContactCreated(t *testing.T) {
@@ -36,7 +36,8 @@ func TestCreatePersistsAndPublishesContactCreated(t *testing.T) {
 	assert.Equal(t, "new.person@example.com", lo.FromPtr(c.Email), "email alias key is normalized")
 	assert.Equal(t, "New", lo.FromPtr(c.FirstName))
 	assert.Equal(t, "pro", c.CustomFields["plan"])
-	assert.Equal(t, 1, createdEvents(t, env, c.ID), "contact.created published once, in the same transaction")
+	// contact.created published once, in the same transaction.
+	env.QueuedOne(t, systemevent.ContactCreated, map[string]any{"contactId": c.ID})
 }
 
 func TestCreateConflictOnAliasKey(t *testing.T) {
@@ -79,7 +80,8 @@ func TestUpdateChangesOnlyGivenAttributes(t *testing.T) {
 	assert.Equal(t, "Jones", lo.FromPtr(c.LastName))
 	assert.Equal(t, "Alice", lo.FromPtr(c.FirstName), "untouched attribute stays")
 	assert.Equal(t, fixtures.ContactAliceEmail, lo.FromPtr(c.Email))
-	assert.Zero(t, createdEvents(t, env, fixtures.ContactAliceID), "an update is not a creation")
+	created := createdEvents(t, env, fixtures.ContactAliceID)
+	assert.Empty(t, created, "an update is not a creation")
 }
 
 func TestUpdateNotFoundAcrossWorkspaces(t *testing.T) {
@@ -117,7 +119,8 @@ func TestUpsertResolvesExistingContactByAliasKey(t *testing.T) {
 	assert.Equal(t, "+14155550116", lo.FromPtr(res.Contact.Phone), "a missing alias key is filled in")
 	assert.Equal(t, "team", res.Contact.CustomFields["plan"])
 	assert.Equal(t, "Alicia", lo.FromPtr(res.Contact.FirstName), "an asserted attribute overwrites the stored one")
-	assert.Zero(t, createdEvents(t, env, fixtures.ContactAliceID))
+	created := createdEvents(t, env, fixtures.ContactAliceID)
+	assert.Empty(t, created)
 
 	// The newly added phone now resolves the same contact.
 	again, err := m.Upsert(t.Context(), env.DB.Scoped(fixtures.AcmeID), contact.SourceManual, contacts.UpsertInput{Phone: new("+14155550116")})
@@ -132,13 +135,14 @@ func TestUpsertCreatesAndPublishesOnce(t *testing.T) {
 	res, err := m.Upsert(t.Context(), env.DB.Scoped(fixtures.AcmeID), contact.SourceManual, contacts.UpsertInput{SubjectID: new("user-77"), Email: new("u77@example.com")})
 	require.NoError(t, err)
 	assert.True(t, res.Created)
-	assert.Equal(t, 1, createdEvents(t, env, res.Contact.ID))
+	env.QueuedOne(t, systemevent.ContactCreated, map[string]any{"contactId": res.Contact.ID})
 
 	again, err := m.Upsert(t.Context(), env.DB.Scoped(fixtures.AcmeID), contact.SourceManual, contacts.UpsertInput{SubjectID: new("user-77")})
 	require.NoError(t, err)
 	assert.False(t, again.Created)
 	assert.Equal(t, res.Contact.ID, again.Contact.ID)
-	assert.Equal(t, 1, createdEvents(t, env, res.Contact.ID), "still published once")
+	// Still published once.
+	env.QueuedOne(t, systemevent.ContactCreated, map[string]any{"contactId": res.Contact.ID})
 }
 
 func TestUpsertRequiresAnAliasKey(t *testing.T) {

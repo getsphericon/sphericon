@@ -30,18 +30,23 @@ func TestProvingTheRightPasswordHolds(t *testing.T) {
 func TestProofFailuresShareTheLoginBudget(t *testing.T) {
 	r := newRig(t)
 	hash := hashOf(t, fixtures.OwnerJohnPassword)
-	require.ErrorIs(t, r.proveErr(t, fixtures.OwnerJohnEmail, hash, "wrong"), login.ErrPasswordIncorrect)
-	require.ErrorIs(t, r.passwordErr(t, fixtures.OwnerJohnEmail, "wrong"), login.ErrInvalidCredentials)
+	err := r.proveErr(t, fixtures.OwnerJohnEmail, hash, "wrong")
+	require.ErrorIs(t, err, login.ErrPasswordIncorrect)
+	err = r.passwordErr(t, fixtures.OwnerJohnEmail, "wrong")
+	require.ErrorIs(t, err, login.ErrInvalidCredentials)
 
-	assert.Positive(t, waitOf(t, r.proveErr(t, fixtures.OwnerJohnEmail, hash, fixtures.OwnerJohnPassword)).Wait, "a right password is refused while the delay runs")
+	wait := waitOf(t, r.proveErr(t, fixtures.OwnerJohnEmail, hash, fixtures.OwnerJohnPassword))
+	assert.Positive(t, wait.Wait, "a right password is refused while the delay runs")
 	waitOf(t, r.passwordErr(t, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword))
 }
 
 func TestProvingAnAccountWithoutAPasswordIsWrongAndCounted(t *testing.T) {
 	r := newRig(t)
 	const address = "passwordless@login.test"
-	require.ErrorIs(t, r.proveErr(t, address, "", "anything"), login.ErrPasswordIncorrect)
-	require.ErrorIs(t, r.proveErr(t, address, "", "anything"), login.ErrPasswordIncorrect)
+	err := r.proveErr(t, address, "", "anything")
+	require.ErrorIs(t, err, login.ErrPasswordIncorrect)
+	err = r.proveErr(t, address, "", "anything")
+	require.ErrorIs(t, err, login.ErrPasswordIncorrect)
 	waitOf(t, r.proveErr(t, address, "", "anything"))
 }
 

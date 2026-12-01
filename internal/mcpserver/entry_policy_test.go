@@ -21,8 +21,8 @@ func TestMCPWritesTheEntryPolicyAndCooldown(t *testing.T) {
 		"kind": "event", "action": "order.completed", "entryPolicy": "again", "cooldown": 7200,
 	}})
 
-	require.False(t, created.IsError, text(t, created))
-	trigger := decode(t, text(t, created))["draft"].(map[string]any)["trigger"].(map[string]any)
+	require.False(t, created.IsError, created.Text)
+	trigger := decode(t, created.Text)["draft"].(map[string]any)["trigger"].(map[string]any)
 	assert.Equal(t, "again", trigger["entryPolicy"])
 	assert.EqualValues(t, 7200, trigger["cooldown"])
 }
@@ -37,8 +37,9 @@ func TestMCPEnrollmentsShowTheirOrdinal(t *testing.T) {
 		"automationId": testhelper.ID(fixtures.AutomationRepeatPurchaseID), "enrollmentId": testhelper.ID(fixtures.AutomationRunRepeatPurchaseSecondID),
 	})
 
-	require.False(t, res.IsError, text(t, res))
-	assert.EqualValues(t, 2, decode(t, text(t, res))["ordinal"])
+	require.False(t, res.IsError, res.Text)
+	enrollmentData := decode(t, res.Text)
+	assert.EqualValues(t, 2, enrollmentData["ordinal"])
 }
 
 // An agent writes an Event Trigger's Enrollment key and reads it back on the version, and reads an
@@ -55,9 +56,10 @@ func TestMCPWritesTheEnrollmentKeyAndReadsTheKeyValue(t *testing.T) {
 		"automationId": testhelper.ID(fixtures.AutomationOrderSeriesID), "enrollmentId": testhelper.ID(fixtures.AutomationRunOrderSeriesAID),
 	})
 
-	require.False(t, created.IsError, text(t, created))
-	trigger := decode(t, text(t, created))["draft"].(map[string]any)["trigger"].(map[string]any)
+	require.False(t, created.IsError, created.Text)
+	trigger := decode(t, created.Text)["draft"].(map[string]any)["trigger"].(map[string]any)
 	assert.Equal(t, "order_id", trigger["enrollmentKey"])
-	require.False(t, enrollment.IsError, text(t, enrollment))
-	assert.Equal(t, map[string]any{"untrusted_data": "A"}, decode(t, text(t, enrollment))["keyValue"], "an Event's value, marked untrusted")
+	require.False(t, enrollment.IsError, enrollment.Text)
+	enrollmentData := decode(t, enrollment.Text)
+	assert.Equal(t, map[string]any{"untrusted_data": "A"}, enrollmentData["keyValue"], "an Event's value, marked untrusted")
 }

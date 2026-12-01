@@ -67,7 +67,8 @@ func TestAWaitForEventArrivesOnlyOnAnEventItsMatchersFilterPasses(t *testing.T) 
 	w.order(t, c, 150)
 
 	assert.Equal(t, w.wait, afterSmall, "a small order leaves the Contact waiting")
-	assert.Equal(t, w.arrived, w.standsOn(t, runID))
+	standsOn := w.standsOn(t, runID)
+	assert.Equal(t, w.arrived, standsOn)
 }
 
 // A Wait for event awaiting two matchers takes `arrived` on an Event of either.
@@ -91,7 +92,8 @@ func TestAWaitForEventAwaitingTwoMatchersArrivesOnEither(t *testing.T) {
 			w.clock.Advance(time.Minute)
 			record(t, w, c)
 
-			assert.Equal(t, w.arrived, w.standsOn(t, runID))
+			standsOn := w.standsOn(t, runID)
+			assert.Equal(t, w.arrived, standsOn)
 		})
 	}
 }
@@ -125,7 +127,8 @@ func TestAWaitForEventArrivesOnlyWhenItsConditionHolds(t *testing.T) {
 			w.clock.Advance(time.Minute)
 			w.order(t, contact, 10)
 
-			assert.Equal(t, c.takes(w), w.standsOn(t, runID))
+			standsOn := w.standsOn(t, runID)
+			assert.Equal(t, c.takes(w), standsOn)
 		})
 	}
 }
@@ -152,8 +155,10 @@ func TestAWaitForEventsUnknownConditionLeavesTheContactWaiting(t *testing.T) {
 	w.order(t, tracked, 10)
 	w.order(t, untracked, 10)
 
-	assert.Equal(t, w.arrived, w.standsOn(t, trackedRun))
-	assert.Equal(t, w.wait, w.standsOn(t, untrackedRun), "unknown is no match")
+	trackedStandsOn := w.standsOn(t, trackedRun)
+	assert.Equal(t, w.arrived, trackedStandsOn)
+	untrackedStandsOn := w.standsOn(t, untrackedRun)
+	assert.Equal(t, w.wait, untrackedStandsOn, "unknown is no match")
 }
 
 // The timeout's lookup applies the same matchers and Condition: it skips a recorded Event its
@@ -182,7 +187,8 @@ func TestTheTimeoutSkipsAnEventThatFailsTheFilterOrTheCondition(t *testing.T) {
 			require.NoError(t, w.env.Publisher().Publish(t.Context(), order))
 			w.timeout(t, runID)
 
-			assert.Equal(t, c.takes(w), w.standsOn(t, runID))
+			standsOn := w.standsOn(t, runID)
+			assert.Equal(t, c.takes(w), standsOn)
 		})
 	}
 }
@@ -227,7 +233,8 @@ func TestTheTimeoutTakesNoEventWhoseConditionFailedWhenItWasHandled(t *testing.T
 			w.timeout(t, runID)
 
 			assert.Equal(t, w.wait, handled, "the order handled while the Condition failed leaves the Contact waiting")
-			assert.Equal(t, c.takes(w), w.standsOn(t, runID))
+			standsOn := w.standsOn(t, runID)
+			assert.Equal(t, c.takes(w), standsOn)
 		})
 	}
 }
@@ -271,7 +278,8 @@ func TestTheTimeoutReadsAnyNumberOfDeclinedEvents(t *testing.T) {
 	require.NoError(t, w.env.Publisher().Publish(t.Context(), collected(contact.ID, "order.completed", deadline.Add(-time.Minute), nil)))
 	w.timeout(t, runID)
 
-	assert.Equal(t, w.arrived, w.standsOn(t, runID))
+	standsOn := w.standsOn(t, runID)
+	assert.Equal(t, w.arrived, standsOn)
 }
 
 // An Event handled while the Condition was unknown is declined as one handled while it was false
@@ -305,5 +313,6 @@ func TestTheTimeoutTakesNoEventWhoseConditionWasUnknownWhenItWasHandled(t *testi
 	w.timeout(t, runID)
 
 	assert.Equal(t, w.wait, handled, "an unknown Condition leaves the Contact waiting")
-	assert.Equal(t, w.timedOut, w.standsOn(t, runID), "nor does the timeout read it again")
+	standsOn := w.standsOn(t, runID)
+	assert.Equal(t, w.timedOut, standsOn, "nor does the timeout read it again")
 }

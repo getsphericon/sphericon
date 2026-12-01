@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -65,8 +66,7 @@ func TestTelegramResumeFailureRollsBackTokenBindingConsentAndReceipt(t *testing.
 	assert.True(t, bound)
 	stopped = optedOut(t, env, optOutUser)
 	assert.False(t, stopped)
-	boundCount := env.QueuedCount(t, systemevent.TelegramBound, map[string]any{"contactId": fixtures.ContactLiamID})
-	assert.Equal(t, 1, boundCount)
+	env.QueuedOne(t, systemevent.TelegramBound, map[string]any{"contactId": fixtures.ContactLiamID})
 	stop = env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(3, optOutUser, "/stop"))
 	require.Equal(t, http.StatusOK, stop.Code)
 	duplicate := env.PostTelegramUpdate(t, bot, update)
@@ -119,10 +119,9 @@ func TestTelegramButtonRollbackRetryAndDuplicateAcknowledgement(t *testing.T) {
 	require.Equal(t, http.StatusOK, retry.Code)
 	stopped = optedOut(t, env, user)
 	assert.True(t, stopped)
-	attributed := env.QueuedCount(t, systemevent.TelegramUnsubscribed, map[string]any{
+	env.QueuedOne(t, systemevent.TelegramUnsubscribed, map[string]any{
 		"contactId": fixtures.ContactLiamID, "broadcastId": fixtures.BroadcastArchivedID, "via": events.UnsubscribedByButton,
 	})
-	assert.Equal(t, 1, attributed)
 	start := env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(6, user, "/start"))
 	require.Equal(t, http.StatusOK, start.Code)
 	duplicate := env.PostTelegramUpdate(t, bot, update)
@@ -130,16 +129,19 @@ func TestTelegramButtonRollbackRetryAndDuplicateAcknowledgement(t *testing.T) {
 	stopped = optedOut(t, env, user)
 	assert.False(t, stopped)
 	answers = env.Telegram.RequestsOf(telegramtest.AnswerCallbackQuery)
-	assert.Len(t, answers, 2, "successful retries and duplicate buttons are both answered")
+	answered := requestParams(answers, "callback_query_id")
+	assert.Equal(t, []string{"cb-retry", "cb-retry"}, answered, "successful retries and duplicate buttons are both answered")
 	env.Telegram.Fail(telegramtest.AnswerCallbackQuery, telegramtest.BadRequest("query is too old"))
 	expired := env.PostTelegramUpdate(t, bot, update)
 	require.Equal(t, http.StatusOK, expired.Code)
 	stopped = optedOut(t, env, user)
 	assert.False(t, stopped)
-	transitions = env.QueuedEnvelopes(t, systemevent.TelegramUnsubscribed)
-	assert.Len(t, transitions, 1)
-	attribution = env.JobsOf(t, jobs.BroadcastUnsubscribeEventArgs{}.Kind())
-	assert.Len(t, attribution, 1)
-	observations := env.QueuedEnvelopes(t, events.NameTelegramStopObserved)
-	assert.Len(t, observations, 1)
+	unsubscribed := unsubscribedContacts(t, env)
+	assert.Equal(t, []int64{fixtures.ContactLiamID}, unsubscribed)
+	attributed := queuedArgs[jobs.BroadcastUnsubscribeEventArgs](t, env, jobs.BroadcastUnsubscribeEventArgs{}.Kind())
+	attributedMessages := lo.Map(attributed, func(args jobs.BroadcastUnsubscribeEventArgs, _ int) int64 { return args.MessageID })
+	assert.Equal(t, []int64{fixtures.OutboundMessageParkedClaimID}, attributedMessages)
+	observations := testhelper.Queued[*events.TelegramStopObserved](t, env, events.NameTelegramStopObserved)
+	observedUpdates := lo.Map(observations, func(e *events.TelegramStopObserved, _ int) int64 { return e.Sequence })
+	assert.Equal(t, []int64{5}, observedUpdates)
 }

@@ -32,9 +32,7 @@ func enrollOnItsTrigger(t *testing.T, env *testhelper.TestEnv, clock *harnessClo
 		Event:     automations.Event{Action: triggerOf(t, env, automationID), OccurredAt: clock.now},
 	})
 	require.NoError(t, err)
-	runIDs := enrollmentsOf(t, env, automationID, contactID)
-	require.Len(t, runIDs, 1)
-	return runIDs[0]
+	return enrollmentOf(t, env, automationID, contactID)
 }
 
 // updateContact changes the Acme Contact through the contacts module, as a write of /api does.
@@ -62,9 +60,10 @@ func TestAWaitUntilADateAheadStandsOnItUntilItsMoment(t *testing.T) {
 
 	waiting := env.DB.AutomationRun.GetX(ctx, runID)
 	records := stepRecordsOf(t, env, runID)
+	waitStep := env.StepIDAt(t, runID, 0)
 	require.NotNil(t, waiting.ResumeAt)
-	require.Len(t, records, 1)
-	assert.Equal(t, env.StepIDAt(t, runID, 0), lo.FromPtr(waiting.CurrentStepID), "the Enrollment stands on the Wait until")
+	require.Equal(t, []automationstep.ID{waitStep}, recordStepIDs(records))
+	assert.Equal(t, waitStep, lo.FromPtr(waiting.CurrentStepID), "the Enrollment stands on the Wait until")
 	assert.WithinDuration(t, sunday, *waiting.ResumeAt, 0, "due 3 days before the trial ends, at 10:00 in New York")
 	assert.Nil(t, records[0].WentOn)
 	assert.Empty(t, fs.sent)
@@ -74,7 +73,7 @@ func TestAWaitUntilADateAheadStandsOnItUntilItsMoment(t *testing.T) {
 
 	ended := env.DB.AutomationRun.GetX(ctx, runID)
 	assert.Equal(t, automationrun.StatusCompleted, ended.Status)
-	assert.Len(t, fs.sent, 1, "at its moment the email after the Wait until is sent")
+	assert.Equal(t, []string{fixtures.ContactLiamEmail}, fs.recipients(), "at its moment the email after the Wait until is sent")
 }
 
 // With no moment ahead within 366 days the Enrollment goes on at once: the email after the Wait
@@ -103,9 +102,10 @@ func TestAWaitUntilADateItCannotReachGoesOnAtOnceWithItsReason(t *testing.T) {
 
 			ended := env.DB.AutomationRun.GetX(ctx, runID)
 			records := stepRecordsOf(t, env, runID)
-			require.Len(t, records, 2)
+			steps := []automationstep.ID{env.StepIDAt(t, runID, 0), env.StepIDAt(t, runID, 1)}
+			require.Equal(t, steps, recordStepIDs(records))
 			assert.Equal(t, automationrun.StatusCompleted, ended.Status)
-			assert.Len(t, fs.sent, 1, "the email after the Wait until is sent at once")
+			assert.Equal(t, []string{fixtures.ContactLiamEmail}, fs.recipients(), "the email after the Wait until is sent at once")
 			assert.Equal(t, &tc.want, records[0].WentOn)
 			assert.Nil(t, records[0].DueAt, "no moment to wait for")
 			assert.Equal(t, lo.ToPtr(automationsteprecord.OutcomeDone), records[0].Outcome)

@@ -1,6 +1,7 @@
 package memberships_test
 
 import (
+	"errors"
 	"sync"
 	"testing"
 
@@ -69,12 +70,14 @@ func TestChangeMembershipRoleInvariants(t *testing.T) {
 	})
 }
 
-// membershipUpdateEntries works the Edition's jobs and counts the stored
-// `membership.update` entries.
-func membershipUpdateEntries(t *testing.T, env *testhelper.TestEnv) int {
+// initechMembershipUpdates works the Edition's jobs and selects Initech's stored
+// `membership.update` entries, in the order they were stored. The fixtures hold none of them.
+func initechMembershipUpdates(t *testing.T, env *testhelper.TestEnv) *ent.AuditEntryQuery {
 	t.Helper()
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
-	return env.DB.AuditEntry.Query().Where(auditentry.Action(events.ActionMembershipUpdate)).CountX(t.Context())
+	return env.DB.AuditEntry.Query().
+		Where(auditentry.WorkspaceID(fixtures.InitechID), auditentry.Action(events.ActionMembershipUpdate)).
+		Order(ent.Asc(auditentry.FieldID))
 }
 
 func TestChangeMembershipRoleAuditsInTheSameTransaction(t *testing.T) {
@@ -83,17 +86,23 @@ func TestChangeMembershipRoleAuditsInTheSameTransaction(t *testing.T) {
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.InitechID)
 	actor := events.Actor{Kind: events.ActorUser}
-	updates := func() int { return membershipUpdateEntries(t, env) }
 
-	before := updates()
 	_, err := ms.ChangeRole(ctx, s, memberships.Caller{Actor: actor, Role: membership.RoleOwner}, memberships.ChangeRoleInput{ID: fixtures.InitechCoOwnerMembershipID, Role: membership.RoleAdmin})
 	require.NoError(t, err)
-	assert.Equal(t, before+1, updates(), "a committed change leaves its entry")
+	committed, err := initechMembershipUpdates(t, env).
+		Where(auditentry.TargetID(testhelper.ID(fixtures.InitechCoOwnerMembershipID))).
+		Only(ctx)
+	require.NoError(t, err, "a committed change leaves its entry")
+	assert.Equal(t, membership.Label, committed.TargetType)
+	assert.Equal(t, fixtures.InitechCoOwnerOwenName, lo.FromPtr(committed.TargetName))
+	assert.Equal(t, map[string]any{membership.FieldRole: events.Change(string(membership.RoleOwner), string(membership.RoleAdmin))}, committed.Diff)
 
 	// Olga is now the last owner: the refused change rolls back and records nothing.
 	_, err = ms.ChangeRole(ctx, s, memberships.Caller{Actor: actor, Role: membership.RoleOwner}, memberships.ChangeRoleInput{ID: fixtures.InitechOwnerMembershipID, Role: membership.RoleAdmin})
 	require.ErrorIs(t, err, memberships.ErrDemoteLastOwner)
-	assert.Equal(t, before+1, updates(), "a refused change leaves no entry")
+	entryIDs, err := initechMembershipUpdates(t, env).IDs(ctx)
+	require.NoError(t, err)
+	assert.Equal(t, []int64{committed.ID}, entryIDs, "a refused change leaves no entry")
 }
 
 func TestRemoveMembershipInvariants(t *testing.T) {
@@ -202,17 +211,28 @@ func TestTwoCoOwnersLeavingAtOnceLeaveOneOwner(t *testing.T) {
 	ms := testhelper.Module[*memberships.Module](env)
 	s := env.DB.Scoped(fixtures.InitechID)
 
+	leaving := []int64{fixtures.InitechOwnerOlgaID, fixtures.InitechCoOwnerOwenID}
 	errs := make([]error, 2)
 	var wg sync.WaitGroup
-	for i, userID := range []int64{fixtures.InitechOwnerOlgaID, fixtures.InitechCoOwnerOwenID} {
+	for i, userID := range leaving {
 		wg.Go(func() { errs[i] = ms.Leave(t.Context(), s, userID) })
 	}
 	wg.Wait()
 
-	refused := lo.Filter(errs, func(err error, _ int) bool { return err != nil })
-	require.Len(t, refused, 1)
-	require.ErrorIs(t, refused[0], memberships.ErrOnlyOwnerLeaves)
-	owners, err := s.Membership().Query().Where(membership.RoleEQ(membership.RoleOwner)).Count(t.Context())
+	outcomes := lo.Map(errs, func(err error, _ int) string {
+		switch {
+		case err == nil:
+			return "left"
+		case errors.Is(err, memberships.ErrOnlyOwnerLeaves):
+			return "refused as the only Owner"
+		default:
+			return err.Error()
+		}
+	})
+	require.ElementsMatch(t, []string{"left", "refused as the only Owner"}, outcomes)
+	stayed := leaving[lo.IndexOf(outcomes, "refused as the only Owner")]
+	owners, err := s.Membership().Query().Where(membership.RoleEQ(membership.RoleOwner)).All(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, 1, owners)
+	ownerIDs := lo.Map(owners, func(m *ent.Membership, _ int) int64 { return m.UserID })
+	assert.Equal(t, []int64{stayed}, ownerIDs)
 }

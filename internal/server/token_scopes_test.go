@@ -29,7 +29,8 @@ func TestATokenWithoutTheScopeOfItsOperationAnswers403(t *testing.T) {
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 	assert.Equal(t, http.StatusForbidden, got.status)
 	assert.JSONEq(t, `{"status":403,"title":"Forbidden","detail":"the API token lacks the scope contacts:write"}`, got.body)
-	assert.Zero(t, env.DB.Contact.Query().Where(contact.Email("scopeless@example.com")).CountX(t.Context()), "the refused call created nothing")
+	created := env.DB.Contact.Query().Where(contact.Email("scopeless@example.com")).ExistX(t.Context())
+	assert.False(t, created, "the refused call created nothing")
 }
 
 // An operation that declares two scopes needs both, and the refusal names each one missing.

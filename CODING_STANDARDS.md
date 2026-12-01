@@ -6,11 +6,21 @@ built, run and generated is in `AGENTS.md`; the vocabulary is in `GLOSSARY.md`.
 
 ## Code shape
 
-- **Getting data is separate from using it.** A value is read into a named variable on its own
-  line, then used: `after := q.Count(ctx)` then `assert.Equal(t, before, after)`, never an
-  assertion, argument or condition that holds a query, a call chain or a computation inside it.
-  The same goes for production code: `rows, err := ...` first, then the `if` or the `return` that
-  uses them. A test that fails then shows which step produced the wrong value.
+- **Getting data is separate from using it.** Read the value into a named variable on its own
+  line, then use it: never an assertion, argument or condition that holds a query, a call chain or
+  a computation. In production code, read the rows before the condition or return that uses them.
+  A test that fails then shows which step produced the wrong value. In Go tests,
+  `read-before-go-assertion` flags a helper that takes `t` inside an assertion.
+- **Tests select the entities they expect.** Across Go, frontend, SDK and end-to-end tests, select
+  a record by its identity and check its fields. For a list, compare the returned records or IDs
+  with the expected collection, preserving order when significant. For deletion, look up the
+  deleted identity and check the missing result. For calls to an external dependency, compare
+  the calls and their arguments. A row count, collection length, call count or before/after delta
+  cannot establish which entity changed. The same rule applies to a quantity saved in a variable
+  or returned by a helper. A count returned as the operation's public result, such as a Segment's
+  audience size, may itself be asserted, against the figure the fixtures give. A fuzz target has no
+  expected entity, so a bound on the size of what the input produced is a property it may assert.
+  The `no-go-quantity-assertions` and `no-ts-quantity-assertions` rules enforce these checks.
 - **No error is dropped silently, and `_ =` is not a way to drop one** (`errcheck` runs with
   `check-blank`). Handle it; for the step after the work is done (closing a connection, shutting
   a server down, removing a temporary file) call `internal/kernel/cleanup`, which logs it. The functions

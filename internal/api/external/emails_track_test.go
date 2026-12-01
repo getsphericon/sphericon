@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -15,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -52,7 +54,8 @@ func TestTransactionalSendWithoutTrackIsNotRewritten(t *testing.T) {
 	sendLinked(t, env, fixtures.ContactLiamEmail, externalapi.OptBool{})
 
 	msgs := env.CustomerMail.Messages()
-	require.Len(t, msgs, 1)
+	recipients := lo.Map(msgs, func(m messaging.EmailMessage, _ int) string { return m.To })
+	require.Equal(t, []string{fixtures.ContactLiamEmail}, recipients)
 	assert.Contains(t, msgs[0].HTML, orderLink)
 	assert.NotContains(t, msgs[0].HTML, "/e/c/")
 	assert.NotContains(t, msgs[0].HTML, "/e/o/")
@@ -64,7 +67,8 @@ func TestTrackedTransactionalSendRecordsOpenAndClickAndStaysTransactional(t *tes
 	sendLinked(t, env, fixtures.ContactLiamEmail, externalapi.NewOptBool(true))
 
 	msgs := env.CustomerMail.Messages()
-	require.Len(t, msgs, 1)
+	recipients := lo.Map(msgs, func(m messaging.EmailMessage, _ int) string { return m.To })
+	require.Equal(t, []string{fixtures.ContactLiamEmail}, recipients)
 	html := msgs[0].HTML
 	assert.NotContains(t, html, "/e/u/", "a tracked Transactional send carries no unsubscribe link")
 	assert.NotContains(t, strings.ToLower(html), "unsubscribe")
@@ -75,17 +79,18 @@ func TestTrackedTransactionalSendRecordsOpenAndClickAndStaysTransactional(t *tes
 	require.NotEmpty(t, click)
 	require.NotEmpty(t, pixel)
 
-	assert.Equal(t, http.StatusOK, get(t, env, pixel).Code)
+	opening := get(t, env, pixel)
+	assert.Equal(t, http.StatusOK, opening.Code)
 	redirect := get(t, env, click)
 	assert.Equal(t, http.StatusFound, redirect.Code)
 	assert.Equal(t, orderLink, redirect.Header().Get("Location"))
 
 	opened := testhelper.Queued[*events.EmailEngagement](t, env, systemevent.EmailOpened)
-	require.Len(t, opened, 1)
-	assert.EqualValues(t, fixtures.ContactLiamID, opened[0].ContactID)
+	openers := lo.Map(opened, func(e *events.EmailEngagement, _ int) int64 { return e.ContactID })
+	require.Equal(t, []int64{fixtures.ContactLiamID}, openers)
 	clicked := testhelper.Queued[*events.EmailEngagement](t, env, systemevent.EmailClicked)
-	require.Len(t, clicked, 1)
-	assert.Equal(t, orderLink, clicked[0].URL)
+	clickedURLs := lo.Map(clicked, func(e *events.EmailEngagement, _ int) string { return e.URL })
+	require.Equal(t, []string{orderLink}, clickedURLs)
 }
 
 func TestTrackedTransactionalSendToAnAddressWithNoContactRecordsByAddress(t *testing.T) {
@@ -95,10 +100,12 @@ func TestTrackedTransactionalSendToAnAddressWithNoContactRecordsByAddress(t *tes
 	sendLinked(t, env, dest, externalapi.NewOptBool(true))
 	pixel := openSrc.FindString(env.CustomerMail.Messages()[0].HTML)
 	require.NotEmpty(t, pixel)
-	assert.Equal(t, http.StatusOK, get(t, env, pixel).Code)
+	opening := get(t, env, pixel)
+	assert.Equal(t, http.StatusOK, opening.Code)
 
 	opened := testhelper.Queued[*events.EmailEngagement](t, env, systemevent.EmailOpened)
-	require.Len(t, opened, 1)
+	openedEmails := lo.Map(opened, func(e *events.EmailEngagement, _ int) string { return e.Email })
+	require.Equal(t, []string{dest}, openedEmails)
 	got := opened[0]
 	assert.Zero(t, got.ContactID)
 	assert.Equal(t, dest, got.Email)
@@ -123,7 +130,8 @@ func TestATrackedTransactionalSendToADestinationThatRefusedTrackingGoesOutUntrac
 	sendLinked(t, env, fixtures.ContactLiamEmail, externalapi.NewOptBool(true))
 
 	msgs := env.CustomerMail.Messages()
-	require.Len(t, msgs, 1)
+	recipients := lo.Map(msgs, func(m messaging.EmailMessage, _ int) string { return m.To })
+	require.Equal(t, []string{fixtures.ContactLiamEmail}, recipients)
 	assert.Contains(t, msgs[0].HTML, orderLink, "the link as written")
 	assert.NotContains(t, msgs[0].HTML, "/e/c/")
 	assert.NotContains(t, msgs[0].HTML, "/e/o/")

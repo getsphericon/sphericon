@@ -57,7 +57,8 @@ func TestAnEditWithoutThePublishScopeChangesNothingThatSends(t *testing.T) {
 	editGreeting(t, env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite))
 
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.AcmeID), automations.OnEventInput{ContactID: fixtures.ContactAliceID, Event: automations.Event{Action: "job_hijacked", OccurredAt: time.Now()}}))
-	assert.Empty(t, enrollmentsOf(t, env, fixtures.AutomationJobsGreetingID, fixtures.ContactAliceID), "the draft's Trigger enrolls nobody")
+	runIDs := enrollmentsOf(t, env, fixtures.AutomationJobsGreetingID, fixtures.ContactAliceID)
+	assert.Empty(t, runIDs, "the draft's Trigger enrolls nobody")
 	runID := enrollVia(t, env, fixtures.AutomationJobsGreetingID, fixtures.ContactAliceID)
 	run, err := env.DB.AutomationRun.Get(ctx, runID)
 	require.NoError(t, err)
@@ -84,8 +85,7 @@ func TestAfterPublishTheNextEnrollmentFollowsTheNewVersion(t *testing.T) {
 	require.NoError(t, err)
 
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.AcmeID), automations.OnEventInput{ContactID: fixtures.ContactBobID, Event: automations.Event{Action: "job_hijacked", OccurredAt: time.Now()}}))
-	next := enrollmentsOf(t, env, fixtures.AutomationJobsGreetingID, fixtures.ContactBobID)
-	require.Len(t, next, 1, "the published Trigger enrolls")
+	enrollmentOf(t, env, fixtures.AutomationJobsGreetingID, fixtures.ContactBobID, "the published Trigger enrolls")
 
 	fs := &fakeSender{}
 	var through []int64

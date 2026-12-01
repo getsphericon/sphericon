@@ -76,10 +76,8 @@ func TestSiteContactChangesCarryNamesOnly(t *testing.T) {
 	contactEntries := lo.Filter(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(e *events.AuditEntry, _ int) bool {
 		return e.TargetType == "contact"
 	})
-	require.Len(t, contactEntries, 3)
-	assert.Equal(t, "contact.create", contactEntries[0].Action)
-	assert.Equal(t, "contact.update", contactEntries[1].Action)
-	assert.Equal(t, "contact.delete", contactEntries[2].Action)
+	contactActions := auditActions(contactEntries)
+	require.Equal(t, []string{"contact.create", "contact.update", "contact.delete"}, contactActions)
 	assert.Equal(t, "changed", contactEntries[0].Diff["email"])
 	assert.Equal(t, "changed", contactEntries[0].Diff["first_name"])
 	assert.Equal(t, map[string]any{"last_name": "changed", "custom_fields": "changed"}, contactEntries[1].Diff)

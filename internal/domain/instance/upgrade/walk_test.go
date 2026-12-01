@@ -90,7 +90,8 @@ func TestWalkInstallsTheLastReleaseOfEachMajorThenTheTarget(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, []string{"0.3.2", "0.5.1", "0.6.0"}, versions(of[upgrade.Installed](got)))
-	assert.Equal(t, []string{"0.3.2", "0.5.1", "0.6.0"}, s.installed(t))
+	steps := s.installed(t)
+	assert.Equal(t, []string{"0.3.2", "0.5.1", "0.6.0"}, steps)
 }
 
 func TestWalkSkipsMajorsTheDatabaseAlreadyPassed(t *testing.T) {
@@ -144,8 +145,10 @@ func TestWalkWithAMissingArchiveRefusesBeforeInstallingAnything(t *testing.T) {
 	_, err := drain(s.upgrader().Walk(t.Context(), o))
 
 	require.ErrorContains(t, err, "0.3.2")
-	assert.Empty(t, s.installed(t))
-	assert.Equal(t, "old binary", s.read(t, "sphericon"))
+	steps := s.installed(t)
+	assert.Empty(t, steps)
+	binary := s.read(t, "sphericon")
+	assert.Equal(t, "old binary", binary)
 	assert.False(t, s.exists("sphericon.old"))
 }
 
@@ -163,8 +166,10 @@ func TestWalkShowsTheNotesOfEveryReleaseAndWaitsForYesBeforeChangingAnything(t *
 
 	require.ErrorIs(t, err, upgrade.ErrNeedsConfirmation)
 	assert.Equal(t, []upgrade.Notes{{From: "v0.1.0", To: "0.6.0", Text: notes}}, of[upgrade.Notes](got), "the notes of both Majors, from the target")
-	assert.Empty(t, s.installed(t))
-	assert.Equal(t, "old binary", s.read(t, "sphericon"))
+	steps := s.installed(t)
+	assert.Empty(t, steps)
+	binary := s.read(t, "sphericon")
+	assert.Equal(t, "old binary", binary)
 	assert.False(t, s.exists("sphericon.old"))
 	assert.False(t, s.exists("sphericon.new"))
 	assert.False(t, s.exists("sphericon.plan"))
@@ -175,7 +180,8 @@ func TestWalkShowsTheNotesOfEveryReleaseAndWaitsForYesBeforeChangingAnything(t *
 
 	require.NoError(t, err)
 	assert.Equal(t, []string{"0.3.2", "0.5.1", "0.6.0"}, versions(of[upgrade.Installed](got)))
-	assert.Len(t, of[upgrade.Notes](got), 1, "the notes are shown once, not per step")
+	shown := of[upgrade.Notes](got)
+	assert.Equal(t, []upgrade.Notes{{From: "v0.1.0", To: "0.6.0", Text: notes}}, shown, "the notes are shown once, not per step")
 	assert.False(t, s.exists("sphericon.plan"))
 }
 
@@ -209,5 +215,6 @@ func TestWalkInstallsTheTargetFromTheCopyItStagedInsteadOfFetchingItAgain(t *tes
 
 	require.NoError(t, err)
 	assert.Equal(t, []string{"0.3.2", "0.5.1", "0.6.0"}, versions(of[upgrade.Installed](got)))
-	assert.Equal(t, []string{"0.3.2", "0.5.1", "0.6.0"}, s.installed(t))
+	steps := s.installed(t)
+	assert.Equal(t, []string{"0.3.2", "0.5.1", "0.6.0"}, steps)
 }

@@ -38,12 +38,28 @@ type linkedIdentities struct {
 	IdentityProofFresh bool `json:"identityProofFresh"`
 }
 
+func (list linkedIdentities) ids() []string {
+	ids := make([]string, 0, len(list.Items))
+	for _, identity := range list.Items {
+		ids = append(ids, identity.ID)
+	}
+	return ids
+}
+
+func providerIdentityID(t *testing.T, env *testhelper.TestEnv, subject string) string {
+	t.Helper()
+	id, err := env.DB.UserIdentity.Query().Where(useridentity.ProviderEQ("google"), useridentity.Subject(subject)).OnlyID(t.Context())
+	require.NoError(t, err)
+	return testhelper.ID(id)
+}
+
 // signedIn is a browser holding a session of the person who signed in with who.
 func signedIn(t *testing.T, env *testhelper.TestEnv, fake *testhelper.FakeSignin, who testhelper.SigninIdentity) *testhelper.RedirectBrowser {
 	t.Helper()
 	b := env.NewRedirectBrowser(t)
 	signInWith(t, fake, b, who, "")
-	require.Equal(t, http.StatusOK, meStatus(t, b))
+	status := meStatus(t, b)
+	require.Equal(t, http.StatusOK, status)
 	return b
 }
 
@@ -93,7 +109,8 @@ func TestIdentitiesListShowsTheProvidersLinked(t *testing.T) {
 
 	list := listIdentities(t, b)
 
-	require.Len(t, list.Items, 1)
+	ids := list.ids()
+	require.Equal(t, []string{testhelper.ID(fixtures.MaryGoogleIdentityID)}, ids)
 	assert.Equal(t, "google", list.Items[0].Provider)
 	assert.Equal(t, "Google", list.Items[0].DisplayName)
 }
@@ -138,7 +155,7 @@ func TestIdentitiesLinkingIsRefusedWithoutThePassword(t *testing.T) {
 	assert.Equal(t, http.StatusForbidden, missing.StatusCode)
 	assert.Equal(t, http.StatusForbidden, wrong.StatusCode)
 	after := listIdentities(t, b)
-	assert.Len(t, after.Items, len(before.Items))
+	assert.Equal(t, before.Items, after.Items)
 	assert.Empty(t, env.SystemMail.Messages())
 }
 
@@ -156,11 +173,15 @@ func TestIdentitiesLinkingMailsTheOwnerANoticeWhoseLinkUndoesIt(t *testing.T) {
 	env, fake := signinEnv(t)
 	acting := signedIn(t, env, fake, mary)
 	other := signedIn(t, env, fake, mary)
-	before := len(env.SystemMail.Messages())
+	before := env.SystemMail.Messages()
+	require.Empty(t, before)
 	link(t, fake, acting, maryAtWork, fixtures.MemberMaryPassword)
 	messages := env.SystemMail.Messages()
-	require.Len(t, messages, before+1)
-	assert.Equal(t, fixtures.MemberMaryEmail, messages[len(messages)-1].To)
+	recipients := make([]string, 0, len(messages))
+	for _, message := range messages {
+		recipients = append(recipients, message.To)
+	}
+	require.Equal(t, []string{fixtures.MemberMaryEmail}, recipients)
 	token := notMeLink(t, env)
 
 	err := env.SiteAnonymous(t).SiteAuthSigninNotMe(t.Context(), &siteapi.SiteSigninNotMeInput{Token: token})
@@ -169,19 +190,22 @@ func TestIdentitiesLinkingMailsTheOwnerANoticeWhoseLinkUndoesIt(t *testing.T) {
 	linked, err := env.DB.UserIdentity.Query().Where(useridentity.Subject(maryAtWork.Subject)).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, linked, "the identity is gone")
-	assert.Equal(t, http.StatusUnauthorized, meStatus(t, acting), "the session that linked it ended")
-	assert.Equal(t, http.StatusUnauthorized, meStatus(t, other))
+	actingStatus := meStatus(t, acting)
+	assert.Equal(t, http.StatusUnauthorized, actingStatus, "the session that linked it ended")
+	otherStatus := meStatus(t, other)
+	assert.Equal(t, http.StatusUnauthorized, otherStatus)
 }
 
 func TestIdentitiesLinkingAProviderAccountTheUserHoldsMailsNothing(t *testing.T) {
 	env, fake := signinEnv(t)
 	b := signedIn(t, env, fake, mary)
-	before := len(env.SystemMail.Messages())
+	before := env.SystemMail.Messages()
 
 	resp := link(t, fake, b, mary, fixtures.MemberMaryPassword)
 
 	assert.Equal(t, settingsPath, resp.Header.Get("Location"))
-	assert.Len(t, env.SystemMail.Messages(), before)
+	after := env.SystemMail.Messages()
+	assert.Equal(t, before, after)
 }
 
 func TestIdentitiesAProviderWithAnotherEmailCanBeLinked(t *testing.T) {
@@ -194,14 +218,21 @@ func TestIdentitiesAProviderWithAnotherEmailCanBeLinked(t *testing.T) {
 	assert.Equal(t, http.StatusFound, resp.StatusCode)
 	assert.Equal(t, settingsPath, resp.Header.Get("Location"))
 	after := listIdentities(t, b)
-	assert.Len(t, after.Items, len(before.Items)+1)
-	assert.Equal(t, http.StatusOK, meStatus(t, b), "the acting session continues")
+	beforeIDs := before.ids()
+	originalID := testhelper.ID(fixtures.MaryGoogleIdentityID)
+	require.Equal(t, []string{originalID}, beforeIDs)
+	linkedID := providerIdentityID(t, env, maryAtWork.Subject)
+	afterIDs := after.ids()
+	assert.ElementsMatch(t, []string{originalID, linkedID}, afterIDs)
+	actingStatus := meStatus(t, b)
+	assert.Equal(t, http.StatusOK, actingStatus, "the acting session continues")
 	elsewhere, err := env.DB.User.Query().Where(entuser.Email(maryAtWork.Email)).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, elsewhere, "no account was made for the other address")
 	signedInAgain := env.NewRedirectBrowser(t)
 	signInWith(t, fake, signedInAgain, maryAtWork, "")
-	assert.Equal(t, http.StatusOK, meStatus(t, signedInAgain), "the linked account signs in to the same User")
+	againStatus := meStatus(t, signedInAgain)
+	assert.Equal(t, http.StatusOK, againStatus, "the linked account signs in to the same User")
 	signedInUser, err := env.DB.UserIdentity.Query().Where(useridentity.Subject(maryAtWork.Subject)).QueryUser().Only(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.MemberMaryEmail, signedInUser.Email)
@@ -214,8 +245,10 @@ func TestIdentitiesLinkingKeepsTheOtherSessions(t *testing.T) {
 
 	link(t, fake, acting, maryAtWork, fixtures.MemberMaryPassword)
 
-	assert.Equal(t, http.StatusOK, meStatus(t, acting))
-	assert.Equal(t, http.StatusOK, meStatus(t, other), "a new way to sign in ends no session")
+	actingStatus := meStatus(t, acting)
+	assert.Equal(t, http.StatusOK, actingStatus)
+	otherStatus := meStatus(t, other)
+	assert.Equal(t, http.StatusOK, otherStatus, "a new way to sign in ends no session")
 }
 
 func TestIdentitiesLinkingASubjectOfAnotherUserIsRefused(t *testing.T) {
@@ -226,9 +259,10 @@ func TestIdentitiesLinkingASubjectOfAnotherUserIsRefused(t *testing.T) {
 
 	resp := link(t, fake, b, sams, fixtures.MemberMaryPassword)
 
-	assert.Equal(t, signinprovider.ReasonIdentityInUse, refusalCode(t, resp, settingsPath))
+	reason := refusalCode(t, resp, settingsPath)
+	assert.Equal(t, signinprovider.ReasonIdentityInUse, reason)
 	after := listIdentities(t, b)
-	assert.Len(t, after.Items, len(before.Items))
+	assert.Equal(t, before.Items, after.Items)
 	owner, err := env.DB.UserIdentity.Query().Where(useridentity.Subject(fixtures.SamGoogleIdentitySubject)).QueryUser().Only(t.Context())
 	require.NoError(t, err)
 	assert.NotEqual(t, fixtures.MemberMaryEmail, owner.Email)
@@ -241,7 +275,8 @@ func TestIdentitiesLinkingADeniedConsentReportsItOnTheSettingsPage(t *testing.T)
 
 	resp := b.Get(t, fake.Deny(t, providerURL(t, started)))
 
-	assert.Equal(t, signinprovider.ReasonDenied, refusalCode(t, resp, settingsPath))
+	reason := refusalCode(t, resp, settingsPath)
+	assert.Equal(t, signinprovider.ReasonDenied, reason)
 }
 
 func TestIdentitiesALinkFlowOfASessionThatEndedIsRefused(t *testing.T) {
@@ -254,7 +289,8 @@ func TestIdentitiesALinkFlowOfASessionThatEndedIsRefused(t *testing.T) {
 
 	resp := b.Get(t, callback)
 
-	assert.Equal(t, signinprovider.ReasonInvalidState, refusalCode(t, resp, settingsPath))
+	reason := refusalCode(t, resp, settingsPath)
+	assert.Equal(t, signinprovider.ReasonInvalidState, reason)
 	linked, err := env.DB.UserIdentity.Query().Where(useridentity.Subject(maryAtWork.Subject)).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, linked)
@@ -264,13 +300,15 @@ func TestIdentitiesUnlinkingTheLastWayToSignInIsRefused(t *testing.T) {
 	env, fake := signinEnv(t)
 	b := signedIn(t, env, fake, newcomer)
 	list := listIdentities(t, b)
-	require.Len(t, list.Items, 1)
+	originalID := providerIdentityID(t, env, newcomer.Subject)
+	ids := list.ids()
+	require.Equal(t, []string{originalID}, ids)
 
-	resp := b.Delete(t, identitiesPath+"/"+list.Items[0].ID)
+	resp := b.Delete(t, identitiesPath+"/"+originalID)
 
 	assert.Equal(t, http.StatusConflict, resp.StatusCode)
 	after := listIdentities(t, b)
-	assert.Len(t, after.Items, 1)
+	assert.Equal(t, list.Items, after.Items)
 }
 
 func TestIdentitiesUnlinkingWorksWhenAnotherWayRemainsAndEndsTheOtherSessions(t *testing.T) {
@@ -280,24 +318,32 @@ func TestIdentitiesUnlinkingWorksWhenAnotherWayRemainsAndEndsTheOtherSessions(t 
 	second := testhelper.SigninIdentity{Subject: "google-subject-of-nina-at-work", Email: "nina@work.test", EmailVerified: true, HostedDomain: "work.test"}
 	link(t, fake, acting, second, "")
 	list := listIdentities(t, acting)
-	require.Len(t, list.Items, 2)
+	originalID := providerIdentityID(t, env, newcomer.Subject)
+	secondID := providerIdentityID(t, env, second.Subject)
+	ids := list.ids()
+	require.ElementsMatch(t, []string{originalID, secondID}, ids)
 
-	resp := acting.Delete(t, identitiesPath+"/"+list.Items[0].ID)
+	resp := acting.Delete(t, identitiesPath+"/"+originalID)
 
 	assert.Equal(t, http.StatusNoContent, resp.StatusCode)
 	after := listIdentities(t, acting)
-	assert.Len(t, after.Items, 1)
-	assert.Equal(t, http.StatusOK, meStatus(t, acting), "the acting session continues")
-	assert.Equal(t, http.StatusUnauthorized, meStatus(t, other))
+	remainingIDs := after.ids()
+	assert.Equal(t, []string{secondID}, remainingIDs)
+	actingStatus := meStatus(t, acting)
+	assert.Equal(t, http.StatusOK, actingStatus, "the acting session continues")
+	otherStatus := meStatus(t, other)
+	assert.Equal(t, http.StatusUnauthorized, otherStatus)
 }
 
 func TestIdentitiesAPersonWithAPasswordCanUnlinkTheOnlyIdentity(t *testing.T) {
 	env, fake := signinEnv(t)
 	b := signedIn(t, env, fake, mary)
 	list := listIdentities(t, b)
-	require.Len(t, list.Items, 1)
+	originalID := testhelper.ID(fixtures.MaryGoogleIdentityID)
+	ids := list.ids()
+	require.Equal(t, []string{originalID}, ids)
 
-	resp := b.Delete(t, identitiesPath+"/"+list.Items[0].ID)
+	resp := b.Delete(t, identitiesPath+"/"+originalID)
 
 	assert.Equal(t, http.StatusNoContent, resp.StatusCode)
 	after := listIdentities(t, b)

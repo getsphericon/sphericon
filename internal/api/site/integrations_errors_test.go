@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integration"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -22,13 +23,14 @@ func TestSiteIntegrationsErrorBranches(t *testing.T) {
 	acme, foreign := siteapi.WorkspaceId(fixtures.AcmePublicID), siteapi.WorkspaceId(fixtures.GlobexPublicID)
 
 	id := siteapi.EntityId(fixtures.IntegrationAcmeGenericAID)
-	total, err := env.DB.Scoped(fixtures.AcmeID).Integration().Query().Count(ctx)
+	acmeIDs, err := env.DB.Scoped(fixtures.AcmeID).Integration().Query().Order(ent.Asc(integration.FieldID)).IDs(ctx)
 	require.NoError(t, err)
 
 	t.Run("list is scoped and requires a workspace", func(t *testing.T) {
 		list, err := c.SiteIntegrationsList(ctx, siteapi.SiteIntegrationsListParams{WorkspaceId: acme})
 		require.NoError(t, err)
-		require.Len(t, list, total, "the Workspace's integrations")
+		listedIDs := integrationIDs(list)
+		require.Equal(t, acmeIDs, listedIDs, "the Workspace's integrations")
 		assert.True(t, slices.IsSortedFunc(list, func(a, b siteapi.SiteIntegrationResource) int {
 			return cmp.Compare(a.ID, b.ID)
 		}), "ordered by id")
@@ -50,9 +52,9 @@ func TestSiteIntegrationsErrorBranches(t *testing.T) {
 		_, err = c.SiteIntegrationsCreate(ctx, &siteapi.CreateIntegrationInput{Name: "bad", Config: smtpInput("", "p")},
 			siteapi.SiteIntegrationsCreateParams{WorkspaceId: acme})
 		testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity, "an SMTP config without a host is rejected")
-		n, err := env.DB.Scoped(fixtures.AcmeID).Integration().Query().Count(ctx)
+		storedIDs, err := env.DB.Scoped(fixtures.AcmeID).Integration().Query().Order(ent.Asc(integration.FieldID)).IDs(ctx)
 		require.NoError(t, err)
-		assert.Equal(t, total, n, "rejected creates persisted nothing")
+		assert.Equal(t, acmeIDs, storedIDs, "rejected creates persisted nothing")
 	})
 
 	t.Run("get", func(t *testing.T) {

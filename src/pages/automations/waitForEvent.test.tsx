@@ -133,7 +133,15 @@ test('the name is locked once the Wait for event is first saved, with the reason
   await panel.getByRole('textbox', { name: 'Name' }).fill('purchase')
   await panel.getByRole('combobox', { name: 'Event' }).fill('order.created')
   await save(screen)
-  await expect.poll(saved).toHaveLength(1)
+  await expect.poll(saved).toEqual([
+    [
+      expect.objectContaining({
+        type: 'wait_for_event',
+        name: 'purchase',
+        awaits: { kind: 'event', matchers: [{ action: 'order.created' }] },
+      }),
+    ],
+  ])
 
   await expect.element(panel.getByRole('textbox', { name: 'Name' })).toBeDisabled()
   await expect

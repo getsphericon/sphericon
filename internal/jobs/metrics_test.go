@@ -41,13 +41,16 @@ func TestQueueMetricsReportDepthAndOldestAge(t *testing.T) {
 
 	scrape := metricstest.ScrapeMetrics(t)
 	queue := map[string]string{"queue": river.QueueDefault}
-	assert.InDelta(t, 2, scrape.Value(t, "river_queue_depth", queue), 0)
-	assert.InDelta(t, time.Minute.Seconds(), scrape.Value(t, "river_queue_oldest_available_age_seconds", queue), 30,
-		"the age is the oldest available job's wait")
+	depth := scrape.Value(t, "river_queue_depth", queue)
+	assert.InDelta(t, 2, depth, 0)
+	age := scrape.Value(t, "river_queue_oldest_available_age_seconds", queue)
+	assert.InDelta(t, time.Minute.Seconds(), age, 30, "the age is the oldest available job's wait")
 	for _, idle := range []string{broadcasts.Queue, jobs.QueueWebhooks} {
 		q := map[string]string{"queue": idle}
-		assert.Zero(t, scrape.Value(t, "river_queue_depth", q), "queue %s has nothing ready", idle)
-		assert.Zero(t, scrape.Value(t, "river_queue_oldest_available_age_seconds", q), "queue %s has nothing waiting", idle)
+		idleDepth := scrape.Value(t, "river_queue_depth", q)
+		assert.Zero(t, idleDepth, "queue %s has nothing ready", idle)
+		idleAge := scrape.Value(t, "river_queue_oldest_available_age_seconds", q)
+		assert.Zero(t, idleAge, "queue %s has nothing waiting", idle)
 	}
 }
 

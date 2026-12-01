@@ -238,9 +238,9 @@ func TestLifecycleAnAuditFailureRollsBackConfirmationAndCodes(t *testing.T) {
 	assert.Nil(t, factorAfter.ConfirmedAt)
 	assert.Equal(t, before.SessionEpoch, after.SessionEpoch)
 	assert.Equal(t, factorBefore.LastStep, factorAfter.LastStep)
-	codes, err := r.client.User.QueryRecoveryCodes(after).Count(t.Context())
+	codes, err := r.client.User.QueryRecoveryCodes(after).IDs(t.Context())
 	require.NoError(t, err)
-	assert.Zero(t, codes)
+	assert.Empty(t, codes)
 }
 
 type factorAuditArgs struct{ events.EventJob }

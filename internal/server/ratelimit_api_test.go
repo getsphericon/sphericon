@@ -67,7 +67,8 @@ func TestAPIAnswers429OverTheBurstWindow(t *testing.T) {
 	const burst = 3
 	env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{APIBurst: burst, APIPerMinute: 1000}))
 	for i := range burst {
-		require.Equal(t, http.StatusOK, getAPI(t, env, anchorBearer(), nil).Code, "request %d", i+1)
+		served := getAPI(t, env, anchorBearer(), nil)
+		require.Equal(t, http.StatusOK, served.Code, "request %d", i+1)
 	}
 	rec := getAPI(t, env, anchorBearer(), nil)
 	require.Equal(t, http.StatusTooManyRequests, rec.Code)
@@ -90,12 +91,17 @@ func TestTokensOfOneWorkspaceShareTheBudgetAndAnotherWorkspaceIsUnaffected(t *te
 	second := env.ScopedBearer(t, apitokens.ScopeContactsRead)
 	globex := env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeContactsRead)
 
-	require.Equal(t, http.StatusOK, getAPI(t, env, anchorBearer(), nil).Code)
-	require.Equal(t, http.StatusOK, getAPI(t, env, second, nil).Code)
-	assert.Equal(t, http.StatusTooManyRequests, getAPI(t, env, anchorBearer(), nil).Code)
-	assert.Equal(t, http.StatusTooManyRequests, getAPI(t, env, second, nil).Code)
+	anchorServed := getAPI(t, env, anchorBearer(), nil)
+	require.Equal(t, http.StatusOK, anchorServed.Code)
+	secondServed := getAPI(t, env, second, nil)
+	require.Equal(t, http.StatusOK, secondServed.Code)
+	anchorRefused := getAPI(t, env, anchorBearer(), nil)
+	assert.Equal(t, http.StatusTooManyRequests, anchorRefused.Code)
+	secondRefused := getAPI(t, env, second, nil)
+	assert.Equal(t, http.StatusTooManyRequests, secondRefused.Code)
 
-	assert.Equal(t, http.StatusOK, getAPI(t, env, globex, nil).Code)
+	globexServed := getAPI(t, env, globex, nil)
+	assert.Equal(t, http.StatusOK, globexServed.Code)
 }
 
 func whoami(session *mcp.ClientSession) error {
@@ -115,7 +121,9 @@ func TestMCPAndAPIDrawFromOneBudgetAndAnMCPCallCostsOne(t *testing.T) {
 
 	// One MCP tool call is one HTTP request (it is authenticated again in-process
 	// by /api and by the send lock, but charged once), plus the second /api call.
-	assert.Equal(t, 2, remaining(t, before)-remaining(t, after))
+	remainingBefore := remaining(t, before)
+	remainingAfter := remaining(t, after)
+	assert.Equal(t, 2, remainingBefore-remainingAfter)
 }
 
 // spendBudget calls the API until a call is refused with 429 (or attempts calls have been made) and
@@ -146,10 +154,12 @@ func TestFailedBearerAuthenticationsArePerIPLimitedAndSuccessesAreNotCounted(t *
 	from := func(ip string) map[string]string { return map[string]string{"X-Forwarded-For": ip} }
 
 	for range 10 {
-		require.Equal(t, http.StatusOK, getAPI(t, env, anchorBearer(), from(guesserAddr)).Code)
+		served := getAPI(t, env, anchorBearer(), from(guesserAddr))
+		require.Equal(t, http.StatusOK, served.Code)
 	}
 	for i := range limit {
-		require.Equal(t, http.StatusUnauthorized, getAPI(t, env, badBearer, from(guesserAddr)).Code, "failure %d", i+1)
+		failed := getAPI(t, env, badBearer, from(guesserAddr))
+		require.Equal(t, http.StatusUnauthorized, failed.Code, "failure %d", i+1)
 	}
 	rec := getAPI(t, env, badBearer, from(guesserAddr))
 	require.Equal(t, http.StatusTooManyRequests, rec.Code)
@@ -159,8 +169,10 @@ func TestFailedBearerAuthenticationsArePerIPLimitedAndSuccessesAreNotCounted(t *
 	assert.NotEmpty(t, rec.Header().Get("X-Ratelimit-Reset"))
 
 	// The guesser is cut off even with a good token; another address is not.
-	assert.Equal(t, http.StatusTooManyRequests, getAPI(t, env, anchorBearer(), from(guesserAddr)).Code)
-	assert.Equal(t, http.StatusOK, getAPI(t, env, anchorBearer(), from("203.0.113.51")).Code)
+	guesser := getAPI(t, env, anchorBearer(), from(guesserAddr))
+	assert.Equal(t, http.StatusTooManyRequests, guesser.Code)
+	other := getAPI(t, env, anchorBearer(), from("203.0.113.51"))
+	assert.Equal(t, http.StatusOK, other.Code)
 }
 
 func postMCP(t *testing.T, env *testhelper.TestEnv, bearer string) *httptest.ResponseRecorder {
@@ -174,17 +186,21 @@ func TestFailedMCPAuthenticationsAreLimitedToo(t *testing.T) {
 	const limit = 2
 	env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{FailedAuth: limit}))
 	for range limit {
-		require.Equal(t, http.StatusUnauthorized, postMCP(t, env, badBearer).Code)
+		failed := postMCP(t, env, badBearer)
+		require.Equal(t, http.StatusUnauthorized, failed.Code)
 	}
-	assert.Equal(t, http.StatusTooManyRequests, postMCP(t, env, badBearer).Code)
+	rec := postMCP(t, env, badBearer)
+	assert.Equal(t, http.StatusTooManyRequests, rec.Code)
 }
 
 func TestAZeroAPILimitNeverThrottles(t *testing.T) {
 	env := testhelper.Setup(t)
 	for range 50 {
-		require.Equal(t, http.StatusOK, getAPI(t, env, anchorBearer(), nil).Code)
+		served := getAPI(t, env, anchorBearer(), nil)
+		require.Equal(t, http.StatusOK, served.Code)
 	}
-	assert.Empty(t, getAPI(t, env, anchorBearer(), nil).Header().Get("X-Ratelimit-Limit"))
+	rec := getAPI(t, env, anchorBearer(), nil)
+	assert.Empty(t, rec.Header().Get("X-Ratelimit-Limit"))
 }
 
 // The generated external client types the 429, so a caller needs no string matching: the problem

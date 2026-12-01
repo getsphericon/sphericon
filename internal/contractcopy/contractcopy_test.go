@@ -1,8 +1,11 @@
 package contractcopy_test
 
 import (
+	"path/filepath"
+	"strings"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/contractcopy"
@@ -11,7 +14,11 @@ import (
 func TestCheckFlagsEveryCopyAndUndeclaredFixtureScope(t *testing.T) {
 	findings, err := contractcopy.Check("testdata/bad", "openapi")
 	require.NoError(t, err)
-	require.Len(t, findings, 13)
+	locations := lo.Map(findings, func(f string, _ int) string { return filepath.Base(strings.SplitN(f, ": ", 2)[0]) })
+	require.Equal(t, []string{
+		"a.go:3", "a.go:7", "b.ts:1", "b.ts:2", "b.ts:3", "c.ts:1", "c.ts:6", "c.ts:10", "c.ts:11", "c.ts:12",
+		"d.ts:1", "d.ts:4", "t.yml:1",
+	}, locations)
 	require.Contains(t, findings[0], "a.go:3")
 	require.Contains(t, findings[1], "a.go:7")
 	require.Contains(t, findings[2], "b.ts:1")
@@ -50,7 +57,9 @@ func TestCheckPassesUnrelatedValuesAndGoBounds(t *testing.T) {
 func TestCheckImagesFlagsAnUntrustedImageTheRuleMisses(t *testing.T) {
 	findings, err := contractcopy.CheckImages("testdata/images/bad", "openapi")
 	require.NoError(t, err)
-	require.Len(t, findings, 2)
+	fields := lo.Map(findings, func(f string, _ int) string { return strings.SplitN(f, ": rule ", 2)[0] })
+	require.Equal(t, []string{"site.openapi.json: Contact.coverImage", "site.openapi.json: Contact.logo"}, fields)
+
 	require.Contains(t, findings[0], "site.openapi.json: Contact.coverImage")
 	require.Contains(t, findings[1], "site.openapi.json: Contact.logo")
 	require.Contains(t, findings[0], "rule 20: ")

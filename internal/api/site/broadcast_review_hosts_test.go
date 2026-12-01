@@ -121,17 +121,20 @@ func TestAScheduleInTheAppMakesItsHostsKnown(t *testing.T) {
 	id := int64(fixtures.BroadcastDraftID)
 	writeBody(t, env, id, `<p><a href="https://news.shopfront.io/">read</a><img src="https://cdn.shopfront.io/i.png">`+
 		`<a href="https://acme.com/">home</a><a href="https://{{ shop_host }}/">yours</a></p>`)
-	require.Equal(t, []string{"cdn.shopfront.io", "news.shopfront.io"}, newHosts(reviewOf(t, env, id)))
+	before := reviewOf(t, env, id)
+	require.Equal(t, []string{"cdn.shopfront.io", "news.shopfront.io"}, newHosts(before))
 
 	scheduleIn(t, env, fixtures.OwnerJohnEmail, id)
 	unschedule(t, env, id)
 
 	after := reviewOf(t, env, id)
 	assert.Empty(t, newHosts(after))
-	assert.Len(t, after.Hosts, 4)
+	listed := lo.Map(reviewedHosts(after), func(h reviewedHost, _ int) string { return h.Host + h.URL })
+	assert.Equal(t, []string{"acme.com", "cdn.shopfront.io", "news.shopfront.io", "https://{{ shop_host }}/"}, listed)
 
 	scheduleIn(t, env, fixtures.AdminAliceEmail, id)
-	assert.Empty(t, newHosts(reviewOf(t, env, id)))
+	again := reviewOf(t, env, id)
+	assert.Empty(t, newHosts(again))
 }
 
 // The same Schedule through a Connection with mcp:send, a Personal token or the Workspace's API
@@ -164,7 +167,8 @@ func TestAScheduleByATokenOrAConnectionMakesNoHostKnown(t *testing.T) {
 				externalapi.BroadcastsScheduleParams{ID: externalapi.EntityId(id)})
 			require.NoError(t, err)
 
-			assert.Equal(t, []string{"news.shopfront.io"}, newHosts(reviewOf(t, env, id)))
+			review := reviewOf(t, env, id)
+			assert.Equal(t, []string{"news.shopfront.io"}, newHosts(review))
 		})
 	}
 }
@@ -179,9 +183,12 @@ func TestATestSendMakesNoHostKnown(t *testing.T) {
 		&siteapi.TestSendBroadcastInput{Email: siteapi.NewOptEmailAddress(fixtures.OwnerJohnEmail)},
 		siteapi.SiteBroadcastsTestSendParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
-	require.Len(t, env.CustomerMail.Messages(), 1)
+	sent := env.CustomerMail.Messages()
+	recipients := mailRecipients(sent)
+	require.Equal(t, []string{fixtures.OwnerJohnEmail}, recipients)
 
-	assert.Equal(t, []string{"news.shopfront.io"}, newHosts(reviewOf(t, env, id)))
+	review := reviewOf(t, env, id)
+	assert.Equal(t, []string{"news.shopfront.io"}, newHosts(review))
 }
 
 // A Transactional send of a Template that links to a host makes the host known to no review.
@@ -200,11 +207,14 @@ func TestATransactionalSendMakesNoHostKnown(t *testing.T) {
 		Variables:   externalapi.NewOptJsonObject(externalapi.JsonObject{"name": jx.Raw(`"Ada"`), "code": jx.Raw(`1`)}),
 	}, externalapi.EmailsSendParams{})
 	require.NoError(t, err)
-	require.Len(t, env.CustomerMail.Messages(), 1)
+	sent := env.CustomerMail.Messages()
+	recipients := mailRecipients(sent)
+	require.Equal(t, []string{"customer@shop.test"}, recipients)
 	id := int64(fixtures.BroadcastDraftID)
 	writeBody(t, env, id, body)
 
-	assert.Equal(t, []string{"news.shopfront.io"}, newHosts(reviewOf(t, env, id)))
+	review := reviewOf(t, env, id)
+	assert.Equal(t, []string{"news.shopfront.io"}, newHosts(review))
 }
 
 // writeContent sets the content of the Acme Broadcast id in the app, as its Owner.

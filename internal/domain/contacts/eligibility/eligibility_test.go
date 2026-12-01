@@ -61,8 +61,8 @@ func TestLiftedSuppressionDoesNotBlock(t *testing.T) {
 
 	d := decide(t, env, fixtures.AcmeID, fixtures.ContactLiftedEmail, eligibility.Marketing(eligibility.SourceBroadcasts))
 	assert.True(t, d.Eligible, "the fixture's lifted destination is mailable")
-	assert.True(t, inAudience(t, env, fixtures.AcmeID, fixtures.ContactLiftedID, eligibility.Marketing(eligibility.SourceBroadcasts)),
-		"an audience keeps the contact of a lifted destination")
+	kept := inAudience(t, env, fixtures.AcmeID, fixtures.ContactLiftedID, eligibility.Marketing(eligibility.SourceBroadcasts))
+	assert.True(t, kept, "an audience keeps the contact of a lifted destination")
 }
 
 // Transactional sends (source "") skip the unsubscribe and confirmation layers.
@@ -93,10 +93,10 @@ func TestCheckUnsubscribedFromOneSourceOnly(t *testing.T) {
 	env := testhelper.Setup(t)
 	src := eligibility.AutomationSource(7)
 
-	assert.Equal(t, skipreason.UnsubscribedSource,
-		decide(t, env, fixtures.TyrellID, fixtures.TyrellMatrixUnsubAutomationEmail, eligibility.Marketing(src)).Reason)
-	assert.True(t, decide(t, env, fixtures.TyrellID, fixtures.TyrellMatrixUnsubAutomationEmail, eligibility.Marketing(eligibility.SourceBroadcasts)).Eligible,
-		"eligible for a different source")
+	fromSource := decide(t, env, fixtures.TyrellID, fixtures.TyrellMatrixUnsubAutomationEmail, eligibility.Marketing(src))
+	assert.Equal(t, skipreason.UnsubscribedSource, fromSource.Reason)
+	fromBroadcasts := decide(t, env, fixtures.TyrellID, fixtures.TyrellMatrixUnsubAutomationEmail, eligibility.Marketing(eligibility.SourceBroadcasts))
+	assert.True(t, fromBroadcasts.Eligible, "eligible for a different source")
 }
 
 // The confirmation gate (ADR 0013) is a no-op when the workspace does not require it: an
@@ -107,8 +107,8 @@ func TestConfirmationGateNoopWhenOff(t *testing.T) {
 
 	d := decide(t, env, fixtures.TyrellID, fixtures.TyrellMatrixCleanEmail, eligibility.Marketing(eligibility.SourceBroadcasts))
 	assert.True(t, d.Eligible, "no confirmation required when the gate is off")
-	assert.True(t, inAudience(t, env, fixtures.TyrellID, fixtures.TyrellMatrixCleanID, eligibility.Marketing(eligibility.SourceBroadcasts)),
-		"unconfirmed contact still in the audience when the gate is off")
+	kept := inAudience(t, env, fixtures.TyrellID, fixtures.TyrellMatrixCleanID, eligibility.Marketing(eligibility.SourceBroadcasts))
+	assert.True(t, kept, "unconfirmed contact still in the audience when the gate is off")
 }
 
 // When the workspace requires confirmed opt-in, an unconfirmed address is blocked, via both
@@ -119,8 +119,8 @@ func TestConfirmationGateBlocksUnconfirmed(t *testing.T) {
 	d := decide(t, env, fixtures.LumonID, fixtures.LumonMatrixCleanEmail, eligibility.Marketing(eligibility.SourceBroadcasts))
 	assert.False(t, d.Eligible)
 	assert.Equal(t, skipreason.Unconfirmed, d.Reason)
-	assert.False(t, inAudience(t, env, fixtures.LumonID, fixtures.LumonMatrixCleanID, eligibility.Marketing(eligibility.SourceBroadcasts)),
-		"unconfirmed contact excluded from the audience")
+	kept := inAudience(t, env, fixtures.LumonID, fixtures.LumonMatrixCleanID, eligibility.Marketing(eligibility.SourceBroadcasts))
+	assert.False(t, kept, "unconfirmed contact excluded from the audience")
 }
 
 // A confirmed address is mailable under the gate, via both the point Check and the Predicate.
@@ -129,8 +129,8 @@ func TestConfirmationGateAdmitsConfirmed(t *testing.T) {
 
 	d := decide(t, env, fixtures.LumonID, fixtures.LumonMatrixConfirmedEmail, eligibility.Marketing(eligibility.SourceBroadcasts))
 	assert.True(t, d.Eligible)
-	assert.True(t, inAudience(t, env, fixtures.LumonID, fixtures.LumonMatrixConfirmedID, eligibility.Marketing(eligibility.SourceBroadcasts)),
-		"confirmed contact included in the audience")
+	kept := inAudience(t, env, fixtures.LumonID, fixtures.LumonMatrixConfirmedID, eligibility.Marketing(eligibility.SourceBroadcasts))
+	assert.True(t, kept, "confirmed contact included in the audience")
 }
 
 // Confirmation is the lowest-priority layer: a negative always dominates. A
@@ -227,7 +227,8 @@ func TestCheckOnTelegramAsksNoConfirmation(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.True(t, d.Eligible)
-	assert.False(t, decide(t, env, fixtures.LumonID, "nobody@example.com", eligibility.Marketing(eligibility.SourceBroadcasts)).Eligible, "email there does ask for one")
+	email := decide(t, env, fixtures.LumonID, "nobody@example.com", eligibility.Marketing(eligibility.SourceBroadcasts))
+	assert.False(t, email.Eligible, "email there does ask for one")
 }
 
 // smsMatrix returns the matrix phones of a Workspace that the point Check on sms admits and the

@@ -77,20 +77,23 @@ func TestPreHijackingAnAttackerWhoSignedUpWithTheInviteesAddressGainsNothing(t *
 // An Invitation that proves an address is a Verified email like a Sign-up link
 // does, so the Staff member reading the Audit log sees who proved what (ADR 0030).
 func TestAcceptingAnInvitationThatVerifiesTheAddressIsAuditedAsEmailVerified(t *testing.T) {
-	for name, token := range map[string]string{
-		"new address":        fixtures.InvitationAcmeNewcomerToken,
-		"unverified address": fixtures.InvitationAcmeFreshUnverifiedToken, // to FreshUnverifiedUser
+	type invitation struct{ token, email string }
+	for name, invited := range map[string]invitation{
+		"new address":        {fixtures.InvitationAcmeNewcomerToken, fixtures.InvitationAcmeNewcomerEmail},
+		"unverified address": {fixtures.InvitationAcmeFreshUnverifiedToken, fixtures.InvitationAcmeFreshUnverifiedEmail}, // to FreshUnverifiedUser
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 
 			err := env.SiteAnonymous(t).SitePublicInvitationsAccept(t.Context(),
 				&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("Invitee"), Password: siteapi.NewOptString("invitee-password-1")},
-				siteapi.SitePublicInvitationsAcceptParams{Token: token})
+				siteapi.SitePublicInvitationsAcceptParams{Token: invited.token})
 			require.NoError(t, err)
 
 			got := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID, events.ActionUserEmailVerify)
-			require.Len(t, got, 1)
+			invitee := userByEmail(t, env, invited.email)
+			targets := auditTargetIDs(got)
+			require.Equal(t, []string{testhelper.ID(invitee.ID)}, targets)
 			assert.Equal(t, "Invitee", got[0].Actor.Name.Value)
 		})
 	}

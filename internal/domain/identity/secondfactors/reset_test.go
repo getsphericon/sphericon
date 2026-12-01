@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/pquerna/otp/totp"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -20,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -75,7 +77,8 @@ func TestResetClearsTheFactorAndEndsEverySession(t *testing.T) {
 	ctx := t.Context()
 	session := env.SiteToken(t, fixtures.SecondFactorReeseEmail, nil)
 
-	require.NoError(t, resetReese(t, env, olgaResets()))
+	err := resetReese(t, env, olgaResets())
+	require.NoError(t, err)
 
 	st, err := testhelper.Module[*secondfactors.Module](env).Status(ctx, fixtures.SecondFactorReeseID)
 	require.NoError(t, err)
@@ -97,12 +100,12 @@ func TestResetClearsTheFactorAndEndsEverySession(t *testing.T) {
 func TestResetIsAuditedInEveryWorkspaceOfTheMember(t *testing.T) {
 	env, _ := setup(t)
 
-	require.NoError(t, resetReese(t, env, olgaResets()))
+	err := resetReese(t, env, olgaResets())
+	require.NoError(t, err)
 
 	got := resetEntries(t, env)
-	require.Len(t, got, 2, "Reese belongs to Ollivanders and Gringotts")
-	assert.Equal(t, int64(fixtures.OllivandersID), got[0].WorkspaceID)
-	assert.Equal(t, int64(fixtures.GringottsID), got[1].WorkspaceID)
+	workspaces := lo.Map(got, func(e *ent.AuditEntry, _ int) int64 { return e.WorkspaceID })
+	require.Equal(t, []int64{fixtures.OllivandersID, fixtures.GringottsID}, workspaces, "Reese belongs to Ollivanders and Gringotts")
 	for _, e := range got {
 		assert.Equal(t, "Olga", *e.ActorName)
 		assert.Equal(t, "user", e.TargetType)
@@ -114,11 +117,12 @@ func TestResetIsAuditedInEveryWorkspaceOfTheMember(t *testing.T) {
 func TestResetMailsTheMember(t *testing.T) {
 	env, _ := setup(t)
 
-	require.NoError(t, resetReese(t, env, olgaResets()))
+	err := resetReese(t, env, olgaResets())
+	require.NoError(t, err)
 
 	sent := env.SystemMail.Messages()
-	require.Len(t, sent, 1)
-	assert.Equal(t, fixtures.SecondFactorReeseEmail, sent[0].To)
+	recipients := lo.Map(sent, func(m messaging.EmailMessage, _ int) string { return m.To })
+	require.Equal(t, []string{fixtures.SecondFactorReeseEmail}, recipients)
 	assert.Contains(t, sent[0].Subject, "two-factor authentication of your Sphericon account was reset")
 	assert.Contains(t, sent[0].Text, "every session of yours has ended")
 }
@@ -128,7 +132,8 @@ func TestAnAdminOfEveryWorkspaceOfTheMemberResetsIt(t *testing.T) {
 	env, _ := setup(t)
 	abe := secondfactors.Caller{UserID: fixtures.ResetAdminAbeID, Role: membership.RoleAdmin, Actor: events.Actor{Kind: events.ActorUser, ID: "abe"}}
 
-	require.NoError(t, resetReese(t, env, abe))
+	err := resetReese(t, env, abe)
+	require.NoError(t, err)
 
 	st, err := testhelper.Module[*secondfactors.Module](env).Status(t.Context(), fixtures.SecondFactorReeseID)
 	require.NoError(t, err)
@@ -150,7 +155,8 @@ func TestResetIsRefusedWhenTheCallerIsNoMemberOfAnotherWorkspaceOfTheMember(t *t
 	assert.True(t, st.Enabled)
 	after := env.DB.User.GetX(ctx, fixtures.SecondFactorSamID)
 	assert.Equal(t, before.SessionEpoch, after.SessionEpoch, "no session ends")
-	assert.Empty(t, resetEntries(t, env))
+	entries := resetEntries(t, env)
+	assert.Empty(t, entries)
 	assert.Empty(t, env.SystemMail.Messages())
 }
 
@@ -223,15 +229,14 @@ func TestStaffResetIsAuditedInEveryWorkspaceOfTheUser(t *testing.T) {
 		Order(ent.Asc(auditentry.FieldWorkspaceID)).
 		All(ctx)
 	require.NoError(t, err)
-	require.Len(t, got, 2, "Sam belongs to Globex and Umbrella")
-	assert.Equal(t, int64(fixtures.GlobexID), got[0].WorkspaceID)
-	assert.Equal(t, int64(fixtures.UmbrellaID), got[1].WorkspaceID)
+	workspaces := lo.Map(got, func(e *ent.AuditEntry, _ int) int64 { return e.WorkspaceID })
+	require.Equal(t, []int64{fixtures.GlobexID, fixtures.UmbrellaID}, workspaces, "Sam belongs to Globex and Umbrella")
 	for _, e := range got {
 		assert.Equal(t, auditentry.ActorKindStaff, e.ActorKind)
 	}
 	sent := env.SystemMail.Messages()
-	require.Len(t, sent, 1, "Sam is told of the reset")
-	assert.Equal(t, fixtures.SecondFactorSamEmail, sent[0].To)
+	recipients := lo.Map(sent, func(m messaging.EmailMessage, _ int) string { return m.To })
+	assert.Equal(t, []string{fixtures.SecondFactorSamEmail}, recipients, "Sam is told of the reset")
 }
 
 func TestStaffResetOfAUserWithNothingToClearChangesNothing(t *testing.T) {
@@ -335,9 +340,9 @@ func TestLifecycleRegenerationCannotRecreateCodesAfterReset(t *testing.T) {
 	f, err := r.client.SecondFactor.Query().Where(secondfactor.UserID(fixtures.SecondFactorSamID)).Only(t.Context())
 	require.NoError(t, err)
 	assert.Empty(t, f.SecretEncrypted)
-	codes, err := r.client.RecoveryCode.Query().Where(recoverycode.UserID(fixtures.SecondFactorSamID)).Count(t.Context())
+	codes, err := r.client.RecoveryCode.Query().Where(recoverycode.UserID(fixtures.SecondFactorSamID)).IDs(t.Context())
 	require.NoError(t, err)
-	assert.Zero(t, codes)
+	assert.Empty(t, codes)
 }
 
 // A reset of a User who holds only Passkeys has no factor row to write, so its conditional write is
@@ -382,9 +387,9 @@ func TestClearFactorAndPasskeysInDropsWhateverTheUserHolds(t *testing.T) {
 			st, err := testhelper.Module[*secondfactors.Module](env).Status(ctx, userID)
 			require.NoError(t, err)
 			assert.Equal(t, secondfactors.Status{}, st)
-			codes, err := env.DB.RecoveryCode.Query().Where(recoverycode.UserID(userID)).Count(ctx)
+			codes, err := env.DB.RecoveryCode.Query().Where(recoverycode.UserID(userID)).IDs(ctx)
 			require.NoError(t, err)
-			assert.Zero(t, codes)
+			assert.Empty(t, codes)
 			held, err := env.DB.Passkey.Query().Where(passkey.UserID(userID)).Exist(ctx)
 			require.NoError(t, err)
 			assert.False(t, held)

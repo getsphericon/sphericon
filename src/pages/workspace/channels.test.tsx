@@ -40,13 +40,17 @@ test('shows every channel before setup and distinguishes disabled providers', as
   )
   await Promise.all(
     ['Web Push', 'WhatsApp', 'Mobile Push'].map(async (name) => {
-      await expect.element(screen.getByText(name, { exact: true })).toBeVisible()
+      const row = screen.getByRole('row', { name: name + ' In development' })
+      await expect.element(row).toBeVisible()
       await expect.element(screen.getByRole('link', { name, exact: true })).not.toBeInTheDocument()
     }),
   )
-  await expect.poll(() => screen.getByText('In development', { exact: true }).all().length).toBe(3)
-  await expect.element(screen.getByText('Disabled', { exact: true })).toBeVisible()
-  await expect.poll(() => screen.getByText('Not connected', { exact: true }).all().length).toBe(2)
+  await Promise.all(
+    ['Email Disabled', 'Telegram Not connected', 'SMS Not connected'].map(async (name) => {
+      const channel = screen.getByRole('row', { name })
+      await expect.element(channel).toBeVisible()
+    }),
+  )
 
   await screen
     .getByRole('row', { name: 'Web Push In development' })

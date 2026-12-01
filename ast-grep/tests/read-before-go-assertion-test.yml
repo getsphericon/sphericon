@@ -1,0 +1,12 @@
+id: read-before-go-assertion
+valid:
+  - |
+    func TestEntry(t *testing.T) {
+      entry := auditEntry(t, id)
+      assert.Equal(t, actor, entry.Actor)
+    }
+invalid:
+  - |
+    func TestEntry(t *testing.T) {
+      assert.Equal(t, actor, auditEntry(t, id).Actor)
+    }

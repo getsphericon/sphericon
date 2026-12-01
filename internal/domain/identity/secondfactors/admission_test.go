@@ -41,22 +41,26 @@ func TestAWorkspaceWithNoRequirementWithholdsNoOne(t *testing.T) {
 	env := testhelper.Setup(t)
 	factors, m := admission(t, env, fixtures.MemberMaryID, fixtures.AcmePublicID)
 
-	require.NoError(t, check(t, factors, m, afterRitasEnd))
+	err := check(t, factors, m, afterRitasEnd)
+	require.NoError(t, err)
 }
 
 func TestTheTwoFactorRequirementWithholdsAMemberOnceTheGraceEnds(t *testing.T) {
 	env := testhelper.Setup(t)
 	factors, m := admission(t, env, fixtures.UmbrellaOwnerRitaID, fixtures.UmbrellaPublicID)
 
-	require.NoError(t, check(t, factors, m, inRitasGrace), "within the grace")
-	require.ErrorIs(t, check(t, factors, m, afterRitasEnd), secondfactors.ErrSecondFactorRequired, "after it")
+	err := check(t, factors, m, inRitasGrace)
+	require.NoError(t, err, "within the grace")
+	err = check(t, factors, m, afterRitasEnd)
+	require.ErrorIs(t, err, secondfactors.ErrSecondFactorRequired, "after it")
 }
 
 func TestAMemberWithASecondFactorIsNeverWithheld(t *testing.T) {
 	env := testhelper.Setup(t)
 	factors, m := admission(t, env, fixtures.SecondFactorSamID, fixtures.UmbrellaPublicID)
 
-	require.NoError(t, check(t, factors, m, afterRitasEnd))
+	err := check(t, factors, m, afterRitasEnd)
+	require.NoError(t, err)
 }
 
 func TestALaterMembershipHasAGraceOfItsOwn(t *testing.T) {

@@ -41,9 +41,9 @@ func TestSendKeepsTheMessageWithItsHeadersAndLinksAndConfirmsDelivery(t *testing
 	require.NoError(t, err)
 
 	assert.True(t, receipt.DeliveryConfirmed)
-	require.Len(t, capturer.got, 1)
+	messageIDs := lo.Map(capturer.got, func(c messaging.Captured, _ int) string { return c.MessageID })
+	require.Equal(t, []string{receipt.MessageID}, messageIDs)
 	kept := capturer.got[0]
-	assert.Equal(t, receipt.MessageID, kept.MessageID)
 	assert.Equal(t, []string{"https://example.com/a", "https://example.com/b"}, kept.Links, "distinct, in order")
 	names := lo.Map(kept.Headers, func(h messaging.Header, _ int) string { return h.Name })
 	assert.Contains(t, names, "From")
@@ -60,12 +60,13 @@ func TestSendKeepsANonASCIISubjectReadable(t *testing.T) {
 	// Long enough to go out as several encoded-words on folded lines.
 	subject := "Привет, Ада! Ваш заказ №42 собран и уже едет к вам — следите за посылкой"
 
-	_, err := sender.Send(t.Context(), messaging.EmailMessage{
+	receipt, err := sender.Send(t.Context(), messaging.EmailMessage{
 		From: "news@example.com", To: "ada@example.com", Subject: subject, Text: "x",
 	})
 	require.NoError(t, err)
 
-	require.Len(t, capturer.got, 1)
+	messageIDs := lo.Map(capturer.got, func(c messaging.Captured, _ int) string { return c.MessageID })
+	require.Equal(t, []string{receipt.MessageID}, messageIDs)
 	got, ok := lo.Find(capturer.got[0].Headers, func(h messaging.Header) bool { return h.Name == "Subject" })
 	require.True(t, ok)
 	assert.Equal(t, subject, got.Value)

@@ -6,6 +6,7 @@ import (
 
 	emdkim "github.com/emersion/go-msgauth/dkim"
 	"github.com/foxcpp/go-mockdns"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -140,9 +141,9 @@ func verifyDKIM(t *testing.T, raw, pubTXT string) {
 		LookupTXT: dkimLookup(t, pubTXT),
 	})
 	require.NoError(t, err)
-	require.Len(t, verifs, 1)
+	domains := lo.Map(verifs, func(v *emdkim.Verification, _ int) string { return v.Domain })
+	require.Equal(t, []string{"mail.acme.com"}, domains)
 	require.NoError(t, verifs[0].Err, "the DKIM signature must verify against the published key")
-	assert.Equal(t, "mail.acme.com", verifs[0].Domain)
 }
 
 // RFC 8058 §5 (ADR 0012): the one-click headers must be inside the DKIM-signed

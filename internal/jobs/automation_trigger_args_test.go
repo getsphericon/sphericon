@@ -29,5 +29,6 @@ func TestATriggerJobWithoutItsEventFails(t *testing.T) {
 
 		require.ErrorContains(t, err, "occurred_at and source_id are required")
 	}
-	assert.Empty(t, enrollmentsOf(t, env, fixtures.AutomationPaymentRecoveryID, contactID))
+	enrollments := enrollmentsOf(t, env, fixtures.AutomationPaymentRecoveryID, contactID)
+	assert.Empty(t, enrollments)
 }

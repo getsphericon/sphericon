@@ -1,9 +1,11 @@
 package site_test
 
 import (
+	"fmt"
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -44,6 +46,13 @@ func TestSiteContactsDeleteByOwnerErases(t *testing.T) {
 	assert.Nil(t, msg.ContactID)
 }
 
+// erasedRequesters are the kind and id of the requester each queued contact.erased names.
+func erasedRequesters(messages []testhelper.QueuedMessage) []string {
+	return lo.Map(messages, func(m testhelper.QueuedMessage, _ int) string {
+		return fmt.Sprintf("%v %v", m.Data["requesterKind"], m.Data["requesterId"])
+	})
+}
+
 // The contact.erased signal names the User who erased.
 func TestSiteContactsEraseRecordsTheUserRequester(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -53,7 +62,6 @@ func TestSiteContactsEraseRecordsTheUserRequester(t *testing.T) {
 	require.NoError(t, err)
 
 	msgs := env.QueuedMessages(t, systemevent.ContactErased)
-	require.Len(t, msgs, 1)
-	assert.Equal(t, "user", msgs[0].Data["requesterKind"])
-	assert.NotZero(t, msgs[0].Data["requesterId"])
+	requesters := erasedRequesters(msgs)
+	assert.Equal(t, []string{fmt.Sprintf("user %d", fixtures.OwnerJohnID)}, requesters)
 }

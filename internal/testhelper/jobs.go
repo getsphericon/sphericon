@@ -159,7 +159,9 @@ func listArgs(t *testing.T, rc *river.Client[*sql.Tx], params *river.JobListPara
 	t.Helper()
 	res, err := rc.JobList(t.Context(), params.OrderBy(river.JobListOrderByID, river.SortOrderAsc).First(maxQueuedJobs))
 	require.NoError(t, err)
-	require.Less(t, len(res.Jobs), maxQueuedJobs, "the test queued more jobs than a read returns")
+	if len(res.Jobs) >= maxQueuedJobs {
+		t.Fatalf("the test queued more jobs than a read returns (%d)", maxQueuedJobs)
+	}
 	out := make([]map[string]any, 0, len(res.Jobs))
 	for _, job := range res.Jobs {
 		var args map[string]any
@@ -182,7 +184,8 @@ const maxBroadcastJobRuns = maxQueuedJobs * broadcasts.RecipientAttempts
 // delivered calls this.
 func (env *TestEnv) DeliverQueuedBroadcasts(t *testing.T) {
 	t.Helper()
-	require.NoError(t, env.TryDeliverQueuedBroadcasts(t))
+	err := env.TryDeliverQueuedBroadcasts(t)
+	require.NoError(t, err)
 }
 
 // TryDeliverQueuedBroadcasts is DeliverQueuedBroadcasts for a test that expects the send to wait

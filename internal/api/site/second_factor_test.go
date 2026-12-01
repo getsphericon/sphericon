@@ -12,9 +12,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/recoverycode"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -116,28 +118,37 @@ func TestEnrollmentIsPendingUntilConfirmedWithAValidCode(t *testing.T) {
 	assert.Contains(t, e.OtpauthURI, "otpauth://totp/")
 	assert.Contains(t, e.OtpauthURI, "secret="+e.Secret)
 	assert.Contains(t, e.QRCode, "data:image/png;base64,")
-	assert.Equal(t, factorStatus{Pending: true}, s.status(t, acting), "an unconfirmed secret is not a Second factor")
+	pending := s.status(t, acting)
+	assert.Equal(t, factorStatus{Pending: true}, pending, "an unconfirmed secret is not a Second factor")
 
 	status, fresh := s.send(t, http.MethodPost, "/site/me/second-factor/enrollment/confirm", acting,
 		confirmBody(e.EnrollmentID, wrong(s.code(t, e.Secret))), nil)
 	assert.Equal(t, http.StatusUnprocessableEntity, status, "a wrong code")
 	assert.Empty(t, fresh)
-	assert.False(t, s.status(t, acting).Enabled, "a wrong code does not activate it")
-	assert.Equal(t, http.StatusOK, workspacesStatus(t, s.env, other), "nothing ended yet")
+	afterWrong := s.status(t, acting)
+	assert.False(t, afterWrong.Enabled, "a wrong code does not activate it")
+	otherStatus := workspacesStatus(t, s.env, other)
+	assert.Equal(t, http.StatusOK, otherStatus, "nothing ended yet")
 
 	var rc recoveryCodesRes
 	status, fresh = s.send(t, http.MethodPost, "/site/me/second-factor/enrollment/confirm", acting,
 		confirmBody(e.EnrollmentID, s.code(t, e.Secret)), &rc)
 	require.Equal(t, http.StatusOK, status)
-	assert.Len(t, rc.Codes, 10)
+	stored := storedRecoveryCodeHashes(t, s.env, fixtures.OwnerJohnID)
+	shown := recoveryCodeHashes(rc.Codes)
+	assert.ElementsMatch(t, stored, shown, "the codes shown are the set stored")
 	distinct := lo.Uniq(rc.Codes)
-	assert.Len(t, distinct, 10)
+	assert.Equal(t, distinct, rc.Codes, "every code differs")
 
-	assert.Equal(t, http.StatusUnauthorized, workspacesStatus(t, s.env, other), "other sessions end")
-	assert.Equal(t, http.StatusUnauthorized, workspacesStatus(t, s.env, acting), "the acting cookie as sent")
+	otherEnded := workspacesStatus(t, s.env, other)
+	assert.Equal(t, http.StatusUnauthorized, otherEnded, "other sessions end")
+	actingEnded := workspacesStatus(t, s.env, acting)
+	assert.Equal(t, http.StatusUnauthorized, actingEnded, "the acting cookie as sent")
 	require.NotEmpty(t, fresh)
-	assert.Equal(t, http.StatusOK, workspacesStatus(t, s.env, fresh), "the acting session continues")
-	assert.Equal(t, factorStatus{Enabled: true, RecoveryCodesRemaining: 10}, s.status(t, fresh))
+	freshStatus := workspacesStatus(t, s.env, fresh)
+	assert.Equal(t, http.StatusOK, freshStatus, "the acting session continues")
+	enrolled := s.status(t, fresh)
+	assert.Equal(t, factorStatus{Enabled: true, RecoveryCodesRemaining: 10}, enrolled)
 }
 
 // A hijacked session must not enroll a factor of its own and sign the real User out
@@ -150,15 +161,31 @@ func TestEnrollmentRequiresThePasswordOnBothSteps(t *testing.T) {
 
 	status, _ := s.send(t, http.MethodPost, "/site/me/second-factor/enrollment", acting, wrongPassword, nil)
 	assert.Equal(t, http.StatusForbidden, status, "starting with a wrong password")
-	assert.Equal(t, factorStatus{}, s.status(t, acting), "nothing pending")
+	nothingPending := s.status(t, acting)
+	assert.Equal(t, factorStatus{}, nothingPending, "nothing pending")
 
 	e := s.start(t, acting)
 	status, fresh := s.send(t, http.MethodPost, "/site/me/second-factor/enrollment/confirm", acting,
 		`{"currentPassword":"wrong-password","enrollmentId":"`+e.EnrollmentID+`","code":"`+s.code(t, e.Secret)+`"}`, nil)
 	assert.Equal(t, http.StatusForbidden, status, "confirming with a wrong password")
 	assert.Empty(t, fresh)
-	assert.Equal(t, factorStatus{Pending: true}, s.status(t, acting), "still only pending")
-	assert.Equal(t, http.StatusOK, workspacesStatus(t, s.env, other), "no session ends")
+	stillPending := s.status(t, acting)
+	assert.Equal(t, factorStatus{Pending: true}, stillPending, "still only pending")
+	otherStatus := workspacesStatus(t, s.env, other)
+	assert.Equal(t, http.StatusOK, otherStatus, "no session ends")
+}
+
+// storedRecoveryCodeHashes are the hashes of the Recovery codes stored for the User.
+func storedRecoveryCodeHashes(t *testing.T, env *testhelper.TestEnv, userID int64) []string {
+	t.Helper()
+	hashes, err := env.DB.RecoveryCode.Query().Where(recoverycode.UserID(userID)).Select(recoverycode.FieldCodeHash).Strings(t.Context())
+	require.NoError(t, err)
+	return hashes
+}
+
+// recoveryCodeHashes are the hashes the store keeps of codes.
+func recoveryCodeHashes(codes []string) []string {
+	return lo.Map(codes, func(code string, _ int) string { return credentials.HashRecoveryCode(code) })
 }
 
 // wrong is a code that differs from c in its last digit.
@@ -186,7 +213,8 @@ func TestAnActiveSecondFactorCannotBeReplacedByStartingAgain(t *testing.T) {
 
 	status, _ := s.send(t, http.MethodPost, "/site/me/second-factor/enrollment", session, samPassword, nil)
 	assert.Equal(t, http.StatusConflict, status)
-	assert.True(t, s.status(t, session).Enabled)
+	factor := s.status(t, session)
+	assert.True(t, factor.Enabled)
 }
 
 func TestRegeneratingRecoveryCodesInvalidatesThePreviousSet(t *testing.T) {
@@ -201,11 +229,19 @@ func TestRegeneratingRecoveryCodesInvalidatesThePreviousSet(t *testing.T) {
 
 	status, second, fresh := s.regenerate(t, session, fixtures.SecondFactorSamPassword)
 	require.Equal(t, http.StatusOK, status)
-	assert.Len(t, second, 10)
+	stored := storedRecoveryCodeHashes(t, s.env, fixtures.SecondFactorSamID)
+	shown := recoveryCodeHashes(second)
+	assert.ElementsMatch(t, stored, shown, "the codes shown are the set stored")
+	distinct := lo.Uniq(second)
+	assert.Equal(t, distinct, second, "every code differs")
 	assert.NotContains(t, second, first)
-	assert.Equal(t, http.StatusUnauthorized, workspacesStatus(t, s.env, other), "other sessions end")
+	otherStatus := workspacesStatus(t, s.env, other)
+	assert.Equal(t, http.StatusUnauthorized, otherStatus, "other sessions end")
 	require.NotEmpty(t, fresh)
-	assert.Equal(t, http.StatusOK, workspacesStatus(t, s.env, fresh), "the acting session continues")
+	freshStatus := workspacesStatus(t, s.env, fresh)
+	assert.Equal(t, http.StatusOK, freshStatus, "the acting session continues")
+	regenerated := s.status(t, fresh)
+	assert.Equal(t, factorStatus{Enabled: true, RecoveryCodesRemaining: 10}, regenerated)
 	session = fresh
 
 	status, _ = s.disable(t, session, fixtures.SecondFactorSamPassword, first)
@@ -226,15 +262,20 @@ func TestDisableRequiresThePasswordAndACurrentCode(t *testing.T) {
 	assert.Empty(t, fresh)
 	status, _ = s.disable(t, session, fixtures.SecondFactorSamPassword, wrong(s.code(t, secret)))
 	assert.Equal(t, http.StatusUnprocessableEntity, status, "a wrong code")
-	assert.True(t, s.status(t, session).Enabled)
-	assert.Equal(t, http.StatusOK, workspacesStatus(t, s.env, other), "a refused disable ends nothing")
+	factor := s.status(t, session)
+	assert.True(t, factor.Enabled)
+	otherStatus := workspacesStatus(t, s.env, other)
+	assert.Equal(t, http.StatusOK, otherStatus, "a refused disable ends nothing")
 
 	status, fresh = s.disable(t, session, fixtures.SecondFactorSamPassword, s.code(t, secret))
 	require.Equal(t, http.StatusNoContent, status)
-	assert.Equal(t, http.StatusUnauthorized, workspacesStatus(t, s.env, other), "other sessions end")
+	otherEnded := workspacesStatus(t, s.env, other)
+	assert.Equal(t, http.StatusUnauthorized, otherEnded, "other sessions end")
 	require.NotEmpty(t, fresh)
-	assert.Equal(t, http.StatusOK, workspacesStatus(t, s.env, fresh), "the acting session continues")
-	assert.Equal(t, factorStatus{}, s.status(t, fresh))
+	freshStatus := workspacesStatus(t, s.env, fresh)
+	assert.Equal(t, http.StatusOK, freshStatus, "the acting session continues")
+	disabled := s.status(t, fresh)
+	assert.Equal(t, factorStatus{}, disabled)
 
 	status, _ = s.disable(t, fresh, fixtures.SecondFactorSamPassword, s.code(t, secret))
 	assert.Equal(t, http.StatusConflict, status, "nothing left to disable")
@@ -280,7 +321,8 @@ func TestEnrollRegenerateAndDisableAreAuditedWithoutSecrets(t *testing.T) {
 		events.ActionUserSecondFactorDisable,
 	} {
 		got := entriesNamed(t, s.env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID, action)
-		require.Lenf(t, got, 1, action)
+		targets := auditTargetIDs(got)
+		require.Equal(t, []string{testhelper.ID(fixtures.OwnerJohnID)}, targets, action)
 		assert.Equal(t, "John", got[0].Actor.Name.Value)
 		assert.Equal(t, "user", got[0].Target.Type)
 		assert.True(t, got[0].Diff.IsNull(), "no diff: nothing secret to show")

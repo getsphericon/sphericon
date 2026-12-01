@@ -12,6 +12,7 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/timezone"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -126,10 +127,24 @@ func TestSiteEventsPropertyKeysOfAnAction(t *testing.T) {
 	assert.Empty(t, none.Keys)
 }
 
+// acmeToday is the instant at in Acme's time zone, whose date is its Report day.
+func acmeToday(t *testing.T, env *testhelper.TestEnv, at time.Time) time.Time {
+	t.Helper()
+	acme, err := env.DB.Workspace.Get(t.Context(), fixtures.AcmeID)
+	require.NoError(t, err)
+	loc, err := timezone.Location(acme.Timezone)
+	require.NoError(t, err)
+	return at.In(loc)
+}
+
 func TestSiteContactTimelineCountsLinkedEventsByOccurrence(t *testing.T) {
-	env := testhelper.Setup(t)
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	// The report runs on the instant the fixtures count from, so its days are known.
+	clock.Set(env.FixturesNow())
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
+	days := testhelper.TrailingDays(acmeToday(t, env, env.FixturesNow()), 30)
 	params := siteapi.SiteEventsContactTimelineParams{WorkspaceId: fixtures.AcmePublicID, ContactId: fixtures.ContactLiamID}
 	for _, tc := range []struct {
 		machine bool
@@ -138,7 +153,7 @@ func TestSiteContactTimelineCountsLinkedEventsByOccurrence(t *testing.T) {
 		params.IncludeMachine = siteapi.NewOptBool(tc.machine)
 		result, err := c.SiteEventsContactTimeline(ctx, params)
 		require.NoError(t, err)
-		require.Len(t, result.Days, 30)
+		require.Equal(t, days, result.Days)
 		counts := map[string]int32{}
 		for _, p := range result.Points {
 			require.Contains(t, result.Days, p.Day)

@@ -45,8 +45,8 @@ func TestSiteAutomationsReadLiveAndDraftAndUpdateWritesTheDraft(t *testing.T) {
 	assert.EqualValues(t, 2, edited.Draft.Value.Number)
 	assert.Equal(t, "hold_demo_v2", edited.Draft.Value.Trigger.OneOf.EventTrigger.Action)
 	draftSteps := edited.Draft.Value.Steps.Steps
-	require.Len(t, draftSteps, 1)
-	assert.Equal(t, siteapi.WaitStepAutomationStepSum, draftSteps[0].OneOf.Type)
+	draftTypes := stepTypes(draftSteps)
+	require.Equal(t, []siteapi.AutomationStepSumType{siteapi.WaitStepAutomationStepSum}, draftTypes)
 	assert.EqualValues(t, 60, draftSteps[0].OneOf.WaitStep.Seconds)
 
 	_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, int64(id)))}, siteapi.SiteAutomationsPublishParams{WorkspaceId: workspaceID, ID: id})

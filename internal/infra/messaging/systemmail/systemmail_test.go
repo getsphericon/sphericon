@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -32,7 +33,8 @@ func sendOne(t *testing.T, sender messaging.EmailSender, sink *testhelper.MailSi
 	_, err := sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "owner@example.test", Subject: "Notice", Text: "hello"})
 	require.NoError(t, err)
 	got := sink.Messages()
-	require.Len(t, got, 1)
+	subjects := lo.Map(got, func(m testhelper.SunkMail, _ int) string { return m.Header.Get("Subject") })
+	require.Equal(t, []string{"Notice"}, subjects)
 	return got[0]
 }
 
@@ -74,7 +76,8 @@ func TestSenderUsesTheSMTPRelayForAnyProviderButSES(t *testing.T) {
 	sender, err := systemmail.Sender(cfg, registry.Default())
 	require.NoError(t, err)
 
-	assert.Equal(t, []string{"owner@example.test"}, sendOne(t, sender, sink).Rcpt)
+	got := sendOne(t, sender, sink)
+	assert.Equal(t, []string{"owner@example.test"}, got.Rcpt)
 }
 
 // sesAPI stands in for the SES API the system sender reaches: it accepts every SendEmail and keeps

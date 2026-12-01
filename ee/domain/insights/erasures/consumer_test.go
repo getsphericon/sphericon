@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -16,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
+	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -29,12 +31,21 @@ func publishErased(t *testing.T, env *testhelper.TestEnv) {
 	}))
 }
 
-// countErasures counts Initech's Erasures of the subject publishErased erases.
-func countErasures(t *testing.T, env *testhelper.TestEnv) int {
+// erasureKeys are the keys (the event ids) of Initech's Erasures of the subject publishErased
+// erases.
+func erasureKeys(t *testing.T, env *testhelper.TestEnv) []string {
 	t.Helper()
-	n, err := env.DB.Erasure.Query().Where(erasure.WorkspaceID(fixtures.InitechID), erasure.SubjectID("user-erased")).Count(t.Context())
+	keys, err := env.DB.Erasure.Query().
+		Where(erasure.WorkspaceID(fixtures.InitechID), erasure.SubjectID("user-erased")).
+		Select(erasure.FieldErasureKey).
+		Strings(t.Context())
 	require.NoError(t, err)
-	return n
+	return keys
+}
+
+// envelopeNames are the event names of the queued envelopes.
+func envelopeNames(queued []events.Envelope) []string {
+	return lo.Map(queued, func(e events.Envelope, _ int) string { return e.Name })
 }
 
 // An Erasure's contact.erased inserts one export job; working it adds the Erasure to the stream
@@ -43,14 +54,15 @@ func TestAnErasureReachesTheStreamOnceThroughItsJob(t *testing.T) {
 	env := testhelper.Setup(t)
 	publishErased(t, env)
 	queued := env.EventJobs(t, eejobs.ErasureEventArgs{}.Kind())
-	require.Len(t, queued, 1)
+	names := envelopeNames(queued)
+	require.Equal(t, []string{systemevent.ContactErased}, names)
 
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 	env.RetryJobs(t, testhelper.EditionJobs...)
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 
-	stored := countErasures(t, env)
-	assert.Equal(t, 1, stored)
+	stored := erasureKeys(t, env)
+	assert.Equal(t, []string{queued[0].ID}, stored)
 }
 
 // Without the export license the job is worked and stores nothing (ADR 0045).
@@ -58,12 +70,13 @@ func TestAnUnlicensedInstanceStreamsNoErasure(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithoutLicense())
 	publishErased(t, env)
 	queued := env.EventJobs(t, eejobs.ErasureEventArgs{}.Kind())
-	require.Len(t, queued, 1, "the job is queued whatever the license")
+	names := envelopeNames(queued)
+	require.Equal(t, []string{systemevent.ContactErased}, names, "the job is queued whatever the license")
 
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 
-	stored := countErasures(t, env)
-	assert.Zero(t, stored)
+	stored := erasureKeys(t, env)
+	assert.Empty(t, stored)
 }
 
 // An Erasure's hashes are stored sealed (ADR 0045): the row holds no hash in the clear, which a

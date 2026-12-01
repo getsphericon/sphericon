@@ -12,10 +12,12 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
+	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -61,9 +63,8 @@ func respondThen(t *testing.T, then ...automationstep.Step) respondedFlow {
 func (f respondedFlow) enroll(t *testing.T, c *ent.Contact) int64 {
 	t.Helper()
 	handStored(t, f.env, c.ID, awaitedTrigger, collected(c.ID, awaitedTrigger, f.clock.Now(), nil))
-	runs := runsOf(t, f.env, f.automationID, c.ID)
-	require.Len(t, runs, 1)
-	return runs[0].ID
+	run := onlyRun(t, f.env, f.automationID, c.ID)
+	return run.ID
 }
 
 // answer makes the call of the HTTP step the Enrollment stands on, the hook answering status with
@@ -87,11 +88,11 @@ func (f respondedFlow) run(t *testing.T) {
 // record is the Enrollment's record of the Step step.
 func (f respondedFlow) record(t *testing.T, runID int64, step automationstep.ID) *ent.AutomationStepRecord {
 	t.Helper()
-	records, err := testhelper.Module[*automations.Module](f.env).StepRecords(t.Context(), f.env.DB.Scoped(fixtures.AcmeID), f.automationID, runID)
-	require.NoError(t, err)
-	found := lo.Filter(records, func(r *ent.AutomationStepRecord, _ int) bool { return r.StepID == step })
-	require.Len(t, found, 1)
-	return found[0]
+	found, err := f.env.DB.AutomationStepRecord.Query().
+		Where(automationsteprecord.RunID(runID), automationsteprecord.StepID(step)).
+		Only(t.Context())
+	require.NoError(t, err, "one record of the Step")
+	return found
 }
 
 // couponMail is an email that prints the kept response's status and the body's code.
@@ -125,7 +126,8 @@ func TestAnEmailAfterTheHTTPStepPrintsItsResponse(t *testing.T) {
 			f.run(t)
 
 			sent := f.env.CustomerMail.To(lo.FromPtr(contact.Email))
-			require.Len(t, sent, 1)
+			subjects := lo.Map(sent, func(m messaging.EmailMessage, _ int) string { return m.Subject })
+			require.Equal(t, []string{"Your coupon"}, subjects)
 			assert.Contains(t, sent[0].Text, c.prints)
 			status := statusOf(t, f.env, runID)
 			assert.Equal(t, c.dropped, record.HTTPDropped)
@@ -148,7 +150,8 @@ func TestACustomFieldNamedHTTPNeverStandsInForTheKeptResponse(t *testing.T) {
 	f.run(t)
 
 	sent := f.env.CustomerMail.To(lo.FromPtr(contact.Email))
-	require.Len(t, sent, 1)
+	subjects := lo.Map(sent, func(m messaging.EmailMessage, _ int) string { return m.Subject })
+	require.Equal(t, []string{"Your coupon"}, subjects)
 	assert.Contains(t, sent[0].Text, "Coupon [] answered [200]")
 }
 

@@ -1,0 +1,24 @@
+id: read-before-go-assertion
+snapshots:
+  "func TestEntry(t *testing.T) {\n  assert.Equal(t, actor, auditEntry(t, id).Actor)\n}\n":
+    labels:
+      - source: auditEntry(t, id)
+        style: primary
+        start: 56
+        end: 73
+      - source: assert.Equal
+        style: secondary
+        start: 33
+        end: 45
+      - source: assert.Equal(t, actor, auditEntry(t, id).Actor)
+        style: secondary
+        start: 33
+        end: 80
+      - source: t
+        style: secondary
+        start: 67
+        end: 68
+      - source: t
+        style: secondary
+        start: 67
+        end: 68

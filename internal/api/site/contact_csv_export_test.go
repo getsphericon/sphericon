@@ -114,7 +114,8 @@ func TestContactCsvExportOfAllContactsHasEachContact(t *testing.T) {
 	subject := byEmail(t, rows, fixtures.ContactExportSubjectEmail)
 	assert.Equal(t, "user:export-subject", subject["subjectId"])
 	assert.Equal(t, "newsletter,vip", subject["tags"])
-	assert.NotEmpty(t, byEmail(t, rows, "liam.python@codebasics.dev"), "a Contact of no Segment in particular")
+	liam := byEmail(t, rows, "liam.python@codebasics.dev")
+	assert.NotEmpty(t, liam, "a Contact of no Segment in particular")
 }
 
 // The link works once.
@@ -215,14 +216,27 @@ func TestContactCsvExportIsAuditedAsItStarts(t *testing.T) {
 	entries := exportEntries(t, env)
 	rows := csvExportRows(t, res)
 
-	require.Len(t, entries, 1)
+	targetIDs := lo.Map(entries, func(e *events.AuditEntry, _ int) string { return e.TargetID })
+	require.Equal(t, []string{publicid.Encode(fixtures.SegmentProPlanID)}, targetIDs)
 	e := entries[0]
 	assert.Equal(t, "segment", e.TargetType)
-	assert.Equal(t, publicid.Encode(fixtures.SegmentProPlanID), e.TargetID)
 	assert.Equal(t, "Pro & team members", e.TargetName)
 	assert.Equal(t, "John", e.Actor.Name)
 	assert.ElementsMatch(t, []any{"email", "emailChannel"}, e.Diff["columns"])
-	assert.EqualValues(t, len(rows)-1, e.Diff["rows"], "the rows of the file")
+	at := slices.Index(rows[0], "email")
+	exported := lo.Map(lo.Drop(rows, 1), func(row []string, _ int) string { return row[at] })
+	assert.ElementsMatch(t, proPlanEmails, exported, "the Segment's members")
+	assert.EqualValues(t, 13, e.Diff["rows"], "the rows of the file: the thirteen members")
+}
+
+// proPlanEmails are the addresses of the members of the Segment Pro & team members: Acme's
+// Contacts whose plan is pro (contacts.yml).
+var proPlanEmails = []string{
+	"liam.python@codebasics.dev", "ava.devops@codebasics.dev", "sophia.python@codebasics.dev",
+	"lucas.devops@codebasics.dev", "logan.python@codebasics.dev", "harper.devops@codebasics.dev",
+	"evelyn.python@codebasics.dev", "matthew.devops@codebasics.dev", "henry.python@codebasics.dev",
+	"grace.devops@codebasics.dev", "chloe.python@codebasics.dev", "leo.devops@codebasics.dev",
+	fixtures.ContactExportSubjectEmail,
 }
 
 // exportEntries are the contact.export Audit entries the test queued.
@@ -244,8 +258,8 @@ func TestSiteContactsExportIsAudited(t *testing.T) {
 	require.NoError(t, err)
 	entries := exportEntries(t, env)
 
-	require.Len(t, entries, 1)
+	targetIDs := lo.Map(entries, func(e *events.AuditEntry, _ int) string { return e.TargetID })
+	require.Equal(t, []string{publicid.Encode(fixtures.ContactExportSubjectID)}, targetIDs)
 	assert.Equal(t, "contact", entries[0].TargetType)
-	assert.Equal(t, publicid.Encode(fixtures.ContactExportSubjectID), entries[0].TargetID)
 	assert.Equal(t, "John", entries[0].Actor.Name)
 }

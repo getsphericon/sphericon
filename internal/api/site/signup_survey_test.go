@@ -94,7 +94,8 @@ func TestSubmittingStoresTheAnswersOfTheUser(t *testing.T) {
 	in.HeardFrom = siteapi.NewOptSignupSource(siteapi.SignupSourceOther)
 	in.HeardFromOther = siteapi.NewOptString("a podcast")
 
-	require.NoError(t, submitSurvey(t, newcomer, in))
+	err := submitSurvey(t, newcomer, in)
+	require.NoError(t, err)
 
 	row := responseOf(t, env, surveyEmail)
 	assert.Equal(t, signupsurveyresponse.RoleMarketer, row.Role)
@@ -108,7 +109,8 @@ func TestTheWhereDidYouHearAnswerIsOptional(t *testing.T) {
 	env := surveyOn(t)
 	newcomer := signUpForSurvey(t, env)
 
-	require.NoError(t, submitSurvey(t, newcomer, validAnswers()))
+	err := submitSurvey(t, newcomer, validAnswers())
+	require.NoError(t, err)
 
 	row := responseOf(t, env, surveyEmail)
 	assert.Nil(t, row.HeardFrom)
@@ -117,7 +119,8 @@ func TestTheWhereDidYouHearAnswerIsOptional(t *testing.T) {
 func TestASecondSubmitIsRefusedAndKeepsTheFirstAnswers(t *testing.T) {
 	env := surveyOn(t)
 	newcomer := signUpForSurvey(t, env)
-	require.NoError(t, submitSurvey(t, newcomer, validAnswers()))
+	first := submitSurvey(t, newcomer, validAnswers())
+	require.NoError(t, first)
 	again := validAnswers()
 	again.Role = siteapi.SignupRoleFounder
 
@@ -221,8 +224,10 @@ func TestASubmitOutsideTheContractStoresNothingAndKeepsTheSurveyDue(t *testing.T
 			err := newcomer.SiteSignupSurveySubmit(t.Context(), in)
 
 			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			assert.False(t, hasResponse(t, env, surveyEmail))
-			assert.True(t, surveyDue(t, newcomer))
+			answered := hasResponse(t, env, surveyEmail)
+			assert.False(t, answered)
+			due := surveyDue(t, newcomer)
+			assert.True(t, due)
 		})
 	}
 }
@@ -236,8 +241,10 @@ func TestAnOtherTextWithoutItsOtherChoiceIsRefusedAndStoresNothing(t *testing.T)
 	err := submitSurvey(t, newcomer, in)
 
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.False(t, hasResponse(t, env, surveyEmail))
-	assert.True(t, surveyDue(t, newcomer))
+	answered := hasResponse(t, env, surveyEmail)
+	assert.False(t, answered)
+	due := surveyDue(t, newcomer)
+	assert.True(t, due)
 }
 
 func TestDeletingTheUserRemovesTheirSurveyAnswers(t *testing.T) {
@@ -265,7 +272,8 @@ func TestAnUnverifiedUserWhoAcceptsAnInvitationIsNeverAsked(t *testing.T) {
 		siteapi.SitePublicInvitationsAcceptParams{Token: token})
 
 	require.NoError(t, err)
-	assert.False(t, surveyDue(t, env.SiteActor(t, surveyEmail)))
+	due := surveyDue(t, env.SiteActor(t, surveyEmail))
+	assert.False(t, due)
 }
 
 func TestAMarkedUserIsDueOnlyWhileTheInstanceAsks(t *testing.T) {
@@ -295,7 +303,8 @@ func TestASubmitIsRefusedWhenTheInstanceNoLongerAsks(t *testing.T) {
 	err := submitSurvey(t, dan, validAnswers())
 
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.False(t, hasResponse(t, env, fixtures.SurveyDueDanEmail))
+	answered := hasResponse(t, env, fixtures.SurveyDueDanEmail)
+	assert.False(t, answered)
 }
 
 func TestABlankOtherTextIsRefusedAndStoresNothing(t *testing.T) {
@@ -308,6 +317,8 @@ func TestABlankOtherTextIsRefusedAndStoresNothing(t *testing.T) {
 	err := submitSurvey(t, newcomer, in)
 
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.False(t, hasResponse(t, env, surveyEmail))
-	assert.True(t, surveyDue(t, newcomer))
+	answered := hasResponse(t, env, surveyEmail)
+	assert.False(t, answered)
+	due := surveyDue(t, newcomer)
+	assert.True(t, due)
 }

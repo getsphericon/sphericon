@@ -37,7 +37,8 @@ func (h *harness) rawSecondStep(t *testing.T, challenge, code string) *httptest.
 func (h *harness) failPasswords(t *testing.T, email string, times int) {
 	t.Helper()
 	for i := range times {
-		require.Equal(t, http.StatusUnauthorized, h.rawPasswordStep(t, email, "wrong-password").Code, "failure %d", i+1)
+		rec := h.rawPasswordStep(t, email, "wrong-password")
+		require.Equal(t, http.StatusUnauthorized, rec.Code, "failure %d", i+1)
 	}
 }
 
@@ -62,7 +63,8 @@ func TestWrongTOTPCodesAreRefusedEvenForTheRightCode(t *testing.T) {
 	h := throttledHarness(t, 0)
 	challenge := h.challenge(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword).Challenge
 	for i := range loginFailures {
-		require.Equal(t, http.StatusUnauthorized, h.rawSecondStep(t, challenge, "000000").Code, "failure %d", i+1)
+		rec := h.rawSecondStep(t, challenge, "000000")
+		require.Equal(t, http.StatusUnauthorized, rec.Code, "failure %d", i+1)
 	}
 
 	requireThrottled(t, h.rawSecondStep(t, challenge, h.code(t, fixtures.StaffEnrolledTotpSecret)))
@@ -75,10 +77,9 @@ func TestStaffFailuresNeverCountAgainstTheUserOfTheSameAddress(t *testing.T) {
 	h := throttledHarness(t, 0)
 	h.failPasswords(t, fixtures.StaffAlsoCustomerEmail, loginFailures)
 
-	rows, err := h.env.DB.AuthAttempt.Query().Where(authattempt.Email(fixtures.StaffAlsoCustomerEmail)).All(t.Context())
+	attempt, err := h.env.DB.AuthAttempt.Query().Where(authattempt.Email(fixtures.StaffAlsoCustomerEmail)).Only(t.Context())
 	require.NoError(t, err)
-	require.Len(t, rows, 1)
-	assert.Equal(t, authattempt.KindStaffLogin, rows[0].Kind)
+	assert.Equal(t, authattempt.KindStaffLogin, attempt.Kind)
 
 	rec := post(t, h.env.Server, "/site/auth/login",
 		`{"email":"`+fixtures.OwnerJohnEmail+`","password":"`+fixtures.OwnerJohnPassword+`"}`)
@@ -88,7 +89,8 @@ func TestStaffFailuresNeverCountAgainstTheUserOfTheSameAddress(t *testing.T) {
 func TestTheStaffLoginSharesThePerIPLoginCap(t *testing.T) {
 	h := throttledHarness(t, 2)
 	for range 2 {
-		require.Equal(t, http.StatusUnauthorized, h.rawPasswordStep(t, "nobody@sphericon.test", "x").Code)
+		refused := h.rawPasswordStep(t, "nobody@sphericon.test", "x")
+		require.Equal(t, http.StatusUnauthorized, refused.Code)
 	}
 
 	rec := h.rawPasswordStep(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword)
@@ -101,7 +103,8 @@ func TestWithoutLimitsNothingIsThrottled(t *testing.T) {
 	h := newHarness(t)
 	h.failPasswords(t, fixtures.StaffEnrolledEmail, loginFailures*2)
 
-	assert.Equal(t, staffapi.StaffLoginOutcomeChallenge, h.challenge(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword).Outcome)
+	res := h.challenge(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword)
+	assert.Equal(t, staffapi.StaffLoginOutcomeChallenge, res.Outcome)
 }
 
 // A User's failures count under the User's kind and never throttle the Staff member of

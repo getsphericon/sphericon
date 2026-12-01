@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -46,8 +47,8 @@ func testSendOverHTTP(t *testing.T, env *testhelper.TestEnv, email, to string) *
 func TestSiteTestSendWithoutVerifiedDomainGoesFromTheSystemSenderToTheAskingUser(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	messagesBefore := env.DB.OutboundMessage.Query().CountX(t.Context())
-	sentEventsBefore := env.DB.Event.Query().Where(event.Action(systemevent.EmailSent)).CountX(t.Context())
+	messagesBefore := env.DB.OutboundMessage.Query().IDsX(t.Context())
+	sentEventsBefore := env.DB.Event.Query().Where(event.Action(systemevent.EmailSent)).IDsX(t.Context())
 
 	res, err := testSendAsJane(env, c, fixtures.OwnerJaneEmail)
 	require.NoError(t, err)
@@ -56,12 +57,14 @@ func TestSiteTestSendWithoutVerifiedDomainGoesFromTheSystemSenderToTheAskingUser
 	assert.Equal(t, siteapi.NewOptEmailAddress(siteapi.EmailAddress(testhelper.SystemFrom)), got.From, "the response names the From it used")
 
 	sent := env.SystemMail.Messages()
-	require.Len(t, sent, 1)
-	assert.Equal(t, fixtures.OwnerJaneEmail, sent[0].To)
+	recipients := mailRecipients(sent)
+	require.Equal(t, []string{fixtures.OwnerJaneEmail}, recipients)
 	assert.Equal(t, testhelper.SystemFrom, sent[0].From)
 	assert.Empty(t, env.CustomerMail.Messages(), "no Integration is involved")
-	assert.Equal(t, messagesBefore, env.DB.OutboundMessage.Query().CountX(t.Context()), "a Test send leaves no Outbound message")
-	assert.Equal(t, sentEventsBefore, env.DB.Event.Query().Where(event.Action(systemevent.EmailSent)).CountX(t.Context()), "and no email.sent Event")
+	messagesAfter := env.DB.OutboundMessage.Query().IDsX(t.Context())
+	assert.ElementsMatch(t, messagesBefore, messagesAfter, "a Test send leaves no Outbound message")
+	sentEventsAfter := env.DB.Event.Query().Where(event.Action(systemevent.EmailSent)).IDsX(t.Context())
+	assert.ElementsMatch(t, sentEventsBefore, sentEventsAfter, "and no email.sent Event")
 }
 
 func TestSiteTestSendWithoutVerifiedDomainRefusesAnyOtherRecipient(t *testing.T) {
@@ -83,7 +86,9 @@ func TestSiteTestSendWithoutVerifiedDomainMatchesTheAskersAddressCaseInsensitive
 	_, err := testSendAsJane(env, c, "JANE@Globex.test")
 	require.NoError(t, err)
 
-	assert.Len(t, env.SystemMail.Messages(), 1)
+	sent := env.SystemMail.Messages()
+	recipients := mailRecipients(sent)
+	assert.Equal(t, []string{fixtures.OwnerJaneEmail}, recipients)
 }
 
 func TestSiteTestSendFromTheSystemSenderIsCappedPerUserPerHour(t *testing.T) {
@@ -104,7 +109,9 @@ func TestSiteTestSendFromTheSystemSenderIsCappedPerUserPerHour(t *testing.T) {
 	assert.Equal(t, siteapi.NewOptInt32(http.StatusTooManyRequests), problem.Status)
 	assert.Equal(t, strconv.Itoa(throttle.TestSendPerUserHour), limited.Header().Get("X-Ratelimit-Limit"))
 	assert.Positive(t, retryAfter)
-	assert.Len(t, env.SystemMail.Messages(), throttle.TestSendPerUserHour, "the refused one sent nothing")
+	sent := env.SystemMail.Messages()
+	recipients := mailRecipients(sent)
+	assert.Equal(t, slices.Repeat([]string{fixtures.OwnerJaneEmail}, throttle.TestSendPerUserHour), recipients, "the refused one sent nothing")
 }
 
 func TestSiteTestSendFromTheSystemSenderIsCappedPerWorkspacePerDay(t *testing.T) {
@@ -128,7 +135,9 @@ func TestSiteTestSendFromTheSystemSenderIsCappedPerWorkspacePerDay(t *testing.T)
 	require.NoError(t, problem.UnmarshalJSON(limited.Body.Bytes()))
 	assert.Equal(t, siteapi.NewOptInt32(http.StatusTooManyRequests), problem.Status)
 	assert.Equal(t, strconv.Itoa(throttle.TestSendPerWorkspaceDay), limited.Header().Get("X-Ratelimit-Limit"))
-	assert.Len(t, env.SystemMail.Messages(), throttle.TestSendPerWorkspaceDay, "the refused one sent nothing")
+	sent := env.SystemMail.Messages()
+	recipients := mailRecipients(sent)
+	assert.Equal(t, slices.Repeat([]string{fixtures.OwnerJaneEmail}, throttle.TestSendPerWorkspaceDay), recipients, "the refused one sent nothing")
 }
 
 func TestSiteTestSendLeavesTheSentEmailStepTodo(t *testing.T) {
@@ -141,7 +150,9 @@ func TestSiteTestSendLeavesTheSentEmailStepTodo(t *testing.T) {
 		siteapi.SiteBroadcastsTestSendParams{WorkspaceId: fixtures.HooliPublicID, ID: idStr(fixtures.BroadcastHooliID)})
 	require.NoError(t, err)
 
-	require.Len(t, env.SystemMail.Messages(), 1)
+	sent := env.SystemMail.Messages()
+	recipients := mailRecipients(sent)
+	require.Equal(t, []string{fixtures.OwnerSallyEmail}, recipients)
 
 	checklist, err := c.SiteSetupChecklistGet(t.Context(), siteapi.SiteSetupChecklistGetParams{WorkspaceId: fixtures.HooliPublicID})
 	require.NoError(t, err)
@@ -194,8 +205,9 @@ func TestSiteTestSendWithAVerifiedDomainKeepsTheOrdinaryPath(t *testing.T) {
 
 	got := res
 	assert.Equal(t, siteapi.NewOptEmailAddress(siteapi.EmailAddress("hello@codebasics.dev")), got.From, "the Workspace's own domain")
-	require.Len(t, env.CustomerMail.Messages(), 1, "through the Workspace's Integration")
-	assert.Equal(t, "anyone@example.com", env.CustomerMail.Messages()[0].To, "an address the author names")
+	sent := env.CustomerMail.Messages()
+	recipients := mailRecipients(sent)
+	require.Equal(t, []string{"anyone@example.com"}, recipients, "through the Workspace's Integration, to an address the author names")
 	assert.Empty(t, env.SystemMail.Messages())
 }
 

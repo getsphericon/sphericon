@@ -25,7 +25,8 @@ func TestCollectRefusesReservedActions(t *testing.T) {
 	refused := testhelper.CollectRefusal(t, err, http.StatusUnprocessableEntity)
 	detail := refused.Detail.Or("")
 	assert.Contains(t, detail, "reserved")
-	assert.Empty(t, env.QueuedEnvelopes(t), "nothing of the batch is published")
+	published := env.QueuedEnvelopes(t)
+	assert.Empty(t, published, "nothing of the batch is published")
 }
 
 // The sms. namespace is the system's: a tracked event cannot claim a text was received, delivered
@@ -38,5 +39,6 @@ func TestCollectRefusesSMSActions(t *testing.T) {
 	})
 	refused := testhelper.CollectRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Contains(t, refused.Detail.Or(""), "reserved")
-	assert.Empty(t, env.QueuedEnvelopes(t), "nothing is published")
+	published := env.QueuedEnvelopes(t)
+	assert.Empty(t, published, "nothing is published")
 }

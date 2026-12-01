@@ -64,7 +64,8 @@ func TestTheReadShowsTheCurrentVersionAndWhenTheAnswerWasGiven(t *testing.T) {
 	res, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteOptionalConsentsList(t.Context())
 	require.NoError(t, err)
 
-	require.Len(t, res.Items, 1)
+	titles := lo.Map(res.Items, func(c siteapi.SiteOptionalConsent, _ int) string { return c.Title })
+	require.Equal(t, []string{"News from us"}, titles)
 	news := res.Items[0]
 	assert.Equal(t, "News from us", news.Title)
 	assert.Equal(t, siteapi.LegalDocumentLabel(fixtures.OperatorNewsCurrentLabel), news.Version)
@@ -128,7 +129,8 @@ func TestARequiredAcceptanceOrANoticeCannotBeChangedInAccountSettings(t *testing
 			_, err := setOptionalConsent(t, mary, item[0], item[1], false)
 
 			testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-			assert.Equal(t, before, currentAnswers(t, env, fixtures.MemberMaryID))
+			answers := currentAnswers(t, env, fixtures.MemberMaryID)
+			assert.Equal(t, before, answers)
 		})
 	}
 }
@@ -142,7 +144,8 @@ func TestAChangeOnAStaleVersionIsRefusedAndRecordsNothing(t *testing.T) {
 
 	problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Equal(t, []string{"version"}, lo.Keys(problem.Errors.Value))
-	assert.Equal(t, []string{fixtures.OperatorNewsKey + ": declined"}, optionalConsents(t, mary))
+	consents := optionalConsents(t, mary)
+	assert.Equal(t, []string{fixtures.OperatorNewsKey + ": declined"}, consents)
 }
 
 func TestAConsentNotInEffectIsNotFound(t *testing.T) {

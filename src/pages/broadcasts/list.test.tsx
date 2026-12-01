@@ -9,12 +9,14 @@ import {
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
 import { page, testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
+import { requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { BroadcastsListPage } from './list.tsx'
 
 const LIST_ROUTE = routeMount(broadcastsRoute, { workspaceId: 'TestWs01' })
+const LIST_REQUEST = 'GET /site/workspaces/TestWs01/broadcasts?page=1&pageSize=10&archived=false'
 const ARCHIVED_ROUTE = withSearch(LIST_ROUTE, { archived: 'true' })
 
 const STATS = {
@@ -86,10 +88,10 @@ test('Report and Edit link with the broadcast id; Edit is only enabled for draft
 
 test('a draft has no Delete: archiving it calls archive and refreshes the list', async () => {
   const archived: string[] = []
-  let listFetches = 0
+  const listRequests: string[] = []
   worker.use(
-    handleSiteBroadcastsList(() => {
-      listFetches++
+    handleSiteBroadcastsList(({ request }) => {
+      listRequests.push(requestTarget(request))
       return HttpResponse.json(page(archived.length > 0 ? [HELD] : [DRAFT, HELD], 2))
     }),
     handleSiteBroadcastsArchive(({ params }) => {
@@ -107,7 +109,7 @@ test('a draft has no Delete: archiving it calls archive and refreshes the list',
 
   await expect.poll(() => archived).toEqual([testId(1)])
   await expect.element(screen.getByText('Broadcast archived')).toBeInTheDocument()
-  await expect.poll(() => listFetches).toBe(2)
+  await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
   await expect.element(screen.getByText('Spring launch')).not.toBeInTheDocument()
 })
 
@@ -193,10 +195,10 @@ test('the archived view lists archived broadcasts and restores one', async () =>
 
 test('archiving a sent broadcast calls archive and refreshes the list', async () => {
   const archived: string[] = []
-  let listFetches = 0
+  const listRequests: string[] = []
   worker.use(
-    handleSiteBroadcastsList(() => {
-      listFetches++
+    handleSiteBroadcastsList(({ request }) => {
+      listRequests.push(requestTarget(request))
       return HttpResponse.json(page([SENT]))
     }),
     handleSiteBroadcastsArchive(({ params }) => {
@@ -211,7 +213,7 @@ test('archiving a sent broadcast calls archive and refreshes the list', async ()
 
   await expect.poll(() => archived).toEqual([testId(3)])
   await expect.element(screen.getByText('Broadcast archived')).toBeInTheDocument()
-  await expect.poll(() => listFetches).toBe(2)
+  await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
 })
 
 test('each broadcast shows its Channel, and the list filters by Channel through the URL', async () => {
@@ -231,7 +233,8 @@ test('each broadcast shows its Channel, and the list filters by Channel through 
 
   // The Channel replaces the entry it was picked on, and the list is asked for it anew.
   await expect.poll(() => router.state.location.search).toEqual({ channel: 'email' })
-  expect(router.history.length).toBe(1)
+  const canReturnToPreviousPage = router.history.canGoBack()
+  expect(canReturnToPreviousPage).toBe(false)
   await expect.poll(() => channels).toEqual([null, 'email'])
 })
 
@@ -275,7 +278,8 @@ test('the list filters by status through the URL', async () => {
 
   // The status replaces the entry it was picked on, and the list is asked for it anew.
   await expect.poll(() => router.state.location.search).toEqual({ status: 'cancelled' })
-  expect(router.history.length).toBe(1)
+  const canReturnToPreviousPage = router.history.canGoBack()
+  expect(canReturnToPreviousPage).toBe(false)
   await expect.poll(() => statuses).toEqual([['sending'], ['cancelled']])
 })
 

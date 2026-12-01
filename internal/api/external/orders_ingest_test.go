@@ -37,7 +37,8 @@ func TestAnOrderCompletedIsAcceptedUnderItsOwnName(t *testing.T) {
 	}})
 
 	require.NoError(t, err)
-	assert.Equal(t, 1, env.QueuedCount(t, events.NameCollected, map[string]any{"action": "Order Completed"}))
+	collected := env.QueuedOne(t, events.NameCollected, map[string]any{"action": "Order Completed"})
+	assert.Equal(t, events.NameCollected, collected.Envelope.Name)
 }
 
 func TestAnAmountWithMorePlacesThanItsCurrencyOrAnUnknownCurrencyIsRefusedWithAReason(t *testing.T) {
@@ -61,7 +62,8 @@ func TestAnAmountWithMorePlacesThanItsCurrencyOrAnUnknownCurrencyIsRefusedWithAR
 		refused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity, name)
 		assert.Contains(t, refused.Detail.Or(""), tc.reason, name)
 	}
-	assert.Empty(t, env.QueuedEnvelopes(t, events.NameCollected), "nothing was published")
+	published := env.QueuedEnvelopes(t, events.NameCollected)
+	assert.Empty(t, published, "nothing was published")
 }
 
 func TestAChangeWithoutACurrencyIsCheckedAgainstTheCurrencyOfItsOrder(t *testing.T) {

@@ -56,9 +56,11 @@ func TestExternalAuthTokensListIsWorkspaceScoped(t *testing.T) {
 	list, err := env.ExternalAnchor(t).AuthTokensList(ctx)
 	require.NoError(t, err)
 
-	acme, err := env.DB.ApiToken.Query().Where(apitoken.WorkspaceID(fixtures.AcmeID)).Count(ctx)
+	acme, err := env.DB.ApiToken.Query().Where(apitoken.WorkspaceID(fixtures.AcmeID)).IDs(ctx)
 	require.NoError(t, err)
-	assert.Len(t, list.Items, acme, "exactly the caller's workspace tokens")
+	want := lo.Map(acme, func(id int64, _ int) externalapi.EntityId { return entityIDString(id) })
+	listed := lo.Map(list.Items, func(it externalapi.ApiTokenInfo, _ int) externalapi.EntityId { return it.ID })
+	assert.ElementsMatch(t, want, listed, "exactly the caller's workspace tokens")
 	globex, err := env.DB.ApiToken.Query().Where(apitoken.WorkspaceID(fixtures.GlobexID)).All(ctx)
 	require.NoError(t, err)
 	require.NotEmpty(t, globex)
@@ -189,18 +191,15 @@ func TestExternalAuthTokensCreateCannotGrantAScopeTheCallerLacks(t *testing.T) {
 	ctx := t.Context()
 	c := env.ExternalScoped(t, apitokens.ScopeTokensWrite, apitokens.ScopeContactsRead)
 
-	before, err := env.DB.ApiToken.Query().Count(ctx)
-	require.NoError(t, err)
-
-	_, err = c.AuthTokensCreate(ctx, &externalapi.CreateApiTokenInput{
+	_, err := c.AuthTokensCreate(ctx, &externalapi.CreateApiTokenInput{
 		Name:   "escalate",
 		Scopes: []externalapi.ApiTokenScope{externalapi.ApiTokenScopeContactsRead, externalapi.ApiTokenScopeEmailsSend},
 	})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 
-	after, err := env.DB.ApiToken.Query().Count(ctx)
+	minted, err := env.DB.ApiToken.Query().Where(apitoken.Name("escalate")).All(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, before, after, "a refused mint creates no token")
+	assert.Empty(t, minted, "a refused mint creates no token")
 }
 
 func TestExternalAuthTokensCreateRefusesABlankNameWith422(t *testing.T) {

@@ -7,6 +7,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/ent/emailtemplate"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -25,8 +27,8 @@ func TestMCPBrandGetReturnsTheBrandKitAndWrapsItsTextAsUntrusted(t *testing.T) {
 	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.InitechID, apitokens.ScopeTemplatesRead))
 
 	res := call(t, s, "brand_get", map[string]any{})
-	require.False(t, res.IsError, text(t, res))
-	kit := decode(t, text(t, res))
+	require.False(t, res.IsError, res.Text)
+	kit := decode(t, res.Text)
 
 	assert.Equal(t, true, kit["saved"])
 	assert.Equal(t, "#0a7d5a", kit["accentColor"], "colors are the Workspace's values, checked on save")
@@ -41,8 +43,10 @@ func TestMCPBrandGetReturnsTheBrandKitAndWrapsItsTextAsUntrusted(t *testing.T) {
 func TestMCPBrandGetNeedsTheTemplatesReadScope(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeContactsRead))
-	assert.True(t, call(t, s, "brand_get", map[string]any{}).IsError)
-	assert.True(t, call(t, s, "email_schema", map[string]any{}).IsError)
+	brandReply := call(t, s, "brand_get", map[string]any{})
+	assert.True(t, brandReply.IsError)
+	schemaReply := call(t, s, "email_schema", map[string]any{})
+	assert.True(t, schemaReply.IsError)
 }
 
 // The schema is what an agent writes a document from: a document built from its example is
@@ -52,8 +56,8 @@ func TestMCPEmailSchemaDescribesTheDocumentAnAgentMayWrite(t *testing.T) {
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite))
 
 	res := call(t, s, "email_schema", map[string]any{})
-	require.False(t, res.IsError, text(t, res))
-	schema := decode(t, text(t, res))
+	require.False(t, res.IsError, res.Text)
+	schema := decode(t, res.Text)
 
 	nodes := schema["nodes"].(map[string]any)
 	heading := nodes["heading"].(map[string]any)["attrs"].(map[string]any)["level"].(map[string]any)
@@ -64,8 +68,9 @@ func TestMCPEmailSchemaDescribesTheDocumentAnAgentMayWrite(t *testing.T) {
 	assert.NotEmpty(t, schema["rules"])
 
 	created := call(t, s, "templates_create", map[string]any{"name": "From the example", "doc": schema["example"]})
-	require.False(t, created.IsError, text(t, created))
-	assert.NotEmpty(t, object(t, decode(t, text(t, created)), "body")["untrusted_data"], "the server rendered the body")
+	require.False(t, created.IsError, created.Text)
+	savedBody := object(t, decode(t, created.Text), "body")
+	assert.NotEmpty(t, savedBody["untrusted_data"], "the server rendered the body")
 }
 
 // An agent copies a starter Template: it reads one (document included) and writes a new Template
@@ -79,8 +84,8 @@ func TestMCPAgentCopiesAStarterTemplateAndEditsItsDocument(t *testing.T) {
 	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.InitechID, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite))
 
 	read := call(t, s, "templates_get", map[string]any{"id": testhelper.ID(starter.ID)})
-	require.False(t, read.IsError, text(t, read))
-	got := decode(t, text(t, read))
+	require.False(t, read.IsError, read.Text)
+	got := decode(t, read.Text)
 	// Message content reaches an agent wrapped (ADR 0132): it writes back the value inside.
 	doc := object(t, object(t, got, "doc"), "untrusted_data")
 	subject := object(t, got, "subject")["untrusted_data"]
@@ -90,14 +95,14 @@ func TestMCPAgentCopiesAStarterTemplateAndEditsItsDocument(t *testing.T) {
 	require.True(t, replaced, "the starter has a heading to edit")
 
 	lintRes := call(t, s, "email_lint", map[string]any{"subject": subject, "doc": doc})
-	require.False(t, lintRes.IsError, text(t, lintRes))
+	require.False(t, lintRes.IsError, lintRes.Text)
 	var lintOut lintResult
-	require.NoError(t, json.Unmarshal([]byte(text(t, lintRes)), &lintOut))
+	require.NoError(t, json.Unmarshal([]byte(lintRes.Text), &lintOut))
 	assert.Empty(t, lintOut.Errors)
 
 	copied := call(t, s, "templates_create", map[string]any{"name": "My welcome", "subject": subject, "doc": doc})
-	require.False(t, copied.IsError, text(t, copied))
-	body := object(t, decode(t, text(t, copied)), "body")["untrusted_data"]
+	require.False(t, copied.IsError, copied.Text)
+	body := object(t, decode(t, copied.Text), "body")["untrusted_data"]
 	assert.Contains(t, body, "Hello there")
 	assert.NotContains(t, body, "Welcome")
 
@@ -109,7 +114,7 @@ func TestMCPAgentCopiesAStarterTemplateAndEditsItsDocument(t *testing.T) {
 func TestMCPInvalidAndHostileDocumentsAreRefusedAndStoreNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite, apitokens.ScopeBroadcastsWrite))
-	before := env.DB.EmailTemplate.Query().CountX(t.Context())
+	workspace := env.DB.Scoped(fixtures.AcmeID)
 
 	hostile := map[string]any{"type": "doc", "content": []any{map[string]any{
 		"type": "paragraph",
@@ -120,18 +125,21 @@ func TestMCPInvalidAndHostileDocumentsAreRefusedAndStoreNothing(t *testing.T) {
 	}}}
 	res := call(t, s, "templates_create", map[string]any{"name": "Hostile", "doc": hostile})
 	require.True(t, res.IsError)
-	assert.Contains(t, text(t, res), "422")
-	assert.Contains(t, text(t, res), "absolute URL")
+	assert.Contains(t, res.Text, "422")
+	assert.Contains(t, res.Text, "absolute URL")
 
 	res = call(t, s, "broadcasts_create", map[string]any{"name": "Hostile", "segmentId": nil, "content": map[string]any{"channel": "email", "doc": map[string]any{"type": "nope"}}})
 	require.True(t, res.IsError)
-	assert.Contains(t, text(t, res), "422")
+	assert.Contains(t, res.Text, "422")
 
 	res = call(t, s, "templates_create", map[string]any{"name": "Both", "body": "<p>x</p>", "doc": hostile})
 	require.True(t, res.IsError)
-	assert.Contains(t, text(t, res), "not both")
+	assert.Contains(t, res.Text, "not both")
 
-	assert.Equal(t, before, env.DB.EmailTemplate.Query().CountX(t.Context()), "nothing is stored")
+	templates := workspace.EmailTemplate().Query().Where(emailtemplate.NameIn("Hostile", "Both")).IDsX(t.Context())
+	assert.Empty(t, templates)
+	broadcasts := workspace.Broadcast().Query().Where(broadcast.Name("Hostile")).IDsX(t.Context())
+	assert.Empty(t, broadcasts)
 }
 
 // replaceText swaps old for new in the first text node that contains it, depth first.

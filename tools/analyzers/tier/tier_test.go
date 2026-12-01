@@ -221,7 +221,8 @@ func TestContextOrderAgreesWithEasementLayers(t *testing.T) {
 	var order []string
 	for _, row := range cfg.Layers {
 		contexts := domainContexts(t, rowRoots(cfg, row))
-		require.LessOrEqual(t, len(contexts), 1, "layer %v mixes domain contexts %v", row, contexts)
+		others := slices.DeleteFunc(slices.Clone(contexts), func(context string) bool { return context == contexts[0] })
+		require.Empty(t, others, "layer %v mixes domain contexts %v", row, contexts)
 		order = append(order, contexts...)
 	}
 	slices.Reverse(order)

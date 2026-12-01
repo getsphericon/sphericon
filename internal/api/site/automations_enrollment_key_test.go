@@ -37,10 +37,11 @@ func TestSiteEnrollmentKeyRoundTrip(t *testing.T) {
 		siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: created.ID})
 	require.NoError(t, err)
 
-	assert.JSONEq(t, `{"kind":"event","action":"order.completed","entryPolicy":"once","cooldown":3600,"enrollmentKey":"order_id"}`,
-		testhelper.JSONOf(t, &read.Draft.Value.Trigger))
-	assert.JSONEq(t, `{"kind":"event","action":"order.completed","entryPolicy":"once","cooldown":3600}`,
-		testhelper.JSONOf(t, &unkeyed.Draft.Value.Trigger), "a Trigger replaces its Enrollment key with it")
+	keyed := testhelper.JSONOf(t, &read.Draft.Value.Trigger)
+	assert.JSONEq(t, `{"kind":"event","action":"order.completed","entryPolicy":"once","cooldown":3600,"enrollmentKey":"order_id"}`, keyed)
+	replaced := testhelper.JSONOf(t, &unkeyed.Draft.Value.Trigger)
+	assert.JSONEq(t, `{"kind":"event","action":"order.completed","entryPolicy":"once","cooldown":3600}`, replaced,
+		"a Trigger replaces its Enrollment key with it")
 }
 
 // An empty Enrollment key is no property name: the save refuses it.

@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
@@ -40,7 +41,8 @@ func TestARefusalOfTrackingOfAPhoneIsTheContactsSMSConsent(t *testing.T) {
 	email := emailTracking(t, c, fixtures.ContactTexterID)
 	assert.Equal(t, externalapi.EngagementTrackingReadingDefault, email.State, "each Destination keeps its own choice")
 	denied := activity(t, env, fixtures.ContactTexterID, systemevent.SmsEngagementTrackingDenied)
-	assert.Len(t, denied, 1)
+	deniedProvenances := lo.Map(denied, func(e siteapi.SiteEventResource, _ int) string { return string(e.Properties.Value["provenance"]) })
+	assert.Equal(t, []string{`"imported"`}, deniedProvenances, "the refusal the API recorded, imported")
 }
 
 // A refusal of a Telegram user id is the consent of the chat of the Contact Bound to it, and its
@@ -57,7 +59,8 @@ func TestARefusalOfTrackingOfATelegramUserIsTheContactsChatConsent(t *testing.T)
 	assert.Equal(t, externalapi.EngagementTrackingReadingDenied, chat.State)
 	assert.Equal(t, externalapi.EngagementTrackingProvenanceImported, chat.Provenance.Value)
 	denied := activity(t, env, fixtures.ContactLiamID, systemevent.TelegramEngagementTrackingDenied)
-	assert.Len(t, denied, 1)
+	deniedProvenances := lo.Map(denied, func(e siteapi.SiteEventResource, _ int) string { return string(e.Properties.Value["provenance"]) })
+	assert.Equal(t, []string{`"imported"`}, deniedProvenances, "the refusal the API recorded, imported")
 }
 
 // Only the person lifts a refusal, on SMS and Telegram as on email.

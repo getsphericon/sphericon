@@ -157,7 +157,9 @@ func TestSendAndPreflightAgreeOnAStaffHold(t *testing.T) {
 	agree("tx:lapsed", "")
 	liftHold(t, env, time.Now().Add(time.Hour))
 	agree("tx:active", holdreason.StaffHold)
-	assert.Len(t, env.CustomerMail.Messages(), 1, "only the lapsed-hold send went out")
+	lapsed := byKey(t, env, "tx:lapsed")
+	sent := env.CustomerMail.Messages()
+	assert.Equal(t, []int64{lapsed.ID}, outboundIDs(sent), "only the lapsed-hold send went out")
 	liftHold(t, env, time.Now().Add(-time.Hour))
 	agree("tx:active", "")
 }
@@ -227,7 +229,8 @@ func TestWithLeaseControlsWhenAClaimCanBeTakenOver(t *testing.T) {
 
 	// MarkFailed honours the same lease: it leaves a claim someone may still be working on.
 	require.NoError(t, configured(env, time.Now, outboundmessages.Config{Lease: time.Hour}).MarkFailed(ctx, env.DB.Scoped(fixtures.AcmeID), staleClaimKey, errors.New("gave up")))
-	assert.Equal(t, outboundmessage.StatusPending, byKey(t, env, staleClaimKey).Status)
+	claim := byKey(t, env, staleClaimKey)
+	assert.Equal(t, outboundmessage.StatusPending, claim.Status)
 
 	res, err := newModule(env, time.Now).Send(ctx, env.DB.Scoped(fixtures.AcmeID), req)
 	require.NoError(t, err)
@@ -281,17 +284,17 @@ func TestComposeBindsContactFieldsWithRequestVariablesWinning(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, outboundmessages.Sent, res.Outcome)
 	msgs := env.CustomerMail.Messages()
-	require.Len(t, msgs, 1)
+	require.Equal(t, []int64{res.MessageID}, outboundIDs(msgs))
 	assert.Equal(t, "countess|Ada|Lovelace|ada@example.com|pro", msgs[0].Subject)
 
 	// A Contact with no core fields binds them as empty, not as a missing variable.
 	bare := transactional("tx:bind-bare", "bare@example.com")
 	bare = withSubject(bare, "[{{ first_name }}][{{ email }}]")
 	bare.Contact = &ent.Contact{}
-	_, err = m.Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), bare)
+	bareRes, err := m.Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), bare)
 	require.NoError(t, err)
 	msgs = env.CustomerMail.Messages()
-	require.Len(t, msgs, 2)
+	require.Equal(t, []int64{res.MessageID, bareRes.MessageID}, outboundIDs(msgs))
 	assert.Equal(t, "[][]", msgs[1].Subject)
 }
 
@@ -306,7 +309,7 @@ func TestTrackedMarketingSendRewritesLinksAndAddsPixel(t *testing.T) {
 	require.Equal(t, outboundmessages.Sent, res.Outcome)
 
 	msgs := env.CustomerMail.Messages()
-	require.Len(t, msgs, 1)
+	require.Equal(t, []int64{res.MessageID}, outboundIDs(msgs))
 	assert.Contains(t, msgs[0].HTML, "/e/c/", "links go through the click tracker")
 	assert.Contains(t, msgs[0].HTML, "/e/o/", "open pixel is embedded")
 	assert.Contains(t, msgs[0].HTML, "unsubscribe")
@@ -463,7 +466,8 @@ func TestClaimErrors(t *testing.T) {
 		res, err := newModule(env, time.Now).Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:race", "a@example.com"))
 		require.NoError(t, err)
 		assert.Equal(t, outboundmessages.Sent, res.Outcome)
-		assert.Len(t, env.CustomerMail.Messages(), 1)
+		sent := env.CustomerMail.Messages()
+		assert.Equal(t, []int64{res.MessageID}, outboundIDs(sent))
 	})
 
 	t.Run("the key is taken but holds no row", func(t *testing.T) {
@@ -551,8 +555,8 @@ func TestEligibilityFailureFailsClosedBeforeAnyClaim(t *testing.T) {
 	_, err := newModule(env, time.Now).Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:elig", "a@example.com"))
 	require.ErrorContains(t, err, "rule store unavailable")
 	assert.Empty(t, env.CustomerMail.Messages(), "fail closed: nothing is sent when eligibility cannot be checked")
-	rows := env.DB.OutboundMessage.Query().Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.IdempotencyKey("tx:elig")).CountX(ctx)
-	assert.Zero(t, rows, "nothing was claimed")
+	rows := env.DB.OutboundMessage.Query().Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.IdempotencyKey("tx:elig")).IDsX(ctx)
+	assert.Empty(t, rows, "nothing was claimed")
 }
 
 func TestFinishErrors(t *testing.T) {
@@ -606,7 +610,8 @@ func TestAStaleClaimTokenCannotWriteFailed(t *testing.T) {
 	_, err := newModule(env, time.Now).Send(ctx, env.DB.Scoped(fixtures.AcmeID), req)
 
 	require.ErrorIs(t, err, outboundmessages.ErrInProgress)
-	assert.Equal(t, outboundmessage.StatusPending, byKey(t, env, req.Key).Status)
+	claim := byKey(t, env, req.Key)
+	assert.Equal(t, outboundmessage.StatusPending, claim.Status)
 }
 
 // takeoverSender is a provider whose call outlives the lease: another attempt takes the claim
@@ -639,7 +644,8 @@ func TestAStaleClaimTokenCannotWriteSent(t *testing.T) {
 	_, err := m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), req)
 
 	require.ErrorIs(t, err, outboundmessages.ErrInProgress)
-	assert.Equal(t, outboundmessage.StatusPending, byKey(t, env, req.Key).Status)
+	claim := byKey(t, env, req.Key)
+	assert.Equal(t, outboundmessage.StatusPending, claim.Status)
 }
 
 func TestPreflightErrors(t *testing.T) {
@@ -682,8 +688,8 @@ func TestSendTestOutcomes(t *testing.T) {
 		res, err := newModule(env, time.Now).SendTest(ctx, env.DB.Scoped(fixtures.AcmeID), req)
 		require.NoError(t, err)
 		assert.Equal(t, outboundmessages.Sent, res.Outcome)
-		require.Len(t, env.CustomerMail.Messages(), 1)
-		assert.Equal(t, "preview@example.com", env.CustomerMail.Messages()[0].To)
+		sent := env.CustomerMail.Messages()
+		require.Equal(t, []string{"preview@example.com"}, recipients(sent))
 	})
 
 	t.Run("domain loses verification at sign time", func(t *testing.T) {
@@ -717,7 +723,7 @@ func TestSendBroadcastTestRefusesEveryOutcomeButSent(t *testing.T) {
 		require.NoError(t, err)
 
 		msgs := env.CustomerMail.Messages()
-		require.Len(t, msgs, 1)
+		require.Equal(t, []string{"me@example.com"}, recipients(msgs))
 		assert.Equal(t, "[Test] Launch Alex", msgs[0].Subject, "marked as a test, merged with sample data")
 		assert.Equal(t, "me@example.com", msgs[0].To)
 		assert.Contains(t, msgs[0].HTML, "Hi Alex")

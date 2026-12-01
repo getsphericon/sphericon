@@ -70,9 +70,7 @@ func enrollOn(t *testing.T, env *testhelper.TestEnv, clock *harnessClock, trigge
 	err := testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.AcmeID),
 		automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: trigger, OccurredAt: clock.now}})
 	require.NoError(t, err)
-	runIDs := enrollmentsOf(t, env, automationID, contactID)
-	require.Len(t, runIDs, 1)
-	return runIDs[0]
+	return enrollmentOf(t, env, automationID, contactID)
 }
 
 // clickAs records a person's click on a link of the message, and works the trigger job the click
@@ -105,12 +103,9 @@ func keptBy(t *testing.T, env *testhelper.TestEnv, runID int64, wait automations
 	return lo.FromPtr(rec.AwaitedAction), tookPath(rec)
 }
 
-// thanksTo is the text of the thanks message sent to the address.
-func thanksTo(t *testing.T, fs *fakeSender, address string) string {
-	t.Helper()
-	sent := lo.Filter(fs.sent, func(m messaging.EmailMessage, _ int) bool { return m.To == address && m.Subject == "Thanks" })
-	require.Len(t, sent, 1)
-	return sent[0].Text
+// thanksSent are the thanks messages sent.
+func thanksSent(fs *fakeSender) []messaging.EmailMessage {
+	return lo.Filter(fs.sent, func(m messaging.EmailMessage, _ int) bool { return m.Subject == "Thanks" })
 }
 
 // Alice and Bob each click their welcome email, and a Wait for event keeps each click; Alice also
@@ -130,8 +125,10 @@ func TestARefusalOfTrackingDeletesTheKeptCopyOfTheDestinationsClick(t *testing.T
 	purchases := publishedAwaiting(t, env, purchaseFlowTrigger, "purchase", "order.created", nil, nil)
 	alice := enrollOn(t, env, clock, clickFlowTrigger, clicks.automationID, fixtures.ContactAliceID)
 	bob := enrollOn(t, env, clock, clickFlowTrigger, clicks.automationID, fixtures.ContactBobID)
-	require.True(t, env.RunNextStep(t, stepper), "Alice's welcome is sent")
-	require.True(t, env.RunNextStep(t, stepper), "Bob's welcome is sent")
+	stepped := env.RunNextStep(t, stepper)
+	require.True(t, stepped, "Alice's welcome is sent")
+	stepped = env.RunNextStep(t, stepper)
+	require.True(t, stepped, "Bob's welcome is sent")
 	alicesOrder := enrollOn(t, env, clock, purchaseFlowTrigger, purchases.automationID, fixtures.ContactAliceID)
 
 	alicesWelcome := sentMessageOf(t, env, alice, welcome.ID)
@@ -164,8 +161,12 @@ func TestARefusalOfTrackingDeletesTheKeptCopyOfTheDestinationsClick(t *testing.T
 	clock.now = clock.now.Add(2 * time.Hour)
 	env.RunQueuedSteps(t, stepper)
 
-	alicesThanks := thanksTo(t, fs, fixtures.ContactAliceEmail)
-	bobsThanks := thanksTo(t, fs, fixtures.ContactBobEmail)
+	thanksMails := thanksSent(fs)
+	thanked := lo.Map(thanksMails, func(m messaging.EmailMessage, _ int) string { return m.To })
+	require.ElementsMatch(t, []string{fixtures.ContactAliceEmail, fixtures.ContactBobEmail}, thanked)
+	byAddress := lo.KeyBy(thanksMails, func(m messaging.EmailMessage) string { return m.To })
+	alicesThanks := byAddress[fixtures.ContactAliceEmail].Text
+	bobsThanks := byAddress[fixtures.ContactBobEmail].Text
 	assert.Contains(t, alicesThanks, "Clicked []", "a later Step reads the name as absent")
 	assert.Contains(t, bobsThanks, "Clicked [email.clicked]")
 }
@@ -194,7 +195,8 @@ func TestAnErasureBeforeTheReachBackDeletesTheKeptCopyOfTheAddressesClick(t *tes
 	welcome := welcomeEmail()
 	clicks := publishedAwaiting(t, env, clickFlowTrigger, "click", systemevent.EmailClicked, []automationstep.Step{welcome}, nil)
 	alice := enrollOn(t, env, clock, clickFlowTrigger, clicks.automationID, fixtures.ContactAliceID)
-	require.True(t, env.RunNextStep(t, stepper), "Alice's welcome is sent")
+	stepped := env.RunNextStep(t, stepper)
+	require.True(t, stepped, "Alice's welcome is sent")
 	clickAs(t, env, sentMessageOf(t, env, alice, welcome.ID))
 	keptClick, _ := keptBy(t, env, alice, clicks.wait)
 	require.Equal(t, systemevent.EmailClicked, keptClick, "the click is kept")

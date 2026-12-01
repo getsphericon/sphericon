@@ -105,5 +105,6 @@ func TestSMSLinkPropagatesMandatorySubscriberConstraintFailures(t *testing.T) {
 	row, err := unsubscribes.New().SMSOptOut(t.Context(), scope, fixtures.ContactTexterPhone)
 	require.NoError(t, err)
 	assert.Nil(t, row)
-	assert.Empty(t, env.QueuedEvents(t, events.NameSmsOptOutRecorded))
+	recorded := env.QueuedEvents(t, events.NameSmsOptOutRecorded)
+	assert.Empty(t, recorded)
 }

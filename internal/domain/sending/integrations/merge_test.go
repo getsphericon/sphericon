@@ -51,7 +51,8 @@ func TestASuppliedSMTPPasswordReplacesTheStoredOne(t *testing.T) {
 
 	require.NoError(t, editSMTP(env, id, integrations.SMTPConfig{Host: "smtp2.acme.test", Port: 25, Password: "rotated", From: "a@acme.test"}))
 
-	assert.Equal(t, "rotated", stored[smtp.Config](t, env, id).Password, "a supplied password goes wherever the Integration points")
+	got := stored[smtp.Config](t, env, id)
+	assert.Equal(t, "rotated", got.Password, "a supplied password goes wherever the Integration points")
 }
 
 func TestABlankSMTPPasswordKeepsTheStoredOneForTheSameDestination(t *testing.T) {
@@ -79,7 +80,8 @@ func TestABlankSMTPPasswordIsRefusedForAMovedDestination(t *testing.T) {
 		var verr *validation.RefusalError
 		require.ErrorAs(t, editSMTP(env, id, moved), &verr, name)
 	}
-	assert.Equal(t, "smtp.acme.test", stored[smtp.Config](t, env, id).Host, "the stored secret never follows a moved destination")
+	got := stored[smtp.Config](t, env, id)
+	assert.Equal(t, "smtp.acme.test", got.Host, "the stored secret never follows a moved destination")
 }
 
 // An unauthenticated relay has nothing to leak, so it may move freely.
@@ -90,7 +92,8 @@ func TestAnSMTPRelayWithoutAPasswordMovesFreely(t *testing.T) {
 
 	require.NoError(t, editSMTP(env, id, integrations.SMTPConfig{Host: "relay2.acme.test", Port: 25, From: "a@acme.test"}))
 
-	assert.Equal(t, "relay2.acme.test", stored[smtp.Config](t, env, id).Host)
+	got := stored[smtp.Config](t, env, id)
+	assert.Equal(t, "relay2.acme.test", got.Host)
 }
 
 const postbox = "https://postbox.cloud.yandex.net"
@@ -128,5 +131,6 @@ func TestABlankSESSecretIsRefusedForAMovedDestination(t *testing.T) {
 		var verr *validation.RefusalError
 		require.ErrorAs(t, editSES(env, id, moved), &verr, name)
 	}
-	assert.Equal(t, postbox, stored[ses.Config](t, env, id).Endpoint, "the stored secret never follows a moved destination")
+	got := stored[ses.Config](t, env, id)
+	assert.Equal(t, postbox, got.Endpoint, "the stored secret never follows a moved destination")
 }

@@ -124,8 +124,7 @@ test('sends the current Condition to the segment preview', async () => {
 
   await screen.getByRole('button', { name: 'Preview segment' }).click()
 
-  await expect.poll(() => previews.length).toBe(1)
-  expect(previews).toEqual([{ condition: emailContains }])
+  await expect.poll(() => previews).toEqual([{ condition: emailContains }])
   await expect.element(screen.getByText('3 matching contacts')).toBeInTheDocument()
   await expect
     .element(screen.getByText('2 contacts left out: their opens and clicks are not tracked'))

@@ -57,7 +57,8 @@ func TestADeliveryReportThatComesBeforeItsTextIsCommittedIsReadAgainLater(t *tes
 	reportStatus(t, env, account, text, "delivered", "")
 	early := env.DB.OutboundMessage.GetX(ctx, msg.ID)
 	deferred := lateNotices(t, env)
-	require.Len(t, deferred, 1)
+	deferredSIDs := lo.Map(deferred, func(a callbackinterpretation.LateNoticeArgs, _ int) string { return a.Notice.MessageID })
+	require.Equal(t, []string{text.SID}, deferredSIDs)
 	env.DB.OutboundMessage.UpdateOneID(msg.ID).SetProviderMessageID(text.SID).ExecX(ctx)
 
 	workLate(t, env, deferred[0])
@@ -68,8 +69,7 @@ func TestADeliveryReportThatComesBeforeItsTextIsCommittedIsReadAgainLater(t *tes
 	assert.Empty(t, deferred[0].Notice.Destination, "the job holds no number")
 	settled := env.DB.OutboundMessage.GetX(ctx, msg.ID)
 	assert.NotNil(t, settled.DeliveredAt, "the report stamps the text once it is there")
-	delivered := env.QueuedCount(t, systemevent.SmsDelivered, map[string]any{"contactId": fixtures.ContactTexterConfirmedID})
-	assert.Equal(t, 1, delivered)
+	env.QueuedOne(t, systemevent.SmsDelivered, map[string]any{"contactId": fixtures.ContactTexterConfirmedID})
 }
 
 // A report that never finds its text (one sphericon did not send) is read again a bounded number of
@@ -83,7 +83,8 @@ func TestADeliveryReportOfNoTextIsReadAgainABoundedNumberOfTimes(t *testing.T) {
 	stranger.SID = "SM00000000000000000000000000000000"
 	reportStatus(t, env, account, stranger, "delivered", "")
 	atTheHook := lateNotices(t, env)
-	require.Len(t, atTheHook, 1)
+	hookSIDs := lo.Map(atTheHook, func(a callbackinterpretation.LateNoticeArgs, _ int) string { return a.Notice.MessageID })
+	require.Equal(t, []string{stranger.SID}, hookSIDs)
 	last := atTheHook[0]
 	last.Attempt = len(callbackinterpretation.LateNoticeDelays)
 
@@ -93,6 +94,6 @@ func TestADeliveryReportOfNoTextIsReadAgainABoundedNumberOfTimes(t *testing.T) {
 	queued := lateNotices(t, env)
 	attempts := lo.Map(queued, func(a callbackinterpretation.LateNoticeArgs, _ int) int { return a.Attempt })
 	assert.Equal(t, []int{1, 2}, attempts, "the first reading again queues the second; the last queues none")
-	delivered := env.QueuedCount(t, systemevent.SmsDelivered, nil)
-	assert.Zero(t, delivered)
+	delivered := env.QueuedMatching(t, systemevent.SmsDelivered, nil)
+	assert.Empty(t, delivered)
 }

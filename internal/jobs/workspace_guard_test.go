@@ -3,6 +3,7 @@ package jobs_test
 import (
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -32,6 +33,8 @@ func TestAJobOfAWorkspaceIsQueuedOnlyWithItsWorkspace(t *testing.T) {
 
 	require.ErrorIs(t, unnamed, jobs.ErrNoWorkspace)
 	require.NoError(t, named)
-	queued := env.JobsOf(t, broadcasts.SendArgs{}.Kind())
-	assert.Len(t, queued, 1)
+	queued := queuedArgs[broadcasts.SendArgs](t, env, broadcasts.SendArgs{}.Kind())
+	broadcastIDs := lo.Map(queued, func(args broadcasts.SendArgs, _ int) int64 { return args.BroadcastID })
+	require.Equal(t, []int64{fixtures.BroadcastDraftID}, broadcastIDs)
+	assert.EqualValues(t, fixtures.AcmeID, queued[0].WorkspaceID)
 }

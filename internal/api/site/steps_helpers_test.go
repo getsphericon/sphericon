@@ -3,6 +3,7 @@ package site_test
 import (
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -12,8 +13,9 @@ import (
 // storedEmail is the email step at i of a stored path.
 func storedEmail(t *testing.T, p automationstep.Path, i int) automationstep.Email {
 	t.Helper()
-	require.Greater(t, len(p.Steps), i)
-	email, ok := p.Steps[i].Payload.(automationstep.Email)
+	step, err := lo.Nth(p.Steps, i)
+	require.NoError(t, err, "the path has a step %d", i)
+	email, ok := step.Payload.(automationstep.Email)
 	require.True(t, ok, "step %d is an email step", i)
 	return email
 }
@@ -21,8 +23,9 @@ func storedEmail(t *testing.T, p automationstep.Path, i int) automationstep.Emai
 // storedHTTP is the HTTP step at i of a stored path.
 func storedHTTP(t *testing.T, p automationstep.Path, i int) automationstep.HTTP {
 	t.Helper()
-	require.Greater(t, len(p.Steps), i)
-	call, ok := p.Steps[i].Payload.(automationstep.HTTP)
+	step, err := lo.Nth(p.Steps, i)
+	require.NoError(t, err, "the path has a step %d", i)
+	call, ok := step.Payload.(automationstep.HTTP)
 	require.True(t, ok, "step %d is an HTTP step", i)
 	return call
 }

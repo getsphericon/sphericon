@@ -21,12 +21,15 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// receiver is a fake telemetry receiver: it keeps every body it was sent.
+// receiver is a fake telemetry receiver: it keeps every body it was sent, and the time on now
+// (the rig's clock, when set) each one arrived at.
 type receiver struct {
 	*httptest.Server
 
 	mu     sync.Mutex
+	now    func() time.Time
 	bodies [][]byte
+	at     []time.Time
 }
 
 func newReceiver(t *testing.T, status int) *receiver {
@@ -40,6 +43,9 @@ func newReceiver(t *testing.T, status int) *receiver {
 		}
 		r.mu.Lock()
 		r.bodies = append(r.bodies, body)
+		if r.now != nil {
+			r.at = append(r.at, r.now())
+		}
 		r.mu.Unlock()
 		w.WriteHeader(status)
 	}))
@@ -51,6 +57,13 @@ func (r *receiver) got() [][]byte {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	return append([][]byte(nil), r.bodies...)
+}
+
+// sentAt is when each report arrived, on the rig's clock, in order.
+func (r *receiver) sentAt() []time.Time {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return append([]time.Time(nil), r.at...)
 }
 
 type rig struct {
@@ -76,6 +89,7 @@ func newRig(t *testing.T, version string, edit func(*config.Config)) *rig {
 		edit(cfg)
 	}
 	clk := testhelper.NewClock(time.Date(2027, 3, 1, 12, 0, 0, 0, time.UTC))
+	recv.now = clk.Now
 	host := testHost
 	host.AppVersion = version
 	client, err := telemetryapi.NewClient(recv.URL)
@@ -118,27 +132,33 @@ func TestSenderPostsTheReportThePreviewShowsAndRecordsWhenItWasSent(t *testing.T
 
 	require.NoError(t, r.mod.SendTelemetryReport(t.Context()))
 
+	sentAt := r.recv.sentAt()
+	require.Equal(t, []time.Time{r.clock.Now()}, sentAt)
 	bodies := r.recv.got()
-	require.Len(t, bodies, 1)
 	require.NoError(t, telemetryschema.Validate(bodies[0]))
 	assert.JSONEq(t, string(want), string(bodies[0]))
-	require.NotNil(t, r.lastSent(t))
-	assert.True(t, r.lastSent(t).Equal(r.clock.Now()))
+	sent := r.lastSent(t)
+	require.NotNil(t, sent)
+	assert.True(t, sent.Equal(r.clock.Now()))
 }
 
 func TestSenderSendsOncePerDay(t *testing.T) {
 	r := newRig(t, "1.4.2", nil)
 	r.firstSend(t)
+	first := r.clock.Now()
 	require.NoError(t, r.mod.SendTelemetryReport(t.Context()))
 
 	r.clock.Advance(3 * time.Hour)
 	require.NoError(t, r.mod.SendTelemetryReport(t.Context()))
-	assert.Len(t, r.recv.got(), 1)
+	sentAt := r.recv.sentAt()
+	assert.Equal(t, []time.Time{first}, sentAt)
 
 	r.clock.Advance(24 * time.Hour)
 	require.NoError(t, r.mod.SendTelemetryReport(t.Context()))
-	assert.Len(t, r.recv.got(), 2)
-	assert.True(t, r.lastSent(t).Equal(r.clock.Now()))
+	sentAt = r.recv.sentAt()
+	assert.Equal(t, []time.Time{first, r.clock.Now()}, sentAt)
+	sent := r.lastSent(t)
+	assert.True(t, sent.Equal(r.clock.Now()))
 }
 
 func TestSenderFirstReportWaitsTheOffsetAfterTheNoticeAndLaterOnesKeepTheTimeOfDay(t *testing.T) {
@@ -150,18 +170,22 @@ func TestSenderFirstReportWaitsTheOffsetAfterTheNoticeAndLaterOnesKeepTheTimeOfD
 	require.NoError(t, r.mod.SendTelemetryReport(t.Context()))
 	assert.Empty(t, r.recv.got())
 
-	r.clock.Set(acked.Add(offset))
+	first := acked.Add(offset)
+	r.clock.Set(first)
 	require.NoError(t, r.mod.SendTelemetryReport(t.Context()))
-	assert.Len(t, r.recv.got(), 1)
+	sentAt := r.recv.sentAt()
+	assert.Equal(t, []time.Time{first}, sentAt)
 
 	nextSlot := r.clock.Now().Truncate(24 * time.Hour).Add(24*time.Hour + offset)
 	r.clock.Set(nextSlot.Add(-time.Minute))
 	require.NoError(t, r.mod.SendTelemetryReport(t.Context()))
-	assert.Len(t, r.recv.got(), 1)
+	sentAt = r.recv.sentAt()
+	assert.Equal(t, []time.Time{first}, sentAt)
 
 	r.clock.Set(nextSlot)
 	require.NoError(t, r.mod.SendTelemetryReport(t.Context()))
-	assert.Len(t, r.recv.got(), 2)
+	sentAt = r.recv.sentAt()
+	assert.Equal(t, []time.Time{first, nextSlot}, sentAt)
 }
 
 func TestSenderStaysSilent(t *testing.T) {
@@ -195,7 +219,8 @@ func TestSenderStaysSilent(t *testing.T) {
 			require.NoError(t, r.mod.SendTelemetryReport(t.Context()))
 
 			assert.Empty(t, r.recv.got())
-			assert.Nil(t, r.lastSent(t))
+			sent := r.lastSent(t)
+			assert.Nil(t, sent)
 		})
 	}
 }
@@ -207,7 +232,8 @@ func TestSenderSendsWhenTheEnvironmentTurnsItOnWithoutTheStaffMembersChoice(t *t
 
 	require.NoError(t, r.mod.SendTelemetryReport(t.Context()))
 
-	assert.Len(t, r.recv.got(), 1)
+	sentAt := r.recv.sentAt()
+	assert.Equal(t, []time.Time{r.clock.Now()}, sentAt)
 }
 
 func TestSenderLeavesThingsHealthyWhenTheReceiverIsUnreachableOrRefuses(t *testing.T) {
@@ -216,7 +242,8 @@ func TestSenderLeavesThingsHealthyWhenTheReceiverIsUnreachableOrRefuses(t *testi
 	r.recv.Close()
 
 	require.NoError(t, r.mod.SendTelemetryReport(t.Context()))
-	assert.Nil(t, r.lastSent(t))
+	sent := r.lastSent(t)
+	assert.Nil(t, sent)
 
 	failing := newReceiver(t, http.StatusInternalServerError)
 	client, err := telemetryapi.NewClient(failing.URL)
@@ -224,5 +251,6 @@ func TestSenderLeavesThingsHealthyWhenTheReceiverIsUnreachableOrRefuses(t *testi
 	sender := instancestates.New(r.db, r.mod.Environment(), r.clock.Now, nil, nil, nil, r.host, client, slog.Default())
 
 	require.NoError(t, sender.SendTelemetryReport(t.Context()))
-	assert.Nil(t, r.lastSent(t))
+	sent = r.lastSent(t)
+	assert.Nil(t, sent)
 }

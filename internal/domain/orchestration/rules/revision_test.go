@@ -28,6 +28,7 @@ func TestASaveOfARuleOnARevisionAlreadyMovedPastIsRefused(t *testing.T) {
 	require.ErrorIs(t, err, rules.ErrRevisionChanged)
 	stored, err := m.Get(ctx, acme(env), fixtures.RuleVipOnlyID)
 	require.NoError(t, err)
-	assert.JSONEq(t, first, testhelper.Document(t, draftOf(t, stored).Condition))
+	condition := testhelper.Document(t, draftOf(t, stored).Condition)
+	assert.JSONEq(t, first, condition)
 	assert.Equal(t, saved.Revision, stored.Revision)
 }

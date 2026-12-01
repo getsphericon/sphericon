@@ -39,7 +39,8 @@ func TestCollectAnswers503WithRetryAfterWhenTheDatabaseIsUnavailable(t *testing.
 	require.Equal(t, http.StatusServiceUnavailable, rec.Code)
 	assert.Equal(t, "application/problem+json", rec.Header().Get("Content-Type"))
 	assert.NotEmpty(t, rec.Header().Get("Retry-After"))
-	assert.Empty(t, env.QueuedEnvelopes(t, events.NameCollected), "the request changed nothing")
+	collected := env.QueuedEnvelopes(t, events.NameCollected)
+	assert.Empty(t, collected, "the request changed nothing")
 }
 
 // A connection lost mid-write may or may not have stored the event; a retry is counted once

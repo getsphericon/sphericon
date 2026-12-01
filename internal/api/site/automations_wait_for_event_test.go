@@ -42,9 +42,11 @@ func TestSiteAutomationKeepsAWaitForEventThroughASaveOfWhatWasRead(t *testing.T)
 	require.NoError(t, err)
 
 	steps := got.Draft.Value.Steps.Steps
-	require.Len(t, steps, 1)
+	ids := siteStepIDs(got.Draft.Value.Steps)
+	require.Equal(t, []string{"7d2a4b3c-9e5f-4a6b-8c7d-2e3f4a5b6c11"}, ids)
 	require.Equal(t, siteapi.WaitForEventStepAutomationStepSum, steps[0].OneOf.Type)
-	assert.JSONEq(t, written, testhelper.JSONOf(t, &steps[0].OneOf.WaitForEventStep))
+	stored := testhelper.JSONOf(t, &steps[0].OneOf.WaitForEventStep)
+	assert.JSONEq(t, written, stored)
 }
 
 // A Wait for event's Condition holding the test of the Enrollment's own message, a Branch's alone
@@ -95,7 +97,12 @@ func TestSiteAutomationKeepsATestOfTheAwaitedEvent(t *testing.T) {
 	require.NoError(t, err)
 
 	steps := created.Draft.Value.Steps.Steps
-	require.Len(t, steps, 3)
-	assert.JSONEq(t, review, testhelper.JSONOf(t, &steps[1].OneOf.WaitForEventStep))
-	assert.JSONEq(t, branch, testhelper.JSONOf(t, &steps[2].OneOf.BranchStep))
+	ids := siteStepIDs(created.Draft.Value.Steps)
+	require.Equal(t, []string{
+		"7d2a4b3c-9e5f-4a6b-8c7d-2e3f4a5b6c21", "7d2a4b3c-9e5f-4a6b-8c7d-2e3f4a5b6c24", "7d2a4b3c-9e5f-4a6b-8c7d-2e3f4a5b6c27",
+	}, ids)
+	storedReview := testhelper.JSONOf(t, &steps[1].OneOf.WaitForEventStep)
+	assert.JSONEq(t, review, storedReview)
+	storedBranch := testhelper.JSONOf(t, &steps[2].OneOf.BranchStep)
+	assert.JSONEq(t, branch, storedBranch)
 }

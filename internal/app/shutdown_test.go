@@ -83,11 +83,15 @@ func TestCloseGivesARunningJobItsAttemptBack(t *testing.T) {
 	t.Cleanup(func() { cleanup.Close(pool, "pool") })
 	res, err := testhelper.RiverClientOn(t, pool).JobList(t.Context(), river.NewJobListParams().Kinds(jobkind.DeliverWebhook.Kind))
 	require.NoError(t, err)
-	require.Len(t, res.Jobs, 1)
+	deliveryIDs := make([]string, 0, len(res.Jobs))
+	for _, listed := range res.Jobs {
+		var args jobs.DeliverWebhookArgs
+		require.NoError(t, json.Unmarshal(listed.EncodedArgs, &args))
+		deliveryIDs = append(deliveryIDs, args.DeliveryID)
+	}
+	require.Equal(t, []string{held}, deliveryIDs, "the job is the delivery the endpoint held")
 	job := res.Jobs[0]
-	var args jobs.DeliverWebhookArgs
-	require.NoError(t, json.Unmarshal(job.EncodedArgs, &args))
-	require.Equal(t, held, args.DeliveryID, "the job is the delivery the endpoint held")
+
 	assert.Equal(t, rivertype.JobStateAvailable, job.State)
 	assert.Equal(t, 0, job.Attempt, "the interrupted run costs no attempt")
 }

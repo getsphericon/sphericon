@@ -5,10 +5,12 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -65,10 +67,10 @@ func TestRatesListsEveryDomainOrderedByIDWithUndefinedRatesForNoTraffic(t *testi
 	rates, err := reputation.New().Rates(t.Context(), env.DB.Scoped(fixtures.AcmeID), reputation.Trailing(7*day, time.Now()))
 	require.NoError(t, err)
 
-	require.GreaterOrEqual(t, len(rates), 3)
-	for i := 1; i < len(rates); i++ {
-		assert.Less(t, rates[i-1].Domain.ID, rates[i].Domain.ID)
-	}
+	want, err := env.DB.Scoped(fixtures.AcmeID).SendingDomain().QueryWithDiscarded().Order(ent.Asc(sendingdomain.FieldID)).IDs(t.Context())
+	require.NoError(t, err)
+	domainIDs := lo.Map(rates, func(r reputation.DomainRates, _ int) int64 { return r.Domain.ID })
+	require.Equal(t, want, domainIDs, "every Sending domain of the Workspace, ordered by id")
 
 	news := byDomain(t, rates)["news.acme.com"] // unverified, never sent from
 	assert.Zero(t, news.Complaint.Denominator)
@@ -93,8 +95,8 @@ func TestRatesAreWorkspaceScoped(t *testing.T) {
 	env := testhelper.Setup(t)
 	rates, err := reputation.New().Rates(t.Context(), env.DB.Scoped(fixtures.GlobexID), reputation.Trailing(7*day, time.Now()))
 	require.NoError(t, err)
-	require.Len(t, rates, 1, "only Globex's own domain is listed")
-	assert.Equal(t, "mail.globex.test", rates[0].Domain.Domain)
+	domains := lo.Map(rates, func(r reputation.DomainRates, _ int) string { return r.Domain.Domain })
+	require.Equal(t, []string{"mail.globex.test"}, domains, "only Globex's own domain is listed")
 	assert.Zero(t, rates[0].Bounce.Denominator, "Acme's events never leak into another workspace")
 	assert.Nil(t, rates[0].Bounce.Rate)
 }

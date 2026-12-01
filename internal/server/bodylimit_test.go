@@ -7,7 +7,6 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -43,12 +42,15 @@ func withSmallBodyCap() testhelper.Option {
 	return testhelper.WithConfig(func(c *config.Config) { c.BodyLimits.Default = bodyCap })
 }
 
-// jsonRPCPingOfSize is a valid JSON-RPC ping request that is exactly n bytes long.
-func jsonRPCPingOfSize(t *testing.T, n int) string {
-	t.Helper()
-	const frame = `{"jsonrpc":"2.0","id":1,"method":"ping","params":{"pad":""}}`
-	require.GreaterOrEqual(t, n, len(frame))
-	return strings.Replace(frame, `"pad":""`, `"pad":"`+strings.Repeat("a", n-len(frame))+`"`, 1)
+// pingFrame is a valid JSON-RPC ping request with an empty pad.
+const pingFrame = `{"jsonrpc":"2.0","id":1,"method":"ping","params":{"pad":""}}`
+
+// pingPadToCap is the pad that makes a ping exactly bodyCap bytes long.
+const pingPadToCap = bodyCap - len(pingFrame)
+
+// jsonRPCPing is pingFrame with pad bytes in its pad.
+func jsonRPCPing(pad int) string {
+	return strings.Replace(pingFrame, `"pad":""`, `"pad":"`+strings.Repeat("a", pad)+`"`, 1)
 }
 
 // The SES hook relies on the global cap: an oversized notification is a 413
@@ -71,6 +73,8 @@ func TestMCPOversizedBodyIsRejected(t *testing.T) {
 		})
 	}
 
-	assert.Equal(t, http.StatusRequestEntityTooLarge, post(jsonRPCPingOfSize(t, bodyCap+1)).Code)
-	assert.Equal(t, http.StatusOK, post(jsonRPCPingOfSize(t, bodyCap)).Code)
+	over := post(jsonRPCPing(pingPadToCap + 1))
+	assert.Equal(t, http.StatusRequestEntityTooLarge, over.Code)
+	atCap := post(jsonRPCPing(pingPadToCap))
+	assert.Equal(t, http.StatusOK, atCap.Code)
 }

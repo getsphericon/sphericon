@@ -45,8 +45,9 @@ func TestMCPChallengePointsAtProtectedResourceMetadata(t *testing.T) {
 			rec := env.Serve(req)
 
 			assert.Equal(t, http.StatusUnauthorized, rec.Code)
+			base := appURL(t)
 			assert.Contains(t, rec.Header().Get("WWW-Authenticate"),
-				`resource_metadata="`+appURL(t)+`/.well-known/oauth-protected-resource/mcp"`)
+				`resource_metadata="`+base+`/.well-known/oauth-protected-resource/mcp"`)
 		})
 	}
 }

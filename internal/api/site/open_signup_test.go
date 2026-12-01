@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -32,8 +33,8 @@ func TestASecondPersonSignsUpOnASelfHostedInstanceAndGetsTheirOwnWorkspace(t *te
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 	spaces, err := env.SiteWithToken(t, sessionCookie(rec.Result()).Value).SiteWorkspacesList(t.Context())
 	require.NoError(t, err)
-	require.Len(t, spaces, 1)
-	assert.Equal(t, users.FirstWorkspaceName, spaces[0].Name)
+	names := lo.Map(spaces, func(w siteapi.SiteWorkspaceResource, _ int) string { return w.Name })
+	assert.Equal(t, []string{users.FirstWorkspaceName}, names)
 }
 
 func TestAnOwnerMadeByCreateOwnerSignsIn(t *testing.T) {

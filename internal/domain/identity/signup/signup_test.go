@@ -164,15 +164,19 @@ func TestEverySignUpDoesTheSameWorkWhateverTheAddress(t *testing.T) {
 	assert.NotEmpty(t, fresh.Browser)
 	assert.NotEmpty(t, unverified.Browser)
 	assert.NotEmpty(t, verified.Browser)
-	assert.True(t, r.budgetTaken(t, "grace@example.com"))
-	assert.True(t, r.budgetTaken(t, fixtures.FreshUnverifiedUserEmail))
-	assert.True(t, r.budgetTaken(t, fixtures.OwnerJohnEmail))
+	taken := r.budgetTaken(t, "grace@example.com")
+	assert.True(t, taken)
+	taken = r.budgetTaken(t, fixtures.FreshUnverifiedUserEmail)
+	assert.True(t, taken)
+	taken = r.budgetTaken(t, fixtures.OwnerJohnEmail)
+	assert.True(t, taken)
 	grace := r.user(t, "grace@example.com")
+	published := r.queue.published(t)
 	assert.Equal(t, []events.DomainEvent{
 		verificationRequested(grace.ID, "grace@example.com", fresh, true),
 		verificationRequested(fixtures.FreshUnverifiedUserID, fixtures.FreshUnverifiedUserEmail, unverified, true),
 		&events.AddressClaimed{Email: fixtures.OwnerJohnEmail, Deliver: true},
-	}, r.queue.published(t), "one event each, and the taken address's asks for no link")
+	}, published, "one event each, and the taken address's asks for no link")
 	after := r.user(t, fixtures.OwnerJohnEmail)
 	assert.Equal(t, john.PasswordHash, after.PasswordHash, "a Verified User's password is never replaced")
 	assert.Equal(t, john.Name, after.Name)
@@ -187,7 +191,8 @@ func TestASignUpOfANewAddressCreatesAnUnverifiedUserAndMailsItsLink(t *testing.T
 	assert.Equal(t, "Grace", u.Name)
 	assert.Nil(t, u.EmailVerifiedAt)
 	assert.True(t, credentials.VerifyPassword(u.PasswordHash, password))
-	assert.Equal(t, []events.DomainEvent{verificationRequested(u.ID, "grace@example.com", res, true)}, r.queue.published(t),
+	published := r.queue.published(t)
+	assert.Equal(t, []events.DomainEvent{verificationRequested(u.ID, "grace@example.com", res, true)}, published,
 		"the link is the User's and trusts the Sign-up browser of the answer")
 }
 
@@ -215,7 +220,8 @@ func TestASignUpThatLosesARaceEndsAsARepeatedSignUpOfTheWinner(t *testing.T) {
 	assert.NotEmpty(t, res.Browser)
 	winner := r.user(t, fixtures.FreshUnverifiedUserEmail)
 	assert.True(t, credentials.VerifyPassword(winner.PasswordHash, password), "the loser replaced the winner's password")
-	assert.Equal(t, []events.DomainEvent{verificationRequested(winner.ID, fixtures.FreshUnverifiedUserEmail, res, true)}, r.queue.published(t))
+	published := r.queue.published(t)
+	assert.Equal(t, []events.DomainEvent{verificationRequested(winner.ID, fixtures.FreshUnverifiedUserEmail, res, true)}, published)
 }
 
 // ADR 0031: once the address's mail budget is spent a Sign-up still does all the work, and
@@ -226,10 +232,11 @@ func TestASignUpPastTheMailBudgetPublishesAnUndeliveredEvent(t *testing.T) {
 	r.signUp(t, "Mallory", fixtures.OwnerJohnEmail, password)
 	r.signUp(t, "Mallory", fixtures.OwnerJohnEmail, password)
 
+	published := r.queue.published(t)
 	assert.Equal(t, []events.DomainEvent{
 		&events.AddressClaimed{Email: fixtures.OwnerJohnEmail, Deliver: true},
 		&events.AddressClaimed{Email: fixtures.OwnerJohnEmail, Deliver: false},
-	}, r.queue.published(t))
+	}, published)
 }
 
 func TestARefusedFormNamesEveryFieldAndCostsNothing(t *testing.T) {
@@ -242,8 +249,10 @@ func TestARefusedFormNamesEveryFieldAndCostsNothing(t *testing.T) {
 	refused := slices.Sorted(maps.Keys(fields.Messages()))
 	assert.Equal(t, []string{"email", "name", "password"}, refused)
 	assert.Equal(t, "check the name, email and password", fields.Detail(), "the form's labels, in its order")
-	assert.Empty(t, r.queue.published(t))
-	assert.False(t, r.budgetTaken(t, "not-an-address"))
+	published := r.queue.published(t)
+	assert.Empty(t, published)
+	taken := r.budgetTaken(t, "not-an-address")
+	assert.False(t, taken)
 }
 
 // ADR 0030: with verification off the User is Verified at once and welcomed, and no Sign-up
@@ -256,7 +265,8 @@ func TestWithVerificationOffASignUpMakesAVerifiedUserAndWelcomesIt(t *testing.T)
 	assert.Empty(t, res.Browser)
 	u := r.user(t, "grace@example.com")
 	assert.NotNil(t, u.EmailVerifiedAt)
-	assert.Equal(t, []events.DomainEvent{&events.UserSignedUp{UserID: u.ID, Email: "grace@example.com", Name: "Grace"}}, r.queue.published(t))
+	published := r.queue.published(t)
+	assert.Equal(t, []events.DomainEvent{&events.UserSignedUp{UserID: u.ID, Email: "grace@example.com", Name: "Grace"}}, published)
 }
 
 // ADR 0031's one exception: with no mail to tell the owner, a Taken address is the answer.
@@ -267,8 +277,10 @@ func TestWithVerificationOffATakenAddressIsTheAnswer(t *testing.T) {
 	_, err := r.module.SignUp(t.Context(), signup.SignUpInput{Name: "Mallory", Email: fixtures.OwnerJohnEmail, Password: password})
 
 	require.ErrorIs(t, err, users.ErrEmailTaken)
-	assert.Empty(t, r.queue.published(t))
-	assert.Equal(t, john.PasswordHash, r.user(t, fixtures.OwnerJohnEmail).PasswordHash)
+	published := r.queue.published(t)
+	assert.Empty(t, published)
+	stored := r.user(t, fixtures.OwnerJohnEmail)
+	assert.Equal(t, john.PasswordHash, stored.PasswordHash)
 }
 
 func TestTheSignUpBrowserIsTheOneWhoseHashTheLinkCarries(t *testing.T) {

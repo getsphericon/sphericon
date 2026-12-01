@@ -88,7 +88,8 @@ func TestOverTheTrackingGuardAnOpenStillReturnsThePixelButIsNotRecorded(t *testi
 	first := trackingToken(t, env, fixtures.OutboundMessageUnengagedFirstID)
 	second := trackingToken(t, env, fixtures.OutboundMessageUnengagedSecondID)
 
-	require.Equal(t, http.StatusOK, trackingGet(t, env, "/e/o/"+first).Code)
+	within := trackingGet(t, env, "/e/o/"+first)
+	require.Equal(t, http.StatusOK, within.Code)
 	rec := trackingGet(t, env, "/e/o/"+second)
 
 	assert.Equal(t, http.StatusOK, rec.Code)
@@ -142,7 +143,8 @@ func TestOneClickUnsubscribeIsNeverRateLimited(t *testing.T) {
 		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, path, nil)
 		rec := env.Serve(req)
 		require.Equal(t, http.StatusNoContent, rec.Code, "POST %d", i+1)
-		require.Equal(t, http.StatusSeeOther, trackingGet(t, env, path).Code, "GET %d", i+1)
+		page := trackingGet(t, env, path)
+		require.Equal(t, http.StatusSeeOther, page.Code, "GET %d", i+1)
 	}
 }
 
@@ -167,7 +169,8 @@ func TestASkippedRecordingIsCountedUnderTheTrackingPolicy(t *testing.T) {
 func TestAZeroTrackingLimitRecordsEverything(t *testing.T) {
 	env := testhelper.Setup(t, withTrackingLimit(0))
 	for _, message := range []int64{fixtures.OutboundMessageUnengagedFirstID, fixtures.OutboundMessageUnengagedSecondID} {
-		require.Equal(t, http.StatusOK, trackingGet(t, env, "/e/o/"+trackingToken(t, env, message)).Code)
+		rec := trackingGet(t, env, "/e/o/"+trackingToken(t, env, message))
+		require.Equal(t, http.StatusOK, rec.Code)
 		env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 		assert.NotNil(t, env.DB.OutboundMessage.GetX(t.Context(), message).OpenedAt)
 	}

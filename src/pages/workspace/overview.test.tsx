@@ -797,15 +797,25 @@ test('each period figure shows the previous period and the change since', async 
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
-  await expect.element(screen.getByText('Previous 30 days: 5 (+100%)')).toBeInTheDocument()
-  await expect.element(screen.getByText('Previous 30 days: 4 (+125%)')).toBeInTheDocument()
-  await expect.element(screen.getByText('Previous 30 days: 2 (+50%)')).toBeInTheDocument()
-  await expect.element(screen.getByText('Previous 30 days: 2 (-50%)')).toBeInTheDocument()
-  await expect.element(screen.getByText('Previous 30 days: 4 (+50%)')).toBeInTheDocument()
-  await expect.element(screen.getByText('Previous 30 days: 25% (+25 pp)')).toBeInTheDocument()
-  await expect.element(screen.getByText('Previous 30 days: 10% (+10 pp)')).toBeInTheDocument()
-  // Eight cards, seven of them period figures: the snapshot of the subscribed has no previous period.
-  expect(screen.getByText(/^Previous 30 days/).elements()).toHaveLength(7)
+  const previousFigures = screen.getByText(/^Previous 30 days/)
+  await expect
+    .poll(() =>
+      previousFigures
+        .elements()
+        .map((el) => el.textContent)
+        .toSorted(),
+    )
+    .toEqual(
+      [
+        'Previous 30 days: 5 (+100%)',
+        'Previous 30 days: 4 (+125%)',
+        'Previous 30 days: 2 (+50%)',
+        'Previous 30 days: 2 (-50%)',
+        'Previous 30 days: 4 (+50%)',
+        'Previous 30 days: 25% (+25 pp)',
+        'Previous 30 days: 10% (+10 pp)',
+      ].toSorted(),
+    )
 })
 
 test('a figure the previous period had nothing of shows no change', async () => {

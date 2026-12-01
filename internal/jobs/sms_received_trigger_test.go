@@ -36,7 +36,8 @@ func TestAnAutomationTriggeredByATextEnrollsItsSender(t *testing.T) {
 	})
 	onlyEnvelope(t, env, systemevent.SmsReceived)
 	triggers := triggersOn(t, env, systemevent.SmsReceived)
-	require.Len(t, triggers, 1)
+	triggered := triggerContacts(triggers)
+	require.Equal(t, []int64{int64(texter.ID)}, triggered)
 	require.NoError(t, jobs.NewEvaluateTriggerWorker(env.DB, testhelper.Module[*automations.StepExecution](env)).Work(ctx, job(triggers[0])))
 
 	run, err := env.DB.AutomationRun.Query().

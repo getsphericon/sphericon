@@ -1,0 +1,23 @@
+id: read-before-go-assertion
+language: Go
+severity: error
+message: Read the value into a named variable before asserting on it.
+files:
+  - '**/*_test.go'
+  - 'e2e/**/*.go'
+  - 'internal/testhelper/**/*.go'
+rule:
+  kind: call_expression
+  has:
+    field: arguments
+    has:
+      pattern: t
+  inside:
+    stopBy:
+      any:
+        - kind: func_literal
+        - kind: function_declaration
+    kind: call_expression
+    has:
+      field: function
+      regex: '^(assert|require)\.'

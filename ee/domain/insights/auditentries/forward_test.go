@@ -32,6 +32,7 @@ func TestForwarderDeliversAuditEntriesOnlyUnderLicense(t *testing.T) {
 	assert.Equal(t, []string{systemevent.ContactCreated}, next.names, "customer events are not gated")
 
 	next = &recorder{}
-	require.NoError(t, auditentries.Forwarder(next, testhelper.License(t, licensekey.FeatureAudit)).Dispatch(t.Context(), nil, events.WebhookDelivery{Name: events.NameAuditEntry, ID: "d3"}))
+	licensed := testhelper.License(t, licensekey.FeatureAudit)
+	require.NoError(t, auditentries.Forwarder(next, licensed).Dispatch(t.Context(), nil, events.WebhookDelivery{Name: events.NameAuditEntry, ID: "d3"}))
 	assert.Equal(t, []string{events.NameAuditEntry}, next.names)
 }

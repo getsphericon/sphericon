@@ -110,9 +110,12 @@ func TestHealthyInstancePassesEveryCheckThatCanFail(t *testing.T) {
 	for name, status := range notDKIM {
 		assert.NotEqual(t, doctor.Fail, status, name)
 	}
-	assert.Equal(t, doctor.Pass, find(t, r, "database").Status)
-	assert.Equal(t, doctor.Pass, find(t, r, "postgres version").Status)
-	assert.Equal(t, doctor.Pass, find(t, r, "app url reachable").Status)
+	database := find(t, r, "database")
+	assert.Equal(t, doctor.Pass, database.Status)
+	postgres := find(t, r, "postgres version")
+	assert.Equal(t, doctor.Pass, postgres.Status)
+	reachable := find(t, r, "app url reachable")
+	assert.Equal(t, doctor.Pass, reachable.Status)
 }
 
 func TestConfigurationThatDoesNotLoadFailsWithItsReason(t *testing.T) {
@@ -130,9 +133,12 @@ func TestUnreachableDatabaseFailsEveryCheckThatNeedsIt(t *testing.T) {
 	r := doctor.Run(t.Context(), in)
 
 	require.True(t, r.Failed())
-	assert.Contains(t, find(t, r, "database").Detail, "connection refused")
-	assert.Equal(t, doctor.Fail, find(t, r, "postgres version").Status)
-	assert.Equal(t, doctor.Fail, find(t, r, "dkim").Status)
+	database := find(t, r, "database")
+	assert.Contains(t, database.Detail, "connection refused")
+	postgres := find(t, r, "postgres version")
+	assert.Equal(t, doctor.Fail, postgres.Status)
+	dkim := find(t, r, "dkim")
+	assert.Equal(t, doctor.Fail, dkim.Status)
 }
 
 func TestSchemaNewerThanTheBinaryFailsWithTheRemedy(t *testing.T) {
@@ -158,10 +164,12 @@ func TestSMTPFailureFailsWithAFix(t *testing.T) {
 func TestMissingSMTPHostFailsOnlyWhileVerificationNeedsMail(t *testing.T) {
 	in := healthy(t)
 	in.Config.SMTPHost = ""
-	assert.Equal(t, doctor.Fail, find(t, doctor.Run(t.Context(), in), "system mail").Status)
+	required := find(t, doctor.Run(t.Context(), in), "system mail")
+	assert.Equal(t, doctor.Fail, required.Status)
 
 	in.Config.RequireEmailVerification = false
-	assert.Equal(t, doctor.Skip, find(t, doctor.Run(t.Context(), in), "system mail").Status)
+	optional := find(t, doctor.Run(t.Context(), in), "system mail")
+	assert.Equal(t, doctor.Skip, optional.Status)
 }
 
 func TestAppURLChecks(t *testing.T) {
@@ -183,8 +191,10 @@ func TestAppURLChecks(t *testing.T) {
 			})}
 			r := doctor.Run(t.Context(), in)
 
-			assert.Equal(t, tc.https, find(t, r, "app url https").Status)
-			assert.Equal(t, tc.reachable, find(t, r, "app url reachable").Status)
+			https := find(t, r, "app url https")
+			assert.Equal(t, tc.https, https.Status)
+			reachable := find(t, r, "app url reachable")
+			assert.Equal(t, tc.reachable, reachable.Status)
 		})
 	}
 }
@@ -205,12 +215,15 @@ func TestKeysAreCheckedForPresenceAndValidity(t *testing.T) {
 	in.Config.EncryptionKey = ""
 	in.Config.JWTSecret = "short"
 	r := doctor.Run(t.Context(), in)
-	assert.Equal(t, doctor.Fail, find(t, r, "encryption key").Status)
-	assert.Contains(t, find(t, r, "encryption key").Fix, "sphericon genkey")
-	assert.Equal(t, doctor.Fail, find(t, r, "jwt secret").Status)
+	encryptionKey := find(t, r, "encryption key")
+	assert.Equal(t, doctor.Fail, encryptionKey.Status)
+	assert.Contains(t, encryptionKey.Fix, "sphericon genkey")
+	jwtSecret := find(t, r, "jwt secret")
+	assert.Equal(t, doctor.Fail, jwtSecret.Status)
 
 	in.Config.EncryptionKey = "not-a-keyset"
-	assert.Contains(t, find(t, doctor.Run(t.Context(), in), "encryption key").Detail, "not a valid keyset")
+	invalidKey := find(t, doctor.Run(t.Context(), in), "encryption key")
+	assert.Contains(t, invalidKey.Detail, "not a valid keyset")
 }
 
 func TestJWTSecretMustBeLongAndGenerated(t *testing.T) {
@@ -278,7 +291,8 @@ func TestDKIMIsCheckedForEveryKeptSendingDomain(t *testing.T) {
 	assert.Contains(t, missing.Fix, "Publish the TXT record")
 
 	in.LookupTXT = func(context.Context, string) ([]string, error) { return nil, errors.New("server misbehaving") }
-	assert.Contains(t, find(t, doctor.Run(t.Context(), in), "dkim mail.acme.com").Detail, "server misbehaving")
+	unanswered := find(t, doctor.Run(t.Context(), in), "dkim mail.acme.com")
+	assert.Contains(t, unanswered.Detail, "server misbehaving")
 }
 
 func TestMailSentFromAnotherOriginWarns(t *testing.T) {
@@ -290,7 +304,8 @@ func TestMailSentFromAnotherOriginWarns(t *testing.T) {
 
 	// Pointing the Instance back at that origin clears the warning.
 	in.Config.AppURL = "https://old.initech.test"
-	assert.Equal(t, doctor.Pass, find(t, doctor.Run(t.Context(), in), "app url in sent mail").Status)
+	cleared := find(t, doctor.Run(t.Context(), in), "app url in sent mail")
+	assert.Equal(t, doctor.Pass, cleared.Status)
 }
 
 type roundTripFunc func(*http.Request) (*http.Response, error)
@@ -338,5 +353,6 @@ func TestADeletedWorkspaceIsLeftOutOfTheWorkspaceChecks(t *testing.T) {
 	for _, c := range r.Checks {
 		assert.NotEqual(t, "dkim mail.acme.com", c.Name)
 	}
-	assert.NotEqual(t, doctor.Warn, find(t, r, "app url in sent mail").Status, "mail of a deleted Workspace is not read")
+	sentMail := find(t, r, "app url in sent mail")
+	assert.NotEqual(t, doctor.Warn, sentMail.Status, "mail of a deleted Workspace is not read")
 }

@@ -33,7 +33,8 @@ func TestExternalTriggerIsReadBackAsAnEventMatcher(t *testing.T) {
 	read, err := c.AutomationsGet(ctx, externalapi.AutomationsGetParams{ID: created.ID})
 	require.NoError(t, err)
 
-	assert.JSONEq(t, `{"kind":"event","action":"order.completed","filter":`+paidOrderFilter+`,"entryPolicy":"once","cooldown":3600}`, testhelper.JSONOf(t, &read.Draft.Value.Trigger))
+	readTrigger := testhelper.JSONOf(t, &read.Draft.Value.Trigger)
+	assert.JSONEq(t, `{"kind":"event","action":"order.completed","filter":`+paidOrderFilter+`,"entryPolicy":"once","cooldown":3600}`, readTrigger)
 }
 
 // A test of the Contact in a filter, and a field the Trigger does not declare, are refused with a

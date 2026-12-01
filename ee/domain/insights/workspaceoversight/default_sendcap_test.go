@@ -3,10 +3,13 @@ package workspaceoversight_test
 import (
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
@@ -97,7 +100,11 @@ func TestASignedUpUsersFirstWorkspaceStartsWithTheDefaultSendCap(t *testing.T) {
 
 	spaces, err := h.env.SiteActor(t, "grace@example.com").SiteWorkspacesList(t.Context())
 	require.NoError(t, err)
-	require.Len(t, spaces, 1)
+	owned, err := h.env.DB.Workspace.Query().
+		Where(workspace.HasMembershipsWith(membership.HasUserWith(user.Email("grace@example.com")))).Only(t.Context())
+	require.NoError(t, err)
+	ids := lo.Map(spaces, func(w siteapi.SiteWorkspaceResource, _ int) siteapi.WorkspaceId { return w.ID })
+	require.Equal(t, []siteapi.WorkspaceId{siteapi.WorkspaceId(owned.PublicID)}, ids)
 
 	first := h.sendCapOf(t, ee, string(spaces[0].ID))
 	assert.Equal(t, staffeeapi.NewNilMaxPerDay(750), first)

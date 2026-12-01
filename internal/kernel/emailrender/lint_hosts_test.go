@@ -59,8 +59,8 @@ func TestLintWarnsOnALinkOrImageAtAReservedHost(t *testing.T) {
 			found := reservedHosts(report)
 
 			require.NoError(t, report.Error)
-			require.Len(t, found, 1)
-			assert.Equal(t, tc.element, found[0].Element)
+			elements := lo.Map(found, func(f emailrender.Finding, _ int) string { return f.Element })
+			require.Equal(t, []string{tc.element}, elements)
 			assert.Equal(t, tc.detail, found[0].Detail)
 			assert.NotEmpty(t, found[0].Message)
 		})
@@ -108,7 +108,8 @@ func TestLintWarnsOnAReservedHostWhateverItsSubdomains(t *testing.T) {
 		report := emailrender.Lint(emailrender.Message{Subject: "Hi", Body: `<a href="https://` + host + `/p">Go</a>`})
 		found := reservedHosts(report)
 
-		assert.Len(t, found, 1, host)
+		links := lo.Map(found, func(f emailrender.Finding, _ int) string { return f.Detail })
+		assert.Equal(t, []string{"https://" + host + "/p"}, links)
 	})
 }
 
@@ -132,6 +133,12 @@ func FuzzLintReadsAnyLinkAddress(f *testing.F) {
 		report := emailrender.Lint(emailrender.Message{Subject: "Hi", Body: `<a href="` + html.EscapeString(href) + `">Go</a>`})
 		found := reservedHosts(report)
 
-		assert.LessOrEqual(t, len(found), 1)
+		seen := map[emailrender.Code]bool{}
+		for _, warning := range found {
+			assert.NotContains(t, seen, warning.Code, "the same link warned twice")
+			seen[warning.Code] = true
+			assert.True(t, strings.HasPrefix(warning.Element, "<a href="))
+			assert.NotEmpty(t, warning.Detail)
+		}
 	})
 }

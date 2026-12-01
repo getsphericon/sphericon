@@ -1,14 +1,19 @@
 package jobs_test
 
 import (
+	"encoding/json"
 	"testing"
 	"time"
 
 	"github.com/riverqueue/river"
+	"github.com/riverqueue/river/rivertype"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -28,6 +33,26 @@ func (e *riverEnv) recipientJobTimes(t *testing.T) []time.Time {
 		times = append(times, j.ScheduledAt)
 	}
 	return times
+}
+
+// recipientJobRecipients returns the recipient of every queued recipient job, in scheduled order.
+func (e *riverEnv) recipientJobRecipients(t *testing.T) []int64 {
+	t.Helper()
+	res, err := e.queue.JobList(e.workCtx(),
+		river.NewJobListParams().Kinds(jobkind.SendRecipient.Kind).
+			OrderBy(river.JobListOrderByScheduledAt, river.SortOrderAsc).First(1000))
+	require.NoError(t, err)
+	return lo.Map(res.Jobs, func(j *rivertype.JobRow, _ int) int64 {
+		var args jobs.SendRecipientArgs
+		require.NoError(t, json.Unmarshal(j.EncodedArgs, &args))
+		return args.RecipientID
+	})
+}
+
+// broadcastRecipients are the recipient rows of the Broadcast.
+func (e *riverEnv) broadcastRecipients(t *testing.T, id int64) []*ent.BroadcastRecipient {
+	t.Helper()
+	return e.DB.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(id)).AllX(t.Context())
 }
 
 func (e *riverEnv) planBroadcast(t *testing.T, id int64, now func() time.Time) {
@@ -59,8 +84,12 @@ func TestRiverAdapterSchedulesRecipientJobsAtTheModulesTimes(t *testing.T) {
 
 	e.planBroadcast(t, fixtures.BroadcastDraftID, time.Now)
 
+	recipients := e.broadcastRecipients(t, fixtures.BroadcastDraftID)
+	planned := e.recipientJobRecipients(t)
+	require.ElementsMatch(t, lo.Map(recipients, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ID }), planned, "one job per recipient")
+	require.Subset(t, lo.Map(recipients, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ContactID }),
+		[]int64{fixtures.ContactAliceID, fixtures.ContactCarolID, fixtures.ContactLiamID}, "three recipients at least, so two gaps")
 	times := e.recipientJobTimes(t)
-	require.Greater(t, len(times), 2)
 	for i := 1; i < len(times); i++ {
 		assert.InDelta(t, 500*time.Millisecond, times[i].Sub(times[i-1]), float64(5*time.Millisecond), "one over the rate")
 	}
@@ -72,9 +101,13 @@ func TestARetriedPlanLeavesOneJobPerRecipient(t *testing.T) {
 	e := newRiverEnv(t)
 
 	e.planBroadcast(t, fixtures.BroadcastDraftID, time.Now)
-	first := len(e.recipientJobTimes(t))
+	first := e.recipientJobRecipients(t)
 	e.planBroadcast(t, fixtures.BroadcastDraftID, time.Now)
 
-	require.Positive(t, first)
-	assert.Len(t, e.recipientJobTimes(t), first)
+	recipients := e.broadcastRecipients(t, fixtures.BroadcastDraftID)
+	recipientIDs := lo.Map(recipients, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ID })
+	require.NotEmpty(t, recipientIDs)
+	require.ElementsMatch(t, recipientIDs, first, "the first plan queues one job per recipient")
+	retried := e.recipientJobRecipients(t)
+	assert.ElementsMatch(t, recipientIDs, retried)
 }

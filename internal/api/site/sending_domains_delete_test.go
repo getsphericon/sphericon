@@ -42,16 +42,20 @@ func TestSiteSendingDomainsDelete(t *testing.T) {
 	ctx := t.Context()
 	id := int64(fixtures.SendingDomainUnverifiedID)
 
-	assert.NotContains(t, listSendingDomains(t, c), int64(fixtures.SendingDomainArchivedID), "a deleted fixture row is hidden")
+	listed := listSendingDomains(t, c)
+	assert.NotContains(t, listed, int64(fixtures.SendingDomainArchivedID), "a deleted fixture row is hidden")
 
-	require.NoError(t, deleteSendingDomain(t, c, id))
+	deleteErr := deleteSendingDomain(t, c, id)
+	require.NoError(t, deleteErr)
 
-	assert.NotContains(t, listSendingDomains(t, c), id)
+	afterDelete := listSendingDomains(t, c)
+	assert.NotContains(t, afterDelete, id)
 	opened, err := c.SiteSendingDomainsGet(ctx, siteapi.SiteSendingDomainsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(id)})
 	require.NoError(t, err)
 	assert.False(t, opened.DiscardedAt.IsNull())
 
-	assert.NoError(t, deleteSendingDomain(t, c, id), "deleting it again changes nothing")
+	againErr := deleteSendingDomain(t, c, id)
+	assert.NoError(t, againErr, "deleting it again changes nothing")
 }
 
 // A domain the Workspace deleted can be added again: a deleted row does not hold its name.
@@ -59,7 +63,8 @@ func TestSiteSendingDomainsDeletedNameIsReusable(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	require.NoError(t, deleteSendingDomain(t, c, fixtures.SendingDomainUnverifiedID))
+	deleteErr := deleteSendingDomain(t, c, fixtures.SendingDomainUnverifiedID)
+	require.NoError(t, deleteErr)
 
 	_, err := c.SiteSendingDomainsCreate(ctx, &siteapi.CreateSendingDomainInput{Domain: fixtures.SendingDomainUnverifiedDomain},
 		siteapi.SiteSendingDomainsCreateParams{WorkspaceId: fixtures.AcmePublicID})
@@ -89,5 +94,6 @@ func TestSiteSendingDomainsDeleteRefusedWhileLiveWorkSendsFromIt(t *testing.T) {
 
 	refused := testhelper.SiteRefusal(t, deleteSendingDomain(t, c, fixtures.SendingDomainLaunchID), http.StatusConflict)
 	assert.Equal(t, map[siteapi.UsedByKind][]string{siteapi.UsedByKindBroadcast: {fixtures.BroadcastScheduledFromLaunchDomainName}}, usedBy(refused))
-	assert.Contains(t, listSendingDomains(t, c), int64(fixtures.SendingDomainLaunchID))
+	listed := listSendingDomains(t, c)
+	assert.Contains(t, listed, int64(fixtures.SendingDomainLaunchID))
 }

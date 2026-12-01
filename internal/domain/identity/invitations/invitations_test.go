@@ -88,7 +88,7 @@ func TestInviteOwnsTokenHashAndExpiry(t *testing.T) {
 
 		assert.Regexp(t, `^[A-Za-z0-9_-]+$`, token, "it travels in a link as it is")
 		assert.Equal(t, credentials.HashSecret(token), inv.TokenHash)
-		assert.Len(t, inv.TokenHash, 64, "sha-256 hex")
+		assert.Regexp(t, `^[0-9a-f]{64}$`, inv.TokenHash, "sha-256 hex")
 		assert.NotContains(t, inv.TokenHash, token)
 		assert.WithinDuration(t, before.Add(invitations.InviteTokenTTL), inv.ExpiresAt, 5*time.Second)
 		assert.Equal(t, 7*24*time.Hour, invitations.InviteTokenTTL)

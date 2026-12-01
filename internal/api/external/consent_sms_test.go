@@ -1,7 +1,9 @@
 package external_test
 
 import (
+	"fmt"
 	"net/http"
+	"strconv"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -53,13 +55,12 @@ func TestAnAPIAssertedSMSConfirmationRecordsItsEvidenceAndMakesTheNumberEligible
 	assert.Equal(t, "Acme", created.Brand.Value)
 	after := smsDecision(t, env, fixtures.ContactTexterPhone)
 	assert.True(t, after.Eligible)
-	evidence := env.QueuedCount(t, systemevent.SmsConfirmed, map[string]any{
+	env.QueuedOne(t, systemevent.SmsConfirmed, map[string]any{
 		"phone": fixtures.ContactTexterPhone, "contactId": fixtures.ContactTexterID, "provenance": "imported",
 		"wording": "Yes, text me offers from Acme. Reply STOP to opt out.", "source": "checkout form", "brand": "Acme",
 	})
-	assert.Equal(t, 1, evidence)
-	marketingConfirmed := env.QueuedCount(t, systemevent.MarketingConfirmed, nil)
-	assert.Equal(t, 0, marketingConfirmed, "marketing.confirmed is email's")
+	marketingConfirmed := env.QueuedMatching(t, systemevent.MarketingConfirmed, nil)
+	assert.Empty(t, marketingConfirmed, "marketing.confirmed is email's")
 }
 
 // A weaker provenance never replaces a stronger one: an import over a START keeps the START and
@@ -73,8 +74,8 @@ func TestAnImportedSMSConfirmationLeavesAStrongerOneStanding(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.ConfirmationProvenanceKeyword, standing.Provenance)
 	assert.True(t, standing.Wording.Null, "the START carries no wording")
-	smsConfirmed := env.QueuedCount(t, systemevent.SmsConfirmed, nil)
-	assert.Equal(t, 0, smsConfirmed)
+	smsConfirmed := env.QueuedMatching(t, systemevent.SmsConfirmed, nil)
+	assert.Empty(t, smsConfirmed)
 }
 
 // A stronger provenance replaces a weaker one with its own evidence.
@@ -87,8 +88,8 @@ func TestAnImportedSMSConfirmationReplacesAGrandfatheredOne(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.ConfirmationProvenanceImported, standing.Provenance)
 	assert.Equal(t, "checkout form", standing.Source.Value)
-	smsConfirmed := env.QueuedCount(t, systemevent.SmsConfirmed, map[string]any{"phone": fixtures.ConfirmationSmsGrandfatheredDestination})
-	assert.Equal(t, 1, smsConfirmed)
+	smsConfirmed := env.QueuedOne(t, systemevent.SmsConfirmed, map[string]any{"phone": fixtures.ConfirmationSmsGrandfatheredDestination})
+	assert.Equal(t, "imported", smsConfirmed.Data["provenance"])
 }
 
 func TestAnSMSConfirmationIsRefusedOnTelegramWithoutACountryCodeOrWithoutEvidence(t *testing.T) {
@@ -130,10 +131,10 @@ func TestAnOffChannelSMSOptOutBlocksTheNumber(t *testing.T) {
 	assert.Equal(t, eligibility.SourceEverything, created.SendingSource)
 	decision := smsDecision(t, env, fixtures.ContactTexterPhone)
 	assert.Equal(t, skipreason.UnsubscribedEverything, decision.Reason)
-	unsubscribed := env.QueuedCount(t, systemevent.SmsUnsubscribed, map[string]any{
-		"contactId": fixtures.ContactTexterID, "phone": fixtures.ContactTexterPhone, "via": events.UnsubscribedByManual,
+	unsubscribed := env.QueuedOne(t, systemevent.SmsUnsubscribed, map[string]any{
+		"phone": fixtures.ContactTexterPhone, "via": events.UnsubscribedByManual,
 	})
-	assert.Equal(t, 1, unsubscribed, "the Contact whose phone it is records the opt-out")
+	assert.Equal(t, strconv.Itoa(fixtures.ContactTexterID), fmt.Sprint(unsubscribed.Data["contactId"]), "the Contact whose phone it is records the opt-out")
 }
 
 // An opt-out of everything on sms drops the number's Confirmation, however strong: stale consent
@@ -192,8 +193,8 @@ func TestABatchUpsertRecordsSMSConsentFromItsItems(t *testing.T) {
 	assert.True(t, withConsent.Eligible)
 	withoutConsent := smsDecision(t, env, "+14155550831")
 	assert.Equal(t, skipreason.Unconfirmed, withoutConsent.Reason)
-	smsConfirmed := env.QueuedCount(t, systemevent.SmsConfirmed, map[string]any{"phone": "+14155550830", "source": "store signup sheet"})
-	assert.Equal(t, 1, smsConfirmed)
-	marketingConfirmed := env.QueuedCount(t, systemevent.MarketingConfirmed, nil)
-	assert.Equal(t, 0, marketingConfirmed, "marketing.confirmed is email's")
+	smsConfirmed := env.QueuedOne(t, systemevent.SmsConfirmed, map[string]any{"phone": "+14155550830"})
+	assert.Equal(t, "store signup sheet", smsConfirmed.Data["source"])
+	marketingConfirmed := env.QueuedMatching(t, systemevent.MarketingConfirmed, nil)
+	assert.Empty(t, marketingConfirmed, "marketing.confirmed is email's")
 }

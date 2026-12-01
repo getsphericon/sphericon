@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -47,9 +48,9 @@ func TestAnImportedOptOutIsRecordedViaImportedAtItsTime(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.Equal(t, eligibility.SourceEverything, optOut.SendingSource)
-	require.Len(t, unsubscribed, 1)
+	unsubscribedContacts := lo.Map(unsubscribed, func(e *events.EmailEngagement, _ int) int64 { return e.ContactID })
+	require.Equal(t, []int64{fixtures.ContactAliceID}, unsubscribedContacts)
 	assert.Equal(t, events.UnsubscribedByImported, unsubscribed[0].Via)
-	assert.Equal(t, int64(fixtures.ContactAliceID), unsubscribed[0].ContactID)
 	assert.True(t, left.Equal(unsubscribed[0].ObservedAt), "the time the import states")
 	require.NotNil(t, sms.OptOut)
 	assert.Equal(t, unsubscribe.ViaImported, sms.OptOut.Via)
@@ -121,6 +122,6 @@ func TestAnEmailOptOutOlderThanTheReturnChangesNothing(t *testing.T) {
 	history := env.DB.Event.Query().Where(
 		event.ContactID(fixtures.ContactAliceID), event.Action(systemevent.ContactConsentSuperseded),
 	).AllX(ctx)
-	require.Len(t, history, 1)
-	assert.Equal(t, map[string]any{"channel": "email", "observation": "stop", "via": events.UnsubscribedByImported}, history[0].Properties)
+	observations := lo.Map(history, eventProperties)
+	assert.Equal(t, []map[string]any{{"channel": "email", "observation": "stop", "via": events.UnsubscribedByImported}}, observations)
 }

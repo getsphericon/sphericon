@@ -71,10 +71,11 @@ test('no screen has a Skip button', async () => {
   const { screen } = await renderSurvey()
 
   await expect.element(screen.getByText('What do you do?')).toBeInTheDocument()
-  expect(screen.getByRole('button', { name: /skip/i }).elements()).toHaveLength(0)
+  const skipButton = screen.getByRole('button', { name: /skip/i }).elements()
+  expect(skipButton).toEqual([])
   await answerRequired(screen)
   await expect.element(screen.getByText('Where did you hear about us?')).toBeVisible()
-  expect(screen.getByRole('button', { name: /skip/i }).elements()).toHaveLength(0)
+  await expect.element(screen.getByRole('button', { name: /skip/i })).not.toBeInTheDocument()
 })
 
 test('the last question is optional and nothing is sent before it', async () => {
@@ -130,5 +131,6 @@ test('a 409 means the survey is not due: the page is left without an error', asy
   await screen.getByRole('button', { name: 'Finish' }).click()
 
   await expect.poll(() => router.state.location.pathname).toBe(indexRoute.to)
-  expect(screen.getByText('the sign-up survey is not due').elements()).toHaveLength(0)
+  const theSignUpSurveyIsMessage = screen.getByText('the sign-up survey is not due').elements()
+  expect(theSignUpSurveyIsMessage).toEqual([])
 })

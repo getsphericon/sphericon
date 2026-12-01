@@ -27,8 +27,8 @@ func TestMCPEnrollmentsShowTheWaitOfTheirSend(t *testing.T) {
 		"automationId": testhelper.ID(fixtures.AutomationOrderSeriesID), "enrollmentId": testhelper.ID(fixtures.AutomationRunOrderSeriesAID),
 	})
 
-	require.False(t, res.IsError, text(t, res))
-	enrollment := decode(t, text(t, res))
+	require.False(t, res.IsError, res.Text)
+	enrollment := decode(t, res.Text)
 	deferredSince, err := time.Parse(time.RFC3339, enrollment["deferredSince"].(string))
 	require.NoError(t, err)
 	resumeAt, err := time.Parse(time.RFC3339, enrollment["resumeAt"].(string))

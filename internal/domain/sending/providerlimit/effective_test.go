@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -143,7 +144,9 @@ func TestStatusesPairUsageWithTheEffectiveLimits(t *testing.T) {
 	got, err := reads.Statuses(ctx, s, rows)
 	require.NoError(t, err)
 
-	require.Len(t, got, len(rows))
+	rowIDs := lo.Map(rows, func(row *ent.Integration, _ int) int64 { return row.ID })
+	statusIDs := lo.Keys(got)
+	require.ElementsMatch(t, rowIDs, statusIDs, "a status for each Integration")
 	for _, row := range rows {
 		eff := providerlimit.EffectiveOf(row)
 		assert.Equal(t, providerlimit.Status{PerSecond: eff.PerSecond, PerDay: eff.PerDay, Sent24h: usage[row.ID], Warnings: eff.Warnings()}, got[row.ID])

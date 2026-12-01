@@ -16,6 +16,11 @@ import (
 
 const vipCondition = `{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"vip","operator":"has"}]}`
 
+// ruleActionTypes are the Types of a version's Actions, in their order.
+func ruleActionTypes(actions []siteapi.RuleAction) []siteapi.RuleActionType {
+	return lo.Map(actions, func(a siteapi.RuleAction, _ int) siteapi.RuleActionType { return a.Type })
+}
+
 func tagAction(kind siteapi.RuleActionType, name string) siteapi.RuleActionInput {
 	return siteapi.RuleActionInput{Type: kind, Tag: siteapi.NewOptString(name)}
 }
@@ -40,11 +45,11 @@ func TestSiteRulesCRUDPublishAndDeactivate(t *testing.T) {
 	require.True(t, drafted)
 	assert.EqualValues(t, 1, draft.Number)
 	assert.Equal(t, []string{systemevent.EmailClicked, "link_followed"}, draft.TriggerEvents, "a repeated Trigger event is kept once")
-	require.Len(t, draft.Actions, 2)
-	assert.Equal(t, siteapi.RuleActionTypeApplyTag, draft.Actions[0].Type)
+	draftActions := ruleActionTypes(draft.Actions)
+	require.Equal(t, []siteapi.RuleActionType{siteapi.RuleActionTypeApplyTag, siteapi.RuleActionTypeRemoveTag}, draftActions)
 	assert.Equal(t, "clicker", draft.Actions[0].Tag.Or(""))
-	assert.Equal(t, siteapi.RuleActionTypeRemoveTag, draft.Actions[1].Type)
-	assert.Len(t, draft.Condition.Entries, 1)
+	condition := testhelper.JSONOf(t, &draft.Condition)
+	assert.JSONEq(t, vipCondition, condition)
 	_, activated := res.ActivatedAt.Get()
 	assert.False(t, activated)
 
@@ -70,7 +75,9 @@ func TestSiteRulesCRUDPublishAndDeactivate(t *testing.T) {
 	require.True(t, drafted, "an edit of a live Rule is a draft")
 	assert.EqualValues(t, 2, edited.Number)
 	assert.Equal(t, []string{systemevent.EmailClicked}, edited.TriggerEvents)
-	assert.Len(t, edited.Actions, 2, "an update that leaves the actions out keeps them")
+	editedActions := ruleActionTypes(edited.Actions)
+	assert.Equal(t, []siteapi.RuleActionType{siteapi.RuleActionTypeApplyTag, siteapi.RuleActionTypeRemoveTag}, editedActions,
+		"an update that leaves the actions out keeps them")
 	stillLive, _ := updRes.Live.Get()
 	assert.Equal(t, []string{systemevent.EmailClicked, "link_followed"}, stillLive.TriggerEvents, "the live version is untouched")
 	assert.Equal(t, siteapi.RuleStatusActive, updRes.Status)
@@ -211,15 +218,15 @@ func TestSiteRuleFiringsShowWhatEachActionDid(t *testing.T) {
 
 	require.NoError(t, err)
 	listed := out
-	require.Len(t, listed.Items, 2)
-	pending, done := listed.Items[0], listed.Items[1] // newest first
-	assert.EqualValues(t, fixtures.RuleFiringPendingID, pending.ID)
+	firingIDs := lo.Map(listed.Items, func(f siteapi.RuleFiringResource, _ int) siteapi.EntityId { return f.ID })
+	require.Equal(t, []siteapi.EntityId{fixtures.RuleFiringPendingID, fixtures.RuleFiringDoneID}, firingIDs, "newest first")
+	pending, done := listed.Items[0], listed.Items[1]
 	assert.Empty(t, pending.Results)
 	_, finished := pending.CompletedAt.Get()
 	assert.False(t, finished)
-	assert.EqualValues(t, fixtures.RuleFiringDoneID, done.ID)
 	assert.EqualValues(t, fixtures.ContactAliceID, done.ContactId)
 	assert.Equal(t, "rule_click", done.Action)
-	require.Len(t, done.Results, 1)
+	resultTypes := lo.Map(done.Results, func(r siteapi.RuleActionResult, _ int) siteapi.RuleActionType { return r.Type })
+	require.Equal(t, []siteapi.RuleActionType{siteapi.RuleActionTypeApplyTag}, resultTypes)
 	assert.Equal(t, siteapi.RuleActionStatusSucceeded, done.Results[0].Status)
 }

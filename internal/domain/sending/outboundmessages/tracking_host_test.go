@@ -139,5 +139,6 @@ func TestTrackingHostLookupErrorIsRetriedNotFailed(t *testing.T) {
 	retried, err := send("th:lookup")
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Sent, retried.Outcome)
-	assert.Len(t, env.CustomerMail.Messages(), 2)
+	sent := env.CustomerMail.Messages()
+	assert.Equal(t, []int64{first.MessageID, retried.MessageID}, outboundIDs(sent))
 }

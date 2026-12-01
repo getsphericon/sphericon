@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -49,8 +50,8 @@ func TestSiteHTTPStepIsMaskedOnReadKeptOnEditAndAbsentFromTheAuditLog(t *testing
 	require.NoError(t, err)
 	assert.NotContains(t, string(raw), `"url"`, "the url is never returned")
 	assert.NotContains(t, string(raw), `"secret"`)
-	require.Len(t, step.Headers, 1)
-	assert.Equal(t, "Authorization", step.Headers[0].Name)
+	headerNames := lo.Map(step.Headers, func(h siteapi.AutomationHttpHeader, _ int) string { return h.Name })
+	require.Equal(t, []string{"Authorization"}, headerNames)
 	assert.False(t, step.Headers[0].Value.Set, "header values are never returned")
 
 	// Editing the body and resending the step id and the header names keeps the stored secrets.

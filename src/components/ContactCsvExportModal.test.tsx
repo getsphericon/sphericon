@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { expect, test, vi } from 'vitest'
 
 import { handleSiteContactCsvExportsCreate } from '../generated/site/msw.gen.ts'
@@ -9,18 +10,26 @@ import { worker } from '../test/worker.ts'
 import { ContactCsvExportModal } from './ContactCsvExportModal.tsx'
 
 // Without a Segment the export is of every Contact; Cancel closes it.
-test('describes the export of every contact, and Cancel closes it', async () => {
-  const closed = vi.fn<() => void>()
-  const screen = await renderWithProviders(
-    <ContactCsvExportModal workspaceId="TestWs01" opened onClose={closed} />,
+function ExportDialog() {
+  const [opened, setOpened] = useState(true)
+  return (
+    <ContactCsvExportModal
+      workspaceId="TestWs01"
+      opened={opened}
+      onClose={() => setOpened(false)}
+    />
   )
+}
+
+test('describes the export of every contact, and Cancel closes it', async () => {
+  const screen = await renderWithProviders(<ExportDialog />)
 
   await expect
     .element(screen.getByText('Every contact of the workspace, one row each', { exact: false }))
     .toBeVisible()
   await screen.getByRole('button', { name: 'Cancel' }).click()
 
-  await expect.poll(() => closed).toHaveBeenCalledOnce()
+  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
 })
 
 // The export of a Segment's Contacts names the Segment and the columns chosen; one the Member may

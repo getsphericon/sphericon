@@ -24,5 +24,6 @@ func TestSiteDateTriggerRoundTrips(t *testing.T) {
 		siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmePublicID})
 	require.NoError(t, err)
 
-	assert.JSONEq(t, trigger, testhelper.JSONOf(t, &created.Draft.Value.Trigger))
+	stored := testhelper.JSONOf(t, &created.Draft.Value.Trigger)
+	assert.JSONEq(t, trigger, stored)
 }

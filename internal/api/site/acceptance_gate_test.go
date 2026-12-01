@@ -90,8 +90,8 @@ func TestTheProfileListsThePendingAcceptancesAtTheirCurrentVersion(t *testing.T)
 	me, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteUserGetMe(t.Context())
 	require.NoError(t, err)
 
-	require.Len(t, me.AcceptancesPending, 1)
-	assert.Equal(t, siteapi.SignupItemKey(fixtures.ServiceTermsKey), me.AcceptancesPending[0].Key)
+	pendingKeys := lo.Map(me.AcceptancesPending, func(item siteapi.SiteSignupItem, _ int) siteapi.SignupItemKey { return item.Key })
+	require.Equal(t, []siteapi.SignupItemKey{siteapi.SignupItemKey(fixtures.ServiceTermsKey)}, pendingKeys)
 	assert.Equal(t, siteapi.LegalDocumentLabel(fixtures.ServiceTermsCurrentLabel), me.AcceptancesPending[0].Version)
 	assert.Equal(t, "Terms of service", me.AcceptancesPending[0].Title)
 }

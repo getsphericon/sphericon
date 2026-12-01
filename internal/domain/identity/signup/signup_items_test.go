@@ -76,12 +76,15 @@ func TestASignUpWithoutARequiredAcceptanceIsRefusedNamingItAndCostsNothing(t *te
 
 	_, err := r.signUpAnswering(t, "grace@example.com", newsTicked)
 
-	assert.Equal(t, []string{"signupItems." + fixtures.ServiceTermsKey}, refusedFields(t, err))
+	fields := refusedFields(t, err)
+	assert.Equal(t, []string{"signupItems." + fixtures.ServiceTermsKey}, fields)
 	exists, err := r.db.User.Query().Where(user.Email("grace@example.com")).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, exists)
-	assert.Empty(t, r.queue.published(t))
-	assert.False(t, r.budgetTaken(t, "grace@example.com"))
+	published := r.queue.published(t)
+	assert.Empty(t, published)
+	taken := r.budgetTaken(t, "grace@example.com")
+	assert.False(t, taken)
 }
 
 func TestTheItemsAreRefusedTogetherWithTheOtherFields(t *testing.T) {
@@ -90,7 +93,8 @@ func TestTheItemsAreRefusedTogetherWithTheOtherFields(t *testing.T) {
 
 	_, err := r.module.SignUp(t.Context(), signup.SignUpInput{Name: " ", Email: "grace@example.com", Password: password})
 
-	assert.Equal(t, []string{"name", "signupItems." + fixtures.ServiceTermsKey}, refusedFields(t, err))
+	fields := refusedFields(t, err)
+	assert.Equal(t, []string{"name", "signupItems." + fixtures.ServiceTermsKey}, fields)
 }
 
 func TestASignUpRecordsEveryAnswerAndEveryNoticeShownOnTheNewUser(t *testing.T) {
@@ -100,7 +104,8 @@ func TestASignUpRecordsEveryAnswerAndEveryNoticeShownOnTheNewUser(t *testing.T) 
 	_, err := r.signUpAnswering(t, "grace@example.com", termsAccepted, newsUnticked)
 
 	require.NoError(t, err)
-	assert.Equal(t, []string{termsAcceptedRecord, newsDeclinedRecord, noticeShownRecord}, r.decided(t, "grace@example.com"))
+	decided := r.decided(t, "grace@example.com")
+	assert.Equal(t, []string{termsAcceptedRecord, newsDeclinedRecord, noticeShownRecord}, decided)
 }
 
 // ADR 0100: a deleted item leaves the form, but the answers Users gave to it stay.
@@ -113,7 +118,8 @@ func TestTheAnswersToADeletedItemStay(t *testing.T) {
 	err = testhelper.SignupItems(r.db, r.env.Bus).Delete(t.Context(), fixtures.StaffEnrolledID, fixtures.OperatorNewsID)
 
 	require.NoError(t, err)
-	assert.Equal(t, []string{termsAcceptedRecord, newsDeclinedRecord, noticeShownRecord}, r.decided(t, "grace@example.com"))
+	decided := r.decided(t, "grace@example.com")
+	assert.Equal(t, []string{termsAcceptedRecord, newsDeclinedRecord, noticeShownRecord}, decided)
 }
 
 func TestAnOptionalConsentLeftOutOfTheAnswersIsNotRecorded(t *testing.T) {
@@ -123,7 +129,8 @@ func TestAnOptionalConsentLeftOutOfTheAnswersIsNotRecorded(t *testing.T) {
 	_, err := r.signUpAnswering(t, "grace@example.com", termsAccepted)
 
 	require.NoError(t, err)
-	assert.Equal(t, []string{termsAcceptedRecord, noticeShownRecord}, r.decided(t, "grace@example.com"))
+	decided := r.decided(t, "grace@example.com")
+	assert.Equal(t, []string{termsAcceptedRecord, noticeShownRecord}, decided)
 }
 
 func TestAnUnknownItemOrAStaleVersionInTheAnswersIsRefused(t *testing.T) {
@@ -137,7 +144,8 @@ func TestAnUnknownItemOrAStaleVersionInTheAnswersIsRefused(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			_, err := r.signUpAnswering(t, "grace@example.com", wrong)
 
-			assert.Equal(t, []string{"signupItems"}, refusedFields(t, err))
+			fields := refusedFields(t, err)
+			assert.Equal(t, []string{"signupItems"}, fields)
 		})
 	}
 }
@@ -149,7 +157,8 @@ func TestWithNoItemsInEffectASignUpAsksAndRecordsNothing(t *testing.T) {
 	_, err := r.signUpAnswering(t, "grace@example.com")
 
 	require.NoError(t, err)
-	assert.Empty(t, r.decided(t, "grace@example.com"))
+	decided := r.decided(t, "grace@example.com")
+	assert.Empty(t, decided)
 }
 
 // The answers of a Sign-up of a Verified address are never written onto its User: whoever sent
@@ -161,7 +170,8 @@ func TestASignUpOfAVerifiedAddressRecordsNothingOnItsUser(t *testing.T) {
 	_, err := r.signUpAnswering(t, fixtures.OwnerJohnEmail, termsAccepted, newsUnticked)
 
 	require.NoError(t, err)
-	assert.Empty(t, r.decided(t, fixtures.OwnerJohnEmail))
+	decided := r.decided(t, fixtures.OwnerJohnEmail)
+	assert.Empty(t, decided)
 }
 
 // A repeated Sign-up of an Unverified address adds its answers, which become the current ones.
@@ -186,5 +196,6 @@ func TestWithVerificationOffTheAnswersAreRecordedOnTheVerifiedUser(t *testing.T)
 	_, err := r.signUpAnswering(t, "grace@example.com", termsAccepted, newsTicked)
 
 	require.NoError(t, err)
-	assert.Equal(t, []string{termsAcceptedRecord, newsAcceptedRecord, noticeShownRecord}, r.decided(t, "grace@example.com"))
+	decided := r.decided(t, "grace@example.com")
+	assert.Equal(t, []string{termsAcceptedRecord, newsAcceptedRecord, noticeShownRecord}, decided)
 }

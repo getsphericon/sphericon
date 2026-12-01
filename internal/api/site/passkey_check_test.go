@@ -82,7 +82,8 @@ func TestAFreshPasskeyCheckLetsAUserWithNoPasswordAddAPasskey(t *testing.T) {
 	rec := passkeyCall(t, env, http.MethodPost, passkeyFinishPath, session, ceremony, finishBody(t, "", "Peg's phone", credential))
 
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
-	assert.Equal(t, []string{fixtures.PasskeyPegKeyName, "Peg's phone"}, names(listPasskeys(t, env, session).Items))
+	listed := listPasskeys(t, env, session)
+	assert.Equal(t, []string{fixtures.PasskeyPegKeyName, "Peg's phone"}, names(listed.Items))
 }
 
 func TestAFreshPasskeyCheckLetsAUserWithNoPasswordRegenerateRecoveryCodes(t *testing.T) {
@@ -97,11 +98,13 @@ func TestAFreshPasskeyCheckLetsAUserWithNoPasswordRegenerateRecoveryCodes(t *tes
 func TestThePasskeyCheckIsReflectedInTheList(t *testing.T) {
 	env := testhelper.Setup(t)
 	session := pegSession(t, env)
-	assert.False(t, listPasskeys(t, env, session).IdentityProofFresh)
+	stale := listPasskeys(t, env, session)
+	assert.False(t, stale.IdentityProofFresh)
 
 	fresh := checkWithPegPasskey(t, env, session)
 
-	assert.True(t, listPasskeys(t, env, fresh).IdentityProofFresh)
+	proven := listPasskeys(t, env, fresh)
+	assert.True(t, proven.IdentityProofFresh)
 }
 
 func TestAnExpiredPasskeyCheckIsRefusedAndAsksForANewOne(t *testing.T) {
@@ -114,7 +117,8 @@ func TestAnExpiredPasskeyCheckIsRefusedAndAsksForANewOne(t *testing.T) {
 
 	assert.Equal(t, http.StatusForbidden, rec.Code)
 	assert.Contains(t, rec.Body.String(), "Passkey")
-	assert.False(t, listPasskeys(t, env, session).IdentityProofFresh)
+	after := listPasskeys(t, env, session)
+	assert.False(t, after.IdentityProofFresh)
 }
 
 func TestAnotherUsersPasskeyIsNoCheckOfTheSessionUser(t *testing.T) {
@@ -130,7 +134,8 @@ func TestAnotherUsersPasskeyIsNoCheckOfTheSessionUser(t *testing.T) {
 	rec := finishCheck(t, env, session, ceremony, env.FixturePasskey(t).Assert(options))
 
 	assert.Equal(t, http.StatusForbidden, rec.Code)
-	assert.Empty(t, reissued(t, rec))
+	token := reissued(t, rec)
+	assert.Empty(t, token)
 }
 
 func TestAPasskeyCheckCannotBeReplayed(t *testing.T) {
@@ -138,7 +143,8 @@ func TestAPasskeyCheckCannotBeReplayed(t *testing.T) {
 	session := pegSession(t, env)
 	options, ceremony := beginCheck(t, env, session)
 	assertion := env.FixturePegPasskey(t).Assert(options)
-	require.Equal(t, http.StatusNoContent, finishCheck(t, env, session, ceremony, assertion).Code)
+	finished := finishCheck(t, env, session, ceremony, assertion)
+	require.Equal(t, http.StatusNoContent, finished.Code)
 
 	replay := finishCheck(t, env, session, ceremony, assertion)
 

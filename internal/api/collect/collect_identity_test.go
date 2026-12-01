@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/go-faster/jx"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -37,7 +38,8 @@ func TestCollectedEventPropertiesKeepTheirJSONValues(t *testing.T) {
 	require.NoError(t, err)
 
 	collected := testhelper.Queued[*events.CollectedEvent](t, env, events.NameCollected)
-	require.Len(t, collected, 1)
+	actions := lo.Map(collected, func(e *events.CollectedEvent, _ int) string { return e.Action })
+	require.Equal(t, []string{"viewed"}, actions)
 	got := collected[0]
 	assert.Equal(t, map[string]any{
 		"s": "x", "n": float64(2), "b": true, "o": map[string]any{"k": "v"}, "l": []any{float64(1)}, "z": nil,
@@ -82,9 +84,9 @@ func TestCollectIdentifyIsScopedToTheKeysWorkspace(t *testing.T) {
 	globexAlice, err := env.DB.Contact.Query().Where(contact.WorkspaceID(fixtures.GlobexID), contact.Email(fixtures.ContactAliceEmail)).Only(ctx)
 	require.NoError(t, err)
 	assert.NotEqual(t, int64(fixtures.ContactAliceID), globexAlice.ID, "Acme's Alice is untouched")
-	n, err := env.DB.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID("shared-device")).Count(ctx)
+	acmeDevices, err := env.DB.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID("shared-device")).IDs(ctx)
 	require.NoError(t, err)
-	assert.Zero(t, n)
+	assert.Empty(t, acmeDevices)
 }
 
 func TestCollectIdentifyWithoutAnAliasKeyIsRefused(t *testing.T) {
@@ -94,9 +96,9 @@ func TestCollectIdentifyWithoutAnAliasKeyIsRefused(t *testing.T) {
 	_, err := env.CollectAcme(t).CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{VisitorId: "dev-anon-only"})
 	require.Error(t, err, "nothing to identify the visitor by")
 
-	n, err := env.DB.Visitor.Query().Where(visitor.VisitorID("dev-anon-only")).Count(ctx)
+	devices, err := env.DB.Visitor.Query().Where(visitor.VisitorID("dev-anon-only")).IDs(ctx)
 	require.NoError(t, err)
-	assert.Zero(t, n, "a refused identify leaves no device behind")
+	assert.Empty(t, devices, "a refused identify leaves no device behind")
 
 	_, err = env.CollectAcme(t).CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
 		VisitorId: "   ", Email: collectapi.NewOptNilEmailAddress("blank@example.com"),
@@ -123,7 +125,8 @@ func TestCollectEventsCarryOccurredAtPropertiesAndTheKeysWorkspace(t *testing.T)
 	require.NoError(t, err)
 
 	collected := testhelper.Queued[*events.CollectedEvent](t, env, events.NameCollected)
-	require.Len(t, collected, 1, "exactly one event")
+	actions := lo.Map(collected, func(e *events.CollectedEvent, _ int) string { return e.Action })
+	require.Equal(t, []string{"checkout"}, actions, "exactly one event")
 	got := collected[0]
 
 	assert.EqualValues(t, fixtures.GlobexID, got.WorkspaceID)

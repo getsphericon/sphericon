@@ -50,9 +50,9 @@ func TestAConfirmationThatLosesTheRaceAnswersWithTheOneThatStands(t *testing.T) 
 	assert.Equal(t, first.ID, second.ID, "the second request answers with the Confirmation that stands")
 	logged, err := env.DB.Event.Query().Where(
 		event.WorkspaceID(fixtures.AcmeID), event.Action(systemevent.SmsConfirmed), event.Phone(number),
-	).Count(ctx)
-	require.NoError(t, err)
-	assert.Equal(t, 1, logged, "only the request that wrote the Confirmation publishes its proof")
+	).Only(ctx)
+	require.NoError(t, err, "only the request that wrote the Confirmation publishes its proof")
+	assert.Equal(t, new(number), logged.Phone)
 }
 
 // A double opt-in link clicked after its Contact was erased records the Confirmation by its

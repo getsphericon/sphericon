@@ -25,12 +25,14 @@ import {
 } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { confirmPublish } from '../../test/publishConfirmation.ts'
+import { requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { AutomationsListPage } from './list.tsx'
 
 const LIST_ROUTE = routeMount(automationsRoute, { workspaceId: 'TestWs01' })
+const LIST_REQUEST = 'GET /site/workspaces/TestWs01/automations?page=1&pageSize=10&archived=false'
 
 const PUBLISH_DIALOG = 'Publish this automation?'
 
@@ -103,10 +105,10 @@ test('shows an error alert when the list fails to load', async () => {
 
 test('publishing an inactive automation calls the API and refreshes the list', async () => {
   const published: string[] = []
-  let listFetches = 0
+  const listRequests: string[] = []
   worker.use(
-    handleSiteAutomationsList(() => {
-      listFetches++
+    handleSiteAutomationsList(({ request }) => {
+      listRequests.push(requestTarget(request))
       return HttpResponse.json(page([NURTURE]))
     }),
     handleSiteAutomationsReview({ body: NO_DRAFT_REVIEW }),
@@ -124,7 +126,7 @@ test('publishing an inactive automation calls the API and refreshes the list', a
 
   await expect.poll(() => published).toEqual([testId(2)])
   await expect.element(screen.getByText('Automation published')).toBeInTheDocument()
-  await expect.poll(() => listFetches).toBe(2)
+  await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
 })
 
 // Publish from a row asks first, as on the detail page, with the review of that row's draft.
@@ -304,10 +306,10 @@ test('the archived view lists archived automations and restores one', async () =
 
 test('archiving an automation calls archive and refreshes the list', async () => {
   const archived: string[] = []
-  let listFetches = 0
+  const listRequests: string[] = []
   worker.use(
-    handleSiteAutomationsList(() => {
-      listFetches++
+    handleSiteAutomationsList(({ request }) => {
+      listRequests.push(requestTarget(request))
       return HttpResponse.json(page([NURTURE]))
     }),
     handleSiteAutomationsArchive(({ params }) => {
@@ -322,7 +324,7 @@ test('archiving an automation calls archive and refreshes the list', async () =>
 
   await expect.poll(() => archived).toEqual([testId(2)])
   await expect.element(screen.getByText('Automation archived')).toBeInTheDocument()
-  await expect.poll(() => listFetches).toBe(2)
+  await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
 })
 
 test('an automation with active enrollments is not archived and their count is shown', async () => {

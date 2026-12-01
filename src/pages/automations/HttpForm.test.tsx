@@ -88,13 +88,18 @@ test('headers are rows: added, edited and removed, at most five', async () => {
   await expect.poll(() => latest.headers).toEqual([{ name: 'Authorization', value: 'Bearer x' }])
 
   const addHeader = screen.getByRole('button', { name: 'Add header' })
-  await addHeader.click()
-  await addHeader.click()
-  await addHeader.click()
-  await addHeader.click()
+  const names = ['X-Region', 'X-Contact', 'X-Campaign', 'X-Source']
+  const addNamedHeader = async (name: string) => {
+    await addHeader.click()
+    await screen.getByLabelText('Header name').last().fill(name)
+  }
+  await addNamedHeader('X-Region')
+  await addNamedHeader('X-Contact')
+  await addNamedHeader('X-Campaign')
+  await addNamedHeader('X-Source')
   await expect.element(screen.getByRole('button', { name: 'Add header' })).not.toBeInTheDocument()
   await screen.getByRole('button', { name: 'Remove header' }).first().click()
-  await expect.poll(() => latest.headers).toHaveLength(4)
+  await expect.poll(() => latest.headers).toEqual(names.map((name) => ({ name })))
 })
 
 test('a header of a stored step shows its name and keeps its value when left empty', async () => {

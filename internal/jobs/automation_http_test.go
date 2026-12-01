@@ -2,6 +2,7 @@ package jobs_test
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
@@ -117,6 +118,27 @@ func (r *hookReceiver) received() []hookCall {
 	return append([]hookCall(nil), r.calls...)
 }
 
+// callBodies is the body of each call, in the order they arrived.
+func callBodies(calls []hookCall) []string {
+	return lo.Map(calls, func(c hookCall, _ int) string { return c.body })
+}
+
+// decodedBodies is the JSON body of each call, decoded, in the order they arrived.
+func decodedBodies(t *testing.T, calls []hookCall) []map[string]any {
+	t.Helper()
+	return lo.Map(calls, func(c hookCall, _ int) map[string]any {
+		var body map[string]any
+		require.NoError(t, json.Unmarshal([]byte(c.body), &body))
+		return body
+	})
+}
+
+// webhookIDs is the Standard Webhooks id a signed call carries, of each call in the order they
+// arrived.
+func webhookIDs(calls []hookCall) []string {
+	return lo.Map(calls, func(c hookCall, _ int) string { return c.header.Get(standardwebhooks.HeaderWebhookID) })
+}
+
 // httpStepHarness works the HTTP step of Quinn's Enrollment in one of the Quahog HTTP
 // Automations, whose steps are an HTTP step to the receiver and a tag step after it.
 type httpStepHarness struct {
@@ -136,8 +158,11 @@ func newHTTPStepHarness(t *testing.T) *httpStepHarness {
 func (h *httpStepHarness) reachHTTPStep(t *testing.T, runID int64) {
 	t.Helper()
 	queueStep(t, h.TestEnv, runID)
-	require.True(t, h.RunNextStep(t, h.stepper()))
-	require.Equal(t, []map[string]any{stepJob(t, h.TestEnv, runID, 0)}, h.JobsOf(t, automations.RunHTTPStepArgs{}.Kind()))
+	stepped := h.RunNextStep(t, h.stepper())
+	require.True(t, stepped)
+	httpJob := stepJob(t, h.TestEnv, runID, 0)
+	httpJobs := h.JobsOf(t, automations.RunHTTPStepArgs{}.Kind())
+	require.Equal(t, []map[string]any{httpJob}, httpJobs)
 }
 
 func (h *httpStepHarness) stepper() *automations.StepExecution {
@@ -192,8 +217,8 @@ func TestHTTPStepContinuesAfterA2xxSigned(t *testing.T) {
 	require.NoError(t, h.attempt(h.worker(h.rcv.allow), runID, 1))
 
 	calls := h.rcv.received()
-	require.Len(t, calls, 1)
-	assert.JSONEq(t, `{"email":"`+fixtures.ContactQuahogQuinnEmail+`"}`, calls[0].body)
+	bodies := callBodies(calls)
+	require.Equal(t, []string{`{"email":"` + fixtures.ContactQuahogQuinnEmail + `"}`}, bodies)
 	assert.Equal(t, "Bearer slack-demo-token", calls[0].header.Get("Authorization"))
 	wh, err := standardwebhooks.NewWebhook(webhookSecret)
 	require.NoError(t, err)
@@ -203,8 +228,11 @@ func TestHTTPStepContinuesAfterA2xxSigned(t *testing.T) {
 
 	r := h.run(runID)
 	assert.Equal(t, automationrun.StatusActive, r.status)
-	assert.Equal(t, h.StepIDAt(t, runID, 1), r.step, "the Enrollment moved past the HTTP step")
-	assert.Equal(t, []map[string]any{stepJob(t, h.TestEnv, runID, 1)}, queuedSteps(t, h.TestEnv), "and its next step is queued")
+	nextStep := h.StepIDAt(t, runID, 1)
+	assert.Equal(t, nextStep, r.step, "the Enrollment moved past the HTTP step")
+	nextJob := stepJob(t, h.TestEnv, runID, 1)
+	queued := queuedSteps(t, h.TestEnv)
+	assert.Equal(t, []map[string]any{nextJob}, queued, "and its next step is queued")
 }
 
 // An HTTP step renders the Event that started the Enrollment as a Rule's http Action does (#752):
@@ -218,8 +246,8 @@ func TestHTTPStepRendersTheTriggeringEventsProperties(t *testing.T) {
 	require.NoError(t, h.attempt(h.worker(h.rcv.allow), runID, 1))
 
 	calls := h.rcv.received()
-	require.Len(t, calls, 1)
-	assert.JSONEq(t, `{"action":"http_demo","amount":"€49","plan":"<b>Pro</b> \"annual\"","missing":""}`, calls[0].body)
+	bodies := decodedBodies(t, calls)
+	require.Equal(t, []map[string]any{{"action": "http_demo", "amount": "€49", "plan": `<b>Pro</b> "annual"`, "missing": ""}}, bodies)
 }
 
 func TestHTTPStepWithoutASecretIsUnsigned(t *testing.T) {
@@ -229,9 +257,11 @@ func TestHTTPStepWithoutASecretIsUnsigned(t *testing.T) {
 	require.NoError(t, h.attempt(h.worker(h.rcv.allow), runID, 1))
 
 	calls := h.rcv.received()
-	require.Len(t, calls, 1)
+	bodies := callBodies(calls)
+	require.Equal(t, []string{`{"ok":true}`}, bodies)
 	assert.Empty(t, calls[0].header.Get(standardwebhooks.HeaderWebhookSignature))
-	assert.Equal(t, h.StepIDAt(t, runID, 1), h.run(runID).step)
+	nextStep := h.StepIDAt(t, runID, 1)
+	assert.Equal(t, nextStep, h.run(runID).step)
 }
 
 func TestHTTPStepDeliveredAgainAfterSuccessMakesNoNewCallOrNextJob(t *testing.T) {
@@ -243,11 +273,15 @@ func TestHTTPStepDeliveredAgainAfterSuccessMakesNoNewCallOrNextJob(t *testing.T)
 	require.NoError(t, h.attempt(w, runID, 2))
 
 	calls := h.rcv.received()
-	assert.Len(t, calls, 1)
+	callIDs := webhookIDs(calls)
+	httpStep := h.httpStepOf(runID)
+	assert.Equal(t, []string{fmt.Sprintf("automation_%d_%s", runID, httpStep)}, callIDs)
 	r := h.run(runID)
-	assert.Equal(t, h.StepIDAt(t, runID, 1), r.step)
+	nextStep := h.StepIDAt(t, runID, 1)
+	assert.Equal(t, nextStep, r.step)
+	nextJob := stepJob(t, h.TestEnv, runID, 1)
 	queued := queuedSteps(t, h.TestEnv)
-	assert.Equal(t, []map[string]any{stepJob(t, h.TestEnv, runID, 1)}, queued)
+	assert.Equal(t, []map[string]any{nextJob}, queued)
 }
 
 func TestHTTPStepFailsTheEnrollmentWhenRetriesAreSpent(t *testing.T) {
@@ -262,18 +296,18 @@ func TestHTTPStepFailsTheEnrollmentWhenRetriesAreSpent(t *testing.T) {
 	require.Error(t, h.attempt(w, runID, automations.RunHTTPStepArgs{}.InsertOpts().MaxAttempts))
 	r := h.run(runID)
 	assert.Equal(t, automationrun.StatusFailed, r.status)
-	assert.Equal(t, h.StepIDAt(t, runID, 0), r.step, "nothing is skipped")
+	httpStep := h.StepIDAt(t, runID, 0)
+	assert.Equal(t, httpStep, r.step, "nothing is skipped")
 	require.NotNil(t, r.kind)
 	assert.Equal(t, automationrun.FailureKindHTTPStatus, *r.kind)
 	assert.Equal(t, http.StatusServiceUnavailable, *r.httpStatus)
 	assert.Equal(t, strings.Repeat("x", webhook.ExcerptBytes), *r.excerpt)
-	assert.Empty(t, queuedSteps(t, h.TestEnv), "a failed Enrollment queues no next step")
+	queued := queuedSteps(t, h.TestEnv)
+	assert.Empty(t, queued, "a failed Enrollment queues no next step")
 	calls := h.rcv.received()
-	require.Len(t, calls, 2)
-	firstID := calls[0].header.Get(standardwebhooks.HeaderWebhookID)
-	retryID := calls[1].header.Get(standardwebhooks.HeaderWebhookID)
-	assert.Equal(t, fmt.Sprintf("automation_%d_01900000-0000-0000-0000-000000000001", runID), firstID, "the run and the HTTP Step's id")
-	assert.Equal(t, firstID, retryID, "an ordinary retry retains the external request identity")
+	callIDs := webhookIDs(calls)
+	wantID := fmt.Sprintf("automation_%d_01900000-0000-0000-0000-000000000001", runID) // the run and the HTTP Step's id
+	assert.Equal(t, []string{wantID, wantID}, callIDs, "an ordinary retry retains the external request identity")
 }
 
 func TestHTTPStepAnsweredWithAClientErrorFailsAtOnce(t *testing.T) {
@@ -375,10 +409,13 @@ func TestHTTPStepRunsOnAQueueOfItsOwn(t *testing.T) {
 	// The RunStep job parks the Enrollment on the HTTP job, queued apart from the Webhook
 	// deliveries, so a slow receiver can only hold its own workers.
 	queueStep(t, h.TestEnv, runID)
-	require.True(t, h.RunNextStep(t, h.stepper()))
+	stepped := h.RunNextStep(t, h.stepper())
+	require.True(t, stepped)
 
+	httpJob := stepJob(t, h.TestEnv, runID, 0)
+	httpJobs := h.JobsOf(t, jobkind.HTTPStep.Kind)
+	require.Equal(t, []map[string]any{httpJob}, httpJobs)
 	listed := h.JobRowsOf(t, jobkind.HTTPStep.Kind)
-	require.Len(t, listed, 1)
 	queued := listed[0]
 	assert.Equal(t, jobkind.QueueHTTPCalls, queued.Queue)
 	assert.NotEqual(t, jobs.QueueWebhooks, queued.Queue)
@@ -401,8 +438,10 @@ func TestHTTPStepOnAnExitedRunCallsNothingAndQueuesNothing(t *testing.T) {
 	assert.Empty(t, h.rcv.received(), "no call after an exit")
 	r := h.run(runID)
 	assert.Equal(t, automationrun.StatusExited, r.status)
-	assert.Equal(t, h.StepIDAt(t, runID, 0), r.step)
-	assert.Empty(t, queuedSteps(t, h.TestEnv))
+	httpStep := h.StepIDAt(t, runID, 0)
+	assert.Equal(t, httpStep, r.step)
+	queued := queuedSteps(t, h.TestEnv)
+	assert.Empty(t, queued)
 }
 
 // A step job delivered again while its HTTP step is still in flight finds the Enrollment where it
@@ -412,7 +451,10 @@ func TestAStepJobExecutedTwiceOnAnHTTPStepQueuesTheCallOnce(t *testing.T) {
 	runID := int64(fixtures.AutomationRunQuahogHookID)
 	h.reachHTTPStep(t, runID)
 
-	require.NoError(t, h.stepper().Step(t.Context(), h.DB.Scoped(fixtures.QuahogID), runID, h.StepIDAt(t, runID, 0)))
+	httpStep := h.StepIDAt(t, runID, 0)
+	require.NoError(t, h.stepper().Step(t.Context(), h.DB.Scoped(fixtures.QuahogID), runID, httpStep))
 
-	assert.Equal(t, []map[string]any{stepJob(t, h.TestEnv, runID, 0)}, h.JobsOf(t, automations.RunHTTPStepArgs{}.Kind()))
+	httpJob := stepJob(t, h.TestEnv, runID, 0)
+	httpJobs := h.JobsOf(t, automations.RunHTTPStepArgs{}.Kind())
+	assert.Equal(t, []map[string]any{httpJob}, httpJobs)
 }

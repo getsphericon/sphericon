@@ -76,8 +76,9 @@ func TestTheProviderLimitOfATwilioIntegrationPacesItsTexts(t *testing.T) {
 	assert.Equal(t, outboundmessages.Deferral, second.Outcome)
 	assert.Equal(t, deferralcause.ProviderLimit, second.Cause)
 	assert.Positive(t, second.Wait)
+	sentText := providerIDsOf(t, env, first.MessageID)
 	inbox := env.Twilio.Messages()
-	assert.Len(t, inbox, 1, "Twilio is not asked for the deferred text")
+	assert.Equal(t, sentText, textSIDs(inbox), "Twilio is not asked for the deferred text")
 }
 
 // Twilio refuses a text with 21610 to a number that texted STOP to the sender at Twilio: that is the
@@ -102,11 +103,10 @@ func TestATextTwilioRefusesAsOptedOutRecordsTheOptOutAndIsSkipped(t *testing.T) 
 	assert.Equal(t, int64(fixtures.ContactTexterID), lo.FromPtr(stop.ContactID))
 	consented := env.DB.Confirmation.Query().Where(confirmation.ChannelEQ(channels.SMS), confirmation.DestinationEQ(fixtures.ContactTexterPhone)).ExistX(ctx)
 	assert.False(t, consented, "the refused number's consent ends with its stop")
-	unsubscribed := env.QueuedMessages(t, systemevent.SmsUnsubscribed)
-	require.Len(t, unsubscribed, 1)
-	assert.Equal(t, strconv.Itoa(fixtures.ContactTexterID), fmt.Sprint(unsubscribed[0].Data["contactId"]))
-	assert.Equal(t, events.UnsubscribedByRefusedSend, unsubscribed[0].Data["via"])
-	assert.NotContains(t, unsubscribed[0].Data, "broadcastId", "the refused send did not cause the stop (ADR 0115)")
+	unsubscribed := env.QueuedOne(t, systemevent.SmsUnsubscribed, nil)
+	assert.Equal(t, strconv.Itoa(fixtures.ContactTexterID), fmt.Sprint(unsubscribed.Data["contactId"]))
+	assert.Equal(t, events.UnsubscribedByRefusedSend, unsubscribed.Data["via"])
+	assert.NotContains(t, unsubscribed.Data, "broadcastId", "the refused send did not cause the stop (ADR 0115)")
 
 	again := sendText(t, env, textTo(t, env, account, "sms:2"))
 
