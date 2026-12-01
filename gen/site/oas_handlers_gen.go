@@ -372,7 +372,7 @@ func (s *Server) handleSiteAnalyticsDeliverabilityRequest(args [1]string, argsEs
 
 	var rawBody []byte
 
-	var response *SiteAnalyticsDeliverability
+	var response *SiteAnalyticsDeliverabilityReport
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -397,7 +397,7 @@ func (s *Server) handleSiteAnalyticsDeliverabilityRequest(args [1]string, argsEs
 		type (
 			Request  = struct{}
 			Params   = SiteAnalyticsDeliverabilityParams
-			Response = *SiteAnalyticsDeliverability
+			Response = *SiteAnalyticsDeliverabilityReport
 		)
 		response, err = middleware.HookMiddleware[
 			Request,

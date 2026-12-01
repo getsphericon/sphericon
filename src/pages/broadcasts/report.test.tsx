@@ -8,7 +8,7 @@ import {
   handleSiteSegmentsGet,
 } from '../../generated/site/msw.gen.ts'
 import { Route as broadcastsReportRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.tsx'
-import { openFigure, testId } from '../../test/payloads.ts'
+import { MAILBOX_PROVIDER_ROWS, openFigure, testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -375,4 +375,26 @@ test('explains the unavailable machine count past Event retention', async () => 
   const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
   await expect.element(screen.getByText(/Unavailable\./)).toBeVisible()
   await expect.element(screen.getByText('Events retained for 15 days.')).toBeVisible()
+})
+
+test('splits the messages by mailbox provider, a dash where the provider reports no complaints', async () => {
+  worker.use(
+    handleSiteBroadcastsGet(() =>
+      HttpResponse.json({
+        ...BROADCAST,
+        stats: { ...STATS, mailboxProviders: MAILBOX_PROVIDER_ROWS },
+      }),
+    ),
+    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
+  )
+
+  const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
+
+  // provider, sent, delivered, bounced, clicked (each a rate over its counts), complaints, Complaint rate
+  await expect
+    .element(screen.getByRole('row', { name: /Gmail and Google Workspace/ }))
+    .toHaveTextContent('Gmail and Google Workspace250%1 / 250%1 / 2100%1 / 10–')
+  await expect
+    .element(screen.getByRole('row', { name: /Yahoo and AOL/ }))
+    .toHaveTextContent('Yahoo and AOL1100%1 / 10%0 / 10%0 / 11100%1 / 1')
 })

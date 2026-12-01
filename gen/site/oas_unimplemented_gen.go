@@ -27,7 +27,7 @@ func (UnimplementedHandler) SiteAnalyticsClicksByLink(ctx context.Context, param
 // Deliverability report: the Complaint and Bounce rates of each Sending domain over the range.
 //
 // GET /workspaces/{workspaceId}/analytics/deliverability
-func (UnimplementedHandler) SiteAnalyticsDeliverability(ctx context.Context, params SiteAnalyticsDeliverabilityParams) (r *SiteAnalyticsDeliverability, _ error) {
+func (UnimplementedHandler) SiteAnalyticsDeliverability(ctx context.Context, params SiteAnalyticsDeliverabilityParams) (r *SiteAnalyticsDeliverabilityReport, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

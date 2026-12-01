@@ -999,6 +999,12 @@ const (
 	BroadcastGothamDaylightSavingName = "Daylight saving edges"
 	// BroadcastGothamDaylightSavingSubject is from fixtures/broadcasts.
 	BroadcastGothamDaylightSavingSubject = "Daylight saving edges"
+	// BroadcastGothamProviderMixID is from fixtures/broadcasts.
+	BroadcastGothamProviderMixID = 18520
+	// BroadcastGothamProviderMixName is from fixtures/broadcasts.
+	BroadcastGothamProviderMixName = "Gotham provider mix"
+	// BroadcastGothamProviderMixSubject is from fixtures/broadcasts.
+	BroadcastGothamProviderMixSubject = "Gotham provider mix"
 	// BroadcastHooliID is from fixtures/broadcasts.
 	BroadcastHooliID = 910
 	// BroadcastHooliName is from fixtures/broadcasts.
@@ -3465,6 +3471,22 @@ const (
 	OutboundMessageGlobexUsageDestination = "usage@globex.test"
 	// OutboundMessageGlobexUsageID is from fixtures/outbound_messages.
 	OutboundMessageGlobexUsageID = 901
+	// OutboundMessageGothamGoogleBouncedDestination is from fixtures/outbound_messages.
+	OutboundMessageGothamGoogleBouncedDestination = "bea@hosted-by-google.test"
+	// OutboundMessageGothamGoogleBouncedID is from fixtures/outbound_messages.
+	OutboundMessageGothamGoogleBouncedID = 18531
+	// OutboundMessageGothamGoogleClickedDestination is from fixtures/outbound_messages.
+	OutboundMessageGothamGoogleClickedDestination = "ann@hosted-by-google.test"
+	// OutboundMessageGothamGoogleClickedID is from fixtures/outbound_messages.
+	OutboundMessageGothamGoogleClickedID = 18530
+	// OutboundMessageGothamNotLookedUpDestination is from fixtures/outbound_messages.
+	OutboundMessageGothamNotLookedUpDestination = "dan@not-looked-up.test"
+	// OutboundMessageGothamNotLookedUpID is from fixtures/outbound_messages.
+	OutboundMessageGothamNotLookedUpID = 18533
+	// OutboundMessageGothamYahooComplainedDestination is from fixtures/outbound_messages.
+	OutboundMessageGothamYahooComplainedDestination = "cat@hosted-by-yahoo.test"
+	// OutboundMessageGothamYahooComplainedID is from fixtures/outbound_messages.
+	OutboundMessageGothamYahooComplainedID = 18532
 	// OutboundMessageMailgunAliceDestination is from fixtures/outbound_messages.
 	OutboundMessageMailgunAliceDestination = "alice@example.com"
 	// OutboundMessageMailgunAliceID is from fixtures/outbound_messages.

@@ -5791,3 +5791,74 @@
   workspace_id: 76
   created_at: '{{daysAgo 40}}'
   updated_at: '{{daysAgo 40}}'
+# Gotham's provider mix (broadcasts.yml 18520), split by Mailbox provider (ADR 0185).
+- id: 18530 # fixture: OutboundMessageGothamGoogleClicked
+  # Google-hosted: delivered and clicked
+  kind: broadcast
+  idempotency_key: 'broadcast:18520'
+  channel: email
+  destination: ann@hosted-by-google.test
+  sending_source: broadcasts
+  status: sent
+  tracked: true
+  sent_at: '{{daysAgo 1}}'
+  claimed_at: '{{daysAgo 1}}'
+  broadcast_id: 18520
+  broadcast_recipient_id: 18520
+  delivered_at: '{{hoursAgo 20}}'
+  clicked_at: '{{hoursAgo 20}}'
+  workspace_id: 61
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 20}}'
+- id: 18531 # fixture: OutboundMessageGothamGoogleBounced
+  # Google-hosted: bounced, sent untracked
+  kind: broadcast
+  idempotency_key: 'broadcast:18521'
+  channel: email
+  destination: bea@hosted-by-google.test
+  sending_source: broadcasts
+  status: sent
+  tracked: false
+  sent_at: '{{daysAgo 1}}'
+  claimed_at: '{{daysAgo 1}}'
+  broadcast_id: 18520
+  broadcast_recipient_id: 18521
+  bounced_at: '{{hoursAgo 20}}'
+  workspace_id: 61
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 20}}'
+- id: 18532 # fixture: OutboundMessageGothamYahooComplained
+  # Yahoo-hosted: delivered, then complained about
+  kind: broadcast
+  idempotency_key: 'broadcast:18522'
+  channel: email
+  destination: cat@hosted-by-yahoo.test
+  sending_source: broadcasts
+  status: sent
+  tracked: true
+  sent_at: '{{daysAgo 1}}'
+  claimed_at: '{{daysAgo 1}}'
+  broadcast_id: 18520
+  broadcast_recipient_id: 18522
+  delivered_at: '{{hoursAgo 20}}'
+  complained_at: '{{hoursAgo 20}}'
+  workspace_id: 61
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 20}}'
+- id: 18533 # fixture: OutboundMessageGothamNotLookedUp
+  # a domain no Event names: delivered
+  kind: broadcast
+  idempotency_key: 'broadcast:18523'
+  channel: email
+  destination: dan@not-looked-up.test
+  sending_source: broadcasts
+  status: sent
+  tracked: true
+  sent_at: '{{daysAgo 1}}'
+  claimed_at: '{{daysAgo 1}}'
+  broadcast_id: 18520
+  broadcast_recipient_id: 18523
+  delivered_at: '{{hoursAgo 20}}'
+  workspace_id: 61
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 20}}'

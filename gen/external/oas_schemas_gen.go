@@ -7826,6 +7826,11 @@ type BroadcastReport struct {
 	OpenRate NilOpenRate `json:"openRate"`
 	// Unique clicks ÷ tracked messages sent (0-1).
 	ClickRate float32 `json:"clickRate"`
+	// The email messages sent, split by the Mailbox provider of their recipient domain (ADR 0185): one row
+	// per provider in the table's order, other last, then the row of the domains not yet looked up; the
+	// rows add up to the sent, delivered, bounced, complained and clicked counts. Null off email, and once
+	// message retention has frozen the figures (ADR 0143): the messages the rows are read from are gone.
+	MailboxProviders []MailboxProviderFigures `json:"mailboxProviders"`
 }
 
 // GetStatus returns the value of Status.
@@ -7948,6 +7953,11 @@ func (s *BroadcastReport) GetClickRate() float32 {
 	return s.ClickRate
 }
 
+// GetMailboxProviders returns the value of MailboxProviders.
+func (s *BroadcastReport) GetMailboxProviders() []MailboxProviderFigures {
+	return s.MailboxProviders
+}
+
 // SetStatus sets the value of Status.
 func (s *BroadcastReport) SetStatus(val BroadcastStatus) {
 	s.Status = val
@@ -8066,6 +8076,11 @@ func (s *BroadcastReport) SetOpenRate(val NilOpenRate) {
 // SetClickRate sets the value of ClickRate.
 func (s *BroadcastReport) SetClickRate(val float32) {
 	s.ClickRate = val
+}
+
+// SetMailboxProviders sets the value of MailboxProviders.
+func (s *BroadcastReport) SetMailboxProviders(val []MailboxProviderFigures) {
+	s.MailboxProviders = val
 }
 
 // Broadcast resource.
@@ -20018,6 +20033,163 @@ func (s *MailFromStatus) UnmarshalText(data []byte) error {
 	}
 }
 
+// Who runs a recipient domain's mail, read from where its mail goes (its MX hosts), whatever the
+// domain's name (ADR 0185).
+// Ref: #/components/schemas/MailboxProvider
+type MailboxProvider string
+
+const (
+	MailboxProviderGmail             MailboxProvider = "gmail"
+	MailboxProviderMicrosoftConsumer MailboxProvider = "microsoft_consumer"
+	MailboxProviderMicrosoft365      MailboxProvider = "microsoft_365"
+	MailboxProviderYahoo             MailboxProvider = "yahoo"
+	MailboxProviderIcloud            MailboxProvider = "icloud"
+	MailboxProviderOther             MailboxProvider = "other"
+)
+
+// AllValues returns all MailboxProvider values.
+func (MailboxProvider) AllValues() []MailboxProvider {
+	return []MailboxProvider{
+		MailboxProviderGmail,
+		MailboxProviderMicrosoftConsumer,
+		MailboxProviderMicrosoft365,
+		MailboxProviderYahoo,
+		MailboxProviderIcloud,
+		MailboxProviderOther,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s MailboxProvider) MarshalText() ([]byte, error) {
+	switch s {
+	case MailboxProviderGmail:
+		return []byte(s), nil
+	case MailboxProviderMicrosoftConsumer:
+		return []byte(s), nil
+	case MailboxProviderMicrosoft365:
+		return []byte(s), nil
+	case MailboxProviderYahoo:
+		return []byte(s), nil
+	case MailboxProviderIcloud:
+		return []byte(s), nil
+	case MailboxProviderOther:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *MailboxProvider) UnmarshalText(data []byte) error {
+	switch MailboxProvider(data) {
+	case MailboxProviderGmail:
+		*s = MailboxProviderGmail
+		return nil
+	case MailboxProviderMicrosoftConsumer:
+		*s = MailboxProviderMicrosoftConsumer
+		return nil
+	case MailboxProviderMicrosoft365:
+		*s = MailboxProviderMicrosoft365
+		return nil
+	case MailboxProviderYahoo:
+		*s = MailboxProviderYahoo
+		return nil
+	case MailboxProviderIcloud:
+		*s = MailboxProviderIcloud
+		return nil
+	case MailboxProviderOther:
+		*s = MailboxProviderOther
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The figures of the email messages sent to one Mailbox provider's domains (ADR 0185), each rate
+// beside its denominator as a (numerator, denominator, rate) triple, with no volume floor: a small row
+// reads as small. Display only: no limit reads a row. The provider is read when the figures are read,
+// from where the recipient domain's mail goes, so a domain not yet looked up is in the row of its own
+// until it is.
+// Ref: #/components/schemas/MailboxProviderFigures
+type MailboxProviderFigures struct {
+	// The Mailbox provider; null on the row of the domains not yet looked up (and of the messages whose
+	// address an Erasure cleared).
+	Provider NilMailboxProvider `json:"provider"`
+	// Messages the provider reported delivered over the messages sent.
+	Delivered RateTriple `json:"delivered"`
+	// Messages the provider reported bounced, soft or hard, over the messages sent.
+	Bounced RateTriple `json:"bounced"`
+	// Tracked messages a person clicked, over the tracked messages sent (ADR 0120), as the click rate
+	// counts them.
+	Clicked RateTriple `json:"clicked"`
+	// Messages a recipient complained about, whatever the provider.
+	ComplainedCount int32 `json:"complainedCount"`
+	// Complaints over delivered messages; null on the row of a provider that reports no complaints (only
+	// Microsoft's consumer mail and the Yahoo family do), and on the row of the domains not yet looked up,
+	// never 0.
+	ComplaintRate NilRateTriple `json:"complaintRate"`
+}
+
+// GetProvider returns the value of Provider.
+func (s *MailboxProviderFigures) GetProvider() NilMailboxProvider {
+	return s.Provider
+}
+
+// GetDelivered returns the value of Delivered.
+func (s *MailboxProviderFigures) GetDelivered() RateTriple {
+	return s.Delivered
+}
+
+// GetBounced returns the value of Bounced.
+func (s *MailboxProviderFigures) GetBounced() RateTriple {
+	return s.Bounced
+}
+
+// GetClicked returns the value of Clicked.
+func (s *MailboxProviderFigures) GetClicked() RateTriple {
+	return s.Clicked
+}
+
+// GetComplainedCount returns the value of ComplainedCount.
+func (s *MailboxProviderFigures) GetComplainedCount() int32 {
+	return s.ComplainedCount
+}
+
+// GetComplaintRate returns the value of ComplaintRate.
+func (s *MailboxProviderFigures) GetComplaintRate() NilRateTriple {
+	return s.ComplaintRate
+}
+
+// SetProvider sets the value of Provider.
+func (s *MailboxProviderFigures) SetProvider(val NilMailboxProvider) {
+	s.Provider = val
+}
+
+// SetDelivered sets the value of Delivered.
+func (s *MailboxProviderFigures) SetDelivered(val RateTriple) {
+	s.Delivered = val
+}
+
+// SetBounced sets the value of Bounced.
+func (s *MailboxProviderFigures) SetBounced(val RateTriple) {
+	s.Bounced = val
+}
+
+// SetClicked sets the value of Clicked.
+func (s *MailboxProviderFigures) SetClicked(val RateTriple) {
+	s.Clicked = val
+}
+
+// SetComplainedCount sets the value of ComplainedCount.
+func (s *MailboxProviderFigures) SetComplainedCount(val int32) {
+	s.ComplainedCount = val
+}
+
+// SetComplaintRate sets the value of ComplaintRate.
+func (s *MailboxProviderFigures) SetComplaintRate(val NilRateTriple) {
+	s.ComplaintRate = val
+}
+
 type MaxPerDay int32
 
 type MaxPerSecond int32
@@ -21341,6 +21513,51 @@ func (o NilLocaleTag) Or(d LocaleTag) LocaleTag {
 	return d
 }
 
+// NewNilMailboxProvider returns new NilMailboxProvider with value set to v.
+func NewNilMailboxProvider(v MailboxProvider) NilMailboxProvider {
+	return NilMailboxProvider{
+		Value: v,
+	}
+}
+
+// NilMailboxProvider is nullable MailboxProvider.
+type NilMailboxProvider struct {
+	Value MailboxProvider
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilMailboxProvider) SetTo(v MailboxProvider) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilMailboxProvider) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilMailboxProvider) SetToNull() {
+	o.Null = true
+	var v MailboxProvider
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilMailboxProvider) Get() (v MailboxProvider, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilMailboxProvider) Or(d MailboxProvider) MailboxProvider {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewNilOpenCount returns new NilOpenCount with value set to v.
 func NewNilOpenCount(v OpenCount) NilOpenCount {
 	return NilOpenCount{
@@ -21560,6 +21777,51 @@ func (o NilProviderLimitSource) Get() (v ProviderLimitSource, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o NilProviderLimitSource) Or(d ProviderLimitSource) ProviderLimitSource {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilRateTriple returns new NilRateTriple with value set to v.
+func NewNilRateTriple(v RateTriple) NilRateTriple {
+	return NilRateTriple{
+		Value: v,
+	}
+}
+
+// NilRateTriple is nullable RateTriple.
+type NilRateTriple struct {
+	Value RateTriple
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilRateTriple) SetTo(v RateTriple) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilRateTriple) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilRateTriple) SetToNull() {
+	o.Null = true
+	var v RateTriple
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilRateTriple) Get() (v RateTriple, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilRateTriple) Or(d RateTriple) RateTriple {
 	if v, ok := o.Get(); ok {
 		return v
 	}

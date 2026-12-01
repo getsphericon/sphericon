@@ -40,13 +40,13 @@ func (h *Handlers) SiteAnalyticsEvents(ctx context.Context, params siteapi.SiteA
 }
 
 // SiteAnalyticsDeliverability maps the Deliverability report onto the DTO.
-func (h *Handlers) SiteAnalyticsDeliverability(ctx context.Context, params siteapi.SiteAnalyticsDeliverabilityParams) (*siteapi.SiteAnalyticsDeliverability, error) {
-	return analyticsReport(ctx, params.Range, func(s *ent.Scoped, w analyticsreport.Window) (*siteapi.SiteAnalyticsDeliverability, error) {
+func (h *Handlers) SiteAnalyticsDeliverability(ctx context.Context, params siteapi.SiteAnalyticsDeliverabilityParams) (*siteapi.SiteAnalyticsDeliverabilityReport, error) {
+	return analyticsReport(ctx, params.Range, func(s *ent.Scoped, w analyticsreport.Window) (*siteapi.SiteAnalyticsDeliverabilityReport, error) {
 		report, err := h.analytics.Deliverability(ctx, s, w)
 		if err != nil {
 			return nil, err
 		}
-		res := mapper.AnalyticsDeliverabilityToResource(*report)
+		res := mapper.AnalyticsDeliverabilityReportToResource(*report)
 		return &res, nil
 	})
 }

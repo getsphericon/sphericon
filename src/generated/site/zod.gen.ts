@@ -1506,6 +1506,19 @@ export const zMailFromStatus = z.enum([
 ]);
 
 /**
+ * Who runs a recipient domain's mail, read from where its mail goes (its MX hosts), whatever the
+ * domain's name (ADR 0185)
+ */
+export const zMailboxProvider = z.enum([
+  'gmail',
+  'microsoft_consumer',
+  'microsoft_365',
+  'yahoo',
+  'icloud',
+  'other'
+]);
+
+/**
  * A rolling 24-hour limit the caller may set: a Provider limit's daily value or a Send cap
  */
 export const zMaxPerDay = z.int().gte(1).lte(100000000);
@@ -2006,6 +2019,22 @@ export const zRateTriple = z.object({
   numerator: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   denominator: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   rate: z.number().nullable()
+});
+
+/**
+ * The figures of the email messages sent to one Mailbox provider's domains (ADR 0185), each rate
+ * beside its denominator as a (numerator, denominator, rate) triple, with no volume floor: a small
+ * row reads as small. Display only: no limit reads a row. The provider is read when the figures
+ * are read, from where the recipient domain's mail goes, so a domain not yet looked up is in the
+ * row of its own until it is.
+ */
+export const zMailboxProviderFigures = z.object({
+  provider: zMailboxProvider.nullable(),
+  delivered: zRateTriple,
+  bounced: zRateTriple,
+  clicked: zRateTriple,
+  complainedCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  complaintRate: zRateTriple.nullable()
 });
 
 /**
@@ -3291,6 +3320,16 @@ export const zSiteAnalyticsDeliverability = z.object({
 });
 
 /**
+ * The Deliverability report: the Sending domains' rates over the range, and beside them the email
+ * messages sent in it split by Mailbox provider (ADR 0185), which the overview does not show
+ */
+export const zSiteAnalyticsDeliverabilityReport = z.object({
+  windowHours: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  domains: z.array(zSiteSendingDomainRates),
+  mailboxProviders: z.array(zMailboxProviderFigures)
+});
+
+/**
  * Workspace analytics overview powering the dashboard: the snapshots, and the figures of the range
  * with those of the period just before it to compare with
  */
@@ -3648,7 +3687,8 @@ export const zSiteBroadcastDetailStats = z.object({
   failureRate: z.number(),
   revenue: zMessageRevenue,
   machineOpenedCount: zOpenCount.nullable(),
-  eventsRetentionDays: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+  eventsRetentionDays: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  mailboxProviders: z.array(zMailboxProviderFigures).nullable()
 });
 
 /**
@@ -8478,7 +8518,7 @@ export const zSiteAnalyticsDeliverabilityQuery = z.object({
 /**
  * The request has succeeded.
  */
-export const zSiteAnalyticsDeliverabilityResponse = zSiteAnalyticsDeliverability;
+export const zSiteAnalyticsDeliverabilityResponse = zSiteAnalyticsDeliverabilityReport;
 
 export const zSiteAnalyticsEventsPath = z.object({
   workspaceId: zWorkspaceId

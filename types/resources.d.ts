@@ -1804,6 +1804,28 @@ export default interface Resources {
       "verifyRequiredMessage": "Follow the link we emailed you to confirm your address and set your password, then sign in.",
       "verifyRequiredTitle": "Verify your email first"
     },
+    "mailboxProviders": {
+      "columns": {
+        "bounced": "Bounced",
+        "clicked": "Clicked",
+        "complaintRate": "Complaint rate",
+        "complaints": "Complaints",
+        "delivered": "Delivered",
+        "provider": "Mailbox provider",
+        "sent": "Sent"
+      },
+      "notLookedUp": "Not looked up yet",
+      "note": "Each rate is over the count beside it: delivered and bounced over the messages sent, clicked over the tracked messages sent, complaints over the delivered ones. Only Microsoft's consumer mail and the Yahoo family report complaints, so the other rows show no complaint rate. A domain is placed once its mail host has been looked up.",
+      "provider": {
+        "gmail": "Gmail and Google Workspace",
+        "icloud": "Apple iCloud",
+        "microsoft_365": "Microsoft 365",
+        "microsoft_consumer": "Outlook.com and Hotmail",
+        "other": "Other",
+        "yahoo": "Yahoo and AOL"
+      },
+      "title": "By mailbox provider"
+    },
     "messageEditor": {
       "insertVariable": "Insert variable",
       "label": "Message",
