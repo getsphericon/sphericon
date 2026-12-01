@@ -87,9 +87,10 @@ function DeliverabilityReport() {
             accessor: 'complaintRate',
             title: t(($) => $.analytics.deliverability.complaintRate),
             textAlign: 'right',
-            // Undefined over counted deliveries is under the volume floor: too little to judge.
+            // Undefined over some delivered mail is under the volume floor of counted deliveries,
+            // none counted included: too little to judge.
             render: (record) =>
-              record.complaintRate.rate === null && record.complaintRate.denominator > 0
+              record.complaintRate.rate === null && record.complaintCoverage.denominator > 0
                 ? t(($) => $.analytics.deliverability.tooFew)
                 : formatRate(record.complaintRate.rate),
           },

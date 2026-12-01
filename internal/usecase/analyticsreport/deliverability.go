@@ -58,8 +58,9 @@ func (m *UseCase) deliverability(ctx context.Context, s *ent.Scoped, w reputatio
 	}
 	out := &Deliverability{Window: length, Domains: make([]DomainRates, 0, len(rates))}
 	for _, r := range rates {
-		// A domain with no traffic in the window is left out. A complaint or bounce of mail sent
-		// before the window is traffic too: it is listed, with its rate undefined.
+		// A domain with no traffic in the window is left out. A counted complaint or a bounce of
+		// mail sent before the window is traffic too: it is listed, with its rate undefined. A
+		// complaint the Complaint rate does not count is not.
 		if r.Bounce.Numerator+r.Bounce.Denominator+r.Complaint.Numerator+r.ComplaintCoverage.Denominator == 0 {
 			continue
 		}

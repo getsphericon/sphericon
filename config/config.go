@@ -132,7 +132,7 @@ type Environment struct {
 
 	// The fewest deliveries in a window, per Sending domain, to the mailbox providers that report
 	// complaints for the Complaint rate to be defined (ADR 0185); below it the rate is shown as
-	// undefined everywhere, and the abuse detector does not judge it.
+	// undefined everywhere.
 	ComplaintRateFloor int `env:"SPHERICON_COMPLAINT_RATE_FLOOR" envDefault:"1000"`
 	// The fewest sends in the trailing 24 hours, per Sending domain, for the abuse detector (`staff`
 	// license, ADR 0026) to judge its rates; below it nothing is warned or frozen.

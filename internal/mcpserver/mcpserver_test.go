@@ -750,3 +750,24 @@ func TestMCPBroadcastReportLabelsTheOpenFigures(t *testing.T) {
 	assert.Equal(t, externalapi.FigureConfidenceLow, rate)
 	assert.EqualValues(t, 5, report.OpenedCount.Value.Value)
 }
+
+// The agent reads the Complaint rate with the share of the deliveries it covers (ADR 0185):
+// mail.acme.com's last 7 days count 5 of its 6 deliveries (fixtures/events.yml).
+func TestMCPSendingDomainRatesCarryTheComplaintRatesCoverage(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithComplaintRateFloor(1))
+	client := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeSendingDomainsRead))
+	res := call(t, client, "sending_domains_rates", nil)
+	body := res.Text
+	require.False(t, res.IsError, body)
+	var page externalapi.SendingDomainRatesListOK
+	err := json.Unmarshal([]byte(body), &page)
+	require.NoError(t, err)
+
+	mail, listed := lo.Find(page.Items, func(r externalapi.SendingDomainRatesResource) bool { return r.Domain == "mail.acme.com" })
+	require.True(t, listed)
+	assert.EqualValues(t, 1, mail.ComplaintRate.Numerator)
+	assert.EqualValues(t, 5, mail.ComplaintRate.Denominator)
+	assert.EqualValues(t, 5, mail.ComplaintCoverage.Numerator)
+	assert.EqualValues(t, 6, mail.ComplaintCoverage.Denominator)
+	assert.InDelta(t, 5.0/6.0, mail.ComplaintCoverage.Rate.Value, 1e-9)
+}

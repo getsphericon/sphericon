@@ -187,8 +187,10 @@ func TestMailThroughAPresetThatDeclaresNoComplaintIsNotInTheRate(t *testing.T) {
 	clock.Advance(time.Minute)
 	env.LookUpMailboxProviders(t)
 
+	complained := suppressed(t, env, "pat@yahoo-family.test")
 	rates := apiCodebasicsRates(t, env)
 
+	assert.True(t, complained, "the complaint came in and suppressed its address")
 	assert.EqualValues(t, 0, rates.ComplaintRate.Numerator)
 	assert.EqualValues(t, 0, rates.ComplaintRate.Denominator)
 	assert.True(t, rates.ComplaintRate.Rate.Null)

@@ -59,6 +59,13 @@ test('a Complaint rate under its floor says there is too little data, its share 
             complaintCoverage: { numerator: 40, denominator: 400, rate: 0.1 },
             bounceRate: { numerator: 2, denominator: 410, rate: 2 / 410 },
           },
+          {
+            sendingDomainId: testId(4),
+            domain: 'gmail-only.acme.com',
+            complaintRate: { numerator: 0, denominator: 0, rate: null },
+            complaintCoverage: { numerator: 0, denominator: 300, rate: 0 },
+            bounceRate: { numerator: 0, denominator: 300, rate: 0 },
+          },
         ],
       },
     }),
@@ -68,6 +75,11 @@ test('a Complaint rate under its floor says there is too little data, its share 
 
   const promo = screen.getByRole('row', { name: /promo\.acme\.com/ })
   await expect.element(promo).toHaveTextContent('promo.acme.com41040021Too little data10%0.49%')
+  // None of its deliveries counted: still too little data, not a dash.
+  const gmailOnly = screen.getByRole('row', { name: /gmail-only\.acme\.com/ })
+  await expect
+    .element(gmailOnly)
+    .toHaveTextContent('gmail-only.acme.com30030000Too little data0%0%')
 })
 
 test('says so when no domain had traffic in the window', async () => {
