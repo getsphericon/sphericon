@@ -8,3 +8,6 @@ exclusions:
   - rule: fk-without-index
     object: public.events.foreign_key:events_broadcasts_broadcast
     reason: supported by the partial index event_workspace_id_broadcast_id (WHERE broadcast_id IS NOT NULL); the delete action's broadcast_id = $2 implies the predicate, and most Events reference no Broadcast
+  - rule: fk-without-index
+    object: public.events.foreign_key:events_automation_versions_automation_version
+    reason: supported by the partial index event_workspace_id_automation_version_id_automation_step_id (WHERE automation_version_id IS NOT NULL); the delete action's automation_version_id = $2 implies the predicate, and most Events reference no Automation version
