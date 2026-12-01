@@ -2,7 +2,8 @@
 # the first three (events.yml 60100 and up): fresh.test was looked up a day ago, stale.test past the
 # refresh period, and lapsed.test is named only by an Event older than the retention window.
 # yahoo-hosted.test holds the deliveries and complaints of the rates' fixtures, which the
-# Complaint rate counts.
+# Complaint rate counts; google-hosted.test holds the abuse detector's deliveries at Gmail, which it
+# does not.
 - id: 1 # fixture: RecipientDomainFresh
   domain: fresh.test
   provider: other
@@ -18,4 +19,8 @@
 - id: 4 # fixture: RecipientDomainYahooHosted
   domain: yahoo-hosted.test
   provider: yahoo
+  looked_up_at: '{{daysAgo 1}}'
+- id: 5 # fixture: RecipientDomainGoogleHosted
+  domain: google-hosted.test
+  provider: gmail
   looked_up_at: '{{daysAgo 1}}'

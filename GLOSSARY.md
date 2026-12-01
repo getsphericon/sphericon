@@ -1578,11 +1578,12 @@ _Avoid_: Admin panel, impersonation
 
 **Abuse detector**:
 The automated actor (`system`) whose hourly **detection** watches each Workspace's **Complaint rate** and **Bounce
-rate** and freezes sending through **Workspace suspension** when they cross a limit, above a
-minimum send volume. A lower limit only **warns** the owner and freezes nothing: the warning is
-computed from the rates, never stored, and the owners get one email per tier per episode (an
-episode ends when the Workspace leaves the tier). It counts only
-events after the last time a suspension was cleared, never reverses a suspension itself (only an
+rate** and freezes sending through **Workspace suspension** when they cross a limit, each above its
+own floor: the Bounce rate's a minimum send volume, the Complaint rate's a minimum of counted
+deliveries (below it the rate is undefined and not judged). A lower limit only **warns** the
+owner and freezes nothing: the warning is computed from the rates, never stored, and the owners
+get one email per tier per episode (an episode ends when the Workspace leaves the tier). It counts
+only events after the last time a suspension was cleared, never reverses a suspension itself (only an
 Staff member does), and skips a Workspace a Staff member has exempted. A SaaS/platform concept.
 _Avoid_: Spam filter, auto-ban
 

@@ -3747,6 +3747,12 @@ const (
 	RecipientDomainFreshID = 1
 	// RecipientDomainFreshProvider is from fixtures/recipient_domains.
 	RecipientDomainFreshProvider = "other"
+	// RecipientDomainGoogleHostedDomain is from fixtures/recipient_domains.
+	RecipientDomainGoogleHostedDomain = "google-hosted.test"
+	// RecipientDomainGoogleHostedID is from fixtures/recipient_domains.
+	RecipientDomainGoogleHostedID = 5
+	// RecipientDomainGoogleHostedProvider is from fixtures/recipient_domains.
+	RecipientDomainGoogleHostedProvider = "gmail"
 	// RecipientDomainLapsedDomain is from fixtures/recipient_domains.
 	RecipientDomainLapsedDomain = "lapsed.test"
 	// RecipientDomainLapsedID is from fixtures/recipient_domains.

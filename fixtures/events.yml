@@ -4451,8 +4451,8 @@
 
 # Abuse detector traffic (ADR 0026, ee/domain/insights/abusedetector tests): one scenario per day offset, so a test runs the
 # detector at `now - days` and sees only its own scenario in the trailing 24 hours. Rows are one
-# hour before the scenario's day. Volumes are small: the tests judge with a volume floor of 20
-# sent. The deliveries and complaints are at yahoo-hosted.test through the ses Preset, which the
+# hour before the scenario's day. Volumes are small: the tests judge with floors of 20 sent (the
+# Bounce rate) and 20 counted deliveries (the Complaint rate). The deliveries and complaints are at yahoo-hosted.test through the ses Preset, which the
 # Complaint rate counts (ADR 0185). Ids 30000 and up (day 2: 7100 and up). ee/domain/insights/abusedetector/detector_test.go names the day of each
 # scenario.
 
@@ -4886,6 +4886,116 @@
   workspace_id: 7
   occurred_at: '{{hoursAgo 937}}'
   created_at: '{{hoursAgo 937}}'
+# {{end}}
+
+# days 42 and 45, most of the mail at Gmail: Vandelay's deliveries through ses, 1,000 of them at
+# google-hosted.test, and one complaint among those at yahoo-hosted.test. Over every delivery the
+# complaint is under the default warning limit (0.1%); over the reporting ones it is not. No sends:
+# the bounce rate is not judged.
+# day 42, in the warning tier: 1 complaint on 500 reporting deliveries (0.2%; 1 of 1,500 delivered)
+# {{range $i := seq 30902 30902}}
+- id: '{{$i}}'
+  email: 'complained-{{$i}}@yahoo-hosted.test'
+  action: email.complained
+  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
+  workspace_id: 7
+  occurred_at: '{{hoursAgo 1009}}'
+  created_at: '{{hoursAgo 1009}}'
+# {{end}}
+# {{range $i := seq 42000 42499}}
+- id: '{{$i}}'
+  email: 'delivered-{{$i}}@yahoo-hosted.test'
+  action: email.delivered
+  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
+  workspace_id: 7
+  occurred_at: '{{hoursAgo 1009}}'
+  created_at: '{{hoursAgo 1009}}'
+# {{end}}
+# {{range $i := seq 43000 43999}}
+- id: '{{$i}}'
+  email: 'delivered-{{$i}}@google-hosted.test'
+  action: email.delivered
+  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
+  workspace_id: 7
+  occurred_at: '{{hoursAgo 1009}}'
+  created_at: '{{hoursAgo 1009}}'
+# {{end}}
+# day 45, over the freeze limit: 1 complaint on 200 reporting deliveries (0.5%; 1 of 1,200 delivered)
+# {{range $i := seq 30903 30903}}
+- id: '{{$i}}'
+  email: 'complained-{{$i}}@yahoo-hosted.test'
+  action: email.complained
+  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
+  workspace_id: 7
+  occurred_at: '{{hoursAgo 1081}}'
+  created_at: '{{hoursAgo 1081}}'
+# {{end}}
+# {{range $i := seq 40738 40937}}
+- id: '{{$i}}'
+  email: 'delivered-{{$i}}@yahoo-hosted.test'
+  action: email.delivered
+  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
+  workspace_id: 7
+  occurred_at: '{{hoursAgo 1081}}'
+  created_at: '{{hoursAgo 1081}}'
+# {{end}}
+# {{range $i := seq 41000 41999}}
+- id: '{{$i}}'
+  email: 'delivered-{{$i}}@google-hosted.test'
+  action: email.delivered
+  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
+  workspace_id: 7
+  occurred_at: '{{hoursAgo 1081}}'
+  created_at: '{{hoursAgo 1081}}'
+# {{end}}
+
+# day 48, under the Complaint rate's floor: Vandelay sent 40, 2 bounced hard (5%, the default warning
+# limit), 19 were delivered at yahoo-hosted.test with 10 complaints and 19 at google-hosted.test.
+# The 19 reporting deliveries are under the floor of 20, so the complaints are not judged.
+# {{range $i := seq 30850 30889}}
+- id: '{{$i}}'
+  email: 'sent-{{$i}}@example.com'
+  action: email.sent
+  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  workspace_id: 7
+  occurred_at: '{{hoursAgo 1153}}'
+  created_at: '{{hoursAgo 1153}}'
+# {{end}}
+# {{range $i := seq 30890 30891}}
+- id: '{{$i}}'
+  email: 'bounced-{{$i}}@example.com'
+  action: email.bounced
+  properties: '{"sendingDomain":"mail.vandelay.test","bounceKind":"hard"}'
+  workspace_id: 7
+  occurred_at: '{{hoursAgo 1153}}'
+  created_at: '{{hoursAgo 1153}}'
+# {{end}}
+# {{range $i := seq 30892 30901}}
+- id: '{{$i}}'
+  email: 'complained-{{$i}}@yahoo-hosted.test'
+  action: email.complained
+  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
+  workspace_id: 7
+  occurred_at: '{{hoursAgo 1153}}'
+  created_at: '{{hoursAgo 1153}}'
+# {{end}}
+# {{range $i := seq 40700 40718}}
+- id: '{{$i}}'
+  email: 'delivered-{{$i}}@yahoo-hosted.test'
+  action: email.delivered
+  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
+  workspace_id: 7
+  occurred_at: '{{hoursAgo 1153}}'
+  created_at: '{{hoursAgo 1153}}'
+# {{end}}
+# {{range $i := seq 40719 40737}}
+- id: '{{$i}}'
+  email: 'delivered-{{$i}}@google-hosted.test'
+  action: email.delivered
+  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
+  workspace_id: 7
+  occurred_at: '{{hoursAgo 1153}}'
+  created_at: '{{hoursAgo 1153}}'
 # {{end}}
 
 # day 0 (Kramerica, whose exemption the test lifts), a clearance: over the freeze limit an hour ago; then, after the Staff member clears the
