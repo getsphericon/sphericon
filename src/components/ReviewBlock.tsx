@@ -3,7 +3,7 @@ import { useId } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type { Author, HostUse, ReviewHost } from '../generated/site/types.gen.ts'
+import type { Author, ReviewHost } from '../generated/site/types.gen.ts'
 
 // ReviewBlock shows the review of what a person is about to arm (ADR 0132): every author of the
 // changes since its last approval, who last changed the Segment it sends to, and every host its
@@ -135,7 +135,7 @@ function HostLine({ host }: { host: ReviewHost }) {
       )}
       {host.uses.map((use) => (
         <Badge key={use} color="gray" variant="outline">
-          <UseLabel use={use} />
+          {t(($) => $.review.uses[use])}
         </Badge>
       ))}
       {host.new && (
@@ -145,14 +145,4 @@ function HostLine({ host }: { host: ReviewHost }) {
       )}
     </Group>
   )
-}
-
-function UseLabel({ use }: { use: HostUse }) {
-  const { t } = useTranslation()
-  const labels: Record<HostUse, string> = {
-    link: t(($) => $.review.uses.link),
-    image: t(($) => $.review.uses.image),
-    http: t(($) => $.review.uses.http),
-  }
-  return labels[use]
 }
