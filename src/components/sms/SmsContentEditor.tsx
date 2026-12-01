@@ -55,12 +55,7 @@ export function SmsContentEditor({ value, onChange, bound = NOTHING_BOUND }: Pro
         onChange={(e) => onChange({ ...value, text: e.currentTarget.value })}
       />
       <Group justify="space-between">
-        <MergeTagMenu
-          label={t(($) => $.smsEditor.insertMergeTag)}
-          tags={channelTags('sms', bound)}
-          sources={bound.sources}
-          onInsert={insert}
-        />
+        <MergeTagMenu tags={channelTags('sms', bound)} sources={bound.sources} onInsert={insert} />
         <Text size="sm" c={tooLong ? 'red' : 'dimmed'}>
           {t(($) => $.smsEditor.counter, {
             characters: t(($) => $.smsEditor.characters, { count: size.characters }),

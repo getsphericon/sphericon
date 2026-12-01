@@ -62,7 +62,6 @@ export function TelegramContentEditor({ value, onChange, bound = NOTHING_BOUND }
         />
         <Group justify="space-between">
           <MergeTagMenu
-            label={t(($) => $.telegramEditor.insertMergeTag)}
             tags={channelTags('telegram', bound)}
             sources={bound.sources}
             onInsert={insert}

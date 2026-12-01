@@ -1,4 +1,5 @@
 import { Button, Group, Menu } from '@mantine/core'
+import { useTranslation } from 'react-i18next'
 
 import { PropertyTagInsert } from './PropertyTagInsert.tsx'
 
@@ -7,24 +8,23 @@ import { PropertyTagInsert } from './PropertyTagInsert.tsx'
 // (PropertyTagInsert, shown only when it binds one). Both are buttons of one look, disabled while
 // there is nothing to insert into yet.
 export function MergeTagMenu({
-  label,
   tags,
   sources,
   disabled = false,
   onInsert,
 }: {
-  label: string
   tags: readonly string[]
   sources: readonly string[]
   disabled?: boolean
   onInsert: (tag: string) => void
 }) {
+  const { t } = useTranslation()
   return (
     <Group gap="xs">
       <Menu>
         <Menu.Target>
           <Button variant="default" size="xs" disabled={disabled}>
-            {label}
+            {t(($) => $.mergeTagMenu.insert)}
           </Button>
         </Menu.Target>
         <Menu.Dropdown>

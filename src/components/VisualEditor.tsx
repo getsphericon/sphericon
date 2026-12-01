@@ -251,7 +251,6 @@ export function VisualEditor({
   return (
     <Stack gap="xs">
       <MergeTagMenu
-        label={t(($) => $.messageEditor.insertVariable)}
         tags={variables}
         sources={propertySources}
         disabled={tiptap === null}

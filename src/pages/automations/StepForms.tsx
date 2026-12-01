@@ -175,7 +175,6 @@ export function HttpForm({
           {...form.getInputProps('body')}
         />
         <MergeTagMenu
-          label={t(($) => $.automations.httpInsertMergeTag)}
           tags={[...CONTACT_TAGS, ...bound.tags]}
           sources={bound.sources}
           onInsert={insert}
