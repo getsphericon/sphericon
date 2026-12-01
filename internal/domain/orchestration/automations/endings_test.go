@@ -57,11 +57,12 @@ func onlyRun(t *testing.T, env *testhelper.TestEnv, automationID, contactID int6
 	return run
 }
 
-// runsOf is the Contact's Enrollments in the Automation.
+// runsOf is the Contact's Enrollments in the Automation, oldest first.
 func runsOf(t *testing.T, env *testhelper.TestEnv, automationID, contactID int64) []*ent.AutomationRun {
 	t.Helper()
 	runs, err := env.DB.AutomationRun.Query().
 		Where(automationrun.AutomationID(automationID), automationrun.ContactID(contactID)).
+		Order(ent.Asc(automationrun.FieldID)).
 		All(t.Context())
 	require.NoError(t, err)
 	return runs
