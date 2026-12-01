@@ -115,6 +115,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
+	"github.com/getsphericon/sphericon/ent/withdrawaltombstone"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 )
@@ -280,6 +281,7 @@ func checkColumn(t, c string) error {
 			webhookattempt.Table:                webhookattempt.ValidColumn,
 			webhookendpoint.Table:               webhookendpoint.ValidColumn,
 			webhookendpointhealth.Table:         webhookendpointhealth.ValidColumn,
+			withdrawaltombstone.Table:           withdrawaltombstone.ValidColumn,
 			workspace.Table:                     workspace.ValidColumn,
 			workspacestanding.Table:             workspacestanding.ValidColumn,
 		})

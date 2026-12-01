@@ -49,6 +49,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/jobextension"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
+	"github.com/getsphericon/sphericon/internal/usecase/eventretention"
 	"github.com/getsphericon/sphericon/internal/usecase/messageretention"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
@@ -120,8 +121,10 @@ type Deps struct {
 	Workspaces *workspaces.Module
 	// MessageRetention deletes old Outbound messages, keeping their figures (ADR 0143).
 	MessageRetention *messageretention.UseCase
-	Attention        *needsattentionreport.UseCase
-	Endpoints        *webhookendpoints.Module
+	// EventRetention deletes old analytical Events and what is kept for their window (ADR 0019).
+	EventRetention *eventretention.UseCase
+	Attention      *needsattentionreport.UseCase
+	Endpoints      *webhookendpoints.Module
 	// TrackingWithdrawal reaches back from a refusal of tracking to its Destination's earlier
 	// messages, and withdraws the tracking a default turned to dont_track takes (ADR 0120).
 	TrackingWithdrawal *trackingwithdrawal.UseCase
@@ -204,7 +207,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewPurgeAuthAttemptsWorker(entClient, now))
 	river.AddWorker(workers, NewRefreshPrivateRelayWorker(deps.Machine))
 	river.AddWorker(workers, NewPruneTrackingAttemptsWorker(entClient, now))
-	river.AddWorker(workers, NewPruneEventsWorker(entClient, deps.Rules, deps.Retention.Events, now))
+	river.AddWorker(workers, NewPruneEventsWorker(deps.EventRetention))
 	river.AddWorker(workers, NewPruneSkippedEntriesWorker(deps.Automations, entClient, deps.Retention.Events))
 	river.AddWorker(workers, NewPruneFrequencyCountsWorker(deps.FrequencyCaps, entClient))
 	river.AddWorker(workers, NewDateTickWorker(entClient, deps.Automations))

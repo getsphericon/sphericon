@@ -108,6 +108,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
+	"github.com/getsphericon/sphericon/ent/withdrawaltombstone"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
@@ -2713,6 +2714,21 @@ func init() {
 	webhookendpointhealth.DefaultUpdatedAt = webhookendpointhealthDescUpdatedAt.Default.(func() time.Time)
 	// webhookendpointhealth.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	webhookendpointhealth.UpdateDefaultUpdatedAt = webhookendpointhealthDescUpdatedAt.UpdateDefault.(func() time.Time)
+	withdrawaltombstoneMixin := schema.WithdrawalTombstone{}.Mixin()
+	withdrawaltombstoneMixinFields0 := withdrawaltombstoneMixin[0].Fields()
+	_ = withdrawaltombstoneMixinFields0
+	withdrawaltombstoneFields := schema.WithdrawalTombstone{}.Fields()
+	_ = withdrawaltombstoneFields
+	// withdrawaltombstoneDescCreatedAt is the schema descriptor for created_at field.
+	withdrawaltombstoneDescCreatedAt := withdrawaltombstoneMixinFields0[0].Descriptor()
+	// withdrawaltombstone.DefaultCreatedAt holds the default value on creation for the created_at field.
+	withdrawaltombstone.DefaultCreatedAt = withdrawaltombstoneDescCreatedAt.Default.(func() time.Time)
+	// withdrawaltombstoneDescUpdatedAt is the schema descriptor for updated_at field.
+	withdrawaltombstoneDescUpdatedAt := withdrawaltombstoneMixinFields0[1].Descriptor()
+	// withdrawaltombstone.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	withdrawaltombstone.DefaultUpdatedAt = withdrawaltombstoneDescUpdatedAt.Default.(func() time.Time)
+	// withdrawaltombstone.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	withdrawaltombstone.UpdateDefaultUpdatedAt = withdrawaltombstoneDescUpdatedAt.UpdateDefault.(func() time.Time)
 	workspaceMixin := schema.Workspace{}.Mixin()
 	workspaceMixinFields0 := workspaceMixin[0].Fields()
 	_ = workspaceMixinFields0

@@ -74,6 +74,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/usage"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
+	"github.com/getsphericon/sphericon/ent/withdrawaltombstone"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/drain"
 )
@@ -257,6 +258,7 @@ func eraseSteps() []eraseStep {
 		stepOf((*ent.Scoped).TrackedLink, trackedlink.IDIn),
 		stepOf((*ent.Scoped).FrequencyCount, frequencycount.IDIn),
 		stepOf((*ent.Scoped).OutboundMessage, outboundmessage.IDIn),
+		stepOf((*ent.Scoped).WithdrawalTombstone, withdrawaltombstone.IDIn),
 		stepOf((*ent.Scoped).BroadcastRecipient, broadcastrecipient.IDIn),
 		stepOf((*ent.Scoped).BroadcastFigure, broadcastfigure.IDIn),
 		stepOf((*ent.Scoped).BroadcastAuthor, broadcastauthor.IDIn),

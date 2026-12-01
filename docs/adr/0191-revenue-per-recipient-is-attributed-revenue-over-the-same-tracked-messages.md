@@ -29,10 +29,11 @@ read what a Broadcast earned.
   were never rewritten. A refusal deletes the credits of a withdrawn message's clicks. A default
   turned to `dont_track` deletes nothing: the credit stays in the attributed revenue, but it counts
   on neither side of this figure, as the message's click counts in no rate. The credit records
-  that withdrawal, and so does the click, which then credits no later Order, even once message
-  retention has deleted the message. An Order in another currency counts in no sum, as everywhere.
-  Delivered is not the denominator: Telegram reports no delivery, and a message that bounced takes
-  no credit either way.
+  that withdrawal. The click stays as it was recorded (Events are immutable, ADR 0002) and credits
+  no later Order: the message says its tracking was withdrawn, and once message retention deletes
+  it, a tombstone of its id says so until Event retention ends the click (ADR 0143). An Order in
+  another currency counts in no sum, as everywhere. Delivered is not the denominator: Telegram
+  reports no delivery, and a message that bounced takes no credit either way.
 - **The numerator and the denominator are always the same messages.** For a Broadcast and for an
   Automation's whole history, the revenue is its attributed revenue less the credits of the
   messages a default withdrew. It equals the attributed revenue only while no withdrawn message

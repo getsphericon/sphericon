@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/eventretention"
 )
 
 const eventsRetention = 400 * 24 * time.Hour
@@ -41,7 +42,7 @@ var (
 
 func pruneEvents(t *testing.T, env *testhelper.TestEnv, retention time.Duration) {
 	t.Helper()
-	w := jobs.NewPruneEventsWorker(env.DB, rules.New(env.Cipher, env.Bus, nil, time.Now), retention, time.Now)
+	w := jobs.NewPruneEventsWorker(eventretention.New(env.DB, rules.New(env.Cipher, env.Bus, nil, time.Now), retention, eventretention.Batch, time.Now))
 	require.NoError(t, w.Work(t.Context(), job(jobs.PruneEventsArgs{})))
 }
 

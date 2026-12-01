@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/withdrawaltombstone"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
@@ -23,24 +24,23 @@ type LastClickInput struct {
 
 // LastClick is the latest human click Event (`email.clicked`, `telegram.clicked`, `sms.clicked`) of
 // the Contact within [since, until] that carries a Broadcast or an Automation and names its
-// Outbound message, among the messages whose tracking was not withdrawn (ADR 0120,
-// events.OfTrackedMessage); nil for none. A click flagged `machine` (ADR 0053), a click of neither
-// (a Transactional send) and a click of no message are passed over; equal times go to the click
-// Event stored last.
+// Outbound message, among the clicks of tracked messages (ADR 0120, trackedClick); nil for none. A
+// click flagged `machine` (ADR 0053), a click of neither (a Transactional send) and a click of no
+// message are passed over; equal times go to the click Event stored last.
 //
 // The credit carries the clicked message's version and Step id (an Automation message's, ADR 0191),
 // as the click Event names them, so a click whose message is gone credits its Step too. The
 // clicked message is read FOR SHARE in the Order's transaction, so a withdrawal of its tracking
 // (which takes the message's row for its update) either commits first, and the click is passed over
 // for the one before it, or waits for the Order and then clears or marks its credit. A message that
-// is gone (message retention, ADR 0143) still credits through its kept click, unless a default
-// withdrew its tracking before it went: the withdrawal marked the click.
+// is gone (message retention, ADR 0143) still credits through its kept click, unless its tracking
+// was withdrawn before it went: message retention kept its tombstone.
 func (m *Module) LastClick(ctx context.Context, s *ent.Scoped, in LastClickInput) (*orders.Credit, error) {
 	var withdrawn []int64
 	for {
 		which := []predicate.Event{
 			event.ContactID(in.ContactID), event.ActionIn(events.ClickActions...), events.HumanOnly(),
-			event.Or(event.BroadcastIDNotNil(), event.AutomationIDNotNil()), events.NamesMessage(), events.OfTrackedMessage(),
+			event.Or(event.BroadcastIDNotNil(), event.AutomationIDNotNil()), events.NamesMessage(),
 			event.OccurredAtGTE(in.Since), event.OccurredAtLTE(in.Until),
 		}
 		if len(withdrawn) > 0 {
@@ -61,11 +61,11 @@ func (m *Module) LastClick(ctx context.Context, s *ent.Scoped, in LastClickInput
 		if !ok {
 			return nil, nil // a key with no id of a message, which the recorder never writes: nothing to credit
 		}
-		msg, err := clickedMessage(ctx, s, messageID)
+		tracked, err := trackedClick(ctx, s, messageID)
 		if err != nil {
 			return nil, err
 		}
-		if msg != nil && !IsTracked(msg) {
+		if !tracked {
 			withdrawn = append(withdrawn, messageID)
 			continue
 		}
@@ -77,21 +77,28 @@ func (m *Module) LastClick(ctx context.Context, s *ent.Scoped, in LastClickInput
 	}
 }
 
-// clickedMessage reads the clicked Outbound message id: whether it is still tracked (IsTracked, the
-// one definition; a click recorded of it was of a tracked message, so one no longer tracked was
-// withdrawn since). Its row is held FOR SHARE until the Order's transaction ends; nil for a message
-// that is gone, whose click no withdrawal marked.
-func clickedMessage(ctx context.Context, s *ent.Scoped, id int64) (*ent.OutboundMessage, error) {
+// trackedClick is whether a click recorded of the Outbound message id is a click of a tracked
+// message (ADR 0120), the one definition LastClick reads. A click was recorded only while its
+// message was tracked, so a message that is no longer tracked (IsTracked) was withdrawn since; its
+// row is held FOR SHARE until the Order's transaction ends. A message that is gone (message
+// retention, ADR 0143) is tracked unless its tracking was withdrawn before it went, which its
+// WithdrawalTombstone says: the tombstone is kept in the transaction that deletes the message, so
+// a retention that commits while this waits for the row leaves it to read.
+func trackedClick(ctx context.Context, s *ent.Scoped, id int64) (bool, error) {
 	msgs, err := s.OutboundMessage().Query().
 		Where(outboundmessage.ID(id)).
 		Select(outboundmessage.FieldID, outboundmessage.FieldTracked, outboundmessage.FieldTrackingWithdrawnAt).
 		ForShare().
 		All(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("read the clicked message: %w", err)
+		return false, fmt.Errorf("read the clicked message: %w", err)
 	}
-	if len(msgs) == 0 {
-		return nil, nil
+	if len(msgs) > 0 {
+		return IsTracked(msgs[0]), nil
 	}
-	return msgs[0], nil
+	withdrawn, err := s.WithdrawalTombstone().Query().Where(withdrawaltombstone.OutboundMessageID(id)).Exist(ctx)
+	if err != nil {
+		return false, fmt.Errorf("read the tombstone of the clicked message: %w", err)
+	}
+	return !withdrawn, nil
 }

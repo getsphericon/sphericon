@@ -1,0 +1,7 @@
+# What message retention keeps of a message whose tracking was withdrawn once it deletes it (ADR
+# 0143): the id of a message long gone, which no click Event names. It anchors the Workspace erase.
+- id: 1
+  outbound_message_id: 990001
+  workspace_id: 2
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'

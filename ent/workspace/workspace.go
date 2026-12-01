@@ -223,6 +223,8 @@ const (
 	EdgeOutboundMessages = "outbound_messages"
 	// EdgeTrackedLinks holds the string denoting the tracked_links edge name in mutations.
 	EdgeTrackedLinks = "tracked_links"
+	// EdgeWithdrawalTombstones holds the string denoting the withdrawal_tombstones edge name in mutations.
+	EdgeWithdrawalTombstones = "withdrawal_tombstones"
 	// EdgeCapturedMessages holds the string denoting the captured_messages edge name in mutations.
 	EdgeCapturedMessages = "captured_messages"
 	// EdgeMemberships holds the string denoting the memberships edge name in mutations.
@@ -716,6 +718,13 @@ const (
 	TrackedLinksInverseTable = "tracked_links"
 	// TrackedLinksColumn is the table column denoting the tracked_links relation/edge.
 	TrackedLinksColumn = "workspace_id"
+	// WithdrawalTombstonesTable is the table that holds the withdrawal_tombstones relation/edge.
+	WithdrawalTombstonesTable = "withdrawal_tombstones"
+	// WithdrawalTombstonesInverseTable is the table name for the WithdrawalTombstone entity.
+	// It exists in this package in order to avoid circular dependency with the "withdrawaltombstone" package.
+	WithdrawalTombstonesInverseTable = "withdrawal_tombstones"
+	// WithdrawalTombstonesColumn is the table column denoting the withdrawal_tombstones relation/edge.
+	WithdrawalTombstonesColumn = "workspace_id"
 	// CapturedMessagesTable is the table that holds the captured_messages relation/edge.
 	CapturedMessagesTable = "captured_messages"
 	// CapturedMessagesInverseTable is the table name for the CapturedMessage entity.
@@ -2086,6 +2095,20 @@ func ByTrackedLinks(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByWithdrawalTombstonesCount orders the results by withdrawal_tombstones count.
+func ByWithdrawalTombstonesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newWithdrawalTombstonesStep(), opts...)
+	}
+}
+
+// ByWithdrawalTombstones orders the results by withdrawal_tombstones terms.
+func ByWithdrawalTombstones(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newWithdrawalTombstonesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByCapturedMessagesCount orders the results by captured_messages count.
 func ByCapturedMessagesCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -2701,6 +2724,13 @@ func newTrackedLinksStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, TrackedLinksTable, TrackedLinksColumn),
 	)
 }
+func newWithdrawalTombstonesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(WithdrawalTombstonesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, WithdrawalTombstonesTable, WithdrawalTombstonesColumn),
+	)
+}
 func newCapturedMessagesStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -3050,6 +3080,10 @@ const (
 	ReadsOf_HasTrackedLinksWith                   = "TrackedLink"
 	ReadsOf_ByTrackedLinksCount                   = "TrackedLink"
 	ReadsOf_ByTrackedLinks                        = "TrackedLink"
+	ReadsOf_HasWithdrawalTombstones               = "WithdrawalTombstone"
+	ReadsOf_HasWithdrawalTombstonesWith           = "WithdrawalTombstone"
+	ReadsOf_ByWithdrawalTombstonesCount           = "WithdrawalTombstone"
+	ReadsOf_ByWithdrawalTombstones                = "WithdrawalTombstone"
 	ReadsOf_HasCapturedMessages                   = "CapturedMessage"
 	ReadsOf_HasCapturedMessagesWith               = "CapturedMessage"
 	ReadsOf_ByCapturedMessagesCount               = "CapturedMessage"

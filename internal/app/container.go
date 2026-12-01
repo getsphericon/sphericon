@@ -132,6 +132,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/confirmationemailsaving"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
+	"github.com/getsphericon/sphericon/internal/usecase/eventretention"
 	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/messageretention"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
@@ -487,6 +488,7 @@ var infraPackage = do.Package(
 			Attention:            do.MustInvoke[*needsattentionreport.UseCase](i),
 			Endpoints:            do.MustInvoke[*webhookendpoints.Module](i),
 			MessageRetention:     do.MustInvoke[*messageretention.UseCase](i),
+			EventRetention:       do.MustInvoke[*eventretention.UseCase](i),
 			TrackingWithdrawal:   do.MustInvoke[*trackingwithdrawal.UseCase](i),
 			SendingDomains:       do.MustInvoke[*sendingdomains.Module](i),
 			StepExecution:        do.MustInvoke[*automations.StepExecution](i),
@@ -1099,7 +1101,12 @@ var usecasePackage = do.Package(
 	// The reach-back of a refusal of tracking (ADR 0120).
 	do.Lazy(func(i do.Injector) (*trackingwithdrawal.UseCase, error) {
 		return trackingwithdrawal.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i),
-			do.MustInvoke[*orders.Module](i), do.MustInvoke[*automations.Module](i), trackingwithdrawal.Batch, do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[*orders.Module](i), do.MustInvoke[*automations.Module](i), trackingwithdrawal.Batch), nil
+	}),
+	// The use case of Event retention (ADR 0019), over the raw client.
+	do.Lazy(func(i do.Injector) (*eventretention.UseCase, error) {
+		return eventretention.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*rules.Module](i),
+			do.MustInvoke[*config.Config](i).EventsRetention, eventretention.Batch, do.MustInvoke[Clock](i)), nil
 	}),
 	// The use case of message retention (ADR 0143), over the raw client.
 	do.Lazy(func(i do.Injector) (*messageretention.UseCase, error) {

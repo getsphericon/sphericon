@@ -3761,6 +3761,29 @@ func HasTrackedLinksWith(preds ...predicate.TrackedLink) predicate.Workspace {
 	})
 }
 
+// HasWithdrawalTombstones applies the HasEdge predicate on the "withdrawal_tombstones" edge.
+func HasWithdrawalTombstones() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, WithdrawalTombstonesTable, WithdrawalTombstonesColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasWithdrawalTombstonesWith applies the HasEdge predicate on the "withdrawal_tombstones" edge with a given conditions (other predicates).
+func HasWithdrawalTombstonesWith(preds ...predicate.WithdrawalTombstone) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newWithdrawalTombstonesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasCapturedMessages applies the HasEdge predicate on the "captured_messages" edge.
 func HasCapturedMessages() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {

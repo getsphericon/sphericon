@@ -68,8 +68,6 @@ type Event struct {
 	Backfill bool `json:"backfill,omitempty"`
 	// SendLocked holds the value of the "send_locked" field.
 	SendLocked bool `json:"send_locked,omitempty"`
-	// TrackingWithdrawnAt holds the value of the "tracking_withdrawn_at" field.
-	TrackingWithdrawnAt *time.Time `json:"tracking_withdrawn_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the EventQuery when eager-loading is set.
 	Edges        EventEdges `json:"edges"`
@@ -161,7 +159,7 @@ func (*Event) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case event.FieldSourceID, event.FieldVisitorID, event.FieldSubjectID, event.FieldEmail, event.FieldPhone, event.FieldAction, event.FieldAutomationStepID, event.FieldURL:
 			values[i] = new(sql.NullString)
-		case event.FieldCreatedAt, event.FieldUpdatedAt, event.FieldOccurredAt, event.FieldEmailRunAt, event.FieldTrackingWithdrawnAt:
+		case event.FieldCreatedAt, event.FieldUpdatedAt, event.FieldOccurredAt, event.FieldEmailRunAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -329,13 +327,6 @@ func (_m *Event) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.SendLocked = value.Bool
 			}
-		case event.FieldTrackingWithdrawnAt:
-			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field tracking_withdrawn_at", values[i])
-			} else if value.Valid {
-				_m.TrackingWithdrawnAt = new(time.Time)
-				*_m.TrackingWithdrawnAt = value.Time
-			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -484,11 +475,6 @@ func (_m *Event) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("send_locked=")
 	builder.WriteString(fmt.Sprintf("%v", _m.SendLocked))
-	builder.WriteString(", ")
-	if v := _m.TrackingWithdrawnAt; v != nil {
-		builder.WriteString("tracking_withdrawn_at=")
-		builder.WriteString(v.Format(time.ANSIC))
-	}
 	builder.WriteByte(')')
 	return builder.String()
 }
