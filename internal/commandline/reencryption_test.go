@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/ruleversion"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/commandline"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -204,7 +205,7 @@ func TestReencryptCoversEveryVersionOfADeletedRule(t *testing.T) {
 	require.NoError(t, err)
 	retiredKeyset, err := secrets.Retire(rotatedKeyset)
 	require.NoError(t, err)
-	opener := rules.New(keysetCipher(t, retiredKeyset), env.Bus, nil, time.Now)
+	opener := rules.New(keysetCipher(t, retiredKeyset), env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now)
 
 	versions, err := env.DB.RuleVersion.Query().Where(ruleversion.RuleID(fixtures.RuleHTTPExecutionID)).Order(ruleversion.ByVersion()).All(ctx)
 	require.NoError(t, err)

@@ -39,7 +39,6 @@ import (
 	apisite "github.com/getsphericon/sphericon/internal/api/site"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/identity/noticedelivery"
 	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -553,7 +552,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		add(tb, p, txDB, ws, jobs.NewEvaluateRulesWorker(client, do.MustInvoke[*rules.Module](injector)))
 		// The Actions of the Firings the evaluation makes, so a chain runs through a Rule too.
 		add(tb, p, txDB, ws, jobs.NewRunRuleActionsWorker(client, do.MustInvoke[*rules.Module](injector),
-			jobs.RuleActionRunners(do.MustInvoke[*outboundmessages.Module](injector), do.MustInvoke[*contacts.Module](injector), do.MustInvoke[*automations.StepExecution](injector))))
+			do.MustInvoke[*automations.StepExecution](injector)))
 		add(tb, p, txDB, ws, eejobs.NewEntryEventWorker(edition.Audit))
 		add(tb, p, txDB, ws, eejobs.NewErasureEventWorker(edition.Erasures))
 		return p

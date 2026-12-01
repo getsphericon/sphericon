@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/httpspec"
@@ -40,7 +41,7 @@ func newHTTPRule(t *testing.T, env *testhelper.TestEnv, m *rules.Module) (id int
 
 func TestAnHTTPActionIsStoredSealed(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := rules.New(env.Cipher, env.Bus, nil, time.Now)
+	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now)
 
 	id, _ := newHTTPRule(t, env, m)
 
@@ -70,7 +71,7 @@ func draftOf(t *testing.T, r *ent.Rule) *ent.RuleVersion {
 // version holds.
 func TestEditingAnHTTPActionKeepsWhatIsNotResent(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := rules.New(env.Cipher, env.Bus, nil, time.Now)
+	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now)
 	s := env.DB.Scoped(fixtures.AcmeID)
 	id, actionID := newHTTPRule(t, env, m)
 	_, err := m.Publish(t.Context(), s, id, testhelper.RuleRevisionIn(t.Context(), t, s, id))
@@ -95,7 +96,7 @@ func TestEditingAnHTTPActionKeepsWhatIsNotResent(t *testing.T) {
 
 func TestAnInvalidHTTPActionIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := rules.New(env.Cipher, env.Bus, nil, time.Now)
+	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now)
 	cases := map[string]ruleaction.Action{
 		"no url":                  {Type: ruleaction.HTTP, Body: `{}`},
 		"not http":                {Type: ruleaction.HTTP, URL: "ftp://example.com", Body: `{}`},

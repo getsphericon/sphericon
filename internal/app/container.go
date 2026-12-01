@@ -479,7 +479,6 @@ var infraPackage = do.Package(
 			SecondFactor:         do.MustInvoke[*secondfactors.Module](i),
 			Passkeys:             do.MustInvoke[*passkeys.Module](i),
 			Orders:               do.MustInvoke[*orderrecording.UseCase](i),
-			Contacts:             do.MustInvoke[*contacts.Module](i),
 			ContactImports:       do.MustInvoke[*contactimports.Module](i),
 			CapturedMessages:     do.MustInvoke[*capturedmessages.Module](i),
 			Deletion:             do.MustInvoke[*workspacedeletion.UseCase](i),
@@ -1034,7 +1033,8 @@ var orchestrationPackage = do.Package(
 		return automations.NewViews(do.MustInvoke[*automations.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*rules.Module, error) {
-		return rules.New(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[deliveryClient](i).Doer, do.MustInvoke[Clock](i)), nil
+		return rules.New(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i),
+			do.MustInvoke[deliveryClient](i).Doer, do.MustInvoke[Clock](i)), nil
 	}),
 	// The steps of the Enrollments (the run_step and http_step jobs): a send is fenced against an
 	// exit of its Enrollment on the raw client.
