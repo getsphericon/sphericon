@@ -7,6 +7,7 @@ import (
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/contactimport"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 )
 
@@ -36,13 +37,13 @@ func (w *RunContactImportWorker) Timeout(*river.Job[contactimports.RunArgs]) tim
 	return contactImportTry + 10*time.Minute
 }
 
-// Work reads the import by id to learn its Workspace, before any scope exists, and runs a try of
+// Work reads the import's Workspace by its id, before any scope exists, and runs a try of
 // it in that Workspace's scope (ADR 0017). An import that is gone (its Workspace erased) has
 // nothing to run. A try that yields, or that a shutdown interrupts, runs again at once rather than
 // being retried, so that it spends none of the job's attempts; the last attempt's failure fails the
 // import.
 func (w *RunContactImportWorker) Work(ctx context.Context, job *river.Job[contactimports.RunArgs]) error {
-	imp, err := w.ent.ContactImport.Get(ctx, job.Args.ImportID)
+	imp, err := w.ent.ContactImport.Query().Where(contactimport.ID(job.Args.ImportID)).Select(contactimport.FieldWorkspaceID).Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil
 	}
@@ -50,7 +51,7 @@ func (w *RunContactImportWorker) Work(ctx context.Context, job *river.Job[contac
 		return err
 	}
 	return riverResult(w.imports.Work(ctx, w.ent.Scoped(imp.WorkspaceID), contactimports.WorkInput{
-		ImportID: imp.ID,
+		ImportID: job.Args.ImportID,
 		Attempt:  attemptOf(job.JobRow),
 		Until:    w.now().Add(contactImportTry),
 	}))

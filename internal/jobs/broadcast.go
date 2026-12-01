@@ -9,6 +9,7 @@ import (
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/kernel/jobextension"
@@ -120,10 +121,10 @@ func (w *SendRecipientWorker) Work(ctx context.Context, job *river.Job[SendRecip
 	return riverResult(w.del.DeliverRecipient(ctx, s, job.Args.RecipientID, attemptOf(job.JobRow)))
 }
 
-// broadcastScope loads the Broadcast row that names the Workspace and scopes to it (the job
-// entry point, ADR 0017).
+// broadcastScope reads the Workspace of the Broadcast row and scopes to it (the job entry point,
+// ADR 0017); a Broadcast that no longer exists is an error.
 func broadcastScope(ctx context.Context, client *ent.Client, broadcastID int64) (*ent.Scoped, error) {
-	b, err := client.Broadcast.Get(ctx, broadcastID)
+	b, err := client.Broadcast.Query().Where(broadcast.ID(broadcastID)).Select(broadcast.FieldWorkspaceID).Only(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("load broadcast %d: %w", broadcastID, err)
 	}

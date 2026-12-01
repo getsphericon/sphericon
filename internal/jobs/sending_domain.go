@@ -6,6 +6,7 @@ import (
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joindomains"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
@@ -46,14 +47,14 @@ func NewVerifySendingDomainWorker(client *ent.Client, domains *sendingdomains.Mo
 	return &VerifySendingDomainWorker{ent: client, domains: domains}
 }
 
-// Work reads the domain by id to learn its Workspace, before any scope exists, and checks it in
-// that Workspace's scope. An unknown id is an error.
+// Work reads the domain's Workspace by its id, before any scope exists, and checks it in that
+// Workspace's scope. An unknown id is an error.
 func (w *VerifySendingDomainWorker) Work(ctx context.Context, job *river.Job[VerifySendingDomainArgs]) error {
-	dom, err := w.ent.SendingDomain.Get(ctx, job.Args.SendingDomainID)
+	dom, err := w.ent.SendingDomain.Query().Where(sendingdomain.ID(job.Args.SendingDomainID)).Select(sendingdomain.FieldWorkspaceID).Only(ctx)
 	if err != nil {
 		return err
 	}
-	return w.domains.Recheck(ctx, w.ent.Scoped(dom.WorkspaceID), dom.ID)
+	return w.domains.Recheck(ctx, w.ent.Scoped(dom.WorkspaceID), job.Args.SendingDomainID)
 }
 
 // --- periodic re-check of all domains (verified is a live property, ADR 0010) ---
