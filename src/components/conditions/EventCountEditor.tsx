@@ -7,8 +7,8 @@ import { zEventLeafInput } from '../../generated/site/zod.gen.ts'
 import {
   emptyGroup,
   eventCount,
+  eventActionOf,
   eventCountOf,
-  eventFieldPrefix,
   isCountOperator,
   reachesPastKept,
   toCondition,
@@ -37,7 +37,7 @@ export function EventCountEditor(props: MantineValueEditorProps) {
   const { t } = useTranslation()
   const [opened, { open, close }] = useDisclosure(false)
   const context: ValueEditorContext = props.context ?? {}
-  const action = props.field.slice(eventFieldPrefix.length)
+  const action = eventActionOf(props.field)
   const count = eventCount(props.value)
   const change = (times?: number, withinDays?: number, filter?: ConditionDraft) =>
     props.handleOnChange(eventCountOf(times, withinDays, filter))

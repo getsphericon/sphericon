@@ -28,7 +28,7 @@ import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
 import { useTimeZone } from '../../hooks/useFormat.ts'
 import {
   customFieldId,
-  eventFieldPrefix,
+  eventFieldId,
   eventPresets,
   sentByFieldId,
   sentByOperator,
@@ -243,7 +243,7 @@ export function ConditionBuilder({
     }))
     // A System event reads as its name ("Opened an email"); a customer's action as it was tracked.
     const eventFields = (actionsQuery.data?.actions ?? []).map<Field>((action) => ({
-      name: `${eventFieldPrefix}${action}`,
+      name: eventFieldId(action),
       label:
         labelOf(action) === action ? t(($) => $.segments.didEvent, { action }) : labelOf(action),
       operators: eventOperators(t),
