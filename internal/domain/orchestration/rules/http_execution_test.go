@@ -15,7 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/httpcall"
+	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -38,9 +38,9 @@ func executionNow() time.Time {
 	return time.Date(2026, 10, 18, 9, 0, 0, 0, time.UTC)
 }
 
-func executionAttempt() httpcall.Attempt {
+func executionAttempt() jobrun.Attempt {
 	now := executionNow()
-	return httpcall.Attempt{Number: 1, Limit: 3, CreatedAt: now}
+	return jobrun.Attempt{Number: 1, Limit: 3, CreatedAt: now}
 }
 
 func TestHTTPExecutionRecordsSuccessOnItsFiring(t *testing.T) {
@@ -50,7 +50,7 @@ func TestHTTPExecutionRecordsSuccessOnItsFiring(t *testing.T) {
 	decision, err := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), httpResponse{status: http.StatusOK}, executionNow).ExecuteHTTP(t.Context(), env.DB.Scoped(fixtures.AcmeID), rules.ExecuteHTTPInput{FiringID: f.ID, Index: 0, Attempt: executionAttempt()})
 
 	require.NoError(t, err)
-	assert.Equal(t, httpcall.Execution{}, decision)
+	assert.Equal(t, jobrun.Outcome{}, decision)
 	stored := env.DB.RuleFiring.GetX(t.Context(), f.ID)
 	results, err := rules.DecodeResults(stored.Results)
 	require.NoError(t, err)
@@ -66,7 +66,7 @@ func TestHTTPExecutionLeavesTemporaryFailuresPendingUntilRecovery(t *testing.T) 
 	decision, err := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), httpResponse{status: http.StatusServiceUnavailable}, executionNow).ExecuteHTTP(t.Context(), s, rules.ExecuteHTTPInput{FiringID: f.ID, Index: 0, Attempt: executionAttempt()})
 
 	require.NoError(t, err)
-	require.Error(t, decision.Retry)
+	require.Error(t, decision.Err)
 	assert.Zero(t, decision.Wait)
 	stored := env.DB.RuleFiring.GetX(t.Context(), f.ID)
 	results, err := rules.DecodeResults(stored.Results)
@@ -78,7 +78,7 @@ func TestHTTPExecutionLeavesTemporaryFailuresPendingUntilRecovery(t *testing.T) 
 	attempt.Number = 2
 	decision, err = rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), httpResponse{status: http.StatusOK}, executionNow).ExecuteHTTP(t.Context(), s, rules.ExecuteHTTPInput{FiringID: f.ID, Index: 0, Attempt: attempt})
 	require.NoError(t, err)
-	assert.Equal(t, httpcall.Execution{}, decision)
+	assert.Equal(t, jobrun.Outcome{}, decision)
 	stored = env.DB.RuleFiring.GetX(t.Context(), f.ID)
 	results, err = rules.DecodeResults(stored.Results)
 	require.NoError(t, err)
@@ -93,7 +93,7 @@ func TestHTTPExecutionRecordsAGivenUpCallAsFailed(t *testing.T) {
 	decision, err := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), httpResponse{status: http.StatusNotFound, body: "gone"}, executionNow).ExecuteHTTP(t.Context(), env.DB.Scoped(fixtures.AcmeID), rules.ExecuteHTTPInput{FiringID: f.ID, Index: 0, Attempt: executionAttempt()})
 
 	require.NoError(t, err)
-	assert.Equal(t, httpcall.Execution{}, decision)
+	assert.Equal(t, jobrun.Outcome{}, decision)
 	stored := env.DB.RuleFiring.GetX(t.Context(), f.ID)
 	results, err := rules.DecodeResults(stored.Results)
 	require.NoError(t, err)
@@ -113,7 +113,7 @@ func TestHTTPExecutionRejectsAnInvalidRenderedBody(t *testing.T) {
 	decision, err := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), httpResponse{status: http.StatusOK}, executionNow).ExecuteHTTP(t.Context(), env.DB.Scoped(fixtures.AcmeID), rules.ExecuteHTTPInput{FiringID: f.ID, Index: 0, Attempt: executionAttempt()})
 
 	require.NoError(t, err)
-	assert.Equal(t, httpcall.Execution{}, decision)
+	assert.Equal(t, jobrun.Outcome{}, decision)
 	stored := env.DB.RuleFiring.GetX(t.Context(), f.ID)
 	results, err := rules.DecodeResults(stored.Results)
 	require.NoError(t, err)
@@ -132,7 +132,7 @@ func TestHTTPExecutionDoesNotRepeatADecidedAction(t *testing.T) {
 	decision, err := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), httpResponse{status: http.StatusServiceUnavailable}, executionNow).ExecuteHTTP(t.Context(), s, rules.ExecuteHTTPInput{FiringID: f.ID, Index: 0, Attempt: executionAttempt()})
 
 	require.NoError(t, err)
-	assert.Equal(t, httpcall.Execution{}, decision)
+	assert.Equal(t, jobrun.Outcome{}, decision)
 	stored := env.DB.RuleFiring.GetX(t.Context(), f.ID)
 	results, err := rules.DecodeResults(stored.Results)
 	require.NoError(t, err)
@@ -149,7 +149,7 @@ func TestHTTPExecutionOfAnErasedFiringDoesNothing(t *testing.T) {
 	decision, err := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), httpResponse{status: http.StatusServiceUnavailable}, executionNow).ExecuteHTTP(t.Context(), s, rules.ExecuteHTTPInput{FiringID: f.ID, Index: 0, Attempt: executionAttempt()})
 
 	require.NoError(t, err)
-	assert.Equal(t, httpcall.Execution{}, decision)
+	assert.Equal(t, jobrun.Outcome{}, decision)
 }
 
 func TestHTTPExecutionRecordsAMissingContactAsFailed(t *testing.T) {
@@ -164,7 +164,7 @@ func TestHTTPExecutionRecordsAMissingContactAsFailed(t *testing.T) {
 	decision, err := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), httpResponse{status: http.StatusOK}, executionNow).ExecuteHTTP(t.Context(), env.DB.Scoped(fixtures.AcmeID), rules.ExecuteHTTPInput{FiringID: f.ID, Index: 0, Attempt: executionAttempt()})
 
 	require.NoError(t, err)
-	assert.Equal(t, httpcall.Execution{}, decision)
+	assert.Equal(t, jobrun.Outcome{}, decision)
 	stored := env.DB.RuleFiring.GetX(t.Context(), f.ID)
 	results, err := rules.DecodeResults(stored.Results)
 	require.NoError(t, err)
@@ -179,7 +179,7 @@ func TestHTTPExecutionDecidesOnlyTheSelectedPendingAction(t *testing.T) {
 	decision, err := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), httpResponse{status: http.StatusOK}, executionNow).ExecuteHTTP(t.Context(), env.DB.Scoped(fixtures.AcmeID), rules.ExecuteHTTPInput{FiringID: f.ID, Index: 1, Attempt: executionAttempt()})
 
 	require.NoError(t, err)
-	assert.Equal(t, httpcall.Execution{}, decision)
+	assert.Equal(t, jobrun.Outcome{}, decision)
 	stored := env.DB.RuleFiring.GetX(t.Context(), f.ID)
 	results, err := rules.DecodeResults(stored.Results)
 	require.NoError(t, err)
@@ -203,7 +203,7 @@ func TestHTTPExecutionWaitsUntilRetryAfterFromTheResponseTime(t *testing.T) {
 	decision, err := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), response, func() time.Time { return now }).ExecuteHTTP(t.Context(), s, rules.ExecuteHTTPInput{FiringID: fixtures.RuleFiringHTTPPendingID, Index: 0, Attempt: executionAttempt()})
 
 	require.NoError(t, err)
-	assert.Equal(t, httpcall.Execution{Wait: 90 * time.Second}, decision)
+	assert.Equal(t, jobrun.Outcome{Wait: 90 * time.Second}, decision)
 	stored, err := s.RuleFiring().Get(t.Context(), fixtures.RuleFiringHTTPPendingID)
 	require.NoError(t, err)
 	results, err := rules.DecodeResults(stored.Results)

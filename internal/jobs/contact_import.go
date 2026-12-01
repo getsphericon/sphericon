@@ -2,7 +2,6 @@ package jobs
 
 import (
 	"context"
-	"errors"
 	"time"
 
 	"github.com/riverqueue/river"
@@ -39,8 +38,9 @@ func (w *RunContactImportWorker) Timeout(*river.Job[contactimports.RunArgs]) tim
 
 // Work reads the import by id to learn its Workspace, before any scope exists, and runs a try of
 // it in that Workspace's scope (ADR 0017). An import that is gone (its Workspace erased) has
-// nothing to run. A try that yields, or that a shutdown interrupts, is snoozed rather than retried,
-// so that it spends none of the job's attempts; the last attempt's failure fails the import.
+// nothing to run. A try that yields, or that a shutdown interrupts, runs again at once rather than
+// being retried, so that it spends none of the job's attempts; the last attempt's failure fails the
+// import.
 func (w *RunContactImportWorker) Work(ctx context.Context, job *river.Job[contactimports.RunArgs]) error {
 	imp, err := w.ent.ContactImport.Get(ctx, job.Args.ImportID)
 	if ent.IsNotFound(err) {
@@ -49,14 +49,9 @@ func (w *RunContactImportWorker) Work(ctx context.Context, job *river.Job[contac
 	if err != nil {
 		return err
 	}
-	out, err := w.imports.Work(ctx, w.ent.Scoped(imp.WorkspaceID), contactimports.WorkInput{
-		ImportID:    imp.ID,
-		LastAttempt: job.Attempt >= job.MaxAttempts,
-		Until:       w.now().Add(contactImportTry),
-	})
-	switch {
-	case err != nil && errors.Is(ctx.Err(), context.Canceled), err == nil && out == contactimports.Paused:
-		return river.JobSnooze(0)
-	}
-	return err
+	return riverResult(w.imports.Work(ctx, w.ent.Scoped(imp.WorkspaceID), contactimports.WorkInput{
+		ImportID: imp.ID,
+		Attempt:  attemptOf(job.JobRow),
+		Until:    w.now().Add(contactImportTry),
+	}))
 }

@@ -67,8 +67,7 @@ func (w *SendBroadcastWorker) Work(ctx context.Context, job *river.Job[broadcast
 	if err != nil {
 		return err
 	}
-	out := w.del.RunQueued(ctx, s, job.Args)
-	return riverResult(out.Wait, out.Err)
+	return riverResult(w.del.RunQueued(ctx, s, job.Args))
 }
 
 // RecipientJobs is the river adapter of the Broadcast delivery's scheduling seam
@@ -118,18 +117,7 @@ func (w *SendRecipientWorker) Work(ctx context.Context, job *river.Job[SendRecip
 	if err != nil || s == nil {
 		return err // no such recipient: erased with its Contact after the job was queued
 	}
-	attempt := broadcasts.Attempt{Number: job.Attempt, Limit: job.MaxAttempts}
-	out := w.del.DeliverRecipient(ctx, s, job.Args.RecipientID, attempt)
-	return riverResult(out.Wait, out.Err)
-}
-
-// riverResult is a module's outcome (a Broadcast's, a Confirmation request's) as river reads it:
-// a wait is a snooze, which spends no attempt, and any other error spends one.
-func riverResult(wait time.Duration, err error) error {
-	if wait > 0 {
-		return river.JobSnooze(wait)
-	}
-	return err
+	return riverResult(w.del.DeliverRecipient(ctx, s, job.Args.RecipientID, attemptOf(job.JobRow)))
 }
 
 // broadcastScope loads the Broadcast row that names the Workspace and scopes to it (the job

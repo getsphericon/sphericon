@@ -18,9 +18,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -58,7 +58,7 @@ func TestMCPEnrollmentsMarkTheKeptResponseUntrusted(t *testing.T) {
 	}
 	stepper := automations.NewStepExecution(env.Bus, env.OutboundModule(), testhelper.Module[*contacts.Module](env), unfenced, env.Cipher, answering{body: string(body)}, time.Now)
 	_, err = stepper.ExecuteHTTP(ctx, s, automations.ExecuteHTTPInput{
-		RunID: runID, StepID: env.CurrentStepID(t, runID), Attempt: httpcall.Attempt{Number: 1, Limit: 3, CreatedAt: time.Now()},
+		RunID: runID, StepID: env.CurrentStepID(t, runID), Attempt: jobrun.Attempt{Number: 1, Limit: 3, CreatedAt: time.Now()},
 	})
 	require.NoError(t, err)
 	session := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeEnrollmentsRead))

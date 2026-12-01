@@ -70,12 +70,12 @@ func (w *DeliverWebhookWorker) Work(ctx context.Context, job *river.Job[DeliverW
 	}
 	x, err := w.mod.Deliver(ctx, w.ent.Scoped(e.WorkspaceID), e, webhookendpoints.DeliverInput{
 		EventName: job.Args.EventName, DeliveryID: job.Args.DeliveryID, Body: job.Args.Body,
-		Attempt: hookAttempt(job.JobRow),
+		Attempt: attemptOf(job.JobRow),
 	})
 	if err != nil {
 		return err
 	}
-	return executionResult(x)
+	return riverResult(x)
 }
 
 // NewWebhookDispatcher is the dispatcher that queues the deliveries of an event through the river

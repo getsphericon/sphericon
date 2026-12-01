@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/csvimport"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -103,9 +104,10 @@ func TestTheSweepResumesARunWhoseJobIsGone(t *testing.T) {
 	ctx := t.Context()
 	id := runningImportOf(t, env, 1500)
 	// A first try wrote a batch, then its process died and its job went with it.
-	_, err := testhelper.Module[*contactimports.Module](env).Work(ctx, env.DB.Scoped(fixtures.AcmeID),
-		contactimports.WorkInput{ImportID: id, Until: env.FixturesNow().Add(-time.Hour)})
-	require.NoError(t, err)
+	first := testhelper.Module[*contactimports.Module](env).Work(ctx, env.DB.Scoped(fixtures.AcmeID), contactimports.WorkInput{
+		ImportID: id, Attempt: jobrun.Attempt{Number: 1, Limit: contactimports.RunAttempts}, Until: env.FixturesNow().Add(-time.Hour),
+	})
+	require.NoError(t, first.Err)
 	env.DeleteJobs(t, contactimports.RunArgs{})
 
 	sweepContactImports(t, env)

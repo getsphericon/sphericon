@@ -11,6 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
+	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 )
 
 var queuedAt = time.Date(2026, 10, 18, 9, 0, 0, 0, time.UTC)
@@ -101,8 +102,8 @@ func TestEachPolicyDecidesEveryFailureWithAttemptsLeftAndOnTheLastAttempt(t *tes
 	}
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
-			left := httpcall.Attempt{Number: 1, Limit: 3, CreatedAt: queuedAt}
-			last := httpcall.Attempt{Number: 3, Limit: 3, CreatedAt: queuedAt}
+			left := jobrun.Attempt{Number: 1, Limit: 3, CreatedAt: queuedAt}
+			last := jobrun.Attempt{Number: 3, Limit: 3, CreatedAt: queuedAt}
 			now := queuedAt.Add(tc.age)
 
 			oneOffLeft := httpcall.OneOff.Decide(tc.err, left, now)
@@ -121,7 +122,7 @@ func TestEachPolicyDecidesEveryFailureWithAttemptsLeftAndOnTheLastAttempt(t *tes
 // failedAttempt draws any failure a call can end with, the attempt it ended and when.
 type failedAttempt struct {
 	err     error
-	attempt httpcall.Attempt
+	attempt jobrun.Attempt
 	now     time.Time
 }
 
@@ -134,7 +135,7 @@ func drawFailedAttempt(t *rapid.T) failedAttempt {
 	age := time.Duration(rapid.Int64Range(0, int64(2*webhook.HookRetryHorizon)).Draw(t, "age"))
 	return failedAttempt{
 		err:     &webhook.DeliveryError{Kind: kind, Status: code, RetryAfter: retryAfter},
-		attempt: httpcall.Attempt{Number: number, Limit: limit, CreatedAt: queuedAt},
+		attempt: jobrun.Attempt{Number: number, Limit: limit, CreatedAt: queuedAt},
 		now:     queuedAt.Add(age),
 	}
 }
