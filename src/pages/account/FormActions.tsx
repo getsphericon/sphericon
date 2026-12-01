@@ -1,8 +1,9 @@
 import { Button, Group } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-// The footer of a security form in its modal: Cancel closes it, the submit button runs the step.
-// A step that takes something away (a Passkey, the Second factor) is `destructive`: a red button.
+// The footer of an account form in its modal: Cancel closes it, the submit button runs the step.
+// A step that takes something away (a Passkey, the Second factor, the User) is `destructive`: a red
+// button. A form shown outside a modal has nothing to cancel and no `onCancel`.
 export function FormActions({
   submitLabel,
   loading,
@@ -12,14 +13,16 @@ export function FormActions({
   submitLabel: string
   loading: boolean
   destructive?: boolean
-  onCancel: () => void
+  onCancel?: (() => void) | undefined
 }) {
   const { t } = useTranslation()
   return (
     <Group justify="flex-end">
-      <Button variant="default" onClick={onCancel}>
-        {t(($) => $.actions.cancel)}
-      </Button>
+      {onCancel ? (
+        <Button variant="default" onClick={onCancel}>
+          {t(($) => $.actions.cancel)}
+        </Button>
+      ) : null}
       <Button type="submit" loading={loading} {...(destructive ? { color: 'red' } : {})}>
         {submitLabel}
       </Button>

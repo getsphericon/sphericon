@@ -26,6 +26,7 @@ import { Route as loginRoute } from '../../routes/login.tsx'
 import { browserTimeZone, TIME_ZONES } from '../../utils/datetime.ts'
 import { regionalFormatOptions } from '../../utils/regionalFormats.ts'
 import { DeleteUserSection } from './DeleteUserForm.tsx'
+import { FormActions } from './FormActions.tsx'
 import { OptionalConsentsSection } from './OptionalConsentsSection.tsx'
 
 // ProfileForm is split out so the Mantine form seeds its initial values from the
@@ -129,14 +130,11 @@ function PasswordForm({ onClose }: { onClose: () => void }) {
           required
           {...form.getInputProps('newPassword')}
         />
-        <Group justify="flex-end">
-          <Button variant="default" onClick={onClose}>
-            {t(($) => $.actions.cancel)}
-          </Button>
-          <Button type="submit" loading={updateMutation.isPending}>
-            {t(($) => $.profile.passwordSectionTitle)}
-          </Button>
-        </Group>
+        <FormActions
+          submitLabel={t(($) => $.profile.passwordSectionTitle)}
+          loading={updateMutation.isPending}
+          onCancel={onClose}
+        />
       </Stack>
     </form>
   )
@@ -175,14 +173,11 @@ function EmailForm({ onClose }: { onClose: () => void }) {
           required
           {...form.getInputProps('currentPassword')}
         />
-        <Group justify="flex-end">
-          <Button variant="default" onClick={onClose}>
-            {t(($) => $.actions.cancel)}
-          </Button>
-          <Button type="submit" loading={changeMutation.isPending}>
-            {t(($) => $.profile.changeEmailButton)}
-          </Button>
-        </Group>
+        <FormActions
+          submitLabel={t(($) => $.profile.changeEmailButton)}
+          loading={changeMutation.isPending}
+          onCancel={onClose}
+        />
       </Stack>
     </form>
   )
