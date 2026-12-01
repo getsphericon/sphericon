@@ -172,10 +172,8 @@ func (recordedWorker) Work(context.Context, *river.Job[recordedArgs]) error { re
 
 // recorder is the harness's consumer of every live event (recordedArgs).
 var recorder = events.Consumer{
-	Wants: func(env events.Envelope, _ events.DomainEvent) bool { return !events.IsHistory(env) },
-	Job: func(env events.Envelope, _ events.DomainEvent) river.JobArgs {
-		return recordedArgs{events.EventJob{Envelope: env}}
-	},
+	Wants: func(p events.Published) bool { return !events.IsHistory(p.Envelope) },
+	Job:   events.EnvelopeJob[recordedArgs],
 }
 
 // EventJobs are the envelopes of the queued jobs of an event consumer's kind, oldest first: the

@@ -21,9 +21,10 @@ func TestEveryConsumersJobRunsInTheEventsQueue(t *testing.T) {
 		env := events.Envelope{ID: "evt", Name: name, WorkspaceID: fixtures.AcmeID, Data: []byte(`{"action":"` + name + `"}`)}
 		ev, err := events.Decode(env)
 		require.NoError(t, err, name)
-		wanting := lo.Filter(jobs.EventConsumers(), func(c events.Consumer, _ int) bool { return c.Wants(env, ev) })
+		published := events.PublishedOf(env, ev)
+		wanting := lo.Filter(jobs.EventConsumers(), func(c events.Consumer, _ int) bool { return c.Wants(published) })
 		for _, c := range wanting {
-			args := c.Job(env, ev)
+			args := c.Job(published)
 			withOpts, ok := args.(river.JobArgsWithInsertOpts)
 			require.True(t, ok, "%s: %s declares no InsertOpts", name, args.Kind())
 			queue := withOpts.InsertOpts().Queue

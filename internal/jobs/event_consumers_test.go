@@ -101,7 +101,7 @@ func TestAnEventPublishedByAnEventJobIsCausedByTheHandledEvent(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 	sqlDB, bus := env.SQLDB, env.Bus
 	bus.UseConsumers(events.Consumer{
-		Wants: func(env events.Envelope, _ events.DomainEvent) bool { return env.Name == systemevent.ContactCreated },
+		Wants: func(p events.Published) bool { return p.Envelope.Name == systemevent.ContactCreated },
 		Job:   events.EnvelopeJob[chainArgs],
 	})
 	// The handled event is published while handling another, the chain's root.

@@ -24,7 +24,7 @@ import (
 // endpoint may receive.
 func TestOnlyLiveEventsAndOptInChangesAreHandedToTheWebhooksConsumer(t *testing.T) {
 	webhooks, ok := lo.Find(jobs.EventConsumers(), func(c events.Consumer) bool {
-		return c.Job(events.Envelope{}, &events.CollectedEvent{}).Kind() == jobs.WebhookEventArgs{}.Kind()
+		return c.Job(events.PublishedOf(events.Envelope{}, &events.CollectedEvent{})).Kind() == jobs.WebhookEventArgs{}.Kind()
 	})
 	require.True(t, ok, "the webhooks consumer is registered")
 
@@ -33,11 +33,11 @@ func TestOnlyLiveEventsAndOptInChangesAreHandedToTheWebhooksConsumer(t *testing.
 		ev, err := events.Decode(env)
 		require.NoError(t, err, name)
 		reachesEndpoints := !events.IsUnprojected(name) || slices.Contains([]string{events.NameAuditEntry, events.NameAttentionOpened, events.NameAttentionResolved}, name)
-		handed := webhooks.Wants(env, ev)
+		handed := webhooks.Wants(events.PublishedOf(env, ev))
 		assert.Equal(t, reachesEndpoints, handed, "%s: only live Events and opt-in changes leave through an endpoint", name)
 	}
 	history := &events.CollectedEvent{WorkspaceID: fixtures.AcmeID, Action: "purchase"}
-	historyWanted := webhooks.Wants(events.Envelope{Name: events.NameCollected, Cause: events.Backfill()}, history)
+	historyWanted := webhooks.Wants(events.PublishedOf(events.Envelope{Name: events.NameCollected, Cause: events.Backfill()}, history))
 	assert.False(t, historyWanted, "loaded history is never delivered")
 }
 

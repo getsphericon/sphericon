@@ -24,13 +24,13 @@ func (MessageObservationArgs) InsertOpts() river.InsertOpts {
 	return river.InsertOpts{Queue: events.QueueEvents}
 }
 
-func observesMessage(env events.Envelope, ev events.DomainEvent) bool {
-	_, ok := outboundmessages.ObservationOf(env, ev)
+func observesMessage(p events.Published) bool {
+	_, ok := outboundmessages.ObservationOf(p.Envelope, p.Event)
 	return ok
 }
-func observeMessage(env events.Envelope, ev events.DomainEvent) river.JobArgs {
-	observation, _ := outboundmessages.ObservationOf(env, ev)
-	return MessageObservationArgs{WorkspaceID: env.WorkspaceID, Observation: observation}
+func observeMessage(p events.Published) river.JobArgs {
+	observation, _ := outboundmessages.ObservationOf(p.Envelope, p.Event)
+	return MessageObservationArgs{WorkspaceID: p.Envelope.WorkspaceID, Observation: observation}
 }
 
 type MessageObservationWorker struct {
