@@ -3822,25 +3822,6 @@ export const zAutomationWaitUntilFigures = z.object({
 });
 
 /**
- * An automation's engagement figures over its whole history and its results over a period
- */
-export const zAutomationReport = z.object({
-  opens: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  clicks: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  delivered: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  bounced: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  complained: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  captured: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  revenue: zMessageRevenue,
-  links: z.array(zLinkClicks),
-  results: zAutomationResults,
-  steps: z.array(zAutomationStepFigures),
-  versionSteps: z.array(zAutomationVersionStepFigures),
-  paths: z.array(zAutomationPathFigures),
-  waitUntilSteps: z.array(zAutomationWaitUntilFigures)
-});
-
-/**
  * A Wait for event waits for an open or a click of the message a send Step sent to this
  * Enrollment (ADR 0124), with the meaning of a Branch's test of that message (ADR 0122): its first
  * human open or click, whenever it happened, one before the Enrollment reached the Step included. It
@@ -4832,6 +4813,26 @@ export const zRevenuePerRecipient = z.object({
   trackedMessages: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   value: z.number().nullable(),
   creditClosesAt: zTimestamp.nullable()
+});
+
+/**
+ * An automation's engagement figures over its whole history and its results over a period
+ */
+export const zAutomationReport = z.object({
+  opens: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  clicks: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  delivered: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  bounced: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  complained: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  captured: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  revenue: zMessageRevenue,
+  revenuePerRecipient: zRevenuePerRecipient,
+  links: z.array(zLinkClicks),
+  results: zAutomationResults,
+  steps: z.array(zAutomationStepFigures),
+  versionSteps: z.array(zAutomationVersionStepFigures),
+  paths: z.array(zAutomationPathFigures),
+  waitUntilSteps: z.array(zAutomationWaitUntilFigures)
 });
 
 /**
@@ -7178,6 +7179,7 @@ export const zSiteAutomationResource = z.object({
   draft: zAutomationVersion.nullable(),
   archivedAt: zTimestamp.nullable(),
   revenue: zMessageRevenue.exactOptional(),
+  revenuePerRecipient: zRevenuePerRecipient.exactOptional(),
   warnings: z.array(zAutomationStepWarnings).exactOptional(),
   revision: zRevision,
   createdAt: zTimestamp,

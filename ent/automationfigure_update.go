@@ -386,6 +386,47 @@ func (_u *AutomationFigureUpdate) AddCaptured(v int) *AutomationFigureUpdate {
 	return _u
 }
 
+// SetUntracked sets the "untracked" field.
+func (_u *AutomationFigureUpdate) SetUntracked(v int) *AutomationFigureUpdate {
+	_u.mutation.ResetUntracked()
+	_u.mutation.SetUntracked(v)
+	return _u
+}
+
+// SetNillableUntracked sets the "untracked" field if the given value is not nil.
+func (_u *AutomationFigureUpdate) SetNillableUntracked(v *int) *AutomationFigureUpdate {
+	if v != nil {
+		_u.SetUntracked(*v)
+	}
+	return _u
+}
+
+// AddUntracked adds value to the "untracked" field.
+func (_u *AutomationFigureUpdate) AddUntracked(v int) *AutomationFigureUpdate {
+	_u.mutation.AddUntracked(v)
+	return _u
+}
+
+// SetLastTrackedSentAt sets the "last_tracked_sent_at" field.
+func (_u *AutomationFigureUpdate) SetLastTrackedSentAt(v time.Time) *AutomationFigureUpdate {
+	_u.mutation.SetLastTrackedSentAt(v)
+	return _u
+}
+
+// SetNillableLastTrackedSentAt sets the "last_tracked_sent_at" field if the given value is not nil.
+func (_u *AutomationFigureUpdate) SetNillableLastTrackedSentAt(v *time.Time) *AutomationFigureUpdate {
+	if v != nil {
+		_u.SetLastTrackedSentAt(*v)
+	}
+	return _u
+}
+
+// ClearLastTrackedSentAt clears the value of the "last_tracked_sent_at" field.
+func (_u *AutomationFigureUpdate) ClearLastTrackedSentAt() *AutomationFigureUpdate {
+	_u.mutation.ClearLastTrackedSentAt()
+	return _u
+}
+
 // SetWorkspace sets the "workspace" edge to the Workspace entity.
 func (_u *AutomationFigureUpdate) SetWorkspace(v *Workspace) *AutomationFigureUpdate {
 	return _u.SetWorkspaceID(v.ID)
@@ -520,6 +561,11 @@ func (_u *AutomationFigureUpdate) check() error {
 			return &ValidationError{Name: "captured", err: fmt.Errorf(`ent: validator failed for field "AutomationFigure.captured": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.Untracked(); ok {
+		if err := automationfigure.UntrackedValidator(v); err != nil {
+			return &ValidationError{Name: "untracked", err: fmt.Errorf(`ent: validator failed for field "AutomationFigure.untracked": %w`, err)}
+		}
+	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "AutomationFigure.workspace"`)
 	}
@@ -648,6 +694,18 @@ func (_u *AutomationFigureUpdate) sqlSave(ctx context.Context) (_node int, err e
 	}
 	if value, ok := _u.mutation.AddedCaptured(); ok {
 		_spec.AddField(automationfigure.FieldCaptured, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.Untracked(); ok {
+		_spec.SetField(automationfigure.FieldUntracked, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedUntracked(); ok {
+		_spec.AddField(automationfigure.FieldUntracked, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.LastTrackedSentAt(); ok {
+		_spec.SetField(automationfigure.FieldLastTrackedSentAt, field.TypeTime, value)
+	}
+	if _u.mutation.LastTrackedSentAtCleared() {
+		_spec.ClearField(automationfigure.FieldLastTrackedSentAt, field.TypeTime)
 	}
 	if _u.mutation.WorkspaceCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -1056,6 +1114,47 @@ func (_u *AutomationFigureUpdateOne) AddCaptured(v int) *AutomationFigureUpdateO
 	return _u
 }
 
+// SetUntracked sets the "untracked" field.
+func (_u *AutomationFigureUpdateOne) SetUntracked(v int) *AutomationFigureUpdateOne {
+	_u.mutation.ResetUntracked()
+	_u.mutation.SetUntracked(v)
+	return _u
+}
+
+// SetNillableUntracked sets the "untracked" field if the given value is not nil.
+func (_u *AutomationFigureUpdateOne) SetNillableUntracked(v *int) *AutomationFigureUpdateOne {
+	if v != nil {
+		_u.SetUntracked(*v)
+	}
+	return _u
+}
+
+// AddUntracked adds value to the "untracked" field.
+func (_u *AutomationFigureUpdateOne) AddUntracked(v int) *AutomationFigureUpdateOne {
+	_u.mutation.AddUntracked(v)
+	return _u
+}
+
+// SetLastTrackedSentAt sets the "last_tracked_sent_at" field.
+func (_u *AutomationFigureUpdateOne) SetLastTrackedSentAt(v time.Time) *AutomationFigureUpdateOne {
+	_u.mutation.SetLastTrackedSentAt(v)
+	return _u
+}
+
+// SetNillableLastTrackedSentAt sets the "last_tracked_sent_at" field if the given value is not nil.
+func (_u *AutomationFigureUpdateOne) SetNillableLastTrackedSentAt(v *time.Time) *AutomationFigureUpdateOne {
+	if v != nil {
+		_u.SetLastTrackedSentAt(*v)
+	}
+	return _u
+}
+
+// ClearLastTrackedSentAt clears the value of the "last_tracked_sent_at" field.
+func (_u *AutomationFigureUpdateOne) ClearLastTrackedSentAt() *AutomationFigureUpdateOne {
+	_u.mutation.ClearLastTrackedSentAt()
+	return _u
+}
+
 // SetWorkspace sets the "workspace" edge to the Workspace entity.
 func (_u *AutomationFigureUpdateOne) SetWorkspace(v *Workspace) *AutomationFigureUpdateOne {
 	return _u.SetWorkspaceID(v.ID)
@@ -1203,6 +1302,11 @@ func (_u *AutomationFigureUpdateOne) check() error {
 			return &ValidationError{Name: "captured", err: fmt.Errorf(`ent: validator failed for field "AutomationFigure.captured": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.Untracked(); ok {
+		if err := automationfigure.UntrackedValidator(v); err != nil {
+			return &ValidationError{Name: "untracked", err: fmt.Errorf(`ent: validator failed for field "AutomationFigure.untracked": %w`, err)}
+		}
+	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "AutomationFigure.workspace"`)
 	}
@@ -1348,6 +1452,18 @@ func (_u *AutomationFigureUpdateOne) sqlSave(ctx context.Context) (_node *Automa
 	}
 	if value, ok := _u.mutation.AddedCaptured(); ok {
 		_spec.AddField(automationfigure.FieldCaptured, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.Untracked(); ok {
+		_spec.SetField(automationfigure.FieldUntracked, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedUntracked(); ok {
+		_spec.AddField(automationfigure.FieldUntracked, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.LastTrackedSentAt(); ok {
+		_spec.SetField(automationfigure.FieldLastTrackedSentAt, field.TypeTime, value)
+	}
+	if _u.mutation.LastTrackedSentAtCleared() {
+		_spec.ClearField(automationfigure.FieldLastTrackedSentAt, field.TypeTime)
 	}
 	if _u.mutation.WorkspaceCleared() {
 		edge := &sqlgraph.EdgeSpec{

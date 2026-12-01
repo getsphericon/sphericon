@@ -7612,6 +7612,9 @@ type AutomationFigureMutation struct {
 	addcomplained                      *int
 	captured                           *int
 	addcaptured                        *int
+	untracked                          *int
+	adduntracked                       *int
+	last_tracked_sent_at               *time.Time
 	clearedFields                      map[string]struct{}
 	workspace                          *int64
 	clearedworkspace                   bool
@@ -8840,6 +8843,111 @@ func (m *AutomationFigureMutation) ResetCaptured() {
 	m.addcaptured = nil
 }
 
+// SetUntracked sets the "untracked" field.
+func (m *AutomationFigureMutation) SetUntracked(i int) {
+	m.untracked = &i
+	m.adduntracked = nil
+}
+
+// Untracked returns the value of the "untracked" field in the mutation.
+func (m *AutomationFigureMutation) Untracked() (r int, exists bool) {
+	v := m.untracked
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUntracked returns the old "untracked" field's value of the AutomationFigure entity.
+// If the AutomationFigure object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationFigureMutation) OldUntracked(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUntracked is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUntracked requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUntracked: %w", err)
+	}
+	return oldValue.Untracked, nil
+}
+
+// AddUntracked adds i to the "untracked" field.
+func (m *AutomationFigureMutation) AddUntracked(i int) {
+	if m.adduntracked != nil {
+		*m.adduntracked += i
+	} else {
+		m.adduntracked = &i
+	}
+}
+
+// AddedUntracked returns the value that was added to the "untracked" field in this mutation.
+func (m *AutomationFigureMutation) AddedUntracked() (r int, exists bool) {
+	v := m.adduntracked
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUntracked resets all changes to the "untracked" field.
+func (m *AutomationFigureMutation) ResetUntracked() {
+	m.untracked = nil
+	m.adduntracked = nil
+}
+
+// SetLastTrackedSentAt sets the "last_tracked_sent_at" field.
+func (m *AutomationFigureMutation) SetLastTrackedSentAt(t time.Time) {
+	m.last_tracked_sent_at = &t
+}
+
+// LastTrackedSentAt returns the value of the "last_tracked_sent_at" field in the mutation.
+func (m *AutomationFigureMutation) LastTrackedSentAt() (r time.Time, exists bool) {
+	v := m.last_tracked_sent_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastTrackedSentAt returns the old "last_tracked_sent_at" field's value of the AutomationFigure entity.
+// If the AutomationFigure object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationFigureMutation) OldLastTrackedSentAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastTrackedSentAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastTrackedSentAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastTrackedSentAt: %w", err)
+	}
+	return oldValue.LastTrackedSentAt, nil
+}
+
+// ClearLastTrackedSentAt clears the value of the "last_tracked_sent_at" field.
+func (m *AutomationFigureMutation) ClearLastTrackedSentAt() {
+	m.last_tracked_sent_at = nil
+	m.clearedFields[automationfigure.FieldLastTrackedSentAt] = struct{}{}
+}
+
+// LastTrackedSentAtCleared returns if the "last_tracked_sent_at" field was cleared in this mutation.
+func (m *AutomationFigureMutation) LastTrackedSentAtCleared() bool {
+	_, ok := m.clearedFields[automationfigure.FieldLastTrackedSentAt]
+	return ok
+}
+
+// ResetLastTrackedSentAt resets all changes to the "last_tracked_sent_at" field.
+func (m *AutomationFigureMutation) ResetLastTrackedSentAt() {
+	m.last_tracked_sent_at = nil
+	delete(m.clearedFields, automationfigure.FieldLastTrackedSentAt)
+}
+
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
 func (m *AutomationFigureMutation) ClearWorkspace() {
 	m.clearedworkspace = true
@@ -8955,7 +9063,7 @@ func (m *AutomationFigureMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *AutomationFigureMutation) Fields() []string {
-	fields := make([]string, 0, 22)
+	fields := make([]string, 0, 24)
 	if m.created_at != nil {
 		fields = append(fields, automationfigure.FieldCreatedAt)
 	}
@@ -9022,6 +9130,12 @@ func (m *AutomationFigureMutation) Fields() []string {
 	if m.captured != nil {
 		fields = append(fields, automationfigure.FieldCaptured)
 	}
+	if m.untracked != nil {
+		fields = append(fields, automationfigure.FieldUntracked)
+	}
+	if m.last_tracked_sent_at != nil {
+		fields = append(fields, automationfigure.FieldLastTrackedSentAt)
+	}
 	return fields
 }
 
@@ -9074,6 +9188,10 @@ func (m *AutomationFigureMutation) Field(name string) (ent.Value, bool) {
 		return m.Complained()
 	case automationfigure.FieldCaptured:
 		return m.Captured()
+	case automationfigure.FieldUntracked:
+		return m.Untracked()
+	case automationfigure.FieldLastTrackedSentAt:
+		return m.LastTrackedSentAt()
 	}
 	return nil, false
 }
@@ -9127,6 +9245,10 @@ func (m *AutomationFigureMutation) OldField(ctx context.Context, name string) (e
 		return m.OldComplained(ctx)
 	case automationfigure.FieldCaptured:
 		return m.OldCaptured(ctx)
+	case automationfigure.FieldUntracked:
+		return m.OldUntracked(ctx)
+	case automationfigure.FieldLastTrackedSentAt:
+		return m.OldLastTrackedSentAt(ctx)
 	}
 	return nil, fmt.Errorf("unknown AutomationFigure field %s", name)
 }
@@ -9290,6 +9412,20 @@ func (m *AutomationFigureMutation) SetField(name string, value ent.Value) error 
 		}
 		m.SetCaptured(v)
 		return nil
+	case automationfigure.FieldUntracked:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUntracked(v)
+		return nil
+	case automationfigure.FieldLastTrackedSentAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastTrackedSentAt(v)
+		return nil
 	}
 	return fmt.Errorf("unknown AutomationFigure field %s", name)
 }
@@ -9346,6 +9482,9 @@ func (m *AutomationFigureMutation) AddedFields() []string {
 	if m.addcaptured != nil {
 		fields = append(fields, automationfigure.FieldCaptured)
 	}
+	if m.adduntracked != nil {
+		fields = append(fields, automationfigure.FieldUntracked)
+	}
 	return fields
 }
 
@@ -9386,6 +9525,8 @@ func (m *AutomationFigureMutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedComplained()
 	case automationfigure.FieldCaptured:
 		return m.AddedCaptured()
+	case automationfigure.FieldUntracked:
+		return m.AddedUntracked()
 	}
 	return nil, false
 }
@@ -9507,6 +9648,13 @@ func (m *AutomationFigureMutation) AddField(name string, value ent.Value) error 
 		}
 		m.AddCaptured(v)
 		return nil
+	case automationfigure.FieldUntracked:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUntracked(v)
+		return nil
 	}
 	return fmt.Errorf("unknown AutomationFigure numeric field %s", name)
 }
@@ -9514,7 +9662,11 @@ func (m *AutomationFigureMutation) AddField(name string, value ent.Value) error 
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *AutomationFigureMutation) ClearedFields() []string {
-	return nil
+	var fields []string
+	if m.FieldCleared(automationfigure.FieldLastTrackedSentAt) {
+		fields = append(fields, automationfigure.FieldLastTrackedSentAt)
+	}
+	return fields
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -9527,6 +9679,11 @@ func (m *AutomationFigureMutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *AutomationFigureMutation) ClearField(name string) error {
+	switch name {
+	case automationfigure.FieldLastTrackedSentAt:
+		m.ClearLastTrackedSentAt()
+		return nil
+	}
 	return fmt.Errorf("unknown AutomationFigure nullable field %s", name)
 }
 
@@ -9599,6 +9756,12 @@ func (m *AutomationFigureMutation) ResetField(name string) error {
 		return nil
 	case automationfigure.FieldCaptured:
 		m.ResetCaptured()
+		return nil
+	case automationfigure.FieldUntracked:
+		m.ResetUntracked()
+		return nil
+	case automationfigure.FieldLastTrackedSentAt:
+		m.ResetLastTrackedSentAt()
 		return nil
 	}
 	return fmt.Errorf("unknown AutomationFigure field %s", name)

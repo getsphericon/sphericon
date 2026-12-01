@@ -43,6 +43,9 @@ type Report struct {
 	// Revenue is the Orders credited to the Automation and their net revenue in the Reporting
 	// currency (ADR 0064), nil Currency until it is chosen.
 	Revenue orders.Revenue
+	// RevenuePerRecipient is Revenue over the Automation's tracked messages on every Channel, live
+	// and pruned (ADR 0191).
+	RevenuePerRecipient orders.PerRecipient
 	// Links counts the clicks by link, most clicked first.
 	Links []linkclick.Clicks
 	// Results is what the Enrollments did over the period and the period before it.
@@ -140,6 +143,10 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, p Report
 	if err != nil {
 		return Report{}, err
 	}
+	tracked, err := trackedOf(ctx, s, []int64{id})
+	if err != nil {
+		return Report{}, err
+	}
 	results, err := m.resultsOf(ctx, s, id, p)
 	if err != nil {
 		return Report{}, err
@@ -152,7 +159,8 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, p Report
 		return Report{}, err
 	}
 	report := Report{
-		Opens: opens, Clicks: linkclick.Total(links), Links: links, Revenue: revenue.Of(id), Results: results,
+		Opens: opens, Clicks: linkclick.Total(links), Links: links, Results: results,
+		Revenue: revenue.Of(id), RevenuePerRecipient: revenue.PerRecipient(id, tracked.of(id)),
 	}
 	if len(delivery) > 0 {
 		report.Delivered, report.Bounced, report.Complained = delivery[0].Delivered, delivery[0].Bounced, delivery[0].Complained

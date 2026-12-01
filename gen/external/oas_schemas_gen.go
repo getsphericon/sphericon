@@ -2999,6 +2999,10 @@ type AutomationReport struct {
 	Captured int32 `json:"captured"`
 	// Orders credited to the automation and their net revenue, over its whole history (ADR 0064).
 	Revenue MessageRevenue `json:"revenue"`
+	// The automation's attributed revenue over its tracked messages on every channel, over its whole
+	// history and its pruned messages included (ADR 0191); untracked messages excluded, not revenue per
+	// Contact.
+	RevenuePerRecipient RevenuePerRecipient `json:"revenuePerRecipient"`
 	// One entry per clicked link, most clicked first.
 	Links []LinkClicks `json:"links"`
 	// What the automation's enrollments did over the chosen period and the period before it.
@@ -3056,6 +3060,11 @@ func (s *AutomationReport) GetCaptured() int32 {
 // GetRevenue returns the value of Revenue.
 func (s *AutomationReport) GetRevenue() MessageRevenue {
 	return s.Revenue
+}
+
+// GetRevenuePerRecipient returns the value of RevenuePerRecipient.
+func (s *AutomationReport) GetRevenuePerRecipient() RevenuePerRecipient {
+	return s.RevenuePerRecipient
 }
 
 // GetLinks returns the value of Links.
@@ -3121,6 +3130,11 @@ func (s *AutomationReport) SetCaptured(val int32) {
 // SetRevenue sets the value of Revenue.
 func (s *AutomationReport) SetRevenue(val MessageRevenue) {
 	s.Revenue = val
+}
+
+// SetRevenuePerRecipient sets the value of RevenuePerRecipient.
+func (s *AutomationReport) SetRevenuePerRecipient(val RevenuePerRecipient) {
+	s.RevenuePerRecipient = val
 }
 
 // SetLinks sets the value of Links.

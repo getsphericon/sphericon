@@ -367,6 +367,8 @@ var (
 		{Name: "bounced", Type: field.TypeInt, Default: 0},
 		{Name: "complained", Type: field.TypeInt, Default: 0},
 		{Name: "captured", Type: field.TypeInt, Default: 0},
+		{Name: "untracked", Type: field.TypeInt, Default: 0},
+		{Name: "last_tracked_sent_at", Type: field.TypeTime, Nullable: true},
 		{Name: "automation_id", Type: field.TypeInt64},
 		{Name: "version_id", Type: field.TypeInt64},
 		{Name: "workspace_id", Type: field.TypeInt64},
@@ -379,19 +381,19 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "automation_figures_automations_automation",
-				Columns:    []*schema.Column{AutomationFiguresColumns[20]},
+				Columns:    []*schema.Column{AutomationFiguresColumns[22]},
 				RefColumns: []*schema.Column{AutomationsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "automation_figures_automation_versions_version",
-				Columns:    []*schema.Column{AutomationFiguresColumns[21]},
+				Columns:    []*schema.Column{AutomationFiguresColumns[23]},
 				RefColumns: []*schema.Column{AutomationVersionsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "automation_figures_workspaces_automation_figures",
-				Columns:    []*schema.Column{AutomationFiguresColumns[22]},
+				Columns:    []*schema.Column{AutomationFiguresColumns[24]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -400,12 +402,12 @@ var (
 			{
 				Name:    "automation_figures_workspace_automation_version_step",
 				Unique:  true,
-				Columns: []*schema.Column{AutomationFiguresColumns[22], AutomationFiguresColumns[20], AutomationFiguresColumns[21], AutomationFiguresColumns[3]},
+				Columns: []*schema.Column{AutomationFiguresColumns[24], AutomationFiguresColumns[22], AutomationFiguresColumns[23], AutomationFiguresColumns[3]},
 			},
 			{
 				Name:    "automation_figures_workspace_id_version_id",
 				Unique:  false,
-				Columns: []*schema.Column{AutomationFiguresColumns[22], AutomationFiguresColumns[21]},
+				Columns: []*schema.Column{AutomationFiguresColumns[24], AutomationFiguresColumns[23]},
 			},
 		},
 	}

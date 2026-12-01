@@ -1140,6 +1140,9 @@ model AutomationReport {
   /** Orders credited to the automation and their net revenue, over its whole history (ADR 0064) */
   revenue: MessageRevenue;
 
+  /** The automation's attributed revenue over its tracked messages on every channel, over its whole history and its pruned messages included (ADR 0191); untracked messages excluded, not revenue per Contact */
+  revenuePerRecipient: RevenuePerRecipient;
+
   /** One entry per clicked link, most clicked first */
   links: LinkClicks[];
 

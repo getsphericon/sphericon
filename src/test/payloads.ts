@@ -233,6 +233,7 @@ export const NO_AUTOMATION_REPORT: AutomationReport = {
   complained: 0,
   captured: 0,
   revenue: NO_REVENUE,
+  revenuePerRecipient: NO_REVENUE_PER_RECIPIENT,
   links: [],
   steps: [],
   versionSteps: [],

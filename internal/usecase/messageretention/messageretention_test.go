@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastfigure"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -67,6 +68,7 @@ type automationFigures struct {
 	Delivered, Bounced, Complained, Captured int
 	Steps                                    []automations.StepFigures
 	VersionSteps                             []automations.VersionStepFigures
+	RevenuePerRecipient                      orders.PerRecipient
 }
 
 // reports reads every finished Broadcast's Stats and every Automation's message figures.
@@ -89,7 +91,7 @@ func reports(t *testing.T, env *testhelper.TestEnv) (stats map[int64]broadcasts.
 		if err != nil {
 			continue // archived: no report
 		}
-		figures[a.ID] = automationFigures{r.Delivered, r.Bounced, r.Complained, r.Captured, r.Steps, r.VersionSteps}
+		figures[a.ID] = automationFigures{r.Delivered, r.Bounced, r.Complained, r.Captured, r.Steps, r.VersionSteps, r.RevenuePerRecipient}
 	}
 	return stats, figures
 }
@@ -107,6 +109,8 @@ func TestPruneMessagesKeepsEveryReportsFigures(t *testing.T) {
 	require.True(t, lo.SomeBy(lo.Values(beforeFigures), func(f automationFigures) bool {
 		return lo.SomeBy(f.Steps, func(st automations.StepFigures) bool { return st.SingleZone > 0 })
 	}), "an Automation has sends a Sending window judged by a single zone, which its pruned figures keep")
+	require.True(t, lo.SomeBy(lo.Values(beforeFigures), func(f automationFigures) bool { return f.RevenuePerRecipient.CreditClosesAt != nil }),
+		"an Automation has tracked messages, whose count and last send its pruned figures keep (ADR 0191)")
 
 	// Batches of one and a budget of three: every loop of the prune turns, and every run stops
 	// before its Workspace's work is done and the next one continues from what is left.

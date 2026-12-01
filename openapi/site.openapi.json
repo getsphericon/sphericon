@@ -13413,6 +13413,7 @@
           "complained",
           "captured",
           "revenue",
+          "revenuePerRecipient",
           "links",
           "results",
           "steps",
@@ -13458,6 +13459,14 @@
               }
             ],
             "description": "Orders credited to the automation and their net revenue, over its whole history (ADR 0064)"
+          },
+          "revenuePerRecipient": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RevenuePerRecipient"
+              }
+            ],
+            "description": "The automation's attributed revenue over its tracked messages on every channel, over its whole history and its pruned messages included (ADR 0191); untracked messages excluded, not revenue per Contact"
           },
           "links": {
             "type": "array",
@@ -23216,6 +23225,14 @@
               }
             ],
             "description": "Orders credited to the automation and their net revenue (ADR 0064); set on the list and on\nthe single read, absent on the responses of a change"
+          },
+          "revenuePerRecipient": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RevenuePerRecipient"
+              }
+            ],
+            "description": "The automation's attributed revenue over its tracked messages over its whole history (ADR\n0191), untracked messages excluded, not revenue per Contact; set on the list and on the single\nread, absent on the responses of a change"
           },
           "warnings": {
             "type": "array",

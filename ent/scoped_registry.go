@@ -551,6 +551,10 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetBounced(src.Bounced)
 				b.SetComplained(src.Complained)
 				b.SetCaptured(src.Captured)
+				b.SetUntracked(src.Untracked)
+				if src.LastTrackedSentAt != nil {
+					b.SetLastTrackedSentAt(*src.LastTrackedSentAt)
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
