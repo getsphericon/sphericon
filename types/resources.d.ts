@@ -2349,8 +2349,6 @@ export default interface Resources {
         "addButton": "Add a passkey",
         "addErrorTitle": "Could not add the passkey",
         "added": "Passkey added",
-        "cancel": "Cancel",
-        "continue": "Continue",
         "empty": "You have no passkeys yet. A passkey lets you sign in with your device, without typing an email or a password.",
         "lastUsed": "Last used {{date}}",
         "nameLabel": "Name this passkey (for example, My laptop)",

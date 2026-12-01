@@ -9,20 +9,20 @@ import {
   sitePasskeysListQueryKey,
   sitePasskeysRemoveMutation,
   sitePasskeysRenameMutation,
-} from '../generated/site/@tanstack/react-query.gen.ts'
+} from '../../generated/site/@tanstack/react-query.gen.ts'
 import {
   sitePasskeysBeginRegistration,
   sitePasskeysFinishRegistration,
-} from '../generated/site/sdk.gen.ts'
-import type { SitePasskey } from '../generated/site/types.gen.ts'
-import { zName } from '../generated/site/zod.gen.ts'
-import { useActionModal } from '../hooks/useActionModal.tsx'
-import { useFormat } from '../hooks/useFormat.ts'
-import { useResourceMutation } from '../hooks/useResourceMutation.ts'
-import { IdentityProof } from './IdentityProof.tsx'
-import { PasswordField } from './PasswordField.tsx'
-import { QueryBoundary } from './QueryBoundary.tsx'
-import { BlockSkeleton } from './Skeletons.tsx'
+} from '../../generated/site/sdk.gen.ts'
+import type { SitePasskey, SitePasskeyList } from '../../generated/site/types.gen.ts'
+import { zName } from '../../generated/site/zod.gen.ts'
+import { useActionModal } from '../../hooks/useActionModal.tsx'
+import { useFormat } from '../../hooks/useFormat.ts'
+import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { FormActions } from './FormActions.tsx'
+import { proofOf } from './proof.ts'
+import { ProofGate, ProofPasswordField } from './ProofGate.tsx'
+import { SecuritySection } from './SecuritySection.tsx'
 
 interface AddPasskey {
   name: string
@@ -35,13 +35,13 @@ async function addPasskey({ name, currentPassword }: AddPasskey, passwordless: b
   const begun = await sitePasskeysBeginRegistration({ throwOnError: true })
   const credential = await startRegistration({ optionsJSON: begun.data.options })
   return sitePasskeysFinishRegistration({
-    body: { name, credential: { ...credential }, ...(passwordless ? {} : { currentPassword }) },
+    body: { name, credential: { ...credential }, ...proofOf(passwordless, currentPassword) },
     throwOnError: true,
   })
 }
 
-// AddPasskeyForm names the new Passkey and gives the proof (the password, or nothing for a User
-// with no password whose provider proof is fresh) before the browser's authenticator answers.
+// AddPasskeyForm names the new Passkey and gives the proof before the browser's authenticator
+// answers.
 function AddPasskeyForm({ passwordless, onClose }: { passwordless: boolean; onClose: () => void }) {
   const { t } = useTranslation()
   const form = useForm({ initialValues: { name: '', currentPassword: '' } })
@@ -65,61 +65,43 @@ function AddPasskeyForm({ passwordless, onClose }: { passwordless: boolean; onCl
           maxLength={zName.maxLength ?? undefined}
           {...form.getInputProps('name')}
         />
-        {passwordless ? null : (
-          <PasswordField
-            label={t(($) => $.security.passwordLabel)}
-            required
-            {...form.getInputProps('currentPassword')}
-          />
-        )}
-        <Group justify="flex-end">
-          <Button variant="default" onClick={onClose}>
-            {t(($) => $.security.passkeys.cancel)}
-          </Button>
-          <Button type="submit" loading={add.isPending}>
-            {t(($) => $.security.passkeys.continue)}
-          </Button>
-        </Group>
+        <ProofPasswordField
+          passwordless={passwordless}
+          {...form.getInputProps('currentPassword')}
+        />
+        <FormActions
+          submitLabel={t(($) => $.actions.continue)}
+          loading={add.isPending}
+          onCancel={onClose}
+        />
       </Stack>
     </form>
   )
 }
 
 // The User's Passkeys (ADR 0052): the list with its names and last use, and the button that adds
-// one in a modal. Adding asks for the password, or for a fresh sign-in with a provider when the
-// User has none; a successful add ends the User's other sessions. The title is part of what loads,
-// since an Instance that cannot hold a Passkey shows no section at all.
-export function Passkeys({ returnTo }: { returnTo: string }) {
+// one in a modal. Adding asks for the proof (ProofGate); a successful add ends the User's other
+// sessions.
+export function Passkeys() {
   const { t } = useTranslation()
   return (
-    <QueryBoundary
-      fallback={
-        <Stack>
-          <Title order={4}>{t(($) => $.security.passkeys.title)}</Title>
-          <BlockSkeleton />
-        </Stack>
-      }
-      errorTitle={t(($) => $.security.loadErrorTitle)}
-    >
-      <PasskeyList returnTo={returnTo} />
-    </QueryBoundary>
+    <SecuritySection title={t(($) => $.security.passkeys.title)}>
+      <PasskeyList />
+    </SecuritySection>
   )
 }
 
-function PasskeyList({ returnTo }: { returnTo: string }) {
+function PasskeyList() {
   const { t } = useTranslation()
   const data = useSuspenseQuery(sitePasskeysListOptions()).data
 
-  const passwordless = !data.passwordSet
-  const needsProvider = passwordless && !data.identityProofFresh
   const add = useActionModal(
     t(($) => $.security.passkeys.addButton),
-    (close) =>
-      needsProvider ? (
-        <IdentityProof hint={t(($) => $.security.passkeys.providerLoginHint)} returnTo={returnTo} />
-      ) : (
-        <AddPasskeyForm passwordless={passwordless} onClose={close} />
-      ),
+    (close) => (
+      <ProofGate standing={data} hint={t(($) => $.security.passkeys.providerLoginHint)}>
+        {(passwordless) => <AddPasskeyForm passwordless={passwordless} onClose={close} />}
+      </ProofGate>
+    ),
   )
 
   // An Instance served on an IP address has no host name to bind a Passkey to.
@@ -136,13 +118,7 @@ function PasskeyList({ returnTo }: { returnTo: string }) {
         </Text>
       ) : null}
       {data.items.map((passkey) => (
-        <PasskeyRow
-          key={passkey.id}
-          passkey={passkey}
-          passwordless={passwordless}
-          needsProvider={needsProvider}
-          returnTo={returnTo}
-        />
+        <PasskeyRow key={passkey.id} passkey={passkey} standing={data} />
       ))}
       <Group justify="flex-end">
         <Button variant="default" onClick={add.open}>
@@ -179,21 +155,17 @@ function RenamePasskeyForm({ passkey, onClose }: { passkey: SitePasskey; onClose
           maxLength={zName.maxLength ?? undefined}
           {...form.getInputProps('name')}
         />
-        <Group justify="flex-end">
-          <Button variant="default" onClick={onClose}>
-            {t(($) => $.security.passkeys.cancel)}
-          </Button>
-          <Button type="submit" loading={rename.isPending}>
-            {t(($) => $.security.passkeys.save)}
-          </Button>
-        </Group>
+        <FormActions
+          submitLabel={t(($) => $.security.passkeys.save)}
+          loading={rename.isPending}
+          onCancel={onClose}
+        />
       </Stack>
     </form>
   )
 }
 
-// RemovePasskeyForm removes a Passkey once the proof is given (the password, or nothing for a
-// User with no password whose provider proof is fresh).
+// RemovePasskeyForm removes a Passkey once the proof is given.
 function RemovePasskeyForm({
   passkey,
   passwordless,
@@ -217,43 +189,30 @@ function RemovePasskeyForm({
       onSubmit={form.onSubmit((v) =>
         remove.mutate({
           path: { id: passkey.id },
-          body: passwordless ? {} : { currentPassword: v.currentPassword },
+          body: proofOf(passwordless, v.currentPassword),
         }),
       )}
     >
       <Stack>
-        {passwordless ? null : (
-          <PasswordField
-            label={t(($) => $.security.passwordLabel)}
-            required
-            data-autofocus
-            {...form.getInputProps('currentPassword')}
-          />
-        )}
-        <Group justify="flex-end">
-          <Button variant="default" onClick={onClose}>
-            {t(($) => $.security.passkeys.cancel)}
-          </Button>
-          <Button type="submit" color="red" loading={remove.isPending}>
-            {t(($) => $.security.passkeys.removeButton)}
-          </Button>
-        </Group>
+        <ProofPasswordField
+          passwordless={passwordless}
+          data-autofocus
+          {...form.getInputProps('currentPassword')}
+        />
+        <FormActions
+          submitLabel={t(($) => $.security.passkeys.removeButton)}
+          destructive
+          loading={remove.isPending}
+          onCancel={onClose}
+        />
       </Stack>
     </form>
   )
 }
 
-interface PasskeyRowProps {
-  passkey: SitePasskey
-  passwordless: boolean
-  needsProvider: boolean
-  returnTo: string
-}
-
 // One Passkey of the list: its name and last use, with a rename and a remove, each in a modal.
-// Removing asks for the same proof as adding (the password, or a fresh provider login) and ends
-// the User's other sessions (ADR 0052).
-function PasskeyRow({ passkey, passwordless, needsProvider, returnTo }: PasskeyRowProps) {
+// Removing asks for the same proof as adding and ends the User's other sessions (ADR 0052).
+function PasskeyRow({ passkey, standing }: { passkey: SitePasskey; standing: SitePasskeyList }) {
   const { t } = useTranslation()
   const { formatDate } = useFormat()
   const rename = useActionModal(
@@ -265,14 +224,11 @@ function PasskeyRow({ passkey, passwordless, needsProvider, returnTo }: PasskeyR
     (close) => (
       <Stack>
         <Text>{t(($) => $.security.passkeys.removeConfirm, { name: passkey.name })}</Text>
-        {needsProvider ? (
-          <IdentityProof
-            hint={t(($) => $.security.passkeys.removeProviderLoginHint)}
-            returnTo={returnTo}
-          />
-        ) : (
-          <RemovePasskeyForm passkey={passkey} passwordless={passwordless} onClose={close} />
-        )}
+        <ProofGate standing={standing} hint={t(($) => $.security.passkeys.removeProviderLoginHint)}>
+          {(passwordless) => (
+            <RemovePasskeyForm passkey={passkey} passwordless={passwordless} onClose={close} />
+          )}
+        </ProofGate>
       </Stack>
     ),
   )
