@@ -117,6 +117,11 @@ func CreditedStepID(v automationstep.ID) predicate.Order {
 	return predicate.Order(sql.FieldEQ(FieldCreditedStepID, vc))
 }
 
+// CreditedTrackingWithdrawnAt applies equality check predicate on the "credited_tracking_withdrawn_at" field. It's identical to CreditedTrackingWithdrawnAtEQ.
+func CreditedTrackingWithdrawnAt(v time.Time) predicate.Order {
+	return predicate.Order(sql.FieldEQ(FieldCreditedTrackingWithdrawnAt, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.Order {
 	return predicate.Order(sql.FieldEQ(FieldCreatedAt, v))
@@ -659,6 +664,56 @@ func CreditedStepIDEqualFold(v automationstep.ID) predicate.Order {
 func CreditedStepIDContainsFold(v automationstep.ID) predicate.Order {
 	vc := string(v)
 	return predicate.Order(sql.FieldContainsFold(FieldCreditedStepID, vc))
+}
+
+// CreditedTrackingWithdrawnAtEQ applies the EQ predicate on the "credited_tracking_withdrawn_at" field.
+func CreditedTrackingWithdrawnAtEQ(v time.Time) predicate.Order {
+	return predicate.Order(sql.FieldEQ(FieldCreditedTrackingWithdrawnAt, v))
+}
+
+// CreditedTrackingWithdrawnAtNEQ applies the NEQ predicate on the "credited_tracking_withdrawn_at" field.
+func CreditedTrackingWithdrawnAtNEQ(v time.Time) predicate.Order {
+	return predicate.Order(sql.FieldNEQ(FieldCreditedTrackingWithdrawnAt, v))
+}
+
+// CreditedTrackingWithdrawnAtIn applies the In predicate on the "credited_tracking_withdrawn_at" field.
+func CreditedTrackingWithdrawnAtIn(vs ...time.Time) predicate.Order {
+	return predicate.Order(sql.FieldIn(FieldCreditedTrackingWithdrawnAt, vs...))
+}
+
+// CreditedTrackingWithdrawnAtNotIn applies the NotIn predicate on the "credited_tracking_withdrawn_at" field.
+func CreditedTrackingWithdrawnAtNotIn(vs ...time.Time) predicate.Order {
+	return predicate.Order(sql.FieldNotIn(FieldCreditedTrackingWithdrawnAt, vs...))
+}
+
+// CreditedTrackingWithdrawnAtGT applies the GT predicate on the "credited_tracking_withdrawn_at" field.
+func CreditedTrackingWithdrawnAtGT(v time.Time) predicate.Order {
+	return predicate.Order(sql.FieldGT(FieldCreditedTrackingWithdrawnAt, v))
+}
+
+// CreditedTrackingWithdrawnAtGTE applies the GTE predicate on the "credited_tracking_withdrawn_at" field.
+func CreditedTrackingWithdrawnAtGTE(v time.Time) predicate.Order {
+	return predicate.Order(sql.FieldGTE(FieldCreditedTrackingWithdrawnAt, v))
+}
+
+// CreditedTrackingWithdrawnAtLT applies the LT predicate on the "credited_tracking_withdrawn_at" field.
+func CreditedTrackingWithdrawnAtLT(v time.Time) predicate.Order {
+	return predicate.Order(sql.FieldLT(FieldCreditedTrackingWithdrawnAt, v))
+}
+
+// CreditedTrackingWithdrawnAtLTE applies the LTE predicate on the "credited_tracking_withdrawn_at" field.
+func CreditedTrackingWithdrawnAtLTE(v time.Time) predicate.Order {
+	return predicate.Order(sql.FieldLTE(FieldCreditedTrackingWithdrawnAt, v))
+}
+
+// CreditedTrackingWithdrawnAtIsNil applies the IsNil predicate on the "credited_tracking_withdrawn_at" field.
+func CreditedTrackingWithdrawnAtIsNil() predicate.Order {
+	return predicate.Order(sql.FieldIsNull(FieldCreditedTrackingWithdrawnAt))
+}
+
+// CreditedTrackingWithdrawnAtNotNil applies the NotNil predicate on the "credited_tracking_withdrawn_at" field.
+func CreditedTrackingWithdrawnAtNotNil() predicate.Order {
+	return predicate.Order(sql.FieldNotNull(FieldCreditedTrackingWithdrawnAt))
 }
 
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.

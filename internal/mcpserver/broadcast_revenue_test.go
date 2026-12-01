@@ -34,3 +34,27 @@ func TestAnAgentReadsABroadcastsRevenuePerRecipientWithItsBasis(t *testing.T) {
 		lo.OmitByKeys(perRecipient, []string{"creditClosesAt"}))
 	assert.NotNil(t, perRecipient["creditClosesAt"])
 }
+
+// Over MCP too, a text whose tracking Lacuna's default withdrew after its Order counts on neither
+// side of the figure, while the revenue keeps the Order (ADR 0120): Ada, Cyd and Dot granted
+// tracking, Bea did not.
+func TestAnAgentReadsAWithdrawnTextOutOfABroadcastsRevenuePerRecipient(t *testing.T) {
+	env := testhelper.Setup(t)
+	env.LacunaTwilio(t)
+	env.GrantTextTracking(t, fixtures.LacunaID, fixtures.ContactLacunaAdaPhone, fixtures.ContactLacunaCydPhone, fixtures.ContactLacunaDotPhone)
+	require.NoError(t, env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaSmsOfferID))
+	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
+	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed",
+		map[string]string{"order_id": `"B-1"`, "total": "20.00", "currency": `"USD"`})
+	env.TurnTrackingDefaultOff(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaPublicID)
+	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeBroadcastsRead))
+
+	res := call(t, s, "broadcasts_report", map[string]any{"id": testhelper.ID(fixtures.BroadcastLacunaSmsOfferID)})
+
+	require.False(t, res.IsError, text(t, res))
+	report := decode(t, text(t, res))
+	assert.Equal(t, map[string]any{"reportingCurrency": "USD", "orders": float64(1), "amount": float64(2000)}, object(t, report, "revenue"))
+	perRecipient := object(t, report, "revenuePerRecipient")
+	assert.Equal(t, map[string]any{"reportingCurrency": "USD", "amount": float64(0), "trackedMessages": float64(3), "value": float64(0)},
+		lo.OmitByKeys(perRecipient, []string{"creditClosesAt"}))
+}

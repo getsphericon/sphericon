@@ -376,7 +376,9 @@ _Avoid_: Sales, turnover, GMV
 **Revenue per recipient**:
 A Broadcast's or an Automation's attributed **Revenue** over the tracked messages it was credited
 from: per message, not per Contact, and always the same messages on both sides (a period's figure is
-the revenue of the messages sent in it). Untracked messages count in neither.
+the revenue of the messages sent in it). Untracked messages count in neither, nor does a message
+whose tracking was withdrawn: the credit of one a default withdrew stays in the attributed revenue
+and leaves this figure.
 _Avoid_: Revenue per email, revenue per person, revenue per send, RPE
 
 **Reporting currency**:

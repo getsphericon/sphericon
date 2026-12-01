@@ -150,6 +150,11 @@ func SendLocked(v bool) predicate.Event {
 	return predicate.Event(sql.FieldEQ(FieldSendLocked, v))
 }
 
+// TrackingWithdrawnAt applies equality check predicate on the "tracking_withdrawn_at" field. It's identical to TrackingWithdrawnAtEQ.
+func TrackingWithdrawnAt(v time.Time) predicate.Event {
+	return predicate.Event(sql.FieldEQ(FieldTrackingWithdrawnAt, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.Event {
 	return predicate.Event(sql.FieldEQ(FieldCreatedAt, v))
@@ -993,6 +998,56 @@ func SendLockedEQ(v bool) predicate.Event {
 // SendLockedNEQ applies the NEQ predicate on the "send_locked" field.
 func SendLockedNEQ(v bool) predicate.Event {
 	return predicate.Event(sql.FieldNEQ(FieldSendLocked, v))
+}
+
+// TrackingWithdrawnAtEQ applies the EQ predicate on the "tracking_withdrawn_at" field.
+func TrackingWithdrawnAtEQ(v time.Time) predicate.Event {
+	return predicate.Event(sql.FieldEQ(FieldTrackingWithdrawnAt, v))
+}
+
+// TrackingWithdrawnAtNEQ applies the NEQ predicate on the "tracking_withdrawn_at" field.
+func TrackingWithdrawnAtNEQ(v time.Time) predicate.Event {
+	return predicate.Event(sql.FieldNEQ(FieldTrackingWithdrawnAt, v))
+}
+
+// TrackingWithdrawnAtIn applies the In predicate on the "tracking_withdrawn_at" field.
+func TrackingWithdrawnAtIn(vs ...time.Time) predicate.Event {
+	return predicate.Event(sql.FieldIn(FieldTrackingWithdrawnAt, vs...))
+}
+
+// TrackingWithdrawnAtNotIn applies the NotIn predicate on the "tracking_withdrawn_at" field.
+func TrackingWithdrawnAtNotIn(vs ...time.Time) predicate.Event {
+	return predicate.Event(sql.FieldNotIn(FieldTrackingWithdrawnAt, vs...))
+}
+
+// TrackingWithdrawnAtGT applies the GT predicate on the "tracking_withdrawn_at" field.
+func TrackingWithdrawnAtGT(v time.Time) predicate.Event {
+	return predicate.Event(sql.FieldGT(FieldTrackingWithdrawnAt, v))
+}
+
+// TrackingWithdrawnAtGTE applies the GTE predicate on the "tracking_withdrawn_at" field.
+func TrackingWithdrawnAtGTE(v time.Time) predicate.Event {
+	return predicate.Event(sql.FieldGTE(FieldTrackingWithdrawnAt, v))
+}
+
+// TrackingWithdrawnAtLT applies the LT predicate on the "tracking_withdrawn_at" field.
+func TrackingWithdrawnAtLT(v time.Time) predicate.Event {
+	return predicate.Event(sql.FieldLT(FieldTrackingWithdrawnAt, v))
+}
+
+// TrackingWithdrawnAtLTE applies the LTE predicate on the "tracking_withdrawn_at" field.
+func TrackingWithdrawnAtLTE(v time.Time) predicate.Event {
+	return predicate.Event(sql.FieldLTE(FieldTrackingWithdrawnAt, v))
+}
+
+// TrackingWithdrawnAtIsNil applies the IsNil predicate on the "tracking_withdrawn_at" field.
+func TrackingWithdrawnAtIsNil() predicate.Event {
+	return predicate.Event(sql.FieldIsNull(FieldTrackingWithdrawnAt))
+}
+
+// TrackingWithdrawnAtNotNil applies the NotNil predicate on the "tracking_withdrawn_at" field.
+func TrackingWithdrawnAtNotNil() predicate.Event {
+	return predicate.Event(sql.FieldNotNull(FieldTrackingWithdrawnAt))
 }
 
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.

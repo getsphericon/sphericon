@@ -2324,6 +2324,9 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				b.SetBackfill(src.Backfill)
 				b.SetSendLocked(src.SendLocked)
+				if src.TrackingWithdrawnAt != nil {
+					b.SetTrackingWithdrawnAt(*src.TrackingWithdrawnAt)
+				}
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -3029,6 +3032,9 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				if src.CreditedStepID != nil {
 					b.SetCreditedStepID(*src.CreditedStepID)
+				}
+				if src.CreditedTrackingWithdrawnAt != nil {
+					b.SetCreditedTrackingWithdrawnAt(*src.CreditedTrackingWithdrawnAt)
 				}
 				created, err := b.Save(ctx)
 				if err != nil {

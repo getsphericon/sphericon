@@ -82,17 +82,17 @@ func (w *TrackingWithdrawalWorker) Work(ctx context.Context, job *river.Job[Trac
 type WithdrawUngrantedWorker struct {
 	river.WorkerDefaults[outboundmessages.WithdrawUngrantedArgs]
 
-	ent *ent.Client
-	out *outboundmessages.Module
+	ent        *ent.Client
+	withdrawal *trackingwithdrawal.UseCase
 }
 
-// NewWithdrawUngrantedWorker builds the worker over the Outbound message module.
-func NewWithdrawUngrantedWorker(client *ent.Client, out *outboundmessages.Module) *WithdrawUngrantedWorker {
-	return &WithdrawUngrantedWorker{ent: client, out: out}
+// NewWithdrawUngrantedWorker builds the worker over the use case of the withdrawals of tracking.
+func NewWithdrawUngrantedWorker(client *ent.Client, withdrawal *trackingwithdrawal.UseCase) *WithdrawUngrantedWorker {
+	return &WithdrawUngrantedWorker{ent: client, withdrawal: withdrawal}
 }
 
 func (w *WithdrawUngrantedWorker) Work(ctx context.Context, job *river.Job[outboundmessages.WithdrawUngrantedArgs]) error {
-	got, err := w.out.WithdrawUngranted(ctx, w.ent.Scoped(job.Args.WorkspaceID), outboundmessages.UngrantedWithdrawal{
+	got, err := w.withdrawal.WithdrawUngranted(ctx, w.ent.Scoped(job.Args.WorkspaceID), outboundmessages.UngrantedWithdrawal{
 		Before: job.Args.Before, After: job.Args.After,
 		Limit: outboundmessages.UngrantedBatch, Batches: outboundmessages.UngrantedBudget,
 	})

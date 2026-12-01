@@ -97,6 +97,12 @@ func OutboundMessageID(e *ent.Event) (int64, bool) {
 	return messageIDOf(e)
 }
 
+// OfTrackedMessage narrows a query of opens and clicks to those whose Outbound message kept its
+// tracking: a default turned to `dont_track` that withdrew it marked them (ADR 0120,
+// eventsunchecked.Module.MarkEngagementWithdrawn), so a click of a withdrawn message earns no credit
+// even once message retention has deleted the message (ADR 0143).
+func OfTrackedMessage() predicate.Event { return event.TrackingWithdrawnAtIsNil() }
+
 // ClickedMessageID is the Outbound message a click Event (ClickActions) was on, from the id the
 // recorder stamped on it; false for any other Event and for a click that names none.
 func ClickedMessageID(e *ent.Event) (int64, bool) {

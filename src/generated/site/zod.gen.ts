@@ -4804,8 +4804,11 @@ export const zMomentTestInput = z.strictObject({
 /**
  * Revenue per recipient (ADR 0191): the attributed revenue of a set of messages over its tracked
  * messages, in the Reporting currency. A message sent untracked, or whose tracking was withdrawn
- * since, counts on neither side, and an Order in another currency in no sum. It is revenue per
- * tracked message, not per Contact: a Contact who received two messages counts twice.
+ * since, counts on neither side, and an Order in another currency in no sum. A credit of a message
+ * whose tracking the Workspace's default withdrew stays in the attributed revenue
+ * (`MessageRevenue`) but not in `amount`, so `amount` equals the attributed revenue only while no
+ * withdrawn message holds a credit, and is never above it. It is revenue per tracked message, not
+ * per Contact: a Contact who received two messages counts twice.
  */
 export const zRevenuePerRecipient = z.object({
   reportingCurrency: zCurrencyCode.nullable(),

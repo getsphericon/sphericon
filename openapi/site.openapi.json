@@ -20659,7 +20659,7 @@
           "amount": {
             "type": "integer",
             "format": "int64",
-            "description": "Net revenue of the Orders credited to clicks of the messages, refunds included, in the minor unit of the Reporting currency"
+            "description": "Net revenue of the Orders credited to clicks of the tracked messages, refunds included, in the minor unit of the Reporting currency"
           },
           "trackedMessages": {
             "type": "integer",
@@ -20683,7 +20683,7 @@
             "description": "When the Attribution window of the last tracked message closes, with the window in force now: until then an Order can still be credited and the figure still accrues. Null when no message is tracked."
           }
         },
-        "description": "Revenue per recipient (ADR 0191): the attributed revenue of a set of messages over its tracked\nmessages, in the Reporting currency. A message sent untracked, or whose tracking was withdrawn\nsince, counts on neither side, and an Order in another currency in no sum. It is revenue per\ntracked message, not per Contact: a Contact who received two messages counts twice."
+        "description": "Revenue per recipient (ADR 0191): the attributed revenue of a set of messages over its tracked\nmessages, in the Reporting currency. A message sent untracked, or whose tracking was withdrawn\nsince, counts on neither side, and an Order in another currency in no sum. A credit of a message\nwhose tracking the Workspace's default withdrew stays in the attributed revenue\n(`MessageRevenue`) but not in `amount`, so `amount` equals the attributed revenue only while no\nwithdrawn message holds a credit, and is never above it. It is revenue per tracked message, not\nper Contact: a Contact who received two messages counts twice."
       },
       "ReviewHost": {
         "type": "object",

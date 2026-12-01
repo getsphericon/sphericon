@@ -29891,14 +29891,17 @@ type RetentionDays int32
 
 // Revenue per recipient (ADR 0191): the attributed revenue of a set of messages over its tracked
 // messages, in the Reporting currency. A message sent untracked, or whose tracking was withdrawn
-// since, counts on neither side, and an Order in another currency in no sum. It is revenue per tracked
-// message, not per Contact: a Contact who received two messages counts twice.
+// since, counts on neither side, and an Order in another currency in no sum. A credit of a message
+// whose tracking the Workspace's default withdrew stays in the attributed revenue (`MessageRevenue`)
+// but not in `amount`, so `amount` equals the attributed revenue only while no withdrawn message holds
+// a credit, and is never above it. It is revenue per tracked message, not per Contact: a Contact who
+// received two messages counts twice.
 // Ref: #/components/schemas/RevenuePerRecipient
 type RevenuePerRecipient struct {
 	// The Reporting currency, null until the first order or an owner or admin sets it.
 	ReportingCurrency NilCurrencyCode `json:"reportingCurrency"`
-	// Net revenue of the Orders credited to clicks of the messages, refunds included, in the minor unit of
-	// the Reporting currency.
+	// Net revenue of the Orders credited to clicks of the tracked messages, refunds included, in the minor
+	// unit of the Reporting currency.
 	Amount int64 `json:"amount"`
 	// The messages that went out tracked and whose tracking was not withdrawn since, the denominator.
 	TrackedMessages int32 `json:"trackedMessages"`

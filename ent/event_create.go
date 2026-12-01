@@ -282,6 +282,20 @@ func (_c *EventCreate) SetNillableSendLocked(v *bool) *EventCreate {
 	return _c
 }
 
+// SetTrackingWithdrawnAt sets the "tracking_withdrawn_at" field.
+func (_c *EventCreate) SetTrackingWithdrawnAt(v time.Time) *EventCreate {
+	_c.mutation.SetTrackingWithdrawnAt(v)
+	return _c
+}
+
+// SetNillableTrackingWithdrawnAt sets the "tracking_withdrawn_at" field if the given value is not nil.
+func (_c *EventCreate) SetNillableTrackingWithdrawnAt(v *time.Time) *EventCreate {
+	if v != nil {
+		_c.SetTrackingWithdrawnAt(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *EventCreate) SetID(v int64) *EventCreate {
 	_c.mutation.SetID(v)
@@ -506,6 +520,10 @@ func (_c *EventCreate) createSpec() (*Event, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.SendLocked(); ok {
 		_spec.SetField(event.FieldSendLocked, field.TypeBool, value)
 		_node.SendLocked = value
+	}
+	if value, ok := _c.mutation.TrackingWithdrawnAt(); ok {
+		_spec.SetField(event.FieldTrackingWithdrawnAt, field.TypeTime, value)
+		_node.TrackingWithdrawnAt = &value
 	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -831,6 +849,24 @@ func (u *EventUpsert) ClearURL() *EventUpsert {
 	return u
 }
 
+// SetTrackingWithdrawnAt sets the "tracking_withdrawn_at" field.
+func (u *EventUpsert) SetTrackingWithdrawnAt(v time.Time) *EventUpsert {
+	u.Set(event.FieldTrackingWithdrawnAt, v)
+	return u
+}
+
+// UpdateTrackingWithdrawnAt sets the "tracking_withdrawn_at" field to the value that was provided on create.
+func (u *EventUpsert) UpdateTrackingWithdrawnAt() *EventUpsert {
+	u.SetExcluded(event.FieldTrackingWithdrawnAt)
+	return u
+}
+
+// ClearTrackingWithdrawnAt clears the value of the "tracking_withdrawn_at" field.
+func (u *EventUpsert) ClearTrackingWithdrawnAt() *EventUpsert {
+	u.SetNull(event.FieldTrackingWithdrawnAt)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -1138,6 +1174,27 @@ func (u *EventUpsertOne) UpdateURL() *EventUpsertOne {
 func (u *EventUpsertOne) ClearURL() *EventUpsertOne {
 	return u.Update(func(s *EventUpsert) {
 		s.ClearURL()
+	})
+}
+
+// SetTrackingWithdrawnAt sets the "tracking_withdrawn_at" field.
+func (u *EventUpsertOne) SetTrackingWithdrawnAt(v time.Time) *EventUpsertOne {
+	return u.Update(func(s *EventUpsert) {
+		s.SetTrackingWithdrawnAt(v)
+	})
+}
+
+// UpdateTrackingWithdrawnAt sets the "tracking_withdrawn_at" field to the value that was provided on create.
+func (u *EventUpsertOne) UpdateTrackingWithdrawnAt() *EventUpsertOne {
+	return u.Update(func(s *EventUpsert) {
+		s.UpdateTrackingWithdrawnAt()
+	})
+}
+
+// ClearTrackingWithdrawnAt clears the value of the "tracking_withdrawn_at" field.
+func (u *EventUpsertOne) ClearTrackingWithdrawnAt() *EventUpsertOne {
+	return u.Update(func(s *EventUpsert) {
+		s.ClearTrackingWithdrawnAt()
 	})
 }
 
@@ -1614,6 +1671,27 @@ func (u *EventUpsertBulk) UpdateURL() *EventUpsertBulk {
 func (u *EventUpsertBulk) ClearURL() *EventUpsertBulk {
 	return u.Update(func(s *EventUpsert) {
 		s.ClearURL()
+	})
+}
+
+// SetTrackingWithdrawnAt sets the "tracking_withdrawn_at" field.
+func (u *EventUpsertBulk) SetTrackingWithdrawnAt(v time.Time) *EventUpsertBulk {
+	return u.Update(func(s *EventUpsert) {
+		s.SetTrackingWithdrawnAt(v)
+	})
+}
+
+// UpdateTrackingWithdrawnAt sets the "tracking_withdrawn_at" field to the value that was provided on create.
+func (u *EventUpsertBulk) UpdateTrackingWithdrawnAt() *EventUpsertBulk {
+	return u.Update(func(s *EventUpsert) {
+		s.UpdateTrackingWithdrawnAt()
+	})
+}
+
+// ClearTrackingWithdrawnAt clears the value of the "tracking_withdrawn_at" field.
+func (u *EventUpsertBulk) ClearTrackingWithdrawnAt() *EventUpsertBulk {
+	return u.Update(func(s *EventUpsert) {
+		s.ClearTrackingWithdrawnAt()
 	})
 }
 

@@ -60,8 +60,8 @@ func (Order) Fields() []ent.Field {
 		// message it was on, and for an Automation message the version and the Step that sent it.
 		// Found once when the Order is created and never looked for again; all of it is null for an
 		// unattributed Order, and at most one of the two references is set. A refusal of tracking by
-		// the message's Destination clears all of it together (ADR 0120), the one change the credit
-		// takes.
+		// the message's Destination clears all of it together (ADR 0120), and a withdrawal by the
+		// default marks it (credited_tracking_withdrawn_at): the two changes the credit takes.
 		field.Int64("broadcast_id").
 			Optional().
 			Nillable(),
@@ -95,6 +95,17 @@ func (Order) Fields() []ent.Field {
 			GoType(automationstep.ID("")).
 			Optional().
 			Nillable(),
+		// When the Workspace's default turned to `dont_track` withdrew the tracking of the clicked
+		// message (ADR 0120): the credit stays, so the attributed revenue keeps the Order, but a
+		// Revenue per recipient counts it no more, as its message counts in no rate (ADR 0191).
+		// Recorded once in the transaction that withdraws the message, and never cleared, so it
+		// outlives the message's retention; a refusal that clears the credit afterwards leaves it on an
+		// Order that is credited no more, where nothing reads it. Read only through the Orders
+		// module's predicate of the credits a per-recipient amount counts.
+		field.Time("credited_tracking_withdrawn_at").
+			Optional().
+			Nillable().
+			Annotations(Latch()),
 	}
 }
 

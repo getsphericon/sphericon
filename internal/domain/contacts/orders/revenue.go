@@ -35,7 +35,7 @@ type Credited struct {
 type Figures struct {
 	Currency *string
 	// AttributionWindowDays is the Workspace's Attribution window in force now, which tells how long
-	// a message can still earn a credit (PerRecipient).
+	// a message can still earn a credit (HistoryFigures.PerRecipient).
 	AttributionWindowDays int
 	ByID                  map[int64]Credited
 }
@@ -60,14 +60,16 @@ type Revenues struct{}
 // NewRevenues builds the reads of revenue.
 func NewRevenues() *Revenues { return &Revenues{} }
 
-// CreditedToBroadcasts reads the figures of the given Broadcasts in one grouped query.
-func (r *Revenues) CreditedToBroadcasts(ctx context.Context, s *ent.Scoped, ids ...int64) (Figures, error) {
-	return credited(ctx, s, ids, order.FieldBroadcastID, order.BroadcastIDIn(ids...))
+// CreditedToBroadcasts reads the figures of the given Broadcasts over their whole history, with
+// what a Revenue per recipient counts of each.
+func (r *Revenues) CreditedToBroadcasts(ctx context.Context, s *ent.Scoped, ids ...int64) (HistoryFigures, error) {
+	return history(ctx, s, ids, order.FieldBroadcastID, order.BroadcastIDIn(ids...))
 }
 
-// CreditedToAutomations reads the figures of the given Automations in one grouped query.
-func (r *Revenues) CreditedToAutomations(ctx context.Context, s *ent.Scoped, ids ...int64) (Figures, error) {
-	return credited(ctx, s, ids, order.FieldAutomationID, order.AutomationIDIn(ids...))
+// CreditedToAutomations reads the figures of the given Automations over their whole history, with
+// what a Revenue per recipient counts of each.
+func (r *Revenues) CreditedToAutomations(ctx context.Context, s *ent.Scoped, ids ...int64) (HistoryFigures, error) {
+	return history(ctx, s, ids, order.FieldAutomationID, order.AutomationIDIn(ids...))
 }
 
 // CreditedToAutomationsOver reads the figures of the given Automations from the Movements that

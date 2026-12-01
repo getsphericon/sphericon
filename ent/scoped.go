@@ -45787,6 +45787,24 @@ func (x *EventScopedCreate) SetNillableSendLocked(v *bool) *EventScopedCreate {
 
 const RoleOf_EventScopedCreate_SetNillableSendLocked = RoleStep
 
+// SetTrackingWithdrawnAt sets the "tracking_withdrawn_at" field.
+func (x *EventScopedCreate) SetTrackingWithdrawnAt(v time.Time) *EventScopedCreate {
+	x.set = append(x.set, func(b *EventCreate) { b.SetTrackingWithdrawnAt(v) })
+	return x
+}
+
+const RoleOf_EventScopedCreate_SetTrackingWithdrawnAt = RoleStep
+
+// SetNillableTrackingWithdrawnAt sets the "tracking_withdrawn_at" field if the given value is not nil.
+func (x *EventScopedCreate) SetNillableTrackingWithdrawnAt(v *time.Time) *EventScopedCreate {
+	if v != nil {
+		x.SetTrackingWithdrawnAt(*v)
+	}
+	return x
+}
+
+const RoleOf_EventScopedCreate_SetNillableTrackingWithdrawnAt = RoleStep
+
 // SetContact sets the "contact" edge to the Contact entity.
 func (x *EventScopedCreate) SetContact(v *Contact) *EventScopedCreate {
 	x.set = append(x.set, func(b *EventCreate) { b.SetContact(v) })
@@ -46155,6 +46173,36 @@ func (u *EventScopedUpsert) ClearURL() *EventScopedUpsert {
 }
 
 const RoleOf_EventScopedUpsert_ClearURL = RoleStep
+
+// SetTrackingWithdrawnAt sets the "tracking_withdrawn_at" field.
+func (u *EventScopedUpsert) SetTrackingWithdrawnAt(v time.Time) *EventScopedUpsert {
+	u.u.Set(event.FieldTrackingWithdrawnAt, v)
+	return u
+}
+
+const RoleOf_EventScopedUpsert_SetTrackingWithdrawnAt = RoleStep
+
+const SetsState_EventScopedUpsert_SetTrackingWithdrawnAt = "TrackingWithdrawnAt"
+
+// UpdateTrackingWithdrawnAt sets the "tracking_withdrawn_at" field to the value that was provided on create.
+func (u *EventScopedUpsert) UpdateTrackingWithdrawnAt() *EventScopedUpsert {
+	u.u.SetExcluded(event.FieldTrackingWithdrawnAt)
+	return u
+}
+
+const RoleOf_EventScopedUpsert_UpdateTrackingWithdrawnAt = RoleStep
+
+const SetsState_EventScopedUpsert_UpdateTrackingWithdrawnAt = "TrackingWithdrawnAt"
+
+// ClearTrackingWithdrawnAt clears the value of the "tracking_withdrawn_at" field.
+func (u *EventScopedUpsert) ClearTrackingWithdrawnAt() *EventScopedUpsert {
+	u.u.SetNull(event.FieldTrackingWithdrawnAt)
+	return u
+}
+
+const RoleOf_EventScopedUpsert_ClearTrackingWithdrawnAt = RoleStep
+
+const ClearsState_EventScopedUpsert_ClearTrackingWithdrawnAt = "TrackingWithdrawnAt"
 
 // EventScopedUpsertOne is the "upsert" of one Event: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
@@ -46596,6 +46644,38 @@ func (x *EventScopedUpdateOne) ClearURL() *EventScopedUpdateOne {
 
 const RoleOf_EventScopedUpdateOne_ClearURL = RoleStep
 
+// SetTrackingWithdrawnAt sets the "tracking_withdrawn_at" field.
+func (x *EventScopedUpdateOne) SetTrackingWithdrawnAt(v time.Time) *EventScopedUpdateOne {
+	x.set = append(x.set, func(b *EventUpdateOne) { b.SetTrackingWithdrawnAt(v) })
+	return x
+}
+
+const RoleOf_EventScopedUpdateOne_SetTrackingWithdrawnAt = RoleStep
+
+const SetsState_EventScopedUpdateOne_SetTrackingWithdrawnAt = "TrackingWithdrawnAt"
+
+// SetNillableTrackingWithdrawnAt sets the "tracking_withdrawn_at" field if the given value is not nil.
+func (x *EventScopedUpdateOne) SetNillableTrackingWithdrawnAt(v *time.Time) *EventScopedUpdateOne {
+	if v != nil {
+		x.SetTrackingWithdrawnAt(*v)
+	}
+	return x
+}
+
+const RoleOf_EventScopedUpdateOne_SetNillableTrackingWithdrawnAt = RoleStep
+
+const SetsState_EventScopedUpdateOne_SetNillableTrackingWithdrawnAt = "TrackingWithdrawnAt"
+
+// ClearTrackingWithdrawnAt clears the value of the "tracking_withdrawn_at" field.
+func (x *EventScopedUpdateOne) ClearTrackingWithdrawnAt() *EventScopedUpdateOne {
+	x.set = append(x.set, func(b *EventUpdateOne) { b.ClearTrackingWithdrawnAt() })
+	return x
+}
+
+const RoleOf_EventScopedUpdateOne_ClearTrackingWithdrawnAt = RoleStep
+
+const ClearsState_EventScopedUpdateOne_ClearTrackingWithdrawnAt = "TrackingWithdrawnAt"
+
 // SetContact sets the "contact" edge to the Contact entity.
 func (x *EventScopedUpdateOne) SetContact(v *Contact) *EventScopedUpdateOne {
 	x.set = append(x.set, func(b *EventUpdateOne) { b.SetContact(v) })
@@ -46984,6 +47064,38 @@ func (x *EventScopedUpdate) ClearURL() *EventScopedUpdate {
 }
 
 const RoleOf_EventScopedUpdate_ClearURL = RoleStep
+
+// SetTrackingWithdrawnAt sets the "tracking_withdrawn_at" field.
+func (x *EventScopedUpdate) SetTrackingWithdrawnAt(v time.Time) *EventScopedUpdate {
+	x.set = append(x.set, func(b *EventUpdate) { b.SetTrackingWithdrawnAt(v) })
+	return x
+}
+
+const RoleOf_EventScopedUpdate_SetTrackingWithdrawnAt = RoleStep
+
+const SetsState_EventScopedUpdate_SetTrackingWithdrawnAt = "TrackingWithdrawnAt"
+
+// SetNillableTrackingWithdrawnAt sets the "tracking_withdrawn_at" field if the given value is not nil.
+func (x *EventScopedUpdate) SetNillableTrackingWithdrawnAt(v *time.Time) *EventScopedUpdate {
+	if v != nil {
+		x.SetTrackingWithdrawnAt(*v)
+	}
+	return x
+}
+
+const RoleOf_EventScopedUpdate_SetNillableTrackingWithdrawnAt = RoleStep
+
+const SetsState_EventScopedUpdate_SetNillableTrackingWithdrawnAt = "TrackingWithdrawnAt"
+
+// ClearTrackingWithdrawnAt clears the value of the "tracking_withdrawn_at" field.
+func (x *EventScopedUpdate) ClearTrackingWithdrawnAt() *EventScopedUpdate {
+	x.set = append(x.set, func(b *EventUpdate) { b.ClearTrackingWithdrawnAt() })
+	return x
+}
+
+const RoleOf_EventScopedUpdate_ClearTrackingWithdrawnAt = RoleStep
+
+const ClearsState_EventScopedUpdate_ClearTrackingWithdrawnAt = "TrackingWithdrawnAt"
 
 // SetContact sets the "contact" edge to the Contact entity.
 func (x *EventScopedUpdate) SetContact(v *Contact) *EventScopedUpdate {
@@ -60850,6 +60962,24 @@ func (x *OrderScopedCreate) SetNillableCreditedStepID(v *automationstep.ID) *Ord
 
 const RoleOf_OrderScopedCreate_SetNillableCreditedStepID = RoleStep
 
+// SetCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field.
+func (x *OrderScopedCreate) SetCreditedTrackingWithdrawnAt(v time.Time) *OrderScopedCreate {
+	x.set = append(x.set, func(b *OrderCreate) { b.SetCreditedTrackingWithdrawnAt(v) })
+	return x
+}
+
+const RoleOf_OrderScopedCreate_SetCreditedTrackingWithdrawnAt = RoleStep
+
+// SetNillableCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field if the given value is not nil.
+func (x *OrderScopedCreate) SetNillableCreditedTrackingWithdrawnAt(v *time.Time) *OrderScopedCreate {
+	if v != nil {
+		x.SetCreditedTrackingWithdrawnAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderScopedCreate_SetNillableCreditedTrackingWithdrawnAt = RoleStep
+
 // SetContact sets the "contact" edge to the Contact entity.
 func (x *OrderScopedCreate) SetContact(v *Contact) *OrderScopedCreate {
 	x.set = append(x.set, func(b *OrderCreate) { b.SetContact(v) })
@@ -61170,6 +61300,36 @@ func (u *OrderScopedUpsert) ClearCreditedStepID() *OrderScopedUpsert {
 }
 
 const RoleOf_OrderScopedUpsert_ClearCreditedStepID = RoleStep
+
+// SetCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field.
+func (u *OrderScopedUpsert) SetCreditedTrackingWithdrawnAt(v time.Time) *OrderScopedUpsert {
+	u.u.Set(order.FieldCreditedTrackingWithdrawnAt, v)
+	return u
+}
+
+const RoleOf_OrderScopedUpsert_SetCreditedTrackingWithdrawnAt = RoleStep
+
+const SetsState_OrderScopedUpsert_SetCreditedTrackingWithdrawnAt = "CreditedTrackingWithdrawnAt"
+
+// UpdateCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field to the value that was provided on create.
+func (u *OrderScopedUpsert) UpdateCreditedTrackingWithdrawnAt() *OrderScopedUpsert {
+	u.u.SetExcluded(order.FieldCreditedTrackingWithdrawnAt)
+	return u
+}
+
+const RoleOf_OrderScopedUpsert_UpdateCreditedTrackingWithdrawnAt = RoleStep
+
+const SetsState_OrderScopedUpsert_UpdateCreditedTrackingWithdrawnAt = "CreditedTrackingWithdrawnAt"
+
+// ClearCreditedTrackingWithdrawnAt clears the value of the "credited_tracking_withdrawn_at" field.
+func (u *OrderScopedUpsert) ClearCreditedTrackingWithdrawnAt() *OrderScopedUpsert {
+	u.u.SetNull(order.FieldCreditedTrackingWithdrawnAt)
+	return u
+}
+
+const RoleOf_OrderScopedUpsert_ClearCreditedTrackingWithdrawnAt = RoleStep
+
+const ClearsState_OrderScopedUpsert_ClearCreditedTrackingWithdrawnAt = "CreditedTrackingWithdrawnAt"
 
 // OrderScopedUpsertOne is the "upsert" of one Order: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
@@ -61550,6 +61710,38 @@ func (x *OrderScopedUpdateOne) ClearCreditedStepID() *OrderScopedUpdateOne {
 }
 
 const RoleOf_OrderScopedUpdateOne_ClearCreditedStepID = RoleStep
+
+// SetCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field.
+func (x *OrderScopedUpdateOne) SetCreditedTrackingWithdrawnAt(v time.Time) *OrderScopedUpdateOne {
+	x.set = append(x.set, func(b *OrderUpdateOne) { b.SetCreditedTrackingWithdrawnAt(v) })
+	return x
+}
+
+const RoleOf_OrderScopedUpdateOne_SetCreditedTrackingWithdrawnAt = RoleStep
+
+const SetsState_OrderScopedUpdateOne_SetCreditedTrackingWithdrawnAt = "CreditedTrackingWithdrawnAt"
+
+// SetNillableCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field if the given value is not nil.
+func (x *OrderScopedUpdateOne) SetNillableCreditedTrackingWithdrawnAt(v *time.Time) *OrderScopedUpdateOne {
+	if v != nil {
+		x.SetCreditedTrackingWithdrawnAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderScopedUpdateOne_SetNillableCreditedTrackingWithdrawnAt = RoleStep
+
+const SetsState_OrderScopedUpdateOne_SetNillableCreditedTrackingWithdrawnAt = "CreditedTrackingWithdrawnAt"
+
+// ClearCreditedTrackingWithdrawnAt clears the value of the "credited_tracking_withdrawn_at" field.
+func (x *OrderScopedUpdateOne) ClearCreditedTrackingWithdrawnAt() *OrderScopedUpdateOne {
+	x.set = append(x.set, func(b *OrderUpdateOne) { b.ClearCreditedTrackingWithdrawnAt() })
+	return x
+}
+
+const RoleOf_OrderScopedUpdateOne_ClearCreditedTrackingWithdrawnAt = RoleStep
+
+const ClearsState_OrderScopedUpdateOne_ClearCreditedTrackingWithdrawnAt = "CreditedTrackingWithdrawnAt"
 
 // SetContact sets the "contact" edge to the Contact entity.
 func (x *OrderScopedUpdateOne) SetContact(v *Contact) *OrderScopedUpdateOne {
@@ -61935,6 +62127,38 @@ func (x *OrderScopedUpdate) ClearCreditedStepID() *OrderScopedUpdate {
 }
 
 const RoleOf_OrderScopedUpdate_ClearCreditedStepID = RoleStep
+
+// SetCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field.
+func (x *OrderScopedUpdate) SetCreditedTrackingWithdrawnAt(v time.Time) *OrderScopedUpdate {
+	x.set = append(x.set, func(b *OrderUpdate) { b.SetCreditedTrackingWithdrawnAt(v) })
+	return x
+}
+
+const RoleOf_OrderScopedUpdate_SetCreditedTrackingWithdrawnAt = RoleStep
+
+const SetsState_OrderScopedUpdate_SetCreditedTrackingWithdrawnAt = "CreditedTrackingWithdrawnAt"
+
+// SetNillableCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field if the given value is not nil.
+func (x *OrderScopedUpdate) SetNillableCreditedTrackingWithdrawnAt(v *time.Time) *OrderScopedUpdate {
+	if v != nil {
+		x.SetCreditedTrackingWithdrawnAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderScopedUpdate_SetNillableCreditedTrackingWithdrawnAt = RoleStep
+
+const SetsState_OrderScopedUpdate_SetNillableCreditedTrackingWithdrawnAt = "CreditedTrackingWithdrawnAt"
+
+// ClearCreditedTrackingWithdrawnAt clears the value of the "credited_tracking_withdrawn_at" field.
+func (x *OrderScopedUpdate) ClearCreditedTrackingWithdrawnAt() *OrderScopedUpdate {
+	x.set = append(x.set, func(b *OrderUpdate) { b.ClearCreditedTrackingWithdrawnAt() })
+	return x
+}
+
+const RoleOf_OrderScopedUpdate_ClearCreditedTrackingWithdrawnAt = RoleStep
+
+const ClearsState_OrderScopedUpdate_ClearCreditedTrackingWithdrawnAt = "CreditedTrackingWithdrawnAt"
 
 // SetContact sets the "contact" edge to the Contact entity.
 func (x *OrderScopedUpdate) SetContact(v *Contact) *OrderScopedUpdate {

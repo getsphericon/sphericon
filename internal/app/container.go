@@ -779,7 +779,7 @@ var contactsPackage = do.Package(
 		return bindings.NewOwners(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*orders.Module, error) {
-		return orders.New(do.MustInvoke[*workspaces.Module](i)), nil
+		return orders.New(do.MustInvoke[*workspaces.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(do.Injector) (*orders.Revenues, error) { return orders.NewRevenues(), nil }),
 	do.Lazy(func(i do.Injector) (*segments.Module, error) {
@@ -1099,7 +1099,7 @@ var usecasePackage = do.Package(
 	// The reach-back of a refusal of tracking (ADR 0120).
 	do.Lazy(func(i do.Injector) (*trackingwithdrawal.UseCase, error) {
 		return trackingwithdrawal.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i),
-			do.MustInvoke[*orders.Module](i), do.MustInvoke[*automations.Module](i), trackingwithdrawal.Batch), nil
+			do.MustInvoke[*orders.Module](i), do.MustInvoke[*automations.Module](i), trackingwithdrawal.Batch, do.MustInvoke[Clock](i)), nil
 	}),
 	// The use case of message retention (ADR 0143), over the raw client.
 	do.Lazy(func(i do.Injector) (*messageretention.UseCase, error) {

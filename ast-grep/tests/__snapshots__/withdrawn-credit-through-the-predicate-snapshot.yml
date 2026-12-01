@@ -1,0 +1,42 @@
+id: withdrawn-credit-through-the-predicate
+snapshots:
+  "func columns() []string { return []string{order.FieldCreditedTrackingWithdrawnAt} }\n":
+    labels:
+      - source: order.FieldCreditedTrackingWithdrawnAt
+        style: primary
+        start: 42
+        end: 80
+      - source: FieldCreditedTrackingWithdrawnAt
+        style: secondary
+        start: 48
+        end: 80
+  "func counted(s *ent.Scoped) *ent.OrderQuery {\n\treturn s.Order().Query().Where(order.CreditedTrackingWithdrawnAtIsNil())\n}\n":
+    labels:
+      - source: order.CreditedTrackingWithdrawnAtIsNil
+        style: primary
+        start: 78
+        end: 116
+      - source: CreditedTrackingWithdrawnAtIsNil
+        style: secondary
+        start: 84
+        end: 116
+  "func kept(o *ent.Order) bool { return o.CreditedTrackingWithdrawnAt == nil }\n":
+    labels:
+      - source: o.CreditedTrackingWithdrawnAt
+        style: primary
+        start: 38
+        end: 67
+      - source: CreditedTrackingWithdrawnAt
+        style: secondary
+        start: 40
+        end: 67
+  "func mark(u *ent.OrderUpdate, at time.Time) *ent.OrderUpdate { return u.SetCreditedTrackingWithdrawnAt(at) }\n":
+    labels:
+      - source: u.SetCreditedTrackingWithdrawnAt
+        style: primary
+        start: 70
+        end: 102
+      - source: SetCreditedTrackingWithdrawnAt
+        style: secondary
+        start: 72
+        end: 102

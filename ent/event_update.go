@@ -245,6 +245,26 @@ func (_u *EventUpdate) ClearURL() *EventUpdate {
 	return _u
 }
 
+// SetTrackingWithdrawnAt sets the "tracking_withdrawn_at" field.
+func (_u *EventUpdate) SetTrackingWithdrawnAt(v time.Time) *EventUpdate {
+	_u.mutation.SetTrackingWithdrawnAt(v)
+	return _u
+}
+
+// SetNillableTrackingWithdrawnAt sets the "tracking_withdrawn_at" field if the given value is not nil.
+func (_u *EventUpdate) SetNillableTrackingWithdrawnAt(v *time.Time) *EventUpdate {
+	if v != nil {
+		_u.SetTrackingWithdrawnAt(*v)
+	}
+	return _u
+}
+
+// ClearTrackingWithdrawnAt clears the value of the "tracking_withdrawn_at" field.
+func (_u *EventUpdate) ClearTrackingWithdrawnAt() *EventUpdate {
+	_u.mutation.ClearTrackingWithdrawnAt()
+	return _u
+}
+
 // SetWorkspace sets the "workspace" edge to the Workspace entity.
 func (_u *EventUpdate) SetWorkspace(v *Workspace) *EventUpdate {
 	return _u.SetWorkspaceID(v.ID)
@@ -403,6 +423,12 @@ func (_u *EventUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.URLCleared() {
 		_spec.ClearField(event.FieldURL, field.TypeString)
+	}
+	if value, ok := _u.mutation.TrackingWithdrawnAt(); ok {
+		_spec.SetField(event.FieldTrackingWithdrawnAt, field.TypeTime, value)
+	}
+	if _u.mutation.TrackingWithdrawnAtCleared() {
+		_spec.ClearField(event.FieldTrackingWithdrawnAt, field.TypeTime)
 	}
 	if _u.mutation.WorkspaceCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -754,6 +780,26 @@ func (_u *EventUpdateOne) ClearURL() *EventUpdateOne {
 	return _u
 }
 
+// SetTrackingWithdrawnAt sets the "tracking_withdrawn_at" field.
+func (_u *EventUpdateOne) SetTrackingWithdrawnAt(v time.Time) *EventUpdateOne {
+	_u.mutation.SetTrackingWithdrawnAt(v)
+	return _u
+}
+
+// SetNillableTrackingWithdrawnAt sets the "tracking_withdrawn_at" field if the given value is not nil.
+func (_u *EventUpdateOne) SetNillableTrackingWithdrawnAt(v *time.Time) *EventUpdateOne {
+	if v != nil {
+		_u.SetTrackingWithdrawnAt(*v)
+	}
+	return _u
+}
+
+// ClearTrackingWithdrawnAt clears the value of the "tracking_withdrawn_at" field.
+func (_u *EventUpdateOne) ClearTrackingWithdrawnAt() *EventUpdateOne {
+	_u.mutation.ClearTrackingWithdrawnAt()
+	return _u
+}
+
 // SetWorkspace sets the "workspace" edge to the Workspace entity.
 func (_u *EventUpdateOne) SetWorkspace(v *Workspace) *EventUpdateOne {
 	return _u.SetWorkspaceID(v.ID)
@@ -942,6 +988,12 @@ func (_u *EventUpdateOne) sqlSave(ctx context.Context) (_node *Event, err error)
 	}
 	if _u.mutation.URLCleared() {
 		_spec.ClearField(event.FieldURL, field.TypeString)
+	}
+	if value, ok := _u.mutation.TrackingWithdrawnAt(); ok {
+		_spec.SetField(event.FieldTrackingWithdrawnAt, field.TypeTime, value)
+	}
+	if _u.mutation.TrackingWithdrawnAtCleared() {
+		_spec.ClearField(event.FieldTrackingWithdrawnAt, field.TypeTime)
 	}
 	if _u.mutation.WorkspaceCleared() {
 		edge := &sqlgraph.EdgeSpec{

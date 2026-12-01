@@ -38,6 +38,8 @@ const (
 	FieldCreditedVersionID = "credited_version_id"
 	// FieldCreditedStepID holds the string denoting the credited_step_id field in the database.
 	FieldCreditedStepID = "credited_step_id"
+	// FieldCreditedTrackingWithdrawnAt holds the string denoting the credited_tracking_withdrawn_at field in the database.
+	FieldCreditedTrackingWithdrawnAt = "credited_tracking_withdrawn_at"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// EdgeContact holds the string denoting the contact edge name in mutations.
@@ -111,6 +113,7 @@ var Columns = []string{
 	FieldCreditedMessageID,
 	FieldCreditedVersionID,
 	FieldCreditedStepID,
+	FieldCreditedTrackingWithdrawnAt,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -202,6 +205,11 @@ func ByCreditedVersionID(opts ...sql.OrderTermOption) OrderOption {
 // ByCreditedStepID orders the results by the credited_step_id field.
 func ByCreditedStepID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldCreditedStepID, opts...).ToFunc()
+}
+
+// ByCreditedTrackingWithdrawnAt orders the results by the credited_tracking_withdrawn_at field.
+func ByCreditedTrackingWithdrawnAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCreditedTrackingWithdrawnAt, opts...).ToFunc()
 }
 
 // ByWorkspaceField orders the results by workspace field.

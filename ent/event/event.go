@@ -54,6 +54,8 @@ const (
 	FieldBackfill = "backfill"
 	// FieldSendLocked holds the string denoting the send_locked field in the database.
 	FieldSendLocked = "send_locked"
+	// FieldTrackingWithdrawnAt holds the string denoting the tracking_withdrawn_at field in the database.
+	FieldTrackingWithdrawnAt = "tracking_withdrawn_at"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// EdgeContact holds the string denoting the contact edge name in mutations.
@@ -117,6 +119,7 @@ var Columns = []string{
 	FieldURL,
 	FieldBackfill,
 	FieldSendLocked,
+	FieldTrackingWithdrawnAt,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -251,6 +254,11 @@ func ByBackfill(opts ...sql.OrderTermOption) OrderOption {
 // BySendLocked orders the results by the send_locked field.
 func BySendLocked(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSendLocked, opts...).ToFunc()
+}
+
+// ByTrackingWithdrawnAt orders the results by the tracking_withdrawn_at field.
+func ByTrackingWithdrawnAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTrackingWithdrawnAt, opts...).ToFunc()
 }
 
 // ByWorkspaceField orders the results by workspace field.

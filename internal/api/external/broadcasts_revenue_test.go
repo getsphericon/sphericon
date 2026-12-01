@@ -36,3 +36,27 @@ func TestTheBroadcastReportCarriesItsOrdersRevenueAndRevenuePerRecipient(t *test
 	assert.Equal(t, externalapi.NewNilFloat64(500), perRecipient.Value)
 	assert.False(t, perRecipient.CreditClosesAt.Null)
 }
+
+// Bea's text is withdrawn by Lacuna's default turned to dont_track after her Order (ADR 0120): on
+// /api the report's Revenue per recipient counts neither her text nor its credit, while its revenue
+// keeps her Order. Ada, Cyd and Dot granted tracking, so their texts stay tracked.
+func TestADefaultsWithdrawalTakesACreditedTextOutOfTheReportsRevenuePerRecipient(t *testing.T) {
+	env := testhelper.Setup(t)
+	env.LacunaTwilio(t)
+	env.GrantTextTracking(t, fixtures.LacunaID, fixtures.ContactLacunaAdaPhone, fixtures.ContactLacunaCydPhone, fixtures.ContactLacunaDotPhone)
+	require.NoError(t, env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaSmsOfferID))
+	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
+	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed",
+		map[string]string{"order_id": `"B-1"`, "total": "20.00", "currency": `"USD"`})
+	env.TurnTrackingDefaultOff(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaPublicID)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeBroadcastsRead))
+
+	report, err := c.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{ID: externalapi.EntityId(fixtures.BroadcastLacunaSmsOfferID)})
+
+	require.NoError(t, err)
+	assert.EqualValues(t, 2000, report.Revenue.Amount, "the revenue keeps Bea's Order")
+	perRecipient := report.RevenuePerRecipient
+	assert.Zero(t, perRecipient.Amount)
+	assert.EqualValues(t, 3, perRecipient.TrackedMessages)
+	assert.Equal(t, externalapi.NewNilFloat64(0), perRecipient.Value)
+}

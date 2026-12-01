@@ -14,9 +14,11 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
 	"github.com/getsphericon/sphericon/internal/jobs"
 )
@@ -87,4 +89,31 @@ func (env *TestEnv) shopEvent(t *testing.T, workspaceID int64, phone, action str
 		Properties: externalapi.NewOptNilJsonObject(raw),
 	}}})
 	require.NoError(t, err)
+}
+
+// GrantTextTracking records through /api that each texter at phones granted the tracking of the
+// Workspace's texts (ADR 0120), as a shop that collected the consent imports it.
+func (env *TestEnv) GrantTextTracking(t *testing.T, workspaceID int64, phones ...string) {
+	t.Helper()
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, workspaceID, apitokens.ScopeContactsWrite))
+	for _, phone := range phones {
+		_, err := c.EngagementTrackingCreate(t.Context(), &externalapi.RecordEngagementTrackingInput{
+			Channel: externalapi.EngagementTrackingChannelSMS, Destination: phone, State: externalapi.EngagementTrackingStateGranted,
+		})
+		require.NoError(t, err)
+	}
+}
+
+// TurnTrackingDefaultOff has the Owner at ownerEmail turn the Workspace's Engagement tracking default
+// to dont_track on /site, and works the withdrawal it queues: the messages already sent to a
+// Destination without a granted lose their tracking (ADR 0120).
+func (env *TestEnv) TurnTrackingDefaultOff(t *testing.T, ownerEmail, workspacePublicID string) {
+	t.Helper()
+	owner := env.SiteActor(t, ownerEmail)
+	_, err := owner.SiteWorkspacesSetEngagementTrackingDefault(t.Context(), &siteapi.SiteSetEngagementTrackingDefaultInput{
+		Revision:                  siteapi.Revision(env.WorkspaceRevision(t.Context(), t, workspacePublicID)),
+		EngagementTrackingDefault: siteapi.EngagementTrackingDecisionDontTrack,
+	}, siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceId: siteapi.WorkspaceId(workspacePublicID)})
+	require.NoError(t, err)
+	env.PerformEnqueuedJobs(t, outboundmessages.WithdrawUngrantedArgs{})
 }

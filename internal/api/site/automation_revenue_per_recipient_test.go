@@ -32,8 +32,18 @@ func textCarts(t *testing.T, env *testhelper.TestEnv, action string, phones ...s
 }
 
 // lacunaAutomationPerRecipient reads a Lacuna Automation's Revenue per recipient on its report, and
-// asserts that its amount is the report's revenue and that the list shows the same figure.
+// asserts that its amount is the report's revenue, as it is while no default withdrew a credited
+// text, and that the list shows the same figure.
 func lacunaAutomationPerRecipient(t *testing.T, env *testhelper.TestEnv, id int64) siteapi.RevenuePerRecipient {
+	t.Helper()
+	figure, revenue := lacunaAutomationFigures(t, env, id)
+	assert.Equal(t, revenue.Amount, figure.Amount, "the amount is the Automation's revenue")
+	return figure
+}
+
+// lacunaAutomationFigures reads a Lacuna Automation's Revenue per recipient and revenue on its
+// report, and asserts that the list and the single read show the same figure.
+func lacunaAutomationFigures(t *testing.T, env *testhelper.TestEnv, id int64) (siteapi.RevenuePerRecipient, siteapi.MessageRevenue) {
 	t.Helper()
 	lena := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
 	report, err := lena.SiteAutomationReportsGet(t.Context(), siteapi.SiteAutomationReportsGetParams{WorkspaceId: fixtures.LacunaPublicID, AutomationId: idStr(id)})
@@ -44,10 +54,9 @@ func lacunaAutomationPerRecipient(t *testing.T, env *testhelper.TestEnv, id int6
 	require.NoError(t, err)
 	listed := automationListed(t, list.Items, id)
 	figure := siteapi.NewOptRevenuePerRecipient(report.RevenuePerRecipient)
-	assert.Equal(t, report.Revenue.Amount, report.RevenuePerRecipient.Amount, "the amount is the Automation's revenue")
 	assert.Equal(t, figure, listed.RevenuePerRecipient, "the list shows the report's figure")
 	assert.Equal(t, figure, one.RevenuePerRecipient, "the single read shows the report's figure")
-	return report.RevenuePerRecipient
+	return report.RevenuePerRecipient, report.Revenue
 }
 
 // pruneLacuna runs message retention over Lacuna as it runs at the moment at, keeping the messages
@@ -175,4 +184,56 @@ func TestAnAutomationsRevenuePerRecipientReadsTheSameAfterRetentionPrunesItsText
 	assert.Equal(t, fresh, partly)
 	assert.Equal(t, 2, rest, "then Bea's and Dot's")
 	assert.Equal(t, fresh, wholly)
+}
+
+// Ada and Dot granted the tracking of Lacuna's texts; the cart Automation texts the four texters,
+// and Ada and Bea follow their links and order. Lacuna then turns its default to dont_track, which
+// withdraws Bea's and Cyd's texts and deletes nothing (ADR 0120): Bea's credit leaves the whole
+// history's figure with her text, Ada's 30.00 over Ada's and Dot's two texts, while the
+// Automation's revenue keeps her Order.
+func TestADefaultsWithdrawalTakesACreditedAutomationTextOutOfBothSides(t *testing.T) {
+	env := testhelper.Setup(t)
+	env.LacunaTwilio(t)
+	env.GrantTextTracking(t, fixtures.LacunaID, fixtures.ContactLacunaAdaPhone, fixtures.ContactLacunaDotPhone)
+	textCarts(t, env, "cart_abandoned",
+		fixtures.ContactLacunaAdaPhone, fixtures.ContactLacunaBeaPhone, fixtures.ContactLacunaCydPhone, fixtures.ContactLacunaDotPhone)
+	env.FollowTextLink(t, fixtures.ContactLacunaAdaPhone)
+	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaAdaPhone, "Order Completed", shopOrder("A-1", "30.00", "USD"))
+	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
+	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed", shopOrder("B-1", "20.00", "USD"))
+
+	env.TurnTrackingDefaultOff(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaPublicID)
+
+	got, revenue := lacunaAutomationFigures(t, env, fixtures.AutomationLacunaSmsCartID)
+	assert.EqualValues(t, 3000, got.Amount, "Bea's credit counts no more")
+	assert.EqualValues(t, 2, got.TrackedMessages)
+	assert.Equal(t, siteapi.NewNilFloat64(1500), got.Value)
+	assert.EqualValues(t, 2, revenue.Orders, "the revenue keeps Bea's Order")
+	assert.EqualValues(t, 5000, revenue.Amount)
+}
+
+// Message retention then folds the Automation's texts into its figures and deletes them (ADR 0143):
+// the figure reads as it did after the withdrawal, and Bea's later Order, inside the window of her
+// kept click, is credited to nothing, since a click of a withdrawn text earns no credit.
+func TestAWithdrawnAutomationTextsKeptClickCreditsNoOrderOnceTheTextIsPruned(t *testing.T) {
+	env := testhelper.Setup(t)
+	env.LacunaTwilio(t)
+	env.GrantTextTracking(t, fixtures.LacunaID, fixtures.ContactLacunaAdaPhone, fixtures.ContactLacunaDotPhone)
+	textCarts(t, env, "cart_abandoned",
+		fixtures.ContactLacunaAdaPhone, fixtures.ContactLacunaBeaPhone, fixtures.ContactLacunaCydPhone, fixtures.ContactLacunaDotPhone)
+	env.FollowTextLink(t, fixtures.ContactLacunaAdaPhone)
+	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaAdaPhone, "Order Completed", shopOrder("A-1", "30.00", "USD"))
+	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
+	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed", shopOrder("B-1", "20.00", "USD"))
+	env.TurnTrackingDefaultOff(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaPublicID)
+	withdrawn, _ := lacunaAutomationFigures(t, env, fixtures.AutomationLacunaSmsCartID)
+	pruned := pruneLacuna(t, env, time.Now().Add(500*24*time.Hour), 400*24*time.Hour)
+
+	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed", shopOrder("B-2", "15.00", "USD"))
+
+	got, revenue := lacunaAutomationFigures(t, env, fixtures.AutomationLacunaSmsCartID)
+	assert.Equal(t, 4, pruned, "the texts are gone")
+	assert.Equal(t, withdrawn, got)
+	assert.EqualValues(t, 2, revenue.Orders, "Bea's later Order is credited to nothing")
+	assert.EqualValues(t, 5000, revenue.Amount)
 }

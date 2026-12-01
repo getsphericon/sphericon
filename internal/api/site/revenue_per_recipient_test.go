@@ -184,3 +184,56 @@ func TestAFrozenBroadcastKeepsItsRevenuePerRecipient(t *testing.T) {
 	assert.Positive(t, pruned.Broadcast, "the texts are gone")
 	assert.Equal(t, fresh, got)
 }
+
+// Ada and Dot granted the tracking of Lacuna's texts; Ada and Bea follow their links and order.
+// Lacuna then turns its default to dont_track, which withdraws Bea's and Cyd's texts and deletes
+// nothing (ADR 0120): Bea's credit leaves the figure with her text, Ada's 30.00 over Ada's and Dot's
+// two texts, while the Broadcast's revenue keeps her Order.
+func TestADefaultsWithdrawalTakesACreditedTextOutOfBothSidesAndKeepsTheRevenue(t *testing.T) {
+	env := testhelper.Setup(t)
+	env.GrantTextTracking(t, fixtures.LacunaID, fixtures.ContactLacunaAdaPhone, fixtures.ContactLacunaDotPhone)
+	sendLacunaOffer(t, env)
+	env.FollowTextLink(t, fixtures.ContactLacunaAdaPhone)
+	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaAdaPhone, "Order Completed", shopOrder("A-1", "30.00", "USD"))
+	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
+	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed", shopOrder("B-1", "20.00", "USD"))
+
+	env.TurnTrackingDefaultOff(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaPublicID)
+
+	got := lacunaPerRecipient(t, env, fixtures.BroadcastLacunaSmsOfferID)
+	revenue := broadcastRevenue(t, env.SiteActor(t, fixtures.LacunaOwnerLenaEmail), fixtures.LacunaPublicID, fixtures.BroadcastLacunaSmsOfferID)
+	assert.EqualValues(t, 3000, got.Amount, "Bea's credit counts no more")
+	assert.EqualValues(t, 2, got.TrackedMessages)
+	assert.Equal(t, siteapi.NewNilFloat64(1500), got.Value)
+	assert.EqualValues(t, 2, revenue.Orders, "the revenue keeps Bea's Order")
+	assert.EqualValues(t, 5000, revenue.Amount)
+}
+
+// Message retention then freezes the offer and deletes its texts (ADR 0143): the figure reads as it
+// did after the withdrawal, and Bea's later Order, inside the window of her kept click, is credited
+// to nothing, since a click of a withdrawn text earns no credit, its text gone or not.
+func TestAWithdrawnTextsKeptClickCreditsNoOrderOnceTheTextIsPruned(t *testing.T) {
+	env := testhelper.Setup(t)
+	env.GrantTextTracking(t, fixtures.LacunaID, fixtures.ContactLacunaAdaPhone, fixtures.ContactLacunaDotPhone)
+	sendLacunaOffer(t, env)
+	env.FollowTextLink(t, fixtures.ContactLacunaAdaPhone)
+	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaAdaPhone, "Order Completed", shopOrder("A-1", "30.00", "USD"))
+	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
+	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed", shopOrder("B-1", "20.00", "USD"))
+	env.TurnTrackingDefaultOff(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaPublicID)
+	withdrawn := lacunaPerRecipient(t, env, fixtures.BroadcastLacunaSmsOfferID)
+	later := time.Now().Add(500 * 24 * time.Hour)
+	retention := messageretention.New(env.DB, env.Bus, testhelper.Module[*broadcasts.Module](env), 400*24*time.Hour,
+		messageretention.Batch, func() time.Time { return later })
+	pruned, err := retention.Prune(t.Context(), fixtures.LacunaID, messageretention.Budget)
+	require.NoError(t, err)
+
+	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed", shopOrder("B-2", "15.00", "USD"))
+
+	got := lacunaPerRecipient(t, env, fixtures.BroadcastLacunaSmsOfferID)
+	revenue := broadcastRevenue(t, env.SiteActor(t, fixtures.LacunaOwnerLenaEmail), fixtures.LacunaPublicID, fixtures.BroadcastLacunaSmsOfferID)
+	assert.Positive(t, pruned.Broadcast, "the texts are gone")
+	assert.Equal(t, withdrawn, got)
+	assert.EqualValues(t, 2, revenue.Orders, "Bea's later Order is credited to nothing")
+	assert.EqualValues(t, 5000, revenue.Amount)
+}

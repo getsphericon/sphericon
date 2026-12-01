@@ -18,19 +18,17 @@ import (
 
 var sentAt = time.Date(2026, 3, 10, 9, 30, 0, 0, time.UTC)
 
-const broadcastID = 7
-
-// credited is the Figures of one Broadcast credited c, in the currency, with the window's days.
-func credited(currency *string, c orders.Credited, days int) orders.Figures {
-	return orders.Figures{Currency: currency, AttributionWindowDays: days, ByID: map[int64]orders.Credited{broadcastID: c}}
+// counted is the revenue a Revenue per recipient counts, amount in the currency.
+func counted(currency *string, amount int64) orders.Counted {
+	return orders.Counted{Currency: currency, Amount: amount}
 }
 
 // A worked example: 20.00 USD less a 5.00 refund over four tracked messages is 375 cents each, and
 // the last of them, sent on 10 March, can take a credit for the 5 days of the window.
 func TestRevenuePerRecipientWorkedExample(t *testing.T) {
-	revenue := credited(new("USD"), orders.Credited{Orders: 1, Amount: 1500}, 5)
+	revenue := counted(new("USD"), 1500)
 
-	got := revenue.PerRecipient(broadcastID, orders.Tracked{Messages: 4, LastSentAt: &sentAt})
+	got := revenue.PerRecipient(orders.Tracked{Messages: 4, LastSentAt: &sentAt}, 5)
 
 	assert.Equal(t, "USD", lo.FromPtr(got.Currency))
 	assert.EqualValues(t, 1500, got.Amount)
@@ -43,9 +41,9 @@ func TestRevenuePerRecipientWorkedExample(t *testing.T) {
 
 // The value is unrounded: 10.00 over three messages is 333.33… cents, never 333.
 func TestRevenuePerRecipientIsUnrounded(t *testing.T) {
-	revenue := credited(new("USD"), orders.Credited{Orders: 1, Amount: 1000}, 5)
+	revenue := counted(new("USD"), 1000)
 
-	got := revenue.PerRecipient(broadcastID, orders.Tracked{Messages: 3, LastSentAt: &sentAt})
+	got := revenue.PerRecipient(orders.Tracked{Messages: 3, LastSentAt: &sentAt}, 5)
 
 	require.NotNil(t, got.Value)
 	assert.InDelta(t, 1000.0/3.0, *got.Value, 1e-9)
@@ -53,9 +51,9 @@ func TestRevenuePerRecipientIsUnrounded(t *testing.T) {
 
 // Tracked messages that earned nothing make a value of zero, not a missing one.
 func TestRevenuePerRecipientOfTrackedMessagesThatEarnedNothingIsZero(t *testing.T) {
-	revenue := credited(new("USD"), orders.Credited{}, 5)
+	revenue := counted(new("USD"), 0)
 
-	got := revenue.PerRecipient(broadcastID, orders.Tracked{Messages: 2, LastSentAt: &sentAt})
+	got := revenue.PerRecipient(orders.Tracked{Messages: 2, LastSentAt: &sentAt}, 5)
 
 	require.NotNil(t, got.Value)
 	assert.Zero(t, *got.Value)
@@ -64,9 +62,9 @@ func TestRevenuePerRecipientOfTrackedMessagesThatEarnedNothingIsZero(t *testing.
 // Without a Reporting currency there is no value, and the tracked messages and the date the credit
 // closes are still given.
 func TestRevenuePerRecipientHasNoValueWithoutAReportingCurrency(t *testing.T) {
-	revenue := credited(nil, orders.Credited{}, 5)
+	revenue := counted(nil, 0)
 
-	got := revenue.PerRecipient(broadcastID, orders.Tracked{Messages: 2, LastSentAt: &sentAt})
+	got := revenue.PerRecipient(orders.Tracked{Messages: 2, LastSentAt: &sentAt}, 5)
 
 	assert.Nil(t, got.Currency)
 	assert.Nil(t, got.Value)
@@ -84,10 +82,10 @@ func TestRevenuePerRecipientIsTheAmountOverTheTrackedMessages(t *testing.T) {
 		days := rapid.IntRange(1, 90).Draw(t, "days")
 		tracked := rapid.IntRange(0, 1e7).Draw(t, "tracked")
 		last := sentAt.Add(time.Duration(rapid.Int64Range(0, 1e6).Draw(t, "seconds")) * time.Second)
-		revenue := credited(currency, orders.Credited{Amount: amount}, days)
+		revenue := counted(currency, amount)
 		set := orders.Tracked{Messages: tracked, LastSentAt: lo.Ternary(tracked > 0, &last, nil)}
 
-		got := revenue.PerRecipient(broadcastID, set)
+		got := revenue.PerRecipient(set, days)
 
 		defined := currency != nil && tracked > 0
 		assert.Equal(t, defined, got.Value != nil)

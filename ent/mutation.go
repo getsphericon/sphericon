@@ -47613,37 +47613,38 @@ func (m *ErasureMutation) ResetEdge(name string) error {
 // EventMutation represents an operation that mutates the Event nodes in the graph.
 type EventMutation struct {
 	config
-	op                Op
-	typ               string
-	id                *int64
-	created_at        *time.Time
-	updated_at        *time.Time
-	source_id         *string
-	visitor_id        *string
-	subject_id        *string
-	email             *string
-	phone             *string
-	action            *string
-	properties        *map[string]interface{}
-	occurred_at       *time.Time
-	email_run_at      *time.Time
-	machine           *bool
-	captured          *bool
-	url               *string
-	backfill          *bool
-	send_locked       *bool
-	clearedFields     map[string]struct{}
-	workspace         *int64
-	clearedworkspace  bool
-	contact           *int64
-	clearedcontact    bool
-	broadcast         *int64
-	clearedbroadcast  bool
-	automation        *int64
-	clearedautomation bool
-	done              bool
-	oldValue          func(context.Context) (*Event, error)
-	predicates        []predicate.Event
+	op                    Op
+	typ                   string
+	id                    *int64
+	created_at            *time.Time
+	updated_at            *time.Time
+	source_id             *string
+	visitor_id            *string
+	subject_id            *string
+	email                 *string
+	phone                 *string
+	action                *string
+	properties            *map[string]interface{}
+	occurred_at           *time.Time
+	email_run_at          *time.Time
+	machine               *bool
+	captured              *bool
+	url                   *string
+	backfill              *bool
+	send_locked           *bool
+	tracking_withdrawn_at *time.Time
+	clearedFields         map[string]struct{}
+	workspace             *int64
+	clearedworkspace      bool
+	contact               *int64
+	clearedcontact        bool
+	broadcast             *int64
+	clearedbroadcast      bool
+	automation            *int64
+	clearedautomation     bool
+	done                  bool
+	oldValue              func(context.Context) (*Event, error)
+	predicates            []predicate.Event
 }
 
 var _ ent.Mutation = (*EventMutation)(nil)
@@ -48613,6 +48614,55 @@ func (m *EventMutation) ResetSendLocked() {
 	m.send_locked = nil
 }
 
+// SetTrackingWithdrawnAt sets the "tracking_withdrawn_at" field.
+func (m *EventMutation) SetTrackingWithdrawnAt(t time.Time) {
+	m.tracking_withdrawn_at = &t
+}
+
+// TrackingWithdrawnAt returns the value of the "tracking_withdrawn_at" field in the mutation.
+func (m *EventMutation) TrackingWithdrawnAt() (r time.Time, exists bool) {
+	v := m.tracking_withdrawn_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTrackingWithdrawnAt returns the old "tracking_withdrawn_at" field's value of the Event entity.
+// If the Event object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventMutation) OldTrackingWithdrawnAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTrackingWithdrawnAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTrackingWithdrawnAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTrackingWithdrawnAt: %w", err)
+	}
+	return oldValue.TrackingWithdrawnAt, nil
+}
+
+// ClearTrackingWithdrawnAt clears the value of the "tracking_withdrawn_at" field.
+func (m *EventMutation) ClearTrackingWithdrawnAt() {
+	m.tracking_withdrawn_at = nil
+	m.clearedFields[event.FieldTrackingWithdrawnAt] = struct{}{}
+}
+
+// TrackingWithdrawnAtCleared returns if the "tracking_withdrawn_at" field was cleared in this mutation.
+func (m *EventMutation) TrackingWithdrawnAtCleared() bool {
+	_, ok := m.clearedFields[event.FieldTrackingWithdrawnAt]
+	return ok
+}
+
+// ResetTrackingWithdrawnAt resets all changes to the "tracking_withdrawn_at" field.
+func (m *EventMutation) ResetTrackingWithdrawnAt() {
+	m.tracking_withdrawn_at = nil
+	delete(m.clearedFields, event.FieldTrackingWithdrawnAt)
+}
+
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
 func (m *EventMutation) ClearWorkspace() {
 	m.clearedworkspace = true
@@ -48755,7 +48805,7 @@ func (m *EventMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *EventMutation) Fields() []string {
-	fields := make([]string, 0, 20)
+	fields := make([]string, 0, 21)
 	if m.created_at != nil {
 		fields = append(fields, event.FieldCreatedAt)
 	}
@@ -48816,6 +48866,9 @@ func (m *EventMutation) Fields() []string {
 	if m.send_locked != nil {
 		fields = append(fields, event.FieldSendLocked)
 	}
+	if m.tracking_withdrawn_at != nil {
+		fields = append(fields, event.FieldTrackingWithdrawnAt)
+	}
 	return fields
 }
 
@@ -48864,6 +48917,8 @@ func (m *EventMutation) Field(name string) (ent.Value, bool) {
 		return m.Backfill()
 	case event.FieldSendLocked:
 		return m.SendLocked()
+	case event.FieldTrackingWithdrawnAt:
+		return m.TrackingWithdrawnAt()
 	}
 	return nil, false
 }
@@ -48913,6 +48968,8 @@ func (m *EventMutation) OldField(ctx context.Context, name string) (ent.Value, e
 		return m.OldBackfill(ctx)
 	case event.FieldSendLocked:
 		return m.OldSendLocked(ctx)
+	case event.FieldTrackingWithdrawnAt:
+		return m.OldTrackingWithdrawnAt(ctx)
 	}
 	return nil, fmt.Errorf("unknown Event field %s", name)
 }
@@ -49062,6 +49119,13 @@ func (m *EventMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetSendLocked(v)
 		return nil
+	case event.FieldTrackingWithdrawnAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTrackingWithdrawnAt(v)
+		return nil
 	}
 	return fmt.Errorf("unknown Event field %s", name)
 }
@@ -49128,6 +49192,9 @@ func (m *EventMutation) ClearedFields() []string {
 	if m.FieldCleared(event.FieldURL) {
 		fields = append(fields, event.FieldURL)
 	}
+	if m.FieldCleared(event.FieldTrackingWithdrawnAt) {
+		fields = append(fields, event.FieldTrackingWithdrawnAt)
+	}
 	return fields
 }
 
@@ -49174,6 +49241,9 @@ func (m *EventMutation) ClearField(name string) error {
 		return nil
 	case event.FieldURL:
 		m.ClearURL()
+		return nil
+	case event.FieldTrackingWithdrawnAt:
+		m.ClearTrackingWithdrawnAt()
 		return nil
 	}
 	return fmt.Errorf("unknown Event nullable field %s", name)
@@ -49242,6 +49312,9 @@ func (m *EventMutation) ResetField(name string) error {
 		return nil
 	case event.FieldSendLocked:
 		m.ResetSendLocked()
+		return nil
+	case event.FieldTrackingWithdrawnAt:
+		m.ResetTrackingWithdrawnAt()
 		return nil
 	}
 	return fmt.Errorf("unknown Event field %s", name)
@@ -66723,34 +66796,35 @@ func (m *OAuthRefreshTokenMutation) ResetEdge(name string) error {
 // OrderMutation represents an operation that mutates the Order nodes in the graph.
 type OrderMutation struct {
 	config
-	op                      Op
-	typ                     string
-	id                      *int64
-	created_at              *time.Time
-	updated_at              *time.Time
-	order_id                *string
-	currency                *string
-	credited_click_at       *time.Time
-	credited_message_id     *int64
-	addcredited_message_id  *int64
-	credited_step_id        *automationstep.ID
-	clearedFields           map[string]struct{}
-	workspace               *int64
-	clearedworkspace        bool
-	contact                 *int64
-	clearedcontact          bool
-	broadcast               *int64
-	clearedbroadcast        bool
-	automation              *int64
-	clearedautomation       bool
-	credited_version        *int64
-	clearedcredited_version bool
-	movements               map[int64]struct{}
-	removedmovements        map[int64]struct{}
-	clearedmovements        bool
-	done                    bool
-	oldValue                func(context.Context) (*Order, error)
-	predicates              []predicate.Order
+	op                             Op
+	typ                            string
+	id                             *int64
+	created_at                     *time.Time
+	updated_at                     *time.Time
+	order_id                       *string
+	currency                       *string
+	credited_click_at              *time.Time
+	credited_message_id            *int64
+	addcredited_message_id         *int64
+	credited_step_id               *automationstep.ID
+	credited_tracking_withdrawn_at *time.Time
+	clearedFields                  map[string]struct{}
+	workspace                      *int64
+	clearedworkspace               bool
+	contact                        *int64
+	clearedcontact                 bool
+	broadcast                      *int64
+	clearedbroadcast               bool
+	automation                     *int64
+	clearedautomation              bool
+	credited_version               *int64
+	clearedcredited_version        bool
+	movements                      map[int64]struct{}
+	removedmovements               map[int64]struct{}
+	clearedmovements               bool
+	done                           bool
+	oldValue                       func(context.Context) (*Order, error)
+	predicates                     []predicate.Order
 }
 
 var _ ent.Mutation = (*OrderMutation)(nil)
@@ -67401,6 +67475,55 @@ func (m *OrderMutation) ResetCreditedStepID() {
 	delete(m.clearedFields, order.FieldCreditedStepID)
 }
 
+// SetCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field.
+func (m *OrderMutation) SetCreditedTrackingWithdrawnAt(t time.Time) {
+	m.credited_tracking_withdrawn_at = &t
+}
+
+// CreditedTrackingWithdrawnAt returns the value of the "credited_tracking_withdrawn_at" field in the mutation.
+func (m *OrderMutation) CreditedTrackingWithdrawnAt() (r time.Time, exists bool) {
+	v := m.credited_tracking_withdrawn_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreditedTrackingWithdrawnAt returns the old "credited_tracking_withdrawn_at" field's value of the Order entity.
+// If the Order object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderMutation) OldCreditedTrackingWithdrawnAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreditedTrackingWithdrawnAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreditedTrackingWithdrawnAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreditedTrackingWithdrawnAt: %w", err)
+	}
+	return oldValue.CreditedTrackingWithdrawnAt, nil
+}
+
+// ClearCreditedTrackingWithdrawnAt clears the value of the "credited_tracking_withdrawn_at" field.
+func (m *OrderMutation) ClearCreditedTrackingWithdrawnAt() {
+	m.credited_tracking_withdrawn_at = nil
+	m.clearedFields[order.FieldCreditedTrackingWithdrawnAt] = struct{}{}
+}
+
+// CreditedTrackingWithdrawnAtCleared returns if the "credited_tracking_withdrawn_at" field was cleared in this mutation.
+func (m *OrderMutation) CreditedTrackingWithdrawnAtCleared() bool {
+	_, ok := m.clearedFields[order.FieldCreditedTrackingWithdrawnAt]
+	return ok
+}
+
+// ResetCreditedTrackingWithdrawnAt resets all changes to the "credited_tracking_withdrawn_at" field.
+func (m *OrderMutation) ResetCreditedTrackingWithdrawnAt() {
+	m.credited_tracking_withdrawn_at = nil
+	delete(m.clearedFields, order.FieldCreditedTrackingWithdrawnAt)
+}
+
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
 func (m *OrderMutation) ClearWorkspace() {
 	m.clearedworkspace = true
@@ -67624,7 +67747,7 @@ func (m *OrderMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *OrderMutation) Fields() []string {
-	fields := make([]string, 0, 12)
+	fields := make([]string, 0, 13)
 	if m.created_at != nil {
 		fields = append(fields, order.FieldCreatedAt)
 	}
@@ -67661,6 +67784,9 @@ func (m *OrderMutation) Fields() []string {
 	if m.credited_step_id != nil {
 		fields = append(fields, order.FieldCreditedStepID)
 	}
+	if m.credited_tracking_withdrawn_at != nil {
+		fields = append(fields, order.FieldCreditedTrackingWithdrawnAt)
+	}
 	return fields
 }
 
@@ -67693,6 +67819,8 @@ func (m *OrderMutation) Field(name string) (ent.Value, bool) {
 		return m.CreditedVersionID()
 	case order.FieldCreditedStepID:
 		return m.CreditedStepID()
+	case order.FieldCreditedTrackingWithdrawnAt:
+		return m.CreditedTrackingWithdrawnAt()
 	}
 	return nil, false
 }
@@ -67726,6 +67854,8 @@ func (m *OrderMutation) OldField(ctx context.Context, name string) (ent.Value, e
 		return m.OldCreditedVersionID(ctx)
 	case order.FieldCreditedStepID:
 		return m.OldCreditedStepID(ctx)
+	case order.FieldCreditedTrackingWithdrawnAt:
+		return m.OldCreditedTrackingWithdrawnAt(ctx)
 	}
 	return nil, fmt.Errorf("unknown Order field %s", name)
 }
@@ -67819,6 +67949,13 @@ func (m *OrderMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetCreditedStepID(v)
 		return nil
+	case order.FieldCreditedTrackingWithdrawnAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreditedTrackingWithdrawnAt(v)
+		return nil
 	}
 	return fmt.Errorf("unknown Order field %s", name)
 }
@@ -67885,6 +68022,9 @@ func (m *OrderMutation) ClearedFields() []string {
 	if m.FieldCleared(order.FieldCreditedStepID) {
 		fields = append(fields, order.FieldCreditedStepID)
 	}
+	if m.FieldCleared(order.FieldCreditedTrackingWithdrawnAt) {
+		fields = append(fields, order.FieldCreditedTrackingWithdrawnAt)
+	}
 	return fields
 }
 
@@ -67919,6 +68059,9 @@ func (m *OrderMutation) ClearField(name string) error {
 		return nil
 	case order.FieldCreditedStepID:
 		m.ClearCreditedStepID()
+		return nil
+	case order.FieldCreditedTrackingWithdrawnAt:
+		m.ClearCreditedTrackingWithdrawnAt()
 		return nil
 	}
 	return fmt.Errorf("unknown Order nullable field %s", name)
@@ -67963,6 +68106,9 @@ func (m *OrderMutation) ResetField(name string) error {
 		return nil
 	case order.FieldCreditedStepID:
 		m.ResetCreditedStepID()
+		return nil
+	case order.FieldCreditedTrackingWithdrawnAt:
+		m.ResetCreditedTrackingWithdrawnAt()
 		return nil
 	}
 	return fmt.Errorf("unknown Order field %s", name)

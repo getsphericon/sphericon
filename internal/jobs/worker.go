@@ -123,7 +123,7 @@ type Deps struct {
 	Attention        *needsattentionreport.UseCase
 	Endpoints        *webhookendpoints.Module
 	// TrackingWithdrawal reaches back from a refusal of tracking to its Destination's earlier
-	// messages (ADR 0120).
+	// messages, and withdraws the tracking a default turned to dont_track takes (ADR 0120).
 	TrackingWithdrawal *trackingwithdrawal.UseCase
 	// SendingDomains, JoinDomains and TrackingDomains re-check the published DNS of the domains
 	// (ADR 0010, ADR 0071); verified is a live property.
@@ -214,7 +214,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewPruneMessagesWorker(deps.MessageRetention))
 	river.AddWorker(workers, NewPruneWorkspaceMessagesWorker(deps.MessageRetention))
 	// The withdrawal of tracking a default turned to dont_track queues (ADR 0120).
-	river.AddWorker(workers, NewWithdrawUngrantedWorker(entClient, mod))
+	river.AddWorker(workers, NewWithdrawUngrantedWorker(entClient, deps.TrackingWithdrawal))
 	river.AddWorker(workers, NewPruneCapturedMessagesWorker(deps.CapturedMessages, deps.Retention.CapturedMessages))
 	river.AddWorker(workers, NewPruneUnverifiedUsersWorker(deps.Users, deps.Retention.UnverifiedUsers))
 	river.AddWorker(workers, NewPrunePasskeyChallengesWorker(deps.Passkeys))

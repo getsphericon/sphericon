@@ -10,14 +10,96 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
+	"github.com/getsphericon/sphericon/ent/predicate"
 )
 
 // Revenue per recipient (ADR 0191) is a set of messages' attributed revenue in the Reporting
 // currency over its tracked messages: always the same messages on both sides. The revenue is the
-// Orders credited to clicks of the set's messages (Figures), and the tracked messages are counted
-// by the owner of the messages (a Tracked), which this module does not read: a message sent
-// untracked, or whose tracking was withdrawn since (ADR 0120), counts on neither side, since no
-// click of it can keep a credit.
+// Orders credited to clicks of the set's messages whose credit counts (countsPerRecipient), and the
+// tracked messages are counted by the owner of the messages (a Tracked), which this module does not
+// read. A message sent untracked counts on neither side, since no click of it can take a credit; one
+// whose tracking was withdrawn since (ADR 0120) counts on neither either: a refusal deletes the
+// credits of its clicks, and a default turned to `dont_track` marks them (MarkCreditsWithdrawn),
+// which keeps them in the attributed revenue and out of every per-recipient amount. The amount is
+// therefore at most the attributed revenue, and equal to it while no withdrawn message holds a
+// credit.
+//
+// Every per-recipient amount is summed here, from the Orders countsPerRecipient selects, and only
+// here a Counted, a PerRecipient or a MessageAmount is built (ast-grep
+// per-recipient-from-counted-credits); the credit's mark is read nowhere else (ast-grep
+// withdrawn-credit-through-the-predicate).
+
+// countsPerRecipient selects the Orders whose credit a Revenue per recipient counts: credited to a
+// click of a message whose tracking no default withdrew since (ADR 0120, ADR 0191). It is the one
+// predicate of those credits: every per-recipient numerator, a Broadcast's, an Automation's, a
+// message's, a send cohort's and a Step's, sums only the Orders it selects (perRecipientAmounts).
+func countsPerRecipient() predicate.Order {
+	return order.And(creditedToMessages(), order.CreditedTrackingWithdrawnAtIsNil())
+}
+
+// perRecipientAmounts sums, by the Order column column, the net revenue in the Reporting currency
+// cur of the Orders that of selects and whose credit a Revenue per recipient counts
+// (countsPerRecipient), refunds included, whenever their Movements are dated. An id that earned
+// nothing is absent; with no currency nothing is summed.
+func perRecipientAmounts(ctx context.Context, s *ent.Scoped, cur *string, column string, of predicate.Order) (map[int64]int64, error) {
+	out := map[int64]int64{}
+	if cur == nil {
+		return out, nil
+	}
+	var rows []struct {
+		ID     int64 `sql:"counted_id"`
+		Amount int64 `sql:"amount"`
+	}
+	err := s.OrderMovement().Query().
+		Where(ordermovement.HasOrderWith(of, order.Currency(*cur), countsPerRecipient())).
+		Modify(func(sel *sql.Selector) {
+			o := sql.Table(order.Table)
+			sel.Join(o).On(sel.C(ordermovement.FieldOrderID), o.C(order.FieldID))
+			sel.Select(sql.As(sql.Sum(sel.C(ordermovement.FieldAmount)), "amount")).
+				AppendSelectAs(o.C(column), "counted_id").
+				GroupBy(o.C(column))
+		}).Scan(ctx, &rows)
+	if err != nil {
+		return nil, fmt.Errorf("sum the revenue a per-recipient figure counts: %w", err)
+	}
+	for _, r := range rows {
+		out[r.ID] = r.Amount
+	}
+	return out, nil
+}
+
+// HistoryFigures is the Figures of a set of Broadcasts or Automations over their whole history,
+// with the part of each one's revenue that a Revenue per recipient counts (PerRecipient). Of keeps
+// every credited Order: the attributed revenue keeps what was recorded (ADR 0120).
+type HistoryFigures struct {
+	Figures
+
+	// counted is the per-recipient amount of each id (perRecipientAmounts), filled only by history.
+	counted map[int64]int64
+}
+
+// history reads the Figures of the ids, whose Orders of selects by the Order column column, and the
+// part of each that a Revenue per recipient counts.
+func history(ctx context.Context, s *ent.Scoped, ids []int64, column string, of predicate.Order) (HistoryFigures, error) {
+	f, err := credited(ctx, s, ids, column, of)
+	if err != nil {
+		return HistoryFigures{}, err
+	}
+	counted := map[int64]int64{}
+	if len(ids) > 0 {
+		counted, err = perRecipientAmounts(ctx, s, f.Currency, column, of)
+		if err != nil {
+			return HistoryFigures{}, err
+		}
+	}
+	return HistoryFigures{Figures: f, counted: counted}, nil
+}
+
+// PerRecipient is the Revenue per recipient of the set of messages credited to id, over its tracked
+// messages t: the one computation every report of the figure reads.
+func (h HistoryFigures) PerRecipient(id int64, t Tracked) PerRecipient {
+	return Counted{Currency: h.Currency, Amount: h.counted[id]}.PerRecipient(t, h.AttributionWindowDays)
+}
 
 // Tracked is the denominator of a Revenue per recipient, counted by the owner of the messages: the
 // set's messages that went out tracked and were not withdrawn since, those message retention has
@@ -28,14 +110,36 @@ type Tracked struct {
 	LastSentAt *time.Time
 }
 
+// Counted is the numerator of a Revenue per recipient: the net revenue of a set's Orders whose
+// credit counts (countsPerRecipient), in the minor unit of the Reporting currency Currency, nil
+// until the first Order sets it or an Owner or Admin chooses it. It is built only from
+// perRecipientAmounts.
+type Counted struct {
+	Currency *string
+	Amount   int64
+}
+
+// PerRecipient is the Revenue per recipient of the counted revenue c over the tracked messages t,
+// whose credit closes the windowDays of the Attribution window after the last of them.
+func (c Counted) PerRecipient(t Tracked, windowDays int) PerRecipient {
+	out := PerRecipient{Currency: c.Currency, Amount: c.Amount, TrackedMessages: t.Messages}
+	if c.Currency != nil && t.Messages > 0 {
+		out.Value = new(float64(c.Amount) / float64(t.Messages))
+	}
+	if t.Messages > 0 && t.LastSentAt != nil {
+		out.CreditClosesAt = new(t.LastSentAt.AddDate(0, 0, windowDays))
+	}
+	return out
+}
+
 // PerRecipient is the Revenue per recipient of a set of messages, with the figures it is computed
 // from, so a reader can check it and quote its basis.
 type PerRecipient struct {
 	// Currency is the Reporting currency, nil until the first Order sets it or an Owner or Admin
 	// chooses it.
 	Currency *string
-	// Amount is the net revenue of the Orders credited to clicks of the set's messages, refunds
-	// included, in the minor unit of the Reporting currency.
+	// Amount is the net revenue of the Orders credited to clicks of the set's messages whose credit
+	// counts (countsPerRecipient), refunds included, in the minor unit of the Reporting currency.
 	Amount int64
 	// TrackedMessages is the denominator (Tracked.Messages).
 	TrackedMessages int
@@ -47,20 +151,6 @@ type PerRecipient struct {
 	CreditClosesAt *time.Time
 }
 
-// PerRecipient is the Revenue per recipient of the set of messages credited to id, over its tracked
-// messages t: the one computation every report of the figure reads.
-func (f Figures) PerRecipient(id int64, t Tracked) PerRecipient {
-	r := f.Of(id)
-	out := PerRecipient{Currency: r.Currency, Amount: r.Amount, TrackedMessages: t.Messages}
-	if r.Currency != nil && t.Messages > 0 {
-		out.Value = new(float64(r.Amount) / float64(t.Messages))
-	}
-	if t.Messages > 0 && t.LastSentAt != nil {
-		out.CreditClosesAt = new(t.LastSentAt.AddDate(0, 0, f.AttributionWindowDays))
-	}
-	return out
-}
-
 // MessageAmount is the net revenue, in the minor unit of the Reporting currency, of the Orders
 // credited to clicks of one Outbound message.
 type MessageAmount struct {
@@ -69,35 +159,21 @@ type MessageAmount struct {
 }
 
 // ByMessage reads the revenue of each of the given messages, in their order: the net revenue of the
-// Orders credited to its clicks, in the Reporting currency, refunds included, and zero for a
-// message that earned nothing, which a test of significance counts as it counts an earning one.
-// Given a set's tracked messages, the amounts add up to the set's Revenue while its messages are
-// kept; message retention deletes them, and the credit names a message it no longer finds.
+// Orders credited to its clicks whose credit counts (countsPerRecipient), in the Reporting currency,
+// refunds included, and zero for a message that earned nothing, which a test of significance counts
+// as it counts an earning one. Given a set's tracked messages, the amounts add up to the set's
+// per-recipient amount while its messages are kept; message retention deletes them, and the credit
+// names a message it no longer finds.
 func (r *Revenues) ByMessage(ctx context.Context, s *ent.Scoped, messageIDs []int64) ([]MessageAmount, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return nil, err
 	}
 	earned := map[int64]int64{}
-	if ws.ReportingCurrency != nil && len(messageIDs) > 0 {
-		var rows []struct {
-			MessageID int64 `sql:"credited_message_id"`
-			Amount    int64 `sql:"amount"`
-		}
-		err = s.OrderMovement().Query().
-			Where(ordermovement.HasOrderWith(order.CreditedMessageIDIn(messageIDs...), order.Currency(*ws.ReportingCurrency))).
-			Modify(func(sel *sql.Selector) {
-				o := sql.Table(order.Table)
-				sel.Join(o).On(sel.C(ordermovement.FieldOrderID), o.C(order.FieldID))
-				sel.Select(sql.As(sql.Sum(sel.C(ordermovement.FieldAmount)), "amount")).
-					AppendSelectAs(o.C(order.FieldCreditedMessageID), "credited_message_id").
-					GroupBy(o.C(order.FieldCreditedMessageID))
-			}).Scan(ctx, &rows)
+	if len(messageIDs) > 0 {
+		earned, err = perRecipientAmounts(ctx, s, ws.ReportingCurrency, order.FieldCreditedMessageID, order.CreditedMessageIDIn(messageIDs...))
 		if err != nil {
-			return nil, fmt.Errorf("read the revenue of messages: %w", err)
-		}
-		for _, row := range rows {
-			earned[row.MessageID] = row.Amount
+			return nil, err
 		}
 	}
 	out := make([]MessageAmount, 0, len(messageIDs))

@@ -133,6 +133,16 @@ func (Event) Fields() []ent.Field {
 			Annotations(Attribute(reasonFact)).
 			Default(false).
 			Immutable(),
+		// When the Workspace's default turned to `dont_track` withdrew the tracking of the Outbound
+		// message an open or a click names (ADR 0120). The Event stays, as the default deletes
+		// nothing, but its message left the rates and a click of it earns no credit
+		// (events.OfTrackedMessage), even once message retention has deleted the message (ADR
+		// 0143). Recorded once in the transaction that withdraws the message, and never cleared; a
+		// refusal deletes the Event instead.
+		field.Time("tracking_withdrawn_at").
+			Optional().
+			Nillable().
+			Annotations(Latch()),
 	}
 }
 

@@ -180,8 +180,8 @@ func TestARefusalTakesTheVersionAndStepWithTheCredit(t *testing.T) {
 func TestAnOrderSkipsAClickWithdrawnByTheDefault(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.EmporiumID)
-	messages := testhelper.Module[*outboundmessages.Module](env)
-	progress, err := messages.WithdrawUngranted(t.Context(), s, outboundmessages.UngrantedWithdrawal{
+	withdrawal := testhelper.Module[*trackingwithdrawal.UseCase](env)
+	progress, err := withdrawal.WithdrawUngranted(t.Context(), s, outboundmessages.UngrantedWithdrawal{
 		Before: env.FixturesNow(), After: fixtures.OutboundEmporiumLaterWinsID - 1, Limit: 1, Batches: 1,
 	})
 	require.NoError(t, err)

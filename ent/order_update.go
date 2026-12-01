@@ -203,6 +203,26 @@ func (_u *OrderUpdate) ClearCreditedStepID() *OrderUpdate {
 	return _u
 }
 
+// SetCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field.
+func (_u *OrderUpdate) SetCreditedTrackingWithdrawnAt(v time.Time) *OrderUpdate {
+	_u.mutation.SetCreditedTrackingWithdrawnAt(v)
+	return _u
+}
+
+// SetNillableCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field if the given value is not nil.
+func (_u *OrderUpdate) SetNillableCreditedTrackingWithdrawnAt(v *time.Time) *OrderUpdate {
+	if v != nil {
+		_u.SetCreditedTrackingWithdrawnAt(*v)
+	}
+	return _u
+}
+
+// ClearCreditedTrackingWithdrawnAt clears the value of the "credited_tracking_withdrawn_at" field.
+func (_u *OrderUpdate) ClearCreditedTrackingWithdrawnAt() *OrderUpdate {
+	_u.mutation.ClearCreditedTrackingWithdrawnAt()
+	return _u
+}
+
 // SetWorkspace sets the "workspace" edge to the Workspace entity.
 func (_u *OrderUpdate) SetWorkspace(v *Workspace) *OrderUpdate {
 	return _u.SetWorkspaceID(v.ID)
@@ -384,6 +404,12 @@ func (_u *OrderUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.CreditedStepIDCleared() {
 		_spec.ClearField(order.FieldCreditedStepID, field.TypeString)
+	}
+	if value, ok := _u.mutation.CreditedTrackingWithdrawnAt(); ok {
+		_spec.SetField(order.FieldCreditedTrackingWithdrawnAt, field.TypeTime, value)
+	}
+	if _u.mutation.CreditedTrackingWithdrawnAtCleared() {
+		_spec.ClearField(order.FieldCreditedTrackingWithdrawnAt, field.TypeTime)
 	}
 	if _u.mutation.WorkspaceCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -764,6 +790,26 @@ func (_u *OrderUpdateOne) ClearCreditedStepID() *OrderUpdateOne {
 	return _u
 }
 
+// SetCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field.
+func (_u *OrderUpdateOne) SetCreditedTrackingWithdrawnAt(v time.Time) *OrderUpdateOne {
+	_u.mutation.SetCreditedTrackingWithdrawnAt(v)
+	return _u
+}
+
+// SetNillableCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field if the given value is not nil.
+func (_u *OrderUpdateOne) SetNillableCreditedTrackingWithdrawnAt(v *time.Time) *OrderUpdateOne {
+	if v != nil {
+		_u.SetCreditedTrackingWithdrawnAt(*v)
+	}
+	return _u
+}
+
+// ClearCreditedTrackingWithdrawnAt clears the value of the "credited_tracking_withdrawn_at" field.
+func (_u *OrderUpdateOne) ClearCreditedTrackingWithdrawnAt() *OrderUpdateOne {
+	_u.mutation.ClearCreditedTrackingWithdrawnAt()
+	return _u
+}
+
 // SetWorkspace sets the "workspace" edge to the Workspace entity.
 func (_u *OrderUpdateOne) SetWorkspace(v *Workspace) *OrderUpdateOne {
 	return _u.SetWorkspaceID(v.ID)
@@ -975,6 +1021,12 @@ func (_u *OrderUpdateOne) sqlSave(ctx context.Context) (_node *Order, err error)
 	}
 	if _u.mutation.CreditedStepIDCleared() {
 		_spec.ClearField(order.FieldCreditedStepID, field.TypeString)
+	}
+	if value, ok := _u.mutation.CreditedTrackingWithdrawnAt(); ok {
+		_spec.SetField(order.FieldCreditedTrackingWithdrawnAt, field.TypeTime, value)
+	}
+	if _u.mutation.CreditedTrackingWithdrawnAtCleared() {
+		_spec.ClearField(order.FieldCreditedTrackingWithdrawnAt, field.TypeTime)
 	}
 	if _u.mutation.WorkspaceCleared() {
 		edge := &sqlgraph.EdgeSpec{
