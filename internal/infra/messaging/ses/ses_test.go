@@ -200,10 +200,24 @@ func TestSendErrors(t *testing.T) {
 	t.Run("a refusal mentioning a rate limit is not busy", func(t *testing.T) {
 		api := newSESAPIWithErrorType(t, http.StatusBadRequest, "MessageRejected", `{"message":"Message content mentions a rate limit."}`)
 		_, err := build(t, api.srv.URL).Send(ctx, msg)
-		require.ErrorIs(t, err, messaging.ErrRefused)
+		require.ErrorIs(t, err, messaging.ErrMessageRefused)
 		require.NotErrorIs(t, err, messaging.ErrBusy)
 		assert.NotErrorIs(t, err, messaging.ErrQuotaExceeded)
 	})
+
+	// A refusal is sorted by whom it concerns (ADR 0079): the account's credentials or identity, or
+	// this message alone.
+	for code, want := range map[string]error{
+		"AccessDeniedException":              messaging.ErrRefused,
+		"MailFromDomainNotVerifiedException": messaging.ErrRefused,
+		"MessageRejected":                    messaging.ErrMessageRefused,
+	} {
+		t.Run(code+" is a refusal", func(t *testing.T) {
+			api := newSESAPIWithErrorType(t, http.StatusBadRequest, code, rejectedBody)
+			_, err := build(t, api.srv.URL).Send(ctx, msg)
+			require.ErrorIs(t, err, want)
+		})
+	}
 }
 
 func TestSendIgnoresHostAWSConfiguration(t *testing.T) {

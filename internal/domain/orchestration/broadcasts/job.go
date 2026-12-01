@@ -49,15 +49,17 @@ func boundToSchedule(ctx context.Context, s *ent.Scoped, id int64, jobScheduledA
 
 // DeliverRecipient runs one attempt at a recipient's send job. A failed send spends the attempt,
 // and on the last one the recipient is given up so the Broadcast can settle instead of hanging in
-// sending. A recipient whose claim another attempt still holds is not given up: that attempt may
-// yet reach the provider, so the job waits out the lease and gives up then.
+// sending. A refusal (validation.IsRefusal) is given up at once: every attempt gets the same answer,
+// and the job runner ends the job with it (ADR 0107). A recipient whose claim another attempt still
+// holds is not given up: that attempt may yet reach the provider, so the job waits out the lease and
+// gives up then.
 func (d *Delivery) DeliverRecipient(ctx context.Context, s *ent.Scoped, recipientID int64, attempt jobrun.Attempt) jobrun.Outcome {
 	err := d.SendRecipient(ctx, s, recipientID)
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
 		return jobrun.Outcome{} // decided meanwhile: a stale job
 	}
 	out := outcomeOf(err)
-	if out.Err == nil || out.Wait > 0 || !attempt.Last() {
+	if out.Err == nil || out.Wait > 0 || !attempt.Final(out.Err) {
 		return out
 	}
 	gerr := d.giveUp(ctx, s, recipientID, err)
