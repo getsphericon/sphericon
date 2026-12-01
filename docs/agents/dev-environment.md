@@ -56,9 +56,6 @@ deleted any other way; `--apply` to act, a dry run otherwise. It drops the share
 no live worktree's `SPHERICON_DB_NAMES` covers and runs `mise daemons prune --yes` for dead state; it
 refuses to drop anything when it cannot enumerate or read a live worktree, including one on a
 commit from before `SPHERICON_DB_NAMES` (rebase it onto main), and never touches the primary's daemon.
-Once the Go build cache outgrows `SPHERICON_GO_CACHE_LIMIT_GB` (40 by default) it also deletes the
-entries unused for a day. `GOFLAGS=-trimpath` in `.mise.toml` keeps each worktree's path out of the
-cache keys, so a worktree builds the code it shares with another from the cache.
 The `testdb_tpl_*` databases are what pgtestdb left behind: `testhelper.RealDB` no longer uses it,
 but the server still holds its leftovers, owned by no checkout. gc drops an instance after a day (a
 plain `DROP DATABASE`, refused while anything is connected) and a template after a week. Delete
@@ -67,6 +64,16 @@ that step of the gc task once none is left.
 `origin/main`. A worktree from before this setup still runs its own `db` daemon: it retires with
 its next rebase onto main plus `mise daemons stop`. Several tasks in one command need `:::` between
 them (`mise run check:fe ::: check:deps`); otherwise the extra names become arguments.
+
+The Go build cache is the machine's, so every `db:up` of any checkout, and with it every test run,
+runs `mise run gocache:trim` in the background, never on CI (its log is
+`<git dir>/sphericon-gocache.log`). Under `SPHERICON_GO_CACHE_LIMIT_GB` (40 by default) it does
+nothing; past it, it deletes the least recently used entries until the cache is down to three
+quarters of the limit, never one used within two hours, which a running build may still read. With
+a dozen worktrees the cache grows by gigabytes an hour, so a daily sweep of the entries unused for a
+day let it fill the disk. Never `go clean -cache` while builds run: it pulls their files from under
+them. `GOFLAGS=-trimpath` in `.mise.toml` keeps each worktree's path out of the cache keys, so a
+worktree builds the code it shares with another from the cache.
 
 Test packages run in parallel, each process on a database of its own, through
 dbcleaner's `postgres.WithTemplate` (wired in `internal/testhelper`): it leases `<test db>_w<i>` (an advisory
