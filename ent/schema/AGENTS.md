@@ -46,14 +46,16 @@
 - **Migrations are immutable.** `tools/upgradecheck immutable` (in `check:upgrade`) fails a PR that
   modifies or deletes a goose `.sql` or Go migration already on `main`, naming each file; only a PR
   whose body has a line `History-Collapse: <reason>` may rewrite history.
-- **Migration rules (ADR 0033).** Between two Majors a migration only adds (a table, a nullable
-  column, an index built `CONCURRENTLY`, a new payload field); a removal or a rename waits for a
-  Major (before 1.0 every `0.MINOR` is one). Heavy data work is a river job that runs after the
-  Upgrade, never a migration: a migration is fast DDL. A long DDL is built concurrently without a
-  transaction (`CREATE INDEX CONCURRENTLY` under `-- +goose NO TRANSACTION`). A destructive
-  migration starts with a check that the data it strands has moved (a `DO` block that raises), so
-  an Upgrade that skipped a release fails instead of losing data. A column of derived state that
-  is rebuilt on use (the limiter buckets) is dropped without the check. CI (`mise run check:upgrade`,
+- **Migration rules (ADR 0033, amended until 1.0 by ADR 0200).** Until 1.0 a migration keeps no
+  data of earlier releases: it drops, renames, retypes or tightens directly, in the release that
+  stops using the old shape, with no `DO` block that checks for stranded data, no backfill river
+  job and no guard over rows an earlier release wrote; a review asks for none of them. The rows the
+  new schema needs are filled by the migration itself, and a migration that touches rows is tested
+  over rows (ADR 0047). From 1.0 ADR 0033 applies in full again: between two Majors a migration
+  only adds, a removal waits for a Major, a destructive migration first checks that its stranded
+  data has moved, and heavy data work is a river job after the Upgrade. A long DDL is built
+  concurrently without a transaction (`CREATE INDEX CONCURRENTLY` under
+  `-- +goose NO TRANSACTION`). CI (`mise run check:upgrade`,
   `tools/upgradecheck`) lints the migrations a PR adds, skipping the generated river ones, and fails
   a destructive finding unless the PR title is breaking (`!`), and a blocking one (an index without
   `CONCURRENTLY`, a constraint without `NOT VALID`, `SET NOT NULL`) under any title unless the
