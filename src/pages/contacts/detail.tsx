@@ -330,7 +330,7 @@ function ContactDetail({ workspaceId, contactId, activeTab, children }: ContactF
         direction={{ base: 'column', sm: 'row' }}
         gap="md"
         justify="space-between"
-        align="flex-start"
+        align={{ base: 'flex-start', sm: 'center' }}
         wrap="wrap"
       >
         <Group gap="md" wrap="nowrap">
