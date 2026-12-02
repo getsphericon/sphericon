@@ -135,18 +135,26 @@ func (smsAdapter) prepare(_ context.Context, _ *ent.Scoped, content Content) (se
 }
 
 // send hands the text to the provider for the number. The receipt carries the provider's id of the
-// message (Twilio's SID), which a delivery report names it by.
-func (a smsAdapter) send(ctx context.Context, _ sendAs, msg any, to target, _ messaging.Origin) (messaging.Receipt, error) {
+// message (Twilio's SID), which a delivery report names it by. A Test send asks for no delivery
+// report: there is no message for it to land on.
+func (a smsAdapter) send(ctx context.Context, _ sendAs, msg any, to target, origin messaging.Origin) (messaging.Receipt, error) {
 	m, ok := msg.(smsMessage)
 	if !ok {
 		return messaging.Receipt{}, fmt.Errorf("outbound: %T is no SMS message", msg)
 	}
-	sent, err := a.sender.Send(ctx, messaging.SMSMessage{To: to.dest, Body: m.body, StatusCallback: a.statusCallback})
+	callback := a.statusCallback
+	if origin.Surface == messaging.SurfaceTest {
+		callback = ""
+	}
+	sent, err := a.sender.Send(ctx, messaging.SMSMessage{To: to.dest, Body: m.body, StatusCallback: callback})
 	if err != nil {
-		return messaging.Receipt{}, classifySMS(err)
+		return messaging.Receipt{}, err
 	}
 	return messaging.Receipt{MessageID: sent.ID}, nil
 }
+
+// classify is classifySMS.
+func (smsAdapter) classify(err error) error { return classifySMS(err) }
 
 // classifySMS takes the course a refusal of the provider calls for, by whom the provider's adapter
 // says it concerns (ADR 0079): the account holds the Integration (holdreason.ProviderRefused), a rate signal
@@ -199,10 +207,10 @@ func (smsAdapter) publishSent(ctx context.Context, pub events.Publisher, f sentF
 // holding it as ErrHeld, and skips Send-eligibility: the author names the number. It is rendered
 // with sample merge data and no unsubscribe link, takes no Provider limit or Send cap, records no
 // Outbound message and no sms.sent, and asks for no delivery report, which would find no message to
-// land on. The text goes to the account's sender itself, past the adapter's reading of a refusal: a
-// refusal of a Test send holds nothing, defers nothing and suppresses no number (a typed number that
-// reaches no handset stays as it is), it is the author's ErrTestRefused with the provider's words. A
-// text that does not render is emailrender.ErrInvalidContent.
+// land on. The text goes through the route's adapter, whose refusal is read as it came, never
+// classified: a refusal of a Test send holds nothing, defers nothing and suppresses no number (a typed
+// number that reaches no handset stays as it is), it is the author's ErrTestRefused with the
+// provider's words. A text that does not render is emailrender.ErrInvalidContent.
 func (m *Module) sendSMSTest(ctx context.Context, s *ent.Scoped, content SMSContent, raw string, integrationID *int64) (Result, error) {
 	to, err := phone.Normalize(raw, "")
 	if err != nil {
@@ -219,10 +227,6 @@ func (m *Module) sendSMSTest(ctx context.Context, s *ent.Scoped, content SMSCont
 	if g.hold != "" {
 		return Result{}, ErrHeld.With(HoldDetail(g.hold))
 	}
-	adapter, ok := g.route.Sender.(smsAdapter)
-	if !ok {
-		return Result{}, fmt.Errorf("outbound: %T is no SMS adapter", g.route.Sender)
-	}
 	// Rendered as a Transactional message is: no unsubscribe link, since a Test send has no Sending source.
 	rendered, err := smsChannel{m}.render(ctx, s, Request{Content: content, Variables: testVariables(testSampleEmail), Ref: TransactionalRef{}}, 0, to, ws, !content.NoLinkTracking)
 	if err != nil {
@@ -231,11 +235,7 @@ func (m *Module) sendSMSTest(ctx context.Context, s *ent.Scoped, content SMSCont
 		}
 		return Result{}, err
 	}
-	text, ok := rendered.(smsMessage)
-	if !ok {
-		return Result{}, fmt.Errorf("outbound: %T is no SMS message", rendered)
-	}
-	if _, err := adapter.sender.Send(ctx, messaging.SMSMessage{To: to, Body: text.body}); err != nil {
+	if _, err := g.route.Sender.send(ctx, g.as, rendered, target{dest: to}, messaging.Origin{Surface: messaging.SurfaceTest}); err != nil {
 		if refused, ok := errors.AsType[*messaging.SMSError](err); ok {
 			return Result{}, ErrTestRefused.With(refused.Reason())
 		}
