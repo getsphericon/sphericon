@@ -764,6 +764,7 @@ func (m *Module) deliver(ctx context.Context, s *ent.Scoped, ch channel, g gateR
 			m.spendCall(ctx, s, g.route, messageID)
 		}
 		receipt, err := g.route.Sender.send(ctx, g.as, rendered, t, origin)
+		err = g.route.Sender.classify(err)
 		if err == nil {
 			if first == nil {
 				first = &accepted{to: t, receipt: receipt}

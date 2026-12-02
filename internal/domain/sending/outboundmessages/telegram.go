@@ -236,10 +236,13 @@ func (a telegramAdapter) send(ctx context.Context, _ sendAs, msg any, to target,
 		UnsubscribeButton: m.unsubscribeButton,
 	})
 	if err != nil {
-		return messaging.Receipt{}, classifyTelegram(err)
+		return messaging.Receipt{}, err
 	}
 	return messaging.Receipt{MessageID: strconv.FormatInt(sent.MessageID, 10)}, nil
 }
+
+// classify is classifyTelegram.
+func (telegramAdapter) classify(err error) error { return classifyTelegram(err) }
 
 // classifyTelegram sorts a refusal of the Bot API by whom it concerns (ADR 0079), reading the code
 // and the description together. A 401 is the bot's (a Hold), a 429 the rate (a Deferral of at least

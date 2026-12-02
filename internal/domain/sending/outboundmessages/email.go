@@ -289,6 +289,7 @@ func (a emailAdapter) prepare(ctx context.Context, s *ent.Scoped, content Conten
 	return as, "", nil
 }
 
+// send signs the message with as's DKIM key, when it has one, and sends it from as to the target.
 func (a emailAdapter) send(ctx context.Context, as sendAs, msg any, to target, origin messaging.Origin) (messaging.Receipt, error) {
 	email, ok := msg.(messaging.EmailMessage)
 	if !ok {
@@ -296,16 +297,21 @@ func (a emailAdapter) send(ctx context.Context, as sendAs, msg any, to target, o
 	}
 	email.DKIMKey = as.key
 	email.From, email.FromName, email.To, email.Origin = as.address, as.name, to.dest, &origin
-	receipt, err := sendEmail(ctx, a.sender, email)
-	return receipt, classifyEmail(err)
+	return a.sender.Send(ctx, email)
 }
 
+// classify is classifyEmail.
+func (emailAdapter) classify(err error) error { return classifyEmail(err) }
+
 // classifyEmail takes the course a refusal of the provider calls for, by whom it concerns (ADR
-// 0079), as classifySMS does: a refusal of the account holds the Integration
+// 0079), as classifySMS does: a From on a Sending domain the signer found unverified holds the send
+// (holdreason.UnverifiedDomain), a refusal of the account holds the Integration
 // (holdreason.ProviderRefused) until a person saves it again, and a refusal of the message fails it
 // alone (ReasonMessageRefused), with the provider's words. Any other error is left as it came.
 func classifyEmail(err error) error {
 	switch {
+	case errors.Is(err, messaging.ErrUnverifiedSendingDomain):
+		return fmt.Errorf("%w: %w", holdError{reason: holdreason.UnverifiedDomain}, err)
 	case errors.Is(err, messaging.ErrRefused):
 		return fmt.Errorf("%w: %w", holdError{reason: holdreason.ProviderRefused}, err)
 	case errors.Is(err, messaging.ErrMessageRefused):
@@ -313,15 +319,6 @@ func classifyEmail(err error) error {
 	default:
 		return err
 	}
-}
-
-// sendEmail maps a provider's unverified-domain refusal to a Hold.
-func sendEmail(ctx context.Context, sender messaging.EmailSender, msg messaging.EmailMessage) (messaging.Receipt, error) {
-	receipt, err := sender.Send(ctx, msg)
-	if errors.Is(err, messaging.ErrUnverifiedSendingDomain) {
-		return messaging.Receipt{}, fmt.Errorf("%w: %w", holdError{holdreason.UnverifiedDomain}, err)
-	}
-	return receipt, err
 }
 
 // publishSent publishes email.sent and, for a provider that confirmed delivery on acceptance (a
