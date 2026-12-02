@@ -2346,7 +2346,7 @@ export default interface Resources {
         "errorTitle": "Could not verify with a passkey"
       },
       "passkeys": {
-        "addButton": "Add a passkey",
+        "addButton": "Add passkey",
         "addErrorTitle": "Could not add the passkey",
         "added": "Passkey added",
         "empty": "You have no passkeys yet. A passkey lets you sign in with your device, without typing an email or a password.",

@@ -1,11 +1,12 @@
-import { Card, Group, SimpleGrid, Stack, Text, Title } from '@mantine/core'
+import { Card, Group, SimpleGrid, Stack, Text } from '@mantine/core'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { OpenFigure } from '../../components/openFigure/OpenFigure.tsx'
+import { AddButtonLink, PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
-import { AnchorLink, ButtonLink } from '../../components/RouterLink.tsx'
+import { AnchorLink } from '../../components/RouterLink.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import {
   siteAnalyticsOverviewOptions,
@@ -185,17 +186,22 @@ export function SendsBlock({ workspaceId }: { workspaceId: string }) {
   return (
     <Card withBorder padding="lg">
       <Stack gap="md">
-        <Group justify="space-between">
-          <Title order={4}>{t(($) => $.overview.sends.title)}</Title>
+        <PageHeader order={4} title={t(($) => $.overview.sends.title)}>
           <Group gap="xs">
-            <ButtonLink to={automationsRoute.to} params={{ workspaceId }} variant="default">
-              {t(($) => $.automations.addAutomation)}
-            </ButtonLink>
-            <ButtonLink to={broadcastsCreateRoute.to} params={{ workspaceId }}>
-              {t(($) => $.broadcasts.addBroadcast)}
-            </ButtonLink>
+            {/* An automation is created in a modal of its list, which a page of another feature
+                cannot open (easement.yml, web-pages): its Add leads to the list. */}
+            <AddButtonLink
+              label={t(($) => $.automations.addAutomation)}
+              to={automationsRoute.to}
+              params={{ workspaceId }}
+            />
+            <AddButtonLink
+              label={t(($) => $.broadcasts.addBroadcast)}
+              to={broadcastsCreateRoute.to}
+              params={{ workspaceId }}
+            />
           </Group>
-        </Group>
+        </PageHeader>
         <QueryBoundary
           fallback={<BlockSkeleton />}
           errorTitle={t(($) => $.overview.sends.loadError)}

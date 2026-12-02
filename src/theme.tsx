@@ -13,6 +13,7 @@ import {
   Modal,
   Notification,
   TableScrollContainer,
+  Title,
 } from '@mantine/core'
 import type { CSSVariablesResolver, MantineTheme } from '@mantine/core'
 import { IconInbox } from '@tabler/icons-react'
@@ -96,6 +97,9 @@ export const theme = createTheme({
         eyeDropperButtonProps: { 'aria-label': i18n.t(($) => $.accessibility.eyeDropper) },
       },
     }),
+    // A title breaks anywhere when it has to: a name without spaces (an email address, a URL) wraps
+    // under itself instead of running out of its row and over the controls beside it.
+    Title: Title.extend({ styles: { root: { overflowWrap: 'anywhere' } } }),
     // A table wider than the page scrolls sideways; a keyboard reaches the scroll through its focus.
     TableScrollContainer: TableScrollContainer.extend({
       defaultProps: { scrollAreaProps: { viewportProps: { tabIndex: 0 } } },

@@ -17,6 +17,7 @@ import { useTranslation } from 'react-i18next'
 
 import { CopyTextButton } from '../../components/CopyTextButton.tsx'
 import { OneTimeCodeInput } from '../../components/OneTimeCodeInput.tsx'
+import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import {
@@ -395,17 +396,20 @@ export function SecurityPage() {
   return (
     <Stack maw={420}>
       <Title order={1}>{t(($) => $.security.title)}</Title>
-      <Group justify="space-between">
-        <Title order={4}>{t(($) => $.security.twoFactorTitle)}</Title>
-        {/* The body's boundary below reports the load and its failure once. */}
-        <QueryBoundary
-          fallback={null}
-          errorTitle={t(($) => $.security.loadErrorTitle)}
-          renderError={() => null}
-        >
-          <StatusBadge />
-        </QueryBoundary>
-      </Group>
+      <PageHeader
+        order={4}
+        title={t(($) => $.security.twoFactorTitle)}
+        rightSection={
+          // The body's boundary below reports the load and its failure once.
+          <QueryBoundary
+            fallback={null}
+            errorTitle={t(($) => $.security.loadErrorTitle)}
+            renderError={() => null}
+          >
+            <StatusBadge />
+          </QueryBoundary>
+        }
+      />
 
       {codes ? (
         <RecoveryCodes codes={codes} onDone={dismiss} />

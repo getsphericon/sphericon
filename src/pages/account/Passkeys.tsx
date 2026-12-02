@@ -1,9 +1,10 @@
-import { Button, Group, Stack, Text, TextInput, Title } from '@mantine/core'
+import { Button, Group, Stack, Text, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { startRegistration } from '@simplewebauthn/browser'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { AddButton, PageHeader } from '../../components/PageHeader.tsx'
 import {
   sitePasskeysListOptions,
   sitePasskeysListQueryKey,
@@ -111,7 +112,9 @@ function PasskeyList() {
 
   return (
     <Stack>
-      <Title order={4}>{t(($) => $.security.passkeys.title)}</Title>
+      <PageHeader order={4} title={t(($) => $.security.passkeys.title)}>
+        <AddButton label={t(($) => $.security.passkeys.addButton)} onClick={add.open} />
+      </PageHeader>
       {data.items.length === 0 ? (
         <Text size="sm" c="dimmed">
           {t(($) => $.security.passkeys.empty)}
@@ -120,11 +123,6 @@ function PasskeyList() {
       {data.items.map((passkey) => (
         <PasskeyRow key={passkey.id} passkey={passkey} standing={data} />
       ))}
-      <Group justify="flex-end">
-        <Button variant="default" onClick={add.open}>
-          {t(($) => $.security.passkeys.addButton)}
-        </Button>
-      </Group>
       {add.modal}
     </Stack>
   )

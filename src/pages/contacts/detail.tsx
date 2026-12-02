@@ -1,4 +1,5 @@
 import { EmptyState, Button, Badge, Group, Stack, Switch, Tabs, Title } from '@mantine/core'
+import { IconSend } from '@tabler/icons-react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
@@ -9,6 +10,7 @@ import { CountryFlag } from '../../components/CountryFlag.tsx'
 import { DataTable } from '../../components/DataTable.tsx'
 import { EventRowDetails } from '../../components/EventRowDetails.tsx'
 import { EventSummary } from '../../components/EventSummary.tsx'
+import { headerControl } from '../../components/headerControl.ts'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
@@ -70,7 +72,8 @@ function ConfirmationRequestButton({ workspaceId, contactId }: ContactParams) {
 
   return (
     <Button
-      variant="default"
+      {...headerControl}
+      leftSection={<IconSend size={14} aria-hidden />}
       loading={confirmationRequest.isPending}
       onClick={() =>
         confirm({
