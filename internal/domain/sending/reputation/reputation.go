@@ -94,7 +94,10 @@ func New(complaintFloor int, presets *preset.Registry) *Module {
 // defined.
 func (m *Module) ComplaintFloor() int { return m.floor }
 
-// Rates returns the rates of every Sending domain of the workspace, archived ones too (ADR 0049: archiving never changes past figures) over the window. A domain with no traffic is still listed, with undefined rates.
+// Rates returns the rates of every Sending domain of the workspace, archived ones too (ADR 0049:
+// archiving never changes past figures), in the order of their ids, over the window. A domain with
+// no traffic is still listed, with undefined rates. Each figure is one query over the window's
+// Events, grouped by the Sending domain they name, however many domains the Workspace has.
 func (m *Module) Rates(ctx context.Context, s *ent.Scoped, w Window) ([]DomainRates, error) {
 	domains, err := s.SendingDomain().QueryWithDiscarded().
 		Order(ent.Asc(sendingdomain.FieldID)).
@@ -102,44 +105,68 @@ func (m *Module) Rates(ctx context.Context, s *ent.Scoped, w Window) ([]DomainRa
 	if err != nil {
 		return nil, err
 	}
-
 	out := make([]DomainRates, 0, len(domains))
+	if len(domains) == 0 {
+		return out, nil
+	}
+
+	names := lo.Uniq(lo.Map(domains, func(d *ent.SendingDomain, _ int) string { return d.Domain }))
+	count := func(action string, extra ...predicate.Event) (map[string]int, error) {
+		preds := append([]predicate.Event{
+			event.Action(action),
+			inWindow(w), onDomains(names), events.NotCaptured(),
+		}, extra...)
+		return countByDomain(ctx, s.Event().Query().Where(preds...))
+	}
+	sent, err := count(systemevent.EmailSent)
+	if err != nil {
+		return nil, err
+	}
+	hard, err := count(systemevent.EmailBounced, hardBounce())
+	if err != nil {
+		return nil, err
+	}
+	delivered, err := count(systemevent.EmailDelivered)
+	if err != nil {
+		return nil, err
+	}
+	counted, err := count(systemevent.EmailDelivered, m.counted()...)
+	if err != nil {
+		return nil, err
+	}
+	complaints, err := count(systemevent.EmailComplained, m.counted()...)
+	if err != nil {
+		return nil, err
+	}
 	for _, d := range domains {
-		count := func(action string, extra ...predicate.Event) (int, error) {
-			preds := append([]predicate.Event{
-				event.Action(action),
-				inWindow(w), onDomain(d.Domain), events.NotCaptured(),
-			}, extra...)
-			return s.Event().Query().Where(preds...).Count(ctx)
-		}
-		sent, err := count(systemevent.EmailSent)
-		if err != nil {
-			return nil, err
-		}
-		hard, err := count(systemevent.EmailBounced, hardBounce())
-		if err != nil {
-			return nil, err
-		}
-		delivered, err := count(systemevent.EmailDelivered)
-		if err != nil {
-			return nil, err
-		}
-		counted, err := count(systemevent.EmailDelivered, m.counted()...)
-		if err != nil {
-			return nil, err
-		}
-		complaints, err := count(systemevent.EmailComplained, m.counted()...)
-		if err != nil {
-			return nil, err
-		}
 		out = append(out, DomainRates{
 			Domain:            d,
-			Complaint:         newRate(complaints, counted, m.floor),
-			ComplaintCoverage: newRate(counted, delivered, 0),
-			Bounce:            newRate(hard, sent, 0),
+			Complaint:         newRate(complaints[d.Domain], counted[d.Domain], m.floor),
+			ComplaintCoverage: newRate(counted[d.Domain], delivered[d.Domain], 0),
+			Bounce:            newRate(hard[d.Domain], sent[d.Domain], 0),
 		})
 	}
 	return out, nil
+}
+
+// countByDomain counts the Events q selects by the Sending domain each names; a domain none
+// names is absent, which reads as zero.
+func countByDomain(ctx context.Context, q *ent.EventQuery) (map[string]int, error) {
+	var rows []domainCount
+	err := q.Modify(func(sel *sql.Selector) {
+		domain := sendingDomainOf(sel)
+		sel.Select(sql.As(domain, "domain"), sql.As(sql.Count("*"), "count")).GroupBy(domain)
+	}).Scan(ctx, &rows)
+	if err != nil {
+		return nil, err
+	}
+	return lo.SliceToMap(rows, func(r domainCount) (string, int) { return r.Domain, r.Count }), nil
+}
+
+// domainCount is a row of countByDomain: a Sending domain and its count of Events.
+type domainCount struct {
+	Domain string `sql:"domain"`
+	Count  int    `sql:"count"`
 }
 
 // counted selects the mail the Complaint rate counts (ADR 0185): to a recipient domain recorded
@@ -154,10 +181,26 @@ func inWindow(w Window) predicate.Event {
 	return event.And(event.OccurredAtGTE(w.Since), event.OccurredAtLT(w.Until))
 }
 
-func onDomain(domain string) predicate.Event {
+// sendingDomainProperty is the property of a delivery Event that names its Sending domain.
+const sendingDomainProperty = "sendingDomain"
+
+// onDomains selects the Events whose Sending domain is one of names; with none, no Event.
+func onDomains(names []string) predicate.Event {
 	return func(s *sql.Selector) {
-		s.Where(sqljson.ValueEQ(event.FieldProperties, domain, sqljson.Path("sendingDomain")))
+		if len(names) == 0 {
+			s.Where(sql.False())
+			return
+		}
+		s.Where(sqljson.ValueIn(event.FieldProperties, lo.ToAnySlice(names), sqljson.Path(sendingDomainProperty)))
 	}
+}
+
+// sendingDomainOf is the expression of the Sending domain each Event sel selects names, as text,
+// rendered by ent for sel's dialect.
+func sendingDomainOf(sel *sql.Selector) string {
+	var b sql.Builder
+	b.SetDialect(sel.Dialect())
+	return b.Join(sqljson.ValuePath(sel.C(event.FieldProperties), sqljson.Path(sendingDomainProperty), sqljson.Unquote(true))).String()
 }
 
 // throughPresets selects the Events whose Delivery notice came through one of the named Presets;

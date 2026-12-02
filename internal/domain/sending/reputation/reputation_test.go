@@ -98,6 +98,39 @@ func TestUnderItsFloorTheComplaintRateIsUndefinedWhileTheBounceRateIsDefined(t *
 	assert.InDelta(t, 1.0/5.0, *reached.Complaint.Rate, 1e-9)
 }
 
+// counts are a domain's three rates as their numerators and denominators.
+type counts struct {
+	complaints, counted, delivered, hard, sent int
+}
+
+func countsOf(r reputation.DomainRates) counts {
+	return counts{
+		complaints: r.Complaint.Numerator,
+		counted:    r.Complaint.Denominator,
+		delivered:  r.ComplaintCoverage.Denominator,
+		hard:       r.Bounce.Numerator,
+		sent:       r.Bounce.Denominator,
+	}
+}
+
+// Fixtures (events.yml): one read gives each of Acme's Sending domains the figures of its own
+// Events in the trailing 7 days, never another domain's.
+func TestRatesCountEachDomainsOwnEvents(t *testing.T) {
+	env := testhelper.Setup(t)
+	rates, err := ratesOf(env, 1).Rates(t.Context(), env.DB.Scoped(fixtures.AcmeID), reputation.Trailing(7*day, time.Now()))
+	require.NoError(t, err)
+
+	got := lo.MapValues(byDomain(t, rates), func(r reputation.DomainRates, _ string) counts { return countsOf(r) })
+	assert.Equal(t, map[string]counts{
+		"mail.acme.com":   {complaints: 1, counted: 5, delivered: 6, hard: 1, sent: 8},
+		"launch.acme.com": {complaints: 1, counted: 5, delivered: 6, hard: 2, sent: 7},
+		"lost.acme.com":   {hard: 1, sent: 1},
+		"old.acme.com":    {complaints: 1, sent: 4},
+		"codebasics.dev":  {counted: 2, delivered: 2, sent: 2},
+		"news.acme.com":   {},
+	}, got)
+}
+
 func TestRatesListsEveryDomainOrderedByIDWithUndefinedRatesForNoTraffic(t *testing.T) {
 	env := testhelper.Setup(t)
 	rates, err := ratesOf(env, 1).Rates(t.Context(), env.DB.Scoped(fixtures.AcmeID), reputation.Trailing(7*day, time.Now()))
