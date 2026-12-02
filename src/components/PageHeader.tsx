@@ -1,16 +1,15 @@
 import { Button, Group, Menu, Title } from '@mantine/core'
 import type { TitleOrder } from '@mantine/core'
-import { IconPlus } from '@tabler/icons-react'
+import { IconChevronDown, IconPlus } from '@tabler/icons-react'
 import type { RegisteredRouter, ValidateLinkOptions } from '@tanstack/react-router'
 import type { ReactElement, ReactNode } from 'react'
-import { useTranslation } from 'react-i18next'
 
 import { headerControl } from './headerControl.ts'
 import { ButtonLink } from './RouterLink.tsx'
 
 // The heading of a collection: a page's list (order 1) or a section's (order 4). The collection's
 // name at the left, and at its right the one control that adds to it (docs/standards/ui.md, "Page
-// header"). The control is one of AddButton, AddButtonLink or AddMenu below, so every collection
+// header"). The control is one of AddButton, AddButtonLink or AddSplitButton below, so every collection
 // adds the same way; what acts on the table is in its toolbar.
 export function PageHeader({
   title,
@@ -29,20 +28,15 @@ export function PageHeader({
   )
 }
 
-// The add control reads "Add" and is named in full for a screen reader ("Add automation"), which is
-// also the label of the empty state's button.
-function AddLabel() {
-  const { t } = useTranslation()
-  return t(($) => $.actions.add)
-}
-
+// The add control reads what it adds ("Add contact"), as the empty state's button does, with its
+// plus at the left like every header control's icon.
 const addIcon = <IconPlus size={14} aria-hidden />
 
 // Adds in one way: opens a modal.
 export function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <Button {...headerControl} rightSection={addIcon} aria-label={label} onClick={onClick}>
-      <AddLabel />
+    <Button {...headerControl} leftSection={addIcon} onClick={onClick}>
+      {label}
     </Button>
   )
 }
@@ -60,22 +54,46 @@ export function AddButtonLink({
   ...link
 }: ValidateLinkOptions<RegisteredRouter, unknown, string, AddLinkProps>): ReactElement {
   return (
-    <ButtonLink {...link} {...headerControl} rightSection={addIcon} aria-label={label}>
-      <AddLabel />
+    <ButtonLink {...link} {...headerControl} leftSection={addIcon}>
+      {label}
     </ButtonLink>
   )
 }
 
-// Adds in several ways (by hand, from a file): `children` are the Menu.Items.
-export function AddMenu({ label, children }: { label: string; children: ReactNode }) {
+// Adds one record and, beside it, in other ways (from a file): a split button. Its main part does
+// what every other Add does, so the click never turns into a menu when a list gains a second way;
+// the chevron opens the others, `children` being their Menu.Items. Without any, only the main part
+// shows (docs/standards/ui.md, "Page header").
+export function AddSplitButton({
+  label,
+  onClick,
+  moreLabel,
+  children,
+}: {
+  label: string
+  onClick: () => void
+  moreLabel: string
+  children?: ReactNode
+}) {
+  const main = (
+    <Button {...headerControl} leftSection={addIcon} onClick={onClick}>
+      {label}
+    </Button>
+  )
+  if (!children) {
+    return main
+  }
   return (
-    <Menu position="bottom-start">
-      <Menu.Target>
-        <Button {...headerControl} rightSection={addIcon} aria-label={label}>
-          <AddLabel />
-        </Button>
-      </Menu.Target>
-      <Menu.Dropdown>{children}</Menu.Dropdown>
-    </Menu>
+    <Button.Group>
+      {main}
+      <Menu position="bottom-end">
+        <Menu.Target>
+          <Button {...headerControl} px={8} aria-label={moreLabel}>
+            <IconChevronDown size={14} aria-hidden />
+          </Button>
+        </Menu.Target>
+        <Menu.Dropdown>{children}</Menu.Dropdown>
+      </Menu>
+    </Button.Group>
   )
 }

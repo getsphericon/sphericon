@@ -9,7 +9,7 @@ import { ButtonLink } from './RouterLink.tsx'
 export function EditLink({ target }: { target: NavigateOptions }) {
   const { t } = useTranslation()
   return (
-    <ButtonLink {...headerControl} rightSection={<IconPencil size={14} aria-hidden />} {...target}>
+    <ButtonLink {...headerControl} leftSection={<IconPencil size={14} aria-hidden />} {...target}>
       {t(($) => $.actions.edit)}
     </ButtonLink>
   )
@@ -19,7 +19,7 @@ export function EditLink({ target }: { target: NavigateOptions }) {
 export function ViewLink({ target }: { target: NavigateOptions }) {
   const { t } = useTranslation()
   return (
-    <ButtonLink {...headerControl} rightSection={<IconEye size={14} aria-hidden />} {...target}>
+    <ButtonLink {...headerControl} leftSection={<IconEye size={14} aria-hidden />} {...target}>
       {t(($) => $.actions.view)}
     </ButtonLink>
   )

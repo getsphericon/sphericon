@@ -55,14 +55,17 @@ rules it automates in the light scheme, and its color rules again in the dark on
   the name says what the page or section is for.
 - A header control is the theme's `quiet` button (`headerControl`,
   `src/components/headerControl.ts`): no fill, the text color and the light border of an input,
-  size `sm`, with its icon at the right of its label. The variant is defined once in the theme
+  size `sm`, with the action's icon at the left of its label. The right side is kept for a
+  chevron that opens a menu, so an icon there always means "more choices". The variant is defined once in the theme
   (`src/theme.tsx`), so it reads the same in light and dark; a screen never restyles it.
-- **A collection** has one header control, the one that adds to it: "Add" with a plus. One way of
-  adding is an `AddButton` (a modal) or an `AddButtonLink` (the create page); several ways (by
-  hand, from a file) are an `AddMenu`, whose items name each way ("Add manually", "Import CSV").
-  Its accessible name says what it adds ("Add automation"), and the empty state's button carries
-  the same label; an `AddMenu` is named for the whole choice ("Add contacts"), and the empty state
-  offers its first way ("Add contact"). What acts on the table (Refresh, an export, a delete of
+- A control's label says what its click does, in words a reader needs no context for: "Add
+  contact", not "Add"; "Invite member" where the click sends an invitation, not "Add member".
+- **A collection** has one header control, the one that adds to it: a plus and "Add <what>". One way of
+  adding is an `AddButton` (a modal) or an `AddButtonLink` (the create page). Other ways besides
+  it (from a file) make it an `AddSplitButton`: its main part adds one record like every other
+  Add, and a chevron beside it opens the other ways ("Import CSV"), named "More ways to add
+  contacts". Add never opens a menu itself, so its click does not change when a collection gains
+  a way of adding. The empty state's button carries the same label ("Add automation"). What acts on the table (Refresh, an export, a delete of
   every row) is not in the header but at the table ("Lists and tables").
 - A text about the whole page or form (what it is for, what can't be changed once it is created)
   is a description under the title (Cloudscape's form header), not an info alert: Cloudscape keeps
@@ -173,7 +176,7 @@ falling back to the browser's zone (ADR 0068).
   other, delete, create. A row offers the same state actions as the resource's page (Publish where
   that page enables it). Only an action that cannot be undone is red: Delete is, Archive (undone by
   Restore) is not.
-- Every item of a menu of actions (a row's, a resource page's, an `AddMenu`) has its icon at the
+- Every item of a menu of actions (a row's, a resource page's, an `AddSplitButton`'s) has its icon at the
   left of its label, and an action has the same icon wherever it appears: View an eye, Edit a
   pencil, an export a download, Delete and Erase a trash can, Archive and Restore an archive box,
   Publish an upload, Deactivate a pause, Revoke a ban sign, Cancel a cross. A menu that inserts a

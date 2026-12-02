@@ -128,14 +128,14 @@ test('adding an item sends it and opens it', async () => {
   )
   const { screen, router } = await renderWithRouter(<ConsoleSignupItemsPage />, LIST)
 
-  await screen.getByRole('button', { name: 'Add item' }).click()
+  await screen.getByRole('button', { name: 'Add sign-up item' }).click()
   await screen.getByLabelText('Key').fill('news')
   await screen.getByLabelText('Title').fill('News')
   await screen.getByRole('combobox', { name: 'Kind' }).click()
   await screen.getByRole('option', { name: 'Optional consent' }).click()
   await screen.getByLabelText('Consent to the mailings').click()
   await expectAccessible()
-  await screen.getByRole('dialog').getByRole('button', { name: 'Add item' }).click()
+  await screen.getByRole('dialog').getByRole('button', { name: 'Add sign-up item' }).click()
 
   await expect
     .poll(() => sent)
@@ -155,7 +155,7 @@ test('an item is checked against the contract before it is sent', async () => {
   )
   const { screen } = await renderWithRouter(<ConsoleSignupItemsPage />, LIST)
 
-  await screen.getByRole('button', { name: 'Add item' }).click()
+  await screen.getByRole('button', { name: 'Add sign-up item' }).click()
   // Enter submits from the field: the error a blur shows moves the button away from a click.
   await screen.getByLabelText('Title').fill('   ')
   await userEvent.keyboard('{Enter}')

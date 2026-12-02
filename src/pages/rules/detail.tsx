@@ -130,7 +130,7 @@ function RuleDetail() {
               {rule.status === 'active' ? (
                 <Button
                   {...headerControl}
-                  rightSection={<IconPlayerPause size={14} aria-hidden />}
+                  leftSection={<IconPlayerPause size={14} aria-hidden />}
                   loading={deactivate.isPending}
                   onClick={() => deactivate.mutate({ path })}
                 >

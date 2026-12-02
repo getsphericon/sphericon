@@ -52,7 +52,7 @@ test('uploads a CSV and shows its result in a dialog over the filtered list', as
     withSearch(LIST_ROUTE, { tag: 'vip' }),
   )
 
-  await screen.getByRole('button', { name: 'Add contacts', exact: true }).click()
+  await screen.getByRole('button', { name: 'More ways to add contacts' }).click()
   await screen.getByRole('menuitem', { name: 'Import CSV' }).click()
   const dialog = screen.getByRole('dialog', { name: 'Import contacts' })
   const upload = dialog.getByRole('button', { name: 'Upload' })
@@ -145,15 +145,14 @@ test('Add contact opens the create form in a modal', async () => {
   )
 
   const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
-  await screen.getByRole('button', { name: 'Add contacts', exact: true }).click()
-  await screen.getByRole('menuitem', { name: 'Add manually' }).click()
+  await screen.getByRole('button', { name: 'Add contact', exact: true }).first().click()
 
   await expect.element(screen.getByRole('dialog')).toBeVisible()
   await expectAccessible()
   await expect.element(screen.getByLabelText('Email')).toBeVisible()
 })
 
-test('offers manual entry in the same menu when the member cannot import contacts', async () => {
+test('offers no other ways to add when the member cannot import contacts', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace({ permissions: [] })] }),
     handleSiteContactsList({ body: page([ALICE]) }),
@@ -161,9 +160,10 @@ test('offers manual entry in the same menu when the member cannot import contact
   )
   const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
   await expect.element(screen.getByText('alice@example.com')).toBeVisible()
-  await screen.getByRole('button', { name: 'Add contacts', exact: true }).click()
-  await expect.element(screen.getByRole('menuitem', { name: 'Import CSV' })).not.toBeInTheDocument()
-  await screen.getByRole('menuitem', { name: 'Add manually' }).click()
+  await expect
+    .element(screen.getByRole('button', { name: 'More ways to add contacts' }))
+    .not.toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Add contact', exact: true }).first().click()
   await expect.element(screen.getByLabelText('Email')).toBeVisible()
 })
 
@@ -463,8 +463,9 @@ test('a filter that matches nothing offers to clear it, not to create the first 
 
   await expect.element(screen.getByText('No contacts match')).toBeInTheDocument()
   await expect.element(screen.getByText('No contacts yet')).not.toBeInTheDocument()
+  // The header's Add is the one Add contact: the empty state offers none of its own.
   await expect
-    .element(screen.getByRole('button', { name: 'Add contact', exact: true }))
+    .element(screen.getByRole('button', { name: 'Add contact', exact: true }).nth(1))
     .not.toBeInTheDocument()
   await expect
     .element(screen.getByRole('button', { name: 'Clear filter', exact: true }))

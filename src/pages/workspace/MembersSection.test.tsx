@@ -85,9 +85,9 @@ test('switches between members and pending invitations on the team page', async 
   await expectAccessible()
   await screen.getByRole('tab', { name: 'Pending invitations' }).click()
   await expect.element(screen.getByText(invitation.email)).toBeVisible()
-  await expect.element(screen.getByRole('button', { name: 'Add member' })).toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'Invite member' })).toBeVisible()
   await expect
-    .element(screen.getByRole('tabpanel').getByRole('button', { name: 'Add member' }))
+    .element(screen.getByRole('tabpanel').getByRole('button', { name: 'Invite member' }))
     .not.toBeInTheDocument()
   await expect.element(screen.getByText(member.email)).not.toBeInTheDocument()
   await screen.getByRole('tab', { name: 'Members' }).click()
@@ -101,7 +101,9 @@ test('hides the invite action without permission to manage members', async () =>
     routeMount(teamRoute, { workspaceId: workspace.id }),
   )
   await expect.element(screen.getByText(member.email)).toBeVisible()
-  await expect.element(screen.getByRole('button', { name: 'Add member' })).not.toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('button', { name: 'Invite member' }))
+    .not.toBeInTheDocument()
 })
 
 test('labels how a member got in', async () => {
@@ -133,7 +135,7 @@ test('invites a member and reveals the invite link', async () => {
     routeMount(teamRoute, { workspaceId: workspace.id }),
   )
 
-  await screen.getByRole('button', { name: 'Add member' }).click()
+  await screen.getByRole('button', { name: 'Invite member' }).click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Email/).fill(' new@example.com ')
   await dialog.getByRole('button', { name: 'Invite' }).click()

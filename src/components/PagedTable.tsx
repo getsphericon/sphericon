@@ -45,7 +45,7 @@ interface PagedTableProps<TPage extends Page, TError extends ApiErrorLike, TKey 
   // Opens the clicked row; the rows then highlight on hover.
   onRowClick?: (record: TPage['items'][number]) => void
   // A list that is the whole page puts its page header here (Cloudscape's full-page table): the
-  // collection's name is the page title with `add` (an AddButton, AddButtonLink or AddMenu) beside
+  // collection's name is the page title with `add` (an AddButton, AddButtonLink or AddSplitButton) beside
   // it, so the table does not repeat the title. The view and search share the table toolbar.
   pageHeader?: PageHeaderSlots
   // The order the server sorts the whole collection in, from the route's search, and the change of

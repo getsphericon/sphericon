@@ -1,13 +1,6 @@
 import { Button, CloseButton, Group, Menu, Modal, Stack, Text } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
-import {
-  IconDownload,
-  IconEye,
-  IconPencil,
-  IconPlus,
-  IconSearch,
-  IconUpload,
-} from '@tabler/icons-react'
+import { IconDownload, IconEye, IconPencil, IconSearch, IconUpload } from '@tabler/icons-react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
@@ -18,7 +11,7 @@ import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { CountryFlag } from '../../components/CountryFlag.tsx'
 import { FilterTextInput, FilterSelect } from '../../components/FilterInputs.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
-import { AddMenu } from '../../components/PageHeader.tsx'
+import { AddSplitButton } from '../../components/PageHeader.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { RemoteAvatar } from '../../components/RemoteAvatar.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
@@ -175,16 +168,17 @@ export function ContactsListPage() {
         collection={t(($) => $.nav.contacts)}
         pageHeader={{
           add: (
-            <AddMenu label={t(($) => $.contacts.addContacts)}>
-              <Menu.Item leftSection={<IconPlus size={16} />} onClick={openCreate}>
-                {t(($) => $.contacts.addManually)}
-              </Menu.Item>
+            <AddSplitButton
+              label={t(($) => $.contacts.addContact)}
+              onClick={openCreate}
+              moreLabel={t(($) => $.contacts.moreWaysToAdd)}
+            >
               {can(workspace, 'contacts:import') && (
                 <Menu.Item leftSection={<IconUpload size={16} />} onClick={() => showImport('new')}>
                   {t(($) => $.contacts.importCsv)}
                 </Menu.Item>
               )}
-            </AddMenu>
+            </AddSplitButton>
           ),
           tableActions: can(workspace, 'contacts:export') && (
             <TableToolbarAction

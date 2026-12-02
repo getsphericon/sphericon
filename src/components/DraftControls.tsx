@@ -120,7 +120,7 @@ export function DraftActions({
       {pending && (
         <Button
           {...headerControl}
-          rightSection={<IconArrowBackUp size={14} aria-hidden />}
+          leftSection={<IconArrowBackUp size={14} aria-hidden />}
           loading={reverting}
           disabled={disabled}
           onClick={revert}
@@ -130,7 +130,7 @@ export function DraftActions({
       )}
       {/* Publish is the page's one filled button: the action of its state. */}
       <Button
-        rightSection={<IconUpload size={14} aria-hidden />}
+        leftSection={<IconUpload size={14} aria-hidden />}
         disabled={disabled || !publishable}
         loading={publishing}
         onClick={onPublish}

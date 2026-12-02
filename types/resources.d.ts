@@ -39,7 +39,6 @@ export default interface Resources {
       "security": "Security"
     },
     "actions": {
-      "add": "Add",
       "archive": "Archive",
       "back": "Back",
       "cancel": "Cancel",
@@ -1155,7 +1154,7 @@ export default interface Resources {
           "keyDescription": "Lower-case letters, digits and hyphens; the address of its public page. It never changes.",
           "keyLabel": "Key",
           "kindLabel": "Kind",
-          "submit": "Add item",
+          "submit": "Add sign-up item",
           "title": "Add an item",
           "titleLabel": "Title"
         },
@@ -1503,8 +1502,6 @@ export default interface Resources {
     "contacts": {
       "actions": "Contact actions",
       "addContact": "Add contact",
-      "addContacts": "Add contacts",
-      "addManually": "Add manually",
       "channelsTitle": "Channels",
       "clearEmailSearch": "Clear email search",
       "confirmationRequest": "Send confirmation request",
@@ -1522,6 +1519,7 @@ export default interface Resources {
       "eventsTitle": "Events",
       "export": "Export data",
       "importCsv": "Import CSV",
+      "moreWaysToAdd": "More ways to add contacts",
       "noMatches": "No contacts match",
       "noRecords": "No contacts yet",
       "searchPlaceholder": "Search by email",
@@ -2768,7 +2766,7 @@ export default interface Resources {
         "guideLink": "Other ways to connect"
       },
       "members": {
-        "add": "Add member",
+        "add": "Invite member",
         "emailLabel": "Email",
         "expires": "Expires",
         "invitationsEmpty": "No pending invitations",
