@@ -6,6 +6,7 @@ import { Route as indexRoute } from '../../routes/index.tsx'
 import { Route } from '../../routes/signup-survey.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { problem } from '../../test/problem.ts'
+import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -25,8 +26,6 @@ function captureSubmissions() {
 async function renderSurvey() {
   return await renderWithRouter(<SignupSurveyPage />, routeMount(Route))
 }
-
-type Screen = Awaited<ReturnType<typeof renderSurvey>>['screen']
 
 // Answers the three required questions (Founder, Just me, Tracking visitors) and lands on the
 // optional last screen.

@@ -19,6 +19,7 @@ import { Route as securityRoute } from '../../routes/account/security.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
+import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -107,8 +108,6 @@ const on: SiteSecondFactorStatus = {
 }
 
 const renderPage = async () => renderWithRouter(<SecurityPage />, routeMount(securityRoute))
-
-type Screen = Awaited<ReturnType<typeof renderPage>>['screen']
 
 // Starts the setup with the password and types the code from the app, short of Turn on.
 async function enterEnrollment(screen: Screen) {

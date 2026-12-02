@@ -1,4 +1,5 @@
 import { Tooltip } from '@mantine/core'
+import { delay } from 'es-toolkit'
 import { expect, test } from 'vitest'
 
 import { renderWithProviders } from './renderWithProviders.tsx'
@@ -29,8 +30,6 @@ test('the pointer of the previous test is not over what this test renders', asyn
 
   await expect.element(screen.getByText(label)).toBeInTheDocument()
   // Past the tooltip's open delay, so a pointer left over would have opened it by now.
-  await new Promise<void>((resolve) => {
-    setTimeout(resolve, 300)
-  })
+  await delay(300)
   await expect.element(screen.getByText(tip)).not.toBeInTheDocument()
 })

@@ -5,7 +5,7 @@ import { userEvent } from 'vitest/browser'
 import { handleSiteLiveEventsList } from '../../generated/site/msw.gen.ts'
 import { Route } from '../../routes/workspaces/$workspaceId/live-events.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { testId } from '../../test/payloads.ts'
+import { page, testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -16,8 +16,8 @@ test('looks up a rejected Identify and keeps its payload visible while paused', 
   worker.use(
     handleSiteLiveEventsList(({ request }) => {
       lastQuery = new URL(request.url).search
-      return HttpResponse.json({
-        items: [
+      return HttpResponse.json(
+        page([
           {
             id: testId(1),
             requestId: 'request-one',
@@ -30,12 +30,8 @@ test('looks up a rejected Identify and keeps its payload visible while paused', 
             identityTokenPresent: true,
             identityVerification: 'failed',
           },
-        ],
-        page: 1,
-        pageSize: 25,
-        totalPages: 1,
-        totalItems: 1,
-      })
+        ]),
+      )
     }),
   )
   const mount = withSearch(routeMount(Route, { workspaceId: 'TestWs01' }), {

@@ -155,16 +155,15 @@ test('a gated sole owner deletes the workspace the refused deletion names, then 
         workspaces: [{ id: 'PiperW10', name: 'Pied Piper' }],
       }),
     ),
-    handleSiteWorkspacesDelete(async ({ request }) => {
-      workspaceBodies.push(await request.json())
-      return HttpResponse.json({
+    handleSiteWorkspacesDelete(
+      recording(workspaceBodies, {
         id: 'PiperW10',
         name: 'Pied Piper',
         discardedAt: '2026-02-01T00:00:00Z',
         eraseAt: '2026-03-03T00:00:00Z',
         onlyOwner: true,
-      })
-    }),
+      }),
+    ),
   )
   const { screen, router } = await renderWithRouter(<AcceptancePage />, mount)
   // The modal opens with an empty form each time: a refusal closes it so the page offers the

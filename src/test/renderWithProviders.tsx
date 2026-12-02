@@ -44,3 +44,6 @@ export async function renderWithProviders(ui: ReactNode, queryClient = makeQuery
 
   return render(ui, { wrapper: Wrapper })
 }
+
+// The screen a render gives a test to query the page through.
+export type Screen = Awaited<ReturnType<typeof renderWithProviders>>

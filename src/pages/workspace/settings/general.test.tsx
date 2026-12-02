@@ -25,6 +25,7 @@ import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
 import { readAgain } from '../../../test/queryClients.ts'
+import { recording } from '../../../test/recording.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
@@ -308,15 +309,11 @@ test('keeps the workspace and says why when the only owner tries to leave', asyn
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteWorkspacesGet({ body: workspace }),
     handleSiteWorkspacesLeave(() =>
-      HttpResponse.json(
-        {
-          title: 'cannot leave as the only owner',
-          detail:
-            'you are the only owner: make another member an owner or delete the workspace first',
-          status: 422,
-        },
-        { status: 422, headers: { 'content-type': 'application/problem+json' } },
-      ),
+      problem(422, {
+        title: 'cannot leave as the only owner',
+        detail:
+          'you are the only owner: make another member an owner or delete the workspace first',
+      }),
     ),
   )
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
@@ -488,10 +485,9 @@ test('renames a workspace without resubmitting an address its country now requir
     ...controlGroup,
     handleSiteWorkspacesList({ body: [stored] }),
     handleSiteWorkspacesGet({ body: stored }),
-    handleSiteWorkspacesUpdate(async ({ request }) => {
-      writes.push(await request.json())
-      return HttpResponse.json({ workspace: { ...stored, name: 'Renamed' }, warnings: {} })
-    }),
+    handleSiteWorkspacesUpdate(
+      recording(writes, { workspace: { ...stored, name: 'Renamed' }, warnings: {} }),
+    ),
   )
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
   await screen.getByLabelText(/^Workspace name/).fill('Renamed')
@@ -545,10 +541,7 @@ test('clearing the country saves a null postal address', async () => {
     ...controlGroup,
     handleSiteWorkspacesList({ body: [california] }),
     handleSiteWorkspacesGet({ body: california }),
-    handleSiteWorkspacesUpdate(async ({ request }) => {
-      writes.push(await request.json())
-      return HttpResponse.json({ workspace, warnings: {} })
-    }),
+    handleSiteWorkspacesUpdate(recording(writes, { workspace, warnings: {} })),
   )
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
   await screen.getByRole('button', { name: 'Clear postal address' }).click()

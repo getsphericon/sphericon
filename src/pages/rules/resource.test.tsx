@@ -175,14 +175,13 @@ test('editing shows the stored rule and saves a change, a removed action include
   serveCatalogue()
   worker.use(
     handleSiteRulesGet({ body: STORED }),
-    handleSiteRulesUpdate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({
+    handleSiteRulesUpdate(
+      recording(bodies, {
         ...STORED,
         name: 'Renamed',
         draft: { number: 1, triggerEvents: ['signed_up'], condition: CONDITION, actions: [] },
-      })
-    }),
+      }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
@@ -328,13 +327,12 @@ test('trying the rule on a recorded event shows whether it would fire and which 
         1,
       ),
     }),
-    handleSiteRulesDryRun(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({
+    handleSiteRulesDryRun(
+      recording(bodies, {
         outcome: 'would_fire',
         actions: [{ type: 'apply_tag', summary: 'Apply tag "new"' }],
-      })
-    }),
+      }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)

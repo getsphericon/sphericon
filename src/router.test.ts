@@ -1,4 +1,5 @@
 import { QueryClient } from '@tanstack/react-query'
+import { createMemoryHistory } from '@tanstack/react-router'
 import { expect, test } from 'vitest'
 
 import { handleSiteUserGetMe, handleSiteWorkspacesList } from './generated/site/msw.gen.ts'
@@ -22,7 +23,10 @@ import { worker } from './test/worker.ts'
 
 // A router with a cache of its own: the guards read the workspaces through it.
 const newRouter = () =>
-  createAppRouter(new QueryClient({ defaultOptions: { queries: { retry: false } } }))
+  createAppRouter(
+    new QueryClient({ defaultOptions: { queries: { retry: false } } }),
+    createMemoryHistory(),
+  )
 
 const workspace = (workspaceId: string) =>
   workspacePayload({

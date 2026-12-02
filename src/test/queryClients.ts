@@ -1,5 +1,4 @@
-import type { QueryClient } from '@tanstack/react-query'
-import { sumBy } from 'es-toolkit'
+import type { Query, QueryClient } from '@tanstack/react-query'
 import { vi } from 'vitest'
 
 // The QueryClients rendered by the current test, so the end of a test can wait for what the page
@@ -19,24 +18,17 @@ export async function readAgain() {
 
 function fetching() {
   return [...rendered].flatMap((client) =>
-    client
-      .getQueryCache()
-      .getAll()
-      .filter((query) => query.state.fetchStatus === 'fetching'),
+    client.getQueryCache().findAll({ fetchStatus: 'fetching' }),
   )
 }
 
-function mutating() {
-  return sumBy([...rendered], (client) => client.isMutating())
-}
-
-// idle resolves once the rendered pages run no change and no read: a test awaits it before it checks
-// that a late answer changed nothing. A page still busy past the bound fails the test, so that
-// check never passes before the answer was handled.
-export async function idle() {
+// quiet resolves once the rendered pages run no change and no read but the `left` ones, and fails
+// past a bound.
+async function quiet(left: ReadonlySet<Query> = new Set()) {
   await vi.waitFor(
     () => {
-      if (mutating() > 0 || fetching().length > 0) {
+      const mutating = [...rendered].some((client) => client.isMutating() > 0)
+      if (mutating || fetching().some((query) => !left.has(query))) {
         throw new Error('the page is still busy')
       }
     },
@@ -44,21 +36,20 @@ export async function idle() {
   )
 }
 
+// idle resolves once the rendered pages run no change and no read: a test awaits it before it checks
+// that a late answer changed nothing. A page still busy past the bound fails the test, so that
+// check never passes before the answer was handled.
+export async function idle() {
+  await quiet()
+}
+
 // settled is the end of a test's wait (src/test/setup.tsx), and stops tracking the test's pages.
 // It resolves once every change has finished and every read it set off has too. A read
 // already running when the test ended (one a loading-state test leaves pending on purpose) is not
 // waited for, and a change that never ends is given up on after a bound.
 export async function settled() {
-  const left = new Set(fetching())
   try {
-    await vi.waitFor(
-      () => {
-        if (mutating() > 0 || fetching().some((query) => !left.has(query))) {
-          throw new Error('the page is still busy')
-        }
-      },
-      { timeout: 3000, interval: 10 },
-    )
+    await quiet(new Set(fetching()))
   } catch {
     // Something is pending on purpose; the unmocked-request check below still applies.
   }

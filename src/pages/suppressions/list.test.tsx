@@ -120,12 +120,9 @@ test('adds a Telegram suppression by the user id', async () => {
   const bodies: unknown[] = []
   worker.use(
     list([]),
-    handleSiteSuppressionsCreate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json(suppression({ channel: 'telegram', reason: 'manual' }), {
-        status: 201,
-      })
-    }),
+    handleSiteSuppressionsCreate(
+      recording(bodies, suppression({ channel: 'telegram', reason: 'manual' }), 201),
+    ),
   )
   const { screen } = await renderWithRouter(<SuppressionsListPage />, LIST_ROUTE)
 
@@ -143,12 +140,9 @@ test('adds an SMS suppression by the phone number', async () => {
   const bodies: unknown[] = []
   worker.use(
     list([]),
-    handleSiteSuppressionsCreate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json(suppression({ channel: 'sms', reason: 'manual' }), {
-        status: 201,
-      })
-    }),
+    handleSiteSuppressionsCreate(
+      recording(bodies, suppression({ channel: 'sms', reason: 'manual' }), 201),
+    ),
   )
   const { screen } = await renderWithRouter(<SuppressionsListPage />, LIST_ROUTE)
 

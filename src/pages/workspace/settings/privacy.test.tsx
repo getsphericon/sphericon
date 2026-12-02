@@ -15,6 +15,7 @@ import { Route as privacyRoute } from '../../../routes/workspaces/$workspaceId/s
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { testId, workspace as workspacePayload } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
+import type { Screen } from '../../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
@@ -45,10 +46,7 @@ const held: SiteContactHoldings = {
   capturedMessages: 4,
 }
 
-async function lookUp(
-  screen: Awaited<ReturnType<typeof renderWithRouter>>['screen'],
-  email: string,
-) {
+async function lookUp(screen: Screen, email: string) {
   await screen.getByLabelText('Email address').fill(email)
   await screen.getByRole('button', { name: 'Look up' }).click()
 }

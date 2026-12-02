@@ -762,9 +762,8 @@ test('records a refusal of tracking once the address is typed, saying what it de
     handleSiteContactsGet({ body: ADA }),
     NO_EVENTS,
     tracking({}),
-    handleSiteEngagementTrackingCreate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({
+    handleSiteEngagementTrackingCreate(
+      recording(bodies, {
         outcome: 'applied',
         consent: {
           ...ADA_TRACKING,
@@ -772,8 +771,8 @@ test('records a refusal of tracking once the address is typed, saying what it de
           provenance: 'manual',
           effective: 'dont_track',
         },
-      })
-    }),
+      }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)

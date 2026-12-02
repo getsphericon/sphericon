@@ -6,6 +6,7 @@ import type { StaffWorkspaceResource } from '../generated/staffee/types.gen.ts'
 import { Route as consoleWorkspaceRoute } from '../routes/console/_authed/_enterprise/workspaces.$workspaceId.tsx'
 import { Route as consoleWorkspacesRoute } from '../routes/console/_authed/_enterprise/workspaces.index.tsx'
 import { expectAccessible } from '../test/expectAccessible.ts'
+import { page } from '../test/payloads.ts'
 import { problem } from '../test/problem.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount } from '../test/routeMount.ts'
@@ -27,14 +28,6 @@ function workspace(over: Partial<StaffWorkspaceResource> = {}): StaffWorkspaceRe
     ...over,
   }
 }
-
-const page = (items: StaffWorkspaceResource[]) => ({
-  items,
-  page: 1,
-  pageSize: 25,
-  totalItems: items.length,
-  totalPages: 1,
-})
 
 test('lists workspaces with their suspension state', async () => {
   worker.use(

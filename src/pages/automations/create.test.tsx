@@ -1,4 +1,3 @@
-import { HttpResponse } from 'msw'
 import { expect, test, vi } from 'vitest'
 
 import { handleSiteAutomationsCreate } from '../../generated/site/msw.gen.ts'
@@ -7,6 +6,7 @@ import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -20,9 +20,9 @@ const NOW = '2026-01-01T00:00:00Z'
 test('creating an automation sends the trimmed name and the default trigger, then opens the builder', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteAutomationsCreate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json(
+    handleSiteAutomationsCreate(
+      recording(
+        bodies,
         {
           id: testId(7),
           name: 'Welcome',
@@ -37,9 +37,9 @@ test('creating an automation sends the trimmed name and the default trigger, the
           createdAt: NOW,
           updatedAt: NOW,
         },
-        { status: 201 },
-      )
-    }),
+        201,
+      ),
+    ),
   )
 
   const { screen, router } = await renderWithRouter(

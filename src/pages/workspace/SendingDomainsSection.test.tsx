@@ -15,6 +15,7 @@ import { expectAccessible } from '../../test/expectAccessible.ts'
 import { page, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
+import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
 import { SendingDomainsSection } from './SendingDomainsSection.tsx'
@@ -138,7 +139,7 @@ test('says the domain is not verified yet when the check finds no record', async
 })
 
 // Deleting is for good, so the person types the domain before the button enables.
-async function confirmDelete(screen: Awaited<ReturnType<typeof renderWithRouter>>['screen']) {
+async function confirmDelete(screen: Screen) {
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Delete' }).click()
   const dialog = screen.getByRole('dialog')

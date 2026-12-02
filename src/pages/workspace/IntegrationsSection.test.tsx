@@ -27,6 +27,7 @@ import { expectAccessible } from '../../test/expectAccessible.ts'
 import { emailIntegration, testId, workspace as workspacePayload } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
+import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -55,7 +56,6 @@ async function render(workspace = manager) {
   })
   return screen
 }
-type Screen = Awaited<ReturnType<typeof render>>
 
 // Connects a `kind` of provider: opens the Connect provider dialog on it, lets `fill` type into
 // it, and sends it. The dialog is returned for what the test checks after.

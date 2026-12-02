@@ -8,6 +8,7 @@ import '@mantine/notifications/styles.css'
 import '@xyflow/react/dist/style.css'
 import '../i18n.ts'
 import { QueryClient } from '@tanstack/react-query'
+import { createMemoryHistory } from '@tanstack/react-router'
 import { http, HttpResponse } from 'msw'
 import { afterEach, beforeAll, beforeEach } from 'vitest'
 import { cleanup } from 'vitest-browser-react'
@@ -27,7 +28,7 @@ import {
 import { client as staffClient } from '../generated/staff/client.gen.ts'
 import { client as staffeeClient } from '../generated/staffee/client.gen.ts'
 import { createAppRouter } from '../router.ts'
-import { UNSAVED_BRAND_KIT } from './payloads.ts'
+import { TIMESTAMPS, UNSAVED_BRAND_KIT } from './payloads.ts'
 import { problem } from './problem.ts'
 import { settled } from './queryClients.ts'
 import { worker } from './worker.ts'
@@ -39,7 +40,7 @@ staffeeClient.setConfig({ baseUrl: '/staff' })
 
 // A route object gets its `to`, `fullPath` and parent when a router is built over the generated
 // tree (the app builds one in src/main.tsx); tests read them off the routes they import.
-createAppRouter(new QueryClient())
+createAppRouter(new QueryClient(), createMemoryHistory())
 
 // A navigation animates through a View Transition in the app. One still running when a test changes
 // the viewport is aborted, and the browser rejects it as an unhandled error that fails the run
@@ -90,31 +91,27 @@ beforeAll(async () =>
     },
   }),
 )
-// Every page with a message editor reads the Workspace's Brand kit; a test that is about the kit
-// installs its own handler over this one.
+// The default answers of reads many pages make; a test about one installs its own handler over it.
 beforeEach(() => {
-  worker.use(handleSiteBrandKitGet({ body: UNSAVED_BRAND_KIT }))
-  // The login and sign-up pages ask which Sign-in providers are enabled; by default none are.
-  worker.use(handleSiteAuthSigninProviders({ body: { items: [] } }))
-  // The sign-up form asks the Sign-up items in effect; by default the Instance has none.
-  worker.use(handleSiteLegalDocumentsSignupItems({ body: { items: [] } }))
-  // Account settings list the optional consents in effect; by default the Instance has none.
-  worker.use(handleSiteOptionalConsentsList({ body: { items: [] } }))
-  // The account security page lists the User's Linked identities; by default there are none,
-  // and a password to prove a link with.
   worker.use(
+    // Every page with a message editor reads the Workspace's Brand kit.
+    handleSiteBrandKitGet({ body: UNSAVED_BRAND_KIT }),
+    // The login and sign-up pages ask which Sign-in providers are enabled; by default none are.
+    handleSiteAuthSigninProviders({ body: { items: [] } }),
+    // The sign-up form asks the Sign-up items in effect; by default the Instance has none.
+    handleSiteLegalDocumentsSignupItems({ body: { items: [] } }),
+    // Account settings list the optional consents in effect; by default the Instance has none.
+    handleSiteOptionalConsentsList({ body: { items: [] } }),
+    // The account security page lists the User's Linked identities; by default there are none,
+    // and a password to prove a link with.
     handleSiteIdentitiesList({
       body: { items: [], passwordSet: true, identityProofFresh: false },
     }),
-  )
-  // ...and their Passkeys; by default none, and a password to prove with.
-  worker.use(
+    // ...and their Passkeys; by default none, and a password to prove with.
     handleSitePasskeysList({
       body: { items: [], available: true, passwordSet: true, identityProofFresh: false },
     }),
-  )
-  // The header's user menu shows the signed-in User; a test about the User installs its own.
-  worker.use(
+    // The header's user menu shows the signed-in User; a test about the User installs its own.
     handleSiteUserGetMe({
       body: {
         id: 'UserDefault01',
@@ -125,13 +122,13 @@ beforeEach(() => {
         regionalFormat: null,
         signupSurveyDue: false,
         acceptancesPending: [],
-        createdAt: '2026-01-01T00:00:00Z',
+        createdAt: TIMESTAMPS.createdAt,
       },
     }),
+    // The login page starts a Passkey ceremony in the background when the browser can autofill
+    // one; by default the Instance offers none, so that begin is refused and the page stays quiet.
+    handleSitePasskeyLoginBegin(() => problem(404)),
   )
-  // The login page starts a Passkey ceremony in the background when the browser can autofill
-  // one; by default the Instance offers none, so that begin is refused and the page stays quiet.
-  worker.use(handleSitePasskeyLoginBegin(() => problem(404)))
 })
 // A test may end before its own requests have reached the worker. The worker takes requests in
 // the order the page made them, so a request answered by a handler of its own has passed every

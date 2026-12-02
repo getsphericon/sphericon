@@ -415,16 +415,15 @@ test("a Segment's Condition edited in the builder is saved in the typed shape it
         ...TIMESTAMPS,
       },
     }),
-    handleSiteSegmentsUpdate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({
+    handleSiteSegmentsUpdate(
+      recording(bodies, {
         id: testId(7),
         name: 'Buyers',
         condition: EVERY_LEAF,
         revision: 2,
         ...TIMESTAMPS,
-      })
-    }),
+      }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<SegmentEditPage />, EDIT_ROUTE)

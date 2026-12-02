@@ -1,4 +1,5 @@
 import { QueryClient } from '@tanstack/react-query'
+import { createBrowserHistory } from '@tanstack/react-router'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { RootOptions } from 'react-dom/client'
@@ -27,7 +28,7 @@ import 'react-querybuilder/dist/query-builder-layout.css'
 import '@xyflow/react/dist/style.css'
 
 const queryClient = new QueryClient()
-const router = createAppRouter(queryClient)
+const router = createAppRouter(queryClient, createBrowserHistory())
 
 const container = document.querySelector('#root')
 if (!container) {

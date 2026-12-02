@@ -1,4 +1,3 @@
-import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
@@ -61,15 +60,9 @@ test('revenue:configure turns the control group on at the share it chooses', asy
     handleSiteWorkspacesList({ body: [workspace(['revenue:configure'])] }),
     handleSiteWorkspacesGetControlGroup({ body: off }),
     handleSiteWorkspacesGetControlGroupReport({ body: { periods: [] } }),
-    handleSiteWorkspacesUpdateControlGroup(async ({ request }) => {
-      sent.push(await request.json())
-      return HttpResponse.json({
-        ...off,
-        enabled: true,
-        startedAt: '2026-11-28T00:00:00Z',
-        revision: 5,
-      })
-    }),
+    handleSiteWorkspacesUpdateControlGroup(
+      recording(sent, { ...off, enabled: true, startedAt: '2026-11-28T00:00:00Z', revision: 5 }),
+    ),
   )
 
   const { screen } = await renderWithRouter(

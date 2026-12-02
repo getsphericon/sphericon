@@ -6,6 +6,7 @@ import { Route as resetPasswordRoute } from '../../routes/reset-password.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
+import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -14,11 +15,7 @@ import { ResetPasswordPage } from './reset-password.tsx'
 const mount = routeMount(resetPasswordRoute)
 const MOUNT = withSearch(mount, { token: 'tok-9' })
 
-async function fill(
-  screen: Awaited<ReturnType<typeof renderWithRouter>>['screen'],
-  password: string,
-  confirm: string,
-) {
+async function fill(screen: Screen, password: string, confirm: string) {
   await screen.getByLabelText(/^New password/).fill(password)
   await screen.getByLabelText(/^Confirm new password/).fill(confirm)
   await screen.getByRole('button', { name: 'Set password' }).click()

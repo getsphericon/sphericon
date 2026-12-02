@@ -72,13 +72,14 @@ export async function expectAccessible(): Promise<void> {
     runOnly: { type: 'tag', values: TAGS },
     rules: RULES_LEFT_OUT,
     resultTypes: ['violations'],
+    // axe would wait half a second on a sandboxed frame (a message's) that runs no script.
+    iframes: false,
   })
   const dark = await inDarkScheme(async () =>
     axe.run(document.body, {
       runOnly: { type: 'rule', values: COLOR_RULES },
       resultTypes: ['violations'],
-      // A frame holds a message in its own colors, which the app's scheme does not reach; axe
-      // would also wait half a second on a sandboxed frame that runs no script.
+      // A frame holds a message in its own colors, which the app's scheme does not reach.
       iframes: false,
     }),
   )

@@ -16,6 +16,7 @@ import { expectAccessible } from '../../test/expectAccessible.ts'
 import { problem } from '../../test/problem.ts'
 import { idle } from '../../test/queryClients.ts'
 import { recording } from '../../test/recording.ts'
+import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -51,11 +52,7 @@ const ASSERTION: AuthenticationResponseJSON = {
 }
 
 // The password form, filled and sent.
-async function signInWithPassword(
-  screen: Awaited<ReturnType<typeof renderWithRouter>>['screen'],
-  email = 'sam@example.com',
-  password = 'secret',
-) {
+async function signInWithPassword(screen: Screen, email = 'sam@example.com', password = 'secret') {
   await screen.getByLabelText(/^Email/).fill(email)
   // Required fields render their label as "Password *", hence the anchored regex.
   await screen.getByLabelText(/^Password/).fill(password)
