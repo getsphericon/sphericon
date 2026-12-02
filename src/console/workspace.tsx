@@ -3,6 +3,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../components/Skeletons.tsx'
 import { TableRefresh } from '../components/TableRefresh.tsx'
@@ -38,18 +39,21 @@ function SuspensionCard({
 
   return (
     <Card withBorder>
-      <Group justify="space-between" mb="sm">
-        <Title order={4}>{t(($) => $.console.workspace.suspensionTitle)}</Title>
-        {suspension ? (
-          <Badge color="red" variant="light">
-            {t(($) => $.console.workspaces.suspended)}
-          </Badge>
-        ) : (
-          <Badge color="green" variant="light">
-            {t(($) => $.console.workspaces.active)}
-          </Badge>
-        )}
-      </Group>
+      <PageHeader
+        order={4}
+        title={t(($) => $.console.workspace.suspensionTitle)}
+        rightSection={
+          suspension ? (
+            <Badge color="red" variant="light">
+              {t(($) => $.console.workspaces.suspended)}
+            </Badge>
+          ) : (
+            <Badge color="green" variant="light">
+              {t(($) => $.console.workspaces.active)}
+            </Badge>
+          )
+        }
+      />
       {suspension ? (
         <Stack gap="xs">
           <Field label={t(($) => $.console.workspace.suspendedAt)}>
@@ -85,18 +89,21 @@ function AbuseCard({ workspaceId, abuse }: { workspaceId: string; abuse: StaffAb
 
   return (
     <Card withBorder>
-      <Group justify="space-between" mb="sm">
-        <Title order={4}>{t(($) => $.console.workspace.abuse.title)}</Title>
-        {abuse.exempt ? (
-          <Badge color="grape" variant="light">
-            {t(($) => $.console.workspace.abuse.exempt)}
-          </Badge>
-        ) : (
-          <Badge color="gray" variant="light">
-            {t(($) => $.console.workspace.abuse.policed)}
-          </Badge>
-        )}
-      </Group>
+      <PageHeader
+        order={4}
+        title={t(($) => $.console.workspace.abuse.title)}
+        rightSection={
+          abuse.exempt ? (
+            <Badge color="grape" variant="light">
+              {t(($) => $.console.workspace.abuse.exempt)}
+            </Badge>
+          ) : (
+            <Badge color="gray" variant="light">
+              {t(($) => $.console.workspace.abuse.policed)}
+            </Badge>
+          )
+        }
+      />
       <Stack gap="xs">
         <Field label={t(($) => $.console.workspace.abuse.warning)}>
           {warning
@@ -131,7 +138,7 @@ function WorkspaceCards({ workspaceId }: { workspaceId: string }) {
 
   return (
     <>
-      <Title order={1}>{workspace.name}</Title>
+      <PageHeader title={workspace.name} />
       <Card withBorder>
         <Title order={4} mb="sm">
           {t(($) => $.console.workspace.detailsTitle)}

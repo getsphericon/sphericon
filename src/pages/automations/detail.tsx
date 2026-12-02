@@ -163,28 +163,25 @@ function AutomationDetail() {
         title={automation.name}
         rightSection={<AutomationStatusBadge automation={automation} />}
       >
-        <Group gap="xs" wrap="nowrap">
-          {/* An archived automation is read-only until it is unarchived (ADR 0100). */}
-          {automation.archivedAt ? null : (
-            <>
-              <DraftControls
-                workspaceId={workspaceId}
-                resource={automation}
-                {...automationDraftActions(t)}
-                beforePublish={(publish) =>
-                  publishReview.review({
-                    automationId,
-                    checks: { flow, warnings: automation.warnings ?? [] },
-                    publish,
-                  })
-                }
-              />
-              <EditLink
-                target={{ to: automationsEditRoute.to, params: { workspaceId, automationId } }}
-              />
-            </>
-          )}
-        </Group>
+        {/* An archived automation is read-only until it is unarchived (ADR 0100). */}
+        {automation.archivedAt ? null : (
+          <DraftControls
+            workspaceId={workspaceId}
+            resource={automation}
+            {...automationDraftActions(t)}
+            beforePublish={(publish) =>
+              publishReview.review({
+                automationId,
+                checks: { flow, warnings: automation.warnings ?? [] },
+                publish,
+              })
+            }
+          >
+            <EditLink
+              target={{ to: automationsEditRoute.to, params: { workspaceId, automationId } }}
+            />
+          </DraftControls>
+        )}
       </PageHeader>
 
       {sendsEmail && !automation.archivedAt ? (

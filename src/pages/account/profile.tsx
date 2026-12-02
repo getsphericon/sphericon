@@ -1,10 +1,11 @@
-import { Badge, Button, Divider, Group, Select, Stack, Text, TextInput, Title } from '@mantine/core'
+import { Badge, Button, Divider, Group, Select, Stack, Text, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { modals } from '@mantine/modals'
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
+import { PageHeader } from '../../components/PageHeader.tsx'
 import { PasswordField } from '../../components/PasswordField.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
@@ -263,7 +264,7 @@ export function ProfilePage() {
 
   return (
     <Stack>
-      <Title order={1}>{t(($) => $.profile.title)}</Title>
+      <PageHeader title={t(($) => $.profile.title)} />
 
       <QueryBoundary fallback={<BlockSkeleton />} errorTitle={t(($) => $.profile.loadErrorTitle)}>
         <Profile />

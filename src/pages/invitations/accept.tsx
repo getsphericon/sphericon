@@ -1,10 +1,11 @@
-import { Alert, Button, Divider, Loader, Stack, Text, TextInput, Title } from '@mantine/core'
+import { Alert, Button, Divider, Loader, Stack, Text, TextInput } from '@mantine/core'
 import { useMutation, useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useLocation, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
 import { CenteredLayout } from '../../components/CenteredLayout.tsx'
+import { PageHeader } from '../../components/PageHeader.tsx'
 import { PasswordField } from '../../components/PasswordField.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
@@ -146,7 +147,7 @@ function AcceptInvitation() {
 
   return (
     <CenteredLayout maw={420}>
-      <Title order={1}>{t(($) => $.acceptInvitation.title)}</Title>
+      <PageHeader title={t(($) => $.acceptInvitation.title)} />
       <Text>{t(($) => $.acceptInvitation.intro, { workspace: invite.workspaceName })}</Text>
       <Text c="dimmed" size="sm">
         {invite.email}

@@ -1,10 +1,11 @@
-import { Button, Group, Stack, TextInput, Title } from '@mantine/core'
+import { Button, Group, Stack, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { CenteredLayout } from '../../components/CenteredLayout.tsx'
+import { PageHeader } from '../../components/PageHeader.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { UserMenu } from '../../components/UserMenu.tsx'
 import {
@@ -37,7 +38,7 @@ export function CreateWorkspacePage() {
       <Group justify="flex-end">
         <UserMenu />
       </Group>
-      <Title order={1}>{t(($) => $.createWorkspace.title)}</Title>
+      <PageHeader title={t(($) => $.createWorkspace.title)} />
       <form
         onSubmit={form.onSubmit((values) =>
           createMutation.mutate({ body: { name: values.name.trim() } }),

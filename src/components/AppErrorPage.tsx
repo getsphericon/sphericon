@@ -6,7 +6,6 @@ import {
   Stack,
   Text,
   ThemeIcon,
-  Title,
   Tooltip,
   UnstyledButton,
 } from '@mantine/core'
@@ -24,6 +23,7 @@ import {
 import { splitInlineCode } from '../utils/inlineCode.ts'
 import { ApiErrorAlert } from './ApiErrorAlert.tsx'
 import { CenteredLayout } from './CenteredLayout.tsx'
+import { PageHeader } from './PageHeader.tsx'
 import { ProblemDebugPanel } from './ProblemDebugPanel.tsx'
 
 interface AppErrorPageProps {
@@ -61,7 +61,7 @@ export function AppErrorPage({ error }: AppErrorPageProps) {
             {statusLine}
           </Text>
         )}
-        <Title order={1}>{t(($) => $.appError.title)}</Title>
+        <PageHeader title={t(($) => $.appError.title)} />
       </Stack>
       <Text c="dimmed" ta="center" maw={520}>
         {splitInlineCode(message).map((span, index) =>

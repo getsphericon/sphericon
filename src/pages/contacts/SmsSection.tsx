@@ -96,7 +96,7 @@ export function SmsSection({ workspaceId, contactId }: Props) {
   return (
     <Stack>
       <PageHeader order={5} title={t(($) => $.contacts.smsTitle)}>
-        <Group gap="xs">
+        <Button.Group>
           <Button
             {...headerControl}
             leftSection={<IconCircleCheck size={14} aria-hidden />}
@@ -115,7 +115,7 @@ export function SmsSection({ workspaceId, contactId }: Props) {
               {t(($) => $.contacts.smsRecordOptOut)}
             </Button>
           )}
-        </Group>
+        </Button.Group>
       </PageHeader>
       {stop ? (
         <Stack gap={0}>

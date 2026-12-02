@@ -1,4 +1,4 @@
-import { Card, Loader, Stack, Text, Title } from '@mantine/core'
+import { Card, Loader, Stack, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import type { QueryKey } from '@tanstack/react-query'
 
@@ -6,6 +6,7 @@ import type { Route as forgotPasswordRoute } from '../routes/forgot-password.tsx
 import { Route as loginRoute } from '../routes/login.tsx'
 import { oneShotTokenQuery } from '../utils/oneShotToken.ts'
 import { CenteredLayout } from './CenteredLayout.tsx'
+import { PageHeader } from './PageHeader.tsx'
 import { QueryBoundary } from './QueryBoundary.tsx'
 import { AnchorLink } from './RouterLink.tsx'
 
@@ -33,7 +34,7 @@ interface OneShotLinkProps {
 function Refused({ copy }: { copy: OneShotLinkCopy }) {
   return (
     <>
-      <Title order={1}>{copy.errorTitle}</Title>
+      <PageHeader title={copy.errorTitle} />
       <Text c="dimmed" ta="center">
         {copy.errorBody}
       </Text>
@@ -60,7 +61,7 @@ function Answer({ queryKey, send, copy, successRoute = loginRoute.to }: OneShotL
 
   return (
     <>
-      <Title order={1}>{copy.successTitle}</Title>
+      <PageHeader title={copy.successTitle} />
       <Text c="dimmed" ta="center">
         {copy.successBody}
       </Text>

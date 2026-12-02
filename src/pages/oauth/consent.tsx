@@ -10,7 +10,6 @@ import {
   Stack,
   Text,
   ThemeIcon,
-  Title,
 } from '@mantine/core'
 import { IconAlertTriangle } from '@tabler/icons-react'
 import { useMutation, useSuspenseQueries } from '@tanstack/react-query'
@@ -18,6 +17,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CenteredLayout } from '../../components/CenteredLayout.tsx'
+import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import {
   siteOAuthDecideMutation,
@@ -160,7 +160,7 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
 
   return (
     <CenteredLayout maw={480}>
-      <Title order={1}>{t(($) => $.oauthConsent.title, { client: info.clientName })}</Title>
+      <PageHeader title={t(($) => $.oauthConsent.title, { client: info.clientName })} />
       <Text>{t(($) => $.oauthConsent.intro, { client: info.clientName })}</Text>
       {info.clientHost ? (
         <Text size="sm" c="dimmed">

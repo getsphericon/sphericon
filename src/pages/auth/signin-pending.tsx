@@ -1,10 +1,11 @@
-import { Button, Card, Group, Loader, Stack, Text, Title } from '@mantine/core'
+import { Button, Card, Group, Loader, Stack, Text } from '@mantine/core'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
 import { AuthLayout } from '../../components/AuthLayout.tsx'
+import { PageHeader } from '../../components/PageHeader.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { SignupItemFields } from '../../components/SignupItemFields.tsx'
 import {
@@ -75,7 +76,7 @@ export function SigninPendingPage() {
       <AuthLayout maw={460}>
         <Card withBorder padding="xl">
           <Stack align="center" gap="sm">
-            <Title order={1}>{t(($) => $.signinPending.goneTitle)}</Title>
+            <PageHeader title={t(($) => $.signinPending.goneTitle)} />
             <Text c="dimmed" ta="center">
               {t(($) => $.signinPending.goneBody)}
             </Text>
@@ -104,7 +105,7 @@ export function SigninPendingPage() {
 
   return (
     <AuthLayout>
-      <Title order={1}>{t(($) => $.signinPending.title)}</Title>
+      <PageHeader title={t(($) => $.signinPending.title)} />
       <Text c="dimmed">
         {t(($) => $.signinPending.body, { email: pending.email, provider: pending.provider })}
       </Text>

@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { CenteredLayout } from '../../components/CenteredLayout.tsx'
 import { DeleteWorkspaceControl } from '../../components/DeleteWorkspaceControl.tsx'
 import { LegalMarkdown } from '../../components/LegalMarkdown.tsx'
+import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import {
@@ -122,7 +123,7 @@ export function AcceptancePage() {
 
   return (
     <CenteredLayout maw={720}>
-      <Title order={1}>{t(($) => $.acceptance.title)}</Title>
+      <PageHeader title={t(($) => $.acceptance.title)} />
       <Text>{t(($) => $.acceptance.intro)}</Text>
       {pending.map((item) => (
         <PendingDocument key={item.key} item={item} />

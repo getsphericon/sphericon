@@ -1,8 +1,9 @@
-import { Card, Container, Stack, Text, Title } from '@mantine/core'
+import { Card, Container, Stack, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { LegalMarkdown } from '../../components/LegalMarkdown.tsx'
+import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import { siteLegalDocumentsGetOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
@@ -42,7 +43,7 @@ function LegalDocument() {
 
   return (
     <Stack>
-      <Title order={1}>{legal.title}</Title>
+      <PageHeader title={legal.title} />
       <Text c="dimmed" size="sm">
         {t(($) => $.legal.version, {
           version: legal.version,

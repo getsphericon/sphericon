@@ -366,12 +366,24 @@ function ProviderInstructions({ channel }: { channel: IntegrationChannel | undef
 interface IntegrationsSectionProps {
   workspace: SiteWorkspaceResource
   channelFilter?: IntegrationChannel | undefined
+  // On a page that is this list alone (a Channel's page), the page's own header holds Add and opens
+  // the create modal through `create`; the section then draws no header of its own, so its title
+  // does not repeat under the page's (docs/standards/ui.md, "Page header").
+  create?: { opened: boolean; close: () => void }
 }
 
-export function IntegrationsSection({ workspace, channelFilter }: IntegrationsSectionProps) {
+export function IntegrationsSection({
+  workspace,
+  channelFilter,
+  create,
+}: IntegrationsSectionProps) {
   const workspaceId = workspace.id
   const { t } = useTranslation()
-  const [createOpened, { open: openCreate, close: closeCreate }] = useDisclosure(false)
+  const [ownOpened, { open: openCreate, close: closeOwn }] = useDisclosure(false)
+  const { opened: createOpened, close: closeCreate } = create ?? {
+    opened: ownOpened,
+    close: closeOwn,
+  }
   const [advanced, { toggle: toggleAdvanced, close: closeAdvanced }] = useDisclosure(false)
   const [tile, setTile] = useState<Tile | null>(null)
   const canManageIntegrations = can(workspace, 'integrations:manage')
@@ -476,11 +488,13 @@ export function IntegrationsSection({ workspace, channelFilter }: IntegrationsSe
 
   return (
     <Box>
-      <PageHeader order={4} title={t(($) => $.settings.integrations.title)}>
-        {canManageIntegrations ? (
-          <AddButton label={t(($) => $.settings.integrations.add)} onClick={openCreate} />
-        ) : null}
-      </PageHeader>
+      {create ? null : (
+        <PageHeader order={4} title={t(($) => $.settings.integrations.title)}>
+          {canManageIntegrations ? (
+            <AddButton label={t(($) => $.settings.integrations.add)} onClick={openCreate} />
+          ) : null}
+        </PageHeader>
+      )}
       <ProviderInstructions channel={channelFilter} />
 
       <Stack>

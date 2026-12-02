@@ -1,4 +1,4 @@
-import { Anchor, Button, Code, Group, Image, Stack, Text, TextInput, Title } from '@mantine/core'
+import { Anchor, Button, Code, Group, Image, Stack, Text, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 
 import { CenteredLayout } from '../components/CenteredLayout.tsx'
 import { OneTimeCodeInput } from '../components/OneTimeCodeInput.tsx'
+import { PageHeader } from '../components/PageHeader.tsx'
 import { PasswordField } from '../components/PasswordField.tsx'
 import {
   staffAuthLoginMutation,
@@ -75,11 +76,13 @@ export function ConsoleLoginPage() {
     const { challenge, enrolment } = step
     return (
       <CenteredLayout maw={400}>
-        <Title order={1}>
-          {enrolment
-            ? t(($) => $.console.login.enrolmentTitle)
-            : t(($) => $.console.login.secondStepTitle)}
-        </Title>
+        <PageHeader
+          title={
+            enrolment
+              ? t(($) => $.console.login.enrolmentTitle)
+              : t(($) => $.console.login.secondStepTitle)
+          }
+        />
         <Text size="sm" c="dimmed">
           {enrolment
             ? t(($) => $.console.login.enrolmentDescription)
@@ -131,7 +134,7 @@ export function ConsoleLoginPage() {
 
   return (
     <CenteredLayout maw={400}>
-      <Title order={1}>{t(($) => $.console.login.title)}</Title>
+      <PageHeader title={t(($) => $.console.login.title)} />
 
       <form
         onSubmit={form.onSubmit((values) =>

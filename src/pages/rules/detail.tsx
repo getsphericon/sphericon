@@ -119,30 +119,27 @@ function RuleDetail() {
           )
         }
       >
-        <Group gap="xs" wrap="nowrap">
-          {/* A deleted Rule is kept for its Firings and changes no more (ADR 0098). */}
-          {rule.discardedAt ? null : (
-            <>
-              <DraftControls
-                workspaceId={workspaceId}
-                resource={rule}
-                {...ruleDraftActions(t)}
-                beforePublish={(publish) => publishReview.review({ ruleId, publish })}
-              />
-              {rule.status === 'active' ? (
-                <Button
-                  {...headerControl}
-                  leftSection={<IconPlayerPause size={14} aria-hidden />}
-                  loading={deactivate.isPending}
-                  onClick={() => deactivate.mutate({ path })}
-                >
-                  {t(($) => $.rules.deactivate)}
-                </Button>
-              ) : null}
-              <EditLink target={{ to: rulesEditRoute.to, params: { workspaceId, ruleId } }} />
-            </>
-          )}
-        </Group>
+        {/* A deleted Rule is kept for its Firings and changes no more (ADR 0098). */}
+        {rule.discardedAt ? null : (
+          <DraftControls
+            workspaceId={workspaceId}
+            resource={rule}
+            {...ruleDraftActions(t)}
+            beforePublish={(publish) => publishReview.review({ ruleId, publish })}
+          >
+            {rule.status === 'active' ? (
+              <Button
+                {...headerControl}
+                leftSection={<IconPlayerPause size={14} aria-hidden />}
+                loading={deactivate.isPending}
+                onClick={() => deactivate.mutate({ path })}
+              >
+                {t(($) => $.rules.deactivate)}
+              </Button>
+            ) : null}
+            <EditLink target={{ to: rulesEditRoute.to, params: { workspaceId, ruleId } }} />
+          </DraftControls>
+        )}
       </PageHeader>
 
       {rule.live ? <RuleVersionSummary version={rule.live} /> : null}
