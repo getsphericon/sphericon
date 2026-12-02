@@ -9,7 +9,6 @@ import {
   IconUpload,
 } from '@tabler/icons-react'
 import { useNavigate } from '@tanstack/react-router'
-import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ArchiveViewControl } from '../../components/ArchiveViewControl.tsx'
@@ -118,7 +117,8 @@ export function AutomationsListPage() {
     errorTitle: t(($) => $.alerts.automationRestoreErrorTitle),
   })
 
-  const { archived = false, page, name, state, sort, direction } = automationsRoute.useSearch()
+  const search = automationsRoute.useSearch()
+  const { archived = false, name, state, sort, direction } = search
   const routeNavigate = automationsRoute.useNavigate()
   const [createOpened, { open: openCreate, close: closeCreate }] = useDisclosure(false)
 
@@ -136,7 +136,6 @@ export function AutomationsListPage() {
     t(($) => $.automations.searchPlaceholder),
     (value) => changeSearch({ name: value }),
   )
-  const filtered = Boolean(name || state)
   const clearFilters = () => {
     textFilter.header.onClearDraft()
     void routeNavigate({ search: {}, replace: true, viewTransition: false })
@@ -161,33 +160,28 @@ export function AutomationsListPage() {
   // A search or filter that matches nothing offers to clear it, not to create the first
   // automation; the archived view is another place, not the list to create in, so its empty state
   // invites nothing (docs/standards/ui.md, "Empty states").
-  let empty: { title: string; action?: ReactNode } = {
-    title: t(($) => $.automations.noRecords),
-    action: (
-      <Button variant="default" onClick={openCreate}>
-        {t(($) => $.automations.addAutomation)}
-      </Button>
-    ),
-  }
-  if (filtered) {
-    empty = {
-      title: t(($) => $.automations.noMatches),
+  const empty = (shown: ListSearch) => {
+    if (shown.name || shown.state) {
+      return {
+        title: t(($) => $.automations.noMatches),
+        action: (
+          <Button variant="default" onClick={clearFilters}>
+            {t(($) => $.table.clearFilter)}
+          </Button>
+        ),
+      }
+    }
+    if (shown.archived) {
+      return { title: t(($) => $.automations.noArchivedRecords) }
+    }
+    return {
+      title: t(($) => $.automations.noRecords),
       action: (
-        <Button variant="default" onClick={clearFilters}>
-          {t(($) => $.table.clearFilter)}
+        <Button variant="default" onClick={openCreate}>
+          {t(($) => $.automations.addAutomation)}
         </Button>
       ),
     }
-  } else if (archived) {
-    empty = { title: t(($) => $.automations.noArchivedRecords) }
-  }
-
-  const listQuery = {
-    archived,
-    ...(name && { name }),
-    ...(state && { state }),
-    ...(sort && { sort }),
-    ...(direction && { direction }),
   }
 
   // A row's actions in the order of docs/standards/ui.md: view, edit, the others. Publish and
@@ -266,12 +260,22 @@ export function AutomationsListPage() {
       <AutomationCreateModal opened={createOpened} onClose={closeCreate} />
       {publishReview.modal}
       <PagedTable
-        page={page}
+        search={search}
         onPageChange={(next) =>
           void routeNavigate({ search: withPage(next), viewTransition: false })
         }
-        options={(query) =>
-          siteAutomationsListOptions({ path: { workspaceId }, query: { ...query, ...listQuery } })
+        options={(shown, query) =>
+          siteAutomationsListOptions({
+            path: { workspaceId },
+            query: {
+              ...query,
+              archived: shown.archived ?? false,
+              ...(shown.name && { name: shown.name }),
+              ...(shown.state && { state: shown.state }),
+              ...(shown.sort && { sort: shown.sort }),
+              ...(shown.direction && { direction: shown.direction }),
+            },
+          })
         }
         loadErrorTitle={t(($) => $.alerts.automationLoadErrorTitle)}
         collection={t(($) => $.nav.automations)}

@@ -32,7 +32,8 @@ function StatusBadge({ t, status }: { t: TFunction; status: SiteTransactionalEma
 
 export function TransactionalEmailsListPage() {
   const { formatDateTime } = useFormat()
-  const { page, destination, status } = transactionalEmailsRoute.useSearch()
+  const search = transactionalEmailsRoute.useSearch()
+  const { destination, status } = search
   const pageNavigate = transactionalEmailsRoute.useNavigate()
   const { t } = useTranslation()
   const { workspaceId } = transactionalEmailsRoute.useParams()
@@ -56,15 +57,19 @@ export function TransactionalEmailsListPage() {
   return (
     <Stack flex={1}>
       <PagedTable
-        page={page}
+        search={search}
         onPageChange={(next) =>
           void pageNavigate({ search: withPage(next), viewTransition: false })
         }
         pageSize={20}
-        options={(query) =>
+        options={(shown, query) =>
           siteTransactionalEmailsListOptions({
             path: { workspaceId },
-            query: { ...query, ...(destination && { destination }), ...(status && { status }) },
+            query: {
+              ...query,
+              ...(shown.destination && { destination: shown.destination }),
+              ...(shown.status && { status: shown.status }),
+            },
           })
         }
         onRowClick={(record) => {
@@ -94,8 +99,8 @@ export function TransactionalEmailsListPage() {
             />
           ),
         }}
-        empty={
-          destination || status
+        empty={(shown) =>
+          shown.destination || shown.status
             ? {
                 title: t(($) => $.transactionalEmails.noMatches),
                 action: (

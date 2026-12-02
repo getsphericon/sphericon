@@ -38,7 +38,8 @@ export function SegmentsListPage() {
     successMessage: t(($) => $.notifications.segmentRestored),
     errorTitle: t(($) => $.alerts.segmentRestoreErrorTitle),
   })
-  const { archived = false, page, search } = segmentsRoute.useSearch()
+  const listSearch = segmentsRoute.useSearch()
+  const { archived = false, search } = listSearch
   const routeNavigate = segmentsRoute.useNavigate()
   const textFilter = useTableSearch(
     search,
@@ -51,28 +52,37 @@ export function SegmentsListPage() {
       }),
   )
 
-  const empty = archived
-    ? { title: t(($) => $.segments.noArchived) }
-    : {
-        title: t(($) => $.segments.noRecords),
-        action: (
-          <ButtonLink variant="default" to={segmentsCreateRoute.to} params={{ workspaceId }}>
-            {t(($) => $.segments.addSegment)}
-          </ButtonLink>
-        ),
-      }
+  const empty = (shown: typeof listSearch) => {
+    if (shown.search) {
+      return textFilter.empty
+    }
+    return shown.archived
+      ? { title: t(($) => $.segments.noArchived) }
+      : {
+          title: t(($) => $.segments.noRecords),
+          action: (
+            <ButtonLink variant="default" to={segmentsCreateRoute.to} params={{ workspaceId }}>
+              {t(($) => $.segments.addSegment)}
+            </ButtonLink>
+          ),
+        }
+  }
 
   return (
     <Stack flex={1}>
       <PagedTable
-        page={page}
+        search={listSearch}
         onPageChange={(next) =>
           void routeNavigate({ search: withPage(next), viewTransition: false })
         }
-        options={(query) =>
+        options={(shown, query) =>
           siteSegmentsListOptions({
             path: { workspaceId },
-            query: { ...query, ...(search && { search }), archived },
+            query: {
+              ...query,
+              ...(shown.search && { search: shown.search }),
+              archived: shown.archived ?? false,
+            },
           })
         }
         loadErrorTitle={t(($) => $.alerts.segmentLoadErrorTitle)}
@@ -99,7 +109,7 @@ export function SegmentsListPage() {
             />
           ),
         }}
-        empty={search ? textFilter.empty : empty}
+        empty={empty}
         onRowClick={(record) =>
           void navigate({
             to: segmentsDetailRoute.to,

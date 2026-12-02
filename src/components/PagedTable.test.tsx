@@ -47,19 +47,22 @@ function source(rows = 1): Source {
   }
 }
 
+// One search for every render, as the router's is while it does not change.
+const SEARCH = {}
+
 async function renderTable(
   list: Source,
-  empty: ComponentProps<typeof PagedTable>['empty'] = { title: 'No rows' },
+  empty: ReturnType<ComponentProps<typeof PagedTable>['empty']> = { title: 'No rows' },
 ) {
   const { screen } = await renderWithRouter(
     <PagedTable
-      page={1}
+      search={SEARCH}
       onPageChange={() => undefined}
-      options={list.options}
+      options={(_search, paging) => list.options(paging)}
       columns={[{ accessor: 'id', title: 'Id' } satisfies FieldColumn<Row>]}
       loadErrorTitle="Failed to load"
       collection="Rows"
-      empty={empty}
+      empty={() => empty}
     />,
   )
   return screen
@@ -141,13 +144,13 @@ test('a full-page list is its page header: the title, the add control, the toolb
   const list = source(3)
   const { screen } = await renderWithRouter(
     <PagedTable
-      page={1}
+      search={SEARCH}
       onPageChange={() => undefined}
-      options={list.options}
+      options={(_search, paging) => list.options(paging)}
       columns={[{ accessor: 'id', title: 'Id' } satisfies FieldColumn<Row>]}
       loadErrorTitle="Failed to load"
       collection="Rows"
-      empty={{ title: 'No rows' }}
+      empty={() => ({ title: 'No rows' })}
       pageHeader={{
         add: <AddButton label={addLabel} onClick={() => undefined} />,
         toolbar: <span>{toolbarLabel}</span>,
@@ -191,23 +194,23 @@ test('a list with rows never shows its empty state while the first page loads', 
 // A view that switches between two lists, as the archived view does: each has its own query and
 // its own empty state, and the second answers only when the test lets it.
 function SwitchingTable({ second }: { second: Promise<{ items: Row[]; totalItems: number }> }) {
-  const [archived, setArchived] = useState(true)
+  const [search, setSearch] = useState({ archived: true, page: 1 })
   const switchLabel = ['Cur', 'rent'].join('')
   const addLabel = ['Add', 'row'].join(' ')
   return (
     <>
-      <Button onClick={() => setArchived(false)}>{switchLabel}</Button>
+      <Button onClick={() => setSearch({ archived: false, page: 1 })}>{switchLabel}</Button>
       <PagedTable
-        page={1}
+        search={search}
         onPageChange={() => undefined}
-        options={() => ({
+        options={({ archived }) => ({
           queryKey: ['paged-table-switch', archived],
           queryFn: async () => (archived ? { items: [], totalItems: 0 } : second),
         })}
         columns={[{ accessor: 'id', title: 'Id' } satisfies FieldColumn<Row>]}
         loadErrorTitle="Failed to load"
         collection="Rows"
-        empty={
+        empty={({ archived }) =>
           archived
             ? { title: 'No archived rows' }
             : { title: 'No rows', action: <Button>{addLabel}</Button> }
@@ -217,7 +220,7 @@ function SwitchingTable({ second }: { second: Promise<{ items: Row[]; totalItems
   )
 }
 
-test("an empty list hides the next view's empty state while that view loads", async () => {
+test('a list switching views keeps its own empty state until the next one loads', async () => {
   const { promise: second, resolve } = Promise.withResolvers<{ items: Row[]; totalItems: number }>()
   const { screen } = await renderWithRouter(<SwitchingTable second={second} />)
   await expect.element(screen.getByText('No archived rows')).toBeInTheDocument()
@@ -229,10 +232,11 @@ test("an empty list hides the next view's empty state while that view loads", as
   observer.observe(document.body, { childList: true, subtree: true, attributes: true })
 
   await screen.getByRole('button', { name: 'Current' }).click()
-  await expect.element(screen.getByText('No archived rows')).not.toBeInTheDocument()
+  await expect.element(screen.getByText('No archived rows')).toBeInTheDocument()
   resolve({ items: [{ id: 'row-1' }], totalItems: 1 })
   await expect.element(screen.getByText('row-1')).toBeInTheDocument()
   observer.disconnect()
 
   expect(flashed).toBe(false)
+  await expect.element(screen.getByText('No archived rows')).not.toBeInTheDocument()
 })

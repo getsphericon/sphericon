@@ -28,11 +28,18 @@
   `easement.yml` refuses elsewhere; feeds show `<RelativeTime>`).
 - Load states: a component reads its data with `useSuspenseQuery` under a `QueryBoundary`
   (`src/components/QueryBoundary.tsx`), which shows the skeleton, the error and a retry. A plain
-  `useQuery` is for a query behind `enabled`, one driven by typed input (`keepPreviousData`) and a
-  permission probe. A detail route loads its record with `preload` (`src/utils/preload.ts`).
+  `useQuery` is for a query behind `enabled` and a permission probe. A detail route loads its
+  record with `preload` (`src/utils/preload.ts`).
+- A view, page, filter or period that changes a query defers its input, not the data: the control
+  reads the input, the suspense query reads `useDeferredValue` of it, so what is on screen stays,
+  all of one snapshot, until the next loads (`PagedTable`, `AutomationReport`). `keepPreviousData`
+  keeps the old data under the new props, which then describe another list: the archived view's
+  empty rows under the live list's empty state and its add button. Defer a primitive or the
+  router's search, never an object built in render.
 - A paged list's page is its route's `page` search param: the route validates `pagedSearch`, or
-  `archivableSearch` for a list with an archived view (`src/searchSchemas.ts`). The page reads it and
-  hands `PagedTable` the page and a `withPage` navigation. A form a person can leave half-typed
+  `archivableSearch` for a list with an archived view (`src/searchSchemas.ts`). The page hands
+  `PagedTable` the route's search, a `withPage` navigation, and the query options and empty state as
+  functions of the search, which `PagedTable` calls with its deferred copy. A form a person can leave half-typed
   renders `LeaveDialog`.
 - **A search param's default is the absent param**, so a page opened plainly keeps a bare URL and a
   param in it is always a pick. The schema is `.optional().catch(undefined)`, an enum with its

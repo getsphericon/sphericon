@@ -1,6 +1,6 @@
 import { EmptyState, Group, Stack, Text, VisuallyHidden } from '@mantine/core'
-import { useQuery } from '@tanstack/react-query'
-import type { QueryKey, UseQueryOptions } from '@tanstack/react-query'
+import { hashKey, useSuspenseQuery } from '@tanstack/react-query'
+import type { QueryKey, UseSuspenseQueryOptions } from '@tanstack/react-query'
 import type { DataTableColumn, DataTableSortProps } from 'mantine-datatable'
 import { useDeferredValue, ViewTransition } from 'react'
 import type { ReactNode } from 'react'
@@ -13,6 +13,7 @@ import { ApiErrorAlert } from './ApiErrorAlert.tsx'
 import { CenteredEmptyState } from './CenteredEmptyState.tsx'
 import { DataTable } from './DataTable.tsx'
 import { PageHeader } from './PageHeader.tsx'
+import { QueryBoundary } from './QueryBoundary.tsx'
 import { RelativeTime } from './RelativeTime.tsx'
 import { TableSkeleton } from './Skeletons.tsx'
 import { RouteFilterReset } from './TableFilters.tsx'
@@ -23,29 +24,43 @@ interface Page {
   totalItems: number
 }
 
-interface PagedTableProps<TPage extends Page, TError extends ApiErrorLike, TKey extends QueryKey> {
-  // The page shown, the route's `page` search param (pageParam), and the move to another one
-  // (a navigation with withPage).
-  page: number | undefined
+// The route's search a list is built from: its page, view and filters.
+interface ListSearch {
+  page?: number | undefined
+}
+
+interface EmptyStateContent {
+  title: string
+  description?: string
+  action?: ReactNode
+}
+
+interface PagedTableProps<
+  TSearch extends ListSearch,
+  TPage extends Page,
+  TError extends ApiErrorLike,
+  TKey extends QueryKey,
+> {
+  // The route's search, as `useSearch` returns it, and the move to another page (a navigation with
+  // withPage). The list and its empty state are built from it, so the two always describe the same
+  // list.
+  search: TSearch
   onPageChange: (page: number) => void
-  // The generated list query options, called with the page to load.
-  options: (paging: {
-    page: number
-    pageSize: number
-  }) => UseQueryOptions<TPage, TError, TPage, TKey>
+  // The generated list query options of the search, called with the page to load.
+  options: (
+    search: TSearch,
+    paging: { page: number; pageSize: number },
+  ) => UseSuspenseQueryOptions<TPage, TError, TPage, TKey>
   columns: DataTableColumn<TPage['items'][number]>[]
   pageSize?: number
   loadErrorTitle: string
   // The title of the page or embedded collection.
   collection: string
-  // What the table shows when it has no rows: a heading naming the state, a description only when
-  // it says why or what to do, and one action. An empty list invites the create action; zero
-  // results from a filter offer to clear it (docs/standards/ui.md, "Empty states").
-  empty: {
-    title: string
-    description?: string
-    action?: ReactNode
-  }
+  // What the table of the search shows when it has no rows: a heading naming the state, a
+  // description only when it says why or what to do, and one action. An empty list invites the
+  // create action; zero results from a filter offer to clear it (docs/standards/ui.md, "Empty
+  // states").
+  empty: (search: TSearch) => EmptyStateContent
   // Opens the clicked row; the rows then highlight on hover.
   onRowClick?: (record: TPage['items'][number]) => void
   // A list that is the whole page puts its page header here (Cloudscape's full-page table): the
@@ -80,40 +95,83 @@ interface PageHeaderSlots {
 // states and the error alert, so a list page only describes its columns. The page lives in the
 // route's `page` search param, so it is linkable and Back returns to it; a link that changes the
 // list (a filter, the archived view) leaves the param out and lands on the first page.
-export function PagedTable<TPage extends Page, TError extends ApiErrorLike, TKey extends QueryKey>({
+export function PagedTable<
+  TSearch extends ListSearch,
+  TPage extends Page,
+  TError extends ApiErrorLike,
+  TKey extends QueryKey,
+>({
+  search,
   options,
-  columns,
   pageSize = 10,
   loadErrorTitle,
   collection,
   empty,
-  onRowClick,
-  page = 1,
-  onPageChange,
   pageHeader,
+  ...table
+}: PagedTableProps<TSearch, TPage, TError, TKey>) {
+  // The header answers a new page, view or filter at once; the list reads a deferred copy of the
+  // search, so while the new list loads (it suspends in the deferred render) the one on screen
+  // stays, its rows or its empty state, and a transition cross-fades them when it arrives.
+  const shown = useDeferredValue(search)
+  const page = shown.page ?? 1
+  const listOptions = options(shown, { page, pageSize })
+  // Another list loads in place of the one shown; a change of the search that leaves the list as
+  // it is (a dialog's param) loads nothing.
+  const switching =
+    hashKey(options(search, { page: search.page ?? 1, pageSize }).queryKey) !==
+    hashKey(listOptions.queryKey)
+
+  return (
+    // It grows into the page's free height, so an empty list's state sits in the page's middle.
+    <Stack flex={1}>
+      <PagedTableHeader
+        collection={collection}
+        pageHeader={pageHeader}
+        queryKey={listOptions.queryKey}
+      />
+      <QueryBoundary fallback={<TableSkeleton />} errorTitle={loadErrorTitle}>
+        <PagedTableBody
+          {...table}
+          options={listOptions}
+          empty={empty(shown)}
+          page={page}
+          pageSize={pageSize}
+          loadErrorTitle={loadErrorTitle}
+          switching={switching}
+        />
+      </QueryBoundary>
+    </Stack>
+  )
+}
+
+// The rows of the list shown, or its empty state, once its page has loaded.
+function PagedTableBody<TPage extends Page, TError extends ApiErrorLike, TKey extends QueryKey>({
+  options,
+  empty,
+  page,
+  pageSize,
+  loadErrorTitle,
+  switching,
+  columns,
+  onRowClick,
+  onPageChange,
   sort,
-}: PagedTableProps<TPage, TError, TKey>) {
+}: Pick<
+  PagedTableProps<ListSearch, TPage, TError, TKey>,
+  'columns' | 'onRowClick' | 'onPageChange' | 'sort' | 'loadErrorTitle'
+> & {
+  options: UseSuspenseQueryOptions<TPage, TError, TPage, TKey>
+  empty: EmptyStateContent
+  page: number
+  pageSize: number
+  // Another list is loading in its place.
+  switching: boolean
+}) {
+  const { t } = useTranslation()
   const paginationText = usePaginationText()
-  const listOptions = options({ page, pageSize })
-  // The previous page stays on screen while the next loads, unless it was empty: its empty state
-  // would then show the next list's title and action for a list not yet known to be empty.
-  const list = useQuery({
-    ...listOptions,
-    placeholderData: (previous) => (previous?.totalItems ? previous : undefined),
-  })
-  // A deferred render is a React transition, which is what lets the ViewTransition below
-  // cross-fade the old rows into the new ones when they arrive. A query left without a page has
-  // none to show, even in the render before the deferred value catches up.
-  const deferred = useDeferredValue(list.data)
-  const data = list.data && deferred
-  const totalItems = data?.totalItems ?? 0
-  // The time of the last successful fetch: a failed refresh leaves it, and a placeholder page
-  // shown while another loads has none (0), so the time then waits for the page's own fetch.
-  const refreshedAt = list.dataUpdatedAt > 0 ? new Date(list.dataUpdatedAt).toISOString() : null
-  // A list with nothing in it shows its empty state in place of the table, centered in the page.
-  // It is the total that says so, not the page: a later page can come back empty while the list
-  // is not, and its table keeps the pagination back.
-  const nothing = data !== undefined && totalItems === 0
+  const list = useSuspenseQuery(options)
+  const { items, totalItems } = list.data
   const sortProps: DataTableSortProps<TPage['items'][number]> = sort
     ? {
         sortStatus: { columnAccessor: sort.column, direction: sort.direction },
@@ -123,32 +181,26 @@ export function PagedTable<TPage extends Page, TError extends ApiErrorLike, TKey
   const emptyActions = empty.action ? <EmptyState.Actions>{empty.action}</EmptyState.Actions> : null
 
   return (
-    // It grows into the page's free height, so an empty list's state sits in the page's middle.
-    <Stack flex={1}>
-      <PagedTableHeader
-        collection={collection}
-        pageHeader={pageHeader}
-        refreshedAt={refreshedAt}
-        queryKey={listOptions.queryKey}
-      />
-
+    <>
+      {/* The time of the last successful fetch (a failed refresh leaves it), announced politely
+          each time it changes, so a screen reader hears that the refresh landed. */}
+      <VisuallyHidden component="output" aria-live="polite">
+        {t(($) => $.table.updated)}{' '}
+        <RelativeTime value={new Date(list.dataUpdatedAt).toISOString()} />
+      </VisuallyHidden>
+      {/* A failed refresh keeps the rows under the alert; a failed first load is the boundary's. */}
       {list.isError ? <ApiErrorAlert error={list.error} title={loadErrorTitle} /> : null}
-
-      {nothing ? (
+      {/* A list with nothing in it shows its empty state in place of the table, centered in the
+          page. It is the total that says so, not the page: a later page can come back empty while
+          the list is not, and its table keeps the pagination back. */}
+      {totalItems === 0 ? (
         <CenteredEmptyState title={empty.title} description={empty.description}>
           {emptyActions}
         </CenteredEmptyState>
-      ) : null}
-
-      {/* Until the first page is on screen only the skeleton shows. It waits for the deferred
-          rows, not the request: the request settles a render before they arrive, and a table
-          drawn in that render would flash its empty state. A failed first load shows the alert
-          alone, since an error is not an empty list. */}
-      {data === undefined && !list.isError ? <TableSkeleton /> : null}
-      {data === undefined || nothing ? null : (
+      ) : (
         <ViewTransition>
           <DataTable<TPage['items'][number]>
-            minHeight={data.items.length > 0 ? 0 : 200}
+            minHeight={items.length > 0 ? 0 : 200}
             withTableBorder
             // Striped, so the eye keeps its row across the columns (docs/standards/ui.md).
             striped
@@ -157,14 +209,14 @@ export function PagedTable<TPage extends Page, TError extends ApiErrorLike, TKey
               ? { highlightOnHover: true, onRowClick: ({ record }) => onRowClick(record) }
               : {})}
             {...sortProps}
-            records={data.items}
+            records={items}
             columns={columns}
             totalRecords={totalItems}
             paginationText={paginationText}
             recordsPerPage={pageSize}
             page={page}
             onPageChange={onPageChange}
-            fetching={list.isFetching}
+            fetching={switching || list.isFetching}
             emptyState={
               <EmptyState title={empty.title} description={empty.description}>
                 {emptyActions}
@@ -173,7 +225,7 @@ export function PagedTable<TPage extends Page, TError extends ApiErrorLike, TKey
           />
         </ViewTransition>
       )}
-    </Stack>
+    </>
   )
 }
 
@@ -184,15 +236,12 @@ export function PagedTable<TPage extends Page, TError extends ApiErrorLike, TKey
 function PagedTableHeader({
   collection,
   pageHeader,
-  refreshedAt,
   queryKey,
 }: {
   collection: string
   pageHeader: PageHeaderSlots | undefined
-  refreshedAt: string | null
   queryKey: QueryKey
 }) {
-  const { t } = useTranslation()
   return (
     <>
       {pageHeader ? <PageHeader title={collection} add={pageHeader.add} /> : null}
@@ -207,15 +256,6 @@ function PagedTableHeader({
           {pageHeader ? pageHeader.toolbar : <Text fw={600}>{collection}</Text>}
         </Group>
         <Group gap="xs">
-          {/* Announced politely each time it changes, so a screen reader hears that the refresh
-            landed without the focus moving. */}
-          <VisuallyHidden component="output" aria-live="polite">
-            {refreshedAt ? (
-              <>
-                {t(($) => $.table.updated)} <RelativeTime value={refreshedAt} />
-              </>
-            ) : null}
-          </VisuallyHidden>
           <RouteFilterReset draft={pageHeader?.draft} onClearDraft={pageHeader?.onClearDraft} />
           {pageHeader?.tableActions}
           <TableRefresh queryKey={queryKey} />

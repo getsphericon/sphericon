@@ -21,7 +21,8 @@ import type { FieldColumn } from '../../utils/tableColumns.ts'
 
 export function TemplatesListPage() {
   const { t } = useTranslation()
-  const { page, search } = templatesRoute.useSearch()
+  const listSearch = templatesRoute.useSearch()
+  const { search } = listSearch
   const pageNavigate = templatesRoute.useNavigate()
   const textFilter = useTableSearch(
     search,
@@ -46,14 +47,14 @@ export function TemplatesListPage() {
   return (
     <Stack flex={1}>
       <PagedTable
-        page={page}
+        search={listSearch}
         onPageChange={(next) =>
           void pageNavigate({ search: withPage(next), viewTransition: false })
         }
-        options={(query) =>
+        options={(shown, query) =>
           siteTemplatesListOptions({
             path: { workspaceId },
-            query: { ...query, ...(search && { search }) },
+            query: { ...query, ...(shown.search && { search: shown.search }) },
           })
         }
         loadErrorTitle={t(($) => $.alerts.templateLoadErrorTitle)}
@@ -68,8 +69,8 @@ export function TemplatesListPage() {
             />
           ),
         }}
-        empty={
-          search
+        empty={(shown) =>
+          shown.search
             ? textFilter.empty
             : {
                 title: t(($) => $.templates.noRecords),

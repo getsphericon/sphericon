@@ -1,7 +1,6 @@
 import { Button, Group, Menu, Stack, Text } from '@mantine/core'
 import { IconArchive, IconArchiveOff, IconChartBar, IconPencil, IconX } from '@tabler/icons-react'
 import { useNavigate } from '@tanstack/react-router'
-import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ArchiveViewControl } from '../../components/ArchiveViewControl.tsx'
@@ -46,7 +45,8 @@ export function BroadcastsListPage() {
     errorTitle: t(($) => $.alerts.broadcastRestoreErrorTitle),
   })
   const cancelBroadcast = useCancelBroadcast(workspaceId)
-  const { archived = false, channel, status, page } = broadcastsRoute.useSearch()
+  const search = broadcastsRoute.useSearch()
+  const { archived = false, channel, status } = search
   const routeNavigate = broadcastsRoute.useNavigate()
   // The filters a change keeps; a change starts again from the first page.
   const changeFilter = (patch: Partial<ReturnType<typeof broadcastsRoute.useSearch>>) =>
@@ -77,51 +77,54 @@ export function BroadcastsListPage() {
     })
   }
 
-  let empty: { title: string; action?: ReactNode } = {
-    title: t(($) => $.broadcasts.noRecords),
-    action: (
-      <ButtonLink variant="default" to={broadcastsCreateRoute.to} params={{ workspaceId }}>
-        {t(($) => $.broadcasts.addBroadcast)}
-      </ButtonLink>
-    ),
-  }
-  if (channel || status) {
-    empty = {
-      title: t(($) => $.broadcasts.noMatches),
+  const empty = (shown: typeof search) => {
+    if (shown.channel || shown.status) {
+      return {
+        title: t(($) => $.broadcasts.noMatches),
+        action: (
+          <Button
+            variant="default"
+            onClick={() =>
+              void routeNavigate({
+                search: {},
+                replace: true,
+                viewTransition: false,
+              })
+            }
+          >
+            {t(($) => $.table.clearFilter)}
+          </Button>
+        ),
+      }
+    }
+    if (shown.archived) {
+      return { title: t(($) => $.broadcasts.noArchived) }
+    }
+    return {
+      title: t(($) => $.broadcasts.noRecords),
       action: (
-        <Button
-          variant="default"
-          onClick={() =>
-            void routeNavigate({
-              search: {},
-              replace: true,
-              viewTransition: false,
-            })
-          }
-        >
-          {t(($) => $.table.clearFilter)}
-        </Button>
+        <ButtonLink variant="default" to={broadcastsCreateRoute.to} params={{ workspaceId }}>
+          {t(($) => $.broadcasts.addBroadcast)}
+        </ButtonLink>
       ),
     }
-  } else if (archived) {
-    empty = { title: t(($) => $.broadcasts.noArchived) }
   }
 
   return (
     <Stack flex={1}>
       <PagedTable
-        page={page}
+        search={search}
         onPageChange={(next) =>
           void routeNavigate({ search: withPage(next), viewTransition: false })
         }
-        options={(query) =>
+        options={(shown, query) =>
           siteBroadcastsListOptions({
             path: { workspaceId },
             query: {
               ...query,
-              archived,
-              ...(channel && { channel }),
-              ...(status && { status: [status] }),
+              archived: shown.archived ?? false,
+              ...(shown.channel && { channel: shown.channel }),
+              ...(shown.status && { status: [shown.status] }),
             },
           })
         }

@@ -113,7 +113,8 @@ export function ContactsListPage() {
   const pageNavigate = contactsRoute.useNavigate()
   const { t } = useTranslation()
   const { workspaceId } = contactsRoute.useParams()
-  const { email, tag, country, page, importId } = contactsRoute.useSearch()
+  const search = contactsRoute.useSearch()
+  const { email, tag, country, importId } = search
   const navigate = useNavigate({ from: contactsRoute.fullPath })
   const [createOpened, { open: openCreate, close: closeCreate }] = useDisclosure(false)
   const [exportOpened, { open: openExport, close: closeExport }] = useDisclosure(false)
@@ -132,7 +133,6 @@ export function ContactsListPage() {
   )
   const showImport = (next: string | undefined) =>
     void pageNavigate({ search: (prev) => ({ ...prev, importId: next }), replace: true })
-  const filtered = Boolean(email || tag || country)
   const clearFilters = () => {
     textFilter.header.onClearDraft()
     void pageNavigate({ search: {}, replace: true, viewTransition: false })
@@ -167,18 +167,18 @@ export function ContactsListPage() {
         onClose={closeExport}
       />
       <PagedTable
-        page={page}
+        search={search}
         onPageChange={(next) =>
           void pageNavigate({ search: withPage(next), viewTransition: false })
         }
-        options={(query) =>
+        options={(shown, query) =>
           siteContactsListOptions({
             path: { workspaceId },
             query: {
               ...query,
-              ...(email ? { email } : {}),
-              ...(tag ? { tag } : {}),
-              ...(country ? { country } : {}),
+              ...(shown.email ? { email: shown.email } : {}),
+              ...(shown.tag ? { tag: shown.tag } : {}),
+              ...(shown.country ? { country: shown.country } : {}),
             },
           })
         }
@@ -247,8 +247,8 @@ export function ContactsListPage() {
         }}
         // A search or filter that matches nothing is not an empty Workspace: it offers to clear the
         // filter, not to create the first contact.
-        empty={
-          filtered
+        empty={(shown) =>
+          shown.email || shown.tag || shown.country
             ? {
                 title: t(($) => $.contacts.noMatches),
                 action: (
