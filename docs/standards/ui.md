@@ -80,7 +80,8 @@ rules it automates in the light scheme, and its color rules again in the dark on
   prerequisite).
 - **A page of one resource** has, at the right of its title: Publish, the filled action of its
   state, then one `Button.Group` of the other state actions (Revert, Deactivate), Edit
-  (`EditLink`, a pencil) and its menu (`ResourceActionsMenu`): three vertical dots, named for the
+  (`EditLink`, a pencil) and its menu (`ResourceActionsMenu`): a chevron down, the same one an
+  `AddSplitButton` opens its menu with, named for the
   resource ("Contact actions") in its tooltip and for a screen reader. `DraftControls` draws
   Publish and Revert and takes the rest of the group as its children.
   The menu holds what is rare (an export of the resource's data) and every destructive action
