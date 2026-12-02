@@ -6,7 +6,7 @@ import { ButtonLink } from '../../components/RouterLink.tsx'
 import type { WorkspacePage } from '../../components/RouterLink.tsx'
 import type { SiteSetupProgress, SiteSetupStepStatus } from '../../generated/site/types.gen.ts'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
-import { Route as broadcastsCreateRoute } from '../../routes/workspaces/$workspaceId/broadcasts/new.tsx'
+import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { Route as apiKeysRoute } from '../../routes/workspaces/$workspaceId/settings/api-keys.tsx'
 import { Route as emailRoute } from '../../routes/workspaces/$workspaceId/settings/channels/email.tsx'
@@ -82,12 +82,8 @@ function SendActions({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   return (
     <Group gap="xs" wrap="wrap">
-      <ButtonLink
-        to={broadcastsCreateRoute.to}
-        params={{ workspaceId }}
-        variant="default"
-        size="xs"
-      >
+      {/* A broadcast is created in a modal of its list (easement.yml, web-pages). */}
+      <ButtonLink to={broadcastsRoute.to} params={{ workspaceId }} variant="default" size="xs">
         {t(($) => $.setupChecklist.steps.sentEmail.actions.broadcast)}
       </ButtonLink>
       <ButtonLink to={automationsRoute.to} params={{ workspaceId }} variant="default" size="xs">

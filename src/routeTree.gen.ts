@@ -61,7 +61,6 @@ import { Route as WorkspacesWorkspaceIdAnalyticsRecentActivityRouteImport } from
 import { Route as WorkspacesWorkspaceIdAnalyticsSubscribedPeopleRouteImport } from './routes/workspaces/$workspaceId/analytics/subscribed-people.tsx'
 import { Route as WorkspacesWorkspaceIdAutomationsIndexRouteImport } from './routes/workspaces/$workspaceId/automations/index.tsx'
 import { Route as WorkspacesWorkspaceIdBroadcastsIndexRouteImport } from './routes/workspaces/$workspaceId/broadcasts/index.tsx'
-import { Route as WorkspacesWorkspaceIdBroadcastsNewRouteImport } from './routes/workspaces/$workspaceId/broadcasts/new.tsx'
 import { Route as WorkspacesWorkspaceIdCapturedMessagesIndexRouteImport } from './routes/workspaces/$workspaceId/captured-messages/index.tsx'
 import { Route as WorkspacesWorkspaceIdContactsIndexRouteImport } from './routes/workspaces/$workspaceId/contacts/index.tsx'
 import { Route as WorkspacesWorkspaceIdContactsContactIdRouteRouteImport } from './routes/workspaces/$workspaceId/contacts/$contactId/route.tsx'
@@ -91,7 +90,6 @@ import { Route as WorkspacesWorkspaceIdAutomationsAutomationIdEditRouteImport } 
 import { Route as WorkspacesWorkspaceIdAutomationsAutomationIdSkippedEntriesRouteImport } from './routes/workspaces/$workspaceId/automations/$automationId/skipped-entries.tsx'
 import { Route as WorkspacesWorkspaceIdBroadcastsBroadcastIdEditRouteImport } from './routes/workspaces/$workspaceId/broadcasts/$broadcastId/edit.tsx'
 import { Route as WorkspacesWorkspaceIdBroadcastsBroadcastIdReportRouteImport } from './routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.tsx'
-import { Route as WorkspacesWorkspaceIdBroadcastsNewChannelRouteImport } from './routes/workspaces/$workspaceId/broadcasts/new_/$channel.tsx'
 import { Route as WorkspacesWorkspaceIdCapturedMessagesMessageIdIndexRouteImport } from './routes/workspaces/$workspaceId/captured-messages/$messageId/index.tsx'
 import { Route as WorkspacesWorkspaceIdContactsContactIdIndexRouteImport } from './routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { Route as WorkspacesWorkspaceIdContactsContactIdChannelsRouteImport } from './routes/workspaces/$workspaceId/contacts/$contactId/channels.tsx'
@@ -508,16 +506,6 @@ const WorkspacesWorkspaceIdBroadcastsIndexRoute =
       (d) => d.Route,
     ),
   )
-const WorkspacesWorkspaceIdBroadcastsNewRoute =
-  WorkspacesWorkspaceIdBroadcastsNewRouteImport.update({
-    id: '/broadcasts/new',
-    path: '/broadcasts/new',
-    getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
-  } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/broadcasts/new.lazy.tsx').then(
-      (d) => d.Route,
-    ),
-  )
 const WorkspacesWorkspaceIdCapturedMessagesIndexRoute =
   WorkspacesWorkspaceIdCapturedMessagesIndexRouteImport.update({
     id: '/captured-messages/',
@@ -804,16 +792,6 @@ const WorkspacesWorkspaceIdBroadcastsBroadcastIdReportRoute =
       (d) => d.Route,
     ),
   )
-const WorkspacesWorkspaceIdBroadcastsNewChannelRoute =
-  WorkspacesWorkspaceIdBroadcastsNewChannelRouteImport.update({
-    id: '/broadcasts/new_/$channel',
-    path: '/broadcasts/new/$channel',
-    getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
-  } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/broadcasts/new_/$channel.lazy.tsx').then(
-      (d) => d.Route,
-    ),
-  )
 const WorkspacesWorkspaceIdCapturedMessagesMessageIdIndexRoute =
   WorkspacesWorkspaceIdCapturedMessagesMessageIdIndexRouteImport.update({
     id: '/captured-messages/$messageId/',
@@ -1034,7 +1012,6 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId/analytics/opens-by-hour': typeof WorkspacesWorkspaceIdAnalyticsOpensByHourRoute
   '/workspaces/$workspaceId/analytics/recent-activity': typeof WorkspacesWorkspaceIdAnalyticsRecentActivityRoute
   '/workspaces/$workspaceId/analytics/subscribed-people': typeof WorkspacesWorkspaceIdAnalyticsSubscribedPeopleRoute
-  '/workspaces/$workspaceId/broadcasts/new': typeof WorkspacesWorkspaceIdBroadcastsNewRoute
   '/workspaces/$workspaceId/contacts/import': typeof WorkspacesWorkspaceIdContactsImportRoute
   '/workspaces/$workspaceId/rules/new': typeof WorkspacesWorkspaceIdRulesNewRoute
   '/workspaces/$workspaceId/segments/new': typeof WorkspacesWorkspaceIdSegmentsNewRoute
@@ -1065,7 +1042,6 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId/automations/$automationId/skipped-entries': typeof WorkspacesWorkspaceIdAutomationsAutomationIdSkippedEntriesRoute
   '/workspaces/$workspaceId/broadcasts/$broadcastId/edit': typeof WorkspacesWorkspaceIdBroadcastsBroadcastIdEditRoute
   '/workspaces/$workspaceId/broadcasts/$broadcastId/report': typeof WorkspacesWorkspaceIdBroadcastsBroadcastIdReportRoute
-  '/workspaces/$workspaceId/broadcasts/new/$channel': typeof WorkspacesWorkspaceIdBroadcastsNewChannelRoute
   '/workspaces/$workspaceId/contacts/$contactId/channels': typeof WorkspacesWorkspaceIdContactsContactIdChannelsRoute
   '/workspaces/$workspaceId/contacts/$contactId/edit': typeof WorkspacesWorkspaceIdContactsContactIdEditRoute
   '/workspaces/$workspaceId/contacts/$contactId/events': typeof WorkspacesWorkspaceIdContactsContactIdEventsRoute
@@ -1127,7 +1103,6 @@ export interface FileRoutesByTo {
   '/workspaces/$workspaceId/analytics/opens-by-hour': typeof WorkspacesWorkspaceIdAnalyticsOpensByHourRoute
   '/workspaces/$workspaceId/analytics/recent-activity': typeof WorkspacesWorkspaceIdAnalyticsRecentActivityRoute
   '/workspaces/$workspaceId/analytics/subscribed-people': typeof WorkspacesWorkspaceIdAnalyticsSubscribedPeopleRoute
-  '/workspaces/$workspaceId/broadcasts/new': typeof WorkspacesWorkspaceIdBroadcastsNewRoute
   '/workspaces/$workspaceId/contacts/import': typeof WorkspacesWorkspaceIdContactsImportRoute
   '/workspaces/$workspaceId/rules/new': typeof WorkspacesWorkspaceIdRulesNewRoute
   '/workspaces/$workspaceId/segments/new': typeof WorkspacesWorkspaceIdSegmentsNewRoute
@@ -1158,7 +1133,6 @@ export interface FileRoutesByTo {
   '/workspaces/$workspaceId/automations/$automationId/skipped-entries': typeof WorkspacesWorkspaceIdAutomationsAutomationIdSkippedEntriesRoute
   '/workspaces/$workspaceId/broadcasts/$broadcastId/edit': typeof WorkspacesWorkspaceIdBroadcastsBroadcastIdEditRoute
   '/workspaces/$workspaceId/broadcasts/$broadcastId/report': typeof WorkspacesWorkspaceIdBroadcastsBroadcastIdReportRoute
-  '/workspaces/$workspaceId/broadcasts/new/$channel': typeof WorkspacesWorkspaceIdBroadcastsNewChannelRoute
   '/workspaces/$workspaceId/contacts/$contactId/channels': typeof WorkspacesWorkspaceIdContactsContactIdChannelsRoute
   '/workspaces/$workspaceId/contacts/$contactId/edit': typeof WorkspacesWorkspaceIdContactsContactIdEditRoute
   '/workspaces/$workspaceId/contacts/$contactId/events': typeof WorkspacesWorkspaceIdContactsContactIdEventsRoute
@@ -1229,7 +1203,6 @@ export interface FileRoutesById {
   '/workspaces/$workspaceId/analytics/opens-by-hour': typeof WorkspacesWorkspaceIdAnalyticsOpensByHourRoute
   '/workspaces/$workspaceId/analytics/recent-activity': typeof WorkspacesWorkspaceIdAnalyticsRecentActivityRoute
   '/workspaces/$workspaceId/analytics/subscribed-people': typeof WorkspacesWorkspaceIdAnalyticsSubscribedPeopleRoute
-  '/workspaces/$workspaceId/broadcasts/new': typeof WorkspacesWorkspaceIdBroadcastsNewRoute
   '/workspaces/$workspaceId/contacts/import': typeof WorkspacesWorkspaceIdContactsImportRoute
   '/workspaces/$workspaceId/rules/new': typeof WorkspacesWorkspaceIdRulesNewRoute
   '/workspaces/$workspaceId/segments/new': typeof WorkspacesWorkspaceIdSegmentsNewRoute
@@ -1260,7 +1233,6 @@ export interface FileRoutesById {
   '/workspaces/$workspaceId/automations/$automationId/skipped-entries': typeof WorkspacesWorkspaceIdAutomationsAutomationIdSkippedEntriesRoute
   '/workspaces/$workspaceId/broadcasts/$broadcastId/edit': typeof WorkspacesWorkspaceIdBroadcastsBroadcastIdEditRoute
   '/workspaces/$workspaceId/broadcasts/$broadcastId/report': typeof WorkspacesWorkspaceIdBroadcastsBroadcastIdReportRoute
-  '/workspaces/$workspaceId/broadcasts/new_/$channel': typeof WorkspacesWorkspaceIdBroadcastsNewChannelRoute
   '/workspaces/$workspaceId/contacts/$contactId/channels': typeof WorkspacesWorkspaceIdContactsContactIdChannelsRoute
   '/workspaces/$workspaceId/contacts/$contactId/edit': typeof WorkspacesWorkspaceIdContactsContactIdEditRoute
   '/workspaces/$workspaceId/contacts/$contactId/events': typeof WorkspacesWorkspaceIdContactsContactIdEventsRoute
@@ -1330,7 +1302,6 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/analytics/opens-by-hour'
     | '/workspaces/$workspaceId/analytics/recent-activity'
     | '/workspaces/$workspaceId/analytics/subscribed-people'
-    | '/workspaces/$workspaceId/broadcasts/new'
     | '/workspaces/$workspaceId/contacts/import'
     | '/workspaces/$workspaceId/rules/new'
     | '/workspaces/$workspaceId/segments/new'
@@ -1361,7 +1332,6 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/automations/$automationId/skipped-entries'
     | '/workspaces/$workspaceId/broadcasts/$broadcastId/edit'
     | '/workspaces/$workspaceId/broadcasts/$broadcastId/report'
-    | '/workspaces/$workspaceId/broadcasts/new/$channel'
     | '/workspaces/$workspaceId/contacts/$contactId/channels'
     | '/workspaces/$workspaceId/contacts/$contactId/edit'
     | '/workspaces/$workspaceId/contacts/$contactId/events'
@@ -1423,7 +1393,6 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/analytics/opens-by-hour'
     | '/workspaces/$workspaceId/analytics/recent-activity'
     | '/workspaces/$workspaceId/analytics/subscribed-people'
-    | '/workspaces/$workspaceId/broadcasts/new'
     | '/workspaces/$workspaceId/contacts/import'
     | '/workspaces/$workspaceId/rules/new'
     | '/workspaces/$workspaceId/segments/new'
@@ -1454,7 +1423,6 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/automations/$automationId/skipped-entries'
     | '/workspaces/$workspaceId/broadcasts/$broadcastId/edit'
     | '/workspaces/$workspaceId/broadcasts/$broadcastId/report'
-    | '/workspaces/$workspaceId/broadcasts/new/$channel'
     | '/workspaces/$workspaceId/contacts/$contactId/channels'
     | '/workspaces/$workspaceId/contacts/$contactId/edit'
     | '/workspaces/$workspaceId/contacts/$contactId/events'
@@ -1524,7 +1492,6 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/analytics/opens-by-hour'
     | '/workspaces/$workspaceId/analytics/recent-activity'
     | '/workspaces/$workspaceId/analytics/subscribed-people'
-    | '/workspaces/$workspaceId/broadcasts/new'
     | '/workspaces/$workspaceId/contacts/import'
     | '/workspaces/$workspaceId/rules/new'
     | '/workspaces/$workspaceId/segments/new'
@@ -1555,7 +1522,6 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/automations/$automationId/skipped-entries'
     | '/workspaces/$workspaceId/broadcasts/$broadcastId/edit'
     | '/workspaces/$workspaceId/broadcasts/$broadcastId/report'
-    | '/workspaces/$workspaceId/broadcasts/new_/$channel'
     | '/workspaces/$workspaceId/contacts/$contactId/channels'
     | '/workspaces/$workspaceId/contacts/$contactId/edit'
     | '/workspaces/$workspaceId/contacts/$contactId/events'
@@ -1964,13 +1930,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspacesWorkspaceIdBroadcastsIndexRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
     }
-    '/workspaces/$workspaceId/broadcasts/new': {
-      id: '/workspaces/$workspaceId/broadcasts/new'
-      path: '/broadcasts/new'
-      fullPath: '/workspaces/$workspaceId/broadcasts/new'
-      preLoaderRoute: typeof WorkspacesWorkspaceIdBroadcastsNewRouteImport
-      parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
-    }
     '/workspaces/$workspaceId/captured-messages/': {
       id: '/workspaces/$workspaceId/captured-messages/'
       path: '/captured-messages'
@@ -2172,13 +2131,6 @@ declare module '@tanstack/react-router' {
       path: '/broadcasts/$broadcastId/report'
       fullPath: '/workspaces/$workspaceId/broadcasts/$broadcastId/report'
       preLoaderRoute: typeof WorkspacesWorkspaceIdBroadcastsBroadcastIdReportRouteImport
-      parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
-    }
-    '/workspaces/$workspaceId/broadcasts/new_/$channel': {
-      id: '/workspaces/$workspaceId/broadcasts/new_/$channel'
-      path: '/broadcasts/new/$channel'
-      fullPath: '/workspaces/$workspaceId/broadcasts/new/$channel'
-      preLoaderRoute: typeof WorkspacesWorkspaceIdBroadcastsNewChannelRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
     }
     '/workspaces/$workspaceId/captured-messages/$messageId/': {
@@ -2494,7 +2446,6 @@ interface WorkspacesWorkspaceIdRouteRouteChildren {
   WorkspacesWorkspaceIdLiveEventsRoute: typeof WorkspacesWorkspaceIdLiveEventsRoute
   WorkspacesWorkspaceIdIndexRoute: typeof WorkspacesWorkspaceIdIndexRoute
   WorkspacesWorkspaceIdContactsContactIdRouteRoute: typeof WorkspacesWorkspaceIdContactsContactIdRouteRouteWithChildren
-  WorkspacesWorkspaceIdBroadcastsNewRoute: typeof WorkspacesWorkspaceIdBroadcastsNewRoute
   WorkspacesWorkspaceIdContactsImportRoute: typeof WorkspacesWorkspaceIdContactsImportRoute
   WorkspacesWorkspaceIdRulesNewRoute: typeof WorkspacesWorkspaceIdRulesNewRoute
   WorkspacesWorkspaceIdSegmentsNewRoute: typeof WorkspacesWorkspaceIdSegmentsNewRoute
@@ -2514,7 +2465,6 @@ interface WorkspacesWorkspaceIdRouteRouteChildren {
   WorkspacesWorkspaceIdAutomationsAutomationIdSkippedEntriesRoute: typeof WorkspacesWorkspaceIdAutomationsAutomationIdSkippedEntriesRoute
   WorkspacesWorkspaceIdBroadcastsBroadcastIdEditRoute: typeof WorkspacesWorkspaceIdBroadcastsBroadcastIdEditRoute
   WorkspacesWorkspaceIdBroadcastsBroadcastIdReportRoute: typeof WorkspacesWorkspaceIdBroadcastsBroadcastIdReportRoute
-  WorkspacesWorkspaceIdBroadcastsNewChannelRoute: typeof WorkspacesWorkspaceIdBroadcastsNewChannelRoute
   WorkspacesWorkspaceIdContactsImportsImportIdRoute: typeof WorkspacesWorkspaceIdContactsImportsImportIdRoute
   WorkspacesWorkspaceIdRulesRuleIdEditRoute: typeof WorkspacesWorkspaceIdRulesRuleIdEditRoute
   WorkspacesWorkspaceIdSegmentsSegmentIdEditRoute: typeof WorkspacesWorkspaceIdSegmentsSegmentIdEditRoute
@@ -2537,8 +2487,6 @@ const WorkspacesWorkspaceIdRouteRouteChildren: WorkspacesWorkspaceIdRouteRouteCh
     WorkspacesWorkspaceIdIndexRoute: WorkspacesWorkspaceIdIndexRoute,
     WorkspacesWorkspaceIdContactsContactIdRouteRoute:
       WorkspacesWorkspaceIdContactsContactIdRouteRouteWithChildren,
-    WorkspacesWorkspaceIdBroadcastsNewRoute:
-      WorkspacesWorkspaceIdBroadcastsNewRoute,
     WorkspacesWorkspaceIdContactsImportRoute:
       WorkspacesWorkspaceIdContactsImportRoute,
     WorkspacesWorkspaceIdRulesNewRoute: WorkspacesWorkspaceIdRulesNewRoute,
@@ -2574,8 +2522,6 @@ const WorkspacesWorkspaceIdRouteRouteChildren: WorkspacesWorkspaceIdRouteRouteCh
       WorkspacesWorkspaceIdBroadcastsBroadcastIdEditRoute,
     WorkspacesWorkspaceIdBroadcastsBroadcastIdReportRoute:
       WorkspacesWorkspaceIdBroadcastsBroadcastIdReportRoute,
-    WorkspacesWorkspaceIdBroadcastsNewChannelRoute:
-      WorkspacesWorkspaceIdBroadcastsNewChannelRoute,
     WorkspacesWorkspaceIdContactsImportsImportIdRoute:
       WorkspacesWorkspaceIdContactsImportsImportIdRoute,
     WorkspacesWorkspaceIdRulesRuleIdEditRoute:

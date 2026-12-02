@@ -45,6 +45,7 @@ export default interface Resources {
       "clear": "Clear",
       "close": "Close",
       "continue": "Continue",
+      "create": "Create",
       "delete": "Delete",
       "edit": "Edit",
       "more": "More actions",
@@ -754,6 +755,7 @@ export default interface Resources {
         "telegram": "Telegram"
       },
       "channelsLoadError": "Could not load the channels",
+      "channelsNeedProvider": "{{channels}} need a provider first.",
       "createDescription": "A broadcast is written for one channel. You can't change its channel after the broadcast is created.",
       "createTitle": "New broadcast",
       "createTitles": {
@@ -778,6 +780,7 @@ export default interface Resources {
       },
       "integrationDefault": "Workspace default",
       "integrationLabel": "Send through",
+      "nameDescription": "For you and your team: recipients never see it.",
       "nameLabel": "Name",
       "noArchived": "No archived broadcasts",
       "noMatches": "No broadcasts match",

@@ -17,7 +17,6 @@ import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
 import { Route as broadcastReportRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.tsx'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
-import { Route as broadcastsCreateRoute } from '../../routes/workspaces/$workspaceId/broadcasts/new.tsx'
 
 const LIMIT = 5
 
@@ -188,8 +187,9 @@ export function SendsBlock({ workspaceId }: { workspaceId: string }) {
       <Stack gap="md">
         <PageHeader order={4} title={t(($) => $.overview.sends.title)}>
           <Button.Group>
-            {/* An automation is created in a modal of its list, which a page of another feature
-                cannot open (easement.yml, web-pages): its Add leads to the list. */}
+            {/* An automation and a broadcast are each created in a modal of its list, which a page
+                of another feature cannot open (easement.yml, web-pages): each Add leads to the
+                list. */}
             <AddButtonLink
               label={t(($) => $.automations.addAutomation)}
               to={automationsRoute.to}
@@ -197,7 +197,7 @@ export function SendsBlock({ workspaceId }: { workspaceId: string }) {
             />
             <AddButtonLink
               label={t(($) => $.broadcasts.addBroadcast)}
-              to={broadcastsCreateRoute.to}
+              to={broadcastsRoute.to}
               params={{ workspaceId }}
             />
           </Button.Group>

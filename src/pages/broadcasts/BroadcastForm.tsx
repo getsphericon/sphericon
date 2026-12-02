@@ -82,7 +82,7 @@ const ALL_CONTACTS = 'all'
 
 // Who a Broadcast goes to, always named (ADR 0149): a Segment, or "All contacts" chosen as such. It
 // has no default: a blank value is no choice yet, and Save refuses it under the field.
-function AudienceSelect({
+export function AudienceSelect({
   form,
   segments,
 }: {
