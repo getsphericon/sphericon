@@ -26,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/sidelistener"
 	"github.com/getsphericon/sphericon/internal/infra/telemetry"
@@ -56,6 +57,10 @@ type App struct {
 	jobsStarted    bool // river's Start was attempted: its Stopped channel closes on success and on failure
 	done           chan error
 	shutdownReport *do.ShutdownReport
+
+	// deferred closes when startOnceMigrated ends; nil unless Start began on a database that had
+	// not run its migrations.
+	deferred chan struct{}
 }
 
 // Option customises how New builds the App.
@@ -212,8 +217,14 @@ func (a *App) Start(ctx context.Context) error {
 }
 
 func (a *App) start(ctx context.Context) error {
-	if err := a.prepareInstance(ctx); err != nil {
+	behind, err := a.migrationsPending(ctx)
+	if err != nil {
 		return err
+	}
+	if !behind {
+		if err := a.prepareInstance(ctx); err != nil {
+			return err
+		}
 	}
 	// Every listener is bound before anything is served: a bind failure (port in use) fails the
 	// boot, so the Instance never runs unmonitored, without the internal listener a self-hoster
@@ -231,14 +242,76 @@ func (a *App) start(ctx context.Context) error {
 		}()
 	}
 
-	// Marked before the attempt: a Start that fails partway still closes river's Stopped
-	// channel, and Close waits for it so no worker outlives the unwind.
+	if behind {
+		a.deferred = make(chan struct{})
+		go a.startOnceMigrated(ctx)
+	} else if err := a.startJobs(ctx); err != nil {
+		return err
+	}
+
+	go func() { a.done <- a.Server.Serve() }()
+	return nil
+}
+
+// migrationsPending is whether a development build started on a database that has not run its
+// migrations (ADR 0033): it serves the 503 and the error page's button, and nothing that needs the
+// schema this binary expects runs until the migrations do. Any other start passed the guard
+// (db.PrepareStart), which refuses such a database.
+func (a *App) migrationsPending(ctx context.Context) (bool, error) {
+	if !a.Config.MigratesFromThePage() {
+		return false, nil
+	}
+	watch, err := do.Invoke[*db.SchemaWatch](a.injector)
+	if err != nil {
+		return false, err
+	}
+	pending, err := watch.Pending(ctx)
+	return pending > 0, err
+}
+
+// migrationsPoll is how often a development build waiting for its migrations asks again: the
+// error page's button and `mise run db:migrate` both run them, and only the first tells the
+// process, so it asks the database.
+const migrationsPoll = time.Second
+
+// startOnceMigrated does what start defers while the migrations are pending: once the database
+// has run them, it prepares the Instance and starts the job queue. It ends with ctx, which Close
+// cancels, and closes a.deferred as it ends, so Close reads jobsStarted after it.
+func (a *App) startOnceMigrated(ctx context.Context) {
+	defer close(a.deferred)
+	slog.WarnContext(ctx, "the job queue starts once the database has run its migrations")
+	ticker := time.NewTicker(migrationsPoll)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+		}
+		behind, err := a.migrationsPending(ctx)
+		if err != nil || behind {
+			continue
+		}
+		err = a.prepareInstance(ctx)
+		if err == nil {
+			err = a.startJobs(ctx)
+		}
+		// A failure Close brought (the context cancelled) is the end it asked for, not a failure.
+		if err != nil && ctx.Err() == nil {
+			slog.ErrorContext(ctx, "the start after the migrations failed: restart the server", "err", err)
+		}
+		return
+	}
+}
+
+// startJobs starts the job queue. It is marked started before the attempt: a Start that fails
+// partway still closes river's Stopped channel, and Close waits for it so no worker outlives the
+// unwind.
+func (a *App) startJobs(ctx context.Context) error {
 	a.jobsStarted = true
 	if err := a.jobs.Start(ctx); err != nil {
 		return fmt.Errorf("start job queue: %w", err)
 	}
-
-	go func() { a.done <- a.Server.Serve() }()
 	return nil
 }
 
@@ -287,7 +360,17 @@ func (a *App) close(ctx context.Context) error {
 		a.cancel()
 	}
 	var errs []error
-	if a.jobsStarted {
+	// jobsStarted is read only once the deferred start has ended, which writes it.
+	settled := true
+	if a.deferred != nil {
+		select {
+		case <-a.deferred:
+		case <-ctx.Done():
+			settled = false
+			errs = append(errs, fmt.Errorf("the start after the migrations did not end: %w", ctx.Err()))
+		}
+	}
+	if settled && a.jobsStarted {
 		select {
 		case <-a.jobs.Stopped():
 		case <-ctx.Done():
