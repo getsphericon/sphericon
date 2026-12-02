@@ -116,13 +116,13 @@ func telegramContentOf(content Content) (TelegramContent, error) {
 	return c, nil
 }
 
-// render renders the text for one recipient. A text that does not render, renders to nothing or is
-// over the limit once rendered (1024 with an image, 4096 without) is the message's own failure, the
-// same on every attempt.
 // tracks is the request's Track: a Telegram message's links are always Short tracked links when
 // its recipients consent.
 func (telegramChannel) tracks(req Request) bool { return req.Track }
 
+// render renders the text for one recipient. A text that does not render, renders to nothing or is
+// over the limit once rendered (1024 with an image, 4096 without) is the message's own failure, the
+// same on every attempt.
 func (c telegramChannel) render(ctx context.Context, s *ent.Scoped, req Request, messageID int64, dest string, ws *ent.Workspace, tracked bool) (any, error) {
 	content, err := telegramContentOf(req.Content)
 	if err != nil {
@@ -134,7 +134,7 @@ func (c telegramChannel) render(ctx context.Context, s *ent.Scoped, req Request,
 		return nil, err
 	}
 	maps.Copy(vars, start)
-	if err := c.m.bindUnsubscribeURL(ctx, s, req, messageID, dest, ws, channels.Telegram, content.Text, vars); err != nil {
+	if err := c.m.bindUnsubscribeURL(ctx, s, req, messageID, dest, ws, content.Text, vars); err != nil {
 		return nil, err
 	}
 	text, err := telegramrender.Render(content.Text, vars)
@@ -177,7 +177,7 @@ const unsubscribeURLTag = "unsubscribe_url"
 // Destination (a Telegram user id, a phone number) out on the message's Channel only (ADR 0078): of
 // the message's source on Telegram, of everything on SMS, where every opt-out is Channel-wide (ADR
 // 0077). A send with no source has nothing to unsubscribe from, so the tag renders empty there.
-func (m *Module) bindUnsubscribeURL(ctx context.Context, s *ent.Scoped, req Request, messageID int64, dest string, ws *ent.Workspace, onChannel channels.Channel, text string, vars map[string]any) error {
+func (m *Module) bindUnsubscribeURL(ctx context.Context, s *ent.Scoped, req Request, messageID int64, dest string, ws *ent.Workspace, text string, vars map[string]any) error {
 	if !strings.Contains(text, unsubscribeURLTag) {
 		return nil
 	}
@@ -189,7 +189,7 @@ func (m *Module) bindUnsubscribeURL(ctx context.Context, s *ent.Scoped, req Requ
 	if err != nil {
 		return err
 	}
-	source := req.source()
+	source, onChannel := req.source(), req.Channel()
 	switch onChannel {
 	case channels.SMS:
 		source = eligibility.SourceEverything
@@ -308,18 +308,14 @@ func (telegramAdapter) publishSent(ctx context.Context, pub events.Publisher, f 
 		WorkspaceID:       f.workspaceID,
 		ContactID:         f.contactID,
 		Destination:       f.dest,
+		Email:             f.req.contactEmail(),
+		IntegrationID:     f.integrationID,
 		BroadcastID:       f.req.broadcastID(),
 		AutomationID:      f.req.automationID(),
 		OutboundMessageID: f.messageID,
 		Surface:           string(f.req.Kind()),
 		SendingSource:     f.req.source(),
 		DedupID:           fmt.Sprintf("%s:%d", systemevent.TelegramSent, f.messageID),
-	}
-	if f.req.Contact != nil && f.req.Contact.Email != nil {
-		e.Email = *f.req.Contact.Email
-	}
-	if f.integrationID != 0 {
-		e.IntegrationID = f.integrationID
 	}
 	return pub.Publish(ctx, e)
 }

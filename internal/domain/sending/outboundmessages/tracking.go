@@ -5,8 +5,6 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/samber/lo"
-
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
@@ -31,7 +29,7 @@ func (m *Module) decideTracking(ctx context.Context, s *ent.Scoped, req Request,
 		// reaches it and its clicks are checked against each.
 		update := s.OutboundMessage().Update().Where(ownsClaim(msg)...).SetDestination(targets[0].dest)
 		if len(targets) > 1 {
-			update.SetDestinations(lo.Map(targets, func(t target, _ int) string { return t.dest }))
+			update.SetDestinations(destinationsOf(targets))
 		}
 		n, err := update.Save(ctx)
 		if err != nil {

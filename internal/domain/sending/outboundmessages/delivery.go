@@ -30,18 +30,10 @@ func (m *Module) FindEmailMessage(ctx context.Context, s *ent.Scoped, ref EmailC
 	if ref.MessageID == "" {
 		return nil, nil
 	}
-	msg, err := s.OutboundMessage().Query().
+	return newestMessage(ctx, s.OutboundMessage().Query().
 		Where(outboundmessage.ProviderMessageID(ref.MessageID), outboundmessage.ChannelEQ(channels.Email),
-			outboundmessage.IntegrationID(ref.IntegrationID), outboundmessage.DestinationEQ(ref.Address)).
-		Order(outboundmessage.ByID(sql.OrderDesc())).
-		First(ctx)
-	if ent.IsNotFound(err) {
-		return nil, nil
-	}
-	if err != nil {
-		return nil, fmt.Errorf("find message by provider id: %w", err)
-	}
-	return msg, nil
+			outboundmessage.IntegrationID(ref.IntegrationID), outboundmessage.DestinationEQ(ref.Address)),
+		"find message by provider id")
 }
 
 // FindTelegramMessage is the Outbound message a Telegram button press was made on, nil when none
@@ -54,22 +46,14 @@ func (m *Module) FindTelegramMessage(ctx context.Context, s *ent.Scoped, in Find
 	if in.ProviderMessageID == "" {
 		return nil, nil
 	}
-	msg, err := s.OutboundMessage().Query().
+	return newestMessage(ctx, s.OutboundMessage().Query().
 		Where(
 			outboundmessage.ChannelEQ(channels.Telegram),
 			outboundmessage.IntegrationID(in.IntegrationID),
 			outboundmessage.Destination(in.Destination),
 			outboundmessage.ProviderMessageID(in.ProviderMessageID),
-		).
-		Order(outboundmessage.ByID(sql.OrderDesc())).
-		First(ctx)
-	if ent.IsNotFound(err) {
-		return nil, nil
-	}
-	if err != nil {
-		return nil, fmt.Errorf("find telegram message: %w", err)
-	}
-	return msg, nil
+		),
+		"find telegram message")
 }
 
 // FindTelegramMessageInput names a Telegram message a button press was made on: the Integration
@@ -87,20 +71,25 @@ func (m *Module) FindSMSMessage(ctx context.Context, s *ent.Scoped, integrationI
 	if providerMessageID == "" {
 		return nil, nil
 	}
-	msg, err := s.OutboundMessage().Query().
+	return newestMessage(ctx, s.OutboundMessage().Query().
 		Where(
 			outboundmessage.ChannelEQ(channels.SMS),
 			outboundmessage.IntegrationID(integrationID),
 			outboundmessage.ProviderMessageID(providerMessageID),
 		).
-		Order(outboundmessage.ByID(sql.OrderDesc())).
-		ForUpdate().
-		First(ctx)
+		ForUpdate(),
+		"find sms message")
+}
+
+// newestMessage is the newest Outbound message q matches, nil for none: a provider that reuses
+// its ids resolves to the latest message that carries one.
+func newestMessage(ctx context.Context, q *ent.OutboundMessageQuery, what string) (*ent.OutboundMessage, error) {
+	msg, err := q.Order(outboundmessage.ByID(sql.OrderDesc())).First(ctx)
 	if ent.IsNotFound(err) {
 		return nil, nil
 	}
 	if err != nil {
-		return nil, fmt.Errorf("find sms message: %w", err)
+		return nil, fmt.Errorf("%s: %w", what, err)
 	}
 	return msg, nil
 }

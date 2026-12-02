@@ -2,6 +2,7 @@ package mailboxproviders
 
 import (
 	"entgo.io/ent/dialect/sql"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
@@ -19,7 +20,7 @@ import (
 // complaints (ReportsComplaints): the mail the Complaint rate counts, on both sides.
 func Reporting() predicate.Event {
 	return atRecord(func(t *sql.SelectTable) *sql.Predicate {
-		return sql.In(t.C(recipientdomain.FieldProvider), toAny(reporting())...)
+		return sql.In(t.C(recipientdomain.FieldProvider), lo.ToAnySlice(reporting())...)
 	})
 }
 
@@ -90,12 +91,4 @@ func isDomainOf(domain, address string) *sql.Predicate {
 func recipientDomain(column string) string {
 	// raw sql: split_part has no ent builder.
 	return "split_part(" + column + ", '@', 2)"
-}
-
-func toAny(providers []Provider) []any {
-	out := make([]any, len(providers))
-	for i, p := range providers {
-		out[i] = p
-	}
-	return out
 }

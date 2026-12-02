@@ -144,9 +144,16 @@ func (h *Holds) Standing(ctx context.Context, s *ent.Scoped) (Standing, error) {
 	if err != nil {
 		return Standing{}, err
 	}
+	return h.standingWith(ctx, s, ws)
+}
+
+// standingWith is Standing for a caller that already holds the scope's Workspace row ws: one query,
+// for its active Staff holds (none when they are not honoured).
+func (h *Holds) standingWith(ctx context.Context, s *ent.Scoped, ws *ent.Workspace) (Standing, error) {
 	honoured := h.honoured()
 	var staff []*ent.Hold
 	if honoured {
+		var err error
 		staff, err = s.Hold().Query().Where(ActiveAt(h.now())).Order(enthold.ByKey()).All(ctx)
 		if err != nil {
 			return Standing{}, err
@@ -155,9 +162,10 @@ func (h *Holds) Standing(ctx context.Context, s *ent.Scoped) (Standing, error) {
 	return standingOf(ws, staff, honoured), nil
 }
 
-// Reason is the reason a send is Held for the scope's Workspace, "" when it may send.
-func (h *Holds) Reason(ctx context.Context, s *ent.Scoped) (holdreason.Reason, error) {
-	st, err := h.Standing(ctx, s)
+// ReasonOf is the reason a send is Held for the scope's Workspace, whose row is ws, "" when it may
+// send.
+func (h *Holds) ReasonOf(ctx context.Context, s *ent.Scoped, ws *ent.Workspace) (holdreason.Reason, error) {
+	st, err := h.standingWith(ctx, s, ws)
 	if err != nil {
 		return "", fmt.Errorf("holds: freeze check: %w", err)
 	}

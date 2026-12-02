@@ -111,7 +111,7 @@ func (r Rule) Judge(number string, contactZone *string, at time.Time) (Judgement
 		}
 		locs = append(locs, loc)
 	}
-	if own, ok := contactLocation(contactZone); ok && !slices.Contains(names, own.String()) {
+	if own, ok := timezone.Contact(contactZone); ok && !slices.Contains(names, own.String()) {
 		locs = append(locs, own)
 	}
 	j := Judgement{Windowed: true, Zones: len(locs)}
@@ -129,14 +129,4 @@ func (r Rule) Judge(number string, contactZone *string, at time.Time) (Judgement
 		j.Opens = opens
 	}
 	return j, nil
-}
-
-// contactLocation is the zone a Contact's time zone names, when the zone database loads it: one it
-// does not (never set, or a name it no longer knows) counts for nothing.
-func contactLocation(name *string) (*time.Location, bool) {
-	if name == nil {
-		return nil, false
-	}
-	loc, err := timezone.Load(*name)
-	return loc, err == nil
 }

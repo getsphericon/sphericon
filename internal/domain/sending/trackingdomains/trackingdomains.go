@@ -338,9 +338,9 @@ func (m *Module) Set(ctx context.Context, s *ent.Scoped, raw string) (*ent.Track
 func (m *Module) Remove(ctx context.Context, s *ent.Scoped, id int64) error {
 	return m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := wl.Scope()
-		row, err := ts.TrackingDomain().Get(ctx, id)
+		row, err := m.Get(ctx, ts, id)
 		if err != nil {
-			return db.NotFoundAs(err, ErrNotFound)
+			return err
 		}
 		if row.Role != trackingdomain.RoleCurrent {
 			return ts.TrackingDomain().DeleteOneID(id).Exec(ctx)
@@ -399,9 +399,9 @@ func (m *Module) Verify(ctx context.Context, s *ent.Scoped, id int64) (*ent.Trac
 	if m.check == nil {
 		return nil, ErrOff
 	}
-	row, err := s.TrackingDomain().Get(ctx, id)
+	row, err := m.Get(ctx, s, id)
 	if err != nil {
-		return nil, db.NotFoundAs(err, ErrNotFound)
+		return nil, err
 	}
 	if err := m.checkRow(ctx, s, row); err != nil {
 		return nil, err

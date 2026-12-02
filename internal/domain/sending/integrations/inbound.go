@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/optional"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
@@ -171,7 +172,7 @@ func (m *Module) sealInbound(row *ent.Integration, in inboundChange) (inbound, e
 	}
 	p, ok := m.presets.Get(*name)
 	if !ok {
-		return inbound{}, refuse(fieldPreset, i18n.ErrorsPresetUnknown, map[string]any{"Name": *name})
+		return inbound{}, refuse(fieldname.Preset, i18n.ErrorsPresetUnknown, map[string]any{"Name": *name})
 	}
 
 	var prev map[string]any
@@ -328,9 +329,9 @@ func paramsRefusal(err error) error {
 	var refusals []error
 	params := preset.ParamErrors(err)
 	for _, name := range slices.Sorted(maps.Keys(params)) {
-		field, id := "params", i18n.ErrorsPresetParamsInvalid
+		field, id := fieldname.Params, i18n.ErrorsPresetParamsInvalid
 		if name != "" {
-			field, id = "params."+name, i18n.ErrorsPresetParamInvalid
+			field, id = validation.Nested(fieldname.Params, name), i18n.ErrorsPresetParamInvalid
 		}
 		for _, m := range params[name] {
 			refusals = append(refusals, refuse(field, id, map[string]any{detailKey: m}))

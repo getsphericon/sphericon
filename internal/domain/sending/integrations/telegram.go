@@ -16,8 +16,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
 // A Telegram Integration is a Workspace's own bot (spec #962, "Channel and Integration"). Saving it
@@ -216,7 +218,7 @@ type telegramEdit struct {
 func (m *Module) editTelegram(ctx context.Context, row *ent.Integration, in UpdateInput) (telegramEdit, error) {
 	params, _ := in.Params.Get()
 	if name := in.Preset.Over(row.Preset); (in.Preset.Changes() && (name == nil || *name != preset.BuiltinTelegram)) || len(params) > 0 {
-		return telegramEdit{}, refuse(fieldPreset, i18n.ErrorsIntegrationTelegramPresetFixed, nil)
+		return telegramEdit{}, refuse(fieldname.Preset, i18n.ErrorsIntegrationTelegramPresetFixed, nil)
 	}
 	stored, err := m.telegramConfigOf(row)
 	if err != nil {
@@ -226,7 +228,7 @@ func (m *Module) editTelegram(ctx context.Context, row *ent.Integration, in Upda
 	cfg, configGiven := in.Config.Get()
 	if configGiven {
 		if cfg.Telegram == nil {
-			return telegramEdit{}, refuse(fieldConfig, i18n.ErrorsIntegrationKindMismatch, nil)
+			return telegramEdit{}, refuse(fieldname.Config, i18n.ErrorsIntegrationKindMismatch, nil)
 		}
 		if token := tokenOf(cfg.Telegram); token != "" {
 			if !telegram.ValidToken(token) {
@@ -298,13 +300,13 @@ func telegramRefusal(err error, id i18n.ID) error {
 		return refuse(fieldToken, i18n.ErrorsIntegrationTelegramTokenRefused, nil)
 	}
 	if tg, ok := errors.AsType[*messaging.TelegramError](err); ok {
-		return refuse(fieldConfig, id, map[string]any{detailKey: tg.Description})
+		return refuse(fieldname.Config, id, map[string]any{detailKey: tg.Description})
 	}
-	return refuse(fieldConfig, i18n.ErrorsIntegrationTelegramUnreachable, map[string]any{detailKey: err.Error()})
+	return refuse(fieldname.Config, i18n.ErrorsIntegrationTelegramUnreachable, map[string]any{detailKey: err.Error()})
 }
 
 // fieldToken is the field a refusal of the bot token is on.
-const fieldToken = "config.token"
+var fieldToken = validation.Nested(fieldname.Config, fieldname.Token)
 
 func tokenFormatError() error {
 	return refuse(fieldToken, i18n.ErrorsIntegrationTelegramTokenFormat, nil)
@@ -317,21 +319,21 @@ func presetFits(provider providers.Provider, name *string, params map[string]any
 	switch provider {
 	case providers.Telegram:
 		if name != nil || len(params) > 0 {
-			return refuse(fieldPreset, i18n.ErrorsIntegrationTelegramPresetFixed, nil)
+			return refuse(fieldname.Preset, i18n.ErrorsIntegrationTelegramPresetFixed, nil)
 		}
 		return nil
 	case providers.Twilio:
 		if name != nil && *name != preset.BuiltinTwilio {
-			return refuse(fieldPreset, i18n.ErrorsIntegrationTwilioPresetFixed, nil)
+			return refuse(fieldname.Preset, i18n.ErrorsIntegrationTwilioPresetFixed, nil)
 		}
 		return nil
 	case providers.SMTP, providers.SES, providers.Inbox:
 	}
 	if name != nil && *name == preset.BuiltinTelegram {
-		return refuse(fieldPreset, i18n.ErrorsIntegrationPresetTelegramOnly, nil)
+		return refuse(fieldname.Preset, i18n.ErrorsIntegrationPresetTelegramOnly, nil)
 	}
 	if name != nil && *name == preset.BuiltinTwilio {
-		return refuse(fieldPreset, i18n.ErrorsIntegrationPresetTwilioOnly, nil)
+		return refuse(fieldname.Preset, i18n.ErrorsIntegrationPresetTwilioOnly, nil)
 	}
 	return nil
 }

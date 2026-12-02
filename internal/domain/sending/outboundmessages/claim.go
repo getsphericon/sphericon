@@ -384,7 +384,7 @@ func (m *Module) adopt(ctx context.Context, s *ent.Scoped, req Request, existing
 // refused. A claim written before the stop goes on, as any claim does. A live claim is left to
 // takeOver, which reports it in progress.
 func (m *Module) withdrawLeftBehind(ctx context.Context, s *ent.Scoped, stopped SourceStop, claim *ent.OutboundMessage) (bool, error) {
-	if stopped == nil || m.now().Sub(claim.ClaimedAt) < m.lease {
+	if stopped == nil || m.leaseLive(claim) {
 		return false, nil
 	}
 	at, err := stopped(ctx, s)
@@ -441,7 +441,7 @@ func withdrawnResult(withdrawn bool) *Result {
 // any retry that finds a live claim, gets ErrInProgress. The claim takes the wait of req, the
 // attempt that now holds it.
 func (m *Module) takeOver(ctx context.Context, s *ent.Scoped, req Request, existing *ent.OutboundMessage) (*ent.OutboundMessage, error) {
-	if m.now().Sub(existing.ClaimedAt) < m.lease {
+	if m.leaseLive(existing) {
 		return nil, ErrInProgress
 	}
 	u := s.OutboundMessage().Update().

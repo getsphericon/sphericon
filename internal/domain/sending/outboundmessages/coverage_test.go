@@ -653,12 +653,12 @@ func TestPreflightErrors(t *testing.T) {
 	ctx := t.Context()
 
 	_, err := newModule(env, time.Now).Preflight(ctx, env.DB.Scoped(987654), outboundmessages.EmailContent{}, nil)
-	require.ErrorContains(t, err, "freeze check")
+	require.ErrorContains(t, err, "load workspace")
 
 	canceled, cancel := context.WithCancel(ctx)
 	cancel()
 	_, err = newModule(env, time.Now).Preflight(canceled, env.DB.Scoped(fixtures.AcmeID), outboundmessages.EmailContent{}, nil)
-	assert.ErrorContains(t, err, "freeze check")
+	assert.ErrorContains(t, err, "load workspace")
 }
 
 func TestSendTestOutcomes(t *testing.T) {

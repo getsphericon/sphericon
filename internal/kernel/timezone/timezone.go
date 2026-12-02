@@ -55,3 +55,14 @@ func Load(name string) (*time.Location, error) {
 	loaded.Store(name, loc)
 	return loc, nil
 }
+
+// Contact is the zone a Contact's time zone names, when the zone database loads it: one it does
+// not (never set, or a name it no longer knows) counts for nothing, and the reader falls back to
+// its own zone.
+func Contact(name *string) (*time.Location, bool) {
+	if name == nil {
+		return nil, false
+	}
+	loc, err := Load(*name)
+	return loc, err == nil
+}
