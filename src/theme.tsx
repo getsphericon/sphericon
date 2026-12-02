@@ -10,7 +10,6 @@ import {
   EmptyState,
   InputClearButton,
   lighten,
-  Menu,
   Modal,
   Notification,
   TableScrollContainer,
@@ -97,9 +96,6 @@ export const theme = createTheme({
         eyeDropperButtonProps: { 'aria-label': i18n.t(($) => $.accessibility.eyeDropper) },
       },
     }),
-    // An open menu holds only its items, as the menu role requires: Mantine's focus placeholder (a
-    // focusable element of no role) is left out, and opening the menu focuses its first item.
-    Menu: Menu.extend({ defaultProps: { withInitialFocusPlaceholder: false } }),
     // A table wider than the page scrolls sideways; a keyboard reaches the scroll through its focus.
     TableScrollContainer: TableScrollContainer.extend({
       defaultProps: { scrollAreaProps: { viewportProps: { tabIndex: 0 } } },

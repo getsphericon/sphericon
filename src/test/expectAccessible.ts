@@ -17,6 +17,14 @@ const DISABLED_RULES = {
   region: 'content sits in the shell layout’s landmarks, outside a mounted page',
 }
 
+// The one rule narrowed rather than left out: a Mantine menu opens with its default focus
+// placeholder (a presentation div of tabindex -1), which aria-required-children takes for a child
+// of no role. The app keeps Mantine's default over a first item that shows as hovered the moment a
+// menu opens, so the rule skips Mantine's menu dropdowns and checks every other role.
+axe.configure({
+  rules: [{ id: 'aria-required-children', selector: '[role]:not([data-menu-dropdown])' }],
+})
+
 const RULES_LEFT_OUT = Object.fromEntries(
   Object.keys(DISABLED_RULES).map((id) => [id, { enabled: false }]),
 )
