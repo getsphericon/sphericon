@@ -178,7 +178,7 @@ func TestRatesReportsQueryErrors(t *testing.T) {
 	assert.Error(t, err)
 }
 
-// A failure while counting a later domain's events aborts the whole read.
+// A failure while counting any of the figures aborts the whole read.
 func TestRatesReportsCountErrors(t *testing.T) {
 	env := testhelper.Setup(t)
 	for _, n := range []int{1, 2, 3, 4, 5} {
