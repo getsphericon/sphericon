@@ -9,6 +9,10 @@ import { getFieldErrors } from '../utils/apiErrors.ts'
 // The messages a problem lists by field (its `errors` member).
 type FieldErrors = NonNullable<ReturnType<typeof getFieldErrors>>
 
+// A refusal names the form's own field unless the caller maps it. Module level: React Compiler
+// cannot compile a hook whose parameter default is an inline function.
+const samePath = (path: string) => path
+
 // The form useSchemaForm returns: @mantine/form's own, without the members typed by the
 // validation rules, which are the hook's business.
 export type SchemaForm<TValues extends object, TOutput> = Omit<
@@ -64,8 +68,9 @@ export function useSchemaForm<TValues extends object, TOutput>(
       }
       const { onChange } = inputProps
       return {
-        onChange: (...args: unknown[]) => {
-          onChange(...args)
+        // One parameter: a rest parameter here makes React Compiler's oxc port skip the hook.
+        onChange: (event: unknown) => {
+          onChange(event)
           renderedForm.validateField(field)
         },
       }
@@ -78,7 +83,7 @@ export function useSchemaForm<TValues extends object, TOutput>(
       handleValidationFailure?.(errors, values, event)
     })
 
-  const showFieldErrors = (error: unknown, fieldOf: (path: string) => string = (path) => path) => {
+  const showFieldErrors = (error: unknown, fieldOf: (path: string) => string = samePath) => {
     const fieldErrors = Object.fromEntries(
       Object.entries(getFieldErrors(error) ?? {}).map(([path, messages]) => [
         fieldOf(path),
