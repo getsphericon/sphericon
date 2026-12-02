@@ -5,10 +5,12 @@ package segments
 import (
 	"context"
 	"errors"
+	"iter"
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/ent/tag"
@@ -256,27 +258,72 @@ func (s *Module) ContactsPage(ctx context.Context, ws *ent.Scoped, in PageInput)
 // twice, and one whose id the cursor has not passed yet is read when it does. The page's Next is
 // the cursor of the page after it, 0 on the last. An unknown Segment is ErrNotFound.
 func (s *Module) Contacts(ctx context.Context, ws *ent.Scoped, in ContactsInput) (pagination.IDPage[*ent.Contact], error) {
+	pred, err := s.matching(ctx, ws, in.SegmentID)
+	if err != nil {
+		return pagination.IDPage[*ent.Contact]{}, err
+	}
+	return page(ctx, ws, pred, in.After, in.Limit, true)
+}
+
+// MembersInput names the Contacts Members reads: a stored Segment's, every Contact without one, a
+// page of PageSize at a time (the contract's default page size when below 1), with their Tags when
+// WithTags.
+type MembersInput struct {
+	SegmentID *int64
+	PageSize  int
+	WithTags  bool
+}
+
+// Members reads every page of the Contacts that Contacts reads, in ascending id: the Segment is
+// read and its Condition compiled once, before the first page, so every page is judged by one
+// Condition at one moment. An unknown Segment is ErrNotFound and a Condition that does not compile
+// ErrInvalidCondition, both before any page.
+func (s *Module) Members(ctx context.Context, ws *ent.Scoped, in MembersInput) (iter.Seq2[[]*ent.Contact, error], error) {
+	pred, err := s.matching(ctx, ws, in.SegmentID)
+	if err != nil {
+		return nil, err
+	}
+	return func(yield func([]*ent.Contact, error) bool) {
+		var after int64
+		for {
+			p, err := page(ctx, ws, pred, after, in.PageSize, in.WithTags)
+			if err != nil {
+				yield(nil, err)
+				return
+			}
+			if !yield(p.Items, nil) || p.Next == 0 {
+				return
+			}
+			after = p.Next
+		}
+	}, nil
+}
+
+// matching is the Condition of the stored Segment segmentID, compiled, every Contact for nil.
+func (s *Module) matching(ctx context.Context, ws *ent.Scoped, segmentID *int64) (predicate.Contact, error) {
 	cond := conditiontree.Segment{Group: conditiontree.Empty()}
-	if in.SegmentID != nil {
-		seg, err := ws.Segment().Get(ctx, *in.SegmentID)
+	if segmentID != nil {
+		seg, err := ws.Segment().Get(ctx, *segmentID)
 		if err != nil {
-			return pagination.IDPage[*ent.Contact]{}, db.NotFoundAs(err, ErrNotFound)
+			return nil, db.NotFoundAs(err, ErrNotFound)
 		}
 		cond = seg.Condition
 	}
 	pred, err := s.conditions.Compile(ctx, ws, cond)
-	if err != nil {
-		return pagination.IDPage[*ent.Contact]{}, refused(err)
-	}
-	limit := in.Limit
+	return pred, refused(err)
+}
+
+// page is the page of the Contacts pred matches after the id after, ascending, of at most limit
+// (the contract's default page size when below 1), with their Tags when withTags.
+func page(ctx context.Context, ws *ent.Scoped, pred predicate.Contact, after int64, limit int, withTags bool) (pagination.IDPage[*ent.Contact], error) {
 	if limit < 1 {
 		limit = pagination.DefaultPageSize
 	}
-	rows, err := ws.Contact().Query().Where(pred, contact.IDGT(in.After)).
-		WithTags(func(q *ent.TagQuery) { q.Order(ent.Asc(tag.FieldName)) }).
-		Order(ent.Asc(contact.FieldID)).
-		Limit(limit + 1).
-		All(ctx)
+	q := ws.Contact().Query().Where(pred, contact.IDGT(after)).Order(ent.Asc(contact.FieldID)).Limit(limit + 1)
+	if withTags {
+		q.WithTags(func(q *ent.TagQuery) { q.Order(ent.Asc(tag.FieldName)) })
+	}
+	rows, err := q.All(ctx)
 	if err != nil {
 		return pagination.IDPage[*ent.Contact]{}, err
 	}

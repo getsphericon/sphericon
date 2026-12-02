@@ -11,6 +11,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
@@ -103,20 +104,23 @@ func (m *Module) Collect(ctx context.Context, s *ent.Scoped, evts []CollectEvent
 			return err
 		}
 	}
+	// Already stored: a retry of an event that arrived, skipped before it touches the visitor. One
+	// racing this call is a repeat Publish drops when it finds the Event's row, so it is reacted to
+	// once.
+	seen, err := storedDedupIDs(ctx, s, evts)
+	if err != nil {
+		return err
+	}
+	// A batch is mostly one device's: each Visitor is resolved once, by the batch's time, and its
+	// resolution stands for the batch's later Events of it.
+	resolved := map[string]*identityResolution{}
 	for i, evt := range evts {
 		itemCtx := trackingintake.At(ctx, i)
 		visitorID := strings.TrimSpace(evt.VisitorID)
 		dedupID := ""
 		if evt.ClientEventID != "" {
 			dedupID = events.DedupKey(events.SourceCollect, s.WorkspaceID(), evt.ClientEventID)
-			// Already stored: a retry of an event that arrived, skipped before it touches the
-			// visitor. One racing this call is a repeat Publish drops when it finds the Event's
-			// row, so it is reacted to once.
-			seen, err := s.Event().Query().Where(event.SourceID(dedupID)).Exist(ctx)
-			if err != nil {
-				return err
-			}
-			if seen {
+			if seen[dedupID] {
 				trackingintake.Duplicate(itemCtx)
 				trackingintake.Committed(itemCtx)
 				continue
@@ -126,9 +130,13 @@ func (m *Module) Collect(ctx context.Context, s *ent.Scoped, evts []CollectEvent
 		// event commit together. The collected event is the customer's own — its
 		// action and properties are stored as-is.
 		if err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
-			res, err := resolveIdentity(ctx, ts, visitorID, now)
-			if err != nil {
-				return err
+			res, ok := resolved[visitorID]
+			if !ok {
+				var err error
+				if res, err = resolveIdentity(ctx, ts, visitorID, now); err != nil {
+					return err
+				}
+				resolved[visitorID] = res
 			}
 			var occurred time.Time
 			if evt.OccurredAt != nil {
@@ -173,7 +181,10 @@ func resolveIdentity(ctx context.Context, s *ent.Scoped, visitorID string, now t
 	if vis.ContactID == nil {
 		return &identityResolution{}, nil // anonymous
 	}
-	c, err := s.Contact().Get(ctx, *vis.ContactID)
+	c, err := s.Contact().Query().
+		Where(contact.ID(*vis.ContactID)).
+		Select(contact.FieldID, contact.FieldSubjectID, contact.FieldEmail, contact.FieldPhone).
+		Only(ctx)
 	if ent.IsNotFound(err) {
 		return &identityResolution{}, nil // contact gone; treat as anonymous
 	}
@@ -186,6 +197,21 @@ func resolveIdentity(ctx context.Context, s *ent.Scoped, visitorID string, now t
 		email:     lo.FromPtr(c.Email),
 		phone:     lo.FromPtr(c.Phone),
 	}, nil
+}
+
+// storedDedupIDs are the dedup ids of evts already stored as Events, in one read.
+func storedDedupIDs(ctx context.Context, s *ent.Scoped, evts []CollectEventInput) (map[string]bool, error) {
+	ids := lo.FilterMap(evts, func(evt CollectEventInput, _ int) (string, bool) {
+		return events.DedupKey(events.SourceCollect, s.WorkspaceID(), evt.ClientEventID), evt.ClientEventID != ""
+	})
+	if len(ids) == 0 {
+		return nil, nil
+	}
+	stored, err := s.Event().Query().Where(event.SourceIDIn(ids...)).Select(event.FieldSourceID).Strings(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return lo.SliceToMap(stored, func(id string) (string, bool) { return id, true }), nil
 }
 
 // checkVisitorID refuses a Visitor id outside the contract's bounds (bounds.VisitorID).

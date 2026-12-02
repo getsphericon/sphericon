@@ -77,7 +77,7 @@ func (m *Module) outcomes(ctx context.Context, s *ent.Scoped, in OutcomesInput) 
 	}
 	now := m.now()
 	read := &compiler{s: s, now: now, trigger: trigger, awaited: in.Awaited, http: in.HTTP, messages: in.Messages}
-	counted := &compiler{s: s, now: now, trigger: trigger, awaited: in.Awaited, http: in.HTTP, messages: in.Messages, counted: true}
+	counted := read.counting()
 	type judged struct{ held, asCounted predicate.Contact }
 	preds := make([]judged, len(conds))
 	for i, g := range conds {

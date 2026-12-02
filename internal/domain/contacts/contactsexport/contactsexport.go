@@ -1,7 +1,7 @@
 // Package contactsexport is the CSV export of a Segment's Contacts, or of all of them, with each
 // Channel's state (ADR 0138): a Member asks for it with the columns chosen and gets a one-time link
 // (downloadlinks); the browser follows it, and the file is written as it is read, a page of
-// Contacts at a time through the Segment cursor (segments.Contacts) and the Channel-state read
+// Contacts at a time through the Segment cursor (segments.Members) and the Channel-state read
 // (eligibility.ChannelStates), with no job and no file kept. Its headers are the CSV import's
 // mapping targets, so a Workspace's export imports into another one by itself.
 package contactsexport
@@ -184,7 +184,7 @@ func (m *Module) auditEntry(ctx context.Context, s *ent.Scoped, p payload) (*eve
 			return nil, refusal(getErr)
 		}
 		entry.TargetType, entry.TargetID, entry.TargetName = segment.Label, publicid.Encode(seg.ID), seg.Name
-		counts, err = m.segments.Count(ctx, s, seg.ID)
+		counts, err = m.segments.Preview(ctx, s, segments.PreviewInput{Condition: &seg.Condition})
 	} else {
 		counts, err = m.segments.Preview(ctx, s, segments.PreviewInput{})
 	}
@@ -229,28 +229,30 @@ func (m *Module) chunks(ctx context.Context, s *ent.Scoped, p payload) iter.Seq2
 		if !yield([][]string{layout.header()}, nil) {
 			return
 		}
-		var after int64
-		for {
-			page, err := m.segments.Contacts(ctx, s, segments.ContactsInput{SegmentID: p.SegmentID, After: after, Limit: pageSize})
+		pages, err := m.segments.Members(ctx, s, segments.MembersInput{SegmentID: p.SegmentID, PageSize: pageSize, WithTags: layout.tags})
+		if err != nil {
+			yield(nil, refusal(err))
+			return
+		}
+		for contacts, err := range pages {
 			if err != nil {
 				yield(nil, refusal(err))
 				return
 			}
 			var states map[int64]eligibility.ContactStates
 			if layout.needsStates() {
-				if states, err = m.eligibility.ChannelStates(ctx, s, page.Items); err != nil {
+				if states, err = m.eligibility.ChannelStates(ctx, s, contacts); err != nil {
 					yield(nil, fmt.Errorf("read channel states: %w", err))
 					return
 				}
 			}
-			rows := make([][]string, 0, len(page.Items))
-			for _, c := range page.Items {
+			rows := make([][]string, 0, len(contacts))
+			for _, c := range contacts {
 				rows = append(rows, layout.row(c, states[c.ID]))
 			}
-			if !yield(rows, nil) || page.Next == 0 {
+			if !yield(rows, nil) {
 				return
 			}
-			after = page.Next
 		}
 	})
 }

@@ -66,7 +66,10 @@ func (m *Module) Confirm(ctx context.Context, s *ent.Scoped, in ConfirmInput) (*
 	}
 	var standing *ent.Confirmation
 	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		standing, err = m.confirmIn(ctx, ts, in.Channel, destination, in.Evidence)
+		if err := m.confirmIn(ctx, ts, in.Channel, destination, in.Evidence); err != nil {
+			return err
+		}
+		standing, err = standingOf(ctx, ts, in.Channel, destination)
 		return err
 	})
 	if err != nil {
@@ -98,26 +101,29 @@ func (m *Module) ConfirmSMSIn(ctx context.Context, s *ent.Scoped, number string,
 	if err != nil {
 		return nil, err
 	}
-	return m.confirmIn(ctx, s, channels.SMS, number, ev)
+	if err := m.confirmIn(ctx, s, channels.SMS, number, ev); err != nil {
+		return nil, err
+	}
+	return standingOf(ctx, s, channels.SMS, number)
 }
 
 // confirmIn records an imported Confirmation of the stored destination on channel with its
 // evidence, given when occurred says, inside the bus transaction s is bound to. The Confirmation
 // names the Contact whose address or phone the destination is, when there is one.
-func (m *Module) confirmIn(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination string, ev Evidence) (*ent.Confirmation, error) {
+func (m *Module) confirmIn(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination string, ev Evidence) error {
 	ev, err := ev.checked()
 	if err != nil {
-		return nil, err
+		return err
 	}
 	holder, err := holderOf(ctx, s, channel, destination)
 	if err != nil {
-		return nil, err
+		return err
 	}
-	standing, _, err := m.recordIn(ctx, s, grant{
+	_, err = m.recordIn(ctx, s, grant{
 		channel: channel, destination: destination, provenance: confirmation.ProvenanceImported,
-		evidence: &ev, contactID: holder, at: consentstamps.At(m.occurred(ev)),
+		evidence: &ev, contactID: holder, held: true, at: consentstamps.At(m.occurred(ev)),
 	})
-	return standing, err
+	return err
 }
 
 // occurred is when the consent of ev was given (ADR 0154): the time its evidence states, or now
@@ -152,7 +158,7 @@ func (m *Module) ImportIn(ctx context.Context, s *ent.Scoped, in ImportInput) er
 	if err != nil {
 		return err
 	}
-	_, err = m.confirmIn(ctx, s, in.Channel, destination, in.Evidence)
+	err = m.confirmIn(ctx, s, in.Channel, destination, in.Evidence)
 	if !errors.Is(err, ErrSuperseded) {
 		return err
 	}
@@ -193,9 +199,9 @@ func (m *Module) StartSMSIn(ctx context.Context, s *ent.Scoped, number string, a
 	if err != nil {
 		return false, err
 	}
-	_, _, err = m.recordIn(ctx, s, grant{
+	_, err = m.recordIn(ctx, s, grant{
 		channel: channels.SMS, destination: number, provenance: confirmation.ProvenanceKeyword,
-		contactID: holder, at: at,
+		contactID: holder, held: true, at: at,
 	})
 	if errors.Is(err, ErrSuperseded) {
 		// The opt-out lifted, but a withdrawal later than the START keeps the number unconfirmed.

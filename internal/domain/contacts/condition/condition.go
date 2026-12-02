@@ -170,11 +170,12 @@ func (m *Module) leftOut(ctx context.Context, s *ent.Scoped, g conditiontree.Seg
 		return predicate.Contact(func(s *sql.Selector) { s.Where(sql.False()) }), nil
 	}
 	now := m.now()
-	unknown, err := (&compiler{s: s, now: now}).group(ctx, tree)
+	read := &compiler{s: s, now: now}
+	unknown, err := read.group(ctx, tree)
 	if err != nil {
 		return nil, err
 	}
-	asCounted, err := (&compiler{s: s, now: now, counted: true}).group(ctx, tree)
+	asCounted, err := read.counting().group(ctx, tree)
 	if err != nil {
 		return nil, err
 	}
@@ -195,12 +196,10 @@ func isNull(s *sql.Selector, p predicate.Contact) *sql.Predicate {
 // compiler holds what one compilation needs: the Workspace's Custom field keys are
 // loaded the first time a leaf names one.
 type compiler struct {
-	s    *ent.Scoped
-	now  time.Time
-	keys map[string]customfield.Type
-	// ws is the Workspace row, loaded by the first leaf that needs one of its settings: its time
-	// zone, or its Engagement tracking default.
-	ws *ent.Workspace
+	s   *ent.Scoped
+	now time.Time
+	// cat is what the compilers of one call read of the Workspace, shared by them (counting).
+	cat *catalog
 	// counted reads every engagement count as it stands, two-valued, as if every Destination
 	// were tracked: what LeftOut compares the Condition with.
 	counted bool
@@ -218,6 +217,29 @@ type compiler struct {
 	// messages is what a Branch's tests of the Enrollment's own messages read, by the send Step
 	// that sent each (ADR 0122); nil where none is read, as in a check, which reads them unknown.
 	messages map[automationstep.ID]SentMessage
+}
+
+// catalog is what compiling reads of the Workspace, each the first time a leaf needs it: the types
+// of its Custom fields by key, and its row (its time zone, its Engagement tracking default).
+type catalog struct {
+	keys map[string]customfield.Type
+	ws   *ent.Workspace
+}
+
+// catalog is c's catalog, made on first use.
+func (c *compiler) catalog() *catalog {
+	if c.cat == nil {
+		c.cat = &catalog{}
+	}
+	return c.cat
+}
+
+// counting is c reading every engagement count as it stands (compiler.counted), sharing what c
+// read of the Workspace.
+func (c *compiler) counting() *compiler {
+	cc := *c
+	cc.cat, cc.counted = c.catalog(), true
+	return &cc
 }
 
 func (c *compiler) group(ctx context.Context, g group) (predicate.Contact, error) {
@@ -368,14 +390,15 @@ func (c *compiler) location(ctx context.Context) (*time.Location, error) {
 
 // workspace is the Workspace row, loaded the first time a leaf needs one of its settings.
 func (c *compiler) workspace(ctx context.Context) (*ent.Workspace, error) {
-	if c.ws != nil {
-		return c.ws, nil
+	cat := c.catalog()
+	if cat.ws != nil {
+		return cat.ws, nil
 	}
 	ws, err := c.s.Workspace(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("%w: load workspace: %w", errStorage, err)
 	}
-	c.ws = ws
+	cat.ws = ws
 	return ws, nil
 }
 
@@ -706,17 +729,22 @@ func (invalidError) Is(target error) bool { return target == ErrInvalid }
 
 // customFieldType checks key against the Workspace's Custom field catalogue and returns its type.
 func (c *compiler) customFieldType(ctx context.Context, key string) (customfield.Type, error) {
-	if c.keys == nil {
-		fields, err := c.s.CustomField().Query().All(ctx)
+	cat := c.catalog()
+	if cat.keys == nil {
+		var fields []struct {
+			Key  string           `sql:"key"`
+			Type customfield.Type `sql:"type"`
+		}
+		err := c.s.CustomField().Query().Select(customfield.FieldKey, customfield.FieldType).Scan(ctx, &fields)
 		if err != nil {
 			return "", fmt.Errorf("%w: load custom fields: %w", errStorage, err)
 		}
-		c.keys = make(map[string]customfield.Type, len(fields))
+		cat.keys = make(map[string]customfield.Type, len(fields))
 		for _, f := range fields {
-			c.keys[f.Key] = f.Type
+			cat.keys[f.Key] = f.Type
 		}
 	}
-	t, ok := c.keys[key]
+	t, ok := cat.keys[key]
 	if !ok {
 		return "", fmt.Errorf("unknown custom field %q", key)
 	}

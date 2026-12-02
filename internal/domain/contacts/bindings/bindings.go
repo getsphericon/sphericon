@@ -172,24 +172,21 @@ func startToken(text string) (string, bool) {
 // conflict and the read share the key of.
 func (c *Chats) bind(ctx context.Context, s *ent.Scoped, integrationID int64, now time.Time, own Owner, r Redemption) error {
 	for range 2 {
-		existing, err := s.Binding().Query().
-			Where(binding.IntegrationID(integrationID), binding.Destination(r.Destination)).
-			Only(ctx)
-		switch {
-		case ent.IsNotFound(err):
-			created, err := createBinding(ctx, s, integrationID, now, own, r)
-			switch {
-			case err != nil:
-				return err
-			case created:
-				return c.announce(ctx, s, integrationID, systemevent.TelegramBound, own.ContactID, r.DedupKey+"/bound")
-			}
-			// Another redemption bound the chat since the read: read its Binding.
-			continue
-		case err != nil:
-			return fmt.Errorf("find binding: %w", err)
+		existing, err := bindingOf(ctx, s, integrationID, r.Destination)
+		if err != nil {
+			return err
 		}
-		return c.rebind(ctx, s, integrationID, now, own, r, existing)
+		if existing != nil {
+			return c.rebind(ctx, s, integrationID, now, own, r, existing)
+		}
+		created, err := createBinding(ctx, s, integrationID, now, own, r)
+		switch {
+		case err != nil:
+			return err
+		case created:
+			return c.announce(ctx, s, integrationID, systemevent.TelegramBound, own.ContactID, r.DedupKey+"/bound")
+		}
+		// Another redemption bound the chat since the read: read its Binding.
 	}
 	return fmt.Errorf("bind: the Binding of the chat on bot %d was neither written nor found", integrationID)
 }
@@ -271,14 +268,9 @@ type Removal struct {
 // DedupKey keys the event, so a retried removal records it once. Run it inside a transaction of
 // the bus that s is bound to.
 func (c *Chats) Remove(ctx context.Context, s *ent.Scoped, integrationID int64, r Removal) error {
-	b, err := s.Binding().Query().
-		Where(binding.IntegrationID(integrationID), binding.Destination(r.Destination)).
-		Only(ctx)
-	if ent.IsNotFound(err) {
-		return nil
-	}
-	if err != nil {
-		return fmt.Errorf("find binding: %w", err)
+	b, err := bindingOf(ctx, s, integrationID, r.Destination)
+	if err != nil || b == nil {
+		return err
 	}
 	if err := s.Binding().DeleteOneID(b.ID).Exec(ctx); err != nil {
 		return fmt.Errorf("delete binding: %w", err)
@@ -289,17 +281,41 @@ func (c *Chats) Remove(ctx context.Context, s *ent.Scoped, integrationID int64, 
 // announce records the System event of a Contact gaining or losing the chat; a Visitor with no
 // Contact has none to record it for.
 func (c *Chats) announce(ctx context.Context, s *ent.Scoped, integrationID int64, action string, contactID *int64, dedup string) error {
+	person, err := c.person(ctx, s, contactID)
+	if err != nil || person == nil {
+		return err
+	}
+	return publishChange(ctx, c.bus, s, action, person, integrationID, dedup)
+}
+
+// bindingOf is the Binding of destination on the bot integrationID, nil when it has none.
+func bindingOf(ctx context.Context, s *ent.Scoped, integrationID int64, destination string) (*ent.Binding, error) {
+	b, err := s.Binding().Query().
+		Where(binding.IntegrationID(integrationID), binding.Destination(destination)).
+		Only(ctx)
+	if ent.IsNotFound(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("find binding: %w", err)
+	}
+	return b, nil
+}
+
+// person is the Contact contactID, referenced to the end of the transaction (contactlock); nil for
+// a Binding of no Contact (a Visitor's) or a Contact gone by now.
+func (c *Chats) person(ctx context.Context, s *ent.Scoped, contactID *int64) (*ent.Contact, error) {
 	if contactID == nil {
-		return nil
+		return nil, nil
 	}
 	person, err := c.locks.Reference(ctx, s, contact.ID(*contactID))
 	if ent.IsNotFound(err) {
-		return nil
+		return nil, nil
 	}
 	if err != nil {
-		return fmt.Errorf("read contact: %w", err)
+		return nil, fmt.Errorf("read contact: %w", err)
 	}
-	return publishChange(ctx, c.bus, s, action, person, integrationID, dedup)
+	return person, nil
 }
 
 // publishChange records on bus the System event action of person gaining or losing a Binding on
@@ -325,24 +341,13 @@ type Message struct {
 // records nothing and creates no Contact. Run it inside a transaction of the bus that s is bound
 // to.
 func (c *Chats) Receive(ctx context.Context, s *ent.Scoped, integrationID int64, m Message) error {
-	b, err := s.Binding().Query().
-		Where(binding.IntegrationID(integrationID), binding.Destination(m.Destination)).
-		Only(ctx)
-	if ent.IsNotFound(err) {
-		return nil
+	b, err := bindingOf(ctx, s, integrationID, m.Destination)
+	if err != nil || b == nil {
+		return err
 	}
-	if err != nil {
-		return fmt.Errorf("find binding: %w", err)
-	}
-	if b.ContactID == nil {
-		return nil
-	}
-	person, err := c.locks.Reference(ctx, s, contact.ID(*b.ContactID))
-	if ent.IsNotFound(err) {
-		return nil
-	}
-	if err != nil {
-		return fmt.Errorf("read contact: %w", err)
+	person, err := c.person(ctx, s, b.ContactID)
+	if err != nil || person == nil {
+		return err
 	}
 	return c.bus.PublishIn(ctx, s, &events.TelegramReceived{
 		WorkspaceID: s.WorkspaceID(), ContactID: person.ID, Email: lo.FromPtr(person.Email), IntegrationID: integrationID,

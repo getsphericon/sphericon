@@ -16,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/batch"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
-	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -158,12 +157,10 @@ func (m *Module) mailVerdicts(ctx context.Context, items []IntakeInput) map[stri
 // row that resolves to a Contact the Workspace has records only the refusals it carries.
 func (m *Module) intake(ctx context.Context, s *ent.Scoped, src contact.Source, in IntakeInput, mail map[string]addresscheck.Verdict, mode intakeMode) (Result, error) {
 	in, warnings := m.dated(in)
+	in.UpsertInput = in.normalized()
 	var res Result
 	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		if err := admitAddress(ctx, ts, in.Email, mail); err != nil {
-			return err
-		}
-		if err := checkFieldTypes(ctx, ts, in.CustomFields); err != nil {
 			return err
 		}
 		var err error
@@ -187,7 +184,7 @@ func (m *Module) intake(ctx context.Context, s *ent.Scoped, src contact.Source, 
 		return Result{}, err
 	}
 	if in.Email != nil {
-		res.Warnings = append(addressWarnings(emailcase.Of(*in.Email)), res.Warnings...)
+		res.Warnings = append(addressWarnings(*in.Email), res.Warnings...)
 	}
 	res.Warnings = append(res.Warnings, warnings...)
 	return res, nil
@@ -233,7 +230,7 @@ func admitAddress(ctx context.Context, s *ent.Scoped, email *string, mail map[st
 	if email == nil {
 		return nil
 	}
-	address := emailcase.Of(*email)
+	address := *email
 	if mail[addresscheck.Domain(address)] != addresscheck.NoMail {
 		return nil
 	}
@@ -289,7 +286,7 @@ func (m *Module) recordTracking(ctx context.Context, s *ent.Scoped, res Result, 
 // consentDestinations are the email address and the phone a row's consent was collected for: the
 // row's, else the ones its Contact has ("" when neither has one).
 func consentDestinations(res Result, in IntakeInput) (email, phone string) {
-	email = lo.CoalesceOrEmpty(emailcase.Of(lo.FromPtr(in.Email)), lo.FromPtr(res.Contact.Email))
+	email = lo.CoalesceOrEmpty(lo.FromPtr(in.Email), lo.FromPtr(res.Contact.Email))
 	phone = lo.CoalesceOrEmpty(lo.FromPtr(res.Phone), lo.FromPtr(res.Contact.Phone))
 	return email, phone
 }
@@ -316,14 +313,11 @@ func (m *Module) Verdicts(ctx context.Context, s *ent.Scoped, rows []IntakeInput
 // verdict is the Warnings of the row's address, or the intake's refusal of the row, or the error
 // of a read.
 func verdict(ctx context.Context, s *ent.Scoped, row *IntakeInput, mail map[string]addresscheck.Verdict) ([]Warning, error) {
-	in := row.normalized()
-	if lo.FromPtr(in.SubjectID) == "" && in.Email == nil && in.Phone == nil {
-		return nil, ErrIdentityRequired
-	}
-	email, err := checked(in.Email, in.City.Ptr(), in.Country.Ptr(), in.Locale.Ptr(), in.Avatar.Ptr())
+	in, err := prepared(row.UpsertInput)
 	if err != nil {
 		return nil, err
 	}
+	email := in.Email
 	if err := admitAddress(ctx, s, email, mail); err != nil {
 		return nil, err
 	}

@@ -16,7 +16,6 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -124,10 +123,6 @@ func (m *Module) record(ctx context.Context, s *ent.Scoped, inputs []Input, offs
 				dedupID = events.DedupKey(events.SourceAPI, ts.WorkspaceID(), in.ClientEventID)
 			}
 			contactID, err := m.contacts.ResolveID(ctx, ts, contacts.AliasKeys{SubjectID: &in.SubjectID, Email: in.Email, Phone: in.Phone})
-			if err != nil {
-				return err
-			}
-			contactID, err = contactlock.New().Referenced(ctx, ts, contactID)
 			if err != nil {
 				return err
 			}

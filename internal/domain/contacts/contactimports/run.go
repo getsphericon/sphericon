@@ -455,8 +455,12 @@ func (b batchRun) write(ctx context.Context, recs []record) error {
 		if err != nil {
 			return err
 		}
+		users, err := b.telegramUsers(ctx, written, out.Items)
+		if err != nil {
+			return err
+		}
 		for i, item := range out.Items {
-			notRecorded, err := b.refuse(ctx, &t, written[i], item)
+			notRecorded, err := b.refuse(ctx, &t, written[i], item, users)
 			if err != nil {
 				return err
 			}

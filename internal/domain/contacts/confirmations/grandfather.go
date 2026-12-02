@@ -52,7 +52,7 @@ func (m *Module) Grandfather(ctx context.Context, s *ent.Scoped, after int64, li
 	history := events.WithCause(ctx, events.Backfill())
 	for _, c := range found {
 		done.Last = c.ID
-		_, wrote, err := m.recordIn(history, s, grant{
+		wrote, err := m.recordIn(history, s, grant{
 			channel: channels.Email, destination: *c.Email, provenance: confirmation.ProvenanceGrandfathered,
 			contactID: c.ID, at: at,
 		})

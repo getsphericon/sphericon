@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
@@ -26,7 +28,7 @@ import (
 // and nothing of its effects. A Telegram refusal is recorded at the Bindings of the Contact the
 // row wrote, and reported as having no Destination when it has none or the intake refused it. A refusal a writer refuses is reported; any other
 // error ends the job.
-func (b batchRun) refuse(ctx context.Context, t *tally, r readRecord, item batch.Item[contacts.Result]) ([]csvimport.Issue, error) {
+func (b batchRun) refuse(ctx context.Context, t *tally, r readRecord, item batch.Item[contacts.Result], users map[int64][]string) ([]csvimport.Issue, error) {
 	if len(r.read.refusals) == 0 {
 		return nil, nil
 	}
@@ -41,12 +43,8 @@ func (b batchRun) refuse(ctx context.Context, t *tally, r readRecord, item batch
 		}
 		switch f.channel {
 		case channels.Telegram:
-			users, err := ownTelegramUsers(ctx, s, contactID)
-			if err != nil {
-				return nil, err
-			}
-			destinations = users
-			if len(users) == 0 {
+			destinations = users[contactID]
+			if len(destinations) == 0 {
 				at := f.column
 				notRecorded = append(notRecorded, issue(&at, csvimport.ReasonNoDestination, b.rd.header))
 			}
@@ -99,11 +97,17 @@ func (b batchRun) record(ctx context.Context, s *ent.Scoped, f refusalFact, dest
 	return optOut != nil, err
 }
 
-// ownTelegramUsers are the Telegram users of the Contact's own Bindings, its Destinations on
-// Telegram; none for no Contact.
-func ownTelegramUsers(ctx context.Context, s *ent.Scoped, contactID int64) ([]string, error) {
-	if contactID == 0 {
-		return nil, nil
+// telegramUsers are the Telegram users of the own Bindings of each Contact a row of the batch wrote
+// that carries a Telegram refusal, by Contact, in one read: its Destinations on Telegram.
+func (b batchRun) telegramUsers(ctx context.Context, written []readRecord, items []batch.Item[contacts.Result]) (map[int64][]string, error) {
+	var ids []int64
+	for i, item := range items {
+		if item.Err != nil || item.Value.Contact == nil {
+			continue
+		}
+		if lo.ContainsBy(written[i].read.refusals, func(f refusalFact) bool { return f.channel == channels.Telegram }) {
+			ids = append(ids, item.Value.Contact.ID)
+		}
 	}
-	return bindings.NewReads().OwnTelegramUsers(ctx, s, contactID)
+	return bindings.NewReads().OwnTelegramUsersOf(ctx, b.member, ids)
 }
