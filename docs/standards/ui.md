@@ -88,11 +88,16 @@ rules it automates in the light scheme, and its color rules again in the dark on
   (Delete, Erase, Cancel of a send), the destructive ones last and red behind a divider. A
   destructive action never stands in view as a button, even when it is the page's only action:
   the menu then holds it alone.
-- **An edit page** has the resource's own page at the right of its title (`ViewLink`, an eye),
-  when the resource has one (`viewTarget` in `defineResource`). Its Cancel and Save stay under the
-  form.
-- A page has at most one filled button, the action of its state (Publish); every other header
-  control is `quiet`. A list page has none.
+- **An edit page**, and a create page, keep the header for navigation: the resource's own page at
+  the right of its title (`ViewLink`, an eye) when the resource has one (`viewTarget` in
+  `defineResource`), and no action. Every action of the editor is in one row at the end of the
+  page, under the form, where the person arrives once the form is read: what tries the content out
+  (a test send) at the left; Cancel, Save and the operation that delivers the saved content
+  (Schedule, Send now) at the right, the last one filled. A header control moves the person
+  elsewhere; what changes or delivers the resource is done where its form ends.
+- A page has at most one filled button, the action of its state: Publish on a resource's page; at
+  the end of an editor the operation that delivers the content, or Save when it has none. Every
+  other header control is `quiet`. A list page has none.
 - No Back button or link in a page header: the navigation shows where the page belongs, and the
   browser's Back returns. A full-screen editor that covers the navigation (the Automation builder)
   keeps its way out.
