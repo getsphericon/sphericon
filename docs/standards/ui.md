@@ -96,9 +96,12 @@ rules it automates in the light scheme, and its color rules again in the dark on
 - **A page of one resource**, and its edit page, say what the resource is after its name, on the
   title's line: a vertical `Divider` from the top of the title's capitals to its baseline, then the
   type's icon and its name ("Email broadcast") in `sm` dimmed text, the icon centered on the text
-  and the text on the title's baseline. The title stays where a list's title is, so it does not
-  move from a list to one of its rows, as a line over or under it would make it. A list page has
-  none: its title names the section.
+  and the text on the title's baseline (`PageHeader`'s `kind`, which places the bar and the icon in
+  boxes one capital high, `1cap`, so no pixel offset). The title stays where a list's title is, so
+  it does not move from a list to one of its rows, as a line over or under it would make it. Its
+  status is not beside the name: it leads the line under the header, with what else describes it
+  (the report's subject, sent time and audience). A list page has none: its title names the
+  section.
 - **An edit page**, and a create page, keep the header for navigation: the resource's own page at
   the right of its title (`ViewLink`, an eye) when the resource has one (`viewTarget` in
   `defineResource`), and no action. Every action of the editor is in one row at the end of the
@@ -160,11 +163,15 @@ a Webhook endpoint) takes the typed one.
 - Messages: "Name is required." / "Enter a valid email address." / "Name is too long."
 
 An editor whose content is delivered (a Broadcast) shows its settings above the content as a
-checklist: a Mantine `Accordion` with one row per setting (To, From, Subject, Send), one row open at
-a time. A closed row shows the setting's value as its summary, or what is missing in dimmed text,
-and its state as a `light` `ThemeIcon`: a check when it is set, a warning when it is set but weak
-(a From without a verified domain), empty when nothing is set. Only an error after the submit was
-tried is `filled` and red: a checklist that is filled in does not draw the eye from the content.
+checklist: a Mantine `Accordion` with one row per setting (Name, To, From, Subject, Send), one row
+open at a time. A closed row shows the setting's value as its summary, or what is missing in dimmed
+text, and its state as a `light` `ThemeIcon`: a check when it is set, a warning when it is set but
+weak (a From without a verified domain), empty when nothing is set. Only an error is `filled` and
+red, and the row shows the error in place of its summary: a checklist that is filled in does not
+draw the eye from the content. Each refused submit opens the row of the first error and focuses
+its field once the row has opened (`Accordion.Panel`'s `onTransitionEnd`). Its form is
+`noValidate`: the browser's own check of a required field in a closed row would stop the submit
+without a word.
 
 A message is written in the editor of `@react-email/editor` with the editor's own controls: its
 menu over the selected text formats it and inserts links, and `/` adds a block. The app adds beside
@@ -181,9 +188,10 @@ returns what no field of the form could show, for the page to show as an `ApiErr
 
 ## Disabled actions
 
-When someone can enable an action, explain the next step beside the control. In
-`src/pages/broadcasts/DeliveryBlock.tsx`, a message beside the delivery buttons tells the user to
-save the draft before sending or scheduling it.
+When someone can enable an action, explain the next step beside the control. An action whose
+prerequisite the person can meet on the same page stays enabled and meets it or shows it: in
+`src/pages/broadcasts/DeliveryBlock.tsx`, Send now and Schedule save unsaved edits first, and a
+form that does not save, or a Schedule with no time, opens the checklist row that says why.
 [Disabled and read-only states](https://cloudscape.design/patterns/general/disabled-and-read-only-states/).
 
 ## Scheduling

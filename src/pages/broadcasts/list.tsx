@@ -1,4 +1,5 @@
 import { Button, Group, Menu, Stack, Text } from '@mantine/core'
+import { useDisclosure } from '@mantine/hooks'
 import { IconArchive, IconArchiveOff, IconChartBar, IconPencil, IconX } from '@tabler/icons-react'
 import { useNavigate } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
@@ -8,8 +9,8 @@ import { ArchiveViewControl } from '../../components/ArchiveViewControl.tsx'
 import { FilterSelect } from '../../components/FilterInputs.tsx'
 import { OpenFigure } from '../../components/openFigure/OpenFigure.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
-import { AddButtonLink } from '../../components/PageHeader.tsx'
-import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
+import { AddButton } from '../../components/PageHeader.tsx'
+import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { ActiveTableFilters } from '../../components/TableFilters.tsx'
 import { useTableSearch } from '../../components/useTableSearch.tsx'
@@ -23,13 +24,13 @@ import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as broadcastsEditRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/edit.tsx'
 import { Route as broadcastsReportRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.tsx'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
-import { Route as broadcastsCreateRoute } from '../../routes/workspaces/$workspaceId/broadcasts/new.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { broadcastsListQuery } from '../../utils/listQueries.ts'
 import type { FieldColumn } from '../../utils/tableColumns.ts'
 import { BroadcastHoldBadge } from './BroadcastHold.tsx'
 import { BroadcastStatusBadge } from './BroadcastStatusBadge.tsx'
 import { useCancelBroadcast } from './cancelBroadcast.tsx'
+import { CreateBroadcastModal } from './CreateBroadcastModal.tsx'
 
 export function BroadcastsListPage() {
   const { t } = useTranslation()
@@ -47,6 +48,7 @@ export function BroadcastsListPage() {
     errorTitle: t(($) => $.alerts.broadcastRestoreErrorTitle),
   })
   const cancelBroadcast = useCancelBroadcast(workspaceId)
+  const [createOpened, { open: openCreate, close: closeCreate }] = useDisclosure(false)
   const search = broadcastsRoute.useSearch()
   const { archived = false, name, channel, status } = search
   const routeNavigate = broadcastsRoute.useNavigate()
@@ -87,9 +89,9 @@ export function BroadcastsListPage() {
   let empty: { title: string; action?: ReactNode } = {
     title: t(($) => $.broadcasts.noRecords),
     action: (
-      <ButtonLink variant="default" to={broadcastsCreateRoute.to} params={{ workspaceId }}>
+      <Button variant="default" onClick={openCreate}>
         {t(($) => $.broadcasts.addBroadcast)}
-      </ButtonLink>
+      </Button>
     ),
   }
   if (name || channel || status) {
@@ -117,6 +119,7 @@ export function BroadcastsListPage() {
 
   return (
     <Stack flex={1}>
+      <CreateBroadcastModal opened={createOpened} onClose={closeCreate} />
       <PagedTable
         onPageChange={(next) =>
           void routeNavigate({ search: withPage(next), viewTransition: false })
@@ -125,13 +128,7 @@ export function BroadcastsListPage() {
         loadErrorTitle={t(($) => $.alerts.broadcastLoadErrorTitle)}
         collection={t(($) => $.nav.broadcasts)}
         pageHeader={{
-          add: (
-            <AddButtonLink
-              label={t(($) => $.broadcasts.addBroadcast)}
-              to={broadcastsCreateRoute.to}
-              params={{ workspaceId }}
-            />
-          ),
+          add: <AddButton label={t(($) => $.broadcasts.addBroadcast)} onClick={openCreate} />,
           view: (
             <ArchiveViewControl
               archived={archived}

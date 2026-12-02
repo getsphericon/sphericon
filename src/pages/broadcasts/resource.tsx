@@ -1,17 +1,23 @@
-import { useTranslation } from 'react-i18next'
+import { Group } from '@mantine/core'
+import { useState } from 'react'
 
+import { PageHeader } from '../../components/PageHeader.tsx'
 import {
   siteBroadcastsCreateMutation,
   siteBroadcastsGetOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { siteBroadcastsUpdate } from '../../generated/site/sdk.gen.ts'
+import type { SiteBroadcastResource } from '../../generated/site/types.gen.ts'
 import { defineResource } from '../../resources/defineResource.tsx'
 import { withRevision } from '../../resources/resourceEditor.ts'
 import { Route as broadcastsEditRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/edit.tsx'
 import { Route as broadcastsReportRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.tsx'
-import { Route as broadcastsCreateRoute } from '../../routes/workspaces/$workspaceId/broadcasts/new_/$channel.tsx'
+import { BroadcastChecklistContext } from './broadcastChecklist.ts'
+import type { SendTime } from './broadcastChecklist.ts'
 import { broadcastOperations, broadcastSchema } from './broadcastEditor.ts'
 import { BroadcastForm } from './BroadcastForm.tsx'
+import { useBroadcastKind } from './BroadcastKind.tsx'
+import { BroadcastStatusBadge } from './BroadcastStatusBadge.tsx'
 import { DeliveryBlock } from './DeliveryBlock.tsx'
 
 const broadcastResource = defineResource({
@@ -41,24 +47,33 @@ const broadcastResource = defineResource({
       : undefined,
 })
 
-// A new Broadcast of the Channel its path names; a page per Channel, keyed by it, so another
-// Channel starts a blank form.
-export function BroadcastCreatePage() {
-  const { t } = useTranslation()
-  const { channel } = broadcastsCreateRoute.useParams()
+// The header names the Broadcast and what it is (docs/standards/ui.md, "Page header"); its status is
+// in the line under it, as on its report.
+function BroadcastEditHeader({ resource: broadcast }: { resource: SiteBroadcastResource }) {
+  const kind = useBroadcastKind(broadcast.channel)
   return (
-    <broadcastResource.CreatePage
-      key={channel}
-      title={t(($) => $.broadcasts.createTitles[channel])}
-      initial={{ channel }}
-    />
+    <>
+      <PageHeader title={broadcast.name} kind={kind} />
+      <Group gap="lg">
+        <BroadcastStatusBadge status={broadcast.status} />
+      </Group>
+    </>
   )
 }
 
 export function BroadcastEditPage() {
+  const [open, setOpen] = useState<string | null>(null)
+  const [time, setTime] = useState<SendTime>({ mode: 'now', at: '' })
+  const [timeMissing, setTimeMissing] = useState(false)
+  const [refused, setRefused] = useState(0)
+  const refuse = () => setRefused((count) => count + 1)
   return (
-    <broadcastResource.EditPage>
-      {(broadcast, editor) => <DeliveryBlock broadcast={broadcast} editor={editor} />}
-    </broadcastResource.EditPage>
+    <BroadcastChecklistContext
+      value={{ open, setOpen, time, setTime, timeMissing, setTimeMissing, refused, refuse }}
+    >
+      <broadcastResource.EditPage header={BroadcastEditHeader}>
+        {(broadcast, editor) => <DeliveryBlock broadcast={broadcast} editor={editor} />}
+      </broadcastResource.EditPage>
+    </BroadcastChecklistContext>
   )
 }

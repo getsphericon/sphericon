@@ -89,6 +89,8 @@ export interface ResourceEditor<TOperation extends string> {
   can: (operation: TOperation) => boolean
   // Starts the operation and resolves with its outcome (`busy` when it may not start now).
   run: (operation: TOperation, input?: unknown) => Promise<EditorOutcome>
+  // Saves the form as its own Save does: an invalid form shows its errors and resolves `error`.
+  save: () => Promise<EditorOutcome>
 }
 
 // The whole interface of the resource form lifecycle module: describe a resource once and
@@ -150,6 +152,9 @@ export interface ResourceEditPageProps<TResource, TOperation extends string> {
   // Extra content rendered under the form (e.g. delivery actions), given the stored resource and
   // the editor session.
   children?: (loaded: TResource, editor: ResourceEditor<TOperation>) => ReactNode
+  // The page's header in place of the edit title, given the resource as the session shows it (a
+  // Broadcast's name and what it is).
+  header?: ComponentType<{ resource: TResource }>
 }
 
 export function defineResource<
@@ -175,15 +180,13 @@ export function defineResource<
 ) {
   const EditForm = defineEditForm({ ...resource, editorId: `${resource.idParam}Editor` })
 
-  // `title` and `initial` let one resource have several create pages, each of its own kind (a
-  // Broadcast's Channel): the title names the kind, and `initial` fixes it in the blank values.
-  function CreatePage({ title, initial }: { title?: string; initial?: Partial<TValues> }) {
+  function CreatePage() {
     const { t } = useTranslation()
     const navigate = useNavigate()
     const { workspaceId } = workspaceRoute.useParams()
     const texts = resource.texts(t)
 
-    const form = useSchemaForm(resource.schema.create, { ...resource.schema.blank, ...initial })
+    const form = useSchemaForm(resource.schema.create, resource.schema.blank)
 
     const mutation = useResourceMutation({
       mutation: resource.createMutation(),
@@ -194,7 +197,7 @@ export function defineResource<
 
     return (
       <Stack>
-        <PageHeader title={title ?? texts.createTitle} />
+        <PageHeader title={texts.createTitle} />
         <resource.Form
           form={form}
           isPending={mutation.isPending}
@@ -245,7 +248,7 @@ export function defineResource<
   }
 
   // The loaded resource; the edit page's boundary shows its load and a failed load.
-  function LoadedEditForm({ children }: ResourceEditPageProps<TResource, TOperation>) {
+  function LoadedEditForm({ children, header }: ResourceEditPageProps<TResource, TOperation>) {
     const { workspaceId } = workspaceRoute.useParams()
     const id = resource.editRoute.useParams()[resource.idParam]
     const { data } = useSuspenseQuery(resource.getOptions({ path: { workspaceId, id } }))
@@ -264,15 +267,16 @@ export function defineResource<
         loaded={data}
         {...(view && { headerActions: <ViewLink target={view} /> })}
         {...(children && { children })}
+        {...(header && { header })}
       />
     )
   }
 
-  function EditPage({ children }: ResourceEditPageProps<TResource, TOperation>) {
+  function EditPage({ children, header }: ResourceEditPageProps<TResource, TOperation>) {
     const { t } = useTranslation()
     return (
       <QueryBoundary fallback={<PageSkeleton />} errorTitle={resource.texts(t).loadErrorTitle}>
-        <LoadedEditForm {...(children && { children })} />
+        <LoadedEditForm {...(children && { children })} {...(header && { header })} />
       </QueryBoundary>
     )
   }
@@ -354,6 +358,7 @@ export function defineEditForm<
     id,
     loaded,
     children,
+    header: Header,
     titled = true,
     headerActions,
     onSaved,
@@ -450,10 +455,24 @@ export function defineEditForm<
 
     // A Save the session acknowledges closes a modal (onSaved).
     const submit = async () => {
-      if ((await save((submission) => submission !== null)) === 'success') {
+      const outcome = await save((submission) => submission !== null)
+      if (outcome === 'success') {
         onSaved?.()
       }
+      return outcome
     }
+    // The form's own submit, for a Save started outside it: it validates first, showing the errors.
+    const validatedSave = async () =>
+      new Promise<EditorOutcome>((resolve) => {
+        form.onSubmit(
+          () => {
+            void submit().then(resolve)
+          },
+          () => {
+            resolve('error')
+          },
+        )()
+      })
 
     // Subscribed: the page re-renders on every edit.
     const current = form.values
@@ -463,11 +482,17 @@ export function defineEditForm<
       operation: session.context.operation,
       can: (type) => can(type, current),
       run,
+      save: validatedSave,
     }
 
     return (
       <Stack>
-        {titled && <PageHeader title={texts.editTitle}>{headerActions}</PageHeader>}
+        {titled &&
+          (Header ? (
+            <Header resource={session.context.resource} />
+          ) : (
+            <PageHeader title={texts.editTitle}>{headerActions}</PageHeader>
+          ))}
         {session.context.changed && (
           <ChangedNotice
             isDirty={() => dirty(form.getValues())}

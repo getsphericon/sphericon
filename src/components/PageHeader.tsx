@@ -1,4 +1,4 @@
-import { Button, Group, Menu, Title } from '@mantine/core'
+import { Box, Button, Center, Divider, Flex, Group, Menu, Text, Title } from '@mantine/core'
 import type { TitleOrder } from '@mantine/core'
 import { IconChevronDown, IconPlus } from '@tabler/icons-react'
 import type { RegisteredRouter, ValidateLinkOptions } from '@tanstack/react-router'
@@ -11,29 +11,57 @@ import { ButtonLink } from './RouterLink.tsx'
 // its controls, the children, at the right (docs/standards/ui.md, "Page header"). A collection's
 // control is one of AddButton, AddButtonLink or AddSplitButton below, so every collection adds the
 // same way; what acts on the table is in its toolbar. `leftSection` and `rightSection` sit at the
-// sides of the name, centered on its line, as Mantine's own sections do.
+// sides of the name, centered on its line, as Mantine's own sections do. `kind` says what the
+// page's resource is, after its name: then the line is aligned on the title's baseline.
 export function PageHeader({
   title,
   order = 1,
+  kind,
   leftSection,
   rightSection,
   children,
 }: {
   title: ReactNode
   order?: TitleOrder
+  kind?: { icon: ReactNode; label: string }
   leftSection?: ReactNode
   rightSection?: ReactNode
   children?: ReactNode
 }) {
   return (
     <Group justify="space-between" align="center" wrap="nowrap" mb={order === 1 ? 'md' : 'sm'}>
-      <Group gap="sm" wrap="nowrap">
+      <Group gap="sm" wrap="nowrap" align={kind ? 'baseline' : 'center'}>
         {leftSection}
         <Title order={order}>{title}</Title>
+        {kind ? <Kind order={order} {...kind} /> : null}
         {rightSection}
       </Group>
       {children}
     </Group>
+  )
+}
+
+// What a resource is, after its name (docs/standards/ui.md, "Page header"): a bar from the top of
+// the title's capitals to its baseline, then the type's icon and name in small dimmed text. Only
+// text has a baseline, so the bar and the icon are boxes one capital high (`1cap`) in their text's
+// size, which a baseline line stands on their bottom; the icon is centered in its box.
+function Kind({ order, icon, label }: { order: TitleOrder; icon: ReactNode; label: string }) {
+  return (
+    <>
+      <Flex fz={`h${order}`} h="1cap">
+        <Divider orientation="vertical" />
+      </Flex>
+      <Group gap={6} align="baseline" wrap="nowrap" c="dimmed">
+        <Box fz="sm" w="1em" h="1cap" pos="relative">
+          <Center pos="absolute" inset={0}>
+            {icon}
+          </Center>
+        </Box>
+        <Text size="sm" c="dimmed">
+          {label}
+        </Text>
+      </Group>
+    </>
   )
 }
 

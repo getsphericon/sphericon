@@ -254,16 +254,6 @@ func WorkspacesWorkspaceIdBroadcastsBroadcastIdReport(workspaceId, broadcastId s
 	return applink.NewEndpoint("/workspaces/{workspaceId}/broadcasts/{broadcastId}/report").Link(workspaceId, broadcastId)
 }
 
-// WorkspacesWorkspaceIdBroadcastsNew is the link of the app's page /workspaces/$workspaceId/broadcasts/new.
-func WorkspacesWorkspaceIdBroadcastsNew(workspaceId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/broadcasts/new").Link(workspaceId)
-}
-
-// WorkspacesWorkspaceIdBroadcastsNewChannel is the link of the app's page /workspaces/$workspaceId/broadcasts/new/$channel.
-func WorkspacesWorkspaceIdBroadcastsNewChannel(workspaceId, channel string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/broadcasts/new/{channel}").Link(workspaceId, channel)
-}
-
 // WorkspacesWorkspaceIdCapturedMessages is the link of the app's page /workspaces/$workspaceId/captured-messages.
 func WorkspacesWorkspaceIdCapturedMessages(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/captured-messages").Link(workspaceId)
