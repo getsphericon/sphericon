@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.9.0](https://github.com/getsphericon/sphericon/compare/v0.8.0...v0.9.0) (2026-12-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* **orchestration:** the skipped-by-reason counts of pruned figures move from columns to rows, and a Rule Firing's properties and results become jsonb. The migrations drop the per-reason columns. Upgrade: nothing to do, the migrations run at start; figures pruned before the upgrade keep their skipped total and lose its breakdown by reason.
+
+### Bug Fixes
+
+* **app:** start a development build on a database that has not run its migrations ([#2061](https://github.com/getsphericon/sphericon/issues/2061)) ([0884201](https://github.com/getsphericon/sphericon/commit/08842010419c058a5e997dc380445decc2c1957b))
+* **editor:** format a message with the editor's own menu ([#2063](https://github.com/getsphericon/sphericon/issues/2063)) ([91acb6e](https://github.com/getsphericon/sphericon/commit/91acb6e3988c442def91831fcd082a6f9a80f0f5))
+
+
+### Code Refactoring
+
+* **orchestration:** simplify Broadcasts, Rules and Automations and their sending checks ([#2059](https://github.com/getsphericon/sphericon/issues/2059)) ([e43f604](https://github.com/getsphericon/sphericon/commit/e43f604662db615b89d5a0b4c292febfb9c777f1))
+
 ## [0.8.0](https://github.com/getsphericon/sphericon/compare/v0.7.0...v0.8.0) (2026-12-02)
 
 
