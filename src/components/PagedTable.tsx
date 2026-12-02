@@ -1,5 +1,5 @@
 import { EmptyState, Group, Stack, Text, VisuallyHidden } from '@mantine/core'
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import type { QueryKey, UseQueryOptions } from '@tanstack/react-query'
 import type { DataTableColumn, DataTableSortProps } from 'mantine-datatable'
 import { useDeferredValue, ViewTransition } from 'react'
@@ -95,10 +95,17 @@ export function PagedTable<TPage extends Page, TError extends ApiErrorLike, TKey
 }: PagedTableProps<TPage, TError, TKey>) {
   const paginationText = usePaginationText()
   const listOptions = options({ page, pageSize })
-  const list = useQuery({ ...listOptions, placeholderData: keepPreviousData })
+  // The previous page stays on screen while the next loads, unless it was empty: its empty state
+  // would then show the next list's title and action for a list not yet known to be empty.
+  const list = useQuery({
+    ...listOptions,
+    placeholderData: (previous) => (previous?.totalItems ? previous : undefined),
+  })
   // A deferred render is a React transition, which is what lets the ViewTransition below
-  // cross-fade the old rows into the new ones when they arrive.
-  const data = useDeferredValue(list.data)
+  // cross-fade the old rows into the new ones when they arrive. A query left without a page has
+  // none to show, even in the render before the deferred value catches up.
+  const deferred = useDeferredValue(list.data)
+  const data = list.data && deferred
   const totalItems = data?.totalItems ?? 0
   // The time of the last successful fetch: a failed refresh leaves it, and a placeholder page
   // shown while another loads has none (0), so the time then waits for the page's own fetch.

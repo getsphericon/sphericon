@@ -1,4 +1,5 @@
 import { Button } from '@mantine/core'
+import { useState } from 'react'
 import type { ComponentProps } from 'react'
 import { expect, test, vi } from 'vitest'
 
@@ -162,13 +163,13 @@ test('a full-page list is its page header: the title, the add control, the toolb
   await expect.element(screen.getByText('Rows (3)')).not.toBeInTheDocument()
 })
 
-// Whether an empty state is on screen: mantine-datatable keeps its own in the DOM and marks it
+// Whether a text is on screen: mantine-datatable keeps its own in the DOM and marks it
 // data-active only while it shows.
-function emptyStateShown() {
+function shown(text: string) {
   return [...document.body.querySelectorAll('*')].some(
     (element) =>
       element.childElementCount === 0 &&
-      element.textContent === 'No rows' &&
+      element.textContent === text &&
       element.closest('.mantine-datatable-empty-state:not([data-active])') === null,
   )
 }
@@ -176,11 +177,58 @@ function emptyStateShown() {
 test('a list with rows never shows its empty state while the first page loads', async () => {
   let flashed = false
   const observer = new MutationObserver(() => {
-    flashed ||= emptyStateShown()
+    flashed ||= shown('No rows')
   })
   observer.observe(document.body, { childList: true, subtree: true, attributes: true })
 
   const screen = await renderTable(source())
+  await expect.element(screen.getByText('row-1')).toBeInTheDocument()
+  observer.disconnect()
+
+  expect(flashed).toBe(false)
+})
+
+// A view that switches between two lists, as the archived view does: each has its own query and
+// its own empty state, and the second answers only when the test lets it.
+function SwitchingTable({ second }: { second: Promise<{ items: Row[]; totalItems: number }> }) {
+  const [archived, setArchived] = useState(true)
+  return (
+    <>
+      <Button onClick={() => setArchived(false)}>{'Current'}</Button>
+      <PagedTable
+        page={1}
+        onPageChange={() => undefined}
+        options={() => ({
+          queryKey: ['paged-table-switch', archived],
+          queryFn: async () => (archived ? { items: [], totalItems: 0 } : second),
+        })}
+        columns={[{ accessor: 'id', title: 'Id' } satisfies FieldColumn<Row>]}
+        loadErrorTitle="Failed to load"
+        collection="Rows"
+        empty={
+          archived
+            ? { title: 'No archived rows' }
+            : { title: 'No rows', action: <Button>{'Add row'}</Button> }
+        }
+      />
+    </>
+  )
+}
+
+test("an empty list hides the next view's empty state while that view loads", async () => {
+  const { promise: second, resolve } = Promise.withResolvers<{ items: Row[]; totalItems: number }>()
+  const { screen } = await renderWithRouter(<SwitchingTable second={second} />)
+  await expect.element(screen.getByText('No archived rows')).toBeInTheDocument()
+
+  let flashed = false
+  const observer = new MutationObserver(() => {
+    flashed ||= shown('No rows') || shown('Add row')
+  })
+  observer.observe(document.body, { childList: true, subtree: true, attributes: true })
+
+  await screen.getByRole('button', { name: 'Current' }).click()
+  await expect.element(screen.getByText('No archived rows')).not.toBeInTheDocument()
+  resolve({ items: [{ id: 'row-1' }], totalItems: 1 })
   await expect.element(screen.getByText('row-1')).toBeInTheDocument()
   observer.disconnect()
 
