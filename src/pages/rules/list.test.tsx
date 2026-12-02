@@ -59,7 +59,7 @@ const LIVE: SiteRuleResource = {
 }
 
 test('lists the workspace rules with their trigger events and status', async () => {
-  worker.use(handleSiteRulesList({ body: page([WELCOME, LIVE], 2) }))
+  worker.use(handleSiteRulesList({ body: page([WELCOME, LIVE]) }))
 
   const { screen } = await renderWithRouter(<RulesListPage />, LIST_ROUTE)
 
@@ -106,7 +106,7 @@ test('Publish from the row menu confirms with the draft review and publishes onl
   const published: string[] = []
   const reviewed: string[] = []
   worker.use(
-    handleSiteRulesList({ body: page([WELCOME], 1) }),
+    handleSiteRulesList({ body: page([WELCOME]) }),
     handleSiteRulesReview(({ params }) => {
       reviewed.push(params.id)
       return HttpResponse.json({
@@ -153,7 +153,7 @@ test('Publish from the row menu confirms with the draft review and publishes onl
 test('deactivating an active rule calls deactivate', async () => {
   const deactivated: string[] = []
   worker.use(
-    handleSiteRulesList({ body: page([LIVE], 1) }),
+    handleSiteRulesList({ body: page([LIVE]) }),
     handleSiteRulesDeactivate(({ params }) => {
       deactivated.push(params.id)
       return HttpResponse.json({ ...LIVE, status: 'inactive' })
@@ -172,7 +172,7 @@ test('deactivating an active rule calls deactivate', async () => {
 
 test('a failed publish shows the problem', async () => {
   worker.use(
-    handleSiteRulesList({ body: page([WELCOME], 1) }),
+    handleSiteRulesList({ body: page([WELCOME]) }),
     handleSiteRulesReview({ body: NO_DRAFT_REVIEW }),
     handleSiteRulesPublish(() => problem(422, { detail: 'a Rule needs an Action' })),
   )
@@ -191,7 +191,7 @@ test('a failed publish shows the problem', async () => {
 test('a rule is deleted, never archived, after a confirmation', async () => {
   const deleted: string[] = []
   worker.use(
-    handleSiteRulesList({ body: page([WELCOME], 1) }),
+    handleSiteRulesList({ body: page([WELCOME]) }),
     handleSiteRulesDelete(({ params }) => {
       deleted.push(params.id)
       return new HttpResponse(null, { status: 204 })

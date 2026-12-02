@@ -41,7 +41,7 @@ async function renderImport(sent: ContactImportMappingInput[]) {
       body: [workspace({ permissions: ['contacts:import', 'suppressions:manage'] })],
     }),
     handleSiteContactImportsGet({ body: UPLOADED }),
-    handleSiteCustomFieldsList({ body: page([], 0) }),
+    handleSiteCustomFieldsList({ body: page([]) }),
     handleSiteContactImportsSaveMapping(recording(sent, UPLOADED)),
     handleSiteContactImportsPreview({
       body: {

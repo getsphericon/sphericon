@@ -1,4 +1,5 @@
 import { Box } from '@mantine/core'
+import { delay } from 'es-toolkit'
 import { HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 import { page as browserPage, userEvent } from 'vitest/browser'
@@ -22,6 +23,7 @@ import {
   NO_CONTACT_FIELDS,
 } from '../../test/payloads.ts'
 import { serveRemoteImage } from '../../test/remoteImage.ts'
+import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -41,7 +43,7 @@ beforeEach(() => {
 test('uploads a CSV and shows its result in a dialog over the filtered list', async () => {
   const imp = contactImport({ state: 'done' })
   worker.use(
-    handleSiteContactsList({ body: page([], 0) }),
+    handleSiteContactsList({ body: page([]) }),
     handleSiteContactImportsUpload(() => HttpResponse.json(imp)),
     handleSiteContactImportsGet(() => HttpResponse.json(imp)),
   )
@@ -68,7 +70,6 @@ test('uploads a CSV and shows its result in a dialog over the filtered list', as
 })
 
 // Opens a column's filter: the button in its header, named by what it filters.
-type Screen = Awaited<ReturnType<typeof renderWithRouter>>['screen']
 const openFilter = async (screen: Screen, label: string) =>
   screen.getByRole('button', { name: label }).click()
 
@@ -119,7 +120,7 @@ const PHOTO = 'https://pixel.test/alice.gif'
 
 test('asks for a photo only after its click, which leaves the row closed', async () => {
   const requests = serveRemoteImage(PHOTO)
-  worker.use(handleSiteContactsList({ body: page([{ ...ALICE, avatar: PHOTO }, BOB], 2) }))
+  worker.use(handleSiteContactsList({ body: page([{ ...ALICE, avatar: PHOTO }, BOB]) }))
 
   const { screen, router } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
 
@@ -167,7 +168,7 @@ test('offers manual entry in the same menu when the member cannot import contact
 })
 
 test('offers view, edit and export per contact, and no erase without contacts:erase', async () => {
-  worker.use(handleSiteContactsList({ body: page([ALICE], 1) }))
+  worker.use(handleSiteContactsList({ body: page([ALICE]) }))
 
   const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
   await expect.element(screen.getByText('alice@example.com')).toBeInTheDocument()
@@ -183,7 +184,7 @@ test('a row erases its contact after a confirmation that names it, and the list 
   const erased: string[] = []
   worker.use(
     handleSiteWorkspacesList({ body: [workspace({ permissions: ['contacts:erase'] })] }),
-    handleSiteContactsList({ body: page([ALICE], 1) }),
+    handleSiteContactsList({ body: page([ALICE]) }),
     handleSiteContactsDelete(({ params }) => {
       erased.push(params.id)
       return new HttpResponse(null, { status: 204 })
@@ -230,7 +231,7 @@ test('choosing a page of the contacts puts it in the URL', async () => {
 })
 
 test('typing in the search field puts the email in the URL search', async () => {
-  worker.use(handleSiteContactsList({ body: page([ALICE, BOB], 2) }))
+  worker.use(handleSiteContactsList({ body: page([ALICE, BOB]) }))
 
   const { screen, router } = await renderWithRouter(
     <ContactsListPage />,
@@ -253,7 +254,7 @@ test('a search typed while the list is still loading reaches the URL search', as
   worker.use(
     handleSiteContactsList(async () => {
       await answered
-      return HttpResponse.json(page([ALICE, BOB], 2))
+      return HttpResponse.json(page([ALICE, BOB]))
     }),
   )
 
@@ -266,7 +267,7 @@ test('a search typed while the list is still loading reaches the URL search', as
 })
 
 test('clearing the search field takes the email out of the URL search', async () => {
-  worker.use(handleSiteContactsList({ body: page([BOB], 1) }))
+  worker.use(handleSiteContactsList({ body: page([BOB]) }))
 
   const { screen, router } = await renderWithRouter(
     <ContactsListPage />,
@@ -279,7 +280,7 @@ test('clearing the search field takes the email out of the URL search', async ()
 })
 
 test('the search field follows the URL search when back or forward changes it', async () => {
-  worker.use(handleSiteContactsList({ body: page([ALICE, BOB], 2) }))
+  worker.use(handleSiteContactsList({ body: page([ALICE, BOB]) }))
 
   const { screen, router } = await renderWithRouter(
     <ContactsListPage />,
@@ -300,7 +301,7 @@ test('the field keeps what was typed when the URL search is its trimmed text', a
   worker.use(
     handleSiteContactsList(({ request }) => {
       requested.push(new URL(request.url).searchParams.get('email'))
-      return HttpResponse.json(page([BOB], 1))
+      return HttpResponse.json(page([BOB]))
     }),
   )
 
@@ -320,7 +321,7 @@ test('the email in the URL search filters the request and fills the field', asyn
   worker.use(
     handleSiteContactsList(({ request }) => {
       requested.push(new URL(request.url).searchParams.get('email'))
-      return HttpResponse.json(page([BOB], 1))
+      return HttpResponse.json(page([BOB]))
     }),
   )
 
@@ -340,11 +341,11 @@ test('the tag and the country in the URL search filter the request and fill the 
     handleSiteContactsList(({ request }) => {
       const params = new URL(request.url).searchParams
       requested.push({ tag: params.get('tag'), country: params.get('country') })
-      return HttpResponse.json(page([ALICE], 1))
+      return HttpResponse.json(page([ALICE]))
     }),
     // The Tag of the link is past the Tags the filter fetched: it still shows.
     handleSiteTagsList({
-      body: page([{ id: testId(1), name: 'beta', createdAt: TIMESTAMPS.createdAt }], 1),
+      body: page([{ id: testId(1), name: 'beta', createdAt: TIMESTAMPS.createdAt }]),
     }),
   )
 
@@ -359,7 +360,7 @@ test('the tag and the country in the URL search filter the request and fill the 
 })
 
 test('removing one active filter keeps the other filters and resets the page, even with no matches', async () => {
-  worker.use(handleSiteContactsList({ body: page([], 0) }))
+  worker.use(handleSiteContactsList({ body: page([]) }))
   const { screen, router } = await renderWithRouter(
     <ContactsListPage />,
     withSearch(LIST_ROUTE, { email: 'bob', country: 'GB', tag: 'vip', page: '2' }),
@@ -402,7 +403,7 @@ test('the contact search moves above the filter reset and Refresh on narrow scre
 })
 
 test('overflowing active filters scroll while the clear action stays available', async () => {
-  worker.use(handleSiteContactsList({ body: page([], 0) }))
+  worker.use(handleSiteContactsList({ body: page([]) }))
   const { screen, router } = await renderWithRouter(
     <Box w={220}>
       <ContactsListPage />
@@ -424,7 +425,7 @@ test('overflowing active filters scroll while the clear action stays available',
 })
 
 test('the country filter on the Country column shows the country of the URL search', async () => {
-  worker.use(handleSiteContactsList({ body: page([ALICE], 1) }))
+  worker.use(handleSiteContactsList({ body: page([ALICE]) }))
 
   const { screen } = await renderWithRouter(
     <ContactsListPage />,
@@ -440,9 +441,9 @@ test('the country filter on the Country column shows the country of the URL sear
 
 test('picking a tag puts it in the URL search and keeps the email search', async () => {
   worker.use(
-    handleSiteContactsList({ body: page([ALICE], 1) }),
+    handleSiteContactsList({ body: page([ALICE]) }),
     handleSiteTagsList({
-      body: page([{ id: testId(1), name: 'vip', createdAt: TIMESTAMPS.createdAt }], 1),
+      body: page([{ id: testId(1), name: 'vip', createdAt: TIMESTAMPS.createdAt }]),
     }),
   )
 
@@ -458,7 +459,7 @@ test('picking a tag puts it in the URL search and keeps the email search', async
 })
 
 test('a filter that matches nothing offers to clear it, not to create the first contact', async () => {
-  worker.use(handleSiteContactsList({ body: page([], 0) }))
+  worker.use(handleSiteContactsList({ body: page([]) }))
 
   const { screen } = await renderWithRouter(
     <ContactsListPage />,
@@ -476,7 +477,7 @@ test('a filter that matches nothing offers to clear it, not to create the first 
 })
 
 test('Clear filter in the zero-results state takes every filter out of the URL search', async () => {
-  worker.use(handleSiteContactsList({ body: page([], 0) }))
+  worker.use(handleSiteContactsList({ body: page([]) }))
 
   const { screen, router } = await renderWithRouter(
     <ContactsListPage />,
@@ -526,8 +527,6 @@ test('the reset clears an email that is still being typed', async () => {
   await reset.click()
   await expect.element(input).toHaveValue('')
   await expect.element(reset).toHaveAttribute('aria-disabled', 'true')
-  await new Promise<void>((resolve) => {
-    setTimeout(resolve, 350)
-  })
+  await delay(350)
   expect(router.state.location.searchStr).toBe('')
 })

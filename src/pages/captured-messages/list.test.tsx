@@ -41,7 +41,7 @@ const NEWSLETTER: SiteCapturedMessageSummary = {
 }
 
 test('lists captured messages with recipient, subject, surface and time', async () => {
-  worker.use(handleSiteCapturedMessagesList({ body: page([NEWSLETTER, WELCOME], 2) }))
+  worker.use(handleSiteCapturedMessagesList({ body: page([NEWSLETTER, WELCOME]) }))
 
   const { screen } = await renderWithRouter(<CapturedMessagesListPage />, LIST_ROUTE)
 
@@ -59,7 +59,7 @@ test('lists captured messages with recipient, subject, surface and time', async 
 test('deletes all captured messages after a confirmation', async () => {
   let deleted = false
   worker.use(
-    handleSiteCapturedMessagesList({ body: page([WELCOME], 1) }),
+    handleSiteCapturedMessagesList({ body: page([WELCOME]) }),
     handleSiteCapturedMessagesDeleteAll(() => {
       deleted = true
       return new HttpResponse(null, { status: 204 })

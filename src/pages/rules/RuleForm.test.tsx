@@ -66,7 +66,7 @@ function serve(rule: SiteRuleResource, events: SiteEventResource[] = []) {
     handleSiteEventsActions({
       body: eventActions(['signed_up', 'purchased']),
     }),
-    handleSiteCustomFieldsList({ body: page([], 0) }),
+    handleSiteCustomFieldsList({ body: page([]) }),
     handleSiteEventsList({ body: page(events) }),
     handleSiteRulesGet({ body: rule }),
   )

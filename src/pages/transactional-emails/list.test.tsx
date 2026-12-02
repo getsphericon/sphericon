@@ -38,7 +38,7 @@ const FAILED: SiteTransactionalEmailResource = {
 }
 
 test('lists transactional emails with status, error and sent time', async () => {
-  worker.use(handleSiteTransactionalEmailsList({ body: page([SENT, FAILED], 2) }))
+  worker.use(handleSiteTransactionalEmailsList({ body: page([SENT, FAILED]) }))
 
   const { screen } = await renderWithRouter(<TransactionalEmailsListPage />, LIST_ROUTE)
 
@@ -57,13 +57,10 @@ test('lists transactional emails with status, error and sent time', async () => 
 test('says a message sent through a Test inbox was captured, not delivered', async () => {
   worker.use(
     handleSiteTransactionalEmailsList({
-      body: page(
-        [
-          { ...SENT, captured: true },
-          { ...FAILED, id: testId(3), captured: false },
-        ],
-        2,
-      ),
+      body: page([
+        { ...SENT, captured: true },
+        { ...FAILED, id: testId(3), captured: false },
+      ]),
     }),
   )
 

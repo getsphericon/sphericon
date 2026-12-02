@@ -41,7 +41,7 @@ const TRIAL = {
 }
 
 test('lists the workspace segments', async () => {
-  worker.use(handleSiteSegmentsList({ body: page([VIPS, TRIAL], 2) }))
+  worker.use(handleSiteSegmentsList({ body: page([VIPS, TRIAL]) }))
 
   const { screen } = await renderWithRouter(<SegmentsListPage />, LIST_ROUTE)
 
@@ -82,7 +82,7 @@ test('archiving a segment calls archive and refreshes the list', async () => {
 // and keeps the row.
 test('an archive the server refuses names what uses the segment and keeps it', async () => {
   worker.use(
-    handleSiteSegmentsList({ body: page([VIPS], 1) }),
+    handleSiteSegmentsList({ body: page([VIPS]) }),
     handleSiteSegmentsArchive(() =>
       problem(409, {
         usedBy: [{ kind: 'broadcast', id: testId(7), name: 'Summer sale teaser' }],

@@ -1,17 +1,7 @@
-import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
-import {
-  handleSiteAutomationsGet,
-  handleSiteAutomationsPublish,
-  handleSiteAutomationsUpdate,
-} from '../../generated/site/msw.gen.ts'
-import type {
-  AutomationPath,
-  AutomationStep,
-  UpdateAutomationInput,
-  WaitForEventCondition,
-} from '../../generated/site/types.gen.ts'
+import { handleSiteAutomationsPublish } from '../../generated/site/msw.gen.ts'
+import type { AutomationStep, WaitForEventCondition } from '../../generated/site/types.gen.ts'
 import {
   draftAutomation,
   nodeButton,
@@ -63,33 +53,9 @@ function purchase(arrived: AutomationStep[] = []): AutomationStep {
   }
 }
 
-// Renders the editor over the stored steps, recording the body of every save. The server stores
-// what a save sends, as a stored version reads it back; `hold` keeps a save's answer back until it
-// resolves.
-async function editing(steps: AutomationStep[], hold?: Promise<unknown>) {
-  const bodies: UpdateAutomationInput[] = []
-  const received = Promise.withResolvers<undefined>()
-  let stored = draftAutomation(steps)
-  const { screen } = await renderEditor(
-    stored,
-    handleSiteAutomationsGet(() => HttpResponse.json(stored)),
-    handleSiteAutomationsUpdate(async ({ request }) => {
-      const body = await request.json()
-      bodies.push(body)
-      received.resolve(undefined)
-      await hold
-      // Every Step and path is sent with its id, so the stored version reads as it was sent.
-      const saved: AutomationPath = JSON.parse(JSON.stringify(body.steps))
-      stored = {
-        ...stored,
-        revision: stored.revision + 1,
-        ...(stored.draft === null ? {} : { draft: { ...stored.draft, steps: saved } }),
-      }
-      return HttpResponse.json(stored)
-    }),
-  )
-  const saved = () => bodies.map((body) => body.steps?.steps)
-  return { screen, saved, received: received.promise }
+// Renders the editor over the stored steps.
+async function editing(steps: AutomationStep[]) {
+  return renderEditor(draftAutomation(steps))
 }
 
 test('a Wait for event inserted on the canvas, its Event, timeout and Condition set, saves the Step', async () => {
@@ -155,8 +121,8 @@ test('the name is locked once the Wait for event is first saved, with the reason
 // A name typed while the first Save is pending is no name the server stored: it stays editable, so
 // it can be put back, and locks once it is the stored one again.
 test('a name changed while the first save is pending stays editable until it is the stored one', async () => {
-  const release = Promise.withResolvers<undefined>()
-  const { screen, received } = await editing([], release.promise)
+  const { screen, holdSaves } = await editing([])
+  const gate = holdSaves()
 
   await screen.getByRole('button', { name: 'Add a step here' }).first().click()
   await screen.getByRole('menuitem', { name: 'Wait for event' }).click()
@@ -165,9 +131,9 @@ test('a name changed while the first save is pending stays editable until it is 
   await name.fill('purchase')
   await panel.getByRole('combobox', { name: 'Event' }).fill('order.created')
   await save(screen)
-  await received
+  await gate.received
   await name.fill('order')
-  release.resolve(undefined)
+  gate.release()
 
   await expect.element(screen.getByText('Automation updated')).toBeInTheDocument()
   await expect.element(name).toBeEnabled()

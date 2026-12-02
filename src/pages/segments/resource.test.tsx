@@ -68,7 +68,7 @@ function serveCatalogue() {
     handleSiteEventsActions({
       body: eventActions(),
     }),
-    handleSiteCustomFieldsList({ body: page([], 0) }),
+    handleSiteCustomFieldsList({ body: page([]) }),
   )
 }
 

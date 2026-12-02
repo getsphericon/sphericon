@@ -85,7 +85,7 @@ const FIRING: RuleFiringResource = { ...RUNNING, completedAt: '2026-01-02T00:00:
 test('shows the rule and each Firing with its Event, Contact and every Action result', async () => {
   worker.use(
     handleSiteRulesGet({ body: RULE }),
-    handleSiteRuleFiringsList({ body: page([FIRING], 1) }),
+    handleSiteRuleFiringsList({ body: page([FIRING]) }),
   )
 
   const { screen } = await renderWithRouter(<RuleDetailPage />, DETAIL_ROUTE)
@@ -105,7 +105,7 @@ test('a Firing whose Actions are still running is marked in progress', async () 
   worker.use(
     handleSiteRulesGet({ body: RULE }),
     handleSiteRuleFiringsList({
-      body: page([{ ...RUNNING, results: [] }], 1),
+      body: page([{ ...RUNNING, results: [] }]),
     }),
   )
 
@@ -120,7 +120,7 @@ test('publishing the rule calls publish and shows it active', async () => {
     handleSiteRulesGet(() =>
       HttpResponse.json(published.length > 0 ? { ...RULE, status: 'active' } : RULE),
     ),
-    handleSiteRuleFiringsList({ body: page([], 0) }),
+    handleSiteRuleFiringsList({ body: page([]) }),
     handleSiteRulesReview({ body: NO_DRAFT_REVIEW }),
     handleSiteRulesPublish(({ params }) => {
       published.push(params.id)
@@ -144,7 +144,7 @@ test('Publish confirms with the draft review and publishes only once confirmed',
   const afterPublish = { ...EDITED, live: EDITED.draft, draft: null }
   worker.use(
     handleSiteRulesGet(() => HttpResponse.json(published.length > 0 ? afterPublish : EDITED)),
-    handleSiteRuleFiringsList({ body: page([], 0) }),
+    handleSiteRuleFiringsList({ body: page([]) }),
     handleSiteRulesReview({
       body: {
         revision: 1,
@@ -187,7 +187,7 @@ test('a deleted rule is shown as deleted with its firings and offers no change',
     handleSiteRulesGet({
       body: { ...EDITED, status: 'inactive', discardedAt: TIMESTAMPS.updatedAt },
     }),
-    handleSiteRuleFiringsList({ body: page([FIRING], 1) }),
+    handleSiteRuleFiringsList({ body: page([FIRING]) }),
   )
 
   const { screen } = await renderWithRouter(<RuleDetailPage />, DETAIL_ROUTE)
@@ -204,7 +204,7 @@ test('a live rule with a draft shows the live version and the pending changes, a
   const afterPublish = { ...EDITED, live: EDITED.draft, draft: null }
   worker.use(
     handleSiteRulesGet(() => HttpResponse.json(published.length > 0 ? afterPublish : EDITED)),
-    handleSiteRuleFiringsList({ body: page([], 0) }),
+    handleSiteRuleFiringsList({ body: page([]) }),
     handleSiteRulesReview({ body: NO_DRAFT_REVIEW }),
     handleSiteRulesPublish(({ params }) => {
       published.push(params.id)
@@ -230,7 +230,7 @@ test('reverting drops the draft', async () => {
   const afterRevert = { ...EDITED, draft: null }
   worker.use(
     handleSiteRulesGet(() => HttpResponse.json(reverted.length > 0 ? afterRevert : EDITED)),
-    handleSiteRuleFiringsList({ body: page([], 0) }),
+    handleSiteRuleFiringsList({ body: page([]) }),
     handleSiteRulesRevert(({ params }) => {
       reverted.push(params.id)
       return HttpResponse.json(afterRevert)
@@ -248,7 +248,7 @@ test('reverting drops the draft', async () => {
 test('a refused revert shows the reason', async () => {
   worker.use(
     handleSiteRulesGet({ body: EDITED }),
-    handleSiteRuleFiringsList({ body: page([], 0) }),
+    handleSiteRuleFiringsList({ body: page([]) }),
     handleSiteRulesRevert(() => problem(422, { detail: 'no unpublished changes to revert' })),
   )
 

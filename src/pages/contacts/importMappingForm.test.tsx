@@ -81,7 +81,7 @@ async function renderMapping(sent: ContactImportMappingInput[], refuse?: Record<
       ],
     }),
     handleSiteContactImportsGet({ body: UPLOADED }),
-    handleSiteCustomFieldsList({ body: page([], 0) }),
+    handleSiteCustomFieldsList({ body: page([]) }),
     handleSiteContactImportsSaveMapping(async ({ request }) => {
       sent.push(await request.json())
       return refuse === undefined

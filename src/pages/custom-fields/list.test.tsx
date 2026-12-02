@@ -45,7 +45,7 @@ const SEATS = {
 }
 
 test('lists the custom fields with their key and type', async () => {
-  worker.use(handleSiteCustomFieldsList({ body: page([PLAN, SEATS], 2) }))
+  worker.use(handleSiteCustomFieldsList({ body: page([PLAN, SEATS]) }))
 
   const { screen } = await renderWithRouter(<CustomFieldsListPage />, LIST_ROUTE)
 
@@ -58,7 +58,7 @@ test('lists the custom fields with their key and type', async () => {
 })
 
 test('shows the empty state when there are no custom fields', async () => {
-  worker.use(handleSiteCustomFieldsList({ body: page([], 0) }))
+  worker.use(handleSiteCustomFieldsList({ body: page([]) }))
 
   const { screen } = await renderWithRouter(<CustomFieldsListPage />, LIST_ROUTE)
 
@@ -91,7 +91,7 @@ test('changes a field name and type when the member may manage custom fields', a
   const bodies: unknown[] = []
   worker.use(
     workspace(['custom_fields:manage']),
-    handleSiteCustomFieldsList({ body: page([PLAN], 1) }),
+    handleSiteCustomFieldsList({ body: page([PLAN]) }),
     // The edit modal opens on the field as stored.
     handleSiteCustomFieldsGet({ body: PLAN }),
     handleSiteCustomFieldsUpdate(
@@ -117,7 +117,7 @@ test('changes a field name and type when the member may manage custom fields', a
 test('a rename on a field changed since the modal opened is refused and said so', async () => {
   worker.use(
     workspace(['custom_fields:manage']),
-    handleSiteCustomFieldsList({ body: page([PLAN], 1) }),
+    handleSiteCustomFieldsList({ body: page([PLAN]) }),
     handleSiteCustomFieldsGet({ body: PLAN }),
     handleSiteCustomFieldsUpdate(() =>
       problem(409, { title: 'Changed', code: 'revision_changed' }),
@@ -139,7 +139,7 @@ test('a rename on a field changed since the modal opened is refused and said so'
 })
 
 test('offers no edit without the permission to manage custom fields', async () => {
-  worker.use(handleSiteCustomFieldsList({ body: page([PLAN], 1) }))
+  worker.use(handleSiteCustomFieldsList({ body: page([PLAN]) }))
 
   const { screen } = await renderWithRouter(<CustomFieldsListPage />, LIST_ROUTE)
 

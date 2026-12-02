@@ -103,8 +103,8 @@ function serveCatalogue() {
     handleSiteEventsActions({
       body: eventActions(['signed_up', 'purchased']),
     }),
-    handleSiteCustomFieldsList({ body: page([], 0) }),
-    handleSiteEventsList({ body: page([], 0) }),
+    handleSiteCustomFieldsList({ body: page([]) }),
+    handleSiteEventsList({ body: page([]) }),
   )
 }
 
@@ -262,7 +262,7 @@ test('an enroll action picks one of the automations and saves it', async () => {
   serveCatalogue()
   worker.use(
     handleSiteAutomationsList({
-      body: page([automation(testId(5), 'Welcome flow'), automation(testId(6), 'Nurture flow')], 2),
+      body: page([automation(testId(5), 'Welcome flow'), automation(testId(6), 'Nurture flow')]),
     }),
     handleSiteRulesGet({
       body: {
@@ -306,26 +306,23 @@ test('trying the rule on a recorded event shows whether it would fire and which 
   worker.use(
     handleSiteRulesGet({ body: STORED }),
     handleSiteEventsList({
-      body: page(
-        [
-          {
-            id: testId(55),
-            subjectId: 's',
-            email: null,
-            properties: null,
-            contactId: null,
-            emailSubject: null,
-            tag: null,
-            customField: null,
-            automation: null,
-            broadcast: null,
-            action: 'signed_up',
-            occurredAt: '2026-01-02T00:00:00Z',
-            createdAt: '2026-01-02T00:00:00Z',
-          },
-        ],
-        1,
-      ),
+      body: page([
+        {
+          id: testId(55),
+          subjectId: 's',
+          email: null,
+          properties: null,
+          contactId: null,
+          emailSubject: null,
+          tag: null,
+          customField: null,
+          automation: null,
+          broadcast: null,
+          action: 'signed_up',
+          occurredAt: '2026-01-02T00:00:00Z',
+          createdAt: '2026-01-02T00:00:00Z',
+        },
+      ]),
     }),
     handleSiteRulesDryRun(
       recording(bodies, {

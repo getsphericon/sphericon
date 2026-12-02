@@ -27,7 +27,7 @@ import { ContactCreateModal, ContactEditPage } from './resource.tsx'
 
 // The form's tags field suggests the workspace's existing tags.
 beforeEach(() => {
-  worker.use(handleSiteTagsList({ body: page([{ id: testId(1), name: 'vip', ...TIMESTAMPS }], 1) }))
+  worker.use(handleSiteTagsList({ body: page([{ id: testId(1), name: 'vip', ...TIMESTAMPS }]) }))
 })
 
 const CREATE_ROUTE = routeMount(contactsRoute, { workspaceId: 'TestWs01' })
