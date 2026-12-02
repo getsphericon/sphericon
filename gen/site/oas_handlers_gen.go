@@ -10474,6 +10474,10 @@ func (s *Server) handleSiteBroadcastsListRequest(args [1]string, argsEscaped boo
 					In:   "query",
 				}: params.Archived,
 				{
+					Name: "name",
+					In:   "query",
+				}: params.Name,
+				{
 					Name: "status",
 					In:   "query",
 				}: params.Status,

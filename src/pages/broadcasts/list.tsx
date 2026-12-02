@@ -12,6 +12,7 @@ import { AddButtonLink } from '../../components/PageHeader.tsx'
 import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { ActiveTableFilters } from '../../components/TableFilters.tsx'
+import { useTableSearch } from '../../components/useTableSearch.tsx'
 import {
   siteBroadcastsArchiveMutation,
   siteBroadcastsUnarchiveMutation,
@@ -47,7 +48,7 @@ export function BroadcastsListPage() {
   })
   const cancelBroadcast = useCancelBroadcast(workspaceId)
   const search = broadcastsRoute.useSearch()
-  const { archived = false, channel, status } = search
+  const { archived = false, name, channel, status } = search
   const routeNavigate = broadcastsRoute.useNavigate()
   // The filters a change keeps; a change starts again from the first page.
   const changeFilter = (patch: Partial<ReturnType<typeof broadcastsRoute.useSearch>>) =>
@@ -56,6 +57,11 @@ export function BroadcastsListPage() {
       replace: true,
       viewTransition: false,
     })
+  const textFilter = useTableSearch(
+    name,
+    t(($) => $.broadcasts.searchPlaceholder),
+    (value) => changeFilter({ name: value }),
+  )
   const activeFilters = []
   if (channel) {
     activeFilters.push({
@@ -86,19 +92,20 @@ export function BroadcastsListPage() {
       </ButtonLink>
     ),
   }
-  if (channel || status) {
+  if (name || channel || status) {
     empty = {
       title: t(($) => $.broadcasts.noMatches),
       action: (
         <Button
           variant="default"
-          onClick={() =>
+          onClick={() => {
+            textFilter.header.onClearDraft()
             void routeNavigate({
               search: {},
               replace: true,
               viewTransition: false,
             })
-          }
+          }}
         >
           {t(($) => $.table.clearFilter)}
         </Button>
@@ -132,6 +139,7 @@ export function BroadcastsListPage() {
             />
           ),
           toolbar: <ActiveTableFilters filters={activeFilters} />,
+          ...textFilter.header,
         }}
         empty={empty}
         onRowClick={(record) =>

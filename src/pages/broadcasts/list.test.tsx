@@ -246,6 +246,27 @@ test('a list opened on a Channel asks the API for that Channel only', async () =
   expect(channels).toEqual(['email'])
 })
 
+// The name search goes to the URL a moment after the last keystroke, trimmed, and the list asks the
+// API for it.
+test('typing a name puts it in the URL and asks the API for it', async () => {
+  const names: (string | null)[] = []
+  worker.use(
+    handleSiteBroadcastsList(({ request }) => {
+      names.push(new URL(request.url).searchParams.get('name'))
+      return HttpResponse.json(page([DRAFT]))
+    }),
+  )
+
+  const { screen, router } = await renderWithRouter(
+    <BroadcastsListPage />,
+    withSearch(LIST_ROUTE, { page: '2' }),
+  )
+  await screen.getByRole('textbox', { name: 'Search by name' }).fill(' spring ')
+
+  await expect.poll(() => router.state.location.search).toEqual({ name: 'spring' })
+  await expect.poll(() => names.at(-1)).toBe('spring')
+})
+
 // The status filter lists every status a broadcast can be in, cancelled included (ADR 0150), and
 // keeps the choice in the URL; a list opened on a status asks the API for it.
 test('the list filters by status through the URL', async () => {

@@ -14037,6 +14037,11 @@ export type SiteBroadcastsListFilterArchived = boolean;
 export type SiteBroadcastsListFilterChannel = BroadcastChannel;
 
 /**
+ * Keeps the broadcasts whose name contains this text, ignoring case
+ */
+export type SiteBroadcastsListFilterName = string;
+
+/**
  * The order of the list: `newest` when absent
  */
 export type SiteBroadcastsListFilterOrder = SiteBroadcastsOrder;
@@ -17782,6 +17787,10 @@ export type SiteBroadcastsListData = {
      * true lists the archived broadcasts instead of the kept ones; the default hides them
      */
     archived?: boolean;
+    /**
+     * Keeps the broadcasts whose name contains this text, ignoring case
+     */
+    name?: string;
     /**
      * Only the broadcasts in one of these statuses; every status when absent
      */

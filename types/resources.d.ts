@@ -774,6 +774,7 @@ export default interface Resources {
         "title": "Schedule this broadcast?"
       },
       "scheduleLabel": "Schedule for",
+      "searchPlaceholder": "Search by name",
       "segmentAll": "All contacts",
       "segmentNote": "Unsubscribed contacts are always excluded.",
       "segmentNoteSms": "It goes to the contacts whose phone has an SMS confirmation and has not opted out of texts. Each number is checked again when its text is sent.",

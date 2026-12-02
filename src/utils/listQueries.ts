@@ -64,7 +64,7 @@ export const automationsListQuery = (
 export const broadcastsListQuery = (
   workspaceId: string,
   search: Archivable &
-    Filters<Pick<Query<SiteBroadcastsListData>, 'channel'>> & {
+    Filters<Pick<Query<SiteBroadcastsListData>, 'name' | 'channel'>> & {
       status?: NonNullable<Query<SiteBroadcastsListData>['status']>[number] | undefined
     },
 ) =>
@@ -73,6 +73,7 @@ export const broadcastsListQuery = (
     query: {
       ...paging(search),
       archived: search.archived ?? false,
+      ...(search.name && { name: search.name }),
       ...(search.channel && { channel: search.channel }),
       ...(search.status && { status: [search.status] }),
     },

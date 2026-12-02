@@ -4684,6 +4684,9 @@
             "$ref": "#/components/parameters/SiteBroadcastsListFilter.archived"
           },
           {
+            "$ref": "#/components/parameters/SiteBroadcastsListFilter.name"
+          },
+          {
             "$ref": "#/components/parameters/SiteBroadcastsListFilter.status"
           },
           {
@@ -12051,6 +12054,16 @@
         "description": "Only the broadcasts on this Channel; every Channel when absent",
         "schema": {
           "$ref": "#/components/schemas/BroadcastChannel"
+        },
+        "explode": false
+      },
+      "SiteBroadcastsListFilter.name": {
+        "name": "name",
+        "in": "query",
+        "required": false,
+        "description": "Keeps the broadcasts whose name contains this text, ignoring case",
+        "schema": {
+          "type": "string"
         },
         "explode": false
       },

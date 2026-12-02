@@ -202,6 +202,7 @@ func (c *InputsImpl) BroadcastUpdate(source *external.UpdateBroadcastInput) (bro
 func (c *InputsImpl) BroadcastsListFilter(source external.BroadcastsListParams) broadcasts.ListFilter {
 	var broadcastsListFilter broadcasts.ListFilter
 	broadcastsListFilter.Archived = boolIn(source.Archived)
+	// broadcastsListFilter.Name: ignore
 	// broadcastsListFilter.Statuses: ignore
 	broadcastsListFilter.Channel = broadcastChannelPtrIn(c, source.Channel)
 	// broadcastsListFilter.Order: ignore

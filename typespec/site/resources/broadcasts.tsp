@@ -278,6 +278,9 @@ model SiteBroadcastsListFilter {
   /** true lists the archived broadcasts instead of the kept ones; the default hides them */
   @query archived?: boolean;
 
+  /** Keeps the broadcasts whose name contains this text, ignoring case */
+  @query name?: string;
+
   /** Only the broadcasts in one of these statuses; every status when absent */
   @query(#{ explode: true }) status?: BroadcastStatus[];
 

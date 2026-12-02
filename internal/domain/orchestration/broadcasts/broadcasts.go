@@ -581,6 +581,8 @@ func (m *Module) SendTest(ctx context.Context, s *ent.Scoped, id int64, to outbo
 // newest first when empty).
 type ListFilter struct {
 	Archived bool
+	// Name keeps the Broadcasts whose name contains it, ignoring case.
+	Name     string
 	Statuses []broadcast.Status
 	Channel  *channels.Channel
 	Order    Order
@@ -591,6 +593,9 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f
 	q := s.Broadcast().Query()
 	if f.Archived {
 		q = s.Broadcast().QueryArchived()
+	}
+	if f.Name != "" {
+		q = q.Where(broadcast.NameContainsFold(f.Name))
 	}
 	if len(f.Statuses) > 0 {
 		q = q.Where(broadcast.StatusIn(f.Statuses...))

@@ -340,6 +340,7 @@ func (c *InputsImpl) BroadcastUpdate(source *site.UpdateBroadcastInput) (broadca
 func (c *InputsImpl) BroadcastsListFilter(source site.SiteBroadcastsListParams) broadcasts.ListFilter {
 	var broadcastsListFilter broadcasts.ListFilter
 	broadcastsListFilter.Archived = boolIn(source.Archived)
+	broadcastsListFilter.Name = stringIn(source.Name)
 	broadcastsListFilter.Statuses = c.BroadcastStatuses(source.Status)
 	broadcastsListFilter.Channel = broadcastChannelPtrIn(c, source.Channel)
 	// broadcastsListFilter.Order: ignore
