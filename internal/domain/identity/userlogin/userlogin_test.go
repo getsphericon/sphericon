@@ -126,7 +126,7 @@ func TestAProvidersChallengeCarriesItsMethodAndTimeToTheSecondStep(t *testing.T)
 // ADR 0030: an Unverified User is refused by the gate, and nothing is recorded.
 func TestTheVerificationGateRefusesAnUnverifiedUser(t *testing.T) {
 	r := newRig(t)
-	u, err := r.users.UserByLoginAddress(t.Context(), fixtures.FreshUnverifiedUserEmail)
+	u, err := r.users.UserByEmail(t.Context(), fixtures.FreshUnverifiedUserEmail)
 	require.NoError(t, err)
 
 	_, err = r.module.Password(t.Context(), fixtures.FreshUnverifiedUserEmail, "whatever")

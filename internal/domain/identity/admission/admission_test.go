@@ -22,7 +22,7 @@ var afterRitasGrace = time.Date(2026, 3, 9, 0, 0, 0, 0, time.UTC)
 func TestAMemberIsAdmittedToTheirWorkspaceWithItsScopeAndTheirMembership(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	got, err := testhelper.Module[*admission.Module](env).Admit(t.Context(), admission.Request{UserID: fixtures.MemberMaryID, WorkspaceID: fixtures.AcmeID})
+	got, err := testhelper.Module[*admission.Module](env).Admit(t.Context(), admission.Request{User: env.User(t, fixtures.MemberMaryID), WorkspaceID: fixtures.AcmeID})
 
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.AcmeMemberMembershipID, got.Membership.ID)
@@ -35,7 +35,7 @@ func TestAMemberIsAdmittedToTheirWorkspaceWithItsScopeAndTheirMembership(t *test
 func TestARequestOfNoWorkspaceAdmitsTheUserAlone(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	got, err := testhelper.Module[*admission.Module](env).Admit(t.Context(), admission.Request{UserID: fixtures.MemberMaryID})
+	got, err := testhelper.Module[*admission.Module](env).Admit(t.Context(), admission.Request{User: env.User(t, fixtures.MemberMaryID)})
 
 	require.NoError(t, err)
 	assert.Equal(t, admission.Admitted{}, got)
@@ -47,13 +47,13 @@ func TestTheRefusalsComeInOneOrder(t *testing.T) {
 	env := testhelper.Setup(t)
 	module := testhelper.Module[*admission.Module](env)
 
-	_, notMember := module.Admit(t.Context(), admission.Request{UserID: fixtures.UmbrellaOwnerRitaID, WorkspaceID: fixtures.KramericaID})
-	_, withheld := module.Admit(t.Context(), admission.Request{UserID: fixtures.UmbrellaOwnerRitaID, WorkspaceID: fixtures.UmbrellaID, At: afterRitasGrace})
+	_, notMember := module.Admit(t.Context(), admission.Request{User: env.User(t, fixtures.UmbrellaOwnerRitaID), WorkspaceID: fixtures.KramericaID})
+	_, withheld := module.Admit(t.Context(), admission.Request{User: env.User(t, fixtures.UmbrellaOwnerRitaID), WorkspaceID: fixtures.UmbrellaID, At: afterRitasGrace})
 	env.PutSignupItemsInEffect(t.Context(), fixtures.ServiceTermsID)
-	_, pendingAndNotMember := module.Admit(t.Context(), admission.Request{UserID: fixtures.UmbrellaOwnerRitaID, WorkspaceID: fixtures.KramericaID})
-	_, pendingAndWithheld := module.Admit(t.Context(), admission.Request{UserID: fixtures.UmbrellaOwnerRitaID, WorkspaceID: fixtures.UmbrellaID, At: afterRitasGrace})
+	_, pendingAndNotMember := module.Admit(t.Context(), admission.Request{User: env.User(t, fixtures.UmbrellaOwnerRitaID), WorkspaceID: fixtures.KramericaID})
+	_, pendingAndWithheld := module.Admit(t.Context(), admission.Request{User: env.User(t, fixtures.UmbrellaOwnerRitaID), WorkspaceID: fixtures.UmbrellaID, At: afterRitasGrace})
 	_, letThrough := module.Admit(t.Context(), admission.Request{
-		UserID: fixtures.UmbrellaOwnerRitaID, WorkspaceID: fixtures.UmbrellaID, At: afterRitasGrace,
+		User: env.User(t, fixtures.UmbrellaOwnerRitaID), WorkspaceID: fixtures.UmbrellaID, At: afterRitasGrace,
 		WhileAcceptancePending: true, StrongSession: true,
 	})
 
@@ -69,9 +69,9 @@ func TestAUserWithARequiredAcceptancePendingIsRefusedInAndOutOfAWorkspace(t *tes
 	module := testhelper.Module[*admission.Module](env)
 	env.PutSignupItemsInEffect(t.Context(), fixtures.ServiceTermsID)
 
-	_, inWorkspace := module.Admit(t.Context(), admission.Request{UserID: fixtures.MemberMaryID, WorkspaceID: fixtures.AcmeID})
-	_, outside := module.Admit(t.Context(), admission.Request{UserID: fixtures.MemberMaryID})
-	_, letThrough := module.Admit(t.Context(), admission.Request{UserID: fixtures.MemberMaryID, WorkspaceID: fixtures.AcmeID, WhileAcceptancePending: true})
+	_, inWorkspace := module.Admit(t.Context(), admission.Request{User: env.User(t, fixtures.MemberMaryID), WorkspaceID: fixtures.AcmeID})
+	_, outside := module.Admit(t.Context(), admission.Request{User: env.User(t, fixtures.MemberMaryID)})
+	_, letThrough := module.Admit(t.Context(), admission.Request{User: env.User(t, fixtures.MemberMaryID), WorkspaceID: fixtures.AcmeID, WhileAcceptancePending: true})
 
 	require.ErrorIs(t, inWorkspace, users.ErrAcceptancePending)
 	require.ErrorIs(t, outside, users.ErrAcceptancePending)
@@ -84,7 +84,7 @@ func TestTheTwoFactorRequirementLetsThroughWhatTheRequestAllows(t *testing.T) {
 	env := testhelper.Setup(t)
 	module := testhelper.Module[*admission.Module](env)
 	admit := func(r admission.Request) error {
-		r.UserID, r.WorkspaceID = fixtures.UmbrellaOwnerRitaID, fixtures.UmbrellaID
+		r.User, r.WorkspaceID = env.User(t, fixtures.UmbrellaOwnerRitaID), fixtures.UmbrellaID
 		_, err := module.Admit(t.Context(), r)
 		return err
 	}
@@ -92,7 +92,7 @@ func TestTheTwoFactorRequirementLetsThroughWhatTheRequestAllows(t *testing.T) {
 	require.ErrorIs(t, admit(admission.Request{At: afterRitasGrace}), secondfactors.ErrSecondFactorRequired)
 	require.NoError(t, admit(admission.Request{At: afterRitasGrace, StrongSession: true}), "a strong session meets the requirement")
 	require.NoError(t, admit(admission.Request{At: afterRitasGrace, WhileWithheld: true}), "an operation that lets a withheld User through")
-	_, outside := module.Admit(t.Context(), admission.Request{UserID: fixtures.UmbrellaOwnerRitaID, At: afterRitasGrace})
+	_, outside := module.Admit(t.Context(), admission.Request{User: env.User(t, fixtures.UmbrellaOwnerRitaID), At: afterRitasGrace})
 	require.NoError(t, outside, "an operation of no Workspace")
 }
 
@@ -101,7 +101,7 @@ func TestTheTwoFactorRequirementLetsThroughWhatTheRequestAllows(t *testing.T) {
 func TestATokenIsAdmittedToItsMembershipAsTheSessionWouldBe(t *testing.T) {
 	env := testhelper.Setup(t)
 	module := testhelper.Module[*admission.Module](env)
-	member, err := testhelper.Module[*memberships.Module](env).Scope(t.Context(), fixtures.UmbrellaOwnerRitaID, fixtures.UmbrellaID)
+	member, err := testhelper.Module[*memberships.Module](env).Scope(t.Context(), env.User(t, fixtures.UmbrellaOwnerRitaID), fixtures.UmbrellaID)
 	require.NoError(t, err)
 	rita := member.Membership
 

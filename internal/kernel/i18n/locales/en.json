@@ -231,7 +231,6 @@
   "errors.second_factor_required": "this workspace requires a second factor",
   "errors.new_email_must_differ": "new email must differ from the current one",
   "errors.destination_invalid": "invalid destination",
-  "errors.email_empty": "email must not be empty",
   "errors.suppression_not_found": "suppression not found",
   "errors.invitation_not_found": "invitation not found",
   "errors.invitation_link_not_found": "invitation not found or expired",

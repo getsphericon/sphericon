@@ -68,7 +68,7 @@ func TestDecideRecordsOnlyWellFormedApprovals(t *testing.T) {
 	s := newModule(env, env.DB)
 	good := oauthclients.Decision{
 		ClientID: fixtureClientID, RedirectURI: fixtureRedirectURI, State: "st",
-		CodeChallenge: oauth2.S256ChallengeFromVerifier(verifier), Scope: "contacts:read", Admission: johnInAcme, Approve: true,
+		CodeChallenge: oauth2.S256ChallengeFromVerifier(verifier), Scope: "contacts:read", Admission: johnInAcme(t, env), Approve: true,
 	}
 	// The codes minted for this test's request: the fixtures hold codes of their own.
 	codes := func() int {
@@ -135,7 +135,7 @@ func TestDecideAdmitsTheUserToTheWorkspaceFirst(t *testing.T) {
 	s := newModule(env, env.DB)
 	approval := oauthclients.Decision{
 		ClientID: fixtureClientID, RedirectURI: fixtureRedirectURI,
-		CodeChallenge: oauth2.S256ChallengeFromVerifier(verifier), Scope: "contacts:read", Admission: johnInAcme, Approve: true,
+		CodeChallenge: oauth2.S256ChallengeFromVerifier(verifier), Scope: "contacts:read", Admission: johnInAcme(t, env), Approve: true,
 	}
 	denial := approval
 	denial.Approve = false
@@ -164,7 +164,7 @@ func TestClaimCodeChecksTheRequestBeforeItSpendsTheCode(t *testing.T) {
 	clients := newModule(env, env.DB)
 	target, err := clients.Decide(t.Context(), oauthclients.Decision{
 		ClientID: fixtureClientID, RedirectURI: fixtureRedirectURI,
-		CodeChallenge: oauth2.S256ChallengeFromVerifier(verifier), Scope: "contacts:read", Admission: johnInAcme, Approve: true,
+		CodeChallenge: oauth2.S256ChallengeFromVerifier(verifier), Scope: "contacts:read", Admission: johnInAcme(t, env), Approve: true,
 	})
 	require.NoError(t, err)
 	u, err := url.Parse(target)
@@ -197,7 +197,10 @@ func TestClaimCodeChecksTheRequestBeforeItSpendsTheCode(t *testing.T) {
 }
 
 // johnInAcme is a request of John, the Owner of Acme, on his session, deciding for Acme.
-var johnInAcme = admission.Request{UserID: fixtures.OwnerJohnID, WorkspaceID: fixtures.AcmeID}
+func johnInAcme(t *testing.T, env *testhelper.TestEnv) admission.Request {
+	t.Helper()
+	return admission.Request{User: env.User(t, fixtures.OwnerJohnID), WorkspaceID: fixtures.AcmeID}
+}
 
 // newModule is the OAuth clients module over client with the production metadata fetcher, which
 // admits the User over the test's database.

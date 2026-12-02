@@ -60,7 +60,7 @@ func (h *Handlers) Access(req middleware.Request, next middleware.Next) (middlew
 		return next(req)
 	}
 	r := admission.Request{
-		UserID:                 session.User.ID,
+		User:                   session.User,
 		StrongSession:          currentSession(req.Context).Method.Strong(),
 		WhileAcceptancePending: a.whileAcceptancePending,
 		WhileWithheld:          a.whileWithheld,

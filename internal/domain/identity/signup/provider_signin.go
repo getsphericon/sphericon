@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"log/slog"
-	"strings"
 	"time"
 
 	"github.com/samber/lo"
@@ -13,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/consentrecord"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
+	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
@@ -37,13 +37,7 @@ type ProviderSignInInput struct {
 	Code string
 	// Session is the User and the session epoch of the session the browser presented; zero when
 	// it presented none that verifies. Only a link flow reads it.
-	Session SessionHolder
-}
-
-// SessionHolder is who a session was issued to and under which session epoch.
-type SessionHolder struct {
-	UserID int64
-	Epoch  int64
+	Session users.SessionHolder
 }
 
 // ProviderSignInOutcome is what a sign-in through a Sign-in provider did.
@@ -134,23 +128,17 @@ func (m *Module) SignInWithProvider(ctx context.Context, in ProviderSignInInput)
 		return &ProviderSignInResult{Outcome: PendingSignupKept, Pending: signedIn.Pending, At: at}, nil
 	}
 	usr := signedIn.User
-	due, err := m.factors.Active(ctx, usr.ID)
-	if err != nil {
+	// A provider replaces only the password step: an enrolled Second factor still gets the
+	// challenge of ADR 0020, finished through the same second step (and the same Login throttle)
+	// as after a password.
+	binding, err := m.factors.ChallengeBinding(ctx, usr)
+	switch {
+	case err == nil:
+		return &ProviderSignInResult{Outcome: SecondFactorDue, User: usr, ChallengeBinding: binding, At: at}, nil
+	case !errors.Is(err, secondfactors.ErrNotActive):
 		return nil, err
 	}
-	if due {
-		// A provider replaces only the password step: an enrolled Second factor still gets the
-		// challenge of ADR 0020, finished through the same second step (and the same Login
-		// throttle) as after a password.
-		binding, err := m.factors.ChallengeBinding(ctx, usr)
-		if err != nil {
-			return nil, err
-		}
-		return &ProviderSignInResult{Outcome: SecondFactorDue, User: usr, ChallengeBinding: binding, At: at}, nil
-	}
-	if err := m.users.RecordLogin(ctx, usr, flow.Provider); err != nil {
-		slog.ErrorContext(ctx, "audit: login not recorded", "error", err)
-	}
+	m.users.RecordLogin(ctx, usr, flow.Provider)
 	return &ProviderSignInResult{Outcome: SignedIn, User: usr, At: at}, nil
 }
 
@@ -190,7 +178,7 @@ func (m *Module) StartLink(ctx context.Context, u *ent.User, in LinkStartInput) 
 // linkIdentity finishes a link flow: only the browser whose live session is the User's the flow
 // names adds the provider's subject to that User (ADR 0048). A session of another User, or one a
 // later session epoch ended, is ReasonInvalidState; a subject of another User ReasonIdentityInUse.
-func (m *Module) linkIdentity(ctx context.Context, flow signinprovider.Flow, session SessionHolder, subject string, at time.Time) (*ProviderSignInResult, error) {
+func (m *Module) linkIdentity(ctx context.Context, flow signinprovider.Flow, session users.SessionHolder, subject string, at time.Time) (*ProviderSignInResult, error) {
 	if session.UserID != flow.LinkUserID {
 		return nil, &users.SigninRefusedError{Reason: signinprovider.ReasonInvalidState}
 	}
@@ -229,7 +217,7 @@ func (m *Module) signInWithIdentity(ctx context.Context, in users.ProviderLogin)
 	// links nothing, before the decision can. A provider whose proof of the email is not
 	// accepted is left to the decision (a Linked identity may still sign in, then is held to
 	// the address below).
-	if in.TrustFailure == "" && !strings.EqualFold(strings.TrimSpace(in.Email), lo.FromPtr(in.Invitation.Email)) {
+	if in.TrustFailure == "" && in.Email != lo.FromPtr(in.Invitation.Email) {
 		return nil, &users.SigninRefusedError{Reason: signinprovider.ReasonInvitationEmailMismatch}
 	}
 	in.SurveyDue = false
@@ -241,7 +229,7 @@ func (m *Module) signInWithIdentity(ctx context.Context, in users.ProviderLogin)
 		// The pending sign-up keeps the Invitation, which its completion accepts.
 		return signedIn, nil
 	}
-	if !strings.EqualFold(signedIn.User.Email, lo.FromPtr(in.Invitation.Email)) {
+	if signedIn.User.Email != lo.FromPtr(in.Invitation.Email) {
 		// A Linked identity of an account with another address: nothing was created.
 		return nil, &users.SigninRefusedError{Reason: signinprovider.ReasonInvitationEmailMismatch}
 	}
@@ -358,8 +346,9 @@ func lostRace(err error) bool {
 // Sign-up does when its link is followed (ADR 0030). The User has no password: the
 // provider proved the address, so no mail is sent. Its email is proven now.
 func (m *Module) createFromProvider(ctx context.Context, in users.ProviderLogin) (*ent.User, error) {
-	created, _, err := m.verified(ctx, provenNow, func(tx *ent.Client, _ events.Publisher) (*ent.User, error) {
-		return m.users.CreateProviderUserIn(ctx, tx, in)
+	created, _, err := m.verified(ctx, func(tx *ent.Client, _ events.Publisher) (*ent.User, *ent.Workspace, error) {
+		usr, err := m.users.CreateProviderUserIn(ctx, tx, in)
+		return m.provedIn(ctx, tx, usr, err)
 	})
 	return created, err
 }
@@ -370,8 +359,9 @@ func (m *Module) createFromProvider(ctx context.Context, in users.ProviderLogin)
 // give it. A pending Invitation to the address is not touched. users.ErrAlreadyVerified when the
 // User is no longer Unverified.
 func (m *Module) takeOver(ctx context.Context, holderID int64, in users.ProviderLogin) (*ent.User, error) {
-	taken, _, err := m.verified(ctx, provenNow, func(tx *ent.Client, _ events.Publisher) (*ent.User, error) {
-		return m.users.TakeOverIn(ctx, tx, holderID, in)
+	taken, _, err := m.verified(ctx, func(tx *ent.Client, _ events.Publisher) (*ent.User, *ent.Workspace, error) {
+		usr, err := m.users.TakeOverIn(ctx, tx, holderID, in)
+		return m.provedIn(ctx, tx, usr, err)
 	})
 	return taken, err
 }
@@ -403,17 +393,15 @@ func (m *Module) CompletePendingSignup(ctx context.Context, reference string, an
 	}
 	in := users.CompletePendingSignupInput{ID: id, Consents: consents, SurveyDue: m.surveyDue()}
 	var taken *ent.PendingSignup
-	completed, _, err := m.verified(ctx, provenNow, func(tx *ent.Client, _ events.Publisher) (*ent.User, error) {
+	completed, _, err := m.verified(ctx, func(tx *ent.Client, _ events.Publisher) (*ent.User, *ent.Workspace, error) {
 		done, err := m.users.CompletePendingSignupIn(ctx, tx, in)
 		taken = done.Pending
-		return done.User, err
+		return m.provedIn(ctx, tx, done.User, err)
 	})
 	if err != nil {
 		return nil, err
 	}
-	if err := m.users.RecordLogin(ctx, completed, taken.Provider); err != nil {
-		slog.ErrorContext(ctx, "audit: login not recorded", "error", err)
-	}
+	m.users.RecordLogin(ctx, completed, taken.Provider)
 	return &SignupCompleted{User: completed, PendingSignup: taken}, nil
 }
 

@@ -226,7 +226,6 @@ var (
 	ErrorsDkimSelectorInvalid                             = ID{key: "errors.dkim_selector_invalid"}
 	ErrorsDownloadLinkInvalid                             = ID{key: "errors.download_link_invalid"}
 	ErrorsEmailDomainNoMail                               = ID{key: "errors.email_domain_no_mail"}
-	ErrorsEmailEmpty                                      = ID{key: "errors.email_empty"}
 	ErrorsEmailExists                                     = ID{key: "errors.email_exists"}
 	ErrorsEmailInvalid                                    = ID{key: "errors.email_invalid"}
 	ErrorsEmailRequired                                   = ID{key: "errors.email_required"}

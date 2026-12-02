@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"github.com/coreos/go-oidc/v3/oidc"
+	"github.com/samber/lo"
 	"golang.org/x/oauth2"
 
 	"github.com/getsphericon/sphericon/config"
@@ -61,7 +62,9 @@ func Reasons() []Reason {
 type Profile struct {
 	Subject string
 	Name    string
-	Email   string
+	// Email is the address the provider gives, in Email case (emailcase.Of): the case every
+	// owner of an address stores and looks it up in (ADR 0107).
+	Email string
 	// EmailVerified is the provider's own claim that the person controls Email.
 	EmailVerified bool
 	// HostedDomain is Google's `hd` claim: the Workspace domain that owns the account.
@@ -304,11 +307,8 @@ func (p *Providers) Trust(name string, profile Profile) Reason {
 // DisplayName is what a person calls the provider: the catalog's name for it, or the registry
 // name for one this build no longer knows.
 func DisplayName(name string) string {
-	entries := catalog()
-	for i := range entries {
-		if entries[i].Name == name {
-			return entries[i].DisplayName
-		}
+	if e, ok := lo.Find(catalog(), func(e Entry) bool { return e.Name == name }); ok {
+		return e.DisplayName
 	}
 	return name
 }

@@ -1,11 +1,8 @@
 package users
 
 import (
-	"crypto/sha256"
-	"crypto/subtle"
-	"encoding/hex"
-
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
+	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 )
 
 // NewUser is a User a Sign-up creates (internal/domain/identity/signup), with the Consent
@@ -24,8 +21,7 @@ func BrowserHash(value string) string {
 	if value == "" {
 		return ""
 	}
-	sum := sha256.Sum256([]byte(value))
-	return hex.EncodeToString(sum[:])
+	return credentials.HashSecret(value)
 }
 
 // SameBrowser reports whether a request's Sign-up browser cookie value is the one whose hash a
@@ -35,5 +31,5 @@ func SameBrowser(tokenHash, cookieValue string) bool {
 	if tokenHash == "" || cookieValue == "" {
 		return false
 	}
-	return subtle.ConstantTimeCompare([]byte(tokenHash), []byte(BrowserHash(cookieValue))) == 1
+	return credentials.VerifySecret(cookieValue, tokenHash)
 }

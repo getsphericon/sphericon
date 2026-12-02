@@ -71,7 +71,7 @@ func (h *Handlers) SiteAuthSigninCallback(ctx context.Context, params siteapi.Si
 	in := inputs.SigninCallback(params)
 	in.Flow = flow
 	if id, epoch, ok := h.sessions.Holder(session); ok {
-		in.Session = signup.SessionHolder{UserID: id, Epoch: epoch}
+		in.Session = users.SessionHolder{UserID: id, Epoch: epoch}
 	}
 	res, err := h.signUp.SignInWithProvider(ctx, in)
 	if refused, ok := errors.AsType[*users.SigninRefusedError](err); ok {

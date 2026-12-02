@@ -58,5 +58,9 @@ func (u *UseCase) Restore(ctx context.Context, in RestoreInput) (View, error) {
 		return View{}, err
 	}
 	// The Workspace is live again, so the User's Owner Membership resolves like any other.
-	return u.memberView(ctx, in.UserID, workspaceID, in.Actor, in.StrongSession)
+	usr, err := u.users.User(ctx, in.UserID)
+	if err != nil {
+		return View{}, err
+	}
+	return u.memberView(ctx, usr, workspaceID, in.Actor, in.StrongSession)
 }

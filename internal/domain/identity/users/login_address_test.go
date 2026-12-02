@@ -14,14 +14,14 @@ import (
 
 // The lookup of a login address ignores its case, so an address typed in another case than the
 // stored one still finds its User.
-func TestUserByLoginAddressIgnoresTheCaseOfTheAddress(t *testing.T) {
+func TestUserByEmailIgnoresTheCaseOfTheAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	acc := testhelper.Module[*users.Module](env)
 
-	found, err := acc.UserByLoginAddress(t.Context(), "Info@GetSphericon.com")
+	found, err := acc.UserByEmail(t.Context(), "Info@GetSphericon.com")
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.OwnerJohnID, found.ID)
 
-	_, err = acc.UserByLoginAddress(t.Context(), "nobody@example.com")
+	_, err = acc.UserByEmail(t.Context(), "nobody@example.com")
 	assert.True(t, ent.IsNotFound(err))
 }

@@ -25,10 +25,13 @@ type CreateInput struct {
 // answers the View. A User's first Workspace, created by the step
 // that makes it Verified, is the Sign-up's (internal/domain/identity/signup).
 func (u *UseCase) Create(ctx context.Context, in CreateInput) (View, error) {
-	var ws *ent.Workspace
+	var (
+		ws  *ent.Workspace
+		usr *ent.User
+	)
 	err := u.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
-		usr, err := u.users.VerifiedIn(ctx, tx, in.UserID)
-		if err != nil {
+		var err error
+		if usr, err = u.users.VerifiedIn(ctx, tx, in.UserID); err != nil {
 			return err
 		}
 		sendCap, err := u.defaultSendCap.StartingIn(ctx, tx)
@@ -41,13 +44,13 @@ func (u *UseCase) Create(ctx context.Context, in CreateInput) (View, error) {
 	if err != nil {
 		return View{}, err
 	}
-	return u.memberView(ctx, in.UserID, ws.ID, events.Actor{}, in.StrongSession)
+	return u.memberView(ctx, usr, ws.ID, events.Actor{}, in.StrongSession)
 }
 
-// memberView is the View of the live Workspace workspaceID for its member userID, whose Membership
+// memberView is the View of the live Workspace workspaceID for its member usr, whose Membership
 // the use case resolves as the scope middleware would (memberships.Module.Scope).
-func (u *UseCase) memberView(ctx context.Context, userID, workspaceID int64, actor events.Actor, strongSession bool) (View, error) {
-	member, err := u.memberships.Scope(ctx, userID, workspaceID)
+func (u *UseCase) memberView(ctx context.Context, usr *ent.User, workspaceID int64, actor events.Actor, strongSession bool) (View, error) {
+	member, err := u.memberships.Scope(ctx, usr, workspaceID)
 	if err != nil {
 		return View{}, err
 	}

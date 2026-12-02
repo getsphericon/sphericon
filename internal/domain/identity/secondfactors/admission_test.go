@@ -25,7 +25,7 @@ var (
 // Workspace workspaceID names, as the admission does before it asks the requirement.
 func admission(t *testing.T, env *testhelper.TestEnv, userID, workspaceID int64) (*secondfactors.Module, *ent.Membership) {
 	t.Helper()
-	member, err := testhelper.Module[*memberships.Module](env).Scope(t.Context(), userID, workspaceID)
+	member, err := testhelper.Module[*memberships.Module](env).Scope(t.Context(), env.User(t, userID), workspaceID)
 	require.NoError(t, err)
 	m := member.Membership
 	return testhelper.Module[*secondfactors.Module](env), m

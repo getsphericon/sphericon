@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
 	"github.com/getsphericon/sphericon/internal/kernel/authtoken"
+	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 	"github.com/getsphericon/sphericon/internal/kernel/totp"
 )
 
@@ -20,10 +21,10 @@ const loginKind = throttle.KindStaffLogin
 // staffStore is the Staff member's side of the login module's seam.
 type staffStore struct{ m *Module }
 
-// Lookup finds a Staff member by normalized email. A second factor always follows a
+// Lookup finds a Staff member by email, whatever its case. A second factor always follows a
 // right password: the TOTP is mandatory, enrolled at the first sign-in.
 func (s staffStore) Lookup(ctx context.Context, address string) (login.Account[*ent.StaffMember], bool, error) {
-	op, err := s.m.ent.StaffMember.Query().Where(entstaffmember.Email(address)).Only(ctx)
+	op, err := s.m.ent.StaffMember.Query().Where(entstaffmember.Email(emailcase.Of(address))).Only(ctx)
 	if ent.IsNotFound(err) {
 		return login.Account[*ent.StaffMember]{}, false, nil
 	}
@@ -95,7 +96,13 @@ func (m *Module) enrolment(ctx context.Context, op *ent.StaffMember) (*totp.Key,
 	if Enrolled(op) {
 		return nil, nil
 	}
-	key, _, err := m.pendingEnrolment(ctx, op)
+	// The password step's challenge stored the pending key (mintChallenge): read it back rather
+	// than mint one more from op, which predates it.
+	stored, err := m.ent.StaffMember.Get(ctx, op.ID)
+	if err != nil {
+		return nil, err
+	}
+	key, _, err := m.pendingEnrolment(ctx, stored)
 	return key, err
 }
 
@@ -126,7 +133,7 @@ func (m *Module) pendingEnrolment(ctx context.Context, op *ent.StaffMember) (*to
 			return nil, nil, err
 		}
 		n, err := m.ent.StaffMember.Update().
-			Where(entstaffmember.ID(op.ID), entstaffmember.Or(entstaffmember.TotpSecretEncryptedIsNil(), entstaffmember.TotpSecretEncrypted(""))).
+			Where(entstaffmember.ID(op.ID), entstaffmember.TotpSecretEncryptedIsNil()).
 			SetTotpSecretEncrypted(sealed).
 			SetTotpLastStep(0).
 			Save(ctx)

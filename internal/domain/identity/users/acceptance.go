@@ -171,7 +171,7 @@ func (a *Module) invitee(ctx context.Context, tx *ent.Client, inv *ent.Invitatio
 		return nil, false, lifecycle.ErrInvalidTransition
 	}
 	email := *inv.Email
-	u, err = tx.User.Query().Where(user.EmailEqualFold(email)).Only(ctx)
+	u, err = tx.User.Query().Where(user.Email(email)).Only(ctx)
 	if err != nil && !ent.IsNotFound(err) {
 		return nil, false, err
 	}
@@ -226,7 +226,8 @@ func ownSession(invitedEmail, sessionEmail string) error {
 	if sessionEmail == "" {
 		return ErrSignInRequired
 	}
-	if !strings.EqualFold(sessionEmail, invitedEmail) {
+	// Both are stored addresses, in Email case.
+	if sessionEmail != invitedEmail {
 		return ErrWrongAccount
 	}
 	return nil

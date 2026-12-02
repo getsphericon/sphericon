@@ -8,10 +8,12 @@ import (
 
 	"github.com/go-webauthn/webauthn/protocol"
 	"github.com/go-webauthn/webauthn/webauthn"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/passkey"
 	"github.com/getsphericon/sphericon/internal/domain/identity/login"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
@@ -57,11 +59,8 @@ func (p *Module) FindLogin(ctx context.Context, response []byte) (*ent.User, err
 		return nil, ErrPasskeyUnknown
 	}
 	row, err := p.ent.Passkey.Query().Where(passkey.CredentialID(parsed.RawID)).WithUser().Only(ctx)
-	if ent.IsNotFound(err) {
-		return nil, ErrPasskeyUnknown
-	}
 	if err != nil {
-		return nil, err
+		return nil, db.NotFoundAs(err, ErrPasskeyUnknown)
 	}
 	return row.Edges.User, nil
 }
@@ -177,12 +176,7 @@ func (p *Module) finishAssertion(ctx context.Context, u *ent.User, purpose cerem
 }
 
 func ownedBy(rows []*ent.Passkey, credentialID []byte) (*ent.Passkey, bool) {
-	for _, r := range rows {
-		if bytes.Equal(r.CredentialID, credentialID) {
-			return r, true
-		}
-	}
-	return nil, false
+	return lo.Find(rows, func(r *ent.Passkey) bool { return bytes.Equal(r.CredentialID, credentialID) })
 }
 
 // credentialsOf rebuilds the library's credentials from the stored rows. Every Passkey was

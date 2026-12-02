@@ -41,6 +41,14 @@ const (
 	collectBase  = "http://local/collect"
 )
 
+// User is the User id as stored, the way a session loads it (use the fixtures.*ID constants).
+func (env *TestEnv) User(t *testing.T, id int64) *ent.User {
+	t.Helper()
+	u, err := env.DB.User.Get(t.Context(), id)
+	require.NoError(t, err)
+	return u
+}
+
 // SiteActor returns a /site client authenticated as the fixture user with the
 // given login email (use the fixtures.*Email constants). Each request carries a
 // session token minted for it (see SiteToken); hold a SiteToken for a session

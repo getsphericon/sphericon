@@ -39,8 +39,8 @@ func New(ms *memberships.Module, u *users.Module, factors *secondfactors.Module)
 
 // Request is a request made on a User's session, as Admit decides it.
 type Request struct {
-	// UserID is the User the session is of.
-	UserID int64
+	// User is the User the session is of, as the session loaded it.
+	User *ent.User
 	// WorkspaceID is the Workspace the operation addresses; 0 for an operation of no Workspace.
 	WorkspaceID int64
 	// StrongSession is a session that passed a Second factor step or began with a Passkey (ADR
@@ -69,13 +69,13 @@ type Admitted struct {
 func (m *Module) Admit(ctx context.Context, r Request) (Admitted, error) {
 	var admitted Admitted
 	if r.WorkspaceID != 0 {
-		member, err := m.memberships.Scope(ctx, r.UserID, r.WorkspaceID)
+		member, err := m.memberships.Scope(ctx, r.User, r.WorkspaceID)
 		if err != nil {
 			return Admitted{}, err
 		}
 		admitted = Admitted{Scoped: member.Scope, Membership: member.Membership}
 	}
-	if err := m.admit(ctx, r, admitted.Membership); err != nil {
+	if err := m.admit(ctx, r, r.User.ID, admitted.Membership); err != nil {
 		return Admitted{}, err
 	}
 	return admitted, nil
@@ -86,14 +86,14 @@ func (m *Module) Admit(ctx context.Context, r Request) (Admitted, error) {
 // loaded: refused with users.ErrAcceptancePending, then secondfactors.ErrSecondFactorRequired, as
 // the User's own session would be. A token is never a strong session, and no operation lets it through.
 func (m *Module) AdmitMembership(ctx context.Context, ms *ent.Membership, at time.Time) error {
-	return m.admit(ctx, Request{UserID: ms.UserID, At: at}, ms)
+	return m.admit(ctx, Request{At: at}, ms.UserID, ms)
 }
 
 // admit admits the User of r: their required acceptance pending, then, in the Workspace of ms (nil
 // for an operation of no Workspace), its Two-factor requirement, each unless r lets it through.
-func (m *Module) admit(ctx context.Context, r Request, ms *ent.Membership) error {
+func (m *Module) admit(ctx context.Context, r Request, userID int64, ms *ent.Membership) error {
 	if !r.WhileAcceptancePending {
-		if err := m.users.CheckAcceptance(ctx, r.UserID); err != nil {
+		if err := m.users.CheckAcceptance(ctx, userID); err != nil {
 			return err
 		}
 	}

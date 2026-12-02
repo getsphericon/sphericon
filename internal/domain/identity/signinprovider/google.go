@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 )
 
 // google is Google's OpenID Connect sign-in. The id_token carries the profile, so the
@@ -54,7 +55,7 @@ func oidcProfile(ctx context.Context, x Exchange) (Profile, error) {
 	return Profile{
 		Subject:       token.Subject,
 		Name:          strings.TrimSpace(claims.Name),
-		Email:         strings.TrimSpace(claims.Email),
+		Email:         emailcase.Of(claims.Email),
 		EmailVerified: claims.EmailVerified,
 		HostedDomain:  claims.HostedDomain,
 	}, nil
@@ -77,5 +78,5 @@ func googleTrust(p Profile) Reason {
 
 func isGmail(email string) bool {
 	_, domain, found := strings.CutLast(email, "@")
-	return found && strings.EqualFold(domain, "gmail.com")
+	return found && domain == "gmail.com"
 }

@@ -10,7 +10,10 @@ import (
 	"strconv"
 	"strings"
 
+	"golang.org/x/sync/errgroup"
+
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 )
 
 // githubAPI is where GitHub's account and emails are read.
@@ -43,19 +46,20 @@ func githubProfile(ctx context.Context, x Exchange) (Profile, error) {
 		Login string `json:"login"`
 		Name  string `json:"name"`
 	}
-	if err := githubGet(ctx, x, "/user", &account); err != nil {
-		return Profile{}, err
-	}
-	if account.ID == 0 {
-		return Profile{}, errors.New("github account: no id")
-	}
 	var emails []struct {
 		Email    string `json:"email"`
 		Primary  bool   `json:"primary"`
 		Verified bool   `json:"verified"`
 	}
-	if err := githubGet(ctx, x, "/user/emails", &emails); err != nil {
+	// The two reads are independent: one GitHub round trip instead of two.
+	g, gctx := errgroup.WithContext(ctx)
+	g.Go(func() error { return githubGet(gctx, x, "/user", &account) })
+	g.Go(func() error { return githubGet(gctx, x, "/user/emails", &emails) })
+	if err := g.Wait(); err != nil {
 		return Profile{}, err
+	}
+	if account.ID == 0 {
+		return Profile{}, errors.New("github account: no id")
 	}
 	p := Profile{Subject: strconv.FormatInt(account.ID, 10), Name: strings.TrimSpace(account.Name)}
 	if p.Name == "" {
@@ -63,7 +67,7 @@ func githubProfile(ctx context.Context, x Exchange) (Profile, error) {
 	}
 	for _, e := range emails {
 		if e.Primary {
-			p.Email, p.EmailVerified = strings.TrimSpace(e.Email), e.Verified
+			p.Email, p.EmailVerified = emailcase.Of(e.Email), e.Verified
 			break
 		}
 	}

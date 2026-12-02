@@ -205,14 +205,8 @@ func (p *Module) Rename(ctx context.Context, userID int64, in RenameInput) (*ent
 	if err != nil {
 		return nil, err
 	}
-	row, err := p.ent.Passkey.Query().Where(passkey.ID(in.ID), passkey.UserID(userID)).Only(ctx)
-	if ent.IsNotFound(err) {
-		return nil, ErrPasskeyNotFound
-	}
-	if err != nil {
-		return nil, err
-	}
-	return p.ent.Passkey.UpdateOneID(row.ID).SetName(name).Save(ctx)
+	row, err := p.ent.Passkey.UpdateOneID(in.ID).Where(passkey.UserID(userID)).SetName(name).Save(ctx)
+	return row, db.NotFoundAs(err, ErrPasskeyNotFound)
 }
 
 // Removal is what removing a Passkey left: the saved User, for reissuing the acting session, the
@@ -251,10 +245,7 @@ func (p *Module) Remove(ctx context.Context, u *ent.User, in RemoveInput) (Remov
 		}
 		row, err := tx.Passkey.Query().Where(passkey.ID(id), passkey.UserID(userID)).Only(ctx)
 		if err != nil {
-			if ent.IsNotFound(err) {
-				return ErrPasskeyNotFound
-			}
-			return err
+			return db.NotFoundAs(err, ErrPasskeyNotFound)
 		}
 		others, err := tx.Passkey.Query().Where(passkey.UserID(userID), passkey.IDNEQ(id)).Exist(ctx)
 		if err != nil {

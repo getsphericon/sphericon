@@ -44,10 +44,6 @@ func (m *Module) CheckRequirement(ctx context.Context, ms *ent.Membership, at ti
 // for the Memberships a deadline applies to (the Workspace has a requirement and the User no Second
 // factor), read in one query of the factors. Each Membership's Workspace edge must be loaded.
 func (m *Module) Deadlines(ctx context.Context, ms []*ent.Membership) (map[int64]time.Time, error) {
-	return deadlines(ctx, m.ent, ms)
-}
-
-func deadlines(ctx context.Context, client *ent.Client, ms []*ent.Membership) (map[int64]time.Time, error) {
 	ends := map[int64]time.Time{}
 	var userIDs []int64
 	for _, ms := range ms {
@@ -59,7 +55,7 @@ func deadlines(ctx context.Context, client *ent.Client, ms []*ent.Membership) (m
 	if len(userIDs) == 0 {
 		return ends, nil
 	}
-	enrolled, err := client.SecondFactor.Query().
+	enrolled, err := m.ent.SecondFactor.Query().
 		Where(secondfactor.UserIDIn(userIDs...), secondfactor.ConfirmedAtNotNil(), secondfactor.SecretEncryptedNEQ("")).
 		All(ctx)
 	if err != nil {

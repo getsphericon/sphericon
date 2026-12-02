@@ -4,6 +4,8 @@ import (
 	"context"
 	"time"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/consentrecord"
 	"github.com/getsphericon/sphericon/ent/signupitem"
@@ -66,21 +68,11 @@ func ChangeOptional(inEffect []signupitems.Document, current []Record, key, vers
 }
 
 func documentOf(docs []signupitems.Document, key string) (signupitems.Document, bool) {
-	for _, d := range docs {
-		if d.Key == key {
-			return d, true
-		}
-	}
-	return signupitems.Document{}, false
+	return lo.Find(docs, func(d signupitems.Document) bool { return d.Key == key })
 }
 
 func recordOf(records []Record, key string) (Record, bool) {
-	for _, r := range records {
-		if r.Key == key {
-			return r, true
-		}
-	}
-	return Record{}, false
+	return lo.Find(records, func(r Record) bool { return r.Key == key })
 }
 
 // OptionalConsents is what account settings shows (ADR 0062): every optional consent in effect, in

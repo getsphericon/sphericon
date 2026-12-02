@@ -16,7 +16,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"log/slog"
 	"strconv"
 	"time"
 
@@ -89,7 +88,7 @@ func New(cfg Config) *Module {
 func (m *Module) Password(ctx context.Context, address, password string) (login.Result[*ent.User], error) {
 	res, err := m.login.Password(ctx, address, password)
 	if err == nil && res.Outcome == login.Authenticated {
-		m.recordLogin(ctx, res.Principal, users.LoginPassword)
+		m.users.RecordLogin(ctx, res.Principal, users.LoginPassword)
 	}
 	return res, err
 }
@@ -100,7 +99,7 @@ func (m *Module) Password(ctx context.Context, address, password string) (login.
 func (m *Module) SecondFactor(ctx context.Context, challenge, code string) (login.SecondResult[*ent.User], error) {
 	res, err := m.login.SecondFactor(ctx, challenge, code)
 	if err == nil {
-		m.recordLogin(ctx, res.Principal, res.Method)
+		m.users.RecordLogin(ctx, res.Principal, res.Method)
 	}
 	return res, err
 }
@@ -110,7 +109,7 @@ func (m *Module) SecondFactor(ctx context.Context, challenge, code string) (logi
 func (m *Module) Passkey(ctx context.Context, a login.PasskeyAssertion) (login.PasskeyResult[*ent.User], error) {
 	res, err := m.login.Passkey(ctx, a)
 	if err == nil {
-		m.recordLogin(ctx, res.Principal, users.LoginPasskey)
+		m.users.RecordLogin(ctx, res.Principal, users.LoginPasskey)
 	}
 	return res, err
 }
@@ -130,19 +129,11 @@ func (m *Module) Challenge(u *ent.User, binding, method string, providerLoginAt 
 	return m.challenges.Mint(authtoken.PurposeLoginChallenge, u.ID, binding, challengeTTL, extra)
 }
 
-// recordLogin records a sign-in as `user.login` (users.Module.RecordLogin). The person is proven
-// when it is written, so an entry that fails is logged and does not refuse the sign-in.
-func (m *Module) recordLogin(ctx context.Context, u *ent.User, method string) {
-	if err := m.users.RecordLogin(ctx, u, method); err != nil {
-		slog.ErrorContext(ctx, "audit: login not recorded", "error", err)
-	}
-}
-
 // store is the User's side of the login module's seam: Users by the address they sign in with.
 type store struct{ m *Module }
 
 func (s store) Lookup(ctx context.Context, address string) (login.Account[*ent.User], bool, error) {
-	u, err := s.m.users.UserByLoginAddress(ctx, address)
+	u, err := s.m.users.UserByEmail(ctx, address)
 	if ent.IsNotFound(err) {
 		return login.Account[*ent.User]{}, false, nil
 	}

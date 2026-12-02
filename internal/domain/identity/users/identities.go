@@ -86,8 +86,8 @@ func (a *Module) DecideSigninFor(ctx context.Context, in ProviderLogin) (Decided
 }
 
 // signinFacts loads, through c, the User whose Linked identity is the provider's subject, and the
-// User that holds the provider's email (looked up case-insensitively: the unique index is
-// case-sensitive, so a different spelling of a held address must not create a duplicate).
+// User that holds the provider's email (both in Email case, so a different spelling of a held
+// address finds its holder).
 // The email is read only when the provider's proof of it is accepted.
 func signinFacts(ctx context.Context, c *ent.Client, in ProviderLogin) (known, holder *ent.User, err error) {
 	identity, err := c.UserIdentity.Query().
@@ -103,7 +103,7 @@ func signinFacts(ctx context.Context, c *ent.Client, in ProviderLogin) (known, h
 	if in.TrustFailure != "" || in.Email == "" {
 		return nil, nil, nil
 	}
-	holder, err = c.User.Query().Where(user.EmailEqualFold(in.Email)).First(ctx)
+	holder, err = c.User.Query().Where(user.Email(in.Email)).Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, nil, nil
 	}
@@ -122,8 +122,8 @@ func factsOf(known, holder *ent.User, in ProviderLogin) SigninFacts {
 // providerName is the provider's trimmed name, or empty when it gives none or one a User
 // may not have. A third party's name never refuses a sign-in.
 func providerName(in ProviderLogin) string {
-	name := strings.TrimSpace(in.Name)
-	if _, err := validation.UserName(name); err != nil {
+	name, err := validation.UserName(in.Name)
+	if err != nil {
 		return ""
 	}
 	return name
@@ -301,40 +301,28 @@ type HolderLink struct {
 // and the identities linked before, in the same transaction. FirstProof reports that case: the
 // caller drops the rest of what was set up before the proof (ADR 0170).
 func (a *Module) LinkToHolderIn(ctx context.Context, tx *ent.Client, holderID int64, in ProviderLogin) (HolderLink, error) {
-	linked, identityID, firstProof, err := a.linkToHolderIn(ctx, tx, holderID, in, a.now())
-	if err != nil {
-		return HolderLink{}, err
-	}
-	return HolderLink{User: linked, IdentityID: identityID, FirstProof: firstProof}, nil
-}
-
-// linkToHolderIn is LinkToHolderIn at now, publishing in the bus transaction tx is bound to.
-func (a *Module) linkToHolderIn(ctx context.Context, tx *ent.Client, holderID int64, in ProviderLogin, now time.Time) (linked *ent.User, identityID int64, firstProof bool, err error) {
 	// Every link ends the other sessions (ADR 0048); the caller starts the new one from
 	// the User returned here, so it holds the new epoch.
-	// The provider's proof stamps the address only from empty, and the rows-changed count
-	// says whether it did: that, and only that, is a domain-join step (ADR 0051).
-	// A password set before the address was proven is not the owner's for sure, so the first
-	// proof drops it.
-	stamped, err := proveEmailIn(ctx, tx, holderID, now)
+	// The provider's proof proves the address. A password set before its first proof is not
+	// the owner's for sure, so that proof drops it.
+	stamped, err := firstProofIn(ctx, tx, holderID, a.now())
 	if err != nil {
-		return nil, 0, false, err
+		return HolderLink{}, err
 	}
 	upd := tx.User.UpdateOneID(holderID).AddSessionEpoch(1)
 	if stamped {
 		upd.ClearPasswordHash()
-		if err := dropIdentitiesIn(ctx, tx, holderID); err != nil {
-			return nil, 0, false, err
-		}
 	}
-	if linked, err = upd.Save(ctx); err != nil {
-		return nil, 0, false, err
+	linked, err := upd.Save(ctx)
+	if err != nil {
+		return HolderLink{}, err
 	}
 	if stamped {
-		if _, err := a.applyDomainJoinIn(ctx, tx, linked); err != nil {
-			return nil, 0, false, err
+		if _, err := a.ApplyDomainJoinIn(ctx, tx, linked); err != nil {
+			return HolderLink{}, err
 		}
 	}
+	var identityID int64
 	if err := constraints.Write(ctx, tx, func() error {
 		identity, err := tx.UserIdentity.Create().SetUserID(holderID).SetProvider(in.Provider).SetSubject(in.Subject).Save(ctx)
 		if err == nil {
@@ -342,14 +330,16 @@ func (a *Module) linkToHolderIn(ctx context.Context, tx *ent.Client, holderID in
 		}
 		return err
 	}); err != nil {
-		return nil, 0, false, err
+		return HolderLink{}, err
 	}
 	if err := a.RecordUserAction(ctx, tx, UserAction{User: linked, Action: events.ActionUserIdentityLink, Diff: map[string]any{"provider": in.Provider}}); err != nil {
-		return nil, 0, false, err
+		return HolderLink{}, err
 	}
 	// The owner is told, with the link that undoes it (ADR 0048, ADR 0176).
-	err = a.bus.PublishIn(ctx, tx, &events.IdentityLinked{UserID: linked.ID, Email: linked.Email, Provider: in.Provider, IdentityID: identityID})
-	return linked, identityID, stamped, err
+	if err := a.bus.PublishIn(ctx, tx, &events.IdentityLinked{UserID: linked.ID, Email: linked.Email, Provider: in.Provider, IdentityID: identityID}); err != nil {
+		return HolderLink{}, err
+	}
+	return HolderLink{User: linked, IdentityID: identityID, FirstProof: stamped}, nil
 }
 
 // dropIdentitiesIn removes every Linked identity of the User on tx: at the first proof of their

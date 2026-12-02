@@ -441,7 +441,7 @@ func TestAfterAnUnsuspendOnlyNewerEventsCountUntilTheFloorIsMetAgain(t *testing.
 	require.NoError(t, err)
 	isSuspended := suspended(t, env, fixtures.KramericaID)
 	require.True(t, isSuspended)
-	_, err = testhelper.Module[*suspension.Suspender](env).Unsuspend(t.Context(), fixtures.KramericaID, suspension.StaffMember("1"))
+	_, err = testhelper.Module[*suspension.Suspender](env).Unsuspend(t.Context(), fixtures.KramericaID, suspension.StaffMember(1))
 	require.NoError(t, err)
 
 	immediately, err := d.Run(t.Context(), now.Add(time.Minute))
@@ -459,7 +459,7 @@ func TestAfterAnUnsuspendOnlyNewerEventsCountUntilTheFloorIsMetAgain(t *testing.
 
 func TestUnsuspendingRecordsTheClearance(t *testing.T) {
 	env := testhelper.Setup(t)
-	_, err := testhelper.Module[*suspension.Suspender](env).Unsuspend(t.Context(), fixtures.HooliID, suspension.StaffMember("1"))
+	_, err := testhelper.Module[*suspension.Suspender](env).Unsuspend(t.Context(), fixtures.HooliID, suspension.StaffMember(1))
 	require.NoError(t, err)
 
 	assert.NotNil(t, env.DB.Workspace.GetX(t.Context(), fixtures.HooliID).ClearedAt)

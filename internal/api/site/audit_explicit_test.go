@@ -175,9 +175,9 @@ func TestAuditStaffSuspensionShowsOnlySphericonStaff(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	_, err := testhelper.Module[*suspension.Suspender](env).Suspend(ctx, fixtures.AcmeID, suspension.SuspendInput{By: suspension.StaffMember("op-42"), Reason: "abuse report"})
+	_, err := testhelper.Module[*suspension.Suspender](env).Suspend(ctx, fixtures.AcmeID, suspension.SuspendInput{By: suspension.StaffMember(4242), Reason: "abuse report"})
 	require.NoError(t, err)
-	_, err = testhelper.Module[*suspension.Suspender](env).Unsuspend(ctx, fixtures.AcmeID, suspension.StaffMember("op-42"))
+	_, err = testhelper.Module[*suspension.Suspender](env).Unsuspend(ctx, fixtures.AcmeID, suspension.StaffMember(4242))
 	require.NoError(t, err)
 
 	for _, action := range []string{events.ActionWorkspaceSuspend, events.ActionWorkspaceUnsuspend} {
@@ -189,8 +189,8 @@ func TestAuditStaffSuspensionShowsOnlySphericonStaff(t *testing.T) {
 		assert.True(t, got[0].Actor.ID.IsNull(), "the StaffMember's identity is never exposed")
 		diff, err := json.Marshal(got[0].Diff.Value)
 		require.NoError(t, err)
-		assert.NotContains(t, string(diff), "op-42")
-		assert.NotContains(t, got[0].Target.Name.Value, "op-42")
+		assert.NotContains(t, string(diff), "4242")
+		assert.NotContains(t, got[0].Target.Name.Value, "4242")
 		assert.Equal(t, "workspace", got[0].Target.Type)
 		assert.Equal(t, testhelper.ID(fixtures.AcmeID), got[0].Target.ID.Value)
 	}
@@ -225,7 +225,7 @@ func TestAuditSuspensionNoOpRecordsNothing(t *testing.T) {
 	ctx := t.Context()
 	_, err := testhelper.Module[*suspension.Suspender](env).Suspend(ctx, fixtures.AcmeID, suspension.SuspendInput{By: suspension.System, Reason: "first"})
 	require.NoError(t, err)
-	changed, err := testhelper.Module[*suspension.Suspender](env).Suspend(ctx, fixtures.AcmeID, suspension.SuspendInput{By: suspension.StaffMember("op-42"), Reason: "second"})
+	changed, err := testhelper.Module[*suspension.Suspender](env).Suspend(ctx, fixtures.AcmeID, suspension.SuspendInput{By: suspension.StaffMember(4242), Reason: "second"})
 	require.NoError(t, err)
 	require.False(t, changed)
 
@@ -295,15 +295,15 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	require.NoError(t, err)
 	_, err = owner.SiteWorkspacesRestore(ctx, siteapi.SiteWorkspacesRestoreParams{ID: fixtures.AcmeID}) // workspace.restore
 	require.NoError(t, err)
-	_, err = testhelper.Module[*suspension.Suspender](env).Suspend(ctx, fixtures.AcmeID, suspension.SuspendInput{By: suspension.StaffMember("op-42"), Reason: "abuse"}) // workspace.suspend
+	_, err = testhelper.Module[*suspension.Suspender](env).Suspend(ctx, fixtures.AcmeID, suspension.SuspendInput{By: suspension.StaffMember(4242), Reason: "abuse"}) // workspace.suspend
 	require.NoError(t, err)
-	_, err = testhelper.Module[*suspension.Suspender](env).Unsuspend(ctx, fixtures.AcmeID, suspension.StaffMember("op-42")) // workspace.unsuspend
+	_, err = testhelper.Module[*suspension.Suspender](env).Unsuspend(ctx, fixtures.AcmeID, suspension.StaffMember(4242)) // workspace.unsuspend
 	require.NoError(t, err)
-	_, err = testhelper.Module[*suspension.Suspender](env).SetAbuseExempt(ctx, fixtures.AcmeID, suspension.SetAbuseExemptInput{By: suspension.StaffMember("op-42"), Exempt: true}) // workspace.abuse_exempt
+	_, err = testhelper.Module[*suspension.Suspender](env).SetAbuseExempt(ctx, fixtures.AcmeID, suspension.SetAbuseExemptInput{By: suspension.StaffMember(4242), Exempt: true}) // workspace.abuse_exempt
 	require.NoError(t, err)
-	_, err = testhelper.Module[*suspension.Suspender](env).SetAbuseExempt(ctx, fixtures.AcmeID, suspension.SetAbuseExemptInput{By: suspension.StaffMember("op-42"), Exempt: false}) // workspace.abuse_unexempt
+	_, err = testhelper.Module[*suspension.Suspender](env).SetAbuseExempt(ctx, fixtures.AcmeID, suspension.SetAbuseExemptInput{By: suspension.StaffMember(4242), Exempt: false}) // workspace.abuse_unexempt
 	require.NoError(t, err)
-	_, err = testhelper.Module[*suspension.Suspender](env).SetSendCap(ctx, fixtures.AcmeID, suspension.SetSendCapInput{By: suspension.StaffMember("op-42"), SendCap: new(500)}) // workspace.send_cap_change
+	_, err = testhelper.Module[*suspension.Suspender](env).SetSendCap(ctx, fixtures.AcmeID, suspension.SetSendCapInput{By: suspension.StaffMember(4242), SendCap: new(500)}) // workspace.send_cap_change
 	require.NoError(t, err)
 
 	_, err = owner.SiteWorkspacesReplaceSendingRules(ctx, &siteapi.SiteReplaceSendingRulesInput{ // workspace.sending_rules_change
@@ -394,7 +394,7 @@ func recordAuditCallSites(t *testing.T) []string {
 func TestAuditStaffIdCannotBeProbed(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	_, err := testhelper.Module[*suspension.Suspender](env).Suspend(ctx, fixtures.AcmeID, suspension.SuspendInput{By: suspension.StaffMember("op-42"), Reason: "abuse report"})
+	_, err := testhelper.Module[*suspension.Suspender](env).Suspend(ctx, fixtures.AcmeID, suspension.SuspendInput{By: suspension.StaffMember(4242), Reason: "abuse report"})
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -410,7 +410,7 @@ func TestAuditStaffIdCannotBeProbed(t *testing.T) {
 		return len(auditCSV(t, mustExport(ctx, t, owner, p))) - 1
 	}
 	staff := siteapi.NewOptAuditActorKind(siteapi.AuditActorKindStaff)
-	probe, other := siteapi.NewOptString("op-42"), siteapi.NewOptString("someone-else")
+	probe, other := siteapi.NewOptString("4242"), siteapi.NewOptString("someone-else")
 
 	assert.Zero(t, list(siteapi.SiteAuditListParams{ActorId: probe}), "the real id matches nothing without a kind")
 	assert.Zero(t, export(siteapi.SiteAuditExportParams{ActorId: probe}))

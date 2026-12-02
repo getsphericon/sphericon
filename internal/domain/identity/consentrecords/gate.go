@@ -42,13 +42,15 @@ func (m *Module) Pending(ctx context.Context, userID int64) ([]signupitems.Docum
 		return nil, err
 	}
 	versionIDs := lo.Map(required, func(d signupitems.Document, _ int) int64 { return d.VersionID })
-	accepted, err := m.ent.ConsentRecord.Query().
+	var accepted []int64
+	err = m.ent.ConsentRecord.Query().
 		Where(
 			consentrecord.UserID(userID),
 			consentrecord.VersionIDIn(versionIDs...),
 			consentrecord.DecisionEQ(consentrecord.DecisionAccepted),
 		).
-		All(ctx)
+		Select(consentrecord.FieldVersionID).
+		Scan(ctx, &accepted)
 	if err != nil {
 		return nil, err
 	}
@@ -56,10 +58,10 @@ func (m *Module) Pending(ctx context.Context, userID int64) ([]signupitems.Docum
 }
 
 // notAccepted is the documents whose version no accepted record names.
-func notAccepted(required []signupitems.Document, accepted []*ent.ConsentRecord) []signupitems.Document {
+func notAccepted(required []signupitems.Document, accepted []int64) []signupitems.Document {
 	done := make(map[int64]bool, len(accepted))
-	for _, r := range accepted {
-		done[r.VersionID] = true
+	for _, id := range accepted {
+		done[id] = true
 	}
 	var pending []signupitems.Document
 	for _, d := range required {

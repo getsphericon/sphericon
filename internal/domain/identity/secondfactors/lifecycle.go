@@ -128,16 +128,10 @@ func endsSessions(t trigger) bool {
 	return false
 }
 
-// snapshot is what a change checked: the User (its session epoch and password) and its factor
-// row (nil when it never enrolled).
+// snapshot is the User (its session epoch and password) and its factor row (nil when it never
+// enrolled): what a change checked, and what it leaves stored (the epoch moved when the change
+// ends sessions).
 type snapshot struct {
-	User   *ent.User
-	Factor *ent.SecondFactor
-}
-
-// outcome is what a change leaves: the stored User (its epoch moved when the change ends
-// sessions) and factor row.
-type outcome struct {
 	User   *ent.User
 	Factor *ent.SecondFactor
 }
@@ -147,8 +141,8 @@ type outcome struct {
 // never acts on a newer factor or on a User whose password or sessions moved meanwhile. The User
 // row is written before the factor row, the order every change and the second step lock them in.
 // The caller writes Recovery codes and audit/outbox entries on tx after this move.
-func (m *Module) move(ctx context.Context, tx *ent.Client, before snapshot, c change) (outcome, error) {
-	out := outcome(before)
+func (m *Module) move(ctx context.Context, tx *ent.Client, before snapshot, c change) (snapshot, error) {
+	out := before
 	machine := newMachine(before.Factor, c, lifecycle.Storage[state]{Write: func(ctx context.Context, _, _ state) (bool, error) {
 		if endsSessions(c.trigger) {
 			saved, err := m.users.BumpSessionEpochFromIn(ctx, tx, before.User)
@@ -186,7 +180,7 @@ func (m *Module) move(ctx context.Context, tx *ent.Client, before snapshot, c ch
 		return err == nil, err
 	}})
 	if err := machine.FireCtx(ctx, c.trigger); err != nil {
-		return outcome{}, err
+		return snapshot{}, err
 	}
 	return out, nil
 }
@@ -194,7 +188,7 @@ func (m *Module) move(ctx context.Context, tx *ent.Client, before snapshot, c ch
 // writeFirst is the change of a User who never enrolled: Start creates the factor row with the
 // first enrollment identity (false when a concurrent first Start got there first), and a Reset
 // (of a User who holds only Passkeys) has no factor row to write.
-func writeFirst(ctx context.Context, tx *ent.Client, userID int64, c change, out *outcome) (bool, error) {
+func writeFirst(ctx context.Context, tx *ent.Client, userID int64, c change, out *snapshot) (bool, error) {
 	if c.trigger != factorStart {
 		return true, nil
 	}

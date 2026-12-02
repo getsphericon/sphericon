@@ -1,16 +1,12 @@
 package users
 
-// JoinFacts is everything the domain-join decision rests on, read before it is made (ADR
-// 0051). The decision is a pure function of them, so every branch is tested on its inputs
-// alone, and what the join writes is ApplyDomainJoinIn's.
+// JoinFacts is what the domain-join decision rests on about the Workspace whose verified Join
+// domain equals the address's domain, read before it is made (ADR 0051). Only an address proven in
+// this very step (stamped from empty) is weighed at all, and only on a domain a Workspace holds:
+// ApplyDomainJoinIn is called on such a proof and finds the holder first. The decision is a pure
+// function of the facts, so every branch is tested on its inputs alone, and what the join writes
+// is ApplyDomainJoinIn's.
 type JoinFacts struct {
-	// ProvenNow: the address became a Proven email in this very step, stamped from empty. An
-	// address proven before, or one that was merely recorded as verified, never joins.
-	ProvenNow bool
-	// DomainHeld: a Workspace has a verified Join domain equal to the address's domain
-	// (not a parent of it: subdomains do not match). The lookup reads the stored
-	// verification, never DNS.
-	DomainHeld bool
 	// SwitchOn: that Workspace's domain join is switched on.
 	SwitchOn bool
 	// Suspended: that Workspace is suspended.
@@ -35,8 +31,6 @@ const (
 type JoinReason string
 
 const (
-	JoinReasonNotProvenNow    JoinReason = "not_proven_now"
-	JoinReasonNoVerifiedHold  JoinReason = "no_verified_domain"
 	JoinReasonSwitchOff       JoinReason = "switch_off"
 	JoinReasonWorkspaceFrozen JoinReason = "workspace_frozen"
 	JoinReasonAlreadyMember   JoinReason = "already_member"
@@ -48,16 +42,11 @@ type JoinDecision struct {
 	Reason  JoinReason
 }
 
-// DecideJoin is the one domain-join decision. A User joins only at the moment an address is
-// proven (never because the switch was turned on later), only the Workspace whose verified
-// Join domain equals the address's domain, only while its switch is on and it is neither
-// suspended nor in its deletion window, and only without a Membership already.
+// DecideJoin is the one domain-join decision about the Workspace holding the domain of an
+// address proven now: the User joins only while its switch is on and it is neither suspended nor
+// in its deletion window, and only without a Membership already.
 func DecideJoin(f JoinFacts) JoinDecision {
 	switch {
-	case !f.ProvenNow:
-		return JoinDecision{Reason: JoinReasonNotProvenNow}
-	case !f.DomainHeld:
-		return JoinDecision{Reason: JoinReasonNoVerifiedHold}
 	case !f.SwitchOn:
 		return JoinDecision{Reason: JoinReasonSwitchOff}
 	case f.Suspended || f.InDeletion:

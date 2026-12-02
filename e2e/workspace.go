@@ -99,7 +99,7 @@ func (e *Env) NewWorkspace(tb testing.TB) *Workspace {
 	created, err := e.creation.Create(ctx, workspaceview.CreateInput{UserID: user.ID, Name: "e2e " + id})
 	require.NoError(tb, err)
 	ws := created.Summary.Workspace
-	member, err := e.memberships.Scope(ctx, user.ID, ws.ID)
+	member, err := e.memberships.Scope(ctx, user, ws.ID)
 	require.NoError(tb, err)
 	minted, err := e.tokens.Mint(ctx, member.Scope, apitokens.Input{Name: "e2e", Scopes: tokenScopes})
 	require.NoError(tb, err)
