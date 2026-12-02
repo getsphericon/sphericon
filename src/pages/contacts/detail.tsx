@@ -1,15 +1,4 @@
-import {
-  EmptyState,
-  Button,
-  Badge,
-  Group,
-  Flex,
-  Stack,
-  Switch,
-  Tabs,
-  Text,
-  Title,
-} from '@mantine/core'
+import { EmptyState, Button, Badge, Group, Flex, Stack, Switch, Tabs, Title } from '@mantine/core'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
@@ -44,7 +33,7 @@ import { Route as eventsRoute } from '../../routes/workspaces/$workspaceId/conta
 import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
-import { contactFullName, contactIdentifier, contactName } from '../../utils/contactName.ts'
+import { contactIdentifier, contactName } from '../../utils/contactName.ts'
 import { countryName } from '../../utils/countries.ts'
 import { displayValue } from '../../utils/displayValue.ts'
 import { formatPhone } from '../../utils/phone.ts'
@@ -335,7 +324,6 @@ function ContactDetail({ workspaceId, contactId, activeTab, children }: ContactF
     siteContactsGetOptions({ path: { workspaceId, id: contactId } }),
   )
 
-  const fullName = contactFullName(contact)
   return (
     <Stack>
       <Flex
@@ -347,10 +335,7 @@ function ContactDetail({ workspaceId, contactId, activeTab, children }: ContactF
       >
         <Group gap="md" wrap="nowrap">
           <RemoteAvatar size="lg" name={contactName(contact)} url={contact.avatar} />
-          <Stack gap={4}>
-            <Title order={1}>{contactIdentifier(contact) ?? '—'}</Title>
-            {fullName ? <Text c="dimmed">{fullName}</Text> : null}
-          </Stack>
+          <Title order={1}>{contactIdentifier(contact) ?? '—'}</Title>
         </Group>
         <ContactActions
           workspaceId={workspaceId}

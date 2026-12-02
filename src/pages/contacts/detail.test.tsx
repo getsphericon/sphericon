@@ -100,7 +100,6 @@ test('shows the contact, its custom fields and its events', async () => {
 
   await expect.element(screen.getByRole('heading', { name: 'ada@example.com' })).toBeInTheDocument()
   await expectAccessible()
-  await expect.element(screen.getByText('Ada Lovelace')).toBeInTheDocument()
   await expect.element(screen.getByText('plan', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('pro', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('{"beta":true}')).toBeInTheDocument()
@@ -117,7 +116,7 @@ test('an event filter on the profile URL still opens the contact details', async
     <ContactDetailPage />,
     withSearch(DETAIL_ROUTE, { page: '2', machine: 'false' }),
   )
-  await expect.element(screen.getByText('Ada Lovelace')).toBeVisible()
+  await expect.element(screen.getByText('plan', { exact: true })).toBeVisible()
   await expect
     .element(screen.getByRole('switch', { name: 'Show machine events' }))
     .not.toBeInTheDocument()
@@ -237,7 +236,7 @@ test('the machine events switch puts the choice in the URL', async () => {
   await expect.poll(() => router.state.location.search).toEqual({ machine: true })
   expect(router.state.location.pathname).toBe(EVENTS_ROUTE.initialPath)
   router.history.back()
-  await expect.element(screen.getByText('Ada Lovelace')).toBeVisible()
+  await expect.element(screen.getByRole('tab', { name: 'Details', selected: true })).toBeVisible()
   router.history.forward()
   await expect.element(screen.getByRole('switch', { name: 'Show machine events' })).toBeChecked()
 })

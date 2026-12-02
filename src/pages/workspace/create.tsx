@@ -1,4 +1,4 @@
-import { Button, Group, Stack, Text, TextInput, Title } from '@mantine/core'
+import { Button, Group, Stack, TextInput, Title } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
@@ -38,11 +38,6 @@ export function CreateWorkspacePage() {
         <UserMenu />
       </Group>
       <Title order={1}>{t(($) => $.createWorkspace.title)}</Title>
-      <Text c="dimmed">
-        {hasWorkspaces
-          ? t(($) => $.createWorkspace.descriptionAnother)
-          : t(($) => $.createWorkspace.descriptionFirst)}
-      </Text>
       <form
         onSubmit={form.onSubmit((values) =>
           createMutation.mutate({ body: { name: values.name.trim() } }),
