@@ -1892,6 +1892,7 @@ export default interface Resources {
       "insert": "Insert a merge tag"
     },
     "messageEditor": {
+      "inspector": "Styles",
       "label": "Message",
       "placeholder": "Write your message, or type / to add a heading, list, button or image",
       "sourceHint": "This message was written as HTML, so it opens as source. Saving keeps it as HTML.",

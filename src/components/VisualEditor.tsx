@@ -1,6 +1,7 @@
 import { Group, Paper, Stack } from '@mantine/core'
 import { EmailEditor } from '@react-email/editor'
 import type { EmailEditorRef } from '@react-email/editor'
+import { Inspector } from '@react-email/editor/ui'
 import type { ReactNode } from 'react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -11,6 +12,8 @@ import { mergeTag } from '../utils/mergeTags.ts'
 import { docCodec } from '../utils/messageDoc.ts'
 import type { MessageDoc } from '../utils/messageDoc.ts'
 import { MergeTagMenu } from './MergeTagMenu.tsx'
+
+import { editable, inspector } from './VisualEditor.module.css'
 
 export interface VisualEditorProps {
   // The document the editor opens with; read once, the editor owns it afterwards.
@@ -69,24 +72,31 @@ export function VisualEditor({
           email, and the email does not follow the app's scheme. The editor's basic theme sets no
           colors of its own, so without this the message would turn dark in the dark scheme while
           the recipient sees it on white. A Brand kit's colors are explicit in the document and
-          win over these. The frame also has a minimum height, and a click on it outside the text
-          puts the caret at the end. The formatting is the editor's own: its menu over the selected
-          text, and `/` for the blocks. */}
+          win over these; the editor's menus and Inspector stay light too (editorCssVariables.ts).
+          The sheet has a fixed height, and a click on it outside the text puts the caret at
+          the end. The rest is the editor's own UI: its menu over the selected text, `/` for the
+          blocks, and the Inspector beside the text, a child of EmailEditor as its documentation
+          places it. */}
       <Paper
         withBorder
+        display="flex"
         p="md"
-        mih={320}
+        h={560}
         bg="white"
         c="black"
         onClick={(event) => {
           // Only on the sheet around the text: a click in the text is the editor's, and moving the
           // caret then would undo the selection the click made.
-          if (event.target === event.currentTarget) {
+          if (
+            event.target === event.currentTarget ||
+            event.target === tiptap?.view.dom.parentElement
+          ) {
             tiptap?.commands.focus('end')
           }
         }}
       >
         <EmailEditor
+          className={editable}
           theme={theme}
           {...(initial && { content: initial })}
           placeholder={t(($) => $.messageEditor.placeholder)}
@@ -108,7 +118,14 @@ export function VisualEditor({
           // Through its JSON text: the editor's theme leaves `undefined` values in the document, which
           // are not JSON and which the API's document object cannot carry.
           onUpdate={(current) => onChange(z.decode(docCodec, JSON.stringify(current.getJSON())))}
-        />
+        >
+          <Inspector.Root className={inspector} aria-label={t(($) => $.messageEditor.inspector)}>
+            <Inspector.Breadcrumb />
+            <Inspector.Document />
+            <Inspector.Node />
+            <Inspector.Text />
+          </Inspector.Root>
+        </EmailEditor>
       </Paper>
     </Stack>
   )

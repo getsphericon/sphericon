@@ -399,11 +399,18 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
 
 - **Never disable a lint rule** (no `off`, no `oxlint-disable`/ignore comments): fix the code;
   configure a rule's own options only when it has them.
-- **No custom CSS anywhere in the repo.** Style the frontend exclusively through Mantine — components, style
-  props (`p`, `c`, `w`, responsive object syntax), the color system, the theme, and the
-  configured breakpoints. Do not add custom `.css`/CSS-module files, inline `style={{…}}`,
-  hardcoded colors, or CSS-in-JS (styled-components/emotion). The only CSS imports are the
-  library stylesheets in `src/main.tsx`.
+- **No custom CSS, but for a third-party component Mantine cannot style.** Style the frontend
+  through Mantine — components, style props (`p`, `c`, `w`, responsive object syntax), the color
+  system, the theme, and the configured breakpoints. Do not add `.css` files, inline
+  `style={{…}}`, hardcoded colors, or CSS-in-JS (styled-components/emotion). The library
+  stylesheets are imported in `src/main.tsx`.
+  The one exception is a third-party component that takes no Mantine props and whose documentation
+  styles it with a class (the message editor and its Inspector, ADR 0201): it gets a CSS module next
+  to the one component that renders it, `src/components/<Component>.module.css`, the way Mantine
+  documents CSS modules, imported by name and typed by a sibling `<Component>.module.d.css.ts`. The module holds only what no Mantine prop and no variable of the library
+  can set, with Mantine's CSS variables for colors and spacing, and the component is added to
+  `allowedFor` of `react/forbid-component-props` in `oxlint.config.ts`; `check:css` refuses a
+  stylesheet anywhere else.
 - **A pull request runs the whole frontend suite (rule 12).** `*.test.ts` files are logic and run
   in Node (the `logic` project of `vite.config.ts`); `*.test.tsx` files render pages in Chromium
   and are written only for a critical path. A logic test that needs a page (the MSW worker, the DOM,

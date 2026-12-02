@@ -1,0 +1,21 @@
+/* The editor and its Inspector take no Mantine props, so they are laid out as the editor's
+   documentation lays them out (CODING_STANDARDS.md names this exception): one flex row of fixed
+   height, the editable area growing beside an Inspector of fixed width, each scrolling on its own.
+   The Inspector changes its height with what is selected, and a click outside the text (on Save)
+   changes the selection: without its own scroll it would move the page under that click. */
+.editable {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+}
+
+/* The Inspector's color, number and select inputs are native controls: in the app's dark scheme they
+   would draw dark on the light panel, and `color-scheme` is a property no Mantine prop sets. */
+.inspector {
+  width: 280px;
+  flex-shrink: 0;
+  overflow-y: auto;
+  padding-left: var(--mantine-spacing-md);
+  border-left: 1px solid var(--mantine-color-gray-3);
+  color-scheme: light;
+}
