@@ -7,8 +7,10 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { RouteFilterReset } from '../../components/TableFilters.tsx'
 import { siteSetupChecklistGetOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
+import type { SiteAnalyticsRange } from '../../generated/site/types.gen.ts'
 import { zSiteAnalyticsRange } from '../../generated/site/zod.gen.ts'
 import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/index.tsx'
+import { DEFAULT_OVERVIEW_RANGE } from '../../utils/analyticsRange.ts'
 import { AttentionBlock } from './AttentionBlock.tsx'
 import { FiguresBlock } from './FiguresBlock.tsx'
 import { RevenueBlock } from './RevenueBlock.tsx'
@@ -32,7 +34,9 @@ function UnfinishedChecklist({ workspaceId }: { workspaceId: string }) {
 export function OverviewPage() {
   const { t } = useTranslation()
   const { workspaceId } = overviewRoute.useParams()
-  const { range } = overviewRoute.useSearch()
+  const range = overviewRoute.useSearch({
+    select: (search) => search.range ?? DEFAULT_OVERVIEW_RANGE,
+  })
   const navigate = useNavigate({ from: overviewRoute.fullPath })
 
   return (
@@ -51,10 +55,14 @@ export function OverviewPage() {
         range={range}
         periodControl={
           <Group justify="space-between">
-            <SegmentedControl
+            <SegmentedControl<SiteAnalyticsRange>
               size="xs"
               value={range}
-              onChange={(next) => void navigate({ search: { range: next } })}
+              onChange={(next) =>
+                void navigate({
+                  search: { range: next === DEFAULT_OVERVIEW_RANGE ? undefined : next },
+                })
+              }
               data={RANGES.map((r) => ({ value: r, label: t(($) => $.analytics.range[r]) }))}
             />
             <RouteFilterReset />

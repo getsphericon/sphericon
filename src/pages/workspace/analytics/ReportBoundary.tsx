@@ -11,6 +11,7 @@ import type { SiteAnalyticsRange } from '../../../generated/site/types.gen.ts'
 import { zSiteAnalyticsRange } from '../../../generated/site/zod.gen.ts'
 import { useAnalyticsRange } from '../../../hooks/useAnalyticsRange.ts'
 import { Route as analyticsRoute } from '../../../routes/workspaces/$workspaceId/analytics/route.tsx'
+import { analyticsSearch } from '../../../utils/analyticsRange.ts'
 
 interface ReportBoundaryProps {
   // The failure title; every report shares one unless it names its own.
@@ -44,7 +45,7 @@ export function ReportBoundary({ errorTitle, tableQueryKeyFor, children }: Repor
             // be its index, which redirects to the first report.
             void navigate({
               to: '.',
-              search: (prev) => ({ ...prev, range: next }),
+              search: (prev) => ({ ...prev, ...analyticsSearch(next) }),
             })
           }
           data={zSiteAnalyticsRange.options.map((r) => ({

@@ -184,7 +184,7 @@ function Verification({ token }: { token: string }) {
 // Where the link in the verification email lands (ADR 0030).
 export function VerifyEmailPage() {
   const { t } = useTranslation()
-  const { token } = verifyEmailRoute.useSearch()
+  const { token = '' } = verifyEmailRoute.useSearch()
 
   if (token === '') {
     return <SpentLink />

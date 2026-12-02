@@ -23,7 +23,7 @@ export function WorkspaceNavLink({
 }: {
   workspaceId: string
   page: WorkspaceNavPage
-  search?: { range: SiteAnalyticsRange } | undefined
+  search?: { range: SiteAnalyticsRange | undefined } | undefined
 }) {
   return (
     <NavLinkLink

@@ -23,12 +23,11 @@ import {
   IconUsers,
   IconUsersGroup,
 } from '@tabler/icons-react'
-import { useMatchRoute, useSearch } from '@tanstack/react-router'
+import { useMatch, useMatchRoute } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { SiteAnalyticsRange } from '../generated/site/types.gen.ts'
-import { zSiteAnalyticsRange } from '../generated/site/zod.gen.ts'
 import { Route as clicksByLinkRoute } from '../routes/workspaces/$workspaceId/analytics/clicks-by-link.tsx'
 import { Route as deliverabilityRoute } from '../routes/workspaces/$workspaceId/analytics/deliverability.tsx'
 import { Route as emailMetricsRoute } from '../routes/workspaces/$workspaceId/analytics/email-metrics.tsx'
@@ -36,6 +35,7 @@ import { Route as eventsRoute } from '../routes/workspaces/$workspaceId/analytic
 import { Route as newPeopleRoute } from '../routes/workspaces/$workspaceId/analytics/new-people.tsx'
 import { Route as opensByHourRoute } from '../routes/workspaces/$workspaceId/analytics/opens-by-hour.tsx'
 import { Route as recentActivityRoute } from '../routes/workspaces/$workspaceId/analytics/recent-activity.tsx'
+import { Route as analyticsRoute } from '../routes/workspaces/$workspaceId/analytics/route.tsx'
 import { Route as subscribedPeopleRoute } from '../routes/workspaces/$workspaceId/analytics/subscribed-people.tsx'
 import { Route as automationsRoute } from '../routes/workspaces/$workspaceId/automations/index.tsx'
 import { Route as brandKitRoute } from '../routes/workspaces/$workspaceId/brand-kit.tsx'
@@ -52,6 +52,7 @@ import { Route as suppressionsRoute } from '../routes/workspaces/$workspaceId/su
 import { Route as tagsRoute } from '../routes/workspaces/$workspaceId/tags/index.tsx'
 import { Route as templatesRoute } from '../routes/workspaces/$workspaceId/templates/index.tsx'
 import { Route as transactionalEmailsRoute } from '../routes/workspaces/$workspaceId/transactional-emails/index.tsx'
+import { analyticsSearch } from '../utils/analyticsRange.ts'
 import { WorkspaceNavLink } from './WorkspaceNavLink.tsx'
 import type { WorkspaceNavPage } from './WorkspaceNavLink.tsx'
 
@@ -68,7 +69,7 @@ function NavGroup({
   label: string
   icon: ReactNode
   pages: WorkspaceNavPage[]
-  search?: { range: SiteAnalyticsRange }
+  search?: { range: SiteAnalyticsRange | undefined }
 }) {
   const matchRoute = useMatchRoute()
   const viewing = pages.some(({ route }) =>
@@ -92,8 +93,13 @@ function NavGroup({
 // section's route or anything under it (the overview only on itself).
 export function AppNavbar({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
-  // The analytics window rides along from one report to the next; outside analytics it is the default.
-  const range = zSiteAnalyticsRange.catch('7d').parse(useSearch({ strict: false }).range)
+  // The analytics window rides along from one report to the next; outside analytics, the overview
+  // included, it is the default.
+  const range = useMatch({
+    from: analyticsRoute.id,
+    shouldThrow: false,
+    select: (match) => match.search.range,
+  })
 
   // Everything that describes or selects the people a workspace talks to.
   const people = [
@@ -210,7 +216,7 @@ export function AppNavbar({ workspaceId }: { workspaceId: string }) {
         label={t(($) => $.nav.analytics)}
         icon={<IconChartBar size={18} />}
         pages={reports}
-        search={{ range }}
+        search={analyticsSearch(range)}
       />
       <WorkspaceNavLink
         workspaceId={workspaceId}

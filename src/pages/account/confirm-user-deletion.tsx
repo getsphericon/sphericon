@@ -10,7 +10,7 @@ import { DeleteUserForm } from './DeleteUserForm.tsx'
 // factor, a code finish the deletion.
 export function ConfirmUserDeletionPage() {
   const { t } = useTranslation()
-  const { token } = deleteRoute.useSearch()
+  const { token = '' } = deleteRoute.useSearch()
 
   return (
     <CenteredLayout maw={420}>
