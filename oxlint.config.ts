@@ -117,7 +117,15 @@ export default defineConfig({
     'eslint/no-underscore-dangle': ['error', { allow: ['_omq'] }],
     'import/no-unassigned-import': ['error', { allow: ['**/*.css', '**/i18n.ts'] }],
     'react/forbid-dom-props': ['error', { forbid: ['style', 'className'] }],
-    'react/forbid-component-props': ['error', { forbid: ['style', 'className'] }],
+    // A component is styled through Mantine props. A third-party component that takes none gets a
+    // class from a CSS module next to the one component that renders it (CODING_STANDARDS.md):
+    // the message editor and its Inspector.
+    'react/forbid-component-props': [
+      'error',
+      {
+        forbid: ['style', { propName: 'className', allowedFor: ['EmailEditor', 'Inspector.Root'] }],
+      },
+    ],
     'react/forbid-elements': ['error', { forbid: ['style'] }],
     'react/no-danger': 'error',
     'react/no-clone-element': 'error',
@@ -164,7 +172,16 @@ export default defineConfig({
         ],
         patterns: [
           {
-            group: ['./*.css', '../*.css', '**/*.module.*', '**/*.scss', '**/*.sass', '**/*.less'],
+            // A component's own CSS module is the one exception (CODING_STANDARDS.md).
+            group: [
+              './*.css',
+              '../*.css',
+              '**/*.module.*',
+              '!./*.module.css',
+              '**/*.scss',
+              '**/*.sass',
+              '**/*.less',
+            ],
             message: 'No custom CSS: style through Mantine props, theme and components.',
           },
           {

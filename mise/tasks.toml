@@ -734,10 +734,10 @@ depends = ["check:css"]
 run = ["heavy -- pnpm exec tsc --noEmit", "pnpm exec oxlint", "pnpm exec oxfmt --check"]
 
 ["check:css"]
-description = "The project has no custom CSS: no stylesheet may be tracked (library CSS comes from node_modules)"
+description = "The project has no custom CSS: no stylesheet may be tracked but a CSS module of a component (library CSS comes from node_modules)"
 run = '''
-if git ls-files | grep -Ei '\.(css|scss|sass|less|pcss|styl)$'; then
-  echo 'error: custom CSS is not allowed, style through Mantine'; exit 1
+if git ls-files | grep -Ei '\.(css|scss|sass|less|pcss|styl)$' | grep -Ev '^src/components/[^/]+\.module\.css$'; then
+  echo 'error: custom CSS is not allowed, style through Mantine (CODING_STANDARDS.md)'; exit 1
 fi
 '''
 
