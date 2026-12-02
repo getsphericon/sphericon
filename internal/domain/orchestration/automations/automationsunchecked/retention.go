@@ -7,6 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationfigure"
+	"github.com/getsphericon/sphericon/ent/automationfigureskip"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
@@ -40,28 +41,35 @@ func (m *Module) AddPruned(ctx context.Context, s *ent.Scoped, msgs []*ent.Outbo
 	}
 	for _, k := range order {
 		c := byStep[k]
-		create := s.AutomationFigure().Create().
+		id, err := s.AutomationFigure().Create().
 			SetAutomationID(k.automation).SetVersionID(k.version).SetStepID(k.step).
 			SetSent(c.sent).SetSkipped(c.skipped).SetDelivered(c.delivered).
 			SetBounced(c.bounced).SetComplained(c.complained).SetCaptured(c.captured).
-			SetSingleZone(c.singleZone)
-		for _, r := range skipreason.All() {
-			setSkipped(create, r, c.skippedBy[r])
-		}
-		err := create.
+			SetSingleZone(c.singleZone).
 			OnConflictColumns(automationfigure.FieldWorkspaceID, automationfigure.FieldAutomationID, automationfigure.FieldVersionID, automationfigure.FieldStepID).
 			Update(func(u *ent.AutomationFigureScopedUpsert) {
 				u.AddSent(c.sent).AddSkipped(c.skipped).AddDelivered(c.delivered).
 					AddBounced(c.bounced).AddComplained(c.complained).AddCaptured(c.captured).
 					AddSingleZone(c.singleZone).
 					UpdateUpdatedAt()
-				for _, r := range skipreason.All() {
-					addSkipped(u, r, c.skippedBy[r])
-				}
 			}).
-			Exec(ctx)
+			ID(ctx)
 		if err != nil {
 			return err
+		}
+		for _, r := range skipreason.All() {
+			n := c.skippedBy[r]
+			if n == 0 {
+				continue
+			}
+			err := s.AutomationFigureSkip().Create().
+				SetFigureID(id).SetReason(r).SetCount(n).
+				OnConflictColumns(automationfigureskip.FieldWorkspaceID, automationfigureskip.FieldFigureID, automationfigureskip.FieldReason).
+				Update(func(u *ent.AutomationFigureSkipScopedUpsert) { u.AddCount(n).UpdateUpdatedAt() }).
+				Exec(ctx)
+			if err != nil {
+				return err
+			}
 		}
 	}
 	return nil
@@ -100,55 +108,5 @@ func (c *counts) add(m *ent.OutboundMessage) {
 	}
 	if m.Captured {
 		c.captured++
-	}
-}
-
-// setSkipped and addSkipped are the one mapping of the Skipped reasons onto a step's figures row's
-// columns, written and added to: each switch names every reason of the closed list (review rule
-// 19), so a new reason fails the build until it has its column here. The report reads them back
-// (automations.skippedOf).
-func setSkipped(c *ent.AutomationFigureScopedCreate, r skipreason.Reason, n int) {
-	switch r {
-	case skipreason.Suppressed:
-		c.SetSkippedSuppressed(n)
-	case skipreason.UnsubscribedEverything:
-		c.SetSkippedUnsubscribedEverything(n)
-	case skipreason.UnsubscribedSource:
-		c.SetSkippedUnsubscribedSource(n)
-	case skipreason.ControlGroup:
-		c.SetSkippedControlGroup(n)
-	case skipreason.Unconfirmed:
-		c.SetSkippedUnconfirmed(n)
-	case skipreason.NoDestination:
-		c.SetSkippedNoDestination(n)
-	case skipreason.ContactErased:
-		c.SetSkippedContactErased(n)
-	case skipreason.NoLocalTime:
-		c.SetSkippedNoLocalTime(n)
-	case skipreason.FrequencyCap:
-		c.SetSkippedFrequencyCap(n)
-	}
-}
-
-func addSkipped(u *ent.AutomationFigureScopedUpsert, r skipreason.Reason, n int) {
-	switch r {
-	case skipreason.Suppressed:
-		u.AddSkippedSuppressed(n)
-	case skipreason.UnsubscribedEverything:
-		u.AddSkippedUnsubscribedEverything(n)
-	case skipreason.UnsubscribedSource:
-		u.AddSkippedUnsubscribedSource(n)
-	case skipreason.ControlGroup:
-		u.AddSkippedControlGroup(n)
-	case skipreason.Unconfirmed:
-		u.AddSkippedUnconfirmed(n)
-	case skipreason.NoDestination:
-		u.AddSkippedNoDestination(n)
-	case skipreason.ContactErased:
-		u.AddSkippedContactErased(n)
-	case skipreason.NoLocalTime:
-		u.AddSkippedNoLocalTime(n)
-	case skipreason.FrequencyCap:
-		u.AddSkippedFrequencyCap(n)
 	}
 }

@@ -4,6 +4,7 @@ package ent
 
 import (
 	"context"
+	"database/sql/driver"
 	"fmt"
 	"math"
 
@@ -14,6 +15,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationfigure"
+	"github.com/getsphericon/sphericon/ent/automationfigureskip"
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -27,6 +29,7 @@ type AutomationFigureQuery struct {
 	inters         []Interceptor
 	predicates     []predicate.AutomationFigure
 	withWorkspace  *WorkspaceQuery
+	withSkips      *AutomationFigureSkipQuery
 	withAutomation *AutomationQuery
 	withVersion    *AutomationVersionQuery
 	modifiers      []func(*sql.Selector)
@@ -81,6 +84,28 @@ func (_q *AutomationFigureQuery) QueryWorkspace() *WorkspaceQuery {
 			sqlgraph.From(automationfigure.Table, automationfigure.FieldID, selector),
 			sqlgraph.To(workspace.Table, workspace.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, automationfigure.WorkspaceTable, automationfigure.WorkspaceColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QuerySkips chains the current query on the "skips" edge.
+func (_q *AutomationFigureQuery) QuerySkips() *AutomationFigureSkipQuery {
+	query := (&AutomationFigureSkipClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(automationfigure.Table, automationfigure.FieldID, selector),
+			sqlgraph.To(automationfigureskip.Table, automationfigureskip.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, automationfigure.SkipsTable, automationfigure.SkipsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -325,6 +350,7 @@ func (_q *AutomationFigureQuery) Clone() *AutomationFigureQuery {
 		inters:         append([]Interceptor{}, _q.inters...),
 		predicates:     append([]predicate.AutomationFigure{}, _q.predicates...),
 		withWorkspace:  _q.withWorkspace.Clone(),
+		withSkips:      _q.withSkips.Clone(),
 		withAutomation: _q.withAutomation.Clone(),
 		withVersion:    _q.withVersion.Clone(),
 		// clone intermediate query.
@@ -342,6 +368,17 @@ func (_q *AutomationFigureQuery) WithWorkspace(opts ...func(*WorkspaceQuery)) *A
 		opt(query)
 	}
 	_q.withWorkspace = query
+	return _q
+}
+
+// WithSkips tells the query-builder to eager-load the nodes that are connected to
+// the "skips" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *AutomationFigureQuery) WithSkips(opts ...func(*AutomationFigureSkipQuery)) *AutomationFigureQuery {
+	query := (&AutomationFigureSkipClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withSkips = query
 	return _q
 }
 
@@ -445,8 +482,9 @@ func (_q *AutomationFigureQuery) sqlAll(ctx context.Context, hooks ...queryHook)
 	var (
 		nodes       = []*AutomationFigure{}
 		_spec       = _q.querySpec()
-		loadedTypes = [3]bool{
+		loadedTypes = [4]bool{
 			_q.withWorkspace != nil,
+			_q.withSkips != nil,
 			_q.withAutomation != nil,
 			_q.withVersion != nil,
 		}
@@ -475,6 +513,13 @@ func (_q *AutomationFigureQuery) sqlAll(ctx context.Context, hooks ...queryHook)
 	if query := _q.withWorkspace; query != nil {
 		if err := _q.loadWorkspace(ctx, query, nodes, nil,
 			func(n *AutomationFigure, e *Workspace) { n.Edges.Workspace = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withSkips; query != nil {
+		if err := _q.loadSkips(ctx, query, nodes,
+			func(n *AutomationFigure) { n.Edges.Skips = []*AutomationFigureSkip{} },
+			func(n *AutomationFigure, e *AutomationFigureSkip) { n.Edges.Skips = append(n.Edges.Skips, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -519,6 +564,36 @@ func (_q *AutomationFigureQuery) loadWorkspace(ctx context.Context, query *Works
 		for i := range nodes {
 			assign(nodes[i], n)
 		}
+	}
+	return nil
+}
+func (_q *AutomationFigureQuery) loadSkips(ctx context.Context, query *AutomationFigureSkipQuery, nodes []*AutomationFigure, init func(*AutomationFigure), assign func(*AutomationFigure, *AutomationFigureSkip)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*AutomationFigure)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(automationfigureskip.FieldFigureID)
+	}
+	query.Where(predicate.AutomationFigureSkip(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(automationfigure.SkipsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.FigureID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "figure_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
 	}
 	return nil
 }

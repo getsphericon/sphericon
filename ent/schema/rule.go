@@ -198,16 +198,14 @@ func (RuleFiring) Fields() []ent.Field {
 		// index into. A version that has fired is never rewritten (ADR 0065).
 		field.Int64("version_id"),
 		// The Event's properties as JSON, for the Actions to template (an http Action's body sees
-		// them as `event.properties`). Personal data: it goes with the Contact on Erasure. Empty
+		// them as `event.properties`). Personal data: it goes with the Contact on Erasure. Absent
 		// when the Event had none or more than events.PropertiesBound, which the Rule's Condition
 		// then saw as none too.
-		field.String("properties").
-			Optional().
-			Nillable(),
-		// JSON array with one result per Action run so far, in the Rule's order:
-		// [{"type":"apply_tag","status":"succeeded"}]. The Actions job appends as it goes.
-		field.String("results").
-			Default("[]"),
+		field.JSON("properties", map[string]any{}).
+			Optional(),
+		// One result per Action run so far, in the Rule's order. The Actions job appends as it goes.
+		field.JSON("results", []ruleaction.Result{}).
+			Default([]ruleaction.Result{}),
 		// When the last Action finished. A moment, not a flag: it is set once by the Actions job.
 		field.Time("completed_at").
 			Annotations(Attribute(reasonHistory)).

@@ -3,20 +3,19 @@ package skipreason_test
 import (
 	"testing"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 
-	"github.com/getsphericon/sphericon/ent/automationfigure"
-	"github.com/getsphericon/sphericon/ent/broadcastfigure"
+	"github.com/getsphericon/sphericon/ent/automationfigureskip"
+	"github.com/getsphericon/sphericon/ent/broadcastfigureskip"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 )
 
-// The frozen figures of a Broadcast and the pruned ones of an Automation's step keep a count per
-// reason (ADR 0143, ADR 0178): every reason of the closed list has its column in both, so a reason
-// added without one fails here, and the switches that map onto them fail the lint (closedenum).
-func TestEveryReasonHasItsColumnInTheFigures(t *testing.T) {
-	columns := lo.Map(skipreason.All(), func(r skipreason.Reason, _ int) string { return "skipped_" + string(r) })
-
-	assert.Subset(t, broadcastfigure.Columns, columns)
-	assert.Subset(t, automationfigure.Columns, columns)
+// The frozen figures of a Broadcast and the pruned ones of an Automation's step keep their skipped
+// by reason in rows of their own (ADR 0143, ADR 0178): every reason of the closed list is a value
+// both rows take, so a reason the schema does not admit fails here.
+func TestEveryReasonIsAReasonOfTheFigureSkips(t *testing.T) {
+	for _, r := range skipreason.All() {
+		assert.NoError(t, broadcastfigureskip.ReasonValidator(r), r)
+		assert.NoError(t, automationfigureskip.ReasonValidator(r), r)
+	}
 }

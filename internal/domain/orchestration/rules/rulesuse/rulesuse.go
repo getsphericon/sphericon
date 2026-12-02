@@ -16,7 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	"github.com/getsphericon/sphericon/internal/domain/content/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
 )
 
@@ -52,16 +52,9 @@ func (m *Module) UsingTag(ctx context.Context, l *ent.WorkspaceLocked, name stri
 	if err != nil {
 		return nil, err
 	}
-	var using []*ent.Rule
-	for _, r := range kept {
-		for _, v := range versions(r) {
-			if namesTag(v, name) {
-				using = append(using, r)
-				break
-			}
-		}
-	}
-	return using, nil
+	return lo.Filter(kept, func(r *ent.Rule, _ int) bool {
+		return lo.SomeBy(versions(r), func(v *ent.RuleVersion) bool { return namesTag(v, name) })
+	}), nil
 }
 
 // keptWithVersions returns the Workspace's kept Rules in id order, each with its live version and
@@ -71,10 +64,7 @@ func keptWithVersions(ctx context.Context, l *ent.WorkspaceLocked) ([]*ent.Rule,
 }
 
 // versions are the Rule's live and draft versions that exist.
-func versions(r *ent.Rule) []*ent.RuleVersion {
-	live, draft := rules.LiveAndDraft(r)
-	return lo.Compact([]*ent.RuleVersion{live, draft})
-}
+func versions(r *ent.Rule) []*ent.RuleVersion { return versioneddefinition.Versions(r) }
 
 // namesTag reports whether the version names the Tag in its Condition or in a tag Action.
 func namesTag(v *ent.RuleVersion, name string) bool {

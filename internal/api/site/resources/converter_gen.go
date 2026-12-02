@@ -45,6 +45,7 @@ import (
 	auditlog "github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	setupchecklist "github.com/getsphericon/sphericon/internal/domain/insights/setupchecklist"
 	instancestates "github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
+	approval "github.com/getsphericon/sphericon/internal/domain/orchestration/approval"
 	automations "github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	broadcasts "github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -466,7 +467,7 @@ func (c *ConverterImpl) AuthorsToResources(source []ent.AuthorRecord) []site.Aut
 	}
 	return siteapiAuthorList
 }
-func (c *ConverterImpl) AutomationDraftReviewToResource(source automations.Review) site.AutomationDraftReview {
+func (c *ConverterImpl) AutomationDraftReviewToResource(source approval.Review) site.AutomationDraftReview {
 	var siteapiAutomationDraftReview site.AutomationDraftReview
 	siteapiAutomationDraftReview.Revision = revision(source.Revision)
 	siteapiAutomationDraftReview.Authors = c.AuthorsToResources(source.Authors)
@@ -545,7 +546,7 @@ func (c *ConverterImpl) AutomationReportToResource(source automations.Report) si
 	if source.VersionSteps != nil {
 		siteapiAutomationReport.VersionSteps = make([]site.AutomationVersionStepFigures, len(source.VersionSteps))
 		for j := 0; j < len(source.VersionSteps); j++ {
-			siteapiAutomationReport.VersionSteps[j] = c.automationsVersionStepFiguresToSiteapiAutomationVersionStepFigures(source.VersionSteps[j])
+			siteapiAutomationReport.VersionSteps[j] = c.AutomationVersionStepFiguresToResource(source.VersionSteps[j])
 		}
 	}
 	if source.Paths != nil {
@@ -635,6 +636,27 @@ func (c *ConverterImpl) AutomationToResource(source *ent.Automation) (site.SiteA
 		siteapiSiteAutomationResource.UpdatedAt = timestamp((*source).UpdatedAt)
 	}
 	return siteapiSiteAutomationResource, nil
+}
+func (c *ConverterImpl) AutomationVersionStepFiguresToResource(source automations.VersionStepFigures) site.AutomationVersionStepFigures {
+	var siteapiAutomationVersionStepFigures site.AutomationVersionStepFigures
+	siteapiAutomationVersionStepFigures.Version = count(source.Version)
+	siteapiAutomationVersionStepFigures.StepId = c.automationstepIDToSiteapiStepId(source.StepFigures.StepID)
+	siteapiAutomationVersionStepFigures.Sent = count(source.StepFigures.Sent)
+	siteapiAutomationVersionStepFigures.Skipped = count(source.StepFigures.Skipped)
+	if source.StepFigures.SkippedByReason != nil {
+		siteapiAutomationVersionStepFigures.SkippedByReason = make([]site.SkippedReasonCount, len(source.StepFigures.SkippedByReason))
+		for i := 0; i < len(source.StepFigures.SkippedByReason); i++ {
+			siteapiAutomationVersionStepFigures.SkippedByReason[i] = c.SkippedReasonCountToResource(source.StepFigures.SkippedByReason[i])
+		}
+	}
+	if source.StepFigures.WaitingByCause != nil {
+		siteapiAutomationVersionStepFigures.WaitingByCause = make([]site.DeferralCauseCount, len(source.StepFigures.WaitingByCause))
+		for j := 0; j < len(source.StepFigures.WaitingByCause); j++ {
+			siteapiAutomationVersionStepFigures.WaitingByCause[j] = c.DeferralCauseCountToResource(source.StepFigures.WaitingByCause[j])
+		}
+	}
+	siteapiAutomationVersionStepFigures.SingleZone = count(source.StepFigures.SingleZone)
+	return siteapiAutomationVersionStepFigures
 }
 func (c *ConverterImpl) AutomationVersionToResource(source *ent.AutomationVersion) (site.AutomationVersion, error) {
 	var siteapiAutomationVersion site.AutomationVersion
@@ -3185,16 +3207,23 @@ func (c *ConverterImpl) ReviewHostToResource(source knownhosts.Reviewed) site.Re
 	siteapiReviewHost.URL = optNonEmpty(source.Host.URL)
 	return siteapiReviewHost
 }
-func (c *ConverterImpl) RuleActionStatusToResource(source rules.Outcome) site.RuleActionStatus {
+func (c *ConverterImpl) RuleActionResultToResource(source ruleaction.Result) site.RuleActionResult {
+	var siteapiRuleActionResult site.RuleActionResult
+	siteapiRuleActionResult.Type = c.RuleActionTypeToResource(source.Type)
+	siteapiRuleActionResult.Status = c.RuleActionStatusToResource(source.Status)
+	siteapiRuleActionResult.Detail = optNonEmpty(source.Detail)
+	return siteapiRuleActionResult
+}
+func (c *ConverterImpl) RuleActionStatusToResource(source ruleaction.Outcome) site.RuleActionStatus {
 	var siteapiRuleActionStatus site.RuleActionStatus
 	switch source {
-	case rules.Failed:
+	case ruleaction.Failed:
 		siteapiRuleActionStatus = site.RuleActionStatusFailed
-	case rules.Pending:
+	case ruleaction.Pending:
 		siteapiRuleActionStatus = site.RuleActionStatusPending
-	case rules.Skipped:
+	case ruleaction.Skipped:
 		siteapiRuleActionStatus = site.RuleActionStatusSkipped
-	case rules.Succeeded:
+	case ruleaction.Succeeded:
 		siteapiRuleActionStatus = site.RuleActionStatusSucceeded
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -3217,7 +3246,7 @@ func (c *ConverterImpl) RuleActionTypeToResource(source ruleaction.Type) site.Ru
 	}
 	return siteapiRuleActionType
 }
-func (c *ConverterImpl) RuleDraftReviewToResource(source rules.Review) site.RuleDraftReview {
+func (c *ConverterImpl) RuleDraftReviewToResource(source approval.Review) site.RuleDraftReview {
 	var siteapiRuleDraftReview site.RuleDraftReview
 	siteapiRuleDraftReview.Revision = revision(source.Revision)
 	siteapiRuleDraftReview.Authors = c.AuthorsToResources(source.Authors)
@@ -3266,7 +3295,12 @@ func (c *ConverterImpl) RuleFiringToResource(source *ent.RuleFiring) site.RuleFi
 		siteapiRuleFiringResource.ContactId = site.EntityId((*source).ContactID)
 		siteapiRuleFiringResource.Action = (*source).Action
 		siteapiRuleFiringResource.EventSourceId = (*source).SourceID
-		siteapiRuleFiringResource.Results = ruleResults(c, (*source).Results)
+		if (*source).Results != nil {
+			siteapiRuleFiringResource.Results = make([]site.RuleActionResult, len((*source).Results))
+			for i := 0; i < len((*source).Results); i++ {
+				siteapiRuleFiringResource.Results[i] = c.RuleActionResultToResource((*source).Results[i])
+			}
+		}
 		siteapiRuleFiringResource.CompletedAt = optTimestamp((*source).CompletedAt)
 		siteapiRuleFiringResource.CreatedAt = timestamp((*source).CreatedAt)
 	}
@@ -4564,27 +4598,6 @@ func (c *ConverterImpl) automationsStepFiguresToSiteapiAutomationStepFigures(sou
 	}
 	siteapiAutomationStepFigures.SingleZone = count(source.SingleZone)
 	return siteapiAutomationStepFigures
-}
-func (c *ConverterImpl) automationsVersionStepFiguresToSiteapiAutomationVersionStepFigures(source automations.VersionStepFigures) site.AutomationVersionStepFigures {
-	var siteapiAutomationVersionStepFigures site.AutomationVersionStepFigures
-	siteapiAutomationVersionStepFigures.Version = count(source.Version)
-	siteapiAutomationVersionStepFigures.StepId = site.StepId(source.StepID)
-	siteapiAutomationVersionStepFigures.Sent = count(source.Sent)
-	siteapiAutomationVersionStepFigures.Skipped = count(source.Skipped)
-	if source.SkippedByReason != nil {
-		siteapiAutomationVersionStepFigures.SkippedByReason = make([]site.SkippedReasonCount, len(source.SkippedByReason))
-		for i := 0; i < len(source.SkippedByReason); i++ {
-			siteapiAutomationVersionStepFigures.SkippedByReason[i] = c.SkippedReasonCountToResource(source.SkippedByReason[i])
-		}
-	}
-	if source.WaitingByCause != nil {
-		siteapiAutomationVersionStepFigures.WaitingByCause = make([]site.DeferralCauseCount, len(source.WaitingByCause))
-		for j := 0; j < len(source.WaitingByCause); j++ {
-			siteapiAutomationVersionStepFigures.WaitingByCause[j] = c.DeferralCauseCountToResource(source.WaitingByCause[j])
-		}
-	}
-	siteapiAutomationVersionStepFigures.SingleZone = count(source.SingleZone)
-	return siteapiAutomationVersionStepFigures
 }
 func (c *ConverterImpl) automationsWaitUntilFiguresToSiteapiAutomationWaitUntilFigures(source automations.WaitUntilFigures) site.AutomationWaitUntilFigures {
 	var siteapiAutomationWaitUntilFigures site.AutomationWaitUntilFigures

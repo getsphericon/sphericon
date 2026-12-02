@@ -58,12 +58,12 @@ func TestDryRunNamesTheErrorKindOfAnInvalidBody(t *testing.T) {
 
 	res, err := m.DryRun(t.Context(), acme, fixtures.ContactAliceID, `{"n": {{ missing }}}`)
 	require.NoError(t, err)
-	assert.Equal(t, automations.ErrorKindInvalidBody, res.ErrorKind)
+	assert.Equal(t, httpcall.KindInvalidBody, res.ErrorKind)
 	assert.Empty(t, res.Body)
 
 	res, err = m.DryRun(t.Context(), acme, fixtures.ContactAliceID, `{"a": {% if %}}`)
 	require.NoError(t, err)
-	assert.Equal(t, automations.ErrorKindInvalidBody, res.ErrorKind)
+	assert.Equal(t, httpcall.KindInvalidBody, res.ErrorKind)
 }
 
 func TestDryRunOfAContactOfAnotherWorkspaceIsNotFound(t *testing.T) {

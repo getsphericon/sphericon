@@ -39,7 +39,11 @@ func (m *Module) Review(ctx context.Context, s *ent.Scoped, id int64) (Review, e
 	if err != nil {
 		return Review{}, err
 	}
-	hosts, err := m.hosts.Review(ctx, s, hostsOf(b))
+	found, err := hostsOf(b)
+	if err != nil {
+		return Review{}, err
+	}
+	hosts, err := m.hosts.Review(ctx, s, found)
 	if err != nil {
 		return Review{}, err
 	}

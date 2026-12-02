@@ -10,6 +10,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
@@ -17,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/ruleversion"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
 )
 
 // RuleFiringUpdate is the builder for updating RuleFiring entities.
@@ -124,16 +126,8 @@ func (_u *RuleFiringUpdate) SetNillableVersionID(v *int64) *RuleFiringUpdate {
 }
 
 // SetProperties sets the "properties" field.
-func (_u *RuleFiringUpdate) SetProperties(v string) *RuleFiringUpdate {
+func (_u *RuleFiringUpdate) SetProperties(v map[string]interface{}) *RuleFiringUpdate {
 	_u.mutation.SetProperties(v)
-	return _u
-}
-
-// SetNillableProperties sets the "properties" field if the given value is not nil.
-func (_u *RuleFiringUpdate) SetNillableProperties(v *string) *RuleFiringUpdate {
-	if v != nil {
-		_u.SetProperties(*v)
-	}
 	return _u
 }
 
@@ -144,16 +138,14 @@ func (_u *RuleFiringUpdate) ClearProperties() *RuleFiringUpdate {
 }
 
 // SetResults sets the "results" field.
-func (_u *RuleFiringUpdate) SetResults(v string) *RuleFiringUpdate {
+func (_u *RuleFiringUpdate) SetResults(v []ruleaction.Result) *RuleFiringUpdate {
 	_u.mutation.SetResults(v)
 	return _u
 }
 
-// SetNillableResults sets the "results" field if the given value is not nil.
-func (_u *RuleFiringUpdate) SetNillableResults(v *string) *RuleFiringUpdate {
-	if v != nil {
-		_u.SetResults(*v)
-	}
+// AppendResults appends value to the "results" field.
+func (_u *RuleFiringUpdate) AppendResults(v []ruleaction.Result) *RuleFiringUpdate {
+	_u.mutation.AppendResults(v)
 	return _u
 }
 
@@ -317,13 +309,18 @@ func (_u *RuleFiringUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 		_spec.SetField(rulefiring.FieldSourceID, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Properties(); ok {
-		_spec.SetField(rulefiring.FieldProperties, field.TypeString, value)
+		_spec.SetField(rulefiring.FieldProperties, field.TypeJSON, value)
 	}
 	if _u.mutation.PropertiesCleared() {
-		_spec.ClearField(rulefiring.FieldProperties, field.TypeString)
+		_spec.ClearField(rulefiring.FieldProperties, field.TypeJSON)
 	}
 	if value, ok := _u.mutation.Results(); ok {
-		_spec.SetField(rulefiring.FieldResults, field.TypeString, value)
+		_spec.SetField(rulefiring.FieldResults, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedResults(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, rulefiring.FieldResults, value)
+		})
 	}
 	if value, ok := _u.mutation.CompletedAt(); ok {
 		_spec.SetField(rulefiring.FieldCompletedAt, field.TypeTime, value)
@@ -560,16 +557,8 @@ func (_u *RuleFiringUpdateOne) SetNillableVersionID(v *int64) *RuleFiringUpdateO
 }
 
 // SetProperties sets the "properties" field.
-func (_u *RuleFiringUpdateOne) SetProperties(v string) *RuleFiringUpdateOne {
+func (_u *RuleFiringUpdateOne) SetProperties(v map[string]interface{}) *RuleFiringUpdateOne {
 	_u.mutation.SetProperties(v)
-	return _u
-}
-
-// SetNillableProperties sets the "properties" field if the given value is not nil.
-func (_u *RuleFiringUpdateOne) SetNillableProperties(v *string) *RuleFiringUpdateOne {
-	if v != nil {
-		_u.SetProperties(*v)
-	}
 	return _u
 }
 
@@ -580,16 +569,14 @@ func (_u *RuleFiringUpdateOne) ClearProperties() *RuleFiringUpdateOne {
 }
 
 // SetResults sets the "results" field.
-func (_u *RuleFiringUpdateOne) SetResults(v string) *RuleFiringUpdateOne {
+func (_u *RuleFiringUpdateOne) SetResults(v []ruleaction.Result) *RuleFiringUpdateOne {
 	_u.mutation.SetResults(v)
 	return _u
 }
 
-// SetNillableResults sets the "results" field if the given value is not nil.
-func (_u *RuleFiringUpdateOne) SetNillableResults(v *string) *RuleFiringUpdateOne {
-	if v != nil {
-		_u.SetResults(*v)
-	}
+// AppendResults appends value to the "results" field.
+func (_u *RuleFiringUpdateOne) AppendResults(v []ruleaction.Result) *RuleFiringUpdateOne {
+	_u.mutation.AppendResults(v)
 	return _u
 }
 
@@ -783,13 +770,18 @@ func (_u *RuleFiringUpdateOne) sqlSave(ctx context.Context) (_node *RuleFiring, 
 		_spec.SetField(rulefiring.FieldSourceID, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Properties(); ok {
-		_spec.SetField(rulefiring.FieldProperties, field.TypeString, value)
+		_spec.SetField(rulefiring.FieldProperties, field.TypeJSON, value)
 	}
 	if _u.mutation.PropertiesCleared() {
-		_spec.ClearField(rulefiring.FieldProperties, field.TypeString)
+		_spec.ClearField(rulefiring.FieldProperties, field.TypeJSON)
 	}
 	if value, ok := _u.mutation.Results(); ok {
-		_spec.SetField(rulefiring.FieldResults, field.TypeString, value)
+		_spec.SetField(rulefiring.FieldResults, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedResults(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, rulefiring.FieldResults, value)
+		})
 	}
 	if value, ok := _u.mutation.CompletedAt(); ok {
 		_spec.SetField(rulefiring.FieldCompletedAt, field.TypeTime, value)

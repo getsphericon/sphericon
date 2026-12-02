@@ -3,6 +3,7 @@
 package ent
 
 import (
+	"encoding/json"
 	"fmt"
 	"strings"
 	"time"
@@ -14,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/ruleversion"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
 )
 
 // RuleFiring is the model entity for the RuleFiring schema.
@@ -38,9 +40,9 @@ type RuleFiring struct {
 	// VersionID holds the value of the "version_id" field.
 	VersionID int64 `json:"version_id,omitempty"`
 	// Properties holds the value of the "properties" field.
-	Properties *string `json:"properties,omitempty"`
+	Properties map[string]interface{} `json:"properties,omitempty"`
 	// Results holds the value of the "results" field.
-	Results string `json:"results,omitempty"`
+	Results []ruleaction.Result `json:"results,omitempty"`
 	// CompletedAt holds the value of the "completed_at" field.
 	CompletedAt *time.Time `json:"completed_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -113,9 +115,11 @@ func (*RuleFiring) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case rulefiring.FieldProperties, rulefiring.FieldResults:
+			values[i] = new([]byte)
 		case rulefiring.FieldID, rulefiring.FieldWorkspaceID, rulefiring.FieldRuleID, rulefiring.FieldContactID, rulefiring.FieldVersionID:
 			values[i] = new(sql.NullInt64)
-		case rulefiring.FieldAction, rulefiring.FieldSourceID, rulefiring.FieldProperties, rulefiring.FieldResults:
+		case rulefiring.FieldAction, rulefiring.FieldSourceID:
 			values[i] = new(sql.NullString)
 		case rulefiring.FieldCreatedAt, rulefiring.FieldUpdatedAt, rulefiring.FieldCompletedAt:
 			values[i] = new(sql.NullTime)
@@ -189,17 +193,20 @@ func (_m *RuleFiring) assignValues(columns []string, values []any) error {
 				_m.VersionID = value.Int64
 			}
 		case rulefiring.FieldProperties:
-			if value, ok := values[i].(*sql.NullString); !ok {
+			if value, ok := values[i].(*[]byte); !ok {
 				return fmt.Errorf("unexpected type %T for field properties", values[i])
-			} else if value.Valid {
-				_m.Properties = new(string)
-				*_m.Properties = value.String
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.Properties); err != nil {
+					return fmt.Errorf("unmarshal field properties: %w", err)
+				}
 			}
 		case rulefiring.FieldResults:
-			if value, ok := values[i].(*sql.NullString); !ok {
+			if value, ok := values[i].(*[]byte); !ok {
 				return fmt.Errorf("unexpected type %T for field results", values[i])
-			} else if value.Valid {
-				_m.Results = value.String
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.Results); err != nil {
+					return fmt.Errorf("unmarshal field results: %w", err)
+				}
 			}
 		case rulefiring.FieldCompletedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -288,13 +295,11 @@ func (_m *RuleFiring) String() string {
 	builder.WriteString("version_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.VersionID))
 	builder.WriteString(", ")
-	if v := _m.Properties; v != nil {
-		builder.WriteString("properties=")
-		builder.WriteString(*v)
-	}
+	builder.WriteString("properties=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Properties))
 	builder.WriteString(", ")
 	builder.WriteString("results=")
-	builder.WriteString(_m.Results)
+	builder.WriteString(fmt.Sprintf("%v", _m.Results))
 	builder.WriteString(", ")
 	if v := _m.CompletedAt; v != nil {
 		builder.WriteString("completed_at=")

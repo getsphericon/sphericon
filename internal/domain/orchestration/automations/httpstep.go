@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
@@ -18,23 +19,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
-// Limits of an HTTP step (ADR 0039): they keep one step from exhausting the queue.
-const (
-	MaxHTTPURLBytes           = httpcall.MaxURLBytes
-	MaxHTTPBodyBytes          = httpcall.MaxBodyBytes
-	MaxHTTPStepsPerAutomation = 10
-)
+// MaxHTTPStepsPerAutomation bounds the HTTP steps of an Automation (ADR 0039): it keeps one
+// Automation from exhausting the queue.
+const MaxHTTPStepsPerAutomation = 10
 
-// ErrorKindInvalidBody is the closed error kind of a body that does not render to
-// valid JSON (a template error, invalid JSON or an oversized body).
-const ErrorKindInvalidBody = "invalid_body"
-
-var (
-	// ErrContactNotFound: no such Contact in this Workspace.
-	ErrContactNotFound = validation.NotFound("automations: contact not found", i18n.ErrorsContactNotFound)
-	// ErrInvalidBody: the body did not render to valid JSON within the size limit.
-	ErrInvalidBody = httpcall.ErrInvalidBody
-)
+// ErrContactNotFound is no such Contact in this Workspace.
+var ErrContactNotFound = validation.NotFound("automations: contact not found", i18n.ErrorsContactNotFound)
 
 // DryRunResult is a body rendered for one Contact, or the kind of error that
 // stopped it. Nothing is called.
@@ -54,23 +44,16 @@ func renderBody(body string, c *ent.Contact, run *ent.AutomationRun, kept outbou
 	return httpcall.RenderBody(body, outboundmessages.Bindings(c, outboundmessages.EnrollmentVariables(run, kept)))
 }
 
-func bodyDetail(err error) string {
-	return httpcall.BodyDetail(err)
-}
-
 // DryRun renders a body for a Contact of the Workspace and validates it without
 // calling anything. No Enrollment stands behind it, so its `event`, `awaited` and `http` are empty.
 func (m *Module) DryRun(ctx context.Context, s *ent.Scoped, contactID int64, body string) (DryRunResult, error) {
 	c, err := s.Contact().Get(ctx, contactID)
-	if ent.IsNotFound(err) {
-		return DryRunResult{}, ErrContactNotFound
-	}
 	if err != nil {
-		return DryRunResult{}, err
+		return DryRunResult{}, db.NotFoundAs(err, ErrContactNotFound)
 	}
 	out, err := renderBody(body, c, nil, outboundmessages.Kept{})
 	if err != nil {
-		return DryRunResult{ErrorKind: ErrorKindInvalidBody, Detail: bodyDetail(err)}, nil
+		return DryRunResult{ErrorKind: httpcall.KindInvalidBody, Detail: httpcall.BodyDetail(err)}, nil
 	}
 	return DryRunResult{Body: out}, nil
 }

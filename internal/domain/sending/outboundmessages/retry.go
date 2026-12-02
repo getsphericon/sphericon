@@ -67,14 +67,29 @@ func (r Result) Retry(backlog int, now time.Time) Retry {
 		if !r.Until.IsZero() {
 			return releaseRetry(r.Until.Sub(now), rand.Float64())
 		}
-		ceiling := deferralCeiling
-		if r.Cause == deferralcause.SendCap {
-			ceiling = sendCapCeiling
-		}
-		return deferralRetry(r.Wait, backlog, rand.Float64(), ceiling)
+		return deferralRetry(r.Wait, backlog, rand.Float64(), r.ceiling())
 	default:
 		return Retry{}
 	}
+}
+
+// ceiling is the longest a Deferral of the cause waits.
+func (r Result) ceiling() time.Duration {
+	if r.Cause == deferralcause.SendCap {
+		return sendCapCeiling
+	}
+	return deferralCeiling
+}
+
+// Backlog is the largest backlog Retry tells apart: a larger one is retried as this one is, so a
+// caller counting the waiters ahead counts no further. Zero when the backlog does not matter (a
+// Hold, or a Deferral that names when it ends or waits for nothing).
+func (r Result) Backlog() int {
+	if r.Outcome != Deferral || !r.Until.IsZero() || r.Wait <= 0 {
+		return 0
+	}
+	// wait*(1+backlog) reaches the ceiling at ceiling/wait - 1 waiters; one more is the margin.
+	return int(r.ceiling() / r.Wait)
 }
 
 // deferralRetry is the Deferral policy with the jitter, in [0, 1), and the ceiling given.

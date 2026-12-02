@@ -8,7 +8,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"log/slog"
 	"strconv"
 	"time"
 
@@ -172,7 +171,6 @@ import (
 // goverter:extend segmentCondition
 // goverter:extend ruleCondition
 // goverter:extend ruleActions
-// goverter:extend ruleResults
 // goverter:extend emailVerified
 // goverter:extend transactionalChannel
 // goverter:extend transactionalStatus
@@ -413,6 +411,8 @@ type Converter interface {
 	// goverter:map Currency ReportingCurrency
 	MessageRevenueToResource(source orders.Revenue) siteapi.MessageRevenue
 	AutomationReportToResource(source automations.Report) siteapi.AutomationReport
+	// goverter:autoMap StepFigures
+	AutomationVersionStepFiguresToResource(source automations.VersionStepFigures) siteapi.AutomationVersionStepFigures
 	// goverter:autoMap ResultCounts
 	// goverter:map AverageDuration AverageDurationSeconds
 	AutomationPeriodResultsToResource(source automations.PeriodResults) siteapi.AutomationPeriodResults
@@ -1103,7 +1103,9 @@ type Converter interface {
 	// goverter:enum:transform value
 	ProviderLimitWarningToResource(source providerlimit.Warning) siteapi.ProviderLimitWarning
 	// goverter:enum:transform value
-	RuleActionStatusToResource(source rules.Outcome) siteapi.RuleActionStatus
+	RuleActionStatusToResource(source ruleaction.Outcome) siteapi.RuleActionStatus
+	// goverter:map Detail | optNonEmpty
+	RuleActionResultToResource(source ruleaction.Result) siteapi.RuleActionResult
 	// goverter:enum:transform value
 	RuleActionTypeToResource(source ruleaction.Type) siteapi.RuleActionType
 	// goverter:enum:transform value
@@ -2028,23 +2030,6 @@ func ruleActions(c Converter, actions []ruleaction.Action) []siteapi.RuleAction 
 			})
 		}
 		return out
-	})
-}
-
-// ruleResults decodes a Firing's stored results into the typed DTO; stored text the module
-// cannot decode yields none and is logged, as ruleActions does.
-func ruleResults(c Converter, stored string) []siteapi.RuleActionResult {
-	results, err := rules.DecodeResults(stored)
-	if err != nil {
-		slog.Error("rule: stored results cannot be decoded", "error", err)
-		return nil
-	}
-	return lo.Map(results, func(r rules.Result, _ int) siteapi.RuleActionResult {
-		return siteapi.RuleActionResult{
-			Type:   c.RuleActionTypeToResource(r.Type),
-			Status: c.RuleActionStatusToResource(r.Status),
-			Detail: optNonEmpty(r.Detail),
-		}
 	})
 }
 

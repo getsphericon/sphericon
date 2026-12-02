@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/broadcastfigure"
+	"github.com/getsphericon/sphericon/ent/broadcastfigureskip"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/workspace"
 )
@@ -75,6 +76,21 @@ func (_u *BroadcastFigureUpdate) SetWorkspace(v *Workspace) *BroadcastFigureUpda
 	return _u.SetWorkspaceID(v.ID)
 }
 
+// AddSkipIDs adds the "skips" edge to the BroadcastFigureSkip entity by IDs.
+func (_u *BroadcastFigureUpdate) AddSkipIDs(ids ...int64) *BroadcastFigureUpdate {
+	_u.mutation.AddSkipIDs(ids...)
+	return _u
+}
+
+// AddSkips adds the "skips" edges to the BroadcastFigureSkip entity.
+func (_u *BroadcastFigureUpdate) AddSkips(v ...*BroadcastFigureSkip) *BroadcastFigureUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddSkipIDs(ids...)
+}
+
 // Mutation returns the BroadcastFigureMutation object of the builder.
 func (_u *BroadcastFigureUpdate) Mutation() *BroadcastFigureMutation {
 	return _u.mutation
@@ -84,6 +100,27 @@ func (_u *BroadcastFigureUpdate) Mutation() *BroadcastFigureMutation {
 func (_u *BroadcastFigureUpdate) ClearWorkspace() *BroadcastFigureUpdate {
 	_u.mutation.ClearWorkspace()
 	return _u
+}
+
+// ClearSkips clears all "skips" edges to the BroadcastFigureSkip entity.
+func (_u *BroadcastFigureUpdate) ClearSkips() *BroadcastFigureUpdate {
+	_u.mutation.ClearSkips()
+	return _u
+}
+
+// RemoveSkipIDs removes the "skips" edge to BroadcastFigureSkip entities by IDs.
+func (_u *BroadcastFigureUpdate) RemoveSkipIDs(ids ...int64) *BroadcastFigureUpdate {
+	_u.mutation.RemoveSkipIDs(ids...)
+	return _u
+}
+
+// RemoveSkips removes "skips" edges to BroadcastFigureSkip entities.
+func (_u *BroadcastFigureUpdate) RemoveSkips(v ...*BroadcastFigureSkip) *BroadcastFigureUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveSkipIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -189,6 +226,51 @@ func (_u *BroadcastFigureUpdate) sqlSave(ctx context.Context) (_node int, err er
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.SkipsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   broadcastfigure.SkipsTable,
+			Columns: []string{broadcastfigure.SkipsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastfigureskip.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedSkipsIDs(); len(nodes) > 0 && !_u.mutation.SkipsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   broadcastfigure.SkipsTable,
+			Columns: []string{broadcastfigure.SkipsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastfigureskip.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.SkipsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   broadcastfigure.SkipsTable,
+			Columns: []string{broadcastfigure.SkipsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastfigureskip.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -256,6 +338,21 @@ func (_u *BroadcastFigureUpdateOne) SetWorkspace(v *Workspace) *BroadcastFigureU
 	return _u.SetWorkspaceID(v.ID)
 }
 
+// AddSkipIDs adds the "skips" edge to the BroadcastFigureSkip entity by IDs.
+func (_u *BroadcastFigureUpdateOne) AddSkipIDs(ids ...int64) *BroadcastFigureUpdateOne {
+	_u.mutation.AddSkipIDs(ids...)
+	return _u
+}
+
+// AddSkips adds the "skips" edges to the BroadcastFigureSkip entity.
+func (_u *BroadcastFigureUpdateOne) AddSkips(v ...*BroadcastFigureSkip) *BroadcastFigureUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddSkipIDs(ids...)
+}
+
 // Mutation returns the BroadcastFigureMutation object of the builder.
 func (_u *BroadcastFigureUpdateOne) Mutation() *BroadcastFigureMutation {
 	return _u.mutation
@@ -265,6 +362,27 @@ func (_u *BroadcastFigureUpdateOne) Mutation() *BroadcastFigureMutation {
 func (_u *BroadcastFigureUpdateOne) ClearWorkspace() *BroadcastFigureUpdateOne {
 	_u.mutation.ClearWorkspace()
 	return _u
+}
+
+// ClearSkips clears all "skips" edges to the BroadcastFigureSkip entity.
+func (_u *BroadcastFigureUpdateOne) ClearSkips() *BroadcastFigureUpdateOne {
+	_u.mutation.ClearSkips()
+	return _u
+}
+
+// RemoveSkipIDs removes the "skips" edge to BroadcastFigureSkip entities by IDs.
+func (_u *BroadcastFigureUpdateOne) RemoveSkipIDs(ids ...int64) *BroadcastFigureUpdateOne {
+	_u.mutation.RemoveSkipIDs(ids...)
+	return _u
+}
+
+// RemoveSkips removes "skips" edges to BroadcastFigureSkip entities.
+func (_u *BroadcastFigureUpdateOne) RemoveSkips(v ...*BroadcastFigureSkip) *BroadcastFigureUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveSkipIDs(ids...)
 }
 
 // Where appends a list predicates to the BroadcastFigureUpdate builder.
@@ -393,6 +511,51 @@ func (_u *BroadcastFigureUpdateOne) sqlSave(ctx context.Context) (_node *Broadca
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.SkipsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   broadcastfigure.SkipsTable,
+			Columns: []string{broadcastfigure.SkipsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastfigureskip.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedSkipsIDs(); len(nodes) > 0 && !_u.mutation.SkipsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   broadcastfigure.SkipsTable,
+			Columns: []string{broadcastfigure.SkipsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastfigureskip.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.SkipsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   broadcastfigure.SkipsTable,
+			Columns: []string{broadcastfigure.SkipsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastfigureskip.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

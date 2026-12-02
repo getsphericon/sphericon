@@ -28,8 +28,8 @@ import (
 // Broadcast is still sending. Once message retention freezes a finished Broadcast (ADR 0143), they
 // are its BroadcastFigure, written once before its rows go.
 type Stats struct {
-	// Channel is the Channel of the Broadcast: it decides which figures are reported (the Reports
-	// methods). StatsOf leaves it empty; StatsFor sets it.
+	// Channel is the Channel of the Broadcast: it decides which figures are reported (Figures).
+	// StatsOf leaves it empty; StatsFor sets it.
 	Channel channels.Channel
 	// Recipients counts the Broadcast's recipient rows.
 	Recipients int
@@ -98,54 +98,27 @@ func (st Stats) Figures() Figures {
 		Clicked: st.Clicked, Unsubscribed: st.Unsubscribed, Untracked: st.Untracked,
 		ClickRate: st.ClickRate(), UnsubscribeRate: st.UnsubscribeRate(), FailureRate: st.FailureRate(),
 	}
-	if st.ReportsOpens() {
+	// Which figures a Channel reports is decided here, once per Channel.
+	switch st.Channel {
+	case channels.Email, "": // "": StatsOf, which reads the figures as email's
+		// Email reports opens, delivery with bounces and complaints and the delivery rate built
+		// on them, and has a Test inbox that captures its messages.
 		f.Opened, f.OpenRate, f.ClickToOpenRate = &st.Opened, new(st.OpenRate()), new(st.ClickToOpenRate())
-	}
-	if st.ReportsDelivered() {
 		f.Delivered = &st.Delivered
-	}
-	if st.ReportsUndelivered() {
-		f.Undelivered = &st.Undelivered
-	}
-	if st.ReportsBounces() {
 		f.Bounced, f.Complained, f.DeliveryRate = &st.Bounced, &st.Complained, new(st.DeliveryRate())
-	}
-	if st.ReportsCaptured() {
 		f.Captured = &st.Captured
+	case channels.SMS:
+		// SMS's provider reports a delivery and a message it could not deliver (ADR 0079), but no
+		// opens and no delivery rate.
+		f.Delivered, f.Undelivered = &st.Delivered, &st.Undelivered
+	case channels.Telegram: // Telegram gives only the acceptance (Sent), and cannot tell an open.
 	}
-	if st.ReportsSendingWindow() {
+	// A Sending window holds the Channel's messages, so it reports the sends judged by a single
+	// zone (workspaces.HasSendingWindow).
+	if workspaces.HasSendingWindow(st.Channel) {
 		f.SingleZone = &st.SingleZone
 	}
 	return f
-}
-
-// ReportsOpens says whether the Channel reports opens: email does, Telegram and SMS cannot tell.
-// Without them there is no open count, open rate or click-to-open rate.
-func (st Stats) ReportsOpens() bool { return st.onEmail() }
-
-// ReportsDelivered says whether the Channel's provider reports a delivery: email's and SMS's do,
-// Telegram's gives only the acceptance (Sent).
-func (st Stats) ReportsDelivered() bool { return st.Channel != channels.Telegram }
-
-// ReportsUndelivered says whether the Channel's provider reports a message it could not deliver
-// (ADR 0079): SMS's does; email's says bounced instead.
-func (st Stats) ReportsUndelivered() bool { return st.Channel == channels.SMS }
-
-// ReportsBounces says whether the Channel reports bounces and complaints: email. The delivery rate
-// goes with them: SMS reports delivered and undelivered, but no delivery rate.
-func (st Stats) ReportsBounces() bool { return st.onEmail() }
-
-// ReportsCaptured says whether the Channel has a Test inbox that captures its messages: email.
-func (st Stats) ReportsCaptured() bool { return st.onEmail() }
-
-// ReportsSendingWindow says whether a Sending window holds the Channel's messages, and so whether
-// it reports the sends judged by a single zone: SMS (workspaces.HasSendingWindow).
-func (st Stats) ReportsSendingWindow() bool { return workspaces.HasSendingWindow(st.Channel) }
-
-// onEmail says whether the figures are an email Broadcast's: the Channel StatsFor set, or none
-// (StatsOf, which reads them as email's).
-func (st Stats) onEmail() bool {
-	return st.Channel != channels.Telegram && st.Channel != channels.SMS
 }
 
 // Processed counts the recipients whose send has ended.
@@ -238,7 +211,7 @@ func (m *Module) StatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (map[
 	if len(ids) == 0 {
 		return map[int64]Stats{}, nil
 	}
-	frozen, err := s.BroadcastFigure().Query().Where(broadcastfigure.BroadcastIDIn(ids...)).All(ctx)
+	frozen, err := s.BroadcastFigure().Query().Where(broadcastfigure.BroadcastIDIn(ids...)).WithSkips().All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -255,28 +228,29 @@ func (m *Module) StatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (map[
 }
 
 // Frozen sets every count of the Stats on the create of a Broadcast's frozen figures row (ADR
-// 0143): Channel is not stored. frozenStats reads the row back; the two are the one
-// mapping between Stats and BroadcastFigure, kept side by side.
+// 0143), and Skips makes the rows of its skips by reason, for the figures row written: Channel is
+// not stored. frozenStats reads them back; the three are the one mapping between Stats and
+// BroadcastFigure, kept side by side.
 func (st Stats) Frozen(c *ent.BroadcastFigureScopedCreate) *ent.BroadcastFigureScopedCreate {
-	c.
+	return c.
 		SetRecipients(st.Recipients).SetUnsubscribed(st.Unsubscribed).
 		SetSent(st.Sent).SetSkipped(st.Skipped).SetFailed(st.Failed).SetCancelled(st.Cancelled).SetPending(st.Pending).
 		SetDelivered(st.Delivered).SetUndelivered(st.Undelivered).
 		SetBounced(st.Bounced).SetComplained(st.Complained).
 		SetOpened(st.Opened).SetClicked(st.Clicked).SetUntracked(st.Untracked).SetCaptured(st.Captured).
 		SetSingleZone(st.SingleZone)
-	for _, r := range skipreason.All() {
-		setSkipped(c, r, st.SkippedBy[r])
-	}
-	return c
 }
 
-// frozenStats is the Stats a frozen figures row keeps, Frozen read back.
+// Skips is the create of a row per reason the Stats skipped any for, of the figures row figureID.
+func (st Stats) Skips(s *ent.Scoped, figureID int64) *ent.BroadcastFigureSkipScopedCreateBulk {
+	return s.BroadcastFigureSkip().CreateBulk(lo.FilterMap(skipreason.All(), func(r skipreason.Reason, _ int) (*ent.BroadcastFigureSkipScopedCreate, bool) {
+		return s.BroadcastFigureSkip().Create().SetFigureID(figureID).SetReason(r).SetCount(st.SkippedBy[r]), st.SkippedBy[r] > 0
+	})...)
+}
+
+// frozenStats is the Stats a frozen figures row keeps, Frozen and Skips read back.
 func frozenStats(f *ent.BroadcastFigure) Stats {
-	skippedBy := map[skipreason.Reason]int{}
-	for _, r := range skipreason.All() {
-		skippedBy[r] = skippedOf(f, r)
-	}
+	skippedBy := lo.SliceToMap(f.Edges.Skips, func(k *ent.BroadcastFigureSkip) (skipreason.Reason, int) { return k.Reason, k.Count })
 	return Stats{
 		Recipients: f.Recipients, Unsubscribed: f.Unsubscribed,
 		Sent: f.Sent, Skipped: f.Skipped, Failed: f.Failed, Cancelled: f.Cancelled, Pending: f.Pending,
@@ -285,56 +259,6 @@ func frozenStats(f *ent.BroadcastFigure) Stats {
 		SingleZone: f.SingleZone,
 		SkippedBy:  counted(skippedBy),
 	}
-}
-
-// setSkipped and skippedOf are the one mapping of the Skipped reasons onto a frozen figures row's
-// columns, one per reason: each switch names every reason of the closed list (review rule 19), so a
-// new reason fails the build until it has its column here.
-func setSkipped(c *ent.BroadcastFigureScopedCreate, r skipreason.Reason, n int) {
-	switch r {
-	case skipreason.Suppressed:
-		c.SetSkippedSuppressed(n)
-	case skipreason.UnsubscribedEverything:
-		c.SetSkippedUnsubscribedEverything(n)
-	case skipreason.UnsubscribedSource:
-		c.SetSkippedUnsubscribedSource(n)
-	case skipreason.ControlGroup:
-		c.SetSkippedControlGroup(n)
-	case skipreason.Unconfirmed:
-		c.SetSkippedUnconfirmed(n)
-	case skipreason.NoDestination:
-		c.SetSkippedNoDestination(n)
-	case skipreason.ContactErased:
-		c.SetSkippedContactErased(n)
-	case skipreason.NoLocalTime:
-		c.SetSkippedNoLocalTime(n)
-	case skipreason.FrequencyCap:
-		c.SetSkippedFrequencyCap(n)
-	}
-}
-
-func skippedOf(f *ent.BroadcastFigure, r skipreason.Reason) int {
-	switch r {
-	case skipreason.Suppressed:
-		return f.SkippedSuppressed
-	case skipreason.UnsubscribedEverything:
-		return f.SkippedUnsubscribedEverything
-	case skipreason.UnsubscribedSource:
-		return f.SkippedUnsubscribedSource
-	case skipreason.ControlGroup:
-		return f.SkippedControlGroup
-	case skipreason.Unconfirmed:
-		return f.SkippedUnconfirmed
-	case skipreason.NoDestination:
-		return f.SkippedNoDestination
-	case skipreason.ContactErased:
-		return f.SkippedContactErased
-	case skipreason.NoLocalTime:
-		return f.SkippedNoLocalTime
-	case skipreason.FrequencyCap:
-		return f.SkippedFrequencyCap
-	}
-	return 0
 }
 
 // counted is the counts of by above zero, nil when none is: what the grouped count of the rows
@@ -350,12 +274,13 @@ func counted[K comparable](by map[K]int) map[K]int {
 // RowStatsOf counts the given Broadcasts' figures from their rows, whether or not
 // they are frozen: what message retention freezes (ADR 0143).
 func (m *Module) RowStatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (map[int64]Stats, error) {
-	out := make(map[int64]Stats, len(ids))
-	for _, id := range ids {
-		out[id] = Stats{}
-	}
 	if len(ids) == 0 {
-		return out, nil
+		return map[int64]Stats{}, nil
+	}
+	// Each figure is counted into the Broadcast's own Stats, held by pointer so a count is one write.
+	out := make(map[int64]*Stats, len(ids))
+	for _, id := range ids {
+		out[id] = &Stats{}
 	}
 
 	var recipients []struct {
@@ -376,7 +301,6 @@ func (m *Module) RowStatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (m
 	for _, r := range recipients {
 		st := out[r.BroadcastID]
 		st.Recipients, st.Unsubscribed = r.Total, r.Unsubscribed
-		out[r.BroadcastID] = st
 	}
 
 	var messages []struct {
@@ -422,7 +346,6 @@ func (m *Module) RowStatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (m
 		case outboundmessage.StatusPending:
 			// still claimed: not ended, so it stays in Pending
 		}
-		out[row.BroadcastID] = st
 	}
 	if err := engagementOf(ctx, s, ids, out); err != nil {
 		return nil, err
@@ -451,19 +374,16 @@ func (m *Module) RowStatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (m
 	for _, c := range cancelled {
 		st := out[c.BroadcastID]
 		st.Cancelled = c.Count
-		out[c.BroadcastID] = st
 	}
-	for id := range out {
-		st := out[id]
+	for _, st := range out {
 		st.Pending = max(0, st.Recipients-st.Sent-st.Skipped-st.Failed-st.Cancelled)
-		out[id] = st
 	}
-	return out, nil
+	return lo.MapValues(out, func(st *Stats, _ int64) Stats { return *st }), nil
 }
 
 // skippedByReasonOf counts into out the given Broadcasts' Skipped messages by their Skipped reason
 // (ADR 0178).
-func skippedByReasonOf(ctx context.Context, s *ent.Scoped, ids []int64, out map[int64]Stats) error {
+func skippedByReasonOf(ctx context.Context, s *ent.Scoped, ids []int64, out map[int64]*Stats) error {
 	var rows []struct {
 		BroadcastID int64             `json:"broadcast_id"`
 		Reason      skipreason.Reason `json:"skipped_reason"`
@@ -482,7 +402,6 @@ func skippedByReasonOf(ctx context.Context, s *ent.Scoped, ids []int64, out map[
 			st.SkippedBy = map[skipreason.Reason]int{}
 		}
 		st.SkippedBy[row.Reason] = row.Count
-		out[row.BroadcastID] = st
 	}
 	return nil
 }
@@ -491,7 +410,7 @@ func skippedByReasonOf(ctx context.Context, s *ent.Scoped, ids []int64, out map[
 // latest Deferral (ADR 0178): pending, on a Broadcast still sending. The cause is cleared once a
 // recipient's send is decided, and a recipient of a Broadcast that ended waits for nothing, whatever
 // its row still holds.
-func waitingOf(ctx context.Context, s *ent.Scoped, ids []int64, out map[int64]Stats) error {
+func waitingOf(ctx context.Context, s *ent.Scoped, ids []int64, out map[int64]*Stats) error {
 	var rows []struct {
 		BroadcastID int64               `json:"broadcast_id"`
 		Cause       deferralcause.Cause `json:"deferral_cause"`
@@ -515,7 +434,6 @@ func waitingOf(ctx context.Context, s *ent.Scoped, ids []int64, out map[int64]St
 			st.Waiting = map[deferralcause.Cause]int{}
 		}
 		st.Waiting[row.Cause] = row.Count
-		out[row.BroadcastID] = st
 	}
 	return nil
 }
@@ -523,7 +441,7 @@ func waitingOf(ctx context.Context, s *ent.Scoped, ids []int64, out map[int64]St
 // engagementOf counts into out the given Broadcasts' opened and clicked over their tracked
 // messages, and their sent messages that are not tracked (ADR 0120). "Tracked" is the Outbound
 // message's one definition (outboundmessages.TrackedMessages).
-func engagementOf(ctx context.Context, s *ent.Scoped, ids []int64, out map[int64]Stats) error {
+func engagementOf(ctx context.Context, s *ent.Scoped, ids []int64, out map[int64]*Stats) error {
 	var engaged []struct {
 		BroadcastID int64 `json:"broadcast_id"`
 		Opened      int   `json:"opened"`
@@ -542,7 +460,6 @@ func engagementOf(ctx context.Context, s *ent.Scoped, ids []int64, out map[int64
 	for _, row := range engaged {
 		st := out[row.BroadcastID]
 		st.Opened, st.Clicked = row.Opened, row.Clicked
-		out[row.BroadcastID] = st
 	}
 	var untracked []struct {
 		BroadcastID int64 `json:"broadcast_id"`
@@ -562,13 +479,15 @@ func engagementOf(ctx context.Context, s *ent.Scoped, ids []int64, out map[int64
 	for _, row := range untracked {
 		st := out[row.BroadcastID]
 		st.Untracked = row.Count
-		out[row.BroadcastID] = st
 	}
 	return nil
 }
 
-// The unique constraint of a Broadcast's frozen figures (ADR 0106): no client can break it.
+// The unique constraints of a Broadcast's frozen figures and their skips (ADR 0106): no client can
+// break them.
 var _ = db.Declare(
 	db.Fault("broadcast_figures_workspace_id_broadcast_id",
 		"broadcastsunchecked.Module.Freeze writes the one row ON CONFLICT DO NOTHING, so a prune run again keeps the figures it froze first"),
+	db.Fault("broadcast_figure_skips_workspace_figure_reason",
+		"broadcastsunchecked.Module.Freeze writes a row per reason, once, with the figures row it inserted"),
 )

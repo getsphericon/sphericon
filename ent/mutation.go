@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationauthor"
 	"github.com/getsphericon/sphericon/ent/automationfigure"
+	"github.com/getsphericon/sphericon/ent/automationfigureskip"
 	"github.com/getsphericon/sphericon/ent/automationoccurrencecursor"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
@@ -30,6 +31,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastfigure"
+	"github.com/getsphericon/sphericon/ent/broadcastfigureskip"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
@@ -155,6 +157,7 @@ const (
 	TypeAutomation                    = "Automation"
 	TypeAutomationAuthor              = "AutomationAuthor"
 	TypeAutomationFigure              = "AutomationFigure"
+	TypeAutomationFigureSkip          = "AutomationFigureSkip"
 	TypeAutomationOccurrenceCursor    = "AutomationOccurrenceCursor"
 	TypeAutomationRun                 = "AutomationRun"
 	TypeAutomationSkippedEntry        = "AutomationSkippedEntry"
@@ -165,6 +168,7 @@ const (
 	TypeBroadcast                     = "Broadcast"
 	TypeBroadcastAuthor               = "BroadcastAuthor"
 	TypeBroadcastFigure               = "BroadcastFigure"
+	TypeBroadcastFigureSkip           = "BroadcastFigureSkip"
 	TypeBroadcastRecipient            = "BroadcastRecipient"
 	TypeCapturedMessage               = "CapturedMessage"
 	TypeConfirmation                  = "Confirmation"
@@ -7577,54 +7581,39 @@ func (m *AutomationAuthorMutation) ResetEdge(name string) error {
 // AutomationFigureMutation represents an operation that mutates the AutomationFigure nodes in the graph.
 type AutomationFigureMutation struct {
 	config
-	op                                 Op
-	typ                                string
-	id                                 *int64
-	created_at                         *time.Time
-	updated_at                         *time.Time
-	step_id                            *automationstep.ID
-	sent                               *int
-	addsent                            *int
-	skipped                            *int
-	addskipped                         *int
-	skipped_suppressed                 *int
-	addskipped_suppressed              *int
-	skipped_unsubscribed_everything    *int
-	addskipped_unsubscribed_everything *int
-	skipped_unsubscribed_source        *int
-	addskipped_unsubscribed_source     *int
-	skipped_control_group              *int
-	addskipped_control_group           *int
-	skipped_unconfirmed                *int
-	addskipped_unconfirmed             *int
-	skipped_no_destination             *int
-	addskipped_no_destination          *int
-	skipped_contact_erased             *int
-	addskipped_contact_erased          *int
-	skipped_no_local_time              *int
-	addskipped_no_local_time           *int
-	skipped_frequency_cap              *int
-	addskipped_frequency_cap           *int
-	single_zone                        *int
-	addsingle_zone                     *int
-	delivered                          *int
-	adddelivered                       *int
-	bounced                            *int
-	addbounced                         *int
-	complained                         *int
-	addcomplained                      *int
-	captured                           *int
-	addcaptured                        *int
-	clearedFields                      map[string]struct{}
-	workspace                          *int64
-	clearedworkspace                   bool
-	automation                         *int64
-	clearedautomation                  bool
-	version                            *int64
-	clearedversion                     bool
-	done                               bool
-	oldValue                           func(context.Context) (*AutomationFigure, error)
-	predicates                         []predicate.AutomationFigure
+	op                Op
+	typ               string
+	id                *int64
+	created_at        *time.Time
+	updated_at        *time.Time
+	step_id           *automationstep.ID
+	sent              *int
+	addsent           *int
+	skipped           *int
+	addskipped        *int
+	single_zone       *int
+	addsingle_zone    *int
+	delivered         *int
+	adddelivered      *int
+	bounced           *int
+	addbounced        *int
+	complained        *int
+	addcomplained     *int
+	captured          *int
+	addcaptured       *int
+	clearedFields     map[string]struct{}
+	workspace         *int64
+	clearedworkspace  bool
+	skips             map[int64]struct{}
+	removedskips      map[int64]struct{}
+	clearedskips      bool
+	automation        *int64
+	clearedautomation bool
+	version           *int64
+	clearedversion    bool
+	done              bool
+	oldValue          func(context.Context) (*AutomationFigure, error)
+	predicates        []predicate.AutomationFigure
 }
 
 var _ ent.Mutation = (*AutomationFigureMutation)(nil)
@@ -8059,510 +8048,6 @@ func (m *AutomationFigureMutation) ResetSkipped() {
 	m.addskipped = nil
 }
 
-// SetSkippedSuppressed sets the "skipped_suppressed" field.
-func (m *AutomationFigureMutation) SetSkippedSuppressed(i int) {
-	m.skipped_suppressed = &i
-	m.addskipped_suppressed = nil
-}
-
-// SkippedSuppressed returns the value of the "skipped_suppressed" field in the mutation.
-func (m *AutomationFigureMutation) SkippedSuppressed() (r int, exists bool) {
-	v := m.skipped_suppressed
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSkippedSuppressed returns the old "skipped_suppressed" field's value of the AutomationFigure entity.
-// If the AutomationFigure object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AutomationFigureMutation) OldSkippedSuppressed(ctx context.Context) (v int, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSkippedSuppressed is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSkippedSuppressed requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSkippedSuppressed: %w", err)
-	}
-	return oldValue.SkippedSuppressed, nil
-}
-
-// AddSkippedSuppressed adds i to the "skipped_suppressed" field.
-func (m *AutomationFigureMutation) AddSkippedSuppressed(i int) {
-	if m.addskipped_suppressed != nil {
-		*m.addskipped_suppressed += i
-	} else {
-		m.addskipped_suppressed = &i
-	}
-}
-
-// AddedSkippedSuppressed returns the value that was added to the "skipped_suppressed" field in this mutation.
-func (m *AutomationFigureMutation) AddedSkippedSuppressed() (r int, exists bool) {
-	v := m.addskipped_suppressed
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetSkippedSuppressed resets all changes to the "skipped_suppressed" field.
-func (m *AutomationFigureMutation) ResetSkippedSuppressed() {
-	m.skipped_suppressed = nil
-	m.addskipped_suppressed = nil
-}
-
-// SetSkippedUnsubscribedEverything sets the "skipped_unsubscribed_everything" field.
-func (m *AutomationFigureMutation) SetSkippedUnsubscribedEverything(i int) {
-	m.skipped_unsubscribed_everything = &i
-	m.addskipped_unsubscribed_everything = nil
-}
-
-// SkippedUnsubscribedEverything returns the value of the "skipped_unsubscribed_everything" field in the mutation.
-func (m *AutomationFigureMutation) SkippedUnsubscribedEverything() (r int, exists bool) {
-	v := m.skipped_unsubscribed_everything
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSkippedUnsubscribedEverything returns the old "skipped_unsubscribed_everything" field's value of the AutomationFigure entity.
-// If the AutomationFigure object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AutomationFigureMutation) OldSkippedUnsubscribedEverything(ctx context.Context) (v int, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSkippedUnsubscribedEverything is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSkippedUnsubscribedEverything requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSkippedUnsubscribedEverything: %w", err)
-	}
-	return oldValue.SkippedUnsubscribedEverything, nil
-}
-
-// AddSkippedUnsubscribedEverything adds i to the "skipped_unsubscribed_everything" field.
-func (m *AutomationFigureMutation) AddSkippedUnsubscribedEverything(i int) {
-	if m.addskipped_unsubscribed_everything != nil {
-		*m.addskipped_unsubscribed_everything += i
-	} else {
-		m.addskipped_unsubscribed_everything = &i
-	}
-}
-
-// AddedSkippedUnsubscribedEverything returns the value that was added to the "skipped_unsubscribed_everything" field in this mutation.
-func (m *AutomationFigureMutation) AddedSkippedUnsubscribedEverything() (r int, exists bool) {
-	v := m.addskipped_unsubscribed_everything
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetSkippedUnsubscribedEverything resets all changes to the "skipped_unsubscribed_everything" field.
-func (m *AutomationFigureMutation) ResetSkippedUnsubscribedEverything() {
-	m.skipped_unsubscribed_everything = nil
-	m.addskipped_unsubscribed_everything = nil
-}
-
-// SetSkippedUnsubscribedSource sets the "skipped_unsubscribed_source" field.
-func (m *AutomationFigureMutation) SetSkippedUnsubscribedSource(i int) {
-	m.skipped_unsubscribed_source = &i
-	m.addskipped_unsubscribed_source = nil
-}
-
-// SkippedUnsubscribedSource returns the value of the "skipped_unsubscribed_source" field in the mutation.
-func (m *AutomationFigureMutation) SkippedUnsubscribedSource() (r int, exists bool) {
-	v := m.skipped_unsubscribed_source
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSkippedUnsubscribedSource returns the old "skipped_unsubscribed_source" field's value of the AutomationFigure entity.
-// If the AutomationFigure object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AutomationFigureMutation) OldSkippedUnsubscribedSource(ctx context.Context) (v int, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSkippedUnsubscribedSource is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSkippedUnsubscribedSource requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSkippedUnsubscribedSource: %w", err)
-	}
-	return oldValue.SkippedUnsubscribedSource, nil
-}
-
-// AddSkippedUnsubscribedSource adds i to the "skipped_unsubscribed_source" field.
-func (m *AutomationFigureMutation) AddSkippedUnsubscribedSource(i int) {
-	if m.addskipped_unsubscribed_source != nil {
-		*m.addskipped_unsubscribed_source += i
-	} else {
-		m.addskipped_unsubscribed_source = &i
-	}
-}
-
-// AddedSkippedUnsubscribedSource returns the value that was added to the "skipped_unsubscribed_source" field in this mutation.
-func (m *AutomationFigureMutation) AddedSkippedUnsubscribedSource() (r int, exists bool) {
-	v := m.addskipped_unsubscribed_source
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetSkippedUnsubscribedSource resets all changes to the "skipped_unsubscribed_source" field.
-func (m *AutomationFigureMutation) ResetSkippedUnsubscribedSource() {
-	m.skipped_unsubscribed_source = nil
-	m.addskipped_unsubscribed_source = nil
-}
-
-// SetSkippedControlGroup sets the "skipped_control_group" field.
-func (m *AutomationFigureMutation) SetSkippedControlGroup(i int) {
-	m.skipped_control_group = &i
-	m.addskipped_control_group = nil
-}
-
-// SkippedControlGroup returns the value of the "skipped_control_group" field in the mutation.
-func (m *AutomationFigureMutation) SkippedControlGroup() (r int, exists bool) {
-	v := m.skipped_control_group
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSkippedControlGroup returns the old "skipped_control_group" field's value of the AutomationFigure entity.
-// If the AutomationFigure object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AutomationFigureMutation) OldSkippedControlGroup(ctx context.Context) (v int, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSkippedControlGroup is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSkippedControlGroup requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSkippedControlGroup: %w", err)
-	}
-	return oldValue.SkippedControlGroup, nil
-}
-
-// AddSkippedControlGroup adds i to the "skipped_control_group" field.
-func (m *AutomationFigureMutation) AddSkippedControlGroup(i int) {
-	if m.addskipped_control_group != nil {
-		*m.addskipped_control_group += i
-	} else {
-		m.addskipped_control_group = &i
-	}
-}
-
-// AddedSkippedControlGroup returns the value that was added to the "skipped_control_group" field in this mutation.
-func (m *AutomationFigureMutation) AddedSkippedControlGroup() (r int, exists bool) {
-	v := m.addskipped_control_group
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetSkippedControlGroup resets all changes to the "skipped_control_group" field.
-func (m *AutomationFigureMutation) ResetSkippedControlGroup() {
-	m.skipped_control_group = nil
-	m.addskipped_control_group = nil
-}
-
-// SetSkippedUnconfirmed sets the "skipped_unconfirmed" field.
-func (m *AutomationFigureMutation) SetSkippedUnconfirmed(i int) {
-	m.skipped_unconfirmed = &i
-	m.addskipped_unconfirmed = nil
-}
-
-// SkippedUnconfirmed returns the value of the "skipped_unconfirmed" field in the mutation.
-func (m *AutomationFigureMutation) SkippedUnconfirmed() (r int, exists bool) {
-	v := m.skipped_unconfirmed
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSkippedUnconfirmed returns the old "skipped_unconfirmed" field's value of the AutomationFigure entity.
-// If the AutomationFigure object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AutomationFigureMutation) OldSkippedUnconfirmed(ctx context.Context) (v int, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSkippedUnconfirmed is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSkippedUnconfirmed requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSkippedUnconfirmed: %w", err)
-	}
-	return oldValue.SkippedUnconfirmed, nil
-}
-
-// AddSkippedUnconfirmed adds i to the "skipped_unconfirmed" field.
-func (m *AutomationFigureMutation) AddSkippedUnconfirmed(i int) {
-	if m.addskipped_unconfirmed != nil {
-		*m.addskipped_unconfirmed += i
-	} else {
-		m.addskipped_unconfirmed = &i
-	}
-}
-
-// AddedSkippedUnconfirmed returns the value that was added to the "skipped_unconfirmed" field in this mutation.
-func (m *AutomationFigureMutation) AddedSkippedUnconfirmed() (r int, exists bool) {
-	v := m.addskipped_unconfirmed
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetSkippedUnconfirmed resets all changes to the "skipped_unconfirmed" field.
-func (m *AutomationFigureMutation) ResetSkippedUnconfirmed() {
-	m.skipped_unconfirmed = nil
-	m.addskipped_unconfirmed = nil
-}
-
-// SetSkippedNoDestination sets the "skipped_no_destination" field.
-func (m *AutomationFigureMutation) SetSkippedNoDestination(i int) {
-	m.skipped_no_destination = &i
-	m.addskipped_no_destination = nil
-}
-
-// SkippedNoDestination returns the value of the "skipped_no_destination" field in the mutation.
-func (m *AutomationFigureMutation) SkippedNoDestination() (r int, exists bool) {
-	v := m.skipped_no_destination
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSkippedNoDestination returns the old "skipped_no_destination" field's value of the AutomationFigure entity.
-// If the AutomationFigure object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AutomationFigureMutation) OldSkippedNoDestination(ctx context.Context) (v int, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSkippedNoDestination is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSkippedNoDestination requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSkippedNoDestination: %w", err)
-	}
-	return oldValue.SkippedNoDestination, nil
-}
-
-// AddSkippedNoDestination adds i to the "skipped_no_destination" field.
-func (m *AutomationFigureMutation) AddSkippedNoDestination(i int) {
-	if m.addskipped_no_destination != nil {
-		*m.addskipped_no_destination += i
-	} else {
-		m.addskipped_no_destination = &i
-	}
-}
-
-// AddedSkippedNoDestination returns the value that was added to the "skipped_no_destination" field in this mutation.
-func (m *AutomationFigureMutation) AddedSkippedNoDestination() (r int, exists bool) {
-	v := m.addskipped_no_destination
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetSkippedNoDestination resets all changes to the "skipped_no_destination" field.
-func (m *AutomationFigureMutation) ResetSkippedNoDestination() {
-	m.skipped_no_destination = nil
-	m.addskipped_no_destination = nil
-}
-
-// SetSkippedContactErased sets the "skipped_contact_erased" field.
-func (m *AutomationFigureMutation) SetSkippedContactErased(i int) {
-	m.skipped_contact_erased = &i
-	m.addskipped_contact_erased = nil
-}
-
-// SkippedContactErased returns the value of the "skipped_contact_erased" field in the mutation.
-func (m *AutomationFigureMutation) SkippedContactErased() (r int, exists bool) {
-	v := m.skipped_contact_erased
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSkippedContactErased returns the old "skipped_contact_erased" field's value of the AutomationFigure entity.
-// If the AutomationFigure object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AutomationFigureMutation) OldSkippedContactErased(ctx context.Context) (v int, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSkippedContactErased is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSkippedContactErased requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSkippedContactErased: %w", err)
-	}
-	return oldValue.SkippedContactErased, nil
-}
-
-// AddSkippedContactErased adds i to the "skipped_contact_erased" field.
-func (m *AutomationFigureMutation) AddSkippedContactErased(i int) {
-	if m.addskipped_contact_erased != nil {
-		*m.addskipped_contact_erased += i
-	} else {
-		m.addskipped_contact_erased = &i
-	}
-}
-
-// AddedSkippedContactErased returns the value that was added to the "skipped_contact_erased" field in this mutation.
-func (m *AutomationFigureMutation) AddedSkippedContactErased() (r int, exists bool) {
-	v := m.addskipped_contact_erased
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetSkippedContactErased resets all changes to the "skipped_contact_erased" field.
-func (m *AutomationFigureMutation) ResetSkippedContactErased() {
-	m.skipped_contact_erased = nil
-	m.addskipped_contact_erased = nil
-}
-
-// SetSkippedNoLocalTime sets the "skipped_no_local_time" field.
-func (m *AutomationFigureMutation) SetSkippedNoLocalTime(i int) {
-	m.skipped_no_local_time = &i
-	m.addskipped_no_local_time = nil
-}
-
-// SkippedNoLocalTime returns the value of the "skipped_no_local_time" field in the mutation.
-func (m *AutomationFigureMutation) SkippedNoLocalTime() (r int, exists bool) {
-	v := m.skipped_no_local_time
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSkippedNoLocalTime returns the old "skipped_no_local_time" field's value of the AutomationFigure entity.
-// If the AutomationFigure object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AutomationFigureMutation) OldSkippedNoLocalTime(ctx context.Context) (v int, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSkippedNoLocalTime is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSkippedNoLocalTime requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSkippedNoLocalTime: %w", err)
-	}
-	return oldValue.SkippedNoLocalTime, nil
-}
-
-// AddSkippedNoLocalTime adds i to the "skipped_no_local_time" field.
-func (m *AutomationFigureMutation) AddSkippedNoLocalTime(i int) {
-	if m.addskipped_no_local_time != nil {
-		*m.addskipped_no_local_time += i
-	} else {
-		m.addskipped_no_local_time = &i
-	}
-}
-
-// AddedSkippedNoLocalTime returns the value that was added to the "skipped_no_local_time" field in this mutation.
-func (m *AutomationFigureMutation) AddedSkippedNoLocalTime() (r int, exists bool) {
-	v := m.addskipped_no_local_time
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetSkippedNoLocalTime resets all changes to the "skipped_no_local_time" field.
-func (m *AutomationFigureMutation) ResetSkippedNoLocalTime() {
-	m.skipped_no_local_time = nil
-	m.addskipped_no_local_time = nil
-}
-
-// SetSkippedFrequencyCap sets the "skipped_frequency_cap" field.
-func (m *AutomationFigureMutation) SetSkippedFrequencyCap(i int) {
-	m.skipped_frequency_cap = &i
-	m.addskipped_frequency_cap = nil
-}
-
-// SkippedFrequencyCap returns the value of the "skipped_frequency_cap" field in the mutation.
-func (m *AutomationFigureMutation) SkippedFrequencyCap() (r int, exists bool) {
-	v := m.skipped_frequency_cap
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSkippedFrequencyCap returns the old "skipped_frequency_cap" field's value of the AutomationFigure entity.
-// If the AutomationFigure object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AutomationFigureMutation) OldSkippedFrequencyCap(ctx context.Context) (v int, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSkippedFrequencyCap is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSkippedFrequencyCap requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSkippedFrequencyCap: %w", err)
-	}
-	return oldValue.SkippedFrequencyCap, nil
-}
-
-// AddSkippedFrequencyCap adds i to the "skipped_frequency_cap" field.
-func (m *AutomationFigureMutation) AddSkippedFrequencyCap(i int) {
-	if m.addskipped_frequency_cap != nil {
-		*m.addskipped_frequency_cap += i
-	} else {
-		m.addskipped_frequency_cap = &i
-	}
-}
-
-// AddedSkippedFrequencyCap returns the value that was added to the "skipped_frequency_cap" field in this mutation.
-func (m *AutomationFigureMutation) AddedSkippedFrequencyCap() (r int, exists bool) {
-	v := m.addskipped_frequency_cap
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetSkippedFrequencyCap resets all changes to the "skipped_frequency_cap" field.
-func (m *AutomationFigureMutation) ResetSkippedFrequencyCap() {
-	m.skipped_frequency_cap = nil
-	m.addskipped_frequency_cap = nil
-}
-
 // SetSingleZone sets the "single_zone" field.
 func (m *AutomationFigureMutation) SetSingleZone(i int) {
 	m.single_zone = &i
@@ -8870,6 +8355,60 @@ func (m *AutomationFigureMutation) ResetWorkspace() {
 	m.clearedworkspace = false
 }
 
+// AddSkipIDs adds the "skips" edge to the AutomationFigureSkip entity by ids.
+func (m *AutomationFigureMutation) AddSkipIDs(ids ...int64) {
+	if m.skips == nil {
+		m.skips = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.skips[ids[i]] = struct{}{}
+	}
+}
+
+// ClearSkips clears the "skips" edge to the AutomationFigureSkip entity.
+func (m *AutomationFigureMutation) ClearSkips() {
+	m.clearedskips = true
+}
+
+// SkipsCleared reports if the "skips" edge to the AutomationFigureSkip entity was cleared.
+func (m *AutomationFigureMutation) SkipsCleared() bool {
+	return m.clearedskips
+}
+
+// RemoveSkipIDs removes the "skips" edge to the AutomationFigureSkip entity by IDs.
+func (m *AutomationFigureMutation) RemoveSkipIDs(ids ...int64) {
+	if m.removedskips == nil {
+		m.removedskips = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.skips, ids[i])
+		m.removedskips[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedSkips returns the removed IDs of the "skips" edge to the AutomationFigureSkip entity.
+func (m *AutomationFigureMutation) RemovedSkipsIDs() (ids []int64) {
+	for id := range m.removedskips {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// SkipsIDs returns the "skips" edge IDs in the mutation.
+func (m *AutomationFigureMutation) SkipsIDs() (ids []int64) {
+	for id := range m.skips {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetSkips resets all changes to the "skips" edge.
+func (m *AutomationFigureMutation) ResetSkips() {
+	m.skips = nil
+	m.clearedskips = false
+	m.removedskips = nil
+}
+
 // ClearAutomation clears the "automation" edge to the Automation entity.
 func (m *AutomationFigureMutation) ClearAutomation() {
 	m.clearedautomation = true
@@ -8958,7 +8497,7 @@ func (m *AutomationFigureMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *AutomationFigureMutation) Fields() []string {
-	fields := make([]string, 0, 22)
+	fields := make([]string, 0, 13)
 	if m.created_at != nil {
 		fields = append(fields, automationfigure.FieldCreatedAt)
 	}
@@ -8982,33 +8521,6 @@ func (m *AutomationFigureMutation) Fields() []string {
 	}
 	if m.skipped != nil {
 		fields = append(fields, automationfigure.FieldSkipped)
-	}
-	if m.skipped_suppressed != nil {
-		fields = append(fields, automationfigure.FieldSkippedSuppressed)
-	}
-	if m.skipped_unsubscribed_everything != nil {
-		fields = append(fields, automationfigure.FieldSkippedUnsubscribedEverything)
-	}
-	if m.skipped_unsubscribed_source != nil {
-		fields = append(fields, automationfigure.FieldSkippedUnsubscribedSource)
-	}
-	if m.skipped_control_group != nil {
-		fields = append(fields, automationfigure.FieldSkippedControlGroup)
-	}
-	if m.skipped_unconfirmed != nil {
-		fields = append(fields, automationfigure.FieldSkippedUnconfirmed)
-	}
-	if m.skipped_no_destination != nil {
-		fields = append(fields, automationfigure.FieldSkippedNoDestination)
-	}
-	if m.skipped_contact_erased != nil {
-		fields = append(fields, automationfigure.FieldSkippedContactErased)
-	}
-	if m.skipped_no_local_time != nil {
-		fields = append(fields, automationfigure.FieldSkippedNoLocalTime)
-	}
-	if m.skipped_frequency_cap != nil {
-		fields = append(fields, automationfigure.FieldSkippedFrequencyCap)
 	}
 	if m.single_zone != nil {
 		fields = append(fields, automationfigure.FieldSingleZone)
@@ -9049,24 +8561,6 @@ func (m *AutomationFigureMutation) Field(name string) (ent.Value, bool) {
 		return m.Sent()
 	case automationfigure.FieldSkipped:
 		return m.Skipped()
-	case automationfigure.FieldSkippedSuppressed:
-		return m.SkippedSuppressed()
-	case automationfigure.FieldSkippedUnsubscribedEverything:
-		return m.SkippedUnsubscribedEverything()
-	case automationfigure.FieldSkippedUnsubscribedSource:
-		return m.SkippedUnsubscribedSource()
-	case automationfigure.FieldSkippedControlGroup:
-		return m.SkippedControlGroup()
-	case automationfigure.FieldSkippedUnconfirmed:
-		return m.SkippedUnconfirmed()
-	case automationfigure.FieldSkippedNoDestination:
-		return m.SkippedNoDestination()
-	case automationfigure.FieldSkippedContactErased:
-		return m.SkippedContactErased()
-	case automationfigure.FieldSkippedNoLocalTime:
-		return m.SkippedNoLocalTime()
-	case automationfigure.FieldSkippedFrequencyCap:
-		return m.SkippedFrequencyCap()
 	case automationfigure.FieldSingleZone:
 		return m.SingleZone()
 	case automationfigure.FieldDelivered:
@@ -9102,24 +8596,6 @@ func (m *AutomationFigureMutation) OldField(ctx context.Context, name string) (e
 		return m.OldSent(ctx)
 	case automationfigure.FieldSkipped:
 		return m.OldSkipped(ctx)
-	case automationfigure.FieldSkippedSuppressed:
-		return m.OldSkippedSuppressed(ctx)
-	case automationfigure.FieldSkippedUnsubscribedEverything:
-		return m.OldSkippedUnsubscribedEverything(ctx)
-	case automationfigure.FieldSkippedUnsubscribedSource:
-		return m.OldSkippedUnsubscribedSource(ctx)
-	case automationfigure.FieldSkippedControlGroup:
-		return m.OldSkippedControlGroup(ctx)
-	case automationfigure.FieldSkippedUnconfirmed:
-		return m.OldSkippedUnconfirmed(ctx)
-	case automationfigure.FieldSkippedNoDestination:
-		return m.OldSkippedNoDestination(ctx)
-	case automationfigure.FieldSkippedContactErased:
-		return m.OldSkippedContactErased(ctx)
-	case automationfigure.FieldSkippedNoLocalTime:
-		return m.OldSkippedNoLocalTime(ctx)
-	case automationfigure.FieldSkippedFrequencyCap:
-		return m.OldSkippedFrequencyCap(ctx)
 	case automationfigure.FieldSingleZone:
 		return m.OldSingleZone(ctx)
 	case automationfigure.FieldDelivered:
@@ -9195,69 +8671,6 @@ func (m *AutomationFigureMutation) SetField(name string, value ent.Value) error 
 		}
 		m.SetSkipped(v)
 		return nil
-	case automationfigure.FieldSkippedSuppressed:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSkippedSuppressed(v)
-		return nil
-	case automationfigure.FieldSkippedUnsubscribedEverything:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSkippedUnsubscribedEverything(v)
-		return nil
-	case automationfigure.FieldSkippedUnsubscribedSource:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSkippedUnsubscribedSource(v)
-		return nil
-	case automationfigure.FieldSkippedControlGroup:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSkippedControlGroup(v)
-		return nil
-	case automationfigure.FieldSkippedUnconfirmed:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSkippedUnconfirmed(v)
-		return nil
-	case automationfigure.FieldSkippedNoDestination:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSkippedNoDestination(v)
-		return nil
-	case automationfigure.FieldSkippedContactErased:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSkippedContactErased(v)
-		return nil
-	case automationfigure.FieldSkippedNoLocalTime:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSkippedNoLocalTime(v)
-		return nil
-	case automationfigure.FieldSkippedFrequencyCap:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSkippedFrequencyCap(v)
-		return nil
 	case automationfigure.FieldSingleZone:
 		v, ok := value.(int)
 		if !ok {
@@ -9307,33 +8720,6 @@ func (m *AutomationFigureMutation) AddedFields() []string {
 	if m.addskipped != nil {
 		fields = append(fields, automationfigure.FieldSkipped)
 	}
-	if m.addskipped_suppressed != nil {
-		fields = append(fields, automationfigure.FieldSkippedSuppressed)
-	}
-	if m.addskipped_unsubscribed_everything != nil {
-		fields = append(fields, automationfigure.FieldSkippedUnsubscribedEverything)
-	}
-	if m.addskipped_unsubscribed_source != nil {
-		fields = append(fields, automationfigure.FieldSkippedUnsubscribedSource)
-	}
-	if m.addskipped_control_group != nil {
-		fields = append(fields, automationfigure.FieldSkippedControlGroup)
-	}
-	if m.addskipped_unconfirmed != nil {
-		fields = append(fields, automationfigure.FieldSkippedUnconfirmed)
-	}
-	if m.addskipped_no_destination != nil {
-		fields = append(fields, automationfigure.FieldSkippedNoDestination)
-	}
-	if m.addskipped_contact_erased != nil {
-		fields = append(fields, automationfigure.FieldSkippedContactErased)
-	}
-	if m.addskipped_no_local_time != nil {
-		fields = append(fields, automationfigure.FieldSkippedNoLocalTime)
-	}
-	if m.addskipped_frequency_cap != nil {
-		fields = append(fields, automationfigure.FieldSkippedFrequencyCap)
-	}
 	if m.addsingle_zone != nil {
 		fields = append(fields, automationfigure.FieldSingleZone)
 	}
@@ -9361,24 +8747,6 @@ func (m *AutomationFigureMutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedSent()
 	case automationfigure.FieldSkipped:
 		return m.AddedSkipped()
-	case automationfigure.FieldSkippedSuppressed:
-		return m.AddedSkippedSuppressed()
-	case automationfigure.FieldSkippedUnsubscribedEverything:
-		return m.AddedSkippedUnsubscribedEverything()
-	case automationfigure.FieldSkippedUnsubscribedSource:
-		return m.AddedSkippedUnsubscribedSource()
-	case automationfigure.FieldSkippedControlGroup:
-		return m.AddedSkippedControlGroup()
-	case automationfigure.FieldSkippedUnconfirmed:
-		return m.AddedSkippedUnconfirmed()
-	case automationfigure.FieldSkippedNoDestination:
-		return m.AddedSkippedNoDestination()
-	case automationfigure.FieldSkippedContactErased:
-		return m.AddedSkippedContactErased()
-	case automationfigure.FieldSkippedNoLocalTime:
-		return m.AddedSkippedNoLocalTime()
-	case automationfigure.FieldSkippedFrequencyCap:
-		return m.AddedSkippedFrequencyCap()
 	case automationfigure.FieldSingleZone:
 		return m.AddedSingleZone()
 	case automationfigure.FieldDelivered:
@@ -9411,69 +8779,6 @@ func (m *AutomationFigureMutation) AddField(name string, value ent.Value) error 
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddSkipped(v)
-		return nil
-	case automationfigure.FieldSkippedSuppressed:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddSkippedSuppressed(v)
-		return nil
-	case automationfigure.FieldSkippedUnsubscribedEverything:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddSkippedUnsubscribedEverything(v)
-		return nil
-	case automationfigure.FieldSkippedUnsubscribedSource:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddSkippedUnsubscribedSource(v)
-		return nil
-	case automationfigure.FieldSkippedControlGroup:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddSkippedControlGroup(v)
-		return nil
-	case automationfigure.FieldSkippedUnconfirmed:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddSkippedUnconfirmed(v)
-		return nil
-	case automationfigure.FieldSkippedNoDestination:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddSkippedNoDestination(v)
-		return nil
-	case automationfigure.FieldSkippedContactErased:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddSkippedContactErased(v)
-		return nil
-	case automationfigure.FieldSkippedNoLocalTime:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddSkippedNoLocalTime(v)
-		return nil
-	case automationfigure.FieldSkippedFrequencyCap:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddSkippedFrequencyCap(v)
 		return nil
 	case automationfigure.FieldSingleZone:
 		v, ok := value.(int)
@@ -9561,33 +8866,6 @@ func (m *AutomationFigureMutation) ResetField(name string) error {
 	case automationfigure.FieldSkipped:
 		m.ResetSkipped()
 		return nil
-	case automationfigure.FieldSkippedSuppressed:
-		m.ResetSkippedSuppressed()
-		return nil
-	case automationfigure.FieldSkippedUnsubscribedEverything:
-		m.ResetSkippedUnsubscribedEverything()
-		return nil
-	case automationfigure.FieldSkippedUnsubscribedSource:
-		m.ResetSkippedUnsubscribedSource()
-		return nil
-	case automationfigure.FieldSkippedControlGroup:
-		m.ResetSkippedControlGroup()
-		return nil
-	case automationfigure.FieldSkippedUnconfirmed:
-		m.ResetSkippedUnconfirmed()
-		return nil
-	case automationfigure.FieldSkippedNoDestination:
-		m.ResetSkippedNoDestination()
-		return nil
-	case automationfigure.FieldSkippedContactErased:
-		m.ResetSkippedContactErased()
-		return nil
-	case automationfigure.FieldSkippedNoLocalTime:
-		m.ResetSkippedNoLocalTime()
-		return nil
-	case automationfigure.FieldSkippedFrequencyCap:
-		m.ResetSkippedFrequencyCap()
-		return nil
 	case automationfigure.FieldSingleZone:
 		m.ResetSingleZone()
 		return nil
@@ -9609,9 +8887,12 @@ func (m *AutomationFigureMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *AutomationFigureMutation) AddedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
 	if m.workspace != nil {
 		edges = append(edges, automationfigure.EdgeWorkspace)
+	}
+	if m.skips != nil {
+		edges = append(edges, automationfigure.EdgeSkips)
 	}
 	if m.automation != nil {
 		edges = append(edges, automationfigure.EdgeAutomation)
@@ -9630,6 +8911,12 @@ func (m *AutomationFigureMutation) AddedIDs(name string) []ent.Value {
 		if id := m.workspace; id != nil {
 			return []ent.Value{*id}
 		}
+	case automationfigure.EdgeSkips:
+		ids := make([]ent.Value, 0, len(m.skips))
+		for id := range m.skips {
+			ids = append(ids, id)
+		}
+		return ids
 	case automationfigure.EdgeAutomation:
 		if id := m.automation; id != nil {
 			return []ent.Value{*id}
@@ -9644,21 +8931,35 @@ func (m *AutomationFigureMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *AutomationFigureMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
+	if m.removedskips != nil {
+		edges = append(edges, automationfigure.EdgeSkips)
+	}
 	return edges
 }
 
 // RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
 // the given name in this mutation.
 func (m *AutomationFigureMutation) RemovedIDs(name string) []ent.Value {
+	switch name {
+	case automationfigure.EdgeSkips:
+		ids := make([]ent.Value, 0, len(m.removedskips))
+		for id := range m.removedskips {
+			ids = append(ids, id)
+		}
+		return ids
+	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *AutomationFigureMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
 	if m.clearedworkspace {
 		edges = append(edges, automationfigure.EdgeWorkspace)
+	}
+	if m.clearedskips {
+		edges = append(edges, automationfigure.EdgeSkips)
 	}
 	if m.clearedautomation {
 		edges = append(edges, automationfigure.EdgeAutomation)
@@ -9675,6 +8976,8 @@ func (m *AutomationFigureMutation) EdgeCleared(name string) bool {
 	switch name {
 	case automationfigure.EdgeWorkspace:
 		return m.clearedworkspace
+	case automationfigure.EdgeSkips:
+		return m.clearedskips
 	case automationfigure.EdgeAutomation:
 		return m.clearedautomation
 	case automationfigure.EdgeVersion:
@@ -9707,6 +9010,9 @@ func (m *AutomationFigureMutation) ResetEdge(name string) error {
 	case automationfigure.EdgeWorkspace:
 		m.ResetWorkspace()
 		return nil
+	case automationfigure.EdgeSkips:
+		m.ResetSkips()
+		return nil
 	case automationfigure.EdgeAutomation:
 		m.ResetAutomation()
 		return nil
@@ -9715,6 +9021,744 @@ func (m *AutomationFigureMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown AutomationFigure edge %s", name)
+}
+
+// AutomationFigureSkipMutation represents an operation that mutates the AutomationFigureSkip nodes in the graph.
+type AutomationFigureSkipMutation struct {
+	config
+	op               Op
+	typ              string
+	id               *int64
+	created_at       *time.Time
+	updated_at       *time.Time
+	reason           *skipreason.Reason
+	count            *int
+	addcount         *int
+	clearedFields    map[string]struct{}
+	workspace        *int64
+	clearedworkspace bool
+	figure           *int64
+	clearedfigure    bool
+	done             bool
+	oldValue         func(context.Context) (*AutomationFigureSkip, error)
+	predicates       []predicate.AutomationFigureSkip
+}
+
+var _ ent.Mutation = (*AutomationFigureSkipMutation)(nil)
+
+// automationfigureskipOption allows management of the mutation configuration using functional options.
+type automationfigureskipOption func(*AutomationFigureSkipMutation)
+
+// newAutomationFigureSkipMutation creates new mutation for the AutomationFigureSkip entity.
+func newAutomationFigureSkipMutation(c config, op Op, opts ...automationfigureskipOption) *AutomationFigureSkipMutation {
+	m := &AutomationFigureSkipMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeAutomationFigureSkip,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withAutomationFigureSkipID sets the ID field of the mutation.
+func withAutomationFigureSkipID(id int64) automationfigureskipOption {
+	return func(m *AutomationFigureSkipMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *AutomationFigureSkip
+		)
+		m.oldValue = func(ctx context.Context) (*AutomationFigureSkip, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().AutomationFigureSkip.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withAutomationFigureSkip sets the old AutomationFigureSkip of the mutation.
+func withAutomationFigureSkip(node *AutomationFigureSkip) automationfigureskipOption {
+	return func(m *AutomationFigureSkipMutation) {
+		m.oldValue = func(context.Context) (*AutomationFigureSkip, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m AutomationFigureSkipMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m AutomationFigureSkipMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of AutomationFigureSkip entities.
+func (m *AutomationFigureSkipMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *AutomationFigureSkipMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *AutomationFigureSkipMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().AutomationFigureSkip.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *AutomationFigureSkipMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *AutomationFigureSkipMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the AutomationFigureSkip entity.
+// If the AutomationFigureSkip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationFigureSkipMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *AutomationFigureSkipMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *AutomationFigureSkipMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *AutomationFigureSkipMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the AutomationFigureSkip entity.
+// If the AutomationFigureSkip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationFigureSkipMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *AutomationFigureSkipMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetWorkspaceID sets the "workspace_id" field.
+func (m *AutomationFigureSkipMutation) SetWorkspaceID(i int64) {
+	m.workspace = &i
+}
+
+// WorkspaceID returns the value of the "workspace_id" field in the mutation.
+func (m *AutomationFigureSkipMutation) WorkspaceID() (r int64, exists bool) {
+	v := m.workspace
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the AutomationFigureSkip entity.
+// If the AutomationFigureSkip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationFigureSkipMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// ResetWorkspaceID resets all changes to the "workspace_id" field.
+func (m *AutomationFigureSkipMutation) ResetWorkspaceID() {
+	m.workspace = nil
+}
+
+// SetFigureID sets the "figure_id" field.
+func (m *AutomationFigureSkipMutation) SetFigureID(i int64) {
+	m.figure = &i
+}
+
+// FigureID returns the value of the "figure_id" field in the mutation.
+func (m *AutomationFigureSkipMutation) FigureID() (r int64, exists bool) {
+	v := m.figure
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFigureID returns the old "figure_id" field's value of the AutomationFigureSkip entity.
+// If the AutomationFigureSkip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationFigureSkipMutation) OldFigureID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFigureID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFigureID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFigureID: %w", err)
+	}
+	return oldValue.FigureID, nil
+}
+
+// ResetFigureID resets all changes to the "figure_id" field.
+func (m *AutomationFigureSkipMutation) ResetFigureID() {
+	m.figure = nil
+}
+
+// SetReason sets the "reason" field.
+func (m *AutomationFigureSkipMutation) SetReason(s skipreason.Reason) {
+	m.reason = &s
+}
+
+// Reason returns the value of the "reason" field in the mutation.
+func (m *AutomationFigureSkipMutation) Reason() (r skipreason.Reason, exists bool) {
+	v := m.reason
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReason returns the old "reason" field's value of the AutomationFigureSkip entity.
+// If the AutomationFigureSkip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationFigureSkipMutation) OldReason(ctx context.Context) (v skipreason.Reason, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReason is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReason requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReason: %w", err)
+	}
+	return oldValue.Reason, nil
+}
+
+// ResetReason resets all changes to the "reason" field.
+func (m *AutomationFigureSkipMutation) ResetReason() {
+	m.reason = nil
+}
+
+// SetCount sets the "count" field.
+func (m *AutomationFigureSkipMutation) SetCount(i int) {
+	m.count = &i
+	m.addcount = nil
+}
+
+// Count returns the value of the "count" field in the mutation.
+func (m *AutomationFigureSkipMutation) Count() (r int, exists bool) {
+	v := m.count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCount returns the old "count" field's value of the AutomationFigureSkip entity.
+// If the AutomationFigureSkip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationFigureSkipMutation) OldCount(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCount: %w", err)
+	}
+	return oldValue.Count, nil
+}
+
+// AddCount adds i to the "count" field.
+func (m *AutomationFigureSkipMutation) AddCount(i int) {
+	if m.addcount != nil {
+		*m.addcount += i
+	} else {
+		m.addcount = &i
+	}
+}
+
+// AddedCount returns the value that was added to the "count" field in this mutation.
+func (m *AutomationFigureSkipMutation) AddedCount() (r int, exists bool) {
+	v := m.addcount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCount resets all changes to the "count" field.
+func (m *AutomationFigureSkipMutation) ResetCount() {
+	m.count = nil
+	m.addcount = nil
+}
+
+// ClearWorkspace clears the "workspace" edge to the Workspace entity.
+func (m *AutomationFigureSkipMutation) ClearWorkspace() {
+	m.clearedworkspace = true
+	m.clearedFields[automationfigureskip.FieldWorkspaceID] = struct{}{}
+}
+
+// WorkspaceCleared reports if the "workspace" edge to the Workspace entity was cleared.
+func (m *AutomationFigureSkipMutation) WorkspaceCleared() bool {
+	return m.clearedworkspace
+}
+
+// WorkspaceIDs returns the "workspace" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// WorkspaceID instead. It exists only for internal usage by the builders.
+func (m *AutomationFigureSkipMutation) WorkspaceIDs() (ids []int64) {
+	if id := m.workspace; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetWorkspace resets all changes to the "workspace" edge.
+func (m *AutomationFigureSkipMutation) ResetWorkspace() {
+	m.workspace = nil
+	m.clearedworkspace = false
+}
+
+// ClearFigure clears the "figure" edge to the AutomationFigure entity.
+func (m *AutomationFigureSkipMutation) ClearFigure() {
+	m.clearedfigure = true
+	m.clearedFields[automationfigureskip.FieldFigureID] = struct{}{}
+}
+
+// FigureCleared reports if the "figure" edge to the AutomationFigure entity was cleared.
+func (m *AutomationFigureSkipMutation) FigureCleared() bool {
+	return m.clearedfigure
+}
+
+// FigureIDs returns the "figure" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// FigureID instead. It exists only for internal usage by the builders.
+func (m *AutomationFigureSkipMutation) FigureIDs() (ids []int64) {
+	if id := m.figure; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetFigure resets all changes to the "figure" edge.
+func (m *AutomationFigureSkipMutation) ResetFigure() {
+	m.figure = nil
+	m.clearedfigure = false
+}
+
+// Where appends a list predicates to the AutomationFigureSkipMutation builder.
+func (m *AutomationFigureSkipMutation) Where(ps ...predicate.AutomationFigureSkip) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the AutomationFigureSkipMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *AutomationFigureSkipMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.AutomationFigureSkip, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *AutomationFigureSkipMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *AutomationFigureSkipMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (AutomationFigureSkip).
+func (m *AutomationFigureSkipMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *AutomationFigureSkipMutation) Fields() []string {
+	fields := make([]string, 0, 6)
+	if m.created_at != nil {
+		fields = append(fields, automationfigureskip.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, automationfigureskip.FieldUpdatedAt)
+	}
+	if m.workspace != nil {
+		fields = append(fields, automationfigureskip.FieldWorkspaceID)
+	}
+	if m.figure != nil {
+		fields = append(fields, automationfigureskip.FieldFigureID)
+	}
+	if m.reason != nil {
+		fields = append(fields, automationfigureskip.FieldReason)
+	}
+	if m.count != nil {
+		fields = append(fields, automationfigureskip.FieldCount)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *AutomationFigureSkipMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case automationfigureskip.FieldCreatedAt:
+		return m.CreatedAt()
+	case automationfigureskip.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case automationfigureskip.FieldWorkspaceID:
+		return m.WorkspaceID()
+	case automationfigureskip.FieldFigureID:
+		return m.FigureID()
+	case automationfigureskip.FieldReason:
+		return m.Reason()
+	case automationfigureskip.FieldCount:
+		return m.Count()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *AutomationFigureSkipMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case automationfigureskip.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case automationfigureskip.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case automationfigureskip.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case automationfigureskip.FieldFigureID:
+		return m.OldFigureID(ctx)
+	case automationfigureskip.FieldReason:
+		return m.OldReason(ctx)
+	case automationfigureskip.FieldCount:
+		return m.OldCount(ctx)
+	}
+	return nil, fmt.Errorf("unknown AutomationFigureSkip field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AutomationFigureSkipMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case automationfigureskip.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case automationfigureskip.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case automationfigureskip.FieldWorkspaceID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWorkspaceID(v)
+		return nil
+	case automationfigureskip.FieldFigureID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFigureID(v)
+		return nil
+	case automationfigureskip.FieldReason:
+		v, ok := value.(skipreason.Reason)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReason(v)
+		return nil
+	case automationfigureskip.FieldCount:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCount(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AutomationFigureSkip field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *AutomationFigureSkipMutation) AddedFields() []string {
+	var fields []string
+	if m.addcount != nil {
+		fields = append(fields, automationfigureskip.FieldCount)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *AutomationFigureSkipMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case automationfigureskip.FieldCount:
+		return m.AddedCount()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AutomationFigureSkipMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case automationfigureskip.FieldCount:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCount(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AutomationFigureSkip numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *AutomationFigureSkipMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *AutomationFigureSkipMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *AutomationFigureSkipMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown AutomationFigureSkip nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *AutomationFigureSkipMutation) ResetField(name string) error {
+	switch name {
+	case automationfigureskip.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case automationfigureskip.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case automationfigureskip.FieldWorkspaceID:
+		m.ResetWorkspaceID()
+		return nil
+	case automationfigureskip.FieldFigureID:
+		m.ResetFigureID()
+		return nil
+	case automationfigureskip.FieldReason:
+		m.ResetReason()
+		return nil
+	case automationfigureskip.FieldCount:
+		m.ResetCount()
+		return nil
+	}
+	return fmt.Errorf("unknown AutomationFigureSkip field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *AutomationFigureSkipMutation) AddedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.workspace != nil {
+		edges = append(edges, automationfigureskip.EdgeWorkspace)
+	}
+	if m.figure != nil {
+		edges = append(edges, automationfigureskip.EdgeFigure)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *AutomationFigureSkipMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case automationfigureskip.EdgeWorkspace:
+		if id := m.workspace; id != nil {
+			return []ent.Value{*id}
+		}
+	case automationfigureskip.EdgeFigure:
+		if id := m.figure; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *AutomationFigureSkipMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 2)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *AutomationFigureSkipMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *AutomationFigureSkipMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.clearedworkspace {
+		edges = append(edges, automationfigureskip.EdgeWorkspace)
+	}
+	if m.clearedfigure {
+		edges = append(edges, automationfigureskip.EdgeFigure)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *AutomationFigureSkipMutation) EdgeCleared(name string) bool {
+	switch name {
+	case automationfigureskip.EdgeWorkspace:
+		return m.clearedworkspace
+	case automationfigureskip.EdgeFigure:
+		return m.clearedfigure
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *AutomationFigureSkipMutation) ClearEdge(name string) error {
+	switch name {
+	case automationfigureskip.EdgeWorkspace:
+		m.ClearWorkspace()
+		return nil
+	case automationfigureskip.EdgeFigure:
+		m.ClearFigure()
+		return nil
+	}
+	return fmt.Errorf("unknown AutomationFigureSkip unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *AutomationFigureSkipMutation) ResetEdge(name string) error {
+	switch name {
+	case automationfigureskip.EdgeWorkspace:
+		m.ResetWorkspace()
+		return nil
+	case automationfigureskip.EdgeFigure:
+		m.ResetFigure()
+		return nil
+	}
+	return fmt.Errorf("unknown AutomationFigureSkip edge %s", name)
 }
 
 // AutomationOccurrenceCursorMutation represents an operation that mutates the AutomationOccurrenceCursor nodes in the graph.
@@ -23409,70 +23453,55 @@ func (m *BroadcastAuthorMutation) ResetEdge(name string) error {
 // BroadcastFigureMutation represents an operation that mutates the BroadcastFigure nodes in the graph.
 type BroadcastFigureMutation struct {
 	config
-	op                                 Op
-	typ                                string
-	id                                 *int64
-	created_at                         *time.Time
-	updated_at                         *time.Time
-	recipients                         *int
-	addrecipients                      *int
-	unsubscribed                       *int
-	addunsubscribed                    *int
-	sent                               *int
-	addsent                            *int
-	skipped                            *int
-	addskipped                         *int
-	failed                             *int
-	addfailed                          *int
-	pending                            *int
-	addpending                         *int
-	cancelled                          *int
-	addcancelled                       *int
-	delivered                          *int
-	adddelivered                       *int
-	undelivered                        *int
-	addundelivered                     *int
-	bounced                            *int
-	addbounced                         *int
-	complained                         *int
-	addcomplained                      *int
-	opened                             *int
-	addopened                          *int
-	clicked                            *int
-	addclicked                         *int
-	captured                           *int
-	addcaptured                        *int
-	untracked                          *int
-	adduntracked                       *int
-	skipped_suppressed                 *int
-	addskipped_suppressed              *int
-	skipped_unsubscribed_everything    *int
-	addskipped_unsubscribed_everything *int
-	skipped_unsubscribed_source        *int
-	addskipped_unsubscribed_source     *int
-	skipped_control_group              *int
-	addskipped_control_group           *int
-	skipped_unconfirmed                *int
-	addskipped_unconfirmed             *int
-	skipped_no_destination             *int
-	addskipped_no_destination          *int
-	skipped_contact_erased             *int
-	addskipped_contact_erased          *int
-	skipped_no_local_time              *int
-	addskipped_no_local_time           *int
-	skipped_frequency_cap              *int
-	addskipped_frequency_cap           *int
-	single_zone                        *int
-	addsingle_zone                     *int
-	pruned_at                          *time.Time
-	clearedFields                      map[string]struct{}
-	workspace                          *int64
-	clearedworkspace                   bool
-	broadcast                          *int64
-	clearedbroadcast                   bool
-	done                               bool
-	oldValue                           func(context.Context) (*BroadcastFigure, error)
-	predicates                         []predicate.BroadcastFigure
+	op               Op
+	typ              string
+	id               *int64
+	created_at       *time.Time
+	updated_at       *time.Time
+	recipients       *int
+	addrecipients    *int
+	unsubscribed     *int
+	addunsubscribed  *int
+	sent             *int
+	addsent          *int
+	skipped          *int
+	addskipped       *int
+	failed           *int
+	addfailed        *int
+	pending          *int
+	addpending       *int
+	cancelled        *int
+	addcancelled     *int
+	delivered        *int
+	adddelivered     *int
+	undelivered      *int
+	addundelivered   *int
+	bounced          *int
+	addbounced       *int
+	complained       *int
+	addcomplained    *int
+	opened           *int
+	addopened        *int
+	clicked          *int
+	addclicked       *int
+	captured         *int
+	addcaptured      *int
+	untracked        *int
+	adduntracked     *int
+	single_zone      *int
+	addsingle_zone   *int
+	pruned_at        *time.Time
+	clearedFields    map[string]struct{}
+	workspace        *int64
+	clearedworkspace bool
+	skips            map[int64]struct{}
+	removedskips     map[int64]struct{}
+	clearedskips     bool
+	broadcast        *int64
+	clearedbroadcast bool
+	done             bool
+	oldValue         func(context.Context) (*BroadcastFigure, error)
+	predicates       []predicate.BroadcastFigure
 }
 
 var _ ent.Mutation = (*BroadcastFigureMutation)(nil)
@@ -24563,510 +24592,6 @@ func (m *BroadcastFigureMutation) ResetUntracked() {
 	m.adduntracked = nil
 }
 
-// SetSkippedSuppressed sets the "skipped_suppressed" field.
-func (m *BroadcastFigureMutation) SetSkippedSuppressed(i int) {
-	m.skipped_suppressed = &i
-	m.addskipped_suppressed = nil
-}
-
-// SkippedSuppressed returns the value of the "skipped_suppressed" field in the mutation.
-func (m *BroadcastFigureMutation) SkippedSuppressed() (r int, exists bool) {
-	v := m.skipped_suppressed
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSkippedSuppressed returns the old "skipped_suppressed" field's value of the BroadcastFigure entity.
-// If the BroadcastFigure object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *BroadcastFigureMutation) OldSkippedSuppressed(ctx context.Context) (v int, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSkippedSuppressed is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSkippedSuppressed requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSkippedSuppressed: %w", err)
-	}
-	return oldValue.SkippedSuppressed, nil
-}
-
-// AddSkippedSuppressed adds i to the "skipped_suppressed" field.
-func (m *BroadcastFigureMutation) AddSkippedSuppressed(i int) {
-	if m.addskipped_suppressed != nil {
-		*m.addskipped_suppressed += i
-	} else {
-		m.addskipped_suppressed = &i
-	}
-}
-
-// AddedSkippedSuppressed returns the value that was added to the "skipped_suppressed" field in this mutation.
-func (m *BroadcastFigureMutation) AddedSkippedSuppressed() (r int, exists bool) {
-	v := m.addskipped_suppressed
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetSkippedSuppressed resets all changes to the "skipped_suppressed" field.
-func (m *BroadcastFigureMutation) ResetSkippedSuppressed() {
-	m.skipped_suppressed = nil
-	m.addskipped_suppressed = nil
-}
-
-// SetSkippedUnsubscribedEverything sets the "skipped_unsubscribed_everything" field.
-func (m *BroadcastFigureMutation) SetSkippedUnsubscribedEverything(i int) {
-	m.skipped_unsubscribed_everything = &i
-	m.addskipped_unsubscribed_everything = nil
-}
-
-// SkippedUnsubscribedEverything returns the value of the "skipped_unsubscribed_everything" field in the mutation.
-func (m *BroadcastFigureMutation) SkippedUnsubscribedEverything() (r int, exists bool) {
-	v := m.skipped_unsubscribed_everything
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSkippedUnsubscribedEverything returns the old "skipped_unsubscribed_everything" field's value of the BroadcastFigure entity.
-// If the BroadcastFigure object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *BroadcastFigureMutation) OldSkippedUnsubscribedEverything(ctx context.Context) (v int, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSkippedUnsubscribedEverything is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSkippedUnsubscribedEverything requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSkippedUnsubscribedEverything: %w", err)
-	}
-	return oldValue.SkippedUnsubscribedEverything, nil
-}
-
-// AddSkippedUnsubscribedEverything adds i to the "skipped_unsubscribed_everything" field.
-func (m *BroadcastFigureMutation) AddSkippedUnsubscribedEverything(i int) {
-	if m.addskipped_unsubscribed_everything != nil {
-		*m.addskipped_unsubscribed_everything += i
-	} else {
-		m.addskipped_unsubscribed_everything = &i
-	}
-}
-
-// AddedSkippedUnsubscribedEverything returns the value that was added to the "skipped_unsubscribed_everything" field in this mutation.
-func (m *BroadcastFigureMutation) AddedSkippedUnsubscribedEverything() (r int, exists bool) {
-	v := m.addskipped_unsubscribed_everything
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetSkippedUnsubscribedEverything resets all changes to the "skipped_unsubscribed_everything" field.
-func (m *BroadcastFigureMutation) ResetSkippedUnsubscribedEverything() {
-	m.skipped_unsubscribed_everything = nil
-	m.addskipped_unsubscribed_everything = nil
-}
-
-// SetSkippedUnsubscribedSource sets the "skipped_unsubscribed_source" field.
-func (m *BroadcastFigureMutation) SetSkippedUnsubscribedSource(i int) {
-	m.skipped_unsubscribed_source = &i
-	m.addskipped_unsubscribed_source = nil
-}
-
-// SkippedUnsubscribedSource returns the value of the "skipped_unsubscribed_source" field in the mutation.
-func (m *BroadcastFigureMutation) SkippedUnsubscribedSource() (r int, exists bool) {
-	v := m.skipped_unsubscribed_source
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSkippedUnsubscribedSource returns the old "skipped_unsubscribed_source" field's value of the BroadcastFigure entity.
-// If the BroadcastFigure object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *BroadcastFigureMutation) OldSkippedUnsubscribedSource(ctx context.Context) (v int, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSkippedUnsubscribedSource is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSkippedUnsubscribedSource requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSkippedUnsubscribedSource: %w", err)
-	}
-	return oldValue.SkippedUnsubscribedSource, nil
-}
-
-// AddSkippedUnsubscribedSource adds i to the "skipped_unsubscribed_source" field.
-func (m *BroadcastFigureMutation) AddSkippedUnsubscribedSource(i int) {
-	if m.addskipped_unsubscribed_source != nil {
-		*m.addskipped_unsubscribed_source += i
-	} else {
-		m.addskipped_unsubscribed_source = &i
-	}
-}
-
-// AddedSkippedUnsubscribedSource returns the value that was added to the "skipped_unsubscribed_source" field in this mutation.
-func (m *BroadcastFigureMutation) AddedSkippedUnsubscribedSource() (r int, exists bool) {
-	v := m.addskipped_unsubscribed_source
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetSkippedUnsubscribedSource resets all changes to the "skipped_unsubscribed_source" field.
-func (m *BroadcastFigureMutation) ResetSkippedUnsubscribedSource() {
-	m.skipped_unsubscribed_source = nil
-	m.addskipped_unsubscribed_source = nil
-}
-
-// SetSkippedControlGroup sets the "skipped_control_group" field.
-func (m *BroadcastFigureMutation) SetSkippedControlGroup(i int) {
-	m.skipped_control_group = &i
-	m.addskipped_control_group = nil
-}
-
-// SkippedControlGroup returns the value of the "skipped_control_group" field in the mutation.
-func (m *BroadcastFigureMutation) SkippedControlGroup() (r int, exists bool) {
-	v := m.skipped_control_group
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSkippedControlGroup returns the old "skipped_control_group" field's value of the BroadcastFigure entity.
-// If the BroadcastFigure object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *BroadcastFigureMutation) OldSkippedControlGroup(ctx context.Context) (v int, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSkippedControlGroup is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSkippedControlGroup requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSkippedControlGroup: %w", err)
-	}
-	return oldValue.SkippedControlGroup, nil
-}
-
-// AddSkippedControlGroup adds i to the "skipped_control_group" field.
-func (m *BroadcastFigureMutation) AddSkippedControlGroup(i int) {
-	if m.addskipped_control_group != nil {
-		*m.addskipped_control_group += i
-	} else {
-		m.addskipped_control_group = &i
-	}
-}
-
-// AddedSkippedControlGroup returns the value that was added to the "skipped_control_group" field in this mutation.
-func (m *BroadcastFigureMutation) AddedSkippedControlGroup() (r int, exists bool) {
-	v := m.addskipped_control_group
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetSkippedControlGroup resets all changes to the "skipped_control_group" field.
-func (m *BroadcastFigureMutation) ResetSkippedControlGroup() {
-	m.skipped_control_group = nil
-	m.addskipped_control_group = nil
-}
-
-// SetSkippedUnconfirmed sets the "skipped_unconfirmed" field.
-func (m *BroadcastFigureMutation) SetSkippedUnconfirmed(i int) {
-	m.skipped_unconfirmed = &i
-	m.addskipped_unconfirmed = nil
-}
-
-// SkippedUnconfirmed returns the value of the "skipped_unconfirmed" field in the mutation.
-func (m *BroadcastFigureMutation) SkippedUnconfirmed() (r int, exists bool) {
-	v := m.skipped_unconfirmed
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSkippedUnconfirmed returns the old "skipped_unconfirmed" field's value of the BroadcastFigure entity.
-// If the BroadcastFigure object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *BroadcastFigureMutation) OldSkippedUnconfirmed(ctx context.Context) (v int, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSkippedUnconfirmed is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSkippedUnconfirmed requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSkippedUnconfirmed: %w", err)
-	}
-	return oldValue.SkippedUnconfirmed, nil
-}
-
-// AddSkippedUnconfirmed adds i to the "skipped_unconfirmed" field.
-func (m *BroadcastFigureMutation) AddSkippedUnconfirmed(i int) {
-	if m.addskipped_unconfirmed != nil {
-		*m.addskipped_unconfirmed += i
-	} else {
-		m.addskipped_unconfirmed = &i
-	}
-}
-
-// AddedSkippedUnconfirmed returns the value that was added to the "skipped_unconfirmed" field in this mutation.
-func (m *BroadcastFigureMutation) AddedSkippedUnconfirmed() (r int, exists bool) {
-	v := m.addskipped_unconfirmed
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetSkippedUnconfirmed resets all changes to the "skipped_unconfirmed" field.
-func (m *BroadcastFigureMutation) ResetSkippedUnconfirmed() {
-	m.skipped_unconfirmed = nil
-	m.addskipped_unconfirmed = nil
-}
-
-// SetSkippedNoDestination sets the "skipped_no_destination" field.
-func (m *BroadcastFigureMutation) SetSkippedNoDestination(i int) {
-	m.skipped_no_destination = &i
-	m.addskipped_no_destination = nil
-}
-
-// SkippedNoDestination returns the value of the "skipped_no_destination" field in the mutation.
-func (m *BroadcastFigureMutation) SkippedNoDestination() (r int, exists bool) {
-	v := m.skipped_no_destination
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSkippedNoDestination returns the old "skipped_no_destination" field's value of the BroadcastFigure entity.
-// If the BroadcastFigure object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *BroadcastFigureMutation) OldSkippedNoDestination(ctx context.Context) (v int, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSkippedNoDestination is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSkippedNoDestination requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSkippedNoDestination: %w", err)
-	}
-	return oldValue.SkippedNoDestination, nil
-}
-
-// AddSkippedNoDestination adds i to the "skipped_no_destination" field.
-func (m *BroadcastFigureMutation) AddSkippedNoDestination(i int) {
-	if m.addskipped_no_destination != nil {
-		*m.addskipped_no_destination += i
-	} else {
-		m.addskipped_no_destination = &i
-	}
-}
-
-// AddedSkippedNoDestination returns the value that was added to the "skipped_no_destination" field in this mutation.
-func (m *BroadcastFigureMutation) AddedSkippedNoDestination() (r int, exists bool) {
-	v := m.addskipped_no_destination
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetSkippedNoDestination resets all changes to the "skipped_no_destination" field.
-func (m *BroadcastFigureMutation) ResetSkippedNoDestination() {
-	m.skipped_no_destination = nil
-	m.addskipped_no_destination = nil
-}
-
-// SetSkippedContactErased sets the "skipped_contact_erased" field.
-func (m *BroadcastFigureMutation) SetSkippedContactErased(i int) {
-	m.skipped_contact_erased = &i
-	m.addskipped_contact_erased = nil
-}
-
-// SkippedContactErased returns the value of the "skipped_contact_erased" field in the mutation.
-func (m *BroadcastFigureMutation) SkippedContactErased() (r int, exists bool) {
-	v := m.skipped_contact_erased
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSkippedContactErased returns the old "skipped_contact_erased" field's value of the BroadcastFigure entity.
-// If the BroadcastFigure object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *BroadcastFigureMutation) OldSkippedContactErased(ctx context.Context) (v int, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSkippedContactErased is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSkippedContactErased requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSkippedContactErased: %w", err)
-	}
-	return oldValue.SkippedContactErased, nil
-}
-
-// AddSkippedContactErased adds i to the "skipped_contact_erased" field.
-func (m *BroadcastFigureMutation) AddSkippedContactErased(i int) {
-	if m.addskipped_contact_erased != nil {
-		*m.addskipped_contact_erased += i
-	} else {
-		m.addskipped_contact_erased = &i
-	}
-}
-
-// AddedSkippedContactErased returns the value that was added to the "skipped_contact_erased" field in this mutation.
-func (m *BroadcastFigureMutation) AddedSkippedContactErased() (r int, exists bool) {
-	v := m.addskipped_contact_erased
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetSkippedContactErased resets all changes to the "skipped_contact_erased" field.
-func (m *BroadcastFigureMutation) ResetSkippedContactErased() {
-	m.skipped_contact_erased = nil
-	m.addskipped_contact_erased = nil
-}
-
-// SetSkippedNoLocalTime sets the "skipped_no_local_time" field.
-func (m *BroadcastFigureMutation) SetSkippedNoLocalTime(i int) {
-	m.skipped_no_local_time = &i
-	m.addskipped_no_local_time = nil
-}
-
-// SkippedNoLocalTime returns the value of the "skipped_no_local_time" field in the mutation.
-func (m *BroadcastFigureMutation) SkippedNoLocalTime() (r int, exists bool) {
-	v := m.skipped_no_local_time
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSkippedNoLocalTime returns the old "skipped_no_local_time" field's value of the BroadcastFigure entity.
-// If the BroadcastFigure object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *BroadcastFigureMutation) OldSkippedNoLocalTime(ctx context.Context) (v int, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSkippedNoLocalTime is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSkippedNoLocalTime requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSkippedNoLocalTime: %w", err)
-	}
-	return oldValue.SkippedNoLocalTime, nil
-}
-
-// AddSkippedNoLocalTime adds i to the "skipped_no_local_time" field.
-func (m *BroadcastFigureMutation) AddSkippedNoLocalTime(i int) {
-	if m.addskipped_no_local_time != nil {
-		*m.addskipped_no_local_time += i
-	} else {
-		m.addskipped_no_local_time = &i
-	}
-}
-
-// AddedSkippedNoLocalTime returns the value that was added to the "skipped_no_local_time" field in this mutation.
-func (m *BroadcastFigureMutation) AddedSkippedNoLocalTime() (r int, exists bool) {
-	v := m.addskipped_no_local_time
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetSkippedNoLocalTime resets all changes to the "skipped_no_local_time" field.
-func (m *BroadcastFigureMutation) ResetSkippedNoLocalTime() {
-	m.skipped_no_local_time = nil
-	m.addskipped_no_local_time = nil
-}
-
-// SetSkippedFrequencyCap sets the "skipped_frequency_cap" field.
-func (m *BroadcastFigureMutation) SetSkippedFrequencyCap(i int) {
-	m.skipped_frequency_cap = &i
-	m.addskipped_frequency_cap = nil
-}
-
-// SkippedFrequencyCap returns the value of the "skipped_frequency_cap" field in the mutation.
-func (m *BroadcastFigureMutation) SkippedFrequencyCap() (r int, exists bool) {
-	v := m.skipped_frequency_cap
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSkippedFrequencyCap returns the old "skipped_frequency_cap" field's value of the BroadcastFigure entity.
-// If the BroadcastFigure object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *BroadcastFigureMutation) OldSkippedFrequencyCap(ctx context.Context) (v int, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSkippedFrequencyCap is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSkippedFrequencyCap requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSkippedFrequencyCap: %w", err)
-	}
-	return oldValue.SkippedFrequencyCap, nil
-}
-
-// AddSkippedFrequencyCap adds i to the "skipped_frequency_cap" field.
-func (m *BroadcastFigureMutation) AddSkippedFrequencyCap(i int) {
-	if m.addskipped_frequency_cap != nil {
-		*m.addskipped_frequency_cap += i
-	} else {
-		m.addskipped_frequency_cap = &i
-	}
-}
-
-// AddedSkippedFrequencyCap returns the value that was added to the "skipped_frequency_cap" field in this mutation.
-func (m *BroadcastFigureMutation) AddedSkippedFrequencyCap() (r int, exists bool) {
-	v := m.addskipped_frequency_cap
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetSkippedFrequencyCap resets all changes to the "skipped_frequency_cap" field.
-func (m *BroadcastFigureMutation) ResetSkippedFrequencyCap() {
-	m.skipped_frequency_cap = nil
-	m.addskipped_frequency_cap = nil
-}
-
 // SetSingleZone sets the "single_zone" field.
 func (m *BroadcastFigureMutation) SetSingleZone(i int) {
 	m.single_zone = &i
@@ -25199,6 +24724,60 @@ func (m *BroadcastFigureMutation) ResetWorkspace() {
 	m.clearedworkspace = false
 }
 
+// AddSkipIDs adds the "skips" edge to the BroadcastFigureSkip entity by ids.
+func (m *BroadcastFigureMutation) AddSkipIDs(ids ...int64) {
+	if m.skips == nil {
+		m.skips = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.skips[ids[i]] = struct{}{}
+	}
+}
+
+// ClearSkips clears the "skips" edge to the BroadcastFigureSkip entity.
+func (m *BroadcastFigureMutation) ClearSkips() {
+	m.clearedskips = true
+}
+
+// SkipsCleared reports if the "skips" edge to the BroadcastFigureSkip entity was cleared.
+func (m *BroadcastFigureMutation) SkipsCleared() bool {
+	return m.clearedskips
+}
+
+// RemoveSkipIDs removes the "skips" edge to the BroadcastFigureSkip entity by IDs.
+func (m *BroadcastFigureMutation) RemoveSkipIDs(ids ...int64) {
+	if m.removedskips == nil {
+		m.removedskips = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.skips, ids[i])
+		m.removedskips[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedSkips returns the removed IDs of the "skips" edge to the BroadcastFigureSkip entity.
+func (m *BroadcastFigureMutation) RemovedSkipsIDs() (ids []int64) {
+	for id := range m.removedskips {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// SkipsIDs returns the "skips" edge IDs in the mutation.
+func (m *BroadcastFigureMutation) SkipsIDs() (ids []int64) {
+	for id := range m.skips {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetSkips resets all changes to the "skips" edge.
+func (m *BroadcastFigureMutation) ResetSkips() {
+	m.skips = nil
+	m.clearedskips = false
+	m.removedskips = nil
+}
+
 // ClearBroadcast clears the "broadcast" edge to the Broadcast entity.
 func (m *BroadcastFigureMutation) ClearBroadcast() {
 	m.clearedbroadcast = true
@@ -25260,7 +24839,7 @@ func (m *BroadcastFigureMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *BroadcastFigureMutation) Fields() []string {
-	fields := make([]string, 0, 30)
+	fields := make([]string, 0, 21)
 	if m.created_at != nil {
 		fields = append(fields, broadcastfigure.FieldCreatedAt)
 	}
@@ -25318,33 +24897,6 @@ func (m *BroadcastFigureMutation) Fields() []string {
 	if m.untracked != nil {
 		fields = append(fields, broadcastfigure.FieldUntracked)
 	}
-	if m.skipped_suppressed != nil {
-		fields = append(fields, broadcastfigure.FieldSkippedSuppressed)
-	}
-	if m.skipped_unsubscribed_everything != nil {
-		fields = append(fields, broadcastfigure.FieldSkippedUnsubscribedEverything)
-	}
-	if m.skipped_unsubscribed_source != nil {
-		fields = append(fields, broadcastfigure.FieldSkippedUnsubscribedSource)
-	}
-	if m.skipped_control_group != nil {
-		fields = append(fields, broadcastfigure.FieldSkippedControlGroup)
-	}
-	if m.skipped_unconfirmed != nil {
-		fields = append(fields, broadcastfigure.FieldSkippedUnconfirmed)
-	}
-	if m.skipped_no_destination != nil {
-		fields = append(fields, broadcastfigure.FieldSkippedNoDestination)
-	}
-	if m.skipped_contact_erased != nil {
-		fields = append(fields, broadcastfigure.FieldSkippedContactErased)
-	}
-	if m.skipped_no_local_time != nil {
-		fields = append(fields, broadcastfigure.FieldSkippedNoLocalTime)
-	}
-	if m.skipped_frequency_cap != nil {
-		fields = append(fields, broadcastfigure.FieldSkippedFrequencyCap)
-	}
 	if m.single_zone != nil {
 		fields = append(fields, broadcastfigure.FieldSingleZone)
 	}
@@ -25397,24 +24949,6 @@ func (m *BroadcastFigureMutation) Field(name string) (ent.Value, bool) {
 		return m.Captured()
 	case broadcastfigure.FieldUntracked:
 		return m.Untracked()
-	case broadcastfigure.FieldSkippedSuppressed:
-		return m.SkippedSuppressed()
-	case broadcastfigure.FieldSkippedUnsubscribedEverything:
-		return m.SkippedUnsubscribedEverything()
-	case broadcastfigure.FieldSkippedUnsubscribedSource:
-		return m.SkippedUnsubscribedSource()
-	case broadcastfigure.FieldSkippedControlGroup:
-		return m.SkippedControlGroup()
-	case broadcastfigure.FieldSkippedUnconfirmed:
-		return m.SkippedUnconfirmed()
-	case broadcastfigure.FieldSkippedNoDestination:
-		return m.SkippedNoDestination()
-	case broadcastfigure.FieldSkippedContactErased:
-		return m.SkippedContactErased()
-	case broadcastfigure.FieldSkippedNoLocalTime:
-		return m.SkippedNoLocalTime()
-	case broadcastfigure.FieldSkippedFrequencyCap:
-		return m.SkippedFrequencyCap()
 	case broadcastfigure.FieldSingleZone:
 		return m.SingleZone()
 	case broadcastfigure.FieldPrunedAt:
@@ -25466,24 +25000,6 @@ func (m *BroadcastFigureMutation) OldField(ctx context.Context, name string) (en
 		return m.OldCaptured(ctx)
 	case broadcastfigure.FieldUntracked:
 		return m.OldUntracked(ctx)
-	case broadcastfigure.FieldSkippedSuppressed:
-		return m.OldSkippedSuppressed(ctx)
-	case broadcastfigure.FieldSkippedUnsubscribedEverything:
-		return m.OldSkippedUnsubscribedEverything(ctx)
-	case broadcastfigure.FieldSkippedUnsubscribedSource:
-		return m.OldSkippedUnsubscribedSource(ctx)
-	case broadcastfigure.FieldSkippedControlGroup:
-		return m.OldSkippedControlGroup(ctx)
-	case broadcastfigure.FieldSkippedUnconfirmed:
-		return m.OldSkippedUnconfirmed(ctx)
-	case broadcastfigure.FieldSkippedNoDestination:
-		return m.OldSkippedNoDestination(ctx)
-	case broadcastfigure.FieldSkippedContactErased:
-		return m.OldSkippedContactErased(ctx)
-	case broadcastfigure.FieldSkippedNoLocalTime:
-		return m.OldSkippedNoLocalTime(ctx)
-	case broadcastfigure.FieldSkippedFrequencyCap:
-		return m.OldSkippedFrequencyCap(ctx)
 	case broadcastfigure.FieldSingleZone:
 		return m.OldSingleZone(ctx)
 	case broadcastfigure.FieldPrunedAt:
@@ -25630,69 +25146,6 @@ func (m *BroadcastFigureMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetUntracked(v)
 		return nil
-	case broadcastfigure.FieldSkippedSuppressed:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSkippedSuppressed(v)
-		return nil
-	case broadcastfigure.FieldSkippedUnsubscribedEverything:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSkippedUnsubscribedEverything(v)
-		return nil
-	case broadcastfigure.FieldSkippedUnsubscribedSource:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSkippedUnsubscribedSource(v)
-		return nil
-	case broadcastfigure.FieldSkippedControlGroup:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSkippedControlGroup(v)
-		return nil
-	case broadcastfigure.FieldSkippedUnconfirmed:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSkippedUnconfirmed(v)
-		return nil
-	case broadcastfigure.FieldSkippedNoDestination:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSkippedNoDestination(v)
-		return nil
-	case broadcastfigure.FieldSkippedContactErased:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSkippedContactErased(v)
-		return nil
-	case broadcastfigure.FieldSkippedNoLocalTime:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSkippedNoLocalTime(v)
-		return nil
-	case broadcastfigure.FieldSkippedFrequencyCap:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSkippedFrequencyCap(v)
-		return nil
 	case broadcastfigure.FieldSingleZone:
 		v, ok := value.(int)
 		if !ok {
@@ -25760,33 +25213,6 @@ func (m *BroadcastFigureMutation) AddedFields() []string {
 	if m.adduntracked != nil {
 		fields = append(fields, broadcastfigure.FieldUntracked)
 	}
-	if m.addskipped_suppressed != nil {
-		fields = append(fields, broadcastfigure.FieldSkippedSuppressed)
-	}
-	if m.addskipped_unsubscribed_everything != nil {
-		fields = append(fields, broadcastfigure.FieldSkippedUnsubscribedEverything)
-	}
-	if m.addskipped_unsubscribed_source != nil {
-		fields = append(fields, broadcastfigure.FieldSkippedUnsubscribedSource)
-	}
-	if m.addskipped_control_group != nil {
-		fields = append(fields, broadcastfigure.FieldSkippedControlGroup)
-	}
-	if m.addskipped_unconfirmed != nil {
-		fields = append(fields, broadcastfigure.FieldSkippedUnconfirmed)
-	}
-	if m.addskipped_no_destination != nil {
-		fields = append(fields, broadcastfigure.FieldSkippedNoDestination)
-	}
-	if m.addskipped_contact_erased != nil {
-		fields = append(fields, broadcastfigure.FieldSkippedContactErased)
-	}
-	if m.addskipped_no_local_time != nil {
-		fields = append(fields, broadcastfigure.FieldSkippedNoLocalTime)
-	}
-	if m.addskipped_frequency_cap != nil {
-		fields = append(fields, broadcastfigure.FieldSkippedFrequencyCap)
-	}
 	if m.addsingle_zone != nil {
 		fields = append(fields, broadcastfigure.FieldSingleZone)
 	}
@@ -25828,24 +25254,6 @@ func (m *BroadcastFigureMutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedCaptured()
 	case broadcastfigure.FieldUntracked:
 		return m.AddedUntracked()
-	case broadcastfigure.FieldSkippedSuppressed:
-		return m.AddedSkippedSuppressed()
-	case broadcastfigure.FieldSkippedUnsubscribedEverything:
-		return m.AddedSkippedUnsubscribedEverything()
-	case broadcastfigure.FieldSkippedUnsubscribedSource:
-		return m.AddedSkippedUnsubscribedSource()
-	case broadcastfigure.FieldSkippedControlGroup:
-		return m.AddedSkippedControlGroup()
-	case broadcastfigure.FieldSkippedUnconfirmed:
-		return m.AddedSkippedUnconfirmed()
-	case broadcastfigure.FieldSkippedNoDestination:
-		return m.AddedSkippedNoDestination()
-	case broadcastfigure.FieldSkippedContactErased:
-		return m.AddedSkippedContactErased()
-	case broadcastfigure.FieldSkippedNoLocalTime:
-		return m.AddedSkippedNoLocalTime()
-	case broadcastfigure.FieldSkippedFrequencyCap:
-		return m.AddedSkippedFrequencyCap()
 	case broadcastfigure.FieldSingleZone:
 		return m.AddedSingleZone()
 	}
@@ -25962,69 +25370,6 @@ func (m *BroadcastFigureMutation) AddField(name string, value ent.Value) error {
 		}
 		m.AddUntracked(v)
 		return nil
-	case broadcastfigure.FieldSkippedSuppressed:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddSkippedSuppressed(v)
-		return nil
-	case broadcastfigure.FieldSkippedUnsubscribedEverything:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddSkippedUnsubscribedEverything(v)
-		return nil
-	case broadcastfigure.FieldSkippedUnsubscribedSource:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddSkippedUnsubscribedSource(v)
-		return nil
-	case broadcastfigure.FieldSkippedControlGroup:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddSkippedControlGroup(v)
-		return nil
-	case broadcastfigure.FieldSkippedUnconfirmed:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddSkippedUnconfirmed(v)
-		return nil
-	case broadcastfigure.FieldSkippedNoDestination:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddSkippedNoDestination(v)
-		return nil
-	case broadcastfigure.FieldSkippedContactErased:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddSkippedContactErased(v)
-		return nil
-	case broadcastfigure.FieldSkippedNoLocalTime:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddSkippedNoLocalTime(v)
-		return nil
-	case broadcastfigure.FieldSkippedFrequencyCap:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddSkippedFrequencyCap(v)
-		return nil
 	case broadcastfigure.FieldSingleZone:
 		v, ok := value.(int)
 		if !ok {
@@ -26125,33 +25470,6 @@ func (m *BroadcastFigureMutation) ResetField(name string) error {
 	case broadcastfigure.FieldUntracked:
 		m.ResetUntracked()
 		return nil
-	case broadcastfigure.FieldSkippedSuppressed:
-		m.ResetSkippedSuppressed()
-		return nil
-	case broadcastfigure.FieldSkippedUnsubscribedEverything:
-		m.ResetSkippedUnsubscribedEverything()
-		return nil
-	case broadcastfigure.FieldSkippedUnsubscribedSource:
-		m.ResetSkippedUnsubscribedSource()
-		return nil
-	case broadcastfigure.FieldSkippedControlGroup:
-		m.ResetSkippedControlGroup()
-		return nil
-	case broadcastfigure.FieldSkippedUnconfirmed:
-		m.ResetSkippedUnconfirmed()
-		return nil
-	case broadcastfigure.FieldSkippedNoDestination:
-		m.ResetSkippedNoDestination()
-		return nil
-	case broadcastfigure.FieldSkippedContactErased:
-		m.ResetSkippedContactErased()
-		return nil
-	case broadcastfigure.FieldSkippedNoLocalTime:
-		m.ResetSkippedNoLocalTime()
-		return nil
-	case broadcastfigure.FieldSkippedFrequencyCap:
-		m.ResetSkippedFrequencyCap()
-		return nil
 	case broadcastfigure.FieldSingleZone:
 		m.ResetSingleZone()
 		return nil
@@ -26164,9 +25482,12 @@ func (m *BroadcastFigureMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *BroadcastFigureMutation) AddedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
 	if m.workspace != nil {
 		edges = append(edges, broadcastfigure.EdgeWorkspace)
+	}
+	if m.skips != nil {
+		edges = append(edges, broadcastfigure.EdgeSkips)
 	}
 	if m.broadcast != nil {
 		edges = append(edges, broadcastfigure.EdgeBroadcast)
@@ -26182,6 +25503,12 @@ func (m *BroadcastFigureMutation) AddedIDs(name string) []ent.Value {
 		if id := m.workspace; id != nil {
 			return []ent.Value{*id}
 		}
+	case broadcastfigure.EdgeSkips:
+		ids := make([]ent.Value, 0, len(m.skips))
+		for id := range m.skips {
+			ids = append(ids, id)
+		}
+		return ids
 	case broadcastfigure.EdgeBroadcast:
 		if id := m.broadcast; id != nil {
 			return []ent.Value{*id}
@@ -26192,21 +25519,35 @@ func (m *BroadcastFigureMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *BroadcastFigureMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
+	if m.removedskips != nil {
+		edges = append(edges, broadcastfigure.EdgeSkips)
+	}
 	return edges
 }
 
 // RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
 // the given name in this mutation.
 func (m *BroadcastFigureMutation) RemovedIDs(name string) []ent.Value {
+	switch name {
+	case broadcastfigure.EdgeSkips:
+		ids := make([]ent.Value, 0, len(m.removedskips))
+		for id := range m.removedskips {
+			ids = append(ids, id)
+		}
+		return ids
+	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *BroadcastFigureMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
 	if m.clearedworkspace {
 		edges = append(edges, broadcastfigure.EdgeWorkspace)
+	}
+	if m.clearedskips {
+		edges = append(edges, broadcastfigure.EdgeSkips)
 	}
 	if m.clearedbroadcast {
 		edges = append(edges, broadcastfigure.EdgeBroadcast)
@@ -26220,6 +25561,8 @@ func (m *BroadcastFigureMutation) EdgeCleared(name string) bool {
 	switch name {
 	case broadcastfigure.EdgeWorkspace:
 		return m.clearedworkspace
+	case broadcastfigure.EdgeSkips:
+		return m.clearedskips
 	case broadcastfigure.EdgeBroadcast:
 		return m.clearedbroadcast
 	}
@@ -26247,11 +25590,752 @@ func (m *BroadcastFigureMutation) ResetEdge(name string) error {
 	case broadcastfigure.EdgeWorkspace:
 		m.ResetWorkspace()
 		return nil
+	case broadcastfigure.EdgeSkips:
+		m.ResetSkips()
+		return nil
 	case broadcastfigure.EdgeBroadcast:
 		m.ResetBroadcast()
 		return nil
 	}
 	return fmt.Errorf("unknown BroadcastFigure edge %s", name)
+}
+
+// BroadcastFigureSkipMutation represents an operation that mutates the BroadcastFigureSkip nodes in the graph.
+type BroadcastFigureSkipMutation struct {
+	config
+	op               Op
+	typ              string
+	id               *int64
+	created_at       *time.Time
+	updated_at       *time.Time
+	reason           *skipreason.Reason
+	count            *int
+	addcount         *int
+	clearedFields    map[string]struct{}
+	workspace        *int64
+	clearedworkspace bool
+	figure           *int64
+	clearedfigure    bool
+	done             bool
+	oldValue         func(context.Context) (*BroadcastFigureSkip, error)
+	predicates       []predicate.BroadcastFigureSkip
+}
+
+var _ ent.Mutation = (*BroadcastFigureSkipMutation)(nil)
+
+// broadcastfigureskipOption allows management of the mutation configuration using functional options.
+type broadcastfigureskipOption func(*BroadcastFigureSkipMutation)
+
+// newBroadcastFigureSkipMutation creates new mutation for the BroadcastFigureSkip entity.
+func newBroadcastFigureSkipMutation(c config, op Op, opts ...broadcastfigureskipOption) *BroadcastFigureSkipMutation {
+	m := &BroadcastFigureSkipMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeBroadcastFigureSkip,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withBroadcastFigureSkipID sets the ID field of the mutation.
+func withBroadcastFigureSkipID(id int64) broadcastfigureskipOption {
+	return func(m *BroadcastFigureSkipMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *BroadcastFigureSkip
+		)
+		m.oldValue = func(ctx context.Context) (*BroadcastFigureSkip, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().BroadcastFigureSkip.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withBroadcastFigureSkip sets the old BroadcastFigureSkip of the mutation.
+func withBroadcastFigureSkip(node *BroadcastFigureSkip) broadcastfigureskipOption {
+	return func(m *BroadcastFigureSkipMutation) {
+		m.oldValue = func(context.Context) (*BroadcastFigureSkip, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m BroadcastFigureSkipMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m BroadcastFigureSkipMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of BroadcastFigureSkip entities.
+func (m *BroadcastFigureSkipMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *BroadcastFigureSkipMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *BroadcastFigureSkipMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().BroadcastFigureSkip.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *BroadcastFigureSkipMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *BroadcastFigureSkipMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the BroadcastFigureSkip entity.
+// If the BroadcastFigureSkip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastFigureSkipMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *BroadcastFigureSkipMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *BroadcastFigureSkipMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *BroadcastFigureSkipMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the BroadcastFigureSkip entity.
+// If the BroadcastFigureSkip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastFigureSkipMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *BroadcastFigureSkipMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetWorkspaceID sets the "workspace_id" field.
+func (m *BroadcastFigureSkipMutation) SetWorkspaceID(i int64) {
+	m.workspace = &i
+}
+
+// WorkspaceID returns the value of the "workspace_id" field in the mutation.
+func (m *BroadcastFigureSkipMutation) WorkspaceID() (r int64, exists bool) {
+	v := m.workspace
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the BroadcastFigureSkip entity.
+// If the BroadcastFigureSkip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastFigureSkipMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// ResetWorkspaceID resets all changes to the "workspace_id" field.
+func (m *BroadcastFigureSkipMutation) ResetWorkspaceID() {
+	m.workspace = nil
+}
+
+// SetFigureID sets the "figure_id" field.
+func (m *BroadcastFigureSkipMutation) SetFigureID(i int64) {
+	m.figure = &i
+}
+
+// FigureID returns the value of the "figure_id" field in the mutation.
+func (m *BroadcastFigureSkipMutation) FigureID() (r int64, exists bool) {
+	v := m.figure
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFigureID returns the old "figure_id" field's value of the BroadcastFigureSkip entity.
+// If the BroadcastFigureSkip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastFigureSkipMutation) OldFigureID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFigureID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFigureID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFigureID: %w", err)
+	}
+	return oldValue.FigureID, nil
+}
+
+// ResetFigureID resets all changes to the "figure_id" field.
+func (m *BroadcastFigureSkipMutation) ResetFigureID() {
+	m.figure = nil
+}
+
+// SetReason sets the "reason" field.
+func (m *BroadcastFigureSkipMutation) SetReason(s skipreason.Reason) {
+	m.reason = &s
+}
+
+// Reason returns the value of the "reason" field in the mutation.
+func (m *BroadcastFigureSkipMutation) Reason() (r skipreason.Reason, exists bool) {
+	v := m.reason
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReason returns the old "reason" field's value of the BroadcastFigureSkip entity.
+// If the BroadcastFigureSkip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastFigureSkipMutation) OldReason(ctx context.Context) (v skipreason.Reason, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReason is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReason requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReason: %w", err)
+	}
+	return oldValue.Reason, nil
+}
+
+// ResetReason resets all changes to the "reason" field.
+func (m *BroadcastFigureSkipMutation) ResetReason() {
+	m.reason = nil
+}
+
+// SetCount sets the "count" field.
+func (m *BroadcastFigureSkipMutation) SetCount(i int) {
+	m.count = &i
+	m.addcount = nil
+}
+
+// Count returns the value of the "count" field in the mutation.
+func (m *BroadcastFigureSkipMutation) Count() (r int, exists bool) {
+	v := m.count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCount returns the old "count" field's value of the BroadcastFigureSkip entity.
+// If the BroadcastFigureSkip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastFigureSkipMutation) OldCount(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCount: %w", err)
+	}
+	return oldValue.Count, nil
+}
+
+// AddCount adds i to the "count" field.
+func (m *BroadcastFigureSkipMutation) AddCount(i int) {
+	if m.addcount != nil {
+		*m.addcount += i
+	} else {
+		m.addcount = &i
+	}
+}
+
+// AddedCount returns the value that was added to the "count" field in this mutation.
+func (m *BroadcastFigureSkipMutation) AddedCount() (r int, exists bool) {
+	v := m.addcount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCount resets all changes to the "count" field.
+func (m *BroadcastFigureSkipMutation) ResetCount() {
+	m.count = nil
+	m.addcount = nil
+}
+
+// ClearWorkspace clears the "workspace" edge to the Workspace entity.
+func (m *BroadcastFigureSkipMutation) ClearWorkspace() {
+	m.clearedworkspace = true
+	m.clearedFields[broadcastfigureskip.FieldWorkspaceID] = struct{}{}
+}
+
+// WorkspaceCleared reports if the "workspace" edge to the Workspace entity was cleared.
+func (m *BroadcastFigureSkipMutation) WorkspaceCleared() bool {
+	return m.clearedworkspace
+}
+
+// WorkspaceIDs returns the "workspace" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// WorkspaceID instead. It exists only for internal usage by the builders.
+func (m *BroadcastFigureSkipMutation) WorkspaceIDs() (ids []int64) {
+	if id := m.workspace; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetWorkspace resets all changes to the "workspace" edge.
+func (m *BroadcastFigureSkipMutation) ResetWorkspace() {
+	m.workspace = nil
+	m.clearedworkspace = false
+}
+
+// ClearFigure clears the "figure" edge to the BroadcastFigure entity.
+func (m *BroadcastFigureSkipMutation) ClearFigure() {
+	m.clearedfigure = true
+	m.clearedFields[broadcastfigureskip.FieldFigureID] = struct{}{}
+}
+
+// FigureCleared reports if the "figure" edge to the BroadcastFigure entity was cleared.
+func (m *BroadcastFigureSkipMutation) FigureCleared() bool {
+	return m.clearedfigure
+}
+
+// FigureIDs returns the "figure" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// FigureID instead. It exists only for internal usage by the builders.
+func (m *BroadcastFigureSkipMutation) FigureIDs() (ids []int64) {
+	if id := m.figure; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetFigure resets all changes to the "figure" edge.
+func (m *BroadcastFigureSkipMutation) ResetFigure() {
+	m.figure = nil
+	m.clearedfigure = false
+}
+
+// Where appends a list predicates to the BroadcastFigureSkipMutation builder.
+func (m *BroadcastFigureSkipMutation) Where(ps ...predicate.BroadcastFigureSkip) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the BroadcastFigureSkipMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *BroadcastFigureSkipMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.BroadcastFigureSkip, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *BroadcastFigureSkipMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *BroadcastFigureSkipMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (BroadcastFigureSkip).
+func (m *BroadcastFigureSkipMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *BroadcastFigureSkipMutation) Fields() []string {
+	fields := make([]string, 0, 6)
+	if m.created_at != nil {
+		fields = append(fields, broadcastfigureskip.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, broadcastfigureskip.FieldUpdatedAt)
+	}
+	if m.workspace != nil {
+		fields = append(fields, broadcastfigureskip.FieldWorkspaceID)
+	}
+	if m.figure != nil {
+		fields = append(fields, broadcastfigureskip.FieldFigureID)
+	}
+	if m.reason != nil {
+		fields = append(fields, broadcastfigureskip.FieldReason)
+	}
+	if m.count != nil {
+		fields = append(fields, broadcastfigureskip.FieldCount)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *BroadcastFigureSkipMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case broadcastfigureskip.FieldCreatedAt:
+		return m.CreatedAt()
+	case broadcastfigureskip.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case broadcastfigureskip.FieldWorkspaceID:
+		return m.WorkspaceID()
+	case broadcastfigureskip.FieldFigureID:
+		return m.FigureID()
+	case broadcastfigureskip.FieldReason:
+		return m.Reason()
+	case broadcastfigureskip.FieldCount:
+		return m.Count()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *BroadcastFigureSkipMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case broadcastfigureskip.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case broadcastfigureskip.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case broadcastfigureskip.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case broadcastfigureskip.FieldFigureID:
+		return m.OldFigureID(ctx)
+	case broadcastfigureskip.FieldReason:
+		return m.OldReason(ctx)
+	case broadcastfigureskip.FieldCount:
+		return m.OldCount(ctx)
+	}
+	return nil, fmt.Errorf("unknown BroadcastFigureSkip field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *BroadcastFigureSkipMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case broadcastfigureskip.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case broadcastfigureskip.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case broadcastfigureskip.FieldWorkspaceID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWorkspaceID(v)
+		return nil
+	case broadcastfigureskip.FieldFigureID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFigureID(v)
+		return nil
+	case broadcastfigureskip.FieldReason:
+		v, ok := value.(skipreason.Reason)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReason(v)
+		return nil
+	case broadcastfigureskip.FieldCount:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCount(v)
+		return nil
+	}
+	return fmt.Errorf("unknown BroadcastFigureSkip field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *BroadcastFigureSkipMutation) AddedFields() []string {
+	var fields []string
+	if m.addcount != nil {
+		fields = append(fields, broadcastfigureskip.FieldCount)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *BroadcastFigureSkipMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case broadcastfigureskip.FieldCount:
+		return m.AddedCount()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *BroadcastFigureSkipMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case broadcastfigureskip.FieldCount:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCount(v)
+		return nil
+	}
+	return fmt.Errorf("unknown BroadcastFigureSkip numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *BroadcastFigureSkipMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *BroadcastFigureSkipMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *BroadcastFigureSkipMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown BroadcastFigureSkip nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *BroadcastFigureSkipMutation) ResetField(name string) error {
+	switch name {
+	case broadcastfigureskip.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case broadcastfigureskip.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case broadcastfigureskip.FieldWorkspaceID:
+		m.ResetWorkspaceID()
+		return nil
+	case broadcastfigureskip.FieldFigureID:
+		m.ResetFigureID()
+		return nil
+	case broadcastfigureskip.FieldReason:
+		m.ResetReason()
+		return nil
+	case broadcastfigureskip.FieldCount:
+		m.ResetCount()
+		return nil
+	}
+	return fmt.Errorf("unknown BroadcastFigureSkip field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *BroadcastFigureSkipMutation) AddedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.workspace != nil {
+		edges = append(edges, broadcastfigureskip.EdgeWorkspace)
+	}
+	if m.figure != nil {
+		edges = append(edges, broadcastfigureskip.EdgeFigure)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *BroadcastFigureSkipMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case broadcastfigureskip.EdgeWorkspace:
+		if id := m.workspace; id != nil {
+			return []ent.Value{*id}
+		}
+	case broadcastfigureskip.EdgeFigure:
+		if id := m.figure; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *BroadcastFigureSkipMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 2)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *BroadcastFigureSkipMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *BroadcastFigureSkipMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.clearedworkspace {
+		edges = append(edges, broadcastfigureskip.EdgeWorkspace)
+	}
+	if m.clearedfigure {
+		edges = append(edges, broadcastfigureskip.EdgeFigure)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *BroadcastFigureSkipMutation) EdgeCleared(name string) bool {
+	switch name {
+	case broadcastfigureskip.EdgeWorkspace:
+		return m.clearedworkspace
+	case broadcastfigureskip.EdgeFigure:
+		return m.clearedfigure
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *BroadcastFigureSkipMutation) ClearEdge(name string) error {
+	switch name {
+	case broadcastfigureskip.EdgeWorkspace:
+		m.ClearWorkspace()
+		return nil
+	case broadcastfigureskip.EdgeFigure:
+		m.ClearFigure()
+		return nil
+	}
+	return fmt.Errorf("unknown BroadcastFigureSkip unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *BroadcastFigureSkipMutation) ResetEdge(name string) error {
+	switch name {
+	case broadcastfigureskip.EdgeWorkspace:
+		m.ResetWorkspace()
+		return nil
+	case broadcastfigureskip.EdgeFigure:
+		m.ResetFigure()
+		return nil
+	}
+	return fmt.Errorf("unknown BroadcastFigureSkip edge %s", name)
 }
 
 // BroadcastRecipientMutation represents an operation that mutates the BroadcastRecipient nodes in the graph.
@@ -79931,8 +80015,9 @@ type RuleFiringMutation struct {
 	updated_at       *time.Time
 	action           *string
 	source_id        *string
-	properties       *string
-	results          *string
+	properties       *map[string]interface{}
+	results          *[]ruleaction.Result
+	appendresults    []ruleaction.Result
 	completed_at     *time.Time
 	clearedFields    map[string]struct{}
 	workspace        *int64
@@ -80341,12 +80426,12 @@ func (m *RuleFiringMutation) ResetVersionID() {
 }
 
 // SetProperties sets the "properties" field.
-func (m *RuleFiringMutation) SetProperties(s string) {
-	m.properties = &s
+func (m *RuleFiringMutation) SetProperties(value map[string]interface{}) {
+	m.properties = &value
 }
 
 // Properties returns the value of the "properties" field in the mutation.
-func (m *RuleFiringMutation) Properties() (r string, exists bool) {
+func (m *RuleFiringMutation) Properties() (r map[string]interface{}, exists bool) {
 	v := m.properties
 	if v == nil {
 		return
@@ -80357,7 +80442,7 @@ func (m *RuleFiringMutation) Properties() (r string, exists bool) {
 // OldProperties returns the old "properties" field's value of the RuleFiring entity.
 // If the RuleFiring object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *RuleFiringMutation) OldProperties(ctx context.Context) (v *string, err error) {
+func (m *RuleFiringMutation) OldProperties(ctx context.Context) (v map[string]interface{}, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldProperties is only allowed on UpdateOne operations")
 	}
@@ -80390,12 +80475,13 @@ func (m *RuleFiringMutation) ResetProperties() {
 }
 
 // SetResults sets the "results" field.
-func (m *RuleFiringMutation) SetResults(s string) {
-	m.results = &s
+func (m *RuleFiringMutation) SetResults(r []ruleaction.Result) {
+	m.results = &r
+	m.appendresults = nil
 }
 
 // Results returns the value of the "results" field in the mutation.
-func (m *RuleFiringMutation) Results() (r string, exists bool) {
+func (m *RuleFiringMutation) Results() (r []ruleaction.Result, exists bool) {
 	v := m.results
 	if v == nil {
 		return
@@ -80406,7 +80492,7 @@ func (m *RuleFiringMutation) Results() (r string, exists bool) {
 // OldResults returns the old "results" field's value of the RuleFiring entity.
 // If the RuleFiring object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *RuleFiringMutation) OldResults(ctx context.Context) (v string, err error) {
+func (m *RuleFiringMutation) OldResults(ctx context.Context) (v []ruleaction.Result, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldResults is only allowed on UpdateOne operations")
 	}
@@ -80420,9 +80506,23 @@ func (m *RuleFiringMutation) OldResults(ctx context.Context) (v string, err erro
 	return oldValue.Results, nil
 }
 
+// AppendResults adds r to the "results" field.
+func (m *RuleFiringMutation) AppendResults(r []ruleaction.Result) {
+	m.appendresults = append(m.appendresults, r...)
+}
+
+// AppendedResults returns the list of values that were appended to the "results" field in this mutation.
+func (m *RuleFiringMutation) AppendedResults() ([]ruleaction.Result, bool) {
+	if len(m.appendresults) == 0 {
+		return nil, false
+	}
+	return m.appendresults, true
+}
+
 // ResetResults resets all changes to the "results" field.
 func (m *RuleFiringMutation) ResetResults() {
 	m.results = nil
+	m.appendresults = nil
 }
 
 // SetCompletedAt sets the "completed_at" field.
@@ -80777,14 +80877,14 @@ func (m *RuleFiringMutation) SetField(name string, value ent.Value) error {
 		m.SetVersionID(v)
 		return nil
 	case rulefiring.FieldProperties:
-		v, ok := value.(string)
+		v, ok := value.(map[string]interface{})
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetProperties(v)
 		return nil
 	case rulefiring.FieldResults:
-		v, ok := value.(string)
+		v, ok := value.([]ruleaction.Result)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -110964,6 +111064,12 @@ type WorkspaceMutation struct {
 	automation_figures                       map[int64]struct{}
 	removedautomation_figures                map[int64]struct{}
 	clearedautomation_figures                bool
+	broadcast_figure_skips                   map[int64]struct{}
+	removedbroadcast_figure_skips            map[int64]struct{}
+	clearedbroadcast_figure_skips            bool
+	automation_figure_skips                  map[int64]struct{}
+	removedautomation_figure_skips           map[int64]struct{}
+	clearedautomation_figure_skips           bool
 	automation_skipped_entries               map[int64]struct{}
 	removedautomation_skipped_entries        map[int64]struct{}
 	clearedautomation_skipped_entries        bool
@@ -115099,6 +115205,114 @@ func (m *WorkspaceMutation) ResetAutomationFigures() {
 	m.removedautomation_figures = nil
 }
 
+// AddBroadcastFigureSkipIDs adds the "broadcast_figure_skips" edge to the BroadcastFigureSkip entity by ids.
+func (m *WorkspaceMutation) AddBroadcastFigureSkipIDs(ids ...int64) {
+	if m.broadcast_figure_skips == nil {
+		m.broadcast_figure_skips = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.broadcast_figure_skips[ids[i]] = struct{}{}
+	}
+}
+
+// ClearBroadcastFigureSkips clears the "broadcast_figure_skips" edge to the BroadcastFigureSkip entity.
+func (m *WorkspaceMutation) ClearBroadcastFigureSkips() {
+	m.clearedbroadcast_figure_skips = true
+}
+
+// BroadcastFigureSkipsCleared reports if the "broadcast_figure_skips" edge to the BroadcastFigureSkip entity was cleared.
+func (m *WorkspaceMutation) BroadcastFigureSkipsCleared() bool {
+	return m.clearedbroadcast_figure_skips
+}
+
+// RemoveBroadcastFigureSkipIDs removes the "broadcast_figure_skips" edge to the BroadcastFigureSkip entity by IDs.
+func (m *WorkspaceMutation) RemoveBroadcastFigureSkipIDs(ids ...int64) {
+	if m.removedbroadcast_figure_skips == nil {
+		m.removedbroadcast_figure_skips = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.broadcast_figure_skips, ids[i])
+		m.removedbroadcast_figure_skips[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedBroadcastFigureSkips returns the removed IDs of the "broadcast_figure_skips" edge to the BroadcastFigureSkip entity.
+func (m *WorkspaceMutation) RemovedBroadcastFigureSkipsIDs() (ids []int64) {
+	for id := range m.removedbroadcast_figure_skips {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// BroadcastFigureSkipsIDs returns the "broadcast_figure_skips" edge IDs in the mutation.
+func (m *WorkspaceMutation) BroadcastFigureSkipsIDs() (ids []int64) {
+	for id := range m.broadcast_figure_skips {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetBroadcastFigureSkips resets all changes to the "broadcast_figure_skips" edge.
+func (m *WorkspaceMutation) ResetBroadcastFigureSkips() {
+	m.broadcast_figure_skips = nil
+	m.clearedbroadcast_figure_skips = false
+	m.removedbroadcast_figure_skips = nil
+}
+
+// AddAutomationFigureSkipIDs adds the "automation_figure_skips" edge to the AutomationFigureSkip entity by ids.
+func (m *WorkspaceMutation) AddAutomationFigureSkipIDs(ids ...int64) {
+	if m.automation_figure_skips == nil {
+		m.automation_figure_skips = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.automation_figure_skips[ids[i]] = struct{}{}
+	}
+}
+
+// ClearAutomationFigureSkips clears the "automation_figure_skips" edge to the AutomationFigureSkip entity.
+func (m *WorkspaceMutation) ClearAutomationFigureSkips() {
+	m.clearedautomation_figure_skips = true
+}
+
+// AutomationFigureSkipsCleared reports if the "automation_figure_skips" edge to the AutomationFigureSkip entity was cleared.
+func (m *WorkspaceMutation) AutomationFigureSkipsCleared() bool {
+	return m.clearedautomation_figure_skips
+}
+
+// RemoveAutomationFigureSkipIDs removes the "automation_figure_skips" edge to the AutomationFigureSkip entity by IDs.
+func (m *WorkspaceMutation) RemoveAutomationFigureSkipIDs(ids ...int64) {
+	if m.removedautomation_figure_skips == nil {
+		m.removedautomation_figure_skips = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.automation_figure_skips, ids[i])
+		m.removedautomation_figure_skips[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedAutomationFigureSkips returns the removed IDs of the "automation_figure_skips" edge to the AutomationFigureSkip entity.
+func (m *WorkspaceMutation) RemovedAutomationFigureSkipsIDs() (ids []int64) {
+	for id := range m.removedautomation_figure_skips {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// AutomationFigureSkipsIDs returns the "automation_figure_skips" edge IDs in the mutation.
+func (m *WorkspaceMutation) AutomationFigureSkipsIDs() (ids []int64) {
+	for id := range m.automation_figure_skips {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetAutomationFigureSkips resets all changes to the "automation_figure_skips" edge.
+func (m *WorkspaceMutation) ResetAutomationFigureSkips() {
+	m.automation_figure_skips = nil
+	m.clearedautomation_figure_skips = false
+	m.removedautomation_figure_skips = nil
+}
+
 // AddAutomationSkippedEntryIDs adds the "automation_skipped_entries" edge to the AutomationSkippedEntry entity by ids.
 func (m *WorkspaceMutation) AddAutomationSkippedEntryIDs(ids ...int64) {
 	if m.automation_skipped_entries == nil {
@@ -117954,7 +118168,7 @@ func (m *WorkspaceMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *WorkspaceMutation) AddedEdges() []string {
-	edges := make([]string, 0, 77)
+	edges := make([]string, 0, 79)
 	if m.contacts != nil {
 		edges = append(edges, workspace.EdgeContacts)
 	}
@@ -118077,6 +118291,12 @@ func (m *WorkspaceMutation) AddedEdges() []string {
 	}
 	if m.automation_figures != nil {
 		edges = append(edges, workspace.EdgeAutomationFigures)
+	}
+	if m.broadcast_figure_skips != nil {
+		edges = append(edges, workspace.EdgeBroadcastFigureSkips)
+	}
+	if m.automation_figure_skips != nil {
+		edges = append(edges, workspace.EdgeAutomationFigureSkips)
 	}
 	if m.automation_skipped_entries != nil {
 		edges = append(edges, workspace.EdgeAutomationSkippedEntries)
@@ -118439,6 +118659,18 @@ func (m *WorkspaceMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case workspace.EdgeBroadcastFigureSkips:
+		ids := make([]ent.Value, 0, len(m.broadcast_figure_skips))
+		for id := range m.broadcast_figure_skips {
+			ids = append(ids, id)
+		}
+		return ids
+	case workspace.EdgeAutomationFigureSkips:
+		ids := make([]ent.Value, 0, len(m.automation_figure_skips))
+		for id := range m.automation_figure_skips {
+			ids = append(ids, id)
+		}
+		return ids
 	case workspace.EdgeAutomationSkippedEntries:
 		ids := make([]ent.Value, 0, len(m.automation_skipped_entries))
 		for id := range m.automation_skipped_entries {
@@ -118659,7 +118891,7 @@ func (m *WorkspaceMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *WorkspaceMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 77)
+	edges := make([]string, 0, 79)
 	if m.removedcontacts != nil {
 		edges = append(edges, workspace.EdgeContacts)
 	}
@@ -118782,6 +119014,12 @@ func (m *WorkspaceMutation) RemovedEdges() []string {
 	}
 	if m.removedautomation_figures != nil {
 		edges = append(edges, workspace.EdgeAutomationFigures)
+	}
+	if m.removedbroadcast_figure_skips != nil {
+		edges = append(edges, workspace.EdgeBroadcastFigureSkips)
+	}
+	if m.removedautomation_figure_skips != nil {
+		edges = append(edges, workspace.EdgeAutomationFigureSkips)
 	}
 	if m.removedautomation_skipped_entries != nil {
 		edges = append(edges, workspace.EdgeAutomationSkippedEntries)
@@ -119141,6 +119379,18 @@ func (m *WorkspaceMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case workspace.EdgeBroadcastFigureSkips:
+		ids := make([]ent.Value, 0, len(m.removedbroadcast_figure_skips))
+		for id := range m.removedbroadcast_figure_skips {
+			ids = append(ids, id)
+		}
+		return ids
+	case workspace.EdgeAutomationFigureSkips:
+		ids := make([]ent.Value, 0, len(m.removedautomation_figure_skips))
+		for id := range m.removedautomation_figure_skips {
+			ids = append(ids, id)
+		}
+		return ids
 	case workspace.EdgeAutomationSkippedEntries:
 		ids := make([]ent.Value, 0, len(m.removedautomation_skipped_entries))
 		for id := range m.removedautomation_skipped_entries {
@@ -119357,7 +119607,7 @@ func (m *WorkspaceMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *WorkspaceMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 77)
+	edges := make([]string, 0, 79)
 	if m.clearedcontacts {
 		edges = append(edges, workspace.EdgeContacts)
 	}
@@ -119480,6 +119730,12 @@ func (m *WorkspaceMutation) ClearedEdges() []string {
 	}
 	if m.clearedautomation_figures {
 		edges = append(edges, workspace.EdgeAutomationFigures)
+	}
+	if m.clearedbroadcast_figure_skips {
+		edges = append(edges, workspace.EdgeBroadcastFigureSkips)
+	}
+	if m.clearedautomation_figure_skips {
+		edges = append(edges, workspace.EdgeAutomationFigureSkips)
 	}
 	if m.clearedautomation_skipped_entries {
 		edges = append(edges, workspace.EdgeAutomationSkippedEntries)
@@ -119678,6 +119934,10 @@ func (m *WorkspaceMutation) EdgeCleared(name string) bool {
 		return m.clearedbroadcast_figures
 	case workspace.EdgeAutomationFigures:
 		return m.clearedautomation_figures
+	case workspace.EdgeBroadcastFigureSkips:
+		return m.clearedbroadcast_figure_skips
+	case workspace.EdgeAutomationFigureSkips:
+		return m.clearedautomation_figure_skips
 	case workspace.EdgeAutomationSkippedEntries:
 		return m.clearedautomation_skipped_entries
 	case workspace.EdgeAutomationOccurrenceCursors:
@@ -119891,6 +120151,12 @@ func (m *WorkspaceMutation) ResetEdge(name string) error {
 		return nil
 	case workspace.EdgeAutomationFigures:
 		m.ResetAutomationFigures()
+		return nil
+	case workspace.EdgeBroadcastFigureSkips:
+		m.ResetBroadcastFigureSkips()
+		return nil
+	case workspace.EdgeAutomationFigureSkips:
+		m.ResetAutomationFigureSkips()
 		return nil
 	case workspace.EdgeAutomationSkippedEntries:
 		m.ResetAutomationSkippedEntries()

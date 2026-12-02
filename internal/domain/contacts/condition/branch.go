@@ -140,6 +140,11 @@ func predicateOf(sel *sql.Selector, p predicate.Contact) *sql.Predicate {
 	inner := sel.Clone().SetP(nil)
 	p(inner)
 	held := inner.P()
+	if held == nil {
+		// raw sql: ent has no predicate that holds for every row, which one that filters nothing
+		// (an empty Rule Condition) is.
+		return sql.P(func(b *sql.Builder) { b.WriteString("TRUE") })
+	}
 	// raw sql: ent has no expression of a predicate's value; it is the predicate in parentheses.
 	return sql.P(func(b *sql.Builder) {
 		b.Wrap(func(b *sql.Builder) { b.Join(held) })

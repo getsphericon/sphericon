@@ -31,6 +31,11 @@ const (
 	MaxBodyBytes = 64 << 10
 )
 
+// KindInvalidBody is the closed error kind of a body that does not render to valid JSON (a
+// template error, invalid JSON or an oversized body): what a dry run answers and a failed call
+// records.
+const KindInvalidBody = "invalid_body"
+
 // ErrInvalidBody means the body did not render to valid JSON within the size limit.
 var ErrInvalidBody = errors.New("automations: body does not render to valid JSON")
 
@@ -138,6 +143,13 @@ func seal(c *secrets.Cipher, plain string) (string, error) {
 	return c.Encrypt([]byte(plain))
 }
 
+// ValidURL reports whether raw is an absolute http(s) URL, the one a call may go to. The network's
+// own defenses (no private address) are the sender's, at the call.
+func ValidURL(raw string) bool {
+	u, err := url.Parse(raw)
+	return err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Host != ""
+}
+
 // Seal validates a call being saved and returns its stored form: URL, header values and secret
 // encrypted per field. What the author did not resend (an empty URL, header value or secret) is
 // copied, as stored ciphertext, from prev, the stored call it replaces (the zero Call for a new
@@ -150,7 +162,7 @@ func Seal(c *secrets.Cipher, in, prev httpspec.Call, what string) (httpspec.Call
 		if len(in.URL) > MaxURLBytes {
 			return out, invalid("url is over %d bytes", MaxURLBytes)
 		}
-		if u, perr := url.Parse(in.URL); perr != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+		if !ValidURL(in.URL) {
 			return out, invalid("url must be an http(s) url")
 		}
 		if out.URL, err = seal(c, in.URL); err != nil {

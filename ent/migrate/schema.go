@@ -353,15 +353,6 @@ var (
 		{Name: "step_id", Type: field.TypeString},
 		{Name: "sent", Type: field.TypeInt, Default: 0},
 		{Name: "skipped", Type: field.TypeInt, Default: 0},
-		{Name: "skipped_suppressed", Type: field.TypeInt, Default: 0},
-		{Name: "skipped_unsubscribed_everything", Type: field.TypeInt, Default: 0},
-		{Name: "skipped_unsubscribed_source", Type: field.TypeInt, Default: 0},
-		{Name: "skipped_control_group", Type: field.TypeInt, Default: 0},
-		{Name: "skipped_unconfirmed", Type: field.TypeInt, Default: 0},
-		{Name: "skipped_no_destination", Type: field.TypeInt, Default: 0},
-		{Name: "skipped_contact_erased", Type: field.TypeInt, Default: 0},
-		{Name: "skipped_no_local_time", Type: field.TypeInt, Default: 0},
-		{Name: "skipped_frequency_cap", Type: field.TypeInt, Default: 0},
 		{Name: "single_zone", Type: field.TypeInt, Default: 0},
 		{Name: "delivered", Type: field.TypeInt, Default: 0},
 		{Name: "bounced", Type: field.TypeInt, Default: 0},
@@ -379,19 +370,19 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "automation_figures_automations_automation",
-				Columns:    []*schema.Column{AutomationFiguresColumns[20]},
+				Columns:    []*schema.Column{AutomationFiguresColumns[11]},
 				RefColumns: []*schema.Column{AutomationsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "automation_figures_automation_versions_version",
-				Columns:    []*schema.Column{AutomationFiguresColumns[21]},
+				Columns:    []*schema.Column{AutomationFiguresColumns[12]},
 				RefColumns: []*schema.Column{AutomationVersionsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "automation_figures_workspaces_automation_figures",
-				Columns:    []*schema.Column{AutomationFiguresColumns[22]},
+				Columns:    []*schema.Column{AutomationFiguresColumns[13]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -400,12 +391,49 @@ var (
 			{
 				Name:    "automation_figures_workspace_automation_version_step",
 				Unique:  true,
-				Columns: []*schema.Column{AutomationFiguresColumns[22], AutomationFiguresColumns[20], AutomationFiguresColumns[21], AutomationFiguresColumns[3]},
+				Columns: []*schema.Column{AutomationFiguresColumns[13], AutomationFiguresColumns[11], AutomationFiguresColumns[12], AutomationFiguresColumns[3]},
 			},
 			{
 				Name:    "automation_figures_workspace_id_version_id",
 				Unique:  false,
-				Columns: []*schema.Column{AutomationFiguresColumns[22], AutomationFiguresColumns[21]},
+				Columns: []*schema.Column{AutomationFiguresColumns[13], AutomationFiguresColumns[12]},
+			},
+		},
+	}
+	// AutomationFigureSkipsColumns holds the columns for the "automation_figure_skips" table.
+	AutomationFigureSkipsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "reason", Type: field.TypeEnum, Enums: []string{"suppressed", "unsubscribed_everything", "unsubscribed_source", "control_group", "unconfirmed", "no_destination", "contact_erased", "no_local_time", "frequency_cap"}},
+		{Name: "count", Type: field.TypeInt},
+		{Name: "figure_id", Type: field.TypeInt64},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// AutomationFigureSkipsTable holds the schema information for the "automation_figure_skips" table.
+	AutomationFigureSkipsTable = &schema.Table{
+		Name:       "automation_figure_skips",
+		Columns:    AutomationFigureSkipsColumns,
+		PrimaryKey: []*schema.Column{AutomationFigureSkipsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "automation_figure_skips_automation_figures_skips",
+				Columns:    []*schema.Column{AutomationFigureSkipsColumns[5]},
+				RefColumns: []*schema.Column{AutomationFiguresColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "automation_figure_skips_workspaces_automation_figure_skips",
+				Columns:    []*schema.Column{AutomationFigureSkipsColumns[6]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "automation_figure_skips_workspace_figure_reason",
+				Unique:  true,
+				Columns: []*schema.Column{AutomationFigureSkipsColumns[6], AutomationFigureSkipsColumns[5], AutomationFigureSkipsColumns[3]},
 			},
 		},
 	}
@@ -1056,15 +1084,6 @@ var (
 		{Name: "clicked", Type: field.TypeInt},
 		{Name: "captured", Type: field.TypeInt},
 		{Name: "untracked", Type: field.TypeInt, Default: 0},
-		{Name: "skipped_suppressed", Type: field.TypeInt, Default: 0},
-		{Name: "skipped_unsubscribed_everything", Type: field.TypeInt, Default: 0},
-		{Name: "skipped_unsubscribed_source", Type: field.TypeInt, Default: 0},
-		{Name: "skipped_control_group", Type: field.TypeInt, Default: 0},
-		{Name: "skipped_unconfirmed", Type: field.TypeInt, Default: 0},
-		{Name: "skipped_no_destination", Type: field.TypeInt, Default: 0},
-		{Name: "skipped_contact_erased", Type: field.TypeInt, Default: 0},
-		{Name: "skipped_no_local_time", Type: field.TypeInt, Default: 0},
-		{Name: "skipped_frequency_cap", Type: field.TypeInt, Default: 0},
 		{Name: "single_zone", Type: field.TypeInt, Default: 0},
 		{Name: "pruned_at", Type: field.TypeTime, Nullable: true},
 		{Name: "broadcast_id", Type: field.TypeInt64},
@@ -1078,13 +1097,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "broadcast_figures_broadcasts_figures",
-				Columns:    []*schema.Column{BroadcastFiguresColumns[29]},
+				Columns:    []*schema.Column{BroadcastFiguresColumns[20]},
 				RefColumns: []*schema.Column{BroadcastsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "broadcast_figures_workspaces_broadcast_figures",
-				Columns:    []*schema.Column{BroadcastFiguresColumns[30]},
+				Columns:    []*schema.Column{BroadcastFiguresColumns[21]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1093,7 +1112,44 @@ var (
 			{
 				Name:    "broadcast_figures_workspace_id_broadcast_id",
 				Unique:  true,
-				Columns: []*schema.Column{BroadcastFiguresColumns[30], BroadcastFiguresColumns[29]},
+				Columns: []*schema.Column{BroadcastFiguresColumns[21], BroadcastFiguresColumns[20]},
+			},
+		},
+	}
+	// BroadcastFigureSkipsColumns holds the columns for the "broadcast_figure_skips" table.
+	BroadcastFigureSkipsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "reason", Type: field.TypeEnum, Enums: []string{"suppressed", "unsubscribed_everything", "unsubscribed_source", "control_group", "unconfirmed", "no_destination", "contact_erased", "no_local_time", "frequency_cap"}},
+		{Name: "count", Type: field.TypeInt},
+		{Name: "figure_id", Type: field.TypeInt64},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// BroadcastFigureSkipsTable holds the schema information for the "broadcast_figure_skips" table.
+	BroadcastFigureSkipsTable = &schema.Table{
+		Name:       "broadcast_figure_skips",
+		Columns:    BroadcastFigureSkipsColumns,
+		PrimaryKey: []*schema.Column{BroadcastFigureSkipsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "broadcast_figure_skips_broadcast_figures_skips",
+				Columns:    []*schema.Column{BroadcastFigureSkipsColumns[5]},
+				RefColumns: []*schema.Column{BroadcastFiguresColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "broadcast_figure_skips_workspaces_broadcast_figure_skips",
+				Columns:    []*schema.Column{BroadcastFigureSkipsColumns[6]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "broadcast_figure_skips_workspace_figure_reason",
+				Unique:  true,
+				Columns: []*schema.Column{BroadcastFigureSkipsColumns[6], BroadcastFigureSkipsColumns[5], BroadcastFigureSkipsColumns[3]},
 			},
 		},
 	}
@@ -3531,8 +3587,8 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "action", Type: field.TypeString},
 		{Name: "source_id", Type: field.TypeString},
-		{Name: "properties", Type: field.TypeString, Nullable: true},
-		{Name: "results", Type: field.TypeString, Default: "[]"},
+		{Name: "properties", Type: field.TypeJSON, Nullable: true},
+		{Name: "results", Type: field.TypeJSON},
 		{Name: "completed_at", Type: field.TypeTime, Nullable: true},
 		{Name: "rule_id", Type: field.TypeInt64},
 		{Name: "contact_id", Type: field.TypeInt64},
@@ -4860,6 +4916,7 @@ var (
 		AutomationsTable,
 		AutomationAuthorsTable,
 		AutomationFiguresTable,
+		AutomationFigureSkipsTable,
 		AutomationOccurrenceCursorsTable,
 		AutomationRunsTable,
 		AutomationSkippedEntriesTable,
@@ -4870,6 +4927,7 @@ var (
 		BroadcastsTable,
 		BroadcastAuthorsTable,
 		BroadcastFiguresTable,
+		BroadcastFigureSkipsTable,
 		BroadcastRecipientsTable,
 		CapturedMessagesTable,
 		ConfirmationsTable,
@@ -5015,6 +5073,14 @@ func init() {
 	AutomationFiguresTable.Annotation = &entsql.Annotation{
 		Table: "automation_figures",
 	}
+	AutomationFigureSkipsTable.ForeignKeys[0].RefTable = AutomationFiguresTable
+	AutomationFigureSkipsTable.ForeignKeys[1].RefTable = WorkspacesTable
+	AutomationFigureSkipsTable.Annotation = &entsql.Annotation{
+		Table: "automation_figure_skips",
+	}
+	AutomationFigureSkipsTable.Annotation.Checks = map[string]string{
+		"automation_figure_skips_reason_check": "reason IN ('suppressed', 'unsubscribed_everything', 'unsubscribed_source', 'control_group', 'unconfirmed', 'no_destination', 'contact_erased', 'no_local_time', 'frequency_cap')",
+	}
 	AutomationOccurrenceCursorsTable.ForeignKeys[0].RefTable = AutomationsTable
 	AutomationOccurrenceCursorsTable.ForeignKeys[1].RefTable = WorkspacesTable
 	AutomationOccurrenceCursorsTable.Annotation = &entsql.Annotation{
@@ -5132,6 +5198,14 @@ func init() {
 	BroadcastFiguresTable.ForeignKeys[1].RefTable = WorkspacesTable
 	BroadcastFiguresTable.Annotation = &entsql.Annotation{
 		Table: "broadcast_figures",
+	}
+	BroadcastFigureSkipsTable.ForeignKeys[0].RefTable = BroadcastFiguresTable
+	BroadcastFigureSkipsTable.ForeignKeys[1].RefTable = WorkspacesTable
+	BroadcastFigureSkipsTable.Annotation = &entsql.Annotation{
+		Table: "broadcast_figure_skips",
+	}
+	BroadcastFigureSkipsTable.Annotation.Checks = map[string]string{
+		"broadcast_figure_skips_reason_check": "reason IN ('suppressed', 'unsubscribed_everything', 'unsubscribed_source', 'control_group', 'unconfirmed', 'no_destination', 'contact_erased', 'no_local_time', 'frequency_cap')",
 	}
 	BroadcastRecipientsTable.ForeignKeys[0].RefTable = BroadcastsTable
 	BroadcastRecipientsTable.ForeignKeys[1].RefTable = ContactsTable

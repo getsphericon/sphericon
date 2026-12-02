@@ -44,15 +44,8 @@ func fireAndRun(t *testing.T, env *testhelper.TestEnv, contactID int64, action, 
 }
 
 // resultOutcomes is the outcome of each Result, in the order of the Actions.
-func resultOutcomes(results []rules.Result) []rules.Outcome {
-	return lo.Map(results, func(r rules.Result, _ int) rules.Outcome { return r.Status })
-}
-
-func resultsOf(t *testing.T, f *ent.RuleFiring) []rules.Result {
-	t.Helper()
-	results, err := rules.DecodeResults(f.Results)
-	require.NoError(t, err)
-	return results
+func resultOutcomes(results []ruleaction.Result) []ruleaction.Outcome {
+	return lo.Map(results, func(r ruleaction.Result, _ int) ruleaction.Outcome { return r.Status })
 }
 
 func TestRuleActionAppliesATag(t *testing.T) {
@@ -62,8 +55,8 @@ func TestRuleActionAppliesATag(t *testing.T) {
 
 	tags := tagNames(t, env, fixtures.ContactBobID)
 	assert.Equal(t, []string{"rule-clicked"}, tags)
-	results := resultsOf(t, f)
-	assert.Equal(t, []rules.Result{{Type: ruleaction.ApplyTag, Status: rules.Succeeded}}, results)
+	results := f.Results
+	assert.Equal(t, []ruleaction.Result{{Type: ruleaction.ApplyTag, Status: ruleaction.Succeeded}}, results)
 	assert.NotNil(t, f.CompletedAt)
 }
 
@@ -75,10 +68,10 @@ func TestRuleActionsRunInOrder(t *testing.T) {
 
 	tags := tagNames(t, env, fixtures.ContactAliceID)
 	assert.Equal(t, []string{"newsletter", "rule-multi"}, tags)
-	results := resultsOf(t, f)
-	assert.Equal(t, []rules.Result{
-		{Type: ruleaction.ApplyTag, Status: rules.Succeeded},
-		{Type: ruleaction.RemoveTag, Status: rules.Succeeded},
+	results := f.Results
+	assert.Equal(t, []ruleaction.Result{
+		{Type: ruleaction.ApplyTag, Status: ruleaction.Succeeded},
+		{Type: ruleaction.RemoveTag, Status: ruleaction.Succeeded},
 	}, results)
 }
 
@@ -89,8 +82,8 @@ func TestOneFailedRuleActionDoesNotStopTheNext(t *testing.T) {
 
 	tags := tagNames(t, env, fixtures.ContactBobID)
 	assert.Equal(t, []string{"rule-after-failure"}, tags)
-	results := resultsOf(t, f)
-	require.Equal(t, []rules.Outcome{rules.Failed, rules.Succeeded}, resultOutcomes(results))
+	results := f.Results
+	require.Equal(t, []ruleaction.Outcome{ruleaction.Failed, ruleaction.Succeeded}, resultOutcomes(results))
 	assert.NotEmpty(t, results[0].Detail)
 	assert.NotNil(t, f.CompletedAt, "a failed Action still lets the Firing finish")
 }
@@ -107,8 +100,8 @@ func TestRunningAFinishedFiringAgainChangesNothing(t *testing.T) {
 	require.NoError(t, err)
 	tags := tagNames(t, env, fixtures.ContactBobID)
 	assert.Empty(t, tags, "the Action did not run a second time")
-	results := resultsOf(t, env.DB.RuleFiring.GetX(ctx, f.ID))
-	assert.Equal(t, []rules.Result{{Type: ruleaction.ApplyTag, Status: rules.Succeeded}}, results)
+	results := env.DB.RuleFiring.GetX(ctx, f.ID).Results
+	assert.Equal(t, []ruleaction.Result{{Type: ruleaction.ApplyTag, Status: ruleaction.Succeeded}}, results)
 }
 
 func TestRunActionsOfAFiringThatIsGoneDoesNothing(t *testing.T) {

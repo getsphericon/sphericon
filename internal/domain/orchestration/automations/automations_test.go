@@ -109,7 +109,6 @@ func TestInvalidStepsAreRefusedAndNothingIsStored(t *testing.T) {
 		"negative wait":       {one(automationstep.Wait{Seconds: -1}), "step " + id + " (wait)"},
 		"apply_tag blank tag": {one(automationstep.ApplyTag{Tag: "  "}), "step " + id + " (apply_tag)"},
 		"remove_tag no tag":   {one(automationstep.RemoveTag{}), "step " + id + " (remove_tag)"},
-		"empty telegram":      {one(automationstep.Telegram{}), "step " + id + " (telegram)"},
 		"malformed id": {
 			&automationstep.Path{Steps: []automationstep.Step{{ID: "step-1", Payload: automationstep.Wait{}}}},
 			`step "step-1" (wait)`,

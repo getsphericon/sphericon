@@ -139,15 +139,11 @@ func (m *Module) RulePredicate(ctx context.Context, s *ent.Scoped, g conditiontr
 
 // rulePredicate is RulePredicate, its refusals not yet marked ErrInvalid.
 func (m *Module) rulePredicate(ctx context.Context, s *ent.Scoped, g conditiontree.Rule, props map[string]any) (predicate.Contact, error) {
-	tree, err := decode(g.Group, rulePlace)
-	if err != nil {
-		return nil, err
-	}
 	trigger, err := propertiesDocument(props)
 	if err != nil {
 		return nil, fmt.Errorf("encode the triggering Event's properties: %w", err)
 	}
-	return (&compiler{s: s, now: m.now(), trigger: trigger}).group(ctx, tree)
+	return ruleGroup(ctx, &compiler{s: s, now: m.now(), trigger: trigger}, g)
 }
 
 // LeftOut narrows a Contact query to the Contacts a Segment's Condition leaves out because an

@@ -34,11 +34,34 @@ const (
 	Disable   HealthTrigger = "disable"
 )
 
-// HealthChange describes one operation. Fail carries its delivery error; At dates its run.
+// HealthChange describes one operation. Fail carries its delivery error; At dates its run. Reason is
+// what the change records when it moves the endpoint to Disabled, decided once and read by the
+// machine and its write alike: the owner's on Disable, the one a retiring failure gives (Judge), and
+// empty for a change that does not disable the endpoint.
 type HealthChange struct {
 	Trigger HealthTrigger
 	Failure *webhook.DeliveryError
 	At      time.Time
+	Reason  webhookendpoint.DisabledReason
+}
+
+// Judge is c against before, the endpoint as read in the transaction that applies c: a Fail carries
+// the reason it retires the endpoint for, if it does (disableReason). Every read of the endpoint is
+// judged again, since the run it extends may have moved.
+func (c HealthChange) Judge(before *ent.WebhookEndpoint) HealthChange {
+	if c.Trigger == Fail {
+		c.Reason = disableReason(before, c.Failure, c.At)
+	}
+	return c
+}
+
+// HealthWrites are the compare-and-swap writes of the endpoint's health (ADR 0109), one for each
+// trigger that moves it: the machine hands the fired trigger's write the state the move leaves and
+// the one it enters, the same for an internal transition. Their Read is not called, since the machine
+// reads the state of before. A caller sets the writes of the triggers it fires; RateLimit moves
+// nothing and has none.
+type HealthWrites struct {
+	Succeed, Fail, Enable, Disable lifecycle.Storage[HealthState]
 }
 
 func healthState(e *ent.WebhookEndpoint) HealthState {
@@ -51,15 +74,15 @@ func healthState(e *ent.WebhookEndpoint) HealthState {
 	return Healthy
 }
 
-// HealthMachine configures one change against an endpoint freshly loaded with its health
-// (withHealth). Fire change.Trigger once, within the transaction that owns storage. storage.Write is
-// the compare-and-swap of the endpoint's health (ADR 0109); its Read is not called, since the
-// machine reads the state of before. Internal transitions explicitly invoke Write: stateless does not invoke its external
-// storage mutator for them.
-func HealthMachine(before *ent.WebhookEndpoint, change HealthChange, storage lifecycle.Storage[HealthState]) *stateless.StateMachine {
+// HealthMachine configures one change, judged (Judge) against an endpoint freshly loaded with its
+// health (withHealth). Fire change.Trigger once, within the transaction that owns writes. Internal
+// transitions explicitly invoke the write: stateless does not invoke its external storage mutator for
+// them.
+func HealthMachine(before *ent.WebhookEndpoint, change HealthChange, writes HealthWrites) *stateless.StateMachine {
 	current := healthState(before)
+	var write lifecycle.Storage[HealthState] // the fired trigger's, chosen with its moves below
 	persist := func(ctx context.Context, to HealthState) (bool, error) {
-		swapped, err := storage.Write(ctx, current, to)
+		swapped, err := write.Write(ctx, current, to)
 		if err == nil && swapped {
 			current = to
 		}
@@ -87,11 +110,13 @@ func HealthMachine(before *ent.WebhookEndpoint, change HealthChange, storage lif
 	healthy, failing, disabled := m.Configure(Healthy), m.Configure(Failing), m.Configure(Disabled)
 	switch change.Trigger {
 	case Succeed:
+		write = writes.Succeed
 		healthy.InternalTransition(Succeed, internal)
 		failing.Permit(Succeed, Healthy)
 		disabled.Ignore(Succeed)
 	case Fail:
-		_, retires := disableReason(before, change.Failure, change.At)
+		write = writes.Fail
+		retires := change.Reason != ""
 		valid := when(change.Failure != nil)
 		healthy.Permit(Fail, Disabled, valid, when(retires))
 		healthy.Permit(Fail, Failing, valid, when(!retires))
@@ -103,10 +128,12 @@ func HealthMachine(before *ent.WebhookEndpoint, change HealthChange, storage lif
 		failing.Ignore(RateLimit)
 		disabled.Ignore(RateLimit)
 	case Enable:
+		write = writes.Enable
 		healthy.InternalTransition(Enable, internal)
 		failing.Permit(Enable, Healthy)
 		disabled.Permit(Enable, Healthy)
 	case Disable:
+		write = writes.Disable
 		healthy.Permit(Disable, Disabled)
 		failing.Permit(Disable, Disabled)
 		// A repeated owner disable may edit the URL/filter, but preserves its moment and cause.
@@ -117,12 +144,13 @@ func HealthMachine(before *ent.WebhookEndpoint, change HealthChange, storage lif
 
 // disableReason decides from the current run plus this next failure, never from the snapshot
 // that preceded the HTTP request. A 410 retires immediately; otherwise both bounds must hold.
-func disableReason(e *ent.WebhookEndpoint, failure *webhook.DeliveryError, now time.Time) (webhookendpoint.DisabledReason, bool) {
+// It is empty when the failure does not retire the endpoint.
+func disableReason(e *ent.WebhookEndpoint, failure *webhook.DeliveryError, now time.Time) webhookendpoint.DisabledReason {
 	if failure == nil {
-		return "", false
+		return ""
 	}
 	if failure.Kind == webhook.KindHTTPStatus && failure.Status == http.StatusGone {
-		return webhookendpoint.DisabledReasonGone, true
+		return webhookendpoint.DisabledReasonGone
 	}
 	h := HealthOf(e)
 	failures := 1
@@ -130,7 +158,7 @@ func disableReason(e *ent.WebhookEndpoint, failure *webhook.DeliveryError, now t
 		failures += *h.ConsecutiveFailures
 	}
 	if failures >= DisableFailures && h.FailingSince != nil && now.Sub(*h.FailingSince) >= DisableWindow {
-		return webhookendpoint.DisabledReasonPersistentFailure, true
+		return webhookendpoint.DisabledReasonPersistentFailure
 	}
-	return "", false
+	return ""
 }

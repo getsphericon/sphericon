@@ -9,13 +9,12 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
-	"github.com/getsphericon/sphericon/internal/kernel/smsrender"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -37,9 +36,6 @@ type ContentPatch interface {
 	// update checks the edit of the draft cur and sets it on u.
 	update(ctx context.Context, m *Module, s *ent.Scoped, cur *ent.Broadcast, u *ent.BroadcastScopedUpdateOne) error
 }
-
-// channelOf is the Broadcast column value of a Channel.
-func channelOf(c channels.Channel) channels.Channel { return c }
 
 // EmailContentInput is the email content of a new Broadcast. A nil field takes its default: an
 // empty subject and body, and the Integration's From.
@@ -136,7 +132,10 @@ func (TelegramContentInput) Channel() channels.Channel { return channels.Telegra
 // too many buttons or a button without a label or an http(s) URL are refused; the text's length is
 // checked at Schedule, not here, so a draft can be written past the limit and cut down.
 func (c TelegramContentInput) create(_ context.Context, _ *Module, _ *ent.Scoped, q *ent.BroadcastScopedCreate) error {
-	if err := checkTelegram(c.Text, c.ImageURL, c.Buttons, c.UnsubscribeButton); err != nil {
+	content := outboundmessages.TelegramContent{
+		Text: lo.FromPtr(c.Text), ImageURL: lo.FromPtr(c.ImageURL), Buttons: lo.FromPtr(c.Buttons), UnsubscribeButton: lo.FromPtr(c.UnsubscribeButton),
+	}
+	if err := checkContent(content, 0); err != nil {
 		return err
 	}
 	q.SetText(lo.FromPtr(c.Text))
@@ -166,7 +165,14 @@ type TelegramContentPatch struct {
 func (TelegramContentPatch) Channel() channels.Channel { return channels.Telegram }
 
 func (c TelegramContentPatch) update(_ context.Context, _ *Module, _ *ent.Scoped, _ *ent.Broadcast, u *ent.BroadcastScopedUpdateOne) error {
-	if err := checkTelegram(c.Text.Ptr(), c.ImageURL.Ptr(), c.Buttons.Ptr(), c.UnsubscribeButton.Ptr()); err != nil {
+	// The parts the edit leaves out are empty here, and an empty part is none: only what it writes
+	// is checked.
+	text, _ := c.Text.Get()
+	image, _ := c.ImageURL.Get()
+	buttons, _ := c.Buttons.Get()
+	unsubscribe, _ := c.UnsubscribeButton.Get()
+	content := outboundmessages.TelegramContent{Text: text, ImageURL: image, Buttons: buttons, UnsubscribeButton: unsubscribe}
+	if err := checkContent(content, 0); err != nil {
 		return err
 	}
 	c.Text.ApplySet(u.SetText)
@@ -233,10 +239,8 @@ func (c SMSContentPatch) update(ctx context.Context, m *Module, s *ent.Scoped, c
 	return nil
 }
 
-// checkSMS refuses a text whose Liquid does not render, as email's content is refused, and one
-// longer than the provider sends, as an SMS step's save does: its links
-// counted as the Workspace's short links when tracked, as written when not. Twilio is the one SMS
-// provider, so its limit is the one a text is held to.
+// checkSMS refuses the text as an SMS step's save does (Content.Check): its links counted as the
+// Workspace's short links when tracked, as written when not.
 func (m *Module) checkSMS(ctx context.Context, s *ent.Scoped, text string, tracked bool) error {
 	linkLength := 0
 	if tracked {
@@ -245,7 +249,7 @@ func (m *Module) checkSMS(ctx context.Context, s *ent.Scoped, text string, track
 			return err
 		}
 	}
-	return invalidContent(fieldname.Text, errors.Join(smsrender.Check(text), smsrender.CheckLength(text, twilio.MaxLength, linkLength)))
+	return checkContent(outboundmessages.SMSContent{Text: text, NoLinkTracking: !tracked}, linkLength)
 }
 
 // blankToClear turns a write of a blank text into a clear: an optional text column holds no blank.
@@ -256,31 +260,17 @@ func blankToClear(f patch.Field[string]) patch.Field[string] {
 	return f
 }
 
-// checkTelegram refuses the parts of a Telegram message that are given and that sphericon or
-// Telegram would refuse, every refused part against its field in one form (validation.Fields): a
-// text whose Liquid does not render, an image that is no https URL, too many or malformed buttons,
-// a label too long. A bound of the contract is the kernel's refusal as it is; any other reason is
-// content that cannot render (invalidContent).
-func checkTelegram(text, image *string, buttons *[]telegramrender.Button, unsubscribe *string) error {
-	var refusals []error
-	if text != nil {
-		refusals = append(refusals, invalidContent(fieldname.Text, telegramrender.Check(*text)))
-	}
-	if image != nil {
-		refusals = append(refusals, invalidContent(fieldname.ImageURL, telegramrender.CheckImage(*image)))
-	}
-	if buttons != nil {
-		refusals = append(refusals, invalidContent(fieldname.Buttons, telegramrender.CheckButtons(*buttons)))
-	}
-	if unsubscribe != nil {
-		refusals = append(refusals, invalidContent(fieldname.UnsubscribeButton, telegramrender.CheckUnsubscribeButton(*unsubscribe)))
-	}
-	return telegramLabels.Fields(refusals...)
+// checkContent refuses the parts of the content its own check refuses (Content.Check), every
+// refused part against its field in one form (validation.Fields). A bound of the contract is the
+// kernel's refusal as it is; any other reason is content that cannot render (invalidContent).
+func checkContent(content outboundmessages.Content, linkLength int) error {
+	parts := outboundmessages.Parts(content.Check(linkLength))
+	refusals := lo.Map(parts, func(p *outboundmessages.PartError, _ int) error { return invalidContent(p.Field, p.Err) })
+	return contentLabels.Fields(refusals...)
 }
 
-// telegramLabels word the fields of a Telegram message's content, a refusal of several of which
-// names them.
-var telegramLabels = validation.Labels{
+// contentLabels word the fields of a message's content, a refusal of several of which names them.
+var contentLabels = validation.Labels{
 	validation.Nested(fieldname.Content, fieldname.Text):              i18n.FieldsMessageText,
 	validation.Nested(fieldname.Content, fieldname.ImageURL):          i18n.FieldsImage,
 	validation.Nested(fieldname.Content, fieldname.Buttons):           i18n.FieldsButtons,

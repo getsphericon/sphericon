@@ -8,7 +8,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"log/slog"
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
@@ -347,7 +346,6 @@ func optEditorDocument(doc json.RawMessage) externalapi.OptEditorDocument {
 // goverter:extend segmentCondition
 // goverter:extend ruleCondition
 // goverter:extend ruleActions
-// goverter:extend ruleResults
 // goverter:extend editorDocument
 // goverter:extend openCount
 // goverter:extend nilOpenCount
@@ -506,6 +504,8 @@ type Converter interface {
 	// goverter:map Currency ReportingCurrency
 	MessageRevenueToResource(source orders.Revenue) externalapi.MessageRevenue
 	AutomationReportToResource(source automations.Report) externalapi.AutomationReport
+	// goverter:autoMap StepFigures
+	AutomationVersionStepFiguresToResource(source automations.VersionStepFigures) externalapi.AutomationVersionStepFigures
 	// goverter:autoMap ResultCounts
 	// goverter:map AverageDuration AverageDurationSeconds
 	AutomationPeriodResultsToResource(source automations.PeriodResults) externalapi.AutomationPeriodResults
@@ -968,7 +968,9 @@ type Converter interface {
 	// goverter:enum:transform value
 	ProviderLimitWarningToResource(source providerlimit.Warning) externalapi.ProviderLimitWarning
 	// goverter:enum:transform value
-	RuleActionStatusToResource(source rules.Outcome) externalapi.RuleActionStatus
+	RuleActionStatusToResource(source ruleaction.Outcome) externalapi.RuleActionStatus
+	// goverter:map Detail | optNonEmpty
+	RuleActionResultToResource(source ruleaction.Result) externalapi.RuleActionResult
 	// goverter:enum:transform value
 	RuleActionTypeToResource(source ruleaction.Type) externalapi.RuleActionType
 	// goverter:enum:transform value
@@ -1521,23 +1523,6 @@ func ruleActions(c Converter, actions []ruleaction.Action) []externalapi.RuleAct
 			})
 		}
 		return out
-	})
-}
-
-// ruleResults decodes a Firing's stored results into the typed DTO; stored text the module
-// cannot decode yields none and is logged, as ruleActions does.
-func ruleResults(c Converter, stored string) []externalapi.RuleActionResult {
-	results, err := rules.DecodeResults(stored)
-	if err != nil {
-		slog.Error("rule: stored results cannot be decoded", "error", err)
-		return nil
-	}
-	return lo.Map(results, func(r rules.Result, _ int) externalapi.RuleActionResult {
-		return externalapi.RuleActionResult{
-			Type:   c.RuleActionTypeToResource(r.Type),
-			Status: c.RuleActionStatusToResource(r.Status),
-			Detail: optNonEmpty(r.Detail),
-		}
 	})
 }
 

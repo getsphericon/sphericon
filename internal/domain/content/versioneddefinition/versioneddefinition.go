@@ -26,6 +26,8 @@ import (
 	"errors"
 	"time"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
@@ -137,6 +139,13 @@ type Owner[O, V any] interface {
 func LiveAndDraft[O, V any](o Owner[O, V]) (live, draft *V) {
 	st := o.VersionState()
 	return st.Live, st.Draft
+}
+
+// Versions are the object's live version and its draft, those it has, in that order: what a
+// reader of what the object names reads (a draft names what it will do once published).
+func Versions[O, V any](o Owner[O, V]) []*V {
+	live, draft := LiveAndDraft(o)
+	return lo.Compact([]*V{live, draft})
 }
 
 // Base is the version an edit starts from: the draft, else the live version.

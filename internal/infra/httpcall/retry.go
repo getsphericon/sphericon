@@ -82,3 +82,21 @@ func (p Policy) Decide(sendErr error, attempt jobrun.Attempt, now time.Time) Dec
 	}
 	return Decision{Outcome: Retry}
 }
+
+// JobOutcome is what the job of the failed call returns for the decision, sendErr being the
+// attempt's error: a Wait waits without spending an attempt, a Retry and the last attempt fail
+// as an ordinary attempt (the queue ends the last one as exhausted), and any other give-up cancels
+// the job. The owner records its own side effects of a give-up first.
+func (d Decision) JobOutcome(sendErr error) jobrun.Outcome {
+	switch d.Outcome {
+	case Wait:
+		return jobrun.Outcome{Wait: d.Wait}
+	case Retry:
+		return jobrun.Outcome{Err: sendErr}
+	case GiveUp:
+	}
+	if d.Reason == AttemptsExhausted {
+		return jobrun.Outcome{Err: sendErr}
+	}
+	return jobrun.Outcome{Cancel: sendErr}
+}

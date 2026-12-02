@@ -28,6 +28,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/domain/content/versioneddefinition"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/approval"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/messagesenders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -37,7 +38,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
@@ -53,9 +53,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/optional"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
-	"github.com/getsphericon/sphericon/internal/kernel/smsrender"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
-	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -217,35 +215,15 @@ func validate(steps automationstep.Path, linkLength int) error {
 // validateStep checks the Step st on its own, by its kind; linkLength is as validate's.
 func validateStep(st *automationstep.Step, linkLength int) error {
 	switch s := st.Payload.(type) {
-	case automationstep.Email:
-		if err := emailrender.Check(s.Subject, s.Body); err != nil {
-			return refuse(st, validation.Message(err))
+	case automationstep.Email, automationstep.Telegram, automationstep.SMS:
+		// A send step's message is held to its content's own rules (ADR 0078), as a Broadcast's
+		// is; that it has something to send is Publish's to check (CheckWritten).
+		content, err := SendStep{Step: *st}.Content()
+		if err != nil {
+			return err
 		}
-	case automationstep.Telegram:
-		if strings.TrimSpace(s.Text) == "" {
-			return refuse(st, "a Telegram step needs a text")
-		}
-		for _, err := range []error{
-			telegramrender.Check(s.Text),
-			telegramrender.CheckUnsubscribeButton(s.UnsubscribeButton),
-			telegramrender.CheckImage(s.ImageURL),
-			telegramrender.CheckButtons(s.Buttons),
-		} {
-			if err != nil {
-				return refusePart(st, "", err)
-			}
-		}
-	case automationstep.SMS:
-		if strings.TrimSpace(s.Text) == "" {
-			return refuse(st, "an SMS step needs a text")
-		}
-		if err := smsrender.Check(s.Text); err != nil {
-			return refuse(st, err.Error())
-		}
-		// Twilio is the one SMS provider, so its length limit is the one a text is held to. Its
-		// links count as the short links they go out as, unless the step keeps them.
-		if err := smsrender.CheckLength(s.Text, twilio.MaxLength, lo.Ternary(s.TracksLinks(), linkLength, 0)); err != nil {
-			return refuse(st, err.Error())
+		if parts := outboundmessages.Parts(content.Check(linkLength)); len(parts) > 0 {
+			return refusePart(st, "", parts[0].Err)
 		}
 	case automationstep.HTTP:
 		if err := validateStepName(st, s.Name); err != nil {
@@ -518,7 +496,9 @@ type Module struct {
 	senders *messagesenders.Module
 	// hosts confirms the hosts a Publish approves, and marks those of a review new (ADR 0132).
 	hosts *knownhosts.Module
-	life  *versioneddefinition.Lifecycle[ent.Automation, ent.AutomationVersion, edit, definition]
+	// approval is how a Publish approves what it makes live (ADR 0132).
+	approval *approval.Approval[ent.Automation, ent.AutomationVersion]
+	life     *versioneddefinition.Lifecycle[ent.Automation, ent.AutomationVersion, edit, definition]
 	// now is the Instance clock a report's period ends by, an activation is dated by and an
 	// Enrollment's exit is.
 	now func() time.Time
@@ -538,6 +518,7 @@ func New(cipher *secrets.Cipher, bus *events.Bus, renderer *emaildoc.Renderer, o
 	m := &Module{cipher: cipher, bus: bus, renderer: renderer, out: out, clicks: clicks, rules: enrollers, people: people, now: now, eventsRetention: eventsRetention,
 		revenues: orders.NewRevenues(), tags: tags.New(), conditions: condition.New(now), senders: messagesenders.New(),
 		hosts: knownhosts.New()}
+	m.approval = approvalOf(m)
 	m.life = versioneddefinition.NewActivating(bus, versioned{m: m}, versioneddefinition.Errors{
 		NotFound:         ErrNotFound,
 		Archived:         ErrArchived,
@@ -650,24 +631,37 @@ func (m *Module) checkBranches(ctx context.Context, s *ent.Scoped, steps automat
 			continue
 		}
 		for i, p := range b.Paths {
-			if size := p.Condition.Size(); size > rules.MaxConditionNodes {
-				return refuse(st, fmt.Sprintf("path %d: a condition has at most %d groups and tests, this one has %d", i+1, rules.MaxConditionNodes, size))
-			}
-			err := m.conditions.CheckBranch(ctx, s, p.Condition)
-			if errors.Is(err, condition.ErrInvalid) {
-				return refuse(st, fmt.Sprintf("path %d: %s", i+1, err.Error()))
-			}
-			if err != nil {
+			at := fmt.Sprintf("path %d: ", i+1)
+			check := func() error { return m.conditions.CheckBranch(ctx, s, p.Condition) }
+			if err := m.checkCondition(ctx, s, st, p.Condition.Group, check, at, at); err != nil {
 				return err
-			}
-			unknown, err := m.senders.Unknown(ctx, s, condition.NamedSenders(p.Condition.Group))
-			if err != nil {
-				return err
-			}
-			if unknown != nil {
-				return ErrUnknownSender.With(fmt.Sprintf("step %s (%s): path %d: %s", st.ID, st.Kind(), i+1, unknown.Missing()))
 			}
 		}
+	}
+	return nil
+}
+
+// checkCondition checks the Condition g of the Step st with check, the condition module's check
+// of its place, bounded as a Rule's (rules.MaxConditionNodes). A refusal of its size starts with
+// sizeAt, any other with at; one of a Broadcast or Automation the Workspace does not have
+// (messagesenders) is ErrUnknownSender (ADR 0153).
+func (m *Module) checkCondition(ctx context.Context, s *ent.Scoped, st *automationstep.Step, g conditiontree.Group, check func() error, sizeAt, at string) error {
+	if size := g.Size(); size > rules.MaxConditionNodes {
+		return refuse(st, fmt.Sprintf("%sa condition has at most %d groups and tests, this one has %d", sizeAt, rules.MaxConditionNodes, size))
+	}
+	err := check()
+	if errors.Is(err, condition.ErrInvalid) {
+		return refuse(st, at+err.Error())
+	}
+	if err != nil {
+		return err
+	}
+	unknown, err := m.senders.Unknown(ctx, s, condition.NamedSenders(g))
+	if err != nil {
+		return err
+	}
+	if unknown != nil {
+		return ErrUnknownSender.With(fmt.Sprintf("step %s (%s): %s%s", st.ID, st.Kind(), at, unknown.Missing()))
 	}
 	return nil
 }
@@ -699,6 +693,10 @@ var smsTriggers = []string{
 	systemevent.SmsUnsubscribed, systemevent.SmsEngagementTrackingGranted, systemevent.SmsEngagementTrackingDenied,
 }
 
+// customerActions is the customer actions a Channel's Events may start or end an Automation on, by
+// the prefix of the Channel's Events.
+var customerActions = map[string][]string{"email.": engagementTriggers, "telegram.": telegramTriggers, "sms.": smsTriggers}
+
 // matcherProblem says why an Event matcher (ADR 0133) can neither start nor end an Automation: its
 // action is empty or an infrastructure Event (eventProblem), or its filter does not read as an Event
 // filter (condition.CompileEventFilter): an entry the contract's type admits but the filter cannot
@@ -727,14 +725,10 @@ func eventProblem(action string) string {
 	if t == "" {
 		return "the event is empty"
 	}
-	if strings.HasPrefix(t, "email.") && !slices.Contains(engagementTriggers, t) {
-		return fmt.Sprintf("%q is not a customer action; use %s", action, strings.Join(engagementTriggers, ", "))
-	}
-	if strings.HasPrefix(t, "telegram.") && !slices.Contains(telegramTriggers, t) {
-		return fmt.Sprintf("%q is not a customer action; use %s", action, strings.Join(telegramTriggers, ", "))
-	}
-	if strings.HasPrefix(t, "sms.") && !slices.Contains(smsTriggers, t) {
-		return fmt.Sprintf("%q is not a customer action; use %s", action, strings.Join(smsTriggers, ", "))
+	for prefix, allowed := range customerActions {
+		if strings.HasPrefix(t, prefix) && !slices.Contains(allowed, t) {
+			return fmt.Sprintf("%q is not a customer action; use %s", action, strings.Join(allowed, ", "))
+		}
 	}
 	return ""
 }
@@ -995,19 +989,15 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Automat
 // ByIDs returns the Workspace's Automations of the ids, archived or not, keyed by id, each with its
 // id and name only: an id the Workspace has no Automation of is not a key.
 func (m *Module) ByIDs(ctx context.Context, s *ent.Scoped, ids []int64) (map[int64]*ent.Automation, error) {
-	byID := map[int64]*ent.Automation{}
 	if len(ids) == 0 {
-		return byID, nil
+		return map[int64]*ent.Automation{}, nil
 	}
 	found, err := s.Automation().QueryWithArchived().Where(automation.IDIn(ids...)).
 		Select(automation.FieldID, automation.FieldName).All(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("look up automations: %w", err)
 	}
-	for _, a := range found {
-		byID[a.ID] = a
-	}
-	return byID, nil
+	return lo.KeyBy(found, func(a *ent.Automation) int64 { return a.ID }), nil
 }
 
 // Create stores a new inactive Automation whose first version is its draft: nothing is live until
@@ -1358,8 +1348,9 @@ func rewriteDraft(ctx context.Context, l *ent.WorkspaceLocked, draftID int64, de
 // 0081), so the version is refused with outboundmessages.ErrRouteHeld while the Send route of any of them,
 // on the step's Channel through the Integration it names (or that Channel's default), cannot send:
 // an edit may name such an Integration, only Publish is refused, and a route that stops sending
-// after it holds the sends at that step instead. A Telegram step whose text, as written, is over
-// Telegram's limit is refused too, and so is an email step while the Workspace has no postal
+// after it holds the sends at that step instead. A send step whose message, as written, has nothing
+// to send or is over its Channel's limit is refused too (CheckWritten), and so is an email step
+// while the Workspace has no postal
 // address for its footer (outboundmessages.ErrPostalAddressRequired, ADR 0156). A Branch needs an
 // unknown path exactly when its Conditions can be unknown (checkUnknownPaths).
 func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, version *ent.AutomationVersion) error {
@@ -1379,18 +1370,13 @@ func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, vers
 		return err
 	}
 	sends := SendSteps(version)
-	if slices.ContainsFunc(sends, func(st SendStep) bool { return st.Channel() == channels.Email }) {
-		if err := v.m.out.RequirePostalAddress(ctx, ts, channels.Email); err != nil {
-			return err
-		}
-	}
 	for i := range sends {
 		st := &sends[i]
-		tg, ok := st.Step.Payload.(automationstep.Telegram)
-		if !ok {
-			continue
+		content, err := st.Content()
+		if err != nil {
+			return err
 		}
-		if err := telegramrender.CheckWritten(tg.Text, tg.ImageURL != ""); err != nil {
+		if err := content.CheckWritten(); err != nil {
 			return refuse(&st.Step, err.Error())
 		}
 	}
@@ -1409,11 +1395,7 @@ func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, vers
 		if err := checkIntegration(ctx, ts, st.Step.Integration()); err != nil {
 			return err
 		}
-		route, err := v.m.out.Route(ctx, ts, st.Channel(), st.Step.Integration())
-		if err != nil {
-			return err
-		}
-		if err := route.Armable(); err != nil {
+		if err := v.m.out.Armable(ctx, ts, st.Channel(), st.Step.Integration()); err != nil {
 			return err
 		}
 	}

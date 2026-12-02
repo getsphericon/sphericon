@@ -76,18 +76,20 @@ func Segments(rows []*ent.Segment) []User {
 	})
 }
 
+// AutomationUser is the User an Automation is.
+func AutomationUser(a *ent.Automation) User { return User{Kind: Automation, ID: a.ID, Name: a.Name} }
+
 // Automations maps Automations to their Users, in the order given.
 func Automations(rows []*ent.Automation) []User {
-	return lo.Map(rows, func(a *ent.Automation, _ int) User {
-		return User{Kind: Automation, ID: a.ID, Name: a.Name}
-	})
+	return lo.Map(rows, func(a *ent.Automation, _ int) User { return AutomationUser(a) })
 }
+
+// BroadcastUser is the User a Broadcast is.
+func BroadcastUser(b *ent.Broadcast) User { return User{Kind: Broadcast, ID: b.ID, Name: b.Name} }
 
 // Broadcasts maps Broadcasts to their Users, in the order given.
 func Broadcasts(rows []*ent.Broadcast) []User {
-	return lo.Map(rows, func(b *ent.Broadcast, _ int) User {
-		return User{Kind: Broadcast, ID: b.ID, Name: b.Name}
-	})
+	return lo.Map(rows, func(b *ent.Broadcast, _ int) User { return BroadcastUser(b) })
 }
 
 // Rules maps Rules to their Users, in the order given.
