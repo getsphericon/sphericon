@@ -83,9 +83,9 @@ func (m *Module) claim(ctx context.Context, s *ent.Scoped, req Request, dest str
 // written; all of them for one that does not count, or for a claim that holds no place at all
 // (written before the count was).
 func (m *Module) placedTargets(ctx context.Context, s *ent.Scoped, req Request, msg *ent.OutboundMessage, targets []target) ([]target, error) {
-	limits, err := recipientLimitsOf(req.Kind())
-	if err != nil || !limits.counts {
-		return targets, err
+	policy := req.policy()
+	if !policy.counts {
+		return targets, nil
 	}
 	places, err := m.caps.PlacesOf(ctx, s, msg.ID)
 	if err != nil || len(places) == 0 {
@@ -133,20 +133,17 @@ type newRow struct {
 // the lock of each of them a cap holds (frequencycap.Module.Within, whose rule decides). A target
 // over its cap is dropped, as an ineligible one is; the claim goes to the rest and counts at each of
 // them. When none is left, the send is decided there (overCap), Skipped or deferred, so two sends
-// cannot both take a Destination's last place; a Deferral writes no row. A message that does not count (recipientLimitsOf) takes no lock, is not
-// capped and writes no count row. The source's stop is asked once the transaction commits
-// (decidedNew), so a stop committed meanwhile finds the row.
+// cannot both take a Destination's last place; a Deferral writes no row. A message that does not
+// count (kindPolicy.counts) takes no lock, is not capped and writes no count row. The source's stop
+// is asked once the transaction commits (decidedNew), so a stop committed meanwhile finds the row.
 func (m *Module) claimNew(ctx context.Context, s *ent.Scoped, req Request, dest string, g gateResult, targets []target) (newRow, error) {
-	limits, err := recipientLimitsOf(req.Kind())
-	if err != nil {
-		return newRow{}, err
-	}
+	policy := req.policy()
 	in := frequencycap.Claim{Channel: req.Channel()}
-	if limits.counts {
+	if policy.counts {
 		in.Destinations = destinationsOf(targets)
 	}
 	var n newRow
-	err = m.caps.Within(ctx, s, in, func(l *ent.DestinationLocked, sts frequencycap.Standings) error {
+	err := m.caps.Within(ctx, s, in, func(l *ent.DestinationLocked, sts frequencycap.Standings) error {
 		room := lo.Filter(targets, func(t target, _ int) bool { return !sts.Over(t.dest) })
 		if len(room) == 0 {
 			var werr error
@@ -154,7 +151,7 @@ func (m *Module) claimNew(ctx context.Context, s *ent.Scoped, req Request, dest 
 			return werr
 		}
 		count := frequencycap.CountInput{Channel: in.Channel}
-		if limits.counts {
+		if policy.counts {
 			count.Destinations = destinationsOf(room)
 		}
 		id, holder, werr := m.writeClaim(ctx, l, req, dest, g, count)
@@ -209,7 +206,7 @@ func overCap(req Request, sts frequencycap.Standings, targets []target, now time
 		}
 		return capOutcome{skip: skipreason.FrequencyCap}, nil
 	case outboundmessage.KindTransactional, outboundmessage.KindConfirmation:
-		// Neither counts, so neither is ever over a cap (recipientLimitsOf).
+		// Neither counts, so neither is ever over a cap (kindPolicy.counts).
 		return capOutcome{}, fmt.Errorf("outbound: a message of kind %q is never over a Frequency cap", kind)
 	}
 	return capOutcome{}, fmt.Errorf("outbound: no Frequency cap Outcome for kind %q", req.Kind())
