@@ -5,10 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { TableToolbarAction } from '../../components/TableRefresh.tsx'
 import { useTableSearch } from '../../components/useTableSearch.tsx'
-import {
-  siteCapturedMessagesDeleteAllMutation,
-  siteCapturedMessagesListOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+import { siteCapturedMessagesDeleteAllMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteCapturedMessageSummary } from '../../generated/site/types.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
@@ -16,6 +13,7 @@ import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as capturedMessageRoute } from '../../routes/workspaces/$workspaceId/captured-messages/$messageId/index.tsx'
 import { Route as capturedMessagesRoute } from '../../routes/workspaces/$workspaceId/captured-messages/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
+import { capturedMessagesListQuery } from '../../utils/listQueries.ts'
 import type { FieldColumn } from '../../utils/tableColumns.ts'
 
 export function CapturedMessagesListPage() {
@@ -46,15 +44,8 @@ export function CapturedMessagesListPage() {
   return (
     <Stack flex={1}>
       <PagedTable
-        search={listSearch}
         onPageChange={(next) => void navigate({ search: withPage(next), viewTransition: false })}
-        pageSize={20}
-        options={(shown, query) =>
-          siteCapturedMessagesListOptions({
-            path: { workspaceId },
-            query: { ...query, ...(shown.search && { search: shown.search }) },
-          })
-        }
+        options={capturedMessagesListQuery(workspaceId, listSearch)}
         loadErrorTitle={t(($) => $.capturedMessages.loadError)}
         collection={t(($) => $.capturedMessages.title)}
         pageHeader={{
@@ -82,9 +73,7 @@ export function CapturedMessagesListPage() {
             </Text>
           ),
         }}
-        empty={(shown) =>
-          shown.search ? textFilter.empty : { title: t(($) => $.capturedMessages.noRecords) }
-        }
+        empty={search ? textFilter.empty : { title: t(($) => $.capturedMessages.noRecords) }}
         onRowClick={(record) =>
           void navigate({
             to: capturedMessageRoute.to,

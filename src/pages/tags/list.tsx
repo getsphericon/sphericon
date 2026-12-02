@@ -7,16 +7,14 @@ import { PagedTable } from '../../components/PagedTable.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { useTableSearch } from '../../components/useTableSearch.tsx'
-import {
-  siteTagsDeleteMutation,
-  siteTagsListOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+import { siteTagsDeleteMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteTagResource } from '../../generated/site/types.gen.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { Route as tagsRoute } from '../../routes/workspaces/$workspaceId/tags/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
+import { tagsListQuery } from '../../utils/listQueries.ts'
 import type { FieldColumn } from '../../utils/tableColumns.ts'
 
 export function TagsListPage() {
@@ -49,21 +47,15 @@ export function TagsListPage() {
   return (
     <Stack flex={1}>
       <PagedTable
-        search={listSearch}
         onPageChange={(next) =>
           void pageNavigate({ search: withPage(next), viewTransition: false })
         }
-        options={(shown, query) =>
-          siteTagsListOptions({
-            path: { workspaceId },
-            query: { ...query, ...(shown.search && { search: shown.search }) },
-          })
-        }
+        options={tagsListQuery(workspaceId, listSearch)}
         loadErrorTitle={t(($) => $.alerts.tagLoadErrorTitle)}
         collection={t(($) => $.nav.tags)}
         pageHeader={{ ...textFilter.header }}
-        empty={(shown) =>
-          shown.search
+        empty={
+          search
             ? textFilter.empty
             : {
                 title: t(($) => $.tags.noRecords),

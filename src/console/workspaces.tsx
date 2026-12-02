@@ -6,12 +6,12 @@ import { useTranslation } from 'react-i18next'
 import { FilterSelect, FilterTextInput } from '../components/FilterInputs.tsx'
 import { PagedTable } from '../components/PagedTable.tsx'
 import { useTableSearch } from '../components/useTableSearch.tsx'
-import { staffWorkspacesListOptions } from '../generated/staffee/@tanstack/react-query.gen.ts'
 import type { StaffWorkspaceResource } from '../generated/staffee/types.gen.ts'
 import { zStaffWorkspaceReview } from '../generated/staffee/zod.gen.ts'
 import { Route as consoleWorkspaceRoute } from '../routes/console/_authed/_enterprise/workspaces.$workspaceId.tsx'
 import { Route as consoleWorkspacesRoute } from '../routes/console/_authed/_enterprise/workspaces.index.tsx'
 import { withPage } from '../searchSchemas.ts'
+import { staffWorkspacesListQuery } from '../utils/listQueries.ts'
 import type { FieldColumn } from '../utils/tableColumns.ts'
 import { formatDateTime } from './format.ts'
 
@@ -40,18 +40,8 @@ export function ConsoleWorkspacesPage() {
 
   return (
     <PagedTable
-      search={listSearch}
       onPageChange={(next) => void routeNavigate({ search: withPage(next), viewTransition: false })}
-      pageSize={25}
-      options={(shown, query) =>
-        staffWorkspacesListOptions({
-          query: {
-            ...query,
-            ...(shown.search && { search: shown.search }),
-            ...(shown.review && { review: shown.review }),
-          },
-        })
-      }
+      options={staffWorkspacesListQuery(listSearch)}
       loadErrorTitle={t(($) => $.console.workspaces.loadError)}
       collection={t(($) => $.console.workspaces.title)}
       pageHeader={{
@@ -81,7 +71,7 @@ export function ConsoleWorkspacesPage() {
           </Group>
         ),
       }}
-      empty={() => ({ title: t(($) => $.console.workspaces.empty) })}
+      empty={{ title: t(($) => $.console.workspaces.empty) }}
       onRowClick={(record) =>
         void navigate({ to: consoleWorkspaceRoute.to, params: { workspaceId: record.id } })
       }

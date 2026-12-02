@@ -1,7 +1,7 @@
 import { Group, SegmentedControl, SimpleGrid, Stack, Table, Text, Title } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { sumBy } from 'es-toolkit'
-import { useDeferredValue, useState } from 'react'
+import { startTransition, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
@@ -348,9 +348,9 @@ function Engagement({ report }: { report: AutomationReport }) {
 
 /**
  * The results of an Automation over the period picked, what its send Steps sent, named by the live
- * version's Steps (liveSteps), and the engagement of its emails. The
- * period stays as picked while its figures load or fail to; until one is picked, the request names
- * none and the contract's default is the one the answer reports.
+ * version's Steps (liveSteps), and the engagement of its emails. The report on screen stays while
+ * the one of another period loads; until one is picked, the request names none and the contract's
+ * default is the one the answer reports.
  */
 export function AutomationReport({
   workspaceId,
@@ -363,13 +363,9 @@ export function AutomationReport({
 }) {
   const { t } = useTranslation()
   const [picked, setPicked] = useState<AutomationReportPeriod>()
-  // The period control answers at once; the figures read a deferred copy of the period, so while
-  // another period loads (it suspends in the deferred render) the figures on screen stay, all of
-  // one period.
-  const shownPeriod = useDeferredValue(picked)
   const reportOptions = siteAutomationReportsGetOptions({
     path: { workspaceId, automationId },
-    ...(shownPeriod === undefined ? {} : { query: { period: shownPeriod } }),
+    ...(picked === undefined ? {} : { query: { period: picked } }),
   })
 
   return (
@@ -383,13 +379,14 @@ export function AutomationReport({
         liveSteps={liveSteps}
         options={reportOptions}
         picked={picked}
-        onPick={setPicked}
+        // A transition, so the report of the period on screen stays while the next one loads.
+        onPick={(period) => startTransition(() => setPicked(period))}
       />
     </QueryBoundary>
   )
 }
 
-// The report of the period shown, under the control of the period picked.
+// The report of the period picked, under its period control.
 function ReportFigures({
   workspaceId,
   automationId,

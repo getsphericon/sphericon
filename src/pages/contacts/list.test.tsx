@@ -220,7 +220,7 @@ test('the page in the URL is the page of the contacts requested', async () => {
 })
 
 test('choosing a page of the contacts puts it in the URL', async () => {
-  worker.use(handleSiteContactsList({ body: page([ALICE], 25) }))
+  worker.use(handleSiteContactsList({ body: page([ALICE], 50) }))
 
   const { screen, router } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
   await expect.element(screen.getByText('alice@example.com')).toBeInTheDocument()

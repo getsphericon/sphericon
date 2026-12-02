@@ -7,13 +7,13 @@ import { FilterSelect } from '../../components/FilterInputs.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { ActiveTableFilters } from '../../components/TableFilters.tsx'
 import { useTableSearch } from '../../components/useTableSearch.tsx'
-import { siteTransactionalEmailsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteTransactionalEmailStatus } from '../../generated/site/types.gen.ts'
 import { zSiteTransactionalEmailStatus } from '../../generated/site/zod.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as contactRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { Route as transactionalEmailsRoute } from '../../routes/workspaces/$workspaceId/transactional-emails/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
+import { transactionalEmailsListQuery } from '../../utils/listQueries.ts'
 
 const STATUS_COLORS: Record<SiteTransactionalEmailStatus, string> = {
   pending: 'yellow',
@@ -57,21 +57,10 @@ export function TransactionalEmailsListPage() {
   return (
     <Stack flex={1}>
       <PagedTable
-        search={search}
         onPageChange={(next) =>
           void pageNavigate({ search: withPage(next), viewTransition: false })
         }
-        pageSize={20}
-        options={(shown, query) =>
-          siteTransactionalEmailsListOptions({
-            path: { workspaceId },
-            query: {
-              ...query,
-              ...(shown.destination && { destination: shown.destination }),
-              ...(shown.status && { status: shown.status }),
-            },
-          })
-        }
+        options={transactionalEmailsListQuery(workspaceId, search)}
         onRowClick={(record) => {
           if (record.contactId) {
             void pageNavigate({
@@ -99,8 +88,8 @@ export function TransactionalEmailsListPage() {
             />
           ),
         }}
-        empty={(shown) =>
-          shown.destination || shown.status
+        empty={
+          destination || status
             ? {
                 title: t(($) => $.transactionalEmails.noMatches),
                 action: (

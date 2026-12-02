@@ -30,16 +30,15 @@
   (`src/components/QueryBoundary.tsx`), which shows the skeleton, the error and a retry. A plain
   `useQuery` is for a query behind `enabled` and a permission probe. A detail route loads its
   record with `preload` (`src/utils/preload.ts`).
-- A view, page, filter or period that changes a query defers its input, not the data: the control
-  reads the input, the suspense query reads `useDeferredValue` of it, so what is on screen stays,
-  all of one snapshot, until the next loads (`PagedTable`, `AutomationReport`). `keepPreviousData`
-  keeps the old data under the new props, which then describe another list: the archived view's
-  empty rows under the live list's empty state and its add button. Defer a primitive or the
-  router's search, never an object built in render.
+- A paged list loads in its route's `loader`: `loaderDeps` is the route's search and the loader
+  `preload`s the list query of it (`src/utils/listQueries.ts`), which the page hands `PagedTable`.
+  A new page, view or filter is a navigation, and the router keeps the page on screen, rows or empty
+  state, until the next list is in. A query that local state changes (a report's period) changes in
+  `startTransition`. No `keepPreviousData` and no deferred copies: the old data under the new props
+  describes another list (the archived view's empty rows under the live list's add button).
 - A paged list's page is its route's `page` search param: the route validates `pagedSearch`, or
   `archivableSearch` for a list with an archived view (`src/searchSchemas.ts`). The page hands
-  `PagedTable` the route's search, a `withPage` navigation, and the query options and empty state as
-  functions of the search, which `PagedTable` calls with its deferred copy. A form a person can leave half-typed
+  `PagedTable` its list query and a `withPage` navigation. A form a person can leave half-typed
   renders `LeaveDialog`.
 - **A search param's default is the absent param**, so a page opened plainly keeps a bare URL and a
   param in it is always a pick. The schema is `.optional().catch(undefined)`, an enum with its

@@ -27,7 +27,6 @@ import { ActiveTableFilters } from '../../components/TableFilters.tsx'
 import { TableToolbarAction } from '../../components/TableRefresh.tsx'
 import { useTableSearch } from '../../components/useTableSearch.tsx'
 import {
-  siteContactsListOptions,
   siteContactsListQueryKey,
   siteTagsListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
@@ -39,6 +38,7 @@ import { withPage } from '../../searchSchemas.ts'
 import { maxPageSize } from '../../utils/bounds.ts'
 import { contactFullName, contactIdentifier, contactName } from '../../utils/contactName.ts'
 import { countryOptions } from '../../utils/countries.ts'
+import { contactsListQuery } from '../../utils/listQueries.ts'
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { ContactActionItems } from './ContactActionItems.tsx'
@@ -167,21 +167,10 @@ export function ContactsListPage() {
         onClose={closeExport}
       />
       <PagedTable
-        search={search}
         onPageChange={(next) =>
           void pageNavigate({ search: withPage(next), viewTransition: false })
         }
-        options={(shown, query) =>
-          siteContactsListOptions({
-            path: { workspaceId },
-            query: {
-              ...query,
-              ...(shown.email ? { email: shown.email } : {}),
-              ...(shown.tag ? { tag: shown.tag } : {}),
-              ...(shown.country ? { country: shown.country } : {}),
-            },
-          })
-        }
+        options={contactsListQuery(workspaceId, search)}
         loadErrorTitle={t(($) => $.alerts.loadErrorTitle)}
         collection={t(($) => $.nav.contacts)}
         pageHeader={{
@@ -247,8 +236,8 @@ export function ContactsListPage() {
         }}
         // A search or filter that matches nothing is not an empty Workspace: it offers to clear the
         // filter, not to create the first contact.
-        empty={(shown) =>
-          shown.email || shown.tag || shown.country
+        empty={
+          email || tag || country
             ? {
                 title: t(($) => $.contacts.noMatches),
                 action: (

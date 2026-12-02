@@ -7,16 +7,14 @@ import { AddButtonLink } from '../../components/PageHeader.tsx'
 import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { useTableSearch } from '../../components/useTableSearch.tsx'
-import {
-  siteTemplatesDeleteMutation,
-  siteTemplatesListOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+import { siteTemplatesDeleteMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteEmailTemplateResource } from '../../generated/site/types.gen.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { Route as templatesEditRoute } from '../../routes/workspaces/$workspaceId/templates/$templateId/edit.tsx'
 import { Route as templatesRoute } from '../../routes/workspaces/$workspaceId/templates/index.tsx'
 import { Route as templatesCreateRoute } from '../../routes/workspaces/$workspaceId/templates/new.tsx'
 import { withPage } from '../../searchSchemas.ts'
+import { templatesListQuery } from '../../utils/listQueries.ts'
 import type { FieldColumn } from '../../utils/tableColumns.ts'
 
 export function TemplatesListPage() {
@@ -47,16 +45,10 @@ export function TemplatesListPage() {
   return (
     <Stack flex={1}>
       <PagedTable
-        search={listSearch}
         onPageChange={(next) =>
           void pageNavigate({ search: withPage(next), viewTransition: false })
         }
-        options={(shown, query) =>
-          siteTemplatesListOptions({
-            path: { workspaceId },
-            query: { ...query, ...(shown.search && { search: shown.search }) },
-          })
-        }
+        options={templatesListQuery(workspaceId, listSearch)}
         loadErrorTitle={t(($) => $.alerts.templateLoadErrorTitle)}
         collection={t(($) => $.nav.templates)}
         pageHeader={{
@@ -69,8 +61,8 @@ export function TemplatesListPage() {
             />
           ),
         }}
-        empty={(shown) =>
-          shown.search
+        empty={
+          search
             ? textFilter.empty
             : {
                 title: t(($) => $.templates.noRecords),

@@ -1,9 +1,20 @@
 import { Button } from '@mantine/core'
-import { useState } from 'react'
+import type { QueryClient } from '@tanstack/react-query'
+import {
+  createMemoryHistory,
+  createRootRouteWithContext,
+  createRoute,
+  createRouter,
+  RouterProvider,
+  useRouter,
+} from '@tanstack/react-router'
 import type { ComponentProps } from 'react'
 import { expect, test, vi } from 'vitest'
+import { z } from 'zod'
 
+import { makeQueryClient, renderWithProviders } from '../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
+import { preload } from '../utils/preload.ts'
 import type { FieldColumn } from '../utils/tableColumns.ts'
 import { PagedTable } from './PagedTable.tsx'
 import { AddButton } from './PageHeader.tsx'
@@ -12,13 +23,27 @@ interface Row {
   id: string
 }
 
+interface RowsPage {
+  items: Row[]
+  page: number
+  pageSize: number
+  totalItems: number
+}
+
+const rowsPage = (items: Row[], totalItems = items.length): RowsPage => ({
+  items,
+  page: 1,
+  pageSize: 10,
+  totalItems,
+})
+
 interface Source {
   // What each load answered, in order: the row it named, or `boom` for a failure.
   answers: string[]
   fail: (value: boolean) => void
-  options: (paging: { page: number; pageSize: number }) => {
+  options: {
     queryKey: string[]
-    queryFn: () => Promise<{ items: Row[]; totalItems: number }>
+    queryFn: () => Promise<RowsPage>
   }
 }
 
@@ -31,7 +56,7 @@ function source(rows = 1): Source {
     fail: (value) => {
       failing = value
     },
-    options: () => ({
+    options: {
       queryKey: ['paged-table-test'],
       queryFn: async () => {
         const id = `row-${answers.length + 1}`
@@ -41,28 +66,24 @@ function source(rows = 1): Source {
         if (failing) {
           throw new Error('boom')
         }
-        return { items: rows ? [{ id }] : [], totalItems: rows }
+        return rowsPage(rows ? [{ id }] : [], rows)
       },
-    }),
+    },
   }
 }
 
-// One search for every render, as the router's is while it does not change.
-const SEARCH = {}
-
 async function renderTable(
   list: Source,
-  empty: ReturnType<ComponentProps<typeof PagedTable>['empty']> = { title: 'No rows' },
+  empty: ComponentProps<typeof PagedTable>['empty'] = { title: 'No rows' },
 ) {
   const { screen } = await renderWithRouter(
     <PagedTable
-      search={SEARCH}
       onPageChange={() => undefined}
-      options={(_search, paging) => list.options(paging)}
+      options={list.options}
       columns={[{ accessor: 'id', title: 'Id' } satisfies FieldColumn<Row>]}
       loadErrorTitle="Failed to load"
       collection="Rows"
-      empty={() => empty}
+      empty={empty}
     />,
   )
   return screen
@@ -144,13 +165,12 @@ test('a full-page list is its page header: the title, the add control, the toolb
   const list = source(3)
   const { screen } = await renderWithRouter(
     <PagedTable
-      search={SEARCH}
       onPageChange={() => undefined}
-      options={(_search, paging) => list.options(paging)}
+      options={list.options}
       columns={[{ accessor: 'id', title: 'Id' } satisfies FieldColumn<Row>]}
       loadErrorTitle="Failed to load"
       collection="Rows"
-      empty={() => ({ title: 'No rows' })}
+      empty={{ title: 'No rows' }}
       pageHeader={{
         add: <AddButton label={addLabel} onClick={() => undefined} />,
         toolbar: <span>{toolbarLabel}</span>,
@@ -191,38 +211,61 @@ test('a list with rows never shows its empty state while the first page loads', 
   expect(flashed).toBe(false)
 })
 
-// A view that switches between two lists, as the archived view does: each has its own query and
-// its own empty state, and the second answers only when the test lets it.
-function SwitchingTable({ second }: { second: Promise<{ items: Row[]; totalItems: number }> }) {
-  const [search, setSearch] = useState({ archived: true, page: 1 })
-  const switchLabel = ['Cur', 'rent'].join('')
+// A list route on a real router, as the app's are: the loader loads the list of the search and the
+// page reads the same query. The archived view is empty; the live list answers when the test lets
+// it.
+async function renderArchivableList(live: Promise<RowsPage>) {
+  const queryClient = makeQueryClient()
+  const listQuery = (archived: boolean) => ({
+    queryKey: ['paged-table-archivable', String(archived)],
+    queryFn: async () => (archived ? rowsPage([]) : live),
+  })
+  const currentLabel = ['Cur', 'rent'].join('')
   const addLabel = ['Add', 'row'].join(' ')
-  return (
-    <>
-      <Button onClick={() => setSearch({ archived: false, page: 1 })}>{switchLabel}</Button>
-      <PagedTable
-        search={search}
-        onPageChange={() => undefined}
-        options={({ archived }) => ({
-          queryKey: ['paged-table-switch', archived],
-          queryFn: async () => (archived ? { items: [], totalItems: 0 } : second),
-        })}
-        columns={[{ accessor: 'id', title: 'Id' } satisfies FieldColumn<Row>]}
-        loadErrorTitle="Failed to load"
-        collection="Rows"
-        empty={({ archived }) =>
-          archived
-            ? { title: 'No archived rows' }
-            : { title: 'No rows', action: <Button>{addLabel}</Button> }
-        }
-      />
-    </>
-  )
+  const archivedSearch = z.object({ archived: z.boolean().optional() })
+  const root = createRootRouteWithContext<{ queryClient: QueryClient }>()()
+  const list = createRoute({
+    getParentRoute: () => root,
+    path: '/list',
+    validateSearch: archivedSearch,
+    loaderDeps: ({ search }) => search,
+    loader: async ({ context, deps }) => {
+      await preload(context.queryClient, listQuery(deps.archived ?? false))
+    },
+    component: function List() {
+      // The app's router is the registered one, so this route's search is read through its schema.
+      const { archived = false } = archivedSearch.parse(list.useSearch())
+      const { history } = useRouter()
+      return (
+        <>
+          <Button onClick={() => history.push('/list')}>{currentLabel}</Button>
+          <PagedTable
+            onPageChange={() => undefined}
+            options={listQuery(archived)}
+            columns={[{ accessor: 'id', title: 'Id' } satisfies FieldColumn<Row>]}
+            loadErrorTitle="Failed to load"
+            collection="Rows"
+            empty={
+              archived
+                ? { title: 'No archived rows' }
+                : { title: 'No rows', action: <Button>{addLabel}</Button> }
+            }
+          />
+        </>
+      )
+    },
+  })
+  const router = createRouter({
+    routeTree: root.addChildren([list]),
+    history: createMemoryHistory({ initialEntries: ['/list?archived=true'] }),
+    context: { queryClient },
+  })
+  return renderWithProviders(<RouterProvider router={router} />, queryClient)
 }
 
 test('a list switching views keeps its own empty state until the next one loads', async () => {
-  const { promise: second, resolve } = Promise.withResolvers<{ items: Row[]; totalItems: number }>()
-  const { screen } = await renderWithRouter(<SwitchingTable second={second} />)
+  const { promise: live, resolve } = Promise.withResolvers<RowsPage>()
+  const screen = await renderArchivableList(live)
   await expect.element(screen.getByText('No archived rows')).toBeInTheDocument()
 
   let flashed = false
@@ -233,7 +276,7 @@ test('a list switching views keeps its own empty state until the next one loads'
 
   await screen.getByRole('button', { name: 'Current' }).click()
   await expect.element(screen.getByText('No archived rows')).toBeInTheDocument()
-  resolve({ items: [{ id: 'row-1' }], totalItems: 1 })
+  resolve(rowsPage([{ id: 'row-1' }]))
   await expect.element(screen.getByText('row-1')).toBeInTheDocument()
   observer.disconnect()
 

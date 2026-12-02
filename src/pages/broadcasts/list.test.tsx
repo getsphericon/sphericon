@@ -128,7 +128,7 @@ test('the page in the URL is the page of the broadcasts requested', async () => 
 })
 
 test('choosing a page of the broadcasts puts it in the URL', async () => {
-  worker.use(handleSiteBroadcastsList(() => HttpResponse.json(page([DRAFT], 25))))
+  worker.use(handleSiteBroadcastsList(() => HttpResponse.json(page([DRAFT], 50))))
 
   const { screen, router } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
   await expect.element(screen.getByText('Spring launch')).toBeInTheDocument()

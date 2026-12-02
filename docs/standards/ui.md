@@ -276,9 +276,9 @@ empty. A list that is not a `PagedTable` renders the same by hand (`suppressions
   loading more rows or a row's children.
 - A query under `QueryBoundary` shows the skeleton, the error and the retry; a refresh keeps the
   current data on screen.
-- Another view, page, filter or period keeps what is on screen, the rows or the empty state, with
-  the table's loader, until the next loads; the control shows the new choice at once. The screen
-  never mixes two: no rows or empty state of one view under the empty state or figures of another.
+- Another view, page, filter or period keeps the screen as it is, rows or empty state, until the
+  next has loaded, then shows it whole: the router's and React's default. The screen never mixes
+  two: no rows or empty state of one view under the empty state or figures of another.
 - Loading text has no article and no end punctuation ("Loading contacts").
 
 ## Errors

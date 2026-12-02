@@ -11,7 +11,6 @@ import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { useTableSearch } from '../../components/useTableSearch.tsx'
 import {
   siteSegmentsArchiveMutation,
-  siteSegmentsListOptions,
   siteSegmentsUnarchiveMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteSegmentResource } from '../../generated/site/types.gen.ts'
@@ -21,6 +20,7 @@ import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspace
 import { Route as segmentsRoute } from '../../routes/workspaces/$workspaceId/segments/index.tsx'
 import { Route as segmentsCreateRoute } from '../../routes/workspaces/$workspaceId/segments/new.tsx'
 import { withPage } from '../../searchSchemas.ts'
+import { segmentsListQuery } from '../../utils/listQueries.ts'
 import type { FieldColumn } from '../../utils/tableColumns.ts'
 
 export function SegmentsListPage() {
@@ -52,39 +52,24 @@ export function SegmentsListPage() {
       }),
   )
 
-  const empty = (shown: typeof listSearch) => {
-    if (shown.search) {
-      return textFilter.empty
-    }
-    return shown.archived
-      ? { title: t(($) => $.segments.noArchived) }
-      : {
-          title: t(($) => $.segments.noRecords),
-          action: (
-            <ButtonLink variant="default" to={segmentsCreateRoute.to} params={{ workspaceId }}>
-              {t(($) => $.segments.addSegment)}
-            </ButtonLink>
-          ),
-        }
-  }
+  const empty = archived
+    ? { title: t(($) => $.segments.noArchived) }
+    : {
+        title: t(($) => $.segments.noRecords),
+        action: (
+          <ButtonLink variant="default" to={segmentsCreateRoute.to} params={{ workspaceId }}>
+            {t(($) => $.segments.addSegment)}
+          </ButtonLink>
+        ),
+      }
 
   return (
     <Stack flex={1}>
       <PagedTable
-        search={listSearch}
         onPageChange={(next) =>
           void routeNavigate({ search: withPage(next), viewTransition: false })
         }
-        options={(shown, query) =>
-          siteSegmentsListOptions({
-            path: { workspaceId },
-            query: {
-              ...query,
-              ...(shown.search && { search: shown.search }),
-              archived: shown.archived ?? false,
-            },
-          })
-        }
+        options={segmentsListQuery(workspaceId, listSearch)}
         loadErrorTitle={t(($) => $.alerts.segmentLoadErrorTitle)}
         collection={t(($) => $.nav.segments)}
         pageHeader={{
@@ -109,7 +94,7 @@ export function SegmentsListPage() {
             />
           ),
         }}
-        empty={empty}
+        empty={search ? textFilter.empty : empty}
         onRowClick={(record) =>
           void navigate({
             to: segmentsDetailRoute.to,
