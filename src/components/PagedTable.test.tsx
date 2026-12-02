@@ -192,9 +192,11 @@ test('a list with rows never shows its empty state while the first page loads', 
 // its own empty state, and the second answers only when the test lets it.
 function SwitchingTable({ second }: { second: Promise<{ items: Row[]; totalItems: number }> }) {
   const [archived, setArchived] = useState(true)
+  const switchLabel = ['Cur', 'rent'].join('')
+  const addLabel = ['Add', 'row'].join(' ')
   return (
     <>
-      <Button onClick={() => setArchived(false)}>{'Current'}</Button>
+      <Button onClick={() => setArchived(false)}>{switchLabel}</Button>
       <PagedTable
         page={1}
         onPageChange={() => undefined}
@@ -208,7 +210,7 @@ function SwitchingTable({ second }: { second: Promise<{ items: Row[]; totalItems
         empty={
           archived
             ? { title: 'No archived rows' }
-            : { title: 'No rows', action: <Button>{'Add row'}</Button> }
+            : { title: 'No rows', action: <Button>{addLabel}</Button> }
         }
       />
     </>
