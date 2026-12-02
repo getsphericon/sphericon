@@ -1,15 +1,15 @@
 # The frozen figures of finished Broadcasts whose rows message retention deleted (ADR 0143). A
 # figures row is what the Broadcast reports, so each one here holds what its Broadcast's rows count:
-# none for Acme's (its rows are gone), one sent message for Globex's (pruned_at unset: its prune is
-# still under way).
+# one recipient Skipped as suppressed for Acme's (its rows are gone), one sent message for Globex's
+# (pruned_at unset: its prune is still under way).
 - {
     id: 1, # fixture: BroadcastFigureAcme
     broadcast_id: 108,
     workspace_id: 1,
-    recipients: 0,
+    recipients: 1,
     unsubscribed: 0,
     sent: 0,
-    skipped: 0,
+    skipped: 1,
     failed: 0,
     pending: 0,
     cancelled: 0,
