@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/automationfigure"
+	"github.com/getsphericon/sphericon/ent/automationfigureskip"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/workspace"
 )
@@ -89,195 +90,6 @@ func (_u *AutomationFigureUpdate) SetNillableSkipped(v *int) *AutomationFigureUp
 // AddSkipped adds value to the "skipped" field.
 func (_u *AutomationFigureUpdate) AddSkipped(v int) *AutomationFigureUpdate {
 	_u.mutation.AddSkipped(v)
-	return _u
-}
-
-// SetSkippedSuppressed sets the "skipped_suppressed" field.
-func (_u *AutomationFigureUpdate) SetSkippedSuppressed(v int) *AutomationFigureUpdate {
-	_u.mutation.ResetSkippedSuppressed()
-	_u.mutation.SetSkippedSuppressed(v)
-	return _u
-}
-
-// SetNillableSkippedSuppressed sets the "skipped_suppressed" field if the given value is not nil.
-func (_u *AutomationFigureUpdate) SetNillableSkippedSuppressed(v *int) *AutomationFigureUpdate {
-	if v != nil {
-		_u.SetSkippedSuppressed(*v)
-	}
-	return _u
-}
-
-// AddSkippedSuppressed adds value to the "skipped_suppressed" field.
-func (_u *AutomationFigureUpdate) AddSkippedSuppressed(v int) *AutomationFigureUpdate {
-	_u.mutation.AddSkippedSuppressed(v)
-	return _u
-}
-
-// SetSkippedUnsubscribedEverything sets the "skipped_unsubscribed_everything" field.
-func (_u *AutomationFigureUpdate) SetSkippedUnsubscribedEverything(v int) *AutomationFigureUpdate {
-	_u.mutation.ResetSkippedUnsubscribedEverything()
-	_u.mutation.SetSkippedUnsubscribedEverything(v)
-	return _u
-}
-
-// SetNillableSkippedUnsubscribedEverything sets the "skipped_unsubscribed_everything" field if the given value is not nil.
-func (_u *AutomationFigureUpdate) SetNillableSkippedUnsubscribedEverything(v *int) *AutomationFigureUpdate {
-	if v != nil {
-		_u.SetSkippedUnsubscribedEverything(*v)
-	}
-	return _u
-}
-
-// AddSkippedUnsubscribedEverything adds value to the "skipped_unsubscribed_everything" field.
-func (_u *AutomationFigureUpdate) AddSkippedUnsubscribedEverything(v int) *AutomationFigureUpdate {
-	_u.mutation.AddSkippedUnsubscribedEverything(v)
-	return _u
-}
-
-// SetSkippedUnsubscribedSource sets the "skipped_unsubscribed_source" field.
-func (_u *AutomationFigureUpdate) SetSkippedUnsubscribedSource(v int) *AutomationFigureUpdate {
-	_u.mutation.ResetSkippedUnsubscribedSource()
-	_u.mutation.SetSkippedUnsubscribedSource(v)
-	return _u
-}
-
-// SetNillableSkippedUnsubscribedSource sets the "skipped_unsubscribed_source" field if the given value is not nil.
-func (_u *AutomationFigureUpdate) SetNillableSkippedUnsubscribedSource(v *int) *AutomationFigureUpdate {
-	if v != nil {
-		_u.SetSkippedUnsubscribedSource(*v)
-	}
-	return _u
-}
-
-// AddSkippedUnsubscribedSource adds value to the "skipped_unsubscribed_source" field.
-func (_u *AutomationFigureUpdate) AddSkippedUnsubscribedSource(v int) *AutomationFigureUpdate {
-	_u.mutation.AddSkippedUnsubscribedSource(v)
-	return _u
-}
-
-// SetSkippedControlGroup sets the "skipped_control_group" field.
-func (_u *AutomationFigureUpdate) SetSkippedControlGroup(v int) *AutomationFigureUpdate {
-	_u.mutation.ResetSkippedControlGroup()
-	_u.mutation.SetSkippedControlGroup(v)
-	return _u
-}
-
-// SetNillableSkippedControlGroup sets the "skipped_control_group" field if the given value is not nil.
-func (_u *AutomationFigureUpdate) SetNillableSkippedControlGroup(v *int) *AutomationFigureUpdate {
-	if v != nil {
-		_u.SetSkippedControlGroup(*v)
-	}
-	return _u
-}
-
-// AddSkippedControlGroup adds value to the "skipped_control_group" field.
-func (_u *AutomationFigureUpdate) AddSkippedControlGroup(v int) *AutomationFigureUpdate {
-	_u.mutation.AddSkippedControlGroup(v)
-	return _u
-}
-
-// SetSkippedUnconfirmed sets the "skipped_unconfirmed" field.
-func (_u *AutomationFigureUpdate) SetSkippedUnconfirmed(v int) *AutomationFigureUpdate {
-	_u.mutation.ResetSkippedUnconfirmed()
-	_u.mutation.SetSkippedUnconfirmed(v)
-	return _u
-}
-
-// SetNillableSkippedUnconfirmed sets the "skipped_unconfirmed" field if the given value is not nil.
-func (_u *AutomationFigureUpdate) SetNillableSkippedUnconfirmed(v *int) *AutomationFigureUpdate {
-	if v != nil {
-		_u.SetSkippedUnconfirmed(*v)
-	}
-	return _u
-}
-
-// AddSkippedUnconfirmed adds value to the "skipped_unconfirmed" field.
-func (_u *AutomationFigureUpdate) AddSkippedUnconfirmed(v int) *AutomationFigureUpdate {
-	_u.mutation.AddSkippedUnconfirmed(v)
-	return _u
-}
-
-// SetSkippedNoDestination sets the "skipped_no_destination" field.
-func (_u *AutomationFigureUpdate) SetSkippedNoDestination(v int) *AutomationFigureUpdate {
-	_u.mutation.ResetSkippedNoDestination()
-	_u.mutation.SetSkippedNoDestination(v)
-	return _u
-}
-
-// SetNillableSkippedNoDestination sets the "skipped_no_destination" field if the given value is not nil.
-func (_u *AutomationFigureUpdate) SetNillableSkippedNoDestination(v *int) *AutomationFigureUpdate {
-	if v != nil {
-		_u.SetSkippedNoDestination(*v)
-	}
-	return _u
-}
-
-// AddSkippedNoDestination adds value to the "skipped_no_destination" field.
-func (_u *AutomationFigureUpdate) AddSkippedNoDestination(v int) *AutomationFigureUpdate {
-	_u.mutation.AddSkippedNoDestination(v)
-	return _u
-}
-
-// SetSkippedContactErased sets the "skipped_contact_erased" field.
-func (_u *AutomationFigureUpdate) SetSkippedContactErased(v int) *AutomationFigureUpdate {
-	_u.mutation.ResetSkippedContactErased()
-	_u.mutation.SetSkippedContactErased(v)
-	return _u
-}
-
-// SetNillableSkippedContactErased sets the "skipped_contact_erased" field if the given value is not nil.
-func (_u *AutomationFigureUpdate) SetNillableSkippedContactErased(v *int) *AutomationFigureUpdate {
-	if v != nil {
-		_u.SetSkippedContactErased(*v)
-	}
-	return _u
-}
-
-// AddSkippedContactErased adds value to the "skipped_contact_erased" field.
-func (_u *AutomationFigureUpdate) AddSkippedContactErased(v int) *AutomationFigureUpdate {
-	_u.mutation.AddSkippedContactErased(v)
-	return _u
-}
-
-// SetSkippedNoLocalTime sets the "skipped_no_local_time" field.
-func (_u *AutomationFigureUpdate) SetSkippedNoLocalTime(v int) *AutomationFigureUpdate {
-	_u.mutation.ResetSkippedNoLocalTime()
-	_u.mutation.SetSkippedNoLocalTime(v)
-	return _u
-}
-
-// SetNillableSkippedNoLocalTime sets the "skipped_no_local_time" field if the given value is not nil.
-func (_u *AutomationFigureUpdate) SetNillableSkippedNoLocalTime(v *int) *AutomationFigureUpdate {
-	if v != nil {
-		_u.SetSkippedNoLocalTime(*v)
-	}
-	return _u
-}
-
-// AddSkippedNoLocalTime adds value to the "skipped_no_local_time" field.
-func (_u *AutomationFigureUpdate) AddSkippedNoLocalTime(v int) *AutomationFigureUpdate {
-	_u.mutation.AddSkippedNoLocalTime(v)
-	return _u
-}
-
-// SetSkippedFrequencyCap sets the "skipped_frequency_cap" field.
-func (_u *AutomationFigureUpdate) SetSkippedFrequencyCap(v int) *AutomationFigureUpdate {
-	_u.mutation.ResetSkippedFrequencyCap()
-	_u.mutation.SetSkippedFrequencyCap(v)
-	return _u
-}
-
-// SetNillableSkippedFrequencyCap sets the "skipped_frequency_cap" field if the given value is not nil.
-func (_u *AutomationFigureUpdate) SetNillableSkippedFrequencyCap(v *int) *AutomationFigureUpdate {
-	if v != nil {
-		_u.SetSkippedFrequencyCap(*v)
-	}
-	return _u
-}
-
-// AddSkippedFrequencyCap adds value to the "skipped_frequency_cap" field.
-func (_u *AutomationFigureUpdate) AddSkippedFrequencyCap(v int) *AutomationFigureUpdate {
-	_u.mutation.AddSkippedFrequencyCap(v)
 	return _u
 }
 
@@ -391,6 +203,21 @@ func (_u *AutomationFigureUpdate) SetWorkspace(v *Workspace) *AutomationFigureUp
 	return _u.SetWorkspaceID(v.ID)
 }
 
+// AddSkipIDs adds the "skips" edge to the AutomationFigureSkip entity by IDs.
+func (_u *AutomationFigureUpdate) AddSkipIDs(ids ...int64) *AutomationFigureUpdate {
+	_u.mutation.AddSkipIDs(ids...)
+	return _u
+}
+
+// AddSkips adds the "skips" edges to the AutomationFigureSkip entity.
+func (_u *AutomationFigureUpdate) AddSkips(v ...*AutomationFigureSkip) *AutomationFigureUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddSkipIDs(ids...)
+}
+
 // Mutation returns the AutomationFigureMutation object of the builder.
 func (_u *AutomationFigureUpdate) Mutation() *AutomationFigureMutation {
 	return _u.mutation
@@ -400,6 +227,27 @@ func (_u *AutomationFigureUpdate) Mutation() *AutomationFigureMutation {
 func (_u *AutomationFigureUpdate) ClearWorkspace() *AutomationFigureUpdate {
 	_u.mutation.ClearWorkspace()
 	return _u
+}
+
+// ClearSkips clears all "skips" edges to the AutomationFigureSkip entity.
+func (_u *AutomationFigureUpdate) ClearSkips() *AutomationFigureUpdate {
+	_u.mutation.ClearSkips()
+	return _u
+}
+
+// RemoveSkipIDs removes the "skips" edge to AutomationFigureSkip entities by IDs.
+func (_u *AutomationFigureUpdate) RemoveSkipIDs(ids ...int64) *AutomationFigureUpdate {
+	_u.mutation.RemoveSkipIDs(ids...)
+	return _u
+}
+
+// RemoveSkips removes "skips" edges to AutomationFigureSkip entities.
+func (_u *AutomationFigureUpdate) RemoveSkips(v ...*AutomationFigureSkip) *AutomationFigureUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveSkipIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -448,51 +296,6 @@ func (_u *AutomationFigureUpdate) check() error {
 	if v, ok := _u.mutation.Skipped(); ok {
 		if err := automationfigure.SkippedValidator(v); err != nil {
 			return &ValidationError{Name: "skipped", err: fmt.Errorf(`ent: validator failed for field "AutomationFigure.skipped": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.SkippedSuppressed(); ok {
-		if err := automationfigure.SkippedSuppressedValidator(v); err != nil {
-			return &ValidationError{Name: "skipped_suppressed", err: fmt.Errorf(`ent: validator failed for field "AutomationFigure.skipped_suppressed": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.SkippedUnsubscribedEverything(); ok {
-		if err := automationfigure.SkippedUnsubscribedEverythingValidator(v); err != nil {
-			return &ValidationError{Name: "skipped_unsubscribed_everything", err: fmt.Errorf(`ent: validator failed for field "AutomationFigure.skipped_unsubscribed_everything": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.SkippedUnsubscribedSource(); ok {
-		if err := automationfigure.SkippedUnsubscribedSourceValidator(v); err != nil {
-			return &ValidationError{Name: "skipped_unsubscribed_source", err: fmt.Errorf(`ent: validator failed for field "AutomationFigure.skipped_unsubscribed_source": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.SkippedControlGroup(); ok {
-		if err := automationfigure.SkippedControlGroupValidator(v); err != nil {
-			return &ValidationError{Name: "skipped_control_group", err: fmt.Errorf(`ent: validator failed for field "AutomationFigure.skipped_control_group": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.SkippedUnconfirmed(); ok {
-		if err := automationfigure.SkippedUnconfirmedValidator(v); err != nil {
-			return &ValidationError{Name: "skipped_unconfirmed", err: fmt.Errorf(`ent: validator failed for field "AutomationFigure.skipped_unconfirmed": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.SkippedNoDestination(); ok {
-		if err := automationfigure.SkippedNoDestinationValidator(v); err != nil {
-			return &ValidationError{Name: "skipped_no_destination", err: fmt.Errorf(`ent: validator failed for field "AutomationFigure.skipped_no_destination": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.SkippedContactErased(); ok {
-		if err := automationfigure.SkippedContactErasedValidator(v); err != nil {
-			return &ValidationError{Name: "skipped_contact_erased", err: fmt.Errorf(`ent: validator failed for field "AutomationFigure.skipped_contact_erased": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.SkippedNoLocalTime(); ok {
-		if err := automationfigure.SkippedNoLocalTimeValidator(v); err != nil {
-			return &ValidationError{Name: "skipped_no_local_time", err: fmt.Errorf(`ent: validator failed for field "AutomationFigure.skipped_no_local_time": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.SkippedFrequencyCap(); ok {
-		if err := automationfigure.SkippedFrequencyCapValidator(v); err != nil {
-			return &ValidationError{Name: "skipped_frequency_cap", err: fmt.Errorf(`ent: validator failed for field "AutomationFigure.skipped_frequency_cap": %w`, err)}
 		}
 	}
 	if v, ok := _u.mutation.SingleZone(); ok {
@@ -565,60 +368,6 @@ func (_u *AutomationFigureUpdate) sqlSave(ctx context.Context) (_node int, err e
 	if value, ok := _u.mutation.AddedSkipped(); ok {
 		_spec.AddField(automationfigure.FieldSkipped, field.TypeInt, value)
 	}
-	if value, ok := _u.mutation.SkippedSuppressed(); ok {
-		_spec.SetField(automationfigure.FieldSkippedSuppressed, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.AddedSkippedSuppressed(); ok {
-		_spec.AddField(automationfigure.FieldSkippedSuppressed, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.SkippedUnsubscribedEverything(); ok {
-		_spec.SetField(automationfigure.FieldSkippedUnsubscribedEverything, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.AddedSkippedUnsubscribedEverything(); ok {
-		_spec.AddField(automationfigure.FieldSkippedUnsubscribedEverything, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.SkippedUnsubscribedSource(); ok {
-		_spec.SetField(automationfigure.FieldSkippedUnsubscribedSource, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.AddedSkippedUnsubscribedSource(); ok {
-		_spec.AddField(automationfigure.FieldSkippedUnsubscribedSource, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.SkippedControlGroup(); ok {
-		_spec.SetField(automationfigure.FieldSkippedControlGroup, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.AddedSkippedControlGroup(); ok {
-		_spec.AddField(automationfigure.FieldSkippedControlGroup, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.SkippedUnconfirmed(); ok {
-		_spec.SetField(automationfigure.FieldSkippedUnconfirmed, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.AddedSkippedUnconfirmed(); ok {
-		_spec.AddField(automationfigure.FieldSkippedUnconfirmed, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.SkippedNoDestination(); ok {
-		_spec.SetField(automationfigure.FieldSkippedNoDestination, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.AddedSkippedNoDestination(); ok {
-		_spec.AddField(automationfigure.FieldSkippedNoDestination, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.SkippedContactErased(); ok {
-		_spec.SetField(automationfigure.FieldSkippedContactErased, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.AddedSkippedContactErased(); ok {
-		_spec.AddField(automationfigure.FieldSkippedContactErased, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.SkippedNoLocalTime(); ok {
-		_spec.SetField(automationfigure.FieldSkippedNoLocalTime, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.AddedSkippedNoLocalTime(); ok {
-		_spec.AddField(automationfigure.FieldSkippedNoLocalTime, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.SkippedFrequencyCap(); ok {
-		_spec.SetField(automationfigure.FieldSkippedFrequencyCap, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.AddedSkippedFrequencyCap(); ok {
-		_spec.AddField(automationfigure.FieldSkippedFrequencyCap, field.TypeInt, value)
-	}
 	if value, ok := _u.mutation.SingleZone(); ok {
 		_spec.SetField(automationfigure.FieldSingleZone, field.TypeInt, value)
 	}
@@ -671,6 +420,51 @@ func (_u *AutomationFigureUpdate) sqlSave(ctx context.Context) (_node int, err e
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.SkipsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   automationfigure.SkipsTable,
+			Columns: []string{automationfigure.SkipsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(automationfigureskip.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedSkipsIDs(); len(nodes) > 0 && !_u.mutation.SkipsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   automationfigure.SkipsTable,
+			Columns: []string{automationfigure.SkipsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(automationfigureskip.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.SkipsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   automationfigure.SkipsTable,
+			Columns: []string{automationfigure.SkipsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(automationfigureskip.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -759,195 +553,6 @@ func (_u *AutomationFigureUpdateOne) SetNillableSkipped(v *int) *AutomationFigur
 // AddSkipped adds value to the "skipped" field.
 func (_u *AutomationFigureUpdateOne) AddSkipped(v int) *AutomationFigureUpdateOne {
 	_u.mutation.AddSkipped(v)
-	return _u
-}
-
-// SetSkippedSuppressed sets the "skipped_suppressed" field.
-func (_u *AutomationFigureUpdateOne) SetSkippedSuppressed(v int) *AutomationFigureUpdateOne {
-	_u.mutation.ResetSkippedSuppressed()
-	_u.mutation.SetSkippedSuppressed(v)
-	return _u
-}
-
-// SetNillableSkippedSuppressed sets the "skipped_suppressed" field if the given value is not nil.
-func (_u *AutomationFigureUpdateOne) SetNillableSkippedSuppressed(v *int) *AutomationFigureUpdateOne {
-	if v != nil {
-		_u.SetSkippedSuppressed(*v)
-	}
-	return _u
-}
-
-// AddSkippedSuppressed adds value to the "skipped_suppressed" field.
-func (_u *AutomationFigureUpdateOne) AddSkippedSuppressed(v int) *AutomationFigureUpdateOne {
-	_u.mutation.AddSkippedSuppressed(v)
-	return _u
-}
-
-// SetSkippedUnsubscribedEverything sets the "skipped_unsubscribed_everything" field.
-func (_u *AutomationFigureUpdateOne) SetSkippedUnsubscribedEverything(v int) *AutomationFigureUpdateOne {
-	_u.mutation.ResetSkippedUnsubscribedEverything()
-	_u.mutation.SetSkippedUnsubscribedEverything(v)
-	return _u
-}
-
-// SetNillableSkippedUnsubscribedEverything sets the "skipped_unsubscribed_everything" field if the given value is not nil.
-func (_u *AutomationFigureUpdateOne) SetNillableSkippedUnsubscribedEverything(v *int) *AutomationFigureUpdateOne {
-	if v != nil {
-		_u.SetSkippedUnsubscribedEverything(*v)
-	}
-	return _u
-}
-
-// AddSkippedUnsubscribedEverything adds value to the "skipped_unsubscribed_everything" field.
-func (_u *AutomationFigureUpdateOne) AddSkippedUnsubscribedEverything(v int) *AutomationFigureUpdateOne {
-	_u.mutation.AddSkippedUnsubscribedEverything(v)
-	return _u
-}
-
-// SetSkippedUnsubscribedSource sets the "skipped_unsubscribed_source" field.
-func (_u *AutomationFigureUpdateOne) SetSkippedUnsubscribedSource(v int) *AutomationFigureUpdateOne {
-	_u.mutation.ResetSkippedUnsubscribedSource()
-	_u.mutation.SetSkippedUnsubscribedSource(v)
-	return _u
-}
-
-// SetNillableSkippedUnsubscribedSource sets the "skipped_unsubscribed_source" field if the given value is not nil.
-func (_u *AutomationFigureUpdateOne) SetNillableSkippedUnsubscribedSource(v *int) *AutomationFigureUpdateOne {
-	if v != nil {
-		_u.SetSkippedUnsubscribedSource(*v)
-	}
-	return _u
-}
-
-// AddSkippedUnsubscribedSource adds value to the "skipped_unsubscribed_source" field.
-func (_u *AutomationFigureUpdateOne) AddSkippedUnsubscribedSource(v int) *AutomationFigureUpdateOne {
-	_u.mutation.AddSkippedUnsubscribedSource(v)
-	return _u
-}
-
-// SetSkippedControlGroup sets the "skipped_control_group" field.
-func (_u *AutomationFigureUpdateOne) SetSkippedControlGroup(v int) *AutomationFigureUpdateOne {
-	_u.mutation.ResetSkippedControlGroup()
-	_u.mutation.SetSkippedControlGroup(v)
-	return _u
-}
-
-// SetNillableSkippedControlGroup sets the "skipped_control_group" field if the given value is not nil.
-func (_u *AutomationFigureUpdateOne) SetNillableSkippedControlGroup(v *int) *AutomationFigureUpdateOne {
-	if v != nil {
-		_u.SetSkippedControlGroup(*v)
-	}
-	return _u
-}
-
-// AddSkippedControlGroup adds value to the "skipped_control_group" field.
-func (_u *AutomationFigureUpdateOne) AddSkippedControlGroup(v int) *AutomationFigureUpdateOne {
-	_u.mutation.AddSkippedControlGroup(v)
-	return _u
-}
-
-// SetSkippedUnconfirmed sets the "skipped_unconfirmed" field.
-func (_u *AutomationFigureUpdateOne) SetSkippedUnconfirmed(v int) *AutomationFigureUpdateOne {
-	_u.mutation.ResetSkippedUnconfirmed()
-	_u.mutation.SetSkippedUnconfirmed(v)
-	return _u
-}
-
-// SetNillableSkippedUnconfirmed sets the "skipped_unconfirmed" field if the given value is not nil.
-func (_u *AutomationFigureUpdateOne) SetNillableSkippedUnconfirmed(v *int) *AutomationFigureUpdateOne {
-	if v != nil {
-		_u.SetSkippedUnconfirmed(*v)
-	}
-	return _u
-}
-
-// AddSkippedUnconfirmed adds value to the "skipped_unconfirmed" field.
-func (_u *AutomationFigureUpdateOne) AddSkippedUnconfirmed(v int) *AutomationFigureUpdateOne {
-	_u.mutation.AddSkippedUnconfirmed(v)
-	return _u
-}
-
-// SetSkippedNoDestination sets the "skipped_no_destination" field.
-func (_u *AutomationFigureUpdateOne) SetSkippedNoDestination(v int) *AutomationFigureUpdateOne {
-	_u.mutation.ResetSkippedNoDestination()
-	_u.mutation.SetSkippedNoDestination(v)
-	return _u
-}
-
-// SetNillableSkippedNoDestination sets the "skipped_no_destination" field if the given value is not nil.
-func (_u *AutomationFigureUpdateOne) SetNillableSkippedNoDestination(v *int) *AutomationFigureUpdateOne {
-	if v != nil {
-		_u.SetSkippedNoDestination(*v)
-	}
-	return _u
-}
-
-// AddSkippedNoDestination adds value to the "skipped_no_destination" field.
-func (_u *AutomationFigureUpdateOne) AddSkippedNoDestination(v int) *AutomationFigureUpdateOne {
-	_u.mutation.AddSkippedNoDestination(v)
-	return _u
-}
-
-// SetSkippedContactErased sets the "skipped_contact_erased" field.
-func (_u *AutomationFigureUpdateOne) SetSkippedContactErased(v int) *AutomationFigureUpdateOne {
-	_u.mutation.ResetSkippedContactErased()
-	_u.mutation.SetSkippedContactErased(v)
-	return _u
-}
-
-// SetNillableSkippedContactErased sets the "skipped_contact_erased" field if the given value is not nil.
-func (_u *AutomationFigureUpdateOne) SetNillableSkippedContactErased(v *int) *AutomationFigureUpdateOne {
-	if v != nil {
-		_u.SetSkippedContactErased(*v)
-	}
-	return _u
-}
-
-// AddSkippedContactErased adds value to the "skipped_contact_erased" field.
-func (_u *AutomationFigureUpdateOne) AddSkippedContactErased(v int) *AutomationFigureUpdateOne {
-	_u.mutation.AddSkippedContactErased(v)
-	return _u
-}
-
-// SetSkippedNoLocalTime sets the "skipped_no_local_time" field.
-func (_u *AutomationFigureUpdateOne) SetSkippedNoLocalTime(v int) *AutomationFigureUpdateOne {
-	_u.mutation.ResetSkippedNoLocalTime()
-	_u.mutation.SetSkippedNoLocalTime(v)
-	return _u
-}
-
-// SetNillableSkippedNoLocalTime sets the "skipped_no_local_time" field if the given value is not nil.
-func (_u *AutomationFigureUpdateOne) SetNillableSkippedNoLocalTime(v *int) *AutomationFigureUpdateOne {
-	if v != nil {
-		_u.SetSkippedNoLocalTime(*v)
-	}
-	return _u
-}
-
-// AddSkippedNoLocalTime adds value to the "skipped_no_local_time" field.
-func (_u *AutomationFigureUpdateOne) AddSkippedNoLocalTime(v int) *AutomationFigureUpdateOne {
-	_u.mutation.AddSkippedNoLocalTime(v)
-	return _u
-}
-
-// SetSkippedFrequencyCap sets the "skipped_frequency_cap" field.
-func (_u *AutomationFigureUpdateOne) SetSkippedFrequencyCap(v int) *AutomationFigureUpdateOne {
-	_u.mutation.ResetSkippedFrequencyCap()
-	_u.mutation.SetSkippedFrequencyCap(v)
-	return _u
-}
-
-// SetNillableSkippedFrequencyCap sets the "skipped_frequency_cap" field if the given value is not nil.
-func (_u *AutomationFigureUpdateOne) SetNillableSkippedFrequencyCap(v *int) *AutomationFigureUpdateOne {
-	if v != nil {
-		_u.SetSkippedFrequencyCap(*v)
-	}
-	return _u
-}
-
-// AddSkippedFrequencyCap adds value to the "skipped_frequency_cap" field.
-func (_u *AutomationFigureUpdateOne) AddSkippedFrequencyCap(v int) *AutomationFigureUpdateOne {
-	_u.mutation.AddSkippedFrequencyCap(v)
 	return _u
 }
 
@@ -1061,6 +666,21 @@ func (_u *AutomationFigureUpdateOne) SetWorkspace(v *Workspace) *AutomationFigur
 	return _u.SetWorkspaceID(v.ID)
 }
 
+// AddSkipIDs adds the "skips" edge to the AutomationFigureSkip entity by IDs.
+func (_u *AutomationFigureUpdateOne) AddSkipIDs(ids ...int64) *AutomationFigureUpdateOne {
+	_u.mutation.AddSkipIDs(ids...)
+	return _u
+}
+
+// AddSkips adds the "skips" edges to the AutomationFigureSkip entity.
+func (_u *AutomationFigureUpdateOne) AddSkips(v ...*AutomationFigureSkip) *AutomationFigureUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddSkipIDs(ids...)
+}
+
 // Mutation returns the AutomationFigureMutation object of the builder.
 func (_u *AutomationFigureUpdateOne) Mutation() *AutomationFigureMutation {
 	return _u.mutation
@@ -1070,6 +690,27 @@ func (_u *AutomationFigureUpdateOne) Mutation() *AutomationFigureMutation {
 func (_u *AutomationFigureUpdateOne) ClearWorkspace() *AutomationFigureUpdateOne {
 	_u.mutation.ClearWorkspace()
 	return _u
+}
+
+// ClearSkips clears all "skips" edges to the AutomationFigureSkip entity.
+func (_u *AutomationFigureUpdateOne) ClearSkips() *AutomationFigureUpdateOne {
+	_u.mutation.ClearSkips()
+	return _u
+}
+
+// RemoveSkipIDs removes the "skips" edge to AutomationFigureSkip entities by IDs.
+func (_u *AutomationFigureUpdateOne) RemoveSkipIDs(ids ...int64) *AutomationFigureUpdateOne {
+	_u.mutation.RemoveSkipIDs(ids...)
+	return _u
+}
+
+// RemoveSkips removes "skips" edges to AutomationFigureSkip entities.
+func (_u *AutomationFigureUpdateOne) RemoveSkips(v ...*AutomationFigureSkip) *AutomationFigureUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveSkipIDs(ids...)
 }
 
 // Where appends a list predicates to the AutomationFigureUpdate builder.
@@ -1131,51 +772,6 @@ func (_u *AutomationFigureUpdateOne) check() error {
 	if v, ok := _u.mutation.Skipped(); ok {
 		if err := automationfigure.SkippedValidator(v); err != nil {
 			return &ValidationError{Name: "skipped", err: fmt.Errorf(`ent: validator failed for field "AutomationFigure.skipped": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.SkippedSuppressed(); ok {
-		if err := automationfigure.SkippedSuppressedValidator(v); err != nil {
-			return &ValidationError{Name: "skipped_suppressed", err: fmt.Errorf(`ent: validator failed for field "AutomationFigure.skipped_suppressed": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.SkippedUnsubscribedEverything(); ok {
-		if err := automationfigure.SkippedUnsubscribedEverythingValidator(v); err != nil {
-			return &ValidationError{Name: "skipped_unsubscribed_everything", err: fmt.Errorf(`ent: validator failed for field "AutomationFigure.skipped_unsubscribed_everything": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.SkippedUnsubscribedSource(); ok {
-		if err := automationfigure.SkippedUnsubscribedSourceValidator(v); err != nil {
-			return &ValidationError{Name: "skipped_unsubscribed_source", err: fmt.Errorf(`ent: validator failed for field "AutomationFigure.skipped_unsubscribed_source": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.SkippedControlGroup(); ok {
-		if err := automationfigure.SkippedControlGroupValidator(v); err != nil {
-			return &ValidationError{Name: "skipped_control_group", err: fmt.Errorf(`ent: validator failed for field "AutomationFigure.skipped_control_group": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.SkippedUnconfirmed(); ok {
-		if err := automationfigure.SkippedUnconfirmedValidator(v); err != nil {
-			return &ValidationError{Name: "skipped_unconfirmed", err: fmt.Errorf(`ent: validator failed for field "AutomationFigure.skipped_unconfirmed": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.SkippedNoDestination(); ok {
-		if err := automationfigure.SkippedNoDestinationValidator(v); err != nil {
-			return &ValidationError{Name: "skipped_no_destination", err: fmt.Errorf(`ent: validator failed for field "AutomationFigure.skipped_no_destination": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.SkippedContactErased(); ok {
-		if err := automationfigure.SkippedContactErasedValidator(v); err != nil {
-			return &ValidationError{Name: "skipped_contact_erased", err: fmt.Errorf(`ent: validator failed for field "AutomationFigure.skipped_contact_erased": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.SkippedNoLocalTime(); ok {
-		if err := automationfigure.SkippedNoLocalTimeValidator(v); err != nil {
-			return &ValidationError{Name: "skipped_no_local_time", err: fmt.Errorf(`ent: validator failed for field "AutomationFigure.skipped_no_local_time": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.SkippedFrequencyCap(); ok {
-		if err := automationfigure.SkippedFrequencyCapValidator(v); err != nil {
-			return &ValidationError{Name: "skipped_frequency_cap", err: fmt.Errorf(`ent: validator failed for field "AutomationFigure.skipped_frequency_cap": %w`, err)}
 		}
 	}
 	if v, ok := _u.mutation.SingleZone(); ok {
@@ -1265,60 +861,6 @@ func (_u *AutomationFigureUpdateOne) sqlSave(ctx context.Context) (_node *Automa
 	if value, ok := _u.mutation.AddedSkipped(); ok {
 		_spec.AddField(automationfigure.FieldSkipped, field.TypeInt, value)
 	}
-	if value, ok := _u.mutation.SkippedSuppressed(); ok {
-		_spec.SetField(automationfigure.FieldSkippedSuppressed, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.AddedSkippedSuppressed(); ok {
-		_spec.AddField(automationfigure.FieldSkippedSuppressed, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.SkippedUnsubscribedEverything(); ok {
-		_spec.SetField(automationfigure.FieldSkippedUnsubscribedEverything, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.AddedSkippedUnsubscribedEverything(); ok {
-		_spec.AddField(automationfigure.FieldSkippedUnsubscribedEverything, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.SkippedUnsubscribedSource(); ok {
-		_spec.SetField(automationfigure.FieldSkippedUnsubscribedSource, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.AddedSkippedUnsubscribedSource(); ok {
-		_spec.AddField(automationfigure.FieldSkippedUnsubscribedSource, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.SkippedControlGroup(); ok {
-		_spec.SetField(automationfigure.FieldSkippedControlGroup, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.AddedSkippedControlGroup(); ok {
-		_spec.AddField(automationfigure.FieldSkippedControlGroup, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.SkippedUnconfirmed(); ok {
-		_spec.SetField(automationfigure.FieldSkippedUnconfirmed, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.AddedSkippedUnconfirmed(); ok {
-		_spec.AddField(automationfigure.FieldSkippedUnconfirmed, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.SkippedNoDestination(); ok {
-		_spec.SetField(automationfigure.FieldSkippedNoDestination, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.AddedSkippedNoDestination(); ok {
-		_spec.AddField(automationfigure.FieldSkippedNoDestination, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.SkippedContactErased(); ok {
-		_spec.SetField(automationfigure.FieldSkippedContactErased, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.AddedSkippedContactErased(); ok {
-		_spec.AddField(automationfigure.FieldSkippedContactErased, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.SkippedNoLocalTime(); ok {
-		_spec.SetField(automationfigure.FieldSkippedNoLocalTime, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.AddedSkippedNoLocalTime(); ok {
-		_spec.AddField(automationfigure.FieldSkippedNoLocalTime, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.SkippedFrequencyCap(); ok {
-		_spec.SetField(automationfigure.FieldSkippedFrequencyCap, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.AddedSkippedFrequencyCap(); ok {
-		_spec.AddField(automationfigure.FieldSkippedFrequencyCap, field.TypeInt, value)
-	}
 	if value, ok := _u.mutation.SingleZone(); ok {
 		_spec.SetField(automationfigure.FieldSingleZone, field.TypeInt, value)
 	}
@@ -1371,6 +913,51 @@ func (_u *AutomationFigureUpdateOne) sqlSave(ctx context.Context) (_node *Automa
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.SkipsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   automationfigure.SkipsTable,
+			Columns: []string{automationfigure.SkipsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(automationfigureskip.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedSkipsIDs(); len(nodes) > 0 && !_u.mutation.SkipsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   automationfigure.SkipsTable,
+			Columns: []string{automationfigure.SkipsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(automationfigureskip.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.SkipsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   automationfigure.SkipsTable,
+			Columns: []string{automationfigure.SkipsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(automationfigureskip.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

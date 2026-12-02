@@ -131,15 +131,26 @@ func TestAnSMSStepNeedsATextThatRenders(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
-	for name, text := range map[string]string{"blank": "  ", "bad Liquid": "{% if %}"} {
-		t.Run(name, func(t *testing.T) {
-			_, err := m.Update(t.Context(), s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID),
-				Steps: steps(smsVia(nil, text)),
-			})
+	_, err := m.Update(t.Context(), s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID),
+		Steps: steps(smsVia(nil, "{% if %}")),
+	})
 
-			require.ErrorIs(t, err, automations.ErrInvalidStep)
-		})
-	}
+	require.ErrorIs(t, err, automations.ErrInvalidStep)
+}
+
+// A blank SMS step is a draft in progress: it saves, and Publish refuses it.
+func TestABlankSMSStepIsRefusedAtPublish(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.DB.Scoped(fixtures.AcmeID)
+	m := testhelper.Module[*automations.Module](env)
+	_, err := m.Update(t.Context(), s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID),
+		Steps: steps(smsVia(nil, "  ")),
+	})
+	require.NoError(t, err, "saving a blank text does not refuse")
+
+	_, err = m.Publish(t.Context(), s, fixtures.AutomationHoldDemoID, testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID))
+
+	require.ErrorIs(t, err, automations.ErrInvalidStep)
 }
 
 // Twilio sends up to 700 UCS-2 characters (eleven segments and more): 700 save, one more is refused.

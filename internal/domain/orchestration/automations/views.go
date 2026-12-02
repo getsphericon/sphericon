@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/content/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
@@ -69,10 +70,7 @@ func (v *Views) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateIn
 // that cannot render was refused by the save.
 func (v *Views) linted(ctx context.Context, s *ent.Scoped, a *ent.Automation) (EditorView, error) {
 	out := EditorView{Automation: a}
-	version := a.Edges.DraftVersion
-	if version == nil {
-		version = a.Edges.LiveVersion
-	}
+	version := versioneddefinition.Base(a)
 	if version == nil {
 		return out, nil
 	}

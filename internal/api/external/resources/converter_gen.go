@@ -33,6 +33,7 @@ import (
 	brandkits "github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	workspaces "github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	auditlog "github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
+	approval "github.com/getsphericon/sphericon/internal/domain/orchestration/approval"
 	automations "github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	broadcasts "github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -311,7 +312,7 @@ func (c *ConverterImpl) AuthorsToResources(source []ent.AuthorRecord) []external
 	}
 	return externalapiAuthorList
 }
-func (c *ConverterImpl) AutomationDraftReviewToResource(source automations.Review) external.AutomationDraftReview {
+func (c *ConverterImpl) AutomationDraftReviewToResource(source approval.Review) external.AutomationDraftReview {
 	var externalapiAutomationDraftReview external.AutomationDraftReview
 	externalapiAutomationDraftReview.Revision = revision(source.Revision)
 	externalapiAutomationDraftReview.Authors = c.AuthorsToResources(source.Authors)
@@ -395,7 +396,7 @@ func (c *ConverterImpl) AutomationReportToResource(source automations.Report) ex
 	if source.VersionSteps != nil {
 		externalapiAutomationReport.VersionSteps = make([]external.AutomationVersionStepFigures, len(source.VersionSteps))
 		for k := 0; k < len(source.VersionSteps); k++ {
-			externalapiAutomationReport.VersionSteps[k] = c.automationsVersionStepFiguresToExternalapiAutomationVersionStepFigures(source.VersionSteps[k])
+			externalapiAutomationReport.VersionSteps[k] = c.AutomationVersionStepFiguresToResource(source.VersionSteps[k])
 		}
 	}
 	if source.Paths != nil {
@@ -470,6 +471,27 @@ func (c *ConverterImpl) AutomationToResource(source *ent.Automation) (external.A
 		externalapiAutomationResource.UpdatedAt = timestamp((*source).UpdatedAt)
 	}
 	return externalapiAutomationResource, nil
+}
+func (c *ConverterImpl) AutomationVersionStepFiguresToResource(source automations.VersionStepFigures) external.AutomationVersionStepFigures {
+	var externalapiAutomationVersionStepFigures external.AutomationVersionStepFigures
+	externalapiAutomationVersionStepFigures.Version = count(source.Version)
+	externalapiAutomationVersionStepFigures.StepId = c.automationstepIDToExternalapiStepId(source.StepFigures.StepID)
+	externalapiAutomationVersionStepFigures.Sent = count(source.StepFigures.Sent)
+	externalapiAutomationVersionStepFigures.Skipped = count(source.StepFigures.Skipped)
+	if source.StepFigures.SkippedByReason != nil {
+		externalapiAutomationVersionStepFigures.SkippedByReason = make([]external.SkippedReasonCount, len(source.StepFigures.SkippedByReason))
+		for i := 0; i < len(source.StepFigures.SkippedByReason); i++ {
+			externalapiAutomationVersionStepFigures.SkippedByReason[i] = c.SkippedReasonCountToResource(source.StepFigures.SkippedByReason[i])
+		}
+	}
+	if source.StepFigures.WaitingByCause != nil {
+		externalapiAutomationVersionStepFigures.WaitingByCause = make([]external.DeferralCauseCount, len(source.StepFigures.WaitingByCause))
+		for j := 0; j < len(source.StepFigures.WaitingByCause); j++ {
+			externalapiAutomationVersionStepFigures.WaitingByCause[j] = c.DeferralCauseCountToResource(source.StepFigures.WaitingByCause[j])
+		}
+	}
+	externalapiAutomationVersionStepFigures.SingleZone = count(source.StepFigures.SingleZone)
+	return externalapiAutomationVersionStepFigures
 }
 func (c *ConverterImpl) AutomationVersionToResource(source *ent.AutomationVersion) (external.AutomationVersion, error) {
 	var externalapiAutomationVersion external.AutomationVersion
@@ -1983,16 +2005,23 @@ func (c *ConverterImpl) ReviewHostToResource(source knownhosts.Reviewed) externa
 	externalapiReviewHost.URL = optNonEmpty(source.Host.URL)
 	return externalapiReviewHost
 }
-func (c *ConverterImpl) RuleActionStatusToResource(source rules.Outcome) external.RuleActionStatus {
+func (c *ConverterImpl) RuleActionResultToResource(source ruleaction.Result) external.RuleActionResult {
+	var externalapiRuleActionResult external.RuleActionResult
+	externalapiRuleActionResult.Type = c.RuleActionTypeToResource(source.Type)
+	externalapiRuleActionResult.Status = c.RuleActionStatusToResource(source.Status)
+	externalapiRuleActionResult.Detail = optNonEmpty(source.Detail)
+	return externalapiRuleActionResult
+}
+func (c *ConverterImpl) RuleActionStatusToResource(source ruleaction.Outcome) external.RuleActionStatus {
 	var externalapiRuleActionStatus external.RuleActionStatus
 	switch source {
-	case rules.Failed:
+	case ruleaction.Failed:
 		externalapiRuleActionStatus = external.RuleActionStatusFailed
-	case rules.Pending:
+	case ruleaction.Pending:
 		externalapiRuleActionStatus = external.RuleActionStatusPending
-	case rules.Skipped:
+	case ruleaction.Skipped:
 		externalapiRuleActionStatus = external.RuleActionStatusSkipped
-	case rules.Succeeded:
+	case ruleaction.Succeeded:
 		externalapiRuleActionStatus = external.RuleActionStatusSucceeded
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -2015,7 +2044,7 @@ func (c *ConverterImpl) RuleActionTypeToResource(source ruleaction.Type) externa
 	}
 	return externalapiRuleActionType
 }
-func (c *ConverterImpl) RuleDraftReviewToResource(source rules.Review) external.RuleDraftReview {
+func (c *ConverterImpl) RuleDraftReviewToResource(source approval.Review) external.RuleDraftReview {
 	var externalapiRuleDraftReview external.RuleDraftReview
 	externalapiRuleDraftReview.Revision = revision(source.Revision)
 	externalapiRuleDraftReview.Authors = c.AuthorsToResources(source.Authors)
@@ -2064,7 +2093,12 @@ func (c *ConverterImpl) RuleFiringToResource(source *ent.RuleFiring) external.Ru
 		externalapiRuleFiringResource.ContactId = external.EntityId((*source).ContactID)
 		externalapiRuleFiringResource.Action = (*source).Action
 		externalapiRuleFiringResource.EventSourceId = (*source).SourceID
-		externalapiRuleFiringResource.Results = ruleResults(c, (*source).Results)
+		if (*source).Results != nil {
+			externalapiRuleFiringResource.Results = make([]external.RuleActionResult, len((*source).Results))
+			for i := 0; i < len((*source).Results); i++ {
+				externalapiRuleFiringResource.Results[i] = c.RuleActionResultToResource((*source).Results[i])
+			}
+		}
 		externalapiRuleFiringResource.CompletedAt = optTimestamp((*source).CompletedAt)
 		externalapiRuleFiringResource.CreatedAt = timestamp((*source).CreatedAt)
 	}
@@ -3101,27 +3135,6 @@ func (c *ConverterImpl) automationsStepFiguresToExternalapiAutomationStepFigures
 	}
 	externalapiAutomationStepFigures.SingleZone = count(source.SingleZone)
 	return externalapiAutomationStepFigures
-}
-func (c *ConverterImpl) automationsVersionStepFiguresToExternalapiAutomationVersionStepFigures(source automations.VersionStepFigures) external.AutomationVersionStepFigures {
-	var externalapiAutomationVersionStepFigures external.AutomationVersionStepFigures
-	externalapiAutomationVersionStepFigures.Version = count(source.Version)
-	externalapiAutomationVersionStepFigures.StepId = external.StepId(source.StepID)
-	externalapiAutomationVersionStepFigures.Sent = count(source.Sent)
-	externalapiAutomationVersionStepFigures.Skipped = count(source.Skipped)
-	if source.SkippedByReason != nil {
-		externalapiAutomationVersionStepFigures.SkippedByReason = make([]external.SkippedReasonCount, len(source.SkippedByReason))
-		for i := 0; i < len(source.SkippedByReason); i++ {
-			externalapiAutomationVersionStepFigures.SkippedByReason[i] = c.SkippedReasonCountToResource(source.SkippedByReason[i])
-		}
-	}
-	if source.WaitingByCause != nil {
-		externalapiAutomationVersionStepFigures.WaitingByCause = make([]external.DeferralCauseCount, len(source.WaitingByCause))
-		for j := 0; j < len(source.WaitingByCause); j++ {
-			externalapiAutomationVersionStepFigures.WaitingByCause[j] = c.DeferralCauseCountToResource(source.WaitingByCause[j])
-		}
-	}
-	externalapiAutomationVersionStepFigures.SingleZone = count(source.SingleZone)
-	return externalapiAutomationVersionStepFigures
 }
 func (c *ConverterImpl) automationsWaitUntilFiguresToExternalapiAutomationWaitUntilFigures(source automations.WaitUntilFigures) external.AutomationWaitUntilFigures {
 	var externalapiAutomationWaitUntilFigures external.AutomationWaitUntilFigures

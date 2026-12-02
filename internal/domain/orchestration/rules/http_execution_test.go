@@ -52,9 +52,7 @@ func TestHTTPExecutionRecordsSuccessOnItsFiring(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, jobrun.Outcome{}, decision)
 	stored := env.DB.RuleFiring.GetX(t.Context(), f.ID)
-	results, err := rules.DecodeResults(stored.Results)
-	require.NoError(t, err)
-	assert.Equal(t, []rules.Result{{Type: ruleaction.HTTP, Status: rules.Succeeded}}, results)
+	assert.Equal(t, []ruleaction.Result{{Type: ruleaction.HTTP, Status: ruleaction.Succeeded}}, stored.Results)
 	assert.NotNil(t, stored.CompletedAt)
 }
 
@@ -69,9 +67,7 @@ func TestHTTPExecutionLeavesTemporaryFailuresPendingUntilRecovery(t *testing.T) 
 	require.Error(t, decision.Err)
 	assert.Zero(t, decision.Wait)
 	stored := env.DB.RuleFiring.GetX(t.Context(), f.ID)
-	results, err := rules.DecodeResults(stored.Results)
-	require.NoError(t, err)
-	assert.Equal(t, []rules.Result{{Type: ruleaction.HTTP, Status: rules.Pending}}, results)
+	assert.Equal(t, []ruleaction.Result{{Type: ruleaction.HTTP, Status: ruleaction.Pending}}, stored.Results)
 	assert.Nil(t, stored.CompletedAt)
 
 	attempt := executionAttempt()
@@ -80,9 +76,7 @@ func TestHTTPExecutionLeavesTemporaryFailuresPendingUntilRecovery(t *testing.T) 
 	require.NoError(t, err)
 	assert.Equal(t, jobrun.Outcome{}, decision)
 	stored = env.DB.RuleFiring.GetX(t.Context(), f.ID)
-	results, err = rules.DecodeResults(stored.Results)
-	require.NoError(t, err)
-	assert.Equal(t, []rules.Result{{Type: ruleaction.HTTP, Status: rules.Succeeded}}, results)
+	assert.Equal(t, []ruleaction.Result{{Type: ruleaction.HTTP, Status: ruleaction.Succeeded}}, stored.Results)
 	assert.NotNil(t, stored.CompletedAt)
 }
 
@@ -95,9 +89,7 @@ func TestHTTPExecutionRecordsAGivenUpCallAsFailed(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, jobrun.Outcome{}, decision)
 	stored := env.DB.RuleFiring.GetX(t.Context(), f.ID)
-	results, err := rules.DecodeResults(stored.Results)
-	require.NoError(t, err)
-	assert.Equal(t, []rules.Result{{Type: ruleaction.HTTP, Status: rules.Failed, Detail: "http_status 404: gone"}}, results)
+	assert.Equal(t, []ruleaction.Result{{Type: ruleaction.HTTP, Status: ruleaction.Failed, Detail: "http_status 404: gone"}}, stored.Results)
 	assert.NotNil(t, stored.CompletedAt)
 }
 
@@ -115,9 +107,8 @@ func TestHTTPExecutionRejectsAnInvalidRenderedBody(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, jobrun.Outcome{}, decision)
 	stored := env.DB.RuleFiring.GetX(t.Context(), f.ID)
-	results, err := rules.DecodeResults(stored.Results)
-	require.NoError(t, err)
-	assert.Equal(t, rules.Failed, results[0].Status)
+	results := stored.Results
+	assert.Equal(t, ruleaction.Failed, results[0].Status)
 	assert.Contains(t, results[0].Detail, "invalid_body: ")
 	assert.NotNil(t, stored.CompletedAt)
 }
@@ -134,9 +125,7 @@ func TestHTTPExecutionDoesNotRepeatADecidedAction(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, jobrun.Outcome{}, decision)
 	stored := env.DB.RuleFiring.GetX(t.Context(), f.ID)
-	results, err := rules.DecodeResults(stored.Results)
-	require.NoError(t, err)
-	assert.Equal(t, []rules.Result{{Type: ruleaction.HTTP, Status: rules.Succeeded}}, results)
+	assert.Equal(t, []ruleaction.Result{{Type: ruleaction.HTTP, Status: ruleaction.Succeeded}}, stored.Results)
 }
 
 func TestHTTPExecutionOfAnErasedFiringDoesNothing(t *testing.T) {
@@ -166,9 +155,7 @@ func TestHTTPExecutionRecordsAMissingContactAsFailed(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, jobrun.Outcome{}, decision)
 	stored := env.DB.RuleFiring.GetX(t.Context(), f.ID)
-	results, err := rules.DecodeResults(stored.Results)
-	require.NoError(t, err)
-	assert.Equal(t, []rules.Result{{Type: ruleaction.HTTP, Status: rules.Failed, Detail: "contact not found"}}, results)
+	assert.Equal(t, []ruleaction.Result{{Type: ruleaction.HTTP, Status: ruleaction.Failed, Detail: "contact not found"}}, stored.Results)
 	assert.NotNil(t, stored.CompletedAt)
 }
 
@@ -181,11 +168,10 @@ func TestHTTPExecutionDecidesOnlyTheSelectedPendingAction(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, jobrun.Outcome{}, decision)
 	stored := env.DB.RuleFiring.GetX(t.Context(), f.ID)
-	results, err := rules.DecodeResults(stored.Results)
-	require.NoError(t, err)
-	assert.Equal(t, []rules.Result{
-		{Type: ruleaction.HTTP, Status: rules.Pending},
-		{Type: ruleaction.HTTP, Status: rules.Succeeded},
+	results := stored.Results
+	assert.Equal(t, []ruleaction.Result{
+		{Type: ruleaction.HTTP, Status: ruleaction.Pending},
+		{Type: ruleaction.HTTP, Status: ruleaction.Succeeded},
 	}, results)
 	assert.Nil(t, stored.CompletedAt)
 }
@@ -206,8 +192,6 @@ func TestHTTPExecutionWaitsUntilRetryAfterFromTheResponseTime(t *testing.T) {
 	assert.Equal(t, jobrun.Outcome{Wait: 90 * time.Second}, decision)
 	stored, err := s.RuleFiring().Get(t.Context(), fixtures.RuleFiringHTTPPendingID)
 	require.NoError(t, err)
-	results, err := rules.DecodeResults(stored.Results)
-	require.NoError(t, err)
-	assert.Equal(t, []rules.Result{{Type: ruleaction.HTTP, Status: rules.Pending}}, results)
+	assert.Equal(t, []ruleaction.Result{{Type: ruleaction.HTTP, Status: ruleaction.Pending}}, stored.Results)
 	assert.Nil(t, stored.CompletedAt)
 }

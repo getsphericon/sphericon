@@ -98,28 +98,8 @@ func TestAClaimRacingCancelLoses(t *testing.T) {
 	assert.Equal(t, broadcasts.Stats{Recipients: 1, Cancelled: 1}, d.stats())
 }
 
-// A failure that races Cancel loses too: a Recipient whose Contact has no address is failed by a
-// row of its own, and a Cancel that lands right after that row is written withdraws it.
-func TestAFailureRacingCancelLoses(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	d.env.Feed(t, func(tx *ent.Client) error {
-		return tx.Contact.UpdateOneID(fixtures.ContactAliceID).ClearEmail().Exec(d.t.Context())
-	})
-	alice := d.recipient(fixtures.ContactAliceID)
-	cancelled := make(chan broadcasts.Cancelled, 1)
-	d.env.DB.OutboundMessage.Use(cancelAfterTheClaim(d, cancelled))
-
-	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, alice))
-
-	answer := testhelper.Receive(t, cancelled, "Cancel landed after the failure")
-	assert.Equal(t, broadcast.StatusCancelled, answer.Broadcast.Status)
-	sent := d.messages(alice)
-	assert.Empty(t, sent)
-	assert.Equal(t, broadcasts.Stats{Recipients: 1, Cancelled: 1}, d.stats())
-}
-
 // A Skipped that races Cancel loses too: a Recipient Send-eligibility forbids (Alice opted out of
-// Broadcasts) is Skipped before any claim, and a Cancel that lands right after its row is written
+// Broadcasts) or with no address to send to is Skipped before any claim, and a Cancel that lands right after its row is written
 // withdraws it.
 func TestASkippedRacingCancelLoses(t *testing.T) {
 	d := newDelivery(t, time.Now)

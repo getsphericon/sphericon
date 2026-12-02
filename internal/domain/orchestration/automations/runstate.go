@@ -83,6 +83,12 @@ func machine(s *ent.Scoped, runID int64, endedAt time.Time, extra func(*ent.Auto
 			return n > 0, err
 		},
 	})
+	return permitted(m)
+}
+
+// permitted configures m with the Enrollment's table: `active` moves to each end, and every other
+// state is final.
+func permitted(m *stateless.StateMachine) *stateless.StateMachine {
 	m.Configure(automationrun.StatusActive).
 		Permit(triggerComplete, automationrun.StatusCompleted).
 		Permit(triggerFail, automationrun.StatusFailed).
@@ -173,15 +179,12 @@ func enrollmentChange(s *ent.Scoped, action string, run *ent.AutomationRun) *eve
 	}
 }
 
-// isActive reports, from a fresh read through the lifecycle table, whether the Enrollment
-// can still move: a step that finds it exited, completed or failed stops quietly. A run
-// that no longer exists (erased with its Contact) is not active either.
-func isActive(ctx context.Context, s *ent.Scoped, runID int64) (bool, error) {
-	ok, err := machine(s, runID, time.Time{}, nil).CanFireCtx(ctx, triggerExit)
-	if ent.IsNotFound(err) {
-		return false, nil
-	}
-	return ok, err
+// isActive reports, through the lifecycle table, whether the Enrollment as just loaded can still
+// move: a step that finds it exited, completed or failed stops quietly. The table reads the loaded
+// row, not the database again: a move that races this check loses its compare-and-swap anyway.
+func isActive(ctx context.Context, run *ent.AutomationRun) (bool, error) {
+	loaded := func(context.Context) (automationrun.Status, error) { return run.Status, nil }
+	return permitted(lifecycle.New(lifecycle.Storage[automationrun.Status]{Read: loaded})).CanFireCtx(ctx, triggerExit)
 }
 
 // stale reports that err means the Enrollment is no longer there to move: another writer

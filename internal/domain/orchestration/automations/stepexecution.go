@@ -232,17 +232,44 @@ func (m *StepExecution) start(ctx context.Context, s *ent.Scoped, makeEnrollment
 		if !e.stepping {
 			return nil
 		}
-		run, err := ts.AutomationRun().Get(ctx, e.runID)
-		if err != nil {
-			return err
-		}
 		// A first Step that is a wait is due later: its job runs then.
-		return q.Enqueue(ctx, RunStepArgs{WorkspaceID: ts.WorkspaceID(), RunID: e.runID, StepID: lo.FromPtr(run.CurrentStepID)}, scheduled(run.ResumeAt))
+		return q.Enqueue(ctx, RunStepArgs{WorkspaceID: ts.WorkspaceID(), RunID: e.runID, StepID: e.first}, scheduled(e.due))
 	})
 	if err != nil {
 		return EnrollOnRuleResult{}, err
 	}
 	return made, nil
+}
+
+// standing loads the Enrollment runID and the version it began on, when the Enrollment can still
+// take step; a nil run is a stale job that does nothing: the Enrollment is erased with its Contact
+// (ADR 0021), has left `active`, or stands elsewhere than step. The context returned carries the
+// chain the Enrollment keeps, however long it waited (ADR 0127), so what the step publishes is
+// published on its behalf.
+func (m *StepExecution) standing(ctx context.Context, s *ent.Scoped, runID int64, step automationstep.ID) (context.Context, *ent.AutomationRun, runVersion, error) {
+	run, err := s.AutomationRun().Get(ctx, runID)
+	if ent.IsNotFound(err) {
+		return ctx, nil, runVersion{}, nil
+	}
+	if err != nil {
+		return ctx, nil, runVersion{}, fmt.Errorf("load run %d: %w", runID, err)
+	}
+	ctx = events.PassingThrough(ctx, run.Chain...)
+	// The lifecycle table decides whether the Enrollment can still move: a step that finds it
+	// exited, completed or failed stops before it sends, tags or advances.
+	if live, err := isActive(ctx, run); err != nil {
+		return ctx, nil, runVersion{}, err
+	} else if !live || lo.FromPtr(run.CurrentStepID) != step {
+		return ctx, nil, runVersion{}, nil
+	}
+	// The steps are the ones of the version the Enrollment began on, whatever the Automation
+	// holds now (ADR 0049). The tree is indexed once, as it is decoded: where each Step stands and
+	// what follows it.
+	version, err := m.trees.of(ctx, s, run.VersionID)
+	if err != nil {
+		return ctx, nil, runVersion{}, fmt.Errorf("load version %d of run %d: %w", run.VersionID, run.ID, err)
+	}
+	return ctx, run, version, nil
 }
 
 // Step executes the Step of the id step of the Enrollment runID and queues what follows it, in one
@@ -257,34 +284,9 @@ func (m *StepExecution) start(ctx context.Context, s *ent.Scoped, makeEnrollment
 // Step only turns its Outcome into the Enrollment's next state. Whatever the Step publishes carries
 // the Enrollment's chain (ADR 0127).
 func (m *StepExecution) Step(ctx context.Context, s *ent.Scoped, runID int64, step automationstep.ID) error {
-	run, err := s.AutomationRun().Get(ctx, runID)
-	if ent.IsNotFound(err) {
-		return nil
-	}
-	if err != nil {
-		return fmt.Errorf("load run %d: %w", runID, err)
-	}
-	// What the Step publishes is published on behalf of the Enrollment: it carries the chain the
-	// Enrollment keeps, however long it waited (ADR 0127).
-	ctx = events.PassingThrough(ctx, run.Chain...)
-	// The lifecycle table decides whether the Enrollment can still move: a step that finds it
-	// exited, completed or failed stops before it sends, tags or advances.
-	if live, err := isActive(ctx, s, run.ID); err != nil {
+	ctx, run, version, err := m.standing(ctx, s, runID, step)
+	if err != nil || run == nil {
 		return err
-	} else if !live || lo.FromPtr(run.CurrentStepID) != step {
-		return nil
-	}
-
-	a, err := s.Automation().Get(ctx, run.AutomationID)
-	if err != nil {
-		return err
-	}
-	// The steps are the ones of the version the Enrollment began on, whatever the Automation
-	// holds now (ADR 0049). The tree is indexed once, as it is decoded: where each Step stands and
-	// what follows it.
-	version, err := m.trees.of(ctx, s, run.VersionID)
-	if err != nil {
-		return fmt.Errorf("load version %d of run %d: %w", run.VersionID, run.ID, err)
 	}
 	st, ok := version.index.Step(step)
 	if !ok {
@@ -338,12 +340,12 @@ func (m *StepExecution) Step(ctx context.Context, s *ent.Scoped, runID int64, st
 		// the Enrollment on through ExecuteHTTP.
 		return m.enqueue(ctx, s, RunHTTPStepArgs{WorkspaceID: s.WorkspaceID(), RunID: run.ID, StepID: step}, nil)
 
+	case automationstep.Sending:
+		// The send names its Step by the id the Enrollment stands on (ADR 0122): the send
+		// reads no position.
+		return m.send(ctx, s, run, at, SendStep{Step: *st})
+
 	default:
-		if _, sends := st.Kind().Channel(); sends {
-			// The send names its Step by the id the Enrollment stands on (ADR 0122): the send
-			// reads no position.
-			return m.send(ctx, s, a, run, at, SendStep{Step: *st})
-		}
 		return m.fail(ctx, s, run.ID, fmt.Errorf("unknown step type %q", st.Kind()))
 	}
 }
@@ -484,10 +486,15 @@ func (m *StepExecution) tag(ctx context.Context, s *ent.Scoped, run *ent.Automat
 // one to the Destination that refused it, while its other Steps run (ADR 0081, ADR 0127). A Failed
 // send fails the Enrollment, except one the provider refused for that message alone
 // (Result.MessageOnly), which moves on too.
-func (m *StepExecution) send(ctx context.Context, s *ent.Scoped, a *ent.Automation, run *ent.AutomationRun, at place, st SendStep) error {
+func (m *StepExecution) send(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, at place, st SendStep) error {
 	content, err := st.Content()
 	if err != nil {
 		return m.fail(ctx, s, run.ID, err)
+	}
+	// Only a send step reads the Automation: its message is sent on the Automation's behalf.
+	a, err := s.Automation().Get(ctx, run.AutomationID)
+	if err != nil {
+		return err
 	}
 	c, err := s.Contact().Get(ctx, run.ContactID)
 	if err != nil {

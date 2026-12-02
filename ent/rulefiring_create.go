@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/ruleversion"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
 )
 
 // RuleFiringCreate is the builder for creating a RuleFiring entity.
@@ -91,30 +92,14 @@ func (_c *RuleFiringCreate) SetVersionID(v int64) *RuleFiringCreate {
 }
 
 // SetProperties sets the "properties" field.
-func (_c *RuleFiringCreate) SetProperties(v string) *RuleFiringCreate {
+func (_c *RuleFiringCreate) SetProperties(v map[string]interface{}) *RuleFiringCreate {
 	_c.mutation.SetProperties(v)
 	return _c
 }
 
-// SetNillableProperties sets the "properties" field if the given value is not nil.
-func (_c *RuleFiringCreate) SetNillableProperties(v *string) *RuleFiringCreate {
-	if v != nil {
-		_c.SetProperties(*v)
-	}
-	return _c
-}
-
 // SetResults sets the "results" field.
-func (_c *RuleFiringCreate) SetResults(v string) *RuleFiringCreate {
+func (_c *RuleFiringCreate) SetResults(v []ruleaction.Result) *RuleFiringCreate {
 	_c.mutation.SetResults(v)
-	return _c
-}
-
-// SetNillableResults sets the "results" field if the given value is not nil.
-func (_c *RuleFiringCreate) SetNillableResults(v *string) *RuleFiringCreate {
-	if v != nil {
-		_c.SetResults(*v)
-	}
 	return _c
 }
 
@@ -308,11 +293,11 @@ func (_c *RuleFiringCreate) createSpec() (*RuleFiring, *sqlgraph.CreateSpec) {
 		_node.SourceID = value
 	}
 	if value, ok := _c.mutation.Properties(); ok {
-		_spec.SetField(rulefiring.FieldProperties, field.TypeString, value)
-		_node.Properties = &value
+		_spec.SetField(rulefiring.FieldProperties, field.TypeJSON, value)
+		_node.Properties = value
 	}
 	if value, ok := _c.mutation.Results(); ok {
-		_spec.SetField(rulefiring.FieldResults, field.TypeString, value)
+		_spec.SetField(rulefiring.FieldResults, field.TypeJSON, value)
 		_node.Results = value
 	}
 	if value, ok := _c.mutation.CompletedAt(); ok {
@@ -524,7 +509,7 @@ func (u *RuleFiringUpsert) UpdateVersionID() *RuleFiringUpsert {
 }
 
 // SetProperties sets the "properties" field.
-func (u *RuleFiringUpsert) SetProperties(v string) *RuleFiringUpsert {
+func (u *RuleFiringUpsert) SetProperties(v map[string]interface{}) *RuleFiringUpsert {
 	u.Set(rulefiring.FieldProperties, v)
 	return u
 }
@@ -542,7 +527,7 @@ func (u *RuleFiringUpsert) ClearProperties() *RuleFiringUpsert {
 }
 
 // SetResults sets the "results" field.
-func (u *RuleFiringUpsert) SetResults(v string) *RuleFiringUpsert {
+func (u *RuleFiringUpsert) SetResults(v []ruleaction.Result) *RuleFiringUpsert {
 	u.Set(rulefiring.FieldResults, v)
 	return u
 }
@@ -721,7 +706,7 @@ func (u *RuleFiringUpsertOne) UpdateVersionID() *RuleFiringUpsertOne {
 }
 
 // SetProperties sets the "properties" field.
-func (u *RuleFiringUpsertOne) SetProperties(v string) *RuleFiringUpsertOne {
+func (u *RuleFiringUpsertOne) SetProperties(v map[string]interface{}) *RuleFiringUpsertOne {
 	return u.Update(func(s *RuleFiringUpsert) {
 		s.SetProperties(v)
 	})
@@ -742,7 +727,7 @@ func (u *RuleFiringUpsertOne) ClearProperties() *RuleFiringUpsertOne {
 }
 
 // SetResults sets the "results" field.
-func (u *RuleFiringUpsertOne) SetResults(v string) *RuleFiringUpsertOne {
+func (u *RuleFiringUpsertOne) SetResults(v []ruleaction.Result) *RuleFiringUpsertOne {
 	return u.Update(func(s *RuleFiringUpsert) {
 		s.SetResults(v)
 	})
@@ -1092,7 +1077,7 @@ func (u *RuleFiringUpsertBulk) UpdateVersionID() *RuleFiringUpsertBulk {
 }
 
 // SetProperties sets the "properties" field.
-func (u *RuleFiringUpsertBulk) SetProperties(v string) *RuleFiringUpsertBulk {
+func (u *RuleFiringUpsertBulk) SetProperties(v map[string]interface{}) *RuleFiringUpsertBulk {
 	return u.Update(func(s *RuleFiringUpsert) {
 		s.SetProperties(v)
 	})
@@ -1113,7 +1098,7 @@ func (u *RuleFiringUpsertBulk) ClearProperties() *RuleFiringUpsertBulk {
 }
 
 // SetResults sets the "results" field.
-func (u *RuleFiringUpsertBulk) SetResults(v string) *RuleFiringUpsertBulk {
+func (u *RuleFiringUpsertBulk) SetResults(v []ruleaction.Result) *RuleFiringUpsertBulk {
 	return u.Update(func(s *RuleFiringUpsert) {
 		s.SetResults(v)
 	})

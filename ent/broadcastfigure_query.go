@@ -4,6 +4,7 @@ package ent
 
 import (
 	"context"
+	"database/sql/driver"
 	"fmt"
 	"math"
 
@@ -14,6 +15,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastfigure"
+	"github.com/getsphericon/sphericon/ent/broadcastfigureskip"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/workspace"
 )
@@ -26,6 +28,7 @@ type BroadcastFigureQuery struct {
 	inters        []Interceptor
 	predicates    []predicate.BroadcastFigure
 	withWorkspace *WorkspaceQuery
+	withSkips     *BroadcastFigureSkipQuery
 	withBroadcast *BroadcastQuery
 	modifiers     []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
@@ -79,6 +82,28 @@ func (_q *BroadcastFigureQuery) QueryWorkspace() *WorkspaceQuery {
 			sqlgraph.From(broadcastfigure.Table, broadcastfigure.FieldID, selector),
 			sqlgraph.To(workspace.Table, workspace.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, broadcastfigure.WorkspaceTable, broadcastfigure.WorkspaceColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QuerySkips chains the current query on the "skips" edge.
+func (_q *BroadcastFigureQuery) QuerySkips() *BroadcastFigureSkipQuery {
+	query := (&BroadcastFigureSkipClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(broadcastfigure.Table, broadcastfigure.FieldID, selector),
+			sqlgraph.To(broadcastfigureskip.Table, broadcastfigureskip.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, broadcastfigure.SkipsTable, broadcastfigure.SkipsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -301,6 +326,7 @@ func (_q *BroadcastFigureQuery) Clone() *BroadcastFigureQuery {
 		inters:        append([]Interceptor{}, _q.inters...),
 		predicates:    append([]predicate.BroadcastFigure{}, _q.predicates...),
 		withWorkspace: _q.withWorkspace.Clone(),
+		withSkips:     _q.withSkips.Clone(),
 		withBroadcast: _q.withBroadcast.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
@@ -317,6 +343,17 @@ func (_q *BroadcastFigureQuery) WithWorkspace(opts ...func(*WorkspaceQuery)) *Br
 		opt(query)
 	}
 	_q.withWorkspace = query
+	return _q
+}
+
+// WithSkips tells the query-builder to eager-load the nodes that are connected to
+// the "skips" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *BroadcastFigureQuery) WithSkips(opts ...func(*BroadcastFigureSkipQuery)) *BroadcastFigureQuery {
+	query := (&BroadcastFigureSkipClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withSkips = query
 	return _q
 }
 
@@ -409,8 +446,9 @@ func (_q *BroadcastFigureQuery) sqlAll(ctx context.Context, hooks ...queryHook) 
 	var (
 		nodes       = []*BroadcastFigure{}
 		_spec       = _q.querySpec()
-		loadedTypes = [2]bool{
+		loadedTypes = [3]bool{
 			_q.withWorkspace != nil,
+			_q.withSkips != nil,
 			_q.withBroadcast != nil,
 		}
 	)
@@ -438,6 +476,13 @@ func (_q *BroadcastFigureQuery) sqlAll(ctx context.Context, hooks ...queryHook) 
 	if query := _q.withWorkspace; query != nil {
 		if err := _q.loadWorkspace(ctx, query, nodes, nil,
 			func(n *BroadcastFigure, e *Workspace) { n.Edges.Workspace = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withSkips; query != nil {
+		if err := _q.loadSkips(ctx, query, nodes,
+			func(n *BroadcastFigure) { n.Edges.Skips = []*BroadcastFigureSkip{} },
+			func(n *BroadcastFigure, e *BroadcastFigureSkip) { n.Edges.Skips = append(n.Edges.Skips, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -476,6 +521,36 @@ func (_q *BroadcastFigureQuery) loadWorkspace(ctx context.Context, query *Worksp
 		for i := range nodes {
 			assign(nodes[i], n)
 		}
+	}
+	return nil
+}
+func (_q *BroadcastFigureQuery) loadSkips(ctx context.Context, query *BroadcastFigureSkipQuery, nodes []*BroadcastFigure, init func(*BroadcastFigure), assign func(*BroadcastFigure, *BroadcastFigureSkip)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*BroadcastFigure)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(broadcastfigureskip.FieldFigureID)
+	}
+	query.Where(predicate.BroadcastFigureSkip(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(broadcastfigure.SkipsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.FigureID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "figure_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
 	}
 	return nil
 }

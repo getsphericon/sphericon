@@ -23,13 +23,18 @@ func applyHealth(t *rapid.T, before *ent.WebhookEndpoint, change webhookendpoint
 		before.Edges.Health = &ent.WebhookEndpointHealth{} // a healthy run
 	}
 	var stored webhookendpoints.HealthState
-	machine := webhookendpoints.HealthMachine(before, change, lifecycle.Storage[webhookendpoints.HealthState]{Write: func(_ context.Context, _, to webhookendpoints.HealthState) (bool, error) {
+	machine := webhookendpoints.HealthMachine(before, change.Judge(before), everyTrigger(lifecycle.Storage[webhookendpoints.HealthState]{Write: func(_ context.Context, _, to webhookendpoints.HealthState) (bool, error) {
 		stored = to
 		return true, nil
-	}})
+	}}))
 	err := machine.FireCtx(t.Context(), change.Trigger)
 	require.NoError(t, err)
 	return stored
+}
+
+// everyTrigger gives each trigger the one write.
+func everyTrigger(write lifecycle.Storage[webhookendpoints.HealthState]) webhookendpoints.HealthWrites {
+	return webhookendpoints.HealthWrites{Succeed: write, Fail: write, Enable: write, Disable: write}
 }
 
 func healthyEndpoint() *ent.WebhookEndpoint {
@@ -123,9 +128,9 @@ func TestInternalHealthChangesStillRequireTheConditionalWrite(t *testing.T) {
 			Failure: &webhook.DeliveryError{Kind: webhook.KindHTTPStatus, Status: http.StatusServiceUnavailable}, At: now}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			machine := webhookendpoints.HealthMachine(tc.before, tc.change, lifecycle.Storage[webhookendpoints.HealthState]{Write: func(context.Context, webhookendpoints.HealthState, webhookendpoints.HealthState) (bool, error) {
+			machine := webhookendpoints.HealthMachine(tc.before, tc.change.Judge(tc.before), everyTrigger(lifecycle.Storage[webhookendpoints.HealthState]{Write: func(context.Context, webhookendpoints.HealthState, webhookendpoints.HealthState) (bool, error) {
 				return false, nil
-			}})
+			}}))
 
 			err := machine.FireCtx(t.Context(), tc.change.Trigger)
 

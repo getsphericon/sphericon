@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationauthor"
 	"github.com/getsphericon/sphericon/ent/automationfigure"
+	"github.com/getsphericon/sphericon/ent/automationfigureskip"
 	"github.com/getsphericon/sphericon/ent/automationoccurrencecursor"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
@@ -29,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastfigure"
+	"github.com/getsphericon/sphericon/ent/broadcastfigureskip"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
@@ -7064,6 +7066,7 @@ func (s *Scoped) writeAutomationFigure(ctx context.Context, verb string, where [
 // statement for all of them (verifyRefs).
 func (s *Scoped) checkAutomationFigure(ctx context.Context, ms ...*AutomationFigureMutation) error {
 	return s.verifyRefs(ctx,
+		scopedRef{name: "skips", entity: "AutomationFigureSkip", table: "automation_figure_skips", ids: refIDs(ms, (*AutomationFigureMutation).SkipsIDs)},
 		scopedRef{name: "automation", entity: "Automation", table: "automations", ids: refIDs(ms, (*AutomationFigureMutation).AutomationIDs)},
 		scopedRef{name: "version", entity: "AutomationVersion", table: "automation_versions", ids: refIDs(ms, (*AutomationFigureMutation).VersionIDs)},
 	)
@@ -7267,168 +7270,6 @@ func (x *AutomationFigureScopedCreate) SetNillableSkipped(v *int) *AutomationFig
 
 const RoleOf_AutomationFigureScopedCreate_SetNillableSkipped = RoleStep
 
-// SetSkippedSuppressed sets the "skipped_suppressed" field.
-func (x *AutomationFigureScopedCreate) SetSkippedSuppressed(v int) *AutomationFigureScopedCreate {
-	x.set = append(x.set, func(b *AutomationFigureCreate) { b.SetSkippedSuppressed(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedCreate_SetSkippedSuppressed = RoleStep
-
-// SetNillableSkippedSuppressed sets the "skipped_suppressed" field if the given value is not nil.
-func (x *AutomationFigureScopedCreate) SetNillableSkippedSuppressed(v *int) *AutomationFigureScopedCreate {
-	if v != nil {
-		x.SetSkippedSuppressed(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationFigureScopedCreate_SetNillableSkippedSuppressed = RoleStep
-
-// SetSkippedUnsubscribedEverything sets the "skipped_unsubscribed_everything" field.
-func (x *AutomationFigureScopedCreate) SetSkippedUnsubscribedEverything(v int) *AutomationFigureScopedCreate {
-	x.set = append(x.set, func(b *AutomationFigureCreate) { b.SetSkippedUnsubscribedEverything(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedCreate_SetSkippedUnsubscribedEverything = RoleStep
-
-// SetNillableSkippedUnsubscribedEverything sets the "skipped_unsubscribed_everything" field if the given value is not nil.
-func (x *AutomationFigureScopedCreate) SetNillableSkippedUnsubscribedEverything(v *int) *AutomationFigureScopedCreate {
-	if v != nil {
-		x.SetSkippedUnsubscribedEverything(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationFigureScopedCreate_SetNillableSkippedUnsubscribedEverything = RoleStep
-
-// SetSkippedUnsubscribedSource sets the "skipped_unsubscribed_source" field.
-func (x *AutomationFigureScopedCreate) SetSkippedUnsubscribedSource(v int) *AutomationFigureScopedCreate {
-	x.set = append(x.set, func(b *AutomationFigureCreate) { b.SetSkippedUnsubscribedSource(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedCreate_SetSkippedUnsubscribedSource = RoleStep
-
-// SetNillableSkippedUnsubscribedSource sets the "skipped_unsubscribed_source" field if the given value is not nil.
-func (x *AutomationFigureScopedCreate) SetNillableSkippedUnsubscribedSource(v *int) *AutomationFigureScopedCreate {
-	if v != nil {
-		x.SetSkippedUnsubscribedSource(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationFigureScopedCreate_SetNillableSkippedUnsubscribedSource = RoleStep
-
-// SetSkippedControlGroup sets the "skipped_control_group" field.
-func (x *AutomationFigureScopedCreate) SetSkippedControlGroup(v int) *AutomationFigureScopedCreate {
-	x.set = append(x.set, func(b *AutomationFigureCreate) { b.SetSkippedControlGroup(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedCreate_SetSkippedControlGroup = RoleStep
-
-// SetNillableSkippedControlGroup sets the "skipped_control_group" field if the given value is not nil.
-func (x *AutomationFigureScopedCreate) SetNillableSkippedControlGroup(v *int) *AutomationFigureScopedCreate {
-	if v != nil {
-		x.SetSkippedControlGroup(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationFigureScopedCreate_SetNillableSkippedControlGroup = RoleStep
-
-// SetSkippedUnconfirmed sets the "skipped_unconfirmed" field.
-func (x *AutomationFigureScopedCreate) SetSkippedUnconfirmed(v int) *AutomationFigureScopedCreate {
-	x.set = append(x.set, func(b *AutomationFigureCreate) { b.SetSkippedUnconfirmed(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedCreate_SetSkippedUnconfirmed = RoleStep
-
-// SetNillableSkippedUnconfirmed sets the "skipped_unconfirmed" field if the given value is not nil.
-func (x *AutomationFigureScopedCreate) SetNillableSkippedUnconfirmed(v *int) *AutomationFigureScopedCreate {
-	if v != nil {
-		x.SetSkippedUnconfirmed(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationFigureScopedCreate_SetNillableSkippedUnconfirmed = RoleStep
-
-// SetSkippedNoDestination sets the "skipped_no_destination" field.
-func (x *AutomationFigureScopedCreate) SetSkippedNoDestination(v int) *AutomationFigureScopedCreate {
-	x.set = append(x.set, func(b *AutomationFigureCreate) { b.SetSkippedNoDestination(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedCreate_SetSkippedNoDestination = RoleStep
-
-// SetNillableSkippedNoDestination sets the "skipped_no_destination" field if the given value is not nil.
-func (x *AutomationFigureScopedCreate) SetNillableSkippedNoDestination(v *int) *AutomationFigureScopedCreate {
-	if v != nil {
-		x.SetSkippedNoDestination(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationFigureScopedCreate_SetNillableSkippedNoDestination = RoleStep
-
-// SetSkippedContactErased sets the "skipped_contact_erased" field.
-func (x *AutomationFigureScopedCreate) SetSkippedContactErased(v int) *AutomationFigureScopedCreate {
-	x.set = append(x.set, func(b *AutomationFigureCreate) { b.SetSkippedContactErased(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedCreate_SetSkippedContactErased = RoleStep
-
-// SetNillableSkippedContactErased sets the "skipped_contact_erased" field if the given value is not nil.
-func (x *AutomationFigureScopedCreate) SetNillableSkippedContactErased(v *int) *AutomationFigureScopedCreate {
-	if v != nil {
-		x.SetSkippedContactErased(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationFigureScopedCreate_SetNillableSkippedContactErased = RoleStep
-
-// SetSkippedNoLocalTime sets the "skipped_no_local_time" field.
-func (x *AutomationFigureScopedCreate) SetSkippedNoLocalTime(v int) *AutomationFigureScopedCreate {
-	x.set = append(x.set, func(b *AutomationFigureCreate) { b.SetSkippedNoLocalTime(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedCreate_SetSkippedNoLocalTime = RoleStep
-
-// SetNillableSkippedNoLocalTime sets the "skipped_no_local_time" field if the given value is not nil.
-func (x *AutomationFigureScopedCreate) SetNillableSkippedNoLocalTime(v *int) *AutomationFigureScopedCreate {
-	if v != nil {
-		x.SetSkippedNoLocalTime(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationFigureScopedCreate_SetNillableSkippedNoLocalTime = RoleStep
-
-// SetSkippedFrequencyCap sets the "skipped_frequency_cap" field.
-func (x *AutomationFigureScopedCreate) SetSkippedFrequencyCap(v int) *AutomationFigureScopedCreate {
-	x.set = append(x.set, func(b *AutomationFigureCreate) { b.SetSkippedFrequencyCap(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedCreate_SetSkippedFrequencyCap = RoleStep
-
-// SetNillableSkippedFrequencyCap sets the "skipped_frequency_cap" field if the given value is not nil.
-func (x *AutomationFigureScopedCreate) SetNillableSkippedFrequencyCap(v *int) *AutomationFigureScopedCreate {
-	if v != nil {
-		x.SetSkippedFrequencyCap(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationFigureScopedCreate_SetNillableSkippedFrequencyCap = RoleStep
-
 // SetSingleZone sets the "single_zone" field.
 func (x *AutomationFigureScopedCreate) SetSingleZone(v int) *AutomationFigureScopedCreate {
 	x.set = append(x.set, func(b *AutomationFigureCreate) { b.SetSingleZone(v) })
@@ -7518,6 +7359,22 @@ func (x *AutomationFigureScopedCreate) SetNillableCaptured(v *int) *AutomationFi
 }
 
 const RoleOf_AutomationFigureScopedCreate_SetNillableCaptured = RoleStep
+
+// AddSkipIDs adds the "skips" edge to the AutomationFigureSkip entity by IDs.
+func (x *AutomationFigureScopedCreate) AddSkipIDs(ids ...int64) *AutomationFigureScopedCreate {
+	x.set = append(x.set, func(b *AutomationFigureCreate) { b.AddSkipIDs(ids...) })
+	return x
+}
+
+const RoleOf_AutomationFigureScopedCreate_AddSkipIDs = RoleStep
+
+// AddSkips adds the "skips" edges to the AutomationFigureSkip entity.
+func (x *AutomationFigureScopedCreate) AddSkips(v ...*AutomationFigureSkip) *AutomationFigureScopedCreate {
+	x.set = append(x.set, func(b *AutomationFigureCreate) { b.AddSkips(v...) })
+	return x
+}
+
+const RoleOf_AutomationFigureScopedCreate_AddSkips = RoleStep
 
 // SetAutomation sets the "automation" edge to the Automation entity.
 func (x *AutomationFigureScopedCreate) SetAutomation(v *Automation) *AutomationFigureScopedCreate {
@@ -7711,222 +7568,6 @@ func (u *AutomationFigureScopedUpsert) UpdateSkipped() *AutomationFigureScopedUp
 }
 
 const RoleOf_AutomationFigureScopedUpsert_UpdateSkipped = RoleStep
-
-// SetSkippedSuppressed sets the "skipped_suppressed" field.
-func (u *AutomationFigureScopedUpsert) SetSkippedSuppressed(v int) *AutomationFigureScopedUpsert {
-	u.u.Set(automationfigure.FieldSkippedSuppressed, v)
-	return u
-}
-
-const RoleOf_AutomationFigureScopedUpsert_SetSkippedSuppressed = RoleStep
-
-// AddSkippedSuppressed adds v to the "skipped_suppressed" field.
-func (u *AutomationFigureScopedUpsert) AddSkippedSuppressed(v int) *AutomationFigureScopedUpsert {
-	u.u.Add(automationfigure.FieldSkippedSuppressed, v)
-	return u
-}
-
-const RoleOf_AutomationFigureScopedUpsert_AddSkippedSuppressed = RoleStep
-
-// UpdateSkippedSuppressed sets the "skipped_suppressed" field to the value that was provided on create.
-func (u *AutomationFigureScopedUpsert) UpdateSkippedSuppressed() *AutomationFigureScopedUpsert {
-	u.u.SetExcluded(automationfigure.FieldSkippedSuppressed)
-	return u
-}
-
-const RoleOf_AutomationFigureScopedUpsert_UpdateSkippedSuppressed = RoleStep
-
-// SetSkippedUnsubscribedEverything sets the "skipped_unsubscribed_everything" field.
-func (u *AutomationFigureScopedUpsert) SetSkippedUnsubscribedEverything(v int) *AutomationFigureScopedUpsert {
-	u.u.Set(automationfigure.FieldSkippedUnsubscribedEverything, v)
-	return u
-}
-
-const RoleOf_AutomationFigureScopedUpsert_SetSkippedUnsubscribedEverything = RoleStep
-
-// AddSkippedUnsubscribedEverything adds v to the "skipped_unsubscribed_everything" field.
-func (u *AutomationFigureScopedUpsert) AddSkippedUnsubscribedEverything(v int) *AutomationFigureScopedUpsert {
-	u.u.Add(automationfigure.FieldSkippedUnsubscribedEverything, v)
-	return u
-}
-
-const RoleOf_AutomationFigureScopedUpsert_AddSkippedUnsubscribedEverything = RoleStep
-
-// UpdateSkippedUnsubscribedEverything sets the "skipped_unsubscribed_everything" field to the value that was provided on create.
-func (u *AutomationFigureScopedUpsert) UpdateSkippedUnsubscribedEverything() *AutomationFigureScopedUpsert {
-	u.u.SetExcluded(automationfigure.FieldSkippedUnsubscribedEverything)
-	return u
-}
-
-const RoleOf_AutomationFigureScopedUpsert_UpdateSkippedUnsubscribedEverything = RoleStep
-
-// SetSkippedUnsubscribedSource sets the "skipped_unsubscribed_source" field.
-func (u *AutomationFigureScopedUpsert) SetSkippedUnsubscribedSource(v int) *AutomationFigureScopedUpsert {
-	u.u.Set(automationfigure.FieldSkippedUnsubscribedSource, v)
-	return u
-}
-
-const RoleOf_AutomationFigureScopedUpsert_SetSkippedUnsubscribedSource = RoleStep
-
-// AddSkippedUnsubscribedSource adds v to the "skipped_unsubscribed_source" field.
-func (u *AutomationFigureScopedUpsert) AddSkippedUnsubscribedSource(v int) *AutomationFigureScopedUpsert {
-	u.u.Add(automationfigure.FieldSkippedUnsubscribedSource, v)
-	return u
-}
-
-const RoleOf_AutomationFigureScopedUpsert_AddSkippedUnsubscribedSource = RoleStep
-
-// UpdateSkippedUnsubscribedSource sets the "skipped_unsubscribed_source" field to the value that was provided on create.
-func (u *AutomationFigureScopedUpsert) UpdateSkippedUnsubscribedSource() *AutomationFigureScopedUpsert {
-	u.u.SetExcluded(automationfigure.FieldSkippedUnsubscribedSource)
-	return u
-}
-
-const RoleOf_AutomationFigureScopedUpsert_UpdateSkippedUnsubscribedSource = RoleStep
-
-// SetSkippedControlGroup sets the "skipped_control_group" field.
-func (u *AutomationFigureScopedUpsert) SetSkippedControlGroup(v int) *AutomationFigureScopedUpsert {
-	u.u.Set(automationfigure.FieldSkippedControlGroup, v)
-	return u
-}
-
-const RoleOf_AutomationFigureScopedUpsert_SetSkippedControlGroup = RoleStep
-
-// AddSkippedControlGroup adds v to the "skipped_control_group" field.
-func (u *AutomationFigureScopedUpsert) AddSkippedControlGroup(v int) *AutomationFigureScopedUpsert {
-	u.u.Add(automationfigure.FieldSkippedControlGroup, v)
-	return u
-}
-
-const RoleOf_AutomationFigureScopedUpsert_AddSkippedControlGroup = RoleStep
-
-// UpdateSkippedControlGroup sets the "skipped_control_group" field to the value that was provided on create.
-func (u *AutomationFigureScopedUpsert) UpdateSkippedControlGroup() *AutomationFigureScopedUpsert {
-	u.u.SetExcluded(automationfigure.FieldSkippedControlGroup)
-	return u
-}
-
-const RoleOf_AutomationFigureScopedUpsert_UpdateSkippedControlGroup = RoleStep
-
-// SetSkippedUnconfirmed sets the "skipped_unconfirmed" field.
-func (u *AutomationFigureScopedUpsert) SetSkippedUnconfirmed(v int) *AutomationFigureScopedUpsert {
-	u.u.Set(automationfigure.FieldSkippedUnconfirmed, v)
-	return u
-}
-
-const RoleOf_AutomationFigureScopedUpsert_SetSkippedUnconfirmed = RoleStep
-
-// AddSkippedUnconfirmed adds v to the "skipped_unconfirmed" field.
-func (u *AutomationFigureScopedUpsert) AddSkippedUnconfirmed(v int) *AutomationFigureScopedUpsert {
-	u.u.Add(automationfigure.FieldSkippedUnconfirmed, v)
-	return u
-}
-
-const RoleOf_AutomationFigureScopedUpsert_AddSkippedUnconfirmed = RoleStep
-
-// UpdateSkippedUnconfirmed sets the "skipped_unconfirmed" field to the value that was provided on create.
-func (u *AutomationFigureScopedUpsert) UpdateSkippedUnconfirmed() *AutomationFigureScopedUpsert {
-	u.u.SetExcluded(automationfigure.FieldSkippedUnconfirmed)
-	return u
-}
-
-const RoleOf_AutomationFigureScopedUpsert_UpdateSkippedUnconfirmed = RoleStep
-
-// SetSkippedNoDestination sets the "skipped_no_destination" field.
-func (u *AutomationFigureScopedUpsert) SetSkippedNoDestination(v int) *AutomationFigureScopedUpsert {
-	u.u.Set(automationfigure.FieldSkippedNoDestination, v)
-	return u
-}
-
-const RoleOf_AutomationFigureScopedUpsert_SetSkippedNoDestination = RoleStep
-
-// AddSkippedNoDestination adds v to the "skipped_no_destination" field.
-func (u *AutomationFigureScopedUpsert) AddSkippedNoDestination(v int) *AutomationFigureScopedUpsert {
-	u.u.Add(automationfigure.FieldSkippedNoDestination, v)
-	return u
-}
-
-const RoleOf_AutomationFigureScopedUpsert_AddSkippedNoDestination = RoleStep
-
-// UpdateSkippedNoDestination sets the "skipped_no_destination" field to the value that was provided on create.
-func (u *AutomationFigureScopedUpsert) UpdateSkippedNoDestination() *AutomationFigureScopedUpsert {
-	u.u.SetExcluded(automationfigure.FieldSkippedNoDestination)
-	return u
-}
-
-const RoleOf_AutomationFigureScopedUpsert_UpdateSkippedNoDestination = RoleStep
-
-// SetSkippedContactErased sets the "skipped_contact_erased" field.
-func (u *AutomationFigureScopedUpsert) SetSkippedContactErased(v int) *AutomationFigureScopedUpsert {
-	u.u.Set(automationfigure.FieldSkippedContactErased, v)
-	return u
-}
-
-const RoleOf_AutomationFigureScopedUpsert_SetSkippedContactErased = RoleStep
-
-// AddSkippedContactErased adds v to the "skipped_contact_erased" field.
-func (u *AutomationFigureScopedUpsert) AddSkippedContactErased(v int) *AutomationFigureScopedUpsert {
-	u.u.Add(automationfigure.FieldSkippedContactErased, v)
-	return u
-}
-
-const RoleOf_AutomationFigureScopedUpsert_AddSkippedContactErased = RoleStep
-
-// UpdateSkippedContactErased sets the "skipped_contact_erased" field to the value that was provided on create.
-func (u *AutomationFigureScopedUpsert) UpdateSkippedContactErased() *AutomationFigureScopedUpsert {
-	u.u.SetExcluded(automationfigure.FieldSkippedContactErased)
-	return u
-}
-
-const RoleOf_AutomationFigureScopedUpsert_UpdateSkippedContactErased = RoleStep
-
-// SetSkippedNoLocalTime sets the "skipped_no_local_time" field.
-func (u *AutomationFigureScopedUpsert) SetSkippedNoLocalTime(v int) *AutomationFigureScopedUpsert {
-	u.u.Set(automationfigure.FieldSkippedNoLocalTime, v)
-	return u
-}
-
-const RoleOf_AutomationFigureScopedUpsert_SetSkippedNoLocalTime = RoleStep
-
-// AddSkippedNoLocalTime adds v to the "skipped_no_local_time" field.
-func (u *AutomationFigureScopedUpsert) AddSkippedNoLocalTime(v int) *AutomationFigureScopedUpsert {
-	u.u.Add(automationfigure.FieldSkippedNoLocalTime, v)
-	return u
-}
-
-const RoleOf_AutomationFigureScopedUpsert_AddSkippedNoLocalTime = RoleStep
-
-// UpdateSkippedNoLocalTime sets the "skipped_no_local_time" field to the value that was provided on create.
-func (u *AutomationFigureScopedUpsert) UpdateSkippedNoLocalTime() *AutomationFigureScopedUpsert {
-	u.u.SetExcluded(automationfigure.FieldSkippedNoLocalTime)
-	return u
-}
-
-const RoleOf_AutomationFigureScopedUpsert_UpdateSkippedNoLocalTime = RoleStep
-
-// SetSkippedFrequencyCap sets the "skipped_frequency_cap" field.
-func (u *AutomationFigureScopedUpsert) SetSkippedFrequencyCap(v int) *AutomationFigureScopedUpsert {
-	u.u.Set(automationfigure.FieldSkippedFrequencyCap, v)
-	return u
-}
-
-const RoleOf_AutomationFigureScopedUpsert_SetSkippedFrequencyCap = RoleStep
-
-// AddSkippedFrequencyCap adds v to the "skipped_frequency_cap" field.
-func (u *AutomationFigureScopedUpsert) AddSkippedFrequencyCap(v int) *AutomationFigureScopedUpsert {
-	u.u.Add(automationfigure.FieldSkippedFrequencyCap, v)
-	return u
-}
-
-const RoleOf_AutomationFigureScopedUpsert_AddSkippedFrequencyCap = RoleStep
-
-// UpdateSkippedFrequencyCap sets the "skipped_frequency_cap" field to the value that was provided on create.
-func (u *AutomationFigureScopedUpsert) UpdateSkippedFrequencyCap() *AutomationFigureScopedUpsert {
-	u.u.SetExcluded(automationfigure.FieldSkippedFrequencyCap)
-	return u
-}
-
-const RoleOf_AutomationFigureScopedUpsert_UpdateSkippedFrequencyCap = RoleStep
 
 // SetSingleZone sets the "single_zone" field.
 func (u *AutomationFigureScopedUpsert) SetSingleZone(v int) *AutomationFigureScopedUpsert {
@@ -8290,240 +7931,6 @@ func (x *AutomationFigureScopedUpdateOne) AddSkipped(v int) *AutomationFigureSco
 
 const RoleOf_AutomationFigureScopedUpdateOne_AddSkipped = RoleStep
 
-// SetSkippedSuppressed sets the "skipped_suppressed" field.
-func (x *AutomationFigureScopedUpdateOne) SetSkippedSuppressed(v int) *AutomationFigureScopedUpdateOne {
-	x.set = append(x.set, func(b *AutomationFigureUpdateOne) { b.SetSkippedSuppressed(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdateOne_SetSkippedSuppressed = RoleStep
-
-// SetNillableSkippedSuppressed sets the "skipped_suppressed" field if the given value is not nil.
-func (x *AutomationFigureScopedUpdateOne) SetNillableSkippedSuppressed(v *int) *AutomationFigureScopedUpdateOne {
-	if v != nil {
-		x.SetSkippedSuppressed(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdateOne_SetNillableSkippedSuppressed = RoleStep
-
-// AddSkippedSuppressed adds value to the "skipped_suppressed" field.
-func (x *AutomationFigureScopedUpdateOne) AddSkippedSuppressed(v int) *AutomationFigureScopedUpdateOne {
-	x.set = append(x.set, func(b *AutomationFigureUpdateOne) { b.AddSkippedSuppressed(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdateOne_AddSkippedSuppressed = RoleStep
-
-// SetSkippedUnsubscribedEverything sets the "skipped_unsubscribed_everything" field.
-func (x *AutomationFigureScopedUpdateOne) SetSkippedUnsubscribedEverything(v int) *AutomationFigureScopedUpdateOne {
-	x.set = append(x.set, func(b *AutomationFigureUpdateOne) { b.SetSkippedUnsubscribedEverything(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdateOne_SetSkippedUnsubscribedEverything = RoleStep
-
-// SetNillableSkippedUnsubscribedEverything sets the "skipped_unsubscribed_everything" field if the given value is not nil.
-func (x *AutomationFigureScopedUpdateOne) SetNillableSkippedUnsubscribedEverything(v *int) *AutomationFigureScopedUpdateOne {
-	if v != nil {
-		x.SetSkippedUnsubscribedEverything(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdateOne_SetNillableSkippedUnsubscribedEverything = RoleStep
-
-// AddSkippedUnsubscribedEverything adds value to the "skipped_unsubscribed_everything" field.
-func (x *AutomationFigureScopedUpdateOne) AddSkippedUnsubscribedEverything(v int) *AutomationFigureScopedUpdateOne {
-	x.set = append(x.set, func(b *AutomationFigureUpdateOne) { b.AddSkippedUnsubscribedEverything(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdateOne_AddSkippedUnsubscribedEverything = RoleStep
-
-// SetSkippedUnsubscribedSource sets the "skipped_unsubscribed_source" field.
-func (x *AutomationFigureScopedUpdateOne) SetSkippedUnsubscribedSource(v int) *AutomationFigureScopedUpdateOne {
-	x.set = append(x.set, func(b *AutomationFigureUpdateOne) { b.SetSkippedUnsubscribedSource(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdateOne_SetSkippedUnsubscribedSource = RoleStep
-
-// SetNillableSkippedUnsubscribedSource sets the "skipped_unsubscribed_source" field if the given value is not nil.
-func (x *AutomationFigureScopedUpdateOne) SetNillableSkippedUnsubscribedSource(v *int) *AutomationFigureScopedUpdateOne {
-	if v != nil {
-		x.SetSkippedUnsubscribedSource(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdateOne_SetNillableSkippedUnsubscribedSource = RoleStep
-
-// AddSkippedUnsubscribedSource adds value to the "skipped_unsubscribed_source" field.
-func (x *AutomationFigureScopedUpdateOne) AddSkippedUnsubscribedSource(v int) *AutomationFigureScopedUpdateOne {
-	x.set = append(x.set, func(b *AutomationFigureUpdateOne) { b.AddSkippedUnsubscribedSource(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdateOne_AddSkippedUnsubscribedSource = RoleStep
-
-// SetSkippedControlGroup sets the "skipped_control_group" field.
-func (x *AutomationFigureScopedUpdateOne) SetSkippedControlGroup(v int) *AutomationFigureScopedUpdateOne {
-	x.set = append(x.set, func(b *AutomationFigureUpdateOne) { b.SetSkippedControlGroup(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdateOne_SetSkippedControlGroup = RoleStep
-
-// SetNillableSkippedControlGroup sets the "skipped_control_group" field if the given value is not nil.
-func (x *AutomationFigureScopedUpdateOne) SetNillableSkippedControlGroup(v *int) *AutomationFigureScopedUpdateOne {
-	if v != nil {
-		x.SetSkippedControlGroup(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdateOne_SetNillableSkippedControlGroup = RoleStep
-
-// AddSkippedControlGroup adds value to the "skipped_control_group" field.
-func (x *AutomationFigureScopedUpdateOne) AddSkippedControlGroup(v int) *AutomationFigureScopedUpdateOne {
-	x.set = append(x.set, func(b *AutomationFigureUpdateOne) { b.AddSkippedControlGroup(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdateOne_AddSkippedControlGroup = RoleStep
-
-// SetSkippedUnconfirmed sets the "skipped_unconfirmed" field.
-func (x *AutomationFigureScopedUpdateOne) SetSkippedUnconfirmed(v int) *AutomationFigureScopedUpdateOne {
-	x.set = append(x.set, func(b *AutomationFigureUpdateOne) { b.SetSkippedUnconfirmed(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdateOne_SetSkippedUnconfirmed = RoleStep
-
-// SetNillableSkippedUnconfirmed sets the "skipped_unconfirmed" field if the given value is not nil.
-func (x *AutomationFigureScopedUpdateOne) SetNillableSkippedUnconfirmed(v *int) *AutomationFigureScopedUpdateOne {
-	if v != nil {
-		x.SetSkippedUnconfirmed(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdateOne_SetNillableSkippedUnconfirmed = RoleStep
-
-// AddSkippedUnconfirmed adds value to the "skipped_unconfirmed" field.
-func (x *AutomationFigureScopedUpdateOne) AddSkippedUnconfirmed(v int) *AutomationFigureScopedUpdateOne {
-	x.set = append(x.set, func(b *AutomationFigureUpdateOne) { b.AddSkippedUnconfirmed(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdateOne_AddSkippedUnconfirmed = RoleStep
-
-// SetSkippedNoDestination sets the "skipped_no_destination" field.
-func (x *AutomationFigureScopedUpdateOne) SetSkippedNoDestination(v int) *AutomationFigureScopedUpdateOne {
-	x.set = append(x.set, func(b *AutomationFigureUpdateOne) { b.SetSkippedNoDestination(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdateOne_SetSkippedNoDestination = RoleStep
-
-// SetNillableSkippedNoDestination sets the "skipped_no_destination" field if the given value is not nil.
-func (x *AutomationFigureScopedUpdateOne) SetNillableSkippedNoDestination(v *int) *AutomationFigureScopedUpdateOne {
-	if v != nil {
-		x.SetSkippedNoDestination(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdateOne_SetNillableSkippedNoDestination = RoleStep
-
-// AddSkippedNoDestination adds value to the "skipped_no_destination" field.
-func (x *AutomationFigureScopedUpdateOne) AddSkippedNoDestination(v int) *AutomationFigureScopedUpdateOne {
-	x.set = append(x.set, func(b *AutomationFigureUpdateOne) { b.AddSkippedNoDestination(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdateOne_AddSkippedNoDestination = RoleStep
-
-// SetSkippedContactErased sets the "skipped_contact_erased" field.
-func (x *AutomationFigureScopedUpdateOne) SetSkippedContactErased(v int) *AutomationFigureScopedUpdateOne {
-	x.set = append(x.set, func(b *AutomationFigureUpdateOne) { b.SetSkippedContactErased(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdateOne_SetSkippedContactErased = RoleStep
-
-// SetNillableSkippedContactErased sets the "skipped_contact_erased" field if the given value is not nil.
-func (x *AutomationFigureScopedUpdateOne) SetNillableSkippedContactErased(v *int) *AutomationFigureScopedUpdateOne {
-	if v != nil {
-		x.SetSkippedContactErased(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdateOne_SetNillableSkippedContactErased = RoleStep
-
-// AddSkippedContactErased adds value to the "skipped_contact_erased" field.
-func (x *AutomationFigureScopedUpdateOne) AddSkippedContactErased(v int) *AutomationFigureScopedUpdateOne {
-	x.set = append(x.set, func(b *AutomationFigureUpdateOne) { b.AddSkippedContactErased(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdateOne_AddSkippedContactErased = RoleStep
-
-// SetSkippedNoLocalTime sets the "skipped_no_local_time" field.
-func (x *AutomationFigureScopedUpdateOne) SetSkippedNoLocalTime(v int) *AutomationFigureScopedUpdateOne {
-	x.set = append(x.set, func(b *AutomationFigureUpdateOne) { b.SetSkippedNoLocalTime(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdateOne_SetSkippedNoLocalTime = RoleStep
-
-// SetNillableSkippedNoLocalTime sets the "skipped_no_local_time" field if the given value is not nil.
-func (x *AutomationFigureScopedUpdateOne) SetNillableSkippedNoLocalTime(v *int) *AutomationFigureScopedUpdateOne {
-	if v != nil {
-		x.SetSkippedNoLocalTime(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdateOne_SetNillableSkippedNoLocalTime = RoleStep
-
-// AddSkippedNoLocalTime adds value to the "skipped_no_local_time" field.
-func (x *AutomationFigureScopedUpdateOne) AddSkippedNoLocalTime(v int) *AutomationFigureScopedUpdateOne {
-	x.set = append(x.set, func(b *AutomationFigureUpdateOne) { b.AddSkippedNoLocalTime(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdateOne_AddSkippedNoLocalTime = RoleStep
-
-// SetSkippedFrequencyCap sets the "skipped_frequency_cap" field.
-func (x *AutomationFigureScopedUpdateOne) SetSkippedFrequencyCap(v int) *AutomationFigureScopedUpdateOne {
-	x.set = append(x.set, func(b *AutomationFigureUpdateOne) { b.SetSkippedFrequencyCap(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdateOne_SetSkippedFrequencyCap = RoleStep
-
-// SetNillableSkippedFrequencyCap sets the "skipped_frequency_cap" field if the given value is not nil.
-func (x *AutomationFigureScopedUpdateOne) SetNillableSkippedFrequencyCap(v *int) *AutomationFigureScopedUpdateOne {
-	if v != nil {
-		x.SetSkippedFrequencyCap(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdateOne_SetNillableSkippedFrequencyCap = RoleStep
-
-// AddSkippedFrequencyCap adds value to the "skipped_frequency_cap" field.
-func (x *AutomationFigureScopedUpdateOne) AddSkippedFrequencyCap(v int) *AutomationFigureScopedUpdateOne {
-	x.set = append(x.set, func(b *AutomationFigureUpdateOne) { b.AddSkippedFrequencyCap(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdateOne_AddSkippedFrequencyCap = RoleStep
-
 // SetSingleZone sets the "single_zone" field.
 func (x *AutomationFigureScopedUpdateOne) SetSingleZone(v int) *AutomationFigureScopedUpdateOne {
 	x.set = append(x.set, func(b *AutomationFigureUpdateOne) { b.SetSingleZone(v) })
@@ -8653,6 +8060,46 @@ func (x *AutomationFigureScopedUpdateOne) AddCaptured(v int) *AutomationFigureSc
 }
 
 const RoleOf_AutomationFigureScopedUpdateOne_AddCaptured = RoleStep
+
+// AddSkipIDs adds the "skips" edge to the AutomationFigureSkip entity by IDs.
+func (x *AutomationFigureScopedUpdateOne) AddSkipIDs(ids ...int64) *AutomationFigureScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationFigureUpdateOne) { b.AddSkipIDs(ids...) })
+	return x
+}
+
+const RoleOf_AutomationFigureScopedUpdateOne_AddSkipIDs = RoleStep
+
+// AddSkips adds the "skips" edges to the AutomationFigureSkip entity.
+func (x *AutomationFigureScopedUpdateOne) AddSkips(v ...*AutomationFigureSkip) *AutomationFigureScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationFigureUpdateOne) { b.AddSkips(v...) })
+	return x
+}
+
+const RoleOf_AutomationFigureScopedUpdateOne_AddSkips = RoleStep
+
+// ClearSkips clears the "skips" edges to the AutomationFigureSkip entity.
+func (x *AutomationFigureScopedUpdateOne) ClearSkips() *AutomationFigureScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationFigureUpdateOne) { b.ClearSkips() })
+	return x
+}
+
+const RoleOf_AutomationFigureScopedUpdateOne_ClearSkips = RoleStep
+
+// RemoveSkipIDs removes the "skips" edge to AutomationFigureSkip entities by IDs.
+func (x *AutomationFigureScopedUpdateOne) RemoveSkipIDs(ids ...int64) *AutomationFigureScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationFigureUpdateOne) { b.RemoveSkipIDs(ids...) })
+	return x
+}
+
+const RoleOf_AutomationFigureScopedUpdateOne_RemoveSkipIDs = RoleStep
+
+// RemoveSkips removes "skips" edges to AutomationFigureSkip entities.
+func (x *AutomationFigureScopedUpdateOne) RemoveSkips(v ...*AutomationFigureSkip) *AutomationFigureScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationFigureUpdateOne) { b.RemoveSkips(v...) })
+	return x
+}
+
+const RoleOf_AutomationFigureScopedUpdateOne_RemoveSkips = RoleStep
 
 // Save verifies the references against the Workspace, then updates the AutomationFigure.
 func (x *AutomationFigureScopedUpdateOne) Save(ctx context.Context) (*AutomationFigure, error) {
@@ -8797,240 +8244,6 @@ func (x *AutomationFigureScopedUpdate) AddSkipped(v int) *AutomationFigureScoped
 
 const RoleOf_AutomationFigureScopedUpdate_AddSkipped = RoleStep
 
-// SetSkippedSuppressed sets the "skipped_suppressed" field.
-func (x *AutomationFigureScopedUpdate) SetSkippedSuppressed(v int) *AutomationFigureScopedUpdate {
-	x.set = append(x.set, func(b *AutomationFigureUpdate) { b.SetSkippedSuppressed(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdate_SetSkippedSuppressed = RoleStep
-
-// SetNillableSkippedSuppressed sets the "skipped_suppressed" field if the given value is not nil.
-func (x *AutomationFigureScopedUpdate) SetNillableSkippedSuppressed(v *int) *AutomationFigureScopedUpdate {
-	if v != nil {
-		x.SetSkippedSuppressed(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdate_SetNillableSkippedSuppressed = RoleStep
-
-// AddSkippedSuppressed adds value to the "skipped_suppressed" field.
-func (x *AutomationFigureScopedUpdate) AddSkippedSuppressed(v int) *AutomationFigureScopedUpdate {
-	x.set = append(x.set, func(b *AutomationFigureUpdate) { b.AddSkippedSuppressed(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdate_AddSkippedSuppressed = RoleStep
-
-// SetSkippedUnsubscribedEverything sets the "skipped_unsubscribed_everything" field.
-func (x *AutomationFigureScopedUpdate) SetSkippedUnsubscribedEverything(v int) *AutomationFigureScopedUpdate {
-	x.set = append(x.set, func(b *AutomationFigureUpdate) { b.SetSkippedUnsubscribedEverything(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdate_SetSkippedUnsubscribedEverything = RoleStep
-
-// SetNillableSkippedUnsubscribedEverything sets the "skipped_unsubscribed_everything" field if the given value is not nil.
-func (x *AutomationFigureScopedUpdate) SetNillableSkippedUnsubscribedEverything(v *int) *AutomationFigureScopedUpdate {
-	if v != nil {
-		x.SetSkippedUnsubscribedEverything(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdate_SetNillableSkippedUnsubscribedEverything = RoleStep
-
-// AddSkippedUnsubscribedEverything adds value to the "skipped_unsubscribed_everything" field.
-func (x *AutomationFigureScopedUpdate) AddSkippedUnsubscribedEverything(v int) *AutomationFigureScopedUpdate {
-	x.set = append(x.set, func(b *AutomationFigureUpdate) { b.AddSkippedUnsubscribedEverything(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdate_AddSkippedUnsubscribedEverything = RoleStep
-
-// SetSkippedUnsubscribedSource sets the "skipped_unsubscribed_source" field.
-func (x *AutomationFigureScopedUpdate) SetSkippedUnsubscribedSource(v int) *AutomationFigureScopedUpdate {
-	x.set = append(x.set, func(b *AutomationFigureUpdate) { b.SetSkippedUnsubscribedSource(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdate_SetSkippedUnsubscribedSource = RoleStep
-
-// SetNillableSkippedUnsubscribedSource sets the "skipped_unsubscribed_source" field if the given value is not nil.
-func (x *AutomationFigureScopedUpdate) SetNillableSkippedUnsubscribedSource(v *int) *AutomationFigureScopedUpdate {
-	if v != nil {
-		x.SetSkippedUnsubscribedSource(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdate_SetNillableSkippedUnsubscribedSource = RoleStep
-
-// AddSkippedUnsubscribedSource adds value to the "skipped_unsubscribed_source" field.
-func (x *AutomationFigureScopedUpdate) AddSkippedUnsubscribedSource(v int) *AutomationFigureScopedUpdate {
-	x.set = append(x.set, func(b *AutomationFigureUpdate) { b.AddSkippedUnsubscribedSource(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdate_AddSkippedUnsubscribedSource = RoleStep
-
-// SetSkippedControlGroup sets the "skipped_control_group" field.
-func (x *AutomationFigureScopedUpdate) SetSkippedControlGroup(v int) *AutomationFigureScopedUpdate {
-	x.set = append(x.set, func(b *AutomationFigureUpdate) { b.SetSkippedControlGroup(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdate_SetSkippedControlGroup = RoleStep
-
-// SetNillableSkippedControlGroup sets the "skipped_control_group" field if the given value is not nil.
-func (x *AutomationFigureScopedUpdate) SetNillableSkippedControlGroup(v *int) *AutomationFigureScopedUpdate {
-	if v != nil {
-		x.SetSkippedControlGroup(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdate_SetNillableSkippedControlGroup = RoleStep
-
-// AddSkippedControlGroup adds value to the "skipped_control_group" field.
-func (x *AutomationFigureScopedUpdate) AddSkippedControlGroup(v int) *AutomationFigureScopedUpdate {
-	x.set = append(x.set, func(b *AutomationFigureUpdate) { b.AddSkippedControlGroup(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdate_AddSkippedControlGroup = RoleStep
-
-// SetSkippedUnconfirmed sets the "skipped_unconfirmed" field.
-func (x *AutomationFigureScopedUpdate) SetSkippedUnconfirmed(v int) *AutomationFigureScopedUpdate {
-	x.set = append(x.set, func(b *AutomationFigureUpdate) { b.SetSkippedUnconfirmed(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdate_SetSkippedUnconfirmed = RoleStep
-
-// SetNillableSkippedUnconfirmed sets the "skipped_unconfirmed" field if the given value is not nil.
-func (x *AutomationFigureScopedUpdate) SetNillableSkippedUnconfirmed(v *int) *AutomationFigureScopedUpdate {
-	if v != nil {
-		x.SetSkippedUnconfirmed(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdate_SetNillableSkippedUnconfirmed = RoleStep
-
-// AddSkippedUnconfirmed adds value to the "skipped_unconfirmed" field.
-func (x *AutomationFigureScopedUpdate) AddSkippedUnconfirmed(v int) *AutomationFigureScopedUpdate {
-	x.set = append(x.set, func(b *AutomationFigureUpdate) { b.AddSkippedUnconfirmed(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdate_AddSkippedUnconfirmed = RoleStep
-
-// SetSkippedNoDestination sets the "skipped_no_destination" field.
-func (x *AutomationFigureScopedUpdate) SetSkippedNoDestination(v int) *AutomationFigureScopedUpdate {
-	x.set = append(x.set, func(b *AutomationFigureUpdate) { b.SetSkippedNoDestination(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdate_SetSkippedNoDestination = RoleStep
-
-// SetNillableSkippedNoDestination sets the "skipped_no_destination" field if the given value is not nil.
-func (x *AutomationFigureScopedUpdate) SetNillableSkippedNoDestination(v *int) *AutomationFigureScopedUpdate {
-	if v != nil {
-		x.SetSkippedNoDestination(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdate_SetNillableSkippedNoDestination = RoleStep
-
-// AddSkippedNoDestination adds value to the "skipped_no_destination" field.
-func (x *AutomationFigureScopedUpdate) AddSkippedNoDestination(v int) *AutomationFigureScopedUpdate {
-	x.set = append(x.set, func(b *AutomationFigureUpdate) { b.AddSkippedNoDestination(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdate_AddSkippedNoDestination = RoleStep
-
-// SetSkippedContactErased sets the "skipped_contact_erased" field.
-func (x *AutomationFigureScopedUpdate) SetSkippedContactErased(v int) *AutomationFigureScopedUpdate {
-	x.set = append(x.set, func(b *AutomationFigureUpdate) { b.SetSkippedContactErased(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdate_SetSkippedContactErased = RoleStep
-
-// SetNillableSkippedContactErased sets the "skipped_contact_erased" field if the given value is not nil.
-func (x *AutomationFigureScopedUpdate) SetNillableSkippedContactErased(v *int) *AutomationFigureScopedUpdate {
-	if v != nil {
-		x.SetSkippedContactErased(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdate_SetNillableSkippedContactErased = RoleStep
-
-// AddSkippedContactErased adds value to the "skipped_contact_erased" field.
-func (x *AutomationFigureScopedUpdate) AddSkippedContactErased(v int) *AutomationFigureScopedUpdate {
-	x.set = append(x.set, func(b *AutomationFigureUpdate) { b.AddSkippedContactErased(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdate_AddSkippedContactErased = RoleStep
-
-// SetSkippedNoLocalTime sets the "skipped_no_local_time" field.
-func (x *AutomationFigureScopedUpdate) SetSkippedNoLocalTime(v int) *AutomationFigureScopedUpdate {
-	x.set = append(x.set, func(b *AutomationFigureUpdate) { b.SetSkippedNoLocalTime(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdate_SetSkippedNoLocalTime = RoleStep
-
-// SetNillableSkippedNoLocalTime sets the "skipped_no_local_time" field if the given value is not nil.
-func (x *AutomationFigureScopedUpdate) SetNillableSkippedNoLocalTime(v *int) *AutomationFigureScopedUpdate {
-	if v != nil {
-		x.SetSkippedNoLocalTime(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdate_SetNillableSkippedNoLocalTime = RoleStep
-
-// AddSkippedNoLocalTime adds value to the "skipped_no_local_time" field.
-func (x *AutomationFigureScopedUpdate) AddSkippedNoLocalTime(v int) *AutomationFigureScopedUpdate {
-	x.set = append(x.set, func(b *AutomationFigureUpdate) { b.AddSkippedNoLocalTime(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdate_AddSkippedNoLocalTime = RoleStep
-
-// SetSkippedFrequencyCap sets the "skipped_frequency_cap" field.
-func (x *AutomationFigureScopedUpdate) SetSkippedFrequencyCap(v int) *AutomationFigureScopedUpdate {
-	x.set = append(x.set, func(b *AutomationFigureUpdate) { b.SetSkippedFrequencyCap(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdate_SetSkippedFrequencyCap = RoleStep
-
-// SetNillableSkippedFrequencyCap sets the "skipped_frequency_cap" field if the given value is not nil.
-func (x *AutomationFigureScopedUpdate) SetNillableSkippedFrequencyCap(v *int) *AutomationFigureScopedUpdate {
-	if v != nil {
-		x.SetSkippedFrequencyCap(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdate_SetNillableSkippedFrequencyCap = RoleStep
-
-// AddSkippedFrequencyCap adds value to the "skipped_frequency_cap" field.
-func (x *AutomationFigureScopedUpdate) AddSkippedFrequencyCap(v int) *AutomationFigureScopedUpdate {
-	x.set = append(x.set, func(b *AutomationFigureUpdate) { b.AddSkippedFrequencyCap(v) })
-	return x
-}
-
-const RoleOf_AutomationFigureScopedUpdate_AddSkippedFrequencyCap = RoleStep
-
 // SetSingleZone sets the "single_zone" field.
 func (x *AutomationFigureScopedUpdate) SetSingleZone(v int) *AutomationFigureScopedUpdate {
 	x.set = append(x.set, func(b *AutomationFigureUpdate) { b.SetSingleZone(v) })
@@ -9161,6 +8374,46 @@ func (x *AutomationFigureScopedUpdate) AddCaptured(v int) *AutomationFigureScope
 
 const RoleOf_AutomationFigureScopedUpdate_AddCaptured = RoleStep
 
+// AddSkipIDs adds the "skips" edge to the AutomationFigureSkip entity by IDs.
+func (x *AutomationFigureScopedUpdate) AddSkipIDs(ids ...int64) *AutomationFigureScopedUpdate {
+	x.set = append(x.set, func(b *AutomationFigureUpdate) { b.AddSkipIDs(ids...) })
+	return x
+}
+
+const RoleOf_AutomationFigureScopedUpdate_AddSkipIDs = RoleStep
+
+// AddSkips adds the "skips" edges to the AutomationFigureSkip entity.
+func (x *AutomationFigureScopedUpdate) AddSkips(v ...*AutomationFigureSkip) *AutomationFigureScopedUpdate {
+	x.set = append(x.set, func(b *AutomationFigureUpdate) { b.AddSkips(v...) })
+	return x
+}
+
+const RoleOf_AutomationFigureScopedUpdate_AddSkips = RoleStep
+
+// ClearSkips clears the "skips" edges to the AutomationFigureSkip entity.
+func (x *AutomationFigureScopedUpdate) ClearSkips() *AutomationFigureScopedUpdate {
+	x.set = append(x.set, func(b *AutomationFigureUpdate) { b.ClearSkips() })
+	return x
+}
+
+const RoleOf_AutomationFigureScopedUpdate_ClearSkips = RoleStep
+
+// RemoveSkipIDs removes the "skips" edge to AutomationFigureSkip entities by IDs.
+func (x *AutomationFigureScopedUpdate) RemoveSkipIDs(ids ...int64) *AutomationFigureScopedUpdate {
+	x.set = append(x.set, func(b *AutomationFigureUpdate) { b.RemoveSkipIDs(ids...) })
+	return x
+}
+
+const RoleOf_AutomationFigureScopedUpdate_RemoveSkipIDs = RoleStep
+
+// RemoveSkips removes "skips" edges to AutomationFigureSkip entities.
+func (x *AutomationFigureScopedUpdate) RemoveSkips(v ...*AutomationFigureSkip) *AutomationFigureScopedUpdate {
+	x.set = append(x.set, func(b *AutomationFigureUpdate) { b.RemoveSkips(v...) })
+	return x
+}
+
+const RoleOf_AutomationFigureScopedUpdate_RemoveSkips = RoleStep
+
 // build makes the ent update on the client of s and verifies the references it sets.
 func (x *AutomationFigureScopedUpdate) build(ctx context.Context, s *Scoped) (*AutomationFigureUpdate, error) {
 	b := s.c.AutomationFigure.Update().Where(s.inAutomationFigure(x.where...)...)
@@ -9202,6 +8455,691 @@ const (
 	RoleOf_AutomationFigureScopedUpdate_Modify = RoleStep
 	RoleOf_AutomationFigureScopedUpdate_Save   = RoleStep
 	RoleOf_AutomationFigureScopedUpdate_Exec   = RoleStep
+)
+
+// AutomationFigureSkipScoped reaches AutomationFigureSkip entities of one Workspace.
+type AutomationFigureSkipScoped struct{ s *Scoped }
+
+// AutomationFigureSkip returns the AutomationFigureSkip entities of the Workspace.
+func (s *Scoped) AutomationFigureSkip() *AutomationFigureSkipScoped {
+	return &AutomationFigureSkipScoped{s: s}
+}
+
+const (
+	TypeOf_AutomationFigureSkipScoped             = TypeWrapper
+	EntityOf_AutomationFigureSkipScoped           = "AutomationFigureSkip"
+	RoleOf_Scoped_AutomationFigureSkip            = RoleNone
+	RoleOf_AutomationFigureSkipScoped_Query       = RoleRead
+	RoleOf_AutomationFigureSkipScoped_Get         = RoleRead
+	RoleOf_AutomationFigureSkipScoped_DeleteOneID = RoleStart
+	RoleOf_AutomationFigureSkipScoped_UpdateOneID = RoleStart
+	RoleOf_AutomationFigureSkipScoped_Delete      = RoleStart
+	RoleOf_AutomationFigureSkipScoped_Create      = RoleStart
+	RoleOf_AutomationFigureSkipScoped_CreateBulk  = RoleStart
+	RoleOf_AutomationFigureSkipScoped_Update      = RoleStart
+)
+
+// inAutomationFigureSkip confines predicates of AutomationFigureSkip rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inAutomationFigureSkip(ps ...predicate.AutomationFigureSkip) []predicate.AutomationFigureSkip {
+	return append([]predicate.AutomationFigureSkip{automationfigureskip.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a AutomationFigureSkip query already confined to the Workspace.
+func (t *AutomationFigureSkipScoped) Query() *AutomationFigureSkipQuery {
+	return t.s.c.AutomationFigureSkip.Query().Where(t.s.inAutomationFigureSkip()...)
+}
+
+// Get returns the AutomationFigureSkip with the id; a row of another Workspace is not found.
+func (t *AutomationFigureSkipScoped) Get(ctx context.Context, id int64) (*AutomationFigureSkip, error) {
+	return t.Query().Where(automationfigureskip.ID(id)).Only(ctx)
+}
+
+// writeAutomationFigureSkip runs a write of AutomationFigureSkip rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeAutomationFigureSkip(ctx context.Context, verb string, where []predicate.AutomationFigureSkip, unchanged unchangedRows, run func(s *Scoped) (wrote[AutomationFigureSkip], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// checkAutomationFigureSkip verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
+func (s *Scoped) checkAutomationFigureSkip(ctx context.Context, ms ...*AutomationFigureSkipMutation) error {
+	return s.verifyRefs(ctx,
+		scopedRef{name: "figure", entity: "AutomationFigure", table: "automation_figures", ids: refIDs(ms, (*AutomationFigureSkipMutation).FigureIDs)},
+	)
+}
+
+// AutomationFigureSkipScopedDeleteOne deletes one AutomationFigureSkip: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type AutomationFigureSkipScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.AutomationFigureSkip
+}
+
+// DeleteOneID deletes the AutomationFigureSkip with the id; a row of another Workspace is not found.
+func (t *AutomationFigureSkipScoped) DeleteOneID(id int64) *AutomationFigureSkipScopedDeleteOne {
+	return &AutomationFigureSkipScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *AutomationFigureSkipScopedDeleteOne) Where(ps ...predicate.AutomationFigureSkip) *AutomationFigureSkipScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_AutomationFigureSkipScopedDeleteOne       = TypeScopedDelete
+	EntityOf_AutomationFigureSkipScopedDeleteOne     = "AutomationFigureSkip"
+	RoleOf_AutomationFigureSkipScopedDeleteOne_Where = RoleStep
+	RoleOf_AutomationFigureSkipScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *AutomationFigureSkipScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inAutomationFigureSkip(x.where...)
+	return x.s.writeAutomationFigureSkip(ctx, "delete", append([]predicate.AutomationFigureSkip{automationfigureskip.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[AutomationFigureSkip], error) {
+		return wrote[AutomationFigureSkip]{gone: true}, s.c.AutomationFigureSkip.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// AutomationFigureSkipScopedDelete deletes the AutomationFigureSkip rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type AutomationFigureSkipScopedDelete struct {
+	s     *Scoped
+	where []predicate.AutomationFigureSkip
+}
+
+// Delete deletes the AutomationFigureSkip entities of the Workspace that match the predicates.
+func (t *AutomationFigureSkipScoped) Delete() *AutomationFigureSkipScopedDelete {
+	return &AutomationFigureSkipScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *AutomationFigureSkipScopedDelete) Where(ps ...predicate.AutomationFigureSkip) *AutomationFigureSkipScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_AutomationFigureSkipScopedDelete       = TypeScopedDelete
+	EntityOf_AutomationFigureSkipScopedDelete     = "AutomationFigureSkip"
+	RoleOf_AutomationFigureSkipScopedDelete_Where = RoleStep
+	RoleOf_AutomationFigureSkipScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *AutomationFigureSkipScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inAutomationFigureSkip(x.where...)
+	var n int
+	err := x.s.writeAutomationFigureSkip(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[AutomationFigureSkip], error) {
+		var err error
+		n, err = s.c.AutomationFigureSkip.Delete().Where(where...).Exec(ctx)
+		return wrote[AutomationFigureSkip]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// AutomationFigureSkipScopedCreate creates a AutomationFigureSkip of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type AutomationFigureSkipScopedCreate struct {
+	s   *Scoped
+	set []func(*AutomationFigureSkipCreate)
+}
+
+// Create starts a AutomationFigureSkip in the Workspace.
+func (t *AutomationFigureSkipScoped) Create() *AutomationFigureSkipScopedCreate {
+	return &AutomationFigureSkipScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace, its references not yet verified
+// (a bulk create verifies all of its creates' at once).
+func (x *AutomationFigureSkipScopedCreate) raw(s *Scoped) *AutomationFigureSkipCreate {
+	b := s.c.AutomationFigureSkip.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s and verifies its references.
+func (x *AutomationFigureSkipScopedCreate) build(ctx context.Context, s *Scoped) (*AutomationFigureSkipCreate, error) {
+	b := x.raw(s)
+	return written(b, s.checkAutomationFigureSkip(ctx, b.Mutation()))
+}
+
+// SetFigureID sets the "figure_id" field.
+func (x *AutomationFigureSkipScopedCreate) SetFigureID(v int64) *AutomationFigureSkipScopedCreate {
+	x.set = append(x.set, func(b *AutomationFigureSkipCreate) { b.SetFigureID(v) })
+	return x
+}
+
+const RoleOf_AutomationFigureSkipScopedCreate_SetFigureID = RoleStep
+
+// SetReason sets the "reason" field.
+func (x *AutomationFigureSkipScopedCreate) SetReason(v skipreason.Reason) *AutomationFigureSkipScopedCreate {
+	x.set = append(x.set, func(b *AutomationFigureSkipCreate) { b.SetReason(v) })
+	return x
+}
+
+const RoleOf_AutomationFigureSkipScopedCreate_SetReason = RoleStep
+
+// SetCount sets the "count" field.
+func (x *AutomationFigureSkipScopedCreate) SetCount(v int) *AutomationFigureSkipScopedCreate {
+	x.set = append(x.set, func(b *AutomationFigureSkipCreate) { b.SetCount(v) })
+	return x
+}
+
+const RoleOf_AutomationFigureSkipScopedCreate_SetCount = RoleStep
+
+// SetFigure sets the "figure" edge to the AutomationFigure entity.
+func (x *AutomationFigureSkipScopedCreate) SetFigure(v *AutomationFigure) *AutomationFigureSkipScopedCreate {
+	x.set = append(x.set, func(b *AutomationFigureSkipCreate) { b.SetFigure(v) })
+	return x
+}
+
+const RoleOf_AutomationFigureSkipScopedCreate_SetFigure = RoleStep
+
+const (
+	TypeOf_AutomationFigureSkipScopedCreate                        = TypeScopedCreate
+	EntityOf_AutomationFigureSkipScopedCreate                      = "AutomationFigureSkip"
+	RoleOf_AutomationFigureSkipScopedCreate_Save                   = RoleStep
+	RoleOf_AutomationFigureSkipScopedCreate_Exec                   = RoleStep
+	RoleOf_AutomationFigureSkipScopedCreate_OnConflictColumns      = RoleStart
+	RoleOf_AutomationFigureSkipScopedCreate_OnConflictColumnsWhere = RoleStart
+)
+
+// Save verifies the references against the Workspace, then creates the AutomationFigureSkip.
+func (x *AutomationFigureSkipScopedCreate) Save(ctx context.Context) (*AutomationFigureSkip, error) {
+	var created *AutomationFigureSkip
+	err := x.s.writeAutomationFigureSkip(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AutomationFigureSkip], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[AutomationFigureSkip]{}, err
+		}
+		if created, err = b.Save(ctx); err != nil {
+			return wrote[AutomationFigureSkip]{}, err
+		}
+		return wrote[AutomationFigureSkip]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *AutomationFigureSkipScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// AutomationFigureSkipScopedCreateBulk creates several AutomationFigureSkip entities of one Workspace at once.
+type AutomationFigureSkipScopedCreateBulk struct {
+	s  *Scoped
+	xs []*AutomationFigureSkipScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *AutomationFigureSkipScoped) CreateBulk(xs ...*AutomationFigureSkipScopedCreate) *AutomationFigureSkipScopedCreateBulk {
+	return &AutomationFigureSkipScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *AutomationFigureSkipScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("AutomationFigureSkip: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace, and
+// verifies the references of all of them, one query per reference rather than one per row.
+func (b *AutomationFigureSkipScopedCreateBulk) build(ctx context.Context, s *Scoped) (*AutomationFigureSkipCreateBulk, error) {
+	builders := make([]*AutomationFigureSkipCreate, len(b.xs))
+	ms := make([]*AutomationFigureSkipMutation, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+		ms[i] = builders[i].Mutation()
+	}
+	if err := s.checkAutomationFigureSkip(ctx, ms...); err != nil {
+		return nil, err
+	}
+	return s.c.AutomationFigureSkip.CreateBulk(builders...), nil
+}
+
+// Save verifies every builder's references, then creates the AutomationFigureSkip entities.
+func (b *AutomationFigureSkipScopedCreateBulk) Save(ctx context.Context) ([]*AutomationFigureSkip, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*AutomationFigureSkip
+	err := b.s.writeAutomationFigureSkip(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AutomationFigureSkip], error) {
+		raw, err := b.build(ctx, s)
+		if err != nil {
+			return wrote[AutomationFigureSkip]{}, err
+		}
+		if created, err = raw.Save(ctx); err != nil {
+			return wrote[AutomationFigureSkip]{}, err
+		}
+		return wrote[AutomationFigureSkip]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *AutomationFigureSkipScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_AutomationFigureSkipScopedCreateBulk                   = TypeScopedCreate
+	EntityOf_AutomationFigureSkipScopedCreateBulk                 = "AutomationFigureSkip"
+	RoleOf_AutomationFigureSkipScopedCreateBulk_Save              = RoleStep
+	RoleOf_AutomationFigureSkipScopedCreateBulk_Exec              = RoleStep
+	RoleOf_AutomationFigureSkipScopedCreateBulk_OnConflictColumns = RoleStart
+)
+
+// ---------------------------------------------------------------- upsert
+
+// AutomationFigureSkipScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at a value that was not verified on create.
+type AutomationFigureSkipScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_AutomationFigureSkipScopedUpsert   = TypeScopedUpsert
+	EntityOf_AutomationFigureSkipScopedUpsert = "AutomationFigureSkip"
+)
+
+// SetCount sets the "count" field.
+func (u *AutomationFigureSkipScopedUpsert) SetCount(v int) *AutomationFigureSkipScopedUpsert {
+	u.u.Set(automationfigureskip.FieldCount, v)
+	return u
+}
+
+const RoleOf_AutomationFigureSkipScopedUpsert_SetCount = RoleStep
+
+// AddCount adds v to the "count" field.
+func (u *AutomationFigureSkipScopedUpsert) AddCount(v int) *AutomationFigureSkipScopedUpsert {
+	u.u.Add(automationfigureskip.FieldCount, v)
+	return u
+}
+
+const RoleOf_AutomationFigureSkipScopedUpsert_AddCount = RoleStep
+
+// UpdateCount sets the "count" field to the value that was provided on create.
+func (u *AutomationFigureSkipScopedUpsert) UpdateCount() *AutomationFigureSkipScopedUpsert {
+	u.u.SetExcluded(automationfigureskip.FieldCount)
+	return u
+}
+
+const RoleOf_AutomationFigureSkipScopedUpsert_UpdateCount = RoleStep
+
+// AutomationFigureSkipScopedUpsertOne is the "upsert" of one AutomationFigureSkip: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type AutomationFigureSkipScopedUpsertOne struct {
+	x        *AutomationFigureSkipScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*AutomationFigureSkipUpsertOne)
+}
+
+const (
+	TypeOf_AutomationFigureSkipScopedUpsertOne                 = TypeScopedUpsert
+	EntityOf_AutomationFigureSkipScopedUpsertOne               = "AutomationFigureSkip"
+	RoleOf_AutomationFigureSkipScopedUpsertOne_UpdateNewValues = RoleStep
+	RoleOf_AutomationFigureSkipScopedUpsertOne_Ignore          = RoleStep
+	RoleOf_AutomationFigureSkipScopedUpsertOne_DoNothing       = RoleStep
+	RoleOf_AutomationFigureSkipScopedUpsertOne_Update          = RoleStep
+	RoleOf_AutomationFigureSkipScopedUpsertOne_Exec            = RoleStep
+	RoleOf_AutomationFigureSkipScopedUpsertOne_ID              = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *AutomationFigureSkipScopedCreate) OnConflictColumns(columns ...string) *AutomationFigureSkipScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *AutomationFigureSkipScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *AutomationFigureSkipScopedUpsertOne {
+	return &AutomationFigureSkipScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *AutomationFigureSkipScopedUpsertOne) UpdateNewValues() *AutomationFigureSkipScopedUpsertOne {
+	u.set = append(u.set, func(r *AutomationFigureSkipUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *AutomationFigureSkipScopedUpsertOne) Ignore() *AutomationFigureSkipScopedUpsertOne {
+	u.set = append(u.set, func(r *AutomationFigureSkipUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *AutomationFigureSkipScopedUpsertOne) DoNothing() *AutomationFigureSkipScopedUpsertOne {
+	u.set = append(u.set, func(r *AutomationFigureSkipUpsertOne) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *AutomationFigureSkipScopedUpsertOne) Update(set func(*AutomationFigureSkipScopedUpsert)) *AutomationFigureSkipScopedUpsertOne {
+	u.set = append(u.set, func(r *AutomationFigureSkipUpsertOne) {
+		r.Update(func(s *AutomationFigureSkipUpsert) { set(&AutomationFigureSkipScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s and verifies the create's references.
+func (u *AutomationFigureSkipScopedUpsertOne) build(ctx context.Context, s *Scoped) (*AutomationFigureSkipUpsertOne, error) {
+	b, err := u.x.build(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, nil
+}
+
+// Exec verifies the references, then executes the upsert.
+func (u *AutomationFigureSkipScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id.
+func (u *AutomationFigureSkipScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	var id int64
+	err := u.x.s.writeAutomationFigureSkip(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AutomationFigureSkip], error) {
+		r, err := u.build(ctx, s)
+		if err != nil {
+			return wrote[AutomationFigureSkip]{}, err
+		}
+		if id, err = r.ID(ctx); err != nil {
+			return wrote[AutomationFigureSkip]{}, err
+		}
+		return wrote[AutomationFigureSkip]{created: []int64{id}}, nil
+	})
+	return written(id, err)
+}
+
+// AutomationFigureSkipScopedUpsertBulk is the "upsert" of several AutomationFigureSkip entities.
+type AutomationFigureSkipScopedUpsertBulk struct {
+	b        *AutomationFigureSkipScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*AutomationFigureSkipUpsertBulk)
+}
+
+const (
+	TypeOf_AutomationFigureSkipScopedUpsertBulk                 = TypeScopedUpsert
+	EntityOf_AutomationFigureSkipScopedUpsertBulk               = "AutomationFigureSkip"
+	RoleOf_AutomationFigureSkipScopedUpsertBulk_UpdateNewValues = RoleStep
+	RoleOf_AutomationFigureSkipScopedUpsertBulk_Ignore          = RoleStep
+	RoleOf_AutomationFigureSkipScopedUpsertBulk_DoNothing       = RoleStep
+	RoleOf_AutomationFigureSkipScopedUpsertBulk_Update          = RoleStep
+	RoleOf_AutomationFigureSkipScopedUpsertBulk_Exec            = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *AutomationFigureSkipScopedCreateBulk) OnConflictColumns(columns ...string) *AutomationFigureSkipScopedUpsertBulk {
+	return &AutomationFigureSkipScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *AutomationFigureSkipScopedUpsertBulk) UpdateNewValues() *AutomationFigureSkipScopedUpsertBulk {
+	u.set = append(u.set, func(r *AutomationFigureSkipUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *AutomationFigureSkipScopedUpsertBulk) Ignore() *AutomationFigureSkipScopedUpsertBulk {
+	u.set = append(u.set, func(r *AutomationFigureSkipUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *AutomationFigureSkipScopedUpsertBulk) DoNothing() *AutomationFigureSkipScopedUpsertBulk {
+	u.set = append(u.set, func(r *AutomationFigureSkipUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *AutomationFigureSkipScopedUpsertBulk) Update(set func(*AutomationFigureSkipScopedUpsert)) *AutomationFigureSkipScopedUpsertBulk {
+	u.set = append(u.set, func(r *AutomationFigureSkipUpsertBulk) {
+		r.Update(func(s *AutomationFigureSkipUpsert) { set(&AutomationFigureSkipScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// Exec verifies every builder's references, then executes the upsert.
+func (u *AutomationFigureSkipScopedUpsertBulk) Exec(ctx context.Context) error {
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeAutomationFigureSkip(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AutomationFigureSkip], error) {
+		raw, err := u.b.build(ctx, s)
+		if err != nil {
+			return wrote[AutomationFigureSkip]{}, err
+		}
+		r := raw.OnConflict(u.conflict...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return wrote[AutomationFigureSkip]{}, r.Exec(ctx)
+	})
+}
+
+// ---------------------------------------------------------------- update
+
+// AutomationFigureSkipScopedUpdateOne updates one AutomationFigureSkip. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type AutomationFigureSkipScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.AutomationFigureSkip
+	set   []func(*AutomationFigureSkipUpdateOne)
+}
+
+// UpdateOneID updates the AutomationFigureSkip with the id; a row of another Workspace is not found.
+func (t *AutomationFigureSkipScoped) UpdateOneID(id int64) *AutomationFigureSkipScopedUpdateOne {
+	return &AutomationFigureSkipScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *AutomationFigureSkipScopedUpdateOne) Where(ps ...predicate.AutomationFigureSkip) *AutomationFigureSkipScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetCount sets the "count" field.
+func (x *AutomationFigureSkipScopedUpdateOne) SetCount(v int) *AutomationFigureSkipScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationFigureSkipUpdateOne) { b.SetCount(v) })
+	return x
+}
+
+const RoleOf_AutomationFigureSkipScopedUpdateOne_SetCount = RoleStep
+
+// SetNillableCount sets the "count" field if the given value is not nil.
+func (x *AutomationFigureSkipScopedUpdateOne) SetNillableCount(v *int) *AutomationFigureSkipScopedUpdateOne {
+	if v != nil {
+		x.SetCount(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationFigureSkipScopedUpdateOne_SetNillableCount = RoleStep
+
+// AddCount adds value to the "count" field.
+func (x *AutomationFigureSkipScopedUpdateOne) AddCount(v int) *AutomationFigureSkipScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationFigureSkipUpdateOne) { b.AddCount(v) })
+	return x
+}
+
+const RoleOf_AutomationFigureSkipScopedUpdateOne_AddCount = RoleStep
+
+// Save verifies the references against the Workspace, then updates the AutomationFigureSkip.
+func (x *AutomationFigureSkipScopedUpdateOne) Save(ctx context.Context) (*AutomationFigureSkip, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *AutomationFigureSkipScopedUpdateOne) build(ctx context.Context, s *Scoped) (*AutomationFigureSkipUpdateOne, error) {
+	b := s.c.AutomationFigureSkip.UpdateOneID(x.id).Where(s.inAutomationFigureSkip(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkAutomationFigureSkip(ctx, b.Mutation()))
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *AutomationFigureSkipScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*AutomationFigureSkip, error) {
+	where := x.s.inAutomationFigureSkip(x.where...)
+	var updated *AutomationFigureSkip
+	err := x.s.writeAutomationFigureSkip(ctx, verb, append([]predicate.AutomationFigureSkip{automationfigureskip.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[AutomationFigureSkip], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[AutomationFigureSkip]{}, err
+		}
+		updated, err = b.Save(ctx)
+		return wrote[AutomationFigureSkip]{rows: []*AutomationFigureSkip{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *AutomationFigureSkipScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_AutomationFigureSkipScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_AutomationFigureSkipScopedUpdateOne     = "AutomationFigureSkip"
+	RoleOf_AutomationFigureSkipScopedUpdateOne_Where = RoleStep
+	RoleOf_AutomationFigureSkipScopedUpdateOne_Save  = RoleStep
+	RoleOf_AutomationFigureSkipScopedUpdateOne_Exec  = RoleStep
+)
+
+// AutomationFigureSkipScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type AutomationFigureSkipScopedUpdate struct {
+	s     *Scoped
+	where []predicate.AutomationFigureSkip
+	set   []func(*AutomationFigureSkipUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the AutomationFigureSkip entities of the Workspace that match the predicates.
+func (t *AutomationFigureSkipScoped) Update() *AutomationFigureSkipScopedUpdate {
+	return &AutomationFigureSkipScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *AutomationFigureSkipScopedUpdate) Where(ps ...predicate.AutomationFigureSkip) *AutomationFigureSkipScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *AutomationFigureSkipScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *AutomationFigureSkipScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(automationfigureskip.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *AutomationFigureSkipUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetCount sets the "count" field.
+func (x *AutomationFigureSkipScopedUpdate) SetCount(v int) *AutomationFigureSkipScopedUpdate {
+	x.set = append(x.set, func(b *AutomationFigureSkipUpdate) { b.SetCount(v) })
+	return x
+}
+
+const RoleOf_AutomationFigureSkipScopedUpdate_SetCount = RoleStep
+
+// SetNillableCount sets the "count" field if the given value is not nil.
+func (x *AutomationFigureSkipScopedUpdate) SetNillableCount(v *int) *AutomationFigureSkipScopedUpdate {
+	if v != nil {
+		x.SetCount(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationFigureSkipScopedUpdate_SetNillableCount = RoleStep
+
+// AddCount adds value to the "count" field.
+func (x *AutomationFigureSkipScopedUpdate) AddCount(v int) *AutomationFigureSkipScopedUpdate {
+	x.set = append(x.set, func(b *AutomationFigureSkipUpdate) { b.AddCount(v) })
+	return x
+}
+
+const RoleOf_AutomationFigureSkipScopedUpdate_AddCount = RoleStep
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *AutomationFigureSkipScopedUpdate) build(ctx context.Context, s *Scoped) (*AutomationFigureSkipUpdate, error) {
+	b := s.c.AutomationFigureSkip.Update().Where(s.inAutomationFigureSkip(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkAutomationFigureSkip(ctx, b.Mutation()))
+}
+
+// Save verifies the references against the Workspace, then updates the rows and
+// returns how many changed.
+func (x *AutomationFigureSkipScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inAutomationFigureSkip(x.where...)
+	var n int
+	err := x.s.writeAutomationFigureSkip(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[AutomationFigureSkip], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[AutomationFigureSkip]{}, err
+		}
+		n, err = b.Save(ctx)
+		return wrote[AutomationFigureSkip]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *AutomationFigureSkipScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_AutomationFigureSkipScopedUpdate        = TypeScopedUpdate
+	EntityOf_AutomationFigureSkipScopedUpdate      = "AutomationFigureSkip"
+	RoleOf_AutomationFigureSkipScopedUpdate_Where  = RoleStep
+	RoleOf_AutomationFigureSkipScopedUpdate_Modify = RoleStep
+	RoleOf_AutomationFigureSkipScopedUpdate_Save   = RoleStep
+	RoleOf_AutomationFigureSkipScopedUpdate_Exec   = RoleStep
 )
 
 // AutomationOccurrenceCursorScoped reaches AutomationOccurrenceCursor entities of one Workspace.
@@ -23809,6 +23747,7 @@ func (s *Scoped) writeBroadcastFigure(ctx context.Context, verb string, where []
 // statement for all of them (verifyRefs).
 func (s *Scoped) checkBroadcastFigure(ctx context.Context, ms ...*BroadcastFigureMutation) error {
 	return s.verifyRefs(ctx,
+		scopedRef{name: "skips", entity: "BroadcastFigureSkip", table: "broadcast_figure_skips", ids: refIDs(ms, (*BroadcastFigureMutation).SkipsIDs)},
 		scopedRef{name: "broadcast", entity: "Broadcast", table: "broadcasts", ids: refIDs(ms, (*BroadcastFigureMutation).BroadcastIDs)},
 	)
 }
@@ -24089,168 +24028,6 @@ func (x *BroadcastFigureScopedCreate) SetNillableUntracked(v *int) *BroadcastFig
 
 const RoleOf_BroadcastFigureScopedCreate_SetNillableUntracked = RoleStep
 
-// SetSkippedSuppressed sets the "skipped_suppressed" field.
-func (x *BroadcastFigureScopedCreate) SetSkippedSuppressed(v int) *BroadcastFigureScopedCreate {
-	x.set = append(x.set, func(b *BroadcastFigureCreate) { b.SetSkippedSuppressed(v) })
-	return x
-}
-
-const RoleOf_BroadcastFigureScopedCreate_SetSkippedSuppressed = RoleStep
-
-// SetNillableSkippedSuppressed sets the "skipped_suppressed" field if the given value is not nil.
-func (x *BroadcastFigureScopedCreate) SetNillableSkippedSuppressed(v *int) *BroadcastFigureScopedCreate {
-	if v != nil {
-		x.SetSkippedSuppressed(*v)
-	}
-	return x
-}
-
-const RoleOf_BroadcastFigureScopedCreate_SetNillableSkippedSuppressed = RoleStep
-
-// SetSkippedUnsubscribedEverything sets the "skipped_unsubscribed_everything" field.
-func (x *BroadcastFigureScopedCreate) SetSkippedUnsubscribedEverything(v int) *BroadcastFigureScopedCreate {
-	x.set = append(x.set, func(b *BroadcastFigureCreate) { b.SetSkippedUnsubscribedEverything(v) })
-	return x
-}
-
-const RoleOf_BroadcastFigureScopedCreate_SetSkippedUnsubscribedEverything = RoleStep
-
-// SetNillableSkippedUnsubscribedEverything sets the "skipped_unsubscribed_everything" field if the given value is not nil.
-func (x *BroadcastFigureScopedCreate) SetNillableSkippedUnsubscribedEverything(v *int) *BroadcastFigureScopedCreate {
-	if v != nil {
-		x.SetSkippedUnsubscribedEverything(*v)
-	}
-	return x
-}
-
-const RoleOf_BroadcastFigureScopedCreate_SetNillableSkippedUnsubscribedEverything = RoleStep
-
-// SetSkippedUnsubscribedSource sets the "skipped_unsubscribed_source" field.
-func (x *BroadcastFigureScopedCreate) SetSkippedUnsubscribedSource(v int) *BroadcastFigureScopedCreate {
-	x.set = append(x.set, func(b *BroadcastFigureCreate) { b.SetSkippedUnsubscribedSource(v) })
-	return x
-}
-
-const RoleOf_BroadcastFigureScopedCreate_SetSkippedUnsubscribedSource = RoleStep
-
-// SetNillableSkippedUnsubscribedSource sets the "skipped_unsubscribed_source" field if the given value is not nil.
-func (x *BroadcastFigureScopedCreate) SetNillableSkippedUnsubscribedSource(v *int) *BroadcastFigureScopedCreate {
-	if v != nil {
-		x.SetSkippedUnsubscribedSource(*v)
-	}
-	return x
-}
-
-const RoleOf_BroadcastFigureScopedCreate_SetNillableSkippedUnsubscribedSource = RoleStep
-
-// SetSkippedControlGroup sets the "skipped_control_group" field.
-func (x *BroadcastFigureScopedCreate) SetSkippedControlGroup(v int) *BroadcastFigureScopedCreate {
-	x.set = append(x.set, func(b *BroadcastFigureCreate) { b.SetSkippedControlGroup(v) })
-	return x
-}
-
-const RoleOf_BroadcastFigureScopedCreate_SetSkippedControlGroup = RoleStep
-
-// SetNillableSkippedControlGroup sets the "skipped_control_group" field if the given value is not nil.
-func (x *BroadcastFigureScopedCreate) SetNillableSkippedControlGroup(v *int) *BroadcastFigureScopedCreate {
-	if v != nil {
-		x.SetSkippedControlGroup(*v)
-	}
-	return x
-}
-
-const RoleOf_BroadcastFigureScopedCreate_SetNillableSkippedControlGroup = RoleStep
-
-// SetSkippedUnconfirmed sets the "skipped_unconfirmed" field.
-func (x *BroadcastFigureScopedCreate) SetSkippedUnconfirmed(v int) *BroadcastFigureScopedCreate {
-	x.set = append(x.set, func(b *BroadcastFigureCreate) { b.SetSkippedUnconfirmed(v) })
-	return x
-}
-
-const RoleOf_BroadcastFigureScopedCreate_SetSkippedUnconfirmed = RoleStep
-
-// SetNillableSkippedUnconfirmed sets the "skipped_unconfirmed" field if the given value is not nil.
-func (x *BroadcastFigureScopedCreate) SetNillableSkippedUnconfirmed(v *int) *BroadcastFigureScopedCreate {
-	if v != nil {
-		x.SetSkippedUnconfirmed(*v)
-	}
-	return x
-}
-
-const RoleOf_BroadcastFigureScopedCreate_SetNillableSkippedUnconfirmed = RoleStep
-
-// SetSkippedNoDestination sets the "skipped_no_destination" field.
-func (x *BroadcastFigureScopedCreate) SetSkippedNoDestination(v int) *BroadcastFigureScopedCreate {
-	x.set = append(x.set, func(b *BroadcastFigureCreate) { b.SetSkippedNoDestination(v) })
-	return x
-}
-
-const RoleOf_BroadcastFigureScopedCreate_SetSkippedNoDestination = RoleStep
-
-// SetNillableSkippedNoDestination sets the "skipped_no_destination" field if the given value is not nil.
-func (x *BroadcastFigureScopedCreate) SetNillableSkippedNoDestination(v *int) *BroadcastFigureScopedCreate {
-	if v != nil {
-		x.SetSkippedNoDestination(*v)
-	}
-	return x
-}
-
-const RoleOf_BroadcastFigureScopedCreate_SetNillableSkippedNoDestination = RoleStep
-
-// SetSkippedContactErased sets the "skipped_contact_erased" field.
-func (x *BroadcastFigureScopedCreate) SetSkippedContactErased(v int) *BroadcastFigureScopedCreate {
-	x.set = append(x.set, func(b *BroadcastFigureCreate) { b.SetSkippedContactErased(v) })
-	return x
-}
-
-const RoleOf_BroadcastFigureScopedCreate_SetSkippedContactErased = RoleStep
-
-// SetNillableSkippedContactErased sets the "skipped_contact_erased" field if the given value is not nil.
-func (x *BroadcastFigureScopedCreate) SetNillableSkippedContactErased(v *int) *BroadcastFigureScopedCreate {
-	if v != nil {
-		x.SetSkippedContactErased(*v)
-	}
-	return x
-}
-
-const RoleOf_BroadcastFigureScopedCreate_SetNillableSkippedContactErased = RoleStep
-
-// SetSkippedNoLocalTime sets the "skipped_no_local_time" field.
-func (x *BroadcastFigureScopedCreate) SetSkippedNoLocalTime(v int) *BroadcastFigureScopedCreate {
-	x.set = append(x.set, func(b *BroadcastFigureCreate) { b.SetSkippedNoLocalTime(v) })
-	return x
-}
-
-const RoleOf_BroadcastFigureScopedCreate_SetSkippedNoLocalTime = RoleStep
-
-// SetNillableSkippedNoLocalTime sets the "skipped_no_local_time" field if the given value is not nil.
-func (x *BroadcastFigureScopedCreate) SetNillableSkippedNoLocalTime(v *int) *BroadcastFigureScopedCreate {
-	if v != nil {
-		x.SetSkippedNoLocalTime(*v)
-	}
-	return x
-}
-
-const RoleOf_BroadcastFigureScopedCreate_SetNillableSkippedNoLocalTime = RoleStep
-
-// SetSkippedFrequencyCap sets the "skipped_frequency_cap" field.
-func (x *BroadcastFigureScopedCreate) SetSkippedFrequencyCap(v int) *BroadcastFigureScopedCreate {
-	x.set = append(x.set, func(b *BroadcastFigureCreate) { b.SetSkippedFrequencyCap(v) })
-	return x
-}
-
-const RoleOf_BroadcastFigureScopedCreate_SetSkippedFrequencyCap = RoleStep
-
-// SetNillableSkippedFrequencyCap sets the "skipped_frequency_cap" field if the given value is not nil.
-func (x *BroadcastFigureScopedCreate) SetNillableSkippedFrequencyCap(v *int) *BroadcastFigureScopedCreate {
-	if v != nil {
-		x.SetSkippedFrequencyCap(*v)
-	}
-	return x
-}
-
-const RoleOf_BroadcastFigureScopedCreate_SetNillableSkippedFrequencyCap = RoleStep
-
 // SetSingleZone sets the "single_zone" field.
 func (x *BroadcastFigureScopedCreate) SetSingleZone(v int) *BroadcastFigureScopedCreate {
 	x.set = append(x.set, func(b *BroadcastFigureCreate) { b.SetSingleZone(v) })
@@ -24286,6 +24063,22 @@ func (x *BroadcastFigureScopedCreate) SetNillablePrunedAt(v *time.Time) *Broadca
 }
 
 const RoleOf_BroadcastFigureScopedCreate_SetNillablePrunedAt = RoleStep
+
+// AddSkipIDs adds the "skips" edge to the BroadcastFigureSkip entity by IDs.
+func (x *BroadcastFigureScopedCreate) AddSkipIDs(ids ...int64) *BroadcastFigureScopedCreate {
+	x.set = append(x.set, func(b *BroadcastFigureCreate) { b.AddSkipIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastFigureScopedCreate_AddSkipIDs = RoleStep
+
+// AddSkips adds the "skips" edges to the BroadcastFigureSkip entity.
+func (x *BroadcastFigureScopedCreate) AddSkips(v ...*BroadcastFigureSkip) *BroadcastFigureScopedCreate {
+	x.set = append(x.set, func(b *BroadcastFigureCreate) { b.AddSkips(v...) })
+	return x
+}
+
+const RoleOf_BroadcastFigureScopedCreate_AddSkips = RoleStep
 
 // SetBroadcast sets the "broadcast" edge to the Broadcast entity.
 func (x *BroadcastFigureScopedCreate) SetBroadcast(v *Broadcast) *BroadcastFigureScopedCreate {
@@ -24676,6 +24469,46 @@ const RoleOf_BroadcastFigureScopedUpdateOne_ClearPrunedAt = RoleStep
 
 const ClearsState_BroadcastFigureScopedUpdateOne_ClearPrunedAt = "PrunedAt"
 
+// AddSkipIDs adds the "skips" edge to the BroadcastFigureSkip entity by IDs.
+func (x *BroadcastFigureScopedUpdateOne) AddSkipIDs(ids ...int64) *BroadcastFigureScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastFigureUpdateOne) { b.AddSkipIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastFigureScopedUpdateOne_AddSkipIDs = RoleStep
+
+// AddSkips adds the "skips" edges to the BroadcastFigureSkip entity.
+func (x *BroadcastFigureScopedUpdateOne) AddSkips(v ...*BroadcastFigureSkip) *BroadcastFigureScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastFigureUpdateOne) { b.AddSkips(v...) })
+	return x
+}
+
+const RoleOf_BroadcastFigureScopedUpdateOne_AddSkips = RoleStep
+
+// ClearSkips clears the "skips" edges to the BroadcastFigureSkip entity.
+func (x *BroadcastFigureScopedUpdateOne) ClearSkips() *BroadcastFigureScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastFigureUpdateOne) { b.ClearSkips() })
+	return x
+}
+
+const RoleOf_BroadcastFigureScopedUpdateOne_ClearSkips = RoleStep
+
+// RemoveSkipIDs removes the "skips" edge to BroadcastFigureSkip entities by IDs.
+func (x *BroadcastFigureScopedUpdateOne) RemoveSkipIDs(ids ...int64) *BroadcastFigureScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastFigureUpdateOne) { b.RemoveSkipIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastFigureScopedUpdateOne_RemoveSkipIDs = RoleStep
+
+// RemoveSkips removes "skips" edges to BroadcastFigureSkip entities.
+func (x *BroadcastFigureScopedUpdateOne) RemoveSkips(v ...*BroadcastFigureSkip) *BroadcastFigureScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastFigureUpdateOne) { b.RemoveSkips(v...) })
+	return x
+}
+
+const RoleOf_BroadcastFigureScopedUpdateOne_RemoveSkips = RoleStep
+
 // Save verifies the references against the Workspace, then updates the BroadcastFigure.
 func (x *BroadcastFigureScopedUpdateOne) Save(ctx context.Context) (*BroadcastFigure, error) {
 	return x.save(ctx, "update", skipUnchanged)
@@ -24799,6 +24632,46 @@ const RoleOf_BroadcastFigureScopedUpdate_ClearPrunedAt = RoleStep
 
 const ClearsState_BroadcastFigureScopedUpdate_ClearPrunedAt = "PrunedAt"
 
+// AddSkipIDs adds the "skips" edge to the BroadcastFigureSkip entity by IDs.
+func (x *BroadcastFigureScopedUpdate) AddSkipIDs(ids ...int64) *BroadcastFigureScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastFigureUpdate) { b.AddSkipIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastFigureScopedUpdate_AddSkipIDs = RoleStep
+
+// AddSkips adds the "skips" edges to the BroadcastFigureSkip entity.
+func (x *BroadcastFigureScopedUpdate) AddSkips(v ...*BroadcastFigureSkip) *BroadcastFigureScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastFigureUpdate) { b.AddSkips(v...) })
+	return x
+}
+
+const RoleOf_BroadcastFigureScopedUpdate_AddSkips = RoleStep
+
+// ClearSkips clears the "skips" edges to the BroadcastFigureSkip entity.
+func (x *BroadcastFigureScopedUpdate) ClearSkips() *BroadcastFigureScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastFigureUpdate) { b.ClearSkips() })
+	return x
+}
+
+const RoleOf_BroadcastFigureScopedUpdate_ClearSkips = RoleStep
+
+// RemoveSkipIDs removes the "skips" edge to BroadcastFigureSkip entities by IDs.
+func (x *BroadcastFigureScopedUpdate) RemoveSkipIDs(ids ...int64) *BroadcastFigureScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastFigureUpdate) { b.RemoveSkipIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastFigureScopedUpdate_RemoveSkipIDs = RoleStep
+
+// RemoveSkips removes "skips" edges to BroadcastFigureSkip entities.
+func (x *BroadcastFigureScopedUpdate) RemoveSkips(v ...*BroadcastFigureSkip) *BroadcastFigureScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastFigureUpdate) { b.RemoveSkips(v...) })
+	return x
+}
+
+const RoleOf_BroadcastFigureScopedUpdate_RemoveSkips = RoleStep
+
 // build makes the ent update on the client of s and verifies the references it sets.
 func (x *BroadcastFigureScopedUpdate) build(ctx context.Context, s *Scoped) (*BroadcastFigureUpdate, error) {
 	b := s.c.BroadcastFigure.Update().Where(s.inBroadcastFigure(x.where...)...)
@@ -24840,6 +24713,615 @@ const (
 	RoleOf_BroadcastFigureScopedUpdate_Modify = RoleStep
 	RoleOf_BroadcastFigureScopedUpdate_Save   = RoleStep
 	RoleOf_BroadcastFigureScopedUpdate_Exec   = RoleStep
+)
+
+// BroadcastFigureSkipScoped reaches BroadcastFigureSkip entities of one Workspace.
+type BroadcastFigureSkipScoped struct{ s *Scoped }
+
+// BroadcastFigureSkip returns the BroadcastFigureSkip entities of the Workspace.
+func (s *Scoped) BroadcastFigureSkip() *BroadcastFigureSkipScoped {
+	return &BroadcastFigureSkipScoped{s: s}
+}
+
+const (
+	TypeOf_BroadcastFigureSkipScoped             = TypeWrapper
+	EntityOf_BroadcastFigureSkipScoped           = "BroadcastFigureSkip"
+	RoleOf_Scoped_BroadcastFigureSkip            = RoleNone
+	RoleOf_BroadcastFigureSkipScoped_Query       = RoleRead
+	RoleOf_BroadcastFigureSkipScoped_Get         = RoleRead
+	RoleOf_BroadcastFigureSkipScoped_DeleteOneID = RoleStart
+	RoleOf_BroadcastFigureSkipScoped_UpdateOneID = RoleStart
+	RoleOf_BroadcastFigureSkipScoped_Delete      = RoleStart
+	RoleOf_BroadcastFigureSkipScoped_Create      = RoleStart
+	RoleOf_BroadcastFigureSkipScoped_CreateBulk  = RoleStart
+	RoleOf_BroadcastFigureSkipScoped_Update      = RoleStart
+)
+
+// inBroadcastFigureSkip confines predicates of BroadcastFigureSkip rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inBroadcastFigureSkip(ps ...predicate.BroadcastFigureSkip) []predicate.BroadcastFigureSkip {
+	return append([]predicate.BroadcastFigureSkip{broadcastfigureskip.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a BroadcastFigureSkip query already confined to the Workspace.
+func (t *BroadcastFigureSkipScoped) Query() *BroadcastFigureSkipQuery {
+	return t.s.c.BroadcastFigureSkip.Query().Where(t.s.inBroadcastFigureSkip()...)
+}
+
+// Get returns the BroadcastFigureSkip with the id; a row of another Workspace is not found.
+func (t *BroadcastFigureSkipScoped) Get(ctx context.Context, id int64) (*BroadcastFigureSkip, error) {
+	return t.Query().Where(broadcastfigureskip.ID(id)).Only(ctx)
+}
+
+// writeBroadcastFigureSkip runs a write of BroadcastFigureSkip rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeBroadcastFigureSkip(ctx context.Context, verb string, where []predicate.BroadcastFigureSkip, unchanged unchangedRows, run func(s *Scoped) (wrote[BroadcastFigureSkip], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// checkBroadcastFigureSkip verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
+func (s *Scoped) checkBroadcastFigureSkip(ctx context.Context, ms ...*BroadcastFigureSkipMutation) error {
+	return s.verifyRefs(ctx,
+		scopedRef{name: "figure", entity: "BroadcastFigure", table: "broadcast_figures", ids: refIDs(ms, (*BroadcastFigureSkipMutation).FigureIDs)},
+	)
+}
+
+// BroadcastFigureSkipScopedDeleteOne deletes one BroadcastFigureSkip: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type BroadcastFigureSkipScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.BroadcastFigureSkip
+}
+
+// DeleteOneID deletes the BroadcastFigureSkip with the id; a row of another Workspace is not found.
+func (t *BroadcastFigureSkipScoped) DeleteOneID(id int64) *BroadcastFigureSkipScopedDeleteOne {
+	return &BroadcastFigureSkipScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *BroadcastFigureSkipScopedDeleteOne) Where(ps ...predicate.BroadcastFigureSkip) *BroadcastFigureSkipScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_BroadcastFigureSkipScopedDeleteOne       = TypeScopedDelete
+	EntityOf_BroadcastFigureSkipScopedDeleteOne     = "BroadcastFigureSkip"
+	RoleOf_BroadcastFigureSkipScopedDeleteOne_Where = RoleStep
+	RoleOf_BroadcastFigureSkipScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *BroadcastFigureSkipScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inBroadcastFigureSkip(x.where...)
+	return x.s.writeBroadcastFigureSkip(ctx, "delete", append([]predicate.BroadcastFigureSkip{broadcastfigureskip.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[BroadcastFigureSkip], error) {
+		return wrote[BroadcastFigureSkip]{gone: true}, s.c.BroadcastFigureSkip.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// BroadcastFigureSkipScopedDelete deletes the BroadcastFigureSkip rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type BroadcastFigureSkipScopedDelete struct {
+	s     *Scoped
+	where []predicate.BroadcastFigureSkip
+}
+
+// Delete deletes the BroadcastFigureSkip entities of the Workspace that match the predicates.
+func (t *BroadcastFigureSkipScoped) Delete() *BroadcastFigureSkipScopedDelete {
+	return &BroadcastFigureSkipScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *BroadcastFigureSkipScopedDelete) Where(ps ...predicate.BroadcastFigureSkip) *BroadcastFigureSkipScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_BroadcastFigureSkipScopedDelete       = TypeScopedDelete
+	EntityOf_BroadcastFigureSkipScopedDelete     = "BroadcastFigureSkip"
+	RoleOf_BroadcastFigureSkipScopedDelete_Where = RoleStep
+	RoleOf_BroadcastFigureSkipScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *BroadcastFigureSkipScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inBroadcastFigureSkip(x.where...)
+	var n int
+	err := x.s.writeBroadcastFigureSkip(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[BroadcastFigureSkip], error) {
+		var err error
+		n, err = s.c.BroadcastFigureSkip.Delete().Where(where...).Exec(ctx)
+		return wrote[BroadcastFigureSkip]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// BroadcastFigureSkipScopedCreate creates a BroadcastFigureSkip of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type BroadcastFigureSkipScopedCreate struct {
+	s   *Scoped
+	set []func(*BroadcastFigureSkipCreate)
+}
+
+// Create starts a BroadcastFigureSkip in the Workspace.
+func (t *BroadcastFigureSkipScoped) Create() *BroadcastFigureSkipScopedCreate {
+	return &BroadcastFigureSkipScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace, its references not yet verified
+// (a bulk create verifies all of its creates' at once).
+func (x *BroadcastFigureSkipScopedCreate) raw(s *Scoped) *BroadcastFigureSkipCreate {
+	b := s.c.BroadcastFigureSkip.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s and verifies its references.
+func (x *BroadcastFigureSkipScopedCreate) build(ctx context.Context, s *Scoped) (*BroadcastFigureSkipCreate, error) {
+	b := x.raw(s)
+	return written(b, s.checkBroadcastFigureSkip(ctx, b.Mutation()))
+}
+
+// SetFigureID sets the "figure_id" field.
+func (x *BroadcastFigureSkipScopedCreate) SetFigureID(v int64) *BroadcastFigureSkipScopedCreate {
+	x.set = append(x.set, func(b *BroadcastFigureSkipCreate) { b.SetFigureID(v) })
+	return x
+}
+
+const RoleOf_BroadcastFigureSkipScopedCreate_SetFigureID = RoleStep
+
+// SetReason sets the "reason" field.
+func (x *BroadcastFigureSkipScopedCreate) SetReason(v skipreason.Reason) *BroadcastFigureSkipScopedCreate {
+	x.set = append(x.set, func(b *BroadcastFigureSkipCreate) { b.SetReason(v) })
+	return x
+}
+
+const RoleOf_BroadcastFigureSkipScopedCreate_SetReason = RoleStep
+
+// SetCount sets the "count" field.
+func (x *BroadcastFigureSkipScopedCreate) SetCount(v int) *BroadcastFigureSkipScopedCreate {
+	x.set = append(x.set, func(b *BroadcastFigureSkipCreate) { b.SetCount(v) })
+	return x
+}
+
+const RoleOf_BroadcastFigureSkipScopedCreate_SetCount = RoleStep
+
+// SetFigure sets the "figure" edge to the BroadcastFigure entity.
+func (x *BroadcastFigureSkipScopedCreate) SetFigure(v *BroadcastFigure) *BroadcastFigureSkipScopedCreate {
+	x.set = append(x.set, func(b *BroadcastFigureSkipCreate) { b.SetFigure(v) })
+	return x
+}
+
+const RoleOf_BroadcastFigureSkipScopedCreate_SetFigure = RoleStep
+
+const (
+	TypeOf_BroadcastFigureSkipScopedCreate                        = TypeScopedCreate
+	EntityOf_BroadcastFigureSkipScopedCreate                      = "BroadcastFigureSkip"
+	RoleOf_BroadcastFigureSkipScopedCreate_Save                   = RoleStep
+	RoleOf_BroadcastFigureSkipScopedCreate_Exec                   = RoleStep
+	RoleOf_BroadcastFigureSkipScopedCreate_OnConflictColumns      = RoleStart
+	RoleOf_BroadcastFigureSkipScopedCreate_OnConflictColumnsWhere = RoleStart
+)
+
+// Save verifies the references against the Workspace, then creates the BroadcastFigureSkip.
+func (x *BroadcastFigureSkipScopedCreate) Save(ctx context.Context) (*BroadcastFigureSkip, error) {
+	var created *BroadcastFigureSkip
+	err := x.s.writeBroadcastFigureSkip(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[BroadcastFigureSkip], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[BroadcastFigureSkip]{}, err
+		}
+		if created, err = b.Save(ctx); err != nil {
+			return wrote[BroadcastFigureSkip]{}, err
+		}
+		return wrote[BroadcastFigureSkip]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *BroadcastFigureSkipScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// BroadcastFigureSkipScopedCreateBulk creates several BroadcastFigureSkip entities of one Workspace at once.
+type BroadcastFigureSkipScopedCreateBulk struct {
+	s  *Scoped
+	xs []*BroadcastFigureSkipScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *BroadcastFigureSkipScoped) CreateBulk(xs ...*BroadcastFigureSkipScopedCreate) *BroadcastFigureSkipScopedCreateBulk {
+	return &BroadcastFigureSkipScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *BroadcastFigureSkipScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("BroadcastFigureSkip: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace, and
+// verifies the references of all of them, one query per reference rather than one per row.
+func (b *BroadcastFigureSkipScopedCreateBulk) build(ctx context.Context, s *Scoped) (*BroadcastFigureSkipCreateBulk, error) {
+	builders := make([]*BroadcastFigureSkipCreate, len(b.xs))
+	ms := make([]*BroadcastFigureSkipMutation, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+		ms[i] = builders[i].Mutation()
+	}
+	if err := s.checkBroadcastFigureSkip(ctx, ms...); err != nil {
+		return nil, err
+	}
+	return s.c.BroadcastFigureSkip.CreateBulk(builders...), nil
+}
+
+// Save verifies every builder's references, then creates the BroadcastFigureSkip entities.
+func (b *BroadcastFigureSkipScopedCreateBulk) Save(ctx context.Context) ([]*BroadcastFigureSkip, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*BroadcastFigureSkip
+	err := b.s.writeBroadcastFigureSkip(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[BroadcastFigureSkip], error) {
+		raw, err := b.build(ctx, s)
+		if err != nil {
+			return wrote[BroadcastFigureSkip]{}, err
+		}
+		if created, err = raw.Save(ctx); err != nil {
+			return wrote[BroadcastFigureSkip]{}, err
+		}
+		return wrote[BroadcastFigureSkip]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *BroadcastFigureSkipScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_BroadcastFigureSkipScopedCreateBulk                   = TypeScopedCreate
+	EntityOf_BroadcastFigureSkipScopedCreateBulk                 = "BroadcastFigureSkip"
+	RoleOf_BroadcastFigureSkipScopedCreateBulk_Save              = RoleStep
+	RoleOf_BroadcastFigureSkipScopedCreateBulk_Exec              = RoleStep
+	RoleOf_BroadcastFigureSkipScopedCreateBulk_OnConflictColumns = RoleStart
+)
+
+// ---------------------------------------------------------------- upsert
+
+// BroadcastFigureSkipScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at a value that was not verified on create.
+type BroadcastFigureSkipScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_BroadcastFigureSkipScopedUpsert   = TypeScopedUpsert
+	EntityOf_BroadcastFigureSkipScopedUpsert = "BroadcastFigureSkip"
+)
+
+// BroadcastFigureSkipScopedUpsertOne is the "upsert" of one BroadcastFigureSkip: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type BroadcastFigureSkipScopedUpsertOne struct {
+	x        *BroadcastFigureSkipScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*BroadcastFigureSkipUpsertOne)
+}
+
+const (
+	TypeOf_BroadcastFigureSkipScopedUpsertOne                 = TypeScopedUpsert
+	EntityOf_BroadcastFigureSkipScopedUpsertOne               = "BroadcastFigureSkip"
+	RoleOf_BroadcastFigureSkipScopedUpsertOne_UpdateNewValues = RoleStep
+	RoleOf_BroadcastFigureSkipScopedUpsertOne_Ignore          = RoleStep
+	RoleOf_BroadcastFigureSkipScopedUpsertOne_DoNothing       = RoleStep
+	RoleOf_BroadcastFigureSkipScopedUpsertOne_Update          = RoleStep
+	RoleOf_BroadcastFigureSkipScopedUpsertOne_Exec            = RoleStep
+	RoleOf_BroadcastFigureSkipScopedUpsertOne_ID              = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *BroadcastFigureSkipScopedCreate) OnConflictColumns(columns ...string) *BroadcastFigureSkipScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *BroadcastFigureSkipScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *BroadcastFigureSkipScopedUpsertOne {
+	return &BroadcastFigureSkipScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *BroadcastFigureSkipScopedUpsertOne) UpdateNewValues() *BroadcastFigureSkipScopedUpsertOne {
+	u.set = append(u.set, func(r *BroadcastFigureSkipUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *BroadcastFigureSkipScopedUpsertOne) Ignore() *BroadcastFigureSkipScopedUpsertOne {
+	u.set = append(u.set, func(r *BroadcastFigureSkipUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *BroadcastFigureSkipScopedUpsertOne) DoNothing() *BroadcastFigureSkipScopedUpsertOne {
+	u.set = append(u.set, func(r *BroadcastFigureSkipUpsertOne) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *BroadcastFigureSkipScopedUpsertOne) Update(set func(*BroadcastFigureSkipScopedUpsert)) *BroadcastFigureSkipScopedUpsertOne {
+	u.set = append(u.set, func(r *BroadcastFigureSkipUpsertOne) {
+		r.Update(func(s *BroadcastFigureSkipUpsert) { set(&BroadcastFigureSkipScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s and verifies the create's references.
+func (u *BroadcastFigureSkipScopedUpsertOne) build(ctx context.Context, s *Scoped) (*BroadcastFigureSkipUpsertOne, error) {
+	b, err := u.x.build(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, nil
+}
+
+// Exec verifies the references, then executes the upsert.
+func (u *BroadcastFigureSkipScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id.
+func (u *BroadcastFigureSkipScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	var id int64
+	err := u.x.s.writeBroadcastFigureSkip(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[BroadcastFigureSkip], error) {
+		r, err := u.build(ctx, s)
+		if err != nil {
+			return wrote[BroadcastFigureSkip]{}, err
+		}
+		if id, err = r.ID(ctx); err != nil {
+			return wrote[BroadcastFigureSkip]{}, err
+		}
+		return wrote[BroadcastFigureSkip]{created: []int64{id}}, nil
+	})
+	return written(id, err)
+}
+
+// BroadcastFigureSkipScopedUpsertBulk is the "upsert" of several BroadcastFigureSkip entities.
+type BroadcastFigureSkipScopedUpsertBulk struct {
+	b        *BroadcastFigureSkipScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*BroadcastFigureSkipUpsertBulk)
+}
+
+const (
+	TypeOf_BroadcastFigureSkipScopedUpsertBulk                 = TypeScopedUpsert
+	EntityOf_BroadcastFigureSkipScopedUpsertBulk               = "BroadcastFigureSkip"
+	RoleOf_BroadcastFigureSkipScopedUpsertBulk_UpdateNewValues = RoleStep
+	RoleOf_BroadcastFigureSkipScopedUpsertBulk_Ignore          = RoleStep
+	RoleOf_BroadcastFigureSkipScopedUpsertBulk_DoNothing       = RoleStep
+	RoleOf_BroadcastFigureSkipScopedUpsertBulk_Update          = RoleStep
+	RoleOf_BroadcastFigureSkipScopedUpsertBulk_Exec            = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *BroadcastFigureSkipScopedCreateBulk) OnConflictColumns(columns ...string) *BroadcastFigureSkipScopedUpsertBulk {
+	return &BroadcastFigureSkipScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *BroadcastFigureSkipScopedUpsertBulk) UpdateNewValues() *BroadcastFigureSkipScopedUpsertBulk {
+	u.set = append(u.set, func(r *BroadcastFigureSkipUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *BroadcastFigureSkipScopedUpsertBulk) Ignore() *BroadcastFigureSkipScopedUpsertBulk {
+	u.set = append(u.set, func(r *BroadcastFigureSkipUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *BroadcastFigureSkipScopedUpsertBulk) DoNothing() *BroadcastFigureSkipScopedUpsertBulk {
+	u.set = append(u.set, func(r *BroadcastFigureSkipUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *BroadcastFigureSkipScopedUpsertBulk) Update(set func(*BroadcastFigureSkipScopedUpsert)) *BroadcastFigureSkipScopedUpsertBulk {
+	u.set = append(u.set, func(r *BroadcastFigureSkipUpsertBulk) {
+		r.Update(func(s *BroadcastFigureSkipUpsert) { set(&BroadcastFigureSkipScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// Exec verifies every builder's references, then executes the upsert.
+func (u *BroadcastFigureSkipScopedUpsertBulk) Exec(ctx context.Context) error {
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeBroadcastFigureSkip(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[BroadcastFigureSkip], error) {
+		raw, err := u.b.build(ctx, s)
+		if err != nil {
+			return wrote[BroadcastFigureSkip]{}, err
+		}
+		r := raw.OnConflict(u.conflict...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return wrote[BroadcastFigureSkip]{}, r.Exec(ctx)
+	})
+}
+
+// ---------------------------------------------------------------- update
+
+// BroadcastFigureSkipScopedUpdateOne updates one BroadcastFigureSkip. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type BroadcastFigureSkipScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.BroadcastFigureSkip
+	set   []func(*BroadcastFigureSkipUpdateOne)
+}
+
+// UpdateOneID updates the BroadcastFigureSkip with the id; a row of another Workspace is not found.
+func (t *BroadcastFigureSkipScoped) UpdateOneID(id int64) *BroadcastFigureSkipScopedUpdateOne {
+	return &BroadcastFigureSkipScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *BroadcastFigureSkipScopedUpdateOne) Where(ps ...predicate.BroadcastFigureSkip) *BroadcastFigureSkipScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Save verifies the references against the Workspace, then updates the BroadcastFigureSkip.
+func (x *BroadcastFigureSkipScopedUpdateOne) Save(ctx context.Context) (*BroadcastFigureSkip, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *BroadcastFigureSkipScopedUpdateOne) build(ctx context.Context, s *Scoped) (*BroadcastFigureSkipUpdateOne, error) {
+	b := s.c.BroadcastFigureSkip.UpdateOneID(x.id).Where(s.inBroadcastFigureSkip(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkBroadcastFigureSkip(ctx, b.Mutation()))
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *BroadcastFigureSkipScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*BroadcastFigureSkip, error) {
+	where := x.s.inBroadcastFigureSkip(x.where...)
+	var updated *BroadcastFigureSkip
+	err := x.s.writeBroadcastFigureSkip(ctx, verb, append([]predicate.BroadcastFigureSkip{broadcastfigureskip.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[BroadcastFigureSkip], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[BroadcastFigureSkip]{}, err
+		}
+		updated, err = b.Save(ctx)
+		return wrote[BroadcastFigureSkip]{rows: []*BroadcastFigureSkip{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *BroadcastFigureSkipScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_BroadcastFigureSkipScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_BroadcastFigureSkipScopedUpdateOne     = "BroadcastFigureSkip"
+	RoleOf_BroadcastFigureSkipScopedUpdateOne_Where = RoleStep
+	RoleOf_BroadcastFigureSkipScopedUpdateOne_Save  = RoleStep
+	RoleOf_BroadcastFigureSkipScopedUpdateOne_Exec  = RoleStep
+)
+
+// BroadcastFigureSkipScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type BroadcastFigureSkipScopedUpdate struct {
+	s     *Scoped
+	where []predicate.BroadcastFigureSkip
+	set   []func(*BroadcastFigureSkipUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the BroadcastFigureSkip entities of the Workspace that match the predicates.
+func (t *BroadcastFigureSkipScoped) Update() *BroadcastFigureSkipScopedUpdate {
+	return &BroadcastFigureSkipScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *BroadcastFigureSkipScopedUpdate) Where(ps ...predicate.BroadcastFigureSkip) *BroadcastFigureSkipScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *BroadcastFigureSkipScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *BroadcastFigureSkipScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(broadcastfigureskip.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *BroadcastFigureSkipUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *BroadcastFigureSkipScopedUpdate) build(ctx context.Context, s *Scoped) (*BroadcastFigureSkipUpdate, error) {
+	b := s.c.BroadcastFigureSkip.Update().Where(s.inBroadcastFigureSkip(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkBroadcastFigureSkip(ctx, b.Mutation()))
+}
+
+// Save verifies the references against the Workspace, then updates the rows and
+// returns how many changed.
+func (x *BroadcastFigureSkipScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inBroadcastFigureSkip(x.where...)
+	var n int
+	err := x.s.writeBroadcastFigureSkip(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[BroadcastFigureSkip], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[BroadcastFigureSkip]{}, err
+		}
+		n, err = b.Save(ctx)
+		return wrote[BroadcastFigureSkip]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *BroadcastFigureSkipScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_BroadcastFigureSkipScopedUpdate        = TypeScopedUpdate
+	EntityOf_BroadcastFigureSkipScopedUpdate      = "BroadcastFigureSkip"
+	RoleOf_BroadcastFigureSkipScopedUpdate_Where  = RoleStep
+	RoleOf_BroadcastFigureSkipScopedUpdate_Modify = RoleStep
+	RoleOf_BroadcastFigureSkipScopedUpdate_Save   = RoleStep
+	RoleOf_BroadcastFigureSkipScopedUpdate_Exec   = RoleStep
 )
 
 // BroadcastRecipientScoped reaches BroadcastRecipient entities of one Workspace.
@@ -71173,40 +71655,20 @@ func (x *RuleFiringScopedCreate) SetVersionID(v int64) *RuleFiringScopedCreate {
 const RoleOf_RuleFiringScopedCreate_SetVersionID = RoleStep
 
 // SetProperties sets the "properties" field.
-func (x *RuleFiringScopedCreate) SetProperties(v string) *RuleFiringScopedCreate {
+func (x *RuleFiringScopedCreate) SetProperties(v map[string]interface{}) *RuleFiringScopedCreate {
 	x.set = append(x.set, func(b *RuleFiringCreate) { b.SetProperties(v) })
 	return x
 }
 
 const RoleOf_RuleFiringScopedCreate_SetProperties = RoleStep
 
-// SetNillableProperties sets the "properties" field if the given value is not nil.
-func (x *RuleFiringScopedCreate) SetNillableProperties(v *string) *RuleFiringScopedCreate {
-	if v != nil {
-		x.SetProperties(*v)
-	}
-	return x
-}
-
-const RoleOf_RuleFiringScopedCreate_SetNillableProperties = RoleStep
-
 // SetResults sets the "results" field.
-func (x *RuleFiringScopedCreate) SetResults(v string) *RuleFiringScopedCreate {
+func (x *RuleFiringScopedCreate) SetResults(v []ruleaction.Result) *RuleFiringScopedCreate {
 	x.set = append(x.set, func(b *RuleFiringCreate) { b.SetResults(v) })
 	return x
 }
 
 const RoleOf_RuleFiringScopedCreate_SetResults = RoleStep
-
-// SetNillableResults sets the "results" field if the given value is not nil.
-func (x *RuleFiringScopedCreate) SetNillableResults(v *string) *RuleFiringScopedCreate {
-	if v != nil {
-		x.SetResults(*v)
-	}
-	return x
-}
-
-const RoleOf_RuleFiringScopedCreate_SetNillableResults = RoleStep
 
 // SetCompletedAt sets the "completed_at" field.
 func (x *RuleFiringScopedCreate) SetCompletedAt(v time.Time) *RuleFiringScopedCreate {
@@ -71436,7 +71898,7 @@ func (u *RuleFiringScopedUpsert) UpdateVersionID() *RuleFiringScopedUpsert {
 const RoleOf_RuleFiringScopedUpsert_UpdateVersionID = RoleStep
 
 // SetProperties sets the "properties" field.
-func (u *RuleFiringScopedUpsert) SetProperties(v string) *RuleFiringScopedUpsert {
+func (u *RuleFiringScopedUpsert) SetProperties(v map[string]interface{}) *RuleFiringScopedUpsert {
 	u.u.Set(rulefiring.FieldProperties, v)
 	return u
 }
@@ -71460,7 +71922,7 @@ func (u *RuleFiringScopedUpsert) ClearProperties() *RuleFiringScopedUpsert {
 const RoleOf_RuleFiringScopedUpsert_ClearProperties = RoleStep
 
 // SetResults sets the "results" field.
-func (u *RuleFiringScopedUpsert) SetResults(v string) *RuleFiringScopedUpsert {
+func (u *RuleFiringScopedUpsert) SetResults(v []ruleaction.Result) *RuleFiringScopedUpsert {
 	u.u.Set(rulefiring.FieldResults, v)
 	return u
 }
@@ -71780,22 +72242,12 @@ func (x *RuleFiringScopedUpdateOne) SetNillableVersionID(v *int64) *RuleFiringSc
 const RoleOf_RuleFiringScopedUpdateOne_SetNillableVersionID = RoleStep
 
 // SetProperties sets the "properties" field.
-func (x *RuleFiringScopedUpdateOne) SetProperties(v string) *RuleFiringScopedUpdateOne {
+func (x *RuleFiringScopedUpdateOne) SetProperties(v map[string]interface{}) *RuleFiringScopedUpdateOne {
 	x.set = append(x.set, func(b *RuleFiringUpdateOne) { b.SetProperties(v) })
 	return x
 }
 
 const RoleOf_RuleFiringScopedUpdateOne_SetProperties = RoleStep
-
-// SetNillableProperties sets the "properties" field if the given value is not nil.
-func (x *RuleFiringScopedUpdateOne) SetNillableProperties(v *string) *RuleFiringScopedUpdateOne {
-	if v != nil {
-		x.SetProperties(*v)
-	}
-	return x
-}
-
-const RoleOf_RuleFiringScopedUpdateOne_SetNillableProperties = RoleStep
 
 // ClearProperties clears the value of the "properties" field.
 func (x *RuleFiringScopedUpdateOne) ClearProperties() *RuleFiringScopedUpdateOne {
@@ -71806,22 +72258,20 @@ func (x *RuleFiringScopedUpdateOne) ClearProperties() *RuleFiringScopedUpdateOne
 const RoleOf_RuleFiringScopedUpdateOne_ClearProperties = RoleStep
 
 // SetResults sets the "results" field.
-func (x *RuleFiringScopedUpdateOne) SetResults(v string) *RuleFiringScopedUpdateOne {
+func (x *RuleFiringScopedUpdateOne) SetResults(v []ruleaction.Result) *RuleFiringScopedUpdateOne {
 	x.set = append(x.set, func(b *RuleFiringUpdateOne) { b.SetResults(v) })
 	return x
 }
 
 const RoleOf_RuleFiringScopedUpdateOne_SetResults = RoleStep
 
-// SetNillableResults sets the "results" field if the given value is not nil.
-func (x *RuleFiringScopedUpdateOne) SetNillableResults(v *string) *RuleFiringScopedUpdateOne {
-	if v != nil {
-		x.SetResults(*v)
-	}
+// AppendResults appends value to the "results" field.
+func (x *RuleFiringScopedUpdateOne) AppendResults(v []ruleaction.Result) *RuleFiringScopedUpdateOne {
+	x.set = append(x.set, func(b *RuleFiringUpdateOne) { b.AppendResults(v) })
 	return x
 }
 
-const RoleOf_RuleFiringScopedUpdateOne_SetNillableResults = RoleStep
+const RoleOf_RuleFiringScopedUpdateOne_AppendResults = RoleStep
 
 // SetCompletedAt sets the "completed_at" field.
 func (x *RuleFiringScopedUpdateOne) SetCompletedAt(v time.Time) *RuleFiringScopedUpdateOne {
@@ -72079,22 +72529,12 @@ func (x *RuleFiringScopedUpdate) SetNillableVersionID(v *int64) *RuleFiringScope
 const RoleOf_RuleFiringScopedUpdate_SetNillableVersionID = RoleStep
 
 // SetProperties sets the "properties" field.
-func (x *RuleFiringScopedUpdate) SetProperties(v string) *RuleFiringScopedUpdate {
+func (x *RuleFiringScopedUpdate) SetProperties(v map[string]interface{}) *RuleFiringScopedUpdate {
 	x.set = append(x.set, func(b *RuleFiringUpdate) { b.SetProperties(v) })
 	return x
 }
 
 const RoleOf_RuleFiringScopedUpdate_SetProperties = RoleStep
-
-// SetNillableProperties sets the "properties" field if the given value is not nil.
-func (x *RuleFiringScopedUpdate) SetNillableProperties(v *string) *RuleFiringScopedUpdate {
-	if v != nil {
-		x.SetProperties(*v)
-	}
-	return x
-}
-
-const RoleOf_RuleFiringScopedUpdate_SetNillableProperties = RoleStep
 
 // ClearProperties clears the value of the "properties" field.
 func (x *RuleFiringScopedUpdate) ClearProperties() *RuleFiringScopedUpdate {
@@ -72105,22 +72545,20 @@ func (x *RuleFiringScopedUpdate) ClearProperties() *RuleFiringScopedUpdate {
 const RoleOf_RuleFiringScopedUpdate_ClearProperties = RoleStep
 
 // SetResults sets the "results" field.
-func (x *RuleFiringScopedUpdate) SetResults(v string) *RuleFiringScopedUpdate {
+func (x *RuleFiringScopedUpdate) SetResults(v []ruleaction.Result) *RuleFiringScopedUpdate {
 	x.set = append(x.set, func(b *RuleFiringUpdate) { b.SetResults(v) })
 	return x
 }
 
 const RoleOf_RuleFiringScopedUpdate_SetResults = RoleStep
 
-// SetNillableResults sets the "results" field if the given value is not nil.
-func (x *RuleFiringScopedUpdate) SetNillableResults(v *string) *RuleFiringScopedUpdate {
-	if v != nil {
-		x.SetResults(*v)
-	}
+// AppendResults appends value to the "results" field.
+func (x *RuleFiringScopedUpdate) AppendResults(v []ruleaction.Result) *RuleFiringScopedUpdate {
+	x.set = append(x.set, func(b *RuleFiringUpdate) { b.AppendResults(v) })
 	return x
 }
 
-const RoleOf_RuleFiringScopedUpdate_SetNillableResults = RoleStep
+const RoleOf_RuleFiringScopedUpdate_AppendResults = RoleStep
 
 // SetCompletedAt sets the "completed_at" field.
 func (x *RuleFiringScopedUpdate) SetCompletedAt(v time.Time) *RuleFiringScopedUpdate {

@@ -37,10 +37,7 @@ func (m *Module) Enrollments(ctx context.Context, s *ent.Scoped, p pagination.Pa
 func (m *Module) Enrollment(ctx context.Context, s *ent.Scoped, automationID, id int64) (*ent.AutomationRun, error) {
 	r, err := withKept(s.AutomationRun().Query().
 		Where(automationrun.ID(id), automationrun.AutomationID(automationID))).Only(ctx)
-	if ent.IsNotFound(err) {
-		return nil, ErrEnrollmentNotFound
-	}
-	return r, err
+	return r, db.NotFoundAs(err, ErrEnrollmentNotFound)
 }
 
 // StepRecords returns what an Enrollment of an Automation kept of each Step it reached (ADR

@@ -1,0 +1,3 @@
+# The skipped of a pruned Automation figure by Skipped reason (ADR 0178): a row per reason that
+# skipped any, adding up to the figure's skipped.
+- { id: 1, figure_id: 1, workspace_id: 1, reason: 'suppressed', count: 1 }

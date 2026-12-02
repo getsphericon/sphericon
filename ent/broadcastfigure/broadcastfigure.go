@@ -52,30 +52,14 @@ const (
 	FieldCaptured = "captured"
 	// FieldUntracked holds the string denoting the untracked field in the database.
 	FieldUntracked = "untracked"
-	// FieldSkippedSuppressed holds the string denoting the skipped_suppressed field in the database.
-	FieldSkippedSuppressed = "skipped_suppressed"
-	// FieldSkippedUnsubscribedEverything holds the string denoting the skipped_unsubscribed_everything field in the database.
-	FieldSkippedUnsubscribedEverything = "skipped_unsubscribed_everything"
-	// FieldSkippedUnsubscribedSource holds the string denoting the skipped_unsubscribed_source field in the database.
-	FieldSkippedUnsubscribedSource = "skipped_unsubscribed_source"
-	// FieldSkippedControlGroup holds the string denoting the skipped_control_group field in the database.
-	FieldSkippedControlGroup = "skipped_control_group"
-	// FieldSkippedUnconfirmed holds the string denoting the skipped_unconfirmed field in the database.
-	FieldSkippedUnconfirmed = "skipped_unconfirmed"
-	// FieldSkippedNoDestination holds the string denoting the skipped_no_destination field in the database.
-	FieldSkippedNoDestination = "skipped_no_destination"
-	// FieldSkippedContactErased holds the string denoting the skipped_contact_erased field in the database.
-	FieldSkippedContactErased = "skipped_contact_erased"
-	// FieldSkippedNoLocalTime holds the string denoting the skipped_no_local_time field in the database.
-	FieldSkippedNoLocalTime = "skipped_no_local_time"
-	// FieldSkippedFrequencyCap holds the string denoting the skipped_frequency_cap field in the database.
-	FieldSkippedFrequencyCap = "skipped_frequency_cap"
 	// FieldSingleZone holds the string denoting the single_zone field in the database.
 	FieldSingleZone = "single_zone"
 	// FieldPrunedAt holds the string denoting the pruned_at field in the database.
 	FieldPrunedAt = "pruned_at"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
+	// EdgeSkips holds the string denoting the skips edge name in mutations.
+	EdgeSkips = "skips"
 	// EdgeBroadcast holds the string denoting the broadcast edge name in mutations.
 	EdgeBroadcast = "broadcast"
 	// Table holds the table name of the broadcastfigure in the database.
@@ -87,6 +71,13 @@ const (
 	WorkspaceInverseTable = "workspaces"
 	// WorkspaceColumn is the table column denoting the workspace relation/edge.
 	WorkspaceColumn = "workspace_id"
+	// SkipsTable is the table that holds the skips relation/edge.
+	SkipsTable = "broadcast_figure_skips"
+	// SkipsInverseTable is the table name for the BroadcastFigureSkip entity.
+	// It exists in this package in order to avoid circular dependency with the "broadcastfigureskip" package.
+	SkipsInverseTable = "broadcast_figure_skips"
+	// SkipsColumn is the table column denoting the skips relation/edge.
+	SkipsColumn = "figure_id"
 	// BroadcastTable is the table that holds the broadcast relation/edge.
 	BroadcastTable = "broadcast_figures"
 	// BroadcastInverseTable is the table name for the Broadcast entity.
@@ -118,15 +109,6 @@ var Columns = []string{
 	FieldClicked,
 	FieldCaptured,
 	FieldUntracked,
-	FieldSkippedSuppressed,
-	FieldSkippedUnsubscribedEverything,
-	FieldSkippedUnsubscribedSource,
-	FieldSkippedControlGroup,
-	FieldSkippedUnconfirmed,
-	FieldSkippedNoDestination,
-	FieldSkippedContactErased,
-	FieldSkippedNoLocalTime,
-	FieldSkippedFrequencyCap,
 	FieldSingleZone,
 	FieldPrunedAt,
 }
@@ -180,42 +162,6 @@ var (
 	DefaultUntracked int
 	// UntrackedValidator is a validator for the "untracked" field. It is called by the builders before save.
 	UntrackedValidator func(int) error
-	// DefaultSkippedSuppressed holds the default value on creation for the "skipped_suppressed" field.
-	DefaultSkippedSuppressed int
-	// SkippedSuppressedValidator is a validator for the "skipped_suppressed" field. It is called by the builders before save.
-	SkippedSuppressedValidator func(int) error
-	// DefaultSkippedUnsubscribedEverything holds the default value on creation for the "skipped_unsubscribed_everything" field.
-	DefaultSkippedUnsubscribedEverything int
-	// SkippedUnsubscribedEverythingValidator is a validator for the "skipped_unsubscribed_everything" field. It is called by the builders before save.
-	SkippedUnsubscribedEverythingValidator func(int) error
-	// DefaultSkippedUnsubscribedSource holds the default value on creation for the "skipped_unsubscribed_source" field.
-	DefaultSkippedUnsubscribedSource int
-	// SkippedUnsubscribedSourceValidator is a validator for the "skipped_unsubscribed_source" field. It is called by the builders before save.
-	SkippedUnsubscribedSourceValidator func(int) error
-	// DefaultSkippedControlGroup holds the default value on creation for the "skipped_control_group" field.
-	DefaultSkippedControlGroup int
-	// SkippedControlGroupValidator is a validator for the "skipped_control_group" field. It is called by the builders before save.
-	SkippedControlGroupValidator func(int) error
-	// DefaultSkippedUnconfirmed holds the default value on creation for the "skipped_unconfirmed" field.
-	DefaultSkippedUnconfirmed int
-	// SkippedUnconfirmedValidator is a validator for the "skipped_unconfirmed" field. It is called by the builders before save.
-	SkippedUnconfirmedValidator func(int) error
-	// DefaultSkippedNoDestination holds the default value on creation for the "skipped_no_destination" field.
-	DefaultSkippedNoDestination int
-	// SkippedNoDestinationValidator is a validator for the "skipped_no_destination" field. It is called by the builders before save.
-	SkippedNoDestinationValidator func(int) error
-	// DefaultSkippedContactErased holds the default value on creation for the "skipped_contact_erased" field.
-	DefaultSkippedContactErased int
-	// SkippedContactErasedValidator is a validator for the "skipped_contact_erased" field. It is called by the builders before save.
-	SkippedContactErasedValidator func(int) error
-	// DefaultSkippedNoLocalTime holds the default value on creation for the "skipped_no_local_time" field.
-	DefaultSkippedNoLocalTime int
-	// SkippedNoLocalTimeValidator is a validator for the "skipped_no_local_time" field. It is called by the builders before save.
-	SkippedNoLocalTimeValidator func(int) error
-	// DefaultSkippedFrequencyCap holds the default value on creation for the "skipped_frequency_cap" field.
-	DefaultSkippedFrequencyCap int
-	// SkippedFrequencyCapValidator is a validator for the "skipped_frequency_cap" field. It is called by the builders before save.
-	SkippedFrequencyCapValidator func(int) error
 	// DefaultSingleZone holds the default value on creation for the "single_zone" field.
 	DefaultSingleZone int
 	// SingleZoneValidator is a validator for the "single_zone" field. It is called by the builders before save.
@@ -325,51 +271,6 @@ func ByUntracked(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldUntracked, opts...).ToFunc()
 }
 
-// BySkippedSuppressed orders the results by the skipped_suppressed field.
-func BySkippedSuppressed(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldSkippedSuppressed, opts...).ToFunc()
-}
-
-// BySkippedUnsubscribedEverything orders the results by the skipped_unsubscribed_everything field.
-func BySkippedUnsubscribedEverything(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldSkippedUnsubscribedEverything, opts...).ToFunc()
-}
-
-// BySkippedUnsubscribedSource orders the results by the skipped_unsubscribed_source field.
-func BySkippedUnsubscribedSource(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldSkippedUnsubscribedSource, opts...).ToFunc()
-}
-
-// BySkippedControlGroup orders the results by the skipped_control_group field.
-func BySkippedControlGroup(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldSkippedControlGroup, opts...).ToFunc()
-}
-
-// BySkippedUnconfirmed orders the results by the skipped_unconfirmed field.
-func BySkippedUnconfirmed(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldSkippedUnconfirmed, opts...).ToFunc()
-}
-
-// BySkippedNoDestination orders the results by the skipped_no_destination field.
-func BySkippedNoDestination(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldSkippedNoDestination, opts...).ToFunc()
-}
-
-// BySkippedContactErased orders the results by the skipped_contact_erased field.
-func BySkippedContactErased(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldSkippedContactErased, opts...).ToFunc()
-}
-
-// BySkippedNoLocalTime orders the results by the skipped_no_local_time field.
-func BySkippedNoLocalTime(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldSkippedNoLocalTime, opts...).ToFunc()
-}
-
-// BySkippedFrequencyCap orders the results by the skipped_frequency_cap field.
-func BySkippedFrequencyCap(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldSkippedFrequencyCap, opts...).ToFunc()
-}
-
 // BySingleZone orders the results by the single_zone field.
 func BySingleZone(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSingleZone, opts...).ToFunc()
@@ -387,6 +288,20 @@ func ByWorkspaceField(field string, opts ...sql.OrderTermOption) OrderOption {
 	}
 }
 
+// BySkipsCount orders the results by skips count.
+func BySkipsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newSkipsStep(), opts...)
+	}
+}
+
+// BySkips orders the results by skips terms.
+func BySkips(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newSkipsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByBroadcastField orders the results by broadcast field.
 func ByBroadcastField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -398,6 +313,13 @@ func newWorkspaceStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(WorkspaceInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2O, true, WorkspaceTable, WorkspaceColumn),
+	)
+}
+func newSkipsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(SkipsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, SkipsTable, SkipsColumn),
 	)
 }
 func newBroadcastStep() *sqlgraph.Step {
@@ -414,6 +336,10 @@ const (
 	ReadsOf_HasWorkspace     = ""
 	ReadsOf_HasWorkspaceWith = "Workspace"
 	ReadsOf_ByWorkspaceField = "Workspace"
+	ReadsOf_HasSkips         = "BroadcastFigureSkip"
+	ReadsOf_HasSkipsWith     = "BroadcastFigureSkip"
+	ReadsOf_BySkipsCount     = "BroadcastFigureSkip"
+	ReadsOf_BySkips          = "BroadcastFigureSkip"
 	ReadsOf_HasBroadcast     = ""
 	ReadsOf_HasBroadcastWith = "Broadcast"
 	ReadsOf_ByBroadcastField = "Broadcast"

@@ -34,3 +34,18 @@ func (m *Module) RequirePostalAddress(ctx context.Context, s *ent.Scoped, ch cha
 	}
 	return nil
 }
+
+// Armable refuses to arm marketing sends on the Channel ch through the Integration integrationID
+// (nil: the Channel's default) that could not go out: email while the Workspace has no postal
+// address for its footer (RequirePostalAddress, ADR 0156), or a Send route that cannot send
+// (Route.Armable). What each message says is its content's to check (Content.CheckWritten).
+func (m *Module) Armable(ctx context.Context, s *ent.Scoped, ch channels.Channel, integrationID *int64) error {
+	if err := m.RequirePostalAddress(ctx, s, ch); err != nil {
+		return err
+	}
+	route, err := m.Route(ctx, s, ch, integrationID)
+	if err != nil {
+		return err
+	}
+	return route.Armable()
+}

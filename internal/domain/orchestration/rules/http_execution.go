@@ -2,7 +2,6 @@ package rules
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 
@@ -68,49 +67,40 @@ func (m *Module) ExecuteHTTP(ctx context.Context, s *ent.Scoped, in ExecuteHTTPI
 		return jobrun.Outcome{}, err
 	}
 	action := actions[index]
-	record := func(res Result) (jobrun.Outcome, error) {
+	record := func(res ruleaction.Result) (jobrun.Outcome, error) {
 		res.Type = ruleaction.HTTP
-		_, err := m.record(ctx, s, f.ID, index, res, len(actions))
+		_, err := m.record(ctx, s, f.ID, index, res, nil, len(actions))
 		return jobrun.Outcome{}, err
 	}
 	c, err := s.Contact().Get(ctx, f.ContactID)
 	if ent.IsNotFound(err) {
-		return record(Result{Status: Failed, Detail: "contact not found"})
+		return record(ruleaction.Result{Status: ruleaction.Failed, Detail: "contact not found"})
 	}
 	if err != nil {
 		return jobrun.Outcome{}, err
 	}
 	opened, err := m.OpenHTTP(action)
 	if err != nil {
-		return record(Result{Status: Failed, Detail: "the stored call cannot be opened"})
+		return record(ruleaction.Result{Status: ruleaction.Failed, Detail: "the stored call cannot be opened"})
 	}
-	var props map[string]any
-	if p := f.Properties; p != nil {
-		if err := json.Unmarshal([]byte(*p), &props); err != nil {
-			props = nil
-		}
-	}
-	bindings := outboundmessages.Bindings(c, outboundmessages.EventVariables(f.Action, props))
+	bindings := outboundmessages.Bindings(c, outboundmessages.EventVariables(f.Action, f.Properties))
 	body, err := httpcall.RenderBody(action.Body, bindings)
 	if err != nil {
-		return record(Result{Status: Failed, Detail: "invalid_body: " + httpcall.BodyDetail(err)})
+		return record(ruleaction.Result{Status: ruleaction.Failed, Detail: httpcall.KindInvalidBody + ": " + httpcall.BodyDetail(err)})
 	}
 	sendErr := webhook.Post(ctx, m.client, webhook.Call{
 		URL: opened.URL, Secret: opened.Secret, Headers: opened.Headers, Body: []byte(body), At: m.now(),
 		ID: fmt.Sprintf("rule_%d_%s", f.ID, action.ID),
 	})
 	if sendErr == nil {
-		return record(Result{Status: Succeeded})
+		return record(ruleaction.Result{Status: ruleaction.Succeeded})
 	}
 	decision := httpcall.OneOff.Decide(sendErr, attempt, m.now())
-	if decision.Outcome == httpcall.Wait {
-		return jobrun.Outcome{Wait: decision.Wait}, nil
-	}
-	if decision.Outcome == httpcall.Retry {
-		return jobrun.Outcome{Err: sendErr}, nil
+	if decision.Outcome != httpcall.GiveUp {
+		return decision.JobOutcome(sendErr), nil
 	}
 	// Whatever the reason a call is given up for, its Action is Failed and the job ends.
-	return record(Result{Status: Failed, Detail: failureDetail(sendErr)})
+	return record(ruleaction.Result{Status: ruleaction.Failed, Detail: failureDetail(sendErr)})
 }
 
 // failureDetail is what the Firing records of a failed call: the closed kind, the status and the

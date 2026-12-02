@@ -13,7 +13,6 @@ package rules
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"slices"
@@ -21,11 +20,11 @@ import (
 	"time"
 
 	"github.com/oklog/ulid/v2"
+	"github.com/riverqueue/river"
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automation"
-	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/ruleversion"
@@ -33,6 +32,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/content/versioneddefinition"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/approval"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/messagesenders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -86,27 +86,6 @@ var (
 	ErrUnknownSender = validation.InvalidReference("rules: unknown sender", i18n.ErrorsRuleSenderUnknown)
 )
 
-// Outcome is how one Action ended.
-type Outcome string
-
-const (
-	Succeeded Outcome = "succeeded"
-	Failed    Outcome = "failed"
-	// Skipped is an expected outcome (an Automation that is not active, a Contact already
-	// enrolled), not an error.
-	Skipped Outcome = "skipped"
-	// Pending is an Action handed to a job of its own (an http Action, which is retried for days,
-	// HTTPArgs): it has no outcome yet, and that job records it (ExecuteHTTP).
-	Pending Outcome = "pending"
-)
-
-// Result is what one Action did, as stored on its Firing.
-type Result struct {
-	Type   ruleaction.Type `json:"type"`
-	Status Outcome         `json:"status"`
-	Detail string          `json:"detail,omitempty"`
-}
-
 // EnrollInput is an Enroll Action of a Firing: the Automation it names, the Firing's Contact, the
 // Firing and the source id of the Event the Rule fired on.
 type EnrollInput struct {
@@ -145,6 +124,8 @@ type Module struct {
 	client webhook.Doer
 	// hosts confirms the hosts a Publish approves, and marks those of a review new (ADR 0132).
 	hosts *knownhosts.Module
+	// approval is how a Publish approves what it makes live (ADR 0132).
+	approval *approval.Approval[ent.Rule, ent.RuleVersion]
 	// now is the Instance clock a condition's relative date counts back from, a Firing completes
 	// by and an http Action's call is signed and retried by.
 	now func() time.Time
@@ -158,6 +139,7 @@ type Module struct {
 func New(cipher *secrets.Cipher, bus *events.Bus, tags *contacts.Module, client webhook.Doer, now func() time.Time) *Module {
 	m := &Module{cipher: cipher, bus: bus, tags: tags, client: client, now: now, conditions: condition.New(now), senders: messagesenders.New(),
 		hosts: knownhosts.New()}
+	m.approval = approvalOf(m)
 	m.life = versioneddefinition.New(bus, versioned{m: m}, versioneddefinition.Errors{
 		NotFound: ErrNotFound,
 		// A Rule is discarded, never archived (ADR 0100): the lifecycle never finds one archived.
@@ -246,10 +228,6 @@ func (versioned) Store(s *ent.Scoped) ent.VersionedStore[ent.Rule, ent.RuleVersi
 	return s.Rule().Pointers(withTriggers)
 }
 
-func (v versioned) Merge(ctx context.Context, l *ent.WorkspaceLocked, base *ent.RuleVersion, in UpdateInput) (definition, error) {
-	return v.m.merge(ctx, l, base, in)
-}
-
 func (versioned) Equal(v *ent.RuleVersion, def definition) bool { return def.equal(definitionOf(v)) }
 
 func (versioned) Write(ctx context.Context, l *ent.WorkspaceLocked, id int64, number int, draft *ent.RuleVersion, def definition) (int64, error) {
@@ -263,10 +241,6 @@ func (versioned) Write(ctx context.Context, l *ent.WorkspaceLocked, id int64, nu
 	return v.ID, nil
 }
 
-func (versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, draft *ent.RuleVersion) error {
-	return publishable(ctx, l, draft)
-}
-
 // Archivable never refuses: a Rule is discarded, never archived (ADR 0100), so it is never asked.
 func (versioned) Archivable(context.Context, *ent.WorkspaceLocked, *ent.Rule) error { return nil }
 
@@ -278,10 +252,11 @@ func (versioned) Editable(r *ent.Rule) error {
 	return nil
 }
 
-// merge lays the fields of an edit over the version it starts from (nil for a new Rule) and
+// Merge lays the fields of an edit over the version it starts from (nil for a new Rule) and
 // validates what it changes, under the Workspace lock. An http Action that names one of the base's
 // Actions by ID keeps the secrets it does not resend.
-func (m *Module) merge(ctx context.Context, l *ent.WorkspaceLocked, base *ent.RuleVersion, in UpdateInput) (definition, error) {
+func (v versioned) Merge(ctx context.Context, l *ent.WorkspaceLocked, base *ent.RuleVersion, in UpdateInput) (definition, error) {
+	m := v.m
 	s := l.Scope()
 	def := definition{condition: conditiontree.Rule{Group: conditiontree.Empty()}, actions: []ruleaction.Action{}}
 	var stored []ruleaction.Action
@@ -353,10 +328,7 @@ func rewrite(ctx context.Context, l *ent.WorkspaceLocked, draft *ent.RuleVersion
 // for its Firings, DiscardedAt set), so its Firings stay readable (ADR 0098).
 func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Rule, error) {
 	r, err := withVersions(s.Rule().QueryWithDiscarded().Where(rule.ID(id))).Only(ctx)
-	if ent.IsNotFound(err) {
-		return nil, ErrNotFound
-	}
-	return r, err
+	return r, db.NotFoundAs(err, ErrNotFound)
 }
 
 // List returns one page of the Workspace's Rules with their live and draft versions, newest
@@ -402,9 +374,9 @@ func (m *Module) Publish(ctx context.Context, s *ent.Scoped, id, revision int64)
 	return m.life.Publish(ctx, s, id, revision)
 }
 
-// publishable refuses a version that cannot run: one with no Actions, or with an enroll Action
+// Publishable refuses a version that cannot run: one with no Actions, or with an enroll Action
 // whose Automation is gone.
-func publishable(ctx context.Context, l *ent.WorkspaceLocked, v *ent.RuleVersion) error {
+func (versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, v *ent.RuleVersion) error {
 	if len(v.Actions) == 0 {
 		return ErrInvalid.With("a Rule needs at least one Action to be published")
 	}
@@ -440,18 +412,6 @@ func Triggers(v *ent.RuleVersion) []string {
 
 // byAction orders a version's Trigger events so a read is stable.
 func byAction(q *ent.RuleVersionTriggerQuery) { q.Order(ent.Asc(ruleversiontrigger.FieldID)) }
-
-// DecodeResults parses a Firing's stored results.
-func DecodeResults(stored string) ([]Result, error) {
-	if stored == "" {
-		return nil, nil
-	}
-	var results []Result
-	if err := json.Unmarshal([]byte(stored), &results); err != nil {
-		return nil, err
-	}
-	return results, nil
-}
 
 func cleanTriggers(in []string) ([]string, error) {
 	out := lo.Uniq(lo.FilterMap(in, func(a string, _ int) (string, bool) {
@@ -620,16 +580,22 @@ func (m *Module) Evaluate(ctx context.Context, s *ent.Scoped, ev Event) ([]int64
 	if err != nil {
 		return nil, err
 	}
+	// Every candidate's Condition is read in one statement; one that does not compile holds for
+	// nobody, and the other Rules still run.
+	conds := lo.Map(active, func(r *ent.Rule, _ int) conditiontree.Rule { return r.Edges.LiveVersion.Condition })
+	held, err := m.conditions.RulesHold(ctx, s, condition.RulesHoldInput{ContactID: ev.ContactID, Conditions: conds, Properties: ev.Properties})
+	if err != nil {
+		return nil, err
+	}
 	var fired []int64
 	var failures []error
-	for _, r := range active {
+	for i, r := range active {
 		live := r.Edges.LiveVersion
-		holds, err := m.holds(ctx, s, live.Condition, ev)
-		if err != nil {
+		if err := held[i].Err; err != nil {
 			failures = append(failures, fmt.Errorf("rule %d: %w", r.ID, err))
 			continue
 		}
-		if !holds {
+		if !held[i].Held {
 			continue
 		}
 		id, err := m.fire(ctx, s, live, ev)
@@ -644,19 +610,15 @@ func (m *Module) Evaluate(ctx context.Context, s *ent.Scoped, ev Event) ([]int64
 	return fired, errors.Join(failures...)
 }
 
-// holds evaluates a version's Condition for the Contact against its current data. A Condition
-// that no longer compiles (a custom field it named has since been deleted) holds for nobody:
-// retrying cannot fix it, and the other Rules must still run.
+// holds evaluates a version's Condition for the Contact against its current data, as Evaluate
+// reads each candidate's (condition.Module.RulesHold): a Condition that no longer compiles (a
+// custom field it named has since been deleted) holds for nobody.
 func (m *Module) holds(ctx context.Context, s *ent.Scoped, cond conditiontree.Rule, ev Event) (bool, error) {
-	pred, err := m.conditions.RulePredicate(ctx, s, cond, ev.Properties)
-	if errors.Is(err, condition.ErrInvalid) {
-		return false, nil
-	}
+	held, err := m.conditions.RulesHold(ctx, s, condition.RulesHoldInput{ContactID: ev.ContactID, Conditions: []conditiontree.Rule{cond}, Properties: ev.Properties})
 	if err != nil {
 		return false, err
 	}
-	match := contact.And(contact.ID(ev.ContactID), pred)
-	return s.Contact().Query().Where(match).Exist(ctx)
+	return held[0].Held, held[0].Err
 }
 
 // fire writes the Firing of the Rule version for the Event and queues its Actions job in the same
@@ -716,13 +678,18 @@ func shareFiring(ctx context.Context, s *ent.Scoped, v *ent.RuleVersion, ev Even
 // fires once per Event: a redelivered Event, or the same Event raced, writes nothing (inserted
 // false).
 func recordFiring(ctx context.Context, s *ent.Scoped, live firingVersion, ev Event) (id int64, inserted bool, err error) {
-	id, err = s.RuleFiring().Create().
+	create := s.RuleFiring().Create().
 		SetRuleID(live.version.RuleID).
 		SetVersionID(live.version.ID).
 		SetContactID(ev.ContactID).
 		SetAction(ev.Action).
-		SetSourceID(ev.SourceID).
-		SetNillableProperties(propertiesJSON(ev.Properties)).
+		SetSourceID(ev.SourceID)
+	// The caller has already bounded them (events.BoundedProperties), so a Firing keeps exactly
+	// what its Rule's Condition saw; none are kept absent.
+	if len(ev.Properties) > 0 {
+		create.SetProperties(ev.Properties)
+	}
+	id, err = create.
 		OnConflictColumns(rulefiring.FieldWorkspaceID, rulefiring.FieldRuleID, rulefiring.FieldSourceID).
 		DoNothing().
 		ID(ctx)
@@ -737,7 +704,8 @@ type Runner struct {
 	enroller Enroller
 }
 
-// NewRunner builds the Runner of the module's Firings; enroller does their Enroll Actions.
+// NewRunner builds the Runner of the module's Firings; enroller, which is required, does their
+// Enroll Actions.
 func NewRunner(m *Module, enroller Enroller) *Runner {
 	return &Runner{m: m, enroller: enroller}
 }
@@ -762,57 +730,56 @@ func (r *Runner) Run(ctx context.Context, s *ent.Scoped, firingID int64) error {
 	if err != nil {
 		return err
 	}
-	results, err := DecodeResults(f.Results)
-	if err != nil {
-		return fmt.Errorf("firing %d results: %w", f.ID, err)
-	}
+	results := f.Results
 	// What an Action publishes (a Tag applied, an Enrollment begun) fires no Rule: Rules never
 	// chain (ADR 0054).
 	acting := events.CausedBy(ctx, fmt.Sprintf("rule:%d", f.RuleID))
 	for len(results) < len(actions) {
 		i := len(results)
 		a := &actions[i]
-		var res Result
-		if res, err = r.runAction(acting, s, f, *a); err != nil {
+		var res ruleaction.Result
+		res, deferred, err := r.runAction(acting, s, f, i, *a)
+		if err != nil {
 			return err
 		}
 		res.Type = a.Type
-		if results, err = m.record(ctx, s, f.ID, i, res, len(actions)); err != nil {
+		if results, err = m.record(ctx, s, f.ID, i, res, deferred, len(actions)); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-// runAction does one Action of the Firing and returns how it ended, the one place an Action's
-// outcome becomes its Result: an http Action is Pending, handed to a job of its own (HTTPArgs); a
+// runAction does the index-th Action of the Firing and returns how it ended, the one place an
+// Action's outcome becomes its Result: an http Action is Pending, with the job of its own it is
+// handed to (HTTPArgs; deferred is nil for an Action done here); a
 // tag Action changes the Contact's Tags as the `system` actor (ADR 0022), as an Automation's tag step
 // does, so a Tag it creates is audited; an Enroll Action that made no Enrollment is Skipped, naming
 // why (Enrollment.SkipDetail); any other outcome is actionResult's. An Action of a type nothing does
-// (an Enroll Action without an Enroller) is Failed.
-func (r *Runner) runAction(ctx context.Context, s *ent.Scoped, f *ent.RuleFiring, a ruleaction.Action) (Result, error) {
-	m, enroller := r.m, r.enroller
-	switch {
-	case a.Type == ruleaction.HTTP:
-		return Result{Status: Pending}, nil
-	case a.Type == ruleaction.ApplyTag:
-		sys := m.asSystem(s)
-		_, err := m.tags.ApplyTag(ctx, sys, f.ContactID, a.Tag)
-		return actionResult(err)
-	case a.Type == ruleaction.RemoveTag:
-		sys := m.asSystem(s)
-		err := m.tags.RemoveTag(ctx, sys, f.ContactID, a.Tag)
-		return actionResult(err)
-	case a.Type == ruleaction.Enroll && enroller != nil:
-		made, err := enroller.Enroll(ctx, s, EnrollInput{
+// is Failed.
+func (r *Runner) runAction(ctx context.Context, s *ent.Scoped, f *ent.RuleFiring, index int, a ruleaction.Action) (res ruleaction.Result, deferred river.JobArgs, err error) {
+	m := r.m
+	switch a.Type {
+	case ruleaction.HTTP:
+		return ruleaction.Result{Status: ruleaction.Pending}, HTTPArgs{WorkspaceID: s.WorkspaceID(), FiringID: f.ID, Index: index}, nil
+	case ruleaction.ApplyTag:
+		_, err := m.tags.ApplyTag(ctx, m.asSystem(s), f.ContactID, a.Tag)
+		res, err = actionResult(err)
+		return res, nil, err
+	case ruleaction.RemoveTag:
+		res, err = actionResult(m.tags.RemoveTag(ctx, m.asSystem(s), f.ContactID, a.Tag))
+		return res, nil, err
+	case ruleaction.Enroll:
+		made, err := r.enroller.Enroll(ctx, s, EnrollInput{
 			AutomationID: a.AutomationID, ContactID: f.ContactID, FiringID: f.ID, SourceID: f.SourceID,
 		})
 		if err == nil && !made.Enrolled {
-			return Result{Status: Skipped, Detail: made.SkipDetail}, nil
+			return ruleaction.Result{Status: ruleaction.Skipped, Detail: made.SkipDetail}, nil, nil
 		}
-		return actionResult(err)
+		res, err = actionResult(err)
+		return res, nil, err
 	}
-	return Result{Status: Failed, Detail: "no runner for this action type"}, nil
+	return ruleaction.Result{Status: ruleaction.Failed, Detail: "no runner for this action type"}, nil, nil
 }
 
 // asSystem returns s acting as the `system` actor (ADR 0022), for an Action that changes an
@@ -825,56 +792,49 @@ func (m *Module) asSystem(s *ent.Scoped) *ent.Scoped {
 // succeeds; a refusal ends the Action, Skipped when the subject's state does not allow it now (a
 // conflict, such as an Automation that is not active) and Failed otherwise, with the refusal's
 // message as the detail; any other error is returned, so the Actions job retries.
-func actionResult(err error) (Result, error) {
+func actionResult(err error) (ruleaction.Result, error) {
 	if err == nil {
-		return Result{Status: Succeeded}, nil
+		return ruleaction.Result{Status: ruleaction.Succeeded}, nil
 	}
 	detail, ok := validation.Shown(err)
 	if !ok {
-		return Result{}, err
+		return ruleaction.Result{}, err
 	}
-	status := Failed
+	status := ruleaction.Failed
 	if r, ok := errors.AsType[*validation.RefusalError](err); ok && r.Kind() == validation.KindConflict {
-		status = Skipped
+		status = ruleaction.Skipped
 	}
-	return Result{Status: status, Detail: detail}, nil
+	return ruleaction.Result{Status: status, Detail: detail}, nil
 }
 
 // record stores the Result of the index-th of a Firing's actionCount Actions and finishes the
 // Firing when none is left to run or Pending. It locks the Firing row, because the Actions job and
-// the job of a Pending Action write the same results. A new Pending http Result also queues its
-// call's job (HTTPArgs), in the same transaction. A Result already recorded (a retry of the
+// the job of a Pending Action write the same results. A new Result also queues the job deferred
+// (nil: none) its Action was handed to, in the same transaction. A Result already recorded (a retry of the
 // writer) changes nothing. It returns the Firing's results as stored.
-func (m *Module) record(ctx context.Context, s *ent.Scoped, firingID int64, index int, res Result, actionCount int) ([]Result, error) {
-	var results []Result
+func (m *Module) record(ctx context.Context, s *ent.Scoped, firingID int64, index int, res ruleaction.Result, deferred river.JobArgs, actionCount int) ([]ruleaction.Result, error) {
+	var results []ruleaction.Result
 	err := m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, q events.Enqueuer) error {
 		f, err := ts.RuleFiring().Query().Where(rulefiring.ID(firingID)).ForUpdate().Only(ctx)
 		if err != nil {
 			return err
 		}
-		if results, err = DecodeResults(f.Results); err != nil {
-			return fmt.Errorf("firing %d results: %w", f.ID, err)
-		}
+		results = f.Results
 		switch {
 		case index == len(results):
 			results = append(results, res)
-			if res.Type == ruleaction.HTTP && res.Status == Pending {
-				call := HTTPArgs{WorkspaceID: ts.WorkspaceID(), FiringID: f.ID, Index: index}
-				if err := q.Enqueue(ctx, call, nil); err != nil {
+			if deferred != nil {
+				if err := q.Enqueue(ctx, deferred, nil); err != nil {
 					return err
 				}
 			}
-		case index < len(results) && results[index].Status == Pending && res.Status != Pending:
+		case index < len(results) && results[index].Status == ruleaction.Pending && res.Status != ruleaction.Pending:
 			results[index] = res
 		default:
 			return nil
 		}
-		encoded, err := json.Marshal(results)
-		if err != nil {
-			return err
-		}
-		update := ts.RuleFiring().UpdateOneID(f.ID).SetResults(string(encoded))
-		if len(results) == actionCount && !slices.ContainsFunc(results, func(r Result) bool { return r.Status == Pending }) {
+		update := ts.RuleFiring().UpdateOneID(f.ID).SetResults(results)
+		if len(results) == actionCount && !slices.ContainsFunc(results, func(r ruleaction.Result) bool { return r.Status == ruleaction.Pending }) {
 			update.SetCompletedAt(m.now())
 		}
 		return update.Exec(ctx)
@@ -956,24 +916,7 @@ func (m *Module) pendingHTTP(ctx context.Context, s *ent.Scoped, f *ent.RuleFiri
 	if err != nil {
 		return nil, false, err
 	}
-	results, err := DecodeResults(f.Results)
-	if err != nil {
-		return nil, false, fmt.Errorf("firing %d results: %w", f.ID, err)
-	}
-	pending := index >= 0 && index < len(actions) && index < len(results) && results[index].Status == Pending && actions[index].Type == ruleaction.HTTP
+	results := f.Results
+	pending := index >= 0 && index < len(actions) && index < len(results) && results[index].Status == ruleaction.Pending && actions[index].Type == ruleaction.HTTP
 	return actions, pending, nil
-}
-
-// propertiesJSON is the Event's properties as kept on its Firing, nil when there are none. The
-// caller has already bounded them (events.BoundedProperties), so a Firing keeps exactly what its
-// Rule's Condition saw.
-func propertiesJSON(props map[string]any) *string {
-	if len(props) == 0 {
-		return nil
-	}
-	b, err := json.Marshal(props)
-	if err != nil {
-		return nil
-	}
-	return new(string(b))
 }

@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/contenthosts"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 )
@@ -18,6 +19,17 @@ import (
 // cannot name one Channel and carry another's content.
 type Content interface {
 	Channel() channels.Channel
+	// Check refuses the parts of the content that cannot go out whatever is done to the rest, each
+	// a *PartError (Parts), joined; linkLength is the length of the Workspace's short tracked
+	// links, what an SMS text's links count as. A draft passes it with nothing to send yet.
+	Check(linkLength int) error
+	// CheckWritten refuses content armed to go out (a Broadcast's Schedule, an Automation's
+	// Publish) that, as written, has nothing to send (ErrNothingToSend) or breaks its Channel's
+	// written-length rule.
+	CheckWritten() error
+	// Hosts is the content as the host extraction of its Channel reads it (contenthosts.Of, ADR
+	// 0132), its merge tags unrendered.
+	Hosts() contenthosts.Message
 }
 
 // A channel is one Channel's part of the Outbound send (ADR 0079): its renderer and its provider

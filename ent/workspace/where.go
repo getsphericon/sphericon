@@ -3116,6 +3116,52 @@ func HasAutomationFiguresWith(preds ...predicate.AutomationFigure) predicate.Wor
 	})
 }
 
+// HasBroadcastFigureSkips applies the HasEdge predicate on the "broadcast_figure_skips" edge.
+func HasBroadcastFigureSkips() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, BroadcastFigureSkipsTable, BroadcastFigureSkipsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasBroadcastFigureSkipsWith applies the HasEdge predicate on the "broadcast_figure_skips" edge with a given conditions (other predicates).
+func HasBroadcastFigureSkipsWith(preds ...predicate.BroadcastFigureSkip) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newBroadcastFigureSkipsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasAutomationFigureSkips applies the HasEdge predicate on the "automation_figure_skips" edge.
+func HasAutomationFigureSkips() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, AutomationFigureSkipsTable, AutomationFigureSkipsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasAutomationFigureSkipsWith applies the HasEdge predicate on the "automation_figure_skips" edge with a given conditions (other predicates).
+func HasAutomationFigureSkipsWith(preds ...predicate.AutomationFigureSkip) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newAutomationFigureSkipsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasAutomationSkippedEntries applies the HasEdge predicate on the "automation_skipped_entries" edge.
 func HasAutomationSkippedEntries() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {

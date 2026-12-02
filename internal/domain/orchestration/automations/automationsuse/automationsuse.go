@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
+	"github.com/getsphericon/sphericon/internal/domain/content/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
@@ -109,14 +110,9 @@ func using(ctx context.Context, l *ent.WorkspaceLocked, names func(*ent.Automati
 	if err != nil {
 		return nil, err
 	}
-	var users []*ent.Automation
-	for _, a := range all {
-		live, draft := automations.LiveAndDraft(a)
-		if (live != nil && names(live)) || (draft != nil && names(draft)) {
-			users = append(users, a)
-		}
-	}
-	return users, nil
+	return lo.Filter(all, func(a *ent.Automation, _ int) bool {
+		return lo.SomeBy(versioneddefinition.Versions(a), names)
+	}), nil
 }
 
 // stepsTag reports whether a step of the version applies or removes the Tag.
@@ -173,7 +169,7 @@ func (m *Module) LiveSends(ctx context.Context, l *ent.WorkspaceLocked) ([]liveu
 	through := integrations.NewThroughs(l.Scope())
 	var sends []liveuse.Send
 	for _, a := range autos {
-		user := liveuse.User{Kind: liveuse.Automation, ID: a.ID, Name: a.Name}
+		user := liveuse.AutomationUser(a)
 		for _, v := range a.Edges.Versions {
 			for _, st := range automationstep.All(v.Steps) {
 				ch, ok := st.Kind().Channel()

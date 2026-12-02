@@ -79,11 +79,21 @@ type runVersion struct {
 func (t *versionTrees) of(ctx context.Context, s *ent.Scoped, id int64) (runVersion, error) {
 	head, err := s.AutomationVersion().Query().
 		Where(automationversion.ID(id)).
-		Select(automationversion.FieldUpdatedAt, automationversion.FieldEnrollmentKey).
+		Select(versionHead...).
 		Only(ctx)
 	if err != nil {
 		return runVersion{}, err
 	}
+	return t.ofHead(ctx, s, head)
+}
+
+// versionHead is the columns ofHead reads of a version, besides its id.
+var versionHead = []string{automationversion.FieldUpdatedAt, automationversion.FieldEnrollmentKey}
+
+// ofHead is of for a version whose head (versionHead) is read already, as an eager load of the runs
+// standing on it reads it.
+func (t *versionTrees) ofHead(ctx context.Context, s *ent.Scoped, head *ent.AutomationVersion) (runVersion, error) {
+	id := head.ID
 	if tree, ok := t.cache.GetIfPresent(treeKey{id: id, updated: head.UpdatedAt.UnixMicro()}); ok {
 		return runVersion{id: id, enrollmentKey: head.EnrollmentKey, index: tree.index}, nil
 	}

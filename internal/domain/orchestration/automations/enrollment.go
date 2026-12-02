@@ -117,7 +117,10 @@ func storedEvent(ctx context.Context, s *ent.Scoped, sourceID string) (*ent.Even
 type entered struct {
 	runID    int64
 	stepping bool
-	skipped  automationskippedentry.Reason
+	// first is the Step the Enrollment stands on when stepping, due when it is a wait.
+	first   automationstep.ID
+	due     *time.Time
+	skipped automationskippedentry.Reason
 }
 
 // enrollOnRule enrolls the Contact (enroll) for the Firing of a Rule that fired on the Event stored
@@ -249,16 +252,13 @@ func (m *StepExecution) enroll(ctx context.Context, s *ent.Scoped, pub events.Pu
 			return entered{}, err
 		}
 	}
-	runID, inserted, err := begin(ctx, s, held, a, o, judged.ordinal, dueAt(arrived))
+	begun, inserted, err := begin(ctx, s, held, a, o, judged.ordinal, dueAt(arrived))
 	if err != nil || !inserted {
 		return entered{}, err
 	}
+	runID := begun.ID
 	// The Enrollment begins (automation.enrolled) and, made already ended, ends in the same
 	// transaction: the Contact entered and left.
-	begun, err := s.AutomationRun().Query().Where(automationrun.ID(runID)).WithContact().Only(ctx)
-	if err != nil {
-		return entered{}, err
-	}
 	if err := publishEnrollment(ctx, s, pub, systemevent.AutomationEnrolled, begun); err != nil {
 		return entered{}, err
 	}
@@ -278,7 +278,7 @@ func (m *StepExecution) enroll(ctx context.Context, s *ent.Scoped, pub events.Pu
 	if err := reach(ctx, s, runID, first.ID, now, arrived); err != nil {
 		return entered{}, err
 	}
-	return entered{runID: runID, stepping: true}, nil
+	return entered{runID: runID, stepping: true, first: first.ID, due: begun.ResumeAt}, nil
 }
 
 // lockContact locks the Contact's row to the end of the transaction s is bound to (contactlock):
@@ -322,18 +322,25 @@ func shareLive(ctx context.Context, s *ent.Scoped, automationID int64) (liveShar
 // Enrollments in the Automation, standing on that version's first Step (none for a version of no
 // Steps) and parked there until due when that Step is a wait, keeping the chain of o with a's own
 // Automation (ADR 0127). One cause enrolls a Contact in an Automation once (cause.insertRun): an
-// Enrollment it made already is the answer, and nothing is written (inserted false).
-func begin(ctx context.Context, s *ent.Scoped, held contactlock.Locked, a liveShared, o origin, ordinal int, due *time.Time) (runID int64, inserted bool, err error) {
+// Enrollment it made already is the answer, and nothing is written (inserted false). The run it
+// returns is what it wrote, with the Contact edge held: the Enrollment's id, Automation, Contact,
+// chain, first Step and due moment, not read back, so a field the database fills is not on it.
+func begin(ctx context.Context, s *ent.Scoped, held contactlock.Locked, a liveShared, o origin, ordinal int, due *time.Time) (begun *ent.AutomationRun, inserted bool, err error) {
+	begun = &ent.AutomationRun{
+		AutomationID: a.row.ID, ContactID: held.Contact().ID, Chain: events.AutomationSet(o.Chain, a.row.ID), ResumeAt: due,
+		Edges: ent.AutomationRunEdges{Contact: held.Contact()},
+	}
 	create := s.AutomationRun().Create().
-		SetAutomationID(a.row.ID).
+		SetAutomationID(begun.AutomationID).
 		SetVersionID(*a.row.LiveVersionID).
-		SetContactID(held.Contact().ID).
+		SetContactID(begun.ContactID).
 		SetOrdinal(ordinal).
 		SetBeganAt(o.OccurredAt).
-		SetChain(events.AutomationSet(o.Chain, a.row.ID)).
+		SetChain(begun.Chain).
 		SetNillableKeyValue(o.KeyValue).
 		SetNillableResumeAt(due)
 	if first, ok := automationstep.First(a.row.Edges.LiveVersion.Steps); ok {
+		begun.CurrentStepID = &first.ID
 		create.SetCurrentStepID(first.ID)
 	}
 	if o.Action != "" {
@@ -342,9 +349,9 @@ func begin(ctx context.Context, s *ent.Scoped, held contactlock.Locked, a liveSh
 	if len(o.Properties) > 0 {
 		create.SetEventProperties(o.Properties)
 	}
-	runID, err = o.Cause.insertRun(ctx, create)
+	begun.ID, err = o.Cause.insertRun(ctx, create)
 	inserted, err = db.Inserted(err)
-	return runID, inserted, err
+	return begun, inserted, err
 }
 
 // endedSince is the end the first exit or goal Event of the version recorded for the Contact since
@@ -474,7 +481,10 @@ func (m *StepExecution) endOnEvent(ctx context.Context, s *ent.Scoped, pub event
 	}
 	runs, err := s.AutomationRun().Query().
 		Where(automationrun.ContactID(contactID), automationrun.StatusEQ(automationrun.StatusActive)).
-		WithVersion().
+		// What endingFor reads of the version: its goal, exits and Enrollment key, not its steps.
+		WithVersion(func(q *ent.AutomationVersionQuery) {
+			q.Select(automationversion.FieldGoal, automationversion.FieldExits, automationversion.FieldEnrollmentKey)
+		}).
 		All(ctx)
 	if err != nil {
 		return err
@@ -553,7 +563,10 @@ func triggeredBy(ctx context.Context, s *ent.Scoped, ev Event) ([]int64, error) 
 			automation.StatusEQ(automation.StatusActive),
 			automation.HasLiveVersionWith(automationversion.TriggerAction(ev.Action)),
 		).
-		WithLiveVersion().
+		// What eventMatcherOf reads of the version: its Trigger, not its steps.
+		WithLiveVersion(func(q *ent.AutomationVersionQuery) {
+			q.Select(automationversion.FieldTriggerAction, automationversion.FieldTriggerFilter)
+		}).
 		All(ctx)
 	if err != nil {
 		return nil, err

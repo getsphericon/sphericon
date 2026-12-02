@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationauthor"
 	"github.com/getsphericon/sphericon/ent/automationfigure"
+	"github.com/getsphericon/sphericon/ent/automationfigureskip"
 	"github.com/getsphericon/sphericon/ent/automationoccurrencecursor"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
@@ -33,6 +34,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastfigure"
+	"github.com/getsphericon/sphericon/ent/broadcastfigureskip"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
@@ -146,6 +148,8 @@ type Client struct {
 	AutomationAuthor *AutomationAuthorClient
 	// AutomationFigure is the client for interacting with the AutomationFigure builders.
 	AutomationFigure *AutomationFigureClient
+	// AutomationFigureSkip is the client for interacting with the AutomationFigureSkip builders.
+	AutomationFigureSkip *AutomationFigureSkipClient
 	// AutomationOccurrenceCursor is the client for interacting with the AutomationOccurrenceCursor builders.
 	AutomationOccurrenceCursor *AutomationOccurrenceCursorClient
 	// AutomationRun is the client for interacting with the AutomationRun builders.
@@ -166,6 +170,8 @@ type Client struct {
 	BroadcastAuthor *BroadcastAuthorClient
 	// BroadcastFigure is the client for interacting with the BroadcastFigure builders.
 	BroadcastFigure *BroadcastFigureClient
+	// BroadcastFigureSkip is the client for interacting with the BroadcastFigureSkip builders.
+	BroadcastFigureSkip *BroadcastFigureSkipClient
 	// BroadcastRecipient is the client for interacting with the BroadcastRecipient builders.
 	BroadcastRecipient *BroadcastRecipientClient
 	// CapturedMessage is the client for interacting with the CapturedMessage builders.
@@ -361,6 +367,7 @@ func (c *Client) init() {
 	c.Automation = NewAutomationClient(c.config)
 	c.AutomationAuthor = NewAutomationAuthorClient(c.config)
 	c.AutomationFigure = NewAutomationFigureClient(c.config)
+	c.AutomationFigureSkip = NewAutomationFigureSkipClient(c.config)
 	c.AutomationOccurrenceCursor = NewAutomationOccurrenceCursorClient(c.config)
 	c.AutomationRun = NewAutomationRunClient(c.config)
 	c.AutomationSkippedEntry = NewAutomationSkippedEntryClient(c.config)
@@ -371,6 +378,7 @@ func (c *Client) init() {
 	c.Broadcast = NewBroadcastClient(c.config)
 	c.BroadcastAuthor = NewBroadcastAuthorClient(c.config)
 	c.BroadcastFigure = NewBroadcastFigureClient(c.config)
+	c.BroadcastFigureSkip = NewBroadcastFigureSkipClient(c.config)
 	c.BroadcastRecipient = NewBroadcastRecipientClient(c.config)
 	c.CapturedMessage = NewCapturedMessageClient(c.config)
 	c.Confirmation = NewConfirmationClient(c.config)
@@ -559,6 +567,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Automation:                    NewAutomationClient(cfg),
 		AutomationAuthor:              NewAutomationAuthorClient(cfg),
 		AutomationFigure:              NewAutomationFigureClient(cfg),
+		AutomationFigureSkip:          NewAutomationFigureSkipClient(cfg),
 		AutomationOccurrenceCursor:    NewAutomationOccurrenceCursorClient(cfg),
 		AutomationRun:                 NewAutomationRunClient(cfg),
 		AutomationSkippedEntry:        NewAutomationSkippedEntryClient(cfg),
@@ -569,6 +578,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Broadcast:                     NewBroadcastClient(cfg),
 		BroadcastAuthor:               NewBroadcastAuthorClient(cfg),
 		BroadcastFigure:               NewBroadcastFigureClient(cfg),
+		BroadcastFigureSkip:           NewBroadcastFigureSkipClient(cfg),
 		BroadcastRecipient:            NewBroadcastRecipientClient(cfg),
 		CapturedMessage:               NewCapturedMessageClient(cfg),
 		Confirmation:                  NewConfirmationClient(cfg),
@@ -684,6 +694,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Automation:                    NewAutomationClient(cfg),
 		AutomationAuthor:              NewAutomationAuthorClient(cfg),
 		AutomationFigure:              NewAutomationFigureClient(cfg),
+		AutomationFigureSkip:          NewAutomationFigureSkipClient(cfg),
 		AutomationOccurrenceCursor:    NewAutomationOccurrenceCursorClient(cfg),
 		AutomationRun:                 NewAutomationRunClient(cfg),
 		AutomationSkippedEntry:        NewAutomationSkippedEntryClient(cfg),
@@ -694,6 +705,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Broadcast:                     NewBroadcastClient(cfg),
 		BroadcastAuthor:               NewBroadcastAuthorClient(cfg),
 		BroadcastFigure:               NewBroadcastFigureClient(cfg),
+		BroadcastFigureSkip:           NewBroadcastFigureSkipClient(cfg),
 		BroadcastRecipient:            NewBroadcastRecipientClient(cfg),
 		CapturedMessage:               NewCapturedMessageClient(cfg),
 		Confirmation:                  NewConfirmationClient(cfg),
@@ -812,14 +824,15 @@ func (c *Client) Close() error {
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
 		c.ApiToken, c.AttentionBaseline, c.AttentionItem, c.AuditEntry, c.AuthAttempt,
-		c.Automation, c.AutomationAuthor, c.AutomationFigure,
+		c.Automation, c.AutomationAuthor, c.AutomationFigure, c.AutomationFigureSkip,
 		c.AutomationOccurrenceCursor, c.AutomationRun, c.AutomationSkippedEntry,
 		c.AutomationStepRecord, c.AutomationVersion, c.Binding, c.BrandKit,
-		c.Broadcast, c.BroadcastAuthor, c.BroadcastFigure, c.BroadcastRecipient,
-		c.CapturedMessage, c.Confirmation, c.ConsentRecord, c.ConsentStamp, c.Contact,
-		c.ContactDate, c.ContactImport, c.ContactImportChunk, c.ContactImportReportRow,
-		c.ContactTag, c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap,
-		c.DownloadLink, c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
+		c.Broadcast, c.BroadcastAuthor, c.BroadcastFigure, c.BroadcastFigureSkip,
+		c.BroadcastRecipient, c.CapturedMessage, c.Confirmation, c.ConsentRecord,
+		c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
+		c.ContactImportChunk, c.ContactImportReportRow, c.ContactTag,
+		c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap, c.DownloadLink,
+		c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
 		c.EmailTemplateTransactionalUse, c.EngagementTrackingConsent, c.Erasure,
 		c.Event, c.EventJournalEntry, c.EventReceipt, c.FrequencyCap, c.FrequencyCount,
 		c.HeldOrderEvent, c.Hold, c.IdentitySecret, c.InstanceAuditEntry,
@@ -847,14 +860,15 @@ func (c *Client) Use(hooks ...Hook) {
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
 		c.ApiToken, c.AttentionBaseline, c.AttentionItem, c.AuditEntry, c.AuthAttempt,
-		c.Automation, c.AutomationAuthor, c.AutomationFigure,
+		c.Automation, c.AutomationAuthor, c.AutomationFigure, c.AutomationFigureSkip,
 		c.AutomationOccurrenceCursor, c.AutomationRun, c.AutomationSkippedEntry,
 		c.AutomationStepRecord, c.AutomationVersion, c.Binding, c.BrandKit,
-		c.Broadcast, c.BroadcastAuthor, c.BroadcastFigure, c.BroadcastRecipient,
-		c.CapturedMessage, c.Confirmation, c.ConsentRecord, c.ConsentStamp, c.Contact,
-		c.ContactDate, c.ContactImport, c.ContactImportChunk, c.ContactImportReportRow,
-		c.ContactTag, c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap,
-		c.DownloadLink, c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
+		c.Broadcast, c.BroadcastAuthor, c.BroadcastFigure, c.BroadcastFigureSkip,
+		c.BroadcastRecipient, c.CapturedMessage, c.Confirmation, c.ConsentRecord,
+		c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
+		c.ContactImportChunk, c.ContactImportReportRow, c.ContactTag,
+		c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap, c.DownloadLink,
+		c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
 		c.EmailTemplateTransactionalUse, c.EngagementTrackingConsent, c.Erasure,
 		c.Event, c.EventJournalEntry, c.EventReceipt, c.FrequencyCap, c.FrequencyCount,
 		c.HeldOrderEvent, c.Hold, c.IdentitySecret, c.InstanceAuditEntry,
@@ -896,6 +910,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.AutomationAuthor.mutate(ctx, m)
 	case *AutomationFigureMutation:
 		return c.AutomationFigure.mutate(ctx, m)
+	case *AutomationFigureSkipMutation:
+		return c.AutomationFigureSkip.mutate(ctx, m)
 	case *AutomationOccurrenceCursorMutation:
 		return c.AutomationOccurrenceCursor.mutate(ctx, m)
 	case *AutomationRunMutation:
@@ -916,6 +932,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.BroadcastAuthor.mutate(ctx, m)
 	case *BroadcastFigureMutation:
 		return c.BroadcastFigure.mutate(ctx, m)
+	case *BroadcastFigureSkipMutation:
+		return c.BroadcastFigureSkip.mutate(ctx, m)
 	case *BroadcastRecipientMutation:
 		return c.BroadcastRecipient.mutate(ctx, m)
 	case *CapturedMessageMutation:
@@ -2408,6 +2426,22 @@ func (c *AutomationFigureClient) QueryWorkspace(_m *AutomationFigure) *Workspace
 	return query
 }
 
+// QuerySkips queries the skips edge of a AutomationFigure.
+func (c *AutomationFigureClient) QuerySkips(_m *AutomationFigure) *AutomationFigureSkipQuery {
+	query := (&AutomationFigureSkipClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(automationfigure.Table, automationfigure.FieldID, id),
+			sqlgraph.To(automationfigureskip.Table, automationfigureskip.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, automationfigure.SkipsTable, automationfigure.SkipsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryAutomation queries the automation edge of a AutomationFigure.
 func (c *AutomationFigureClient) QueryAutomation(_m *AutomationFigure) *AutomationQuery {
 	query := (&AutomationClient{config: c.config}).Query()
@@ -2462,6 +2496,171 @@ func (c *AutomationFigureClient) mutate(ctx context.Context, m *AutomationFigure
 		return (&AutomationFigureDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown AutomationFigure mutation op: %q", m.Op())
+	}
+}
+
+// AutomationFigureSkipClient is a client for the AutomationFigureSkip schema.
+type AutomationFigureSkipClient struct {
+	config
+}
+
+// NewAutomationFigureSkipClient returns a client for the AutomationFigureSkip from the given config.
+func NewAutomationFigureSkipClient(c config) *AutomationFigureSkipClient {
+	return &AutomationFigureSkipClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `automationfigureskip.Hooks(f(g(h())))`.
+func (c *AutomationFigureSkipClient) Use(hooks ...Hook) {
+	c.hooks.AutomationFigureSkip = append(c.hooks.AutomationFigureSkip, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `automationfigureskip.Intercept(f(g(h())))`.
+func (c *AutomationFigureSkipClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AutomationFigureSkip = append(c.inters.AutomationFigureSkip, interceptors...)
+}
+
+// Create returns a builder for creating a AutomationFigureSkip entity.
+func (c *AutomationFigureSkipClient) Create() *AutomationFigureSkipCreate {
+	mutation := newAutomationFigureSkipMutation(c.config, OpCreate)
+	return &AutomationFigureSkipCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of AutomationFigureSkip entities.
+func (c *AutomationFigureSkipClient) CreateBulk(builders ...*AutomationFigureSkipCreate) *AutomationFigureSkipCreateBulk {
+	return &AutomationFigureSkipCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *AutomationFigureSkipClient) MapCreateBulk(slice any, setFunc func(*AutomationFigureSkipCreate, int)) *AutomationFigureSkipCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &AutomationFigureSkipCreateBulk{err: fmt.Errorf("calling to AutomationFigureSkipClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*AutomationFigureSkipCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &AutomationFigureSkipCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for AutomationFigureSkip.
+func (c *AutomationFigureSkipClient) Update() *AutomationFigureSkipUpdate {
+	mutation := newAutomationFigureSkipMutation(c.config, OpUpdate)
+	return &AutomationFigureSkipUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *AutomationFigureSkipClient) UpdateOne(_m *AutomationFigureSkip) *AutomationFigureSkipUpdateOne {
+	mutation := newAutomationFigureSkipMutation(c.config, OpUpdateOne, withAutomationFigureSkip(_m))
+	return &AutomationFigureSkipUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *AutomationFigureSkipClient) UpdateOneID(id int64) *AutomationFigureSkipUpdateOne {
+	mutation := newAutomationFigureSkipMutation(c.config, OpUpdateOne, withAutomationFigureSkipID(id))
+	return &AutomationFigureSkipUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for AutomationFigureSkip.
+func (c *AutomationFigureSkipClient) Delete() *AutomationFigureSkipDelete {
+	mutation := newAutomationFigureSkipMutation(c.config, OpDelete)
+	return &AutomationFigureSkipDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *AutomationFigureSkipClient) DeleteOne(_m *AutomationFigureSkip) *AutomationFigureSkipDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *AutomationFigureSkipClient) DeleteOneID(id int64) *AutomationFigureSkipDeleteOne {
+	builder := c.Delete().Where(automationfigureskip.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &AutomationFigureSkipDeleteOne{builder}
+}
+
+// Query returns a query builder for AutomationFigureSkip.
+func (c *AutomationFigureSkipClient) Query() *AutomationFigureSkipQuery {
+	return &AutomationFigureSkipQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeAutomationFigureSkip},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a AutomationFigureSkip entity by its id.
+func (c *AutomationFigureSkipClient) Get(ctx context.Context, id int64) (*AutomationFigureSkip, error) {
+	return c.Query().Where(automationfigureskip.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *AutomationFigureSkipClient) GetX(ctx context.Context, id int64) *AutomationFigureSkip {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a AutomationFigureSkip.
+func (c *AutomationFigureSkipClient) QueryWorkspace(_m *AutomationFigureSkip) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(automationfigureskip.Table, automationfigureskip.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, automationfigureskip.WorkspaceTable, automationfigureskip.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryFigure queries the figure edge of a AutomationFigureSkip.
+func (c *AutomationFigureSkipClient) QueryFigure(_m *AutomationFigureSkip) *AutomationFigureQuery {
+	query := (&AutomationFigureClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(automationfigureskip.Table, automationfigureskip.FieldID, id),
+			sqlgraph.To(automationfigure.Table, automationfigure.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, automationfigureskip.FigureTable, automationfigureskip.FigureColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *AutomationFigureSkipClient) Hooks() []Hook {
+	return c.hooks.AutomationFigureSkip
+}
+
+// Interceptors returns the client interceptors.
+func (c *AutomationFigureSkipClient) Interceptors() []Interceptor {
+	return c.inters.AutomationFigureSkip
+}
+
+func (c *AutomationFigureSkipClient) mutate(ctx context.Context, m *AutomationFigureSkipMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&AutomationFigureSkipCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&AutomationFigureSkipUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&AutomationFigureSkipUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&AutomationFigureSkipDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown AutomationFigureSkip mutation op: %q", m.Op())
 	}
 }
 
@@ -4282,6 +4481,22 @@ func (c *BroadcastFigureClient) QueryWorkspace(_m *BroadcastFigure) *WorkspaceQu
 	return query
 }
 
+// QuerySkips queries the skips edge of a BroadcastFigure.
+func (c *BroadcastFigureClient) QuerySkips(_m *BroadcastFigure) *BroadcastFigureSkipQuery {
+	query := (&BroadcastFigureSkipClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(broadcastfigure.Table, broadcastfigure.FieldID, id),
+			sqlgraph.To(broadcastfigureskip.Table, broadcastfigureskip.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, broadcastfigure.SkipsTable, broadcastfigure.SkipsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryBroadcast queries the broadcast edge of a BroadcastFigure.
 func (c *BroadcastFigureClient) QueryBroadcast(_m *BroadcastFigure) *BroadcastQuery {
 	query := (&BroadcastClient{config: c.config}).Query()
@@ -4320,6 +4535,171 @@ func (c *BroadcastFigureClient) mutate(ctx context.Context, m *BroadcastFigureMu
 		return (&BroadcastFigureDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown BroadcastFigure mutation op: %q", m.Op())
+	}
+}
+
+// BroadcastFigureSkipClient is a client for the BroadcastFigureSkip schema.
+type BroadcastFigureSkipClient struct {
+	config
+}
+
+// NewBroadcastFigureSkipClient returns a client for the BroadcastFigureSkip from the given config.
+func NewBroadcastFigureSkipClient(c config) *BroadcastFigureSkipClient {
+	return &BroadcastFigureSkipClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `broadcastfigureskip.Hooks(f(g(h())))`.
+func (c *BroadcastFigureSkipClient) Use(hooks ...Hook) {
+	c.hooks.BroadcastFigureSkip = append(c.hooks.BroadcastFigureSkip, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `broadcastfigureskip.Intercept(f(g(h())))`.
+func (c *BroadcastFigureSkipClient) Intercept(interceptors ...Interceptor) {
+	c.inters.BroadcastFigureSkip = append(c.inters.BroadcastFigureSkip, interceptors...)
+}
+
+// Create returns a builder for creating a BroadcastFigureSkip entity.
+func (c *BroadcastFigureSkipClient) Create() *BroadcastFigureSkipCreate {
+	mutation := newBroadcastFigureSkipMutation(c.config, OpCreate)
+	return &BroadcastFigureSkipCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of BroadcastFigureSkip entities.
+func (c *BroadcastFigureSkipClient) CreateBulk(builders ...*BroadcastFigureSkipCreate) *BroadcastFigureSkipCreateBulk {
+	return &BroadcastFigureSkipCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *BroadcastFigureSkipClient) MapCreateBulk(slice any, setFunc func(*BroadcastFigureSkipCreate, int)) *BroadcastFigureSkipCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &BroadcastFigureSkipCreateBulk{err: fmt.Errorf("calling to BroadcastFigureSkipClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*BroadcastFigureSkipCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &BroadcastFigureSkipCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for BroadcastFigureSkip.
+func (c *BroadcastFigureSkipClient) Update() *BroadcastFigureSkipUpdate {
+	mutation := newBroadcastFigureSkipMutation(c.config, OpUpdate)
+	return &BroadcastFigureSkipUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *BroadcastFigureSkipClient) UpdateOne(_m *BroadcastFigureSkip) *BroadcastFigureSkipUpdateOne {
+	mutation := newBroadcastFigureSkipMutation(c.config, OpUpdateOne, withBroadcastFigureSkip(_m))
+	return &BroadcastFigureSkipUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *BroadcastFigureSkipClient) UpdateOneID(id int64) *BroadcastFigureSkipUpdateOne {
+	mutation := newBroadcastFigureSkipMutation(c.config, OpUpdateOne, withBroadcastFigureSkipID(id))
+	return &BroadcastFigureSkipUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for BroadcastFigureSkip.
+func (c *BroadcastFigureSkipClient) Delete() *BroadcastFigureSkipDelete {
+	mutation := newBroadcastFigureSkipMutation(c.config, OpDelete)
+	return &BroadcastFigureSkipDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *BroadcastFigureSkipClient) DeleteOne(_m *BroadcastFigureSkip) *BroadcastFigureSkipDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *BroadcastFigureSkipClient) DeleteOneID(id int64) *BroadcastFigureSkipDeleteOne {
+	builder := c.Delete().Where(broadcastfigureskip.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &BroadcastFigureSkipDeleteOne{builder}
+}
+
+// Query returns a query builder for BroadcastFigureSkip.
+func (c *BroadcastFigureSkipClient) Query() *BroadcastFigureSkipQuery {
+	return &BroadcastFigureSkipQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeBroadcastFigureSkip},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a BroadcastFigureSkip entity by its id.
+func (c *BroadcastFigureSkipClient) Get(ctx context.Context, id int64) (*BroadcastFigureSkip, error) {
+	return c.Query().Where(broadcastfigureskip.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *BroadcastFigureSkipClient) GetX(ctx context.Context, id int64) *BroadcastFigureSkip {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a BroadcastFigureSkip.
+func (c *BroadcastFigureSkipClient) QueryWorkspace(_m *BroadcastFigureSkip) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(broadcastfigureskip.Table, broadcastfigureskip.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, broadcastfigureskip.WorkspaceTable, broadcastfigureskip.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryFigure queries the figure edge of a BroadcastFigureSkip.
+func (c *BroadcastFigureSkipClient) QueryFigure(_m *BroadcastFigureSkip) *BroadcastFigureQuery {
+	query := (&BroadcastFigureClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(broadcastfigureskip.Table, broadcastfigureskip.FieldID, id),
+			sqlgraph.To(broadcastfigure.Table, broadcastfigure.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, broadcastfigureskip.FigureTable, broadcastfigureskip.FigureColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *BroadcastFigureSkipClient) Hooks() []Hook {
+	return c.hooks.BroadcastFigureSkip
+}
+
+// Interceptors returns the client interceptors.
+func (c *BroadcastFigureSkipClient) Interceptors() []Interceptor {
+	return c.inters.BroadcastFigureSkip
+}
+
+func (c *BroadcastFigureSkipClient) mutate(ctx context.Context, m *BroadcastFigureSkipMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&BroadcastFigureSkipCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&BroadcastFigureSkipUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&BroadcastFigureSkipUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&BroadcastFigureSkipDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown BroadcastFigureSkip mutation op: %q", m.Op())
 	}
 }
 
@@ -19555,6 +19935,38 @@ func (c *WorkspaceClient) QueryAutomationFigures(_m *Workspace) *AutomationFigur
 	return query
 }
 
+// QueryBroadcastFigureSkips queries the broadcast_figure_skips edge of a Workspace.
+func (c *WorkspaceClient) QueryBroadcastFigureSkips(_m *Workspace) *BroadcastFigureSkipQuery {
+	query := (&BroadcastFigureSkipClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(broadcastfigureskip.Table, broadcastfigureskip.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.BroadcastFigureSkipsTable, workspace.BroadcastFigureSkipsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryAutomationFigureSkips queries the automation_figure_skips edge of a Workspace.
+func (c *WorkspaceClient) QueryAutomationFigureSkips(_m *Workspace) *AutomationFigureSkipQuery {
+	query := (&AutomationFigureSkipClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(automationfigureskip.Table, automationfigureskip.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.AutomationFigureSkipsTable, workspace.AutomationFigureSkipsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryAutomationSkippedEntries queries the automation_skipped_entries edge of a Workspace.
 func (c *WorkspaceClient) QueryAutomationSkippedEntries(_m *Workspace) *AutomationSkippedEntryQuery {
 	query := (&AutomationSkippedEntryClient{config: c.config}).Query()
@@ -20309,9 +20721,10 @@ func (c *WorkspaceStandingClient) mutate(ctx context.Context, m *WorkspaceStandi
 type (
 	hooks struct {
 		ApiToken, AttentionBaseline, AttentionItem, AuditEntry, AuthAttempt, Automation,
-		AutomationAuthor, AutomationFigure, AutomationOccurrenceCursor, AutomationRun,
-		AutomationSkippedEntry, AutomationStepRecord, AutomationVersion, Binding,
-		BrandKit, Broadcast, BroadcastAuthor, BroadcastFigure, BroadcastRecipient,
+		AutomationAuthor, AutomationFigure, AutomationFigureSkip,
+		AutomationOccurrenceCursor, AutomationRun, AutomationSkippedEntry,
+		AutomationStepRecord, AutomationVersion, Binding, BrandKit, Broadcast,
+		BroadcastAuthor, BroadcastFigure, BroadcastFigureSkip, BroadcastRecipient,
 		CapturedMessage, Confirmation, ConsentRecord, ConsentStamp, Contact,
 		ContactDate, ContactImport, ContactImportChunk, ContactImportReportRow,
 		ContactTag, ControlGroupPeriod, CustomField, DefaultSendCap, DownloadLink,
@@ -20334,9 +20747,10 @@ type (
 	}
 	inters struct {
 		ApiToken, AttentionBaseline, AttentionItem, AuditEntry, AuthAttempt, Automation,
-		AutomationAuthor, AutomationFigure, AutomationOccurrenceCursor, AutomationRun,
-		AutomationSkippedEntry, AutomationStepRecord, AutomationVersion, Binding,
-		BrandKit, Broadcast, BroadcastAuthor, BroadcastFigure, BroadcastRecipient,
+		AutomationAuthor, AutomationFigure, AutomationFigureSkip,
+		AutomationOccurrenceCursor, AutomationRun, AutomationSkippedEntry,
+		AutomationStepRecord, AutomationVersion, Binding, BrandKit, Broadcast,
+		BroadcastAuthor, BroadcastFigure, BroadcastFigureSkip, BroadcastRecipient,
 		CapturedMessage, Confirmation, ConsentRecord, ConsentStamp, Contact,
 		ContactDate, ContactImport, ContactImportChunk, ContactImportReportRow,
 		ContactTag, ControlGroupPeriod, CustomField, DefaultSendCap, DownloadLink,

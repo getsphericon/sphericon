@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 )
 
@@ -42,11 +43,8 @@ func machine(s *ent.Scoped, id int64, at time.Time, set update) *stateless.State
 	m := lifecycle.New(lifecycle.Storage[broadcast.Status]{
 		Read: func(ctx context.Context) (broadcast.Status, error) {
 			b, err := s.Broadcast().Get(ctx, id)
-			if ent.IsNotFound(err) {
-				return "", ErrNotFound
-			}
 			if err != nil {
-				return "", err
+				return "", db.NotFoundAs(err, ErrNotFound)
 			}
 			return b.Status, nil
 		},

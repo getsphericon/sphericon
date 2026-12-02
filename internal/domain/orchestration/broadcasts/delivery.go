@@ -2,7 +2,6 @@ package broadcasts
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"log/slog"
 	"time"
@@ -11,7 +10,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
-	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 )
@@ -96,17 +94,8 @@ func (d *Delivery) deliver(ctx context.Context, s *ent.Scoped, rec *ent.Broadcas
 	if err != nil {
 		return fmt.Errorf("load contact %d: %w", rec.ContactID, err)
 	}
-	// Guard: the email audience filters EmailNotNil, but a contact could lose its email between plan
-	// and send. Terminal: the row can never send. A Channel of Bindings has no such guard: a Contact
-	// that lost its last Binding is Skipped no_destination by Outbound send.
-	switch b.Channel {
-	case channels.Email:
-		if c.Email == nil {
-			return d.fail(ctx, s, rec, errNoEmail)
-		}
-	case channels.SMS, channels.Telegram: // Delivery does not need a Contact email.
-	}
-
+	// A Contact that lost its address (or its last Binding) since the plan is Outbound send's
+	// to decide: it is Skipped no_destination, on every Channel alike.
 	req, err := outboundmessages.BroadcastRecipient(b, rec, c)
 	if err != nil {
 		return err
@@ -159,9 +148,6 @@ func stillSending(ctx context.Context, s *ent.Scoped, id int64) (bool, error) {
 	return s.Broadcast().Query().Where(broadcast.ID(id), broadcast.StatusEQ(broadcast.StatusSending)).Exist(ctx)
 }
 
-// errNoEmail is the reason of a recipient whose Contact has no address to send to.
-var errNoEmail = errors.New("contact has no email")
-
 // fail ends a recipient's send as Failed with cause: Outbound send records the one message (a
 // send that already went out stays sent). outboundmessages.ErrInProgress is a live claim: the caller
 // waits and asks again.
@@ -204,20 +190,25 @@ func (d *Delivery) retryLater(ctx context.Context, s *ent.Scoped, b *ent.Broadca
 	// reason and this recipient stays pending, retried after the wait. The wait is measured on
 	// Outbound send's clock, so the time it is due is too.
 	now := d.out.Now()
-	ahead, cerr := s.BroadcastRecipient().Query().
-		Where(
-			broadcastrecipient.BroadcastID(rec.BroadcastID),
-			Pending(),
-			broadcastrecipient.IDLT(rec.ID),
-			// Only the awake ones queue for a token; a recipient asleep on its own
-			// Deferral is not ahead of this one yet.
-			broadcastrecipient.Or(
-				broadcastrecipient.DeferredUntilIsNil(),
-				broadcastrecipient.DeferredUntilLTE(now),
-			),
-		).Count(ctx)
-	if cerr != nil {
-		ahead = 0 // the estimate only spreads retries; never fail the send over it
+	var ahead int
+	if bound := res.Backlog(); bound > 0 {
+		// Counted no further than the retry tells apart: a long backlog would cost a count of
+		// every pending recipient per deferred one.
+		ids, cerr := s.BroadcastRecipient().Query().
+			Where(
+				broadcastrecipient.BroadcastID(rec.BroadcastID),
+				Pending(),
+				broadcastrecipient.IDLT(rec.ID),
+				// Only the awake ones queue for a token; a recipient asleep on its own
+				// Deferral is not ahead of this one yet.
+				broadcastrecipient.Or(
+					broadcastrecipient.DeferredUntilIsNil(),
+					broadcastrecipient.DeferredUntilLTE(now),
+				),
+			).Limit(bound).IDs(ctx)
+		if cerr == nil { // the estimate only spreads retries; never fail the send over it
+			ahead = len(ids)
+		}
 	}
 	retry := res.Retry(ahead, now)
 	// Best effort, like the count: it sharpens later recipients' backlog and says since when, why
@@ -274,7 +265,12 @@ func setHold(ctx context.Context, s *ent.Scoped, broadcastID int64, reason holdr
 	return err
 }
 
-// clearHold records that a Broadcast is no longer held.
+// clearHold records that a Broadcast is no longer held. It writes only a Broadcast that holds a
+// reason: every sent recipient calls it, and an unconditional write would lock and rewrite the
+// Broadcast row once per recipient.
 func clearHold(ctx context.Context, s *ent.Scoped, broadcastID int64) error {
-	return s.Broadcast().UpdateOneID(broadcastID).ClearHoldReason().Exec(ctx)
+	return s.Broadcast().Update().
+		Where(broadcast.ID(broadcastID), broadcast.HoldReasonNotNil()).
+		ClearHoldReason().
+		Exec(ctx)
 }

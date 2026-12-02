@@ -182,6 +182,12 @@ type entry struct {
 func judgeEntry(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, contactID int64, o origin) (entry, error) {
 	runs, err := s.AutomationRun().Query().
 		Where(automationrun.AutomationID(v.AutomationID), automationrun.ContactID(contactID)).
+		// What the checks, the ordinal and cause.made read: not the kept Event or the chain, which a
+		// Contact's every Enrollment in the Automation would bring along.
+		Select(
+			automationrun.FieldOrdinal, automationrun.FieldStatus, automationrun.FieldBeganAt, automationrun.FieldEndedAt,
+			automationrun.FieldKeyValue, automationrun.FieldTriggerSourceID, automationrun.FieldFiringID, automationrun.FieldOccurrence,
+		).
 		All(ctx)
 	if err != nil {
 		return entry{}, err

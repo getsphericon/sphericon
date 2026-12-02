@@ -164,7 +164,7 @@ func TestSendRecipientIsIdempotent(t *testing.T) {
 	assert.Equal(t, []string{fixtures.ContactAliceEmail}, sentTo)
 }
 
-func TestRecipientWithoutEmailFailsWithAReason(t *testing.T) {
+func TestRecipientWithoutEmailIsSkippedNoDestination(t *testing.T) {
 	d := newDelivery(t, time.Now)
 	d.env.Feed(t, func(tx *ent.Client) error {
 		return tx.Contact.UpdateOneID(fixtures.ContactAliceID).ClearEmail().Exec(d.t.Context())
@@ -173,12 +173,12 @@ func TestRecipientWithoutEmailFailsWithAReason(t *testing.T) {
 
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, id))
 
-	assert.Equal(t, broadcasts.Stats{Recipients: 1, Failed: 1}, d.stats())
+	assert.Equal(t, broadcasts.Stats{Recipients: 1, Skipped: 1, SkippedBy: map[skipreason.Reason]int{skipreason.NoDestination: 1}}, d.stats())
 	assert.Empty(t, d.box.sent)
 
 	msg := d.messageOf(id)
-	assert.Equal(t, outboundmessage.StatusFailed, msg.Status, "every recipient ends with exactly one message")
-	assert.Equal(t, "contact has no email", *msg.Failure)
+	assert.Equal(t, outboundmessage.StatusSkipped, msg.Status, "every recipient ends with exactly one message")
+	assert.Equal(t, skipreason.NoDestination, *msg.SkippedReason)
 	assert.EqualValues(t, fixtures.BroadcastSendingID, *msg.BroadcastID)
 }
 

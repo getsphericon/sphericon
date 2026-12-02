@@ -17,7 +17,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"strings"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -36,6 +35,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
@@ -46,7 +46,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
-	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -179,52 +178,37 @@ type Scheduled struct {
 // address for an email's footer, its Send route cannot send, or its content breaks its Channel's
 // written-length rule.
 func (m *Module) armable(ctx context.Context, ts *ent.Scoped, b *ent.Broadcast) error {
-	if err := m.requirePostalAddress(ctx, ts, b); err != nil {
-		return err
-	}
-	channel := b.Channel
-	route, err := m.out.Route(ctx, ts, channel, b.IntegrationID)
-	if err != nil {
-		return err
-	}
-	if err := route.Armable(); err != nil {
+	// The Workspace is read in the claim's transaction, under the Workspace lock a clearing of the
+	// postal address takes too.
+	if err := m.out.Armable(ctx, ts, b.Channel, b.IntegrationID); err != nil {
 		return err
 	}
 	return checkWritten(b)
 }
 
 // requirePostalAddress refuses a claimed email Broadcast while its Workspace has no postal address,
-// which the marketing email footer carries (ADR 0156). It reads the Workspace in the claim's
-// transaction, under the Workspace lock a clearing of the address takes too.
+// which the marketing email footer carries (ADR 0156): what Send arms, the Send route being the
+// plan's to hold.
 func (m *Module) requirePostalAddress(ctx context.Context, ts *ent.Scoped, b *ent.Broadcast) error {
 	return m.out.RequirePostalAddress(ctx, ts, b.Channel)
 }
 
-// checkWritten is the Channel's written-length rule (ADR 0078), checked at Schedule on the content
-// as written. On Telegram it is telegramrender.CheckWritten, the rule an Automation's Publish applies
-// to a Telegram step, so a text is over its limit (1024 with an image, 4096 without) on both or on
-// neither, and a message with neither a text nor an image has nothing to send. What a text renders
-// to may still be longer or shorter; a message over the limit once rendered fails its own send. On
-// SMS a blank text has nothing to send.
+// checkWritten is the content's own rule at Schedule (Content.CheckWritten, ADR 0078), the one an
+// Automation's Publish applies to its send steps: content with nothing to send is ErrTextBlank,
+// a text over its Channel's limit as written ErrTextTooLong.
 func checkWritten(b *ent.Broadcast) error {
-	switch b.Channel {
-	case channels.SMS:
-		if strings.TrimSpace(lo.FromPtr(b.Text)) == "" {
-			return ErrTextBlank
-		}
+	content, err := outboundmessages.BroadcastContent(b)
+	if err != nil {
+		return err
+	}
+	err = content.CheckWritten()
+	switch {
+	case err == nil:
 		return nil
-	case channels.Email:
-		return nil
-	case channels.Telegram:
+	case errors.Is(err, outboundmessages.ErrNothingToSend):
+		return ErrTextBlank
 	}
-	text, hasImage := lo.FromPtr(b.Text), lo.FromPtr(b.ImageURL) != ""
-	if strings.TrimSpace(text) == "" && !hasImage {
-		return ErrTextTooLong.With("the message has no text and no image")
-	}
-	if err := telegramrender.CheckWritten(text, hasImage); err != nil {
-		return ErrTextTooLong.With(err.Error())
-	}
-	return nil
+	return ErrTextTooLong.With(err.Error())
 }
 
 // Unschedule returns a scheduled Broadcast to draft and drops its schedule. The
@@ -310,7 +294,11 @@ func (m *Module) claim(ctx context.Context, s *ent.Scoped, id, revision int64, t
 		if err := m.approve(ctx, ts, id); err != nil {
 			return err
 		}
-		if err := m.hosts.Confirm(ctx, ts, hostsOf(claimed)); err != nil {
+		hosts, err := hostsOf(claimed)
+		if err != nil {
+			return err
+		}
+		if err := m.hosts.Confirm(ctx, ts, hosts); err != nil {
 			return err
 		}
 		var opts *river.InsertOpts
@@ -459,7 +447,6 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, f CreateInput) (*ent
 	if err != nil {
 		return nil, err
 	}
-	f.Name = &name
 	if f.Content == nil {
 		return nil, ErrNoChannel
 	}
@@ -479,12 +466,10 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, f CreateInput) (*ent
 		return nil, err
 	}
 	q := s.Broadcast().Create().
-		SetChannel(channelOf(channel)).
+		SetChannel(channel).
+		SetName(name).
 		SetNillableSegmentID(f.SegmentID).
 		SetNillableIntegrationID(f.IntegrationID)
-	if f.Name != nil {
-		q.SetName(*f.Name)
-	}
 	if err := f.Content.create(ctx, m, s, q); err != nil {
 		return nil, err
 	}
@@ -526,11 +511,8 @@ func (m *Module) checkRefs(ctx context.Context, s *ent.Scoped, channel channels.
 // already pointing at one keeps it as history.
 func keptSegment(ctx context.Context, s *ent.Scoped, id int64) (*ent.Segment, error) {
 	seg, err := s.Segment().Get(ctx, id)
-	if ent.IsNotFound(err) {
-		return nil, ErrSegmentNotFound
-	}
 	if err != nil {
-		return nil, err
+		return nil, db.NotFoundAs(err, ErrSegmentNotFound)
 	}
 	if seg.ArchivedAt != nil {
 		return nil, ErrSegmentArchived.With(seg.Name)
@@ -541,28 +523,21 @@ func keptSegment(ctx context.Context, s *ent.Scoped, id int64) (*ent.Segment, er
 // Get returns one Broadcast of the Workspace; ErrNotFound for an unknown id.
 func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Broadcast, error) {
 	b, err := s.Broadcast().Get(ctx, id)
-	if ent.IsNotFound(err) {
-		return nil, ErrNotFound
-	}
-	return b, err
+	return b, db.NotFoundAs(err, ErrNotFound)
 }
 
 // ByIDs returns the Workspace's Broadcasts of the ids, archived or not, keyed by id, each with its
 // id and name only: an id the Workspace has no Broadcast of is not a key.
 func (m *Module) ByIDs(ctx context.Context, s *ent.Scoped, ids []int64) (map[int64]*ent.Broadcast, error) {
-	byID := map[int64]*ent.Broadcast{}
 	if len(ids) == 0 {
-		return byID, nil
+		return map[int64]*ent.Broadcast{}, nil
 	}
 	found, err := s.Broadcast().QueryWithArchived().Where(broadcast.IDIn(ids...)).
 		Select(broadcast.FieldID, broadcast.FieldName).All(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("look up broadcasts: %w", err)
 	}
-	for _, b := range found {
-		byID[b.ID] = b
-	}
-	return byID, nil
+	return lo.KeyBy(found, func(b *ent.Broadcast) int64 { return b.ID }), nil
 }
 
 // SendTest sends the Broadcast id of the Workspace to the one address an author names, with sample
@@ -733,11 +708,8 @@ func (m *Module) Archive(ctx context.Context, s *ent.Scoped, id int64) (*ent.Bro
 // Unarchiving a Broadcast that is not archived changes nothing.
 func (m *Module) Unarchive(ctx context.Context, s *ent.Scoped, id int64) (*ent.Broadcast, error) {
 	err := s.Broadcast().Unarchive(ctx, id)
-	if ent.IsNotFound(err) {
-		return nil, ErrNotFound
-	}
 	if err != nil {
-		return nil, err
+		return nil, db.NotFoundAs(err, ErrNotFound)
 	}
 	return m.Get(ctx, s, id)
 }
