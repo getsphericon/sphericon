@@ -82,7 +82,7 @@ test('keeps the images of the message from loading until they are shown', async 
   await expect.element(screen.getByRole('button', { name: 'Show images' })).not.toBeInTheDocument()
 })
 
-test('opens a link of the message in a new tab without an opener', async () => {
+test('opens a link of the message in a new tab without an opener or a referrer', async () => {
   serve()
   const { screen } = await renderWithRouter(<CapturedMessagePage />, MESSAGE_ROUTE)
 
@@ -91,7 +91,7 @@ test('opens a link of the message in a new tab without an opener', async () => {
   const link = screen.getByRole('link', { name: 'https://t.test/e/c/abc' }).element()
   expect(link.getAttribute('href')).toBe('https://t.test/e/c/abc')
   expect(link.getAttribute('target')).toBe('_blank')
-  expect(link.getAttribute('rel')).toContain('noopener')
+  expect(link.getAttribute('rel')).toContain('noreferrer')
   await expect
     .element(screen.getByRole('link', { name: 'https://t.test/e/confirm/def' }))
     .toBeInTheDocument()

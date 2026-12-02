@@ -406,7 +406,7 @@ export function AutomationBuilder({ workspaceId, automation }: AutomationBuilder
                 </Button>
                 <DraftActions
                   pending={resource.live !== null && resource.draft !== null}
-                  publishable={can('PUBLISH')}
+                  publishable={can('PUBLISH', content)}
                   publishing={operation === 'PUBLISH'}
                   reverting={operation === 'REVERT'}
                   disabled={busy}

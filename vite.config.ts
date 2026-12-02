@@ -73,10 +73,11 @@ const BROWSER_LOGIC = [
 
 export default defineConfig({
   // The router plugin generates src/routeTree.gen.ts from src/routes and splits each route's
-  // component into its own chunk; it must run before the React plugin.
+  // component into its own chunk; it must run before the React plugin. The React plugin memoizes
+  // components and hooks with React Compiler's oxc port (oxc-transform-react).
   plugins: [
     tanstackRouter({ target: 'react', autoCodeSplitting: true }),
-    react(),
+    react({ compiler: true }),
     devLocalePlugin(),
     mswWorkerPlugin(),
   ],

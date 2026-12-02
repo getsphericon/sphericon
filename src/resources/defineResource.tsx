@@ -458,7 +458,7 @@ export function defineEditForm<
       dirty: dirty(current),
       busy: !session.matches('idle'),
       operation: session.context.operation,
-      can,
+      can: (type) => can(type, current),
       run,
     }
 

@@ -29,6 +29,8 @@ export default defineConfig({
     browser: true,
     es2026: true,
   },
+  // Mantine's Anchor renders an <a>: jsx-no-target-blank checks it too.
+  settings: { react: { linkComponents: ['Anchor'] } },
   rules: {
     'typescript/no-explicit-any': 'error',
     'typescript/no-restricted-types': 'error',
@@ -117,6 +119,26 @@ export default defineConfig({
     'react/forbid-dom-props': ['error', { forbid: ['style', 'className'] }],
     'react/forbid-component-props': ['error', { forbid: ['style', 'className'] }],
     'react/forbid-elements': ['error', { forbid: ['style'] }],
+    'react/no-danger': 'error',
+    'react/no-clone-element': 'error',
+    'react/no-react-children': 'error',
+    'react/no-deriving-state-in-effects': 'error',
+    'react/prefer-function-component': 'error',
+    'react/jsx-no-target-blank': 'error',
+    'react/checked-requires-onchange-or-readonly': 'error',
+    // Children keep their braces: a literal in braces is how text passes jsx-no-literals.
+    'react/jsx-curly-brace-presence': [
+      'error',
+      { props: 'never', children: 'ignore', propElementValues: 'always' },
+    ],
+    'react/jsx-fragments': 'error',
+    'react/jsx-pascal-case': 'error',
+    // React Compiler (vite.config.ts) skips what these flag: they keep every component compiled.
+    'react/todo': 'error',
+    'react/syntax': 'error',
+    'react/unsupported-syntax': 'error',
+    'react/invariant': 'error',
+    'react/rule-suppression': 'error',
     'eslint/no-restricted-imports': [
       'error',
       {

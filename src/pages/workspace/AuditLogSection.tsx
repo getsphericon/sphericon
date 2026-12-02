@@ -27,7 +27,7 @@ import {
 } from '@tanstack/react-query'
 import { useLocation } from '@tanstack/react-router'
 import { saveAs } from 'file-saver'
-import { Fragment, useState } from 'react'
+import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -240,7 +240,7 @@ function EntryRows({ entry, filter, onFilterChange }: FilterProps & { entry: Aud
   const expandable = Boolean(diff ?? entry.requestId ?? entry.ip)
 
   return (
-    <Fragment>
+    <>
       <Table.Tr>
         <Table.Td>{formatDateTime(entry.occurredAt)}</Table.Td>
         <Table.Td>
@@ -288,7 +288,7 @@ function EntryRows({ entry, filter, onFilterChange }: FilterProps & { entry: Aud
           </Table.Td>
         </Table.Tr>
       ) : null}
-    </Fragment>
+    </>
   )
 }
 

@@ -105,7 +105,13 @@ function CapturedMessage() {
               <Text c="dimmed">{t(($) => $.capturedMessages.noLinks)}</Text>
             ) : null}
             {message.links.map((link, index) => (
-              <Anchor key={`${link}-${index}`} href={link} target="_blank" rel="noopener" size="sm">
+              <Anchor
+                key={`${link}-${index}`}
+                href={link}
+                target="_blank"
+                rel="noreferrer"
+                size="sm"
+              >
                 {link}
               </Anchor>
             ))}
