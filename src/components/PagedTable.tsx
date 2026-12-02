@@ -181,7 +181,7 @@ function PagedTableHeader({
 }) {
   return (
     <>
-      {pageHeader ? <PageHeader title={collection} add={pageHeader.add} /> : null}
+      {pageHeader ? <PageHeader title={collection}>{pageHeader.add}</PageHeader> : null}
       <Group justify="space-between" gap="xs" wrap={pageHeader?.search ? 'wrap' : 'nowrap'}>
         {(pageHeader?.view || pageHeader?.search) && (
           <Group gap="xs" w={{ base: pageHeader.search ? '100%' : 'auto', sm: 'auto' }}>

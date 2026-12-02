@@ -7,23 +7,32 @@ import type { ReactElement, ReactNode } from 'react'
 import { headerControl } from './headerControl.ts'
 import { ButtonLink } from './RouterLink.tsx'
 
-// The heading of a collection: a page's list (order 1) or a section's (order 4). The collection's
-// name at the left, and at its right the one control that adds to it (docs/standards/ui.md, "Page
-// header"). The control is one of AddButton, AddButtonLink or AddSplitButton below, so every collection
-// adds the same way; what acts on the table is in its toolbar.
+// The heading of a page (order 1) or of a section's collection (order 4): its name at the left and
+// its controls, the children, at the right (docs/standards/ui.md, "Page header"). A collection's
+// control is one of AddButton, AddButtonLink or AddSplitButton below, so every collection adds the
+// same way; what acts on the table is in its toolbar. `leftSection` and `rightSection` sit at the
+// sides of the name, centered on its line, as Mantine's own sections do.
 export function PageHeader({
   title,
   order = 1,
-  add,
+  leftSection,
+  rightSection,
+  children,
 }: {
   title: ReactNode
   order?: TitleOrder
-  add?: ReactNode
+  leftSection?: ReactNode
+  rightSection?: ReactNode
+  children?: ReactNode
 }) {
   return (
     <Group justify="space-between" align="center" wrap="nowrap" mb={order === 1 ? 'md' : 'sm'}>
-      <Title order={order}>{title}</Title>
-      {add}
+      <Group gap="sm" wrap="nowrap">
+        {leftSection}
+        <Title order={order}>{title}</Title>
+        {rightSection}
+      </Group>
+      {children}
     </Group>
   )
 }

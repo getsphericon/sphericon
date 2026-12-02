@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../../components/DataTable.tsx'
 import { EventActionName, EventActionNames } from '../../../components/EventActionName.tsx'
+import { PageHeader } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
@@ -62,10 +63,7 @@ function WebhookDetail() {
 
   return (
     <Stack>
-      <Group>
-        <Title order={1}>{data.url}</Title>
-        <WebhookStatus record={data} />
-      </Group>
+      <PageHeader title={data.url} rightSection={<WebhookStatus record={data} />} />
       <Group gap="xs">
         <Text fw={500}>{t(($) => $.settings.webhooks.eventsLabel)}</Text>
         <Text>

@@ -306,14 +306,11 @@ export function SuppressionsListPage() {
 
   return (
     <Stack flex={1}>
-      <PageHeader
-        title={t(($) => $.suppressions.title)}
-        add={
-          canManage ? (
-            <AddButton label={t(($) => $.suppressions.addSuppression)} onClick={openCreate} />
-          ) : null
-        }
-      />
+      <PageHeader title={t(($) => $.suppressions.title)}>
+        {canManage ? (
+          <AddButton label={t(($) => $.suppressions.addSuppression)} onClick={openCreate} />
+        ) : null}
+      </PageHeader>
 
       <Group justify="space-between">
         <Group gap="xs">

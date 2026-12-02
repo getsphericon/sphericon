@@ -151,11 +151,9 @@ export function PersonalTokensSection({ workspace }: { workspace: SiteWorkspaceR
 
   return (
     <Box>
-      <PageHeader
-        order={4}
-        title={t(($) => $.settings.personalTokens.title)}
-        add={<AddButton label={t(($) => $.settings.personalTokens.add)} onClick={openCreate} />}
-      />
+      <PageHeader order={4} title={t(($) => $.settings.personalTokens.title)}>
+        <AddButton label={t(($) => $.settings.personalTokens.add)} onClick={openCreate} />
+      </PageHeader>
       <Stack>
         <TableRefresh
           queryKey={sitePersonalTokensListOptions({ path: { workspaceId } }).queryKey}

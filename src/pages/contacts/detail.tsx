@@ -1,4 +1,4 @@
-import { EmptyState, Button, Badge, Group, Flex, Stack, Switch, Tabs, Title } from '@mantine/core'
+import { EmptyState, Button, Badge, Group, Stack, Switch, Tabs, Title } from '@mantine/core'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
@@ -9,6 +9,7 @@ import { CountryFlag } from '../../components/CountryFlag.tsx'
 import { DataTable } from '../../components/DataTable.tsx'
 import { EventRowDetails } from '../../components/EventRowDetails.tsx'
 import { EventSummary } from '../../components/EventSummary.tsx'
+import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { RemoteAvatar } from '../../components/RemoteAvatar.tsx'
@@ -326,23 +327,16 @@ function ContactDetail({ workspaceId, contactId, activeTab, children }: ContactF
 
   return (
     <Stack>
-      <Flex
-        direction={{ base: 'column', sm: 'row' }}
-        gap="md"
-        justify="space-between"
-        align={{ base: 'flex-start', sm: 'center' }}
-        wrap="wrap"
+      <PageHeader
+        title={contactIdentifier(contact) ?? '—'}
+        leftSection={<RemoteAvatar size="md" name={contactName(contact)} url={contact.avatar} />}
       >
-        <Group gap="md" wrap="nowrap">
-          <RemoteAvatar size="md" name={contactName(contact)} url={contact.avatar} />
-          <Title order={1}>{contactIdentifier(contact) ?? '—'}</Title>
-        </Group>
         <ContactActions
           workspaceId={workspaceId}
           contactId={contactId}
           name={contactIdentifier(contact) ?? contactId}
         />
-      </Flex>
+      </PageHeader>
 
       <Tabs value={activeTab}>
         <Tabs.List aria-label={contactName(contact)}>

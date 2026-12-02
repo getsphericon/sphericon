@@ -476,15 +476,11 @@ export function IntegrationsSection({ workspace, channelFilter }: IntegrationsSe
 
   return (
     <Box>
-      <PageHeader
-        order={4}
-        title={t(($) => $.settings.integrations.title)}
-        add={
-          canManageIntegrations ? (
-            <AddButton label={t(($) => $.settings.integrations.add)} onClick={openCreate} />
-          ) : null
-        }
-      />
+      <PageHeader order={4} title={t(($) => $.settings.integrations.title)}>
+        {canManageIntegrations ? (
+          <AddButton label={t(($) => $.settings.integrations.add)} onClick={openCreate} />
+        ) : null}
+      </PageHeader>
       <ProviderInstructions channel={channelFilter} />
 
       <Stack>

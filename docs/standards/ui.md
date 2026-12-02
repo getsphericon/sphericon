@@ -48,9 +48,10 @@ rules it automates in the light scheme, and its color rules again in the dark on
 [button dropdown](https://cloudscape.design/components/button-dropdown/).
 
 - Every page opens with its name as `Title order={1}` at the theme's size, at the left, and its
-  controls at the right of the same row, at every width a row fits. A list page, an analytics
-  section and a settings page use `PageHeader` (`src/components/PageHeader.tsx`), then a gap of
-  `md` before the toolbar or content. A section of a page that holds a collection of its own (API
+  controls at the right of the same row, at every width a row fits. Every page with controls or
+  a mark beside its name (a list, a resource, settings, analytics) uses `PageHeader`
+  (`src/components/PageHeader.tsx`): what sits beside the name goes in its `leftSection` or
+  `rightSection`, the controls in its children; then a gap of `md` before the toolbar or content. A section of a page that holds a collection of its own (API
   tokens, Sending domains) takes the same header at `order={4}`, with a gap of `sm`. No line under
   the name says what the page or section is for.
 - A header control is the theme's `quiet` button (`headerControl`,

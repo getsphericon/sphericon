@@ -261,10 +261,9 @@ export function ConsoleSignupItemsPage() {
   const [opened, { open, close }] = useDisclosure(false)
   return (
     <Stack>
-      <PageHeader
-        title={t(($) => $.console.signupItems.title)}
-        add={<AddButton label={t(($) => $.console.signupItems.add.submit)} onClick={open} />}
-      />
+      <PageHeader title={t(($) => $.console.signupItems.title)}>
+        <AddButton label={t(($) => $.console.signupItems.add.submit)} onClick={open} />
+      </PageHeader>
       <TableRefresh queryKey={staffSignupItemsListOptions().queryKey} />
       <QueryBoundary
         fallback={<TableSkeleton />}

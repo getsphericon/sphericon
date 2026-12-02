@@ -194,11 +194,9 @@ export function JoinDomainsSection({ workspaceId }: { workspaceId: string }) {
 
   return (
     <Box>
-      <PageHeader
-        order={4}
-        title={t(($) => $.joinDomains.title)}
-        add={<AddButton label={t(($) => $.joinDomains.add)} onClick={openAdd} />}
-      />
+      <PageHeader order={4} title={t(($) => $.joinDomains.title)}>
+        <AddButton label={t(($) => $.joinDomains.add)} onClick={openAdd} />
+      </PageHeader>
       <Stack gap="sm">
         <Switch
           label={t(($) => $.joinDomains.switchLabel)}

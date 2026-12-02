@@ -9,6 +9,7 @@ import { DraftControls } from '../../components/DraftControls.tsx'
 import { EventActionBadge, EventActionName } from '../../components/EventActionName.tsx'
 import { headerControl } from '../../components/headerControl.ts'
 import { PagedTable } from '../../components/PagedTable.tsx'
+import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { EditLink } from '../../components/ResourceLinks.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
@@ -106,18 +107,19 @@ function RuleDetail() {
   return (
     <Stack>
       {publishReview.modal}
-      <Group justify="space-between" align="flex-start" wrap="wrap">
-        <Group>
-          <Title order={1}>{rule.name}</Title>
-          {rule.discardedAt ? (
+      <PageHeader
+        title={rule.name}
+        rightSection={
+          rule.discardedAt ? (
             <Badge variant="light" color="red">
               {t(($) => $.rules.statusDeleted)}
             </Badge>
           ) : (
             <RuleStatusBadge rule={rule} />
-          )}
-        </Group>
-        <Group gap="xs">
+          )
+        }
+      >
+        <Group gap="xs" wrap="nowrap">
           {/* A deleted Rule is kept for its Firings and changes no more (ADR 0098). */}
           {rule.discardedAt ? null : (
             <>
@@ -141,7 +143,7 @@ function RuleDetail() {
             </>
           )}
         </Group>
-      </Group>
+      </PageHeader>
 
       {rule.live ? <RuleVersionSummary version={rule.live} /> : null}
 

@@ -158,15 +158,11 @@ export function SendingDomainsSection({
 
   return (
     <Box>
-      <PageHeader
-        order={4}
-        title={t(($) => $.settings.sendingDomains.title)}
-        add={
-          canEdit ? (
-            <AddButton label={t(($) => $.settings.sendingDomains.create)} onClick={openAdd} />
-          ) : null
-        }
-      />
+      <PageHeader order={4} title={t(($) => $.settings.sendingDomains.title)}>
+        {canEdit ? (
+          <AddButton label={t(($) => $.settings.sendingDomains.create)} onClick={openAdd} />
+        ) : null}
+      </PageHeader>
 
       <Stack>
         <TableRefresh

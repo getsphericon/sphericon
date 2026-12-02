@@ -1,4 +1,4 @@
-import { Group, Stack, Text, Title } from '@mantine/core'
+import { Group, Stack, Text } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconDownload } from '@tabler/icons-react'
 import { useQuery, useSuspenseInfiniteQuery, useSuspenseQuery } from '@tanstack/react-query'
@@ -10,6 +10,7 @@ import { ContactCsvExportModal } from '../../components/ContactCsvExportModal.ts
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { DataTable } from '../../components/DataTable.tsx'
 import { LoadMore } from '../../components/LoadMore.tsx'
+import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RemoteAvatar } from '../../components/RemoteAvatar.tsx'
 import { EditLink } from '../../components/ResourceLinks.tsx'
@@ -62,14 +63,11 @@ function SegmentDetail() {
         opened={exportOpened}
         onClose={closeExport}
       />
-      <Group justify="space-between" align="flex-start" wrap="wrap">
-        <Title order={1}>{segmentQuery.data.name}</Title>
-        <Group gap="xs">
-          {segmentQuery.data.archivedAt ? null : (
-            <EditLink target={{ to: segmentsEditRoute.to, params: { workspaceId, segmentId } }} />
-          )}
-        </Group>
-      </Group>
+      <PageHeader title={segmentQuery.data.name}>
+        {segmentQuery.data.archivedAt ? null : (
+          <EditLink target={{ to: segmentsEditRoute.to, params: { workspaceId, segmentId } }} />
+        )}
+      </PageHeader>
 
       <Group justify="space-between">
         <Text fw={600}>{t(($) => $.segments.matchingContacts)}</Text>

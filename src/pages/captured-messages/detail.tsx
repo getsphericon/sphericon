@@ -1,10 +1,11 @@
-import { Anchor, Group, Menu, Stack, Table, Tabs, Text, Title } from '@mantine/core'
+import { Anchor, Menu, Stack, Table, Tabs, Text } from '@mantine/core'
 import { IconTrash } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { CodeBlock } from '../../components/CodeBlock.tsx'
 import { MessageFrame } from '../../components/MessageFrame.tsx'
+import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
@@ -47,8 +48,7 @@ function CapturedMessage() {
 
   return (
     <Stack>
-      <Group justify="space-between" align="center">
-        <Title order={1}>{message.subject}</Title>
+      <PageHeader title={message.subject}>
         {/* A destructive action never stands in view: it is in the menu, even alone. */}
         <ResourceActionsMenu label={t(($) => $.capturedMessages.actions)}>
           <Menu.Item
@@ -60,7 +60,7 @@ function CapturedMessage() {
             {t(($) => $.actions.delete)}
           </Menu.Item>
         </ResourceActionsMenu>
-      </Group>
+      </PageHeader>
       <Text c="dimmed" size="sm">
         {t(($) => $.capturedMessages.envelope, {
           from: message.fromName ? `${message.fromName} <${message.from}>` : message.from,

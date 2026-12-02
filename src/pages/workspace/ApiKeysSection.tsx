@@ -169,15 +169,11 @@ export function ApiKeysSection({
 
   return (
     <Box>
-      <PageHeader
-        order={4}
-        title={t(($) => $.settings.tokens.title)}
-        add={
-          canManage ? (
-            <AddButton label={t(($) => $.settings.tokens.add)} onClick={openCreate} />
-          ) : null
-        }
-      />
+      <PageHeader order={4} title={t(($) => $.settings.tokens.title)}>
+        {canManage ? (
+          <AddButton label={t(($) => $.settings.tokens.add)} onClick={openCreate} />
+        ) : null}
+      </PageHeader>
 
       <Stack>
         <TableRefresh queryKey={siteTokensListOptions({ path: { workspaceId } }).queryKey} />

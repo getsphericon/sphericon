@@ -1,4 +1,4 @@
-import { Badge, Group, Menu, SimpleGrid, Stack, Text, Title } from '@mantine/core'
+import { Badge, Group, Menu, SimpleGrid, Stack, Text } from '@mantine/core'
 import { IconX } from '@tabler/icons-react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import type { TFunction } from 'i18next'
@@ -9,6 +9,7 @@ import { LinkClickTable } from '../../components/LinkClickTable.tsx'
 import { MailboxProviderTable } from '../../components/MailboxProviderTable.tsx'
 import { MachineOpensLine } from '../../components/openFigure/MachineOpensLine.tsx'
 import { OutcomeCards } from '../../components/OutcomeCounts.tsx'
+import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
@@ -211,11 +212,10 @@ function BroadcastReport() {
 
   return (
     <Stack>
-      <Group justify="space-between" wrap="nowrap">
-        <Group gap="sm">
-          <Title order={1}>{broadcast.name}</Title>
-          <BroadcastStatusBadge status={broadcast.status} size="lg" />
-        </Group>
+      <PageHeader
+        title={broadcast.name}
+        rightSection={<BroadcastStatusBadge status={broadcast.status} size="lg" />}
+      >
         {/* Cancelling stops a send for good, so it is in the menu, never in view. */}
         {broadcast.status === 'sending' && (
           <ResourceActionsMenu label={t(($) => $.broadcasts.actions)}>
@@ -228,7 +228,7 @@ function BroadcastReport() {
             </Menu.Item>
           </ResourceActionsMenu>
         )}
-      </Group>
+      </PageHeader>
       {broadcast.content.channel === 'email' && <Text c="dimmed">{broadcast.content.subject}</Text>}
       <BroadcastAudience workspaceId={workspaceId} broadcast={broadcast} />
       {broadcast.holdReason && <BroadcastHoldAlert reason={broadcast.holdReason} />}

@@ -28,7 +28,7 @@ export function SettingsFrame({
 
   return (
     <Stack>
-      <PageHeader title={title} add={workspace && renderAdd ? renderAdd(workspace) : null} />
+      <PageHeader title={title}>{workspace && renderAdd ? renderAdd(workspace) : null}</PageHeader>
 
       {workspaceQuery.isError ? (
         <Alert color="red" title={t(($) => $.settings.loadErrorTitle)}>

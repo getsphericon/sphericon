@@ -7,6 +7,7 @@ import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { DraftControls } from '../../components/DraftControls.tsx'
 import { EventActionBadge } from '../../components/EventActionName.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
+import { PageHeader } from '../../components/PageHeader.tsx'
 import { PostalAddressNotice } from '../../components/PostalAddressNotice.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { EditLink } from '../../components/ResourceLinks.tsx'
@@ -158,12 +159,11 @@ function AutomationDetail() {
   return (
     <Stack>
       {publishReview.modal}
-      <Group justify="space-between" align="flex-start" wrap="wrap">
-        <Group gap="sm">
-          <Title order={1}>{automation.name}</Title>
-          <AutomationStatusBadge automation={automation} />
-        </Group>
-        <Group gap="xs">
+      <PageHeader
+        title={automation.name}
+        rightSection={<AutomationStatusBadge automation={automation} />}
+      >
+        <Group gap="xs" wrap="nowrap">
           {/* An archived automation is read-only until it is unarchived (ADR 0100). */}
           {automation.archivedAt ? null : (
             <>
@@ -185,7 +185,7 @@ function AutomationDetail() {
             </>
           )}
         </Group>
-      </Group>
+      </PageHeader>
 
       {sendsEmail && !automation.archivedAt ? (
         <PostalAddressNotice workspaceId={workspaceId} />
