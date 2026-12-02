@@ -729,7 +729,6 @@
     },
     "channelShown": "Channel: {{channel}}",
     "channelsLoadError": "Could not load the channels",
-    "channelUnavailable": "No integration sends on this channel yet.",
     "createDescription": "A broadcast is written for one channel. You can't change its channel after the broadcast is created.",
     "createTitle": "New broadcast",
     "createTitles": {

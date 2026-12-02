@@ -717,7 +717,6 @@ export default interface Resources {
       "channelLabel": "Channel",
       "channelNoneLink": "Set up channels",
       "channelShown": "Channel: {{channel}}",
-      "channelUnavailable": "No integration sends on this channel yet.",
       "channels": {
         "email": "Email",
         "sms": "SMS",

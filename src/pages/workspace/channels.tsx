@@ -1,12 +1,5 @@
 import { Group, Stack, Table } from '@mantine/core'
-import {
-  IconBrandTelegram,
-  IconBrandWhatsapp,
-  IconBrowser,
-  IconDeviceMobile,
-  IconMail,
-  IconMessage,
-} from '@tabler/icons-react'
+import { IconBrandWhatsapp, IconBrowser, IconDeviceMobile } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
@@ -18,11 +11,11 @@ import { TableRefresh } from '../../components/TableRefresh.tsx'
 import { siteIntegrationsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { zIntegrationChannel } from '../../generated/site/zod.gen.ts'
 import { Route } from '../../routes/workspaces/$workspaceId/settings/channels/index.tsx'
+import { channelIcons } from '../../utils/channelIcons.ts'
 import { channelRoutes } from '../../utils/channelRoutes.ts'
 import { SendCapSection } from './SendCapSection.tsx'
 import { SettingsFrame } from './settings/SettingsFrame.tsx'
 
-const channelIcons = { email: IconMail, sms: IconMessage, telegram: IconBrandTelegram }
 const statusColors = { empty: 'gray', disabled: 'yellow', enabled: 'green', planned: 'blue' }
 
 function ChannelStatus({ status }: { status: keyof typeof statusColors }) {
