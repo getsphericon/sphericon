@@ -754,7 +754,7 @@ export default interface Resources {
         "telegram": "Telegram"
       },
       "channelsLoadError": "Could not load the channels",
-      "channelsNeedProvider": "No provider yet for {{channels}}.",
+      "channelsNeedProvider": "No provider yet for {{channels}}",
       "checklist": {
         "from": "From",
         "fromDefault": "The workspace's default From",
@@ -763,7 +763,7 @@ export default interface Resources {
         "modeNow": "Now",
         "name": "Name",
         "send": "Send",
-        "sendAtMissing": "Pick the time it goes out.",
+        "sendAtMissing": "Pick the time it goes out",
         "sendAtNone": "Pick a time",
         "sendNow": "Right away, once you confirm",
         "subject": "Subject",
@@ -796,7 +796,7 @@ export default interface Resources {
         "sms": "SMS broadcast",
         "telegram": "Telegram broadcast"
       },
-      "nameDescription": "For you and your team: recipients never see it.",
+      "nameDescription": "For you and your team: recipients never see it",
       "nameLabel": "Name",
       "noArchived": "No archived broadcasts",
       "noMatches": "No broadcasts match",
