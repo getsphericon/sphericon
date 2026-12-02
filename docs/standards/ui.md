@@ -73,6 +73,11 @@ rules it automates in the light scheme, and its color rules again in the dark on
   contacts". Add never opens a menu itself, so its click does not change when a collection gains
   a way of adding. The empty state's button carries the same label ("Add automation"). What acts on the table (Refresh, an export, a delete of
   every row) is not in the header but at the table ("Lists and tables").
+- A resource that is authored after it exists (an Automation, a Broadcast) is created from a modal
+  that asks only what it cannot be without, or cannot change later: its name, a Broadcast's
+  Channel (a `SegmentedControl` of the choices, those without a provider disabled with the way to
+  set one up). Create makes the draft and opens its editor, where everything else is set; there is
+  no create page that repeats the editor.
 - A text about the whole page or form (what it is for, what can't be changed once it is created)
   is a description under the title (Cloudscape's form header), not an info alert: Cloudscape keeps
   the info alert from replacing regular content. A text about one field is that field's
@@ -88,6 +93,12 @@ rules it automates in the light scheme, and its color rules again in the dark on
   (Delete, Erase, Cancel of a send), the destructive ones last and red behind a divider. A
   destructive action never stands in view as a button, even when it is the page's only action:
   the menu then holds it alone.
+- **A page of one resource**, and its edit page, say what the resource is after its name, on the
+  title's line: a vertical `Divider` from the top of the title's capitals to its baseline, then the
+  type's icon and its name ("Email broadcast") in `sm` dimmed text, the icon centered on the text
+  and the text on the title's baseline. The title stays where a list's title is, so it does not
+  move from a list to one of its rows, as a line over or under it would make it. A list page has
+  none: its title names the section.
 - **An edit page**, and a create page, keep the header for navigation: the resource's own page at
   the right of its title (`ViewLink`, an eye) when the resource has one (`viewTarget` in
   `defineResource`), and no action. Every action of the editor is in one row at the end of the
@@ -140,12 +151,25 @@ a Webhook endpoint) takes the typed one.
 - An error about one field, from the browser or from the server (a name already taken), shows under
   that field. An error with no field (a Permission) is an `ApiErrorAlert` above the submit button.
   No "fix all errors" banner.
-- On submit the page scrolls to the first error and focuses its field.
+- On submit the page scrolls to the first error and focuses its field. A field inside a closed
+  section (an accordion row) opens it first.
 - The submit button stays enabled: it is how the person finds what is missing. It is disabled only
   when a prerequisite is missing, or in a confirmation modal.
 - Put the format in the field's constraint text, not in the error, and not as a placeholder
   (Mantine `description`); the error says which requirement failed.
 - Messages: "Name is required." / "Enter a valid email address." / "Name is too long."
+
+An editor whose content is delivered (a Broadcast) shows its settings above the content as a
+checklist: a Mantine `Accordion` with one row per setting (To, From, Subject, Send), one row open at
+a time. A closed row shows the setting's value as its summary, or what is missing in dimmed text,
+and its state as a `light` `ThemeIcon`: a check when it is set, a warning when it is set but weak
+(a From without a verified domain), empty when nothing is set. Only an error after the submit was
+tried is `filled` and red: a checklist that is filled in does not draw the eye from the content.
+
+A message is written in the editor of `@react-email/editor` with the editor's own controls: its
+menu over the selected text formats it and inserts links, and `/` adds a block. The app adds beside
+it only what the editor lacks (merge tags, a template to start from), in one row over the sheet; it
+draws no toolbar of its own over the editor's.
 
 A form built by `useSchemaForm` (`src/resources/schemaForm.ts`, the one place a schema form is
 made) gets the blur and keystroke validation and the focus on the first invalid field from the hook;
