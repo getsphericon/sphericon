@@ -38069,7 +38069,8 @@ type UpdateIntegrationInput struct {
 	MaxPerDay OptNilMaxPerDay           `json:"maxPerDay"`
 	Config    OptIntegrationConfigInput `json:"config"`
 	// Name of a Preset from `presets_list`; null removes it. Changing it requires `params` in full: no
-	// secret carries over. A Telegram or Twilio integration's Preset is fixed.
+	// secret carries over. A Telegram or Twilio integration's Preset is fixed, and no other integration
+	// takes the `telegram` or the `twilio` Preset.
 	Preset OptNilString `json:"preset"`
 	// The Preset's params. A secret that is blank, omitted or `********` stays as saved; a new value
 	// rotates it (the old one stays valid until retired): a Twilio integration's `auth_token` rotates this
