@@ -2,7 +2,8 @@ import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
-  handleSiteBroadcastsCreate,
+  handleSiteBroadcastsGet,
+  handleSiteBroadcastsUpdate,
   handleSiteIntegrationsList,
   handleSiteSegmentsList,
   handleSiteSegmentsPreview,
@@ -11,7 +12,7 @@ import {
   handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
 import type { BroadcastChannel, SegmentCondition, SendCap } from '../../generated/site/types.gen.ts'
-import { Route as broadcastsCreateRoute } from '../../routes/workspaces/$workspaceId/broadcasts/new_/$channel.tsx'
+import { Route as broadcastsEditRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/edit.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   emailIntegration,
@@ -24,11 +25,28 @@ import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
-import { BroadcastCreatePage } from './resource.tsx'
+import { BroadcastEditPage } from './resource.tsx'
 
-const mountFor = (channel: BroadcastChannel) =>
-  routeMount(broadcastsCreateRoute, { workspaceId: '101', channel })
-const mount = mountFor('email')
+const mount = routeMount(broadcastsEditRoute, { workspaceId: '101', broadcastId: testId(7) })
+
+// A draft as the create modal leaves it: its name, Channel and audience (all contacts), no content.
+const BLANK: Record<BroadcastChannel, object> = {
+  email: { channel: 'email', subject: '', body: '' },
+  telegram: { channel: 'telegram', text: '', buttons: [], linkPreview: true },
+  sms: { channel: 'sms', text: '', linkTracking: true },
+}
+
+function draft(channel: BroadcastChannel) {
+  return {
+    id: testId(7),
+    name: 'Launch',
+    channel,
+    status: 'draft',
+    revision: 1,
+    segmentId: null,
+    content: BLANK[channel],
+  }
+}
 
 const DOC = {
   type: 'doc',
@@ -64,18 +82,36 @@ const VIPS: SegmentCondition = {
 // The Workspace's one Integration: email is the Channel a new Broadcast is offered.
 const EMAIL_INTEGRATION = emailIntegration(testId(1), 'Primary SMTP', { isDefault: true })
 
-// The new email Broadcast's page: the email editor.
-async function openEmailEditor() {
-  const { screen } = await renderWithRouter(<BroadcastCreatePage />, mount)
+// Where the edit page's Saves are recorded: the bodies `serve` was given.
+let saved: unknown[] = []
+
+// The draft's edit page, on its Channel's editor.
+async function openEditor(channel: BroadcastChannel = 'email') {
+  worker.use(
+    handleSiteBroadcastsGet(() => HttpResponse.json(draft(channel))),
+    handleSiteBroadcastsUpdate(recording(saved, draft(channel))),
+  )
+  const { screen } = await renderWithRouter(<BroadcastEditPage />, mount)
   return screen
 }
 
-type Screen = Awaited<ReturnType<typeof openEmailEditor>>
+type Screen = Awaited<ReturnType<typeof openEditor>>
 
-// A Broadcast's audience has no default (ADR 0149): the author picks it before Save.
-async function chooseAudience(screen: Screen, audience = 'All contacts') {
+// A row of the editor's checklist opens by its control, whose name starts with the row's label.
+async function openRow(screen: Screen, label: string) {
+  await screen.getByRole('button', { name: new RegExp(`^${label} `), expanded: false }).click()
+}
+
+// Picks the audience in the open To row.
+async function chooseAudience(screen: Screen, audience: string) {
   await screen.getByRole('combobox', { name: /^Audience/ }).click()
   await screen.getByRole('option', { name: audience }).click()
+}
+
+// Picks a Template for the message: its menu beside the merge tags.
+async function pickTemplate(screen: Screen, name: string) {
+  await screen.getByRole('button', { name: 'Start from template' }).click()
+  await screen.getByRole('menuitem', { name }).click()
 }
 
 function serve(
@@ -83,6 +119,7 @@ function serve(
   bodies: unknown[] = [],
   sendCap: SendCap | null = null,
 ) {
+  saved = bodies
   worker.use(
     handleSiteWorkspacesList({ body: [{ ...workspace, sendCap }] }),
     handleSiteSegmentsList(() =>
@@ -91,75 +128,66 @@ function serve(
     handleSiteTemplatesList(() => HttpResponse.json(page(templates))),
     handleSiteSendingDomainsList(() => HttpResponse.json(page([]))),
     handleSiteIntegrationsList({ body: [EMAIL_INTEGRATION] }),
-    handleSiteBroadcastsCreate(recording(bodies, { id: testId(42), name: 'x' }, 201)),
   )
 }
 
 test('picking a template copies its subject and document, and saves the document only', async () => {
   const bodies: unknown[] = []
   serve([template(1, 'Welcome aboard', DOC)], bodies)
-  const screen = await openEmailEditor()
+  const screen = await openEditor()
 
-  await screen.getByLabelText(/^Name/).fill('Launch')
-  await screen.getByRole('combobox', { name: 'Start from template' }).click()
-  await screen.getByRole('option', { name: 'Template 1' }).click()
-  await expect.element(screen.getByLabelText(/^Subject/)).toHaveValue('Welcome aboard')
+  await pickTemplate(screen, 'Template 1')
+  await openRow(screen, 'Subject')
+  await expect
+    .element(screen.getByRole('textbox', { name: 'Subject', exact: true }))
+    .toHaveValue('Welcome aboard')
   await expectAccessible()
   await expect.element(screen.getByRole('button', { name: 'Insert a merge tag' })).toBeEnabled()
-  await chooseAudience(screen)
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect
     .poll(() => bodies)
-    .toEqual([
-      {
-        name: 'Launch',
-        segmentId: null,
-        content: { channel: 'email', subject: 'Welcome aboard', doc: DOC },
-      },
-    ])
+    .toMatchObject([{ content: { channel: 'email', subject: 'Welcome aboard', doc: DOC } }])
+  expect(bodies[0]).not.toHaveProperty('content.body')
 })
 
 test('a template written as HTML is copied as source and saves its body only', async () => {
   const bodies: unknown[] = []
   serve([template(2, 'Plain')], bodies)
-  const screen = await openEmailEditor()
+  const screen = await openEditor()
 
-  await screen.getByLabelText(/^Name/).fill('Launch')
-  await screen.getByRole('combobox', { name: 'Start from template' }).click()
-  await screen.getByRole('option', { name: 'Template 2' }).click()
+  await pickTemplate(screen, 'Template 2')
   await expect.element(screen.getByLabelText('Body')).toHaveValue('<p>2</p>')
-  await chooseAudience(screen)
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect
     .poll(() => bodies)
-    .toEqual([
-      {
-        name: 'Launch',
-        segmentId: null,
-        content: { channel: 'email', subject: 'Plain', body: '<p>2</p>' },
-      },
-    ])
+    .toMatchObject([{ content: { channel: 'email', subject: 'Plain', body: '<p>2</p>' } }])
+  expect(bodies[0]).not.toHaveProperty('content.doc')
 })
 
 test('a template without a subject keeps the subject already typed', async () => {
   serve([template(3, '')])
-  const screen = await openEmailEditor()
+  const screen = await openEditor()
 
-  await screen.getByLabelText(/^Subject/).fill('My subject')
-  await screen.getByRole('combobox', { name: 'Start from template' }).click()
-  await screen.getByRole('option', { name: 'Template 3' }).click()
+  await openRow(screen, 'Subject')
+  await screen.getByRole('textbox', { name: 'Subject', exact: true }).fill('My subject')
+  await pickTemplate(screen, 'Template 3')
 
   await expect.element(screen.getByLabelText('Body')).toHaveValue('<p>3</p>')
-  await expect.element(screen.getByLabelText(/^Subject/)).toHaveValue('My subject')
+  await expect
+    .element(screen.getByRole('textbox', { name: 'Subject', exact: true }))
+    .toHaveValue('My subject')
 })
 
 test('the template picker is hidden when the workspace has no templates', async () => {
   serve([])
-  const screen = await openEmailEditor()
+  const screen = await openEditor()
 
-  await expect.element(screen.getByLabelText(/^Subject/)).toBeInTheDocument()
+  await openRow(screen, 'Subject')
+  await expect
+    .element(screen.getByRole('textbox', { name: 'Subject', exact: true }))
+    .toBeInTheDocument()
   const startFromTemplateMessage = screen.getByText('Start from template').elements()
   expect(startFromTemplateMessage).toEqual([])
 })
@@ -168,9 +196,9 @@ test('the template picker is hidden when the workspace has no templates', async 
 // request once it settles.
 test('without a Send cap nothing is warned about and the audience is not counted', async () => {
   serve([])
-  const screen = await openEmailEditor()
+  const screen = await openEditor()
 
-  await chooseAudience(screen)
+  await openRow(screen, 'To')
   await expect
     .element(screen.getByRole('combobox', { name: /^Audience/ }))
     .toHaveValue('All contacts')
@@ -178,8 +206,7 @@ test('without a Send cap nothing is warned about and the audience is not counted
   expect(sendCapMessage).toEqual([])
 })
 
-// Nothing is counted before an audience is chosen; all contacts are counted with no condition, and
-// a Segment by its condition.
+// All contacts are counted with no condition, and a Segment by its condition.
 test('the chosen Segment is counted by its condition', async () => {
   const previews: unknown[] = []
   serve([], [], { perDay: 5000, sentLast24h: 0 })
@@ -190,11 +217,9 @@ test('the chosen Segment is counted by its condition', async () => {
       return HttpResponse.json({ count: body.condition ? 20_000 : 3000 })
     }),
   )
-  const screen = await openEmailEditor()
+  const screen = await openEditor()
 
-  await expect.element(screen.getByRole('combobox', { name: /^Audience/ })).toBeInTheDocument()
-  expect(previews).toEqual([])
-  await chooseAudience(screen)
+  await openRow(screen, 'To')
   await expect.poll(() => previews).toEqual([{}])
   await chooseAudience(screen, 'VIPs')
 
@@ -206,18 +231,15 @@ test('the Send cap warning does not stop the Broadcast from being saved', async 
   const bodies: unknown[] = []
   serve([], bodies, { perDay: 5000, sentLast24h: 0 })
   worker.use(handleSiteSegmentsPreview({ body: { count: 12_000, unknownEngagement: 0 } }))
-  const screen = await openEmailEditor()
-  await chooseAudience(screen)
+  const screen = await openEditor()
 
+  await openRow(screen, 'To')
   await expect.element(screen.getByText(/about 2 days/)).toBeInTheDocument()
-  await screen.getByLabelText(/^Name/).fill('Launch')
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect
     .poll(() => bodies)
-    .toEqual([
-      { name: 'Launch', segmentId: null, content: expect.objectContaining({ channel: 'email' }) },
-    ])
+    .toMatchObject([{ name: 'Launch', segmentId: null, content: { channel: 'email' } }])
 })
 
 const TELEGRAM_INTEGRATION = {
@@ -230,27 +252,25 @@ const TELEGRAM_INTEGRATION = {
   config: { kind: 'telegram' as const, botId: 7, username: 'news_bot' },
 }
 
-// The Telegram create page shows the text editor with its counter, and the Broadcast is saved with
-// a Telegram content.
+// The Telegram editor shows the text editor with its counter, and the Broadcast is saved with a
+// Telegram content.
 test('a Telegram broadcast is written as a text and saved under its Channel', async () => {
   const bodies: unknown[] = []
   serve([], bodies)
   worker.use(handleSiteIntegrationsList({ body: [EMAIL_INTEGRATION, TELEGRAM_INTEGRATION] }))
-  const { screen } = await renderWithRouter(<BroadcastCreatePage />, mountFor('telegram'))
+  const screen = await openEditor('telegram')
 
-  await screen.getByLabelText(/^Name/).fill('News')
+  await openRow(screen, 'From')
   await screen.getByRole('combobox', { name: 'Send through' }).click()
   await screen.getByRole('option', { name: 'News bot' }).click()
   await screen.getByLabelText('Message').fill('Hello <b>{{ first_name }}</b>')
   await expect.element(screen.getByText('29 / 4,096')).toBeInTheDocument()
-  await chooseAudience(screen)
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect
     .poll(() => bodies)
-    .toEqual([
+    .toMatchObject([
       {
-        name: 'News',
         segmentId: null,
         integrationId: testId(2),
         content: {
@@ -266,7 +286,7 @@ test('a Telegram broadcast is written as a text and saved under its Channel', as
 test('a text past the Telegram limit is flagged while it is written', async () => {
   serve([])
   worker.use(handleSiteIntegrationsList({ body: [TELEGRAM_INTEGRATION] }))
-  const { screen } = await renderWithRouter(<BroadcastCreatePage />, mountFor('telegram'))
+  const screen = await openEditor('telegram')
 
   await screen.getByLabelText('Message').fill('a'.repeat(4097))
 
@@ -280,9 +300,8 @@ test('a Telegram broadcast carries an image, buttons, no preview and an unsubscr
   const bodies: unknown[] = []
   serve([], bodies)
   worker.use(handleSiteIntegrationsList({ body: [TELEGRAM_INTEGRATION] }))
-  const { screen } = await renderWithRouter(<BroadcastCreatePage />, mountFor('telegram'))
+  const screen = await openEditor('telegram')
 
-  await screen.getByLabelText(/^Name/).fill('News')
   await screen.getByLabelText('Message').fill('Hello')
   await screen.getByLabelText('Image URL').fill('https://example.com/a.png')
   await expect.element(screen.getByText('5 / 1,024')).toBeInTheDocument()
@@ -291,14 +310,12 @@ test('a Telegram broadcast carries an image, buttons, no preview and an unsubscr
   await screen.getByRole('textbox', { name: 'Button 1 URL' }).fill('https://example.com/b')
   await screen.getByRole('switch', { name: 'Show a preview of links in the text' }).click()
   await screen.getByRole('switch', { name: /^Unsubscribe button/ }).click()
-  await chooseAudience(screen)
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect
     .poll(() => bodies)
-    .toEqual([
+    .toMatchObject([
       {
-        name: 'News',
         segmentId: null,
         content: {
           channel: 'telegram',
@@ -325,13 +342,15 @@ test('a Telegram broadcast is warned about by its recipients, not by every conta
       return HttpResponse.json({ count: 50_000, recipients: body.integrationId ? 12_000 : 100 })
     }),
   )
-  const { screen } = await renderWithRouter(<BroadcastCreatePage />, mountFor('telegram'))
+  const screen = await openEditor('telegram')
 
-  await chooseAudience(screen)
+  await openRow(screen, 'To')
   await expect.poll(() => previews).toEqual([{ channel: 'telegram' }])
   await expect.element(screen.getByText(/Send cap/)).not.toBeInTheDocument()
+  await openRow(screen, 'From')
   await screen.getByRole('combobox', { name: 'Send through' }).click()
   await screen.getByRole('option', { name: 'News bot' }).click()
+  await openRow(screen, 'To')
 
   await expect
     .element(screen.getByText(/12,000 contacts.*Send cap.*about 2 days/))
@@ -363,22 +382,20 @@ test('an SMS broadcast is written as a plain text and saved under its Channel', 
   const bodies: unknown[] = []
   serve([], bodies)
   worker.use(handleSiteIntegrationsList({ body: [EMAIL_INTEGRATION, SMS_INTEGRATION] }))
-  const { screen } = await renderWithRouter(<BroadcastCreatePage />, mountFor('sms'))
+  const screen = await openEditor('sms')
 
-  await screen.getByLabelText(/^Name/).fill('Flash sale')
+  await openRow(screen, 'From')
   await screen.getByRole('combobox', { name: 'Send through' }).click()
   await screen.getByRole('option', { name: 'Acme Twilio' }).click()
   await screen.getByRole('textbox', { name: /^Message/ }).fill('Hi {{ first_name }}, 20% off')
   // A brace is a GSM-7 extension character, counted twice.
   await expect.element(screen.getByText('32 characters · GSM-7 · 1 segment')).toBeVisible()
-  await chooseAudience(screen)
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect
     .poll(() => bodies)
-    .toEqual([
+    .toMatchObject([
       {
-        name: 'Flash sale',
         segmentId: null,
         integrationId: testId(3),
         content: { channel: 'sms', text: 'Hi {{ first_name }}, 20% off', linkTracking: true },
@@ -390,10 +407,10 @@ test('an SMS broadcast counts its links as short links and may keep them as writ
   const bodies: unknown[] = []
   serve([], bodies)
   worker.use(handleSiteIntegrationsList({ body: [EMAIL_INTEGRATION, SMS_INTEGRATION] }))
-  const { screen } = await renderWithRouter(<BroadcastCreatePage />, mountFor('sms'))
+  const screen = await openEditor('sms')
   const text = `Sale https://shop.example/${'p'.repeat(100)}`
 
-  await screen.getByLabelText(/^Name/).fill('Flash sale')
+  await openRow(screen, 'From')
   await screen.getByRole('combobox', { name: 'Send through' }).click()
   await screen.getByRole('option', { name: 'Acme Twilio' }).click()
   await screen.getByRole('textbox', { name: /^Message/ }).fill(text)
@@ -402,14 +419,12 @@ test('an SMS broadcast counts its links as short links and may keep them as writ
     .toBeVisible()
   await screen.getByRole('switch', { name: /^Track links/ }).click()
   await expect.element(screen.getByText('126 characters · GSM-7 · 1 segment')).toBeVisible()
-  await chooseAudience(screen)
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect
     .poll(() => bodies)
-    .toEqual([
+    .toMatchObject([
       {
-        name: 'Flash sale',
         segmentId: null,
         integrationId: testId(3),
         content: { channel: 'sms', text, linkTracking: false },
