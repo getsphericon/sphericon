@@ -22,7 +22,7 @@
     version_id: 901,
     step_id: 'e79a8d05-4974-56ef-ab76-3d777a91a4bd',
     sent: 1,
-    skipped: 0,
+    skipped: 1,
     delivered: 0,
     bounced: 0,
     complained: 0,
