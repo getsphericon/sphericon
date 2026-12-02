@@ -1199,8 +1199,9 @@
   subject_id: 'user:henrik.larsen@wingtip.example'
   email: 'henrik.larsen@wingtip.example'
   action: 'email.clicked'
-  properties: '{"broadcastId":20001}'
+  properties: '{"broadcastId":20001,"url":"https://brightpath.localhost/"}'
   broadcast_id: 20001
+  url: 'https://brightpath.localhost/'
   workspace_id: 20
   occurred_at: '{{hoursAgo 1868}}'
   created_at: '{{hoursAgo 1868}}'
@@ -1229,11 +1230,45 @@
   subject_id: 'user:zara.khan@northwind.example'
   email: 'zara.khan@northwind.example'
   action: 'email.clicked'
-  properties: '{"broadcastId":20001}'
+  properties: '{"broadcastId":20001,"url":"https://brightpath.localhost/signup"}'
   broadcast_id: 20001
+  url: 'https://brightpath.localhost/signup'
   workspace_id: 20
   occurred_at: '{{hoursAgo 1867}}'
   created_at: '{{hoursAgo 1867}}'
+- id: 20500
+  contact_id: 20024
+  subject_id: 'user:henrik.larsen@wingtip.example'
+  email: 'henrik.larsen@wingtip.example'
+  action: 'email.clicked'
+  properties: '{"broadcastId":20001,"url":"https://brightpath.localhost/pricing"}'
+  broadcast_id: 20001
+  url: 'https://brightpath.localhost/pricing'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 1864}}'
+  created_at: '{{hoursAgo 1864}}'
+- id: 20501
+  contact_id: 20025
+  subject_id: 'user:zara.khan@northwind.example'
+  email: 'zara.khan@northwind.example'
+  action: 'email.clicked'
+  properties: '{"broadcastId":20001,"url":"https://brightpath.localhost/?utm_content=git-in-a-day"}'
+  broadcast_id: 20001
+  url: 'https://brightpath.localhost/?utm_content=git-in-a-day'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 1863}}'
+  created_at: '{{hoursAgo 1863}}'
+- id: 20502
+  contact_id: 20024
+  subject_id: 'user:henrik.larsen@wingtip.example'
+  email: 'henrik.larsen@wingtip.example'
+  action: 'email.clicked'
+  properties: '{"broadcastId":20001,"url":"https://brightpath.localhost/"}'
+  broadcast_id: 20001
+  url: 'https://brightpath.localhost/'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 1861}}'
+  created_at: '{{hoursAgo 1861}}'
 - id: 20056
   contact_id: 20018
   subject_id: 'user:yusuf.demir@fabrikam.example'
@@ -1832,8 +1867,9 @@
   subject_id: 'user:felix.weber@adatum.example'
   email: 'felix.weber@adatum.example'
   action: 'email.clicked'
-  properties: '{"broadcastId":20002}'
+  properties: '{"broadcastId":20002,"url":"https://brightpath.localhost/"}'
   broadcast_id: 20002
+  url: 'https://brightpath.localhost/'
   workspace_id: 20
   occurred_at: '{{hoursAgo 1250}}'
   created_at: '{{hoursAgo 1250}}'
@@ -1942,11 +1978,45 @@
   subject_id: 'user:arjun.mehta@fabrikam.example'
   email: 'arjun.mehta@fabrikam.example'
   action: 'email.clicked'
-  properties: '{"broadcastId":20002}'
+  properties: '{"broadcastId":20002,"url":"https://brightpath.localhost/?utm_content=weekly-pick"}'
   broadcast_id: 20002
+  url: 'https://brightpath.localhost/?utm_content=weekly-pick'
   workspace_id: 20
   occurred_at: '{{hoursAgo 1241}}'
   created_at: '{{hoursAgo 1241}}'
+- id: 20503
+  contact_id: 20030
+  subject_id: 'user:felix.weber@adatum.example'
+  email: 'felix.weber@adatum.example'
+  action: 'email.clicked'
+  properties: '{"broadcastId":20002,"url":"https://brightpath.localhost/pricing"}'
+  broadcast_id: 20002
+  url: 'https://brightpath.localhost/pricing'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 1246}}'
+  created_at: '{{hoursAgo 1246}}'
+- id: 20504
+  contact_id: 20034
+  subject_id: 'user:arjun.mehta@fabrikam.example'
+  email: 'arjun.mehta@fabrikam.example'
+  action: 'email.clicked'
+  properties: '{"broadcastId":20002,"url":"https://brightpath.localhost/signup"}'
+  broadcast_id: 20002
+  url: 'https://brightpath.localhost/signup'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 1237}}'
+  created_at: '{{hoursAgo 1237}}'
+- id: 20505
+  contact_id: 20030
+  subject_id: 'user:felix.weber@adatum.example'
+  email: 'felix.weber@adatum.example'
+  action: 'email.clicked'
+  properties: '{"broadcastId":20002,"url":"https://brightpath.localhost/"}'
+  broadcast_id: 20002
+  url: 'https://brightpath.localhost/'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 1243}}'
+  created_at: '{{hoursAgo 1243}}'
 - id: 20135
   contact_id: 20031
   subject_id: 'user:aiko.sato@proseware.example'
@@ -2640,8 +2710,9 @@
   subject_id: 'user:jack.murphy@tailspin.example'
   email: 'jack.murphy@tailspin.example'
   action: 'email.clicked'
-  properties: '{"broadcastId":20003}'
+  properties: '{"broadcastId":20003,"url":"https://brightpath.localhost/?utm_content=sql-for-analysts"}'
   broadcast_id: 20003
+  url: 'https://brightpath.localhost/?utm_content=sql-for-analysts'
   workspace_id: 20
   occurred_at: '{{hoursAgo 793}}'
   created_at: '{{hoursAgo 793}}'
@@ -2650,8 +2721,9 @@
   subject_id: 'user:freya.johansson@contoso.example'
   email: 'freya.johansson@contoso.example'
   action: 'email.clicked'
-  properties: '{"broadcastId":20003}'
+  properties: '{"broadcastId":20003,"url":"https://brightpath.localhost/pricing"}'
   broadcast_id: 20003
+  url: 'https://brightpath.localhost/pricing'
   workspace_id: 20
   occurred_at: '{{hoursAgo 793}}'
   created_at: '{{hoursAgo 793}}'
@@ -2740,8 +2812,9 @@
   subject_id: 'user:kofi.mensah@adatum.example'
   email: 'kofi.mensah@adatum.example'
   action: 'email.clicked'
-  properties: '{"broadcastId":20003}'
+  properties: '{"broadcastId":20003,"url":"https://brightpath.localhost/cart"}'
   broadcast_id: 20003
+  url: 'https://brightpath.localhost/cart'
   workspace_id: 20
   occurred_at: '{{hoursAgo 788}}'
   created_at: '{{hoursAgo 788}}'
@@ -2760,8 +2833,9 @@
   subject_id: 'user:yusuf.demir@fabrikam.example'
   email: 'yusuf.demir@fabrikam.example'
   action: 'email.clicked'
-  properties: '{"broadcastId":20003}'
+  properties: '{"broadcastId":20003,"url":"https://brightpath.localhost/"}'
   broadcast_id: 20003
+  url: 'https://brightpath.localhost/'
   workspace_id: 20
   occurred_at: '{{hoursAgo 787}}'
   created_at: '{{hoursAgo 787}}'
@@ -2770,8 +2844,9 @@
   subject_id: 'user:anya.petrova@contoso.example'
   email: 'anya.petrova@contoso.example'
   action: 'email.clicked'
-  properties: '{"broadcastId":20003}'
+  properties: '{"broadcastId":20003,"url":"https://brightpath.localhost/?utm_content=sql-for-analysts"}'
   broadcast_id: 20003
+  url: 'https://brightpath.localhost/?utm_content=sql-for-analysts'
   workspace_id: 20
   occurred_at: '{{hoursAgo 787}}'
   created_at: '{{hoursAgo 787}}'
@@ -2780,11 +2855,111 @@
   subject_id: 'user:zara.khan@northwind.example'
   email: 'zara.khan@northwind.example'
   action: 'email.clicked'
-  properties: '{"broadcastId":20003}'
+  properties: '{"broadcastId":20003,"url":"https://brightpath.localhost/pricing"}'
   broadcast_id: 20003
+  url: 'https://brightpath.localhost/pricing'
   workspace_id: 20
   occurred_at: '{{hoursAgo 787}}'
   created_at: '{{hoursAgo 787}}'
+- id: 20506
+  contact_id: 20020
+  subject_id: 'user:jack.murphy@tailspin.example'
+  email: 'jack.murphy@tailspin.example'
+  action: 'email.clicked'
+  properties: '{"broadcastId":20003,"url":"https://brightpath.localhost/cart"}'
+  broadcast_id: 20003
+  url: 'https://brightpath.localhost/cart'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 789}}'
+  created_at: '{{hoursAgo 789}}'
+- id: 20507
+  contact_id: 20035
+  subject_id: 'user:freya.johansson@contoso.example'
+  email: 'freya.johansson@contoso.example'
+  action: 'email.clicked'
+  properties: '{"broadcastId":20003,"url":"https://brightpath.localhost/?utm_content=sql-for-analysts"}'
+  broadcast_id: 20003
+  url: 'https://brightpath.localhost/?utm_content=sql-for-analysts'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 789}}'
+  created_at: '{{hoursAgo 789}}'
+- id: 20508
+  contact_id: 20022
+  subject_id: 'user:kofi.mensah@adatum.example'
+  email: 'kofi.mensah@adatum.example'
+  action: 'email.clicked'
+  properties: '{"broadcastId":20003,"url":"https://brightpath.localhost/pricing"}'
+  broadcast_id: 20003
+  url: 'https://brightpath.localhost/pricing'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 784}}'
+  created_at: '{{hoursAgo 784}}'
+- id: 20509
+  contact_id: 20018
+  subject_id: 'user:yusuf.demir@fabrikam.example'
+  email: 'yusuf.demir@fabrikam.example'
+  action: 'email.clicked'
+  properties: '{"broadcastId":20003,"url":"https://brightpath.localhost/cart"}'
+  broadcast_id: 20003
+  url: 'https://brightpath.localhost/cart'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 783}}'
+  created_at: '{{hoursAgo 783}}'
+- id: 20510
+  contact_id: 20019
+  subject_id: 'user:anya.petrova@contoso.example'
+  email: 'anya.petrova@contoso.example'
+  action: 'email.clicked'
+  properties: '{"broadcastId":20003,"url":"https://brightpath.localhost/?utm_content=sql-for-analysts"}'
+  broadcast_id: 20003
+  url: 'https://brightpath.localhost/?utm_content=sql-for-analysts'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 783}}'
+  created_at: '{{hoursAgo 783}}'
+- id: 20511
+  contact_id: 20025
+  subject_id: 'user:zara.khan@northwind.example'
+  email: 'zara.khan@northwind.example'
+  action: 'email.clicked'
+  properties: '{"broadcastId":20003,"url":"https://brightpath.localhost/pricing"}'
+  broadcast_id: 20003
+  url: 'https://brightpath.localhost/pricing'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 783}}'
+  created_at: '{{hoursAgo 783}}'
+- id: 20512
+  contact_id: 20020
+  subject_id: 'user:jack.murphy@tailspin.example'
+  email: 'jack.murphy@tailspin.example'
+  action: 'email.clicked'
+  properties: '{"broadcastId":20003,"url":"https://brightpath.localhost/?utm_content=sql-for-analysts"}'
+  broadcast_id: 20003
+  url: 'https://brightpath.localhost/?utm_content=sql-for-analysts'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 786}}'
+  created_at: '{{hoursAgo 786}}'
+- id: 20513
+  contact_id: 20035
+  subject_id: 'user:freya.johansson@contoso.example'
+  email: 'freya.johansson@contoso.example'
+  action: 'email.clicked'
+  properties: '{"broadcastId":20003,"url":"https://brightpath.localhost/?utm_content=sql-for-analysts"}'
+  broadcast_id: 20003
+  url: 'https://brightpath.localhost/?utm_content=sql-for-analysts'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 786}}'
+  created_at: '{{hoursAgo 786}}'
+- id: 20514
+  contact_id: 20022
+  subject_id: 'user:kofi.mensah@adatum.example'
+  email: 'kofi.mensah@adatum.example'
+  action: 'email.clicked'
+  properties: '{"broadcastId":20003,"url":"https://brightpath.localhost/?utm_content=sql-for-analysts"}'
+  broadcast_id: 20003
+  url: 'https://brightpath.localhost/?utm_content=sql-for-analysts'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 781}}'
+  created_at: '{{hoursAgo 781}}'
 - id: 20226
   contact_id: 20031
   subject_id: 'user:aiko.sato@proseware.example'
@@ -3087,8 +3262,9 @@
   subject_id: 'user:yusuf.demir@fabrikam.example'
   email: 'yusuf.demir@fabrikam.example'
   action: 'email.clicked'
-  properties: '{"broadcastId":20004}'
+  properties: '{"broadcastId":20004,"url":"https://brightpath.localhost/"}'
   broadcast_id: 20004
+  url: 'https://brightpath.localhost/'
   workspace_id: 20
   occurred_at: '{{hoursAgo 454}}'
   created_at: '{{hoursAgo 454}}'
@@ -3127,8 +3303,9 @@
   subject_id: 'user:nina.kowalski@contoso.example'
   email: 'nina.kowalski@contoso.example'
   action: 'email.clicked'
-  properties: '{"broadcastId":20004}'
+  properties: '{"broadcastId":20004,"url":"https://brightpath.localhost/?utm_content=design-systems-101"}'
   broadcast_id: 20004
+  url: 'https://brightpath.localhost/?utm_content=design-systems-101'
   workspace_id: 20
   occurred_at: '{{hoursAgo 452}}'
   created_at: '{{hoursAgo 452}}'
@@ -3177,8 +3354,9 @@
   subject_id: 'user:mei.lin@proseware.example'
   email: 'mei.lin@proseware.example'
   action: 'email.clicked'
-  properties: '{"broadcastId":20004}'
+  properties: '{"broadcastId":20004,"url":"https://brightpath.localhost/pricing"}'
   broadcast_id: 20004
+  url: 'https://brightpath.localhost/pricing'
   workspace_id: 20
   occurred_at: '{{hoursAgo 450}}'
   created_at: '{{hoursAgo 450}}'
@@ -3207,8 +3385,9 @@
   subject_id: 'user:santiago.ibarra@wingtip.example'
   email: 'santiago.ibarra@wingtip.example'
   action: 'email.clicked'
-  properties: '{"broadcastId":20004}'
+  properties: '{"broadcastId":20004,"url":"https://brightpath.localhost/signup?utm_content=invite"}'
   broadcast_id: 20004
+  url: 'https://brightpath.localhost/signup?utm_content=invite'
   workspace_id: 20
   occurred_at: '{{hoursAgo 449}}'
   created_at: '{{hoursAgo 449}}'
@@ -3237,8 +3416,9 @@
   subject_id: 'user:grace.taylor@litware.example'
   email: 'grace.taylor@litware.example'
   action: 'email.clicked'
-  properties: '{"broadcastId":20004}'
+  properties: '{"broadcastId":20004,"url":"https://brightpath.localhost/"}'
   broadcast_id: 20004
+  url: 'https://brightpath.localhost/'
   workspace_id: 20
   occurred_at: '{{hoursAgo 448}}'
   created_at: '{{hoursAgo 448}}'
@@ -3257,11 +3437,111 @@
   subject_id: 'user:camila.torres@proseware.example'
   email: 'camila.torres@proseware.example'
   action: 'email.clicked'
-  properties: '{"broadcastId":20004}'
+  properties: '{"broadcastId":20004,"url":"https://brightpath.localhost/?utm_content=design-systems-101"}'
   broadcast_id: 20004
+  url: 'https://brightpath.localhost/?utm_content=design-systems-101'
   workspace_id: 20
   occurred_at: '{{hoursAgo 447}}'
   created_at: '{{hoursAgo 447}}'
+- id: 20515
+  contact_id: 20018
+  subject_id: 'user:yusuf.demir@fabrikam.example'
+  email: 'yusuf.demir@fabrikam.example'
+  action: 'email.clicked'
+  properties: '{"broadcastId":20004,"url":"https://brightpath.localhost/pricing"}'
+  broadcast_id: 20004
+  url: 'https://brightpath.localhost/pricing'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 450}}'
+  created_at: '{{hoursAgo 450}}'
+- id: 20516
+  contact_id: 20027
+  subject_id: 'user:nina.kowalski@contoso.example'
+  email: 'nina.kowalski@contoso.example'
+  action: 'email.clicked'
+  properties: '{"broadcastId":20004,"url":"https://brightpath.localhost/"}'
+  broadcast_id: 20004
+  url: 'https://brightpath.localhost/'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 448}}'
+  created_at: '{{hoursAgo 448}}'
+- id: 20517
+  contact_id: 20015
+  subject_id: 'user:mei.lin@proseware.example'
+  email: 'mei.lin@proseware.example'
+  action: 'email.clicked'
+  properties: '{"broadcastId":20004,"url":"https://brightpath.localhost/?utm_content=design-systems-101"}'
+  broadcast_id: 20004
+  url: 'https://brightpath.localhost/?utm_content=design-systems-101'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 446}}'
+  created_at: '{{hoursAgo 446}}'
+- id: 20518
+  contact_id: 20016
+  subject_id: 'user:santiago.ibarra@wingtip.example'
+  email: 'santiago.ibarra@wingtip.example'
+  action: 'email.clicked'
+  properties: '{"broadcastId":20004,"url":"https://brightpath.localhost/pricing"}'
+  broadcast_id: 20004
+  url: 'https://brightpath.localhost/pricing'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 445}}'
+  created_at: '{{hoursAgo 445}}'
+- id: 20519
+  contact_id: 20029
+  subject_id: 'user:grace.taylor@litware.example'
+  email: 'grace.taylor@litware.example'
+  action: 'email.clicked'
+  properties: '{"broadcastId":20004,"url":"https://brightpath.localhost/"}'
+  broadcast_id: 20004
+  url: 'https://brightpath.localhost/'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 444}}'
+  created_at: '{{hoursAgo 444}}'
+- id: 20520
+  contact_id: 20039
+  subject_id: 'user:camila.torres@proseware.example'
+  email: 'camila.torres@proseware.example'
+  action: 'email.clicked'
+  properties: '{"broadcastId":20004,"url":"https://brightpath.localhost/?utm_content=design-systems-101"}'
+  broadcast_id: 20004
+  url: 'https://brightpath.localhost/?utm_content=design-systems-101'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 443}}'
+  created_at: '{{hoursAgo 443}}'
+- id: 20521
+  contact_id: 20018
+  subject_id: 'user:yusuf.demir@fabrikam.example'
+  email: 'yusuf.demir@fabrikam.example'
+  action: 'email.clicked'
+  properties: '{"broadcastId":20004,"url":"https://brightpath.localhost/"}'
+  broadcast_id: 20004
+  url: 'https://brightpath.localhost/'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 447}}'
+  created_at: '{{hoursAgo 447}}'
+- id: 20522
+  contact_id: 20027
+  subject_id: 'user:nina.kowalski@contoso.example'
+  email: 'nina.kowalski@contoso.example'
+  action: 'email.clicked'
+  properties: '{"broadcastId":20004,"url":"https://brightpath.localhost/"}'
+  broadcast_id: 20004
+  url: 'https://brightpath.localhost/'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 445}}'
+  created_at: '{{hoursAgo 445}}'
+- id: 20523
+  contact_id: 20015
+  subject_id: 'user:mei.lin@proseware.example'
+  email: 'mei.lin@proseware.example'
+  action: 'email.clicked'
+  properties: '{"broadcastId":20004,"url":"https://brightpath.localhost/"}'
+  broadcast_id: 20004
+  url: 'https://brightpath.localhost/'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 443}}'
+  created_at: '{{hoursAgo 443}}'
 - id: 20276
   contact_id: 20016
   subject_id: 'user:santiago.ibarra@wingtip.example'
@@ -3532,8 +3812,9 @@
   subject_id: 'user:jack.murphy@tailspin.example'
   email: 'jack.murphy@tailspin.example'
   action: 'email.clicked'
-  properties: '{"broadcastId":20005}'
+  properties: '{"broadcastId":20005,"url":"https://brightpath.localhost/cart"}'
   broadcast_id: 20005
+  url: 'https://brightpath.localhost/cart'
   workspace_id: 20
   occurred_at: '{{hoursAgo 217}}'
   created_at: '{{hoursAgo 217}}'
@@ -3660,8 +3941,9 @@
   subject_id: 'user:diego.vargas@wingtip.example'
   email: 'diego.vargas@wingtip.example'
   action: 'email.clicked'
-  properties: '{"broadcastId":20005}'
+  properties: '{"broadcastId":20005,"url":"https://brightpath.localhost/"}'
   broadcast_id: 20005
+  url: 'https://brightpath.localhost/'
   workspace_id: 20
   occurred_at: '{{hoursAgo 213}}'
   created_at: '{{hoursAgo 213}}'
@@ -3670,8 +3952,9 @@
   subject_id: 'user:samuel.adeyemi@tailspin.example'
   email: 'samuel.adeyemi@tailspin.example'
   action: 'email.clicked'
-  properties: '{"broadcastId":20005}'
+  properties: '{"broadcastId":20005,"url":"https://brightpath.localhost/pricing"}'
   broadcast_id: 20005
+  url: 'https://brightpath.localhost/pricing'
   workspace_id: 20
   occurred_at: '{{hoursAgo 213}}'
   created_at: '{{hoursAgo 213}}'
@@ -3690,8 +3973,9 @@
   subject_id: 'user:yusuf.demir@fabrikam.example'
   email: 'yusuf.demir@fabrikam.example'
   action: 'email.clicked'
-  properties: '{"broadcastId":20005}'
+  properties: '{"broadcastId":20005,"url":"https://brightpath.localhost/?utm_content=python-for-everyone"}'
   broadcast_id: 20005
+  url: 'https://brightpath.localhost/?utm_content=python-for-everyone'
   workspace_id: 20
   occurred_at: '{{hoursAgo 211}}'
   created_at: '{{hoursAgo 211}}'
@@ -3720,8 +4004,9 @@
   subject_id: 'user:ravi.patel@adatum.example'
   email: 'ravi.patel@adatum.example'
   action: 'email.clicked'
-  properties: '{"broadcastId":20005}'
+  properties: '{"broadcastId":20005,"url":"https://brightpath.localhost/cart"}'
   broadcast_id: 20005
+  url: 'https://brightpath.localhost/cart'
   workspace_id: 20
   occurred_at: '{{hoursAgo 209}}'
   created_at: '{{hoursAgo 209}}'
@@ -3760,8 +4045,9 @@
   subject_id: 'user:leo.martin@fabrikam.example'
   email: 'leo.martin@fabrikam.example'
   action: 'email.clicked'
-  properties: '{"broadcastId":20005}'
+  properties: '{"broadcastId":20005,"url":"https://brightpath.localhost/"}'
   broadcast_id: 20005
+  url: 'https://brightpath.localhost/'
   workspace_id: 20
   occurred_at: '{{hoursAgo 206}}'
   created_at: '{{hoursAgo 206}}'
@@ -3770,8 +4056,130 @@
   subject_id: 'user:valentina.rossi@litware.example'
   email: 'valentina.rossi@litware.example'
   action: 'email.clicked'
-  properties: '{"broadcastId":20005}'
+  properties: '{"broadcastId":20005,"url":"https://brightpath.localhost/pricing"}'
   broadcast_id: 20005
+  url: 'https://brightpath.localhost/pricing'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 204}}'
+  created_at: '{{hoursAgo 204}}'
+- id: 20524
+  contact_id: 20020
+  subject_id: 'user:jack.murphy@tailspin.example'
+  email: 'jack.murphy@tailspin.example'
+  action: 'email.clicked'
+  properties: '{"broadcastId":20005,"url":"https://brightpath.localhost/?utm_content=python-for-everyone"}'
+  broadcast_id: 20005
+  url: 'https://brightpath.localhost/?utm_content=python-for-everyone'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 213}}'
+  created_at: '{{hoursAgo 213}}'
+- id: 20525
+  contact_id: 20032
+  subject_id: 'user:diego.vargas@wingtip.example'
+  email: 'diego.vargas@wingtip.example'
+  action: 'email.clicked'
+  properties: '{"broadcastId":20005,"url":"https://brightpath.localhost/cart"}'
+  broadcast_id: 20005
+  url: 'https://brightpath.localhost/cart'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 209}}'
+  created_at: '{{hoursAgo 209}}'
+- id: 20526
+  contact_id: 20036
+  subject_id: 'user:samuel.adeyemi@tailspin.example'
+  email: 'samuel.adeyemi@tailspin.example'
+  action: 'email.clicked'
+  properties: '{"broadcastId":20005,"url":"https://brightpath.localhost/"}'
+  broadcast_id: 20005
+  url: 'https://brightpath.localhost/'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 209}}'
+  created_at: '{{hoursAgo 209}}'
+- id: 20527
+  contact_id: 20018
+  subject_id: 'user:yusuf.demir@fabrikam.example'
+  email: 'yusuf.demir@fabrikam.example'
+  action: 'email.clicked'
+  properties: '{"broadcastId":20005,"url":"https://brightpath.localhost/pricing"}'
+  broadcast_id: 20005
+  url: 'https://brightpath.localhost/pricing'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 207}}'
+  created_at: '{{hoursAgo 207}}'
+- id: 20528
+  contact_id: 20038
+  subject_id: 'user:ravi.patel@adatum.example'
+  email: 'ravi.patel@adatum.example'
+  action: 'email.clicked'
+  properties: '{"broadcastId":20005,"url":"https://brightpath.localhost/cart"}'
+  broadcast_id: 20005
+  url: 'https://brightpath.localhost/cart'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 205}}'
+  created_at: '{{hoursAgo 205}}'
+- id: 20529
+  contact_id: 20026
+  subject_id: 'user:leo.martin@fabrikam.example'
+  email: 'leo.martin@fabrikam.example'
+  action: 'email.clicked'
+  properties: '{"broadcastId":20005,"url":"https://brightpath.localhost/"}'
+  broadcast_id: 20005
+  url: 'https://brightpath.localhost/'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 202}}'
+  created_at: '{{hoursAgo 202}}'
+- id: 20530
+  contact_id: 20021
+  subject_id: 'user:valentina.rossi@litware.example'
+  email: 'valentina.rossi@litware.example'
+  action: 'email.clicked'
+  properties: '{"broadcastId":20005,"url":"https://brightpath.localhost/cart"}'
+  broadcast_id: 20005
+  url: 'https://brightpath.localhost/cart'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 200}}'
+  created_at: '{{hoursAgo 200}}'
+- id: 20531
+  contact_id: 20020
+  subject_id: 'user:jack.murphy@tailspin.example'
+  email: 'jack.murphy@tailspin.example'
+  action: 'email.clicked'
+  properties: '{"broadcastId":20005,"url":"https://brightpath.localhost/"}'
+  broadcast_id: 20005
+  url: 'https://brightpath.localhost/'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 210}}'
+  created_at: '{{hoursAgo 210}}'
+- id: 20532
+  contact_id: 20032
+  subject_id: 'user:diego.vargas@wingtip.example'
+  email: 'diego.vargas@wingtip.example'
+  action: 'email.clicked'
+  properties: '{"broadcastId":20005,"url":"https://brightpath.localhost/cart"}'
+  broadcast_id: 20005
+  url: 'https://brightpath.localhost/cart'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 206}}'
+  created_at: '{{hoursAgo 206}}'
+- id: 20533
+  contact_id: 20036
+  subject_id: 'user:samuel.adeyemi@tailspin.example'
+  email: 'samuel.adeyemi@tailspin.example'
+  action: 'email.clicked'
+  properties: '{"broadcastId":20005,"url":"https://brightpath.localhost/cart"}'
+  broadcast_id: 20005
+  url: 'https://brightpath.localhost/cart'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 206}}'
+  created_at: '{{hoursAgo 206}}'
+- id: 20534
+  contact_id: 20018
+  subject_id: 'user:yusuf.demir@fabrikam.example'
+  email: 'yusuf.demir@fabrikam.example'
+  action: 'email.clicked'
+  properties: '{"broadcastId":20005,"url":"https://brightpath.localhost/cart"}'
+  broadcast_id: 20005
+  url: 'https://brightpath.localhost/cart'
   workspace_id: 20
   occurred_at: '{{hoursAgo 204}}'
   created_at: '{{hoursAgo 204}}'
@@ -4187,8 +4595,9 @@
   subject_id: 'user:tyler.brooks@tailspin.example'
   email: 'tyler.brooks@tailspin.example'
   action: 'email.clicked'
-  properties: '{"broadcastId":20006}'
+  properties: '{"broadcastId":20006,"url":"https://brightpath.localhost/?utm_content=intro-to-data-science"}'
   broadcast_id: 20006
+  url: 'https://brightpath.localhost/?utm_content=intro-to-data-science'
   workspace_id: 20
   occurred_at: '{{hoursAgo 70}}'
   created_at: '{{hoursAgo 70}}'
@@ -4247,8 +4656,9 @@
   subject_id: 'user:felix.weber@adatum.example'
   email: 'felix.weber@adatum.example'
   action: 'email.clicked'
-  properties: '{"broadcastId":20006}'
+  properties: '{"broadcastId":20006,"url":"https://brightpath.localhost/pricing?promo=DS20"}'
   broadcast_id: 20006
+  url: 'https://brightpath.localhost/pricing?promo=DS20'
   workspace_id: 20
   occurred_at: '{{hoursAgo 67}}'
   created_at: '{{hoursAgo 67}}'
@@ -4257,8 +4667,9 @@
   subject_id: 'user:diego.vargas@wingtip.example'
   email: 'diego.vargas@wingtip.example'
   action: 'email.clicked'
-  properties: '{"broadcastId":20006}'
+  properties: '{"broadcastId":20006,"url":"https://brightpath.localhost/cart"}'
   broadcast_id: 20006
+  url: 'https://brightpath.localhost/cart'
   workspace_id: 20
   occurred_at: '{{hoursAgo 67}}'
   created_at: '{{hoursAgo 67}}'
@@ -4276,11 +4687,78 @@
   subject_id: 'user:leo.martin@fabrikam.example'
   email: 'leo.martin@fabrikam.example'
   action: 'email.clicked'
-  properties: '{"broadcastId":20006}'
+  properties: '{"broadcastId":20006,"url":"https://brightpath.localhost/"}'
   broadcast_id: 20006
+  url: 'https://brightpath.localhost/'
   workspace_id: 20
   occurred_at: '{{hoursAgo 66}}'
   created_at: '{{hoursAgo 66}}'
+- id: 20535
+  contact_id: 20044
+  subject_id: 'user:tyler.brooks@tailspin.example'
+  email: 'tyler.brooks@tailspin.example'
+  action: 'email.clicked'
+  properties: '{"broadcastId":20006,"url":"https://brightpath.localhost/?utm_content=intro-to-data-science"}'
+  broadcast_id: 20006
+  url: 'https://brightpath.localhost/?utm_content=intro-to-data-science'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 66}}'
+  created_at: '{{hoursAgo 66}}'
+- id: 20536
+  contact_id: 20030
+  subject_id: 'user:felix.weber@adatum.example'
+  email: 'felix.weber@adatum.example'
+  action: 'email.clicked'
+  properties: '{"broadcastId":20006,"url":"https://brightpath.localhost/pricing?promo=DS20"}'
+  broadcast_id: 20006
+  url: 'https://brightpath.localhost/pricing?promo=DS20'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 63}}'
+  created_at: '{{hoursAgo 63}}'
+- id: 20537
+  contact_id: 20032
+  subject_id: 'user:diego.vargas@wingtip.example'
+  email: 'diego.vargas@wingtip.example'
+  action: 'email.clicked'
+  properties: '{"broadcastId":20006,"url":"https://brightpath.localhost/cart"}'
+  broadcast_id: 20006
+  url: 'https://brightpath.localhost/cart'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 63}}'
+  created_at: '{{hoursAgo 63}}'
+- id: 20538
+  contact_id: 20026
+  subject_id: 'user:leo.martin@fabrikam.example'
+  email: 'leo.martin@fabrikam.example'
+  action: 'email.clicked'
+  properties: '{"broadcastId":20006,"url":"https://brightpath.localhost/?utm_content=intro-to-data-science"}'
+  broadcast_id: 20006
+  url: 'https://brightpath.localhost/?utm_content=intro-to-data-science'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 62}}'
+  created_at: '{{hoursAgo 62}}'
+- id: 20539
+  contact_id: 20044
+  subject_id: 'user:tyler.brooks@tailspin.example'
+  email: 'tyler.brooks@tailspin.example'
+  action: 'email.clicked'
+  properties: '{"broadcastId":20006,"url":"https://brightpath.localhost/pricing?promo=DS20"}'
+  broadcast_id: 20006
+  url: 'https://brightpath.localhost/pricing?promo=DS20'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 63}}'
+  created_at: '{{hoursAgo 63}}'
+- id: 20540
+  contact_id: 20030
+  subject_id: 'user:felix.weber@adatum.example'
+  email: 'felix.weber@adatum.example'
+  action: 'email.clicked'
+  properties: '{"broadcastId":20006,"url":"https://brightpath.localhost/?utm_content=intro-to-data-science"}'
+  broadcast_id: 20006
+  url: 'https://brightpath.localhost/?utm_content=intro-to-data-science'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 60}}'
+  created_at: '{{hoursAgo 60}}'
 - id: 20386
   contact_id: 20034
   subject_id: 'user:arjun.mehta@fabrikam.example'
