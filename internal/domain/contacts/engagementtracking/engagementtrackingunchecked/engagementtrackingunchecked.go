@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"slices"
 
+	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -68,17 +69,14 @@ func (m *Module) Erase(ctx context.Context, s *ent.Scoped, in EraseInput) error 
 // by the number or by its hash, never both (engagementtracking reads either and writes the one that
 // stands), so the hash is free.
 func hashRefusals(ctx context.Context, s *ent.Scoped, numbers []string) error {
-	rows, err := s.EngagementTrackingConsent().Query().Where(
+	err := s.EngagementTrackingConsent().Update().Where(
 		engagementtrackingconsent.ChannelEQ(channels.SMS),
 		engagementtrackingconsent.DestinationIn(numbers...),
-	).All(ctx)
+	).Modify(func(a *ent.ScopedAssign) {
+		a.Set(engagementtrackingconsent.FieldDestination, phone.HashSQL(func(b *sql.Builder) { b.Ident(engagementtrackingconsent.FieldDestination) }))
+	}).Exec(ctx)
 	if err != nil {
-		return fmt.Errorf("find sms tracking refusals: %w", err)
-	}
-	for _, row := range rows {
-		if err := s.EngagementTrackingConsent().UpdateOneID(row.ID).SetDestination(phone.Hash(row.Destination)).Exec(ctx); err != nil {
-			return fmt.Errorf("hash sms tracking refusal: %w", err)
-		}
+		return fmt.Errorf("hash sms tracking refusals: %w", err)
 	}
 	return nil
 }

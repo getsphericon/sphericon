@@ -9,6 +9,8 @@ import (
 	"context"
 	"fmt"
 
+	"entgo.io/ent/dialect/sql"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
@@ -34,30 +36,24 @@ func (m *Module) EraseSMS(ctx context.Context, s *ent.Scoped, contactID int64, n
 	if number != "" {
 		match = append(match, unsubscribe.DestinationEQ(number))
 	}
-	rows, err := s.Unsubscribe().Query().
-		Where(unsubscribe.ChannelEQ(channels.SMS), unsubscribe.Or(match...)).
-		All(ctx)
-	if err != nil {
-		return fmt.Errorf("find sms opt-outs: %w", err)
+	mine := []predicate.Unsubscribe{unsubscribe.ChannelEQ(channels.SMS), unsubscribe.Or(match...)}
+	twin := func(sel *sql.Selector) {
+		t := sql.Table(unsubscribe.Table).As("twin")
+		sel.Where(sql.Exists(sql.Select(t.C(unsubscribe.FieldID)).From(t).Where(sql.And(
+			sql.ColumnsEQ(t.C(unsubscribe.FieldWorkspaceID), sel.C(unsubscribe.FieldWorkspaceID)),
+			sql.EQ(t.C(unsubscribe.FieldChannel), string(channels.SMS)),
+			sql.ColumnsEQ(t.C(unsubscribe.FieldSendingSource), sel.C(unsubscribe.FieldSendingSource)),
+			phone.HashedIn(t.C(unsubscribe.FieldDestination), sel.C(unsubscribe.FieldDestination)),
+		))))
 	}
-	for _, u := range rows {
-		hashed := phone.Hash(u.Destination)
-		twin, err := s.Unsubscribe().Query().Where(
-			unsubscribe.ChannelEQ(channels.SMS),
-			unsubscribe.DestinationEQ(hashed),
-			unsubscribe.SendingSourceEQ(u.SendingSource),
-		).Exist(ctx)
-		if err != nil {
-			return fmt.Errorf("find hashed opt-out: %w", err)
-		}
-		if twin {
-			err = s.Unsubscribe().DeleteOneID(u.ID).Exec(ctx)
-		} else {
-			err = s.Unsubscribe().UpdateOneID(u.ID).SetDestination(hashed).Exec(ctx)
-		}
-		if err != nil {
-			return fmt.Errorf("hash sms opt-out: %w", err)
-		}
+	if _, err := s.Unsubscribe().Delete().Where(append(mine, twin)...).Exec(ctx); err != nil {
+		return fmt.Errorf("drop sms opt-outs a hashed one makes redundant: %w", err)
+	}
+	err := s.Unsubscribe().Update().Where(mine...).Modify(func(a *ent.ScopedAssign) {
+		a.Set(unsubscribe.FieldDestination, phone.HashSQL(func(b *sql.Builder) { b.Ident(unsubscribe.FieldDestination) }))
+	}).Exec(ctx)
+	if err != nil {
+		return fmt.Errorf("hash sms opt-outs: %w", err)
 	}
 	return nil
 }

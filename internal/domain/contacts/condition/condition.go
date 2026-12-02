@@ -245,7 +245,7 @@ func (c *compiler) counting() *compiler {
 func (c *compiler) group(ctx context.Context, g group) (predicate.Contact, error) {
 	preds := make([]predicate.Contact, 0, len(g.entries))
 	for i, n := range g.entries {
-		p, err := c.node(ctx, n)
+		p, err := n.compile(ctx, c)
 		if err != nil {
 			return nil, fmt.Errorf("entry %d: %w", i, err)
 		}
@@ -267,39 +267,6 @@ func (c *compiler) group(ctx context.Context, g group) (predicate.Contact, error
 		p = contact.Not(p)
 	}
 	return p, nil
-}
-
-// node compiles one entry of a group: a nested group or a leaf.
-func (c *compiler) node(ctx context.Context, n node) (predicate.Contact, error) {
-	switch l := n.(type) {
-	case group:
-		return c.group(ctx, l)
-	case attributeLeaf:
-		return c.attribute(l)
-	case birthdayLeaf:
-		return c.birthday(l)
-	case tagLeaf:
-		return tagRule(l), nil
-	case telegramLeaf:
-		// The subject has a Binding on a Telegram Integration of the Workspace. A Visitor's
-		// Binding is no Contact's (ADR 0171). Evaluated live; a Binding exists only for a Telegram
-		// Integration and goes with it, so the existence of one is the test.
-		return present(contact.HasBindings(), l.test), nil
-	case smsLeaf:
-		return present(textable(), l.test), nil
-	case engagementTrackingLeaf:
-		return l.contact(), nil
-	case customFieldLeaf:
-		return c.custom(ctx, l)
-	case eventCountLeaf:
-		return c.event(ctx, l)
-	case propertyLeaf:
-		return c.property(l)
-	case stepMessageLeaf:
-		return c.stepMessage(l), nil
-	default:
-		return nil, fmt.Errorf("unknown leaf %T", n)
-	}
 }
 
 // attribute tests a text attribute of the Contact by a text or presence test, the ones decode

@@ -124,15 +124,11 @@ type side struct {
 
 // controlGroupPeriodOf compares the two sides of the period p in the Reporting currency cur.
 func controlGroupPeriodOf(ctx context.Context, s *ent.Scoped, p *ent.ControlGroupPeriod, cur *string) (ControlGroupPeriod, error) {
-	member := eligibility.ControlGroupOf(p.Salt, p.Share)
-	control, err := sideOf(ctx, s, p, cur, member)
+	sides, err := sidesOf(ctx, s, p, cur)
 	if err != nil {
 		return ControlGroupPeriod{}, err
 	}
-	rest, err := sideOf(ctx, s, p, cur, contact.Not(member))
-	if err != nil {
-		return ControlGroupPeriod{}, err
-	}
+	control, rest := sides[true], sides[false]
 	return ControlGroupPeriod{
 		StartedAt: p.StartedAt, EndedAt: p.EndedAt, Share: p.Share, Currency: cur,
 		ControlGroupContacts: control.revenue.N, RestContacts: rest.revenue.N,
@@ -142,32 +138,46 @@ func controlGroupPeriodOf(ctx context.Context, s *ent.Scoped, p *ent.ControlGrou
 	}, nil
 }
 
-// sideOf sums the side of the period p whose Contacts which narrows to: those created before the
-// period ended, and the Movements of their Orders in cur that fell in it. A Contact with no Order
-// adds to the count and to no sum.
-func sideOf(ctx context.Context, s *ent.Scoped, p *ent.ControlGroupPeriod, cur *string, which predicate.Contact) (side, error) {
-	contacts := []predicate.Contact{which}
+// sidesOf sums both sides of the period p, by whether the period drew them (true for the Control
+// group), in two statements: the Contacts of each side, those created before the period ended, and
+// each buyer's sums of the Movements of its Orders in cur that fell in the period, with its side.
+// A Contact with no Order adds to the count and to no sum.
+func sidesOf(ctx context.Context, s *ent.Scoped, p *ent.ControlGroupPeriod, cur *string) (map[bool]side, error) {
+	var created []predicate.Contact
 	if p.EndedAt != nil {
-		contacts = append(contacts, contact.CreatedAtLT(*p.EndedAt))
+		created = append(created, contact.CreatedAtLT(*p.EndedAt))
 	}
-	n, err := s.Contact().Query().Where(contacts...).Count(ctx)
+	var counts []struct {
+		Control bool `sql:"control"`
+		N       int  `sql:"n"`
+	}
+	err := s.Contact().Query().Where(created...).Modify(func(sel *sql.Selector) {
+		sel.Select().
+			AppendSelectExprAs(eligibility.Drawn(p.Salt, p.Share, sel.C(contact.FieldID)), "control").
+			AppendSelectAs(sql.Count("*"), "n").
+			GroupBy("control")
+	}).Scan(ctx, &counts)
 	if err != nil {
-		return side{}, fmt.Errorf("control group contacts: %w", err)
+		return nil, fmt.Errorf("control group contacts: %w", err)
 	}
-	out := side{revenue: Sample{N: n}, orders: Sample{N: n}, ordering: Sample{N: n}}
-	if cur == nil || n == 0 {
+	out := map[bool]side{}
+	for _, c := range counts {
+		out[c.Control] = side{revenue: Sample{N: c.N}, orders: Sample{N: c.N}, ordering: Sample{N: c.N}}
+	}
+	if cur == nil || len(counts) == 0 {
 		return out, nil
 	}
 	inPeriod := []predicate.OrderMovement{
 		ordermovement.OccurredAtGTE(p.StartedAt),
-		ordermovement.HasOrderWith(order.Currency(*cur), order.HasContactWith(contacts...)),
+		ordermovement.HasOrderWith(order.Currency(*cur), order.HasContactWith(created...)),
 	}
 	if p.EndedAt != nil {
 		inPeriod = append(inPeriod, ordermovement.OccurredAtLT(*p.EndedAt))
 	}
 	var buyers []struct {
-		Amount *int64 `sql:"amount"`
-		Orders int    `sql:"orders"`
+		Control bool   `sql:"control"`
+		Amount  *int64 `sql:"amount"`
+		Orders  int    `sql:"orders"`
 	}
 	err = s.OrderMovement().Query().
 		Where(inPeriod...).
@@ -175,21 +185,24 @@ func sideOf(ctx context.Context, s *ent.Scoped, p *ent.ControlGroupPeriod, cur *
 			o := sql.Table(order.Table)
 			sel.Join(o).On(sel.C(ordermovement.FieldOrderID), o.C(order.FieldID))
 			netAndCompleted(sel)
+			sel.AppendSelectExprAs(eligibility.Drawn(p.Salt, p.Share, o.C(order.FieldContactID)), "control")
 			sel.GroupBy(o.C(order.FieldContactID))
 		}).Scan(ctx, &buyers)
 	if err != nil {
-		return side{}, fmt.Errorf("control group orders: %w", err)
+		return nil, fmt.Errorf("control group orders: %w", err)
 	}
 	for _, b := range buyers {
+		sd := out[b.Control]
 		amount, orders := float64(lo.FromPtr(b.Amount)), float64(b.Orders)
-		out.revenue.Sum += amount
-		out.revenue.Squares += amount * amount
-		out.orders.Sum += orders
-		out.orders.Squares += orders * orders
+		sd.revenue.Sum += amount
+		sd.revenue.Squares += amount * amount
+		sd.orders.Sum += orders
+		sd.orders.Squares += orders * orders
 		if b.Orders > 0 {
-			out.ordering.Sum++
-			out.ordering.Squares++
+			sd.ordering.Sum++
+			sd.ordering.Squares++
 		}
+		out[b.Control] = sd
 	}
 	return out, nil
 }

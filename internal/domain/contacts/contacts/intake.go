@@ -251,7 +251,7 @@ func admitAddress(ctx context.Context, s *ent.Scoped, email *string, mail map[st
 func (m *Module) confirm(ctx context.Context, s *ent.Scoped, res Result, in IntakeInput) error {
 	email, phone := consentDestinations(res, in)
 	if ev := in.EmailConsent; ev != nil {
-		err := m.confirmations.ImportIn(ctx, s, confirmations.ImportInput{
+		err := m.confirmations.ImportIn(ctx, s, confirmations.ConfirmInput{
 			Channel:     channels.Email,
 			Destination: email,
 			Evidence:    *ev,
@@ -261,7 +261,7 @@ func (m *Module) confirm(ctx context.Context, s *ent.Scoped, res Result, in Inta
 		}
 	}
 	if ev := in.SMSConsent; ev != nil {
-		return m.confirmations.ImportIn(ctx, s, confirmations.ImportInput{
+		return m.confirmations.ImportIn(ctx, s, confirmations.ConfirmInput{
 			Channel:     channels.SMS,
 			Destination: phone,
 			Evidence:    *ev,

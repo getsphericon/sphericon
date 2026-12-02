@@ -634,20 +634,12 @@ func defaultOf(ctx context.Context, s *ent.Scoped) (Decision, error) {
 	return ws.EngagementTrackingDefault, nil
 }
 
-// TrackedWhere is the effective consent in SQL, over many Destinations at once: it keeps the rows
+// UntrackedWhere is the effective consent in SQL, over many Destinations at once: it keeps the rows
 // of the table it is applied to whose Destination, in their column (the stored, normalized form:
-// a Contact's `email`, an Outbound message's `destination`), is tracked on channel under the
+// a Contact's `email`, an Outbound message's `destination`), is not tracked on channel under the
 // Workspace's default dflt, matched in the row's own Workspace. It is Effective as a predicate: a
 // Destination is tracked when its consent is granted, or when none is recorded and the default is
 // to track. A NULL column has no consent: it reads as the default.
-func TrackedWhere(channel channels.Channel, dflt Decision, column string) func(*sql.Selector) {
-	return func(outer *sql.Selector) {
-		outer.Where(trackedOf(outer, channel, dflt, column))
-	}
-}
-
-// UntrackedWhere is TrackedWhere's complement: the rows whose Destination is not tracked on
-// channel under dflt.
 func UntrackedWhere(channel channels.Channel, dflt Decision, column string) func(*sql.Selector) {
 	return func(outer *sql.Selector) {
 		outer.Where(Untracked(outer, channel, dflt, column))
@@ -658,7 +650,8 @@ func UntrackedWhere(channel channels.Channel, dflt Decision, column string) func
 // expression of its own: a Condition's engagement count, unknown where the Destination is not
 // tracked (ADR 0123).
 func Untracked(outer *sql.Selector, channel channels.Channel, dflt Decision, column string) *sql.Predicate {
-	return sql.Not(trackedOf(outer, channel, dflt, column))
+	// Every Workspace-owned table names its Workspace in the same column (WorkspaceMixin).
+	return sql.Not(trackedIn(outer.C(engagementtrackingconsent.FieldWorkspaceID), outer.C(column), channel, dflt))
 }
 
 // UntrackedAmongWhere keeps the rows of the table it is applied to with a Destination in their list
@@ -677,12 +670,6 @@ func UntrackedAmongWhere(channel channels.Channel, dflt Decision, column string)
 			trackedIn(outer.C(engagementtrackingconsent.FieldWorkspaceID), destination, channel, dflt)))
 		outer.Where(sql.Exists(untracked))
 	}
-}
-
-// trackedOf is TrackedWhere's predicate over outer.
-func trackedOf(outer *sql.Selector, channel channels.Channel, dflt Decision, column string) *sql.Predicate {
-	// Every Workspace-owned table names its Workspace in the same column (WorkspaceMixin).
-	return trackedIn(outer.C(engagementtrackingconsent.FieldWorkspaceID), outer.C(column), channel, dflt)
 }
 
 // trackedIn is whether the Destination in destination (a column holding its stored form) is

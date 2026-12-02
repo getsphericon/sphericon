@@ -47,7 +47,8 @@ var (
 	ErrContactNotFound = validation.NotFound("consent: contact not found", i18n.ErrorsContactNotFound)
 )
 
-// ConfirmInput is consent a Destination gave outside sphericon on a Channel, with its evidence.
+// ConfirmInput is consent a Destination gave outside sphericon on a Channel, with its evidence. An
+// intake row's (ImportIn) names its Contact's address or phone, "" when the Contact has none.
 type ConfirmInput struct {
 	Channel     channels.Channel
 	Destination string
@@ -94,19 +95,6 @@ func confirmable(channel channels.Channel, raw string) (string, error) {
 	return "", ErrConfirmationChannel
 }
 
-// ConfirmSMSIn records an imported SMS Confirmation of number with its evidence inside the bus
-// transaction s is bound to, and returns the Confirmation that stands (see Confirm).
-func (m *Module) ConfirmSMSIn(ctx context.Context, s *ent.Scoped, number string, ev Evidence) (*ent.Confirmation, error) {
-	number, err := unsubscribes.SMSNumber(number)
-	if err != nil {
-		return nil, err
-	}
-	if err := m.confirmIn(ctx, s, channels.SMS, number, ev); err != nil {
-		return nil, err
-	}
-	return standingOf(ctx, s, channels.SMS, number)
-}
-
 // confirmIn records an imported Confirmation of the stored destination on channel with its
 // evidence, given when occurred says, inside the bus transaction s is bound to. The Confirmation
 // names the Contact whose address or phone the destination is, when there is one.
@@ -136,21 +124,13 @@ func (m *Module) occurred(ev Evidence) time.Time {
 	return ev.OccurredAt
 }
 
-// ImportInput is the consent a Contact intake row carries for one Destination of its Contact: the
-// Channel, the Contact's address or phone on it ("" when it has none) and the evidence.
-type ImportInput struct {
-	Channel     channels.Channel
-	Destination string
-	Evidence    Evidence
-}
-
 // ImportIn records the consent an intake row carries (ADR 0077, ADR 0138) as an imported
 // Confirmation inside the bus transaction s is bound to. Consent for a Destination the Contact
 // lacks is refused (ErrNoEmail, ErrNoPhone), so an import row never drops it silently. It lifts no
 // opt-out, and a stronger Confirmation stands. Consent given before the Destination's consent was
 // last withdrawn changes nothing and is no refusal of the row: it joins the Contact's history as
 // contact.consent_superseded (ADR 0154).
-func (m *Module) ImportIn(ctx context.Context, s *ent.Scoped, in ImportInput) error {
+func (m *Module) ImportIn(ctx context.Context, s *ent.Scoped, in ConfirmInput) error {
 	if in.Destination == "" {
 		return missingDestination(in.Channel)
 	}
