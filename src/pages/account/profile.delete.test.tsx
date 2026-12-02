@@ -131,7 +131,7 @@ test('a waiting workspace with another owner is not named in the warning', async
   const { screen } = await renderWithRouter(<ProfilePage />)
 
   await screen.getByRole('button', { name: 'Delete my user' }).click()
-  await expect.element(screen.getByText(/once you are gone: Bluth\./)).toBeInTheDocument()
+  await expect.element(screen.getByText(/once you are gone: Bluth$/)).toBeInTheDocument()
   await expect.element(screen.getByText(/Dunder/)).not.toBeInTheDocument()
 })
 
