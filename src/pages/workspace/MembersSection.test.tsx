@@ -124,13 +124,9 @@ test('invites a member and reveals the invite link', async () => {
   worker.use(
     ...members(),
     handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteInvitationsCreate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json(
-        { inviteUrl: 'https://app.test/invite/abc', resource: invitation },
-        { status: 201 },
-      )
-    }),
+    handleSiteInvitationsCreate(
+      recording(bodies, { inviteUrl: 'https://app.test/invite/abc', resource: invitation }, 201),
+    ),
   )
   const { screen } = await renderWithRouter(
     <TeamPage />,

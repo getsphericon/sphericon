@@ -118,15 +118,13 @@ test('adding an item sends it and opens it', async () => {
   const sent: StaffSignupItemInput[] = []
   worker.use(
     handleStaffSignupItemsList({ body: { items: [] } }),
-    handleStaffSignupItemsCreate(async ({ request }) => {
-      sent.push(await request.json())
-      return HttpResponse.json(
+    handleStaffSignupItemsCreate(
+      recording(
+        sent,
         item({ id: testId(9), key: 'news', title: 'News', kind: SignupItemKind.OPTIONAL_CONSENT }),
-        {
-          status: 201,
-        },
-      )
-    }),
+        201,
+      ),
+    ),
   )
   const { screen, router } = await renderWithRouter(<ConsoleSignupItemsPage />, LIST)
 

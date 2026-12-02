@@ -51,8 +51,8 @@ test('editing an http action keeps its id and sends no URL or header value it wa
     handleSiteEventsActions({
       body: eventActions(['signed_up']),
     }),
-    handleSiteCustomFieldsList({ body: page([], 0) }),
-    handleSiteEventsList({ body: page([], 0) }),
+    handleSiteCustomFieldsList({ body: page([]) }),
+    handleSiteEventsList({ body: page([]) }),
     handleSiteRulesGet({ body: STORED }),
     handleSiteRulesUpdate(recording(bodies, STORED)),
   )

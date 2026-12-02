@@ -28,7 +28,7 @@ async function renderImport(permissions: Permission[]) {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace({ permissions })] }),
     handleSiteContactImportsGet({ body: UPLOADED }),
-    handleSiteCustomFieldsList({ body: page([], 0) }),
+    handleSiteCustomFieldsList({ body: page([]) }),
   )
   return renderWithRouter(
     <ContactImportPage />,

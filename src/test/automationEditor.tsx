@@ -1,3 +1,4 @@
+import { HttpResponse } from 'msw'
 import type { RequestHandler } from 'msw'
 import { page } from 'vitest/browser'
 
@@ -16,6 +17,7 @@ import {
   handleSiteWorkspacesList,
 } from '../generated/site/msw.gen.ts'
 import type {
+  AutomationPath,
   AutomationStep,
   AutomationTrigger,
   SiteAutomationResource,
@@ -33,9 +35,9 @@ import {
   TIMESTAMPS,
   workspace,
 } from './payloads.ts'
-import { recording } from './recording.ts'
 import type { Screen } from './renderWithProviders.tsx'
 import { renderWithRouter } from './renderWithRouter.tsx'
+import { requestGate } from './requestGate.ts'
 import { routeMount } from './routeMount.ts'
 import { worker } from './worker.ts'
 
@@ -88,14 +90,30 @@ function emptyReads() {
 }
 
 // renderEditor mounts the editor over `stored` at desktop width (its side panel sits beside the
-// canvas, not over it), records the body of every save and answers it with `stored`. The
-// handlers a test passes are installed over the empty reads and the save.
+// canvas, not over it). Its server keeps the steps each save sends in the draft and moves the
+// revision, so a read after a save brings back what was saved; it records the body of every save.
+// `holdSaves` makes the saves after it wait at a gate the test releases. The handlers a test
+// passes are installed over the empty reads and the server.
 export async function renderEditor(stored: SiteAutomationResource, ...handlers: RequestHandler[]) {
   const bodies: UpdateAutomationInput[] = []
+  let current = stored
+  let gate: ReturnType<typeof requestGate> | undefined
   worker.use(
     ...emptyReads(),
-    handleSiteAutomationsGet({ body: stored }),
-    handleSiteAutomationsUpdate(recording(bodies, stored)),
+    handleSiteAutomationsGet(() => HttpResponse.json(current)),
+    handleSiteAutomationsUpdate(async ({ request }) => {
+      const body = await request.json()
+      bodies.push(body)
+      await gate?.hold()
+      // Every Step and path is sent with its id, so the stored version reads as it was sent.
+      const steps: AutomationPath | undefined = body.steps && JSON.parse(JSON.stringify(body.steps))
+      current = {
+        ...current,
+        revision: current.revision + 1,
+        ...(current.draft && steps && { draft: { ...current.draft, steps } }),
+      }
+      return HttpResponse.json(current)
+    }),
   )
   // A later use() goes before the earlier ones, so the test's own handlers answer first.
   worker.use(...handlers)
@@ -103,7 +121,11 @@ export async function renderEditor(stored: SiteAutomationResource, ...handlers: 
   const { screen } = await renderWithRouter(<AutomationEditPage />, AUTOMATION_EDIT)
   // The step tree of every save, in order.
   const saved = () => bodies.map((body) => body.steps?.steps)
-  return { screen, bodies, saved }
+  const holdSaves = () => {
+    gate = requestGate()
+    return gate
+  }
+  return { screen, bodies, saved, holdSaves }
 }
 
 // The button of the canvas's `index`th node whose kind is `label`. Its name starts with the

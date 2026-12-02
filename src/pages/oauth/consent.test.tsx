@@ -235,7 +235,6 @@ test('offers the setup opt-in only when the app asked for setup scopes, off by d
     .elements()
   expect(alsoAllowChangingSendingSetupControl).toEqual([])
 
-  worker.resetHandlers()
   mockConsentApi(vi.fn<() => void>(), ['sending_domains:write'])
   const asked = await renderWithRouter(<OAuthConsent request={request} />)
   await expect

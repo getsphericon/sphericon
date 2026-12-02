@@ -82,33 +82,30 @@ test('shows the automation and the contacts enrolled in it', async () => {
       },
     }),
     handleSiteEnrollmentsList({
-      body: page(
-        [
-          {
-            id: testId(5),
-            automationId: testId(1),
-            contactId: testId(42),
-            status: 'completed',
-            ordinal: 1,
-            awaited: [],
-            http: [],
-            ...TIMESTAMPS,
-          },
-          {
-            id: testId(6),
-            automationId: testId(1),
-            contactId: testId(43),
-            status: 'active',
-            ordinal: 1,
-            awaited: [],
-            http: [],
-            currentStepId: stepId(2),
-            resumeAt: WAIT_DUE,
-            ...TIMESTAMPS,
-          },
-        ],
-        2,
-      ),
+      body: page([
+        {
+          id: testId(5),
+          automationId: testId(1),
+          contactId: testId(42),
+          status: 'completed',
+          ordinal: 1,
+          awaited: [],
+          http: [],
+          ...TIMESTAMPS,
+        },
+        {
+          id: testId(6),
+          automationId: testId(1),
+          contactId: testId(43),
+          status: 'active',
+          ordinal: 1,
+          awaited: [],
+          http: [],
+          currentStepId: stepId(2),
+          resumeAt: WAIT_DUE,
+          ...TIMESTAMPS,
+        },
+      ]),
     }),
   )
 
@@ -171,7 +168,7 @@ test('shows the opens, the clicks and the clicked links of the automation', asyn
         results: NO_AUTOMATION_RESULTS,
       },
     }),
-    handleSiteEnrollmentsList({ body: page([], 0) }),
+    handleSiteEnrollmentsList({ body: page([]) }),
   )
 
   const { screen } = await renderWithRouter(<AutomationDetailPage />, MOUNT)
@@ -225,7 +222,7 @@ test('shows the orders and the net revenue credited to the automation', async ()
         revenue: { reportingCurrency: 'USD', orders: 4, amount: 12000 },
       },
     }),
-    handleSiteEnrollmentsList({ body: page([], 0) }),
+    handleSiteEnrollmentsList({ body: page([]) }),
   )
 
   const { screen } = await renderWithRouter(<AutomationDetailPage />, MOUNT)
@@ -291,7 +288,7 @@ test('Publish confirms with the draft review and publishes only once confirmed',
   worker.use(
     handleSiteAutomationsGet(() => HttpResponse.json(published.length > 0 ? PUBLISHED : PENDING)),
     handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
-    handleSiteEnrollmentsList({ body: page([], 0) }),
+    handleSiteEnrollmentsList({ body: page([]) }),
     handleSiteAutomationsReview({ body: REVIEW }),
     handleSiteAutomationsPublish(({ params }) => {
       published.push(params.id)
@@ -382,7 +379,7 @@ test('shows what the live version does, its exit and goal events included, not t
       },
     }),
     handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
-    handleSiteEnrollmentsList({ body: page([], 0) }),
+    handleSiteEnrollmentsList({ body: page([]) }),
     handleSiteIntegrationsGet({ body: emailIntegration(testId(21), 'Mailgun relay') }),
   )
 
@@ -433,7 +430,7 @@ test('a send step through a deleted Integration names it as deleted', async () =
       },
     }),
     handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
-    handleSiteEnrollmentsList({ body: page([], 0) }),
+    handleSiteEnrollmentsList({ body: page([]) }),
     handleSiteIntegrationsGet({
       body: emailIntegration(testId(21), 'Mailgun relay', { discardedAt: '2026-02-01T00:00:00Z' }),
     }),
@@ -451,7 +448,7 @@ test('a draft above the live version is marked pending, and Publish makes it liv
   worker.use(
     handleSiteAutomationsGet(() => HttpResponse.json(published.length > 0 ? PUBLISHED : PENDING)),
     handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
-    handleSiteEnrollmentsList({ body: page([], 0) }),
+    handleSiteEnrollmentsList({ body: page([]) }),
     handleSiteAutomationsReview({ body: NO_DRAFT_REVIEW }),
     handleSiteAutomationsPublish(({ params }) => {
       published.push(params.id)
@@ -475,7 +472,7 @@ test('Revert drops the draft', async () => {
   worker.use(
     handleSiteAutomationsGet(() => HttpResponse.json(reverted.length > 0 ? live : PENDING)),
     handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
-    handleSiteEnrollmentsList({ body: page([], 0) }),
+    handleSiteEnrollmentsList({ body: page([]) }),
     handleSiteAutomationsRevert(({ params }) => {
       reverted.push(params.id)
       return HttpResponse.json(live)
@@ -494,7 +491,7 @@ test('a refused publish shows the reason', async () => {
   worker.use(
     handleSiteAutomationsGet({ body: PENDING }),
     handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
-    handleSiteEnrollmentsList({ body: page([], 0) }),
+    handleSiteEnrollmentsList({ body: page([]) }),
     handleSiteAutomationsReview({ body: NO_DRAFT_REVIEW }),
     handleSiteAutomationsPublish(() => problem(422, { detail: 'integration not found' })),
   )
@@ -576,7 +573,7 @@ test('shows what the enrollments did in the period against the period before', a
   worker.use(
     handleSiteAutomationsGet({ body: PENDING }),
     handleSiteAutomationReportsGet({ body: { ...NO_AUTOMATION_REPORT, results: MONTH } }),
-    handleSiteEnrollmentsList({ body: page([], 0) }),
+    handleSiteEnrollmentsList({ body: page([]) }),
   )
 
   const { screen } = await renderWithRouter(<AutomationDetailPage />, MOUNT)
@@ -623,7 +620,7 @@ test('the period picked shows the results of that period', async () => {
         results: results ?? NO_AUTOMATION_RESULTS,
       })
     }),
-    handleSiteEnrollmentsList({ body: page([], 0) }),
+    handleSiteEnrollmentsList({ body: page([]) }),
   )
   const { screen } = await renderWithRouter(<AutomationDetailPage />, MOUNT)
   await expect.element(screen.getByText('Previous 30 days: 3 (+33.33%)')).toBeInTheDocument()
@@ -708,7 +705,7 @@ test('shows what each send step sent, skipped by reason and has waiting by cause
         ],
       },
     }),
-    handleSiteEnrollmentsList({ body: page([], 0) }),
+    handleSiteEnrollmentsList({ body: page([]) }),
     // The live version sends email: the page reads the Workspace's postal address (ADR 0156).
     handleSiteWorkspacesList({ body: [workspace()] }),
   )
@@ -760,7 +757,7 @@ test('an archived automation is read-only: it offers no edit and no publish', as
         revenue: { reportingCurrency: 'USD', orders: 0, amount: 0 },
       },
     }),
-    handleSiteEnrollmentsList({ body: page([], 0) }),
+    handleSiteEnrollmentsList({ body: page([]) }),
   )
 
   const { screen } = await renderWithRouter(<AutomationDetailPage />, MOUNT)

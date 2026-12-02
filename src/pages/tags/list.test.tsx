@@ -19,7 +19,7 @@ const VIP = { id: testId(1), name: 'vip', createdAt: '2026-01-01T00:00:00Z' }
 const TRIAL = { id: testId(2), name: 'trial', createdAt: '2026-01-02T00:00:00Z' }
 
 test('lists the workspace tags', async () => {
-  worker.use(handleSiteTagsList({ body: page([VIP, TRIAL], 2) }))
+  worker.use(handleSiteTagsList({ body: page([VIP, TRIAL]) }))
 
   const { screen } = await renderWithRouter(<TagsListPage />, LIST_ROUTE)
 
@@ -59,7 +59,7 @@ test('deleting a tag asks for confirmation, deletes it and refreshes the list', 
 })
 
 test('a tag opens the contacts that carry it', async () => {
-  worker.use(handleSiteTagsList({ body: page([VIP, TRIAL], 2) }))
+  worker.use(handleSiteTagsList({ body: page([VIP, TRIAL]) }))
 
   const { screen, router } = await renderWithRouter(<TagsListPage />, LIST_ROUTE)
   await screen.getByText('vip').click()

@@ -39,7 +39,7 @@ const RECEIPT = {
 }
 
 test('lists the workspace templates', async () => {
-  worker.use(handleSiteTemplatesList({ body: page([WELCOME, RECEIPT], 2) }))
+  worker.use(handleSiteTemplatesList({ body: page([WELCOME, RECEIPT]) }))
 
   const { screen } = await renderWithRouter(<TemplatesListPage />, LIST_ROUTE)
 
