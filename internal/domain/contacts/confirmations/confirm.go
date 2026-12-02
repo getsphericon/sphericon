@@ -46,7 +46,7 @@ func (m *Module) RecordConfirmation(ctx context.Context, s *ent.Scoped, target l
 		if err := m.liftEverything(ctx, sc, target.ContactID, dest, at); err != nil {
 			return err
 		}
-		_, _, err = m.recordIn(ctx, sc, grant{
+		_, err = m.recordIn(ctx, sc, grant{
 			channel: channels.Email, destination: dest, provenance: confirmation.ProvenanceDoubleOptIn,
 			contactID: target.ContactID, ip: ip, at: consentstamps.At(at),
 		})

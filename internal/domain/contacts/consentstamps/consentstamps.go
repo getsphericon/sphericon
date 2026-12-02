@@ -83,11 +83,22 @@ type Module struct{}
 // New builds the module.
 func New() *Module { return &Module{} }
 
+// Held is the stamp row of a key, locked by Hold to the end of the transaction.
+type Held struct{ row *ent.ConsentStamp }
+
+// SetBy reports whether the observation that set fact, as Hold read the stamp, occurred at at,
+// compared as the stamp stores it: that observation, replayed.
+func (h *Held) SetBy(fact Fact, at time.Time) bool {
+	set := stampOf(h.row, fact)
+	return set != nil && set.At.Equal(stored(at))
+}
+
 // Hold locks the stamp row of k to the end of the transaction, making it if there is none, and
 // returns it: the observations of one key are handled one at a time, so a comparison and the write
 // it allows are one step. An owner holds it before it reads the state it decides on, and before
-// the Contact's lock (contactlock), which its write may take.
-func (m *Module) Hold(ctx context.Context, s *ent.Scoped, k Key) (*ent.ConsentStamp, error) {
+// the Contact's lock (contactlock), which its write may take, then admits its observation on it
+// (AdmitHeld).
+func (m *Module) Hold(ctx context.Context, s *ent.Scoped, k Key) (*Held, error) {
 	k = Stored(k)
 	err := s.ConsentStamp().Create().
 		SetChannel(k.Channel).
@@ -105,7 +116,7 @@ func (m *Module) Hold(ctx context.Context, s *ent.Scoped, k Key) (*ent.ConsentSt
 	if err != nil {
 		return nil, fmt.Errorf("lock the consent stamp: %w", err)
 	}
-	return row, nil
+	return &Held{row: row}, nil
 }
 
 // Stamped is the Occurrence that set fact of the key k, nil when nothing has: when a refusal or a
@@ -150,16 +161,24 @@ type Observation struct {
 // too: the person said it again, later. An observation not admitted changes nothing. The stamp is
 // Hold's, stored by Stored's key.
 func (m *Module) Admit(ctx context.Context, s *ent.Scoped, in Observation) (bool, error) {
-	k, fact, o, refusal := in.Key, in.Fact, in.Occurred, in.Refusal
-	if o.At.IsZero() {
+	if in.Occurred.At.IsZero() {
 		return false, ErrNoOccurrence
 	}
-	// The database keeps microseconds: an observation is compared as it would be read back.
-	o.At = o.At.UTC().Truncate(time.Microsecond)
-	row, err := m.Hold(ctx, s, k)
+	h, err := m.Hold(ctx, s, in.Key)
 	if err != nil {
 		return false, err
 	}
+	return m.AdmitHeld(ctx, s, h, in)
+}
+
+// AdmitHeld is Admit on the stamp the caller holds already (Hold), which is in's Key's.
+func (m *Module) AdmitHeld(ctx context.Context, s *ent.Scoped, h *Held, in Observation) (bool, error) {
+	fact, o, refusal := in.Fact, in.Occurred, in.Refusal
+	if o.At.IsZero() {
+		return false, ErrNoOccurrence
+	}
+	o.At = stored(o.At)
+	row := h.row
 	if !later(o, stampOf(row, fact), refusal) {
 		return false, nil
 	}
@@ -182,6 +201,10 @@ func (m *Module) Admit(ctx context.Context, s *ent.Scoped, in Observation) (bool
 	}
 	return true, nil
 }
+
+// stored is at as the database keeps it, to the microsecond: an observation is compared as it
+// would be read back.
+func stored(at time.Time) time.Time { return at.UTC().Truncate(time.Microsecond) }
 
 // stampOf is the Occurrence that set fact on row, nil when nothing has.
 func stampOf(row *ent.ConsentStamp, fact Fact) *Occurrence {

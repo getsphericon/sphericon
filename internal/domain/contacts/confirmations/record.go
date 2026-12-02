@@ -82,6 +82,9 @@ type grant struct {
 	evidence *Evidence
 	// contactID is the Contact the Destination belongs to, 0 when none does.
 	contactID int64
+	// held is true when contactID was read referenced already (holderOf), so recordIn need not
+	// reference it again.
+	held bool
 	// ip is the confirming client's address, on a double opt-in.
 	ip string
 	// at is when the consent was given (ADR 0154).
@@ -102,14 +105,15 @@ var _ = db.Declare(
 // stronger stands, and publishes its Channel's proof (grant.proof) when it writes, in the
 // transaction s is bound to. A weaker or equal one leaves everything as it was and
 // publishes nothing, so a repeated request is a no-op; so does one that a concurrent request beat
-// to the row. It returns the Confirmation that stands and whether it is g's, written now. One
+// to the row. It reports whether it wrote g's Confirmation now. One
 // given before the destination's Confirmation state was last set (an opt-out of everything
 // withdrew it later) records nothing either, and is ErrSuperseded when no Confirmation stands (ADR
 // 0154): provenance is checked first, then time.
-func (m *Module) recordIn(ctx context.Context, s *ent.Scoped, g grant) (*ent.Confirmation, bool, error) {
+func (m *Module) recordIn(ctx context.Context, s *ent.Scoped, g grant) (bool, error) {
 	key := consentstamps.Everything(g.channel, g.destination)
-	if _, err := m.stamps.Hold(ctx, s, key); err != nil {
-		return nil, false, err
+	held, err := m.stamps.Hold(ctx, s, key)
+	if err != nil {
+		return false, err
 	}
 	standing, err := s.Confirmation().Query().Where(
 		confirmation.ChannelEQ(g.channel),
@@ -119,29 +123,31 @@ func (m *Module) recordIn(ctx context.Context, s *ent.Scoped, g grant) (*ent.Con
 	case ent.IsNotFound(err):
 		standing = nil
 	case err != nil:
-		return nil, false, fmt.Errorf("find confirmation: %w", err)
+		return false, fmt.Errorf("find confirmation: %w", err)
 	case !Stronger(g.provenance, standing.Provenance):
-		return standing, false, nil
+		return false, nil
 	}
-	admitted, err := m.stamps.Admit(ctx, s, consentstamps.Observation{Key: key, Fact: consentstamps.Confirmation, Occurred: g.at})
+	admitted, err := m.stamps.AdmitHeld(ctx, s, held, consentstamps.Observation{Key: key, Fact: consentstamps.Confirmation, Occurred: g.at})
 	switch {
 	case err != nil:
-		return nil, false, err
+		return false, err
 	case !admitted && standing == nil:
-		return nil, false, ErrSuperseded
+		return false, ErrSuperseded
 	case !admitted:
-		return standing, false, nil
+		return false, nil
 	case standing != nil:
 		// The stronger Confirmation replaces the row whole, so its evidence and time are its own;
 		// the replaced one's Event stays in the log.
 		if err := s.Confirmation().DeleteOneID(standing.ID).Exec(ctx); err != nil {
-			return nil, false, fmt.Errorf("replace confirmation: %w", err)
+			return false, fmt.Errorf("replace confirmation: %w", err)
 		}
 	}
 	// The Contact may be gone by now (erased between the send and the click): the Confirmation is
 	// keyed by its destination and is recorded unlinked.
-	if g.contactID, err = m.locks.Referenced(ctx, s, g.contactID); err != nil {
-		return nil, false, fmt.Errorf("lock the confirmation's contact: %w", err)
+	if !g.held {
+		if g.contactID, err = m.locks.Referenced(ctx, s, g.contactID); err != nil {
+			return false, fmt.Errorf("lock the confirmation's contact: %w", err)
+		}
 	}
 	create := s.Confirmation().Create().
 		SetChannel(g.channel).
@@ -155,27 +161,25 @@ func (m *Module) recordIn(ctx context.Context, s *ent.Scoped, g grant) (*ent.Con
 	}
 	proof, err := g.proof(s.WorkspaceID())
 	if err != nil {
-		return nil, false, err
+		return false, err
 	}
-	id, err := create.
+	err = create.
 		OnConflictColumns(confirmation.FieldWorkspaceID, confirmation.FieldChannel, confirmation.FieldDestination).
 		DoNothing().
-		ID(ctx)
+		Exec(ctx)
 	inserted, err := db.Inserted(err)
 	if err != nil {
-		return nil, false, fmt.Errorf("record confirmation: %w", err)
+		return false, fmt.Errorf("record confirmation: %w", err)
 	}
 	if !inserted {
 		// A concurrent request recorded the destination first: its Confirmation stands, and its
 		// proof is its own.
-		standing, err := standingOf(ctx, s, g.channel, g.destination)
-		return standing, false, err
+		return false, nil
 	}
 	if err := m.bus.PublishIn(ctx, s, proof); err != nil {
-		return nil, false, err
+		return false, err
 	}
-	recorded, err := s.Confirmation().Get(ctx, id)
-	return recorded, err == nil, err
+	return true, nil
 }
 
 // standingOf reads the Confirmation of destination on channel.

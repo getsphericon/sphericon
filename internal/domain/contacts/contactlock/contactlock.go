@@ -73,6 +73,11 @@ func (m *Module) Reference(ctx context.Context, s *ent.Scoped, by predicate.Cont
 	return referenced(s, by).Only(ctx)
 }
 
+// ReferenceAll is Reference of every Contact matching by.
+func (m *Module) ReferenceAll(ctx context.Context, s *ent.Scoped, by predicate.Contact) ([]*ent.Contact, error) {
+	return referenced(s, by).All(ctx)
+}
+
 func referenced(s *ent.Scoped, by predicate.Contact) *ent.ContactQuery {
 	q := s.Contact().Query().Where(by)
 	q.Modify(func(sel *entsql.Selector) { sel.For(entsql.LockKeyShare) })

@@ -132,6 +132,7 @@ type cell struct {
 type layout struct {
 	cells  []cell
 	states bool
+	tags   bool
 }
 
 // newLayout lays out the columns chosen, in their order.
@@ -143,6 +144,7 @@ func newLayout(ctx context.Context, s *ent.Scoped, cols []Column) (layout, error
 			ColumnCountry, ColumnLocale, ColumnBirthday, ColumnCity, ColumnAvatar, ColumnSource,
 			ColumnCreatedAt, ColumnUpdatedAt, ColumnTags:
 			attr := attributes[col]
+			l.tags = l.tags || col == ColumnTags
 			l.cells = append(l.cells, cell{header: string(col), value: func(c *ent.Contact, _ eligibility.ContactStates) string { return attr(c) }})
 		case ColumnEmailChannel, ColumnSMSChannel, ColumnTelegramChannel:
 			l.states = true

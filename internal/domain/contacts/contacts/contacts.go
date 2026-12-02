@@ -232,16 +232,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, src contact.Source, 
 		if len(typed) > 0 {
 			q = q.SetCustomFields(typed)
 		}
-		if err := constraints.Write(ctx, ts, func() (err error) { c, err = q.Save(ctx); return err }); err != nil {
-			return err
-		}
-		if err := m.keepDates(ctx, ts, nil, c); err != nil {
-			return err
-		}
-		if err := m.publishCreated(ctx, ts, c); err != nil {
-			return err
-		}
-		if err := m.publishFieldChanges(ctx, ts, c, nil); err != nil {
+		if c, err = m.written(ctx, ts, nil, q.Save, true); err != nil {
 			return err
 		}
 		if len(in.Tags) == 0 {
@@ -294,15 +285,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		if in.CustomFields.IsClear() {
 			q.ClearCustomFields()
 		}
-		var after *ent.Contact
-		err = constraints.Write(ctx, ts, func() (err error) { after, err = q.Save(ctx); return err })
-		if err != nil {
-			return err
-		}
-		if err := m.keepDates(ctx, ts, before, after); err != nil {
-			return err
-		}
-		if err := m.publishFieldChanges(ctx, ts, after, before.CustomFields); err != nil {
+		if _, err := m.written(ctx, ts, before, q.Save, true); err != nil {
 			return err
 		}
 		names, ok := in.Tags.Get()
@@ -420,22 +403,43 @@ func (m *Module) importIn(ctx context.Context, s *ent.Scoped, src contact.Source
 	return res, nil
 }
 
-func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, src contact.Source, in UpsertInput, ch changes) (Result, error) {
+// prepared is in as an upsert writes it, or its refusal: normalized, with an alias key
+// (ErrIdentityRequired) and its address and attributes within the contract's bounds.
+func prepared(in UpsertInput) (UpsertInput, error) {
 	in = in.normalized()
 	if lo.FromPtr(in.SubjectID) == "" && in.Email == nil && in.Phone == nil {
-		return Result{}, ErrIdentityRequired
+		return in, ErrIdentityRequired
 	}
 	email, err := checked(in.Email, in.City.Ptr(), in.Country.Ptr(), in.Locale.Ptr(), in.Avatar.Ptr())
 	if err != nil {
-		return Result{}, err
+		return in, err
 	}
 	in.Email = email
+	return in, nil
+}
+
+// upsertIn is Upsert in the transaction s is bound to. An import's (ch other than recordChanges)
+// refuses a Custom field value its field's type does not read (checkFieldTypes, ADR 0138).
+func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, src contact.Source, in UpsertInput, ch changes) (Result, error) {
+	in, err := prepared(in)
+	if err != nil {
+		return Result{}, err
+	}
 	phone, err := upsertedPhone(ctx, s, in)
 	if err != nil {
 		return Result{}, err
 	}
 	in.Phone = phone
-	typed, err := m.EnsureCustomFields(ctx, s, in.CustomFields)
+	defined, err := fieldTypes(ctx, s, in.CustomFields)
+	if err != nil {
+		return Result{}, err
+	}
+	if ch != recordChanges {
+		if err := refuseFieldTypes(in.CustomFields, defined); err != nil {
+			return Result{}, err
+		}
+	}
+	typed, err := ensureFields(ctx, s, in.CustomFields, defined)
 	if err != nil {
 		return Result{}, err
 	}
@@ -464,22 +468,37 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, src contact.Source
 	if len(typed) > 0 {
 		q.SetCustomFields(typed)
 	}
-	var c *ent.Contact
-	if err := constraints.Write(ctx, s, func() (err error) { c, err = q.Save(ctx); return err }); err != nil {
+	c, err := m.written(ctx, s, nil, q.Save, ch == recordChanges)
+	if err != nil {
 		return Result{}, err
-	}
-	if err := m.keepDates(ctx, s, nil, c); err != nil {
-		return Result{}, err
-	}
-	if err := m.publishCreated(ctx, s, c); err != nil {
-		return Result{}, err
-	}
-	if ch == recordChanges {
-		if err := m.publishFieldChanges(ctx, s, c, nil); err != nil {
-			return Result{}, err
-		}
 	}
 	return Result{Contact: c, Created: true, Phone: in.Phone}, nil
+}
+
+// written saves a Contact through save, under the constraints' refusals (ErrEmailTaken and its
+// kin), then does what every writer of a Contact owes: its dates kept (keepDates), contact.created
+// for a Contact new to the Workspace (before nil), and, when record, each Custom field it changed
+// recorded (publishFieldChanges).
+func (m *Module) written(ctx context.Context, s *ent.Scoped, before *ent.Contact, save func(context.Context) (*ent.Contact, error), record bool) (*ent.Contact, error) {
+	var c *ent.Contact
+	if err := constraints.Write(ctx, s, func() (err error) { c, err = save(ctx); return err }); err != nil {
+		return nil, err
+	}
+	if err := m.keepDates(ctx, s, before, c); err != nil {
+		return nil, err
+	}
+	var fieldsBefore map[string]any
+	if before == nil {
+		if err := m.publishCreated(ctx, s, c); err != nil {
+			return nil, err
+		}
+	} else {
+		fieldsBefore = before.CustomFields
+	}
+	if !record {
+		return c, nil
+	}
+	return c, m.publishFieldChanges(ctx, s, c, fieldsBefore)
 }
 
 // withGuesses is the Core with the browser's guesses taking a time zone or locale the Core leaves
@@ -547,17 +566,7 @@ func (m *Module) enrich(ctx context.Context, s *ent.Scoped, id int64, in UpsertI
 	if len(typed) > 0 {
 		q.SetCustomFields(lo.Assign(existing.CustomFields, typed))
 	}
-	var c *ent.Contact
-	if err := constraints.Write(ctx, s, func() (err error) { c, err = q.Save(ctx); return err }); err != nil {
-		return nil, err
-	}
-	if err := m.keepDates(ctx, s, existing, c); err != nil {
-		return nil, err
-	}
-	if ch != recordChanges {
-		return c, nil
-	}
-	return c, m.publishFieldChanges(ctx, s, c, existing.CustomFields)
+	return m.written(ctx, s, existing, q.Save, ch == recordChanges)
 }
 
 // claimedOver is a claimed assertion as it may touch existing (ADR 0171): no alias key, since one
@@ -644,6 +653,17 @@ func resolve(ctx context.Context, s *ent.Scoped, by AliasKeys) (*ent.Contact, er
 // matches are the Contacts any of the keys names, and the keys as normalized to match them: a
 // phone is read as an international number, and one that is none resolves nothing.
 func matches(ctx context.Context, s *ent.Scoped, by AliasKeys) ([]*ent.Contact, Attributes, error) {
+	keys, a := aliasKeys(by)
+	if len(keys) == 0 {
+		return nil, a, nil
+	}
+	// One query for all the keys: each is unique in the Workspace, so it matches a row at most.
+	rows, err := s.Contact().Query().Where(contact.Or(keys...)).All(ctx)
+	return rows, a, err
+}
+
+// aliasKeys are the predicates of the keys by gives, and the keys as normalized to match them.
+func aliasKeys(by AliasKeys) ([]predicate.Contact, Attributes) {
 	a := Attributes{SubjectID: by.SubjectID, Email: by.Email, Phone: by.Phone}.normalized()
 	if a.Phone != nil {
 		if p, err := e164(a.Phone, nil); err == nil {
@@ -662,12 +682,7 @@ func matches(ctx context.Context, s *ent.Scoped, by AliasKeys) ([]*ent.Contact, 
 	if a.Phone != nil {
 		keys = append(keys, contact.Phone(*a.Phone))
 	}
-	if len(keys) == 0 {
-		return nil, a, nil
-	}
-	// One query for all the keys: each is unique in the Workspace, so it matches a row at most.
-	rows, err := s.Contact().Query().Where(contact.Or(keys...)).All(ctx)
-	return rows, a, err
+	return keys, a
 }
 
 // ranked is the Contact of rows the keys' rank picks: the one of the subject_id, then the email,
@@ -716,13 +731,21 @@ func rankedKeys(ctx context.Context, s *ent.Scoped, in UpsertInput) (UpsertInput
 // ResolveID resolves an existing Contact by any present alias key (subject_id
 // → email → phone) and returns its id, or 0 if none matches. It never creates a
 // Contact — used by event ingest to attach an event to a Contact by stable identity
-// when one already exists, leaving it anonymous (0) otherwise.
-func (m *Module) ResolveID(ctx context.Context, s *ent.Scoped, keys AliasKeys) (int64, error) {
-	c, err := resolve(ctx, s, keys)
-	if err != nil || c == nil {
+// when one already exists, leaving it anonymous (0) otherwise. The Contact is referenced to the
+// end of the transaction s is bound to (contactlock), so a fact that names it cannot outlive it.
+func (m *Module) ResolveID(ctx context.Context, s *ent.Scoped, by AliasKeys) (int64, error) {
+	keys, a := aliasKeys(by)
+	if len(keys) == 0 {
+		return 0, nil
+	}
+	rows, err := m.locks.ReferenceAll(ctx, s, contact.Or(keys...))
+	if err != nil {
 		return 0, err
 	}
-	return c.ID, nil
+	if c := ranked(rows, a); c != nil {
+		return c.ID, nil
+	}
+	return 0, nil
 }
 
 func (m *Module) publishCreated(ctx context.Context, s *ent.Scoped, c *ent.Contact) error {

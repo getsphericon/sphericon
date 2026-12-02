@@ -29,6 +29,32 @@ func (r *Reads) OwnTelegramUsers(ctx context.Context, s *ent.Scoped, contactID i
 		Strings(ctx)
 }
 
+// OwnTelegramUsersOf is OwnTelegramUsers of each of contactIDs, in one read; a Contact with none
+// has no entry.
+func (r *Reads) OwnTelegramUsersOf(ctx context.Context, s *ent.Scoped, contactIDs []int64) (map[int64][]string, error) {
+	if len(contactIDs) == 0 {
+		return nil, nil
+	}
+	var rows []struct {
+		ContactID   int64  `sql:"contact_id"`
+		Destination string `sql:"destination"`
+	}
+	err := s.Binding().Query().
+		Where(binding.ChannelEQ(binding.ChannelTelegram), binding.ContactIDIn(contactIDs...)).
+		Unique(true).
+		Order(binding.ByContactID(), binding.ByDestination()).
+		Select(binding.FieldContactID, binding.FieldDestination).
+		Scan(ctx, &rows)
+	if err != nil {
+		return nil, err
+	}
+	out := map[int64][]string{}
+	for _, row := range rows {
+		out[row.ContactID] = append(out[row.ContactID], row.Destination)
+	}
+	return out, nil
+}
+
 // TelegramUserContacts are the Contacts a Telegram user is Bound to on any bot of the Workspace by
 // their own Bindings, in the order the Bindings were made: the first is the one Contact an Event of
 // the user names.
