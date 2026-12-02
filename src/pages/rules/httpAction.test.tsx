@@ -43,7 +43,7 @@ const STORED: SiteRuleResource = {
   ...TIMESTAMPS,
 }
 
-const EDIT_ROUTE = routeMount(rulesEditRoute, { workspaceId: 'TestWs01', ruleId: testId(7) })
+const EDIT_ROUTE = routeMount(rulesEditRoute, { workspaceId: '101', ruleId: testId(7) })
 
 test('editing an http action keeps its id and sends no URL or header value it was not given', async () => {
   const bodies: unknown[] = []

@@ -13,17 +13,15 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func TestIDByPublicIDIn(t *testing.T) {
+func TestByIDIn(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*workspaces.Module](env)
 
-	id, err := m.IDByPublicIDIn(t.Context(), env.DB, fixtures.AcmePublicID)
+	w, err := m.ByIDIn(t.Context(), env.DB, fixtures.AcmeID)
 	require.NoError(t, err)
-	assert.EqualValues(t, fixtures.AcmeID, id)
-	_, err = m.IDByPublicIDIn(t.Context(), env.DB, "NoSuchId")
-	require.Error(t, err)
-	_, err = m.IDByPublicIDIn(t.Context(), env.DB, "acmews01")
-	require.Error(t, err, "the id is case-sensitive")
+	assert.EqualValues(t, fixtures.AcmeID, w.ID)
+	_, err = m.ByIDIn(t.Context(), env.DB, 999999)
+	require.True(t, ent.IsNotFound(err))
 }
 
 func TestTheOldestLiveWorkspaceIsNeverADeletedOne(t *testing.T) {

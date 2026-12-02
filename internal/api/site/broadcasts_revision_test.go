@@ -22,7 +22,7 @@ func TestSiteSendNowFromAnEditorLoadedBeforeASegmentChangeIsRefused(t *testing.T
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(fixtures.BroadcastDraftID)}
+	params := siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)}
 	shown, err := c.SiteBroadcastsGet(ctx, params)
 	require.NoError(t, err)
 
@@ -48,7 +48,7 @@ func TestSiteBroadcastWritesOnAStaleRevisionAreRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	update := siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(fixtures.BroadcastDraftID)}
+	update := siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)}
 	read := siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastDraftID))
 
 	first, err := c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: read, Name: siteapi.NewOptName("First")}, update)
@@ -77,12 +77,12 @@ func TestSiteBroadcastPastDraftIsRefusedForItsStatusBeforeItsRevision(t *testing
 	stale := siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastSentID) + 5)
 
 	_, err := c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: stale, Name: siteapi.NewOptName("x")},
-		siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(fixtures.BroadcastSentID)})
+		siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastSentID)})
 	notDraft := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.NotEqual(t, siteapi.ProblemCodeRevisionChanged, notDraft.Code.Value)
 
 	_, err = c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: stale},
-		siteapi.SiteBroadcastsSendParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(fixtures.BroadcastSentID)})
+		siteapi.SiteBroadcastsSendParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastSentID)})
 	notSendable := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.NotEqual(t, siteapi.ProblemCodeRevisionChanged, notSendable.Code.Value)
 }

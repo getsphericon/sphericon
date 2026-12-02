@@ -10,7 +10,7 @@ import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { RecentActivityPage } from './recentActivity.tsx'
 
-const workspaceId = 'TestWs01'
+const workspaceId = '101'
 test('the selected day shows the Contact and links to their history', async () => {
   const contactId = testId(2)
   worker.use(

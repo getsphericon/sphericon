@@ -7,13 +7,14 @@ import { Route as doneRoute } from '../routes/unsubscribed.tsx'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { problem } from '../test/problem.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
-import { routeMount } from '../test/routeMount.ts'
+import { routeMount, withSearch } from '../test/routeMount.ts'
 import { worker } from '../test/worker.ts'
 import { Unsubscribe } from './unsubscribe.tsx'
 import { UnsubscribedPage } from './unsubscribed.tsx'
 
+// The route's search requires the link's token; the page itself takes it as a prop.
 const mount = {
-  ...routeMount(unsubscribeRoute),
+  ...withSearch(routeMount(unsubscribeRoute), { token: 'tok-1' }),
   destinations: [{ route: doneRoute, ui: <UnsubscribedPage /> }],
 }
 

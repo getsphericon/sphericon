@@ -76,7 +76,7 @@ namespace SiteContactCsvExports {
   @post
   @requiresPermissions(#[Permission.contactsExport])
   op create(
-    @path workspaceId: WorkspaceId,
+    @path workspaceId: EntityId,
     @body body: SiteContactCsvExportInput,
   ):
     | {
@@ -94,7 +94,7 @@ namespace SiteContactCsvExports {
   @route("/{token}")
   @requiresPermissions(#[Permission.contactsExport])
   op download(
-    @path workspaceId: WorkspaceId,
+    @path workspaceId: EntityId,
 
     /** The token of the link */
     @path token: string,

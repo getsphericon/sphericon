@@ -21,7 +21,7 @@ func TestSiteTransactionalEmailsList(t *testing.T) {
 	// acme's own transactional sends come from the fixtures; Globex's is the cross-tenant negative case.
 
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	res, err := c.SiteTransactionalEmailsList(ctx, siteapi.SiteTransactionalEmailsListParams{WorkspaceId: fixtures.AcmePublicID})
+	res, err := c.SiteTransactionalEmailsList(ctx, siteapi.SiteTransactionalEmailsListParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 
 	page := res
@@ -35,7 +35,7 @@ func TestSiteTransactionalEmailsFilterByRecipientAndOutcome(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	params := siteapi.SiteTransactionalEmailsListParams{
-		WorkspaceId: fixtures.AcmePublicID,
+		WorkspaceId: fixtures.AcmeID,
 		Destination: siteapi.NewOptString("ETHAN.DATA"),
 		Status:      siteapi.NewOptSiteTransactionalEmailStatus(siteapi.SiteTransactionalEmailStatusSuppressed),
 	}
@@ -56,6 +56,6 @@ func TestSiteTransactionalEmailsRequireAuth(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteAnonymous(t)
 
-	_, err := c.SiteTransactionalEmailsList(t.Context(), siteapi.SiteTransactionalEmailsListParams{WorkspaceId: fixtures.AcmePublicID})
+	_, err := c.SiteTransactionalEmailsList(t.Context(), siteapi.SiteTransactionalEmailsListParams{WorkspaceId: fixtures.AcmeID})
 	require.Error(t, err)
 }

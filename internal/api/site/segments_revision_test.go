@@ -18,7 +18,7 @@ func TestSiteSegmentSaveOnAStaleRevisionIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteSegmentsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(fixtures.SegmentProPlanID)}
+	params := siteapi.SiteSegmentsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.SegmentProPlanID)}
 	read, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams(params))
 	require.NoError(t, err)
 	firstCondition := `{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"first","operator":"has"}]}`
@@ -49,7 +49,7 @@ func TestSiteSegmentUpdateWithoutARevisionIsRefused(t *testing.T) {
 	before := env.DB.Segment.GetX(ctx, fixtures.SegmentProPlanID)
 
 	_, err := c.SiteSegmentsUpdate(ctx, &siteapi.UpdateSegmentInput{Revision: siteapi.Revision(before.Revision), Name: siteapi.NewOptName("Blind")},
-		siteapi.SiteSegmentsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(fixtures.SegmentProPlanID)})
+		siteapi.SiteSegmentsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.SegmentProPlanID)})
 
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	after := env.DB.Segment.GetX(ctx, fixtures.SegmentProPlanID)

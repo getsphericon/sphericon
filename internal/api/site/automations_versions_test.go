@@ -19,7 +19,7 @@ func TestSiteAutomationsReadLiveAndDraftAndUpdateWritesTheDraft(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.WorkspaceId(fixtures.AcmePublicID)
+	workspaceID := siteapi.EntityId(fixtures.AcmeID)
 	id := idStr(fixtures.AutomationHoldDemoID)
 	get := func() *siteapi.SiteAutomationResource {
 		t.Helper()

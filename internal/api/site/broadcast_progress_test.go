@@ -24,7 +24,7 @@ func TestSiteBroadcastProgressAndETA(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 	id := int64(fixtures.BroadcastSendingID)
 	getOf := func(id int64) siteapi.SiteBroadcastDetail {
-		got, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+		got, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 		require.NoError(t, err)
 		res := got
 		return *res
@@ -60,7 +60,7 @@ func TestSiteBroadcastProgressAndETA(t *testing.T) {
 	assert.WithinDuration(t, time.Now().Add(24*time.Hour), time.Time(got), time.Minute, "the second recipient waits a day")
 	env.DB.Workspace.UpdateOneID(fixtures.AcmeID).ClearSendCap().ExecX(ctx)
 
-	list, err := c.SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{WorkspaceId: fixtures.AcmePublicID})
+	list, err := c.SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	listed := list
 	for _, item := range listed.Items {

@@ -28,13 +28,13 @@ func TestSiteEnrollmentKeyRoundTrip(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{Name: "Post-purchase", Trigger: keyedTrigger("order.completed", "order_id")},
-		siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+		siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
-	read, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: created.ID})
+	read, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
 	require.NoError(t, err)
 	unkeyed, err := c.SiteAutomationsUpdate(ctx, &siteapi.UpdateAutomationInput{Revision: read.Revision,
 		Trigger: siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger("order.completed"))},
-		siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: created.ID})
+		siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
 	require.NoError(t, err)
 
 	keyed := testhelper.JSONOf(t, &read.Draft.Value.Trigger)
@@ -50,7 +50,7 @@ func TestSiteRefusesAnEmptyEnrollmentKey(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	_, err := c.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{Name: "Keyless", Trigger: keyedTrigger("order.completed", "")},
-		siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+		siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
 
 	problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Contains(t, problem.Detail.Value, "enrollment key")
@@ -63,7 +63,7 @@ func TestSiteEnrollmentsShowTheirKeyValue(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	listed, err := c.SiteEnrollmentsList(t.Context(), siteapi.SiteEnrollmentsListParams{
-		WorkspaceId: fixtures.AcmePublicID, AutomationId: siteapi.EntityId(fixtures.AutomationOrderSeriesID),
+		WorkspaceId: fixtures.AcmeID, AutomationId: siteapi.EntityId(fixtures.AutomationOrderSeriesID),
 	})
 	require.NoError(t, err)
 

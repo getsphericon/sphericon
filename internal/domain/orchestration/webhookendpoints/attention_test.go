@@ -2,6 +2,7 @@ package webhookendpoints_test
 
 import (
 	"net/http"
+	"strconv"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -13,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -57,7 +57,7 @@ func (r *recording) startAttention() {
 	})
 	require.NoError(r.t, err)
 	r.observeAttention(webhookendpoints.BlockedItem{
-		Kind: events.AttentionSendingDomainVerificationLost, ObjectType: events.AttentionObjectSendingDomain, ObjectID: publicid.Encode(fixtures.SendingDomainLostID),
+		Kind: events.AttentionSendingDomainVerificationLost, ObjectType: events.AttentionObjectSendingDomain, ObjectID: strconv.FormatInt(fixtures.SendingDomainLostID, 10),
 	})
 }
 
@@ -130,7 +130,7 @@ func TestAnotherSubscriberKeepsTheObservedAttentionItems(t *testing.T) {
 	for _, change := range changes {
 		resolvedIDs = append(resolvedIDs, change.ObjectID)
 	}
-	assert.Equal(t, []string{publicid.Encode(fixtures.SendingDomainLostID)}, resolvedIDs)
+	assert.Equal(t, []string{strconv.FormatInt(fixtures.SendingDomainLostID, 10)}, resolvedIDs)
 }
 
 func TestSuccessfulDeliveryCanFinishDuringAttentionObservation(t *testing.T) {

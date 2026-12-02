@@ -7,7 +7,6 @@ import (
 	"io"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 	"github.com/go-faster/errors"
 	"github.com/go-faster/jx"
 )
@@ -16912,7 +16911,7 @@ func (s *EnrollmentStatus) UnmarshalText(data []byte) error {
 	}
 }
 
-type EntityId publicid.ID
+type EntityId int64
 
 type EntryCooldown int32
 
@@ -40606,7 +40605,7 @@ func (s *SiteDeleteWorkspaceInput) SetName(val string) {
 // Ref: #/components/schemas/SiteDeletedWorkspaceResource
 type SiteDeletedWorkspaceResource struct {
 	// The Workspace id.
-	ID WorkspaceId `json:"id"`
+	ID EntityId `json:"id"`
 	// Display name.
 	Name string `json:"name"`
 	// When the Workspace was deleted.
@@ -40619,7 +40618,7 @@ type SiteDeletedWorkspaceResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *SiteDeletedWorkspaceResource) GetID() WorkspaceId {
+func (s *SiteDeletedWorkspaceResource) GetID() EntityId {
 	return s.ID
 }
 
@@ -40644,7 +40643,7 @@ func (s *SiteDeletedWorkspaceResource) GetOnlyOwner() bool {
 }
 
 // SetID sets the value of ID.
-func (s *SiteDeletedWorkspaceResource) SetID(val WorkspaceId) {
+func (s *SiteDeletedWorkspaceResource) SetID(val EntityId) {
 	s.ID = val
 }
 
@@ -42692,7 +42691,7 @@ type SiteOAuthDecisionInput struct {
 	// Space-delimited scopes from the authorization request.
 	Scope OptString `json:"scope"`
 	// Id of the Workspace the Connection will belong to (the signed-in User must be a member).
-	WorkspaceId WorkspaceId `json:"workspaceId"`
+	WorkspaceId EntityId `json:"workspaceId"`
 	// True to approve, false to deny.
 	Approve bool `json:"approve"`
 	// Opt in to the requested send-class scopes (default: not granted).
@@ -42727,7 +42726,7 @@ func (s *SiteOAuthDecisionInput) GetScope() OptString {
 }
 
 // GetWorkspaceId returns the value of WorkspaceId.
-func (s *SiteOAuthDecisionInput) GetWorkspaceId() WorkspaceId {
+func (s *SiteOAuthDecisionInput) GetWorkspaceId() EntityId {
 	return s.WorkspaceId
 }
 
@@ -42772,7 +42771,7 @@ func (s *SiteOAuthDecisionInput) SetScope(val OptString) {
 }
 
 // SetWorkspaceId sets the value of WorkspaceId.
-func (s *SiteOAuthDecisionInput) SetWorkspaceId(val WorkspaceId) {
+func (s *SiteOAuthDecisionInput) SetWorkspaceId(val EntityId) {
 	s.WorkspaceId = val
 }
 
@@ -48237,16 +48236,16 @@ func (s *SiteVerifyEmailInput) SetPassword(val OptString) {
 type SiteVerifyEmailResult struct {
 	// The Workspace to open: the one the User joined by its Join domain (ADR 0051), else the first
 	// Workspace made for them.
-	LandingWorkspaceId WorkspaceId `json:"landingWorkspaceId"`
+	LandingWorkspaceId EntityId `json:"landingWorkspaceId"`
 }
 
 // GetLandingWorkspaceId returns the value of LandingWorkspaceId.
-func (s *SiteVerifyEmailResult) GetLandingWorkspaceId() WorkspaceId {
+func (s *SiteVerifyEmailResult) GetLandingWorkspaceId() EntityId {
 	return s.LandingWorkspaceId
 }
 
 // SetLandingWorkspaceId sets the value of LandingWorkspaceId.
-func (s *SiteVerifyEmailResult) SetLandingWorkspaceId(val WorkspaceId) {
+func (s *SiteVerifyEmailResult) SetLandingWorkspaceId(val EntityId) {
 	s.LandingWorkspaceId = val
 }
 
@@ -48637,7 +48636,7 @@ func (s *SiteWorkspaceHold) SetActionUrl(val NilString) {
 type SiteWorkspaceResource struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	ID WorkspaceId `json:"id"`
+	ID EntityId `json:"id"`
 	// Display name.
 	Name string `json:"name"`
 	// Per-workspace collect write-key (x-collect-key) for the tracking snippet.
@@ -48723,7 +48722,7 @@ type SiteWorkspaceResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *SiteWorkspaceResource) GetID() WorkspaceId {
+func (s *SiteWorkspaceResource) GetID() EntityId {
 	return s.ID
 }
 
@@ -48858,7 +48857,7 @@ func (s *SiteWorkspaceResource) GetRevision() Revision {
 }
 
 // SetID sets the value of ID.
-func (s *SiteWorkspaceResource) SetID(val WorkspaceId) {
+func (s *SiteWorkspaceResource) SetID(val EntityId) {
 	s.ID = val
 }
 
@@ -50284,13 +50283,13 @@ func (s *SmtpConfigKind) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/SoleOwnedWorkspace
 type SoleOwnedWorkspace struct {
 	// The Workspace id.
-	ID WorkspaceId `json:"id"`
+	ID EntityId `json:"id"`
 	// Display name.
 	Name string `json:"name"`
 }
 
 // GetID returns the value of ID.
-func (s *SoleOwnedWorkspace) GetID() WorkspaceId {
+func (s *SoleOwnedWorkspace) GetID() EntityId {
 	return s.ID
 }
 
@@ -50300,7 +50299,7 @@ func (s *SoleOwnedWorkspace) GetName() string {
 }
 
 // SetID sets the value of ID.
-func (s *SoleOwnedWorkspace) SetID(val WorkspaceId) {
+func (s *SoleOwnedWorkspace) SetID(val EntityId) {
 	s.ID = val
 }
 
@@ -56985,8 +56984,6 @@ func (s *WithinLastTestKind) UnmarshalText(data []byte) error {
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
-
-type WorkspaceId string
 
 // The occurrence of a yearly date Trigger an Enrollment was made for: its anniversary year.
 // Ref: #/components/schemas/YearlyEnrollmentOccurrence

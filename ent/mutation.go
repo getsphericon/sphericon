@@ -55093,7 +55093,6 @@ type InstanceStateMutation struct {
 	last_report_sent_at       *time.Time
 	latest_release            *string
 	latest_release_checked_at *time.Time
-	id_key                    *[]byte
 	clearedFields             map[string]struct{}
 	done                      bool
 	oldValue                  func(context.Context) (*InstanceState, error)
@@ -55544,42 +55543,6 @@ func (m *InstanceStateMutation) ResetLatestReleaseCheckedAt() {
 	delete(m.clearedFields, instancestate.FieldLatestReleaseCheckedAt)
 }
 
-// SetIDKey sets the "id_key" field.
-func (m *InstanceStateMutation) SetIDKey(b []byte) {
-	m.id_key = &b
-}
-
-// IDKey returns the value of the "id_key" field in the mutation.
-func (m *InstanceStateMutation) IDKey() (r []byte, exists bool) {
-	v := m.id_key
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldIDKey returns the old "id_key" field's value of the InstanceState entity.
-// If the InstanceState object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *InstanceStateMutation) OldIDKey(ctx context.Context) (v []byte, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldIDKey is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldIDKey requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldIDKey: %w", err)
-	}
-	return oldValue.IDKey, nil
-}
-
-// ResetIDKey resets all changes to the "id_key" field.
-func (m *InstanceStateMutation) ResetIDKey() {
-	m.id_key = nil
-}
-
 // Where appends a list predicates to the InstanceStateMutation builder.
 func (m *InstanceStateMutation) Where(ps ...predicate.InstanceState) {
 	m.predicates = append(m.predicates, ps...)
@@ -55614,7 +55577,7 @@ func (m *InstanceStateMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *InstanceStateMutation) Fields() []string {
-	fields := make([]string, 0, 9)
+	fields := make([]string, 0, 8)
 	if m.created_at != nil {
 		fields = append(fields, instancestate.FieldCreatedAt)
 	}
@@ -55638,9 +55601,6 @@ func (m *InstanceStateMutation) Fields() []string {
 	}
 	if m.latest_release_checked_at != nil {
 		fields = append(fields, instancestate.FieldLatestReleaseCheckedAt)
-	}
-	if m.id_key != nil {
-		fields = append(fields, instancestate.FieldIDKey)
 	}
 	return fields
 }
@@ -55666,8 +55626,6 @@ func (m *InstanceStateMutation) Field(name string) (ent.Value, bool) {
 		return m.LatestRelease()
 	case instancestate.FieldLatestReleaseCheckedAt:
 		return m.LatestReleaseCheckedAt()
-	case instancestate.FieldIDKey:
-		return m.IDKey()
 	}
 	return nil, false
 }
@@ -55693,8 +55651,6 @@ func (m *InstanceStateMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldLatestRelease(ctx)
 	case instancestate.FieldLatestReleaseCheckedAt:
 		return m.OldLatestReleaseCheckedAt(ctx)
-	case instancestate.FieldIDKey:
-		return m.OldIDKey(ctx)
 	}
 	return nil, fmt.Errorf("unknown InstanceState field %s", name)
 }
@@ -55759,13 +55715,6 @@ func (m *InstanceStateMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetLatestReleaseCheckedAt(v)
-		return nil
-	case instancestate.FieldIDKey:
-		v, ok := value.([]byte)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetIDKey(v)
 		return nil
 	}
 	return fmt.Errorf("unknown InstanceState field %s", name)
@@ -55866,9 +55815,6 @@ func (m *InstanceStateMutation) ResetField(name string) error {
 		return nil
 	case instancestate.FieldLatestReleaseCheckedAt:
 		m.ResetLatestReleaseCheckedAt()
-		return nil
-	case instancestate.FieldIDKey:
-		m.ResetIDKey()
 		return nil
 	}
 	return fmt.Errorf("unknown InstanceState field %s", name)
@@ -110859,7 +110805,6 @@ type WorkspaceMutation struct {
 	revision                                 *int64
 	addrevision                              *int64
 	name                                     *string
-	public_id                                *string
 	collect_key                              *string
 	require_confirmed_opt_in                 *bool
 	confirmation_from_email                  *string
@@ -111446,42 +111391,6 @@ func (m *WorkspaceMutation) OldName(ctx context.Context) (v string, err error) {
 // ResetName resets all changes to the "name" field.
 func (m *WorkspaceMutation) ResetName() {
 	m.name = nil
-}
-
-// SetPublicID sets the "public_id" field.
-func (m *WorkspaceMutation) SetPublicID(s string) {
-	m.public_id = &s
-}
-
-// PublicID returns the value of the "public_id" field in the mutation.
-func (m *WorkspaceMutation) PublicID() (r string, exists bool) {
-	v := m.public_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldPublicID returns the old "public_id" field's value of the Workspace entity.
-// If the Workspace object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *WorkspaceMutation) OldPublicID(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldPublicID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldPublicID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPublicID: %w", err)
-	}
-	return oldValue.PublicID, nil
-}
-
-// ResetPublicID resets all changes to the "public_id" field.
-func (m *WorkspaceMutation) ResetPublicID() {
-	m.public_id = nil
 }
 
 // SetCollectKey sets the "collect_key" field.
@@ -117153,7 +117062,7 @@ func (m *WorkspaceMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *WorkspaceMutation) Fields() []string {
-	fields := make([]string, 0, 37)
+	fields := make([]string, 0, 36)
 	if m.created_at != nil {
 		fields = append(fields, workspace.FieldCreatedAt)
 	}
@@ -117168,9 +117077,6 @@ func (m *WorkspaceMutation) Fields() []string {
 	}
 	if m.name != nil {
 		fields = append(fields, workspace.FieldName)
-	}
-	if m.public_id != nil {
-		fields = append(fields, workspace.FieldPublicID)
 	}
 	if m.collect_key != nil {
 		fields = append(fields, workspace.FieldCollectKey)
@@ -117283,8 +117189,6 @@ func (m *WorkspaceMutation) Field(name string) (ent.Value, bool) {
 		return m.Revision()
 	case workspace.FieldName:
 		return m.Name()
-	case workspace.FieldPublicID:
-		return m.PublicID()
 	case workspace.FieldCollectKey:
 		return m.CollectKey()
 	case workspace.FieldRequireConfirmedOptIn:
@@ -117366,8 +117270,6 @@ func (m *WorkspaceMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldRevision(ctx)
 	case workspace.FieldName:
 		return m.OldName(ctx)
-	case workspace.FieldPublicID:
-		return m.OldPublicID(ctx)
 	case workspace.FieldCollectKey:
 		return m.OldCollectKey(ctx)
 	case workspace.FieldRequireConfirmedOptIn:
@@ -117473,13 +117375,6 @@ func (m *WorkspaceMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetName(v)
-		return nil
-	case workspace.FieldPublicID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetPublicID(v)
 		return nil
 	case workspace.FieldCollectKey:
 		v, ok := value.(string)
@@ -117959,9 +117854,6 @@ func (m *WorkspaceMutation) ResetField(name string) error {
 		return nil
 	case workspace.FieldName:
 		m.ResetName()
-		return nil
-	case workspace.FieldPublicID:
-		m.ResetPublicID()
 		return nil
 	case workspace.FieldCollectKey:
 		m.ResetCollectKey()

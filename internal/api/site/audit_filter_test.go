@@ -89,7 +89,7 @@ func TestAuditFiltersNarrowListAndExportAlike(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			tc.list.WorkspaceId, tc.export.WorkspaceId = fixtures.GlobexPublicID, fixtures.GlobexPublicID
+			tc.list.WorkspaceId, tc.export.WorkspaceId = fixtures.GlobexID, fixtures.GlobexID
 			res, err := owner.SiteAuditList(ctx, tc.list)
 			require.NoError(t, err)
 			page := res
@@ -107,7 +107,7 @@ func TestAuditFilteredCursorPaginates(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	ctx := t.Context()
 	params := siteapi.SiteAuditListParams{
-		WorkspaceId: fixtures.GlobexPublicID, TargetType: siteapi.NewOptString("integration"), Limit: siteapi.NewOptInt32(1),
+		WorkspaceId: fixtures.GlobexID, TargetType: siteapi.NewOptString("integration"), Limit: siteapi.NewOptInt32(1),
 	}
 	res, err := owner.SiteAuditList(ctx, params)
 	require.NoError(t, err)

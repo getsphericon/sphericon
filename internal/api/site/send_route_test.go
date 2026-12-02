@@ -20,7 +20,7 @@ func TestSiteAutomationPublishIsAConflictWhileAStepsIntegrationCannotSend(t *tes
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.WorkspaceId(fixtures.AcmePublicID)
+	workspaceID := siteapi.EntityId(fixtures.AcmeID)
 	id := idStr(fixtures.AutomationHoldDemoID)
 	_, err := c.SiteAutomationsUpdate(ctx, &siteapi.UpdateAutomationInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, int64(id))),
 		Steps: testhelper.SitePathEdit(
@@ -42,7 +42,7 @@ func TestSiteBroadcastScheduleIsAConflictWhileItsIntegrationCannotSend(t *testin
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.WorkspaceId(fixtures.AcmePublicID)
+	workspaceID := siteapi.EntityId(fixtures.AcmeID)
 	id := idStr(fixtures.BroadcastDraftID)
 	_, err := c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(id))),
 		IntegrationId: siteapi.NewOptNilEntityId(idStr(fixtures.IntegrationAcmeSesID)),

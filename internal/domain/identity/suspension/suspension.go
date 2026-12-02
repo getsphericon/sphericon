@@ -8,12 +8,11 @@ package suspension
 import (
 	"context"
 	"fmt"
+	"strconv"
 	"strings"
 	"unicode/utf8"
 
 	"github.com/samber/lo"
-
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -81,8 +80,8 @@ type SuspendInput struct {
 	Reason string
 }
 
-// suspend is Suspender.Suspend of the Workspace target resolves in its transaction.
-func (s *Suspender) suspend(ctx context.Context, target workspaceTarget, in SuspendInput) (bool, error) {
+// suspend is Suspender.Suspend; an unknown Workspace is an ent NotFound error.
+func (s *Suspender) suspend(ctx context.Context, workspaceID int64, in SuspendInput) (bool, error) {
 	by := in.By
 	reason := strings.TrimSpace(in.Reason)
 	if err := by.validate(); err != nil {
@@ -93,8 +92,7 @@ func (s *Suspender) suspend(ctx context.Context, target workspaceTarget, in Susp
 	}
 	changed := false
 	err := s.bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
-		workspaceID, err := target(ctx, tx)
-		if err != nil {
+		if _, err := s.workspaces.ByIDIn(ctx, tx, workspaceID); err != nil {
 			return err
 		}
 		moved, err := s.workspaces.SuspendIn(ctx, tx, workspaceID, workspaces.SuspendInput{Kind: by.Kind, ByID: lo.EmptyableToPtr(by.ID), Reason: reason})
@@ -111,15 +109,14 @@ func (s *Suspender) suspend(ctx context.Context, target workspaceTarget, in Susp
 	return changed, err
 }
 
-// unsuspend is Suspender.Unsuspend of the Workspace target resolves in its transaction.
-func (s *Suspender) unsuspend(ctx context.Context, target workspaceTarget, by Actor) (bool, error) {
+// unsuspend is Suspender.Unsuspend; an unknown Workspace is an ent NotFound error.
+func (s *Suspender) unsuspend(ctx context.Context, workspaceID int64, by Actor) (bool, error) {
 	if err := by.validate(); err != nil {
 		return false, err
 	}
 	changed := false
 	err := s.bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
-		workspaceID, err := target(ctx, tx)
-		if err != nil {
+		if _, err := s.workspaces.ByIDIn(ctx, tx, workspaceID); err != nil {
 			return err
 		}
 		moved, err := s.workspaces.UnsuspendIn(ctx, tx, workspaceID)
@@ -131,21 +128,6 @@ func (s *Suspender) unsuspend(ctx context.Context, target workspaceTarget, by Ac
 			map[string]any{diffSuspended: events.Change(true, false)})
 	})
 	return changed, err
-}
-
-// workspaceTarget resolves, in a suspension's transaction, the key of the Workspace it changes.
-type workspaceTarget func(ctx context.Context, tx *ent.Client) (int64, error)
-
-// byKey is the Workspace with this internal key.
-func byKey(workspaceID int64) workspaceTarget {
-	return func(context.Context, *ent.Client) (int64, error) { return workspaceID, nil }
-}
-
-// byPublicID is the Workspace with this Workspace id (ADR 0043), the address an operator types.
-func (s *Suspender) byPublicID(publicID string) workspaceTarget {
-	return func(ctx context.Context, tx *ent.Client) (int64, error) {
-		return s.workspaces.IDByPublicIDIn(ctx, tx, publicID)
-	}
 }
 
 // SetAbuseExemptInput is who changes a Workspace's abuse exemption, and whether it is exempt.
@@ -240,7 +222,7 @@ func recordWorkspaceAudit(ctx context.Context, tx *ent.Client, pub events.Publis
 		Actor:       by.auditActor(),
 		Action:      action,
 		TargetType:  workspace.Label,
-		TargetID:    publicid.Encode(workspaceID),
+		TargetID:    strconv.FormatInt(workspaceID, 10),
 		TargetName:  ws.Name,
 		Diff:        diff,
 	})

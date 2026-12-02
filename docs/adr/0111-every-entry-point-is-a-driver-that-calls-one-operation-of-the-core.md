@@ -53,7 +53,7 @@ driver rules at all:
     builds and publishes the event itself. Its hooks handler looks up an Integration by its ingest
     key and builds the scope the use case runs in.
   - `cmd/` is `unowned`, so nothing checks the CLI. Its operations live in `internal/app`
-    (ADR 0104), with raw lookups of their own (`workspaces.IDByPublicID`, a User by email).
+    (ADR 0104), with raw lookups of their own (`workspaces.Exists`, a User by email).
   - The Enterprise Edition's workers, consumers and schedules are in `ee/jobs.go` (`ee-edition`),
     and the send-outcome subscriber is in the wiring.
 - **Rules in the runner.** The Broadcast worker decides when to give up and what a stale transition

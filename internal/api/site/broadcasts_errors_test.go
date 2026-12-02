@@ -21,7 +21,7 @@ func TestSiteBroadcastsErrorBranches(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	acme, foreign := siteapi.WorkspaceId(fixtures.AcmePublicID), siteapi.WorkspaceId(fixtures.GlobexPublicID)
+	acme, foreign := siteapi.EntityId(fixtures.AcmeID), siteapi.EntityId(fixtures.GlobexID)
 	draft := idStr(fixtures.BroadcastDraftID)
 	missing := idStr(99999)
 	// Every Schedule below is refused before its revision is read: foreign, missing or sending.
@@ -106,11 +106,11 @@ func TestSiteBroadcastsListPaginatesAndRequiresAuth(t *testing.T) {
 	ctx := t.Context()
 
 	res, err := c.SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{
-		WorkspaceId: fixtures.AcmePublicID, Page: siteapi.NewOptInt32(2), PageSize: siteapi.NewOptInt32(2),
+		WorkspaceId: fixtures.AcmeID, Page: siteapi.NewOptInt32(2), PageSize: siteapi.NewOptInt32(2),
 	})
 	require.NoError(t, err)
 	page := res
-	all, err := c.SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{WorkspaceId: fixtures.AcmePublicID, PageSize: siteapi.NewOptInt32(100)})
+	all, err := c.SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{WorkspaceId: fixtures.AcmeID, PageSize: siteapi.NewOptInt32(100)})
 	require.NoError(t, err)
 	pageIDs := broadcastIDs(page.Items)
 	assert.Equal(t, lo.Slice(broadcastIDs(all.Items), 2, 4), pageIDs, "the third and fourth Broadcasts")
@@ -118,10 +118,10 @@ func TestSiteBroadcastsListPaginatesAndRequiresAuth(t *testing.T) {
 	assert.Greater(t, page.TotalItems, int32(4))
 	assert.Greater(t, page.TotalPages, int32(2))
 
-	_, err = c.SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{WorkspaceId: fixtures.GlobexPublicID})
+	_, err = c.SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{WorkspaceId: fixtures.GlobexID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
-	_, err = env.SiteAnonymous(t).SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{WorkspaceId: fixtures.AcmePublicID})
+	_, err = env.SiteAnonymous(t).SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{WorkspaceId: fixtures.AcmeID})
 	require.Error(t, err)
 }
 
@@ -131,7 +131,7 @@ func TestSiteBroadcastsTestSendDeliversPreview(t *testing.T) {
 	ctx := t.Context()
 
 	_, err := c.SiteBroadcastsTestSend(ctx, &siteapi.TestSendBroadcastInput{Email: siteapi.NewOptEmailAddress("preview@example.com")},
-		siteapi.SiteBroadcastsTestSendParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(fixtures.BroadcastDraftID)})
+		siteapi.SiteBroadcastsTestSendParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)})
 	require.NoError(t, err)
 
 	msgs := env.CustomerMail.Messages()

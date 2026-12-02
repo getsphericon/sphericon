@@ -82,9 +82,9 @@ func TestAnEventIsDeliveredToTheEndpointsThatSelectIt(t *testing.T) {
 	assert.ElementsMatch(t, []string{"id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"}, lo.Keys(body))
 	assert.Equal(t, published[0].ID, body["id"])
 	assert.Equal(t, systemevent.ContactCreated, body["type"])
-	assert.Equal(t, string(fixtures.AcmePublicID), body["workspaceId"], "the Workspace by the public id the APIs show")
+	assert.EqualValues(t, fixtures.AcmeID, body["workspaceId"])
 	assert.Equal(t, fixtures.ContactAliceEmail, body["subject"])
-	assert.Equal(t, testhelper.ID(fixtures.ContactAliceID), body["contactId"])
+	assert.EqualValues(t, fixtures.ContactAliceID, body["contactId"])
 }
 
 // A provider notification keeps its semantic source identity across redelivery, so a receiver
@@ -179,7 +179,7 @@ func TestAttentionChangesDeliverPublicDetailsAndStableIDs(t *testing.T) {
 	resolved := start.Add(time.Minute)
 	change := events.AttentionChange{
 		WorkspaceID: fixtures.InitechID, Kind: "workspaceSuspended", ObjectType: "workspace",
-		ObjectID: string(fixtures.InitechPublicID), StartedAt: start,
+		ObjectID: testhelper.ID(fixtures.InitechID), StartedAt: start,
 	}
 	publishEvent(t, env, &change)
 	publishEvent(t, env, &change)
@@ -196,13 +196,13 @@ func TestAttentionChangesDeliverPublicDetailsAndStableIDs(t *testing.T) {
 	deliveryIDs := lo.Map(queued, func(d jobs.DeliverWebhookArgs, _ int) string { return d.DeliveryID })
 	assert.Equal(t, lo.Uniq(deliveryIDs), deliveryIDs, "each change has an id of its own")
 	byName := make(map[string][]any)
-	object := map[string]any{"type": "workspace", "id": string(fixtures.InitechPublicID)}
+	object := map[string]any{"type": "workspace", "id": testhelper.ID(fixtures.InitechID)}
 	for _, d := range queued {
 		assert.EqualValues(t, fixtures.WebhookInitechAuditID, d.EndpointID)
 		body := bodyOf(t, d)
 		assert.Equal(t, d.DeliveryID, body["id"])
 		assert.Equal(t, d.EventName, body["type"])
-		assert.Equal(t, string(fixtures.InitechPublicID), body["workspaceId"])
+		assert.EqualValues(t, fixtures.InitechID, body["workspaceId"])
 		byName[d.EventName] = append(byName[d.EventName], body["data"])
 	}
 	assert.Equal(t, []any{map[string]any{

@@ -361,35 +361,25 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped) (*ent.Workspace, error)
 	return s.Workspace(ctx)
 }
 
-// ByPublicIDIn loads the Workspace a Workspace id (ADR 0043) names, live or deleted, through c
-// (the raw client or the caller's transaction): an operator addresses a Workspace by its id (a
-// suspension from the command line, the Staff console). An unknown id is an ent NotFound error.
-func (m *Module) ByPublicIDIn(ctx context.Context, c *ent.Client, publicID string) (*ent.Workspace, error) {
-	w, err := c.Workspace.Query().Where(workspace.PublicID(publicID)).Only(ctx)
+// ByIDIn loads the Workspace with this id, live or deleted, through c (the raw client or the
+// caller's transaction): an operator addresses a Workspace by its id (a suspension from the command
+// line, the Staff console). An unknown id is an ent NotFound error.
+func (m *Module) ByIDIn(ctx context.Context, c *ent.Client, id int64) (*ent.Workspace, error) {
+	w, err := c.Workspace.Get(ctx, id)
 	if err != nil {
-		return nil, fmt.Errorf("workspace %q: %w", publicID, err)
+		return nil, fmt.Errorf("workspace %d: %w", id, err)
 	}
 	return w, nil
 }
 
-// IDByPublicIDIn is the internal key of the Workspace ByPublicIDIn loads.
-func (m *Module) IDByPublicIDIn(ctx context.Context, c *ent.Client, publicID string) (int64, error) {
-	w, err := m.ByPublicIDIn(ctx, c, publicID)
-	if err != nil {
-		return 0, err
-	}
-	return w.ID, nil
-}
-
-// IDByPublicID resolves a Workspace id (ADR 0043) an operator types to the internal key, whatever
-// the Workspace's deletion state: the event history of a Workspace is read while it awaits
-// deletion. An unknown one is ErrNotFound.
-func (m *Module) IDByPublicID(ctx context.Context, publicID string) (int64, error) {
-	id, err := m.IDByPublicIDIn(ctx, m.client, publicID)
+// Exists is nil for an id that names a Workspace, whatever its deletion state: the event history
+// of a Workspace is read while it awaits deletion. An unknown one is ErrNotFound.
+func (m *Module) Exists(ctx context.Context, id int64) error {
+	_, err := m.ByIDIn(ctx, m.client, id)
 	if ent.IsNotFound(err) {
-		return 0, fmt.Errorf("%w: %w", ErrNotFound, err)
+		return fmt.Errorf("%w: %w", ErrNotFound, err)
 	}
-	return id, err
+	return err
 }
 
 // Live is a Workspace that is not deleted (ADR 0043): every lookup that must not reach a

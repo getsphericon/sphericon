@@ -2,6 +2,7 @@ package condition_test
 
 import (
 	"encoding/json"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -10,7 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 )
 
 // A stored Condition is a document a client wrote, read by one decode. Whatever its entries, the
@@ -59,7 +59,7 @@ func FuzzCompileEventFilterReadsAnyDocument(f *testing.F) {
 	f.Add(`{"kind":"group","combinator":"or","not":true,"entries":[{"kind":"property","key":"a","test":{"kind":"text","operator":"beginsWith","value":"x"}}]}`)
 	f.Add(`{"kind":"property","of":{"kind":"trigger"},"key":"tag","test":{"kind":"text","operator":"eq","value":"vip"}}`)
 	f.Add(`{"kind":"tag","name":"vip","operator":"has"}`)
-	f.Add(`{"kind":"sentBy","sender":"broadcast","id":"` + publicid.Encode(7) + `"}`)
+	f.Add(`{"kind":"sentBy","sender":"broadcast","id":"` + strconv.FormatInt(7, 10) + `"}`)
 	f.Add(`{"kind":"sentBy","sender":"rule","id":"0000000000000000000000"}`)
 	f.Add(`{"kind":"group","combinator":"and","entries":"nope"}`)
 	f.Add(`42`)

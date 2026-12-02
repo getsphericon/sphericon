@@ -189,7 +189,7 @@ func TestSignOutEverywhereEndsEverySessionIncludingTheActingOne(t *testing.T) {
 	assert.Negative(t, cleared.MaxAge)
 	assert.Empty(t, env.SystemMail.Messages())
 
-	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID, events.ActionUserSignOutEverywhere)
+	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmeID, events.ActionUserSignOutEverywhere)
 	targets := auditTargetIDs(got)
 	require.Equal(t, []string{testhelper.ID(fixtures.OwnerJohnID)}, targets)
 	assert.Equal(t, "John", got[0].Actor.Name.Value)

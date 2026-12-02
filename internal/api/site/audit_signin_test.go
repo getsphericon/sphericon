@@ -26,8 +26,8 @@ func diffOf(t *testing.T, e siteapi.AuditEntryResource) string {
 // the two Workspaces Mary belongs to, read by each one's Owner.
 func entriesInMarysWorkspaces(t *testing.T, env *testhelper.TestEnv, action string) (acme, globex []siteapi.AuditEntryResource) {
 	t.Helper()
-	return entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID, action),
-		entriesNamed(t, env, fixtures.OwnerJaneEmail, fixtures.GlobexPublicID, action)
+	return entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmeID, action),
+		entriesNamed(t, env, fixtures.OwnerJaneEmail, fixtures.GlobexID, action)
 }
 
 func TestAuditProviderLoginNamesTheProviderInEachOfTheUsersWorkspaces(t *testing.T) {
@@ -66,13 +66,13 @@ func TestAuditProviderLoginBehindASecondFactorIsRecordedWithTheProvider(t *testi
 	env, fake, clock := signinEnvOnClock(t)
 	resp := signInWith(t, fake, env.NewRedirectBrowser(t), samIdentity, "")
 	challenge := challengeOf(t, resp)
-	before := entriesNamed(t, env, fixtures.OwnerJaneEmail, fixtures.GlobexPublicID, events.ActionUserLogin)
+	before := entriesNamed(t, env, fixtures.OwnerJaneEmail, fixtures.GlobexID, events.ActionUserLogin)
 	require.Empty(t, before, "the challenge alone is not a login")
 
 	response := secondStepStatus(t, env, challenge, samTOTP(t, clock))
 	require.Equal(t, http.StatusOK, response.Code)
 
-	got := entriesNamed(t, env, fixtures.OwnerJaneEmail, fixtures.GlobexPublicID, events.ActionUserLogin)
+	got := entriesNamed(t, env, fixtures.OwnerJaneEmail, fixtures.GlobexID, events.ActionUserLogin)
 	gotTargets := auditTargetIDs(got)
 	require.Equal(t, []string{testhelper.ID(fixtures.SecondFactorSamID)}, gotTargets)
 	diff := diffOf(t, got[0])

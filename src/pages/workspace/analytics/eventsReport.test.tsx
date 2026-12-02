@@ -10,9 +10,9 @@ import { worker } from '../../../test/worker.ts'
 import { EventsReportPage } from './eventsReport.tsx'
 
 // The test router does not run the section's search validation, so the window is spelled out.
-const base = routeMount(eventsRoute, { workspaceId: 'TestWs01' })
+const base = routeMount(eventsRoute, { workspaceId: '101' })
 const mount = withSearch(base, { range: '7d' })
-const feedPath = routeMount(activityRoute, { workspaceId: 'TestWs01' }).initialPath
+const feedPath = routeMount(activityRoute, { workspaceId: '101' }).initialPath
 
 test('lists each action with its counts and last occurrence', async () => {
   worker.use(

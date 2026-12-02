@@ -26,14 +26,14 @@ var (
 
 // Report reports the change of the Workspace id: what it did when changed, that nothing changed
 // otherwise, and nothing but the error of a change that failed.
-func (c StandingChange) Report(w io.Writer, id string, changed bool, err error) error {
+func (c StandingChange) Report(w io.Writer, id int64, changed bool, err error) error {
 	if err != nil {
 		return err
 	}
 	if !changed {
-		_, _ = fmt.Fprintf(w, "workspace %q %s; nothing changed\n", id, c.unchanged)
+		_, _ = fmt.Fprintf(w, "workspace %d %s; nothing changed\n", id, c.unchanged)
 		return nil
 	}
-	_, _ = fmt.Fprintf(w, "workspace %q %s\n", id, c.changed)
+	_, _ = fmt.Fprintf(w, "workspace %d %s\n", id, c.changed)
 	return nil
 }

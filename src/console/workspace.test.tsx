@@ -22,12 +22,12 @@ import { routeMount } from '../test/routeMount.ts'
 import { worker } from '../test/worker.ts'
 import { ConsoleWorkspacePage } from './workspace.tsx'
 
-const MOUNT = routeMount(consoleWorkspaceRoute, { workspaceId: 'HooliWs5' })
+const MOUNT = routeMount(consoleWorkspaceRoute, { workspaceId: '5' })
 
 const HOOLI: StaffWorkspaceDetailResource = {
   discardedAt: null,
   erasedAt: null,
-  id: 'HooliWs5',
+  id: '5',
   name: 'Hooli',
   createdAt: '2026-01-01T00:00:00Z',
   suspension: {
@@ -266,7 +266,7 @@ test('shows the metadata and who suspended the workspace, and why', async () => 
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
 
   await expect.element(screen.getByRole('heading', { name: 'Hooli' })).toBeInTheDocument()
-  await expect.element(screen.getByText('HooliWs5', { exact: true })).toBeInTheDocument()
+  await expect.element(screen.getByText('5', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Staff member op-fixture')).toBeInTheDocument()
   await expect.element(screen.getByText('abuse report')).toBeInTheDocument()
 })
@@ -386,7 +386,7 @@ test('suspending needs a reason, and sends it only after the confirm button', as
   await dialog.getByRole('textbox', { name: /Reason/ }).fill('  abuse report ')
   await dialog.getByRole('button', { name: 'Suspend sending' }).click()
 
-  await expect.poll(() => suspended).toEqual([{ id: 'HooliWs5', body: { reason: 'abuse report' } }])
+  await expect.poll(() => suspended).toEqual([{ id: '5', body: { reason: 'abuse report' } }])
 })
 
 test('lifting a suspension asks for confirmation first', async () => {
@@ -409,7 +409,7 @@ test('lifting a suspension asks for confirmation first', async () => {
 
   await screen.getByRole('dialog').getByRole('button', { name: 'Lift suspension' }).click()
 
-  await expect.poll(() => lifted).toEqual(['HooliWs5'])
+  await expect.poll(() => lifted).toEqual(['5'])
 })
 
 test('a no-op says nothing changed', async () => {
@@ -448,7 +448,7 @@ test('shows that a workspace has no Send cap and sets one', async () => {
   await expectAccessible()
   await dialog.getByRole('button', { name: 'Save' }).click()
 
-  await expect.poll(() => set).toEqual([{ id: 'HooliWs5', body: { perDay: 5000 } }])
+  await expect.poll(() => set).toEqual([{ id: '5', body: { perDay: 5000 } }])
   await expect.element(screen.getByText('Send cap saved')).toBeInTheDocument()
 })
 
@@ -501,7 +501,7 @@ test('shows a workspace Send cap and removes it only after the confirm button', 
   await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Remove Send cap' }).click()
 
-  await expect.poll(() => cleared).toEqual(['HooliWs5'])
+  await expect.poll(() => cleared).toEqual(['5'])
 })
 
 test('an instance without Send caps shows no Send cap', async () => {
@@ -605,7 +605,7 @@ test('exempting asks for confirmation first, then calls the API', async () => {
   await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Exempt from detector' }).click()
 
-  await expect.poll(() => exempted).toEqual(['HooliWs5'])
+  await expect.poll(() => exempted).toEqual(['5'])
 })
 
 test('an exempt workspace offers to police it again', async () => {
@@ -637,5 +637,5 @@ test('an exempt workspace offers to police it again', async () => {
   await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Police again' }).click()
 
-  await expect.poll(() => policed).toEqual(['HooliWs5'])
+  await expect.poll(() => policed).toEqual(['5'])
 })

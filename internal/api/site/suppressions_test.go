@@ -21,7 +21,7 @@ func TestSiteSuppressionsCRUD(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.WorkspaceId(fixtures.AcmePublicID)
+	workspaceID := siteapi.EntityId(fixtures.AcmeID)
 
 	// Create normalizes the destination and defaults the reason to manual.
 	created, err := c.SiteSuppressionsCreate(ctx, &siteapi.SiteCreateSuppressionInput{Destination: "Blocked@Example.com"},
@@ -74,7 +74,7 @@ func TestSiteSuppressionsListHidesLiftedRows(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.WorkspaceId(fixtures.AcmePublicID)
+	workspaceID := siteapi.EntityId(fixtures.AcmeID)
 
 	activeList, err := c.SiteSuppressionsList(ctx, siteapi.SiteSuppressionsListParams{WorkspaceId: workspaceID, PageSize: siteapi.NewOptInt32(100)})
 	require.NoError(t, err)
@@ -97,7 +97,7 @@ func TestSiteSuppressionsListLinksTheAssociatedContact(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	page, err := c.SiteSuppressionsList(t.Context(), siteapi.SiteSuppressionsListParams{
-		WorkspaceId: siteapi.WorkspaceId(fixtures.AcmePublicID), PageSize: siteapi.NewOptInt32(100),
+		WorkspaceId: fixtures.AcmeID, PageSize: siteapi.NewOptInt32(100),
 	})
 	require.NoError(t, err)
 	item, found := lo.Find(page.Items, func(item siteapi.SiteSuppressionResource) bool {
@@ -112,7 +112,7 @@ func TestSiteSuppressionsRequireOwnedWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	_, err := c.SiteSuppressionsList(t.Context(), siteapi.SiteSuppressionsListParams{WorkspaceId: "NoSuchWs"})
+	_, err := c.SiteSuppressionsList(t.Context(), siteapi.SiteSuppressionsListParams{WorkspaceId: 999999})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
@@ -122,7 +122,7 @@ func TestSiteSuppressionsRefuseABlankDestinationOnItsField(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	_, err := c.SiteSuppressionsCreate(t.Context(), &siteapi.SiteCreateSuppressionInput{Destination: "   "},
-		siteapi.SiteSuppressionsCreateParams{WorkspaceId: siteapi.WorkspaceId(fixtures.AcmePublicID)})
+		siteapi.SiteSuppressionsCreateParams{WorkspaceId: fixtures.AcmeID})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Equal(t, "invalid destination", refused.Detail.Value)

@@ -41,7 +41,7 @@ func writeBody(t *testing.T, env *testhelper.TestEnv, id int64, html string) {
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsUpdate(t.Context(), &siteapi.UpdateBroadcastInput{
 		Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, id)),
 		Content:  testhelper.SiteEmailEdit(siteapi.EmailBroadcastContentInput{Body: siteapi.NewOptString(html)}),
-	}, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+	}, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 }
 
@@ -101,7 +101,7 @@ func scheduleIn(t *testing.T, env *testhelper.TestEnv, email string, id int64) {
 	t.Helper()
 	_, err := env.SiteActor(t, email).SiteBroadcastsSchedule(t.Context(),
 		&siteapi.ScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, id)), ScheduledAt: siteapi.Timestamp(time.Now().Add(time.Hour))},
-		siteapi.SiteBroadcastsScheduleParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+		siteapi.SiteBroadcastsScheduleParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 }
 
@@ -181,7 +181,7 @@ func TestATestSendMakesNoHostKnown(t *testing.T) {
 
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsTestSend(t.Context(),
 		&siteapi.TestSendBroadcastInput{Email: siteapi.NewOptEmailAddress(fixtures.OwnerJohnEmail)},
-		siteapi.SiteBroadcastsTestSendParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+		siteapi.SiteBroadcastsTestSendParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 	sent := env.CustomerMail.Messages()
 	recipients := testhelper.MailRecipients(sent)
@@ -199,7 +199,7 @@ func TestATransactionalSendMakesNoHostKnown(t *testing.T) {
 	body := `<p><a href="https://news.shopfront.io/">read</a></p>`
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteTemplatesUpdate(ctx,
 		&siteapi.UpdateTemplateInput{Revision: 1, Body: siteapi.NewOptString(body)},
-		siteapi.SiteTemplatesUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(fixtures.TemplateWithVariablesID)})
+		siteapi.SiteTemplatesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.TemplateWithVariablesID)})
 	require.NoError(t, err)
 	_, err = env.ExternalScoped(t, apitokens.ScopeEmailsSend).EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
 		TemplateId:  externalapi.EntityId(fixtures.TemplateWithVariablesID),
@@ -223,7 +223,7 @@ func writeContent(t *testing.T, env *testhelper.TestEnv, id int64, content sitea
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsUpdate(t.Context(), &siteapi.UpdateBroadcastInput{
 		Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, id)),
 		Content:  content,
-	}, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+	}, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 }
 

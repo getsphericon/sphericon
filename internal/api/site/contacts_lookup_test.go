@@ -12,7 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func lookup(t *testing.T, c *siteapi.Client, workspaceID siteapi.WorkspaceId, email string) *siteapi.SiteContactHoldings {
+func lookup(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityId, email string) *siteapi.SiteContactHoldings {
 	t.Helper()
 	res, err := c.SiteContactsLookup(t.Context(), siteapi.SiteContactsLookupParams{
 		WorkspaceId: workspaceID,
@@ -27,7 +27,7 @@ func TestSiteContactsLookupCountsWhatIsHeldForAContact(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	got := lookup(t, c, fixtures.AcmePublicID, fixtures.ContactExportSubjectEmail)
+	got := lookup(t, c, fixtures.AcmeID, fixtures.ContactExportSubjectEmail)
 	assert.True(t, got.ContactHeld)
 	assert.Equal(t, int32(3), got.Events)
 	assert.Equal(t, int32(2), got.DeliveryRecords)
@@ -40,7 +40,7 @@ func TestSiteContactsLookupNormalizesTheAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	got := lookup(t, c, fixtures.AcmePublicID, "Export.Subject@Example.com")
+	got := lookup(t, c, fixtures.AcmeID, "Export.Subject@Example.com")
 	assert.True(t, got.ContactHeld)
 }
 
@@ -49,7 +49,7 @@ func TestSiteContactsLookupAddressWithoutContact(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
 
-	got := lookup(t, c, fixtures.InitechPublicID, fixtures.OutboundMessageStrangerDestination)
+	got := lookup(t, c, fixtures.InitechID, fixtures.OutboundMessageStrangerDestination)
 	assert.False(t, got.ContactHeld)
 	assert.Equal(t, int32(1), got.DeliveryRecords)
 	assert.Equal(t, int32(0), got.Events)
@@ -60,7 +60,7 @@ func TestSiteContactsLookupUnknownAddressIsZeros(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	got := lookup(t, c, fixtures.AcmePublicID, "nobody@nowhere.test")
+	got := lookup(t, c, fixtures.AcmeID, "nobody@nowhere.test")
 	assert.Equal(t, siteapi.SiteContactHoldings{}, *got)
 }
 
@@ -69,7 +69,7 @@ func TestSiteContactsLookupNeverMatchesAnotherWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	got := lookup(t, c, fixtures.AcmePublicID, fixtures.ContactGlobexEmail)
+	got := lookup(t, c, fixtures.AcmeID, fixtures.ContactGlobexEmail)
 	assert.Equal(t, siteapi.SiteContactHoldings{}, *got)
 }
 
@@ -78,11 +78,11 @@ func TestSiteContactsLookupIsOwnerAndAdminOnly(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	admin := env.SiteActor(t, fixtures.InitechAdminAdaEmail)
-	lookup(t, admin, fixtures.InitechPublicID, fixtures.ContactErasableEmail)
+	lookup(t, admin, fixtures.InitechID, fixtures.ContactErasableEmail)
 
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
 	_, err := member.SiteContactsLookup(t.Context(), siteapi.SiteContactsLookupParams{
-		WorkspaceId: fixtures.AcmePublicID,
+		WorkspaceId: fixtures.AcmeID,
 		Email:       fixtures.ContactExportSubjectEmail,
 	})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
@@ -94,7 +94,7 @@ func TestSiteContactsLookupRejectsAnInvalidAddress(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	_, err := c.SiteContactsLookup(t.Context(), siteapi.SiteContactsLookupParams{
-		WorkspaceId: fixtures.AcmePublicID,
+		WorkspaceId: fixtures.AcmeID,
 		Email:       "not an address",
 	})
 
@@ -107,6 +107,6 @@ func TestSiteContactsLookupAcceptsAPaddedAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	got := lookup(t, c, fixtures.AcmePublicID, " Export.Subject@Example.com ")
+	got := lookup(t, c, fixtures.AcmeID, " Export.Subject@Example.com ")
 	assert.True(t, got.ContactHeld)
 }

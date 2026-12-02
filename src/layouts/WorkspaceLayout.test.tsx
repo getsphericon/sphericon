@@ -23,7 +23,7 @@ import { routeMount } from '../test/routeMount.ts'
 import { worker } from '../test/worker.ts'
 import { WorkspaceLayout } from './WorkspaceLayout.tsx'
 
-const MOUNT = routeMount(workspaceRoute, { workspaceId: 'AcmeWs01' })
+const MOUNT = routeMount(workspaceRoute, { workspaceId: '1' })
 
 // Most users own no Workspace: the release banner is refused to them.
 beforeEach(() => {
@@ -32,7 +32,7 @@ beforeEach(() => {
 
 const workspace = (over: Partial<SiteWorkspaceResource>): SiteWorkspaceResource =>
   workspacePayload({
-    id: 'AcmeWs01',
+    id: '1',
     collectKey: 'ck',
     postalAddress: null,
     role: 'member',
@@ -67,7 +67,7 @@ test('the settings pages replace the workspace sidebar with the settings one', a
   worker.use(list([workspace({})]))
   const { screen } = await renderWithRouter(
     <WorkspaceLayout />,
-    routeMount(teamRoute, { workspaceId: 'AcmeWs01' }),
+    routeMount(teamRoute, { workspaceId: '1' }),
   )
 
   await expect
@@ -170,20 +170,20 @@ test('a hold without an action URL shows no link and no contact line, even to a 
 })
 
 test('the switcher navigates to the chosen workspace overview', async () => {
-  worker.use(list([workspace({}), workspace({ name: 'Beta', id: 'BetaWs02' })]))
+  worker.use(list([workspace({}), workspace({ name: 'Beta', id: '102' })]))
   const { screen, router } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
 
   await screen.getByRole('combobox').click()
-  await screen.getByRole('option', { name: 'Beta BetaWs02' }).click()
+  await screen.getByRole('option', { name: 'Beta 102' }).click()
 
   await expect
     .poll(() => router.state.location.pathname)
-    .toBe(routeMount(overviewRoute, { workspaceId: 'BetaWs02' }).initialPath)
+    .toBe(routeMount(overviewRoute, { workspaceId: '102' }).initialPath)
 })
 
 // TagsProbe stands in for a workspace page whose query the server refuses.
 function TagsProbe() {
-  useQuery({ ...siteTagsListOptions({ path: { workspaceId: 'AcmeWs01' } }), retry: false })
+  useQuery({ ...siteTagsListOptions({ path: { workspaceId: '1' } }), retry: false })
   return null
 }
 

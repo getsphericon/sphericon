@@ -73,7 +73,7 @@ func TestTheEffectiveConsentOfOneDestinationFollowsTheDefault(t *testing.T) {
 	m := testhelper.Module[*engagementtracking.Module](env)
 	s := env.DB.Scoped(fixtures.AcmeID)
 	_, err := testhelper.Module[*workspaces.Module](env).SetEngagementTrackingDefault(t.Context(), s,
-		env.WorkspaceRevision(t.Context(), t, string(fixtures.AcmePublicID)), workspace.EngagementTrackingDefaultDontTrack)
+		env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID), workspace.EngagementTrackingDefaultDontTrack)
 	require.NoError(t, err)
 
 	liam, err := m.Of(t.Context(), s, channels.Email, fixtures.ContactLiamEmail)

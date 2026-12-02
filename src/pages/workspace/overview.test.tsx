@@ -65,7 +65,7 @@ const withRevenue = (
 })
 
 // The test router does not run the route's search validation, so the period is spelled out.
-const base = routeMount(overviewRoute, { workspaceId: 'TestWs01' })
+const base = routeMount(overviewRoute, { workspaceId: '101' })
 const noSends: SiteAnalyticsSending = {
   broadcast: 0,
   automation: 0,
@@ -228,13 +228,13 @@ test('each item says what is wrong and links to where it is fixed', async () => 
     .toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Open email settings' }))
-    .toHaveAttribute('href', '/workspaces/TestWs01/settings/channels/email')
+    .toHaveAttribute('href', '/workspaces/101/settings/channels/email')
   await expect
     .element(screen.getByText('2 runs of Welcome series failed this week'))
     .toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Open the automation' }))
-    .toHaveAttribute('href', `/workspaces/TestWs01/automations/${testId(100)}`)
+    .toHaveAttribute('href', `/workspaces/101/automations/${testId(100)}`)
   await expect.element(screen.getByText(/sent its daily sending limit/)).toBeInTheDocument()
 })
 
@@ -264,7 +264,7 @@ test('a refused integration links to the form that saves its credentials', async
     .toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Save its credentials' }))
-    .toHaveAttribute('href', `/workspaces/TestWs01/settings/integrations/${testId(8)}/credentials`)
+    .toHaveAttribute('href', `/workspaces/101/settings/integrations/${testId(8)}/credentials`)
 })
 
 test('refused integrations in one row each link to their own credentials', async () => {
@@ -302,10 +302,10 @@ test('refused integrations in one row each link to their own credentials', async
     .toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'News bot' }))
-    .toHaveAttribute('href', `/workspaces/TestWs01/settings/integrations/${testId(9)}/credentials`)
+    .toHaveAttribute('href', `/workspaces/101/settings/integrations/${testId(9)}/credentials`)
   await expect
     .element(screen.getByRole('link', { name: 'Twilio' }))
-    .toHaveAttribute('href', `/workspaces/TestWs01/settings/integrations/${testId(8)}/credentials`)
+    .toHaveAttribute('href', `/workspaces/101/settings/integrations/${testId(8)}/credentials`)
 })
 
 test('items of one kind are one sentence that names them all, with one link', async () => {
@@ -470,14 +470,14 @@ test('grouped broadcasts link each by its name, and differ by what holds them', 
     .toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Spring launch' }))
-    .toHaveAttribute('href', `/workspaces/TestWs01/broadcasts/${testId(12)}/report`)
+    .toHaveAttribute('href', `/workspaces/101/broadcasts/${testId(12)}/report`)
   await expect
     .element(screen.getByRole('link', { name: 'Summer launch' }))
-    .toHaveAttribute('href', `/workspaces/TestWs01/broadcasts/${testId(13)}/report`)
+    .toHaveAttribute('href', `/workspaces/101/broadcasts/${testId(13)}/report`)
   await expect.element(screen.getByText(/Autumn launch is on hold/)).toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Open the broadcast' }))
-    .toHaveAttribute('href', `/workspaces/TestWs01/broadcasts/${testId(14)}/report`)
+    .toHaveAttribute('href', `/workspaces/101/broadcasts/${testId(14)}/report`)
 })
 
 test('an automation that cannot send says why and links to it', async () => {
@@ -511,7 +511,7 @@ test('an automation that cannot send says why and links to it', async () => {
     .toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Open the automation' }))
-    .toHaveAttribute('href', `/workspaces/TestWs01/automations/${testId(31)}`)
+    .toHaveAttribute('href', `/workspaces/101/automations/${testId(31)}`)
 })
 
 test('an unfinished checklist is shown with its steps', async () => {
@@ -538,7 +538,7 @@ test('an unfinished checklist is shown with its steps', async () => {
   await expect.element(screen.getByText('Waiting for DNS')).toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Connect Twilio' }))
-    .toHaveAttribute('href', '/workspaces/TestWs01/settings/channels/sms')
+    .toHaveAttribute('href', '/workspaces/101/settings/channels/sms')
 })
 
 test('a finished checklist is not shown', async () => {
@@ -590,10 +590,10 @@ test('a new Workspace sees what to do and no wall of zeros', async () => {
   await expect.element(screen.getByText('Nothing is sending or scheduled')).not.toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Add broadcast' }))
-    .toHaveAttribute('href', '/workspaces/TestWs01/broadcasts/new')
+    .toHaveAttribute('href', '/workspaces/101/broadcasts/new')
   await expect
     .element(screen.getByRole('link', { name: 'Add automation' }))
-    .toHaveAttribute('href', '/workspaces/TestWs01/automations')
+    .toHaveAttribute('href', '/workspaces/101/automations')
   await expect.element(screen.getByText('Last 30 days')).not.toBeInTheDocument()
   await expect.element(screen.getByText('Sending', { exact: true })).not.toBeInTheDocument()
   await expect.element(screen.getByText('Audience', { exact: true })).not.toBeInTheDocument()
@@ -630,7 +630,7 @@ test('the period shows what was sent through every surface and the audience', as
   await expect.element(screen.getByText('110', { exact: true })).toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Email metrics' }))
-    .toHaveAttribute('href', '/workspaces/TestWs01/analytics/email-metrics?range=30d')
+    .toHaveAttribute('href', '/workspaces/101/analytics/email-metrics?range=30d')
 })
 
 test('the Sending card shows each domain with its rates over their denominators and links to the report', async () => {
@@ -680,7 +680,7 @@ test('the Sending card shows each domain with its rates over their denominators 
     .toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Deliverability' }))
-    .toHaveAttribute('href', '/workspaces/TestWs01/analytics/deliverability?range=30d')
+    .toHaveAttribute('href', '/workspaces/101/analytics/deliverability?range=30d')
 })
 
 test('the Sending card shows the rates of the last 24 hours even when the period sent nothing', async () => {
@@ -747,13 +747,13 @@ test('the contact step offers every way to add one and no single page', async ()
   await expect.element(screen.getByText('Add your first Contact')).toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Install the tracker' }))
-    .toHaveAttribute('href', '/workspaces/TestWs01/settings/tracking')
+    .toHaveAttribute('href', '/workspaces/101/settings/tracking')
   await expect
     .element(screen.getByRole('link', { name: 'Use the API' }))
-    .toHaveAttribute('href', '/workspaces/TestWs01/settings/api-keys')
+    .toHaveAttribute('href', '/workspaces/101/settings/api-keys')
   await expect
     .element(screen.getByRole('link', { name: 'Add one by hand' }))
-    .toHaveAttribute('href', '/workspaces/TestWs01/contacts')
+    .toHaveAttribute('href', '/workspaces/101/contacts')
 })
 
 test('a done contact step offers no action', async () => {
@@ -1000,7 +1000,7 @@ test('orders in another currency are named with the way to change the currency',
     .toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Change the reporting currency' }))
-    .toHaveAttribute('href', '/workspaces/TestWs01/settings')
+    .toHaveAttribute('href', '/workspaces/101/settings')
 })
 
 test('revenue is shown beside an unfinished checklist too', async () => {

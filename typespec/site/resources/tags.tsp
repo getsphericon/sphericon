@@ -23,7 +23,7 @@ namespace SiteTags {
   @route("/tags")
   @get
   @requiresPermissions(#[])
-  op list(@path workspaceId: WorkspaceId, ...PageQuery, ...SiteListSearch):
+  op list(@path workspaceId: EntityId, ...PageQuery, ...SiteListSearch):
     | Page<SiteTagResource>
     | Problem;
 
@@ -32,7 +32,7 @@ namespace SiteTags {
   @get
   @requiresPermissions(#[])
   op listForContact(
-    @path workspaceId: WorkspaceId,
+    @path workspaceId: EntityId,
     @path contactId: EntityId,
     ...PageQuery,
   ): Page<SiteTagResource> | Problem;
@@ -42,7 +42,7 @@ namespace SiteTags {
   @post
   @requiresPermissions(#[])
   op apply(
-    @path workspaceId: WorkspaceId,
+    @path workspaceId: EntityId,
     @path contactId: EntityId,
     @body body: ApplyTagInput,
   ): SiteTagResource | Problem;
@@ -51,7 +51,7 @@ namespace SiteTags {
   @route("/tags/{id}")
   @delete
   @requiresPermissions(#[])
-  op delete(@path workspaceId: WorkspaceId, @path id: EntityId):
+  op delete(@path workspaceId: EntityId, @path id: EntityId):
     | NoContentResponse
     | Problem;
 
@@ -60,7 +60,7 @@ namespace SiteTags {
   @delete
   @requiresPermissions(#[])
   op remove(
-    @path workspaceId: WorkspaceId,
+    @path workspaceId: EntityId,
     @path contactId: EntityId,
     @path name: string,
   ): NoContentResponse | Problem;

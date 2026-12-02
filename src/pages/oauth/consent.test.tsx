@@ -24,7 +24,7 @@ const request = {
 }
 
 const workspace = workspacePayload({
-  id: 'AcmeWs01',
+  id: '1',
   postalAddress: null,
 })
 
@@ -117,7 +117,7 @@ test('approving without the send opt-in does not allow sending', async () => {
     .toMatchObject([
       {
         clientId: 'fixture-client',
-        workspaceId: 'AcmeWs01',
+        workspaceId: '1',
         approve: true,
         allowSend: false,
         state: 'xyz',

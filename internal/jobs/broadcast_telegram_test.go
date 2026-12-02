@@ -301,7 +301,7 @@ func TestATelegramBroadcastIsHeldWhileItsBotIsRefusedAndResumesWhenTheTokenIsSav
 	assert.True(t, env.DB.BroadcastRecipient.Query().Where(broadcastrecipient.ID(ids[0]), broadcasts.Pending()).ExistX(ctx))
 	assert.Equal(t, holdreason.ProviderRefused, *env.DB.Broadcast.GetX(ctx, id).HoldReason)
 	c := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
-	got, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.LacunaPublicID, ID: siteapi.EntityId(id)})
+	got, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.LacunaID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 	shown := got
 	assert.Equal(t, siteapi.NewNilHoldReason(siteapi.HoldReasonProviderRefused), shown.HoldReason, "the Broadcast shows why it waits")
@@ -312,7 +312,7 @@ func TestATelegramBroadcastIsHeldWhileItsBotIsRefusedAndResumesWhenTheTokenIsSav
 				Kind: siteapi.TelegramConfigInputKindTelegram, Token: rotated,
 			}),
 		}),
-	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.LacunaPublicID, ID: bot.Integration.ID})
+	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.LacunaID, ID: bot.Integration.ID})
 	require.NoError(t, err)
 
 	require.NoError(t, deliverRecipient(ctx, env.DB, mod, ids[0]))

@@ -17,7 +17,7 @@ import { EngagementTrackingDefaultSection } from './EngagementTrackingDefaultSec
 
 const workspace = (over: Partial<SiteWorkspaceResource> = {}): SiteWorkspaceResource =>
   workspacePayload({
-    id: 'AcmeWs01',
+    id: '1',
     revision: 3,
     permissions: ['workspace:update'],
     role: 'admin',

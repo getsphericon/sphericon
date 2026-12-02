@@ -22,11 +22,11 @@ var afterRitasGrace = time.Date(2026, 3, 9, 0, 0, 0, 0, time.UTC)
 func TestAMemberIsAdmittedToTheirWorkspaceWithItsScopeAndTheirMembership(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	got, err := testhelper.Module[*admission.Module](env).Admit(t.Context(), admission.Request{UserID: fixtures.MemberMaryID, Workspace: fixtures.AcmePublicID})
+	got, err := testhelper.Module[*admission.Module](env).Admit(t.Context(), admission.Request{UserID: fixtures.MemberMaryID, WorkspaceID: fixtures.AcmeID})
 
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.AcmeMemberMembershipID, got.Membership.ID)
-	assert.Equal(t, fixtures.AcmePublicID, got.Membership.Edges.Workspace.PublicID, "the Workspace is loaded")
+	assert.EqualValues(t, fixtures.AcmeID, got.Membership.Edges.Workspace.ID, "the Workspace is loaded")
 	assert.EqualValues(t, fixtures.MemberMaryID, got.Membership.Edges.User.ID, "and the User")
 	require.NotNil(t, got.Scoped)
 	assert.EqualValues(t, fixtures.AcmeID, got.Scoped.WorkspaceID())
@@ -47,13 +47,13 @@ func TestTheRefusalsComeInOneOrder(t *testing.T) {
 	env := testhelper.Setup(t)
 	module := testhelper.Module[*admission.Module](env)
 
-	_, notMember := module.Admit(t.Context(), admission.Request{UserID: fixtures.UmbrellaOwnerRitaID, Workspace: fixtures.KramericaPublicID})
-	_, withheld := module.Admit(t.Context(), admission.Request{UserID: fixtures.UmbrellaOwnerRitaID, Workspace: fixtures.UmbrellaPublicID, At: afterRitasGrace})
+	_, notMember := module.Admit(t.Context(), admission.Request{UserID: fixtures.UmbrellaOwnerRitaID, WorkspaceID: fixtures.KramericaID})
+	_, withheld := module.Admit(t.Context(), admission.Request{UserID: fixtures.UmbrellaOwnerRitaID, WorkspaceID: fixtures.UmbrellaID, At: afterRitasGrace})
 	env.PutSignupItemsInEffect(t.Context(), fixtures.ServiceTermsID)
-	_, pendingAndNotMember := module.Admit(t.Context(), admission.Request{UserID: fixtures.UmbrellaOwnerRitaID, Workspace: fixtures.KramericaPublicID})
-	_, pendingAndWithheld := module.Admit(t.Context(), admission.Request{UserID: fixtures.UmbrellaOwnerRitaID, Workspace: fixtures.UmbrellaPublicID, At: afterRitasGrace})
+	_, pendingAndNotMember := module.Admit(t.Context(), admission.Request{UserID: fixtures.UmbrellaOwnerRitaID, WorkspaceID: fixtures.KramericaID})
+	_, pendingAndWithheld := module.Admit(t.Context(), admission.Request{UserID: fixtures.UmbrellaOwnerRitaID, WorkspaceID: fixtures.UmbrellaID, At: afterRitasGrace})
 	_, letThrough := module.Admit(t.Context(), admission.Request{
-		UserID: fixtures.UmbrellaOwnerRitaID, Workspace: fixtures.UmbrellaPublicID, At: afterRitasGrace,
+		UserID: fixtures.UmbrellaOwnerRitaID, WorkspaceID: fixtures.UmbrellaID, At: afterRitasGrace,
 		WhileAcceptancePending: true, StrongSession: true,
 	})
 
@@ -69,9 +69,9 @@ func TestAUserWithARequiredAcceptancePendingIsRefusedInAndOutOfAWorkspace(t *tes
 	module := testhelper.Module[*admission.Module](env)
 	env.PutSignupItemsInEffect(t.Context(), fixtures.ServiceTermsID)
 
-	_, inWorkspace := module.Admit(t.Context(), admission.Request{UserID: fixtures.MemberMaryID, Workspace: fixtures.AcmePublicID})
+	_, inWorkspace := module.Admit(t.Context(), admission.Request{UserID: fixtures.MemberMaryID, WorkspaceID: fixtures.AcmeID})
 	_, outside := module.Admit(t.Context(), admission.Request{UserID: fixtures.MemberMaryID})
-	_, letThrough := module.Admit(t.Context(), admission.Request{UserID: fixtures.MemberMaryID, Workspace: fixtures.AcmePublicID, WhileAcceptancePending: true})
+	_, letThrough := module.Admit(t.Context(), admission.Request{UserID: fixtures.MemberMaryID, WorkspaceID: fixtures.AcmeID, WhileAcceptancePending: true})
 
 	require.ErrorIs(t, inWorkspace, users.ErrAcceptancePending)
 	require.ErrorIs(t, outside, users.ErrAcceptancePending)
@@ -84,7 +84,7 @@ func TestTheTwoFactorRequirementLetsThroughWhatTheRequestAllows(t *testing.T) {
 	env := testhelper.Setup(t)
 	module := testhelper.Module[*admission.Module](env)
 	admit := func(r admission.Request) error {
-		r.UserID, r.Workspace = fixtures.UmbrellaOwnerRitaID, fixtures.UmbrellaPublicID
+		r.UserID, r.WorkspaceID = fixtures.UmbrellaOwnerRitaID, fixtures.UmbrellaID
 		_, err := module.Admit(t.Context(), r)
 		return err
 	}
@@ -101,7 +101,7 @@ func TestTheTwoFactorRequirementLetsThroughWhatTheRequestAllows(t *testing.T) {
 func TestATokenIsAdmittedToItsMembershipAsTheSessionWouldBe(t *testing.T) {
 	env := testhelper.Setup(t)
 	module := testhelper.Module[*admission.Module](env)
-	member, err := testhelper.Module[*memberships.Module](env).Scope(t.Context(), fixtures.UmbrellaOwnerRitaID, fixtures.UmbrellaPublicID)
+	member, err := testhelper.Module[*memberships.Module](env).Scope(t.Context(), fixtures.UmbrellaOwnerRitaID, fixtures.UmbrellaID)
 	require.NoError(t, err)
 	rita := member.Membership
 

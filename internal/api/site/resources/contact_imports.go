@@ -2,6 +2,7 @@ package resources
 
 import (
 	"io"
+	"strconv"
 
 	"github.com/samber/lo"
 
@@ -9,14 +10,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/csvimport"
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 	"github.com/getsphericon/sphericon/internal/kernel/sitelinks"
 )
 
 // contactImportReportURL is the path the browser follows to download an import's refused rows'
 // report: the contract's SiteContactImports report under the /site prefix (ADR 0138).
 func contactImportReportURL(l contactimports.ReportLink) string {
-	return sitelinks.ContactImportsReport(l.Workspace, publicid.Encode(l.ImportID), l.Token).String()
+	return sitelinks.ContactImportsReport(strconv.FormatInt(l.WorkspaceID, 10), strconv.FormatInt(l.ImportID, 10), l.Token).String()
 }
 
 // contactImportMapping is the mapping of an import in the contract's shape: each column by its

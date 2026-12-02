@@ -15,7 +15,7 @@ import { worker } from '../../test/worker.ts'
 import { formatDateTime } from '../../utils/datetime.ts'
 import { CapturedMessagesListPage } from './list.tsx'
 
-const LIST_ROUTE = routeMount(capturedMessagesRoute, { workspaceId: 'TestWs01' })
+const LIST_ROUTE = routeMount(capturedMessagesRoute, { workspaceId: '101' })
 
 const WELCOME: SiteCapturedMessageSummary = {
   id: testId(1),

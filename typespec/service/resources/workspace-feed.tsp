@@ -20,7 +20,7 @@ model ServiceWorkspaceOwner {
 /** A Workspace with all of its owners, as the feed reports it */
 model ServiceWorkspaceResource {
   /** The Workspace id: its short opaque public address (ADR 0043) */
-  id: WorkspaceId;
+  id: EntityId;
 
   name: string;
 

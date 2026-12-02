@@ -108,7 +108,7 @@ func TestAnSMSStepThroughAMessagingServiceSendsFromTheService(t *testing.T) {
 		Name:   "Acme service",
 		Config: testhelper.SiteTwilio(account.SID, "", account.AuthToken, service),
 		Params: siteapi.NewOptJsonObject(testhelper.TwilioAuthToken(account.AuthToken)),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	automationID := smsAutomation(t, env, smsStep(testhelper.TwilioAccount{Integration: row}, "Hello"))
 	confirmSMS(t, env, fixtures.ContactTexterPhone)

@@ -22,9 +22,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func (h *harness) setExempt(t *testing.T, c *staffeeapi.Client, id string, exempt bool) *staffeeapi.StaffWorkspaceChange {
+func (h *harness) setExempt(t *testing.T, c *staffeeapi.Client, id int64, exempt bool) *staffeeapi.StaffWorkspaceChange {
 	t.Helper()
-	wid := staffeeapi.WorkspaceId(id)
+	wid := staffeeapi.EntityId(id)
 	var change *staffeeapi.StaffWorkspaceChange
 	var err error
 	if exempt {
@@ -40,9 +40,9 @@ func TestAnStaffExemptsAndUnexemptsAWorkspaceAndBothAreAudited(t *testing.T) {
 	h := newHarness(t)
 	c, _ := h.staffSession(t)
 
-	exempted := h.setExempt(t, c, fixtures.AcmePublicID, true)
-	again := h.setExempt(t, c, fixtures.AcmePublicID, true)
-	lifted := h.setExempt(t, c, fixtures.AcmePublicID, false)
+	exempted := h.setExempt(t, c, fixtures.AcmeID, true)
+	again := h.setExempt(t, c, fixtures.AcmeID, true)
+	lifted := h.setExempt(t, c, fixtures.AcmeID, false)
 	h.env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 
 	assert.True(t, exempted.Changed)
@@ -63,7 +63,7 @@ func TestExemptingAnUnknownWorkspaceIsNotFound(t *testing.T) {
 	h := newHarness(t)
 	c, _ := h.staffSession(t)
 
-	_, err := c.StaffWorkspacesExempt(t.Context(), staffeeapi.StaffWorkspacesExemptParams{WorkspaceId: "NoSuchId"})
+	_, err := c.StaffWorkspacesExempt(t.Context(), staffeeapi.StaffWorkspacesExemptParams{WorkspaceId: 999999})
 
 	testhelper.StaffeeRefusal(t, err, http.StatusNotFound)
 }
@@ -72,11 +72,11 @@ func TestAnExemptWorkspaceStaysListedAndCanStillBeSuspendedByHand(t *testing.T) 
 	h := newHarness(t)
 	c, _ := h.staffSession(t)
 
-	page := h.listWorkspaces(t, c, staffeeapi.StaffWorkspacesListParams{Search: staffeeapi.NewOptString(fixtures.KramericaPublicID)})
-	change := h.suspend(t, c, fixtures.KramericaPublicID, "verified abuse")
+	page := h.listWorkspaces(t, c, staffeeapi.StaffWorkspacesListParams{Search: staffeeapi.NewOptString(testhelper.ID(fixtures.KramericaID))})
+	change := h.suspend(t, c, fixtures.KramericaID, "verified abuse")
 
-	ids := lo.Map(page.Items, func(w staffeeapi.StaffWorkspaceResource, _ int) staffeeapi.WorkspaceId { return w.ID })
-	require.Equal(t, []staffeeapi.WorkspaceId{fixtures.KramericaPublicID}, ids)
+	ids := lo.Map(page.Items, func(w staffeeapi.StaffWorkspaceResource, _ int) staffeeapi.EntityId { return w.ID })
+	require.Equal(t, []staffeeapi.EntityId{fixtures.KramericaID}, ids)
 	assert.True(t, page.Items[0].Exempt)
 	assert.True(t, change.Changed)
 }
@@ -84,12 +84,12 @@ func TestAnExemptWorkspaceStaysListedAndCanStillBeSuspendedByHand(t *testing.T) 
 func TestUnsuspendingFromTheConsoleRecordsTheClearance(t *testing.T) {
 	h := newHarness(t)
 	c, _ := h.staffSession(t)
-	before := h.workspaceDetail(t, c, fixtures.HooliPublicID)
+	before := h.workspaceDetail(t, c, fixtures.HooliID)
 	require.True(t, before.Abuse.ClearedAt.Null)
 
-	h.unsuspend(t, c, fixtures.HooliPublicID)
+	h.unsuspend(t, c, fixtures.HooliID)
 
-	after := h.workspaceDetail(t, c, fixtures.HooliPublicID)
+	after := h.workspaceDetail(t, c, fixtures.HooliID)
 	require.False(t, after.Abuse.ClearedAt.Null)
 	assert.WithinDuration(t, time.Now(), time.Time(after.Abuse.ClearedAt.Value), time.Minute)
 }
@@ -113,7 +113,7 @@ func TestTheDetailShowsTheDetectorsStandingAndLastNotices(t *testing.T) {
 	notified := time.Now().Add(-time.Hour)
 	h.env.DB.WorkspaceStanding.Update().Where(workspacestanding.WorkspaceID(fixtures.SoylentID)).SetAbuseWarningNotifiedAt(notified).ExecX(t.Context())
 
-	detail := h.workspaceDetail(t, c, fixtures.SoylentPublicID)
+	detail := h.workspaceDetail(t, c, fixtures.SoylentID)
 
 	require.False(t, detail.Abuse.Warning.Null, "its rates are over the limits")
 	assert.Equal(t, "mail.soylent.test", detail.Abuse.Warning.Value.Domain)
@@ -125,9 +125,9 @@ func TestTheDetailShowsTheDetectorsStandingAndLastNotices(t *testing.T) {
 func TestAnExemptWorkspaceHasNoWarningButKeepsItsRates(t *testing.T) {
 	h := newHarness(t, testhelper.WithStaffVolumeFloor(8))
 	c, _ := h.staffSession(t)
-	h.setExempt(t, c, fixtures.SoylentPublicID, true)
+	h.setExempt(t, c, fixtures.SoylentID, true)
 
-	detail := h.workspaceDetail(t, c, fixtures.SoylentPublicID)
+	detail := h.workspaceDetail(t, c, fixtures.SoylentID)
 
 	assert.True(t, detail.Abuse.Warning.Null)
 	assert.True(t, detail.Abuse.Exempt)

@@ -578,7 +578,7 @@ namespace SiteContactImports {
   @post
   @requiresPermissions(#[Permission.contactsImport])
   op upload(
-    @path workspaceId: WorkspaceId,
+    @path workspaceId: EntityId,
     @header contentType: "text/csv",
     @body body: bytes,
   ): SiteContactImport | Problem;
@@ -587,7 +587,7 @@ namespace SiteContactImports {
   @get
   @route("/{importId}")
   @requiresPermissions(#[Permission.contactsImport])
-  op get(@path workspaceId: WorkspaceId, @path importId: EntityId):
+  op get(@path workspaceId: EntityId, @path importId: EntityId):
     | SiteContactImport
     | Problem;
 
@@ -601,7 +601,7 @@ namespace SiteContactImports {
   @route("/{importId}/mapping")
   @requiresPermissions(#[Permission.contactsImport])
   op saveMapping(
-    @path workspaceId: WorkspaceId,
+    @path workspaceId: EntityId,
     @path importId: EntityId,
     @body body: ContactImportMappingInput,
   ): SiteContactImport | Problem;
@@ -610,7 +610,7 @@ namespace SiteContactImports {
   @get
   @route("/{importId}/preview")
   @requiresPermissions(#[Permission.contactsImport])
-  op preview(@path workspaceId: WorkspaceId, @path importId: EntityId):
+  op preview(@path workspaceId: EntityId, @path importId: EntityId):
     | SiteContactImportPreview
     | Problem;
 
@@ -626,7 +626,7 @@ namespace SiteContactImports {
   @post
   @route("/{importId}/run")
   @requiresPermissions(#[Permission.contactsImport])
-  op run(@path workspaceId: WorkspaceId, @path importId: EntityId):
+  op run(@path workspaceId: EntityId, @path importId: EntityId):
     | SiteContactImport
     | Problem;
 
@@ -638,7 +638,7 @@ namespace SiteContactImports {
   @post
   @route("/{importId}/cancel")
   @requiresPermissions(#[Permission.contactsImport])
-  op cancel(@path workspaceId: WorkspaceId, @path importId: EntityId):
+  op cancel(@path workspaceId: EntityId, @path importId: EntityId):
     | SiteContactImport
     | Problem;
 
@@ -646,7 +646,7 @@ namespace SiteContactImports {
   @post
   @route("/{importId}/report-link")
   @requiresPermissions(#[Permission.contactsImport])
-  op reportLink(@path workspaceId: WorkspaceId, @path importId: EntityId):
+  op reportLink(@path workspaceId: EntityId, @path importId: EntityId):
     | DownloadLink
     | Problem;
 
@@ -659,7 +659,7 @@ namespace SiteContactImports {
   @route("/{importId}/report/{token}")
   @requiresPermissions(#[Permission.contactsImport])
   op report(
-    @path workspaceId: WorkspaceId,
+    @path workspaceId: EntityId,
     @path importId: EntityId,
     @path token: string,
   ):

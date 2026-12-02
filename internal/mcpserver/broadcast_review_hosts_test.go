@@ -24,7 +24,7 @@ func TestTheReviewsHostsAndPerRecipientURLsReachAnAgentWrapped(t *testing.T) {
 		Content: testhelper.SiteEmailEdit(siteapi.EmailBroadcastContentInput{
 			Body: siteapi.NewOptString(`<p><a href="https://news.shopfront.io/">read</a><a href="https://{{ shop_host }}/offer">yours</a></p>`),
 		}),
-	}, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+	}, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 	s := env.MCPClient(t, env.ConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeBroadcastsRead))
 

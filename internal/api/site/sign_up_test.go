@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	entmembership "github.com/getsphericon/sphericon/ent/membership"
 	entuser "github.com/getsphericon/sphericon/ent/user"
-	"github.com/getsphericon/sphericon/ent/workspace"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -211,7 +210,6 @@ func TestTheVerifyLinkSetsThePasswordCreatesTheWorkspaceAndAllowsLogin(t *testin
 	require.NoError(t, err)
 	names := workspaceNames(spaces)
 	require.Equal(t, []string{users.FirstWorkspaceName}, names)
-	assert.Regexp(t, "^[0-9A-Za-z]{8}$", spaces[0].ID)
 	assert.Equal(t, "Personal", spaces[0].Name)
 }
 
@@ -296,9 +294,7 @@ func TestTheFirstWorkspaceCreationIsRecordedInItsAuditLog(t *testing.T) {
 	got := entriesNamed(t, env, "grace@example.com", first, events.ActionWorkspaceCreate)
 
 	targets := auditTargetIDs(got)
-	id, err := env.DB.Workspace.Query().Where(workspace.PublicID(string(first))).OnlyID(t.Context())
-	require.NoError(t, err)
-	require.Equal(t, []string{testhelper.ID(id)}, targets)
+	require.Equal(t, []string{testhelper.ID(first)}, targets)
 	assert.Equal(t, siteapi.AuditActorKindUser, got[0].Actor.Kind)
 	assert.Equal(t, "Grace Hopper", got[0].Actor.Name.Value)
 	assert.Equal(t, "workspace", got[0].Target.Type)
@@ -351,7 +347,6 @@ func TestWithTheGateOffSigningUpCreatesAVerifiedUserWithAWorkspaceAndSignInWorks
 	require.NoError(t, err)
 	names := workspaceNames(spaces)
 	require.Equal(t, []string{users.FirstWorkspaceName}, names)
-	assert.Regexp(t, "^[0-9A-Za-z]{8}$", spaces[0].ID)
 	assert.Equal(t, "Personal", spaces[0].Name)
 
 	got := entriesNamed(t, env, "grace@example.com", firstWorkspaceID(t, env, "grace@example.com"), events.ActionUserEmailVerify)
@@ -410,7 +405,6 @@ func TestPasswordResetProvesTheAddressOfAnUnverifiedUser(t *testing.T) {
 	require.NoError(t, err)
 	names := workspaceNames(spaces)
 	require.Equal(t, []string{users.FirstWorkspaceName}, names)
-	assert.Regexp(t, "^[0-9A-Za-z]{8}$", spaces[0].ID)
 	assert.Equal(t, "Personal", spaces[0].Name)
 }
 
@@ -649,7 +643,7 @@ func TestVerifyingAnEmailCreatesAWorkspaceNamedPersonalOwnedByTheUser(t *testing
 }
 
 // firstWorkspaceID is the id of the one Workspace the User has, as their own list shows it.
-func firstWorkspaceID(t *testing.T, env *testhelper.TestEnv, email string) siteapi.WorkspaceId {
+func firstWorkspaceID(t *testing.T, env *testhelper.TestEnv, email string) siteapi.EntityId {
 	t.Helper()
 	spaces, err := env.SiteActor(t, email).SiteWorkspacesList(t.Context())
 	require.NoError(t, err)

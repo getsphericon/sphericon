@@ -12,7 +12,7 @@ import { worker } from '../../test/worker.ts'
 import { formatDateTime } from '../../utils/datetime.ts'
 import { TransactionalEmailsListPage } from './list.tsx'
 
-const LIST_ROUTE = routeMount(transactionalEmailsRoute, { workspaceId: 'TestWs01' })
+const LIST_ROUTE = routeMount(transactionalEmailsRoute, { workspaceId: '101' })
 
 const SENT: SiteTransactionalEmailResource = {
   id: testId(1),
@@ -46,7 +46,7 @@ test('lists transactional emails with status, error and sent time', async () => 
   await expectAccessible()
   await expect
     .element(screen.getByRole('link', { name: 'alice@example.com' }))
-    .toHaveAttribute('href', `/workspaces/TestWs01/contacts/${testId(4)}`)
+    .toHaveAttribute('href', `/workspaces/101/contacts/${testId(4)}`)
   await expect.element(screen.getByText('bob@example.com')).toBeInTheDocument()
   await expect.element(screen.getByText('Sent', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Failed', { exact: true })).toBeInTheDocument()

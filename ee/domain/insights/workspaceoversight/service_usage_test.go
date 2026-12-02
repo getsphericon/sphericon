@@ -16,10 +16,10 @@ import (
 )
 
 // usageOf is the figure of a metric of a Workspace in a page of the usage read.
-func usageOf(t *testing.T, page *serviceapi.ServiceUsageListOK, workspaceID string, metric serviceapi.UsageMetric) serviceapi.UsageFigure {
+func usageOf(t *testing.T, page *serviceapi.ServiceUsageListOK, workspaceID int64, metric serviceapi.UsageMetric) serviceapi.UsageFigure {
 	t.Helper()
 	for _, w := range page.Items {
-		if w.WorkspaceId != serviceapi.WorkspaceId(workspaceID) {
+		if w.WorkspaceId != serviceapi.EntityId(workspaceID) {
 			continue
 		}
 		for _, f := range w.Figures {
@@ -33,8 +33,8 @@ func usageOf(t *testing.T, page *serviceapi.ServiceUsageListOK, workspaceID stri
 }
 
 // usageWorkspaceIDs is the Workspace of each item of a usage page, in the page's order.
-func usageWorkspaceIDs(items []serviceapi.WorkspaceUsageResource) []serviceapi.WorkspaceId {
-	return lo.Map(items, func(w serviceapi.WorkspaceUsageResource, _ int) serviceapi.WorkspaceId { return w.WorkspaceId })
+func usageWorkspaceIDs(items []serviceapi.WorkspaceUsageResource) []serviceapi.EntityId {
+	return lo.Map(items, func(w serviceapi.WorkspaceUsageResource, _ int) serviceapi.EntityId { return w.WorkspaceId })
 }
 
 func readUsage(t *testing.T, c *serviceapi.Client, params serviceapi.ServiceUsageListParams) *serviceapi.ServiceUsageListOK {
@@ -53,10 +53,10 @@ func TestAServiceReadsLiveUsageOfTheCurrentPeriodByDefault(t *testing.T) {
 
 	page := readUsage(t, h.env.ServiceClient(t, primary), serviceapi.ServiceUsageListParams{})
 
-	acme := usageOf(t, page, fixtures.AcmePublicID, serviceapi.UsageMetricEmailsSent)
+	acme := usageOf(t, page, fixtures.AcmeID, serviceapi.UsageMetricEmailsSent)
 	assert.False(t, acme.Final)
 	assert.WithinDuration(t, now, time.Time(acme.ComputedAt), time.Minute)
-	inFlight := usageOf(t, page, fixtures.AcmePublicID, serviceapi.UsageMetricInFlightSends)
+	inFlight := usageOf(t, page, fixtures.AcmeID, serviceapi.UsageMetricInFlightSends)
 	assert.Positive(t, inFlight.Value, "the in-flight send is its own figure")
 	assert.Equal(t, usages.PeriodOf(now).Format("2006-01"), page.Items[0].Period)
 }
@@ -69,7 +69,7 @@ func TestAServiceReadsAClosedPeriodAsFinalSnapshots(t *testing.T) {
 	})
 
 	require.NotEmpty(t, page.Items)
-	sent := usageOf(t, page, fixtures.AcmePublicID, serviceapi.UsageMetricEmailsSent)
+	sent := usageOf(t, page, fixtures.AcmeID, serviceapi.UsageMetricEmailsSent)
 	assert.True(t, sent.Final)
 	assert.EqualValues(t, 7, sent.Value)
 	assert.Equal(t, "2025-12", page.Items[0].Period)
@@ -84,8 +84,8 @@ func TestTheUsageReadIsPageable(t *testing.T) {
 
 	require.Greater(t, first.TotalPages, int32(1))
 	// The Workspaces are listed by id.
-	assert.Equal(t, []serviceapi.WorkspaceId{fixtures.AcmePublicID}, usageWorkspaceIDs(first.Items))
-	assert.Equal(t, []serviceapi.WorkspaceId{fixtures.GlobexPublicID}, usageWorkspaceIDs(second.Items))
+	assert.Equal(t, []serviceapi.EntityId{fixtures.AcmeID}, usageWorkspaceIDs(first.Items))
+	assert.Equal(t, []serviceapi.EntityId{fixtures.GlobexID}, usageWorkspaceIDs(second.Items))
 }
 
 func TestTheUsageReadNeedsTheReadUsageScope(t *testing.T) {

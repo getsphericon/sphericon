@@ -20,7 +20,7 @@ func TestSiteBroadcastsRefuseABlankNameWith422(t *testing.T) {
 			c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 			_, err := c.SiteBroadcastsCreate(t.Context(), &siteapi.CreateBroadcastInput{Name: siteapi.Name(name), Content: testhelper.SiteEmail(siteapi.EmailBroadcastContentInput{}), SegmentId: siteapi.NilEntityId{Null: true}},
-				siteapi.SiteBroadcastsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+				siteapi.SiteBroadcastsCreateParams{WorkspaceId: fixtures.AcmeID})
 			refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 			assert.Equal(t, "name must not be empty", refused.Detail.Value)
 		})
@@ -30,7 +30,7 @@ func TestSiteBroadcastsRefuseABlankNameWith422(t *testing.T) {
 			ctx := t.Context()
 
 			_, err := c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(idStr(fixtures.BroadcastDraftID)))), Name: siteapi.NewOptName(siteapi.Name(name))},
-				siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(fixtures.BroadcastDraftID)})
+				siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)})
 			refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 			assert.Equal(t, "name must not be empty", refused.Detail.Value)
 			assert.Equal(t, fixtures.BroadcastDraftName, env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).Name)

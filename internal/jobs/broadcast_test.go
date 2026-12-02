@@ -379,7 +379,7 @@ func TestAnEmailProviderRefusalHoldsTheBroadcastInsteadOfEndingItsRecipients(t *
 				FromName: siteapi.NewOptNilString("CodeBasics"),
 			}),
 		}),
-	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: fixtures.IntegrationAcmeDefaultID})
+	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: fixtures.IntegrationAcmeDefaultID})
 	require.NoError(t, err)
 
 	resumed := env.DeliverQueuedBroadcastsThrough(t, mod)

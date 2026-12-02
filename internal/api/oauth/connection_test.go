@@ -23,7 +23,7 @@ import (
 
 // connectAs plays the consent of the User email to scope in the Workspace workspaceID and the
 // code exchange, and returns the Connection's first token response.
-func connectAs(t *testing.T, env *testhelper.TestEnv, email string, workspaceID siteapi.WorkspaceId, scope string) tokenResponse {
+func connectAs(t *testing.T, env *testhelper.TestEnv, email string, workspaceID siteapi.EntityId, scope string) tokenResponse {
 	t.Helper()
 	in := approval(scope, false)
 	in.WorkspaceId = workspaceID
@@ -39,7 +39,7 @@ func TestAMemberMakesAConnectionOfHerOwn(t *testing.T) {
 	env := testhelper.Setup(t)
 	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
 
-	tok := connectAs(t, env, fixtures.MemberMaryEmail, fixtures.AcmePublicID, "contacts:read contacts:write")
+	tok := connectAs(t, env, fixtures.MemberMaryEmail, fixtures.AcmeID, "contacts:read contacts:write")
 
 	assert.Equal(t, "contacts:read contacts:write", tok.Scope)
 	row := connectionOf(t, env, tok.AccessToken)
@@ -47,7 +47,7 @@ func TestAMemberMakesAConnectionOfHerOwn(t *testing.T) {
 	_, err := env.MCPClient(t, tok.AccessToken).ListTools(t.Context(), nil)
 	require.NoError(t, err)
 
-	listed, err := mary.SiteConnectionsList(t.Context(), siteapi.SiteConnectionsListParams{WorkspaceId: fixtures.AcmePublicID})
+	listed, err := mary.SiteConnectionsList(t.Context(), siteapi.SiteConnectionsListParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	connections := listed
 	connectionIDs := lo.Map(connections, func(r siteapi.SiteConnectionResource, _ int) siteapi.EntityId { return r.ID })
@@ -56,12 +56,12 @@ func TestAMemberMakesAConnectionOfHerOwn(t *testing.T) {
 	assert.Equal(t, fixtures.MemberMaryName, connections[0].UserName)
 	assert.Equal(t, siteapi.EntityId(fixtures.MemberMaryID), connections[0].UserId)
 
-	tokens, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteTokensList(t.Context(), siteapi.SiteTokensListParams{WorkspaceId: fixtures.AcmePublicID})
+	tokens, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteTokensList(t.Context(), siteapi.SiteTokensListParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	for _, token := range tokens {
 		assert.NotEqual(t, siteapi.EntityId(row.ID), token.ID, "a Connection is not shown with the API tokens")
 	}
-	personalTokens, err := mary.SitePersonalTokensList(t.Context(), siteapi.SitePersonalTokensListParams{WorkspaceId: fixtures.AcmePublicID})
+	personalTokens, err := mary.SitePersonalTokensList(t.Context(), siteapi.SitePersonalTokensListParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	assert.Empty(t, personalTokens, "a Connection is not a Personal token")
 }
@@ -127,7 +127,7 @@ func TestAnOwnerOrAdminGrantsExportAndSuppressions(t *testing.T) {
 	for name, email := range map[string]string{"owner": fixtures.OwnerJohnEmail, "admin": fixtures.AdminAliceEmail} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			tok := connectAs(t, env, email, fixtures.AcmePublicID, "contacts:export suppressions:write")
+			tok := connectAs(t, env, email, fixtures.AcmeID, "contacts:export suppressions:write")
 			assert.Equal(t, "contacts:export suppressions:write", tok.Scope)
 			api := env.ExternalWithToken(t, tok.AccessToken)
 
@@ -185,7 +185,7 @@ func TestLeavingEndsTheUsersConnections(t *testing.T) {
 	status := mcpStatus(t, env, melsConnection)
 	require.NotEqual(t, http.StatusUnauthorized, status)
 
-	err := env.SiteActor(t, fixtures.VehementMemberMelEmail).SiteWorkspacesLeave(t.Context(), siteapi.SiteWorkspacesLeaveParams{WorkspaceId: fixtures.VehementPublicID})
+	err := env.SiteActor(t, fixtures.VehementMemberMelEmail).SiteWorkspacesLeave(t.Context(), siteapi.SiteWorkspacesLeaveParams{WorkspaceId: fixtures.VehementID})
 	require.NoError(t, err)
 
 	assertMelsConnectionEnded(t, env)
@@ -198,7 +198,7 @@ func TestRemovalEndsTheUsersConnections(t *testing.T) {
 	require.NotEqual(t, http.StatusUnauthorized, status)
 
 	err := env.SiteActor(t, fixtures.VehementAdminAdaEmail).SiteMembershipsDelete(t.Context(),
-		siteapi.SiteMembershipsDeleteParams{WorkspaceId: fixtures.VehementPublicID, ID: siteapi.EntityId(fixtures.VehementMemberMembershipID)})
+		siteapi.SiteMembershipsDeleteParams{WorkspaceId: fixtures.VehementID, ID: siteapi.EntityId(fixtures.VehementMemberMembershipID)})
 	require.NoError(t, err)
 
 	assertMelsConnectionEnded(t, env)
@@ -273,14 +273,14 @@ func TestConnectionsAreTheirUsersOrAManagersToRevoke(t *testing.T) {
 	env := testhelper.Setup(t)
 	owners := siteapi.EntityId(fixtures.VehementOwnerConnectionID)
 	mel := env.SiteActor(t, fixtures.VehementMemberMelEmail)
-	params := siteapi.SiteConnectionsListParams{WorkspaceId: fixtures.VehementPublicID}
+	params := siteapi.SiteConnectionsListParams{WorkspaceId: fixtures.VehementID}
 	connectionIDs := func(r siteapi.SiteConnectionResource, _ int) siteapi.EntityId { return r.ID }
 
 	melList, err := mel.SiteConnectionsList(t.Context(), params)
 	require.NoError(t, err)
 	melSees := lo.Map(melList, connectionIDs)
 	assert.Equal(t, []siteapi.EntityId{fixtures.VehementMemberConnectionID}, melSees, "a member sees only her own Connection")
-	err = mel.SiteConnectionsDelete(t.Context(), siteapi.SiteConnectionsDeleteParams{WorkspaceId: fixtures.VehementPublicID, ID: owners})
+	err = mel.SiteConnectionsDelete(t.Context(), siteapi.SiteConnectionsDeleteParams{WorkspaceId: fixtures.VehementID, ID: owners})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
 	admin := env.SiteActor(t, fixtures.VehementAdminAdaEmail)
@@ -288,7 +288,7 @@ func TestConnectionsAreTheirUsersOrAManagersToRevoke(t *testing.T) {
 	require.NoError(t, err)
 	adminSees := lo.Map(adminList, connectionIDs)
 	assert.ElementsMatch(t, []siteapi.EntityId{owners, fixtures.VehementAdminConnectionID, fixtures.VehementMemberConnectionID}, adminSees, "members:manage sees anyone's")
-	err = admin.SiteConnectionsDelete(t.Context(), siteapi.SiteConnectionsDeleteParams{WorkspaceId: fixtures.VehementPublicID, ID: owners})
+	err = admin.SiteConnectionsDelete(t.Context(), siteapi.SiteConnectionsDeleteParams{WorkspaceId: fixtures.VehementID, ID: owners})
 	require.NoError(t, err)
 	revoked := connection(t, env, fixtures.VehementOwnerConnectionID)
 	assert.NotNil(t, revoked.RevokedAt)

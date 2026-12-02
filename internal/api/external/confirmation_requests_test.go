@@ -46,8 +46,8 @@ func TestAConfirmationRequestMakesAnUnconfirmedContactMailable(t *testing.T) {
 	ctx := t.Context()
 	env.SetUpAcmeConfirmationEmail(t)
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteWorkspacesSetConfirmedOptIn(ctx,
-		&siteapi.SiteSetConfirmedOptInInput{Revision: siteapi.Revision(env.WorkspaceRevision(ctx, t, string(fixtures.AcmePublicID))), Enabled: true},
-		siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceId: fixtures.AcmePublicID})
+		&siteapi.SiteSetConfirmedOptInInput{Revision: siteapi.Revision(env.WorkspaceRevision(ctx, t, fixtures.AcmeID)), Enabled: true},
+		siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	c := requester(t, env)
 	const address = "late.reader@example.com"

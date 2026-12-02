@@ -36,7 +36,7 @@ func linkClicks(t *testing.T, env *testhelper.TestEnv) map[string]int32 {
 	t.Helper()
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	res, err := c.SiteBroadcastLinksList(t.Context(), siteapi.SiteBroadcastLinksListParams{
-		WorkspaceId: siteapi.WorkspaceId(fixtures.AcmePublicID),
+		WorkspaceId: fixtures.AcmeID,
 		BroadcastId: siteapi.EntityId(fixtures.BroadcastSentUntrackedID),
 	})
 	require.NoError(t, err)

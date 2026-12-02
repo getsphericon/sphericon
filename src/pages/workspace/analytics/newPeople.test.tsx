@@ -9,7 +9,7 @@ import { worker } from '../../../test/worker.ts'
 import { NewPeoplePage } from './newPeople.tsx'
 
 // The test router does not run the section's search validation, so the window is spelled out.
-const base = routeMount(newPeopleRoute, { workspaceId: 'TestWs01' })
+const base = routeMount(newPeopleRoute, { workspaceId: '101' })
 const mount = withSearch(base, { range: '30d' })
 
 // The total counts sign-ups: the CSV import's Contact is in the series only.

@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"iter"
+	"strconv"
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -22,7 +23,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/csvfile"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -75,12 +75,11 @@ type payload struct {
 	Columns   []Column `json:"columns"`
 }
 
-// Link is the one-time link of an export: its Workspace's public id, the token it carries and
-// when it lapses.
+// Link is the one-time link of an export: its Workspace, the token it carries and when it lapses.
 type Link struct {
-	Workspace string
-	Token     string
-	ExpiresAt time.Time
+	WorkspaceID int64
+	Token       string
+	ExpiresAt   time.Time
 }
 
 // Link checks the export and issues its one-time link: the Segment exists, and the columns are
@@ -95,10 +94,6 @@ func (m *Module) Link(ctx context.Context, s *ent.Scoped, in LinkInput) (Link, e
 			return Link{}, refusal(err)
 		}
 	}
-	ws, err := s.Workspace(ctx)
-	if err != nil {
-		return Link{}, fmt.Errorf("read workspace: %w", err)
-	}
 	link, err := m.links.Issue(ctx, s, downloadlinks.IssueInput{
 		Purpose: downloadlinks.PurposeContactsExport,
 		Session: in.Session,
@@ -107,7 +102,7 @@ func (m *Module) Link(ctx context.Context, s *ent.Scoped, in LinkInput) (Link, e
 	if err != nil {
 		return Link{}, err
 	}
-	return Link{Workspace: ws.PublicID, Token: link.Token, ExpiresAt: link.ExpiresAt}, nil
+	return Link{WorkspaceID: s.WorkspaceID(), Token: link.Token, ExpiresAt: link.ExpiresAt}, nil
 }
 
 // normalise keeps the known columns once each, in their first place.
@@ -183,7 +178,7 @@ func (m *Module) auditEntry(ctx context.Context, s *ent.Scoped, p payload) (*eve
 		if getErr != nil {
 			return nil, refusal(getErr)
 		}
-		entry.TargetType, entry.TargetID, entry.TargetName = segment.Label, publicid.Encode(seg.ID), seg.Name
+		entry.TargetType, entry.TargetID, entry.TargetName = segment.Label, strconv.FormatInt(seg.ID, 10), seg.Name
 		counts, err = m.segments.Preview(ctx, s, segments.PreviewInput{Condition: &seg.Condition})
 	} else {
 		counts, err = m.segments.Preview(ctx, s, segments.PreviewInput{})
@@ -211,7 +206,7 @@ func refusal(err error) error {
 func (m *Module) filename(p payload) string {
 	day := m.now().UTC().Format(time.DateOnly)
 	if p.SegmentID != nil {
-		return "contacts-segment-" + publicid.Encode(*p.SegmentID) + "-" + day + ".csv"
+		return "contacts-segment-" + strconv.FormatInt(*p.SegmentID, 10) + "-" + day + ".csv"
 	}
 	return "contacts-" + day + ".csv"
 }

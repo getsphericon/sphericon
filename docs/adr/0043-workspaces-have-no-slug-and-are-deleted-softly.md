@@ -13,9 +13,9 @@ art for marketing tools (Drip addresses an account by its id) agrees.
 ## Decisions
 
 - **A Workspace has a name and an id, no slug.** The name is free text, not unique, changed at will
-  by an Owner or Admin. The id is a short opaque value (8 base62 characters) assigned at creation,
-  immutable, and the only address: `/w/{id}`, `/workspaces/{id}/...`. The internal `int64` key
-  stays internal.
+  by an Owner or Admin. The id is the Workspace's key, assigned at creation, immutable, and the
+  only address: `/w/{id}`, `/workspaces/{id}/...`. Every other row is named by its key too: the APIs
+  write a key as a decimal string, and nothing maps it to another form.
 - **Any Workspace is created, renamed and deleted from the UI.** A verified User creates as many as
   they like and becomes Owner. The first Workspace, made when the email is verified, is named
   "Personal" and is otherwise an ordinary Workspace: no kind, no special rules.
@@ -33,5 +33,9 @@ art for marketing tools (Drip addresses an account by its id) agrees.
   rejected, Users tell duplicates apart themselves.
 - **A `personal` kind with a delete block**: protects against an empty account, but the empty state
   is cheap (the create screen) and the rule is one more thing to explain; rejected.
+- **An opaque id** (a random string per Workspace, or every key sealed under a key of the
+  Instance): hides how many rows an Instance holds and in what order they were made, but costs a
+  column or a cipher, a mapping at every exit (webhooks, Audit entries, cursors, link tokens) and
+  long URLs, while the generated clients take a key as it is; rejected.
 - **Hard delete on confirmation** (Notion): simplest, but Contacts and consent facts are legally
   significant and a mis-click must not erase them; rejected.

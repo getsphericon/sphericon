@@ -15,7 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func setTimezone(t *testing.T, c *siteapi.Client, workspaceID siteapi.WorkspaceId, name string) *siteapi.SiteWorkspaceResource {
+func setTimezone(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityId, name string) *siteapi.SiteWorkspaceResource {
 	t.Helper()
 	res, err := trySetTimezone(t, c, workspaceID, name)
 	require.NoError(t, err)
@@ -23,7 +23,7 @@ func setTimezone(t *testing.T, c *siteapi.Client, workspaceID siteapi.WorkspaceI
 }
 
 // trySetTimezone is setTimezone for a test that expects the refusal.
-func trySetTimezone(t *testing.T, c *siteapi.Client, workspaceID siteapi.WorkspaceId, name string) (*siteapi.SiteWorkspaceResource, error) {
+func trySetTimezone(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityId, name string) (*siteapi.SiteWorkspaceResource, error) {
 	t.Helper()
 	return c.SiteWorkspacesSetTimezone(t.Context(),
 		&siteapi.SiteWorkspaceTimezoneInput{Revision: testhelper.SiteWorkspaceRevision(t.Context(), c, workspaceID), Timezone: siteapi.TimeZoneName(name)},
@@ -37,7 +37,7 @@ func TestAWorkspaceReportsInUTCUntilAnOwnerSetsAZone(t *testing.T) {
 	list, err := owner.SiteWorkspacesList(t.Context())
 	require.NoError(t, err)
 	ids := listedWorkspaceIDs(list)
-	require.Equal(t, []siteapi.WorkspaceId{fixtures.AcmePublicID}, ids)
+	require.Equal(t, []siteapi.EntityId{fixtures.AcmeID}, ids)
 	assert.Equal(t, siteapi.TimeZoneName("UTC"), list[0].Timezone)
 }
 
@@ -45,7 +45,7 @@ func TestAnOwnerSetsTheTimezoneAndItIsRecordedInTheAuditLog(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	updated := setTimezone(t, owner, fixtures.AcmePublicID, "Europe/Berlin")
+	updated := setTimezone(t, owner, fixtures.AcmeID, "Europe/Berlin")
 	assert.Equal(t, siteapi.TimeZoneName("Europe/Berlin"), updated.Timezone)
 
 	list, err := owner.SiteWorkspacesList(t.Context())
@@ -61,7 +61,7 @@ func TestAnOwnerSetsTheTimezoneAndItIsRecordedInTheAuditLog(t *testing.T) {
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"timezone":{"from":null,"to":"Europe/Berlin"}}`, string(diff))
 
-	recorded := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID, events.ActionWorkspaceUpdate)
+	recorded := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmeID, events.ActionWorkspaceUpdate)
 	recordedTargets := auditTargetIDs(recorded)
 	require.Equal(t, []string{testhelper.ID(fixtures.AcmeID)}, recordedTargets)
 	assert.Equal(t, fixtures.OwnerJohnName, recorded[0].Actor.Name.Value)
@@ -71,8 +71,8 @@ func TestSettingTheSameTimezoneAgainRecordsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	setTimezone(t, owner, fixtures.AcmePublicID, "Asia/Tokyo")
-	setTimezone(t, owner, fixtures.AcmePublicID, "Asia/Tokyo")
+	setTimezone(t, owner, fixtures.AcmeID, "Asia/Tokyo")
+	setTimezone(t, owner, fixtures.AcmeID, "Asia/Tokyo")
 
 	published := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 	publishedActions := lo.Map(published, func(e *events.AuditEntry, _ int) string { return e.Action })
@@ -82,8 +82,8 @@ func TestSettingTheSameTimezoneAgainRecordsNothing(t *testing.T) {
 func TestAMemberCannotSetTheTimezone(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	_, member := trySetTimezone(t, env.SiteActor(t, fixtures.MemberMaryEmail), fixtures.AcmePublicID, "Asia/Tokyo")
-	_, outsider := trySetTimezone(t, env.SiteActor(t, fixtures.OutsiderOscarEmail), fixtures.AcmePublicID, "Asia/Tokyo")
+	_, member := trySetTimezone(t, env.SiteActor(t, fixtures.MemberMaryEmail), fixtures.AcmeID, "Asia/Tokyo")
+	_, outsider := trySetTimezone(t, env.SiteActor(t, fixtures.OutsiderOscarEmail), fixtures.AcmeID, "Asia/Tokyo")
 
 	testhelper.SiteRefusal(t, member, http.StatusForbidden)
 	testhelper.SiteRefusal(t, outsider, http.StatusNotFound)
@@ -94,7 +94,7 @@ func TestAMemberCannotSetTheTimezone(t *testing.T) {
 func TestAnAdminSetsTheTimezone(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	updated := setTimezone(t, env.SiteActor(t, fixtures.AdminAliceEmail), fixtures.AcmePublicID, "Asia/Tokyo")
+	updated := setTimezone(t, env.SiteActor(t, fixtures.AdminAliceEmail), fixtures.AcmeID, "Asia/Tokyo")
 
 	assert.Equal(t, siteapi.TimeZoneName("Asia/Tokyo"), updated.Timezone)
 }
@@ -103,7 +103,7 @@ func TestAnUnknownTimezoneIsRefusedAndTheZoneStays(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	_, err := trySetTimezone(t, owner, fixtures.AcmePublicID, "Mars/Olympus")
+	_, err := trySetTimezone(t, owner, fixtures.AcmeID, "Mars/Olympus")
 	refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Contains(t, refused.Errors.Value["timezone"][0], "unknown time zone")
 

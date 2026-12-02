@@ -18,7 +18,6 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 
 	"github.com/golang-jwt/jwt/v5"
 
@@ -77,8 +76,8 @@ func (t *Tracker) OnHost(host string) *Tracker {
 type messageClaims struct {
 	jwt.RegisteredClaims
 
-	WorkspaceID publicid.ID `json:"ws"`
-	MessageID   publicid.ID `json:"mid"`
+	WorkspaceID int64 `json:"ws,string"`
+	MessageID   int64 `json:"mid,string"`
 }
 
 // Message is the Outbound message an open or a click token names, with its Workspace: a Tracking
@@ -93,22 +92,22 @@ type Message struct {
 type clickClaims struct {
 	jwt.RegisteredClaims
 
-	WorkspaceID publicid.ID `json:"ws"`
-	MessageID   publicid.ID `json:"mid"`
-	Destination string      `json:"dest"`
+	WorkspaceID int64  `json:"ws,string"`
+	MessageID   int64  `json:"mid,string"`
+	Destination string `json:"dest"`
 }
 
 type unsubClaims struct {
 	jwt.RegisteredClaims
 
-	Channel     string      `json:"ch"`
-	Source      string      `json:"src"`
-	Destination string      `json:"dest"`
-	WorkspaceID publicid.ID `json:"ws"`
-	ContactID   publicid.ID `json:"cid"`
-	BroadcastID publicid.ID `json:"bid"`
+	Channel     string `json:"ch"`
+	Source      string `json:"src"`
+	Destination string `json:"dest"`
+	WorkspaceID int64  `json:"ws,string"`
+	ContactID   int64  `json:"cid,string"`
+	BroadcastID int64  `json:"bid,string"`
 	// MessageID is absent when the opt-out names no received message.
-	MessageID publicid.ID `json:"mid,omitempty"`
+	MessageID int64 `json:"mid,string,omitempty"`
 }
 
 type confirmClaims struct {
@@ -116,8 +115,8 @@ type confirmClaims struct {
 
 	Destination string `json:"dest"`
 	// WorkspaceID is nil in a token that carries no `ws` claim, which names no link of ours.
-	WorkspaceID *publicid.ID `json:"ws"`
-	ContactID   publicid.ID  `json:"cid"`
+	WorkspaceID *int64 `json:"ws,string"`
+	ContactID   int64  `json:"cid,string"`
 }
 
 // target is the link the claims name: a token that names no address or no Workspace is no link of
@@ -129,7 +128,7 @@ func (c confirmClaims) target() (linktarget.Confirmation, error) {
 	case c.WorkspaceID == nil:
 		return linktarget.Confirmation{}, ErrLinkInvalid.With("missing ws claim")
 	}
-	return linktarget.Confirmation{Destination: c.Destination, WorkspaceID: int64(*c.WorkspaceID), ContactID: int64(c.ContactID)}, nil
+	return linktarget.Confirmation{Destination: c.Destination, WorkspaceID: *c.WorkspaceID, ContactID: c.ContactID}, nil
 }
 
 func (t *Tracker) sign(claims jwt.Claims) (string, error) {
@@ -149,7 +148,7 @@ func (t *Tracker) parse(token string, claims jwt.Claims, opts ...jwt.ParserOptio
 
 // Token mints a signed token naming an Outbound message (open pixel).
 func (t *Tracker) Token(m Message) (string, error) {
-	return t.sign(&messageClaims{WorkspaceID: publicid.ID(m.WorkspaceID), MessageID: publicid.ID(m.ID)})
+	return t.sign(&messageClaims{WorkspaceID: m.WorkspaceID, MessageID: m.ID})
 }
 
 // Decode validates an open token and returns the Outbound message it names. A click token
@@ -165,12 +164,12 @@ func (t *Tracker) Decode(token string) (Message, error) {
 	if c.Destination != "" {
 		return Message{}, errors.New("tracking: a click token is not an open token")
 	}
-	return Message{WorkspaceID: int64(c.WorkspaceID), ID: int64(c.MessageID)}, nil
+	return Message{WorkspaceID: c.WorkspaceID, ID: c.MessageID}, nil
 }
 
 // clickToken mints a signed token for one link of an Outbound message.
 func (t *Tracker) clickToken(m Message, dest string) (string, error) {
-	return t.sign(&clickClaims{WorkspaceID: publicid.ID(m.WorkspaceID), MessageID: publicid.ID(m.ID), Destination: dest})
+	return t.sign(&clickClaims{WorkspaceID: m.WorkspaceID, MessageID: m.ID, Destination: dest})
 }
 
 // DecodeClick validates a click token and returns the Outbound message it names and the
@@ -187,7 +186,7 @@ func (t *Tracker) DecodeClick(token string) (Message, string, error) {
 	if !Trackable(c.Destination) {
 		return Message{}, "", errors.New("tracking: missing or invalid dest claim")
 	}
-	return Message{WorkspaceID: int64(c.WorkspaceID), ID: int64(c.MessageID)}, c.Destination, nil
+	return Message{WorkspaceID: c.WorkspaceID, ID: c.MessageID}, c.Destination, nil
 }
 
 // unsubToken mints a signed scoped-unsubscribe token.
@@ -196,10 +195,10 @@ func (t *Tracker) unsubToken(target linktarget.Unsubscribe) (string, error) {
 		Channel:     string(target.Channel),
 		Source:      target.Source,
 		Destination: target.Destination,
-		WorkspaceID: publicid.ID(target.WorkspaceID),
-		ContactID:   publicid.ID(target.ContactID),
-		BroadcastID: publicid.ID(target.BroadcastID),
-		MessageID:   publicid.ID(target.OutboundMessageID),
+		WorkspaceID: target.WorkspaceID,
+		ContactID:   target.ContactID,
+		BroadcastID: target.BroadcastID,
+		MessageID:   target.OutboundMessageID,
 	})
 }
 
@@ -226,8 +225,8 @@ func (t *Tracker) DecodeUnsub(token string) (linktarget.Unsubscribe, error) {
 	}
 	return linktarget.Unsubscribe{
 		Channel: channels.Channel(c.Channel), Source: c.Source, Destination: c.Destination,
-		WorkspaceID: int64(c.WorkspaceID), ContactID: int64(c.ContactID), BroadcastID: int64(c.BroadcastID),
-		OutboundMessageID: int64(c.MessageID),
+		WorkspaceID: c.WorkspaceID, ContactID: c.ContactID, BroadcastID: c.BroadcastID,
+		OutboundMessageID: c.MessageID,
 	}, nil
 }
 
@@ -237,8 +236,8 @@ func (t *Tracker) confirmToken(target linktarget.Confirmation) (string, error) {
 	return t.sign(&confirmClaims{
 		ExpiresAt:   jwt.NewNumericDate(t.now().Add(confirmTTL)),
 		Destination: target.Destination,
-		WorkspaceID: new(publicid.ID(target.WorkspaceID)),
-		ContactID:   publicid.ID(target.ContactID),
+		WorkspaceID: new(target.WorkspaceID),
+		ContactID:   target.ContactID,
 	})
 }
 
@@ -298,8 +297,8 @@ type LinkIdentity struct {
 type linkIdentityClaims struct {
 	jwt.RegisteredClaims
 
-	WorkspaceID publicid.ID `json:"ws"`
-	ContactID   publicid.ID `json:"cid"`
+	WorkspaceID int64 `json:"ws,string"`
+	ContactID   int64 `json:"cid,string"`
 }
 
 // LinkIdentityToken mints the Link identity token of id for a message sent at sentAt: it expires
@@ -308,8 +307,8 @@ func (t *Tracker) LinkIdentityToken(id LinkIdentity, sentAt time.Time) (string, 
 	return t.sign(&linkIdentityClaims{
 		Audience:    jwt.ClaimStrings{linkIdentityAudience},
 		ExpiresAt:   jwt.NewNumericDate(sentAt.Add(LinkIdentityTTL)),
-		WorkspaceID: publicid.ID(id.WorkspaceID),
-		ContactID:   publicid.ID(id.ContactID),
+		WorkspaceID: id.WorkspaceID,
+		ContactID:   id.ContactID,
 	})
 }
 
@@ -324,7 +323,7 @@ func (t *Tracker) DecodeLinkIdentity(token string) (LinkIdentity, error) {
 	if c.WorkspaceID == 0 || c.ContactID == 0 {
 		return LinkIdentity{}, ErrLinkInvalid.With("missing ws or cid claim")
 	}
-	return LinkIdentity{WorkspaceID: int64(c.WorkspaceID), ContactID: int64(c.ContactID)}, nil
+	return LinkIdentity{WorkspaceID: c.WorkspaceID, ContactID: c.ContactID}, nil
 }
 
 // WithLinkIdentity is dest with the Link identity token of id added as LinkIdentityParam (ADR 0160)

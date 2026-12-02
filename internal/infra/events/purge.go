@@ -8,7 +8,6 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/kernel/drain"
 	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 
 	"github.com/riverqueue/river"
 
@@ -80,7 +79,7 @@ func (p *txPublisher) PurgeDestinationJobs(ctx context.Context, workspaceID int6
 func (p *txPublisher) PurgeWebhookJobs(ctx context.Context, workspaceID, contactID int64, destinations []string) error {
 	id := ""
 	if contactID != 0 {
-		id = publicid.Encode(contactID) // the body names the Contact by its public id (ADR 0142)
+		id = strconv.FormatInt(contactID, 10)
 	}
 	// DeliverWebhookArgs.Body is the JSON event payload, kept as JSON in the args, naming the
 	// Contact at contactId / data.contactId, the address at data.email, the phone number at

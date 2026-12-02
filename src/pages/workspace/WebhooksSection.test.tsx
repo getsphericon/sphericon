@@ -22,7 +22,7 @@ import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { WebhooksPage } from './settings/webhooks.tsx'
 
-const WORKSPACE_ID = 'TestWs01'
+const WORKSPACE_ID = '101'
 const mount = routeMount(webhooksRoute, { workspaceId: WORKSPACE_ID })
 
 function endpoint(over: Partial<SiteWebhookEndpointResource> = {}): SiteWebhookEndpointResource {

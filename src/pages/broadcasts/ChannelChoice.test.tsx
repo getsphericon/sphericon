@@ -9,7 +9,7 @@ import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { BroadcastChannelChoicePage } from './ChannelChoice.tsx'
 
-const mount = routeMount(broadcastsChoiceRoute, { workspaceId: 'TestWs01' })
+const mount = routeMount(broadcastsChoiceRoute, { workspaceId: '101' })
 
 const EMAIL = emailIntegration(testId(1), 'Primary SMTP', { isDefault: true })
 
@@ -20,7 +20,7 @@ test('a Channel with an enabled integration links to its create page', async () 
 
   await expect
     .element(screen.getByRole('link', { name: /^Email/ }))
-    .toHaveAttribute('href', '/workspaces/TestWs01/broadcasts/new/email')
+    .toHaveAttribute('href', '/workspaces/101/broadcasts/new/email')
   await expectAccessible()
 })
 

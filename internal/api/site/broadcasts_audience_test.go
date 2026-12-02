@@ -22,7 +22,7 @@ func TestSiteBroadcastCreateWithoutAnAudienceIsRefused(t *testing.T) {
 		delete(body, "segmentId")
 	}))
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	list := siteapi.SiteBroadcastsListParams{WorkspaceId: fixtures.AcmePublicID}
+	list := siteapi.SiteBroadcastsListParams{WorkspaceId: fixtures.AcmeID}
 	before, err := c.SiteBroadcastsList(ctx, list)
 	require.NoError(t, err)
 
@@ -30,7 +30,7 @@ func TestSiteBroadcastCreateWithoutAnAudienceIsRefused(t *testing.T) {
 		Name:      "Spring news",
 		Content:   testhelper.SiteEmail(siteapi.EmailBroadcastContentInput{}),
 		SegmentId: siteapi.NilEntityId{Null: true},
-	}, siteapi.SiteBroadcastsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+	}, siteapi.SiteBroadcastsCreateParams{WorkspaceId: fixtures.AcmeID})
 
 	after, listErr := c.SiteBroadcastsList(ctx, list)
 
@@ -52,7 +52,7 @@ func TestSiteScheduleAnswersTheRecipientsAtThatMoment(t *testing.T) {
 		Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t,
 			`{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"pro"}}]}`)),
 		Channel: siteapi.NewOptBroadcastChannel(siteapi.BroadcastChannelEmail),
-	}, siteapi.SiteSegmentsPreviewParams{WorkspaceId: fixtures.AcmePublicID})
+	}, siteapi.SiteSegmentsPreviewParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	require.Less(t, preview.Recipients.Value, preview.Count, "the suppressed pro Contact is matched but not reached")
 	id := idStr(fixtures.BroadcastProSegmentID)
@@ -60,7 +60,7 @@ func TestSiteScheduleAnswersTheRecipientsAtThatMoment(t *testing.T) {
 	scheduled, err := c.SiteBroadcastsSchedule(ctx, &siteapi.ScheduleBroadcastInput{
 		Revision:    siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastProSegmentID)),
 		ScheduledAt: siteapi.Timestamp(time.Now().Add(time.Hour)),
-	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: fixtures.AcmePublicID, ID: id})
+	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: fixtures.AcmeID, ID: id})
 
 	require.NoError(t, err)
 	assert.Equal(t, preview.Recipients, scheduled.Recipients)

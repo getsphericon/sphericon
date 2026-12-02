@@ -41,7 +41,7 @@ var agentAuthor = shown{
 func automationReview(t *testing.T, env *testhelper.TestEnv, id int64) *siteapi.AutomationDraftReview {
 	t.Helper()
 	r, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAutomationsReview(t.Context(),
-		siteapi.SiteAutomationsReviewParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+		siteapi.SiteAutomationsReviewParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 	return r
 }
@@ -49,7 +49,7 @@ func automationReview(t *testing.T, env *testhelper.TestEnv, id int64) *siteapi.
 func ruleReview(t *testing.T, env *testhelper.TestEnv, id int64) *siteapi.RuleDraftReview {
 	t.Helper()
 	r, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteRulesReview(t.Context(),
-		siteapi.SiteRulesReviewParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+		siteapi.SiteRulesReviewParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 	return r
 }
@@ -62,7 +62,7 @@ func editAutomationTrigger(t *testing.T, env *testhelper.TestEnv, email, action 
 	id := int64(fixtures.AutomationWelcomeSeriesID)
 	_, err := env.SiteActor(t, email).SiteAutomationsUpdate(ctx, &siteapi.UpdateAutomationInput{
 		Revision: siteapi.Revision(env.AutomationRevision(ctx, t, id)), Trigger: siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger(action)),
-	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 }
 
@@ -74,7 +74,7 @@ func editRuleTriggers(t *testing.T, env *testhelper.TestEnv, email string, trigg
 	id := int64(fixtures.RuleTagClickedID)
 	_, err := env.SiteActor(t, email).SiteRulesUpdate(ctx, &siteapi.UpdateRuleInput{
 		Revision: siteapi.Revision(env.RuleRevision(ctx, t, id)), TriggerEvents: triggers,
-	}, siteapi.SiteRulesUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+	}, siteapi.SiteRulesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 }
 
@@ -92,7 +92,7 @@ func TestTheAutomationDraftReviewListsTheConnectionAndTheUserWhoEditedAStep(t *t
 
 	_, err = env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAutomationsUpdate(ctx, &siteapi.UpdateAutomationInput{
 		Revision: siteapi.Revision(env.AutomationRevision(ctx, t, id)), Steps: testhelper.SitePathEdit(siteapi.ApplyTagStepInput{Tag: "welcomed"}),
-	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 
 	got := automationReview(t, env, id)
@@ -107,7 +107,7 @@ func TestPublishApprovesTheAutomationDraftsAuthors(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	id := int64(fixtures.AutomationWelcomeSeriesID)
-	params := siteapi.SiteAutomationsPublishParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)}
+	params := siteapi.SiteAutomationsPublishParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)}
 	editAutomationTrigger(t, env, fixtures.MemberMaryEmail, "signup_by_mary")
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
@@ -131,7 +131,7 @@ func TestARenameIsNoAuthorOfTheAutomationDraft(t *testing.T) {
 	id := int64(fixtures.AutomationWelcomeSeriesID)
 	_, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteAutomationsUpdate(ctx, &siteapi.UpdateAutomationInput{
 		Revision: siteapi.Revision(env.AutomationRevision(ctx, t, id)), Name: siteapi.NewOptName("Welcome, renamed"),
-	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 
 	got := automationReview(t, env, id)
@@ -146,7 +146,7 @@ func TestRevertClearsTheAutomationDraftsAuthors(t *testing.T) {
 	editAutomationTrigger(t, env, fixtures.MemberMaryEmail, "signup_by_mary")
 
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAutomationsRevert(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, id))},
-		siteapi.SiteAutomationsRevertParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+		siteapi.SiteAutomationsRevertParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 
 	got := automationReview(t, env, id)
@@ -184,13 +184,13 @@ func TestPublishApprovesAndRevertClearsTheRuleDraftsAuthors(t *testing.T) {
 	editRuleTriggers(t, env, fixtures.MemberMaryEmail, "rule_click", "rule_by_mary")
 
 	_, err := john.SiteRulesPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.RuleRevision(ctx, t, id))},
-		siteapi.SiteRulesPublishParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+		siteapi.SiteRulesPublishParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 	afterPublish := ruleReview(t, env, id)
 	editRuleTriggers(t, env, fixtures.AdminAliceEmail, "rule_click", "rule_by_alice")
 	nextDraft := ruleReview(t, env, id)
 	_, err = john.SiteRulesRevert(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.RuleRevision(ctx, t, id))},
-		siteapi.SiteRulesRevertParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+		siteapi.SiteRulesRevertParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 
 	afterRevert := ruleReview(t, env, id)

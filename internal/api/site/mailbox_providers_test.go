@@ -41,11 +41,11 @@ func TestSiteBroadcastReportAndDeliverabilitySplitTheSameRowsByMailboxProvider(t
 
 	env.LookUpMailboxProviders(t)
 	broadcast, err := c.SiteBroadcastsGet(t.Context(), siteapi.SiteBroadcastsGetParams{
-		WorkspaceId: fixtures.GothamPublicID, ID: siteapi.EntityId(fixtures.BroadcastGothamProviderMixID),
+		WorkspaceId: fixtures.GothamID, ID: siteapi.EntityId(fixtures.BroadcastGothamProviderMixID),
 	})
 	require.NoError(t, err)
 	deliverability, err := c.SiteAnalyticsDeliverability(t.Context(), siteapi.SiteAnalyticsDeliverabilityParams{
-		WorkspaceId: fixtures.GothamPublicID, Range: siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
+		WorkspaceId: fixtures.GothamID, Range: siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
 	})
 	require.NoError(t, err)
 

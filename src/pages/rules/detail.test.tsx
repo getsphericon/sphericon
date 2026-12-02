@@ -28,7 +28,7 @@ import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { RuleDetailPage } from './detail.tsx'
 
-const DETAIL_ROUTE = routeMount(rulesDetailRoute, { workspaceId: 'TestWs01', ruleId: testId(7) })
+const DETAIL_ROUTE = routeMount(rulesDetailRoute, { workspaceId: '101', ruleId: testId(7) })
 
 const PUBLISH_DIALOG = 'Publish this rule?'
 
@@ -95,7 +95,7 @@ test('shows the rule and each Firing with its Event, Contact and every Action re
   await expect.element(screen.getByRole('cell', { name: 'signed_up' })).toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: testId(33) }))
-    .toHaveAttribute('href', `/workspaces/TestWs01/contacts/${testId(33)}`)
+    .toHaveAttribute('href', `/workspaces/101/contacts/${testId(33)}`)
   await expect.element(screen.getByText('Succeeded')).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Skipped' }).click()
   await expect.element(screen.getByText('the contact has no such tag')).toBeInTheDocument()

@@ -93,15 +93,15 @@ func TestPurgeWebhookJobsMatchesTheBodyDispatchBuilds(t *testing.T) {
 	// The paths the purge reads are in the body: the Contact id at its top level and under
 	// the data, the address under the data.
 	var payload struct {
-		ContactID string `json:"contactId"`
+		ContactID int64 `json:"contactId"`
 		Data      struct {
-			ContactID string `json:"contactId"`
+			ContactID int64  `json:"contactId"`
 			Email     string `json:"email"`
 		} `json:"data"`
 	}
 	require.NoError(t, json.Unmarshal(bystander, &payload))
-	assert.Equal(t, testhelper.ID(fixtures.ContactBystanderID), payload.ContactID)
-	assert.Equal(t, testhelper.ID(fixtures.ContactBystanderID), payload.Data.ContactID)
+	assert.EqualValues(t, fixtures.ContactBystanderID, payload.ContactID)
+	assert.EqualValues(t, fixtures.ContactBystanderID, payload.Data.ContactID)
 	assert.Equal(t, fixtures.ContactBystanderEmail, payload.Data.Email)
 	var numbered struct {
 		Data struct {

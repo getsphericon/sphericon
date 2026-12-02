@@ -9,7 +9,7 @@ import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { ActivityPage } from './page.tsx'
 
-const mount = routeMount(activityRoute, { workspaceId: 'TestWs01' })
+const mount = routeMount(activityRoute, { workspaceId: '101' })
 
 const noActions = () =>
   handleSiteEventsActions({
@@ -47,7 +47,7 @@ test('renders the event feed with a live toggle and action filter', async () => 
   await expect.element(screen.getByText('bob@example.com')).toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Open contact profile' }))
-    .toHaveAttribute('href', `/workspaces/TestWs01/contacts/${testId(8)}/events`)
+    .toHaveAttribute('href', `/workspaces/101/contacts/${testId(8)}/events`)
   await expect
     .element(screen.getByRole('link', { name: 'Open contact profile' }))
     .toHaveStyle({ cursor: 'pointer' })

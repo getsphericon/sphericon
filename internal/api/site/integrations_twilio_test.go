@@ -19,7 +19,7 @@ func createTwilio(t *testing.T, c *siteapi.Client, cfg siteapi.IntegrationConfig
 	if authToken != "" {
 		in.Params = siteapi.NewOptJsonObject(testhelper.TwilioAuthToken(authToken))
 	}
-	return c.SiteIntegrationsCreate(t.Context(), in, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+	return c.SiteIntegrationsCreate(t.Context(), in, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
 }
 
 func twilioConfigOf(t *testing.T, row *siteapi.SiteIntegrationResource) siteapi.TwilioConfig {
@@ -137,12 +137,12 @@ func TestSiteTwilioRefusesWhatTwilioRefuses(t *testing.T) {
 		_, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.CreateIntegrationInput{
 			Name: "Acme SMS", Config: testhelper.SiteTwilio(account.SID, key.SID, key.Secret, testhelper.TwilioNumber),
 			Preset: siteapi.NewOptNilString("generic"),
-		}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+		}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
 		problem := problemOf(t, err)
 		assert.Contains(t, problem, "preset")
 	})
 
-	list, err := c.SiteIntegrationsList(t.Context(), siteapi.SiteIntegrationsListParams{WorkspaceId: fixtures.AcmePublicID})
+	list, err := c.SiteIntegrationsList(t.Context(), siteapi.SiteIntegrationsListParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	accounts := lo.Filter(list, func(row siteapi.SiteIntegrationResource, _ int) bool {
 		return row.Provider == siteapi.IntegrationProviderTwilio
@@ -158,7 +158,7 @@ func TestSiteTwilioTheTwilioPresetIsNoOtherIntegrationsChoice(t *testing.T) {
 	_, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.CreateIntegrationInput{
 		Name: "relay", Config: smtpInput("smtp.example.com", "pw"),
 		Preset: siteapi.NewOptNilString("twilio"), Params: siteapi.NewOptJsonObject(testhelper.TwilioAuthToken("token")),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
 	problem := problemOf(t, err)
 	assert.Contains(t, problem, "preset")
 }
@@ -222,7 +222,7 @@ func TestSiteTwilioANewKeyRepointsTheNumber(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	sms := env.ConnectTwilio(t)
 
-	row, err := c.SiteIntegrationsRegenerateKey(t.Context(), siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceId: fixtures.AcmePublicID, ID: sms.Integration.ID})
+	row, err := c.SiteIntegrationsRegenerateKey(t.Context(), siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceId: fixtures.AcmeID, ID: sms.Integration.ID})
 	require.NoError(t, err)
 
 	assert.NotEqual(t, sms.Integration.HookUrl, row.HookUrl)

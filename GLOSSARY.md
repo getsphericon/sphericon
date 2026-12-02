@@ -18,8 +18,8 @@ and Admins. Not unique: two Workspaces, even of one User, may share a name.
 _Avoid_: slug, handle (a Workspace has no human-readable address)
 
 **Workspace id**:
-The short opaque identifier of a Workspace that appears in its URLs and in the API. Assigned
-once at creation and never changed; it is the only address a Workspace has.
+The number that identifies a Workspace in its URLs and in the API. Assigned once at creation
+and never changed; it is the only address a Workspace has.
 _Avoid_: slug
 
 **Revision**:

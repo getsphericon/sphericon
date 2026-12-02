@@ -6,7 +6,6 @@ import (
 	"net/http"
 	"net/url"
 
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 	"github.com/go-faster/errors"
 	"github.com/ogen-go/ogen/conv"
 	"github.com/ogen-go/ogen/middleware"
@@ -51,14 +50,14 @@ func decodeStaffSignupSurveyGetParams(args [1]string, argsEscaped bool, r *http.
 			})
 
 			if err := func() error {
-				var paramsDotUserIdVal publicid.ID
+				var paramsDotUserIdVal int64
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToText[publicid.ID](val)
+					c, err := conv.ToStringInt64(val)
 					if err != nil {
 						return err
 					}
@@ -89,7 +88,7 @@ func decodeStaffSignupSurveyGetParams(args [1]string, argsEscaped bool, r *http.
 
 // StaffWorkspaceAuditListParams is parameters of StaffWorkspaceAudit_list operation.
 type StaffWorkspaceAuditListParams struct {
-	WorkspaceId WorkspaceId
+	WorkspaceId EntityId
 	// Cursor from a previous page.
 	Cursor OptString `json:",omitempty,omitzero"`
 	// Page size.
@@ -102,7 +101,7 @@ func unpackStaffWorkspaceAuditListParams(packed middleware.Parameters) (params S
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(WorkspaceId)
+		params.WorkspaceId = packed[key].(EntityId)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -146,14 +145,14 @@ func decodeStaffWorkspaceAuditListParams(args [1]string, argsEscaped bool, r *ht
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIdVal int64
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToString(val)
+					c, err := conv.ToStringInt64(val)
 					if err != nil {
 						return err
 					}
@@ -163,15 +162,7 @@ func decodeStaffWorkspaceAuditListParams(args [1]string, argsEscaped bool, r *ht
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = WorkspaceId(paramsDotWorkspaceIdVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
-					return err
-				}
+				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
 				return nil
 			}(); err != nil {
 				return err
@@ -304,7 +295,7 @@ func decodeStaffWorkspaceAuditListParams(args [1]string, argsEscaped bool, r *ht
 
 // StaffWorkspacesClearSendCapParams is parameters of StaffWorkspaces_clearSendCap operation.
 type StaffWorkspacesClearSendCapParams struct {
-	WorkspaceId WorkspaceId
+	WorkspaceId EntityId
 }
 
 func unpackStaffWorkspacesClearSendCapParams(packed middleware.Parameters) (params StaffWorkspacesClearSendCapParams) {
@@ -313,7 +304,7 @@ func unpackStaffWorkspacesClearSendCapParams(packed middleware.Parameters) (para
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(WorkspaceId)
+		params.WorkspaceId = packed[key].(EntityId)
 	}
 	return params
 }
@@ -338,14 +329,14 @@ func decodeStaffWorkspacesClearSendCapParams(args [1]string, argsEscaped bool, r
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIdVal int64
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToString(val)
+					c, err := conv.ToStringInt64(val)
 					if err != nil {
 						return err
 					}
@@ -355,15 +346,7 @@ func decodeStaffWorkspacesClearSendCapParams(args [1]string, argsEscaped bool, r
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = WorkspaceId(paramsDotWorkspaceIdVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
-					return err
-				}
+				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
 				return nil
 			}(); err != nil {
 				return err
@@ -384,7 +367,7 @@ func decodeStaffWorkspacesClearSendCapParams(args [1]string, argsEscaped bool, r
 
 // StaffWorkspacesExemptParams is parameters of StaffWorkspaces_exempt operation.
 type StaffWorkspacesExemptParams struct {
-	WorkspaceId WorkspaceId
+	WorkspaceId EntityId
 }
 
 func unpackStaffWorkspacesExemptParams(packed middleware.Parameters) (params StaffWorkspacesExemptParams) {
@@ -393,7 +376,7 @@ func unpackStaffWorkspacesExemptParams(packed middleware.Parameters) (params Sta
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(WorkspaceId)
+		params.WorkspaceId = packed[key].(EntityId)
 	}
 	return params
 }
@@ -418,14 +401,14 @@ func decodeStaffWorkspacesExemptParams(args [1]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIdVal int64
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToString(val)
+					c, err := conv.ToStringInt64(val)
 					if err != nil {
 						return err
 					}
@@ -435,15 +418,7 @@ func decodeStaffWorkspacesExemptParams(args [1]string, argsEscaped bool, r *http
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = WorkspaceId(paramsDotWorkspaceIdVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
-					return err
-				}
+				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
 				return nil
 			}(); err != nil {
 				return err
@@ -464,7 +439,7 @@ func decodeStaffWorkspacesExemptParams(args [1]string, argsEscaped bool, r *http
 
 // StaffWorkspacesGetParams is parameters of StaffWorkspaces_get operation.
 type StaffWorkspacesGetParams struct {
-	WorkspaceId WorkspaceId
+	WorkspaceId EntityId
 }
 
 func unpackStaffWorkspacesGetParams(packed middleware.Parameters) (params StaffWorkspacesGetParams) {
@@ -473,7 +448,7 @@ func unpackStaffWorkspacesGetParams(packed middleware.Parameters) (params StaffW
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(WorkspaceId)
+		params.WorkspaceId = packed[key].(EntityId)
 	}
 	return params
 }
@@ -498,14 +473,14 @@ func decodeStaffWorkspacesGetParams(args [1]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIdVal int64
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToString(val)
+					c, err := conv.ToStringInt64(val)
 					if err != nil {
 						return err
 					}
@@ -515,15 +490,7 @@ func decodeStaffWorkspacesGetParams(args [1]string, argsEscaped bool, r *http.Re
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = WorkspaceId(paramsDotWorkspaceIdVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
-					return err
-				}
+				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
 				return nil
 			}(); err != nil {
 				return err
@@ -841,7 +808,7 @@ func decodeStaffWorkspacesListParams(args [0]string, argsEscaped bool, r *http.R
 
 // StaffWorkspacesSetSendCapParams is parameters of StaffWorkspaces_setSendCap operation.
 type StaffWorkspacesSetSendCapParams struct {
-	WorkspaceId WorkspaceId
+	WorkspaceId EntityId
 }
 
 func unpackStaffWorkspacesSetSendCapParams(packed middleware.Parameters) (params StaffWorkspacesSetSendCapParams) {
@@ -850,7 +817,7 @@ func unpackStaffWorkspacesSetSendCapParams(packed middleware.Parameters) (params
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(WorkspaceId)
+		params.WorkspaceId = packed[key].(EntityId)
 	}
 	return params
 }
@@ -875,14 +842,14 @@ func decodeStaffWorkspacesSetSendCapParams(args [1]string, argsEscaped bool, r *
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIdVal int64
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToString(val)
+					c, err := conv.ToStringInt64(val)
 					if err != nil {
 						return err
 					}
@@ -892,15 +859,7 @@ func decodeStaffWorkspacesSetSendCapParams(args [1]string, argsEscaped bool, r *
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = WorkspaceId(paramsDotWorkspaceIdVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
-					return err
-				}
+				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
 				return nil
 			}(); err != nil {
 				return err
@@ -921,7 +880,7 @@ func decodeStaffWorkspacesSetSendCapParams(args [1]string, argsEscaped bool, r *
 
 // StaffWorkspacesSuspendParams is parameters of StaffWorkspaces_suspend operation.
 type StaffWorkspacesSuspendParams struct {
-	WorkspaceId WorkspaceId
+	WorkspaceId EntityId
 }
 
 func unpackStaffWorkspacesSuspendParams(packed middleware.Parameters) (params StaffWorkspacesSuspendParams) {
@@ -930,7 +889,7 @@ func unpackStaffWorkspacesSuspendParams(packed middleware.Parameters) (params St
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(WorkspaceId)
+		params.WorkspaceId = packed[key].(EntityId)
 	}
 	return params
 }
@@ -955,14 +914,14 @@ func decodeStaffWorkspacesSuspendParams(args [1]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIdVal int64
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToString(val)
+					c, err := conv.ToStringInt64(val)
 					if err != nil {
 						return err
 					}
@@ -972,15 +931,7 @@ func decodeStaffWorkspacesSuspendParams(args [1]string, argsEscaped bool, r *htt
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = WorkspaceId(paramsDotWorkspaceIdVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
-					return err
-				}
+				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
 				return nil
 			}(); err != nil {
 				return err
@@ -1001,7 +952,7 @@ func decodeStaffWorkspacesSuspendParams(args [1]string, argsEscaped bool, r *htt
 
 // StaffWorkspacesUnexemptParams is parameters of StaffWorkspaces_unexempt operation.
 type StaffWorkspacesUnexemptParams struct {
-	WorkspaceId WorkspaceId
+	WorkspaceId EntityId
 }
 
 func unpackStaffWorkspacesUnexemptParams(packed middleware.Parameters) (params StaffWorkspacesUnexemptParams) {
@@ -1010,7 +961,7 @@ func unpackStaffWorkspacesUnexemptParams(packed middleware.Parameters) (params S
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(WorkspaceId)
+		params.WorkspaceId = packed[key].(EntityId)
 	}
 	return params
 }
@@ -1035,14 +986,14 @@ func decodeStaffWorkspacesUnexemptParams(args [1]string, argsEscaped bool, r *ht
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIdVal int64
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToString(val)
+					c, err := conv.ToStringInt64(val)
 					if err != nil {
 						return err
 					}
@@ -1052,15 +1003,7 @@ func decodeStaffWorkspacesUnexemptParams(args [1]string, argsEscaped bool, r *ht
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = WorkspaceId(paramsDotWorkspaceIdVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
-					return err
-				}
+				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
 				return nil
 			}(); err != nil {
 				return err
@@ -1081,7 +1024,7 @@ func decodeStaffWorkspacesUnexemptParams(args [1]string, argsEscaped bool, r *ht
 
 // StaffWorkspacesUnsuspendParams is parameters of StaffWorkspaces_unsuspend operation.
 type StaffWorkspacesUnsuspendParams struct {
-	WorkspaceId WorkspaceId
+	WorkspaceId EntityId
 }
 
 func unpackStaffWorkspacesUnsuspendParams(packed middleware.Parameters) (params StaffWorkspacesUnsuspendParams) {
@@ -1090,7 +1033,7 @@ func unpackStaffWorkspacesUnsuspendParams(packed middleware.Parameters) (params 
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(WorkspaceId)
+		params.WorkspaceId = packed[key].(EntityId)
 	}
 	return params
 }
@@ -1115,14 +1058,14 @@ func decodeStaffWorkspacesUnsuspendParams(args [1]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIdVal int64
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToString(val)
+					c, err := conv.ToStringInt64(val)
 					if err != nil {
 						return err
 					}
@@ -1132,15 +1075,7 @@ func decodeStaffWorkspacesUnsuspendParams(args [1]string, argsEscaped bool, r *h
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = WorkspaceId(paramsDotWorkspaceIdVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
-					return err
-				}
+				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
 				return nil
 			}(); err != nil {
 				return err

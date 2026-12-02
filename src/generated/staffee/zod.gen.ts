@@ -162,13 +162,14 @@ export const zEditorDocument = z.record(z.string(), z.unknown());
 export const zEmailAddress = z.email().max(320);
 
 /**
- * A primary key as a client sees it (ADR 0142): the key sealed under the Instance's id key and
- * written as 22 base62 characters, which say nothing about how many rows a table holds or when
- * one was made. The servers open it back into the key: a malformed id is refused as a 400 before
- * a handler runs. The pattern says the same in the contract, so a client (or a fuzzer) can tell a
- * malformed id from a valid one without trying it.
+ * A primary key, written as a decimal string so JavaScript never rounds it. The format
+ * makes the Go servers parse it into an int64: a malformed id is refused as a 400 before
+ * a handler runs. The pattern says the same in the contract, so a client (or a fuzzer) can
+ * tell a malformed id from a valid one without trying it: a key is positive and written
+ * without leading zeros, and eighteen digits is the most it reaches, so every id the schema
+ * admits fits an int64.
  */
-export const zEntityId = z.string().regex(/^[0-9A-Za-z]{22}$/);
+export const zEntityId = z.string().regex(/^[0-9]+$/);
 
 /**
  * The https URL of an image
@@ -293,6 +294,14 @@ export const zSignupSource = z.enum([
   'recommendation',
   'other'
 ]);
+
+/**
+ * A Workspace the User is the only Owner of, which blocks User deletion
+ */
+export const zSoleOwnedWorkspace = z.object({
+  id: zEntityId,
+  name: z.string()
+});
 
 /**
  * Who performed an audited change, as the Workspace's own team sees it
@@ -539,6 +548,49 @@ export const zStaffSuspension = z.object({
 });
 
 /**
+ * A Workspace with its deliverability and active holds, as the detail page shows it
+ */
+export const zStaffWorkspaceDetailResource = z.object({
+  id: zEntityId,
+  name: z.string(),
+  createdAt: zTimestamp,
+  discardedAt: zTimestamp.nullable(),
+  erasedAt: zTimestamp.nullable(),
+  suspension: zStaffSuspension.nullable(),
+  exempt: z.boolean(),
+  warned: z.boolean(),
+  holds: z.array(zStaffHold),
+  deliverability: zStaffDeliverability,
+  abuse: zStaffAbuse,
+  sendCap: zStaffSendCap.exactOptional()
+});
+
+/**
+ * A Workspace as the Staff console sees it: metadata only, never Contacts,
+ * content or Events (ADR 0026).
+ */
+export const zStaffWorkspaceResource = z.object({
+  id: zEntityId,
+  name: z.string(),
+  createdAt: zTimestamp,
+  discardedAt: zTimestamp.nullable(),
+  erasedAt: zTimestamp.nullable(),
+  suspension: zStaffSuspension.nullable(),
+  exempt: z.boolean(),
+  warned: z.boolean()
+});
+
+/**
+ * The outcome of a suspend, unsuspend, exempt or un-exempt: the Workspace as it now stands,
+ * and whether anything changed (suspending a suspended Workspace and unsuspending an active
+ * one change nothing, nor does exempting an exempt one).
+ */
+export const zStaffWorkspaceChange = z.object({
+  changed: z.boolean(),
+  workspace: zStaffWorkspaceResource
+});
+
+/**
  * What kind of row a refused removal names as a user of the row (ADR 0049). One value per kind
  * of live user a removal can find, so a client branches on it without parsing text.
  */
@@ -562,20 +614,6 @@ export const zUsedBy = z.object({
 });
 
 /**
- * A Workspace id (ADR 0043): 8 random base62 characters, assigned once at creation and the
- * Workspace's one public address.
- */
-export const zWorkspaceId = z.string().regex(/^[0-9A-Za-z]{8}$/);
-
-/**
- * A Workspace the User is the only Owner of, which blocks User deletion
- */
-export const zSoleOwnedWorkspace = z.object({
-  id: zWorkspaceId,
-  name: z.string()
-});
-
-/**
  * RFC 7807 Problem Details
  */
 export const zProblemDetails = z.object({
@@ -592,49 +630,6 @@ export const zProblemDetails = z.object({
   debug: zProblemDebug.exactOptional(),
   usedBy: z.array(zUsedBy).exactOptional(),
   workspaces: z.array(zSoleOwnedWorkspace).exactOptional()
-});
-
-/**
- * A Workspace with its deliverability and active holds, as the detail page shows it
- */
-export const zStaffWorkspaceDetailResource = z.object({
-  id: zWorkspaceId,
-  name: z.string(),
-  createdAt: zTimestamp,
-  discardedAt: zTimestamp.nullable(),
-  erasedAt: zTimestamp.nullable(),
-  suspension: zStaffSuspension.nullable(),
-  exempt: z.boolean(),
-  warned: z.boolean(),
-  holds: z.array(zStaffHold),
-  deliverability: zStaffDeliverability,
-  abuse: zStaffAbuse,
-  sendCap: zStaffSendCap.exactOptional()
-});
-
-/**
- * A Workspace as the Staff console sees it: metadata only, never Contacts,
- * content or Events (ADR 0026).
- */
-export const zStaffWorkspaceResource = z.object({
-  id: zWorkspaceId,
-  name: z.string(),
-  createdAt: zTimestamp,
-  discardedAt: zTimestamp.nullable(),
-  erasedAt: zTimestamp.nullable(),
-  suspension: zStaffSuspension.nullable(),
-  exempt: z.boolean(),
-  warned: z.boolean()
-});
-
-/**
- * The outcome of a suspend, unsuspend, exempt or un-exempt: the Workspace as it now stands,
- * and whether anything changed (suspending a suspended Workspace and unsuspending an active
- * one change nothing, nor does exempting an exempt one).
- */
-export const zStaffWorkspaceChange = z.object({
-  changed: z.boolean(),
-  workspace: zStaffWorkspaceResource
 });
 
 /**
@@ -691,7 +686,7 @@ export const zStaffWorkspacesListResponse = z.object({
 });
 
 export const zStaffWorkspacesGetPath = z.object({
-  workspaceId: zWorkspaceId
+  workspaceId: zEntityId
 });
 
 /**
@@ -700,7 +695,7 @@ export const zStaffWorkspacesGetPath = z.object({
 export const zStaffWorkspacesGetResponse = zStaffWorkspaceDetailResource;
 
 export const zStaffWorkspaceAuditListPath = z.object({
-  workspaceId: zWorkspaceId
+  workspaceId: zEntityId
 });
 
 export const zStaffWorkspaceAuditListQuery = z.object({
@@ -714,7 +709,7 @@ export const zStaffWorkspaceAuditListQuery = z.object({
 export const zStaffWorkspaceAuditListResponse = zStaffAuditEntryList;
 
 export const zStaffWorkspacesExemptPath = z.object({
-  workspaceId: zWorkspaceId
+  workspaceId: zEntityId
 });
 
 /**
@@ -723,7 +718,7 @@ export const zStaffWorkspacesExemptPath = z.object({
 export const zStaffWorkspacesExemptResponse = zStaffWorkspaceChange;
 
 export const zStaffWorkspacesClearSendCapPath = z.object({
-  workspaceId: zWorkspaceId
+  workspaceId: zEntityId
 });
 
 /**
@@ -734,7 +729,7 @@ export const zStaffWorkspacesClearSendCapResponse = zStaffSendCapChange;
 export const zStaffWorkspacesSetSendCapBody = zStaffSendCapInput;
 
 export const zStaffWorkspacesSetSendCapPath = z.object({
-  workspaceId: zWorkspaceId
+  workspaceId: zEntityId
 });
 
 /**
@@ -745,7 +740,7 @@ export const zStaffWorkspacesSetSendCapResponse = zStaffSendCapChange;
 export const zStaffWorkspacesSuspendBody = zStaffSuspendInput;
 
 export const zStaffWorkspacesSuspendPath = z.object({
-  workspaceId: zWorkspaceId
+  workspaceId: zEntityId
 });
 
 /**
@@ -754,7 +749,7 @@ export const zStaffWorkspacesSuspendPath = z.object({
 export const zStaffWorkspacesSuspendResponse = zStaffWorkspaceChange;
 
 export const zStaffWorkspacesUnexemptPath = z.object({
-  workspaceId: zWorkspaceId
+  workspaceId: zEntityId
 });
 
 /**
@@ -763,7 +758,7 @@ export const zStaffWorkspacesUnexemptPath = z.object({
 export const zStaffWorkspacesUnexemptResponse = zStaffWorkspaceChange;
 
 export const zStaffWorkspacesUnsuspendPath = z.object({
-  workspaceId: zWorkspaceId
+  workspaceId: zEntityId
 });
 
 /**

@@ -19,7 +19,7 @@ func TestSiteEventsListNamesTheEmailAnEventIsAbout(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	res, err := c.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceId: fixtures.AcmePublicID,
+		WorkspaceId: fixtures.AcmeID,
 		PageSize:    siteapi.NewOptInt32(100),
 	})
 	require.NoError(t, err)

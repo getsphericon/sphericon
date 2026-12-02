@@ -7,7 +7,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/insights/exportstream"
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 )
 
 // ErasureRows fetches one page of the Workspace's Erasure Export stream.
@@ -41,8 +40,8 @@ func (m *Module) erasureRow(e *ent.Erasure) (exportstream.ErasureRow, error) {
 		return exportstream.ErasureRow{}, err
 	}
 	return exportstream.ErasureRow{
-		ID:         publicid.ID(e.ID),
-		ContactID:  publicid.Ptr(e.ContactID),
+		ID:         e.ID,
+		ContactID:  e.ContactID,
 		SubjectID:  e.SubjectID,
 		VisitorIDs: e.VisitorIds,
 		EmailHash:  email,

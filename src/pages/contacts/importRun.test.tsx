@@ -31,7 +31,7 @@ async function renderImport(imp: SiteContactImport) {
   worker.use(handleSiteContactImportsGet({ body: imp }))
   return renderWithRouter(
     <ContactImportPage />,
-    routeMount(importPageRoute, { workspaceId: 'TestWs01', importId: testId(7) }),
+    routeMount(importPageRoute, { workspaceId: '101', importId: testId(7) }),
   )
 }
 

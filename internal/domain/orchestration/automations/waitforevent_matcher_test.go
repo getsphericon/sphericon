@@ -2,6 +2,7 @@ package automations_test
 
 import (
 	"encoding/json"
+	"strconv"
 	"testing"
 	"time"
 
@@ -19,7 +20,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -244,7 +244,7 @@ func TestTheTimeoutTakesNoEventWhoseConditionFailedWhenItWasHandled(t *testing.T
 func TestAWaitForEventsFilterNamingAnUnknownBroadcastIsRefusedNamingTheStep(t *testing.T) {
 	env := testhelper.Setup(t)
 	opened := eventmatcher.Matcher{Action: systemevent.EmailOpened, Filter: &conditiontree.EventFilter{Group: groupOf(t,
-		`{"kind":"sentBy","sender":"broadcast","id":"`+publicid.Encode(999999)+`"}`)}}
+		`{"kind":"sentBy","sender":"broadcast","id":"`+strconv.FormatInt(999999, 10)+`"}`)}}
 	steps := automationstep.Root(automationstep.Step{ID: purchaseID, Payload: automationstep.WaitForEvent{
 		Name: "opened", TimeoutSeconds: int(waitTimeout / time.Second), Awaits: automationstep.AwaitedEvent{Matchers: []eventmatcher.Matcher{opened}},
 		Arrived: automationstep.Root(), TimedOut: automationstep.Root(),

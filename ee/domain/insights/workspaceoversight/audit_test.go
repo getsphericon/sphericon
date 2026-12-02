@@ -13,13 +13,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func (h *harness) auditEntries(t *testing.T, c *staffeeapi.Client, workspaceID string, params staffeeapi.StaffWorkspaceAuditListParams) (*staffeeapi.StaffAuditEntryList, error) {
+func (h *harness) auditEntries(t *testing.T, c *staffeeapi.Client, workspaceID int64, params staffeeapi.StaffWorkspaceAuditListParams) (*staffeeapi.StaffAuditEntryList, error) {
 	t.Helper()
-	params.WorkspaceId = staffeeapi.WorkspaceId(workspaceID)
+	params.WorkspaceId = staffeeapi.EntityId(workspaceID)
 	return c.StaffWorkspaceAuditList(t.Context(), params)
 }
 
-func (h *harness) auditPage(t *testing.T, c *staffeeapi.Client, workspaceID string, params staffeeapi.StaffWorkspaceAuditListParams) *staffeeapi.StaffAuditEntryList {
+func (h *harness) auditPage(t *testing.T, c *staffeeapi.Client, workspaceID int64, params staffeeapi.StaffWorkspaceAuditListParams) *staffeeapi.StaffAuditEntryList {
 	t.Helper()
 	page, err := h.auditEntries(t, c, workspaceID, params)
 	require.NoError(t, err, "an audit page")
@@ -35,7 +35,7 @@ func TestTheWorkspaceAuditLogListsThatWorkspacesEntriesNewestFirst(t *testing.T)
 	h := newHarness(t)
 	c, _ := h.staffSession(t)
 
-	page := h.auditPage(t, c, fixtures.GlobexPublicID, staffeeapi.StaffWorkspaceAuditListParams{})
+	page := h.auditPage(t, c, fixtures.GlobexID, staffeeapi.StaffWorkspaceAuditListParams{})
 
 	ids := make([]int64, 0, len(page.Items))
 	for _, e := range page.Items {
@@ -50,13 +50,13 @@ func TestTheWorkspaceAuditLogIsPaginatedByCursor(t *testing.T) {
 	h := newHarness(t)
 	c, _ := h.staffSession(t)
 
-	first := h.auditPage(t, c, fixtures.GlobexPublicID, staffeeapi.StaffWorkspaceAuditListParams{Limit: staffeeapi.NewOptInt32(2)})
+	first := h.auditPage(t, c, fixtures.GlobexID, staffeeapi.StaffWorkspaceAuditListParams{Limit: staffeeapi.NewOptInt32(2)})
 	firstIDs := auditEntryIDs(first.Items)
 	require.Equal(t, []staffeeapi.EntityId{6, 5}, firstIDs)
 	cursor, ok := first.NextCursor.Get()
 	require.True(t, ok)
 
-	second := h.auditPage(t, c, fixtures.GlobexPublicID, staffeeapi.StaffWorkspaceAuditListParams{
+	second := h.auditPage(t, c, fixtures.GlobexID, staffeeapi.StaffWorkspaceAuditListParams{
 		Limit: staffeeapi.NewOptInt32(2), Cursor: staffeeapi.NewOptString(cursor),
 	})
 	secondIDs := auditEntryIDs(second.Items)
@@ -67,7 +67,7 @@ func TestAStaffMembersEntryShowsAsSphericonStaffWithoutTheStaffId(t *testing.T) 
 	h := newHarness(t)
 	c, cookie := h.staffSession(t)
 
-	page := h.auditPage(t, c, fixtures.InitechPublicID, staffeeapi.StaffWorkspaceAuditListParams{})
+	page := h.auditPage(t, c, fixtures.InitechID, staffeeapi.StaffWorkspaceAuditListParams{})
 
 	ids := auditEntryIDs(page.Items)
 	require.Equal(t, []staffeeapi.EntityId{fixtures.InitechAuditUserTagID, fixtures.InitechAuditStaffSuspendID}, ids)
@@ -76,7 +76,7 @@ func TestAStaffMembersEntryShowsAsSphericonStaffWithoutTheStaffId(t *testing.T) 
 	assert.Equal(t, "Sphericon staff", staff.Actor.Name.Value)
 	assert.True(t, staff.Actor.ID.IsNull(), "no StaffMember id")
 
-	rec := get(t, h.env.Server, "/staff/workspaces/"+fixtures.InitechPublicID+"/audit-entries", cookie)
+	rec := get(t, h.env.Server, "/staff/workspaces/"+testhelper.ID(fixtures.InitechID)+"/audit-entries", cookie)
 	require.Equal(t, http.StatusOK, rec.Code)
 	assert.NotContains(t, rec.Body.String(), "op-fixture")
 	assert.NotContains(t, rec.Body.String(), "Jane Staff")
@@ -86,17 +86,17 @@ func TestTheWorkspaceAuditLogRefusesABadCursorAndAnUnknownWorkspace(t *testing.T
 	h := newHarness(t)
 	c, _ := h.staffSession(t)
 
-	_, err := h.auditEntries(t, c, fixtures.GlobexPublicID, staffeeapi.StaffWorkspaceAuditListParams{Cursor: staffeeapi.NewOptString("nope")})
+	_, err := h.auditEntries(t, c, fixtures.GlobexID, staffeeapi.StaffWorkspaceAuditListParams{Cursor: staffeeapi.NewOptString("nope")})
 	testhelper.StaffeeRefusal(t, err, http.StatusBadRequest)
 
-	_, err = h.auditEntries(t, c, "NoSuchId", staffeeapi.StaffWorkspaceAuditListParams{})
+	_, err = h.auditEntries(t, c, 999999, staffeeapi.StaffWorkspaceAuditListParams{})
 	testhelper.StaffeeRefusal(t, err, http.StatusNotFound)
 }
 
 func TestTheWorkspaceAuditLogRequiresAnStaffSession(t *testing.T) {
 	h := newHarness(t)
 	userToken := h.env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
-	path := "/staff/workspaces/" + fixtures.AcmePublicID + "/audit-entries"
+	path := "/staff/workspaces/" + testhelper.ID(fixtures.AcmeID) + "/audit-entries"
 
 	anonymous := get(t, h.env.Server, path)
 	assert.Equal(t, http.StatusUnauthorized, anonymous.Code)
@@ -107,6 +107,6 @@ func TestTheWorkspaceAuditLogRequiresAnStaffSession(t *testing.T) {
 func TestTheWorkspaceAuditLogAnswers404WithoutTheStaffLicense(t *testing.T) {
 	h := newHarness(t, testhelper.WithoutLicense())
 
-	rec := get(t, h.env.Server, "/staff/workspaces/"+fixtures.AcmePublicID+"/audit-entries")
+	rec := get(t, h.env.Server, "/staff/workspaces/"+testhelper.ID(fixtures.AcmeID)+"/audit-entries")
 	assert.Equal(t, http.StatusNotFound, rec.Code)
 }

@@ -86,7 +86,7 @@ func (env *TestEnv) LacunaTelegram(t *testing.T) TelegramBot {
 	t.Helper()
 	env.Telegram.AddBotToken(LacunaTelegramBotID, LacunaTelegramUsername, LacunaTelegramToken)
 	return TelegramBot{
-		Integration: env.fixtureIntegration(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaPublicID, fixtures.IntegrationLacunaTelegramID),
+		Integration: env.fixtureIntegration(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaID, fixtures.IntegrationLacunaTelegramID),
 		ID:          LacunaTelegramBotID, Username: LacunaTelegramUsername, Token: LacunaTelegramToken,
 		HookPath: paths.Hooks + fixtures.IntegrationLacunaTelegramIngestKey, Secret: LacunaTelegramSecret,
 	}
@@ -104,14 +104,14 @@ func (env *TestEnv) fixtureTelegram(t *testing.T, integrationID int64, bot Teleg
 // acmeIntegration is a fixture Integration of Acme as the Site API reads it to its owner.
 func (env *TestEnv) acmeIntegration(t *testing.T, id int64) *siteapi.SiteIntegrationResource {
 	t.Helper()
-	return env.fixtureIntegration(t, fixtures.OwnerJohnEmail, fixtures.AcmePublicID, id)
+	return env.fixtureIntegration(t, fixtures.OwnerJohnEmail, fixtures.AcmeID, id)
 }
 
 // fixtureIntegration is a fixture Integration of the Workspace as the Site API reads it to owner.
-func (env *TestEnv) fixtureIntegration(t *testing.T, owner, workspace string, id int64) *siteapi.SiteIntegrationResource {
+func (env *TestEnv) fixtureIntegration(t *testing.T, owner string, workspace, id int64) *siteapi.SiteIntegrationResource {
 	t.Helper()
 	row, err := env.SiteActor(t, owner).SiteIntegrationsGet(t.Context(),
-		siteapi.SiteIntegrationsGetParams{WorkspaceId: siteapi.WorkspaceId(workspace), ID: siteapi.EntityId(id)})
+		siteapi.SiteIntegrationsGetParams{WorkspaceId: siteapi.EntityId(workspace), ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 	return row
 }

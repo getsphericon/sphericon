@@ -141,7 +141,7 @@ func TestWithoutALicenseTheEnterpriseRoutesAnswer404AndTheCoreOnesAnswer(t *test
 	h := newHarness(t)
 	cookie := h.session(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword, fixtures.StaffEnrolledTotpSecret)
 
-	for _, path := range []string{"/staff/workspaces", "/staff/workspaces/" + fixtures.AcmePublicID, "/staff/workspaces/" + fixtures.AcmePublicID + "/audit-entries", "/staff/signup-survey", "/staff/unknown"} {
+	for _, path := range []string{"/staff/workspaces", "/staff/workspaces/" + testhelper.ID(fixtures.AcmeID), "/staff/workspaces/" + testhelper.ID(fixtures.AcmeID) + "/audit-entries", "/staff/signup-survey", "/staff/unknown"} {
 		rec := get(t, h.env.Server, path, cookie)
 		assert.Equal(t, http.StatusNotFound, rec.Code, path)
 		assert.NotContains(t, rec.Header().Get("Content-Type"), "text/html", "%s must not fall through to the SPA shell", path)

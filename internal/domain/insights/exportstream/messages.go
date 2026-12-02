@@ -9,7 +9,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 )
 
@@ -20,21 +19,21 @@ const MessagesSchema = "ExportMessageRow"
 // delivery provenance and outcome, never a subject or a body. Every key is always present,
 // an absent value is null, ids are decimal strings like everywhere in /api.
 type MessageRow struct {
-	ID                publicid.ID        `json:"id"`
+	ID                int64              `json:"id,string"`
 	Kind              string             `json:"kind"`
 	Channel           string             `json:"channel"`
 	Destination       *string            `json:"destination"`
 	Status            string             `json:"status"`
 	SkippedReason     *skipreason.Reason `json:"skipped_reason"`
 	Failure           *string            `json:"failure"`
-	ContactID         *publicid.ID       `json:"contact_id"`
-	BroadcastID       *publicid.ID       `json:"broadcast_id"`
-	AutomationID      *publicid.ID       `json:"automation_id"`
-	AutomationRunID   *publicid.ID       `json:"automation_run_id"`
+	ContactID         *int64             `json:"contact_id,string"`
+	BroadcastID       *int64             `json:"broadcast_id,string"`
+	AutomationID      *int64             `json:"automation_id,string"`
+	AutomationRunID   *int64             `json:"automation_run_id,string"`
 	AutomationVersion *int               `json:"automation_version"`
 	AutomationStepID  *string            `json:"automation_step_id"`
-	IntegrationID     *publicid.ID       `json:"integration_id"`
-	TemplateID        *publicid.ID       `json:"template_id"`
+	IntegrationID     *int64             `json:"integration_id,string"`
+	TemplateID        *int64             `json:"template_id,string"`
 	SendingSource     *string            `json:"sending_source"`
 	SendingDomain     *string            `json:"sending_domain"`
 	ProviderMessageID *string            `json:"provider_message_id"`
@@ -60,25 +59,25 @@ type MessageRow struct {
 }
 
 // Position is the row's (updated_at, id).
-func (r MessageRow) Position() Cursor { return Cursor{At: r.UpdatedAt, ID: int64(r.ID)} }
+func (r MessageRow) Position() Cursor { return Cursor{At: r.UpdatedAt, ID: r.ID} }
 
 func messageRow(m *ent.OutboundMessage) MessageRow {
 	return MessageRow{
-		ID:                  publicid.ID(m.ID),
+		ID:                  m.ID,
 		Kind:                m.Kind.String(),
 		Channel:             string(m.Channel),
 		Destination:         lo.EmptyableToPtr(m.Destination),
 		Status:              m.Status.String(),
 		SkippedReason:       m.SkippedReason,
 		Failure:             m.Failure,
-		ContactID:           publicid.Ptr(m.ContactID),
-		BroadcastID:         publicid.Ptr(m.BroadcastID),
-		AutomationID:        publicid.Ptr(m.AutomationID),
-		AutomationRunID:     publicid.Ptr(m.AutomationRunID),
+		ContactID:           m.ContactID,
+		BroadcastID:         m.BroadcastID,
+		AutomationID:        m.AutomationID,
+		AutomationRunID:     m.AutomationRunID,
 		AutomationVersion:   versionNumber(m),
 		AutomationStepID:    (*string)(m.AutomationStepID),
-		IntegrationID:       publicid.Ptr(m.IntegrationID),
-		TemplateID:          publicid.Ptr(m.TemplateID),
+		IntegrationID:       m.IntegrationID,
+		TemplateID:          m.TemplateID,
 		SendingSource:       m.SendingSource,
 		SendingDomain:       m.SendingDomain,
 		ProviderMessageID:   m.ProviderMessageID,

@@ -3,6 +3,7 @@ package site_test
 import (
 	"io"
 	"net/http"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -12,7 +13,6 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -34,7 +34,7 @@ func TestSiteSegmentsScopedToWorkspace(t *testing.T) {
 	ctx := t.Context()
 
 	// A seeded segment of the owned workspace is fetchable by id (selection by key).
-	seededRes, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(fixtures.SegmentActiveID)})
+	seededRes, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.SegmentActiveID)})
 	require.NoError(t, err)
 	assert.Equal(t, "Active subscribers", seededRes.Name)
 
@@ -42,12 +42,12 @@ func TestSiteSegmentsScopedToWorkspace(t *testing.T) {
 	res, err := c.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{
 		Name:      "VIP customers",
 		Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"vip"}}]}`),
-	}, siteapi.SiteSegmentsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+	}, siteapi.SiteSegmentsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	assert.Equal(t, "VIP customers", res.Name)
 
 	// The new segment is readable by id.
-	gotRes, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: res.ID})
+	gotRes, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: fixtures.AcmeID, ID: res.ID})
 	require.NoError(t, err)
 	assert.Equal(t, res.ID, gotRes.ID)
 
@@ -55,12 +55,12 @@ func TestSiteSegmentsScopedToWorkspace(t *testing.T) {
 	updRes, err := c.SiteSegmentsUpdate(ctx, &siteapi.UpdateSegmentInput{
 		Revision: res.Revision,
 		Name:     siteapi.NewOptName("VIP renamed"),
-	}, siteapi.SiteSegmentsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: res.ID})
+	}, siteapi.SiteSegmentsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: res.ID})
 	require.NoError(t, err)
 	assert.Equal(t, "VIP renamed", updRes.Name)
 
 	// An unknown / non-owned workspace workspaceID resolves to 404, not a data leak.
-	_, err = c.SiteSegmentsList(ctx, siteapi.SiteSegmentsListParams{WorkspaceId: "NoSuchWs"})
+	_, err = c.SiteSegmentsList(ctx, siteapi.SiteSegmentsListParams{WorkspaceId: 999999})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
@@ -100,14 +100,14 @@ func TestSiteSegmentResponsesHaveNoType(t *testing.T) {
 	})
 	ctx := t.Context()
 
-	_, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: 1})
+	_, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: fixtures.AcmeID, ID: 1})
 	require.NoError(t, err)
-	_, err = c.SiteSegmentsList(ctx, siteapi.SiteSegmentsListParams{WorkspaceId: fixtures.AcmePublicID})
+	_, err = c.SiteSegmentsList(ctx, siteapi.SiteSegmentsListParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 
 	require.Equal(t, []string{
-		"/site/workspaces/" + string(fixtures.AcmePublicID) + "/segments/" + publicid.Encode(1),
-		"/site/workspaces/" + string(fixtures.AcmePublicID) + "/segments",
+		"/site/workspaces/" + testhelper.ID(fixtures.AcmeID) + "/segments/" + strconv.FormatInt(1, 10),
+		"/site/workspaces/" + testhelper.ID(fixtures.AcmeID) + "/segments",
 	}, capture.paths)
 	for _, body := range capture.bodies {
 		assert.Contains(t, body, `"name"`)

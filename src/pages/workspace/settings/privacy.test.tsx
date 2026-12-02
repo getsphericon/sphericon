@@ -29,7 +29,7 @@ vi.mock('file-saver', () => ({
   },
 }))
 
-const PRIVACY_ROUTE = routeMount(privacyRoute, { workspaceId: 'TestWs01' })
+const PRIVACY_ROUTE = routeMount(privacyRoute, { workspaceId: '101' })
 
 const workspace: SiteWorkspaceResource = workspacePayload({
   postalAddress: null,

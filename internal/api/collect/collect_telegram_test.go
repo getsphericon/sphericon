@@ -32,7 +32,7 @@ func contactChats(t *testing.T, env *testhelper.TestEnv, email string) []siteapi
 	t.Helper()
 	contact := env.DB.Contact.Query().Where(entcontact.WorkspaceID(fixtures.AcmeID), entcontact.Email(email)).OnlyX(t.Context())
 	chats, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteTelegramListBindings(t.Context(), siteapi.SiteTelegramListBindingsParams{
-		WorkspaceId: fixtures.AcmePublicID, ContactId: siteapi.EntityId(contact.ID),
+		WorkspaceId: fixtures.AcmeID, ContactId: siteapi.EntityId(contact.ID),
 	})
 	require.NoError(t, err)
 	return chats

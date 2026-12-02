@@ -22,10 +22,10 @@ var (
 )
 
 // admission builds the Module of the test's database and loads userID's Membership of the
-// Workspace publicID names, as the admission does before it asks the requirement.
-func admission(t *testing.T, env *testhelper.TestEnv, userID int64, publicID string) (*secondfactors.Module, *ent.Membership) {
+// Workspace workspaceID names, as the admission does before it asks the requirement.
+func admission(t *testing.T, env *testhelper.TestEnv, userID, workspaceID int64) (*secondfactors.Module, *ent.Membership) {
 	t.Helper()
-	member, err := testhelper.Module[*memberships.Module](env).Scope(t.Context(), userID, publicID)
+	member, err := testhelper.Module[*memberships.Module](env).Scope(t.Context(), userID, workspaceID)
 	require.NoError(t, err)
 	m := member.Membership
 	return testhelper.Module[*secondfactors.Module](env), m
@@ -39,7 +39,7 @@ func check(t *testing.T, factors *secondfactors.Module, m *ent.Membership, at ti
 
 func TestAWorkspaceWithNoRequirementWithholdsNoOne(t *testing.T) {
 	env := testhelper.Setup(t)
-	factors, m := admission(t, env, fixtures.MemberMaryID, fixtures.AcmePublicID)
+	factors, m := admission(t, env, fixtures.MemberMaryID, fixtures.AcmeID)
 
 	err := check(t, factors, m, afterRitasEnd)
 	require.NoError(t, err)
@@ -47,7 +47,7 @@ func TestAWorkspaceWithNoRequirementWithholdsNoOne(t *testing.T) {
 
 func TestTheTwoFactorRequirementWithholdsAMemberOnceTheGraceEnds(t *testing.T) {
 	env := testhelper.Setup(t)
-	factors, m := admission(t, env, fixtures.UmbrellaOwnerRitaID, fixtures.UmbrellaPublicID)
+	factors, m := admission(t, env, fixtures.UmbrellaOwnerRitaID, fixtures.UmbrellaID)
 
 	err := check(t, factors, m, inRitasGrace)
 	require.NoError(t, err, "within the grace")
@@ -57,7 +57,7 @@ func TestTheTwoFactorRequirementWithholdsAMemberOnceTheGraceEnds(t *testing.T) {
 
 func TestAMemberWithASecondFactorIsNeverWithheld(t *testing.T) {
 	env := testhelper.Setup(t)
-	factors, m := admission(t, env, fixtures.SecondFactorSamID, fixtures.UmbrellaPublicID)
+	factors, m := admission(t, env, fixtures.SecondFactorSamID, fixtures.UmbrellaID)
 
 	err := check(t, factors, m, afterRitasEnd)
 	require.NoError(t, err)
@@ -65,8 +65,8 @@ func TestAMemberWithASecondFactorIsNeverWithheld(t *testing.T) {
 
 func TestALaterMembershipHasAGraceOfItsOwn(t *testing.T) {
 	env := testhelper.Setup(t)
-	acc, rita := admission(t, env, fixtures.UmbrellaOwnerRitaID, fixtures.UmbrellaPublicID)
-	_, nina := admission(t, env, fixtures.UmbrellaMemberNinaID, fixtures.UmbrellaPublicID)
+	acc, rita := admission(t, env, fixtures.UmbrellaOwnerRitaID, fixtures.UmbrellaID)
+	_, nina := admission(t, env, fixtures.UmbrellaMemberNinaID, fixtures.UmbrellaID)
 
 	deadlines, err := acc.Deadlines(t.Context(), []*ent.Membership{rita, nina})
 	require.NoError(t, err)
@@ -79,8 +79,8 @@ func TestALaterMembershipHasAGraceOfItsOwn(t *testing.T) {
 
 func TestAMemberWithASecondFactorHasNoDeadline(t *testing.T) {
 	env := testhelper.Setup(t)
-	acc, sam := admission(t, env, fixtures.SecondFactorSamID, fixtures.UmbrellaPublicID)
-	_, rita := admission(t, env, fixtures.UmbrellaOwnerRitaID, fixtures.UmbrellaPublicID)
+	acc, sam := admission(t, env, fixtures.SecondFactorSamID, fixtures.UmbrellaID)
+	_, rita := admission(t, env, fixtures.UmbrellaOwnerRitaID, fixtures.UmbrellaID)
 
 	deadlines, err := acc.Deadlines(t.Context(), []*ent.Membership{sam, rita})
 

@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"path"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -19,7 +20,6 @@ import (
 	apiauth "github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -29,16 +29,16 @@ import (
 // carry different ones.
 func csvExportLink(t *testing.T, c *siteapi.Client, in siteapi.SiteContactCsvExportInput) string {
 	t.Helper()
-	link, err := c.SiteContactCsvExportsCreate(t.Context(), &in, siteapi.SiteContactCsvExportsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+	link, err := c.SiteContactCsvExportsCreate(t.Context(), &in, siteapi.SiteContactCsvExportsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
-	assert.Equal(t, "/site/workspaces/"+string(fixtures.AcmePublicID)+"/contact-exports", path.Dir(link.URL), "the link is a path of /site")
+	assert.Equal(t, "/site/workspaces/"+testhelper.ID(fixtures.AcmeID)+"/contact-exports", path.Dir(link.URL), "the link is a path of /site")
 	return path.Base(link.URL)
 }
 
 // followCSVExport follows the link of a CSV export.
 func followCSVExport(t *testing.T, c *siteapi.Client, token string) (*siteapi.SiteContactCsvExportsDownloadOKHeaders, error) {
 	t.Helper()
-	return c.SiteContactCsvExportsDownload(t.Context(), siteapi.SiteContactCsvExportsDownloadParams{WorkspaceId: fixtures.AcmePublicID, Token: token})
+	return c.SiteContactCsvExportsDownload(t.Context(), siteapi.SiteContactCsvExportsDownloadParams{WorkspaceId: fixtures.AcmeID, Token: token})
 }
 
 // csvExportRows reads the streamed file: one BOM, then the records.
@@ -174,7 +174,7 @@ func TestContactCsvExportIsForOwnersAndAdmins(t *testing.T) {
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
 
 	_, err := member.SiteContactCsvExportsCreate(t.Context(), &siteapi.SiteContactCsvExportInput{Columns: []siteapi.ContactCsvColumn{siteapi.ContactCsvColumnEmail}},
-		siteapi.SiteContactCsvExportsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+		siteapi.SiteContactCsvExportsCreateParams{WorkspaceId: fixtures.AcmeID})
 	refused := testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	assert.Equal(t, siteapi.ProblemCodePermissionRequired, refused.Code.Value)
 
@@ -187,7 +187,7 @@ func TestContactCsvExportIsForOwnersAndAdmins(t *testing.T) {
 func TestContactCsvExportRefusesAnUnknownSegmentAndNoColumn(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteContactCsvExportsCreateParams{WorkspaceId: fixtures.AcmePublicID}
+	params := siteapi.SiteContactCsvExportsCreateParams{WorkspaceId: fixtures.AcmeID}
 
 	_, err := owner.SiteContactCsvExportsCreate(t.Context(), &siteapi.SiteContactCsvExportInput{
 		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentTyrellTextableID),
@@ -217,7 +217,7 @@ func TestContactCsvExportIsAuditedAsItStarts(t *testing.T) {
 	rows := csvExportRows(t, res)
 
 	targetIDs := lo.Map(entries, func(e *events.AuditEntry, _ int) string { return e.TargetID })
-	require.Equal(t, []string{publicid.Encode(fixtures.SegmentProPlanID)}, targetIDs)
+	require.Equal(t, []string{strconv.FormatInt(fixtures.SegmentProPlanID, 10)}, targetIDs)
 	e := entries[0]
 	assert.Equal(t, "segment", e.TargetType)
 	assert.Equal(t, "Pro & team members", e.TargetName)
@@ -252,14 +252,14 @@ func TestSiteContactsExportIsAudited(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteContactsExport(t.Context(), siteapi.SiteContactsExportParams{
-		WorkspaceId: fixtures.AcmePublicID,
+		WorkspaceId: fixtures.AcmeID,
 		ID:          siteapi.NewOptEntityId(siteapi.EntityId(fixtures.ContactExportSubjectID)),
 	})
 	require.NoError(t, err)
 	entries := exportEntries(t, env)
 
 	targetIDs := lo.Map(entries, func(e *events.AuditEntry, _ int) string { return e.TargetID })
-	require.Equal(t, []string{publicid.Encode(fixtures.ContactExportSubjectID)}, targetIDs)
+	require.Equal(t, []string{strconv.FormatInt(fixtures.ContactExportSubjectID, 10)}, targetIDs)
 	assert.Equal(t, "contact", entries[0].TargetType)
 	assert.Equal(t, "John", entries[0].Actor.Name)
 }

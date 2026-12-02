@@ -3,12 +3,12 @@ package needsattentionreport
 import (
 	"context"
 	"fmt"
+	"strconv"
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 )
 
 // Observe compares the current report with the prior observation under the same lock that
@@ -40,7 +40,7 @@ func (m *UseCase) blocked(ctx context.Context, s *ent.Scoped) ([]webhookendpoint
 		if item.Subject == nil {
 			return nil, fmt.Errorf("blocked attention item %s has no subject", item.Kind)
 		}
-		change := webhookendpoints.BlockedItem{Kind: events.AttentionKind(item.Kind), ObjectType: events.AttentionObjectType(item.Subject.Type), ObjectID: publicid.Encode(item.Subject.ID)}
+		change := webhookendpoints.BlockedItem{Kind: events.AttentionKind(item.Kind), ObjectType: events.AttentionObjectType(item.Subject.Type), ObjectID: strconv.FormatInt(item.Subject.ID, 10)}
 		if item.Since != nil {
 			change.StartedAt = *item.Since
 		}
@@ -53,7 +53,7 @@ func (m *UseCase) blocked(ctx context.Context, s *ent.Scoped) ([]webhookendpoint
 	addStanding := func(kind events.AttentionKind, start time.Time) {
 		blocked = append(blocked, webhookendpoints.BlockedItem{
 			Kind: kind, ObjectType: events.AttentionObjectWorkspace,
-			ObjectID: standing.WorkspacePublicID, StartedAt: start,
+			ObjectID: strconv.FormatInt(s.WorkspaceID(), 10), StartedAt: start,
 		})
 	}
 	if standing.SuspendedAt != nil {

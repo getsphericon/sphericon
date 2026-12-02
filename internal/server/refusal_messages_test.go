@@ -22,7 +22,7 @@ var badDoc = map[string]jx.Raw{"type": jx.Raw(`"nope"`)}
 
 func TestBroadcastRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 	const missing = 99999
-	ws := siteapi.WorkspaceId(fixtures.AcmePublicID)
+	ws := siteapi.EntityId(fixtures.AcmeID)
 	site := func(id int64) siteapi.EntityId { return siteapi.EntityId(id) }
 	ext := func(id int64) externalapi.EntityId { return externalapi.EntityId(id) }
 	at := time.Now().Add(time.Hour)
@@ -150,7 +150,7 @@ func TestBroadcastUnknownIntegrationReadsWithoutAPrefix(t *testing.T) {
 		Content:       testhelper.SiteEmail(siteapi.EmailBroadcastContentInput{}),
 		IntegrationId: siteapi.NewOptNilEntityId(99999),
 		SegmentId:     siteapi.NilEntityId{Null: true},
-	}, siteapi.SiteBroadcastsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+	}, siteapi.SiteBroadcastsCreateParams{WorkspaceId: fixtures.AcmeID})
 	detail := problemDetail(t, err)
 	assert.Equal(t, "integration not found", detail)
 }
@@ -168,7 +168,7 @@ func TestBroadcastNotScheduledReadsWithoutAPrefix(t *testing.T) {
 func TestBroadcastNotSendingReadsTheSameOnBothSurfaces(t *testing.T) {
 	env := testhelper.Setup(t)
 	_, siteErr := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsCancel(t.Context(),
-		siteapi.SiteBroadcastsCancelParams{WorkspaceId: fixtures.AcmePublicID, ID: fixtures.BroadcastDraftID})
+		siteapi.SiteBroadcastsCancelParams{WorkspaceId: fixtures.AcmeID, ID: fixtures.BroadcastDraftID})
 	_, apiErr := env.ExternalScoped(t, apitokens.ScopeBroadcastsWrite).BroadcastsCancel(t.Context(),
 		externalapi.BroadcastsCancelParams{ID: fixtures.BroadcastDraftID})
 
@@ -180,7 +180,7 @@ func TestBroadcastNotSendingReadsTheSameOnBothSurfaces(t *testing.T) {
 
 func TestTemplateRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 	const missing = 99999
-	ws := siteapi.WorkspaceId(fixtures.AcmePublicID)
+	ws := siteapi.EntityId(fixtures.AcmeID)
 
 	cases := []struct {
 		name string
@@ -245,7 +245,7 @@ func TestInvalidContentReadsTheSameOnBothSurfaces(t *testing.T) {
 	env := testhelper.Setup(t)
 	site := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ext := env.ExternalScoped(t, apitokens.ScopeTemplatesWrite, apitokens.ScopeBroadcastsWrite)
-	ws := siteapi.WorkspaceId(fixtures.AcmePublicID)
+	ws := siteapi.EntityId(fixtures.AcmeID)
 
 	_, err1 := site.SiteBroadcastsCreate(t.Context(), &siteapi.CreateBroadcastInput{
 		Name:      "x",

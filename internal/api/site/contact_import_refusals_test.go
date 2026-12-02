@@ -181,7 +181,7 @@ func TestAnImportedTelegramRefusalIsRecordedAtTheContactsBindings(t *testing.T) 
 	in.Columns[2] = refusalColumn(siteapi.ContactImportRefusalChannelTelegram, siteapi.ContactImportRefusalSuppression, "yes")
 	_, err := saveMapping(t, owner, imp, in)
 	require.NoError(t, err)
-	preview, err := owner.SiteContactImportsPreview(ctx, siteapi.SiteContactImportsPreviewParams{WorkspaceId: fixtures.AcmePublicID, ImportId: imp.ID})
+	preview, err := owner.SiteContactImportsPreview(ctx, siteapi.SiteContactImportsPreviewParams{WorkspaceId: fixtures.AcmeID, ImportId: imp.ID})
 	require.NoError(t, err)
 
 	done := runImport(t, env, owner, imp, in)
@@ -359,7 +359,7 @@ func TestAContactImportPreviewCountsTheRefusalsOfTheWholeFile(t *testing.T) {
 	_, err := saveMapping(t, owner, imp, in)
 	require.NoError(t, err)
 
-	preview, err := owner.SiteContactImportsPreview(t.Context(), siteapi.SiteContactImportsPreviewParams{WorkspaceId: fixtures.AcmePublicID, ImportId: imp.ID})
+	preview, err := owner.SiteContactImportsPreview(t.Context(), siteapi.SiteContactImportsPreviewParams{WorkspaceId: fixtures.AcmeID, ImportId: imp.ID})
 	require.NoError(t, err)
 
 	assert.Equal(t, int32(1), preview.OptOuts)

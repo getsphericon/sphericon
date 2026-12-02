@@ -30,7 +30,7 @@ func TestSiteContactsUpdateNullClearsAbsentKeeps(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteContactsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: 1}
+	params := siteapi.SiteContactsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: 1}
 
 	res, err := c.SiteContactsUpdate(ctx, &siteapi.SiteUpdateContactInput{Revision: siteapi.Revision(env.ContactRevision(ctx, t, int64(params.ID))), FirstName: nullString()}, params)
 	require.NoError(t, err)
@@ -40,7 +40,7 @@ func TestSiteContactsUpdateNullClearsAbsentKeeps(t *testing.T) {
 	assert.Equal(t, fixtures.ContactAliceEmail, string(got.Email.Or("")), "absent email kept")
 
 	// The clear is persisted, not just echoed.
-	fetched, err := c.SiteContactsGet(ctx, siteapi.SiteContactsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: 1})
+	fetched, err := c.SiteContactsGet(ctx, siteapi.SiteContactsGetParams{WorkspaceId: fixtures.AcmeID, ID: 1})
 	require.NoError(t, err)
 	fetchedRes := fetched
 	assert.Empty(t, fetchedRes.FirstName.Or(""))
@@ -51,7 +51,7 @@ func TestSiteContactsUpdateNullClearsCustomFields(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteContactsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: 100}
+	params := siteapi.SiteContactsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: 100}
 
 	var null siteapi.OptNilJsonObject
 	null.SetToNull()
@@ -81,7 +81,7 @@ func TestSiteContactsListFiltersByEmail(t *testing.T) {
 
 	emails := func(email string) []string {
 		res, err := c.SiteContactsList(ctx, siteapi.SiteContactsListParams{
-			WorkspaceId: fixtures.AcmePublicID,
+			WorkspaceId: fixtures.AcmeID,
 			Email:       siteapi.NewOptString(email),
 		})
 		require.NoError(t, err)
@@ -107,7 +107,7 @@ func TestSiteContactsListFiltersByTagAndCountry(t *testing.T) {
 	ctx := t.Context()
 
 	emails := func(params siteapi.SiteContactsListParams) []string {
-		params.WorkspaceId = fixtures.DuffPublicID
+		params.WorkspaceId = fixtures.DuffID
 		params.Email = siteapi.NewOptString("@filter.test")
 		res, err := c.SiteContactsList(ctx, params)
 		require.NoError(t, err)
@@ -141,12 +141,12 @@ func TestSiteContactsCarryTheirTags(t *testing.T) {
 	res, err := c.SiteContactsCreate(ctx, &siteapi.SiteCreateContactInput{
 		Email: siteapi.NewOptNilEmailAddress("tagged@example.com"),
 		Tags:  []string{"zeta", "alpha"},
-	}, siteapi.SiteContactsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+	}, siteapi.SiteContactsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	created := res
 	assert.Equal(t, []string{"alpha", "zeta"}, created.Tags)
 
-	params := siteapi.SiteContactsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: created.ID}
+	params := siteapi.SiteContactsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: created.ID}
 	updated, err := c.SiteContactsUpdate(ctx, &siteapi.SiteUpdateContactInput{Revision: siteapi.Revision(env.ContactRevision(ctx, t, int64(params.ID))), FirstName: nullString()}, params)
 	require.NoError(t, err)
 	kept := updated
@@ -157,7 +157,7 @@ func TestSiteContactsCarryTheirTags(t *testing.T) {
 	replaced := updated
 	assert.Equal(t, []string{"beta"}, replaced.Tags)
 
-	fetched, err := c.SiteContactsGet(ctx, siteapi.SiteContactsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: created.ID})
+	fetched, err := c.SiteContactsGet(ctx, siteapi.SiteContactsGetParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
 	require.NoError(t, err)
 	got := fetched
 	assert.Equal(t, []string{"beta"}, got.Tags)

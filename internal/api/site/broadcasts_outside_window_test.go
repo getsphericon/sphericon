@@ -26,7 +26,7 @@ func TestSiteOutsideWindowHoldsTheRecipientsOutsideTheirWindowUntilItOpens(t *te
 	got, err := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail).SiteBroadcastsOutsideWindow(ctx, &siteapi.SiteBroadcastOutsideWindowInput{
 		Channel:     siteapi.BroadcastChannelSMS,
 		ScheduledAt: siteapi.Timestamp(time.Date(2027, time.January, 15, 21, 0, 0, 0, newYork)),
-	}, siteapi.SiteBroadcastsOutsideWindowParams{WorkspaceId: fixtures.LacunaPublicID})
+	}, siteapi.SiteBroadcastsOutsideWindowParams{WorkspaceId: fixtures.LacunaID})
 	require.NoError(t, err)
 
 	assert.Equal(t, int32(4), got.Held)
@@ -42,7 +42,7 @@ func TestSiteOutsideWindowHoldsNoneOfAnEmailBroadcast(t *testing.T) {
 	got, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsOutsideWindow(t.Context(), &siteapi.SiteBroadcastOutsideWindowInput{
 		Channel:     siteapi.BroadcastChannelEmail,
 		ScheduledAt: siteapi.Timestamp(time.Date(2027, time.January, 16, 3, 0, 0, 0, time.UTC)),
-	}, siteapi.SiteBroadcastsOutsideWindowParams{WorkspaceId: fixtures.AcmePublicID})
+	}, siteapi.SiteBroadcastsOutsideWindowParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 
 	assert.Zero(t, got.Held)
@@ -59,7 +59,7 @@ func TestSiteOutsideWindowRefusesAConditionThatDoesNotCompile(t *testing.T) {
 			`{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"seats","test":{"kind":"text","operator":"contains","value":"1"}}]}`)),
 		Channel:     siteapi.BroadcastChannelSMS,
 		ScheduledAt: siteapi.Timestamp(time.Date(2027, time.January, 15, 21, 0, 0, 0, time.UTC)),
-	}, siteapi.SiteBroadcastsOutsideWindowParams{WorkspaceId: fixtures.DunderPublicID})
+	}, siteapi.SiteBroadcastsOutsideWindowParams{WorkspaceId: fixtures.DunderID})
 
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 }

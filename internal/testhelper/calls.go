@@ -18,7 +18,7 @@ func (env *TestEnv) DemoteVehementAdmin(t *testing.T) {
 	t.Helper()
 	_, err := env.SiteActor(t, fixtures.VehementOwnerValEmail).SiteMembershipsUpdate(t.Context(),
 		&siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleMember},
-		siteapi.SiteMembershipsUpdateParams{WorkspaceId: fixtures.VehementPublicID, ID: siteapi.EntityId(fixtures.VehementAdminMembershipID)})
+		siteapi.SiteMembershipsUpdateParams{WorkspaceId: fixtures.VehementID, ID: siteapi.EntityId(fixtures.VehementAdminMembershipID)})
 	require.NoError(t, err)
 }
 

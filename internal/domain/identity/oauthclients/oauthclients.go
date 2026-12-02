@@ -166,7 +166,7 @@ func (s *Module) Describe(ctx context.Context, a Authorization) (*Request, error
 // none named), then the refusals of the admission. Any member may approve, but only the scopes
 // their Role may grant (memberships.MayGrant).
 func (s *Module) Decide(ctx context.Context, d Decision) (string, error) {
-	if d.Admission.Workspace == "" {
+	if d.Admission.WorkspaceID == 0 {
 		return "", workspaces.ErrNotFound
 	}
 	admitted, err := s.admit.Admit(ctx, d.Admission)

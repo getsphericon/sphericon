@@ -15,7 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func sendingRules(t *testing.T, c *siteapi.Client, ws siteapi.WorkspaceId) *siteapi.SiteSendingRulesResource {
+func sendingRules(t *testing.T, c *siteapi.Client, ws siteapi.EntityId) *siteapi.SiteSendingRulesResource {
 	t.Helper()
 	got, err := c.SiteWorkspacesGetSendingRules(t.Context(), siteapi.SiteWorkspacesGetSendingRulesParams{WorkspaceId: ws})
 	require.NoError(t, err)
@@ -25,9 +25,9 @@ func sendingRules(t *testing.T, c *siteapi.Client, ws siteapi.WorkspaceId) *site
 // replaceSendingRules replaces Acme's sending rules on the revision the Workspace is at.
 func replaceSendingRules(t *testing.T, env *testhelper.TestEnv, c *siteapi.Client, in siteapi.SiteReplaceSendingRulesInput) (*siteapi.SiteSendingRulesResource, error) {
 	t.Helper()
-	in.Revision = siteapi.Revision(env.WorkspaceRevision(t.Context(), t, string(fixtures.AcmePublicID)))
+	in.Revision = siteapi.Revision(env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID))
 	return c.SiteWorkspacesReplaceSendingRules(t.Context(), &in,
-		siteapi.SiteWorkspacesReplaceSendingRulesParams{WorkspaceId: fixtures.AcmePublicID})
+		siteapi.SiteWorkspacesReplaceSendingRulesParams{WorkspaceId: fixtures.AcmeID})
 }
 
 func capOf(ch siteapi.FrequencyCapChannel, country string, maxMessages, period int32) siteapi.FrequencyCap {
@@ -104,7 +104,7 @@ func TestAWorkspaceCreatedNowHasTheSMSCapAndWindow(t *testing.T) {
 func TestAnOwnerReplacesTheSendingRulesAndTheChangeIsAudited(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	before := sendingRules(t, owner, fixtures.AcmePublicID)
+	before := sendingRules(t, owner, fixtures.AcmeID)
 	caps := []siteapi.FrequencyCap{
 		capOf(siteapi.FrequencyCapChannelEmail, "", 5, 10080),
 		smsDefaultCap,
@@ -122,7 +122,7 @@ func TestAnOwnerReplacesTheSendingRulesAndTheChangeIsAudited(t *testing.T) {
 	assert.Equal(t, wantCaps, replaced.FrequencyCaps)
 	assert.Equal(t, wantWindows, replaced.SendingWindows)
 	assert.Greater(t, replaced.Revision, before.Revision)
-	read := sendingRules(t, env.SiteActor(t, fixtures.MemberMaryEmail), fixtures.AcmePublicID)
+	read := sendingRules(t, env.SiteActor(t, fixtures.MemberMaryEmail), fixtures.AcmeID)
 	assert.Equal(t, wantCaps, read.FrequencyCaps)
 	assert.Equal(t, wantWindows, read.SendingWindows)
 	published := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
@@ -160,7 +160,7 @@ func TestAnOwnerReplacesTheSendingRulesAndTheChangeIsAudited(t *testing.T) {
 			]
 		}
 	}`, string(diff))
-	recorded := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID, events.ActionWorkspaceSendingRulesChange)
+	recorded := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmeID, events.ActionWorkspaceSendingRulesChange)
 	actors := lo.Map(recorded, func(e siteapi.AuditEntryResource, _ int) string { return e.Actor.Name.Value })
 	assert.Equal(t, []string{fixtures.OwnerJohnName}, actors)
 }
@@ -185,7 +185,7 @@ func TestAnAuditEntryNamesOnlyTheListThatChanged(t *testing.T) {
 func TestAReplacementThatChangesNothingIsNotAudited(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	before := sendingRules(t, owner, fixtures.AcmePublicID)
+	before := sendingRules(t, owner, fixtures.AcmeID)
 
 	after, err := replaceSendingRules(t, env, owner, asInput(before.FrequencyCaps, before.SendingWindows))
 	require.NoError(t, err)
@@ -201,13 +201,13 @@ func TestAReplacementOnAStaleRevisionIsRefused(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	in := asInput([]siteapi.FrequencyCap{capOf(siteapi.FrequencyCapChannelSMS, "", 2, 1440)}, []siteapi.SendingWindow{smsDefaultWindow})
 	// A revision other than the Workspace's: the one a form read before a change since.
-	in.Revision = siteapi.Revision(env.WorkspaceRevision(t.Context(), t, string(fixtures.AcmePublicID)) + 1)
+	in.Revision = siteapi.Revision(env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID) + 1)
 
 	_, err := owner.SiteWorkspacesReplaceSendingRules(t.Context(), &in,
-		siteapi.SiteWorkspacesReplaceSendingRulesParams{WorkspaceId: fixtures.AcmePublicID})
+		siteapi.SiteWorkspacesReplaceSendingRulesParams{WorkspaceId: fixtures.AcmeID})
 
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
-	stored := sendingRules(t, owner, fixtures.AcmePublicID)
+	stored := sendingRules(t, owner, fixtures.AcmeID)
 	assert.Equal(t, []siteapi.FrequencyCap{smsDefaultCap}, stored.FrequencyCaps)
 }
 
@@ -225,7 +225,7 @@ func TestAWindowThatNeverOpensIsRefused(t *testing.T) {
 	assert.Contains(t, channel.Errors.Value["sendingWindows.0.hours"][0], "never opens")
 	country := testhelper.SiteRefusal(t, countryErr, http.StatusUnprocessableEntity)
 	assert.Contains(t, country.Errors.Value["sendingWindows.1.hours"][0], "never opens")
-	stored := sendingRules(t, owner, fixtures.AcmePublicID)
+	stored := sendingRules(t, owner, fixtures.AcmeID)
 	assert.Equal(t, []siteapi.SendingWindow{acmeWindow}, stored.SendingWindows)
 	audited := env.QueuedEvents(t, events.NameAuditEntry)
 	assert.Empty(t, audited)
@@ -241,7 +241,7 @@ func TestACapPeriodOutsideOneMinuteToSevenDaysIsRefused(t *testing.T) {
 
 	testhelper.SiteRefusal(t, zero, http.StatusBadRequest)
 	testhelper.SiteRefusal(t, overAWeek, http.StatusBadRequest)
-	stored := sendingRules(t, owner, fixtures.AcmePublicID)
+	stored := sendingRules(t, owner, fixtures.AcmeID)
 	assert.Equal(t, []siteapi.FrequencyCap{smsDefaultCap}, stored.FrequencyCaps)
 	audited := env.QueuedEvents(t, events.NameAuditEntry)
 	assert.Empty(t, audited)
@@ -297,7 +297,7 @@ func TestAMemberCannotChangeTheSendingRules(t *testing.T) {
 
 	testhelper.SiteRefusal(t, member, http.StatusForbidden)
 	testhelper.SiteRefusal(t, outsider, http.StatusNotFound)
-	stored := sendingRules(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmePublicID)
+	stored := sendingRules(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmeID)
 	assert.Equal(t, []siteapi.FrequencyCap{smsDefaultCap}, stored.FrequencyCaps)
 	audited := env.QueuedEvents(t, events.NameAuditEntry)
 	assert.Empty(t, audited)

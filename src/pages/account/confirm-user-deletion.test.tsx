@@ -19,7 +19,7 @@ const mount = routeMount(deleteRoute)
 const linked = withSearch(mount, { token: 'link-token' })
 
 const waiting: SiteDeletedWorkspaceResource = {
-  id: 'BluthW12',
+  id: '12',
   name: 'Bluth',
   discardedAt: '2026-01-01T00:00:00Z',
   eraseAt: '2026-01-31T00:00:00Z',
@@ -75,7 +75,7 @@ test('a user with a second factor also sends a code', async () => {
 })
 
 test('only a workspace the user solely owns is named in the no-restore warning', async () => {
-  serve([], false, [waiting, { ...waiting, id: 'DundrW13', name: 'Dunder', onlyOwner: false }])
+  serve([], false, [waiting, { ...waiting, id: '13', name: 'Dunder', onlyOwner: false }])
   const { screen } = await renderWithRouter(<ConfirmUserDeletionPage />, linked)
 
   await expect.element(screen.getByText(/once you are gone: Bluth$/)).toBeInTheDocument()

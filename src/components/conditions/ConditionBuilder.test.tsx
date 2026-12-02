@@ -28,7 +28,7 @@ import { ConditionBuilder } from './ConditionBuilder.tsx'
 // The Custom fields of each type, with what the server lists for the type.
 type Props = ComponentProps<typeof ConditionBuilder>
 
-// The builder of a Segment's Condition (or of the place given) in the Workspace TestWs01.
+// The builder of a Segment's Condition (or of the place given) in the Workspace 101.
 async function renderBuilder(
   initialValue: Props['initialValue'],
   {
@@ -38,7 +38,7 @@ async function renderBuilder(
 ) {
   return renderWithRouter(
     <ConditionBuilder
-      workspaceId="TestWs01"
+      workspaceId="101"
       place={place}
       initialValue={initialValue}
       onChange={onChange}

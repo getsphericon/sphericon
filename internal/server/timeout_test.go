@@ -69,8 +69,8 @@ func TestTheUploadOfAnImportMovesItsReadDeadline(t *testing.T) {
 			return rec.readDeadline
 		}
 
-		upload := post("/site/workspaces/" + fixtures.AcmePublicID + "/contact-imports")
-		other := post("/site/workspaces/" + fixtures.AcmePublicID + "/contacts")
+		upload := post("/site/workspaces/" + testhelper.ID(fixtures.AcmeID) + "/contact-imports")
+		other := post("/site/workspaces/" + testhelper.ID(fixtures.AcmeID) + "/contacts")
 
 		assert.Greater(t, upload.Sub(at), 7*time.Minute)
 		assert.True(t, other.IsZero(), "another request keeps the server's ReadTimeout")

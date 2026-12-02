@@ -20,7 +20,7 @@ const (
 	done    = siteapi.SiteSetupStepStatusDone
 )
 
-func setupChecklist(t *testing.T, email string, workspaceID siteapi.WorkspaceId) *siteapi.SiteSetupProgress {
+func setupChecklist(t *testing.T, email string, workspaceID siteapi.EntityId) *siteapi.SiteSetupProgress {
 	t.Helper()
 	c := testhelper.Setup(t).SiteActor(t, email)
 	out, err := c.SiteSetupChecklistGet(t.Context(), siteapi.SiteSetupChecklistGetParams{WorkspaceId: workspaceID})
@@ -31,7 +31,7 @@ func setupChecklist(t *testing.T, email string, workspaceID siteapi.WorkspaceId)
 func TestSiteSetupChecklistRequiresAuth(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	_, err := env.SiteAnonymous(t).SiteSetupChecklistGet(t.Context(), siteapi.SiteSetupChecklistGetParams{WorkspaceId: fixtures.AcmePublicID})
+	_, err := env.SiteAnonymous(t).SiteSetupChecklistGet(t.Context(), siteapi.SiteSetupChecklistGetParams{WorkspaceId: fixtures.AcmeID})
 	require.Error(t, err)
 }
 
@@ -39,7 +39,7 @@ func TestSiteSetupChecklistHidesAForeignWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	_, err := c.SiteSetupChecklistGet(t.Context(), siteapi.SiteSetupChecklistGetParams{WorkspaceId: fixtures.GlobexPublicID})
+	_, err := c.SiteSetupChecklistGet(t.Context(), siteapi.SiteSetupChecklistGetParams{WorkspaceId: fixtures.GlobexID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
@@ -47,19 +47,19 @@ func TestSiteSetupChecklistStates(t *testing.T) {
 	tests := []struct {
 		name        string
 		owner       string
-		workspaceID siteapi.WorkspaceId
+		workspaceID siteapi.EntityId
 		want        siteapi.SiteSetupSteps
 		complete    bool
 	}{
-		{"a Workspace with nothing is all todo; a skipped message is not a sent email", fixtures.OwnerSallyEmail, fixtures.HooliPublicID,
+		{"a Workspace with nothing is all todo; a skipped message is not a sent email", fixtures.OwnerSallyEmail, fixtures.HooliID,
 			siteapi.SiteSetupSteps{Integration: todo, SendingDomain: todo, Contact: todo, SentEmail: todo}, false},
-		{"a domain waiting for DNS is pending and blocks nothing", fixtures.OwnerJaneEmail, fixtures.GlobexPublicID,
+		{"a domain waiting for DNS is pending and blocks nothing", fixtures.OwnerJaneEmail, fixtures.GlobexID,
 			siteapi.SiteSetupSteps{Integration: done, SendingDomain: pending, Contact: done, SentEmail: done}, false},
-		{"a verified domain, Contacts and Broadcasts without an Integration", fixtures.InitechOwnerOlgaEmail, fixtures.InitechPublicID,
+		{"a verified domain, Contacts and Broadcasts without an Integration", fixtures.InitechOwnerOlgaEmail, fixtures.InitechID,
 			siteapi.SiteSetupSteps{Integration: todo, SendingDomain: done, Contact: done, SentEmail: done}, false},
-		{"a Transactional-only Workspace completes the last step", fixtures.KramericaOwnerNewmanEmail, fixtures.KramericaPublicID,
+		{"a Transactional-only Workspace completes the last step", fixtures.KramericaOwnerNewmanEmail, fixtures.KramericaID,
 			siteapi.SiteSetupSteps{Integration: todo, SendingDomain: done, Contact: todo, SentEmail: done}, false},
-		{"a fully set up Workspace is complete", fixtures.OwnerJohnEmail, fixtures.AcmePublicID,
+		{"a fully set up Workspace is complete", fixtures.OwnerJohnEmail, fixtures.AcmeID,
 			siteapi.SiteSetupSteps{Integration: done, SendingDomain: done, Contact: done, SentEmail: done}, true},
 	}
 	for _, tc := range tests {
@@ -76,7 +76,7 @@ func TestAChecklistFoundCompleteStaysCompleteWhenAStepRegresses(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	read := func() *siteapi.SiteSetupProgress {
 		t.Helper()
-		out, err := c.SiteSetupChecklistGet(t.Context(), siteapi.SiteSetupChecklistGetParams{WorkspaceId: fixtures.AcmePublicID})
+		out, err := c.SiteSetupChecklistGet(t.Context(), siteapi.SiteSetupChecklistGetParams{WorkspaceId: fixtures.AcmeID})
 		require.NoError(t, err)
 		return out
 	}
@@ -93,7 +93,7 @@ func TestAChecklistFoundCompleteStaysCompleteWhenAStepRegresses(t *testing.T) {
 }
 
 func TestAChecklistNeverCompleteHasNoMoment(t *testing.T) {
-	got := setupChecklist(t, fixtures.OwnerSallyEmail, fixtures.HooliPublicID)
+	got := setupChecklist(t, fixtures.OwnerSallyEmail, fixtures.HooliID)
 
 	assert.True(t, got.CompletedAt.Null)
 }
@@ -102,7 +102,7 @@ func TestSiteSetupChecklistAsksForAnEmailProviderNotATelegramBot(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.SabreOwnerSueEmail)
 
-	got, err := c.SiteSetupChecklistGet(t.Context(), siteapi.SiteSetupChecklistGetParams{WorkspaceId: fixtures.SabrePublicID})
+	got, err := c.SiteSetupChecklistGet(t.Context(), siteapi.SiteSetupChecklistGetParams{WorkspaceId: fixtures.SabreID})
 	require.NoError(t, err)
 
 	assert.Equal(t, todo, got.Steps.Integration)

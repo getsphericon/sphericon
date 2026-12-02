@@ -18,7 +18,6 @@ import (
 	"strconv"
 
 	"{{ $.Config.Package }}/auditentry"
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 )
 
 // Actor kinds of an Audit entry: the values of its actor_kind enum, which the database checks. A
@@ -67,20 +66,18 @@ type ActorCredential struct {
 	ClientHost string `json:"clientHost,omitempty"`
 }
 
-// RowID is the row id of what the actor is, a User or the Workspace's API token: its ID is that
-// row's public id (internal/kernel/publicid).
+// RowID is the row id of what the actor is, a User or the Workspace's API token.
 func (a Actor) RowID() (int64, error) {
-	id, err := publicid.Decode(a.ID)
+	id, err := strconv.ParseInt(a.ID, 10, 64)
 	if err != nil {
 		return 0, fmt.Errorf("actor %s %q: %w", a.Kind, a.ID, err)
 	}
 	return id, nil
 }
 
-// TokenRowID is the row id of the token the credential carries (api_tokens.id): its TokenID is
-// that row's public id (internal/kernel/publicid).
+// TokenRowID is the row id of the token the credential carries (api_tokens.id).
 func (c ActorCredential) TokenRowID() (int64, error) {
-	id, err := publicid.Decode(c.TokenID)
+	id, err := strconv.ParseInt(c.TokenID, 10, 64)
 	if err != nil {
 		return 0, fmt.Errorf("credential %s token %q: %w", c.Kind, c.TokenID, err)
 	}
@@ -221,15 +218,6 @@ func AuditDiff(before, after map[string]any, sensitive map[string]bool) map[stri
 	return diff
 }
 
-// auditKeyPtr is an optional reference as the log records it: by its public form (ADR 0142), nil
-// for none.
-func auditKeyPtr(id *int64) any {
-	if id == nil {
-		return nil
-	}
-	return publicid.ID(*id)
-}
-
 {{ range $n := auditedNodes }}
 {{- $A := auditOf $n }}
 {{ $N := $n.Name }}
@@ -247,11 +235,7 @@ var auditSensitive{{ $N }} = map[string]bool{
 func (e *{{ $N }}) auditFields() map[string]any {
 	return map[string]any{
 		{{- range $f := auditFields $n }}
-		{{- if and (auditIsKey $f) $f.NillableValue }}
-		"{{ $f.Name }}": auditKeyPtr(e.{{ $f.StructField }}),
-		{{- else if auditIsKey $f }}
-		"{{ $f.Name }}": publicid.ID(e.{{ $f.StructField }}),
-		{{- else if $f.NillableValue }}
+		{{- if $f.NillableValue }}
 		"{{ $f.Name }}": derefAudit(e.{{ $f.StructField }}),
 		{{- else }}
 		"{{ $f.Name }}": e.{{ $f.StructField }},
@@ -276,7 +260,7 @@ func auditChange{{ $N }}(verb string, before, after *{{ $N }}) (change AuditChan
 	change = AuditChange{
 		Action:     "{{ $A.Action }}." + verb,
 		TargetType: "{{ $A.Action }}",
-		TargetID:   publicid.Encode(target.ID),
+		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitive{{ $N }}),
 	}
 	changed = len(change.Diff) > 0

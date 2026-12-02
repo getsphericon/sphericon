@@ -39,7 +39,7 @@ func TestAConnectionReadsTheAutomationDraftReviewAsOverSiteAndAPI(t *testing.T) 
 	api, err := env.ExternalWithToken(t, bearer).AutomationsReview(t.Context(), externalapi.AutomationsReviewParams{ID: externalapi.EntityId(fixtures.AutomationWelcomeSeriesID)})
 	require.NoError(t, err)
 	site, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAutomationsReview(t.Context(),
-		siteapi.SiteAutomationsReviewParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(fixtures.AutomationWelcomeSeriesID)})
+		siteapi.SiteAutomationsReviewParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.AutomationWelcomeSeriesID)})
 	require.NoError(t, err)
 	assert.InDelta(t, float64(api.Revision), review["revision"], 0)
 	assert.Equal(t, int64(api.Revision), int64(site.Revision))
@@ -72,7 +72,7 @@ func TestAConnectionReadsTheRuleDraftReviewAsOverSiteAndAPI(t *testing.T) {
 	api, err := env.ExternalWithToken(t, bearer).RulesReview(t.Context(), externalapi.RulesReviewParams{ID: externalapi.EntityId(fixtures.RuleTagClickedID)})
 	require.NoError(t, err)
 	site, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteRulesReview(t.Context(),
-		siteapi.SiteRulesReviewParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(fixtures.RuleTagClickedID)})
+		siteapi.SiteRulesReviewParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.RuleTagClickedID)})
 	require.NoError(t, err)
 	assert.InDelta(t, float64(api.Revision), review["revision"], 0)
 	assert.Equal(t, int64(api.Revision), int64(site.Revision))
@@ -93,7 +93,7 @@ func TestTheHostOfAnAddedHTTPActionReachesAnAgentWithoutItsURL(t *testing.T) {
 			Type: siteapi.RuleActionTypeHTTP, Body: siteapi.NewOptString("{}"),
 			URL: siteapi.NewOptString("https://crm.shopfront.io/hooks/contacts?token=s3cret"),
 		}},
-	}, siteapi.SiteRulesUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+	}, siteapi.SiteRulesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 	s := env.MCPClient(t, env.ConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeAutomationsRead))
 

@@ -1,3 +1,4 @@
+import { defaultParseSearch } from '@tanstack/react-router'
 import { escapeRegExp } from 'es-toolkit'
 import { HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
@@ -653,8 +654,11 @@ test("a provider's history opens the Audit log filtered to it", async () => {
   const history = screen.getByRole('menuitem', { name: 'View history' })
   await expect.element(history).toBeInTheDocument()
   const href = history.element().getAttribute('href') ?? ''
-  expect(href).toContain('targetType=integration')
-  expect(href).toContain(`targetId=${testId(1)}`)
+  // Read back as the router reads it: it quotes a string that would parse as a number.
+  expect(defaultParseSearch(href.slice(href.indexOf('?')))).toEqual({
+    targetType: 'integration',
+    targetId: testId(1),
+  })
 })
 
 test('a member who reads the Audit log but cannot manage providers gets only the history', async () => {

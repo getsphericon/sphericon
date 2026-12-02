@@ -22,8 +22,8 @@ import (
 func TestTheStoredAuditRowsKeepTheStaffIdWhileTheCustomerSeesStaff(t *testing.T) {
 	h := newHarness(t)
 	c, _ := h.staffSession(t)
-	h.suspend(t, c, fixtures.AcmePublicID, "abuse report")
-	h.unsuspend(t, c, fixtures.AcmePublicID)
+	h.suspend(t, c, fixtures.AcmeID, "abuse report")
+	h.unsuspend(t, c, fixtures.AcmeID)
 	h.env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 
 	stored := h.env.DB.Scoped(fixtures.AcmeID).AuditEntry().Query().
@@ -35,7 +35,7 @@ func TestTheStoredAuditRowsKeepTheStaffIdWhileTheCustomerSeesStaff(t *testing.T)
 		assert.Equal(t, strconv.Itoa(fixtures.StaffEnrolledID), *e.ActorID, e.Action)
 	}
 
-	res, err := h.env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceId: fixtures.AcmePublicID})
+	res, err := h.env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	page := res
 	suspensions := lo.Filter(page.Items, func(e siteapi.AuditEntryResource, _ int) bool {
@@ -51,17 +51,17 @@ func TestTheStoredAuditRowsKeepTheStaffIdWhileTheCustomerSeesStaff(t *testing.T)
 
 func TestTheConsoleShowsSystemAndCLISuspensionsWithoutAnActorId(t *testing.T) {
 	for name, tc := range map[string]struct {
-		publicID string
-		kind     staffeeapi.StaffSuspensionActorKind
+		workspaceID int64
+		kind        staffeeapi.StaffSuspensionActorKind
 	}{
-		"system": {fixtures.NakatomiPublicID, staffeeapi.StaffSuspensionActorKindSystem},
-		"cli":    {fixtures.SiriusPublicID, staffeeapi.StaffSuspensionActorKindCli},
+		"system": {fixtures.NakatomiID, staffeeapi.StaffSuspensionActorKindSystem},
+		"cli":    {fixtures.SiriusID, staffeeapi.StaffSuspensionActorKindCli},
 	} {
 		t.Run(name, func(t *testing.T) {
 			h := newHarness(t)
 			c, _ := h.staffSession(t)
 
-			ws, err := h.getWorkspace(t, c, tc.publicID)
+			ws, err := h.getWorkspace(t, c, tc.workspaceID)
 			require.NoError(t, err)
 			require.False(t, ws.Suspension.Null)
 			assert.Equal(t, tc.kind, ws.Suspension.Value.Actor.Kind)

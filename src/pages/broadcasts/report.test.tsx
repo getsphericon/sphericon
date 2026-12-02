@@ -16,7 +16,7 @@ import { worker } from '../../test/worker.ts'
 import { BroadcastReportPage } from './report.tsx'
 
 const REPORT_ROUTE = routeMount(broadcastsReportRoute, {
-  workspaceId: 'TestWs01',
+  workspaceId: '101',
   broadcastId: testId(5),
 })
 

@@ -29,7 +29,7 @@ func TestSiteRulesCRUDPublishAndDeactivate(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.WorkspaceId(fixtures.AcmePublicID)
+	workspaceID := siteapi.EntityId(fixtures.AcmeID)
 
 	created, err := c.SiteRulesCreate(ctx, &siteapi.CreateRuleInput{
 		Name:          "Tag the vips who clicked",
@@ -97,7 +97,7 @@ func TestSiteRulesListIsTheWorkspacesOwn(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	list, err := c.SiteRulesList(t.Context(), siteapi.SiteRulesListParams{WorkspaceId: siteapi.WorkspaceId(fixtures.AcmePublicID)})
+	list, err := c.SiteRulesList(t.Context(), siteapi.SiteRulesListParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 
 	listed := list
@@ -110,7 +110,7 @@ func TestSiteRulesAreRefusedWhenInvalid(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.WorkspaceId(fixtures.AcmePublicID)
+	workspaceID := siteapi.EntityId(fixtures.AcmeID)
 	unknownField := `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"no_such_field","test":{"kind":"text","operator":"eq","value":"x"}}]}`
 	apply := []siteapi.RuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "x")}
 
@@ -149,7 +149,7 @@ func TestSiteRuleConditionComparesATriggerNumber(t *testing.T) {
 			Name: "Promoters", TriggerEvents: []string{"nps_submitted"},
 			Actions:   []siteapi.RuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "promoter")},
 			Condition: siteapi.NewOptRuleConditionInput(testhelper.ConditionInput[siteapi.RuleConditionInput](t, def)),
-		}, siteapi.SiteRulesCreateParams{WorkspaceId: fixtures.AcmePublicID})
+		}, siteapi.SiteRulesCreateParams{WorkspaceId: fixtures.AcmeID})
 		return err
 	}
 
@@ -170,7 +170,7 @@ func TestSiteRuleConditionCountsEvents(t *testing.T) {
 			Name: "Pricing twice", TriggerEvents: []string{"pricing_viewed"},
 			Actions:   []siteapi.RuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "keen")},
 			Condition: siteapi.NewOptRuleConditionInput(testhelper.ConditionInput[siteapi.RuleConditionInput](t, def)),
-		}, siteapi.SiteRulesCreateParams{WorkspaceId: fixtures.AcmePublicID})
+		}, siteapi.SiteRulesCreateParams{WorkspaceId: fixtures.AcmeID})
 		return err
 	}
 
@@ -185,7 +185,7 @@ func TestSiteRulesPublishRefusesARuleWithNoActions(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.WorkspaceId(fixtures.AcmePublicID)
+	workspaceID := siteapi.EntityId(fixtures.AcmeID)
 
 	_, err := c.SiteRulesPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.RuleRevision(ctx, t, int64(fixtures.RuleNoActionsID)))}, siteapi.SiteRulesPublishParams{WorkspaceId: workspaceID, ID: fixtures.RuleNoActionsID})
 
@@ -196,7 +196,7 @@ func TestSiteRulesStayInTheirWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.WorkspaceId(fixtures.AcmePublicID)
+	workspaceID := siteapi.EntityId(fixtures.AcmeID)
 
 	_, get := c.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceId: workspaceID, ID: fixtures.RuleGlobexID})
 	testhelper.SiteRefusal(t, get, http.StatusNotFound)
@@ -213,7 +213,7 @@ func TestSiteRuleFiringsShowWhatEachActionDid(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	out, err := c.SiteRuleFiringsList(t.Context(), siteapi.SiteRuleFiringsListParams{
-		WorkspaceId: siteapi.WorkspaceId(fixtures.AcmePublicID), RuleId: fixtures.RuleTagClickedID,
+		WorkspaceId: fixtures.AcmeID, RuleId: fixtures.RuleTagClickedID,
 	})
 
 	require.NoError(t, err)

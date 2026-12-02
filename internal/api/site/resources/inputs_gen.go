@@ -1695,7 +1695,7 @@ func (c *InputsImpl) WorkspaceCreate(source *site.SiteCreateWorkspaceInput) work
 func (c *InputsImpl) WorkspaceRestore(source site.SiteWorkspacesRestoreParams) workspaceview.RestoreInput {
 	var workspaceviewRestoreInput workspaceview.RestoreInput
 	// workspaceviewRestoreInput.UserID: ignore
-	workspaceviewRestoreInput.PublicID = string(source.ID)
+	workspaceviewRestoreInput.WorkspaceID = int64(source.ID)
 	// workspaceviewRestoreInput.Actor: ignore
 	// workspaceviewRestoreInput.StrongSession: ignore
 	return workspaceviewRestoreInput

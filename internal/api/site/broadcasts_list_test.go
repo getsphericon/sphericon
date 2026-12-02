@@ -15,7 +15,7 @@ import (
 
 func listedBroadcastIDs(t *testing.T, c *siteapi.Client, params siteapi.SiteBroadcastsListParams) []siteapi.EntityId {
 	t.Helper()
-	params.WorkspaceId = fixtures.AcmePublicID
+	params.WorkspaceId = fixtures.AcmeID
 	res, err := c.SiteBroadcastsList(t.Context(), params)
 	require.NoError(t, err)
 	list := res
@@ -56,7 +56,7 @@ func TestTheListNarrowsToANameIgnoringCase(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	res, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteBroadcastsList(t.Context(), siteapi.SiteBroadcastsListParams{
-		WorkspaceId: fixtures.AcmePublicID,
+		WorkspaceId: fixtures.AcmeID,
 		Name:        siteapi.NewOptString("SPRING"),
 	})
 	require.NoError(t, err)

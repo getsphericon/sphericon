@@ -24,7 +24,7 @@ func ratesOf(domains []siteapi.SiteSendingDomainRates, domain string) (siteapi.S
 func overviewDeliverability(t *testing.T, env *testhelper.TestEnv) siteapi.SiteAnalyticsDeliverability {
 	t.Helper()
 	res, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAnalyticsOverview(t.Context(),
-		siteapi.SiteAnalyticsOverviewParams{WorkspaceId: fixtures.AcmePublicID})
+		siteapi.SiteAnalyticsOverviewParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	ov := res
 	return ov.Deliverability
@@ -33,7 +33,7 @@ func overviewDeliverability(t *testing.T, env *testhelper.TestEnv) siteapi.SiteA
 func deliverabilityReport(t *testing.T, env *testhelper.TestEnv, email string, rng siteapi.SiteAnalyticsRange) siteapi.SiteAnalyticsDeliverabilityReport {
 	t.Helper()
 	res, err := env.SiteActor(t, email).SiteAnalyticsDeliverability(t.Context(), siteapi.SiteAnalyticsDeliverabilityParams{
-		WorkspaceId: fixtures.AcmePublicID,
+		WorkspaceId: fixtures.AcmeID,
 		Range:       siteapi.NewOptSiteAnalyticsRange(rng),
 	})
 	require.NoError(t, err)
@@ -117,7 +117,7 @@ func TestEveryRoleReadsTheDeliverabilityReportAndTheOverviewRates(t *testing.T) 
 		assert.NotEmpty(t, report.Domains, email)
 
 		res, err := env.SiteActor(t, email).SiteAnalyticsOverview(t.Context(),
-			siteapi.SiteAnalyticsOverviewParams{WorkspaceId: fixtures.AcmePublicID})
+			siteapi.SiteAnalyticsOverviewParams{WorkspaceId: fixtures.AcmeID})
 		require.NoError(t, err, email)
 		overview := res
 		_, listed := ratesOf(overview.Deliverability.Domains, fixtures.SendingDomainLaunchDomain)
@@ -129,10 +129,10 @@ func TestSiteAnalyticsDeliverabilityRequiresAuthAndAnOwnedWorkspace(t *testing.T
 	env := testhelper.Setup(t)
 
 	_, err := env.SiteAnonymous(t).SiteAnalyticsDeliverability(t.Context(),
-		siteapi.SiteAnalyticsDeliverabilityParams{WorkspaceId: fixtures.AcmePublicID})
+		siteapi.SiteAnalyticsDeliverabilityParams{WorkspaceId: fixtures.AcmeID})
 	require.Error(t, err)
 
 	_, err = env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAnalyticsDeliverability(t.Context(),
-		siteapi.SiteAnalyticsDeliverabilityParams{WorkspaceId: "NoSuchWs"})
+		siteapi.SiteAnalyticsDeliverabilityParams{WorkspaceId: 999999})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }

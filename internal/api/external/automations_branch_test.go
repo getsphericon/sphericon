@@ -3,6 +3,7 @@ package external_test
 import (
 	"fmt"
 	"net/http"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -13,7 +14,6 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -134,7 +134,7 @@ func branchOnSender(action string, id int64) string {
 	return `{"id":"` + branchID + `","type":"branch","paths":[
 		{"condition":{"kind":"group","combinator":"and","entries":[
 			{"kind":"event","action":"` + action + `","operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[
-				{"kind":"sentBy","sender":"broadcast","id":"` + publicid.Encode(id) + `"}]}}]},"steps":[]}],
+				{"kind":"sentBy","sender":"broadcast","id":"` + strconv.FormatInt(id, 10) + `"}]}}]},"steps":[]}],
 		"otherwise":{"steps":[]}}`
 }
 

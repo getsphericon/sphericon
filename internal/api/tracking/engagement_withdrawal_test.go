@@ -43,7 +43,7 @@ func globexBroadcast(t *testing.T, env *testhelper.TestEnv) siteapi.SiteBroadcas
 	t.Helper()
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	b, err := jane.SiteBroadcastsGet(t.Context(), siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.GlobexPublicID, ID: siteapi.EntityId(fixtures.BroadcastGlobexID)})
+	b, err := jane.SiteBroadcastsGet(t.Context(), siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.GlobexID, ID: siteapi.EntityId(fixtures.BroadcastGlobexID)})
 	require.NoError(t, err)
 	return b.Stats
 }
@@ -140,7 +140,7 @@ func TestARefusalLeavesAFrozenBroadcastsFiguresAsTheyAre(t *testing.T) {
 	ctx := t.Context()
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	figures := func() siteapi.SiteBroadcastDetailStats {
-		b, err := jane.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.GlobexPublicID, ID: siteapi.EntityId(fixtures.BroadcastGlobexRecentSendsID)})
+		b, err := jane.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.GlobexID, ID: siteapi.EntityId(fixtures.BroadcastGlobexRecentSendsID)})
 		require.NoError(t, err)
 		return b.Stats
 	}

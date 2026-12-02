@@ -4,10 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"strconv"
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/kernel/optional"
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -63,7 +63,7 @@ type Credential = ent.ActorCredential
 
 // SessionActor is the actor of what a User does in their own session in the app.
 func SessionActor(userID int64, userName string) Actor {
-	return Actor{Kind: ActorUser, ID: publicid.Encode(userID), Name: userName, Credential: Credential{Kind: CredentialSession}}
+	return Actor{Kind: ActorUser, ID: strconv.FormatInt(userID, 10), Name: userName, Credential: Credential{Kind: CredentialSession}}
 }
 
 // ActorToken is the token an actor acts with: its row id and a snapshot of its name.
@@ -75,8 +75,8 @@ type ActorToken struct {
 // PersonalTokenActor is the actor of what a Personal token does (ADR 0061): its User, with the
 // token as the credential, so the Audit log tells it apart from what the User did in their session.
 func PersonalTokenActor(userID int64, userName string, token ActorToken) Actor {
-	return Actor{Kind: ActorUser, ID: publicid.Encode(userID), Name: userName, Credential: Credential{
-		Kind: CredentialPersonalToken, TokenID: publicid.Encode(token.ID), TokenName: token.Name,
+	return Actor{Kind: ActorUser, ID: strconv.FormatInt(userID, 10), Name: userName, Credential: Credential{
+		Kind: CredentialPersonalToken, TokenID: strconv.FormatInt(token.ID, 10), TokenName: token.Name,
 	}}
 }
 
@@ -91,8 +91,8 @@ type ConnectionClient struct {
 // and the client the User approved as the credential. The kind stays the User's, which the Test
 // send rule that mails only the asking User relies on.
 func ConnectionActor(userID int64, userName string, token ActorToken, client ConnectionClient) Actor {
-	return Actor{Kind: ActorUser, ID: publicid.Encode(userID), Name: userName, Credential: Credential{
-		Kind: CredentialConnection, TokenID: publicid.Encode(token.ID), TokenName: token.Name,
+	return Actor{Kind: ActorUser, ID: strconv.FormatInt(userID, 10), Name: userName, Credential: Credential{
+		Kind: CredentialConnection, TokenID: strconv.FormatInt(token.ID, 10), TokenName: token.Name,
 		ClientName: client.Name, ClientHost: client.Host,
 	}}
 }
@@ -100,7 +100,7 @@ func ConnectionActor(userID int64, userName string, token ActorToken, client Con
 // APITokenActor is the actor of what the Workspace's API token does: the token itself, which is
 // also its credential.
 func APITokenActor(token ActorToken) Actor {
-	id := publicid.Encode(token.ID)
+	id := strconv.FormatInt(token.ID, 10)
 	return Actor{Kind: ActorAPIToken, ID: id, Name: token.Name, Credential: Credential{
 		Kind: CredentialAPIToken, TokenID: id, TokenName: token.Name,
 	}}
@@ -261,7 +261,7 @@ func WorkspaceAudit(ws *ent.Workspace, actor Actor, action string, diff map[stri
 		Actor:       actor,
 		Action:      action,
 		TargetType:  workspace.Label,
-		TargetID:    publicid.Encode(ws.ID),
+		TargetID:    strconv.FormatInt(ws.ID, 10),
 		TargetName:  ws.Name,
 		Diff:        diff,
 	}

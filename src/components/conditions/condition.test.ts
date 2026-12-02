@@ -494,7 +494,7 @@ const clickFilter: EventFilterInput = {
   kind: 'group',
   combinator: 'and',
   entries: [
-    { kind: 'sentBy', sender: 'broadcast', id: 'AAAAAAAAAAAAAAAAAAAAAA' },
+    { kind: 'sentBy', sender: 'broadcast', id: '7' },
     {
       kind: 'property',
       key: 'url',

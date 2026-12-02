@@ -29,7 +29,7 @@ func daysAgo(days int) func() time.Time {
 
 // warning is the deliverability warning among what needs attention in the Workspace, nil when
 // there is none.
-func warning(t *testing.T, env *testhelper.TestEnv, email string, workspaceID siteapi.WorkspaceId) *siteapi.SiteAttentionItem {
+func warning(t *testing.T, env *testhelper.TestEnv, email string, workspaceID siteapi.EntityId) *siteapi.SiteAttentionItem {
 	t.Helper()
 	items := attentionOf(t, env.SiteActor(t, email), workspaceID)
 	found, ok := lo.Find(items, func(i siteapi.SiteAttentionItem) bool {
@@ -47,7 +47,7 @@ func TestTheDashboardShowsTheWarningTierLive(t *testing.T) {
 	})
 	require.True(t, ok)
 
-	item := warning(t, env, fixtures.VandelayOwnerArtEmail, fixtures.VandelayPublicID)
+	item := warning(t, env, fixtures.VandelayOwnerArtEmail, fixtures.VandelayID)
 
 	require.NotNil(t, item)
 	assert.Equal(t, siteapi.AttentionSeverityDegraded, item.Severity)
@@ -61,10 +61,10 @@ func TestASuspendedWorkspaceCarriesTheSupportContactForItsBanner(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.SupportEmail = "support@sphericon.test" }))
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	active := workspaceOf(t, c, fixtures.AcmePublicID)
+	active := workspaceOf(t, c, fixtures.AcmeID)
 	_, err := testhelper.Module[*suspension.Suspender](env).Suspend(t.Context(), fixtures.AcmeID, suspension.SuspendInput{By: suspension.System, Reason: "complaint rate"})
 	require.NoError(t, err)
-	suspended := workspaceOf(t, c, fixtures.AcmePublicID)
+	suspended := workspaceOf(t, c, fixtures.AcmeID)
 
 	assert.True(t, active.SupportEmail.Null, "a Workspace that can send needs no appeal address")
 	assert.Equal(t, "support@sphericon.test", suspended.SupportEmail.Value)

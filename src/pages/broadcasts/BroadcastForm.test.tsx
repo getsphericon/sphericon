@@ -27,7 +27,7 @@ import { worker } from '../../test/worker.ts'
 import { BroadcastCreatePage } from './resource.tsx'
 
 const mountFor = (channel: BroadcastChannel) =>
-  routeMount(broadcastsCreateRoute, { workspaceId: 'TestWs01', channel })
+  routeMount(broadcastsCreateRoute, { workspaceId: '101', channel })
 const mount = mountFor('email')
 
 const DOC = {

@@ -11,50 +11,11 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 	"github.com/getsphericon/sphericon/internal/app/entclient"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
-	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
-
-// A Workspace id another Workspace has inserts nothing: Creation.CreateIn draws again, and a generator that
-// only draws taken ids is a fault after a few draws, the transaction it ran in still usable.
-func TestCreationGivesUpOnAGeneratorThatOnlyDrawsTakenIDs(t *testing.T) {
-	env := testhelper.Setup(t)
-	draws := 0
-	taken := func() string { draws++; return fixtures.AcmePublicID }
-	var err error
-
-	txErr := env.Bus.WithinTx(t.Context(), func(tx *ent.Client, _ events.Publisher) error {
-		_, err = workspaces.NewCreation(taken).CreateIn(t.Context(), tx, "Fresh", nil)
-		return nil
-	})
-
-	require.NoError(t, txErr)
-	require.ErrorContains(t, err, "every workspace id drawn is taken")
-	assert.Equal(t, 3, draws, "it draws a few ids, then gives up")
-}
-
-func TestCreationKeepsTheFirstIDThatIsFree(t *testing.T) {
-	env := testhelper.Setup(t)
-	ids := []string{fixtures.AcmePublicID, "FreshId1"}
-	next := func() string {
-		id := ids[0]
-		ids = ids[1:]
-		return id
-	}
-
-	var ws *ent.Workspace
-	err := env.Bus.WithinTx(t.Context(), func(tx *ent.Client, _ events.Publisher) error {
-		var err error
-		ws, err = workspaces.NewCreation(next).CreateIn(t.Context(), tx, "Fresh", nil)
-		return err
-	})
-
-	require.NoError(t, err)
-	assert.Equal(t, "FreshId1", ws.PublicID)
-}
 
 // A new Workspace takes the next service feed position as it is created (ADR 0062), held in its
 // standing beside it (ADR 0168), which the creation makes.
@@ -66,7 +27,7 @@ func TestCreationGivesTheWorkspaceItsStandingWithAFeedPosition(t *testing.T) {
 	var ws *ent.Workspace
 	err = env.Bus.WithinTx(t.Context(), func(tx *ent.Client, _ events.Publisher) error {
 		var err error
-		ws, err = workspaces.NewCreation(func() string { return "FreshId1" }).CreateIn(t.Context(), tx, "Fresh", nil)
+		ws, err = testhelper.Module[*workspaces.Module](env).CreateIn(t.Context(), tx, "Fresh", nil)
 		return err
 	})
 

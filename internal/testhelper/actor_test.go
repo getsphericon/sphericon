@@ -17,18 +17,18 @@ func TestSiteActorFixtureUser(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteContactsList(ctx, siteapi.SiteContactsListParams{WorkspaceId: fixtures.AcmePublicID})
+	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteContactsList(ctx, siteapi.SiteContactsListParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 
 	// A user with no membership cannot see the Workspace.
-	_, err = env.SiteActor(t, fixtures.OutsiderOscarEmail).SiteContactsList(ctx, siteapi.SiteContactsListParams{WorkspaceId: fixtures.AcmePublicID})
+	_, err = env.SiteActor(t, fixtures.OutsiderOscarEmail).SiteContactsList(ctx, siteapi.SiteContactsListParams{WorkspaceId: fixtures.AcmeID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
 func TestSiteAnonymousIsRejected(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	_, err := env.SiteAnonymous(t).SiteContactsList(t.Context(), siteapi.SiteContactsListParams{WorkspaceId: fixtures.AcmePublicID})
+	_, err := env.SiteAnonymous(t).SiteContactsList(t.Context(), siteapi.SiteContactsListParams{WorkspaceId: fixtures.AcmeID})
 	require.Error(t, err)
 }
 

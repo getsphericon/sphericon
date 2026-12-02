@@ -422,7 +422,7 @@ namespace SiteAnalytics {
   @route("/overview")
   @requiresPermissions(#[])
   op overview(
-    @path workspaceId: WorkspaceId,
+    @path workspaceId: EntityId,
 
     /** Window to aggregate over (defaults to 7d) */
     @query range?: SiteAnalyticsRange,
@@ -434,7 +434,7 @@ namespace SiteAnalytics {
   @route("/revenue")
   @requiresPermissions(#[])
   op revenue(
-    @path workspaceId: WorkspaceId,
+    @path workspaceId: EntityId,
 
     /** Window to sum over (defaults to 30d) */
     @query range?: SiteAnalyticsRange = SiteAnalyticsRange.`30d`,
@@ -445,7 +445,7 @@ namespace SiteAnalytics {
   @route("/new-people")
   @requiresPermissions(#[])
   op newPeople(
-    @path workspaceId: WorkspaceId,
+    @path workspaceId: EntityId,
 
     /** Window to aggregate over (defaults to 7d) */
     @query range?: SiteAnalyticsRange,
@@ -456,7 +456,7 @@ namespace SiteAnalytics {
   @route("/subscribed-people")
   @requiresPermissions(#[])
   op subscribedPeople(
-    @path workspaceId: WorkspaceId,
+    @path workspaceId: EntityId,
 
     /** Window to report over (defaults to 7d) */
     @query range?: SiteAnalyticsRange,
@@ -467,7 +467,7 @@ namespace SiteAnalytics {
   @route("/clicks-by-link")
   @requiresPermissions(#[])
   op clicksByLink(
-    @path workspaceId: WorkspaceId,
+    @path workspaceId: EntityId,
 
     /** Window to aggregate over (defaults to 7d) */
     @query range?: SiteAnalyticsRange,
@@ -478,7 +478,7 @@ namespace SiteAnalytics {
   @route("/opens-by-hour")
   @requiresPermissions(#[])
   op opensByHour(
-    @path workspaceId: WorkspaceId,
+    @path workspaceId: EntityId,
 
     /** Window to aggregate over (defaults to 7d) */
     @query range?: SiteAnalyticsRange,
@@ -489,7 +489,7 @@ namespace SiteAnalytics {
   @route("/deliverability")
   @requiresPermissions(#[])
   op deliverability(
-    @path workspaceId: WorkspaceId,
+    @path workspaceId: EntityId,
 
     /** Window to report over (defaults to 7d) */
     @query range?: SiteAnalyticsRange,
@@ -500,7 +500,7 @@ namespace SiteAnalytics {
   @route("/events")
   @requiresPermissions(#[])
   op events(
-    @path workspaceId: WorkspaceId,
+    @path workspaceId: EntityId,
 
     /** Window to report over (defaults to 7d) */
     @query range?: SiteAnalyticsRange,
@@ -525,7 +525,7 @@ namespace SiteAnalytics {
   @get
   @route("/recent-activity")
   @requiresPermissions(#[])
-  op recentActivity(@path workspaceId: WorkspaceId, @query day?: string):
+  op recentActivity(@path workspaceId: EntityId, @query day?: string):
     | SiteRecentActivity
     | Problem;
 }

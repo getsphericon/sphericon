@@ -203,7 +203,7 @@ namespace SiteLiveEvents {
   @get
   @requiresPermissions(#[])
   op list(
-    @path workspaceId: WorkspaceId,
+    @path workspaceId: EntityId,
     ...PageQuery,
     @query source?: SiteTrackingSource,
     @query action?: string,

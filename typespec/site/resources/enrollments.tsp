@@ -10,7 +10,7 @@ namespace SiteEnrollments {
   @get
   @requiresPermissions(#[])
   op list(
-    @path workspaceId: WorkspaceId,
+    @path workspaceId: EntityId,
     @path automationId: EntityId,
     ...PageQuery,
 
@@ -23,7 +23,7 @@ namespace SiteEnrollments {
   @route("/{enrollmentId}")
   @requiresPermissions(#[])
   op get(
-    @path workspaceId: WorkspaceId,
+    @path workspaceId: EntityId,
     @path automationId: EntityId,
     @path enrollmentId: EntityId,
   ): EnrollmentResource | Problem;
@@ -37,7 +37,7 @@ namespace SiteSkippedEntries {
   @get
   @requiresPermissions(#[])
   op list(
-    @path workspaceId: WorkspaceId,
+    @path workspaceId: EntityId,
     @path automationId: EntityId,
     ...PageQuery,
 

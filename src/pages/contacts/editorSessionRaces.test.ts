@@ -18,7 +18,7 @@ const adapter = resourceEditorAdapter({
   update: withRevision(siteContactsUpdate),
   operations: {},
 })
-const PATH = { workspaceId: 'TestWs01', id: testId(7) }
+const PATH = { workspaceId: '101', id: testId(7) }
 const RESOURCE: SiteContactResource = {
   ...NO_CONTACT_FIELDS,
   id: testId(7),

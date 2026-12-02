@@ -1749,7 +1749,7 @@ func (c *ConverterImpl) DeferralCauseToResource(source deferralcause.Cause) site
 func (c *ConverterImpl) DeletedWorkspaceToResource(source *ent.Workspace) site.SiteDeletedWorkspaceResource {
 	var siteapiSiteDeletedWorkspaceResource site.SiteDeletedWorkspaceResource
 	if source != nil {
-		siteapiSiteDeletedWorkspaceResource.ID = site.WorkspaceId((*source).PublicID)
+		siteapiSiteDeletedWorkspaceResource.ID = site.EntityId((*source).ID)
 		siteapiSiteDeletedWorkspaceResource.Name = (*source).Name
 		siteapiSiteDeletedWorkspaceResource.DiscardedAt = timestampOf((*source).DiscardedAt)
 		siteapiSiteDeletedWorkspaceResource.EraseAt = eraseAt((*source).DiscardedAt)
@@ -4212,7 +4212,7 @@ func (c *ConverterImpl) UserToResource(source *ent.User) *site.SiteUserResource 
 func (c *ConverterImpl) VerifyEmailResultToResource(source *ent.Workspace) site.SiteVerifyEmailResult {
 	var siteapiSiteVerifyEmailResult site.SiteVerifyEmailResult
 	if source != nil {
-		siteapiSiteVerifyEmailResult.LandingWorkspaceId = site.WorkspaceId((*source).PublicID)
+		siteapiSiteVerifyEmailResult.LandingWorkspaceId = site.EntityId((*source).ID)
 	}
 	return siteapiSiteVerifyEmailResult
 }
@@ -4396,7 +4396,7 @@ func (c *ConverterImpl) WeekdayToResource(source localcalendar.Weekday) site.Wee
 func (c *ConverterImpl) WorkspaceToResource(source *ent.Workspace) site.SiteWorkspaceResource {
 	var siteapiSiteWorkspaceResource site.SiteWorkspaceResource
 	if source != nil {
-		siteapiSiteWorkspaceResource.ID = site.WorkspaceId((*source).PublicID)
+		siteapiSiteWorkspaceResource.ID = site.EntityId((*source).ID)
 		siteapiSiteWorkspaceResource.Name = (*source).Name
 		siteapiSiteWorkspaceResource.CollectKey = (*source).CollectKey
 		siteapiSiteWorkspaceResource.PostalAddress = workspaceAddress(c, source)

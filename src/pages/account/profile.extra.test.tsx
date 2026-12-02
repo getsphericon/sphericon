@@ -181,5 +181,5 @@ test('reports a failed sign out everywhere and stays put', async () => {
   await screen.getByRole('dialog').getByRole('button', { name: 'Sign out everywhere' }).click()
 
   await expect.element(screen.getByText('Could not sign out everywhere')).toBeInTheDocument()
-  expect(router.state.location.pathname).toBe('/workspaces/TestWs01')
+  expect(router.state.location.pathname).toBe('/workspaces/101')
 })

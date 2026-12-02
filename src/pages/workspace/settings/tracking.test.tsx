@@ -28,7 +28,7 @@ import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { TrackingPage } from './tracking.tsx'
 
-const TRACKING_ROUTE = routeMount(trackingRoute, { workspaceId: 'TestWs01' })
+const TRACKING_ROUTE = routeMount(trackingRoute, { workspaceId: '101' })
 
 const workspace: SiteWorkspaceResource = workspacePayload({
   postalAddress: null,

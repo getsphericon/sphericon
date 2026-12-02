@@ -4,10 +4,9 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"testing"
 	"time"
-
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/assert"
@@ -139,7 +138,7 @@ func TestAUserWithALinkedIdentityAndNoPasswordMayRemoveTheirLastPasskey(t *testi
 	added := passkeyCall(t, r.env, http.MethodPost, passkeyFinishPath, session, ceremony, finishBody(t, "", "Nina's laptop", credential))
 	require.Equal(t, http.StatusOK, added.Code, added.Body.String())
 	id := listPasskeys(t, r.env, session).Items[0].ID
-	numeric, err := publicid.Decode(id)
+	numeric, err := strconv.ParseInt(id, 10, 64)
 	require.NoError(t, err)
 	session = r.signIn(t, newcomer)
 
@@ -177,9 +176,9 @@ func TestRemovingTheLastPasskeyWeakensTheActingSessionUnderTheRequirement(t *tes
 	c := testhelper.NewClock(time.Date(2026, 4, 1, 12, 0, 0, 0, time.UTC))
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 
-	requireSecondFactor(t, env.SiteActor(t, fixtures.OwnerJaneEmail), fixtures.GlobexPublicID)
+	requireSecondFactor(t, env.SiteActor(t, fixtures.OwnerJaneEmail), fixtures.GlobexID)
 	c.Advance(8 * 24 * time.Hour)
-	tags := "/site/workspaces/" + fixtures.GlobexPublicID + "/tags"
+	tags := "/site/workspaces/" + testhelper.ID(fixtures.GlobexID) + "/tags"
 	session := env.SiteToken(t, fixtures.PasskeyPatEmail, func(claims *apiauth.SessionClaims) {
 		claims.Method = apiauth.MethodPasskey
 	})

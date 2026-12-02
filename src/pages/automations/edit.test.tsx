@@ -404,7 +404,7 @@ test('an archived automation opens its page instead of the builder', async () =>
   await expect
     .poll(() => router.state.location.pathname)
     .toBe(
-      routeMount(automationsDetailRoute, { workspaceId: 'TestWs01', automationId: testId(5) })
+      routeMount(automationsDetailRoute, { workspaceId: '101', automationId: testId(5) })
         .initialPath,
     )
   const canReturnToPreviousPage = router.history.canGoBack()
@@ -437,7 +437,7 @@ test('an email step on the canvas shows the missing postal address with a link t
   await expect.element(screen.getByText(/This workspace has no postal address/)).toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Set the postal address' }))
-    .toHaveAttribute('href', '/workspaces/TestWs01/settings')
+    .toHaveAttribute('href', '/workspaces/101/settings')
 })
 
 test('a canvas without an email step shows no postal address notice', async () => {

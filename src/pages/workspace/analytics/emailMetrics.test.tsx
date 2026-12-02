@@ -15,7 +15,7 @@ import { worker } from '../../../test/worker.ts'
 import { EmailMetricsPage } from './emailMetrics.tsx'
 
 // The test router does not run the section's search validation, so the window is spelled out.
-const base = routeMount(emailMetricsRoute, { workspaceId: 'TestWs01' })
+const base = routeMount(emailMetricsRoute, { workspaceId: '101' })
 const mount = withSearch(base, { range: '30d' })
 
 const period: SiteAnalyticsPeriod = {

@@ -18,12 +18,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strconv"
 	"strings"
 	"time"
 
 	"github.com/samber/lo"
-
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 
 	"golang.org/x/text/language"
 
@@ -602,7 +601,7 @@ func (a *Module) RecordActionOnUser(ctx context.Context, tx *ent.Client, in Acti
 // recordActionOnUserIn publishes in into the logs of the given Workspaces only, in the bus
 // transaction tx is bound to.
 func (a *Module) recordActionOnUserIn(ctx context.Context, tx events.InTx, in ActionOnUser, workspaceIDs ...int64) error {
-	id := publicid.Encode(in.User.ID)
+	id := strconv.FormatInt(in.User.ID, 10)
 	for _, ws := range workspaceIDs {
 		if err := a.bus.RecordAuditIn(ctx, tx, &events.AuditEntry{
 			WorkspaceID: ws,

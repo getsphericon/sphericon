@@ -133,7 +133,6 @@ func TestEraseDueRemovesWhatAWorkspaceOwnedAndKeepsATombstone(t *testing.T) {
 	acmeAfter := rowsOf(t, env, fixtures.AcmeID)
 	assert.Equal(t, acme, acmeAfter, "another Workspace is untouched")
 	ws := env.DB.Workspace.GetX(t.Context(), fixtures.UmbrellaID)
-	assert.Equal(t, before.PublicID, ws.PublicID)
 	assert.True(t, before.CreatedAt.Equal(ws.CreatedAt))
 	assert.True(t, before.DiscardedAt.Equal(*ws.DiscardedAt))
 	assert.True(t, now.Equal(*ws.ErasedAt))

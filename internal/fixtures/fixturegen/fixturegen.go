@@ -34,7 +34,6 @@ var catalogColumns = []struct {
 	integer        bool
 }{
 	{"id", "ID", true},
-	{"public_id", "PublicID", false},
 	{"event_id", "EventID", false},
 	{"email", "Email", false},
 	{"phone", "Phone", false},

@@ -11,9 +11,9 @@ import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { TemplatesListPage } from './list.tsx'
 
-const WORKSPACE_ID = { workspaceId: 'TestWs01' }
+const WORKSPACE_ID = { workspaceId: '101' }
 const LIST_ROUTE = routeMount(templatesRoute, WORKSPACE_ID)
-const LIST_REQUEST = 'GET /site/workspaces/TestWs01/templates?page=1&pageSize=10'
+const LIST_REQUEST = 'GET /site/workspaces/101/templates?page=1&pageSize=10'
 
 const WELCOME = {
   id: testId(1),

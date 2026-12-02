@@ -170,7 +170,7 @@ type Inputs interface {
 
 	// The restoring User, the actor the Audit log records and whether the session is strong come
 	// from the session, which the handler assigns.
-	// goverter:map ID PublicID
+	// goverter:map ID WorkspaceID
 	// goverter:ignore UserID Actor StrongSession
 	WorkspaceRestore(source siteapi.SiteWorkspacesRestoreParams) workspaceview.RestoreInput
 	// The creating User and whether the session is strong come from the session, which the

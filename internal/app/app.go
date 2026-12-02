@@ -11,8 +11,6 @@ import (
 	"sync"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
-
 	"github.com/samber/do/v2"
 
 	"github.com/getsphericon/sphericon/config"
@@ -245,18 +243,14 @@ func (a *App) start(ctx context.Context) error {
 }
 
 // prepareInstance readies the Instance before anything is served: the first start creates the
-// Instance state row and its random Instance id (ADR 0032), the APIs seal every primary key under
-// its id key (ADR 0142), and a newer release the Release check cached is announced.
+// Instance state row and its random Instance id (ADR 0032), and a newer release the Release check
+// cached is announced.
 func (a *App) prepareInstance(ctx context.Context) error {
 	inst, err := do.Invoke[*instancestates.Module](a.injector)
 	if err != nil {
 		return err
 	}
-	row, err := inst.Ensure(ctx)
-	if err != nil {
-		return err
-	}
-	if err := publicid.Use(row.IDKey); err != nil {
+	if _, err := inst.Ensure(ctx); err != nil {
 		return err
 	}
 	return inst.AnnounceRelease(ctx)

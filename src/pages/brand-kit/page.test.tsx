@@ -24,7 +24,7 @@ import { BrandKitPage } from './page.tsx'
 
 const workspace = (permissions: Permission[]): SiteWorkspaceResource =>
   workspacePayload({
-    id: 'AcmeWs01',
+    id: '1',
     collectKey: 'ck',
     postalAddress: null,
     permissions,
@@ -34,7 +34,7 @@ const workspace = (permissions: Permission[]): SiteWorkspaceResource =>
 
 const renderPage = async (permissions: Permission[]) => {
   worker.use(handleSiteWorkspacesList({ body: [workspace(permissions)] }))
-  return renderWithRouter(<BrandKitPage />, routeMount(brandKitRoute, { workspaceId: 'AcmeWs01' }))
+  return renderWithRouter(<BrandKitPage />, routeMount(brandKitRoute, { workspaceId: '1' }))
 }
 
 const KIT: BrandKitResource = {
@@ -120,7 +120,7 @@ test('a saved kit is recreated into starter templates only after a confirmation'
   await screen.getByRole('button', { name: 'Recreate', exact: true }).click()
   await expect
     .poll(() => recreateRequests)
-    .toEqual(['POST /site/workspaces/AcmeWs01/brand-kit/starter-templates'])
+    .toEqual(['POST /site/workspaces/1/brand-kit/starter-templates'])
 })
 
 // A save made on a revision someone moved past (ADR 0119): the page keeps the edit and says the

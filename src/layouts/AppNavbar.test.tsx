@@ -13,45 +13,45 @@ import { routeMount, withSearch } from '../test/routeMount.ts'
 import { AppNavbar } from './AppNavbar.tsx'
 
 test('an analytics report links in the default window outside the section, which the URL leaves out', async () => {
-  const { screen } = await renderWithRouter(<AppNavbar workspaceId="AcmeWs01" />)
+  const { screen } = await renderWithRouter(<AppNavbar workspaceId="1" />)
   await screen.getByText('Analytics', { exact: true }).click()
 
   await expect
     .element(screen.getByRole('link', { name: 'New people', exact: true }))
-    .toHaveAttribute('href', routeMount(newPeopleRoute, { workspaceId: 'AcmeWs01' }).initialPath)
+    .toHaveAttribute('href', routeMount(newPeopleRoute, { workspaceId: '1' }).initialPath)
   await expectAccessible()
 })
 
 test("the overview's period does not ride into the analytics links", async () => {
   const { screen } = await renderWithRouter(
-    <AppNavbar workspaceId="AcmeWs01" />,
-    withSearch(routeMount(overviewRoute, { workspaceId: 'AcmeWs01' }), { range: '90d' }),
+    <AppNavbar workspaceId="1" />,
+    withSearch(routeMount(overviewRoute, { workspaceId: '1' }), { range: '90d' }),
   )
   await screen.getByText('Analytics', { exact: true }).click()
 
   await expect
     .element(screen.getByRole('link', { name: 'New people', exact: true }))
-    .toHaveAttribute('href', routeMount(newPeopleRoute, { workspaceId: 'AcmeWs01' }).initialPath)
+    .toHaveAttribute('href', routeMount(newPeopleRoute, { workspaceId: '1' }).initialPath)
 })
 
 test('the analytics group is open on one of its reports, and keeps the chosen window', async () => {
   const { screen } = await renderWithRouter(
-    <AppNavbar workspaceId="AcmeWs01" />,
-    withSearch(routeMount(newPeopleRoute, { workspaceId: 'AcmeWs01' }), { range: '90d' }),
+    <AppNavbar workspaceId="1" />,
+    withSearch(routeMount(newPeopleRoute, { workspaceId: '1' }), { range: '90d' }),
   )
 
   await expect
     .element(screen.getByRole('link', { name: 'Email metrics', exact: true }))
     .toHaveAttribute(
       'href',
-      `${routeMount(emailMetricsRoute, { workspaceId: 'AcmeWs01' }).initialPath}?range=90d`,
+      `${routeMount(emailMetricsRoute, { workspaceId: '1' }).initialPath}?range=90d`,
     )
 })
 
 test('only the section being viewed is current, the overview not on a page under it', async () => {
   const { screen } = await renderWithRouter(
-    <AppNavbar workspaceId="AcmeWs01" />,
-    routeMount(contactsRoute, { workspaceId: 'AcmeWs01' }),
+    <AppNavbar workspaceId="1" />,
+    routeMount(contactsRoute, { workspaceId: '1' }),
   )
 
   await expect
@@ -63,7 +63,7 @@ test('only the section being viewed is current, the overview not on a page under
 })
 
 test('the people sections sit under one group, closed until one of them is viewed', async () => {
-  const { screen } = await renderWithRouter(<AppNavbar workspaceId="AcmeWs01" />)
+  const { screen } = await renderWithRouter(<AppNavbar workspaceId="1" />)
 
   await expect.element(screen.getByText('People', { exact: true })).toBeVisible()
   await expect
@@ -73,8 +73,8 @@ test('the people sections sit under one group, closed until one of them is viewe
 
 test('the people group is open on one of its pages', async () => {
   const { screen } = await renderWithRouter(
-    <AppNavbar workspaceId="AcmeWs01" />,
-    routeMount(customFieldsRoute, { workspaceId: 'AcmeWs01' }),
+    <AppNavbar workspaceId="1" />,
+    routeMount(customFieldsRoute, { workspaceId: '1' }),
   )
 
   await expect.element(screen.getByRole('link', { name: 'Contacts', exact: true })).toBeVisible()
@@ -84,7 +84,7 @@ test('the people group is open on one of its pages', async () => {
 })
 
 test('the email sections sit under one group, closed until one of them is viewed', async () => {
-  const { screen } = await renderWithRouter(<AppNavbar workspaceId="AcmeWs01" />)
+  const { screen } = await renderWithRouter(<AppNavbar workspaceId="1" />)
 
   await expect.element(screen.getByRole('link', { name: 'Broadcasts', exact: true })).toBeVisible()
   await expect
@@ -98,8 +98,8 @@ test('the email sections sit under one group, closed until one of them is viewed
 
 test('the email group is open on one of its pages', async () => {
   const { screen } = await renderWithRouter(
-    <AppNavbar workspaceId="AcmeWs01" />,
-    routeMount(transactionalEmailsRoute, { workspaceId: 'AcmeWs01' }),
+    <AppNavbar workspaceId="1" />,
+    routeMount(transactionalEmailsRoute, { workspaceId: '1' }),
   )
 
   await expect.element(screen.getByRole('link', { name: 'Templates', exact: true })).toBeVisible()
@@ -107,15 +107,15 @@ test('the email group is open on one of its pages', async () => {
 
 test('the workflow group is open on one of its pages', async () => {
   const { screen } = await renderWithRouter(
-    <AppNavbar workspaceId="AcmeWs01" />,
-    routeMount(rulesRoute, { workspaceId: 'AcmeWs01' }),
+    <AppNavbar workspaceId="1" />,
+    routeMount(rulesRoute, { workspaceId: '1' }),
   )
 
   await expect.element(screen.getByRole('link', { name: 'Automations', exact: true })).toBeVisible()
 })
 
 test('the website group announces its pages as coming soon, without links', async () => {
-  const { screen } = await renderWithRouter(<AppNavbar workspaceId="AcmeWs01" />)
+  const { screen } = await renderWithRouter(<AppNavbar workspaceId="1" />)
   await screen.getByText('Website', { exact: true }).click()
 
   await expect.element(screen.getByText('Popups', { exact: true })).toBeVisible()

@@ -10,13 +10,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
-// TrackingHostFeedEntry is one entry of the Tracking host feed, under its Workspace's id.
-type TrackingHostFeedEntry struct {
-	// WorkspaceID is the Workspace's id (ADR 0043), the address the service responses name.
-	WorkspaceID string
-	Change      *ent.TrackingHostChange
-}
-
 // TrackingHostFeed is the changes of Tracking domain hosts logged after cursor, in log
 // order, at most limit of them (ADR 0038). An entry says a host became dns_verified or
 // serving, or was removed: left both states, because its record stopped resolving, its
@@ -25,13 +18,13 @@ type TrackingHostFeedEntry struct {
 // cursor starts from the beginning; the module keeps no position, and delivery is at-least-once
 // like the Workspace feed. It reads the log through the raw client: the entries name a Workspace
 // but carry no Workspace data.
-func (m *Module) TrackingHostFeed(ctx context.Context, cursor string, limit int) (pagination.CursorPage[TrackingHostFeedEntry], error) {
+func (m *Module) TrackingHostFeed(ctx context.Context, cursor string, limit int) (pagination.CursorPage[*ent.TrackingHostChange], error) {
 	if err := m.licensed(); err != nil {
-		return pagination.CursorPage[TrackingHostFeedEntry]{}, err
+		return pagination.CursorPage[*ent.TrackingHostChange]{}, err
 	}
 	after, err := parseChangeCursor(cursor)
 	if err != nil {
-		return pagination.CursorPage[TrackingHostFeedEntry]{}, err
+		return pagination.CursorPage[*ent.TrackingHostChange]{}, err
 	}
 	rows, err := m.ent.TrackingHostChange.Query().
 		Where(trackinghostchange.IDGT(after)).
@@ -39,16 +32,9 @@ func (m *Module) TrackingHostFeed(ctx context.Context, cursor string, limit int)
 		Limit(limit + 1).
 		All(ctx)
 	if err != nil {
-		return pagination.CursorPage[TrackingHostFeedEntry]{}, err
+		return pagination.CursorPage[*ent.TrackingHostChange]{}, err
 	}
-	page := pagination.Cursor(rows, limit, cursor, changeCursor)
-	publicIDs, err := publicIDsOf(ctx, m, page.Items, func(c *ent.TrackingHostChange) int64 { return c.WorkspaceID })
-	if err != nil {
-		return pagination.CursorPage[TrackingHostFeedEntry]{}, err
-	}
-	return page.Map(func(c *ent.TrackingHostChange) TrackingHostFeedEntry {
-		return TrackingHostFeedEntry{WorkspaceID: publicIDs[c.WorkspaceID], Change: c}
-	}), nil
+	return pagination.Cursor(rows, limit, cursor, changeCursor), nil
 }
 
 func changeCursor(c *ent.TrackingHostChange) string {

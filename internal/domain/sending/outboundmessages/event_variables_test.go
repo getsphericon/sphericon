@@ -9,8 +9,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
-	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 )
 
 // A message about an Event binds it as `event` (#752): a property renders by its name, also one
@@ -62,15 +60,4 @@ func TestAwaitedEventsRenderByNameAndACustomFieldNeverStandsIn(t *testing.T) {
 			assert.Contains(t, email.HTML, tc.renders)
 		})
 	}
-}
-
-// A kept System event's properties bind by their public form, as `event`'s do (ADR 0142).
-func TestAKeptSystemEventBindsItsKeysByTheirPublicForm(t *testing.T) {
-	awaited := map[string]outboundmessages.AwaitedEvent{"click": {Action: systemevent.EmailClicked, Properties: map[string]any{"outboundMessageId": float64(42)}}}
-
-	email, err := emailrender.RenderEmail("Clicked", "<p>[{{ awaited.click.properties.outboundMessageId }}]</p>",
-		outboundmessages.Bindings(&ent.Contact{}, outboundmessages.EnrollmentVariables(nil, outboundmessages.Kept{Awaited: awaited})))
-
-	require.NoError(t, err)
-	assert.Contains(t, email.HTML, "<p>["+publicid.Encode(42)+"]</p>")
 }

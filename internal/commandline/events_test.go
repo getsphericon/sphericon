@@ -38,7 +38,7 @@ func TestListEventsReadsTheWorkspaceAnOperatorNamesByItsID(t *testing.T) {
 	env := testhelper.Setup(t)
 	var out bytes.Buffer
 
-	err := eventHistory(env).List(t.Context(), &out, commandline.JournalOf{Workspace: fixtures.KramericaPublicID}, events.JournalQuery{Name: fixtures.JournalOldestName})
+	err := eventHistory(env).List(t.Context(), &out, commandline.JournalOf{WorkspaceID: fixtures.KramericaID}, events.JournalQuery{Name: fixtures.JournalOldestName})
 
 	require.NoError(t, err)
 	page := listed(t, &out)
@@ -62,7 +62,7 @@ func TestListEventsRefusesAnUnknownWorkspaceInsteadOfReadingTheInstance(t *testi
 	env := testhelper.Setup(t)
 	var out bytes.Buffer
 
-	unknown := eventHistory(env).List(t.Context(), &out, commandline.JournalOf{Workspace: "NoSuchId"}, events.JournalQuery{})
+	unknown := eventHistory(env).List(t.Context(), &out, commandline.JournalOf{WorkspaceID: 999999}, events.JournalQuery{})
 	empty := eventHistory(env).List(t.Context(), &out, commandline.JournalOf{}, events.JournalQuery{})
 
 	require.ErrorIs(t, unknown, workspaces.ErrNotFound)
@@ -76,7 +76,7 @@ func TestReplayEventsReportsWhatItMatchedAndQueued(t *testing.T) {
 	require.NoError(t, env.Bus.Publish(t.Context(), &events.MessageUnsubscribed{WorkspaceID: fixtures.AcmeID, OutboundMessageID: fixtures.OutboundMessageTrackingSampleID, ObservedAt: at}))
 	var out bytes.Buffer
 
-	err := eventHistory(env).Replay(t.Context(), &out, fixtures.AcmePublicID, unsubscribeReplay(at))
+	err := eventHistory(env).Replay(t.Context(), &out, fixtures.AcmeID, unsubscribeReplay(at))
 
 	require.NoError(t, err)
 	assert.Equal(t, "matched 1; enqueued 1\n", out.String())
@@ -87,10 +87,10 @@ func TestReplayEventsOfAnUnknownWorkspaceIsUnavailable(t *testing.T) {
 	env := testhelper.Setup(t)
 	var out bytes.Buffer
 
-	err := eventHistory(env).Replay(t.Context(), &out, "NoSuchId", unsubscribeReplay(at))
+	err := eventHistory(env).Replay(t.Context(), &out, 999999, unsubscribeReplay(at))
 
 	require.ErrorIs(t, err, events.ErrReplayWorkspaceUnavailable)
-	require.ErrorContains(t, err, `workspace "NoSuchId"`)
+	require.ErrorContains(t, err, "workspace 999999")
 	assert.Empty(t, out.String())
 }
 
@@ -99,9 +99,9 @@ func TestReplayEventsOfAWorkspaceInItsDeletionWindowIsUnavailable(t *testing.T) 
 	env := testhelper.Setup(t)
 	var out bytes.Buffer
 
-	err := eventHistory(env).Replay(t.Context(), &out, fixtures.BluthPublicID, unsubscribeReplay(at))
+	err := eventHistory(env).Replay(t.Context(), &out, fixtures.BluthID, unsubscribeReplay(at))
 
 	require.ErrorIs(t, err, events.ErrReplayWorkspaceUnavailable)
-	require.ErrorContains(t, err, `workspace "`+fixtures.BluthPublicID+`"`)
+	require.ErrorContains(t, err, "workspace "+testhelper.ID(fixtures.BluthID))
 	assert.Empty(t, out.String())
 }

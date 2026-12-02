@@ -11,7 +11,7 @@ import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { ActivityPage } from './page.tsx'
 
-const WORKSPACE_ID = 'TestWs01'
+const WORKSPACE_ID = '101'
 const mount = routeMount(activityRoute, { workspaceId: WORKSPACE_ID })
 
 const event = (n: number, over: Record<string, unknown> = {}) => ({

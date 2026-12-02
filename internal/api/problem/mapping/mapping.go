@@ -25,7 +25,6 @@ import (
 // goverter:useZeroValueOnPointerInconsistency
 // goverter:extend externalCode collectCode staffCode staffeeCode serviceCode
 type Converter interface {
-	// goverter:map PublicID ID
 	SoleOwnedWorkspace(source *ent.Workspace) siteapi.SoleOwnedWorkspace
 	// goverter:useEmptyOnNil:slice
 	SoleOwnedWorkspaces(source []*ent.Workspace) []siteapi.SoleOwnedWorkspace

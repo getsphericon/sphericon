@@ -207,7 +207,7 @@ func TestAMachineOpenOrClickIsNoMatchOfASegmentCondition(t *testing.T) {
 			`,{"kind":"event","action":"` + action + `","operator":"atLeast","times":1}]}`
 		out, err := c.SiteSegmentsPreview(t.Context(), &siteapi.SitePreviewSegmentInput{
 			Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, def)),
-		}, siteapi.SiteSegmentsPreviewParams{WorkspaceId: fixtures.AcmePublicID})
+		}, siteapi.SiteSegmentsPreviewParams{WorkspaceId: fixtures.AcmeID})
 		require.NoError(t, err)
 		res := out
 		return res.Count
@@ -230,7 +230,7 @@ func TestTheEventListLeavesOutMachineEventsUnlessAskedFor(t *testing.T) {
 	list := func(includeMachine bool) *siteapi.SiteEventsListOK {
 		t.Helper()
 		out, err := c.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-			WorkspaceId:    fixtures.AcmePublicID,
+			WorkspaceId:    fixtures.AcmeID,
 			Action:         siteapi.NewOptString(systemevent.EmailOpened),
 			ContactId:      siteapi.NewOptEntityId(siteapi.EntityId(fixtures.ContactAliceID)),
 			IncludeMachine: siteapi.NewOptBool(includeMachine),

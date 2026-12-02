@@ -56,7 +56,7 @@ func (r *bounceRun) mailbox(t *testing.T, id string) {
 
 func (r *bounceRun) entry(t *testing.T) *siteapi.SiteSuppressionResource {
 	t.Helper()
-	page, err := r.env.SiteActor(t, fixtures.OwnerJohnEmail).SiteSuppressionsList(t.Context(), siteapi.SiteSuppressionsListParams{WorkspaceId: fixtures.AcmePublicID})
+	page, err := r.env.SiteActor(t, fixtures.OwnerJohnEmail).SiteSuppressionsList(t.Context(), siteapi.SiteSuppressionsListParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	for i := range page.Items {
 		if page.Items[i].Destination == r.address {
@@ -154,7 +154,7 @@ func TestALiftStartsTheRunAfterItsOwnTime(t *testing.T) {
 	entry := r.entry(t)
 	require.NotNil(t, entry)
 	owner := r.env.SiteActor(t, fixtures.OwnerJohnEmail)
-	require.NoError(t, owner.SiteSuppressionsDelete(t.Context(), siteapi.SiteSuppressionsDeleteParams{WorkspaceId: fixtures.AcmePublicID, ID: entry.ID}))
+	require.NoError(t, owner.SiteSuppressionsDelete(t.Context(), siteapi.SiteSuppressionsDeleteParams{WorkspaceId: fixtures.AcmeID, ID: entry.ID}))
 	r.clock.Advance(day)
 	bounced := r.report(t, "late-bounce", preset.Bounce, "4.1.1", *msg.ProviderMessageID)
 	require.NoError(t, bounced)

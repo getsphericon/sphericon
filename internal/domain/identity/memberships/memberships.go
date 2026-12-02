@@ -12,14 +12,13 @@ package memberships
 
 import (
 	"context"
+	"strconv"
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/membership"
-	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -28,18 +27,18 @@ import (
 
 // Module reads and writes Memberships over the raw client.
 type Module struct {
-	client   *ent.Client
-	bus      *events.Bus
-	creation *workspaces.Creation
-	now      func() time.Time
+	client     *ent.Client
+	bus        *events.Bus
+	workspaces *workspaces.Module
+	now        func() time.Time
 }
 
 // New builds the module over the ent client; the bus opens the transactions of a Role change,
 // a removal and Leaving, names the actor of a scope and publishes in the transaction of a client an
-// operation is given (events.Bus.PublishIn). creation writes the Workspace CreateWorkspaceIn
-// creates, and now is the Instance clock a Second factor reminder is stamped by.
-func New(client *ent.Client, bus *events.Bus, creation *workspaces.Creation, now func() time.Time) *Module {
-	return &Module{client: client, bus: bus, creation: creation, now: now}
+// operation is given (events.Bus.PublishIn), and now is the Instance clock a Second factor reminder
+// is stamped by; ws writes the Workspace a creation with its Owner makes.
+func New(client *ent.Client, bus *events.Bus, ws *workspaces.Module, now func() time.Time) *Module {
+	return &Module{client: client, bus: bus, workspaces: ws, now: now}
 }
 
 // MemberScope is a User's Membership of a Workspace and the scoped client of that Workspace,
@@ -55,9 +54,9 @@ type MemberScope struct {
 // point of the scoped client: access is "does this User have a Membership on this
 // Workspace?". workspaces.ErrNotFound means the Workspace id does not exist or the User is
 // not a member.
-func (ms *Module) Scope(ctx context.Context, userID int64, publicID string) (MemberScope, error) {
+func (ms *Module) Scope(ctx context.Context, userID, workspaceID int64) (MemberScope, error) {
 	m, err := ms.client.Membership.Query().
-		Where(membership.UserID(userID), membership.HasWorkspaceWith(workspace.PublicID(publicID), workspaces.Live())).
+		Where(membership.UserID(userID), membership.WorkspaceID(workspaceID), membership.HasWorkspaceWith(workspaces.Live())).
 		WithUser().
 		WithWorkspace().
 		Only(ctx)
@@ -71,16 +70,16 @@ func (ms *Module) Scope(ctx context.Context, userID int64, publicID string) (Mem
 	return MemberScope{Scope: ms.bus.Act(ms.client.Scoped(m.WorkspaceID), actor), Membership: m}, nil
 }
 
-// Restorable is the id of the deleted Workspace publicID whose User's Role holds workspace:delete
+// Restorable is the id of the deleted Workspace workspaceID whose User's Role holds workspace:delete
 // (its Owners, ADR 0061): the Membership a restore needs. Any other Workspace, live, of which the
 // User is no member, whose User's Role does not hold the Permission, or already erased (the erase
 // removes the Memberships), is workspaces.ErrNotFound: a deleted Workspace is not exposed to
 // anyone else. The deletion window is not asked: a Workspace past it is found, and its restore
 // refused by the cycle.
-func (ms *Module) Restorable(ctx context.Context, userID int64, publicID string) (int64, error) {
+func (ms *Module) Restorable(ctx context.Context, userID, workspaceID int64) (int64, error) {
 	m, err := ms.client.Membership.Query().
 		Where(membership.UserID(userID), HoldersOf(PermWorkspaceDelete),
-			membership.HasWorkspaceWith(workspace.PublicID(publicID), workspaces.Deleted())).
+			membership.WorkspaceID(workspaceID), membership.HasWorkspaceWith(workspaces.Deleted())).
 		Only(ctx)
 	if ent.IsNotFound(err) {
 		return 0, workspaces.ErrNotFound
@@ -95,7 +94,7 @@ func (ms *Module) Restorable(ctx context.Context, userID int64, publicID string)
 // (the User edge, when loaded, names the actor) with no credential: the work the server does for
 // the User, such as a Contact import's run. Scope is the User's own session.
 func (ms *Module) ScopeOf(m *ent.Membership) *ent.Scoped {
-	actor := events.Actor{Kind: events.ActorUser, ID: publicid.Encode(m.UserID)}
+	actor := events.Actor{Kind: events.ActorUser, ID: strconv.FormatInt(m.UserID, 10)}
 	if u := m.Edges.User; u != nil {
 		actor.Name = u.Name
 	}

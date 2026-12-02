@@ -16,7 +16,7 @@ import (
 
 // ServiceHoldsClearParams is parameters of ServiceHolds_clear operation.
 type ServiceHoldsClearParams struct {
-	WorkspaceId WorkspaceId
+	WorkspaceId EntityId
 	Key         string
 }
 
@@ -26,7 +26,7 @@ func unpackServiceHoldsClearParams(packed middleware.Parameters) (params Service
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(WorkspaceId)
+		params.WorkspaceId = packed[key].(EntityId)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -58,14 +58,14 @@ func decodeServiceHoldsClearParams(args [2]string, argsEscaped bool, r *http.Req
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIdVal int64
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToString(val)
+					c, err := conv.ToStringInt64(val)
 					if err != nil {
 						return err
 					}
@@ -75,15 +75,7 @@ func decodeServiceHoldsClearParams(args [2]string, argsEscaped bool, r *http.Req
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = WorkspaceId(paramsDotWorkspaceIdVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
-					return err
-				}
+				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
 				return nil
 			}(); err != nil {
 				return err
@@ -149,7 +141,7 @@ func decodeServiceHoldsClearParams(args [2]string, argsEscaped bool, r *http.Req
 
 // ServiceHoldsListParams is parameters of ServiceHolds_list operation.
 type ServiceHoldsListParams struct {
-	WorkspaceId WorkspaceId
+	WorkspaceId EntityId
 }
 
 func unpackServiceHoldsListParams(packed middleware.Parameters) (params ServiceHoldsListParams) {
@@ -158,7 +150,7 @@ func unpackServiceHoldsListParams(packed middleware.Parameters) (params ServiceH
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(WorkspaceId)
+		params.WorkspaceId = packed[key].(EntityId)
 	}
 	return params
 }
@@ -183,14 +175,14 @@ func decodeServiceHoldsListParams(args [1]string, argsEscaped bool, r *http.Requ
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIdVal int64
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToString(val)
+					c, err := conv.ToStringInt64(val)
 					if err != nil {
 						return err
 					}
@@ -200,15 +192,7 @@ func decodeServiceHoldsListParams(args [1]string, argsEscaped bool, r *http.Requ
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = WorkspaceId(paramsDotWorkspaceIdVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
-					return err
-				}
+				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
 				return nil
 			}(); err != nil {
 				return err
@@ -229,7 +213,7 @@ func decodeServiceHoldsListParams(args [1]string, argsEscaped bool, r *http.Requ
 
 // ServiceHoldsSetParams is parameters of ServiceHolds_set operation.
 type ServiceHoldsSetParams struct {
-	WorkspaceId WorkspaceId
+	WorkspaceId EntityId
 	Key         string
 }
 
@@ -239,7 +223,7 @@ func unpackServiceHoldsSetParams(packed middleware.Parameters) (params ServiceHo
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(WorkspaceId)
+		params.WorkspaceId = packed[key].(EntityId)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -271,14 +255,14 @@ func decodeServiceHoldsSetParams(args [2]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIdVal int64
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToString(val)
+					c, err := conv.ToStringInt64(val)
 					if err != nil {
 						return err
 					}
@@ -288,15 +272,7 @@ func decodeServiceHoldsSetParams(args [2]string, argsEscaped bool, r *http.Reque
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = WorkspaceId(paramsDotWorkspaceIdVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
-					return err
-				}
+				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
 				return nil
 			}(); err != nil {
 				return err
@@ -1059,7 +1035,7 @@ func decodeServiceWorkspaceFeedListParams(args [0]string, argsEscaped bool, r *h
 
 // ServiceWorkspaceUsageGetParams is parameters of ServiceWorkspaceUsage_get operation.
 type ServiceWorkspaceUsageGetParams struct {
-	WorkspaceId WorkspaceId
+	WorkspaceId EntityId
 	// The Usage period as YYYY-MM (UTC); the current one when absent.
 	Period OptString `json:",omitempty,omitzero"`
 }
@@ -1070,7 +1046,7 @@ func unpackServiceWorkspaceUsageGetParams(packed middleware.Parameters) (params 
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(WorkspaceId)
+		params.WorkspaceId = packed[key].(EntityId)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -1105,14 +1081,14 @@ func decodeServiceWorkspaceUsageGetParams(args [1]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIdVal int64
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToString(val)
+					c, err := conv.ToStringInt64(val)
 					if err != nil {
 						return err
 					}
@@ -1122,15 +1098,7 @@ func decodeServiceWorkspaceUsageGetParams(args [1]string, argsEscaped bool, r *h
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = WorkspaceId(paramsDotWorkspaceIdVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
-					return err
-				}
+				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
 				return nil
 			}(); err != nil {
 				return err

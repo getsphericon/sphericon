@@ -18,7 +18,7 @@ import (
 func TestSiteWebhooksNeedAnOwnerOrAdmin(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	workspaceID := siteapi.WorkspaceId(fixtures.AcmePublicID)
+	workspaceID := siteapi.EntityId(fixtures.AcmeID)
 
 	id := siteapi.EntityId(fixtures.WebhookCodebasicsID)
 

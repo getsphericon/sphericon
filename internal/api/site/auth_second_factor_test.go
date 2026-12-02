@@ -75,7 +75,7 @@ func TestTheSecondStepWithATOTPCodeStartsASessionAndIsAudited(t *testing.T) {
 	status := workspacesStatus(t, s.env, cookie.Value)
 	assert.Equal(t, http.StatusOK, status, "the cookie authorizes /site")
 
-	logins := entriesNamed(t, s.env, fixtures.OwnerJaneEmail, fixtures.GlobexPublicID, events.ActionUserLogin)
+	logins := entriesNamed(t, s.env, fixtures.OwnerJaneEmail, fixtures.GlobexID, events.ActionUserLogin)
 	loginTargets := auditTargetIDs(logins)
 	assert.Equal(t, []string{testhelper.ID(fixtures.SecondFactorSamID)}, loginTargets)
 }
@@ -107,7 +107,7 @@ func TestARecoveryCodeWorksOnceAndIsAudited(t *testing.T) {
 	spent := secondStepStatus(t, s.env, s.challenge(t), fixtures.SecondFactorSamSpentRecoveryCode)
 	assert.Equal(t, http.StatusUnauthorized, spent.Code)
 
-	uses := entriesNamed(t, s.env, fixtures.OwnerJaneEmail, fixtures.GlobexPublicID, events.ActionUserRecoveryCodeUse)
+	uses := entriesNamed(t, s.env, fixtures.OwnerJaneEmail, fixtures.GlobexID, events.ActionUserRecoveryCodeUse)
 	useTargets := auditTargetIDs(uses)
 	assert.Equal(t, []string{testhelper.ID(fixtures.SecondFactorSamID)}, useTargets)
 }
@@ -152,7 +152,7 @@ func TestUsersWithoutASecondFactorKeepTheOneStepLogin(t *testing.T) {
 	require.Equal(t, http.StatusOK, rec.Code)
 	assert.JSONEq(t, `{"outcome":"session"}`, rec.Body.String())
 	assert.NotNil(t, sessionCookie(rec.Result()))
-	logins := entriesNamed(t, s.env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID, events.ActionUserLogin)
+	logins := entriesNamed(t, s.env, fixtures.OwnerJohnEmail, fixtures.AcmeID, events.ActionUserLogin)
 	loginTargets := auditTargetIDs(logins)
 	assert.Equal(t, []string{testhelper.ID(fixtures.OwnerJohnID)}, loginTargets)
 }

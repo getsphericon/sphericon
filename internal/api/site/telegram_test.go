@@ -21,7 +21,7 @@ func TestContactBindingsAreItsOwn(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	list := func(contactID int64) []siteapi.SiteBindingResource {
 		bound, err := owner.SiteTelegramListBindings(t.Context(), siteapi.SiteTelegramListBindingsParams{
-			WorkspaceId: fixtures.AcmePublicID, ContactId: siteapi.EntityId(contactID),
+			WorkspaceId: fixtures.AcmeID, ContactId: siteapi.EntityId(contactID),
 		})
 		require.NoError(t, err)
 		return bound
@@ -47,7 +47,7 @@ func TestTheSiteIssuesAStartLinkForAContact(t *testing.T) {
 
 	link, err := owner.SiteTelegramIssueStartLink(t.Context(),
 		&siteapi.IssueTelegramStartLinkInput{IntegrationId: siteapi.NewOptNilEntityId(id)},
-		siteapi.SiteTelegramIssueStartLinkParams{WorkspaceId: fixtures.AcmePublicID, ContactId: siteapi.EntityId(fixtures.ContactBobID)})
+		siteapi.SiteTelegramIssueStartLinkParams{WorkspaceId: fixtures.AcmeID, ContactId: siteapi.EntityId(fixtures.ContactBobID)})
 
 	require.NoError(t, err)
 	assert.Contains(t, link.URL, "https://t.me/"+testhelper.AcmeTelegramUsername+"?start=")

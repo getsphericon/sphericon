@@ -18,7 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func resetSecondFactor(t *testing.T, env *testhelper.TestEnv, email string, workspaceID siteapi.WorkspaceId, membershipID int64) error {
+func resetSecondFactor(t *testing.T, env *testhelper.TestEnv, email string, workspaceID siteapi.EntityId, membershipID int64) error {
 	t.Helper()
 	return env.SiteActor(t, email).SiteMembershipsResetSecondFactor(t.Context(),
 		siteapi.SiteMembershipsResetSecondFactorParams{WorkspaceId: workspaceID, ID: idStr(membershipID)})
@@ -29,7 +29,7 @@ func TestOwnerResetsAMembersSecondFactorAndEndsTheirSessions(t *testing.T) {
 	reese := env.SiteToken(t, fixtures.SecondFactorReeseEmail, nil)
 	olga := env.SiteToken(t, fixtures.ResetOwnerOlgaEmail, nil)
 
-	res := sendWithSession(t, env, http.MethodPost, fmt.Sprintf("/site/workspaces/%s/memberships/%s/reset-second-factor", fixtures.OllivandersPublicID, testhelper.ID(fixtures.OllivandersReeseMembershipID)), olga, "")
+	res := sendWithSession(t, env, http.MethodPost, fmt.Sprintf("/site/workspaces/%d/memberships/%s/reset-second-factor", fixtures.OllivandersID, testhelper.ID(fixtures.OllivandersReeseMembershipID)), olga, "")
 	require.Equal(t, http.StatusNoContent, res.Code)
 
 	reissuedToken := reissued(t, res)
@@ -43,7 +43,7 @@ func TestOwnerResetsAMembersSecondFactorAndEndsTheirSessions(t *testing.T) {
 	assert.False(t, st.Enabled)
 	assert.Zero(t, st.RecoveryCodesRemaining)
 
-	for _, ws := range []siteapi.WorkspaceId{fixtures.OllivandersPublicID, fixtures.GringottsPublicID} {
+	for _, ws := range []siteapi.EntityId{fixtures.OllivandersID, fixtures.GringottsID} {
 		got := entriesNamed(t, env, fixtures.ResetOwnerOlgaEmail, ws, events.ActionUserSecondFactorReset)
 		targets := auditTargetIDs(got)
 		require.Equal(t, []string{testhelper.ID(fixtures.SecondFactorReeseID)}, targets, "recorded in every Workspace of the member")
@@ -58,7 +58,7 @@ func TestOwnerResetsAMembersSecondFactorAndEndsTheirSessions(t *testing.T) {
 func TestAdminResetsAMembersSecondFactor(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	err := resetSecondFactor(t, env, fixtures.ResetAdminAbeEmail, fixtures.OllivandersPublicID, fixtures.OllivandersReeseMembershipID)
+	err := resetSecondFactor(t, env, fixtures.ResetAdminAbeEmail, fixtures.OllivandersID, fixtures.OllivandersReeseMembershipID)
 
 	require.NoError(t, err)
 }
@@ -68,7 +68,7 @@ func TestAdminResetsAMembersSecondFactor(t *testing.T) {
 func TestSecondFactorResetOfAMemberOfAnotherWorkspaceIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	err := resetSecondFactor(t, env, fixtures.OwnerJaneEmail, fixtures.GlobexPublicID, fixtures.GlobexSamMembershipID)
+	err := resetSecondFactor(t, env, fixtures.OwnerJaneEmail, fixtures.GlobexID, fixtures.GlobexSamMembershipID)
 
 	problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	detail := problem.Errors.Value["member"]
@@ -84,7 +84,7 @@ func TestSecondFactorResetOfAMemberOfAnotherWorkspaceIsRefused(t *testing.T) {
 func TestMemberCannotResetASecondFactor(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	err := resetSecondFactor(t, env, fixtures.MemberMaryEmail, fixtures.GlobexPublicID, fixtures.GlobexSamMembershipID)
+	err := resetSecondFactor(t, env, fixtures.MemberMaryEmail, fixtures.GlobexID, fixtures.GlobexSamMembershipID)
 
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	st, err := testhelper.Module[*secondfactors.Module](env).Status(t.Context(), fixtures.SecondFactorSamID)
@@ -95,7 +95,7 @@ func TestMemberCannotResetASecondFactor(t *testing.T) {
 func TestSecondFactorResetNeedsAMembershipInTheWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	err := resetSecondFactor(t, env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID, fixtures.GlobexSamMembershipID)
+	err := resetSecondFactor(t, env, fixtures.OwnerJohnEmail, fixtures.AcmeID, fixtures.GlobexSamMembershipID)
 
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
@@ -106,7 +106,7 @@ func TestAdminCannotResetAnOwnersSecondFactor(t *testing.T) {
 		return tx.Membership.UpdateOneID(fixtures.GlobexMaryMembershipID).SetRole(membership.RoleAdmin).Exec(t.Context())
 	})
 
-	err := resetSecondFactor(t, env, fixtures.MemberMaryEmail, fixtures.GlobexPublicID, fixtures.GlobexOwnerMembershipID)
+	err := resetSecondFactor(t, env, fixtures.MemberMaryEmail, fixtures.GlobexID, fixtures.GlobexOwnerMembershipID)
 
 	problem := testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	assert.Equal(t, siteapi.ProblemCodePermissionRequired, problem.Code.Value)
@@ -115,8 +115,8 @@ func TestAdminCannotResetAnOwnersSecondFactor(t *testing.T) {
 func TestSecondFactorResetRefusesOneselfAndAMemberWithoutAFactor(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	self := resetSecondFactor(t, env, fixtures.OwnerJaneEmail, fixtures.GlobexPublicID, fixtures.GlobexOwnerMembershipID)
-	none := resetSecondFactor(t, env, fixtures.ResetOwnerOlgaEmail, fixtures.OllivandersPublicID, fixtures.OllivandersAbeMembershipID)
+	self := resetSecondFactor(t, env, fixtures.OwnerJaneEmail, fixtures.GlobexID, fixtures.GlobexOwnerMembershipID)
+	none := resetSecondFactor(t, env, fixtures.ResetOwnerOlgaEmail, fixtures.OllivandersID, fixtures.OllivandersAbeMembershipID)
 
 	testhelper.SiteRefusal(t, self, http.StatusUnprocessableEntity)
 	testhelper.SiteRefusal(t, none, http.StatusUnprocessableEntity)
@@ -135,14 +135,14 @@ func TestResetRemovesAMembersPasskeysAndKeepsItsAuditEntry(t *testing.T) {
 	held := passkeysOf(t, env, fixtures.PasskeyPatID)
 	require.Equal(t, []int64{fixtures.PasskeyPatLaptopID}, held)
 
-	err := resetSecondFactor(t, env, fixtures.OwnerJaneEmail, fixtures.GlobexPublicID, fixtures.GlobexPatMembershipID)
+	err := resetSecondFactor(t, env, fixtures.OwnerJaneEmail, fixtures.GlobexID, fixtures.GlobexPatMembershipID)
 
 	require.NoError(t, err)
 	left := passkeysOf(t, env, fixtures.PasskeyPatID)
 	assert.Empty(t, left)
 	patStatus := workspacesStatus(t, env, pat)
 	assert.Equal(t, http.StatusUnauthorized, patStatus, "the member's sessions end")
-	got := entriesNamed(t, env, fixtures.OwnerJaneEmail, fixtures.GlobexPublicID, events.ActionUserSecondFactorReset)
+	got := entriesNamed(t, env, fixtures.OwnerJaneEmail, fixtures.GlobexID, events.ActionUserSecondFactorReset)
 	targets := auditTargetIDs(got)
 	require.Equal(t, []string{testhelper.ID(fixtures.PasskeyPatID)}, targets)
 	assert.Equal(t, "user", got[0].Target.Type)
@@ -153,7 +153,7 @@ func TestAMemberWhoseSecondFactorWasResetCannotLogInWithTheirOldPasskey(t *testi
 	options, ceremony := beginLogin(t, env)
 	assertion := env.FixturePasskey(t).Assert(options)
 
-	resetErr := resetSecondFactor(t, env, fixtures.OwnerJaneEmail, fixtures.GlobexPublicID, fixtures.GlobexPatMembershipID)
+	resetErr := resetSecondFactor(t, env, fixtures.OwnerJaneEmail, fixtures.GlobexID, fixtures.GlobexPatMembershipID)
 	require.NoError(t, resetErr)
 
 	rec := finishLogin(t, env, ceremony, assertion)

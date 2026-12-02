@@ -16,7 +16,7 @@ import (
 func listSendingDomains(t *testing.T, c *siteapi.Client) []int64 {
 	t.Helper()
 	list, err := c.SiteSendingDomainsList(t.Context(), siteapi.SiteSendingDomainsListParams{
-		WorkspaceId: fixtures.AcmePublicID,
+		WorkspaceId: fixtures.AcmeID,
 		PageSize:    siteapi.NewOptInt32(100),
 	})
 	require.NoError(t, err)
@@ -25,11 +25,11 @@ func listSendingDomains(t *testing.T, c *siteapi.Client) []int64 {
 
 func deleteSendingDomain(t *testing.T, c *siteapi.Client, id int64) error {
 	t.Helper()
-	return deleteSendingDomainOf(t, c, fixtures.AcmePublicID, id)
+	return deleteSendingDomainOf(t, c, fixtures.AcmeID, id)
 }
 
 // deleteSendingDomainOf deletes the Sending domain id of the Workspace as c.
-func deleteSendingDomainOf(t *testing.T, c *siteapi.Client, ws siteapi.WorkspaceId, id int64) error {
+func deleteSendingDomainOf(t *testing.T, c *siteapi.Client, ws siteapi.EntityId, id int64) error {
 	t.Helper()
 	return c.SiteSendingDomainsDelete(t.Context(), siteapi.SiteSendingDomainsDeleteParams{WorkspaceId: ws, ID: idStr(id)})
 }
@@ -50,7 +50,7 @@ func TestSiteSendingDomainsDelete(t *testing.T) {
 
 	afterDelete := listSendingDomains(t, c)
 	assert.NotContains(t, afterDelete, id)
-	opened, err := c.SiteSendingDomainsGet(ctx, siteapi.SiteSendingDomainsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(id)})
+	opened, err := c.SiteSendingDomainsGet(ctx, siteapi.SiteSendingDomainsGetParams{WorkspaceId: fixtures.AcmeID, ID: idStr(id)})
 	require.NoError(t, err)
 	assert.False(t, opened.DiscardedAt.IsNull())
 
@@ -67,7 +67,7 @@ func TestSiteSendingDomainsDeletedNameIsReusable(t *testing.T) {
 	require.NoError(t, deleteErr)
 
 	_, err := c.SiteSendingDomainsCreate(ctx, &siteapi.CreateSendingDomainInput{Domain: fixtures.SendingDomainUnverifiedDomain},
-		siteapi.SiteSendingDomainsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+		siteapi.SiteSendingDomainsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err, "a deleted name is free again")
 }
 
@@ -78,10 +78,10 @@ func TestSiteSendingDomainsDeletedOneIsNotVerified(t *testing.T) {
 	ctx := t.Context()
 	id := idStr(fixtures.SendingDomainArchivedID)
 
-	_, err := c.SiteSendingDomainsVerify(ctx, siteapi.SiteSendingDomainsVerifyParams{WorkspaceId: fixtures.AcmePublicID, ID: id})
+	_, err := c.SiteSendingDomainsVerify(ctx, siteapi.SiteSendingDomainsVerifyParams{WorkspaceId: fixtures.AcmeID, ID: id})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
-	row, err := c.SiteSendingDomainsGet(ctx, siteapi.SiteSendingDomainsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: id})
+	row, err := c.SiteSendingDomainsGet(ctx, siteapi.SiteSendingDomainsGetParams{WorkspaceId: fixtures.AcmeID, ID: id})
 	require.NoError(t, err)
 	assert.True(t, row.LastCheckedAt.Null, "no check ran")
 }

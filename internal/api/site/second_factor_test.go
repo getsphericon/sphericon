@@ -320,7 +320,7 @@ func TestEnrollRegenerateAndDisableAreAuditedWithoutSecrets(t *testing.T) {
 		events.ActionUserRecoveryCodeUse,
 		events.ActionUserSecondFactorDisable,
 	} {
-		got := entriesNamed(t, s.env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID, action)
+		got := entriesNamed(t, s.env, fixtures.OwnerJohnEmail, fixtures.AcmeID, action)
 		targets := auditTargetIDs(got)
 		require.Equal(t, []string{testhelper.ID(fixtures.OwnerJohnID)}, targets, action)
 		assert.Equal(t, "John", got[0].Actor.Name.Value)

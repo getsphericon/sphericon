@@ -179,7 +179,7 @@ func moveAddress(t *testing.T, env *testhelper.TestEnv, contactID int64, address
 	_, err := john.SiteContactsUpdate(ctx, &siteapi.SiteUpdateContactInput{
 		Revision: siteapi.Revision(env.ContactRevision(ctx, t, contactID)),
 		Email:    siteapi.NewOptNilEmailAddress(siteapi.EmailAddress(address)),
-	}, siteapi.SiteContactsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(contactID)})
+	}, siteapi.SiteContactsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(contactID)})
 	require.NoError(t, err)
 }
 

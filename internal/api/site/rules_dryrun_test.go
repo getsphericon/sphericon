@@ -22,7 +22,7 @@ func TestSiteRulesDryRunShowsTheActionsAndWritesNothing(t *testing.T) {
 	ctx := t.Context()
 	firings := env.DB.RuleFiring.Query().Order(ent.Asc(rulefiring.FieldID)).IDsX(ctx)
 	tags := contactTagPairs(t, env)
-	params := siteapi.SiteRulesDryRunParams{WorkspaceId: siteapi.WorkspaceId(fixtures.AcmePublicID), ID: fixtures.RuleTagClickedID}
+	params := siteapi.SiteRulesDryRunParams{WorkspaceId: fixtures.AcmeID, ID: fixtures.RuleTagClickedID}
 
 	out, err := c.SiteRulesDryRun(ctx, &siteapi.DryRunRuleInput{EventId: fixtures.EventRuleClickLiamID}, params)
 
@@ -60,7 +60,7 @@ func TestSiteRulesDryRunSaysWhyItWouldNotFire(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteRulesDryRunParams{WorkspaceId: siteapi.WorkspaceId(fixtures.AcmePublicID), ID: fixtures.RuleVipOnlyID}
+	params := siteapi.SiteRulesDryRunParams{WorkspaceId: fixtures.AcmeID, ID: fixtures.RuleVipOnlyID}
 
 	out, err := c.SiteRulesDryRun(ctx, &siteapi.DryRunRuleInput{EventId: fixtures.EventRuleVipLiamID}, params)
 
@@ -73,7 +73,7 @@ func TestSiteRulesDryRunSaysWhyItWouldNotFire(t *testing.T) {
 func TestSiteRulesDryRunRefusesAnotherWorkspacesEvent(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteRulesDryRunParams{WorkspaceId: siteapi.WorkspaceId(fixtures.AcmePublicID), ID: fixtures.RuleTagClickedID}
+	params := siteapi.SiteRulesDryRunParams{WorkspaceId: fixtures.AcmeID, ID: fixtures.RuleTagClickedID}
 
 	_, err := c.SiteRulesDryRun(t.Context(), &siteapi.DryRunRuleInput{EventId: fixtures.EventGlobexID}, params)
 

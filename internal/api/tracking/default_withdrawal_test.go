@@ -32,7 +32,7 @@ func globexOpensOf(t *testing.T, env *testhelper.TestEnv, address string) []site
 	t.Helper()
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	res, err := jane.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceId: fixtures.GlobexPublicID,
+		WorkspaceId: fixtures.GlobexID,
 		Action:      siteapi.NewOptString(string(systemevent.EmailOpened)),
 		Email:       siteapi.NewOptString(address),
 	})

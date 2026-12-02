@@ -64,7 +64,7 @@ func apiCodebasicsRates(t *testing.T, env *testhelper.TestEnv) externalapi.Sendi
 func siteCodebasicsRates(t *testing.T, env *testhelper.TestEnv) siteapi.SiteSendingDomainRates {
 	t.Helper()
 	ov, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAnalyticsOverview(t.Context(),
-		siteapi.SiteAnalyticsOverviewParams{WorkspaceId: fixtures.AcmePublicID})
+		siteapi.SiteAnalyticsOverviewParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	for _, d := range ov.Deliverability.Domains {
 		if d.Domain == fixtures.SendingDomainCodebasicsDomain {

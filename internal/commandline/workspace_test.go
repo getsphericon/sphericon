@@ -11,7 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/commandline"
 )
 
-const workspaceID = "ws_acme"
+const workspaceID = 42
 
 func TestSuspensionReportSaysSendingIsFrozenAndTheOwnerTold(t *testing.T) {
 	var out bytes.Buffer

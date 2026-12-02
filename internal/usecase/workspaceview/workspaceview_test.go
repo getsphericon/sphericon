@@ -91,7 +91,7 @@ func TestOfMembersGivesAStrongSessionNoGrace(t *testing.T) {
 func TestSwitchingTheRequirementOnStartsTheCallersGrace(t *testing.T) {
 	at := time.Now().UTC().Truncate(time.Second)
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return at }))
-	member, err := testhelper.Module[*memberships.Module](env).Scope(t.Context(), fixtures.UmbrellaOwnerRitaID, fixtures.InitechPublicID)
+	member, err := testhelper.Module[*memberships.Module](env).Scope(t.Context(), fixtures.UmbrellaOwnerRitaID, fixtures.InitechID)
 	require.NoError(t, err)
 	s, m := member.Scope, member.Membership
 

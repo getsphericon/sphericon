@@ -19,7 +19,7 @@ import (
 func listSegments(t *testing.T, c *siteapi.Client, archived bool) []int64 {
 	t.Helper()
 	list, err := c.SiteSegmentsList(t.Context(), siteapi.SiteSegmentsListParams{
-		WorkspaceId: fixtures.AcmePublicID,
+		WorkspaceId: fixtures.AcmeID,
 		PageSize:    siteapi.NewOptInt32(100),
 		Archived:    siteapi.NewOptBool(archived),
 	})
@@ -28,11 +28,11 @@ func listSegments(t *testing.T, c *siteapi.Client, archived bool) []int64 {
 }
 
 func archiveSegment(c *siteapi.Client, id int64) (*siteapi.SiteSegmentResource, error) {
-	return c.SiteSegmentsArchive(context.Background(), siteapi.SiteSegmentsArchiveParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(id)})
+	return c.SiteSegmentsArchive(context.Background(), siteapi.SiteSegmentsArchiveParams{WorkspaceId: fixtures.AcmeID, ID: idStr(id)})
 }
 
 func unarchiveSegment(c *siteapi.Client, id int64) (*siteapi.SiteSegmentResource, error) {
-	return c.SiteSegmentsUnarchive(context.Background(), siteapi.SiteSegmentsUnarchiveParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(id)})
+	return c.SiteSegmentsUnarchive(context.Background(), siteapi.SiteSegmentsUnarchiveParams{WorkspaceId: fixtures.AcmeID, ID: idStr(id)})
 }
 
 // A draft is not Live use (ADR 0099, ADR 0100): a Segment only a draft Broadcast names is
@@ -47,11 +47,11 @@ func TestSiteSegmentOnlyADraftNamesIsArchivedAndTheDraftIsNotScheduled(t *testin
 	assert.False(t, archived.ArchivedAt.IsNull())
 
 	_, err = c.SiteBroadcastsSchedule(t.Context(), &siteapi.ScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(idStr(fixtures.BroadcastProSegmentID)))), ScheduledAt: siteapi.Timestamp(time.Now().Add(time.Hour))},
-		siteapi.SiteBroadcastsScheduleParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(fixtures.BroadcastProSegmentID)})
+		siteapi.SiteBroadcastsScheduleParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastProSegmentID)})
 	refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Contains(t, refused.Detail.Value, fixtures.SegmentProPlanName)
 
-	draft, err := c.SiteBroadcastsGet(t.Context(), siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(fixtures.BroadcastProSegmentID)})
+	draft, err := c.SiteBroadcastsGet(t.Context(), siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastProSegmentID)})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.BroadcastStatusDraft, draft.Status)
 }
@@ -63,11 +63,11 @@ func TestSiteArchivedSegmentIsReadOnlyUntilUnarchived(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	rename := func() (*siteapi.SiteSegmentResource, error) {
 		return c.SiteSegmentsUpdate(t.Context(), &siteapi.UpdateSegmentInput{Revision: siteapi.Revision(env.SegmentRevision(t.Context(), t, fixtures.SegmentArchivedID)), Name: siteapi.NewOptName("Renamed")},
-			siteapi.SiteSegmentsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(fixtures.SegmentArchivedID)})
+			siteapi.SiteSegmentsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.SegmentArchivedID)})
 	}
 
 	_, refused := rename()
-	kept, err := c.SiteSegmentsGet(t.Context(), siteapi.SiteSegmentsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(fixtures.SegmentArchivedID)})
+	kept, err := c.SiteSegmentsGet(t.Context(), siteapi.SiteSegmentsGetParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.SegmentArchivedID)})
 	require.NoError(t, err)
 	_, err = unarchiveSegment(c, fixtures.SegmentArchivedID)
 	require.NoError(t, err)
@@ -90,7 +90,7 @@ func TestSiteSegmentOfAScheduledBroadcastIsArchived(t *testing.T) {
 	require.NoError(t, err)
 	assert.False(t, archived.ArchivedAt.IsNull())
 
-	b, err := c.SiteBroadcastsGet(t.Context(), siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(fixtures.BroadcastScheduledRenewalID)})
+	b, err := c.SiteBroadcastsGet(t.Context(), siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastScheduledRenewalID)})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.BroadcastStatusScheduled, b.Status)
 	assert.Equal(t, idStr(fixtures.SegmentRenewalAudienceID), b.SegmentId.Value)
@@ -116,7 +116,7 @@ func TestSiteSegmentArchiveAndRestore(t *testing.T) {
 	assert.Contains(t, shown, int64(fixtures.SegmentArchivedID))
 	assert.NotContains(t, shown, int64(fixtures.SegmentActiveID))
 
-	_, err = c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(id)})
+	_, err = c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: fixtures.AcmeID, ID: idStr(id)})
 	require.NoError(t, err, "an archived segment can still be opened")
 
 	failed, err := env.DB.Scoped(fixtures.AcmeID).Broadcast().Get(ctx, fixtures.BroadcastFailedID)
@@ -136,13 +136,13 @@ func TestSiteSentBroadcastStillNamesItsArchivedSegment(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 
-	broadcast, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(fixtures.BroadcastArchivedID)})
+	broadcast, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastArchivedID)})
 	require.NoError(t, err)
 	segmentID, ok := broadcast.SegmentId.Get()
 	require.True(t, ok)
 	assert.EqualValues(t, fixtures.SegmentArchivedID, segmentID)
 
-	seg, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: segmentID})
+	seg, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: fixtures.AcmeID, ID: segmentID})
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.SegmentArchivedName, seg.Name)
 }
@@ -155,7 +155,7 @@ func TestSiteSegmentNameIsFreeAfterArchive(t *testing.T) {
 	_, err := c.SiteSegmentsCreate(t.Context(), &siteapi.CreateSegmentInput{
 		Name:      fixtures.SegmentArchivedName,
 		Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[]}`),
-	}, siteapi.SiteSegmentsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+	}, siteapi.SiteSegmentsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 }
 

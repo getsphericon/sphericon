@@ -8,7 +8,6 @@ import (
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -64,12 +63,7 @@ func NewWebhookEventWorker(client *ent.Client, dispatcher events.WebhookDispatch
 
 func (w *WebhookEventWorker) Work(ctx context.Context, job *river.Job[WebhookEventArgs]) error {
 	env := job.Args.Envelope
-	// A receiver knows the Workspace by the public id the APIs show it by (ADR 0043), read only
-	// when an endpoint receives the event.
-	publicID := func(ctx context.Context) (string, error) {
-		return w.ent.Workspace.Query().Where(workspace.ID(env.WorkspaceID)).Select(workspace.FieldPublicID).String(ctx)
-	}
-	d, err := events.WebhookDeliveryOf(env, publicID)
+	d, err := events.WebhookDeliveryOf(env)
 	if err != nil {
 		return err
 	}

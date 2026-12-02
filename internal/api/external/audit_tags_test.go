@@ -36,7 +36,7 @@ func TestExternalTagCreateIsAuditedUnderTheToken(t *testing.T) {
 
 	// The owner reads it on /site, attributed to the token.
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
-	list, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceId: fixtures.AcmePublicID})
+	list, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	page := list
 	require.NotEmpty(t, page.Items)

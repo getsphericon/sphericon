@@ -191,7 +191,7 @@ func TestAMembersTemplateEditReadsBackAsWrittenOutsideMCP(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	site := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	workspaceID := siteapi.WorkspaceId(fixtures.AcmePublicID)
+	workspaceID := siteapi.EntityId(fixtures.AcmeID)
 	id := siteapi.EntityId(fixtures.TemplateWelcomeID)
 	const subject = "Spring is here, {{ first_name }}"
 	const body = "<p>Our <b>spring</b> courses are open.</p>"

@@ -5,6 +5,7 @@ import (
 	"io"
 	"net/http"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -26,7 +27,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -275,7 +275,7 @@ func TestExternalContactsExportIsAudited(t *testing.T) {
 	})
 
 	targets := lo.Map(entries, func(e *events.AuditEntry, _ int) string { return e.TargetID })
-	require.Equal(t, []string{publicid.Encode(fixtures.ContactExportSubjectID)}, targets)
+	require.Equal(t, []string{strconv.FormatInt(fixtures.ContactExportSubjectID, 10)}, targets)
 	assert.Equal(t, contact.Label, entries[0].TargetType)
 	assert.Equal(t, events.ActorAPIToken, entries[0].Actor.Kind)
 }

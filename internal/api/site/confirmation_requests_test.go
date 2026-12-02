@@ -39,7 +39,7 @@ func TestAMemberSendsAConfirmationRequestFromTheConsole(t *testing.T) {
 	env.SetUpAcmeConfirmationEmail(t)
 
 	res, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteConfirmationRequestsCreate(t.Context(),
-		siteapi.SiteConfirmationRequestsCreateParams{WorkspaceId: fixtures.AcmePublicID, ContactId: siteapi.EntityId(fixtures.ContactAliceID)})
+		siteapi.SiteConfirmationRequestsCreateParams{WorkspaceId: fixtures.AcmeID, ContactId: siteapi.EntityId(fixtures.ContactAliceID)})
 	require.NoError(t, err)
 	assert.Equal(t, &siteapi.SiteConfirmationRequestsCreateAccepted{Status: siteapi.ConfirmationRequestStatusAccepted}, res)
 	env.PerformEnqueuedJobs(t, confirmationrequests.SendArgs{})
@@ -110,7 +110,7 @@ func TestTheRenewalSaysNothingAboutTheAddress(t *testing.T) {
 			t.Helper()
 			for range 3 {
 				_, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteConfirmationRequestsCreate(t.Context(),
-					siteapi.SiteConfirmationRequestsCreateParams{WorkspaceId: fixtures.AcmePublicID, ContactId: siteapi.EntityId(fixtures.ContactAliceID)})
+					siteapi.SiteConfirmationRequestsCreateParams{WorkspaceId: fixtures.AcmeID, ContactId: siteapi.EntityId(fixtures.ContactAliceID)})
 				require.NoError(t, err)
 			}
 		}, linktarget.Confirmation{Destination: fixtures.ContactAliceEmail, WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID}},

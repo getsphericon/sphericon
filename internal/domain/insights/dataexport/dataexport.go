@@ -34,7 +34,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/destkey"
 	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -89,7 +88,7 @@ func (e *Exporter) Open(ctx context.Context, s *ent.Scoped, in OpenInput) (Downl
 			Actor:       ts.Actor(),
 			Action:      events.ActionContactExport,
 			TargetType:  contact.Label,
-			TargetID:    publicid.Encode(c.ID),
+			TargetID:    strconv.FormatInt(c.ID, 10),
 		})
 	})
 	if err != nil {

@@ -47,7 +47,7 @@ func initech(t *testing.T, env *testhelper.TestEnv) *ent.Workspace {
 func restore(t *testing.T, env *testhelper.TestEnv) (workspaceview.View, error) {
 	t.Helper()
 	return testhelper.Module[*workspaceview.UseCase](env).Restore(t.Context(), workspaceview.RestoreInput{
-		UserID: fixtures.InitechOwnerOlgaID, PublicID: fixtures.InitechPublicID, Actor: events.Actor{Kind: events.ActorUser},
+		UserID: fixtures.InitechOwnerOlgaID, WorkspaceID: fixtures.InitechID, Actor: events.Actor{Kind: events.ActorUser},
 	})
 }
 

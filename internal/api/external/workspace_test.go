@@ -33,7 +33,7 @@ func TestExternalWorkspaceCarriesItsSendCapAndTheLast24HourSends(t *testing.T) {
 
 	ws := workspaceOf(t, env)
 
-	assert.Equal(t, externalapi.WorkspaceId(fixtures.AcmePublicID), ws.ID)
+	assert.EqualValues(t, fixtures.AcmeID, ws.ID)
 	assert.Equal(t, fixtures.AcmeName, ws.Name)
 	want := externalapi.NewNilSendCap(externalapi.SendCap{
 		PerDay: 5000,
@@ -69,12 +69,12 @@ func TestExternalWorkspaceCarriesConfirmedOptIn(t *testing.T) {
 	before := workspaceOf(t, env)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	_, err := owner.SiteWorkspacesUpdateConfirmationEmail(t.Context(), &siteapi.SiteUpdateConfirmationEmailInput{
-		Revision: siteapi.Revision(env.WorkspaceRevision(t.Context(), t, string(fixtures.AcmePublicID))), FromEmail: "hello@mail.acme.com",
-	}, siteapi.SiteWorkspacesUpdateConfirmationEmailParams{WorkspaceId: fixtures.AcmePublicID})
+		Revision: siteapi.Revision(env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID)), FromEmail: "hello@mail.acme.com",
+	}, siteapi.SiteWorkspacesUpdateConfirmationEmailParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	_, err = owner.SiteWorkspacesSetConfirmedOptIn(t.Context(), &siteapi.SiteSetConfirmedOptInInput{
-		Revision: siteapi.Revision(env.WorkspaceRevision(t.Context(), t, string(fixtures.AcmePublicID))), Enabled: true,
-	}, siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceId: fixtures.AcmePublicID})
+		Revision: siteapi.Revision(env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID)), Enabled: true,
+	}, siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	after := workspaceOf(t, env)
 

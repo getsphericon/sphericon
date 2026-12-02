@@ -12,8 +12,8 @@ import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { TagsListPage } from './list.tsx'
 
-const LIST_ROUTE = routeMount(tagsRoute, { workspaceId: 'TestWs01' })
-const LIST_REQUEST = 'GET /site/workspaces/TestWs01/tags?page=1&pageSize=10'
+const LIST_ROUTE = routeMount(tagsRoute, { workspaceId: '101' })
+const LIST_REQUEST = 'GET /site/workspaces/101/tags?page=1&pageSize=10'
 
 const VIP = { id: testId(1), name: 'vip', createdAt: '2026-01-01T00:00:00Z' }
 const TRIAL = { id: testId(2), name: 'trial', createdAt: '2026-01-02T00:00:00Z' }
@@ -66,6 +66,6 @@ test('a tag opens the contacts that carry it', async () => {
 
   await expect
     .poll(() => router.state.location.pathname)
-    .toBe(routeMount(contactsRoute, { workspaceId: 'TestWs01' }).initialPath)
+    .toBe(routeMount(contactsRoute, { workspaceId: '101' }).initialPath)
   expect(router.state.location.search).toEqual({ tag: 'vip' })
 })

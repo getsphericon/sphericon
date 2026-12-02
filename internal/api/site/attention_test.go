@@ -19,7 +19,7 @@ import (
 // (internal/usecase/needsattentionreport); these tests hold who reads it and how an item reads.
 
 // attentionOf is what needs attention in the Workspace, as the member c reads it.
-func attentionOf(t *testing.T, c *siteapi.Client, workspaceID siteapi.WorkspaceId) []siteapi.SiteAttentionItem {
+func attentionOf(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityId) []siteapi.SiteAttentionItem {
 	t.Helper()
 	res, err := c.SiteAttentionGet(t.Context(), siteapi.SiteAttentionGetParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
@@ -48,7 +48,7 @@ func TestEveryMemberReadsWhatNeedsAttention(t *testing.T) {
 		return siteapi.AttentionKind(i.Kind)
 	})
 
-	items := attentionOf(t, env.SiteActor(t, fixtures.MemberMaryEmail), fixtures.AcmePublicID)
+	items := attentionOf(t, env.SiteActor(t, fixtures.MemberMaryEmail), fixtures.AcmeID)
 
 	assert.Equal(t, report, kinds(items))
 	lost, ok := testhelper.AttentionItemAbout(items, siteapi.AttentionKindSendingDomainVerificationLost, fixtures.SendingDomainLostID)
@@ -66,7 +66,7 @@ func TestAnOutsiderReadsNoReport(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	_, err := env.SiteActor(t, fixtures.OutsiderOscarEmail).SiteAttentionGet(t.Context(),
-		siteapi.SiteAttentionGetParams{WorkspaceId: fixtures.AcmePublicID})
+		siteapi.SiteAttentionGetParams{WorkspaceId: fixtures.AcmeID})
 
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
@@ -76,7 +76,7 @@ func TestAnItemOfTheWorkspaceItselfReadsWithoutASubjectOrAStart(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetSendCap(1).ExecX(t.Context())
 
-	items := attentionOf(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmePublicID)
+	items := attentionOf(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmeID)
 
 	capped, ok := lo.Find(items, func(i siteapi.SiteAttentionItem) bool { return i.Kind == siteapi.AttentionKindSendCapSpent })
 	require.True(t, ok)
@@ -89,7 +89,7 @@ func TestAnItemOfTheWorkspaceItselfReadsWithoutASubjectOrAStart(t *testing.T) {
 func TestAHeldBroadcastReadsWithItsHoldReason(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	items := attentionOf(t, env.SiteActor(t, fixtures.MeridianOwnerMonaEmail), fixtures.MeridianPublicID)
+	items := attentionOf(t, env.SiteActor(t, fixtures.MeridianOwnerMonaEmail), fixtures.MeridianID)
 
 	held, ok := testhelper.AttentionItemAbout(items, siteapi.AttentionKindBroadcastHeld, fixtures.BroadcastMeridianFromNewsID)
 	require.True(t, ok)
@@ -110,7 +110,7 @@ func TestABroadcastOverTheSendCapReadsWithItsAudienceAndItsFinish(t *testing.T) 
 	})
 	require.True(t, ok)
 
-	items := attentionOf(t, env.SiteActor(t, fixtures.CaptonOwnerCleoEmail), fixtures.CaptonPublicID)
+	items := attentionOf(t, env.SiteActor(t, fixtures.CaptonOwnerCleoEmail), fixtures.CaptonID)
 
 	item, ok := testhelper.AttentionItemAbout(items, siteapi.AttentionKindScheduledBroadcastOverSendCap, fixtures.BroadcastCaptonSoonerID)
 	require.True(t, ok)

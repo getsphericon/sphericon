@@ -45,5 +45,5 @@ namespace SiteSetupChecklist {
   /** The Workspace's Setup checklist */
   @get
   @requiresPermissions(#[])
-  op get(@path workspaceId: WorkspaceId): SiteSetupProgress | Problem;
+  op get(@path workspaceId: EntityId): SiteSetupProgress | Problem;
 }

@@ -31,8 +31,6 @@ func TestGenerateEmitsConstantsForAnnotatedRowsOnly(t *testing.T) {
 	out := string(src)
 	require.Contains(t, out, "Code generated")
 	require.Contains(t, out, "AcmeID")
-	require.Contains(t, out, "AcmePublicID")
-	require.Contains(t, out, `"acme"`)
 	require.Contains(t, out, "AcmeCollectKey")
 	require.Contains(t, out, "ContactAliceID")
 	require.Contains(t, out, "ContactAliceEmail")

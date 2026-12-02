@@ -114,7 +114,7 @@ func saveTwilioKey(t *testing.T, env *testhelper.TestEnv, account testhelper.Twi
 	t.Helper()
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteIntegrationsUpdate(t.Context(), &siteapi.UpdateIntegrationInput{Revision: siteapi.Revision(env.IntegrationRevision(t.Context(), t, int64(account.Integration.ID))),
 		Config: siteapi.NewOptIntegrationConfigInput(testhelper.SiteTwilio(account.Account.SID, key.SID, key.Secret, testhelper.TwilioNumber)),
-	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: account.Integration.ID})
+	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: account.Integration.ID})
 	require.NoError(t, err)
 }
 
@@ -131,7 +131,7 @@ func textBodies(inbox []twiliotest.Message) []string {
 // attentionOf is what needs attention in Acme, as its Owner reads it.
 func attentionOf(t *testing.T, env *testhelper.TestEnv) []siteapi.SiteAttentionItem {
 	t.Helper()
-	res, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAttentionGet(t.Context(), siteapi.SiteAttentionGetParams{WorkspaceId: fixtures.AcmePublicID})
+	res, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAttentionGet(t.Context(), siteapi.SiteAttentionGetParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	list := res
 	return list.Items
@@ -224,7 +224,7 @@ func TestATwilioRefusalOfAnAlphanumericSenderFailsThatMessageOnly(t *testing.T) 
 	account := env.AcmeTwilio(t)
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteIntegrationsUpdate(ctx, &siteapi.UpdateIntegrationInput{Revision: siteapi.Revision(env.IntegrationRevision(ctx, t, int64(account.Integration.ID))),
 		Config: siteapi.NewOptIntegrationConfigInput(testhelper.SiteTwilio(account.Account.SID, account.Key.SID, account.Key.Secret, "Acme Shop")),
-	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: account.Integration.ID})
+	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: account.Integration.ID})
 	require.NoError(t, err)
 
 	runID := int64(fixtures.AutomationRunJobsSMSHelloConfirmedID)

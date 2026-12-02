@@ -4323,11 +4323,12 @@ export const EnrollmentStatus = {
 export type EnrollmentStatus = typeof EnrollmentStatus[keyof typeof EnrollmentStatus];
 
 /**
- * A primary key as a client sees it (ADR 0142): the key sealed under the Instance's id key and
- * written as 22 base62 characters, which say nothing about how many rows a table holds or when
- * one was made. The servers open it back into the key: a malformed id is refused as a 400 before
- * a handler runs. The pattern says the same in the contract, so a client (or a fuzzer) can tell a
- * malformed id from a valid one without trying it.
+ * A primary key, written as a decimal string so JavaScript never rounds it. The format
+ * makes the Go servers parse it into an int64: a malformed id is refused as a 400 before
+ * a handler runs. The pattern says the same in the contract, so a client (or a fuzzer) can
+ * tell a malformed id from a valid one without trying it: a key is positive and written
+ * without leading zeros, and eighteen digits is the most it reaches, so every id the schema
+ * admits fits an int64.
  */
 export type EntityId = string;
 
@@ -9186,7 +9187,7 @@ export type SiteDeletedWorkspaceResource = {
   /**
    * The Workspace id
    */
-  id: WorkspaceId;
+  id: EntityId;
   /**
    * Display name
    */
@@ -9887,7 +9888,7 @@ export type SiteOAuthDecisionInput = {
   /**
    * Id of the Workspace the Connection will belong to (the signed-in User must be a member)
    */
-  workspaceId: WorkspaceId;
+  workspaceId: EntityId;
   /**
    * true to approve, false to deny
    */
@@ -11575,7 +11576,7 @@ export type SiteVerifyEmailResult = {
    * The Workspace to open: the one the User joined by its Join domain (ADR 0051), else
    * the first Workspace made for them
    */
-  landingWorkspaceId: WorkspaceId;
+  landingWorkspaceId: EntityId;
 };
 
 /**
@@ -11681,7 +11682,7 @@ export type SiteWorkspaceResource = {
    * The Workspace id: its short opaque public address and the route key for nested
    * workspace resources (ADR 0043)
    */
-  id: WorkspaceId;
+  id: EntityId;
   /**
    * Display name
    */
@@ -12181,7 +12182,7 @@ export type SoleOwnedWorkspace = {
   /**
    * The Workspace id
    */
-  id: WorkspaceId;
+  id: EntityId;
   /**
    * Display name
    */
@@ -13857,12 +13858,6 @@ export type WithinLastTestInput = {
 };
 
 /**
- * A Workspace id (ADR 0043): 8 random base62 characters, assigned once at creation and the
- * Workspace's one public address.
- */
-export type WorkspaceId = string;
-
-/**
  * The occurrence of a yearly date Trigger an Enrollment was made for: its anniversary year
  */
 export type YearlyEnrollmentOccurrence = {
@@ -13942,13 +13937,13 @@ export type SendingDomainResourceKeyId = EntityId;
  * The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export type SendingDomainResourceKeyWorkspaceId = WorkspaceId;
+export type SendingDomainResourceKeyWorkspaceId = EntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export type SendingDomainResourceParentKey = WorkspaceId;
+export type SendingDomainResourceParentKey = EntityId;
 
 /**
  * Unique identifier
@@ -13959,13 +13954,13 @@ export type SiteApiTokenResourceKeyId = EntityId;
  * The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export type SiteApiTokenResourceKeyWorkspaceId = WorkspaceId;
+export type SiteApiTokenResourceKeyWorkspaceId = EntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export type SiteApiTokenResourceParentKey = WorkspaceId;
+export type SiteApiTokenResourceParentKey = EntityId;
 
 /**
  * Unique identifier
@@ -13976,13 +13971,13 @@ export type SiteAutomationResourceKeyId = EntityId;
  * The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export type SiteAutomationResourceKeyWorkspaceId = WorkspaceId;
+export type SiteAutomationResourceKeyWorkspaceId = EntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export type SiteAutomationResourceParentKey = WorkspaceId;
+export type SiteAutomationResourceParentKey = EntityId;
 
 /**
  * true lists the archived automations instead of the kept ones; the default hides them
@@ -14018,13 +14013,13 @@ export type SiteBroadcastResourceKeyId = EntityId;
  * The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export type SiteBroadcastResourceKeyWorkspaceId = WorkspaceId;
+export type SiteBroadcastResourceKeyWorkspaceId = EntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export type SiteBroadcastResourceParentKey = WorkspaceId;
+export type SiteBroadcastResourceParentKey = EntityId;
 
 /**
  * true lists the archived broadcasts instead of the kept ones; the default hides them
@@ -14060,13 +14055,13 @@ export type SiteCapturedMessageResourceKeyId = EntityId;
  * The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export type SiteCapturedMessageResourceKeyWorkspaceId = WorkspaceId;
+export type SiteCapturedMessageResourceKeyWorkspaceId = EntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export type SiteCapturedMessageResourceParentKey = WorkspaceId;
+export type SiteCapturedMessageResourceParentKey = EntityId;
 
 /**
  * Unique identifier
@@ -14077,13 +14072,13 @@ export type SiteConnectionResourceKeyId = EntityId;
  * The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export type SiteConnectionResourceKeyWorkspaceId = WorkspaceId;
+export type SiteConnectionResourceKeyWorkspaceId = EntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export type SiteConnectionResourceParentKey = WorkspaceId;
+export type SiteConnectionResourceParentKey = EntityId;
 
 /**
  * Unique identifier
@@ -14094,13 +14089,13 @@ export type SiteContactResourceKeyId = EntityId;
  * The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export type SiteContactResourceKeyWorkspaceId = WorkspaceId;
+export type SiteContactResourceKeyWorkspaceId = EntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export type SiteContactResourceParentKey = WorkspaceId;
+export type SiteContactResourceParentKey = EntityId;
 
 /**
  * Keeps the contacts in this country
@@ -14126,13 +14121,13 @@ export type SiteCustomFieldResourceKeyId = EntityId;
  * The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export type SiteCustomFieldResourceKeyWorkspaceId = WorkspaceId;
+export type SiteCustomFieldResourceKeyWorkspaceId = EntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export type SiteCustomFieldResourceParentKey = WorkspaceId;
+export type SiteCustomFieldResourceParentKey = EntityId;
 
 /**
  * Unique identifier
@@ -14143,19 +14138,19 @@ export type SiteEmailTemplateResourceKeyId = EntityId;
  * The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export type SiteEmailTemplateResourceKeyWorkspaceId = WorkspaceId;
+export type SiteEmailTemplateResourceKeyWorkspaceId = EntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export type SiteEmailTemplateResourceParentKey = WorkspaceId;
+export type SiteEmailTemplateResourceParentKey = EntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export type SiteEventResourceParentKey = WorkspaceId;
+export type SiteEventResourceParentKey = EntityId;
 
 /**
  * Unique identifier
@@ -14166,13 +14161,13 @@ export type SiteIntegrationResourceKeyId = EntityId;
  * The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export type SiteIntegrationResourceKeyWorkspaceId = WorkspaceId;
+export type SiteIntegrationResourceKeyWorkspaceId = EntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export type SiteIntegrationResourceParentKey = WorkspaceId;
+export type SiteIntegrationResourceParentKey = EntityId;
 
 /**
  * Unique identifier
@@ -14183,13 +14178,13 @@ export type SiteInvitationResourceKeyId = EntityId;
  * The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export type SiteInvitationResourceKeyWorkspaceId = WorkspaceId;
+export type SiteInvitationResourceKeyWorkspaceId = EntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export type SiteInvitationResourceParentKey = WorkspaceId;
+export type SiteInvitationResourceParentKey = EntityId;
 
 /**
  * Text contained in the name or identifying text of a record
@@ -14205,13 +14200,13 @@ export type SiteMembershipResourceKeyId = EntityId;
  * The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export type SiteMembershipResourceKeyWorkspaceId = WorkspaceId;
+export type SiteMembershipResourceKeyWorkspaceId = EntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export type SiteMembershipResourceParentKey = WorkspaceId;
+export type SiteMembershipResourceParentKey = EntityId;
 
 /**
  * Unique identifier
@@ -14222,13 +14217,13 @@ export type SitePersonalTokenResourceKeyId = EntityId;
  * The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export type SitePersonalTokenResourceKeyWorkspaceId = WorkspaceId;
+export type SitePersonalTokenResourceKeyWorkspaceId = EntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export type SitePersonalTokenResourceParentKey = WorkspaceId;
+export type SitePersonalTokenResourceParentKey = EntityId;
 
 /**
  * Unique identifier
@@ -14239,13 +14234,13 @@ export type SiteRuleResourceKeyId = EntityId;
  * The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export type SiteRuleResourceKeyWorkspaceId = WorkspaceId;
+export type SiteRuleResourceKeyWorkspaceId = EntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export type SiteRuleResourceParentKey = WorkspaceId;
+export type SiteRuleResourceParentKey = EntityId;
 
 /**
  * Unique identifier
@@ -14256,13 +14251,13 @@ export type SiteSegmentResourceKeyId = EntityId;
  * The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export type SiteSegmentResourceKeyWorkspaceId = WorkspaceId;
+export type SiteSegmentResourceKeyWorkspaceId = EntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export type SiteSegmentResourceParentKey = WorkspaceId;
+export type SiteSegmentResourceParentKey = EntityId;
 
 /**
  * true lists the lifted suppressions instead of the active ones; the default hides them
@@ -14278,19 +14273,19 @@ export type SiteSuppressionResourceKeyId = EntityId;
  * The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export type SiteSuppressionResourceKeyWorkspaceId = WorkspaceId;
+export type SiteSuppressionResourceKeyWorkspaceId = EntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export type SiteSuppressionResourceParentKey = WorkspaceId;
+export type SiteSuppressionResourceParentKey = EntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export type SiteTransactionalEmailResourceParentKey = WorkspaceId;
+export type SiteTransactionalEmailResourceParentKey = EntityId;
 
 /**
  * Unique identifier
@@ -14301,13 +14296,13 @@ export type SiteWebhookEndpointResourceKeyId = EntityId;
  * The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export type SiteWebhookEndpointResourceKeyWorkspaceId = WorkspaceId;
+export type SiteWebhookEndpointResourceKeyWorkspaceId = EntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export type SiteWebhookEndpointResourceParentKey = WorkspaceId;
+export type SiteWebhookEndpointResourceParentKey = EntityId;
 
 export type SiteAuthConfirmEmailChangeData = {
   body: SiteConfirmEmailChangeInput;
@@ -16220,7 +16215,7 @@ export type SiteWorkspacesListDeletedResponse = SiteWorkspacesListDeletedRespons
 export type SiteWorkspacesRestoreData = {
   body?: never;
   path: {
-    id: WorkspaceId;
+    id: EntityId;
   };
   query?: never;
   url: '/workspaces/deleted/{id}/restore';
@@ -16252,7 +16247,7 @@ export type SiteWorkspacesRestoreResponse = SiteWorkspacesRestoreResponses[keyof
 export type SiteWorkspacesGetData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}';
@@ -16284,7 +16279,7 @@ export type SiteWorkspacesGetResponse = SiteWorkspacesGetResponses[keyof SiteWor
 export type SiteWorkspacesUpdateData = {
   body: SiteUpdateWorkspaceInput;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}';
@@ -16316,7 +16311,7 @@ export type SiteWorkspacesUpdateResponse = SiteWorkspacesUpdateResponses[keyof S
 export type SiteWorkspacesAccountLinkData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/account-link';
@@ -16348,7 +16343,7 @@ export type SiteWorkspacesAccountLinkResponse = SiteWorkspacesAccountLinkRespons
 export type SiteAnalyticsClicksByLinkData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: {
     /**
@@ -16385,7 +16380,7 @@ export type SiteAnalyticsClicksByLinkResponse = SiteAnalyticsClicksByLinkRespons
 export type SiteAnalyticsDeliverabilityData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: {
     /**
@@ -16422,7 +16417,7 @@ export type SiteAnalyticsDeliverabilityResponse = SiteAnalyticsDeliverabilityRes
 export type SiteAnalyticsEventsData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: {
     /**
@@ -16459,7 +16454,7 @@ export type SiteAnalyticsEventsResponse = SiteAnalyticsEventsResponses[keyof Sit
 export type SiteAnalyticsNewPeopleData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: {
     /**
@@ -16496,7 +16491,7 @@ export type SiteAnalyticsNewPeopleResponse = SiteAnalyticsNewPeopleResponses[key
 export type SiteAnalyticsOpensByHourData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: {
     /**
@@ -16533,7 +16528,7 @@ export type SiteAnalyticsOpensByHourResponse = SiteAnalyticsOpensByHourResponses
 export type SiteAnalyticsOverviewData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: {
     /**
@@ -16570,7 +16565,7 @@ export type SiteAnalyticsOverviewResponse = SiteAnalyticsOverviewResponses[keyof
 export type SiteAnalyticsRecentActivityData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: {
     day?: string;
@@ -16604,7 +16599,7 @@ export type SiteAnalyticsRecentActivityResponse = SiteAnalyticsRecentActivityRes
 export type SiteAnalyticsRevenueData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: {
     /**
@@ -16641,7 +16636,7 @@ export type SiteAnalyticsRevenueResponse = SiteAnalyticsRevenueResponses[keyof S
 export type SiteAnalyticsSubscribedPeopleData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: {
     /**
@@ -16678,7 +16673,7 @@ export type SiteAnalyticsSubscribedPeopleResponse = SiteAnalyticsSubscribedPeopl
 export type SiteAttentionGetData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/attention';
@@ -16710,7 +16705,7 @@ export type SiteAttentionGetResponse = SiteAttentionGetResponses[keyof SiteAtten
 export type SiteAuditListData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: {
     /**
@@ -16787,7 +16782,7 @@ export type SiteAuditListResponse = SiteAuditListResponses[keyof SiteAuditListRe
 export type SiteAuditExportData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: {
     /**
@@ -16856,7 +16851,7 @@ export type SiteAuditExportResponse = SiteAuditExportResponses[keyof SiteAuditEx
 export type SiteAuditFacetsData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/audit-entries/facets';
@@ -16888,7 +16883,7 @@ export type SiteAuditFacetsResponse = SiteAuditFacetsResponses[keyof SiteAuditFa
 export type SiteAuditGetRetentionData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/audit-entries/retention';
@@ -16920,7 +16915,7 @@ export type SiteAuditGetRetentionResponse = SiteAuditGetRetentionResponses[keyof
 export type SiteAuditSetRetentionData = {
   body: SiteAuditRetentionInput;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/audit-entries/retention';
@@ -16956,7 +16951,7 @@ export type SiteAutomationsListData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: {
     /**
@@ -17042,7 +17037,7 @@ export type SiteAutomationsCreateData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/automations';
@@ -17078,7 +17073,7 @@ export type SiteAutomationsDryRunHttpStepData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/automations/dry-run-http-step';
@@ -17114,7 +17109,7 @@ export type SiteAutomationsUnknownPathData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/automations/unknown-path';
@@ -17146,7 +17141,7 @@ export type SiteAutomationsUnknownPathResponse = SiteAutomationsUnknownPathRespo
 export type SiteEnrollmentsListData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     automationId: EntityId;
   };
   query?: {
@@ -17213,7 +17208,7 @@ export type SiteEnrollmentsListResponse = SiteEnrollmentsListResponses[keyof Sit
 export type SiteEnrollmentsGetData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     automationId: EntityId;
     enrollmentId: EntityId;
   };
@@ -17247,7 +17242,7 @@ export type SiteEnrollmentsGetResponse = SiteEnrollmentsGetResponses[keyof SiteE
 export type SiteAutomationReportsGetData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     automationId: EntityId;
   };
   query?: {
@@ -17285,7 +17280,7 @@ export type SiteAutomationReportsGetResponse = SiteAutomationReportsGetResponses
 export type SiteSkippedEntriesListData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     automationId: EntityId;
   };
   query?: {
@@ -17356,7 +17351,7 @@ export type SiteAutomationsGetData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -17396,7 +17391,7 @@ export type SiteAutomationsUpdateData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -17436,7 +17431,7 @@ export type SiteAutomationsArchiveData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -17476,7 +17471,7 @@ export type SiteAutomationsDeactivateData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -17516,7 +17511,7 @@ export type SiteAutomationsPublishData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -17556,7 +17551,7 @@ export type SiteAutomationsRevertData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -17596,7 +17591,7 @@ export type SiteAutomationsReviewData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -17636,7 +17631,7 @@ export type SiteAutomationsUnarchiveData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -17672,7 +17667,7 @@ export type SiteAutomationsUnarchiveResponse = SiteAutomationsUnarchiveResponses
 export type SiteBrandKitGetData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/brand-kit';
@@ -17704,7 +17699,7 @@ export type SiteBrandKitGetResponse = SiteBrandKitGetResponses[keyof SiteBrandKi
 export type SiteBrandKitSaveData = {
   body: SiteSaveBrandKitInput;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/brand-kit';
@@ -17736,7 +17731,7 @@ export type SiteBrandKitSaveResponse = SiteBrandKitSaveResponses[keyof SiteBrand
 export type SiteBrandKitRecreateStarterTemplatesData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/brand-kit/starter-templates';
@@ -17772,7 +17767,7 @@ export type SiteBroadcastsListData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: {
     /**
@@ -17858,7 +17853,7 @@ export type SiteBroadcastsCreateData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/broadcasts';
@@ -17894,7 +17889,7 @@ export type SiteBroadcastsOutsideWindowData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/broadcasts/outside-window';
@@ -17926,7 +17921,7 @@ export type SiteBroadcastsOutsideWindowResponse = SiteBroadcastsOutsideWindowRes
 export type SiteBroadcastLinksListData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     broadcastId: EntityId;
   };
   query?: never;
@@ -17963,7 +17958,7 @@ export type SiteBroadcastsGetData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -18003,7 +17998,7 @@ export type SiteBroadcastsUpdateData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -18043,7 +18038,7 @@ export type SiteBroadcastsArchiveData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -18083,7 +18078,7 @@ export type SiteBroadcastsCancelData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -18123,7 +18118,7 @@ export type SiteBroadcastsReviewData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -18163,7 +18158,7 @@ export type SiteBroadcastsScheduleData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -18203,7 +18198,7 @@ export type SiteBroadcastsSendData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -18243,7 +18238,7 @@ export type SiteBroadcastsTestSendData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -18283,7 +18278,7 @@ export type SiteBroadcastsUnarchiveData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -18323,7 +18318,7 @@ export type SiteCapturedMessagesListData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: {
     /**
@@ -18393,7 +18388,7 @@ export type SiteCapturedMessagesDeleteAllData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/captured-messages/all';
@@ -18429,7 +18424,7 @@ export type SiteCapturedMessagesDeleteData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -18469,7 +18464,7 @@ export type SiteCapturedMessagesGetData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -18505,7 +18500,7 @@ export type SiteCapturedMessagesGetResponse = SiteCapturedMessagesGetResponses[k
 export type SiteWorkspacesGetConfirmationEmailData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/confirmation-email';
@@ -18537,7 +18532,7 @@ export type SiteWorkspacesGetConfirmationEmailResponse = SiteWorkspacesGetConfir
 export type SiteWorkspacesUpdateConfirmationEmailData = {
   body: SiteUpdateConfirmationEmailInput;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/confirmation-email';
@@ -18569,7 +18564,7 @@ export type SiteWorkspacesUpdateConfirmationEmailResponse = SiteWorkspacesUpdate
 export type SiteWorkspacesSetConfirmedOptInData = {
   body: SiteSetConfirmedOptInInput;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/confirmed-opt-in';
@@ -18605,7 +18600,7 @@ export type SiteConnectionsListData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/connections';
@@ -18641,7 +18636,7 @@ export type SiteConnectionsDeleteData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -18677,7 +18672,7 @@ export type SiteConnectionsDeleteResponse = SiteConnectionsDeleteResponses[keyof
 export type SiteContactCsvExportsCreateData = {
   body: SiteContactCsvExportInput;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/contact-exports';
@@ -18709,7 +18704,7 @@ export type SiteContactCsvExportsCreateResponse = SiteContactCsvExportsCreateRes
 export type SiteContactCsvExportsDownloadData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * The token of the link
      */
@@ -18745,7 +18740,7 @@ export type SiteContactCsvExportsDownloadResponse = SiteContactCsvExportsDownloa
 export type SiteContactImportsUploadData = {
   body: Blob | File;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/contact-imports';
@@ -18777,7 +18772,7 @@ export type SiteContactImportsUploadResponse = SiteContactImportsUploadResponses
 export type SiteContactImportsGetData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     importId: EntityId;
   };
   query?: never;
@@ -18810,7 +18805,7 @@ export type SiteContactImportsGetResponse = SiteContactImportsGetResponses[keyof
 export type SiteContactImportsCancelData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     importId: EntityId;
   };
   query?: never;
@@ -18843,7 +18838,7 @@ export type SiteContactImportsCancelResponse = SiteContactImportsCancelResponses
 export type SiteContactImportsSaveMappingData = {
   body: ContactImportMappingInput;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     importId: EntityId;
   };
   query?: never;
@@ -18876,7 +18871,7 @@ export type SiteContactImportsSaveMappingResponse = SiteContactImportsSaveMappin
 export type SiteContactImportsPreviewData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     importId: EntityId;
   };
   query?: never;
@@ -18909,7 +18904,7 @@ export type SiteContactImportsPreviewResponse = SiteContactImportsPreviewRespons
 export type SiteContactImportsReportLinkData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     importId: EntityId;
   };
   query?: never;
@@ -18942,7 +18937,7 @@ export type SiteContactImportsReportLinkResponse = SiteContactImportsReportLinkR
 export type SiteContactImportsReportData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     importId: EntityId;
     token: string;
   };
@@ -18976,7 +18971,7 @@ export type SiteContactImportsReportResponse = SiteContactImportsReportResponses
 export type SiteContactImportsRunData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     importId: EntityId;
   };
   query?: never;
@@ -19013,7 +19008,7 @@ export type SiteContactsListData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: {
     /**
@@ -19091,7 +19086,7 @@ export type SiteContactsCreateData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/contacts';
@@ -19127,7 +19122,7 @@ export type SiteContactsEraseData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query: {
     /**
@@ -19169,7 +19164,7 @@ export type SiteContactsExportData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: {
     /**
@@ -19214,7 +19209,7 @@ export type SiteContactsLookupData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query: {
     /**
@@ -19252,7 +19247,7 @@ export type SiteContactsLookupResponse = SiteContactsLookupResponses[keyof SiteC
 export type SiteTelegramListBindingsData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     contactId: EntityId;
   };
   query?: never;
@@ -19285,7 +19280,7 @@ export type SiteTelegramListBindingsResponse = SiteTelegramListBindingsResponses
 export type SiteConfirmationRequestsCreateData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     contactId: EntityId;
   };
   query?: never;
@@ -19322,7 +19317,7 @@ export type SiteConfirmationRequestsCreateResponse = SiteConfirmationRequestsCre
 export type SiteEngagementTrackingGetData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     contactId: EntityId;
   };
   query?: never;
@@ -19355,7 +19350,7 @@ export type SiteEngagementTrackingGetResponse = SiteEngagementTrackingGetRespons
 export type SiteEngagementTrackingCreateData = {
   body: SiteRecordEngagementTrackingInput;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     contactId: EntityId;
   };
   query?: never;
@@ -19388,7 +19383,7 @@ export type SiteEngagementTrackingCreateResponse = SiteEngagementTrackingCreateR
 export type SiteSmsConsentsConfirmData = {
   body: ConsentEvidence;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     contactId: EntityId;
   };
   query?: never;
@@ -19421,7 +19416,7 @@ export type SiteSmsConsentsConfirmResponse = SiteSmsConsentsConfirmResponses[key
 export type SiteSmsConsentsGetData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     contactId: EntityId;
   };
   query?: never;
@@ -19454,7 +19449,7 @@ export type SiteSmsConsentsGetResponse = SiteSmsConsentsGetResponses[keyof SiteS
 export type SiteSmsConsentsOptOutData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     contactId: EntityId;
   };
   query?: never;
@@ -19487,7 +19482,7 @@ export type SiteSmsConsentsOptOutResponse = SiteSmsConsentsOptOutResponses[keyof
 export type SiteTagsListForContactData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     contactId: EntityId;
   };
   query?: {
@@ -19550,7 +19545,7 @@ export type SiteTagsListForContactResponse = SiteTagsListForContactResponses[key
 export type SiteTagsApplyData = {
   body: ApplyTagInput;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     contactId: EntityId;
   };
   query?: never;
@@ -19583,7 +19578,7 @@ export type SiteTagsApplyResponse = SiteTagsApplyResponses[keyof SiteTagsApplyRe
 export type SiteTagsRemoveData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     contactId: EntityId;
     name: string;
   };
@@ -19617,7 +19612,7 @@ export type SiteTagsRemoveResponse = SiteTagsRemoveResponses[keyof SiteTagsRemov
 export type SiteTelegramIssueStartLinkData = {
   body: IssueTelegramStartLinkInput;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     contactId: EntityId;
   };
   query?: never;
@@ -19654,7 +19649,7 @@ export type SiteContactsDeleteData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -19694,7 +19689,7 @@ export type SiteContactsGetData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -19734,7 +19729,7 @@ export type SiteContactsUpdateData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -19770,7 +19765,7 @@ export type SiteContactsUpdateResponse = SiteContactsUpdateResponses[keyof SiteC
 export type SiteWorkspacesGetControlGroupData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/control-group';
@@ -19802,7 +19797,7 @@ export type SiteWorkspacesGetControlGroupResponse = SiteWorkspacesGetControlGrou
 export type SiteWorkspacesUpdateControlGroupData = {
   body: SiteUpdateControlGroupInput;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/control-group';
@@ -19834,7 +19829,7 @@ export type SiteWorkspacesUpdateControlGroupResponse = SiteWorkspacesUpdateContr
 export type SiteWorkspacesGetControlGroupReportData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/control-group/report';
@@ -19870,7 +19865,7 @@ export type SiteCustomFieldsListData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/custom-fields';
@@ -19927,7 +19922,7 @@ export type SiteCustomFieldsGetData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -19967,7 +19962,7 @@ export type SiteCustomFieldsUpdateData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -20003,7 +19998,7 @@ export type SiteCustomFieldsUpdateResponse = SiteCustomFieldsUpdateResponses[key
 export type SiteWorkspacesDeleteData = {
   body: SiteDeleteWorkspaceInput;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/delete';
@@ -20035,7 +20030,7 @@ export type SiteWorkspacesDeleteResponse = SiteWorkspacesDeleteResponses[keyof S
 export type SiteDomainJoinGetData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/domain-join';
@@ -20067,7 +20062,7 @@ export type SiteDomainJoinGetResponse = SiteDomainJoinGetResponses[keyof SiteDom
 export type SiteDomainJoinSetData = {
   body: SiteSetDomainJoinInput;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/domain-join';
@@ -20099,7 +20094,7 @@ export type SiteDomainJoinSetResponse = SiteDomainJoinSetResponses[keyof SiteDom
 export type SiteWorkspacesSetEngagementTrackingDefaultData = {
   body: SiteSetEngagementTrackingDefaultInput;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/engagement-tracking-default';
@@ -20135,7 +20130,7 @@ export type SiteEventsListData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: {
     /**
@@ -20217,7 +20212,7 @@ export type SiteEventsActionsData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/events/actions';
@@ -20253,7 +20248,7 @@ export type SiteEventsContactTimelineData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query: {
     contactId: EntityId;
@@ -20292,7 +20287,7 @@ export type SiteEventsPropertyKeysData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query: {
     /**
@@ -20329,7 +20324,7 @@ export type SiteEventsPropertyKeysResponse = SiteEventsPropertyKeysResponses[key
 export type SiteIdentitySecretGetData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/identity-secret';
@@ -20361,7 +20356,7 @@ export type SiteIdentitySecretGetResponse = SiteIdentitySecretGetResponses[keyof
 export type SiteIdentitySecretRegenerateData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/identity-secret/regenerate';
@@ -20397,7 +20392,7 @@ export type SiteIntegrationsListData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/integrations';
@@ -20433,7 +20428,7 @@ export type SiteIntegrationsCreateData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/integrations';
@@ -20469,7 +20464,7 @@ export type SiteIntegrationsDeleteData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -20509,7 +20504,7 @@ export type SiteIntegrationsGetData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -20549,7 +20544,7 @@ export type SiteIntegrationsUpdateData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -20589,7 +20584,7 @@ export type SiteIntegrationsRegenerateKeyData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -20629,7 +20624,7 @@ export type SiteInvitationsListData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/invitations';
@@ -20665,7 +20660,7 @@ export type SiteInvitationsCreateData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/invitations';
@@ -20701,7 +20696,7 @@ export type SiteInvitationsDeleteData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -20737,7 +20732,7 @@ export type SiteInvitationsDeleteResponse = SiteInvitationsDeleteResponses[keyof
 export type SiteJoinDomainsListData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/join-domains';
@@ -20769,7 +20764,7 @@ export type SiteJoinDomainsListResponse = SiteJoinDomainsListResponses[keyof Sit
 export type SiteJoinDomainsAddData = {
   body: SiteAddJoinDomainInput;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/join-domains';
@@ -20801,7 +20796,7 @@ export type SiteJoinDomainsAddResponse = SiteJoinDomainsAddResponses[keyof SiteJ
 export type SiteJoinDomainsRemoveData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     id: EntityId;
   };
   query?: never;
@@ -20834,7 +20829,7 @@ export type SiteJoinDomainsRemoveResponse = SiteJoinDomainsRemoveResponses[keyof
 export type SiteJoinDomainsVerifyData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     id: EntityId;
   };
   query?: never;
@@ -20867,7 +20862,7 @@ export type SiteJoinDomainsVerifyResponse = SiteJoinDomainsVerifyResponses[keyof
 export type SiteWorkspacesLeaveData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/leave';
@@ -20899,7 +20894,7 @@ export type SiteWorkspacesLeaveResponse = SiteWorkspacesLeaveResponses[keyof Sit
 export type SiteWorkspacesSetLinkIdentityData = {
   body: SiteSetLinkIdentityInput;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/link-identity';
@@ -20931,7 +20926,7 @@ export type SiteWorkspacesSetLinkIdentityResponse = SiteWorkspacesSetLinkIdentit
 export type SiteLiveEventsListData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: {
     /**
@@ -21001,7 +20996,7 @@ export type SiteMembershipsListData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/memberships';
@@ -21037,7 +21032,7 @@ export type SiteMembershipsDeleteData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -21077,7 +21072,7 @@ export type SiteMembershipsUpdateData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -21117,7 +21112,7 @@ export type SiteMembershipsResetSecondFactorData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -21153,7 +21148,7 @@ export type SiteMembershipsResetSecondFactorResponse = SiteMembershipsResetSecon
 export type SitePersonalTokensGrantableScopesData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/personal-token-scopes';
@@ -21189,7 +21184,7 @@ export type SitePersonalTokensListData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/personal-tokens';
@@ -21225,7 +21220,7 @@ export type SitePersonalTokensCreateData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/personal-tokens';
@@ -21261,7 +21256,7 @@ export type SitePersonalTokensDeleteData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -21297,7 +21292,7 @@ export type SitePersonalTokensDeleteResponse = SitePersonalTokensDeleteResponses
 export type SiteWorkspacesGetRevenueSettingsData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/revenue-settings';
@@ -21329,7 +21324,7 @@ export type SiteWorkspacesGetRevenueSettingsResponse = SiteWorkspacesGetRevenueS
 export type SiteWorkspacesUpdateRevenueSettingsData = {
   body: SiteUpdateRevenueSettingsInput;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/revenue-settings';
@@ -21365,7 +21360,7 @@ export type SiteRulesListData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: {
     /**
@@ -21435,7 +21430,7 @@ export type SiteRulesCreateData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/rules';
@@ -21471,7 +21466,7 @@ export type SiteRulesDeleteData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -21511,7 +21506,7 @@ export type SiteRulesGetData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -21551,7 +21546,7 @@ export type SiteRulesUpdateData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -21591,7 +21586,7 @@ export type SiteRulesDeactivateData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -21631,7 +21626,7 @@ export type SiteRulesDryRunData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -21671,7 +21666,7 @@ export type SiteRulesPublishData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -21711,7 +21706,7 @@ export type SiteRulesRevertData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -21751,7 +21746,7 @@ export type SiteRulesReviewData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -21787,7 +21782,7 @@ export type SiteRulesReviewResponse = SiteRulesReviewResponses[keyof SiteRulesRe
 export type SiteRuleFiringsListData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     ruleId: EntityId;
   };
   query?: {
@@ -21850,7 +21845,7 @@ export type SiteRuleFiringsListResponse = SiteRuleFiringsListResponses[keyof Sit
 export type SiteWorkspacesLiftSecondFactorRequirementData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/second-factor-requirement';
@@ -21882,7 +21877,7 @@ export type SiteWorkspacesLiftSecondFactorRequirementResponse = SiteWorkspacesLi
 export type SiteWorkspacesRequireSecondFactorData = {
   body: RevisionInput;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/second-factor-requirement';
@@ -21918,7 +21913,7 @@ export type SiteSegmentsListData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: {
     /**
@@ -21992,7 +21987,7 @@ export type SiteSegmentsCreateData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/segments';
@@ -22028,7 +22023,7 @@ export type SiteSegmentsPreviewData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/segments/preview';
@@ -22064,7 +22059,7 @@ export type SiteSegmentsGetData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -22104,7 +22099,7 @@ export type SiteSegmentsUpdateData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -22144,7 +22139,7 @@ export type SiteSegmentsArchiveData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -22184,7 +22179,7 @@ export type SiteSegmentsUnarchiveData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -22220,7 +22215,7 @@ export type SiteSegmentsUnarchiveResponse = SiteSegmentsUnarchiveResponses[keyof
 export type SiteSegmentContactsListData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     segmentId: EntityId;
   };
   query?: {
@@ -22266,7 +22261,7 @@ export type SiteSendingDomainsListData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: {
     /**
@@ -22332,7 +22327,7 @@ export type SiteSendingDomainsCreateData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/sending-domains';
@@ -22368,7 +22363,7 @@ export type SiteSendingDomainsDeleteData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -22408,7 +22403,7 @@ export type SiteSendingDomainsGetData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -22448,7 +22443,7 @@ export type SiteSendingDomainsVerifyData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -22484,7 +22479,7 @@ export type SiteSendingDomainsVerifyResponse = SiteSendingDomainsVerifyResponses
 export type SiteWorkspacesGetSendingRulesData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/sending-rules';
@@ -22516,7 +22511,7 @@ export type SiteWorkspacesGetSendingRulesResponse = SiteWorkspacesGetSendingRule
 export type SiteWorkspacesReplaceSendingRulesData = {
   body: SiteReplaceSendingRulesInput;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/sending-rules';
@@ -22548,7 +22543,7 @@ export type SiteWorkspacesReplaceSendingRulesResponse = SiteWorkspacesReplaceSen
 export type SiteSetupChecklistGetData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/setup-checklist';
@@ -22584,7 +22579,7 @@ export type SiteSuppressionsListData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: {
     /**
@@ -22658,7 +22653,7 @@ export type SiteSuppressionsCreateData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/suppressions';
@@ -22694,7 +22689,7 @@ export type SiteSuppressionsDeleteData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -22730,7 +22725,7 @@ export type SiteSuppressionsDeleteResponse = SiteSuppressionsDeleteResponses[key
 export type SiteTagsListData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: {
     /**
@@ -22796,7 +22791,7 @@ export type SiteTagsListResponse = SiteTagsListResponses[keyof SiteTagsListRespo
 export type SiteTagsDeleteData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     id: EntityId;
   };
   query?: never;
@@ -22833,7 +22828,7 @@ export type SiteTemplatesListData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: {
     /**
@@ -22903,7 +22898,7 @@ export type SiteTemplatesCreateData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/templates';
@@ -22939,7 +22934,7 @@ export type SiteTemplatesDeleteData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -22979,7 +22974,7 @@ export type SiteTemplatesGetData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -23019,7 +23014,7 @@ export type SiteTemplatesUpdateData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -23055,7 +23050,7 @@ export type SiteTemplatesUpdateResponse = SiteTemplatesUpdateResponses[keyof Sit
 export type SiteWorkspacesSetTimezoneData = {
   body: SiteWorkspaceTimezoneInput;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/timezone';
@@ -23091,7 +23086,7 @@ export type SiteTokensListData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/tokens';
@@ -23127,7 +23122,7 @@ export type SiteTokensCreateData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/tokens';
@@ -23163,7 +23158,7 @@ export type SiteTokensDeleteData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -23203,7 +23198,7 @@ export type SiteTokensUpdateData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -23239,7 +23234,7 @@ export type SiteTokensUpdateResponse = SiteTokensUpdateResponses[keyof SiteToken
 export type SiteTrackingDomainsListData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/tracking-domains';
@@ -23271,7 +23266,7 @@ export type SiteTrackingDomainsListResponse = SiteTrackingDomainsListResponses[k
 export type SiteTrackingDomainsSetData = {
   body: SetTrackingDomainInput;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/tracking-domains';
@@ -23303,7 +23298,7 @@ export type SiteTrackingDomainsSetResponse = SiteTrackingDomainsSetResponses[key
 export type SiteTrackingDomainsRemoveData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     id: EntityId;
   };
   query?: never;
@@ -23336,7 +23331,7 @@ export type SiteTrackingDomainsRemoveResponse = SiteTrackingDomainsRemoveRespons
 export type SiteTrackingDomainsVerifyData = {
   body?: never;
   path: {
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     id: EntityId;
   };
   query?: never;
@@ -23373,7 +23368,7 @@ export type SiteTransactionalEmailsListData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: {
     /**
@@ -23447,7 +23442,7 @@ export type SiteWebhooksListData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: {
     /**
@@ -23513,7 +23508,7 @@ export type SiteWebhooksCreateData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/webhooks';
@@ -23549,7 +23544,7 @@ export type SiteWebhooksDeleteData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -23589,7 +23584,7 @@ export type SiteWebhooksGetData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -23629,7 +23624,7 @@ export type SiteWebhooksUpdateData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -23669,7 +23664,7 @@ export type SiteWebhooksRegenerateSecretData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */
@@ -23709,7 +23704,7 @@ export type SiteWebhooksTestData = {
      * The Workspace id: its short opaque public address and the route key for nested
      * workspace resources (ADR 0043)
      */
-    workspaceId: WorkspaceId;
+    workspaceId: EntityId;
     /**
      * Unique identifier
      */

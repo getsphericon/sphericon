@@ -51,7 +51,7 @@ test('creates a token and reveals the one-time secret', async () => {
     ),
   )
 
-  const { screen } = await renderWithRouter(<ApiKeysSection workspaceId="TestWs01" canManage />)
+  const { screen } = await renderWithRouter(<ApiKeysSection workspaceId="101" canManage />)
 
   await screen.getByRole('button', { name: 'Add API token' }).click()
   const dialog = screen.getByRole('dialog')
@@ -71,7 +71,7 @@ test('a plain member who is forbidden to create a token sees why', async () => {
     handleSiteTokensList({ body: [] }),
   )
 
-  const { screen } = await renderWithRouter(<ApiKeysSection workspaceId="TestWs01" canManage />)
+  const { screen } = await renderWithRouter(<ApiKeysSection workspaceId="101" canManage />)
 
   await screen.getByRole('button', { name: 'Add API token' }).click()
   const dialog = screen.getByRole('dialog')
@@ -107,7 +107,7 @@ test('revokes a token after confirmation', async () => {
       return new HttpResponse(null, { status: 204 })
     }),
   )
-  const { screen } = await renderWithRouter(<ApiKeysSection workspaceId="TestWs01" canManage />)
+  const { screen } = await renderWithRouter(<ApiKeysSection workspaceId="101" canManage />)
 
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Revoke' }).click()
@@ -123,7 +123,7 @@ test('revokes a token after confirmation', async () => {
 
 test('a revoked token is marked as revoked and offers no revoke button', async () => {
   worker.use(listTokens([{ ...token, revokedAt: '2026-06-02T00:00:00Z' }]))
-  const { screen } = await renderWithRouter(<ApiKeysSection workspaceId="TestWs01" canManage />)
+  const { screen } = await renderWithRouter(<ApiKeysSection workspaceId="101" canManage />)
 
   await expect.element(screen.getByText('Revoked')).toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Revoke' })).not.toBeInTheDocument()
@@ -134,7 +134,7 @@ test('a failed revoke shows the error toast', async () => {
     listTokens([token]),
     handleSiteTokensDelete(() => problem(500, { detail: 'boom' })),
   )
-  const { screen } = await renderWithRouter(<ApiKeysSection workspaceId="TestWs01" canManage />)
+  const { screen } = await renderWithRouter(<ApiKeysSection workspaceId="101" canManage />)
 
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Revoke' }).click()
@@ -153,7 +153,7 @@ test('closing the modal drops the one-time secret', async () => {
       status: 201,
     }),
   )
-  const { screen } = await renderWithRouter(<ApiKeysSection workspaceId="TestWs01" canManage />)
+  const { screen } = await renderWithRouter(<ApiKeysSection workspaceId="101" canManage />)
 
   await screen.getByRole('button', { name: 'Add API token' }).click()
   const dialog = screen.getByRole('dialog')

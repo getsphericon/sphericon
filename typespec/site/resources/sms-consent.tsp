@@ -10,7 +10,7 @@ namespace SiteSmsConsents {
   @route("/sms-consent")
   @get
   @requiresPermissions(#[])
-  op get(@path workspaceId: WorkspaceId, @path contactId: EntityId):
+  op get(@path workspaceId: EntityId, @path contactId: EntityId):
     | SmsConsent
     | Problem;
 
@@ -23,7 +23,7 @@ namespace SiteSmsConsents {
   @post
   @requiresPermissions(#[])
   op confirm(
-    @path workspaceId: WorkspaceId,
+    @path workspaceId: EntityId,
     @path contactId: EntityId,
     @body body: ConsentEvidence,
   ): SmsConsent | Problem;
@@ -35,7 +35,7 @@ namespace SiteSmsConsents {
   @route("/sms-opt-outs")
   @post
   @requiresPermissions(#[])
-  op optOut(@path workspaceId: WorkspaceId, @path contactId: EntityId):
+  op optOut(@path workspaceId: EntityId, @path contactId: EntityId):
     | SmsConsent
     | Problem;
 }
@@ -52,7 +52,7 @@ namespace SiteConfirmationRequests {
    */
   @post
   @requiresPermissions(#[])
-  op create(@path workspaceId: WorkspaceId, @path contactId: EntityId):
+  op create(@path workspaceId: EntityId, @path contactId: EntityId):
     | {
         @statusCode statusCode: 202;
         @body body: ConfirmationRequestResult;
