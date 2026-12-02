@@ -180,15 +180,13 @@ export function defineResource<
 ) {
   const EditForm = defineEditForm({ ...resource, editorId: `${resource.idParam}Editor` })
 
-  // `title` and `initial` let one resource have several create pages, each of its own kind (a
-  // Broadcast's Channel): the title names the kind, and `initial` fixes it in the blank values.
-  function CreatePage({ title, initial }: { title?: string; initial?: Partial<TValues> }) {
+  function CreatePage() {
     const { t } = useTranslation()
     const navigate = useNavigate()
     const { workspaceId } = workspaceRoute.useParams()
     const texts = resource.texts(t)
 
-    const form = useSchemaForm(resource.schema.create, { ...resource.schema.blank, ...initial })
+    const form = useSchemaForm(resource.schema.create, resource.schema.blank)
 
     const mutation = useResourceMutation({
       mutation: resource.createMutation(),
@@ -199,7 +197,7 @@ export function defineResource<
 
     return (
       <Stack>
-        <PageHeader title={title ?? texts.createTitle} />
+        <PageHeader title={texts.createTitle} />
         <resource.Form
           form={form}
           isPending={mutation.isPending}
