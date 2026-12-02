@@ -59,7 +59,7 @@ const BROADCAST = {
   stats: STATS,
 }
 
-test('renders the broadcast header, counters and rates', async () => {
+test('renders the key figures above a table of every figure', async () => {
   worker.use(
     handleSiteBroadcastsGet(() => HttpResponse.json(BROADCAST)),
     handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
@@ -67,27 +67,85 @@ test('renders the broadcast header, counters and rates', async () => {
 
   const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
 
-  await expect.element(screen.getByText('Low confidence', { exact: true }).first()).toBeVisible()
-  await expectAccessible()
-  await expect.element(screen.getByText('Machine opens', { exact: true })).toBeVisible()
-  await expect.element(screen.getByText('17', { exact: true })).toBeVisible()
   await expect.element(screen.getByText('Big news')).toBeInTheDocument()
-  await expect.element(screen.getByText('Read this')).toBeInTheDocument()
-  await expect.element(screen.getByText('Sent', { exact: true }).first()).toBeInTheDocument()
-  await expect.element(screen.getByText('200')).toBeInTheDocument()
-  await expect.element(screen.getByText('Delivered', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('171')).toBeInTheDocument()
-  await expect.element(screen.getByText('Bounced', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('13')).toBeInTheDocument()
-  await expect.element(screen.getByText('Complained', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('6', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('Captured, not delivered')).toBeInTheDocument()
-  await expect.element(screen.getByText('9', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('Untracked', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('12', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('95%')).toBeInTheDocument()
-  await expect.element(screen.getByText('12.5%')).toBeInTheDocument()
+  await expect.element(screen.getByText('Subject: Read this')).toBeInTheDocument()
+  await expect.element(screen.getByText('of 200 recipients')).toBeVisible()
+  await expect.element(screen.getByText('95%').first()).toBeVisible()
+  await expect.element(screen.getByText('of 178 tracked sent').first()).toBeVisible()
+  await expect.element(screen.getByText('of 190 sent')).toBeVisible()
+  await expectAccessible()
+
+  const row = (name: string) => screen.getByRole('row', { name: new RegExp(`^${name}`) })
+  await expect.element(row('Recipients')).toHaveTextContent('Recipients200')
+  await expect.element(row('Sent')).toHaveTextContent('Sent19095%of recipients')
+  await expect.element(row('Delivered')).toHaveTextContent('Delivered17190%of sent')
+  await expect.element(row('Bounced')).toHaveTextContent('Bounced136.84%of sent')
+  await expect
+    .element(row('Spam complaints'))
+    .toHaveTextContent('Spam complaints63.51%of delivered')
+  await expect
+    .element(row('Captured, not delivered'))
+    .toHaveTextContent('Captured, not delivered94.74%of sent')
+  await expect.element(row('Untracked')).toHaveTextContent('Untracked126.32%of sent')
+  await expect.element(row('Clicked')).toHaveTextContent('Clicked2012.5%of tracked sent')
+  // An open figure carries its low confidence in the count and in the share; the machine opens
+  // are a line under the opened count.
+  await expect
+    .element(row('Click-to-open'))
+    .toHaveTextContent('Click-to-open–25% Low confidenceof opened')
+  await expect
+    .element(row('Opened'))
+    .toHaveTextContent(
+      'OpenedMachine opens 17 Low confidence Events retained for 15 days.' +
+        '80 Low confidence50% Low confidenceof tracked sent',
+    )
+  await expect.element(screen.getByText('Machine opens', { exact: true })).toBeVisible()
   await expect.element(screen.getByText('Sending is on hold')).not.toBeInTheDocument()
+})
+
+// The subject is left out where it only repeats the name above it.
+test('leaves out a subject that starts with the name', async () => {
+  worker.use(
+    handleSiteBroadcastsGet(() =>
+      HttpResponse.json({
+        ...BROADCAST,
+        content: { ...BROADCAST.content, subject: 'Big news: read this' },
+      }),
+    ),
+    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
+  )
+
+  const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
+
+  await expect.element(screen.getByText('Big news')).toBeInTheDocument()
+  await expect.element(screen.getByText(/^Subject:/)).not.toBeInTheDocument()
+})
+
+// Why recipients were skipped and what their sends wait for are lines under those figures.
+test('names why recipients were skipped and what the pending wait for', async () => {
+  worker.use(
+    handleSiteBroadcastsGet(() =>
+      HttpResponse.json({
+        ...BROADCAST,
+        stats: {
+          ...STATS,
+          pendingCount: 5,
+          skippedByReason: [{ reason: 'suppressed', count: 4 }],
+          waitingByCause: [{ cause: 'sending_window', count: 5 }],
+        },
+      }),
+    ),
+    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
+  )
+
+  const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
+
+  await expect
+    .element(screen.getByRole('row', { name: /^Skipped/ }))
+    .toHaveTextContent('SkippedSuppressed: 442%of recipients')
+  await expect
+    .element(screen.getByRole('row', { name: /^Pending/ }))
+    .toHaveTextContent('PendingSending window closed: 552.5%of recipients')
 })
 
 test('lists the clicked links with their counts', async () => {
@@ -105,10 +163,23 @@ test('lists the clicked links with their counts', async () => {
 
   const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
 
-  await expect.element(screen.getByText('Clicked links')).toBeInTheDocument()
-  await expect.element(screen.getByText('https://dest.test/a')).toBeInTheDocument()
+  await screen.getByRole('tab', { name: 'Clicked links' }).click()
+  await expect.element(screen.getByText('https://dest.test/a')).toBeVisible()
+  await expectAccessible()
   await expect.element(screen.getByText('7', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('https://dest.test/b')).toBeInTheDocument()
+})
+
+test('says no click is recorded while none is', async () => {
+  worker.use(
+    handleSiteBroadcastsGet(() => HttpResponse.json(BROADCAST)),
+    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
+  )
+
+  const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
+
+  await screen.getByRole('tab', { name: 'Clicked links' }).click()
+  await expect.element(screen.getByText('No click is recorded yet.')).toBeVisible()
 })
 
 test('shows the hold alert when the broadcast is on hold', async () => {
@@ -194,8 +265,9 @@ test('a cancelled broadcast shows its cancelled figure', async () => {
 
   const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
 
-  await expect.element(screen.getByText('Cancelled', { exact: true }).first()).toBeInTheDocument()
-  await expect.element(screen.getByText('37', { exact: true })).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('row', { name: /^Cancelled/ }))
+    .toHaveTextContent('Cancelled3718.5%of recipients')
   await expect
     .element(screen.getByRole('button', { name: 'Cancel sending' }))
     .not.toBeInTheDocument()
@@ -226,10 +298,10 @@ test('shows the orders and the net revenue credited to the broadcast', async () 
 
   const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
 
-  await expect.element(screen.getByText('Orders', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('11', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('Revenue', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('$45.50')).toBeInTheDocument()
+  await expect.element(screen.getByRole('row', { name: /^Orders/ })).toHaveTextContent('Orders11')
+  await expect
+    .element(screen.getByRole('row', { name: /^Revenue\s*\$/ }))
+    .toHaveTextContent('Revenue$45.50')
 })
 
 test('shows no orders or revenue until the first order sets the reporting currency', async () => {
@@ -288,7 +360,8 @@ test('says a broadcast without a segment goes to all contacts', async () => {
   await expect.element(screen.getByText(/editing the segment since/)).not.toBeInTheDocument()
 })
 
-// Telegram reports no opens and no delivery results: those cards are not shown, not shown as zero.
+// Telegram reports no opens and no delivery results: those figures have no row and no block, not a
+// zero.
 test('a Telegram broadcast shows its figures without open or delivery ones', async () => {
   worker.use(
     handleSiteBroadcastsGet(() =>
@@ -318,14 +391,21 @@ test('a Telegram broadcast shows its figures without open or delivery ones', asy
   await expect.element(screen.getByText('Pending', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Clicked', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Unsubscribed', { exact: true })).toBeInTheDocument()
+  await expect.element(screen.getByText('Click rate', { exact: true })).toBeVisible()
+  // The share of the sent is the delivery rate, which a Channel that reports no delivery has not.
+  await expect
+    .element(screen.getByRole('row', { name: /^Sent/ }))
+    .toHaveTextContent('Sent190–of recipients')
   for (const absent of [
     'Opened',
     'Delivered',
     'Undelivered',
     'Bounced',
-    'Complained',
+    'Spam complaints',
+    'Click-to-open',
     'Open rate',
-    'Delivery rate',
+    'of 200 recipients',
+    'Delivery',
   ]) {
     const absentMessage = screen.getByText(absent, { exact: true }).elements()
     expect(absentMessage).toEqual([])
@@ -359,11 +439,13 @@ test('an SMS broadcast shows its delivered and undelivered figures', async () =>
 
   const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
 
-  await expect.element(screen.getByText('Delivered', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('150', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('Undelivered', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('17', { exact: true })).toBeInTheDocument()
-  for (const absent of ['Opened', 'Bounced', 'Complained', 'Open rate', 'Delivery rate']) {
+  await expect
+    .element(screen.getByRole('row', { name: /^Delivered/ }))
+    .toHaveTextContent('Delivered15078.95%of sent')
+  await expect
+    .element(screen.getByRole('row', { name: /^Undelivered/ }))
+    .toHaveTextContent('Undelivered178.95%of sent')
+  for (const absent of ['Opened', 'Bounced', 'Spam complaints', 'Open rate']) {
     const absentMessage = screen.getByText(absent, { exact: true }).elements()
     expect(absentMessage).toEqual([])
   }
@@ -394,6 +476,8 @@ test('splits the messages by mailbox provider, a dash where the provider reports
 
   const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
 
+  await screen.getByRole('tab', { name: 'By mailbox provider' }).click()
+  await expectAccessible()
   // provider, sent, delivered, bounced, clicked (each a rate over its counts), complaints, Complaint rate
   await expect
     .element(screen.getByRole('row', { name: /Gmail and Google Workspace/ }))
@@ -402,4 +486,18 @@ test('splits the messages by mailbox provider, a dash where the provider reports
     .element(screen.getByRole('row', { name: /Yahoo and AOL/ }))
     .toHaveTextContent('Yahoo and AOL1100%1 / 10%0 / 10%0 / 11100%1 / 1')
   await expect.element(screen.getByText(/messages sent in the window/)).not.toBeInTheDocument()
+})
+
+test('has no tab by mailbox provider while no message is split by one', async () => {
+  worker.use(
+    handleSiteBroadcastsGet(() => HttpResponse.json(BROADCAST)),
+    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
+  )
+
+  const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
+
+  await expect.element(screen.getByRole('tab', { name: 'All figures' })).toBeVisible()
+  await expect
+    .element(screen.getByRole('tab', { name: 'By mailbox provider' }))
+    .not.toBeInTheDocument()
 })

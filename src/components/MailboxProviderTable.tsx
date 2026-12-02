@@ -24,7 +24,14 @@ function ProviderRate({ rate }: { rate: RateTriple }) {
 // domain (ADR 0185): one row per provider, then the domains not yet looked up. The complaint rate
 // shows only where the provider reports complaints; elsewhere it is a dash, never 0. With no
 // message sent there is nothing to split, and no table: a row of zeros per provider says nothing.
-export function MailboxProviderTable({ rows }: { rows: MailboxProviderFigures[] }) {
+// Without its title where a tab already names it.
+export function MailboxProviderTable({
+  rows,
+  withTitle = true,
+}: {
+  rows: MailboxProviderFigures[]
+  withTitle?: boolean
+}) {
   const { t } = useTranslation()
   const { formatNumber, formatRate } = useFormat()
   if (rows.every((row) => row.delivered.denominator === 0)) {
@@ -32,7 +39,7 @@ export function MailboxProviderTable({ rows }: { rows: MailboxProviderFigures[] 
   }
   return (
     <Stack gap="xs">
-      <Title order={3}>{t(($) => $.mailboxProviders.title)}</Title>
+      {withTitle && <Title order={3}>{t(($) => $.mailboxProviders.title)}</Title>}
       <Text size="sm" c="dimmed">
         {t(($) => $.mailboxProviders.note)}
       </Text>

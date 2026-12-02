@@ -1,130 +1,37 @@
-import { Badge, Group, Menu, SimpleGrid, Stack, Text } from '@mantine/core'
+import { Badge, Group, Menu, Stack, Tabs, Text } from '@mantine/core'
 import { IconX } from '@tabler/icons-react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
-import type { TFunction } from 'i18next'
-import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { LinkClickTable } from '../../components/LinkClickTable.tsx'
 import { MailboxProviderTable } from '../../components/MailboxProviderTable.tsx'
-import { MachineOpensLine } from '../../components/openFigure/MachineOpensLine.tsx'
-import { OutcomeCards } from '../../components/OutcomeCounts.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
-import { StatCard } from '../../components/StatCard.tsx'
 import { TableRefresh } from '../../components/TableRefresh.tsx'
 import {
   siteBroadcastLinksListOptions,
   siteBroadcastsGetOptions,
   siteSegmentsGetOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type {
-  OpenCount,
-  OpenRate,
-  SiteBroadcastDetail,
-  SiteBroadcastDetailStats,
-  SiteBroadcastResource,
-  SiteBroadcastStats,
-} from '../../generated/site/types.gen.ts'
+import type { SiteBroadcastResource } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as broadcastsReportRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.tsx'
-import { formatMessageRevenue } from '../../utils/messageRevenue.ts'
+import { BroadcastFigureTable, BroadcastHeadline } from './BroadcastFigures.tsx'
 import { BroadcastHoldAlert } from './BroadcastHold.tsx'
 import { BroadcastProgress } from './BroadcastProgress.tsx'
 import { BroadcastStatusBadge } from './BroadcastStatusBadge.tsx'
 import { useCancelBroadcast } from './cancelBroadcast.tsx'
 
-// A report card's figure: a count, an amount formatted in its currency, or an open count.
-type StatValue = number | string | OpenCount
-
-interface Entry<V> {
-  label: string
-  value: V | null
-  // A line under the figure that qualifies it, as the machine opens qualify the opened count.
-  details?: ReactNode
-}
-
-// Only the figures the Broadcast's Channel reports are shown: one it does not report is null, and
-// has no card (Telegram has no delivered, opened, bounced or complained count; only SMS has an
-// undelivered one, and a count of the sends its Sending window judged by one time zone).
-function reported<V>(entries: Entry<V>[]): (Entry<V> & { value: V })[] {
-  return entries.flatMap((entry) =>
-    entry.value === null ? [] : [{ ...entry, value: entry.value }],
-  )
-}
-
-// The cancelled figure is a cancelled Broadcast's own: on any other it is zero, and has no card.
-function statEntries(
-  t: TFunction,
-  broadcast: SiteBroadcastDetail,
-  locale: string,
-): (Entry<StatValue> & { value: StatValue })[] {
-  const { stats } = broadcast
-  return [
-    ...reported<StatValue>([
-      { label: t(($) => $.broadcasts.stats.recipients), value: stats.recipientsTotal },
-      { label: t(($) => $.broadcasts.stats.sent), value: stats.sentCount },
-      { label: t(($) => $.broadcasts.stats.skipped), value: stats.skippedCount },
-      { label: t(($) => $.broadcasts.stats.pending), value: stats.pendingCount },
-      {
-        label: t(($) => $.broadcasts.stats.cancelled),
-        value: broadcast.status === 'cancelled' ? stats.cancelledCount : null,
-      },
-      { label: t(($) => $.broadcasts.stats.delivered), value: stats.deliveredCount },
-      { label: t(($) => $.broadcasts.stats.undelivered), value: stats.undeliveredCount },
-      { label: t(($) => $.broadcasts.stats.singleZone), value: stats.singleZoneCount },
-      { label: t(($) => $.broadcasts.stats.bounced), value: stats.bouncedCount },
-      { label: t(($) => $.broadcasts.stats.complained), value: stats.complainedCount },
-      { label: t(($) => $.broadcasts.stats.captured), value: stats.capturedCount },
-      {
-        label: t(($) => $.broadcasts.stats.opened),
-        value: stats.openedCount,
-        details: (
-          <MachineOpensLine
-            figure={stats.machineOpenedCount}
-            eventsRetentionDays={stats.eventsRetentionDays}
-          />
-        ),
-      },
-      { label: t(($) => $.broadcasts.stats.clicked), value: stats.clickedCount },
-      { label: t(($) => $.broadcasts.stats.untracked), value: stats.untrackedCount },
-      { label: t(($) => $.broadcasts.stats.unsubscribed), value: stats.unsubscribedCount },
-      { label: t(($) => $.broadcasts.stats.failed), value: stats.failedCount },
-    ]),
-    ...revenueEntries(t, stats, locale),
-  ]
-}
-
-// Orders and Revenue are left out while the Reporting currency is unset: no figure, not a zero.
-function revenueEntries(
-  t: TFunction,
-  stats: SiteBroadcastDetailStats,
-  locale: string,
-): { label: string; value: number | string }[] {
-  const revenue = formatMessageRevenue(stats.revenue, locale)
-  if (revenue === null) {
-    return []
+// The email's subject, when it tells more than the name above it: none off email, and none when it
+// is the name or starts with it, which only repeats the title.
+function subjectLine(broadcast: SiteBroadcastResource): string | null {
+  if (broadcast.content.channel !== 'email') {
+    return null
   }
-  return [
-    { label: t(($) => $.messageRevenue.orders), value: stats.revenue.orders },
-    { label: t(($) => $.messageRevenue.revenue), value: revenue },
-  ]
-}
-
-function rateEntries(
-  t: TFunction,
-  stats: SiteBroadcastStats,
-): { label: string; value: number | OpenRate }[] {
-  return reported<number | OpenRate>([
-    { label: t(($) => $.broadcasts.stats.deliveryRate), value: stats.deliveryRate },
-    { label: t(($) => $.broadcasts.stats.openRate), value: stats.openRate },
-    { label: t(($) => $.broadcasts.stats.clickRate), value: stats.clickRate },
-    { label: t(($) => $.broadcasts.stats.clickToOpenRate), value: stats.clickToOpenRate },
-    { label: t(($) => $.broadcasts.stats.unsubscribeRate), value: stats.unsubscribeRate },
-    { label: t(($) => $.broadcasts.stats.failureRate), value: stats.failureRate },
-  ])
+  const subject = broadcast.content.subject.trim()
+  return subject.toLowerCase().startsWith(broadcast.name.trim().toLowerCase()) ? null : subject
 }
 
 // Where the audience came from (ADR 0065): the Segment, archived or not, or all contacts. Past draft
@@ -178,12 +85,19 @@ function BroadcastLinks({
   workspaceId: string
   broadcastId: string
 }) {
+  const { t } = useTranslation()
   const options = siteBroadcastLinksListOptions({ path: { workspaceId, broadcastId } })
-  const linksQuery = useQuery(options)
+  const links = useQuery(options).data?.items ?? []
   return (
     <>
       <TableRefresh queryKey={options.queryKey} />
-      <LinkClickTable links={linksQuery.data?.items ?? []} />
+      {links.length === 0 ? (
+        <Text size="sm" c="dimmed">
+          {t(($) => $.broadcastReport.noClicks)}
+        </Text>
+      ) : (
+        <LinkClickTable links={links} withTitle={false} />
+      )}
     </>
   )
 }
@@ -202,13 +116,19 @@ export function BroadcastReportPage() {
 
 function BroadcastReport() {
   const { t } = useTranslation()
-  const { locale } = useFormat()
+  const { formatDateTime } = useFormat()
   const { workspaceId, broadcastId } = broadcastsReportRoute.useParams()
 
   const broadcast = useSuspenseQuery(
     siteBroadcastsGetOptions({ path: { workspaceId, id: broadcastId } }),
   ).data
   const cancelBroadcast = useCancelBroadcast(workspaceId)
+  const subject = subjectLine(broadcast)
+  // A split by provider with no message sent to any has no tab, as MailboxProviderTable has no
+  // table for it: a row of zeros says nothing.
+  const providers = broadcast.stats.mailboxProviders?.some((row) => row.delivered.denominator > 0)
+    ? broadcast.stats.mailboxProviders
+    : null
 
   return (
     <Stack>
@@ -229,35 +149,41 @@ function BroadcastReport() {
           </ResourceActionsMenu>
         )}
       </PageHeader>
-      {broadcast.content.channel === 'email' && <Text c="dimmed">{broadcast.content.subject}</Text>}
-      <BroadcastAudience workspaceId={workspaceId} broadcast={broadcast} />
+      <Group gap="lg" c="dimmed">
+        {subject !== null && (
+          <Text size="sm">{t(($) => $.broadcastReport.subject, { subject })}</Text>
+        )}
+        <Text size="sm">{t(($) => $.broadcasts.channels[broadcast.channel])}</Text>
+        {broadcast.sentAt && (
+          <Text size="sm">
+            {t(($) => $.broadcastReport.sentAt, { date: formatDateTime(broadcast.sentAt) })}
+          </Text>
+        )}
+        <BroadcastAudience workspaceId={workspaceId} broadcast={broadcast} />
+      </Group>
       {broadcast.holdReason && <BroadcastHoldAlert reason={broadcast.holdReason} />}
       {broadcast.progress && <BroadcastProgress progress={broadcast.progress} />}
 
-      <SimpleGrid cols={{ base: 2, sm: 3 }}>
-        {statEntries(t, broadcast, locale).map((entry) => (
-          <StatCard key={entry.label} label={entry.label} value={entry.value}>
-            {entry.details}
-          </StatCard>
-        ))}
-      </SimpleGrid>
+      <BroadcastHeadline stats={broadcast.stats} />
 
-      <SimpleGrid cols={{ base: 2, sm: 3 }}>
-        {rateEntries(t, broadcast.stats).map((entry) => (
-          <StatCard key={entry.label} label={entry.label} value={entry.value} percent />
-        ))}
-      </SimpleGrid>
-
-      {broadcast.stats.mailboxProviders && (
-        <MailboxProviderTable rows={broadcast.stats.mailboxProviders} />
-      )}
-
-      <OutcomeCards
-        skippedByReason={broadcast.stats.skippedByReason}
-        waitingByCause={broadcast.stats.waitingByCause}
-      />
-
-      <BroadcastLinks workspaceId={workspaceId} broadcastId={broadcastId} />
+      <Tabs defaultValue="figures">
+        <Tabs.List>
+          <Tabs.Tab value="figures">{t(($) => $.broadcastReport.allFigures)}</Tabs.Tab>
+          {providers && <Tabs.Tab value="providers">{t(($) => $.mailboxProviders.title)}</Tabs.Tab>}
+          <Tabs.Tab value="links">{t(($) => $.linkClicks.title)}</Tabs.Tab>
+        </Tabs.List>
+        <Tabs.Panel value="figures" pt="md">
+          <BroadcastFigureTable broadcast={broadcast} />
+        </Tabs.Panel>
+        {providers && (
+          <Tabs.Panel value="providers" pt="md">
+            <MailboxProviderTable rows={providers} withTitle={false} />
+          </Tabs.Panel>
+        )}
+        <Tabs.Panel value="links" pt="md">
+          <BroadcastLinks workspaceId={workspaceId} broadcastId={broadcastId} />
+        </Tabs.Panel>
+      </Tabs>
     </Stack>
   )
 }
