@@ -77,7 +77,7 @@ export function UserMenu({ workspaceId }: { workspaceId?: string }) {
       </Menu.Target>
 
       <Menu.Dropdown>
-        <MenuItemLink leftSection={<IconUser size={16} />} to={profileRoute.to} py="xs">
+        <MenuItemLink to={profileRoute.to} py="xs">
           {me ? (
             <Group gap="sm" wrap="nowrap">
               <Avatar radius="xl" size={36} color="initials" name={me.name} />
