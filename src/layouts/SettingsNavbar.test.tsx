@@ -16,7 +16,7 @@ const workspace = (permissions: Permission[]) =>
     postalAddress: null,
     permissions,
     mcpUrl: 'https://mcp.sphericon.test/',
-    role: 'member' as const,
+    role: 'member',
   })
 
 beforeEach(() => {

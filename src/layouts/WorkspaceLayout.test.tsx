@@ -9,7 +9,7 @@ import {
   handleSiteWorkspacesList,
   handleSiteWorkspacesLiftSecondFactorRequirement,
 } from '../generated/site/msw.gen.ts'
-import type { SiteWorkspaceResource } from '../generated/site/types.gen.ts'
+import type { SiteWorkspaceHold, SiteWorkspaceResource } from '../generated/site/types.gen.ts'
 import { Route as securityRoute } from '../routes/account/security.tsx'
 import { Route as overviewRoute } from '../routes/workspaces/$workspaceId/index.tsx'
 import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route.tsx'
@@ -109,12 +109,12 @@ test('a suspension with no reason and no support contact omits the reason, sends
   await expect.element(screen.getByText('Sending is on hold')).not.toBeInTheDocument()
 })
 
-const HOLD = {
+const HOLD: SiteWorkspaceHold = {
   key: 'k1',
   reasonCode: 'review',
   message: 'Please wait a day.',
   since: '2026-02-01T00:00:00Z',
-  actionUrl: null as string | null,
+  actionUrl: null,
 }
 
 const ACTION_URL = 'https://account.sphericon.test/acme/resolve'
@@ -122,7 +122,7 @@ const HOLD_WITH_ACTION = { ...HOLD, key: 'k-action', actionUrl: ACTION_URL }
 
 test('a held workspace shows a member the hold banner with every setter message as given', async () => {
   const other = { ...HOLD, key: 'k2', message: 'Second message.' }
-  worker.use(list([workspace({ role: 'member', holds: [HOLD, other] })]))
+  worker.use(list([workspace({ holds: [HOLD, other] })]))
   const { screen } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
 
   await expect.element(screen.getByText('Sending is on hold')).toBeInTheDocument()
@@ -153,7 +153,7 @@ test('a hold with an action URL links a holder of holds:resolve to it', async ()
 })
 
 test('a hold with an action URL tells a plain member to contact an Owner or Admin, without a link', async () => {
-  worker.use(list([workspace({ role: 'member', holds: [HOLD_WITH_ACTION] })]))
+  worker.use(list([workspace({ holds: [HOLD_WITH_ACTION] })]))
   const { screen } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
 
   await expect.element(screen.getByText(/contact an Owner or Admin/)).toBeInTheDocument()
@@ -189,6 +189,15 @@ function TagsProbe() {
 
 const DAY = 24 * 60 * 60 * 1000
 
+// A Workspace whose Two-factor requirement's grace is over.
+const GRACE_OVER = {
+  secondFactorRequiredAt: '2026-03-01T00:00:00Z',
+  secondFactorGraceEndsAt: new Date(Date.now() - DAY).toISOString(),
+}
+
+const SECOND_FACTOR_REFUSED = () =>
+  problem(403, { title: 'Forbidden', code: 'second_factor_required' })
+
 test('during the grace of a Two-factor requirement a banner leads to enrollment', async () => {
   const endsAt = new Date(Date.now() + 3 * DAY).toISOString()
   worker.use(list([workspace({ secondFactorGraceEndsAt: endsAt })]))
@@ -206,8 +215,7 @@ test('during the grace of a Two-factor requirement a banner leads to enrollment'
 })
 
 test('after the grace the workspace is replaced by the screen that leads to enrollment', async () => {
-  const endsAt = new Date(Date.now() - DAY).toISOString()
-  worker.use(list([workspace({ secondFactorGraceEndsAt: endsAt })]))
+  worker.use(list([workspace(GRACE_OVER)]))
   const { screen } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
 
   await expect.element(screen.getByText('Two-factor authentication required')).toBeInTheDocument()
@@ -220,10 +228,7 @@ test('after the grace the workspace is replaced by the screen that leads to enro
 })
 
 test('a 403 second_factor_required from the workspace shows the blocked screen', async () => {
-  worker.use(
-    list([workspace({})]),
-    handleSiteTagsList(() => problem(403, { title: 'Forbidden', code: 'second_factor_required' })),
-  )
+  worker.use(list([workspace({})]), handleSiteTagsList(SECOND_FACTOR_REFUSED))
   const { screen } = await renderWithRouter(
     <>
       <WorkspaceLayout />
@@ -238,12 +243,7 @@ test('a 403 second_factor_required from the workspace shows the blocked screen',
 // Story 35: a member holding second_factor:manage, withheld by the requirement, can still lift it.
 test('a withheld second_factor:manage holder can turn the requirement off from the blocked screen', async () => {
   const lifted: string[] = []
-  let current = workspace({
-    role: 'owner',
-    permissions: ['second_factor:manage'],
-    secondFactorRequiredAt: '2026-03-01T00:00:00Z',
-    secondFactorGraceEndsAt: new Date(Date.now() - DAY).toISOString(),
-  })
+  let current = workspace({ role: 'owner', permissions: ['second_factor:manage'], ...GRACE_OVER })
   worker.use(
     handleSiteWorkspacesList(() => HttpResponse.json([current])),
     handleSiteWorkspacesLiftSecondFactorRequirement(({ params }) => {
@@ -252,9 +252,7 @@ test('a withheld second_factor:manage holder can turn the requirement off from t
       return HttpResponse.json(current)
     }),
     handleSiteTagsList(() =>
-      lifted.length > 0
-        ? HttpResponse.json(page([]))
-        : problem(403, { title: 'Forbidden', code: 'second_factor_required' }),
+      lifted.length > 0 ? HttpResponse.json(page([])) : SECOND_FACTOR_REFUSED(),
     ),
   )
   const { screen } = await renderWithRouter(
@@ -275,14 +273,7 @@ test('a withheld second_factor:manage holder can turn the requirement off from t
 })
 
 test('a withheld member is not offered to turn the requirement off', async () => {
-  worker.use(
-    list([
-      workspace({
-        secondFactorRequiredAt: '2026-03-01T00:00:00Z',
-        secondFactorGraceEndsAt: new Date(Date.now() - DAY).toISOString(),
-      }),
-    ]),
-  )
+  worker.use(list([workspace(GRACE_OVER)]))
   const { screen } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
 
   await expect.element(screen.getByText('Two-factor authentication required')).toBeInTheDocument()

@@ -4,6 +4,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { RootOptions } from 'react-dom/client'
 
+import { sendAcceptanceRefusals } from './acceptanceRefusal.ts'
 import { App } from './App.tsx'
 import { client } from './generated/site/client.gen.ts'
 import { client as staffClient } from './generated/staff/client.gen.ts'
@@ -29,6 +30,7 @@ import '@xyflow/react/dist/style.css'
 
 const queryClient = new QueryClient()
 const router = createAppRouter(queryClient, createBrowserHistory())
+sendAcceptanceRefusals(queryClient, router)
 
 const container = document.querySelector('#root')
 if (!container) {

@@ -30,7 +30,6 @@ export function TagsListPage() {
       void pageNavigate({
         search: (prev) => ({ ...prev, search: value, page: undefined }),
         replace: true,
-        viewTransition: false,
       }),
   )
   const { workspaceId } = tagsRoute.useParams()
@@ -47,9 +46,7 @@ export function TagsListPage() {
   return (
     <Stack flex={1}>
       <PagedTable
-        onPageChange={(next) =>
-          void pageNavigate({ search: withPage(next), viewTransition: false })
-        }
+        onPageChange={(next) => void pageNavigate({ search: withPage(next) })}
         options={tagsListQuery(workspaceId, listSearch)}
         loadErrorTitle={t(($) => $.alerts.tagLoadErrorTitle)}
         collection={t(($) => $.nav.tags)}

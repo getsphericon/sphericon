@@ -23,11 +23,10 @@ import {
   IconUsers,
   IconUsersGroup,
 } from '@tabler/icons-react'
-import { useMatch, useMatchRoute } from '@tanstack/react-router'
+import { useMatch, useRouter } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type { SiteAnalyticsRange } from '../generated/site/types.gen.ts'
 import { Route as clicksByLinkRoute } from '../routes/workspaces/$workspaceId/analytics/clicks-by-link.tsx'
 import { Route as deliverabilityRoute } from '../routes/workspaces/$workspaceId/analytics/deliverability.tsx'
 import { Route as emailMetricsRoute } from '../routes/workspaces/$workspaceId/analytics/email-metrics.tsx'
@@ -54,7 +53,7 @@ import { Route as templatesRoute } from '../routes/workspaces/$workspaceId/templ
 import { Route as transactionalEmailsRoute } from '../routes/workspaces/$workspaceId/transactional-emails/index.tsx'
 import { analyticsSearch } from '../utils/analyticsRange.ts'
 import { WorkspaceNavLink } from './WorkspaceNavLink.tsx'
-import type { WorkspaceNavPage } from './WorkspaceNavLink.tsx'
+import type { WorkspaceNavPage, WorkspaceNavSearch } from './WorkspaceNavLink.tsx'
 
 // A group of the sidebar: closed by default and open when one of its pages is being viewed.
 // `search` rides along on every page of the group.
@@ -69,11 +68,12 @@ function NavGroup({
   label: string
   icon: ReactNode
   pages: WorkspaceNavPage[]
-  search?: { range: SiteAnalyticsRange | undefined }
+  search?: WorkspaceNavSearch
 }) {
-  const matchRoute = useMatchRoute()
+  // Mantine reads defaultOpened only at mount, so the router is asked once, not subscribed to.
+  const router = useRouter()
   const viewing = pages.some(({ route }) =>
-    matchRoute({ to: route.to, params: { workspaceId }, fuzzy: true }),
+    router.matchRoute({ to: route.to, params: { workspaceId } }, { fuzzy: true }),
   )
   return (
     <NavLink component="button" label={label} leftSection={icon} defaultOpened={viewing}>

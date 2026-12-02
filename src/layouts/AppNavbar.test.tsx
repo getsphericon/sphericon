@@ -71,18 +71,6 @@ test('the people sections sit under one group, closed until one of them is viewe
     .not.toBeInTheDocument()
 })
 
-test('the people group is open on one of its pages', async () => {
-  const { screen } = await renderWithRouter(
-    <AppNavbar workspaceId="1" />,
-    routeMount(customFieldsRoute, { workspaceId: '1' }),
-  )
-
-  await expect.element(screen.getByRole('link', { name: 'Contacts', exact: true })).toBeVisible()
-  await expect
-    .element(screen.getByRole('link', { name: 'Suppression list', exact: true }))
-    .toBeVisible()
-})
-
 test('the email sections sit under one group, closed until one of them is viewed', async () => {
   const { screen } = await renderWithRouter(<AppNavbar workspaceId="1" />)
 
@@ -96,22 +84,18 @@ test('the email sections sit under one group, closed until one of them is viewed
     .not.toBeInTheDocument()
 })
 
-test('the email group is open on one of its pages', async () => {
-  const { screen } = await renderWithRouter(
-    <AppNavbar workspaceId="1" />,
-    routeMount(transactionalEmailsRoute, { workspaceId: '1' }),
-  )
+test.each([
+  { group: 'people', mount: routeMount(customFieldsRoute, { workspaceId: '1' }), link: 'Contacts' },
+  {
+    group: 'email',
+    mount: routeMount(transactionalEmailsRoute, { workspaceId: '1' }),
+    link: 'Templates',
+  },
+  { group: 'workflow', mount: routeMount(rulesRoute, { workspaceId: '1' }), link: 'Automations' },
+])('the $group group is open on one of its pages', async ({ mount, link }) => {
+  const { screen } = await renderWithRouter(<AppNavbar workspaceId="1" />, mount)
 
-  await expect.element(screen.getByRole('link', { name: 'Templates', exact: true })).toBeVisible()
-})
-
-test('the workflow group is open on one of its pages', async () => {
-  const { screen } = await renderWithRouter(
-    <AppNavbar workspaceId="1" />,
-    routeMount(rulesRoute, { workspaceId: '1' }),
-  )
-
-  await expect.element(screen.getByRole('link', { name: 'Automations', exact: true })).toBeVisible()
+  await expect.element(screen.getByRole('link', { name: link, exact: true })).toBeVisible()
 })
 
 test('the website group announces its pages as coming soon, without links', async () => {

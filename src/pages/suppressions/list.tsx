@@ -253,7 +253,7 @@ export function SuppressionsListPage() {
   const { workspaceId } = suppressionsRoute.useParams()
   const { page = 1, lifted = false, search } = suppressionsRoute.useSearch()
   const navigate = suppressionsRoute.useNavigate()
-  const setPage = (next: number) => void navigate({ search: withPage(next), viewTransition: false })
+  const setPage = (next: number) => void navigate({ search: withPage(next) })
   // The table reads deferred copies, so while another page or the lifted list loads the table
   // it replaces stays up under its loader instead of falling back to the skeleton, and the
   // pager and the switch answer at once.
@@ -265,7 +265,6 @@ export function SuppressionsListPage() {
       void navigate({
         search: (prev) => ({ ...prev, search: value, page: undefined }),
         replace: true,
-        viewTransition: false,
       }),
   )
   const shownPage = useDeferredValue(page)

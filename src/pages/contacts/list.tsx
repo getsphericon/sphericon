@@ -128,7 +128,7 @@ export function ContactsListPage() {
     void pageNavigate({ search: (prev) => ({ ...prev, importId: next }), replace: true })
   const clearFilters = () => {
     textFilter.header.onClearDraft()
-    void pageNavigate({ search: {}, replace: true, viewTransition: false })
+    void pageNavigate({ search: {}, replace: true })
   }
 
   return (
@@ -160,9 +160,7 @@ export function ContactsListPage() {
         onClose={closeExport}
       />
       <PagedTable
-        onPageChange={(next) =>
-          void pageNavigate({ search: withPage(next), viewTransition: false })
-        }
+        onPageChange={(next) => void pageNavigate({ search: withPage(next) })}
         options={contactsListQuery(workspaceId, search)}
         loadErrorTitle={t(($) => $.alerts.loadErrorTitle)}
         collection={t(($) => $.nav.contacts)}

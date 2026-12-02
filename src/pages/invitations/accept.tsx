@@ -18,7 +18,6 @@ import {
   siteWorkspacesListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { zSiteAcceptInvitationInput, zUserName } from '../../generated/site/zod.gen.ts'
-import { useAcceptanceWatch } from '../../hooks/useAcceptanceWatch.ts'
 import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
 import { trimmed, useSchemaForm } from '../../resources/schemaForm.ts'
@@ -48,9 +47,6 @@ function InvitationLoading() {
 
 export function AcceptInvitationPage() {
   const { t } = useTranslation()
-  // A signed-in User with a required acceptance pending (ADR 0062) is refused the session probe
-  // and the accept alike: they go to the accept-or-sign-out screen first.
-  useAcceptanceWatch()
 
   return (
     <QueryBoundary

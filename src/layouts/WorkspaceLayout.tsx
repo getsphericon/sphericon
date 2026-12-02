@@ -1,18 +1,16 @@
 import { Alert, Anchor, Group, Select, Text } from '@mantine/core'
 import { IconPlayerPause, IconPlus } from '@tabler/icons-react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMatchRoute, useNavigate } from '@tanstack/react-router'
+import { useMatches, useNavigate } from '@tanstack/react-router'
 import { useCallback, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
-import * as z from 'zod'
 
 import { UpdateBanner } from '../components/UpdateBanner.tsx'
 import { UserMenu } from '../components/UserMenu.tsx'
 import { siteWorkspacesListOptions } from '../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteWorkspaceHold, SiteWorkspaceResource } from '../generated/site/types.gen.ts'
+import type { SiteWorkspaceResource } from '../generated/site/types.gen.ts'
 import { Route as overviewRoute } from '../routes/workspaces/$workspaceId/index.tsx'
 import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route.tsx'
-import { Route as settingsRoute } from '../routes/workspaces/$workspaceId/settings/route.tsx'
 import { Route as newWorkspaceRoute } from '../routes/workspaces/new.tsx'
 import { isSecondFactorRequiredError } from '../utils/apiErrors.ts'
 import { can } from '../utils/permissions.ts'
@@ -127,13 +125,7 @@ function HoldAction({
 // HoldBanner tells every member that outbound sending is held (ADR 0009) and shows each
 // setter's message as given, with the link to resolve it when the setter gave one. It is
 // deliberately not the suspension banner: another color and icon, another title.
-function HoldBanner({
-  holds,
-  workspace,
-}: {
-  holds: SiteWorkspaceHold[]
-  workspace: SiteWorkspaceResource
-}) {
+function HoldBanner({ workspace }: { workspace: SiteWorkspaceResource }) {
   const { t } = useTranslation()
   const canResolve = can(workspace, 'holds:resolve')
   return (
@@ -145,7 +137,7 @@ function HoldBanner({
       mb="md"
     >
       <Text size="sm">{t(($) => $.workspaceHold.description)}</Text>
-      {holds.map((hold) => (
+      {workspace.holds.map((hold) => (
         <div key={hold.key}>
           <Text size="sm" fw={500} mt="xs">
             {hold.message}
@@ -157,30 +149,29 @@ function HoldBanner({
   )
 }
 
-// A generated query key of a Workspace's operation: its path names the Workspace.
-const workspaceQueryKey = z.tuple([z.object({ path: z.object({ workspaceId: z.string() }) })])
-
 // useSecondFactorRefused reports whether a query of the Workspace was refused with 403
-// second_factor_required since the Workspace list last loaded (listedAt): the server's word that
+// second_factor_required since the Workspace list last loaded: the server's word that
 // the grace is over, even when this browser's clock says otherwise. A reload of the list after
 // the refusal (the requirement was turned off, or the User enrolled) lifts it; a page still
 // refused refuses again.
-function useSecondFactorRefused(workspaceId: string, listedAt: number) {
+function useSecondFactorRefused(workspaceId: string) {
   const queryCache = useQueryClient().getQueryCache()
   const subscribe = useCallback(
     (onChange: () => void) => queryCache.subscribe(onChange),
     [queryCache],
   )
-  return useSyncExternalStore(subscribe, () =>
-    queryCache
-      .getAll()
-      .some(
-        (query) =>
-          isSecondFactorRequiredError(query.state.error) &&
-          query.state.errorUpdatedAt >= listedAt &&
-          workspaceQueryKey.safeParse(query.queryKey).data?.[0].path.workspaceId === workspaceId,
-      ),
-  )
+  const listKey = siteWorkspacesListOptions().queryKey
+  return useSyncExternalStore(subscribe, () => {
+    const listedAt = queryCache.find({ queryKey: listKey, exact: true })?.state.dataUpdatedAt ?? 0
+    // A generated query key's path names the Workspace; the key matches partially.
+    return (
+      queryCache.findAll({
+        queryKey: [{ path: { workspaceId } }],
+        predicate: (query) =>
+          isSecondFactorRequiredError(query.state.error) && query.state.errorUpdatedAt >= listedAt,
+      }).length > 0
+    )
+  })
 }
 
 // WorkspaceLayout is the shell for workspace-scoped pages (overview, contacts,
@@ -189,16 +180,15 @@ function useSecondFactorRefused(workspaceId: string, listedAt: number) {
 // the page with the screen that leads to enrollment.
 export function WorkspaceLayout() {
   const { workspaceId } = workspaceRoute.useParams()
-  // The settings area swaps the workspace sidebar for its own.
-  const inSettings = Boolean(
-    useMatchRoute()({ to: settingsRoute.to, params: { workspaceId }, fuzzy: true }),
-  )
-  const workspacesQuery = useQuery(siteWorkspacesListOptions())
-  const workspaces = workspacesQuery.data ?? []
+  // An area that declares its own sidebar (the settings) swaps the workspace one for it. The boolean
+  // is selected, so a search param or a page change inside an area does not re-render the shell.
+  const inSettings = useMatches({
+    select: (matches) => matches.some(({ staticData }) => staticData.settingsSidebar),
+  })
+  const { data: workspaces = [] } = useQuery(siteWorkspacesListOptions())
   const current = workspaces.find((w) => w.id === workspaceId)
-  const holds = current?.holds ?? []
   const [now] = useState(() => Date.now())
-  const refused = useSecondFactorRefused(workspaceId, workspacesQuery.dataUpdatedAt)
+  const refused = useSecondFactorRefused(workspaceId)
   const standing = refused ? { kind: 'blocked' as const } : secondFactorStanding(current, now)
 
   return (
@@ -219,7 +209,7 @@ export function WorkspaceLayout() {
               supportEmail={current.supportEmail}
             />
           ) : null}
-          {holds.length > 0 && current ? <HoldBanner holds={holds} workspace={current} /> : null}
+          {current && current.holds.length > 0 ? <HoldBanner workspace={current} /> : null}
           {standing.kind === 'grace' ? <SecondFactorGraceBanner endsAt={standing.endsAt} /> : null}
         </>
       }
@@ -227,10 +217,10 @@ export function WorkspaceLayout() {
         standing.kind === 'blocked' ? <SecondFactorBlocked workspace={current} /> : undefined
       }
       headerRight={
-        <Group gap="sm" wrap="nowrap" flex={1} miw={0} justify="flex-end">
+        <>
           <WorkspaceSwitcher workspaceId={workspaceId} workspaces={workspaces} />
           <UserMenu workspaceId={workspaceId} />
-        </Group>
+        </>
       }
     />
   )

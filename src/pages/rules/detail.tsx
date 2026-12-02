@@ -145,9 +145,7 @@ function RuleDetail() {
       {rule.live ? <RuleVersionSummary version={rule.live} /> : null}
 
       <PagedTable
-        onPageChange={(next) =>
-          void pageNavigate({ search: withPage(next), viewTransition: false })
-        }
+        onPageChange={(next) => void pageNavigate({ search: withPage(next) })}
         options={ruleFiringsListQuery(workspaceId, ruleId, search)}
         loadErrorTitle={t(($) => $.alerts.firingsLoadErrorTitle)}
         collection={t(($) => $.rules.firingsTitle)}

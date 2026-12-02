@@ -30,7 +30,6 @@ export function ConsoleWorkspacesPage() {
     void routeNavigate({
       search: (prev) => ({ ...prev, ...patch, page: undefined }),
       replace: true,
-      viewTransition: false,
     })
   const textFilter = useTableSearch(
     search,
@@ -40,7 +39,7 @@ export function ConsoleWorkspacesPage() {
 
   return (
     <PagedTable
-      onPageChange={(next) => void routeNavigate({ search: withPage(next), viewTransition: false })}
+      onPageChange={(next) => void routeNavigate({ search: withPage(next) })}
       options={staffWorkspacesListQuery(listSearch)}
       loadErrorTitle={t(($) => $.console.workspaces.loadError)}
       collection={t(($) => $.console.workspaces.title)}

@@ -29,7 +29,6 @@ export function TemplatesListPage() {
       void pageNavigate({
         search: (prev) => ({ ...prev, search: value, page: undefined }),
         replace: true,
-        viewTransition: false,
       }),
   )
   const { workspaceId } = templatesRoute.useParams()
@@ -45,9 +44,7 @@ export function TemplatesListPage() {
   return (
     <Stack flex={1}>
       <PagedTable
-        onPageChange={(next) =>
-          void pageNavigate({ search: withPage(next), viewTransition: false })
-        }
+        onPageChange={(next) => void pageNavigate({ search: withPage(next) })}
         options={templatesListQuery(workspaceId, listSearch)}
         loadErrorTitle={t(($) => $.alerts.templateLoadErrorTitle)}
         collection={t(($) => $.nav.templates)}

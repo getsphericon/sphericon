@@ -130,7 +130,6 @@ export function AutomationsListPage() {
     void routeNavigate({
       search: (prev) => ({ ...prev, ...patch, page: undefined }),
       replace: true,
-      viewTransition: false,
     })
   const textFilter = useTableSearch(
     name,
@@ -140,7 +139,7 @@ export function AutomationsListPage() {
   const filtered = Boolean(name || state)
   const clearFilters = () => {
     textFilter.header.onClearDraft()
-    void routeNavigate({ search: {}, replace: true, viewTransition: false })
+    void routeNavigate({ search: {}, replace: true })
   }
 
   // The order on screen: the newest first unless the URL says otherwise, and by name A to Z
@@ -259,9 +258,7 @@ export function AutomationsListPage() {
       <AutomationCreateModal opened={createOpened} onClose={closeCreate} />
       {publishReview.modal}
       <PagedTable
-        onPageChange={(next) =>
-          void routeNavigate({ search: withPage(next), viewTransition: false })
-        }
+        onPageChange={(next) => void routeNavigate({ search: withPage(next) })}
         options={automationsListQuery(workspaceId, search)}
         loadErrorTitle={t(($) => $.alerts.automationLoadErrorTitle)}
         collection={t(($) => $.nav.automations)}
