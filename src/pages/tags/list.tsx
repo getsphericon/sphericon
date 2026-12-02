@@ -22,7 +22,8 @@ import type { FieldColumn } from '../../utils/tableColumns.ts'
 export function TagsListPage() {
   const { t } = useTranslation()
   const { formatDateTime } = useFormat()
-  const { page, search } = tagsRoute.useSearch()
+  const listSearch = tagsRoute.useSearch()
+  const { search } = listSearch
   const pageNavigate = tagsRoute.useNavigate()
   const textFilter = useTableSearch(
     search,
@@ -48,21 +49,21 @@ export function TagsListPage() {
   return (
     <Stack flex={1}>
       <PagedTable
-        page={page}
+        search={listSearch}
         onPageChange={(next) =>
           void pageNavigate({ search: withPage(next), viewTransition: false })
         }
-        options={(query) =>
+        options={(shown, query) =>
           siteTagsListOptions({
             path: { workspaceId },
-            query: { ...query, ...(search && { search }) },
+            query: { ...query, ...(shown.search && { search: shown.search }) },
           })
         }
         loadErrorTitle={t(($) => $.alerts.tagLoadErrorTitle)}
         collection={t(($) => $.nav.tags)}
         pageHeader={{ ...textFilter.header }}
-        empty={
-          search
+        empty={(shown) =>
+          shown.search
             ? textFilter.empty
             : {
                 title: t(($) => $.tags.noRecords),

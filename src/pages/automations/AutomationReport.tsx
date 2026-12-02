@@ -1,13 +1,15 @@
 import { Group, SegmentedControl, SimpleGrid, Stack, Table, Text, Title } from '@mantine/core'
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { sumBy } from 'es-toolkit'
-import { useState } from 'react'
+import { useDeferredValue, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
 import { LinkClickTable } from '../../components/LinkClickTable.tsx'
 import { MachineOpensLine } from '../../components/openFigure/MachineOpensLine.tsx'
 import { OutcomeLines } from '../../components/OutcomeCounts.tsx'
+import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { StatCard } from '../../components/StatCard.tsx'
 import { TableRefresh } from '../../components/TableRefresh.tsx'
 import { siteAutomationReportsGetOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
@@ -361,16 +363,51 @@ export function AutomationReport({
 }) {
   const { t } = useTranslation()
   const [picked, setPicked] = useState<AutomationReportPeriod>()
+  // The period control answers at once; the figures read a deferred copy of the period, so while
+  // another period loads (it suspends in the deferred render) the figures on screen stay, all of
+  // one period.
+  const shownPeriod = useDeferredValue(picked)
   const reportOptions = siteAutomationReportsGetOptions({
     path: { workspaceId, automationId },
-    ...(picked === undefined ? {} : { query: { period: picked } }),
+    ...(shownPeriod === undefined ? {} : { query: { period: shownPeriod } }),
   })
-  const reportQuery = useQuery({
-    ...reportOptions,
-    placeholderData: keepPreviousData,
-  })
+
+  return (
+    <QueryBoundary
+      fallback={<BlockSkeleton />}
+      errorTitle={t(($) => $.automations.results.loadError)}
+    >
+      <ReportFigures
+        workspaceId={workspaceId}
+        automationId={automationId}
+        liveSteps={liveSteps}
+        options={reportOptions}
+        picked={picked}
+        onPick={setPicked}
+      />
+    </QueryBoundary>
+  )
+}
+
+// The report of the period shown, under the control of the period picked.
+function ReportFigures({
+  workspaceId,
+  automationId,
+  liveSteps,
+  options,
+  picked,
+  onPick,
+}: {
+  workspaceId: string
+  automationId: string
+  liveSteps: AutomationStep[]
+  options: ReturnType<typeof siteAutomationReportsGetOptions>
+  picked: AutomationReportPeriod | undefined
+  onPick: (period: AutomationReportPeriod | undefined) => void
+}) {
+  const { t } = useTranslation()
+  const reportQuery = useSuspenseQuery(options)
   const report = reportQuery.data
-  const period = picked ?? report?.results.period ?? null
 
   return (
     <Stack gap="lg">
@@ -381,29 +418,29 @@ export function AutomationReport({
             <SkippedEntriesLink workspaceId={workspaceId} automationId={automationId} />
             <SegmentedControl
               size="xs"
-              value={period ?? ''}
-              onChange={(value) => setPicked(PERIODS.find((p) => p === value))}
+              value={picked ?? report.results.period}
+              onChange={(value) => onPick(PERIODS.find((p) => p === value))}
               data={PERIODS.map((p) => ({
                 value: p,
                 label: t(($) => $.automations.results.periods[p]),
               }))}
             />
-            <TableRefresh queryKey={reportOptions.queryKey} />
+            <TableRefresh queryKey={options.queryKey} />
           </Group>
         </Group>
+        {/* A failed refresh keeps the figures under the alert; a failed first load is the
+            boundary's. */}
         {reportQuery.isError && (
           <ApiErrorAlert
             error={reportQuery.error}
             title={t(($) => $.automations.results.loadError)}
           />
         )}
-        {report && !reportQuery.isPlaceholderData && <ResultsFigures results={report.results} />}
+        <ResultsFigures results={report.results} />
       </Stack>
-      {report && !reportQuery.isPlaceholderData && (
-        <WaitUntilFigures report={report} liveSteps={liveSteps} />
-      )}
-      {report && <StepFigures report={report} liveSteps={liveSteps} />}
-      {report && <Engagement report={report} />}
+      <WaitUntilFigures report={report} liveSteps={liveSteps} />
+      <StepFigures report={report} liveSteps={liveSteps} />
+      <Engagement report={report} />
     </Stack>
   )
 }

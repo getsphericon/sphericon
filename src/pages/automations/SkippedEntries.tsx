@@ -41,7 +41,8 @@ export function SkippedEntriesPage() {
   const { t } = useTranslation()
   const { formatDateTime } = useFormat()
   const { workspaceId, automationId } = skippedEntriesRoute.useParams()
-  const { contactId, page } = skippedEntriesRoute.useSearch()
+  const search = skippedEntriesRoute.useSearch()
+  const { contactId } = search
   const pageNavigate = skippedEntriesRoute.useNavigate()
   const navigate = useNavigate({ from: skippedEntriesRoute.fullPath })
   const contactFilter = t(($) => $.automations.skippedEntriesContactFilter)
@@ -59,14 +60,14 @@ export function SkippedEntriesPage() {
   return (
     <Stack flex={1}>
       <PagedTable
-        page={page}
+        search={search}
         onPageChange={(next) =>
           void pageNavigate({ search: withPage(next), viewTransition: false })
         }
-        options={(query) =>
+        options={(shown, query) =>
           siteSkippedEntriesListOptions({
             path: { workspaceId, automationId },
-            query: { ...query, ...(contactId ? { contactId } : {}) },
+            query: { ...query, ...(shown.contactId ? { contactId: shown.contactId } : {}) },
           })
         }
         loadErrorTitle={t(($) => $.automations.skippedEntriesLoadError)}
@@ -78,8 +79,8 @@ export function SkippedEntriesPage() {
         }}
         // A contact that matches nothing is not an automation that skipped nobody: it offers to
         // clear the filter.
-        empty={
-          contactId
+        empty={(shown) =>
+          shown.contactId
             ? { ...textFilter.empty, title: t(($) => $.automations.noSkippedEntriesMatch) }
             : { title: t(($) => $.automations.noSkippedEntries) }
         }

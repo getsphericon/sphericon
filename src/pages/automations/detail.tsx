@@ -139,7 +139,7 @@ export function AutomationDetailPage() {
 
 function AutomationDetail() {
   const { formatDateTime } = useFormat()
-  const { page } = automationsDetailRoute.useSearch()
+  const search = automationsDetailRoute.useSearch()
   const pageNavigate = automationsDetailRoute.useNavigate()
   const { t } = useTranslation()
   const { workspaceId, automationId } = automationsDetailRoute.useParams()
@@ -202,16 +202,16 @@ function AutomationDetail() {
       />
 
       <PagedTable
-        page={page}
+        search={search}
         onPageChange={(next) =>
           void pageNavigate({ search: withPage(next), viewTransition: false })
         }
-        options={(query) =>
+        options={(_shown, query) =>
           siteEnrollmentsListOptions({ path: { workspaceId, automationId }, query })
         }
         loadErrorTitle={t(($) => $.alerts.loadErrorTitle)}
         collection={t(($) => $.automations.enrollmentsTitle)}
-        empty={{ title: t(($) => $.automations.noEnrollments) }}
+        empty={() => ({ title: t(($) => $.automations.noEnrollments) })}
         columns={[
           {
             accessor: 'contactId',

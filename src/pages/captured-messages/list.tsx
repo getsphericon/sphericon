@@ -20,7 +20,8 @@ import type { FieldColumn } from '../../utils/tableColumns.ts'
 
 export function CapturedMessagesListPage() {
   const { formatDateTime } = useFormat()
-  const { page, search } = capturedMessagesRoute.useSearch()
+  const listSearch = capturedMessagesRoute.useSearch()
+  const { search } = listSearch
   const { t } = useTranslation()
   const { workspaceId } = capturedMessagesRoute.useParams()
   const navigate = capturedMessagesRoute.useNavigate()
@@ -45,13 +46,13 @@ export function CapturedMessagesListPage() {
   return (
     <Stack flex={1}>
       <PagedTable
-        page={page}
+        search={listSearch}
         onPageChange={(next) => void navigate({ search: withPage(next), viewTransition: false })}
         pageSize={20}
-        options={(query) =>
+        options={(shown, query) =>
           siteCapturedMessagesListOptions({
             path: { workspaceId },
-            query: { ...query, ...(search && { search }) },
+            query: { ...query, ...(shown.search && { search: shown.search }) },
           })
         }
         loadErrorTitle={t(($) => $.capturedMessages.loadError)}
@@ -81,7 +82,9 @@ export function CapturedMessagesListPage() {
             </Text>
           ),
         }}
-        empty={search ? textFilter.empty : { title: t(($) => $.capturedMessages.noRecords) }}
+        empty={(shown) =>
+          shown.search ? textFilter.empty : { title: t(($) => $.capturedMessages.noRecords) }
+        }
         onRowClick={(record) =>
           void navigate({
             to: capturedMessageRoute.to,

@@ -80,7 +80,7 @@ export function RuleDetailPage() {
 
 function RuleDetail() {
   const { formatDateTime } = useFormat()
-  const { page } = rulesDetailRoute.useSearch()
+  const search = rulesDetailRoute.useSearch()
   const pageNavigate = rulesDetailRoute.useNavigate()
   const { t } = useTranslation()
   const { workspaceId, ruleId } = rulesDetailRoute.useParams()
@@ -146,14 +146,16 @@ function RuleDetail() {
       {rule.live ? <RuleVersionSummary version={rule.live} /> : null}
 
       <PagedTable
-        page={page}
+        search={search}
         onPageChange={(next) =>
           void pageNavigate({ search: withPage(next), viewTransition: false })
         }
-        options={(query) => siteRuleFiringsListOptions({ path: { workspaceId, ruleId }, query })}
+        options={(_shown, query) =>
+          siteRuleFiringsListOptions({ path: { workspaceId, ruleId }, query })
+        }
         loadErrorTitle={t(($) => $.alerts.firingsLoadErrorTitle)}
         collection={t(($) => $.rules.firingsTitle)}
-        empty={{ title: t(($) => $.rules.noFirings) }}
+        empty={() => ({ title: t(($) => $.rules.noFirings) })}
         columns={[
           {
             accessor: 'createdAt',

@@ -51,7 +51,8 @@ export function RulesListPage() {
     errorTitle: t(($) => $.alerts.ruleDeleteErrorTitle),
     consequence: t(($) => $.confirmations.deleteRule),
   })
-  const { page, search } = rulesRoute.useSearch()
+  const listSearch = rulesRoute.useSearch()
+  const { search } = listSearch
   const routeNavigate = rulesRoute.useNavigate()
   const textFilter = useTableSearch(
     search,
@@ -68,14 +69,14 @@ export function RulesListPage() {
     <Stack flex={1}>
       {publishReview.modal}
       <PagedTable
-        page={page}
+        search={listSearch}
         onPageChange={(next) =>
           void routeNavigate({ search: withPage(next), viewTransition: false })
         }
-        options={(query) =>
+        options={(shown, query) =>
           siteRulesListOptions({
             path: { workspaceId },
-            query: { ...query, ...(search && { search }) },
+            query: { ...query, ...(shown.search && { search: shown.search }) },
           })
         }
         loadErrorTitle={t(($) => $.alerts.ruleLoadErrorTitle)}
@@ -90,8 +91,8 @@ export function RulesListPage() {
             />
           ),
         }}
-        empty={
-          search
+        empty={(shown) =>
+          shown.search
             ? textFilter.empty
             : {
                 title: t(($) => $.rules.noRecords),
