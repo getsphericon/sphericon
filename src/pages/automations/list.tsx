@@ -9,6 +9,7 @@ import {
   IconUpload,
 } from '@tabler/icons-react'
 import { useNavigate } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ArchiveViewControl } from '../../components/ArchiveViewControl.tsx'
@@ -26,7 +27,6 @@ import {
   siteAutomationsPublishMutation,
   siteAutomationsArchiveMutation,
   siteAutomationsDeactivateMutation,
-  siteAutomationsListOptions,
   siteAutomationsUnarchiveMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { SiteAutomationsSort } from '../../generated/site/types.gen.ts'
@@ -40,6 +40,7 @@ import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/
 import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { getApiErrorMessage, isPostalAddressRequiredError } from '../../utils/apiErrors.ts'
+import { automationsListQuery } from '../../utils/listQueries.ts'
 import { AutomationStatusBadge } from './AutomationStatusBadge.tsx'
 import { AutomationCreateModal } from './create.tsx'
 import { usePublishReview } from './usePublishReview.tsx'
@@ -136,6 +137,7 @@ export function AutomationsListPage() {
     t(($) => $.automations.searchPlaceholder),
     (value) => changeSearch({ name: value }),
   )
+  const filtered = Boolean(name || state)
   const clearFilters = () => {
     textFilter.header.onClearDraft()
     void routeNavigate({ search: {}, replace: true, viewTransition: false })
@@ -160,28 +162,25 @@ export function AutomationsListPage() {
   // A search or filter that matches nothing offers to clear it, not to create the first
   // automation; the archived view is another place, not the list to create in, so its empty state
   // invites nothing (docs/standards/ui.md, "Empty states").
-  const empty = (shown: ListSearch) => {
-    if (shown.name || shown.state) {
-      return {
-        title: t(($) => $.automations.noMatches),
-        action: (
-          <Button variant="default" onClick={clearFilters}>
-            {t(($) => $.table.clearFilter)}
-          </Button>
-        ),
-      }
-    }
-    if (shown.archived) {
-      return { title: t(($) => $.automations.noArchivedRecords) }
-    }
-    return {
-      title: t(($) => $.automations.noRecords),
+  let empty: { title: string; action?: ReactNode } = {
+    title: t(($) => $.automations.noRecords),
+    action: (
+      <Button variant="default" onClick={openCreate}>
+        {t(($) => $.automations.addAutomation)}
+      </Button>
+    ),
+  }
+  if (filtered) {
+    empty = {
+      title: t(($) => $.automations.noMatches),
       action: (
-        <Button variant="default" onClick={openCreate}>
-          {t(($) => $.automations.addAutomation)}
+        <Button variant="default" onClick={clearFilters}>
+          {t(($) => $.table.clearFilter)}
         </Button>
       ),
     }
+  } else if (archived) {
+    empty = { title: t(($) => $.automations.noArchivedRecords) }
   }
 
   // A row's actions in the order of docs/standards/ui.md: view, edit, the others. Publish and
@@ -260,23 +259,10 @@ export function AutomationsListPage() {
       <AutomationCreateModal opened={createOpened} onClose={closeCreate} />
       {publishReview.modal}
       <PagedTable
-        search={search}
         onPageChange={(next) =>
           void routeNavigate({ search: withPage(next), viewTransition: false })
         }
-        options={(shown, query) =>
-          siteAutomationsListOptions({
-            path: { workspaceId },
-            query: {
-              ...query,
-              archived: shown.archived ?? false,
-              ...(shown.name && { name: shown.name }),
-              ...(shown.state && { state: shown.state }),
-              ...(shown.sort && { sort: shown.sort }),
-              ...(shown.direction && { direction: shown.direction }),
-            },
-          })
-        }
+        options={automationsListQuery(workspaceId, search)}
         loadErrorTitle={t(($) => $.alerts.automationLoadErrorTitle)}
         collection={t(($) => $.nav.automations)}
         pageHeader={{

@@ -7,11 +7,11 @@ import { FilterTextInput } from '../../components/FilterInputs.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { useTableSearch } from '../../components/useTableSearch.tsx'
-import { siteSkippedEntriesListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as skippedEntriesRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/skipped-entries.tsx'
 import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
+import { skippedEntriesListQuery } from '../../utils/listQueries.ts'
 
 /** The link from an automation's report to the entries its entry checks refused. */
 export function SkippedEntriesLink({
@@ -60,16 +60,10 @@ export function SkippedEntriesPage() {
   return (
     <Stack flex={1}>
       <PagedTable
-        search={search}
         onPageChange={(next) =>
           void pageNavigate({ search: withPage(next), viewTransition: false })
         }
-        options={(shown, query) =>
-          siteSkippedEntriesListOptions({
-            path: { workspaceId, automationId },
-            query: { ...query, ...(shown.contactId ? { contactId: shown.contactId } : {}) },
-          })
-        }
+        options={skippedEntriesListQuery(workspaceId, automationId, search)}
         loadErrorTitle={t(($) => $.automations.skippedEntriesLoadError)}
         collection={t(($) => $.automations.skippedEntriesTitle)}
         pageHeader={{
@@ -79,8 +73,8 @@ export function SkippedEntriesPage() {
         }}
         // A contact that matches nothing is not an automation that skipped nobody: it offers to
         // clear the filter.
-        empty={(shown) =>
-          shown.contactId
+        empty={
+          contactId
             ? { ...textFilter.empty, title: t(($) => $.automations.noSkippedEntriesMatch) }
             : { title: t(($) => $.automations.noSkippedEntries) }
         }

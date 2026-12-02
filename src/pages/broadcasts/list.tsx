@@ -1,6 +1,7 @@
 import { Button, Group, Menu, Stack, Text } from '@mantine/core'
 import { IconArchive, IconArchiveOff, IconChartBar, IconPencil, IconX } from '@tabler/icons-react'
 import { useNavigate } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ArchiveViewControl } from '../../components/ArchiveViewControl.tsx'
@@ -13,7 +14,6 @@ import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { ActiveTableFilters } from '../../components/TableFilters.tsx'
 import {
   siteBroadcastsArchiveMutation,
-  siteBroadcastsListOptions,
   siteBroadcastsUnarchiveMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteBroadcastResource } from '../../generated/site/types.gen.ts'
@@ -24,6 +24,7 @@ import { Route as broadcastsReportRoute } from '../../routes/workspaces/$workspa
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
 import { Route as broadcastsCreateRoute } from '../../routes/workspaces/$workspaceId/broadcasts/new.tsx'
 import { withPage } from '../../searchSchemas.ts'
+import { broadcastsListQuery } from '../../utils/listQueries.ts'
 import type { FieldColumn } from '../../utils/tableColumns.ts'
 import { BroadcastHoldBadge } from './BroadcastHold.tsx'
 import { BroadcastStatusBadge } from './BroadcastStatusBadge.tsx'
@@ -77,57 +78,43 @@ export function BroadcastsListPage() {
     })
   }
 
-  const empty = (shown: typeof search) => {
-    if (shown.channel || shown.status) {
-      return {
-        title: t(($) => $.broadcasts.noMatches),
-        action: (
-          <Button
-            variant="default"
-            onClick={() =>
-              void routeNavigate({
-                search: {},
-                replace: true,
-                viewTransition: false,
-              })
-            }
-          >
-            {t(($) => $.table.clearFilter)}
-          </Button>
-        ),
-      }
-    }
-    if (shown.archived) {
-      return { title: t(($) => $.broadcasts.noArchived) }
-    }
-    return {
-      title: t(($) => $.broadcasts.noRecords),
+  let empty: { title: string; action?: ReactNode } = {
+    title: t(($) => $.broadcasts.noRecords),
+    action: (
+      <ButtonLink variant="default" to={broadcastsCreateRoute.to} params={{ workspaceId }}>
+        {t(($) => $.broadcasts.addBroadcast)}
+      </ButtonLink>
+    ),
+  }
+  if (channel || status) {
+    empty = {
+      title: t(($) => $.broadcasts.noMatches),
       action: (
-        <ButtonLink variant="default" to={broadcastsCreateRoute.to} params={{ workspaceId }}>
-          {t(($) => $.broadcasts.addBroadcast)}
-        </ButtonLink>
+        <Button
+          variant="default"
+          onClick={() =>
+            void routeNavigate({
+              search: {},
+              replace: true,
+              viewTransition: false,
+            })
+          }
+        >
+          {t(($) => $.table.clearFilter)}
+        </Button>
       ),
     }
+  } else if (archived) {
+    empty = { title: t(($) => $.broadcasts.noArchived) }
   }
 
   return (
     <Stack flex={1}>
       <PagedTable
-        search={search}
         onPageChange={(next) =>
           void routeNavigate({ search: withPage(next), viewTransition: false })
         }
-        options={(shown, query) =>
-          siteBroadcastsListOptions({
-            path: { workspaceId },
-            query: {
-              ...query,
-              archived: shown.archived ?? false,
-              ...(shown.channel && { channel: shown.channel }),
-              ...(shown.status && { status: [shown.status] }),
-            },
-          })
-        }
+        options={broadcastsListQuery(workspaceId, search)}
         loadErrorTitle={t(($) => $.alerts.broadcastLoadErrorTitle)}
         collection={t(($) => $.nav.broadcasts)}
         pageHeader={{

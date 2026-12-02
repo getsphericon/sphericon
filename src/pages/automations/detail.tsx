@@ -13,7 +13,6 @@ import { EditLink } from '../../components/ResourceLinks.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import {
   siteAutomationsGetOptions,
-  siteEnrollmentsListOptions,
   siteIntegrationsGetOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { AutomationVersion } from '../../generated/site/types.gen.ts'
@@ -22,6 +21,7 @@ import { Route as automationsEditRoute } from '../../routes/workspaces/$workspac
 import { Route as automationsDetailRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/index.tsx'
 import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
+import { enrollmentsListQuery } from '../../utils/listQueries.ts'
 import { AutomationReport } from './AutomationReport.tsx'
 import { AutomationStatusBadge } from './AutomationStatusBadge.tsx'
 import { automationDraftActions } from './draftActions.ts'
@@ -202,16 +202,13 @@ function AutomationDetail() {
       />
 
       <PagedTable
-        search={search}
         onPageChange={(next) =>
           void pageNavigate({ search: withPage(next), viewTransition: false })
         }
-        options={(_shown, query) =>
-          siteEnrollmentsListOptions({ path: { workspaceId, automationId }, query })
-        }
+        options={enrollmentsListQuery(workspaceId, automationId, search)}
         loadErrorTitle={t(($) => $.alerts.loadErrorTitle)}
         collection={t(($) => $.automations.enrollmentsTitle)}
-        empty={() => ({ title: t(($) => $.automations.noEnrollments) })}
+        empty={{ title: t(($) => $.automations.noEnrollments) }}
         columns={[
           {
             accessor: 'contactId',

@@ -13,7 +13,6 @@ import {
   siteRulesPublishMutation,
   siteRulesDeactivateMutation,
   siteRulesDeleteMutation,
-  siteRulesListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteRuleResource } from '../../generated/site/types.gen.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
@@ -23,6 +22,7 @@ import { Route as rulesDetailRoute } from '../../routes/workspaces/$workspaceId/
 import { Route as rulesRoute } from '../../routes/workspaces/$workspaceId/rules/index.tsx'
 import { Route as rulesCreateRoute } from '../../routes/workspaces/$workspaceId/rules/new.tsx'
 import { withPage } from '../../searchSchemas.ts'
+import { rulesListQuery } from '../../utils/listQueries.ts'
 import type { FieldColumn } from '../../utils/tableColumns.ts'
 import { RuleStatusBadge } from './RuleStatusBadge.tsx'
 import { usePublishReview } from './usePublishReview.tsx'
@@ -69,16 +69,10 @@ export function RulesListPage() {
     <Stack flex={1}>
       {publishReview.modal}
       <PagedTable
-        search={listSearch}
         onPageChange={(next) =>
           void routeNavigate({ search: withPage(next), viewTransition: false })
         }
-        options={(shown, query) =>
-          siteRulesListOptions({
-            path: { workspaceId },
-            query: { ...query, ...(shown.search && { search: shown.search }) },
-          })
-        }
+        options={rulesListQuery(workspaceId, listSearch)}
         loadErrorTitle={t(($) => $.alerts.ruleLoadErrorTitle)}
         collection={t(($) => $.nav.rules)}
         pageHeader={{
@@ -91,8 +85,8 @@ export function RulesListPage() {
             />
           ),
         }}
-        empty={(shown) =>
-          shown.search
+        empty={
+          search
             ? textFilter.empty
             : {
                 title: t(($) => $.rules.noRecords),

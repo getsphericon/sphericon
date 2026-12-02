@@ -13,7 +13,6 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { EditLink } from '../../components/ResourceLinks.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import {
-  siteRuleFiringsListOptions,
   siteRulesDeactivateMutation,
   siteRulesGetOptions,
   siteRulesGetQueryKey,
@@ -26,6 +25,7 @@ import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
 import { Route as rulesDetailRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
+import { ruleFiringsListQuery } from '../../utils/listQueries.ts'
 import { ruleDraftActions } from './draftActions.ts'
 import { RuleStatusBadge } from './RuleStatusBadge.tsx'
 import { usePublishReview } from './usePublishReview.tsx'
@@ -146,16 +146,13 @@ function RuleDetail() {
       {rule.live ? <RuleVersionSummary version={rule.live} /> : null}
 
       <PagedTable
-        search={search}
         onPageChange={(next) =>
           void pageNavigate({ search: withPage(next), viewTransition: false })
         }
-        options={(_shown, query) =>
-          siteRuleFiringsListOptions({ path: { workspaceId, ruleId }, query })
-        }
+        options={ruleFiringsListQuery(workspaceId, ruleId, search)}
         loadErrorTitle={t(($) => $.alerts.firingsLoadErrorTitle)}
         collection={t(($) => $.rules.firingsTitle)}
-        empty={() => ({ title: t(($) => $.rules.noFirings) })}
+        empty={{ title: t(($) => $.rules.noFirings) }}
         columns={[
           {
             accessor: 'createdAt',
