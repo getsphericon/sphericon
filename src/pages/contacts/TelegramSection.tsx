@@ -1,8 +1,11 @@
-import { Button, Group, Menu, Stack, Table, Text, Title } from '@mantine/core'
+import { Button, Group, Menu, Stack, Table, Text } from '@mantine/core'
 import { useClipboard } from '@mantine/hooks'
+import { IconChevronDown, IconCopy } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { headerControl } from '../../components/headerControl.ts'
+import { PageHeader } from '../../components/PageHeader.tsx'
 import { TableRefresh } from '../../components/TableRefresh.tsx'
 import {
   siteIntegrationsListOptions,
@@ -11,6 +14,8 @@ import {
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+
+const copyIcon = <IconCopy size={14} aria-hidden />
 
 interface Props {
   workspaceId: string
@@ -45,34 +50,42 @@ export function TelegramSection({ workspaceId, contactId }: Props) {
 
   return (
     <Stack>
-      <Group justify="space-between">
-        <Title order={5}>{t(($) => $.contacts.telegramTitle)}</Title>
-        {bots.length === 1 ? (
-          <Button
-            variant="default"
-            loading={issue.isPending}
-            onClick={() => copyLink(bots[0]?.id ?? '')}
-          >
-            {t(($) => $.contacts.telegramCopyLink)}
-          </Button>
-        ) : null}
-        {bots.length > 1 ? (
-          <Menu>
-            <Menu.Target>
-              <Button variant="default" loading={issue.isPending}>
-                {t(($) => $.contacts.telegramCopyLink)}
-              </Button>
-            </Menu.Target>
-            <Menu.Dropdown>
-              {bots.map((bot) => (
-                <Menu.Item key={bot.id} onClick={() => copyLink(bot.id)}>
-                  {bot.name}
-                </Menu.Item>
-              ))}
-            </Menu.Dropdown>
-          </Menu>
-        ) : null}
-      </Group>
+      <PageHeader order={5} title={t(($) => $.contacts.telegramTitle)}>
+        <Group gap="xs">
+          {bots.length === 1 ? (
+            <Button
+              {...headerControl}
+              leftSection={copyIcon}
+              loading={issue.isPending}
+              onClick={() => copyLink(bots[0]?.id ?? '')}
+            >
+              {t(($) => $.contacts.telegramCopyLink)}
+            </Button>
+          ) : null}
+          {/* With several bots the control opens a menu of them: a chevron at its right says so. */}
+          {bots.length > 1 ? (
+            <Menu position="bottom-end">
+              <Menu.Target>
+                <Button
+                  {...headerControl}
+                  leftSection={copyIcon}
+                  rightSection={<IconChevronDown size={14} aria-hidden />}
+                  loading={issue.isPending}
+                >
+                  {t(($) => $.contacts.telegramCopyLink)}
+                </Button>
+              </Menu.Target>
+              <Menu.Dropdown>
+                {bots.map((bot) => (
+                  <Menu.Item key={bot.id} onClick={() => copyLink(bot.id)}>
+                    {bot.name}
+                  </Menu.Item>
+                ))}
+              </Menu.Dropdown>
+            </Menu>
+          ) : null}
+        </Group>
+      </PageHeader>
       <TableRefresh
         queryKey={siteTelegramListBindingsOptions({ path: { workspaceId, contactId } }).queryKey}
       />

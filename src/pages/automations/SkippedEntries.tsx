@@ -1,9 +1,11 @@
 import { Stack } from '@mantine/core'
+import { IconPlayerSkipForward } from '@tabler/icons-react'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { FilterTextInput } from '../../components/FilterInputs.tsx'
+import { headerControl } from '../../components/headerControl.ts'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { useTableSearch } from '../../components/useTableSearch.tsx'
@@ -24,7 +26,8 @@ export function SkippedEntriesLink({
   const { t } = useTranslation()
   return (
     <ButtonLink
-      variant="default"
+      {...headerControl}
+      leftSection={<IconPlayerSkipForward size={14} aria-hidden />}
       to={skippedEntriesRoute.to}
       params={{ workspaceId, automationId }}
     >

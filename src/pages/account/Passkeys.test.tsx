@@ -85,7 +85,7 @@ test('adding a Passkey passes the options to the authenticator and finishes with
   )
   const { screen } = await renderWithRouter(<Passkeys />)
 
-  await screen.getByRole('button', { name: 'Add a passkey' }).click()
+  await screen.getByRole('button', { name: 'Add passkey' }).click()
   await screen.getByLabelText(/^Name this passkey/).fill('My laptop')
   await screen.getByLabelText(/^Current password/).fill('secret-password')
   await screen.getByRole('button', { name: 'Continue' }).click()
@@ -107,7 +107,7 @@ test('a User with no password adds one after a fresh provider login, with no pas
   )
   const { screen } = await renderWithRouter(<Passkeys />)
 
-  await screen.getByRole('button', { name: 'Add a passkey' }).click()
+  await screen.getByRole('button', { name: 'Add passkey' }).click()
   await screen.getByLabelText(/^Name this passkey/).fill('My laptop')
   await screen.getByRole('button', { name: 'Continue' }).click()
 
@@ -118,7 +118,7 @@ test('a User with no password and no fresh provider login is sent to sign in aga
   serve({ items: [], available: true, passwordSet: false, identityProofFresh: false })
   const { screen } = await renderWithRouter(<Passkeys />)
 
-  await screen.getByRole('button', { name: 'Add a passkey' }).click()
+  await screen.getByRole('button', { name: 'Add passkey' }).click()
 
   await expect.element(screen.getByText('Confirm it is you')).toBeVisible()
   const verifyWithAPasskeyButton = screen
@@ -161,7 +161,7 @@ test('a User with no password and a Passkey proves it with a Passkey check', asy
   )
   const { screen } = await renderWithRouter(<Passkeys />)
 
-  await screen.getByRole('button', { name: 'Add a passkey' }).click()
+  await screen.getByRole('button', { name: 'Add passkey' }).click()
   await screen.getByRole('button', { name: 'Verify with a passkey' }).click()
 
   await expect.poll(() => finished).toEqual([{ credential: ASSERTION }])
@@ -180,7 +180,7 @@ test('a refused registration is reported', async () => {
   )
   const { screen } = await renderWithRouter(<Passkeys />)
 
-  await screen.getByRole('button', { name: 'Add a passkey' }).click()
+  await screen.getByRole('button', { name: 'Add passkey' }).click()
   await screen.getByLabelText(/^Name this passkey/).fill('My laptop')
   await screen.getByLabelText(/^Current password/).fill('secret-password')
   await screen.getByRole('button', { name: 'Continue' }).click()

@@ -1,9 +1,12 @@
-import { Button, Group, Modal, Stack, Text, Textarea, TextInput, Title } from '@mantine/core'
+import { Button, Group, Modal, Stack, Text, Textarea, TextInput } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
+import { IconBan, IconCircleCheck } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
+import { headerControl } from '../../components/headerControl.ts'
+import { PageHeader } from '../../components/PageHeader.tsx'
 import {
   siteSmsConsentsConfirmMutation,
   siteSmsConsentsGetOptions,
@@ -92,19 +95,28 @@ export function SmsSection({ workspaceId, contactId }: Props) {
 
   return (
     <Stack>
-      <Group justify="space-between">
-        <Title order={5}>{t(($) => $.contacts.smsTitle)}</Title>
+      <PageHeader order={5} title={t(($) => $.contacts.smsTitle)}>
         <Group gap="xs">
-          <Button variant="default" onClick={openConsent}>
+          <Button
+            {...headerControl}
+            leftSection={<IconCircleCheck size={14} aria-hidden />}
+            onClick={openConsent}
+          >
             {t(($) => $.contacts.smsRecordConsent)}
           </Button>
+          {/* Not red: a consent recorded later undoes an opt-out (docs/standards/ui.md). */}
           {stop ? null : (
-            <Button variant="default" color="red" loading={optOut.isPending} onClick={onOptOut}>
+            <Button
+              {...headerControl}
+              leftSection={<IconBan size={14} aria-hidden />}
+              loading={optOut.isPending}
+              onClick={onOptOut}
+            >
               {t(($) => $.contacts.smsRecordOptOut)}
             </Button>
           )}
         </Group>
-      </Group>
+      </PageHeader>
       {stop ? (
         <Stack gap={0}>
           <Text c="red" size="sm">
