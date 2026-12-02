@@ -692,6 +692,41 @@
     "websiteUrlDescription": "The https address of your site, where the starter templates' buttons link",
     "websiteUrlLabel": "Website"
   },
+  "broadcastReport": {
+    "allFigures": "All figures",
+    "base": {
+      "delivered": "of delivered",
+      "opened": "of opened",
+      "recipients": "of recipients",
+      "sent": "of sent",
+      "tracked": "of tracked sent"
+    },
+    "columns": {
+      "bar": "Share as a bar",
+      "base": "Over",
+      "count": "Count",
+      "figure": "Figure",
+      "share": "Share"
+    },
+    "groups": {
+      "delivery": "Delivery",
+      "engagement": "Engagement",
+      "revenue": "Revenue",
+      "sending": "Sending"
+    },
+    "headlineBase": {
+      "recipients_one": "of {{count, number}} recipient",
+      "recipients_other": "of {{count, number}} recipients",
+      "sent_one": "of {{count, number}} sent",
+      "sent_other": "of {{count, number}} sent",
+      "tracked_one": "of {{count, number}} tracked sent",
+      "tracked_other": "of {{count, number}} tracked sent"
+    },
+    "noClicks": "No click is recorded yet",
+    "sentAt": "Sent {{date}}",
+    "spamComplaints": "Spam complaints",
+    "subject": "Subject: {{subject}}"
+  },
   "broadcasts": {
     "actions": "Broadcast actions",
     "addBroadcast": "Add broadcast",
@@ -805,11 +840,8 @@
       "clicked": "Clicked",
       "clickRate": "Click rate",
       "clickToOpenRate": "Click-to-open",
-      "complained": "Complained",
       "delivered": "Delivered",
-      "deliveryRate": "Delivery rate",
       "failed": "Failed",
-      "failureRate": "Failure rate",
       "opened": "Opened",
       "openRate": "Open rate",
       "pending": "Pending",
@@ -2008,7 +2040,6 @@
       "send_cap": "Send cap",
       "sending_window": "Sending window closed"
     },
-    "skippedHint": "Why recipients were skipped: a skipped send is final for its recipient and never retried",
     "skippedReason": {
       "contact_erased": "Contact erased",
       "control_group": "In the control group",
@@ -2019,10 +2050,7 @@
       "unconfirmed": "Not confirmed",
       "unsubscribed_everything": "Unsubscribed from everything",
       "unsubscribed_source": "Unsubscribed from this sender"
-    },
-    "skippedTitle": "Skipped by reason",
-    "waitingHint": "Recipients whose send waits now, and what for: each goes out once its wait ends",
-    "waitingTitle": "Waiting now"
+    }
   },
   "overview": {
     "attention": {

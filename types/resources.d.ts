@@ -688,6 +688,38 @@ export default interface Resources {
       "websiteUrlDescription": "The https address of your site, where the starter templates' buttons link",
       "websiteUrlLabel": "Website"
     },
+    "broadcastReport": {
+      "allFigures": "All figures",
+      "base": {
+        "delivered": "of delivered",
+        "opened": "of opened",
+        "recipients": "of recipients",
+        "sent": "of sent",
+        "tracked": "of tracked sent"
+      },
+      "columns": {
+        "bar": "Share as a bar",
+        "base": "Over",
+        "count": "Count",
+        "figure": "Figure",
+        "share": "Share"
+      },
+      "groups": {
+        "delivery": "Delivery",
+        "engagement": "Engagement",
+        "revenue": "Revenue",
+        "sending": "Sending"
+      },
+      "headlineBase": {
+        "recipients": "of {{count, number}} recipient" | "of {{count, number}} recipients",
+        "sent": "of {{count, number}} sent" | "of {{count, number}} sent",
+        "tracked": "of {{count, number}} tracked sent" | "of {{count, number}} tracked sent"
+      },
+      "noClicks": "No click is recorded yet",
+      "sentAt": "Sent {{date}}",
+      "spamComplaints": "Spam complaints",
+      "subject": "Subject: {{subject}}"
+    },
     "broadcasts": {
       "actions": "Broadcast actions",
       "addBroadcast": "Add broadcast",
@@ -793,11 +825,8 @@ export default interface Resources {
         "clickRate": "Click rate",
         "clickToOpenRate": "Click-to-open",
         "clicked": "Clicked",
-        "complained": "Complained",
         "delivered": "Delivered",
-        "deliveryRate": "Delivery rate",
         "failed": "Failed",
-        "failureRate": "Failure rate",
         "openRate": "Open rate",
         "opened": "Opened",
         "pending": "Pending",
@@ -1988,7 +2017,6 @@ export default interface Resources {
         "send_cap": "Send cap",
         "sending_window": "Sending window closed"
       },
-      "skippedHint": "Why recipients were skipped: a skipped send is final for its recipient and never retried",
       "skippedReason": {
         "contact_erased": "Contact erased",
         "control_group": "In the control group",
@@ -1999,10 +2027,7 @@ export default interface Resources {
         "unconfirmed": "Not confirmed",
         "unsubscribed_everything": "Unsubscribed from everything",
         "unsubscribed_source": "Unsubscribed from this sender"
-      },
-      "skippedTitle": "Skipped by reason",
-      "waitingHint": "Recipients whose send waits now, and what for: each goes out once its wait ends",
-      "waitingTitle": "Waiting now"
+      }
     },
     "overview": {
       "attention": {

@@ -7,9 +7,16 @@ import { DataTable } from './DataTable.tsx'
 
 /**
  * The clicked links of a Broadcast or an Automation, with how often each was. Renders nothing
- * while no click is recorded: the figures above stay the report.
+ * while no click is recorded: the figures above stay the report. Without its title where a tab
+ * already names it.
  */
-export function LinkClickTable({ links }: { links: LinkClicks[] }) {
+export function LinkClickTable({
+  links,
+  withTitle = true,
+}: {
+  links: LinkClicks[]
+  withTitle?: boolean
+}) {
   const { t } = useTranslation()
   const { formatNumber } = useFormat()
 
@@ -19,7 +26,7 @@ export function LinkClickTable({ links }: { links: LinkClicks[] }) {
 
   return (
     <Stack gap="xs">
-      <Title order={5}>{t(($) => $.linkClicks.title)}</Title>
+      {withTitle && <Title order={5}>{t(($) => $.linkClicks.title)}</Title>}
       <Text size="sm" c="dimmed">
         {t(($) => $.linkClicks.hint)}
       </Text>
