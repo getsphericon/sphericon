@@ -41,7 +41,6 @@ const segmentResource = defineResource({
       : undefined,
 })
 
-// Function declarations (hoisted) because the route files and this module import each other.
 export function SegmentCreatePage() {
   return <segmentResource.CreatePage />
 }

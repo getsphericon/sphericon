@@ -85,8 +85,6 @@ import { ProviderLimitFields } from './ProviderLimitFields.tsx'
 import { ProviderLimitModal } from './ProviderLimitModal.tsx'
 import { ProviderLimitStatus } from './ProviderLimitStatus.tsx'
 
-type ProviderKind = IntegrationProvider
-
 // What the first step offers: SES-compatible services speak the SES API at an endpoint of their own.
 type Tile = IntegrationProvider | 'sesCompatible'
 
@@ -107,13 +105,13 @@ const TILES: Tile[] = [...zIntegrationProvider.options, 'sesCompatible' as const
 )
 
 // The provider a tile connects.
-function providerOf(tile: Tile): ProviderKind {
+function providerOf(tile: Tile): IntegrationProvider {
   return tile === 'sesCompatible' ? 'ses' : tile
 }
 
 // The Channel each provider sends on (an Integration serves one Channel, ADR 0074). The API reads
 // it back on each Integration as `channel`; a form for a provider not connected yet has none to read.
-const CHANNEL_OF: Record<ProviderKind, IntegrationChannel> = {
+const CHANNEL_OF: Record<IntegrationProvider, IntegrationChannel> = {
   ses: 'email',
   smtp: 'email',
   inbox: 'email',

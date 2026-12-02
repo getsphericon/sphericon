@@ -5,6 +5,7 @@ import { useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { DraftActions } from '../../components/DraftControls.tsx'
+import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { PostalAddressNotice } from '../../components/PostalAddressNotice.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { ChangedNotice } from '../../editing/ChangedNotice.tsx'
@@ -46,7 +47,6 @@ import {
   updateWaitForEvent,
 } from './flowEdits.ts'
 import { TRIGGER_NODE_ID } from './flowLayout.ts'
-import { LeaveGuard } from './LeaveGuard.tsx'
 import { useNodeErrors } from './nodeErrors.ts'
 import { refusedNodes } from './refusedNodes.ts'
 import type { NodeRefusal } from './refusedNodes.ts'
@@ -271,18 +271,26 @@ export function AutomationBuilder({ workspaceId, automation }: AutomationBuilder
 
   // Removing a single Step or an empty path needs no confirmation (docs/standards/ui.md): it is
   // quickly made again. A fork or a path holding Steps asks first, naming how many go with it.
-  const removeWithSteps = (count: number, label: string, onConfirm: () => void) => {
+  const confirmIfSteps = (
+    count: number,
+    texts: { title: string; description: string },
+    onConfirm: () => void,
+  ) => {
     if (count === 0) {
       onConfirm()
       return
     }
-    confirm({
-      title: t(($) => $.automations.removeWithStepsTitle, { label }),
-      description: t(($) => $.automations.removeWithStepsConfirm, { count, label }),
-      confirmLabel: t(($) => $.automations.removeConfirm),
-      onConfirm,
-    })
+    confirm({ ...texts, confirmLabel: t(($) => $.automations.removeConfirm), onConfirm })
   }
+  const removeWithSteps = (count: number, label: string, onConfirm: () => void) =>
+    confirmIfSteps(
+      count,
+      {
+        title: t(($) => $.automations.removeWithStepsTitle, { label }),
+        description: t(($) => $.automations.removeWithStepsConfirm, { count, label }),
+      },
+      onConfirm,
+    )
   const errors = nodeErrors(flow)
   const errorOf = (id: string): string | null =>
     (checked.has(id) ? errors.find((node) => node.id === id)?.message : undefined) ??
@@ -300,20 +308,17 @@ export function AutomationBuilder({ workspaceId, automation }: AutomationBuilder
     // the path holds Steps, naming how many go with it.
     onAwaitedForm: (id, awaited) => {
       unrefuse(id)
-      const switched = () => edit((current) => setAwaitedForm(current, id, awaited))
       const step = allSteps(latest.current.path).find((s) => s.id === id)
       const unknown = step?.kind === 'wait_for_event' ? step.unknown : null
       const count = awaited === 'event' && unknown !== null ? allSteps(unknown).length : 0
-      if (count === 0) {
-        switched()
-        return
-      }
-      confirm({
-        title: t(($) => $.automations.removeUnknownPathTitle),
-        description: t(($) => $.automations.waitForEvent.removeUnknownPathConfirm, { count }),
-        confirmLabel: t(($) => $.automations.removeConfirm),
-        onConfirm: switched,
-      })
+      confirmIfSteps(
+        count,
+        {
+          title: t(($) => $.automations.removeUnknownPathTitle),
+          description: t(($) => $.automations.waitForEvent.removeUnknownPathConfirm, { count }),
+        },
+        () => edit((current) => setAwaitedForm(current, id, awaited)),
+      )
     },
     onPaths: (id, patches) => edit((current) => updateFork(current, id, patches)),
     onAddPath: (id) => edit((current) => addPath(current, id).flow),
@@ -342,7 +347,8 @@ export function AutomationBuilder({ workspaceId, automation }: AutomationBuilder
       trapFocus={false}
       transitionProps={{ duration: 0 }}
     >
-      <LeaveGuard wouldLose={wouldLose(content)} />
+      {/* Asks only for changes leaving would lose: what a pending Save carries does not ask. */}
+      <LeaveDialog dirty={wouldLose(content)} message={t(($) => $.automations.leaveMessage)} />
       {publishReview.modal}
       <Stack gap={0} h="100dvh">
         <Title order={1} px="md">

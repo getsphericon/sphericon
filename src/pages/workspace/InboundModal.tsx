@@ -1,5 +1,4 @@
 import { Alert, Button, Group, Modal, Stack, Text } from '@mantine/core'
-import { modals } from '@mantine/modals'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
@@ -9,8 +8,8 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { siteIntegrationsGetOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteIntegrationResource } from '../../generated/site/types.gen.ts'
+import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import type { ResourceEditor } from '../../resources/defineResource.tsx'
-import { hasErrorStatus } from '../../utils/apiErrors.ts'
 import { InboundEditForm } from './inboundEditor.ts'
 import type { inboundOperations } from './inboundEditor.ts'
 import { useIntegrationGone } from './integrationGone.ts'
@@ -68,13 +67,7 @@ function LoadedInbound({
       loaded={data}
       titled={false}
       // An Integration deleted while the window was open closes it and reloads the list.
-      onFailed={(error) => {
-        if (!hasErrorStatus(error, [404])) {
-          return false
-        }
-        void gone(errorTitle)(error)
-        return true
-      }}
+      onFailed={(error) => gone(error, errorTitle)}
     >
       {(stored, editor) => <InboundHook stored={stored} editor={editor} />}
     </InboundEditForm>
@@ -91,23 +84,16 @@ function InboundHook({
   editor: ResourceEditor<InboundOperation>
 }) {
   const { t } = useTranslation()
+  const confirm = useConfirmation()
   const telegram = stored.provider === 'telegram'
 
   const onRegenerate = () => {
-    modals.openConfirmModal({
+    confirm({
       title: t(($) => $.settings.integrations.inbound.regenerateConfirmTitle),
-      children: (
-        <Text>
-          {telegram
-            ? t(($) => $.settings.integrations.inbound.telegramRegenerateConfirm)
-            : t(($) => $.settings.integrations.inbound.regenerateConfirm)}
-        </Text>
-      ),
-      labels: {
-        cancel: t(($) => $.actions.cancel),
-        confirm: t(($) => $.settings.integrations.inbound.regenerate),
-      },
-      confirmProps: { color: 'red' },
+      description: telegram
+        ? t(($) => $.settings.integrations.inbound.telegramRegenerateConfirm)
+        : t(($) => $.settings.integrations.inbound.regenerateConfirm),
+      confirmLabel: t(($) => $.settings.integrations.inbound.regenerate),
       onConfirm: () => {
         void editor.run('REGENERATE')
       },

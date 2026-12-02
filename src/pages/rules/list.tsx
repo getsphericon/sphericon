@@ -1,4 +1,4 @@
-import { Badge, Group, Menu, Stack } from '@mantine/core'
+import { Group, Menu, Stack } from '@mantine/core'
 import { IconEye, IconPencil, IconPlayerPause, IconTrash, IconUpload } from '@tabler/icons-react'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -24,6 +24,7 @@ import { Route as rulesRoute } from '../../routes/workspaces/$workspaceId/rules/
 import { Route as rulesCreateRoute } from '../../routes/workspaces/$workspaceId/rules/new.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import type { FieldColumn } from '../../utils/tableColumns.ts'
+import { RuleStatusBadge } from './RuleStatusBadge.tsx'
 import { usePublishReview } from './usePublishReview.tsx'
 
 export function RulesListPage() {
@@ -120,13 +121,7 @@ export function RulesListPage() {
           {
             accessor: 'status',
             title: t(($) => $.rules.statusLabel),
-            render: (record) => (
-              <Badge variant="light" color={record.status === 'active' ? 'teal' : 'gray'}>
-                {record.status === 'active'
-                  ? t(($) => $.rules.statusActive)
-                  : t(($) => $.rules.statusInactive)}
-              </Badge>
-            ),
+            render: (record) => <RuleStatusBadge rule={record} />,
           },
           {
             accessor: 'actions',

@@ -27,6 +27,7 @@ import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/ru
 import { Route as rulesDetailRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { ruleDraftActions } from './draftActions.ts'
+import { RuleStatusBadge } from './RuleStatusBadge.tsx'
 import { usePublishReview } from './usePublishReview.tsx'
 
 const resultColor = {
@@ -113,11 +114,7 @@ function RuleDetail() {
               {t(($) => $.rules.statusDeleted)}
             </Badge>
           ) : (
-            <Badge variant="light" color={rule.status === 'active' ? 'teal' : 'gray'}>
-              {rule.status === 'active'
-                ? t(($) => $.rules.statusActive)
-                : t(($) => $.rules.statusInactive)}
-            </Badge>
+            <RuleStatusBadge rule={rule} />
           )}
         </Group>
         <Group gap="xs">

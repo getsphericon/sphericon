@@ -32,7 +32,6 @@ const templateResource = defineResource({
   }),
 })
 
-// Function declarations (hoisted) because the route files and this module import each other.
 export function TemplateCreatePage() {
   return <templateResource.CreatePage />
 }

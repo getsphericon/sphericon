@@ -1,9 +1,9 @@
 import { Card, Flex, Group, Stack, Text, ThemeIcon, Title } from '@mantine/core'
 import { IconAlertTriangle, IconCircleX, IconInfoCircle } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
+import { linkOptions } from '@tanstack/react-router'
 import type { TFunction } from 'i18next'
 import { Fragment } from 'react'
-import type { ComponentType } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
@@ -150,114 +150,92 @@ function rowsOf(items: SiteAttentionItem[]): [string, Row][] {
   )
 }
 
-interface ActionProps {
+interface Subject {
   workspaceId: string
   id: string
-  // label is the link's text in place of the action's own.
-  label?: string
 }
 
-function EmailsAction({ workspaceId }: ActionProps) {
-  const { t } = useTranslation()
-  return (
-    <AnchorLink to={emailRoute.to} params={{ workspaceId }} size="sm">
-      {t(($) => $.overview.attention.actions.emails)}
-    </AnchorLink>
-  )
-}
+// ACTIONS are the places an item is fixed, each named by its label under
+// `overview.attention.actions`. An `object` action opens the object an item is about rather than
+// a page of the Workspace: in a group, each name links to its object and the row has no link of
+// its own.
+const ACTIONS = {
+  emails: {
+    object: false,
+    link: ({ workspaceId }: Subject) => linkOptions({ to: emailRoute.to, params: { workspaceId } }),
+  },
+  channels: {
+    object: false,
+    link: ({ workspaceId }: Subject) =>
+      linkOptions({ to: channelsRoute.to, params: { workspaceId } }),
+  },
+  // credentials opens the form that saves an Integration's credentials again.
+  credentials: {
+    object: true,
+    link: ({ workspaceId, id }: Subject) =>
+      linkOptions({ to: credentialsRoute.to, params: { workspaceId, integrationId: id } }),
+  },
+  broadcast: {
+    object: true,
+    link: ({ workspaceId, id }: Subject) =>
+      linkOptions({ to: broadcastReportRoute.to, params: { workspaceId, broadcastId: id } }),
+  },
+  automation: {
+    object: true,
+    link: ({ workspaceId, id }: Subject) =>
+      linkOptions({ to: automationRoute.to, params: { workspaceId, automationId: id } }),
+  },
+  postalAddress: {
+    object: false,
+    link: ({ workspaceId }: Subject) =>
+      linkOptions({ to: generalRoute.to, params: { workspaceId } }),
+  },
+  webhooks: {
+    object: false,
+    link: ({ workspaceId }: Subject) =>
+      linkOptions({ to: webhooksRoute.to, params: { workspaceId } }),
+  },
+  suppressions: {
+    object: false,
+    link: ({ workspaceId }: Subject) =>
+      linkOptions({ to: suppressionsRoute.to, params: { workspaceId } }),
+  },
+} as const
 
-function ChannelsAction({ workspaceId }: ActionProps) {
-  const { t } = useTranslation()
-  return (
-    <AnchorLink to={channelsRoute.to} params={{ workspaceId }} size="sm">
-      {t(($) => $.overview.attention.actions.channels)}
-    </AnchorLink>
-  )
-}
+type Action = keyof typeof ACTIONS
 
-// CredentialsAction opens the form that saves an Integration's credentials again.
-function CredentialsAction({ workspaceId, id, label }: ActionProps) {
+// ActionLink is the link to where an item is fixed; label is its text in place of the action's
+// own.
+function ActionLink({ action, label, ...subject }: Subject & { action: Action; label?: string }) {
   const { t } = useTranslation()
+  const link = ACTIONS[action].link(subject)
   return (
-    <AnchorLink to={credentialsRoute.to} params={{ workspaceId, integrationId: id }} size="sm">
-      {label ?? t(($) => $.overview.attention.actions.credentials)}
-    </AnchorLink>
-  )
-}
-
-function BroadcastAction({ workspaceId, id, label }: ActionProps) {
-  const { t } = useTranslation()
-  return (
-    <AnchorLink to={broadcastReportRoute.to} params={{ workspaceId, broadcastId: id }} size="sm">
-      {label ?? t(($) => $.overview.attention.actions.broadcast)}
-    </AnchorLink>
-  )
-}
-
-function AutomationAction({ workspaceId, id, label }: ActionProps) {
-  const { t } = useTranslation()
-  return (
-    <AnchorLink to={automationRoute.to} params={{ workspaceId, automationId: id }} size="sm">
-      {label ?? t(($) => $.overview.attention.actions.automation)}
-    </AnchorLink>
-  )
-}
-
-function PostalAddressAction({ workspaceId }: ActionProps) {
-  const { t } = useTranslation()
-  return (
-    <AnchorLink to={generalRoute.to} params={{ workspaceId }} size="sm">
-      {t(($) => $.overview.attention.actions.postalAddress)}
-    </AnchorLink>
-  )
-}
-
-function WebhooksAction({ workspaceId }: ActionProps) {
-  const { t } = useTranslation()
-  return (
-    <AnchorLink to={webhooksRoute.to} params={{ workspaceId }} size="sm">
-      {t(($) => $.overview.attention.actions.webhooks)}
-    </AnchorLink>
-  )
-}
-
-function SuppressionsAction({ workspaceId }: ActionProps) {
-  const { t } = useTranslation()
-  return (
-    <AnchorLink to={suppressionsRoute.to} params={{ workspaceId }} size="sm">
-      {t(($) => $.overview.attention.actions.suppressions)}
+    <AnchorLink {...link} size="sm">
+      {label ?? t(($) => $.overview.attention.actions[action])}
     </AnchorLink>
   )
 }
 
 // ACTION is where each kind of item is fixed; the Send cap refills by itself and has none.
 const ACTION = {
-  sendingDomainEnvelopeBroken: EmailsAction,
-  sendingDomainVerificationLost: EmailsAction,
-  integrationProviderStopped: ChannelsAction,
-  integrationProviderRefused: CredentialsAction,
-  broadcastHeld: BroadcastAction,
-  automationCannotSend: AutomationAction,
-  deliverabilityWarning: SuppressionsAction,
+  sendingDomainEnvelopeBroken: 'emails',
+  sendingDomainVerificationLost: 'emails',
+  integrationProviderStopped: 'channels',
+  integrationProviderRefused: 'credentials',
+  broadcastHeld: 'broadcast',
+  automationCannotSend: 'automation',
+  deliverabilityWarning: 'suppressions',
   sendCapSpent: null,
-  scheduledBroadcastOverSendCap: BroadcastAction,
-  providerLimitSpent: ChannelsAction,
-  integrationProviderProbation: ChannelsAction,
-  integrationProviderSandbox: ChannelsAction,
-  enrollmentsFailed: AutomationAction,
-  broadcastFailed: BroadcastAction,
-  webhookDisabled: WebhooksAction,
-  sendingDomainNotBulkReady: EmailsAction,
-  postalAddressMissing: PostalAddressAction,
-} as const satisfies Record<AttentionKind, ComponentType<ActionProps> | null>
-
-// OBJECT_ACTIONS open the object an item is about rather than a page of the Workspace: in a group,
-// each name links to its object and the row has no link of its own.
-const OBJECT_ACTIONS: ReadonlySet<ComponentType<ActionProps>> = new Set([
-  CredentialsAction,
-  BroadcastAction,
-  AutomationAction,
-])
+  scheduledBroadcastOverSendCap: 'broadcast',
+  providerLimitSpent: 'channels',
+  integrationProviderProbation: 'channels',
+  integrationProviderSandbox: 'channels',
+  enrollmentsFailed: 'automation',
+  broadcastFailed: 'broadcast',
+  webhookDisabled: 'webhooks',
+  sendingDomainNotBulkReady: 'emails',
+  postalAddressMissing: 'postalAddress',
+} as const satisfies Record<AttentionKind, Action | null>
 
 // SHOWN_NAMES is how many names a row lists before it counts the rest. Only a row whose link goes
 // to a page that lists them all counts the rest: names that link to their own objects are all
@@ -267,19 +245,25 @@ const SHOWN_NAMES = 3
 // Names are the objects of a grouped row, each a link to it where it has a page of its own.
 function Names({ items, workspaceId }: { items: Row; workspaceId: string }) {
   const { t } = useTranslation()
-  const Action = ACTION[items[0].kind]
-  const links = Action !== null && OBJECT_ACTIONS.has(Action)
-  const shown = links ? items : items.slice(0, SHOWN_NAMES)
+  const action = ACTION[items[0].kind]
+  // objectAction is the action that links each name to its object, null when names are plain.
+  const objectAction = action !== null && ACTIONS[action].object ? action : null
+  const shown = objectAction === null ? items.slice(0, SHOWN_NAMES) : items
   const rest = items.length - shown.length
   return (
     <Text size="sm" c="dimmed">
       {shown.map((item, index) => (
         <Fragment key={item.subject?.id ?? index}>
           {index > 0 && ', '}
-          {links ? (
-            <Action workspaceId={workspaceId} id={item.subject?.id ?? ''} label={nameOf(item)} />
-          ) : (
+          {objectAction === null ? (
             nameOf(item)
+          ) : (
+            <ActionLink
+              action={objectAction}
+              workspaceId={workspaceId}
+              id={item.subject?.id ?? ''}
+              label={nameOf(item)}
+            />
           )}
         </Fragment>
       ))}
@@ -296,8 +280,9 @@ function AttentionRow({ items, workspaceId }: { items: Row; workspaceId: string 
   const [first] = items
   const grouped = items.length > 1 && isGrouped(first.kind)
   const { color, Icon } = SEVERITY_ICON[first.severity]
-  const Action = ACTION[first.kind]
-  const showAction = Action !== null && !(grouped && OBJECT_ACTIONS.has(Action))
+  const action = ACTION[first.kind]
+  // rowAction is the row's own link, null when it has none or its names link to their objects.
+  const rowAction = action !== null && !(grouped && ACTIONS[action].object) ? action : null
   const message =
     items.length > 1 && isGrouped(first.kind)
       ? GROUP_MESSAGE[first.kind](t, first, items.length)
@@ -316,9 +301,13 @@ function AttentionRow({ items, workspaceId }: { items: Row; workspaceId: string 
           gap={{ base: 2, sm: 'md' }}
         >
           <Text size="sm">{message}</Text>
-          {showAction && (
+          {rowAction !== null && (
             <Text size="sm" flex="none">
-              <Action workspaceId={workspaceId} id={first.subject?.id ?? ''} />
+              <ActionLink
+                action={rowAction}
+                workspaceId={workspaceId}
+                id={first.subject?.id ?? ''}
+              />
             </Text>
           )}
         </Flex>

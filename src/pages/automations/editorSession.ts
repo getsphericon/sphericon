@@ -1,4 +1,5 @@
 import { based, defineEditorSession, draftGuards } from '../../editing/editorSession.ts'
+import type { EditorOperation } from '../../editing/editorSession.ts'
 import {
   siteAutomationsPublish,
   siteAutomationsRevert,
@@ -10,9 +11,13 @@ import type {
 } from '../../generated/site/types.gen.ts'
 import { definitionOf, flowOf, holdsKept, pathInputOf, triggerInputOf } from './definition.ts'
 import type { Flow } from './definition.ts'
-import { automationSnapshot } from './leaveSnapshot.ts'
 
 type Path = SiteAutomationsUpdateData['path']
+
+// What Save would send, as text: the editor is unsaved while this differs from the saved one.
+export function automationSnapshot(name: string, flow: Flow): string {
+  return JSON.stringify([name.trim(), definitionOf(flow)])
+}
 // The editor's content: the name in the bar and the flow the canvas draws.
 export interface AutomationContent {
   name: string
@@ -97,15 +102,9 @@ export const automationAdapter = {
   fold: (current: AutomationContent) => ({ content: current, replaces: false }),
   operations: {
     PUBLISH: {
-      request: async ({
-        subject,
-        revision,
-      }: {
-        subject: AutomationSubject
-        revision: number | undefined
-      }) => {
+      request: async ({ subject: { path }, revision }) => {
         const { data } = await siteAutomationsPublish({
-          path: subject.path,
+          path,
           body: { revision: based(revision) },
           throwOnError: true,
         })
@@ -114,15 +113,9 @@ export const automationAdapter = {
       available: draftGuards.publishable,
     },
     REVERT: {
-      request: async ({
-        subject,
-        revision,
-      }: {
-        subject: AutomationSubject
-        revision: number | undefined
-      }) => {
+      request: async ({ subject: { path }, revision }) => {
         const { data } = await siteAutomationsRevert({
-          path: subject.path,
+          path,
           body: { revision: based(revision) },
           throwOnError: true,
         })
@@ -130,7 +123,7 @@ export const automationAdapter = {
       },
       available: draftGuards.revertible,
       // Revert is the one operation that replaces the canvas: with the live version.
-      replaces: (resource: SiteAutomationResource): AutomationContent => {
+      replaces: (resource) => {
         const live = resource.live
         if (!live) {
           throw new Error('Revert returned an Automation without a live version')
@@ -138,7 +131,10 @@ export const automationAdapter = {
         return { name: resource.name, flow: flowOf(live) }
       },
     },
-  },
+  } satisfies Record<
+    string,
+    EditorOperation<AutomationSubject, SiteAutomationResource, AutomationContent>
+  >,
 }
 
 // Current content belongs to the bar and the canvas, the submission to the pending Save, and the

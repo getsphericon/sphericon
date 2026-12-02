@@ -9,6 +9,7 @@ import {
 } from '@mantine/core'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import type * as z from 'zod'
 
 import { HttpHeaderRows } from '../../components/HttpHeaderRows.tsx'
 import { MergeTagMenu } from '../../components/MergeTagMenu.tsx'
@@ -38,6 +39,21 @@ interface StepFormProps<K extends EditedKind> {
   bound: BoundTags
 }
 
+// useStepForm is a Step's form over its draft: each edit goes back to the flow as the Step with its
+// new draft, and the editor's Save checks the form while it is open.
+function useStepForm<TStep extends { draft: TValues }, TValues extends object, TOutput>(
+  schema: z.ZodType<TOutput, TValues>,
+  {
+    step,
+    onEdit,
+    validatorRef,
+  }: { step: TStep; onEdit: (step: TStep) => void; validatorRef: StepValidator },
+) {
+  const form = useSchemaForm(schema, step.draft, (draft) => onEdit({ ...step, draft }))
+  useValidator(form, validatorRef)
+  return form
+}
+
 // What a Step whose node shows its errors is also given: whether it was checked (on blur or on
 // Save), and what marks it checked.
 interface CheckedProps {
@@ -47,8 +63,7 @@ interface CheckedProps {
 
 function EmailForm({ step, onEdit, validatorRef, bound }: StepFormProps<'email'>) {
   const { t } = useTranslation()
-  const form = useSchemaForm(stepSchemas.email, step.draft, (draft) => onEdit({ ...step, draft }))
-  useValidator(form, validatorRef)
+  const form = useStepForm(stepSchemas.email, { step, onEdit, validatorRef })
   const { values } = form
 
   return (
@@ -73,10 +88,7 @@ function EmailForm({ step, onEdit, validatorRef, bound }: StepFormProps<'email'>
 }
 
 function TelegramForm({ step, onEdit, validatorRef, bound }: StepFormProps<'telegram'>) {
-  const form = useSchemaForm(stepSchemas.telegram, step.draft, (draft) =>
-    onEdit({ ...step, draft }),
-  )
-  useValidator(form, validatorRef)
+  const form = useStepForm(stepSchemas.telegram, { step, onEdit, validatorRef })
   const { values } = form
 
   return (
@@ -97,8 +109,7 @@ function TelegramForm({ step, onEdit, validatorRef, bound }: StepFormProps<'tele
 }
 
 function SmsForm({ step, onEdit, validatorRef, bound }: StepFormProps<'sms'>) {
-  const form = useSchemaForm(stepSchemas.sms, step.draft, (draft) => onEdit({ ...step, draft }))
-  useValidator(form, validatorRef)
+  const form = useStepForm(stepSchemas.sms, { step, onEdit, validatorRef })
   const { values } = form
 
   return (
@@ -130,8 +141,7 @@ export function HttpForm({
   storedName,
 }: StepFormProps<'http'> & { storedName: string | undefined }) {
   const { t } = useTranslation()
-  const form = useSchemaForm(stepSchemas.http, step.draft, (draft) => onEdit({ ...step, draft }))
-  useValidator(form, validatorRef)
+  const form = useStepForm(stepSchemas.http, { step, onEdit, validatorRef })
   const { values } = form
   // A name typed while the first Save was pending is no stored one: it stays editable.
   const locked = storedName !== undefined && values.name === storedName
@@ -193,8 +203,7 @@ export function HttpForm({
 
 function WaitForm({ step, onEdit, validatorRef }: StepFormProps<'wait'>) {
   const { t } = useTranslation()
-  const form = useSchemaForm(stepSchemas.wait, step.draft, (draft) => onEdit({ ...step, draft }))
-  useValidator(form, validatorRef)
+  const form = useStepForm(stepSchemas.wait, { step, onEdit, validatorRef })
 
   return (
     <NumberInput
@@ -209,10 +218,7 @@ function WaitForm({ step, onEdit, validatorRef }: StepFormProps<'wait'>) {
 
 function TagForm({ step, onEdit, validatorRef }: StepFormProps<'apply_tag' | 'remove_tag'>) {
   const { t } = useTranslation()
-  const form = useSchemaForm(stepSchemas.apply_tag, step.draft, (draft) =>
-    onEdit({ ...step, draft }),
-  )
-  useValidator(form, validatorRef)
+  const form = useStepForm(stepSchemas.apply_tag, { step, onEdit, validatorRef })
 
   return <TextInput label={t(($) => $.automations.tagNameLabel)} {...form.getInputProps('tag')} />
 }

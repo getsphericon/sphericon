@@ -85,7 +85,8 @@ function BroadcastColumn({
 // SendsLists is what is going out and what went out last: the Broadcasts sending or scheduled,
 // soonest first, the last ones sent with their open rate, and how many Automations are live. A
 // Workspace that has none of them yet gets one line instead of three empty lists. The Automations
-// snapshot does not depend on the page's period, so it is read for the default one, once.
+// snapshot does not depend on the page's period, so it is read once, for the route's default period
+// (30 days): on the default load that is the same query the figures read.
 function SendsLists({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   const { formatDateTime, formatPercent } = useFormat()
@@ -99,7 +100,7 @@ function SendsLists({ workspaceId }: { workspaceId: string }) {
         path: { workspaceId },
         query: { status: ['sent'], order: 'sentLatest', pageSize: LIMIT },
       }),
-      siteAnalyticsOverviewOptions({ path: { workspaceId } }),
+      siteAnalyticsOverviewOptions({ path: { workspaceId }, query: { range: '30d' } }),
     ],
   })
   const automations = overview.data.automations

@@ -24,7 +24,7 @@ import type { SiteContactResource } from '../../generated/site/types.gen.ts'
 import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { Route as segmentsEditRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/edit.tsx'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
-import { contactName } from '../../utils/contactName.ts'
+import { contactIdentifier, contactName } from '../../utils/contactName.ts'
 import { can } from '../../utils/permissions.ts'
 import { suspenseInfinite } from '../../utils/suspenseInfinite.ts'
 import type { FieldColumn } from '../../utils/tableColumns.ts'
@@ -139,7 +139,7 @@ function SegmentContacts({ workspaceId, segmentId }: { workspaceId: string; segm
                 <RemoteAvatar size="sm" name={contactName(record)} url={record.avatar} />
                 <Text size="sm">
                   <ContactProfileLink workspaceId={workspaceId} contactId={record.id}>
-                    {record.email ?? record.id}
+                    {contactIdentifier(record) ?? record.id}
                   </ContactProfileLink>
                 </Text>
               </Group>
