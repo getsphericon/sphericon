@@ -9,9 +9,9 @@ export const httpUrlParam = z
   .optional()
   .catch(undefined)
 
-// The token of a mailed link the page sends on; an absent or unreadable one is empty, which the
-// server refuses as it does a spent link.
-export const tokenParam = z.string().catch('')
+// The token of a mailed link the page sends on. An absent or unreadable one stays out of the URL;
+// the page sends it as empty, which the server refuses as it does a spent link.
+export const tokenParam = z.string().optional().catch(undefined)
 
 // Why a sign-in or a link with a provider did not succeed, set by the server's callback; a value
 // the contract does not name is dropped.

@@ -37,7 +37,7 @@ export function SigninPendingPage() {
   const notify = useNotify()
   const apiErrorMessage = useApiErrorMessage()
   const navigate = useNavigate()
-  const { token, redirect } = signinPendingRoute.useSearch()
+  const { token = '', redirect } = signinPendingRoute.useSearch()
   const pendingQuery = useQuery({
     ...siteAuthSigninPendingOptions({ query: { token } }),
     retry: false,

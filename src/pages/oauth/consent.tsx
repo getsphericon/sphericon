@@ -42,11 +42,12 @@ export function OAuthConsentPage() {
   return (
     <OAuthConsent
       request={{
-        clientId: search.client_id,
-        redirectUri: search.redirect_uri,
-        codeChallenge: search.code_challenge,
-        state: search.state,
-        scope: search.scope,
+        // A part the client left out is empty, which the server refuses to describe.
+        clientId: search.client_id ?? '',
+        redirectUri: search.redirect_uri ?? '',
+        codeChallenge: search.code_challenge ?? '',
+        state: search.state ?? '',
+        scope: search.scope ?? '',
       }}
     />
   )

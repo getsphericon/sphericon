@@ -130,7 +130,8 @@ const broadcast = (b: Pick<SiteBroadcastResource, 'status'> & Partial<SiteBroadc
 // about is an item's object, for an item that stands for one failure.
 const about = (id: string, name: string) => ({ subject: { id, name }, count: 1 })
 
-const mount = withSearch(base, { range: '30d' })
+// The overview as its link opens it: no period in the URL, so the default one.
+const mount = base
 
 beforeEach(() => {
   worker.use(
@@ -950,6 +951,29 @@ test('picking a period puts it in the URL', async () => {
     .poll(() => router.state.location.search)
     .toEqual({ range: SiteAnalyticsRange['90D'] })
   expect(router.state.location.pathname).toBe(base.initialPath)
+})
+
+test('the default period is the absent param: opened bare, the URL stays bare, and picking it back clears it', async () => {
+  const ranges: (string | null)[] = []
+  worker.use(
+    handleSiteAnalyticsOverview({
+      body: { ...overview, contacts: { total: 3, active: 3, unsubscribed: 0 } },
+    }),
+    handleSiteAnalyticsRevenue(({ request }) => {
+      ranges.push(new URL(request.url).searchParams.get('range'))
+      return HttpResponse.json(revenue)
+    }),
+  )
+  const { screen, router } = await renderWithRouter(<OverviewPage />, base)
+
+  await expect.poll(() => ranges).toEqual([SiteAnalyticsRange['30D']])
+  expect(router.state.location.searchStr).toBe('')
+
+  await screen.getByText('Last 90 days').click()
+  await expect.poll(() => router.state.location.searchStr).toBe('?range=90d')
+  await screen.getByText('Last 30 days').click()
+
+  await expect.poll(() => router.state.location.searchStr).toBe('')
 })
 
 test('a Workspace that never sent an Order has no revenue block, whatever its currency', async () => {

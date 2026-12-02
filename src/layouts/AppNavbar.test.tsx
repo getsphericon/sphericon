@@ -4,6 +4,7 @@ import { Route as emailMetricsRoute } from '../routes/workspaces/$workspaceId/an
 import { Route as newPeopleRoute } from '../routes/workspaces/$workspaceId/analytics/new-people.tsx'
 import { Route as contactsRoute } from '../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { Route as customFieldsRoute } from '../routes/workspaces/$workspaceId/custom-fields/index.tsx'
+import { Route as overviewRoute } from '../routes/workspaces/$workspaceId/index.tsx'
 import { Route as rulesRoute } from '../routes/workspaces/$workspaceId/rules/index.tsx'
 import { Route as transactionalEmailsRoute } from '../routes/workspaces/$workspaceId/transactional-emails/index.tsx'
 import { expectAccessible } from '../test/expectAccessible.ts'
@@ -11,18 +12,26 @@ import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../test/routeMount.ts'
 import { AppNavbar } from './AppNavbar.tsx'
 
-test('an analytics report links in the default window outside the section', async () => {
+test('an analytics report links in the default window outside the section, which the URL leaves out', async () => {
   const { screen } = await renderWithRouter(<AppNavbar workspaceId="AcmeWs01" />)
   await screen.getByText('Analytics', { exact: true }).click()
 
   await expect
     .element(screen.getByRole('link', { name: 'New people', exact: true }))
-    .toHaveAttribute(
-      'href',
-      withSearch(routeMount(newPeopleRoute, { workspaceId: 'AcmeWs01' }), { range: '7d' })
-        .initialPath,
-    )
+    .toHaveAttribute('href', routeMount(newPeopleRoute, { workspaceId: 'AcmeWs01' }).initialPath)
   await expectAccessible()
+})
+
+test("the overview's period does not ride into the analytics links", async () => {
+  const { screen } = await renderWithRouter(
+    <AppNavbar workspaceId="AcmeWs01" />,
+    withSearch(routeMount(overviewRoute, { workspaceId: 'AcmeWs01' }), { range: '90d' }),
+  )
+  await screen.getByText('Analytics', { exact: true }).click()
+
+  await expect
+    .element(screen.getByRole('link', { name: 'New people', exact: true }))
+    .toHaveAttribute('href', routeMount(newPeopleRoute, { workspaceId: 'AcmeWs01' }).initialPath)
 })
 
 test('the analytics group is open on one of its reports, and keeps the chosen window', async () => {

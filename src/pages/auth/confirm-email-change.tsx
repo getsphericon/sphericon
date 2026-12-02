@@ -8,7 +8,7 @@ import { Route as confirmEmailChangeRoute } from '../../routes/confirm-email-cha
 // Opening the link is the confirmation of the new address.
 export function ConfirmEmailChangePage() {
   const { t } = useTranslation()
-  const { token } = confirmEmailChangeRoute.useSearch()
+  const { token = '' } = confirmEmailChangeRoute.useSearch()
 
   return (
     <OneShotLinkPage

@@ -8,7 +8,7 @@ import { Route as signinNotMeRoute } from '../../routes/signin-not-me.tsx'
 // Opening the link is the report of a sign-in that was not the User's.
 export function SigninNotMePage() {
   const { t } = useTranslation()
-  const { token } = signinNotMeRoute.useSearch()
+  const { token = '' } = signinNotMeRoute.useSearch()
 
   return (
     <OneShotLinkPage

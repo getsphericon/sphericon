@@ -16,7 +16,7 @@ export function ResetPasswordPage() {
   const { t } = useTranslation()
   const notify = useNotify()
   const navigate = useNavigate()
-  const { token } = resetPasswordRoute.useSearch()
+  const { token = '' } = resetPasswordRoute.useSearch()
 
   const form = useForm({
     initialValues: { password: '', confirm: '' },

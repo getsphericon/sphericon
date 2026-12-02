@@ -35,3 +35,19 @@ test('choosing a window keeps the report and puts the window in the URL', async 
   await expect.poll(() => router.state.location.search).toEqual({ range: '30d' })
   expect(router.state.location.pathname).toBe('/workspaces/AcmeWs01/analytics/events')
 })
+
+test('choosing the default window leaves it out of the URL', async () => {
+  worker.use(handleSiteAnalyticsEvents({ body: { actions: [] } }))
+  const { screen, router } = await renderWithRouter(
+    <>
+      <AnalyticsLayout />
+      <EventsReportPage />
+    </>,
+    mount('30d'),
+  )
+
+  await screen.getByText('Last 7 days').click()
+
+  await expect.poll(() => router.state.location.searchStr).toBe('')
+  expect(router.state.location.pathname).toBe('/workspaces/AcmeWs01/analytics/events')
+})

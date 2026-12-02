@@ -34,6 +34,11 @@
   `archivableSearch` for a list with an archived view (`src/searchSchemas.ts`). The page reads it and
   hands `PagedTable` the page and a `withPage` navigation. A form a person can leave half-typed
   renders `LeaveDialog`.
+- **A search param's default is the absent param**, so a page opened plainly keeps a bare URL and a
+  param in it is always a pick. The schema is `.optional().catch(undefined)`, an enum with its
+  default `.exclude`d so a URL that names it drops it (`overviewRangeParam`); the page resolves the
+  absent value (`search.range ?? DEFAULT_OVERVIEW_RANGE`); a link or a navigation sets the default
+  to `undefined` (`withPage`, `analyticsSearch`).
 - A dependency a test can reach is listed in `optimizeDeps.include` (`vite.config.ts`), a tracker
   one as `@sphericon/analytics > <pkg>`: found mid-run, Vite reloads the browser and fails tests.
 - Toasts go through `useNotify()` (`src/hooks/useNotify.ts`), never Mantine's global `notifications`
