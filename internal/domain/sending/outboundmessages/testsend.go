@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -51,21 +52,15 @@ var (
 	// need a Binding of their own (ADR 0080).
 	ErrNoTestSend = validation.Refuse("outbound: the channel has no test send", i18n.ErrorsBroadcastNoTestSend)
 	// ErrTestEmailRequired: a Test send of an email Broadcast names no address.
-	ErrTestEmailRequired = validation.RefuseField(fieldTestEmail, "outbound: the test send names no email address", i18n.ErrorsTestSendEmailRequired)
+	ErrTestEmailRequired = validation.RefuseField(fieldname.Email, "outbound: the test send names no email address", i18n.ErrorsTestSendEmailRequired)
 	// ErrTestPhoneInvalid: a Test send of an SMS Broadcast names no phone number in international
 	// format: one with its country code, which E.164 is written from.
-	ErrTestPhoneInvalid = validation.RefuseField(fieldTestPhone, "outbound: the test number is not a phone number in international format", i18n.ErrorsPhoneInvalid)
+	ErrTestPhoneInvalid = validation.RefuseField(fieldname.Phone, "outbound: the test number is not a phone number in international format", i18n.ErrorsPhoneInvalid)
 	// ErrTestOtherEmail: a Test send limited to one address (TestAddress.OnlyTo) names another.
-	ErrTestOtherEmail = validation.RefuseField(fieldTestEmail, "outbound: the test send may go only to the asking user's address", i18n.ErrorsTestSendOwnAddressOnly)
+	ErrTestOtherEmail = validation.RefuseField(fieldname.Email, "outbound: the test send may go only to the asking user's address", i18n.ErrorsTestSendOwnAddressOnly)
 	// ErrTestOtherPhone: a Test send limited to one email address (TestAddress.OnlyTo) is of an SMS
 	// Broadcast, which no email address can receive.
-	ErrTestOtherPhone = validation.RefuseField(fieldTestPhone, "outbound: the test send may go only to the asking user's email address", i18n.ErrorsTestSendNoPhoneWithoutSend)
-)
-
-// The request fields a Test send names its address in, one per Channel that has a Test send.
-const (
-	fieldTestEmail = "email"
-	fieldTestPhone = "phone"
+	ErrTestOtherPhone = validation.RefuseField(fieldname.Phone, "outbound: the test send may go only to the asking user's email address", i18n.ErrorsTestSendNoPhoneWithoutSend)
 )
 
 // TestAddress is where the author asks a Test send of a Broadcast to go: Email on an email
@@ -169,7 +164,7 @@ func (m *Module) SendTest(ctx context.Context, s *ent.Scoped, req TestRequest) (
 		return Result{}, err
 	}
 	// The freeze holds a Test send whichever sender would make it.
-	hold, err := m.holds.Reason(ctx, s)
+	hold, err := m.holds.ReasonOf(ctx, s, ws)
 	if err != nil {
 		return Result{}, err
 	}

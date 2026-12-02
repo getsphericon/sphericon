@@ -35,9 +35,7 @@ func move(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, fence []
 				Where(outboundmessage.ID(msg.ID), outboundmessage.StatusEQ(from)).
 				Where(fence...).
 				SetStatus(to)
-			if set != nil {
-				set(upd)
-			}
+			set(upd)
 			n, err := upd.Save(ctx)
 			return n > 0, err
 		},

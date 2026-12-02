@@ -84,11 +84,17 @@ func (m *Module) Route(ctx context.Context, s *ent.Scoped, ch channels.Channel, 
 	if integ == nil && integrationID != nil {
 		return Route{Hold: holdreason.NoIntegration}, nil
 	}
-	if integ != nil && providerlimit.Stopped(integ) {
-		return Route{Integration: integ, Limits: providerlimit.EffectiveOf(integ).Limits(), Hold: holdreason.ProviderStopped}, nil
-	}
-	if integ != nil && providerlimit.Refused(integ) != nil {
-		return Route{Integration: integ, Limits: providerlimit.EffectiveOf(integ).Limits(), Hold: holdreason.ProviderRefused}, nil
+	r := Route{Integration: integ}
+	if integ != nil {
+		r.Limits = providerlimit.EffectiveOf(integ).Limits()
+		switch {
+		case providerlimit.Stopped(integ):
+			r.Hold = holdreason.ProviderStopped
+			return r, nil
+		case providerlimit.Refused(integ) != nil:
+			r.Hold = holdreason.ProviderRefused
+			return r, nil
+		}
 	}
 	// Without a default row the sender is still asked: a test double sends for any Workspace.
 	adapter, err := part.adapter(ctx, s, integ)
@@ -98,9 +104,6 @@ func (m *Module) Route(ctx context.Context, s *ent.Scoped, ch channels.Channel, 
 	if err != nil {
 		return Route{}, fmt.Errorf("outbound: resolve sender: %w", err)
 	}
-	r := Route{Integration: integ, Sender: adapter, DeliversOutside: adapter.DeliversOutside()}
-	if integ != nil {
-		r.Limits = providerlimit.EffectiveOf(integ).Limits()
-	}
+	r.Sender, r.DeliversOutside = adapter, adapter.DeliversOutside()
 	return r, nil
 }

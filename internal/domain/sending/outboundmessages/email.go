@@ -105,10 +105,16 @@ func (c emailChannel) adapter(ctx context.Context, s *ent.Scoped, integ *ent.Int
 // targets is the Request's Destination, the one address the message goes to; none for a Contact
 // with no email.
 func (emailChannel) targets(_ context.Context, _ *ent.Scoped, _ Request, _ Route, dest string) ([]target, error) {
+	return destinationTarget(dest), nil
+}
+
+// destinationTarget is the one target of a Channel that sends to the Request's Destination, none
+// when it has no Destination.
+func destinationTarget(dest string) []target {
 	if dest == "" {
-		return nil, nil
+		return nil
 	}
-	return []target{{dest: dest}}, nil
+	return []target{{dest: dest}}
 }
 
 // unreachable: an email address is no Binding, and no email adapter reports one gone.
@@ -127,11 +133,7 @@ func (emailChannel) optedOut(context.Context, *ent.Scoped, events.Publisher, *en
 func (emailChannel) tracks(req Request) bool { return req.Track }
 
 func (c emailChannel) render(ctx context.Context, s *ent.Scoped, req Request, messageID int64, dest string, ws *ent.Workspace, tracked bool) (any, error) {
-	msg, err := c.m.renderEmail(ctx, s, req, messageID, dest, ws, tracked)
-	if err != nil {
-		return nil, err
-	}
-	return msg, nil
+	return c.m.renderEmail(ctx, s, req, messageID, dest, ws, tracked)
 }
 
 // emailContentOf is content as email's: a Request whose content is another Channel's never

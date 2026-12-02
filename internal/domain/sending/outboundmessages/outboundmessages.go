@@ -68,7 +68,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
-	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
@@ -487,6 +486,14 @@ func (r Request) contactID() int64 {
 	return r.ContactID
 }
 
+// contactEmail is the email address of the Contact the message is addressed to, "" for none.
+func (r Request) contactEmail() string {
+	if r.Contact == nil {
+		return ""
+	}
+	return lo.FromPtr(r.Contact.Email)
+}
+
 func (r Request) validate() error {
 	switch {
 	case r.Key == "":
@@ -545,7 +552,7 @@ func (m *Module) Send(ctx context.Context, s *ent.Scoped, req Request) (Result, 
 	if err != nil {
 		return Result{}, err
 	}
-	g, err := m.gate(ctx, s, req.Content, req.IntegrationID)
+	g, err := m.gate(ctx, s, ws, req.Content, req.IntegrationID)
 	if err != nil {
 		return Result{}, err
 	}
@@ -623,7 +630,7 @@ func (m *Module) Send(ctx context.Context, s *ent.Scoped, req Request) (Result, 
 	}
 
 	origin := messaging.Origin{OutboundMessageID: msg.ID, Surface: messaging.Surface(req.Kind()), Source: req.source()}
-	first, stopped, skip, err := m.deliver(ctx, s, g, req, rendered, eligible, origin, msg)
+	first, stopped, skip, err := m.deliver(ctx, s, ch, g, req, rendered, eligible, origin, msg)
 	if err != nil {
 		if stopped != nil {
 			m.dropClaim(ctx, s, msg)
@@ -745,7 +752,7 @@ func (m *Module) eligibleTargets(ctx context.Context, s *ent.Scoped, req Request
 // the message for good, for that target alone (chatRefusedError), is a failed target only. The
 // message goes on to the others: first is nil when none took it and none failed, and a contentError
 // with the first refusal's description when none took it and one refused.
-func (m *Module) deliver(ctx context.Context, s *ent.Scoped, g gateResult, req Request, rendered any, targets []target, origin messaging.Origin, msg *ent.OutboundMessage) (first *accepted, stopped *Result, skip skipreason.Reason, err error) {
+func (m *Module) deliver(ctx context.Context, s *ent.Scoped, ch channel, g gateResult, req Request, rendered any, targets []target, origin messaging.Origin, msg *ent.OutboundMessage) (first *accepted, stopped *Result, skip skipreason.Reason, err error) {
 	messageID := msg.ID
 	var refused *chatRefusedError
 	for i, t := range targets {
@@ -761,7 +768,7 @@ func (m *Module) deliver(ctx context.Context, s *ent.Scoped, g gateResult, req R
 			continue
 		}
 		if _, stopped := errors.AsType[optedOutError](err); stopped {
-			if err := m.recordOptedOut(ctx, s, req, g, msg, t); err != nil {
+			if err := m.recordOptedOut(ctx, s, ch, g, msg, t); err != nil {
 				return first, nil, skip, err
 			}
 			// The person's opt-out outweighs a dropped target's reason.
@@ -769,7 +776,7 @@ func (m *Module) deliver(ctx context.Context, s *ent.Scoped, g gateResult, req R
 			continue
 		}
 		if _, gone := errors.AsType[unreachableError](err); gone {
-			reason, err := m.dropTarget(ctx, s, req, g, t, messageID)
+			reason, err := m.dropTarget(ctx, s, ch, req, g, t, messageID)
 			if err != nil {
 				return first, nil, skip, err
 			}
@@ -832,21 +839,25 @@ func (m *Module) stopOf(ctx context.Context, s *ent.Scoped, g gateResult, req Re
 
 // dropTarget removes a target its provider said reaches no one, in a transaction of its own that
 // also frees the message's place at it, and returns the Skipped reason the target now has.
-func (m *Module) dropTarget(ctx context.Context, s *ent.Scoped, req Request, g gateResult, t target, messageID int64) (skipreason.Reason, error) {
-	ch, err := m.channel(req.Channel())
-	if err != nil {
-		return "", err
-	}
+func (m *Module) dropTarget(ctx context.Context, s *ent.Scoped, ch channel, req Request, g gateResult, t target, messageID int64) (skipreason.Reason, error) {
 	var skip skipreason.Reason
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
-		var uerr error
-		if skip, uerr = ch.unreachable(ctx, ts, pub, g.route.Integration, req, t, messageID); uerr != nil {
-			return uerr
-		}
-		// The message never reaches the target: it frees its place there (ADR 0178).
-		return m.caps.Uncount(ctx, ts, frequencycap.UncountInput{MessageID: messageID, Destination: t.dest})
+	err := m.freePlace(ctx, s, messageID, t, func(ts *ent.Scoped, pub events.Publisher) error {
+		var err error
+		skip, err = ch.unreachable(ctx, ts, pub, g.route.Integration, req, t, messageID)
+		return err
 	})
 	return skip, err
+}
+
+// freePlace runs op in a transaction of its own that also frees the message's place at target t:
+// the message never reaches it (ADR 0178).
+func (m *Module) freePlace(ctx context.Context, s *ent.Scoped, messageID int64, t target, op func(*ent.Scoped, events.Publisher) error) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
+		if err := op(ts, pub); err != nil {
+			return err
+		}
+		return m.caps.Uncount(ctx, ts, frequencycap.UncountInput{MessageID: messageID, Destination: t.dest})
+	})
 }
 
 // refuse records that the provider refused the Integration's credentials (ProviderRefusedAt), which
@@ -887,7 +898,11 @@ func (m *Module) Preflight(ctx context.Context, s *ent.Scoped, content Content, 
 	if content == nil {
 		return "", errors.New("outbound: content required")
 	}
-	g, err := m.gate(ctx, s, content, integrationID)
+	ws, err := m.workspace(ctx, s)
+	if err != nil {
+		return "", err
+	}
+	g, err := m.gate(ctx, s, ws, content, integrationID)
 	if err != nil {
 		return "", err
 	}
@@ -905,13 +920,25 @@ func (m *Module) MarkFailed(ctx context.Context, s *ent.Scoped, key string, caus
 	// Never fail a message another attempt is working on: only a claim that was released
 	// (a definite provider failure) or whose lease has expired. The fence is the lease, and
 	// the move is a no-op when the message is final or the lease is live.
-	err = move(ctx, s, msg, []predicate.OutboundMessage{
-		outboundmessage.ClaimedAtLT(m.now().Add(-m.lease)),
-	}, outboundmessage.StatusFailed, func(u *ent.OutboundMessageScopedUpdate) { u.SetFailure(cause.Error()) })
+	err = m.failLapsed(ctx, s, msg, cause.Error())
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
 		return nil
 	}
 	return err
+}
+
+// leaseLive says whether the claim on msg is still within its lease: another attempt may be
+// working on it.
+func (m *Module) leaseLive(msg *ent.OutboundMessage) bool {
+	return m.now().Sub(msg.ClaimedAt) < m.lease
+}
+
+// failLapsed moves msg to Failed with failure, fenced by its lease: it matches only a claim whose
+// lease has run out, and is lifecycle.ErrInvalidTransition for a final message or a live lease.
+func (m *Module) failLapsed(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, failure string) error {
+	return move(ctx, s, msg, []predicate.OutboundMessage{
+		outboundmessage.ClaimedAtLT(m.now().Add(-m.lease)),
+	}, outboundmessage.StatusFailed, func(u *ent.OutboundMessageScopedUpdate) { u.SetFailure(failure) })
 }
 
 // SourceStop says when a message's source stopped taking new messages (a cancelled Broadcast, ADR
@@ -956,12 +983,11 @@ func (m *Module) FailRecipient(ctx context.Context, s *ent.Scoped, f Failure) (R
 		if rec.ContactID != 0 {
 			create.SetContactID(rec.ContactID)
 		}
-		id, err := create.OnConflictColumns(outboundmessage.FieldWorkspaceID, outboundmessage.FieldIdempotencyKey).DoNothing().ID(ctx)
-		inserted, err := db.Inserted(err)
-		switch {
-		case err != nil:
+		id, holder, err := m.insert(ctx, s, Request{Key: key, Ref: ref}, create)
+		if err != nil {
 			return Result{}, err
-		case inserted:
+		}
+		if holder == nil {
 			withdrawn, err := withdrawIfStopped(ctx, s, f.Stopped, id, outboundmessage.StatusEQ(outboundmessage.StatusFailed))
 			if err != nil || withdrawn {
 				return lo.FromPtr(withdrawnResult(withdrawn)), err
@@ -969,22 +995,18 @@ func (m *Module) FailRecipient(ctx context.Context, s *ent.Scoped, f Failure) (R
 			return Result{Outcome: Failed, Failure: cause.Error(), MessageID: id}, nil
 		}
 		// Lost the insert race to an attempt's claim: judge that row like any other.
-		if msg, err = m.find(ctx, s, key); err != nil || msg == nil {
-			return Result{}, err
-		}
+		msg = holder
 	}
 	if msg.Status != outboundmessage.StatusPending {
 		return replayResult(msg), nil
 	}
-	if m.now().Sub(msg.ClaimedAt) < m.lease {
+	if m.leaseLive(msg) {
 		return Result{}, ErrInProgress
 	}
 	if withdrawn, err := m.withdrawLeftBehind(ctx, s, f.Stopped, msg); err != nil || withdrawn {
 		return lo.FromPtr(withdrawnResult(withdrawn)), err
 	}
-	err = move(ctx, s, msg, []predicate.OutboundMessage{
-		outboundmessage.ClaimedAtLT(m.now().Add(-m.lease)),
-	}, outboundmessage.StatusFailed, func(u *ent.OutboundMessageScopedUpdate) { u.SetFailure(cause.Error()) })
+	err = m.failLapsed(ctx, s, msg, cause.Error())
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
 		return Result{}, ErrInProgress // the claim moved under us: look again later
 	}
@@ -1019,8 +1041,8 @@ func (g gateResult) captured() bool { return !g.route.DeliversOutside }
 // deletion, suspension, Staff hold, in that priority; a Test send from the System sender passes it
 // too), then the Send route of content's Channel through the Integration integrationID names (nil
 // is that Channel's default) and its own hold, and the Channel's own check of content (through).
-func (m *Module) gate(ctx context.Context, s *ent.Scoped, content Content, integrationID *int64) (gateResult, error) {
-	hold, err := m.holds.Reason(ctx, s)
+func (m *Module) gate(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, content Content, integrationID *int64) (gateResult, error) {
+	hold, err := m.holds.ReasonOf(ctx, s, ws)
 	if err != nil || hold != "" {
 		return gateResult{hold: hold}, err
 	}
@@ -1211,8 +1233,8 @@ func (m *Module) recordSent(ctx context.Context, s *ent.Scoped, req Request, msg
 			if subject != "" {
 				upd.SetSubject(subject)
 			}
-			if g.route.Integration != nil {
-				upd.SetIntegrationID(g.route.Integration.ID)
+			if integrationID != 0 {
+				upd.SetIntegrationID(integrationID)
 			}
 			if receipt.MessageID != "" {
 				upd.SetProviderMessageID(receipt.MessageID)
@@ -1263,17 +1285,9 @@ func (m *Module) ListTransactional(ctx context.Context, s *ent.Scoped, p paginat
 // recordOptedOut records that the person at target stopped at the provider, which refused the send
 // for it: the Channel's opt-out (channel.optedOut), in a transaction of its own that also frees the
 // message's place at it.
-func (m *Module) recordOptedOut(ctx context.Context, s *ent.Scoped, req Request, g gateResult, msg *ent.OutboundMessage, t target) error {
-	ch, err := m.channel(req.Channel())
-	if err != nil {
-		return err
-	}
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
-		if err := ch.optedOut(ctx, ts, pub, g.route.Integration, msg, t, m.now()); err != nil {
-			return err
-		}
-		// The message never reaches the target: it frees its place there (ADR 0178).
-		return m.caps.Uncount(ctx, ts, frequencycap.UncountInput{MessageID: msg.ID, Destination: t.dest})
+func (m *Module) recordOptedOut(ctx context.Context, s *ent.Scoped, ch channel, g gateResult, msg *ent.OutboundMessage, t target) error {
+	return m.freePlace(ctx, s, msg.ID, t, func(ts *ent.Scoped, pub events.Publisher) error {
+		return ch.optedOut(ctx, ts, pub, g.route.Integration, msg, t, m.now())
 	})
 }
 

@@ -160,7 +160,9 @@ func TestReasonHonoursTheLicenseFunctionAndReportsDeletionFirst(t *testing.T) {
 	off := holds.New(func() bool { return false }, 0, clock)
 	reason := func(h *holds.Holds) holdreason.Reason {
 		t.Helper()
-		got, err := h.Reason(w.t.Context(), w.s)
+		ws, err := w.s.Workspace(w.t.Context())
+		require.NoError(t, err)
+		got, err := h.ReasonOf(w.t.Context(), w.s, ws)
 		require.NoError(t, err)
 		return got
 	}

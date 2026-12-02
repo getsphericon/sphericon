@@ -125,20 +125,11 @@ func Zone(contact, workspace *string) (*time.Location, error) {
 	if err != nil {
 		return nil, fmt.Errorf("workspace time zone: %w", err)
 	}
-	own, ok := contactZone(contact)
+	own, ok := timezone.Contact(contact)
 	if !ok {
 		return fallback, nil
 	}
 	return own, nil
-}
-
-// contactZone is the zone a Contact's time_zone names, when the zone database loads it.
-func contactZone(name *string) (*time.Location, bool) {
-	if name == nil {
-		return nil, false
-	}
-	loc, err := timezone.Load(*name)
-	return loc, err == nil
 }
 
 // The refusals of a constructor beside the contract's bounds, matched with errors.Is. A bound the

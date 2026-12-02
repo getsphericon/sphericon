@@ -53,10 +53,7 @@ func (c smsChannel) adapter(ctx context.Context, s *ent.Scoped, integ *ent.Integ
 
 // targets is the Contact's phone: one number, which the Request carries as its Destination.
 func (smsChannel) targets(_ context.Context, _ *ent.Scoped, _ Request, _ Route, dest string) ([]target, error) {
-	if dest == "" {
-		return nil, nil
-	}
-	return []target{{dest: dest}}, nil
+	return destinationTarget(dest), nil
 }
 
 // unreachable suppresses a number the provider reports reaches no handset, like a hard bounce: no
@@ -78,25 +75,25 @@ func (smsChannel) optedOut(ctx context.Context, s *ent.Scoped, pub events.Publis
 // smsMessage is a rendered text, as the provider takes it.
 type smsMessage struct{ body string }
 
-// render renders the text for one recipient: Liquid with the Contact's and the Enrollment's merge
-// tags, and `unsubscribe_url` when the text uses it. Then every link but the unsubscribe link
-// becomes a short tracked link of the message (ADR 0083), unless the content keeps its links; a Test
-// send (messageID 0) gets the Workspace's message-less short links, so it shows the same form. A
-// text that does not render, or renders to nothing, is the message's own failure, the same on every
-// attempt.
 // tracks is the request's Track, unless the content keeps its links as written.
 func (smsChannel) tracks(req Request) bool {
 	content, ok := req.Content.(SMSContent)
 	return ok && req.Track && !content.NoLinkTracking
 }
 
+// render renders the text for one recipient: Liquid with the Contact's and the Enrollment's merge
+// tags, and `unsubscribe_url` when the text uses it. Then every link but the unsubscribe link
+// becomes a short tracked link of the message (ADR 0083), unless the content keeps its links; a Test
+// send (messageID 0) gets the Workspace's message-less short links, so it shows the same form. A
+// text that does not render, or renders to nothing, is the message's own failure, the same on every
+// attempt.
 func (c smsChannel) render(ctx context.Context, s *ent.Scoped, req Request, messageID int64, dest string, ws *ent.Workspace, tracked bool) (any, error) {
 	content, ok := req.Content.(SMSContent)
 	if !ok {
 		return nil, fmt.Errorf("outbound: %T is no SMS content", req.Content)
 	}
 	vars := Bindings(req.Contact, req.Variables)
-	if err := c.m.bindUnsubscribeURL(ctx, s, req, messageID, dest, ws, channels.SMS, content.Text, vars); err != nil {
+	if err := c.m.bindUnsubscribeURL(ctx, s, req, messageID, dest, ws, content.Text, vars); err != nil {
 		return nil, err
 	}
 	body, err := smsrender.Render(content.Text, vars)
@@ -184,6 +181,7 @@ func (smsAdapter) publishSent(ctx context.Context, pub events.Publisher, f sentF
 		WorkspaceID:       f.workspaceID,
 		ContactID:         f.contactID,
 		Destination:       f.dest,
+		Email:             f.req.contactEmail(),
 		IntegrationID:     f.integrationID,
 		BroadcastID:       f.req.broadcastID(),
 		AutomationID:      f.req.automationID(),
@@ -191,9 +189,6 @@ func (smsAdapter) publishSent(ctx context.Context, pub events.Publisher, f sentF
 		Surface:           string(f.req.Kind()),
 		SendingSource:     f.req.source(),
 		DedupID:           fmt.Sprintf("%s:%d", systemevent.SmsSent, f.messageID),
-	}
-	if f.req.Contact != nil && f.req.Contact.Email != nil {
-		e.Email = *f.req.Contact.Email
 	}
 	return pub.Publish(ctx, e)
 }
@@ -213,7 +208,11 @@ func (m *Module) sendSMSTest(ctx context.Context, s *ent.Scoped, content SMSCont
 	if err != nil {
 		return Result{}, ErrTestPhoneInvalid
 	}
-	g, err := m.gate(ctx, s, content, integrationID)
+	ws, err := m.workspace(ctx, s)
+	if err != nil {
+		return Result{}, err
+	}
+	g, err := m.gate(ctx, s, ws, content, integrationID)
 	if err != nil {
 		return Result{}, err
 	}
@@ -223,10 +222,6 @@ func (m *Module) sendSMSTest(ctx context.Context, s *ent.Scoped, content SMSCont
 	adapter, ok := g.route.Sender.(smsAdapter)
 	if !ok {
 		return Result{}, fmt.Errorf("outbound: %T is no SMS adapter", g.route.Sender)
-	}
-	ws, err := m.workspace(ctx, s)
-	if err != nil {
-		return Result{}, err
 	}
 	// Rendered as a Transactional message is: no unsubscribe link, since a Test send has no Sending source.
 	rendered, err := smsChannel{m}.render(ctx, s, Request{Content: content, Variables: testVariables(testSampleEmail), Ref: TransactionalRef{}}, 0, to, ws, !content.NoLinkTracking)

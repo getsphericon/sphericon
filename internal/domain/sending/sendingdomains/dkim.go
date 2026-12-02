@@ -55,9 +55,8 @@ func publicKeyTXT(pub *rsa.PublicKey) (string, error) {
 	return "v=DKIM1; k=rsa; p=" + base64.StdEncoding.EncodeToString(pubDER), nil
 }
 
-// PublicKeyFromPrivatePEM re-derives the DKIM TXT value from a stored private
-// key PEM — used to check a published record against our key without persisting
-// the public value separately.
+// PublicKeyFromPrivatePEM re-derives the DKIM TXT value from a stored private key PEM: the record
+// that key needs published, without the public value stored separately.
 func PublicKeyFromPrivatePEM(privPEM []byte) (string, error) {
 	block, _ := pem.Decode(privPEM)
 	if block == nil {

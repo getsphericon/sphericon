@@ -18,6 +18,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
@@ -42,12 +44,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
-
-// fieldConfig is the field a refusal of the provider config is on.
-const fieldConfig = "config"
-
-// fieldPreset is the field a refusal of the Preset is on.
-const fieldPreset = "preset"
 
 // detailKey is the template value that carries a provider's own words into a refusal.
 const detailKey = "Detail"
@@ -240,10 +236,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (Vie
 			return View{}, err
 		}
 	}
-	enabled := true
-	if in.Enabled != nil {
-		enabled = *in.Enabled
-	}
+	enabled := lo.FromPtrOr(in.Enabled, true)
 	// An SES Integration reads its callbacks with the `ses` Preset unless told otherwise; a Telegram
 	// one always with the `telegram` Preset, its webhook secret generated here; a Twilio one always
 	// with the `twilio` Preset, its Auth Token the caller's param.
@@ -252,19 +245,15 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (Vie
 	switch provider {
 	case providers.SES:
 		if presetName == nil {
-			presetName = new(string)
-			*presetName = preset.BuiltinSES
+			presetName = new(preset.BuiltinSES)
 		}
 	case providers.SMTP, providers.Inbox:
 		// The Preset the caller named, if any.
 	case providers.Telegram:
-		presetName, params = new(string), telegramParams()
-		*presetName = preset.BuiltinTelegram
-		providerPerSecond = new(int)
-		*providerPerSecond = telegramPerSecond
+		presetName, params = new(preset.BuiltinTelegram), telegramParams()
+		providerPerSecond = new(telegramPerSecond)
 	case providers.Twilio:
-		presetName = new(string)
-		*presetName = preset.BuiltinTwilio
+		presetName = new(preset.BuiltinTwilio)
 	}
 	inb, err := m.sealInbound(nil, inboundChange{preset: patch.FromPtr(presetName), params: params})
 	if err != nil {
@@ -520,7 +509,7 @@ func (m *Module) sealEditedConfig(ctx context.Context, row *ent.Integration, cfg
 		return nil, err
 	}
 	if provider != row.Provider {
-		return nil, refuse(fieldConfig, i18n.ErrorsIntegrationKindMismatch, nil)
+		return nil, refuse(fieldname.Config, i18n.ErrorsIntegrationKindMismatch, nil)
 	}
 	prev, err := m.cipher.Decrypt(row.ConfigEncrypted)
 	if err != nil {
@@ -757,7 +746,7 @@ func (m *Module) encode(in ConfigInput) (providers.Provider, channels.Channel, [
 
 // configError is a provider config the catalog refuses, worded by the catalog's own reason.
 func configError(err error) error {
-	return refuse(fieldConfig, i18n.ErrorsIntegrationConfigInvalid, map[string]any{detailKey: err.Error()})
+	return refuse(fieldname.Config, i18n.ErrorsIntegrationConfigInvalid, map[string]any{detailKey: err.Error()})
 }
 
 // mergeSecrets carries forward a stored secret that the client did not resupply. Secrets
@@ -811,7 +800,7 @@ func mergeSecrets(provider providers.Provider, next, prev []byte) ([]byte, error
 }
 
 func secretRequired() error {
-	return refuse(fieldConfig, i18n.ErrorsIntegrationSecretRequired, nil)
+	return refuse(fieldname.Config, i18n.ErrorsIntegrationSecretRequired, nil)
 }
 
 // RedactedConfig is the read-side provider config: no password, no secret key.
