@@ -2,6 +2,7 @@ package site_test
 
 import (
 	"net/http"
+	"strconv"
 	"testing"
 
 	"github.com/samber/lo"
@@ -10,7 +11,6 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -22,7 +22,7 @@ import (
 // clickedIn is an event test of a click of the Broadcast id whose link holds pricing, at least once.
 func clickedIn(id int64, extra string) string {
 	return `{"kind":"event","action":"email.clicked","operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[` +
-		`{"kind":"sentBy","sender":"broadcast","id":"` + publicid.Encode(id) + `"}` + extra + `]}}`
+		`{"kind":"sentBy","sender":"broadcast","id":"` + strconv.FormatInt(id, 10) + `"}` + extra + `]}}`
 }
 
 const pricingLink = `,{"kind":"property","key":"url","test":{"kind":"text","operator":"contains","value":"/PRICING"}}`
@@ -34,14 +34,14 @@ func createDunderSegment(t *testing.T, c *siteapi.Client, name, leaf string) (*s
 	return c.SiteSegmentsCreate(t.Context(), &siteapi.CreateSegmentInput{
 		Name:      siteapi.Name(name),
 		Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, def),
-	}, siteapi.SiteSegmentsCreateParams{WorkspaceId: fixtures.DunderPublicID})
+	}, siteapi.SiteSegmentsCreateParams{WorkspaceId: fixtures.DunderID})
 }
 
 // dunderMembers is the emails of the Contacts a stored Dunder Segment matches.
 func dunderMembers(t *testing.T, c *siteapi.Client, seg *siteapi.SiteSegmentResource) []string {
 	t.Helper()
 	page, err := c.SiteSegmentContactsList(t.Context(), siteapi.SiteSegmentContactsListParams{
-		WorkspaceId: fixtures.DunderPublicID, SegmentId: seg.ID,
+		WorkspaceId: fixtures.DunderID, SegmentId: seg.ID,
 	})
 	require.NoError(t, err)
 	return lo.Map(page.Items, func(ct siteapi.SiteContactResource, _ int) string { return string(ct.Email.Or("")) })
@@ -85,7 +85,7 @@ func TestSiteSegmentNamesAnArchivedBroadcast(t *testing.T) {
 
 	named, err := createDunderSegment(t, c, "Clicked the promo", clickedIn(fixtures.BroadcastDunderPromoID, pricingLink))
 	require.NoError(t, err)
-	_, archiveErr := c.SiteBroadcastsArchive(ctx, siteapi.SiteBroadcastsArchiveParams{WorkspaceId: fixtures.DunderPublicID, ID: idStr(fixtures.BroadcastDunderPromoID)})
+	_, archiveErr := c.SiteBroadcastsArchive(ctx, siteapi.SiteBroadcastsArchiveParams{WorkspaceId: fixtures.DunderID, ID: idStr(fixtures.BroadcastDunderPromoID)})
 	stillMatched := dunderMembers(t, c, named)
 	archived, err := createDunderSegment(t, c, "Clicked last month", clickedIn(fixtures.BroadcastDunderArchivedID, pricingLink))
 	require.NoError(t, err)
@@ -104,9 +104,9 @@ func TestSiteSegmentRefusesASenderItCannotName(t *testing.T) {
 
 	_, otherWorkspaces := createDunderSegment(t, c, "Acme's", clickedIn(fixtures.BroadcastArchivedID, ""))
 	_, noAutomation := createDunderSegment(t, c, "No such automation",
-		`{"kind":"event","action":"email.sent","operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[{"kind":"sentBy","sender":"automation","id":"`+publicid.Encode(999999)+`"}]}}`)
+		`{"kind":"event","action":"email.sent","operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[{"kind":"sentBy","sender":"automation","id":"`+strconv.FormatInt(999999, 10)+`"}]}}`)
 	_, notAMessage := createDunderSegment(t, c, "Ordered from the newsletter",
-		`{"kind":"event","action":"order.completed","operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[{"kind":"sentBy","sender":"broadcast","id":"`+publicid.Encode(fixtures.BroadcastDunderNewsletterID)+`"}]}}`)
+		`{"kind":"event","action":"order.completed","operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[{"kind":"sentBy","sender":"broadcast","id":"`+strconv.FormatInt(fixtures.BroadcastDunderNewsletterID, 10)+`"}]}}`)
 
 	refused := testhelper.SiteRefusal(t, otherWorkspaces, http.StatusBadRequest)
 	testhelper.SiteRefusal(t, noAutomation, http.StatusBadRequest)
@@ -123,7 +123,7 @@ func TestSiteTagDeleteRefusedWhileAnEventFilterNamesIt(t *testing.T) {
 		`{"kind":"group","combinator":"or","entries":[{"kind":"event","action":"contact.tagged","operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"tag","test":{"kind":"text","operator":"eq","value":"trial"}}]}}]}`)
 	require.NoError(t, err)
 
-	deleteErr := c.SiteTagsDelete(t.Context(), siteapi.SiteTagsDeleteParams{WorkspaceId: fixtures.DunderPublicID, ID: idStr(fixtures.TagDunderTrialID)})
+	deleteErr := c.SiteTagsDelete(t.Context(), siteapi.SiteTagsDeleteParams{WorkspaceId: fixtures.DunderID, ID: idStr(fixtures.TagDunderTrialID)})
 
 	refused := testhelper.SiteRefusal(t, deleteErr, http.StatusConflict)
 	assert.Equal(t, map[siteapi.UsedByKind][]string{siteapi.UsedByKindSegment: {"Became a trial"}}, usedBy(refused))
@@ -137,9 +137,9 @@ func TestSiteCustomFieldRetypeRefusedWhileAnEventFilterNamesIt(t *testing.T) {
 	_, err := createDunderSegment(t, c, "Changed plan",
 		`{"kind":"event","action":"contact.field_changed","operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"key","test":{"kind":"text","operator":"eq","value":"plan"}}]}}`)
 	require.NoError(t, err)
-	plan := fieldByKey(t, c, fixtures.DunderPublicID, "plan")
+	plan := fieldByKey(t, c, fixtures.DunderID, "plan")
 
-	_, retypeErr := updateField(c, fixtures.DunderPublicID, plan.ID, &siteapi.UpdateCustomFieldInput{Revision: plan.Revision, Type: siteapi.NewOptCustomFieldType(siteapi.CustomFieldTypeNumber)})
+	_, retypeErr := updateField(c, fixtures.DunderID, plan.ID, &siteapi.UpdateCustomFieldInput{Revision: plan.Revision, Type: siteapi.NewOptCustomFieldType(siteapi.CustomFieldTypeNumber)})
 
 	refused := testhelper.SiteRefusal(t, retypeErr, http.StatusConflict)
 	assert.Equal(t, map[siteapi.UsedByKind][]string{siteapi.UsedByKindSegment: {"Changed plan"}}, usedBy(refused))
@@ -172,14 +172,14 @@ func TestSiteRulesAndAutomationsNameWhatSentAMessage(t *testing.T) {
 			Name: "Clickers", TriggerEvents: []string{"signed_up"},
 			Condition: siteapi.NewOptRuleConditionInput(testhelper.ConditionInput[siteapi.RuleConditionInput](t, `{"kind":"group","combinator":"and","entries":[`+leaf+`]}`)),
 			Actions:   []siteapi.RuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "clicker")},
-		}, siteapi.SiteRulesCreateParams{WorkspaceId: fixtures.DunderPublicID})
+		}, siteapi.SiteRulesCreateParams{WorkspaceId: fixtures.DunderID})
 		return err
 	}
 	automation := func(action string, id int64) error {
 		filter := testhelper.ConditionInput[siteapi.EventFilterInput](t,
-			`{"kind":"group","combinator":"and","entries":[{"kind":"sentBy","sender":"broadcast","id":"`+publicid.Encode(id)+`"}]}`)
+			`{"kind":"group","combinator":"and","entries":[{"kind":"sentBy","sender":"broadcast","id":"`+strconv.FormatInt(id, 10)+`"}]}`)
 		_, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{Name: "Clicked the newsletter", Trigger: testhelper.SiteTrigger(action, filter)},
-			siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.DunderPublicID})
+			siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.DunderID})
 		return err
 	}
 
@@ -209,14 +209,14 @@ func TestSiteSegmentLeavesOutAFilteredClickOfAnUntrackedAddress(t *testing.T) {
 	refuse := func(contactID int64, address string) {
 		t.Helper()
 		_, err := c.SiteEngagementTrackingCreate(ctx, trackingOfEmail(address, siteapi.EngagementTrackingStateDenied),
-			siteapi.SiteEngagementTrackingCreateParams{WorkspaceId: fixtures.DunderPublicID, ContactId: siteapi.EntityId(contactID)})
+			siteapi.SiteEngagementTrackingCreateParams{WorkspaceId: fixtures.DunderID, ContactId: siteapi.EntityId(contactID)})
 		require.NoError(t, err)
 	}
 	clicked, err := createDunderSegment(t, c, "Pricing in the newsletter", leaf)
 	require.NoError(t, err)
 	notClicked, err := createDunderSegment(t, c, "Not pricing in the newsletter", negated)
 	require.NoError(t, err)
-	everyone, err := c.SiteSegmentsPreview(ctx, &siteapi.SitePreviewSegmentInput{}, siteapi.SiteSegmentsPreviewParams{WorkspaceId: fixtures.DunderPublicID})
+	everyone, err := c.SiteSegmentsPreview(ctx, &siteapi.SitePreviewSegmentInput{}, siteapi.SiteSegmentsPreviewParams{WorkspaceId: fixtures.DunderID})
 	require.NoError(t, err)
 	clickedBefore, notClickedBefore := dunderMembers(t, c, clicked), dunderMembers(t, c, notClicked)
 	previewBefore := previewOne(t, c, leaf)

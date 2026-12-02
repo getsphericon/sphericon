@@ -57,25 +57,16 @@ scalar LocaleTag extends string;
 scalar ImageUrl extends string;
 
 /**
- * A primary key as a client sees it (ADR 0142): the key sealed under the Instance's id key and
- * written as 22 base62 characters, which say nothing about how many rows a table holds or when
- * one was made. The servers open it back into the key: a malformed id is refused as a 400 before
- * a handler runs. The pattern says the same in the contract, so a client (or a fuzzer) can tell a
- * malformed id from a valid one without trying it.
+ * A primary key, written as a decimal string so JavaScript never rounds it. The format
+ * makes the Go servers parse it into an int64: a malformed id is refused as a 400 before
+ * a handler runs. The pattern says the same in the contract, so a client (or a fuzzer) can
+ * tell a malformed id from a valid one without trying it: a key is positive and written
+ * without leading zeros, and eighteen digits is the most it reaches, so every id the schema
+ * admits fits an int64.
  */
-@pattern("^[0-9A-Za-z]{22}$")
-@extension(
-  "x-ogen-type",
-  "github.com/getsphericon/sphericon/internal/kernel/publicid.ID"
-)
+@format("int64")
+@pattern("^[1-9][0-9]{0,17}$")
 scalar EntityId extends string;
-
-/**
- * A Workspace id (ADR 0043): 8 random base62 characters, assigned once at creation and the
- * Workspace's one public address.
- */
-@pattern("^[0-9A-Za-z]{8}$")
-scalar WorkspaceId extends string;
 
 /**
  * A JSON object whose members the contract leaves open: custom field values, event properties,

@@ -12,7 +12,7 @@ import { SettingsNavbar } from './SettingsNavbar.tsx'
 
 const workspace = (permissions: Permission[]) =>
   workspacePayload({
-    id: 'AcmeWs01',
+    id: '1',
     postalAddress: null,
     permissions,
     mcpUrl: 'https://mcp.sphericon.test/',
@@ -29,13 +29,13 @@ beforeEach(() => {
 
 test('General is not current on a page under settings', async () => {
   const { screen } = await renderWithRouter(
-    <SettingsNavbar workspaceId="AcmeWs01" />,
-    routeMount(teamRoute, { workspaceId: 'AcmeWs01' }),
+    <SettingsNavbar workspaceId="1" />,
+    routeMount(teamRoute, { workspaceId: '1' }),
   )
 
   await expect
     .element(screen.getByRole('link', { name: 'Channels', exact: true }))
-    .toHaveAttribute('href', '/workspaces/AcmeWs01/settings/channels')
+    .toHaveAttribute('href', '/workspaces/1/settings/channels')
   await expectAccessible()
   await expect
     .element(screen.getByRole('link', { name: 'Team and security', exact: true }))
@@ -48,7 +48,7 @@ test('General is not current on a page under settings', async () => {
 test('without their Permissions the Audit log, Webhooks and Privacy requests are not offered', async () => {
   worker.use(handleSiteWorkspacesList({ body: [workspace([])] }))
 
-  const { screen } = await renderWithRouter(<SettingsNavbar workspaceId="AcmeWs01" />)
+  const { screen } = await renderWithRouter(<SettingsNavbar workspaceId="1" />)
 
   await expect
     .element(screen.getByRole('link', { name: 'General', exact: true }))

@@ -4,8 +4,6 @@ import (
 	"context"
 	"time"
 
-	"github.com/getsphericon/sphericon/ee/domain/insights/usages"
-	"github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
 	serviceapi "github.com/getsphericon/sphericon/gen/service"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
@@ -22,9 +20,7 @@ func (h *ServiceHandlers) ServiceUsageList(ctx context.Context, params serviceap
 	if err != nil {
 		return nil, err
 	}
-	return serviceMapper.UsageListPage(page.Map(func(e workspaceoversight.UsageEntry) serviceapi.WorkspaceUsageResource {
-		return usageResource(e.Usage, e.WorkspaceID)
-	})), nil
+	return serviceMapper.UsageListPage(page.Map(serviceMapper.UsageToResource)), nil
 }
 
 // requestedPeriod is the Usage period a request names, zero when it names none (the module
@@ -45,16 +41,9 @@ func (h *ServiceHandlers) ServiceWorkspaceUsageGet(ctx context.Context, params s
 	if err != nil {
 		return nil, err
 	}
-	id := string(params.WorkspaceId)
-	got, err := h.module.WorkspaceUsage(ctx, id, period)
+	got, err := h.module.WorkspaceUsage(ctx, int64(params.WorkspaceId), period)
 	if err != nil {
 		return nil, err
 	}
-	return new(usageResource(got, id)), nil
-}
-
-func usageResource(w usages.WorkspaceUsage, publicID string) serviceapi.WorkspaceUsageResource {
-	res := serviceMapper.UsageToResource(w)
-	res.WorkspaceId = serviceapi.WorkspaceId(publicID)
-	return res
+	return new(serviceMapper.UsageToResource(got)), nil
 }

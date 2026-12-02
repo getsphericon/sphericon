@@ -29,8 +29,8 @@ interface RenderWithRouterOptions {
   route?: AnyRoute
 }
 
-// Bare routes with the same ids as `route` and each of its ancestors, rendering `ui` at the
-// leaf. Guards and layouts are the app's business, not the page's.
+// Bare routes with the same ids and search schemas as `route` and each of its ancestors,
+// rendering `ui` at the leaf. Guards and layouts are the app's business, not the page's.
 function mirroredTree(pages: PageMount[]) {
   const root = createRootRoute()
   const mirrors = new Map<string, AnyRoute>()
@@ -49,10 +49,12 @@ function mirroredTree(pages: PageMount[]) {
     const getParentRoute = () => parent
     const ui = screens.get(route.id)
     const component = ui ? () => ui : Outlet
+    // The route's own search schema too: the page reads its search as the app hands it over.
+    const { validateSearch } = options
     const copy =
       'path' in options
-        ? createRoute({ getParentRoute, path: options.path, component })
-        : createRoute({ getParentRoute, id: options.id, component })
+        ? createRoute({ getParentRoute, path: options.path, component, validateSearch })
+        : createRoute({ getParentRoute, id: options.id, component, validateSearch })
     // A file route that opts out of a parent layout has a distinct id and URL path.
     if ('path' in options && 'id' in options) {
       Object.assign(copy.options, { id: options.id })
@@ -89,7 +91,7 @@ function flatTree(ui: ReactElement) {
 // outside the mirrored tree renders nothing, and its location is still the target.
 export async function renderWithRouter(
   ui: ReactElement,
-  { initialPath = '/workspaces/TestWs01', route, destinations = [] }: RenderWithRouterOptions = {},
+  { initialPath = '/workspaces/101', route, destinations = [] }: RenderWithRouterOptions = {},
 ) {
   const router = createRouter({
     routeTree: route ? mirroredTree([{ route, ui }, ...destinations]) : flatTree(ui),

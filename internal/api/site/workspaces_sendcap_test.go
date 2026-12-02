@@ -18,7 +18,7 @@ func acmeWorkspace(t *testing.T, env *testhelper.TestEnv) siteapi.SiteWorkspaceR
 	list, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteWorkspacesList(t.Context())
 	require.NoError(t, err)
 	ids := listedWorkspaceIDs(list)
-	require.Equal(t, []siteapi.WorkspaceId{fixtures.AcmePublicID}, ids)
+	require.Equal(t, []siteapi.EntityId{fixtures.AcmeID}, ids)
 	return list[0]
 }
 

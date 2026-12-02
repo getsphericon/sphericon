@@ -22,12 +22,12 @@ type EventHistory struct {
 // JournalOf names whose journal List reads: the Instance's own facts, or one Workspace's by its
 // id. Never every Workspace's.
 type JournalOf struct {
-	Instance  bool
-	Workspace string
+	Instance    bool
+	WorkspaceID int64
 }
 
 // List prints, as JSON, the publication metadata of the Instance or of the Workspace the id
-// names, whatever its deletion state. An id that names no Workspace, an empty one included, is
+// names, whatever its deletion state. An id that names no Workspace, 0 included, is
 // workspaces.ErrNotFound: it is never read as the Instance.
 func (h EventHistory) List(ctx context.Context, w io.Writer, of JournalOf, q events.JournalQuery) error {
 	page, err := h.journal(ctx, of, q)
@@ -41,29 +41,28 @@ func (h EventHistory) journal(ctx context.Context, of JournalOf, q events.Journa
 	if of.Instance {
 		return h.Bus.InstanceJournal(ctx, q)
 	}
-	id, err := h.Workspaces.IDByPublicID(ctx, of.Workspace)
-	if err != nil {
+	if err := h.Workspaces.Exists(ctx, of.WorkspaceID); err != nil {
 		return events.JournalPage{}, err
 	}
-	return h.Bus.WorkspaceJournal(ctx, id, q)
+	return h.Bus.WorkspaceJournal(ctx, of.WorkspaceID, q)
 }
 
-// Replay queues one report consumer's jobs again for the events the Workspace with the id
-// workspace recorded in the request's interval (events.Bus.Replay), and prints what it matched
+// Replay queues one report consumer's jobs again for the events the Workspace workspaceID
+// recorded in the request's interval (events.Bus.Replay), and prints what it matched
 // and queued. A Workspace that is unknown, deleted or erased is
 // events.ErrReplayWorkspaceUnavailable; the bus checks the last two again under the Workspace's
 // lock in its own transaction.
-func (h EventHistory) Replay(ctx context.Context, w io.Writer, workspace string, req events.ReplayRequest) error {
-	id, err := h.Workspaces.IDByPublicID(ctx, workspace)
+func (h EventHistory) Replay(ctx context.Context, w io.Writer, workspaceID int64, req events.ReplayRequest) error {
+	err := h.Workspaces.Exists(ctx, workspaceID)
 	if errors.Is(err, workspaces.ErrNotFound) {
 		err = events.ErrReplayWorkspaceUnavailable
 	}
 	if err != nil {
-		return fmt.Errorf("workspace %q: %w", workspace, err)
+		return fmt.Errorf("workspace %d: %w", workspaceID, err)
 	}
-	result, err := h.Bus.Replay(ctx, id, req)
+	result, err := h.Bus.Replay(ctx, workspaceID, req)
 	if errors.Is(err, events.ErrReplayWorkspaceUnavailable) {
-		return fmt.Errorf("workspace %q: %w", workspace, err)
+		return fmt.Errorf("workspace %d: %w", workspaceID, err)
 	}
 	if err != nil {
 		return err

@@ -17,7 +17,7 @@ func TestSiteTemplatesCRUD(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.WorkspaceId(fixtures.AcmePublicID)
+	workspaceID := siteapi.EntityId(fixtures.AcmeID)
 
 	res, err := c.SiteTemplatesCreate(ctx, &siteapi.CreateTemplateInput{
 		Name:    "Welcome",
@@ -55,7 +55,7 @@ func TestSiteBroadcastsTestSendHeldIs422(t *testing.T) {
 
 	_, err := c.SiteBroadcastsTestSend(ctx, &siteapi.TestSendBroadcastInput{
 		Email: siteapi.NewOptEmailAddress("qa@test.dev"),
-	}, siteapi.SiteBroadcastsTestSendParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(fixtures.BroadcastDraftID)})
+	}, siteapi.SiteBroadcastsTestSendParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 }
 
@@ -67,7 +67,7 @@ func TestSiteTemplatesMapABlankNameTo422(t *testing.T) {
 
 	welcome := env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
 	_, err := c.SiteTemplatesUpdate(ctx, &siteapi.UpdateTemplateInput{Revision: siteapi.Revision(welcome.Revision), Name: siteapi.NewOptName("")},
-		siteapi.SiteTemplatesUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(fixtures.TemplateWelcomeID)})
+		siteapi.SiteTemplatesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.TemplateWelcomeID)})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Equal(t, fixtures.TemplateWelcomeName, env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID).Name)
 }
@@ -77,6 +77,6 @@ func TestSiteTemplatesCreateMapsABlankNameTo422(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	_, err := c.SiteTemplatesCreate(t.Context(), &siteapi.CreateTemplateInput{Name: ""},
-		siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmePublicID})
+		siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 }

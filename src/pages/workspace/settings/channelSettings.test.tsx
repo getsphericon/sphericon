@@ -36,7 +36,7 @@ test('shows the providers and the sending domains', async () => {
 
   const { screen } = await renderWithRouter(
     <EmailSettingsPage />,
-    routeMount(emailRoute, { workspaceId: 'TestWs01' }),
+    routeMount(emailRoute, { workspaceId: '101' }),
   )
 
   await expect.element(screen.getByRole('heading', { name: 'Providers' })).toBeInTheDocument()
@@ -57,7 +57,7 @@ test('shows the Send cap the platform set, apart from the Provider limit', async
 
   const { screen } = await renderWithRouter(
     <ChannelsPage />,
-    routeMount(channelsRoute, { workspaceId: 'TestWs01' }),
+    routeMount(channelsRoute, { workspaceId: '101' }),
   )
 
   await expect.element(screen.getByRole('heading', { name: 'Send cap' })).toBeInTheDocument()
@@ -77,7 +77,7 @@ test('shows no Send cap when none applies', async () => {
 
   const { screen } = await renderWithRouter(
     <ChannelsPage />,
-    routeMount(channelsRoute, { workspaceId: 'TestWs01' }),
+    routeMount(channelsRoute, { workspaceId: '101' }),
   )
 
   await expect.element(screen.getByRole('heading', { name: 'Channels' })).toBeInTheDocument()
@@ -121,7 +121,7 @@ test('a link to an Integration opens the form that saves its credentials', async
     }),
     handleSiteAuditList(() => problem(402)),
   )
-  const mount = routeMount(credentialsRoute, { workspaceId: 'TestWs01', integrationId: testId(8) })
+  const mount = routeMount(credentialsRoute, { workspaceId: '101', integrationId: testId(8) })
 
   const { screen, router } = await renderWithRouter(<IntegrationCredentialsPage />, mount)
 
@@ -132,7 +132,7 @@ test('a link to an Integration opens the form that saves its credentials', async
 
   await expect
     .poll(() => router.state.location.pathname)
-    .toBe('/workspaces/TestWs01/settings/channels/telegram')
+    .toBe('/workspaces/101/settings/channels/telegram')
   const canReturnToPreviousPage = router.history.canGoBack()
   expect(canReturnToPreviousPage).toBe(false)
 })

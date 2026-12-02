@@ -18,8 +18,8 @@ func TestSiteTemplateUpdateOnAStaleRevisionIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteTemplatesUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(fixtures.TemplateWelcomeID)}
-	read, err := c.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: fixtures.AcmePublicID, ID: params.ID})
+	params := siteapi.SiteTemplatesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.TemplateWelcomeID)}
+	read, err := c.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: fixtures.AcmeID, ID: params.ID})
 	require.NoError(t, err)
 
 	first, err := c.SiteTemplatesUpdate(ctx, &siteapi.UpdateTemplateInput{Revision: read.Revision, Subject: siteapi.NewOptString("First")}, params)
@@ -42,7 +42,7 @@ func TestSiteTemplateUpdateWithoutARevisionIsRefused(t *testing.T) {
 	before := env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
 
 	_, err := c.SiteTemplatesUpdate(ctx, &siteapi.UpdateTemplateInput{Revision: siteapi.Revision(before.Revision), Subject: siteapi.NewOptString("Blind")},
-		siteapi.SiteTemplatesUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(fixtures.TemplateWelcomeID)})
+		siteapi.SiteTemplatesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.TemplateWelcomeID)})
 
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	after := env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)

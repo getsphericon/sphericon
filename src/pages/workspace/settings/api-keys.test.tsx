@@ -57,7 +57,7 @@ test('shows the API tokens of the workspace and, apart, the personal tokens', as
 
   const { screen } = await renderWithRouter(
     <ApiKeysPage />,
-    routeMount(apiKeysRoute, { workspaceId: 'TestWs01' }),
+    routeMount(apiKeysRoute, { workspaceId: '101' }),
   )
 
   await expect
@@ -93,7 +93,7 @@ test('renames an API key from its row menu', async () => {
 
   const { screen } = await renderWithRouter(
     <ApiKeysPage />,
-    routeMount(apiKeysRoute, { workspaceId: 'TestWs01' }),
+    routeMount(apiKeysRoute, { workspaceId: '101' }),
   )
 
   await screen.getByRole('button', { name: 'More actions' }).click()

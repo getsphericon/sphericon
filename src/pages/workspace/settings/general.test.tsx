@@ -31,7 +31,7 @@ import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { GeneralPage } from './general.tsx'
 
-const GENERAL_ROUTE = routeMount(generalRoute, { workspaceId: 'TestWs01' })
+const GENERAL_ROUTE = routeMount(generalRoute, { workspaceId: '101' })
 
 const countries = handleSitePostalAddressFormatsListCountries({
   body: {

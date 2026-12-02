@@ -60,7 +60,7 @@ func TestARefusedInputAnswers422AlikeOnBothSurfaces(t *testing.T) {
 	extClient := env.ExternalVia(t, env.ScopedBearer(t, apitokens.ScopeTokensWrite, apitokens.ScopeContactsRead), capture(&ext))
 
 	_, err := siteClient.SiteTokensCreate(t.Context(), &siteapi.SiteCreateTokenInput{Name: "   ", Scopes: []siteapi.ApiTokenScope{siteapi.ApiTokenScopeContactsRead}},
-		siteapi.SiteTokensCreateParams{WorkspaceId: fixtures.AcmePublicID})
+		siteapi.SiteTokensCreateParams{WorkspaceId: fixtures.AcmeID})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	_, err = extClient.AuthTokensCreate(t.Context(), &externalapi.CreateApiTokenInput{Name: "   ", Scopes: []externalapi.ApiTokenScope{externalapi.ApiTokenScopeContactsRead}})
 	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
@@ -78,7 +78,7 @@ func TestARemovalOfARowInUseAnswers409AlikeOnBothSurfaces(t *testing.T) {
 	siteClient := env.SiteActorVia(t, fixtures.OwnerJohnEmail, capture(&site))
 	extClient := env.ExternalVia(t, env.ScopedBearer(t, apitokens.ScopeContactsWrite), capture(&ext))
 
-	err := siteClient.SiteTagsDelete(t.Context(), siteapi.SiteTagsDeleteParams{WorkspaceId: fixtures.AcmePublicID, ID: fixtures.TagVipID})
+	err := siteClient.SiteTagsDelete(t.Context(), siteapi.SiteTagsDeleteParams{WorkspaceId: fixtures.AcmeID, ID: fixtures.TagVipID})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 	err = extClient.TagsDelete(t.Context(), externalapi.TagsDeleteParams{ID: fixtures.TagVipID})
 	testhelper.ExternalRefusal(t, err, http.StatusConflict)
@@ -98,9 +98,9 @@ func TestAWorkspaceTheCallerCannotReachAnswers404AlikeOnEveryOperation(t *testin
 	unknownClient := env.SiteActorVia(t, fixtures.OwnerJohnEmail, capture(&unknown))
 	foreignClient := env.SiteActorVia(t, fixtures.OwnerJohnEmail, capture(&foreign))
 
-	err := unknownClient.SiteTagsDelete(t.Context(), siteapi.SiteTagsDeleteParams{WorkspaceId: "Unknown0", ID: fixtures.TagVipID})
+	err := unknownClient.SiteTagsDelete(t.Context(), siteapi.SiteTagsDeleteParams{WorkspaceId: 999999, ID: fixtures.TagVipID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = foreignClient.SiteTokensList(t.Context(), siteapi.SiteTokensListParams{WorkspaceId: fixtures.GlobexPublicID})
+	_, err = foreignClient.SiteTokensList(t.Context(), siteapi.SiteTokensListParams{WorkspaceId: fixtures.GlobexID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
 	want := `{"status":404,"title":"Not Found","detail":"workspace not found"}`
@@ -119,7 +119,7 @@ func TestARoleWithoutThePermissionAnswers403WithItsCode(t *testing.T) {
 	member := env.SiteActorVia(t, fixtures.MemberMaryEmail, capture(&got))
 
 	_, err := member.SiteTokensCreate(t.Context(), &siteapi.SiteCreateTokenInput{Name: "script", Scopes: []siteapi.ApiTokenScope{siteapi.ApiTokenScopeContactsRead}},
-		siteapi.SiteTokensCreateParams{WorkspaceId: fixtures.AcmePublicID})
+		siteapi.SiteTokensCreateParams{WorkspaceId: fixtures.AcmeID})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 
 	want := `{"code":"permission_required","status":403,"title":"Forbidden","detail":"your role in this workspace does not allow managing API tokens"}`
@@ -154,7 +154,7 @@ func newKindSurfaces(t *testing.T) kindSurfaces {
 // 409. /site and /api answer the same status and body.
 func TestAModuleRefusalAnswersByItsKindAlikeOnBothSurfaces(t *testing.T) {
 	const missing = 99999
-	ws := siteapi.WorkspaceId(fixtures.AcmePublicID)
+	ws := siteapi.EntityId(fixtures.AcmeID)
 	untagged := []siteapi.RuleActionInput{{Type: siteapi.RuleActionTypeApplyTag}}
 	untaggedExt := []externalapi.RuleActionInput{{Type: externalapi.RuleActionTypeApplyTag}}
 
@@ -245,7 +245,7 @@ func TestAConflictRefusalAnswers409AlikeOnBothSurfaces(t *testing.T) {
 	k := newKindSurfaces(t)
 	inbox := siteapi.IntegrationConfigInput{OneOf: siteapi.NewInboxConfigInputIntegrationConfigInputSum(
 		siteapi.InboxConfigInput{Kind: siteapi.InboxConfigInputKindInbox})}
-	params := siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmePublicID}
+	params := siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID}
 	_, err := k.site.SiteIntegrationsCreate(t.Context(), &siteapi.CreateIntegrationInput{Name: "Kept inbox", Config: inbox}, params)
 	require.NoError(t, err)
 
@@ -269,7 +269,7 @@ func TestContentThatCannotRenderAnswers422AlikeOnBothSurfaces(t *testing.T) {
 	const broken = "{% if %}"
 
 	_, err := k.site.SiteTemplatesCreate(t.Context(), &siteapi.CreateTemplateInput{Name: "Broken", Body: siteapi.NewOptString(broken)},
-		siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmePublicID})
+		siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	_, err = k.ext.TemplatesCreate(t.Context(), &externalapi.CreateTemplateInput{Name: "Broken", Body: externalapi.NewOptString(broken)})
 	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
@@ -289,7 +289,7 @@ func TestABlankWorkspaceNameIsRefusedOnItsField(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	created := *k.siteAnswer
 	_, err = k.site.SiteWorkspacesUpdate(t.Context(), &siteapi.SiteUpdateWorkspaceInput{Revision: 1, Name: "   "},
-		siteapi.SiteWorkspacesUpdateParams{WorkspaceId: fixtures.AcmePublicID})
+		siteapi.SiteWorkspacesUpdateParams{WorkspaceId: fixtures.AcmeID})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	renamed := *k.siteAnswer
 
@@ -309,7 +309,7 @@ func TestAConflictOnAFieldAnswers409UnderTheFieldAlikeOnBothSurfaces(t *testing.
 	extClient := env.ExternalVia(t, env.ScopedBearer(t, apitokens.ScopeContactsWrite), capture(&ext))
 
 	_, err := siteClient.SiteContactsCreate(t.Context(), &siteapi.SiteCreateContactInput{Email: siteapi.NewOptNilEmailAddress(fixtures.ContactAliceEmail)},
-		siteapi.SiteContactsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+		siteapi.SiteContactsCreateParams{WorkspaceId: fixtures.AcmeID})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 	_, err = extClient.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress(fixtures.ContactAliceEmail)})
 	testhelper.ExternalRefusal(t, err, http.StatusConflict)
@@ -332,7 +332,7 @@ func TestAHeldTestSendAnswers422AlikeOnBothSurfaces(t *testing.T) {
 		apitokens.ScopeBroadcastsRead, apitokens.ScopeBroadcastsWrite), capture(&ext))
 
 	_, err := siteClient.SiteBroadcastsTestSend(t.Context(), &siteapi.TestSendBroadcastInput{Email: siteapi.NewOptEmailAddress(fixtures.OwnerJohnEmail)},
-		siteapi.SiteBroadcastsTestSendParams{WorkspaceId: fixtures.AcmePublicID, ID: fixtures.BroadcastDraftID})
+		siteapi.SiteBroadcastsTestSendParams{WorkspaceId: fixtures.AcmeID, ID: fixtures.BroadcastDraftID})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	err = extClient.BroadcastsTestSend(t.Context(), &externalapi.TestSendBroadcastInput{Email: externalapi.NewOptEmailAddress(fixtures.OwnerJohnEmail)},
 		externalapi.BroadcastsTestSendParams{ID: fixtures.BroadcastDraftID})

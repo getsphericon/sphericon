@@ -18,7 +18,7 @@ func TestSiteTemplatesSaveADocumentWithItsBody(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.WorkspaceId(fixtures.AcmePublicID)
+	workspaceID := siteapi.EntityId(fixtures.AcmeID)
 
 	res, err := c.SiteTemplatesCreate(ctx, &siteapi.CreateTemplateInput{
 		Name:    "Authored",
@@ -69,7 +69,7 @@ func TestSiteTemplatesWithoutADocumentStayHTMLOnly(t *testing.T) {
 
 	res, err := c.SiteTemplatesCreate(ctx, &siteapi.CreateTemplateInput{
 		Name: "Html", Body: siteapi.NewOptString("<p>Hi</p>"),
-	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmePublicID})
+	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 
 	row := env.DB.EmailTemplate.GetX(ctx, int64(res.ID))
@@ -81,7 +81,7 @@ func TestSiteTemplatesRefuseADocumentThatCannotBeRendered(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.WorkspaceId(fixtures.AcmePublicID)
+	workspaceID := siteapi.EntityId(fixtures.AcmeID)
 	before := env.DB.EmailTemplate.Query().IDsX(ctx)
 	welcome := env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
 
@@ -115,6 +115,6 @@ func TestSiteTemplatesRefuseABodyAndADocumentTogether(t *testing.T) {
 	_, err := c.SiteTemplatesCreate(t.Context(), &siteapi.CreateTemplateInput{
 		Name: "Both", Body: siteapi.NewOptString("<p>x</p>"),
 		Doc: siteapi.NewOptEditorDocument(testhelper.ParagraphDoc("x")),
-	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmePublicID})
+	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 }

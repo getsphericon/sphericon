@@ -25,7 +25,7 @@ import (
 func identitySecret(t *testing.T, env *testhelper.TestEnv) string {
 	t.Helper()
 	res, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteIdentitySecretRegenerate(t.Context(),
-		siteapi.SiteIdentitySecretRegenerateParams{WorkspaceId: fixtures.AcmePublicID})
+		siteapi.SiteIdentitySecretRegenerateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	secret, ok := res.Secret.Get()
 	require.True(t, ok)
@@ -143,7 +143,7 @@ func TestAStartLinkWithAnIdentityTokenIsTheProvenContacts(t *testing.T) {
 // one is generated, and regenerating replaces it.
 func TestTheIdentitySecretIsAnOwnersAndAdminsAndRegeneratingReplacesIt(t *testing.T) {
 	env := testhelper.Setup(t)
-	params := siteapi.SiteIdentitySecretGetParams{WorkspaceId: fixtures.AcmePublicID}
+	params := siteapi.SiteIdentitySecretGetParams{WorkspaceId: fixtures.AcmeID}
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	env.DB.IdentitySecret.DeleteOneID(fixtures.IdentitySecretAcmeID).ExecX(t.Context())
 

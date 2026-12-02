@@ -26,7 +26,7 @@ func lacunaStats(t *testing.T, env *testhelper.TestEnv, id int64) siteapi.SiteBr
 	t.Helper()
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	lena := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
-	b, err := lena.SiteBroadcastsGet(t.Context(), siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.LacunaPublicID, ID: siteapi.EntityId(id)})
+	b, err := lena.SiteBroadcastsGet(t.Context(), siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.LacunaID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 	return b.Stats
 }
@@ -94,7 +94,7 @@ func TestARefusalDeletesTheClicksAndCreditOfTheChatsEarlierTelegramMessage(t *te
 	_, err := lena.SiteContactsUpdate(ctx, &siteapi.SiteUpdateContactInput{
 		Revision: siteapi.Revision(env.ContactRevision(ctx, t, fixtures.ContactLacunaBenID)),
 		Phone:    siteapi.NewOptNilString(benPhone),
-	}, siteapi.SiteContactsUpdateParams{WorkspaceId: fixtures.LacunaPublicID, ID: siteapi.EntityId(fixtures.ContactLacunaBenID)})
+	}, siteapi.SiteContactsUpdateParams{WorkspaceId: fixtures.LacunaID, ID: siteapi.EntityId(fixtures.ContactLacunaBenID)})
 	require.NoError(t, err)
 	sendErr := env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaTelegramClicksID)
 	require.NoError(t, sendErr)

@@ -23,7 +23,7 @@ func TestSiteSuppressionsListPaginatesAndIsScoped(t *testing.T) {
 	ctx := t.Context()
 
 	page, err := c.SiteSuppressionsList(ctx, siteapi.SiteSuppressionsListParams{
-		WorkspaceId: fixtures.AcmePublicID, Page: siteapi.NewOptInt32(1), PageSize: siteapi.NewOptInt32(2),
+		WorkspaceId: fixtures.AcmeID, Page: siteapi.NewOptInt32(1), PageSize: siteapi.NewOptInt32(2),
 	})
 	require.NoError(t, err)
 	newest := env.DB.Scoped(fixtures.AcmeID).Suppression().Query().
@@ -33,10 +33,10 @@ func TestSiteSuppressionsListPaginatesAndIsScoped(t *testing.T) {
 	assert.Greater(t, page.TotalItems, int32(2))
 	assert.Greater(t, page.Items[0].ID, page.Items[1].ID, "newest first")
 
-	_, err = c.SiteSuppressionsList(ctx, siteapi.SiteSuppressionsListParams{WorkspaceId: fixtures.GlobexPublicID})
+	_, err = c.SiteSuppressionsList(ctx, siteapi.SiteSuppressionsListParams{WorkspaceId: fixtures.GlobexID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
-	_, err = env.SiteAnonymous(t).SiteSuppressionsList(ctx, siteapi.SiteSuppressionsListParams{WorkspaceId: fixtures.AcmePublicID})
+	_, err = env.SiteAnonymous(t).SiteSuppressionsList(ctx, siteapi.SiteSuppressionsListParams{WorkspaceId: fixtures.AcmeID})
 	require.Error(t, err)
 }
 
@@ -44,7 +44,7 @@ func TestSiteSuppressionsErrorBranches(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	acme, foreign := siteapi.WorkspaceId(fixtures.AcmePublicID), siteapi.WorkspaceId(fixtures.GlobexPublicID)
+	acme, foreign := siteapi.EntityId(fixtures.AcmeID), siteapi.EntityId(fixtures.GlobexID)
 
 	_, err := c.SiteSuppressionsCreate(ctx, &siteapi.SiteCreateSuppressionInput{Destination: "a@b.test"}, siteapi.SiteSuppressionsCreateParams{WorkspaceId: foreign})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
@@ -69,7 +69,7 @@ func TestSiteTokensListCreateAndRevoke(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	acme, foreign := siteapi.WorkspaceId(fixtures.AcmePublicID), siteapi.WorkspaceId(fixtures.GlobexPublicID)
+	acme, foreign := siteapi.EntityId(fixtures.AcmeID), siteapi.EntityId(fixtures.GlobexID)
 
 	list, err := c.SiteTokensList(ctx, siteapi.SiteTokensListParams{WorkspaceId: acme})
 	require.NoError(t, err)
@@ -113,7 +113,7 @@ func TestSiteTokensErrorBranches(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
 	ctx := t.Context()
-	acme, foreign := siteapi.WorkspaceId(fixtures.AcmePublicID), siteapi.WorkspaceId(fixtures.GlobexPublicID)
+	acme, foreign := siteapi.EntityId(fixtures.AcmeID), siteapi.EntityId(fixtures.GlobexID)
 	in := &siteapi.SiteCreateTokenInput{Name: "x", Scopes: []siteapi.ApiTokenScope{"contacts:read"}}
 
 	_, err := owner.SiteTokensCreate(ctx, in, siteapi.SiteTokensCreateParams{WorkspaceId: foreign})

@@ -14,9 +14,9 @@ import { worker } from '../../test/worker.ts'
 import { ChannelsPage } from './channels.tsx'
 import { SmsSettingsPage } from './settings/sms.tsx'
 
-const smsMount = routeMount(smsRoute, { workspaceId: 'TestWs01' })
+const smsMount = routeMount(smsRoute, { workspaceId: '101' })
 const mount = {
-  ...routeMount(Route, { workspaceId: 'TestWs01' }),
+  ...routeMount(Route, { workspaceId: '101' }),
   destinations: [{ route: smsRoute, ui: <SmsSettingsPage /> }],
 }
 

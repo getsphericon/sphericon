@@ -299,7 +299,7 @@ func (c *StaffConverterImpl) SuspensionActorKindToResource(source workspace.Susp
 func (c *StaffConverterImpl) WorkspaceDetailToResource(source *ent.Workspace) staffee.StaffWorkspaceDetailResource {
 	var staffeeapiStaffWorkspaceDetailResource staffee.StaffWorkspaceDetailResource
 	if source != nil {
-		staffeeapiStaffWorkspaceDetailResource.ID = staffee.WorkspaceId((*source).PublicID)
+		staffeeapiStaffWorkspaceDetailResource.ID = staffee.EntityId((*source).ID)
 		staffeeapiStaffWorkspaceDetailResource.Name = (*source).Name
 		staffeeapiStaffWorkspaceDetailResource.CreatedAt = staffTimestamp((*source).CreatedAt)
 		staffeeapiStaffWorkspaceDetailResource.DiscardedAt = nilTimestamp((*source).DiscardedAt)
@@ -317,7 +317,7 @@ func (c *StaffConverterImpl) WorkspaceDetailToResource(source *ent.Workspace) st
 func (c *StaffConverterImpl) WorkspaceToResource(source *ent.Workspace) staffee.StaffWorkspaceResource {
 	var staffeeapiStaffWorkspaceResource staffee.StaffWorkspaceResource
 	if source != nil {
-		staffeeapiStaffWorkspaceResource.ID = staffee.WorkspaceId((*source).PublicID)
+		staffeeapiStaffWorkspaceResource.ID = staffee.EntityId((*source).ID)
 		staffeeapiStaffWorkspaceResource.Name = (*source).Name
 		staffeeapiStaffWorkspaceResource.CreatedAt = staffTimestamp((*source).CreatedAt)
 		staffeeapiStaffWorkspaceResource.DiscardedAt = nilTimestamp((*source).DiscardedAt)

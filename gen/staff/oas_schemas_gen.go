@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 	"github.com/go-faster/errors"
 	"github.com/go-faster/jx"
 )
@@ -42,7 +41,7 @@ func (s *ApiKeyAuth) SetRoles(val []string) {
 
 type EmailAddress string
 
-type EntityId publicid.ID
+type EntityId int64
 
 // What an entry of the Instance audit log says was changed, as `instance.<what>_<verb>`.
 // Ref: #/components/schemas/InstanceAuditAction
@@ -1292,13 +1291,13 @@ type SignupItemTitle string
 // Ref: #/components/schemas/SoleOwnedWorkspace
 type SoleOwnedWorkspace struct {
 	// The Workspace id.
-	ID WorkspaceId `json:"id"`
+	ID EntityId `json:"id"`
 	// Display name.
 	Name string `json:"name"`
 }
 
 // GetID returns the value of ID.
-func (s *SoleOwnedWorkspace) GetID() WorkspaceId {
+func (s *SoleOwnedWorkspace) GetID() EntityId {
 	return s.ID
 }
 
@@ -1308,7 +1307,7 @@ func (s *SoleOwnedWorkspace) GetName() string {
 }
 
 // SetID sets the value of ID.
-func (s *SoleOwnedWorkspace) SetID(val WorkspaceId) {
+func (s *SoleOwnedWorkspace) SetID(val EntityId) {
 	s.ID = val
 }
 
@@ -2365,5 +2364,3 @@ func (s *UsedByKind) UnmarshalText(data []byte) error {
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
-
-type WorkspaceId string

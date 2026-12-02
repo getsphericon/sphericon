@@ -41,9 +41,8 @@ func New(ms *memberships.Module, u *users.Module, factors *secondfactors.Module)
 type Request struct {
 	// UserID is the User the session is of.
 	UserID int64
-	// Workspace is the public id of the Workspace the operation addresses; empty for an operation
-	// of no Workspace.
-	Workspace string
+	// WorkspaceID is the Workspace the operation addresses; 0 for an operation of no Workspace.
+	WorkspaceID int64
 	// StrongSession is a session that passed a Second factor step or began with a Passkey (ADR
 	// 0052): it meets the Two-factor requirement by itself.
 	StrongSession bool
@@ -69,8 +68,8 @@ type Admitted struct {
 // secondfactors.ErrSecondFactorRequired, each unless the request lets it through.
 func (m *Module) Admit(ctx context.Context, r Request) (Admitted, error) {
 	var admitted Admitted
-	if r.Workspace != "" {
-		member, err := m.memberships.Scope(ctx, r.UserID, r.Workspace)
+	if r.WorkspaceID != 0 {
+		member, err := m.memberships.Scope(ctx, r.UserID, r.WorkspaceID)
 		if err != nil {
 			return Admitted{}, err
 		}

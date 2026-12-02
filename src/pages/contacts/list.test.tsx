@@ -29,7 +29,7 @@ import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { ContactsListPage } from './list.tsx'
 
-const LIST_ROUTE = routeMount(contactsRoute, { workspaceId: 'TestWs01' })
+const LIST_ROUTE = routeMount(contactsRoute, { workspaceId: '101' })
 
 // The Workspace as its Owner sees it, who may export its contacts and import them.
 beforeEach(() => {

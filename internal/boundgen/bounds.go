@@ -386,7 +386,6 @@ var Bounds = []Bound{
 // TransportOnly are the bounds of what a client sends that no write meets, each with the reason.
 var TransportOnly = []TransportBound{
 	{Spec: site, Schema: "EntityId", Doc: "is the form of an entity's id in a path, which ogen parses before a module sees the number."},
-	{Spec: site, Schema: "WorkspaceId", Doc: "is the form of a Workspace's id in a path, which ogen parses before a module sees the number."},
 	{Spec: site, Schema: "Revision", Doc: "is the revision a write expects, a number the module compares and never stores as sent."},
 	{Spec: external, Parameter: "ExportPageQuery.limit", Doc: "is the size of a page an export reads."},
 	{Spec: external, Operation: "AuditEntries_list", Parameter: limit, Doc: "is the size of a page of the Audit log a read returns."},

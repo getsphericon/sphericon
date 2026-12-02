@@ -20,7 +20,7 @@ import (
 
 func controlGroup(t *testing.T, c *siteapi.Client) *siteapi.SiteControlGroupResource {
 	t.Helper()
-	got, err := c.SiteWorkspacesGetControlGroup(t.Context(), siteapi.SiteWorkspacesGetControlGroupParams{WorkspaceId: fixtures.AcmePublicID})
+	got, err := c.SiteWorkspacesGetControlGroup(t.Context(), siteapi.SiteWorkspacesGetControlGroupParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	return got
 }
@@ -28,15 +28,15 @@ func controlGroup(t *testing.T, c *siteapi.Client) *siteapi.SiteControlGroupReso
 // updateControlGroup changes the Control group on the revision it reads first (ADR 0119).
 func updateControlGroup(t *testing.T, c *siteapi.Client, in siteapi.SiteUpdateControlGroupInput) (*siteapi.SiteControlGroupResource, error) {
 	t.Helper()
-	read, err := c.SiteWorkspacesGetControlGroup(t.Context(), siteapi.SiteWorkspacesGetControlGroupParams{WorkspaceId: fixtures.AcmePublicID})
+	read, err := c.SiteWorkspacesGetControlGroup(t.Context(), siteapi.SiteWorkspacesGetControlGroupParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err, "every member reads the group")
 	in.Revision = read.Revision
-	return c.SiteWorkspacesUpdateControlGroup(t.Context(), &in, siteapi.SiteWorkspacesUpdateControlGroupParams{WorkspaceId: fixtures.AcmePublicID})
+	return c.SiteWorkspacesUpdateControlGroup(t.Context(), &in, siteapi.SiteWorkspacesUpdateControlGroupParams{WorkspaceId: fixtures.AcmeID})
 }
 
 func controlGroupReport(t *testing.T, c *siteapi.Client) []siteapi.ControlGroupPeriodReport {
 	t.Helper()
-	got, err := c.SiteWorkspacesGetControlGroupReport(t.Context(), siteapi.SiteWorkspacesGetControlGroupReportParams{WorkspaceId: fixtures.AcmePublicID})
+	got, err := c.SiteWorkspacesGetControlGroupReport(t.Context(), siteapi.SiteWorkspacesGetControlGroupReportParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	return got.Periods
 }
@@ -146,7 +146,7 @@ func TestTheControlGroupRefusesWhatItCannotDo(t *testing.T) {
 	require.NoError(t, err)
 	_, offAndReset := updateControlGroup(t, owner, siteapi.SiteUpdateControlGroupInput{Enabled: siteapi.NewOptBool(false), Reset: siteapi.NewOptBool(true)})
 	_, stale := owner.SiteWorkspacesUpdateControlGroup(t.Context(), &siteapi.SiteUpdateControlGroupInput{Revision: read.Revision, Enabled: siteapi.NewOptBool(false)},
-		siteapi.SiteWorkspacesUpdateControlGroupParams{WorkspaceId: fixtures.AcmePublicID})
+		siteapi.SiteWorkspacesUpdateControlGroupParams{WorkspaceId: fixtures.AcmeID})
 
 	testhelper.SiteRefusal(t, resetOff, http.StatusConflict)
 	testhelper.SiteRefusal(t, shareOff, http.StatusConflict)

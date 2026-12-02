@@ -14,7 +14,7 @@ import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { AuditLogPage } from './audit-log.tsx'
 
-const AUDIT_LOG_ROUTE = routeMount(auditLogRoute, { workspaceId: 'TestWs01' })
+const AUDIT_LOG_ROUTE = routeMount(auditLogRoute, { workspaceId: '101' })
 
 const workspace = workspacePayload({
   postalAddress: null,

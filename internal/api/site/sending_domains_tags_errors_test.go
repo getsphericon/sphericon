@@ -18,7 +18,7 @@ func TestSiteSendingDomainsErrorBranches(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	acme, foreign := siteapi.WorkspaceId(fixtures.AcmePublicID), siteapi.WorkspaceId(fixtures.GlobexPublicID)
+	acme, foreign := siteapi.EntityId(fixtures.AcmeID), siteapi.EntityId(fixtures.GlobexID)
 	known := idStr(fixtures.SendingDomainUnverifiedID)
 	missing := idStr(99999)
 	foreignID := idStr(fixtures.SendingDomainGlobexID)
@@ -78,7 +78,7 @@ func TestSiteTagsErrorBranches(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	acme, foreign := siteapi.WorkspaceId(fixtures.AcmePublicID), siteapi.WorkspaceId(fixtures.GlobexPublicID)
+	acme, foreign := siteapi.EntityId(fixtures.AcmeID), siteapi.EntityId(fixtures.GlobexID)
 	alice := idStr(fixtures.ContactAliceID)
 	missing := idStr(99999)
 

@@ -23,7 +23,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
-	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 
 	"github.com/go-faster/jx"
 	"github.com/samber/lo"
@@ -683,7 +682,6 @@ type Converter interface {
 	SendCapStatusToResource(source *providerlimit.SendCapStatus) externalapi.NilSendCap
 
 	// The numeric key stays internal: the contract's id is the Workspace id.
-	// goverter:map PublicID ID
 	// The Send cap shown is the one the send path enforces (outboundmessages.Module.SendCapStatus), which
 	// the mapper cannot see: the handler attaches it through SendCapStatusToResource.
 	// goverter:ignore SendCap
@@ -1111,10 +1109,9 @@ func nilFloat64(v *float64) externalapi.NilFloat64 {
 // goverter:context windowDays
 func windowDaysOf(windowDays int32) int32 { return windowDays }
 
-// eventProperties is an Event's properties as a client sees them, a System event's keys by their
-// public form (systemevent.PublicProperties).
+// eventProperties is an Event's properties as a client sees them.
 func eventProperties(e *ent.Event) externalapi.NilJsonObject {
-	return jsonObject(systemevent.PublicProperties(e.Action, e.Properties))
+	return jsonObject(e.Properties)
 }
 
 func jsonObject(m map[string]any) externalapi.NilJsonObject {

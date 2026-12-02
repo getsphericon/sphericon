@@ -18,11 +18,11 @@ import (
 	"net/http"
 	"net/url"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
@@ -202,7 +202,7 @@ func (m *Module) recordTest(ctx context.Context, s *ent.Scoped, pub events.Publi
 		Actor:       s.Actor(),
 		Action:      events.ActionWebhookEndpointTest,
 		TargetType:  webhookendpoint.Label,
-		TargetID:    publicid.Encode(e.WebhookEndpoint.ID),
+		TargetID:    strconv.FormatInt(e.WebhookEndpoint.ID, 10),
 		TargetName:  urlName(e.WebhookEndpoint.URL),
 		Diff:        diff,
 	})

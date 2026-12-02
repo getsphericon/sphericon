@@ -42,7 +42,7 @@ import { formatDateTime } from '../../utils/datetime.ts'
 import { AutomationDetailPage } from './detail.tsx'
 
 const MOUNT = routeMount(automationsDetailRoute, {
-  workspaceId: 'TestWs01',
+  workspaceId: '101',
   automationId: testId(1),
 })
 

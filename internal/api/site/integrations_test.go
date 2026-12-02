@@ -51,7 +51,7 @@ func TestSiteIntegrationsSesEndpointRoundTrips(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmePublicID}
+	params := siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID}
 
 	// SES integration targeting an SES-compatible endpoint (e.g. Yandex Postbox), which
 	// takes its Provider limit.
@@ -95,7 +95,7 @@ func TestSiteIntegrationsCRUD(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmePublicID}
+	params := siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID}
 
 	created, err := c.SiteIntegrationsCreate(ctx, &siteapi.CreateIntegrationInput{
 		Name:   "Primary SMTP",
@@ -123,7 +123,7 @@ func TestSiteIntegrationsCRUD(t *testing.T) {
 	assert.NotContains(t, row.ConfigEncrypted, "smtp.example.com", "config is encrypted, not cleartext")
 
 	// Fetch the created integration back by id (selection by key).
-	gotRes, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: res.ID})
+	gotRes, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: fixtures.AcmeID, ID: res.ID})
 	require.NoError(t, err)
 	assert.Equal(t, res.ID, gotRes.ID)
 
@@ -131,7 +131,7 @@ func TestSiteIntegrationsCRUD(t *testing.T) {
 	updated, err := c.SiteIntegrationsUpdate(ctx, &siteapi.UpdateIntegrationInput{Revision: siteapi.Revision(env.IntegrationRevision(ctx, t, int64(res.ID))),
 		Name:   siteapi.NewOptName("Renamed SMTP"),
 		Config: siteapi.NewOptIntegrationConfigInput(smtpInput("smtp2.example.com", "new-pass")),
-	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: res.ID})
+	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: res.ID})
 	require.NoError(t, err)
 	updRes := updated
 	assert.Equal(t, "Renamed SMTP", updRes.Name)
@@ -151,7 +151,7 @@ func TestSiteIntegrationsRejectsWrongProviderOnUpdate(t *testing.T) {
 	// Swapping an SMTP relay's config to a different provider kind is rejected.
 	_, err := c.SiteIntegrationsUpdate(ctx, &siteapi.UpdateIntegrationInput{Revision: siteapi.Revision(env.IntegrationRevision(ctx, t, int64(fixtures.IntegrationAcmeGenericAID))),
 		Config: siteapi.NewOptIntegrationConfigInput(sesInput("eu-west-1", "AKIA", "secret")),
-	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: fixtures.IntegrationAcmeGenericAID})
+	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: fixtures.IntegrationAcmeGenericAID})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 }
 
@@ -159,7 +159,7 @@ func TestSiteIntegrationsSingleDefaultPerChannel(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmePublicID}
+	params := siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID}
 
 	created, err := c.SiteIntegrationsCreate(ctx, &siteapi.CreateIntegrationInput{
 		Params:    sesTopicParams,
@@ -171,7 +171,7 @@ func TestSiteIntegrationsSingleDefaultPerChannel(t *testing.T) {
 	assert.True(t, created.IsDefault)
 
 	// Creating a new default must have demoted the old one.
-	gotFirst, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: fixtures.IntegrationAcmeDefaultID})
+	gotFirst, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: fixtures.AcmeID, ID: fixtures.IntegrationAcmeDefaultID})
 	require.NoError(t, err)
 	assert.False(t, gotFirst.IsDefault, "only one default per channel")
 
@@ -192,11 +192,11 @@ func TestSiteIntegrationsPromoteViaUpdate(t *testing.T) {
 	// same transaction (see promote path in SiteIntegrationsUpdate).
 	updated, err := c.SiteIntegrationsUpdate(ctx, &siteapi.UpdateIntegrationInput{Revision: siteapi.Revision(env.IntegrationRevision(ctx, t, int64(fixtures.IntegrationAcmeGenericAID))),
 		IsDefault: siteapi.NewOptBool(true),
-	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: fixtures.IntegrationAcmeGenericAID})
+	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: fixtures.IntegrationAcmeGenericAID})
 	require.NoError(t, err)
 	assert.True(t, updated.IsDefault)
 
-	gotFirst, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: fixtures.IntegrationAcmeDefaultID})
+	gotFirst, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: fixtures.AcmeID, ID: fixtures.IntegrationAcmeDefaultID})
 	require.NoError(t, err)
 	assert.False(t, gotFirst.IsDefault, "promoting a relay demotes the old default")
 
@@ -211,7 +211,7 @@ func TestSiteIntegrationsScopedToWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	_, err := c.SiteIntegrationsList(t.Context(), siteapi.SiteIntegrationsListParams{WorkspaceId: "NoSuchWs"})
+	_, err := c.SiteIntegrationsList(t.Context(), siteapi.SiteIntegrationsListParams{WorkspaceId: 999999})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
@@ -223,25 +223,25 @@ func TestSiteIntegrationsWritesNeedAnOwnerOrAdmin(t *testing.T) {
 
 	_, err := member.SiteIntegrationsCreate(ctx, &siteapi.CreateIntegrationInput{
 		Name: "Mine", Config: smtpInput("attacker.example", "pw"),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 
 	_, err = member.SiteIntegrationsUpdate(ctx, &siteapi.UpdateIntegrationInput{Revision: siteapi.Revision(env.IntegrationRevision(ctx, t, int64(id))),
 		Config: siteapi.NewOptIntegrationConfigInput(smtpInput("attacker.example", "")),
-	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: id})
+	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: id})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 
-	err = member.SiteIntegrationsDelete(ctx, siteapi.SiteIntegrationsDeleteParams{WorkspaceId: fixtures.AcmePublicID, ID: id})
+	err = member.SiteIntegrationsDelete(ctx, siteapi.SiteIntegrationsDeleteParams{WorkspaceId: fixtures.AcmeID, ID: id})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 
 	// Reading stays open to a member, secrets redacted.
-	_, err = member.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: id})
+	_, err = member.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: fixtures.AcmeID, ID: id})
 	require.NoError(t, err)
 
 	// An admin manages them.
 	_, err = env.SiteActor(t, fixtures.AdminAliceEmail).SiteIntegrationsUpdate(ctx, &siteapi.UpdateIntegrationInput{Revision: siteapi.Revision(env.IntegrationRevision(ctx, t, int64(id))),
 		Name: siteapi.NewOptName("Renamed"),
-	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: id})
+	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: id})
 	require.NoError(t, err)
 }
 
@@ -250,7 +250,7 @@ func TestSiteIntegrationsBlankSecretIsKeptOnlyForTheSameDestination(t *testing.T
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	// The relay logs in to smtp.example.com:587 as mailer with a stored password.
-	params := siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: fixtures.IntegrationAcmeSmtpLoginID}
+	params := siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: fixtures.IntegrationAcmeSmtpLoginID}
 
 	// Same host, port and username: the blank password keeps the stored one.
 	_, err := c.SiteIntegrationsUpdate(ctx, &siteapi.UpdateIntegrationInput{Revision: siteapi.Revision(env.IntegrationRevision(ctx, t, int64(params.ID))),
@@ -278,9 +278,9 @@ func TestSiteIntegrationsSesBlankSecretFollowsRegionAndKey(t *testing.T) {
 	created, err := c.SiteIntegrationsCreate(ctx, &siteapi.CreateIntegrationInput{
 		Params: sesTopicParams,
 		Name:   "AWS", Config: sesInput("eu-west-1", "AKIA1234", "secret"),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
-	params := siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: created.ID}
+	params := siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: created.ID}
 
 	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.UpdateIntegrationInput{Revision: siteapi.Revision(env.IntegrationRevision(ctx, t, int64(params.ID))),
 		Config: siteapi.NewOptIntegrationConfigInput(sesInput("eu-west-1", "AKIA1234", "")),
@@ -312,6 +312,6 @@ func TestSiteIntegrationsRefuseAnInsecureSesEndpoint(t *testing.T) {
 				From: "noreply@acme.test", Endpoint: siteapi.NewOptNilString("http://169.254.169.254"),
 			}),
 		},
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 }

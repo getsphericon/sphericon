@@ -53,31 +53,31 @@ import { formatDateTime } from '../../utils/datetime.ts'
 import { BroadcastCreatePage, BroadcastEditPage } from './resource.tsx'
 
 const CREATE_ROUTE = routeMount(broadcastsCreateRoute, {
-  workspaceId: 'TestWs01',
+  workspaceId: '101',
   channel: 'email',
 })
 
 const EDIT_ROUTE = routeMount(broadcastsEditRoute, {
-  workspaceId: 'TestWs01',
+  workspaceId: '101',
   broadcastId: testId(7),
 })
 
-const LIST_REQUEST = 'GET /site/workspaces/TestWs01/broadcasts'
-const DETAIL_REQUEST = `GET /site/workspaces/TestWs01/broadcasts/${testId(7)}`
+const LIST_REQUEST = 'GET /site/workspaces/101/broadcasts'
+const DETAIL_REQUEST = `GET /site/workspaces/101/broadcasts/${testId(7)}`
 
 // Where a sent or scheduled broadcast takes the person: its report.
 const REPORT = routeMount(broadcastsReportRoute, {
-  workspaceId: 'TestWs01',
+  workspaceId: '101',
   broadcastId: testId(7),
 }).initialPath
 
 function ListProbe() {
-  useQuery(siteBroadcastsListOptions({ path: { workspaceId: 'TestWs01' } }))
+  useQuery(siteBroadcastsListOptions({ path: { workspaceId: '101' } }))
   return null
 }
 
 function DetailProbe() {
-  useQuery(siteBroadcastsGetOptions({ path: { workspaceId: 'TestWs01', id: testId(7) } }))
+  useQuery(siteBroadcastsGetOptions({ path: { workspaceId: '101', id: testId(7) } }))
   return null
 }
 
@@ -199,8 +199,7 @@ test('creating a broadcast sends only the filled keys, refreshes the list and op
   await expect
     .poll(() => router.state.location.pathname)
     .toBe(
-      routeMount(broadcastsEditRoute, { workspaceId: 'TestWs01', broadcastId: testId(42) })
-        .initialPath,
+      routeMount(broadcastsEditRoute, { workspaceId: '101', broadcastId: testId(42) }).initialPath,
     )
 })
 

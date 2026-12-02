@@ -183,7 +183,7 @@ type Feed struct{}
 func NewFeed() *Feed { return &Feed{} }
 
 // SetPosition gives the Workspaces ids the service feed position, through c. The hook runs on the
-// creation of a Workspace too, before Creation.CreateIn makes its standing, so the write makes the
+// creation of a Workspace too, before CreateIn makes its standing, so the write makes the
 // standing of a Workspace that has none yet.
 func (f *Feed) SetPosition(ctx context.Context, c *ent.Client, position int64, ids ...int64) error {
 	builders := make([]*ent.WorkspaceStandingCreate, len(ids))

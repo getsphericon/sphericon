@@ -14,7 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func setRetention(t *testing.T, c *siteapi.Client, workspaceID siteapi.WorkspaceId, days siteapi.NilRetentionDays) error {
+func setRetention(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityId, days siteapi.NilRetentionDays) error {
 	t.Helper()
 	// A change names the revision it was made on (ADR 0119), so the client reads the Workspace first.
 	read, err := c.SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceId: workspaceID})
@@ -26,7 +26,7 @@ func setRetention(t *testing.T, c *siteapi.Client, workspaceID siteapi.Workspace
 	return err
 }
 
-func retentionOf(t *testing.T, c *siteapi.Client, workspaceID siteapi.WorkspaceId) (*siteapi.SiteAuditRetention, error) {
+func retentionOf(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityId) (*siteapi.SiteAuditRetention, error) {
 	t.Helper()
 	return c.SiteAuditGetRetention(t.Context(), siteapi.SiteAuditGetRetentionParams{WorkspaceId: workspaceID})
 }
@@ -35,13 +35,13 @@ func TestAuditRetentionIsSetReadAndRecorded(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	first, err := retentionOf(t, owner, fixtures.AcmePublicID)
+	first, err := retentionOf(t, owner, fixtures.AcmeID)
 	require.NoError(t, err)
 	assert.True(t, first.RetentionDays.Null, "no window by default")
 
-	err = setRetention(t, owner, fixtures.AcmePublicID, siteapi.NewNilRetentionDays(90))
+	err = setRetention(t, owner, fixtures.AcmeID, siteapi.NewNilRetentionDays(90))
 	require.NoError(t, err)
-	got, err := retentionOf(t, owner, fixtures.AcmePublicID)
+	got, err := retentionOf(t, owner, fixtures.AcmeID)
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.RetentionDays(90), got.RetentionDays.Value)
 
@@ -54,11 +54,11 @@ func TestAuditRetentionIsSetReadAndRecorded(t *testing.T) {
 	assert.JSONEq(t, `{"retention_days":{"from":null,"to":90}}`, string(diff))
 
 	// Setting the same value again records nothing; clearing records the change back.
-	err = setRetention(t, owner, fixtures.AcmePublicID, siteapi.NewNilRetentionDays(90))
+	err = setRetention(t, owner, fixtures.AcmeID, siteapi.NewNilRetentionDays(90))
 	require.NoError(t, err)
 	repeated := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 	assert.Equal(t, got2, repeated)
-	err = setRetention(t, owner, fixtures.AcmePublicID, siteapi.NilRetentionDays{Null: true})
+	err = setRetention(t, owner, fixtures.AcmeID, siteapi.NilRetentionDays{Null: true})
 	require.NoError(t, err)
 	afterClear := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 	clearActions := auditActions(afterClear)
@@ -66,7 +66,7 @@ func TestAuditRetentionIsSetReadAndRecorded(t *testing.T) {
 	clearDiff, err := json.Marshal(afterClear[1].Diff)
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"retention_days":{"from":90,"to":null}}`, string(clearDiff))
-	cleared, err := retentionOf(t, owner, fixtures.AcmePublicID)
+	cleared, err := retentionOf(t, owner, fixtures.AcmeID)
 	require.NoError(t, err)
 	assert.True(t, cleared.RetentionDays.Null)
 }
@@ -74,19 +74,19 @@ func TestAuditRetentionIsSetReadAndRecorded(t *testing.T) {
 func TestAuditRetentionIsOwnerAdminOnlyLicensed(t *testing.T) {
 	env := testhelper.Setup(t)
 	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
-	err := setRetention(t, mary, fixtures.AcmePublicID, siteapi.NewNilRetentionDays(30))
+	err := setRetention(t, mary, fixtures.AcmeID, siteapi.NewNilRetentionDays(30))
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	_, err = retentionOf(t, mary, fixtures.AcmePublicID)
+	_, err = retentionOf(t, mary, fixtures.AcmeID)
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	oscar := env.SiteActor(t, fixtures.OutsiderOscarEmail)
-	err = setRetention(t, oscar, fixtures.AcmePublicID, siteapi.NewNilRetentionDays(30))
+	err = setRetention(t, oscar, fixtures.AcmeID, siteapi.NewNilRetentionDays(30))
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = retentionOf(t, oscar, fixtures.AcmePublicID)
+	_, err = retentionOf(t, oscar, fixtures.AcmeID)
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
 	unlicensed := testhelper.Setup(t, testhelper.WithoutLicense()).SiteActor(t, fixtures.OwnerJohnEmail)
-	err = setRetention(t, unlicensed, fixtures.AcmePublicID, siteapi.NewNilRetentionDays(30))
+	err = setRetention(t, unlicensed, fixtures.AcmeID, siteapi.NewNilRetentionDays(30))
 	testhelper.SiteRefusal(t, err, http.StatusPaymentRequired)
-	_, err = retentionOf(t, unlicensed, fixtures.AcmePublicID)
+	_, err = retentionOf(t, unlicensed, fixtures.AcmeID)
 	testhelper.SiteRefusal(t, err, http.StatusPaymentRequired)
 }

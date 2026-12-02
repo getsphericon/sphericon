@@ -44,16 +44,16 @@ func (h *harness) clearDefaultSendCap(t *testing.T, c *staffapi.Client) {
 }
 
 // createWorkspace creates a Workspace as John, its Owner, and returns its id.
-func (h *harness) createWorkspace(t *testing.T, name string) string {
+func (h *harness) createWorkspace(t *testing.T, name string) int64 {
 	t.Helper()
 	res, err := h.env.SiteActor(t, fixtures.OwnerJohnEmail).SiteWorkspacesCreate(t.Context(), &siteapi.SiteCreateWorkspaceInput{Name: siteapi.Name(name)})
 	require.NoError(t, err)
 	created := res
-	return string(created.ID)
+	return int64(created.ID)
 }
 
 // sendCapOf is the Workspace's Send cap as the console shows it.
-func (h *harness) sendCapOf(t *testing.T, c *staffeeapi.Client, id string) staffeeapi.NilMaxPerDay {
+func (h *harness) sendCapOf(t *testing.T, c *staffeeapi.Client, id int64) staffeeapi.NilMaxPerDay {
 	t.Helper()
 	w := h.workspaceDetail(t, c, id)
 	require.True(t, w.SendCap.IsSet(), "an Instance with Send caps shows the Send cap")
@@ -70,7 +70,7 @@ func TestANewWorkspaceStartsWithTheDefaultSendCapAndKeepsItWhenTheDefaultChanges
 
 	noneCap := h.sendCapOf(t, ee, none)
 	cappedCap := h.sendCapOf(t, ee, capped)
-	acmeCap := h.sendCapOf(t, ee, fixtures.AcmePublicID)
+	acmeCap := h.sendCapOf(t, ee, fixtures.AcmeID)
 	assert.True(t, noneCap.IsNull(), "a Workspace created with no default has no Send cap")
 	assert.Equal(t, staffeeapi.NewNilMaxPerDay(500), cappedCap, "the default is copied at creation")
 	assert.True(t, acmeCap.IsNull(), "setting the default re-caps no existing Workspace")
@@ -103,10 +103,10 @@ func TestASignedUpUsersFirstWorkspaceStartsWithTheDefaultSendCap(t *testing.T) {
 	owned, err := h.env.DB.Workspace.Query().
 		Where(workspace.HasMembershipsWith(membership.HasUserWith(user.Email("grace@example.com")))).Only(t.Context())
 	require.NoError(t, err)
-	ids := lo.Map(spaces, func(w siteapi.SiteWorkspaceResource, _ int) siteapi.WorkspaceId { return w.ID })
-	require.Equal(t, []siteapi.WorkspaceId{siteapi.WorkspaceId(owned.PublicID)}, ids)
+	ids := lo.Map(spaces, func(w siteapi.SiteWorkspaceResource, _ int) siteapi.EntityId { return w.ID })
+	require.Equal(t, []siteapi.EntityId{siteapi.EntityId(owned.ID)}, ids)
 
-	first := h.sendCapOf(t, ee, string(spaces[0].ID))
+	first := h.sendCapOf(t, ee, int64(spaces[0].ID))
 	assert.Equal(t, staffeeapi.NewNilMaxPerDay(750), first)
 }
 
@@ -119,7 +119,7 @@ func TestASelfHostedInstanceGivesANewWorkspaceNoSendCap(t *testing.T) {
 
 	id := h.createWorkspace(t, "Self-hosted")
 
-	w, err := h.env.DB.Workspace.Query().Where(workspace.PublicID(id)).Only(t.Context())
+	w, err := h.env.DB.Workspace.Get(t.Context(), id)
 	require.NoError(t, err)
 	assert.Nil(t, w.SendCap)
 }

@@ -413,7 +413,7 @@ namespace SiteBroadcastLinks {
    */
   @get
   @requiresPermissions(#[])
-  op list(@path workspaceId: WorkspaceId, @path broadcastId: EntityId):
+  op list(@path workspaceId: EntityId, @path broadcastId: EntityId):
     | SiteBroadcastLinkClicksList
     | Problem;
 }

@@ -19,14 +19,14 @@ import { UserMenu } from './UserMenu.tsx'
 beforeEach(() => {
   worker.use(
     handleSiteWorkspacesListDeleted({ body: [] }),
-    handleSiteWorkspacesList({ body: [workspace({ id: 'AcmeWs01' })] }),
+    handleSiteWorkspacesList({ body: [workspace({ id: '1' })] }),
   )
 })
 
 // The active workspace offers the Account link.
 function offerAccountLink() {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace({ id: 'AcmeWs01', accountLinkAvailable: true })] }),
+    handleSiteWorkspacesList({ body: [workspace({ id: '1', accountLinkAvailable: true })] }),
   )
 }
 
@@ -38,7 +38,7 @@ test('logout calls the site logout operation and navigates to login', async () =
       return new HttpResponse(null, { status: 204 })
     }),
   )
-  const { screen, router } = await renderWithRouter(<UserMenu workspaceId="AcmeWs01" />)
+  const { screen, router } = await renderWithRouter(<UserMenu workspaceId="1" />)
 
   await screen.getByRole('button').click()
   await screen.getByText('Sign out').click()
@@ -48,7 +48,7 @@ test('logout calls the site logout operation and navigates to login', async () =
 })
 
 test('names its icon-only button, so assistive technology can find the menu', async () => {
-  const { screen } = await renderWithRouter(<UserMenu workspaceId="AcmeWs01" />)
+  const { screen } = await renderWithRouter(<UserMenu workspaceId="1" />)
 
   await screen.getByRole('button', { name: 'Account menu' }).click()
 
@@ -65,12 +65,12 @@ test('shows workspace settings only when a workspace is active', async () => {
 
 test('a failed logout shows an error and stays put', async () => {
   worker.use(handleSiteAuthLogout(() => HttpResponse.error()))
-  const { screen, router } = await renderWithRouter(<UserMenu workspaceId="AcmeWs01" />)
+  const { screen, router } = await renderWithRouter(<UserMenu workspaceId="1" />)
   await screen.getByRole('button').click()
   await screen.getByText('Sign out').click()
 
   await expect.element(screen.getByText('Sign out failed').first()).toBeInTheDocument()
-  expect(router.state.location.pathname).toBe('/workspaces/TestWs01')
+  expect(router.state.location.pathname).toBe('/workspaces/101')
 })
 
 test('the account link item is absent unless the workspace offers it', async () => {
@@ -78,10 +78,10 @@ test('the account link item is absent unless the workspace offers it', async () 
   worker.use(
     handleSiteWorkspacesList(({ request }) => {
       served.push(requestTarget(request))
-      return HttpResponse.json([workspace({ id: 'AcmeWs01' })])
+      return HttpResponse.json([workspace({ id: '1' })])
     }),
   )
-  const { screen } = await renderWithRouter(<UserMenu workspaceId="AcmeWs01" />)
+  const { screen } = await renderWithRouter(<UserMenu workspaceId="1" />)
   await screen.getByRole('button', { expanded: false }).click()
 
   // The menu decides once the Workspace list has answered.
@@ -94,7 +94,7 @@ test('a failed account link shows an error and opens nothing', async () => {
   offerAccountLink()
   worker.use(handleSiteWorkspacesAccountLink(() => HttpResponse.error()))
   const open = vi.spyOn(window, 'open').mockReturnValue(null)
-  const { screen } = await renderWithRouter(<UserMenu workspaceId="AcmeWs01" />)
+  const { screen } = await renderWithRouter(<UserMenu workspaceId="1" />)
   await screen.getByRole('button', { expanded: false }).click()
   await screen.getByText('Account', { exact: true }).click()
 
@@ -114,7 +114,7 @@ test('the account link item opens the external page with the token', async () =>
     }),
   )
   const open = vi.spyOn(window, 'open').mockReturnValue(null)
-  const { screen } = await renderWithRouter(<UserMenu workspaceId="AcmeWs01" />)
+  const { screen } = await renderWithRouter(<UserMenu workspaceId="1" />)
   await screen.getByRole('button', { expanded: false }).click()
   await screen.getByText('Account', { exact: true }).click()
 
@@ -128,7 +128,7 @@ test('the account link item opens the external page with the token', async () =>
 })
 
 const deletedInitech = {
-  id: 'InitcWs3',
+  id: '3',
   name: 'Initech',
   discardedAt: '2026-02-01T00:00:00Z',
   eraseAt: '2026-03-03T00:00:00Z',
@@ -142,7 +142,7 @@ test('lists the deleted workspaces with their erase date and restores one', asyn
     handleSiteWorkspacesRestore(({ params }) => {
       restored.push(params.id)
       return HttpResponse.json({
-        id: 'InitcWs3',
+        id: '3',
         name: 'Initech',
         collectKey: 'omck_test_key',
         postalAddress: null,
@@ -159,19 +159,19 @@ test('lists the deleted workspaces with their erase date and restores one', asyn
       })
     }),
   )
-  const { screen, router } = await renderWithRouter(<UserMenu workspaceId="AcmeWs01" />)
+  const { screen, router } = await renderWithRouter(<UserMenu workspaceId="1" />)
   await screen.getByRole('button').click()
 
   await expect.element(screen.getByText('Deleted workspaces')).toBeInTheDocument()
   await expect.element(screen.getByText(/erased .*2026/)).toBeInTheDocument()
   await screen.getByRole('menuitem', { name: 'Restore Initech' }).click()
 
-  await expect.poll(() => restored).toEqual(['InitcWs3'])
-  await expect.poll(() => router.state.location.pathname).toBe('/workspaces/InitcWs3')
+  await expect.poll(() => restored).toEqual(['3'])
+  await expect.poll(() => router.state.location.pathname).toBe('/workspaces/3')
 })
 
 test('shows no deleted-workspaces section when none is pending', async () => {
-  const { screen } = await renderWithRouter(<UserMenu workspaceId="AcmeWs01" />)
+  const { screen } = await renderWithRouter(<UserMenu workspaceId="1" />)
   await screen.getByRole('button', { expanded: false }).click()
 
   await expect.element(screen.getByText('Sign out')).toBeInTheDocument()

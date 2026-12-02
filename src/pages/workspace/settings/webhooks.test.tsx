@@ -28,7 +28,7 @@ test('shows the webhooks of the workspace', async () => {
 
   const { screen } = await renderWithRouter(
     <WebhooksPage />,
-    routeMount(webhooksRoute, { workspaceId: 'TestWs01' }),
+    routeMount(webhooksRoute, { workspaceId: '101' }),
   )
 
   await expect.element(screen.getByRole('button', { name: 'Add endpoint' })).toBeInTheDocument()
@@ -42,7 +42,7 @@ test('does not offer the webhooks, whose secrets are read with webhooks:manage, 
 
   const { screen } = await renderWithRouter(
     <WebhooksPage />,
-    routeMount(webhooksRoute, { workspaceId: 'TestWs01' }),
+    routeMount(webhooksRoute, { workspaceId: '101' }),
   )
 
   await expect

@@ -44,14 +44,14 @@ namespace SiteJoinDomains {
   /** List the Workspace's Join domains (owner and admin only), pending and verified. */
   @get
   @requiresPermissions(#[Permission.joinDomainsManage])
-  op list(@path workspaceId: WorkspaceId): SiteJoinDomainResource[] | Problem;
+  op list(@path workspaceId: EntityId): SiteJoinDomainResource[] | Problem;
 
   /** Add a Join domain (owner and admin only). It starts pending, with the TXT record to publish at
    * `_sphericon-join.<domain>`. Another Workspace's claim never blocks it. An invalid
    * hostname is 422, a domain the Workspace already has is 409. */
   @post
   @requiresPermissions(#[Permission.joinDomainsManage])
-  op add(@path workspaceId: WorkspaceId, @body body: SiteAddJoinDomainInput):
+  op add(@path workspaceId: EntityId, @body body: SiteAddJoinDomainInput):
     | {
         @statusCode statusCode: 201;
         @body body: SiteJoinDomainResource;
@@ -65,7 +65,7 @@ namespace SiteJoinDomains {
   @post
   @route("/{id}/verify")
   @requiresPermissions(#[Permission.joinDomainsManage])
-  op verify(@path workspaceId: WorkspaceId, @path id: EntityId):
+  op verify(@path workspaceId: EntityId, @path id: EntityId):
     | SiteJoinDomainResource
     | Problem;
 
@@ -73,7 +73,7 @@ namespace SiteJoinDomains {
   @delete
   @route("/{id}")
   @requiresPermissions(#[Permission.joinDomainsManage])
-  op remove(@path workspaceId: WorkspaceId, @path id: EntityId):
+  op remove(@path workspaceId: EntityId, @path id: EntityId):
     | NoContentResponse
     | Problem;
 }
@@ -103,13 +103,13 @@ namespace SiteDomainJoin {
   /** Read the domain join switch (owner and admin only). */
   @get
   @requiresPermissions(#[Permission.joinDomainsManage])
-  op get(@path workspaceId: WorkspaceId): SiteDomainJoinResource | Problem;
+  op get(@path workspaceId: EntityId): SiteDomainJoinResource | Problem;
 
   /** Switch domain join on or off (owner and admin only). Switching it on adds nobody who is already
    * a User: only an address proven afterwards joins. Recorded as an Audit entry. */
   @put
   @requiresPermissions(#[Permission.joinDomainsManage])
-  op set(@path workspaceId: WorkspaceId, @body body: SiteSetDomainJoinInput):
+  op set(@path workspaceId: EntityId, @body body: SiteSetDomainJoinInput):
     | SiteDomainJoinResource
     | Problem;
 }

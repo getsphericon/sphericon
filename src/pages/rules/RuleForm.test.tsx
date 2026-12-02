@@ -24,7 +24,7 @@ import { RuleEditPage } from './resource.tsx'
 import { editedRule, ruleSchema } from './ruleEditor.ts'
 import { RuleForm } from './RuleForm.tsx'
 
-const EDIT_ROUTE = routeMount(rulesEditRoute, { workspaceId: 'TestWs01', ruleId: testId(7) })
+const EDIT_ROUTE = routeMount(rulesEditRoute, { workspaceId: '101', ruleId: testId(7) })
 
 const STORED: SiteRuleResource = {
   activatedAt: null,

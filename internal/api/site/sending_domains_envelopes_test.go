@@ -26,7 +26,7 @@ import (
 func verifyNews(t *testing.T, env *testhelper.TestEnv) *siteapi.SendingDomainResource {
 	t.Helper()
 	res, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteSendingDomainsVerify(t.Context(), siteapi.SiteSendingDomainsVerifyParams{
-		WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(fixtures.SendingDomainUnverifiedID),
+		WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.SendingDomainUnverifiedID),
 	})
 	require.NoError(t, err)
 	return res

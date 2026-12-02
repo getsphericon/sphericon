@@ -41,11 +41,11 @@ import { requestGate } from './requestGate.ts'
 import { routeMount } from './routeMount.ts'
 import { worker } from './worker.ts'
 
-// The tests of the Automation editor's canvas: the Automation testId(5) of the Workspace TestWs01,
+// The tests of the Automation editor's canvas: the Automation testId(5) of the Workspace 101,
 // drafted over the steps a test gives, on a page whose other reads answer empty.
 
 export const AUTOMATION_EDIT = routeMount(automationsEditRoute, {
-  workspaceId: 'TestWs01',
+  workspaceId: '101',
   automationId: testId(5),
 })
 

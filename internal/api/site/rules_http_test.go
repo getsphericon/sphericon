@@ -21,7 +21,7 @@ func TestSiteRuleHTTPActionIsMaskedOnReadAndKeptOnEdit(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.WorkspaceId(fixtures.AcmePublicID)
+	workspaceID := siteapi.EntityId(fixtures.AcmeID)
 
 	created, err := c.SiteRulesCreate(ctx, &siteapi.CreateRuleInput{
 		Name: "Call Slack", TriggerEvents: []string{"signup"},
@@ -69,7 +69,7 @@ func TestSiteRuleHTTPActionRefusesASixthHeader(t *testing.T) {
 	})
 
 	_, err := raw.SiteRulesCreate(t.Context(), &siteapi.CreateRuleInput{},
-		siteapi.SiteRulesCreateParams{WorkspaceId: fixtures.AcmePublicID})
+		siteapi.SiteRulesCreateParams{WorkspaceId: fixtures.AcmeID})
 	bad := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, siteapi.NewOptInt32(http.StatusBadRequest), bad.Status)
 }

@@ -52,7 +52,7 @@ func TestSiteAuthVerifyNamesEveryFirstWorkspacePersonal(t *testing.T) {
 
 	second, _ := wsOf("two@example.com")
 	assert.Equal(t, "Personal", second.Name)
-	assert.NotEqual(t, first.PublicID, second.PublicID)
+	assert.NotEqual(t, first.ID, second.ID)
 }
 
 func TestSiteAuthRecoveryRejectsBadTokens(t *testing.T) {

@@ -18,8 +18,8 @@ import (
 )
 
 var regexMap = map[string]ogenregex.Regexp{
-	"^[0-9A-Za-z]{8}$":           ogenregex.MustCompile("^[0-9A-Za-z]{8}$"),
 	"^[0-9]{4}-(0[1-9]|1[0-2])$": ogenregex.MustCompile("^[0-9]{4}-(0[1-9]|1[0-2])$"),
+	"^[1-9][0-9]{0,17}$":         ogenregex.MustCompile("^[1-9][0-9]{0,17}$"),
 	"^[a-z0-9_]+$":               ogenregex.MustCompile("^[a-z0-9_]+$"),
 	"^https://":                  ogenregex.MustCompile("^https://"),
 }

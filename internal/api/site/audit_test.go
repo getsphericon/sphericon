@@ -25,17 +25,17 @@ func promoteMary(t *testing.T, env *testhelper.TestEnv) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	_, err := owner.SiteMembershipsUpdate(t.Context(),
 		&siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleAdmin},
-		siteapi.SiteMembershipsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(fixtures.AcmeMemberMembershipID)})
+		siteapi.SiteMembershipsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.AcmeMemberMembershipID)})
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 }
 
-func auditList(t *testing.T, c *siteapi.Client, workspaceID siteapi.WorkspaceId) (*siteapi.AuditEntryList, error) {
+func auditList(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityId) (*siteapi.AuditEntryList, error) {
 	t.Helper()
 	return c.SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceId: workspaceID})
 }
 
-func auditPage(t *testing.T, c *siteapi.Client, workspaceID siteapi.WorkspaceId) *siteapi.AuditEntryList {
+func auditPage(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityId) *siteapi.AuditEntryList {
 	t.Helper()
 	page, err := auditList(t, c, workspaceID)
 	require.NoError(t, err, "audit list")
@@ -56,7 +56,7 @@ func TestAuditRoleChangeIsRecordedAndListed(t *testing.T) {
 	env := testhelper.Setup(t)
 	promoteMary(t, env)
 
-	page := auditPage(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmePublicID)
+	page := auditPage(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmeID)
 	listedActions := actions(page.Items)
 	require.Equal(t, []string{string(siteapi.AuditActionMembershipUpdate), fixtures.AcmeAuditEntryAction}, listedActions,
 		"the new entry and the fixture entry")
@@ -95,31 +95,31 @@ func TestAuditReadIsOwnerAndAdminOnly(t *testing.T) {
 
 	alice := env.SiteActor(t, fixtures.AdminAliceEmail)
 
-	_, err := auditList(t, mary, fixtures.AcmePublicID)
+	_, err := auditList(t, mary, fixtures.AcmeID)
 	testhelper.SiteRefusal(t, err, http.StatusForbidden, "a member is refused")
-	_, err = auditList(t, alice, fixtures.AcmePublicID)
+	_, err = auditList(t, alice, fixtures.AcmeID)
 	require.NoError(t, err, "an admin reads")
 
 	oscar := env.SiteActor(t, fixtures.OutsiderOscarEmail)
-	_, err = auditList(t, oscar, fixtures.AcmePublicID)
+	_, err = auditList(t, oscar, fixtures.AcmeID)
 	testhelper.SiteRefusal(t, err, http.StatusNotFound, "a stranger finds no workspace")
 }
 
 func TestAuditIsTenantIsolated(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	acme := auditPage(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmePublicID)
+	acme := auditPage(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmeID)
 	acmeIDs := auditEntryIDs(acme.Items)
 	require.Equal(t, []int64{fixtures.AcmeAuditEntryID}, acmeIDs, "Acme never sees Globex's entries")
 
-	globex := auditPage(t, env.SiteActor(t, fixtures.OwnerJaneEmail), fixtures.GlobexPublicID)
+	globex := auditPage(t, env.SiteActor(t, fixtures.OwnerJaneEmail), fixtures.GlobexID)
 	globexIDs := auditEntryIDs(globex.Items)
 	require.Equal(t, []int64{
 		fixtures.GlobexAuditFormulaEntryID, fixtures.GlobexAuditIntegrationDeleteID, fixtures.GlobexAuditWebhookCreateID,
 		fixtures.GlobexAuditIntegrationUpdateID, fixtures.GlobexAuditEntryID,
 	}, globexIDs, "Globex sees only its own fixture entries, not Acme's, oldest last")
 
-	_, cross := auditList(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.GlobexPublicID)
+	_, cross := auditList(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.GlobexID)
 	testhelper.SiteRefusal(t, cross, http.StatusNotFound, "John cannot address Globex's log")
 }
 
@@ -129,7 +129,7 @@ func TestAuditRedeliveryDoesNotDuplicate(t *testing.T) {
 	env.RetryJobs(t, testhelper.EditionJobs...) // river redelivers the same envelope
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 
-	page := auditPage(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmePublicID)
+	page := auditPage(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmeID)
 	listedActions := actions(page.Items)
 	assert.Equal(t, []string{string(siteapi.AuditActionMembershipUpdate), fixtures.AcmeAuditEntryAction}, listedActions)
 	assert.EqualValues(t, fixtures.AcmeAuditEntryID, page.Items[1].ID, "one new entry beside the fixture entry")
@@ -142,7 +142,7 @@ func TestAuditWithoutLicenseStoresNothingAndChangesNoBehaviour(t *testing.T) {
 	// The mutation behaves as before: it succeeds and the role changes.
 	updated, err := owner.SiteMembershipsUpdate(t.Context(),
 		&siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleAdmin},
-		siteapi.SiteMembershipsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(fixtures.AcmeMemberMembershipID)})
+		siteapi.SiteMembershipsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.AcmeMemberMembershipID)})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.SiteMembershipRoleAdmin, updated.Role)
 
@@ -151,7 +151,7 @@ func TestAuditWithoutLicenseStoresNothingAndChangesNoBehaviour(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, []int64{fixtures.AcmeAuditEntryID}, stored, "nothing was stored for the change")
 
-	_, err = auditList(t, owner, fixtures.AcmePublicID)
+	_, err = auditList(t, owner, fixtures.AcmeID)
 	testhelper.SiteRefusal(t, err, http.StatusPaymentRequired, "the page is unavailable")
 }
 
@@ -161,11 +161,11 @@ func TestAuditCursorPaginates(t *testing.T) {
 	ctx := t.Context()
 	for _, role := range []siteapi.SiteMembershipRole{siteapi.SiteMembershipRoleAdmin, siteapi.SiteMembershipRoleMember, siteapi.SiteMembershipRoleAdmin} {
 		_, err := owner.SiteMembershipsUpdate(ctx, &siteapi.SiteUpdateMembershipInput{Role: role},
-			siteapi.SiteMembershipsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(fixtures.AcmeMemberMembershipID)})
+			siteapi.SiteMembershipsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.AcmeMemberMembershipID)})
 		require.NoError(t, err)
 	}
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
-	all := auditPage(t, owner, fixtures.AcmePublicID)
+	all := auditPage(t, owner, fixtures.AcmeID)
 	allActions := actions(all.Items)
 	require.Equal(t, []string{
 		string(siteapi.AuditActionMembershipUpdate), string(siteapi.AuditActionMembershipUpdate), string(siteapi.AuditActionMembershipUpdate),
@@ -175,7 +175,7 @@ func TestAuditCursorPaginates(t *testing.T) {
 	stored, err := env.DB.AuditEntry.Query().Where(auditentry.WorkspaceID(fixtures.AcmeID)).Order(ent.Desc(auditentry.FieldID)).IDs(ctx)
 	require.NoError(t, err)
 
-	first, err := owner.SiteAuditList(ctx, siteapi.SiteAuditListParams{WorkspaceId: fixtures.AcmePublicID, Limit: siteapi.NewOptInt32(2)})
+	first, err := owner.SiteAuditList(ctx, siteapi.SiteAuditListParams{WorkspaceId: fixtures.AcmeID, Limit: siteapi.NewOptInt32(2)})
 	require.NoError(t, err)
 	p1 := first
 	p1IDs := auditEntryIDs(p1.Items)
@@ -183,7 +183,7 @@ func TestAuditCursorPaginates(t *testing.T) {
 	require.False(t, p1.NextCursor.IsNull())
 
 	second, err := owner.SiteAuditList(ctx, siteapi.SiteAuditListParams{
-		WorkspaceId: fixtures.AcmePublicID, Limit: siteapi.NewOptInt32(2), Cursor: siteapi.NewOptString(p1.NextCursor.Value),
+		WorkspaceId: fixtures.AcmeID, Limit: siteapi.NewOptInt32(2), Cursor: siteapi.NewOptString(p1.NextCursor.Value),
 	})
 	require.NoError(t, err)
 	p2 := second
@@ -192,6 +192,6 @@ func TestAuditCursorPaginates(t *testing.T) {
 	assert.Empty(t, p2.NextCursor.Value, "last page")
 	assert.NotEqual(t, p1.Items[1].ID, p2.Items[0].ID)
 
-	_, err = owner.SiteAuditList(ctx, siteapi.SiteAuditListParams{WorkspaceId: fixtures.AcmePublicID, Cursor: siteapi.NewOptString("nope")})
+	_, err = owner.SiteAuditList(ctx, siteapi.SiteAuditListParams{WorkspaceId: fixtures.AcmeID, Cursor: siteapi.NewOptString("nope")})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }

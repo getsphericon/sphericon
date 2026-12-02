@@ -18,7 +18,7 @@ import { ConfirmedOptInSection } from './ConfirmedOptInSection.tsx'
 
 const workspace = (over: Partial<SiteWorkspaceResource> = {}): SiteWorkspaceResource =>
   workspacePayload({
-    id: 'AcmeWs01',
+    id: '1',
     collectKey: 'ck',
     revision: 3,
     postalAddress: null,

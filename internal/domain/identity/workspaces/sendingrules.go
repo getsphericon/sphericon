@@ -25,9 +25,9 @@ import (
 // The unique constraints of the sending rules (ADR 0106): no client can break them.
 var _ = db.Declare(
 	db.Fault("frequency_caps_workspace_channel_country",
-		"ReplaceSendingRules refuses two caps for one Channel and country (ErrSendingRuleRepeated) and deletes the old rows first; Creation.CreateIn writes one per Channel of a new Workspace"),
+		"ReplaceSendingRules refuses two caps for one Channel and country (ErrSendingRuleRepeated) and deletes the old rows first; CreateIn writes one per Channel of a new Workspace"),
 	db.Fault("sending_windows_workspace_channel_country",
-		"ReplaceSendingRules refuses two windows for one Channel and country (ErrSendingRuleRepeated) and deletes the old rows first; Creation.CreateIn writes one per Channel of a new Workspace"),
+		"ReplaceSendingRules refuses two windows for one Channel and country (ErrSendingRuleRepeated) and deletes the old rows first; CreateIn writes one per Channel of a new Workspace"),
 )
 
 // The Diff keys of a `workspace.sending_rules_change` Audit entry: each list that changed, from

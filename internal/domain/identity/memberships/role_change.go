@@ -3,9 +3,9 @@ package memberships
 import (
 	"context"
 	"errors"
+	"strconv"
 
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/membership"
@@ -70,7 +70,7 @@ func (ms *Module) ChangeRole(ctx context.Context, s *ent.Scoped, caller Caller, 
 			Actor:       caller.Actor,
 			Action:      events.ActionMembershipUpdate,
 			TargetType:  membership.Label,
-			TargetID:    publicid.Encode(target.ID),
+			TargetID:    strconv.FormatInt(target.ID, 10),
 			TargetName:  target.Edges.User.Name,
 			Diff:        map[string]any{membership.FieldRole: events.Change(string(target.Role), string(in.Role))},
 		})
@@ -172,7 +172,7 @@ func RemovalAudit(workspaceID int64, actor events.Actor, target *ent.Membership)
 		Actor:       actor,
 		Action:      events.ActionMembershipDelete,
 		TargetType:  membership.Label,
-		TargetID:    publicid.Encode(target.ID),
+		TargetID:    strconv.FormatInt(target.ID, 10),
 		TargetName:  target.Edges.User.Name,
 		Diff:        map[string]any{membership.FieldRole: events.Change(string(target.Role), nil)},
 	}

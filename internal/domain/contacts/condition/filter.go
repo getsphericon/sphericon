@@ -11,7 +11,6 @@ import (
 	"entgo.io/ent/dialect/sql"
 
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 )
 
@@ -42,11 +41,9 @@ type filterLeaf struct {
 
 // sentByLeaf tests that the message a message's System event is about was sent by the Broadcast
 // or the Automation id (ADR 0153, ADR 0180): the `broadcastId` or `automationId` the Event carries.
-// publicID is the id as the filter names it, which a refusal quotes.
 type sentByLeaf struct {
-	sender   conditiontree.Sender
-	id       int64
-	publicID string
+	sender conditiontree.Sender
+	id     int64
 }
 
 func (filterGroup) isFilterNode() {}
@@ -101,14 +98,14 @@ func decodeFilterEntry(raw json.RawMessage) (filterNode, error) {
 }
 
 // storedSentBy is a stored sent-by test: whether a Broadcast or an Automation sent the message, and
-// its id in the public form the contract carries (ADR 0142).
+// its id as the contract carries it, a decimal string.
 type storedSentBy struct {
 	Sender conditiontree.Sender `json:"sender"`
 	ID     string               `json:"id"`
 }
 
 // decodeSentBy reads a sent-by test, refusing a sender outside the contract and an id that is no
-// public id of this Instance.
+// key.
 func decodeSentBy(raw json.RawMessage) (filterNode, error) {
 	var t storedSentBy
 	if err := json.Unmarshal(raw, &t); err != nil {
@@ -117,11 +114,11 @@ func decodeSentBy(raw json.RawMessage) (filterNode, error) {
 	if !slices.Contains(conditiontree.Senders, t.Sender) {
 		return nil, fmt.Errorf("unknown sender %q", t.Sender)
 	}
-	id, err := publicid.Decode(t.ID)
+	id, err := strconv.ParseInt(t.ID, 10, 64)
 	if err != nil {
 		return nil, fmt.Errorf("sent-by id %q is no id", t.ID)
 	}
-	return sentByLeaf{sender: t.Sender, id: id, publicID: t.ID}, nil
+	return sentByLeaf{sender: t.Sender, id: id}, nil
 }
 
 // property is the property of a message's System event that holds the key of the sender.
@@ -378,19 +375,18 @@ func namesOf(f conditiontree.EventFilter, key string) []string {
 }
 
 // NamedSender is a Broadcast or an Automation a sent-by test names (ADR 0153): which sender, its key
-// and its id as the test names it, and the path of the test in its tree ("entry 0: filter: entry
-// 1: "), which a refusal of an unknown one quotes.
+// and the path of the test in its tree ("entry 0: filter: entry 1: "), which a refusal of an
+// unknown one quotes.
 type NamedSender struct {
-	Sender   conditiontree.Sender
-	ID       int64
-	PublicID string
-	Path     string
+	Sender conditiontree.Sender
+	ID     int64
+	Path   string
 }
 
 // Missing is the refusal's message of a filter naming n when the Workspace does not have it: the
 // path of the test and the id as the filter names it.
 func (n NamedSender) Missing() string {
-	return fmt.Sprintf("%sthe Workspace has no %s %s", n.Path, n.Sender, n.PublicID)
+	return fmt.Sprintf("%sthe Workspace has no %s %d", n.Path, n.Sender, n.ID)
 }
 
 // NamedSenders is every Broadcast and Automation the sent-by tests of the Condition's event leaves
@@ -442,7 +438,7 @@ func filterSendersOf(g filterGroup, path string) []NamedSender {
 		case filterGroup:
 			named = append(named, filterSendersOf(n, at)...)
 		case sentByLeaf:
-			named = append(named, NamedSender{Sender: n.sender, ID: n.id, PublicID: n.publicID, Path: at})
+			named = append(named, NamedSender{Sender: n.sender, ID: n.id, Path: at})
 		}
 	}
 	return named

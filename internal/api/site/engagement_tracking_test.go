@@ -15,11 +15,11 @@ import (
 )
 
 func trackingParams(contactID int64) siteapi.SiteEngagementTrackingGetParams {
-	return siteapi.SiteEngagementTrackingGetParams{WorkspaceId: fixtures.AcmePublicID, ContactId: siteapi.EntityId(contactID)}
+	return siteapi.SiteEngagementTrackingGetParams{WorkspaceId: fixtures.AcmeID, ContactId: siteapi.EntityId(contactID)}
 }
 
 func trackingRecordParams(contactID int64) siteapi.SiteEngagementTrackingCreateParams {
-	return siteapi.SiteEngagementTrackingCreateParams{WorkspaceId: fixtures.AcmePublicID, ContactId: siteapi.EntityId(contactID)}
+	return siteapi.SiteEngagementTrackingCreateParams{WorkspaceId: fixtures.AcmeID, ContactId: siteapi.EntityId(contactID)}
 }
 
 // trackingOfEmail is a member's observation of an email address's Engagement tracking consent.

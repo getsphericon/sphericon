@@ -25,8 +25,6 @@ const (
 	FieldRevision = "revision"
 	// FieldName holds the string denoting the name field in the database.
 	FieldName = "name"
-	// FieldPublicID holds the string denoting the public_id field in the database.
-	FieldPublicID = "public_id"
 	// FieldCollectKey holds the string denoting the collect_key field in the database.
 	FieldCollectKey = "collect_key"
 	// FieldRequireConfirmedOptIn holds the string denoting the require_confirmed_opt_in field in the database.
@@ -803,7 +801,6 @@ var Columns = []string{
 	FieldDiscardedAt,
 	FieldRevision,
 	FieldName,
-	FieldPublicID,
 	FieldCollectKey,
 	FieldRequireConfirmedOptIn,
 	FieldConfirmationFromEmail,
@@ -858,8 +855,6 @@ var (
 	DefaultRevision func() int64
 	// RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
 	RevisionValidator func(int64) error
-	// PublicIDValidator is a validator for the "public_id" field. It is called by the builders before save.
-	PublicIDValidator func(string) error
 	// CollectKeyValidator is a validator for the "collect_key" field. It is called by the builders before save.
 	CollectKeyValidator func(string) error
 	// DefaultRequireConfirmedOptIn holds the default value on creation for the "require_confirmed_opt_in" field.
@@ -991,11 +986,6 @@ func ByRevision(opts ...sql.OrderTermOption) OrderOption {
 // ByName orders the results by the name field.
 func ByName(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldName, opts...).ToFunc()
-}
-
-// ByPublicID orders the results by the public_id field.
-func ByPublicID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldPublicID, opts...).ToFunc()
 }
 
 // ByCollectKey orders the results by the collect_key field.

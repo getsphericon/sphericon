@@ -20,7 +20,7 @@ const adapter = resourceEditorAdapter({
   update: withRevision(siteTemplatesUpdate),
   operations: {},
 })
-const PATH = { workspaceId: 'TestWs01', id: testId(7) }
+const PATH = { workspaceId: '101', id: testId(7) }
 const RESOURCE: SiteEmailTemplateResource = {
   id: testId(7),
   name: 'Welcome',

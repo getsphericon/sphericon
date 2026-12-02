@@ -10,7 +10,7 @@ import { worker } from '../../../test/worker.ts'
 import { OpensByHourPage } from './opensByHour.tsx'
 
 // The test router does not run the section's search validation, so the window is spelled out.
-const base = routeMount(opensByHourRoute, { workspaceId: 'TestWs01' })
+const base = routeMount(opensByHourRoute, { workspaceId: '101' })
 const mount = withSearch(base, { range: '30d' })
 
 const report = (opensAt: Record<string, number>) => ({

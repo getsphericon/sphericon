@@ -102,7 +102,7 @@ func TestSESBounceStatusCodeInEventLog(t *testing.T) {
 			rec := postSNS(t, env, fixtures.IntegrationAcmeSesIngestKey, snsNotification(t, tc.sample))
 			require.Equal(t, http.StatusOK, rec.Code)
 			page, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-				WorkspaceId: fixtures.AcmePublicID, Email: siteapi.NewOptString(tc.address), Action: siteapi.NewOptString(systemevent.EmailBounced),
+				WorkspaceId: fixtures.AcmeID, Email: siteapi.NewOptString(tc.address), Action: siteapi.NewOptString(systemevent.EmailBounced),
 			})
 			require.NoError(t, err)
 			recipients := lo.Map(page.Items, func(event siteapi.SiteEventResource, _ int) string { return event.Email.Value })
@@ -303,7 +303,7 @@ func sendSESPreview(t *testing.T, env *testhelper.TestEnv, address string) {
 	env.DB.Broadcast.UpdateOneID(fixtures.BroadcastDraftID).SetIntegrationID(fixtures.IntegrationAcmeSesID).ExecX(t.Context())
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsTestSend(t.Context(),
 		&siteapi.TestSendBroadcastInput{Email: siteapi.NewOptEmailAddress(siteapi.EmailAddress(address))},
-		siteapi.SiteBroadcastsTestSendParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(fixtures.BroadcastDraftID)})
+		siteapi.SiteBroadcastsTestSendParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.BroadcastDraftID)})
 	require.NoError(t, err)
 	sent := env.CustomerMail.Messages()
 	recipients := lo.Map(sent, func(mail messaging.EmailMessage, _ int) string { return mail.To })

@@ -53,7 +53,7 @@ vi.mock('file-saver', () => ({
 }))
 
 const mount = routeMount(contactsDetailRoute, {
-  workspaceId: 'TestWs01',
+  workspaceId: '101',
   contactId: testId(9),
 })
 const DETAIL_ROUTE = {
@@ -63,7 +63,7 @@ const DETAIL_ROUTE = {
     { route: channelsRoute, ui: <ContactChannelsPage /> },
   ],
 }
-const EVENTS_ROUTE = routeMount(eventsRoute, { workspaceId: 'TestWs01', contactId: testId(9) })
+const EVENTS_ROUTE = routeMount(eventsRoute, { workspaceId: '101', contactId: testId(9) })
 const NOW = '2026-01-01T00:00:00Z'
 
 const ADA: SiteContactResource = {
@@ -337,7 +337,7 @@ test('moving to another contact resets the events page to the first', async () =
 
   await router.navigate({
     to: contactsDetailRoute.to,
-    params: { workspaceId: 'TestWs01', contactId: testId(10) },
+    params: { workspaceId: '101', contactId: testId(10) },
   })
 
   await expect
@@ -421,7 +421,7 @@ test('contacts:erase erases a contact only after confirming the irreversible act
   await expect.poll(() => erased).toEqual([testId(9)])
   await expect
     .poll(() => router.state.location.pathname)
-    .toBe(routeMount(contactsRoute, { workspaceId: 'TestWs01' }).initialPath)
+    .toBe(routeMount(contactsRoute, { workspaceId: '101' }).initialPath)
 })
 
 test('a member sends a confirmation request after confirming, and is told the email is on its way', async () => {
@@ -652,9 +652,7 @@ test('records SMS consent with its evidence and an SMS opt-out', async () => {
 
   await expect.element(screen.getByText('SMS opt-out recorded')).toBeInTheDocument()
   expect(consents).toEqual([{ wording: 'Text me offers', source: 'phone call', brand: 'Acme' }])
-  expect(optOutRequests).toEqual([
-    `POST /site/workspaces/TestWs01/contacts/${testId(9)}/sms-opt-outs`,
-  ])
+  expect(optOutRequests).toEqual([`POST /site/workspaces/101/contacts/${testId(9)}/sms-opt-outs`])
 })
 
 test('a consent texted with START carries no evidence, so its evidence rows show a dash', async () => {

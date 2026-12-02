@@ -23,7 +23,7 @@ import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { CustomFieldsListPage } from './list.tsx'
 
-const LIST_ROUTE = routeMount(customFieldsRoute, { workspaceId: 'TestWs01' })
+const LIST_ROUTE = routeMount(customFieldsRoute, { workspaceId: '101' })
 
 const PLAN = {
   id: testId(1),

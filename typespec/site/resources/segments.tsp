@@ -112,7 +112,7 @@ namespace SiteSegmentContacts {
   @get
   @requiresPermissions(#[])
   op list(
-    @path workspaceId: WorkspaceId,
+    @path workspaceId: EntityId,
     @path segmentId: EntityId,
     ...CursorQuery,
   ): SiteSegmentContactList | Problem;

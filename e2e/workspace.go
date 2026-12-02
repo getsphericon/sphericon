@@ -49,7 +49,7 @@ type Workspace struct {
 	collect *collectapi.Client
 	// site is the SPA's API, signed in as the owner.
 	site        *siteapi.Client
-	workspaceID siteapi.WorkspaceId
+	workspaceID siteapi.EntityId
 
 	// Domain is this Workspace's unique Sending domain: its records are published in the suite's
 	// one DNS, so no two tests may share one.
@@ -99,7 +99,7 @@ func (e *Env) NewWorkspace(tb testing.TB) *Workspace {
 	created, err := e.creation.Create(ctx, workspaceview.CreateInput{UserID: user.ID, Name: "e2e " + id})
 	require.NoError(tb, err)
 	ws := created.Summary.Workspace
-	member, err := e.memberships.Scope(ctx, user.ID, ws.PublicID)
+	member, err := e.memberships.Scope(ctx, user.ID, ws.ID)
 	require.NoError(tb, err)
 	minted, err := e.tokens.Mint(ctx, member.Scope, apitokens.Input{Name: "e2e", Scopes: tokenScopes})
 	require.NoError(tb, err)
@@ -116,7 +116,7 @@ func (e *Env) NewWorkspace(tb testing.TB) *Workspace {
 	domain := id + "." + ownersDomain
 	w := &Workspace{
 		t: tb, env: e, api: api, collect: collect, site: newSite(tb, e.BaseURL, cookie.Value),
-		workspaceID: siteapi.WorkspaceId(ws.PublicID), OwnerEmail: user.Email,
+		workspaceID: siteapi.EntityId(ws.ID), OwnerEmail: user.Email,
 		Domain:    domain,
 		FromEmail: "news@" + domain,
 		FromName:  "E2E News",

@@ -26,12 +26,12 @@ func writeFields(t *testing.T, c *siteapi.Client, email string, values map[strin
 	_, err := c.SiteContactsCreate(t.Context(), &siteapi.SiteCreateContactInput{
 		Email:        siteapi.NewOptNilEmailAddress(siteapi.EmailAddress(email)),
 		CustomFields: siteapi.NewOptNilJsonObject(fields),
-	}, siteapi.SiteContactsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+	}, siteapi.SiteContactsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 }
 
 // fieldByKey is the Workspace's Custom field with the key, read from the catalogue.
-func fieldByKey(t *testing.T, c *siteapi.Client, workspace siteapi.WorkspaceId, key string) siteapi.SiteCustomFieldResource {
+func fieldByKey(t *testing.T, c *siteapi.Client, workspace siteapi.EntityId, key string) siteapi.SiteCustomFieldResource {
 	t.Helper()
 	list, err := c.SiteCustomFieldsList(t.Context(), siteapi.SiteCustomFieldsListParams{WorkspaceId: workspace})
 	require.NoError(t, err)
@@ -40,7 +40,7 @@ func fieldByKey(t *testing.T, c *siteapi.Client, workspace siteapi.WorkspaceId, 
 	return field
 }
 
-func updateField(c *siteapi.Client, workspace siteapi.WorkspaceId, id siteapi.EntityId, in *siteapi.UpdateCustomFieldInput) (*siteapi.SiteCustomFieldResource, error) {
+func updateField(c *siteapi.Client, workspace, id siteapi.EntityId, in *siteapi.UpdateCustomFieldInput) (*siteapi.SiteCustomFieldResource, error) {
 	return c.SiteCustomFieldsUpdate(context.Background(), in, siteapi.SiteCustomFieldsUpdateParams{WorkspaceId: workspace, ID: id})
 }
 
@@ -50,7 +50,7 @@ func previewDuff(t *testing.T, c *siteapi.Client, leaf string) int32 {
 	def := `{"kind":"group","combinator":"and","entries":[` + leaf + `]}`
 	res, err := c.SiteSegmentsPreview(t.Context(), &siteapi.SitePreviewSegmentInput{
 		Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, def)),
-	}, siteapi.SiteSegmentsPreviewParams{WorkspaceId: fixtures.DuffPublicID})
+	}, siteapi.SiteSegmentsPreviewParams{WorkspaceId: fixtures.DuffID})
 	require.NoError(t, err)
 	return res.Count
 }
@@ -74,7 +74,7 @@ func TestAContactWriteMakesADatetimeFieldFromAnISODate(t *testing.T) {
 		"d_number": siteapi.CustomFieldTypeNumber,
 	}
 	made := lo.MapValues(want, func(_ siteapi.CustomFieldType, key string) siteapi.CustomFieldType {
-		return fieldByKey(t, c, fixtures.AcmePublicID, key).Type
+		return fieldByKey(t, c, fixtures.AcmeID, key).Type
 	})
 	assert.Equal(t, want, made)
 }
@@ -107,10 +107,10 @@ func TestADateLeafReadsEachISOFormInTheWorkspaceTimeZone(t *testing.T) {
 func TestChangingATypeToDatetimeMakesEarlierISOStringsMatch(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.DuffOwnerDanEmail)
-	field := fieldByKey(t, c, fixtures.DuffPublicID, "renewal")
+	field := fieldByKey(t, c, fixtures.DuffID, "renewal")
 	require.Equal(t, siteapi.CustomFieldTypeString, field.Type)
 
-	updated, err := updateField(c, fixtures.DuffPublicID, field.ID, &siteapi.UpdateCustomFieldInput{Revision: field.Revision, Type: siteapi.NewOptCustomFieldType(siteapi.CustomFieldTypeDatetime)})
+	updated, err := updateField(c, fixtures.DuffID, field.ID, &siteapi.UpdateCustomFieldInput{Revision: field.Revision, Type: siteapi.NewOptCustomFieldType(siteapi.CustomFieldTypeDatetime)})
 
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.CustomFieldTypeDatetime, updated.Type)
@@ -126,20 +126,20 @@ func TestChangingATypeIsRefusedWhileASegmentUsesTheField(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.DuffOwnerDanEmail)
 	toString := func(key string) (siteapi.EntityId, *siteapi.UpdateCustomFieldInput) {
-		field := fieldByKey(t, c, fixtures.DuffPublicID, key)
+		field := fieldByKey(t, c, fixtures.DuffID, key)
 		return field.ID, &siteapi.UpdateCustomFieldInput{Revision: field.Revision, Type: siteapi.NewOptCustomFieldType(siteapi.CustomFieldTypeString)}
 	}
 
 	endsOn, in := toString("ends_on")
-	_, err := updateField(c, fixtures.DuffPublicID, endsOn, in)
+	_, err := updateField(c, fixtures.DuffID, endsOn, in)
 	problem := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	hasIt, in := toString("has_it")
-	_, err = updateField(c, fixtures.DuffPublicID, hasIt, in)
+	_, err = updateField(c, fixtures.DuffID, hasIt, in)
 	require.NoError(t, err)
 
 	assert.Equal(t, []string{"Ends soon"}, lo.Map(problem.UsedBy, func(u siteapi.UsedBy, _ int) string { return u.Name }))
 	assert.Equal(t, siteapi.UsedByKindSegment, problem.UsedBy[0].Kind)
-	endsOnField := fieldByKey(t, c, fixtures.DuffPublicID, "ends_on")
+	endsOnField := fieldByKey(t, c, fixtures.DuffID, "ends_on")
 	assert.Equal(t, siteapi.CustomFieldTypeDatetime, endsOnField.Type, "the refused field keeps its type")
 }
 
@@ -150,13 +150,13 @@ func TestOnlyOwnersAndAdminsUpdateACustomField(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	admin := env.SiteActor(t, fixtures.AdminAliceEmail)
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
-	field := fieldByKey(t, owner, fixtures.AcmePublicID, "plan")
+	field := fieldByKey(t, owner, fixtures.AcmeID, "plan")
 
-	_, err := updateField(member, fixtures.AcmePublicID, field.ID, &siteapi.UpdateCustomFieldInput{Revision: field.Revision, Name: siteapi.NewOptName("Alias")})
+	_, err := updateField(member, fixtures.AcmeID, field.ID, &siteapi.UpdateCustomFieldInput{Revision: field.Revision, Name: siteapi.NewOptName("Alias")})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	renamed, err := updateField(admin, fixtures.AcmePublicID, field.ID, &siteapi.UpdateCustomFieldInput{Revision: field.Revision, Name: siteapi.NewOptName("Alias")})
+	renamed, err := updateField(admin, fixtures.AcmeID, field.ID, &siteapi.UpdateCustomFieldInput{Revision: field.Revision, Name: siteapi.NewOptName("Alias")})
 	require.NoError(t, err)
-	final, err := updateField(owner, fixtures.AcmePublicID, field.ID, &siteapi.UpdateCustomFieldInput{Revision: renamed.Revision, Name: siteapi.NewOptName("Nick")})
+	final, err := updateField(owner, fixtures.AcmeID, field.ID, &siteapi.UpdateCustomFieldInput{Revision: renamed.Revision, Name: siteapi.NewOptName("Nick")})
 	require.NoError(t, err)
 
 	assert.Equal(t, "Alias", renamed.Name)
@@ -174,12 +174,12 @@ func TestOnlyOwnersAndAdminsUpdateACustomField(t *testing.T) {
 func TestSiteCustomFieldGetReadsOneField(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	field := fieldByKey(t, c, fixtures.AcmePublicID, "plan")
+	field := fieldByKey(t, c, fixtures.AcmeID, "plan")
 
-	got, err := c.SiteCustomFieldsGet(t.Context(), siteapi.SiteCustomFieldsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: field.ID})
+	got, err := c.SiteCustomFieldsGet(t.Context(), siteapi.SiteCustomFieldsGetParams{WorkspaceId: fixtures.AcmeID, ID: field.ID})
 	require.NoError(t, err)
 	assert.Equal(t, field, *got)
 
-	_, err = c.SiteCustomFieldsGet(t.Context(), siteapi.SiteCustomFieldsGetParams{WorkspaceId: fixtures.GlobexPublicID, ID: field.ID})
+	_, err = c.SiteCustomFieldsGet(t.Context(), siteapi.SiteCustomFieldsGetParams{WorkspaceId: fixtures.GlobexID, ID: field.ID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }

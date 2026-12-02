@@ -18,7 +18,7 @@ func TestWebhookEndpointSelectsAuditEntryOnlyUnderLicense(t *testing.T) {
 	create := func(env *testhelper.TestEnv) error {
 		_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteWebhooksCreate(ctx,
 			&siteapi.CreateWebhookInput{URL: "https://x.test/audit", EventTypes: []string{"audit.entry"}},
-			siteapi.SiteWebhooksCreateParams{WorkspaceId: fixtures.AcmePublicID})
+			siteapi.SiteWebhooksCreateParams{WorkspaceId: fixtures.AcmeID})
 		return err
 	}
 
@@ -29,6 +29,6 @@ func TestWebhookEndpointSelectsAuditEntryOnlyUnderLicense(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithoutLicense())
 	_, err = env.SiteActor(t, fixtures.OwnerJohnEmail).SiteWebhooksUpdate(ctx,
 		&siteapi.UpdateWebhookInput{Revision: siteapi.Revision(env.WebhookRevision(ctx, t, int64(idStr(fixtures.WebhookCodebasicsID)))), EventTypes: []string{"audit.entry"}},
-		siteapi.SiteWebhooksUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(fixtures.WebhookCodebasicsID)})
+		siteapi.SiteWebhooksUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.WebhookCodebasicsID)})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 }

@@ -45,7 +45,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
-	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 
 	"github.com/samber/lo"
 	"golang.org/x/text/language"
@@ -1139,8 +1138,7 @@ func countryName(code string) string {
 // empty action and nil properties still bind `event`, so every `event.*` tag renders empty and a
 // Contact's custom field named `event` never stands in for it.
 func EventVariables(action string, properties map[string]any) map[string]any {
-	// A System event's keys bind by their public form, as a client sees them (ADR 0142).
-	return map[string]any{"event": map[string]any{"action": action, "properties": systemevent.PublicProperties(action, properties)}}
+	return map[string]any{"event": map[string]any{"action": action, "properties": properties}}
 }
 
 // AwaitedEvent is the copy an Enrollment keeps of the Event one of its Wait for event Steps arrived

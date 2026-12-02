@@ -15,7 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func eraseByEmail(t *testing.T, c *siteapi.Client, workspaceID siteapi.WorkspaceId, email string) error {
+func eraseByEmail(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityId, email string) error {
 	t.Helper()
 	return c.SiteContactsErase(t.Context(), siteapi.SiteContactsEraseParams{WorkspaceId: workspaceID, Email: email})
 }
@@ -26,14 +26,14 @@ func TestSiteContactsEraseByEmailErasesTheContact(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	err := eraseByEmail(t, c, fixtures.AcmePublicID, " Export.Subject@Example.com ")
+	err := eraseByEmail(t, c, fixtures.AcmeID, " Export.Subject@Example.com ")
 	require.NoError(t, err)
 
 	still, err := env.DB.Contact.Query().Where(contact.Email(fixtures.ContactExportSubjectEmail)).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, still)
 
-	got := lookup(t, c, fixtures.AcmePublicID, fixtures.ContactExportSubjectEmail)
+	got := lookup(t, c, fixtures.AcmeID, fixtures.ContactExportSubjectEmail)
 	assert.Equal(t, siteapi.SiteContactHoldings{Unsubscribes: 1, Suppressions: 1}, *got)
 }
 
@@ -42,8 +42,8 @@ func TestSiteContactsEraseByEmailNotFound(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	nobody := eraseByEmail(t, c, fixtures.AcmePublicID, "nobody@nowhere.test")
-	foreign := eraseByEmail(t, c, fixtures.AcmePublicID, fixtures.ContactGlobexEmail)
+	nobody := eraseByEmail(t, c, fixtures.AcmeID, "nobody@nowhere.test")
+	foreign := eraseByEmail(t, c, fixtures.AcmeID, fixtures.ContactGlobexEmail)
 
 	testhelper.SiteRefusal(t, nobody, http.StatusNotFound)
 	testhelper.SiteRefusal(t, foreign, http.StatusNotFound)
@@ -54,7 +54,7 @@ func TestSiteContactsEraseByEmailRejectsAnInvalidAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	err := eraseByEmail(t, c, fixtures.AcmePublicID, "not an address")
+	err := eraseByEmail(t, c, fixtures.AcmeID, "not an address")
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 }
 
@@ -63,7 +63,7 @@ func TestSiteContactsEraseByEmailIsRefusedForMembers(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.MemberMaryEmail)
 
-	refused := eraseByEmail(t, c, fixtures.AcmePublicID, fixtures.ContactExportSubjectEmail)
+	refused := eraseByEmail(t, c, fixtures.AcmeID, fixtures.ContactExportSubjectEmail)
 	testhelper.SiteRefusal(t, refused, http.StatusForbidden)
 
 	still, err := env.DB.Contact.Query().Where(contact.Email(fixtures.ContactExportSubjectEmail)).Exist(t.Context())
@@ -76,7 +76,7 @@ func TestSiteContactsEraseByEmailRecordsTheUserRequester(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	err := eraseByEmail(t, c, fixtures.AcmePublicID, fixtures.ContactExportSubjectEmail)
+	err := eraseByEmail(t, c, fixtures.AcmeID, fixtures.ContactExportSubjectEmail)
 	require.NoError(t, err)
 
 	msgs := env.QueuedMessages(t, systemevent.ContactErased)
@@ -89,10 +89,10 @@ func TestSiteContactsEraseByEmailRecordsTheUserRequester(t *testing.T) {
 func TestSiteContactsEraseByEmailAuditEntryHoldsNoAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	err := eraseByEmail(t, c, fixtures.AcmePublicID, fixtures.ContactExportSubjectEmail)
+	err := eraseByEmail(t, c, fixtures.AcmeID, fixtures.ContactExportSubjectEmail)
 	require.NoError(t, err)
 
-	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID, "contact.delete")
+	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmeID, "contact.delete")
 
 	targets := auditTargetIDs(got)
 	require.Equal(t, []string{testhelper.ID(fixtures.ContactExportSubjectID)}, targets)

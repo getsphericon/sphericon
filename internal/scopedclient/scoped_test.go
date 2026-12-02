@@ -336,7 +336,7 @@ func TestScopedWorkspaceIsTheOwnRow(t *testing.T) {
 	ws, err := env.DB.Scoped(fixtures.GlobexID).Workspace(t.Context())
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.GlobexID, ws.ID)
-	assert.Equal(t, fixtures.GlobexPublicID, ws.PublicID)
+	assert.EqualValues(t, fixtures.GlobexID, ws.ID)
 }
 
 // Modify hands a modifier assignment-only access: it can compute a column, but an

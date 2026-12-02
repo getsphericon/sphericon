@@ -13,19 +13,17 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
-	"github.com/getsphericon/sphericon/internal/kernel/workspaceid"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 )
 
-// A created Workspace has a Workspace id, and its creator reads it as its Owner.
+// A created Workspace is read by its creator as its Owner.
 func TestCreateAnswersTheWorkspaceItsOwnerReads(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	v, err := testhelper.Module[*workspaceview.UseCase](env).Create(t.Context(), workspaceview.CreateInput{UserID: fixtures.MemberMaryID, Name: " Fresh "})
 	require.NoError(t, err)
 
-	assert.Regexp(t, workspaceid.Pattern, v.Summary.Workspace.PublicID)
 	assert.Equal(t, "Fresh", v.Summary.Workspace.Name, "the name is trimmed")
 	assert.Equal(t, membership.RoleOwner, v.Membership.Role)
 	assert.Equal(t, int64(fixtures.MemberMaryID), v.Membership.UserID)

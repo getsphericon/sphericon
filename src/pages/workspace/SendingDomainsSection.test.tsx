@@ -20,7 +20,7 @@ import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
 import { SendingDomainsSection } from './SendingDomainsSection.tsx'
 
-const WORKSPACE_ID = 'TestWs01'
+const WORKSPACE_ID = '101'
 
 function domain(over: Partial<SendingDomainResource> = {}): SendingDomainResource {
   return {

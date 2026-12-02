@@ -43,7 +43,7 @@ type guarded struct {
 
 // acmePath is the /site path of a Workspace operation of Acme.
 func acmePath(rest string) string {
-	return "/site/workspaces/" + string(fixtures.AcmePublicID) + rest
+	return "/site/workspaces/" + testhelper.ID(fixtures.AcmeID) + rest
 }
 
 // permissionMatrix holds one operation per Permission, so every cell of the access table of
@@ -133,7 +133,7 @@ func TestAnUnknownOrForeignWorkspaceIsNotFoundBeforeAPermissionIsChecked(t *test
 
 	outsiderGot := send(t, env, fixtures.OutsiderOscarEmail, http.MethodGet, acmePath("/audit-entries"), "")
 	assert.Equal(t, noRecord, outsiderGot)
-	unknownGot := send(t, env, fixtures.MemberMaryEmail, http.MethodGet, "/site/workspaces/NoSuchWs/audit-entries", "")
+	unknownGot := send(t, env, fixtures.MemberMaryEmail, http.MethodGet, "/site/workspaces/999999/audit-entries", "")
 	assert.Equal(t, noRecord, unknownGot)
 }
 

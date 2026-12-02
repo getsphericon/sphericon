@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 )
 
 // AuditSchema is the TypeSpec row schema (openapi component) an AuditRow encodes to.
@@ -16,11 +15,11 @@ const AuditSchema = "ExportAuditRow"
 // always present, an absent value is null, ids are decimal strings like everywhere in /api.
 // Entries are append-only, so a row is delivered once.
 type AuditRow struct {
-	ID         publicid.ID `json:"id"`
-	OccurredAt time.Time   `json:"occurred_at"`
-	ActorKind  string      `json:"actor_kind"`
-	ActorID    *string     `json:"actor_id"`
-	ActorName  *string     `json:"actor_name"`
+	ID         int64     `json:"id,string"`
+	OccurredAt time.Time `json:"occurred_at"`
+	ActorKind  string    `json:"actor_kind"`
+	ActorID    *string   `json:"actor_id"`
+	ActorName  *string   `json:"actor_name"`
 	// The credential the actor acted with (ADR 0132), its columns null when it has none.
 	CredentialKind       *string                    `json:"credential_kind"`
 	CredentialTokenID    *string                    `json:"credential_token_id"`
@@ -40,7 +39,7 @@ type AuditRow struct {
 }
 
 // Position is the row's (updated_at, id).
-func (r AuditRow) Position() Cursor { return Cursor{At: r.UpdatedAt, ID: int64(r.ID)} }
+func (r AuditRow) Position() Cursor { return Cursor{At: r.UpdatedAt, ID: r.ID} }
 
 // AuditReader fetches the stream's rows from the Enterprise Edition.
 type AuditReader interface {

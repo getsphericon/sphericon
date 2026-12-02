@@ -21,7 +21,7 @@ func TestSiteSuppressionsDeleteForeignIDIsNotFound(t *testing.T) {
 	ctx := t.Context()
 
 	err := c.SiteSuppressionsDelete(ctx, siteapi.SiteSuppressionsDeleteParams{
-		WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(int64(fixtures.SuppressionGlobexID)),
+		WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(int64(fixtures.SuppressionGlobexID)),
 	})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 

@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"strconv"
 	"time"
 
 	"github.com/go-faster/jx"
@@ -94,7 +95,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/sitelinks"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/kernel/smsrender"
-	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 	"github.com/getsphericon/sphericon/internal/kernel/timezone"
 	"github.com/getsphericon/sphericon/internal/kernel/tokenscope"
@@ -287,8 +287,6 @@ type Converter interface {
 	// The SMS provider's length limit is the send path's (outboundmessages.Module.SMSLengthLimit): the
 	// handler attaches it through SmsLengthLimitToResource.
 	// goverter:ignore SmsMaxLength
-	// The numeric key stays internal: the contract's id is the Workspace id.
-	// goverter:map PublicID ID
 	// goverter:map . PostalAddress | workspaceAddress
 	WorkspaceToResource(source *ent.Workspace) siteapi.SiteWorkspaceResource
 	// goverter:map Line2 Line2 | optNonEmpty
@@ -817,7 +815,6 @@ type Converter interface {
 	EnrollmentsToResources(source []*ent.AutomationRun) []siteapi.EnrollmentResource
 
 	// The deletion window: the date the Workspace's data will be erased.
-	// goverter:map PublicID ID
 	// goverter:map DiscardedAt EraseAt | eraseAt
 	// Whether the caller is its only Owner comes from the Memberships, which the mapper
 	// cannot see: the handler attaches it.
@@ -826,7 +823,7 @@ type Converter interface {
 	// goverter:map DomainJoinEnabled Enabled
 	DomainJoinToResource(source *ent.Workspace) *siteapi.SiteDomainJoinResource
 	// The Workspace a User who just proved the address lands in.
-	// goverter:map PublicID LandingWorkspaceId
+	// goverter:map ID LandingWorkspaceId
 	VerifyEmailResultToResource(source *ent.Workspace) siteapi.SiteVerifyEmailResult
 
 	// goverter:map CreatedAt Since
@@ -1290,10 +1287,9 @@ func emailContentChannel(channels.Channel) siteapi.EmailBroadcastContentChannel 
 
 // jsonObject renders a stored JSON object (custom fields, event properties): absent when it has
 // no keys.
-// eventProperties is an Event's properties as a client sees them, a System event's keys by their
-// public form (systemevent.PublicProperties).
+// eventProperties is an Event's properties as a client sees them.
 func eventProperties(e *ent.Event) siteapi.NilJsonObject {
-	return jsonObject(systemevent.PublicProperties(e.Action, e.Properties))
+	return jsonObject(e.Properties)
 }
 
 func jsonObject(m map[string]any) siteapi.NilJsonObject {
@@ -2099,7 +2095,7 @@ func ownershipRecordType(trackingdomains.OwnershipRecord) siteapi.DnsRecordType 
 // contactCsvExportURL is the path the browser follows to download a CSV export of Contacts: the
 // contract's SiteContactCsvExports download under the /site prefix (ADR 0138).
 func contactCsvExportURL(l contactsexport.Link) string {
-	return sitelinks.ContactCsvExportsDownload(l.Workspace, l.Token).String()
+	return sitelinks.ContactCsvExportsDownload(strconv.FormatInt(l.WorkspaceID, 10), l.Token).String()
 }
 
 // envelopeRecordFound is null when DNS could not answer the lookup.

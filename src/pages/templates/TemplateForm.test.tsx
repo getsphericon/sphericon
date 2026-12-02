@@ -18,7 +18,7 @@ import { worker } from '../../test/worker.ts'
 import { TemplateCreatePage, TemplateEditPage } from './resource.tsx'
 
 const EDIT_ROUTE = routeMount(templatesEditRoute, {
-  workspaceId: 'TestWs01',
+  workspaceId: '101',
   templateId: testId(7),
 })
 
@@ -133,7 +133,7 @@ test('a new message is authored in the Brand kit and its palette is written into
 
   const { screen } = await renderWithRouter(
     <TemplateCreatePage />,
-    routeMount(templatesCreateRoute, { workspaceId: 'TestWs01' }),
+    routeMount(templatesCreateRoute, { workspaceId: '101' }),
   )
   await screen.getByLabelText('Name', { exact: false }).fill('Branded')
   await expect.element(screen.getByRole('button', { name: 'Insert a merge tag' })).toBeEnabled()

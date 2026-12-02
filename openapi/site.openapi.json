@@ -2729,7 +2729,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -2768,7 +2768,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -2806,7 +2806,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -2856,7 +2856,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -2896,7 +2896,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -2946,7 +2946,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -2996,7 +2996,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -3046,7 +3046,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -3096,7 +3096,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -3146,7 +3146,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -3196,7 +3196,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -3245,7 +3245,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -3300,7 +3300,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -3350,7 +3350,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -3390,7 +3390,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -3481,7 +3481,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -3556,7 +3556,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -3596,7 +3596,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -3634,7 +3634,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -3904,7 +3904,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -3999,7 +3999,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -4055,7 +4055,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -4118,7 +4118,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -4545,7 +4545,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -4583,7 +4583,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -4633,7 +4633,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -4851,7 +4851,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -5449,7 +5449,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -5487,7 +5487,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -5537,7 +5537,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -5656,7 +5656,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -5706,7 +5706,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -5764,7 +5764,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -5815,7 +5815,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -5863,7 +5863,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -5911,7 +5911,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -5969,7 +5969,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -6017,7 +6017,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -6065,7 +6065,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -6130,7 +6130,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -6456,7 +6456,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -6507,7 +6507,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -6565,7 +6565,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -6611,7 +6611,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -6669,7 +6669,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -6727,7 +6727,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -6775,7 +6775,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -6823,7 +6823,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -6906,7 +6906,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -6964,7 +6964,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -7013,7 +7013,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -7184,7 +7184,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -7222,7 +7222,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -7272,7 +7272,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -7462,7 +7462,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -7513,7 +7513,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -7551,7 +7551,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -7601,7 +7601,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -7896,7 +7896,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -7936,7 +7936,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -8320,7 +8320,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -8361,7 +8361,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -8411,7 +8411,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -8452,7 +8452,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -8500,7 +8500,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -8533,7 +8533,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -8583,7 +8583,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -8842,7 +8842,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -8997,7 +8997,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -9035,7 +9035,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -9536,7 +9536,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -9621,7 +9621,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -9669,7 +9669,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -10036,7 +10036,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -10328,7 +10328,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -10366,7 +10366,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -10416,7 +10416,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -10608,7 +10608,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -10688,7 +10688,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -10960,7 +10960,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -11168,7 +11168,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -11209,7 +11209,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -11259,7 +11259,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -11300,7 +11300,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -11894,7 +11894,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SendingDomainResourceParentKey": {
@@ -11903,7 +11903,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteApiTokenResourceKey.id": {
@@ -11921,7 +11921,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteApiTokenResourceParentKey": {
@@ -11930,7 +11930,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteAutomationResourceKey.id": {
@@ -11948,7 +11948,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteAutomationResourceParentKey": {
@@ -11957,7 +11957,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteAutomationsListFilter.archived": {
@@ -12025,7 +12025,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteBroadcastResourceParentKey": {
@@ -12034,7 +12034,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteBroadcastsListFilter.archived": {
@@ -12104,7 +12104,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteCapturedMessageResourceParentKey": {
@@ -12113,7 +12113,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteConnectionResourceKey.id": {
@@ -12131,7 +12131,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteConnectionResourceParentKey": {
@@ -12140,7 +12140,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteContactResourceKey.id": {
@@ -12158,7 +12158,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteContactResourceParentKey": {
@@ -12167,7 +12167,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteContactsListFilter.country": {
@@ -12215,7 +12215,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteCustomFieldResourceParentKey": {
@@ -12224,7 +12224,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteEmailTemplateResourceKey.id": {
@@ -12242,7 +12242,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteEmailTemplateResourceParentKey": {
@@ -12251,7 +12251,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteEventResourceParentKey": {
@@ -12260,7 +12260,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteIntegrationResourceKey.id": {
@@ -12278,7 +12278,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteIntegrationResourceParentKey": {
@@ -12287,7 +12287,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteInvitationResourceKey.id": {
@@ -12305,7 +12305,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteInvitationResourceParentKey": {
@@ -12314,7 +12314,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteListSearch": {
@@ -12342,7 +12342,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteMembershipResourceParentKey": {
@@ -12351,7 +12351,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SitePersonalTokenResourceKey.id": {
@@ -12369,7 +12369,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SitePersonalTokenResourceParentKey": {
@@ -12378,7 +12378,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteRuleResourceKey.id": {
@@ -12396,7 +12396,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteRuleResourceParentKey": {
@@ -12405,7 +12405,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteSegmentResourceKey.id": {
@@ -12423,7 +12423,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteSegmentResourceParentKey": {
@@ -12432,7 +12432,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteSuppressionListQuery.lifted": {
@@ -12460,7 +12460,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteSuppressionResourceParentKey": {
@@ -12469,7 +12469,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteTransactionalEmailResourceParentKey": {
@@ -12478,7 +12478,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteWebhookEndpointResourceKey.id": {
@@ -12496,7 +12496,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteWebhookEndpointResourceParentKey": {
@@ -12505,7 +12505,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       }
     },
@@ -18657,9 +18657,9 @@
       },
       "EntityId": {
         "type": "string",
-        "pattern": "^[0-9A-Za-z]{22}$",
-        "description": "A primary key as a client sees it (ADR 0142): the key sealed under the Instance's id key and\nwritten as 22 base62 characters, which say nothing about how many rows a table holds or when\none was made. The servers open it back into the key: a malformed id is refused as a 400 before\na handler runs. The pattern says the same in the contract, so a client (or a fuzzer) can tell a\nmalformed id from a valid one without trying it.",
-        "x-ogen-type": "github.com/getsphericon/sphericon/internal/kernel/publicid.ID"
+        "pattern": "^[1-9][0-9]{0,17}$",
+        "format": "int64",
+        "description": "A primary key, written as a decimal string so JavaScript never rounds it. The format\nmakes the Go servers parse it into an int64: a malformed id is refused as a 400 before\na handler runs. The pattern says the same in the contract, so a client (or a fuzzer) can\ntell a malformed id from a valid one without trying it: a key is positive and written\nwithout leading zeros, and eighteen digits is the most it reaches, so every id the schema\nadmits fits an int64."
       },
       "EntryCooldown": {
         "type": "integer",
@@ -25652,7 +25652,7 @@
           "id": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/WorkspaceId"
+                "$ref": "#/components/schemas/EntityId"
               }
             ],
             "description": "The Workspace id"
@@ -26698,7 +26698,7 @@
           "workspaceId": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/WorkspaceId"
+                "$ref": "#/components/schemas/EntityId"
               }
             ],
             "description": "Id of the Workspace the Connection will belong to (the signed-in User must be a member)"
@@ -29168,7 +29168,7 @@
           "landingWorkspaceId": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/WorkspaceId"
+                "$ref": "#/components/schemas/EntityId"
               }
             ],
             "description": "The Workspace to open: the one the User joined by its Join domain (ADR 0051), else\nthe first Workspace made for them"
@@ -29366,7 +29366,7 @@
           "id": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/WorkspaceId"
+                "$ref": "#/components/schemas/EntityId"
               }
             ],
             "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)"
@@ -30036,7 +30036,7 @@
           "id": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/WorkspaceId"
+                "$ref": "#/components/schemas/EntityId"
               }
             ],
             "description": "The Workspace id"
@@ -32412,11 +32412,6 @@
         },
         "description": "A test of a moment: within the last `days` days up to now, so a moment still to come is not\nwithin. A moment is read as for the moment test.",
         "additionalProperties": false
-      },
-      "WorkspaceId": {
-        "type": "string",
-        "pattern": "^[0-9A-Za-z]{8}$",
-        "description": "A Workspace id (ADR 0043): 8 random base62 characters, assigned once at creation and the\nWorkspace's one public address."
       },
       "YearlyEnrollmentOccurrence": {
         "type": "object",

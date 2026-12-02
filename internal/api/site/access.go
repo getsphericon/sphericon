@@ -68,12 +68,12 @@ func (h *Handlers) Access(req middleware.Request, next middleware.Next) (middlew
 	}
 	if a.workspace {
 		id, _ := req.Params.Path("workspaceId")
-		publicID, _ := id.(siteapi.WorkspaceId)
-		if publicID == "" {
-			// No Workspace is named by an empty id: never the operation of no Workspace.
+		workspaceID, _ := id.(siteapi.EntityId)
+		if workspaceID == 0 {
+			// No Workspace is named by id 0: never the operation of no Workspace.
 			return middleware.Response{}, workspaces.ErrNotFound
 		}
-		r.Workspace = string(publicID)
+		r.WorkspaceID = int64(workspaceID)
 	}
 	admitted, err := h.admission.Admit(req.Context, r)
 	if err != nil {

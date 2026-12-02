@@ -222,9 +222,9 @@ func TestAGatedSoleOwnerDeletesTheirWorkspacesThenTheirAccount(t *testing.T) {
 
 	_, refused := dora.SiteUserDeleteUser(t.Context(), input)
 	_, piedPiper := dora.SiteWorkspacesDelete(t.Context(), &siteapi.SiteDeleteWorkspaceInput{Name: fixtures.PiedPiperName},
-		siteapi.SiteWorkspacesDeleteParams{WorkspaceId: siteapi.WorkspaceId(fixtures.PiedPiperPublicID)})
+		siteapi.SiteWorkspacesDeleteParams{WorkspaceId: fixtures.PiedPiperID})
 	_, aviato := dora.SiteWorkspacesDelete(t.Context(), &siteapi.SiteDeleteWorkspaceInput{Name: fixtures.AviatoName},
-		siteapi.SiteWorkspacesDeleteParams{WorkspaceId: siteapi.WorkspaceId(fixtures.AviatoPublicID)})
+		siteapi.SiteWorkspacesDeleteParams{WorkspaceId: fixtures.AviatoID})
 	_, deleted := dora.SiteUserDeleteUser(t.Context(), input)
 	exists := userExists(t, env, fixtures.SoleOwnerDoraEmail)
 

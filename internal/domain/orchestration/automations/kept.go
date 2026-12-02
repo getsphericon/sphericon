@@ -16,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
-	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 )
 
 // The kept Events (ADR 0136) and responses (ADR 0161): a Wait for event that took `arrived` on an
@@ -28,7 +27,7 @@ import (
 
 // KeptEvent is a copy an Enrollment keeps of the Event one of its Wait for event Steps arrived on,
 // under the Step's name: its action and its properties, which are the sender's own, untrusted
-// data, their System event keys in their public form (ADR 0142).
+// data.
 type KeptEvent struct {
 	Name       string
 	Action     string
@@ -56,7 +55,7 @@ func KeptEvents(run *ent.AutomationRun) []KeptEvent {
 	out := make([]KeptEvent, 0, len(kept.Awaited))
 	for _, name := range slices.Sorted(maps.Keys(kept.Awaited)) {
 		a := kept.Awaited[name]
-		out = append(out, KeptEvent{Name: name, Action: a.Action, Properties: systemevent.PublicProperties(a.Action, a.Properties)})
+		out = append(out, KeptEvent{Name: name, Action: a.Action, Properties: a.Properties})
 	}
 	return out
 }

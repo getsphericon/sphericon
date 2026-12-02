@@ -14,7 +14,7 @@ import { ConsoleLoginPage } from './login.tsx'
 const staff = { id: testId(1), email: 'ops@example.com' }
 
 // The entry the test router starts on, and the console home a sign-in opens.
-const START = '/workspaces/TestWs01'
+const START = '/workspaces/101'
 const CONSOLE_HOME = routeMount(consoleHomeRoute).initialPath
 
 test('a TOTP challenge asks for a code and opens the console', async () => {

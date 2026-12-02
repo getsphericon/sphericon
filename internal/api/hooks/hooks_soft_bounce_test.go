@@ -22,7 +22,7 @@ func TestPostmarkMailboxBouncesAppearInTheSuppressionListAfterSevenDays(t *testi
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	entries := func() []siteapi.SiteSuppressionResource {
 		t.Helper()
-		page, err := owner.SiteSuppressionsList(t.Context(), siteapi.SiteSuppressionsListParams{WorkspaceId: fixtures.AcmePublicID})
+		page, err := owner.SiteSuppressionsList(t.Context(), siteapi.SiteSuppressionsListParams{WorkspaceId: fixtures.AcmeID})
 		require.NoError(t, err)
 		return lo.Filter(page.Items, func(item siteapi.SiteSuppressionResource, _ int) bool {
 			return item.Destination == address
@@ -64,7 +64,7 @@ func TestSESOnlySuppressesTheRecipientWithFiveQualifyingBounces(t *testing.T) {
 		active := suppressed(t, env, "run@example.com")
 		require.Equal(t, i == 4, active)
 	}
-	page, err := owner.SiteSuppressionsList(t.Context(), siteapi.SiteSuppressionsListParams{WorkspaceId: fixtures.AcmePublicID})
+	page, err := owner.SiteSuppressionsList(t.Context(), siteapi.SiteSuppressionsListParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	entry, found := lo.Find(page.Items, func(item siteapi.SiteSuppressionResource) bool { return item.Destination == "run@example.com" })
 	require.True(t, found)

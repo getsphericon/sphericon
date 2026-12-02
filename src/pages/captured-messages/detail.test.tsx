@@ -15,7 +15,7 @@ import { worker } from '../../test/worker.ts'
 import { CapturedMessagePage } from './detail.tsx'
 
 const MESSAGE_ROUTE = routeMount(capturedMessageRoute, {
-  workspaceId: 'TestWs01',
+  workspaceId: '101',
   messageId: testId(1),
 })
 

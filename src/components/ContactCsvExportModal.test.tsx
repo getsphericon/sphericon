@@ -14,11 +14,7 @@ import { ContactCsvExportModal } from './ContactCsvExportModal.tsx'
 function ExportDialog() {
   const [opened, setOpened] = useState(true)
   return (
-    <ContactCsvExportModal
-      workspaceId="TestWs01"
-      opened={opened}
-      onClose={() => setOpened(false)}
-    />
+    <ContactCsvExportModal workspaceId="101" opened={opened} onClose={() => setOpened(false)} />
   )
 }
 
@@ -46,7 +42,7 @@ test("exports a Segment's Contacts with the columns chosen, and says when it is 
     }),
   )
   const screen = await renderWithProviders(
-    <ContactCsvExportModal workspaceId="TestWs01" segmentId={testId(42)} opened onClose={closed} />,
+    <ContactCsvExportModal workspaceId="101" segmentId={testId(42)} opened onClose={closed} />,
   )
 
   await expect

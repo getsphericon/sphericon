@@ -10,7 +10,7 @@ import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { SkippedEntriesPage } from './SkippedEntries.tsx'
 
-const ROUTE = routeMount(skippedEntriesRoute, { workspaceId: 'TestWs01', automationId: testId(1) })
+const ROUTE = routeMount(skippedEntriesRoute, { workspaceId: '101', automationId: testId(1) })
 
 // Two skipped entries of two contacts; the API filters them by the contactId it is asked for.
 const ENTRIES = [
@@ -55,7 +55,7 @@ test('lists the skipped entries with their reasons, each contact a link to the c
   await expect.element(screen.getByText('1-2/2')).toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: testId(7) }))
-    .toHaveAttribute('href', `/workspaces/TestWs01/contacts/${testId(7)}`)
+    .toHaveAttribute('href', `/workspaces/101/contacts/${testId(7)}`)
 })
 
 test('the contact in the URL search filters the list', async () => {

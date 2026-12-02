@@ -79,7 +79,7 @@ namespace ServiceHolds {
   /** The holds of a Workspace that are active now; a lapsed one is not listed */
   @get
   @requiresServiceScopes(#[ServiceScope.holdsWrite])
-  op list(@path workspaceId: WorkspaceId): HoldList | Problem;
+  op list(@path workspaceId: EntityId): HoldList | Problem;
 
   /** Set a hold under a key, or renew it by setting it again with a later expiry.
    * Idempotent: setting the same hold twice changes nothing and says so (`changed` false);
@@ -88,7 +88,7 @@ namespace ServiceHolds {
   @put
   @requiresServiceScopes(#[ServiceScope.holdsWrite])
   op set(
-    @path workspaceId: WorkspaceId,
+    @path workspaceId: EntityId,
     @path key: string,
     @body body: HoldInput,
   ): HoldSetResult | Problem;
@@ -97,7 +97,7 @@ namespace ServiceHolds {
   @route("/{key}")
   @delete
   @requiresServiceScopes(#[ServiceScope.holdsWrite])
-  op clear(@path workspaceId: WorkspaceId, @path key: string):
+  op clear(@path workspaceId: EntityId, @path key: string):
     | HoldClearResult
     | Problem;
 }

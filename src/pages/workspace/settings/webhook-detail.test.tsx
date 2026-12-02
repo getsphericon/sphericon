@@ -35,7 +35,7 @@ test('shows the latest delivery outcome and expands its earlier failed request',
   )
   const { screen } = await renderWithRouter(
     <WebhookDetailPage />,
-    routeMount(Route, { workspaceId: 'TestWs01', webhookId: id }),
+    routeMount(Route, { workspaceId: '101', webhookId: id }),
   )
   await expect.element(screen.getByText('HTTP 204')).toBeVisible()
   await expectAccessible()

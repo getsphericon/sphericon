@@ -19,7 +19,7 @@ func TestSiteAutomationVersionIsARootPathOfTypedStepsWithIDs(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.WorkspaceId(fixtures.AcmePublicID)
+	workspaceID := siteapi.EntityId(fixtures.AcmeID)
 
 	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
 		Name: "Ids", Trigger: testhelper.SiteTrigger("signup"),
@@ -99,7 +99,7 @@ func TestSiteAutomationRefusesAMalformedOrDuplicateStepID(t *testing.T) {
 
 			_, err := c.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{
 				Name: "Bad ids", Trigger: testhelper.SiteTrigger("signup"), Steps: siteapi.NewOptAutomationPathInput(tc.path),
-			}, siteapi.SiteAutomationsCreateParams{WorkspaceId: siteapi.WorkspaceId(fixtures.AcmePublicID)})
+			}, siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
 
 			refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 			assert.Contains(t, refused.Detail.Value, tc.names)
@@ -131,7 +131,7 @@ func TestSiteAutomationRefusesAFieldItsStepKindDoesNotHold(t *testing.T) {
 					siteapi.WaitStepInput{Seconds: 60},
 					siteapi.ApplyTagStepInput{Tag: "vip"},
 				),
-			}, siteapi.SiteAutomationsCreateParams{WorkspaceId: siteapi.WorkspaceId(fixtures.AcmePublicID)})
+			}, siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
 
 			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			assert.Contains(t, refused.Errors.Or(nil), "steps.steps.1."+tc.field)

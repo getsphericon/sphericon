@@ -17,7 +17,7 @@ beforeEach(() => {
     handleSiteWorkspacesList({
       body: [
         workspacePayload({
-          id: 'AcmeWs01',
+          id: '1',
           postalAddress: null,
           mcpUrl: 'https://mcp.sphericon.test/',
           shortLinkLength: 30,
@@ -35,7 +35,7 @@ function Harness({ initial }: { initial: SmsContent }) {
 const render = async (text: string) =>
   await renderWithRouter(
     <Harness initial={{ text, linkTracking: true }} />,
-    routeMount(workspaceRoute, { workspaceId: 'AcmeWs01' }),
+    routeMount(workspaceRoute, { workspaceId: '1' }),
   )
 
 test('a tracked link counts as the short link it goes out as, and as written once tracking is off', async () => {

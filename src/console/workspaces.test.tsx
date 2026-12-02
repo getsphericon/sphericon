@@ -17,7 +17,7 @@ const HOME = routeMount(consoleWorkspacesRoute)
 
 function workspace(over: Partial<StaffWorkspaceResource> = {}): StaffWorkspaceResource {
   return {
-    id: 'AcmeWs01',
+    id: '1',
     name: 'Acme',
     createdAt: '2026-01-01T00:00:00Z',
     exempt: false,
@@ -35,7 +35,7 @@ test('lists workspaces with their suspension state', async () => {
       body: page([
         workspace(),
         workspace({
-          id: 'HooliWs5',
+          id: '5',
           name: 'Hooli',
           suspension: {
             at: '2026-02-01T00:00:00Z',
@@ -48,9 +48,9 @@ test('lists workspaces with their suspension state', async () => {
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacesPage />, HOME)
 
-  await expect.element(screen.getByText('AcmeWs01', { exact: true })).toBeInTheDocument()
+  await expect.element(screen.getByRole('cell', { name: '1', exact: true })).toBeInTheDocument()
   await expectAccessible()
-  await expect.element(screen.getByText('HooliWs5', { exact: true })).toBeInTheDocument()
+  await expect.element(screen.getByRole('cell', { name: '5', exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Suspended', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Active', { exact: true })).toBeInTheDocument()
 })
@@ -74,8 +74,8 @@ test('a warned and an exempt workspace say so next to their state', async () => 
   worker.use(
     handleStaffWorkspacesList({
       body: page([
-        workspace({ id: 'GlobxWs2', name: 'Globex', warned: true }),
-        workspace({ id: 'KramrWs8', name: 'Kramerica', exempt: true }),
+        workspace({ id: '2', name: 'Globex', warned: true }),
+        workspace({ id: '8', name: 'Kramerica', exempt: true }),
       ]),
     }),
   )

@@ -39,7 +39,7 @@ func (h *harness) setHoldWithURL(t *testing.T, key, actionURL string) *serviceap
 func TestLiftingAHoldLeavesTheSuspensionInForce(t *testing.T) {
 	h := newHarness(t)
 	c, _ := h.staffSession(t)
-	h.suspend(t, c, fixtures.AcmePublicID, "abuse report")
+	h.suspend(t, c, fixtures.AcmeID, "abuse report")
 	h.env.ExtendHold(t.Context(), fixtures.AcmeID, fixtures.HoldAcmeLapsedID, h.clock.Now().Add(time.Hour))
 
 	cleared := h.clearHold(t, fixtures.HoldAcmeLapsedKey)
@@ -64,7 +64,7 @@ func TestTheActionURLReachesTheConsoleAndTheOwnerAndRenewingWithoutItRemovesIt(t
 
 	list, err := h.env.SiteActor(t, fixtures.OwnerJohnEmail).SiteWorkspacesList(t.Context())
 	require.NoError(t, err)
-	acme, found := lo.Find(list, func(w siteapi.SiteWorkspaceResource) bool { return w.ID == fixtures.AcmePublicID })
+	acme, found := lo.Find(list, func(w siteapi.SiteWorkspaceResource) bool { return w.ID == fixtures.AcmeID })
 	require.True(t, found)
 	ownerKeys := lo.Map(acme.Holds, func(hold siteapi.SiteWorkspaceHold, _ int) string { return hold.Key })
 	require.Equal(t, []string{"a-with-link", "b-without-link"}, ownerKeys)

@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/passkeys"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -32,7 +33,7 @@ var (
 func remind(t *testing.T, env *testhelper.TestEnv, now time.Time) {
 	t.Helper()
 	keys := testhelper.Module[*passkeys.Module](env)
-	factors := secondfactors.New(env.DB, env.Bus, env.Cipher, testhelper.Module[*users.Module](env), keys, memberships.New(env.DB, env.Bus, nil, func() time.Time { return now }), func() time.Time { return now })
+	factors := secondfactors.New(env.DB, env.Bus, env.Cipher, testhelper.Module[*users.Module](env), keys, memberships.New(env.DB, env.Bus, testhelper.Module[*workspaces.Module](env), func() time.Time { return now }), func() time.Time { return now })
 	sweep := jobs.NewRemindSecondFactorWorker(factors)
 	require.NoError(t, sweep.Work(t.Context(), job(jobs.RemindSecondFactorArgs{})))
 }

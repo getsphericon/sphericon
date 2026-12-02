@@ -56,7 +56,7 @@ func TestTheAuditLogReadsAConnectionWithItsClient(t *testing.T) {
 		ClientHost: externalapi.NewNilString("agent.example"),
 	}), viaAPI)
 
-	page, err := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail).SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceId: fixtures.LacunaPublicID})
+	page, err := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail).SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceId: fixtures.LacunaID})
 	require.NoError(t, err)
 	entry, found := lo.Find(page.Items, func(e siteapi.AuditEntryResource) bool { return e.Action == siteapi.AuditActionContactUpdate })
 	require.True(t, found)

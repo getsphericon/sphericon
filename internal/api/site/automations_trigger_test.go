@@ -35,13 +35,13 @@ func TestSiteTriggerIsReadBackAsAnEventMatcher(t *testing.T) {
 	filter := testhelper.ConditionInput[siteapi.EventFilterInput](t, eventFilterOfEveryTest)
 
 	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{Name: "Paid orders", Trigger: testhelper.SiteTrigger("order.completed", filter)},
-		siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+		siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
-	read, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: created.ID})
+	read, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
 	require.NoError(t, err)
 	unfiltered, err := c.SiteAutomationsUpdate(ctx, &siteapi.UpdateAutomationInput{Revision: read.Revision,
 		Trigger: siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger("order.refunded"))},
-		siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: created.ID})
+		siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
 	require.NoError(t, err)
 
 	want := `{"kind":"event","action":"order.completed","filter":` + eventFilterOfEveryTest + `,"entryPolicy":"once","cooldown":3600}`
@@ -71,7 +71,7 @@ func TestSiteTriggerFilterRefusesWhatAFilterDoesNotHoldByItsPath(t *testing.T) {
 			}))
 
 			_, err := edited.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{Name: "Misplaced", Trigger: testhelper.SiteTrigger("order.completed")},
-				siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+				siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
 
 			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			assert.Equal(t, []string{tc.path}, slices.Collect(maps.Keys(refused.Errors.Or(nil))))
@@ -85,7 +85,7 @@ func TestSiteTriggerFilterRefusesWhatAFilterDoesNotHoldByItsPath(t *testing.T) {
 		}))
 
 		_, err := edited.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{Name: "Typo", Trigger: testhelper.SiteTrigger("order.completed")},
-			siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+			siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
 
 		refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 		assert.Equal(t, []string{unknownProperty}, refused.Errors.Or(nil)["trigger.event"])
@@ -104,7 +104,7 @@ func TestSiteTriggerFilterRefusesAnUnknownTagOrCustomField(t *testing.T) {
 	}
 	create := func(trigger siteapi.AutomationTriggerInput) error {
 		_, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{Name: "Named", Trigger: trigger},
-			siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+			siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
 		return err
 	}
 

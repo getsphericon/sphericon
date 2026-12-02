@@ -12,7 +12,7 @@ import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { AutomationCreateModal } from './create.tsx'
 
-const WORKSPACE_ID = { workspaceId: 'TestWs01' }
+const WORKSPACE_ID = { workspaceId: '101' }
 const CREATE_ROUTE = routeMount(automationsRoute, WORKSPACE_ID)
 const onClose = vi.fn<() => void>()
 const NOW = '2026-01-01T00:00:00Z'

@@ -32,8 +32,8 @@ import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { AutomationsListPage } from './list.tsx'
 
-const LIST_ROUTE = routeMount(automationsRoute, { workspaceId: 'TestWs01' })
-const LIST_REQUEST = 'GET /site/workspaces/TestWs01/automations?page=1&pageSize=10&archived=false'
+const LIST_ROUTE = routeMount(automationsRoute, { workspaceId: '101' })
+const LIST_REQUEST = 'GET /site/workspaces/101/automations?page=1&pageSize=10&archived=false'
 
 const PUBLISH_DIALOG = 'Publish this automation?'
 
@@ -86,7 +86,7 @@ test('lists automations with their status: Draft until first published', async (
 
   await expect
     .element(screen.getByRole('link', { name: 'Welcome flow' }))
-    .toHaveAttribute('href', `/workspaces/TestWs01/automations/${testId(1)}`)
+    .toHaveAttribute('href', `/workspaces/101/automations/${testId(1)}`)
   await expectAccessible()
   // In the table: the state filter above it offers the same words.
   const table = screen.getByRole('table')
@@ -249,7 +249,7 @@ test('a Publish refused for the missing postal address links to the setting', as
   await screen.getByRole('button', { name: 'Set the postal address' }).click()
   await expect
     .poll(() => router.state.location.pathname)
-    .toBe(routeMount(settingsRoute, { workspaceId: 'TestWs01' }).initialPath)
+    .toBe(routeMount(settingsRoute, { workspaceId: '101' }).initialPath)
 })
 
 test('deactivating an active automation calls the API', async () => {

@@ -10,7 +10,7 @@ import { worker } from '../../../test/worker.ts'
 import { DeliverabilityPage } from './deliverability.tsx'
 
 // The test router does not run the section's search validation, so the window is spelled out.
-const base = routeMount(deliverabilityRoute, { workspaceId: 'TestWs01' })
+const base = routeMount(deliverabilityRoute, { workspaceId: '101' })
 const mount = withSearch(base, { range: '7d' })
 
 test('lists each domain with its counts, its rates and the share the Complaint rate covers', async () => {

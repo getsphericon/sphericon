@@ -29,7 +29,7 @@ func headOf(text string, n int) string {
 
 func TestPairRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 	const missing = 99999
-	ws := siteapi.WorkspaceId(fixtures.AcmePublicID)
+	ws := siteapi.EntityId(fixtures.AcmeID)
 	scopes := []apitokens.Scope{
 		apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite,
 		apitokens.ScopeSegmentsRead, apitokens.ScopeWebhooksRead,
@@ -206,7 +206,7 @@ func runPairs(t *testing.T, scopes []apitokens.Scope, cases []pairCase) {
 // error handler renders it.
 func TestContactAndSendingRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 	const missing = 99999
-	ws := siteapi.WorkspaceId(fixtures.AcmePublicID)
+	ws := siteapi.EntityId(fixtures.AcmeID)
 	scopes := []apitokens.Scope{
 		apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite,
 		apitokens.ScopeContactsErase, apitokens.ScopeContactsExport,

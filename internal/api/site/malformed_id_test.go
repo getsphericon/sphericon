@@ -20,10 +20,10 @@ func TestSiteMalformedIDIsABadRequest(t *testing.T) {
 		t.Run(bad, func(t *testing.T) {
 			c := env.SiteActorVia(t, fixtures.OwnerJohnEmail, testhelper.RewriteURL(testhelper.ID(123456789), bad))
 
-			_, err := c.SiteContactsGet(ctx, siteapi.SiteContactsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: 123456789})
+			_, err := c.SiteContactsGet(ctx, siteapi.SiteContactsGetParams{WorkspaceId: fixtures.AcmeID, ID: 123456789})
 			testhelper.SiteRefusal(t, err, http.StatusBadRequest, bad)
 
-			_, err = c.SiteEventsList(ctx, siteapi.SiteEventsListParams{WorkspaceId: fixtures.AcmePublicID, ContactId: siteapi.NewOptEntityId(123456789)})
+			_, err = c.SiteEventsList(ctx, siteapi.SiteEventsListParams{WorkspaceId: fixtures.AcmeID, ContactId: siteapi.NewOptEntityId(123456789)})
 			testhelper.SiteRefusal(t, err, http.StatusBadRequest, "a malformed contactId query is refused: %s", bad)
 		})
 	}

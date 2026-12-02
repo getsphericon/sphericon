@@ -2,6 +2,7 @@ package site
 
 import (
 	"context"
+	"strconv"
 	"time"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -75,7 +76,7 @@ func (h *Handlers) SiteAuditExport(ctx context.Context, params siteapi.SiteAudit
 	// The response reads a page of rows only once it has sent the last, so a long log never
 	// sits in memory.
 	return &siteapi.SiteAuditExportOKHeaders{
-		ContentDisposition: attachment.ContentDisposition("audit-log-" + string(params.WorkspaceId) + ".csv"),
+		ContentDisposition: attachment.ContentDisposition("audit-log-" + strconv.FormatInt(int64(params.WorkspaceId), 10) + ".csv"),
 		Response:           siteapi.SiteAuditExportOK{Data: seqreader.New(rows)},
 	}, nil
 }

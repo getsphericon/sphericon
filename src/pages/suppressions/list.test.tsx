@@ -18,7 +18,7 @@ import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { SuppressionsListPage } from './list.tsx'
 
-const LIST_ROUTE = routeMount(suppressionsRoute, { workspaceId: 'TestWs01' })
+const LIST_ROUTE = routeMount(suppressionsRoute, { workspaceId: '101' })
 
 // The signed-in User holds suppressions:manage, so adding and lifting are offered.
 beforeEach(() => {
@@ -66,7 +66,7 @@ test('lists suppressed addresses with their reason', async () => {
 
   await expect
     .element(screen.getByRole('link', { name: 'bounced@example.com' }))
-    .toHaveAttribute('href', `/workspaces/TestWs01/contacts/${testId(7)}`)
+    .toHaveAttribute('href', `/workspaces/101/contacts/${testId(7)}`)
   await expectAccessible()
   expect(screen.getByRole('link', { name: 'manual@example.com' }).query()).toBeNull()
   await expect.element(screen.getByText('Bounced', { exact: true })).toBeInTheDocument()
@@ -75,11 +75,11 @@ test('lists suppressed addresses with their reason', async () => {
     .element(screen.getByText('Repeated soft bounces', { exact: true }))
     .toBeInTheDocument()
   await screen.getByText('Manual', { exact: true }).click()
-  expect(router.state.location.pathname).toBe('/workspaces/TestWs01/suppressions')
+  expect(router.state.location.pathname).toBe('/workspaces/101/suppressions')
   await screen.getByText('Bounced', { exact: true }).click()
   await expect
     .poll(() => router.state.location.pathname)
-    .toBe(`/workspaces/TestWs01/contacts/${testId(7)}`)
+    .toBe(`/workspaces/101/contacts/${testId(7)}`)
 })
 
 test('a number erased with its Contact shows as an erased number, never as its hash', async () => {

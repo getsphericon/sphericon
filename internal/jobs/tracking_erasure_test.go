@@ -53,7 +53,7 @@ func loggedDestinations(t *testing.T, env *testhelper.TestEnv, action string) []
 	t.Helper()
 	lena := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
 	res, err := lena.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceId: fixtures.LacunaPublicID, Action: siteapi.NewOptString(action),
+		WorkspaceId: fixtures.LacunaID, Action: siteapi.NewOptString(action),
 		IncludeMachine: siteapi.NewOptBool(true), PageSize: siteapi.NewOptInt32(100),
 	})
 	require.NoError(t, err)

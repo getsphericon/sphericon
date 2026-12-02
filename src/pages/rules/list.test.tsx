@@ -28,8 +28,8 @@ import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { RulesListPage } from './list.tsx'
 
-const LIST_ROUTE = routeMount(rulesRoute, { workspaceId: 'TestWs01' })
-const LIST_REQUEST = 'GET /site/workspaces/TestWs01/rules?page=1&pageSize=10'
+const LIST_ROUTE = routeMount(rulesRoute, { workspaceId: '101' })
+const LIST_REQUEST = 'GET /site/workspaces/101/rules?page=1&pageSize=10'
 
 const PUBLISH_DIALOG = 'Publish this rule?'
 

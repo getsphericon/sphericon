@@ -182,7 +182,7 @@ or Workspace exists yet, and its completion creates them, its Consent records an
 transaction, which the Sign-up (`internal/domain/identity/signup`) opens; the prune river jobs only call it), `internal/domain/identity/invitations` (the lookup of a pending Invitation by its
 token, the only handle, before any Workspace is known; issuing and revoking take the Workspace's scope), `internal/domain/identity/workspaces` (the Workspace row, ADR 0043, ADR 0102: it is the
 tenant, not a tenant-owned entity, so the scoped client has no wrapper for it; a setting is written on the Workspace a
-scope names, and a suspension from the command line resolves a Workspace id in its transaction, `workspaces.Module.IDByPublicIDIn`), `internal/domain/identity/memberships` (the Memberships, ADR 0061, ADR 0102:
+scope names, and a suspension from the command line loads the Workspace by its id in its transaction, `workspaces.Module.ByIDIn`), `internal/domain/identity/memberships` (the Memberships, ADR 0061, ADR 0102:
 the lookup of a User's Membership that builds a Workspace's scope, the list of a User's Workspaces, the Owners of
 several Workspaces, whether a caller may reset a member's Second factor in every other Workspace of the member
 (`SecondFactorResetElsewhereIn`, ADR 0177), and the creation of a Workspace with its Owner, `CreateWorkspaceIn`, on the raw transaction of the

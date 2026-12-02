@@ -51,7 +51,7 @@ namespace SiteBrandKit {
   /** Read the Brand kit. Every member may read it. */
   @get
   @requiresPermissions(#[])
-  op get(@path workspaceId: WorkspaceId): BrandKitResource | Problem;
+  op get(@path workspaceId: EntityId): BrandKitResource | Problem;
 
   /** Save the Brand kit (owner and admin only). The first save also creates the starter
    * Templates (a welcome, a receipt, a digest and a one-button message) in its brand; a later
@@ -59,7 +59,7 @@ namespace SiteBrandKit {
    * entry. */
   @put
   @requiresPermissions(#[Permission.brandKitManage])
-  op save(@path workspaceId: WorkspaceId, @body body: SiteSaveBrandKitInput):
+  op save(@path workspaceId: EntityId, @body body: SiteSaveBrandKitInput):
     | BrandKitResource
     | Problem;
 
@@ -69,7 +69,7 @@ namespace SiteBrandKit {
   @post
   @route("/starter-templates")
   @requiresPermissions(#[Permission.brandKitManage])
-  op recreateStarterTemplates(@path workspaceId: WorkspaceId):
+  op recreateStarterTemplates(@path workspaceId: EntityId):
     | {
         @statusCode statusCode: 201;
         @body body: SiteEmailTemplateResource[];

@@ -200,7 +200,7 @@ namespace SiteAutomationReports {
   @get
   @requiresPermissions(#[])
   op get(
-    @path workspaceId: WorkspaceId,
+    @path workspaceId: EntityId,
     @path automationId: EntityId,
 
     /** The period the results are read over (defaults to 30d) */

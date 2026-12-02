@@ -16,7 +16,7 @@ import (
 )
 
 func smsParams(contactID int64) siteapi.SiteSmsConsentsGetParams {
-	return siteapi.SiteSmsConsentsGetParams{WorkspaceId: fixtures.AcmePublicID, ContactId: siteapi.EntityId(contactID)}
+	return siteapi.SiteSmsConsentsGetParams{WorkspaceId: fixtures.AcmeID, ContactId: siteapi.EntityId(contactID)}
 }
 
 // A member records, in the app, the consent a Contact's phone gave elsewhere and then an opt-out
@@ -30,11 +30,11 @@ func TestAMemberRecordsSMSConsentAndAnOptOutForAContactsPhone(t *testing.T) {
 	require.NoError(t, err)
 	confirmed, err := member.SiteSmsConsentsConfirm(ctx, &siteapi.ConsentEvidence{
 		Wording: "Text me about orders and offers", Source: "phone call", Brand: "Acme",
-	}, siteapi.SiteSmsConsentsConfirmParams{WorkspaceId: fixtures.AcmePublicID, ContactId: siteapi.EntityId(fixtures.ContactTexterID)})
+	}, siteapi.SiteSmsConsentsConfirmParams{WorkspaceId: fixtures.AcmeID, ContactId: siteapi.EntityId(fixtures.ContactTexterID)})
 	require.NoError(t, err)
 	eligible, err := eligibility.New().Check(ctx, env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{Channel: channels.SMS, Destination: fixtures.ContactTexterPhone, Mode: eligibility.Marketing(eligibility.SourceBroadcasts)})
 	require.NoError(t, err)
-	stopped, err := member.SiteSmsConsentsOptOut(ctx, siteapi.SiteSmsConsentsOptOutParams{WorkspaceId: fixtures.AcmePublicID, ContactId: siteapi.EntityId(fixtures.ContactTexterID)})
+	stopped, err := member.SiteSmsConsentsOptOut(ctx, siteapi.SiteSmsConsentsOptOutParams{WorkspaceId: fixtures.AcmeID, ContactId: siteapi.EntityId(fixtures.ContactTexterID)})
 	require.NoError(t, err)
 
 	assert.Equal(t, fixtures.ContactTexterPhone, before.Phone.Value)
@@ -61,7 +61,7 @@ func TestSMSConsentIsRefusedForAContactWithoutAPhoneAndNotFoundInAnotherWorkspac
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 
-	_, noPhone := owner.SiteSmsConsentsOptOut(ctx, siteapi.SiteSmsConsentsOptOutParams{WorkspaceId: fixtures.AcmePublicID, ContactId: siteapi.EntityId(fixtures.ContactAliceID)})
+	_, noPhone := owner.SiteSmsConsentsOptOut(ctx, siteapi.SiteSmsConsentsOptOutParams{WorkspaceId: fixtures.AcmeID, ContactId: siteapi.EntityId(fixtures.ContactAliceID)})
 	_, foreign := owner.SiteSmsConsentsGet(ctx, smsParams(fixtures.TyrellMatrixConfirmedID))
 	none, err := owner.SiteSmsConsentsGet(ctx, smsParams(fixtures.ContactAliceID))
 	require.NoError(t, err)

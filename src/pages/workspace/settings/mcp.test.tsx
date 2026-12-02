@@ -14,7 +14,7 @@ import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { McpPage } from './mcp.tsx'
 
-const MCP_ROUTE = routeMount(mcpRoute, { workspaceId: 'TestWs01' })
+const MCP_ROUTE = routeMount(mcpRoute, { workspaceId: '101' })
 
 const workspace = workspacePayload({
   postalAddress: null,

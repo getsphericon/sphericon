@@ -61,7 +61,6 @@ func TestMetricsExpositionCarriesNoTenantLabels(t *testing.T) {
 	// tables are, and the job runtime below opens its own pool on it.
 	cfg, err := config.Load(config.EnvTest)
 	require.NoError(t, err)
-	workspace := env.DB.Workspace.GetX(ctx, fixtures.AcmeID)
 	contactEmail := fixtures.ContactAliceEmail
 
 	runJob(t, env, cfg, srv.Addr(), contactEmail)
@@ -80,7 +79,7 @@ func TestMetricsExpositionCarriesNoTenantLabels(t *testing.T) {
 		for _, m := range family.GetMetric() {
 			for _, label := range m.GetLabel() {
 				assert.NotRegexp(t, forbiddenLabel, label.GetName(), "forbidden label name on %s", name)
-				for _, secret := range []string{workspace.PublicID, contactEmail} {
+				for _, secret := range []string{contactEmail} {
 					assert.NotContains(t, label.GetValue(), secret, "tenant value in label %s of %s", label.GetName(), name)
 				}
 			}

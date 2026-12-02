@@ -60,7 +60,7 @@ func TestAnExpiredLicenseKeyBootsAsTheCore(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithLicenseKey(l.pub, l.expired), testhelper.WithClock(lapseClock))
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	_, err := john.SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceId: fixtures.AcmePublicID})
+	_, err := john.SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceId: fixtures.AcmeID})
 	testhelper.SiteRefusal(t, err, http.StatusPaymentRequired, "the Audit log is dark without its feature")
 	report, err := testhelper.Module[*instancestates.Module](env).TelemetryReport(t.Context())
 	require.NoError(t, err)
@@ -82,7 +82,7 @@ func TestRenewingTheKeyRestoresTheAuditLogWithItsData(t *testing.T) {
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	stored := acme.AuditEntry().Query().Order(ent.Desc(auditentry.FieldID)).IDsX(t.Context())
 	require.NotEmpty(t, stored, "the fixtures carry an Audit entry")
-	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceId: fixtures.AcmePublicID})
+	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceId: fixtures.AcmeID})
 	testhelper.SiteRefusal(t, err, http.StatusPaymentRequired, "dark while the key is lapsed")
 
 	// Renewal: the same database read under the renewed key, as after a restart.

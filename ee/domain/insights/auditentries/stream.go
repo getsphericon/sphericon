@@ -10,7 +10,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/domain/insights/exportstream"
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 )
 
 // AuditRows fetches one page of the Workspace's Audit Export stream.
@@ -36,7 +35,7 @@ func auditRow(e *ent.AuditEntry) exportstream.AuditRow {
 		diff[k] = json.RawMessage(raw)
 	}
 	row := exportstream.AuditRow{
-		ID:         publicid.ID(v.ID),
+		ID:         v.ID,
 		OccurredAt: v.OccurredAt.UTC(),
 		ActorKind:  v.ActorKind,
 		ActorID:    v.ActorID,

@@ -35,14 +35,14 @@ type SetSendCapInput struct {
 // old and the new value. It reports whether the value changed, and the Workspace's sends over the
 // last 24 hours. providerlimit.ErrNoSendCaps on an Instance without Send caps;
 // ErrWorkspaceNotFound for an unknown Workspace.
-func (m *Module) SetSendCap(ctx context.Context, publicID string, in SetSendCapInput) (*SendCapChange, error) {
+func (m *Module) SetSendCap(ctx context.Context, workspaceID int64, in SetSendCapInput) (*SendCapChange, error) {
 	if err := m.licensed(); err != nil {
 		return nil, err
 	}
 	if err := m.sendCaps.Check(); err != nil {
 		return nil, err
 	}
-	w, err := m.workspace(ctx, publicID)
+	w, err := m.workspace(ctx, workspaceID)
 	if err != nil {
 		return nil, err
 	}

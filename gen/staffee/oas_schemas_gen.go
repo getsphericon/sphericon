@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 	"github.com/go-faster/errors"
 	"github.com/go-faster/jx"
 )
@@ -965,7 +964,7 @@ func (s *AuditTarget) SetName(val NilString) {
 	s.Name = val
 }
 
-type EntityId publicid.ID
+type EntityId int64
 
 // A JSON object whose members the contract leaves open: custom field values, event properties,
 // integration params, an audit diff. One named model, so every surface's Go code has one type for it
@@ -2395,13 +2394,13 @@ func (s *SignupSource) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/SoleOwnedWorkspace
 type SoleOwnedWorkspace struct {
 	// The Workspace id.
-	ID WorkspaceId `json:"id"`
+	ID EntityId `json:"id"`
 	// Display name.
 	Name string `json:"name"`
 }
 
 // GetID returns the value of ID.
-func (s *SoleOwnedWorkspace) GetID() WorkspaceId {
+func (s *SoleOwnedWorkspace) GetID() EntityId {
 	return s.ID
 }
 
@@ -2411,7 +2410,7 @@ func (s *SoleOwnedWorkspace) GetName() string {
 }
 
 // SetID sets the value of ID.
-func (s *SoleOwnedWorkspace) SetID(val WorkspaceId) {
+func (s *SoleOwnedWorkspace) SetID(val EntityId) {
 	s.ID = val
 }
 
@@ -3621,8 +3620,8 @@ func (s *StaffWorkspaceChange) SetWorkspace(val StaffWorkspaceResource) {
 // Ref: #/components/schemas/StaffWorkspaceDetailResource
 type StaffWorkspaceDetailResource struct {
 	// The Workspace id: its short opaque public address (ADR 0043).
-	ID   WorkspaceId `json:"id"`
-	Name string      `json:"name"`
+	ID   EntityId `json:"id"`
+	Name string   `json:"name"`
 	// When the Workspace was created.
 	CreatedAt Timestamp `json:"createdAt"`
 	// When the Workspace was deleted; present from deletion until a restore (ADR 0043).
@@ -3644,7 +3643,7 @@ type StaffWorkspaceDetailResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *StaffWorkspaceDetailResource) GetID() WorkspaceId {
+func (s *StaffWorkspaceDetailResource) GetID() EntityId {
 	return s.ID
 }
 
@@ -3704,7 +3703,7 @@ func (s *StaffWorkspaceDetailResource) GetSendCap() OptStaffSendCap {
 }
 
 // SetID sets the value of ID.
-func (s *StaffWorkspaceDetailResource) SetID(val WorkspaceId) {
+func (s *StaffWorkspaceDetailResource) SetID(val EntityId) {
 	s.ID = val
 }
 
@@ -3768,8 +3767,8 @@ func (s *StaffWorkspaceDetailResource) SetSendCap(val OptStaffSendCap) {
 // Ref: #/components/schemas/StaffWorkspaceResource
 type StaffWorkspaceResource struct {
 	// The Workspace id: its short opaque public address (ADR 0043).
-	ID   WorkspaceId `json:"id"`
-	Name string      `json:"name"`
+	ID   EntityId `json:"id"`
+	Name string   `json:"name"`
 	// When the Workspace was created.
 	CreatedAt Timestamp `json:"createdAt"`
 	// When the Workspace was deleted; present from deletion until a restore (ADR 0043).
@@ -3785,7 +3784,7 @@ type StaffWorkspaceResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *StaffWorkspaceResource) GetID() WorkspaceId {
+func (s *StaffWorkspaceResource) GetID() EntityId {
 	return s.ID
 }
 
@@ -3825,7 +3824,7 @@ func (s *StaffWorkspaceResource) GetWarned() bool {
 }
 
 // SetID sets the value of ID.
-func (s *StaffWorkspaceResource) SetID(val WorkspaceId) {
+func (s *StaffWorkspaceResource) SetID(val EntityId) {
 	s.ID = val
 }
 
@@ -4098,5 +4097,3 @@ func (s *UsedByKind) UnmarshalText(data []byte) error {
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
-
-type WorkspaceId string

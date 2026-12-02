@@ -59,11 +59,11 @@ func (s shop) send(in externalapi.EventInput) {
 
 func revenue(t *testing.T, c *siteapi.Client, rng siteapi.OptSiteAnalyticsRevenueRange) *siteapi.SiteAnalyticsRevenue {
 	t.Helper()
-	return revenueOf(t, c, fixtures.AcmePublicID, rng)
+	return revenueOf(t, c, fixtures.AcmeID, rng)
 }
 
 // revenueOf is the revenue overview of the Workspace with the public id ws.
-func revenueOf(t *testing.T, c *siteapi.Client, ws siteapi.WorkspaceId, rng siteapi.OptSiteAnalyticsRevenueRange) *siteapi.SiteAnalyticsRevenue {
+func revenueOf(t *testing.T, c *siteapi.Client, ws siteapi.EntityId, rng siteapi.OptSiteAnalyticsRevenueRange) *siteapi.SiteAnalyticsRevenue {
 	t.Helper()
 	got, err := c.SiteAnalyticsRevenue(t.Context(), siteapi.SiteAnalyticsRevenueParams{WorkspaceId: ws, Range: rng})
 	require.NoError(t, err)
@@ -72,11 +72,11 @@ func revenueOf(t *testing.T, c *siteapi.Client, ws siteapi.WorkspaceId, rng site
 
 func chooseCurrency(t *testing.T, c *siteapi.Client, code string) {
 	t.Helper()
-	read, err := c.SiteWorkspacesGetRevenueSettings(t.Context(), siteapi.SiteWorkspacesGetRevenueSettingsParams{WorkspaceId: fixtures.AcmePublicID})
+	read, err := c.SiteWorkspacesGetRevenueSettings(t.Context(), siteapi.SiteWorkspacesGetRevenueSettingsParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	_, err = c.SiteWorkspacesUpdateRevenueSettings(t.Context(),
 		&siteapi.SiteUpdateRevenueSettingsInput{Revision: read.Revision, ReportingCurrency: siteapi.NewOptCurrencyCode(siteapi.CurrencyCode(code))},
-		siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceId: fixtures.AcmePublicID})
+		siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 }
 
@@ -192,11 +192,11 @@ func TestACurrencyChosenBeforeAnyOrderLeavesFirstOrderAtNull(t *testing.T) {
 	env := testhelper.Setup(t)
 	art := env.SiteActor(t, fixtures.VandelayOwnerArtEmail)
 	_, err := art.SiteWorkspacesUpdateRevenueSettings(t.Context(),
-		&siteapi.SiteUpdateRevenueSettingsInput{Revision: siteapi.Revision(env.WorkspaceRevision(t.Context(), t, string(fixtures.VandelayPublicID))), ReportingCurrency: siteapi.NewOptCurrencyCode("EUR")},
-		siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceId: fixtures.VandelayPublicID})
+		&siteapi.SiteUpdateRevenueSettingsInput{Revision: siteapi.Revision(env.WorkspaceRevision(t.Context(), t, fixtures.VandelayID)), ReportingCurrency: siteapi.NewOptCurrencyCode("EUR")},
+		siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceId: fixtures.VandelayID})
 	require.NoError(t, err)
 
-	got, err := art.SiteAnalyticsRevenue(t.Context(), siteapi.SiteAnalyticsRevenueParams{WorkspaceId: fixtures.VandelayPublicID})
+	got, err := art.SiteAnalyticsRevenue(t.Context(), siteapi.SiteAnalyticsRevenueParams{WorkspaceId: fixtures.VandelayID})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.CurrencyCode("EUR"), got.ReportingCurrency.Value)
 	assert.True(t, got.FirstOrderAt.Null, "a chosen currency is not an Order")
@@ -343,7 +343,7 @@ func TestOnlyAMemberOfTheWorkspaceReadsItsRevenue(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	_, err := env.SiteActor(t, fixtures.OutsiderOscarEmail).SiteAnalyticsRevenue(t.Context(),
-		siteapi.SiteAnalyticsRevenueParams{WorkspaceId: fixtures.AcmePublicID})
+		siteapi.SiteAnalyticsRevenueParams{WorkspaceId: fixtures.AcmeID})
 
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }

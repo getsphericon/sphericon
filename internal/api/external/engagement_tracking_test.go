@@ -53,7 +53,7 @@ func trackingOn(t *testing.T, c *externalapi.Client, contactID int64, channel ex
 func activity(t *testing.T, env *testhelper.TestEnv, contactID int64, action string) []siteapi.SiteEventResource {
 	t.Helper()
 	list, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceId: fixtures.AcmePublicID, ContactId: siteapi.NewOptEntityId(siteapi.EntityId(contactID)), Action: siteapi.NewOptString(action),
+		WorkspaceId: fixtures.AcmeID, ContactId: siteapi.NewOptEntityId(siteapi.EntityId(contactID)), Action: siteapi.NewOptString(action),
 	})
 	require.NoError(t, err)
 	return list.Items
@@ -308,7 +308,7 @@ func TestAnOlderObservationOfTheStandingStateOnlyJoinsTheHistory(t *testing.T) {
 func eventsOfAddress(t *testing.T, env *testhelper.TestEnv, address string) []siteapi.SiteEventResource {
 	t.Helper()
 	list, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceId: fixtures.AcmePublicID, Email: siteapi.NewOptString(address),
+		WorkspaceId: fixtures.AcmeID, Email: siteapi.NewOptString(address),
 	})
 	require.NoError(t, err)
 	return list.Items

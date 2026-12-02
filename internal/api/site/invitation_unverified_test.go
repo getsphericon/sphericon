@@ -19,7 +19,7 @@ func inviteToAcme(t *testing.T, env *testhelper.TestEnv, email string) string {
 	t.Helper()
 	created, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteInvitationsCreate(t.Context(),
 		&siteapi.SiteCreateInvitationInput{Email: siteapi.EmailAddress(email), Role: siteapi.SiteInvitableRoleMember},
-		siteapi.SiteInvitationsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+		siteapi.SiteInvitationsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	return created.InviteUrl[strings.LastIndex(created.InviteUrl, "/")+1:]
 }
@@ -67,11 +67,11 @@ func TestPreHijackingAnAttackerWhoSignedUpWithTheInviteesAddressGainsNothing(t *
 	require.NotNil(t, cookie)
 	spaces, err := env.SiteWithToken(t, cookie.Value).SiteWorkspacesList(t.Context())
 	require.NoError(t, err)
-	ids := make([]string, len(spaces))
+	ids := make([]siteapi.EntityId, len(spaces))
 	for i, s := range spaces {
-		ids[i] = string(s.ID)
+		ids[i] = s.ID
 	}
-	assert.Contains(t, ids, fixtures.AcmePublicID)
+	assert.Contains(t, ids, siteapi.EntityId(fixtures.AcmeID))
 }
 
 // An Invitation that proves an address is a Verified email like a Sign-up link
@@ -90,7 +90,7 @@ func TestAcceptingAnInvitationThatVerifiesTheAddressIsAuditedAsEmailVerified(t *
 				siteapi.SitePublicInvitationsAcceptParams{Token: invited.token})
 			require.NoError(t, err)
 
-			got := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID, events.ActionUserEmailVerify)
+			got := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmeID, events.ActionUserEmailVerify)
 			invitee := userByEmail(t, env, invited.email)
 			targets := auditTargetIDs(got)
 			require.Equal(t, []string{testhelper.ID(invitee.ID)}, targets)

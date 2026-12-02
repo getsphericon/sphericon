@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 	"github.com/go-faster/errors"
 	"github.com/go-faster/jx"
 )
@@ -378,7 +377,7 @@ func (s *CollectTelegramStartLinkInput) SetIdentityToken(val OptNilString) {
 
 type EmailAddress string
 
-type EntityId publicid.ID
+type EntityId int64
 
 // A JSON object whose members the contract leaves open: custom field values, event properties,
 // integration params, an audit diff. One named model, so every surface's Go code has one type for it
@@ -1379,13 +1378,13 @@ func (s *ProblemDetailsStatusCode) SetResponse(val ProblemDetails) {
 // Ref: #/components/schemas/SoleOwnedWorkspace
 type SoleOwnedWorkspace struct {
 	// The Workspace id.
-	ID WorkspaceId `json:"id"`
+	ID EntityId `json:"id"`
 	// Display name.
 	Name string `json:"name"`
 }
 
 // GetID returns the value of ID.
-func (s *SoleOwnedWorkspace) GetID() WorkspaceId {
+func (s *SoleOwnedWorkspace) GetID() EntityId {
 	return s.ID
 }
 
@@ -1395,7 +1394,7 @@ func (s *SoleOwnedWorkspace) GetName() string {
 }
 
 // SetID sets the value of ID.
-func (s *SoleOwnedWorkspace) SetID(val WorkspaceId) {
+func (s *SoleOwnedWorkspace) SetID(val EntityId) {
 	s.ID = val
 }
 
@@ -1524,5 +1523,3 @@ func (s *UsedByKind) UnmarshalText(data []byte) error {
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
-
-type WorkspaceId string

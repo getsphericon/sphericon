@@ -26,6 +26,7 @@ package contacterasure
 import (
 	"context"
 	"slices"
+	"strconv"
 	"time"
 
 	"github.com/samber/lo"
@@ -65,7 +66,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/eventsunchecked"
 	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -370,7 +370,7 @@ func (u *UseCase) resolve(ctx context.Context, s *ent.Scoped, id subject) (*Targ
 	if err != nil {
 		return nil, err
 	}
-	t := &Target{ContactID: c.ID, IdentifierKind: id.kind(), SubjectID: publicid.Encode(c.ID)}
+	t := &Target{ContactID: c.ID, IdentifierKind: id.kind(), SubjectID: strconv.FormatInt(c.ID, 10)}
 	if c.SubjectID != nil && *c.SubjectID != "" {
 		t.SubjectID = *c.SubjectID
 	}

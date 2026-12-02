@@ -76,7 +76,7 @@ func (env *TestEnv) KrustyTwilio(t *testing.T) TwilioAccount {
 	account := env.Twilio.AddAccountOf(KrustyTwilioAccountSID, KrustyTwilioAuthToken)
 	number := env.Twilio.AddNumber(account, TwilioNumber)
 	return TwilioAccount{
-		Integration: env.fixtureIntegration(t, fixtures.KrustyOwnerKentEmail, fixtures.KrustyPublicID, fixtures.IntegrationKrustySmsID),
+		Integration: env.fixtureIntegration(t, fixtures.KrustyOwnerKentEmail, fixtures.KrustyID, fixtures.IntegrationKrustySmsID),
 		Account:     account, NumberSID: number,
 	}
 }
@@ -95,7 +95,7 @@ func (env *TestEnv) LacunaTwilio(t *testing.T) TwilioAccount {
 	account := env.Twilio.AddAccountOf(LacunaTwilioAccountSID, LacunaTwilioAuthToken)
 	number := env.Twilio.AddNumber(account, TwilioNumber)
 	return TwilioAccount{
-		Integration: env.fixtureIntegration(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaPublicID, fixtures.IntegrationLacunaSmsID),
+		Integration: env.fixtureIntegration(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaID, fixtures.IntegrationLacunaSmsID),
 		Account:     account, NumberSID: number,
 	}
 }
@@ -111,7 +111,7 @@ func (env *TestEnv) ConnectTwilio(t *testing.T) TwilioAccount {
 		Name:   "Acme SMS",
 		Config: SiteTwilio(account.SID, key.SID, key.Secret, TwilioNumber),
 		Params: siteapi.NewOptJsonObject(TwilioAuthToken(account.AuthToken)),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	return TwilioAccount{Integration: row, Account: account, Key: key, NumberSID: number}
 }

@@ -122,7 +122,7 @@ model Problem {
 /** A Workspace the User is the only Owner of, which blocks User deletion */
 model SoleOwnedWorkspace {
   /** The Workspace id */
-  id: WorkspaceId;
+  id: EntityId;
 
   /** Display name */
   name: string;

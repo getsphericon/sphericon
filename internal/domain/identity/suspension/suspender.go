@@ -32,19 +32,9 @@ func NewSuspender(bus *events.Bus, ws *workspaces.Module) *Suspender {
 // log and published as events.WorkspaceSuspended, which tells its owners (ADR 0105), in the same
 // transaction.
 func (s *Suspender) Suspend(ctx context.Context, workspaceID int64, in SuspendInput) (bool, error) {
-	changed, err := s.suspend(ctx, byKey(workspaceID), in)
+	changed, err := s.suspend(ctx, workspaceID, in)
 	if err != nil {
 		return false, fmt.Errorf("suspend workspace %d: %w", workspaceID, err)
-	}
-	return changed, nil
-}
-
-// SuspendByPublicID is Suspend of the Workspace with this Workspace id (ADR 0043), the address an
-// operator types at the command line; an unknown id fails as `workspace "<id>"`.
-func (s *Suspender) SuspendByPublicID(ctx context.Context, publicID string, in SuspendInput) (bool, error) {
-	changed, err := s.suspend(ctx, s.byPublicID(publicID), in)
-	if err != nil {
-		return false, fmt.Errorf("suspend: %w", err)
 	}
 	return changed, nil
 }
@@ -54,19 +44,9 @@ func (s *Suspender) SuspendByPublicID(ctx context.Context, publicID string, in S
 // the clearance. It reports whether the Workspace was suspended. Held sends resume on their own:
 // the jobs that were snoozed ask Outbound send again.
 func (s *Suspender) Unsuspend(ctx context.Context, workspaceID int64, by Actor) (bool, error) {
-	changed, err := s.unsuspend(ctx, byKey(workspaceID), by)
+	changed, err := s.unsuspend(ctx, workspaceID, by)
 	if err != nil {
 		return false, fmt.Errorf("unsuspend workspace %d: %w", workspaceID, err)
-	}
-	return changed, nil
-}
-
-// UnsuspendByPublicID is Unsuspend of the Workspace with this Workspace id (ADR 0043), the address
-// an operator types at the command line.
-func (s *Suspender) UnsuspendByPublicID(ctx context.Context, publicID string, by Actor) (bool, error) {
-	changed, err := s.unsuspend(ctx, s.byPublicID(publicID), by)
-	if err != nil {
-		return false, fmt.Errorf("unsuspend: %w", err)
 	}
 	return changed, nil
 }

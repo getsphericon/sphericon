@@ -52,13 +52,11 @@ function serveWorkspaces(ids: string[] | 'unauthorized') {
 
 test('the index route sends a signed-in user to their first workspace', async () => {
   const router = newRouter()
-  serveWorkspaces(['AcmeWs01', 'OtherWs3'])
+  serveWorkspaces(['1', '103'])
 
   await router.navigate({ to: indexRoute.to })
 
-  expect(router.state.location.pathname).toBe(
-    workspaceRoute.fullPath.replace('$workspaceId', 'AcmeWs01'),
-  )
+  expect(router.state.location.pathname).toBe(workspaceRoute.fullPath.replace('$workspaceId', '1'))
 })
 
 test('the index route sends a user without workspaces to the create screen', async () => {
@@ -81,13 +79,11 @@ test('the index route sends an unauthorized user to login', async () => {
 
 test('an unknown workspace workspaceId falls back to the first workspace', async () => {
   const router = newRouter()
-  serveWorkspaces(['AcmeWs01'])
+  serveWorkspaces(['1'])
 
   await router.navigate({ to: workspaceRoute.to, params: { workspaceId: 'nope' } })
 
-  expect(router.state.location.pathname).toBe(
-    workspaceRoute.fullPath.replace('$workspaceId', 'AcmeWs01'),
-  )
+  expect(router.state.location.pathname).toBe(workspaceRoute.fullPath.replace('$workspaceId', '1'))
 })
 
 test('an unknown workspace workspaceId with no workspaces goes to the create screen', async () => {
@@ -216,7 +212,7 @@ const user = (signupSurveyDue: boolean, acceptancesPending: typeof termsPending 
 
 test('a user who owes the Sign-up survey is sent to it from the index route', async () => {
   const router = newRouter()
-  serveWorkspaces(['AcmeWs01'])
+  serveWorkspaces(['1'])
   worker.use(handleSiteUserGetMe({ body: user(true) }))
 
   await router.navigate({ to: indexRoute.to })
@@ -226,19 +222,17 @@ test('a user who owes the Sign-up survey is sent to it from the index route', as
 
 test('a user who does not owe the Sign-up survey is never sent to it', async () => {
   const router = newRouter()
-  serveWorkspaces(['AcmeWs01'])
+  serveWorkspaces(['1'])
   worker.use(handleSiteUserGetMe({ body: user(false) }))
 
   await router.navigate({ to: signupSurveyRoute.to })
 
-  expect(router.state.location.pathname).toBe(
-    workspaceRoute.fullPath.replace('$workspaceId', 'AcmeWs01'),
-  )
+  expect(router.state.location.pathname).toBe(workspaceRoute.fullPath.replace('$workspaceId', '1'))
 })
 
 test('a user with an acceptance pending is sent to it before the Sign-up survey', async () => {
   const router = newRouter()
-  serveWorkspaces(['AcmeWs01'])
+  serveWorkspaces(['1'])
   worker.use(handleSiteUserGetMe({ body: user(true, termsPending) }))
 
   await router.navigate({ to: indexRoute.to })
@@ -257,14 +251,12 @@ test('the Sign-up survey sends a user with an acceptance pending to it', async (
 
 test('a user with nothing pending is sent on from the acceptance screen', async () => {
   const router = newRouter()
-  serveWorkspaces(['AcmeWs01'])
+  serveWorkspaces(['1'])
   worker.use(handleSiteUserGetMe({ body: user(false) }))
 
   await router.navigate({ to: acceptanceRoute.to })
 
-  expect(router.state.location.pathname).toBe(
-    workspaceRoute.fullPath.replace('$workspaceId', 'AcmeWs01'),
-  )
+  expect(router.state.location.pathname).toBe(workspaceRoute.fullPath.replace('$workspaceId', '1'))
 })
 
 // The authorization request of an MCP client, as /oauth/authorize hands it to the consent screen.
@@ -290,7 +282,7 @@ test('the OAuth consent screen sends a user with an acceptance pending to it and
 
 test('the acceptance screen resumes the page asked for once nothing is pending', async () => {
   const router = newRouter()
-  serveWorkspaces(['AcmeWs01'])
+  serveWorkspaces(['1'])
   worker.use(handleSiteUserGetMe({ body: user(false) }))
 
   await router.navigate({ to: acceptanceRoute.to, search: { redirect: newWorkspaceRoute.to } })
@@ -300,14 +292,12 @@ test('the acceptance screen resumes the page asked for once nothing is pending',
 
 test('the acceptance screen drops a return path to another origin', async () => {
   const router = newRouter()
-  serveWorkspaces(['AcmeWs01'])
+  serveWorkspaces(['1'])
   worker.use(handleSiteUserGetMe({ body: user(false) }))
 
   await router.navigate({ to: acceptanceRoute.to, search: { redirect: '//evil.test/x' } })
 
-  expect(router.state.location.pathname).toBe(
-    workspaceRoute.fullPath.replace('$workspaceId', 'AcmeWs01'),
-  )
+  expect(router.state.location.pathname).toBe(workspaceRoute.fullPath.replace('$workspaceId', '1'))
 })
 
 test('a signed-out visitor at the acceptance screen is sent to the login', async () => {
@@ -321,7 +311,7 @@ test('a signed-out visitor at the acceptance screen is sent to the login', async
 
 test('each configured channel has a page and an unknown channel has none', () => {
   const router = newRouter()
-  const base = '/workspaces/AcmeWs01/settings/channels'
+  const base = '/workspaces/1/settings/channels'
   for (const channel of zIntegrationChannel.options) {
     const matches = router.matchRoutes(`${base}/${channel}`)
     expect(matches.at(-1)?.fullPath).toBe(`/workspaces/$workspaceId/settings/channels/${channel}`)

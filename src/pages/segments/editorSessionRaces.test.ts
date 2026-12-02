@@ -18,7 +18,7 @@ const adapter = resourceEditorAdapter({
   update: withRevision(siteSegmentsUpdate),
   operations: {},
 })
-const PATH = { workspaceId: 'TestWs01', id: testId(7) }
+const PATH = { workspaceId: '101', id: testId(7) }
 const RESOURCE: SiteSegmentResource = {
   id: testId(7),
   name: 'Pros',

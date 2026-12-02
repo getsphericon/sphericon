@@ -2,10 +2,9 @@ package messagetoken_test
 
 import (
 	"maps"
+	"strconv"
 	"testing"
 	"time"
-
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 
 	"github.com/golang-jwt/jwt/v5"
 
@@ -35,10 +34,10 @@ func newTracker() *messagetoken.Tracker {
 func TestDecodeRejectsMalformedClaims(t *testing.T) {
 	tr := newTracker()
 	for name, claims := range map[string]jwt.MapClaims{
-		"missing mid": {"ws": publicid.Encode(1)},
-		"missing ws":  {"mid": publicid.Encode(5)},
-		"numeric mid": {"mid": 5, "ws": publicid.Encode(1)},
-		"non-int mid": {"mid": "five", "ws": publicid.Encode(1)},
+		"missing mid": {"ws": strconv.FormatInt(1, 10)},
+		"missing ws":  {"mid": strconv.FormatInt(5, 10)},
+		"numeric mid": {"mid": 5, "ws": strconv.FormatInt(1, 10)},
+		"non-int mid": {"mid": "five", "ws": strconv.FormatInt(1, 10)},
 	} {
 		t.Run(name, func(t *testing.T) {
 			_, err := tr.Decode(signed(t, claims))
@@ -51,7 +50,7 @@ func TestDecodeRejectsMalformedClaims(t *testing.T) {
 
 func TestDecodeUnsubRejectsMalformedClaims(t *testing.T) {
 	tr := newTracker()
-	ok := jwt.MapClaims{"ch": "email", "src": "broadcasts", "dest": "a@b.com", "ws": publicid.Encode(1), "cid": publicid.Encode(2), "bid": publicid.Encode(3)}
+	ok := jwt.MapClaims{"ch": "email", "src": "broadcasts", "dest": "a@b.com", "ws": strconv.FormatInt(1, 10), "cid": strconv.FormatInt(2, 10), "bid": strconv.FormatInt(3, 10)}
 	with := func(k string, v any) jwt.MapClaims {
 		c := jwt.MapClaims{}
 		maps.Copy(c, ok)
@@ -94,7 +93,7 @@ func TestDecodeConfirmRejectsMalformedClaims(t *testing.T) {
 	tr := newTracker()
 	exp := time.Now().Add(time.Hour).Unix()
 	with := func(k string, v any) jwt.MapClaims {
-		c := jwt.MapClaims{"dest": "a@b.com", "ws": publicid.Encode(1), "cid": publicid.Encode(2), "exp": exp}
+		c := jwt.MapClaims{"dest": "a@b.com", "ws": strconv.FormatInt(1, 10), "cid": strconv.FormatInt(2, 10), "exp": exp}
 		if v == nil {
 			delete(c, k)
 		} else {

@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+
 	"github.com/urfave/cli/v3"
 
 	"github.com/getsphericon/sphericon/internal/commandline"
@@ -18,13 +19,13 @@ func workspaceCommand(env string) *cli.Command {
 			Usage:     "freeze outbound sending; the owner is told the reason",
 			ArgsUsage: "<id> <reason...>",
 			Arguments: []cli.Argument{
-				&cli.StringArg{Name: flagID, Required: true},
+				&cli.Int64Arg{Name: flagID, Required: true},
 				&cli.StringArgs{Name: flagReason, Max: -1},
 			},
 			Action: withModule(env, core.Suspender, func(ctx context.Context, cmd *cli.Command, suspender *suspension.Suspender) error {
-				id := cmd.StringArg(flagID)
+				id := cmd.Int64Arg(flagID)
 				reason := rest(cmd, flagReason)
-				changed, err := suspender.SuspendByPublicID(ctx, id, suspension.SuspendInput{By: suspension.CLI, Reason: reason})
+				changed, err := suspender.Suspend(ctx, id, suspension.SuspendInput{By: suspension.CLI, Reason: reason})
 				return commandline.Suspension.Report(out(cmd), id, changed, err)
 			}),
 		},
@@ -32,10 +33,10 @@ func workspaceCommand(env string) *cli.Command {
 			Name:      "unsuspend",
 			Usage:     "resume outbound sending",
 			ArgsUsage: "<id>",
-			Arguments: []cli.Argument{&cli.StringArg{Name: flagID, Required: true}},
+			Arguments: []cli.Argument{&cli.Int64Arg{Name: flagID, Required: true}},
 			Action: withModule(env, core.Suspender, func(ctx context.Context, cmd *cli.Command, suspender *suspension.Suspender) error {
-				id := cmd.StringArg(flagID)
-				changed, err := suspender.UnsuspendByPublicID(ctx, id, suspension.CLI)
+				id := cmd.Int64Arg(flagID)
+				changed, err := suspender.Unsuspend(ctx, id, suspension.CLI)
 				return commandline.Unsuspension.Report(out(cmd), id, changed, err)
 			}),
 		},

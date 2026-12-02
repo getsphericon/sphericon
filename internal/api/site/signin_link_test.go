@@ -368,7 +368,7 @@ func TestAuditASilentLinkAndItsNotMeUndoNameOnlyTheProvider(t *testing.T) {
 	env, fake := signinEnv(t)
 	signInWith(t, fake, env.NewRedirectBrowser(t), johnWithGoogle, "")
 
-	linked := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID, events.ActionUserIdentityLink)
+	linked := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmeID, events.ActionUserIdentityLink)
 
 	linkedTargets := auditTargetIDs(linked)
 	require.Equal(t, []string{testhelper.ID(fixtures.OwnerJohnID)}, linkedTargets)
@@ -380,7 +380,7 @@ func TestAuditASilentLinkAndItsNotMeUndoNameOnlyTheProvider(t *testing.T) {
 	err := env.SiteAnonymous(t).SiteAuthSigninNotMe(t.Context(), &siteapi.SiteSigninNotMeInput{Token: token})
 	require.NoError(t, err)
 
-	unlinked := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID, events.ActionUserIdentityUnlink)
+	unlinked := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmeID, events.ActionUserIdentityUnlink)
 	unlinkedTargets := auditTargetIDs(unlinked)
 	require.Equal(t, []string{testhelper.ID(fixtures.OwnerJohnID)}, unlinkedTargets)
 	unlinkDiff := diffOf(t, unlinked[0])

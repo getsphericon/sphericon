@@ -37,7 +37,7 @@ model UsageFigure {
 /** The figures of one Workspace for one Usage period */
 model WorkspaceUsageResource {
   /** The Workspace */
-  workspaceId: WorkspaceId;
+  workspaceId: EntityId;
 
   /** The Usage period: the calendar month in UTC, as YYYY-MM */
   period: string;
@@ -74,7 +74,7 @@ namespace ServiceWorkspaceUsage {
    * Never a recount on read. */
   @get
   @requiresServiceScopes(#[ServiceScope.usageRead])
-  op get(@path workspaceId: WorkspaceId, ...UsagePeriodQuery):
+  op get(@path workspaceId: EntityId, ...UsagePeriodQuery):
     | WorkspaceUsageResource
     | Problem;
 }

@@ -139,9 +139,9 @@ func TestDecideAdmitsTheUserToTheWorkspaceFirst(t *testing.T) {
 	}
 	denial := approval
 	denial.Approve = false
-	denial.Admission.Workspace = fixtures.UmbrellaPublicID
+	denial.Admission.WorkspaceID = fixtures.UmbrellaID
 	unnamed := approval
-	unnamed.Admission.Workspace = ""
+	unnamed.Admission.WorkspaceID = 0
 
 	_, notMember := s.Decide(t.Context(), denial)
 	_, none := s.Decide(t.Context(), unnamed)
@@ -197,7 +197,7 @@ func TestClaimCodeChecksTheRequestBeforeItSpendsTheCode(t *testing.T) {
 }
 
 // johnInAcme is a request of John, the Owner of Acme, on his session, deciding for Acme.
-var johnInAcme = admission.Request{UserID: fixtures.OwnerJohnID, Workspace: fixtures.AcmePublicID}
+var johnInAcme = admission.Request{UserID: fixtures.OwnerJohnID, WorkspaceID: fixtures.AcmeID}
 
 // newModule is the OAuth clients module over client with the production metadata fetcher, which
 // admits the User over the test's database.

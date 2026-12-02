@@ -53,7 +53,7 @@ func TestSiteTemplateSaveReturnsWarningsAndStoresTheContent(t *testing.T) {
 
 	created, err := c.SiteTemplatesCreate(ctx, &siteapi.CreateTemplateInput{
 		Name: "Warned", Subject: siteapi.NewOptString("Hi"), Body: siteapi.NewOptString(lintBody),
-	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmePublicID})
+	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	res := created
 
@@ -71,7 +71,7 @@ func TestSiteTemplateSaveWithoutABrandKitSkipsBrandWarnings(t *testing.T) {
 
 	created, err := c.SiteTemplatesCreate(t.Context(), &siteapi.CreateTemplateInput{
 		Name: "Warned", Subject: siteapi.NewOptString("Hi"), Body: siteapi.NewOptString(lintBody),
-	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.VandelayPublicID})
+	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.VandelayID})
 	require.NoError(t, err)
 	res := created
 
@@ -91,13 +91,13 @@ func TestSiteTemplateSaveWarnsAgainstTheBrandKitOnceItIsSaved(t *testing.T) {
 		t.Helper()
 		created, err := c.SiteTemplatesCreate(t.Context(), &siteapi.CreateTemplateInput{
 			Name: "Warned", Subject: siteapi.NewOptString("Hi"), Body: siteapi.NewOptString(lintBody),
-		}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.VandelayPublicID})
+		}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.VandelayID})
 		require.NoError(t, err)
 		return findings(created.Warnings)
 	}
 	require.Empty(t, create()[siteapi.LintCodeOffBrandColor], "no Brand kit saved yet")
 
-	saveBrandKit(t, c, fixtures.VandelayPublicID, brandKitInput())
+	saveBrandKit(t, c, fixtures.VandelayID, brandKitInput())
 
 	got := create()[siteapi.LintCodeOffBrandColor]
 	require.NotEmpty(t, got)
@@ -111,7 +111,7 @@ func TestSiteTemplateSaveRefusesOnlyWhatCannotRender(t *testing.T) {
 
 	_, err := c.SiteTemplatesCreate(ctx, &siteapi.CreateTemplateInput{
 		Name: "Broken", Body: siteapi.NewOptString("<div><span>unclosed</div>"),
-	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmePublicID})
+	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	_, lookupErr := env.DB.Scoped(fixtures.AcmeID).EmailTemplate().Query().Where(emailtemplate.Name("Broken")).Only(ctx)
 	assert.True(t, ent.IsNotFound(lookupErr))
@@ -126,7 +126,7 @@ func TestSiteBroadcastSaveReturnsWarnings(t *testing.T) {
 		Name:      "Warned",
 		Content:   testhelper.SiteEmail(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Hi"), Body: siteapi.NewOptString(lintBody)}),
 		SegmentId: siteapi.NilEntityId{Null: true},
-	}, siteapi.SiteBroadcastsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+	}, siteapi.SiteBroadcastsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	res := created
 	got := findings(res.Warnings)
@@ -136,7 +136,7 @@ func TestSiteBroadcastSaveReturnsWarnings(t *testing.T) {
 
 	// A write of the subject alone lints what is stored.
 	updated, err := c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(res.ID))), Content: testhelper.SiteEmailEdit(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Hello")})},
-		siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: res.ID})
+		siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: res.ID})
 	require.NoError(t, err)
 	upd := updated
 	altWarnings := findings(upd.Warnings)[siteapi.LintCodeMissingAlt]
@@ -150,7 +150,7 @@ func TestSiteTemplateSaveOfACleanMessageHasNoWarnings(t *testing.T) {
 	created, err := c.SiteTemplatesCreate(t.Context(), &siteapi.CreateTemplateInput{
 		Name: "Clean", Body: siteapi.NewOptString(
 			`<p style="color:#202124;font-family:Arial, sans-serif">Hi</p><img src="https://cdn.acme.co/a.png" alt="A">`),
-	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmePublicID})
+	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	res := created
 	assert.Empty(t, res.Warnings)
@@ -163,11 +163,11 @@ func TestSiteTemplateReadReturnsWarnings(t *testing.T) {
 
 	created, err := c.SiteTemplatesCreate(ctx, &siteapi.CreateTemplateInput{
 		Name: "Warned", Subject: siteapi.NewOptString("Hi"), Body: siteapi.NewOptString(lintBody),
-	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmePublicID})
+	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 
 	// The editor opened later shows what a save would answer.
-	got, err := c.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: fixtures.AcmePublicID, ID: created.ID})
+	got, err := c.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
 	require.NoError(t, err)
 	altWarnings := findings(got.Warnings)[siteapi.LintCodeMissingAlt]
 	assert.Equal(t, []string{heroImage}, altWarnings)
@@ -182,10 +182,10 @@ func TestSiteBroadcastDraftReadReturnsWarningsAndSchedules(t *testing.T) {
 		Name:      "Warned",
 		Content:   testhelper.SiteEmail(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Hi"), Body: siteapi.NewOptString(lintBody)}),
 		SegmentId: siteapi.NilEntityId{Null: true},
-	}, siteapi.SiteBroadcastsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+	}, siteapi.SiteBroadcastsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 
-	got, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: created.ID})
+	got, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
 	require.NoError(t, err)
 	altWarnings := findings(got.Warnings)[siteapi.LintCodeMissingAlt]
 	assert.Equal(t, []string{heroImage}, altWarnings)
@@ -194,7 +194,7 @@ func TestSiteBroadcastDraftReadReturnsWarningsAndSchedules(t *testing.T) {
 	scheduled, err := c.SiteBroadcastsSchedule(ctx, &siteapi.ScheduleBroadcastInput{
 		Revision:    siteapi.Revision(env.BroadcastRevision(ctx, t, int64(created.ID))),
 		ScheduledAt: siteapi.Timestamp(time.Now().Add(time.Hour)),
-	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: fixtures.AcmePublicID, ID: created.ID})
+	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.BroadcastStatusScheduled, scheduled.Status)
 }
@@ -203,7 +203,7 @@ func TestSiteAutomationSaveReturnsTheWarningsOfEachEmailStep(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	ws := siteapi.WorkspaceId(fixtures.AcmePublicID)
+	ws := siteapi.EntityId(fixtures.AcmeID)
 	const warned, clean, nested = "6f1c1f6e-8d0a-4c2e-9a54-1d3b2f6a7c01", "6f1c1f6e-8d0a-4c2e-9a54-1d3b2f6a7c02", "6f1c1f6e-8d0a-4c2e-9a54-1d3b2f6a7c03"
 
 	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
@@ -258,7 +258,7 @@ func TestSiteAutomationSaveRefusesAnEmailStepThatCannotRender(t *testing.T) {
 		Name:    "Broken",
 		Trigger: testhelper.SiteTrigger(systemevent.ContactCreated),
 		Steps:   testhelper.SitePathEdit(siteapi.EmailStepInput{Subject: "Hi", Body: siteapi.NewOptString("<div><span>unclosed</div>")}),
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 }
 

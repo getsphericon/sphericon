@@ -30,13 +30,13 @@ beforeEach(() => {
   worker.use(handleSiteTagsList({ body: page([{ id: testId(1), name: 'vip', ...TIMESTAMPS }]) }))
 })
 
-const CREATE_ROUTE = routeMount(contactsRoute, { workspaceId: 'TestWs01' })
-const LIST_REQUEST = 'GET /site/workspaces/TestWs01/contacts'
+const CREATE_ROUTE = routeMount(contactsRoute, { workspaceId: '101' })
+const LIST_REQUEST = 'GET /site/workspaces/101/contacts'
 
 // Stands in for the contacts list screen: an active list query, so invalidation after a save
 // is observable as a refetch.
 function ListProbe() {
-  useQuery(siteContactsListOptions({ path: { workspaceId: 'TestWs01' } }))
+  useQuery(siteContactsListOptions({ path: { workspaceId: '101' } }))
   return null
 }
 
@@ -146,8 +146,8 @@ test('a malformed email is rejected before anything is sent', async () => {
   expect(bodies).toEqual([])
 })
 
-const EDIT_ROUTE = routeMount(contactsEditRoute, { workspaceId: 'TestWs01', contactId: testId(7) })
-const DETAIL_REQUEST = `GET /site/workspaces/TestWs01/contacts/${testId(7)}`
+const EDIT_ROUTE = routeMount(contactsEditRoute, { workspaceId: '101', contactId: testId(7) })
+const DETAIL_REQUEST = `GET /site/workspaces/101/contacts/${testId(7)}`
 
 const LOADED_CONTACT = {
   id: testId(7),
@@ -161,7 +161,7 @@ const LOADED_CONTACT = {
 
 // Active detail query next to the edit page, so its invalidation is observable.
 function DetailProbe() {
-  useQuery(siteContactsGetOptions({ path: { workspaceId: 'TestWs01', id: testId(7) } }))
+  useQuery(siteContactsGetOptions({ path: { workspaceId: '101', id: testId(7) } }))
   return null
 }
 

@@ -195,7 +195,7 @@ func TestRevokingTheConnectionKillsItsRefreshToken(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	err := env.SiteActor(t, fixtures.VehementOwnerValEmail).SiteConnectionsDelete(t.Context(), siteapi.SiteConnectionsDeleteParams{
-		WorkspaceId: fixtures.VehementPublicID,
+		WorkspaceId: fixtures.VehementID,
 		ID:          siteapi.EntityId(fixtures.VehementOwnerConnectionID),
 	})
 	require.NoError(t, err)

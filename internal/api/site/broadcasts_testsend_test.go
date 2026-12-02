@@ -29,14 +29,14 @@ import (
 // System sender (ADR 0041).
 func testSendAsJane(_ *testhelper.TestEnv, c *siteapi.Client, to string) (*siteapi.SiteTestSendBroadcastResult, error) {
 	return c.SiteBroadcastsTestSend(context.Background(), &siteapi.TestSendBroadcastInput{Email: siteapi.NewOptEmailAddress(siteapi.EmailAddress(to))},
-		siteapi.SiteBroadcastsTestSendParams{WorkspaceId: fixtures.GlobexPublicID, ID: idStr(fixtures.BroadcastGlobexID)})
+		siteapi.SiteBroadcastsTestSendParams{WorkspaceId: fixtures.GlobexID, ID: idStr(fixtures.BroadcastGlobexID)})
 }
 
 // testSendOverHTTP is testSendAsJane's request sent by the User of email, answered whole: the
 // generated client keeps no header of a refusal, and a rate limit is told in its headers.
 func testSendOverHTTP(t *testing.T, env *testhelper.TestEnv, email, to string) *httptest.ResponseRecorder {
 	t.Helper()
-	path := fmt.Sprintf("/site/workspaces/%s/broadcasts/%s/test-send", fixtures.GlobexPublicID, testhelper.ID(fixtures.BroadcastGlobexID))
+	path := fmt.Sprintf("/site/workspaces/%d/broadcasts/%s/test-send", fixtures.GlobexID, testhelper.ID(fixtures.BroadcastGlobexID))
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, path, strings.NewReader(`{"email":"`+to+`"}`))
 	req.Header.Set("Content-Type", "application/json")
 	req.AddCookie(testhelper.RequestCookie("JWT", env.SiteToken(t, email, nil)))
@@ -147,14 +147,14 @@ func TestSiteTestSendLeavesTheSentEmailStepTodo(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerSallyEmail)
 
 	_, err = c.SiteBroadcastsTestSend(t.Context(), &siteapi.TestSendBroadcastInput{Email: siteapi.NewOptEmailAddress(siteapi.EmailAddress(fixtures.OwnerSallyEmail))},
-		siteapi.SiteBroadcastsTestSendParams{WorkspaceId: fixtures.HooliPublicID, ID: idStr(fixtures.BroadcastHooliID)})
+		siteapi.SiteBroadcastsTestSendParams{WorkspaceId: fixtures.HooliID, ID: idStr(fixtures.BroadcastHooliID)})
 	require.NoError(t, err)
 
 	sent := env.SystemMail.Messages()
 	recipients := testhelper.MailRecipients(sent)
 	require.Equal(t, []string{fixtures.OwnerSallyEmail}, recipients)
 
-	checklist, err := c.SiteSetupChecklistGet(t.Context(), siteapi.SiteSetupChecklistGetParams{WorkspaceId: fixtures.HooliPublicID})
+	checklist, err := c.SiteSetupChecklistGet(t.Context(), siteapi.SiteSetupChecklistGetParams{WorkspaceId: fixtures.HooliID})
 	require.NoError(t, err)
 	progress := checklist
 	assert.Equal(t, todo, progress.Steps.SentEmail, "a Test send is not a sent email")
@@ -200,7 +200,7 @@ func TestSiteTestSendWithAVerifiedDomainKeepsTheOrdinaryPath(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	res, err := c.SiteBroadcastsTestSend(t.Context(), &siteapi.TestSendBroadcastInput{Email: siteapi.NewOptEmailAddress("anyone@example.com")},
-		siteapi.SiteBroadcastsTestSendParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(fixtures.BroadcastDraftID)})
+		siteapi.SiteBroadcastsTestSendParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)})
 	require.NoError(t, err)
 
 	got := res

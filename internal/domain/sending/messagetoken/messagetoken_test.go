@@ -1,11 +1,10 @@
 package messagetoken_test
 
 import (
+	"strconv"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 
 	"github.com/golang-jwt/jwt/v5"
 
@@ -88,8 +87,8 @@ func TestDecodeConfirmRejectsExpired(t *testing.T) {
 	// Hand-mint a token with the confirm claim shape but an exp in the past.
 	tok := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
 		"dest": "person@example.com",
-		"ws":   publicid.Encode(1),
-		"cid":  publicid.Encode(2),
+		"ws":   strconv.FormatInt(1, 10),
+		"cid":  strconv.FormatInt(2, 10),
 		"exp":  time.Now().Add(-time.Hour).Unix(),
 	})
 	signed, err := tok.SignedString([]byte("secret"))

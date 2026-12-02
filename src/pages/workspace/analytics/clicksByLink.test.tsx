@@ -11,7 +11,7 @@ import { worker } from '../../../test/worker.ts'
 import { ClicksByLinkPage } from './clicksByLink.tsx'
 
 // The test router does not run the section's search validation, so the window is spelled out.
-const base = routeMount(clicksByLinkRoute, { workspaceId: 'TestWs01' })
+const base = routeMount(clicksByLinkRoute, { workspaceId: '101' })
 const mountFor = (range: string) => withSearch(base, { range })
 
 const report: SiteAnalyticsClicksByLink = {
@@ -37,10 +37,10 @@ test('lists each link with its clicks and the Broadcast or Automation that carri
   await expectAccessible()
   await expect
     .element(screen.getByRole('link', { name: 'Spring sale' }))
-    .toHaveAttribute('href', `/workspaces/TestWs01/broadcasts/${testId(200)}/report`)
+    .toHaveAttribute('href', `/workspaces/101/broadcasts/${testId(200)}/report`)
   await expect
     .element(screen.getByRole('link', { name: 'Welcome series' }))
-    .toHaveAttribute('href', `/workspaces/TestWs01/automations/${testId(100)}`)
+    .toHaveAttribute('href', `/workspaces/101/automations/${testId(100)}`)
 })
 
 test('a window without clicks shows the empty state', async () => {

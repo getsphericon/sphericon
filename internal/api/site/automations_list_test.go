@@ -19,7 +19,7 @@ func TestSiteAutomationsListFiltersByNameAndStateAndSorts(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.DuffOwnerDanEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.WorkspaceId(fixtures.DuffPublicID)
+	workspaceID := siteapi.EntityId(fixtures.DuffID)
 	draft := idStr(fixtures.AutomationDuffDraftID)
 	active := idStr(fixtures.AutomationDuffActiveID)
 	inactive := idStr(fixtures.AutomationDuffInactiveID)

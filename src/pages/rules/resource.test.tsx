@@ -93,8 +93,8 @@ const EDITED: SiteRuleResource = {
   },
 }
 
-const CREATE_ROUTE = routeMount(rulesCreateRoute, { workspaceId: 'TestWs01' })
-const EDIT_ROUTE = routeMount(rulesEditRoute, { workspaceId: 'TestWs01', ruleId: testId(7) })
+const CREATE_ROUTE = routeMount(rulesCreateRoute, { workspaceId: '101' })
+const EDIT_ROUTE = routeMount(rulesEditRoute, { workspaceId: '101', ruleId: testId(7) })
 
 // Everything the rule form reads besides the rule itself: the known events (trigger picker and
 // condition builder) and the custom fields (condition builder).
@@ -109,7 +109,7 @@ function serveCatalogue() {
 }
 
 function RefetchRule() {
-  const query = useQuery(siteRulesGetOptions({ path: { workspaceId: 'TestWs01', id: testId(7) } }))
+  const query = useQuery(siteRulesGetOptions({ path: { workspaceId: '101', id: testId(7) } }))
   return (
     <>
       <button
@@ -153,7 +153,7 @@ test('creating a rule sends its name, trigger events, empty condition and action
   await expectAccessible()
   await expect
     .poll(() => router.state.location.pathname)
-    .toBe(routeMount(rulesEditRoute, { workspaceId: 'TestWs01', ruleId: testId(42) }).initialPath)
+    .toBe(routeMount(rulesEditRoute, { workspaceId: '101', ruleId: testId(42) }).initialPath)
 })
 
 test('a rule without trigger events is rejected before anything is sent', async () => {

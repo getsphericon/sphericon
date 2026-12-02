@@ -1422,10 +1422,6 @@ func init() {
 	instancestateDescTelemetryEnabled := instancestateFields[2].Descriptor()
 	// instancestate.DefaultTelemetryEnabled holds the default value on creation for the telemetry_enabled field.
 	instancestate.DefaultTelemetryEnabled = instancestateDescTelemetryEnabled.Default.(bool)
-	// instancestateDescIDKey is the schema descriptor for id_key field.
-	instancestateDescIDKey := instancestateFields[7].Descriptor()
-	// instancestate.DefaultIDKey holds the default value on creation for the id_key field.
-	instancestate.DefaultIDKey = instancestateDescIDKey.Default.(func() []byte)
 	integrationMixin := schema.Integration{}.Mixin()
 	integrationMixinFields0 := integrationMixin[0].Fields()
 	_ = integrationMixinFields0
@@ -2750,116 +2746,98 @@ func init() {
 	workspace.DefaultRevision = workspaceDescRevision.Default.(func() int64)
 	// workspace.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
 	workspace.RevisionValidator = workspaceDescRevision.Validators[0].(func(int64) error)
-	// workspaceDescPublicID is the schema descriptor for public_id field.
-	workspaceDescPublicID := workspaceFields[2].Descriptor()
-	// workspace.PublicIDValidator is a validator for the "public_id" field. It is called by the builders before save.
-	workspace.PublicIDValidator = func() func(string) error {
-		validators := workspaceDescPublicID.Validators
-		fns := [...]func(string) error{
-			validators[0].(func(string) error),
-			validators[1].(func(string) error),
-		}
-		return func(public_id string) error {
-			for _, fn := range fns {
-				if err := fn(public_id); err != nil {
-					return err
-				}
-			}
-			return nil
-		}
-	}()
 	// workspaceDescCollectKey is the schema descriptor for collect_key field.
-	workspaceDescCollectKey := workspaceFields[3].Descriptor()
+	workspaceDescCollectKey := workspaceFields[2].Descriptor()
 	// workspace.CollectKeyValidator is a validator for the "collect_key" field. It is called by the builders before save.
 	workspace.CollectKeyValidator = workspaceDescCollectKey.Validators[0].(func(string) error)
 	// workspaceDescRequireConfirmedOptIn is the schema descriptor for require_confirmed_opt_in field.
-	workspaceDescRequireConfirmedOptIn := workspaceFields[4].Descriptor()
+	workspaceDescRequireConfirmedOptIn := workspaceFields[3].Descriptor()
 	// workspace.DefaultRequireConfirmedOptIn holds the default value on creation for the require_confirmed_opt_in field.
 	workspace.DefaultRequireConfirmedOptIn = workspaceDescRequireConfirmedOptIn.Default.(bool)
 	// workspaceDescConfirmationFromEmail is the schema descriptor for confirmation_from_email field.
-	workspaceDescConfirmationFromEmail := workspaceFields[5].Descriptor()
+	workspaceDescConfirmationFromEmail := workspaceFields[4].Descriptor()
 	// workspace.ConfirmationFromEmailValidator is a validator for the "confirmation_from_email" field. It is called by the builders before save.
 	workspace.ConfirmationFromEmailValidator = workspaceDescConfirmationFromEmail.Validators[0].(func(string) error)
 	// workspaceDescConfirmationFromName is the schema descriptor for confirmation_from_name field.
-	workspaceDescConfirmationFromName := workspaceFields[6].Descriptor()
+	workspaceDescConfirmationFromName := workspaceFields[5].Descriptor()
 	// workspace.ConfirmationFromNameValidator is a validator for the "confirmation_from_name" field. It is called by the builders before save.
 	workspace.ConfirmationFromNameValidator = workspaceDescConfirmationFromName.Validators[0].(func(string) error)
 	// workspaceDescConfirmationSubject is the schema descriptor for confirmation_subject field.
-	workspaceDescConfirmationSubject := workspaceFields[7].Descriptor()
+	workspaceDescConfirmationSubject := workspaceFields[6].Descriptor()
 	// workspace.ConfirmationSubjectValidator is a validator for the "confirmation_subject" field. It is called by the builders before save.
 	workspace.ConfirmationSubjectValidator = workspaceDescConfirmationSubject.Validators[0].(func(string) error)
 	// workspaceDescConfirmationIntro is the schema descriptor for confirmation_intro field.
-	workspaceDescConfirmationIntro := workspaceFields[8].Descriptor()
+	workspaceDescConfirmationIntro := workspaceFields[7].Descriptor()
 	// workspace.ConfirmationIntroValidator is a validator for the "confirmation_intro" field. It is called by the builders before save.
 	workspace.ConfirmationIntroValidator = workspaceDescConfirmationIntro.Validators[0].(func(string) error)
 	// workspaceDescPostalCountry is the schema descriptor for postal_country field.
-	workspaceDescPostalCountry := workspaceFields[9].Descriptor()
+	workspaceDescPostalCountry := workspaceFields[8].Descriptor()
 	// workspace.PostalCountryValidator is a validator for the "postal_country" field. It is called by the builders before save.
 	workspace.PostalCountryValidator = workspaceDescPostalCountry.Validators[0].(func(string) error)
 	// workspaceDescPostalLine1 is the schema descriptor for postal_line1 field.
-	workspaceDescPostalLine1 := workspaceFields[10].Descriptor()
+	workspaceDescPostalLine1 := workspaceFields[9].Descriptor()
 	// workspace.PostalLine1Validator is a validator for the "postal_line1" field. It is called by the builders before save.
 	workspace.PostalLine1Validator = workspaceDescPostalLine1.Validators[0].(func(string) error)
 	// workspaceDescPostalLine2 is the schema descriptor for postal_line2 field.
-	workspaceDescPostalLine2 := workspaceFields[11].Descriptor()
+	workspaceDescPostalLine2 := workspaceFields[10].Descriptor()
 	// workspace.PostalLine2Validator is a validator for the "postal_line2" field. It is called by the builders before save.
 	workspace.PostalLine2Validator = workspaceDescPostalLine2.Validators[0].(func(string) error)
 	// workspaceDescPostalLine3 is the schema descriptor for postal_line3 field.
-	workspaceDescPostalLine3 := workspaceFields[12].Descriptor()
+	workspaceDescPostalLine3 := workspaceFields[11].Descriptor()
 	// workspace.PostalLine3Validator is a validator for the "postal_line3" field. It is called by the builders before save.
 	workspace.PostalLine3Validator = workspaceDescPostalLine3.Validators[0].(func(string) error)
 	// workspaceDescPostalSublocality is the schema descriptor for postal_sublocality field.
-	workspaceDescPostalSublocality := workspaceFields[13].Descriptor()
+	workspaceDescPostalSublocality := workspaceFields[12].Descriptor()
 	// workspace.PostalSublocalityValidator is a validator for the "postal_sublocality" field. It is called by the builders before save.
 	workspace.PostalSublocalityValidator = workspaceDescPostalSublocality.Validators[0].(func(string) error)
 	// workspaceDescPostalLocality is the schema descriptor for postal_locality field.
-	workspaceDescPostalLocality := workspaceFields[14].Descriptor()
+	workspaceDescPostalLocality := workspaceFields[13].Descriptor()
 	// workspace.PostalLocalityValidator is a validator for the "postal_locality" field. It is called by the builders before save.
 	workspace.PostalLocalityValidator = workspaceDescPostalLocality.Validators[0].(func(string) error)
 	// workspaceDescPostalRegion is the schema descriptor for postal_region field.
-	workspaceDescPostalRegion := workspaceFields[15].Descriptor()
+	workspaceDescPostalRegion := workspaceFields[14].Descriptor()
 	// workspace.PostalRegionValidator is a validator for the "postal_region" field. It is called by the builders before save.
 	workspace.PostalRegionValidator = workspaceDescPostalRegion.Validators[0].(func(string) error)
 	// workspaceDescPostalPostalCode is the schema descriptor for postal_postal_code field.
-	workspaceDescPostalPostalCode := workspaceFields[16].Descriptor()
+	workspaceDescPostalPostalCode := workspaceFields[15].Descriptor()
 	// workspace.PostalPostalCodeValidator is a validator for the "postal_postal_code" field. It is called by the builders before save.
 	workspace.PostalPostalCodeValidator = workspaceDescPostalPostalCode.Validators[0].(func(string) error)
 	// workspaceDescRetentionDays is the schema descriptor for retention_days field.
-	workspaceDescRetentionDays := workspaceFields[17].Descriptor()
+	workspaceDescRetentionDays := workspaceFields[16].Descriptor()
 	// workspace.RetentionDaysValidator is a validator for the "retention_days" field. It is called by the builders before save.
 	workspace.RetentionDaysValidator = workspaceDescRetentionDays.Validators[0].(func(int) error)
 	// workspaceDescTimezone is the schema descriptor for timezone field.
-	workspaceDescTimezone := workspaceFields[18].Descriptor()
+	workspaceDescTimezone := workspaceFields[17].Descriptor()
 	// workspace.TimezoneValidator is a validator for the "timezone" field. It is called by the builders before save.
 	workspace.TimezoneValidator = workspaceDescTimezone.Validators[0].(func(string) error)
 	// workspaceDescReportingCurrency is the schema descriptor for reporting_currency field.
-	workspaceDescReportingCurrency := workspaceFields[20].Descriptor()
+	workspaceDescReportingCurrency := workspaceFields[19].Descriptor()
 	// workspace.ReportingCurrencyValidator is a validator for the "reporting_currency" field. It is called by the builders before save.
 	workspace.ReportingCurrencyValidator = workspaceDescReportingCurrency.Validators[0].(func(string) error)
 	// workspaceDescAttributionWindowDays is the schema descriptor for attribution_window_days field.
-	workspaceDescAttributionWindowDays := workspaceFields[21].Descriptor()
+	workspaceDescAttributionWindowDays := workspaceFields[20].Descriptor()
 	// workspace.DefaultAttributionWindowDays holds the default value on creation for the attribution_window_days field.
 	workspace.DefaultAttributionWindowDays = workspaceDescAttributionWindowDays.Default.(int)
 	// workspace.AttributionWindowDaysValidator is a validator for the "attribution_window_days" field. It is called by the builders before save.
 	workspace.AttributionWindowDaysValidator = workspaceDescAttributionWindowDays.Validators[0].(func(int) error)
 	// workspaceDescSendCap is the schema descriptor for send_cap field.
-	workspaceDescSendCap := workspaceFields[22].Descriptor()
+	workspaceDescSendCap := workspaceFields[21].Descriptor()
 	// workspace.SendCapValidator is a validator for the "send_cap" field. It is called by the builders before save.
 	workspace.SendCapValidator = workspaceDescSendCap.Validators[0].(func(int) error)
 	// workspaceDescDomainJoinEnabled is the schema descriptor for domain_join_enabled field.
-	workspaceDescDomainJoinEnabled := workspaceFields[23].Descriptor()
+	workspaceDescDomainJoinEnabled := workspaceFields[22].Descriptor()
 	// workspace.DefaultDomainJoinEnabled holds the default value on creation for the domain_join_enabled field.
 	workspace.DefaultDomainJoinEnabled = workspaceDescDomainJoinEnabled.Default.(bool)
 	// workspaceDescLinkIdentityEnabled is the schema descriptor for link_identity_enabled field.
-	workspaceDescLinkIdentityEnabled := workspaceFields[24].Descriptor()
+	workspaceDescLinkIdentityEnabled := workspaceFields[23].Descriptor()
 	// workspace.DefaultLinkIdentityEnabled holds the default value on creation for the link_identity_enabled field.
 	workspace.DefaultLinkIdentityEnabled = workspaceDescLinkIdentityEnabled.Default.(bool)
 	// workspaceDescLinkIdentityHosts is the schema descriptor for link_identity_hosts field.
-	workspaceDescLinkIdentityHosts := workspaceFields[25].Descriptor()
+	workspaceDescLinkIdentityHosts := workspaceFields[24].Descriptor()
 	// workspace.DefaultLinkIdentityHosts holds the default value on creation for the link_identity_hosts field.
 	workspace.DefaultLinkIdentityHosts = workspaceDescLinkIdentityHosts.Default.([]string)
 	// workspaceDescAbuseExempt is the schema descriptor for abuse_exempt field.
-	workspaceDescAbuseExempt := workspaceFields[33].Descriptor()
+	workspaceDescAbuseExempt := workspaceFields[32].Descriptor()
 	// workspace.DefaultAbuseExempt holds the default value on creation for the abuse_exempt field.
 	workspace.DefaultAbuseExempt = workspaceDescAbuseExempt.Default.(bool)
 	workspacestandingMixin := schema.WorkspaceStanding{}.Mixin()

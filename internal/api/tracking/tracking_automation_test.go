@@ -26,7 +26,7 @@ func automationReport(t *testing.T, env *testhelper.TestEnv, automationID int64)
 	t.Helper()
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	res, err := c.SiteAutomationReportsGet(t.Context(), siteapi.SiteAutomationReportsGetParams{
-		WorkspaceId:  siteapi.WorkspaceId(fixtures.AcmePublicID),
+		WorkspaceId:  fixtures.AcmeID,
 		AutomationId: siteapi.EntityId(automationID),
 	})
 	require.NoError(t, err)

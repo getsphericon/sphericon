@@ -23,23 +23,23 @@ import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { TemplateCreatePage, TemplateEditPage } from './resource.tsx'
 
-const CREATE_ROUTE = routeMount(templatesCreateRoute, { workspaceId: 'TestWs01' })
+const CREATE_ROUTE = routeMount(templatesCreateRoute, { workspaceId: '101' })
 
 const EDIT_ROUTE = routeMount(templatesEditRoute, {
-  workspaceId: 'TestWs01',
+  workspaceId: '101',
   templateId: testId(7),
 })
 
-const LIST_REQUEST = 'GET /site/workspaces/TestWs01/templates'
-const DETAIL_REQUEST = `GET /site/workspaces/TestWs01/templates/${testId(7)}`
+const LIST_REQUEST = 'GET /site/workspaces/101/templates'
+const DETAIL_REQUEST = `GET /site/workspaces/101/templates/${testId(7)}`
 
 function ListProbe() {
-  useQuery(siteTemplatesListOptions({ path: { workspaceId: 'TestWs01' } }))
+  useQuery(siteTemplatesListOptions({ path: { workspaceId: '101' } }))
   return null
 }
 
 function DetailProbe() {
-  useQuery(siteTemplatesGetOptions({ path: { workspaceId: 'TestWs01', id: testId(7) } }))
+  useQuery(siteTemplatesGetOptions({ path: { workspaceId: '101', id: testId(7) } }))
   return null
 }
 
@@ -74,8 +74,7 @@ test('creating a template sends the filled keys, refreshes the list and opens th
   await expect
     .poll(() => router.state.location.pathname)
     .toBe(
-      routeMount(templatesEditRoute, { workspaceId: 'TestWs01', templateId: testId(42) })
-        .initialPath,
+      routeMount(templatesEditRoute, { workspaceId: '101', templateId: testId(42) }).initialPath,
     )
 })
 

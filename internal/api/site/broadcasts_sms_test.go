@@ -26,12 +26,12 @@ import (
 // Contact, and returns it.
 func createSMSBroadcast(t *testing.T, c *siteapi.Client, account testhelper.TwilioAccount, text string) *siteapi.SiteBroadcastResource {
 	t.Helper()
-	return createSMSBroadcastIn(t, c, fixtures.AcmePublicID, account, text, nil)
+	return createSMSBroadcastIn(t, c, fixtures.AcmeID, account, text, nil)
 }
 
 // createSMSBroadcastIn creates an SMS Broadcast of the Workspace through the account with text, to
 // the Segment when one is given, and returns it.
-func createSMSBroadcastIn(t *testing.T, c *siteapi.Client, workspace siteapi.WorkspaceId, account testhelper.TwilioAccount, text string, segment *siteapi.EntityId) *siteapi.SiteBroadcastResource {
+func createSMSBroadcastIn(t *testing.T, c *siteapi.Client, workspace siteapi.EntityId, account testhelper.TwilioAccount, text string, segment *siteapi.EntityId) *siteapi.SiteBroadcastResource {
 	t.Helper()
 	in := &siteapi.CreateBroadcastInput{
 		Name: "Flash sale", Content: testhelper.SiteSMS(text),
@@ -54,13 +54,13 @@ func TestSiteSMSBroadcastToASegmentTextsTheConfirmedNumbersAndReportsItsFigures(
 	account := env.KrustyTwilio(t)
 	c := env.SiteActor(t, fixtures.KrustyOwnerKentEmail)
 	segment := idStr(fixtures.SegmentKrustyBayAreaID)
-	made := createSMSBroadcastIn(t, c, fixtures.KrustyPublicID, account, "Hi {{ first_name }}, 20% off today", &segment)
+	made := createSMSBroadcastIn(t, c, fixtures.KrustyID, account, "Hi {{ first_name }}, 20% off today", &segment)
 
-	_, err := c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(made.ID)))}, siteapi.SiteBroadcastsSendParams{WorkspaceId: fixtures.KrustyPublicID, ID: made.ID})
+	_, err := c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(made.ID)))}, siteapi.SiteBroadcastsSendParams{WorkspaceId: fixtures.KrustyID, ID: made.ID})
 	require.NoError(t, err)
 
 	env.DeliverQueuedBroadcasts(t)
-	got, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.KrustyPublicID, ID: made.ID})
+	got, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.KrustyID, ID: made.ID})
 	require.NoError(t, err)
 	read := got
 
@@ -97,7 +97,7 @@ func TestSiteSMSBroadcastIsRefusedWithoutAnSMSIntegration(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJaneEmail)
 
 	_, err := c.SiteBroadcastsCreate(t.Context(), &siteapi.CreateBroadcastInput{Name: "Flash sale", Content: testhelper.SiteSMS("Hi"), SegmentId: siteapi.NilEntityId{Null: true}},
-		siteapi.SiteBroadcastsCreateParams{WorkspaceId: fixtures.GlobexPublicID})
+		siteapi.SiteBroadcastsCreateParams{WorkspaceId: fixtures.GlobexID})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Contains(t, refused.Detail.Value, "no integration of this channel")
@@ -110,7 +110,7 @@ func TestSiteSMSBroadcastTestSendGoesToTheTypedNumberAndLeavesNoMessage(t *testi
 	env.LacunaTwilio(t)
 	c := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
 	testSend := func(in siteapi.TestSendBroadcastInput) (*siteapi.SiteTestSendBroadcastResult, error) {
-		return c.SiteBroadcastsTestSend(ctx, &in, siteapi.SiteBroadcastsTestSendParams{WorkspaceId: fixtures.LacunaPublicID, ID: idStr(fixtures.BroadcastLacunaSmsStopID)})
+		return c.SiteBroadcastsTestSend(ctx, &in, siteapi.SiteBroadcastsTestSendParams{WorkspaceId: fixtures.LacunaID, ID: idStr(fixtures.BroadcastLacunaSmsStopID)})
 	}
 	result, err := testSend(siteapi.TestSendBroadcastInput{Phone: siteapi.NewOptString("+1 (415) 555-0199")})
 	require.NoError(t, err)
@@ -139,7 +139,7 @@ func TestSiteEmailBroadcastTestSendWithoutAnEmailIsRefused(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	_, err := c.SiteBroadcastsTestSend(t.Context(), &siteapi.TestSendBroadcastInput{Phone: siteapi.NewOptString("+14155550199")},
-		siteapi.SiteBroadcastsTestSendParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(fixtures.BroadcastDraftID)})
+		siteapi.SiteBroadcastsTestSendParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)})
 
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	mails := env.CustomerMail.Messages()
@@ -159,7 +159,7 @@ func TestSiteSMSBroadcastTestSendRefusedByTwilioSuppressesAndHoldsNothing(t *tes
 	draft := idStr(fixtures.BroadcastSmsDraftID)
 	testSend := func() error {
 		_, err := c.SiteBroadcastsTestSend(ctx, &siteapi.TestSendBroadcastInput{Phone: siteapi.NewOptString("+14155550199")},
-			siteapi.SiteBroadcastsTestSendParams{WorkspaceId: fixtures.AcmePublicID, ID: draft})
+			siteapi.SiteBroadcastsTestSendParams{WorkspaceId: fixtures.AcmeID, ID: draft})
 		return err
 	}
 
@@ -168,7 +168,7 @@ func TestSiteSMSBroadcastTestSendRefusedByTwilioSuppressesAndHoldsNothing(t *tes
 	env.Twilio.RefuseNextSend(twiliotest.AccountNotActive)
 	refusedAccount := testSend()
 	_, scheduled := c.SiteBroadcastsSchedule(ctx, &siteapi.ScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(draft))), ScheduledAt: siteapi.Timestamp(time.Now().Add(time.Hour))},
-		siteapi.SiteBroadcastsScheduleParams{WorkspaceId: fixtures.AcmePublicID, ID: draft})
+		siteapi.SiteBroadcastsScheduleParams{WorkspaceId: fixtures.AcmeID, ID: draft})
 
 	refused := testhelper.SiteRefusal(t, deadNumber, http.StatusUnprocessableEntity)
 	assert.Contains(t, refused.Detail.Value, "not a valid mobile number (error 21614)")
@@ -184,10 +184,10 @@ func TestSiteSMSBroadcastSaveRefusesATextOverTheLengthLimit(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	draft := siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(fixtures.BroadcastSmsDraftID)}
+	draft := siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastSmsDraftID)}
 
 	_, created := c.SiteBroadcastsCreate(ctx, &siteapi.CreateBroadcastInput{Name: "Long", Content: testhelper.SiteSMS(strings.Repeat("a", 1601)), SegmentId: siteapi.NilEntityId{Null: true}},
-		siteapi.SiteBroadcastsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+		siteapi.SiteBroadcastsCreateParams{WorkspaceId: fixtures.AcmeID})
 	_, fits := c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(draft.ID))), Content: testhelper.SiteSMSEdit(strings.Repeat("я", 700))}, draft)
 	_, edited := c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(draft.ID))), Content: testhelper.SiteSMSEdit(strings.Repeat("я", 701))}, draft)
 
@@ -216,9 +216,9 @@ func TestSiteSMSBroadcastSaveCountsTrackedLinksAsShortLinks(t *testing.T) {
 	untracked := testhelper.SiteSMS(text)
 	untracked.OneOf.SmsBroadcastContentInput.LinkTracking = siteapi.NewOptBool(false)
 	_, err = c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(b.ID))), Content: siteapi.NewOptBroadcastContentInput(untracked)},
-		siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: b.ID})
+		siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: b.ID})
 
-	acme, found := lo.Find(spaces, func(w siteapi.SiteWorkspaceResource) bool { return w.ID == fixtures.AcmePublicID })
+	acme, found := lo.Find(spaces, func(w siteapi.SiteWorkspaceResource) bool { return w.ID == fixtures.AcmeID })
 	require.True(t, found)
 	assert.EqualValues(t, linkLength, acme.ShortLinkLength)
 	assert.Equal(t, siteapi.SiteSmsLengthLimit{Gsm7: 1600, Ucs2: 700}, acme.SmsMaxLength, "Twilio's limit, for the counter")
@@ -235,7 +235,7 @@ func TestSiteSMSBroadcastScheduleRefusesABlankText(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	schedule := func(id int64) error {
 		_, err := c.SiteBroadcastsSchedule(t.Context(), &siteapi.ScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(idStr(id)))), ScheduledAt: siteapi.Timestamp(time.Now().Add(time.Hour))},
-			siteapi.SiteBroadcastsScheduleParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(id)})
+			siteapi.SiteBroadcastsScheduleParams{WorkspaceId: fixtures.AcmeID, ID: idStr(id)})
 		return err
 	}
 
@@ -250,7 +250,7 @@ func TestSiteBroadcastListFiltersSMSBroadcasts(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	res, err := c.SiteBroadcastsList(t.Context(), siteapi.SiteBroadcastsListParams{
-		WorkspaceId: fixtures.AcmePublicID, Channel: siteapi.NewOptBroadcastChannel(siteapi.BroadcastChannelSMS),
+		WorkspaceId: fixtures.AcmeID, Channel: siteapi.NewOptBroadcastChannel(siteapi.BroadcastChannelSMS),
 	})
 
 	require.NoError(t, err)

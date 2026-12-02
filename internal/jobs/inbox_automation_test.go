@@ -26,11 +26,11 @@ func TestAnAutomationStepThroughTheTestInboxIsSentAndCapturedWithoutAVerifiedDom
 		Config: siteapi.IntegrationConfigInput{
 			OneOf: siteapi.NewInboxConfigInputIntegrationConfigInputSum(siteapi.InboxConfigInput{Kind: siteapi.InboxConfigInputKindInbox}),
 		},
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	inbox := created
 	_, err = owner.SiteIntegrationsUpdate(ctx, &siteapi.UpdateIntegrationInput{Revision: siteapi.Revision(env.IntegrationRevision(ctx, t, int64(inbox.ID))), IsDefault: siteapi.NewOptBool(true)},
-		siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: inbox.ID})
+		siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: inbox.ID})
 	require.NoError(t, err)
 
 	liam := env.DB.Contact.GetX(ctx, fixtures.ContactLiamID)

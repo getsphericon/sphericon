@@ -7,7 +7,6 @@ import (
 	"io"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 	"github.com/go-faster/errors"
 	"github.com/go-faster/jx"
 )
@@ -16121,7 +16120,7 @@ func (s *EnrollmentsListOK) SetTotalPages(val int32) {
 	s.TotalPages = val
 }
 
-type EntityId publicid.ID
+type EntityId int64
 
 type EntryCooldown int32
 
@@ -33993,13 +33992,13 @@ func (s *SmtpConfigKind) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/SoleOwnedWorkspace
 type SoleOwnedWorkspace struct {
 	// The Workspace id.
-	ID WorkspaceId `json:"id"`
+	ID EntityId `json:"id"`
 	// Display name.
 	Name string `json:"name"`
 }
 
 // GetID returns the value of ID.
-func (s *SoleOwnedWorkspace) GetID() WorkspaceId {
+func (s *SoleOwnedWorkspace) GetID() EntityId {
 	return s.ID
 }
 
@@ -34009,7 +34008,7 @@ func (s *SoleOwnedWorkspace) GetName() string {
 }
 
 // SetID sets the value of ID.
-func (s *SoleOwnedWorkspace) SetID(val WorkspaceId) {
+func (s *SoleOwnedWorkspace) SetID(val EntityId) {
 	s.ID = val
 }
 
@@ -41823,13 +41822,11 @@ func (s *WithinLastTestKind) UnmarshalText(data []byte) error {
 	}
 }
 
-type WorkspaceId string
-
 // The Workspace the token acts in.
 // Ref: #/components/schemas/WorkspaceResource
 type WorkspaceResource struct {
 	// The Workspace id: its short opaque public address.
-	ID WorkspaceId `json:"id"`
+	ID EntityId `json:"id"`
 	// Display name.
 	Name string `json:"name"`
 	// The physical postal address printed in the footer of every marketing email (ADR 0156); null while
@@ -41864,7 +41861,7 @@ type WorkspaceResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *WorkspaceResource) GetID() WorkspaceId {
+func (s *WorkspaceResource) GetID() EntityId {
 	return s.ID
 }
 
@@ -41919,7 +41916,7 @@ func (s *WorkspaceResource) GetRevision() Revision {
 }
 
 // SetID sets the value of ID.
-func (s *WorkspaceResource) SetID(val WorkspaceId) {
+func (s *WorkspaceResource) SetID(val EntityId) {
 	s.ID = val
 }
 

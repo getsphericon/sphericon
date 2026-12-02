@@ -80,7 +80,7 @@ func TestATelegramUnauthorizedHoldsTheBotUntilItsTokenIsSavedAgain(t *testing.T)
 				Kind: siteapi.TelegramConfigInputKindTelegram, Token: rotated,
 			}),
 		}),
-	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: bot.Integration.ID})
+	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: bot.Integration.ID})
 	require.NoError(t, err)
 
 	env.RunQueuedSteps(t, mod)
@@ -200,7 +200,7 @@ func saveTelegramToken(t *testing.T, env *testhelper.TestEnv, bot testhelper.Tel
 				Kind: siteapi.TelegramConfigInputKindTelegram, Token: bot.Token,
 			}),
 		}),
-	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: bot.Integration.ID})
+	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: bot.Integration.ID})
 }
 
 // saveTelegramTokenExternal is saveTelegramToken through the External API.

@@ -3043,7 +3043,7 @@ func (c *ConverterImpl) WeekdayToResource(source localcalendar.Weekday) external
 func (c *ConverterImpl) WorkspaceToResource(source *ent.Workspace) external.WorkspaceResource {
 	var externalapiWorkspaceResource external.WorkspaceResource
 	if source != nil {
-		externalapiWorkspaceResource.ID = external.WorkspaceId((*source).PublicID)
+		externalapiWorkspaceResource.ID = external.EntityId((*source).ID)
 		externalapiWorkspaceResource.Name = (*source).Name
 		externalapiWorkspaceResource.PostalAddress = workspaceAddress(c, source)
 		externalapiWorkspaceResource.RequireConfirmedOptIn = (*source).RequireConfirmedOptIn

@@ -14,7 +14,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ee/domain/insights/abusedetector"
 	"github.com/getsphericon/sphericon/ent/event"
-	"github.com/getsphericon/sphericon/ent/workspace"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
@@ -55,9 +54,9 @@ func (h *harness) listWorkspaces(t *testing.T, c *staffeeapi.Client, params staf
 	return page
 }
 
-func (h *harness) getWorkspace(t *testing.T, c *staffeeapi.Client, id string) (*staffeeapi.StaffWorkspaceDetailResource, error) {
+func (h *harness) getWorkspace(t *testing.T, c *staffeeapi.Client, id int64) (*staffeeapi.StaffWorkspaceDetailResource, error) {
 	t.Helper()
-	return c.StaffWorkspacesGet(t.Context(), staffeeapi.StaffWorkspacesGetParams{WorkspaceId: staffeeapi.WorkspaceId(id)})
+	return c.StaffWorkspacesGet(t.Context(), staffeeapi.StaffWorkspacesGetParams{WorkspaceId: staffeeapi.EntityId(id)})
 }
 
 func names(items []staffeeapi.StaffWorkspaceResource) []string {
@@ -77,9 +76,9 @@ func TestTheWorkspaceListShowsEveryWorkspaceNewestFirst(t *testing.T) {
 	anchors := []string{"Brightpath", "Cyberdyne", "Aviato", "Pied Piper", "Wayne", "Kramerica", "Vandelay", "Soylent", "Hooli", "Umbrella", "Initech", "Globex", "Acme"}
 	listed := lo.Filter(names(page.Items), func(name string, _ int) bool { return slices.Contains(anchors, name) })
 	assert.Equal(t, anchors, listed, "the anchor Workspaces, newest first")
-	every, err := h.env.DB.Workspace.Query().Where(workspaces.Live()).Select(workspace.FieldPublicID).Strings(t.Context())
+	every, err := h.env.DB.Workspace.Query().Where(workspaces.Live()).IDs(t.Context())
 	require.NoError(t, err)
-	listedIDs := lo.Map(page.Items, func(w staffeeapi.StaffWorkspaceResource, _ int) string { return string(w.ID) })
+	listedIDs := lo.Map(page.Items, func(w staffeeapi.StaffWorkspaceResource, _ int) int64 { return int64(w.ID) })
 	assert.ElementsMatch(t, every, listedIDs, "one page holds every Workspace")
 	assert.EqualValues(t, 1, page.TotalPages)
 	assert.EqualValues(t, 1, page.Page)
@@ -108,16 +107,12 @@ func TestTheWorkspaceListSearchesByIdOrName(t *testing.T) {
 		return h.listWorkspaces(t, c, staffeeapi.StaffWorkspacesListParams{Search: staffeeapi.NewOptString(q)})
 	}
 	partial := search("OOL")
-	byID := search(fixtures.WaynePublicID)
-	byIDPart := search("Ws5")
-	wrongCaseID := search("hooliws5")
+	byID := search(testhelper.ID(fixtures.WayneID))
 	none := search("nothing-like-this")
 	wildcard := search("%")
 
 	assert.Equal(t, []string{"Hooli"}, names(partial.Items), "the name matches case-insensitively")
 	assert.Equal(t, []string{"Wayne"}, names(byID.Items))
-	assert.Equal(t, []string{"Hooli"}, names(byIDPart.Items), "part of an id matches")
-	assert.Empty(t, wrongCaseID.Items, "an id is case-sensitive")
 	assert.EqualValues(t, 1, partial.TotalItems)
 	assert.Empty(t, none.Items)
 	assert.EqualValues(t, 0, none.TotalItems)
@@ -130,8 +125,8 @@ func TestASuspendedWorkspaceShowsItsActorReasonAndTime(t *testing.T) {
 
 	page := h.listWorkspaces(t, c, staffeeapi.StaffWorkspacesListParams{Search: staffeeapi.NewOptString("hooli")})
 
-	ids := lo.Map(page.Items, func(w staffeeapi.StaffWorkspaceResource, _ int) staffeeapi.WorkspaceId { return w.ID })
-	require.Equal(t, []staffeeapi.WorkspaceId{fixtures.HooliPublicID}, ids)
+	ids := lo.Map(page.Items, func(w staffeeapi.StaffWorkspaceResource, _ int) staffeeapi.EntityId { return w.ID })
+	require.Equal(t, []staffeeapi.EntityId{fixtures.HooliID}, ids)
 	hooli := page.Items[0]
 	assert.Equal(t, fixtures.HooliName, hooli.Name)
 	require.False(t, hooli.Suspension.Null)
@@ -147,13 +142,13 @@ func TestTheDetailShowsMetadataAndTheSuspensionState(t *testing.T) {
 	h := newHarness(t)
 	c, _ := h.staffSession(t)
 
-	acme, err := h.getWorkspace(t, c, fixtures.AcmePublicID)
+	acme, err := h.getWorkspace(t, c, fixtures.AcmeID)
 	require.NoError(t, err)
-	assert.EqualValues(t, fixtures.AcmePublicID, acme.ID)
+	assert.EqualValues(t, fixtures.AcmeID, acme.ID)
 	assert.Equal(t, fixtures.AcmeName, acme.Name)
 	assert.True(t, acme.Suspension.Null, "an active Workspace has no suspension")
 
-	hooli, err := h.getWorkspace(t, c, fixtures.HooliPublicID)
+	hooli, err := h.getWorkspace(t, c, fixtures.HooliID)
 	require.NoError(t, err)
 	require.False(t, hooli.Suspension.Null)
 	assert.Equal(t, staffeeapi.StaffSuspensionActorKindStaff, hooli.Suspension.Value.Actor.Kind)
@@ -165,7 +160,7 @@ func TestAnUnknownWorkspaceIsNotFound(t *testing.T) {
 	h := newHarness(t)
 	c, _ := h.staffSession(t)
 
-	_, err := h.getWorkspace(t, c, "NoSuchId")
+	_, err := h.getWorkspace(t, c, 999999)
 	testhelper.StaffeeRefusal(t, err, http.StatusNotFound)
 }
 
@@ -185,7 +180,7 @@ func TestWorkspaceResponsesCarryMetadataOnly(t *testing.T) {
 	h := newHarness(t)
 	_, cookie := h.staffSession(t)
 
-	rec := get(t, h.env.Server, "/staff/workspaces/"+fixtures.AcmePublicID, cookie)
+	rec := get(t, h.env.Server, "/staff/workspaces/"+testhelper.ID(fixtures.AcmeID), cookie)
 	require.Equal(t, http.StatusOK, rec.Code)
 	var detail map[string]any
 	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &detail))
@@ -209,7 +204,7 @@ func TestTheWorkspaceEndpointsRequireAnStaffSession(t *testing.T) {
 	h := newHarness(t)
 	userToken := h.env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
 
-	for _, path := range []string{"/staff/workspaces", "/staff/workspaces/" + fixtures.AcmePublicID} {
+	for _, path := range []string{"/staff/workspaces", "/staff/workspaces/" + testhelper.ID(fixtures.AcmeID)} {
 		anonymous := get(t, h.env.Server, path)
 		assert.Equal(t, http.StatusUnauthorized, anonymous.Code, path)
 		asUser := get(t, h.env.Server, path, testhelper.RequestCookie("JWT", userToken))
@@ -220,7 +215,7 @@ func TestTheWorkspaceEndpointsRequireAnStaffSession(t *testing.T) {
 func TestTheWorkspaceEndpointsAnswer404WithoutTheLicense(t *testing.T) {
 	h := newHarness(t, testhelper.WithoutLicense())
 
-	for _, path := range []string{"/staff/workspaces", "/staff/workspaces/" + fixtures.AcmePublicID} {
+	for _, path := range []string{"/staff/workspaces", "/staff/workspaces/" + testhelper.ID(fixtures.AcmeID)} {
 		rec := get(t, h.env.Server, path)
 		assert.Equal(t, http.StatusNotFound, rec.Code, path)
 	}
@@ -237,7 +232,7 @@ func soylentDeliverability(t *testing.T, h *harness) staffeeapi.StaffDeliverabil
 
 func soylentDeliverabilityAs(t *testing.T, h *harness, c *staffeeapi.Client) staffeeapi.StaffDeliverability {
 	t.Helper()
-	soylent, err := h.getWorkspace(t, c, fixtures.SoylentPublicID)
+	soylent, err := h.getWorkspace(t, c, fixtures.SoylentID)
 	require.NoError(t, err)
 	return soylent.Deliverability
 }
@@ -334,13 +329,13 @@ func TestTheComplaintRateIsJudgedAgainstItsOwnFloor(t *testing.T) {
 func TestTheStaffConsoleShowsTheComplaintRateAndShareOfAPIAndSite(t *testing.T) {
 	h := newHarness(t, testhelper.WithComplaintRateFloor(1))
 	c, _ := h.staffSession(t)
-	acme, err := h.getWorkspace(t, c, fixtures.AcmePublicID)
+	acme, err := h.getWorkspace(t, c, fixtures.AcmeID)
 	require.NoError(t, err)
 	api, err := h.env.ExternalScoped(t, apitokens.ScopeSendingDomainsRead).SendingDomainRatesList(t.Context(),
 		externalapi.SendingDomainRatesListParams{WindowDays: externalapi.NewOptInt32(1)})
 	require.NoError(t, err)
 	site, err := h.env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAnalyticsOverview(t.Context(),
-		siteapi.SiteAnalyticsOverviewParams{WorkspaceId: fixtures.AcmePublicID})
+		siteapi.SiteAnalyticsOverviewParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 
 	staff := domainRates(t, acme.Deliverability, fixtures.SendingDomainLaunchDomain)
@@ -374,7 +369,7 @@ func TestAWorkspaceWithoutSendingDomainsHasNoRatesAndNoVolume(t *testing.T) {
 	h := newHarness(t)
 	c, _ := h.staffSession(t)
 
-	hooli, err := h.getWorkspace(t, c, fixtures.HooliPublicID)
+	hooli, err := h.getWorkspace(t, c, fixtures.HooliID)
 	require.NoError(t, err)
 	assert.Empty(t, hooli.Deliverability.Domains)
 	assert.EqualValues(t, 0, hooli.Deliverability.SendVolume)
@@ -382,7 +377,7 @@ func TestAWorkspaceWithoutSendingDomainsHasNoRatesAndNoVolume(t *testing.T) {
 
 func (h *harness) acmeHolds(t *testing.T, c *staffeeapi.Client) []staffeeapi.StaffHold {
 	t.Helper()
-	detail, err := h.getWorkspace(t, c, fixtures.AcmePublicID)
+	detail, err := h.getWorkspace(t, c, fixtures.AcmeID)
 	require.NoError(t, err)
 	return detail.Holds
 }
@@ -412,7 +407,7 @@ func TestAnExpiredHoldIsNotListedAndAnUnaffectedWorkspaceShowsNone(t *testing.T)
 
 	active := h.acmeHolds(t, c)
 	assert.Empty(t, active, "the fixture's lapsed holds and the expired one are not active")
-	globex, err := h.getWorkspace(t, c, fixtures.GlobexPublicID)
+	globex, err := h.getWorkspace(t, c, fixtures.GlobexID)
 	require.NoError(t, err)
 	assert.Empty(t, globex.Holds)
 }
@@ -423,7 +418,7 @@ func TestTheWorkspaceListHidesADeletedWorkspaceUnlessFilteredToDeleted(t *testin
 	discardedAt := h.env.DB.Workspace.GetX(t.Context(), fixtures.BluthID).DiscardedAt
 	require.NotNil(t, discardedAt)
 
-	searched := h.listWorkspaces(t, c, staffeeapi.StaffWorkspacesListParams{Search: staffeeapi.NewOptString(fixtures.BluthPublicID)})
+	searched := h.listWorkspaces(t, c, staffeeapi.StaffWorkspacesListParams{Search: staffeeapi.NewOptString(testhelper.ID(fixtures.BluthID))})
 	deleted := h.listWorkspaces(t, c, staffeeapi.StaffWorkspacesListParams{Review: staffeeapi.NewOptStaffWorkspaceReview(staffeeapi.StaffWorkspaceReviewDeleted)})
 
 	assert.Empty(t, searched.Items, "the default list hides Bluth even when searched for")

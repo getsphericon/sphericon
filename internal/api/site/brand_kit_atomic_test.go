@@ -36,10 +36,10 @@ func TestSiteBrandKitFirstSaveIsAtomicWithItsStarterTemplates(t *testing.T) {
 	})
 	c := env.SiteActor(t, fixtures.VandelayOwnerArtEmail)
 
-	_, err := c.SiteBrandKitSave(ctx, brandKitInput(), siteapi.SiteBrandKitSaveParams{WorkspaceId: fixtures.VandelayPublicID})
+	_, err := c.SiteBrandKitSave(ctx, brandKitInput(), siteapi.SiteBrandKitSaveParams{WorkspaceId: fixtures.VandelayID})
 	require.Error(t, err)
 
-	kit := getBrandKit(t, c, fixtures.VandelayPublicID)
+	kit := getBrandKit(t, c, fixtures.VandelayID)
 	assert.False(t, kit.Saved, "no Brand kit without its starters")
 	after := s.EmailTemplate().Query().IDsX(ctx)
 	assert.ElementsMatch(t, before, after, "no starter Template without the Brand kit")

@@ -43,22 +43,22 @@ const RULE: SegmentCondition = {
   ],
 }
 
-const CREATE_ROUTE = routeMount(segmentsCreateRoute, { workspaceId: 'TestWs01' })
+const CREATE_ROUTE = routeMount(segmentsCreateRoute, { workspaceId: '101' })
 
-const EDIT_ROUTE = routeMount(segmentsEditRoute, { workspaceId: 'TestWs01', segmentId: testId(7) })
+const EDIT_ROUTE = routeMount(segmentsEditRoute, { workspaceId: '101', segmentId: testId(7) })
 
-const LIST_REQUEST = 'GET /site/workspaces/TestWs01/segments'
-const DETAIL_REQUEST = `GET /site/workspaces/TestWs01/segments/${testId(7)}`
+const LIST_REQUEST = 'GET /site/workspaces/101/segments'
+const DETAIL_REQUEST = `GET /site/workspaces/101/segments/${testId(7)}`
 
 // Stands in for the segments list screen: an active list query, so invalidation after a save
 // is observable as a refetch.
 function ListProbe() {
-  useQuery(siteSegmentsListOptions({ path: { workspaceId: 'TestWs01' } }))
+  useQuery(siteSegmentsListOptions({ path: { workspaceId: '101' } }))
   return null
 }
 
 function DetailProbe() {
-  useQuery(siteSegmentsGetOptions({ path: { workspaceId: 'TestWs01', id: testId(7) } }))
+  useQuery(siteSegmentsGetOptions({ path: { workspaceId: '101', id: testId(7) } }))
   return null
 }
 
@@ -104,9 +104,7 @@ test('creating a segment sends name and a rule, refreshes the list and opens the
   await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
   await expect
     .poll(() => router.state.location.pathname)
-    .toBe(
-      routeMount(segmentsEditRoute, { workspaceId: 'TestWs01', segmentId: testId(42) }).initialPath,
-    )
+    .toBe(routeMount(segmentsEditRoute, { workspaceId: '101', segmentId: testId(42) }).initialPath)
 })
 
 test('a blank name is rejected before anything is sent', async () => {
@@ -285,7 +283,7 @@ test('an edit made while Save is pending stays after the acknowledgement, and le
 
   await expect.element(screen.getByText('Segment updated')).toBeInTheDocument()
   await expect.element(screen.getByLabelText('Name', { exact: false })).toHaveValue('Newer name')
-  router.history.push('/workspaces/TestWs01')
+  router.history.push('/workspaces/101')
   await expect.element(screen.getByRole('dialog', { name: 'Leave without saving?' })).toBeVisible()
   await expectAccessible()
 })
@@ -314,9 +312,9 @@ test('leaving while Save is pending does not ask when nothing was edited since',
   await screen.getByLabelText('Name', { exact: false }).fill('Saved name')
   await screen.getByRole('button', { name: 'Save' }).click()
   await gate.received
-  router.history.push('/workspaces/TestWs01')
+  router.history.push('/workspaces/101')
 
-  await expect.poll(() => router.history.location.pathname).toBe('/workspaces/TestWs01')
+  await expect.poll(() => router.history.location.pathname).toBe('/workspaces/101')
   expect(screen.getByRole('dialog', { name: 'Leave without saving?' }).elements()).toEqual([])
   // Answered only now, so the write was pending through all of the above.
   gate.release()
@@ -341,10 +339,7 @@ test('an archived segment opens its page instead of the form', async () => {
 
   await expect
     .poll(() => router.state.location.pathname)
-    .toBe(
-      routeMount(segmentsDetailRoute, { workspaceId: 'TestWs01', segmentId: testId(7) })
-        .initialPath,
-    )
+    .toBe(routeMount(segmentsDetailRoute, { workspaceId: '101', segmentId: testId(7) }).initialPath)
   const canReturnToPreviousPage = router.history.canGoBack()
   expect(canReturnToPreviousPage).toBe(false)
   await expect.element(screen.getByRole('button', { name: 'Save' })).not.toBeInTheDocument()

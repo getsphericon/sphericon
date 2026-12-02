@@ -24,7 +24,7 @@ const adapter = resourceEditorAdapter({
   update: withRevision(siteBroadcastsUpdate),
   operations: broadcastOperations,
 })
-const PATH = { workspaceId: 'TestWs01', id: testId(7) }
+const PATH = { workspaceId: '101', id: testId(7) }
 // A draft email Broadcast, its delivery not started.
 const RESOURCE: SiteBroadcastResource = {
   id: testId(7),

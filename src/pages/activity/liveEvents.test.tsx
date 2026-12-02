@@ -34,7 +34,7 @@ test('looks up a rejected Identify and keeps its payload visible while paused', 
       )
     }),
   )
-  const mount = withSearch(routeMount(Route, { workspaceId: 'TestWs01' }), {
+  const mount = withSearch(routeMount(Route, { workspaceId: '101' }), {
     identifier: 'visitor-one',
     source: 'browser',
     outcome: 'rejected',

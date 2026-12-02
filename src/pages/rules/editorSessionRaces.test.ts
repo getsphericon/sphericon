@@ -26,7 +26,7 @@ const adapter = resourceEditorAdapter({
   update: withRevision(siteRulesUpdate),
   operations: ruleOperations,
 })
-const PATH = { workspaceId: 'TestWs01', id: testId(7) }
+const PATH = { workspaceId: '101', id: testId(7) }
 // Published as version 1, with a draft above it.
 const RESOURCE: SiteRuleResource = {
   activatedAt: null,

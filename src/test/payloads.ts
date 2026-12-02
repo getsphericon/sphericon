@@ -122,11 +122,11 @@ export const UNSAVED_BRAND_KIT: BrandKitResource = {
   revision: 1,
 }
 
-// The Workspace TestWs01 as the API lists it to its Owner, with a postal address (ADR 0156)
+// The Workspace 101 as the API lists it to its Owner, with a postal address (ADR 0156)
 // unless the test says otherwise.
 export function workspace(extra: Partial<SiteWorkspaceResource> = {}): SiteWorkspaceResource {
   return {
-    id: 'TestWs01',
+    id: '101',
     name: 'Acme',
     collectKey: 'omck_test_key',
     revision: 1,
@@ -201,10 +201,8 @@ export function emailIntegration(
   }
 }
 
-// testId is an id of the contract's form (EntityId: 22 base62 characters) for test data: `test`
-// and the number padded with zeros, so a test reads which row it names, the generated schemas
-// accept it, and, never all digits like a real id, the router keeps it a string.
-export const testId = (n: number) => 'test' + String(n).padStart(18, '0')
+// testId is an id of the contract's form (EntityId: a key as a decimal string) for test data.
+export const testId = (n: number) => String(n)
 
 // A Step's or a path's id: a UUID in its lowercase text form, as the canvas and the server mint them.
 export const stepId = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`

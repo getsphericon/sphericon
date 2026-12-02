@@ -23,7 +23,7 @@ func TestSiteContactsErrorBranches(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	acme, foreign := siteapi.WorkspaceId(fixtures.AcmePublicID), siteapi.WorkspaceId(fixtures.GlobexPublicID)
+	acme, foreign := siteapi.EntityId(fixtures.AcmeID), siteapi.EntityId(fixtures.GlobexID)
 	alice := idStr(fixtures.ContactAliceID)
 	missing := idStr(99999)
 
@@ -88,7 +88,7 @@ func TestSiteAnalyticsRangesAndEmptyWorkspace(t *testing.T) {
 		{siteapi.SiteAnalyticsRange90d, 90},
 	} {
 		res, err := jane.SiteAnalyticsOverview(ctx, siteapi.SiteAnalyticsOverviewParams{
-			WorkspaceId: fixtures.GlobexPublicID, Range: siteapi.NewOptSiteAnalyticsRange(tc.r),
+			WorkspaceId: fixtures.GlobexID, Range: siteapi.NewOptSiteAnalyticsRange(tc.r),
 		})
 		require.NoError(t, err)
 		ov := res
@@ -103,7 +103,7 @@ func TestSiteAnalyticsRangesAndEmptyWorkspace(t *testing.T) {
 	}
 
 	// No range given defaults to 7 days.
-	def, err := jane.SiteAnalyticsOverview(ctx, siteapi.SiteAnalyticsOverviewParams{WorkspaceId: fixtures.GlobexPublicID})
+	def, err := jane.SiteAnalyticsOverview(ctx, siteapi.SiteAnalyticsOverviewParams{WorkspaceId: fixtures.GlobexID})
 	require.NoError(t, err)
 	defaultDates := lo.Map(def.Timeseries, func(p siteapi.SiteAnalyticsPoint, _ int) string { return p.Date })
 	assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().In(loc), 7), defaultDates)
@@ -135,14 +135,14 @@ func TestSiteOAuthConsentErrorBranches(t *testing.T) {
 
 	in := func() *siteapi.SiteOAuthDecisionInput {
 		return &siteapi.SiteOAuthDecisionInput{
-			ClientId: clientID, RedirectUri: redirect, WorkspaceId: fixtures.AcmePublicID, Approve: true,
+			ClientId: clientID, RedirectUri: redirect, WorkspaceId: fixtures.AcmeID, Approve: true,
 			CodeChallenge: oauth2.S256ChallengeFromVerifier(verifier),
 		}
 	}
 
 	// Decide: foreign workspace, unknown client, bad redirect, bad PKCE, bad scope.
 	foreignIn := in()
-	foreignIn.WorkspaceId = fixtures.GlobexPublicID
+	foreignIn.WorkspaceId = fixtures.GlobexID
 	_, err = owner.SiteOAuthDecide(ctx, foreignIn)
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	unknown := in()

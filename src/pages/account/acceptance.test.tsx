@@ -152,12 +152,12 @@ test('a gated sole owner deletes the workspace the refused deletion names, then 
     handleSiteUserDeleteUser(() =>
       problem(422, {
         detail: 'You are the only owner of Pied Piper.',
-        workspaces: [{ id: 'PiperW10', name: 'Pied Piper' }],
+        workspaces: [{ id: '10', name: 'Pied Piper' }],
       }),
     ),
     handleSiteWorkspacesDelete(
       recording(workspaceBodies, {
-        id: 'PiperW10',
+        id: '10',
         name: 'Pied Piper',
         discardedAt: '2026-02-01T00:00:00Z',
         eraseAt: '2026-03-03T00:00:00Z',

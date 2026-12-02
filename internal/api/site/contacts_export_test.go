@@ -38,7 +38,7 @@ func readSiteExport(t *testing.T, res siteapi.SiteContactsExportRes) siteapi.Con
 func TestSiteContactsExportIsForOwnersAndAdmins(t *testing.T) {
 	env := testhelper.Setup(t)
 	params := siteapi.SiteContactsExportParams{
-		WorkspaceId: fixtures.AcmePublicID,
+		WorkspaceId: fixtures.AcmeID,
 		ID:          siteapi.NewOptEntityId(siteapi.EntityId(800)),
 	}
 
@@ -70,7 +70,7 @@ func TestSiteContactsExportByEmail(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	res, err := owner.SiteContactsExport(t.Context(), siteapi.SiteContactsExportParams{
-		WorkspaceId: fixtures.AcmePublicID,
+		WorkspaceId: fixtures.AcmeID,
 		Email:       siteapi.NewOptEmailAddress(fixtures.ContactExportSubjectEmail),
 	})
 	require.NoError(t, err)
@@ -87,7 +87,7 @@ func TestSiteContactsExportStaysInsideTheWorkspace(t *testing.T) {
 	// A foreign Contact is not found through the caller's own Workspace.
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	_, err := owner.SiteContactsExport(ctx, siteapi.SiteContactsExportParams{
-		WorkspaceId: fixtures.AcmePublicID,
+		WorkspaceId: fixtures.AcmeID,
 		ID:          siteapi.NewOptEntityId(siteapi.EntityId(900)),
 	})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
@@ -95,7 +95,7 @@ func TestSiteContactsExportStaysInsideTheWorkspace(t *testing.T) {
 	// A non-member cannot address the Workspace at all.
 	outsider := env.SiteActor(t, fixtures.OutsiderOscarEmail)
 	_, err = outsider.SiteContactsExport(ctx, siteapi.SiteContactsExportParams{
-		WorkspaceId: fixtures.AcmePublicID,
+		WorkspaceId: fixtures.AcmeID,
 		ID:          siteapi.NewOptEntityId(siteapi.EntityId(800)),
 	})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)

@@ -35,7 +35,7 @@ model StaffSuspension {
  * content or Events (ADR 0026). */
 model StaffWorkspaceResource {
   /** The Workspace id: its short opaque public address (ADR 0043) */
-  id: WorkspaceId;
+  id: EntityId;
 
   name: string;
 
@@ -240,15 +240,13 @@ namespace StaffWorkspaces {
   /** One Workspace's metadata, suspension state, rates and send volume */
   @route("/{workspaceId}")
   @get
-  op get(@path workspaceId: WorkspaceId):
-    | StaffWorkspaceDetailResource
-    | Problem;
+  op get(@path workspaceId: EntityId): StaffWorkspaceDetailResource | Problem;
 
   /** Suspend a Workspace's outbound sending (ADR 0007) with a required reason, as the
    * signed-in Staff member. Idempotent: an already-suspended Workspace is left as it was. */
   @route("/{workspaceId}/suspend")
   @post
-  op suspend(@path workspaceId: WorkspaceId, @body body: StaffSuspendInput):
+  op suspend(@path workspaceId: EntityId, @body body: StaffSuspendInput):
     | StaffWorkspaceChange
     | Problem;
 
@@ -256,26 +254,26 @@ namespace StaffWorkspaces {
    * not suspended is left as it was. */
   @route("/{workspaceId}/unsuspend")
   @post
-  op unsuspend(@path workspaceId: WorkspaceId): StaffWorkspaceChange | Problem;
+  op unsuspend(@path workspaceId: EntityId): StaffWorkspaceChange | Problem;
 
   /** Exempt a Workspace from the abuse detector (ADR 0026): it is neither warned nor
    * frozen automatically, but stays listed with its rates and can still be suspended by
    * hand. Audited. Idempotent. */
   @route("/{workspaceId}/exempt")
   @post
-  op exempt(@path workspaceId: WorkspaceId): StaffWorkspaceChange | Problem;
+  op exempt(@path workspaceId: EntityId): StaffWorkspaceChange | Problem;
 
   /** Police a Workspace by the abuse detector again. Audited. Idempotent. */
   @route("/{workspaceId}/unexempt")
   @post
-  op unexempt(@path workspaceId: WorkspaceId): StaffWorkspaceChange | Problem;
+  op unexempt(@path workspaceId: EntityId): StaffWorkspaceChange | Problem;
 
   /** Set a Workspace's Send cap (ADR 0067) as the signed-in Staff member: its sends beyond it in a
    * rolling 24 hours are deferred, not refused. Audited. Idempotent. Not found on an Instance that
    * has no Send caps. */
   @route("/{workspaceId}/send-cap")
   @put
-  op setSendCap(@path workspaceId: WorkspaceId, @body body: StaffSendCapInput):
+  op setSendCap(@path workspaceId: EntityId, @body body: StaffSendCapInput):
     | StaffSendCapChange
     | Problem;
 
@@ -283,5 +281,5 @@ namespace StaffWorkspaces {
    * Idempotent. Not found on an Instance that has no Send caps. */
   @route("/{workspaceId}/send-cap")
   @delete
-  op clearSendCap(@path workspaceId: WorkspaceId): StaffSendCapChange | Problem;
+  op clearSendCap(@path workspaceId: EntityId): StaffSendCapChange | Problem;
 }

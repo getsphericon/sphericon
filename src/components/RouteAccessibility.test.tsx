@@ -19,7 +19,7 @@ test.each([
   ['/link-expired', 'This link is no longer available'],
   ['/console/login', 'Staff sign in'],
   ['/account', 'Profile'],
-  ['/workspaces/AcmeWs01/brand-kit', 'Brand kit · Acme'],
+  ['/workspaces/1/brand-kit', 'Brand kit · Acme'],
 ])('%s sets the browser title', async (path, title) => {
   worker.use(
     handleSiteInstanceGetRelease({ body: {} }),
@@ -32,7 +32,7 @@ test.each([
         identityProofFresh: false,
       },
     }),
-    handleSiteWorkspacesList({ body: [workspace({ id: 'AcmeWs01', name: 'Acme' })] }),
+    handleSiteWorkspacesList({ body: [workspace({ id: '1', name: 'Acme' })] }),
   )
   await renderApp(path)
   await expect.poll(() => document.title).toBe(`${title} · sphericon`)

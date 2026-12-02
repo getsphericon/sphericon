@@ -9,7 +9,7 @@ const NOOP = { mutationFn: async () => Promise.resolve() }
 test('a draft above a live version shows the pending badge, Revert and Publish', async () => {
   const screen = await renderWithProviders(
     <DraftControls
-      workspaceId="TestWs01"
+      workspaceId="101"
       resource={{ id: testId(1), status: 'active', live: {}, draft: {}, revision: 1 }}
       publishMutation={NOOP}
       revertMutation={NOOP}

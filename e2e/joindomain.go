@@ -21,7 +21,7 @@ type Colleague struct {
 	// Email is the address they signed up with.
 	Email string
 	// Landing is the Workspace the verify link opened.
-	Landing siteapi.WorkspaceId
+	Landing siteapi.EntityId
 	// site is the SPA's API under the session the verify link started.
 	site *siteapi.Client
 }

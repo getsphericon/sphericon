@@ -16,8 +16,8 @@ import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { BroadcastsListPage } from './list.tsx'
 
-const LIST_ROUTE = routeMount(broadcastsRoute, { workspaceId: 'TestWs01' })
-const LIST_REQUEST = 'GET /site/workspaces/TestWs01/broadcasts?page=1&pageSize=10&archived=false'
+const LIST_ROUTE = routeMount(broadcastsRoute, { workspaceId: '101' })
+const LIST_REQUEST = 'GET /site/workspaces/101/broadcasts?page=1&pageSize=10&archived=false'
 const ARCHIVED_ROUTE = withSearch(LIST_ROUTE, { archived: 'true' })
 
 const STATS = {
@@ -70,10 +70,10 @@ test('Report and Edit link with the broadcast id; Edit is only enabled for draft
   await screen.getByRole('button', { name: 'More actions' }).first().click()
   await expect
     .element(screen.getByRole('menuitem', { name: 'Report' }))
-    .toHaveAttribute('href', `/workspaces/TestWs01/broadcasts/${testId(1)}/report`)
+    .toHaveAttribute('href', `/workspaces/101/broadcasts/${testId(1)}/report`)
   await expect
     .element(screen.getByRole('menuitem', { name: 'Edit' }))
-    .toHaveAttribute('href', `/workspaces/TestWs01/broadcasts/${testId(1)}/edit`)
+    .toHaveAttribute('href', `/workspaces/101/broadcasts/${testId(1)}/edit`)
 })
 
 test('a draft has no Delete: archiving it calls archive and refreshes the list', async () => {

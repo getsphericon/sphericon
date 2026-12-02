@@ -12,7 +12,7 @@ import { AnalyticsLayout } from './AnalyticsLayout.tsx'
 // The layout is mounted on a report other than the section's first (Email metrics), where a
 // navigation to the section itself would land through its redirect.
 const mount = (range: string) =>
-  withSearch(routeMount(eventsRoute, { workspaceId: 'AcmeWs01' }), { range })
+  withSearch(routeMount(eventsRoute, { workspaceId: '1' }), { range })
 
 test('choosing a window keeps the report and puts the window in the URL', async () => {
   worker.use(handleSiteAnalyticsEvents({ body: { actions: [] } }))
@@ -30,10 +30,10 @@ test('choosing a window keeps the report and puts the window in the URL', async 
   await screen.getByText('Last 90 days').click()
 
   await expect.poll(() => router.state.location.search).toEqual({ range: '90d' })
-  expect(router.state.location.pathname).toBe('/workspaces/AcmeWs01/analytics/events')
+  expect(router.state.location.pathname).toBe('/workspaces/1/analytics/events')
   router.history.back()
   await expect.poll(() => router.state.location.search).toEqual({ range: '30d' })
-  expect(router.state.location.pathname).toBe('/workspaces/AcmeWs01/analytics/events')
+  expect(router.state.location.pathname).toBe('/workspaces/1/analytics/events')
 })
 
 test('choosing the default window leaves it out of the URL', async () => {
@@ -49,5 +49,5 @@ test('choosing the default window leaves it out of the URL', async () => {
   await screen.getByText('Last 7 days').click()
 
   await expect.poll(() => router.state.location.searchStr).toBe('')
-  expect(router.state.location.pathname).toBe('/workspaces/AcmeWs01/analytics/events')
+  expect(router.state.location.pathname).toBe('/workspaces/1/analytics/events')
 })

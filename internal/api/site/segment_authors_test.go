@@ -29,7 +29,7 @@ func shownList(authors []siteapi.Author) []shown {
 func segmentOf(t *testing.T, env *testhelper.TestEnv, id int64) *siteapi.SiteSegmentResource {
 	t.Helper()
 	s, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteSegmentsGet(t.Context(),
-		siteapi.SiteSegmentsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+		siteapi.SiteSegmentsGetParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 	return s
 }
@@ -51,7 +51,7 @@ func renameSegmentInApp(t *testing.T, env *testhelper.TestEnv, email string, id 
 	revision := segmentOf(t, env, id).Revision
 	res, err := env.SiteActor(t, email).SiteSegmentsUpdate(t.Context(),
 		&siteapi.UpdateSegmentInput{Revision: revision, Name: siteapi.NewOptName(siteapi.Name(name))},
-		siteapi.SiteSegmentsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+		siteapi.SiteSegmentsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 	return res
 }
@@ -88,7 +88,7 @@ func TestASegmentListsTheConnectionAndTheUserThatWroteIt(t *testing.T) {
 	assert.False(t, time.Time(john.FirstWriteAt).Before(time.Time(connection.LastWriteAt)), "John wrote after the Connection")
 
 	page, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteSegmentsList(t.Context(), siteapi.SiteSegmentsListParams{
-		WorkspaceId: fixtures.AcmePublicID, PageSize: siteapi.NewOptInt32(100),
+		WorkspaceId: fixtures.AcmeID, PageSize: siteapi.NewOptInt32(100),
 	})
 	require.NoError(t, err)
 	listed, found := lo.Find(page.Items, func(s siteapi.SiteSegmentResource) bool { return int64(s.ID) == id })
@@ -108,7 +108,7 @@ func TestASegmentsCreateAnswersWithItsAuthor(t *testing.T) {
 	created, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteSegmentsCreate(t.Context(), &siteapi.CreateSegmentInput{
 		Name:      "Mary's audience",
 		Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[]}`),
-	}, siteapi.SiteSegmentsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+	}, siteapi.SiteSegmentsCreateParams{WorkspaceId: fixtures.AcmeID})
 
 	require.NoError(t, err)
 	assert.Equal(t, []shown{{Kind: siteapi.AuthorKindUser, UserID: siteapi.NewOptEntityId(fixtures.MemberMaryID), UserName: fixtures.MemberMaryName}},
@@ -122,9 +122,9 @@ func TestArchivingASegmentIsNoAuthorsWrite(t *testing.T) {
 	renameSegmentInApp(t, env, fixtures.MemberMaryEmail, fixtures.SegmentNewsletterID, "Renamed by Mary")
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	archived, err := john.SiteSegmentsArchive(ctx, siteapi.SiteSegmentsArchiveParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(fixtures.SegmentNewsletterID)})
+	archived, err := john.SiteSegmentsArchive(ctx, siteapi.SiteSegmentsArchiveParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.SegmentNewsletterID)})
 	require.NoError(t, err)
-	_, err = john.SiteSegmentsUnarchive(ctx, siteapi.SiteSegmentsUnarchiveParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(fixtures.SegmentNewsletterID)})
+	_, err = john.SiteSegmentsUnarchive(ctx, siteapi.SiteSegmentsUnarchiveParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.SegmentNewsletterID)})
 	require.NoError(t, err)
 
 	mary := []shown{{Kind: siteapi.AuthorKindUser, UserID: siteapi.NewOptEntityId(fixtures.MemberMaryID), UserName: fixtures.MemberMaryName}}
@@ -145,7 +145,7 @@ func TestTheReviewNamesTheSegmentsLastAuthor(t *testing.T) {
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{
 		Revision:  siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastDraftID)),
 		SegmentId: siteapi.NewOptNilEntityId(siteapi.EntityId(fixtures.SegmentNewsletterID)),
-	}, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(fixtures.BroadcastDraftID)})
+	}, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.BroadcastDraftID)})
 	require.NoError(t, err)
 
 	got := reviewOf(t, env, fixtures.BroadcastDraftID)

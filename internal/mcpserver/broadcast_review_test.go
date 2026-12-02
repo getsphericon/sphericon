@@ -41,7 +41,7 @@ func TestAConnectionWithoutMCPSendReadsTheReviewWithItsClientWrapped(t *testing.
 	api, err := env.ExternalWithToken(t, bearer).BroadcastsReview(t.Context(), externalapi.BroadcastsReviewParams{ID: externalapi.EntityId(fixtures.BroadcastDraftID)})
 	require.NoError(t, err)
 	site, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsReview(t.Context(),
-		siteapi.SiteBroadcastsReviewParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(fixtures.BroadcastDraftID)})
+		siteapi.SiteBroadcastsReviewParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.BroadcastDraftID)})
 	require.NoError(t, err)
 	revision := decode(t, res.Text)["revision"]
 	assert.InDelta(t, float64(api.Revision), revision, 0)

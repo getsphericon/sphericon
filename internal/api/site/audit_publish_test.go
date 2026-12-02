@@ -30,7 +30,7 @@ func TestSiteAutomationPublishAndDeactivateAreAudited(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteAutomationsPublishParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(fixtures.AutomationWinBackID)}
+	params := siteapi.SiteAutomationsPublishParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.AutomationWinBackID)}
 
 	_, err := c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, int64(params.ID)))}, params)
 	require.NoError(t, err)
@@ -72,7 +72,7 @@ func TestSiteAutomationPublishAndRevertAreAudited(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteAutomationsRevertParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(fixtures.AutomationWelcomeSeriesID)}
+	params := siteapi.SiteAutomationsRevertParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.AutomationWelcomeSeriesID)}
 
 	_, err := c.SiteAutomationsRevert(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, int64(params.ID)))}, params)
 	require.NoError(t, err)
@@ -99,7 +99,7 @@ func TestSiteAutomationDraftEditIsAudited(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(fixtures.AutomationWelcomeSeriesID)}
+	params := siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.AutomationWelcomeSeriesID)}
 
 	revision := env.AutomationRevision(ctx, t, int64(params.ID))
 	_, err := c.SiteAutomationsUpdate(ctx, &siteapi.UpdateAutomationInput{Revision: siteapi.Revision(revision), Trigger: siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger("signup_edited"))}, params)
@@ -124,7 +124,7 @@ func TestSiteRulePublishAndDeactivateAreAudited(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteRulesPublishParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(fixtures.RuleInactiveID)}
+	params := siteapi.SiteRulesPublishParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.RuleInactiveID)}
 
 	_, err := c.SiteRulesPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.RuleRevision(ctx, t, int64(params.ID)))}, params)
 	require.NoError(t, err)

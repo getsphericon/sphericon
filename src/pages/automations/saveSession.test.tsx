@@ -257,7 +257,7 @@ async function savingName() {
 test('leaving while Save is pending asks when the content changed since', async () => {
   const { screen, router, answer } = await savingName()
   await screen.getByLabelText('Name', { exact: false }).fill('Newer name')
-  router.history.push('/workspaces/TestWs01')
+  router.history.push('/workspaces/101')
 
   await expect.element(screen.getByRole('dialog', { name: 'Leave without saving?' })).toBeVisible()
   await expectAccessible()
@@ -266,9 +266,9 @@ test('leaving while Save is pending asks when the content changed since', async 
 
 test('leaving while Save is pending does not ask when nothing changed since', async () => {
   const { screen, router, answer } = await savingName()
-  router.history.push('/workspaces/TestWs01')
+  router.history.push('/workspaces/101')
 
-  await expect.poll(() => router.history.location.pathname).toBe('/workspaces/TestWs01')
+  await expect.poll(() => router.history.location.pathname).toBe('/workspaces/101')
   expect(screen.getByRole('dialog', { name: 'Leave without saving?' }).elements()).toEqual([])
   answer()
 })

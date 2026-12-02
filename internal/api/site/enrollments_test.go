@@ -19,7 +19,7 @@ func TestSiteEnrollmentsShowWhyAnEnrollmentFailed(t *testing.T) {
 	ctx := t.Context()
 
 	listed, err := c.SiteEnrollmentsList(ctx, siteapi.SiteEnrollmentsListParams{
-		WorkspaceId:  fixtures.AcmePublicID,
+		WorkspaceId:  fixtures.AcmeID,
 		AutomationId: siteapi.EntityId(fixtures.AutomationNotifySlackID),
 		Status:       siteapi.NewOptEnrollmentStatus(siteapi.EnrollmentStatusFailed),
 	})
@@ -35,14 +35,14 @@ func TestSiteEnrollmentsShowWhyAnEnrollmentFailed(t *testing.T) {
 	assert.Equal(t, "upstream unavailable, try again later", f.Excerpt.Or(""))
 
 	_, err = c.SiteEnrollmentsGet(ctx, siteapi.SiteEnrollmentsGetParams{
-		WorkspaceId:  fixtures.AcmePublicID,
+		WorkspaceId:  fixtures.AcmeID,
 		AutomationId: siteapi.EntityId(fixtures.AutomationNotifySlackID),
 		EnrollmentId: siteapi.EntityId(fixtures.AutomationRunHTTPFailedID),
 	})
 	require.NoError(t, err)
 
 	_, err = c.SiteEnrollmentsList(ctx, siteapi.SiteEnrollmentsListParams{
-		WorkspaceId: fixtures.AcmePublicID, AutomationId: siteapi.EntityId(fixtures.AutomationGlobexID),
+		WorkspaceId: fixtures.AcmeID, AutomationId: siteapi.EntityId(fixtures.AutomationGlobexID),
 	})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
@@ -54,7 +54,7 @@ func TestSiteSkippedEntriesOfAContact(t *testing.T) {
 	ctx := t.Context()
 
 	listed, err := c.SiteSkippedEntriesList(ctx, siteapi.SiteSkippedEntriesListParams{
-		WorkspaceId:  fixtures.AcmePublicID,
+		WorkspaceId:  fixtures.AcmeID,
 		AutomationId: siteapi.EntityId(fixtures.AutomationWelcomeSeriesID),
 		ContactId:    siteapi.NewOptEntityId(siteapi.EntityId(fixtures.ContactEmmaID)),
 	})
@@ -64,7 +64,7 @@ func TestSiteSkippedEntriesOfAContact(t *testing.T) {
 	assert.Equal(t, siteapi.SkippedEntryReasonActiveEnrollment, listed.Items[0].Reason)
 
 	_, err = c.SiteSkippedEntriesList(ctx, siteapi.SiteSkippedEntriesListParams{
-		WorkspaceId: fixtures.AcmePublicID, AutomationId: siteapi.EntityId(fixtures.AutomationGlobexID),
+		WorkspaceId: fixtures.AcmeID, AutomationId: siteapi.EntityId(fixtures.AutomationGlobexID),
 	})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
@@ -76,7 +76,7 @@ func TestSiteEnrollmentsShowTheAnniversaryYearOfADateTrigger(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	dated, err := c.SiteEnrollmentsGet(t.Context(), siteapi.SiteEnrollmentsGetParams{
-		WorkspaceId:  fixtures.AcmePublicID,
+		WorkspaceId:  fixtures.AcmeID,
 		AutomationId: siteapi.EntityId(fixtures.AutomationBirthdayGreetingID),
 		EnrollmentId: siteapi.EntityId(fixtures.AutomationRunBirthdayGreetingAliceID),
 	})
@@ -95,7 +95,7 @@ func TestSiteEnrollmentsShowTheOnceOccurrence(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	listed, err := c.SiteEnrollmentsList(t.Context(), siteapi.SiteEnrollmentsListParams{
-		WorkspaceId: fixtures.AcmePublicID, AutomationId: siteapi.EntityId(fixtures.AutomationRenewalNoticeID),
+		WorkspaceId: fixtures.AcmeID, AutomationId: siteapi.EntityId(fixtures.AutomationRenewalNoticeID),
 	})
 	require.NoError(t, err)
 

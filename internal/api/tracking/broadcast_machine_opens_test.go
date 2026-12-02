@@ -32,7 +32,7 @@ func TestBroadcastCountsMachineOpenedMessagesBesideHumanOpens(t *testing.T) {
 		assert.Equal(t, machine, report.MachineOpenedCount.Value.Value)
 		assert.Equal(t, human, report.OpenedCount.Value.Value)
 		assert.InDelta(t, rate, report.OpenRate.Value.Value, 1e-6)
-		detail, err := site.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: fixtures.BroadcastSentUntrackedID})
+		detail, err := site.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.AcmeID, ID: fixtures.BroadcastSentUntrackedID})
 		require.NoError(t, err)
 		assert.Zero(t, detail.Stats.EventsRetentionDays)
 		require.False(t, detail.Stats.MachineOpenedCount.Null)
@@ -70,7 +70,7 @@ func TestBroadcastMachineCountIsUnknownPastTheEventRetention(t *testing.T) {
 		report, err := api.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: fixtures.BroadcastSentUntrackedID})
 		require.NoError(t, err)
 		assert.Equal(t, int32(3), report.EventsRetentionDays)
-		detail, err := site.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: fixtures.BroadcastSentUntrackedID})
+		detail, err := site.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.AcmeID, ID: fixtures.BroadcastSentUntrackedID})
 		require.NoError(t, err)
 		assert.Equal(t, int32(3), detail.Stats.EventsRetentionDays)
 		return report.MachineOpenedCount, detail.Stats.MachineOpenedCount

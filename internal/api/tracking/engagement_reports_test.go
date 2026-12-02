@@ -28,7 +28,7 @@ func globexOverview(t *testing.T, env *testhelper.TestEnv) *siteapi.SiteAnalytic
 	t.Helper()
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	ov, err := jane.SiteAnalyticsOverview(t.Context(), siteapi.SiteAnalyticsOverviewParams{
-		WorkspaceId: fixtures.GlobexPublicID,
+		WorkspaceId: fixtures.GlobexID,
 		Range:       siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
 	})
 	require.NoError(t, err)
@@ -69,7 +69,7 @@ func TestABroadcastsFiguresReportItsUntrackedCount(t *testing.T) {
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	site, err := jane.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.GlobexPublicID, ID: siteapi.EntityId(fixtures.BroadcastGlobexID)})
+	site, err := jane.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.GlobexID, ID: siteapi.EntityId(fixtures.BroadcastGlobexID)})
 	require.NoError(t, err)
 	api := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeBroadcastsRead))
 	report, err := api.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: externalapi.EntityId(fixtures.BroadcastGlobexID)})

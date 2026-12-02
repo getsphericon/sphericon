@@ -19,7 +19,7 @@ import { worker } from '../../test/worker.ts'
 import type { AuditFilter } from '../../utils/auditFilter.ts'
 import { AuditLogSection } from './AuditLogSection.tsx'
 
-const WORKSPACE_ID = 'TestWs01'
+const WORKSPACE_ID = '101'
 
 function entry(over: Partial<AuditEntryResource> = {}): AuditEntryResource {
   return {
