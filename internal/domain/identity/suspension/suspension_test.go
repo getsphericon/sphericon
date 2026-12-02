@@ -85,21 +85,21 @@ func TestSuspendWorkspaceKeepsTheStaffId(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	_, err := testhelper.Module[*suspension.Suspender](env).Suspend(ctx, fixtures.AcmeID, suspension.SuspendInput{By: suspension.StaffMember("op-42"), Reason: "abuse report"})
+	_, err := testhelper.Module[*suspension.Suspender](env).Suspend(ctx, fixtures.AcmeID, suspension.SuspendInput{By: suspension.StaffMember(4242), Reason: "abuse report"})
 	require.NoError(t, err)
 
 	ws := env.DB.Workspace.GetX(ctx, fixtures.AcmeID)
 	require.NotNil(t, ws.SuspendedByKind)
 	assert.Equal(t, workspace.SuspendedByKindStaff, *ws.SuspendedByKind)
 	require.NotNil(t, ws.SuspendedByID)
-	assert.Equal(t, "op-42", *ws.SuspendedByID)
+	assert.Equal(t, "4242", *ws.SuspendedByID)
 }
 
 func TestSuspendWorkspaceRejectsAnInvalidActor(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	_, err := testhelper.Module[*suspension.Suspender](env).Suspend(ctx, fixtures.AcmeID, suspension.SuspendInput{By: suspension.StaffMember(""), Reason: "abuse"})
+	_, err := testhelper.Module[*suspension.Suspender](env).Suspend(ctx, fixtures.AcmeID, suspension.SuspendInput{By: suspension.Actor{Kind: workspace.SuspendedByKindStaff}, Reason: "abuse"})
 	require.Error(t, err, "a StaffMember without an id")
 	_, err = testhelper.Module[*suspension.Suspender](env).Suspend(ctx, fixtures.AcmeID, suspension.SuspendInput{By: suspension.Actor{}, Reason: "abuse"})
 	require.Error(t, err, "no actor")

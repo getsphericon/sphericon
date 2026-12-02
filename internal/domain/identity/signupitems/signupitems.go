@@ -36,6 +36,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
+// formOrder is the order of the sign-up form: by position, the earlier id deciding a tie.
+var formOrder = []signupitem.OrderOption{
+	ent.Asc(signupitem.FieldPosition),
+	ent.Asc(signupitem.FieldID),
+}
+
 // latestFirst orders an item's versions with the current one first: the latest published, the
 // later id deciding between two published at the same moment.
 var latestFirst = []legaldocumentversion.OrderOption{
@@ -191,12 +197,12 @@ func (m *Module) List(ctx context.Context) ([]Item, error) {
 	rows, err := m.ent.SignupItem.Query().
 		Where(signupitem.DiscardedAtIsNil()).
 		WithDraft().
-		Order(ent.Asc(signupitem.FieldPosition), ent.Asc(signupitem.FieldID)).
+		Order(formOrder...).
 		All(ctx)
 	if err != nil {
 		return nil, err
 	}
-	current, err := m.currentVersions(ctx, rows)
+	current, err := m.currentVersions(ctx, m.ent.LegalDocumentVersion.Query().WithPublishedBy(), rows)
 	if err != nil {
 		return nil, err
 	}
@@ -308,12 +314,12 @@ func (m *Module) InEffect(ctx context.Context, kinds ...signupitem.Kind) ([]Docu
 	}
 	rows, err := m.ent.SignupItem.Query().
 		Where(where...).
-		Order(ent.Asc(signupitem.FieldPosition), ent.Asc(signupitem.FieldID)).
+		Order(formOrder...).
 		All(ctx)
 	if err != nil || len(rows) == 0 {
 		return nil, err
 	}
-	current, err := m.currentVersions(ctx, rows)
+	current, err := m.currentVersions(ctx, m.ent.LegalDocumentVersion.Query(), rows)
 	if err != nil {
 		return nil, err
 	}
@@ -329,22 +335,33 @@ func (m *Module) Asked(ctx context.Context) (bool, error) {
 	return m.ent.SignupItem.Query().Where(inEffect()).Exist(ctx)
 }
 
+// versionHead is the id of a version and of its item: what tells the current version apart.
+type versionHead struct {
+	ID     int64 `sql:"id"`
+	ItemID int64 `sql:"item_id"`
+}
+
 // currentVersions is the current version of each of the items that has one: its latest
 // published, the later id deciding between two published at the same moment. It is the one
-// definition of "the current version".
-func (m *Module) currentVersions(ctx context.Context, items []*ent.SignupItem) (map[int64]*ent.LegalDocumentVersion, error) {
-	ids := lo.Map(items, func(it *ent.SignupItem, _ int) int64 { return it.ID })
-	versions, err := m.ent.LegalDocumentVersion.Query().
-		Where(legaldocumentversion.ItemIDIn(ids...)).
-		WithPublishedBy().
+// definition of "the current version". It reads the ids of the versions first, then the current
+// rows only, through q (with the caller's eager loads): an earlier version's text is never read.
+func (m *Module) currentVersions(ctx context.Context, q *ent.LegalDocumentVersionQuery, items []*ent.SignupItem) (map[int64]*ent.LegalDocumentVersion, error) {
+	var heads []versionHead
+	err := m.ent.LegalDocumentVersion.Query().
+		Where(legaldocumentversion.ItemIDIn(lo.Map(items, func(it *ent.SignupItem, _ int) int64 { return it.ID })...)).
 		Order(latestFirst...).
-		All(ctx)
+		Select(legaldocumentversion.FieldID, legaldocumentversion.FieldItemID).
+		Scan(ctx, &heads)
+	if err != nil || len(heads) == 0 {
+		return nil, err
+	}
+	// The versions come latest first, so the first of each item is its current one.
+	heads = lo.UniqBy(heads, func(h versionHead) int64 { return h.ItemID })
+	current, err := q.Where(legaldocumentversion.IDIn(lo.Map(heads, func(h versionHead, _ int) int64 { return h.ID })...)).All(ctx)
 	if err != nil {
 		return nil, err
 	}
-	itemOf := func(v *ent.LegalDocumentVersion) int64 { return v.ItemID }
-	// The versions come latest first, so the first of each item is its current one.
-	return lo.KeyBy(lo.UniqBy(versions, itemOf), itemOf), nil
+	return lo.KeyBy(current, func(v *ent.LegalDocumentVersion) int64 { return v.ItemID }), nil
 }
 
 // item is the console's view of a row, its loaded draft and its current version.
@@ -390,13 +407,10 @@ func document(row *ent.SignupItem, current *ent.LegalDocumentVersion) Document {
 // unknown id.
 func (m *Module) Get(ctx context.Context, id int64) (Item, error) {
 	row, err := m.ent.SignupItem.Query().Where(signupitem.ID(id)).WithDraft().Only(ctx)
-	if ent.IsNotFound(err) {
-		return Item{}, ErrNotFound
-	}
 	if err != nil {
-		return Item{}, err
+		return Item{}, db.NotFoundAs(err, ErrNotFound)
 	}
-	current, err := m.currentVersions(ctx, []*ent.SignupItem{row})
+	current, err := m.currentVersions(ctx, m.ent.LegalDocumentVersion.Query().WithPublishedBy(), []*ent.SignupItem{row})
 	if err != nil {
 		return Item{}, err
 	}
@@ -439,11 +453,8 @@ func (m *Module) Update(ctx context.Context, staffID int64, u UpdateInput) (Item
 		}
 		// An item deleted in between is not changed.
 		was, err := tx.SignupItem.Query().Where(signupitem.ID(id), signupitem.DiscardedAtIsNil()).Only(ctx)
-		if ent.IsNotFound(err) {
-			return ErrNotFound
-		}
 		if err != nil {
-			return err
+			return db.NotFoundAs(err, ErrNotFound)
 		}
 		err = constraints.Write(ctx, tx, func() error {
 			return tx.SignupItem.UpdateOneID(id).
@@ -480,11 +491,8 @@ func (m *Module) Update(ctx context.Context, staffID int64, u UpdateInput) (Item
 // recorded in the Instance audit log as the Staff member staffID's.
 func (m *Module) Delete(ctx context.Context, staffID, id int64) error {
 	row, err := m.ent.SignupItem.Get(ctx, id)
-	if ent.IsNotFound(err) {
-		return ErrNotFound
-	}
 	if err != nil {
-		return err
+		return db.NotFoundAs(err, ErrNotFound)
 	}
 	if row.MailingsConsent {
 		return ErrDeleteMailings
@@ -521,10 +529,7 @@ func (m *Module) Delete(ctx context.Context, staffID, id int64) error {
 // (ADR 0100). ErrNotFound for an unknown or a deleted id.
 func (m *Module) inUse(ctx context.Context, id int64) (*ent.SignupItem, error) {
 	row, err := m.ent.SignupItem.Query().Where(signupitem.ID(id), signupitem.DiscardedAtIsNil()).Only(ctx)
-	if ent.IsNotFound(err) {
-		return nil, ErrNotFound
-	}
-	return row, err
+	return row, db.NotFoundAs(err, ErrNotFound)
 }
 
 // Reorder puts the items in the order of ids, the order the sign-up form asks them in. ErrOrder
@@ -560,17 +565,14 @@ func (m *Module) Reorder(ctx context.Context, staffID int64, ids []int64) ([]Ite
 func orderOf(ctx context.Context, tx *ent.Client) ([]string, error) {
 	return tx.SignupItem.Query().
 		Where(signupitem.DiscardedAtIsNil()).
-		Order(ent.Asc(signupitem.FieldPosition), ent.Asc(signupitem.FieldID)).
+		Order(formOrder...).
 		Select(signupitem.FieldKey).
 		Strings(ctx)
 }
 
-// reorder writes the positions of ids in the transaction tx, under LockKey, once it has checked
-// they are every item in use exactly once.
+// reorder writes the positions of ids in the transaction tx, which holds LockKey, once it has
+// checked they are every item in use exactly once.
 func reorder(ctx context.Context, tx *ent.Client, ids []int64) error {
-	if err := lockItems(ctx, tx); err != nil {
-		return err
-	}
 	existing, err := tx.SignupItem.Query().Where(signupitem.DiscardedAtIsNil()).IDs(ctx)
 	if err != nil {
 		return err
@@ -654,11 +656,8 @@ func (m *Module) Publish(ctx context.Context, staffID int64, in PublishInput) (I
 		return Item{}, err
 	}
 	row, err := m.ent.SignupItem.Query().Where(signupitem.ID(id), signupitem.DiscardedAtIsNil()).WithDraft().Only(ctx)
-	if ent.IsNotFound(err) {
-		return Item{}, ErrNotFound
-	}
 	if err != nil {
-		return Item{}, err
+		return Item{}, db.NotFoundAs(err, ErrNotFound)
 	}
 	if row.Edges.Draft == nil {
 		return Item{}, ErrNoDraft
@@ -691,13 +690,10 @@ func (m *Module) Publish(ctx context.Context, staffID int64, in PublishInput) (I
 // public page: only an item in effect has one. ErrDocumentNotFound for any other key.
 func (m *Module) Document(ctx context.Context, key string) (Document, error) {
 	row, err := m.ent.SignupItem.Query().Where(signupitem.Key(key), inEffect()).Only(ctx)
-	if ent.IsNotFound(err) {
-		return Document{}, ErrDocumentNotFound
-	}
 	if err != nil {
-		return Document{}, err
+		return Document{}, db.NotFoundAs(err, ErrDocumentNotFound)
 	}
-	current, err := m.currentVersions(ctx, []*ent.SignupItem{row})
+	current, err := m.currentVersions(ctx, m.ent.LegalDocumentVersion.Query(), []*ent.SignupItem{row})
 	if err != nil {
 		return Document{}, err
 	}

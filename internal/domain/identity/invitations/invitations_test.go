@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -126,6 +127,6 @@ func TestInviteOwnsTokenHashAndExpiry(t *testing.T) {
 
 	t.Run("a blank email is refused", func(t *testing.T) {
 		_, err := invites.Invite(ctx, s, actor, invitations.InviteInput{Email: "   ", Role: invitation.RoleMember, InvitedBy: fixtures.OwnerJohnID})
-		require.ErrorIs(t, err, invitations.ErrEmailEmpty)
+		require.ErrorIs(t, err, validation.ErrEmailRequired)
 	})
 }

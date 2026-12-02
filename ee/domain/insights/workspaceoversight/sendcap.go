@@ -2,7 +2,6 @@ package workspaceoversight
 
 import (
 	"context"
-	"strconv"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
@@ -46,7 +45,7 @@ func (m *Module) SetSendCap(ctx context.Context, workspaceID int64, in SetSendCa
 	if err != nil {
 		return nil, err
 	}
-	changed, err := m.suspend.SetSendCap(ctx, w.ID, suspension.SetSendCapInput{By: suspension.StaffMember(strconv.FormatInt(in.By.ID, 10)), SendCap: in.PerDay})
+	changed, err := m.suspend.SetSendCap(ctx, w.ID, suspension.SetSendCapInput{By: suspension.StaffMember(in.By.ID), SendCap: in.PerDay})
 	if err != nil {
 		return nil, err
 	}

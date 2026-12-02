@@ -156,7 +156,7 @@ func TestASuspensionTellsTheOwners(t *testing.T) {
 // A Staff member or the CLI appears to the owners as "Sphericon staff"; the Staff member's real id
 // never leaves the platform.
 func TestASuspensionNamesStaffForStaffAndCLI(t *testing.T) {
-	for name, by := range map[string]suspension.Actor{"staff": suspension.StaffMember("op-42"), "cli": suspension.CLI} {
+	for name, by := range map[string]suspension.Actor{"staff": suspension.StaffMember(4242), "cli": suspension.CLI} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 
@@ -167,7 +167,7 @@ func TestASuspensionNamesStaffForStaffAndCLI(t *testing.T) {
 			to := testhelper.MailRecipients(msgs)
 			require.Equal(t, []string{fixtures.OwnerJohnEmail}, to)
 			assert.Contains(t, msgs[0].Text, "Set by: Sphericon staff")
-			assert.NotContains(t, msgs[0].Text, "op-42")
+			assert.NotContains(t, msgs[0].Text, "4242")
 		})
 	}
 }

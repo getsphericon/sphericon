@@ -49,7 +49,7 @@ func (h *Handlers) SiteOAuthDecide(ctx context.Context, req *siteapi.SiteOAuthDe
 		CodeChallenge: req.CodeChallenge,
 		Scope:         req.Scope.Or(""),
 		Admission: admission.Request{
-			UserID:        session.User.ID,
+			User:          session.User,
 			WorkspaceID:   int64(req.WorkspaceId),
 			StrongSession: currentSession(ctx).Method.Strong(),
 			At:            h.now(),

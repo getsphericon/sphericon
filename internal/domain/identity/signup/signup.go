@@ -170,7 +170,7 @@ func (m *Module) signUpVerified(ctx context.Context, n users.NewUser, password s
 		return SignUpResult{}, err
 	}
 	n.PasswordHash = hash
-	if _, err := m.createVerified(ctx, n, signedUp); err != nil {
+	if _, err := m.SignUpVerified(ctx, n); err != nil {
 		return SignUpResult{}, err
 	}
 	return SignUpResult{}, nil

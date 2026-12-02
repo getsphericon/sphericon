@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/localcalendar"
+	"github.com/getsphericon/sphericon/internal/kernel/optional"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -163,20 +164,10 @@ func startingWindow(ch channels.Channel) *SendingWindow {
 	return nil
 }
 
-// everyChannel is every Channel, in the order the columns list them.
-func everyChannel() []channels.Channel {
-	values := channels.Channel("").Values()
-	out := make([]channels.Channel, len(values))
-	for i, v := range values {
-		out[i] = channels.Channel(v)
-	}
-	return out
-}
-
 // writeStartingRulesIn writes the sending rules a new Workspace starts with (startingCap,
 // startingWindow) in tx, the transaction that creates it.
 func writeStartingRulesIn(ctx context.Context, tx *ent.Client, workspaceID int64) error {
-	for _, ch := range everyChannel() {
+	for _, ch := range channels.All() {
 		if c := startingCap(ch); c != nil {
 			err := tx.FrequencyCap.Create().SetWorkspaceID(workspaceID).SetChannel(c.Channel).
 				SetNillableMaxMessages(c.MaxMessages).SetNillablePeriodMinutes(c.PeriodMinutes).Exec(ctx)
@@ -346,7 +337,7 @@ func checkFrequencyCaps(caps []FrequencyCap) ([]FrequencyCap, error) {
 				return nil, err
 			}
 		}
-		out = append(out, FrequencyCap{Channel: c.Channel, Country: c.Country, MaxMessages: c.MaxMessages, PeriodMinutes: c.PeriodMinutes})
+		out = append(out, c)
 	}
 	slices.SortFunc(out, func(a, b FrequencyCap) int { return compareRuleKeys(a.Channel, a.Country, b.Channel, b.Country) })
 	return out, nil
@@ -470,16 +461,12 @@ func compareRuleKeys(aCh channels.Channel, aCountry *string, bCh channels.Channe
 }
 
 func sameCap(a, b FrequencyCap) bool {
-	return a.Channel == b.Channel && samePtr(a.Country, b.Country) &&
-		samePtr(a.MaxMessages, b.MaxMessages) && samePtr(a.PeriodMinutes, b.PeriodMinutes)
+	return a.Channel == b.Channel && optional.Equal(a.Country, b.Country) &&
+		optional.Equal(a.MaxMessages, b.MaxMessages) && optional.Equal(a.PeriodMinutes, b.PeriodMinutes)
 }
 
 func sameWindow(a, b SendingWindow) bool {
-	return a.Channel == b.Channel && samePtr(a.Country, b.Country) && slices.Equal(a.Hours, b.Hours)
-}
-
-func samePtr[T comparable](a, b *T) bool {
-	return a == nil && b == nil || a != nil && b != nil && *a == *b
+	return a.Channel == b.Channel && optional.Equal(a.Country, b.Country) && slices.Equal(a.Hours, b.Hours)
 }
 
 // WindowHours is the hours of the days a Sending window row is open on, Monday first: the one

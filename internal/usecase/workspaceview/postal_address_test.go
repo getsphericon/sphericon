@@ -19,7 +19,7 @@ import (
 // on the revision the Workspace reads now.
 func updateAs(t *testing.T, env *testhelper.TestEnv, userID, workspaceID int64, address patch.Field[postaladdress.Address]) (*ent.Workspace, error) {
 	t.Helper()
-	member, err := testhelper.Module[*memberships.Module](env).Scope(t.Context(), userID, workspaceID)
+	member, err := testhelper.Module[*memberships.Module](env).Scope(t.Context(), env.User(t, userID), workspaceID)
 	require.NoError(t, err)
 	s, m := member.Scope, member.Membership
 	ws := env.DB.Workspace.GetX(t.Context(), m.WorkspaceID)

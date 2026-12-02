@@ -20,14 +20,16 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
+	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// store is the adapter's side of the seam over the fixtures' Users.
+// store is the adapter's side of the seam over the fixtures' Users: like the owner of an account,
+// it puts the address in Email case.
 type store struct{ db *ent.Client }
 
 func (s store) Lookup(ctx context.Context, address string) (login.Account[*ent.User], bool, error) {
-	u, err := s.db.User.Query().Where(user.EmailEqualFold(address)).First(ctx)
+	u, err := s.db.User.Query().Where(user.Email(emailcase.Of(address))).Only(ctx)
 	if ent.IsNotFound(err) {
 		return login.Account[*ent.User]{}, false, nil
 	}
@@ -174,7 +176,7 @@ func TestAKnownAddressWithItsPasswordIsAuthenticated(t *testing.T) {
 	assert.Equal(t, int64(fixtures.OwnerJohnID), res.Principal.ID)
 }
 
-func TestTheAddressIsNormalizedOnceForTheLookupAndTheCounter(t *testing.T) {
+func TestEverySpellingOfAnAddressFindsTheAccountAndFeedsOneCounter(t *testing.T) {
 	r := newRig(t)
 	res := r.password(t, "  INFO@GetSphericon.com ", fixtures.OwnerJohnPassword)
 	assert.Equal(t, login.Authenticated, res.Outcome)

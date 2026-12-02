@@ -42,8 +42,8 @@ var (
 )
 
 // StaffMember is the platform Staff member with this id.
-func StaffMember(id string) Actor {
-	return Actor{Kind: workspace.SuspendedByKindStaff, ID: strings.TrimSpace(id)}
+func StaffMember(id int64) Actor {
+	return Actor{Kind: workspace.SuspendedByKindStaff, ID: strconv.FormatInt(id, 10)}
 }
 
 func (a Actor) validate() error {
@@ -92,7 +92,8 @@ func (s *Suspender) suspend(ctx context.Context, workspaceID int64, in SuspendIn
 	}
 	changed := false
 	err := s.bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
-		if _, err := s.workspaces.ByIDIn(ctx, tx, workspaceID); err != nil {
+		ws, err := s.workspaces.ByIDIn(ctx, tx, workspaceID)
+		if err != nil {
 			return err
 		}
 		moved, err := s.workspaces.SuspendIn(ctx, tx, workspaceID, workspaces.SuspendInput{Kind: by.Kind, ByID: lo.EmptyableToPtr(by.ID), Reason: reason})
@@ -100,7 +101,7 @@ func (s *Suspender) suspend(ctx context.Context, workspaceID int64, in SuspendIn
 			return err
 		}
 		changed = true
-		if err := recordWorkspaceAudit(ctx, tx, pub, workspaceID, by, events.ActionWorkspaceSuspend,
+		if err := recordWorkspaceAudit(ctx, pub, ws, by, events.ActionWorkspaceSuspend,
 			map[string]any{diffSuspended: events.Change(false, true), workspace.FieldSuspensionReason: events.Became(reason)}); err != nil {
 			return err
 		}
@@ -116,7 +117,8 @@ func (s *Suspender) unsuspend(ctx context.Context, workspaceID int64, by Actor) 
 	}
 	changed := false
 	err := s.bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
-		if _, err := s.workspaces.ByIDIn(ctx, tx, workspaceID); err != nil {
+		ws, err := s.workspaces.ByIDIn(ctx, tx, workspaceID)
+		if err != nil {
 			return err
 		}
 		moved, err := s.workspaces.UnsuspendIn(ctx, tx, workspaceID)
@@ -124,7 +126,7 @@ func (s *Suspender) unsuspend(ctx context.Context, workspaceID int64, by Actor) 
 			return err
 		}
 		changed = true
-		return recordWorkspaceAudit(ctx, tx, pub, workspaceID, by, events.ActionWorkspaceUnsuspend,
+		return recordWorkspaceAudit(ctx, pub, ws, by, events.ActionWorkspaceUnsuspend,
 			map[string]any{diffSuspended: events.Change(true, false)})
 	})
 	return changed, err
@@ -155,7 +157,11 @@ func (s *Suspender) SetAbuseExempt(ctx context.Context, workspaceID int64, in Se
 			return err
 		}
 		changed = true
-		return recordWorkspaceAudit(ctx, tx, pub, workspaceID, by, action,
+		ws, err := tx.Workspace.Get(ctx, workspaceID)
+		if err != nil {
+			return err
+		}
+		return recordWorkspaceAudit(ctx, pub, ws, by, action,
 			map[string]any{workspace.FieldAbuseExempt: events.Change(!exempt, exempt)})
 	})
 	if err != nil {
@@ -198,7 +204,7 @@ func (s *Suspender) SetSendCap(ctx context.Context, workspaceID int64, in SetSen
 			return err
 		}
 		changed = true
-		return recordWorkspaceAudit(ctx, tx, pub, workspaceID, by, events.ActionWorkspaceSendCapChange,
+		return recordWorkspaceAudit(ctx, pub, w, by, events.ActionWorkspaceSendCapChange,
 			map[string]any{workspace.FieldSendCap: diff})
 	})
 	if err != nil {
@@ -211,18 +217,15 @@ func (s *Suspender) SetSendCap(ctx context.Context, workspaceID int64, in SetSen
 // is suspended, which no one column holds (its suspension is three).
 const diffSuspended = "suspended"
 
-// recordWorkspaceAudit publishes the Audit entry of a change to the Workspace's sending standing.
-func recordWorkspaceAudit(ctx context.Context, tx *ent.Client, pub events.Publisher, workspaceID int64, by Actor, action string, diff map[string]any) error {
-	ws, err := tx.Workspace.Get(ctx, workspaceID)
-	if err != nil {
-		return err
-	}
+// recordWorkspaceAudit publishes the Audit entry of a change to the sending standing of ws, the
+// Workspace as the change read it (its name is what the entry shows).
+func recordWorkspaceAudit(ctx context.Context, pub events.Publisher, ws *ent.Workspace, by Actor, action string, diff map[string]any) error {
 	return events.RecordAudit(ctx, pub, &events.AuditEntry{
-		WorkspaceID: workspaceID,
+		WorkspaceID: ws.ID,
 		Actor:       by.auditActor(),
 		Action:      action,
 		TargetType:  workspace.Label,
-		TargetID:    strconv.FormatInt(workspaceID, 10),
+		TargetID:    strconv.FormatInt(ws.ID, 10),
 		TargetName:  ws.Name,
 		Diff:        diff,
 	})

@@ -183,19 +183,57 @@ func passwordChanged(e *events.PasswordChanged) Notice {
 // accountFooter ends every account mail with a link.
 func accountFooter() string { return i18n.T(i18n.EmailAuthFooter, nil) }
 
-// linkCopy is the copy of an account mail that carries a one-time link: its subject, the SPA page
-// the link opens (which posts the token back) and the line above the link.
+// linkCopy is an account mail that carries a one-time link: its subject, the SPA page the link
+// opens (which posts the token back), the line above the link, how its token is minted and when
+// a queued request no longer stands.
 type linkCopy struct {
 	subject, intro i18n.ID
 	page           func() applink.Link
+	mint           func(l *users.Links, usr *ent.User, e *events.LinkRequested) (string, error)
+	// stale reports that a queued request cannot issue a fresh credential: the mailbox or the
+	// session it was asked for lost its authority while delivery was pending.
+	stale func(usr *ent.User, e *events.LinkRequested) bool
 }
 
-// linkCopies is the copy of every link request.
+// addressMoved is the staleness of a link mailed to the User's own address: it moved since.
+func addressMoved(usr *ent.User, e *events.LinkRequested) bool { return e.Email != usr.Email }
+
+// sessionEnded is the staleness of a link mailed to an address the User asks for, not their own:
+// the session that asked has ended since.
+func sessionEnded(usr *ent.User, e *events.LinkRequested) bool {
+	return e.SessionEpoch != usr.SessionEpoch
+}
+
+// linkCopies is the mail of every link request.
 var linkCopies = map[string]linkCopy{
-	events.NameUserPasswordResetRequested: {subject: i18n.EmailPasswordResetSubject, page: pagelinks.ResetPassword, intro: i18n.EmailPasswordResetIntro},
-	events.NameUserVerificationRequested:  {subject: i18n.EmailEmailVerifySubject, page: pagelinks.VerifyEmail, intro: i18n.EmailEmailVerifyIntro},
-	events.NameUserEmailChangeRequested:   {subject: i18n.EmailEmailChangeSubject, page: pagelinks.ConfirmEmailChange, intro: i18n.EmailEmailChangeIntro},
-	events.NameUserDeletionRequested:      {subject: i18n.EmailUserDeletionSubject, page: pagelinks.DeleteAccount, intro: i18n.EmailUserDeletionIntro},
+	events.NameUserPasswordResetRequested: {
+		subject: i18n.EmailPasswordResetSubject, page: pagelinks.ResetPassword, intro: i18n.EmailPasswordResetIntro,
+		mint: func(l *users.Links, usr *ent.User, _ *events.LinkRequested) (string, error) {
+			return l.PasswordResetLink(usr)
+		},
+		stale: addressMoved,
+	},
+	events.NameUserVerificationRequested: {
+		subject: i18n.EmailEmailVerifySubject, page: pagelinks.VerifyEmail, intro: i18n.EmailEmailVerifyIntro,
+		mint: func(l *users.Links, usr *ent.User, e *events.LinkRequested) (string, error) {
+			return l.VerificationLink(usr, e.BrowserHash)
+		},
+		stale: addressMoved,
+	},
+	events.NameUserEmailChangeRequested: {
+		subject: i18n.EmailEmailChangeSubject, page: pagelinks.ConfirmEmailChange, intro: i18n.EmailEmailChangeIntro,
+		mint: func(l *users.Links, usr *ent.User, e *events.LinkRequested) (string, error) {
+			return l.EmailChangeLink(usr, e.Email)
+		},
+		stale: sessionEnded,
+	},
+	events.NameUserDeletionRequested: {
+		subject: i18n.EmailUserDeletionSubject, page: pagelinks.DeleteAccount, intro: i18n.EmailUserDeletionIntro,
+		mint: func(l *users.Links, usr *ent.User, _ *events.LinkRequested) (string, error) {
+			return l.DeletionLink(usr)
+		},
+		stale: addressMoved,
+	},
 }
 
 // link is the mail of a link request that is delivered: the link is minted now, bound to the User
@@ -212,35 +250,15 @@ func (u *Module) link(ctx context.Context, e *events.LinkRequested) ([]Notice, e
 	if err != nil || !found {
 		return nil, err
 	}
-	// A queued request cannot issue a fresh credential for a mailbox or session
-	// that lost its authority while delivery was pending.
-	if e.Action == events.NameUserEmailChangeRequested {
-		if e.SessionEpoch != usr.SessionEpoch {
-			return nil, nil
-		}
-	} else if e.Email != usr.Email {
+	if c.stale(usr, e) {
 		return nil, nil
 	}
-	token, err := u.mint(usr, e)
+	token, err := c.mint(u.links, usr, e)
 	if err != nil {
 		return nil, err
 	}
 	body := fmt.Sprintf("%s\n\n%s\n\n%s\n", i18n.T(c.intro, nil), c.page().With(url.Values{"token": {token}}).On(u.cfg.AppURL), accountFooter())
 	return []Notice{{To: e.Email, Subject: i18n.T(c.subject, nil), Text: body}}, nil
-}
-
-// mint is the token of the link e asks for, for usr.
-func (u *Module) mint(usr *ent.User, e *events.LinkRequested) (string, error) {
-	switch e.Action {
-	case events.NameUserPasswordResetRequested:
-		return u.links.PasswordResetLink(usr)
-	case events.NameUserVerificationRequested:
-		return u.links.VerificationLink(usr, e.BrowserHash)
-	case events.NameUserEmailChangeRequested:
-		return u.links.EmailChangeLink(usr, e.Email)
-	default:
-		return u.links.DeletionLink(usr)
-	}
 }
 
 // workspace is the Workspace id, which a Notice of one names.

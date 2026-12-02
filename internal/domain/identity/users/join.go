@@ -2,14 +2,13 @@ package users
 
 import (
 	"context"
-	"strings"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/joindomain"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/domainname"
+	"github.com/getsphericon/sphericon/internal/kernel/addresscheck"
 )
 
 // ApplyDomainJoinIn is the one place a Membership is created because an address was proven
@@ -24,17 +23,8 @@ import (
 // with the system as the actor and the joiner as target, in the bus transaction tx is bound to.
 // It returns the joined Workspace, nil when nothing was joined. Nothing is mailed.
 func (a *Module) ApplyDomainJoinIn(ctx context.Context, tx *ent.Client, u *ent.User) (*ent.Workspace, error) {
-	return a.applyDomainJoinIn(ctx, tx, u)
-}
-
-// applyDomainJoinIn is ApplyDomainJoinIn, recording in the bus transaction tx is bound to.
-func (a *Module) applyDomainJoinIn(ctx context.Context, tx *ent.Client, u *ent.User) (*ent.Workspace, error) {
-	_, host, ok := strings.Cut(u.Email, "@")
-	if !ok {
-		return nil, nil
-	}
-	domain, ok := domainname.Normalize(host)
-	if !ok {
+	domain := addresscheck.Domain(u.Email)
+	if domain == "" {
 		return nil, nil
 	}
 	holder, err := a.mods.JoinDomains.HolderIn(ctx, tx, domain)
@@ -56,8 +46,6 @@ func (a *Module) applyDomainJoinIn(ctx context.Context, tx *ent.Client, u *ent.U
 	}
 
 	facts := JoinFacts{
-		ProvenNow:     true,
-		DomainHeld:    true,
 		SwitchOn:      ws.DomainJoinEnabled,
 		Suspended:     suspension.Is(ws),
 		InDeletion:    ws.DiscardedAt != nil,

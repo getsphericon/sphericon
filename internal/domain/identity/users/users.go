@@ -18,11 +18,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"strconv"
 	"strings"
 	"time"
-
-	"github.com/samber/lo"
 
 	"golang.org/x/text/language"
 
@@ -137,7 +136,7 @@ func (a *Module) User(ctx context.Context, id int64) (*ent.User, error) {
 }
 
 // UserByEmail loads a User by login email, whatever its case (an ent NotFound error when none):
-// a stored email is lower-cased (ent/schema LowerEmail).
+// the address is put in Email case, the case a CHECK keeps every stored email in (ADR 0107).
 func (a *Module) UserByEmail(ctx context.Context, email string) (*ent.User, error) {
 	return a.UserByEmailIn(ctx, a.ent, email)
 }
@@ -146,13 +145,6 @@ func (a *Module) UserByEmail(ctx context.Context, email string) (*ent.User, erro
 // email at the command line (the Second factor reset).
 func (a *Module) UserByEmailIn(ctx context.Context, tx *ent.Client, email string) (*ent.User, error) {
 	return tx.User.Query().Where(user.Email(emailcase.Of(email))).Only(ctx)
-}
-
-// UserByLoginAddress loads a User by a normalized login address, ignoring case (an ent
-// NotFound error when none): the sign-in address is lower-cased once by the login module,
-// and a stored email is lower-cased on write (ent/schema LowerEmail).
-func (a *Module) UserByLoginAddress(ctx context.Context, address string) (*ent.User, error) {
-	return a.ent.User.Query().Where(user.EmailEqualFold(address)).Order(ent.Asc(user.FieldID)).First(ctx)
 }
 
 // EmailTaken reports whether an account already uses the login email, whatever its case.
@@ -345,6 +337,18 @@ func proveEmailIn(ctx context.Context, tx *ent.Client, id int64, at time.Time) (
 	return err == nil, err
 }
 
+// firstProofIn proves the User's address on tx at `at` (proveEmailIn) and reports whether this was
+// its first proof, stamped from empty: the one domain-join step (ADR 0051). The identities linked
+// before a first proof are not the owner's for sure, so they go with it; the caller drops the
+// rest of what was set up before it and joins the domain once its own write is saved (ADR 0170).
+func firstProofIn(ctx context.Context, tx *ent.Client, id int64, at time.Time) (bool, error) {
+	stamped, err := proveEmailIn(ctx, tx, id, at)
+	if err != nil || !stamped {
+		return false, err
+	}
+	return true, dropIdentitiesIn(ctx, tx, id)
+}
+
 // ErrAlreadyVerified means the User's email was already verified: a link that
 // completes an Unverified User lost the race to another one.
 var ErrAlreadyVerified = errors.New("users: the email is already verified")
@@ -424,7 +428,7 @@ func (a *Module) updateProfile(ctx context.Context, before *ent.User, w profileW
 				return ErrIdentityProofRequired
 			}
 		}
-		saved, _, err = a.updateProfileIn(ctx, tx, before.ID, w, false, a.now())
+		saved, err = a.updateProfileIn(ctx, tx, before.ID, w)
 		if err != nil || w.PasswordHash == nil {
 			return err
 		}
@@ -434,21 +438,7 @@ func (a *Module) updateProfile(ctx context.Context, before *ent.User, w profileW
 }
 
 // updateProfileIn is updateProfile's write on the transaction tx, the name already checked.
-// firstProof reports that proven stamped the address from empty: the identities linked before it
-// go then too, and the caller drops the rest of what was set up before the proof (ADR 0170).
-func (a *Module) updateProfileIn(ctx context.Context, tx *ent.Client, id int64, w profileWrite, proven bool, now time.Time) (saved *ent.User, firstProof bool, err error) {
-	// The mailed link proves the address; only a stamp from empty is a domain-join step,
-	// so the write is guarded and its rows-changed count says whether it stamped (ADR 0051).
-	if proven {
-		if firstProof, err = proveEmailIn(ctx, tx, id, now); err != nil {
-			return nil, false, err
-		}
-	}
-	if firstProof {
-		if err := dropIdentitiesIn(ctx, tx, id); err != nil {
-			return nil, false, err
-		}
-	}
+func (a *Module) updateProfileIn(ctx context.Context, tx *ent.Client, id int64, w profileWrite) (*ent.User, error) {
 	upd := tx.User.UpdateOneID(id).SetNillableName(w.Name).SetNillableTimezone(w.Timezone).SetNillableRegionalFormat(w.RegionalFormat)
 	if w.ClearTimezone {
 		upd = upd.ClearTimezone()
@@ -460,18 +450,11 @@ func (a *Module) updateProfileIn(ctx context.Context, tx *ent.Client, id int64, 
 		// A new password ends every session issued before it (ADR 0020).
 		upd = upd.SetPasswordHash(*w.PasswordHash).AddSessionEpoch(1)
 	}
-	if saved, err = upd.Save(ctx); err != nil {
-		return nil, false, err
+	saved, err := upd.Save(ctx)
+	if err != nil || w.PasswordHash == nil {
+		return saved, err
 	}
-	if firstProof {
-		if _, err := a.applyDomainJoinIn(ctx, tx, saved); err != nil {
-			return nil, false, err
-		}
-	}
-	if w.PasswordHash == nil {
-		return saved, firstProof, nil
-	}
-	return saved, firstProof, a.RecordUserAction(ctx, tx, UserAction{User: saved, Action: events.ActionUserPasswordChange, Diff: map[string]any{"password": "changed"}})
+	return saved, a.RecordUserAction(ctx, tx, UserAction{User: saved, Action: events.ActionUserPasswordChange, Diff: map[string]any{"password": "changed"}})
 }
 
 // Reset is a Verified User's password set from a reset link: the User as it stands afterwards, and
@@ -495,9 +478,19 @@ func (a *Module) ResetVerifiedPasswordIn(ctx context.Context, tx *ent.Client, li
 	if resetBinding(held) != link.binding {
 		return Reset{}, ErrResetLinkInvalid
 	}
-	saved, firstProof, err := a.updateProfileIn(ctx, tx, held.ID, profileWrite{PasswordHash: &link.PasswordHash}, true, a.now())
+	// The mailed link proves the address.
+	firstProof, err := firstProofIn(ctx, tx, held.ID, a.now())
 	if err != nil {
 		return Reset{}, err
+	}
+	saved, err := a.updateProfileIn(ctx, tx, held.ID, profileWrite{PasswordHash: &link.PasswordHash})
+	if err != nil {
+		return Reset{}, err
+	}
+	if firstProof {
+		if _, err := a.ApplyDomainJoinIn(ctx, tx, saved); err != nil {
+			return Reset{}, err
+		}
 	}
 	return Reset{User: saved, FirstProof: firstProof}, nil
 }
@@ -554,11 +547,15 @@ const LoginPasskey = "passkey"
 // RecordLogin records a successful sign-in of the User as `user.login` in the log of
 // every Workspace they belong to (ADR 0022: a login belongs to a User, not a
 // Workspace, so there is no account-level log). The entry names the method: LoginPassword
-// or the registry name of the Sign-in provider (ADR 0048).
-func (a *Module) RecordLogin(ctx context.Context, u *ent.User, method string) error {
-	return a.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+// or the registry name of the Sign-in provider (ADR 0048). The person is proven when it is
+// written, so an entry that fails is logged and never refuses the sign-in.
+func (a *Module) RecordLogin(ctx context.Context, u *ent.User, method string) {
+	err := a.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
 		return a.RecordUserAction(ctx, tx, UserAction{User: u, Action: events.ActionUserLogin, Diff: map[string]any{"method": method}})
 	})
+	if err != nil {
+		slog.ErrorContext(ctx, "audit: login not recorded", "error", err)
+	}
 }
 
 // UserAction is an Audit action a User takes on themself: the User, who is the actor and the
@@ -590,11 +587,10 @@ func (a *Module) RecordUserAction(ctx context.Context, tx *ent.Client, in UserAc
 // a change of the User reaches every Workspace of theirs, whoever made it (a staff member, an Owner
 // or Admin resetting their Second factor, ADR 0177).
 func (a *Module) RecordActionOnUser(ctx context.Context, tx *ent.Client, in ActionOnUser) error {
-	held, err := tx.Membership.Query().Where(membership.UserID(in.User.ID)).All(ctx)
-	if err != nil {
+	var ids []int64
+	if err := tx.Membership.Query().Where(membership.UserID(in.User.ID)).Select(membership.FieldWorkspaceID).Scan(ctx, &ids); err != nil {
 		return err
 	}
-	ids := lo.Map(held, func(m *ent.Membership, _ int) int64 { return m.WorkspaceID })
 	return a.recordActionOnUserIn(ctx, tx, in, ids...)
 }
 
@@ -660,7 +656,7 @@ func (a *Module) ChangeEmail(ctx context.Context, before *ent.User, newEmail str
 		if u, err = tx.User.Get(ctx, id); err != nil {
 			return err
 		}
-		if _, err = a.applyDomainJoinIn(ctx, tx, u); err != nil {
+		if _, err = a.ApplyDomainJoinIn(ctx, tx, u); err != nil {
 			return err
 		}
 		change := &events.EmailChanged{UserID: id, Email: held.Email, NewEmail: u.Email}

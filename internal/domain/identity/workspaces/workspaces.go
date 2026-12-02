@@ -241,14 +241,7 @@ func (m *Module) SetRevenueSettings(ctx context.Context, s *ent.Scoped, in SetRe
 		canonical := unit.String()
 		code = &canonical
 	}
-	upd := edit(s, in.Revision)
-	if code != nil {
-		upd.SetReportingCurrency(*code)
-	}
-	if windowDays != nil {
-		upd.SetAttributionWindowDays(*windowDays)
-	}
-	return upd.Save(ctx)
+	return edit(s, in.Revision).SetNillableReportingCurrency(code).SetNillableAttributionWindowDays(windowDays).Save(ctx)
 }
 
 // AdoptReportingCurrency makes code the Reporting currency of the scoped Workspace when it has

@@ -4,11 +4,11 @@ import (
 	"context"
 	"errors"
 	"strconv"
-	"strings"
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/emailchangerecovery"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/authtoken"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -131,17 +131,6 @@ func (l *Links) parse(token string, purpose authtoken.Purpose, binding func(int6
 	return userID, extra, nil
 }
 
-// passwordHashOf is the binding of a verification link: the User's password hash.
-func (l *Links) passwordHashOf(ctx context.Context) func(int64) (string, error) {
-	return func(id int64) (string, error) {
-		u, err := l.users.User(ctx, id)
-		if err != nil {
-			return "", err
-		}
-		return u.PasswordHash, nil
-	}
-}
-
 // resetBinding ties a reset to the mailbox and the password it is replacing.
 func resetBinding(u *ent.User) string { return u.Email + " " + u.PasswordHash }
 
@@ -162,6 +151,9 @@ type ResetLinkRead struct {
 	binding      string
 	UserID       int64
 	PasswordHash string
+	// Unverified reports that the User had no Verified email when the link was read: following
+	// it completes their Sign-up.
+	Unverified bool
 }
 
 // PasswordReset reads a reset link and the new password it sets: the password rule first (a
@@ -172,14 +164,13 @@ func (l *Links) PasswordReset(ctx context.Context, token, password string) (Rese
 	if err := checkPassword(password); err != nil {
 		return ResetLinkRead{}, err
 	}
-	var binding string
+	var u *ent.User
 	uid, _, err := l.parse(token, authtoken.PurposePasswordReset, func(id int64) (string, error) {
-		u, err := l.users.User(ctx, id)
-		if err != nil {
+		var err error
+		if u, err = l.users.User(ctx, id); err != nil {
 			return "", err
 		}
-		binding = resetBinding(u)
-		return binding, nil
+		return resetBinding(u), nil
 	}, ErrResetLinkInvalid)
 	if err != nil {
 		return ResetLinkRead{}, err
@@ -188,7 +179,7 @@ func (l *Links) PasswordReset(ctx context.Context, token, password string) (Rese
 	if err != nil {
 		return ResetLinkRead{}, err
 	}
-	return ResetLinkRead{UserID: uid, PasswordHash: hash, binding: binding}, nil
+	return ResetLinkRead{UserID: uid, PasswordHash: hash, binding: resetBinding(u), Unverified: u.EmailVerifiedAt == nil}, nil
 }
 
 // VerificationLink mints the token of the email verification link mailed to u (ADR 0030),
@@ -229,14 +220,15 @@ type VerificationLinkRead struct {
 // ErrVerifyPasswordNeeded, and a *validation.FieldsError for a password the rule refuses (the
 // link stays valid for a better one).
 func (l *Links) Verification(ctx context.Context, in VerificationInput) (VerificationLinkRead, error) {
-	uid, extra, err := l.parse(in.Token, authtoken.PurposeEmailVerify, l.passwordHashOf(ctx), ErrVerifyLinkInvalid)
-	if err != nil {
-		return VerificationLinkRead{}, err
-	}
-	u, err := l.users.User(ctx, uid)
-	if ent.IsNotFound(err) {
-		return VerificationLinkRead{}, ErrVerifyLinkUsed
-	}
+	// The link is bound to the User's password hash; the User read for it is the one checked below.
+	var u *ent.User
+	uid, extra, err := l.parse(in.Token, authtoken.PurposeEmailVerify, func(id int64) (string, error) {
+		var err error
+		if u, err = l.users.User(ctx, id); err != nil {
+			return "", err
+		}
+		return u.PasswordHash, nil
+	}, ErrVerifyLinkInvalid)
 	if err != nil {
 		return VerificationLinkRead{}, err
 	}
@@ -292,7 +284,8 @@ func (l *Links) emailChange(ctx context.Context, token string) (emailChange, err
 	if err != nil {
 		return emailChange{}, err
 	}
-	newEmail := strings.TrimSpace(extra[claimNewEmail])
+	// The claim is the module's own, minted with the address in Email case (NewEmailFor).
+	newEmail := extra[claimNewEmail]
 	if newEmail == "" {
 		return emailChange{}, ErrConfirmLinkBad
 	}
@@ -472,10 +465,7 @@ func (l *Links) UndoEmailChange(ctx context.Context, token string) error {
 	}
 	return l.users.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
 		if _, err := l.users.LockIn(ctx, tx, uid); err != nil {
-			if ent.IsNotFound(err) {
-				return ErrConfirmLinkInvalid
-			}
-			return err
+			return db.NotFoundAs(err, ErrConfirmLinkInvalid)
 		}
 		n, err := tx.EmailChangeRecovery.Delete().Where(emailchangerecovery.UserID(uid), emailchangerecovery.ID(recoveryID)).Exec(ctx)
 		if err != nil {

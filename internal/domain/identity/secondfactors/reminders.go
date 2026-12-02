@@ -32,7 +32,7 @@ func (m *Module) RemindDeadlines(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	ends, err := deadlines(ctx, m.ent, members)
+	ends, err := m.Deadlines(ctx, members)
 	if err != nil {
 		return err
 	}

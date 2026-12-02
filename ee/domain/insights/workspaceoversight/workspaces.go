@@ -55,7 +55,7 @@ func (m *Module) SuspendWorkspace(ctx context.Context, workspaceID int64, in Sus
 		return nil, err
 	}
 	id := w.ID
-	changed, err := m.suspend.Suspend(ctx, id, suspension.SuspendInput{By: suspension.StaffMember(strconv.FormatInt(in.By.ID, 10)), Reason: in.Reason})
+	changed, err := m.suspend.Suspend(ctx, id, suspension.SuspendInput{By: suspension.StaffMember(in.By.ID), Reason: in.Reason})
 	if err != nil {
 		return nil, err
 	}
@@ -73,7 +73,7 @@ func (m *Module) UnsuspendWorkspace(ctx context.Context, workspaceID int64, by *
 		return nil, err
 	}
 	id := w.ID
-	changed, err := m.suspend.Unsuspend(ctx, id, suspension.StaffMember(strconv.FormatInt(by.ID, 10)))
+	changed, err := m.suspend.Unsuspend(ctx, id, suspension.StaffMember(by.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -225,7 +225,7 @@ func (m *Module) SetAbuseExempt(ctx context.Context, workspaceID int64, in SetAb
 		return nil, err
 	}
 	id := w.ID
-	changed, err := m.suspend.SetAbuseExempt(ctx, id, suspension.SetAbuseExemptInput{By: suspension.StaffMember(strconv.FormatInt(in.By.ID, 10)), Exempt: in.Exempt})
+	changed, err := m.suspend.SetAbuseExempt(ctx, id, suspension.SetAbuseExemptInput{By: suspension.StaffMember(in.By.ID), Exempt: in.Exempt})
 	if err != nil {
 		return nil, err
 	}

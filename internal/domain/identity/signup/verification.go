@@ -11,43 +11,21 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
 
-// provenNow and noJoin say whether a step that makes a User Verified also proved the address
-// (stamped email_proven_at from empty), which makes it a domain-join step (ADR 0051). An
-// Instance with verification off stamps only verified_at, which proves nothing.
-const (
-	provenNow = true
-	noJoin    = false
-)
-
-// signedUp and madeByOperator say whether a User made Verified with their first Workspace
-// completed a Sign-up, which publishes events.UserSignedUp (the welcome, ADR 0105), or was made
-// from a shell by the Instance operator, who hands the User their password themself.
-const (
-	signedUp       = true
-	madeByOperator = false
-)
-
 // verified is what makes a User Verified, shared by VerifyEmail, SignUpVerified and the
 // provider sign-in: write stores the User's verified state (and whatever else its step writes,
-// on the same publisher); then, when proven (the step stamped email_proven_at from empty), the
-// domain-join step runs; then the User's first Workspace is created with the Send cap read from the
+// on the same publisher, the domain join of a step that proved the address among it, ADR 0051)
+// and returns the Workspace it joined, nil for none; then the User's first Workspace is created with the Send cap read from the
 // default Send cap in the same transaction (ADR 0146) and `workspace.create`
 // (memberships.Module.CreateWorkspaceIn), and `user.email_verify` recorded in its Audit log, all in one
 // transaction. landing is the Workspace the User goes to next: the one joined by domain, else the
 // first.
-func (m *Module) verified(ctx context.Context, proven bool, write func(tx *ent.Client, pub events.Publisher) (*ent.User, error)) (*ent.User, *ent.Workspace, error) {
+func (m *Module) verified(ctx context.Context, write func(tx *ent.Client, pub events.Publisher) (usr *ent.User, joined *ent.Workspace, err error)) (*ent.User, *ent.Workspace, error) {
 	var verified *ent.User
 	var landing *ent.Workspace
 	err := m.bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
-		usr, err := write(tx, pub)
+		usr, joined, err := write(tx, pub)
 		if err != nil {
 			return err
-		}
-		var joined *ent.Workspace
-		if proven {
-			if joined, err = m.users.ApplyDomainJoinIn(ctx, tx, usr); err != nil {
-				return err
-			}
 		}
 		sendCap, err := m.defaultSendCap.StartingIn(ctx, tx)
 		if err != nil {
@@ -66,6 +44,17 @@ func (m *Module) verified(ctx context.Context, proven bool, write func(tx *ent.C
 		return m.users.RecordUserAction(ctx, tx, users.UserAction{User: usr, Action: events.ActionUserEmailVerify})
 	})
 	return verified, landing, err
+}
+
+// provedIn follows a write of tx that made usr Verified and proved their address now, failing
+// with err when err is not nil: the proof is a domain-join step (ADR 0051), and the Workspace
+// joined is returned, nil for none.
+func (m *Module) provedIn(ctx context.Context, tx *ent.Client, usr *ent.User, err error) (*ent.User, *ent.Workspace, error) {
+	if err != nil {
+		return nil, nil, err
+	}
+	joined, err := m.users.ApplyDomainJoinIn(ctx, tx, usr)
+	return usr, joined, err
 }
 
 // Verified is a User a step made Verified, and the Workspace they land in next: the one joined by
@@ -108,12 +97,12 @@ type PasswordReset struct {
 // User. Landing is where the User goes next: the joined Workspace, else the first one.
 // users.ErrAlreadyVerified when the User is no longer Unverified (a used link).
 func (m *Module) VerifyEmail(ctx context.Context, in VerifyEmailInput) (*Verified, error) {
-	verified, landing, err := m.verified(ctx, provenNow, func(tx *ent.Client, pub events.Publisher) (*ent.User, error) {
+	verified, landing, err := m.verified(ctx, func(tx *ent.Client, pub events.Publisher) (*ent.User, *ent.Workspace, error) {
 		usr, err := m.users.MarkVerifiedIn(ctx, tx, users.MarkVerifiedInput{UserID: in.UserID, PasswordHash: in.PasswordHash, Proven: true})
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
-		return usr, pub.Publish(ctx, signUpCompleted(usr))
+		return m.provedIn(ctx, tx, usr, pub.Publish(ctx, signUpCompleted(usr)))
 	})
 	if err != nil {
 		return nil, err
@@ -146,11 +135,7 @@ func (m *Module) ResetPasswordLink(ctx context.Context, token, password string) 
 		return nil, err
 	}
 	id, passwordHash := link.UserID, link.PasswordHash
-	stored, err := m.users.User(ctx, id)
-	if err != nil {
-		return nil, err
-	}
-	if stored.EmailVerifiedAt == nil {
+	if link.Unverified {
 		verified, err := m.VerifyEmail(ctx, VerifyEmailInput{UserID: id, PasswordHash: &passwordHash})
 		if err == nil {
 			return &PasswordReset{User: verified.User, CompletedSignUp: true}, nil
@@ -179,20 +164,16 @@ func (m *Module) ResetPasswordLink(ctx context.Context, token, password string) 
 // 0030): in one transaction it creates a User that is Verified at once with its password and the
 // Consent records of its answers (ADR 0062), and the first Workspace (users.FirstWorkspaceName),
 // exactly as VerifyEmail does. A taken address is users.ErrEmailTaken. SurveyDue marks the User as
-// owing the Sign-up survey.
+// owing the Sign-up survey. The Sign-up is complete, so it publishes events.UserSignedUp, which
+// welcomes the User (ADR 0105).
 func (m *Module) SignUpVerified(ctx context.Context, n users.NewUser) (*ent.User, error) {
-	return m.createVerified(ctx, n, signedUp)
-}
-
-// createVerified is SignUpVerified; welcome says whether the User completed a Sign-up (signedUp,
-// which publishes events.UserSignedUp) or was made by the operator (madeByOperator).
-func (m *Module) createVerified(ctx context.Context, n users.NewUser, welcome bool) (*ent.User, error) {
-	created, _, err := m.verified(ctx, noJoin, func(tx *ent.Client, pub events.Publisher) (*ent.User, error) {
+	// Verification is off: the address is recorded as verified, never proven, so nothing joins.
+	created, _, err := m.verified(ctx, func(tx *ent.Client, pub events.Publisher) (*ent.User, *ent.Workspace, error) {
 		usr, err := m.users.CreateVerifiedIn(ctx, tx, n)
-		if err != nil || !welcome {
-			return usr, err
+		if err != nil {
+			return nil, nil, err
 		}
-		return usr, pub.Publish(ctx, signUpCompleted(usr))
+		return usr, nil, pub.Publish(ctx, signUpCompleted(usr))
 	})
 	return created, err
 }
@@ -213,7 +194,12 @@ func (m *Module) CreateOwner(ctx context.Context, email, name string) (string, e
 	if err != nil {
 		return "", err
 	}
-	if _, err := m.createVerified(ctx, users.NewUser{Name: name, Email: email, PasswordHash: hash}, madeByOperator); err != nil {
+	// The operator hands the User their password themself: no Sign-up was completed, so no welcome.
+	_, _, err = m.verified(ctx, func(tx *ent.Client, _ events.Publisher) (*ent.User, *ent.Workspace, error) {
+		usr, err := m.users.CreateVerifiedIn(ctx, tx, users.NewUser{Name: name, Email: email, PasswordHash: hash})
+		return usr, nil, err
+	})
+	if err != nil {
 		return "", err
 	}
 	return password, nil

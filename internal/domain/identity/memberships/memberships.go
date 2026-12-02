@@ -48,25 +48,22 @@ type MemberScope struct {
 	Membership *ent.Membership
 }
 
-// Scope resolves the Workspace addressed by a /w/{id} path segment for a User and
-// returns its scoped client, acting as the User in their session, with the User's Membership (its User and Workspace
-// loaded, for the Role and the Two-factor requirement). It is the site's construction
-// point of the scoped client: access is "does this User have a Membership on this
-// Workspace?". workspaces.ErrNotFound means the Workspace id does not exist or the User is
+// Scope resolves the Workspace addressed by a /w/{id} path segment for the User u of a session
+// (loaded by the session already) and returns its scoped client, acting as u, with u's Membership
+// (its User, u, and its Workspace loaded, for the Role and the Two-factor requirement). It is the
+// site's construction point of the scoped client: access is "does this User have a Membership on
+// this Workspace?". workspaces.ErrNotFound means the Workspace id does not exist or the User is
 // not a member.
-func (ms *Module) Scope(ctx context.Context, userID, workspaceID int64) (MemberScope, error) {
+func (ms *Module) Scope(ctx context.Context, u *ent.User, workspaceID int64) (MemberScope, error) {
 	m, err := ms.client.Membership.Query().
-		Where(membership.UserID(userID), membership.WorkspaceID(workspaceID), membership.HasWorkspaceWith(workspaces.Live())).
-		WithUser().
+		Where(membership.UserID(u.ID), membership.WorkspaceID(workspaceID), membership.HasWorkspaceWith(workspaces.Live())).
 		WithWorkspace().
 		Only(ctx)
-	if ent.IsNotFound(err) {
-		return MemberScope{}, workspaces.ErrNotFound
-	}
 	if err != nil {
-		return MemberScope{}, err
+		return MemberScope{}, db.NotFoundAs(err, workspaces.ErrNotFound)
 	}
-	actor := events.SessionActor(m.UserID, m.Edges.User.Name)
+	m.Edges.User = u
+	actor := events.SessionActor(u.ID, u.Name)
 	return MemberScope{Scope: ms.bus.Act(ms.client.Scoped(m.WorkspaceID), actor), Membership: m}, nil
 }
 
@@ -81,11 +78,8 @@ func (ms *Module) Restorable(ctx context.Context, userID, workspaceID int64) (in
 		Where(membership.UserID(userID), HoldersOf(PermWorkspaceDelete),
 			membership.WorkspaceID(workspaceID), membership.HasWorkspaceWith(workspaces.Deleted())).
 		Only(ctx)
-	if ent.IsNotFound(err) {
-		return 0, workspaces.ErrNotFound
-	}
 	if err != nil {
-		return 0, err
+		return 0, db.NotFoundAs(err, workspaces.ErrNotFound)
 	}
 	return m.WorkspaceID, nil
 }

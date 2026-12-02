@@ -68,14 +68,20 @@ func changesFeed(m ent.Mutation) bool {
 		}
 		return mu.Op().Is(ent.OpDelete | ent.OpDeleteOne)
 	case *entclient.UserMutation:
-		if !mu.Op().Is(ent.OpUpdate | ent.OpUpdateOne) {
-			return false
-		}
-		_, email := mu.Email()
-		_, verified := mu.EmailVerifiedAt()
-		return email || verified || mu.EmailVerifiedAtCleared()
+		return changesOwnerContact(mu)
 	}
 	return false
+}
+
+// changesOwnerContact reports whether m is an update of a User's email or its verification: a
+// change the feed reports when the User owns a Workspace.
+func changesOwnerContact(m *entclient.UserMutation) bool {
+	if !m.Op().Is(ent.OpUpdate | ent.OpUpdateOne) {
+		return false
+	}
+	_, email := m.Email()
+	_, verified := m.EmailVerifiedAt()
+	return email || verified || m.EmailVerifiedAtCleared()
 }
 
 // changesDeletion reports whether m is an update that sets or clears discarded_at or
@@ -174,13 +180,7 @@ func mutateMembership(ctx context.Context, next ent.Mutator, m *entclient.Member
 }
 
 func mutateUser(ctx context.Context, next ent.Mutator, m *entclient.UserMutation) (ent.Value, error) {
-	if !m.Op().Is(ent.OpUpdate | ent.OpUpdateOne) {
-		return next.Mutate(ctx, m)
-	}
-	_, email := m.Email()
-	_, verified := m.EmailVerifiedAt()
-	cleared := m.EmailVerifiedAtCleared()
-	if !email && !verified && !cleared {
+	if !changesOwnerContact(m) {
 		return next.Mutate(ctx, m)
 	}
 	c := m.Client()
