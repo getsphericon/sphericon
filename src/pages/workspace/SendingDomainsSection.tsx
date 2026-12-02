@@ -166,7 +166,6 @@ export function SendingDomainsSection({
             <AddButton label={t(($) => $.settings.sendingDomains.create)} onClick={openAdd} />
           ) : null
         }
-        description={t(($) => $.settings.sendingDomains.description)}
       />
 
       <Stack>

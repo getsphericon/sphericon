@@ -1157,7 +1157,6 @@ export default interface Resources {
           "title": "Title",
           "version": "Current version"
         },
-        "description": "What a person is asked or told at sign-up, each with its legal document. A visitor sees an item once a version of its document is published.",
         "empty": "No sign-up items yet",
         "kind": {
           "notice": "Notice",
@@ -1600,7 +1599,6 @@ export default interface Resources {
     "customFields": {
       "editTitle": "Edit custom field",
       "emptyState": "Custom fields appear here once a contact is identified with a new attribute.",
-      "hint": "Attributes beyond the core contact fields. A new key from Identify or an event becomes a field automatically, typed by its first value.",
       "keyLabel": "Key",
       "nameLabel": "Name",
       "noRecords": "No custom fields yet",
@@ -1729,7 +1727,6 @@ export default interface Resources {
       "add": "Add domain",
       "addError": "Could not add the domain",
       "added": "Domain added",
-      "description": "Prove you control a domain by publishing a DNS TXT record, and the domain is reserved for this workspace. While domain join is on, a person who proves an address on a verified domain becomes a member of this workspace.",
       "domainLabel": "Domain",
       "empty": "No domains yet.",
       "forbidden": "Only owners and admins can manage domain access.",
@@ -2819,8 +2816,6 @@ export default interface Resources {
         "create": "Create personal token",
         "createError": "Failed to create the personal token",
         "created": "Created",
-        "description": "Your own tokens for the scripts and tools you run. Each acts as you and can do no more than your role allows; it ends when you leave the workspace.",
-        "descriptionManager": "Members' own tokens for the scripts and tools they run. Each acts as its member and can do no more than that member's role allows.",
         "empty": "No personal tokens",
         "expires": "Expires",
         "inDays": "In {{count, number}} day" | "In {{count, number}} days",
@@ -2904,7 +2899,6 @@ export default interface Resources {
         "deleteConsequence": "Mail can no longer be sent from this domain, and it is deleted for good: it cannot be restored. What was already sent keeps its history and reports.",
         "deleteError": "Failed to delete the domain",
         "deleted": "Domain deleted",
-        "description": "Authenticate the domains you send from. Sphericon signs your mail with DKIM; publish the records below at your DNS provider, then verify.",
         "dkim": "DKIM (required)",
         "dkimHint": "Authenticates your mail — required to send once enforced.",
         "dmarc": "DMARC (recommended)",

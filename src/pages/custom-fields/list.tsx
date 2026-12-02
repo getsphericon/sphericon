@@ -40,10 +40,7 @@ export function CustomFieldsListPage() {
 
   return (
     <Stack flex={1}>
-      <PageHeader
-        title={t(($) => $.nav.customFields)}
-        description={t(($) => $.customFields.hint)}
-      />
+      <PageHeader title={t(($) => $.nav.customFields)} />
 
       <Group gap="xs">
         {textFilter.header.search}

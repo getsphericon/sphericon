@@ -264,7 +264,6 @@ export function ConsoleSignupItemsPage() {
       <PageHeader
         title={t(($) => $.console.signupItems.title)}
         add={<AddButton label={t(($) => $.console.signupItems.add.submit)} onClick={open} />}
-        description={t(($) => $.console.signupItems.description)}
       />
       <TableRefresh queryKey={staffSignupItemsListOptions().queryKey} />
       <QueryBoundary

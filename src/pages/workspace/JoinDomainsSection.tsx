@@ -198,7 +198,6 @@ export function JoinDomainsSection({ workspaceId }: { workspaceId: string }) {
         order={4}
         title={t(($) => $.joinDomains.title)}
         add={<AddButton label={t(($) => $.joinDomains.add)} onClick={openAdd} />}
-        description={t(($) => $.joinDomains.description)}
       />
       <Stack gap="sm">
         <Switch

@@ -25,7 +25,6 @@ import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { daysFromNow } from '../../utils/datetime.ts'
-import { can } from '../../utils/permissions.ts'
 import type { FieldColumn } from '../../utils/tableColumns.ts'
 import { OneTimeSecret } from './OneTimeSecret.tsx'
 import { ScopePicker } from './ScopePicker.tsx'
@@ -156,11 +155,6 @@ export function PersonalTokensSection({ workspace }: { workspace: SiteWorkspaceR
         order={4}
         title={t(($) => $.settings.personalTokens.title)}
         add={<AddButton label={t(($) => $.settings.personalTokens.add)} onClick={openCreate} />}
-        description={
-          can(workspace, 'members:manage')
-            ? t(($) => $.settings.personalTokens.descriptionManager)
-            : t(($) => $.settings.personalTokens.description)
-        }
       />
       <Stack>
         <TableRefresh

@@ -49,9 +49,8 @@ rules it automates in the light scheme, and its color rules again in the dark on
   controls at the right of the same row, at every width a row fits. A list page, an analytics
   section and a settings page use `PageHeader` (`src/components/PageHeader.tsx`), then a gap of
   `md` before the toolbar or content. A section of a page that holds a collection of its own (API
-  tokens, Sending domains) takes the same header at `order={4}`, with a gap of `sm`. A line that
-  says what the page or section is for sits dimmed under the name, inside the header
-  (`description`).
+  tokens, Sending domains) takes the same header at `order={4}`, with a gap of `sm`. No line under
+  the name says what the page or section is for.
 - A header control is the theme's `quiet` button (`headerControl`,
   `src/components/headerControl.ts`): no fill, the text color and the light border of an input,
   size `sm`, with its icon at the right of its label. The variant is defined once in the theme
