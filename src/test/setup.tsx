@@ -12,7 +12,7 @@ import { createMemoryHistory } from '@tanstack/react-router'
 import { http, HttpResponse } from 'msw'
 import { afterEach, beforeAll } from 'vitest'
 import { cleanup } from 'vitest-browser-react'
-import { userEvent } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 
 import { client } from '../generated/site/client.gen.ts'
 import { client as staffClient } from '../generated/staff/client.gen.ts'
@@ -87,12 +87,18 @@ beforeAll(async () =>
 // still mounted makes new requests on its own (a cleared query cache reads everything again),
 // which would reach the worker after its handlers are reset.
 const FLUSH_PATH = '/__flush'
+// The viewport the file starts at. A test that needs another width sets it; it is put back after
+// the test, so no later test runs at the size an earlier one left.
+const VIEWPORT = { width: window.innerWidth, height: window.innerHeight }
 afterEach(async () => {
   await cleanup()
   // Playwright's pointer stays where the last test left it. A hover (a tooltip's) would then
   // open on whatever the next test renders under it, so the pointer goes back to the corner.
   // Forced: the body needs no actionability checks, which cost a round trip each.
   await userEvent.unhover(document.body, { force: true })
+  if (window.innerWidth !== VIEWPORT.width || window.innerHeight !== VIEWPORT.height) {
+    await page.viewport(VIEWPORT.width, VIEWPORT.height)
+  }
   await settled()
   worker.use(http.get(FLUSH_PATH, () => new HttpResponse(null)))
   await fetch(FLUSH_PATH)

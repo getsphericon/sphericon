@@ -426,20 +426,15 @@ test('a sortable header orders the list; the default order is the plain URL', as
 test('the archive selector starts the toolbar before search at both widths', async () => {
   worker.use(handleSiteAutomationsList({ body: page([WELCOME]) }))
   const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
-  const { innerWidth, innerHeight } = window
-  try {
-    const checkWidth = async (width: number) => {
-      await browserPage.viewport(width, 800)
-      const view = screen.getByText('Current', { exact: true }).element().getBoundingClientRect()
-      const search = screen
-        .getByRole('textbox', { name: 'Search by name' })
-        .element()
-        .getBoundingClientRect()
-      expect(view.left).toBeLessThan(search.left)
-    }
-    await checkWidth(1280)
-    await checkWidth(390)
-  } finally {
-    await browserPage.viewport(innerWidth, innerHeight)
+  const checkWidth = async (width: number) => {
+    await browserPage.viewport(width, 800)
+    const view = screen.getByText('Current', { exact: true }).element().getBoundingClientRect()
+    const search = screen
+      .getByRole('textbox', { name: 'Search by name' })
+      .element()
+      .getBoundingClientRect()
+    expect(view.left).toBeLessThan(search.left)
   }
+  await checkWidth(1280)
+  await checkWidth(390)
 })

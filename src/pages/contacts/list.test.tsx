@@ -376,7 +376,6 @@ test('removing one active filter keeps the other filters and resets the page, ev
 })
 
 test('the contact search moves above the filter reset and Refresh on narrow screens', async () => {
-  const { innerWidth, innerHeight } = window
   worker.use(handleSiteContactsList({ body: page([BOB]) }))
   const { screen } = await renderWithRouter(
     <ContactsListPage />,
@@ -386,20 +385,16 @@ test('the contact search moves above the filter reset and Refresh on narrow scre
   const search = screen.getByRole('textbox', { name: 'Search by email' }).element()
   const filter = screen.getByRole('button', { name: 'Clear filters' }).element()
   const actions = screen.getByRole('button', { name: 'Refresh' }).element()
-  try {
-    await browserPage.viewport(390, 800)
-    await expect
-      .poll(() => search.getBoundingClientRect().bottom <= filter.getBoundingClientRect().top)
-      .toBe(true)
-    expect(filter.getBoundingClientRect().top).toBeLessThan(actions.getBoundingClientRect().bottom)
-    expect(actions.getBoundingClientRect().top).toBeLessThan(filter.getBoundingClientRect().bottom)
-    await browserPage.viewport(1280, 800)
-    await expect
-      .poll(() => search.getBoundingClientRect().bottom > filter.getBoundingClientRect().top)
-      .toBe(true)
-  } finally {
-    await browserPage.viewport(innerWidth, innerHeight)
-  }
+  await browserPage.viewport(390, 800)
+  await expect
+    .poll(() => search.getBoundingClientRect().bottom <= filter.getBoundingClientRect().top)
+    .toBe(true)
+  expect(filter.getBoundingClientRect().top).toBeLessThan(actions.getBoundingClientRect().bottom)
+  expect(actions.getBoundingClientRect().top).toBeLessThan(filter.getBoundingClientRect().bottom)
+  await browserPage.viewport(1280, 800)
+  await expect
+    .poll(() => search.getBoundingClientRect().bottom > filter.getBoundingClientRect().top)
+    .toBe(true)
 })
 
 test('overflowing active filters scroll while the clear action stays available', async () => {
