@@ -383,22 +383,17 @@ test('without contacts:export and contacts:erase the profile offers Edit and no 
 })
 
 test('a narrow profile keeps Edit visible and offers permitted contact actions in a menu', async () => {
-  const { innerWidth, innerHeight } = window
   worker.use(handleSiteContactsGet({ body: ADA }), holding(['contacts:erase']))
-  try {
-    await browserPage.viewport(390, 800)
-    const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
-    await expect.element(screen.getByRole('link', { name: 'Edit' })).toBeVisible()
-    await screen.getByRole('button', { name: 'Contact actions' }).click()
-    await expect
-      .element(screen.getByRole('menuitem', { name: 'Export data' }))
-      .not.toBeInTheDocument()
-    await screen.getByRole('menuitem', { name: 'Erase' }).click()
-    await expect.element(screen.getByRole('dialog')).toBeVisible()
-    await expectAccessible()
-  } finally {
-    await browserPage.viewport(innerWidth, innerHeight)
-  }
+  await browserPage.viewport(390, 800)
+  const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
+  await expect.element(screen.getByRole('link', { name: 'Edit' })).toBeVisible()
+  await screen.getByRole('button', { name: 'Contact actions' }).click()
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'Export data' }))
+    .not.toBeInTheDocument()
+  await screen.getByRole('menuitem', { name: 'Erase' }).click()
+  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  await expectAccessible()
 })
 
 test('contacts:erase erases a contact only after confirming the irreversible action', async () => {
