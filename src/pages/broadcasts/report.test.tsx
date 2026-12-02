@@ -179,7 +179,7 @@ test('says no click is recorded while none is', async () => {
   const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
 
   await screen.getByRole('tab', { name: 'Clicked links' }).click()
-  await expect.element(screen.getByText('No click is recorded yet.')).toBeVisible()
+  await expect.element(screen.getByText('No click is recorded yet')).toBeVisible()
 })
 
 test('shows the hold alert when the broadcast is on hold', async () => {

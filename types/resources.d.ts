@@ -715,7 +715,7 @@ export default interface Resources {
         "sent": "of {{count, number}} sent" | "of {{count, number}} sent",
         "tracked": "of {{count, number}} tracked sent" | "of {{count, number}} tracked sent"
       },
-      "noClicks": "No click is recorded yet.",
+      "noClicks": "No click is recorded yet",
       "sentAt": "Sent {{date}}",
       "spamComplaints": "Spam complaints",
       "subject": "Subject: {{subject}}"

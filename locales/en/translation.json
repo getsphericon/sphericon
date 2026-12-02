@@ -722,7 +722,7 @@
       "tracked_one": "of {{count, number}} tracked sent",
       "tracked_other": "of {{count, number}} tracked sent"
     },
-    "noClicks": "No click is recorded yet.",
+    "noClicks": "No click is recorded yet",
     "sentAt": "Sent {{date}}",
     "spamComplaints": "Spam complaints",
     "subject": "Subject: {{subject}}"
