@@ -44,6 +44,11 @@ func (ConfirmationRef) stamp(*ent.OutboundMessageScopedCreate) {}
 
 func (ConfirmationRef) owners() (broadcastID, automationID int64) { return 0, 0 }
 
+// policy: a message about the person's own address (ADR 0013) neither counts nor waits under the
+// limits of its recipient (ADR 0178). It is no Transactional message, so the Provider limit, the
+// Send cap and the provider defer it as they defer marketing (ADR 0023).
+func (ConfirmationRef) policy() kindPolicy { return kindPolicy{defers: true} }
+
 // mode is the confirmation mode of who asked; an asker no constant names is the zero Mode, which
 // Send-eligibility refuses.
 func (r ConfirmationRef) mode() eligibility.Mode {

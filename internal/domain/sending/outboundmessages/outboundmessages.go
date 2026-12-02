@@ -459,6 +459,9 @@ func (r Request) Kind() outboundmessage.Kind { return r.Ref.Kind() }
 // Mode is what Send-eligibility checks the message for: its Ref's.
 func (r Request) Mode() eligibility.Mode { return r.Ref.mode() }
 
+// policy is what the limits on the way out may make the message do: its Ref's.
+func (r Request) policy() kindPolicy { return r.Ref.policy() }
+
 // source is the unsubscribe Sending source of a marketing message ("broadcasts",
 // "automation:<id>"), "" for a message that carries none.
 func (r Request) source() string { return r.Mode().Source() }
@@ -689,13 +692,13 @@ func (m *Module) window(ctx context.Context, s *ent.Scoped, req *Request, dest s
 }
 
 // judgeWindow reads the Sending window for req at now (ADR 0134): a message that may wait
-// (recipientLimitsOf) is judged by the window of its Channel that holds its number, the one target a
+// (kindPolicy.waits) is judged by the window of its Channel that holds its number, the one target a
 // text has, and by the Contact's time zone; a Channel no window holds is open. Any other message is
 // open whatever the hour.
 func (m *Module) judgeWindow(ctx context.Context, s *ent.Scoped, req Request, targets []target) (sendingwindow.Judgement, error) {
-	limits, err := recipientLimitsOf(req.Kind())
-	if err != nil || !limits.waits {
-		return sendingwindow.Judgement{Open: true}, err
+	policy := req.policy()
+	if !policy.waits {
+		return sendingwindow.Judgement{Open: true}, nil
 	}
 	rule, err := m.windows.Rule(ctx, s, req.Channel())
 	if err != nil {
@@ -826,11 +829,12 @@ func (m *Module) stopOf(ctx context.Context, s *ent.Scoped, g gateResult, req Re
 		// The claim is dropped so the same Request can run again.
 		return &Result{Outcome: Held, Hold: reason}, err
 	}
-	if wait := deferralBackoff(err); wait > 0 && req.Kind() != outboundmessage.KindTransactional {
+	policy := req.policy()
+	if wait := deferralBackoff(err); wait > 0 && policy.defers {
 		// The provider answered "too fast" or "quota exceeded": it refused the
 		// message, so nothing left. A Deferral, like our own spent limit: the claim
 		// is dropped, no attempt is consumed and the same Request runs again later.
-		// Transactional mail never defers (ADR 0023): it falls through to the
+		// A message that never defers (Transactional, ADR 0023) falls through to the
 		// retryable error, which releases the claim for the caller's retry.
 		return &Result{Outcome: Deferral, Cause: deferralcause.SlowDown, Wait: wait}, err
 	}
