@@ -709,9 +709,9 @@ export default interface Resources {
       },
       "channelAll": "Every channel",
       "channelDescriptions": {
-        "email": "A designed message with a subject, from your sending domain.",
-        "sms": "A short text message to a phone number.",
-        "telegram": "A message from your bot, with an image and link buttons."
+        "email": "A designed message with a subject, from your sending domain",
+        "sms": "A short text message to a phone number",
+        "telegram": "A message from your bot, with an image and link buttons"
       },
       "channelFilter": "Channel",
       "channelLabel": "Channel",
