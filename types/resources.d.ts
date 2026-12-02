@@ -709,7 +709,6 @@ export default interface Resources {
       },
       "channelAll": "Every channel",
       "channelFilter": "Channel",
-      "channelHint": "Fixed once the broadcast is created: its content is written for this channel only.",
       "channelLabel": "Channel",
       "channelNone": "No channel can send yet: add an integration first.",
       "channelNoneLink": "Set up channels",
@@ -719,6 +718,7 @@ export default interface Resources {
         "sms": "SMS",
         "telegram": "Telegram"
       },
+      "createDescription": "A broadcast is written for one channel. You can't change its channel after the broadcast is created.",
       "createTitle": "New broadcast",
       "deliveryHint": "Send now, or schedule it for a future time. Only draft broadcasts can be sent.",
       "deliveryLabel": "Delivery",

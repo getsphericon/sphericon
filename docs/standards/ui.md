@@ -64,6 +64,11 @@ rules it automates in the light scheme, and its color rules again in the dark on
   the same label; an `AddMenu` is named for the whole choice ("Add contacts"), and the empty state
   offers its first way ("Add contact"). What acts on the table (Refresh, an export, a delete of
   every row) is not in the header but at the table ("Lists and tables").
+- A text about the whole page or form (what it is for, what can't be changed once it is created)
+  is a description under the title (Cloudscape's form header), not an info alert: Cloudscape keeps
+  the info alert from replacing regular content. A text about one field is that field's
+  `description`. An alert is for a state the person has to know about now (an error, a missing
+  prerequisite).
 - **A page of one resource** has, at the right of its title: its state actions (Publish, Revert,
   Deactivate), then Edit (`EditLink`, a pencil), then its menu (`ResourceActionsMenu`): three
   vertical dots, named for the resource ("Contact actions") in its tooltip and for a screen reader.

@@ -1,4 +1,4 @@
-import { Fieldset, Group, Modal, Stack, Title } from '@mantine/core'
+import { Fieldset, Group, Modal, Stack, Text, Title } from '@mantine/core'
 import type { MantineSize } from '@mantine/core'
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import type {
@@ -68,6 +68,8 @@ interface EditTexts {
 
 interface ResourceTexts extends EditTexts {
   createTitle: string
+  // What the create page is for, under its title (docs/standards/ui.md, "Page header").
+  createDescription?: string
   created: string
 }
 
@@ -191,7 +193,10 @@ export function defineResource<
 
     return (
       <Stack>
-        <Title order={1}>{texts.createTitle}</Title>
+        <div>
+          <Title order={1}>{texts.createTitle}</Title>
+          {texts.createDescription ? <Text c="dimmed">{texts.createDescription}</Text> : null}
+        </div>
         <resource.Form
           form={form}
           isPending={mutation.isPending}

@@ -100,7 +100,6 @@ function ChannelStep({ onChoose }: { onChoose: (channel: BroadcastChannel) => vo
     <Stack>
       <Radio.Group
         label={t(($) => $.broadcasts.channelLabel)}
-        description={t(($) => $.broadcasts.channelHint)}
         value={value}
         onChange={(next) => setChosen(zBroadcastChannel.parse(next))}
       >

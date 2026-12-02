@@ -22,6 +22,7 @@ const broadcastResource = defineResource({
   idParam: 'broadcastId',
   texts: (t) => ({
     createTitle: t(($) => $.broadcasts.createTitle),
+    createDescription: t(($) => $.broadcasts.createDescription),
     editTitle: t(($) => $.broadcasts.editTitle),
     created: t(($) => $.notifications.broadcastCreated),
     updated: t(($) => $.notifications.broadcastUpdated),
