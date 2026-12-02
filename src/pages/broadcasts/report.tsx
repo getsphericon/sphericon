@@ -20,6 +20,7 @@ import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as broadcastsReportRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.tsx'
 import { BroadcastFigureTable, BroadcastHeadline } from './BroadcastFigures.tsx'
 import { BroadcastHoldAlert } from './BroadcastHold.tsx'
+import { useBroadcastKind } from './BroadcastKind.tsx'
 import { BroadcastProgress } from './BroadcastProgress.tsx'
 import { BroadcastStatusBadge } from './BroadcastStatusBadge.tsx'
 import { useCancelBroadcast } from './cancelBroadcast.tsx'
@@ -124,6 +125,7 @@ function BroadcastReport() {
   ).data
   const cancelBroadcast = useCancelBroadcast(workspaceId)
   const subject = subjectLine(broadcast)
+  const kind = useBroadcastKind(broadcast.channel)
   // A split by provider with no message sent to any has no tab, as MailboxProviderTable has no
   // table for it: a row of zeros says nothing.
   const providers = broadcast.stats.mailboxProviders?.some((row) => row.delivered.denominator > 0)
@@ -132,10 +134,7 @@ function BroadcastReport() {
 
   return (
     <Stack>
-      <PageHeader
-        title={broadcast.name}
-        rightSection={<BroadcastStatusBadge status={broadcast.status} size="lg" />}
-      >
+      <PageHeader title={broadcast.name} kind={kind}>
         {/* Cancelling stops a send for good, so it is in the menu, never in view. */}
         {broadcast.status === 'sending' && (
           <ResourceActionsMenu label={t(($) => $.broadcasts.actions)}>
@@ -149,11 +148,12 @@ function BroadcastReport() {
           </ResourceActionsMenu>
         )}
       </PageHeader>
+      {/* What the Broadcast is now, its status first; its Channel is in the header. */}
       <Group gap="lg" c="dimmed">
+        <BroadcastStatusBadge status={broadcast.status} />
         {subject !== null && (
           <Text size="sm">{t(($) => $.broadcastReport.subject, { subject })}</Text>
         )}
-        <Text size="sm">{t(($) => $.broadcasts.channels[broadcast.channel])}</Text>
         {broadcast.sentAt && (
           <Text size="sm">
             {t(($) => $.broadcastReport.sentAt, { date: formatDateTime(broadcast.sentAt) })}

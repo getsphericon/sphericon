@@ -1,4 +1,13 @@
-import { Button, Group, Input, Modal, SegmentedControl, Stack, Text, TextInput } from '@mantine/core'
+import {
+  Button,
+  Group,
+  Input,
+  Modal,
+  SegmentedControl,
+  Stack,
+  Text,
+  TextInput,
+} from '@mantine/core'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -72,6 +81,7 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
     channel: zBroadcastChannel.options.find((c) => sendable(c)) ?? '',
   })
   const { channel } = form.values
+  const channelName = (c: BroadcastChannel) => t(($) => $.broadcasts.channels[c])
 
   const mutation = useResourceMutation({
     mutation: siteBroadcastsCreateMutation(),
@@ -110,7 +120,7 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
                   label: (
                     <Group gap={6} justify="center" wrap="nowrap">
                       <Icon size={16} aria-hidden />
-                      <span>{t(($) => $.broadcasts.channels[c])}</span>
+                      <span>{channelName(c)}</span>
                     </Group>
                   ),
                 }
@@ -120,7 +130,7 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
             {unavailable.length > 0 ? (
               <Text size="xs" c="dimmed">
                 {t(($) => $.broadcasts.channelsNeedProvider, {
-                  channels: unavailable.map((c) => t(($) => $.broadcasts.channels[c])).join(', '),
+                  channels: unavailable.map((c) => channelName(c)).join(', '),
                 })}{' '}
                 <AnchorLink size="xs" to={channelsRoute.to} params={{ workspaceId }}>
                   {t(($) => $.broadcasts.channelNoneLink)}

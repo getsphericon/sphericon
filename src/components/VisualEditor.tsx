@@ -1,6 +1,7 @@
-import { Paper, Stack } from '@mantine/core'
+import { Group, Paper, Stack } from '@mantine/core'
 import { EmailEditor } from '@react-email/editor'
 import type { EmailEditorRef } from '@react-email/editor'
+import type { ReactNode } from 'react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
@@ -22,6 +23,8 @@ export interface VisualEditorProps {
   // The editor's theme, read once when the editor mounts: it writes the theme into a document that
   // has none, so it is the Brand kit's palette for a message that is being authored.
   theme: EditorTheme
+  // The surface's own controls beside the merge tags (a Broadcast's template).
+  actions?: ReactNode
 }
 
 type Editor = NonNullable<EmailEditorRef['editor']>
@@ -33,6 +36,7 @@ export function VisualEditor({
   variables,
   propertySources,
   theme,
+  actions,
 }: VisualEditorProps) {
   const { t } = useTranslation()
   const [tiptap, setTiptap] = useState<Editor | null>(null)
@@ -52,12 +56,15 @@ export function VisualEditor({
 
   return (
     <Stack gap="xs">
-      <MergeTagMenu
-        tags={variables}
-        sources={propertySources}
-        disabled={tiptap === null}
-        onInsert={insertVariable}
-      />
+      <Group gap="xs">
+        <MergeTagMenu
+          tags={variables}
+          sources={propertySources}
+          disabled={tiptap === null}
+          onInsert={insertVariable}
+        />
+        {actions}
+      </Group>
       {/* The sheet is white and its text black in both app schemes, on purpose: it is a preview of the
           email, and the email does not follow the app's scheme. The editor's basic theme sets no
           colors of its own, so without this the message would turn dark in the dark scheme while

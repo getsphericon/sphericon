@@ -748,14 +748,28 @@ export default interface Resources {
       "channelFilter": "Channel",
       "channelLabel": "Channel",
       "channelNoneLink": "Set up channels",
-      "channelShown": "Channel: {{channel}}",
       "channels": {
         "email": "Email",
         "sms": "SMS",
         "telegram": "Telegram"
       },
       "channelsLoadError": "Could not load the channels",
-      "channelsNeedProvider": "{{channels}} need a provider first.",
+      "channelsNeedProvider": "No provider yet for {{channels}}.",
+      "checklist": {
+        "from": "From",
+        "fromDefault": "The workspace's default From",
+        "fromIntegration": "The default From of {{integration}}",
+        "modeAt": "At a time",
+        "modeNow": "Now",
+        "name": "Name",
+        "send": "Send",
+        "sendAtMissing": "Pick the time it goes out.",
+        "sendAtNone": "Pick a time",
+        "sendNow": "Right away, once you confirm",
+        "subject": "Subject",
+        "subjectEmpty": "What the inbox shows",
+        "to": "To"
+      },
       "createDescription": "A broadcast is written for one channel. You can't change its channel after the broadcast is created.",
       "createTitle": "New broadcast",
       "createTitles": {
@@ -763,9 +777,6 @@ export default interface Resources {
         "sms": "New SMS broadcast",
         "telegram": "New Telegram broadcast"
       },
-      "deliveryHint": "Send now, or schedule it for a future time. Only draft broadcasts can be sent.",
-      "deliveryLabel": "Delivery",
-      "deliveryUnsaved": "Save your changes first: Send now and Schedule deliver the saved broadcast",
       "editTitle": "Edit broadcast",
       "fromDomainLabel": "From domain",
       "fromEmailLabel": "From address",
@@ -780,6 +791,11 @@ export default interface Resources {
       },
       "integrationDefault": "Workspace default",
       "integrationLabel": "Send through",
+      "kinds": {
+        "email": "Email broadcast",
+        "sms": "SMS broadcast",
+        "telegram": "Telegram broadcast"
+      },
       "nameDescription": "For you and your team: recipients never see it.",
       "nameLabel": "Name",
       "noArchived": "No archived broadcasts",
@@ -798,7 +814,6 @@ export default interface Resources {
       },
       "recipientsLabel": "Recipients",
       "report": "Report",
-      "schedule": "Schedule",
       "scheduleConfirm": {
         "confirm": "Schedule broadcast",
         "countError": "Could not count the recipients",
@@ -808,6 +823,7 @@ export default interface Resources {
         "title": "Schedule this broadcast?"
       },
       "scheduleLabel": "Schedule for",
+      "scheduleReview": "Schedule…",
       "searchPlaceholder": "Search by name",
       "segmentAll": "All contacts",
       "segmentNote": "Unsubscribed contacts are always excluded",
@@ -820,7 +836,7 @@ export default interface Resources {
         "consequence": "It starts sending as soon as you confirm",
         "title": "Send this broadcast now?"
       },
-      "sendNow": "Send now",
+      "sendNowReview": "Send now…",
       "stats": {
         "bounced": "Bounced",
         "cancelled": "Cancelled",
@@ -854,14 +870,18 @@ export default interface Resources {
       "statusFilter": "Status",
       "statusLabel": "Status",
       "subjectLabel": "Subject",
+      "templateReplace": {
+        "confirm": "Replace",
+        "description": "The subject and the message are replaced with the template “{{template}}”. What you wrote here is lost.",
+        "title": "Replace the message?"
+      },
       "testSendButton": "Send test",
       "testSendCaptured": "Captured in your Test inbox, not sent to the address you named",
       "testSendEmailLabel": "Send a test to",
       "testSendFrom": "Sent from {{from}}. Until a sending domain is verified this is the platform's own address, not the one your contacts will see.",
       "testSendPhoneHint": "With its country code, like +1 415 555 0100. The test skips the confirmation check and counts in no figure.",
       "testSendPhoneLabel": "Send a test text to",
-      "useTemplate": "Start from template",
-      "useTemplateNone": "— none —"
+      "useTemplate": "Start from template"
     },
     "capturedMessages": {
       "actions": "Message actions",

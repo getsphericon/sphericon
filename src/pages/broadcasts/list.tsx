@@ -10,7 +10,7 @@ import { FilterSelect } from '../../components/FilterInputs.tsx'
 import { OpenFigure } from '../../components/openFigure/OpenFigure.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { AddButton } from '../../components/PageHeader.tsx'
-import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
+import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { ActiveTableFilters } from '../../components/TableFilters.tsx'
 import { useTableSearch } from '../../components/useTableSearch.tsx'
@@ -128,9 +128,7 @@ export function BroadcastsListPage() {
         loadErrorTitle={t(($) => $.alerts.broadcastLoadErrorTitle)}
         collection={t(($) => $.nav.broadcasts)}
         pageHeader={{
-          add: (
-            <AddButton label={t(($) => $.broadcasts.addBroadcast)} onClick={openCreate} />
-          ),
+          add: <AddButton label={t(($) => $.broadcasts.addBroadcast)} onClick={openCreate} />,
           view: (
             <ArchiveViewControl
               archived={archived}

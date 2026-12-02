@@ -1,6 +1,7 @@
-import { Input, Textarea } from '@mantine/core'
+import { Group, Input, Stack, Textarea } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
 import { lazy, Suspense, useMemo, useState } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { siteBrandKitGetOptions } from '../generated/site/@tanstack/react-query.gen.ts'
@@ -30,13 +31,21 @@ export interface MessageEditorProps {
   // the Event its Enrollment began on (#752), and the Events earlier Wait for events arrived on (ADR
   // 0136).
   bound?: BoundTags
+  // The surface's own controls beside the merge tags (a Broadcast's template).
+  actions?: ReactNode
 }
 
 // The visual editor for a message (ADR 0040), shared by every place that holds one. A message
 // with no document and a body opens as editable source and is never loaded into the editor,
 // which would drop what it does not model. The mode is decided once, when the editor mounts,
 // so clearing the source text does not flip it into the editor mid-typing.
-export function MessageEditor({ doc, body, onChange, bound = NOTHING_BOUND }: MessageEditorProps) {
+export function MessageEditor({
+  doc,
+  body,
+  onChange,
+  bound = NOTHING_BOUND,
+  actions,
+}: MessageEditorProps) {
   const { t } = useTranslation()
   const [asSource] = useState(() => doc === null && body !== '')
   const [initial] = useState(doc)
@@ -56,14 +65,17 @@ export function MessageEditor({ doc, body, onChange, bound = NOTHING_BOUND }: Me
 
   if (asSource) {
     return (
-      <Textarea
-        label={t(($) => $.messageEditor.sourceLabel)}
-        description={t(($) => $.messageEditor.sourceHint)}
-        autosize
-        minRows={12}
-        value={body}
-        onChange={(event) => onChange({ body: event.currentTarget.value })}
-      />
+      <Stack gap="xs">
+        {actions ? <Group gap="xs">{actions}</Group> : null}
+        <Textarea
+          label={t(($) => $.messageEditor.sourceLabel)}
+          description={t(($) => $.messageEditor.sourceHint)}
+          autosize
+          minRows={12}
+          value={body}
+          onChange={(event) => onChange({ body: event.currentTarget.value })}
+        />
+      </Stack>
     )
   }
 
@@ -78,6 +90,7 @@ export function MessageEditor({ doc, body, onChange, bound = NOTHING_BOUND }: Me
             variables={channelTags('email', bound)}
             propertySources={bound.sources}
             theme={theme}
+            actions={actions}
             onChange={(next) => onChange({ doc: next })}
           />
         </Suspense>
