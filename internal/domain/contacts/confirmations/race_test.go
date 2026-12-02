@@ -32,8 +32,11 @@ func TestAConfirmationThatLosesTheRaceAnswersWithTheOneThatStands(t *testing.T) 
 
 	var first *ent.Confirmation
 	release := env.HoldOpen(t, scope, func(ts *ent.Scoped, _ events.Publisher) error {
+		if err := confs.ImportIn(ctx, ts, confirmations.ConfirmInput{Channel: channels.SMS, Destination: number, Evidence: evidence}); err != nil {
+			return err
+		}
 		var err error
-		first, err = confs.ConfirmSMSIn(ctx, ts, number, evidence)
+		first, err = ts.Confirmation().Query().Where(confirmation.ChannelEQ(channels.SMS), confirmation.DestinationEQ(number)).Only(ctx)
 		return err
 	})
 
