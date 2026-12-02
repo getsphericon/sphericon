@@ -1,4 +1,4 @@
-import { Button, Card, Group, Progress, Radio, Stack, Text, TextInput, Title } from '@mantine/core'
+import { Button, Card, Group, Progress, Radio, Stack, Text, TextInput } from '@mantine/core'
 import { useCounter } from '@mantine/hooks'
 import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
@@ -6,6 +6,7 @@ import type { SubmitEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CenteredLayout } from '../../components/CenteredLayout.tsx'
+import { PageHeader } from '../../components/PageHeader.tsx'
 import {
   siteSignupSurveySubmitMutation,
   siteUserGetMeQueryKey,
@@ -148,7 +149,7 @@ export function SignupSurveyPage() {
             <Text size="sm" c="dimmed">
               {t(($) => $.signupSurvey.progress, { current: index + 1, total: steps.length })}
             </Text>
-            <Title order={1}>{step.title}</Title>
+            <PageHeader title={step.title} />
             <Radio.Group
               key={step.question}
               aria-label={step.title}

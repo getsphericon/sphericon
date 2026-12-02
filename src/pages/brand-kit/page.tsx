@@ -9,7 +9,6 @@ import {
   Text,
   Textarea,
   TextInput,
-  Title,
 } from '@mantine/core'
 import { modals } from '@mantine/modals'
 import { useQueryClient, useSuspenseQueries } from '@tanstack/react-query'
@@ -17,6 +16,7 @@ import { createContext, use } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
+import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import {
@@ -269,7 +269,7 @@ export function BrandKitPage() {
 
   return (
     <Stack>
-      <Title order={1}>{t(($) => $.brandKit.title)}</Title>
+      <PageHeader title={t(($) => $.brandKit.title)} />
       <QueryBoundary fallback={<BlockSkeleton />} errorTitle={t(($) => $.brandKit.loadErrorTitle)}>
         <BrandKit workspaceId={workspaceId} />
       </QueryBoundary>

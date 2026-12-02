@@ -1106,6 +1106,7 @@ export default interface Resources {
         "perDayLabel": "Messages per 24 hours"
       },
       "signupItem": {
+        "actions": "Sign-up item actions",
         "currentVersion": "Current version: {{label}}, published {{date}}",
         "delete": "Delete",
         "deleteDescription": "It leaves the sign-up form, its public page and the list at once, and cannot be restored. Its published versions and the answers Users gave stay.",

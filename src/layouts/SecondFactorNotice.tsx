@@ -1,6 +1,7 @@
-import { Alert, Button, Card, Divider, Group, Stack, Text, Title } from '@mantine/core'
+import { Alert, Button, Card, Divider, Group, Stack, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
+import { PageHeader } from '../components/PageHeader.tsx'
 import { ButtonLink } from '../components/RouterLink.tsx'
 import type { SiteWorkspaceResource } from '../generated/site/types.gen.ts'
 import { useFormat } from '../hooks/useFormat.ts'
@@ -42,7 +43,7 @@ export function SecondFactorBlocked({
   return (
     <Card withBorder maw={560} mx="auto" mt="xl" p="xl">
       <Stack>
-        <Title order={1}>{t(($) => $.secondFactorRequirement.blockedTitle)}</Title>
+        <PageHeader title={t(($) => $.secondFactorRequirement.blockedTitle)} />
         <Text c="dimmed">{t(($) => $.secondFactorRequirement.blockedDescription)}</Text>
         <Group>
           <ButtonLink to={securityRoute.to}>{t(($) => $.secondFactorRequirement.setUp)}</ButtonLink>

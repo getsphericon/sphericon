@@ -1118,6 +1118,7 @@
       "perDayLabel": "Messages per 24 hours"
     },
     "signupItem": {
+      "actions": "Sign-up item actions",
       "currentVersion": "Current version: {{label}}, published {{date}}",
       "delete": "Delete",
       "deleted": "Deleted",

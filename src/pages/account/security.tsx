@@ -1,15 +1,4 @@
-import {
-  Alert,
-  Badge,
-  Button,
-  Code,
-  Group,
-  Image,
-  SimpleGrid,
-  Stack,
-  Text,
-  Title,
-} from '@mantine/core'
+import { Alert, Badge, Button, Code, Group, Image, SimpleGrid, Stack, Text } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -395,7 +384,7 @@ export function SecurityPage() {
 
   return (
     <Stack maw={420}>
-      <Title order={1}>{t(($) => $.security.title)}</Title>
+      <PageHeader title={t(($) => $.security.title)} />
       <PageHeader
         order={4}
         title={t(($) => $.security.twoFactorTitle)}

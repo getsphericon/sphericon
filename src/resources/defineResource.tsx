@@ -1,4 +1,4 @@
-import { Fieldset, Group, Modal, Stack, Title } from '@mantine/core'
+import { Fieldset, Modal, Stack } from '@mantine/core'
 import type { MantineSize } from '@mantine/core'
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import type {
@@ -15,6 +15,7 @@ import type { ComponentType, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { LeaveDialog } from '../components/LeaveDialog.tsx'
+import { PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { ViewLink } from '../components/ResourceLinks.tsx'
 import { PageSkeleton } from '../components/Skeletons.tsx'
@@ -193,7 +194,7 @@ export function defineResource<
 
     return (
       <Stack>
-        <Title order={1}>{title ?? texts.createTitle}</Title>
+        <PageHeader title={title ?? texts.createTitle} />
         <resource.Form
           form={form}
           isPending={mutation.isPending}
@@ -466,12 +467,7 @@ export function defineEditForm<
 
     return (
       <Stack>
-        {titled && (
-          <Group justify="space-between" align="center" wrap="nowrap">
-            <Title order={1}>{texts.editTitle}</Title>
-            {headerActions}
-          </Group>
-        )}
+        {titled && <PageHeader title={texts.editTitle}>{headerActions}</PageHeader>}
         {session.context.changed && (
           <ChangedNotice
             isDirty={() => dirty(form.getValues())}

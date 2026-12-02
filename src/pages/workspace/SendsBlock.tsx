@@ -1,4 +1,4 @@
-import { Card, Group, SimpleGrid, Stack, Text } from '@mantine/core'
+import { Button, Card, SimpleGrid, Stack, Text } from '@mantine/core'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -187,7 +187,7 @@ export function SendsBlock({ workspaceId }: { workspaceId: string }) {
     <Card withBorder padding="lg">
       <Stack gap="md">
         <PageHeader order={4} title={t(($) => $.overview.sends.title)}>
-          <Group gap="xs">
+          <Button.Group>
             {/* An automation is created in a modal of its list, which a page of another feature
                 cannot open (easement.yml, web-pages): its Add leads to the list. */}
             <AddButtonLink
@@ -200,7 +200,7 @@ export function SendsBlock({ workspaceId }: { workspaceId: string }) {
               to={broadcastsCreateRoute.to}
               params={{ workspaceId }}
             />
-          </Group>
+          </Button.Group>
         </PageHeader>
         <QueryBoundary
           fallback={<BlockSkeleton />}

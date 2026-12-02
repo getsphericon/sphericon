@@ -2,6 +2,7 @@ import { Alert, Card, Stack, Switch, Text, Title } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../components/Skeletons.tsx'
 import { ReleaseAlert } from '../components/UpdateBanner.tsx'
@@ -97,7 +98,7 @@ export function ConsoleInstancePage() {
 
   return (
     <Stack maw={720}>
-      <Title order={1}>{t(($) => $.console.instance.title)}</Title>
+      <PageHeader title={t(($) => $.console.instance.title)} />
       <QueryBoundary
         fallback={<BlockSkeleton />}
         errorTitle={t(($) => $.console.instance.loadError)}

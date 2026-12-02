@@ -1,7 +1,8 @@
-import { Anchor, Card, Stack, Text, Title } from '@mantine/core'
+import { Anchor, Card, Stack, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import { CenteredLayout } from '../components/CenteredLayout.tsx'
+import { PageHeader } from '../components/PageHeader.tsx'
 import { useUnsubscribeCopy } from '../hooks/useUnsubscribeCopy.ts'
 import { Route as unsubscribedRoute } from '../routes/unsubscribed.tsx'
 
@@ -18,7 +19,7 @@ export function UnsubscribedPage() {
     <CenteredLayout maw={460} align="center">
       <Card withBorder w="100%" padding="xl">
         <Stack align="center" gap="sm">
-          <Title order={1}>{t(($) => $.unsubscribed.title)}</Title>
+          <PageHeader title={t(($) => $.unsubscribed.title)} />
           <Text c="dimmed" ta="center">
             {copy.done}
           </Text>

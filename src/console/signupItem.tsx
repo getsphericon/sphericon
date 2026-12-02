@@ -4,23 +4,27 @@ import {
   Button,
   Card,
   Group,
+  Menu,
   Stack,
   Switch,
   Table,
   Tabs,
   Text,
-  TextInput,
   Textarea,
+  TextInput,
   Title,
 } from '@mantine/core'
 import { useForm } from '@mantine/form'
+import { IconTrash } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
 import { LegalMarkdown } from '../components/LegalMarkdown.tsx'
+import { PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
+import { ResourceActionsMenu } from '../components/ResourceActionsMenu.tsx'
 import { AnchorLink } from '../components/RouterLink.tsx'
 import { PageSkeleton } from '../components/Skeletons.tsx'
 import { TableRefresh } from '../components/TableRefresh.tsx'
@@ -76,8 +80,9 @@ function TitleForm({ item }: { item: StaffSignupItemResource }) {
 
 // Delete the item: it leaves the sign-up form, its public page and the list, and cannot be put
 // back, so the page goes back to the list. As it cannot be undone, the item's key is typed first
-// (docs/standards/ui.md, "Deleting").
-function DeleteButton({ item }: { item: StaffSignupItemResource }) {
+// (docs/standards/ui.md, "Deleting"). It is the last item of the page's actions menu, red: a
+// destructive action never stands in view (docs/standards/ui.md, "Page header").
+function DeleteItem({ item }: { item: StaffSignupItemResource }) {
   const { t } = useTranslation()
   const confirm = useConfirmation()
   const navigate = useNavigate()
@@ -89,10 +94,10 @@ function DeleteButton({ item }: { item: StaffSignupItemResource }) {
   })
 
   return (
-    <Button
+    <Menu.Item
       color="red"
-      variant="light"
-      loading={mutation.isPending}
+      leftSection={<IconTrash size={16} />}
+      disabled={mutation.isPending}
       onClick={() =>
         confirm({
           title: t(($) => $.console.signupItem.deleteTitle),
@@ -104,7 +109,7 @@ function DeleteButton({ item }: { item: StaffSignupItemResource }) {
       }
     >
       {t(($) => $.console.signupItem.delete)}
-    </Button>
+    </Menu.Item>
   )
 }
 
@@ -312,23 +317,28 @@ function ConsoleSignupItem() {
 
   return (
     <Stack>
-      <Group justify="space-between" align="flex-start">
-        <Stack gap={4}>
-          <Title order={1}>{item.title}</Title>
-          <Group gap="xs">
+      <PageHeader
+        title={item.title}
+        rightSection={
+          <>
             <Badge variant="light">{t(($) => $.console.signupItems.kind[item.kind])}</Badge>
             {deleted ? (
               <Badge color="gray" variant="outline">
                 {t(($) => $.console.signupItem.deleted)}
               </Badge>
             ) : null}
-            <Text size="sm" c="dimmed">
-              {item.key}
-            </Text>
-          </Group>
-        </Stack>
-        {deleted ? null : <DeleteButton item={item} />}
-      </Group>
+          </>
+        }
+      >
+        {deleted ? null : (
+          <ResourceActionsMenu label={t(($) => $.console.signupItem.actions)}>
+            <DeleteItem item={item} />
+          </ResourceActionsMenu>
+        )}
+      </PageHeader>
+      <Text size="sm" c="dimmed">
+        {item.key}
+      </Text>
       {item.discardedAt ? (
         <Alert color="gray" variant="light">
           {t(($) => $.console.signupItem.deletedDescription, {

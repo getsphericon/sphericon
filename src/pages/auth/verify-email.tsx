@@ -1,4 +1,4 @@
-import { Button, Card, Group, Loader, Stack, Text, Title } from '@mantine/core'
+import { Button, Card, Group, Loader, Stack, Text } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useMutation, useSuspenseQuery } from '@tanstack/react-query'
 import { Navigate, useNavigate } from '@tanstack/react-router'
@@ -7,6 +7,7 @@ import { useErrorBoundary } from 'react-error-boundary'
 import { useTranslation } from 'react-i18next'
 
 import { CenteredLayout } from '../../components/CenteredLayout.tsx'
+import { PageHeader } from '../../components/PageHeader.tsx'
 import { PasswordField } from '../../components/PasswordField.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
@@ -39,7 +40,7 @@ function SpentLink() {
   const { t } = useTranslation()
   return (
     <StatusCard>
-      <Title order={1}>{t(($) => $.verifyEmail.errorTitle)}</Title>
+      <PageHeader title={t(($) => $.verifyEmail.errorTitle)} />
       <Text c="dimmed" ta="center">
         {t(($) => $.verifyEmail.errorBody)}
       </Text>
@@ -56,7 +57,7 @@ function VerificationFailed() {
   const { resetBoundary } = useErrorBoundary()
   return (
     <StatusCard>
-      <Title order={1}>{t(($) => $.verifyEmail.errorTitle)}</Title>
+      <PageHeader title={t(($) => $.verifyEmail.errorTitle)} />
       <Text c="dimmed" ta="center">
         {t(($) => $.verifyEmail.errorMessage)}
       </Text>
@@ -113,7 +114,7 @@ function PasswordForm({ token }: { token: string }) {
 
   return (
     <CenteredLayout maw={420}>
-      <Title order={1}>{t(($) => $.verifyEmail.title)}</Title>
+      <PageHeader title={t(($) => $.verifyEmail.title)} />
       <Text c="dimmed">{t(($) => $.verifyEmail.otherBrowserBody)}</Text>
 
       <form

@@ -1,4 +1,4 @@
-import { Button, FileInput, Stack, Text, Title } from '@mantine/core'
+import { Button, FileInput, Stack, Text } from '@mantine/core'
 import { IconFileTypeCsv } from '@tabler/icons-react'
 import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
+import { PageHeader } from '../../components/PageHeader.tsx'
 import { siteContactImportsUploadMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { Route as importRoute } from '../../routes/workspaces/$workspaceId/contacts/import.tsx'
 import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/$importId.tsx'
@@ -18,7 +19,7 @@ export function ContactImportUploadPage() {
   const navigate = useNavigate()
   return (
     <Stack maw={640}>
-      <Title order={1}>{t(($) => $.contactImports.uploadTitle)}</Title>
+      <PageHeader title={t(($) => $.contactImports.uploadTitle)} />
       <ContactImportUpload
         workspaceId={workspaceId}
         onUploaded={(importId) =>

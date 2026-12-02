@@ -1,7 +1,8 @@
-import { Box, Card, Group, SimpleGrid, Stack, Text, ThemeIcon, Title } from '@mantine/core'
+import { Box, Card, Group, SimpleGrid, Stack, Text, ThemeIcon } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink, CardLink } from '../../components/RouterLink.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
@@ -21,7 +22,7 @@ export function BroadcastChannelChoicePage() {
   return (
     <Stack>
       <div>
-        <Title order={1}>{t(($) => $.broadcasts.createTitle)}</Title>
+        <PageHeader title={t(($) => $.broadcasts.createTitle)} />
         <Text c="dimmed">{t(($) => $.broadcasts.createDescription)}</Text>
       </div>
       <QueryBoundary

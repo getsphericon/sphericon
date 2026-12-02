@@ -47,13 +47,18 @@ rules it automates in the light scheme, and its color rules again in the dark on
 [creation](https://cloudscape.design/patterns/resource-management/create/) and
 [button dropdown](https://cloudscape.design/components/button-dropdown/).
 
-- Every page opens with its name as `Title order={1}` at the theme's size, at the left, and its
-  controls at the right of the same row, at every width a row fits. Every page with controls or
-  a mark beside its name (a list, a resource, settings, analytics) uses `PageHeader`
-  (`src/components/PageHeader.tsx`): what sits beside the name goes in its `leftSection` or
-  `rightSection`, the controls in its children; then a gap of `md` before the toolbar or content. A section of a page that holds a collection of its own (API
-  tokens, Sending domains) takes the same header at `order={4}`, with a gap of `sm`. No line under
-  the name says what the page or section is for.
+- Every page opens with `PageHeader` (`src/components/PageHeader.tsx`), never a bare `Title`: its
+  name at the theme's `order={1}` size at the left, and its controls at the right of the same
+  row, at every width a row fits. What sits beside the name (an avatar, a status) goes in its
+  `leftSection` or `rightSection`, the controls in its children; then a gap of `md` before the
+  toolbar or content. A section of a page that holds a collection of its own (API tokens, Sending
+  domains) or carries a mark beside its name takes the same header at `order={4}`, with a gap of
+  `sm`. No line under the name says what the page or section is for.
+- A page that is one collection and nothing else (a Channel's providers, Webhooks) puts the
+  collection's Add in the page's own header (`SettingsFrame`'s `renderAdd`); the collection draws
+  no section header under it, so its name does not repeat under the page's.
+- Several header controls beside one name are one `Button.Group`, never loose buttons with a gap
+  between them.
 - A header control is the theme's `quiet` button (`headerControl`,
   `src/components/headerControl.ts`): no fill, the text color and the light border of an input,
   size `sm`, with the action's icon at the left of its label. The right side is kept for a
@@ -73,9 +78,11 @@ rules it automates in the light scheme, and its color rules again in the dark on
   the info alert from replacing regular content. A text about one field is that field's
   `description`. An alert is for a state the person has to know about now (an error, a missing
   prerequisite).
-- **A page of one resource** has, at the right of its title: its state actions (Publish, Revert,
-  Deactivate), then Edit (`EditLink`, a pencil), then its menu (`ResourceActionsMenu`): three
-  vertical dots, named for the resource ("Contact actions") in its tooltip and for a screen reader.
+- **A page of one resource** has, at the right of its title: Publish, the filled action of its
+  state, then one `Button.Group` of the other state actions (Revert, Deactivate), Edit
+  (`EditLink`, a pencil) and its menu (`ResourceActionsMenu`): three vertical dots, named for the
+  resource ("Contact actions") in its tooltip and for a screen reader. `DraftControls` draws
+  Publish and Revert and takes the rest of the group as its children.
   The menu holds what is rare (an export of the resource's data) and every destructive action
   (Delete, Erase, Cancel of a send), the destructive ones last and red behind a divider. A
   destructive action never stands in view as a button, even when it is the page's only action:

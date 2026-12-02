@@ -353,7 +353,8 @@ test('deleting asks for the key first, then goes back to the list', async () => 
   )
   const { screen, router } = await renderWithRouter(<ConsoleSignupItemPage />, ITEM)
 
-  await screen.getByRole('button', { name: 'Delete' }).click()
+  await screen.getByRole('button', { name: 'Sign-up item actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Delete' }).click()
   const dialog = screen.getByRole('dialog')
   await expect
     .element(dialog.getByText('leaves the sign-up form, its public page', { exact: false }))

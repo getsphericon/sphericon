@@ -1,4 +1,4 @@
-import { Alert, Box, Button, Group, Modal, Paper, Stack, TextInput, Title } from '@mantine/core'
+import { Alert, Box, Button, Group, Modal, Paper, Stack, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useMemo, useRef, useState } from 'react'
@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 
 import { DraftActions } from '../../components/DraftControls.tsx'
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
+import { PageHeader } from '../../components/PageHeader.tsx'
 import { PostalAddressNotice } from '../../components/PostalAddressNotice.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { ChangedNotice } from '../../editing/ChangedNotice.tsx'
@@ -351,9 +352,9 @@ export function AutomationBuilder({ workspaceId, automation }: AutomationBuilder
       <LeaveDialog dirty={wouldLose(content)} message={t(($) => $.automations.leaveMessage)} />
       {publishReview.modal}
       <Stack gap={0} h="100dvh">
-        <Title order={1} px="md">
-          {t(($) => $.pageTitles.editAutomations)}
-        </Title>
+        <Box px="md">
+          <PageHeader title={t(($) => $.pageTitles.editAutomations)} />
+        </Box>
         <Box pos="relative" flex={1} mih={0}>
           <FlowCanvas
             flow={flow}

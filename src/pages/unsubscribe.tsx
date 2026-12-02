@@ -1,9 +1,10 @@
-import { Alert, Button, Card, Stack, Text, Title } from '@mantine/core'
+import { Alert, Button, Card, Stack, Text } from '@mantine/core'
 import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { CenteredLayout } from '../components/CenteredLayout.tsx'
+import { PageHeader } from '../components/PageHeader.tsx'
 import { sitePublicUnsubscribesPerformMutation } from '../generated/site/@tanstack/react-query.gen.ts'
 import type { IntegrationChannel } from '../generated/site/types.gen.ts'
 import { useUnsubscribeCopy } from '../hooks/useUnsubscribeCopy.ts'
@@ -43,7 +44,7 @@ export function Unsubscribe({
     <CenteredLayout maw={460} align="center">
       <Card withBorder w="100%" padding="xl">
         <Stack align="center" gap="md">
-          <Title order={1}>{t(($) => $.unsubscribe.title)}</Title>
+          <PageHeader title={t(($) => $.unsubscribe.title)} />
           <Text c="dimmed" ta="center">
             {copy.ask}
           </Text>

@@ -19,6 +19,7 @@ import { useTranslation } from 'react-i18next'
 
 import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
+import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import {
@@ -83,7 +84,7 @@ export function ContactImportPage() {
   const { t } = useTranslation()
   return (
     <Stack>
-      <Title order={1}>{t(($) => $.contactImports.title)}</Title>
+      <PageHeader title={t(($) => $.contactImports.title)} />
       <ContactImportDetails workspaceId={workspaceId} importId={importId} />
     </Stack>
   )

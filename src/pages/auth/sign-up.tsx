@@ -1,4 +1,4 @@
-import { Button, Card, Group, Stack, Text, TextInput, Title } from '@mantine/core'
+import { Button, Card, Group, Stack, Text, TextInput } from '@mantine/core'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useCountDown } from 'ahooks'
 import { useState } from 'react'
@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
 import { AuthLayout } from '../../components/AuthLayout.tsx'
+import { PageHeader } from '../../components/PageHeader.tsx'
 import { PasswordField } from '../../components/PasswordField.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { SigninProviders } from '../../components/SigninProviders.tsx'
@@ -118,7 +119,7 @@ export function SignUpPage() {
       <AuthLayout maw={460}>
         <Card withBorder padding="xl">
           <Stack align="center" gap="sm">
-            <Title order={1}>{t(($) => $.signUp.createdTitle)}</Title>
+            <PageHeader title={t(($) => $.signUp.createdTitle)} />
             <Text c="dimmed" ta="center">
               {t(($) => $.signUp.createdBody)}
             </Text>
@@ -136,7 +137,7 @@ export function SignUpPage() {
       <AuthLayout maw={460}>
         <Card withBorder padding="xl">
           <Stack align="center" gap="sm">
-            <Title order={1}>{t(($) => $.signUp.checkEmailTitle)}</Title>
+            <PageHeader title={t(($) => $.signUp.checkEmailTitle)} />
             <Text c="dimmed" ta="center">
               {t(($) => $.signUp.checkEmailBody, { email: sentTo })}
             </Text>
@@ -164,7 +165,7 @@ export function SignUpPage() {
 
   return (
     <AuthLayout>
-      <Title order={1}>{t(($) => $.signUp.title)}</Title>
+      <PageHeader title={t(($) => $.signUp.title)} />
 
       <form onSubmit={form.onSubmit(handleSubmit)}>
         <Stack>

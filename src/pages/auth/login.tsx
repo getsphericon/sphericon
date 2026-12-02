@@ -1,4 +1,4 @@
-import { Alert, Button, Group, Stack, Text, TextInput, Title } from '@mantine/core'
+import { Alert, Button, Group, Stack, Text, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import {
   WebAuthnAbortService,
@@ -13,6 +13,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { AuthLayout } from '../../components/AuthLayout.tsx'
+import { PageHeader } from '../../components/PageHeader.tsx'
 import { PasswordField } from '../../components/PasswordField.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { SigninProviders } from '../../components/SigninProviders.tsx'
@@ -201,7 +202,7 @@ export function LoginPage() {
 
   return (
     <AuthLayout>
-      <Title order={1}>{t(($) => $.login.title)}</Title>
+      <PageHeader title={t(($) => $.login.title)} />
 
       {signinError ? (
         <Alert color="red" title={t(($) => $.signin.errorTitle)}>

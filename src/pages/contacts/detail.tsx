@@ -89,8 +89,8 @@ function ConfirmationRequestButton({ workspaceId, contactId }: ContactParams) {
   )
 }
 
-// Edit beside one Actions menu, the same at every width: a contact has no state action, so the page
-// has no filled button (docs/standards/ui.md, "Page header").
+// Edit and the Actions menu as one button group, the same at every width: a contact has no state
+// action, so the page has no filled button (docs/standards/ui.md, "Page header").
 function ContactActions({ workspaceId, contactId, name }: ContactParams & { name: string }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -99,14 +99,14 @@ function ContactActions({ workspaceId, contactId, name }: ContactParams & { name
   )
 
   return (
-    <Group gap="xs">
+    <Button.Group>
       <EditLink target={{ to: contactsEditRoute.to, params: { workspaceId, contactId } }} />
       {(actions.canExport || actions.canErase) && (
         <ResourceActionsMenu label={t(($) => $.contacts.actions)}>
           <ContactActionItems actions={actions} contactId={contactId} name={name} />
         </ResourceActionsMenu>
       )}
-    </Group>
+    </Button.Group>
   )
 }
 
