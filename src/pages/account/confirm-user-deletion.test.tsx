@@ -78,7 +78,7 @@ test('only a workspace the user solely owns is named in the no-restore warning',
   serve([], false, [waiting, { ...waiting, id: 'DundrW13', name: 'Dunder', onlyOwner: false }])
   const { screen } = await renderWithRouter(<ConfirmUserDeletionPage />, linked)
 
-  await expect.element(screen.getByText(/once you are gone: Bluth\./)).toBeInTheDocument()
+  await expect.element(screen.getByText(/once you are gone: Bluth$/)).toBeInTheDocument()
   await expectAccessible()
   await expect.element(screen.getByText(/Dunder/)).not.toBeInTheDocument()
 })
