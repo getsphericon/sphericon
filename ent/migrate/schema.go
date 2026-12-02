@@ -403,6 +403,8 @@ var (
 	// AutomationFigureSkipsColumns holds the columns for the "automation_figure_skips" table.
 	AutomationFigureSkipsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "reason", Type: field.TypeEnum, Enums: []string{"suppressed", "unsubscribed_everything", "unsubscribed_source", "control_group", "unconfirmed", "no_destination", "contact_erased", "no_local_time", "frequency_cap"}},
 		{Name: "count", Type: field.TypeInt},
 		{Name: "figure_id", Type: field.TypeInt64},
@@ -416,13 +418,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "automation_figure_skips_automation_figures_skips",
-				Columns:    []*schema.Column{AutomationFigureSkipsColumns[3]},
+				Columns:    []*schema.Column{AutomationFigureSkipsColumns[5]},
 				RefColumns: []*schema.Column{AutomationFiguresColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "automation_figure_skips_workspaces_automation_figure_skips",
-				Columns:    []*schema.Column{AutomationFigureSkipsColumns[4]},
+				Columns:    []*schema.Column{AutomationFigureSkipsColumns[6]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -431,7 +433,7 @@ var (
 			{
 				Name:    "automation_figure_skips_workspace_figure_reason",
 				Unique:  true,
-				Columns: []*schema.Column{AutomationFigureSkipsColumns[4], AutomationFigureSkipsColumns[3], AutomationFigureSkipsColumns[1]},
+				Columns: []*schema.Column{AutomationFigureSkipsColumns[6], AutomationFigureSkipsColumns[5], AutomationFigureSkipsColumns[3]},
 			},
 		},
 	}
@@ -1117,6 +1119,8 @@ var (
 	// BroadcastFigureSkipsColumns holds the columns for the "broadcast_figure_skips" table.
 	BroadcastFigureSkipsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "reason", Type: field.TypeEnum, Enums: []string{"suppressed", "unsubscribed_everything", "unsubscribed_source", "control_group", "unconfirmed", "no_destination", "contact_erased", "no_local_time", "frequency_cap"}},
 		{Name: "count", Type: field.TypeInt},
 		{Name: "figure_id", Type: field.TypeInt64},
@@ -1130,13 +1134,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "broadcast_figure_skips_broadcast_figures_skips",
-				Columns:    []*schema.Column{BroadcastFigureSkipsColumns[3]},
+				Columns:    []*schema.Column{BroadcastFigureSkipsColumns[5]},
 				RefColumns: []*schema.Column{BroadcastFiguresColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "broadcast_figure_skips_workspaces_broadcast_figure_skips",
-				Columns:    []*schema.Column{BroadcastFigureSkipsColumns[4]},
+				Columns:    []*schema.Column{BroadcastFigureSkipsColumns[6]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1145,7 +1149,7 @@ var (
 			{
 				Name:    "broadcast_figure_skips_workspace_figure_reason",
 				Unique:  true,
-				Columns: []*schema.Column{BroadcastFigureSkipsColumns[4], BroadcastFigureSkipsColumns[3], BroadcastFigureSkipsColumns[1]},
+				Columns: []*schema.Column{BroadcastFigureSkipsColumns[6], BroadcastFigureSkipsColumns[5], BroadcastFigureSkipsColumns[3]},
 			},
 		},
 	}

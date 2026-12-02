@@ -346,8 +346,21 @@ func init() {
 	automationfigure.DefaultCaptured = automationfigureDescCaptured.Default.(int)
 	// automationfigure.CapturedValidator is a validator for the "captured" field. It is called by the builders before save.
 	automationfigure.CapturedValidator = automationfigureDescCaptured.Validators[0].(func(int) error)
+	automationfigureskipMixin := schema.AutomationFigureSkip{}.Mixin()
+	automationfigureskipMixinFields0 := automationfigureskipMixin[0].Fields()
+	_ = automationfigureskipMixinFields0
 	automationfigureskipFields := schema.AutomationFigureSkip{}.Fields()
 	_ = automationfigureskipFields
+	// automationfigureskipDescCreatedAt is the schema descriptor for created_at field.
+	automationfigureskipDescCreatedAt := automationfigureskipMixinFields0[0].Descriptor()
+	// automationfigureskip.DefaultCreatedAt holds the default value on creation for the created_at field.
+	automationfigureskip.DefaultCreatedAt = automationfigureskipDescCreatedAt.Default.(func() time.Time)
+	// automationfigureskipDescUpdatedAt is the schema descriptor for updated_at field.
+	automationfigureskipDescUpdatedAt := automationfigureskipMixinFields0[1].Descriptor()
+	// automationfigureskip.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	automationfigureskip.DefaultUpdatedAt = automationfigureskipDescUpdatedAt.Default.(func() time.Time)
+	// automationfigureskip.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	automationfigureskip.UpdateDefaultUpdatedAt = automationfigureskipDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// automationfigureskipDescCount is the schema descriptor for count field.
 	automationfigureskipDescCount := automationfigureskipFields[3].Descriptor()
 	// automationfigureskip.CountValidator is a validator for the "count" field. It is called by the builders before save.
@@ -640,8 +653,21 @@ func init() {
 	broadcastfigure.DefaultSingleZone = broadcastfigureDescSingleZone.Default.(int)
 	// broadcastfigure.SingleZoneValidator is a validator for the "single_zone" field. It is called by the builders before save.
 	broadcastfigure.SingleZoneValidator = broadcastfigureDescSingleZone.Validators[0].(func(int) error)
+	broadcastfigureskipMixin := schema.BroadcastFigureSkip{}.Mixin()
+	broadcastfigureskipMixinFields0 := broadcastfigureskipMixin[0].Fields()
+	_ = broadcastfigureskipMixinFields0
 	broadcastfigureskipFields := schema.BroadcastFigureSkip{}.Fields()
 	_ = broadcastfigureskipFields
+	// broadcastfigureskipDescCreatedAt is the schema descriptor for created_at field.
+	broadcastfigureskipDescCreatedAt := broadcastfigureskipMixinFields0[0].Descriptor()
+	// broadcastfigureskip.DefaultCreatedAt holds the default value on creation for the created_at field.
+	broadcastfigureskip.DefaultCreatedAt = broadcastfigureskipDescCreatedAt.Default.(func() time.Time)
+	// broadcastfigureskipDescUpdatedAt is the schema descriptor for updated_at field.
+	broadcastfigureskipDescUpdatedAt := broadcastfigureskipMixinFields0[1].Descriptor()
+	// broadcastfigureskip.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	broadcastfigureskip.DefaultUpdatedAt = broadcastfigureskipDescUpdatedAt.Default.(func() time.Time)
+	// broadcastfigureskip.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	broadcastfigureskip.UpdateDefaultUpdatedAt = broadcastfigureskipDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// broadcastfigureskipDescCount is the schema descriptor for count field.
 	broadcastfigureskipDescCount := broadcastfigureskipFields[3].Descriptor()
 	// broadcastfigureskip.CountValidator is a validator for the "count" field. It is called by the builders before save.

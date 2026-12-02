@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
@@ -22,6 +23,34 @@ type AutomationFigureSkipCreate struct {
 	mutation *AutomationFigureSkipMutation
 	hooks    []Hook
 	conflict []sql.ConflictOption
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (_c *AutomationFigureSkipCreate) SetCreatedAt(v time.Time) *AutomationFigureSkipCreate {
+	_c.mutation.SetCreatedAt(v)
+	return _c
+}
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (_c *AutomationFigureSkipCreate) SetNillableCreatedAt(v *time.Time) *AutomationFigureSkipCreate {
+	if v != nil {
+		_c.SetCreatedAt(*v)
+	}
+	return _c
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (_c *AutomationFigureSkipCreate) SetUpdatedAt(v time.Time) *AutomationFigureSkipCreate {
+	_c.mutation.SetUpdatedAt(v)
+	return _c
+}
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (_c *AutomationFigureSkipCreate) SetNillableUpdatedAt(v *time.Time) *AutomationFigureSkipCreate {
+	if v != nil {
+		_c.SetUpdatedAt(*v)
+	}
+	return _c
 }
 
 // SetWorkspaceID sets the "workspace_id" field.
@@ -71,6 +100,7 @@ func (_c *AutomationFigureSkipCreate) Mutation() *AutomationFigureSkipMutation {
 
 // Save creates the AutomationFigureSkip in the database.
 func (_c *AutomationFigureSkipCreate) Save(ctx context.Context) (*AutomationFigureSkip, error) {
+	_c.defaults()
 	return withHooks(ctx, _c.sqlSave, _c.mutation, _c.hooks)
 }
 
@@ -96,8 +126,26 @@ func (_c *AutomationFigureSkipCreate) ExecX(ctx context.Context) {
 	}
 }
 
+// defaults sets the default values of the builder before save.
+func (_c *AutomationFigureSkipCreate) defaults() {
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		v := automationfigureskip.DefaultCreatedAt()
+		_c.mutation.SetCreatedAt(v)
+	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		v := automationfigureskip.DefaultUpdatedAt()
+		_c.mutation.SetUpdatedAt(v)
+	}
+}
+
 // check runs all checks and user-defined validators on the builder.
 func (_c *AutomationFigureSkipCreate) check() error {
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "AutomationFigureSkip.created_at"`)}
+	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "AutomationFigureSkip.updated_at"`)}
+	}
 	if _, ok := _c.mutation.WorkspaceID(); !ok {
 		return &ValidationError{Name: "workspace_id", err: errors.New(`ent: missing required field "AutomationFigureSkip.workspace_id"`)}
 	}
@@ -159,6 +207,14 @@ func (_c *AutomationFigureSkipCreate) createSpec() (*AutomationFigureSkip, *sqlg
 		_node.ID = id
 		_spec.ID.Value = id
 	}
+	if value, ok := _c.mutation.CreatedAt(); ok {
+		_spec.SetField(automationfigureskip.FieldCreatedAt, field.TypeTime, value)
+		_node.CreatedAt = value
+	}
+	if value, ok := _c.mutation.UpdatedAt(); ok {
+		_spec.SetField(automationfigureskip.FieldUpdatedAt, field.TypeTime, value)
+		_node.UpdatedAt = value
+	}
 	if value, ok := _c.mutation.Reason(); ok {
 		_spec.SetField(automationfigureskip.FieldReason, field.TypeEnum, value)
 		_node.Reason = value
@@ -208,7 +264,7 @@ func (_c *AutomationFigureSkipCreate) createSpec() (*AutomationFigureSkip, *sqlg
 // of the `INSERT` statement. For example:
 //
 //	client.AutomationFigureSkip.Create().
-//		SetWorkspaceID(v).
+//		SetCreatedAt(v).
 //		OnConflict(
 //			// Update the row with the new values
 //			// the was proposed for insertion.
@@ -217,7 +273,7 @@ func (_c *AutomationFigureSkipCreate) createSpec() (*AutomationFigureSkip, *sqlg
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.AutomationFigureSkipUpsert) {
-//			SetWorkspaceID(v+v).
+//			SetCreatedAt(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *AutomationFigureSkipCreate) OnConflict(opts ...sql.ConflictOption) *AutomationFigureSkipUpsertOne {
@@ -252,6 +308,18 @@ type (
 		*sql.UpdateSet
 	}
 )
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *AutomationFigureSkipUpsert) SetUpdatedAt(v time.Time) *AutomationFigureSkipUpsert {
+	u.Set(automationfigureskip.FieldUpdatedAt, v)
+	return u
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *AutomationFigureSkipUpsert) UpdateUpdatedAt() *AutomationFigureSkipUpsert {
+	u.SetExcluded(automationfigureskip.FieldUpdatedAt)
+	return u
+}
 
 // SetWorkspaceID sets the "workspace_id" field.
 func (u *AutomationFigureSkipUpsert) SetWorkspaceID(v int64) *AutomationFigureSkipUpsert {
@@ -300,6 +368,9 @@ func (u *AutomationFigureSkipUpsertOne) UpdateNewValues() *AutomationFigureSkipU
 		if _, exists := u.create.mutation.ID(); exists {
 			s.SetIgnore(automationfigureskip.FieldID)
 		}
+		if _, exists := u.create.mutation.CreatedAt(); exists {
+			s.SetIgnore(automationfigureskip.FieldCreatedAt)
+		}
 		if _, exists := u.create.mutation.FigureID(); exists {
 			s.SetIgnore(automationfigureskip.FieldFigureID)
 		}
@@ -335,6 +406,20 @@ func (u *AutomationFigureSkipUpsertOne) Update(set func(*AutomationFigureSkipUps
 		set(&AutomationFigureSkipUpsert{UpdateSet: update})
 	}))
 	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *AutomationFigureSkipUpsertOne) SetUpdatedAt(v time.Time) *AutomationFigureSkipUpsertOne {
+	return u.Update(func(s *AutomationFigureSkipUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *AutomationFigureSkipUpsertOne) UpdateUpdatedAt() *AutomationFigureSkipUpsertOne {
+	return u.Update(func(s *AutomationFigureSkipUpsert) {
+		s.UpdateUpdatedAt()
+	})
 }
 
 // SetWorkspaceID sets the "workspace_id" field.
@@ -424,6 +509,7 @@ func (_c *AutomationFigureSkipCreateBulk) Save(ctx context.Context) ([]*Automati
 	for i := range _c.builders {
 		func(i int, root context.Context) {
 			builder := _c.builders[i]
+			builder.defaults()
 			var mut Mutator = MutateFunc(func(ctx context.Context, m Mutation) (Value, error) {
 				mutation, ok := m.(*AutomationFigureSkipMutation)
 				if !ok {
@@ -506,7 +592,7 @@ func (_c *AutomationFigureSkipCreateBulk) ExecX(ctx context.Context) {
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.AutomationFigureSkipUpsert) {
-//			SetWorkspaceID(v+v).
+//			SetCreatedAt(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *AutomationFigureSkipCreateBulk) OnConflict(opts ...sql.ConflictOption) *AutomationFigureSkipUpsertBulk {
@@ -553,6 +639,9 @@ func (u *AutomationFigureSkipUpsertBulk) UpdateNewValues() *AutomationFigureSkip
 			if _, exists := b.mutation.ID(); exists {
 				s.SetIgnore(automationfigureskip.FieldID)
 			}
+			if _, exists := b.mutation.CreatedAt(); exists {
+				s.SetIgnore(automationfigureskip.FieldCreatedAt)
+			}
 			if _, exists := b.mutation.FigureID(); exists {
 				s.SetIgnore(automationfigureskip.FieldFigureID)
 			}
@@ -589,6 +678,20 @@ func (u *AutomationFigureSkipUpsertBulk) Update(set func(*AutomationFigureSkipUp
 		set(&AutomationFigureSkipUpsert{UpdateSet: update})
 	}))
 	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *AutomationFigureSkipUpsertBulk) SetUpdatedAt(v time.Time) *AutomationFigureSkipUpsertBulk {
+	return u.Update(func(s *AutomationFigureSkipUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *AutomationFigureSkipUpsertBulk) UpdateUpdatedAt() *AutomationFigureSkipUpsertBulk {
+	return u.Update(func(s *AutomationFigureSkipUpsert) {
+		s.UpdateUpdatedAt()
+	})
 }
 
 // SetWorkspaceID sets the "workspace_id" field.

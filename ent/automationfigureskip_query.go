@@ -337,12 +337,12 @@ func (_q *AutomationFigureSkipQuery) WithFigure(opts ...func(*AutomationFigureQu
 // Example:
 //
 //	var v []struct {
-//		WorkspaceID int64 `json:"workspace_id,omitempty"`
+//		CreatedAt time.Time `json:"created_at,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
 //	client.AutomationFigureSkip.Query().
-//		GroupBy(automationfigureskip.FieldWorkspaceID).
+//		GroupBy(automationfigureskip.FieldCreatedAt).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *AutomationFigureSkipQuery) GroupBy(field string, fields ...string) *AutomationFigureSkipGroupBy {
@@ -360,11 +360,11 @@ func (_q *AutomationFigureSkipQuery) GroupBy(field string, fields ...string) *Au
 // Example:
 //
 //	var v []struct {
-//		WorkspaceID int64 `json:"workspace_id,omitempty"`
+//		CreatedAt time.Time `json:"created_at,omitempty"`
 //	}
 //
 //	client.AutomationFigureSkip.Query().
-//		Select(automationfigureskip.FieldWorkspaceID).
+//		Select(automationfigureskip.FieldCreatedAt).
 //		Scan(ctx, &v)
 func (_q *AutomationFigureSkipQuery) Select(fields ...string) *AutomationFigureSkipSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)

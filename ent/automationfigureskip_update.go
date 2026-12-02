@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
@@ -26,6 +27,12 @@ type AutomationFigureSkipUpdate struct {
 // Where appends a list predicates to the AutomationFigureSkipUpdate builder.
 func (_u *AutomationFigureSkipUpdate) Where(ps ...predicate.AutomationFigureSkip) *AutomationFigureSkipUpdate {
 	_u.mutation.Where(ps...)
+	return _u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (_u *AutomationFigureSkipUpdate) SetUpdatedAt(v time.Time) *AutomationFigureSkipUpdate {
+	_u.mutation.SetUpdatedAt(v)
 	return _u
 }
 
@@ -82,6 +89,7 @@ func (_u *AutomationFigureSkipUpdate) ClearWorkspace() *AutomationFigureSkipUpda
 
 // Save executes the query and returns the number of nodes affected by the update operation.
 func (_u *AutomationFigureSkipUpdate) Save(ctx context.Context) (int, error) {
+	_u.defaults()
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
@@ -104,6 +112,14 @@ func (_u *AutomationFigureSkipUpdate) Exec(ctx context.Context) error {
 func (_u *AutomationFigureSkipUpdate) ExecX(ctx context.Context) {
 	if err := _u.Exec(ctx); err != nil {
 		panic(err)
+	}
+}
+
+// defaults sets the default values of the builder before save.
+func (_u *AutomationFigureSkipUpdate) defaults() {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
+		v := automationfigureskip.UpdateDefaultUpdatedAt()
+		_u.mutation.SetUpdatedAt(v)
 	}
 }
 
@@ -140,6 +156,9 @@ func (_u *AutomationFigureSkipUpdate) sqlSave(ctx context.Context) (_node int, e
 				ps[i](selector)
 			}
 		}
+	}
+	if value, ok := _u.mutation.UpdatedAt(); ok {
+		_spec.SetField(automationfigureskip.FieldUpdatedAt, field.TypeTime, value)
 	}
 	if value, ok := _u.mutation.Count(); ok {
 		_spec.SetField(automationfigureskip.FieldCount, field.TypeInt, value)
@@ -196,6 +215,12 @@ type AutomationFigureSkipUpdateOne struct {
 	hooks     []Hook
 	mutation  *AutomationFigureSkipMutation
 	modifiers []func(*sql.UpdateBuilder)
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (_u *AutomationFigureSkipUpdateOne) SetUpdatedAt(v time.Time) *AutomationFigureSkipUpdateOne {
+	_u.mutation.SetUpdatedAt(v)
+	return _u
 }
 
 // SetWorkspaceID sets the "workspace_id" field.
@@ -264,6 +289,7 @@ func (_u *AutomationFigureSkipUpdateOne) Select(field string, fields ...string) 
 
 // Save executes the query and returns the updated AutomationFigureSkip entity.
 func (_u *AutomationFigureSkipUpdateOne) Save(ctx context.Context) (*AutomationFigureSkip, error) {
+	_u.defaults()
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
@@ -286,6 +312,14 @@ func (_u *AutomationFigureSkipUpdateOne) Exec(ctx context.Context) error {
 func (_u *AutomationFigureSkipUpdateOne) ExecX(ctx context.Context) {
 	if err := _u.Exec(ctx); err != nil {
 		panic(err)
+	}
+}
+
+// defaults sets the default values of the builder before save.
+func (_u *AutomationFigureSkipUpdateOne) defaults() {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
+		v := automationfigureskip.UpdateDefaultUpdatedAt()
+		_u.mutation.SetUpdatedAt(v)
 	}
 }
 
@@ -339,6 +373,9 @@ func (_u *AutomationFigureSkipUpdateOne) sqlSave(ctx context.Context) (_node *Au
 				ps[i](selector)
 			}
 		}
+	}
+	if value, ok := _u.mutation.UpdatedAt(); ok {
+		_spec.SetField(automationfigureskip.FieldUpdatedAt, field.TypeTime, value)
 	}
 	if value, ok := _u.mutation.Count(); ok {
 		_spec.SetField(automationfigureskip.FieldCount, field.TypeInt, value)

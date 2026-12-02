@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
@@ -22,6 +23,34 @@ type BroadcastFigureSkipCreate struct {
 	mutation *BroadcastFigureSkipMutation
 	hooks    []Hook
 	conflict []sql.ConflictOption
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (_c *BroadcastFigureSkipCreate) SetCreatedAt(v time.Time) *BroadcastFigureSkipCreate {
+	_c.mutation.SetCreatedAt(v)
+	return _c
+}
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (_c *BroadcastFigureSkipCreate) SetNillableCreatedAt(v *time.Time) *BroadcastFigureSkipCreate {
+	if v != nil {
+		_c.SetCreatedAt(*v)
+	}
+	return _c
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (_c *BroadcastFigureSkipCreate) SetUpdatedAt(v time.Time) *BroadcastFigureSkipCreate {
+	_c.mutation.SetUpdatedAt(v)
+	return _c
+}
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (_c *BroadcastFigureSkipCreate) SetNillableUpdatedAt(v *time.Time) *BroadcastFigureSkipCreate {
+	if v != nil {
+		_c.SetUpdatedAt(*v)
+	}
+	return _c
 }
 
 // SetWorkspaceID sets the "workspace_id" field.
@@ -71,6 +100,7 @@ func (_c *BroadcastFigureSkipCreate) Mutation() *BroadcastFigureSkipMutation {
 
 // Save creates the BroadcastFigureSkip in the database.
 func (_c *BroadcastFigureSkipCreate) Save(ctx context.Context) (*BroadcastFigureSkip, error) {
+	_c.defaults()
 	return withHooks(ctx, _c.sqlSave, _c.mutation, _c.hooks)
 }
 
@@ -96,8 +126,26 @@ func (_c *BroadcastFigureSkipCreate) ExecX(ctx context.Context) {
 	}
 }
 
+// defaults sets the default values of the builder before save.
+func (_c *BroadcastFigureSkipCreate) defaults() {
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		v := broadcastfigureskip.DefaultCreatedAt()
+		_c.mutation.SetCreatedAt(v)
+	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		v := broadcastfigureskip.DefaultUpdatedAt()
+		_c.mutation.SetUpdatedAt(v)
+	}
+}
+
 // check runs all checks and user-defined validators on the builder.
 func (_c *BroadcastFigureSkipCreate) check() error {
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "BroadcastFigureSkip.created_at"`)}
+	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "BroadcastFigureSkip.updated_at"`)}
+	}
 	if _, ok := _c.mutation.WorkspaceID(); !ok {
 		return &ValidationError{Name: "workspace_id", err: errors.New(`ent: missing required field "BroadcastFigureSkip.workspace_id"`)}
 	}
@@ -159,6 +207,14 @@ func (_c *BroadcastFigureSkipCreate) createSpec() (*BroadcastFigureSkip, *sqlgra
 		_node.ID = id
 		_spec.ID.Value = id
 	}
+	if value, ok := _c.mutation.CreatedAt(); ok {
+		_spec.SetField(broadcastfigureskip.FieldCreatedAt, field.TypeTime, value)
+		_node.CreatedAt = value
+	}
+	if value, ok := _c.mutation.UpdatedAt(); ok {
+		_spec.SetField(broadcastfigureskip.FieldUpdatedAt, field.TypeTime, value)
+		_node.UpdatedAt = value
+	}
 	if value, ok := _c.mutation.Reason(); ok {
 		_spec.SetField(broadcastfigureskip.FieldReason, field.TypeEnum, value)
 		_node.Reason = value
@@ -208,7 +264,7 @@ func (_c *BroadcastFigureSkipCreate) createSpec() (*BroadcastFigureSkip, *sqlgra
 // of the `INSERT` statement. For example:
 //
 //	client.BroadcastFigureSkip.Create().
-//		SetWorkspaceID(v).
+//		SetCreatedAt(v).
 //		OnConflict(
 //			// Update the row with the new values
 //			// the was proposed for insertion.
@@ -217,7 +273,7 @@ func (_c *BroadcastFigureSkipCreate) createSpec() (*BroadcastFigureSkip, *sqlgra
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.BroadcastFigureSkipUpsert) {
-//			SetWorkspaceID(v+v).
+//			SetCreatedAt(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *BroadcastFigureSkipCreate) OnConflict(opts ...sql.ConflictOption) *BroadcastFigureSkipUpsertOne {
@@ -253,6 +309,18 @@ type (
 	}
 )
 
+// SetUpdatedAt sets the "updated_at" field.
+func (u *BroadcastFigureSkipUpsert) SetUpdatedAt(v time.Time) *BroadcastFigureSkipUpsert {
+	u.Set(broadcastfigureskip.FieldUpdatedAt, v)
+	return u
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *BroadcastFigureSkipUpsert) UpdateUpdatedAt() *BroadcastFigureSkipUpsert {
+	u.SetExcluded(broadcastfigureskip.FieldUpdatedAt)
+	return u
+}
+
 // SetWorkspaceID sets the "workspace_id" field.
 func (u *BroadcastFigureSkipUpsert) SetWorkspaceID(v int64) *BroadcastFigureSkipUpsert {
 	u.Set(broadcastfigureskip.FieldWorkspaceID, v)
@@ -281,6 +349,9 @@ func (u *BroadcastFigureSkipUpsertOne) UpdateNewValues() *BroadcastFigureSkipUps
 	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
 		if _, exists := u.create.mutation.ID(); exists {
 			s.SetIgnore(broadcastfigureskip.FieldID)
+		}
+		if _, exists := u.create.mutation.CreatedAt(); exists {
+			s.SetIgnore(broadcastfigureskip.FieldCreatedAt)
 		}
 		if _, exists := u.create.mutation.FigureID(); exists {
 			s.SetIgnore(broadcastfigureskip.FieldFigureID)
@@ -320,6 +391,20 @@ func (u *BroadcastFigureSkipUpsertOne) Update(set func(*BroadcastFigureSkipUpser
 		set(&BroadcastFigureSkipUpsert{UpdateSet: update})
 	}))
 	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *BroadcastFigureSkipUpsertOne) SetUpdatedAt(v time.Time) *BroadcastFigureSkipUpsertOne {
+	return u.Update(func(s *BroadcastFigureSkipUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *BroadcastFigureSkipUpsertOne) UpdateUpdatedAt() *BroadcastFigureSkipUpsertOne {
+	return u.Update(func(s *BroadcastFigureSkipUpsert) {
+		s.UpdateUpdatedAt()
+	})
 }
 
 // SetWorkspaceID sets the "workspace_id" field.
@@ -388,6 +473,7 @@ func (_c *BroadcastFigureSkipCreateBulk) Save(ctx context.Context) ([]*Broadcast
 	for i := range _c.builders {
 		func(i int, root context.Context) {
 			builder := _c.builders[i]
+			builder.defaults()
 			var mut Mutator = MutateFunc(func(ctx context.Context, m Mutation) (Value, error) {
 				mutation, ok := m.(*BroadcastFigureSkipMutation)
 				if !ok {
@@ -470,7 +556,7 @@ func (_c *BroadcastFigureSkipCreateBulk) ExecX(ctx context.Context) {
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.BroadcastFigureSkipUpsert) {
-//			SetWorkspaceID(v+v).
+//			SetCreatedAt(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *BroadcastFigureSkipCreateBulk) OnConflict(opts ...sql.ConflictOption) *BroadcastFigureSkipUpsertBulk {
@@ -517,6 +603,9 @@ func (u *BroadcastFigureSkipUpsertBulk) UpdateNewValues() *BroadcastFigureSkipUp
 			if _, exists := b.mutation.ID(); exists {
 				s.SetIgnore(broadcastfigureskip.FieldID)
 			}
+			if _, exists := b.mutation.CreatedAt(); exists {
+				s.SetIgnore(broadcastfigureskip.FieldCreatedAt)
+			}
 			if _, exists := b.mutation.FigureID(); exists {
 				s.SetIgnore(broadcastfigureskip.FieldFigureID)
 			}
@@ -556,6 +645,20 @@ func (u *BroadcastFigureSkipUpsertBulk) Update(set func(*BroadcastFigureSkipUpse
 		set(&BroadcastFigureSkipUpsert{UpdateSet: update})
 	}))
 	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *BroadcastFigureSkipUpsertBulk) SetUpdatedAt(v time.Time) *BroadcastFigureSkipUpsertBulk {
+	return u.Update(func(s *BroadcastFigureSkipUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *BroadcastFigureSkipUpsertBulk) UpdateUpdatedAt() *BroadcastFigureSkipUpsertBulk {
+	return u.Update(func(s *BroadcastFigureSkipUpsert) {
+		s.UpdateUpdatedAt()
+	})
 }
 
 // SetWorkspaceID sets the "workspace_id" field.

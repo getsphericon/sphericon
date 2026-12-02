@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
@@ -26,6 +27,12 @@ type BroadcastFigureSkipUpdate struct {
 // Where appends a list predicates to the BroadcastFigureSkipUpdate builder.
 func (_u *BroadcastFigureSkipUpdate) Where(ps ...predicate.BroadcastFigureSkip) *BroadcastFigureSkipUpdate {
 	_u.mutation.Where(ps...)
+	return _u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (_u *BroadcastFigureSkipUpdate) SetUpdatedAt(v time.Time) *BroadcastFigureSkipUpdate {
+	_u.mutation.SetUpdatedAt(v)
 	return _u
 }
 
@@ -61,6 +68,7 @@ func (_u *BroadcastFigureSkipUpdate) ClearWorkspace() *BroadcastFigureSkipUpdate
 
 // Save executes the query and returns the number of nodes affected by the update operation.
 func (_u *BroadcastFigureSkipUpdate) Save(ctx context.Context) (int, error) {
+	_u.defaults()
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
@@ -83,6 +91,14 @@ func (_u *BroadcastFigureSkipUpdate) Exec(ctx context.Context) error {
 func (_u *BroadcastFigureSkipUpdate) ExecX(ctx context.Context) {
 	if err := _u.Exec(ctx); err != nil {
 		panic(err)
+	}
+}
+
+// defaults sets the default values of the builder before save.
+func (_u *BroadcastFigureSkipUpdate) defaults() {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
+		v := broadcastfigureskip.UpdateDefaultUpdatedAt()
+		_u.mutation.SetUpdatedAt(v)
 	}
 }
 
@@ -114,6 +130,9 @@ func (_u *BroadcastFigureSkipUpdate) sqlSave(ctx context.Context) (_node int, er
 				ps[i](selector)
 			}
 		}
+	}
+	if value, ok := _u.mutation.UpdatedAt(); ok {
+		_spec.SetField(broadcastfigureskip.FieldUpdatedAt, field.TypeTime, value)
 	}
 	if _u.mutation.WorkspaceCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -166,6 +185,12 @@ type BroadcastFigureSkipUpdateOne struct {
 	modifiers []func(*sql.UpdateBuilder)
 }
 
+// SetUpdatedAt sets the "updated_at" field.
+func (_u *BroadcastFigureSkipUpdateOne) SetUpdatedAt(v time.Time) *BroadcastFigureSkipUpdateOne {
+	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
 // SetWorkspaceID sets the "workspace_id" field.
 func (_u *BroadcastFigureSkipUpdateOne) SetWorkspaceID(v int64) *BroadcastFigureSkipUpdateOne {
 	_u.mutation.SetWorkspaceID(v)
@@ -211,6 +236,7 @@ func (_u *BroadcastFigureSkipUpdateOne) Select(field string, fields ...string) *
 
 // Save executes the query and returns the updated BroadcastFigureSkip entity.
 func (_u *BroadcastFigureSkipUpdateOne) Save(ctx context.Context) (*BroadcastFigureSkip, error) {
+	_u.defaults()
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
@@ -233,6 +259,14 @@ func (_u *BroadcastFigureSkipUpdateOne) Exec(ctx context.Context) error {
 func (_u *BroadcastFigureSkipUpdateOne) ExecX(ctx context.Context) {
 	if err := _u.Exec(ctx); err != nil {
 		panic(err)
+	}
+}
+
+// defaults sets the default values of the builder before save.
+func (_u *BroadcastFigureSkipUpdateOne) defaults() {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
+		v := broadcastfigureskip.UpdateDefaultUpdatedAt()
+		_u.mutation.SetUpdatedAt(v)
 	}
 }
 
@@ -281,6 +315,9 @@ func (_u *BroadcastFigureSkipUpdateOne) sqlSave(ctx context.Context) (_node *Bro
 				ps[i](selector)
 			}
 		}
+	}
+	if value, ok := _u.mutation.UpdatedAt(); ok {
+		_spec.SetField(broadcastfigureskip.FieldUpdatedAt, field.TypeTime, value)
 	}
 	if _u.mutation.WorkspaceCleared() {
 		edge := &sqlgraph.EdgeSpec{

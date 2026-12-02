@@ -23,7 +23,7 @@ func (BroadcastFigureSkip) Annotations() []schema.Annotation {
 }
 
 func (BroadcastFigureSkip) Mixin() []ent.Mixin {
-	return []ent.Mixin{WorkspaceMixin{Ref: "broadcast_figure_skips"}}
+	return []ent.Mixin{TimeMixin{}, WorkspaceMixin{Ref: "broadcast_figure_skips"}}
 }
 
 func (BroadcastFigureSkip) Fields() []ent.Field {

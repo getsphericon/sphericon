@@ -8613,6 +8613,42 @@ func (x *AutomationFigureSkipScopedCreate) build(ctx context.Context, s *Scoped)
 	return written(b, s.checkAutomationFigureSkip(ctx, b.Mutation()))
 }
 
+// SetCreatedAt sets the "created_at" field.
+func (x *AutomationFigureSkipScopedCreate) SetCreatedAt(v time.Time) *AutomationFigureSkipScopedCreate {
+	x.set = append(x.set, func(b *AutomationFigureSkipCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_AutomationFigureSkipScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *AutomationFigureSkipScopedCreate) SetNillableCreatedAt(v *time.Time) *AutomationFigureSkipScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationFigureSkipScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *AutomationFigureSkipScopedCreate) SetUpdatedAt(v time.Time) *AutomationFigureSkipScopedCreate {
+	x.set = append(x.set, func(b *AutomationFigureSkipCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_AutomationFigureSkipScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *AutomationFigureSkipScopedCreate) SetNillableUpdatedAt(v *time.Time) *AutomationFigureSkipScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationFigureSkipScopedCreate_SetNillableUpdatedAt = RoleStep
+
 // SetFigureID sets the "figure_id" field.
 func (x *AutomationFigureSkipScopedCreate) SetFigureID(v int64) *AutomationFigureSkipScopedCreate {
 	x.set = append(x.set, func(b *AutomationFigureSkipCreate) { b.SetFigureID(v) })
@@ -8757,6 +8793,22 @@ const (
 	TypeOf_AutomationFigureSkipScopedUpsert   = TypeScopedUpsert
 	EntityOf_AutomationFigureSkipScopedUpsert = "AutomationFigureSkip"
 )
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *AutomationFigureSkipScopedUpsert) SetUpdatedAt(v time.Time) *AutomationFigureSkipScopedUpsert {
+	u.u.Set(automationfigureskip.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_AutomationFigureSkipScopedUpsert_SetUpdatedAt = RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *AutomationFigureSkipScopedUpsert) UpdateUpdatedAt() *AutomationFigureSkipScopedUpsert {
+	u.u.SetExcluded(automationfigureskip.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_AutomationFigureSkipScopedUpsert_UpdateUpdatedAt = RoleStep
 
 // SetCount sets the "count" field.
 func (u *AutomationFigureSkipScopedUpsert) SetCount(v int) *AutomationFigureSkipScopedUpsert {
@@ -8964,6 +9016,14 @@ func (x *AutomationFigureSkipScopedUpdateOne) Where(ps ...predicate.AutomationFi
 	return x
 }
 
+// SetUpdatedAt sets the "updated_at" field.
+func (x *AutomationFigureSkipScopedUpdateOne) SetUpdatedAt(v time.Time) *AutomationFigureSkipScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationFigureSkipUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_AutomationFigureSkipScopedUpdateOne_SetUpdatedAt = RoleStep
+
 // SetCount sets the "count" field.
 func (x *AutomationFigureSkipScopedUpdateOne) SetCount(v int) *AutomationFigureSkipScopedUpdateOne {
 	x.set = append(x.set, func(b *AutomationFigureSkipUpdateOne) { b.SetCount(v) })
@@ -9072,6 +9132,14 @@ func (x *AutomationFigureSkipScopedUpdate) Modify(modifiers ...func(a *ScopedAss
 	}
 	return x
 }
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *AutomationFigureSkipScopedUpdate) SetUpdatedAt(v time.Time) *AutomationFigureSkipScopedUpdate {
+	x.set = append(x.set, func(b *AutomationFigureSkipUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_AutomationFigureSkipScopedUpdate_SetUpdatedAt = RoleStep
 
 // SetCount sets the "count" field.
 func (x *AutomationFigureSkipScopedUpdate) SetCount(v int) *AutomationFigureSkipScopedUpdate {
@@ -24871,6 +24939,42 @@ func (x *BroadcastFigureSkipScopedCreate) build(ctx context.Context, s *Scoped) 
 	return written(b, s.checkBroadcastFigureSkip(ctx, b.Mutation()))
 }
 
+// SetCreatedAt sets the "created_at" field.
+func (x *BroadcastFigureSkipScopedCreate) SetCreatedAt(v time.Time) *BroadcastFigureSkipScopedCreate {
+	x.set = append(x.set, func(b *BroadcastFigureSkipCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastFigureSkipScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *BroadcastFigureSkipScopedCreate) SetNillableCreatedAt(v *time.Time) *BroadcastFigureSkipScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastFigureSkipScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *BroadcastFigureSkipScopedCreate) SetUpdatedAt(v time.Time) *BroadcastFigureSkipScopedCreate {
+	x.set = append(x.set, func(b *BroadcastFigureSkipCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastFigureSkipScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *BroadcastFigureSkipScopedCreate) SetNillableUpdatedAt(v *time.Time) *BroadcastFigureSkipScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastFigureSkipScopedCreate_SetNillableUpdatedAt = RoleStep
+
 // SetFigureID sets the "figure_id" field.
 func (x *BroadcastFigureSkipScopedCreate) SetFigureID(v int64) *BroadcastFigureSkipScopedCreate {
 	x.set = append(x.set, func(b *BroadcastFigureSkipCreate) { b.SetFigureID(v) })
@@ -25015,6 +25119,22 @@ const (
 	TypeOf_BroadcastFigureSkipScopedUpsert   = TypeScopedUpsert
 	EntityOf_BroadcastFigureSkipScopedUpsert = "BroadcastFigureSkip"
 )
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *BroadcastFigureSkipScopedUpsert) SetUpdatedAt(v time.Time) *BroadcastFigureSkipScopedUpsert {
+	u.u.Set(broadcastfigureskip.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_BroadcastFigureSkipScopedUpsert_SetUpdatedAt = RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *BroadcastFigureSkipScopedUpsert) UpdateUpdatedAt() *BroadcastFigureSkipScopedUpsert {
+	u.u.SetExcluded(broadcastfigureskip.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_BroadcastFigureSkipScopedUpsert_UpdateUpdatedAt = RoleStep
 
 // BroadcastFigureSkipScopedUpsertOne is the "upsert" of one BroadcastFigureSkip: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
@@ -25198,6 +25318,14 @@ func (x *BroadcastFigureSkipScopedUpdateOne) Where(ps ...predicate.BroadcastFigu
 	return x
 }
 
+// SetUpdatedAt sets the "updated_at" field.
+func (x *BroadcastFigureSkipScopedUpdateOne) SetUpdatedAt(v time.Time) *BroadcastFigureSkipScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastFigureSkipUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastFigureSkipScopedUpdateOne_SetUpdatedAt = RoleStep
+
 // Save verifies the references against the Workspace, then updates the BroadcastFigureSkip.
 func (x *BroadcastFigureSkipScopedUpdateOne) Save(ctx context.Context) (*BroadcastFigureSkip, error) {
 	return x.save(ctx, "update", skipUnchanged)
@@ -25280,6 +25408,14 @@ func (x *BroadcastFigureSkipScopedUpdate) Modify(modifiers ...func(a *ScopedAssi
 	}
 	return x
 }
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *BroadcastFigureSkipScopedUpdate) SetUpdatedAt(v time.Time) *BroadcastFigureSkipScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastFigureSkipUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastFigureSkipScopedUpdate_SetUpdatedAt = RoleStep
 
 // build makes the ent update on the client of s and verifies the references it sets.
 func (x *BroadcastFigureSkipScopedUpdate) build(ctx context.Context, s *Scoped) (*BroadcastFigureSkipUpdate, error) {

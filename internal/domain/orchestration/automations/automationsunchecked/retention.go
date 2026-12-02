@@ -65,7 +65,7 @@ func (m *Module) AddPruned(ctx context.Context, s *ent.Scoped, msgs []*ent.Outbo
 			err := s.AutomationFigureSkip().Create().
 				SetFigureID(id).SetReason(r).SetCount(n).
 				OnConflictColumns(automationfigureskip.FieldWorkspaceID, automationfigureskip.FieldFigureID, automationfigureskip.FieldReason).
-				Update(func(u *ent.AutomationFigureSkipScopedUpsert) { u.AddCount(n) }).
+				Update(func(u *ent.AutomationFigureSkipScopedUpsert) { u.AddCount(n).UpdateUpdatedAt() }).
 				Exec(ctx)
 			if err != nil {
 				return err

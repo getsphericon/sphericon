@@ -23,7 +23,7 @@ func (AutomationFigureSkip) Annotations() []schema.Annotation {
 }
 
 func (AutomationFigureSkip) Mixin() []ent.Mixin {
-	return []ent.Mixin{WorkspaceMixin{Ref: "automation_figure_skips"}}
+	return []ent.Mixin{TimeMixin{}, WorkspaceMixin{Ref: "automation_figure_skips"}}
 }
 
 func (AutomationFigureSkip) Fields() []ent.Field {

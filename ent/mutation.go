@@ -9029,6 +9029,8 @@ type AutomationFigureSkipMutation struct {
 	op               Op
 	typ              string
 	id               *int64
+	created_at       *time.Time
+	updated_at       *time.Time
 	reason           *skipreason.Reason
 	count            *int
 	addcount         *int
@@ -9144,6 +9146,78 @@ func (m *AutomationFigureSkipMutation) IDs(ctx context.Context) ([]int64, error)
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *AutomationFigureSkipMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *AutomationFigureSkipMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the AutomationFigureSkip entity.
+// If the AutomationFigureSkip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationFigureSkipMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *AutomationFigureSkipMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *AutomationFigureSkipMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *AutomationFigureSkipMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the AutomationFigureSkip entity.
+// If the AutomationFigureSkip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationFigureSkipMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *AutomationFigureSkipMutation) ResetUpdatedAt() {
+	m.updated_at = nil
 }
 
 // SetWorkspaceID sets the "workspace_id" field.
@@ -9398,7 +9472,13 @@ func (m *AutomationFigureSkipMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *AutomationFigureSkipMutation) Fields() []string {
-	fields := make([]string, 0, 4)
+	fields := make([]string, 0, 6)
+	if m.created_at != nil {
+		fields = append(fields, automationfigureskip.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, automationfigureskip.FieldUpdatedAt)
+	}
 	if m.workspace != nil {
 		fields = append(fields, automationfigureskip.FieldWorkspaceID)
 	}
@@ -9419,6 +9499,10 @@ func (m *AutomationFigureSkipMutation) Fields() []string {
 // schema.
 func (m *AutomationFigureSkipMutation) Field(name string) (ent.Value, bool) {
 	switch name {
+	case automationfigureskip.FieldCreatedAt:
+		return m.CreatedAt()
+	case automationfigureskip.FieldUpdatedAt:
+		return m.UpdatedAt()
 	case automationfigureskip.FieldWorkspaceID:
 		return m.WorkspaceID()
 	case automationfigureskip.FieldFigureID:
@@ -9436,6 +9520,10 @@ func (m *AutomationFigureSkipMutation) Field(name string) (ent.Value, bool) {
 // database failed.
 func (m *AutomationFigureSkipMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
+	case automationfigureskip.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case automationfigureskip.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
 	case automationfigureskip.FieldWorkspaceID:
 		return m.OldWorkspaceID(ctx)
 	case automationfigureskip.FieldFigureID:
@@ -9453,6 +9541,20 @@ func (m *AutomationFigureSkipMutation) OldField(ctx context.Context, name string
 // type.
 func (m *AutomationFigureSkipMutation) SetField(name string, value ent.Value) error {
 	switch name {
+	case automationfigureskip.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case automationfigureskip.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
 	case automationfigureskip.FieldWorkspaceID:
 		v, ok := value.(int64)
 		if !ok {
@@ -9545,6 +9647,12 @@ func (m *AutomationFigureSkipMutation) ClearField(name string) error {
 // It returns an error if the field is not defined in the schema.
 func (m *AutomationFigureSkipMutation) ResetField(name string) error {
 	switch name {
+	case automationfigureskip.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case automationfigureskip.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
 	case automationfigureskip.FieldWorkspaceID:
 		m.ResetWorkspaceID()
 		return nil
@@ -25498,6 +25606,8 @@ type BroadcastFigureSkipMutation struct {
 	op               Op
 	typ              string
 	id               *int64
+	created_at       *time.Time
+	updated_at       *time.Time
 	reason           *skipreason.Reason
 	count            *int
 	addcount         *int
@@ -25613,6 +25723,78 @@ func (m *BroadcastFigureSkipMutation) IDs(ctx context.Context) ([]int64, error) 
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *BroadcastFigureSkipMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *BroadcastFigureSkipMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the BroadcastFigureSkip entity.
+// If the BroadcastFigureSkip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastFigureSkipMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *BroadcastFigureSkipMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *BroadcastFigureSkipMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *BroadcastFigureSkipMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the BroadcastFigureSkip entity.
+// If the BroadcastFigureSkip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastFigureSkipMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *BroadcastFigureSkipMutation) ResetUpdatedAt() {
+	m.updated_at = nil
 }
 
 // SetWorkspaceID sets the "workspace_id" field.
@@ -25867,7 +26049,13 @@ func (m *BroadcastFigureSkipMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *BroadcastFigureSkipMutation) Fields() []string {
-	fields := make([]string, 0, 4)
+	fields := make([]string, 0, 6)
+	if m.created_at != nil {
+		fields = append(fields, broadcastfigureskip.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, broadcastfigureskip.FieldUpdatedAt)
+	}
 	if m.workspace != nil {
 		fields = append(fields, broadcastfigureskip.FieldWorkspaceID)
 	}
@@ -25888,6 +26076,10 @@ func (m *BroadcastFigureSkipMutation) Fields() []string {
 // schema.
 func (m *BroadcastFigureSkipMutation) Field(name string) (ent.Value, bool) {
 	switch name {
+	case broadcastfigureskip.FieldCreatedAt:
+		return m.CreatedAt()
+	case broadcastfigureskip.FieldUpdatedAt:
+		return m.UpdatedAt()
 	case broadcastfigureskip.FieldWorkspaceID:
 		return m.WorkspaceID()
 	case broadcastfigureskip.FieldFigureID:
@@ -25905,6 +26097,10 @@ func (m *BroadcastFigureSkipMutation) Field(name string) (ent.Value, bool) {
 // database failed.
 func (m *BroadcastFigureSkipMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
+	case broadcastfigureskip.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case broadcastfigureskip.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
 	case broadcastfigureskip.FieldWorkspaceID:
 		return m.OldWorkspaceID(ctx)
 	case broadcastfigureskip.FieldFigureID:
@@ -25922,6 +26118,20 @@ func (m *BroadcastFigureSkipMutation) OldField(ctx context.Context, name string)
 // type.
 func (m *BroadcastFigureSkipMutation) SetField(name string, value ent.Value) error {
 	switch name {
+	case broadcastfigureskip.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case broadcastfigureskip.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
 	case broadcastfigureskip.FieldWorkspaceID:
 		v, ok := value.(int64)
 		if !ok {
@@ -26014,6 +26224,12 @@ func (m *BroadcastFigureSkipMutation) ClearField(name string) error {
 // It returns an error if the field is not defined in the schema.
 func (m *BroadcastFigureSkipMutation) ResetField(name string) error {
 	switch name {
+	case broadcastfigureskip.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case broadcastfigureskip.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
 	case broadcastfigureskip.FieldWorkspaceID:
 		m.ResetWorkspaceID()
 		return nil
