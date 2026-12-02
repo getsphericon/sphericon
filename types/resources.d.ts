@@ -708,18 +708,29 @@ export default interface Resources {
         "unsent": "{{count, number}} not sent" | "{{count, number}} not sent"
       },
       "channelAll": "Every channel",
+      "channelDescriptions": {
+        "email": "A designed message with a subject, from your sending domain.",
+        "sms": "A short text message to a phone number.",
+        "telegram": "A message from your bot, with an image and link buttons."
+      },
       "channelFilter": "Channel",
       "channelLabel": "Channel",
-      "channelNone": "No channel can send yet: add an integration first.",
       "channelNoneLink": "Set up channels",
       "channelShown": "Channel: {{channel}}",
+      "channelUnavailable": "No integration sends on this channel yet.",
       "channels": {
         "email": "Email",
         "sms": "SMS",
         "telegram": "Telegram"
       },
+      "channelsLoadError": "Could not load the channels",
       "createDescription": "A broadcast is written for one channel. You can't change its channel after the broadcast is created.",
       "createTitle": "New broadcast",
+      "createTitles": {
+        "email": "New email broadcast",
+        "sms": "New SMS broadcast",
+        "telegram": "New Telegram broadcast"
+      },
       "deliveryHint": "Send now, or schedule it for a future time. Only draft broadcasts can be sent.",
       "deliveryLabel": "Delivery",
       "deliveryUnsaved": "Save your changes first: Send now and Schedule deliver the saved broadcast.",

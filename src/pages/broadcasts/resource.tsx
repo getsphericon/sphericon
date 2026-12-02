@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+
 import {
   siteBroadcastsCreateMutation,
   siteBroadcastsGetOptions,
@@ -7,6 +9,7 @@ import { defineResource } from '../../resources/defineResource.tsx'
 import { withRevision } from '../../resources/resourceEditor.ts'
 import { Route as broadcastsEditRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/edit.tsx'
 import { Route as broadcastsReportRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.tsx'
+import { Route as broadcastsCreateRoute } from '../../routes/workspaces/$workspaceId/broadcasts/new_/$channel.tsx'
 import { broadcastOperations, broadcastSchema } from './broadcastEditor.ts'
 import { BroadcastForm } from './BroadcastForm.tsx'
 import { DeliveryBlock } from './DeliveryBlock.tsx'
@@ -22,7 +25,6 @@ const broadcastResource = defineResource({
   idParam: 'broadcastId',
   texts: (t) => ({
     createTitle: t(($) => $.broadcasts.createTitle),
-    createDescription: t(($) => $.broadcasts.createDescription),
     editTitle: t(($) => $.broadcasts.editTitle),
     created: t(($) => $.notifications.broadcastCreated),
     updated: t(($) => $.notifications.broadcastUpdated),
@@ -39,8 +41,18 @@ const broadcastResource = defineResource({
       : undefined,
 })
 
+// A new Broadcast of the Channel its path names; a page per Channel, keyed by it, so another
+// Channel starts a blank form.
 export function BroadcastCreatePage() {
-  return <broadcastResource.CreatePage />
+  const { t } = useTranslation()
+  const { channel } = broadcastsCreateRoute.useParams()
+  return (
+    <broadcastResource.CreatePage
+      key={channel}
+      title={t(($) => $.broadcasts.createTitles[channel])}
+      initial={{ channel }}
+    />
+  )
 }
 
 export function BroadcastEditPage() {

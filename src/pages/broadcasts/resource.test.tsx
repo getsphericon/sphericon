@@ -33,7 +33,7 @@ import type {
 } from '../../generated/site/types.gen.ts'
 import { Route as broadcastsEditRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/edit.tsx'
 import { Route as broadcastsReportRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.tsx'
-import { Route as broadcastsCreateRoute } from '../../routes/workspaces/$workspaceId/broadcasts/new.tsx'
+import { Route as broadcastsCreateRoute } from '../../routes/workspaces/$workspaceId/broadcasts/new_/$channel.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   emailIntegration,
@@ -52,7 +52,10 @@ import { worker } from '../../test/worker.ts'
 import { formatDateTime } from '../../utils/datetime.ts'
 import { BroadcastCreatePage, BroadcastEditPage } from './resource.tsx'
 
-const CREATE_ROUTE = routeMount(broadcastsCreateRoute, { workspaceId: 'TestWs01' })
+const CREATE_ROUTE = routeMount(broadcastsCreateRoute, {
+  workspaceId: 'TestWs01',
+  channel: 'email',
+})
 
 const EDIT_ROUTE = routeMount(broadcastsEditRoute, {
   workspaceId: 'TestWs01',
@@ -181,7 +184,6 @@ test('creating a broadcast sends only the filled keys, refreshes the list and op
   )
   await expect.poll(() => requests.list).toEqual([LIST_REQUEST])
 
-  await screen.getByRole('button', { name: 'Continue' }).click()
   await screen.getByLabelText(/^Name/).fill('Launch')
   await screen.getByLabelText('Subject').fill('Hello')
   await screen.getByRole('combobox', { name: /^Audience/ }).click()
@@ -208,7 +210,6 @@ test('a new broadcast is not saved until its audience is chosen', async () => {
   const { bodies } = serve('draft')
   const { screen } = await renderWithRouter(<BroadcastCreatePage />, CREATE_ROUTE)
 
-  await screen.getByRole('button', { name: 'Continue' }).click()
   await screen.getByLabelText(/^Name/).fill('Launch')
   await screen.getByRole('button', { name: 'Save' }).click()
 
@@ -459,7 +460,6 @@ test('the From is a local part on a verified Sending domain, and an empty one is
   ])
 
   const { screen } = await renderWithRouter(<BroadcastCreatePage />, CREATE_ROUTE)
-  await screen.getByRole('button', { name: 'Continue' }).click()
   await screen.getByLabelText(/^Name/).fill('Launch')
   await screen.getByLabelText('From address').fill('news')
   await screen.getByRole('combobox', { name: /^Audience/ }).click()
@@ -481,7 +481,6 @@ test('a workspace with no verified Sending domain sees a hint with a link to set
   serve('draft', [sendingDomain('pending.example.com', false)])
 
   const { screen } = await renderWithRouter(<BroadcastCreatePage />, CREATE_ROUTE)
-  await screen.getByRole('button', { name: 'Continue' }).click()
 
   await expect.element(screen.getByText(/Verify a sending domain/)).toBeInTheDocument()
   await expect.element(screen.getByRole('link', { name: 'Sending domains' })).toBeInTheDocument()
@@ -506,7 +505,6 @@ test('the Integration a broadcast sends through is chosen among the email ones a
   const { bodies } = serve('draft')
 
   const { screen } = await renderWithRouter(<BroadcastCreatePage />, CREATE_ROUTE)
-  await screen.getByRole('button', { name: 'Continue' }).click()
   await screen.getByLabelText(/^Name/).fill('Launch')
   const picker = screen.getByRole('combobox', { name: 'Send through' })
   await expect.element(picker).toHaveValue('Workspace default')
@@ -544,36 +542,14 @@ test('a saved Integration is shown, and switching back to the default clears it'
   await expect.poll(() => bodies).toMatchObject([{ integrationId: null }])
 })
 
-test("a new broadcast asks for its Channel, then shows that Channel's editor", async () => {
+test("a new broadcast's page is its Channel's: the email one opens on the email editor", async () => {
   serve('draft')
 
   const { screen } = await renderWithRouter(<BroadcastCreatePage />, CREATE_ROUTE)
 
-  // Email is the one Channel with an enabled Integration (the SMS one is disabled), so it
-  // is chosen already, and the editor waits for the person to go on.
-  await expect.element(screen.getByRole('radio', { name: 'Email' })).toBeChecked()
-  await expect.element(screen.getByLabelText('Subject')).not.toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Continue' }).click()
-
+  await expect.element(screen.getByRole('heading', { name: 'New email broadcast' })).toBeVisible()
   await expect.element(screen.getByText('Channel: Email')).toBeInTheDocument()
   await expect.element(screen.getByLabelText('Subject')).toBeInTheDocument()
-})
-
-test('with no enabled Integration no Channel is offered, and the way to add one is shown', async () => {
-  serve('draft')
-  worker.use(
-    handleSiteIntegrationsList({
-      body: [
-        { ...emailIntegration(testId(1), 'Primary SMTP', { isDefault: true }), enabled: false },
-      ],
-    }),
-  )
-
-  const { screen } = await renderWithRouter(<BroadcastCreatePage />, CREATE_ROUTE)
-
-  await expect.element(screen.getByText(/No channel can send yet/)).toBeInTheDocument()
-  await expect.element(screen.getByRole('radio', { name: 'Email' })).not.toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Continue' })).toBeDisabled()
 })
 
 // An archived Broadcast is read-only until it is unarchived (ADR 0100): its edit URL opens its

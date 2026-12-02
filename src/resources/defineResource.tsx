@@ -1,4 +1,4 @@
-import { Fieldset, Group, Modal, Stack, Text, Title } from '@mantine/core'
+import { Fieldset, Group, Modal, Stack, Title } from '@mantine/core'
 import type { MantineSize } from '@mantine/core'
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import type {
@@ -68,8 +68,6 @@ interface EditTexts {
 
 interface ResourceTexts extends EditTexts {
   createTitle: string
-  // What the create page is for, under its title (docs/standards/ui.md, "Page header").
-  createDescription?: string
   created: string
 }
 
@@ -176,13 +174,15 @@ export function defineResource<
 ) {
   const EditForm = defineEditForm({ ...resource, editorId: `${resource.idParam}Editor` })
 
-  function CreatePage() {
+  // `title` and `initial` let one resource have several create pages, each of its own kind (a
+  // Broadcast's Channel): the title names the kind, and `initial` fixes it in the blank values.
+  function CreatePage({ title, initial }: { title?: string; initial?: Partial<TValues> }) {
     const { t } = useTranslation()
     const navigate = useNavigate()
     const { workspaceId } = workspaceRoute.useParams()
     const texts = resource.texts(t)
 
-    const form = useSchemaForm(resource.schema.create, resource.schema.blank)
+    const form = useSchemaForm(resource.schema.create, { ...resource.schema.blank, ...initial })
 
     const mutation = useResourceMutation({
       mutation: resource.createMutation(),
@@ -193,10 +193,7 @@ export function defineResource<
 
     return (
       <Stack>
-        <div>
-          <Title order={1}>{texts.createTitle}</Title>
-          {texts.createDescription ? <Text c="dimmed">{texts.createDescription}</Text> : null}
-        </div>
+        <Title order={1}>{title ?? texts.createTitle}</Title>
         <resource.Form
           form={form}
           isPending={mutation.isPending}

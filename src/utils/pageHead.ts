@@ -78,6 +78,7 @@ const titles: Readonly<Record<string, string | undefined>> = {
     ($) => $.pageTitles.broadcastReport,
   ),
   '/workspaces/$workspaceId/broadcasts/new': i18n.t(($) => $.broadcasts.createTitle),
+  '/workspaces/$workspaceId/broadcasts/new/$channel': i18n.t(($) => $.broadcasts.createTitle),
   '/workspaces/$workspaceId/captured-messages': i18n.t(($) => $.nav.capturedMessages),
   '/workspaces/$workspaceId/captured-messages/$messageId': i18n.t(
     ($) => $.pageTitles.capturedMessage,

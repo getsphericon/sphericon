@@ -1,7 +1,7 @@
 import { createLazyFileRoute } from '@tanstack/react-router'
 
-import { BroadcastCreatePage } from '../../../../pages/broadcasts/resource.tsx'
+import { BroadcastChannelChoicePage } from '../../../../pages/broadcasts/ChannelChoice.tsx'
 
 export const Route = createLazyFileRoute('/workspaces/$workspaceId/broadcasts/new')({
-  component: BroadcastCreatePage,
+  component: BroadcastChannelChoicePage,
 })

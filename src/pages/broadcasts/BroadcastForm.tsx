@@ -1,4 +1,4 @@
-import { Alert, Button, Group, Radio, Select, Stack, Text, TextInput } from '@mantine/core'
+import { Alert, Button, Group, Select, Stack, Text, TextInput } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
@@ -33,7 +33,6 @@ import type { ResourceFormProps } from '../../resources/defineResource.tsx'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { Route as emailRoute } from '../../routes/workspaces/$workspaceId/settings/channels/email.tsx'
-import { Route as channelsRoute } from '../../routes/workspaces/$workspaceId/settings/channels/index.tsx'
 import { maxPageSize } from '../../utils/bounds.ts'
 import { joinEmail, splitEmail } from '../../utils/emailAddress.ts'
 import type { MessageDoc } from '../../utils/messageDoc.ts'
@@ -65,75 +64,17 @@ type BroadcastFormProps = ResourceFormProps<
   SiteBroadcastResource
 >
 
-// A new Broadcast asks for its Channel first (ADR 0080), then shows that Channel's editor; the
-// Channel is fixed from then on, so an existing Broadcast opens on its editor.
+// The editor of the Broadcast's Channel (ADR 0080): a new Broadcast's create page fixes it from
+// its path, an existing one keeps its own.
 export function BroadcastForm(props: BroadcastFormProps) {
-  const { form } = props
-  const channel = zBroadcastChannel.safeParse(form.values.channel)
-  if (!channel.success) {
-    return <ChannelStep onChoose={(chosen) => form.setFieldValue('channel', chosen)} />
-  }
-  if (channel.data === 'telegram') {
+  const channel = zBroadcastChannel.parse(props.form.values.channel)
+  if (channel === 'telegram') {
     return <TelegramBroadcastForm {...props} />
   }
-  if (channel.data === 'sms') {
+  if (channel === 'sms') {
     return <SmsBroadcastForm {...props} />
   }
   return <EmailBroadcastForm {...props} />
-}
-
-// The Channels a Broadcast can be sent on: only those the Workspace has an enabled Integration
-// for. With one, it is chosen already; the person still sees which.
-function ChannelStep({ onChoose }: { onChoose: (channel: BroadcastChannel) => void }) {
-  const { t } = useTranslation()
-  const { workspaceId } = workspaceRoute.useParams()
-  const integrationsQuery = useQuery(siteIntegrationsListOptions({ path: { workspaceId } }))
-  const integrations = integrationsQuery.data ?? []
-  const available = zBroadcastChannel.options.filter((channel) =>
-    integrations.some((integration) => integration.enabled && integration.channel === channel),
-  )
-  const [chosen, setChosen] = useState<BroadcastChannel | null>(null)
-  const only = available.length === 1 ? available[0] : undefined
-  const value = chosen ?? only ?? null
-
-  return (
-    <Stack>
-      <Radio.Group
-        label={t(($) => $.broadcasts.channelLabel)}
-        value={value}
-        onChange={(next) => setChosen(zBroadcastChannel.parse(next))}
-      >
-        <Stack gap="xs" mt="xs">
-          {available.map((channel) => (
-            <Radio key={channel} value={channel} label={t(($) => $.broadcasts.channels[channel])} />
-          ))}
-        </Stack>
-      </Radio.Group>
-      {integrationsQuery.isSuccess && available.length === 0 ? (
-        <Alert color="blue" variant="light">
-          {t(($) => $.broadcasts.channelNone)}{' '}
-          <AnchorLink to={channelsRoute.to} params={{ workspaceId }}>
-            {t(($) => $.broadcasts.channelNoneLink)}
-          </AnchorLink>
-        </Alert>
-      ) : null}
-      <Group justify="flex-end">
-        <ButtonLink variant="default" to={broadcastsRoute.to} params={{ workspaceId }}>
-          {t(($) => $.actions.cancel)}
-        </ButtonLink>
-        <Button
-          disabled={value === null}
-          onClick={() => {
-            if (value !== null) {
-              onChoose(value)
-            }
-          }}
-        >
-          {t(($) => $.actions.continue)}
-        </Button>
-      </Group>
-    </Stack>
-  )
 }
 
 // The value the picker shows for "All contacts", which the form holds as null.

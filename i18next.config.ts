@@ -18,6 +18,7 @@ export default defineConfig({
       'automations.enrollmentStatus.*',
       'automations.failureKind.*',
       'automations.skippedReason.*',
+      'broadcasts.createTitles.*',
       'capturedMessages.surfaces.*',
       'conditions.attributes.*',
       'conditions.hasOperators.*',

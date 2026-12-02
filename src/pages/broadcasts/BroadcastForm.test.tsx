@@ -10,8 +10,8 @@ import {
   handleSiteTemplatesList,
   handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
-import type { SegmentCondition, SendCap } from '../../generated/site/types.gen.ts'
-import { Route as broadcastsCreateRoute } from '../../routes/workspaces/$workspaceId/broadcasts/new.tsx'
+import type { BroadcastChannel, SegmentCondition, SendCap } from '../../generated/site/types.gen.ts'
+import { Route as broadcastsCreateRoute } from '../../routes/workspaces/$workspaceId/broadcasts/new_/$channel.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   emailIntegration,
@@ -26,7 +26,9 @@ import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { BroadcastCreatePage } from './resource.tsx'
 
-const mount = routeMount(broadcastsCreateRoute, { workspaceId: 'TestWs01' })
+const mountFor = (channel: BroadcastChannel) =>
+  routeMount(broadcastsCreateRoute, { workspaceId: 'TestWs01', channel })
+const mount = mountFor('email')
 
 const DOC = {
   type: 'doc',
@@ -62,10 +64,9 @@ const VIPS: SegmentCondition = {
 // The Workspace's one Integration: email is the Channel a new Broadcast is offered.
 const EMAIL_INTEGRATION = emailIntegration(testId(1), 'Primary SMTP', { isDefault: true })
 
-// The new-Broadcast page past its Channel step: the email editor.
+// The new email Broadcast's page: the email editor.
 async function openEmailEditor() {
   const { screen } = await renderWithRouter(<BroadcastCreatePage />, mount)
-  await screen.getByRole('button', { name: 'Continue' }).click()
   return screen
 }
 
@@ -229,16 +230,14 @@ const TELEGRAM_INTEGRATION = {
   config: { kind: 'telegram' as const, botId: 7, username: 'news_bot' },
 }
 
-// A Workspace with an email and a Telegram Integration is offered both Channels; picking Telegram
-// shows the text editor with its counter, and the Broadcast is saved with a Telegram content.
+// The Telegram create page shows the text editor with its counter, and the Broadcast is saved with
+// a Telegram content.
 test('a Telegram broadcast is written as a text and saved under its Channel', async () => {
   const bodies: unknown[] = []
   serve([], bodies)
   worker.use(handleSiteIntegrationsList({ body: [EMAIL_INTEGRATION, TELEGRAM_INTEGRATION] }))
-  const { screen } = await renderWithRouter(<BroadcastCreatePage />, mount)
+  const { screen } = await renderWithRouter(<BroadcastCreatePage />, mountFor('telegram'))
 
-  await screen.getByRole('radio', { name: 'Telegram' }).click()
-  await screen.getByRole('button', { name: 'Continue' }).click()
   await screen.getByLabelText(/^Name/).fill('News')
   await screen.getByRole('combobox', { name: 'Send through' }).click()
   await screen.getByRole('option', { name: 'News bot' }).click()
@@ -267,9 +266,8 @@ test('a Telegram broadcast is written as a text and saved under its Channel', as
 test('a text past the Telegram limit is flagged while it is written', async () => {
   serve([])
   worker.use(handleSiteIntegrationsList({ body: [TELEGRAM_INTEGRATION] }))
-  const { screen } = await renderWithRouter(<BroadcastCreatePage />, mount)
+  const { screen } = await renderWithRouter(<BroadcastCreatePage />, mountFor('telegram'))
 
-  await screen.getByRole('button', { name: 'Continue' }).click()
   await screen.getByLabelText('Message').fill('a'.repeat(4097))
 
   await expect.element(screen.getByText('4,097 / 4,096')).toBeInTheDocument()
@@ -282,9 +280,8 @@ test('a Telegram broadcast carries an image, buttons, no preview and an unsubscr
   const bodies: unknown[] = []
   serve([], bodies)
   worker.use(handleSiteIntegrationsList({ body: [TELEGRAM_INTEGRATION] }))
-  const { screen } = await renderWithRouter(<BroadcastCreatePage />, mount)
+  const { screen } = await renderWithRouter(<BroadcastCreatePage />, mountFor('telegram'))
 
-  await screen.getByRole('button', { name: 'Continue' }).click()
   await screen.getByLabelText(/^Name/).fill('News')
   await screen.getByLabelText('Message').fill('Hello')
   await screen.getByLabelText('Image URL').fill('https://example.com/a.png')
@@ -328,9 +325,8 @@ test('a Telegram broadcast is warned about by its recipients, not by every conta
       return HttpResponse.json({ count: 50_000, recipients: body.integrationId ? 12_000 : 100 })
     }),
   )
-  const { screen } = await renderWithRouter(<BroadcastCreatePage />, mount)
+  const { screen } = await renderWithRouter(<BroadcastCreatePage />, mountFor('telegram'))
 
-  await screen.getByRole('button', { name: 'Continue' }).click()
   await chooseAudience(screen)
   await expect.poll(() => previews).toEqual([{ channel: 'telegram' }])
   await expect.element(screen.getByText(/Send cap/)).not.toBeInTheDocument()
@@ -363,25 +359,12 @@ const SMS_INTEGRATION = {
   },
 }
 
-// SMS is offered only once the Workspace has an SMS Integration (ADR 0080).
-test('SMS is not offered without an SMS integration', async () => {
-  serve([])
-  worker.use(handleSiteIntegrationsList({ body: [EMAIL_INTEGRATION, TELEGRAM_INTEGRATION] }))
-  const { screen } = await renderWithRouter(<BroadcastCreatePage />, mount)
-
-  await expect.element(screen.getByRole('radio', { name: 'Telegram' })).toBeInTheDocument()
-  const smsRadio = screen.getByRole('radio', { name: 'SMS' }).elements()
-  expect(smsRadio).toEqual([])
-})
-
 test('an SMS broadcast is written as a plain text and saved under its Channel', async () => {
   const bodies: unknown[] = []
   serve([], bodies)
   worker.use(handleSiteIntegrationsList({ body: [EMAIL_INTEGRATION, SMS_INTEGRATION] }))
-  const { screen } = await renderWithRouter(<BroadcastCreatePage />, mount)
+  const { screen } = await renderWithRouter(<BroadcastCreatePage />, mountFor('sms'))
 
-  await screen.getByRole('radio', { name: 'SMS' }).click()
-  await screen.getByRole('button', { name: 'Continue' }).click()
   await screen.getByLabelText(/^Name/).fill('Flash sale')
   await screen.getByRole('combobox', { name: 'Send through' }).click()
   await screen.getByRole('option', { name: 'Acme Twilio' }).click()
@@ -407,11 +390,9 @@ test('an SMS broadcast counts its links as short links and may keep them as writ
   const bodies: unknown[] = []
   serve([], bodies)
   worker.use(handleSiteIntegrationsList({ body: [EMAIL_INTEGRATION, SMS_INTEGRATION] }))
-  const { screen } = await renderWithRouter(<BroadcastCreatePage />, mount)
+  const { screen } = await renderWithRouter(<BroadcastCreatePage />, mountFor('sms'))
   const text = `Sale https://shop.example/${'p'.repeat(100)}`
 
-  await screen.getByRole('radio', { name: 'SMS' }).click()
-  await screen.getByRole('button', { name: 'Continue' }).click()
   await screen.getByLabelText(/^Name/).fill('Flash sale')
   await screen.getByRole('combobox', { name: 'Send through' }).click()
   await screen.getByRole('option', { name: 'Acme Twilio' }).click()

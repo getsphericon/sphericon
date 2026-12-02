@@ -1,7 +1,8 @@
-import { Anchor, Button, Menu, NavLink, useMantineTheme } from '@mantine/core'
+import { Anchor, Button, Card, Menu, NavLink, useMantineTheme } from '@mantine/core'
 import type {
   AnchorProps,
   ButtonProps,
+  CardProps,
   ElementProps,
   MenuItemProps,
   NavLinkProps,
@@ -84,4 +85,19 @@ const MenuItemLinkCreated = createLink(MenuItemLinkBase)
 
 export const MenuItemLink: LinkComponent<typeof MenuItemLinkBase> = (props) => (
   <MenuItemLinkCreated preload="intent" {...props} />
+)
+
+type CardLinkProps = Omit<CardProps, 'href'>
+
+const CardLinkBase = forwardRef<HTMLAnchorElement, CardLinkProps>(
+  function CardLinkBase(props, ref) {
+    return <Card ref={ref} component="a" {...props} />
+  },
+)
+
+const CardLinkCreated = createLink(CardLinkBase)
+
+// A card that is one link as a whole: a choice that leads to a page of its own.
+export const CardLink: LinkComponent<typeof CardLinkBase> = (props) => (
+  <CardLinkCreated preload="intent" {...props} />
 )
