@@ -334,7 +334,7 @@ function ContactDetail({ workspaceId, contactId, activeTab, children }: ContactF
         wrap="wrap"
       >
         <Group gap="md" wrap="nowrap">
-          <RemoteAvatar size="lg" name={contactName(contact)} url={contact.avatar} />
+          <RemoteAvatar size="md" name={contactName(contact)} url={contact.avatar} />
           <Title order={1}>{contactIdentifier(contact) ?? '—'}</Title>
         </Group>
         <ContactActions
