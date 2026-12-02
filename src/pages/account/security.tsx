@@ -354,16 +354,12 @@ function Enabled({
   )
 }
 
-// SecurityBody is the state of the Second factor behind the proof its steps need (ProofGate): for
-// a User with no password whose proof is too old to count, the way to a fresh one comes first.
-function SecurityBody({
-  status,
-  codeMutations,
-}: {
-  status: SiteSecondFactorStatus
-  codeMutations: CodeMutations
-}) {
+// SecurityBody reads the Second factor's status and shows it behind the proof its steps need
+// (ProofGate): for a User with no password whose proof is too old to count, the way to a fresh one
+// comes first. The page's boundary shows the load and its failure.
+function SecurityBody({ codeMutations }: { codeMutations: CodeMutations }) {
   const { t } = useTranslation()
+  const status = useSuspenseQuery(siteSecondFactorGetStatusOptions()).data
   return (
     <ProofGate standing={status} hint={t(($) => $.security.providerLoginHint)}>
       {(passwordless) =>
@@ -386,13 +382,6 @@ function StatusBadge() {
       {status.enabled ? t(($) => $.security.on) : t(($) => $.security.off)}
     </Badge>
   )
-}
-
-// SecurityStatus reads the Second factor's status for the body; the page's boundary shows the
-// load and its failure.
-function SecurityStatus({ codeMutations }: { codeMutations: CodeMutations }) {
-  const status = useSuspenseQuery(siteSecondFactorGetStatusOptions()).data
-  return <SecurityBody status={status} codeMutations={codeMutations} />
 }
 
 // SecurityPage is the User's Second factor (ADR 0020): enroll an authenticator
@@ -418,14 +407,14 @@ export function SecurityPage() {
         </QueryBoundary>
       </Group>
 
-      {codes ? <RecoveryCodes codes={codes} onDone={dismiss} /> : null}
-
-      {codes ? null : (
+      {codes ? (
+        <RecoveryCodes codes={codes} onDone={dismiss} />
+      ) : (
         <QueryBoundary
           fallback={<BlockSkeleton />}
           errorTitle={t(($) => $.security.loadErrorTitle)}
         >
-          <SecurityStatus codeMutations={codeMutations} />
+          <SecurityBody codeMutations={codeMutations} />
         </QueryBoundary>
       )}
 

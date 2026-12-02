@@ -1,16 +1,4 @@
-import {
-  Box,
-  EmptyState,
-  Alert,
-  Badge,
-  Button,
-  Code,
-  Group,
-  Menu,
-  Modal,
-  Stack,
-  TextInput,
-} from '@mantine/core'
+import { Box, EmptyState, Badge, Button, Group, Menu, Modal, Stack, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useDisclosure } from '@mantine/hooks'
 import { IconBan, IconPencil } from '@tabler/icons-react'
@@ -18,7 +6,6 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { CopyTextButton } from '../../components/CopyTextButton.tsx'
 import { DataTable } from '../../components/DataTable.tsx'
 import { AddButton, PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
@@ -38,6 +25,7 @@ import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import type { FieldColumn } from '../../utils/tableColumns.ts'
+import { OneTimeSecret } from './OneTimeSecret.tsx'
 import { ScopePicker } from './ScopePicker.tsx'
 
 // Scopes offered in the UI: the contract's ApiTokenScope vocabulary.
@@ -236,12 +224,7 @@ export function ApiKeysSection({
       </Modal>
       <Modal opened={createOpened} onClose={closeCreate} title={t(($) => $.settings.tokens.create)}>
         {newSecret ? (
-          <Alert color="yellow" title={t(($) => $.settings.tokens.secretNotice)}>
-            <Group align="center" gap="sm" wrap="nowrap">
-              <Code>{newSecret}</Code>
-              <CopyTextButton value={newSecret} size="compact-xs" />
-            </Group>
-          </Alert>
+          <OneTimeSecret title={t(($) => $.settings.tokens.secretNotice)} value={newSecret} />
         ) : (
           <form
             onSubmit={form.onSubmit((values) =>

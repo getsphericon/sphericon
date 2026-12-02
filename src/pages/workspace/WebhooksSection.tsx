@@ -13,7 +13,6 @@ import {
   TextInput,
 } from '@mantine/core'
 import { useForm } from '@mantine/form'
-import { modals } from '@mantine/modals'
 import { IconKey, IconPower, IconSend, IconTrash } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
@@ -41,10 +40,12 @@ import { SystemEventAction } from '../../generated/site/types.gen.ts'
 import type {
   CreateWebhookInput,
   SiteWebhookEndpointResource,
+  WebhookErrorKind,
   WebhookFailure,
   WebhookTestResult,
 } from '../../generated/site/types.gen.ts'
 import { useAuditLogOffered } from '../../hooks/useAuditLogOffered.ts'
+import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
@@ -74,20 +75,27 @@ const EVENT_OPTIONS = [
   AUDIT_ENTRY_EVENT,
 ] as const
 
+// useDeliveryErrorText says why a delivery failed, from its kind and the status the receiver
+// answered.
+function useDeliveryErrorText() {
+  const { t } = useTranslation()
+  return (kind: WebhookErrorKind, status: number | undefined) =>
+    ({
+      timeout: t(($) => $.settings.webhooks.errorTimeout),
+      blocked_address: t(($) => $.settings.webhooks.errorBlockedAddress),
+      http_status: t(($) => $.settings.webhooks.errorHttpStatus, { status: status ?? 0 }),
+      network: t(($) => $.settings.webhooks.errorNetwork),
+    })[kind]
+}
+
 // useFailureSummary says why an endpoint's deliveries fail, how many in a row and since when.
 function useFailureSummary() {
   const { t } = useTranslation()
   const { formatDateTime } = useFormat()
+  const errorText = useDeliveryErrorText()
   return (failure: WebhookFailure) =>
     t(($) => $.settings.webhooks.failureSummary, {
-      reason: {
-        timeout: t(($) => $.settings.webhooks.errorTimeout),
-        blocked_address: t(($) => $.settings.webhooks.errorBlockedAddress),
-        http_status: t(($) => $.settings.webhooks.errorHttpStatus, {
-          status: failure.status ?? 0,
-        }),
-        network: t(($) => $.settings.webhooks.errorNetwork),
-      }[failure.kind],
+      reason: errorText(failure.kind, failure.status),
       count: failure.consecutiveFailures,
       since: formatDateTime(failure.since),
     })
@@ -141,6 +149,7 @@ const TEST_EVENT_OPTIONS = EVENT_OPTIONS.filter((name) => name !== AUDIT_ENTRY_E
 
 function TestResultAlert({ result }: { result: WebhookTestResult }) {
   const { t } = useTranslation()
+  const errorText = useDeliveryErrorText()
   if (result.delivered) {
     return (
       <Alert color="teal" mt="md">
@@ -148,12 +157,7 @@ function TestResultAlert({ result }: { result: WebhookTestResult }) {
       </Alert>
     )
   }
-  const reason = {
-    timeout: t(($) => $.settings.webhooks.errorTimeout),
-    blocked_address: t(($) => $.settings.webhooks.errorBlockedAddress),
-    http_status: t(($) => $.settings.webhooks.errorHttpStatus, { status: result.status ?? 0 }),
-    network: t(($) => $.settings.webhooks.errorNetwork),
-  }[result.kind ?? 'network']
+  const reason = errorText(result.kind ?? 'network', result.status)
   return (
     <Alert color="red" mt="md">
       {t(($) => $.settings.webhooks.testFailed, { reason })}
@@ -340,6 +344,7 @@ export function WebhooksSection({
   const { t } = useTranslation()
   const labelOf = useEventActionLabel()
   const [testingId, setTestingId] = useState<string | null>(null)
+  const confirm = useConfirmation()
 
   const form = useForm<Required<Pick<CreateWebhookInput, 'url' | 'eventTypes'>>>({
     initialValues: { url: '', eventTypes: [] },
@@ -377,14 +382,10 @@ export function WebhooksSection({
   })
 
   const onRegenerate = (id: string) => {
-    modals.openConfirmModal({
+    confirm({
       title: t(($) => $.settings.webhooks.regenerateConfirmTitle),
-      children: <Text>{t(($) => $.settings.webhooks.regenerateConfirmBody)}</Text>,
-      labels: {
-        cancel: t(($) => $.actions.cancel),
-        confirm: t(($) => $.settings.webhooks.regenerate),
-      },
-      confirmProps: { color: 'red' },
+      description: t(($) => $.settings.webhooks.regenerateConfirmBody),
+      confirmLabel: t(($) => $.settings.webhooks.regenerate),
       onConfirm: () => regenerateMutation.mutate({ path: { workspaceId, id } }),
     })
   }

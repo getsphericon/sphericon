@@ -1,22 +1,10 @@
-import {
-  Alert,
-  Box,
-  Button,
-  Code,
-  EmptyState,
-  Group,
-  Modal,
-  Select,
-  Stack,
-  TextInput,
-} from '@mantine/core'
+import { Box, Button, EmptyState, Modal, Select, Stack, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useDisclosure } from '@mantine/hooks'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { CopyTextButton } from '../../components/CopyTextButton.tsx'
 import { DataTable } from '../../components/DataTable.tsx'
 import { AddButton, PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
@@ -39,6 +27,7 @@ import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { daysFromNow } from '../../utils/datetime.ts'
 import { can } from '../../utils/permissions.ts'
 import type { FieldColumn } from '../../utils/tableColumns.ts'
+import { OneTimeSecret } from './OneTimeSecret.tsx'
 import { ScopePicker } from './ScopePicker.tsx'
 
 // The lifetimes the mint form offers, in days; 'never' mints a token without an expiry.
@@ -190,12 +179,10 @@ export function PersonalTokensSection({ workspace }: { workspace: SiteWorkspaceR
         title={t(($) => $.settings.personalTokens.create)}
       >
         {newSecret ? (
-          <Alert color="yellow" title={t(($) => $.settings.personalTokens.secretNotice)}>
-            <Group align="center" gap="sm" wrap="nowrap">
-              <Code>{newSecret}</Code>
-              <CopyTextButton value={newSecret} size="compact-xs" />
-            </Group>
-          </Alert>
+          <OneTimeSecret
+            title={t(($) => $.settings.personalTokens.secretNotice)}
+            value={newSecret}
+          />
         ) : (
           <form
             onSubmit={form.onSubmit((values) =>

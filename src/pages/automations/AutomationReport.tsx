@@ -1,5 +1,6 @@
 import { Group, SegmentedControl, SimpleGrid, Stack, Table, Text, Title } from '@mantine/core'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { sumBy } from 'es-toolkit'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -27,7 +28,7 @@ const PERIODS = zAutomationReportPeriod.options
 
 // How many Enrollments wait at a Step now, whatever the cause.
 function waitingTotal(waitingByCause: DeferralCauseCount[]): number {
-  return waitingByCause.reduce((total, { count }) => total + count, 0)
+  return sumBy(waitingByCause, ({ count }) => count)
 }
 
 // What an Automation's Enrollments did over the period, each figure with the period before it: the

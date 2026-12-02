@@ -1,22 +1,10 @@
-import {
-  EmptyState,
-  Alert,
-  Button,
-  Code,
-  Group,
-  Menu,
-  Modal,
-  Select,
-  Stack,
-  TextInput,
-} from '@mantine/core'
+import { EmptyState, Button, Group, Menu, Modal, Select, Stack, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { IconBan } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { CopyTextButton } from '../../components/CopyTextButton.tsx'
 import { DataTable } from '../../components/DataTable.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
@@ -37,6 +25,7 @@ import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { can } from '../../utils/permissions.ts'
 import type { FieldColumn } from '../../utils/tableColumns.ts'
+import { OneTimeSecret } from './OneTimeSecret.tsx'
 
 const INVITABLE_ROLES = zSiteInvitableRole.options
 
@@ -65,12 +54,11 @@ export function InviteMemberModal({
   return (
     <Modal opened onClose={onClose} title={t(($) => $.settings.members.invite)}>
       {inviteUrl ? (
-        <Alert color="yellow" title={t(($) => $.settings.members.inviteUrlNotice)}>
-          <Group align="center" gap="sm" wrap="nowrap">
-            <Code>{inviteUrl}</Code>
-            <CopyTextButton value={inviteUrl} size="compact-sm" />
-          </Group>
-        </Alert>
+        <OneTimeSecret
+          title={t(($) => $.settings.members.inviteUrlNotice)}
+          value={inviteUrl}
+          copySize="compact-sm"
+        />
       ) : (
         <form
           onSubmit={form.onSubmit((values) =>

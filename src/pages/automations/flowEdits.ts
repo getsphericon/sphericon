@@ -1,3 +1,5 @@
+import { sumBy } from 'es-toolkit'
+
 import {
   allSteps,
   forkPaths,
@@ -189,7 +191,7 @@ export function removeStep(flow: Flow, id: string): Flow {
 
 // nestedSteps counts the Steps a fork's paths hold, at any depth: what removing it removes with it.
 export function nestedSteps(step: FlowStep): number {
-  return forkPaths(step).reduce((count, path) => count + allSteps(path).length, 0)
+  return sumBy(forkPaths(step), (path) => allSteps(path).length)
 }
 
 // copyOf is a copy of the Step, it and every path and Step nested in it with ids of their own: two

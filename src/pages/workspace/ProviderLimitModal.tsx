@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
 import type { SiteIntegrationResource } from '../../generated/site/types.gen.ts'
-import { hasErrorStatus } from '../../utils/apiErrors.ts'
 import { useIntegrationGone } from './integrationGone.ts'
 import { providerLimitEditor } from './providerLimitEditor.ts'
 
@@ -26,13 +25,7 @@ export function ProviderLimitModal({ workspaceId, integration, onClose }: Provid
         name: integration?.name ?? '',
       })}
       // An Integration deleted while the modal was open closes it and reloads the list.
-      onFailed={(error) => {
-        if (!hasErrorStatus(error, [404])) {
-          return false
-        }
-        void gone(errorTitle)(error)
-        return true
-      }}
+      onFailed={(error) => gone(error, errorTitle)}
     />
   )
 }

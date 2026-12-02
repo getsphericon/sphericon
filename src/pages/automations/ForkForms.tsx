@@ -41,27 +41,24 @@ export interface ForkFormProps<S extends ListedFork> {
 function PathActions({
   canRemove,
   onRemove,
-  onMove,
-  first,
-  last,
+  move,
 }: {
   canRemove: boolean
   onRemove: () => void
-  onMove?: (by: -1 | 1) => void
-  first: boolean
-  last: boolean
+  // A Branch's path moves: where it stands, and the move.
+  move?: { onMove: (by: -1 | 1) => void; first: boolean; last: boolean }
 }) {
   const { t } = useTranslation()
   return (
     <Group gap={4} wrap="nowrap">
-      {onMove && (
+      {move && (
         <>
           <ActionIcon
             variant="subtle"
             color="gray"
             aria-label={t(($) => $.automations.movePathUp)}
-            disabled={first}
-            onClick={() => onMove(-1)}
+            disabled={move.first}
+            onClick={() => move.onMove(-1)}
           >
             <IconArrowUp size={16} />
           </ActionIcon>
@@ -69,8 +66,8 @@ function PathActions({
             variant="subtle"
             color="gray"
             aria-label={t(($) => $.automations.movePathDown)}
-            disabled={last}
-            onClick={() => onMove(1)}
+            disabled={move.last}
+            onClick={() => move.onMove(1)}
           >
             <IconArrowDown size={16} />
           </ActionIcon>
@@ -162,9 +159,11 @@ export function BranchForm({
               <PathActions
                 canRemove={canRemovePath(step)}
                 onRemove={() => onRemovePath(path.id)}
-                onMove={(by) => onMovePath(path.id, by)}
-                first={i === 0}
-                last={i === step.paths.length - 1}
+                move={{
+                  onMove: (by) => onMovePath(path.id, by),
+                  first: i === 0,
+                  last: i === step.paths.length - 1,
+                }}
               />
             </Group>
             {/* The Condition is checked once focus leaves its builder, not on each of its
@@ -242,12 +241,7 @@ export function SplitForm({
             allowNegative={false}
             {...form.getInputProps(`paths.${i}.weight`)}
           />
-          <PathActions
-            canRemove={canRemovePath(step)}
-            onRemove={() => onRemovePath(path.id)}
-            first={i === 0}
-            last={i === step.paths.length - 1}
-          />
+          <PathActions canRemove={canRemovePath(step)} onRemove={() => onRemovePath(path.id)} />
         </Group>
       ))}
       <Text size="sm" {...(error?.kind === 'sum' && { c: 'red' })}>

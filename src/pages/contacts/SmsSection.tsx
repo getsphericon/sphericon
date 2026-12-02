@@ -1,4 +1,4 @@
-import { Button, Group, Modal, Stack, Table, Text, Textarea, TextInput, Title } from '@mantine/core'
+import { Button, Group, Modal, Stack, Text, Textarea, TextInput, Title } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -15,6 +15,7 @@ import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { trimmed, useSchemaForm } from '../../resources/schemaForm.ts'
+import { AttributeTable } from './AttributeTable.tsx'
 
 interface Props {
   workspaceId: string
@@ -115,30 +116,21 @@ export function SmsSection({ workspaceId, contactId }: Props) {
         </Stack>
       ) : null}
       {confirmation ? (
-        <Table variant="vertical" layout="fixed" withTableBorder>
-          <Table.Tbody>
-            <Table.Tr>
-              <Table.Th w={180}>{t(($) => $.contacts.smsConfirmedAt)}</Table.Th>
-              <Table.Td>{formatDateTime(confirmation.confirmedAt)}</Table.Td>
-            </Table.Tr>
-            <Table.Tr>
-              <Table.Th>{t(($) => $.contacts.smsProvenance)}</Table.Th>
-              <Table.Td>{provenances[confirmation.provenance]}</Table.Td>
-            </Table.Tr>
-            <Table.Tr>
-              <Table.Th>{t(($) => $.contacts.smsWording)}</Table.Th>
-              <Table.Td>{confirmation.wording ?? '—'}</Table.Td>
-            </Table.Tr>
-            <Table.Tr>
-              <Table.Th>{t(($) => $.contacts.smsSource)}</Table.Th>
-              <Table.Td>{confirmation.source ?? '—'}</Table.Td>
-            </Table.Tr>
-            <Table.Tr>
-              <Table.Th>{t(($) => $.contacts.smsBrand)}</Table.Th>
-              <Table.Td>{confirmation.brand ?? '—'}</Table.Td>
-            </Table.Tr>
-          </Table.Tbody>
-        </Table>
+        <AttributeTable
+          rows={[
+            {
+              label: t(($) => $.contacts.smsConfirmedAt),
+              value: formatDateTime(confirmation.confirmedAt),
+            },
+            {
+              label: t(($) => $.contacts.smsProvenance),
+              value: provenances[confirmation.provenance],
+            },
+            { label: t(($) => $.contacts.smsWording), value: confirmation.wording ?? '' },
+            { label: t(($) => $.contacts.smsSource), value: confirmation.source ?? '' },
+            { label: t(($) => $.contacts.smsBrand), value: confirmation.brand ?? '' },
+          ]}
+        />
       ) : (
         <Text c="dimmed" size="sm">
           {t(($) => $.contacts.smsNoConsent)}

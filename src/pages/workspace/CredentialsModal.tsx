@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
 import type { SiteIntegrationResource } from '../../generated/site/types.gen.ts'
-import { hasErrorStatus } from '../../utils/apiErrors.ts'
 import { credentialsEditor } from './credentialsEditor.ts'
 import { credentialsVariant } from './integrationForm.ts'
 import { useIntegrationGone } from './integrationGone.ts'
@@ -21,20 +20,18 @@ export function CredentialsModal({ workspaceId, integration, onClose }: Credenti
   const gone = useIntegrationGone(workspaceId, onClose)
   const errorTitle = t(($) => $.settings.integrations.credentials.saveError)
   const editor = integration ? credentialsEditor(credentialsVariant(integration)) : undefined
-  if (!editor) {
+  if (!integration || !editor) {
     return null
   }
   return (
     <editor.EditModal
-      id={integration?.id ?? null}
+      id={integration.id}
       onClose={onClose}
-      title={t(($) => $.settings.integrations.credentials.title, { name: integration?.name ?? '' })}
+      title={t(($) => $.settings.integrations.credentials.title, { name: integration.name })}
       // The refusal shows in the form, which stays open to correct it; a provider deleted meanwhile
       // closes it instead.
       onFailed={(error) => {
-        if (hasErrorStatus(error, [404])) {
-          void gone(errorTitle)(error)
-        }
+        gone(error, errorTitle)
         return true
       }}
     />

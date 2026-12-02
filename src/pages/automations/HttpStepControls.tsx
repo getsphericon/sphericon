@@ -12,6 +12,7 @@ import {
 import { zSiteContactsListQuery } from '../../generated/site/zod.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { maxPageSize } from '../../utils/bounds.ts'
+import { contactIdentifier } from '../../utils/contactName.ts'
 
 // The dry run of an HTTP step's body: the server renders the body being edited for a chosen
 // Contact and checks it is valid JSON, calling nothing, so the body is checked before it is saved.
@@ -37,7 +38,7 @@ export function HttpDryRun({ body }: { body: string }) {
           searchable
           data={(contacts.data?.items ?? []).map((contact) => ({
             value: contact.id,
-            label: contact.email ?? contact.id,
+            label: contactIdentifier(contact) ?? contact.id,
           }))}
           value={contactId}
           onChange={setContactId}
