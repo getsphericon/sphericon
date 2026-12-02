@@ -1,5 +1,190 @@
 # Changelog
 
+## [0.8.0](https://github.com/getsphericon/sphericon/compare/v0.7.0...v0.8.0) (2026-12-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* **api:** every id in the APIs, webhook bodies, URLs and the command line is the row's key as a decimal string; the 8-character Workspace ids and the 22-character ids are refused, and the migration drops workspaces.public_id and instance_state.id_key. A link in a message sent before the Upgrade (unsubscribe, confirmation, click tracking) carries the old ids and no longer resolves. Upgrade: Run the migrations, and replace any stored Workspace or entity id with the key the API now returns (list the resources again).
+* **revenue:** the `/site` Broadcast list stats and the Automation resource no longer carry `revenue`. Upgrade: nothing to do on the instance; a `/site` client reads a Broadcast's revenue from its single read and an Automation's from its report.
+* label email open figures and report machine opens ([#2005](https://github.com/getsphericon/sphericon/issues/2005))
+* postalAddress is now a nullable object in place of free text. Upgrade: Copy any free-text address, disarm marketing email and clear the address before upgrading. Re-enter its fields after upgrading, then re-arm marketing email.
+* custom Presets must declare and test their reported notice kinds.
+* **api:** a response carries every property it has, null when it has no value ([#1947](https://github.com/getsphericon/sphericon/issues/1947))
+* **sending:** the limiter columns second_fill and day_fill are replaced by second_tokens and day_tokens, which start NULL, a full bucket; existing limiter state is not converted. Upgrade: stop every instance before the migration, since an older build fails on the dropped columns, then start the new build; every Provider limit and Send cap bucket starts full once, which forgives whatever debt it held.
+* an Order's credit names its clicked message; old credited Orders are refused. Upgrade: reset a database holding credited Orders (`mise run db:reset`, `db:reset-test`).
+* **automations:** an Automation version's `triggerEvent` is now `trigger: {kind: "event", action, filter?}`; the column trigger_event is renamed trigger_action. Upgrade: run the migrations; stored Triggers become Event matchers without a filter. API clients send `trigger: {kind: "event", action}` instead of `triggerEvent`.
+* **automations:** an Automation version's Steps are a root path of typed Steps with ids; an Enrollment names its Step by id; Outbound messages, send keys, HTTP call ids and figures are keyed by version and Step id; Step records are kept for every Step.
+* **db:** the migration history is collapsed into one init at schema Major 4, and every database made before it is refused at start and at `migrate`, since no release upgrades it. Upgrade: reset every database: in development run `mise run db:reset` and `db:reset-test`; the guard refuses an existing Instance's database, so back it up and run this release on a new one.
+* **condition:** a Segment's and a Rule's Condition take a typed tree per place on /site, /api and MCP.
+* **sending:** an Outbound message's `reason` is split into `skipped_reason` (one of the Skipped reasons) and `failure`, in the Outbound messages export (`skipped_reason`, `failure`) and in the Data export (`skippedReason`, `failure`). Upgrade: run the migrations. A skipped Outbound message whose reason is none of the Skipped reasons, or a pending or sent one with a reason, stops the migration: set it by hand, then migrate again. A client of the exports reads the two new keys instead of `reason`.
+* the definition columns change type from text to jsonb, and a Segment's or a Rule version's Condition is required, the empty group when it has no tests.
+* **identity:** GET /site/me/identities/{provider}/link is gone; a link starts with POST /site/me/identities/link and a proof of identity.
+
+### Features
+
+* add live tracking diagnostics and daily contact activity ([#2002](https://github.com/getsphericon/sphericon/issues/2002)) ([44d9be3](https://github.com/getsphericon/sphericon/commit/44d9be3e87d0032bec80bfb8e4e4ed84d6ceaf4c))
+* **analyzers:** every switch and map on a Channel names every Channel (rule 19) ([#1866](https://github.com/getsphericon/sphericon/issues/1866)) ([95f5c90](https://github.com/getsphericon/sphericon/commit/95f5c906b4281fd6158d429d763e6f9bc8201201))
+* **api:** a response carries every property it has, null when it has no value ([#1947](https://github.com/getsphericon/sphericon/issues/1947)) ([f7aa00b](https://github.com/getsphericon/sphericon/commit/f7aa00b25563562cd92bb491adc790c53e2b0f30))
+* **api:** name every row by its key, the Workspace too ([#2057](https://github.com/getsphericon/sphericon/issues/2057)) ([eee9b87](https://github.com/getsphericon/sphericon/commit/eee9b87087b971e316bb3085ae2a6a1c753130d9))
+* **authoring:** authors, the review before a send and Known hosts (ADR 0132) ([#1899](https://github.com/getsphericon/sphericon/issues/1899)) ([44b56cf](https://github.com/getsphericon/sphericon/commit/44b56cfdded146b31a36a8400102c052e0d5b5b0))
+* **automations:** a Branch tests whether the Enrollment's own message was opened or clicked ([#1875](https://github.com/getsphericon/sphericon/issues/1875)) ([3692cd9](https://github.com/getsphericon/sphericon/commit/3692cd9fdb4f6305e31c9f582f3452f62d04c6fd))
+* **automations:** a date Trigger and the Wait until Step (ADR 0126) ([#1864](https://github.com/getsphericon/sphericon/issues/1864)) ([d5b7697](https://github.com/getsphericon/sphericon/commit/d5b7697d8667e26ae17b66f756b7e2d0504b78dc))
+* **automations:** hold Steps as a tree of typed Steps with ids, Step records and End (ADR 0122, 0124) ([#1852](https://github.com/getsphericon/sphericon/issues/1852)) ([ab20c91](https://github.com/getsphericon/sphericon/commit/ab20c91e6d7734544b6008320120a3fc9d44ea2e)), closes [#1558](https://github.com/getsphericon/sphericon/issues/1558) [#1559](https://github.com/getsphericon/sphericon/issues/1559) [#1560](https://github.com/getsphericon/sphericon/issues/1560) [#1561](https://github.com/getsphericon/sphericon/issues/1561) [#1562](https://github.com/getsphericon/sphericon/issues/1562)
+* **automations:** keep an HTTP step's JSON response for later Steps as http.&lt;name&gt; (ADR 0161) ([#1886](https://github.com/getsphericon/sphericon/issues/1886)) ([e5268ea](https://github.com/getsphericon/sphericon/commit/e5268eaabac8258b0a8aefc6097b185fe270f372)), closes [#1456](https://github.com/getsphericon/sphericon/issues/1456)
+* **automations:** match Events by filter, enroll again by policy and key, mark send-locked writes ([#1854](https://github.com/getsphericon/sphericon/issues/1854)) ([2de9282](https://github.com/getsphericon/sphericon/commit/2de92820a753ca384a05f09c8518c8e92fdc146f))
+* **automations:** the Step tree with Branch, Split, End and the editor on it (ADR 0122, 0124) ([#1861](https://github.com/getsphericon/sphericon/issues/1861)) ([8e472d8](https://github.com/getsphericon/sphericon/commit/8e472d8e3155b97fcca889a4eea6dba0a8f7258c)), closes [#1547](https://github.com/getsphericon/sphericon/issues/1547) [#1563](https://github.com/getsphericon/sphericon/issues/1563) [#1564](https://github.com/getsphericon/sphericon/issues/1564) [#1565](https://github.com/getsphericon/sphericon/issues/1565) [#1566](https://github.com/getsphericon/sphericon/issues/1566) [#1567](https://github.com/getsphericon/sphericon/issues/1567) [#1568](https://github.com/getsphericon/sphericon/issues/1568)
+* **automations:** wait for event and the kept awaited event (ADR 0124, 0136) ([#1881](https://github.com/getsphericon/sphericon/issues/1881)) ([f2371ad](https://github.com/getsphericon/sphericon/commit/f2371add8f9d55fe64244e25afc8dc20b50fe126))
+* **broadcasts:** cancel a sending Broadcast ([#1540](https://github.com/getsphericon/sphericon/issues/1540)) ([261bc5d](https://github.com/getsphericon/sphericon/commit/261bc5df6fd545eb8775fd43fdcd6aaa0e9639f1)), closes [#1435](https://github.com/getsphericon/sphericon/issues/1435)
+* **broadcasts:** freeze a cancelled Broadcast past the messages retention window ([#1612](https://github.com/getsphericon/sphericon/issues/1612)) ([69a39e5](https://github.com/getsphericon/sphericon/commit/69a39e525cbe5b5c74fb39e47774fd700e52a81b))
+* **broadcasts:** give each channel its own create page ([223b848](https://github.com/getsphericon/sphericon/commit/223b848e5888418b62dea8fad7c5b1ff0a269359))
+* **broadcasts:** search the broadcast list by name ([1d8e7f5](https://github.com/getsphericon/sphericon/commit/1d8e7f5044b1962766fe1c6c281f8357b8ce5a67))
+* **broadcasts:** show channel icons on the new broadcast page ([3483acd](https://github.com/getsphericon/sphericon/commit/3483acd42916e909fa9f763d4a5faeebcc177a01))
+* **conditions:** name the condition builder's controls from the catalog ([#1944](https://github.com/getsphericon/sphericon/issues/1944)) ([1229342](https://github.com/getsphericon/sphericon/commit/1229342afc0a09cde3941c47ccecf52e79d73a1b))
+* **condition:** type a Condition's shape by the place it is used (ADR 0181) ([#1851](https://github.com/getsphericon/sphericon/issues/1851)) ([7f50298](https://github.com/getsphericon/sphericon/commit/7f502983724b96a1972a26cec4dffb2ca2807c16))
+* **confirmations:** send the double opt-in confirmation email on a Confirmation request (ADR 0013) ([#1865](https://github.com/getsphericon/sphericon/issues/1865)) ([9b3d8bc](https://github.com/getsphericon/sphericon/commit/9b3d8bc493cf45a005c39770f20dfb61d9ded6a0))
+* **console:** check every page and modal with axe-core in both color schemes ([#2030](https://github.com/getsphericon/sphericon/issues/2030)) ([541c686](https://github.com/getsphericon/sphericon/commit/541c686caccffc0dec9a907447b5374147f52311)), closes [#1430](https://github.com/getsphericon/sphericon/issues/1430)
+* **contacts:** a Workspace's Control group receives no marketing, and its report compares Orders (ADR 0163) ([#1888](https://github.com/getsphericon/sphericon/issues/1888)) ([4d6848d](https://github.com/getsphericon/sphericon/commit/4d6848d16de1f4cae5af4066e488a176eddd6ea5))
+* **contacts:** import Contacts from a mapped CSV and export them as a streamed CSV ([#1882](https://github.com/getsphericon/sphericon/issues/1882)) ([b8bb3f7](https://github.com/getsphericon/sphericon/commit/b8bb3f7644dc9856f93a13fb72f3059b3d5c1116))
+* **contacts:** keep Edit beside one Actions menu on a contact and offer its actions per row ([6e94c1a](https://github.com/getsphericon/sphericon/commit/6e94c1a288762507dc23ccc554cb077c8bc3a2e4))
+* derive MCP tool hints and send access from operation effects ([#1982](https://github.com/getsphericon/sphericon/issues/1982)) ([78bd8a3](https://github.com/getsphericon/sphericon/commit/78bd8a321905d295380ab9ab38d451b191294f3b))
+* **ee:** fan the all-Workspace jobs out into a job per Workspace ([#1627](https://github.com/getsphericon/sphericon/issues/1627)) ([abd40bc](https://github.com/getsphericon/sphericon/commit/abd40bc4a728a7d468f492564c42881189b78785))
+* enforce exhaustive Channel decisions in if statements ([#1976](https://github.com/getsphericon/sphericon/issues/1976)) ([8a5a8f5](https://github.com/getsphericon/sphericon/commit/8a5a8f548519b3d54b43e1838795b74fda99ac23)), closes [#1885](https://github.com/getsphericon/sphericon/issues/1885)
+* engagement tracking consent per Destination and unknown engagement history (ADR 0120, ADR 0123) ([#1859](https://github.com/getsphericon/sphericon/issues/1859)) ([cb10ae9](https://github.com/getsphericon/sphericon/commit/cb10ae96601b81f3bb715b747b015f90b63eff07))
+* expose Needs attention through the API, MCP and webhooks ([#2003](https://github.com/getsphericon/sphericon/issues/2003)) ([206e983](https://github.com/getsphericon/sphericon/commit/206e983c48ab660b8a90f6429f174b592828c2b9))
+* filter the Events a Condition's event test counts by their properties (ADR 0153) ([#1862](https://github.com/getsphericon/sphericon/issues/1862)) ([1e2b462](https://github.com/getsphericon/sphericon/commit/1e2b46219971d4058f2c9b6c7e7dc4d3b6747dc2))
+* group table commands in an Actions menu ([#1999](https://github.com/getsphericon/sphericon/issues/1999)) ([9636f5e](https://github.com/getsphericon/sphericon/commit/9636f5e4a12cb26d07d6bfc87dcf10f5ed3d17d1))
+* import contacts in a modal from the contacts list ([1d8355b](https://github.com/getsphericon/sphericon/commit/1d8355b1fc5f435bbb32491f48ef413a31e9c29d))
+* improve console navigation and notification accessibility ([#1979](https://github.com/getsphericon/sphericon/issues/1979)) ([9505b0c](https://github.com/getsphericon/sphericon/commit/9505b0c0911b51a2641e557fe3919121b4bc4d49)), closes [#1429](https://github.com/getsphericon/sphericon/issues/1429)
+* label email open figures and report machine opens ([#2005](https://github.com/getsphericon/sphericon/issues/2005)) ([b076270](https://github.com/getsphericon/sphericon/commit/b07627075b2e122c04d8254c7aeac04f7e173040))
+* link activity events to contact timelines ([#1980](https://github.com/getsphericon/sphericon/issues/1980)) ([b2fa123](https://github.com/getsphericon/sphericon/commit/b2fa1230ad03428b60ede78ecbdb0067e109f627))
+* **lint:** content checks over the message (ADR 0188) ([#1887](https://github.com/getsphericon/sphericon/issues/1887)) ([ec2a5b4](https://github.com/getsphericon/sphericon/commit/ec2a5b4e91e681ebf75f0f48059c9d07e985a09f)), closes [#1738](https://github.com/getsphericon/sphericon/issues/1738) [#1759](https://github.com/getsphericon/sphericon/issues/1759) [#1760](https://github.com/getsphericon/sphericon/issues/1760) [#1761](https://github.com/getsphericon/sphericon/issues/1761) [#1762](https://github.com/getsphericon/sphericon/issues/1762) [#1763](https://github.com/getsphericon/sphericon/issues/1763)
+* **lists:** align view controls and filter workspace collections ([#2004](https://github.com/getsphericon/sphericon/issues/2004)) ([2c70357](https://github.com/getsphericon/sphericon/commit/2c703572940fe2295d152bc8b80bafc0f04faa76))
+* **mise:** check:vet, go vet of the changed packages and their importers ([#1926](https://github.com/getsphericon/sphericon/issues/1926)) ([d4d1571](https://github.com/getsphericon/sphericon/commit/d4d157153f279a7a0ae4a517bf6cce072f7783b2))
+* notify account owners of email and password changes ([#1986](https://github.com/getsphericon/sphericon/issues/1986)) ([5f0a10a](https://github.com/getsphericon/sphericon/commit/5f0a10a15888a087e21024e6ded8420786bbadf1))
+* organize workspace channels under settings ([#1983](https://github.com/getsphericon/sphericon/issues/1983)) ([7b3bdb5](https://github.com/getsphericon/sphericon/commit/7b3bdb5e4d02e127a7c851367d5c7a5979549468))
+* refuse a signing secret that cannot sign; update npm and Go dependencies, dbcleaner v2 ([#1735](https://github.com/getsphericon/sphericon/issues/1735)) ([b2aad76](https://github.com/getsphericon/sphericon/commit/b2aad760d6b7c0bb90b412943e5e6703e7cac5d1))
+* reset the dev stack with fixtures in one command ([916db7d](https://github.com/getsphericon/sphericon/commit/916db7db53890359b6e05900a369a2ed4dfbef49))
+* **revenue:** show orders and revenue in the reports, not in the lists ([#2020](https://github.com/getsphericon/sphericon/issues/2020)) ([c3c8048](https://github.com/getsphericon/sphericon/commit/c3c8048a27db49b97d0dade1d4bf821435f15a74))
+* scroll overflowing contact filters in the toolbar ([2a007e1](https://github.com/getsphericon/sphericon/commit/2a007e1f63cc09561aa8e0b4e01623c52a53fbd1))
+* **sending-domains:** check SES envelope DNS and report broken MAIL FROM ([#1995](https://github.com/getsphericon/sphericon/issues/1995)) ([ea51419](https://github.com/getsphericon/sphericon/commit/ea51419f273e77637ea892a4e98d5fef6fecc076))
+* **sending-domains:** show each email Integration's envelope instead of an SPF record (ADR 0184) ([#1884](https://github.com/getsphericon/sphericon/issues/1884)) ([26d6db6](https://github.com/getsphericon/sphericon/commit/26d6db6065dcebd391d8740327e8176eb3e2ecc1))
+* **sending:** count the Complaint rate over providers that report complaints ([#2022](https://github.com/getsphericon/sphericon/issues/2022)) ([951cddb](https://github.com/getsphericon/sphericon/commit/951cddbcc566ffaa9b776cc7b63581a26256abbe))
+* **sending:** hold marketing sends to a Sending window and a Frequency cap (ADR 0134, 0137, 0178) ([#1869](https://github.com/getsphericon/sphericon/issues/1869)) ([e9dd411](https://github.com/getsphericon/sphericon/commit/e9dd411e477989a6473230149e2bdc12cb96d9f1))
+* show active grid filters and reset table views ([#1997](https://github.com/getsphericon/sphericon/issues/1997)) ([0f64b98](https://github.com/getsphericon/sphericon/commit/0f64b98b295ba71b3963a70b766ad8937c008510))
+* show and clear active contact filters ([7e34182](https://github.com/getsphericon/sphericon/commit/7e341824c798254532b82a02d2e259e570607473))
+* show local service URLs after dev startup ([#1977](https://github.com/getsphericon/sphericon/issues/1977)) ([29c9afb](https://github.com/getsphericon/sphericon/commit/29c9afb7c5e02f30887987217bff1310d0c67d30))
+* show pending invitations in a team settings tab ([#1992](https://github.com/getsphericon/sphericon/issues/1992)) ([4ad5796](https://github.com/getsphericon/sphericon/commit/4ad5796a971fa6c1c9ec23a8977edefa96d35572))
+* show recent deliveries on the webhook detail page ([#1993](https://github.com/getsphericon/sphericon/issues/1993)) ([35fae07](https://github.com/getsphericon/sphericon/commit/35fae07b8e4cbacbef16a7ed42be18e43a45f817))
+* store definition documents as typed jsonb (ADR 0169) ([#1578](https://github.com/getsphericon/sphericon/issues/1578)) ([9365274](https://github.com/getsphericon/sphericon/commit/93652749be11742296ab2859ba77277d23b1908f))
+* streamline the contacts table and filter toolbar ([b897b2a](https://github.com/getsphericon/sphericon/commit/b897b2a539f1d5579e7eb99fb55b1f942eb3bca7))
+* structure workspace postal addresses by country ([#1996](https://github.com/getsphericon/sphericon/issues/1996)) ([f6571c6](https://github.com/getsphericon/sphericon/commit/f6571c604c28f482a7769f51141344fe8634cc73))
+* suppress email destinations after repeated mailbox bounces ([#1988](https://github.com/getsphericon/sphericon/issues/1988)) ([3b7866c](https://github.com/getsphericon/sphericon/commit/3b7866cc361b901c5b778d716938fb0b59cf64c3))
+* surface workspace channels and broadcasts in navigation ([#1981](https://github.com/getsphericon/sphericon/issues/1981)) ([1a0c106](https://github.com/getsphericon/sphericon/commit/1a0c106af55b2e1627ced0f5f70a130c083ee375))
+* **ticketcheck:** accept a spec's slice as a wait, hold unsliced specs and Blocked by lines without an edge ([#1626](https://github.com/getsphericon/sphericon/issues/1626)) ([4c0d757](https://github.com/getsphericon/sphericon/commit/4c0d7571fd3485a9b31338978cc10e5b6d534309))
+* **ticketcheck:** hold a ticket that names an unbuilt ADR by one of its terms ([#1644](https://github.com/getsphericon/sphericon/issues/1644)) ([39f03cc](https://github.com/getsphericon/sphericon/commit/39f03cc6328a9b861c69e3138c07116fd0b31fa3))
+* **ticketcheck:** print the graph of open tickets with mise run tickets:graph ([#1628](https://github.com/getsphericon/sphericon/issues/1628)) ([743f400](https://github.com/getsphericon/sphericon/commit/743f400113e6a5121936be4ddbb27283f4517224))
+* **ticketcheck:** report hand-offs to sliced specs ([0bd740d](https://github.com/getsphericon/sphericon/commit/0bd740d898960123962563b2d5c11535156d488a)), closes [#1768](https://github.com/getsphericon/sphericon/issues/1768)
+* **tracking:** link identity tokens on tracked links (ADR 0160) ([#1874](https://github.com/getsphericon/sphericon/issues/1874)) ([2ec45c8](https://github.com/getsphericon/sphericon/commit/2ec45c8bd88bf3c1095c4d199939823dfb1c37f9))
+* **ui:** build every page on PageHeader and group its header controls ([#2055](https://github.com/getsphericon/sphericon/issues/2055)) ([93a8d3f](https://github.com/getsphericon/sphericon/commit/93a8d3fbd0742d4c2cc995d316d1d15a026c4e10))
+* **ui:** drop the end period of a one-sentence string ([caca279](https://github.com/getsphericon/sphericon/commit/caca27950090123c0b219ffb387af2f6b24a144d))
+* **ui:** give every collection the contacts page header ([3894d20](https://github.com/getsphericon/sphericon/commit/3894d2030b123cab167f70ba9e08e438462e8115))
+* **ui:** group contact creation actions beside the title ([8bf5cf1](https://github.com/getsphericon/sphericon/commit/8bf5cf15b54b16b3521615349bc110268fdbe222))
+* **ui:** import contacts from the list and share its page header across pages ([#2007](https://github.com/getsphericon/sphericon/issues/2007)) ([3894d20](https://github.com/getsphericon/sphericon/commit/3894d2030b123cab167f70ba9e08e438462e8115))
+* **ui:** one layout for page headers, resource actions and table toolbars ([#2024](https://github.com/getsphericon/sphericon/issues/2024)) ([62b98db](https://github.com/getsphericon/sphericon/commit/62b98db6e15fee84066689b9fa2844a0dc169dd3))
+* **ui:** put header control icons at the left and add through a split button ([41da0db](https://github.com/getsphericon/sphericon/commit/41da0dbceeeb22f91e5bd798d341fb1680bc7e68))
+* **ui:** show a broadcast report as key figures over one tabbed table ([#2058](https://github.com/getsphericon/sphericon/issues/2058)) ([e3e06ff](https://github.com/getsphericon/sphericon/commit/e3e06ff6cb1e82079f77062c2ba780595b144746))
+* unify workspace table headers and column filters ([#1991](https://github.com/getsphericon/sphericon/issues/1991)) ([4618f18](https://github.com/getsphericon/sphericon/commit/4618f180241e3fd0f694f4eb594ca8f06bd55c69))
+* use the same Actions menu across data grids ([#2001](https://github.com/getsphericon/sphericon/issues/2001)) ([cf8c3c4](https://github.com/getsphericon/sphericon/commit/cf8c3c49b09705b04bb2a5d4ded5c4af33de4f55))
+* **workspaces:** turn on confirmed opt-in with its confirmation email and grandfathering ([#1643](https://github.com/getsphericon/sphericon/issues/1643)) ([b669c15](https://github.com/getsphericon/sphericon/commit/b669c15fe1b436f459ebb979ef7b21a5867f5406))
+
+
+### Bug Fixes
+
+* **broadcasts:** drop the end periods of the channel card captions ([fbb565e](https://github.com/getsphericon/sphericon/commit/fbb565e599cd464bd4816199b1a3028511a56298))
+* check generated core ports and prepare Brand kit saves once ([#1978](https://github.com/getsphericon/sphericon/issues/1978)) ([e855368](https://github.com/getsphericon/sphericon/commit/e855368e7d84ddca3be666498ede9a7e56eb4479))
+* **cli:** report a usage error in one line instead of the help page and a logged fault ([#1898](https://github.com/getsphericon/sphericon/issues/1898)) ([bc3cd48](https://github.com/getsphericon/sphericon/commit/bc3cd48f202f4f55a1b75b3fac3b1d0d0d9aaedf))
+* compact the contacts search inputs ([7f3073e](https://github.com/getsphericon/sphericon/commit/7f3073ea9891a09004a4b569dabc4c6cefe6f8b0))
+* **console:** center the Live switch beside event filters ([b2570d1](https://github.com/getsphericon/sphericon/commit/b2570d176fdc36ef44c9ac24d47ce685ebe5c459))
+* **contacts:** center the contact header actions on the title line ([cf24b96](https://github.com/getsphericon/sphericon/commit/cf24b9661d3fe800b10eba5c972449cb4602e317))
+* **contacts:** organize profile actions by context and screen size ([5e714ac](https://github.com/getsphericon/sphericon/commit/5e714ac523c85a7d887cc229af107dbd8f7bd918))
+* **contacts:** restore standard tabs on contact profiles ([325ba60](https://github.com/getsphericon/sphericon/commit/325ba604f3d538c4094ff0a4dfab46aff2a433e0))
+* **contacts:** shrink the contact header avatar to fit the title line ([a16eb0a](https://github.com/getsphericon/sphericon/commit/a16eb0a874dd14487965fe73d3da213d82d02fff))
+* **db:** apply pending migrations below the current version ([d56ae21](https://github.com/getsphericon/sphericon/commit/d56ae2138ab3f77f44fe67f61c9321e2bb79195f))
+* **dev:** give the demo storefront the Demo site token the fixtures hash ([#1820](https://github.com/getsphericon/sphericon/issues/1820)) ([ff22f37](https://github.com/getsphericon/sphericon/commit/ff22f370670f6956bbcf80397f7f0eb763a2fa38))
+* **engagement:** an open through Gmail's or Yahoo's display proxy is the person's ([#1785](https://github.com/getsphericon/sphericon/issues/1785)) ([11481f4](https://github.com/getsphericon/sphericon/commit/11481f4ff3cd982c21d46bc9100672e5cba4d2e7))
+* **fixtures:** keep sequences ahead of surviving rows on every load ([#1873](https://github.com/getsphericon/sphericon/issues/1873)) ([f184f0d](https://github.com/getsphericon/sphericon/commit/f184f0d934015215d62c70fd07b8528c762f8086))
+* give distinct screens their own routes ([#1987](https://github.com/getsphericon/sphericon/issues/1987)) ([cab4cda](https://github.com/getsphericon/sphericon/commit/cab4cdaee5375f4484754e8cef1fd364929406fc))
+* **identity:** a Second factor reset needs the right in every Workspace of the member and tells them ([#1541](https://github.com/getsphericon/sphericon/issues/1541)) ([55210e2](https://github.com/getsphericon/sphericon/commit/55210e25f5fd83a364434be6f1399300ddf83736))
+* **identity:** linking a Sign-in provider asks for a fresh proof and mails the owner ([#1542](https://github.com/getsphericon/sphericon/issues/1542)) ([751f278](https://github.com/getsphericon/sphericon/commit/751f278a02cd8b7d5535c521e3ed8660480b6f95))
+* **jobs:** settle refused sends and hold the Integration on an email account refusal ([#2032](https://github.com/getsphericon/sphericon/issues/2032)) ([0cb3249](https://github.com/getsphericon/sphericon/commit/0cb32490ac84b628f063bffc029e0547497e9cdb))
+* keep the secret rotation from writing between an edit's read and write ([#1583](https://github.com/getsphericon/sphericon/issues/1583)) ([54cf4a9](https://github.com/getsphericon/sphericon/commit/54cf4a9d638f7a6a41fb6cd001e7d99eaf8a00ec)), closes [#1480](https://github.com/getsphericon/sphericon/issues/1480)
+* **kernel:** hold an origin's internationalized host in punycode ([#1946](https://github.com/getsphericon/sphericon/issues/1946)) ([bda57ae](https://github.com/getsphericon/sphericon/commit/bda57ae08aac5b358f67b8516530f5929bb2bf37))
+* link the Brightpath suppression to Liam Chen ([2e505d4](https://github.com/getsphericon/sphericon/commit/2e505d456411ecac3e9f85f58740ffaa40065613))
+* **mcp:** the win-back and domain set-up prompts follow ADRs 0123 and 0184 ([#1883](https://github.com/getsphericon/sphericon/issues/1883)) ([3cae72f](https://github.com/getsphericon/sphericon/commit/3cae72f10b4f19b57326f0c9fdbec893437967c9))
+* **mise:** let check:vet pass knip and tsc ([#1929](https://github.com/getsphericon/sphericon/issues/1929)) ([d224a55](https://github.com/getsphericon/sphericon/commit/d224a55f8a305af3d9441a9716d0671f57b39193))
+* **mise:** trim the Go build cache on every db:up, least recently used first ([#2017](https://github.com/getsphericon/sphericon/issues/2017)) ([260e48e](https://github.com/getsphericon/sphericon/commit/260e48e3120f5aa4aae4a03a4b01da7d06d11c5f))
+* move the invite action to the team header ([d91955b](https://github.com/getsphericon/sphericon/commit/d91955b57c0f8afbefdaaa8d00f85a7d04bd3883))
+* open channel settings from directory rows ([21108e8](https://github.com/getsphericon/sphericon/commit/21108e837284afcb5f71fbb7affde0594c23fd85))
+* open linked contact profiles from suppression rows and related lists ([#1989](https://github.com/getsphericon/sphericon/issues/1989)) ([aff12c0](https://github.com/getsphericon/sphericon/commit/aff12c0756966ad9e28a4ef660138dfaee18005f))
+* preserve the pointer cursor over channel names ([f3a254c](https://github.com/getsphericon/sphericon/commit/f3a254c97e499fea6ee7b7c3bc6ded7c0c6914e5))
+* **sending-domains:** find DMARC by RFC 9989's DNS tree walk ([#1880](https://github.com/getsphericon/sphericon/issues/1880)) ([c1f4728](https://github.com/getsphericon/sphericon/commit/c1f4728306b7ca5b8b8820bda7fe78243cab5c37))
+* **sending:** keep the Mailbox provider of domains that retained messages name ([#2034](https://github.com/getsphericon/sphericon/issues/2034)) ([d5a3ad6](https://github.com/getsphericon/sphericon/commit/d5a3ad6e802ca1414fd3b5c3270ab3b6c9e899e3))
+* **sending:** keep the send limit buckets in messages, so a raised ceiling keeps a debt in messages ([#1860](https://github.com/getsphericon/sphericon/issues/1860)) ([f9a6f8a](https://github.com/getsphericon/sphericon/commit/f9a6f8a3c95e34276bb6d76f570d8ba2a8c96e7f))
+* **sending:** link the zone database into the binary so every zone loads ([#1879](https://github.com/getsphericon/sphericon/issues/1879)) ([d7bd581](https://github.com/getsphericon/sphericon/commit/d7bd581cc53ac7ad095dbe1f08476be2c22026ba))
+* show channel icons and status badges in settings ([845ddba](https://github.com/getsphericon/sphericon/commit/845ddba3f31fb18e020a9e8c2afe98545d45adcf))
+* show only grid filters in the contacts filter summary ([5021e03](https://github.com/getsphericon/sphericon/commit/5021e03edbbf9e968c68de7ff10204d4c16db2eb))
+* **staff:** carry a null actor id on a system or CLI suspension, and repair [#1947](https://github.com/getsphericon/sphericon/issues/1947)'s assertions ([#1973](https://github.com/getsphericon/sphericon/issues/1973)) ([2323d85](https://github.com/getsphericon/sphericon/commit/2323d856d1d0686e2a70b7652727fd8b0cdedb53))
+* **test:** keep internal/app tests off the dev stack's metrics port ([612f1d7](https://github.com/getsphericon/sphericon/commit/612f1d719c1e84e46acdc947fcdc5fa82aa6022e))
+* **ui:** align Actions buttons and group contact events with their toolbar ([2a9fa1b](https://github.com/getsphericon/sphericon/commit/2a9fa1b4cca3c4ba0f52f799cac7e4bd180fc831))
+* **ui:** align list and table toolbar spacing ([9fbc226](https://github.com/getsphericon/sphericon/commit/9fbc226d1799954eb23ba283c8f89812591a9a7b))
+* **ui:** bring the remaining section header controls to the header standard ([#2053](https://github.com/getsphericon/sphericon/issues/2053)) ([2862dd0](https://github.com/getsphericon/sphericon/commit/2862dd0073f8bec0957a409cca15dd33f34de5cc))
+* **ui:** describe the broadcast create page under its title ([e6bda0e](https://github.com/getsphericon/sphericon/commit/e6bda0e38107bdcd7408f7fd2982e3df34ab8e14))
+* **ui:** drop the person icon beside the avatar in the user menu ([2966457](https://github.com/getsphericon/sphericon/commit/2966457b25c87a2443f485324d4c9f37cb0b8ecf))
+* **ui:** keep default search params out of the URL ([#2041](https://github.com/getsphericon/sphericon/issues/2041)) ([a2f6418](https://github.com/getsphericon/sphericon/commit/a2f6418480b73d79a9d6e2aa263313ae560a6ddc))
+* **ui:** keep the contact entry menu consistent and understated ([8b77f4c](https://github.com/getsphericon/sphericon/commit/8b77f4c17960862ce058a2195fedac17c19c11a3))
+* **ui:** keep the next view's empty state off an empty list while it loads ([b35a8b0](https://github.com/getsphericon/sphericon/commit/b35a8b075edc8993501dfa642ec54acb964f592f))
+* **ui:** make contact entry points discoverable ([39ae28e](https://github.com/getsphericon/sphericon/commit/39ae28e253f4d9da1b151cfb3d97358329800bdd))
+* **ui:** match archive view switch to compact toolbar controls ([a0d7966](https://github.com/getsphericon/sphericon/commit/a0d7966542ecaa32d559f3a805514b805364b676))
+* **ui:** match heading action buttons to the contacts page ([669d6f5](https://github.com/getsphericon/sphericon/commit/669d6f5953f89ed0c229a896f71e8d929b10fdbf))
+* **ui:** open a resource page's actions menu with a chevron ([5a11b7e](https://github.com/getsphericon/sphericon/commit/5a11b7ee96cc30969034c0026785cb039573b841))
+* **ui:** open menus with Mantine's focus placeholder, not a highlighted first item ([19ff876](https://github.com/getsphericon/sphericon/commit/19ff876b64cbe6d5195e47a3dc94ab62019c40b5))
+* **ui:** scale headings with viewport width ([3fd12e7](https://github.com/getsphericon/sphericon/commit/3fd12e7f8393309015ad1928258f5e80b3c12e90))
+* **ui:** shorten the contacts menu label to Add ([0844440](https://github.com/getsphericon/sphericon/commit/0844440f5399d5cf868c7385d8f4c85442136694))
+* **ui:** show the daily activity timeline above contact events ([9a80ea8](https://github.com/getsphericon/sphericon/commit/9a80ea867cc85d49fdac1c0b90cbd7aa7671045a))
+* **ui:** slightly shorten the contacts heading divider ([c431a50](https://github.com/getsphericon/sphericon/commit/c431a5081f7f6e6844f0d50e729a59cfe67dfcc4))
+* **ui:** standardize list filter sizes and placeholders ([#2006](https://github.com/getsphericon/sphericon/issues/2006)) ([678e261](https://github.com/getsphericon/sphericon/commit/678e261d9bd5c78b9ee9f04e07bc125f726e4436))
+* **ui:** stop the API keys page repeating its title as a section ([#2012](https://github.com/getsphericon/sphericon/issues/2012)) ([a562cdb](https://github.com/getsphericon/sphericon/commit/a562cdb00b2730ceed8b2bf589f649415d8682a1))
+* **ui:** stretch the contact divider to the heading height ([0c7c993](https://github.com/getsphericon/sphericon/commit/0c7c99314e90fd95c17d5eeda9ec9fe4f199d843))
+* **ui:** use a plus in the contact add menu ([b6ad805](https://github.com/getsphericon/sphericon/commit/b6ad805eed1a69102a08196b76f00bc1a9394f99))
+* **ui:** use an overflow menu for contact actions ([d998b08](https://github.com/getsphericon/sphericon/commit/d998b0883e890c7fa786f0cf670c4166c3098e61))
+* use consistent level-one headings for app pages ([#1990](https://github.com/getsphericon/sphericon/issues/1990)) ([56770ed](https://github.com/getsphericon/sphericon/commit/56770ed5a72de789fc750f66e0af7be8a4682207))
+* use the shared pointer cursor for interactive controls ([d10e167](https://github.com/getsphericon/sphericon/commit/d10e167af522520a1f8697eafd60ed4668006d04))
+* **workspaces:** keep the confirmed opt-in switch once its Confirmations are recorded ([#1672](https://github.com/getsphericon/sphericon/issues/1672)) ([f5d61d2](https://github.com/getsphericon/sphericon/commit/f5d61d22b0e3ca54d043d758c4b87186fa69beea))
+
+
+### Performance Improvements
+
+* **addresscheck:** generate the address lists instead of linking email-verifier's init ([#1895](https://github.com/getsphericon/sphericon/issues/1895)) ([053d127](https://github.com/getsphericon/sphericon/commit/053d12775a8cae520a5cb6d050b8e5354a8e915f))
+* **automations:** decode a version's steps once per write, not on every step ([#1962](https://github.com/getsphericon/sphericon/issues/1962)) ([5c40566](https://github.com/getsphericon/sphericon/commit/5c405666c0ea28dfd2fc0a07156f0fa5ba9880e2))
+* **contacts:** read and lock each row of the contacts context once per operation ([#2038](https://github.com/getsphericon/sphericon/issues/2038)) ([38144bc](https://github.com/getsphericon/sphericon/commit/38144bcd8e6209c16440eae9109815166aa04702))
+* **doctor:** run the independent checks at once and the DKIM lookups in parallel ([#1893](https://github.com/getsphericon/sphericon/issues/1893)) ([7728c0b](https://github.com/getsphericon/sphericon/commit/7728c0b074dddbcea31691f84ab9d1ae3e1d2f26))
+* **ent:** condition a revised update on changing its row instead of reading it first ([#1908](https://github.com/getsphericon/sphericon/issues/1908)) ([e711523](https://github.com/getsphericon/sphericon/commit/e711523a47524e46144d85d177f71d9a3112956c))
+* **ent:** verify a write's references in one statement and enforce the schema's unwritten rules ([#1909](https://github.com/getsphericon/sphericon/issues/1909)) ([08a5f15](https://github.com/getsphericon/sphericon/commit/08a5f15d4fff0fe500549f85776b295250d68ced))
+* **mise:** share the Go build cache across worktrees and wait for CI in one task ([#1924](https://github.com/getsphericon/sphericon/issues/1924)) ([0f25cd5](https://github.com/getsphericon/sphericon/commit/0f25cd582e613cd659b0af6234bf04656e339ea0))
+* **reputation:** count each figure in one query grouped by Sending domain ([#2050](https://github.com/getsphericon/sphericon/issues/2050)) ([b178fdc](https://github.com/getsphericon/sphericon/commit/b178fdc37bf4ebc838261f2ab926ef90e0fcc214))
+* **retention:** delete each prune batch in one statement and bound the unbatched prunes ([#2028](https://github.com/getsphericon/sphericon/issues/2028)) ([85b47ec](https://github.com/getsphericon/sphericon/commit/85b47ec15109f934052a2c8c797884ba19a89f27))
+
+
+### Miscellaneous Chores
+
+* **db:** collapse the migration history, the project carries no legacy ([#1853](https://github.com/getsphericon/sphericon/issues/1853)) ([38db877](https://github.com/getsphericon/sphericon/commit/38db8772893da50dafa71532e38ca55b1f6141f3))
+
+
+### Code Refactoring
+
+* **sending:** make the Skipped reasons and the Deferral causes closed lists ([#1719](https://github.com/getsphericon/sphericon/issues/1719)) ([8d1253a](https://github.com/getsphericon/sphericon/commit/8d1253a12ec1456d8db9cc00a2db733c447ef850))
+
 ## [0.7.0](https://github.com/getsphericon/sphericon/compare/v0.6.0...v0.7.0) (2026-11-17)
 
 
