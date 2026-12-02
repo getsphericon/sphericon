@@ -243,8 +243,8 @@ unpublished changes above a live version are a detail of that status, not a seco
   are two states. Zero results never invites the person to create something: `contacts/list.tsx`
   passes no empty-state text while a filter is on.
 - A heading that names the state ("No contacts", "No matches"), bold, no end punctuation. A
-  description only when it says why it is empty or what to do, below a heading, with end
-  punctuation, never repeating the heading or the button.
+  description only when it says why it is empty or what to do, below a heading, punctuated as
+  "Writing" says, never repeating the heading or the button.
 - One action, a default-variant button: for empty, the accessible name of the list's add control
   ("Add automation"); for zero results, "Clear filter".
 - In Mantine: `EmptyState` (`@mantine/core`) with its `title` and `description`, and the action as
@@ -364,8 +364,11 @@ reads the list again.
 
 Every string in the app, a message, a button, a hint:
 
-- Sentence case; proper nouns keep their capitals. End punctuation on sentences, none on headings,
-  buttons and labels. No exclamation points.
+- Sentence case; proper nouns keep their capitals. No exclamation points.
+- A string of one sentence has no end period: a description, a hint, a toast, an alert, an error.
+  A string of two or more sentences ends each with one. Headings, buttons and labels have no end
+  punctuation. A string shown in one paragraph with another sentence keeps its period;
+  `src/locales.test.ts` checks the catalog and lists those keys.
 - Present tense, active voice, an action verb on a button ("Add contact", not "Contact creation").
 - No "please", "thank you", ellipses, ampersands, "e.g.", "i.e." or "etc.".
 - "Select" or "choose", not "click". "Previous" and "following", not "above" and "below".

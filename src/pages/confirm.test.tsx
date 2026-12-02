@@ -45,7 +45,7 @@ test('pressing Confirm performs the confirmation through the contract and thanks
 
   await expect.element(screen.getByText('Subscription confirmed')).toBeInTheDocument()
   await expect
-    .element(screen.getByText('Thank you — you will receive email from Acme.'))
+    .element(screen.getByText('Thank you — you will receive email from Acme'))
     .toBeInTheDocument()
   expect(calls).toEqual(['performed'])
 })

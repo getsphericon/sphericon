@@ -71,7 +71,7 @@ test('revenue:configure turns the control group on at the share it chooses', asy
 
   await expect
     .element(
-      screen.getByText('No figures yet: the report starts when the control group is turned on.'),
+      screen.getByText('No figures yet: the report starts when the control group is turned on'),
     )
     .toBeInTheDocument()
   await expectAccessible()
@@ -92,7 +92,7 @@ test('every member reads the report of each period, and a member changes nothing
 
   const { screen } = await renderWithRouter(<ControlGroupSection workspace={workspace([])} />)
 
-  await expect.element(screen.getByText('The control group is off.')).toBeInTheDocument()
+  await expect.element(screen.getByText('The control group is off')).toBeInTheDocument()
   await expect.element(screen.getByText(/10% held back/)).toBeInTheDocument()
   await expect.element(screen.getByRole('cell', { name: '185' })).toBeInTheDocument()
   await expect.element(screen.getByRole('cell', { name: '$7.00' })).toBeInTheDocument()

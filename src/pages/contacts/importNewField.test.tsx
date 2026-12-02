@@ -82,6 +82,6 @@ test('offers no new field to a Member who cannot manage Custom fields', async ()
 
   await expect.element(screen.getByRole('option', { name: 'New custom field' })).toBeDisabled()
   await expect
-    .element(screen.getByText('Creating a custom field needs a role that manages custom fields.'))
+    .element(screen.getByText('Creating a custom field needs a role that manages custom fields'))
     .toBeVisible()
 })

@@ -236,7 +236,7 @@ test('shows the CNAME, a pending replacement and the retired hosts', async () =>
   await expect
     .element(
       screen.getByText(
-        't.acme.test keeps serving until links.acme.test serves; then links.acme.test takes over and t.acme.test is retired.',
+        't.acme.test keeps serving until links.acme.test serves; then links.acme.test takes over and t.acme.test is retired',
       ),
     )
     .toBeInTheDocument()
@@ -368,7 +368,7 @@ test('an owner turns link identity tokens on for their sites', async () => {
 
   const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
   await expect
-    .element(screen.getByText('Off: tracked links carry no link identity token.'))
+    .element(screen.getByText('Off: tracked links carry no link identity token'))
     .toBeInTheDocument()
   await screen.getByRole('button', { name: 'Change' }).click()
   await screen.getByRole('switch', { name: 'Add link identity tokens to tracked links' }).click()
@@ -392,6 +392,6 @@ test('a member sees the link identity tokens and cannot change them', async () =
 
   const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
 
-  await expect.element(screen.getByText('On for acme.test.')).toBeInTheDocument()
+  await expect.element(screen.getByText('On for acme.test')).toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Change' })).not.toBeInTheDocument()
 })

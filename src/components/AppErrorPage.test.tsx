@@ -26,7 +26,7 @@ test('shows what the server says is wrong', async () => {
 test('falls back to a plain sentence for an error with no problem body', async () => {
   const { screen } = await renderWithRouter(<AppErrorPage error={new Error('boom')} />)
 
-  await expect.element(screen.getByText('The page could not be loaded.')).toBeInTheDocument()
+  await expect.element(screen.getByText('The page could not be loaded')).toBeInTheDocument()
 })
 
 test('shows the fault a development server attaches to a 500', async () => {

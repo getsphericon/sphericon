@@ -833,7 +833,7 @@ test('a test send captured by a Test inbox says it was not sent to the address n
   await screen.getByRole('button', { name: 'Send test' }).click()
 
   await expect
-    .element(screen.getByText('Captured in your Test inbox, not sent to the address you named.'))
+    .element(screen.getByText('Captured in your Test inbox, not sent to the address you named'))
     .toBeInTheDocument()
   await expect.element(screen.getByText(/Sent from/)).not.toBeInTheDocument()
 })

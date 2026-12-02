@@ -38,7 +38,7 @@ test('turning the tracking default to dont_track says what it withdraws, then se
   )
 
   await expect
-    .element(screen.getByText('Track: every recipient is tracked unless they refused.'))
+    .element(screen.getByText('Track: every recipient is tracked unless they refused'))
     .toBeInTheDocument()
   await expectAccessible()
   await screen.getByRole('button', { name: 'Track only those who agree' }).click()
@@ -65,9 +65,7 @@ test('a member sees the tracking default and cannot change it', async () => {
   const { screen } = await renderWithRouter(<EngagementTrackingDefaultSection workspace={member} />)
 
   await expect
-    .element(
-      screen.getByText("Don't track: only recipients who granted their consent are tracked."),
-    )
+    .element(screen.getByText("Don't track: only recipients who granted their consent are tracked"))
     .toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: /Track/ })).not.toBeInTheDocument()
 })

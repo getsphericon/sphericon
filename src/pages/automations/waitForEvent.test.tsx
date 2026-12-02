@@ -146,7 +146,7 @@ test('removing a Wait for event whose paths hold Steps asks first, naming how ma
 
   await screen.getByRole('button', { name: 'Remove step' }).first().click()
   await expect
-    .element(screen.getByText('Removing this Wait for event also removes the 2 steps it holds.'))
+    .element(screen.getByText('Removing this Wait for event also removes the 2 steps it holds'))
     .toBeVisible()
   await screen.getByRole('button', { name: 'Remove', exact: true }).click()
   await save(screen)

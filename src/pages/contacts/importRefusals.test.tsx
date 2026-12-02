@@ -68,7 +68,7 @@ test('maps a status column as refusals, and the preview counts them with the war
       values: [{ value: 'unsubscribed', refusal: 'unsubscribeEverything' }],
     })
   await expect
-    .element(screen.getByText('The file would record up to 1 opt-outs and 0 suppressions.'))
+    .element(screen.getByText('The file would record up to 1 opt-outs and 0 suppressions'))
     .toBeVisible()
   await expectAccessible()
   await expect.element(screen.getByText(/cannot be undone/)).toBeVisible()
@@ -87,7 +87,7 @@ test('offers no suppression to a Member who cannot manage suppressions', async (
   await expect
     .element(
       screen.getByText(
-        'Recording a suppression needs a role that manages suppressions: a column of them is left out.',
+        'Recording a suppression needs a role that manages suppressions: a column of them is left out',
       ),
     )
     .toBeVisible()

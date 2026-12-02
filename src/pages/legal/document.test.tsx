@@ -46,5 +46,5 @@ test('an unknown document says it is not found', async () => {
 
   const { screen } = await renderWithRouter(<LegalDocumentPage />, mount)
 
-  await expect.element(screen.getByText('This document does not exist.')).toBeInTheDocument()
+  await expect.element(screen.getByText('This document does not exist')).toBeInTheDocument()
 })

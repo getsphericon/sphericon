@@ -17,7 +17,7 @@ test('loading the saved version over unsaved edits asks first, in the leave dial
 
   await screen.getByRole('button', { name: 'Load the saved version' }).click()
 
-  await expect.element(screen.getByText('Your changes are not saved.')).toBeInTheDocument()
+  await expect.element(screen.getByText('Your changes are not saved')).toBeInTheDocument()
   await expectAccessible()
   expect(onLoad).not.toHaveBeenCalled()
   await screen.getByRole('dialog').getByRole('button', { name: 'Load the saved version' }).click()

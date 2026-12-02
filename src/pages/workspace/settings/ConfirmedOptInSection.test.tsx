@@ -55,7 +55,7 @@ test('confirmed opt-in cannot be turned on before the confirmation email is set 
     .element(screen.getByRole('switch', { name: 'Require confirmed opt-in' }))
     .toBeDisabled()
   await expect
-    .element(screen.getByText('Set up the confirmation email below before turning this on.'))
+    .element(screen.getByText('Set up the confirmation email below before turning this on'))
     .toBeInTheDocument()
   await expect
     .element(screen.getByPlaceholder('Confirm your subscription to Acme'))
@@ -94,7 +94,7 @@ test('a member sees whether confirmed opt-in is on and cannot change it', async 
   )
 
   await expect
-    .element(screen.getByText('On: email reaches an address only once it confirms.'))
+    .element(screen.getByText('On: email reaches an address only once it confirms'))
     .toBeInTheDocument()
   await expect
     .element(screen.getByRole('switch', { name: 'Require confirmed opt-in' }))

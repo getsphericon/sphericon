@@ -148,7 +148,7 @@ test('without brand_kit:manage the Brand kit shows but does not change', async (
   await expect.element(screen.getByLabelText('Footer')).toHaveValue('Acme Inc')
   await expect.element(screen.getByLabelText('Footer')).toBeDisabled()
   await expect
-    .element(screen.getByText('Only owners and admins can change the Brand kit.'))
+    .element(screen.getByText('Only owners and admins can change the Brand kit'))
     .toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Save' })).not.toBeInTheDocument()
 })

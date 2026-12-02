@@ -282,7 +282,7 @@ test('a draft with unsaved edits cannot be published until it is saved', async (
 
   await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeDisabled()
   await expect
-    .element(screen.getByText('Save the draft first: publishing takes the saved text.'))
+    .element(screen.getByText('Save the draft first: publishing takes the saved text'))
     .toBeInTheDocument()
 })
 

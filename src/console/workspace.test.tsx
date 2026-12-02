@@ -275,7 +275,7 @@ test('a workspace that is not suspended says so', async () => {
   worker.use(handleStaffWorkspacesGet({ body: { ...HOOLI, suspension: null } }))
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
 
-  await expect.element(screen.getByText('Sending is not suspended.')).toBeInTheDocument()
+  await expect.element(screen.getByText('Sending is not suspended')).toBeInTheDocument()
 })
 
 test('a non-staff actor shows its kind, not an id', async () => {
@@ -362,7 +362,7 @@ test('a workspace with no sending domains says so', async () => {
   worker.use(handleStaffWorkspacesGet({ body: HOOLI }))
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
 
-  await expect.element(screen.getByText('No sending domains.')).toBeInTheDocument()
+  await expect.element(screen.getByText('No sending domains')).toBeInTheDocument()
 })
 
 test('suspending needs a reason, and sends it only after the confirm button', async () => {
@@ -423,7 +423,7 @@ test('a no-op says nothing changed', async () => {
   await screen.getByRole('dialog').getByRole('button', { name: 'Lift suspension' }).click()
 
   await expect
-    .element(screen.getByText('Nothing changed: sending was not suspended.'))
+    .element(screen.getByText('Nothing changed: sending was not suspended'))
     .toBeInTheDocument()
 })
 
@@ -439,7 +439,7 @@ test('shows that a workspace has no Send cap and sets one', async () => {
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
 
   await expect
-    .element(screen.getByText('No Send cap: only its Provider limits bound its sending.'))
+    .element(screen.getByText('No Send cap: only its Provider limits bound its sending'))
     .toBeInTheDocument()
   await expect.element(screen.getByText('Sent in the last 24 hours: 3')).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Set Send cap' }).click()
@@ -466,13 +466,13 @@ test('a Send cap outside the bounds is refused before anything is sent', async (
   const dialog = screen.getByRole('dialog')
   await dialog.getByRole('button', { name: 'Save' }).click()
   await expect
-    .element(dialog.getByText('Enter a whole number from 1 to 100,000,000.'))
+    .element(dialog.getByText('Enter a whole number from 1 to 100,000,000'))
     .toBeInTheDocument()
   await expectAccessible()
   await dialog.getByRole('textbox', { name: /Messages per 24 hours/ }).fill('0')
   await dialog.getByRole('button', { name: 'Save' }).click()
   await expect
-    .element(dialog.getByText('Enter a whole number from 1 to 100,000,000.'))
+    .element(dialog.getByText('Enter a whole number from 1 to 100,000,000'))
     .toBeInTheDocument()
   expect(set).toEqual([])
 })
@@ -555,7 +555,7 @@ test('a workspace without holds says so', async () => {
   worker.use(handleStaffWorkspacesGet({ body: HOOLI }))
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
 
-  await expect.element(screen.getByText('No active holds.')).toBeInTheDocument()
+  await expect.element(screen.getByText('No active holds')).toBeInTheDocument()
 })
 
 test('shows the warning the detector computes now and when the owners were last told', async () => {

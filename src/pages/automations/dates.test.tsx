@@ -144,7 +144,7 @@ test('the local time names the Workspace time zone a contact without one is read
   await expect
     .element(
       screen.getByText(
-        "Each contact's own time, or Europe/Berlin for a contact without a time zone.",
+        "Each contact's own time, or Europe/Berlin for a contact without a time zone",
       ),
     )
     .toBeVisible()
@@ -170,7 +170,7 @@ test('a Wait until inserted on an edge stops the Save until its time is set, the
   await screen.getByRole('menuitem', { name: 'Wait until' }).click()
   await save(screen)
   // The node names the field left blank.
-  await expect.element(screen.getByText('Local time is required.')).toBeVisible()
+  await expect.element(screen.getByText('Local time is required')).toBeVisible()
   expect(saved()).toEqual([])
 
   const waitUntil = panelOf(screen, 'Wait until')

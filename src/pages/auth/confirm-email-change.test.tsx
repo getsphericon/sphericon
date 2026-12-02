@@ -46,6 +46,6 @@ test('shows the failure state when the token is rejected', async () => {
 
   await expect.element(screen.getByText('Confirmation failed')).toBeInTheDocument()
   await expect
-    .element(screen.getByText('This confirmation link is invalid or has expired.'))
+    .element(screen.getByText('This confirmation link is invalid or has expired'))
     .toBeInTheDocument()
 })

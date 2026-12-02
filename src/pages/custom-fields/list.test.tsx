@@ -65,7 +65,7 @@ test('shows the empty state when there are no custom fields', async () => {
   await expect
     .element(
       screen.getByText(
-        'Custom fields appear here once a contact is identified with a new attribute.',
+        'Custom fields appear here once a contact is identified with a new attribute',
       ),
     )
     .toBeInTheDocument()

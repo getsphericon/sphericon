@@ -174,7 +174,7 @@ test('Revert replaces local content with live and prevents editing during the op
   await screen.getByRole('button', { name: 'Revert' }).click()
   const confirmation = screen.getByRole('dialog', { name: 'Revert without saving?' })
   await expect
-    .element(confirmation.getByText('Your changes to this automation are not saved.'))
+    .element(confirmation.getByText('Your changes to this automation are not saved'))
     .toBeInTheDocument()
   await expectAccessible()
   await confirmation.getByRole('button', { name: 'Revert' }).click()

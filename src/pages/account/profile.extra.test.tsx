@@ -132,7 +132,7 @@ test('requests an email change and closes the modal', async () => {
   await screen.getByRole('button', { name: 'Send confirmation link' }).click()
 
   await expect
-    .element(screen.getByText('Check your new inbox for a confirmation link.'))
+    .element(screen.getByText('Check your new inbox for a confirmation link'))
     .toBeInTheDocument()
   expect(calls.find((c) => c.op === 'emailChange')?.body).toEqual({
     newEmail: 'next@getsphericon.com',

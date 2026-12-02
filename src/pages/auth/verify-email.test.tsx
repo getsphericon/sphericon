@@ -91,7 +91,7 @@ test('shows the invalid-link message with a sign-in link when the link is reject
   const { screen } = await renderWithRouter(<VerifyEmailPage />, MOUNT)
 
   await expect
-    .element(screen.getByText('This verification link is invalid or has expired.'))
+    .element(screen.getByText('This verification link is invalid or has expired'))
     .toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Set password' })).not.toBeInTheDocument()
   await expect
@@ -103,7 +103,7 @@ test('offers no form when the address carries no token', async () => {
   const { screen } = await renderWithRouter(<VerifyEmailPage />, withSearch(mount, { token: '' }))
 
   await expect
-    .element(screen.getByText('This verification link is invalid or has expired.'))
+    .element(screen.getByText('This verification link is invalid or has expired'))
     .toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Set password' })).not.toBeInTheDocument()
   await expect

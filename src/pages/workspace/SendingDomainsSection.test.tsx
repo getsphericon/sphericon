@@ -395,6 +395,6 @@ test("says no email integration sends the domain's mail when there is none", asy
   await screen.getByText('mail.acme.com').click()
 
   await expect
-    .element(screen.getByText("No email integration sends this domain's mail yet."))
+    .element(screen.getByText("No email integration sends this domain's mail yet"))
     .toBeInTheDocument()
 })

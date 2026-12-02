@@ -230,7 +230,7 @@ test('each item says what is wrong and links to where it is fixed', async () => 
     .element(screen.getByRole('link', { name: 'Open email settings' }))
     .toHaveAttribute('href', '/workspaces/TestWs01/settings/channels/email')
   await expect
-    .element(screen.getByText('2 runs of Welcome series failed this week.'))
+    .element(screen.getByText('2 runs of Welcome series failed this week'))
     .toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Open the automation' }))
@@ -375,7 +375,7 @@ test('items of one kind are one sentence that names them all, with one link', as
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
   await expect
-    .element(screen.getByText('2 webhooks disabled themselves after failing deliveries.'))
+    .element(screen.getByText('2 webhooks disabled themselves after failing deliveries'))
     .toBeInTheDocument()
   await expect.element(screen.getByText('https://a.test/x, https://b.test/y')).toBeInTheDocument()
   await expect
@@ -587,7 +587,7 @@ test('a new Workspace sees what to do and no wall of zeros', async () => {
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
   await expect.element(screen.getByText(/Nothing has gone out yet/)).toBeInTheDocument()
-  await expect.element(screen.getByText('Nothing is sending or scheduled.')).not.toBeInTheDocument()
+  await expect.element(screen.getByText('Nothing is sending or scheduled')).not.toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Add broadcast' }))
     .toHaveAttribute('href', '/workspaces/TestWs01/broadcasts/new')

@@ -92,7 +92,7 @@ test('an address nothing holds says nothing is held', async () => {
   const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
   await lookUp(screen, 'nobody@example.com')
 
-  await expect.element(screen.getByText('Nothing is held for this address.')).toBeInTheDocument()
+  await expect.element(screen.getByText('Nothing is held for this address')).toBeInTheDocument()
 })
 
 test('a rejected address shows the problem instead of a result', async () => {
@@ -104,8 +104,8 @@ test('a rejected address shows the problem instead of a result', async () => {
   const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
   await lookUp(screen, 'not an address')
 
-  await expect.element(screen.getByText('This is not a valid email address.')).toBeInTheDocument()
-  await expect.element(screen.getByText('Could not look up the address.')).not.toBeInTheDocument()
+  await expect.element(screen.getByText('This is not a valid email address')).toBeInTheDocument()
+  await expect.element(screen.getByText('Could not look up the address')).not.toBeInTheDocument()
 })
 
 test('a failed lookup other than a rejected address shows the generic error', async () => {
@@ -117,7 +117,7 @@ test('a failed lookup other than a rejected address shows the generic error', as
   const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
   await lookUp(screen, 'alice@example.com')
 
-  await expect.element(screen.getByText('Could not look up the address.')).toBeInTheDocument()
+  await expect.element(screen.getByText('Could not look up the address')).toBeInTheDocument()
 })
 
 test('a found Contact can be exported by the looked-up address', async () => {

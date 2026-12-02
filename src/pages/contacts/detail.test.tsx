@@ -455,9 +455,7 @@ test('a member sends a confirmation request after confirming, and is told the em
     .click()
 
   await expect.poll(() => asked).toEqual([testId(9)])
-  await expect
-    .element(screen.getByText('The confirmation email is on its way.'))
-    .toBeInTheDocument()
+  await expect.element(screen.getByText('The confirmation email is on its way')).toBeInTheDocument()
 })
 
 test('a contact with no email has no confirmation request', async () => {
@@ -616,7 +614,7 @@ test('shows the SMS consent of the contact phone with its evidence, and its opt-
   await expect.element(screen.getByText('Text me offers from Acme')).toBeInTheDocument()
   await expect.element(screen.getByText('checkout form')).toBeInTheDocument()
   await expect.element(screen.getByText(/^Opted out of SMS on/)).toBeInTheDocument()
-  await expect.element(screen.getByText('How they opted out: Texted STOP.')).toBeInTheDocument()
+  await expect.element(screen.getByText('How they opted out: Texted STOP')).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Record opt-out' }).query()).toBeNull()
 })
 
@@ -646,13 +644,13 @@ test('records SMS consent with its evidence and an SMS opt-out', async () => {
   await screen.getByLabelText(/^Brand/).fill('Acme')
   await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Record consent' }).click()
-  await expect.element(screen.getByText('SMS consent recorded.')).toBeInTheDocument()
+  await expect.element(screen.getByText('SMS consent recorded')).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Record opt-out' }).click()
   await expect.element(screen.getByRole('dialog')).toBeVisible()
   await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Record opt-out' }).click()
 
-  await expect.element(screen.getByText('SMS opt-out recorded.')).toBeInTheDocument()
+  await expect.element(screen.getByText('SMS opt-out recorded')).toBeInTheDocument()
   expect(consents).toEqual([{ wording: 'Text me offers', source: 'phone call', brand: 'Acme' }])
   expect(optOutRequests).toEqual([
     `POST /site/workspaces/TestWs01/contacts/${testId(9)}/sms-opt-outs`,
@@ -744,10 +742,10 @@ test('a refused address says who refused it and disables Grant with the reason',
   await screen.getByRole('button', { name: 'Refused' }).click()
 
   await expect
-    .element(screen.getByText('Recorded by a member of the workspace.'))
+    .element(screen.getByText('Recorded by a member of the workspace'))
     .toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Grant tracking' })).toBeDisabled()
-  await expect.element(screen.getByText('Only the person can lift a refusal.')).toBeInTheDocument()
+  await expect.element(screen.getByText('Only the person can lift a refusal')).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Refuse tracking' }).query()).toBeNull()
 })
 
@@ -782,7 +780,7 @@ test('records a refusal of tracking once the address is typed, saying what it de
   await dialog.getByLabelText('Type ada@example.com to confirm').fill('ada@example.com')
   await confirm.click()
 
-  await expect.element(screen.getByText('Refusal of tracking recorded.')).toBeInTheDocument()
+  await expect.element(screen.getByText('Refusal of tracking recorded')).toBeInTheDocument()
   expect(bodies).toEqual([{ channel: 'email', destination: 'ada@example.com', state: 'denied' }])
 })
 

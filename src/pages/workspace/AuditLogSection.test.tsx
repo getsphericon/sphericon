@@ -496,7 +496,7 @@ test('shows the retention window and saves a new one', async () => {
   )
 
   await expect
-    .element(screen.getByText('Entries older than 90 days are removed automatically.'))
+    .element(screen.getByText('Entries older than 90 days are removed automatically'))
     .toBeInTheDocument()
   await screen.getByRole('button', { name: 'Change retention' }).click()
   const dialog = screen.getByRole('dialog')
@@ -547,7 +547,7 @@ test('a failed retention save is reported', async () => {
     />,
   )
 
-  await expect.element(screen.getByText('Entries are kept forever.')).toBeInTheDocument()
+  await expect.element(screen.getByText('Entries are kept forever')).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Change retention' }).click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText('Keep the log for (days)').fill('5')

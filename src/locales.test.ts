@@ -19,3 +19,32 @@ test('a count in a string is always written with the number format', () => {
 
   expect(bare.map(([key]) => key)).toEqual([])
 })
+
+// A string of one sentence has no end period; a string of two or more ends each with one
+// (docs/standards/ui.md, "Writing"). These keys are shown in one paragraph with another sentence,
+// so they keep theirs: a hold reason before broadcasts.hold.description (BroadcastHold), the
+// suspension's sentences (WorkspaceLayout), a tracking domain's removal and its promotion
+// (TrackingDomainSection), the revenue of another currency before its link (RevenueBlock), and an
+// integration's secret hint before secretKeep (integrationFields), and the machine opens' figure
+// and retention (MachineOpensLine).
+const joined = [
+  /^holdReasons\./,
+  /^broadcasts\.hold\.description$/,
+  /^workspaceSuspension\.(description|reason|appealSupport|appealAdmin)$/,
+  /^settings\.trackingDomain\.(removeRetires|removeDeletes|removePromotes)$/,
+  /^overview\.revenue\.otherCurrency_/,
+  /^settings\.integrations\.fields\.(tokenHint|authTokenHint|authTokenSendsHint|secretKeep)$/,
+  /^openFigure\.(unavailable|retainedDays_|retainedForever)/,
+]
+const sentenceEnd = /[.!?]["”)>]*\s/
+
+test('a string of one sentence has no end period', () => {
+  const periods = entries(en).filter(
+    ([key, text]) =>
+      text.endsWith('.') &&
+      !sentenceEnd.test(text.slice(0, -1)) &&
+      !joined.some((pattern) => pattern.test(key)),
+  )
+
+  expect(periods.map(([key]) => key)).toEqual([])
+})

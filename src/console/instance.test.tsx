@@ -178,7 +178,7 @@ test('a default Send cap outside the bounds is refused before anything is sent',
   await dialog.getByRole('textbox', { name: /Messages per 24 hours/ }).fill('0')
   await dialog.getByRole('button', { name: 'Save' }).click()
   await expect
-    .element(dialog.getByText('Enter a whole number from 1 to 100,000,000.'))
+    .element(dialog.getByText('Enter a whole number from 1 to 100,000,000'))
     .toBeInTheDocument()
   expect(set).toEqual([])
 })

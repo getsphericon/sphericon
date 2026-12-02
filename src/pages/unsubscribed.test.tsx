@@ -14,7 +14,7 @@ test('confirms the opt-out without an escalation link by default', async () => {
   await expect.element(screen.getByText('Unsubscribed')).toBeInTheDocument()
   await expectAccessible()
   await expect
-    .element(screen.getByText('You will no longer receive these emails.'))
+    .element(screen.getByText('You will no longer receive these emails'))
     .toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Unsubscribe from all emails' }))

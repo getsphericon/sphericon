@@ -506,7 +506,7 @@ test('Revert over unsaved edits asks first, and keeps them when the person stays
   await screen.getByLabelText('Tag').fill('edited')
   await screen.getByRole('button', { name: 'Revert' }).click()
   const dialog = screen.getByRole('dialog', { name: 'Revert without saving?' })
-  await expect.element(dialog.getByText('Your changes are not saved.')).toBeInTheDocument()
+  await expect.element(dialog.getByText('Your changes are not saved')).toBeInTheDocument()
   await dialog.getByRole('button', { name: 'Keep editing' }).click()
 
   await expect.element(screen.getByLabelText('Tag')).toHaveValue('edited')

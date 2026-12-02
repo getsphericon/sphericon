@@ -106,7 +106,7 @@ test('a date column without a format is pointed out under it before anything is 
   await expectAccessible()
   await screen.getByRole('button', { name: 'Save and preview' }).click()
 
-  await expect.element(screen.getByText('Choose the date format.')).toBeVisible()
+  await expect.element(screen.getByText('Choose the date format')).toBeVisible()
   expect(sent).toEqual([])
   await screen.getByRole('combobox', { name: 'Date format of born' }).click()
   await screen.getByRole('option', { name: 'dd/mm/yyyy' }).click()
@@ -117,7 +117,7 @@ test('a date column without a format is pointed out under it before anything is 
     .toEqual({ kind: 'attribute', attribute: 'birthday', dateFormat: 'dd/mm/yyyy' })
   await expect.element(screen.getByText('ann@example.com')).toBeVisible()
   await expect
-    .element(screen.getByText('The address looks like a disposable or a role address.'))
+    .element(screen.getByText('The address looks like a disposable or a role address'))
     .toBeVisible()
   await expect.element(screen.getByText('born: not a date in dd/mm/yyyy')).toBeVisible()
   await expect.element(screen.getByText('no subject ID, email or phone')).toBeVisible()
@@ -162,7 +162,7 @@ test('a consent column left on Telegram asks for its channel and saves nothing',
   await screen.getByRole('button', { name: 'Save and preview' }).click()
 
   await expect
-    .element(screen.getByText('Consent and tracking are on email or SMS: choose the channel.'))
+    .element(screen.getByText('Consent and tracking are on email or SMS: choose the channel'))
     .toBeVisible()
   expect(sent).toEqual([])
 })

@@ -144,7 +144,7 @@ test('removing a Branch whose paths hold Steps asks first, naming how many go wi
 
   await screen.getByRole('button', { name: 'Remove step' }).first().click()
   await expect
-    .element(screen.getByText('Removing this Branch also removes the 2 steps it holds.'))
+    .element(screen.getByText('Removing this Branch also removes the 2 steps it holds'))
     .toBeVisible()
   await expectAccessible()
   await screen.getByRole('button', { name: 'Remove', exact: true }).click()

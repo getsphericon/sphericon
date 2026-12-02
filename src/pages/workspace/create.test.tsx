@@ -64,6 +64,6 @@ test('an unverified User is told to verify the email first', async () => {
   await screen.getByRole('button', { name: 'Create workspace' }).click()
 
   await expect
-    .element(screen.getByText('Verify your email address before creating a workspace.'))
+    .element(screen.getByText('Verify your email address before creating a workspace'))
     .toBeInTheDocument()
 })

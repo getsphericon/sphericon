@@ -43,10 +43,10 @@ test('an ended import shows its counts, and a report link refused says why', asy
   const { screen } = await renderImport(ENDED)
 
   await expect
-    .element(screen.getByText('2 created, 0 updated, 1 refused, 0 values dropped.'))
+    .element(screen.getByText('2 created, 0 updated, 1 refused, 0 values dropped'))
     .toBeVisible()
   await expectAccessible()
-  await expect.element(screen.getByText('1 opt-outs and 1 suppressions recorded.')).toBeVisible()
+  await expect.element(screen.getByText('1 opt-outs and 1 suppressions recorded')).toBeVisible()
   await expect.element(screen.getByText(/1 row was refused/)).toBeVisible()
   await screen.getByRole('button', { name: 'Download refused rows' }).click()
 

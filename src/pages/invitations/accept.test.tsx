@@ -34,7 +34,7 @@ test('a signed-out invitee supplies a name and password to accept', async () => 
   const { screen, router } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
 
   await expect
-    .element(screen.getByText("You've been invited to join Acme on Sphericon."))
+    .element(screen.getByText("You've been invited to join Acme on Sphericon"))
     .toBeInTheDocument()
   await expectAccessible()
   await expect.element(screen.getByText('ada@example.com')).toBeInTheDocument()
@@ -130,7 +130,7 @@ test('an unknown invitation shows the invalid alert', async () => {
   const { screen } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
 
   await expect
-    .element(screen.getByText('This invitation is invalid or has expired.'))
+    .element(screen.getByText('This invitation is invalid or has expired'))
     .toBeInTheDocument()
 })
 
