@@ -63,9 +63,7 @@ export function SkippedEntriesPage() {
   return (
     <Stack flex={1}>
       <PagedTable
-        onPageChange={(next) =>
-          void pageNavigate({ search: withPage(next), viewTransition: false })
-        }
+        onPageChange={(next) => void pageNavigate({ search: withPage(next) })}
         options={skippedEntriesListQuery(workspaceId, automationId, search)}
         loadErrorTitle={t(($) => $.automations.skippedEntriesLoadError)}
         collection={t(($) => $.automations.skippedEntriesTitle)}

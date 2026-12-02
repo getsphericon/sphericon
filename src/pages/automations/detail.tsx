@@ -199,9 +199,7 @@ function AutomationDetail() {
       />
 
       <PagedTable
-        onPageChange={(next) =>
-          void pageNavigate({ search: withPage(next), viewTransition: false })
-        }
+        onPageChange={(next) => void pageNavigate({ search: withPage(next) })}
         options={enrollmentsListQuery(workspaceId, automationId, search)}
         loadErrorTitle={t(($) => $.alerts.loadErrorTitle)}
         collection={t(($) => $.automations.enrollmentsTitle)}

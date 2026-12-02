@@ -9,6 +9,7 @@ import {
 import type { AnyRoute } from '@tanstack/react-router'
 import type { ReactElement } from 'react'
 
+import { sendAcceptanceRefusals } from '../acceptanceRefusal.ts'
 import { createAppRouter } from '../router.ts'
 import { makeQueryClient, renderWithProviders } from './renderWithProviders.tsx'
 
@@ -49,12 +50,13 @@ function mirroredTree(pages: PageMount[]) {
     const getParentRoute = () => parent
     const ui = screens.get(route.id)
     const component = ui ? () => ui : Outlet
-    // The route's own search schema too: the page reads its search as the app hands it over.
-    const { validateSearch } = options
+    // The route's own search schema and static data too: the page reads its search as the app hands
+    // it over, and a layout reads what the route declares.
+    const { validateSearch, staticData = {} } = options
     const copy =
       'path' in options
-        ? createRoute({ getParentRoute, path: options.path, component, validateSearch })
-        : createRoute({ getParentRoute, id: options.id, component, validateSearch })
+        ? createRoute({ getParentRoute, path: options.path, component, validateSearch, staticData })
+        : createRoute({ getParentRoute, id: options.id, component, validateSearch, staticData })
     // A file route that opts out of a parent layout has a distinct id and URL path.
     if ('path' in options && 'id' in options) {
       Object.assign(copy.options, { id: options.id })
@@ -99,7 +101,10 @@ export async function renderWithRouter(
     // The page a navigation leaves for is not in the test's tree: nothing renders there.
     defaultNotFoundComponent: () => null,
   })
-  const screen = await renderWithProviders(<RouterProvider router={router} />)
+  // The app sends a refused User to the acceptance screen over its client and router; so does a test.
+  const queryClient = makeQueryClient()
+  sendAcceptanceRefusals(queryClient, router)
+  const screen = await renderWithProviders(<RouterProvider router={router} />, queryClient)
   return { screen, router }
 }
 
@@ -108,6 +113,7 @@ export async function renderWithRouter(
 export async function renderApp(path: string) {
   const queryClient = makeQueryClient()
   const router = createAppRouter(queryClient, createMemoryHistory({ initialEntries: [path] }))
+  sendAcceptanceRefusals(queryClient, router)
   const screen = await renderWithProviders(<RouterProvider router={router} />, queryClient)
   return { screen, router }
 }

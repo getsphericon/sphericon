@@ -24,6 +24,8 @@ export type AppRouter = ReturnType<typeof createAppRouter>
 declare module '@tanstack/react-router' {
   interface StaticDataRouteOption {
     providesMain?: boolean
+    // The route and the pages under it render under the settings sidebar (WorkspaceLayout).
+    settingsSidebar?: boolean
   }
 
   interface Register {

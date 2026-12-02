@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 
 import { NavLinkLink } from '../components/RouterLink.tsx'
 import type { WorkspacePage } from '../components/RouterLink.tsx'
-import type { SiteAnalyticsRange } from '../generated/site/types.gen.ts'
+import type { analyticsSearch } from '../utils/analyticsRange.ts'
 
 // A page of a Workspace's sidebar. It is current on its route and anything under it; an `exact`
 // page (the index of an area) only on itself.
@@ -12,6 +12,9 @@ export interface WorkspaceNavPage {
   icon?: ReactNode
   exact?: boolean
 }
+
+// What a sidebar link carries along: the analytics window, from one report to the next.
+export type WorkspaceNavSearch = ReturnType<typeof analyticsSearch>
 
 // WorkspaceNavLink is one page of a Workspace's sidebar. The router's own active state drives the
 // highlight: Mantine styles `aria-current="page"`, which the router sets. `search` is what the link
@@ -23,7 +26,7 @@ export function WorkspaceNavLink({
 }: {
   workspaceId: string
   page: WorkspaceNavPage
-  search?: { range: SiteAnalyticsRange | undefined } | undefined
+  search?: WorkspaceNavSearch | undefined
 }) {
   return (
     <NavLinkLink

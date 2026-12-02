@@ -48,7 +48,6 @@ export function SegmentsListPage() {
       void routeNavigate({
         search: (prev) => ({ ...prev, search: value, page: undefined }),
         replace: true,
-        viewTransition: false,
       }),
   )
 
@@ -66,9 +65,7 @@ export function SegmentsListPage() {
   return (
     <Stack flex={1}>
       <PagedTable
-        onPageChange={(next) =>
-          void routeNavigate({ search: withPage(next), viewTransition: false })
-        }
+        onPageChange={(next) => void routeNavigate({ search: withPage(next) })}
         options={segmentsListQuery(workspaceId, listSearch)}
         loadErrorTitle={t(($) => $.alerts.segmentLoadErrorTitle)}
         collection={t(($) => $.nav.segments)}
@@ -88,7 +85,6 @@ export function SegmentsListPage() {
                 void routeNavigate({
                   search: (prev) => ({ ...prev, archived: next || undefined, page: undefined }),
                   replace: true,
-                  viewTransition: false,
                 })
               }
             />

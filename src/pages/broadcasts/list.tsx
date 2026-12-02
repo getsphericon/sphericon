@@ -57,7 +57,6 @@ export function BroadcastsListPage() {
     void routeNavigate({
       search: (prev) => ({ ...prev, ...patch, page: undefined }),
       replace: true,
-      viewTransition: false,
     })
   const textFilter = useTableSearch(
     name,
@@ -105,7 +104,6 @@ export function BroadcastsListPage() {
             void routeNavigate({
               search: {},
               replace: true,
-              viewTransition: false,
             })
           }}
         >
@@ -121,9 +119,7 @@ export function BroadcastsListPage() {
     <Stack flex={1}>
       <CreateBroadcastModal opened={createOpened} onClose={closeCreate} />
       <PagedTable
-        onPageChange={(next) =>
-          void routeNavigate({ search: withPage(next), viewTransition: false })
-        }
+        onPageChange={(next) => void routeNavigate({ search: withPage(next) })}
         options={broadcastsListQuery(workspaceId, search)}
         loadErrorTitle={t(($) => $.alerts.broadcastLoadErrorTitle)}
         collection={t(($) => $.nav.broadcasts)}

@@ -34,7 +34,7 @@ export function CustomFieldsListPage() {
   const textFilter = useTableSearch(
     search,
     t(($) => $.table.searchField),
-    (value) => void navigate({ search: { search: value }, replace: true, viewTransition: false }),
+    (value) => void navigate({ search: { search: value }, replace: true }),
   )
   const canManage = can(workspace, 'custom_fields:manage')
 

@@ -64,7 +64,7 @@ export function RouteFilterReset({
       active={hasQuery || Boolean(draft)}
       onClear={() => {
         onClearDraft?.()
-        void navigate({ to: '.', search: {}, replace: true, viewTransition: false })
+        void navigate({ to: '.', search: {}, replace: true })
       }}
     />
   )

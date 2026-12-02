@@ -30,7 +30,6 @@ export function CapturedMessagesListPage() {
       void navigate({
         search: (prev) => ({ ...prev, search: value, page: undefined }),
         replace: true,
-        viewTransition: false,
       }),
   )
   const confirm = useConfirmation()
@@ -44,7 +43,7 @@ export function CapturedMessagesListPage() {
   return (
     <Stack flex={1}>
       <PagedTable
-        onPageChange={(next) => void navigate({ search: withPage(next), viewTransition: false })}
+        onPageChange={(next) => void navigate({ search: withPage(next) })}
         options={capturedMessagesListQuery(workspaceId, listSearch)}
         loadErrorTitle={t(($) => $.capturedMessages.loadError)}
         collection={t(($) => $.capturedMessages.title)}

@@ -118,7 +118,6 @@ function ContactEvents({ workspaceId, contactId }: { workspaceId: string; contac
   const setPage = (next: number) =>
     void navigate({
       search: withPage(next),
-      viewTransition: false,
     })
 
   // Activity is keyed by the stable contact_id (ADR 0002): this also surfaces
@@ -154,7 +153,6 @@ function ContactEvents({ workspaceId, contactId }: { workspaceId: string; contac
                 void navigate({
                   search: { machine: e.currentTarget.checked || undefined },
                   replace: true,
-                  viewTransition: false,
                 })
               }
             />

@@ -10,19 +10,20 @@ import { worker } from '../test/worker.ts'
 import { AnalyticsLayout } from './AnalyticsLayout.tsx'
 
 // The layout is mounted on a report other than the section's first (Email metrics), where a
-// navigation to the section itself would land through its redirect.
-const mount = (range: string) =>
-  withSearch(routeMount(eventsRoute, { workspaceId: '1' }), { range })
-
-test('choosing a window keeps the report and puts the window in the URL', async () => {
+// navigation to the section itself would land through its redirect, in a window not the default.
+async function renderReport() {
   worker.use(handleSiteAnalyticsEvents({ body: { actions: [] } }))
-  const { screen, router } = await renderWithRouter(
+  return renderWithRouter(
     <>
       <AnalyticsLayout />
       <EventsReportPage />
     </>,
-    mount('30d'),
+    withSearch(routeMount(eventsRoute, { workspaceId: '1' }), { range: '30d' }),
   )
+}
+
+test('choosing a window keeps the report and puts the window in the URL', async () => {
+  const { screen, router } = await renderReport()
 
   await expect.element(screen.getByRole('heading', { level: 1, name: 'Events' })).toBeVisible()
   await expectAccessible()
@@ -37,14 +38,7 @@ test('choosing a window keeps the report and puts the window in the URL', async 
 })
 
 test('choosing the default window leaves it out of the URL', async () => {
-  worker.use(handleSiteAnalyticsEvents({ body: { actions: [] } }))
-  const { screen, router } = await renderWithRouter(
-    <>
-      <AnalyticsLayout />
-      <EventsReportPage />
-    </>,
-    mount('30d'),
-  )
+  const { screen, router } = await renderReport()
 
   await screen.getByText('Last 7 days').click()
 

@@ -42,7 +42,6 @@ export function TransactionalEmailsListPage() {
     void pageNavigate({
       search: (prev) => ({ ...prev, ...patch, page: undefined }),
       replace: true,
-      viewTransition: false,
     })
   const textFilter = useTableSearch(
     destination,
@@ -51,15 +50,13 @@ export function TransactionalEmailsListPage() {
   )
   const clearFilters = () => {
     textFilter.header.onClearDraft()
-    void pageNavigate({ search: {}, replace: true, viewTransition: false })
+    void pageNavigate({ search: {}, replace: true })
   }
 
   return (
     <Stack flex={1}>
       <PagedTable
-        onPageChange={(next) =>
-          void pageNavigate({ search: withPage(next), viewTransition: false })
-        }
+        onPageChange={(next) => void pageNavigate({ search: withPage(next) })}
         options={transactionalEmailsListQuery(workspaceId, search)}
         onRowClick={(record) => {
           if (record.contactId) {

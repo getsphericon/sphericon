@@ -61,7 +61,6 @@ export function RulesListPage() {
       void routeNavigate({
         search: (prev) => ({ ...prev, search: value, page: undefined }),
         replace: true,
-        viewTransition: false,
       }),
   )
 
@@ -69,9 +68,7 @@ export function RulesListPage() {
     <Stack flex={1}>
       {publishReview.modal}
       <PagedTable
-        onPageChange={(next) =>
-          void routeNavigate({ search: withPage(next), viewTransition: false })
-        }
+        onPageChange={(next) => void routeNavigate({ search: withPage(next) })}
         options={rulesListQuery(workspaceId, listSearch)}
         loadErrorTitle={t(($) => $.alerts.ruleLoadErrorTitle)}
         collection={t(($) => $.nav.rules)}

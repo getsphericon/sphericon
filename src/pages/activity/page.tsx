@@ -49,7 +49,6 @@ export function ActivityPage() {
     void navigate({
       search: (prev) => ({ ...prev, action: next ?? undefined, page: undefined }),
       replace: true,
-      viewTransition: false,
     })
   // The actions the Workspace has recorded, a System event by its name; the URL's own stays
   // shown while the list loads or when it names an action not recorded.
@@ -61,7 +60,6 @@ export function ActivityPage() {
   const setPage = (next: number) =>
     void navigate({
       search: withPage(next),
-      viewTransition: false,
     })
 
   const listOptions = siteEventsListOptions({
