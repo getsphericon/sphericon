@@ -14,7 +14,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"log/slog"
 	"strings"
 	"time"
 
@@ -223,54 +222,34 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (Vie
 	if err != nil {
 		return View{}, err
 	}
-	if err := presetFits(provider, in.Preset, in.Params); err != nil {
+	kind, err := kindOf(provider)
+	if err != nil {
 		return View{}, err
 	}
-	if in.Config.SES != nil {
-		if err := requireProviderLimit(in.Config.SES.Endpoint, in.MaxPerSecond, in.MaxPerDay); err != nil {
-			return View{}, err
-		}
+	if err := kind.preset.fits(patch.FromPtr(in.Preset), nil, in.Params); err != nil {
+		return View{}, err
 	}
-	if provider == providers.SES {
-		if plaintext, err = m.checkConfigurationSet(ctx, plaintext); err != nil {
+	if err := kind.requireLimit(plaintext, in.MaxPerSecond, in.MaxPerDay); err != nil {
+		return View{}, err
+	}
+	if kind.checkConfig != nil {
+		if plaintext, err = kind.checkConfig(m, ctx, plaintext); err != nil {
 			return View{}, err
 		}
 	}
 	enabled := lo.FromPtrOr(in.Enabled, true)
-	// An SES Integration reads its callbacks with the `ses` Preset unless told otherwise; a Telegram
-	// one always with the `telegram` Preset, its webhook secret generated here; a Twilio one always
-	// with the `twilio` Preset, its Auth Token the caller's param.
-	presetName, params := in.Preset, in.Params
-	var providerPerSecond *int
-	switch provider {
-	case providers.SES:
-		if presetName == nil {
-			presetName = new(preset.BuiltinSES)
-		}
-	case providers.SMTP, providers.Inbox:
-		// The Preset the caller named, if any.
-	case providers.Telegram:
-		presetName, params = new(preset.BuiltinTelegram), telegramParams()
-		providerPerSecond = new(telegramPerSecond)
-	case providers.Twilio:
-		presetName = new(preset.BuiltinTwilio)
-	}
+	presetName, params := kind.preset.of(in.Preset, in.Params)
 	inb, err := m.sealInbound(nil, inboundChange{preset: patch.FromPtr(presetName), params: params})
 	if err != nil {
 		return View{}, err
 	}
 	key := credentials.GenerateIngestKey()
-	if provider == providers.Telegram {
-		// The bot is connected before the save: Telegram refuses a wrong token or a webhook it cannot
-		// reach, and the save is refused with it.
-		if plaintext, err = m.connectNew(ctx, tokenOf(in.Config.Telegram), key, currentSecret(params["secret"]), enabled); err != nil {
-			return View{}, err
-		}
-	}
-	if provider == providers.Twilio {
-		// The account is checked and its sender pointed at the hook before the save: Twilio refuses
-		// a wrong or revoked key, and the save is refused with it.
-		if plaintext, err = m.connectTwilio(ctx, twilioStored(in.Config.Twilio), key); err != nil {
+	var undo func()
+	if kind.hook != nil {
+		// The provider is pointed at the hook before the save: it refuses a wrong credential or a
+		// hook it cannot reach, and the save is refused with it.
+		c := connection{plaintext: plaintext, key: key, params: params, enabled: enabled}
+		if plaintext, undo, err = kind.hook.connect(m, ctx, c); err != nil {
 			return View{}, err
 		}
 	}
@@ -304,7 +283,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (Vie
 		// What the provider says about it lives beside it (ADR 0168).
 		state, err := ts.IntegrationProviderState().Create().
 			SetIntegrationID(row.ID).
-			SetNillableProviderMaxPerSecond(providerPerSecond).
+			SetNillableProviderMaxPerSecond(kind.perSecond).
 			Save(ctx)
 		if err != nil {
 			return err
@@ -329,9 +308,9 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (Vie
 		})
 	}
 	if err != nil {
-		if provider == providers.Telegram && enabled {
-			// The bot was pointed at a hook that was never saved.
-			m.releaseToken(ctx, 0, tokenOf(in.Config.Telegram))
+		if undo != nil {
+			// The provider was pointed at a hook that was never saved.
+			undo()
 		}
 		return View{}, err
 	}
@@ -350,6 +329,10 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 	if row.Revision != in.Revision {
 		return View{}, ErrRevisionChanged
 	}
+	kind, err := kindOf(row.Provider)
+	if err != nil {
+		return View{}, err
+	}
 
 	// Validate and collect the changes up front so a refusal short-circuits before the
 	// transaction opens.
@@ -364,27 +347,25 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 	if err := checkProviderLimit(in.MaxPerSecond.Ptr(), in.MaxPerDay.Ptr()); err != nil {
 		return View{}, err
 	}
-	var sealed *string
-	var tg telegramEdit
-	if row.Provider == providers.Telegram {
-		// The bot is connected, as the edit asks, before the save commits.
-		if tg, err = m.editTelegram(ctx, row, in); err != nil {
-			return View{}, err
-		}
-		sealed = tg.sealed
-	} else if row.Provider == providers.Twilio {
-		// New credentials or a new sender are checked with Twilio before the save commits.
-		if sealed, err = m.editTwilio(ctx, row, in); err != nil {
-			return View{}, err
-		}
-	} else if sealed, err = m.sealEditedConfig(ctx, row, in.Config.Ptr()); err != nil {
+	params, _ := in.Params.Get()
+	if err := kind.preset.fits(in.Preset, row.Preset, params); err != nil {
 		return View{}, err
 	}
-	if err := m.keepsProviderLimit(row, in); err != nil {
+	var edit configEdit
+	if kind.hook != nil {
+		// The provider is connected, as the edit asks, before the save commits.
+		edit, err = kind.hook.edit(m, ctx, row, in)
+	} else {
+		edit.sealed, err = m.sealEditedConfig(ctx, kind, row, in.Config.Ptr())
+	}
+	if err != nil {
+		return View{}, err
+	}
+	sealed := edit.sealed
+	if err := m.keepsProviderLimit(kind, row, sealed, in); err != nil {
 		return View{}, err
 	}
 
-	params, _ := in.Params.Get()
 	inb, err := m.sealInbound(row, inboundChange{preset: in.Preset, params: params, retireSecrets: in.RetireSecrets})
 	if err != nil {
 		return View{}, err
@@ -403,7 +384,11 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		if err != nil {
 			return err
 		}
-		if err := renewState(ctx, wl.Scope(), updated, sealed != nil, tg.connected); err != nil {
+		var rate *int
+		if edit.connected {
+			rate = kind.perSecond
+		}
+		if err := renewState(ctx, wl.Scope(), updated, sealed != nil, rate); err != nil {
 			return err
 		}
 		if updated, err = withStateByID(ctx, wl.Scope(), row.ID); err != nil {
@@ -418,8 +403,8 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 	if err != nil {
 		return View{}, err
 	}
-	if tg.release {
-		m.release(ctx, updated)
+	if edit.afterCommit != nil {
+		edit.afterCommit(ctx, updated)
 	}
 	return m.viewOf(ctx, s, updated)
 }
@@ -461,18 +446,18 @@ func withState(s *ent.Scoped) *ent.IntegrationQuery {
 // renewState writes, on the transaction s of a save of saved, what the save changes of the
 // provider's word on it. New credentials (newCredentials) may name another account: the account's
 // standing read with the old ones goes until the read the save schedules, so a failed one holds
-// nothing, and the provider's refusal of the old ones is lifted. A bot just connected (connected)
-// is held to Telegram's own rate.
-func renewState(ctx context.Context, s *ent.Scoped, saved *ent.Integration, newCredentials, connected bool) error {
-	if !newCredentials && !connected {
+// nothing, and the provider's refusal of the old ones is lifted. A provider just connected again
+// is held to its own rate (rate, nil when there is none to store).
+func renewState(ctx context.Context, s *ent.Scoped, saved *ent.Integration, newCredentials bool, rate *int) error {
+	if !newCredentials && rate == nil {
 		return nil
 	}
 	upd := stateOf(s, saved.ID)
 	if newCredentials {
 		upd.ClearProviderEnforcement().SetProviderSandbox(false)
 	}
-	if connected {
-		upd.SetProviderMaxPerSecond(telegramPerSecond)
+	if rate != nil {
+		upd.SetProviderMaxPerSecond(*rate)
 	}
 	if err := wroteState(upd.Save(ctx)); err != nil {
 		return err
@@ -498,9 +483,9 @@ func refuseDiscarded(row *ent.Integration) error {
 
 // sealEditedConfig validates an edited provider config and seals it, nil when the edit sends
 // none. Secrets are redacted on read, so a partial edit re-sends blank secret fields: the stored
-// secrets are carried forward instead of being overwritten with nothing. An SES config's
-// configuration set is checked with SES anew (checkConfigurationSet).
-func (m *Module) sealEditedConfig(ctx context.Context, row *ent.Integration, cfg *ConfigInput) (*string, error) {
+// secrets are carried forward instead of being overwritten with nothing (kind.merge). What the
+// provider says of the config is asked anew (kind.checkConfig: an SES config's configuration set).
+func (m *Module) sealEditedConfig(ctx context.Context, kind providerKind, row *ent.Integration, cfg *ConfigInput) (*string, error) {
 	if cfg == nil {
 		return nil, nil
 	}
@@ -515,11 +500,13 @@ func (m *Module) sealEditedConfig(ctx context.Context, row *ent.Integration, cfg
 	if err != nil {
 		return nil, err
 	}
-	if plaintext, err = mergeSecrets(provider, plaintext, prev); err != nil {
-		return nil, err
+	if kind.merge != nil {
+		if plaintext, err = kind.merge(plaintext, prev); err != nil {
+			return nil, err
+		}
 	}
-	if provider == providers.SES {
-		if plaintext, err = m.checkConfigurationSet(ctx, plaintext); err != nil {
+	if kind.checkConfig != nil {
+		if plaintext, err = kind.checkConfig(m, ctx, plaintext); err != nil {
 			return nil, err
 		}
 	}
@@ -553,10 +540,12 @@ func applyEdit(upd *ent.IntegrationScopedUpdateOne, in UpdateInput, name, sealed
 	in.IsDefault.ApplySet(upd.SetIsDefault)
 }
 
-// HoldsWebhook reports whether the Integration is a Telegram bot whose webhook points at its hook:
-// a kept one that is enabled. Deleting one queues the release of the webhook (ReleaseWebhookArgs).
+// HoldsWebhook reports whether the Integration holds its provider's side of its hook, which its
+// deletion lets go of: a Telegram bot's webhook, held by a kept one that is enabled. Deleting one
+// queues the release of the webhook (ReleaseWebhookArgs).
 func HoldsWebhook(row *ent.Integration) bool {
-	return row.Provider == providers.Telegram && holdsWebhook(row.Enabled, row.DiscardedAt)
+	held := heldOf(row.Provider)
+	return held != nil && held.holds(row)
 }
 
 // ReleaseWebhook lets the bot of a deleted Telegram Integration go of its webhook, best effort: a
@@ -567,29 +556,16 @@ func HoldsWebhook(row *ent.Integration) bool {
 // its webhook would take the new Integration's (ADR 0145). That read crosses Workspaces, so it
 // takes the job's raw client; an error of the read is returned for the job to retry.
 func (m *Module) ReleaseWebhook(ctx context.Context, client *ent.Client, row *ent.Integration) error {
-	if row.Provider != providers.Telegram || row.DiscardedAt == nil {
+	held := heldOf(row.Provider)
+	if held == nil || row.DiscardedAt == nil {
 		return nil
 	}
-	cfg, err := m.telegramConfigOf(row)
-	if err != nil {
-		slog.WarnContext(ctx, "telegram: open the config to delete the bot's webhook failed", "integration_id", row.ID, "err", err)
-		return nil
-	}
-	held, err := m.heldByAnother(ctx, client, row.ID, cfg.Token)
-	if err != nil || held {
-		return err
-	}
-	m.releaseToken(ctx, row.ID, cfg.Token)
-	return nil
+	return held.release(m, ctx, client, row)
 }
 
-// requireProviderLimit refuses an SES Integration with its own endpoint that is left without
-// either Provider limit value (ADR 0067): an SES-compatible service has no quota call, so the
-// customer gives what their provider account allows. AWS SES (no endpoint) reports its own.
-func requireProviderLimit(endpoint string, perSecond, perDay *int) error {
-	if endpoint == "" {
-		return nil
-	}
+// requireProviderLimit refuses an Integration that leaves its Provider limit to the caller (an SES
+// one with its own endpoint, ADR 0067) left without either value.
+func requireProviderLimit(perSecond, perDay *int) error {
 	var missing []error
 	if perSecond == nil {
 		missing = append(missing, ErrProviderLimitRequired.On(fieldname.MaxPerSecond))
@@ -629,23 +605,18 @@ func refuse(field string, key i18n.ID, args map[string]any) error {
 	return validation.RefuseField(field, "integrations: "+key.Key(), key).Args(args)
 }
 
-// keepsProviderLimit applies requireProviderLimit to what an Update leaves: the edited SES
-// config's endpoint or the stored one, and each limit as edited or as stored.
-func (m *Module) keepsProviderLimit(row *ent.Integration, in UpdateInput) error {
-	if row.Provider != providers.SES {
+// keepsProviderLimit applies the kind's Provider limit rule (requireLimit) to what an Update
+// leaves: the edited config (sealed) or the stored one, and each limit as edited or as stored.
+func (m *Module) keepsProviderLimit(kind providerKind, row *ent.Integration, sealed *string, in UpdateInput) error {
+	if kind.limitRequired == nil {
 		return nil
 	}
-	var endpoint string
-	if cfg, ok := in.Config.Get(); ok && cfg.SES != nil {
-		endpoint = cfg.SES.Endpoint
-	} else {
-		stored, err := m.Redact(row)
-		if err != nil {
-			return err
-		}
-		endpoint = stored.SES.Endpoint
+	config := lo.FromPtrOr(sealed, row.ConfigEncrypted)
+	plaintext, err := m.cipher.Decrypt(config)
+	if err != nil {
+		return err
 	}
-	return requireProviderLimit(endpoint, in.MaxPerSecond.Over(row.MaxPerSecond), in.MaxPerDay.Over(row.MaxPerDay))
+	return kind.requireLimit(plaintext, in.MaxPerSecond.Over(row.MaxPerSecond), in.MaxPerDay.Over(row.MaxPerDay))
 }
 
 // discoverQuota queues a saved Integration's send quota lookup (ADR 0023) on q, the transaction of
@@ -749,54 +720,47 @@ func configError(err error) error {
 	return refuse(fieldname.Config, i18n.ErrorsIntegrationConfigInvalid, map[string]any{detailKey: err.Error()})
 }
 
-// mergeSecrets carries forward a stored secret that the client did not resupply. Secrets
-// are redacted on read, so a config update re-sends a blank secret field: blank means
-// "keep the stored value", not "clear it". A stored secret is only ever sent to the place
-// and as the identity it was saved for, so it is kept only while that destination is
-// unchanged (SMTP: host, port, username; SES: region, endpoint, access key id). Pointing
-// the Integration elsewhere with a blank secret is a refusal, never a silent carry-over:
-// the caller must supply the secret again. The provider kind is guaranteed to match
-// (checked before this is called).
-func mergeSecrets(provider providers.Provider, next, prev []byte) ([]byte, error) {
-	switch provider {
-	case providers.SMTP:
-		var n, p smtp.Config
-		if err := json.Unmarshal(next, &n); err != nil {
-			return nil, err
-		}
-		if err := json.Unmarshal(prev, &p); err != nil {
-			return nil, err
-		}
-		if n.Password == "" && p.Password != "" {
-			if n.Host != p.Host || n.Port != p.Port || n.Username != p.Username {
-				return nil, secretRequired()
-			}
-			n.Password = p.Password
-		}
-		return json.Marshal(n)
-	case providers.SES:
-		var n, p ses.Config
-		if err := json.Unmarshal(next, &n); err != nil {
-			return nil, err
-		}
-		if err := json.Unmarshal(prev, &p); err != nil {
-			return nil, err
-		}
-		if n.SecretAccessKey == "" && p.SecretAccessKey != "" {
-			if n.Region != p.Region || n.Endpoint != p.Endpoint || n.AccessKeyID != p.AccessKeyID {
-				return nil, secretRequired()
-			}
-			n.SecretAccessKey = p.SecretAccessKey
-		}
-		return json.Marshal(n)
-	case providers.Inbox:
-		return next, nil // no secret
-	case providers.Telegram:
-		return next, nil // never merged here: editTelegram carries the token forward
-	case providers.Twilio:
-		return next, nil // never merged here: editTwilio carries the secret forward
+// mergeSMTP carries forward a stored secret that the client did not resupply. Secrets are
+// redacted on read, so a config update re-sends a blank secret field: blank means "keep the stored
+// value", not "clear it". A stored secret is only ever sent to the place and as the identity it
+// was saved for, so it is kept only while that destination is unchanged (SMTP: host, port,
+// username; SES, mergeSES: region, endpoint, access key id). Pointing the Integration elsewhere
+// with a blank secret is a refusal, never a silent carry-over: the caller must supply the secret
+// again. The provider kind is guaranteed to match (checked before this is called).
+func mergeSMTP(next, prev []byte) ([]byte, error) {
+	var n, p smtp.Config
+	if err := json.Unmarshal(next, &n); err != nil {
+		return nil, err
 	}
-	return next, nil
+	if err := json.Unmarshal(prev, &p); err != nil {
+		return nil, err
+	}
+	if n.Password == "" && p.Password != "" {
+		if n.Host != p.Host || n.Port != p.Port || n.Username != p.Username {
+			return nil, secretRequired()
+		}
+		n.Password = p.Password
+	}
+	return json.Marshal(n)
+}
+
+// mergeSES is mergeSMTP for an SES config: its secret key is kept while the region, the endpoint
+// and the access key id stay.
+func mergeSES(next, prev []byte) ([]byte, error) {
+	var n, p ses.Config
+	if err := json.Unmarshal(next, &n); err != nil {
+		return nil, err
+	}
+	if err := json.Unmarshal(prev, &p); err != nil {
+		return nil, err
+	}
+	if n.SecretAccessKey == "" && p.SecretAccessKey != "" {
+		if n.Region != p.Region || n.Endpoint != p.Endpoint || n.AccessKeyID != p.AccessKeyID {
+			return nil, secretRequired()
+		}
+		n.SecretAccessKey = p.SecretAccessKey
+	}
+	return json.Marshal(n)
 }
 
 func secretRequired() error {
@@ -842,38 +806,41 @@ func (m *Module) Redact(row *ent.Integration) (RedactedConfig, error) {
 	if err != nil {
 		return RedactedConfig{}, err
 	}
-	switch row.Provider {
-	case providers.SMTP:
-		var c smtp.Config
-		if err := json.Unmarshal(plaintext, &c); err != nil {
-			return RedactedConfig{}, err
-		}
-		return RedactedConfig{SMTP: &RedactedSMTP{
-			Host: c.Host, Port: c.Port, Username: c.Username, From: c.From, FromName: c.FromName,
-		}}, nil
-	case providers.SES:
-		var c ses.Config
-		if err := json.Unmarshal(plaintext, &c); err != nil {
-			return RedactedConfig{}, err
-		}
-		last4 := c.AccessKeyID
-		if n := len(last4); n > 4 {
-			last4 = last4[n-4:]
-		}
-		return RedactedConfig{SES: &RedactedSES{
-			Region: c.Region, From: c.From, FromName: c.FromName, Endpoint: c.Endpoint, AccessKeyIDLast4: last4,
-			ConfigurationSet: c.ConfigurationSet, ConfigurationSetMissing: c.ConfigurationSetMissing,
-		}}, nil
-	case providers.Inbox:
-		return RedactedConfig{Inbox: &RedactedInbox{}}, nil
-	case providers.Telegram:
-		var c telegram.Config
-		if err := json.Unmarshal(plaintext, &c); err != nil {
-			return RedactedConfig{}, err
-		}
-		return RedactedConfig{Telegram: &RedactedTelegram{BotID: c.BotID, Username: c.Username}}, nil
-	case providers.Twilio:
-		return redactTwilio(plaintext)
+	kind, err := kindOf(row.Provider)
+	if err != nil {
+		return RedactedConfig{}, err
 	}
-	return RedactedConfig{}, errUnknownProvider
+	return kind.redact(plaintext)
+}
+
+// redactSMTP is the read side of a stored SMTP config.
+func redactSMTP(plaintext []byte) (RedactedConfig, error) {
+	var c smtp.Config
+	if err := json.Unmarshal(plaintext, &c); err != nil {
+		return RedactedConfig{}, err
+	}
+	return RedactedConfig{SMTP: &RedactedSMTP{
+		Host: c.Host, Port: c.Port, Username: c.Username, From: c.From, FromName: c.FromName,
+	}}, nil
+}
+
+// redactSES is the read side of a stored SES config: the access key id's last four characters.
+func redactSES(plaintext []byte) (RedactedConfig, error) {
+	var c ses.Config
+	if err := json.Unmarshal(plaintext, &c); err != nil {
+		return RedactedConfig{}, err
+	}
+	last4 := c.AccessKeyID
+	if n := len(last4); n > 4 {
+		last4 = last4[n-4:]
+	}
+	return RedactedConfig{SES: &RedactedSES{
+		Region: c.Region, From: c.From, FromName: c.FromName, Endpoint: c.Endpoint, AccessKeyIDLast4: last4,
+		ConfigurationSet: c.ConfigurationSet, ConfigurationSetMissing: c.ConfigurationSetMissing,
+	}}, nil
+}
+
+// redactInbox is the read side of the Test inbox's config, which has no field.
+func redactInbox([]byte) (RedactedConfig, error) {
+	return RedactedConfig{Inbox: &RedactedInbox{}}, nil
 }

@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio"
@@ -114,6 +113,17 @@ func (m *Module) connectTwilio(ctx context.Context, c twilio.Config, key string)
 	return json.Marshal(c)
 }
 
+// connectNewTwilio checks the account of a new Twilio Integration and points its sender at the
+// hook (connectTwilio): there is nothing to undo when the save then fails.
+func (m *Module) connectNewTwilio(ctx context.Context, c connection) (plaintext []byte, undo func(), err error) {
+	var stored twilio.Config
+	if err := json.Unmarshal(c.plaintext, &stored); err != nil {
+		return nil, nil, err
+	}
+	plaintext, err = m.connectTwilio(ctx, stored, c.key)
+	return plaintext, nil, err
+}
+
 // twilioRefusal turns a Twilio failure into a refusal of the write: credentials Twilio does not
 // accept on the secret, a sender the account does not have on from, any other answer of Twilio in
 // its own words, and an unreachable Twilio as such.
@@ -132,27 +142,24 @@ func twilioRefusal(err error, from string) error {
 
 // editTwilio validates an Update of a Twilio Integration and, when it changes the credentials or the
 // sender, connects them before the save commits. A blank secret keeps the stored one only while the
-// Account SID and the API key stay the same. It returns the sealed config to store, nil when the
+// Account SID and the API key stay the same. It leaves the sealed config to store, nil when the
 // edit leaves it.
-func (m *Module) editTwilio(ctx context.Context, row *ent.Integration, in UpdateInput) (*string, error) {
-	if name := in.Preset.Over(row.Preset); in.Preset.Changes() && (name == nil || *name != preset.BuiltinTwilio) {
-		return nil, refuse(fieldname.Preset, i18n.ErrorsIntegrationTwilioPresetFixed, nil)
-	}
+func (m *Module) editTwilio(ctx context.Context, row *ent.Integration, in UpdateInput) (configEdit, error) {
 	cfg, ok := in.Config.Get()
 	if !ok {
-		return nil, nil
+		return configEdit{}, nil
 	}
 	if cfg.Twilio == nil {
-		return nil, refuse(fieldname.Config, i18n.ErrorsIntegrationKindMismatch, nil)
+		return configEdit{}, refuse(fieldname.Config, i18n.ErrorsIntegrationKindMismatch, nil)
 	}
 	stored, err := m.twilioConfigOf(row)
 	if err != nil {
-		return nil, err
+		return configEdit{}, err
 	}
 	next := twilioStored(cfg.Twilio)
 	if next.Secret == "" {
 		if next.AccountSID != stored.AccountSID || next.APIKeySID != stored.APIKeySID {
-			return nil, refuse(validation.Nested(fieldname.Config, fieldname.Secret), i18n.ErrorsIntegrationTwilioSecretRequired, nil)
+			return configEdit{}, refuse(validation.Nested(fieldname.Config, fieldname.Secret), i18n.ErrorsIntegrationTwilioSecretRequired, nil)
 		}
 		next.Secret = stored.Secret
 	}
@@ -160,9 +167,27 @@ func (m *Module) editTwilio(ctx context.Context, row *ent.Integration, in Update
 	// The same credentials saved again change nothing, unless Twilio refused them at a send: the
 	// Owner saves them once the account works again, and they are checked anew and the hold goes.
 	if next == stored && providerlimit.Refused(row) == nil {
-		return nil, nil
+		return configEdit{}, nil
 	}
 	plaintext, err := m.connectTwilio(ctx, next, row.IngestKey)
+	if err != nil {
+		return configEdit{}, err
+	}
+	enc, err := m.cipher.Encrypt(plaintext)
+	if err != nil {
+		return configEdit{}, err
+	}
+	return configEdit{sealed: &enc}, nil
+}
+
+// repointTwilio points a stored Twilio Integration's sender at the hook of key, as a new key asks,
+// enabled or not, and returns the sealed config to store.
+func (m *Module) repointTwilio(ctx context.Context, row *ent.Integration, key string) (*string, error) {
+	stored, err := m.twilioConfigOf(row)
+	if err != nil {
+		return nil, err
+	}
+	plaintext, err := m.connectTwilio(ctx, stored, key)
 	if err != nil {
 		return nil, err
 	}
@@ -171,20 +196,6 @@ func (m *Module) editTwilio(ctx context.Context, row *ent.Integration, in Update
 		return nil, err
 	}
 	return &enc, nil
-}
-
-// repointTwilio points a stored Twilio Integration's sender at the hook of key, as a new key asks,
-// and returns the sealed config to store.
-func (m *Module) repointTwilio(ctx context.Context, row *ent.Integration, key string) (string, error) {
-	stored, err := m.twilioConfigOf(row)
-	if err != nil {
-		return "", err
-	}
-	plaintext, err := m.connectTwilio(ctx, stored, key)
-	if err != nil {
-		return "", err
-	}
-	return m.cipher.Encrypt(plaintext)
 }
 
 // redactTwilio is the read side of a stored Twilio config.

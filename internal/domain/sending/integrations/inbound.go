@@ -20,7 +20,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/optional"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
-	"github.com/getsphericon/sphericon/internal/kernel/providers"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -278,33 +277,24 @@ func secretSet(p *preset.Preset) map[string]bool {
 // stops working at once. The write is audited like any other edit of the Integration; the key
 // itself never reaches the entry.
 //
-// A Telegram Integration that holds its bot's webhook points it at the new URL first; Telegram's
-// refusal refuses the regeneration and the old key stays. A deleted Integration keeps its key: it
-// is ErrNotFound, as an unknown id is.
+// A provider the app points at the hook (a Telegram bot that holds its webhook, a Twilio sender's
+// callbacks) is pointed at the new URL first; its refusal refuses the regeneration and the old key
+// stays. A deleted Integration keeps its key: it is ErrNotFound, as an unknown id is.
 func (m *Module) RegenerateKey(ctx context.Context, s *ent.Scoped, id int64) (View, error) {
 	key := credentials.GenerateIngestKey()
 	current, err := m.editable(ctx, s, id)
 	if err != nil {
 		return View{}, err
 	}
-	if HoldsWebhook(current) {
-		cfg, err := m.telegramConfigOf(current)
-		if err != nil {
-			return View{}, err
-		}
-		if err := m.reconnect(ctx, current, cfg.Token, key); err != nil {
-			return View{}, err
-		}
+	kind, err := kindOf(current.Provider)
+	if err != nil {
+		return View{}, err
 	}
-	// A Twilio Integration points its sender's callbacks at the new URL first; Twilio's refusal
-	// refuses the regeneration and the old key stays.
 	var sealed *string
-	if current.Provider == providers.Twilio {
-		enc, err := m.repointTwilio(ctx, current, key)
-		if err != nil {
+	if kind.hook != nil {
+		if sealed, err = kind.hook.repoint(m, ctx, current, key); err != nil {
 			return View{}, err
 		}
-		sealed = &enc
 	}
 	var row *ent.Integration
 	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
