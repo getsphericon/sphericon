@@ -8,7 +8,7 @@ import type { AutomationStep } from '../../generated/site/types.gen.ts'
 import {
   draftAutomation,
   eventTrigger,
-  openNode,
+  nodeButton,
   renderEditor,
   save,
 } from '../../test/automationEditor.tsx'
@@ -63,7 +63,7 @@ test('an SMS step round-trips: its Integration and text load, an edit saves them
     handleSiteWorkspacesList({ body: [WORKSPACE] }),
   )
 
-  await openNode(screen, 'Send SMS')
+  await nodeButton(screen, 'Send SMS').click()
   const picker = screen.getByRole('combobox', { name: 'Integration' })
   await expect.element(picker).toHaveValue('Acme Twilio')
   await expectAccessible()

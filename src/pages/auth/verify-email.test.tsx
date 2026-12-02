@@ -9,6 +9,7 @@ import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/ind
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
+import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -19,10 +20,7 @@ const mount = routeMount(verifyEmailRoute)
 const MOUNT = withSearch(mount, { token: 'tok-v' })
 const LANDING_PATH = routeMount(overviewRoute, { workspaceId: LANDING }).initialPath
 
-async function fillAndSubmit(
-  screen: Awaited<ReturnType<typeof renderWithRouter>>['screen'],
-  confirm: string,
-) {
+async function fillAndSubmit(screen: Screen, confirm: string) {
   await screen.getByLabelText(/^Password/).fill('s3cret-pass')
   await screen.getByLabelText(/^Confirm password/).fill(confirm)
   await screen.getByRole('button', { name: 'Set password' }).click()

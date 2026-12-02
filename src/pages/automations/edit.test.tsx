@@ -19,13 +19,19 @@ import {
   draftAutomation,
   eventTrigger,
   nodeButton,
-  openNode,
   panelOf,
   renderEditor,
   save,
 } from '../../test/automationEditor.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { inAppAuthor, NO_DRAFT_REVIEW, stepId, testId, workspace } from '../../test/payloads.ts'
+import {
+  inAppAuthor,
+  NO_DRAFT_REVIEW,
+  page,
+  stepId,
+  testId,
+  workspace,
+} from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -71,7 +77,7 @@ test('saving from the builder sends the edited name, the trigger and the canvas 
 
 test('the Trigger card sets the Entry policy and, under again, the cooldown in hours, which the save sends in seconds', async () => {
   const { screen, bodies } = await renderEditor(STORED)
-  await openNode(screen, 'Trigger')
+  await nodeButton(screen, 'Trigger').click()
   await expect.element(screen.getByLabelText('Cooldown, hours')).not.toBeInTheDocument()
   await screen.getByRole('combobox', { name: 'Enroll a contact' }).click()
   await screen.getByRole('option', { name: 'Again after each enrollment ends' }).click()
@@ -92,7 +98,7 @@ test('the Trigger card suggests the property keys of recent events of its action
       return HttpResponse.json({ keys: ['order_id', 'total'] })
     }),
   )
-  await openNode(screen, 'Trigger')
+  await nodeButton(screen, 'Trigger').click()
   await screen.getByRole('combobox', { name: 'Enrollment key' }).click()
   await screen.getByRole('option', { name: 'order_id' }).click()
   await save(screen)
@@ -107,7 +113,7 @@ test('the Trigger card suggests the property keys of recent events of its action
 
 test("saving sends the Trigger's filter edited on the canvas with the Event's property tests", async () => {
   const { screen, bodies } = await renderEditor(STORED)
-  await openNode(screen, 'Trigger')
+  await nodeButton(screen, 'Trigger').click()
   await screen.getByRole('combobox', { name: 'Trigger event' }).fill('order.completed')
   await screen.getByRole('button', { name: /Rule/ }).first().click()
   await screen.getByLabelText('Event property name').fill('status')
@@ -139,11 +145,11 @@ test("saving sends the Trigger's filter edited on the canvas with the Event's pr
 
 test('a filter left half-typed is dropped when the Trigger is opened again, and the Save sends none', async () => {
   const { screen, bodies } = await renderEditor(STORED)
-  await openNode(screen, 'Trigger')
+  await nodeButton(screen, 'Trigger').click()
   await screen.getByRole('button', { name: /Rule/ }).first().click()
-  await openNode(screen, 'Wait')
+  await nodeButton(screen, 'Wait').click()
   await expect.element(screen.getByText('Trigger event')).not.toBeInTheDocument()
-  await openNode(screen, 'Trigger')
+  await nodeButton(screen, 'Trigger').click()
   await expect.element(screen.getByLabelText('Event property name')).not.toBeInTheDocument()
   await save(screen)
 
@@ -170,7 +176,7 @@ test("the filter of a Tag's Trigger offers the Workspace's Tags as the tag teste
     }),
   )
 
-  await openNode(screen, 'Trigger')
+  await nodeButton(screen, 'Trigger').click()
   await screen.getByRole('combobox', { name: 'Trigger event' }).fill('contact.tagged')
   await screen.getByRole('button', { name: /Rule/ }).first().click()
   await screen.getByLabelText('Event property name').fill('tag')
@@ -181,7 +187,7 @@ test("the filter of a Tag's Trigger offers the Workspace's Tags as the tag teste
 
 test('saving sends a goal event added on the canvas, an Event matcher with its filter', async () => {
   const { screen, bodies } = await renderEditor(STORED)
-  await openNode(screen, 'Trigger')
+  await nodeButton(screen, 'Trigger').click()
   await screen.getByRole('button', { name: 'Add goal event' }).click()
   await screen.getByRole('combobox', { name: 'Event', exact: true }).fill('order.closed')
   await screen.getByRole('button', { name: /Rule/ }).last().click()
@@ -287,7 +293,7 @@ test('a version holding a step of a kind the editor does not know opens read-onl
   await expect
     .element(screen.getByRole('button', { name: 'Add a step here' }))
     .not.toBeInTheDocument()
-  await openNode(screen, 'Wait')
+  await nodeButton(screen, 'Wait').click()
   await expect.element(screen.getByRole('textbox', { name: 'Wait (seconds)' })).toBeDisabled()
   await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeEnabled()
 })
@@ -301,25 +307,19 @@ test('shows no failed enrollments when none has a recorded reason', async () => 
   const { screen } = await renderEditor(
     STORED,
     handleSiteEnrollmentsList({
-      body: {
-        items: [
-          {
-            id: testId(9),
-            automationId: testId(5),
-            contactId: testId(107),
-            status: 'failed',
-            ordinal: 1,
-            awaited: [],
-            http: [],
-            createdAt: NOW,
-            updatedAt: NOW,
-          },
-        ],
-        page: 1,
-        pageSize: 25,
-        totalItems: 1,
-        totalPages: 1,
-      },
+      body: page([
+        {
+          id: testId(9),
+          automationId: testId(5),
+          contactId: testId(107),
+          status: 'failed',
+          ordinal: 1,
+          awaited: [],
+          http: [],
+          createdAt: NOW,
+          updatedAt: NOW,
+        },
+      ]),
     }),
   )
 
@@ -331,26 +331,20 @@ test('lists the enrollments an HTTP step failed, with the reason and the respons
   const { screen } = await renderEditor(
     STORED,
     handleSiteEnrollmentsList({
-      body: {
-        items: [
-          {
-            id: testId(9),
-            automationId: testId(5),
-            contactId: testId(107),
-            status: 'failed',
-            ordinal: 1,
-            awaited: [],
-            http: [],
-            failure: { kind: 'http_status', status: 503, excerpt: 'upstream unavailable' },
-            createdAt: NOW,
-            updatedAt: NOW,
-          },
-        ],
-        page: 1,
-        pageSize: 25,
-        totalItems: 1,
-        totalPages: 1,
-      },
+      body: page([
+        {
+          id: testId(9),
+          automationId: testId(5),
+          contactId: testId(107),
+          status: 'failed',
+          ordinal: 1,
+          awaited: [],
+          http: [],
+          failure: { kind: 'http_status', status: 503, excerpt: 'upstream unavailable' },
+          createdAt: NOW,
+          updatedAt: NOW,
+        },
+      ]),
     }),
   )
 
@@ -366,7 +360,7 @@ test('an email step opens its document in the editor from the properties panel',
       { id: stepId(11), type: 'email', subject: 'Hi', body: '<p>Hello</p>', doc: AUTHORED_DOC },
     ]),
   )
-  await openNode(screen, 'Send email')
+  await nodeButton(screen, 'Send email').click()
   await screen.getByRole('button', { name: 'Edit message' }).click()
 
   await expect.element(screen.getByText('Hello')).toBeInTheDocument()
@@ -392,7 +386,7 @@ test('the builder edits the draft and shows it pending above the live version', 
     },
   })
   await expect.element(screen.getByText('Unpublished changes')).toBeInTheDocument()
-  await openNode(screen, 'Trigger')
+  await nodeButton(screen, 'Trigger').click()
 
   await expect
     .element(screen.getByRole('combobox', { name: 'Trigger event' }))
@@ -420,7 +414,7 @@ test('an archived automation opens its page instead of the builder', async () =>
 
 test('saving sends the exit events added on the canvas, less the one removed', async () => {
   const { screen, bodies } = await renderEditor(STORED)
-  await openNode(screen, 'Trigger')
+  await nodeButton(screen, 'Trigger').click()
   await screen.getByRole('button', { name: 'Add exit event' }).click()
   await screen.getByRole('combobox', { name: 'Event', exact: true }).fill('order.cancelled')
   await screen.getByRole('button', { name: 'Add exit event' }).click()
@@ -488,7 +482,7 @@ test("a save shows each email step's warnings in its panel, with their message a
       return HttpResponse.json(WARNED)
     }),
   )
-  await openNode(screen, 'Send email')
+  await nodeButton(screen, 'Send email').click()
   const properties = panelOf(screen, 'Send email')
   await expect.element(properties.getByLabelText('Subject')).toHaveValue('Hi')
   await expect.element(properties.getByText('Image has no alt text')).not.toBeInTheDocument()
@@ -532,7 +526,7 @@ test.each(['Trigger', 'exit', 'goal'] as const)(
   'the %s warns on an open and saves the matcher',
   async (editor) => {
     const { screen, bodies } = await renderEditor(STORED)
-    await openNode(screen, 'Trigger')
+    await nodeButton(screen, 'Trigger').click()
     if (editor !== 'Trigger') {
       await screen.getByRole('button', { name: `Add ${editor} event` }).click()
     }

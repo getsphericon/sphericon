@@ -34,10 +34,7 @@ export function App({ queryClient, router }: { queryClient: QueryClient; router:
             <RegionalNumberInputs>
               <ModalsProvider>
                 <NotificationsProvider>
-                  <RouterProvider
-                    router={router}
-                    defaultViewTransition={!reducedMotion && import.meta.env.MODE !== 'test'}
-                  />
+                  <RouterProvider router={router} defaultViewTransition={!reducedMotion} />
                 </NotificationsProvider>
               </ModalsProvider>
             </RegionalNumberInputs>

@@ -15,11 +15,11 @@ import type {
   UpdateAutomationInput,
 } from '../../generated/site/types.gen.ts'
 import { draftAutomation, nodeButton, renderEditor, save } from '../../test/automationEditor.tsx'
-import type { EditorScreen } from '../../test/automationEditor.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { eventActions, NO_AUTOMATION_REPORT, stepId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { confirmPublish } from '../../test/publishConfirmation.ts'
+import type { Screen } from '../../test/renderWithProviders.tsx'
 import { worker } from '../../test/worker.ts'
 
 // The canvas edits forks (ADR 0124): Branches and their paths, Splits and their weights, End.
@@ -75,7 +75,7 @@ async function editing(steps: AutomationStep[], report: AutomationReport = NO_AU
 }
 
 // Gives the nth path's Condition (0 first) the property test plan = value, in the builder.
-async function setPlan(screen: EditorScreen, nth: number, value: string) {
+async function setPlan(screen: Screen, nth: number, value: string) {
   const panel = screen.getByRole('region', { name: 'Branch' })
   await panel.getByRole('button', { name: /Rule/ }).nth(nth).click()
   await panel.getByRole('combobox', { name: 'Field' }).nth(nth).click()

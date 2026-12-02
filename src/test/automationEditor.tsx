@@ -1,4 +1,3 @@
-import { HttpResponse } from 'msw'
 import type { RequestHandler } from 'msw'
 import { page } from 'vitest/browser'
 
@@ -34,6 +33,8 @@ import {
   TIMESTAMPS,
   workspace,
 } from './payloads.ts'
+import { recording } from './recording.ts'
+import type { Screen } from './renderWithProviders.tsx'
 import { renderWithRouter } from './renderWithRouter.tsx'
 import { routeMount } from './routeMount.ts'
 import { worker } from './worker.ts'
@@ -94,10 +95,7 @@ export async function renderEditor(stored: SiteAutomationResource, ...handlers: 
   worker.use(
     ...emptyReads(),
     handleSiteAutomationsGet({ body: stored }),
-    handleSiteAutomationsUpdate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json(stored)
-    }),
+    handleSiteAutomationsUpdate(recording(bodies, stored)),
   )
   // A later use() goes before the earlier ones, so the test's own handlers answer first.
   worker.use(...handlers)
@@ -108,23 +106,17 @@ export async function renderEditor(stored: SiteAutomationResource, ...handlers: 
   return { screen, bodies, saved }
 }
 
-export type EditorScreen = Awaited<ReturnType<typeof renderEditor>>['screen']
-
 // The button of the canvas's `index`th node whose kind is `label`. Its name starts with the
 // kind and goes on with what the Step does.
-export function nodeButton(screen: EditorScreen, label: string, index = 0) {
+export function nodeButton(screen: Screen, label: string, index = 0) {
   return screen.getByRole('button', { name: new RegExp(`^${label}`) }).nth(index)
 }
 
-export async function openNode(screen: EditorScreen, label: string, index = 0) {
-  await nodeButton(screen, label, index).click()
-}
-
 // The side panel of the open node, named by its kind.
-export function panelOf(screen: EditorScreen, kind: string) {
+export function panelOf(screen: Screen, kind: string) {
   return screen.getByRole('region', { name: kind })
 }
 
-export async function save(screen: EditorScreen) {
+export async function save(screen: Screen) {
   await screen.getByRole('button', { name: 'Save' }).click()
 }

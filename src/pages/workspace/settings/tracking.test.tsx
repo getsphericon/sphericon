@@ -357,14 +357,13 @@ test('an owner turns link identity tokens on for their sites', async () => {
   serveWorkspace(0, owner)
   const bodies: unknown[] = []
   worker.use(
-    handleSiteWorkspacesSetLinkIdentity(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({
+    handleSiteWorkspacesSetLinkIdentity(
+      recording(bodies, {
         ...owner,
         linkIdentityEnabled: true,
         linkIdentityHosts: ['shop.acme.test'],
-      })
-    }),
+      }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)

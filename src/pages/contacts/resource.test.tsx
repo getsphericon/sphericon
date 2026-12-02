@@ -49,13 +49,9 @@ test('creating a contact sends the filled keys and its tags, refreshes the list 
   const bodies: unknown[] = []
   const requests: string[] = []
   worker.use(
-    handleSiteContactsCreate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json(
-        { id: testId(42), email: 'ada@example.com', firstName: 'Ada' },
-        { status: 201 },
-      )
-    }),
+    handleSiteContactsCreate(
+      recording(bodies, { id: testId(42), email: 'ada@example.com', firstName: 'Ada' }, 201),
+    ),
     handleSiteContactsList(({ request }) => {
       requests.push(requestTarget(request))
       return HttpResponse.json(page([]))

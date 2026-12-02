@@ -9,11 +9,12 @@ import {
 import { SignupItemKind } from '../../generated/site/types.gen.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { problem } from '../../test/problem.ts'
+import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
 import { SignUpPage } from './sign-up.tsx'
 
-async function fillAndSubmit(screen: Awaited<ReturnType<typeof renderWithRouter>>['screen']) {
+async function fillAndSubmit(screen: Screen) {
   await screen.getByLabelText(/^Name/).fill('  Ada Lovelace ')
   await screen.getByLabelText(/^Email/).fill(' ada@example.com ')
   await screen.getByLabelText(/^Password/).fill('correct horse battery')

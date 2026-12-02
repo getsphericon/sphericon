@@ -18,10 +18,10 @@ import {
   renderEditor,
   save,
 } from '../../test/automationEditor.tsx'
-import type { EditorScreen } from '../../test/automationEditor.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { page as pageOf, stepId, testId, TIMESTAMPS, workspace } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
+import type { Screen } from '../../test/renderWithProviders.tsx'
 import { worker } from '../../test/worker.ts'
 
 // The canvas edits the date Trigger and the Wait until (ADR 0126, #1613's editor).
@@ -72,12 +72,12 @@ async function editing(trigger: AutomationTrigger, steps: AutomationStep[]) {
 }
 
 // The input of the Select labelled `label` in the panel: its listbox has the label too.
-function select(screen: EditorScreen, region: string, label: string) {
+function select(screen: Screen, region: string, label: string) {
   return panelOf(screen, region).getByLabelText(label, { exact: true }).first()
 }
 
 // Picks the option of the Select, once it is listed: a Custom field's, once the catalogue is read.
-async function pick(screen: EditorScreen, input: ReturnType<typeof select>, option: string) {
+async function pick(screen: Screen, input: ReturnType<typeof select>, option: string) {
   await input.click()
   const listed = screen.getByRole('option', { name: option })
   await expect.element(listed).toBeVisible()

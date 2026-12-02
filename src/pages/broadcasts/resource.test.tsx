@@ -44,6 +44,7 @@ import {
 } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { recording, requestTarget } from '../../test/recording.ts'
+import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
 import { routeMount } from '../../test/routeMount.ts'
@@ -160,7 +161,7 @@ function serve(status: string, domains = [sendingDomain('example.com', true)]) {
 }
 
 // Send now asks first (ADR 0132): the click, then the confirmation's own button.
-async function confirmSendNow(screen: Awaited<ReturnType<typeof renderWithRouter>>['screen']) {
+async function confirmSendNow(screen: Screen) {
   await screen.getByRole('button', { name: 'Send now' }).click()
   await screen
     .getByRole('dialog', { name: 'Send this broadcast now?' })
@@ -1035,10 +1036,7 @@ test('scheduling shows the review beside the count, a new host marked, and still
     handleSiteSegmentsGet({ body: VIP_SEGMENT }),
     handleSiteSegmentsPreview({ body: { count: 40, recipients: 37, unknownEngagement: 0 } }),
     handleSiteBroadcastsReview({ body: REVIEW }),
-    handleSiteBroadcastsSchedule(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json(broadcast('scheduled'))
-    }),
+    handleSiteBroadcastsSchedule(recording(bodies, broadcast('scheduled'))),
   )
   const { screen } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
 
@@ -1105,10 +1103,7 @@ test('Send now asks for confirmation with the review and sends only once confirm
   worker.use(
     handleSiteSegmentsPreview({ body: { count: 3, recipients: 2, unknownEngagement: 0 } }),
     handleSiteBroadcastsReview({ body: REVIEW }),
-    handleSiteBroadcastsSend(async ({ request }) => {
-      sent.push(await request.json())
-      return HttpResponse.json(broadcast('sending'))
-    }),
+    handleSiteBroadcastsSend(recording(sent, broadcast('sending'))),
   )
   const { screen, router } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
 
@@ -1170,10 +1165,9 @@ test('Send now on an SMS broadcast shows the share its Sending window holds now'
   serveDraft({ text: 'Hello' }, 'sms')
   worker.use(
     handleSiteSegmentsPreview({ body: { count: 12, recipients: 10, unknownEngagement: 0 } }),
-    handleSiteBroadcastsOutsideWindow(async ({ request }) => {
-      asked.push(await request.json())
-      return HttpResponse.json({ held: 4, reachedAt: '2030-05-07T12:00:00Z' })
-    }),
+    handleSiteBroadcastsOutsideWindow(
+      recording(asked, { held: 4, reachedAt: '2030-05-07T12:00:00Z' }),
+    ),
   )
   const { screen } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
 

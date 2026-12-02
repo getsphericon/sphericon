@@ -18,15 +18,11 @@ import { testId } from '../test/payloads.ts'
 import { problem } from '../test/problem.ts'
 import { recording } from '../test/recording.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
+import { routeMount } from '../test/routeMount.ts'
 import { worker } from '../test/worker.ts'
 import { ConsoleWorkspacePage } from './workspace.tsx'
 
-// Mounted at the route's id, not its fullPath: the console's guard route is pathless, so the
-// two differ and `consoleWorkspaceRoute.useParams()` looks the match up by id.
-const MOUNT = {
-  path: consoleWorkspaceRoute.id,
-  initialPath: consoleWorkspaceRoute.id.replace('$workspaceId', 'HooliWs5'),
-}
+const MOUNT = routeMount(consoleWorkspaceRoute, { workspaceId: 'HooliWs5' })
 
 const HOOLI: StaffWorkspaceDetailResource = {
   discardedAt: null,

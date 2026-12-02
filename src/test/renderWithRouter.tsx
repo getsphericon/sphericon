@@ -23,11 +23,9 @@ interface RenderWithRouterOptions {
   // param so components calling useParams({ strict: false }) see one, matching
   // the app's workspace-scoped routes.
   initialPath?: string
-  // Route pattern the component is mounted under. Must line up with initialPath.
-  path?: string
   // The real route the component is the page of (from routeMount): the test router mirrors
   // its ancestry, so route ids, `route.useParams()` and `useParams({ from })` resolve as in
-  // the app. Without it the component is mounted flat under `path`.
+  // the app. Without it the component is mounted flat under `/workspaces/$workspaceId`.
   route?: AnyRoute
 }
 
@@ -74,9 +72,15 @@ function mirroredTree(pages: PageMount[]) {
   return root
 }
 
-function flatTree(path: string, ui: ReactElement) {
+function flatTree(ui: ReactElement) {
   const root = createRootRoute()
-  return root.addChildren([createRoute({ getParentRoute: () => root, path, component: () => ui })])
+  return root.addChildren([
+    createRoute({
+      getParentRoute: () => root,
+      path: '/workspaces/$workspaceId',
+      component: () => ui,
+    }),
+  ])
 }
 
 // renderWithRouter mounts `ui` inside a minimal in-memory TanStack router so components that call
@@ -85,15 +89,10 @@ function flatTree(path: string, ui: ReactElement) {
 // outside the mirrored tree renders nothing, and its location is still the target.
 export async function renderWithRouter(
   ui: ReactElement,
-  {
-    initialPath = '/workspaces/TestWs01',
-    path = '/workspaces/$workspaceId',
-    route,
-    destinations = [],
-  }: RenderWithRouterOptions = {},
+  { initialPath = '/workspaces/TestWs01', route, destinations = [] }: RenderWithRouterOptions = {},
 ) {
   const router = createRouter({
-    routeTree: route ? mirroredTree([{ route, ui }, ...destinations]) : flatTree(path, ui),
+    routeTree: route ? mirroredTree([{ route, ui }, ...destinations]) : flatTree(ui),
     history: createMemoryHistory({ initialEntries: [initialPath] }),
     // The page a navigation leaves for is not in the test's tree: nothing renders there.
     defaultNotFoundComponent: () => null,
@@ -106,8 +105,7 @@ export async function renderWithRouter(
 // loaders and its pages on one tracked QueryClient, as src/main.tsx does.
 export async function renderApp(path: string) {
   const queryClient = makeQueryClient()
-  const router = createAppRouter(queryClient)
-  router.update({ ...router.options, history: createMemoryHistory({ initialEntries: [path] }) })
+  const router = createAppRouter(queryClient, createMemoryHistory({ initialEntries: [path] }))
   const screen = await renderWithProviders(<RouterProvider router={router} />, queryClient)
   return { screen, router }
 }

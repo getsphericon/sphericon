@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query'
+import { QueryClientProvider, useQueryClient } from '@tanstack/react-query'
 import { HttpResponse } from 'msw'
 import { StrictMode } from 'react'
 import { expect, test } from 'vitest'
@@ -12,7 +12,7 @@ import { handleSiteUserGetMe } from '../generated/site/msw.gen.ts'
 import type { SiteUserResource } from '../generated/site/types.gen.ts'
 import { testId } from '../test/payloads.ts'
 import { trackQueryClient } from '../test/queryClients.ts'
-import { renderWithProviders } from '../test/renderWithProviders.tsx'
+import { makeQueryClient, renderWithProviders } from '../test/renderWithProviders.tsx'
 import { worker } from '../test/worker.ts'
 import { formatDateTime } from '../utils/datetime.ts'
 import { useFormat, useRegionalFormat, useTimeZone } from './useFormat.ts'
@@ -134,7 +134,7 @@ test('a profile reader that leaves while the profile loads does not cancel the l
       return HttpResponse.json(me)
     }),
   )
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const queryClient = makeQueryClient()
   trackQueryClient(queryClient)
 
   const loading = queryClient.query(siteUserGetMeOptions())
