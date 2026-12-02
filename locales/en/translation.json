@@ -764,7 +764,7 @@
     },
     "channelShown": "Channel: {{channel}}",
     "channelsLoadError": "Could not load the channels",
-    "channelsNeedProvider": "{{channels}} need a provider first.",
+    "channelsNeedProvider": "No provider yet for {{channels}}.",
     "createDescription": "A broadcast is written for one channel. You can't change its channel after the broadcast is created.",
     "createTitle": "New broadcast",
     "createTitles": {
