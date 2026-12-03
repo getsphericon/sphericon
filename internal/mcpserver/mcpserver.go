@@ -19,6 +19,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
@@ -55,24 +56,31 @@ func New(spec []byte, api http.Handler, auth Authenticator, opts ...Option) (htt
 	if err != nil {
 		return nil, fmt.Errorf("project MCP tools: %w", err)
 	}
-	srv := mcp.NewServer(&mcp.Implementation{Name: "sphericon", Version: "1"}, &mcp.ServerOptions{Instructions: instructions})
-	sendTools := map[string]bool{}
-	for _, op := range ops {
-		srv.AddTool(op.tool, op.handler(api))
-		if op.effect == effectSend {
-			sendTools[op.tool.Name] = true
-		}
-	}
 	books, err := shippedPrompts()
 	if err != nil {
 		return nil, fmt.Errorf("load prompts: %w", err)
 	}
-	for _, book := range books {
-		srv.AddPrompt(book.prompt(), book.handler)
+	sendTools := map[string]bool{}
+	for _, op := range ops {
+		if op.effect == effectSend {
+			sendTools[op.tool.Name] = true
+		}
 	}
-	srv.AddReceivingMiddleware(sendLock(sendTools))
+	// The server is built at the first request: adding a tool encodes its whole input schema
+	// (go-sdk), a cost an Instance pays once and one that serves no MCP request needs never pay.
+	server := sync.OnceValue(func() *mcp.Server {
+		srv := mcp.NewServer(&mcp.Implementation{Name: "sphericon", Version: "1"}, &mcp.ServerOptions{Instructions: instructions})
+		for _, op := range ops {
+			srv.AddTool(op.tool, op.handler(api))
+		}
+		for _, book := range books {
+			srv.AddPrompt(book.prompt(), book.handler)
+		}
+		srv.AddReceivingMiddleware(sendLock(sendTools))
+		return srv
+	})
 	streamable := mcp.NewStreamableHTTPHandler(
-		func(*http.Request) *mcp.Server { return srv },
+		func(*http.Request) *mcp.Server { return server() },
 		&mcp.StreamableHTTPOptions{Stateless: true, JSONResponse: true, PropagateRequestCancellation: true},
 	)
 	return requireToken(auth, cfg.resourceMetadataURL, streamable), nil
