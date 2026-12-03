@@ -59,7 +59,7 @@ func (wt *windowTest) text(t *testing.T, contactID int64, key string) outboundme
 	t.Helper()
 	c := wt.env.DB.Contact.GetX(t.Context(), contactID)
 	id := int64(wt.account.Integration.ID)
-	res, err := wt.env.OutboundModule().Send(t.Context(), lacuna(wt.env), outboundmessages.Request{
+	res, err := testhelper.Module[*outboundmessages.Module](wt.env).Send(t.Context(), lacuna(wt.env), outboundmessages.Request{
 		Ref: outboundmessages.BroadcastRef{BroadcastID: fixtures.BroadcastLacunaSmsHelloID}, Key: key,
 		Destination: lo.FromPtr(c.Phone), Contact: c, Content: outboundmessages.SMSContent{Text: "Sale"}, IntegrationID: &id,
 	})
@@ -266,7 +266,7 @@ func TestATestSendAtNightGoesOut(t *testing.T) {
 	wt.env.WindowSMS(t, fixtures.LacunaID, 8*time.Hour, 20*time.Hour)
 	b := wt.env.DB.Broadcast.GetX(t.Context(), fixtures.BroadcastLacunaSmsHelloID)
 
-	res, err := wt.env.OutboundModule().SendBroadcastTest(t.Context(), lacuna(wt.env), b, outboundmessages.TestAddress{Phone: fixtures.ContactLacunaAdaPhone})
+	res, err := testhelper.Module[*outboundmessages.Module](wt.env).SendBroadcastTest(t.Context(), lacuna(wt.env), b, outboundmessages.TestAddress{Phone: fixtures.ContactLacunaAdaPhone})
 
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Sent, res.Outcome)
@@ -280,7 +280,7 @@ func TestAMarketingEmailAtNightGoesOut(t *testing.T) {
 	wt := newWindowTest(t, tomorrowAt(newYork, 3))
 	wt.env.WindowSMS(t, fixtures.AcmeID, 8*time.Hour, 20*time.Hour)
 
-	res, err := wt.env.OutboundModule().Send(t.Context(), acme(wt.env), marketing(t, wt.env, "window:email", fixtures.ContactAliceID))
+	res, err := testhelper.Module[*outboundmessages.Module](wt.env).Send(t.Context(), acme(wt.env), marketing(t, wt.env, "window:email", fixtures.ContactAliceID))
 
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Sent, res.Outcome)

@@ -21,7 +21,7 @@ import (
 func setup(t *testing.T) (*testhelper.TestEnv, *signupitems.Module) {
 	t.Helper()
 	env := testhelper.Setup(t)
-	return env, testhelper.SignupItems(env.DB, env.Bus)
+	return env, testhelper.Module[*signupitems.Module](env)
 }
 
 // A key another item has, a deleted one's too, is refused by signup_items_key_key, and nothing is

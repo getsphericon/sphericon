@@ -130,7 +130,7 @@ func TestASplitDrawsOncePerEnrollmentAndAgainForANewOne(t *testing.T) {
 	twin := publishedSplitting(t, env, fiftyFifty())
 	// Its Steps hold no wait: they run on the wall clock, so the first Enrollment ends before the
 	// second begins.
-	stepper := stepperAt(env, newMod(env, resolvingTo(&fakeSender{}), time.Now), time.Now)
+	stepper := stepperAt(env, newMod(env, resolvingTo(&fakeSender{})), time.Now)
 	enterSplitAt(t, env, fixtures.ContactAliceID, time.Now().Add(-2*time.Hour))
 	env.RunQueuedSteps(t, stepper)
 
@@ -177,7 +177,7 @@ func newDatedSplit(t *testing.T, at time.Time) *datedSplit {
 		Revision: alice.Revision, Birthday: patch.Set(time.Date(1990, time.March, 14, 0, 0, 0, 0, time.UTC)),
 	})
 	require.NoError(t, err)
-	stepper := stepperAt(env, newMod(env, resolvingTo(&fakeSender{}), clock.Now), clock.Now)
+	stepper := stepperAt(env, newMod(env, resolvingTo(&fakeSender{})), clock.Now)
 	return &datedSplit{t: t, env: env, clock: clock, stepper: stepper}
 }
 

@@ -2,7 +2,6 @@ package outboundmessages_test
 
 import (
 	"testing"
-	"time"
 
 	entgo "entgo.io/ent"
 	"github.com/samber/lo"
@@ -23,7 +22,7 @@ import (
 func TestASkippedSendRecordsItsReasonAndAFailedOneItsFailure(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	m := newModule(env, time.Now)
+	m := newModule(env)
 	s := env.DB.Scoped(fixtures.AcmeID)
 
 	_, err := m.Send(ctx, s, transactional("tx:skip", suppressd))

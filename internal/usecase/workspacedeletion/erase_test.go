@@ -228,7 +228,7 @@ func TestASecondEraseRunChangesNothing(t *testing.T) {
 // feedTail reads the Workspace feed after cursor and returns its entries and the next cursor.
 func feedTail(t *testing.T, env *testhelper.TestEnv, cursor string) (entries []workspaceoversight.FeedEntry, next string) {
 	t.Helper()
-	page, err := env.StaffEnterprise.WorkspaceFeed(t.Context(), cursor, 200)
+	page, err := testhelper.Module[*workspaceoversight.Module](env).WorkspaceFeed(t.Context(), cursor, 200)
 	require.NoError(t, err)
 	return page.Items, page.NextCursor
 }

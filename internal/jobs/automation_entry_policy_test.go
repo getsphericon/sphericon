@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
@@ -83,7 +84,7 @@ func TestAContactUnsubscribedFromAnAutomationReentersItUnderAgain(t *testing.T) 
 
 	orderAt(t, env, fixtures.ContactTexterID, time.Now())
 	// Its steps hold no wait: they run on the wall clock, so the Enrollment ends now.
-	env.RunQueuedSteps(t, stepperAt(env, env.OutboundModule(), time.Now))
+	env.RunQueuedSteps(t, stepperAt(env, testhelper.Module[*outboundmessages.Module](env), time.Now))
 	orderAt(t, env, fixtures.ContactTexterID, time.Now().Add(time.Minute))
 
 	runs := byOrdinalOf(t, env, created.ID, fixtures.ContactTexterID)

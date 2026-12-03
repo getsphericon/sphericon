@@ -3,7 +3,6 @@ package outboundmessages_test
 import (
 	"fmt"
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -44,7 +43,7 @@ func TestRequestConstructorsDeduplicateTheSameLogicalSend(t *testing.T) {
 	}
 	for name, build := range builders {
 		t.Run(name, func(t *testing.T) {
-			m := newModule(env, time.Now)
+			m := newModule(env)
 			first, err := m.Send(ctx, s, build())
 			require.NoError(t, err)
 			require.Equal(t, outboundmessages.Sent, first.Outcome)
@@ -67,9 +66,9 @@ func TestTransactionalWithoutClientKeyIsAlwaysANewSend(t *testing.T) {
 	msg := outboundmessages.TransactionalMessage{Destination: "a@example.com",
 		Content: outboundmessages.EmailContent{Subject: "Receipt", Body: "<p>Hi</p>"}}
 
-	first, err := newModule(env, time.Now).Send(ctx, s, outboundmessages.Transactional(msg))
+	first, err := newModule(env).Send(ctx, s, outboundmessages.Transactional(msg))
 	require.NoError(t, err)
-	second, err := newModule(env, time.Now).Send(ctx, s, outboundmessages.Transactional(msg))
+	second, err := newModule(env).Send(ctx, s, outboundmessages.Transactional(msg))
 	require.NoError(t, err)
 
 	assert.False(t, second.Replayed)
@@ -96,7 +95,7 @@ func TestConstructorsKeepTheStoredKeyFormats(t *testing.T) {
 		"automation:1000:9c2251c9-031a-5e1e-b3a5-d4d37085ffe8": outboundmessages.AutomationStep(automation, run, outboundmessages.Kept{}, "9c2251c9-031a-5e1e-b3a5-d4d37085ffe8", nil, contact, outboundmessages.EmailContent{Subject: "Hi", Body: "<p>Hi</p>"}, outboundmessages.Waited{}),
 		"transactional:k1":                                     outboundmessages.Transactional(outboundmessages.TransactionalMessage{ClientKey: "k1", Destination: "a@example.com"}),
 	} {
-		res, err := newModule(env, time.Now).Send(ctx, s, req)
+		res, err := newModule(env).Send(ctx, s, req)
 		require.NoError(t, err)
 		require.NotZero(t, res.MessageID, want)
 		assert.Equal(t, want, env.DB.OutboundMessage.GetX(ctx, res.MessageID).IdempotencyKey)

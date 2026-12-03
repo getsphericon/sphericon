@@ -59,7 +59,7 @@ func connectConfirmedTexter(t *testing.T, env *testhelper.TestEnv) testhelper.Tw
 
 func sendText(t *testing.T, env *testhelper.TestEnv, req outboundmessages.Request) outboundmessages.Result {
 	t.Helper()
-	res, err := env.OutboundModule().Send(t.Context(), acme(env), req)
+	res, err := testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), acme(env), req)
 	require.NoError(t, err)
 	return res
 }
@@ -120,7 +120,7 @@ func TestTheSendCapCountsTextsWithEmail(t *testing.T) {
 	account := connectConfirmedTexter(t, env)
 	capped(t, env, fixtures.AcmeID, new(1))
 
-	email := send(t, env.OutboundModule(), env, "bc:1")
+	email := send(t, testhelper.Module[*outboundmessages.Module](env), env, "bc:1")
 	text := sendText(t, env, textTo(t, env, account, "sms:1"))
 
 	require.Equal(t, outboundmessages.Sent, email.Outcome)
@@ -136,7 +136,7 @@ func TestAnSMSSentCountsAgainstTheSendCapOfLaterEmail(t *testing.T) {
 	capped(t, env, fixtures.AcmeID, new(1))
 
 	text := sendText(t, env, textTo(t, env, account, "sms:1"))
-	email := send(t, env.OutboundModule(), env, "bc:1")
+	email := send(t, testhelper.Module[*outboundmessages.Module](env), env, "bc:1")
 
 	require.Equal(t, outboundmessages.Sent, text.Outcome)
 	assert.Equal(t, outboundmessages.Deferral, email.Outcome)

@@ -14,7 +14,6 @@ import (
 	"github.com/samber/do/v2"
 
 	"github.com/getsphericon/sphericon/config"
-	"github.com/getsphericon/sphericon/ee"
 	"github.com/getsphericon/sphericon/ee/domain/identity/servicecredentials"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
@@ -421,14 +420,9 @@ func (a *App) StaffMembers() (*staffmembers.Module, error) {
 	return do.Invoke[*staffmembers.Module](a.injector)
 }
 
-// ServiceCredentials is the Enterprise Edition's Service credentials module, from the Edition the
-// DI container builds.
+// ServiceCredentials is the Enterprise Edition's Service credentials module from the DI container.
 func (a *App) ServiceCredentials() (*servicecredentials.Module, error) {
-	edition, err := do.Invoke[*ee.Edition](a.injector)
-	if err != nil {
-		return nil, err
-	}
-	return edition.ServiceCredentials, nil
+	return do.Invoke[*servicecredentials.Module](a.injector)
 }
 
 // SecretReencryption is the re-encryption of every stored secret from the DI container.

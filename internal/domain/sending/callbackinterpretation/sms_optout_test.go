@@ -217,7 +217,7 @@ func TestSTARTAfterSTOPLiftsTheOptOutWithAKeywordConfirmationAndTheNextTextGoesO
 
 	contact := env.DB.Contact.GetX(t.Context(), int64(fixtures.ContactTexterID))
 	id := int64(sms.Integration.ID)
-	res, err := env.OutboundModule().Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), outboundmessages.Request{
+	res, err := testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), outboundmessages.Request{
 		Ref: outboundmessages.BroadcastRef{BroadcastID: fixtures.BroadcastSmsSentID}, Key: "sms:after-start", Destination: knownNumber, Contact: contact,
 		Content: outboundmessages.SMSContent{Text: "Welcome back"}, IntegrationID: &id,
 	})

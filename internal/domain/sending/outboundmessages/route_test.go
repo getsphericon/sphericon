@@ -20,7 +20,7 @@ func TestTheRouteOfTheDefaultCarriesItsIntegrationAndPace(t *testing.T) {
 	env := testhelper.Setup(t)
 	limited(t, env, new(4), nil)
 
-	route, err := newModule(env, time.Now).Route(t.Context(), acme(env), channels.Email, nil)
+	route, err := newModule(env).Route(t.Context(), acme(env), channels.Email, nil)
 
 	require.NoError(t, err)
 	assert.False(t, route.Held())
@@ -44,7 +44,7 @@ func TestTheRouteOfANamedIntegrationThatCannotSendIsHeld(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 
-			route, err := newModule(env, time.Now).Route(t.Context(), acme(env), channels.Email, &id)
+			route, err := newModule(env).Route(t.Context(), acme(env), channels.Email, &id)
 
 			require.NoError(t, err)
 			assert.Equal(t, holdreason.NoIntegration, route.Hold)
@@ -59,7 +59,7 @@ func TestTheRouteOfANamedIntegrationThatCannotSendIsHeld(t *testing.T) {
 // Workspace's default could send: nothing is claimed and nothing goes out.
 func TestASendThroughADisabledNamedIntegrationIsHeld(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := newModule(env, time.Now)
+	m := newModule(env)
 	req := marketing(t, env, "bc:disabled", fixtures.ContactAliceID)
 	req.IntegrationID = new(int64(fixtures.IntegrationAcmeSesID))
 
@@ -80,9 +80,9 @@ func TestASendThroughADisabledNamedIntegrationIsHeld(t *testing.T) {
 // The Provider limit runs on the module's clock: a spent limit defers until the clock, not the
 // wall, has moved on by the wait.
 func TestTheProviderLimitRunsOnTheInjectedClock(t *testing.T) {
-	env := testhelper.Setup(t)
 	c := startClock()
-	m := newModule(env, c.Now)
+	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
+	m := newModule(env)
 	limited(t, env, new(1), nil)
 	first := send(t, m, env, "bc:1")
 	require.Equal(t, outboundmessages.Sent, first.Outcome)
@@ -111,7 +111,7 @@ func TestTheInstancesOutboundSendRunsOnTheInstanceClock(t *testing.T) {
 	c.Advance(time.Hour)
 	at := c.Now()
 
-	res := send(t, env.OutboundModule(), env, "bc:1")
+	res := send(t, testhelper.Module[*outboundmessages.Module](env), env, "bc:1")
 
 	require.Equal(t, outboundmessages.Sent, res.Outcome)
 	msg, err := acme(env).OutboundMessage().Get(t.Context(), res.MessageID)
@@ -133,7 +133,7 @@ func TestAStoppedProviderHoldsTheRouteButArmingStillPasses(t *testing.T) {
 // its place, and a send through it claims nothing and sends nothing.
 func TestTheRouteNeverGoesThroughAnotherChannelsIntegration(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := newModule(env, time.Now)
+	m := newModule(env)
 	req := marketing(t, env, "bc:sms", fixtures.ContactAliceID)
 	req.IntegrationID = new(int64(fixtures.IntegrationAcmeSmsID))
 

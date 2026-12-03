@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -46,7 +47,7 @@ func TestAnSMSBroadcastsDeliveredAndUndeliveredFiguresMatchTheReports(t *testing
 	ctx := t.Context()
 	account := env.LacunaTwilio(t)
 	id := int64(fixtures.BroadcastLacunaSmsHelloID)
-	sendErr := env.SendBroadcastThrough(t, env.OutboundModule(), id)
+	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
 	require.NoError(t, sendErr)
 
 	adaText := textOf(t, env, fixtures.ContactLacunaAdaPhone)
@@ -78,7 +79,7 @@ func TestAnAutomationTriggeredByAnUndeliveredTextEnrollsItsContact(t *testing.T)
 	ctx := t.Context()
 	account := env.LacunaTwilio(t)
 	id := int64(fixtures.BroadcastLacunaSmsHelloID)
-	sendErr := env.SendBroadcastThrough(t, env.OutboundModule(), id)
+	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
 	require.NoError(t, sendErr)
 
 	text := textOf(t, env, fixtures.ContactLacunaAdaPhone)

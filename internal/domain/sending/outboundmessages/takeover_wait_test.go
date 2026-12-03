@@ -39,7 +39,7 @@ func TestAClaimTakenOverKeepsTheWaitOfTheAttemptThatTookIt(t *testing.T) {
 			SetClaimedAt(time.Now().Add(-time.Hour)).ExecX(ctx)
 		taken, takenErr = m.Send(ctx, acme(env), retry)
 	}
-	m = outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: s}, messagetoken.New("s", "http://local", time.Now), env.OutboundModules(env.Bus, time.Now), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
+	m = outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: s}, messagetoken.New("s", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
 	first := automationEmailTo(t, env, fixtures.ContactAliceID, stepID, outboundmessages.Waited{})
 
 	_, err := m.Send(t.Context(), acme(env), first)
@@ -64,7 +64,7 @@ func TestARecipientGivenUpBeforeAClaimKeepsItsWait(t *testing.T) {
 		SetDeferredUntil(time.Now()).ExecX(ctx)
 	rec := env.DB.BroadcastRecipient.GetX(ctx, id)
 
-	res, err := newModule(env, time.Now).FailRecipient(ctx, acme(env), outboundmessages.Failure{Recipient: rec, Cause: errors.New("content did not render")})
+	res, err := newModule(env).FailRecipient(ctx, acme(env), outboundmessages.Failure{Recipient: rec, Cause: errors.New("content did not render")})
 
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Failed, res.Outcome)

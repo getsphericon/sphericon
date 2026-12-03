@@ -66,7 +66,7 @@ func TestATelegramBroadcastFreezesOnlyBoundContactsAndSendsOncePerBinding(t *tes
 	env.LacunaTelegram(t)
 	id := int64(fixtures.BroadcastLacunaTelegramHelloID)
 
-	err := env.SendBroadcastThrough(t, env.OutboundModule(), id)
+	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
 	require.NoError(t, err)
 
 	recipients := env.DB.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(id)).Order(broadcastrecipient.ByContactID()).AllX(ctx)
@@ -90,7 +90,7 @@ func TestATelegramBroadcastToAContactWhoStoppedIsNotFrozenAndALostBindingIsSkipp
 	ctx := t.Context()
 	env.LacunaTelegram(t)
 	id := int64(fixtures.BroadcastLacunaTelegramHelloID)
-	mod := env.OutboundModule()
+	mod := testhelper.Module[*outboundmessages.Module](env)
 
 	ids, err := planAudience(ctx, env.DB, mod, id)
 	require.NoError(t, err)
@@ -180,7 +180,7 @@ func TestATelegramBroadcastToASegmentFreezesOnlyItsBoundContacts(t *testing.T) {
 	env.LacunaTelegram(t)
 	id := int64(fixtures.BroadcastLacunaTelegramChathamID)
 
-	err := env.SendBroadcastThrough(t, env.OutboundModule(), id)
+	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
 	require.NoError(t, err)
 
 	recipients := env.DB.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(id)).AllX(ctx)
@@ -213,9 +213,9 @@ func TestATelegramBroadcastSendsItsImageButtonsAndUnsubscribeButton(t *testing.T
 	id := int64(fixtures.BroadcastLacunaTelegramRichID)
 	textOnly := int64(fixtures.BroadcastLacunaTelegramNoPreviewID)
 
-	err := env.SendBroadcastThrough(t, env.OutboundModule(), id)
+	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
 	require.NoError(t, err)
-	err = env.SendBroadcastThrough(t, env.OutboundModule(), textOnly)
+	err = env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), textOnly)
 	require.NoError(t, err)
 
 	photos := requestsTo(env.Telegram.RequestsOf(telegramtest.SendPhoto), benChat)
@@ -242,7 +242,7 @@ func TestATelegramBroadcastCaptionOverTheCaptionLimitFailsThatMessage(t *testing
 	env.DB.Contact.UpdateOneID(fixtures.ContactLacunaBenID).SetFirstName(fmt.Sprintf("%0100d", 0)).ExecX(ctx)
 	id := int64(fixtures.BroadcastLacunaTelegramLongCaptionID)
 
-	err := env.SendBroadcastThrough(t, env.OutboundModule(), id)
+	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
 	require.NoError(t, err)
 
 	assert.Empty(t, requestsTo(env.Telegram.RequestsOf(telegramtest.SendPhoto), benChat))
@@ -258,7 +258,7 @@ func TestATelegramBroadcastsUnsubscribeLinkAndButtonOptTheChatOutOfBroadcasts(t 
 	ctx := t.Context()
 	env.LacunaTelegram(t)
 	id := int64(fixtures.BroadcastLacunaTelegramUnsubscribeID)
-	err := env.SendBroadcastThrough(t, env.OutboundModule(), id)
+	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
 	require.NoError(t, err)
 	textChats := chatsSentTo(env)
 	require.ElementsMatch(t, []string{tiaChat, tiaOtherChat, benChat, eveChat, fayChat}, textChats, "one message per Binding")
@@ -286,7 +286,7 @@ func TestATelegramBroadcastIsHeldWhileItsBotIsRefusedAndResumesWhenTheTokenIsSav
 	ctx := t.Context()
 	bot := env.LacunaTelegram(t)
 	id := int64(fixtures.BroadcastLacunaTelegramChathamID)
-	mod := env.OutboundModule()
+	mod := testhelper.Module[*outboundmessages.Module](env)
 	ids, err := planAudience(ctx, env.DB, mod, id)
 	require.NoError(t, err)
 	frozen := recipientContacts(t, env, ids)
@@ -335,7 +335,7 @@ func TestATelegramContactWithSeveralChatsSpendsTheProviderLimitPerChat(t *testin
 	bot := env.LacunaTelegram(t)
 	env.DB.Integration.UpdateOneID(int64(bot.Integration.ID)).SetMaxPerSecond(2).ExecX(ctx)
 	id := int64(fixtures.BroadcastLacunaTelegramHelloID)
-	mod := env.OutboundModule()
+	mod := testhelper.Module[*outboundmessages.Module](env)
 	ids, err := planAudience(ctx, env.DB, mod, id)
 	require.NoError(t, err)
 	frozen := recipientContacts(t, env, ids)

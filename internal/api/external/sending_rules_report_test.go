@@ -67,7 +67,7 @@ func TestExternalAutomationReportCountsEachStepsSkippedByReasonAndItsWaitingByCa
 	ctx := t.Context()
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	env.DB.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerDay(1).ExecX(ctx)
-	receipt, err := env.OutboundModule().Send(ctx, acme, outboundmessages.Request{
+	receipt, err := testhelper.Module[*outboundmessages.Module](env).Send(ctx, acme, outboundmessages.Request{
 		Ref: outboundmessages.TransactionalRef{}, Key: "tx:receipt", Destination: "a@example.com",
 		Content: outboundmessages.EmailContent{Subject: "Receipt", Body: "<p>Hi</p>"},
 	})
@@ -100,7 +100,7 @@ func unfencedStepper(env *testhelper.TestEnv) *automations.StepExecution {
 	unfenced := func(ctx context.Context, _ *ent.Scoped, _ int64, effect func(context.Context) error) error {
 		return effect(ctx)
 	}
-	return automations.NewStepExecution(env.Bus, env.OutboundModule(), testhelper.Module[*contacts.Module](env), unfenced, env.Cipher, nil, time.Now)
+	return automations.NewStepExecution(env.Bus, testhelper.Module[*outboundmessages.Module](env), testhelper.Module[*contacts.Module](env), unfenced, env.Cipher, nil, time.Now)
 }
 
 // An SMS Broadcast's report counts the sends a Sending window judged by a single zone (ADR 0134):

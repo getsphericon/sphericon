@@ -20,6 +20,7 @@ import (
 	sphericon "github.com/getsphericon/sphericon"
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ee"
+	"github.com/getsphericon/sphericon/ee/domain/identity/servicecredentials"
 	"github.com/getsphericon/sphericon/ee/domain/insights/abusedetector"
 	"github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
 	eejobs "github.com/getsphericon/sphericon/ee/jobs"
@@ -595,6 +596,14 @@ var editionPackage = do.Package(
 			SendCaps:      do.MustInvoke[providerlimit.SendCaps](i),
 		})
 	}),
+	// The Staff console's Enterprise sections and the service endpoints' Service credentials (ADR
+	// 0026), each of which refuses every call unlicensed.
+	do.Lazy(func(i do.Injector) (*workspaceoversight.Module, error) {
+		return do.MustInvoke[*ee.Edition](i).Staff, nil
+	}),
+	do.Lazy(func(i do.Injector) (*servicecredentials.Module, error) {
+		return do.MustInvoke[*ee.Edition](i).ServiceCredentials, nil
+	}),
 	// The Enterprise jobs' operations (ee/jobs): the abuse detector's hourly pass (ADR 0026) and
 	// the advanced-retention prune (ADR 0014), each of which does nothing unlicensed.
 	do.Lazy(func(i do.Injector) (*abusedetector.Detector, error) {
@@ -875,6 +884,22 @@ var sendingPackage = do.Package(
 	do.Lazy(func(i do.Injector) (outboundmessages.Senders, error) {
 		return do.MustInvoke[*messaging.Resolver](i), nil
 	}),
+	// The modules an Outbound send reads and records through.
+	do.Lazy(func(i do.Injector) (outboundmessages.Modules, error) {
+		return outboundmessages.Modules{
+			Contacts: do.MustInvoke[*contacts.Module](i),
+			Chats:    do.MustInvoke[*bindings.Chats](i),
+			Limits:   do.MustInvoke[*providerlimit.Module](i),
+			Standing: do.MustInvoke[*integrations.Standing](i),
+			Consents: do.MustInvoke[*engagementtracking.Module](i),
+			Caps:     do.MustInvoke[*frequencycap.Module](i),
+			Users:    do.MustInvoke[*users.Module](i),
+			// An Instance that offers no Tracking domains serves none (ServingHost is "").
+			TrackingDomains: do.MustInvoke[*trackingdomains.Module](i),
+			SendingDomains:  do.MustInvoke[*sendingdomains.Module](i),
+			Integrations:    do.MustInvoke[*integrations.Module](i),
+		}, nil
+	}),
 	// A Workspace's freezes on the send chokepoint (ADR 0009, 0015), gated by the license: one
 	// module for the send path and every read of a hold shown to a Workspace.
 	do.Lazy(func(i do.Injector) (*holds.Holds, error) {
@@ -954,21 +979,8 @@ var sendingPackage = do.Package(
 			// Nil on an Instance with no outbound mail.
 			System: do.MustInvoke[SystemSender](i).EmailSender,
 		}
-		mods := outboundmessages.Modules{
-			Contacts: do.MustInvoke[*contacts.Module](i),
-			Chats:    do.MustInvoke[*bindings.Chats](i),
-			Limits:   do.MustInvoke[*providerlimit.Module](i),
-			Standing: do.MustInvoke[*integrations.Standing](i),
-			Consents: do.MustInvoke[*engagementtracking.Module](i),
-			Caps:     do.MustInvoke[*frequencycap.Module](i),
-			Users:    do.MustInvoke[*users.Module](i),
-			// An Instance that offers no Tracking domains serves none (ServingHost is "").
-			TrackingDomains: do.MustInvoke[*trackingdomains.Module](i),
-			SendingDomains:  do.MustInvoke[*sendingdomains.Module](i),
-			Integrations:    do.MustInvoke[*integrations.Module](i),
-		}
 		return outboundmessages.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*holds.Holds](i), do.MustInvoke[outboundmessages.Senders](i), do.MustInvoke[*messagetoken.Tracker](i),
-			mods, deps, outboundmessages.Config{
+			do.MustInvoke[outboundmessages.Modules](i), deps, outboundmessages.Config{
 				SendCaps:         do.MustInvoke[providerlimit.SendCaps](i),
 				ReceiptRetention: do.MustInvoke[*config.Config](i).MessagesRetention,
 			}, do.MustInvoke[Clock](i)), nil

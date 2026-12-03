@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -253,7 +254,7 @@ func TestASTOPBetweenTwoTextsOfAnEnrollmentSkipsTheSecond(t *testing.T) {
 	account := env.AcmeTwilio(t)
 	runID := int64(fixtures.AutomationRunJobsSMSFirstSecondConfirmedID)
 	queueStep(t, env, runID)
-	stepper := stepperAt(env, env.OutboundModule(), passingClock())
+	stepper := stepperAt(env, testhelper.Module[*outboundmessages.Module](env), passingClock())
 	stepped := env.RunNextStep(t, stepper)
 	require.True(t, stepped)
 	first := textBodies(env.Twilio.Messages())

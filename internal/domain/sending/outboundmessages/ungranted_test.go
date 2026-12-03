@@ -72,7 +72,7 @@ func TestTheWithdrawalByTheDefaultLeavesAMessageNotRenderedYet(t *testing.T) {
 func TestTheWithdrawalByTheDefaultReachesAMessageRenderedTrackedNotSentYet(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	mod := newModule(env, time.Now)
+	mod := newModule(env)
 	req := marketing(t, env, "withdrawn-before-retry", fixtures.ContactAliceID)
 	req.Track = true
 	s := env.DB.Scoped(fixtures.AcmeID)

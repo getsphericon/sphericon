@@ -35,7 +35,7 @@ func TestAnSMSBroadcastTextsOnlyTheConfirmedNumbers(t *testing.T) {
 	account := env.LacunaTwilio(t)
 	id := int64(fixtures.BroadcastLacunaSmsGreetingID)
 
-	err := env.SendBroadcastThrough(t, env.OutboundModule(), id)
+	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
 	require.NoError(t, err)
 
 	recipients := env.DB.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(id)).AllX(ctx)
@@ -66,7 +66,7 @@ func TestAnSMSBroadcastSkipsARecipientThatLostItsPhoneOrOptedOutWithTheReason(t 
 	ctx := t.Context()
 	env.LacunaTwilio(t)
 	id := int64(fixtures.BroadcastLacunaSmsHelloID)
-	mod := env.OutboundModule()
+	mod := testhelper.Module[*outboundmessages.Module](env)
 
 	ids, err := planAudience(ctx, env.DB, mod, id)
 	require.NoError(t, err)
@@ -107,7 +107,7 @@ func TestAnSMSBroadcastSkipsARecipientOverItsFrequencyCap(t *testing.T) {
 	bea := env.DB.Contact.GetX(ctx, fixtures.ContactLacunaBeaID)
 	integrationID := int64(account.Integration.ID)
 	for i := range 3 {
-		res, err := env.OutboundModule().Send(ctx, env.DB.Scoped(fixtures.LacunaID), outboundmessages.Request{
+		res, err := testhelper.Module[*outboundmessages.Module](env).Send(ctx, env.DB.Scoped(fixtures.LacunaID), outboundmessages.Request{
 			Ref:     outboundmessages.BroadcastRef{BroadcastID: fixtures.BroadcastLacunaSmsHelloID},
 			Key:     fmt.Sprintf("earlier:%d", i),
 			Contact: bea, Destination: *bea.Phone, IntegrationID: &integrationID,
@@ -118,7 +118,7 @@ func TestAnSMSBroadcastSkipsARecipientOverItsFrequencyCap(t *testing.T) {
 	}
 	id := int64(fixtures.BroadcastLacunaSmsGreetingID)
 
-	err := env.SendBroadcastThrough(t, env.OutboundModule(), id)
+	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
 	require.NoError(t, err)
 
 	sent := env.Twilio.Messages()

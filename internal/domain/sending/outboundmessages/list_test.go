@@ -3,7 +3,6 @@ package outboundmessages_test
 import (
 	"slices"
 	"testing"
-	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -19,7 +18,7 @@ import (
 
 func TestListTransactionalPagesOnlyTransactionalMessagesNewestFirst(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := newModule(env, time.Now)
+	m := newModule(env)
 	s := env.DB.Scoped(fixtures.AcmeID)
 
 	// Every Transactional message of Acme, newest first; the fixtures hold more than two.

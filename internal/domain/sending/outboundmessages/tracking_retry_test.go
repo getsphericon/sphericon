@@ -3,7 +3,6 @@ package outboundmessages_test
 import (
 	"errors"
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -28,7 +27,7 @@ func setAcmeDefault(t *testing.T, env *testhelper.TestEnv, d workspace.Engagemen
 // the default turned back to track meanwhile.
 func TestARetryOfAnAttemptThatRenderedUntrackedStaysUntracked(t *testing.T) {
 	env := testhelper.Setup(t)
-	mod := newModule(env, time.Now)
+	mod := newModule(env)
 	req := marketing(t, env, "retry-untracked", fixtures.ContactAliceID)
 	req.Track = true
 	s := env.DB.Scoped(fixtures.AcmeID)
@@ -54,7 +53,7 @@ func TestARetryOfAnAttemptThatRenderedUntrackedStaysUntracked(t *testing.T) {
 // consents.
 func TestARetryOfAnAttemptThatRenderedTrackedStaysTracked(t *testing.T) {
 	env := testhelper.Setup(t)
-	mod := newModule(env, time.Now)
+	mod := newModule(env)
 	req := marketing(t, env, "retry-tracked", fixtures.ContactAliceID)
 	req.Track = true
 	s := env.DB.Scoped(fixtures.AcmeID)

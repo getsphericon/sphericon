@@ -41,7 +41,7 @@ func passingClock() func() time.Time {
 
 // stepperOf is the Step execution over the sender resolver, its clock passing every wait.
 func stepperOf(env *testhelper.TestEnv, resolver outboundmessages.Senders) *automations.StepExecution {
-	return stepperAt(env, newMod(env, resolver, time.Now), passingClock())
+	return stepperAt(env, newMod(env, resolver), passingClock())
 }
 
 // stepperWith is the Step execution over mod, on the wall clock.
@@ -215,7 +215,7 @@ func TestAutomationSendIncludesUnsubscribeFooter(t *testing.T) {
 	queueStep(t, env, fixtures.AutomationRunJobsSingleEmailLiamID)
 
 	fs := &fakeSender{}
-	mod := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), resolvingTo(fs), messagetoken.New("secret", "https://app.test", time.Now), env.OutboundModules(env.Bus, time.Now), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
+	mod := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), resolvingTo(fs), messagetoken.New("secret", "https://app.test", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
 	env.RunQueuedSteps(t, stepperWith(env, mod))
 
 	recipients := fs.recipients()
@@ -286,7 +286,7 @@ func TestAWaitRunBeforeItIsDueNeitherMovesEarlyNorWaitsTwice(t *testing.T) {
 	due := env.DB.AutomationRun.GetX(ctx, runID).ResumeAt
 	fs := &fakeSender{}
 
-	stepped := env.RunNextStep(t, stepperWith(env, newMod(env, resolvingTo(fs), time.Now)))
+	stepped := env.RunNextStep(t, stepperWith(env, newMod(env, resolvingTo(fs))))
 	require.True(t, stepped)
 
 	run := env.DB.AutomationRun.GetX(ctx, runID)

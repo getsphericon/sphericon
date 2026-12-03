@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram/telegramtest"
@@ -104,7 +105,7 @@ func (f awaitedFlow) order(t *testing.T, c *ent.Contact, product string) {
 // connection holds the test's transaction.
 func (f awaitedFlow) run(t *testing.T) {
 	t.Helper()
-	f.env.RunQueuedSteps(t, automations.NewStepExecution(f.env.Bus, f.env.OutboundModule(), testhelper.Module[*contacts.Module](f.env), noFence, f.env.Cipher, nil, f.clock.Now))
+	f.env.RunQueuedSteps(t, automations.NewStepExecution(f.env.Bus, testhelper.Module[*outboundmessages.Module](f.env), testhelper.Module[*contacts.Module](f.env), noFence, f.env.Cipher, nil, f.clock.Now))
 }
 
 // thanks is an email that names the awaited order's product and action and the triggering Event.
@@ -226,7 +227,7 @@ func TestAnHTTPStepAfterTheWaitSendsTheAwaitedEvent(t *testing.T) {
 			c.order(t, f, contact)
 			f.run(t)
 			var body string
-			stepper := automations.NewStepExecution(f.env.Bus, f.env.OutboundModule(), testhelper.Module[*contacts.Module](f.env), noFence, f.env.Cipher, capturedCall{body: &body}, f.clock.Now)
+			stepper := automations.NewStepExecution(f.env.Bus, testhelper.Module[*outboundmessages.Module](f.env), testhelper.Module[*contacts.Module](f.env), noFence, f.env.Cipher, capturedCall{body: &body}, f.clock.Now)
 
 			_, err := stepper.ExecuteHTTP(t.Context(), f.env.DB.Scoped(fixtures.AcmeID), automations.ExecuteHTTPInput{
 				RunID: runID, StepID: f.env.CurrentStepID(t, runID), Attempt: jobrun.Attempt{Number: 1, Limit: 3, CreatedAt: f.clock.Now()},
@@ -285,7 +286,7 @@ func (f awaitedFlow) arrivedPath(t *testing.T) automationstep.ID {
 // callHook makes the call of the HTTP step the Enrollment stands on, the hook answering status.
 func (f awaitedFlow) callHook(t *testing.T, runID int64, status int) {
 	t.Helper()
-	stepper := automations.NewStepExecution(f.env.Bus, f.env.OutboundModule(), testhelper.Module[*contacts.Module](f.env), noFence, f.env.Cipher, httpResponse{status: status}, f.clock.Now)
+	stepper := automations.NewStepExecution(f.env.Bus, testhelper.Module[*outboundmessages.Module](f.env), testhelper.Module[*contacts.Module](f.env), noFence, f.env.Cipher, httpResponse{status: status}, f.clock.Now)
 	_, err := stepper.ExecuteHTTP(t.Context(), f.env.DB.Scoped(fixtures.AcmeID), automations.ExecuteHTTPInput{
 		RunID: runID, StepID: f.env.CurrentStepID(t, runID), Attempt: jobrun.Attempt{Number: 1, Limit: 3, CreatedAt: f.clock.Now()},
 	})

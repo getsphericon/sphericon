@@ -26,7 +26,7 @@ func TestARefusedConfirmationEmailFailsOnTheAttemptThatEndsItsJob(t *testing.T) 
 	ctx := t.Context()
 	env.SetUpAcmeConfirmationEmail(t)
 	sender := &refusingSender{err: validation.Refuse("test: refused", i18n.ErrorsNameEmpty)}
-	requests := confirmationrequests.New(env.Bus, nil, newMod(env, resolvingTo(sender), time.Now), time.Now)
+	requests := confirmationrequests.New(env.Bus, nil, newMod(env, resolvingTo(sender)), time.Now)
 
 	out := requests.Deliver(ctx, env.DB.Scoped(fixtures.AcmeID), confirmationrequests.SendArgs{
 		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, AskedBy: outboundmessages.AskedByWorkspace, Request: "first",
@@ -45,7 +45,7 @@ func TestAConfirmationEmailWaitsWhileTheProviderRefusesTheAccount(t *testing.T) 
 	ctx := t.Context()
 	env.SetUpAcmeConfirmationEmail(t)
 	sender := &refusingSender{err: fmt.Errorf("ses: send: %w: AccessDeniedException", messaging.ErrRefused)}
-	requests := confirmationrequests.New(env.Bus, nil, newMod(env, resolvingTo(sender), time.Now), time.Now)
+	requests := confirmationrequests.New(env.Bus, nil, newMod(env, resolvingTo(sender)), time.Now)
 
 	out := requests.Deliver(ctx, env.DB.Scoped(fixtures.AcmeID), confirmationrequests.SendArgs{
 		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, AskedBy: outboundmessages.AskedByWorkspace, Request: "first",

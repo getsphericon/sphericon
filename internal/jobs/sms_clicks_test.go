@@ -84,7 +84,7 @@ func TestAnSMSBroadcastsLinksGoOutAsShortTrackedLinksAndAPersonsClickIsRecorded(
 	env.LacunaTwilio(t)
 	id := int64(fixtures.BroadcastLacunaSmsLinksID)
 
-	sendErr := env.SendBroadcastThrough(t, env.OutboundModule(), id)
+	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
 
 	require.NoError(t, sendErr)
 	sent := env.Twilio.Messages()
@@ -98,7 +98,7 @@ func TestAnSMSBroadcastsLinksGoOutAsShortTrackedLinksAndAPersonsClickIsRecorded(
 	trackedURLs := destinationsOf(tracked)
 	require.Equal(t, []string{smsOffer, smsCart}, trackedURLs)
 	assert.NotEqual(t, paths[0], paths[1])
-	linkLength, err := env.OutboundModule().ShortLinkLength(ctx, env.DB.Scoped(fixtures.LacunaID))
+	linkLength, err := testhelper.Module[*outboundmessages.Module](env).ShortLinkLength(ctx, env.DB.Scoped(fixtures.LacunaID))
 	require.NoError(t, err)
 	links := smsShortLink.FindAllString(body, -1)
 	lengths := lo.Map(links, func(link string, _ int) int { return len(link) })
@@ -147,7 +147,7 @@ func TestAnSMSBroadcastWithLinkTrackingOffGoesOutAsWritten(t *testing.T) {
 	env.LacunaTwilio(t)
 	id := int64(fixtures.BroadcastLacunaSmsUntrackedID)
 
-	sendErr := env.SendBroadcastThrough(t, env.OutboundModule(), id)
+	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
 
 	require.NoError(t, sendErr)
 	recipients := textRecipients(env)
@@ -166,7 +166,7 @@ func TestATestSendOfAnSMSBroadcastShowsTheShortLinksAndTheirClicksRecordNothing(
 	s := env.DB.Scoped(fixtures.LacunaID)
 	id := int64(fixtures.BroadcastLacunaSmsOfferID)
 	b := env.DB.Broadcast.GetX(ctx, id)
-	mod := env.OutboundModule()
+	mod := testhelper.Module[*outboundmessages.Module](env)
 
 	_, err := mod.SendBroadcastTest(ctx, s, b, outboundmessages.TestAddress{Phone: "+14155550199"})
 	require.NoError(t, err)

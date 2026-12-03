@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
+	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 // recipientJobTimes returns the scheduled time of every queued recipient job, in
@@ -55,21 +56,21 @@ func (e *riverEnv) broadcastRecipients(t *testing.T, id int64) []*ent.BroadcastR
 	return e.DB.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(id)).AllX(t.Context())
 }
 
-func (e *riverEnv) planBroadcast(t *testing.T, id int64, now func() time.Time) {
+func (e *riverEnv) planBroadcast(t *testing.T, id int64) {
 	t.Helper()
 	e.DB.Broadcast.UpdateOneID(id).SetStatus(broadcast.StatusSending).SetSendingStartedAt(time.Now()).ExecX(e.workCtx())
-	w := jobs.NewSendBroadcastWorker(e.DB, deliveryOf(newMod(e.TestEnv, resolvingTo(e.sender), now)))
+	w := jobs.NewSendBroadcastWorker(e.DB, deliveryOf(newMod(e.TestEnv, resolvingTo(e.sender))))
 	require.NoError(t, w.Work(e.workCtx(), job(broadcasts.SendArgs{BroadcastID: id})))
 }
 
 // The plan starts at Outbound send's clock (the Instance clock), not the wall: through a limited
 // Integration, the first recipient job is due at that clock's time.
 func TestThePlanStartsAtOutboundSendsClock(t *testing.T) {
-	e := newRiverEnv(t)
-	e.DB.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerSecond(2).ExecX(e.workCtx())
 	at := time.Now().Add(time.Hour)
+	e := riverEnvOf(t, testhelper.Setup(t, testhelper.WithClock(func() time.Time { return at })))
+	e.DB.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerSecond(2).ExecX(e.workCtx())
 
-	e.planBroadcast(t, fixtures.BroadcastDraftID, func() time.Time { return at })
+	e.planBroadcast(t, fixtures.BroadcastDraftID)
 
 	times := e.recipientJobTimes(t)
 	require.NotEmpty(t, times)
@@ -82,7 +83,7 @@ func TestRiverAdapterSchedulesRecipientJobsAtTheModulesTimes(t *testing.T) {
 	ctx := e.workCtx()
 	e.DB.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerSecond(2).ExecX(ctx)
 
-	e.planBroadcast(t, fixtures.BroadcastDraftID, time.Now)
+	e.planBroadcast(t, fixtures.BroadcastDraftID)
 
 	recipients := e.broadcastRecipients(t, fixtures.BroadcastDraftID)
 	planned := e.recipientJobRecipients(t)
@@ -100,9 +101,9 @@ func TestRiverAdapterSchedulesRecipientJobsAtTheModulesTimes(t *testing.T) {
 func TestARetriedPlanLeavesOneJobPerRecipient(t *testing.T) {
 	e := newRiverEnv(t)
 
-	e.planBroadcast(t, fixtures.BroadcastDraftID, time.Now)
+	e.planBroadcast(t, fixtures.BroadcastDraftID)
 	first := e.recipientJobRecipients(t)
-	e.planBroadcast(t, fixtures.BroadcastDraftID, time.Now)
+	e.planBroadcast(t, fixtures.BroadcastDraftID)
 
 	recipients := e.broadcastRecipients(t, fixtures.BroadcastDraftID)
 	recipientIDs := lo.Map(recipients, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ID })

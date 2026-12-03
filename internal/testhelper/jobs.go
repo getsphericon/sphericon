@@ -207,7 +207,7 @@ func (env *TestEnv) DeliverQueuedBroadcasts(t *testing.T) {
 // (a Hold): it returns ErrBroadcastWaits, or a plan job's error, instead of failing the test.
 func (env *TestEnv) TryDeliverQueuedBroadcasts(t *testing.T) error {
 	t.Helper()
-	return env.DeliverQueuedBroadcastsThrough(t, env.OutboundModule())
+	return env.DeliverQueuedBroadcastsThrough(t, Module[*outboundmessages.Module](env))
 }
 
 // DeliverQueuedBroadcastsThrough works the queued plan jobs of the Broadcasts and the recipients'

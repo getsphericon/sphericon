@@ -29,7 +29,7 @@ func TestAnEmailWithTheStartTagCarriesALinkThatBindsItsRecipient(t *testing.T) {
 	env.MakeDefaultTelegram(t, bot)
 	req := withBody(marketing(t, env, "bc:start-link", fixtures.ContactAliceID), startLinkBody)
 
-	res, err := env.OutboundModule().Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), req)
+	res, err := testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), req)
 	require.NoError(t, err)
 	require.Equal(t, outboundmessages.Sent, res.Outcome)
 
@@ -51,7 +51,7 @@ func TestAnEmailWithoutTheStartTagIssuesNoToken(t *testing.T) {
 	env.MakeDefaultTelegram(t, env.AcmeTelegram(t))
 	before := env.DB.StartToken.Query().IDsX(t.Context())
 
-	res, err := env.OutboundModule().Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), marketing(t, env, "bc:no-tag", fixtures.ContactAliceID))
+	res, err := testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), marketing(t, env, "bc:no-tag", fixtures.ContactAliceID))
 	require.NoError(t, err)
 
 	assert.Equal(t, outboundmessages.Sent, res.Outcome)
@@ -67,7 +67,7 @@ func TestEachSendIssuesAFreshToken(t *testing.T) {
 
 	for _, key := range []string{"bc:fresh-1", "bc:fresh-2"} {
 		req := withBody(marketing(t, env, key, fixtures.ContactAliceID), startLinkBody)
-		_, err := env.OutboundModule().Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), req)
+		_, err := testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), req)
 		require.NoError(t, err)
 	}
 
@@ -85,7 +85,7 @@ func TestTheStartTagRendersEmptyWithoutADefaultTelegramBot(t *testing.T) {
 	before := env.DB.StartToken.Query().IDsX(t.Context())
 	req := withBody(marketing(t, env, "bc:no-bot", fixtures.ContactAliceID), `<p>Join: [{{ telegram_start_url }}]</p>`)
 
-	res, err := env.OutboundModule().Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), req)
+	res, err := testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), req)
 	require.NoError(t, err)
 
 	assert.Equal(t, outboundmessages.Sent, res.Outcome)
@@ -102,7 +102,7 @@ func TestAPreviewRendersAPlaceholderAndIssuesNothing(t *testing.T) {
 	env.MakeDefaultTelegram(t, env.AcmeTelegram(t))
 	before := env.DB.StartToken.Query().IDsX(t.Context())
 
-	_, err := env.OutboundModule().SendTest(t.Context(), env.DB.Scoped(fixtures.AcmeID), outboundmessages.TestRequest{
+	_, err := testhelper.Module[*outboundmessages.Module](env).SendTest(t.Context(), env.DB.Scoped(fixtures.AcmeID), outboundmessages.TestRequest{
 		To: "me@example.com", Content: outboundmessages.EmailContent{Subject: "Preview", Body: startLinkBody},
 	})
 	require.NoError(t, err)

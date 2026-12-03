@@ -3,7 +3,6 @@ package outboundmessages_test
 import (
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -35,7 +34,7 @@ func sendUmbrella(t *testing.T, env *testhelper.TestEnv, req outboundmessages.Re
 	req.Destination = "reader@example.com"
 	req.Content = outboundmessages.EmailContent{Subject: "News", Body: textPartBody, FromEmail: "news@" + fixtures.SendingDomainUmbrellaDomain}
 	req.Variables = map[string]any{"name": "Grace"}
-	res, err := newModule(env, time.Now).Send(t.Context(), env.DB.Scoped(fixtures.UmbrellaID), req)
+	res, err := newModule(env).Send(t.Context(), env.DB.Scoped(fixtures.UmbrellaID), req)
 	require.NoError(t, err)
 	require.Equal(t, outboundmessages.Sent, res.Outcome)
 	msgs := env.CustomerMail.Messages()

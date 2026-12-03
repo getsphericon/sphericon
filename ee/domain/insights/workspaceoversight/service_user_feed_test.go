@@ -73,7 +73,7 @@ func userEntry(t *testing.T, entries []serviceapi.ServiceUserResource, id int64)
 func markMailings(t *testing.T, h *harness) {
 	t.Helper()
 	h.env.PutSignupItemsInEffect(t.Context(), fixtures.OperatorNewsID)
-	_, err := testhelper.SignupItems(h.env.DB, h.env.Bus).Update(t.Context(), fixtures.StaffEnrolledID, signupitems.UpdateInput{ID: fixtures.OperatorNewsID, MailingsConsent: new(true)})
+	_, err := testhelper.Module[*signupitems.Module](h.env).Update(t.Context(), fixtures.StaffEnrolledID, signupitems.UpdateInput{ID: fixtures.OperatorNewsID, MailingsConsent: new(true)})
 	require.NoError(t, err)
 }
 
@@ -224,7 +224,7 @@ func TestMarkingOrUnmarkingTheMailingsItemPutsItsAnswerersBackInTheFeed(t *testi
 	h := newHarness(t)
 	c := controlPlane(t, h)
 	h.env.PutSignupItemsInEffect(t.Context(), fixtures.OperatorNewsID)
-	items := testhelper.SignupItems(h.env.DB, h.env.Bus)
+	items := testhelper.Module[*signupitems.Module](h.env)
 	_, saved := usersFrom(t, c, "")
 
 	// MemberMary declined OperatorNews at sign-up: once it stands for the mailings consent, that

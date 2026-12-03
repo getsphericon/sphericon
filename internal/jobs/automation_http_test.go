@@ -170,7 +170,7 @@ func (h *httpStepHarness) stepper() *automations.StepExecution {
 }
 
 func (h *httpStepHarness) worker(allow webhook.Allowlist) *jobs.RunHTTPStepWorker {
-	steps := automations.NewStepExecution(h.Bus, newMod(h.TestEnv, resolvingTo(h.sender), time.Now), testhelper.Module[*contacts.Module](h.TestEnv), noFence, h.cipher,
+	steps := automations.NewStepExecution(h.Bus, newMod(h.TestEnv, resolvingTo(h.sender)), testhelper.Module[*contacts.Module](h.TestEnv), noFence, h.cipher,
 		h.rcv.routed(webhook.NewClientAllowing(2*time.Second, allow)), func() time.Time { return h.clock })
 	return jobs.NewRunHTTPStepWorker(h.DB, steps, lowestDraw)
 }
