@@ -4,19 +4,20 @@ package metricstest
 
 import (
 	"context"
-	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
-	"strconv"
 	"strings"
 	"testing"
 
+	"github.com/prometheus/common/expfmt"
+	"github.com/prometheus/common/model"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/infra/telemetry"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
+	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 // Scrape is one Prometheus exposition body taken from the real /metrics handler.
@@ -24,12 +25,12 @@ type Scrape string
 
 // StartMetrics installs the real telemetry pipeline (global OTel providers plus
 // the Prometheus handler) for this test, so instruments registered afterwards
-// show up in Scrape. Shutdown is registered as cleanup.
+// show up in Scrape. testhelper.InstallOtel restores the globals and shuts it down.
 func StartMetrics(t *testing.T) {
 	t.Helper()
-	stop, err := telemetry.Setup(t.Context(), &config.Config{OtelServiceName: "sphericon-test"}, "test", telemetry.BuildInfo{})
-	require.NoError(t, err)
-	t.Cleanup(func() { require.NoError(t, stop(context.WithoutCancel(t.Context()))) })
+	testhelper.InstallOtel(t, func(ctx context.Context) (func(context.Context) error, error) {
+		return telemetry.Setup(ctx, &config.Config{OtelServiceName: "sphericon-test"}, "test", telemetry.BuildInfo{})
+	})
 }
 
 // ScrapeMetrics reads /metrics through the same handler the metrics listener serves.
@@ -43,46 +44,40 @@ func ScrapeMetrics(t *testing.T) Scrape {
 	return Scrape(body)
 }
 
-// find returns the sample line of the metric whose labels include every
-// key/value of labels (other labels, such as the OTel scope ones, are ignored).
-func (s Scrape) find(name string, labels map[string]string) (string, bool) {
-	// strings.Lines, not a bufio.Scanner: a scanner stops at a line over 64 KiB, and an unchecked
-	// Err() would then report a metric that is there as missing.
-	for line := range strings.Lines(string(s)) {
-		line = strings.TrimSuffix(line, "\n")
-		if !strings.HasPrefix(line, name+"{") && !strings.HasPrefix(line, name+" ") {
-			continue
-		}
-		match := true
-		for k, v := range labels {
-			if !strings.Contains(line, fmt.Sprintf(`%s=%q`, k, v)) {
-				match = false
-				break
-			}
-		}
-		if match {
-			return line, true
-		}
-	}
-	return "", false
-}
-
-// Has reports whether the scrape carries a sample of name matching labels.
-func (s Scrape) Has(name string, labels map[string]string) bool {
-	_, ok := s.find(name, labels)
-	return ok
-}
-
-// Value returns the sample value of name matching labels; the test fails when
-// there is none.
+// Value returns the sample value of the counter, gauge or untyped metric name whose labels include
+// every key/value of labels (other labels, such as the OTel scope ones, are ignored); the test
+// fails when there is none.
 func (s Scrape) Value(t *testing.T, name string, labels map[string]string) float64 {
 	t.Helper()
-	line, ok := s.find(name, labels)
-	if !ok {
-		require.Failf(t, "metric not found", "%s%v in scrape:\n%s", name, labels, string(s))
+	parser := expfmt.NewTextParser(model.UTF8Validation)
+	families, err := parser.TextToMetricFamilies(strings.NewReader(string(s)))
+	require.NoError(t, err)
+	for _, metric := range families[name].GetMetric() {
+		have := map[string]string{}
+		for _, label := range metric.GetLabel() {
+			have[label.GetName()] = label.GetValue()
+		}
+		if matches(have, labels) {
+			switch {
+			case metric.GetCounter() != nil:
+				return metric.GetCounter().GetValue()
+			case metric.GetGauge() != nil:
+				return metric.GetGauge().GetValue()
+			default:
+				return metric.GetUntyped().GetValue()
+			}
+		}
 	}
-	fields := strings.Fields(line)
-	val, err := strconv.ParseFloat(fields[len(fields)-1], 64)
-	require.NoError(t, err, line)
-	return val
+	require.Failf(t, "metric not found", "%s%v in scrape:\n%s", name, labels, string(s))
+	return 0
+}
+
+// matches reports whether have carries every key/value of want.
+func matches(have, want map[string]string) bool {
+	for k, v := range want {
+		if got, ok := have[k]; !ok || got != v {
+			return false
+		}
+	}
+	return true
 }
