@@ -1958,7 +1958,6 @@ export const zProblemCode = z.enum([
   'email_verification_required',
   'permission_required',
   'migrations_pending',
-  'acceptance_pending',
   'revision_changed',
   'postal_address_required',
   'confirmation_email_required'
@@ -2370,21 +2369,6 @@ export const zSignupSource = z.enum([
   'recommendation',
   'other'
 ]);
-
-/**
- * A required acceptance the screen showed: the item's key and the label of the version shown
- */
-export const zSiteAcceptance = z.strictObject({
-  key: zSignupItemKey,
-  version: zLegalDocumentLabel
-});
-
-/**
- * The required acceptances a User accepts after a new version was published (ADR 0062)
- */
-export const zSiteAcceptPendingInput = z.strictObject({
-  items: z.array(zSiteAcceptance)
-});
 
 /**
  * Request body for adding a Join domain
@@ -5693,7 +5677,6 @@ export const zSiteUserResource = z.object({
   timezone: zTimeZoneName.nullable(),
   regionalFormat: zRegionalFormat.nullable(),
   signupSurveyDue: z.boolean(),
-  acceptancesPending: z.array(zSiteSignupItem),
   createdAt: zTimestamp
 });
 
@@ -8243,13 +8226,6 @@ export const zSiteUserUpdateMeBody = zSiteUpdateMeInput;
  * The request has succeeded.
  */
 export const zSiteUserUpdateMeResponse = zSiteUserResource;
-
-export const zSiteUserAcceptPendingBody = zSiteAcceptPendingInput;
-
-/**
- * The request has succeeded.
- */
-export const zSiteUserAcceptPendingResponse = zSiteUserResource;
 
 export const zSiteUserDeleteUserBody = zSiteDeleteUserInput;
 

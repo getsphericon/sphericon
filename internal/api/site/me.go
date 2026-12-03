@@ -6,7 +6,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 )
@@ -14,34 +13,16 @@ import (
 // SiteUserGetMe returns the authenticated user's profile. Auth is enforced by
 // the security handler, so SiteAuth is always present here.
 func (h *Handlers) SiteUserGetMe(ctx context.Context) (*siteapi.SiteUserResource, error) {
-	u := sessionUser(ctx)
-	pending, err := h.consentRecords.Pending(ctx, u.ID)
-	if err != nil {
-		return nil, err
-	}
-	return h.userResource(u, pending), nil
+	return h.userResource(sessionUser(ctx)), nil
 }
 
 // userResource is the User's profile with the Sign-up survey due only while the User carries the
 // marker and the Instance still asks the survey (a switch turned off or a lapsed license stops
-// asking at once, for a User marked earlier too), and the required acceptances pending for them
-// (ADR 0062).
-func (h *Handlers) userResource(u *ent.User, pending []signupitems.Document) *siteapi.SiteUserResource {
+// asking at once, for a User marked earlier too).
+func (h *Handlers) userResource(u *ent.User) *siteapi.SiteUserResource {
 	res := mapper.UserToResource(u)
 	res.SignupSurveyDue = u.SignupSurveyDueAt != nil && h.signupSurvey.Enabled()
-	res.AcceptancesPending = mapper.SignupItemsToSite(pending)
 	return res
-}
-
-// SiteUserAcceptPending accepts every required acceptance pending for the signed-in User at the
-// versions the screen showed (ADR 0062), and is their profile after it.
-func (h *Handlers) SiteUserAcceptPending(ctx context.Context, req *siteapi.SiteAcceptPendingInput) (*siteapi.SiteUserResource, error) {
-	u := sessionUser(ctx)
-	pending, err := h.consentRecords.AcceptPending(ctx, u.ID, inputs.ReAcceptances(req.Items))
-	if err != nil {
-		return nil, err
-	}
-	return h.userResource(u, pending), nil
 }
 
 // SiteUserUpdateMe changes the authenticated User's name, time zone, Regional format and/or password through users,
@@ -62,7 +43,7 @@ func (h *Handlers) SiteUserUpdateMe(ctx context.Context, req *siteapi.SiteUpdate
 	if err != nil {
 		return nil, err
 	}
-	res := &siteapi.SiteUserResourceHeaders{Response: *h.userResource(changed.User, changed.Pending)}
+	res := &siteapi.SiteUserResourceHeaders{Response: *h.userResource(changed.User)}
 	if changed.PasswordChanged {
 		cookie, err := h.sessions.Issue(changed.User, currentSession(ctx))
 		if err != nil {

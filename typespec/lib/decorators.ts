@@ -188,7 +188,6 @@ const extensions = {
   requiresServiceScopes: 'x-required-scopes',
   untrusted: 'x-untrusted',
   allowedWhileWithheld: 'x-allowed-while-withheld',
-  allowedWhileAcceptancePending: 'x-allowed-while-acceptance-pending',
   grantable: 'x-grant-permissions',
   rateLimited: 'x-rate-limit',
 } as const
@@ -451,8 +450,6 @@ export const $decorators = {
     untrusted: flag('untrusted'),
     // A User withheld by the Two-factor requirement may call it (ADR 0020).
     allowedWhileWithheld: flag('allowedWhileWithheld'),
-    // A User with a required acceptance pending may call it (ADR 0062).
-    allowedWhileAcceptancePending: flag('allowedWhileAcceptancePending'),
     rateLimited: $rateLimited,
     grantable: $grantable,
     grantedWith: $grantedWith,

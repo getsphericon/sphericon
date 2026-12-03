@@ -366,7 +366,6 @@ type Inputs interface {
 
 	SignUp(source *siteapi.SiteSignUpInput) signup.SignUpInput
 	SignupAnswers(source []siteapi.SiteSignupItemAnswer) []consentrecords.Answer
-	ReAcceptances(source []siteapi.SiteAcceptance) []consentrecords.ReAcceptance
 
 	// The inviting User is the session's, not the request's: the handler sets it.
 	// goverter:ignore InvitedBy

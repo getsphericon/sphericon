@@ -144,12 +144,11 @@ func (h *ExternalSecurityHandler) HandleBearerAuth(ctx context.Context, op exter
 // budget is refused before the token is looked at, a failure counts against it, and a success
 // charges the Workspace's shared /api and /mcp budget. Rejections surface as
 // *ratelimit.LimitedError. A User's own token (a Connection or a Personal token) is admitted as the
-// User's session is (admission.Module.AdmitMembership): refused with 403 acceptance_pending while a
-// required acceptance is pending (ADR 0062), and with 403 second_factor_required once the
-// Workspace's Two-factor requirement withholds its User (ADR 0020); the Workspace's API token meets
-// neither. /mcp
-// authenticates its requests with it; each tool call it dispatches to /api carries that context,
-// is neither authenticated nor charged again, and meets the operation's scopes in HandleBearerAuth.
+// User's session is (admission.Module.AdmitMembership): refused with 403 second_factor_required
+// once the Workspace's Two-factor requirement withholds its User (ADR 0020); the Workspace's API
+// token does not meet it. /mcp authenticates its requests with it; each tool call it dispatches to
+// /api carries that context, is neither authenticated nor charged again, and meets the
+// operation's scopes in HandleBearerAuth.
 func (h *ExternalSecurityHandler) Authenticate(ctx context.Context, t externalapi.BearerAuth) (context.Context, error) {
 	if GetTokenAuth(ctx) != nil {
 		return ctx, nil

@@ -457,11 +457,9 @@ namespace SiteWorkspaces {
     | Problem;
 
   /** List the Workspaces in their deletion window that the authenticated User owns, with
-   * the date their data will be erased. Answered while an acceptance is pending, for the
-   * account deletion form (ADR 0062). */
+   * the date their data will be erased. */
   @get
   @route("/deleted")
-  @allowedWhileAcceptancePending
   op listDeleted():
     | {
         @statusCode statusCode: 200;
@@ -472,13 +470,10 @@ namespace SiteWorkspaces {
   /** Delete a Workspace (Owner only). The typed name must equal the Workspace's name,
    * else 422. The Workspace is frozen at once and hidden: it answers 404 on its paths
    * and leaves every Member's list; an Owner restores it within 30 days. Recorded as an
-   * Audit entry. Answered while an acceptance is pending (ADR 0062), so a User who solely owns
-   * a Workspace can delete it and then their account; the Two-factor requirement still
-   * applies. */
+   * Audit entry. */
   @post
   @route("/{workspaceId}/delete")
   @requiresPermissions(#[Permission.workspaceDelete])
-  @allowedWhileAcceptancePending
   op delete(@path workspaceId: EntityId, @body body: SiteDeleteWorkspaceInput):
     | SiteDeletedWorkspaceResource
     | Problem;

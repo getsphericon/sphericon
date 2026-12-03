@@ -12,7 +12,6 @@ const (
 	CodeEmailVerificationRequired Code = "email_verification_required"
 	CodePermissionRequired        Code = "permission_required"
 	CodeMigrationsPending         Code = "migrations_pending"
-	CodeAcceptancePending         Code = "acceptance_pending"
 	CodeRevisionChanged           Code = "revision_changed"
 	CodePostalAddressRequired     Code = "postal_address_required"
 	CodeConfirmationEmailRequired Code = "confirmation_email_required"
@@ -24,7 +23,6 @@ var Codes = []Code{
 	CodeEmailVerificationRequired,
 	CodePermissionRequired,
 	CodeMigrationsPending,
-	CodeAcceptancePending,
 	CodeRevisionChanged,
 	CodePostalAddressRequired,
 	CodeConfirmationEmailRequired,

@@ -6,8 +6,6 @@ import type {
   SiteSignupItem,
   SiteSignupItemAnswer,
 } from '../generated/site/types.gen.ts'
-import { SignupItemKind as StaffSignupItemKind } from '../generated/staff/types.gen.ts'
-import type { StaffSignupItemResource } from '../generated/staff/types.gen.ts'
 
 // The answers a sign-up form sends for the Sign-up items it showed (ADR 0062): each item at the
 // version shown, a box ticked only when the person ticked it, a notice only named. Undefined with
@@ -37,10 +35,4 @@ const answersField = 'signupItems' satisfies keyof SiteSignUpInput
 // as the contract documents it (`signupItems.<key>`).
 export function signupItemField(key: string) {
   return `${answersField}.${key}`
-}
-
-// Whether publishing a new version of the item stops every User who has not accepted it (ADR
-// 0062): a required acceptance does; a deleted one cannot be published at all.
-export function publishStopsUsers(item: Pick<StaffSignupItemResource, 'kind'>) {
-  return item.kind === StaffSignupItemKind.REQUIRED_ACCEPTANCE
 }

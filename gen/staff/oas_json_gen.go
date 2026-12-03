@@ -903,8 +903,6 @@ func (s *ProblemCode) Decode(d *jx.Decoder) error {
 		*s = ProblemCodePermissionRequired
 	case ProblemCodeMigrationsPending:
 		*s = ProblemCodeMigrationsPending
-	case ProblemCodeAcceptancePending:
-		*s = ProblemCodeAcceptancePending
 	case ProblemCodeRevisionChanged:
 		*s = ProblemCodeRevisionChanged
 	case ProblemCodePostalAddressRequired:

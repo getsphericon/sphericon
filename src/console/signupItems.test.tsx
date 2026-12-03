@@ -197,11 +197,10 @@ test('saving the draft sends its Markdown, and the preview renders it', async ()
     .toBeInTheDocument()
 })
 
-// A new version of an item that stops no one (ADR 0062; which kinds, utils/signupItems.test.ts) is
-// published without a warning, and the history shows it.
-test('publishing a version of a notice sends the label at once and lists it', async () => {
+// A new version is published at once, and the history shows it.
+test('publishing a version sends the label at once and lists it', async () => {
   const labels: string[] = []
-  let stored = item({ kind: SignupItemKind.NOTICE, draft: '# Terms' })
+  let stored = item({ draft: '# Terms' })
   let versions: StaffLegalDocumentVersion[] = []
   worker.use(
     handleStaffSignupItemsGet(() => HttpResponse.json(stored)),
@@ -224,53 +223,6 @@ test('publishing a version of a notice sends the label at once and lists it', as
     .element(screen.getByText('Current version: 2026-10', { exact: false }))
     .toBeInTheDocument()
   await expect.element(screen.getByRole('cell', { name: '2026-10' })).toBeInTheDocument()
-})
-
-test('publishing a required acceptance warns that it stops every User who has not accepted it', async () => {
-  const labels: string[] = []
-  serveItem(item({ draft: '# Terms', currentVersion: version('v1') }), [version('v1')])
-  worker.use(
-    handleStaffSignupItemsPublish(async ({ request }) => {
-      const { label } = await request.json()
-      labels.push(label)
-      return HttpResponse.json(item({ currentVersion: version(label) }), { status: 201 })
-    }),
-  )
-  const { screen } = await renderWithRouter(<ConsoleSignupItemPage />, ITEM)
-
-  await screen.getByLabelText('Version label').fill('v2')
-  await screen.getByRole('button', { name: 'Publish' }).click()
-
-  const dialog = screen.getByRole('dialog')
-  await expect
-    .element(dialog.getByText('every User who has not accepted it', { exact: false }))
-    .toBeInTheDocument()
-  await expectAccessible()
-  expect(labels).toEqual([])
-  await dialog.getByRole('button', { name: 'Publish' }).click()
-  await expect.poll(() => labels).toEqual(['v2'])
-})
-
-test('a warning cancelled publishes nothing', async () => {
-  const labels: string[] = []
-  serveItem(item({ draft: '# Terms' }))
-  worker.use(
-    handleStaffSignupItemsPublish(async ({ request }) => {
-      const { label } = await request.json()
-      labels.push(label)
-      return HttpResponse.json(item({ currentVersion: version(label) }), { status: 201 })
-    }),
-  )
-  const { screen } = await renderWithRouter(<ConsoleSignupItemPage />, ITEM)
-
-  await screen.getByLabelText('Version label').fill('v1')
-  await screen.getByRole('button', { name: 'Publish' }).click()
-  await expect.element(screen.getByRole('dialog')).toBeVisible()
-  await expectAccessible()
-  await screen.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click()
-
-  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
-  expect(labels).toEqual([])
 })
 
 test('a draft with unsaved edits cannot be published until it is saved', async () => {

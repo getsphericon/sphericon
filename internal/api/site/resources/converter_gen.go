@@ -4237,7 +4237,6 @@ func (c *ConverterImpl) UserToResource(source *ent.User) *site.SiteUserResource 
 		siteapiSiteUserResource.Timezone = nilTimeZone((*source).Timezone)
 		siteapiSiteUserResource.RegionalFormat = nilRegionalFormat((*source).RegionalFormat)
 		// siteapiSiteUserResource.SignupSurveyDue: ignore
-		// siteapiSiteUserResource.AcceptancesPending: ignore
 		siteapiSiteUserResource.CreatedAt = timestamp((*source).CreatedAt)
 		pSiteapiSiteUserResource = &siteapiSiteUserResource
 	}

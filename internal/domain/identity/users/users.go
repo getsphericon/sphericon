@@ -1,7 +1,7 @@
 // Package users owns the User (ADR 0102): its credentials, the proof of its address (the
 // verification and the other mailed links), its Linked identities and the Pending sign-up of a
-// Sign-in provider, the sign-in decision, its profile, the acceptance gate of its requests (the
-// Two-factor grace is internal/domain/identity/secondfactors'), the refusals of its deletion and
+// Sign-in provider, the sign-in decision, its profile (the Two-factor grace is
+// internal/domain/identity/secondfactors'), the refusals of its deletion and
 // the removal of its row (User deletion itself is the use case internal/usecase/userdeletion), the
 // acceptance of an Invitation, which makes or completes the User the Invitation names, and the
 // domain-join step of a proven address (ADR 0051). It sits above workspaces, memberships and
@@ -45,14 +45,16 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
+// Issuer names the Instance to authenticator apps and Passkeys.
+const Issuer = "sphericon"
+
 // Module reads and writes Users over the raw client.
 type Module struct {
 	ent       *ent.Client
 	bus       *events.Bus
 	passwords *credentials.Hasher
-	// consents answers a form's answers against the Sign-up items in effect (Check), says whether a
-	// User has a required acceptance pending (Gated) and which (Pending), and writes the records of a
-	// User's answers in the transaction that writes the User (Write).
+	// consents answers a form's answers against the Sign-up items in effect (Check) and writes the
+	// records of a User's answers in the transaction that writes the User (Write).
 	consents *consentrecords.Module
 	// prover proves a User's current password the way a login does (provePassword).
 	prover *login.Module[*ent.User]

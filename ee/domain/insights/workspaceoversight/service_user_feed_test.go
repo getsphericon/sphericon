@@ -210,7 +210,7 @@ func TestADecisionOnAnotherItemIsNotAnEntry(t *testing.T) {
 
 	err := h.env.Bus.WithinTx(t.Context(), func(tx *ent.Client, _ events.Publisher) error {
 		return testhelper.Module[*consentrecords.Module](h.env).Write(t.Context(), tx, fixtures.OwnerJohnID, consentrecords.Consents{
-			Source:  consentrecord.SourceReAcceptance,
+			Source:  consentrecord.SourceAccountSettings,
 			Entries: []consentrecords.Entry{{VersionID: fixtures.ServiceTermsCurrentID, Decision: consentrecord.DecisionAccepted}},
 		})
 	})

@@ -36,7 +36,6 @@ test('shows the API tokens of the workspace and, apart, the personal tokens', as
         timezone: null,
         regionalFormat: null,
         signupSurveyDue: false,
-        acceptancesPending: [],
         createdAt: '2026-01-01T00:00:00Z',
       },
     }),

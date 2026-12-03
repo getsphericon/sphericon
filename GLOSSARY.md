@@ -1511,8 +1511,7 @@ _Avoid_: Allowlist, trusted domain
 The access a User gave an application (an MCP client such as Claude) to one Workspace by
 consenting to it. It belongs to that User's Membership, can do no more than the User's Role
 allows at the moment of each request, and ends with the Membership. Like the User's own session,
-it is refused while the User has a required acceptance pending or the Workspace's Two-factor
-requirement withholds them. It is **issued** when the application exchanges the code the consent
+it is refused while the Workspace's Two-factor requirement withholds them. It is **issued** when the application exchanges the code the consent
 gave it, and its secret rotates each time the application refreshes it.
 _Avoid_: OAuth grant, authorized application, API token (that is the Workspace's)
 
@@ -1984,10 +1983,8 @@ _Avoid_: Consent (for the item), checkbox, terms (as the general name), retire
 
 **Legal document**:
 The text of a Sign-up item, kept in the Instance's database in the Instance's one language and shown
-on a fixed public page of the app. Publishing makes an immutable version that takes effect at once; a
-new version of a required acceptance stops every User who has not accepted it at an
-accept-or-sign-out screen and refuses their Connections until they accept; the Workspace's API
-tokens keep working.
+on a fixed public page of the app. Publishing makes an immutable version that sign-up asks for at
+once; it asks nothing of the Users who signed up before, whom the operator tells themselves.
 _Avoid_: Policy page, terms URL
 
 **Consent history**:
@@ -2000,7 +1997,7 @@ _Avoid_: Consent log, consent ledger, Consent record (that is a User's legal acc
 **Consent record**:
 One decision of a User on one version of a Sign-up item's Legal document (accepted, declined or
 withdrawn, or shown for a notice), with when and where it was made (the sign-up form, the provider
-screen, an Invitation, a re-acceptance or account settings) and the IP address and user agent it
+screen, an Invitation or account settings) and the IP address and user agent it
 came from. Records
 are only added, never changed; the latest per item is the User's current answer. It belongs to the
 User, not a Workspace, and is unrelated to a Contact's consent proof.

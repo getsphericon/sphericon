@@ -67,7 +67,6 @@ const ME = {
   timezone: null,
   regionalFormat: null,
   signupSurveyDue: false,
-  acceptancesPending: [],
   createdAt: '2026-01-01T00:00:00Z',
 }
 const me = () => handleSiteUserGetMe({ body: ME })

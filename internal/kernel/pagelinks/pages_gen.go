@@ -4,11 +4,6 @@ package pagelinks
 
 import "github.com/getsphericon/sphericon/internal/kernel/applink"
 
-// Acceptance is the link of the app's page /acceptance.
-func Acceptance() applink.Link {
-	return applink.NewEndpoint("/acceptance").Link()
-}
-
 // Account is the link of the app's page /account.
 func Account() applink.Link {
 	return applink.NewEndpoint("/account").Link()

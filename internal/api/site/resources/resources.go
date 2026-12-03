@@ -250,9 +250,6 @@ type Converter interface {
 	// see: the handler sets it from the marker and the Instance switch.
 	// goverter:map EmailVerifiedAt EmailVerified | emailVerified
 	// goverter:ignore SignupSurveyDue
-	// The pending acceptances are read from the Consent records and the Sign-up items in effect,
-	// which the mapper cannot see: the handler attaches them (SignupItemsToSite).
-	// goverter:ignore AcceptancesPending
 	UserToResource(source *ent.User) *siteapi.SiteUserResource
 	// The provider is shown by its display name, which the Instance's registry holds and the
 	// mapper cannot see: the handler sets it.

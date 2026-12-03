@@ -87,10 +87,8 @@ model SiteSecondFactorDisableInput {
 @route("/me/second-factor")
 @tag("Site Second Factor")
 namespace SiteSecondFactor {
-  /** The authenticated User's Second factor status. Answered while an acceptance is pending, for
-   * the account deletion form (ADR 0062). */
+  /** The authenticated User's Second factor status. */
   @get
-  @allowedWhileAcceptancePending
   op getStatus():
     | {
         @statusCode statusCode: 200;

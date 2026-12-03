@@ -101,14 +101,12 @@ func TestAnInvitationThatCompletesAnUnverifiedUserAsksTheSignupItems(t *testing.
 	}, answers)
 }
 
-// An existing User who holds the current versions is asked nothing; one who does not is stopped by
-// the acceptance gate first (TestAGatedUserCannotAcceptAnInvitation).
+// An existing User is asked nothing, whatever versions they accepted: consent follows the User.
 func TestAnExistingUserAcceptsAnInvitationWithoutBeingAskedTheSignupItems(t *testing.T) {
 	env := testhelper.Setup(t)
 	token := fixtures.InvitationAcmeOscarToken
 	withSignupItems(t, env)
 	oscar := env.SiteActor(t, fixtures.OutsiderOscarEmail)
-	acceptPending(t, oscar, termsAccepted)
 	before := currentAnswers(t, env, fixtures.OutsiderOscarID)
 
 	err := acceptInvitation(t, oscar, token, &siteapi.SiteAcceptInvitationInput{})
@@ -125,8 +123,6 @@ func TestAJoinDomainAdmissionAsksNothing(t *testing.T) {
 	person := signUp(t, env, "person@elsewhere.example")
 	enableAcmeJoin(t, env)
 	withSignupItems(t, env)
-	acceptPending(t, person.client, termsAccepted)
-	acceptTermsAs(t, env, fixtures.OwnerJohnEmail)
 	before := currentAnswers(t, env, userByEmail(t, env, "person@elsewhere.example").ID)
 
 	changeEmail(t, env, person.client, colleague.Email)

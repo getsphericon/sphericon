@@ -3659,8 +3659,7 @@ func (s *Server) handleSiteAuthLoginRequest(args [0]string, argsEscaped bool, w 
 
 // handleSiteAuthLogoutRequest handles SiteAuth_logout operation.
 //
-// End the session on this browser: clears the session cookie. Answered while an acceptance is pending
-// (ADR 0062), so a gated User can sign out.
+// End the session on this browser: clears the session cookie.
 //
 // POST /auth/logout
 func (s *Server) handleSiteAuthLogoutRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -23886,8 +23885,7 @@ func (s *Server) handleSiteJoinDomainsVerifyRequest(args [2]string, argsEscaped 
 // handleSiteLegalDocumentsGetRequest handles SiteLegalDocuments_get operation.
 //
 // The current version of a Sign-up item's Legal document, for its public page. Public. 404 for an
-// unknown or deleted item and for one with no published version. Answered while an acceptance is
-// pending, for the screen that shows the new texts (ADR 0062).
+// unknown or deleted item and for one with no published version.
 //
 // GET /legal-documents/{key}
 func (s *Server) handleSiteLegalDocumentsGetRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -24042,7 +24040,7 @@ func (s *Server) handleSiteLegalDocumentsGetRequest(args [1]string, argsEscaped 
 // handleSiteLegalDocumentsSignupItemsRequest handles SiteLegalDocuments_signupItems operation.
 //
 // The Sign-up items in effect: those not deleted that have a published version, with that version's
-// label. Public; empty when the Instance has none. Answered while an acceptance is pending (ADR 0062).
+// label. Public; empty when the Instance has none.
 //
 // GET /signup-items
 func (s *Server) handleSiteLegalDocumentsSignupItemsRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -33062,8 +33060,7 @@ func (s *Server) handleSiteSecondFactorDisableRequest(args [0]string, argsEscape
 
 // handleSiteSecondFactorGetStatusRequest handles SiteSecondFactor_getStatus operation.
 //
-// The authenticated User's Second factor status. Answered while an acceptance is pending, for the
-// account deletion form (ADR 0062).
+// The authenticated User's Second factor status.
 //
 // GET /me/second-factor
 func (s *Server) handleSiteSecondFactorGetStatusRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -42691,210 +42688,6 @@ func (s *Server) handleSiteTransactionalEmailsListRequest(args [1]string, argsEs
 	}
 }
 
-// handleSiteUserAcceptPendingRequest handles SiteUser_acceptPending operation.
-//
-// Accept every required acceptance pending for the User (ADR 0062): each is recorded accepted with the
-// source re-acceptance, and the next request is no longer refused. The body names each pending item at
-// the version the screen showed; 422 when one is missing or its version is no longer the current one
-// (a newer version was published meanwhile), and nothing is recorded. With nothing pending it records
-// nothing.
-//
-// POST /me/acceptances
-func (s *Server) handleSiteUserAcceptPendingRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
-	statusWriter := &codeRecorder{ResponseWriter: w}
-	w = statusWriter
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteUser_acceptPending"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/me/acceptances"),
-	}
-	// Add attributes from config.
-	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
-
-	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteUserAcceptPendingOperation,
-		trace.WithAttributes(otelAttrs...),
-		serverSpanKind,
-	)
-	defer span.End()
-
-	// Add Labeler to context.
-	labeler := &Labeler{attrs: otelAttrs}
-	ctx = contextWithLabeler(ctx, labeler)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		elapsedDuration := time.Since(startTime)
-
-		attrSet := labeler.AttributeSet()
-		attrs := attrSet.ToSlice()
-		code := statusWriter.status
-		if code != 0 {
-			codeAttr := semconv.HTTPResponseStatusCode(code)
-			attrs = append(attrs, codeAttr)
-			span.SetAttributes(attrs...)
-		}
-		attrOpt := metric.WithAttributes(attrs...)
-
-		// Increment request counter.
-		s.requests.Add(ctx, 1, attrOpt)
-
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
-	}()
-
-	var (
-		recordError = func(stage string, err error) {
-			span.RecordError(err)
-
-			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
-			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
-			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
-			// max redirects exceeded), in which case status MUST be set to Error.
-			code := statusWriter.status
-			if code < 100 || code >= 500 {
-				span.SetStatus(codes.Error, stage)
-			}
-
-			attrSet := labeler.AttributeSet()
-			attrs := attrSet.ToSlice()
-			if code != 0 {
-				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
-			}
-
-			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
-		}
-		err          error
-		opErrContext = ogenerrors.OperationContext{
-			Name: SiteUserAcceptPendingOperation,
-			ID:   "SiteUser_acceptPending",
-		}
-	)
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteUserAcceptPendingOperation, r)
-			if err != nil {
-				err = &ogenerrors.SecurityError{
-					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
-					Err:              err,
-				}
-				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
-				}
-				return
-			}
-			if ok {
-				satisfied[0] |= 1 << 0
-				ctx = sctx
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			err = &ogenerrors.SecurityError{
-				OperationContext: opErrContext,
-				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
-			}
-			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-				defer recordError("Security", err)
-			}
-			return
-		}
-	}
-
-	var rawBody []byte
-	request, rawBody, close, err := s.decodeSiteUserAcceptPendingRequest(r)
-	if err != nil {
-		err = &ogenerrors.DecodeRequestError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
-		return
-	}
-	defer func() {
-		if err := close(); err != nil {
-			recordError("CloseRequest", err)
-		}
-	}()
-
-	var response *SiteUserResource
-	if m := s.cfg.Middleware; m != nil {
-		mreq := middleware.Request{
-			Context:          ctx,
-			OperationName:    SiteUserAcceptPendingOperation,
-			OperationSummary: "",
-			OperationID:      "SiteUser_acceptPending",
-			Body:             request,
-			RawBody:          rawBody,
-			Params:           middleware.Parameters{},
-			Raw:              r,
-		}
-
-		type (
-			Request  = *SiteAcceptPendingInput
-			Params   = struct{}
-			Response = *SiteUserResource
-		)
-		response, err = middleware.HookMiddleware[
-			Request,
-			Params,
-			Response,
-		](
-			m,
-			mreq,
-			nil,
-			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SiteUserAcceptPending(ctx, request)
-				return response, err
-			},
-		)
-	} else {
-		response, err = s.h.SiteUserAcceptPending(ctx, request)
-	}
-	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
-			if err := encodeErrorResponse(errRes, w, span); err != nil {
-				defer recordError("Internal", err)
-			}
-			return
-		}
-		if errors.Is(err, ht.ErrNotImplemented) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-			return
-		}
-		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
-			defer recordError("Internal", err)
-		}
-		return
-	}
-
-	if err := encodeSiteUserAcceptPendingResponse(response, w, span); err != nil {
-		defer recordError("EncodeResponse", err)
-		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-		}
-		return
-	}
-}
-
 // handleSiteUserDeleteUserRequest handles SiteUser_deleteUser operation.
 //
 // Delete the User, immediately and irreversibly (User deletion, ADR 0050): every Membership, Linked
@@ -45964,9 +45757,7 @@ func (s *Server) handleSiteWorkspacesCreateRequest(args [0]string, argsEscaped b
 //
 // Delete a Workspace (Owner only). The typed name must equal the Workspace's name, else 422. The
 // Workspace is frozen at once and hidden: it answers 404 on its paths and leaves every Member's list;
-// an Owner restores it within 30 days. Recorded as an Audit entry. Answered while an acceptance is
-// pending (ADR 0062), so a User who solely owns a Workspace can delete it and then their account; the
-// Two-factor requirement still applies.
+// an Owner restores it within 30 days. Recorded as an Audit entry.
 //
 // POST /workspaces/{workspaceId}/delete
 func (s *Server) handleSiteWorkspacesDeleteRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -47977,8 +47768,7 @@ func (s *Server) handleSiteWorkspacesListRequest(args [0]string, argsEscaped boo
 // handleSiteWorkspacesListDeletedRequest handles SiteWorkspaces_listDeleted operation.
 //
 // List the Workspaces in their deletion window that the authenticated User owns, with the date their
-// data will be erased. Answered while an acceptance is pending, for the account deletion form (ADR
-// 0062).
+// data will be erased.
 //
 // GET /workspaces/deleted
 func (s *Server) handleSiteWorkspacesListDeletedRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

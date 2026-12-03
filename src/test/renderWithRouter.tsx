@@ -9,7 +9,6 @@ import {
 import type { AnyRoute } from '@tanstack/react-router'
 import type { ReactElement } from 'react'
 
-import { sendAcceptanceRefusals } from '../acceptanceRefusal.ts'
 import { createAppRouter } from '../router.ts'
 import { makeQueryClient, renderWithProviders } from './renderWithProviders.tsx'
 
@@ -115,9 +114,7 @@ export async function renderWithRouter(
     // The page a navigation leaves for is not in the test's tree: nothing renders there.
     defaultNotFoundComponent: () => null,
   })
-  // The app sends a refused User to the acceptance screen over its client and router; so does a test.
   const queryClient = makeQueryClient()
-  sendAcceptanceRefusals(queryClient, router)
   const screen = await renderWithProviders(<RouterProvider router={router} />, queryClient)
   return { screen, router }
 }
@@ -127,7 +124,6 @@ export async function renderWithRouter(
 export async function renderApp(path: string) {
   const queryClient = makeQueryClient()
   const router = createAppRouter(queryClient, createMemoryHistory({ initialEntries: [path] }))
-  sendAcceptanceRefusals(queryClient, router)
   const screen = await renderWithProviders(<RouterProvider router={router} />, queryClient)
   return { screen, router }
 }

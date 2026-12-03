@@ -1019,7 +1019,6 @@ const (
 	ProblemCodeEmailVerificationRequired ProblemCode = "email_verification_required"
 	ProblemCodePermissionRequired        ProblemCode = "permission_required"
 	ProblemCodeMigrationsPending         ProblemCode = "migrations_pending"
-	ProblemCodeAcceptancePending         ProblemCode = "acceptance_pending"
 	ProblemCodeRevisionChanged           ProblemCode = "revision_changed"
 	ProblemCodePostalAddressRequired     ProblemCode = "postal_address_required"
 	ProblemCodeConfirmationEmailRequired ProblemCode = "confirmation_email_required"
@@ -1032,7 +1031,6 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodeEmailVerificationRequired,
 		ProblemCodePermissionRequired,
 		ProblemCodeMigrationsPending,
-		ProblemCodeAcceptancePending,
 		ProblemCodeRevisionChanged,
 		ProblemCodePostalAddressRequired,
 		ProblemCodeConfirmationEmailRequired,
@@ -1049,8 +1047,6 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodePermissionRequired:
 		return []byte(s), nil
 	case ProblemCodeMigrationsPending:
-		return []byte(s), nil
-	case ProblemCodeAcceptancePending:
 		return []byte(s), nil
 	case ProblemCodeRevisionChanged:
 		return []byte(s), nil
@@ -1077,9 +1073,6 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodeMigrationsPending:
 		*s = ProblemCodeMigrationsPending
-		return nil
-	case ProblemCodeAcceptancePending:
-		*s = ProblemCodeAcceptancePending
 		return nil
 	case ProblemCodeRevisionChanged:
 		*s = ProblemCodeRevisionChanged

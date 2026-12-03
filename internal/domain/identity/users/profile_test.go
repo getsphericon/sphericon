@@ -7,14 +7,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/login"
-	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
@@ -182,19 +180,6 @@ func TestAProfileChangeAskingForNothingWritesNothing(t *testing.T) {
 	assert.False(t, changed.PasswordChanged)
 	stored := r.stored(t)
 	assert.Equal(t, r.john.UpdatedAt, stored.UpdatedAt)
-}
-
-// A profile change answers with the required acceptances pending for the User (ADR 0062), which
-// their profile shows.
-func TestAProfileChangeAnswersWithTheAcceptancesPending(t *testing.T) {
-	r := newProfileRig(t)
-	r.env.PutSignupItemsInEffect(t.Context(), fixtures.ServiceTermsID)
-
-	changed, err := r.acc.ChangeProfile(t.Context(), r.john, users.ProfileChange{Name: new("Johnny")})
-
-	require.NoError(t, err)
-	keys := lo.Map(changed.Pending, func(d signupitems.Document, _ int) string { return d.Key })
-	assert.Equal(t, []string{fixtures.ServiceTermsKey}, keys)
 }
 
 func TestAUserWithAPasswordProvesTheirIdentityWithIt(t *testing.T) {

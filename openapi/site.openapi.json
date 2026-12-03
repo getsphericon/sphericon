@@ -286,7 +286,7 @@
     "/auth/logout": {
       "post": {
         "operationId": "SiteAuth_logout",
-        "description": "End the session on this browser: clears the session cookie. Answered while an\nacceptance is pending (ADR 0062), so a gated User can sign out.",
+        "description": "End the session on this browser: clears the session cookie.",
         "parameters": [],
         "responses": {
           "204": {
@@ -313,8 +313,7 @@
           }
         },
         "tags": ["Site Auth"],
-        "security": [{}],
-        "x-allowed-while-acceptance-pending": true
+        "security": [{}]
       }
     },
     "/auth/passkey": {
@@ -1275,7 +1274,7 @@
     "/legal-documents/{key}": {
       "get": {
         "operationId": "SiteLegalDocuments_get",
-        "description": "The current version of a Sign-up item's Legal document, for its public page. Public. 404\nfor an unknown or deleted item and for one with no published version. Answered while an\nacceptance is pending, for the screen that shows the new texts (ADR 0062).",
+        "description": "The current version of a Sign-up item's Legal document, for its public page. Public. 404\nfor an unknown or deleted item and for one with no published version.",
         "parameters": [
           {
             "name": "key",
@@ -1309,8 +1308,7 @@
           }
         },
         "tags": ["Site Legal Documents"],
-        "security": [{}],
-        "x-allowed-while-acceptance-pending": true
+        "security": [{}]
       }
     },
     "/me": {
@@ -1340,8 +1338,7 @@
             }
           }
         },
-        "tags": ["Site User"],
-        "x-allowed-while-acceptance-pending": true
+        "tags": ["Site User"]
       },
       "put": {
         "operationId": "SiteUser_updateMe",
@@ -1391,47 +1388,6 @@
         }
       }
     },
-    "/me/acceptances": {
-      "post": {
-        "operationId": "SiteUser_acceptPending",
-        "description": "Accept every required acceptance pending for the User (ADR 0062): each is recorded accepted\nwith the source re-acceptance, and the next request is no longer refused. The body names each\npending item at the version the screen showed; 422 when one is missing or its version is no\nlonger the current one (a newer version was published meanwhile), and nothing is recorded.\nWith nothing pending it records nothing.",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteUserResource"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's\n`retryAfter` is the wait for a client that reads only the body. Every operation declares it,\nas the `default` response (ADR 0103).",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site User"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SiteAcceptPendingInput"
-              }
-            }
-          }
-        },
-        "x-allowed-while-acceptance-pending": true
-      }
-    },
     "/me/delete": {
       "post": {
         "operationId": "SiteUser_deleteUser",
@@ -1471,8 +1427,7 @@
               }
             }
           }
-        },
-        "x-allowed-while-acceptance-pending": true
+        }
       }
     },
     "/me/delete/link": {
@@ -1505,8 +1460,7 @@
               }
             }
           }
-        },
-        "x-allowed-while-acceptance-pending": true
+        }
       }
     },
     "/me/email-change": {
@@ -2054,7 +2008,7 @@
     "/me/second-factor": {
       "get": {
         "operationId": "SiteSecondFactor_getStatus",
-        "description": "The authenticated User's Second factor status. Answered while an acceptance is pending, for\nthe account deletion form (ADR 0062).",
+        "description": "The authenticated User's Second factor status.",
         "parameters": [],
         "responses": {
           "200": {
@@ -2078,8 +2032,7 @@
             }
           }
         },
-        "tags": ["Site Second Factor"],
-        "x-allowed-while-acceptance-pending": true
+        "tags": ["Site Second Factor"]
       }
     },
     "/me/second-factor/disable": {
@@ -2552,7 +2505,7 @@
     "/signup-items": {
       "get": {
         "operationId": "SiteLegalDocuments_signupItems",
-        "description": "The Sign-up items in effect: those not deleted that have a published version, with that\nversion's label. Public; empty when the Instance has none. Answered while an acceptance\nis pending (ADR 0062).",
+        "description": "The Sign-up items in effect: those not deleted that have a published version, with that\nversion's label. Public; empty when the Instance has none.",
         "parameters": [],
         "responses": {
           "200": {
@@ -2577,8 +2530,7 @@
           }
         },
         "tags": ["Site Legal Documents"],
-        "security": [{}],
-        "x-allowed-while-acceptance-pending": true
+        "security": [{}]
       }
     },
     "/unsubscribes/{token}": {
@@ -2688,7 +2640,7 @@
     "/workspaces/deleted": {
       "get": {
         "operationId": "SiteWorkspaces_listDeleted",
-        "description": "List the Workspaces in their deletion window that the authenticated User owns, with\nthe date their data will be erased. Answered while an acceptance is pending, for the\naccount deletion form (ADR 0062).",
+        "description": "List the Workspaces in their deletion window that the authenticated User owns, with\nthe date their data will be erased.",
         "parameters": [],
         "responses": {
           "200": {
@@ -2715,8 +2667,7 @@
             }
           }
         },
-        "tags": ["Site Workspaces"],
-        "x-allowed-while-acceptance-pending": true
+        "tags": ["Site Workspaces"]
       }
     },
     "/workspaces/deleted/{id}/restore": {
@@ -7455,7 +7406,7 @@
     "/workspaces/{workspaceId}/delete": {
       "post": {
         "operationId": "SiteWorkspaces_delete",
-        "description": "Delete a Workspace (Owner only). The typed name must equal the Workspace's name,\nelse 422. The Workspace is frozen at once and hidden: it answers 404 on its paths\nand leaves every Member's list; an Owner restores it within 30 days. Recorded as an\nAudit entry. Answered while an acceptance is pending (ADR 0062), so a User who solely owns\na Workspace can delete it and then their account; the Two-factor requirement still\napplies.",
+        "description": "Delete a Workspace (Owner only). The typed name must equal the Workspace's name,\nelse 422. The Workspace is frozen at once and hidden: it answers 404 on its paths\nand leaves every Member's list; an Owner restores it within 30 days. Recorded as an\nAudit entry.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -7499,7 +7450,6 @@
             }
           }
         },
-        "x-allowed-while-acceptance-pending": true,
         "x-required-permissions": ["workspace:delete"]
       }
     },
@@ -20446,7 +20396,6 @@
           "email_verification_required",
           "permission_required",
           "migrations_pending",
-          "acceptance_pending",
           "revision_changed",
           "postal_address_required",
           "confirmation_email_required"
@@ -22316,40 +22265,6 @@
           }
         },
         "description": "Accept an invite. For an address with no User or an Unverified User, name + password\nare required (422 otherwise), and the Sign-up items are answered as on the sign-up form. For a\nVerified User the body is not read: the session of that same User is the proof, and consent\nfollows the User, so nothing is asked again (ADR 0062).",
-        "additionalProperties": false
-      },
-      "SiteAcceptPendingInput": {
-        "type": "object",
-        "required": ["items"],
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SiteAcceptance"
-            },
-            "description": "Every pending acceptance, at the version the screen showed"
-          }
-        },
-        "description": "The required acceptances a User accepts after a new version was published (ADR 0062)",
-        "additionalProperties": false
-      },
-      "SiteAcceptance": {
-        "type": "object",
-        "required": ["key", "version"],
-        "properties": {
-          "key": {
-            "$ref": "#/components/schemas/SignupItemKey"
-          },
-          "version": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/LegalDocumentLabel"
-              }
-            ],
-            "description": "The label of the version the screen showed"
-          }
-        },
-        "description": "A required acceptance the screen showed: the item's key and the label of the version shown",
         "additionalProperties": false
       },
       "SiteAccountLinkResource": {
@@ -29076,7 +28991,6 @@
           "timezone",
           "regionalFormat",
           "signupSurveyDue",
-          "acceptancesPending",
           "createdAt"
         ],
         "properties": {
@@ -29127,13 +29041,6 @@
           "signupSurveyDue": {
             "type": "boolean",
             "description": "Whether the User owes the Sign-up survey: computed on the server, so the app reads this\none field and never the Instance setting. True after a public sign-up on an Instance that\nasks, until the survey is answered."
-          },
-          "acceptancesPending": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SiteSignupItem"
-            },
-            "description": "The required acceptances whose current version the User has not accepted, in the order of\nthe sign-up form (ADR 0062). While any is listed, every operation that is not marked\n`x-allowed-while-acceptance-pending` refuses the User with 403 `acceptance_pending`; the app\nshows the texts and accepts them with `acceptPending` before any other page. Empty for a User\nwho holds every current version."
           },
           "createdAt": {
             "allOf": [

@@ -723,7 +723,7 @@ var identityPackage = do.Package(
 	// The admission of a request made on a User's session (ADR 0061): /site's Access and the OAuth
 	// consent's decision.
 	do.Lazy(func(i do.Injector) (*admission.Module, error) {
-		return admission.New(do.MustInvoke[*memberships.Module](i), do.MustInvoke[*users.Module](i), do.MustInvoke[*secondfactors.Module](i)), nil
+		return admission.New(do.MustInvoke[*memberships.Module](i), do.MustInvoke[*secondfactors.Module](i)), nil
 	}),
 	// The User's Login (ADR 0020): the login module over the Users, their Second factors and
 	// Passkeys, on the Users' Login throttle.
@@ -1241,7 +1241,7 @@ var surfacesPackage = do.Package(
 	do.Lazy(externalDeps),
 	do.Lazy(siteDeps),
 	// The Bearer-token handler of /api and of /mcp, which rides the same token auth: one, so
-	// both meet the same acceptance gate and the same clock.
+	// both meet the same Two-factor requirement and the same clock.
 	do.Lazy(func(i do.Injector) (*apiauth.ExternalSecurityHandler, error) {
 		return server.ExternalSecurity(do.MustInvoke[*ent.Client](i), do.MustInvoke[*admission.Module](i), do.MustInvoke[apiexternal.Deps](i)), nil
 	}),

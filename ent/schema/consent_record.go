@@ -41,7 +41,7 @@ func (ConsentRecord) Fields() []ent.Field {
 			Immutable(),
 		// Where the decision was made.
 		field.Enum("source").
-			Values("sign_up_form", "provider_screen", "invitation", "re_acceptance", "account_settings").
+			Values("sign_up_form", "provider_screen", "invitation", "account_settings").
 			Immutable(),
 		// The client's address, resolved as the rate limiter resolves it (internal/kernel/clientip).
 		field.String("ip").

@@ -54,10 +54,8 @@ model SiteLegalDocument {
 @tag("Site Legal Documents")
 namespace SiteLegalDocuments {
   /** The Sign-up items in effect: those not deleted that have a published version, with that
-   * version's label. Public; empty when the Instance has none. Answered while an acceptance
-   * is pending (ADR 0062). */
+   * version's label. Public; empty when the Instance has none. */
   @useAuth(NoAuth)
-  @allowedWhileAcceptancePending
   @get
   @route("/signup-items")
   op signupItems():
@@ -68,10 +66,8 @@ namespace SiteLegalDocuments {
     | Problem;
 
   /** The current version of a Sign-up item's Legal document, for its public page. Public. 404
-   * for an unknown or deleted item and for one with no published version. Answered while an
-   * acceptance is pending, for the screen that shows the new texts (ADR 0062). */
+   * for an unknown or deleted item and for one with no published version. */
   @useAuth(NoAuth)
-  @allowedWhileAcceptancePending
   @get
   @route("/legal-documents/{key}")
   op get(@path key: SignupItemKey): SiteLegalDocument | Problem;
