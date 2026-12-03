@@ -41,8 +41,9 @@ func queuedEnvelopes(t *testing.T, rc *river.Client[*sql.Tx], names []string) []
 	t.Helper()
 	seen := map[string]bool{}
 	var out []events.Envelope
-	for _, job := range argsOf[events.EventJob](t, listRows(t, rc, river.NewJobListParams().Queues(events.QueueEvents))) {
-		e := job.Envelope
+	queued := argsOf[events.EventJob](t, listRows(t, rc, river.NewJobListParams().Queues(events.QueueEvents)))
+	for i := range queued {
+		e := queued[i].Envelope
 		if e.ID == "" || seen[e.ID] || (len(names) > 0 && !slices.Contains(names, e.Name)) {
 			continue
 		}
@@ -182,8 +183,8 @@ func (env *TestEnv) EventJobs(t *testing.T, kind string) []events.Envelope {
 	t.Helper()
 	queued := argsOf[events.EventJob](t, env.JobRowsOf(t, kind))
 	out := make([]events.Envelope, 0, len(queued))
-	for _, job := range queued {
-		out = append(out, job.Envelope)
+	for i := range queued {
+		out = append(out, queued[i].Envelope)
 	}
 	return out
 }
