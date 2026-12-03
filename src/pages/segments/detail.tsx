@@ -18,7 +18,6 @@ import { PageSkeleton, TableSkeleton } from '../../components/Skeletons.tsx'
 import { TableRefresh, TableToolbarAction } from '../../components/TableRefresh.tsx'
 import {
   siteSegmentContactsListInfiniteOptions,
-  siteSegmentContactsListQueryKey,
   siteSegmentsGetOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteContactResource } from '../../generated/site/types.gen.ts'
@@ -91,10 +90,7 @@ function SegmentDetail() {
 
 function contactsOptions(workspaceId: string, segmentId: string) {
   const options = { path: { workspaceId, segmentId }, query: { limit: PAGE_SIZE } }
-  return suspenseInfinite(
-    siteSegmentContactsListInfiniteOptions(options),
-    siteSegmentContactsListQueryKey(options),
-  )
+  return suspenseInfinite(siteSegmentContactsListInfiniteOptions(options))
 }
 
 // The Contacts the Segment matches, read a page at a time by cursor: the first under the page's

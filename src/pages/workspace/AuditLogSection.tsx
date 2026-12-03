@@ -47,7 +47,6 @@ import {
   siteAuditGetRetentionOptions,
   siteAuditListInfiniteOptions,
   siteAuditListOptions,
-  siteAuditListQueryKey,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   AuditActor,
@@ -301,7 +300,7 @@ function auditEntriesOptions(
     path: { workspaceId },
     query: { ...auditQuery(filter, timeZone), limit: PAGE_SIZE },
   }
-  return suspenseInfinite(siteAuditListInfiniteOptions(options), siteAuditListQueryKey(options))
+  return suspenseInfinite(siteAuditListInfiniteOptions(options))
 }
 
 // AuditEntries is the log narrowed by the filter, read a page at a time: the first under the
@@ -375,6 +374,7 @@ function AuditExportAction({ workspaceId, filter }: { workspaceId: string; filte
   const queryClient = useQueryClient()
   const timeZone = useTimeZone()
   const exportCsv = useMutation({
+    meta: { invalidates: false },
     mutationFn: async () =>
       queryClient.query({
         ...siteAuditExportOptions({ path: { workspaceId }, query: auditQuery(filter, timeZone) }),

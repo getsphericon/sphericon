@@ -8,20 +8,10 @@ import { Route as loginRoute } from './routes/login.tsx'
 import { Route as signupSurveyRoute } from './routes/signup-survey.tsx'
 import { hasErrorStatus } from './utils/apiErrors.ts'
 
-// Their workspaces, read through the cache the layouts share (a stale list is served at once and
-// refreshed in the background).
+// Their workspaces, read through the cache the layouts share.
 async function workspacesFor(queryClient: QueryClient, returnTo?: string) {
   try {
-    const options = siteWorkspacesListOptions()
-    const cached = queryClient.getQueryData(options.queryKey)
-    if (cached === undefined) {
-      return await queryClient.query(options)
-    }
-    // Serve the cached list at once; a stale one is refreshed behind it.
-    void queryClient.query(options).catch(() => {
-      // A failed background refresh keeps the cached list; the next read retries.
-    })
-    return cached
+    return await queryClient.query(siteWorkspacesListOptions())
   } catch (error) {
     if (!hasErrorStatus(error, [401])) {
       throw error

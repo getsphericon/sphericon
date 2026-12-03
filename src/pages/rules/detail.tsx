@@ -16,8 +16,6 @@ import { PageSkeleton } from '../../components/Skeletons.tsx'
 import {
   siteRulesDeactivateMutation,
   siteRulesGetOptions,
-  siteRulesGetQueryKey,
-  siteRulesListQueryKey,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { RuleActionStatus } from '../../generated/site/types.gen.ts'
 import type { RuleVersion } from '../../generated/site/types.gen.ts'
@@ -89,13 +87,8 @@ function RuleDetail() {
     siteRulesGetOptions({ path: { workspaceId, id: ruleId } }),
   )
 
-  const invalidate = [
-    siteRulesGetQueryKey({ path: { workspaceId, id: ruleId } }),
-    siteRulesListQueryKey({ path: { workspaceId } }),
-  ]
   const deactivate = useResourceMutation({
     mutation: siteRulesDeactivateMutation(),
-    invalidate,
     successMessage: t(($) => $.notifications.ruleDeactivated),
     errorTitle: t(($) => $.alerts.ruleStatusErrorTitle),
   })

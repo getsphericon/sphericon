@@ -27,7 +27,7 @@ export function RuleDryRun({ workspaceId, ruleId }: { workspaceId: string; ruleI
       query: { page: 1, pageSize: maxPageSize(zSiteEventsListQuery) },
     }),
   )
-  const dryRun = useMutation(siteRulesDryRunMutation())
+  const dryRun = useMutation({ ...siteRulesDryRunMutation(), meta: { invalidates: false } })
 
   return (
     <Stack>

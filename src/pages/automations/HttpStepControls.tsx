@@ -26,7 +26,10 @@ export function HttpDryRun({ body }: { body: string }) {
       query: { page: 1, pageSize: maxPageSize(zSiteContactsListQuery) },
     }),
   )
-  const dryRun = useMutation(siteAutomationsDryRunHttpStepMutation())
+  const dryRun = useMutation({
+    ...siteAutomationsDryRunHttpStepMutation(),
+    meta: { invalidates: false },
+  })
   const result = dryRun.data
 
   return (
