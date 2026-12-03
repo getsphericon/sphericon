@@ -65,21 +65,21 @@ type Converter interface {
 // A problem's code is optional: an unset one stays unset, a set one maps member by member.
 
 func externalCode(c Converter, o siteapi.OptProblemCode) externalapi.OptProblemCode {
-	return convert.OptVia[externalapi.OptProblemCode](convert.Ptr(o), c.ExternalCode)
+	return convert.OptVia[externalapi.OptProblemCode](o.Ptr(), c.ExternalCode)
 }
 
 func collectCode(c Converter, o siteapi.OptProblemCode) collectapi.OptProblemCode {
-	return convert.OptVia[collectapi.OptProblemCode](convert.Ptr(o), c.CollectCode)
+	return convert.OptVia[collectapi.OptProblemCode](o.Ptr(), c.CollectCode)
 }
 
 func staffCode(c Converter, o siteapi.OptProblemCode) staffapi.OptProblemCode {
-	return convert.OptVia[staffapi.OptProblemCode](convert.Ptr(o), c.StaffCode)
+	return convert.OptVia[staffapi.OptProblemCode](o.Ptr(), c.StaffCode)
 }
 
 func staffeeCode(c Converter, o siteapi.OptProblemCode) staffeeapi.OptProblemCode {
-	return convert.OptVia[staffeeapi.OptProblemCode](convert.Ptr(o), c.StaffeeCode)
+	return convert.OptVia[staffeeapi.OptProblemCode](o.Ptr(), c.StaffeeCode)
 }
 
 func serviceCode(c Converter, o siteapi.OptProblemCode) serviceapi.OptProblemCode {
-	return convert.OptVia[serviceapi.OptProblemCode](convert.Ptr(o), c.ServiceCode)
+	return convert.OptVia[serviceapi.OptProblemCode](o.Ptr(), c.ServiceCode)
 }

@@ -49,15 +49,15 @@ func (h *Handlers) CollectEventsCreate(ctx context.Context, req *collectapi.Coll
 func (h *Handlers) CollectIdentifyCreate(ctx context.Context, req *collectapi.CollectIdentifyInput) (*collectapi.CollectOkResponse, error) {
 	input := visitoridentification.Input{
 		VisitorID:     req.VisitorId,
-		Email:         convert.StringPtr(req.Email),
-		Phone:         convert.Ptr(req.Phone),
-		SubjectID:     convert.Ptr(req.SubjectId),
+		Email:         (*string)(req.Email.Ptr()),
+		Phone:         req.Phone.Ptr(),
+		SubjectID:     req.SubjectId.Ptr(),
 		IdentityToken: req.IdentityToken.Or(""),
 	}
 	input.Traits = convert.RawMap(req.Traits.Or(nil))
 	if browser, ok := req.Context.Get(); ok {
-		input.TimeZone = convert.Ptr(browser.TimeZone)
-		input.Locale = convert.Ptr(browser.Locale)
+		input.TimeZone = browser.TimeZone.Ptr()
+		input.Locale = browser.Locale.Ptr()
 	}
 
 	if err := h.identify.Identify(ctx, auth.CollectScoped(ctx), input); err != nil {

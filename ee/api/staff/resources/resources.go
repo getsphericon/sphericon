@@ -41,11 +41,11 @@ const PeriodLayout = "2006-01"
 // goverter:enum:unknown @panic
 // goverter:useZeroValueOnPointerInconsistency
 // goverter:extend staffTimestamp
-// goverter:extend nilableString
+// goverter:extend github.com/getsphericon/sphericon/gen/staffee:NewNilStringFromPtr
 // goverter:extend nilTimestamp
 // goverter:extend staffAuditDiff
 // goverter:extend staffAuditCredential
-// goverter:extend nilFloat64
+// goverter:extend github.com/getsphericon/sphericon/gen/staffee:NewNilFloat64FromPtr
 // goverter:extend count
 // goverter:extend nilSource
 type StaffConverter interface {
@@ -158,7 +158,7 @@ type StaffConverter interface {
 // goverter:enum:unknown @panic
 // goverter:useZeroValueOnPointerInconsistency
 // goverter:extend serviceTimestamp
-// goverter:extend serviceNilableString
+// goverter:extend github.com/getsphericon/sphericon/gen/service:NewNilStringFromPtr
 // goverter:extend serviceNilTimestamp
 // goverter:extend serviceOptString
 // goverter:extend serviceOptEmail
@@ -238,20 +238,12 @@ func staffTimestamp(t time.Time) staffeeapi.Timestamp { return staffeeapi.Timest
 
 func serviceTimestamp(t time.Time) serviceapi.Timestamp { return serviceapi.Timestamp(t) }
 
-func nilableString(v *string) staffeeapi.NilString {
-	return convert.Nil[staffeeapi.NilString](v)
-}
-
-func serviceNilableString(v *string) serviceapi.NilString {
-	return convert.Nil[serviceapi.NilString](v)
-}
-
 func nilTimestamp(t *time.Time) staffeeapi.NilTimestamp {
-	return convert.Nil[staffeeapi.NilTimestamp]((*staffeeapi.Timestamp)(t))
+	return staffeeapi.NewNilTimestampFromPtr((*staffeeapi.Timestamp)(t))
 }
 
 func serviceNilTimestamp(t *time.Time) serviceapi.NilTimestamp {
-	return convert.Nil[serviceapi.NilTimestamp]((*serviceapi.Timestamp)(t))
+	return serviceapi.NewNilTimestampFromPtr((*serviceapi.Timestamp)(t))
 }
 
 func serviceOptString(v string) serviceapi.OptString { return serviceapi.NewOptString(v) }
@@ -304,16 +296,12 @@ func workspaceSuspension(c StaffConverter, w *ent.Workspace) staffeeapi.NilStaff
 	return staffeeapi.NewNilStaffSuspension(staffeeapi.StaffSuspension{
 		At:     staffeeapi.Timestamp(*w.SuspendedAt),
 		Actor:  actor,
-		Reason: nilableString(w.SuspensionReason),
+		Reason: staffeeapi.NewNilStringFromPtr(w.SuspensionReason),
 	})
 }
 
 func staffAuditDiff(d map[string]jx.Raw) staffeeapi.NilJsonObject {
 	return convert.NilObject[staffeeapi.NilJsonObject](staffeeapi.JsonObject(d))
-}
-
-func nilFloat64(v *float64) staffeeapi.NilFloat64 {
-	return convert.Nil[staffeeapi.NilFloat64](v)
 }
 
 // nilMaxPerDay renders a Send cap: null when the Workspace has none.

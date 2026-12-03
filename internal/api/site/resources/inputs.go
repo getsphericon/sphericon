@@ -499,7 +499,7 @@ type Inputs interface {
 func stringPatch(o siteapi.OptString) patch.Field[string] { return convert.Patch(o) }
 func namePatch(o siteapi.OptName) patch.Field[string]     { return convert.StringPatch(o) }
 func nameIn(n siteapi.Name) string                        { return string(n) }
-func namePtrIn(o siteapi.OptName) *string                 { return convert.StringPtr(o) }
+func namePtrIn(o siteapi.OptName) *string                 { return (*string)(o.Ptr()) }
 
 // customFieldTypePatch is a Custom field's new type as the enum's value: the module reads it as its own.
 func customFieldTypePatch(o siteapi.OptCustomFieldType) patch.Field[string] {
@@ -513,12 +513,12 @@ func listPatch(list []string) patch.Field[[]string]                   { return c
 func stringIn(o siteapi.OptString) string                             { return o.Or("") }
 func emailIn(o siteapi.OptEmailAddress) string                        { return string(o.Or("")) }
 func signingSecretIn(o siteapi.OptSigningSecret) string               { return string(o.Or("")) }
-func stringPtrIn(o siteapi.OptString) *string                         { return convert.Ptr(o) }
-func emailPtrIn(o siteapi.OptEmailAddress) *string                    { return convert.StringPtr(o) }
-func entityIDPtrIn(o siteapi.OptEntityId) *int64                      { return convert.Int64Ptr(o) }
-func nilStringPtrIn(o siteapi.OptNilString) *string                   { return convert.Ptr(o) }
-func nilEmailPtrIn(o siteapi.OptNilEmailAddress) *string              { return convert.StringPtr(o) }
-func nilCountryIn(o siteapi.NilCountryCode) *string                   { return convert.StringPtr(o) }
+func stringPtrIn(o siteapi.OptString) *string                         { return o.Ptr() }
+func emailPtrIn(o siteapi.OptEmailAddress) *string                    { return (*string)(o.Ptr()) }
+func entityIDPtrIn(o siteapi.OptEntityId) *int64                      { return (*int64)(o.Ptr()) }
+func nilStringPtrIn(o siteapi.OptNilString) *string                   { return o.Ptr() }
+func nilEmailPtrIn(o siteapi.OptNilEmailAddress) *string              { return (*string)(o.Ptr()) }
+func nilCountryIn(o siteapi.NilCountryCode) *string                   { return (*string)(o.Ptr()) }
 func frequencyCapMaxMessagesIn(o siteapi.NilFrequencyCapMaxMessages) *int {
 	return intPtr(o)
 }
@@ -526,14 +526,14 @@ func frequencyCapPeriodMinutesIn(o siteapi.NilFrequencyCapPeriodMinutes) *int {
 	return intPtr(o)
 }
 func minuteOfDayIn(v siteapi.MinuteOfDay) int          { return int(v) }
-func nilEntityIDPtrIn(o siteapi.OptNilEntityId) *int64 { return convert.Int64Ptr(o) }
+func nilEntityIDPtrIn(o siteapi.OptNilEntityId) *int64 { return (*int64)(o.Ptr()) }
 
 func boolIn(o siteapi.OptBool) bool                                      { return o.Or(false) }
-func boolPtrIn(o siteapi.OptBool) *bool                                  { return convert.Ptr(o) }
+func boolPtrIn(o siteapi.OptBool) *bool                                  { return o.Ptr() }
 func entityIDIn(o siteapi.OptEntityId) int64                             { return int64(o.Or(0)) }
 func maxPerSecondPtrIn(o siteapi.OptNilMaxPerSecond) *int                { return intPtr(o) }
 func maxPerDayPtrIn(o siteapi.OptNilMaxPerDay) *int                      { return intPtr(o) }
-func currencyCodePtrIn(o siteapi.OptCurrencyCode) *string                { return convert.StringPtr(o) }
+func currencyCodePtrIn(o siteapi.OptCurrencyCode) *string                { return (*string)(o.Ptr()) }
 func attributionWindowDaysPtrIn(o siteapi.OptAttributionWindowDays) *int { return intPtr(o) }
 func controlGroupSharePtrIn(o siteapi.OptControlGroupShare) *int         { return intPtr(o) }
 func int32ToInt(v int32) int                                             { return int(v) }
@@ -1057,7 +1057,7 @@ func emptyClears(v string) patch.Field[string] { return patch.Of(v, true, v == "
 func emptyNil(o siteapi.OptString) *string { return lo.EmptyableToPtr(o.Or("")) }
 
 // nilDateIn is an optional date of a new resource: left out or null is not given.
-func nilDateIn(o siteapi.OptNilDate) *time.Time { return convert.Ptr(o) }
+func nilDateIn(o siteapi.OptNilDate) *time.Time { return o.Ptr() }
 
 // nilTimeZoneSet, nilCountrySet and nilDateSet are an optional value of a write that takes it whole:
 // null clears it.

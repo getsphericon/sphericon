@@ -115,8 +115,8 @@ import (
 // goverter:extend timestamp
 // goverter:extend revision
 // goverter:extend controlGroupShare
-// goverter:extend nilFloat64
-// goverter:extend nilString
+// goverter:extend github.com/getsphericon/sphericon/gen/site:NewNilFloat64FromPtr
+// goverter:extend github.com/getsphericon/sphericon/gen/site:NewNilStringFromPtr
 // goverter:extend nilStepID
 // goverter:extend nilOptOutVia
 // goverter:extend nilEngagementTrackingProvenance
@@ -128,7 +128,7 @@ import (
 // goverter:extend optEntityID
 // goverter:extend optStepID
 // goverter:extend nilTimeZone
-// goverter:extend nilDate
+// goverter:extend github.com/getsphericon/sphericon/gen/site:NewNilDateFromPtr
 // goverter:extend nilCurrencyCode
 // goverter:extend nilRegionalFormat
 // goverter:extend attributionWindowDays
@@ -178,7 +178,7 @@ import (
 // goverter:extend nilOpenRate
 // goverter:extend openRate
 // goverter:extend nilInt32
-// goverter:extend nilFloat32
+// goverter:extend github.com/getsphericon/sphericon/gen/site:NewNilFloat32FromPtr
 // goverter:extend count
 // goverter:extend maxPerDay
 // goverter:extend providerLimitSource
@@ -187,7 +187,7 @@ import (
 // goverter:extend nilEventReference
 // goverter:extend optTimestamp
 // goverter:extend optInt32
-// goverter:extend optString
+// goverter:extend github.com/getsphericon/sphericon/gen/site:NewOptStringFromPtr
 // goverter:extend optEmail
 // goverter:extend optEditorDocument
 // goverter:extend nilAttentionSubject
@@ -318,9 +318,9 @@ type Converter interface {
 	// The confirmation email's settings (ADR 0013): what the Workspace stores beside the defaults,
 	// null where it keeps the default.
 	// goverter:map FromEmail | nilEmailAddress
-	// goverter:map FromName | nilString
-	// goverter:map Subject | nilString
-	// goverter:map Intro | nilString
+	// goverter:map FromName | github.com/getsphericon/sphericon/gen/site:NewNilStringFromPtr
+	// goverter:map Subject | github.com/getsphericon/sphericon/gen/site:NewNilStringFromPtr
+	// goverter:map Intro | github.com/getsphericon/sphericon/gen/site:NewNilStringFromPtr
 	ConfirmationEmailToResource(source workspaces.ConfirmationEmailSettings) siteapi.SiteConfirmationEmailResource
 	// The Reporting currency is the Workspace's, null until chosen; the sums are minor units.
 	// goverter:map Currency ReportingCurrency
@@ -743,15 +743,15 @@ type Converter interface {
 	// goverter:map FromEmail From
 	// goverter:map IntegrationID IntegrationId
 	// goverter:map OutboundMessageID OutboundMessageId | nilEntityID
-	// goverter:map FromName FromName | nilString
-	// goverter:map SendingSource SendingSource | nilString
+	// goverter:map FromName FromName | github.com/getsphericon/sphericon/gen/site:NewNilStringFromPtr
+	// goverter:map SendingSource SendingSource | github.com/getsphericon/sphericon/gen/site:NewNilStringFromPtr
 	CapturedMessageToResource(source *ent.CapturedMessage) siteapi.SiteCapturedMessageResource
 	// The list leaves the content out.
 	// goverter:map FromEmail From
 	// goverter:map IntegrationID IntegrationId
 	// goverter:map OutboundMessageID OutboundMessageId | nilEntityID
-	// goverter:map FromName FromName | nilString
-	// goverter:map SendingSource SendingSource | nilString
+	// goverter:map FromName FromName | github.com/getsphericon/sphericon/gen/site:NewNilStringFromPtr
+	// goverter:map SendingSource SendingSource | github.com/getsphericon/sphericon/gen/site:NewNilStringFromPtr
 	CapturedMessageToSummary(source *ent.CapturedMessage) siteapi.SiteCapturedMessageSummary
 	// goverter:useEmptyOnNil:slice
 	CapturedMessagesToSummaries(source []*ent.CapturedMessage) []siteapi.SiteCapturedMessageSummary
@@ -852,7 +852,7 @@ type Converter interface {
 	SendingDomainEnvelopesToResource(source []sendingdomains.Envelope) []siteapi.SendingDomainEnvelope
 	// goverter:useEmptyOnNil:slice
 	MailFromRecordsToResource(source []sendingdomains.MailFromRecord) []siteapi.MailFromRecord
-	// goverter:map Found | envelopeRecordFound
+	// goverter:map Found | github.com/getsphericon/sphericon/gen/site:NewNilBoolFromPtr
 	MailFromRecordToResource(source sendingdomains.MailFromRecord) siteapi.MailFromRecord
 	// goverter:map MailFrom | envelopeMailFrom
 	// goverter:map PermissionNeeded | envelopePermission
@@ -1176,19 +1176,14 @@ func count(n int) int32 { return narrow.Int32(n) }
 // maxPerDay narrows a rolling 24-hour limit to the contract's bounded int32.
 func maxPerDay(n int) siteapi.MaxPerDay { return siteapi.MaxPerDay(narrow.Int32(n)) }
 
-// nilString renders an optional value: null when there is none.
-func nilString(v *string) siteapi.NilString {
-	return convert.Nil[siteapi.NilString](v)
-}
-
 // nilEmailAddress renders an optional address: null when there is none.
 func nilEmailAddress(v *string) siteapi.NilEmailAddress {
-	return convert.Nil[siteapi.NilEmailAddress]((*siteapi.EmailAddress)(v))
+	return siteapi.NewNilEmailAddressFromPtr((*siteapi.EmailAddress)(v))
 }
 
 // nilEntityID renders an optional reference: null when there is none.
 func nilEntityID(v *int64) siteapi.NilEntityId {
-	return convert.Nil[siteapi.NilEntityId]((*siteapi.EntityId)(v))
+	return siteapi.NewNilEntityIdFromPtr((*siteapi.EntityId)(v))
 }
 
 const openFigureConfidence = siteapi.FigureConfidenceLow
@@ -1211,7 +1206,7 @@ func nilOpenRate(v *float32) siteapi.NilOpenRate {
 
 // nilInt32 renders a limit: null when there is none.
 func nilInt32(v *int) siteapi.NilInt32 {
-	return convert.Nil[siteapi.NilInt32](convert.Int32Ptr(v))
+	return siteapi.NewNilInt32FromPtr(convert.Int32Ptr(v))
 }
 
 // providerLimitSource is null exactly when the window has no limit (its source is empty).
@@ -1254,11 +1249,6 @@ func broadcastLimit(c Converter, v deferralcause.Cause) siteapi.NilSiteBroadcast
 		return siteapi.NilSiteBroadcastLimit{Null: true}
 	}
 	return siteapi.NewNilSiteBroadcastLimit(c.BroadcastLimitToResource(v))
-}
-
-// nilFloat32 renders a figure a Channel may not report: null when it does not.
-func nilFloat32(v *float32) siteapi.NilFloat32 {
-	return convert.Nil[siteapi.NilFloat32](v)
 }
 
 // broadcastContent is a Broadcast's content in the arm of its Channel: a oneOf is beyond
@@ -1347,22 +1337,22 @@ func transactionalError(m *ent.OutboundMessage) siteapi.NilString {
 
 // optStepID is a Step id absent when there is none.
 func optStepID(v *automationstep.ID) siteapi.OptStepId {
-	return convert.Opt[siteapi.OptStepId]((*siteapi.StepId)(v))
+	return siteapi.NewOptStepIdFromPtr((*siteapi.StepId)(v))
 }
 
 // nilStepID is the Step id an Automation message names, null for another kind of message.
 func nilStepID(v *automationstep.ID) siteapi.NilString {
-	return convert.Nil[siteapi.NilString]((*string)(v))
+	return siteapi.NewNilStringFromPtr((*string)(v))
 }
 
 // optEntityID is an id absent when there is none.
 func optEntityID(v *int64) siteapi.OptEntityId {
-	return convert.Opt[siteapi.OptEntityId]((*siteapi.EntityId)(v))
+	return siteapi.NewOptEntityIdFromPtr((*siteapi.EntityId)(v))
 }
 
 // durationSeconds is a duration in whole seconds, null when there was nothing to measure.
 func durationSeconds(d *time.Duration) siteapi.NilInt64 {
-	return convert.Nil[siteapi.NilInt64](convert.WholeSeconds(d))
+	return siteapi.NewNilInt64FromPtr(convert.WholeSeconds(d))
 }
 
 // workspaceTimezone is the Workspace time zone, UTC while an Owner has not set one (ADR 0057).
@@ -1372,17 +1362,17 @@ func workspaceTimezone(v *string) siteapi.TimeZoneName {
 
 // nilCurrencyCode is the Reporting currency, null until an Owner or Admin chooses one (ADR 0064).
 func nilCurrencyCode(v *string) siteapi.NilCurrencyCode {
-	return convert.Nil[siteapi.NilCurrencyCode]((*siteapi.CurrencyCode)(v))
+	return siteapi.NewNilCurrencyCodeFromPtr((*siteapi.CurrencyCode)(v))
 }
 
 // nilTimeZone is the User time zone (ADR 0068), null while the app follows the browser.
 func nilTimeZone(v *string) siteapi.NilTimeZoneName {
-	return convert.Nil[siteapi.NilTimeZoneName]((*siteapi.TimeZoneName)(v))
+	return siteapi.NewNilTimeZoneNameFromPtr((*siteapi.TimeZoneName)(v))
 }
 
 // nilRegionalFormat is the User's Regional format, null while the app follows the Instance's language.
 func nilRegionalFormat(v *string) siteapi.NilRegionalFormat {
-	return convert.Nil[siteapi.NilRegionalFormat]((*siteapi.RegionalFormat)(v))
+	return siteapi.NewNilRegionalFormatFromPtr((*siteapi.RegionalFormat)(v))
 }
 
 func controlGroupShare(v int) siteapi.ControlGroupShare {
@@ -1395,7 +1385,7 @@ func attributionWindowDays(v int) siteapi.AttributionWindowDays {
 
 // nilCountryCode is a country of a sending rule, null for the Channel's own.
 func nilCountryCode(v *string) siteapi.NilCountryCode {
-	return convert.Nil[siteapi.NilCountryCode]((*siteapi.CountryCode)(v))
+	return siteapi.NewNilCountryCodeFromPtr((*siteapi.CountryCode)(v))
 }
 
 // nilFrequencyCapMaxMessages is a Frequency cap's maximum, null where the row removes the cap.
@@ -1414,11 +1404,9 @@ func nilFrequencyCapPeriodMinutes(v *int) siteapi.NilFrequencyCapPeriodMinutes {
 
 func minuteOfDay(v int) siteapi.MinuteOfDay { return siteapi.MinuteOfDay(narrow.Int32(v)) }
 
-func nilDate(v *time.Time) siteapi.NilDate { return convert.Nil[siteapi.NilDate](v) }
-
 // nilTimestamp is a required time that may be null (the first Order of a Workspace that sent none).
 func nilTimestamp(v *time.Time) siteapi.NilTimestamp {
-	return convert.Nil[siteapi.NilTimestamp]((*siteapi.Timestamp)(v))
+	return siteapi.NewNilTimestampFromPtr((*siteapi.Timestamp)(v))
 }
 
 // automationVersionOrNull is a version of the Automation, or null when it has none.
@@ -1662,7 +1650,7 @@ func automationTrigger(c Converter, v *ent.AutomationVersion) (siteapi.Automatio
 		ev := siteapi.EventTrigger{
 			Kind: siteapi.EventTriggerKindEvent, Action: t.Matcher.Action,
 			EntryPolicy: c.EntryPolicyToResource(v.EntryPolicy), Cooldown: siteapi.EntryCooldown(narrow.Int32(v.CooldownSeconds)),
-			EnrollmentKey: optString(v.EnrollmentKey),
+			EnrollmentKey: siteapi.NewOptStringFromPtr(v.EnrollmentKey),
 		}
 		if t.Matcher.Filter != nil {
 			f, err := convert.Document[siteapi.EventFilter](*t.Matcher.Filter)
@@ -1745,15 +1733,11 @@ func ruleCondition(g conditiontree.Rule) (siteapi.RuleCondition, error) {
 }
 
 func optTimestamp(v *time.Time) siteapi.OptTimestamp {
-	return convert.Opt[siteapi.OptTimestamp]((*siteapi.Timestamp)(v))
+	return siteapi.NewOptTimestampFromPtr((*siteapi.Timestamp)(v))
 }
 
 func optInt32(v *int) siteapi.OptInt32 {
-	return convert.Opt[siteapi.OptInt32](convert.Int32Ptr(v))
-}
-
-func optString(v *string) siteapi.OptString {
-	return convert.Opt[siteapi.OptString](v)
+	return siteapi.NewOptInt32FromPtr(convert.Int32Ptr(v))
 }
 
 // optEmail is an address, unset when there is none.
@@ -1892,7 +1876,7 @@ func enrollmentFailure(c Converter, r ent.AutomationRun) siteapi.OptEnrollmentFa
 	return siteapi.NewOptEnrollmentFailure(siteapi.EnrollmentFailure{
 		Kind:    c.EnrollmentFailureKindToResource(*r.FailureKind),
 		Status:  optInt32(r.FailureStatus),
-		Excerpt: optString(r.FailureExcerpt),
+		Excerpt: siteapi.NewOptStringFromPtr(r.FailureExcerpt),
 	})
 }
 
@@ -2058,10 +2042,6 @@ func nilAbuseWarning(c Converter, v *abusewarning.Warning) siteapi.NilAbuseWarni
 
 func windowHours(d time.Duration) int32 { return narrow.Int32(d / time.Hour) }
 
-func nilFloat64(v *float64) siteapi.NilFloat64 {
-	return convert.Nil[siteapi.NilFloat64](v)
-}
-
 // revision is a row's revision (ADR 0119) as the contract carries it.
 func revision(v int64) siteapi.Revision {
 	return siteapi.Revision(v)
@@ -2077,9 +2057,6 @@ func ownershipRecordType(trackingdomains.OwnershipRecord) siteapi.DnsRecordType 
 func contactCsvExportURL(l contactsexport.Link) string {
 	return sitelinks.ContactCsvExportsDownload(strconv.FormatInt(l.WorkspaceID, 10), l.Token).String()
 }
-
-// envelopeRecordFound is null when DNS could not answer the lookup.
-func envelopeRecordFound(v *bool) siteapi.NilBool { return convert.Nil[siteapi.NilBool](v) }
 
 // envelopeMailFrom is an envelope's custom MAIL FROM, null for any other envelope.
 func envelopeMailFrom(c Converter, v *messaging.MailFrom) siteapi.NilSendingDomainMailFrom {
@@ -2099,7 +2076,7 @@ func envelopePermission(v string) siteapi.NilString {
 
 // envelopeCheckedAt is when an envelope was read, null when it never was.
 func envelopeCheckedAt(v *time.Time) siteapi.NilTimestamp {
-	return convert.Nil[siteapi.NilTimestamp]((*siteapi.Timestamp)(v))
+	return siteapi.NewNilTimestampFromPtr((*siteapi.Timestamp)(v))
 }
 
 // nilAuditCredential is an entry's credential, null when the entry stores none.

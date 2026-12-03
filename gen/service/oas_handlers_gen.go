@@ -39,6 +39,9 @@ func (c *codeRecorder) Unwrap() http.ResponseWriter {
 //
 // DELETE /workspaces/{workspaceId}/holds/{key}
 func (s *Server) handleServiceHoldsClearRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/workspaces/{workspaceId}/holds/{key}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -161,8 +164,9 @@ func (s *Server) handleServiceHoldsClearRequest(args [2]string, argsEscaped bool
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -187,7 +191,8 @@ func (s *Server) handleServiceHoldsClearRequest(args [2]string, argsEscaped bool
 					In:   "path",
 				}: params.Key,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -243,6 +248,9 @@ func (s *Server) handleServiceHoldsClearRequest(args [2]string, argsEscaped bool
 //
 // GET /workspaces/{workspaceId}/holds
 func (s *Server) handleServiceHoldsListRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/workspaces/{workspaceId}/holds"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -365,8 +373,9 @@ func (s *Server) handleServiceHoldsListRequest(args [1]string, argsEscaped bool,
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -387,7 +396,8 @@ func (s *Server) handleServiceHoldsListRequest(args [1]string, argsEscaped bool,
 					In:   "path",
 				}: params.WorkspaceId,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -445,6 +455,9 @@ func (s *Server) handleServiceHoldsListRequest(args [1]string, argsEscaped bool,
 //
 // PUT /workspaces/{workspaceId}/holds/{key}
 func (s *Server) handleServiceHoldsSetRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/workspaces/{workspaceId}/holds/{key}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -567,8 +580,9 @@ func (s *Server) handleServiceHoldsSetRequest(args [2]string, argsEscaped bool, 
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -579,8 +593,9 @@ func (s *Server) handleServiceHoldsSetRequest(args [2]string, argsEscaped bool, 
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -608,7 +623,8 @@ func (s *Server) handleServiceHoldsSetRequest(args [2]string, argsEscaped bool, 
 					In:   "path",
 				}: params.Key,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -664,6 +680,9 @@ func (s *Server) handleServiceHoldsSetRequest(args [2]string, argsEscaped bool, 
 //
 // GET /identity
 func (s *Server) handleServiceIdentityGetRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/identity"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -793,6 +812,7 @@ func (s *Server) handleServiceIdentityGetRequest(args [0]string, argsEscaped boo
 			Body:             nil,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
+			ParamsStruct:     nil,
 			Raw:              r,
 		}
 
@@ -854,6 +874,9 @@ func (s *Server) handleServiceIdentityGetRequest(args [0]string, argsEscaped boo
 //
 // GET /domains/changes
 func (s *Server) handleServiceTrackingHostFeedListRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/domains/changes"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -976,8 +999,9 @@ func (s *Server) handleServiceTrackingHostFeedListRequest(args [0]string, argsEs
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -1002,7 +1026,8 @@ func (s *Server) handleServiceTrackingHostFeedListRequest(args [0]string, argsEs
 					In:   "query",
 				}: params.Limit,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -1059,6 +1084,9 @@ func (s *Server) handleServiceTrackingHostFeedListRequest(args [0]string, argsEs
 //
 // GET /usage
 func (s *Server) handleServiceUsageListRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/usage"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -1181,8 +1209,9 @@ func (s *Server) handleServiceUsageListRequest(args [0]string, argsEscaped bool,
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -1211,7 +1240,8 @@ func (s *Server) handleServiceUsageListRequest(args [0]string, argsEscaped bool,
 					In:   "query",
 				}: params.PageSize,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -1271,6 +1301,9 @@ func (s *Server) handleServiceUsageListRequest(args [0]string, argsEscaped bool,
 //
 // GET /users/changes
 func (s *Server) handleServiceUserFeedListRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/users/changes"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -1393,8 +1426,9 @@ func (s *Server) handleServiceUserFeedListRequest(args [0]string, argsEscaped bo
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -1419,7 +1453,8 @@ func (s *Server) handleServiceUserFeedListRequest(args [0]string, argsEscaped bo
 					In:   "query",
 				}: params.Limit,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -1478,6 +1513,9 @@ func (s *Server) handleServiceUserFeedListRequest(args [0]string, argsEscaped bo
 //
 // GET /workspaces/changes
 func (s *Server) handleServiceWorkspaceFeedListRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/workspaces/changes"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -1600,8 +1638,9 @@ func (s *Server) handleServiceWorkspaceFeedListRequest(args [0]string, argsEscap
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -1626,7 +1665,8 @@ func (s *Server) handleServiceWorkspaceFeedListRequest(args [0]string, argsEscap
 					In:   "query",
 				}: params.Limit,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -1684,6 +1724,9 @@ func (s *Server) handleServiceWorkspaceFeedListRequest(args [0]string, argsEscap
 //
 // GET /workspaces/{workspaceId}/usage
 func (s *Server) handleServiceWorkspaceUsageGetRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/workspaces/{workspaceId}/usage"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -1806,8 +1849,9 @@ func (s *Server) handleServiceWorkspaceUsageGetRequest(args [1]string, argsEscap
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -1832,7 +1876,8 @@ func (s *Server) handleServiceWorkspaceUsageGetRequest(args [1]string, argsEscap
 					In:   "query",
 				}: params.Period,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (

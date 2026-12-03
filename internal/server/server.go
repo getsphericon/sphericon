@@ -117,11 +117,11 @@ func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, client *ent.C
 	// Collect API — /collect (x-collect-key via generated SecurityHandler).
 	observer := intakeObserver{now: site.Clock}
 	colSrv, err := collectapi.NewServer(
-		collect,
+		collectErrors{Handler: collect, observer: observer},
 		apiauth.NewCollectSecurityHandler(client),
 		collectapi.WithPathPrefix(paths.Collect),
 		collectapi.WithMiddleware(observer.observeTracking),
-		collectapi.WithErrorHandler(observer.trackingError),
+		collectapi.WithErrorHandler(problem.ErrorHandler),
 	)
 	if err != nil {
 		return nil, err
@@ -188,11 +188,11 @@ func ExternalSecurity(client *ent.Client, admit *admission.Module, deps apiexter
 func NewExternalAPI(deps apiexternal.Deps, security *apiauth.ExternalSecurityHandler) (http.Handler, error) {
 	observer := intakeObserver{now: deps.Clock}
 	srv, err := externalapi.NewServer(
-		apiexternal.NewHandlers(deps),
+		externalErrors{Handler: apiexternal.NewHandlers(deps), observer: observer},
 		security,
 		externalapi.WithPathPrefix(paths.API),
 		externalapi.WithMiddleware(observer.observeTracking),
-		externalapi.WithErrorHandler(observer.trackingError),
+		externalapi.WithErrorHandler(problem.ErrorHandler),
 	)
 	if err != nil {
 		return nil, err

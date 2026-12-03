@@ -40,6 +40,6 @@ which a theme override of `Paper` had to correct.
 4. **The Inspector's inputs are named by a patch until the editor names them.** Its controls carry no
    accessible name: a row's label is a `<label>` tied to nothing, and a side's or corner's input
    shows only an icon, which fails the accessibility check of every page with the editor (rule 17).
-   `patches/@react-email__editor@1.8.12.patch` names each control by its row's label
+   `patches/@react-email__editor@1.8.14.patch` names each control by its row's label
    (`aria-labelledby`) and each side's and corner's input by its side ("Padding top", "Border left
    width"). It is dropped once the editor ships the fix.

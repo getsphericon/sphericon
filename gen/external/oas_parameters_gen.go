@@ -9,6 +9,7 @@ import (
 
 	"github.com/go-faster/errors"
 	"github.com/ogen-go/ogen/conv"
+	ht "github.com/ogen-go/ogen/http"
 	"github.com/ogen-go/ogen/middleware"
 	"github.com/ogen-go/ogen/ogenerrors"
 	"github.com/ogen-go/ogen/uri"
@@ -3473,6 +3474,8 @@ type ContactsExportParams struct {
 	ID OptEntityId `json:",omitempty,omitzero"`
 	// The contact's email address.
 	Email OptEmailAddress `json:",omitempty,omitzero"`
+	// Auto-generated parameter for the Accept header.
+	Accept ht.AcceptHeader
 }
 
 func unpackContactsExportParams(packed middleware.Parameters) (params ContactsExportParams) {
@@ -3494,11 +3497,21 @@ func unpackContactsExportParams(packed middleware.Parameters) (params ContactsEx
 			params.Email = v.(OptEmailAddress)
 		}
 	}
+	{
+		key := middleware.ParameterKey{
+			Name: "Accept",
+			In:   "header",
+		}
+		if v, ok := packed[key]; ok {
+			params.Accept = v.(ht.AcceptHeader)
+		}
+	}
 	return params
 }
 
 func decodeContactsExportParams(args [0]string, argsEscaped bool, r *http.Request) (params ContactsExportParams, _ error) {
 	q := uri.NewQueryDecoder(r.URL.Query())
+	h := uri.NewHeaderDecoder(r.Header)
 	// Decode query: id.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
@@ -3607,6 +3620,27 @@ func decodeContactsExportParams(args [0]string, argsEscaped bool, r *http.Reques
 		return params, &ogenerrors.DecodeParamError{
 			Name: "email",
 			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode header: Accept.
+	if err := func() error {
+		cfg := uri.HeaderParameterDecodingConfig{
+			Name:    "Accept",
+			Explode: false,
+		}
+		if err := h.HasParam(cfg); err == nil {
+			if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+				return params.Accept.DecodeURI(d)
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "Accept",
+			In:   "header",
 			Err:  err,
 		}
 	}

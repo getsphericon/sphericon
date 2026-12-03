@@ -40,6 +40,9 @@ func (c *codeRecorder) Unwrap() http.ResponseWriter {
 //
 // POST /auth/login
 func (s *Server) handleStaffAuthLoginRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/auth/login"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -118,8 +121,9 @@ func (s *Server) handleStaffAuthLoginRequest(args [0]string, argsEscaped bool, w
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -138,6 +142,7 @@ func (s *Server) handleStaffAuthLoginRequest(args [0]string, argsEscaped bool, w
 			Body:             request,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
+			ParamsStruct:     nil,
 			Raw:              r,
 		}
 
@@ -195,6 +200,9 @@ func (s *Server) handleStaffAuthLoginRequest(args [0]string, argsEscaped bool, w
 //
 // POST /auth/logout
 func (s *Server) handleStaffAuthLogoutRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/auth/logout"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -324,6 +332,7 @@ func (s *Server) handleStaffAuthLogoutRequest(args [0]string, argsEscaped bool, 
 			Body:             nil,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
+			ParamsStruct:     nil,
 			Raw:              r,
 		}
 
@@ -382,6 +391,9 @@ func (s *Server) handleStaffAuthLogoutRequest(args [0]string, argsEscaped bool, 
 //
 // POST /auth/second-factor
 func (s *Server) handleStaffAuthSecondFactorRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/auth/second-factor"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -460,8 +472,9 @@ func (s *Server) handleStaffAuthSecondFactorRequest(args [0]string, argsEscaped 
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -480,6 +493,7 @@ func (s *Server) handleStaffAuthSecondFactorRequest(args [0]string, argsEscaped 
 			Body:             request,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
+			ParamsStruct:     nil,
 			Raw:              r,
 		}
 
@@ -537,6 +551,9 @@ func (s *Server) handleStaffAuthSecondFactorRequest(args [0]string, argsEscaped 
 //
 // POST /instance/notice/acknowledge
 func (s *Server) handleStaffInstanceAcknowledgeNoticeRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/instance/notice/acknowledge"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -666,6 +683,7 @@ func (s *Server) handleStaffInstanceAcknowledgeNoticeRequest(args [0]string, arg
 			Body:             nil,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
+			ParamsStruct:     nil,
 			Raw:              r,
 		}
 
@@ -724,6 +742,9 @@ func (s *Server) handleStaffInstanceAcknowledgeNoticeRequest(args [0]string, arg
 //
 // DELETE /instance/default-send-cap
 func (s *Server) handleStaffInstanceClearDefaultSendCapRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/instance/default-send-cap"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -853,6 +874,7 @@ func (s *Server) handleStaffInstanceClearDefaultSendCapRequest(args [0]string, a
 			Body:             nil,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
+			ParamsStruct:     nil,
 			Raw:              r,
 		}
 
@@ -909,6 +931,9 @@ func (s *Server) handleStaffInstanceClearDefaultSendCapRequest(args [0]string, a
 //
 // GET /instance
 func (s *Server) handleStaffInstanceGetStateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/instance"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -1038,6 +1063,7 @@ func (s *Server) handleStaffInstanceGetStateRequest(args [0]string, argsEscaped 
 			Body:             nil,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
+			ParamsStruct:     nil,
 			Raw:              r,
 		}
 
@@ -1095,6 +1121,9 @@ func (s *Server) handleStaffInstanceGetStateRequest(args [0]string, argsEscaped 
 //
 // GET /instance/audit-entries
 func (s *Server) handleStaffInstanceListAuditEntriesRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/instance/audit-entries"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -1217,8 +1246,9 @@ func (s *Server) handleStaffInstanceListAuditEntriesRequest(args [0]string, args
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -1243,7 +1273,8 @@ func (s *Server) handleStaffInstanceListAuditEntriesRequest(args [0]string, args
 					In:   "query",
 				}: params.Limit,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -1300,6 +1331,9 @@ func (s *Server) handleStaffInstanceListAuditEntriesRequest(args [0]string, args
 //
 // GET /instance/telemetry/preview
 func (s *Server) handleStaffInstancePreviewTelemetryReportRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/instance/telemetry/preview"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -1429,6 +1463,7 @@ func (s *Server) handleStaffInstancePreviewTelemetryReportRequest(args [0]string
 			Body:             nil,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
+			ParamsStruct:     nil,
 			Raw:              r,
 		}
 
@@ -1487,6 +1522,9 @@ func (s *Server) handleStaffInstancePreviewTelemetryReportRequest(args [0]string
 //
 // PUT /instance/default-send-cap
 func (s *Server) handleStaffInstanceSetDefaultSendCapRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/instance/default-send-cap"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -1611,8 +1649,9 @@ func (s *Server) handleStaffInstanceSetDefaultSendCapRequest(args [0]string, arg
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -1631,6 +1670,7 @@ func (s *Server) handleStaffInstanceSetDefaultSendCapRequest(args [0]string, arg
 			Body:             request,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
+			ParamsStruct:     nil,
 			Raw:              r,
 		}
 
@@ -1687,6 +1727,9 @@ func (s *Server) handleStaffInstanceSetDefaultSendCapRequest(args [0]string, arg
 //
 // PUT /instance/telemetry
 func (s *Server) handleStaffInstanceSetTelemetryRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/instance/telemetry"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -1811,8 +1854,9 @@ func (s *Server) handleStaffInstanceSetTelemetryRequest(args [0]string, argsEsca
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -1831,6 +1875,7 @@ func (s *Server) handleStaffInstanceSetTelemetryRequest(args [0]string, argsEsca
 			Body:             request,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
+			ParamsStruct:     nil,
 			Raw:              r,
 		}
 
@@ -1887,6 +1932,9 @@ func (s *Server) handleStaffInstanceSetTelemetryRequest(args [0]string, argsEsca
 //
 // GET /me
 func (s *Server) handleStaffMeGetRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/me"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -2016,6 +2064,7 @@ func (s *Server) handleStaffMeGetRequest(args [0]string, argsEscaped bool, w htt
 			Body:             nil,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
+			ParamsStruct:     nil,
 			Raw:              r,
 		}
 
@@ -2073,6 +2122,9 @@ func (s *Server) handleStaffMeGetRequest(args [0]string, argsEscaped bool, w htt
 //
 // POST /signup-items
 func (s *Server) handleStaffSignupItemsCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/signup-items"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -2197,8 +2249,9 @@ func (s *Server) handleStaffSignupItemsCreateRequest(args [0]string, argsEscaped
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -2217,6 +2270,7 @@ func (s *Server) handleStaffSignupItemsCreateRequest(args [0]string, argsEscaped
 			Body:             request,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
+			ParamsStruct:     nil,
 			Raw:              r,
 		}
 
@@ -2276,6 +2330,9 @@ func (s *Server) handleStaffSignupItemsCreateRequest(args [0]string, argsEscaped
 //
 // DELETE /signup-items/{id}
 func (s *Server) handleStaffSignupItemsDeleteRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/signup-items/{id}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -2398,8 +2455,9 @@ func (s *Server) handleStaffSignupItemsDeleteRequest(args [1]string, argsEscaped
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -2420,7 +2478,8 @@ func (s *Server) handleStaffSignupItemsDeleteRequest(args [1]string, argsEscaped
 					In:   "path",
 				}: params.ID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -2476,6 +2535,9 @@ func (s *Server) handleStaffSignupItemsDeleteRequest(args [1]string, argsEscaped
 //
 // GET /signup-items/{id}
 func (s *Server) handleStaffSignupItemsGetRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/signup-items/{id}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -2598,8 +2660,9 @@ func (s *Server) handleStaffSignupItemsGetRequest(args [1]string, argsEscaped bo
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -2620,7 +2683,8 @@ func (s *Server) handleStaffSignupItemsGetRequest(args [1]string, argsEscaped bo
 					In:   "path",
 				}: params.ID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -2676,6 +2740,9 @@ func (s *Server) handleStaffSignupItemsGetRequest(args [1]string, argsEscaped bo
 //
 // GET /signup-items
 func (s *Server) handleStaffSignupItemsListRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/signup-items"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -2805,6 +2872,7 @@ func (s *Server) handleStaffSignupItemsListRequest(args [0]string, argsEscaped b
 			Body:             nil,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
+			ParamsStruct:     nil,
 			Raw:              r,
 		}
 
@@ -2862,6 +2930,9 @@ func (s *Server) handleStaffSignupItemsListRequest(args [0]string, argsEscaped b
 //
 // GET /signup-items/{id}/versions
 func (s *Server) handleStaffSignupItemsListVersionsRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/signup-items/{id}/versions"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -2984,8 +3055,9 @@ func (s *Server) handleStaffSignupItemsListVersionsRequest(args [1]string, argsE
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -3006,7 +3078,8 @@ func (s *Server) handleStaffSignupItemsListVersionsRequest(args [1]string, argsE
 					In:   "path",
 				}: params.ID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -3064,6 +3137,9 @@ func (s *Server) handleStaffSignupItemsListVersionsRequest(args [1]string, argsE
 //
 // POST /signup-items/{id}/versions
 func (s *Server) handleStaffSignupItemsPublishRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/signup-items/{id}/versions"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -3186,8 +3262,9 @@ func (s *Server) handleStaffSignupItemsPublishRequest(args [1]string, argsEscape
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -3198,8 +3275,9 @@ func (s *Server) handleStaffSignupItemsPublishRequest(args [1]string, argsEscape
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -3223,7 +3301,8 @@ func (s *Server) handleStaffSignupItemsPublishRequest(args [1]string, argsEscape
 					In:   "path",
 				}: params.ID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -3280,6 +3359,9 @@ func (s *Server) handleStaffSignupItemsPublishRequest(args [1]string, argsEscape
 //
 // PUT /signup-items/order
 func (s *Server) handleStaffSignupItemsReorderRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/signup-items/order"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -3404,8 +3486,9 @@ func (s *Server) handleStaffSignupItemsReorderRequest(args [0]string, argsEscape
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -3424,6 +3507,7 @@ func (s *Server) handleStaffSignupItemsReorderRequest(args [0]string, argsEscape
 			Body:             request,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
+			ParamsStruct:     nil,
 			Raw:              r,
 		}
 
@@ -3481,6 +3565,9 @@ func (s *Server) handleStaffSignupItemsReorderRequest(args [0]string, argsEscape
 //
 // PUT /signup-items/{id}/draft
 func (s *Server) handleStaffSignupItemsSaveDraftRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/signup-items/{id}/draft"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -3603,8 +3690,9 @@ func (s *Server) handleStaffSignupItemsSaveDraftRequest(args [1]string, argsEsca
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -3615,8 +3703,9 @@ func (s *Server) handleStaffSignupItemsSaveDraftRequest(args [1]string, argsEsca
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -3640,7 +3729,8 @@ func (s *Server) handleStaffSignupItemsSaveDraftRequest(args [1]string, argsEsca
 					In:   "path",
 				}: params.ID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
@@ -3697,6 +3787,9 @@ func (s *Server) handleStaffSignupItemsSaveDraftRequest(args [1]string, argsEsca
 //
 // PATCH /signup-items/{id}
 func (s *Server) handleStaffSignupItemsUpdateRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/signup-items/{id}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
@@ -3819,8 +3912,9 @@ func (s *Server) handleStaffSignupItemsUpdateRequest(args [1]string, argsEscaped
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeParams", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
 		return
 	}
 
@@ -3831,8 +3925,9 @@ func (s *Server) handleStaffSignupItemsUpdateRequest(args [1]string, argsEscaped
 			OperationContext: opErrContext,
 			Err:              err,
 		}
-		defer recordError("DecodeRequest", err)
-		s.cfg.ErrorHandler(ctx, w, r, err)
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
 		return
 	}
 	defer func() {
@@ -3856,7 +3951,8 @@ func (s *Server) handleStaffSignupItemsUpdateRequest(args [1]string, argsEscaped
 					In:   "path",
 				}: params.ID,
 			},
-			Raw: r,
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (

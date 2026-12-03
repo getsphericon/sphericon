@@ -58,38 +58,12 @@ type getter[T any] interface {
 	Get() (T, bool)
 }
 
-// Ptr returns a pointer to the option's value, or nil when it is unset/null.
-func Ptr[T any, O getter[T]](o O) *T {
-	if v, ok := o.Get(); ok {
-		return &v
-	}
-	return nil
-}
-
-// PtrVia is Ptr of the option's value mapped through f, nil when it is unset/null: an optional
+// PtrVia is a pointer to the option's value mapped through f, nil when it is unset/null: an optional
 // enum of a request goes through its Inputs enum method,
 // PtrVia(o, c.SignupSource).
 func PtrVia[S any, T any, O getter[S]](o O, f func(S) T) *T {
 	if v, ok := o.Get(); ok {
 		return new(f(v))
-	}
-	return nil
-}
-
-// Int64Ptr is like Ptr but coerces named int64 option values (e.g. an EntityId)
-// down to *int64, the type ent's Nillable setters take.
-func Int64Ptr[T ~int64, O getter[T]](o O) *int64 {
-	if v, ok := o.Get(); ok {
-		return new(int64(v))
-	}
-	return nil
-}
-
-// StringPtr is like Ptr but coerces named string option values (e.g. a
-// TimeZoneName scalar) down to *string, the type ent's Nillable setters take.
-func StringPtr[T ~string, O getter[T]](o O) *string {
-	if v, ok := o.Get(); ok {
-		return new(string(v))
 	}
 	return nil
 }
@@ -182,33 +156,18 @@ func DocObject[M ~map[string]jx.Raw](doc json.RawMessage) M {
 	return out
 }
 
-// Nil is the ogen Nil* value N of v (NilInt64, NilCurrencyCode, ...): null when v is nil. Every
-// surface's package has its own N, so its mapper names the type and the rule stays here.
-func Nil[N any, T any, P interface {
-	*N
-	SetTo(v T)
-	SetToNull()
-}](v *T) N {
-	var n N
-	if v == nil {
-		P(&n).SetToNull()
-	} else {
-		P(&n).SetTo(*v)
-	}
-	return n
-}
-
-// NilVia is Nil of v mapped through f, null when v is nil: a nullable object goes through its
-// converter's method, NilVia[siteapi.NilSendCap](v, c.SendCapToResource).
+// NilVia is the ogen Nil* value N of v mapped through f, null when v is nil: a nullable object
+// goes through its converter's method, NilVia[siteapi.NilSendCap](v, c.SendCapToResource). A
+// value that needs no mapping takes the type's own NewNil*FromPtr.
 func NilVia[N any, S any, T any, P interface {
 	*N
 	SetTo(v T)
 	SetToNull()
 }](v *S, f func(S) T) N {
 	if v == nil {
-		return Nil[N, T, P](nil)
+		return nilOf[N, T, P](nil)
 	}
-	return Nil[N, T, P](new(f(*v)))
+	return nilOf[N, T, P](new(f(*v)))
 }
 
 // setter is implemented by the pointer to every ogen Opt*/OptNil*/Nil* value type.
@@ -217,26 +176,14 @@ type setter[O any, T any] interface {
 	SetTo(v T)
 }
 
-// Opt is the ogen Opt* or OptNil* value O of v (OptString, OptNilTimestamp, ...): absent when v is
-// nil. A response never has an OptNil* (ADR 0197): it says null with Nil. As with Nil, every
-// surface's package has its own O, so its mapper names the type and the rule stays here. A named
-// contract scalar takes a converted pointer: Opt[siteapi.OptEmailAddress]((*siteapi.EmailAddress)(v)).
-func Opt[O any, T any, P setter[O, T]](v *T) O {
-	var o O
-	if v != nil {
-		P(&o).SetTo(*v)
-	}
-	return o
-}
-
-// OptVia is Opt of v mapped through f, absent when v is nil: an optional enum goes through its
-// converter's enum method, OptVia[siteapi.OptTrackingReason](v, c.TrackingReasonToResource).
+// OptVia is the ogen Opt* value O of v mapped through f, absent when v is nil: an optional enum
+// goes through its converter's enum method, OptVia[siteapi.OptTrackingReason](v,
+// c.TrackingReasonToResource). A value that needs no mapping takes the type's own NewOpt*FromPtr.
 func OptVia[O any, S any, T any, P setter[O, T]](v *S, f func(S) T) O {
 	if v == nil {
-		var o O
-		return o
+		return optOf[O, T, P](nil)
 	}
-	return Opt[O, T, P](new(f(*v)))
+	return optOf[O, T, P](new(f(*v)))
 }
 
 // OptNonZero is the ogen Opt* or OptNil* value O of v, absent when v is its zero value: an empty
@@ -244,10 +191,9 @@ func OptVia[O any, S any, T any, P setter[O, T]](v *S, f func(S) T) O {
 func OptNonZero[O any, T comparable, P setter[O, T]](v T) O {
 	var zero T
 	if v == zero {
-		var o O
-		return o
+		return optOf[O, T, P](nil)
 	}
-	return Opt[O, T, P](&v)
+	return optOf[O, T, P](&v)
 }
 
 // NilNonZero is the ogen Nil* value N of v, null when v is its zero value: an empty text a
@@ -259,9 +205,9 @@ func NilNonZero[N any, T comparable, P interface {
 }](v T) N {
 	var zero T
 	if v == zero {
-		return Nil[N, T, P](nil)
+		return nilOf[N, T, P](nil)
 	}
-	return Nil[N, T, P](&v)
+	return nilOf[N, T, P](&v)
 }
 
 // Document is a stored document (a jsonb column's Go value, ADR 0169) as the contract's typed model
@@ -288,7 +234,7 @@ func OptObject[O any, M ~map[string]jx.Raw, P setter[O, M]](m M) O {
 		var o O
 		return o
 	}
-	return Opt[O, M, P](&m)
+	return optOf[O, M, P](&m)
 }
 
 // NilObject is the ogen Nil* value N of an opaque object, null when m is nil.
@@ -298,9 +244,9 @@ func NilObject[N any, M ~map[string]jx.Raw, P interface {
 	SetToNull()
 }](m M) N {
 	if m == nil {
-		return Nil[N, M, P](nil)
+		return nilOf[N, M, P](nil)
 	}
-	return Nil[N, M, P](&m)
+	return nilOf[N, M, P](&m)
 }
 
 // RawObject is a stored JSON object as an ogen Record<unknown> (the reverse of RawMap): nil when it
@@ -335,4 +281,30 @@ func WholeSeconds(d *time.Duration) *int64 {
 		return nil
 	}
 	return new(int64(d.Seconds()))
+}
+
+// nilOf is the ogen Nil* value N of v, null when v is nil: the NewNil*FromPtr of a type the
+// helpers above know only as N.
+func nilOf[N any, T any, P interface {
+	*N
+	SetTo(v T)
+	SetToNull()
+}](v *T) N {
+	var n N
+	if v == nil {
+		P(&n).SetToNull()
+	} else {
+		P(&n).SetTo(*v)
+	}
+	return n
+}
+
+// optOf is the ogen Opt* or OptNil* value O of v, absent when v is nil: the NewOpt*FromPtr of a
+// type the helpers above know only as O.
+func optOf[O any, T any, P setter[O, T]](v *T) O {
+	var o O
+	if v != nil {
+		P(&o).SetTo(*v)
+	}
+	return o
 }

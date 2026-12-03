@@ -48,7 +48,7 @@ func (c *ConverterImpl) InstanceStateToResource(source instancestates.State) sta
 	var staffapiStaffInstanceState staff.StaffInstanceState
 	staffapiStaffInstanceState.Telemetry = c.instancestatesSettingToStaffapiStaffInstanceTelemetry(source.Telemetry)
 	staffapiStaffInstanceState.NoticeAcknowledged = source.NoticeAcknowledged
-	staffapiStaffInstanceState.LatestRelease = optString(source.LatestRelease)
+	staffapiStaffInstanceState.LatestRelease = staff.NewOptStringFromPtr(source.LatestRelease)
 	staffapiStaffInstanceState.LicenseExpiredAt = optLapse(source.LicenseExpiredAt)
 	staffapiStaffInstanceState.TelemetrySchemaUrl = source.TelemetrySchemaURL
 	staffapiStaffInstanceState.DefaultSendCap = optDefaultSendCap(c, source.DefaultSendCap)

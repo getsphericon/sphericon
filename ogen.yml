@@ -5,3 +5,8 @@
 # operation lacks that response (`auto` would fall back to a sum type per operation in silence).
 generator:
   convenient_errors: 'on'
+  # Opt*, Nil* and OptNil* get Ptr() and their New*FromPtr constructors, so a converter moves
+  # between them and a pointer through ogen's methods.
+  features:
+    enable:
+      - schema/optional_pointers

@@ -109,6 +109,6 @@ func (h *Handlers) SiteAuditSetRetention(ctx context.Context, req *siteapi.SiteA
 func retentionResource(window auditlog.RetentionWindow) *siteapi.SiteAuditRetention {
 	return &siteapi.SiteAuditRetention{
 		Revision:      siteapi.Revision(window.Revision),
-		RetentionDays: convert.Nil[siteapi.NilRetentionDays]((*siteapi.RetentionDays)(convert.Int32Ptr(window.Days))),
+		RetentionDays: siteapi.NewNilRetentionDaysFromPtr((*siteapi.RetentionDays)(convert.Int32Ptr(window.Days))),
 	}
 }

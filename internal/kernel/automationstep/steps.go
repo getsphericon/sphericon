@@ -11,8 +11,7 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
-
-	"github.com/google/uuid"
+	"uuid"
 
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
@@ -468,7 +467,7 @@ func (e *BadIDError) Error() string { return ErrBadID.Error() + ": " + e.Detail 
 func (e *BadIDError) Unwrap() error { return ErrBadID }
 
 // NewID mints the id of a Step or a path.
-func NewID() ID { return ID(uuid.NewString()) }
+func NewID() ID { return ID(uuid.New().String()) }
 
 // Identify gives the root path, each Step of the tree and each path of its forks that has no id
 // one from mint, and keeps an id it holds. An id that is not a UUID in its lowercase text form, or that two of them share, is a

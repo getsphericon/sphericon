@@ -2,9 +2,10 @@
 // contract's Problem (RFC 7807), the `default` response every operation declares. ogen reduces
 // that response to one error type per surface (ogen.yml, convenient errors): a handler returns
 // its success type or an error, and the surface's NewError hands the error to the function of
-// this package named after it (Site, External, ...), which ogen then encodes. The decoding
-// failures ogen meets before a handler runs reach the server's error handler, which renders them
-// with Of too, so a request is answered alike wherever it failed.
+// this package named after it (Site, External, ...), which ogen then encodes. The security and
+// decoding failures ogen meets before a handler runs reach NewError too; the server's error
+// handler gets only what ogen cannot answer with the error type (a response it failed to encode)
+// and renders it with Of, so a request is answered alike wherever it failed.
 //
 // The status and the body are decided here once for every surface (review rule 15): a module's
 // refusal (refusal.go), a handler error that knows its own problem (Error), a rate limit (a
@@ -70,13 +71,24 @@ type exchange struct {
 
 // Middleware keeps the request and its writer for Of, and the request body decoders of the
 // surface whose Handler interface is H. It wraps every ogen server, so the in-process dispatch of
-// /mcp has them too.
+// /mcp has them too. The request kept is the one the server is handed, on which ogen sets the
+// matched route and puts back the body it read.
 func Middleware[H any](next http.Handler) http.Handler {
 	decoders := requestDecoders[H]()
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		ex := &exchange{w: w, r: r, decoders: decoders}
-		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), exchangeKey{}, ex)))
+		ex := &exchange{w: w, decoders: decoders}
+		ex.r = r.WithContext(context.WithValue(r.Context(), exchangeKey{}, ex))
+		next.ServeHTTP(w, ex.r)
 	})
+}
+
+// Request is the request an ogen server under Middleware is handling, for a NewError that needs
+// more than the error: the body of a request ogen could not decode. Nil outside Middleware.
+func Request(ctx context.Context) *http.Request {
+	if ex, ok := ctx.Value(exchangeKey{}).(*exchange); ok {
+		return ex.r
+	}
+	return nil
 }
 
 // Of is the status and the body err is answered with, and it logs the answer: a refusal at warn
@@ -184,9 +196,10 @@ func Body(status int, detail string) *siteapi.ProblemDetails {
 	}
 }
 
-// ErrorHandler renders, as the contract's Problem, what fails in an ogen server before or around a
-// handler (a request it cannot decode), and the refusals of /mcp's own token check. A handler's
-// own error goes through its surface's NewError instead, which answers through the same Of.
+// ErrorHandler renders, as the contract's Problem, what an ogen server cannot hand to NewError (a
+// response it failed to encode), and the refusals of /mcp's own token check. A handler's own error
+// and a request ogen cannot decode go through the surface's NewError, which answers through the
+// same Of.
 func ErrorHandler(ctx context.Context, w http.ResponseWriter, _ *http.Request, err error) {
 	status, body := Of(ctx, err)
 	Write(ctx, w, status, body)

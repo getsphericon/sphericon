@@ -29,7 +29,7 @@ import (
 // goverter:extend position
 // goverter:extend optDraft
 // goverter:extend optVersion
-// goverter:extend optString
+// goverter:extend github.com/getsphericon/sphericon/gen/staff:NewOptStringFromPtr
 // goverter:extend optLapse
 // goverter:extend optLock
 // goverter:extend optDefaultSendCap
@@ -67,14 +67,10 @@ type Converter interface {
 func timestamp(t time.Time) staffapi.Timestamp { return staffapi.Timestamp(t) }
 
 func optTimestamp(t *time.Time) staffapi.OptTimestamp {
-	return convert.Opt[staffapi.OptTimestamp]((*staffapi.Timestamp)(t))
+	return staffapi.NewOptTimestampFromPtr((*staffapi.Timestamp)(t))
 }
 
 func position(p int) int32 { return narrow.Int32(p) }
-
-func optString(v *string) staffapi.OptString {
-	return convert.Opt[staffapi.OptString](v)
-}
 
 // optLapse is when the license key expired, absent unless it has lapsed.
 func optLapse(t time.Time) staffapi.OptTimestamp {
@@ -108,7 +104,7 @@ func instanceAuditDiff(d map[string]any) staffapi.JsonObject {
 }
 
 func optDraft(d *string) staffapi.OptLegalDocumentMarkdown {
-	return convert.Opt[staffapi.OptLegalDocumentMarkdown]((*staffapi.LegalDocumentMarkdown)(d))
+	return staffapi.NewOptLegalDocumentMarkdownFromPtr((*staffapi.LegalDocumentMarkdown)(d))
 }
 
 func optVersion(c Converter, v *signupitems.Version) staffapi.OptStaffLegalDocumentVersion {

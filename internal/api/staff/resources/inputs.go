@@ -4,7 +4,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/signupitem"
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
-	"github.com/getsphericon/sphericon/internal/kernel/convert"
 )
 
 // Inputs maps request bodies onto the modules' inputs: the input direction of the contract, so a
@@ -39,5 +38,5 @@ type Inputs interface {
 }
 
 func boolIn(o staffapi.OptBool) bool                   { return o.Or(false) }
-func boolPtrIn(o staffapi.OptBool) *bool               { return convert.Ptr(o) }
-func titlePtrIn(o staffapi.OptSignupItemTitle) *string { return convert.StringPtr(o) }
+func boolPtrIn(o staffapi.OptBool) *bool               { return o.Ptr() }
+func titlePtrIn(o staffapi.OptSignupItemTitle) *string { return (*string)(o.Ptr()) }

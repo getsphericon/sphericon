@@ -4,7 +4,6 @@ import (
 	"context"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/kernel/convert"
 )
 
 // SiteTelegramListBindings lists the Telegram chats a Contact is reached through.
@@ -18,7 +17,7 @@ func (h *Handlers) SiteTelegramListBindings(ctx context.Context, params siteapi.
 
 // SiteTelegramIssueStartLink issues the Contact's start link on the named bot or the default one.
 func (h *Handlers) SiteTelegramIssueStartLink(ctx context.Context, req *siteapi.IssueTelegramStartLinkInput, params siteapi.SiteTelegramIssueStartLinkParams) (*siteapi.TelegramStartLinkResource, error) {
-	link, err := h.integrations.IssueStartLink(ctx, workspaceScope(ctx), int64(params.ContactId), convert.Int64Ptr(req.IntegrationId))
+	link, err := h.integrations.IssueStartLink(ctx, workspaceScope(ctx), int64(params.ContactId), (*int64)(req.IntegrationId.Ptr()))
 	if err != nil {
 		return nil, err
 	}

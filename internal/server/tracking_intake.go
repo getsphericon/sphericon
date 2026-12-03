@@ -103,18 +103,46 @@ func (o intakeObserver) request(source, operation string, raw []byte, req *http.
 	return r, items
 }
 
-func (o intakeObserver) trackingError(ctx context.Context, w http.ResponseWriter, req *http.Request, err error) {
-	status, problemBody := problem.Of(ctx, err)
-	defer problem.Write(ctx, w, status, problemBody)
+// collectErrors and externalErrors are the tracking surfaces' Handlers whose NewError also keeps,
+// as a rejected attempt, a tracking request ogen could not decode: ogen hands that failure to
+// NewError (convenient errors) before the middleware above would see the request.
+type collectErrors struct {
+	collectapi.Handler
+
+	observer intakeObserver
+}
+
+func (h collectErrors) NewError(ctx context.Context, err error) *collectapi.ProblemDetailsStatusCode {
+	res := h.Handler.NewError(ctx, err)
+	h.observer.rejected(ctx, err, res.Response.Detail.Or("Invalid tracking item"))
+	return res
+}
+
+type externalErrors struct {
+	externalapi.Handler
+
+	observer intakeObserver
+}
+
+func (h externalErrors) NewError(ctx context.Context, err error) *externalapi.ProblemDetailsStatusCode {
+	res := h.Handler.NewError(ctx, err)
+	h.observer.rejected(ctx, err, res.Response.Detail.Or("Invalid tracking item"))
+	return res
+}
+
+// rejected stores the tracking request ogen could not decode as rejected, with detail, the
+// problem's, as the reason of a body that is JSON. Any other error is the middleware's to record.
+func (o intakeObserver) rejected(ctx context.Context, err error, detail string) {
 	decode, ok := errors.AsType[*ogenerrors.DecodeRequestError](err)
 	if !ok {
 		return
 	}
 	s, source := trackingScope(ctx, decode.Name)
-	if s == nil {
+	req := problem.Request(ctx)
+	if s == nil || req == nil {
 		return
 	}
-	// ogen restores the bounded request body before it validates a tracking request.
+	// ogen puts the bounded request body back on the request after reading it.
 	var raw []byte
 	if req.Body != nil {
 		body, readErr := io.ReadAll(req.Body)
@@ -125,7 +153,7 @@ func (o intakeObserver) trackingError(ctx context.Context, w http.ResponseWriter
 	r, items := o.request(source, decode.Name, raw, req)
 	reason := "Could not decode the tracking request"
 	if json.Valid(raw) {
-		reason = problemBody.Detail.Or("Invalid tracking item")
+		reason = detail
 	}
 	if _, writeErr := r.BeginAttempts(ctx, s, items, events.AttemptResult{Outcome: "rejected", Reason: reason}); writeErr != nil {
 		slog.WarnContext(ctx, "could not store rejected tracking request", "request_id", r.ID)

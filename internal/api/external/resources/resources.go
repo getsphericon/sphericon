@@ -323,7 +323,7 @@ func optEditorDocument(doc json.RawMessage) externalapi.OptEditorDocument {
 // goverter:extend nilFrequencyCapMaxMessages
 // goverter:extend nilFrequencyCapPeriodMinutes
 // goverter:extend minuteOfDay
-// goverter:extend nilString
+// goverter:extend github.com/getsphericon/sphericon/gen/external:NewNilStringFromPtr
 // goverter:extend nilStepID
 // goverter:extend nilSendCap
 // goverter:extend nilOptOutVia
@@ -336,7 +336,7 @@ func optEditorDocument(doc json.RawMessage) externalapi.OptEditorDocument {
 // goverter:extend nilCountry
 // goverter:extend nilLocale
 // goverter:extend nilImageURL
-// goverter:extend nilDate
+// goverter:extend github.com/getsphericon/sphericon/gen/external:NewNilDateFromPtr
 // goverter:extend nilAttentionObject
 // goverter:extend nilTimestamp
 // goverter:extend nilEntityID
@@ -359,7 +359,7 @@ func optEditorDocument(doc json.RawMessage) externalapi.OptEditorDocument {
 // goverter:extend providerLimitSource
 // goverter:extend optTimestamp
 // goverter:extend optInt32
-// goverter:extend optString
+// goverter:extend github.com/getsphericon/sphericon/gen/external:NewOptStringFromPtr
 // goverter:extend optEditorDocument
 // goverter:extend optTrackingReason
 // goverter:extend nilSkippedReason
@@ -373,7 +373,7 @@ func optEditorDocument(doc json.RawMessage) externalapi.OptEditorDocument {
 // goverter:extend durationSeconds
 // goverter:extend eventAction
 // goverter:extend broadcastContent
-// goverter:extend nilFloat64
+// goverter:extend github.com/getsphericon/sphericon/gen/external:NewNilFloat64FromPtr
 // goverter:extend emailContentChannel
 // goverter:extend automationPath
 // goverter:extend automationStepViews
@@ -644,15 +644,15 @@ type Converter interface {
 	// goverter:map FromEmail From
 	// goverter:map IntegrationID IntegrationId
 	// goverter:map OutboundMessageID OutboundMessageId | nilEntityID
-	// goverter:map FromName FromName | nilString
-	// goverter:map SendingSource SendingSource | nilString
+	// goverter:map FromName FromName | github.com/getsphericon/sphericon/gen/external:NewNilStringFromPtr
+	// goverter:map SendingSource SendingSource | github.com/getsphericon/sphericon/gen/external:NewNilStringFromPtr
 	CapturedMessageToResource(source *ent.CapturedMessage) externalapi.CapturedMessageResource
 	// The list leaves the content out.
 	// goverter:map FromEmail From
 	// goverter:map IntegrationID IntegrationId
 	// goverter:map OutboundMessageID OutboundMessageId | nilEntityID
-	// goverter:map FromName FromName | nilString
-	// goverter:map SendingSource SendingSource | nilString
+	// goverter:map FromName FromName | github.com/getsphericon/sphericon/gen/external:NewNilStringFromPtr
+	// goverter:map SendingSource SendingSource | github.com/getsphericon/sphericon/gen/external:NewNilStringFromPtr
 	CapturedMessageToSummary(source *ent.CapturedMessage) externalapi.CapturedMessageSummary
 	// goverter:useEmptyOnNil:slice
 	CapturedMessagesToSummaries(source []*ent.CapturedMessage) []externalapi.CapturedMessageSummary
@@ -787,7 +787,7 @@ type Converter interface {
 	SendingDomainEnvelopesToResource(source []sendingdomains.Envelope) []externalapi.SendingDomainEnvelope
 	// goverter:useEmptyOnNil:slice
 	MailFromRecordsToResource(source []sendingdomains.MailFromRecord) []externalapi.MailFromRecord
-	// goverter:map Found | envelopeRecordFound
+	// goverter:map Found | github.com/getsphericon/sphericon/gen/external:NewNilBoolFromPtr
 	MailFromRecordToResource(source sendingdomains.MailFromRecord) externalapi.MailFromRecord
 	// goverter:map MailFrom | envelopeMailFrom
 	// goverter:map PermissionNeeded | envelopePermission
@@ -1056,22 +1056,17 @@ func workspaceTimezone(v *string) externalapi.TimeZoneName {
 
 // nilCurrencyCode is the Reporting currency, null until an Owner or Admin chooses one (ADR 0064).
 func nilCurrencyCode(v *string) externalapi.NilCurrencyCode {
-	return convert.Nil[externalapi.NilCurrencyCode]((*externalapi.CurrencyCode)(v))
+	return externalapi.NewNilCurrencyCodeFromPtr((*externalapi.CurrencyCode)(v))
 }
 
 // durationSeconds is a duration in whole seconds, null when there was nothing to measure.
 func durationSeconds(d *time.Duration) externalapi.NilInt64 {
-	return convert.Nil[externalapi.NilInt64](convert.WholeSeconds(d))
-}
-
-// nilString renders an optional value: null when there is none.
-func nilString(v *string) externalapi.NilString {
-	return convert.Nil[externalapi.NilString](v)
+	return externalapi.NewNilInt64FromPtr(convert.WholeSeconds(d))
 }
 
 // nilEntityID renders an optional reference: null when there is none.
 func nilEntityID(v *int64) externalapi.NilEntityId {
-	return convert.Nil[externalapi.NilEntityId]((*externalapi.EntityId)(v))
+	return externalapi.NewNilEntityIdFromPtr((*externalapi.EntityId)(v))
 }
 
 const openFigureConfidence = externalapi.FigureConfidenceLow
@@ -1094,7 +1089,7 @@ func nilOpenRate(v *float32) externalapi.NilOpenRate {
 
 // nilInt32 renders a limit: null when there is none.
 func nilInt32(v *int) externalapi.NilInt32 {
-	return convert.Nil[externalapi.NilInt32](convert.Int32Ptr(v))
+	return externalapi.NewNilInt32FromPtr(convert.Int32Ptr(v))
 }
 
 // providerLimitSource is null exactly when the window has no limit (its source is empty).
@@ -1103,13 +1098,6 @@ func providerLimitSource(c Converter, v providerlimit.Source) externalapi.NilPro
 		return externalapi.NilProviderLimitSource{Null: true}
 	}
 	return externalapi.NewNilProviderLimitSource(c.ProviderLimitSourceToResource(v))
-}
-
-// jsonObject renders a stored JSON object (custom fields, event properties): absent when it has
-// no keys.
-// nilFloat64 is a ratio that is undefined (null) when its denominator is zero.
-func nilFloat64(v *float64) externalapi.NilFloat64 {
-	return convert.Nil[externalapi.NilFloat64](v)
 }
 
 // windowDaysOf is the trailing window, in days, the request named for the rates.
@@ -1166,45 +1154,43 @@ func timestamp(t time.Time) externalapi.Timestamp {
 }
 
 func nilEmailAddress(v *string) externalapi.NilEmailAddress {
-	return convert.Nil[externalapi.NilEmailAddress]((*externalapi.EmailAddress)(v))
+	return externalapi.NewNilEmailAddressFromPtr((*externalapi.EmailAddress)(v))
 }
 
 // optStepID is a Step id absent when there is none.
 func optStepID(v *automationstep.ID) externalapi.OptStepId {
-	return convert.Opt[externalapi.OptStepId]((*externalapi.StepId)(v))
+	return externalapi.NewOptStepIdFromPtr((*externalapi.StepId)(v))
 }
 
 // nilStepID is the Step id an Automation message names, null for another kind of message.
 func nilStepID(v *automationstep.ID) externalapi.NilString {
-	return convert.Nil[externalapi.NilString]((*string)(v))
+	return externalapi.NewNilStringFromPtr((*string)(v))
 }
 
 // optEntityID is an id absent when there is none.
 func optEntityID(v *int64) externalapi.OptEntityId {
-	return convert.Opt[externalapi.OptEntityId]((*externalapi.EntityId)(v))
+	return externalapi.NewOptEntityIdFromPtr((*externalapi.EntityId)(v))
 }
 
 func nilTimeZone(v *string) externalapi.NilTimeZoneName {
-	return convert.Nil[externalapi.NilTimeZoneName]((*externalapi.TimeZoneName)(v))
+	return externalapi.NewNilTimeZoneNameFromPtr((*externalapi.TimeZoneName)(v))
 }
 
 func nilCountry(v *string) externalapi.NilCountryCode {
-	return convert.Nil[externalapi.NilCountryCode]((*externalapi.CountryCode)(v))
+	return externalapi.NewNilCountryCodeFromPtr((*externalapi.CountryCode)(v))
 }
 
 func nilLocale(v *string) externalapi.NilLocaleTag {
-	return convert.Nil[externalapi.NilLocaleTag]((*externalapi.LocaleTag)(v))
+	return externalapi.NewNilLocaleTagFromPtr((*externalapi.LocaleTag)(v))
 }
 
 func nilImageURL(v *string) externalapi.NilImageUrl {
-	return convert.Nil[externalapi.NilImageUrl]((*externalapi.ImageUrl)(v))
+	return externalapi.NewNilImageUrlFromPtr((*externalapi.ImageUrl)(v))
 }
-
-func nilDate(v *time.Time) externalapi.NilDate { return convert.Nil[externalapi.NilDate](v) }
 
 // nilTimestamp is a required time that may be null (the end of the period that runs now).
 func nilTimestamp(v *time.Time) externalapi.NilTimestamp {
-	return convert.Nil[externalapi.NilTimestamp]((*externalapi.Timestamp)(v))
+	return externalapi.NewNilTimestampFromPtr((*externalapi.Timestamp)(v))
 }
 
 // segmentCondition maps a Segment's Condition into the typed DTO. A stored Condition is checked when it
@@ -1223,7 +1209,7 @@ func automationTrigger(c Converter, v *ent.AutomationVersion) (externalapi.Autom
 		ev := externalapi.EventTrigger{
 			Kind: externalapi.EventTriggerKindEvent, Action: t.Matcher.Action,
 			EntryPolicy: c.EntryPolicyToResource(v.EntryPolicy), Cooldown: externalapi.EntryCooldown(narrow.Int32(v.CooldownSeconds)),
-			EnrollmentKey: optString(v.EnrollmentKey),
+			EnrollmentKey: externalapi.NewOptStringFromPtr(v.EnrollmentKey),
 		}
 		if t.Matcher.Filter != nil {
 			f, err := convert.Document[externalapi.EventFilter](*t.Matcher.Filter)
@@ -1308,15 +1294,11 @@ func ruleCondition(g conditiontree.Rule) (externalapi.RuleCondition, error) {
 }
 
 func optTimestamp(v *time.Time) externalapi.OptTimestamp {
-	return convert.Opt[externalapi.OptTimestamp]((*externalapi.Timestamp)(v))
+	return externalapi.NewOptTimestampFromPtr((*externalapi.Timestamp)(v))
 }
 
 func optInt32(v *int) externalapi.OptInt32 {
-	return convert.Opt[externalapi.OptInt32](convert.Int32Ptr(v))
-}
-
-func optString(v *string) externalapi.OptString {
-	return convert.Opt[externalapi.OptString](v)
+	return externalapi.NewOptInt32FromPtr(convert.Int32Ptr(v))
 }
 
 func optTrackingReason(c Converter, v *trackingdomain.Reason) externalapi.OptTrackingReason {
@@ -1406,7 +1388,7 @@ func enrollmentFailure(c Converter, r ent.AutomationRun) externalapi.OptEnrollme
 	return externalapi.NewOptEnrollmentFailure(externalapi.EnrollmentFailure{
 		Kind:    c.EnrollmentFailureKindToResource(*r.FailureKind),
 		Status:  optInt32(r.FailureStatus),
-		Excerpt: optString(r.FailureExcerpt),
+		Excerpt: externalapi.NewOptStringFromPtr(r.FailureExcerpt),
 	})
 }
 
@@ -1602,9 +1584,6 @@ func nilFrequencyCapPeriodMinutes(v *int) externalapi.NilFrequencyCapPeriodMinut
 
 func minuteOfDay(v int) externalapi.MinuteOfDay { return externalapi.MinuteOfDay(narrow.Int32(v)) }
 
-// envelopeRecordFound is null when DNS could not answer the lookup.
-func envelopeRecordFound(v *bool) externalapi.NilBool { return convert.Nil[externalapi.NilBool](v) }
-
 // envelopeMailFrom is an envelope's custom MAIL FROM, null for any other envelope.
 func envelopeMailFrom(c Converter, v *messaging.MailFrom) externalapi.NilSendingDomainMailFrom {
 	if v == nil {
@@ -1623,7 +1602,7 @@ func envelopePermission(v string) externalapi.NilString {
 
 // envelopeCheckedAt is when an envelope was read, null when it never was.
 func envelopeCheckedAt(v *time.Time) externalapi.NilTimestamp {
-	return convert.Nil[externalapi.NilTimestamp]((*externalapi.Timestamp)(v))
+	return externalapi.NewNilTimestampFromPtr((*externalapi.Timestamp)(v))
 }
 
 func controlGroupShare(v int) externalapi.ControlGroupShare {
