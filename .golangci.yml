@@ -200,6 +200,8 @@ linters:
               desc: monads fight Go idioms; use stdlib or samber/lo
             - pkg: html/template
               desc: no HTML in Go; pages are rendered by the SPA
+            - pkg: github.com/google/uuid
+              desc: use the standard library's uuid (Go 1.27), the type ogen generates for format uuid
     gocritic:
       enabled-tags:
         - diagnostic
