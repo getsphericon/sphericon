@@ -55,13 +55,12 @@ function EraseAction({
     })
   const erase = useMutation({
     ...siteContactsEraseMutation(),
-    onSuccess: async () => {
+    onSuccess: () => {
       notify({
         outcome: 'success',
         title: t(($) => $.notifications.successTitle),
         message: t(($) => $.settings.privacy.erased),
       })
-      await refreshLookup()
     },
     onError: async (error) => {
       if (hasErrorStatus(error, [404])) {

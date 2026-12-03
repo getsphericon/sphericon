@@ -7,7 +7,6 @@ import { useTranslation } from 'react-i18next'
 import { AddButton, PageHeader } from '../../components/PageHeader.tsx'
 import {
   sitePasskeysListOptions,
-  sitePasskeysListQueryKey,
   sitePasskeysRemoveMutation,
   sitePasskeysRenameMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
@@ -50,7 +49,6 @@ function AddPasskeyForm({ passwordless, onClose }: { passwordless: boolean; onCl
     mutation: {
       mutationFn: async (input: AddPasskey) => addPasskey(input, passwordless),
     },
-    invalidate: [sitePasskeysListQueryKey()],
     successMessage: t(($) => $.security.passkeys.added),
     errorTitle: t(($) => $.security.passkeys.addErrorTitle),
     onDone: onClose,

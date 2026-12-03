@@ -1,11 +1,12 @@
 import { MantineProvider } from '@mantine/core'
 import { ModalsProvider } from '@mantine/modals'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClientProvider } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { render } from 'vitest-browser-react'
 
 import { NotificationsProvider } from '../components/NotificationsProvider.tsx'
 import { RegionalNumberInputs } from '../components/RegionalNumberInputs.tsx'
+import { createQueryClient } from '../queryClient.ts'
 import { cssVariablesResolver, theme } from '../theme.tsx'
 import { trackQueryClient } from './queryClients.ts'
 
@@ -20,9 +21,7 @@ import { trackQueryClient } from './queryClients.ts'
 // wrapper from renderWithRouter.tsx instead; the whole app (renderApp there) passes the client its
 // router loads with, so the router and the pages share one cache, as in src/main.tsx.
 export function makeQueryClient() {
-  return new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  })
+  return createQueryClient({ queries: { retry: false }, mutations: { retry: false } })
 }
 
 export async function renderWithProviders(ui: ReactNode, queryClient = makeQueryClient()) {

@@ -30,6 +30,12 @@
   (`src/components/QueryBoundary.tsx`), which shows the skeleton, the error and a retry. A plain
   `useQuery` is for a query behind `enabled` and a permission probe. A detail route loads its
   record with `preload` (`src/utils/preload.ts`).
+- Nothing tracks what a write changed: the `QueryClient` (`src/queryClient.ts`) invalidates every
+  query after each successful mutation, before the mutation's own `onSuccess`, and a read stays
+  fresh for 30 seconds otherwise, guards included. A mutation never lists keys to invalidate and
+  sets no cache by hand; one that stores nothing (a dry run, a preview, an
+  export) sets `meta: { invalidates: false }` (`invalidate: false` in `useResourceMutation`). A
+  write that bypasses `useMutation`, the editor's, invalidates every query itself.
 - A paged list loads in its route's `loader`: `loaderDeps` is the route's search and the loader
   `preload`s the list query of it (`src/utils/listQueries.ts`), which the page hands `PagedTable`.
   A new page, view or filter is a navigation, and the router keeps the page on screen, rows or empty

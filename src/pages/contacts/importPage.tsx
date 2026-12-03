@@ -13,7 +13,7 @@ import {
   TextInput,
   Title,
 } from '@mantine/core'
-import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { Fragment, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -25,9 +25,7 @@ import { PageSkeleton } from '../../components/Skeletons.tsx'
 import {
   siteContactImportsCancelMutation,
   siteContactImportsGetOptions,
-  siteContactImportsGetQueryKey,
   siteContactImportsPreviewOptions,
-  siteContactImportsPreviewQueryKey,
   siteContactImportsReportLinkMutation,
   siteContactImportsRunMutation,
   siteContactImportsSaveMappingMutation,
@@ -176,7 +174,6 @@ function dateFormatLabel(format: ContactImportDateFormat, dateTime: string): str
 
 function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteContactImport }) {
   const { t } = useTranslation()
-  const queryClient = useQueryClient()
   const labels = useTargetLabels()
   const { data: catalogue } = useSuspenseQuery(
     siteCustomFieldsListOptions({ path: { workspaceId } }),
@@ -203,15 +200,12 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
   )
   const values = form.values
   const path = { workspaceId, importId: imp.id }
-  const refresh = () =>
-    void queryClient.invalidateQueries({ queryKey: siteContactImportsGetQueryKey({ path }) })
   const save = useMutation({
     ...siteContactImportsSaveMappingMutation(),
     onSuccess: () => {
       setPreviewed(true)
       setSaveError(null)
       form.resetDirty()
-      void queryClient.invalidateQueries({ queryKey: siteContactImportsPreviewQueryKey({ path }) })
     },
     onError: (error) => {
       // A refusal of a column shows under its control; only what no field shows is an alert.
@@ -221,7 +215,7 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
       setSaveError(unplaced === undefined ? null : error)
     },
   })
-  const run = useMutation({ ...siteContactImportsRunMutation(), onSuccess: refresh })
+  const run = useMutation(siteContactImportsRunMutation())
   const preview = useQuery({
     ...siteContactImportsPreviewOptions({ path }),
     enabled: previewed && save.isSuccess,
@@ -571,6 +565,7 @@ function RunView({ workspaceId, imp }: { workspaceId: string; imp: SiteContactIm
   const { t } = useTranslation()
   const link = useMutation({
     ...siteContactImportsReportLinkMutation(),
+    meta: { invalidates: false },
     // The browser follows the link, which streams the report to disk.
     onSuccess: (download) => window.location.assign(download.url),
   })

@@ -7,12 +7,7 @@ import { useTranslation } from 'react-i18next'
 
 import { PasswordField } from '../../components/PasswordField.tsx'
 import { SigninProviders } from '../../components/SigninProviders.tsx'
-import {
-  siteIdentitiesListQueryKey,
-  siteSecondFactorGetStatusQueryKey,
-  sitePasskeysListOptions,
-  sitePasskeysListQueryKey,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+import { sitePasskeysListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { sitePasskeysBeginCheck, sitePasskeysFinishCheck } from '../../generated/site/sdk.gen.ts'
 import type { SiteSecondFactorStatus } from '../../generated/site/types.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
@@ -35,11 +30,6 @@ function IdentityProof({ hint }: { hint: string }) {
   const passkeys = useQuery(sitePasskeysListOptions())
   const check = useResourceMutation({
     mutation: { mutationFn: checkPasskey },
-    invalidate: [
-      sitePasskeysListQueryKey(),
-      siteSecondFactorGetStatusQueryKey(),
-      siteIdentitiesListQueryKey(),
-    ],
     errorTitle: t(($) => $.security.passkeyCheck.errorTitle),
   })
   const canCheck = passkeys.data?.available === true && passkeys.data.items.length > 0

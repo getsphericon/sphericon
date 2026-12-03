@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next'
 
 import { useApiErrorMessage } from '../hooks/useApiErrorMessage.ts'
 import { useNotify } from '../hooks/useNotify.ts'
-import { invalidateOwn } from '../utils/queryTags.ts'
 import type { EditorEffects } from './editorSession.ts'
 
 // The toasts of an operation's outcome. `failedMessage` stands in when the API gives no detail.
@@ -16,7 +15,8 @@ export interface EditorOutcomeTexts {
 
 // The effects of an editor session over a resource cached under `queryKey`, its get query. The
 // write's response is authoritative: an older GET is cancelled before the response is cached, and
-// the queries of the resource's own tags (its list, its detail) refresh in the background.
+// every query is invalidated, as after any write of the app (src/queryClient.ts): the editor writes
+// through its adapter, not a mutation.
 export function useEditorEffects<TResource, TOperation extends string>(
   queryKey: QueryKey,
   texts: (operation: TOperation | 'SAVE') => EditorOutcomeTexts,
@@ -32,7 +32,7 @@ export function useEditorEffects<TResource, TOperation extends string>(
       queryClient.setQueryData<TResource>(queryKey, resource)
     },
     invalidate: () => {
-      void invalidateOwn(queryClient, queryKey)
+      void queryClient.invalidateQueries()
     },
     accepted: (operation) => {
       notify({

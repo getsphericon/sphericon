@@ -1,5 +1,5 @@
 import { Alert, Button, Card, Group, ScrollArea, Stack, Text, Title } from '@mantine/core'
-import { useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -14,7 +14,6 @@ import {
   siteLegalDocumentsGetOptions,
   siteUserAcceptPendingMutation,
   siteUserGetMeOptions,
-  siteUserGetMeQueryKey,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteSignupItem, SoleOwnedWorkspace } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
@@ -101,7 +100,6 @@ function SoleOwnedWorkspaces({
 export function AcceptancePage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const queryClient = useQueryClient()
   // The page the gate stopped the User on, resumed once they accept.
   const { redirect } = acceptanceRoute.useSearch()
   const meQuery = useQuery(siteUserGetMeOptions())
@@ -113,8 +111,7 @@ export function AcceptancePage() {
     errorTitle: t(($) => $.acceptance.acceptErrorTitle),
     // A version published meanwhile refuses the acceptance: the screen reloads to show it.
     rereadOnError: true,
-    onDone: async (me) => {
-      queryClient.setQueryData(siteUserGetMeQueryKey(), me)
+    onDone: async () => {
       await (redirect ? navigate({ href: redirect }) : navigate({ to: indexRoute.to }))
     },
   })

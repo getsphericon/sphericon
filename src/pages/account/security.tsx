@@ -15,7 +15,6 @@ import {
   siteSecondFactorGetStatusOptions,
   siteSecondFactorRegenerateRecoveryCodesMutation,
   siteSecondFactorStartEnrollmentMutation,
-  siteWorkspacesListQueryKey,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   SiteSecondFactorEnrollment,
@@ -69,7 +68,6 @@ function useRecoveryCodes() {
     mutation: siteSecondFactorConfirmEnrollmentMutation(),
     // The Workspaces carry the grace deadline of a Two-factor requirement, which
     // a confirmed Second factor lifts.
-    invalidate: [siteWorkspacesListQueryKey()],
     successMessage: t(($) => $.security.enabledMessage),
     errorTitle: t(($) => $.security.confirmErrorTitle),
     onDone: (data) => setCodes(data.codes),
@@ -262,7 +260,6 @@ function Disable({ passwordless, onClose }: { passwordless: boolean; onClose: ()
   const form = useForm({ initialValues: { currentPassword: '', code: '' } })
   const disable = useResourceMutation({
     mutation: siteSecondFactorDisableMutation(),
-    invalidate: [siteWorkspacesListQueryKey()],
     successMessage: t(($) => $.security.disabledMessage),
     errorTitle: t(($) => $.security.disableErrorTitle),
     onDone: onClose,
