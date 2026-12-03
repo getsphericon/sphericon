@@ -44,7 +44,7 @@ packages that import none of ours, such as the vocabulary every tier shares (`ch
 documents the ent schema types its `jsonb` columns with, ADR 0169: `conditiontree`, `automationstep`,
 `ruleaction`, `httpspec`) and the helpers that know no domain module
 (`i18n`, `validation`, `pagination`, `patch`, `secrets`, `credentials`, `timezone`, `closedset`,
-`editorlength`, the bounded Liquid engine `liquid` and the renderers `emaildoc`, `emailrender`,
+`ratio`, `editorlength`, the bounded Liquid engine `liquid` and the renderers `emaildoc`, `emailrender`,
 `smsrender` and `telegramrender`). Every component may import it, and easement fails its import of
 any package of ours outside `internal/kernel`, the generated `ent` and `gen` trees
 included; a package that needs one is not kernel. The infrastructure (`internal/infra`, component
@@ -152,8 +152,9 @@ case each build and ask before they refuse in their own words, and
 `removalcheck`, the Removal check at the top of the context, which reads the Segments below it and
 the Broadcasts, Automations and Rules beside it through their `<module>use` readers and is a
 component of its own (`domain-orchestration-removalcheck`, imported only by the use cases and the
-wiring). The ent aggregate functions of the Broadcast and Automation reports
-hold no domain rule, so they are infrastructure (`internal/infra/aggregates`). Its raw-client holders are `automations`, `rules` and `webhookendpoints`, and the
+wiring). The ent aggregate functions and filtered counts of the reports
+hold no domain rule (a filtered count takes its rule as a caller's predicate), so they are
+infrastructure (`internal/infra/aggregates`). Its raw-client holders are `automations`, `rules` and `webhookendpoints`, and the
 rest of the context but the Removal check and its readers is `domain-orchestration`. Insights, above orchestration, is
 one component (`domain-insights`): the read packages `setupchecklist`, `auditlog`,
 `abusewarning` and `exportstream` (the spec's list), with `dataexport`, the Data export of one

@@ -165,8 +165,3 @@ func TestEngagementOfAnUnknownMessageIsNothing(t *testing.T) {
 	require.NoError(t, err)
 	assert.False(t, recorded, "a Contact that is not a recipient of the Broadcast matches nothing")
 }
-
-func TestRatio(t *testing.T) {
-	assert.InDelta(t, 0.25, broadcasts.Ratio(1, 4), 1e-9)
-	assert.Zero(t, broadcasts.Ratio(3, 0), "a zero denominator is 0, not Inf")
-}

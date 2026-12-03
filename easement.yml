@@ -516,9 +516,9 @@ components:
   # The infrastructure tier (ADR 0102): the bus (docs/design/domain-events.md), which stores an Event
   # and queues the jobs of the consumers the wiring registers on it, the database connection,
   # migrations and schema guard, the message providers, the outbound HTTP calls, the release host's
-  # adapter (releasehost, ADR 0195), the throttles, the ent aggregate functions the reports share
-  # (aggregates), logging and OpenTelemetry, and the process's configuration (`config`, read by
-  # them). It imports only the kernel and never a domain module.
+  # adapter (releasehost, ADR 0195), the throttles, the ent aggregate functions and filtered
+  # counts the reports share (aggregates), logging and OpenTelemetry, and the process's
+  # configuration (`config`, read by them). It imports only the kernel and never a domain module.
   infra: { in: [internal/infra, config] }
 
   # The kernel (ADR 0102): the packages that import none of ours. The vocabulary every tier shares
