@@ -148,8 +148,9 @@ type TestEnv struct {
 	// ceremony (ADR 0051).
 	AppURL string
 
-	performers func(testing.TB) performers // the workers of PerformEnqueuedJobs
-	tb         testing.TB                  // the test, for the Notices' jobs SystemMail works before a read
+	buildWorkers func(testing.TB) performers // builds the workers of PerformEnqueuedJobs (workers)
+	workers      performers                  // built once per env, at the first job worked, as the job client registers each once
+	tb           testing.TB                  // the test, for the Notices' jobs SystemMail works before a read
 	// riverClient is river's insert-only client over SQLDB (RiverClientOn), which the job helpers
 	// queue and read through.
 	riverClient *river.Client[*sql.Tx]
@@ -537,7 +538,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		Internal:      internal.Handler,
 		Tracker:       do.MustInvoke[*messagetoken.Tracker](injector),
 		Cipher:        do.MustInvoke[*secrets.Cipher](injector),
-		performers:    workers,
+		buildWorkers:  workers,
 		riverClient:   RiverClientOn(t, txDB),
 		injector:      injector,
 		committed:     st.database != nil,

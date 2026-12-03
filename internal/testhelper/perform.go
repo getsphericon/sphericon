@@ -85,9 +85,6 @@ func (env *TestEnv) performEnqueuedJobs(tb testing.TB, mustSucceed bool, match f
 	if len(only) > 0 {
 		params = params.Kinds(kindsOf(only)...)
 	}
-	// The workers are built for the first job to work: a read of SystemMail with nothing queued
-	// builds none.
-	var workers performers
 	defer env.widenForWork()()
 	for range maxPerformRounds {
 		res, err := env.riverClient.JobList(tb.Context(), params)
@@ -98,10 +95,7 @@ func (env *TestEnv) performEnqueuedJobs(tb testing.TB, mustSucceed bool, match f
 				continue
 			}
 			worked++
-			if workers == nil {
-				workers = env.performers(tb)
-			}
-			perform, ok := workers[job.Kind]
+			perform, ok := env.workersFor(tb)[job.Kind]
 			require.Truef(tb, ok, "testhelper: no worker for the job kind %q in performers", job.Kind)
 			_, workErr := env.performIn(tb.Context(), tb, perform, job)
 			if mustSucceed {
@@ -113,6 +107,16 @@ func (env *TestEnv) performEnqueuedJobs(tb testing.TB, mustSucceed bool, match f
 		}
 	}
 	tb.Fatalf("testhelper: the jobs still queued jobs after %d rounds", maxPerformRounds)
+}
+
+// workersFor is the env's workers, built at the first job a test works: a read of SystemMail with
+// nothing queued builds none.
+func (env *TestEnv) workersFor(tb testing.TB) performers {
+	tb.Helper()
+	if env.workers == nil {
+		env.workers = env.buildWorkers(tb)
+	}
+	return env.workers
 }
 
 // performOne is performIn for one job outside PerformEnqueuedJobs: it opens the second connection

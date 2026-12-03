@@ -286,21 +286,35 @@ func (env *TestEnv) ExitEnrollment(ctx context.Context, s *ent.Scoped, automatio
 	return exited, err
 }
 
-// RunNextStep takes the oldest waiting step job of an Enrollment from the queue, executes its
-// step through mod as the worker would and deletes the job, the way a finished job leaves the
-// queue. It reports whether there was a job. The job is run whatever its schedule says: a step
-// that is early for its Enrollment's resume time queues itself again, so a test that lets
-// waits pass gives the module a clock past them.
+// RunNextStep takes the oldest waiting step job of an Enrollment from the queue, works it through
+// mod by its real worker with river's test executor (the application's middleware applied, as
+// PerformEnqueuedJobs works a job) and deletes the job, the way a finished job leaves the queue. It
+// reports whether there was a job. The job is run whatever its schedule says: a step that is early
+// for its Enrollment's resume time queues itself again, so a test that lets waits pass gives the
+// module a clock past them.
 func (env *TestEnv) RunNextStep(t *testing.T, mod *automations.StepExecution) bool {
+	t.Helper()
+	return env.runNextStep(t, env.stepWorker(t, mod))
+}
+
+// stepWorker is the step jobs' worker over mod, worked as PerformEnqueuedJobs works a job.
+func (env *TestEnv) stepWorker(t *testing.T, mod *automations.StepExecution) performFunc {
+	t.Helper()
+	p := performers{}
+	add(t, p, env.SQLDB, Module[*workspaces.Module](env), jobs.NewRunStepWorker(env.DB, mod))
+	return p[automations.RunStepArgs{}.Kind()]
+}
+
+// runNextStep is RunNextStep through work.
+func (env *TestEnv) runNextStep(t *testing.T, work performFunc) bool {
 	t.Helper()
 	row := env.oldestWaiting(t, automations.RunStepArgs{}.Kind())
 	if row == nil {
 		return false
 	}
-	var args automations.RunStepArgs
-	require.NoError(t, json.Unmarshal(row.EncodedArgs, &args))
-	require.NoError(t, jobs.NewRunStepWorker(env.DB, mod).Work(t.Context(), &river.Job[automations.RunStepArgs]{JobRow: row, Args: args}))
-	_, err := env.riverClient.JobDelete(t.Context(), row.ID)
+	_, err := env.performOne(t, work, row)
+	require.NoError(t, err)
+	_, err = env.riverClient.JobDelete(t.Context(), row.ID)
 	require.NoError(t, err)
 	return true
 }
@@ -327,8 +341,9 @@ func (env *TestEnv) JobSchedules(t *testing.T, kind string) []time.Time {
 // (or to the HTTP step job, which this does not run).
 func (env *TestEnv) RunQueuedSteps(t *testing.T, mod *automations.StepExecution) {
 	t.Helper()
+	work := env.stepWorker(t, mod)
 	for range maxQueuedJobs {
-		if !env.RunNextStep(t, mod) {
+		if !env.runNextStep(t, work) {
 			return
 		}
 	}
