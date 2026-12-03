@@ -13,7 +13,7 @@ import (
 )
 
 // forkID is the id of the fork a refusal names.
-const forkID = "7c1e2a4b-3d5f-4a6b-8c9d-0e1f2a3b4c5d"
+var forkID = automationstep.MustParseID("7c1e2a4b-3d5f-4a6b-8c9d-0e1f2a3b4c5d")
 
 // branchOf is a Branch with n listed paths, each with no Condition: the count of paths is checked
 // before any Condition.
@@ -40,11 +40,11 @@ func TestAForkOutsideTheContractsBoundsIsRefusedNamingIt(t *testing.T) {
 		fork  automationstep.Payload
 		names string
 	}{
-		"a branch with only otherwise": {branchOf(0), "step " + forkID + " (branch): a branch has 1 to 9 paths besides otherwise, this one has 0"},
-		"a branch of ten listed paths": {branchOf(10), "step " + forkID + " (branch): a branch has 1 to 9 paths besides otherwise, this one has 10"},
-		"a split of one path":          {splitOf(100), "step " + forkID + " (split): a split has 2 to 10 paths, this one has 1"},
-		"a split of eleven paths":      {splitOf(10, 10, 10, 10, 10, 10, 10, 10, 10, 5, 5), "step " + forkID + " (split): a split has 2 to 10 paths, this one has 11"},
-		"a weight of 0":                {splitOf(100, 0), "step " + forkID + " (split): path 2: a weight is at least 1, this one is 0"},
+		"a branch with only otherwise": {branchOf(0), "step " + forkID.String() + " (branch): a branch has 1 to 9 paths besides otherwise, this one has 0"},
+		"a branch of ten listed paths": {branchOf(10), "step " + forkID.String() + " (branch): a branch has 1 to 9 paths besides otherwise, this one has 10"},
+		"a split of one path":          {splitOf(100), "step " + forkID.String() + " (split): a split has 2 to 10 paths, this one has 1"},
+		"a split of eleven paths":      {splitOf(10, 10, 10, 10, 10, 10, 10, 10, 10, 5, 5), "step " + forkID.String() + " (split): a split has 2 to 10 paths, this one has 11"},
+		"a weight of 0":                {splitOf(100, 0), "step " + forkID.String() + " (split): path 2: a weight is at least 1, this one is 0"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			steps := automationstep.Root(automationstep.Step{ID: forkID, Payload: c.fork})

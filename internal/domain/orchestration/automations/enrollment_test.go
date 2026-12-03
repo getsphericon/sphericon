@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -128,7 +129,7 @@ func TestAStepOfAnExitedEnrollmentLeavesItExited(t *testing.T) {
 	require.NoError(t, err)
 
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).Step(ctx, s, runID, lo.FromPtr(waiting.CurrentStepID)))
-	require.NoError(t, testhelper.Module[*automations.StepExecution](env).Step(ctx, s, runID, ""))
+	require.NoError(t, testhelper.Module[*automations.StepExecution](env).Step(ctx, s, runID, automationstep.ID{}))
 
 	run, err := s.AutomationRun().Get(ctx, runID)
 	require.NoError(t, err)

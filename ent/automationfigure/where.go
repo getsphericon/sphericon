@@ -83,8 +83,7 @@ func VersionID(v int64) predicate.AutomationFigure {
 
 // StepID applies equality check predicate on the "step_id" field. It's identical to StepIDEQ.
 func StepID(v automationstep.ID) predicate.AutomationFigure {
-	vc := string(v)
-	return predicate.AutomationFigure(sql.FieldEQ(FieldStepID, vc))
+	return predicate.AutomationFigure(sql.FieldEQ(FieldStepID, v))
 }
 
 // Sent applies equality check predicate on the "sent" field. It's identical to SentEQ.
@@ -274,86 +273,42 @@ func VersionIDNotIn(vs ...int64) predicate.AutomationFigure {
 
 // StepIDEQ applies the EQ predicate on the "step_id" field.
 func StepIDEQ(v automationstep.ID) predicate.AutomationFigure {
-	vc := string(v)
-	return predicate.AutomationFigure(sql.FieldEQ(FieldStepID, vc))
+	return predicate.AutomationFigure(sql.FieldEQ(FieldStepID, v))
 }
 
 // StepIDNEQ applies the NEQ predicate on the "step_id" field.
 func StepIDNEQ(v automationstep.ID) predicate.AutomationFigure {
-	vc := string(v)
-	return predicate.AutomationFigure(sql.FieldNEQ(FieldStepID, vc))
+	return predicate.AutomationFigure(sql.FieldNEQ(FieldStepID, v))
 }
 
 // StepIDIn applies the In predicate on the "step_id" field.
 func StepIDIn(vs ...automationstep.ID) predicate.AutomationFigure {
-	v := make([]any, len(vs))
-	for i := range v {
-		v[i] = string(vs[i])
-	}
-	return predicate.AutomationFigure(sql.FieldIn(FieldStepID, v...))
+	return predicate.AutomationFigure(sql.FieldIn(FieldStepID, vs...))
 }
 
 // StepIDNotIn applies the NotIn predicate on the "step_id" field.
 func StepIDNotIn(vs ...automationstep.ID) predicate.AutomationFigure {
-	v := make([]any, len(vs))
-	for i := range v {
-		v[i] = string(vs[i])
-	}
-	return predicate.AutomationFigure(sql.FieldNotIn(FieldStepID, v...))
+	return predicate.AutomationFigure(sql.FieldNotIn(FieldStepID, vs...))
 }
 
 // StepIDGT applies the GT predicate on the "step_id" field.
 func StepIDGT(v automationstep.ID) predicate.AutomationFigure {
-	vc := string(v)
-	return predicate.AutomationFigure(sql.FieldGT(FieldStepID, vc))
+	return predicate.AutomationFigure(sql.FieldGT(FieldStepID, v))
 }
 
 // StepIDGTE applies the GTE predicate on the "step_id" field.
 func StepIDGTE(v automationstep.ID) predicate.AutomationFigure {
-	vc := string(v)
-	return predicate.AutomationFigure(sql.FieldGTE(FieldStepID, vc))
+	return predicate.AutomationFigure(sql.FieldGTE(FieldStepID, v))
 }
 
 // StepIDLT applies the LT predicate on the "step_id" field.
 func StepIDLT(v automationstep.ID) predicate.AutomationFigure {
-	vc := string(v)
-	return predicate.AutomationFigure(sql.FieldLT(FieldStepID, vc))
+	return predicate.AutomationFigure(sql.FieldLT(FieldStepID, v))
 }
 
 // StepIDLTE applies the LTE predicate on the "step_id" field.
 func StepIDLTE(v automationstep.ID) predicate.AutomationFigure {
-	vc := string(v)
-	return predicate.AutomationFigure(sql.FieldLTE(FieldStepID, vc))
-}
-
-// StepIDContains applies the Contains predicate on the "step_id" field.
-func StepIDContains(v automationstep.ID) predicate.AutomationFigure {
-	vc := string(v)
-	return predicate.AutomationFigure(sql.FieldContains(FieldStepID, vc))
-}
-
-// StepIDHasPrefix applies the HasPrefix predicate on the "step_id" field.
-func StepIDHasPrefix(v automationstep.ID) predicate.AutomationFigure {
-	vc := string(v)
-	return predicate.AutomationFigure(sql.FieldHasPrefix(FieldStepID, vc))
-}
-
-// StepIDHasSuffix applies the HasSuffix predicate on the "step_id" field.
-func StepIDHasSuffix(v automationstep.ID) predicate.AutomationFigure {
-	vc := string(v)
-	return predicate.AutomationFigure(sql.FieldHasSuffix(FieldStepID, vc))
-}
-
-// StepIDEqualFold applies the EqualFold predicate on the "step_id" field.
-func StepIDEqualFold(v automationstep.ID) predicate.AutomationFigure {
-	vc := string(v)
-	return predicate.AutomationFigure(sql.FieldEqualFold(FieldStepID, vc))
-}
-
-// StepIDContainsFold applies the ContainsFold predicate on the "step_id" field.
-func StepIDContainsFold(v automationstep.ID) predicate.AutomationFigure {
-	vc := string(v)
-	return predicate.AutomationFigure(sql.FieldContainsFold(FieldStepID, vc))
+	return predicate.AutomationFigure(sql.FieldLTE(FieldStepID, v))
 }
 
 // SentEQ applies the EQ predicate on the "sent" field.

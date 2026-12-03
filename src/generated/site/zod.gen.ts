@@ -3879,11 +3879,11 @@ export const zEngagementTrackingLeafInput = z.strictObject({
 });
 
 /**
- * The id of a Step or a path: a UUID in its lowercase text form, kept by every version of the
- * automation. A client mints it when it creates the Step or path and sends it back on every save;
- * one sent without an id is given one. Unique within a version, Steps and paths together.
+ * The id of a Step or a path: a UUID, kept by every version of the automation. A client mints it
+ * when it creates the Step or path and sends it back on every save; one sent without an id is given
+ * one. Unique within a version, Steps and paths together.
  */
-export const zStepId = z.string();
+export const zStepId = z.uuid();
 
 /**
  * A Step that applies a Tag to the enrolled Contact
@@ -4850,7 +4850,7 @@ export const zContactExportOutboundMessage = z.object({
   trackingWithdrawnAt: zTimestamp.nullable(),
   broadcastId: zEntityId.nullable(),
   automationId: zEntityId.nullable(),
-  automationStepId: z.string().nullable(),
+  automationStepId: zStepId.nullable(),
   templateId: zEntityId.nullable(),
   createdAt: zTimestamp
 });

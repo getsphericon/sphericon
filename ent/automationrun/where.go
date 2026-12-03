@@ -131,8 +131,7 @@ func EndedAt(v time.Time) predicate.AutomationRun {
 
 // CurrentStepID applies equality check predicate on the "current_step_id" field. It's identical to CurrentStepIDEQ.
 func CurrentStepID(v automationstep.ID) predicate.AutomationRun {
-	vc := string(v)
-	return predicate.AutomationRun(sql.FieldEQ(FieldCurrentStepID, vc))
+	return predicate.AutomationRun(sql.FieldEQ(FieldCurrentStepID, v))
 }
 
 // ResumeAt applies equality check predicate on the "resume_at" field. It's identical to ResumeAtEQ.
@@ -796,74 +795,42 @@ func EndedAtNotNil() predicate.AutomationRun {
 
 // CurrentStepIDEQ applies the EQ predicate on the "current_step_id" field.
 func CurrentStepIDEQ(v automationstep.ID) predicate.AutomationRun {
-	vc := string(v)
-	return predicate.AutomationRun(sql.FieldEQ(FieldCurrentStepID, vc))
+	return predicate.AutomationRun(sql.FieldEQ(FieldCurrentStepID, v))
 }
 
 // CurrentStepIDNEQ applies the NEQ predicate on the "current_step_id" field.
 func CurrentStepIDNEQ(v automationstep.ID) predicate.AutomationRun {
-	vc := string(v)
-	return predicate.AutomationRun(sql.FieldNEQ(FieldCurrentStepID, vc))
+	return predicate.AutomationRun(sql.FieldNEQ(FieldCurrentStepID, v))
 }
 
 // CurrentStepIDIn applies the In predicate on the "current_step_id" field.
 func CurrentStepIDIn(vs ...automationstep.ID) predicate.AutomationRun {
-	v := make([]any, len(vs))
-	for i := range v {
-		v[i] = string(vs[i])
-	}
-	return predicate.AutomationRun(sql.FieldIn(FieldCurrentStepID, v...))
+	return predicate.AutomationRun(sql.FieldIn(FieldCurrentStepID, vs...))
 }
 
 // CurrentStepIDNotIn applies the NotIn predicate on the "current_step_id" field.
 func CurrentStepIDNotIn(vs ...automationstep.ID) predicate.AutomationRun {
-	v := make([]any, len(vs))
-	for i := range v {
-		v[i] = string(vs[i])
-	}
-	return predicate.AutomationRun(sql.FieldNotIn(FieldCurrentStepID, v...))
+	return predicate.AutomationRun(sql.FieldNotIn(FieldCurrentStepID, vs...))
 }
 
 // CurrentStepIDGT applies the GT predicate on the "current_step_id" field.
 func CurrentStepIDGT(v automationstep.ID) predicate.AutomationRun {
-	vc := string(v)
-	return predicate.AutomationRun(sql.FieldGT(FieldCurrentStepID, vc))
+	return predicate.AutomationRun(sql.FieldGT(FieldCurrentStepID, v))
 }
 
 // CurrentStepIDGTE applies the GTE predicate on the "current_step_id" field.
 func CurrentStepIDGTE(v automationstep.ID) predicate.AutomationRun {
-	vc := string(v)
-	return predicate.AutomationRun(sql.FieldGTE(FieldCurrentStepID, vc))
+	return predicate.AutomationRun(sql.FieldGTE(FieldCurrentStepID, v))
 }
 
 // CurrentStepIDLT applies the LT predicate on the "current_step_id" field.
 func CurrentStepIDLT(v automationstep.ID) predicate.AutomationRun {
-	vc := string(v)
-	return predicate.AutomationRun(sql.FieldLT(FieldCurrentStepID, vc))
+	return predicate.AutomationRun(sql.FieldLT(FieldCurrentStepID, v))
 }
 
 // CurrentStepIDLTE applies the LTE predicate on the "current_step_id" field.
 func CurrentStepIDLTE(v automationstep.ID) predicate.AutomationRun {
-	vc := string(v)
-	return predicate.AutomationRun(sql.FieldLTE(FieldCurrentStepID, vc))
-}
-
-// CurrentStepIDContains applies the Contains predicate on the "current_step_id" field.
-func CurrentStepIDContains(v automationstep.ID) predicate.AutomationRun {
-	vc := string(v)
-	return predicate.AutomationRun(sql.FieldContains(FieldCurrentStepID, vc))
-}
-
-// CurrentStepIDHasPrefix applies the HasPrefix predicate on the "current_step_id" field.
-func CurrentStepIDHasPrefix(v automationstep.ID) predicate.AutomationRun {
-	vc := string(v)
-	return predicate.AutomationRun(sql.FieldHasPrefix(FieldCurrentStepID, vc))
-}
-
-// CurrentStepIDHasSuffix applies the HasSuffix predicate on the "current_step_id" field.
-func CurrentStepIDHasSuffix(v automationstep.ID) predicate.AutomationRun {
-	vc := string(v)
-	return predicate.AutomationRun(sql.FieldHasSuffix(FieldCurrentStepID, vc))
+	return predicate.AutomationRun(sql.FieldLTE(FieldCurrentStepID, v))
 }
 
 // CurrentStepIDIsNil applies the IsNil predicate on the "current_step_id" field.
@@ -874,18 +841,6 @@ func CurrentStepIDIsNil() predicate.AutomationRun {
 // CurrentStepIDNotNil applies the NotNil predicate on the "current_step_id" field.
 func CurrentStepIDNotNil() predicate.AutomationRun {
 	return predicate.AutomationRun(sql.FieldNotNull(FieldCurrentStepID))
-}
-
-// CurrentStepIDEqualFold applies the EqualFold predicate on the "current_step_id" field.
-func CurrentStepIDEqualFold(v automationstep.ID) predicate.AutomationRun {
-	vc := string(v)
-	return predicate.AutomationRun(sql.FieldEqualFold(FieldCurrentStepID, vc))
-}
-
-// CurrentStepIDContainsFold applies the ContainsFold predicate on the "current_step_id" field.
-func CurrentStepIDContainsFold(v automationstep.ID) predicate.AutomationRun {
-	vc := string(v)
-	return predicate.AutomationRun(sql.FieldContainsFold(FieldCurrentStepID, vc))
 }
 
 // ResumeAtEQ applies the EQ predicate on the "resume_at" field.

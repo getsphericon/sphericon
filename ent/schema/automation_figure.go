@@ -38,8 +38,7 @@ func (AutomationFigure) Fields() []ent.Field {
 		// automation_version_id and automation_step_id (ADR 0122).
 		field.Int64("version_id").
 			Immutable(),
-		field.String("step_id").
-			GoType(automationstep.ID("")).
+		field.UUID("step_id", automationstep.ID{}).
 			Immutable(),
 		// The counts the report reads from the messages: sent and skipped by step, and the
 		// delivery stamps.

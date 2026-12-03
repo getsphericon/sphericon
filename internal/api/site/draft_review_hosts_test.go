@@ -3,6 +3,7 @@ package site_test
 import (
 	"strings"
 	"testing"
+	"uuid"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -31,7 +32,7 @@ func draftHosts(hosts []siteapi.ReviewHost) []reviewedHost {
 // slackStep is the Notify Slack Automation's live HTTP step as an edit keeps it: its id and header
 // name resent, its URL, header value and secret left to the stored ones.
 var slackStep = siteapi.HttpStepInput{
-	ID:      siteapi.NewOptStepId("01900000-0000-0000-0000-000000000001"),
+	ID:      siteapi.NewOptStepId(siteapi.StepId(uuid.MustParse("01900000-0000-0000-0000-000000000001"))),
 	Name:    "notify",
 	Body:    `{"text": "New signup: {{ first_name }} {{ last_name }}"}`,
 	Headers: []siteapi.AutomationHttpHeaderInput{{Name: "Authorization"}},

@@ -85,9 +85,9 @@ func versionSendStep(version int32, stepID externalapi.StepId, sent int32, skipp
 }
 
 // The ids of the fixture Automation "Jobs emails then tag"'s two email steps, at positions 0 and 2.
-const (
-	firstEmailStepID  = "11bbd2a8-1c74-5ea8-8d63-b2bb27f4f0c6"
-	secondEmailStepID = "5c33d45c-1063-576c-b4d6-673ee91ac7f2"
+var (
+	firstEmailStepID  = automationstep.MustParseID("11bbd2a8-1c74-5ea8-8d63-b2bb27f4f0c6")
+	secondEmailStepID = automationstep.MustParseID("5c33d45c-1063-576c-b4d6-673ee91ac7f2")
 )
 
 // tagNames is the names of the Contact's Tags, in name order.
@@ -128,7 +128,7 @@ func TestASkippedEmailMovesTheEnrollmentOnToTheStepsAfterIt(t *testing.T) {
 			assert.Contains(t, tags, "walked-past", "the step after the emails ran")
 			skipped := map[externalapi.SkippedReason]int32{enrolled.reason: 1}
 			figures := stepFigures(t, env, fixtures.AutomationJobsEmailsThenTagID)
-			assert.Equal(t, []externalapi.AutomationStepFigures{sendStep(firstEmailStepID, 0, skipped), sendStep(secondEmailStepID, 0, skipped)}, figures)
+			assert.Equal(t, []externalapi.AutomationStepFigures{sendStep(externalapi.StepId(firstEmailStepID), 0, skipped), sendStep(externalapi.StepId(secondEmailStepID), 0, skipped)}, figures)
 		})
 	}
 }
@@ -196,7 +196,7 @@ func TestEachEmailStepSendsThroughItsOwnIntegration(t *testing.T) {
 	assert.Equal(t, []int64{fixtures.IntegrationAcmeDefaultID, fixtures.IntegrationAcmeMailgunID}, through)
 	assert.Equal(t, automationrun.StatusCompleted, env.DB.AutomationRun.GetX(t.Context(), runID).Status)
 	figures := stepFigures(t, env, fixtures.AutomationJobsEmailsThenTagID)
-	assert.Equal(t, []externalapi.AutomationStepFigures{sendStep(firstEmailStepID, 1, nil), sendStep(secondEmailStepID, 1, nil)}, figures)
+	assert.Equal(t, []externalapi.AutomationStepFigures{sendStep(externalapi.StepId(firstEmailStepID), 1, nil), sendStep(externalapi.StepId(secondEmailStepID), 1, nil)}, figures)
 }
 
 // A held Integration stops only the Enrollments at the steps that send through it: the step
@@ -247,7 +247,7 @@ func TestAHeldIntegrationStopsOnlyTheStepsThatSendThroughIt(t *testing.T) {
 
 // editableEmailStepID is the id of the email step of the fixture Automation "Jobs editable", which
 // its version 1 holds after a wait.
-const editableEmailStepID = "e8ca8a35-46c4-53e4-bc98-00181ff0a38d"
+var editableEmailStepID = automationstep.MustParseID("e8ca8a35-46c4-53e4-bc98-00181ff0a38d")
 
 // A send Step keeps its figures and its messages' keys when a new version inserts a Step above it
 // (ADR 0122): the report sums what both versions' Enrollments sent at the Step by its id, and
@@ -274,10 +274,10 @@ func TestASendStepKeepsItsFiguresAndKeysWhenAStepIsInsertedAboveIt(t *testing.T)
 	env.RunQueuedSteps(t, stepper)
 
 	report := automationReport(t, env, fixtures.AutomationJobsEditableID)
-	assert.Equal(t, []externalapi.AutomationStepFigures{sendStep(editableEmailStepID, 2, nil)}, stepCounts(report.Steps))
+	assert.Equal(t, []externalapi.AutomationStepFigures{sendStep(externalapi.StepId(editableEmailStepID), 2, nil)}, stepCounts(report.Steps))
 	assert.Equal(t, []externalapi.AutomationVersionStepFigures{
-		versionSendStep(1, editableEmailStepID, 1, nil),
-		versionSendStep(2, editableEmailStepID, 1, nil),
+		versionSendStep(1, externalapi.StepId(editableEmailStepID), 1, nil),
+		versionSendStep(2, externalapi.StepId(editableEmailStepID), 1, nil),
 	}, versionStepCounts(report.VersionSteps))
 	keys := env.DB.OutboundMessage.Query().
 		Where(outboundmessage.AutomationRunIDIn(early, late)).

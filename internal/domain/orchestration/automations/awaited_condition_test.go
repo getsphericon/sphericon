@@ -23,10 +23,10 @@ import (
 // `awaited` (ADR 0181).
 
 // The Steps of the versions the save tests write.
-const (
-	purchaseID automationstep.ID = "6b1e4d7f-9c2d-4f4b-8a8e-000000000001"
-	reviewID   automationstep.ID = "6b1e4d7f-9c2d-4f4b-8a8e-000000000002"
-	judgeID    automationstep.ID = "6b1e4d7f-9c2d-4f4b-8a8e-000000000003"
+var (
+	purchaseID = automationstep.MustParseID("6b1e4d7f-9c2d-4f4b-8a8e-000000000001")
+	reviewID   = automationstep.MustParseID("6b1e4d7f-9c2d-4f4b-8a8e-000000000002")
+	judgeID    = automationstep.MustParseID("6b1e4d7f-9c2d-4f4b-8a8e-000000000003")
 )
 
 // awaitedOver100 is a test that the property total of the Event the Wait for event name arrived on
@@ -90,27 +90,27 @@ func TestATestOfTheAwaitedEventNamingNoWaitForEventBeforeItIsRefused(t *testing.
 	}{
 		"a Branch before the Wait for event": {
 			automationstep.Root(judging(t, awaitedOver100("purchase")), waitNamed(t, purchaseID, "purchase", nil)),
-			"step " + string(judgeID) + ` (branch): path 1: the awaited event test names "purchase", which is no wait for event before the branch`,
+			"step " + judgeID.String() + ` (branch): path 1: the awaited event test names "purchase", which is no wait for event before the branch`,
 		},
 		"a Branch naming no Wait for event of the version": {
 			automationstep.Root(waitNamed(t, purchaseID, "purchase", nil), judging(t, awaitedOver100("refund"))),
-			"step " + string(judgeID) + ` (branch): path 1: the awaited event test names "refund", which is no wait for event before the branch`,
+			"step " + judgeID.String() + ` (branch): path 1: the awaited event test names "refund", which is no wait for event before the branch`,
 		},
 		"a Wait for event naming itself": {
 			automationstep.Root(waitNamed(t, purchaseID, "purchase", []string{awaitedOver100("purchase")})),
-			"step " + string(purchaseID) + ` (wait_for_event): the condition: the awaited event test names "purchase", which is no wait for event before it`,
+			"step " + purchaseID.String() + ` (wait_for_event): the condition: the awaited event test names "purchase", which is no wait for event before it`,
 		},
 		"a Branch naming a wait for an open, which keeps no Event": {
 			automationstep.Root(emailStep(emailID), waitingFor(emailID, conditiontree.MessageOpened), judging(t, awaitedOver100("welcome_open"))),
-			"step " + string(judgeID) + ` (branch): path 1: the awaited event test names "welcome_open", a wait for an open or a click, which keeps no event`,
+			"step " + judgeID.String() + ` (branch): path 1: the awaited event test names "welcome_open", a wait for an open or a click, which keeps no event`,
 		},
 		"a Wait for event naming a wait for a click": {
 			automationstep.Root(emailStep(emailID), waitingFor(emailID, conditiontree.MessageClicked), waitNamed(t, purchaseID, "purchase", []string{awaitedOver100("welcome_open")})),
-			"step " + string(purchaseID) + ` (wait_for_event): the condition: the awaited event test names "welcome_open", a wait for an open or a click, which keeps no event`,
+			"step " + purchaseID.String() + ` (wait_for_event): the condition: the awaited event test names "welcome_open", a wait for an open or a click, which keeps no event`,
 		},
 		"a Wait for event naming a later one": {
 			automationstep.Root(waitNamed(t, purchaseID, "purchase", []string{awaitedOver100("review")}), waitNamed(t, reviewID, "review", nil)),
-			"step " + string(purchaseID) + ` (wait_for_event): the condition: the awaited event test names "review", which is no wait for event before it`,
+			"step " + purchaseID.String() + ` (wait_for_event): the condition: the awaited event test names "review", which is no wait for event before it`,
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -217,7 +217,7 @@ func TestAWaitForEventsConditionReadsTheEarlierAwaitedEvent(t *testing.T) {
 
 			record, st := f.recordOf(t, runID, 1)
 			took := lo.FromPtr(record.PathID)
-			want := lo.Ternary(c.arrived, st.Payload.(automationstep.WaitForEvent).Arrived.ID, "")
+			want := lo.Ternary(c.arrived, st.Payload.(automationstep.WaitForEvent).Arrived.ID, automationstep.ID{})
 			assert.Equal(t, want, took)
 		})
 	}

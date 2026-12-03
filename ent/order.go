@@ -143,9 +143,11 @@ func (*Order) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case order.FieldCreditedStepID:
+			values[i] = &sql.NullScanner{S: new(automationstep.ID)}
 		case order.FieldID, order.FieldWorkspaceID, order.FieldContactID, order.FieldBroadcastID, order.FieldAutomationID, order.FieldCreditedMessageID, order.FieldCreditedVersionID:
 			values[i] = new(sql.NullInt64)
-		case order.FieldOrderID, order.FieldCurrency, order.FieldCreditedStepID:
+		case order.FieldOrderID, order.FieldCurrency:
 			values[i] = new(sql.NullString)
 		case order.FieldCreatedAt, order.FieldUpdatedAt, order.FieldCreditedClickAt, order.FieldCreditedTrackingWithdrawnAt:
 			values[i] = new(sql.NullTime)
@@ -243,11 +245,11 @@ func (_m *Order) assignValues(columns []string, values []any) error {
 				*_m.CreditedVersionID = value.Int64
 			}
 		case order.FieldCreditedStepID:
-			if value, ok := values[i].(*sql.NullString); !ok {
+			if value, ok := values[i].(*sql.NullScanner); !ok {
 				return fmt.Errorf("unexpected type %T for field credited_step_id", values[i])
 			} else if value.Valid {
 				_m.CreditedStepID = new(automationstep.ID)
-				*_m.CreditedStepID = automationstep.ID(value.String)
+				*_m.CreditedStepID = *value.S.(*automationstep.ID)
 			}
 		case order.FieldCreditedTrackingWithdrawnAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {

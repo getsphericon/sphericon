@@ -41,8 +41,7 @@ func (AutomationStepRecord) Fields() []ent.Field {
 		field.Int64("run_id").
 			Immutable(),
 		// The id of the Step in the Enrollment's version (ADR 0122).
-		field.String("step_id").
-			GoType(automationstep.ID("")).
+		field.UUID("step_id", automationstep.ID{}).
 			Immutable(),
 		field.Time("reached_at").
 			Annotations(Attribute("records when the Enrollment reached the Step, in the move its cursor's compare-and-set decides")).
@@ -73,8 +72,7 @@ func (AutomationStepRecord) Fields() []ent.Field {
 		// The path of its fork the Enrollment was sent down, by the path's id (ADR 0124): decided
 		// once, and written in the latch of left_at with the outcome `path`, never after it. Null
 		// for a Step that is no fork.
-		field.String("path_id").
-			GoType(automationstep.ID("")).
+		field.UUID("path_id", automationstep.ID{}).
 			Optional().
 			Nillable(),
 		// At a Branch, what each path's Condition was for the Contact when the Enrollment reached
@@ -102,8 +100,7 @@ func (AutomationStepRecord) Fields() []ent.Field {
 		// untracked, was never sent or had its tracking withdrawn, `arrived` when it was already
 		// opened or clicked. Its job, queued at once, takes it, whatever happened since; its record
 		// keeps its deadline all the same. Null for one that waits, and for any other Step.
-		field.String("decided_path_id").
-			GoType(automationstep.ID("")).
+		field.UUID("decided_path_id", automationstep.ID{}).
 			Optional().
 			Nillable().
 			Immutable(),

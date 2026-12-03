@@ -47,7 +47,7 @@ model ExportMessageRow {
   automation_version: int32 | null;
 
   /** The id of the Automation Step that sent the message, the same in every version */
-  automation_step_id: string | null;
+  automation_step_id: StepId | null;
 
   /** The Integration the message went out through */
   integration_id: EntityId | null;

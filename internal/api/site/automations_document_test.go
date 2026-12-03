@@ -3,6 +3,7 @@ package site_test
 import (
 	"net/http"
 	"testing"
+	"uuid"
 
 	"github.com/go-faster/jx"
 	"github.com/stretchr/testify/assert"
@@ -85,7 +86,7 @@ func TestSiteAutomationInvalidDocumentRefusesTheWholeSaveNamingTheStep(t *testin
 
 	bad := map[string]jx.Raw{"type": jx.Raw(`"doc"`), "content": jx.Raw(`[{"type":"heading","attrs":{"level":9},"content":[{"type":"text","text":"x"}]}]`)}
 	broken := docStep("Broken", bad)
-	broken.ID = siteapi.NewOptStepId("5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1b02")
+	broken.ID = siteapi.NewOptStepId(siteapi.StepId(uuid.MustParse("5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1b02")))
 	_, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
 		Name: "Refused", Trigger: testhelper.SiteTrigger("refused.signup"),
 		Steps: testhelper.SitePathEdit(

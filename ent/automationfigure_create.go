@@ -453,7 +453,7 @@ func (_c *AutomationFigureCreate) createSpec() (*AutomationFigure, *sqlgraph.Cre
 		_node.UpdatedAt = value
 	}
 	if value, ok := _c.mutation.StepID(); ok {
-		_spec.SetField(automationfigure.FieldStepID, field.TypeString, value)
+		_spec.SetField(automationfigure.FieldStepID, field.TypeUUID, value)
 		_node.StepID = value
 	}
 	if value, ok := _c.mutation.Sent(); ok {

@@ -168,11 +168,13 @@ func (*AutomationRun) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case automationrun.FieldCurrentStepID:
+			values[i] = &sql.NullScanner{S: new(automationstep.ID)}
 		case automationrun.FieldEventProperties, automationrun.FieldChain:
 			values[i] = new([]byte)
 		case automationrun.FieldID, automationrun.FieldWorkspaceID, automationrun.FieldAutomationID, automationrun.FieldContactID, automationrun.FieldVersionID, automationrun.FieldFiringID, automationrun.FieldOccurrence, automationrun.FieldOrdinal, automationrun.FieldFailureStatus:
 			values[i] = new(sql.NullInt64)
-		case automationrun.FieldStatus, automationrun.FieldEventAction, automationrun.FieldTriggerSourceID, automationrun.FieldKeyValue, automationrun.FieldCurrentStepID, automationrun.FieldDeferralCause, automationrun.FieldFailureKind, automationrun.FieldFailureExcerpt:
+		case automationrun.FieldStatus, automationrun.FieldEventAction, automationrun.FieldTriggerSourceID, automationrun.FieldKeyValue, automationrun.FieldDeferralCause, automationrun.FieldFailureKind, automationrun.FieldFailureExcerpt:
 			values[i] = new(sql.NullString)
 		case automationrun.FieldCreatedAt, automationrun.FieldUpdatedAt, automationrun.FieldBeganAt, automationrun.FieldEndedAt, automationrun.FieldResumeAt, automationrun.FieldDeferredSince:
 			values[i] = new(sql.NullTime)
@@ -310,11 +312,11 @@ func (_m *AutomationRun) assignValues(columns []string, values []any) error {
 				*_m.EndedAt = value.Time
 			}
 		case automationrun.FieldCurrentStepID:
-			if value, ok := values[i].(*sql.NullString); !ok {
+			if value, ok := values[i].(*sql.NullScanner); !ok {
 				return fmt.Errorf("unexpected type %T for field current_step_id", values[i])
 			} else if value.Valid {
 				_m.CurrentStepID = new(automationstep.ID)
-				*_m.CurrentStepID = automationstep.ID(value.String)
+				*_m.CurrentStepID = *value.S.(*automationstep.ID)
 			}
 		case automationrun.FieldResumeAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {

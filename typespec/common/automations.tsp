@@ -52,9 +52,10 @@ model DryRunHttpStepResult {
   detail?: string;
 }
 
-/** The id of a Step or a path: a UUID in its lowercase text form, kept by every version of the
- * automation. A client mints it when it creates the Step or path and sends it back on every save;
- * one sent without an id is given one. Unique within a version, Steps and paths together. */
+/** The id of a Step or a path: a UUID, kept by every version of the automation. A client mints it
+ * when it creates the Step or path and sends it back on every save; one sent without an id is given
+ * one. Unique within a version, Steps and paths together. */
+@format("uuid")
 scalar StepId extends string;
 
 /** A Step that sends an email through the Integration it names */

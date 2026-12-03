@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -92,7 +93,7 @@ func TestConstructorsKeepTheStoredKeyFormats(t *testing.T) {
 	require.NoError(t, err)
 	for want, req := range map[string]outboundmessages.Request{
 		fmt.Sprintf("broadcast:%d", rec.ID):                    recipient,
-		"automation:1000:9c2251c9-031a-5e1e-b3a5-d4d37085ffe8": outboundmessages.AutomationStep(automation, run, 1, outboundmessages.Kept{}, "9c2251c9-031a-5e1e-b3a5-d4d37085ffe8", nil, contact, outboundmessages.EmailContent{Subject: "Hi", Body: "<p>Hi</p>"}, outboundmessages.Waited{}),
+		"automation:1000:9c2251c9-031a-5e1e-b3a5-d4d37085ffe8": outboundmessages.AutomationStep(automation, run, 1, outboundmessages.Kept{}, automationstep.MustParseID("9c2251c9-031a-5e1e-b3a5-d4d37085ffe8"), nil, contact, outboundmessages.EmailContent{Subject: "Hi", Body: "<p>Hi</p>"}, outboundmessages.Waited{}),
 		"transactional:k1":                                     outboundmessages.Transactional(outboundmessages.TransactionalMessage{ClientKey: "k1", Destination: "a@example.com"}),
 	} {
 		res, err := newModule(env).Send(ctx, s, req)
@@ -103,4 +104,4 @@ func TestConstructorsKeepTheStoredKeyFormats(t *testing.T) {
 }
 
 // welcomeFirstEmailStepID is the id of the first email Step of the fixture Welcome series.
-const welcomeFirstEmailStepID = "8cdd0b49-43f8-527f-8de5-aa77c9a36138"
+var welcomeFirstEmailStepID = automationstep.MustParseID("8cdd0b49-43f8-527f-8de5-aa77c9a36138")

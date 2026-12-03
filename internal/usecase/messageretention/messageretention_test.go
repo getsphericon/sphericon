@@ -161,7 +161,7 @@ func TestPrunedMessagesStayUnderTheirVersionAndStep(t *testing.T) {
 
 	_, figures := reports(t, env)
 
-	firstEmail := automationstep.ID("2a17428c-014b-5b9e-866e-a08363b2780d")
+	firstEmail := automationstep.MustParseID("2a17428c-014b-5b9e-866e-a08363b2780d")
 	drip := figures[fixtures.AutomationOnboardingDripID]
 	none := closedset.Counts(deferralcause.All(), nil)
 	// Version 1's skip was pruned before, version 2's now: each keeps its reason (ADR 0178).

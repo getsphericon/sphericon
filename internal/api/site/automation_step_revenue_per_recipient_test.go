@@ -3,6 +3,7 @@ package site_test
 import (
 	"testing"
 	"time"
+	"uuid"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -20,11 +21,11 @@ import (
 // one. Ada and Bea leave a cart under version 1, Lena publishes version 2, and Cyd and Dot leave one
 // under it; Ada follows her text, Cyd the first of hers, Dot the second of hers, and each orders.
 
-const (
+var (
 	// revisedCartStep is the Step both versions of the revised cart Automation text the cart from.
-	revisedCartStep = siteapi.StepId("7744a000-0000-4000-8000-000000000001")
+	revisedCartStep = siteapi.StepId(uuid.MustParse("7744a000-0000-4000-8000-000000000001"))
 	// revisedAgainStep is the second text of its version 2.
-	revisedAgainStep = siteapi.StepId("7744a000-0000-4000-8000-000000000002")
+	revisedAgainStep = siteapi.StepId(uuid.MustParse("7744a000-0000-4000-8000-000000000002"))
 )
 
 // stepPerRecipient is a Step figure's Revenue per recipient with the version (0 for the sum by

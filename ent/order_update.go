@@ -400,10 +400,10 @@ func (_u *OrderUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		_spec.ClearField(order.FieldCreditedMessageID, field.TypeInt64)
 	}
 	if value, ok := _u.mutation.CreditedStepID(); ok {
-		_spec.SetField(order.FieldCreditedStepID, field.TypeString, value)
+		_spec.SetField(order.FieldCreditedStepID, field.TypeUUID, value)
 	}
 	if _u.mutation.CreditedStepIDCleared() {
-		_spec.ClearField(order.FieldCreditedStepID, field.TypeString)
+		_spec.ClearField(order.FieldCreditedStepID, field.TypeUUID)
 	}
 	if value, ok := _u.mutation.CreditedTrackingWithdrawnAt(); ok {
 		_spec.SetField(order.FieldCreditedTrackingWithdrawnAt, field.TypeTime, value)
@@ -1017,10 +1017,10 @@ func (_u *OrderUpdateOne) sqlSave(ctx context.Context) (_node *Order, err error)
 		_spec.ClearField(order.FieldCreditedMessageID, field.TypeInt64)
 	}
 	if value, ok := _u.mutation.CreditedStepID(); ok {
-		_spec.SetField(order.FieldCreditedStepID, field.TypeString, value)
+		_spec.SetField(order.FieldCreditedStepID, field.TypeUUID, value)
 	}
 	if _u.mutation.CreditedStepIDCleared() {
-		_spec.ClearField(order.FieldCreditedStepID, field.TypeString)
+		_spec.ClearField(order.FieldCreditedStepID, field.TypeUUID)
 	}
 	if value, ok := _u.mutation.CreditedTrackingWithdrawnAt(); ok {
 		_spec.SetField(order.FieldCreditedTrackingWithdrawnAt, field.TypeTime, value)

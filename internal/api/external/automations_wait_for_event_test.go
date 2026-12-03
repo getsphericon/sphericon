@@ -11,6 +11,7 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -201,13 +202,13 @@ func TestExternalAutomationRefusesAWaitForEventOutsideTheContract(t *testing.T) 
 }
 
 // welcomeID is the email Step a Wait for event on an open of its message names.
-const welcomeID = "7d2a4b3c-9e5f-4a6b-8c7d-2e3f4a5b6c06"
+var welcomeID = automationstep.MustParseID("7d2a4b3c-9e5f-4a6b-8c7d-2e3f4a5b6c06")
 
 // openWait is a Wait for event that waits two days for an open of the email welcomeID, its unknown
 // path holding the Steps written as unknown ("" for none).
 func openWait(unknown string) string {
 	doc := `{"id":"` + waitForEventID + `","type":"wait_for_event","name":"welcome_open","timeoutSeconds":172800,` +
-		`"awaits":{"kind":"message","step":"` + welcomeID + `","engagement":"opened"},` +
+		`"awaits":{"kind":"message","step":"` + welcomeID.String() + `","engagement":"opened"},` +
 		`"arrived":{"id":"` + arrivedPathID + `","steps":[]},"timedOut":{"id":"` + timedOutPathID + `","steps":[]}`
 	if unknown != "" {
 		doc += `,"unknown":` + unknown
@@ -219,7 +220,7 @@ func openWait(unknown string) string {
 // open as the Wait for event written as doc.
 func saveOpenWait(t *testing.T, c *externalapi.Client, doc string) (*externalapi.AutomationResource, error) {
 	t.Helper()
-	welcome := externalapi.EmailStepInput{ID: externalapi.NewOptStepId(welcomeID), Subject: "Welcome", Body: externalapi.NewOptString("<p>Hi</p>")}
+	welcome := externalapi.EmailStepInput{ID: externalapi.NewOptStepId(externalapi.StepId(welcomeID)), Subject: "Welcome", Body: externalapi.NewOptString("<p>Hi</p>")}
 	return c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
 		Name: "Waits for an open", Trigger: testhelper.ExternalTrigger("signup"),
 		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(welcome, testhelper.ExternalWaitForEvent(t, doc))),

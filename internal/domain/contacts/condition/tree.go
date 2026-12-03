@@ -345,7 +345,7 @@ func decodeEntry(raw json.RawMessage, p place, sub func(conditiontree.Group) (no
 // open or a click. Whether the Step is a send Step of the version that can come before the Branch
 // is the save's check, which knows the version's Steps.
 func decodeStepMessage(e entry) (node, error) {
-	if e.Step == "" {
+	if e.Step.IsZero() {
 		return nil, errors.New("the send step a message test names is required")
 	}
 	if !slices.Contains(conditiontree.Engagements, e.Engagement) {

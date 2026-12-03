@@ -400,10 +400,10 @@ func (_u *AutomationStepRecordUpdate) sqlSave(ctx context.Context) (_node int, e
 		_spec.ClearField(automationsteprecord.FieldSkipReason, field.TypeEnum)
 	}
 	if value, ok := _u.mutation.PathID(); ok {
-		_spec.SetField(automationsteprecord.FieldPathID, field.TypeString, value)
+		_spec.SetField(automationsteprecord.FieldPathID, field.TypeUUID, value)
 	}
 	if _u.mutation.PathIDCleared() {
-		_spec.ClearField(automationsteprecord.FieldPathID, field.TypeString)
+		_spec.ClearField(automationsteprecord.FieldPathID, field.TypeUUID)
 	}
 	if value, ok := _u.mutation.PathOutcomes(); ok {
 		_spec.SetField(automationsteprecord.FieldPathOutcomes, field.TypeJSON, value)
@@ -418,7 +418,7 @@ func (_u *AutomationStepRecordUpdate) sqlSave(ctx context.Context) (_node int, e
 		_spec.ClearField(automationsteprecord.FieldWentOn, field.TypeEnum)
 	}
 	if _u.mutation.DecidedPathIDCleared() {
-		_spec.ClearField(automationsteprecord.FieldDecidedPathID, field.TypeString)
+		_spec.ClearField(automationsteprecord.FieldDecidedPathID, field.TypeUUID)
 	}
 	if value, ok := _u.mutation.AwaitedEventID(); ok {
 		_spec.SetField(automationsteprecord.FieldAwaitedEventID, field.TypeInt64, value)
@@ -920,10 +920,10 @@ func (_u *AutomationStepRecordUpdateOne) sqlSave(ctx context.Context) (_node *Au
 		_spec.ClearField(automationsteprecord.FieldSkipReason, field.TypeEnum)
 	}
 	if value, ok := _u.mutation.PathID(); ok {
-		_spec.SetField(automationsteprecord.FieldPathID, field.TypeString, value)
+		_spec.SetField(automationsteprecord.FieldPathID, field.TypeUUID, value)
 	}
 	if _u.mutation.PathIDCleared() {
-		_spec.ClearField(automationsteprecord.FieldPathID, field.TypeString)
+		_spec.ClearField(automationsteprecord.FieldPathID, field.TypeUUID)
 	}
 	if value, ok := _u.mutation.PathOutcomes(); ok {
 		_spec.SetField(automationsteprecord.FieldPathOutcomes, field.TypeJSON, value)
@@ -938,7 +938,7 @@ func (_u *AutomationStepRecordUpdateOne) sqlSave(ctx context.Context) (_node *Au
 		_spec.ClearField(automationsteprecord.FieldWentOn, field.TypeEnum)
 	}
 	if _u.mutation.DecidedPathIDCleared() {
-		_spec.ClearField(automationsteprecord.FieldDecidedPathID, field.TypeString)
+		_spec.ClearField(automationsteprecord.FieldDecidedPathID, field.TypeUUID)
 	}
 	if value, ok := _u.mutation.AwaitedEventID(); ok {
 		_spec.SetField(automationsteprecord.FieldAwaitedEventID, field.TypeInt64, value)

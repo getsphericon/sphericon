@@ -253,7 +253,7 @@ func TestAWaitForEventsFilterNamingAnUnknownBroadcastIsRefusedNamingTheStep(t *t
 	err := saveVersion(t, env, steps)
 
 	require.ErrorIs(t, err, automations.ErrUnknownSender)
-	require.ErrorContains(t, err, "step "+string(purchaseID)+" (wait_for_event): an awaited event: the filter: ")
+	require.ErrorContains(t, err, "step "+purchaseID.String()+" (wait_for_event): an awaited event: the filter: ")
 }
 
 // The Events a wait's wake declined are one parameter of the timeout's lookup however many there

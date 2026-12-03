@@ -4,6 +4,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/kernel/automationstep/steptest"
+
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -23,35 +25,35 @@ import (
 // image trimmed, an SMS step's link tracking only when it is off and an email step's editor
 // version only with its document.
 func TestStoredStepsKeepTheIDAndTheFieldsOfEachStepKind(t *testing.T) {
-	def := automations.StoredSteps(automationstep.Path{ID: "p", Steps: []automationstep.Step{
-		{ID: "a", Payload: automationstep.Email{Subject: "Hi", Body: "b", EditorVersion: "stray"}},
-		{ID: "b", Payload: automationstep.Wait{Seconds: 30}},
-		{ID: "c", Payload: automationstep.ApplyTag{Tag: "  vip "}},
-		{ID: "d", Payload: automationstep.RemoveTag{Tag: "old"}},
-		{ID: "e", Payload: automationstep.SMS{Text: "Hi", LinkTracking: new(true)}},
-		{ID: "f", Payload: automationstep.HTTP{Name: "notify", Body: "{}", URL: "sealed", ClearSecret: true}},
+	def := automations.StoredSteps(automationstep.Path{ID: steptest.ID("p"), Steps: []automationstep.Step{
+		{ID: steptest.ID("a"), Payload: automationstep.Email{Subject: "Hi", Body: "b", EditorVersion: "stray"}},
+		{ID: steptest.ID("b"), Payload: automationstep.Wait{Seconds: 30}},
+		{ID: steptest.ID("c"), Payload: automationstep.ApplyTag{Tag: "  vip "}},
+		{ID: steptest.ID("d"), Payload: automationstep.RemoveTag{Tag: "old"}},
+		{ID: steptest.ID("e"), Payload: automationstep.SMS{Text: "Hi", LinkTracking: new(true)}},
+		{ID: steptest.ID("f"), Payload: automationstep.HTTP{Name: "notify", Body: "{}", URL: "sealed", ClearSecret: true}},
 	}})
 	stored := testhelper.Document(t, def)
-	assert.JSONEq(t, `{"id":"p","steps":[
+	assert.JSONEq(t, steptest.Doc(`{"id":"p","steps":[
 		{"id":"a","type":"email","subject":"Hi","body":"b"},
 		{"id":"b","type":"wait","seconds":30},
 		{"id":"c","type":"apply_tag","tag":"vip"},
 		{"id":"d","type":"remove_tag","tag":"old"},
 		{"id":"e","type":"sms","text":"Hi"},
 		{"id":"f","type":"http","name":"notify","url":"sealed","body":"{}"}
-	]}`, stored)
+	]}`), stored)
 
-	none := automations.StoredSteps(automationstep.Path{ID: "p"})
+	none := automations.StoredSteps(automationstep.Path{ID: steptest.ID("p")})
 	assert.Equal(t, []automationstep.Step{}, none.Steps, "no steps are an empty list, never null")
 }
 
 // An email step's body is stored as it was written (ADR 0118).
 func TestStoredStepsKeepAnEmailStepBodyAsWritten(t *testing.T) {
-	def := automations.StoredSteps(automationstep.Path{ID: "p", Steps: []automationstep.Step{
-		{ID: "a", Payload: automationstep.Email{Subject: "Hi", Body: `<p onclick="track()">Hi {{ first_name }}</p><form action="https://example.com/s"></form>`}},
+	def := automations.StoredSteps(automationstep.Path{ID: steptest.ID("p"), Steps: []automationstep.Step{
+		{ID: steptest.ID("a"), Payload: automationstep.Email{Subject: "Hi", Body: `<p onclick="track()">Hi {{ first_name }}</p><form action="https://example.com/s"></form>`}},
 	}})
 	stored := testhelper.Document(t, def)
-	assert.JSONEq(t, `{"id":"p","steps":[{"id":"a","type":"email","subject":"Hi","body":"<p onclick=\"track()\">Hi {{ first_name }}</p><form action=\"https://example.com/s\"></form>"}]}`, stored)
+	assert.JSONEq(t, steptest.Doc(`{"id":"p","steps":[{"id":"a","type":"email","subject":"Hi","body":"<p onclick=\"track()\">Hi {{ first_name }}</p><form action=\"https://example.com/s\"></form>"}]}`), stored)
 }
 
 func TestCreateStoresAnInactiveAutomationWithEncodedSteps(t *testing.T) {
@@ -95,7 +97,7 @@ func TestInvalidStepsAreRefusedAndNothingIsStored(t *testing.T) {
 	require.NoError(t, err)
 	stepsBefore := draftSteps(t, welcomeBefore)
 
-	const id = "0f6b8d1e-6c2a-4a55-8f7e-3c1d2b4a5e61"
+	id := automationstep.MustParseID("0f6b8d1e-6c2a-4a55-8f7e-3c1d2b4a5e61")
 	one := func(p automationstep.Payload) *automationstep.Path {
 		path := automationstep.Root(automationstep.Step{ID: id, Payload: p})
 		return &path
@@ -106,16 +108,12 @@ func TestInvalidStepsAreRefusedAndNothingIsStored(t *testing.T) {
 		names   string
 	}{
 		"no kind":             {refused: &automationstep.Path{Steps: []automationstep.Step{{}}}},
-		"negative wait":       {one(automationstep.Wait{Seconds: -1}), "step " + id + " (wait)"},
-		"apply_tag blank tag": {one(automationstep.ApplyTag{Tag: "  "}), "step " + id + " (apply_tag)"},
-		"remove_tag no tag":   {one(automationstep.RemoveTag{}), "step " + id + " (remove_tag)"},
-		"malformed id": {
-			&automationstep.Path{Steps: []automationstep.Step{{ID: "step-1", Payload: automationstep.Wait{}}}},
-			`step "step-1" (wait)`,
-		},
+		"negative wait":       {one(automationstep.Wait{Seconds: -1}), "step " + id.String() + " (wait)"},
+		"apply_tag blank tag": {one(automationstep.ApplyTag{Tag: "  "}), "step " + id.String() + " (apply_tag)"},
+		"remove_tag no tag":   {one(automationstep.RemoveTag{}), "step " + id.String() + " (remove_tag)"},
 		"duplicate id": {
 			&automationstep.Path{Steps: []automationstep.Step{{ID: id, Payload: automationstep.Wait{}}, {ID: id, Payload: automationstep.ApplyTag{Tag: "vip"}}}},
-			"step " + id + " (apply_tag)",
+			"step " + id.String() + " (apply_tag)",
 		},
 	} {
 		_, err := m.Create(ctx, env.DB.Scoped(fixtures.AcmeID), automations.CreateInput{Name: "x", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "y"}}, Steps: c.refused})

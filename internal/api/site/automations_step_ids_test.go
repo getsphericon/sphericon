@@ -3,12 +3,14 @@ package site_test
 import (
 	"net/http"
 	"testing"
+	"uuid"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -43,8 +45,8 @@ func TestSiteAutomationVersionIsARootPathOfTypedStepsWithIDs(t *testing.T) {
 
 	resent := testhelper.SitePath(
 		siteapi.ApplyTagStepInput{Tag: "new"},
-		siteapi.EmailStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(ids[0])), Subject: "Hi again", Body: siteapi.NewOptString("<p>Hi</p>")},
-		siteapi.WaitStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(ids[1])), Seconds: 120},
+		siteapi.EmailStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(uuid.MustParse(ids[0]))), Subject: "Hi again", Body: siteapi.NewOptString("<p>Hi</p>")},
+		siteapi.WaitStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(uuid.MustParse(ids[1]))), Seconds: 120},
 	)
 	resent.ID = siteapi.NewOptStepId(first.ID)
 	updated, err := c.SiteAutomationsUpdate(ctx, &siteapi.UpdateAutomationInput{
@@ -64,32 +66,28 @@ func TestSiteAutomationVersionIsARootPathOfTypedStepsWithIDs(t *testing.T) {
 	assert.Equal(t, ids, got[1:], "each Step keeps the id it was saved with")
 }
 
-const siteKeptStepID = "0f6b8d1e-6c2a-4a55-8f7e-3c1d2b4a5e61"
+var siteKeptStepID = automationstep.MustParseID("0f6b8d1e-6c2a-4a55-8f7e-3c1d2b4a5e61")
 
-// A malformed id, and one two Steps (or a Step and the path) share, refuse the save, naming the
-// Step by its id and kind.
-func TestSiteAutomationRefusesAMalformedOrDuplicateStepID(t *testing.T) {
+// An id two Steps (or a Step and the path) share refuses the save, naming the Step by its id and
+// kind. A malformed id is no StepId: ogen refuses it before the save (format uuid).
+func TestSiteAutomationRefusesADuplicateStepID(t *testing.T) {
 	cases := map[string]struct {
 		path  siteapi.AutomationPathInput
 		names string
 	}{
-		"malformed": {
-			testhelper.SitePath(siteapi.WaitStepInput{ID: siteapi.NewOptStepId("step-1"), Seconds: 60}),
-			`step "step-1" (wait)`,
-		},
 		"duplicate": {
 			testhelper.SitePath(
-				siteapi.WaitStepInput{ID: siteapi.NewOptStepId(siteKeptStepID), Seconds: 60},
-				siteapi.ApplyTagStepInput{ID: siteapi.NewOptStepId(siteKeptStepID), Tag: "vip"},
+				siteapi.WaitStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(siteKeptStepID)), Seconds: 60},
+				siteapi.ApplyTagStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(siteKeptStepID)), Tag: "vip"},
 			),
-			"step " + siteKeptStepID + " (apply_tag)",
+			"step " + siteKeptStepID.String() + " (apply_tag)",
 		},
 		"shared with the path": {
 			siteapi.AutomationPathInput{
-				ID:    siteapi.NewOptStepId(siteKeptStepID),
-				Steps: []siteapi.AutomationStepInput{testhelper.SiteStep(siteapi.WaitStepInput{ID: siteapi.NewOptStepId(siteKeptStepID), Seconds: 60})},
+				ID:    siteapi.NewOptStepId(siteapi.StepId(siteKeptStepID)),
+				Steps: []siteapi.AutomationStepInput{testhelper.SiteStep(siteapi.WaitStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(siteKeptStepID)), Seconds: 60})},
 			},
-			"step " + siteKeptStepID + " (wait)",
+			"step " + siteKeptStepID.String() + " (wait)",
 		},
 	}
 	for name, tc := range cases {

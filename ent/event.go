@@ -153,13 +153,15 @@ func (*Event) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case event.FieldAutomationStepID:
+			values[i] = &sql.NullScanner{S: new(automationstep.ID)}
 		case event.FieldProperties:
 			values[i] = new([]byte)
 		case event.FieldMachine, event.FieldCaptured, event.FieldBackfill, event.FieldSendLocked:
 			values[i] = new(sql.NullBool)
 		case event.FieldID, event.FieldWorkspaceID, event.FieldContactID, event.FieldBroadcastID, event.FieldAutomationID, event.FieldAutomationVersionID:
 			values[i] = new(sql.NullInt64)
-		case event.FieldSourceID, event.FieldVisitorID, event.FieldSubjectID, event.FieldEmail, event.FieldPhone, event.FieldAction, event.FieldPrunedMessageTracking, event.FieldAutomationStepID, event.FieldURL:
+		case event.FieldSourceID, event.FieldVisitorID, event.FieldSubjectID, event.FieldEmail, event.FieldPhone, event.FieldAction, event.FieldPrunedMessageTracking, event.FieldURL:
 			values[i] = new(sql.NullString)
 		case event.FieldCreatedAt, event.FieldUpdatedAt, event.FieldOccurredAt, event.FieldEmailRunAt:
 			values[i] = new(sql.NullTime)
@@ -311,11 +313,11 @@ func (_m *Event) assignValues(columns []string, values []any) error {
 				*_m.AutomationVersionID = value.Int64
 			}
 		case event.FieldAutomationStepID:
-			if value, ok := values[i].(*sql.NullString); !ok {
+			if value, ok := values[i].(*sql.NullScanner); !ok {
 				return fmt.Errorf("unexpected type %T for field automation_step_id", values[i])
 			} else if value.Valid {
 				_m.AutomationStepID = new(automationstep.ID)
-				*_m.AutomationStepID = automationstep.ID(value.String)
+				*_m.AutomationStepID = *value.S.(*automationstep.ID)
 			}
 		case event.FieldURL:
 			if value, ok := values[i].(*sql.NullString); !ok {

@@ -984,7 +984,7 @@ func (_c *OutboundMessageCreate) createSpec() (*OutboundMessage, *sqlgraph.Creat
 		_node.AutomationVersionNumber = &value
 	}
 	if value, ok := _c.mutation.AutomationStepID(); ok {
-		_spec.SetField(outboundmessage.FieldAutomationStepID, field.TypeString, value)
+		_spec.SetField(outboundmessage.FieldAutomationStepID, field.TypeUUID, value)
 		_node.AutomationStepID = &value
 	}
 	if value, ok := _c.mutation.RequestDigest(); ok {

@@ -26,7 +26,7 @@ func (deliveringSender) Send(context.Context, messaging.EmailMessage) (messaging
 func automationRequest(t *testing.T, env *testhelper.TestEnv, key string) outboundmessages.Request {
 	t.Helper()
 	req := marketing(t, env, key, fixtures.ContactAliceID)
-	req.Ref = outboundmessages.AutomationRef{AutomationID: fixtures.AutomationHoldDemoID, Step: automationstep.Sent{VersionStep: automationstep.VersionStep{VersionID: fixtures.AutomationHoldDemoVersionID, StepID: "1c7f087b-436d-5b5a-b11e-da4433bba846"}, Version: 1}}
+	req.Ref = outboundmessages.AutomationRef{AutomationID: fixtures.AutomationHoldDemoID, Step: automationstep.Sent{VersionStep: automationstep.VersionStep{VersionID: fixtures.AutomationHoldDemoVersionID, StepID: automationstep.MustParseID("1c7f087b-436d-5b5a-b11e-da4433bba846")}, Version: 1}}
 	return req
 }
 

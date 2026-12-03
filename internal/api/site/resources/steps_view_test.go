@@ -15,7 +15,7 @@ import (
 func TestAStepViewWithNoArmFailsTheResponse(t *testing.T) {
 	for name, view := range map[string]automations.StepView{
 		"no view":              nil,
-		"a tag view of a wait": automations.TagView{ID: "5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1b04", Type: automationstep.KindWait},
+		"a tag view of a wait": automations.TagView{ID: automationstep.MustParseID("5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1b04"), Type: automationstep.KindWait},
 	} {
 		_, err := (&resources.ConverterImpl{}).AutomationPathToResource(automations.PathView{Steps: []automations.StepView{view}})
 

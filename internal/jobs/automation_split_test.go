@@ -33,10 +33,10 @@ const splitTrigger = "split.entered"
 // with shasum), and at this id Alice's first Enrollment draws 39, Bob's first 96 and Alice's
 // second 91. Of a 50/50 Split, 0 to 49 take the first path, the variant, and 50 to 99 the second,
 // the holdout.
-const (
-	pinnedSplitID = automationstep.ID("5c1d0e2f-8a4b-4c3d-9e2f-000000000006")
-	variantPathID = automationstep.ID("5c1d0e2f-8a4b-4c3d-9e2f-000000000101")
-	holdoutPathID = automationstep.ID("5c1d0e2f-8a4b-4c3d-9e2f-000000000102")
+var (
+	pinnedSplitID = automationstep.MustParseID("5c1d0e2f-8a4b-4c3d-9e2f-000000000006")
+	variantPathID = automationstep.MustParseID("5c1d0e2f-8a4b-4c3d-9e2f-000000000101")
+	holdoutPathID = automationstep.MustParseID("5c1d0e2f-8a4b-4c3d-9e2f-000000000102")
 )
 
 // fiftyFifty is a Split of the pinned id whose first path, of weight 50, sends an email and whose
@@ -242,7 +242,7 @@ func TestASplitInADateTriggeredAutomationDrawsAgainEachYear(t *testing.T) {
 
 // onceSplitID is a Split's id at which Alice's draw for the ordinal 1 is 6, the variant, and for the
 // once mark 0 would be 98, the holdout (shasum).
-const onceSplitID = automationstep.ID("5c1d0e2f-8a4b-4c3d-9e2f-000000000010")
+var onceSplitID = automationstep.MustParseID("5c1d0e2f-8a4b-4c3d-9e2f-000000000010")
 
 // A Split in a once date-triggered Automation draws on the Enrollment's ordinal (ADR 0126): Alice's
 // one Enrollment, on her `trial_ends_at`, takes the ordinal 1 and draws the variant.

@@ -366,7 +366,7 @@ func (_c *OrderCreate) createSpec() (*Order, *sqlgraph.CreateSpec) {
 		_node.CreditedMessageID = &value
 	}
 	if value, ok := _c.mutation.CreditedStepID(); ok {
-		_spec.SetField(order.FieldCreditedStepID, field.TypeString, value)
+		_spec.SetField(order.FieldCreditedStepID, field.TypeUUID, value)
 		_node.CreditedStepID = &value
 	}
 	if value, ok := _c.mutation.CreditedTrackingWithdrawnAt(); ok {

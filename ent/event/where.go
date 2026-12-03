@@ -143,8 +143,7 @@ func AutomationVersionID(v int64) predicate.Event {
 
 // AutomationStepID applies equality check predicate on the "automation_step_id" field. It's identical to AutomationStepIDEQ.
 func AutomationStepID(v automationstep.ID) predicate.Event {
-	vc := string(v)
-	return predicate.Event(sql.FieldEQ(FieldAutomationStepID, vc))
+	return predicate.Event(sql.FieldEQ(FieldAutomationStepID, v))
 }
 
 // URL applies equality check predicate on the "url" field. It's identical to URLEQ.
@@ -974,74 +973,42 @@ func AutomationVersionIDNotNil() predicate.Event {
 
 // AutomationStepIDEQ applies the EQ predicate on the "automation_step_id" field.
 func AutomationStepIDEQ(v automationstep.ID) predicate.Event {
-	vc := string(v)
-	return predicate.Event(sql.FieldEQ(FieldAutomationStepID, vc))
+	return predicate.Event(sql.FieldEQ(FieldAutomationStepID, v))
 }
 
 // AutomationStepIDNEQ applies the NEQ predicate on the "automation_step_id" field.
 func AutomationStepIDNEQ(v automationstep.ID) predicate.Event {
-	vc := string(v)
-	return predicate.Event(sql.FieldNEQ(FieldAutomationStepID, vc))
+	return predicate.Event(sql.FieldNEQ(FieldAutomationStepID, v))
 }
 
 // AutomationStepIDIn applies the In predicate on the "automation_step_id" field.
 func AutomationStepIDIn(vs ...automationstep.ID) predicate.Event {
-	v := make([]any, len(vs))
-	for i := range v {
-		v[i] = string(vs[i])
-	}
-	return predicate.Event(sql.FieldIn(FieldAutomationStepID, v...))
+	return predicate.Event(sql.FieldIn(FieldAutomationStepID, vs...))
 }
 
 // AutomationStepIDNotIn applies the NotIn predicate on the "automation_step_id" field.
 func AutomationStepIDNotIn(vs ...automationstep.ID) predicate.Event {
-	v := make([]any, len(vs))
-	for i := range v {
-		v[i] = string(vs[i])
-	}
-	return predicate.Event(sql.FieldNotIn(FieldAutomationStepID, v...))
+	return predicate.Event(sql.FieldNotIn(FieldAutomationStepID, vs...))
 }
 
 // AutomationStepIDGT applies the GT predicate on the "automation_step_id" field.
 func AutomationStepIDGT(v automationstep.ID) predicate.Event {
-	vc := string(v)
-	return predicate.Event(sql.FieldGT(FieldAutomationStepID, vc))
+	return predicate.Event(sql.FieldGT(FieldAutomationStepID, v))
 }
 
 // AutomationStepIDGTE applies the GTE predicate on the "automation_step_id" field.
 func AutomationStepIDGTE(v automationstep.ID) predicate.Event {
-	vc := string(v)
-	return predicate.Event(sql.FieldGTE(FieldAutomationStepID, vc))
+	return predicate.Event(sql.FieldGTE(FieldAutomationStepID, v))
 }
 
 // AutomationStepIDLT applies the LT predicate on the "automation_step_id" field.
 func AutomationStepIDLT(v automationstep.ID) predicate.Event {
-	vc := string(v)
-	return predicate.Event(sql.FieldLT(FieldAutomationStepID, vc))
+	return predicate.Event(sql.FieldLT(FieldAutomationStepID, v))
 }
 
 // AutomationStepIDLTE applies the LTE predicate on the "automation_step_id" field.
 func AutomationStepIDLTE(v automationstep.ID) predicate.Event {
-	vc := string(v)
-	return predicate.Event(sql.FieldLTE(FieldAutomationStepID, vc))
-}
-
-// AutomationStepIDContains applies the Contains predicate on the "automation_step_id" field.
-func AutomationStepIDContains(v automationstep.ID) predicate.Event {
-	vc := string(v)
-	return predicate.Event(sql.FieldContains(FieldAutomationStepID, vc))
-}
-
-// AutomationStepIDHasPrefix applies the HasPrefix predicate on the "automation_step_id" field.
-func AutomationStepIDHasPrefix(v automationstep.ID) predicate.Event {
-	vc := string(v)
-	return predicate.Event(sql.FieldHasPrefix(FieldAutomationStepID, vc))
-}
-
-// AutomationStepIDHasSuffix applies the HasSuffix predicate on the "automation_step_id" field.
-func AutomationStepIDHasSuffix(v automationstep.ID) predicate.Event {
-	vc := string(v)
-	return predicate.Event(sql.FieldHasSuffix(FieldAutomationStepID, vc))
+	return predicate.Event(sql.FieldLTE(FieldAutomationStepID, v))
 }
 
 // AutomationStepIDIsNil applies the IsNil predicate on the "automation_step_id" field.
@@ -1052,18 +1019,6 @@ func AutomationStepIDIsNil() predicate.Event {
 // AutomationStepIDNotNil applies the NotNil predicate on the "automation_step_id" field.
 func AutomationStepIDNotNil() predicate.Event {
 	return predicate.Event(sql.FieldNotNull(FieldAutomationStepID))
-}
-
-// AutomationStepIDEqualFold applies the EqualFold predicate on the "automation_step_id" field.
-func AutomationStepIDEqualFold(v automationstep.ID) predicate.Event {
-	vc := string(v)
-	return predicate.Event(sql.FieldEqualFold(FieldAutomationStepID, vc))
-}
-
-// AutomationStepIDContainsFold applies the ContainsFold predicate on the "automation_step_id" field.
-func AutomationStepIDContainsFold(v automationstep.ID) predicate.Event {
-	vc := string(v)
-	return predicate.Event(sql.FieldContainsFold(FieldAutomationStepID, vc))
 }
 
 // URLEQ applies the EQ predicate on the "url" field.

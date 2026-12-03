@@ -478,10 +478,10 @@ func (_u *AutomationRunUpdate) sqlSave(ctx context.Context) (_node int, err erro
 		_spec.ClearField(automationrun.FieldEndedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.CurrentStepID(); ok {
-		_spec.SetField(automationrun.FieldCurrentStepID, field.TypeString, value)
+		_spec.SetField(automationrun.FieldCurrentStepID, field.TypeUUID, value)
 	}
 	if _u.mutation.CurrentStepIDCleared() {
-		_spec.ClearField(automationrun.FieldCurrentStepID, field.TypeString)
+		_spec.ClearField(automationrun.FieldCurrentStepID, field.TypeUUID)
 	}
 	if value, ok := _u.mutation.ResumeAt(); ok {
 		_spec.SetField(automationrun.FieldResumeAt, field.TypeTime, value)
@@ -1177,10 +1177,10 @@ func (_u *AutomationRunUpdateOne) sqlSave(ctx context.Context) (_node *Automatio
 		_spec.ClearField(automationrun.FieldEndedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.CurrentStepID(); ok {
-		_spec.SetField(automationrun.FieldCurrentStepID, field.TypeString, value)
+		_spec.SetField(automationrun.FieldCurrentStepID, field.TypeUUID, value)
 	}
 	if _u.mutation.CurrentStepIDCleared() {
-		_spec.ClearField(automationrun.FieldCurrentStepID, field.TypeString)
+		_spec.ClearField(automationrun.FieldCurrentStepID, field.TypeUUID)
 	}
 	if value, ok := _u.mutation.ResumeAt(); ok {
 		_spec.SetField(automationrun.FieldResumeAt, field.TypeTime, value)

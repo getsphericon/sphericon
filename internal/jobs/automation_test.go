@@ -79,14 +79,14 @@ func queuedSteps(t *testing.T, env *testhelper.TestEnv) []map[string]any {
 func stepJob(t *testing.T, env *testhelper.TestEnv, runID int64, pos int) map[string]any {
 	t.Helper()
 	run := env.DB.AutomationRun.GetX(t.Context(), runID)
-	return map[string]any{"run_id": float64(runID), "step_id": string(env.StepIDAt(t, runID, pos)), jobkind.WorkspaceArg: float64(run.WorkspaceID)}
+	return map[string]any{"run_id": float64(runID), "step_id": env.StepIDAt(t, runID, pos).String(), jobkind.WorkspaceArg: float64(run.WorkspaceID)}
 }
 
 // stepAt is the args of the queued job of the Step the Enrollment runID stands on now.
 func stepAt(t *testing.T, env *testhelper.TestEnv, runID int64) map[string]any {
 	t.Helper()
 	run := env.DB.AutomationRun.GetX(t.Context(), runID)
-	return map[string]any{"run_id": float64(runID), "step_id": string(lo.FromPtr(run.CurrentStepID)), jobkind.WorkspaceArg: float64(run.WorkspaceID)}
+	return map[string]any{"run_id": float64(runID), "step_id": lo.FromPtr(run.CurrentStepID).String(), jobkind.WorkspaceArg: float64(run.WorkspaceID)}
 }
 
 // stepRecordsOf is what the Enrollment runID of Acme kept of the Steps it reached, read through the

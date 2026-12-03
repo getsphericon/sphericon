@@ -555,7 +555,7 @@ func (_c *AutomationRunCreate) createSpec() (*AutomationRun, *sqlgraph.CreateSpe
 		_node.EndedAt = &value
 	}
 	if value, ok := _c.mutation.CurrentStepID(); ok {
-		_spec.SetField(automationrun.FieldCurrentStepID, field.TypeString, value)
+		_spec.SetField(automationrun.FieldCurrentStepID, field.TypeUUID, value)
 		_node.CurrentStepID = &value
 	}
 	if value, ok := _c.mutation.ResumeAt(); ok {

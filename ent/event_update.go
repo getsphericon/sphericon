@@ -483,10 +483,10 @@ func (_u *EventUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		_spec.ClearField(event.FieldPrunedMessageTracking, field.TypeEnum)
 	}
 	if value, ok := _u.mutation.AutomationStepID(); ok {
-		_spec.SetField(event.FieldAutomationStepID, field.TypeString, value)
+		_spec.SetField(event.FieldAutomationStepID, field.TypeUUID, value)
 	}
 	if _u.mutation.AutomationStepIDCleared() {
-		_spec.ClearField(event.FieldAutomationStepID, field.TypeString)
+		_spec.ClearField(event.FieldAutomationStepID, field.TypeUUID)
 	}
 	if value, ok := _u.mutation.URL(); ok {
 		_spec.SetField(event.FieldURL, field.TypeString, value)
@@ -1139,10 +1139,10 @@ func (_u *EventUpdateOne) sqlSave(ctx context.Context) (_node *Event, err error)
 		_spec.ClearField(event.FieldPrunedMessageTracking, field.TypeEnum)
 	}
 	if value, ok := _u.mutation.AutomationStepID(); ok {
-		_spec.SetField(event.FieldAutomationStepID, field.TypeString, value)
+		_spec.SetField(event.FieldAutomationStepID, field.TypeUUID, value)
 	}
 	if _u.mutation.AutomationStepIDCleared() {
-		_spec.ClearField(event.FieldAutomationStepID, field.TypeString)
+		_spec.ClearField(event.FieldAutomationStepID, field.TypeUUID)
 	}
 	if value, ok := _u.mutation.URL(); ok {
 		_spec.SetField(event.FieldURL, field.TypeString, value)

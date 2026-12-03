@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 )
 
@@ -31,7 +32,7 @@ type MessageRow struct {
 	AutomationID      *int64             `json:"automation_id,string"`
 	AutomationRunID   *int64             `json:"automation_run_id,string"`
 	AutomationVersion *int               `json:"automation_version"`
-	AutomationStepID  *string            `json:"automation_step_id"`
+	AutomationStepID  *automationstep.ID `json:"automation_step_id"`
 	IntegrationID     *int64             `json:"integration_id,string"`
 	TemplateID        *int64             `json:"template_id,string"`
 	SendingSource     *string            `json:"sending_source"`
@@ -75,7 +76,7 @@ func messageRow(m *ent.OutboundMessage) MessageRow {
 		AutomationID:        m.AutomationID,
 		AutomationRunID:     m.AutomationRunID,
 		AutomationVersion:   versionNumber(m),
-		AutomationStepID:    (*string)(m.AutomationStepID),
+		AutomationStepID:    m.AutomationStepID,
 		IntegrationID:       m.IntegrationID,
 		TemplateID:          m.TemplateID,
 		SendingSource:       m.SendingSource,

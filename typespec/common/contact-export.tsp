@@ -295,7 +295,7 @@ model ContactExportOutboundMessage {
   automationId: EntityId | null;
 
   /** Id of the automation Step that produced the message, the same in every version */
-  automationStepId: string | null;
+  automationStepId: StepId | null;
 
   /** Template the message was rendered from */
   templateId: EntityId | null;

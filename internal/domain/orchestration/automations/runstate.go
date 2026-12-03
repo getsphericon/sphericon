@@ -254,7 +254,7 @@ func deferRun(ctx context.Context, s *ent.Scoped, runID int64, step automationst
 // active (an exit won) or no longer on at, which the step executor treats as a finished step.
 func completeRun(ctx context.Context, s *ent.Scoped, pub events.Publisher, runID int64, at automationstep.ID, now time.Time) error {
 	return move(ctx, s, pub, runID, triggerComplete, now, func(u *ent.AutomationRunScopedUpdate) {
-		if at == "" {
+		if at.IsZero() {
 			u.Where(automationrun.CurrentStepIDIsNil())
 			return
 		}

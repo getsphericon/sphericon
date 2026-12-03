@@ -585,9 +585,11 @@ func automationPathPtrIn(c Inputs, o siteapi.OptAutomationPathInput) (*automatio
 	return &out, nil
 }
 
-// stepIDIn is the id a Step or a path is written with, "" when the request leaves it to the
-// server.
-func stepIDIn(o siteapi.OptStepId) automationstep.ID { return automationstep.ID(o.Or("")) }
+// stepIDIn is the id a Step or a path is written with, the zero id when the request leaves it to
+// the server.
+func stepIDIn(o siteapi.OptStepId) automationstep.ID {
+	return automationstep.ID(o.Or(siteapi.StepId{}))
+}
 
 // automationStepsIn maps a path's Steps onto the module's, each by automationStepIn.
 func automationStepsIn(c Inputs, in []siteapi.AutomationStepInput) ([]automationstep.Step, error) {

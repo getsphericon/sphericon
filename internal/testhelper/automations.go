@@ -36,7 +36,7 @@ func (env *TestEnv) StepIDAt(t *testing.T, runID int64, pos int) automationstep.
 			return st.ID
 		}
 	}
-	return ""
+	return automationstep.ID{}
 }
 
 // CurrentStepID is the id of the Step the Enrollment runID stands on, "" for none (a version of no

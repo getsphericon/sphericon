@@ -24,7 +24,7 @@ type pathPlace struct {
 // NewIndex indexes the tree of the root path p. The Steps it hands out are the tree's own.
 func NewIndex(p Path) *Index {
 	x := &Index{steps: map[ID]stepPlace{}, paths: map[ID]pathPlace{}}
-	x.add(p, "")
+	x.add(p, ID{})
 	return x
 }
 
@@ -59,7 +59,7 @@ func (x *Index) Next(id ID) (*Step, bool) {
 	if at.pos+1 < len(path.steps) {
 		return &path.steps[at.pos+1], true
 	}
-	if path.fork == "" {
+	if path.fork.IsZero() {
 		return nil, false
 	}
 	return x.Next(path.fork)
@@ -76,7 +76,7 @@ func (x *Index) Enter(path ID) (*Step, bool) {
 	if len(p.steps) > 0 {
 		return &p.steps[0], true
 	}
-	if p.fork == "" {
+	if p.fork.IsZero() {
 		return nil, false
 	}
 	return x.Next(p.fork)

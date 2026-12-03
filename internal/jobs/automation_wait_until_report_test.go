@@ -3,6 +3,7 @@ package jobs_test
 import (
 	"testing"
 	"time"
+	"uuid"
 
 	"github.com/stretchr/testify/assert"
 
@@ -33,6 +34,6 @@ func TestTheReportCountsTheEnrollmentsAWaitUntilLetGoOnByReason(t *testing.T) {
 	report := automationReport(t, env, fixtures.AutomationJobsWaitUntilDateID)
 
 	assert.Equal(t, []externalapi.AutomationWaitUntilFigures{
-		{StepId: "9a3c1e52-5592-4b6e-8a1d-6f2c3b4a5d02", Past: 2, NoDate: 1, BeyondBound: 1},
+		{StepId: externalapi.StepId(uuid.MustParse("9a3c1e52-5592-4b6e-8a1d-6f2c3b4a5d02")), Past: 2, NoDate: 1, BeyondBound: 1},
 	}, report.WaitUntilSteps)
 }

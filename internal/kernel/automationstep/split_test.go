@@ -6,6 +6,8 @@ import (
 	"strconv"
 	"testing"
 
+	"github.com/getsphericon/sphericon/internal/kernel/automationstep/steptest"
+
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -19,11 +21,11 @@ import (
 //
 //	a, s[v 30: x | h 70: -], c
 func splitTree() automationstep.Path {
-	split := automationstep.Step{ID: "s", Payload: automationstep.Split{Paths: []automationstep.SplitPath{
-		{ID: "v", Weight: 30, Steps: []automationstep.Step{wait("x", 3)}},
-		{ID: "h", Weight: 70, Steps: []automationstep.Step{}},
+	split := automationstep.Step{ID: steptest.ID("s"), Payload: automationstep.Split{Paths: []automationstep.SplitPath{
+		{ID: steptest.ID("v"), Weight: 30, Steps: []automationstep.Step{wait(steptest.ID("x"), 3)}},
+		{ID: steptest.ID("h"), Weight: 70, Steps: []automationstep.Step{}},
 	}}}
-	return automationstep.Path{ID: "root", Steps: []automationstep.Step{wait("a", 1), split, wait("c", 2)}}
+	return automationstep.Path{ID: steptest.ID("root"), Steps: []automationstep.Step{wait(steptest.ID("a"), 1), split, wait(steptest.ID("c"), 2)}}
 }
 
 // A Split's paths are walked after it, in the order it lists them, and rejoin at the Step after it:
@@ -32,13 +34,13 @@ func TestASplitsPathsRejoinAfterIt(t *testing.T) {
 	index := automationstep.NewIndex(splitTree())
 
 	visited := ids(automationstep.All(splitTree()))
-	afterX, _ := index.Next("x")
-	holdout, ok := index.Enter("h")
+	afterX, _ := index.Next(steptest.ID("x"))
+	holdout, ok := index.Enter(steptest.ID("h"))
 
-	assert.Equal(t, []automationstep.ID{"a", "s", "x", "c"}, visited)
-	assert.Equal(t, automationstep.ID("c"), afterX.ID)
+	assert.Equal(t, []automationstep.ID{steptest.ID("a"), steptest.ID("s"), steptest.ID("x"), steptest.ID("c")}, visited)
+	assert.Equal(t, steptest.ID("c"), afterX.ID)
 	require.True(t, ok)
-	assert.Equal(t, automationstep.ID("c"), holdout.ID, "the holdout goes on to the Step after the Split")
+	assert.Equal(t, steptest.ID("c"), holdout.ID, "the holdout goes on to the Step after the Split")
 }
 
 // A rewrite reaches the Steps of a Split's paths and keeps each path's id and weight, in order.
@@ -47,8 +49,8 @@ func TestMapKeepsASplitsWeights(t *testing.T) {
 
 	s := out.Steps[1].Payload.(automationstep.Split)
 	assert.Equal(t, []automationstep.SplitPath{
-		{ID: "v", Weight: 30, Steps: []automationstep.Step{wait("x", 3)}},
-		{ID: "h", Weight: 70, Steps: []automationstep.Step{}},
+		{ID: steptest.ID("v"), Weight: 30, Steps: []automationstep.Step{wait(steptest.ID("x"), 3)}},
+		{ID: steptest.ID("h"), Weight: 70, Steps: []automationstep.Step{}},
 	}, s.Paths)
 }
 
@@ -61,7 +63,7 @@ func TestIdentifyGivesASplitsPathsIDs(t *testing.T) {
 	n := 0
 	mint := func() automationstep.ID {
 		n++
-		return automationstep.ID("00000000-0000-4000-8000-" + strconv.Itoa(100000000000+n))
+		return automationstep.MustParseID("00000000-0000-4000-8000-" + strconv.Itoa(100000000000+n))
 	}
 
 	out, err := automationstep.Identify(automationstep.Root(split), mint)
@@ -85,10 +87,10 @@ func TestAStoredSplitRoundTrips(t *testing.T) {
 	again, err := json.Marshal(back)
 	require.NoError(t, err)
 	var st automationstep.Step
-	refused := json.Unmarshal([]byte(`{"id":"s","type":"split","paths":[],"otherwise":{"id":"o","steps":[]}}`), &st)
+	refused := json.Unmarshal([]byte(steptest.Doc(`{"id":"s","type":"split","paths":[],"otherwise":{"id":"o","steps":[]}}`)), &st)
 
 	assert.JSONEq(t, string(stored), string(again))
-	assert.Contains(t, string(stored), `{"id":"v","weight":30,"steps":[`)
+	assert.Contains(t, string(stored), steptest.Doc(`{"id":"v","weight":30,"steps":[`))
 	require.Error(t, refused)
 }
 
@@ -96,7 +98,7 @@ func TestAStoredSplitRoundTrips(t *testing.T) {
 // 0 to 29 are the first path's, 30 to 99 the second's.
 func TestASplitLandsADrawOnTheRunningTotalOfItsWeights(t *testing.T) {
 	s := splitTree().Steps[1].Payload.(automationstep.Split)
-	cases := map[int]automationstep.ID{0: "v", 29: "v", 30: "h", 99: "h"}
+	cases := map[int]automationstep.ID{0: steptest.ID("v"), 29: steptest.ID("v"), 30: steptest.ID("h"), 99: steptest.ID("h")}
 	for draw, want := range cases {
 		assert.Equal(t, want, s.At(draw), "draw %d", draw)
 	}
@@ -107,7 +109,7 @@ func TestASplitLandsADrawOnTheRunningTotalOfItsWeights(t *testing.T) {
 // The values were computed apart from this package (shasum), so a change of the hash, which would
 // move running Enrollments' Contacts to other paths, is seen.
 func TestTheDrawIsAHashOfTheContactTheStepAndTheOrdinal(t *testing.T) {
-	step := automationstep.ID("3f1c0e9a-5b7d-4c2e-9a10-6d8e7f2b4c01")
+	step := automationstep.MustParseID("3f1c0e9a-5b7d-4c2e-9a10-6d8e7f2b4c01")
 
 	got := []int{
 		automationstep.Draw(1, step, 1),
@@ -125,10 +127,10 @@ func TestEveryDrawLandsOnAPathOfTheSplit(t *testing.T) {
 		weights := weightsSummingTo100(t)
 		paths := make([]automationstep.SplitPath, len(weights))
 		for i, w := range weights {
-			paths[i] = automationstep.SplitPath{ID: automationstep.ID("p" + strconv.Itoa(i)), Weight: w}
+			paths[i] = automationstep.SplitPath{ID: steptest.ID("p" + strconv.Itoa(i)), Weight: w}
 		}
 		s := automationstep.Split{Paths: paths}
-		draw := automationstep.Draw(rapid.Int64().Draw(t, "contact"), automationstep.ID(rapid.String().Draw(t, "step")), rapid.IntRange(1, 1000).Draw(t, "ordinal"))
+		draw := automationstep.Draw(rapid.Int64().Draw(t, "contact"), steptest.ID(rapid.String().Draw(t, "step")), rapid.IntRange(1, 1000).Draw(t, "ordinal"))
 
 		landed := s.At(draw)
 

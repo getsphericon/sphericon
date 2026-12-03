@@ -3,16 +3,18 @@ package site_test
 import (
 	"net/http"
 	"testing"
+	"uuid"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-const endStepID = "0f6b8d1e-6c2a-4a55-8f7e-3c1d2b4a5e71"
+var endStepID = automationstep.MustParseID("0f6b8d1e-6c2a-4a55-8f7e-3c1d2b4a5e71")
 
 // An End is a Step of its own with no fields but its id (ADR 0124): a version that ends its path
 // with one keeps it through a save, a read and the next save that sends it back.
@@ -25,14 +27,14 @@ func TestSiteAutomationKeepsAnEndThatFinishesItsPath(t *testing.T) {
 		Name: "Ends", Trigger: testhelper.SiteTrigger("signup"),
 		Steps: testhelper.SitePathEdit(
 			siteapi.WaitStepInput{Seconds: 60},
-			siteapi.EndStepInput{ID: siteapi.NewOptStepId(endStepID)},
+			siteapi.EndStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(endStepID))},
 		),
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
 
 	resent := testhelper.SitePath(
 		siteapi.ApplyTagStepInput{Tag: "ending"},
-		siteapi.EndStepInput{ID: siteapi.NewOptStepId(endStepID)},
+		siteapi.EndStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(endStepID))},
 	)
 	resent.ID = siteapi.NewOptStepId(created.Draft.Value.Steps.ID)
 	_, err = c.SiteAutomationsUpdate(ctx, &siteapi.UpdateAutomationInput{
@@ -45,7 +47,7 @@ func TestSiteAutomationKeepsAnEndThatFinishesItsPath(t *testing.T) {
 	steps := got.Draft.Value.Steps.Steps
 	types := stepTypes(steps)
 	require.Equal(t, []siteapi.AutomationStepSumType{siteapi.ApplyTagStepAutomationStepSum, siteapi.EndStepAutomationStepSum}, types)
-	assert.Equal(t, []string{siteStepIDs(got.Draft.Value.Steps)[0], endStepID}, siteStepIDs(got.Draft.Value.Steps))
+	assert.Equal(t, []string{siteStepIDs(got.Draft.Value.Steps)[0], endStepID.String()}, siteStepIDs(got.Draft.Value.Steps))
 }
 
 // An End finishes its path, so a Step after it in the same path refuses the save, naming that
@@ -59,7 +61,7 @@ func TestSiteAutomationRefusesAStepAfterAnEnd(t *testing.T) {
 		Name: "After the end", Trigger: testhelper.SiteTrigger("signup"),
 		Steps: testhelper.SitePathEdit(
 			siteapi.EndStepInput{},
-			siteapi.ApplyTagStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(after)), Tag: "never"},
+			siteapi.ApplyTagStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(uuid.MustParse(after))), Tag: "never"},
 		),
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
 

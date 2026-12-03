@@ -119,10 +119,10 @@ func (*AutomationFigure) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case automationfigure.FieldStepID:
+			values[i] = new(automationstep.ID)
 		case automationfigure.FieldID, automationfigure.FieldWorkspaceID, automationfigure.FieldAutomationID, automationfigure.FieldVersionID, automationfigure.FieldSent, automationfigure.FieldSkipped, automationfigure.FieldSingleZone, automationfigure.FieldDelivered, automationfigure.FieldBounced, automationfigure.FieldComplained, automationfigure.FieldCaptured, automationfigure.FieldUntracked:
 			values[i] = new(sql.NullInt64)
-		case automationfigure.FieldStepID:
-			values[i] = new(sql.NullString)
 		case automationfigure.FieldCreatedAt, automationfigure.FieldUpdatedAt, automationfigure.FieldLastTrackedSentAt:
 			values[i] = new(sql.NullTime)
 		default:
@@ -177,10 +177,10 @@ func (_m *AutomationFigure) assignValues(columns []string, values []any) error {
 				_m.VersionID = value.Int64
 			}
 		case automationfigure.FieldStepID:
-			if value, ok := values[i].(*sql.NullString); !ok {
+			if value, ok := values[i].(*automationstep.ID); !ok {
 				return fmt.Errorf("unexpected type %T for field step_id", values[i])
-			} else if value.Valid {
-				_m.StepID = automationstep.ID(value.String)
+			} else if value != nil {
+				_m.StepID = *value
 			}
 		case automationfigure.FieldSent:
 			if value, ok := values[i].(*sql.NullInt64); !ok {

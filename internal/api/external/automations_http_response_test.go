@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 	"time"
+	"uuid"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -36,7 +37,7 @@ const (
 // call is an HTTP step named name, with the id given, as a client writes it.
 func call(id, name string) externalapi.HttpStepInput {
 	return externalapi.HttpStepInput{
-		ID:   externalapi.NewOptStepId(externalapi.StepId(id)),
+		ID:   externalapi.NewOptStepId(externalapi.StepId(uuid.MustParse(id))),
 		Name: externalapi.StepName(name),
 		Body: "{}",
 		URL:  externalapi.NewOptString("https://hooks.example.com/coupons"),

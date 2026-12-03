@@ -15705,6 +15705,11 @@
           },
           "automationStepId": {
             "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StepId"
+              }
+            ],
             "nullable": true,
             "description": "Id of the automation Step that produced the message, the same in every version"
           },
@@ -30756,7 +30761,8 @@
       },
       "StepId": {
         "type": "string",
-        "description": "The id of a Step or a path: a UUID in its lowercase text form, kept by every version of the\nautomation. A client mints it when it creates the Step or path and sends it back on every save;\none sent without an id is given one. Unique within a version, Steps and paths together."
+        "format": "uuid",
+        "description": "The id of a Step or a path: a UUID, kept by every version of the automation. A client mints it\nwhen it creates the Step or path and sends it back on every save; one sent without an id is given\none. Unique within a version, Steps and paths together."
       },
       "StepMessageLeaf": {
         "type": "object",
