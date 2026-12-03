@@ -13,32 +13,36 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// The console names a Broadcast's audience too (ADR 0149): a create without segmentId is refused
-// and stores nothing.
-func TestSiteBroadcastCreateWithoutAnAudienceIsRefused(t *testing.T) {
+// The console creates a draft before its audience is chosen (ADR 0202): it names no Segment,
+// Schedule refuses it, and the edit that names the Segment of all contacts lets it be scheduled.
+func TestSiteBroadcastCreatedWithoutAnAudienceIsScheduledOnceChosen(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	unnamed := env.SiteActorVia(t, fixtures.OwnerJohnEmail, testhelper.EditBody(func(body map[string]any) {
-		delete(body, "segmentId")
-	}))
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	list := siteapi.SiteBroadcastsListParams{WorkspaceId: fixtures.AcmeID}
-	before, err := c.SiteBroadcastsList(ctx, list)
+	created, err := c.SiteBroadcastsCreate(ctx, &siteapi.CreateBroadcastInput{
+		Name:    "Spring news",
+		Content: testhelper.SiteEmail(siteapi.EmailBroadcastContentInput{}),
+	}, siteapi.SiteBroadcastsCreateParams{WorkspaceId: fixtures.AcmeID})
+	require.NoError(t, err)
+	require.True(t, created.SegmentId.IsNull(), "a create that leaves segmentId out chooses no audience")
+	schedule := func(revision siteapi.Revision) error {
+		_, err := c.SiteBroadcastsSchedule(ctx, &siteapi.ScheduleBroadcastInput{
+			Revision:    revision,
+			ScheduledAt: siteapi.Timestamp(time.Now().Add(time.Hour)),
+		}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
+		return err
+	}
+
+	refusedErr := schedule(created.Revision)
+	chosen, err := c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{
+		Revision:  created.Revision,
+		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
+	}, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
 	require.NoError(t, err)
 
-	_, err = unnamed.SiteBroadcastsCreate(ctx, &siteapi.CreateBroadcastInput{
-		Name:      "Spring news",
-		Content:   testhelper.SiteEmail(siteapi.EmailBroadcastContentInput{}),
-		SegmentId: siteapi.NilEntityId{Null: true},
-	}, siteapi.SiteBroadcastsCreateParams{WorkspaceId: fixtures.AcmeID})
-
-	after, listErr := c.SiteBroadcastsList(ctx, list)
-
-	require.NoError(t, listErr)
-	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	detail := refused.Detail.Or("")
-	assert.Contains(t, detail, "segmentId (field required)")
-	assert.Equal(t, before.TotalItems, after.TotalItems, "a refused create stores nothing")
+	refused := testhelper.SiteRefusal(t, refusedErr, http.StatusUnprocessableEntity)
+	assert.Contains(t, refused.Detail.Or(""), "choose the segment the broadcast goes to")
+	require.NoError(t, schedule(chosen.Revision))
 }
 
 // Schedule answers the Recipients the Broadcast would take at that moment (ADR 0149): the figure

@@ -18,11 +18,28 @@ func deliveryOf(mod *outboundmessages.Module) *broadcasts.Delivery {
 // planAudience plans a Broadcast through the module and returns its recipient ids, as the
 // send worker does before it enqueues the recipient jobs.
 func planAudience(ctx context.Context, client *ent.Client, mod *outboundmessages.Module, broadcastID int64) ([]int64, error) {
+	if err := armed(ctx, client, broadcastID); err != nil {
+		return nil, err
+	}
 	b, err := client.Broadcast.Get(ctx, broadcastID)
 	if err != nil {
 		return nil, err
 	}
 	return deliveryOf(mod).Plan(ctx, client.Scoped(b.WorkspaceID), broadcastID)
+}
+
+// armed gives a draft the copy of its Segment's Condition that arming it takes (ADR 0065), for a
+// test that plans it or moves it past draft without Schedule; one that holds a copy keeps it.
+func armed(ctx context.Context, client *ent.Client, broadcastID int64) error {
+	b, err := client.Broadcast.Get(ctx, broadcastID)
+	if err != nil || b.Condition != nil || b.SegmentID == nil {
+		return err
+	}
+	segment, err := client.Segment.Get(ctx, *b.SegmentID)
+	if err != nil {
+		return err
+	}
+	return client.Broadcast.UpdateOneID(broadcastID).SetCondition(&segment.Condition).Exec(ctx)
 }
 
 // deliverRecipient sends one recipient through the module, as the recipient worker does.

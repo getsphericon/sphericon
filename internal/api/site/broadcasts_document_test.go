@@ -24,7 +24,7 @@ func TestSiteBroadcastsSaveADocumentWithItsBody(t *testing.T) {
 	created, err := c.SiteBroadcastsCreate(ctx, &siteapi.CreateBroadcastInput{
 		Name:      "Authored",
 		Content:   testhelper.SiteEmail(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Hi {{ first_name }}"), Doc: siteapi.NewOptEditorDocument(testhelper.ParagraphDoc("Hello {{ first_name }}"))}),
-		SegmentId: siteapi.NilEntityId{Null: true},
+		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	}, siteapi.SiteBroadcastsCreateParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
 	res := created
@@ -78,7 +78,7 @@ func TestSiteBroadcastsRefuseADocumentThatCannotBeRendered(t *testing.T) {
 	_, err := c.SiteBroadcastsCreate(ctx, &siteapi.CreateBroadcastInput{
 		Name:      "Bad",
 		Content:   testhelper.SiteEmail(siteapi.EmailBroadcastContentInput{Doc: siteapi.NewOptEditorDocument(badLevel)}),
-		SegmentId: siteapi.NilEntityId{Null: true},
+		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	}, siteapi.SiteBroadcastsCreateParams{WorkspaceId: workspaceID})
 	refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Contains(t, refused.Detail.Value, "level")
@@ -103,7 +103,7 @@ func TestSiteBroadcastsRefuseABodyAndADocumentTogether(t *testing.T) {
 	_, err := c.SiteBroadcastsCreate(ctx, &siteapi.CreateBroadcastInput{
 		Name:      "Both",
 		Content:   testhelper.SiteEmail(siteapi.EmailBroadcastContentInput{Body: siteapi.NewOptString("<p>x</p>"), Doc: siteapi.NewOptEditorDocument(testhelper.ParagraphDoc("x"))}),
-		SegmentId: siteapi.NilEntityId{Null: true},
+		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	}, siteapi.SiteBroadcastsCreateParams{WorkspaceId: fixtures.AcmeID})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 

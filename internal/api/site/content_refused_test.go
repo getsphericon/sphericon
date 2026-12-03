@@ -28,7 +28,7 @@ func TestSiteRefusesContentThatCannotRender(t *testing.T) {
 	_, err = c.SiteBroadcastsCreate(ctx, &siteapi.CreateBroadcastInput{
 		Name:      "Broken",
 		Content:   testhelper.SiteEmail(siteapi.EmailBroadcastContentInput{Body: siteapi.NewOptString("<div><span>hi</div>")}),
-		SegmentId: siteapi.NilEntityId{Null: true},
+		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	}, siteapi.SiteBroadcastsCreateParams{WorkspaceId: workspaceID})
 	refusedBroadcast := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Contains(t, refusedBroadcast.Detail.Or(""), "<span> is never closed")

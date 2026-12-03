@@ -105,28 +105,24 @@ func TestSetSegment(t *testing.T) {
 	ctx := t.Context()
 	seg := int64(fixtures.SegmentProPlanID)
 
-	b, err := m.SetSegment(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID, broadcasts.SetSegmentInput{Revision: testhelper.BroadcastRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID), SegmentID: &seg})
+	b, err := m.SetSegment(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID, broadcasts.SetSegmentInput{Revision: testhelper.BroadcastRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID), SegmentID: seg})
 	require.NoError(t, err)
 	require.NotNil(t, b.SegmentID)
 	assert.Equal(t, seg, *b.SegmentID)
 
-	b, err = m.SetSegment(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID, broadcasts.SetSegmentInput{Revision: testhelper.BroadcastRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID), SegmentID: nil})
-	require.NoError(t, err)
-	assert.Nil(t, b.SegmentID, "nil Segment means all contacts")
-
 	globexSeg := int64(fixtures.SegmentGlobexID)
-	_, err = m.SetSegment(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID, broadcasts.SetSegmentInput{Revision: testhelper.BroadcastRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID), SegmentID: &globexSeg})
+	_, err = m.SetSegment(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID, broadcasts.SetSegmentInput{Revision: testhelper.BroadcastRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID), SegmentID: globexSeg})
 	require.ErrorIs(t, err, broadcasts.ErrSegmentNotFound, "another workspace's segment is not usable")
 
-	_, err = m.SetSegment(ctx, env.DB.Scoped(fixtures.AcmeID), 987654, broadcasts.SetSegmentInput{Revision: testhelper.BroadcastRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), 987654), SegmentID: &globexSeg})
+	_, err = m.SetSegment(ctx, env.DB.Scoped(fixtures.AcmeID), 987654, broadcasts.SetSegmentInput{Revision: testhelper.BroadcastRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), 987654), SegmentID: globexSeg})
 	require.ErrorIs(t, err, broadcasts.ErrNotFound, "an unknown broadcast is reported before the segment")
 
-	_, err = m.SetSegment(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastScheduledID, broadcasts.SetSegmentInput{Revision: testhelper.BroadcastRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastScheduledID), SegmentID: &seg})
+	_, err = m.SetSegment(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastScheduledID, broadcasts.SetSegmentInput{Revision: testhelper.BroadcastRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastScheduledID), SegmentID: seg})
 	require.ErrorIs(t, err, broadcasts.ErrNotDraft)
 
-	_, err = m.SetSegment(canceled(), env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID, broadcasts.SetSegmentInput{Revision: testhelper.BroadcastRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID), SegmentID: &seg})
+	_, err = m.SetSegment(canceled(), env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID, broadcasts.SetSegmentInput{Revision: testhelper.BroadcastRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID), SegmentID: seg})
 	require.Error(t, err, "segment lookup failure")
-	_, err = m.SetSegment(canceled(), env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID, broadcasts.SetSegmentInput{Revision: testhelper.BroadcastRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID), SegmentID: nil})
+	_, err = m.SetSegment(canceled(), env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID, broadcasts.SetSegmentInput{Revision: testhelper.BroadcastRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID), SegmentID: seg})
 	assert.Error(t, err, "update failure")
 }
 
@@ -205,7 +201,7 @@ func TestAnotherWorkspacesBroadcastAndSegmentAreRefused(t *testing.T) {
 	_, err = m.Send(ctx, acme, fixtures.BroadcastGlobexID, testhelper.BroadcastRevisionIn(ctx, t, acme, fixtures.BroadcastGlobexID))
 	require.ErrorIs(t, err, broadcasts.ErrNotFound)
 
-	_, err = m.SetSegment(ctx, acme, fixtures.BroadcastDraftID, broadcasts.SetSegmentInput{Revision: testhelper.BroadcastRevisionIn(ctx, t, acme, fixtures.BroadcastDraftID), SegmentID: new(int64(fixtures.SegmentGlobexID))})
+	_, err = m.SetSegment(ctx, acme, fixtures.BroadcastDraftID, broadcasts.SetSegmentInput{Revision: testhelper.BroadcastRevisionIn(ctx, t, acme, fixtures.BroadcastDraftID), SegmentID: fixtures.SegmentGlobexID})
 	assert.ErrorIs(t, err, broadcasts.ErrSegmentNotFound)
 }
 
@@ -255,7 +251,7 @@ func TestUpdatePatchClearsANullAndKeepsAnAbsentField(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 	seg := int64(fixtures.SegmentProPlanID)
 	_, err := m.Update(ctx, s, fixtures.BroadcastDraftID, broadcasts.UpdateInput{Revision: testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastDraftID),
-		Content: broadcasts.EmailContentPatch{FromName: patch.Set("Acme")}, SegmentID: patch.Set(seg),
+		Content: broadcasts.EmailContentPatch{FromName: patch.Set("Acme")}, SegmentID: &seg,
 	})
 	require.NoError(t, err)
 
@@ -266,10 +262,6 @@ func TestUpdatePatchClearsANullAndKeepsAnAbsentField(t *testing.T) {
 	assert.Nil(t, b.FromName, "a clear drops the stored value")
 	require.NotNil(t, b.SegmentID, "an absent field keeps the stored value")
 	assert.Equal(t, seg, *b.SegmentID)
-
-	cleared, err := m.Update(ctx, s, fixtures.BroadcastDraftID, broadcasts.UpdateInput{Revision: testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastDraftID), SegmentID: patch.Clear[int64]()})
-	require.NoError(t, err)
-	assert.Nil(t, cleared.SegmentID, "a cleared Segment means all contacts")
 }
 
 func TestCreateAndUpdateRefuseABlankName(t *testing.T) {

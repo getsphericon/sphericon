@@ -358,18 +358,6 @@ test('names the segment a scheduled broadcast took its audience from, archived s
     .toBeInTheDocument()
 })
 
-test('says a broadcast without a segment goes to all contacts', async () => {
-  worker.use(
-    handleSiteBroadcastsGet(() => HttpResponse.json(BROADCAST)),
-    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
-  )
-
-  const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
-
-  await expect.element(screen.getByText('Audience: all contacts')).toBeInTheDocument()
-  await expect.element(screen.getByText(/editing the segment since/)).not.toBeInTheDocument()
-})
-
 // Telegram reports no opens and no delivery results: those figures have no row and no block, not a
 // zero.
 test('a Telegram broadcast shows its figures without open or delivery ones', async () => {

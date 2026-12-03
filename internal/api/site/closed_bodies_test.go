@@ -41,7 +41,7 @@ func TestSiteBroadcastRefusesAPropertyTheContractDoesNotDeclare(t *testing.T) {
 			_, err = edited.SiteBroadcastsCreate(ctx, &siteapi.CreateBroadcastInput{
 				Name:      "Typo",
 				Content:   testhelper.SiteEmail(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Hello")}),
-				SegmentId: siteapi.NilEntityId{Null: true},
+				SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 			}, siteapi.SiteBroadcastsCreateParams{WorkspaceId: fixtures.AcmeID})
 			after, listErr := c.SiteBroadcastsList(ctx, list)
 
@@ -64,7 +64,7 @@ func TestSiteBroadcastRefusesAValueOfTheWrongTypeByItsPath(t *testing.T) {
 	_, err := c.SiteBroadcastsCreate(t.Context(), &siteapi.CreateBroadcastInput{
 		Name:      "Wrong type",
 		Content:   testhelper.SiteEmail(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Hello")}),
-		SegmentId: siteapi.NilEntityId{Null: true},
+		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	}, siteapi.SiteBroadcastsCreateParams{WorkspaceId: fixtures.AcmeID})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)

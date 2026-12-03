@@ -178,8 +178,8 @@ model CreateBroadcastInput {
   /** What the broadcast says. Its `channel` is the Channel the broadcast sends on, fixed from now on: a broadcast is never converted to another Channel. An SMS broadcast in a Workspace with no SMS integration is refused with 422. */
   content: BroadcastContentInput;
 
-  /** Who the broadcast goes to, always named (ADR 0149): a segment, or null for all contacts, chosen as such. A body without it is refused with 400. An archived segment is refused with 422. */
-  segmentId: EntityId | null;
+  /** The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until an update or a change of its segment names one. An archived segment is refused with 422. */
+  segmentId?: EntityId;
 
   /** Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 422. */
   integrationId?: EntityId | null;
@@ -196,8 +196,8 @@ model UpdateBroadcastInput {
   /** What the broadcast says; its `channel` must be the broadcast's own (422 otherwise). Omitted keeps the content. */
   content?: BroadcastContentInput;
 
-  /** Target segment; null means all contacts. An archived segment is refused with 422. */
-  segmentId?: EntityId | null;
+  /** The segment the broadcast goes to. An archived segment is refused with 422. */
+  segmentId?: EntityId;
 
   /** Sending integration, of the broadcast's Channel; null means the Channel's default. An archived integration, or one of another Channel, is refused with 422. */
   integrationId?: EntityId | null;

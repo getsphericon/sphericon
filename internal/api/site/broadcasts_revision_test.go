@@ -28,7 +28,7 @@ func TestSiteSendNowFromAnEditorLoadedBeforeASegmentChangeIsRefused(t *testing.T
 
 	api := env.ExternalScoped(t, apitokens.ScopeBroadcastsWrite)
 	_, err = api.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{
-		Revision: externalapi.Revision(shown.Revision), SegmentId: externalapi.NewNilEntityId(externalapi.EntityId(fixtures.SegmentProPlanID)),
+		Revision: externalapi.Revision(shown.Revision), SegmentId: externalapi.EntityId(fixtures.SegmentProPlanID),
 	}, externalapi.BroadcastsSetSegmentParams{ID: externalapi.EntityId(fixtures.BroadcastDraftID)})
 	require.NoError(t, err)
 

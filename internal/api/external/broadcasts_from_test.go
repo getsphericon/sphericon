@@ -24,7 +24,7 @@ func TestExternalBroadcastFromEmailMustBeAVerifiedSendingDomain(t *testing.T) {
 		_, err := c.BroadcastsCreate(ctx, &externalapi.CreateBroadcastInput{
 			Name:      "from check",
 			Content:   testhelper.ExternalEmail(externalapi.EmailBroadcastContentInput{FromEmail: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(from))}),
-			SegmentId: externalapi.NilEntityId{Null: true},
+			SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 		})
 		return err
 	}

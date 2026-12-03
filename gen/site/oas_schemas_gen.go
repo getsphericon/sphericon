@@ -7466,8 +7466,8 @@ type BroadcastReview struct {
 	Revision Revision `json:"revision"`
 	// Every author of a change to the broadcast since it was last scheduled or sent, earliest first.
 	Authors []Author `json:"authors"`
-	// Who last changed the segment the broadcast is sent to: its author with the latest write. Absent when
-	// the broadcast goes to all contacts or nobody wrote the segment.
+	// Who last changed the segment the broadcast is sent to: its author with the latest write. Absent
+	// while no segment is chosen or when nobody wrote the segment.
 	SegmentAuthor OptAuthor `json:"segmentAuthor"`
 	// Every host the broadcast's links and images reach, each once and by name, then the links whose host
 	// is decided per recipient.
@@ -13195,9 +13195,10 @@ type CreateBroadcastInput struct {
 	// broadcast is never converted to another Channel. An SMS broadcast in a Workspace with no SMS
 	// integration is refused with 422.
 	Content BroadcastContentInput `json:"content"`
-	// Who the broadcast goes to, always named (ADR 0149): a segment, or null for all contacts, chosen as
-	// such. A body without it is refused with 400. An archived segment is refused with 422.
-	SegmentId NilEntityId `json:"segmentId"`
+	// The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted
+	// leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until
+	// an update or a change of its segment names one. An archived segment is refused with 422.
+	SegmentId OptEntityId `json:"segmentId"`
 	// Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An
 	// archived integration, or one of another Channel, is refused with 422.
 	IntegrationId OptNilEntityId `json:"integrationId"`
@@ -13214,7 +13215,7 @@ func (s *CreateBroadcastInput) GetContent() BroadcastContentInput {
 }
 
 // GetSegmentId returns the value of SegmentId.
-func (s *CreateBroadcastInput) GetSegmentId() NilEntityId {
+func (s *CreateBroadcastInput) GetSegmentId() OptEntityId {
 	return s.SegmentId
 }
 
@@ -13234,7 +13235,7 @@ func (s *CreateBroadcastInput) SetContent(val BroadcastContentInput) {
 }
 
 // SetSegmentId sets the value of SegmentId.
-func (s *CreateBroadcastInput) SetSegmentId(val NilEntityId) {
+func (s *CreateBroadcastInput) SetSegmentId(val OptEntityId) {
 	s.SegmentId = val
 }
 
@@ -36897,8 +36898,9 @@ type SiteBroadcastDetail struct {
 	// Warnings of the lint over the stored email content (ADR 0040); set on the single read of a draft and
 	// on the response of a save, never block a save or Schedule.
 	Warnings []LintFinding `json:"warnings"`
-	// Target segment; null means all contacts. Once the broadcast leaves draft it holds a copy of the
-	// segment's condition taken then, and this names the segment only as where its audience came from.
+	// The segment the broadcast goes to; null while its audience is not chosen, which Send and Schedule
+	// refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's condition taken
+	// then, and this names the segment only as where its audience came from.
 	SegmentId NilEntityId `json:"segmentId"`
 	// Sending integration; null means the workspace default.
 	IntegrationId NilEntityId `json:"integrationId"`
@@ -37574,8 +37576,8 @@ func (s *SiteBroadcastLinkClicksList) SetItems(val []LinkClicks) {
 // the segment preview names it, and a moment.
 // Ref: #/components/schemas/SiteBroadcastOutsideWindowInput
 type SiteBroadcastOutsideWindowInput struct {
-	// The condition of the broadcast's segment; absent means all contacts.
-	Condition OptSegmentConditionInput `json:"condition"`
+	// The condition of the broadcast's segment.
+	Condition SegmentConditionInput `json:"condition"`
 	// The broadcast's Channel.
 	Channel BroadcastChannel `json:"channel"`
 	// The Integration the broadcast routes through; null or absent is the Channel's default.
@@ -37585,7 +37587,7 @@ type SiteBroadcastOutsideWindowInput struct {
 }
 
 // GetCondition returns the value of Condition.
-func (s *SiteBroadcastOutsideWindowInput) GetCondition() OptSegmentConditionInput {
+func (s *SiteBroadcastOutsideWindowInput) GetCondition() SegmentConditionInput {
 	return s.Condition
 }
 
@@ -37605,7 +37607,7 @@ func (s *SiteBroadcastOutsideWindowInput) GetScheduledAt() Timestamp {
 }
 
 // SetCondition sets the value of Condition.
-func (s *SiteBroadcastOutsideWindowInput) SetCondition(val OptSegmentConditionInput) {
+func (s *SiteBroadcastOutsideWindowInput) SetCondition(val SegmentConditionInput) {
 	s.Condition = val
 }
 
@@ -37726,8 +37728,9 @@ type SiteBroadcastResource struct {
 	// Warnings of the lint over the stored email content (ADR 0040); set on the single read of a draft and
 	// on the response of a save, never block a save or Schedule.
 	Warnings []LintFinding `json:"warnings"`
-	// Target segment; null means all contacts. Once the broadcast leaves draft it holds a copy of the
-	// segment's condition taken then, and this names the segment only as where its audience came from.
+	// The segment the broadcast goes to; null while its audience is not chosen, which Send and Schedule
+	// refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's condition taken
+	// then, and this names the segment only as where its audience came from.
 	SegmentId NilEntityId `json:"segmentId"`
 	// Sending integration; null means the workspace default.
 	IntegrationId NilEntityId `json:"integrationId"`
@@ -53650,8 +53653,8 @@ type UpdateBroadcastInput struct {
 	// What the broadcast says; its `channel` must be the broadcast's own (422 otherwise). Omitted keeps
 	// the content.
 	Content OptBroadcastContentInput `json:"content"`
-	// Target segment; null means all contacts. An archived segment is refused with 422.
-	SegmentId OptNilEntityId `json:"segmentId"`
+	// The segment the broadcast goes to. An archived segment is refused with 422.
+	SegmentId OptEntityId `json:"segmentId"`
 	// Sending integration, of the broadcast's Channel; null means the Channel's default. An archived
 	// integration, or one of another Channel, is refused with 422.
 	IntegrationId OptNilEntityId `json:"integrationId"`
@@ -53673,7 +53676,7 @@ func (s *UpdateBroadcastInput) GetContent() OptBroadcastContentInput {
 }
 
 // GetSegmentId returns the value of SegmentId.
-func (s *UpdateBroadcastInput) GetSegmentId() OptNilEntityId {
+func (s *UpdateBroadcastInput) GetSegmentId() OptEntityId {
 	return s.SegmentId
 }
 
@@ -53698,7 +53701,7 @@ func (s *UpdateBroadcastInput) SetContent(val OptBroadcastContentInput) {
 }
 
 // SetSegmentId sets the value of SegmentId.
-func (s *UpdateBroadcastInput) SetSegmentId(val OptNilEntityId) {
+func (s *UpdateBroadcastInput) SetSegmentId(val OptEntityId) {
 	s.SegmentId = val
 }
 

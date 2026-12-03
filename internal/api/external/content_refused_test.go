@@ -8,6 +8,7 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -26,7 +27,7 @@ func TestExternalRefusesContentThatCannotRender(t *testing.T) {
 	_, err = c.BroadcastsCreate(ctx, &externalapi.CreateBroadcastInput{
 		Name:      "Broken",
 		Content:   testhelper.ExternalEmail(externalapi.EmailBroadcastContentInput{Body: externalapi.NewOptString("<table><tr><td>hi</td></tr>")}),
-		SegmentId: externalapi.NilEntityId{Null: true},
+		SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	})
 	refusedBroadcast := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Contains(t, refusedBroadcast.Detail.Or(""), "<table> is never closed")

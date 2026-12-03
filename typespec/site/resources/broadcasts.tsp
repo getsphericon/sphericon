@@ -171,7 +171,8 @@ model SiteBroadcastOf<Stats> {
   warnings?: LintFinding[];
 
   /**
-   * Target segment; null means all contacts. Once the broadcast leaves draft it holds a copy of
+   * The segment the broadcast goes to; null while its audience is not chosen, which Send and
+   * Schedule refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of
    * the segment's condition taken then, and this names the segment only as where its audience
    * came from.
    */
@@ -238,8 +239,8 @@ model SiteTestSendBroadcastResult {
 
 /** Request body for the share of a broadcast's audience outside its Sending window: the audience, as the segment preview names it, and a moment */
 model SiteBroadcastOutsideWindowInput {
-  /** The condition of the broadcast's segment; absent means all contacts */
-  condition?: SegmentConditionInput;
+  /** The condition of the broadcast's segment */
+  condition: SegmentConditionInput;
 
   /** The broadcast's Channel */
   channel: BroadcastChannel;

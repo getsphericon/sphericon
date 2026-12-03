@@ -108,7 +108,6 @@ import (
 // goverter:extend nilImageURLPtrIn
 // goverter:extend nilDatePtrIn
 // goverter:extend nilEntityIDPtrIn
-// goverter:extend requiredNilEntityIDPtrIn
 // goverter:extend boolIn
 // goverter:extend boolPtrIn
 // goverter:extend entityIDIn
@@ -251,7 +250,7 @@ type Inputs interface {
 	// goverter:ignore Order
 	BroadcastsListFilter(source siteapi.SiteBroadcastsListParams) broadcasts.ListFilter
 	BroadcastSchedule(source *siteapi.ScheduleBroadcastInput) broadcasts.ScheduleInput
-	// goverter:map Condition | segmentConditionIn
+	// goverter:map Condition | windowConditionIn
 	// goverter:map IntegrationId IntegrationID
 	// goverter:map ScheduledAt At
 	BroadcastOutsideWindow(source *siteapi.SiteBroadcastOutsideWindowInput) (broadcasts.WindowInput, error)
@@ -517,9 +516,6 @@ func nilImageURLPtrIn(o siteapi.OptNilImageUrl) *string { return convert.StringP
 func nilDatePtrIn(o siteapi.OptNilDate) *time.Time      { return convert.Ptr(o) }
 func nilEntityIDPtrIn(o siteapi.OptNilEntityId) *int64  { return convert.Int64Ptr(o) }
 
-// requiredNilEntityIDPtrIn is a field the body must carry whose null is a choice of its own (a
-// Broadcast's audience, null for all contacts): nil for null, else the id.
-func requiredNilEntityIDPtrIn(o siteapi.NilEntityId) *int64              { return convert.Int64Ptr(o) }
 func boolIn(o siteapi.OptBool) bool                                      { return o.Or(false) }
 func boolPtrIn(o siteapi.OptBool) *bool                                  { return convert.Ptr(o) }
 func entityIDIn(o siteapi.OptEntityId) int64                             { return int64(o.Or(0)) }
@@ -797,6 +793,12 @@ func branchConditionIn(in siteapi.BranchConditionInput) (conditiontree.Branch, e
 
 func segmentConditionIn(o siteapi.OptSegmentConditionInput) (*conditiontree.Segment, error) {
 	return condition.FromOptionalDTO[conditiontree.Segment](o)
+}
+
+// windowConditionIn is the Condition of the Segment a Broadcast's share outside its Sending window
+// is counted on; all contacts is the empty one (ADR 0202).
+func windowConditionIn(in siteapi.SegmentConditionInput) (conditiontree.Segment, error) {
+	return condition.FromDTO[conditiontree.Segment](&in)
 }
 
 // automationTriggerIn is the Trigger a write gives, by its kind: an Event matcher, its filter the

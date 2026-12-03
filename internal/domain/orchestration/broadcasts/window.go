@@ -17,11 +17,11 @@ import (
 const windowPage = 1000
 
 // WindowInput is the audience of a Broadcast being written and the moment it would be scheduled
-// at: the Contacts Condition matches (nil: every Contact) that a Broadcast on Channel, routed
+// at: the Contacts Condition matches (the empty one: every Contact) that a Broadcast on Channel, routed
 // through the Integration IntegrationID names (nil: the Channel's default), would take, as the
 // audience count of ADR 0149 counts them.
 type WindowInput struct {
-	Condition     *conditiontree.Segment
+	Condition     conditiontree.Segment
 	Channel       channels.Channel
 	IntegrationID *int64
 	At            time.Time

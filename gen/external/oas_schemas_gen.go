@@ -8175,8 +8175,9 @@ type BroadcastResource struct {
 	Channel BroadcastChannel `json:"channel"`
 	// What the broadcast says, in the shape of its Channel.
 	Content BroadcastContent `json:"content"`
-	// Segment this broadcast goes to; null means all contacts. Once the broadcast leaves draft it holds a
-	// copy of the segment's condition taken then, and this names the segment only as where its audience
+	// Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR
+	// 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it holds
+	// a copy of the segment's condition taken then, and this names the segment only as where its audience
 	// came from.
 	SegmentId NilEntityId `json:"segmentId"`
 	// Lifecycle status. Broadcasts created here are always drafts.
@@ -8366,8 +8367,8 @@ type BroadcastReview struct {
 	Revision Revision `json:"revision"`
 	// Every author of a change to the broadcast since it was last scheduled or sent, earliest first.
 	Authors []Author `json:"authors"`
-	// Who last changed the segment the broadcast is sent to: its author with the latest write. Absent when
-	// the broadcast goes to all contacts or nobody wrote the segment.
+	// Who last changed the segment the broadcast is sent to: its author with the latest write. Absent
+	// while no segment is chosen or when nobody wrote the segment.
 	SegmentAuthor OptAuthor `json:"segmentAuthor"`
 	// Every host the broadcast's links and images reach, each once and by name, then the links whose host
 	// is decided per recipient.
@@ -11696,9 +11697,10 @@ type CreateBroadcastInput struct {
 	// broadcast is never converted to another Channel. An SMS broadcast in a Workspace with no SMS
 	// integration is refused with 422.
 	Content BroadcastContentInput `json:"content"`
-	// Who the broadcast goes to, always named (ADR 0149): a segment, or null for all contacts, chosen as
-	// such. A body without it is refused with 400. An archived segment is refused with 422.
-	SegmentId NilEntityId `json:"segmentId"`
+	// The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted
+	// leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until
+	// an update or a change of its segment names one. An archived segment is refused with 422.
+	SegmentId OptEntityId `json:"segmentId"`
 	// Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An
 	// archived integration, or one of another Channel, is refused with 422.
 	IntegrationId OptNilEntityId `json:"integrationId"`
@@ -11715,7 +11717,7 @@ func (s *CreateBroadcastInput) GetContent() BroadcastContentInput {
 }
 
 // GetSegmentId returns the value of SegmentId.
-func (s *CreateBroadcastInput) GetSegmentId() NilEntityId {
+func (s *CreateBroadcastInput) GetSegmentId() OptEntityId {
 	return s.SegmentId
 }
 
@@ -11735,7 +11737,7 @@ func (s *CreateBroadcastInput) SetContent(val BroadcastContentInput) {
 }
 
 // SetSegmentId sets the value of SegmentId.
-func (s *CreateBroadcastInput) SetSegmentId(val NilEntityId) {
+func (s *CreateBroadcastInput) SetSegmentId(val OptEntityId) {
 	s.SegmentId = val
 }
 
@@ -32814,8 +32816,8 @@ type SesConfigurationSetName string
 type SetBroadcastSegmentInput struct {
 	// The broadcast's `revision` the change was made on (ADR 0119): the one it was read with.
 	Revision Revision `json:"revision"`
-	// The Segment to send to; null means all contacts.
-	SegmentId NilEntityId `json:"segmentId"`
+	// The Segment to send to.
+	SegmentId EntityId `json:"segmentId"`
 }
 
 // GetRevision returns the value of Revision.
@@ -32824,7 +32826,7 @@ func (s *SetBroadcastSegmentInput) GetRevision() Revision {
 }
 
 // GetSegmentId returns the value of SegmentId.
-func (s *SetBroadcastSegmentInput) GetSegmentId() NilEntityId {
+func (s *SetBroadcastSegmentInput) GetSegmentId() EntityId {
 	return s.SegmentId
 }
 
@@ -32834,7 +32836,7 @@ func (s *SetBroadcastSegmentInput) SetRevision(val Revision) {
 }
 
 // SetSegmentId sets the value of SegmentId.
-func (s *SetBroadcastSegmentInput) SetSegmentId(val NilEntityId) {
+func (s *SetBroadcastSegmentInput) SetSegmentId(val EntityId) {
 	s.SegmentId = val
 }
 
@@ -37936,8 +37938,8 @@ type UpdateBroadcastInput struct {
 	// What the broadcast says; its `channel` must be the broadcast's own (422 otherwise). Omitted keeps
 	// the content.
 	Content OptBroadcastContentInput `json:"content"`
-	// Target segment; null means all contacts. An archived segment is refused with 422.
-	SegmentId OptNilEntityId `json:"segmentId"`
+	// The segment the broadcast goes to. An archived segment is refused with 422.
+	SegmentId OptEntityId `json:"segmentId"`
 	// Sending integration, of the broadcast's Channel; null means the Channel's default. An archived
 	// integration, or one of another Channel, is refused with 422.
 	IntegrationId OptNilEntityId `json:"integrationId"`
@@ -37959,7 +37961,7 @@ func (s *UpdateBroadcastInput) GetContent() OptBroadcastContentInput {
 }
 
 // GetSegmentId returns the value of SegmentId.
-func (s *UpdateBroadcastInput) GetSegmentId() OptNilEntityId {
+func (s *UpdateBroadcastInput) GetSegmentId() OptEntityId {
 	return s.SegmentId
 }
 
@@ -37984,7 +37986,7 @@ func (s *UpdateBroadcastInput) SetContent(val OptBroadcastContentInput) {
 }
 
 // SetSegmentId sets the value of SegmentId.
-func (s *UpdateBroadcastInput) SetSegmentId(val OptNilEntityId) {
+func (s *UpdateBroadcastInput) SetSegmentId(val OptEntityId) {
 	s.SegmentId = val
 }
 

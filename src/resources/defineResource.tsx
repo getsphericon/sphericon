@@ -82,7 +82,9 @@ export interface ResourceEditOperation<TResource, TValues> extends ResourceOpera
 
 // What the content under the edit form receives of its editor session: whether the form holds
 // unsaved edits, whether a write is pending and which operation it is, and the operations.
-export interface ResourceEditor<TOperation extends string> {
+export interface ResourceEditor<TOperation extends string, TValues = unknown> {
+  // The form's values as edited now, saved or not.
+  values: TValues
   dirty: boolean
   busy: boolean
   operation: TOperation | null
@@ -148,10 +150,10 @@ export interface ResourceDescription<
   ) => NavigateOptions | undefined
 }
 
-export interface ResourceEditPageProps<TResource, TOperation extends string> {
+export interface ResourceEditPageProps<TResource, TOperation extends string, TValues = unknown> {
   // Extra content rendered under the form (e.g. delivery actions), given the stored resource and
   // the editor session.
-  children?: (loaded: TResource, editor: ResourceEditor<TOperation>) => ReactNode
+  children?: (loaded: TResource, editor: ResourceEditor<TOperation, TValues>) => ReactNode
   // The page's header in place of the edit title, given the resource as the session shows it (a
   // Broadcast's name and what it is).
   header?: ComponentType<{ resource: TResource }>
@@ -248,7 +250,10 @@ export function defineResource<
   }
 
   // The loaded resource; the edit page's boundary shows its load and a failed load.
-  function LoadedEditForm({ children, header }: ResourceEditPageProps<TResource, TOperation>) {
+  function LoadedEditForm({
+    children,
+    header,
+  }: ResourceEditPageProps<TResource, TOperation, TValues>) {
     const { workspaceId } = workspaceRoute.useParams()
     const id = resource.editRoute.useParams()[resource.idParam]
     const { data } = useSuspenseQuery(resource.getOptions({ path: { workspaceId, id } }))
@@ -272,7 +277,7 @@ export function defineResource<
     )
   }
 
-  function EditPage({ children, header }: ResourceEditPageProps<TResource, TOperation>) {
+  function EditPage({ children, header }: ResourceEditPageProps<TResource, TOperation, TValues>) {
     const { t } = useTranslation()
     return (
       <QueryBoundary fallback={<PageSkeleton />} errorTitle={resource.texts(t).loadErrorTitle}>
@@ -364,7 +369,7 @@ export function defineEditForm<
     onSaved,
     onCancel,
     onFailed,
-  }: ResourceEditPageProps<TResource, TOperation> & {
+  }: ResourceEditPageProps<TResource, TOperation, TValues> & {
     workspaceId: string
     id: string
     loaded: TResource
@@ -476,7 +481,8 @@ export function defineEditForm<
 
     // Subscribed: the page re-renders on every edit.
     const current = form.values
-    const editor: ResourceEditor<TOperation> = {
+    const editor: ResourceEditor<TOperation, TValues> = {
+      values: current,
       dirty: dirty(current),
       busy: !session.matches('idle'),
       operation: session.context.operation,

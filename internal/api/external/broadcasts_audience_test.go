@@ -145,10 +145,11 @@ func TestExternalRescheduledBroadcastTakesTheSegmentsCurrentCondition(t *testing
 	assert.NotContains(t, got, fixtures.ContactLiamEmail, "a pro Contact matches only the Segment's later edit")
 }
 
-// A Broadcast's audience is always named (ADR 0149): a create that leaves segmentId out is refused
-// and stores nothing, null is all contacts chosen as such, and an id is that Segment.
+// A create names a Broadcast's Segment or leaves its audience to be chosen later (ADR 0202): left
+// out, the draft names no Segment and Schedule refuses it until a change of its Segment chooses one.
+// All contacts is a Segment like any other.
 func TestExternalBroadcastCreateNamesItsAudience(t *testing.T) {
-	draft := func(segment externalapi.NilEntityId) *externalapi.CreateBroadcastInput {
+	draft := func(segment externalapi.OptEntityId) *externalapi.CreateBroadcastInput {
 		return &externalapi.CreateBroadcastInput{
 			Name:      "Spring news",
 			Content:   testhelper.ExternalEmail(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Spring")}),
@@ -156,41 +157,30 @@ func TestExternalBroadcastCreateNamesItsAudience(t *testing.T) {
 		}
 	}
 
-	t.Run("left out is refused", func(t *testing.T) {
+	t.Run("left out is chosen later", func(t *testing.T) {
 		env := testhelper.Setup(t)
 		c := env.ExternalScoped(t, audienceScopes...)
-		unnamed := env.ExternalVia(t, env.ScopedBearer(t, audienceScopes...), testhelper.EditBody(func(body map[string]any) {
-			delete(body, "segmentId")
-		}))
-		before, err := c.BroadcastsList(t.Context(), externalapi.BroadcastsListParams{})
+		created, err := c.BroadcastsCreate(t.Context(), draft(externalapi.OptEntityId{}))
+		require.NoError(t, err)
+		require.True(t, created.SegmentId.IsNull())
+		params := externalapi.BroadcastsScheduleParams{ID: created.ID}
+		at := externalapi.Timestamp(time.Now().Add(time.Hour))
+
+		_, refusedErr := c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{Revision: created.Revision, ScheduledAt: at}, params)
+		chosen, err := c.BroadcastsSetSegment(t.Context(), &externalapi.SetBroadcastSegmentInput{Revision: created.Revision, SegmentId: fixtures.SegmentAllContactsAcmeID},
+			externalapi.BroadcastsSetSegmentParams{ID: created.ID})
 		require.NoError(t, err)
 
-		_, err = unnamed.BroadcastsCreate(t.Context(), draft(externalapi.NilEntityId{Null: true}))
-
-		after, listErr := c.BroadcastsList(t.Context(), externalapi.BroadcastsListParams{})
-		require.NoError(t, listErr)
-		refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-		detail := refused.Detail.Or("")
-		assert.Contains(t, detail, "segmentId (field required)", "the refusal names the missing audience")
-		assert.Equal(t, before.TotalItems, after.TotalItems, "a refused create stores nothing")
-	})
-
-	t.Run("null is all contacts", func(t *testing.T) {
-		env := testhelper.Setup(t)
-		c := env.ExternalScoped(t, audienceScopes...)
-
-		created, err := c.BroadcastsCreate(t.Context(), draft(externalapi.NilEntityId{Null: true}))
-
+		testhelper.ExternalRefusal(t, refusedErr, http.StatusUnprocessableEntity, "a draft with no audience is not scheduled")
+		_, err = c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{Revision: chosen.Revision, ScheduledAt: at}, params)
 		require.NoError(t, err)
-		_, named := created.SegmentId.Get()
-		assert.False(t, named, "null targets all contacts: no Segment")
 	})
 
 	t.Run("an id is that segment", func(t *testing.T) {
 		env := testhelper.Setup(t)
 		c := env.ExternalScoped(t, audienceScopes...)
 
-		created, err := c.BroadcastsCreate(t.Context(), draft(externalapi.NewNilEntityId(proSegment)))
+		created, err := c.BroadcastsCreate(t.Context(), draft(externalapi.NewOptEntityId(proSegment)))
 
 		require.NoError(t, err)
 		assert.Equal(t, proSegment, created.SegmentId.Value)

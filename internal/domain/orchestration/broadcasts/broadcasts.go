@@ -360,6 +360,9 @@ var (
 	// the Condition it copied no longer compiles (ErrNoAudience). Its plan would fail it, so it is
 	// not scheduled; the refusal names the reason.
 	ErrAudienceUncountable = validation.Refuse("broadcasts: the audience cannot be counted", i18n.ErrorsBroadcastAudienceUncountable)
+	// ErrAudienceNotChosen: a draft leaves draft before its Segment is chosen (ADR 0202). It is not
+	// scheduled or sent: it names nobody.
+	ErrAudienceNotChosen = validation.Refuse("broadcasts: the audience is not chosen", i18n.ErrorsBroadcastAudienceNotChosen)
 	// ErrSegmentArchived: a draft leaving draft, or a write that sets the Segment, names an archived
 	// Segment, which takes no part in new work (ADR 0100); the refusal names it.
 	ErrSegmentArchived = validation.Refuse("broadcasts: segment archived", i18n.ErrorsBroadcastSegmentArchived)
@@ -397,6 +400,8 @@ var (
 // default. Content is required: its Channel is the Broadcast's, fixed from then on (ADR 0080).
 // SegmentID and IntegrationID reference rows of the same Workspace; the scoped client refuses a
 // foreign one with ent.ErrNotInWorkspace, and the Integration must be of the Broadcast's Channel.
+// A nil SegmentID leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the
+// draft with ErrAudienceNotChosen until an edit names its Segment.
 type CreateInput struct {
 	Name          *string
 	Content       ContentInput
@@ -405,14 +410,15 @@ type CreateInput struct {
 }
 
 // UpdateInput is a patch of a draft Broadcast: a field that keeps leaves the stored value, a clear
-// drops it. Name cannot be cleared; SegmentID clears to all contacts and IntegrationID to the
-// Channel's default. A nil Content keeps the content; one of another Channel is ErrChannelFixed.
+// drops it. Name cannot be cleared, and a nil SegmentID keeps the Segment: a chosen audience is
+// changed, never unchosen (ADR 0202). A cleared IntegrationID is the Channel's default. A nil
+// Content keeps the content; one of another Channel is ErrChannelFixed.
 type UpdateInput struct {
 	// Revision is the Broadcast's revision the edit was made on (ADR 0119).
 	Revision      int64
 	Name          patch.Field[string]
 	Content       ContentPatch
-	SegmentID     patch.Field[int64]
+	SegmentID     *int64
 	IntegrationID patch.Field[int64]
 }
 
@@ -629,7 +635,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, f UpdateIn
 	if f.Content != nil && f.Content.Channel() != channel {
 		return nil, ErrChannelFixed
 	}
-	if err := m.checkRefs(ctx, s, channel, f.SegmentID.Ptr(), f.IntegrationID.Ptr()); err != nil {
+	if err := m.checkRefs(ctx, s, channel, f.SegmentID, f.IntegrationID.Ptr()); err != nil {
 		return nil, err
 	}
 	u := editOfDraft(s, id, f.Revision)
@@ -639,36 +645,29 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, f UpdateIn
 		}
 	}
 	f.Name.ApplySet(u.SetName)
-	f.SegmentID.Apply(u.SetSegmentID, u.ClearSegmentID)
+	u.SetNillableSegmentID(f.SegmentID)
 	f.IntegrationID.Apply(u.SetIntegrationID, u.ClearIntegrationID)
 	return m.editDraft(ctx, s, id, u)
 }
 
-// SetSegmentInput is the Segment a draft is pointed at, nil for all contacts, and the revision the
-// change was made on, as for Update (ADR 0119).
+// SetSegmentInput is the Segment a draft is pointed at and the revision the change was made on, as
+// for Update (ADR 0119).
 type SetSegmentInput struct {
 	Revision  int64
-	SegmentID *int64
+	SegmentID int64
 }
 
-// SetSegment points a draft at a Segment, or at all contacts when the input's SegmentID is nil. It
-// never schedules or sends.
+// SetSegment points a draft at a Segment, which chooses its audience (ADR 0202). It never schedules
+// or sends.
 func (m *Module) SetSegment(ctx context.Context, s *ent.Scoped, id int64, in SetSegmentInput) (*ent.Broadcast, error) {
-	segmentID := in.SegmentID
-	if segmentID != nil {
-		if _, err := keptSegment(ctx, s, *segmentID); err != nil {
-			// A foreign or unknown broadcast is still reported as such first.
-			if _, getErr := m.Get(ctx, s, id); getErr != nil {
-				return nil, getErr
-			}
-			return nil, err
+	if _, err := keptSegment(ctx, s, in.SegmentID); err != nil {
+		// A foreign or unknown broadcast is still reported as such first.
+		if _, getErr := m.Get(ctx, s, id); getErr != nil {
+			return nil, getErr
 		}
+		return nil, err
 	}
-	u := editOfDraft(s, id, in.Revision).SetNillableSegmentID(segmentID)
-	if segmentID == nil {
-		u.ClearSegmentID()
-	}
-	return m.editDraft(ctx, s, id, u)
+	return m.editDraft(ctx, s, id, editOfDraft(s, id, in.Revision).SetSegmentID(in.SegmentID))
 }
 
 // archivable is the statuses a Broadcast is archived in: a draft and a finished one. A scheduled

@@ -8,7 +8,7 @@ import {
   Text,
   TextInput,
 } from '@mantine/core'
-import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
@@ -18,23 +18,20 @@ import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import {
   siteBroadcastsCreateMutation,
   siteIntegrationsListOptions,
-  siteSegmentsListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { BroadcastChannel } from '../../generated/site/types.gen.ts'
-import { zBroadcastChannel, zSiteSegmentsListQuery } from '../../generated/site/zod.gen.ts'
+import { zBroadcastChannel } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { useSchemaForm } from '../../resources/schemaForm.ts'
 import { Route as broadcastsEditRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/edit.tsx'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { Route as channelsRoute } from '../../routes/workspaces/$workspaceId/settings/channels/index.tsx'
-import { maxPageSize } from '../../utils/bounds.ts'
 import { channelIcons } from '../../utils/channelIcons.ts'
 import { broadcastSchema } from './broadcastEditor.ts'
-import { AudienceSelect } from './BroadcastForm.tsx'
 
 // A new Broadcast is made from what it cannot be without (docs/standards/ui.md, "Page header"):
-// its name, its Channel, which it keeps from then on (ADR 0080), and its audience, always named
-// (ADR 0149). Create makes the draft and opens its editor, where the rest is written.
+// its name and its Channel, which it keeps from then on (ADR 0080). Create makes the draft and opens
+// its editor, where the rest is written, its audience included (ADR 0202).
 export function CreateBroadcastModal({
   opened,
   onClose,
@@ -68,13 +65,6 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
   const sendable = (channel: BroadcastChannel) =>
     integrations.some((i) => i.enabled && i.channel === channel)
   const unavailable = zBroadcastChannel.options.filter((channel) => !sendable(channel))
-
-  const segments = useQuery(
-    siteSegmentsListOptions({
-      path: { workspaceId },
-      query: { pageSize: maxPageSize(zSiteSegmentsListQuery) },
-    }),
-  ).data?.items
 
   const form = useSchemaForm(broadcastSchema.create, {
     ...broadcastSchema.blank,
@@ -139,7 +129,6 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
             ) : null}
           </Stack>
         </Input.Wrapper>
-        <AudienceSelect form={form} segments={segments} />
         <Group justify="flex-end">
           <Button variant="default" onClick={onClose}>
             {t(($) => $.actions.cancel)}

@@ -198,7 +198,7 @@ func TestPlanFailsOnABrokenSegment(t *testing.T) {
 
 	t.Run("sending broadcast whose condition was never copied", func(t *testing.T) {
 		d := newDelivery(t, time.Now)
-		d.env.DB.Broadcast.UpdateOneID(fixtures.BroadcastSendingID).SetSegmentID(fixtures.SegmentProPlanID).ExecX(d.t.Context())
+		d.env.DB.Broadcast.UpdateOneID(fixtures.BroadcastSendingID).ClearCondition().ExecX(d.t.Context())
 
 		_, err := d.del.Plan(d.t.Context(), d.s, fixtures.BroadcastSendingID)
 

@@ -113,7 +113,8 @@ func (Broadcast) Fields() []ent.Field {
 			Annotations(Authored{}).
 			Optional().
 			Nillable(),
-		// Nil segment_id means "all contacts in the workspace".
+		// The Segment the Broadcast goes to; nil while its audience is not chosen (ADR 0202), which
+		// only a draft may be. All contacts is a Segment like any other, whose Condition is empty.
 		field.Int64("segment_id").
 			Annotations(Authored{}).
 			Optional().
@@ -121,8 +122,7 @@ func (Broadcast) Fields() []ent.Field {
 		// The Segment's Condition, copied when the Broadcast leaves draft (schedule, send) and
 		// dropped when it returns to draft (ADR 0065): the plan resolves Recipients from it, so a
 		// later edit of the Segment changes nothing for an armed Broadcast, and segment_id stays
-		// as provenance. Nil on a draft and on a Broadcast to all contacts (ADR 0149); jsonb (ADR
-		// 0169).
+		// as provenance. Nil on a draft; jsonb (ADR 0169).
 		field.JSON("condition", &conditiontree.Segment{}).
 			Optional(),
 		// The Integration of the Broadcast's Channel it sends through; nil means that Channel's

@@ -35,7 +35,7 @@ function subjectLine(broadcast: SiteBroadcastResource): string | null {
   return subject.toLowerCase().startsWith(broadcast.name.trim().toLowerCase()) ? null : subject
 }
 
-// Where the audience came from (ADR 0065): the Segment, archived or not, or all contacts. Past draft
+// Where the audience came from (ADR 0065): the Segment, archived or not. Past draft
 // the Broadcast holds a copy of the Segment's Condition, so an edit of the Segment since changes
 // nothing for it.
 function BroadcastAudience({
@@ -53,7 +53,7 @@ function BroadcastAudience({
   })
 
   if (segmentId === '') {
-    return <Text size="sm">{t(($) => $.broadcasts.audience.all)}</Text>
+    return null
   }
   const segment = segmentQuery.data
   if (!segment) {

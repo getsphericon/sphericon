@@ -29,7 +29,7 @@ func TestSiteBroadcastsErrorBranches(t *testing.T) {
 	testSend := siteapi.TestSendBroadcastInput{Email: siteapi.NewOptEmailAddress("preview@example.com")}
 
 	t.Run("foreign workspace", func(t *testing.T) {
-		_, err := c.SiteBroadcastsCreate(ctx, &siteapi.CreateBroadcastInput{Name: "x", Content: testhelper.SiteEmail(siteapi.EmailBroadcastContentInput{}), SegmentId: siteapi.NilEntityId{Null: true}}, siteapi.SiteBroadcastsCreateParams{WorkspaceId: foreign})
+		_, err := c.SiteBroadcastsCreate(ctx, &siteapi.CreateBroadcastInput{Name: "x", Content: testhelper.SiteEmail(siteapi.EmailBroadcastContentInput{}), SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID)}, siteapi.SiteBroadcastsCreateParams{WorkspaceId: foreign})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
 		_, err = c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: foreign, ID: draft})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
@@ -71,15 +71,15 @@ func TestSiteBroadcastsErrorBranches(t *testing.T) {
 
 	t.Run("invalid segment and integration references are 422", func(t *testing.T) {
 		bad := siteapi.NewOptNilEntityId(99999999) // no such row in any workspace
-		_, err := c.SiteBroadcastsCreate(ctx, &siteapi.CreateBroadcastInput{Name: "x", Content: testhelper.SiteEmail(siteapi.EmailBroadcastContentInput{}), SegmentId: siteapi.NewNilEntityId(bad.Value)}, siteapi.SiteBroadcastsCreateParams{WorkspaceId: acme})
+		_, err := c.SiteBroadcastsCreate(ctx, &siteapi.CreateBroadcastInput{Name: "x", Content: testhelper.SiteEmail(siteapi.EmailBroadcastContentInput{}), SegmentId: siteapi.NewOptEntityId(bad.Value)}, siteapi.SiteBroadcastsCreateParams{WorkspaceId: acme})
 		testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-		_, err = c.SiteBroadcastsCreate(ctx, &siteapi.CreateBroadcastInput{Name: "x", Content: testhelper.SiteEmail(siteapi.EmailBroadcastContentInput{}), IntegrationId: bad, SegmentId: siteapi.NilEntityId{Null: true}}, siteapi.SiteBroadcastsCreateParams{WorkspaceId: acme})
+		_, err = c.SiteBroadcastsCreate(ctx, &siteapi.CreateBroadcastInput{Name: "x", Content: testhelper.SiteEmail(siteapi.EmailBroadcastContentInput{}), IntegrationId: bad, SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID)}, siteapi.SiteBroadcastsCreateParams{WorkspaceId: acme})
 		testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-		_, err = c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(draft))), SegmentId: bad}, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: acme, ID: draft})
+		_, err = c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(draft))), SegmentId: siteapi.NewOptEntityId(bad.Value)}, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: acme, ID: draft})
 		testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 		_, err = c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(draft))), IntegrationId: bad}, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: acme, ID: draft})
 		testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-		_, err = c.SiteBroadcastsCreate(ctx, &siteapi.CreateBroadcastInput{Name: "ok", Content: testhelper.SiteEmail(siteapi.EmailBroadcastContentInput{}), SegmentId: siteapi.NilEntityId{Null: true}}, siteapi.SiteBroadcastsCreateParams{WorkspaceId: acme})
+		_, err = c.SiteBroadcastsCreate(ctx, &siteapi.CreateBroadcastInput{Name: "ok", Content: testhelper.SiteEmail(siteapi.EmailBroadcastContentInput{}), SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID)}, siteapi.SiteBroadcastsCreateParams{WorkspaceId: acme})
 		require.NoError(t, err)
 
 		stored, err := env.DB.Broadcast.Query().Where(broadcast.WorkspaceID(fixtures.AcmeID), broadcast.NameIn("x", "ok")).

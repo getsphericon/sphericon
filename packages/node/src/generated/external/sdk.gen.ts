@@ -339,7 +339,7 @@ export const broadcastsSchedule = <ThrowOnError extends boolean = false>(options
 });
 
 /**
- * Set the Segment of a draft broadcast, or null for all contacts. Does not send. An archived broadcast is a 409.
+ * Set the Segment of a draft broadcast, which chooses its audience. Does not send. An archived broadcast is a 409.
  */
 export const broadcastsSetSegment = <ThrowOnError extends boolean = false>(options: Options<BroadcastsSetSegmentData, ThrowOnError>): RequestResult<BroadcastsSetSegmentResponses, BroadcastsSetSegmentErrors, ThrowOnError> => (options.client ?? client).put<BroadcastsSetSegmentResponses, BroadcastsSetSegmentErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],

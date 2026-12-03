@@ -69,7 +69,7 @@ func TestExternalAnArchivedDraftBroadcastIsReadOnly(t *testing.T) {
 		externalapi.BroadcastsUpdateParams{ID: draftBroadcast})
 	testhelper.ExternalRefusal(t, err, http.StatusConflict)
 
-	_, err = c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(draftBroadcast))), SegmentId: externalapi.NilEntityId{Null: true}},
+	_, err = c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(draftBroadcast))), SegmentId: fixtures.SegmentAllContactsAcmeID},
 		externalapi.BroadcastsSetSegmentParams{ID: draftBroadcast})
 	testhelper.ExternalRefusal(t, err, http.StatusConflict)
 }

@@ -29,7 +29,15 @@ import { BroadcastEditPage } from './resource.tsx'
 
 const mount = routeMount(broadcastsEditRoute, { workspaceId: '101', broadcastId: testId(7) })
 
-// A draft as the create modal leaves it: its name, Channel and audience (all contacts), no content.
+// The Segment of all contacts: one with no conditions.
+const EVERYONE = {
+  id: testId(8),
+  name: 'All contacts',
+  condition: { kind: 'group', combinator: 'and', entries: [] } satisfies SegmentCondition,
+}
+
+// A draft as the create modal leaves it, its audience (the Segment of all contacts) chosen since:
+// no content.
 const BLANK: Record<BroadcastChannel, object> = {
   email: { channel: 'email', subject: '', body: '' },
   telegram: { channel: 'telegram', text: '', buttons: [], linkPreview: true },
@@ -43,7 +51,7 @@ function draft(channel: BroadcastChannel) {
     channel,
     status: 'draft',
     revision: 1,
-    segmentId: null,
+    segmentId: EVERYONE.id,
     content: BLANK[channel],
   }
 }
@@ -123,7 +131,7 @@ function serve(
   worker.use(
     handleSiteWorkspacesList({ body: [{ ...workspace, sendCap }] }),
     handleSiteSegmentsList(() =>
-      HttpResponse.json(page([{ id: testId(9), name: 'VIPs', condition: VIPS }])),
+      HttpResponse.json(page([EVERYONE, { id: testId(9), name: 'VIPs', condition: VIPS }])),
     ),
     handleSiteTemplatesList(() => HttpResponse.json(page(templates))),
     handleSiteSendingDomainsList(() => HttpResponse.json(page([]))),
@@ -206,7 +214,7 @@ test('without a Send cap nothing is warned about and the audience is not counted
   expect(sendCapMessage).toEqual([])
 })
 
-// All contacts are counted with no condition, and a Segment by its condition.
+// Each Segment is counted by its condition, all contacts' as any other.
 test('the chosen Segment is counted by its condition', async () => {
   const previews: unknown[] = []
   serve([], [], { perDay: 5000, sentLast24h: 0 })
@@ -214,17 +222,17 @@ test('the chosen Segment is counted by its condition', async () => {
     handleSiteSegmentsPreview(async ({ request }) => {
       const body = await request.json()
       previews.push(body)
-      return HttpResponse.json({ count: body.condition ? 20_000 : 3000 })
+      return HttpResponse.json({ count: body.condition?.entries.length ? 20_000 : 3000 })
     }),
   )
   const screen = await openEditor()
 
   await openRow(screen, 'To')
-  await expect.poll(() => previews).toEqual([{}])
+  await expect.poll(() => previews).toEqual([{ condition: EVERYONE.condition }])
   await chooseAudience(screen, 'VIPs')
 
   await expect.element(screen.getByText(/20,000 contacts.*about 3 days/)).toBeInTheDocument()
-  expect(previews).toEqual([{}, { condition: VIPS }])
+  expect(previews).toEqual([{ condition: EVERYONE.condition }, { condition: VIPS }])
 })
 
 test('the Send cap warning does not stop the Broadcast from being saved', async () => {
@@ -239,7 +247,7 @@ test('the Send cap warning does not stop the Broadcast from being saved', async 
 
   await expect
     .poll(() => bodies)
-    .toMatchObject([{ name: 'Launch', segmentId: null, content: { channel: 'email' } }])
+    .toMatchObject([{ name: 'Launch', segmentId: EVERYONE.id, content: { channel: 'email' } }])
 })
 
 const TELEGRAM_INTEGRATION = {
@@ -271,7 +279,7 @@ test('a Telegram broadcast is written as a text and saved under its Channel', as
     .poll(() => bodies)
     .toMatchObject([
       {
-        segmentId: null,
+        segmentId: EVERYONE.id,
         integrationId: testId(2),
         content: {
           channel: 'telegram',
@@ -316,7 +324,7 @@ test('a Telegram broadcast carries an image, buttons, no preview and an unsubscr
     .poll(() => bodies)
     .toMatchObject([
       {
-        segmentId: null,
+        segmentId: EVERYONE.id,
         content: {
           channel: 'telegram',
           text: 'Hello',
@@ -345,7 +353,9 @@ test('a Telegram broadcast is warned about by its recipients, not by every conta
   const screen = await openEditor('telegram')
 
   await openRow(screen, 'To')
-  await expect.poll(() => previews).toEqual([{ channel: 'telegram' }])
+  await expect
+    .poll(() => previews)
+    .toEqual([{ condition: EVERYONE.condition, channel: 'telegram' }])
   await expect.element(screen.getByText(/Send cap/)).not.toBeInTheDocument()
   await openRow(screen, 'From')
   await screen.getByRole('combobox', { name: 'Send through' }).click()
@@ -356,8 +366,8 @@ test('a Telegram broadcast is warned about by its recipients, not by every conta
     .element(screen.getByText(/12,000 contacts.*Send cap.*about 2 days/))
     .toBeInTheDocument()
   expect(previews).toEqual([
-    { channel: 'telegram' },
-    { channel: 'telegram', integrationId: testId(2) },
+    { condition: EVERYONE.condition, channel: 'telegram' },
+    { condition: EVERYONE.condition, channel: 'telegram', integrationId: testId(2) },
   ])
 })
 
@@ -396,7 +406,7 @@ test('an SMS broadcast is written as a plain text and saved under its Channel', 
     .poll(() => bodies)
     .toMatchObject([
       {
-        segmentId: null,
+        segmentId: EVERYONE.id,
         integrationId: testId(3),
         content: { channel: 'sms', text: 'Hi {{ first_name }}, 20% off', linkTracking: true },
       },
@@ -425,7 +435,7 @@ test('an SMS broadcast counts its links as short links and may keep them as writ
     .poll(() => bodies)
     .toMatchObject([
       {
-        segmentId: null,
+        segmentId: EVERYONE.id,
         integrationId: testId(3),
         content: { channel: 'sms', text, linkTracking: false },
       },

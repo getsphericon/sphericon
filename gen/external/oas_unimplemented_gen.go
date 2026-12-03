@@ -296,8 +296,8 @@ func (UnimplementedHandler) BroadcastsSchedule(ctx context.Context, req *Schedul
 
 // BroadcastsSetSegment implements Broadcasts_setSegment operation.
 //
-// Set the Segment of a draft broadcast, or null for all contacts. Does not send. An archived broadcast
-// is a 409.
+// Set the Segment of a draft broadcast, which chooses its audience. Does not send. An archived
+// broadcast is a 409.
 //
 // PUT /broadcasts/{id}/segment
 func (UnimplementedHandler) BroadcastsSetSegment(ctx context.Context, req *SetBroadcastSegmentInput, params BroadcastsSetSegmentParams) (r *BroadcastResource, _ error) {

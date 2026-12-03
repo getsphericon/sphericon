@@ -75,6 +75,17 @@ function DetailProbe() {
   return null
 }
 
+// The Segment of all contacts: one with no conditions, the fixture Broadcast's audience.
+const EVERYONE: SiteSegmentResource = {
+  archivedAt: null,
+  id: testId(8),
+  name: 'All contacts',
+  condition: { kind: 'group', combinator: 'and', entries: [] },
+  authors: [],
+  revision: 1,
+  ...TIMESTAMPS,
+}
+
 // An email Broadcast; content overrides fields of its email content.
 function broadcast(status: string, content: Record<string, unknown> = {}) {
   return {
@@ -91,6 +102,7 @@ function broadcast(status: string, content: Record<string, unknown> = {}) {
     },
     status,
     revision: 1,
+    segmentId: EVERYONE.id,
   }
 }
 
@@ -145,7 +157,8 @@ function serve(status: string, domains = [sendingDomain('example.com', true)]) {
       requests.detail.push(requestTarget(request))
       return HttpResponse.json(broadcast(status))
     }),
-    handleSiteSegmentsList(empty),
+    handleSiteSegmentsList({ body: page([EVERYONE]) }),
+    handleSiteSegmentsGet({ body: EVERYONE }),
     handleSiteTemplatesList(empty),
     handleSiteSendingDomainsList(() => domainsPage(domains)),
     handleSiteIntegrationsList({ body: INTEGRATIONS }),
@@ -179,7 +192,7 @@ async function confirmSendNow(screen: Screen) {
     .click()
 }
 
-test('editing a draft; a cleared sender name is sent as null and the Segment is cleared too', async () => {
+test('editing a draft; a cleared sender name is sent as null and the Segment is kept', async () => {
   const { bodies, requests } = serve('draft')
 
   const { screen } = await renderWithRouter(
@@ -207,7 +220,7 @@ test('editing a draft; a cleared sender name is sent as null and the Segment is 
       {
         revision: 1,
         name: 'Launch',
-        segmentId: null,
+        segmentId: EVERYONE.id,
         integrationId: null,
         content: {
           channel: 'email',
@@ -233,6 +246,7 @@ test('editing a Telegram draft loads its message content and clears what is empt
         channel: 'telegram',
         status: 'draft',
         revision: 1,
+        segmentId: EVERYONE.id,
         content: {
           channel: 'telegram',
           text: 'Hi',
@@ -263,7 +277,7 @@ test('editing a Telegram draft loads its message content and clears what is empt
       {
         revision: 1,
         name: 'News',
-        segmentId: null,
+        segmentId: EVERYONE.id,
         integrationId: null,
         content: {
           channel: 'telegram',
@@ -355,7 +369,7 @@ test('saving a broadcast written in the editor sends its document and no body', 
       {
         revision: 1,
         name: 'Launch',
-        segmentId: null,
+        segmentId: EVERYONE.id,
         integrationId: null,
         content: {
           channel: 'email',
@@ -602,7 +616,7 @@ test('scheduling a draft posts the chosen time as an ISO timestamp and opens the
 })
 
 // Schedule first shows the Recipients the saved Broadcast would take now (ADR 0149), on a Workspace
-// without a Send cap too: the preview of its audience (all contacts here) on its Channel. Nothing
+// without a Send cap too: the preview of its Segment (all contacts here) on its Channel. Nothing
 // is scheduled until it is confirmed.
 test('scheduling first shows the recipients counted now, without a Send cap', async () => {
   const previews: unknown[] = []
@@ -617,7 +631,7 @@ test('scheduling first shows the recipients counted now, without a Send cap', as
   await scheduleAt(screen, '2030-05-06T07:08')
 
   await expect.element(screen.getByText(/1,234 recipients/)).toBeVisible()
-  expect(previews).toEqual([{ channel: 'email' }])
+  expect(previews).toEqual([{ condition: EVERYONE.condition, channel: 'email' }])
   expect(bodies).toEqual([])
   await screen.getByRole('button', { name: 'Schedule broadcast' }).click()
   await expect
@@ -692,7 +706,11 @@ test('scheduling an SMS broadcast shows the share its Sending window holds and w
     )
     .toBeVisible()
   expect(asked).toEqual([
-    { channel: 'sms', scheduledAt: new Date('2030-05-06T21:00').toISOString() },
+    {
+      condition: EVERYONE.condition,
+      channel: 'sms',
+      scheduledAt: new Date('2030-05-06T21:00').toISOString(),
+    },
   ])
 })
 
@@ -1099,5 +1117,7 @@ test('Send now on an SMS broadcast shows the share its Sending window holds now'
   await expect
     .element(dialog.getByText(/4 of them \(40%\) would wait for their sending window/))
     .toBeVisible()
-  expect(asked).toEqual([{ channel: 'sms', scheduledAt: expect.any(String) }])
+  expect(asked).toEqual([
+    { condition: EVERYONE.condition, channel: 'sms', scheduledAt: expect.any(String) },
+  ])
 })

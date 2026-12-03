@@ -210,3 +210,96 @@
   workspace_id: 58
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+
+# All contacts of each Workspace a fixture Broadcast goes to everyone in: a Segment like any other,
+# whose Condition is the empty one (ADR 0202).
+- id: 60001 # fixture: SegmentAllContactsAcme
+  revision: 1
+  name: All contacts
+  workspace_id: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 60002 # fixture: SegmentAllContactsGlobex
+  revision: 1
+  name: All contacts
+  workspace_id: 2
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 60003 # fixture: SegmentAllContactsInitech
+  revision: 1
+  name: All contacts
+  workspace_id: 3
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 60004 # fixture: SegmentAllContactsUmbrella
+  revision: 1
+  name: All contacts
+  workspace_id: 4
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 60005 # fixture: SegmentAllContactsHooli
+  revision: 1
+  name: All contacts
+  workspace_id: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 60020 # fixture: SegmentAllContactsBrightpath
+  revision: 1
+  name: All contacts
+  workspace_id: 20
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 60060 # fixture: SegmentAllContactsDunder
+  revision: 1
+  name: All contacts
+  workspace_id: 60
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 60061 # fixture: SegmentAllContactsGotham
+  revision: 1
+  name: All contacts
+  workspace_id: 61
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 60075 # fixture: SegmentAllContactsBazaar
+  revision: 1
+  name: All contacts
+  workspace_id: 75
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 60076 # fixture: SegmentAllContactsEmporium
+  revision: 1
+  name: All contacts
+  workspace_id: 76
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 60077 # fixture: SegmentAllContactsMercado
+  revision: 1
+  name: All contacts
+  workspace_id: 77
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 60078 # fixture: SegmentAllContactsSouk
+  revision: 1
+  name: All contacts
+  workspace_id: 78
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 60083 # fixture: SegmentAllContactsMeridian
+  revision: 1
+  name: All contacts
+  workspace_id: 83
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 60085 # fixture: SegmentAllContactsPinewood
+  revision: 1
+  name: All contacts
+  workspace_id: 85
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 60096 # fixture: SegmentAllContactsLacuna
+  revision: 1
+  name: All contacts
+  workspace_id: 96
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

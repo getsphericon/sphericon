@@ -265,7 +265,7 @@ func (c *InputsImpl) BroadcastCreate(source *site.CreateBroadcastInput) (broadca
 			return broadcastsCreateInput, err
 		}
 		broadcastsCreateInput.Content = broadcastsContentInput
-		broadcastsCreateInput.SegmentID = requiredNilEntityIDPtrIn((*source).SegmentId)
+		broadcastsCreateInput.SegmentID = entityIDPtrIn((*source).SegmentId)
 		broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn((*source).IntegrationId)
 	}
 	return broadcastsCreateInput, nil
@@ -273,11 +273,11 @@ func (c *InputsImpl) BroadcastCreate(source *site.CreateBroadcastInput) (broadca
 func (c *InputsImpl) BroadcastOutsideWindow(source *site.SiteBroadcastOutsideWindowInput) (broadcasts.WindowInput, error) {
 	var broadcastsWindowInput broadcasts.WindowInput
 	if source != nil {
-		pConditiontreeSegment, err := segmentConditionIn((*source).Condition)
+		conditiontreeSegment, err := windowConditionIn((*source).Condition)
 		if err != nil {
 			return broadcastsWindowInput, err
 		}
-		broadcastsWindowInput.Condition = pConditiontreeSegment
+		broadcastsWindowInput.Condition = conditiontreeSegment
 		broadcastsWindowInput.Channel = c.BroadcastChannel((*source).Channel)
 		broadcastsWindowInput.IntegrationID = nilEntityIDPtrIn((*source).IntegrationId)
 		broadcastsWindowInput.At = timeIn((*source).ScheduledAt)
@@ -332,7 +332,7 @@ func (c *InputsImpl) BroadcastUpdate(source *site.UpdateBroadcastInput) (broadca
 			return broadcastsUpdateInput, err
 		}
 		broadcastsUpdateInput.Content = broadcastsContentPatch
-		broadcastsUpdateInput.SegmentID = nilEntityIDPatch((*source).SegmentId)
+		broadcastsUpdateInput.SegmentID = entityIDPtrIn((*source).SegmentId)
 		broadcastsUpdateInput.IntegrationID = nilEntityIDPatch((*source).IntegrationId)
 	}
 	return broadcastsUpdateInput, nil

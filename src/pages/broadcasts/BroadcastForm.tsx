@@ -47,6 +47,7 @@ import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
 import type { ResourceFormProps } from '../../resources/defineResource.tsx'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
+import { Route as newSegmentRoute } from '../../routes/workspaces/$workspaceId/segments/new.tsx'
 import { Route as emailRoute } from '../../routes/workspaces/$workspaceId/settings/channels/email.tsx'
 import { maxPageSize } from '../../utils/bounds.ts'
 import { joinEmail, splitEmail } from '../../utils/emailAddress.ts'
@@ -61,8 +62,9 @@ export interface BroadcastValues {
   subject: string
   fromName: string
   fromEmail: string
-  // Who it goes to (ADR 0149): a Segment's id, null for all contacts, blank until it is chosen.
-  segmentId: string | null
+  // Who it goes to: a Segment's id, blank until it is chosen (ADR 0202), which a Save leaves out.
+  // All contacts is a Segment like any other, with no conditions.
+  segmentId: string
   integrationId: string
   body: string
   doc: MessageDoc | null
@@ -92,36 +94,41 @@ export function BroadcastForm(props: BroadcastFormProps) {
   return <EmailBroadcastForm {...props} />
 }
 
-// The value the picker shows for "All contacts", which the form holds as null.
-const ALL_CONTACTS = 'all'
-
-// Who a Broadcast goes to, always named (ADR 0149): a Segment, or "All contacts" chosen as such. It
-// has no default: a blank value is no choice yet, and Create refuses it under the field.
-export function AudienceSelect({
+// The Segment a Broadcast goes to. It has no default: a draft is made before its audience is
+// chosen (ADR 0202), and Send and Schedule refuse it until it is, which `missing` shows under the
+// field.
+function AudienceSelect({
   form,
   segments,
+  missing,
 }: {
   form: BroadcastFormProps['form']
   segments: SiteSegmentResource[] | undefined
+  missing: boolean
 }) {
   const { t } = useTranslation()
-  const { segmentId } = form.values
+  const { workspaceId } = workspaceRoute.useParams()
   return (
     <Select
       label={t(($) => $.broadcasts.audience.label)}
       placeholder={t(($) => $.broadcasts.audience.placeholder)}
-      required
-      data={[
-        { value: ALL_CONTACTS, label: t(($) => $.broadcasts.segmentAll) },
-        ...(segments ?? []).map((s) => ({ value: s.id, label: s.name })),
-      ]}
+      description={
+        <>
+          {t(($) => $.broadcasts.audience.description)}{' '}
+          <AnchorLink size="xs" to={newSegmentRoute.to} params={{ workspaceId }}>
+            {t(($) => $.broadcasts.audience.create)}
+          </AnchorLink>
+        </>
+      }
+      data={(segments ?? []).map((s) => ({ value: s.id, label: s.name }))}
       allowDeselect={false}
       // The form's props (blur validation, the error, the path Save focuses on an error), with the
-      // value mapped to and from null below.
+      // blank value mapped to and from the picker's null below.
       {...form.getInputProps('segmentId')}
-      value={segmentId === null ? ALL_CONTACTS : segmentId || null}
+      {...(missing ? { error: t(($) => $.broadcasts.audience.missing) } : {})}
+      value={form.values.segmentId || null}
       onChange={(next) => {
-        form.setFieldValue('segmentId', next === ALL_CONTACTS ? null : (next ?? ''))
+        form.setFieldValue('segmentId', next ?? '')
       }}
     />
   )
@@ -197,7 +204,7 @@ function BroadcastShell({
   const { formatDateTime } = useFormat()
   const { workspaceId } = workspaceRoute.useParams()
   const checklist = useBroadcastChecklist()
-  const { time, setTime, timeMissing, setTimeMissing } = checklist
+  const { time, setTime, timeMissing, setTimeMissing, audienceMissing } = checklist
   const { name, segmentId, integrationId } = form.values
 
   const segments = useQuery(
@@ -207,10 +214,9 @@ function BroadcastShell({
     }),
   ).data?.items
 
-  const audience =
-    segmentId === null
-      ? t(($) => $.broadcasts.segmentAll)
-      : segments?.find((s) => s.id === segmentId)?.name
+  // Send found no audience, and none is chosen since.
+  const audienceUnchosen = audienceMissing && segmentId === ''
+  const audience = segments?.find((s) => s.id === segmentId)?.name
 
   const sendSummary = () => {
     if (time.mode === 'now') {
@@ -278,7 +284,7 @@ function BroadcastShell({
       fields: ['segmentId'],
       panel: (
         <Stack gap="sm">
-          <AudienceSelect form={form} segments={segments} />
+          <AudienceSelect form={form} segments={segments} missing={audienceUnchosen} />
           <Alert color="blue" variant="light">
             {note}
           </Alert>
@@ -297,15 +303,19 @@ function BroadcastShell({
     ...(stored?.status === 'draft' ? [sendRow] : []),
   ]
 
-  // The row's first error, null for a row without one.
+  // The row's first error, null for a row without one: a field's, or what Send found missing.
   const errorOf = (row: ChecklistRow): ReactNode => {
     const field = row.fields.find((path) => form.errors[path] !== undefined)
     if (field) {
       return form.errors[field]
     }
-    return row.value === 'send' && timeMissing
-      ? t(($) => $.broadcasts.checklist.sendAtMissing)
-      : null
+    if (row.value === 'to' && audienceUnchosen) {
+      return t(($) => $.broadcasts.audience.missing)
+    }
+    if (row.value === 'send' && timeMissing) {
+      return t(($) => $.broadcasts.checklist.sendAtMissing)
+    }
+    return null
   }
   const errorIn = (row: ChecklistRow) => errorOf(row) !== null
 
@@ -319,7 +329,9 @@ function BroadcastShell({
     if (!firstError) {
       return
     }
-    const field = firstError.fields.find((path) => form.errors[path] !== undefined)
+    // What Send found missing is no field's error: its row's first field takes the focus.
+    const field =
+      firstError.fields.find((path) => form.errors[path] !== undefined) ?? firstError.fields[0]
     if (checklist.open === firstError.value) {
       if (field) {
         form.getInputNode(field)?.focus()

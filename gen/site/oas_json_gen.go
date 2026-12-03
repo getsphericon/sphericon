@@ -22959,8 +22959,10 @@ func (s *CreateBroadcastInput) encodeFields(e *jx.Encoder) {
 		s.Content.Encode(e)
 	}
 	{
-		e.FieldStart("segmentId")
-		s.SegmentId.Encode(e)
+		if s.SegmentId.Set {
+			e.FieldStart("segmentId")
+			s.SegmentId.Encode(e)
+		}
 	}
 	{
 		if s.IntegrationId.Set {
@@ -23007,8 +23009,8 @@ func (s *CreateBroadcastInput) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"content\"")
 			}
 		case "segmentId":
-			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
+				s.SegmentId.Reset()
 				if err := s.SegmentId.Decode(d); err != nil {
 					return err
 				}
@@ -23036,7 +23038,7 @@ func (s *CreateBroadcastInput) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000111,
+		0b00000011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -60929,10 +60931,8 @@ func (s *SiteBroadcastOutsideWindowInput) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *SiteBroadcastOutsideWindowInput) encodeFields(e *jx.Encoder) {
 	{
-		if s.Condition.Set {
-			e.FieldStart("condition")
-			s.Condition.Encode(e)
-		}
+		e.FieldStart("condition")
+		s.Condition.Encode(e)
 	}
 	{
 		e.FieldStart("channel")
@@ -60967,8 +60967,8 @@ func (s *SiteBroadcastOutsideWindowInput) Decode(d *jx.Decoder) error {
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
 		case "condition":
+			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				s.Condition.Reset()
 				if err := s.Condition.Decode(d); err != nil {
 					return err
 				}
@@ -61016,7 +61016,7 @@ func (s *SiteBroadcastOutsideWindowInput) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00001010,
+		0b00001011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

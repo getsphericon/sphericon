@@ -26,7 +26,7 @@ type Broadcast struct {
 }
 
 // SendBroadcast creates a Broadcast from the Workspace's FromEmail/FromName, sets its
-// Segment to all Contacts and schedules it for now. The send itself is an
+// Segment to a Segment of all Contacts and schedules it for now. The send itself is an
 // asynchronous job: observe it with Inbox.Wait.
 func (w *Workspace) SendBroadcast(b Broadcast) {
 	w.t.Helper()
@@ -36,19 +36,20 @@ func (w *Workspace) SendBroadcast(b Broadcast) {
 // SendBroadcastTo is SendBroadcast to the Contacts of a Segment instead of all of them.
 func (w *Workspace) SendBroadcastTo(segment Segment, b Broadcast) {
 	w.t.Helper()
-	w.activate(w.createBroadcast(b), externalapi.NewNilEntityId(externalapi.EntityId(segment.ID)))
+	w.activate(w.createBroadcast(b), externalapi.EntityId(segment.ID))
 }
 
-// ActivateBroadcast is a person's activation of a draft: it sets the Segment to all
-// Contacts and schedules the Broadcast for now, with the Workspace's own token, which carries the
-// send scope an agent's token does not.
+// ActivateBroadcast is a person's activation of a draft: it saves a Segment of all Contacts (the
+// empty Condition: a Segment like any other, ADR 0202), sets it and schedules the Broadcast for now,
+// with the Workspace's own token, which carries the send scope an agent's token does not.
 func (w *Workspace) ActivateBroadcast(id externalapi.EntityId) {
 	w.t.Helper()
-	w.activate(id, externalapi.NilEntityId{Null: true})
+	all := w.SaveSegment(`{"kind":"group","combinator":"and","entries":[]}`)
+	w.activate(id, externalapi.EntityId(all.ID))
 }
 
-// activate sets the draft's Segment (null for all Contacts) and schedules it for now.
-func (w *Workspace) activate(id externalapi.EntityId, segment externalapi.NilEntityId) {
+// activate sets the draft's Segment and schedules it for now.
+func (w *Workspace) activate(id, segment externalapi.EntityId) {
 	w.t.Helper()
 	ctx := w.t.Context()
 	// Each write names the revision it was made on (ADR 0119): the draft as read, then as the
@@ -64,7 +65,8 @@ func (w *Workspace) activate(id externalapi.EntityId, segment externalapi.NilEnt
 	ok[externalapi.BroadcastResource](w.t, "schedule broadcast", sched, err)
 }
 
-// createBroadcast makes the draft through the external API, from the Body or the Doc.
+// createBroadcast makes the draft through the external API, from the Body or the Doc. Its audience
+// is chosen later (ADR 0202): activate sets it.
 func (w *Workspace) createBroadcast(b Broadcast) externalapi.EntityId {
 	w.t.Helper()
 	email := externalapi.EmailBroadcastContentInput{
@@ -81,9 +83,8 @@ func (w *Workspace) createBroadcast(b Broadcast) externalapi.EntityId {
 		email.Body = externalapi.NewOptString(b.Body)
 	}
 	in := &externalapi.CreateBroadcastInput{
-		Name:      externalapi.Name("e2e broadcast " + uniq()),
-		Content:   externalapi.BroadcastContentInput{OneOf: externalapi.NewEmailBroadcastContentInputBroadcastContentInputSum(email)},
-		SegmentId: externalapi.NilEntityId{Null: true},
+		Name:    externalapi.Name("e2e broadcast " + uniq()),
+		Content: externalapi.BroadcastContentInput{OneOf: externalapi.NewEmailBroadcastContentInputBroadcastContentInputSum(email)},
 	}
 	res, err := w.api.BroadcastsCreate(w.t.Context(), in)
 	return ok[externalapi.BroadcastResource](w.t, "create broadcast", res, err).ID
