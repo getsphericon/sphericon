@@ -8,6 +8,7 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -27,7 +28,7 @@ func TestExternalStoresBodiesAsWritten(t *testing.T) {
 	bc, err := c.BroadcastsCreate(ctx, &externalapi.CreateBroadcastInput{
 		Name:      "As written",
 		Content:   testhelper.ExternalEmail(externalapi.EmailBroadcastContentInput{Body: externalapi.NewOptString(body)}),
-		SegmentId: externalapi.NilEntityId{Null: true},
+		SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	})
 	require.NoError(t, err)
 	assert.Equal(t, body, testhelper.ExternalEmailOf(bc).Body)

@@ -5697,8 +5697,8 @@ func (s *Server) handleBroadcastsScheduleRequest(args [1]string, argsEscaped boo
 
 // handleBroadcastsSetSegmentRequest handles Broadcasts_setSegment operation.
 //
-// Set the Segment of a draft broadcast, or null for all contacts. Does not send. An archived broadcast
-// is a 409.
+// Set the Segment of a draft broadcast, which chooses its audience. Does not send. An archived
+// broadcast is a 409.
 //
 // PUT /broadcasts/{id}/segment
 func (s *Server) handleBroadcastsSetSegmentRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

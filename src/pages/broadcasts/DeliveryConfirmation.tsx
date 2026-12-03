@@ -14,7 +14,6 @@ import {
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   SiteBroadcastResource,
-  SegmentConditionInput,
   SiteBroadcastOutsideWindowInput,
 } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
@@ -53,14 +52,12 @@ export function DeliveryConfirmation({
           errorTitle={t(($) => $.broadcasts.scheduleConfirm.countError)}
         >
           {broadcast.segmentId ? (
-            <SegmentRecipients
+            <Recipients
               broadcast={broadcast}
               segmentId={broadcast.segmentId}
               scheduledAt={scheduledAt}
             />
-          ) : (
-            <Recipients broadcast={broadcast} scheduledAt={scheduledAt} />
-          )}
+          ) : null}
         </QueryBoundary>
       }
       review={<Review broadcastId={broadcast.id} />}
@@ -84,9 +81,10 @@ function Review({ broadcastId }: { broadcastId: string }) {
   )
 }
 
-// A Broadcast to a Segment is counted by the Segment's condition as it is now: the one Schedule
-// copies.
-function SegmentRecipients({
+// The count is the segment preview's recipients on the Broadcast's Channel and Integration, by its
+// Segment's condition as it is now (the one Schedule copies): the figure Schedule answers too. It is
+// the count at Schedule; who receives it is settled when it sends.
+function Recipients({
   broadcast,
   segmentId,
   scheduledAt,
@@ -95,30 +93,13 @@ function SegmentRecipients({
   segmentId: string
   scheduledAt: string
 }) {
+  const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
   const { data: segment } = useSuspenseQuery(
     siteSegmentsGetOptions({ path: { workspaceId, id: segmentId } }),
   )
-  return (
-    <Recipients broadcast={broadcast} condition={segment.condition} scheduledAt={scheduledAt} />
-  )
-}
-
-// The count is the segment preview's recipients on the Broadcast's Channel and Integration: the
-// figure Schedule answers too. It is the count at Schedule; who receives it is settled when it sends.
-function Recipients({
-  broadcast,
-  condition,
-  scheduledAt,
-}: {
-  broadcast: SiteBroadcastResource
-  condition?: SegmentConditionInput | undefined
-  scheduledAt: string
-}) {
-  const { t } = useTranslation()
-  const { workspaceId } = workspaceRoute.useParams()
   const audience = {
-    ...(condition ? { condition } : {}),
+    condition: segment.condition,
     channel: broadcast.channel,
     ...(broadcast.integrationId ? { integrationId: broadcast.integrationId } : {}),
   }

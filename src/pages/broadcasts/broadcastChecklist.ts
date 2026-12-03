@@ -9,8 +9,8 @@ export interface SendTime {
 
 // What the edit page's checklist and its row of actions share. The checklist is the form's; the
 // actions are under it, outside the form, so the Send row's time and which row is open live here:
-// Schedule with no time opens the Send row and shows its error, and a Send whose Save the form
-// refuses opens the row of its first error.
+// Send or Schedule with no audience chosen (ADR 0202) or with no time shows the error of its row,
+// and a Send whose Save the form refuses opens the row of its first error.
 export interface BroadcastChecklist {
   open: string | null
   setOpen: (row: string | null) => void
@@ -18,6 +18,9 @@ export interface BroadcastChecklist {
   setTime: (time: SendTime) => void
   timeMissing: boolean
   setTimeMissing: (missing: boolean) => void
+  // Send or Schedule found no audience chosen: the To row shows it until one is.
+  audienceMissing: boolean
+  setAudienceMissing: (missing: boolean) => void
   // Counts the submits the form refused, by Save or by Send: each opens the row of the first error.
   refused: number
   refuse: () => void

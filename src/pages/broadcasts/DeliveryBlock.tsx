@@ -18,6 +18,7 @@ import type { ResourceEditor } from '../../resources/defineResource.tsx'
 import { Route as broadcastsReportRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.tsx'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { BROADCAST_FORM_ID, useBroadcastChecklist } from './broadcastChecklist.ts'
+import type { BroadcastValues } from './BroadcastForm.tsx'
 import { DeliveryConfirmation } from './DeliveryConfirmation.tsx'
 
 // The operations of a Broadcast's editor session that deliver it.
@@ -37,12 +38,12 @@ export function DeliveryBlock({
   editor,
 }: {
   broadcast: SiteBroadcastResource
-  editor: ResourceEditor<BroadcastDelivery>
+  editor: ResourceEditor<BroadcastDelivery, BroadcastValues>
 }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { workspaceId } = workspaceRoute.useParams()
-  const { time, setOpen, setTimeMissing, refuse } = useBroadcastChecklist()
+  const { time, setTimeMissing, setAudienceMissing, refuse } = useBroadcastChecklist()
   // Where the Test send goes: an address on email, a phone number on SMS.
   const [testTo, setTestTo] = useState('')
 
@@ -99,10 +100,15 @@ export function DeliveryBlock({
     ),
   )
 
+  // A draft with no audience chosen (ADR 0202) or Schedule with no time goes no further: the row
+  // of the first one opens with its error.
   const review = async () => {
-    if (time.mode === 'at' && time.at === '') {
-      setTimeMissing(true)
-      setOpen('send')
+    const audienceMissing = editor.values.segmentId === ''
+    const timeMissing = time.mode === 'at' && time.at === ''
+    if (audienceMissing || timeMissing) {
+      setAudienceMissing(audienceMissing)
+      setTimeMissing(timeMissing)
+      refuse()
       return
     }
     if (editor.dirty && (await editor.save()) !== 'success') {

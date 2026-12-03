@@ -4272,7 +4272,7 @@ export const zBroadcastContentInput = z.discriminatedUnion('channel', [
 export const zCreateBroadcastInput = z.strictObject({
   name: zName,
   content: zBroadcastContentInput,
-  segmentId: zEntityId.nullable(),
+  segmentId: zEntityId.exactOptional(),
   integrationId: zEntityId.nullable().exactOptional()
 });
 
@@ -6043,7 +6043,7 @@ export const zUpdateBroadcastInput = z.strictObject({
   revision: zRevision,
   name: zName.exactOptional(),
   content: zBroadcastContentInput.exactOptional(),
-  segmentId: zEntityId.nullable().exactOptional(),
+  segmentId: zEntityId.exactOptional(),
   integrationId: zEntityId.nullable().exactOptional()
 });
 
@@ -7310,7 +7310,7 @@ export const zSiteAutomationResource = z.object({
  * Request body for the share of a broadcast's audience outside its Sending window: the audience, as the segment preview names it, and a moment
  */
 export const zSiteBroadcastOutsideWindowInput = z.strictObject({
-  condition: zSegmentConditionInput.exactOptional(),
+  condition: zSegmentConditionInput,
   channel: zBroadcastChannel,
   integrationId: zEntityId.nullable().exactOptional(),
   scheduledAt: zTimestamp

@@ -13,6 +13,10 @@ status: accepted
 > **Amended by [[0152-a-broadcast-tests-its-variants-on-a-share-and-sends-the-winner-to-the-rest]]:**
 > the count of a Split test also gives the size of its test share.
 
+> **Amended by [[0202-a-broadcasts-audience-is-a-segment-chosen-in-its-editor]]:** all Contacts is
+> a Segment with no conditions, `null` is no audience chosen, and a draft may be made without one,
+> which Send and Schedule refuse until a Segment is named.
+
 ## Context
 
 A Broadcast's audience is a Segment or all Contacts. On create, `segmentId` is optional and its

@@ -71,7 +71,7 @@ func TestTheReviewListsTheConnectionThatDraftedAndTheUserWhoEdited(t *testing.T)
 	agent := env.AgentConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeBroadcastsRead, apitokens.ScopeBroadcastsWrite)
 	created, err := env.ExternalWithToken(t, agent).BroadcastsCreate(t.Context(), &externalapi.CreateBroadcastInput{
 		Name:      "Agent's draft",
-		SegmentId: externalapi.NilEntityId{Null: true},
+		SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 		Content:   testhelper.ExternalEmail(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Big news"), Body: externalapi.NewOptString("<p>Hi</p>")}),
 	})
 	require.NoError(t, err)

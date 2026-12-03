@@ -25,7 +25,7 @@ func TestSiteBroadcastsCRUD(t *testing.T) {
 	created, err := c.SiteBroadcastsCreate(ctx, &siteapi.CreateBroadcastInput{
 		Name:      "Spring sale",
 		Content:   testhelper.SiteEmail(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Big news"), Body: siteapi.NewOptString("<p>Hi {{ first_name }}</p>")}),
-		SegmentId: siteapi.NilEntityId{Null: true},
+		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	}, siteapi.SiteBroadcastsCreateParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
 	res := created
@@ -93,8 +93,9 @@ func TestSiteBroadcastsRequireOwnedWorkspace(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
-// JSON Merge Patch on update: explicit null clears sender name, sender email, the
-// audience segment and the integration; absent keys keep their values. Fixture draft broadcast
+// JSON Merge Patch on update: explicit null clears sender name, sender email and the integration;
+// absent keys keep their values, the segment among them, which an update changes but never clears
+// (ADR 0202). Fixture draft broadcast
 // 100 has a sender; segment 1 is an anchor segment.
 func TestSiteBroadcastsUpdateNullClearsAbsentKeeps(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -104,7 +105,7 @@ func TestSiteBroadcastsUpdateNullClearsAbsentKeeps(t *testing.T) {
 
 	// Absent keys keep values: set the segment, the sender stays.
 	res, err := c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(params.ID))),
-		SegmentId:     siteapi.NewOptNilEntityId(1),
+		SegmentId:     siteapi.NewOptEntityId(1),
 		IntegrationId: siteapi.NewOptNilEntityId(1),
 	}, params)
 	require.NoError(t, err)
@@ -114,20 +115,18 @@ func TestSiteBroadcastsUpdateNullClearsAbsentKeeps(t *testing.T) {
 	assert.Equal(t, "CodeBasics", testhelper.SiteEmailOf(got).FromName.Or(""))
 	assert.Equal(t, "hello@codebasics.dev", string(testhelper.SiteEmailOf(got).FromEmail.Or("")))
 
-	// Explicit nulls clear all three.
-	var nullSeg, nullIntegration siteapi.OptNilEntityId
-	nullSeg.SetToNull()
+	// Explicit nulls clear the sender and the integration.
+	var nullIntegration siteapi.OptNilEntityId
 	nullIntegration.SetToNull()
 	res, err = c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(params.ID))),
 		Content:       testhelper.SiteEmailEdit(siteapi.EmailBroadcastContentInput{FromName: nullString(), FromEmail: nullEmail()}),
-		SegmentId:     nullSeg,
 		IntegrationId: nullIntegration,
 	}, params)
 	require.NoError(t, err)
 	got = res
 	assert.Empty(t, testhelper.SiteEmailOf(got).FromName.Or(""))
 	assert.Empty(t, testhelper.SiteEmailOf(got).FromEmail.Or(""))
-	assert.Empty(t, got.SegmentId.Or(0))
+	assert.EqualValues(t, 1, got.SegmentId.Or(0), "the segment is kept")
 	assert.Empty(t, got.IntegrationId.Or(0))
 	assert.Equal(t, "Summer sale teaser", got.Name, "absent name kept")
 }
@@ -143,7 +142,7 @@ func TestSiteBroadcastsCreateRefusesAForeignSegmentOrIntegration(t *testing.T) {
 	_, err := c.SiteBroadcastsCreate(ctx, &siteapi.CreateBroadcastInput{
 		Name:      "forged",
 		Content:   testhelper.SiteEmail(siteapi.EmailBroadcastContentInput{}),
-		SegmentId: siteapi.NewNilEntityId(idStr(fixtures.SegmentGlobexID)),
+		SegmentId: siteapi.NewOptEntityId(idStr(fixtures.SegmentGlobexID)),
 	}, workspaceID)
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 
@@ -151,7 +150,7 @@ func TestSiteBroadcastsCreateRefusesAForeignSegmentOrIntegration(t *testing.T) {
 		Name:          "forged",
 		Content:       testhelper.SiteEmail(siteapi.EmailBroadcastContentInput{}),
 		IntegrationId: siteapi.NewOptNilEntityId(idStr(fixtures.IntegrationGlobexID)),
-		SegmentId:     siteapi.NilEntityId{Null: true},
+		SegmentId:     siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	}, workspaceID)
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 
@@ -167,7 +166,7 @@ func TestSiteBroadcastsUpdateRefusesAForeignSegmentOrIntegration(t *testing.T) {
 	before := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 
 	_, err := c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(params.ID))),
-		SegmentId: siteapi.NewOptNilEntityId(idStr(fixtures.SegmentGlobexID)),
+		SegmentId: siteapi.NewOptEntityId(idStr(fixtures.SegmentGlobexID)),
 	}, params)
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 

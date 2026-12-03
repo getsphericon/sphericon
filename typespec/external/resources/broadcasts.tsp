@@ -24,7 +24,7 @@ model BroadcastResource {
   /** What the broadcast says, in the shape of its Channel */
   content: BroadcastContent;
 
-  /** Segment this broadcast goes to; null means all contacts. Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from. */
+  /** Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from. */
   segmentId: EntityId | null;
 
   /** Lifecycle status. Broadcasts created here are always drafts. */
@@ -63,8 +63,8 @@ model SetBroadcastSegmentInput {
   /** The broadcast's `revision` the change was made on (ADR 0119): the one it was read with */
   revision: Revision;
 
-  /** The Segment to send to; null means all contacts */
-  segmentId: EntityId | null;
+  /** The Segment to send to */
+  segmentId: EntityId;
 }
 
 /**
@@ -177,7 +177,7 @@ interface Broadcasts
       ApiTokenScope.broadcastsWrite,
       BroadcastsListFilter
     > {
-  /** Set the Segment of a draft broadcast, or null for all contacts. Does not send. An archived broadcast is a 409. */
+  /** Set the Segment of a draft broadcast, which chooses its audience. Does not send. An archived broadcast is a 409. */
   @action("segment")
   @put
   @autoRoute

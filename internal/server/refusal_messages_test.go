@@ -84,12 +84,12 @@ func TestBroadcastRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 		{
 			name: "blank name", want: "name must not be empty",
 			site: func(c *siteapi.Client) error {
-				_, err := c.SiteBroadcastsCreate(t.Context(), &siteapi.CreateBroadcastInput{Name: " ", Content: testhelper.SiteEmail(siteapi.EmailBroadcastContentInput{}), SegmentId: siteapi.NilEntityId{Null: true}},
+				_, err := c.SiteBroadcastsCreate(t.Context(), &siteapi.CreateBroadcastInput{Name: " ", Content: testhelper.SiteEmail(siteapi.EmailBroadcastContentInput{}), SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID)},
 					siteapi.SiteBroadcastsCreateParams{WorkspaceId: ws})
 				return err
 			},
 			ext: func(c *externalapi.Client) error {
-				_, err := c.BroadcastsCreate(t.Context(), &externalapi.CreateBroadcastInput{Name: " ", Content: testhelper.ExternalEmail(externalapi.EmailBroadcastContentInput{}), SegmentId: externalapi.NilEntityId{Null: true}})
+				_, err := c.BroadcastsCreate(t.Context(), &externalapi.CreateBroadcastInput{Name: " ", Content: testhelper.ExternalEmail(externalapi.EmailBroadcastContentInput{}), SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID)})
 				return err
 			},
 		},
@@ -99,7 +99,7 @@ func TestBroadcastRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 				_, err := c.SiteBroadcastsCreate(t.Context(), &siteapi.CreateBroadcastInput{
 					Name:      "x",
 					Content:   testhelper.SiteEmail(siteapi.EmailBroadcastContentInput{Body: siteapi.NewOptString("<p>x</p>"), Doc: siteapi.NewOptEditorDocument(badDoc)}),
-					SegmentId: siteapi.NilEntityId{Null: true},
+					SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 				}, siteapi.SiteBroadcastsCreateParams{WorkspaceId: ws})
 				return err
 			},
@@ -107,7 +107,7 @@ func TestBroadcastRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 				_, err := c.BroadcastsCreate(t.Context(), &externalapi.CreateBroadcastInput{
 					Name:      "x",
 					Content:   testhelper.ExternalEmail(externalapi.EmailBroadcastContentInput{Body: externalapi.NewOptString("<p>x</p>"), Doc: externalapi.NewOptEditorDocument(badDoc)}),
-					SegmentId: externalapi.NilEntityId{Null: true},
+					SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 				})
 				return err
 			},
@@ -118,12 +118,12 @@ func TestBroadcastRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 				_, err := c.SiteBroadcastsCreate(t.Context(), &siteapi.CreateBroadcastInput{
 					Name:      "x",
 					Content:   testhelper.SiteEmail(siteapi.EmailBroadcastContentInput{}),
-					SegmentId: siteapi.NewNilEntityId(missing),
+					SegmentId: siteapi.NewOptEntityId(missing),
 				}, siteapi.SiteBroadcastsCreateParams{WorkspaceId: ws})
 				return err
 			},
 			ext: func(c *externalapi.Client) error {
-				_, err := c.BroadcastsSetSegment(t.Context(), &externalapi.SetBroadcastSegmentInput{Revision: 1, SegmentId: externalapi.NewNilEntityId(missing)},
+				_, err := c.BroadcastsSetSegment(t.Context(), &externalapi.SetBroadcastSegmentInput{Revision: 1, SegmentId: missing},
 					externalapi.BroadcastsSetSegmentParams{ID: ext(fixtures.BroadcastDraftID)})
 				return err
 			},
@@ -149,7 +149,7 @@ func TestBroadcastUnknownIntegrationReadsWithoutAPrefix(t *testing.T) {
 		Name:          "x",
 		Content:       testhelper.SiteEmail(siteapi.EmailBroadcastContentInput{}),
 		IntegrationId: siteapi.NewOptNilEntityId(99999),
-		SegmentId:     siteapi.NilEntityId{Null: true},
+		SegmentId:     siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	}, siteapi.SiteBroadcastsCreateParams{WorkspaceId: fixtures.AcmeID})
 	detail := problemDetail(t, err)
 	assert.Equal(t, "integration not found", detail)
@@ -250,12 +250,12 @@ func TestInvalidContentReadsTheSameOnBothSurfaces(t *testing.T) {
 	_, err1 := site.SiteBroadcastsCreate(t.Context(), &siteapi.CreateBroadcastInput{
 		Name:      "x",
 		Content:   testhelper.SiteEmail(siteapi.EmailBroadcastContentInput{Doc: siteapi.NewOptEditorDocument(badDoc)}),
-		SegmentId: siteapi.NilEntityId{Null: true},
+		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	}, siteapi.SiteBroadcastsCreateParams{WorkspaceId: ws})
 	_, err2 := ext.BroadcastsCreate(t.Context(), &externalapi.CreateBroadcastInput{
 		Name:      "x",
 		Content:   testhelper.ExternalEmail(externalapi.EmailBroadcastContentInput{Doc: externalapi.NewOptEditorDocument(badDoc)}),
-		SegmentId: externalapi.NilEntityId{Null: true},
+		SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	})
 	_, err3 := site.SiteTemplatesCreate(t.Context(), &siteapi.CreateTemplateInput{
 		Name: "x", Doc: siteapi.NewOptEditorDocument(badDoc),

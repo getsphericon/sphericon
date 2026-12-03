@@ -65,11 +65,23 @@ export function BroadcastEditPage() {
   const [open, setOpen] = useState<string | null>(null)
   const [time, setTime] = useState<SendTime>({ mode: 'now', at: '' })
   const [timeMissing, setTimeMissing] = useState(false)
+  const [audienceMissing, setAudienceMissing] = useState(false)
   const [refused, setRefused] = useState(0)
   const refuse = () => setRefused((count) => count + 1)
   return (
     <BroadcastChecklistContext
-      value={{ open, setOpen, time, setTime, timeMissing, setTimeMissing, refused, refuse }}
+      value={{
+        open,
+        setOpen,
+        time,
+        setTime,
+        timeMissing,
+        setTimeMissing,
+        audienceMissing,
+        setAudienceMissing,
+        refused,
+        refuse,
+      }}
     >
       <broadcastResource.EditPage header={BroadcastEditHeader}>
         {(broadcast, editor) => <DeliveryBlock broadcast={broadcast} editor={editor} />}

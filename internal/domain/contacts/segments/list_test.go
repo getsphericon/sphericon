@@ -35,7 +35,7 @@ func TestListPagesTheWorkspaceSegmentsAscendingByID(t *testing.T) {
 	other, err := m.List(t.Context(), env.DB.Scoped(fixtures.GlobexID), pagination.Params{Page: 1, PageSize: 100}, segments.ListFilter{})
 	require.NoError(t, err)
 	otherIDs := lo.Map(other.Items, segmentID)
-	assert.Equal(t, []int64{fixtures.SegmentGlobexID}, otherIDs)
+	assert.Equal(t, []int64{fixtures.SegmentGlobexID, fixtures.SegmentAllContactsGlobexID}, otherIDs)
 }
 
 func TestListSearchesWithinTheSelectedArchiveView(t *testing.T) {

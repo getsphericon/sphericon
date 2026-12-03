@@ -228,8 +228,8 @@ type Invoker interface {
 	BroadcastsSchedule(ctx context.Context, request *ScheduleBroadcastInput, params BroadcastsScheduleParams) (*BroadcastResource, error)
 	// BroadcastsSetSegment invokes Broadcasts_setSegment operation.
 	//
-	// Set the Segment of a draft broadcast, or null for all contacts. Does not send. An archived broadcast
-	// is a 409.
+	// Set the Segment of a draft broadcast, which chooses its audience. Does not send. An archived
+	// broadcast is a 409.
 	//
 	// PUT /broadcasts/{id}/segment
 	BroadcastsSetSegment(ctx context.Context, request *SetBroadcastSegmentInput, params BroadcastsSetSegmentParams) (*BroadcastResource, error)
@@ -4859,8 +4859,8 @@ func (c *Client) sendBroadcastsSchedule(ctx context.Context, request *ScheduleBr
 
 // BroadcastsSetSegment invokes Broadcasts_setSegment operation.
 //
-// Set the Segment of a draft broadcast, or null for all contacts. Does not send. An archived broadcast
-// is a 409.
+// Set the Segment of a draft broadcast, which chooses its audience. Does not send. An archived
+// broadcast is a 409.
 //
 // PUT /broadcasts/{id}/segment
 func (c *Client) BroadcastsSetSegment(ctx context.Context, request *SetBroadcastSegmentInput, params BroadcastsSetSegmentParams) (*BroadcastResource, error) {

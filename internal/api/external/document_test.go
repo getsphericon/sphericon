@@ -136,7 +136,7 @@ func TestExternalBroadcastsSaveADocumentAndRefuseAnInvalidOne(t *testing.T) {
 	res, err := c.BroadcastsCreate(ctx, &externalapi.CreateBroadcastInput{
 		Name:      "Authored",
 		Content:   testhelper.ExternalEmail(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Hi"), Doc: externalapi.NewOptEditorDocument(testhelper.ParagraphDoc("Hello {{ first_name }}"))}),
-		SegmentId: externalapi.NilEntityId{Null: true},
+		SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	})
 	require.NoError(t, err)
 	assert.Contains(t, testhelper.ExternalEmailOf(res).Body, "Hello {{ first_name }}")

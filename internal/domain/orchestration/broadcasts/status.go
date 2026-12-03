@@ -89,7 +89,8 @@ func machine(s *ent.Scoped, id int64, at time.Time, set update) *stateless.State
 
 // copyCondition writes the copy of the Segment's Condition that a move needs (ADR 0065): leaving
 // draft arms the Broadcast and takes the copy, returning to draft drops it, and every other move
-// (a reschedule included) keeps it. A Broadcast to all contacts copies nothing. An archived
+// (a reschedule included) keeps it. A draft with no Segment chosen does not leave draft
+// (ErrAudienceNotChosen, ADR 0202). An archived
 // Segment takes no part in new work (ADR 0100), so arming a draft that still names one is
 // ErrSegmentArchived, naming it.
 func copyCondition(ctx context.Context, s *ent.Scoped, id int64, from, to broadcast.Status, u *ent.BroadcastScopedUpdate) error {
@@ -107,8 +108,7 @@ func copyCondition(ctx context.Context, s *ent.Scoped, id int64, from, to broadc
 	// The write also matches the Segment read here, so a draft re-targeted meanwhile loses the race
 	// instead of pairing one Segment's copy with another as provenance.
 	if b.SegmentID == nil {
-		u.Where(broadcast.SegmentIDIsNil()).ClearCondition()
-		return nil
+		return ErrAudienceNotChosen
 	}
 	seg, err := keptSegment(ctx, s, *b.SegmentID)
 	if err != nil {

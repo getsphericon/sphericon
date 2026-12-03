@@ -234,20 +234,16 @@ func newAudiences(out *outboundmessages.Module) audiences {
 
 // of is the Contacts the plan of the Broadcast b, which has left draft, takes: the
 // Workspace's Contacts narrowed by the Condition copied from its Segment when it left draft (ADR
-// 0065; a Broadcast to all contacts is not narrowed) and by its Channel's Destination: they have
+// 0065) and by its Channel's Destination: they have
 // one, and it is eligible. Eligibility is derived (ADR 0001): suppressed destinations and ones
 // unsubscribed from the "broadcasts" source (or from everything) are excluded at the query level.
 // A Contact without a Destination (on Telegram, an eligible Binding on the routed Integration) is left out, so no row is created that could never send and
 // would block finalization forever.
 func (a audiences) of(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (*ent.ContactQuery, error) {
-	var cond *conditiontree.Segment
-	if b.SegmentID != nil {
-		if b.Condition == nil {
-			return nil, fmt.Errorf("%w: broadcast %d: the condition of segment %d was not copied", ErrNoAudience, b.ID, *b.SegmentID)
-		}
-		cond = b.Condition
+	if b.Condition == nil {
+		return nil, fmt.Errorf("%w: broadcast %d: the condition of its segment was not copied", ErrNoAudience, b.ID)
 	}
-	audience, err := a.matching(ctx, s, b.Channel, b.IntegrationID, cond)
+	audience, err := a.matching(ctx, s, b.Channel, b.IntegrationID, *b.Condition)
 	if err != nil {
 		return nil, fmt.Errorf("broadcasts: broadcast %d: %w", b.ID, err)
 	}
@@ -255,11 +251,11 @@ func (a audiences) of(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (*en
 }
 
 // matching is the Contacts a Broadcast on the Channel ch, routed through the Integration
-// integrationID (nil: the Channel's default), takes from those cond matches (nil: every Contact):
+// integrationID (nil: the Channel's default), takes from those cond matches:
 // the ones with an eligible Destination on ch. A cond that does not compile is ErrNoAudience. The
 // plan and the share outside the Sending window both read the audience through it, so the two
 // cannot drift.
-func (a audiences) matching(ctx context.Context, s *ent.Scoped, ch channels.Channel, integrationID *int64, cond *conditiontree.Segment) (*ent.ContactQuery, error) {
+func (a audiences) matching(ctx context.Context, s *ent.Scoped, ch channels.Channel, integrationID *int64, cond conditiontree.Segment) (*ent.ContactQuery, error) {
 	resolvedID, err := integrations.NewRoutes().AudienceIntegrationID(ctx, s, ch, integrationID)
 	if err != nil {
 		return nil, err
@@ -269,10 +265,7 @@ func (a audiences) matching(ctx context.Context, s *ent.Scoped, ch channels.Chan
 		return nil, err
 	}
 	audience := s.Contact().Query().Where(reached)
-	if cond == nil {
-		return audience, nil
-	}
-	pred, err := a.conditions.Compile(ctx, s, *cond)
+	pred, err := a.conditions.Compile(ctx, s, cond)
 	if errors.Is(err, condition.ErrInvalid) {
 		return nil, fmt.Errorf("%w: condition: %w", ErrNoAudience, err)
 	}

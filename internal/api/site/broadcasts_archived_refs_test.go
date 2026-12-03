@@ -22,7 +22,7 @@ func TestSiteBroadcastsCreateRefusesAnArchivedSegmentOrIntegration(t *testing.T)
 	_, err := c.SiteBroadcastsCreate(ctx, &siteapi.CreateBroadcastInput{
 		Name:      "retired",
 		Content:   testhelper.SiteEmail(siteapi.EmailBroadcastContentInput{}),
-		SegmentId: siteapi.NewNilEntityId(idStr(fixtures.SegmentArchivedID)),
+		SegmentId: siteapi.NewOptEntityId(idStr(fixtures.SegmentArchivedID)),
 	}, workspaceID)
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 
@@ -30,7 +30,7 @@ func TestSiteBroadcastsCreateRefusesAnArchivedSegmentOrIntegration(t *testing.T)
 		Name:          "retired",
 		Content:       testhelper.SiteEmail(siteapi.EmailBroadcastContentInput{}),
 		IntegrationId: siteapi.NewOptNilEntityId(idStr(fixtures.IntegrationAcmeArchivedID)),
-		SegmentId:     siteapi.NilEntityId{Null: true},
+		SegmentId:     siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	}, workspaceID)
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 
@@ -46,7 +46,7 @@ func TestSiteBroadcastsUpdateRefusesAnArchivedSegmentOrIntegration(t *testing.T)
 	before := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 
 	_, err := c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(params.ID))),
-		SegmentId: siteapi.NewOptNilEntityId(idStr(fixtures.SegmentArchivedID)),
+		SegmentId: siteapi.NewOptEntityId(idStr(fixtures.SegmentArchivedID)),
 	}, params)
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 

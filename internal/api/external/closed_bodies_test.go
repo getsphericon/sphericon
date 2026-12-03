@@ -12,6 +12,7 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -41,7 +42,7 @@ func TestExternalBroadcastRefusesAPropertyTheContractDoesNotDeclare(t *testing.T
 			_, err = edited.BroadcastsCreate(ctx, &externalapi.CreateBroadcastInput{
 				Name:      "Typo",
 				Content:   testhelper.ExternalEmail(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Hello")}),
-				SegmentId: externalapi.NilEntityId{Null: true},
+				SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 			})
 
 			after, listErr := c.BroadcastsList(ctx, externalapi.BroadcastsListParams{})

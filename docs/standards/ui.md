@@ -76,8 +76,8 @@ rules it automates in the light scheme, and its color rules again in the dark on
 - A resource that is authored after it exists (an Automation, a Broadcast) is created from a modal
   that asks only what it cannot be without, or cannot change later: its name, a Broadcast's
   Channel (a `SegmentedControl` of the choices, those without a provider disabled with the way to
-  set one up). Create makes the draft and opens its editor, where everything else is set; there is
-  no create page that repeats the editor.
+  set one up). Create makes the draft and opens its editor, where everything else is set, a
+  Broadcast's audience included (ADR 0202); there is no create page that repeats the editor.
 - A text about the whole page or form (what it is for, what can't be changed once it is created)
   is a description under the title (Cloudscape's form header), not an info alert: Cloudscape keeps
   the info alert from replacing regular content. A text about one field is that field's
@@ -191,7 +191,8 @@ returns what no field of the form could show, for the page to show as an `ApiErr
 When someone can enable an action, explain the next step beside the control. An action whose
 prerequisite the person can meet on the same page stays enabled and meets it or shows it: in
 `src/pages/broadcasts/DeliveryBlock.tsx`, Send now and Schedule save unsaved edits first, and a
-form that does not save, or a Schedule with no time, opens the checklist row that says why.
+form that does not save, a draft with no Segment chosen, or a Schedule with no time, opens the
+checklist row that says why.
 [Disabled and read-only states](https://cloudscape.design/patterns/general/disabled-and-read-only-states/).
 
 ## Scheduling

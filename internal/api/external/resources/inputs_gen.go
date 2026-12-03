@@ -163,7 +163,7 @@ func (c *InputsImpl) BroadcastCreate(source *external.CreateBroadcastInput) (bro
 			return broadcastsCreateInput, err
 		}
 		broadcastsCreateInput.Content = broadcastsContentInput
-		broadcastsCreateInput.SegmentID = requiredNilEntityIDPtrIn((*source).SegmentId)
+		broadcastsCreateInput.SegmentID = entityIDPtrIn((*source).SegmentId)
 		broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn((*source).IntegrationId)
 	}
 	return broadcastsCreateInput, nil
@@ -180,7 +180,7 @@ func (c *InputsImpl) BroadcastSetSegment(source *external.SetBroadcastSegmentInp
 	var broadcastsSetSegmentInput broadcasts.SetSegmentInput
 	if source != nil {
 		broadcastsSetSegmentInput.Revision = revisionIn((*source).Revision)
-		broadcastsSetSegmentInput.SegmentID = requiredNilEntityIDPtrIn((*source).SegmentId)
+		broadcastsSetSegmentInput.SegmentID = int64((*source).SegmentId)
 	}
 	return broadcastsSetSegmentInput
 }
@@ -194,7 +194,7 @@ func (c *InputsImpl) BroadcastUpdate(source *external.UpdateBroadcastInput) (bro
 			return broadcastsUpdateInput, err
 		}
 		broadcastsUpdateInput.Content = broadcastsContentPatch
-		broadcastsUpdateInput.SegmentID = nilEntityIDPatch((*source).SegmentId)
+		broadcastsUpdateInput.SegmentID = entityIDPtrIn((*source).SegmentId)
 		broadcastsUpdateInput.IntegrationID = nilEntityIDPatch((*source).IntegrationId)
 	}
 	return broadcastsUpdateInput, nil

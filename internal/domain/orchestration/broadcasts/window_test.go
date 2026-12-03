@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -18,6 +19,9 @@ import (
 // Lacuna's texters Ada, Bea, Cyd and Dot have Boston numbers, in New York's zone alone; its
 // fixture window is open all day, so each test narrows it to 8:00 to 20:00 (env.WindowSMS).
 // 2027-01-15 is a Friday.
+
+// The condition of a Segment with no tests, which every Contact matches (ADR 0169).
+var everyone = conditiontree.Segment{Group: conditiontree.Empty()}
 
 var (
 	newYork    = lo.Must(time.LoadLocation("America/New_York"))
@@ -36,7 +40,7 @@ func TestAnSMSBroadcastAt21InItsRecipientsZoneHoldsThemUntil8There(t *testing.T)
 	env.WindowSMS(t, fixtures.LacunaID, 8*time.Hour, 20*time.Hour)
 
 	got := outsideWindow(t, env, fixtures.LacunaID, broadcasts.WindowInput{
-		Channel: channels.SMS, At: time.Date(2027, time.January, 15, 21, 0, 0, 0, newYork),
+		Condition: everyone, Channel: channels.SMS, At: time.Date(2027, time.January, 15, 21, 0, 0, 0, newYork),
 	})
 
 	assert.Equal(t, 4, got.Held, "Ada, Bea, Cyd and Dot; Uma has no Confirmation and Sal is suppressed")
@@ -49,7 +53,7 @@ func TestAnSMSBroadcastInsideTheWindowHoldsNone(t *testing.T) {
 	env.WindowSMS(t, fixtures.LacunaID, 8*time.Hour, 20*time.Hour)
 
 	got := outsideWindow(t, env, fixtures.LacunaID, broadcasts.WindowInput{
-		Channel: channels.SMS, At: time.Date(2027, time.January, 15, 14, 0, 0, 0, newYork),
+		Condition: everyone, Channel: channels.SMS, At: time.Date(2027, time.January, 15, 14, 0, 0, 0, newYork),
 	})
 
 	assert.Zero(t, got.Held)
@@ -63,7 +67,7 @@ func TestTheWindowCountsOnlyTheAudienceOfTheCondition(t *testing.T) {
 	textham := env.DB.Segment.GetX(t.Context(), fixtures.SegmentLacunaTexthamID)
 
 	got := outsideWindow(t, env, fixtures.LacunaID, broadcasts.WindowInput{
-		Condition: &textham.Condition, Channel: channels.SMS, At: time.Date(2027, time.January, 15, 21, 0, 0, 0, newYork),
+		Condition: textham.Condition, Channel: channels.SMS, At: time.Date(2027, time.January, 15, 21, 0, 0, 0, newYork),
 	})
 
 	assert.Equal(t, 1, got.Held)
@@ -76,7 +80,7 @@ func TestTheLastRecipientIsReachedWhenTheLatestWindowOpens(t *testing.T) {
 	env.DB.Contact.UpdateOneID(fixtures.ContactLacunaAdaID).SetTimeZone("America/Los_Angeles").ExecX(t.Context())
 
 	got := outsideWindow(t, env, fixtures.LacunaID, broadcasts.WindowInput{
-		Channel: channels.SMS, At: time.Date(2027, time.January, 15, 21, 0, 0, 0, newYork),
+		Condition: everyone, Channel: channels.SMS, At: time.Date(2027, time.January, 15, 21, 0, 0, 0, newYork),
 	})
 
 	assert.Equal(t, 4, got.Held)
@@ -92,7 +96,7 @@ func TestARecipientWithNoLocalTimeIsNotHeld(t *testing.T) {
 	env.DB.Contact.UpdateOneID(fixtures.ContactLacunaAdaID).SetTimeZone("Asia/Bangkok").ExecX(t.Context())
 
 	got := outsideWindow(t, env, fixtures.LacunaID, broadcasts.WindowInput{
-		Channel: channels.SMS, At: time.Date(2027, time.January, 15, 21, 0, 0, 0, newYork),
+		Condition: everyone, Channel: channels.SMS, At: time.Date(2027, time.January, 15, 21, 0, 0, 0, newYork),
 	})
 
 	assert.Equal(t, 3, got.Held)
@@ -105,7 +109,7 @@ func TestAnEmailBroadcastHoldsNoneAtAnyHour(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	got := outsideWindow(t, env, fixtures.AcmeID, broadcasts.WindowInput{
-		Channel: channels.Email, At: time.Date(2027, time.January, 16, 3, 0, 0, 0, newYork),
+		Condition: everyone, Channel: channels.Email, At: time.Date(2027, time.January, 16, 3, 0, 0, 0, newYork),
 	})
 
 	assert.Zero(t, got.Held)

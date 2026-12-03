@@ -10,8 +10,8 @@ import { sendCapDays } from './sendCapDays.ts'
 
 interface SendCapWarningProps {
   workspaceId: string
-  // The chosen Segment, null for all contacts, blank while no audience is chosen (ADR 0149).
-  segmentId: string | null
+  // The chosen Segment, blank while no audience is chosen (ADR 0202).
+  segmentId: string
   segments: SiteSegmentResource[] | undefined
   // A Channel whose audience is narrower than the Segment's match (Telegram: only the Contacts
   // with a Binding on the bot): the count is then the recipients the Broadcast would take through
@@ -30,28 +30,26 @@ export function SendCapWarning(props: SendCapWarningProps) {
   )
 }
 
-// The audience is the segment preview's count of the chosen Segment, or of all contacts, or its
-// recipients on the Channel the Broadcast is for; nothing is asked, and nothing renders, while no
-// audience is chosen, the Workspace has no Send cap or the audience goes out within 24 hours.
+// The audience is the segment preview's count of the chosen Segment, or its recipients on the
+// Channel the Broadcast is for; nothing is asked, and nothing renders, while no Segment is chosen,
+// the Workspace has no Send cap or the audience goes out within 24 hours.
 function Warning({ workspaceId, segmentId, segments, reach }: SendCapWarningProps) {
   const { t } = useTranslation()
   const { data: workspace } = useSuspenseQuery(workspaceOptions(workspaceId))
   const sendCap = workspace?.sendCap
-  // All contacts are counted at once; a chosen Segment by its condition, once it is known.
-  const segment = segmentId ? segments?.find((s) => s.id === segmentId) : undefined
-  const resolved = segmentId === null || segment !== undefined
-  const condition = segment?.condition
+  // The chosen Segment is counted by its condition, once it is known.
+  const segment = segments?.find((s) => s.id === segmentId)
 
   const preview = useQuery({
     ...siteSegmentsPreviewOptions({
       path: { workspaceId },
       body: {
-        ...(condition ? { condition } : {}),
+        ...(segment ? { condition: segment.condition } : {}),
         ...(reach ? { channel: reach.channel } : {}),
         ...(reach?.integrationId ? { integrationId: reach.integrationId } : {}),
       },
     }),
-    enabled: Boolean(sendCap) && resolved,
+    enabled: Boolean(sendCap) && segment !== undefined,
     select: (data) => (reach ? (data.recipients ?? data.count) : data.count),
   })
 

@@ -12,6 +12,9 @@ terms: [Broadcast series, series issue]
 > **Amended by [[0149-a-broadcasts-audience-is-chosen-explicitly-and-counted-before-it-is-armed]]:**
 > a series names its audience: a Segment, or `null` for all Contacts, never an absent field.
 
+> **Amended by [[0202-a-broadcasts-audience-is-a-segment-chosen-in-its-editor]]:** a series'
+> audience is a Segment; all Contacts is one with no conditions, never `null`.
+
 > **Amended by [[0140-a-write-that-arms-live-use-refuses-a-row-already-discarded]]:**
 > a series making an issue reads its rows under the lock and skips the occurrence when one is
 > discarded.

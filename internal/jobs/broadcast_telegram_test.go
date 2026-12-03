@@ -25,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram/telegramtest"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
@@ -195,7 +196,9 @@ func TestATelegramBroadcastDoesNotReachAContactThroughItsVisitorsBinding(t *test
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
-	b := env.DB.Broadcast.UpdateOneID(fixtures.BroadcastTelegramDraftID).SetIntegrationID(fixtures.IntegrationAcmeTelegramID).SaveX(ctx)
+	// The Condition the Broadcast holds once armed: its Segment's, all contacts here.
+	b := env.DB.Broadcast.UpdateOneID(fixtures.BroadcastTelegramDraftID).SetIntegrationID(fixtures.IntegrationAcmeTelegramID).
+		SetCondition(&conditiontree.Segment{Group: conditiontree.Empty()}).SaveX(ctx)
 
 	size, err := testhelper.Module[*broadcasts.Module](env).AudienceSize(ctx, s, b)
 

@@ -4071,6 +4071,66 @@ const (
 	SegmentActiveID = 1
 	// SegmentActiveName is from fixtures/segments.
 	SegmentActiveName = "Active subscribers"
+	// SegmentAllContactsAcmeID is from fixtures/segments.
+	SegmentAllContactsAcmeID = 60001
+	// SegmentAllContactsAcmeName is from fixtures/segments.
+	SegmentAllContactsAcmeName = "All contacts"
+	// SegmentAllContactsBazaarID is from fixtures/segments.
+	SegmentAllContactsBazaarID = 60075
+	// SegmentAllContactsBazaarName is from fixtures/segments.
+	SegmentAllContactsBazaarName = "All contacts"
+	// SegmentAllContactsBrightpathID is from fixtures/segments.
+	SegmentAllContactsBrightpathID = 60020
+	// SegmentAllContactsBrightpathName is from fixtures/segments.
+	SegmentAllContactsBrightpathName = "All contacts"
+	// SegmentAllContactsDunderID is from fixtures/segments.
+	SegmentAllContactsDunderID = 60060
+	// SegmentAllContactsDunderName is from fixtures/segments.
+	SegmentAllContactsDunderName = "All contacts"
+	// SegmentAllContactsEmporiumID is from fixtures/segments.
+	SegmentAllContactsEmporiumID = 60076
+	// SegmentAllContactsEmporiumName is from fixtures/segments.
+	SegmentAllContactsEmporiumName = "All contacts"
+	// SegmentAllContactsGlobexID is from fixtures/segments.
+	SegmentAllContactsGlobexID = 60002
+	// SegmentAllContactsGlobexName is from fixtures/segments.
+	SegmentAllContactsGlobexName = "All contacts"
+	// SegmentAllContactsGothamID is from fixtures/segments.
+	SegmentAllContactsGothamID = 60061
+	// SegmentAllContactsGothamName is from fixtures/segments.
+	SegmentAllContactsGothamName = "All contacts"
+	// SegmentAllContactsHooliID is from fixtures/segments.
+	SegmentAllContactsHooliID = 60005
+	// SegmentAllContactsHooliName is from fixtures/segments.
+	SegmentAllContactsHooliName = "All contacts"
+	// SegmentAllContactsInitechID is from fixtures/segments.
+	SegmentAllContactsInitechID = 60003
+	// SegmentAllContactsInitechName is from fixtures/segments.
+	SegmentAllContactsInitechName = "All contacts"
+	// SegmentAllContactsLacunaID is from fixtures/segments.
+	SegmentAllContactsLacunaID = 60096
+	// SegmentAllContactsLacunaName is from fixtures/segments.
+	SegmentAllContactsLacunaName = "All contacts"
+	// SegmentAllContactsMercadoID is from fixtures/segments.
+	SegmentAllContactsMercadoID = 60077
+	// SegmentAllContactsMercadoName is from fixtures/segments.
+	SegmentAllContactsMercadoName = "All contacts"
+	// SegmentAllContactsMeridianID is from fixtures/segments.
+	SegmentAllContactsMeridianID = 60083
+	// SegmentAllContactsMeridianName is from fixtures/segments.
+	SegmentAllContactsMeridianName = "All contacts"
+	// SegmentAllContactsPinewoodID is from fixtures/segments.
+	SegmentAllContactsPinewoodID = 60085
+	// SegmentAllContactsPinewoodName is from fixtures/segments.
+	SegmentAllContactsPinewoodName = "All contacts"
+	// SegmentAllContactsSoukID is from fixtures/segments.
+	SegmentAllContactsSoukID = 60078
+	// SegmentAllContactsSoukName is from fixtures/segments.
+	SegmentAllContactsSoukName = "All contacts"
+	// SegmentAllContactsUmbrellaID is from fixtures/segments.
+	SegmentAllContactsUmbrellaID = 60004
+	// SegmentAllContactsUmbrellaName is from fixtures/segments.
+	SegmentAllContactsUmbrellaName = "All contacts"
 	// SegmentArchivedID is from fixtures/segments.
 	SegmentArchivedID = 106
 	// SegmentArchivedName is from fixtures/segments.

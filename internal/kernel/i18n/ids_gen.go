@@ -143,6 +143,7 @@ var (
 	ErrorsBrandkitRevisionChanged                         = ID{key: "errors.brandkit_revision_changed"}
 	ErrorsBrandkitWebsite                                 = ID{key: "errors.brandkit_website"}
 	ErrorsBroadcastArchived                               = ID{key: "errors.broadcast_archived"}
+	ErrorsBroadcastAudienceNotChosen                      = ID{key: "errors.broadcast_audience_not_chosen"}
 	ErrorsBroadcastAudienceUncountable                    = ID{key: "errors.broadcast_audience_uncountable"}
 	ErrorsBroadcastChannelFixed                           = ID{key: "errors.broadcast_channel_fixed"}
 	ErrorsBroadcastChannelNoIntegration                   = ID{key: "errors.broadcast_channel_no_integration"}

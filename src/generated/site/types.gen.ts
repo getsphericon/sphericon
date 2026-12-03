@@ -1737,7 +1737,7 @@ export type BroadcastReview = {
    */
   authors: Array<Author>;
   /**
-   * Who last changed the segment the broadcast is sent to: its author with the latest write. Absent when the broadcast goes to all contacts or nobody wrote the segment
+   * Who last changed the segment the broadcast is sent to: its author with the latest write. Absent while no segment is chosen or when nobody wrote the segment
    */
   segmentAuthor?: Author;
   /**
@@ -3279,9 +3279,9 @@ export type CreateBroadcastInput = {
    */
   content: BroadcastContentInput;
   /**
-   * Who the broadcast goes to, always named (ADR 0149): a segment, or null for all contacts, chosen as such. A body without it is refused with 400. An archived segment is refused with 422.
+   * The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until an update or a change of its segment names one. An archived segment is refused with 422.
    */
-  segmentId: EntityId | null;
+  segmentId?: EntityId;
   /**
    * Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 422.
    */
@@ -7966,7 +7966,8 @@ export type SiteBroadcastDetail = {
    */
   warnings?: Array<LintFinding>;
   /**
-   * Target segment; null means all contacts. Once the broadcast leaves draft it holds a copy of
+   * The segment the broadcast goes to; null while its audience is not chosen, which Send and
+   * Schedule refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of
    * the segment's condition taken then, and this names the segment only as where its audience
    * came from.
    */
@@ -8177,9 +8178,9 @@ export type SiteBroadcastLinkClicksList = {
  */
 export type SiteBroadcastOutsideWindowInput = {
   /**
-   * The condition of the broadcast's segment; absent means all contacts
+   * The condition of the broadcast's segment
    */
-  condition?: SegmentConditionInput;
+  condition: SegmentConditionInput;
   /**
    * The broadcast's Channel
    */
@@ -8261,7 +8262,8 @@ export type SiteBroadcastResource = {
    */
   warnings?: Array<LintFinding>;
   /**
-   * Target segment; null means all contacts. Once the broadcast leaves draft it holds a copy of
+   * The segment the broadcast goes to; null while its audience is not chosen, which Send and
+   * Schedule refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of
    * the segment's condition taken then, and this names the segment only as where its audience
    * came from.
    */
@@ -13076,9 +13078,9 @@ export type UpdateBroadcastInput = {
    */
   content?: BroadcastContentInput;
   /**
-   * Target segment; null means all contacts. An archived segment is refused with 422.
+   * The segment the broadcast goes to. An archived segment is refused with 422.
    */
-  segmentId?: EntityId | null;
+  segmentId?: EntityId;
   /**
    * Sending integration, of the broadcast's Channel; null means the Channel's default. An archived integration, or one of another Channel, is refused with 422.
    */

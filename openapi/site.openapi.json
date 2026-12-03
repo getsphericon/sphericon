@@ -14924,7 +14924,7 @@
                 "$ref": "#/components/schemas/Author"
               }
             ],
-            "description": "Who last changed the segment the broadcast is sent to: its author with the latest write. Absent when the broadcast goes to all contacts or nobody wrote the segment"
+            "description": "Who last changed the segment the broadcast is sent to: its author with the latest write. Absent while no segment is chosen or when nobody wrote the segment"
           },
           "hosts": {
             "type": "array",
@@ -17109,7 +17109,7 @@
       },
       "CreateBroadcastInput": {
         "type": "object",
-        "required": ["name", "content", "segmentId"],
+        "required": ["name", "content"],
         "properties": {
           "name": {
             "allOf": [
@@ -17128,14 +17128,12 @@
             "description": "What the broadcast says. Its `channel` is the Channel the broadcast sends on, fixed from now on: a broadcast is never converted to another Channel. An SMS broadcast in a Workspace with no SMS integration is refused with 422."
           },
           "segmentId": {
-            "type": "string",
             "allOf": [
               {
                 "$ref": "#/components/schemas/EntityId"
               }
             ],
-            "nullable": true,
-            "description": "Who the broadcast goes to, always named (ADR 0149): a segment, or null for all contacts, chosen as such. A body without it is refused with 400. An archived segment is refused with 422."
+            "description": "The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until an update or a change of its segment names one. An archived segment is refused with 422."
           },
           "integrationId": {
             "type": "string",
@@ -23501,7 +23499,7 @@
               }
             ],
             "nullable": true,
-            "description": "Target segment; null means all contacts. Once the broadcast leaves draft it holds a copy of\nthe segment's condition taken then, and this names the segment only as where its audience\ncame from."
+            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send and\nSchedule refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of\nthe segment's condition taken then, and this names the segment only as where its audience\ncame from."
           },
           "integrationId": {
             "type": "string",
@@ -23868,7 +23866,7 @@
       },
       "SiteBroadcastOutsideWindowInput": {
         "type": "object",
-        "required": ["channel", "scheduledAt"],
+        "required": ["condition", "channel", "scheduledAt"],
         "properties": {
           "condition": {
             "allOf": [
@@ -23876,7 +23874,7 @@
                 "$ref": "#/components/schemas/SegmentConditionInput"
               }
             ],
-            "description": "The condition of the broadcast's segment; absent means all contacts"
+            "description": "The condition of the broadcast's segment"
           },
           "channel": {
             "allOf": [
@@ -24029,7 +24027,7 @@
               }
             ],
             "nullable": true,
-            "description": "Target segment; null means all contacts. Once the broadcast leaves draft it holds a copy of\nthe segment's condition taken then, and this names the segment only as where its audience\ncame from."
+            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send and\nSchedule refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of\nthe segment's condition taken then, and this names the segment only as where its audience\ncame from."
           },
           "integrationId": {
             "type": "string",
@@ -31169,14 +31167,12 @@
             "description": "What the broadcast says; its `channel` must be the broadcast's own (422 otherwise). Omitted keeps the content."
           },
           "segmentId": {
-            "type": "string",
             "allOf": [
               {
                 "$ref": "#/components/schemas/EntityId"
               }
             ],
-            "nullable": true,
-            "description": "Target segment; null means all contacts. An archived segment is refused with 422."
+            "description": "The segment the broadcast goes to. An archived segment is refused with 422."
           },
           "integrationId": {
             "type": "string",
