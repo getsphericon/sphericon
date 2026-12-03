@@ -247,7 +247,7 @@ func (m *Module) earned(ctx context.Context, s *ent.Scoped, id int64, st Stats) 
 		return Earned{}, err
 	}
 	tracked := orders.Tracked{Messages: st.Tracked(), LastSentAt: st.LastTrackedSentAt}
-	return Earned{Revenue: revenue.Of(id), RevenuePerRecipient: revenue.PerRecipient(id, tracked)}, nil
+	return Earned{Revenue: revenue.Of(id), RevenuePerRecipient: revenue.PerRecipient(tracked, id)}, nil
 }
 
 // Frozen sets every count of the Stats on the create of a Broadcast's frozen figures row (ADR
@@ -507,7 +507,7 @@ func engagementOf(ctx context.Context, s *ent.Scoped, ids []int64, out map[int64
 		BroadcastID int64     `json:"broadcast_id"`
 		SentAt      time.Time `json:"sent_at"`
 	}
-	if err := s.OutboundMessage().Query().
+	err := s.OutboundMessage().Query().
 		Where(
 			outboundmessage.BroadcastIDIn(ids...),
 			outboundmessage.SentAtNotNil(),
@@ -515,7 +515,8 @@ func engagementOf(ctx context.Context, s *ent.Scoped, ids []int64, out map[int64
 		).
 		GroupBy(outboundmessage.FieldBroadcastID).
 		Aggregate(ent.As(ent.Max(outboundmessage.FieldSentAt), "sent_at")).
-		Scan(ctx, &last); err != nil {
+		Scan(ctx, &last)
+	if err != nil {
 		return err
 	}
 	for _, row := range last {

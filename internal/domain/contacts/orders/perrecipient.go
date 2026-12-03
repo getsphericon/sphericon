@@ -140,7 +140,7 @@ func history(ctx context.Context, s *ent.Scoped, ids []int64, column string, of 
 
 // PerRecipient is the Revenue per recipient of the set of messages credited to id, over its tracked
 // messages t: the one computation every report of the figure reads.
-func (h HistoryFigures) PerRecipient(id int64, t Tracked) PerRecipient {
+func (h HistoryFigures) PerRecipient(t Tracked, id int64) PerRecipient {
 	return h.counted.PerRecipient(t, id)
 }
 
@@ -192,6 +192,35 @@ func (t Tracked) Plus(o Tracked) Tracked {
 	out := Tracked{Messages: t.Messages + o.Messages, LastSentAt: t.LastSentAt}
 	if o.LastSentAt != nil && (out.LastSentAt == nil || o.LastSentAt.After(*out.LastSentAt)) {
 		out.LastSentAt = o.LastSentAt
+	}
+	return out
+}
+
+// TrackedBy is the tracked messages of a set by the key K their owner counts them by (an Automation's
+// version and Step), each key's folded with Plus as they are added.
+type TrackedBy[K comparable] map[K]Tracked
+
+// Add adds t to the tracked messages of the key k.
+func (ts TrackedBy[K]) Add(k K, t Tracked) {
+	ts[k] = ts[k].Plus(t)
+}
+
+// Of is the tracked messages of the given keys together, each named once.
+func (ts TrackedBy[K]) Of(keys ...K) Tracked {
+	var out Tracked
+	for _, k := range keys {
+		out = out.Plus(ts[k])
+	}
+	return out
+}
+
+// Where is the tracked messages of every key match selects together.
+func (ts TrackedBy[K]) Where(match func(K) bool) Tracked {
+	var out Tracked
+	for k, t := range ts {
+		if match(k) {
+			out = out.Plus(t)
+		}
 	}
 	return out
 }

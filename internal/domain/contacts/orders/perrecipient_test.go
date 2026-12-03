@@ -1,6 +1,7 @@
 package orders_test
 
 import (
+	"fmt"
 	"math"
 	"testing"
 	"time"
@@ -95,5 +96,77 @@ func TestRevenuePerRecipientIsTheAmountOverTheTrackedMessages(t *testing.T) {
 		assert.True(t, lo.FromPtr(got.CreditClosesAt).Equal(lo.Ternary(tracked > 0, last.AddDate(0, 0, days), time.Time{})))
 		assert.Equal(t, amount, got.Amount)
 		assert.Equal(t, tracked, got.TrackedMessages)
+	})
+}
+
+// drawTracked draws the tracked messages of a set: none, or some with when the last was sent.
+func drawTracked(t *rapid.T, label string) orders.Tracked {
+	n := rapid.IntRange(0, 1e6).Draw(t, label+" messages")
+	if n == 0 {
+		return orders.Tracked{}
+	}
+	last := sentAt.Add(time.Duration(rapid.Int64Range(-1e6, 1e6).Draw(t, label+" seconds")) * time.Second)
+	return orders.Tracked{Messages: n, LastSentAt: &last}
+}
+
+// sameTracked asserts two sets of tracked messages are equal, their send times as instants.
+func sameTracked(t *rapid.T, want, got orders.Tracked) {
+	assert.Equal(t, want.Messages, got.Messages)
+	assert.Equal(t, want.LastSentAt == nil, got.LastSentAt == nil)
+	assert.True(t, lo.FromPtr(want.LastSentAt).Equal(lo.FromPtr(got.LastSentAt)))
+}
+
+// Two sets together are their counts added, sent last when the later of the two was, in any order
+// and any grouping, and no set at all changes nothing.
+func TestTrackedMessagesTogetherAddTheirCountsAndKeepTheLaterSend(t *testing.T) {
+	rapid.Check(t, func(t *rapid.T) {
+		a, b, c := drawTracked(t, "a"), drawTracked(t, "b"), drawTracked(t, "c")
+
+		got := a.Plus(b)
+
+		assert.Equal(t, a.Messages+b.Messages, got.Messages)
+		assert.Equal(t, a.LastSentAt != nil || b.LastSentAt != nil, got.LastSentAt != nil)
+		later := lo.MaxBy([]time.Time{lo.FromPtr(a.LastSentAt), lo.FromPtr(b.LastSentAt)}, func(x, y time.Time) bool { return x.After(y) })
+		assert.True(t, lo.FromPtr(got.LastSentAt).Equal(later))
+		sameTracked(t, got, b.Plus(a))
+		sameTracked(t, a.Plus(b).Plus(c), a.Plus(b.Plus(c)))
+		sameTracked(t, a, a.Plus(orders.Tracked{}))
+		sameTracked(t, a, orders.Tracked{}.Plus(a))
+	})
+}
+
+// addByKey adds drawn tracked messages under each of keys in turn, and counts beside them what each
+// key was given: its messages and its latest send, the zero time for none.
+func addByKey(t *rapid.T, keys []int) (orders.TrackedBy[int], map[int]int, map[int]time.Time) {
+	by := orders.TrackedBy[int]{}
+	messages := map[int]int{}
+	last := map[int]time.Time{}
+	for i, k := range keys {
+		added := drawTracked(t, fmt.Sprint("added ", i))
+		by.Add(k, added)
+		messages[k] += added.Messages
+		if added.LastSentAt != nil && added.LastSentAt.After(last[k]) {
+			last[k] = *added.LastSentAt
+		}
+	}
+	return by, messages, last
+}
+
+// For any tracked messages added by key: the keys asked for together are their counts added and the
+// latest send among them, every key that matches is all of them, and a key never added is none.
+func TestTrackedMessagesByKeyAreTheMessagesAddedUnderTheKeysAskedFor(t *testing.T) {
+	rapid.Check(t, func(t *rapid.T) {
+		keys := rapid.SliceOfN(rapid.IntRange(0, 5), 0, 30).Draw(t, "keys")
+		by, messages, last := addByKey(t, keys)
+		asked := rapid.SliceOfNDistinct(rapid.IntRange(0, 5), 0, 6, rapid.ID[int]).Draw(t, "asked")
+
+		got := by.Of(asked...)
+
+		assert.Equal(t, lo.SumBy(asked, func(k int) int { return messages[k] }), got.Messages)
+		latest := lo.MaxBy(lo.Map(asked, func(k int, _ int) time.Time { return last[k] }), func(x, y time.Time) bool { return x.After(y) })
+		assert.True(t, lo.FromPtr(got.LastSentAt).Equal(latest))
+		sameTracked(t, by.Of(lo.Uniq(keys)...), by.Where(func(int) bool { return true }))
+		sameTracked(t, by.Of(asked...), by.Where(func(k int) bool { return lo.Contains(asked, k) }))
+		sameTracked(t, orders.Tracked{}, by.Of(6))
 	})
 }

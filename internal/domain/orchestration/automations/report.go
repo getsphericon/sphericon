@@ -167,7 +167,7 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, p Report
 	report := Report{
 		EventsRetentionDays: events.RetentionDays(m.eventsRetention),
 		Clicks:              linkclick.Total(links), Links: links, Revenue: revenue.Of(id), Results: results,
-		RevenuePerRecipient: revenue.PerRecipient(id, tracked.of(id)),
+		RevenuePerRecipient: revenue.PerRecipient(tracked.Where(sentBy(id)), id),
 	}
 	for _, row := range opens {
 		if row.Machine {
@@ -432,7 +432,7 @@ func stepFiguresOf(ctx context.Context, s *ent.Scoped, id int64, sent map[automa
 		byVersion = append(byVersion, keys)
 		for _, k := range keys {
 			figures := sent[k].figures(k.StepID)
-			figures.RevenuePerRecipient = amounts.PerRecipient(tracked.ofSteps(id, k), k)
+			figures.RevenuePerRecipient = amounts.PerRecipient(tracked.Of(sendersOf(id, k)...), k)
 			report.VersionSteps = append(report.VersionSteps, VersionStepFigures{Version: v.Version, StepFigures: figures})
 		}
 	}
@@ -453,7 +453,7 @@ func stepFiguresOf(ctx context.Context, s *ent.Scoped, id int64, sent map[automa
 	}
 	report.Steps = lo.Map(order, func(stepID automationstep.ID, _ int) StepFigures {
 		figures := sums[stepID].figures(stepID)
-		figures.RevenuePerRecipient = amounts.PerRecipient(tracked.ofSteps(id, versionsOf[stepID]...), versionsOf[stepID]...)
+		figures.RevenuePerRecipient = amounts.PerRecipient(tracked.Of(sendersOf(id, versionsOf[stepID]...)...), versionsOf[stepID]...)
 		return figures
 	})
 	return nil

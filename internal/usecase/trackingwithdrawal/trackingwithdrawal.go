@@ -152,7 +152,8 @@ func (u *UseCase) WithdrawUngranted(ctx context.Context, s *ent.Scoped, in Ungra
 				return nil
 			}
 			out.Last = taken[len(taken)-1].ID
-			return u.orders.MarkCreditsWithdrawn(ctx, ts, lo.Map(taken, func(m *ent.OutboundMessage, _ int) int64 { return m.ID }))
+			ids := lo.Map(taken, func(m *ent.OutboundMessage, _ int) int64 { return m.ID })
+			return u.orders.MarkCreditsWithdrawn(ctx, ts, ids)
 		})
 		if err != nil {
 			return out, fmt.Errorf("withdraw the tracking of the messages without a grant: %w", err)
