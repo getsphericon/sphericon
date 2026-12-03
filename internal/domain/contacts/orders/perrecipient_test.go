@@ -137,10 +137,8 @@ func TestTrackedMessagesTogetherAddTheirCountsAndKeepTheLaterSend(t *testing.T) 
 
 // addByKey adds drawn tracked messages under each of keys in turn, and counts beside them what each
 // key was given: its messages and its latest send, the zero time for none.
-func addByKey(t *rapid.T, keys []int) (orders.TrackedBy[int], map[int]int, map[int]time.Time) {
-	by := orders.TrackedBy[int]{}
-	messages := map[int]int{}
-	last := map[int]time.Time{}
+func addByKey(t *rapid.T, keys []int) (by orders.TrackedBy[int], messages map[int]int, last map[int]time.Time) {
+	by, messages, last = orders.TrackedBy[int]{}, map[int]int{}, map[int]time.Time{}
 	for i, k := range keys {
 		added := drawTracked(t, fmt.Sprint("added ", i))
 		by.Add(k, added)
