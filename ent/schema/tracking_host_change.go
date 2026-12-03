@@ -2,6 +2,7 @@ package schema
 
 import (
 	"entgo.io/ent"
+	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
@@ -23,7 +24,7 @@ type TrackingHostChange struct {
 
 func (TrackingHostChange) Annotations() []schema.Annotation {
 	return []schema.Annotation{
-		TableWithEnumChecks("tracking_host_changes", TrackingHostChange{}.Fields()),
+		entsql.Annotation{Table: "tracking_host_changes"},
 	}
 }
 

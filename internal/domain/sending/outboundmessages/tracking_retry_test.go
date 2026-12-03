@@ -3,7 +3,6 @@ package outboundmessages_test
 import (
 	"errors"
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -19,7 +18,7 @@ import (
 func setAcmeDefault(t *testing.T, env *testhelper.TestEnv, d workspace.EngagementTrackingDefault) {
 	t.Helper()
 	_, err := testhelper.Module[*workspaces.Module](env).SetEngagementTrackingDefault(t.Context(), env.DB.Scoped(fixtures.AcmeID),
-		env.WorkspaceRevision(t.Context(), t, string(fixtures.AcmePublicID)), d)
+		env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID), d)
 	require.NoError(t, err)
 }
 
@@ -28,7 +27,7 @@ func setAcmeDefault(t *testing.T, env *testhelper.TestEnv, d workspace.Engagemen
 // the default turned back to track meanwhile.
 func TestARetryOfAnAttemptThatRenderedUntrackedStaysUntracked(t *testing.T) {
 	env := testhelper.Setup(t)
-	mod := newModule(env, time.Now)
+	mod := newModule(env)
 	req := marketing(t, env, "retry-untracked", fixtures.ContactAliceID)
 	req.Track = true
 	s := env.DB.Scoped(fixtures.AcmeID)
@@ -44,7 +43,7 @@ func TestARetryOfAnAttemptThatRenderedUntrackedStaysUntracked(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Sent, res.Outcome)
 	msgs := env.CustomerMail.Messages()
-	require.Len(t, msgs, 1)
+	require.Equal(t, []int64{res.MessageID}, outboundIDs(msgs))
 	assert.NotContains(t, msgs[0].HTML, "/e/o/", "the retry carries no pixel")
 	assert.Contains(t, msgs[0].HTML, "/e/u/", "and keeps its unsubscribe footer")
 	assert.NotEmpty(t, msgs[0].ListUnsubscribeURL, "and List-Unsubscribe")
@@ -54,7 +53,7 @@ func TestARetryOfAnAttemptThatRenderedUntrackedStaysUntracked(t *testing.T) {
 // consents.
 func TestARetryOfAnAttemptThatRenderedTrackedStaysTracked(t *testing.T) {
 	env := testhelper.Setup(t)
-	mod := newModule(env, time.Now)
+	mod := newModule(env)
 	req := marketing(t, env, "retry-tracked", fixtures.ContactAliceID)
 	req.Track = true
 	s := env.DB.Scoped(fixtures.AcmeID)
@@ -63,10 +62,10 @@ func TestARetryOfAnAttemptThatRenderedTrackedStaysTracked(t *testing.T) {
 	_, err := mod.Send(t.Context(), s, req)
 	require.Error(t, err, "the provider failed: the send is retried")
 	env.CustomerMail.SetErr(nil)
-	_, err = mod.Send(t.Context(), s, req)
+	res, err := mod.Send(t.Context(), s, req)
 
 	require.NoError(t, err)
 	msgs := env.CustomerMail.Messages()
-	require.Len(t, msgs, 1)
+	require.Equal(t, []int64{res.MessageID}, outboundIDs(msgs))
 	assert.Contains(t, msgs[0].HTML, "http://local/e/o/", "the retry carries the pixel")
 }

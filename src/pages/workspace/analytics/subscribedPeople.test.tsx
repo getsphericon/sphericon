@@ -2,13 +2,14 @@ import { expect, test } from 'vitest'
 
 import { handleSiteAnalyticsSubscribedPeople } from '../../../generated/site/msw.gen.ts'
 import { Route as subscribedPeopleRoute } from '../../../routes/workspaces/$workspaceId/analytics/subscribed-people.tsx'
+import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { SubscribedPeoplePage } from './subscribedPeople.tsx'
 
 // The test router does not run the section's search validation, so the window is spelled out.
-const base = routeMount(subscribedPeopleRoute, { workspaceId: 'TestWs01' })
+const base = routeMount(subscribedPeopleRoute, { workspaceId: '101' })
 const mount = withSearch(base, { range: '7d' })
 
 const report = {
@@ -24,6 +25,7 @@ test('shows the current number and the net of each day', async () => {
   const { screen } = await renderWithRouter(<SubscribedPeoplePage />, mount)
 
   await expect.element(screen.getByText('1,234')).toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByText('+3')).toBeInTheDocument()
   await expect.element(screen.getByText('-4')).toBeInTheDocument()
 })

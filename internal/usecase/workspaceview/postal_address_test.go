@@ -17,9 +17,9 @@ import (
 
 // updateAs saves the Workspace's name and postal address as the member userID does in the settings,
 // on the revision the Workspace reads now.
-func updateAs(t *testing.T, env *testhelper.TestEnv, userID int64, publicID string, address patch.Field[postaladdress.Address]) (*ent.Workspace, error) {
+func updateAs(t *testing.T, env *testhelper.TestEnv, userID, workspaceID int64, address patch.Field[postaladdress.Address]) (*ent.Workspace, error) {
 	t.Helper()
-	member, err := testhelper.Module[*memberships.Module](env).Scope(t.Context(), userID, publicID)
+	member, err := testhelper.Module[*memberships.Module](env).Scope(t.Context(), env.User(t, userID), workspaceID)
 	require.NoError(t, err)
 	s, m := member.Scope, member.Membership
 	ws := env.DB.Workspace.GetX(t.Context(), m.WorkspaceID)
@@ -33,8 +33,8 @@ func updateAs(t *testing.T, env *testhelper.TestEnv, userID int64, publicID stri
 func TestUpdateTrimsThePostalAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	set, setErr := updateAs(t, env, fixtures.OwnerJaneID, fixtures.GlobexPublicID, patch.Set(postaladdress.Address{Country: "IS", Line1: "  1 Main St  "}))
-	cleared, clearErr := updateAs(t, env, fixtures.OwnerJaneID, fixtures.GlobexPublicID, patch.Clear[postaladdress.Address]())
+	set, setErr := updateAs(t, env, fixtures.OwnerJaneID, fixtures.GlobexID, patch.Set(postaladdress.Address{Country: "IS", Line1: "  1 Main St  "}))
+	cleared, clearErr := updateAs(t, env, fixtures.OwnerJaneID, fixtures.GlobexID, patch.Clear[postaladdress.Address]())
 
 	require.NoError(t, setErr)
 	require.NoError(t, clearErr)
@@ -48,7 +48,7 @@ func TestARenameWithoutAPostalAddressIsNotRefusedWhileEmailIsArmed(t *testing.T)
 	env := testhelper.Setup(t)
 	env.ClearPostalAddress(t, fixtures.AcmeID)
 
-	renamed, err := updateAs(t, env, fixtures.OwnerJohnID, fixtures.AcmePublicID, patch.Keep[postaladdress.Address]())
+	renamed, err := updateAs(t, env, fixtures.OwnerJohnID, fixtures.AcmeID, patch.Keep[postaladdress.Address]())
 
 	require.NoError(t, err)
 	assert.Empty(t, renamed.PostalCountry)

@@ -11,6 +11,7 @@ import type {
   SitePersonalTokenResource,
   SiteWorkspaceResource,
 } from '../../generated/site/types.gen.ts'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId, workspace as workspacePayload } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
@@ -39,6 +40,7 @@ test('lists the personal tokens with whom each belongs to', async () => {
   const { screen } = await renderWithRouter(<PersonalTokensSection workspace={workspace} />)
 
   await expect.element(screen.getByText('Import script')).toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByText('Mary (mary@acme.test)')).toBeInTheDocument()
 })
 
@@ -64,7 +66,7 @@ test('mints a token with only the scopes the role may grant, reveals its secret 
   const { screen } = await renderWithRouter(<PersonalTokensSection workspace={workspace} />)
 
   await expect.element(screen.getByText('No personal tokens')).toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Create personal token' }).click()
+  await screen.getByRole('button', { name: 'Add personal token' }).click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Token name/).fill('Nightly sync')
   await dialog.getByRole('checkbox', { name: 'read' }).click()
@@ -72,6 +74,7 @@ test('mints a token with only the scopes the role may grant, reveals its secret 
   await dialog.getByRole('button', { name: 'Create personal token' }).click()
 
   await expect.element(screen.getByText('omtk_pt12_supersecret')).toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByRole('cell', { name: 'Nightly sync' })).toBeInTheDocument()
   await expect.element(screen.getByText('1 scope')).toBeInTheDocument()
 })
@@ -92,6 +95,7 @@ test('revokes a token after confirmation', async () => {
   await expect.element(screen.getByText('Revoke this personal token?')).toBeInTheDocument()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText('Type Import script to confirm').fill('Import script')
+  await expectAccessible()
   await dialog.getByRole('button', { name: 'Revoke' }).click()
 
   await expect.element(screen.getByText('No personal tokens')).toBeInTheDocument()

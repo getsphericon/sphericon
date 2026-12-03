@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -29,13 +30,14 @@ func TestExternalCapturedMessagesAreListedAndReadWithTheReadScope(t *testing.T) 
 	require.NoError(t, err)
 
 	page := list
-	require.Len(t, page.Items, 2)
-	assert.Equal(t, int64(fixtures.CapturedMessageGlobexWelcomeID), int64(page.Items[0].ID), "newest first")
+	listed := lo.Map(page.Items, func(m externalapi.CapturedMessageSummary, _ int) int64 { return int64(m.ID) })
+	require.Equal(t, []int64{fixtures.CapturedMessageGlobexWelcomeID, fixtures.CapturedMessageGlobexNewsletterID}, listed, "newest first")
 	msg := one
 	assert.Equal(t, fixtures.CapturedMessageGlobexWelcomeSubject, msg.Subject)
 	assert.Contains(t, msg.HTML, "start here")
 	assert.Equal(t, []string{"https://globex.test/start"}, msg.Links)
-	assert.Len(t, msg.Headers, 3)
+	headerNames := lo.Map(msg.Headers, func(h externalapi.CapturedMessageHeader, _ int) string { return h.Name })
+	assert.Equal(t, []string{"From", "To", "Subject"}, headerNames)
 }
 
 func TestExternalCapturedMessagesNeedTheirScopes(t *testing.T) {
@@ -59,7 +61,7 @@ func TestExternalCapturedMessagesAreDeletedOneAndAllWithinTheWorkspace(t *testin
 	env := testhelper.Setup(t)
 	c := globexClient(t, env, "captured_messages:read", "captured_messages:write")
 	welcome := externalapi.EntityId(fixtures.CapturedMessageGlobexWelcomeID)
-	others := env.DB.CapturedMessage.Query().Where(capturedmessage.WorkspaceIDNEQ(fixtures.GlobexID)).CountX(t.Context())
+	others := env.DB.CapturedMessage.Query().Where(capturedmessage.WorkspaceIDNEQ(fixtures.GlobexID)).IDsX(t.Context())
 
 	one := c.CapturedMessagesDelete(t.Context(), externalapi.CapturedMessagesDeleteParams{ID: welcome})
 	again := c.CapturedMessagesDelete(t.Context(), externalapi.CapturedMessagesDeleteParams{ID: welcome})
@@ -74,7 +76,8 @@ func TestExternalCapturedMessagesAreDeletedOneAndAllWithinTheWorkspace(t *testin
 	list, err := c.CapturedMessagesList(t.Context(), externalapi.CapturedMessagesListParams{})
 	require.NoError(t, err)
 	assert.Empty(t, list.Items)
-	assert.Equal(t, others, env.DB.CapturedMessage.Query().CountX(t.Context()), "the other Workspaces' messages are untouched")
+	kept := env.DB.CapturedMessage.Query().IDsX(t.Context())
+	assert.ElementsMatch(t, others, kept, "the other Workspaces' messages are untouched")
 }
 
 func TestExternalCapturedMessageOfAnotherWorkspaceIsNeitherListedNorDeleted(t *testing.T) {

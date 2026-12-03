@@ -43,13 +43,13 @@ func TestGitHubHonoursTheProxyVariables(t *testing.T) {
 	t.Setenv("NO_PROXY", "")
 	t.Setenv("no_proxy", "")
 	// httptest listens on loopback, which ProxyFromEnvironment never proxies; a named host does.
-	endpoint, err := releasehost.NewGitHubEndpoint("http://github.test")
+	remote, err := releasehost.NewGitHub("http://github.test")
 	require.NoError(t, err)
-	remote := releasehost.NewGitHub(endpoint)
 
 	v, err := remote.LatestRelease(t.Context())
 
 	require.NoError(t, err)
 	assert.Equal(t, "9.9.9", v)
-	assert.Equal(t, "/repos/"+releasehosttest.Repo+"/releases/latest", testhelper.Receive(t, hit, "the release source is called"))
+	path := testhelper.Receive(t, hit, "the release source is called")
+	assert.Equal(t, "/repos/"+releasehosttest.Repo+"/releases/latest", path)
 }

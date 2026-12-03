@@ -34,6 +34,27 @@ func skippedOf(t *testing.T, env *testhelper.TestEnv, automationID, contactID in
 	return page.Items
 }
 
+// runSources is the source id of the Event that began each Enrollment, in the order given.
+func runSources(runs []*ent.AutomationRun) []string {
+	return lo.Map(runs, func(r *ent.AutomationRun, _ int) string { return lo.FromPtr(r.TriggerSourceID) })
+}
+
+// runFirings is the Rule Firing that made each Enrollment, nil for one a Trigger made, in the order
+// given.
+func runFirings(runs []*ent.AutomationRun) []*int64 {
+	return lo.Map(runs, func(r *ent.AutomationRun, _ int) *int64 { return r.FiringID })
+}
+
+// skippedSources is the source id of the Event of each skipped entry, in the order given.
+func skippedSources(skipped []*ent.AutomationSkippedEntry) []string {
+	return lo.Map(skipped, func(e *ent.AutomationSkippedEntry, _ int) string { return lo.FromPtr(e.SourceID) })
+}
+
+// skippedFirings is the Rule Firing of each skipped entry, nil for none, in the order given.
+func skippedFirings(skipped []*ent.AutomationSkippedEntry) []*int64 {
+	return lo.Map(skipped, func(e *ent.AutomationSkippedEntry, _ int) *int64 { return e.FiringID })
+}
+
 // moment is a time minutes ago, kept to the microsecond as Postgres keeps it.
 func moment(minutesAgo int) time.Time {
 	return time.Now().Add(-time.Duration(minutesAgo) * time.Minute).Truncate(time.Microsecond)
@@ -51,10 +72,12 @@ func TestASecondTriggerAfterTheEnrollmentEndedRecordsOnce(t *testing.T) {
 	handSourcedEvent(t, env, c.ID, "payment_failed", "evt-second", second)
 
 	runs := runsOf(t, env, fixtures.AutomationPaymentRecoveryID, c.ID)
-	require.Len(t, runs, 1)
+	sources := runSources(runs)
+	require.Equal(t, []string{"evt-first"}, sources)
 	assert.Equal(t, automationrun.StatusExited, runs[0].Status)
 	skipped := skippedOf(t, env, fixtures.AutomationPaymentRecoveryID, c.ID)
-	require.Len(t, skipped, 1)
+	skippedFrom := skippedSources(skipped)
+	require.Equal(t, []string{"evt-second"}, skippedFrom)
 	assert.Equal(t, automationskippedentry.ReasonOnce, skipped[0].Reason)
 	assert.Equal(t, new("evt-second"), skipped[0].SourceID)
 	assert.True(t, second.Equal(skipped[0].OccurredAt))
@@ -86,7 +109,8 @@ func TestATriggerThatOccurredWhileAnEnrollmentWasActiveRecordsActiveEnrollment(t
 		"evt-before":           automationskippedentry.ReasonOnce,
 	}, reasons)
 	runs := runsOf(t, env, fixtures.AutomationPaymentRecoveryID, c.ID)
-	assert.Len(t, runs, 1)
+	sources := runSources(runs)
+	assert.Equal(t, []string{"evt-first"}, sources)
 }
 
 // The same Event handled twice makes one Enrollment and no skipped entry, and an Event skipped once
@@ -102,11 +126,11 @@ func TestTheSameEventHandledTwiceMakesOneEnrollmentAndAtMostOneSkippedEntry(t *t
 	handSourcedEvent(t, env, c.ID, "payment_failed", "evt-second", second)
 
 	runs := runsOf(t, env, fixtures.AutomationPaymentRecoveryID, c.ID)
-	require.Len(t, runs, 1)
-	assert.Equal(t, new("evt-first"), runs[0].TriggerSourceID)
+	sources := runSources(runs)
+	require.Equal(t, []string{"evt-first"}, sources)
 	skipped := skippedOf(t, env, fixtures.AutomationPaymentRecoveryID, c.ID)
-	require.Len(t, skipped, 1)
-	assert.Equal(t, new("evt-second"), skipped[0].SourceID)
+	skippedFrom := skippedSources(skipped)
+	require.Equal(t, []string{"evt-second"}, skippedFrom)
 	assert.Equal(t, automationskippedentry.ReasonActiveEnrollment, skipped[0].Reason)
 }
 
@@ -135,11 +159,11 @@ func TestTheSameFiringRunTwiceMakesOneEnrollmentAndAtMostOneSkippedEntry(t *test
 	assert.False(t, refused)
 	assert.False(t, refusedAgain)
 	runs := runsOf(t, env, fixtures.AutomationPaymentRecoveryID, c.ID)
-	require.Len(t, runs, 1)
-	assert.Equal(t, new(int64(fixtures.RuleFiringDoneID)), runs[0].FiringID)
+	firings := runFirings(runs)
+	require.Equal(t, []*int64{new(int64(fixtures.RuleFiringDoneID))}, firings)
 	skipped := skippedOf(t, env, fixtures.AutomationPaymentRecoveryID, c.ID)
-	require.Len(t, skipped, 1)
-	assert.Equal(t, new(int64(fixtures.RuleFiringPendingID)), skipped[0].FiringID)
+	skippedOn := skippedFirings(skipped)
+	require.Equal(t, []*int64{new(int64(fixtures.RuleFiringPendingID))}, skippedOn)
 	assert.Nil(t, skipped[0].SourceID)
 	assert.Equal(t, automationskippedentry.ReasonActiveEnrollment, skipped[0].Reason)
 }

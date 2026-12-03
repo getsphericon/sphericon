@@ -62,12 +62,17 @@ func neutralise(cell string) string {
 	return cell
 }
 
+// guardedStarts are the characters a guarded cell read back has after its apostrophe: the
+// formulaStarts, and the line feed of a cell that began with CRLF, since a CSV reader gives a CRLF
+// in a cell back as LF.
+const guardedStarts = formulaStarts + "\n"
+
 // Unguarded is a cell read from a file as the writer was given it: the apostrophe neutralise puts
 // before a character a spreadsheet would run is taken off, once. An apostrophe before anything
 // else is the cell's own and stays, so only a cell that began with an apostrophe and such a
-// character before it was written reads back otherwise.
+// character or a line end before it was written reads back otherwise.
 func Unguarded(cell string) string {
-	if len(cell) >= 2 && cell[0] == '\'' && strings.IndexByte(formulaStarts, cell[1]) >= 0 {
+	if len(cell) >= 2 && cell[0] == '\'' && strings.IndexByte(guardedStarts, cell[1]) >= 0 {
 		return cell[1:]
 	}
 	return cell

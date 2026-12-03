@@ -8,6 +8,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import type { SiteWorkspaceResource } from '../../generated/site/types.gen.ts'
 import { Route as customFieldsRoute } from '../../routes/workspaces/$workspaceId/custom-fields/index.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   NO_CONDITION_TESTS,
   page,
@@ -22,7 +23,7 @@ import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { CustomFieldsListPage } from './list.tsx'
 
-const LIST_ROUTE = routeMount(customFieldsRoute, { workspaceId: 'TestWs01' })
+const LIST_ROUTE = routeMount(customFieldsRoute, { workspaceId: '101' })
 
 const PLAN = {
   id: testId(1),
@@ -44,11 +45,12 @@ const SEATS = {
 }
 
 test('lists the custom fields with their key and type', async () => {
-  worker.use(handleSiteCustomFieldsList({ body: page([PLAN, SEATS], 2) }))
+  worker.use(handleSiteCustomFieldsList({ body: page([PLAN, SEATS]) }))
 
   const { screen } = await renderWithRouter(<CustomFieldsListPage />, LIST_ROUTE)
 
   await expect.element(screen.getByText('Plan', { exact: true })).toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByText('plan', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Text', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Seats', { exact: true })).toBeInTheDocument()
@@ -56,14 +58,14 @@ test('lists the custom fields with their key and type', async () => {
 })
 
 test('shows the empty state when there are no custom fields', async () => {
-  worker.use(handleSiteCustomFieldsList({ body: page([], 0) }))
+  worker.use(handleSiteCustomFieldsList({ body: page([]) }))
 
   const { screen } = await renderWithRouter(<CustomFieldsListPage />, LIST_ROUTE)
 
   await expect
     .element(
       screen.getByText(
-        'Custom fields appear here once a contact is identified with a new attribute.',
+        'Custom fields appear here once a contact is identified with a new attribute',
       ),
     )
     .toBeInTheDocument()
@@ -89,7 +91,7 @@ test('changes a field name and type when the member may manage custom fields', a
   const bodies: unknown[] = []
   worker.use(
     workspace(['custom_fields:manage']),
-    handleSiteCustomFieldsList({ body: page([PLAN], 1) }),
+    handleSiteCustomFieldsList({ body: page([PLAN]) }),
     // The edit modal opens on the field as stored.
     handleSiteCustomFieldsGet({ body: PLAN }),
     handleSiteCustomFieldsUpdate(
@@ -102,6 +104,7 @@ test('changes a field name and type when the member may manage custom fields', a
   await screen.getByRole('menuitem', { name: 'Edit' }).click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Name/).fill('Renewal')
+  await expectAccessible()
   await dialog.getByRole('combobox', { name: 'Type' }).click()
   await screen.getByRole('option', { name: 'Date and time' }).click()
   await dialog.getByRole('button', { name: 'Save' }).click()
@@ -114,7 +117,7 @@ test('changes a field name and type when the member may manage custom fields', a
 test('a rename on a field changed since the modal opened is refused and said so', async () => {
   worker.use(
     workspace(['custom_fields:manage']),
-    handleSiteCustomFieldsList({ body: page([PLAN], 1) }),
+    handleSiteCustomFieldsList({ body: page([PLAN]) }),
     handleSiteCustomFieldsGet({ body: PLAN }),
     handleSiteCustomFieldsUpdate(() =>
       problem(409, { title: 'Changed', code: 'revision_changed' }),
@@ -131,11 +134,12 @@ test('a rename on a field changed since the modal opened is refused and said so'
   await expect
     .element(dialog.getByRole('button', { name: 'Load the saved version' }))
     .toBeInTheDocument()
+  await expectAccessible()
   await expect.element(dialog.getByLabelText(/^Name/)).toHaveValue('Renewal')
 })
 
 test('offers no edit without the permission to manage custom fields', async () => {
-  worker.use(handleSiteCustomFieldsList({ body: page([PLAN], 1) }))
+  worker.use(handleSiteCustomFieldsList({ body: page([PLAN]) }))
 
   const { screen } = await renderWithRouter(<CustomFieldsListPage />, LIST_ROUTE)
 

@@ -1,13 +1,14 @@
 import { Box, Button, Code, Group, Text, Title } from '@mantine/core'
-import { modals } from '@mantine/modals'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { CodeBlock } from '../../../components/CodeBlock.tsx'
 import { CopyTextButton } from '../../../components/CopyTextButton.tsx'
 import {
   siteIdentitySecretGetOptions,
   siteIdentitySecretRegenerateMutation,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 
 // The identify a signed-in page sends: the token is what the site's server signs with the secret.
@@ -25,6 +26,7 @@ export function IdentitySecretSection({ workspaceId }: { workspaceId: string }) 
     successMessage: t(($) => $.settings.identitySecret.generated),
     errorTitle: t(($) => $.settings.identitySecret.generateError),
   })
+  const confirm = useConfirmation()
   const secret = query.data?.secret
 
   const onGenerate = () => {
@@ -32,14 +34,10 @@ export function IdentitySecretSection({ workspaceId }: { workspaceId: string }) 
       regenerate.mutate({ path: { workspaceId } })
       return
     }
-    modals.openConfirmModal({
+    confirm({
       title: t(($) => $.settings.identitySecret.regenerateConfirmTitle),
-      children: <Text>{t(($) => $.settings.identitySecret.regenerateConfirmBody)}</Text>,
-      labels: {
-        cancel: t(($) => $.actions.cancel),
-        confirm: t(($) => $.settings.identitySecret.regenerate),
-      },
-      confirmProps: { color: 'red' },
+      description: t(($) => $.settings.identitySecret.regenerateConfirmBody),
+      confirmLabel: t(($) => $.settings.identitySecret.regenerate),
       onConfirm: () => regenerate.mutate({ path: { workspaceId } }),
     })
   }
@@ -62,7 +60,7 @@ export function IdentitySecretSection({ workspaceId }: { workspaceId: string }) 
           {t(($) => $.settings.identitySecret.none)}
         </Text>
       )}
-      <Code block>{IDENTIFY_SNIPPET}</Code>
+      <CodeBlock>{IDENTIFY_SNIPPET}</CodeBlock>
       <Button
         size="xs"
         mt="sm"

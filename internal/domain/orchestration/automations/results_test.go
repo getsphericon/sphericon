@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -12,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -24,10 +26,15 @@ var gothamToday = time.Date(2026, 3, 17, 12, 0, 0, 0, time.UTC)
 
 func resultsAt(t *testing.T, env *testhelper.TestEnv, id int64, p automations.ReportPeriod, now time.Time) automations.Results {
 	t.Helper()
-	m := automations.New(env.Cipher, env.Bus, testhelper.Renderer(), env.OutboundModule(), linkclick.New(), testhelper.Module[*rules.Module](env), testhelper.Module[*contacts.Module](env), func() time.Time { return now })
+	m := automations.New(env.Cipher, env.Bus, testhelper.Renderer(), testhelper.Module[*outboundmessages.Module](env), linkclick.New(), testhelper.Module[*rules.Module](env), testhelper.Module[*contacts.Module](env), func() time.Time { return now }, 0)
 	report, err := m.ReportOf(t.Context(), env.DB.Scoped(fixtures.GothamID), id, p)
 	require.NoError(t, err)
 	return report.Results
+}
+
+// seriesDates is the Report day of each point of the series, oldest first.
+func seriesDates(results automations.Results) []string {
+	return lo.Map(results.Series, func(p automations.ResultsPoint, _ int) string { return p.Date })
 }
 
 func usd(c orders.Credited) orders.Revenue {
@@ -82,7 +89,8 @@ func TestAPeriodInWhichNoEnrollmentEndedHasNoAverageDuration(t *testing.T) {
 
 	assert.Equal(t, automations.ResultCounts{}, results.Current.ResultCounts)
 	assert.Nil(t, results.Current.AverageDuration)
-	assert.Len(t, results.Series, 7)
+	dates := seriesDates(results)
+	assert.Equal(t, []string{"2026-04-24", "2026-04-25", "2026-04-26", "2026-04-27", "2026-04-28", "2026-04-29", "2026-04-30"}, dates)
 }
 
 func TestTheRevenueOfAPeriodIsTheMovementsOfTheCreditedOrdersInIt(t *testing.T) {
@@ -103,7 +111,11 @@ func TestALongerPeriodTakesInBothPeriodsOfAShorterOne(t *testing.T) {
 	assert.Equal(t, automations.ResultCounts{Entered: 7, Completed: 2, GoalReached: 2, Exited: 2, Failed: 1}, results.Current.ResultCounts)
 	assert.Equal(t, automations.ResultCounts{Entered: 2, Completed: 1}, results.Previous.ResultCounts,
 		"the Enrollment of 20 February-2 March, and the one that began on 3 March")
-	assert.Len(t, results.Series, 14)
+	dates := seriesDates(results)
+	assert.Equal(t, []string{
+		"2026-03-04", "2026-03-05", "2026-03-06", "2026-03-07", "2026-03-08", "2026-03-09", "2026-03-10",
+		"2026-03-11", "2026-03-12", "2026-03-13", "2026-03-14", "2026-03-15", "2026-03-16", "2026-03-17",
+	}, dates)
 }
 
 func TestAZoneChangeMovesResultsToOtherDays(t *testing.T) {

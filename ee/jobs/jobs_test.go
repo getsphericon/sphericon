@@ -14,11 +14,13 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ee/domain/insights/usages"
 	"github.com/getsphericon/sphericon/ee/jobs"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	entusage "github.com/getsphericon/sphericon/ent/usage"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/jobextension"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -26,7 +28,9 @@ import (
 func TestTheRunnerRegistersTheAbuseDetectorNextToTheOtherJobs(t *testing.T) {
 	ext := jobs.Extension(jobs.Deps{})
 
-	assert.Len(t, ext.PeriodicJobs, 4, "retention, usage, the abuse detector and the Erasures stream's prune")
+	kinds := lo.Map(ext.Every, func(p jobextension.Every, _ int) string { return p.Args.Kind() })
+	assert.Equal(t, []string{"ee_retention_prune", "ee_usage_refresh", "ee_abuse_detector", "ee_export_prune"}, kinds,
+		"retention, usage, the abuse detector and the Erasures stream's prune")
 	assert.NotPanics(t, func() { ext.Workers(river.NewWorkers()) })
 }
 
@@ -92,22 +96,25 @@ func TestTheUsageTickRefreshesEachWorkspaceInAJobOfItsOwn(t *testing.T) {
 	tick(t, env, jobs.UsageRefreshArgs{})
 	env.TryPerformEnqueuedJobs(t, jobs.WorkspaceUsageRefreshArgs{})
 
-	refreshed := func(ws int64) int {
-		return env.DB.Scoped(ws).Usage().Query().Where(entusage.ComputedAt(now)).CountX(t.Context())
+	// refreshed is the metrics of the Workspace's current period the refresh computed now.
+	refreshed := func(ws int64) []string {
+		return env.DB.Scoped(ws).Usage().Query().
+			Where(entusage.ComputedAt(now), entusage.PeriodStart(usages.PeriodOf(now))).
+			Select(entusage.FieldMetric).StringsX(t.Context())
 	}
-	acme, acmeRows := stateOf(t, env, kind, fixtures.AcmeID), refreshed(fixtures.AcmeID)
-	globex, globexRows := stateOf(t, env, kind, fixtures.GlobexID), refreshed(fixtures.GlobexID)
+	acme, acmeMetrics := stateOf(t, env, kind, fixtures.AcmeID), refreshed(fixtures.AcmeID)
+	globex, globexMetrics := stateOf(t, env, kind, fixtures.GlobexID), refreshed(fixtures.GlobexID)
 	assert.Equal(t, rivertype.JobStateRetryable, acme)
-	assert.Zero(t, acmeRows)
+	assert.Empty(t, acmeMetrics)
 	assert.Equal(t, rivertype.JobStateCompleted, globex)
-	assert.Positive(t, globexRows)
+	assert.ElementsMatch(t, []string{string(usages.Contacts), string(usages.EmailsSent), string(usages.InFlightSends)}, globexMetrics)
 }
 
 // The abuse detector's tick queues a judgement per Workspace: Kramerica's freeze fails and stays
 // to retry, Vandelay is frozen all the same.
 func TestTheAbuseTickJudgesEachWorkspaceInAJobOfItsOwn(t *testing.T) {
 	overDay := time.Now().Add(-3 * 24 * time.Hour) // Vandelay at 15% complaints, Kramerica at 50%
-	env := testhelper.Setup(t, testhelper.WithStaffVolumeFloor(20), testhelper.WithClock(func() time.Time { return overDay }))
+	env := testhelper.Setup(t, testhelper.WithStaffVolumeFloor(20), testhelper.WithComplaintRateFloor(20), testhelper.WithClock(func() time.Time { return overDay }))
 	env.DB.Workspace.UpdateOneID(fixtures.KramericaID).SetAbuseExempt(false).ExecX(t.Context())
 	// The suspension is written in a transaction of the bus, whose client runs the bus's hooks.
 	env.Bus.Use(failingRows(ent.TypeWorkspace, fixtures.KramericaID))
@@ -129,9 +136,10 @@ func TestTheAbuseTickJudgesEachWorkspaceInAJobOfItsOwn(t *testing.T) {
 // but Globex's youngest.
 var juneFirst = time.Date(2026, 6, 1, 0, 0, 0, 0, time.UTC)
 
-func entries(t *testing.T, env *testhelper.TestEnv, ws int64) int {
+// entries is the ids of the Workspace's Audit entries.
+func entries(t *testing.T, env *testhelper.TestEnv, ws int64) []int64 {
 	t.Helper()
-	return env.DB.Scoped(ws).AuditEntry().Query().CountX(t.Context())
+	return env.DB.Scoped(ws).AuditEntry().Query().IDsX(t.Context())
 }
 
 // The retention tick queues a sweep per Workspace: Acme's prune fails and stays to retry, Globex
@@ -148,9 +156,9 @@ func TestTheRetentionTickPrunesEachWorkspaceInAJobOfItsOwn(t *testing.T) {
 	acme, acmeEntries := stateOf(t, env, kind, fixtures.AcmeID), entries(t, env, fixtures.AcmeID)
 	globex, globexEntries := stateOf(t, env, kind, fixtures.GlobexID), entries(t, env, fixtures.GlobexID)
 	assert.Equal(t, rivertype.JobStateRetryable, acme)
-	assert.Equal(t, 1, acmeEntries)
+	assert.Equal(t, []int64{fixtures.AcmeAuditEntryID}, acmeEntries)
 	assert.Equal(t, rivertype.JobStateCompleted, globex)
-	assert.Zero(t, globexEntries)
+	assert.Empty(t, globexEntries)
 }
 
 // The retention tick clears the client details of each Workspace in a job of its own: Acme's

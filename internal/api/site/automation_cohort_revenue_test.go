@@ -39,7 +39,7 @@ func lacunaCartWeeks(t *testing.T, env *testhelper.TestEnv) siteapi.AutomationRe
 	t.Helper()
 	lena := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
 	report, err := lena.SiteAutomationReportsGet(t.Context(), siteapi.SiteAutomationReportsGetParams{
-		WorkspaceId:  fixtures.LacunaPublicID,
+		WorkspaceId:  fixtures.LacunaID,
 		AutomationId: idStr(fixtures.AutomationLacunaSmsCartID),
 		Period:       siteapi.NewOptSiteAutomationReportsGetPeriod(siteapi.SiteAutomationReportsGetPeriod7d),
 	})
@@ -129,7 +129,7 @@ func TestADefaultsWithdrawalTakesACreditedTextOutOfBothSidesOfItsPeriod(t *testi
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaAdaPhone, "Order Completed", shopOrder("A-1", "30.00", "USD"))
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed", shopOrder("B-1", "20.00", "USD"))
 
-	env.TurnTrackingDefaultOff(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaPublicID)
+	env.TurnTrackingDefaultOff(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaID)
 
 	got := lacunaCartWeeks(t, env)
 	assert.EqualValues(t, 3000, got.Current.RevenuePerRecipient.Amount, "Bea's credit counts no more")

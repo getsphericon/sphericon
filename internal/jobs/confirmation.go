@@ -26,10 +26,5 @@ func NewSendConfirmationWorker(client *ent.Client, requests *confirmationrequest
 // Work is the river adapter over the module's delivery: a wait is a snooze, which spends no attempt,
 // and any other error spends one.
 func (w *SendConfirmationWorker) Work(ctx context.Context, job *river.Job[confirmationrequests.SendArgs]) error {
-	attempt := confirmationrequests.Attempt{Number: job.Attempt, Limit: job.MaxAttempts}
-	out := w.requests.Deliver(ctx, w.ent.Scoped(job.Args.WorkspaceID), job.Args, attempt)
-	if out.Wait > 0 {
-		return river.JobSnooze(out.Wait)
-	}
-	return out.Err
+	return riverResult(w.requests.Deliver(ctx, w.ent.Scoped(job.Args.WorkspaceID), job.Args, attemptOf(job.JobRow)))
 }

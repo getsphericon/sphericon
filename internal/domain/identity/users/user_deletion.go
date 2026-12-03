@@ -8,6 +8,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -66,7 +67,7 @@ func (a *Module) DeletionSubject(ctx context.Context, userID int64, typedEmail s
 	if err != nil {
 		return nil, err
 	}
-	if !strings.EqualFold(strings.TrimSpace(typedEmail), u.Email) {
+	if emailcase.Of(typedEmail) != u.Email {
 		return nil, refuseDeletion(ErrDeletionEmailMismatch)
 	}
 	return u, nil

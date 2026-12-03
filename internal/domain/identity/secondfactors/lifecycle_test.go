@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"github.com/pquerna/otp/totp"
-	"github.com/riverqueue/river"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -18,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/passkeys"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
@@ -61,7 +61,7 @@ func newFactorRace(t *testing.T) factorRace {
 	clock := func() time.Time { return now }
 	env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithClock(clock))
 	return factorRace{client: env.DB, bus: env.Bus, now: now,
-		factors: secondfactors.New(env.DB, env.Bus, env.Cipher, testhelper.Module[*users.Module](env), testhelper.Module[*passkeys.Module](env), memberships.New(env.DB, env.Bus, nil, clock), clock)}
+		factors: secondfactors.New(env.DB, env.Bus, env.Cipher, testhelper.Module[*users.Module](env), testhelper.Module[*passkeys.Module](env), memberships.New(env.DB, env.Bus, testhelper.Module[*workspaces.Module](env), clock), clock)}
 }
 
 // pause holds the first write matches selects, after its operation loaded and checked the User
@@ -219,12 +219,10 @@ func TestLifecycleAnAuditFailureRollsBackConfirmationAndCodes(t *testing.T) {
 	require.NoError(t, err)
 	r.bus.UseJobs(nil)
 	r.bus.UseConsumers(events.Consumer{
-		Wants: func(_ events.Envelope, event events.DomainEvent) bool {
-			return event.EventName() == events.NameAuditEntry
+		Wants: func(p events.Published) bool {
+			return p.Event.EventName() == events.NameAuditEntry
 		},
-		Job: func(envelope events.Envelope, _ events.DomainEvent) river.JobArgs {
-			return factorAuditArgs{events.EventJob{Envelope: envelope}}
-		},
+		Job: events.EnvelopeJob[factorAuditArgs],
 	})
 	code := enrollmentCode(t, enrollment.Secret, r.now)
 
@@ -238,9 +236,9 @@ func TestLifecycleAnAuditFailureRollsBackConfirmationAndCodes(t *testing.T) {
 	assert.Nil(t, factorAfter.ConfirmedAt)
 	assert.Equal(t, before.SessionEpoch, after.SessionEpoch)
 	assert.Equal(t, factorBefore.LastStep, factorAfter.LastStep)
-	codes, err := r.client.User.QueryRecoveryCodes(after).Count(t.Context())
+	codes, err := r.client.User.QueryRecoveryCodes(after).IDs(t.Context())
 	require.NoError(t, err)
-	assert.Zero(t, codes)
+	assert.Empty(t, codes)
 }
 
 type factorAuditArgs struct{ events.EventJob }

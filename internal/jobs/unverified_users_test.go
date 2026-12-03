@@ -19,7 +19,10 @@ const unverifiedRetention = 7 * 24 * time.Hour
 
 func pruneUnverified(t *testing.T, env *testhelper.TestEnv, retention time.Duration) {
 	t.Helper()
-	w := jobs.NewPruneUnverifiedUsersWorker(testhelper.Module[*users.Module](env), retention)
+	w := jobs.NewPruneWorker[jobs.PruneUnverifiedUsersArgs](jobs.Deps{
+		Users:     testhelper.Module[*users.Module](env),
+		Retention: jobs.Retention{UnverifiedUsers: retention},
+	})
 	require.NoError(t, w.Work(t.Context(), job(jobs.PruneUnverifiedUsersArgs{})))
 }
 
@@ -33,25 +36,28 @@ func TestPruneUnverifiedUsersDeletesStaleOnes(t *testing.T) {
 
 	pruneUnverified(t, env, unverifiedRetention)
 
-	assert.False(t, userExists(t, env, fixtures.StaleUnverifiedUserID))
+	kept := userExists(t, env, fixtures.StaleUnverifiedUserID)
+	assert.False(t, kept)
 }
 
 func TestPruneUnverifiedUsersKeepsYoungAndVerifiedUsers(t *testing.T) {
 	env := testhelper.Setup(t)
-	verified := env.DB.User.Query().Where(user.EmailVerifiedAtNotNil()).CountX(t.Context())
+	verified := env.DB.User.Query().Where(user.EmailVerifiedAtNotNil()).IDsX(t.Context())
 
 	pruneUnverified(t, env, unverifiedRetention)
 
-	assert.True(t, userExists(t, env, fixtures.FreshUnverifiedUserID), "younger than the window")
-	assert.Equal(t, verified, env.DB.User.Query().Where(user.EmailVerifiedAtNotNil()).CountX(t.Context()),
-		"a Verified User is never deleted, whatever its age")
+	fresh := userExists(t, env, fixtures.FreshUnverifiedUserID)
+	assert.True(t, fresh, "younger than the window")
+	verifiedAfter := env.DB.User.Query().Where(user.EmailVerifiedAtNotNil()).IDsX(t.Context())
+	assert.ElementsMatch(t, verified, verifiedAfter, "a Verified User is never deleted, whatever its age")
 }
 
 func TestPruneUnverifiedUsersKeepsOneWithAMembership(t *testing.T) {
 	env := testhelper.Setup(t)
 	pruneUnverified(t, env, unverifiedRetention)
 
-	assert.True(t, userExists(t, env, fixtures.StaleUnverifiedMemberID))
+	kept := userExists(t, env, fixtures.StaleUnverifiedMemberID)
+	assert.True(t, kept)
 }
 
 func TestPruneUnverifiedUsersDisabledByZeroRetention(t *testing.T) {
@@ -59,7 +65,8 @@ func TestPruneUnverifiedUsersDisabledByZeroRetention(t *testing.T) {
 
 	pruneUnverified(t, env, 0)
 
-	assert.True(t, userExists(t, env, fixtures.StaleUnverifiedUserID))
+	kept := userExists(t, env, fixtures.StaleUnverifiedUserID)
+	assert.True(t, kept)
 }
 
 func TestPrunedAddressKeepsItsInvitationAndTheInviteeCanAcceptIt(t *testing.T) {

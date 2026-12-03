@@ -12,7 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/withdrawaltombstone"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 )
 
@@ -29,8 +28,8 @@ type LastClickInput struct {
 // message are passed over; equal times go to the click Event stored last.
 //
 // The credit carries what sent the clicked message as the click Event names it: the Broadcast, or
-// the Automation with the version and the Step id that sent it, which the events check requires of
-// every Automation click (ADR 0191), so a click whose message is gone credits its Step too. It
+// the Automation with the version and the Step id that sent it, which every Automation click records
+// (ADR 0191), so a click whose message is gone credits its Step too. It
 // carries when the message was sent while the message is kept, so a send cohort selects the credit
 // by it. The clicked message is read FOR SHARE in the Order's transaction, so a withdrawal of its
 // tracking (which takes the message's row for its update) either commits first, and the click is
@@ -80,19 +79,18 @@ func (m *Module) LastClick(ctx context.Context, s *ent.Scoped, in LastClickInput
 }
 
 // sourceOf is what sent the message of the click Event e: its Broadcast, or its Automation with the
-// version and the Step, which the events check requires of an Automation's click. LastClick reads
+// version and the Step, which every Automation click records. LastClick reads
 // only the clicks of one or the other.
 func sourceOf(e *ent.Event) (orders.Source, error) {
 	switch {
 	case e.BroadcastID != nil:
 		return orders.BroadcastSource{BroadcastID: *e.BroadcastID}, nil
 	case e.AutomationID != nil && e.AutomationVersionID != nil && e.AutomationStepID != nil:
-		return orders.AutomationSource{Sender: automationstep.Sender{
-			AutomationID: *e.AutomationID,
-			VersionStep:  automationstep.VersionStep{VersionID: *e.AutomationVersionID, StepID: *e.AutomationStepID},
-		}}, nil
+		return orders.AutomationSource{
+			AutomationID: *e.AutomationID, VersionID: *e.AutomationVersionID, StepID: *e.AutomationStepID,
+		}, nil
 	}
-	return nil, fmt.Errorf("the click Event %d names an Automation without its version and Step, which the events check refuses", e.ID)
+	return nil, fmt.Errorf("the click Event %d names an Automation without its version and Step, which every Automation click records", e.ID)
 }
 
 // clickedMessage is what LastClick reads of a clicked message: whether a click of it credits

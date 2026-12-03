@@ -49,6 +49,8 @@ func TestExternalSMSBroadcastIsCreatedTestSentScheduledAndKeepsItsIntegrationInU
 	testhelper.ExternalRefusal(t, badNumber, http.StatusUnprocessableEntity)
 	figures := report
 	assert.True(t, figures.OpenedCount.Null)
+	assert.True(t, figures.MachineOpenedCount.Null)
+	assert.True(t, figures.OpenRate.Null)
 	assert.Equal(t, externalapi.NewNilInt32(0), figures.DeliveredCount, "SMS reports deliveries, none yet")
 	assert.Equal(t, externalapi.NewNilInt32(0), figures.UndeliveredCount)
 	assert.True(t, figures.BouncedCount.Null)

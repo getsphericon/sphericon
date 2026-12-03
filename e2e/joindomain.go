@@ -21,7 +21,7 @@ type Colleague struct {
 	// Email is the address they signed up with.
 	Email string
 	// Landing is the Workspace the verify link opened.
-	Landing siteapi.WorkspaceId
+	Landing siteapi.EntityId
 	// site is the SPA's API under the session the verify link started.
 	site *siteapi.Client
 }
@@ -97,9 +97,11 @@ func (w *Workspace) RequireJoinedByDomain(c *Colleague) {
 
 	listed, err := c.site.SiteWorkspacesList(ctx)
 	require.NoError(w.t, err)
-	ids := lo.Map(listed, func(ws siteapi.SiteWorkspaceResource, _ int) siteapi.WorkspaceId { return ws.ID })
-	require.Contains(w.t, ids, w.workspaceID, "the Colleague reaches the Workspace")
-	require.Len(w.t, ids, 2, "and still has a personal Workspace of their own")
+	roles := lo.Map(listed, func(ws siteapi.SiteWorkspaceResource, _ int) siteapi.SiteMembershipRole { return ws.Role })
+	require.ElementsMatch(w.t, []siteapi.SiteMembershipRole{siteapi.SiteMembershipRoleOwner, siteapi.SiteMembershipRoleMember}, roles)
+	joinedWorkspace, found := lo.Find(listed, func(ws siteapi.SiteWorkspaceResource) bool { return ws.ID == w.workspaceID })
+	require.True(w.t, found)
+	require.Equal(w.t, siteapi.SiteMembershipRoleMember, joinedWorkspace.Role)
 
 	members, err := w.site.SiteMembershipsList(ctx, siteapi.SiteMembershipsListParams{WorkspaceId: w.workspaceID})
 	require.NoError(w.t, err)

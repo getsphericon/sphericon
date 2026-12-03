@@ -121,7 +121,8 @@ func TestSNSVerifiesTheFieldsEachMessageTypeSigns(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			require.NoError(t, signer.handle(t, tc.msg, "2", crypto.SHA256, tc.stringToSign))
+			err := signer.handle(t, tc.msg, "2", crypto.SHA256, tc.stringToSign)
+			require.NoError(t, err)
 		})
 	}
 }
@@ -144,8 +145,12 @@ func TestSNSSignatureVersionPicksTheHash(t *testing.T) {
 	}
 	signed := "Message\nm\nMessageId\nid\nTimestamp\nt\nTopicArn\n" + snsTopic + "\nType\nNotification\n"
 
-	require.NoError(t, signer.handle(t, notification(), "1", crypto.SHA1, signed), "version 1 over SHA-1")
-	require.NoError(t, signer.handle(t, notification(), "2", crypto.SHA256, signed), "version 2 over SHA-256")
-	require.ErrorIs(t, signer.handle(t, notification(), "1", crypto.SHA256, signed), preset.ErrUnauthentic, "version 1 over SHA-256")
-	require.ErrorIs(t, signer.handle(t, notification(), "2", crypto.SHA1, signed), preset.ErrUnauthentic, "version 2 over SHA-1")
+	v1SHA1 := signer.handle(t, notification(), "1", crypto.SHA1, signed)
+	require.NoError(t, v1SHA1, "version 1 over SHA-1")
+	v2SHA256 := signer.handle(t, notification(), "2", crypto.SHA256, signed)
+	require.NoError(t, v2SHA256, "version 2 over SHA-256")
+	v1SHA256 := signer.handle(t, notification(), "1", crypto.SHA256, signed)
+	require.ErrorIs(t, v1SHA256, preset.ErrUnauthentic, "version 1 over SHA-256")
+	v2SHA1 := signer.handle(t, notification(), "2", crypto.SHA1, signed)
+	require.ErrorIs(t, v2SHA1, preset.ErrUnauthentic, "version 2 over SHA-1")
 }

@@ -108,7 +108,8 @@ func TestPrepareStartOfADevelopmentBuildStartsOnADatabaseThatIsBehind(t *testing
 	cfg.IsDev = true
 
 	require.NoError(t, db.PrepareStart(t.Context(), cfg))
-	assert.NotContains(t, statusText(t, cfg.DatabaseURL), "pending: none")
+	status := statusText(t, cfg.DatabaseURL)
+	assert.NotContains(t, status, "pending: none")
 }
 
 // The error page's button migrates even when its request is gone, and the next request sees the
@@ -129,7 +130,8 @@ func TestPageMigrationsRunThroughACancelledRequestAndRefreshTheWatch(t *testing.
 
 	require.NoError(t, err)
 	assert.Positive(t, applied)
-	assert.Contains(t, statusText(t, url), "pending: none")
+	status := statusText(t, url)
+	assert.Contains(t, status, "pending: none")
 	_, err = watch.Pending(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, 2, asked, "the watch asks the database again")

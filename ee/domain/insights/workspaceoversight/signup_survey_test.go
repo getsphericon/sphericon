@@ -81,13 +81,17 @@ func TestAUserWhoHasNotAnsweredTheSignupSurveyHasNoAnswers(t *testing.T) {
 func TestTheSignupSurveyReadsNeedAStaffSession(t *testing.T) {
 	h := newHarness(t)
 
-	assert.Equal(t, http.StatusUnauthorized, get(t, h.env.Server, "/staff/signup-survey").Code)
-	assert.Equal(t, http.StatusUnauthorized, get(t, h.env.Server, "/staff/signup-survey/users/5600").Code)
+	list := get(t, h.env.Server, "/staff/signup-survey")
+	assert.Equal(t, http.StatusUnauthorized, list.Code)
+	one := get(t, h.env.Server, "/staff/signup-survey/users/5600")
+	assert.Equal(t, http.StatusUnauthorized, one.Code)
 }
 
 func TestTheSignupSurveyReadsAnswer404WithoutTheStaffLicense(t *testing.T) {
 	h := newHarness(t, testhelper.WithoutLicense())
 
-	assert.Equal(t, http.StatusNotFound, get(t, h.env.Server, "/staff/signup-survey").Code)
-	assert.Equal(t, http.StatusNotFound, get(t, h.env.Server, "/staff/signup-survey/users/5600").Code)
+	list := get(t, h.env.Server, "/staff/signup-survey")
+	assert.Equal(t, http.StatusNotFound, list.Code)
+	one := get(t, h.env.Server, "/staff/signup-survey/users/5600")
+	assert.Equal(t, http.StatusNotFound, one.Code)
 }

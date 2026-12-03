@@ -29,9 +29,8 @@ a new User's first sign-in, and keeps the answers on the Instance for a Staff me
   The SPA reads the boolean and never sees the Instance switch.
 - **Answers live in their own table.** `SignupSurveyResponse`, one row per User, with a foreign key
   to the User that cascades on delete (as `OAuthCode` does to its Workspace), typed columns, enum
-  fields with a CHECK, and a length cap on each "Other" text. It belongs to the User, not a
-  Workspace, so it has no scoped wrapper. User deletion (ADR 0050) needs no extra step: the cascade
-  removes the row.
+  fields, and a length cap on each "Other" text. It belongs to the User, not a Workspace, so it has
+  no scoped wrapper. User deletion (ADR 0050) needs no extra step: the cascade removes the row.
 - **Fixed questions, enums in the contract.** Role, company size and main goal are required; where
   the User heard of the product is optional. Each is single choice and ends with "Other" and a short
   text. The options are TypeSpec enums, so generated types and zod stay the one source. English only.
@@ -53,12 +52,12 @@ Listmonk were not verified.
 
 - **A User field or metadata plus an analytics event** (Airbyte and PostHog, both on their hosted
   cloud; Airbyte's is behind an experiment flag that is off by default and has a Skip button): no
-  table to add, but the answers are not queryable as typed columns, a free-form field has no CHECK,
-  and the event sends them to an analytics service; rejected. Answers stay on the Instance.
+  table to add, but the answers are not queryable as typed columns, a free-form field has no closed
+  set, and the event sends them to an analytics service; rejected. Answers stay on the Instance.
 - **No survey** (Mautic asks nothing; Chatwoot asks a self-hoster only for name, company and email):
   the status quo, where the project stays blind to who signs up; rejected.
-- **A separate table** (chosen): fits plain tables, typed enum columns with a CHECK and a cascade on
-  User deletion, and keeps the data on the Instance.
+- **A separate table** (chosen): fits plain tables, typed enum columns and a cascade on User
+  deletion, and keeps the data on the Instance.
 - **Infer "new" from having no Membership**: never fires, since every new User has a first
   Workspace and an Owner Membership; rejected for the explicit marker.
 - **Block other `/site` operations until answered**: a server-side rule for what is a UX concern;

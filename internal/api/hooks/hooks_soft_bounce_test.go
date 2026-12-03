@@ -11,6 +11,7 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -21,7 +22,7 @@ func TestPostmarkMailboxBouncesAppearInTheSuppressionListAfterSevenDays(t *testi
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	entries := func() []siteapi.SiteSuppressionResource {
 		t.Helper()
-		page, err := owner.SiteSuppressionsList(t.Context(), siteapi.SiteSuppressionsListParams{WorkspaceId: fixtures.AcmePublicID})
+		page, err := owner.SiteSuppressionsList(t.Context(), siteapi.SiteSuppressionsListParams{WorkspaceId: fixtures.AcmeID})
 		require.NoError(t, err)
 		return lo.Filter(page.Items, func(item siteapi.SiteSuppressionResource, _ int) bool {
 			return item.Destination == address
@@ -43,26 +44,27 @@ func TestPostmarkMailboxBouncesAppearInTheSuppressionListAfterSevenDays(t *testi
 	response := postmarkPost(t, env, fixtures.IntegrationAcmePostmarkIngestKey, postmarkUser, postmarkToken, body)
 	require.Equal(t, http.StatusOK, response.Code, response.Body.String())
 	after := entries()
-	require.Len(t, after, 1)
-	require.Equal(t, siteapi.SuppressionReasonSoftBounceRun, after[0].Reason)
+	reasons := lo.Map(after, func(item siteapi.SiteSuppressionResource, _ int) siteapi.SuppressionReason { return item.Reason })
+	require.Equal(t, []siteapi.SuppressionReason{siteapi.SuppressionReasonSoftBounceRun}, reasons)
 }
 
 func TestSESOnlySuppressesTheRecipientWithFiveQualifyingBounces(t *testing.T) {
 	env, clock := setupPreviewHooks(t)
 	sendSESPreview(t, env, "preview@example.com")
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	for i, fallback := range []string{"4.2.2", "", "4.3.4", "4.6.0", "4.6.0"} {
+	fallbacks := []string{"4.2.2", "", "4.3.4", "4.6.0", "4.6.0"}
+	for i := range fallbacks {
 		clock.Set(env.FixturesNow().Add(time.Duration(i) * 2 * 24 * time.Hour))
 		body := snsNotification(t, "run-"+strconv.Itoa(i+1))
 		rec := postSNS(t, env, fixtures.IntegrationAcmeSesIngestKey, body)
 		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 		facts := failuresFor(t, env, "subtype@example.com")
-		require.Len(t, facts, i+1)
-		require.Equal(t, fallback, facts[i].StatusCode)
+		statusCodes := lo.Map(facts, func(fact events.EmailDelivery, _ int) string { return fact.StatusCode })
+		require.Equal(t, fallbacks[:i+1], statusCodes)
 		active := suppressed(t, env, "run@example.com")
 		require.Equal(t, i == 4, active)
 	}
-	page, err := owner.SiteSuppressionsList(t.Context(), siteapi.SiteSuppressionsListParams{WorkspaceId: fixtures.AcmePublicID})
+	page, err := owner.SiteSuppressionsList(t.Context(), siteapi.SiteSuppressionsListParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	entry, found := lo.Find(page.Items, func(item siteapi.SiteSuppressionResource) bool { return item.Destination == "run@example.com" })
 	require.True(t, found)
@@ -74,7 +76,8 @@ func TestSESOnlySuppressesTheRecipientWithFiveQualifyingBounces(t *testing.T) {
 	// Unmarked notices with an absent or rewritten message id have an uncertain origin.
 	// The same callbacks count for the other mailbox, where nobody requested a preview.
 	facts := failuresFor(t, env, "preview@example.com")
-	require.Len(t, facts, 5)
+	statusCodes := lo.Map(facts, func(fact events.EmailDelivery, _ int) string { return fact.StatusCode })
+	require.Equal(t, []string{"4.2.2", "4.1.1", "4.2.2", "4.2.2", "4.2.2"}, statusCodes, "the codes of the diagnostics")
 	for i := range facts {
 		require.Empty(t, facts[i].Surface)
 		require.True(t, facts[i].EmailRunAt.IsZero())

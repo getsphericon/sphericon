@@ -18,7 +18,9 @@ import type {
   AutomationResults,
 } from '../../generated/site/types.gen.ts'
 import { Route as automationsDetailRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/index.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
+  openFigure,
   connectionAuthor,
   emailIntegration,
   inAppAuthor,
@@ -41,7 +43,7 @@ import { formatDateTime } from '../../utils/datetime.ts'
 import { AutomationDetailPage } from './detail.tsx'
 
 const MOUNT = routeMount(automationsDetailRoute, {
-  workspaceId: 'TestWs01',
+  workspaceId: '101',
   automationId: testId(1),
 })
 
@@ -75,56 +77,44 @@ test('shows the automation and the contacts enrolled in it', async () => {
     }),
     handleSiteAutomationReportsGet({
       body: {
-        opens: 0,
-        clicks: 0,
-        delivered: 0,
-        bounced: 0,
-        complained: 0,
-        captured: 0,
+        ...NO_AUTOMATION_REPORT,
+        eventsRetentionDays: 0,
         revenue: { reportingCurrency: 'USD', orders: 0, amount: 0 },
-        revenuePerRecipient: NO_REVENUE_PER_RECIPIENT,
-        links: [],
-        steps: [],
-        versionSteps: [],
-        paths: [],
-        waitUntilSteps: [],
-        results: NO_AUTOMATION_RESULTS,
       },
     }),
     handleSiteEnrollmentsList({
-      body: page(
-        [
-          {
-            id: testId(5),
-            automationId: testId(1),
-            contactId: testId(42),
-            status: 'completed',
-            ordinal: 1,
-            awaited: [],
-            http: [],
-            ...TIMESTAMPS,
-          },
-          {
-            id: testId(6),
-            automationId: testId(1),
-            contactId: testId(43),
-            status: 'active',
-            ordinal: 1,
-            awaited: [],
-            http: [],
-            currentStepId: stepId(2),
-            resumeAt: WAIT_DUE,
-            ...TIMESTAMPS,
-          },
-        ],
-        2,
-      ),
+      body: page([
+        {
+          id: testId(5),
+          automationId: testId(1),
+          contactId: testId(42),
+          status: 'completed',
+          ordinal: 1,
+          awaited: [],
+          http: [],
+          ...TIMESTAMPS,
+        },
+        {
+          id: testId(6),
+          automationId: testId(1),
+          contactId: testId(43),
+          status: 'active',
+          ordinal: 1,
+          awaited: [],
+          http: [],
+          currentStepId: stepId(2),
+          resumeAt: WAIT_DUE,
+          ...TIMESTAMPS,
+        },
+      ]),
     }),
   )
 
   const { screen } = await renderWithRouter(<AutomationDetailPage />, MOUNT)
 
   await expect.element(screen.getByText('Welcome series')).toBeInTheDocument()
+  await expectAccessible()
+  await expect.element(screen.getByText('Events retained indefinitely.')).toBeVisible()
   await expect.element(screen.getByText(testId(42))).toBeInTheDocument()
   await expect.element(screen.getByRole('cell', { name: 'Completed' })).toBeInTheDocument()
   // An Enrollment on a wait shows when the wait is due.
@@ -159,7 +149,9 @@ test('shows the opens, the clicks and the clicked links of the automation', asyn
     }),
     handleSiteAutomationReportsGet({
       body: {
-        opens: 12,
+        opens: openFigure(12),
+        machineOpens: openFigure(17),
+        eventsRetentionDays: 45,
         clicks: 9,
         delivered: 31,
         bounced: 4,
@@ -178,13 +170,17 @@ test('shows the opens, the clicks and the clicked links of the automation', asyn
         results: NO_AUTOMATION_RESULTS,
       },
     }),
-    handleSiteEnrollmentsList({ body: page([], 0) }),
+    handleSiteEnrollmentsList({ body: page([]) }),
   )
 
   const { screen } = await renderWithRouter(<AutomationDetailPage />, MOUNT)
 
+  await expect.element(screen.getByText('Low confidence', { exact: true }).first()).toBeVisible()
   await expect.element(screen.getByText('Opens', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('12', { exact: true })).toBeInTheDocument()
+  await expect.element(screen.getByText('Machine opens')).toBeVisible()
+  await expect.element(screen.getByText('17', { exact: true })).toBeVisible()
+  await expect.element(screen.getByText('Events retained for 45 days.')).toBeVisible()
   await expect.element(screen.getByText('Delivered', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('31', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Bounced', { exact: true })).toBeInTheDocument()
@@ -224,12 +220,7 @@ test('shows the orders, the net revenue and the revenue per recipient credited t
     }),
     handleSiteAutomationReportsGet({
       body: {
-        opens: 0,
-        clicks: 0,
-        delivered: 0,
-        bounced: 0,
-        complained: 0,
-        captured: 0,
+        ...NO_AUTOMATION_REPORT,
         revenue: { reportingCurrency: 'USD', orders: 4, amount: 12000 },
         revenuePerRecipient: {
           reportingCurrency: 'USD',
@@ -238,15 +229,9 @@ test('shows the orders, the net revenue and the revenue per recipient credited t
           value: 375,
           creditClosesAt: '2026-01-06T00:00:00Z',
         },
-        links: [],
-        steps: [],
-        versionSteps: [],
-        paths: [],
-        waitUntilSteps: [],
-        results: NO_AUTOMATION_RESULTS,
       },
     }),
-    handleSiteEnrollmentsList({ body: page([], 0) }),
+    handleSiteEnrollmentsList({ body: page([]) }),
   )
 
   const { screen } = await renderWithRouter(<AutomationDetailPage />, MOUNT)
@@ -316,7 +301,7 @@ test('Publish confirms with the draft review and publishes only once confirmed',
   worker.use(
     handleSiteAutomationsGet(() => HttpResponse.json(published.length > 0 ? PUBLISHED : PENDING)),
     handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
-    handleSiteEnrollmentsList({ body: page([], 0) }),
+    handleSiteEnrollmentsList({ body: page([]) }),
     handleSiteAutomationsReview({ body: REVIEW }),
     handleSiteAutomationsPublish(({ params }) => {
       published.push(params.id)
@@ -330,6 +315,7 @@ test('Publish confirms with the draft review and publishes only once confirmed',
   const dialog = screen.getByRole('dialog', { name: PUBLISH_DIALOG })
   const authors = dialog.getByRole('list', { name: 'Authors' })
   await expect.element(authors.getByText('Connection acting for Lena Park')).toBeVisible()
+  await expectAccessible()
   await expect.element(authors.getByText('agent.example', { exact: true })).toBeVisible()
   await expect.element(authors.getByText('Ada Lovelace in the app')).toBeVisible()
   const hosts = dialog.getByRole('list', { name: 'Hosts' }).getByRole('listitem')
@@ -406,7 +392,7 @@ test('shows what the live version does, its exit and goal events included, not t
       },
     }),
     handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
-    handleSiteEnrollmentsList({ body: page([], 0) }),
+    handleSiteEnrollmentsList({ body: page([]) }),
     handleSiteIntegrationsGet({ body: emailIntegration(testId(21), 'Mailgun relay') }),
   )
 
@@ -457,7 +443,7 @@ test('a send step through a deleted Integration names it as deleted', async () =
       },
     }),
     handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
-    handleSiteEnrollmentsList({ body: page([], 0) }),
+    handleSiteEnrollmentsList({ body: page([]) }),
     handleSiteIntegrationsGet({
       body: emailIntegration(testId(21), 'Mailgun relay', { discardedAt: '2026-02-01T00:00:00Z' }),
     }),
@@ -475,7 +461,7 @@ test('a draft above the live version is marked pending, and Publish makes it liv
   worker.use(
     handleSiteAutomationsGet(() => HttpResponse.json(published.length > 0 ? PUBLISHED : PENDING)),
     handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
-    handleSiteEnrollmentsList({ body: page([], 0) }),
+    handleSiteEnrollmentsList({ body: page([]) }),
     handleSiteAutomationsReview({ body: NO_DRAFT_REVIEW }),
     handleSiteAutomationsPublish(({ params }) => {
       published.push(params.id)
@@ -499,7 +485,7 @@ test('Revert drops the draft', async () => {
   worker.use(
     handleSiteAutomationsGet(() => HttpResponse.json(reverted.length > 0 ? live : PENDING)),
     handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
-    handleSiteEnrollmentsList({ body: page([], 0) }),
+    handleSiteEnrollmentsList({ body: page([]) }),
     handleSiteAutomationsRevert(({ params }) => {
       reverted.push(params.id)
       return HttpResponse.json(live)
@@ -518,7 +504,7 @@ test('a refused publish shows the reason', async () => {
   worker.use(
     handleSiteAutomationsGet({ body: PENDING }),
     handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
-    handleSiteEnrollmentsList({ body: page([], 0) }),
+    handleSiteEnrollmentsList({ body: page([]) }),
     handleSiteAutomationsReview({ body: NO_DRAFT_REVIEW }),
     handleSiteAutomationsPublish(() => problem(422, { detail: 'integration not found' })),
   )
@@ -616,7 +602,7 @@ test('shows what the enrollments did in the period against the period before', a
   worker.use(
     handleSiteAutomationsGet({ body: PENDING }),
     handleSiteAutomationReportsGet({ body: { ...NO_AUTOMATION_REPORT, results: MONTH } }),
-    handleSiteEnrollmentsList({ body: page([], 0) }),
+    handleSiteEnrollmentsList({ body: page([]) }),
   )
 
   const { screen } = await renderWithRouter(<AutomationDetailPage />, MOUNT)
@@ -634,7 +620,9 @@ test('shows what the enrollments did in the period against the period before', a
   await expect.element(screen.getByText('$5.00', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('$4.00', { exact: true })).toBeInTheDocument()
   // Both periods are still accruing: the current one and the one before, under it.
-  expect(screen.getByText(/^Still accruing until .*2999$/).elements()).toHaveLength(2)
+  const accruing = screen.getByText(/^Still accruing until .*2999$/)
+  await expect.element(accruing.nth(0)).toBeInTheDocument()
+  await expect.element(accruing.nth(1)).toBeInTheDocument()
   await expect.element(screen.getByText('Contacts', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Previous 30 days: 2 (+100%)')).toBeInTheDocument()
   await expect.element(screen.getByText('Skipped: a cycle')).toBeInTheDocument()
@@ -670,7 +658,7 @@ test('the period picked shows the results of that period', async () => {
         results: results ?? NO_AUTOMATION_RESULTS,
       })
     }),
-    handleSiteEnrollmentsList({ body: page([], 0) }),
+    handleSiteEnrollmentsList({ body: page([]) }),
   )
   const { screen } = await renderWithRouter(<AutomationDetailPage />, MOUNT)
   await expect.element(screen.getByText('Previous 30 days: 3 (+33.33%)')).toBeInTheDocument()
@@ -778,7 +766,7 @@ test('shows what each send step sent, skipped by reason, has waiting by cause an
         ],
       },
     }),
-    handleSiteEnrollmentsList({ body: page([], 0) }),
+    handleSiteEnrollmentsList({ body: page([]) }),
     // The live version sends email: the page reads the Workspace's postal address (ADR 0156).
     handleSiteWorkspacesList({ body: [workspace()] }),
   )
@@ -826,23 +814,11 @@ test('an archived automation is read-only: it offers no edit and no publish', as
     }),
     handleSiteAutomationReportsGet({
       body: {
-        opens: 0,
-        clicks: 0,
-        delivered: 0,
-        bounced: 0,
-        complained: 0,
-        captured: 0,
+        ...NO_AUTOMATION_REPORT,
         revenue: { reportingCurrency: 'USD', orders: 0, amount: 0 },
-        revenuePerRecipient: NO_REVENUE_PER_RECIPIENT,
-        links: [],
-        steps: [],
-        versionSteps: [],
-        paths: [],
-        waitUntilSteps: [],
-        results: NO_AUTOMATION_RESULTS,
       },
     }),
-    handleSiteEnrollmentsList({ body: page([], 0) }),
+    handleSiteEnrollmentsList({ body: page([]) }),
   )
 
   const { screen } = await renderWithRouter(<AutomationDetailPage />, MOUNT)

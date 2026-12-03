@@ -32,40 +32,8 @@ type OutboundMessage struct {
 	ent.Schema
 }
 
-// Annotations adds to the enum checks that a message's final report is delivered or undelivered,
-// never both (ADR 0079), that it carries exactly its kind's provenance, and that only its status's
-// own column explains it. The report needs no
-// Channel condition: only an SMS report sets undelivered_at.
 func (OutboundMessage) Annotations() []schema.Annotation {
-	a := TableWithEnumChecks("outbound_messages", OutboundMessage{}.Fields())
-	a.Checks["outbound_messages_final_report_check"] = "delivered_at IS NULL OR undelivered_at IS NULL"
-	a.Checks["outbound_messages_provenance_check"] = variantCheck("kind", outboundProvenance)
-	a.Checks["outbound_messages_outcome_check"] = variantCheck("status", outboundOutcome)
-	a.Checks["outbound_messages_deferral_check"] = "(deferred_since IS NULL) = (deferral_cause IS NULL)"
-	return []schema.Annotation{WithLowerCheck(a, "destination")}
-}
-
-// outboundProvenance is the surface record each kind of Outbound message points at: a Broadcast
-// message its Broadcast, an Automation message its Automation, the version (by its row and by its
-// number) and the Step id that sent it (ADR 0122), and neither of them the
-// other's. A column whose foreign key is ON DELETE SET NULL (the recipient, the run, the Template)
-// is never required: it is cleared when its row goes and the message stays. A kind added to the
-// enum adds its entry here.
-var outboundProvenance = []variant{
-	{value: "broadcast", required: []string{"broadcast_id"}, optional: []string{"broadcast_recipient_id"}},
-	{value: "automation", required: []string{"automation_id", "automation_version_id", "automation_version_number", "automation_step_id"}, optional: []string{"automation_run_id"}},
-	{value: "transactional", optional: []string{"template_id"}},
-	// A confirmation email (ADR 0013) points at no surface record: its Contact is its subject.
-	{value: "confirmation"},
-}
-
-// outboundOutcome is the column that explains each status: a skipped message its Skipped reason,
-// a failed one its failure text, and neither the other's nor a pending or sent message either.
-var outboundOutcome = []variant{
-	{value: "pending"},
-	{value: "sent"},
-	{value: "skipped", required: []string{"skipped_reason"}},
-	{value: "failed", optional: []string{"failure"}},
+	return []schema.Annotation{entsql.Annotation{Table: "outbound_messages"}}
 }
 
 func (OutboundMessage) Mixin() []ent.Mixin {
@@ -127,22 +95,22 @@ func (OutboundMessage) Fields() []ent.Field {
 			Annotations(Machine()).
 			Values("pending", "sent", "skipped", "failed").
 			Default("pending"),
-		// Why a skipped message was skipped: set on every skipped message and on no other
-		// (outbound_messages_outcome_check). The reasons are skipreason's, the one closed list
+		// Why a skipped message was skipped: set on every skipped message and on no other.
+		// The reasons are skipreason's, the one closed list
 		// (ADR 0178).
 		field.Enum("skipped_reason").
 			GoType(skipreason.Reason("")).
 			Optional().
 			Nillable(),
 		// What a failed message failed with, in the provider's or the renderer's words; set on no
-		// message but a failed one (outbound_messages_outcome_check). An Erasure blanks the
+		// message but a failed one. An Erasure blanks the
 		// number it quotes (ADR 0021).
 		field.String("failure").
 			Optional().
 			Nillable(),
 		// Since when and why the send waited before it was decided (ADR 0178), from its Request:
 		// the moment its first Deferral at its place began and the cause of its latest. Null for a
-		// send that never waited (outbound_messages_deferral_check: both or neither). A Step record
+		// send that never waited: both or neither. A Step record
 		// of a send Step reads its wait here.
 		field.Time("deferred_since").
 			Annotations(Attribute("records since when the send waited, written with its claim")).
@@ -180,8 +148,7 @@ func (OutboundMessage) Fields() []ent.Field {
 		// A report that the message did not reach the person, on a Channel whose provider reports
 		// it (SMS, ADR 0079), with the provider's error code (Twilio's ErrorCode), nil when it gave
 		// none. delivered_at and undelivered_at are the final states of a sent message, one latch
-		// over the pair: the first of them stamps and the other never follows, and the table
-		// refuses a row with both (outbound_messages_final_report_check).
+		// over the pair: the first of them stamps and the other never follows.
 		field.Time("undelivered_at").Optional().Nillable().Annotations(Latch()),
 		field.String("undelivered_code").Optional().Nillable(),
 		// The recipient's first human open and first human click of the message (ADR 0053),

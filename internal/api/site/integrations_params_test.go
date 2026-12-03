@@ -23,7 +23,7 @@ func TestSiteIntegrationsRefuseParamsOnTheirOwnField(t *testing.T) {
 			Name:   "SES",
 			Config: sesInput("eu-west-1", "AKIA1234", "secret"),
 			Params: siteapi.NewOptJsonObject(params),
-		}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+		}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
 		refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 		return refused.Errors.Value
 	}

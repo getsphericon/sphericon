@@ -28,13 +28,14 @@ func renameContact(t *testing.T, env *testhelper.TestEnv, bearer string, contact
 }
 
 // contactUpdateCredential is the credential of the one contact.update entry of the Workspace's
-// Audit log as /api reads it.
-func contactUpdateCredential(t *testing.T, env *testhelper.TestEnv, workspaceID int64) externalapi.NilAuditCredential {
+// Audit log as /api reads it, which must be of the Contact.
+func contactUpdateCredential(t *testing.T, env *testhelper.TestEnv, workspaceID, contactID int64) externalapi.NilAuditCredential {
 	t.Helper()
 	reader := env.ExternalWithToken(t, env.ScopedBearerFor(t, workspaceID, apitokens.ScopeAuditRead))
 	page, err := reader.AuditEntriesList(t.Context(), externalapi.AuditEntriesListParams{Action: externalapi.NewOptAuditAction(externalapi.AuditActionContactUpdate)})
 	require.NoError(t, err)
-	require.Len(t, page.Items, 1)
+	targets := lo.Map(page.Items, func(e externalapi.AuditEntryResource, _ int) string { return e.Target.ID.Value })
+	require.Equal(t, []string{testhelper.ID(contactID)}, targets)
 	return page.Items[0].Credential
 }
 
@@ -46,7 +47,7 @@ func TestTheAuditLogReadsAConnectionWithItsClient(t *testing.T) {
 
 	renameContact(t, env, lenas, fixtures.ContactLacunaAdaID)
 
-	viaAPI := contactUpdateCredential(t, env, fixtures.LacunaID)
+	viaAPI := contactUpdateCredential(t, env, fixtures.LacunaID, fixtures.ContactLacunaAdaID)
 	assert.Equal(t, externalapi.NewNilAuditCredential(externalapi.AuditCredential{
 		Kind:       externalapi.AuditCredentialKindConnection,
 		TokenId:    externalapi.NewNilString(testhelper.ID(fixtures.LacunaOwnerConnectionID)),
@@ -55,7 +56,7 @@ func TestTheAuditLogReadsAConnectionWithItsClient(t *testing.T) {
 		ClientHost: externalapi.NewNilString("agent.example"),
 	}), viaAPI)
 
-	page, err := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail).SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceId: fixtures.LacunaPublicID})
+	page, err := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail).SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceId: fixtures.LacunaID})
 	require.NoError(t, err)
 	entry, found := lo.Find(page.Items, func(e siteapi.AuditEntryResource) bool { return e.Action == siteapi.AuditActionContactUpdate })
 	require.True(t, found)
@@ -72,7 +73,7 @@ func TestTheAuditLogReadsAConnectionOfAClientWithoutAHostWithNone(t *testing.T) 
 
 	renameContact(t, env, mels, fixtures.ContactVehementVicID)
 
-	got := contactUpdateCredential(t, env, fixtures.VehementID)
+	got := contactUpdateCredential(t, env, fixtures.VehementID, fixtures.ContactVehementVicID)
 	assert.Equal(t, externalapi.NewNilAuditCredential(externalapi.AuditCredential{
 		Kind:       externalapi.AuditCredentialKindConnection,
 		TokenId:    externalapi.NewNilString(testhelper.ID(fixtures.VehementMemberConnectionID)),
@@ -89,7 +90,7 @@ func TestTheAuditLogReadsAPersonalTokenAsItself(t *testing.T) {
 
 	renameContact(t, env, mels, fixtures.ContactVehementVicID)
 
-	got := contactUpdateCredential(t, env, fixtures.VehementID)
+	got := contactUpdateCredential(t, env, fixtures.VehementID, fixtures.ContactVehementVicID)
 	assert.Equal(t, externalapi.NewNilAuditCredential(externalapi.AuditCredential{
 		Kind:       externalapi.AuditCredentialKindPersonalToken,
 		TokenId:    externalapi.NewNilString(testhelper.ID(fixtures.VehementMemberPersonalTokenID)),

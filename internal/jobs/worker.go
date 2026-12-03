@@ -21,14 +21,12 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joindomains"
 	"github.com/getsphericon/sphericon/internal/domain/identity/noticedelivery"
 	"github.com/getsphericon/sphericon/internal/domain/identity/passkeys"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
-	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -38,6 +36,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/privaterelayranges"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
@@ -45,10 +44,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/logging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/jobextension"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
-	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/usecase/eventretention"
 	"github.com/getsphericon/sphericon/internal/usecase/messageretention"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
@@ -70,8 +67,6 @@ type Client struct {
 
 // Retention groups the data-retention settings of the prune jobs.
 type Retention struct {
-	// Events is the age past which analytical Events are deleted (0 disables).
-	Events time.Duration
 	// UnverifiedUsers is the age past which an Unverified User with no Membership is
 	// deleted (0 disables; ADR 0030).
 	UnverifiedUsers time.Duration
@@ -87,7 +82,6 @@ type Deps struct {
 	// Ent is the raw client of the job entry points (ADR 0017), which scope to a loaded row's
 	// Workspace, and of the instance-wide prunes.
 	Ent      *ent.Client
-	Bus      *events.Bus
 	Outbound *outboundmessages.Module
 	// Broadcasts records an unsubscribe on the Broadcast that sent the message, and
 	// BroadcastDelivery plans and sends a Broadcast, its sends scheduled as RecipientJobs.
@@ -95,7 +89,6 @@ type Deps struct {
 	BroadcastDelivery *broadcasts.Delivery
 	// ConfirmationRequests sends the email of a Confirmation request (ADR 0013).
 	ConfirmationRequests *confirmationrequests.Module
-	Cipher               *secrets.Cipher
 	// SystemSender is the platform's own sender, which delivers the Notices (nil on an Instance
 	// with no outbound mail).
 	SystemSender messaging.EmailSender
@@ -110,8 +103,6 @@ type Deps struct {
 	// Passkeys prunes the spent challenges of the Passkey ceremonies (ADR 0051).
 	Passkeys *passkeys.Module
 	Orders   *orderrecording.UseCase
-	// Contacts changes a Contact's Tags for a Rule's tag Actions.
-	Contacts *contacts.Module
 	// ContactImports runs a CSV import of Contacts (ADR 0138).
 	ContactImports *contactimports.Module
 	// CapturedMessages prunes the Captured messages past the Test inbox's retention (ADR 0058).
@@ -121,10 +112,13 @@ type Deps struct {
 	Workspaces *workspaces.Module
 	// MessageRetention deletes old Outbound messages, keeping their figures (ADR 0143).
 	MessageRetention *messageretention.UseCase
-	// EventRetention deletes old analytical Events and what is kept for their window (ADR 0019).
+	// EventRetention deletes the analytical Events, their receipts, the Rule Firings and the
+	// withdrawal tombstones past the window (ADR 0019).
 	EventRetention *eventretention.UseCase
 	Attention      *needsattentionreport.UseCase
-	Endpoints      *webhookendpoints.Module
+	// Endpoints delivers the queued webhook deliveries (the one module the test sends use too) and
+	// lists the Workspaces whose endpoints ask for a Needs attention transition.
+	Endpoints *webhookendpoints.Module
 	// TrackingWithdrawal reaches back from a refusal of tracking to its Destination's earlier
 	// messages, and withdraws the tracking a default turned to dont_track takes (ADR 0120).
 	TrackingWithdrawal *trackingwithdrawal.UseCase
@@ -146,18 +140,14 @@ type Deps struct {
 	Chats           *bindings.Chats
 	TrackingDomains *trackingdomains.Module
 	Machine         *privaterelayranges.Detector
+	// MailboxProviders keeps the recipient domains' Mailbox providers (ADR 0185).
+	MailboxProviders *mailboxproviders.Module
 	// Clock is the Instance's clock (app.Clock), which every worker reads; NewClient refuses none.
-	Clock func() time.Time
-	// Delivery is the outbound HTTP client of the webhook deliveries, under the Instance's internal
-	// allowlist (ADR 0039): the one the Rules' and the Automations' HTTP steps send through.
-	Delivery  webhook.Doer
+	Clock     func() time.Time
 	Retention Retention
 	// Webhooks, when set, wraps the dispatcher the webhooks consumer fans an event out with (the
 	// Edition's license gate on Audit entries, ADR 0022).
 	Webhooks func(next events.WebhookDispatcher) events.WebhookDispatcher
-	// Instance is the Instance state, whose Release check and Telemetry report are the Instance's
-	// own ticks (instance.go); nil schedules neither.
-	Instance *instancestates.Module
 }
 
 // NewClient builds the river client with every worker registered over deps. ext plugs in the
@@ -166,7 +156,7 @@ type Deps struct {
 // connection that tells the client of a new job, a cancellation or a paused queue at once, and
 // built with riverdatabasesql.New (tests on one transaction) the client only polls.
 func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.Extension) (*Client, error) {
-	entClient, mod, bus, cipher, systemSender := deps.Ent, deps.Outbound, deps.Bus, deps.Cipher, deps.SystemSender
+	entClient, mod, systemSender := deps.Ent, deps.Outbound, deps.SystemSender
 	now := deps.Clock
 	if now == nil {
 		return nil, errors.New("jobs: Deps.Clock is required: the workers read the Instance clock")
@@ -183,47 +173,25 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewRunStepWorker(entClient, stepper))
 	river.AddWorker(workers, NewLateNoticeWorker(entClient, deps.Callbacks))
 	river.AddWorker(workers, NewEvaluateRulesWorker(entClient, deps.Rules))
-	river.AddWorker(workers, NewRunRuleActionsWorker(entClient, deps.Rules, RuleActionRunners(mod, deps.Contacts, stepper)))
+	river.AddWorker(workers, NewRunRuleActionsWorker(entClient, deps.Rules, stepper))
 	river.AddWorker(workers, NewRunRuleHTTPWorker(entClient, deps.Rules, rand.Float64))
 	river.AddWorker(workers, NewRunHTTPStepWorker(entClient, stepper, rand.Float64))
-	river.AddWorker(workers, NewDeliverWebhookWorker(entClient, cipher, deps.Delivery, now, rand.Float64, bus))
+	river.AddWorker(workers, NewDeliverWebhookWorker(entClient, deps.Endpoints, rand.Float64))
 	river.AddWorker(workers, NewNoticeEventWorker(deps.Notices, systemSender))
 	river.AddWorker(workers, NewSendNoticeWorker(systemSender))
-	river.AddWorker(workers, NewRemindSecondFactorWorker(deps.SecondFactor))
 	river.AddWorker(workers, NewVerifySendingDomainWorker(entClient, deps.SendingDomains))
 	river.AddWorker(workers, NewRunContactImportWorker(entClient, deps.ContactImports, now))
-	river.AddWorker(workers, NewSweepContactImportsWorker(deps.ContactImports, entClient))
 	river.AddWorker(workers, NewRecoverContactImportWorker(deps.ContactImports, entClient))
-	river.AddWorker(workers, NewRecheckSendingDomainsWorker(deps.SendingDomains))
 	river.AddWorker(workers, NewVerifyJoinDomainWorker(deps.JoinDomains))
-	river.AddWorker(workers, NewRecheckJoinDomainsWorker(deps.JoinDomains))
 	river.AddWorker(workers, NewVerifyTrackingDomainWorker(deps.TrackingDomains))
-	river.AddWorker(workers, NewRecheckTrackingDomainsWorker(deps.TrackingDomains))
-	// SES send quota discovery (ADR 0023): refreshed hourly because quotas grow as an
-	// account matures, and on Integration save by the API handlers.
-	river.AddWorker(workers, NewRefreshSendQuotasWorker(entClient, deps.Integrations))
+	// An Integration's send quota, refreshed on its save by the API handlers (ADR 0023).
 	river.AddWorker(workers, NewRefreshIntegrationQuotaWorker(entClient, deps.Integrations))
 	river.AddWorker(workers, NewReleaseWebhookWorker(entClient, deps.Integrations))
-	river.AddWorker(workers, NewPurgeAuthAttemptsWorker(entClient, now))
-	river.AddWorker(workers, NewRefreshPrivateRelayWorker(deps.Machine))
-	river.AddWorker(workers, NewPruneTrackingAttemptsWorker(entClient, now))
-	river.AddWorker(workers, NewPruneEventsWorker(deps.EventRetention))
-	river.AddWorker(workers, NewPruneSkippedEntriesWorker(deps.Automations, entClient, deps.Retention.Events))
-	river.AddWorker(workers, NewPruneFrequencyCountsWorker(deps.FrequencyCaps, entClient))
-	river.AddWorker(workers, NewDateTickWorker(entClient, deps.Automations))
 	river.AddWorker(workers, NewDecideOccurrencesWorker(entClient, stepper))
 	river.AddWorker(workers, NewObserveAttentionWorker(entClient, deps.Attention))
-	river.AddWorker(workers, NewAttentionTickWorker(entClient, deps.Endpoints))
-	river.AddWorker(workers, NewPruneMessagesWorker(deps.MessageRetention))
 	river.AddWorker(workers, NewPruneWorkspaceMessagesWorker(deps.MessageRetention))
 	// The withdrawal of tracking a default turned to dont_track queues (ADR 0120).
 	river.AddWorker(workers, NewWithdrawUngrantedWorker(entClient, deps.TrackingWithdrawal))
-	river.AddWorker(workers, NewPruneCapturedMessagesWorker(deps.CapturedMessages, deps.Retention.CapturedMessages))
-	river.AddWorker(workers, NewPruneUnverifiedUsersWorker(deps.Users, deps.Retention.UnverifiedUsers))
-	river.AddWorker(workers, NewPrunePasskeyChallengesWorker(deps.Passkeys))
-	river.AddWorker(workers, NewPrunePendingSignupsWorker(deps.Users))
-	river.AddWorker(workers, NewPruneStartTokensWorker(entClient, deps.Chats))
-	river.AddWorker(workers, NewEraseWorkspacesWorker(deps.Deletion))
 	// The consumers of the domain events (EventConsumers). Those that queue the work an event
 	// calls for queue it through the client itself, which exists once the workers are registered.
 	river.AddWorker(workers, NewBroadcastUnsubscribeEventWorker(entClient, deps.Broadcasts))
@@ -235,17 +203,24 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 		dispatcher = deps.Webhooks(dispatcher)
 	}
 
-	extraPeriodic := instanceJobs(workers, deps)
+	// The core's periodic jobs, each worker registered with its schedule, then the extensions'.
+	var periodicJobs []*river.PeriodicJob
+	for _, p := range corePeriodic(deps) {
+		p.add(workers)
+		periodicJobs = append(periodicJobs, p.job)
+	}
 	for _, e := range ext {
 		if e.Workers != nil {
 			e.Workers(workers)
 		}
-		extraPeriodic = append(extraPeriodic, e.PeriodicJobs...)
+		for _, p := range e.Every {
+			periodicJobs = append(periodicJobs, every(p.Interval)(p.Args))
+		}
 	}
 	river.AddWorker(workers, NewWebhookEventWorker(entClient, dispatcher))
 
 	logger := slog.Default()
-	cfg := newRiverConfig(deps.Workspaces, workers, logger, extraPeriodic...)
+	cfg := newRiverConfig(deps.Workspaces, workers, logger, periodicJobs)
 	if driver.SupportsListener() {
 		// A notification brings every new job at once; the poll only catches one that was missed
 		// (the listener reconnecting), so it can be slow.
@@ -326,9 +301,9 @@ func Queues() map[string]river.QueueConfig {
 	}
 }
 
-// newRiverConfig builds the river config; extra are the Edition's periodic jobs, added to
-// core's.
-func newRiverConfig(ws *workspaces.Module, workers *river.Workers, logger *slog.Logger, extra ...*river.PeriodicJob) *river.Config {
+// newRiverConfig builds the river config with periodic, the core's periodic jobs and then the
+// extensions'.
+func newRiverConfig(ws *workspaces.Module, workers *river.Workers, logger *slog.Logger, periodic []*river.PeriodicJob) *river.Config {
 	cfg := WorkerConfig(ws)
 	cfg.CompletedJobRetentionPeriod = completedJobRetention
 	cfg.CancelledJobRetentionPeriod = cancelledJobRetention
@@ -339,72 +314,104 @@ func newRiverConfig(ws *workspaces.Module, workers *river.Workers, logger *slog.
 	cfg.Workers = workers
 	cfg.Logger = logger
 	cfg.ErrorHandler = NewErrorHandler(logger)
-	cfg.PeriodicJobs = periodicJobs(extra)
+	cfg.PeriodicJobs = periodic
 	return cfg
 }
 
-// every is the periodic job of args every interval, which also runs at start.
-func every(interval time.Duration, args river.JobArgs) *river.PeriodicJob {
-	return river.NewPeriodicJob(river.PeriodicInterval(interval),
-		func() (river.JobArgs, *river.InsertOpts) { return args, nil },
-		&river.PeriodicJobOpts{RunOnStart: true})
-}
+// schedule makes the periodic job of args: when river queues it.
+type schedule func(args river.JobArgs) *river.PeriodicJob
 
-// dailyUTC is the periodic job of args once a day at hour:00 UTC, an off-peak hour, as river's
-// docs schedule a periodic job at a time of day (robfig/cron). It does not run at start.
-func dailyUTC(hour int, args river.JobArgs) *river.PeriodicJob {
-	schedule, err := cron.ParseStandard(fmt.Sprintf("CRON_TZ=UTC 0 %d * * *", hour))
-	if err != nil {
-		panic(fmt.Sprintf("jobs: the daily schedule at %d: %v", hour, err))
+// every queues args every interval, and once at start.
+func every(interval time.Duration) schedule {
+	return func(args river.JobArgs) *river.PeriodicJob {
+		return river.NewPeriodicJob(river.PeriodicInterval(interval),
+			func() (river.JobArgs, *river.InsertOpts) { return args, nil },
+			&river.PeriodicJobOpts{RunOnStart: true})
 	}
-	return river.NewPeriodicJob(schedule,
-		func() (river.JobArgs, *river.InsertOpts) { return args, nil }, nil)
 }
 
-// periodicJobs are core's periodic jobs, then extra, the Edition's.
-func periodicJobs(extra []*river.PeriodicJob) []*river.PeriodicJob {
-	return append([]*river.PeriodicJob{
+// dailyUTC queues args once a day at hour:00 UTC, an off-peak hour, as river's docs schedule a
+// periodic job at a time of day (robfig/cron). It does not run at start.
+func dailyUTC(hour int) schedule {
+	return func(args river.JobArgs) *river.PeriodicJob {
+		cronSchedule, err := cron.ParseStandard(fmt.Sprintf("CRON_TZ=UTC 0 %d * * *", hour))
+		if err != nil {
+			panic(fmt.Sprintf("jobs: the daily schedule at %d: %v", hour, err))
+		}
+		return river.NewPeriodicJob(cronSchedule,
+			func() (river.JobArgs, *river.InsertOpts) { return args, nil }, nil)
+	}
+}
+
+// periodic is one of the core's periodic jobs: its worker, which add registers, and the job river
+// queues on its schedule.
+type periodic struct {
+	add func(*river.Workers)
+	job *river.PeriodicJob
+}
+
+// scheduled pairs worker with when its args A are queued, so a schedule never names other args
+// than its worker works.
+func scheduled[A river.JobArgs](when schedule, worker river.Worker[A]) periodic {
+	var args A
+	return periodic{
+		add: func(workers *river.Workers) { river.AddWorker(workers, worker) },
+		job: when(args),
+	}
+}
+
+// corePeriodic are the core's periodic jobs over deps, each worker with its schedule: a periodic
+// job is added here and nowhere else.
+func corePeriodic(deps Deps) []periodic {
+	entClient := deps.Ent
+	return []periodic{
 		// Re-validate every Sending domain's DKIM DNS periodically so a record
 		// that disappears flips the domain back to unverified (ADR 0010).
-		every(15*time.Minute, RecheckSendingDomainsArgs{}),
-		every(15*time.Minute, RecheckJoinDomainsArgs{}),
+		scheduled[RecheckSendingDomainsArgs](every(15*time.Minute), NewRecheckSendingDomainsWorker(deps.SendingDomains)),
+		scheduled[RecheckJoinDomainsArgs](every(15*time.Minute), NewRecheckJoinDomainsWorker(deps.JoinDomains)),
 		// Tracking domains are re-checked on their own cadence (ADR 0038, ADR 0071).
-		every(15*time.Minute, RecheckTrackingDomainsArgs{}),
+		scheduled[RecheckTrackingDomainsArgs](every(15*time.Minute), NewRecheckTrackingDomainsWorker(deps.TrackingDomains)),
 		// Decide the occurrences of the date Triggers, within a minute of their local time (ADR 0126).
-		every(time.Minute, DateTickArgs{}),
-		every(5*time.Minute, AttentionTickArgs{}),
-		every(time.Hour, RefreshSendQuotasArgs{}),
+		scheduled[DateTickArgs](every(time.Minute), NewDateTickWorker(entClient, deps.Automations)),
+		scheduled[AttentionTickArgs](every(5*time.Minute), NewAttentionTickWorker(entClient, deps.Endpoints)),
+		// SES send quota discovery (ADR 0023): refreshed hourly because quotas grow as an
+		// account matures.
+		scheduled[RefreshSendQuotasArgs](every(time.Hour), NewRefreshSendQuotasWorker(entClient, deps.Integrations)),
 		// Drop failed-attempt rows past their window (ADR 0025).
-		every(time.Hour, PurgeAuthAttemptsArgs{}),
+		scheduled(every(time.Hour), NewPruneWorker[PurgeAuthAttemptsArgs](deps)),
 		// Remind Users a day before their Two-factor grace ends (ADR 0020).
-		every(secondFactorReminderInterval, RemindSecondFactorArgs{}),
+		scheduled[RemindSecondFactorArgs](every(secondFactorReminderInterval), NewRemindSecondFactorWorker(deps.SecondFactor)),
 		// Refresh the iCloud Private Relay egress ranges machine detection reads (ADR 0053).
-		every(privateRelayRefreshInterval, RefreshPrivateRelayArgs{}),
+		scheduled[RefreshPrivateRelayArgs](every(privateRelayRefreshInterval), NewRefreshPrivateRelayWorker(deps.Machine)),
+		// Look up the Mailbox providers of the recipient domains due one, and sweep the domains
+		// the delivery Events of the retention window or the retained messages name (ADR 0185).
+		scheduled[LookUpRecipientDomainsArgs](every(recipientDomainsLookupInterval), NewLookUpRecipientDomainsWorker(deps.MailboxProviders)),
+		scheduled[SweepRecipientDomainsArgs](every(recipientDomainsSweepInterval), NewSweepRecipientDomainsWorker(deps.MailboxProviders)),
 		// Delete expired analytical Events (ADR 0019).
-		dailyUTC(3, PruneEventsArgs{}),
-		every(time.Minute, PruneTrackingAttemptsArgs{}),
+		scheduled(dailyUTC(3), NewPruneWorker[PruneEventsArgs](deps)),
+		scheduled(every(time.Minute), NewPruneWorker[PruneTrackingAttemptsArgs](deps)),
 		// Delete the skipped entries into Automations past the same window (ADR 0127).
-		dailyUTC(3, PruneSkippedEntriesArgs{}),
+		scheduled(dailyUTC(3), NewPruneWorker[PruneSkippedEntriesArgs](deps)),
 		// Delete the Frequency cap's count rows past the longest period (ADR 0178).
-		dailyUTC(3, PruneFrequencyCountsArgs{}),
+		scheduled(dailyUTC(3), NewPruneWorker[PruneFrequencyCountsArgs](deps)),
 		// Delete expired Outbound messages, keeping their figures (ADR 0143).
-		dailyUTC(5, PruneMessagesArgs{}),
+		scheduled[PruneMessagesArgs](dailyUTC(5), NewPruneMessagesWorker(deps.MessageRetention)),
 		// Erase Workspaces whose 30-day deletion window has passed (ADR 0043).
-		every(workspaceErasureInterval, EraseWorkspacesArgs{}),
+		scheduled(every(workspaceErasureInterval), NewPruneWorker[EraseWorkspacesArgs](deps)),
 		// Delete stale Unverified Users (ADR 0030).
-		dailyUTC(4, PruneUnverifiedUsersArgs{}),
+		scheduled(dailyUTC(4), NewPruneWorker[PruneUnverifiedUsersArgs](deps)),
 		// Delete Captured messages past the Test inbox's retention window (ADR 0058).
-		dailyUTC(6, PruneCapturedMessagesArgs{}),
+		scheduled(dailyUTC(6), NewPruneWorker[PruneCapturedMessagesArgs](deps)),
 		// Delete spent Passkey challenges (ADR 0051).
-		dailyUTC(5, PrunePasskeyChallengesArgs{}),
+		scheduled(dailyUTC(5), NewPruneWorker[PrunePasskeyChallengesArgs](deps)),
 		// Delete the lapsed and used Start tokens (ADR 0076).
-		dailyUTC(4, PruneStartTokensArgs{}),
+		scheduled(dailyUTC(4), NewPruneWorker[PruneStartTokensArgs](deps)),
 		// Delete the CSV imports' abandoned uploads and expired reports, and queue again a run whose
 		// job is gone (ADR 0138).
-		every(time.Hour, SweepContactImportsArgs{}),
+		scheduled[SweepContactImportsArgs](every(time.Hour), NewSweepContactImportsWorker(deps.ContactImports, entClient)),
 		// Delete the expired pending sign-ups of the Sign-in providers hourly (ADR 0062).
-		every(pendingSignupsInterval, PrunePendingSignupsArgs{}),
-	}, extra...)
+		scheduled(every(pendingSignupsInterval), NewPruneWorker[PrunePendingSignupsArgs](deps)),
+	}
 }
 
 // NewInserter is the insert-only river client over db, for the transactional enqueues of

@@ -16,7 +16,7 @@ import (
 func listSendingDomains(t *testing.T, c *siteapi.Client) []int64 {
 	t.Helper()
 	list, err := c.SiteSendingDomainsList(t.Context(), siteapi.SiteSendingDomainsListParams{
-		WorkspaceId: fixtures.AcmePublicID,
+		WorkspaceId: fixtures.AcmeID,
 		PageSize:    siteapi.NewOptInt32(100),
 	})
 	require.NoError(t, err)
@@ -25,11 +25,11 @@ func listSendingDomains(t *testing.T, c *siteapi.Client) []int64 {
 
 func deleteSendingDomain(t *testing.T, c *siteapi.Client, id int64) error {
 	t.Helper()
-	return deleteSendingDomainOf(t, c, fixtures.AcmePublicID, id)
+	return deleteSendingDomainOf(t, c, fixtures.AcmeID, id)
 }
 
 // deleteSendingDomainOf deletes the Sending domain id of the Workspace as c.
-func deleteSendingDomainOf(t *testing.T, c *siteapi.Client, ws siteapi.WorkspaceId, id int64) error {
+func deleteSendingDomainOf(t *testing.T, c *siteapi.Client, ws siteapi.EntityId, id int64) error {
 	t.Helper()
 	return c.SiteSendingDomainsDelete(t.Context(), siteapi.SiteSendingDomainsDeleteParams{WorkspaceId: ws, ID: idStr(id)})
 }
@@ -42,16 +42,20 @@ func TestSiteSendingDomainsDelete(t *testing.T) {
 	ctx := t.Context()
 	id := int64(fixtures.SendingDomainUnverifiedID)
 
-	assert.NotContains(t, listSendingDomains(t, c), int64(fixtures.SendingDomainArchivedID), "a deleted fixture row is hidden")
+	listed := listSendingDomains(t, c)
+	assert.NotContains(t, listed, int64(fixtures.SendingDomainArchivedID), "a deleted fixture row is hidden")
 
-	require.NoError(t, deleteSendingDomain(t, c, id))
+	deleteErr := deleteSendingDomain(t, c, id)
+	require.NoError(t, deleteErr)
 
-	assert.NotContains(t, listSendingDomains(t, c), id)
-	opened, err := c.SiteSendingDomainsGet(ctx, siteapi.SiteSendingDomainsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(id)})
+	afterDelete := listSendingDomains(t, c)
+	assert.NotContains(t, afterDelete, id)
+	opened, err := c.SiteSendingDomainsGet(ctx, siteapi.SiteSendingDomainsGetParams{WorkspaceId: fixtures.AcmeID, ID: idStr(id)})
 	require.NoError(t, err)
 	assert.False(t, opened.DiscardedAt.IsNull())
 
-	assert.NoError(t, deleteSendingDomain(t, c, id), "deleting it again changes nothing")
+	againErr := deleteSendingDomain(t, c, id)
+	assert.NoError(t, againErr, "deleting it again changes nothing")
 }
 
 // A domain the Workspace deleted can be added again: a deleted row does not hold its name.
@@ -59,10 +63,11 @@ func TestSiteSendingDomainsDeletedNameIsReusable(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	require.NoError(t, deleteSendingDomain(t, c, fixtures.SendingDomainUnverifiedID))
+	deleteErr := deleteSendingDomain(t, c, fixtures.SendingDomainUnverifiedID)
+	require.NoError(t, deleteErr)
 
 	_, err := c.SiteSendingDomainsCreate(ctx, &siteapi.CreateSendingDomainInput{Domain: fixtures.SendingDomainUnverifiedDomain},
-		siteapi.SiteSendingDomainsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+		siteapi.SiteSendingDomainsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err, "a deleted name is free again")
 }
 
@@ -73,10 +78,10 @@ func TestSiteSendingDomainsDeletedOneIsNotVerified(t *testing.T) {
 	ctx := t.Context()
 	id := idStr(fixtures.SendingDomainArchivedID)
 
-	_, err := c.SiteSendingDomainsVerify(ctx, siteapi.SiteSendingDomainsVerifyParams{WorkspaceId: fixtures.AcmePublicID, ID: id})
+	_, err := c.SiteSendingDomainsVerify(ctx, siteapi.SiteSendingDomainsVerifyParams{WorkspaceId: fixtures.AcmeID, ID: id})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
-	row, err := c.SiteSendingDomainsGet(ctx, siteapi.SiteSendingDomainsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: id})
+	row, err := c.SiteSendingDomainsGet(ctx, siteapi.SiteSendingDomainsGetParams{WorkspaceId: fixtures.AcmeID, ID: id})
 	require.NoError(t, err)
 	assert.True(t, row.LastCheckedAt.Null, "no check ran")
 }
@@ -89,5 +94,6 @@ func TestSiteSendingDomainsDeleteRefusedWhileLiveWorkSendsFromIt(t *testing.T) {
 
 	refused := testhelper.SiteRefusal(t, deleteSendingDomain(t, c, fixtures.SendingDomainLaunchID), http.StatusConflict)
 	assert.Equal(t, map[siteapi.UsedByKind][]string{siteapi.UsedByKindBroadcast: {fixtures.BroadcastScheduledFromLaunchDomainName}}, usedBy(refused))
-	assert.Contains(t, listSendingDomains(t, c), int64(fixtures.SendingDomainLaunchID))
+	listed := listSendingDomains(t, c)
+	assert.Contains(t, listed, int64(fixtures.SendingDomainLaunchID))
 }

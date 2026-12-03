@@ -3,6 +3,7 @@ package events_test
 import (
 	"encoding/json"
 	"fmt"
+	"reflect"
 	"testing"
 
 	"github.com/samber/lo"
@@ -23,18 +24,26 @@ import (
 func deliveryBody(t *testing.T, env *testhelper.TestEnv, ev events.DomainEvent) []byte {
 	t.Helper()
 	ctx := t.Context()
-	before := len(env.QueuedEnvelopes(t))
 	require.NoError(t, env.Bus.WithinTx(ctx, func(_ *ent.Client, pub events.Publisher) error {
 		return pub.Publish(ctx, ev)
 	}))
-	envelopes := env.QueuedEnvelopes(t)
-	require.Len(t, envelopes, before+1)
-
-	queued := len(env.QueuedDeliveries(t))
-	env.PerformEventJobOf(t, jobs.WebhookEventArgs{}, envelopes[before])
-	after := env.QueuedDeliveries(t)
-	require.Len(t, after, queued+1)
-	return after[queued].Body
+	envelopes := env.QueuedEnvelopes(t, ev.EventName())
+	var matches []events.Envelope
+	for i := range envelopes {
+		queued, err := events.Decode(envelopes[i])
+		require.NoError(t, err)
+		if reflect.DeepEqual(queued, ev) {
+			matches = append(matches, envelopes[i])
+		}
+	}
+	names := lo.Map(matches, func(e events.Envelope, _ int) string { return e.Name })
+	require.Equal(t, []string{ev.EventName()}, names)
+	envelope := matches[0]
+	env.PerformEventJobOf(t, jobs.WebhookEventArgs{}, envelope)
+	deliveries := lo.Filter(env.QueuedDeliveries(t), func(d jobs.DeliverWebhookArgs, _ int) bool { return d.DeliveryID == envelope.SourceID() })
+	endpoints := lo.Map(deliveries, func(d jobs.DeliverWebhookArgs, _ int) int64 { return d.WorkspaceID })
+	require.Equal(t, []int64{envelope.WorkspaceID}, endpoints)
+	return deliveries[0].Body
 }
 
 // withoutPath returns body with the JSON object member at path removed, so a delivery
@@ -84,15 +93,15 @@ func TestPurgeWebhookJobsMatchesTheBodyDispatchBuilds(t *testing.T) {
 	// The paths the purge reads are in the body: the Contact id at its top level and under
 	// the data, the address under the data.
 	var payload struct {
-		ContactID string `json:"contactId"`
+		ContactID int64 `json:"contactId"`
 		Data      struct {
-			ContactID string `json:"contactId"`
+			ContactID int64  `json:"contactId"`
 			Email     string `json:"email"`
 		} `json:"data"`
 	}
 	require.NoError(t, json.Unmarshal(bystander, &payload))
-	assert.Equal(t, testhelper.ID(fixtures.ContactBystanderID), payload.ContactID)
-	assert.Equal(t, testhelper.ID(fixtures.ContactBystanderID), payload.Data.ContactID)
+	assert.EqualValues(t, fixtures.ContactBystanderID, payload.ContactID)
+	assert.EqualValues(t, fixtures.ContactBystanderID, payload.Data.ContactID)
 	assert.Equal(t, fixtures.ContactBystanderEmail, payload.Data.Email)
 	var numbered struct {
 		Data struct {

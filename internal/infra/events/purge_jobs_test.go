@@ -33,8 +33,8 @@ func TestPurgeJobsKeepsARunningJobAndRemovesAQueuedOne(t *testing.T) {
 	}))
 
 	left := env.JobsOf(t, jobkind.SendRecipient.Kind)
-	require.Len(t, left, 1)
-	assert.EqualValues(t, fixtures.BroadcastRecipientErasableSoloID, left[0]["recipient_id"])
+	recipients := lo.Map(left, func(job map[string]any, _ int) any { return job["recipient_id"] })
+	assert.Equal(t, []any{float64(fixtures.BroadcastRecipientErasableSoloID)}, recipients)
 }
 
 // river deletes a batch at a time: a purge with more queued jobs than one batch removes them
@@ -54,7 +54,8 @@ func TestPurgeJobsRemovesMoreThanOneBatch(t *testing.T) {
 		return pub.PurgeJobs(ctx, fixtures.InitechID, jobkind.SendRecipient, []int64{fixtures.BroadcastRecipientErasablePendingID})
 	}))
 
-	assert.Empty(t, env.JobsOf(t, jobkind.SendRecipient.Kind))
+	remainingJobs := env.JobsOf(t, jobkind.SendRecipient.Kind)
+	assert.Empty(t, remainingJobs)
 }
 
 // PurgeJobsIn purges in the Erasure's transaction the scope is bound to: the purge commits with it
@@ -72,12 +73,15 @@ func TestPurgeJobsInJoinsThePurgingTransactionOfTheScope(t *testing.T) {
 		return boom
 	})
 	require.ErrorIs(t, err, boom)
-	assert.Len(t, env.JobsOf(t, jobkind.SendRecipient.Kind), 1, "the purge rolls back with the transaction")
+	queued := env.JobsOf(t, jobkind.SendRecipient.Kind)
+	recipients := lo.Map(queued, func(job map[string]any, _ int) any { return job["recipient_id"] })
+	assert.Equal(t, []any{float64(fixtures.BroadcastRecipientErasablePendingID)}, recipients, "the purge rolls back with the transaction")
 
 	require.NoError(t, env.Bus.WithinScopedPurgeTx(ctx, scope, func(ts *ent.Scoped, _ events.PurgingPublisher) error {
 		return env.Bus.PurgeJobsIn(ctx, ts, jobkind.SendRecipient, ids)
 	}))
-	assert.Empty(t, env.JobsOf(t, jobkind.SendRecipient.Kind), "the purge commits with the transaction")
+	remainingJobs := env.JobsOf(t, jobkind.SendRecipient.Kind)
+	assert.Empty(t, remainingJobs, "the purge commits with the transaction")
 }
 
 // Only the Erasure's transaction purges: a scope bound to another transaction of the bus is
@@ -94,7 +98,9 @@ func TestPurgeJobsInRefusesAScopeOutsideAPurgingTransaction(t *testing.T) {
 		require.ErrorIs(t, env.Bus.PurgeJobsIn(ctx, ts, jobkind.SendRecipient, ids), events.ErrNotPurging)
 		return nil
 	}))
-	assert.Len(t, env.JobsOf(t, jobkind.SendRecipient.Kind), 1)
+	queued := env.JobsOf(t, jobkind.SendRecipient.Kind)
+	recipients := lo.Map(queued, func(job map[string]any, _ int) any { return job["recipient_id"] })
+	assert.Equal(t, []any{float64(fixtures.BroadcastRecipientErasablePendingID)}, recipients)
 }
 
 // A refusal's reach-back names the Destination that refused: the purge of a Destination's jobs

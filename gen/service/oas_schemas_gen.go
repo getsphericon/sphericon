@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 	"github.com/go-faster/errors"
 )
 
@@ -41,7 +40,7 @@ func (s *BearerAuth) SetRoles(val []string) {
 
 type EmailAddress string
 
-type EntityId publicid.ID
+type EntityId int64
 
 // The outcome of clearing a hold.
 // Ref: #/components/schemas/HoldClearResult
@@ -795,7 +794,6 @@ const (
 	ProblemCodeEmailVerificationRequired ProblemCode = "email_verification_required"
 	ProblemCodePermissionRequired        ProblemCode = "permission_required"
 	ProblemCodeMigrationsPending         ProblemCode = "migrations_pending"
-	ProblemCodeAcceptancePending         ProblemCode = "acceptance_pending"
 	ProblemCodeRevisionChanged           ProblemCode = "revision_changed"
 	ProblemCodePostalAddressRequired     ProblemCode = "postal_address_required"
 	ProblemCodeConfirmationEmailRequired ProblemCode = "confirmation_email_required"
@@ -808,7 +806,6 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodeEmailVerificationRequired,
 		ProblemCodePermissionRequired,
 		ProblemCodeMigrationsPending,
-		ProblemCodeAcceptancePending,
 		ProblemCodeRevisionChanged,
 		ProblemCodePostalAddressRequired,
 		ProblemCodeConfirmationEmailRequired,
@@ -825,8 +822,6 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodePermissionRequired:
 		return []byte(s), nil
 	case ProblemCodeMigrationsPending:
-		return []byte(s), nil
-	case ProblemCodeAcceptancePending:
 		return []byte(s), nil
 	case ProblemCodeRevisionChanged:
 		return []byte(s), nil
@@ -853,9 +848,6 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodeMigrationsPending:
 		*s = ProblemCodeMigrationsPending
-		return nil
-	case ProblemCodeAcceptancePending:
-		*s = ProblemCodeAcceptancePending
 		return nil
 	case ProblemCodeRevisionChanged:
 		*s = ProblemCodeRevisionChanged
@@ -1261,7 +1253,7 @@ type ServiceTrackingHostChange struct {
 	// The Tracking domain's host.
 	Host string `json:"host"`
 	// The Workspace that held the host at this change.
-	WorkspaceId WorkspaceId `json:"workspaceId"`
+	WorkspaceId EntityId `json:"workspaceId"`
 	// What the host became; `removed` is the explicit report that it left the verified states. Entries of
 	// one host arrive in the order they happened, so the last one read is its current state.
 	State ServiceTrackingHostState `json:"state"`
@@ -1275,7 +1267,7 @@ func (s *ServiceTrackingHostChange) GetHost() string {
 }
 
 // GetWorkspaceId returns the value of WorkspaceId.
-func (s *ServiceTrackingHostChange) GetWorkspaceId() WorkspaceId {
+func (s *ServiceTrackingHostChange) GetWorkspaceId() EntityId {
 	return s.WorkspaceId
 }
 
@@ -1295,7 +1287,7 @@ func (s *ServiceTrackingHostChange) SetHost(val string) {
 }
 
 // SetWorkspaceId sets the value of WorkspaceId.
-func (s *ServiceTrackingHostChange) SetWorkspaceId(val WorkspaceId) {
+func (s *ServiceTrackingHostChange) SetWorkspaceId(val EntityId) {
 	s.WorkspaceId = val
 }
 
@@ -1699,8 +1691,8 @@ func (s *ServiceWorkspaceOwner) SetEmailVerifiedAt(val NilTimestamp) {
 // Ref: #/components/schemas/ServiceWorkspaceResource
 type ServiceWorkspaceResource struct {
 	// The Workspace id: its short opaque public address (ADR 0043).
-	ID   WorkspaceId `json:"id"`
-	Name string      `json:"name"`
+	ID   EntityId `json:"id"`
+	Name string   `json:"name"`
 	// When the Workspace was created.
 	CreatedAt Timestamp `json:"createdAt"`
 	// When the Workspace was deleted; null while it is live or after a restore. Its 30-day window runs
@@ -1714,7 +1706,7 @@ type ServiceWorkspaceResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *ServiceWorkspaceResource) GetID() WorkspaceId {
+func (s *ServiceWorkspaceResource) GetID() EntityId {
 	return s.ID
 }
 
@@ -1744,7 +1736,7 @@ func (s *ServiceWorkspaceResource) GetOwners() []ServiceWorkspaceOwner {
 }
 
 // SetID sets the value of ID.
-func (s *ServiceWorkspaceResource) SetID(val WorkspaceId) {
+func (s *ServiceWorkspaceResource) SetID(val EntityId) {
 	s.ID = val
 }
 
@@ -1777,13 +1769,13 @@ func (s *ServiceWorkspaceResource) SetOwners(val []ServiceWorkspaceOwner) {
 // Ref: #/components/schemas/SoleOwnedWorkspace
 type SoleOwnedWorkspace struct {
 	// The Workspace id.
-	ID WorkspaceId `json:"id"`
+	ID EntityId `json:"id"`
 	// Display name.
 	Name string `json:"name"`
 }
 
 // GetID returns the value of ID.
-func (s *SoleOwnedWorkspace) GetID() WorkspaceId {
+func (s *SoleOwnedWorkspace) GetID() EntityId {
 	return s.ID
 }
 
@@ -1793,7 +1785,7 @@ func (s *SoleOwnedWorkspace) GetName() string {
 }
 
 // SetID sets the value of ID.
-func (s *SoleOwnedWorkspace) SetID(val WorkspaceId) {
+func (s *SoleOwnedWorkspace) SetID(val EntityId) {
 	s.ID = val
 }
 
@@ -2026,13 +2018,11 @@ func (s *UsedByKind) UnmarshalText(data []byte) error {
 	}
 }
 
-type WorkspaceId string
-
 // The figures of one Workspace for one Usage period.
 // Ref: #/components/schemas/WorkspaceUsageResource
 type WorkspaceUsageResource struct {
 	// The Workspace.
-	WorkspaceId WorkspaceId `json:"workspaceId"`
+	WorkspaceId EntityId `json:"workspaceId"`
 	// The Usage period: the calendar month in UTC, as YYYY-MM.
 	Period string `json:"period"`
 	// One figure per metric.
@@ -2040,7 +2030,7 @@ type WorkspaceUsageResource struct {
 }
 
 // GetWorkspaceId returns the value of WorkspaceId.
-func (s *WorkspaceUsageResource) GetWorkspaceId() WorkspaceId {
+func (s *WorkspaceUsageResource) GetWorkspaceId() EntityId {
 	return s.WorkspaceId
 }
 
@@ -2055,7 +2045,7 @@ func (s *WorkspaceUsageResource) GetFigures() []UsageFigure {
 }
 
 // SetWorkspaceId sets the value of WorkspaceId.
-func (s *WorkspaceUsageResource) SetWorkspaceId(val WorkspaceId) {
+func (s *WorkspaceUsageResource) SetWorkspaceId(val EntityId) {
 	s.WorkspaceId = val
 }
 

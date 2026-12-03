@@ -340,6 +340,7 @@ func (c *InputsImpl) BroadcastUpdate(source *site.UpdateBroadcastInput) (broadca
 func (c *InputsImpl) BroadcastsListFilter(source site.SiteBroadcastsListParams) broadcasts.ListFilter {
 	var broadcastsListFilter broadcasts.ListFilter
 	broadcastsListFilter.Archived = boolIn(source.Archived)
+	broadcastsListFilter.Name = stringIn(source.Name)
 	broadcastsListFilter.Statuses = c.BroadcastStatuses(source.Status)
 	broadcastsListFilter.Channel = broadcastChannelPtrIn(c, source.Channel)
 	// broadcastsListFilter.Order: ignore
@@ -1051,16 +1052,6 @@ func (c *InputsImpl) PostalAddress(source site.PostalAddressInput) postaladdress
 	postaladdressAddress.PostalCode = stringIn(source.PostalCode)
 	return postaladdressAddress
 }
-func (c *InputsImpl) ReAcceptances(source []site.SiteAcceptance) []consentrecords.ReAcceptance {
-	var consentrecordsReAcceptanceList []consentrecords.ReAcceptance
-	if source != nil {
-		consentrecordsReAcceptanceList = make([]consentrecords.ReAcceptance, len(source))
-		for i := 0; i < len(source); i++ {
-			consentrecordsReAcceptanceList[i] = c.siteapiSiteAcceptanceToConsentrecordsReAcceptance(source[i])
-		}
-	}
-	return consentrecordsReAcceptanceList
-}
 func (c *InputsImpl) RemoveTagStepIn(source site.RemoveTagStepInput) automationstep.RemoveTag {
 	var automationstepRemoveTag automationstep.RemoveTag
 	automationstepRemoveTag.Tag = source.Tag
@@ -1254,8 +1245,8 @@ func (c *InputsImpl) SendingWindowChannelIn(source site.SendingWindowChannel) ch
 func (c *InputsImpl) SendingWindowHoursIn(source site.SendingWindowHoursInput) workspaces.OpenHours {
 	var workspacesOpenHours workspaces.OpenHours
 	workspacesOpenHours.Day = c.WeekdayIn(source.Day)
-	workspacesOpenHours.OpensAt = minuteOfDayIn(source.OpensAt)
-	workspacesOpenHours.ClosesAt = minuteOfDayIn(source.ClosesAt)
+	workspacesOpenHours.StartMinute = minuteOfDayIn(source.StartMinute)
+	workspacesOpenHours.EndMinute = minuteOfDayIn(source.EndMinute)
 	return workspacesOpenHours
 }
 func (c *InputsImpl) SendingWindowIn(source site.SendingWindowInput) workspaces.SendingWindow {
@@ -1694,7 +1685,7 @@ func (c *InputsImpl) WorkspaceCreate(source *site.SiteCreateWorkspaceInput) work
 func (c *InputsImpl) WorkspaceRestore(source site.SiteWorkspacesRestoreParams) workspaceview.RestoreInput {
 	var workspaceviewRestoreInput workspaceview.RestoreInput
 	// workspaceviewRestoreInput.UserID: ignore
-	workspaceviewRestoreInput.PublicID = string(source.ID)
+	workspaceviewRestoreInput.WorkspaceID = int64(source.ID)
 	// workspaceviewRestoreInput.Actor: ignore
 	// workspaceviewRestoreInput.StrongSession: ignore
 	return workspaceviewRestoreInput
@@ -1741,12 +1732,6 @@ func (c *InputsImpl) siteapiRuleActionInputToHttpspecCall(source site.RuleAction
 	httpspecCall.Secret = signingSecretIn(source.Secret)
 	httpspecCall.ClearSecret = boolIn(source.ClearSecret)
 	return httpspecCall
-}
-func (c *InputsImpl) siteapiSiteAcceptanceToConsentrecordsReAcceptance(source site.SiteAcceptance) consentrecords.ReAcceptance {
-	var consentrecordsReAcceptance consentrecords.ReAcceptance
-	consentrecordsReAcceptance.Key = string(source.Key)
-	consentrecordsReAcceptance.Version = string(source.Version)
-	return consentrecordsReAcceptance
 }
 func (c *InputsImpl) siteapiSiteSignupItemAnswerToConsentrecordsAnswer(source site.SiteSignupItemAnswer) consentrecords.Answer {
 	var consentrecordsAnswer consentrecords.Answer

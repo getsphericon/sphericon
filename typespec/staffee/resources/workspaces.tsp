@@ -35,7 +35,7 @@ model StaffSuspension {
  * content or Events (ADR 0026). */
 model StaffWorkspaceResource {
   /** The Workspace id: its short opaque public address (ADR 0043) */
-  id: WorkspaceId;
+  id: EntityId;
 
   name: string;
 
@@ -84,8 +84,9 @@ model StaffRate {
   /** The population the rate is over */
   denominator: int32;
 
-  /** numerator / denominator; null (undefined) when fewer sends than the volume floor
-   * were made in the window, never reported as 0 */
+  /** numerator / denominator; null (undefined) under the rate's floor: for the Bounce rate
+   * fewer sends than the volume floor in the window, for the Complaint rate fewer deliveries to
+   * the mailbox providers that report complaints than the complaint floor; never reported as 0 */
   rate: float64 | null;
 }
 
@@ -97,8 +98,12 @@ model StaffDomainRates {
   /** The domain the rates are for */
   domain: string;
 
-  /** Complaints over delivered mail; the rate is null when nothing was delivered in the window */
+  /** Complaints over deliveries, both to the mailbox providers that report complaints */
   complaintRate: StaffRate;
+
+  /** The share of the window's deliveries the Complaint rate counts: its deliveries over every
+   * delivery; the rate is null when nothing was delivered */
+  complaintCoverage: StaffRate;
 
   /** Hard bounces over sent */
   bounceRate: StaffRate;
@@ -110,8 +115,12 @@ model StaffDeliverability {
   /** Length of the trailing window, in hours */
   windowHours: int32;
 
-  /** Fewest sends in the window (per Sending domain) for a rate to be defined */
+  /** Fewest sends in the window (per Sending domain) for the Bounce rate to be defined */
   volumeFloor: int32;
+
+  /** Fewest deliveries to the mailbox providers that report complaints in the window (per
+   * Sending domain) for the Complaint rate to be defined */
+  complaintFloor: int32;
 
   /** Messages sent in the window across all Sending domains */
   sendVolume: int32;
@@ -231,15 +240,13 @@ namespace StaffWorkspaces {
   /** One Workspace's metadata, suspension state, rates and send volume */
   @route("/{workspaceId}")
   @get
-  op get(@path workspaceId: WorkspaceId):
-    | StaffWorkspaceDetailResource
-    | Problem;
+  op get(@path workspaceId: EntityId): StaffWorkspaceDetailResource | Problem;
 
   /** Suspend a Workspace's outbound sending (ADR 0007) with a required reason, as the
    * signed-in Staff member. Idempotent: an already-suspended Workspace is left as it was. */
   @route("/{workspaceId}/suspend")
   @post
-  op suspend(@path workspaceId: WorkspaceId, @body body: StaffSuspendInput):
+  op suspend(@path workspaceId: EntityId, @body body: StaffSuspendInput):
     | StaffWorkspaceChange
     | Problem;
 
@@ -247,26 +254,26 @@ namespace StaffWorkspaces {
    * not suspended is left as it was. */
   @route("/{workspaceId}/unsuspend")
   @post
-  op unsuspend(@path workspaceId: WorkspaceId): StaffWorkspaceChange | Problem;
+  op unsuspend(@path workspaceId: EntityId): StaffWorkspaceChange | Problem;
 
   /** Exempt a Workspace from the abuse detector (ADR 0026): it is neither warned nor
    * frozen automatically, but stays listed with its rates and can still be suspended by
    * hand. Audited. Idempotent. */
   @route("/{workspaceId}/exempt")
   @post
-  op exempt(@path workspaceId: WorkspaceId): StaffWorkspaceChange | Problem;
+  op exempt(@path workspaceId: EntityId): StaffWorkspaceChange | Problem;
 
   /** Police a Workspace by the abuse detector again. Audited. Idempotent. */
   @route("/{workspaceId}/unexempt")
   @post
-  op unexempt(@path workspaceId: WorkspaceId): StaffWorkspaceChange | Problem;
+  op unexempt(@path workspaceId: EntityId): StaffWorkspaceChange | Problem;
 
   /** Set a Workspace's Send cap (ADR 0067) as the signed-in Staff member: its sends beyond it in a
    * rolling 24 hours are deferred, not refused. Audited. Idempotent. Not found on an Instance that
    * has no Send caps. */
   @route("/{workspaceId}/send-cap")
   @put
-  op setSendCap(@path workspaceId: WorkspaceId, @body body: StaffSendCapInput):
+  op setSendCap(@path workspaceId: EntityId, @body body: StaffSendCapInput):
     | StaffSendCapChange
     | Problem;
 
@@ -274,5 +281,5 @@ namespace StaffWorkspaces {
    * Idempotent. Not found on an Instance that has no Send caps. */
   @route("/{workspaceId}/send-cap")
   @delete
-  op clearSendCap(@path workspaceId: WorkspaceId): StaffSendCapChange | Problem;
+  op clearSendCap(@path workspaceId: EntityId): StaffSendCapChange | Problem;
 }

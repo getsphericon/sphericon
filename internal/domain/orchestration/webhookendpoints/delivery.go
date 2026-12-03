@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
+	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 )
 
@@ -24,7 +25,7 @@ const (
 type DeliverInput struct {
 	EventName, DeliveryID string
 	Body                  []byte
-	Attempt               httpcall.Attempt
+	Attempt               jobrun.Attempt
 }
 
 // Deliver makes one attempt at a queued delivery to e, the endpoint loaded by the job, through
@@ -32,28 +33,21 @@ type DeliverInput struct {
 // (RecordDelivery, which may disable it and tell its owners) and decides what the job does next by
 // the Subscription policy. A disabled endpoint receives nothing. A receiver that never lets up
 // cancels the delivery; the last attempt's failure is left to end the job as exhausted.
-func (m *Module) Deliver(ctx context.Context, s *ent.Scoped, e *ent.WebhookEndpoint, in DeliverInput) (httpcall.Execution, error) {
+func (m *Module) Deliver(ctx context.Context, s *ent.Scoped, e *ent.WebhookEndpoint, in DeliverInput) (jobrun.Outcome, error) {
 	to, ok, err := m.DeliveryTo(e)
 	if err != nil || !ok {
-		return httpcall.Execution{}, err
+		return jobrun.Outcome{}, err
 	}
 	res, sendErr := m.send(ctx, to.URL, to.Secret, in.EventName, in.DeliveryID, in.Body)
 	if err := m.recordDelivery(ctx, s, e, sendErr, func(ts *ent.Scoped) error {
 		return m.saveAttempt(ctx, ts, e.ID, in.DeliveryID, in.EventName, res)
 	}); err != nil {
-		return httpcall.Execution{}, err
+		return jobrun.Outcome{}, err
 	}
 	if sendErr == nil {
-		return httpcall.Execution{}, nil
+		return jobrun.Outcome{}, nil
 	}
-	decision := httpcall.Subscription.Decide(sendErr, in.Attempt, m.now())
-	switch {
-	case decision.Outcome == httpcall.Wait:
-		return httpcall.Execution{Wait: decision.Wait}, nil
-	case decision.Outcome == httpcall.GiveUp && decision.Reason != httpcall.AttemptsExhausted:
-		return httpcall.Execution{Cancel: sendErr}, nil
-	}
-	return httpcall.Execution{Retry: sendErr}, nil
+	return httpcall.Subscription.Decide(sendErr, in.Attempt, m.now()).JobOutcome(sendErr), nil
 }
 
 // RecordDelivery applies an outcome to the current failure run, in commit order, at the Instance
@@ -71,16 +65,16 @@ func (m *Module) RecordDelivery(ctx context.Context, s *ent.Scoped, e *ent.Webho
 var errDisableNeedsLock = errors.New("webhook disable needs the workspace lock")
 
 func (m *Module) recordDelivery(ctx context.Context, s *ent.Scoped, e *ent.WebhookEndpoint, sendErr error, saveAttempt func(*ent.Scoped) error) error {
-	change := HealthChange{Trigger: Succeed, At: m.now()}
+	outcome := HealthChange{Trigger: Succeed, At: m.now()}
 	if sendErr != nil {
 		failure, ok := errors.AsType[*webhook.DeliveryError](sendErr)
 		if !ok {
 			return nil // not a delivery outcome (for example, an unusable secret)
 		}
-		change.Failure = failure
-		change.Trigger = Fail
+		outcome.Failure = failure
+		outcome.Trigger = Fail
 		if webhook.RateLimited(sendErr) != nil {
-			change.Trigger = RateLimit
+			outcome.Trigger = RateLimit
 		}
 	}
 	record := func(ts *ent.Scoped, pub events.Publisher, locked bool) error {
@@ -91,11 +85,10 @@ func (m *Module) recordDelivery(ctx context.Context, s *ent.Scoped, e *ent.Webho
 		if err != nil {
 			return err
 		}
+		change := outcome.Judge(before)
 		stale := generation(before) != generation(e) || before.DisabledAt != nil
-		if !locked && !stale && change.Trigger == Fail {
-			if _, disables := disableReason(before, change.Failure, change.At); disables {
-				return errDisableNeedsLock
-			}
+		if !locked && !stale && change.Reason != "" {
+			return errDisableNeedsLock
 		}
 		if saveAttempt != nil {
 			if err := saveAttempt(ts); err != nil {
@@ -105,7 +98,7 @@ func (m *Module) recordDelivery(ctx context.Context, s *ent.Scoped, e *ent.Webho
 		if stale {
 			return nil
 		}
-		machine := HealthMachine(before, change, m.deliveryStorage(ts, pub, before, change))
+		machine := HealthMachine(before, change, m.deliveryWrites(ts, pub, before, change))
 		return machine.FireCtx(ctx, change.Trigger)
 	}
 	s = events.Unaudited(s)
@@ -125,24 +118,30 @@ func (m *Module) recordDelivery(ctx context.Context, s *ent.Scoped, e *ent.Webho
 	})
 }
 
-// deliveryStorage is the health storage of a delivery outcome, joining RecordDelivery's
-// transaction: the conditional write of the run, then automatic disabling, conditional on the
-// endpoint as loaded, its audited write and the publication of its notification event.
-func (m *Module) deliveryStorage(ts *ent.Scoped, pub events.Publisher, before *ent.WebhookEndpoint, change HealthChange) lifecycle.Storage[HealthState] {
-	return lifecycle.Storage[HealthState]{Write: func(ctx context.Context, _, to HealthState) (bool, error) {
-		if change.Trigger == Succeed && healthState(before) == Healthy {
-			// Nothing to record: the run is checked, not written, as a write that changes nothing
-			// would only move the moment of the last write.
-			if err := keepRun(ctx, ts, before); err != nil {
-				return false, err
+// deliveryWrites are the health writes of a delivery outcome, joining RecordDelivery's transaction:
+// each is the conditional write of the run, held only while the endpoint is as the delivery read it.
+func (m *Module) deliveryWrites(ts *ent.Scoped, pub events.Publisher, before *ent.WebhookEndpoint, change HealthChange) HealthWrites {
+	run := func() *ent.WebhookEndpointHealthScopedUpdate {
+		return ts.WebhookEndpointHealth().Update().Where(deliveredRunOf(before)...)
+	}
+	return HealthWrites{
+		Succeed: lifecycle.Storage[HealthState]{Write: func(ctx context.Context, from, to HealthState) (bool, error) {
+			if from == to {
+				// A healthy endpoint stays healthy, with nothing to record: the run is checked, not
+				// written, as a write that changes nothing would only move the moment of the last write.
+				err := keepRun(ctx, ts, before)
+				return err == nil, err
 			}
-			return true, nil
-		}
-		u := ts.WebhookEndpointHealth().Update().Where(deliveredRunOf(before)...)
-		if change.Trigger == Succeed {
+			u := run()
 			clearFailures(u)
-		} else {
-			u.AddConsecutiveFailures(1).SetLastErrorKind(change.Failure.Kind).SetLastFailureAt(change.At)
+			err := swapRun(ctx, u)
+			return err == nil, err
+		}},
+		// A failure extends the run; one that moves the endpoint to Disabled then retires it,
+		// conditional on the endpoint as loaded, with its audited write and the publication of its
+		// notification event.
+		Fail: lifecycle.Storage[HealthState]{Write: func(ctx context.Context, _, to HealthState) (bool, error) {
+			u := run().AddConsecutiveFailures(1).SetLastErrorKind(change.Failure.Kind).SetLastFailureAt(change.At)
 			if HealthOf(before).FailingSince == nil {
 				u.SetFailingSince(change.At)
 			}
@@ -151,32 +150,31 @@ func (m *Module) deliveryStorage(ts *ent.Scoped, pub events.Publisher, before *e
 			} else {
 				u.ClearLastErrorStatus()
 			}
-		}
-		if err := swapRun(ctx, u); err != nil {
-			return false, err
-		}
-		if to != Disabled {
-			return true, nil
-		}
-		reason, _ := disableReason(before, change.Failure, change.At)
-		sys := m.bus.Act(ts, events.Actor{Kind: events.ActorSystem})
-		// Audit only the disable, not the preceding data-plane failure counters.
-		err := sys.WebhookEndpoint().UpdateOneID(before.ID).
-			Where(atHealth(before)...).
-			SetDisabledAt(change.At).SetDisabledReason(reason).Exec(ctx)
-		if ent.IsNotFound(err) {
-			return false, errHealthConflict
-		}
-		if err != nil {
-			return false, err
-		}
-		err = pub.Publish(ctx, &events.WebhookEndpointDisabled{
-			WorkspaceID: before.WorkspaceID, EndpointID: before.ID,
-			Origin: originOf(before.URL), Reason: publishedReasons[reason],
-			Failures: DisableFailures, Window: DisableWindow,
-		})
-		return err == nil, err
-	}}
+			if err := swapRun(ctx, u); err != nil {
+				return false, err
+			}
+			if to != Disabled {
+				return true, nil
+			}
+			sys := m.bus.Act(ts, events.Actor{Kind: events.ActorSystem})
+			// Audit only the disable, not the preceding data-plane failure counters.
+			err := sys.WebhookEndpoint().UpdateOneID(before.ID).
+				Where(atHealth(before)...).
+				SetDisabledAt(change.At).SetDisabledReason(change.Reason).Exec(ctx)
+			if ent.IsNotFound(err) {
+				return false, errHealthConflict
+			}
+			if err != nil {
+				return false, err
+			}
+			err = pub.Publish(ctx, &events.WebhookEndpointDisabled{
+				WorkspaceID: before.WorkspaceID, EndpointID: before.ID,
+				Origin: originOf(before.URL), Reason: publishedReasons[change.Reason],
+				Failures: DisableFailures, Window: DisableWindow,
+			})
+			return err == nil, err
+		}},
+	}
 }
 
 // publishedReasons is the reason a disabled endpoint's event names for each the delivery sets.

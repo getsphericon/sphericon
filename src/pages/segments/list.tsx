@@ -1,15 +1,16 @@
 import { Group, Menu, Stack } from '@mantine/core'
+import { IconArchive, IconArchiveOff, IconEye, IconPencil } from '@tabler/icons-react'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { ArchiveViewControl } from '../../components/ArchiveViewControl.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
+import { AddButtonLink } from '../../components/PageHeader.tsx'
 import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { useTableSearch } from '../../components/useTableSearch.tsx'
 import {
   siteSegmentsArchiveMutation,
-  siteSegmentsListOptions,
   siteSegmentsUnarchiveMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteSegmentResource } from '../../generated/site/types.gen.ts'
@@ -19,6 +20,7 @@ import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspace
 import { Route as segmentsRoute } from '../../routes/workspaces/$workspaceId/segments/index.tsx'
 import { Route as segmentsCreateRoute } from '../../routes/workspaces/$workspaceId/segments/new.tsx'
 import { withPage } from '../../searchSchemas.ts'
+import { segmentsListQuery } from '../../utils/listQueries.ts'
 import type { FieldColumn } from '../../utils/tableColumns.ts'
 
 export function SegmentsListPage() {
@@ -36,16 +38,16 @@ export function SegmentsListPage() {
     successMessage: t(($) => $.notifications.segmentRestored),
     errorTitle: t(($) => $.alerts.segmentRestoreErrorTitle),
   })
-  const { archived = false, page, search } = segmentsRoute.useSearch()
+  const listSearch = segmentsRoute.useSearch()
+  const { archived, search } = listSearch
   const routeNavigate = segmentsRoute.useNavigate()
   const textFilter = useTableSearch(
     search,
     t(($) => $.table.searchName),
     (value) =>
       void routeNavigate({
-        search: (prev) => ({ ...prev, search: value, page: undefined }),
+        search: (prev) => ({ ...prev, search: value, page: 1 }),
         replace: true,
-        viewTransition: false,
       }),
   )
 
@@ -63,33 +65,26 @@ export function SegmentsListPage() {
   return (
     <Stack flex={1}>
       <PagedTable
-        page={page}
-        onPageChange={(next) =>
-          void routeNavigate({ search: withPage(next), viewTransition: false })
-        }
-        options={(query) =>
-          siteSegmentsListOptions({
-            path: { workspaceId },
-            query: { ...query, ...(search && { search }), archived },
-          })
-        }
+        onPageChange={(next) => void routeNavigate({ search: withPage(next) })}
+        options={segmentsListQuery(workspaceId, listSearch)}
         loadErrorTitle={t(($) => $.alerts.segmentLoadErrorTitle)}
         collection={t(($) => $.nav.segments)}
         pageHeader={{
           ...textFilter.header,
-          actions: (
-            <ButtonLink to={segmentsCreateRoute.to} params={{ workspaceId }}>
-              {t(($) => $.segments.addSegment)}
-            </ButtonLink>
+          add: (
+            <AddButtonLink
+              label={t(($) => $.segments.addSegment)}
+              to={segmentsCreateRoute.to}
+              params={{ workspaceId }}
+            />
           ),
           view: (
             <ArchiveViewControl
               archived={archived}
               onChange={(next) =>
                 void routeNavigate({
-                  search: (prev) => ({ ...prev, archived: next || undefined, page: undefined }),
+                  search: (prev) => ({ ...prev, archived: next, page: 1 }),
                   replace: true,
-                  viewTransition: false,
                 })
               }
             />
@@ -114,6 +109,7 @@ export function SegmentsListPage() {
               <Group justify="flex-end">
                 <RowActionsMenu>
                   <MenuItemLink
+                    leftSection={<IconEye size={16} />}
                     to={segmentsDetailRoute.to}
                     params={{ workspaceId, segmentId: record.id }}
                   >
@@ -121,6 +117,7 @@ export function SegmentsListPage() {
                   </MenuItemLink>
                   {record.archivedAt ? (
                     <Menu.Item
+                      leftSection={<IconArchiveOff size={16} />}
                       onClick={() =>
                         restoreSegment.mutate({ path: { workspaceId, id: record.id } })
                       }
@@ -130,12 +127,14 @@ export function SegmentsListPage() {
                   ) : (
                     <>
                       <MenuItemLink
+                        leftSection={<IconPencil size={16} />}
                         to={segmentsEditRoute.to}
                         params={{ workspaceId, segmentId: record.id }}
                       >
                         {t(($) => $.actions.edit)}
                       </MenuItemLink>
                       <Menu.Item
+                        leftSection={<IconArchive size={16} />}
                         onClick={() =>
                           archiveSegment.mutate({ path: { workspaceId, id: record.id } })
                         }

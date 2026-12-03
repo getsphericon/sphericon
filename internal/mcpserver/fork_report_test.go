@@ -45,8 +45,8 @@ func TestMCPReportGivesEachForkPath(t *testing.T) {
 
 	res := call(t, s, "automations_report", map[string]any{"id": testhelper.ID(a.ID)})
 
-	require.False(t, res.IsError, text(t, res))
-	paths := decode(t, text(t, res))["paths"]
+	require.False(t, res.IsError, res.Text)
+	paths := decode(t, res.Text)["paths"]
 	assert.Equal(t, []any{map[string]any{
 		"stepId": string(branch.ID), "pathId": string(otherwise), "enrollments": float64(1), "goalReached": float64(0),
 	}}, paths)

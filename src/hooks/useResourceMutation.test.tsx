@@ -1,27 +1,22 @@
 import { useQuery } from '@tanstack/react-query'
-import type { QueryKey } from '@tanstack/react-query'
-import { expect, test, vi } from 'vitest'
+import { expect, test } from 'vitest'
 
 import {
   siteSegmentsListQueryKey,
   siteSegmentsUpdateMutationKey,
   siteTagsListQueryKey,
-  siteTemplatesListQueryKey,
 } from '../generated/site/@tanstack/react-query.gen.ts'
-import { renderWithProviders } from '../test/renderWithProviders.tsx'
+import { makeQueryClient, renderWithProviders } from '../test/renderWithProviders.tsx'
 import { useResourceMutation } from './useResourceMutation.ts'
 
 const SAVE = 'Save'
 
-// The generated keys carry their operation's tags in their first element.
 const path = { workspaceId: 'w1' }
 const segmentsKey = siteSegmentsListQueryKey({ path })
-const templatesKey = siteTemplatesListQueryKey({ path })
 const tagsKey = siteTagsListQueryKey({ path })
 
 interface Fetches {
   segments: () => Promise<string>
-  templates: () => Promise<string>
   tags: () => Promise<string>
 }
 
@@ -33,14 +28,13 @@ function Harness({
   rereadOnError,
 }: {
   fetches: Fetches
-  invalidate?: QueryKey[] | false
+  invalidate?: false
   onDone?: () => void
   refused?: boolean
   rereadOnError?: boolean
 }) {
-  useQuery({ queryKey: segmentsKey, queryFn: fetches.segments })
-  useQuery({ queryKey: templatesKey, queryFn: fetches.templates })
-  useQuery({ queryKey: tagsKey, queryFn: fetches.tags })
+  const segments = useQuery({ queryKey: segmentsKey, queryFn: fetches.segments })
+  const tags = useQuery({ queryKey: tagsKey, queryFn: fetches.tags })
   const save = useResourceMutation({
     mutation: {
       mutationKey: siteSegmentsUpdateMutationKey(),
@@ -53,82 +47,91 @@ function Harness({
     ...(onDone ? { onDone } : {}),
   })
   return (
-    <button type="button" onClick={() => save.mutate()}>
-      {SAVE}
-    </button>
+    <>
+      <output>{segments.data}</output>
+      <output>{tags.data}</output>
+      <button type="button" onClick={() => save.mutate()}>
+        {SAVE}
+      </button>
+    </>
   )
 }
 
-function fetchSpies() {
-  return {
-    segments: vi.fn<() => Promise<string>>(async () => Promise.resolve('segments')),
-    templates: vi.fn<() => Promise<string>>(async () => Promise.resolve('templates')),
-    tags: vi.fn<() => Promise<string>>(async () => Promise.resolve('tags')),
+function resources() {
+  const data = { segments: 'original segments', tags: 'original tags' }
+  const fetches = {
+    segments: async () => Promise.resolve(data.segments),
+    tags: async () => Promise.resolve(data.tags),
   }
+  return { data, fetches }
 }
 
-test('a mutation refreshes the queries of its own tag and no others', async () => {
-  const fetches = fetchSpies()
+async function changeStored(screen: Awaited<ReturnType<typeof renderWithProviders>>, data: object) {
+  await expect.element(screen.getByText('original segments')).toBeVisible()
+  await expect.element(screen.getByText('original tags')).toBeVisible()
+  Object.assign(data, { segments: 'updated segments', tags: 'updated tags' })
+}
+
+test('a mutation refreshes every query, those of other resources too', async () => {
+  const { data, fetches } = resources()
   const screen = await renderWithProviders(<Harness fetches={fetches} />)
-  await expect.poll(() => fetches.tags).toHaveBeenCalledTimes(1)
+  await changeStored(screen, data)
 
   await screen.getByRole('button', { name: SAVE }).click()
 
-  await expect.poll(() => fetches.segments).toHaveBeenCalledTimes(2)
-  expect(fetches.templates).toHaveBeenCalledTimes(1)
-  expect(fetches.tags).toHaveBeenCalledTimes(1)
+  await expect.element(screen.getByText('updated segments')).toBeVisible()
+  await expect.element(screen.getByText('updated tags')).toBeVisible()
 })
 
-test('a listed query of another resource is refreshed too', async () => {
-  const fetches = fetchSpies()
+test('onDone runs once the queries on screen have read the change', async () => {
+  const { data, fetches } = resources()
+  const queryClient = makeQueryClient()
+  const seen = Promise.withResolvers<unknown>()
   const screen = await renderWithProviders(
-    <Harness fetches={fetches} invalidate={[templatesKey]} />,
+    <Harness fetches={fetches} onDone={() => seen.resolve(queryClient.getQueryData(tagsKey))} />,
+    queryClient,
   )
-  await expect.poll(() => fetches.tags).toHaveBeenCalledTimes(1)
+  await changeStored(screen, data)
 
   await screen.getByRole('button', { name: SAVE }).click()
 
-  await expect.poll(() => fetches.templates).toHaveBeenCalledTimes(2)
-  expect(fetches.segments).toHaveBeenCalledTimes(2)
-  expect(fetches.tags).toHaveBeenCalledTimes(1)
+  expect(await seen.promise).toBe('updated tags')
 })
 
 test('invalidate false refreshes nothing', async () => {
-  const fetches = fetchSpies()
-  const onDone = vi.fn<() => void>()
+  const { data, fetches } = resources()
+  const done = Promise.withResolvers<undefined>()
   const screen = await renderWithProviders(
-    <Harness fetches={fetches} invalidate={false} onDone={onDone} />,
+    <Harness fetches={fetches} invalidate={false} onDone={() => done.resolve(undefined)} />,
   )
-  await expect.poll(() => fetches.tags).toHaveBeenCalledTimes(1)
+  await changeStored(screen, data)
 
   await screen.getByRole('button', { name: SAVE }).click()
 
-  await expect.poll(() => onDone).toHaveBeenCalledTimes(1)
-  expect(fetches.segments).toHaveBeenCalledTimes(1)
+  await done.promise
+  await expect.element(screen.getByText('original segments')).toBeVisible()
+  await expect.element(screen.getByText('original tags')).toBeVisible()
 })
 
 test('a refused mutation refreshes nothing', async () => {
-  const fetches = fetchSpies()
+  const { data, fetches } = resources()
   const screen = await renderWithProviders(<Harness fetches={fetches} refused />)
-  await expect.poll(() => fetches.tags).toHaveBeenCalledTimes(1)
+  await changeStored(screen, data)
 
   await screen.getByRole('button', { name: SAVE }).click()
 
   await expect.element(screen.getByText('Error')).toBeVisible()
-  expect(fetches.segments).toHaveBeenCalledTimes(1)
+  await expect.element(screen.getByText('original segments')).toBeVisible()
 })
 
-test('rereadOnError refreshes on a refusal what a success would, and still says why', async () => {
-  const fetches = fetchSpies()
-  const screen = await renderWithProviders(
-    <Harness fetches={fetches} invalidate={[templatesKey]} refused rereadOnError />,
-  )
-  await expect.poll(() => fetches.tags).toHaveBeenCalledTimes(1)
+test('rereadOnError refreshes every query on a refusal, and still says why', async () => {
+  const { data, fetches } = resources()
+  const screen = await renderWithProviders(<Harness fetches={fetches} refused rereadOnError />)
+  await changeStored(screen, data)
 
   await screen.getByRole('button', { name: SAVE }).click()
 
-  await expect.poll(() => fetches.segments).toHaveBeenCalledTimes(2)
-  await expect.poll(() => fetches.templates).toHaveBeenCalledTimes(2)
-  expect(fetches.tags).toHaveBeenCalledTimes(1)
+  await expect.element(screen.getByText('updated segments')).toBeVisible()
+  await expect.element(screen.getByText('updated tags')).toBeVisible()
   await expect.element(screen.getByText('Error')).toBeVisible()
 })

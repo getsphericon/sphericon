@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -18,7 +19,8 @@ import (
 func TestAnAgentReadsABroadcastsRevenuePerRecipientWithItsBasis(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.LacunaTwilio(t)
-	require.NoError(t, env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaSmsOfferID))
+	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaSmsOfferID)
+	require.NoError(t, err)
 	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed",
 		map[string]string{"order_id": `"B-1"`, "total": "20.00", "currency": `"USD"`})
@@ -26,9 +28,10 @@ func TestAnAgentReadsABroadcastsRevenuePerRecipientWithItsBasis(t *testing.T) {
 
 	res := call(t, s, "broadcasts_report", map[string]any{"id": testhelper.ID(fixtures.BroadcastLacunaSmsOfferID)})
 
-	require.False(t, res.IsError, text(t, res))
-	report := decode(t, text(t, res))
-	assert.Equal(t, map[string]any{"reportingCurrency": "USD", "orders": float64(1), "amount": float64(2000)}, object(t, report, "revenue"))
+	require.False(t, res.IsError, res.Text)
+	report := decode(t, res.Text)
+	revenue := object(t, report, "revenue")
+	assert.Equal(t, map[string]any{"reportingCurrency": "USD", "orders": float64(1), "amount": float64(2000)}, revenue)
 	perRecipient := object(t, report, "revenuePerRecipient")
 	assert.Equal(t, map[string]any{"reportingCurrency": "USD", "amount": float64(2000), "trackedMessages": float64(4), "value": float64(500)},
 		lo.OmitByKeys(perRecipient, []string{"creditClosesAt"}))
@@ -42,18 +45,20 @@ func TestAnAgentReadsAWithdrawnTextOutOfABroadcastsRevenuePerRecipient(t *testin
 	env := testhelper.Setup(t)
 	env.LacunaTwilio(t)
 	env.GrantTextTracking(t, fixtures.LacunaID, fixtures.ContactLacunaAdaPhone, fixtures.ContactLacunaCydPhone, fixtures.ContactLacunaDotPhone)
-	require.NoError(t, env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaSmsOfferID))
+	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaSmsOfferID)
+	require.NoError(t, err)
 	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed",
 		map[string]string{"order_id": `"B-1"`, "total": "20.00", "currency": `"USD"`})
-	env.TurnTrackingDefaultOff(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaPublicID)
+	env.TurnTrackingDefaultOff(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaID)
 	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeBroadcastsRead))
 
 	res := call(t, s, "broadcasts_report", map[string]any{"id": testhelper.ID(fixtures.BroadcastLacunaSmsOfferID)})
 
-	require.False(t, res.IsError, text(t, res))
-	report := decode(t, text(t, res))
-	assert.Equal(t, map[string]any{"reportingCurrency": "USD", "orders": float64(1), "amount": float64(2000)}, object(t, report, "revenue"))
+	require.False(t, res.IsError, res.Text)
+	report := decode(t, res.Text)
+	revenue := object(t, report, "revenue")
+	assert.Equal(t, map[string]any{"reportingCurrency": "USD", "orders": float64(1), "amount": float64(2000)}, revenue)
 	perRecipient := object(t, report, "revenuePerRecipient")
 	assert.Equal(t, map[string]any{"reportingCurrency": "USD", "amount": float64(0), "trackedMessages": float64(3), "value": float64(0)},
 		lo.OmitByKeys(perRecipient, []string{"creditClosesAt"}))

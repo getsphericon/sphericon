@@ -1,11 +1,12 @@
 package rules
 
 import (
-	"cmp"
 	"context"
 	"slices"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/content/versioneddefinition"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
 )
@@ -58,11 +59,8 @@ func (m *Module) DryRun(ctx context.Context, s *ent.Scoped, ruleID, eventID int6
 		return DryRun{}, ErrNotFound
 	}
 	stored, err := s.Event().Get(ctx, eventID)
-	if ent.IsNotFound(err) {
-		return DryRun{}, ErrEventNotFound
-	}
 	if err != nil {
-		return DryRun{}, err
+		return DryRun{}, db.NotFoundAs(err, ErrEventNotFound)
 	}
 	if events.WasHistory(stored) {
 		return DryRun{Outcome: Backfill}, nil
@@ -77,8 +75,7 @@ func (m *Module) DryRun(ctx context.Context, s *ent.Scoped, ruleID, eventID int6
 
 	// The draft is what the author is editing, so it is what a dry run tries; with none, the live
 	// version (ADR 0065).
-	live, draft := LiveAndDraft(r)
-	v := cmp.Or(draft, live)
+	v := versioneddefinition.Base(r)
 	triggered := v != nil && slices.Contains(Triggers(v), ev.Action)
 	if !triggered {
 		return DryRun{Outcome: NotTriggered}, nil

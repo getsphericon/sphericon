@@ -17,7 +17,7 @@ func TestAContactCreatedByHandInTheSiteCarriesTheManualSource(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 
-	_, err := c.SiteContactsCreate(ctx, &siteapi.SiteCreateContactInput{Email: siteapi.NewOptNilEmailAddress("source-hand@example.com")}, siteapi.SiteContactsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+	_, err := c.SiteContactsCreate(ctx, &siteapi.SiteCreateContactInput{Email: siteapi.NewOptNilEmailAddress("source-hand@example.com")}, siteapi.SiteContactsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 
 	created, err := env.DB.Contact.Query().Where(contact.Email("source-hand@example.com")).Only(ctx)

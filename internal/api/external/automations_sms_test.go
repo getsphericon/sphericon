@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -30,9 +31,9 @@ func TestExternalAnSMSStepIsPublishedAndKeepsItsIntegrationInUse(t *testing.T) {
 		}),
 	})
 	require.NoError(t, err)
-	require.Len(t, a.Draft.Value.Steps.Steps, 1)
+	types := stepTypes(a.Draft.Value.Steps.Steps)
+	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.SmsStepAutomationStepSum}, types)
 	read := a.Draft.Value.Steps.Steps[0].OneOf
-	require.Equal(t, externalapi.SmsStepAutomationStepSum, read.Type)
 	step := read.SmsStep
 	assert.Equal(t, "Your cart is waiting, {{ first_name }}", step.Text)
 	assert.Equal(t, externalapi.EntityId(twilio), step.IntegrationId.Value)
@@ -43,17 +44,26 @@ func TestExternalAnSMSStepIsPublishedAndKeepsItsIntegrationInUse(t *testing.T) {
 
 	err = c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{ID: externalapi.EntityId(twilio)})
 	users := usersOfRefusal(t, err)
-	assert.Len(t, automationUsers(users, int64(a.ID)), 1, "the live SMS step sends through it")
+	cart := lo.Map(automationUsers(users, int64(a.ID)), func(u externalapi.UsedBy, _ int) string { return u.Name })
+	assert.Equal(t, []string{"Cart reminder"}, cart, "the live SMS step sends through it")
 }
 
-func TestExternalAnSMSStepWithNoTextIsRefused(t *testing.T) {
+// A blank SMS step is a draft in progress: it saves, and Publish refuses it, as a Broadcast's arm
+// refuses a blank text.
+func TestExternalAnSMSStepWithNoTextIsRefusedAtPublish(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite)
+	ctx := t.Context()
+	twilio := env.AcmeTwilio(t).Integration.ID
+	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite, apitokens.ScopeAutomationsPublish)
 
-	_, err := c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
+	a, err := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{
 		Name: "Blank", Trigger: testhelper.ExternalTrigger("cart_abandoned"),
-		Steps: testhelper.ExternalPathEdit(externalapi.SmsStepInput{Text: "  "}),
+		Steps: testhelper.ExternalPathEdit(externalapi.SmsStepInput{
+			Text: "  ", IntegrationId: externalapi.NewOptNilEntityId(externalapi.EntityId(twilio)),
+		}),
 	})
+	require.NoError(t, err)
 
+	_, err = c.AutomationsPublish(ctx, &externalapi.RevisionInput{Revision: a.Revision}, externalapi.AutomationsPublishParams{ID: a.ID})
 	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
 }

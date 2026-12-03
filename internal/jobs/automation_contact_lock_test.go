@@ -88,7 +88,8 @@ func TestATagStepAndAnExitOfOneContactNeverDeadlock(t *testing.T) {
 			require.NoError(t, err)
 
 			assert.Equal(t, automationrun.StatusExited, run.Status)
-			assert.Equal(t, e.env.StepIDAt(t, runID, tc.wantStep), lo.FromPtr(run.CurrentStepID))
+			wantStep := e.env.StepIDAt(t, runID, tc.wantStep)
+			assert.Equal(t, wantStep, lo.FromPtr(run.CurrentStepID))
 			assert.Equal(t, tc.wantTagged, tagged)
 		})
 	}

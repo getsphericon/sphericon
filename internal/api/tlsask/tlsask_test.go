@@ -31,15 +31,24 @@ func TestTLSAskAnswersForVerifiedTrackingHostsOnly(t *testing.T) {
 	}{{"licensed", nil}, {"unlicensed", []testhelper.Option{testhelper.WithoutLicense()}}} {
 		t.Run(license.name, func(t *testing.T) {
 			env := testhelper.Setup(t, license.opts...)
-			assert.Equal(t, http.StatusOK, ask(t, env.Internal, fixtures.TrackingDomainDNSVerifiedHost))
-			assert.Equal(t, http.StatusOK, ask(t, env.Internal, fixtures.TrackingDomainServingHost))
-			assert.Equal(t, http.StatusOK, ask(t, env.Internal, fixtures.TrackingDomainRetiredHost), "a retired host is still served")
-			assert.Equal(t, http.StatusOK, ask(t, env.Internal, strings.ToUpper(fixtures.TrackingDomainServingHost)+"."))
-			assert.Equal(t, http.StatusNotFound, ask(t, env.Internal, fixtures.TrackingDomainReplacementHost))
-			assert.Equal(t, http.StatusNotFound, ask(t, env.Internal, "t.unknown.example"))
-			assert.Equal(t, http.StatusNotFound, ask(t, env.Internal, "umbrella.test"), "the bare domain is not the tracking host")
-			assert.Equal(t, http.StatusNotFound, ask(t, env.Internal, ""))
-			assert.Equal(t, http.StatusNotFound, ask(t, env.Internal, "evil/"+fixtures.TrackingDomainServingHost))
+			for _, c := range []struct {
+				domain string
+				want   int
+				why    string
+			}{
+				{fixtures.TrackingDomainDNSVerifiedHost, http.StatusOK, ""},
+				{fixtures.TrackingDomainServingHost, http.StatusOK, ""},
+				{fixtures.TrackingDomainRetiredHost, http.StatusOK, "a retired host is still served"},
+				{strings.ToUpper(fixtures.TrackingDomainServingHost) + ".", http.StatusOK, ""},
+				{fixtures.TrackingDomainReplacementHost, http.StatusNotFound, ""},
+				{"t.unknown.example", http.StatusNotFound, ""},
+				{"umbrella.test", http.StatusNotFound, "the bare domain is not the tracking host"},
+				{"", http.StatusNotFound, ""},
+				{"evil/" + fixtures.TrackingDomainServingHost, http.StatusNotFound, ""},
+			} {
+				status := ask(t, env.Internal, c.domain)
+				assert.Equal(t, c.want, status, "%q %s", c.domain, c.why)
+			}
 		})
 	}
 }
@@ -64,26 +73,31 @@ func TestTLSAskIsNotOnThePublicMux(t *testing.T) {
 func TestTLSAskRefusesTheHostsOfADeletedWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	host := fixtures.TrackingDomainServingHost
-	require.Equal(t, http.StatusOK, ask(t, env.Internal, host))
+	live := ask(t, env.Internal, host)
+	require.Equal(t, http.StatusOK, live)
 
 	env.DeleteWorkspace(t, fixtures.UmbrellaID, time.Now())
-	assert.Equal(t, http.StatusNotFound, ask(t, env.Internal, host))
+	deleted := ask(t, env.Internal, host)
+	assert.Equal(t, http.StatusNotFound, deleted)
 
 	env.Feed(t, func(tx *ent.Client) error {
 		return tx.Workspace.UpdateOneID(fixtures.UmbrellaID).ClearDiscardedAt().Exec(t.Context())
 	})
-	assert.Equal(t, http.StatusOK, ask(t, env.Internal, host))
+	restored := ask(t, env.Internal, host)
+	assert.Equal(t, http.StatusOK, restored)
 }
 
 // A Tracking domain that goes is refused at once, so the edge stops issuing certificates for it.
 func TestTLSAskRefusesAHostThatWent(t *testing.T) {
 	env := testhelper.Setup(t)
 	host := fixtures.TrackingDomainRetiredHost
-	require.Equal(t, http.StatusOK, ask(t, env.Internal, host))
+	live := ask(t, env.Internal, host)
+	require.Equal(t, http.StatusOK, live)
 
 	env.Feed(t, func(tx *ent.Client) error {
 		return tx.Scoped(fixtures.UmbrellaID).TrackingDomain().
 			DeleteOneID(fixtures.TrackingDomainRetiredID).Exec(t.Context())
 	})
-	assert.Equal(t, http.StatusNotFound, ask(t, env.Internal, host))
+	gone := ask(t, env.Internal, host)
+	assert.Equal(t, http.StatusNotFound, gone)
 }

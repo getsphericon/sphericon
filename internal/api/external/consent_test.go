@@ -34,16 +34,20 @@ func eligible(t *testing.T, env *testhelper.TestEnv, dest string, mode eligibili
 func TestExternalSuppressionsCreateNarrowsEligibility(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeSuppressionsWrite)
-	require.True(t, eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(eligibility.SourceBroadcasts)).Eligible)
-	require.True(t, eligible(t, env, fixtures.ContactAliceEmail, eligibility.Transactional()).Eligible)
+	broadcastsBefore := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(eligibility.SourceBroadcasts))
+	require.True(t, broadcastsBefore.Eligible)
+	transactionalBefore := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Transactional())
+	require.True(t, transactionalBefore.Eligible)
 
 	created, err := c.SuppressionsCreate(t.Context(), &externalapi.CreateSuppressionInput{Destination: "Alice@Example.com"})
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.ContactAliceEmail, created.Destination)
 	assert.Equal(t, externalapi.SuppressionReasonManual, created.Reason)
 
-	assert.Equal(t, skipreason.Suppressed, eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(eligibility.SourceBroadcasts)).Reason)
-	assert.False(t, eligible(t, env, fixtures.ContactAliceEmail, eligibility.Transactional()).Eligible, "suppression blocks transactional sends too")
+	broadcasts := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(eligibility.SourceBroadcasts))
+	assert.Equal(t, skipreason.Suppressed, broadcasts.Reason)
+	transactional := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Transactional())
+	assert.False(t, transactional.Eligible, "suppression blocks transactional sends too")
 }
 
 // A number is suppressed on sms in E.164, and the resource says so.
@@ -64,19 +68,13 @@ func TestExternalSuppressionsCreateSuppressesANumberOnSMS(t *testing.T) {
 func TestExternalSuppressionsCreateIsIdempotent(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeSuppressionsWrite)
-	before, err := env.DB.Suppression.Query().Count(t.Context())
-	require.NoError(t, err)
-
 	got, err := c.SuppressionsCreate(t.Context(), &externalapi.CreateSuppressionInput{Destination: fixtures.SuppressionGhostBounceDestination})
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.SuppressionReasonBounce, got.Reason, "existing reason kept")
 
-	after, err := env.DB.Suppression.Query().Count(t.Context())
+	kept, err := env.DB.Suppression.Query().Where(suppression.DestinationEQ(fixtures.SuppressionGhostBounceDestination)).IDs(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, before, after)
-	exists, err := env.DB.Suppression.Query().Where(suppression.DestinationEQ(fixtures.SuppressionGhostBounceDestination)).Exist(t.Context())
-	require.NoError(t, err)
-	assert.True(t, exists)
+	assert.Equal(t, []int64{fixtures.SuppressionGhostBounceID}, kept, "the fixture Suppression, and no second one")
 }
 
 // An unsubscribe defaults to the broadcasts source: alice leaves broadcasts but
@@ -84,16 +82,20 @@ func TestExternalSuppressionsCreateIsIdempotent(t *testing.T) {
 func TestExternalUnsubscribesCreateDefaultsToBroadcasts(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
-	require.True(t, eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(eligibility.SourceBroadcasts)).Eligible)
+	broadcastsBefore := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(eligibility.SourceBroadcasts))
+	require.True(t, broadcastsBefore.Eligible)
 
 	created, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{Destination: "Alice@Example.com"})
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.ContactAliceEmail, created.Destination)
 	assert.Equal(t, eligibility.SourceBroadcasts, created.SendingSource)
 
-	assert.False(t, eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(eligibility.SourceBroadcasts)).Eligible)
-	assert.True(t, eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(eligibility.AutomationSource(fixtures.AutomationWelcomeSeriesID))).Eligible)
-	assert.True(t, eligible(t, env, fixtures.ContactAliceEmail, eligibility.Transactional()).Eligible)
+	broadcasts := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(eligibility.SourceBroadcasts))
+	assert.False(t, broadcasts.Eligible)
+	welcomeSeries := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(eligibility.AutomationSource(fixtures.AutomationWelcomeSeriesID)))
+	assert.True(t, welcomeSeries.Eligible)
+	transactional := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Transactional())
+	assert.True(t, transactional.Eligible)
 }
 
 func TestExternalUnsubscribesCreateEverythingAndIdempotent(t *testing.T) {
@@ -107,10 +109,11 @@ func TestExternalUnsubscribesCreateEverythingAndIdempotent(t *testing.T) {
 		_, err := c.UnsubscribesCreate(t.Context(), in)
 		require.NoError(t, err)
 	}
-	n, err := env.DB.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(fixtures.ContactAliceEmail)).Count(t.Context())
+	sources, err := env.DB.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(fixtures.ContactAliceEmail)).Select(unsubscribe.FieldSendingSource).Strings(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, 1, n)
-	assert.False(t, eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(eligibility.AutomationSource(fixtures.AutomationWelcomeSeriesID))).Eligible)
+	assert.Equal(t, []string{eligibility.SourceEverything}, sources)
+	welcomeSeries := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(eligibility.AutomationSource(fixtures.AutomationWelcomeSeriesID)))
+	assert.False(t, welcomeSeries.Eligible)
 }
 
 func TestExternalUnsubscribesCreateAutomationSource(t *testing.T) {
@@ -122,8 +125,10 @@ func TestExternalUnsubscribesCreateAutomationSource(t *testing.T) {
 	}
 	_, err := c.UnsubscribesCreate(t.Context(), in)
 	require.NoError(t, err)
-	assert.False(t, eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(eligibility.AutomationSource(fixtures.AutomationWelcomeSeriesID))).Eligible)
-	assert.True(t, eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(eligibility.SourceBroadcasts)).Eligible)
+	welcomeSeries := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(eligibility.AutomationSource(fixtures.AutomationWelcomeSeriesID)))
+	assert.False(t, welcomeSeries.Eligible)
+	broadcasts := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(eligibility.SourceBroadcasts))
+	assert.True(t, broadcasts.Eligible)
 }
 
 func TestExternalUnsubscribesCreateRejectsUnknownSource(t *testing.T) {
@@ -144,7 +149,8 @@ func TestExternalConsentRequiresWriteScope(t *testing.T) {
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 	_, err = c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{Destination: fixtures.ContactAliceEmail})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	assert.True(t, eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(eligibility.SourceBroadcasts)).Eligible)
+	broadcasts := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(eligibility.SourceBroadcasts))
+	assert.True(t, broadcasts.Eligible)
 }
 
 // Adding a Suppression is a scope of its own, as on /site it is a Permission of its own (ADR
@@ -155,8 +161,9 @@ func TestExternalSuppressionsCreateNeedsTheSuppressionsWriteScope(t *testing.T) 
 
 	_, err := c.SuppressionsCreate(t.Context(), &externalapi.CreateSuppressionInput{Destination: fixtures.ContactAliceEmail})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	assert.Equal(t, "the API token lacks the scope suppressions:write", refused.Detail.Value)
-	assert.True(t, eligible(t, env, fixtures.ContactAliceEmail, eligibility.Transactional()).Eligible, "the refused call suppressed nothing")
+	assert.Equal(t, "the API token lacks a scope this operation needs: suppressions:write", refused.Detail.Value)
+	transactional := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Transactional())
+	assert.True(t, transactional.Eligible, "the refused call suppressed nothing")
 }
 
 // Consent only narrows through /api (ADR 0016): the contract has no operation that
@@ -188,7 +195,8 @@ func TestExternalContractHasNoWideningConsentOperation(t *testing.T) {
 	for _, r := range consent {
 		assert.Equalf(t, "post", r.method, "%s %s: consent routes only narrow (create)", r.method, r.path)
 	}
-	assert.Len(t, consent, 2, "exactly add-suppression and unsubscribe")
+	consentPaths := lo.Map(consent, func(r route, _ int) string { return r.path })
+	assert.ElementsMatch(t, []string{"/suppressions", "/unsubscribes"}, consentPaths, "exactly add-suppression and unsubscribe")
 	// Engagement tracking consent is recorded and never lifted: a refusal stands until the person
 	// lifts it (ADR 0121).
 	tracking := lo.Filter(routes, func(r route, _ int) bool { return strings.HasSuffix(r.path, "/engagement-tracking-consents") })

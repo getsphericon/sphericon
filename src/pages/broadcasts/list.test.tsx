@@ -7,27 +7,22 @@ import {
   handleSiteBroadcastsUnarchive,
 } from '../../generated/site/msw.gen.ts'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
-import { page, testId } from '../../test/payloads.ts'
+import { expectAccessible } from '../../test/expectAccessible.ts'
+import { openFigure, page, testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
+import { requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { BroadcastsListPage } from './list.tsx'
 
-const LIST_ROUTE = routeMount(broadcastsRoute, { workspaceId: 'TestWs01' })
+const LIST_ROUTE = routeMount(broadcastsRoute, { workspaceId: '101' })
+const LIST_REQUEST = 'GET /site/workspaces/101/broadcasts?page=1&pageSize=10&archived=false'
 const ARCHIVED_ROUTE = withSearch(LIST_ROUTE, { archived: 'true' })
 
 const STATS = {
   recipientsTotal: 120,
-  openedCount: 45,
-  revenue: { reportingCurrency: 'USD', orders: 7, amount: 123456 },
-  revenuePerRecipient: {
-    reportingCurrency: 'USD',
-    amount: 123456,
-    trackedMessages: 100,
-    value: 1234.56,
-    creditClosesAt: '2026-01-06T00:00:00Z',
-  },
+  openedCount: openFigure(45),
 }
 const DRAFT = {
   id: testId(1),
@@ -51,25 +46,14 @@ test('lists broadcasts with status, hold badge and counters', async () => {
   const { screen } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
 
   await expect.element(screen.getByText('Spring launch')).toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByText('Autumn digest')).toBeInTheDocument()
+  await expect.element(screen.getByText('Low confidence', { exact: true }).first()).toBeVisible()
   const table = screen.getByRole('table')
   await expect.element(table.getByText('Draft')).toBeInTheDocument()
   await expect.element(table.getByText('Sending', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('On hold')).toBeInTheDocument()
   await expect.element(screen.getByText('45').first()).toBeInTheDocument()
-  await expect.element(screen.getByText('$1,234.56').first()).toBeInTheDocument()
-  await expect.element(screen.getByText('$12.35').first()).toBeInTheDocument()
-  await expect.element(screen.getByText('7', { exact: true }).first()).toBeInTheDocument()
-})
-
-test('shows no revenue figure while the reporting currency is unset', async () => {
-  const unset = { ...STATS, revenue: { reportingCurrency: null, orders: 0, amount: 0 } }
-  worker.use(handleSiteBroadcastsList(() => HttpResponse.json(page([{ ...DRAFT, stats: unset }]))))
-
-  const { screen } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
-
-  await expect.element(screen.getByText('Spring launch')).toBeInTheDocument()
-  await expect.element(screen.getByText('$0.00')).not.toBeInTheDocument()
 })
 
 test('Report and Edit link with the broadcast id; Edit is only enabled for drafts', async () => {
@@ -86,18 +70,18 @@ test('Report and Edit link with the broadcast id; Edit is only enabled for draft
   await screen.getByRole('button', { name: 'More actions' }).first().click()
   await expect
     .element(screen.getByRole('menuitem', { name: 'Report' }))
-    .toHaveAttribute('href', `/workspaces/TestWs01/broadcasts/${testId(1)}/report`)
+    .toHaveAttribute('href', `/workspaces/101/broadcasts/${testId(1)}/report`)
   await expect
     .element(screen.getByRole('menuitem', { name: 'Edit' }))
-    .toHaveAttribute('href', `/workspaces/TestWs01/broadcasts/${testId(1)}/edit`)
+    .toHaveAttribute('href', `/workspaces/101/broadcasts/${testId(1)}/edit`)
 })
 
 test('a draft has no Delete: archiving it calls archive and refreshes the list', async () => {
   const archived: string[] = []
-  let listFetches = 0
+  const listRequests: string[] = []
   worker.use(
-    handleSiteBroadcastsList(() => {
-      listFetches++
+    handleSiteBroadcastsList(({ request }) => {
+      listRequests.push(requestTarget(request))
       return HttpResponse.json(page(archived.length > 0 ? [HELD] : [DRAFT, HELD], 2))
     }),
     handleSiteBroadcastsArchive(({ params }) => {
@@ -115,7 +99,7 @@ test('a draft has no Delete: archiving it calls archive and refreshes the list',
 
   await expect.poll(() => archived).toEqual([testId(1)])
   await expect.element(screen.getByText('Broadcast archived')).toBeInTheDocument()
-  await expect.poll(() => listFetches).toBe(2)
+  await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
   await expect.element(screen.getByText('Spring launch')).not.toBeInTheDocument()
 })
 
@@ -144,7 +128,7 @@ test('the page in the URL is the page of the broadcasts requested', async () => 
 })
 
 test('choosing a page of the broadcasts puts it in the URL', async () => {
-  worker.use(handleSiteBroadcastsList(() => HttpResponse.json(page([DRAFT], 25))))
+  worker.use(handleSiteBroadcastsList(() => HttpResponse.json(page([DRAFT], 50))))
 
   const { screen, router } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
   await expect.element(screen.getByText('Spring launch')).toBeInTheDocument()
@@ -201,10 +185,10 @@ test('the archived view lists archived broadcasts and restores one', async () =>
 
 test('archiving a sent broadcast calls archive and refreshes the list', async () => {
   const archived: string[] = []
-  let listFetches = 0
+  const listRequests: string[] = []
   worker.use(
-    handleSiteBroadcastsList(() => {
-      listFetches++
+    handleSiteBroadcastsList(({ request }) => {
+      listRequests.push(requestTarget(request))
       return HttpResponse.json(page([SENT]))
     }),
     handleSiteBroadcastsArchive(({ params }) => {
@@ -219,7 +203,7 @@ test('archiving a sent broadcast calls archive and refreshes the list', async ()
 
   await expect.poll(() => archived).toEqual([testId(3)])
   await expect.element(screen.getByText('Broadcast archived')).toBeInTheDocument()
-  await expect.poll(() => listFetches).toBe(2)
+  await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
 })
 
 test('each broadcast shows its Channel, and the list filters by Channel through the URL', async () => {
@@ -239,7 +223,8 @@ test('each broadcast shows its Channel, and the list filters by Channel through 
 
   // The Channel replaces the entry it was picked on, and the list is asked for it anew.
   await expect.poll(() => router.state.location.search).toEqual({ channel: 'email' })
-  expect(router.history.length).toBe(1)
+  const canReturnToPreviousPage = router.history.canGoBack()
+  expect(canReturnToPreviousPage).toBe(false)
   await expect.poll(() => channels).toEqual([null, 'email'])
 })
 
@@ -259,6 +244,27 @@ test('a list opened on a Channel asks the API for that Channel only', async () =
 
   await expect.element(screen.getByText('Spring launch')).toBeInTheDocument()
   expect(channels).toEqual(['email'])
+})
+
+// The name search goes to the URL a moment after the last keystroke, trimmed, and the list asks the
+// API for it.
+test('typing a name puts it in the URL and asks the API for it', async () => {
+  const names: (string | null)[] = []
+  worker.use(
+    handleSiteBroadcastsList(({ request }) => {
+      names.push(new URL(request.url).searchParams.get('name'))
+      return HttpResponse.json(page([DRAFT]))
+    }),
+  )
+
+  const { screen, router } = await renderWithRouter(
+    <BroadcastsListPage />,
+    withSearch(LIST_ROUTE, { page: '2' }),
+  )
+  await screen.getByRole('textbox', { name: 'Search by name' }).fill(' spring ')
+
+  await expect.poll(() => router.state.location.search).toEqual({ name: 'spring' })
+  await expect.poll(() => names.at(-1)).toBe('spring')
 })
 
 // The status filter lists every status a broadcast can be in, cancelled included (ADR 0150), and
@@ -283,7 +289,8 @@ test('the list filters by status through the URL', async () => {
 
   // The status replaces the entry it was picked on, and the list is asked for it anew.
   await expect.poll(() => router.state.location.search).toEqual({ status: 'cancelled' })
-  expect(router.history.length).toBe(1)
+  const canReturnToPreviousPage = router.history.canGoBack()
+  expect(canReturnToPreviousPage).toBe(false)
   await expect.poll(() => statuses).toEqual([['sending'], ['cancelled']])
 })
 

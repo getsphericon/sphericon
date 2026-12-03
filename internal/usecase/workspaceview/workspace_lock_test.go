@@ -60,7 +60,7 @@ func newPostalAddressRace(t *testing.T) postalAddressRace {
 	t.Helper()
 	ctx := t.Context()
 	env := testhelper.Setup(t, testhelper.Committed())
-	member, err := testhelper.Module[*memberships.Module](env).Scope(ctx, fixtures.OwnerJaneID, fixtures.GlobexPublicID)
+	member, err := testhelper.Module[*memberships.Module](env).Scope(ctx, env.User(t, fixtures.OwnerJaneID), fixtures.GlobexID)
 	require.NoError(t, err)
 	s, m := member.Scope, member.Membership
 	sends := testhelper.Module[*broadcasts.Module](env)

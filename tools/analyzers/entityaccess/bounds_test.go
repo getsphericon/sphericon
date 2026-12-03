@@ -32,7 +32,8 @@ func TestEveryBoundIsCheckedByItsOwner(t *testing.T) {
 	for bound, named := range owners {
 		for _, owner := range named {
 			pkg := ownerPackage(tables, owner)
-			assert.Truef(t, usedIn(t, filepath.Join(root, pkg), bound),
+			used := usedIn(t, filepath.Join(root, pkg), bound)
+			assert.Truef(t, used,
 				"no non-test code of %s (the owner of %s) uses bounds.%s: check the write against it", pkg, owner, bound)
 		}
 	}

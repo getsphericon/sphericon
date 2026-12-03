@@ -30,7 +30,7 @@ test('a linear flow is laid out top to bottom: the Trigger, then each Step in or
 
   const drawn = nodes.filter((node) => node.type !== 'insert')
   const ys = nodes.map((node) => node.position.y)
-  const centers = new Set(nodes.map((node) => node.position.x + (node.width ?? 0) / 2))
+  const centers = nodes.map((node) => node.position.x + (node.width ?? 0) / 2)
 
   expect(drawn.map((node) => node.id)).toEqual([
     TRIGGER_NODE_ID,
@@ -38,9 +38,14 @@ test('a linear flow is laid out top to bottom: the Trigger, then each Step in or
     stepId(12),
     stepId(13),
   ])
-  expect(ys.toSorted((a, b) => a - b)).toEqual(ys)
-  expect(new Set(ys).size).toBe(ys.length)
-  expect(centers.size).toBe(1)
+  let previousY = -Infinity
+  for (const y of ys) {
+    expect(y).toBeGreaterThan(previousY)
+    previousY = y
+  }
+  for (const center of centers) {
+    expect(center).toBe(centers[0])
+  }
 })
 
 test('an insertion point sits on the edge below the Trigger and below each Step but an End', () => {

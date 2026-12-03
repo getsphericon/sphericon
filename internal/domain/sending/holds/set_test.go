@@ -88,5 +88,6 @@ func TestClearingAHoldRemovesItAndClearingAMissingOneSucceeds(t *testing.T) {
 	assert.True(t, cleared.Changed)
 	assert.False(t, again.Changed)
 	assert.Nil(t, again.Hold)
-	assert.Empty(t, keys(w.standing(t, true).Staff))
+	standing := w.standing(t, true)
+	assert.Empty(t, keys(standing.Staff))
 }

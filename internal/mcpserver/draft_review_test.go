@@ -22,23 +22,24 @@ func TestAConnectionReadsTheAutomationDraftReviewAsOverSiteAndAPI(t *testing.T) 
 	s := env.MCPClient(t, bearer)
 	id := testhelper.ID(fixtures.AutomationWelcomeSeriesID)
 	read := call(t, s, "automations_get", map[string]any{"id": id})
-	require.False(t, read.IsError, text(t, read))
+	require.False(t, read.IsError, read.Text)
 	edited := call(t, s, "automations_update", map[string]any{
-		"id": id, "revision": decode(t, text(t, read))["revision"], "trigger": map[string]any{"kind": "event", "action": "signup_by_agent"},
+		"id": id, "revision": decode(t, read.Text)["revision"], "trigger": map[string]any{"kind": "event", "action": "signup_by_agent"},
 	})
-	require.False(t, edited.IsError, text(t, edited))
+	require.False(t, edited.IsError, edited.Text)
 
 	res := call(t, s, "automations_review", map[string]any{"id": id})
 
-	require.False(t, res.IsError, text(t, res))
-	review := decode(t, text(t, res))
+	require.False(t, res.IsError, res.Text)
+	review := decode(t, res.Text)
 	author := item(t, review, "authors", 0)
 	assert.Equal(t, "connection", author["kind"])
-	assert.Equal(t, map[string]any{"name": wrapped("Example Agent"), "host": wrapped("agent.example")}, object(t, author, "client"))
+	clientInfo := object(t, author, "client")
+	assert.Equal(t, map[string]any{"name": wrapped("Example Agent"), "host": wrapped("agent.example")}, clientInfo)
 	api, err := env.ExternalWithToken(t, bearer).AutomationsReview(t.Context(), externalapi.AutomationsReviewParams{ID: externalapi.EntityId(fixtures.AutomationWelcomeSeriesID)})
 	require.NoError(t, err)
 	site, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAutomationsReview(t.Context(),
-		siteapi.SiteAutomationsReviewParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(fixtures.AutomationWelcomeSeriesID)})
+		siteapi.SiteAutomationsReviewParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.AutomationWelcomeSeriesID)})
 	require.NoError(t, err)
 	assert.InDelta(t, float64(api.Revision), review["revision"], 0)
 	assert.Equal(t, int64(api.Revision), int64(site.Revision))
@@ -54,23 +55,24 @@ func TestAConnectionReadsTheRuleDraftReviewAsOverSiteAndAPI(t *testing.T) {
 	s := env.MCPClient(t, bearer)
 	id := testhelper.ID(fixtures.RuleTagClickedID)
 	read := call(t, s, "rules_get", map[string]any{"id": id})
-	require.False(t, read.IsError, text(t, read))
+	require.False(t, read.IsError, read.Text)
 	edited := call(t, s, "rules_update", map[string]any{
-		"id": id, "revision": decode(t, text(t, read))["revision"], "triggerEvents": []any{"rule_click", "rule_by_agent"},
+		"id": id, "revision": decode(t, read.Text)["revision"], "triggerEvents": []any{"rule_click", "rule_by_agent"},
 	})
-	require.False(t, edited.IsError, text(t, edited))
+	require.False(t, edited.IsError, edited.Text)
 
 	res := call(t, s, "rules_review", map[string]any{"id": id})
 
-	require.False(t, res.IsError, text(t, res))
-	review := decode(t, text(t, res))
+	require.False(t, res.IsError, res.Text)
+	review := decode(t, res.Text)
 	author := item(t, review, "authors", 0)
 	assert.Equal(t, "connection", author["kind"])
-	assert.Equal(t, map[string]any{"name": wrapped("Example Agent"), "host": wrapped("agent.example")}, object(t, author, "client"))
+	clientInfo := object(t, author, "client")
+	assert.Equal(t, map[string]any{"name": wrapped("Example Agent"), "host": wrapped("agent.example")}, clientInfo)
 	api, err := env.ExternalWithToken(t, bearer).RulesReview(t.Context(), externalapi.RulesReviewParams{ID: externalapi.EntityId(fixtures.RuleTagClickedID)})
 	require.NoError(t, err)
 	site, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteRulesReview(t.Context(),
-		siteapi.SiteRulesReviewParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(fixtures.RuleTagClickedID)})
+		siteapi.SiteRulesReviewParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.RuleTagClickedID)})
 	require.NoError(t, err)
 	assert.InDelta(t, float64(api.Revision), review["revision"], 0)
 	assert.Equal(t, int64(api.Revision), int64(site.Revision))
@@ -91,16 +93,17 @@ func TestTheHostOfAnAddedHTTPActionReachesAnAgentWithoutItsURL(t *testing.T) {
 			Type: siteapi.RuleActionTypeHTTP, Body: siteapi.NewOptString("{}"),
 			URL: siteapi.NewOptString("https://crm.shopfront.io/hooks/contacts?token=s3cret"),
 		}},
-	}, siteapi.SiteRulesUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+	}, siteapi.SiteRulesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 	s := env.MCPClient(t, env.ConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeAutomationsRead))
 
 	res := call(t, s, "rules_review", map[string]any{"id": testhelper.ID(id)})
 
-	require.False(t, res.IsError, text(t, res))
-	raw := text(t, res)
+	require.False(t, res.IsError, res.Text)
+	raw := res.Text
 	review := decode(t, raw)
-	assert.Equal(t, map[string]any{"host": wrapped("crm.shopfront.io"), "new": true, "uses": []any{"http"}}, item(t, review, "hosts", 0))
+	firstHost := item(t, review, "hosts", 0)
+	assert.Equal(t, map[string]any{"host": wrapped("crm.shopfront.io"), "new": true, "uses": []any{"http"}}, firstHost)
 	assert.NotContains(t, raw, "/hooks/contacts")
 	assert.NotContains(t, raw, "s3cret")
 }

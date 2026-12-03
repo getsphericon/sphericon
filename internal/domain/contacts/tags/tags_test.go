@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -59,7 +60,7 @@ func TestANameDifferingInCaseIsTheSameTag(t *testing.T) {
 	env := testhelper.Setup(t)
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	ctx := t.Context()
-	before, err := acme.Tag().Query().Count(ctx)
+	before, err := acme.Tag().Query().Order(ent.Asc(tag.FieldID)).IDs(ctx)
 	require.NoError(t, err)
 
 	var got *ent.Tag
@@ -70,7 +71,7 @@ func TestANameDifferingInCaseIsTheSameTag(t *testing.T) {
 
 	assert.Equal(t, int64(fixtures.TagVipID), got.ID)
 	assert.Equal(t, fixtures.TagVipName, got.Name)
-	after, err := acme.Tag().Query().Count(ctx)
+	after, err := acme.Tag().Query().Order(ent.Asc(tag.FieldID)).IDs(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, before, after)
+	assert.Equal(t, before, after, "no Tag is created")
 }

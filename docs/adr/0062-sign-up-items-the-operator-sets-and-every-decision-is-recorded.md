@@ -35,19 +35,16 @@ know the rules. It gives the operator a mechanism instead: **Sign-up items**, ea
   items; the User (created, or taken over), its Linked identity, its first Workspace and the Consent
   records are written together on submit, and declining changes nothing. A
   known Linked identity signs in as before.
-- **A new version of a required item stops every User who has not accepted it**, on their next
-  request, at an accept-or-sign-out screen, from which they may also delete their account. Their
-  Connections and Personal tokens are refused until then; an API token is the Workspace's and is never
-  stopped for one of its members
-  ([[0061-access-to-an-operation-is-declared-in-the-contract]]). What a stopped User may still call is
-  declared in the contract. The same rule covers an item
-  added to an Instance that already has Users, and an Owner made by the CLI. A new version of an
-  optional item or a notice stops no one.
+- **A new version asks nothing of the Users who signed up before.** Sign-up asks for the version
+  in effect, and the Consent records keep which version each User accepted. Telling the Users of a
+  new text is the operator's, by their own mail (the feed of Users below), and what continued use
+  means is said in the operator's own terms. The same holds for an item added to an Instance that
+  already has Users, and for an Owner made by the CLI.
 - **Optional consents are the User's to change** in their account settings. A User who signed up
   before an optional item existed is not asked.
 - **A Consent record** is one decision of a User on one version: accepted, declined or withdrawn, or
-  shown for a notice, with the time, where it was made (sign-up form, provider screen, Invitation, re-acceptance, account
-  settings), the IP address and the user agent. Records are only ever added; the latest per item is
+  shown for a notice, with the time, where it was made (sign-up form, provider screen, Invitation,
+  account settings), the IP address and the user agent. Records are only ever added; the latest per item is
   the current state. They belong to the User, not to a Workspace, so a User who joins another
   Workspace answers nothing again, and they are deleted with the User
   ([[0050-a-user-deletes-themself-at-once-and-the-audit-log-keeps-their-name]]).
@@ -68,13 +65,17 @@ know the rules. It gives the operator a mechanism instead: **Sign-up items**, ea
   rejected for the records.
 - **A market per User**: one Instance serving several markets needs countries, sets per country and
   rules for a move; rejected while one Instance serves one market.
-
-- **Stop the Workspace's API tokens too**: one member who has not accepted would halt the sending
-  and syncing of the whole Workspace, and no product studied does it; rejected for stopping only the
-  User's own credentials.
+- **Stop a User who has not accepted a new version** at an accept-or-sign-out screen on their next
+  request, with their Connections and Personal tokens refused until they accept: every request pays
+  a query, the contract keeps a list of what a stopped User may still call, the app needs a screen
+  and a handler that sends any refused request to it, and a User in the middle of their work loses
+  it. Services that publish their terms (GitHub, Slack) give notice of a change and take continued
+  use as acceptance; rejected.
 
 ## Consequences
 
 - An operator states in their own privacy notice that IP address and user agent are kept with each
   decision.
+- An operator who publishes a new text tells their Users of it themselves, and their own terms say
+  that continued use accepts it.
 - Keeping records after a User is deleted needs a purpose and a limited period; it is not done.

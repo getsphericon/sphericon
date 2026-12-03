@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/batch"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -29,7 +30,8 @@ func TestRecordCarriesTheEmailAndPhoneSnapshot(t *testing.T) {
 	}))
 
 	got := queuedCollected(t, env)
-	require.Len(t, got, 1)
+	subjects := collectedSubjects(got)
+	require.Equal(t, []string{"s-1"}, subjects)
 	assert.Equal(t, "nobody@example.com", got[0].Email)
 	assert.Equal(t, "+15550100", got[0].Phone)
 }
@@ -43,8 +45,10 @@ func TestRecordIsAtomicAcrossTheBatch(t *testing.T) {
 		{SubjectID: "bad", Action: "page_view", Properties: unserializable()},
 	})
 	require.Error(t, err)
-	assert.Empty(t, queuedCollected(t, env), "none of the batch is accepted")
-	assert.Zero(t, stored(t, env, "ok"), "none of the batch is recorded")
+	accepted := queuedCollected(t, env)
+	assert.Empty(t, accepted, "none of the batch is accepted")
+	recorded := storedActions(t, env, "ok")
+	assert.Empty(t, recorded, "none of the batch is recorded")
 }
 
 func TestRecordEachIsolatesItems(t *testing.T) {
@@ -59,7 +63,8 @@ func TestRecordEachIsolatesItems(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	require.Len(t, errs.Items, 5)
+	failed := lo.Map(errs.Items, func(it batch.Item[struct{}], _ int) bool { return it.Err != nil })
+	require.Equal(t, []bool{false, true, true, true, false}, failed, "one result per item, in order")
 	require.NoError(t, errs.Items[0].Err)
 	require.ErrorIs(t, errs.Items[1].Err, events.ErrRejected, "blank subject id")
 	require.ErrorIs(t, errs.Items[2].Err, events.ErrRejected, "blank action")
@@ -68,9 +73,8 @@ func TestRecordEachIsolatesItems(t *testing.T) {
 	require.NoError(t, errs.Items[4].Err, "an earlier failure does not affect later items")
 
 	got := queuedCollected(t, env)
-	require.Len(t, got, 2)
-	assert.Equal(t, "s-1", got[0].SubjectID)
-	assert.Equal(t, "s-5", got[1].SubjectID)
+	subjects := collectedSubjects(got)
+	assert.Equal(t, []string{"s-1", "s-5"}, subjects)
 }
 
 // A batch holds at least one Event and at most the contract's EventBatch, and one outside them is
@@ -89,7 +93,8 @@ func TestRecordEachRefusesABatchOutsideTheContractsBounds(t *testing.T) {
 
 	require.ErrorIs(t, empty, validation.ErrTooFew)
 	require.ErrorIs(t, overfull, validation.ErrTooMany)
-	assert.Empty(t, queuedCollected(t, env), "none of the batch is accepted")
+	accepted := queuedCollected(t, env)
+	assert.Empty(t, accepted, "none of the batch is accepted")
 }
 
 // A client event id longer than the contract's is refused, whichever driver records the Event.
@@ -101,7 +106,8 @@ func TestRecordRefusesAClientEventIDTooLong(t *testing.T) {
 	})
 
 	require.ErrorIs(t, err, validation.ErrTooLong)
-	assert.Empty(t, queuedCollected(t, env), "the Event is not accepted")
+	accepted := queuedCollected(t, env)
+	assert.Empty(t, accepted, "the Event is not accepted")
 }
 
 func TestRecordMarksBackfilledEvents(t *testing.T) {
@@ -116,8 +122,8 @@ func TestRecordMarksBackfilledEvents(t *testing.T) {
 	assert.True(t, backfill["s-1"])
 	assert.False(t, backfill["s-2"])
 	got := queuedCollected(t, env)
-	require.Len(t, got, 1)
-	assert.Equal(t, "s-2", got[0].SubjectID)
+	subjects := collectedSubjects(got)
+	assert.Equal(t, []string{"s-2"}, subjects)
 }
 
 // A resent Event with the same client id changes nothing once the first one is stored, and
@@ -133,17 +139,19 @@ func TestRecordSkipsAnEventItAlreadyStored(t *testing.T) {
 	require.NoError(t, m.Record(ctx, acme, []eventrecording.Input{in}))
 
 	got := queuedCollected(t, env)
-	require.Len(t, got, 1, "the resend is not published again")
-	assert.Equal(t, events.DedupKey(events.SourceAPI, fixtures.AcmeID, "order-1"), got[0].DedupID)
-	assert.Equal(t, 1, stored(t, env, "s-1"), "the resend is not recorded again")
+	dedupIDs := lo.Map(got, func(e *events.CollectedEvent, _ int) string { return e.DedupID })
+	require.Equal(t, []string{events.DedupKey(events.SourceAPI, fixtures.AcmeID, "order-1")}, dedupIDs, "the resend is not published again")
+	recorded := storedActions(t, env, "s-1")
+	assert.Equal(t, []string{"purchase"}, recorded, "the resend is not recorded again")
 }
 
-// stored counts the stored Events of a subject.
-func stored(t *testing.T, env *testhelper.TestEnv, subject string) int {
+// storedActions are the actions of the stored Events of a subject, one per Event.
+func storedActions(t *testing.T, env *testhelper.TestEnv, subject string) []string {
 	t.Helper()
-	n, err := env.DB.Event.Query().Where(event.WorkspaceID(fixtures.AcmeID), event.SubjectID(subject)).Count(t.Context())
+	actions, err := env.DB.Event.Query().Where(event.WorkspaceID(fixtures.AcmeID), event.SubjectID(subject)).
+		Select(event.FieldAction).Strings(t.Context())
 	require.NoError(t, err)
-	return n
+	return actions
 }
 
 func rejected(t *testing.T, err error) string {
@@ -161,7 +169,8 @@ func TestRecordRefusesReservedActions(t *testing.T) {
 		reason := rejected(t, err)
 		assert.Contains(t, reason, "reserved", action)
 	}
-	assert.Empty(t, queuedCollected(t, env))
+	accepted := queuedCollected(t, env)
+	assert.Empty(t, accepted)
 }
 
 func TestRecordRefusesALiveEventThatIsHistory(t *testing.T) {
@@ -178,7 +187,9 @@ func TestRecordRefusesALiveEventThatIsHistory(t *testing.T) {
 		{SubjectID: "s-1", Action: "purchase", OccurredAt: testNow.Add(-liveWindow + time.Hour)},
 		{SubjectID: "s-2", Action: "purchase"},
 	}), "an event inside the window, or without a time, is live")
-	assert.Len(t, queuedCollected(t, env), 2)
+	got := queuedCollected(t, env)
+	subjects := collectedSubjects(got)
+	assert.Equal(t, []string{"s-1", "s-2"}, subjects)
 }
 
 func TestBackfillNeedsATimeThatHasPassed(t *testing.T) {
@@ -208,6 +219,9 @@ func TestRecordPublishesARepeatedClientEventIDOnceInABatch(t *testing.T) {
 
 	require.NoError(t, newModule(env).Record(t.Context(), env.DB.Scoped(fixtures.AcmeID), []eventrecording.Input{in, in}))
 
-	assert.Len(t, queuedCollected(t, env), 1)
-	assert.Equal(t, 1, stored(t, env, "s-1"))
+	got := queuedCollected(t, env)
+	dedupIDs := lo.Map(got, func(e *events.CollectedEvent, _ int) string { return e.DedupID })
+	assert.Equal(t, []string{events.DedupKey(events.SourceAPI, fixtures.AcmeID, "order-1")}, dedupIDs)
+	recorded := storedActions(t, env, "s-1")
+	assert.Equal(t, []string{"purchase"}, recorded)
 }

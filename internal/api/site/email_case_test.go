@@ -29,11 +29,11 @@ func TestAnAddressInAnotherCaseIsTheSameAccount(t *testing.T) {
 	})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 
-	users, err := env.DB.User.Query().Where(entuser.EmailEqualFold("grace@example.com")).All(t.Context())
+	existing, err := env.DB.User.Query().Where(entuser.EmailEqualFold("grace@example.com")).Only(t.Context())
 	require.NoError(t, err)
-	require.Len(t, users, 1)
-	assert.Equal(t, "grace@example.com", users[0].Email)
-	assert.Equal(t, http.StatusOK, loginStatus(t, env, "GRACE@example.com", "grace-password-1"))
+	assert.Equal(t, "grace@example.com", existing.Email)
+	status := loginStatus(t, env, "GRACE@example.com", "grace-password-1")
+	assert.Equal(t, http.StatusOK, status)
 }
 
 func TestAnInvitationIsStoredLowerCased(t *testing.T) {
@@ -47,9 +47,10 @@ func TestAnInvitationIsStoredLowerCased(t *testing.T) {
 
 	_, err = env.SiteActor(t, fixtures.OwnerJohnEmail).SiteInvitationsCreate(t.Context(),
 		&siteapi.SiteCreateInvitationInput{Email: "newuser@example.com", Role: siteapi.SiteInvitableRoleMember},
-		siteapi.SiteInvitationsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+		siteapi.SiteInvitationsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
-	count, err := env.DB.Invitation.Query().Where(entinvitation.EmailEqualFold("newuser@example.com")).Count(t.Context())
+	emails, err := env.DB.Invitation.Query().Where(entinvitation.EmailEqualFold("newuser@example.com")).
+		Select(entinvitation.FieldEmail).Strings(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, 1, count, "the same address in another case renews the one invitation")
+	assert.Equal(t, []string{"newuser@example.com"}, emails, "the same address in another case renews the one invitation")
 }

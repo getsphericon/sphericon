@@ -21,32 +21,36 @@ import (
 func TestATransactionalSendThroughTheTestInboxIsMarkedCapturedAndAnotherIsNot(t *testing.T) {
 	env := testhelper.Setup(t)
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	makeDefault(t, jane, fixtures.GlobexPublicID, fixtures.IntegrationGlobexInboxID)
+	makeDefault(t, jane, fixtures.GlobexID, fixtures.IntegrationGlobexInboxID)
 	kept, err := sendGlobexTransactional(t, env, "ada@example.com")
 	require.NoError(t, err)
-	makeDefault(t, jane, fixtures.GlobexPublicID, fixtures.IntegrationGlobexID)
+	makeDefault(t, jane, fixtures.GlobexID, fixtures.IntegrationGlobexID)
 	_, err = sendGlobexTransactional(t, env, "held@example.com")
 	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
 
-	page, err := jane.SiteTransactionalEmailsList(t.Context(), siteapi.SiteTransactionalEmailsListParams{WorkspaceId: fixtures.GlobexPublicID})
+	page, err := jane.SiteTransactionalEmailsList(t.Context(), siteapi.SiteTransactionalEmailsListParams{WorkspaceId: fixtures.GlobexID})
 	require.NoError(t, err)
 
 	captured := lo.SliceToMap(page.Items, func(item siteapi.SiteTransactionalEmailResource) (int64, bool) {
 		return int64(item.ID), item.Captured
 	})
 	assert.True(t, captured[int64(kept.ID)])
-	assert.Equal(t, 1, lo.CountBy(page.Items, func(item siteapi.SiteTransactionalEmailResource) bool { return item.Captured }),
-		"a message sent any other way is not captured")
-	assert.Equal(t, 1, env.QueuedCount(t, systemevent.EmailSent, map[string]any{"outboundMessageId": kept.ID, "captured": true}), "Activity says so too")
-	assert.Equal(t, 1, env.QueuedCount(t, systemevent.EmailDelivered, map[string]any{"outboundMessageId": kept.ID, "captured": true}))
+	capturedIDs := lo.FilterMap(page.Items, func(item siteapi.SiteTransactionalEmailResource, _ int) (int64, bool) {
+		return int64(item.ID), item.Captured
+	})
+	assert.Equal(t, []int64{int64(kept.ID)}, capturedIDs, "a message sent any other way is not captured")
+	sent := env.QueuedOne(t, systemevent.EmailSent, map[string]any{"outboundMessageId": kept.ID})
+	assert.Equal(t, true, sent.Data["captured"], "Activity says so too")
+	delivered := env.QueuedOne(t, systemevent.EmailDelivered, map[string]any{"outboundMessageId": kept.ID})
+	assert.Equal(t, true, delivered.Data["captured"])
 }
 
 func TestTheBroadcastReportCountsTheMessagesCapturedInATestInbox(t *testing.T) {
 	env := testhelper.Setup(t)
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	makeDefault(t, jane, fixtures.GlobexPublicID, fixtures.IntegrationGlobexInboxID)
+	makeDefault(t, jane, fixtures.GlobexID, fixtures.IntegrationGlobexInboxID)
 	_, err := jane.SiteBroadcastsSend(t.Context(), &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(idStr(fixtures.BroadcastGlobexID))))}, siteapi.SiteBroadcastsSendParams{
-		WorkspaceId: fixtures.GlobexPublicID, ID: idStr(fixtures.BroadcastGlobexID),
+		WorkspaceId: fixtures.GlobexID, ID: idStr(fixtures.BroadcastGlobexID),
 	})
 	require.NoError(t, err)
 
@@ -54,7 +58,7 @@ func TestTheBroadcastReportCountsTheMessagesCapturedInATestInbox(t *testing.T) {
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 
 	got, err := jane.SiteBroadcastsGet(t.Context(), siteapi.SiteBroadcastsGetParams{
-		WorkspaceId: fixtures.GlobexPublicID, ID: idStr(fixtures.BroadcastGlobexID),
+		WorkspaceId: fixtures.GlobexID, ID: idStr(fixtures.BroadcastGlobexID),
 	})
 	require.NoError(t, err)
 
@@ -69,7 +73,7 @@ func TestTheAutomationReportCountsTheMessagesCapturedInATestInbox(t *testing.T) 
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
 
 	out, err := jane.SiteAutomationReportsGet(t.Context(), siteapi.SiteAutomationReportsGetParams{
-		WorkspaceId: fixtures.GlobexPublicID, AutomationId: siteapi.EntityId(fixtures.AutomationGlobexID),
+		WorkspaceId: fixtures.GlobexID, AutomationId: siteapi.EntityId(fixtures.AutomationGlobexID),
 	})
 	require.NoError(t, err)
 

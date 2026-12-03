@@ -9,20 +9,19 @@ import {
   Text,
   Textarea,
   TextInput,
-  Title,
 } from '@mantine/core'
 import { modals } from '@mantine/modals'
-import { useQueryClient, useSuspenseQueries } from '@tanstack/react-query'
+import { useSuspenseQueries } from '@tanstack/react-query'
 import { createContext, use } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
+import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import {
   siteBrandKitGetOptions,
   siteBrandKitRecreateStarterTemplatesMutation,
-  siteTemplatesListQueryKey,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { siteBrandKitSave } from '../../generated/site/sdk.gen.ts'
 import type { BrandKitResource } from '../../generated/site/types.gen.ts'
@@ -219,7 +218,6 @@ function BrandKitActions({
   const { t } = useTranslation()
   const recreateMutation = useResourceMutation({
     mutation: siteBrandKitRecreateStarterTemplatesMutation(),
-    invalidate: [siteTemplatesListQueryKey({ path: { workspaceId } })],
     successMessage: t(($) => $.brandKit.recreated),
     errorTitle: t(($) => $.brandKit.recreateErrorTitle),
     forbiddenMessage: t(($) => $.brandKit.forbidden),
@@ -269,10 +267,7 @@ export function BrandKitPage() {
 
   return (
     <Stack>
-      <Title order={1}>{t(($) => $.brandKit.title)}</Title>
-      <Text c="dimmed" size="sm">
-        {t(($) => $.brandKit.description)}
-      </Text>
+      <PageHeader title={t(($) => $.brandKit.title)} />
       <QueryBoundary fallback={<BlockSkeleton />} errorTitle={t(($) => $.brandKit.loadErrorTitle)}>
         <BrandKit workspaceId={workspaceId} />
       </QueryBoundary>
@@ -287,7 +282,6 @@ function BrandKit({ workspaceId }: { workspaceId: string }) {
     queries: [workspaceOptions(workspaceId), siteBrandKitGetOptions({ path: { workspaceId } })],
   })
 
-  const queryClient = useQueryClient()
   if (!workspace) {
     return null
   }
@@ -296,18 +290,7 @@ function BrandKit({ workspaceId }: { workspaceId: string }) {
   return (
     <CanChange value={canChange}>
       <Fieldset variant="unstyled" disabled={!canChange}>
-        <BrandKitEditForm
-          workspaceId={workspaceId}
-          id="brand-kit"
-          loaded={kit}
-          titled={false}
-          // The first save also creates the starter Templates.
-          onSaved={() => {
-            void queryClient.invalidateQueries({
-              queryKey: siteTemplatesListQueryKey({ path: { workspaceId } }),
-            })
-          }}
-        >
+        <BrandKitEditForm workspaceId={workspaceId} id="brand-kit" loaded={kit} titled={false}>
           {(stored) => (
             <BrandKitActions workspaceId={workspaceId} kit={stored} canChange={canChange} />
           )}

@@ -15,23 +15,25 @@ import { HostUse } from '../../generated/site/types.gen.ts'
 import type { SiteAutomationResource } from '../../generated/site/types.gen.ts'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
 import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   connectionAuthor,
   inAppAuthor,
   NO_DRAFT_REVIEW,
-  NO_REVENUE_PER_RECIPIENT,
   page,
   stepId,
   testId,
 } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { confirmPublish } from '../../test/publishConfirmation.ts'
+import { requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { AutomationsListPage } from './list.tsx'
 
-const LIST_ROUTE = routeMount(automationsRoute, { workspaceId: 'TestWs01' })
+const LIST_ROUTE = routeMount(automationsRoute, { workspaceId: '101' })
+const LIST_REQUEST = 'GET /site/workspaces/101/automations?page=1&pageSize=10&archived=false'
 
 const PUBLISH_DIALOG = 'Publish this automation?'
 
@@ -52,14 +54,6 @@ const WELCOME: SiteAutomationResource = {
     steps: { id: stepId(1), steps: [] },
   },
   draft: null,
-  revenue: { reportingCurrency: 'USD', orders: 2, amount: 9900 },
-  revenuePerRecipient: {
-    reportingCurrency: 'USD',
-    amount: 9900,
-    trackedMessages: 4,
-    value: 2475,
-    creditClosesAt: '2026-01-06T00:00:00Z',
-  },
   createdAt: NOW,
   updatedAt: NOW,
 }
@@ -76,8 +70,6 @@ const NURTURE: SiteAutomationResource = {
     goalEvent: null,
     steps: { id: stepId(1), steps: [] },
   },
-  revenue: { reportingCurrency: null, orders: 0, amount: 0 },
-  revenuePerRecipient: NO_REVENUE_PER_RECIPIENT,
 }
 
 const PAUSED: SiteAutomationResource = {
@@ -94,25 +86,13 @@ test('lists automations with their status: Draft until first published', async (
 
   await expect
     .element(screen.getByRole('link', { name: 'Welcome flow' }))
-    .toHaveAttribute('href', `/workspaces/TestWs01/automations/${testId(1)}`)
+    .toHaveAttribute('href', `/workspaces/101/automations/${testId(1)}`)
+  await expectAccessible()
   // In the table: the state filter above it offers the same words.
   const table = screen.getByRole('table')
   await expect.element(table.getByText('Active', { exact: true })).toBeInTheDocument()
   await expect.element(table.getByText('Draft', { exact: true })).toBeInTheDocument()
   await expect.element(table.getByText('Inactive', { exact: true })).toBeInTheDocument()
-})
-
-test('shows the orders, the revenue and the revenue per recipient of each automation', async () => {
-  worker.use(handleSiteAutomationsList({ body: page([WELCOME, NURTURE]) }))
-
-  const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
-
-  const welcome = screen.getByRole('row', { name: /Welcome flow/ })
-  await expect.element(welcome.getByText('$99.00')).toBeInTheDocument()
-  await expect.element(welcome.getByText('$24.75')).toBeInTheDocument()
-  await expect.element(screen.getByText('Revenue per recipient')).toBeInTheDocument()
-  const nurture = screen.getByRole('row', { name: /Nurture flow/ })
-  await expect.element(nurture.getByText('-', { exact: true }).last()).toBeInTheDocument()
 })
 
 test('shows an error alert when the list fails to load', async () => {
@@ -125,10 +105,10 @@ test('shows an error alert when the list fails to load', async () => {
 
 test('publishing an inactive automation calls the API and refreshes the list', async () => {
   const published: string[] = []
-  let listFetches = 0
+  const listRequests: string[] = []
   worker.use(
-    handleSiteAutomationsList(() => {
-      listFetches++
+    handleSiteAutomationsList(({ request }) => {
+      listRequests.push(requestTarget(request))
       return HttpResponse.json(page([NURTURE]))
     }),
     handleSiteAutomationsReview({ body: NO_DRAFT_REVIEW }),
@@ -146,7 +126,7 @@ test('publishing an inactive automation calls the API and refreshes the list', a
 
   await expect.poll(() => published).toEqual([testId(2)])
   await expect.element(screen.getByText('Automation published')).toBeInTheDocument()
-  await expect.poll(() => listFetches).toBe(2)
+  await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
 })
 
 // Publish from a row asks first, as on the detail page, with the review of that row's draft.
@@ -177,6 +157,7 @@ test('Publish from the row menu confirms with the draft review and publishes onl
   const dialog = screen.getByRole('dialog', { name: PUBLISH_DIALOG })
   const authors = dialog.getByRole('list', { name: 'Authors' })
   await expect.element(authors.getByText('Connection acting for Lena Park')).toBeVisible()
+  await expectAccessible()
   await expect.element(authors.getByText('no host')).toBeVisible()
   await expect.element(authors.getByText('Ada Lovelace in the app')).toBeVisible()
   const host = dialog.getByRole('list', { name: 'Hosts' }).getByRole('listitem')
@@ -239,6 +220,7 @@ test('Publish from the row menu shows the Content checks beside the review', asy
 
   const dialog = screen.getByRole('dialog', { name: PUBLISH_DIALOG })
   await expect.element(dialog.getByText('Send email: Hi')).toBeVisible()
+  await expectAccessible()
   await expect.element(dialog.getByText('Image has no alt text')).toBeVisible()
   await expect
     .element(dialog.getByRole('list', { name: 'Authors' }).getByText('Ada in the app'))
@@ -267,7 +249,7 @@ test('a Publish refused for the missing postal address links to the setting', as
   await screen.getByRole('button', { name: 'Set the postal address' }).click()
   await expect
     .poll(() => router.state.location.pathname)
-    .toBe(routeMount(settingsRoute, { workspaceId: 'TestWs01' }).initialPath)
+    .toBe(routeMount(settingsRoute, { workspaceId: '101' }).initialPath)
 })
 
 test('deactivating an active automation calls the API', async () => {
@@ -326,10 +308,10 @@ test('the archived view lists archived automations and restores one', async () =
 
 test('archiving an automation calls archive and refreshes the list', async () => {
   const archived: string[] = []
-  let listFetches = 0
+  const listRequests: string[] = []
   worker.use(
-    handleSiteAutomationsList(() => {
-      listFetches++
+    handleSiteAutomationsList(({ request }) => {
+      listRequests.push(requestTarget(request))
       return HttpResponse.json(page([NURTURE]))
     }),
     handleSiteAutomationsArchive(({ params }) => {
@@ -344,7 +326,7 @@ test('archiving an automation calls archive and refreshes the list', async () =>
 
   await expect.poll(() => archived).toEqual([testId(2)])
   await expect.element(screen.getByText('Automation archived')).toBeInTheDocument()
-  await expect.poll(() => listFetches).toBe(2)
+  await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
 })
 
 test('an automation with active enrollments is not archived and their count is shown', async () => {
@@ -444,20 +426,15 @@ test('a sortable header orders the list; the default order is the plain URL', as
 test('the archive selector starts the toolbar before search at both widths', async () => {
   worker.use(handleSiteAutomationsList({ body: page([WELCOME]) }))
   const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
-  const { innerWidth, innerHeight } = window
-  try {
-    const checkWidth = async (width: number) => {
-      await browserPage.viewport(width, 800)
-      const view = screen.getByText('Current', { exact: true }).element().getBoundingClientRect()
-      const search = screen
-        .getByRole('textbox', { name: 'Search by name' })
-        .element()
-        .getBoundingClientRect()
-      expect(view.left).toBeLessThan(search.left)
-    }
-    await checkWidth(1280)
-    await checkWidth(390)
-  } finally {
-    await browserPage.viewport(innerWidth, innerHeight)
+  const checkWidth = async (width: number) => {
+    await browserPage.viewport(width, 800)
+    const view = screen.getByText('Current', { exact: true }).element().getBoundingClientRect()
+    const search = screen
+      .getByRole('textbox', { name: 'Search by name' })
+      .element()
+      .getBoundingClientRect()
+    expect(view.left).toBeLessThan(search.left)
   }
+  await checkWidth(1280)
+  await checkWidth(390)
 })

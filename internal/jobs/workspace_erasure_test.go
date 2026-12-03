@@ -21,7 +21,8 @@ func TestErasureJobTriggersTheModuleAtItsClock(t *testing.T) {
 	now := time.Date(2026, time.October, 19, 12, 0, 0, 0, time.UTC)
 	env.DeleteWorkspace(t, fixtures.UmbrellaID, now.Add(-testhelper.DeletionWindow-time.Hour))
 	clock := func() time.Time { return now }
-	w := jobs.NewEraseWorkspacesWorker(workspacedeletion.New(env.DB, env.Bus, workspaces.New(env.DB, env.Bus, clock), testhelper.Module[*memberships.Module](env), clock))
+	deletion := workspacedeletion.New(env.DB, env.Bus, workspaces.New(env.DB, env.Bus, clock), testhelper.Module[*memberships.Module](env), clock)
+	w := jobs.NewPruneWorker[jobs.EraseWorkspacesArgs](jobs.Deps{Deletion: deletion})
 
 	require.NoError(t, w.Work(t.Context(), job(jobs.EraseWorkspacesArgs{})))
 

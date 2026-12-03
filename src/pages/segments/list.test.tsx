@@ -7,15 +7,18 @@ import {
   handleSiteSegmentsUnarchive,
 } from '../../generated/site/msw.gen.ts'
 import { Route as segmentsRoute } from '../../routes/workspaces/$workspaceId/segments/index.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { EMPTY_CONDITION, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
+import { requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { SegmentsListPage } from './list.tsx'
 
-const WORKSPACE_ID = { workspaceId: 'TestWs01' }
+const WORKSPACE_ID = { workspaceId: '101' }
 const LIST_ROUTE = routeMount(segmentsRoute, WORKSPACE_ID)
+const LIST_REQUEST = 'GET /site/workspaces/101/segments?page=1&pageSize=10&archived=false'
 const ARCHIVED_ROUTE = withSearch(LIST_ROUTE, { archived: 'true' })
 
 const VIPS = {
@@ -38,11 +41,12 @@ const TRIAL = {
 }
 
 test('lists the workspace segments', async () => {
-  worker.use(handleSiteSegmentsList({ body: page([VIPS, TRIAL], 2) }))
+  worker.use(handleSiteSegmentsList({ body: page([VIPS, TRIAL]) }))
 
   const { screen } = await renderWithRouter(<SegmentsListPage />, LIST_ROUTE)
 
   await expect.element(screen.getByRole('heading', { level: 1, name: 'Segments' })).toBeVisible()
+  await expectAccessible()
 
   await expect.element(screen.getByText('VIP customers')).toBeInTheDocument()
   await expect.element(screen.getByText('Trial users')).toBeInTheDocument()
@@ -50,10 +54,10 @@ test('lists the workspace segments', async () => {
 
 test('archiving a segment calls archive and refreshes the list', async () => {
   const archived: string[] = []
-  let listFetches = 0
+  const listRequests: string[] = []
   worker.use(
-    handleSiteSegmentsList(() => {
-      listFetches++
+    handleSiteSegmentsList(({ request }) => {
+      listRequests.push(requestTarget(request))
       return HttpResponse.json(page(archived.length > 0 ? [TRIAL] : [VIPS, TRIAL], 2))
     }),
     handleSiteSegmentsArchive(({ params }) => {
@@ -70,7 +74,7 @@ test('archiving a segment calls archive and refreshes the list', async () => {
 
   await expect.poll(() => archived).toEqual([testId(1)])
   await expect.element(screen.getByText('Segment archived')).toBeInTheDocument()
-  await expect.poll(() => listFetches).toBe(2)
+  await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
   await expect.element(screen.getByText('VIP customers')).not.toBeInTheDocument()
 })
 
@@ -78,7 +82,7 @@ test('archiving a segment calls archive and refreshes the list', async () => {
 // and keeps the row.
 test('an archive the server refuses names what uses the segment and keeps it', async () => {
   worker.use(
-    handleSiteSegmentsList({ body: page([VIPS], 1) }),
+    handleSiteSegmentsList({ body: page([VIPS]) }),
     handleSiteSegmentsArchive(() =>
       problem(409, {
         usedBy: [{ kind: 'broadcast', id: testId(7), name: 'Summer sale teaser' }],
@@ -104,7 +108,8 @@ test('the archived control opens the archived view through the URL', async () =>
   await screen.getByText('Archived', { exact: true }).click()
 
   await expect.poll(() => router.state.location.search).toEqual({ archived: true })
-  expect(router.history.length).toBe(1)
+  const canReturnToPreviousPage = router.history.canGoBack()
+  expect(canReturnToPreviousPage).toBe(false)
 })
 
 // An archived segment is read-only until it is restored: its menu offers no Edit.

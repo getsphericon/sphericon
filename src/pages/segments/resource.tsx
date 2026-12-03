@@ -31,13 +31,16 @@ const segmentResource = defineResource({
     to: segmentsEditRoute.to,
     params: { workspaceId, segmentId: created.id },
   }),
+  viewTarget: ({ workspaceId, id }) => ({
+    to: segmentsDetailRoute.to,
+    params: { workspaceId, segmentId: id },
+  }),
   readOnlyTarget: (loaded, { workspaceId, id }) =>
     loaded.archivedAt
       ? { to: segmentsDetailRoute.to, params: { workspaceId, segmentId: id } }
       : undefined,
 })
 
-// Function declarations (hoisted) because the route files and this module import each other.
 export function SegmentCreatePage() {
   return <segmentResource.CreatePage />
 }

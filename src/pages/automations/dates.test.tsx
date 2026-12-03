@@ -18,9 +18,10 @@ import {
   renderEditor,
   save,
 } from '../../test/automationEditor.tsx'
-import type { EditorScreen } from '../../test/automationEditor.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { page as pageOf, stepId, testId, TIMESTAMPS, workspace } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
+import type { Screen } from '../../test/renderWithProviders.tsx'
 import { worker } from '../../test/worker.ts'
 
 // The canvas edits the date Trigger and the Wait until (ADR 0126, #1613's editor).
@@ -71,12 +72,12 @@ async function editing(trigger: AutomationTrigger, steps: AutomationStep[]) {
 }
 
 // The input of the Select labelled `label` in the panel: its listbox has the label too.
-function select(screen: EditorScreen, region: string, label: string) {
+function select(screen: Screen, region: string, label: string) {
   return panelOf(screen, region).getByLabelText(label, { exact: true }).first()
 }
 
 // Picks the option of the Select, once it is listed: a Custom field's, once the catalogue is read.
-async function pick(screen: EditorScreen, input: ReturnType<typeof select>, option: string) {
+async function pick(screen: Screen, input: ReturnType<typeof select>, option: string) {
   await input.click()
   const listed = screen.getByRole('option', { name: option })
   await expect.element(listed).toBeVisible()
@@ -90,6 +91,7 @@ test('switching the Trigger to a date hides the Entry policy, cooldown and key, 
   const trigger = panelOf(screen, 'Trigger')
   await expect.element(select(screen, 'Trigger', 'Enroll a contact')).toBeVisible()
   await expect.element(trigger.getByLabelText('Cooldown, hours')).toBeVisible()
+  await expectAccessible()
   await trigger.getByText('A date').click()
 
   await expect.element(select(screen, 'Trigger', 'Enroll a contact')).not.toBeInTheDocument()
@@ -142,7 +144,7 @@ test('the local time names the Workspace time zone a contact without one is read
   await expect
     .element(
       screen.getByText(
-        "Each contact's own time, or Europe/Berlin for a contact without a time zone.",
+        "Each contact's own time, or Europe/Berlin for a contact without a time zone",
       ),
     )
     .toBeVisible()
@@ -168,7 +170,7 @@ test('a Wait until inserted on an edge stops the Save until its time is set, the
   await screen.getByRole('menuitem', { name: 'Wait until' }).click()
   await save(screen)
   // The node names the field left blank.
-  await expect.element(screen.getByText('Local time is required.')).toBeVisible()
+  await expect.element(screen.getByText('Local time is required')).toBeVisible()
   expect(saved()).toEqual([])
 
   const waitUntil = panelOf(screen, 'Wait until')
@@ -310,11 +312,12 @@ test('a refusal of two nodes shows each its own error, on its node and in its pr
 
   // The first refused node is opened.
   await expect.element(panelOf(screen, 'Trigger').getByText(triggerError)).toBeVisible()
-  expect(screen.getByText(triggerError).elements()).toHaveLength(2)
-  expect(screen.getByText(waitError).elements()).toHaveLength(1)
+  await expect.element(nodeButton(screen, 'Trigger').getByText(triggerError)).toBeVisible()
+  const waitErrorMessage = screen.getByText(waitError)
+  await expect.element(waitErrorMessage).toBeInTheDocument()
   await expect.element(screen.getByText('The request is not valid.')).not.toBeInTheDocument()
 
   await nodeButton(screen, 'Wait until').click()
   await expect.element(panelOf(screen, 'Wait until').getByText(waitError)).toBeVisible()
-  expect(screen.getByText(waitError).elements()).toHaveLength(2)
+  await expect.element(nodeButton(screen, 'Wait until').getByText(waitError)).toBeVisible()
 })

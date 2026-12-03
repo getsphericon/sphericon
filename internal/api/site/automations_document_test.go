@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/automation"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/emaildoc"
@@ -22,7 +23,7 @@ func TestSiteAutomationEmailStepsSaveADocumentWithItsBody(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.WorkspaceId(fixtures.AcmePublicID)
+	workspaceID := siteapi.EntityId(fixtures.AcmeID)
 
 	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
 		Name: "Authored", Trigger: testhelper.SiteTrigger("authored.signup"),
@@ -35,7 +36,10 @@ func TestSiteAutomationEmailStepsSaveADocumentWithItsBody(t *testing.T) {
 	require.NoError(t, err)
 	res := created
 	steps := res.Draft.Value.Steps.Steps
-	require.Len(t, steps, 3)
+	types := stepTypes(steps)
+	require.Equal(t, []siteapi.AutomationStepSumType{
+		siteapi.EmailStepAutomationStepSum, siteapi.WaitStepAutomationStepSum, siteapi.EmailStepAutomationStepSum,
+	}, types)
 	authored, plain := steps[0].OneOf.EmailStep, steps[2].OneOf.EmailStep
 
 	assert.Contains(t, authored.Body, "Hello {{ first_name }}")
@@ -44,9 +48,11 @@ func TestSiteAutomationEmailStepsSaveADocumentWithItsBody(t *testing.T) {
 	assert.False(t, plain.Doc.Set, "a step with no document stays HTML-only")
 
 	stored := testhelper.LatestSteps(ctx, t, env.DB, int64(res.ID))
-	assert.JSONEq(t, `{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Hello {{ first_name }}"}]}]}`, string(storedEmail(t, stored, 0).Doc))
-	assert.Equal(t, authored.Body, storedEmail(t, stored, 0).Body)
-	assert.Empty(t, storedEmail(t, stored, 2).Doc)
+	storedAuthored := storedEmail(t, stored, 0)
+	assert.JSONEq(t, `{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Hello {{ first_name }}"}]}]}`, string(storedAuthored.Doc))
+	assert.Equal(t, authored.Body, storedAuthored.Body)
+	storedPlain := storedEmail(t, stored, 2)
+	assert.Empty(t, storedPlain.Doc)
 
 	// Saving another document rebuilds that step's body.
 	updated, err := c.SiteAutomationsUpdate(ctx, &siteapi.UpdateAutomationInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, int64(res.ID))),
@@ -66,15 +72,16 @@ func TestSiteAutomationEmailStepsSaveADocumentWithItsBody(t *testing.T) {
 	assert.False(t, clr.Doc.Set)
 	assert.False(t, clr.EditorVersion.Set)
 	stored = testhelper.LatestSteps(ctx, t, env.DB, int64(res.ID))
-	assert.Empty(t, storedEmail(t, stored, 0).Doc)
-	assert.Empty(t, storedEmail(t, stored, 0).EditorVersion)
+	storedCleared := storedEmail(t, stored, 0)
+	assert.Empty(t, storedCleared.Doc)
+	assert.Empty(t, storedCleared.EditorVersion)
 }
 
 func TestSiteAutomationInvalidDocumentRefusesTheWholeSaveNamingTheStep(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.WorkspaceId(fixtures.AcmePublicID)
+	workspaceID := siteapi.EntityId(fixtures.AcmeID)
 
 	bad := map[string]jx.Raw{"type": jx.Raw(`"doc"`), "content": jx.Raw(`[{"type":"heading","attrs":{"level":9},"content":[{"type":"text","text":"x"}]}]`)}
 	broken := docStep("Broken", bad)
@@ -97,12 +104,13 @@ func TestSiteAutomationInvalidDocumentRefusesTheWholeSaveNamingTheStep(t *testin
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 
-	n, err := env.DB.Automation.Query().Count(ctx)
-	require.NoError(t, err)
-	listed := n
 	_, err = c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{Name: "Probe", Trigger: testhelper.SiteTrigger("probe.signup")}, siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
-	assert.Equal(t, listed+1, env.DB.Automation.Query().CountX(ctx), "the refused saves stored nothing")
+	stored, err := env.DB.Automation.Query().
+		Where(automation.WorkspaceID(fixtures.AcmeID), automation.NameIn("Refused", "Both", "Probe")).
+		Select(automation.FieldName).Strings(ctx)
+	require.NoError(t, err)
+	assert.Equal(t, []string{"Probe"}, stored, "the refused saves stored nothing")
 }
 
 // A document saved again is the one the step holds, though jsonb keeps its keys in another order
@@ -111,7 +119,7 @@ func TestSiteAutomationDocumentSavedAgainIsNoChange(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.WorkspaceId(fixtures.AcmePublicID)
+	workspaceID := siteapi.EntityId(fixtures.AcmeID)
 	step := docStep("Hi", testhelper.ParagraphDoc("Hello {{ first_name }}"))
 	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
 		Name: "Saved twice", Trigger: testhelper.SiteTrigger("saved.twice"), Steps: testhelper.SitePathEdit(step),

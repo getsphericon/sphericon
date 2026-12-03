@@ -7,7 +7,6 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspacefeed"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/workspaceid"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -19,7 +18,7 @@ func TestPlainClientRefusesAChangeToTheFeed(t *testing.T) {
 	client := testhelper.Setup(t).DB
 
 	// test writes: the hook fires on this write
-	_, err := client.Workspace.Create().SetName("Plain").SetPublicID(workspaceid.New()).Save(t.Context())
+	_, err := client.Workspace.Create().SetName("Plain").Save(t.Context())
 	require.ErrorIs(t, err, workspacefeed.ErrNeedsTransaction)
 
 	err = client.User.UpdateOneID(fixtures.OwnerJohnID).SetEmail("moved@plain.test").Exec(t.Context())

@@ -1,0 +1,107 @@
+import { expect, test } from 'vitest'
+
+import { Route as emailMetricsRoute } from '../routes/workspaces/$workspaceId/analytics/email-metrics.tsx'
+import { Route as newPeopleRoute } from '../routes/workspaces/$workspaceId/analytics/new-people.tsx'
+import { Route as contactsRoute } from '../routes/workspaces/$workspaceId/contacts/index.tsx'
+import { Route as customFieldsRoute } from '../routes/workspaces/$workspaceId/custom-fields/index.tsx'
+import { Route as overviewRoute } from '../routes/workspaces/$workspaceId/index.tsx'
+import { Route as rulesRoute } from '../routes/workspaces/$workspaceId/rules/index.tsx'
+import { Route as transactionalEmailsRoute } from '../routes/workspaces/$workspaceId/transactional-emails/index.tsx'
+import { expectAccessible } from '../test/expectAccessible.ts'
+import { renderWithRouter } from '../test/renderWithRouter.tsx'
+import { routeMount, withSearch } from '../test/routeMount.ts'
+import { AppNavbar } from './AppNavbar.tsx'
+
+test('an analytics report links in the default window outside the section, which the URL leaves out', async () => {
+  const { screen } = await renderWithRouter(<AppNavbar workspaceId="1" />)
+  await screen.getByText('Analytics', { exact: true }).click()
+
+  await expect
+    .element(screen.getByRole('link', { name: 'New people', exact: true }))
+    .toHaveAttribute('href', routeMount(newPeopleRoute, { workspaceId: '1' }).initialPath)
+  await expectAccessible()
+})
+
+test("the overview's period does not ride into the analytics links", async () => {
+  const { screen } = await renderWithRouter(
+    <AppNavbar workspaceId="1" />,
+    withSearch(routeMount(overviewRoute, { workspaceId: '1' }), { range: '90d' }),
+  )
+  await screen.getByText('Analytics', { exact: true }).click()
+
+  await expect
+    .element(screen.getByRole('link', { name: 'New people', exact: true }))
+    .toHaveAttribute('href', routeMount(newPeopleRoute, { workspaceId: '1' }).initialPath)
+})
+
+test('the analytics group is open on one of its reports, and keeps the chosen window', async () => {
+  const { screen } = await renderWithRouter(
+    <AppNavbar workspaceId="1" />,
+    withSearch(routeMount(newPeopleRoute, { workspaceId: '1' }), { range: '90d' }),
+  )
+
+  await expect
+    .element(screen.getByRole('link', { name: 'Email metrics', exact: true }))
+    .toHaveAttribute(
+      'href',
+      `${routeMount(emailMetricsRoute, { workspaceId: '1' }).initialPath}?range=90d`,
+    )
+})
+
+test('only the section being viewed is current, the overview not on a page under it', async () => {
+  const { screen } = await renderWithRouter(
+    <AppNavbar workspaceId="1" />,
+    routeMount(contactsRoute, { workspaceId: '1' }),
+  )
+
+  await expect
+    .element(screen.getByRole('link', { name: 'Contacts', exact: true }))
+    .toHaveAttribute('aria-current', 'page')
+  await expect
+    .element(screen.getByRole('link', { name: 'Overview', exact: true }))
+    .not.toHaveAttribute('aria-current')
+})
+
+test('the people sections sit under one group, closed until one of them is viewed', async () => {
+  const { screen } = await renderWithRouter(<AppNavbar workspaceId="1" />)
+
+  await expect.element(screen.getByText('People', { exact: true })).toBeVisible()
+  await expect
+    .element(screen.getByRole('link', { name: 'Contacts', exact: true }))
+    .not.toBeInTheDocument()
+})
+
+test('the email sections sit under one group, closed until one of them is viewed', async () => {
+  const { screen } = await renderWithRouter(<AppNavbar workspaceId="1" />)
+
+  await expect.element(screen.getByRole('link', { name: 'Broadcasts', exact: true })).toBeVisible()
+  await expect
+    .element(screen.getByRole('link', { name: 'Channels', exact: true }))
+    .not.toBeInTheDocument()
+  await expect.element(screen.getByText('Emails', { exact: true })).toBeVisible()
+  await expect
+    .element(screen.getByRole('link', { name: 'Templates', exact: true }))
+    .not.toBeInTheDocument()
+})
+
+test.each([
+  { group: 'people', mount: routeMount(customFieldsRoute, { workspaceId: '1' }), link: 'Contacts' },
+  {
+    group: 'email',
+    mount: routeMount(transactionalEmailsRoute, { workspaceId: '1' }),
+    link: 'Templates',
+  },
+  { group: 'workflow', mount: routeMount(rulesRoute, { workspaceId: '1' }), link: 'Automations' },
+])('the $group group is open on one of its pages', async ({ mount, link }) => {
+  const { screen } = await renderWithRouter(<AppNavbar workspaceId="1" />, mount)
+
+  await expect.element(screen.getByRole('link', { name: link, exact: true })).toBeVisible()
+})
+
+test('the website group announces its pages as coming soon, without links', async () => {
+  const { screen } = await renderWithRouter(<AppNavbar workspaceId="1" />)
+  await screen.getByText('Website', { exact: true }).click()
+
+  await expect.element(screen.getByText('Popups', { exact: true })).toBeVisible()
+  await expect.element(screen.getByRole('link', { name: 'Popups' })).not.toBeInTheDocument()
+})

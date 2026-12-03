@@ -16,7 +16,7 @@ const NOW = '2026-01-01T00:00:00Z'
 
 const workspace = (over: Partial<SiteWorkspaceResource> = {}): SiteWorkspaceResource =>
   workspacePayload({
-    id: 'AcmeWs01',
+    id: '1',
     collectKey: 'ck',
     postalAddress: null,
     role: 'member',

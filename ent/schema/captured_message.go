@@ -28,7 +28,7 @@ type CapturedMessage struct {
 
 func (CapturedMessage) Annotations() []schema.Annotation {
 	return []schema.Annotation{
-		WithLowerCheck(TableWithEnumChecks("captured_messages", CapturedMessage{}.Fields()), "recipient"),
+		entsql.Annotation{Table: "captured_messages"},
 	}
 }
 

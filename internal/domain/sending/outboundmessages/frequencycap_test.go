@@ -47,7 +47,13 @@ func TestAMarketingTextToANumberWithThreeTextsInADayIsSkippedForTheFrequencyCap(
 	assert.Equal(t, skipreason.FrequencyCap, res.SkippedReason)
 	msg := byKey(t, env, "cap:fourth")
 	assert.Equal(t, skipreason.FrequencyCap, lo.FromPtr(msg.SkippedReason), "the Skipped is recorded under the key")
-	assert.Len(t, env.Twilio.Messages(), 3, "the fourth text is not sent")
+	seeds := []string{
+		lo.FromPtr(byKey(t, env, "cap:seed:0").ProviderMessageID),
+		lo.FromPtr(byKey(t, env, "cap:seed:1").ProviderMessageID),
+		lo.FromPtr(byKey(t, env, "cap:seed:2").ProviderMessageID),
+	}
+	texts := env.Twilio.Messages()
+	assert.Equal(t, seeds, textSIDs(texts), "the fourth text is not sent")
 	n := counted(t, env, fixtures.AcmeID, channels.SMS, fixtures.ContactTexterPhone)
 	assert.Equal(t, 3, n, "a Skipped send takes no place")
 }
@@ -102,7 +108,7 @@ func TestTwoTextsAtANumbersLastPlaceTakeItOnce(t *testing.T) {
 	writer := func(name string, res *outboundmessages.Result) testhelper.Writer {
 		return testhelper.Writer{Name: name, Run: func() error {
 			var err error
-			*res, err = env.OutboundModule().Send(t.Context(), acme(env), textTo(t, env, account, "cap:race:"+name))
+			*res, err = testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), acme(env), textTo(t, env, account, "cap:race:"+name))
 			return err
 		}}
 	}
@@ -125,7 +131,7 @@ func TestATestSendToANumberAtItsCapGoesOut(t *testing.T) {
 	textTexter(t, env, account, 3)
 	b := env.DB.Broadcast.GetX(t.Context(), fixtures.BroadcastSmsSentID)
 
-	res, err := env.OutboundModule().SendBroadcastTest(t.Context(), acme(env), b, outboundmessages.TestAddress{Phone: fixtures.ContactTexterPhone})
+	res, err := testhelper.Module[*outboundmessages.Module](env).SendBroadcastTest(t.Context(), acme(env), b, outboundmessages.TestAddress{Phone: fixtures.ContactTexterPhone})
 
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Sent, res.Outcome)
@@ -154,7 +160,7 @@ func capEmail(t *testing.T, env *testhelper.TestEnv, most int) {
 func TestATransactionalEmailIsNeitherCountedNorCapped(t *testing.T) {
 	env := testhelper.Setup(t)
 	capEmail(t, env, 1)
-	m := env.OutboundModule()
+	m := testhelper.Module[*outboundmessages.Module](env)
 	_, err := m.Send(t.Context(), acme(env), marketing(t, env, "cap:email:1", fixtures.ContactAliceID))
 	require.NoError(t, err)
 
@@ -174,9 +180,9 @@ func TestATransactionalEmailIsNeitherCountedNorCapped(t *testing.T) {
 // her count holds three places, and a place frees when the second oldest is a day old. The probe
 // reads it at any moment and writes nothing.
 func TestTheProbeReadsTheCountAndTheReleaseMomentOfADestination(t *testing.T) {
-	env := testhelper.Setup(t)
 	c := startClock()
-	m := newModule(env, c.Now)
+	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
+	m := newModule(env)
 	capEmail(t, env, 3)
 	start := c.Now()
 	for i := range 3 {
@@ -214,9 +220,9 @@ func TestAPlaceCountedByAWorkerAheadHoldsForOneBehind(t *testing.T) {
 	behind := startClock()
 	capEmail(t, env, 1)
 	ahead := testhelper.NewClock(behind.Now().Add(time.Second))
-	first := send(t, newModule(env, ahead.Now), env, "cap:ahead")
+	first := send(t, moduleOn(env, ahead.Now), env, "cap:ahead")
 
-	second := send(t, newModule(env, behind.Now), env, "cap:behind")
+	second := send(t, moduleOn(env, behind.Now), env, "cap:behind")
 
 	require.Equal(t, outboundmessages.Sent, first.Outcome)
 	assert.Equal(t, outboundmessages.Skipped, second.Outcome)
@@ -236,7 +242,7 @@ func TestARetryGoesOnlyToTheDestinationsItsClaimCounted(t *testing.T) {
 	require.Equal(t, outboundmessages.Sent, seed.Outcome)
 	env.DB.Unsubscribe.DeleteOneID(fixtures.UnsubscribeLacunaStoppedID).ExecX(ctx)
 	env.Telegram.FailOnce(telegramtest.SendMessage, telegramtest.Failure{Code: http.StatusInternalServerError, Description: "Internal Server Error"})
-	_, err := env.OutboundModule().Send(ctx, env.DB.Scoped(fixtures.LacunaID), telegramToTia(t, env, bot, "cap:retry:2"))
+	_, err := testhelper.Module[*outboundmessages.Module](env).Send(ctx, env.DB.Scoped(fixtures.LacunaID), telegramToTia(t, env, bot, "cap:retry:2"))
 	require.Error(t, err)
 
 	retry := sendToTia(t, env, telegramToTia(t, env, bot, "cap:retry:2"))
@@ -261,7 +267,7 @@ func TestARetryWhoseCountedDestinationsAreGoneIsSkipped(t *testing.T) {
 	require.Equal(t, outboundmessages.Sent, seed.Outcome)
 	env.DB.Unsubscribe.UpdateOneID(fixtures.UnsubscribeLacunaStoppedID).SetDestination("77407").ExecX(ctx)
 	env.Telegram.FailOnce(telegramtest.SendMessage, telegramtest.Failure{Code: http.StatusInternalServerError, Description: "Internal Server Error"})
-	_, err := env.OutboundModule().Send(ctx, env.DB.Scoped(fixtures.LacunaID), telegramToTia(t, env, bot, "cap:gone:2"))
+	_, err := testhelper.Module[*outboundmessages.Module](env).Send(ctx, env.DB.Scoped(fixtures.LacunaID), telegramToTia(t, env, bot, "cap:gone:2"))
 	require.Error(t, err)
 	env.DB.Unsubscribe.UpdateOneID(fixtures.UnsubscribeLacunaStoppedID).SetDestination(tiaOtherChat).ExecX(ctx)
 

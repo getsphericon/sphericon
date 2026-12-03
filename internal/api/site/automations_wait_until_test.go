@@ -21,7 +21,7 @@ func createWaitUntil(t *testing.T, c *siteapi.Client, doc string) (*siteapi.Site
 	return c.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{
 		Name: "Mornings", Trigger: testhelper.SiteTrigger("signup"),
 		Steps: testhelper.SitePathEdit(testhelper.SiteWaitUntil(t, doc)),
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: siteapi.WorkspaceId(fixtures.AcmePublicID)})
+	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
 }
 
 // A Wait until round-trips through /site (ADR 0126): read, sent back as read and read again, it is
@@ -30,7 +30,7 @@ func TestSiteAutomationKeepsAWaitUntilThroughASaveOfWhatWasRead(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.WorkspaceId(fixtures.AcmePublicID)
+	workspaceID := siteapi.EntityId(fixtures.AcmeID)
 	written := `{"id":"` + waitUntilStepID + `","type":"wait_until",` +
 		`"until":{"form":"time_of_day","localTime":"10:00","weekdays":["tuesday"]}}`
 	created, err := createWaitUntil(t, c, written)
@@ -45,9 +45,11 @@ func TestSiteAutomationKeepsAWaitUntilThroughASaveOfWhatWasRead(t *testing.T) {
 	require.NoError(t, err)
 
 	steps := got.Draft.Value.Steps.Steps
-	require.Len(t, steps, 1)
+	ids := siteStepIDs(got.Draft.Value.Steps)
+	require.Equal(t, []string{waitUntilStepID}, ids)
 	require.Equal(t, siteapi.WaitUntilStepAutomationStepSum, steps[0].OneOf.Type)
-	assert.JSONEq(t, written, testhelper.JSONOf(t, &steps[0].OneOf.WaitUntilStep))
+	stored := testhelper.JSONOf(t, &steps[0].OneOf.WaitUntilStep)
+	assert.JSONEq(t, written, stored)
 }
 
 // A local time not written HH:MM is refused by the contract (400); a repeated weekday by the save
@@ -74,7 +76,7 @@ func TestSiteAutomationKeepsAWaitUntilOnADateAndRefusesAnUnknownField(t *testing
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.WorkspaceId(fixtures.AcmePublicID)
+	workspaceID := siteapi.EntityId(fixtures.AcmeID)
 	written := `{"id":"` + waitUntilStepID + `","type":"wait_until",` +
 		`"until":{"form":"date","field":{"kind":"customField","key":"trial_ends_at"},"recurrence":"yearly","offsetDays":-3,"localTime":"10:00"}}`
 	created, err := createWaitUntil(t, c, written)
@@ -91,8 +93,10 @@ func TestSiteAutomationKeepsAWaitUntilOnADateAndRefusesAnUnknownField(t *testing
 		`"until":{"form":"date","field":{"kind":"customField","key":"renews_on"},"recurrence":"yearly","offsetDays":0,"localTime":"10:00"}}`)
 
 	steps := got.Draft.Value.Steps.Steps
-	require.Len(t, steps, 1)
-	assert.JSONEq(t, written, testhelper.JSONOf(t, &steps[0].OneOf.WaitUntilStep))
+	ids := siteStepIDs(got.Draft.Value.Steps)
+	require.Equal(t, []string{waitUntilStepID}, ids)
+	stored := testhelper.JSONOf(t, &steps[0].OneOf.WaitUntilStep)
+	assert.JSONEq(t, written, stored)
 	refused := testhelper.SiteRefusal(t, unknown, http.StatusUnprocessableEntity)
 	detail := refused.Detail.Or("")
 	assert.Contains(t, detail, waitUntilStepID)

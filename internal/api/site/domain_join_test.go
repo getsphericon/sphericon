@@ -24,12 +24,12 @@ const joinerPassword = "joiner-password-1"
 // The switch names the revision it was made on (ADR 0119), so the client reads it first; a caller
 // refused the read is refused the switch alike.
 func setDomainJoin(c *siteapi.Client, enabled bool) (*siteapi.SiteDomainJoinResource, error) {
-	read, err := c.SiteDomainJoinGet(context.Background(), siteapi.SiteDomainJoinGetParams{WorkspaceId: fixtures.AcmePublicID})
+	read, err := c.SiteDomainJoinGet(context.Background(), siteapi.SiteDomainJoinGetParams{WorkspaceId: fixtures.AcmeID})
 	if err != nil {
 		return nil, err
 	}
 	return c.SiteDomainJoinSet(context.Background(), &siteapi.SiteSetDomainJoinInput{Revision: read.Revision, Enabled: enabled},
-		siteapi.SiteDomainJoinSetParams{WorkspaceId: fixtures.AcmePublicID})
+		siteapi.SiteDomainJoinSetParams{WorkspaceId: fixtures.AcmeID})
 }
 
 // enableAcmeJoin has Acme's Owner switch domain join on; acme.com is already verified there.
@@ -43,7 +43,7 @@ func enableAcmeJoin(t *testing.T, env *testhelper.TestEnv) {
 // session, landing is the Workspace the link answered with.
 type signedUp struct {
 	client  *siteapi.Client
-	landing siteapi.WorkspaceId
+	landing siteapi.EntityId
 }
 
 // signUp takes a new person through Sign-up and the verify link.
@@ -73,7 +73,7 @@ func (n signedUp) workspaceNames(t *testing.T) []string {
 
 func acmeMembers(t *testing.T, owner *siteapi.Client) []siteapi.SiteMembershipResource {
 	t.Helper()
-	list, err := owner.SiteMembershipsList(t.Context(), siteapi.SiteMembershipsListParams{WorkspaceId: fixtures.AcmePublicID})
+	list, err := owner.SiteMembershipsList(t.Context(), siteapi.SiteMembershipsListParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	return list
 }
@@ -82,17 +82,34 @@ func acmeMembersNamed(members []siteapi.SiteMembershipResource, email string) []
 	return lo.Filter(members, func(m siteapi.SiteMembershipResource, _ int) bool { return string(m.Email) == email })
 }
 
+// memberFacts is who a Membership is for, its role and how it was made.
+type memberFacts struct {
+	Email  string
+	Role   siteapi.SiteMembershipRole
+	Source siteapi.SiteMembershipSource
+}
+
+func membershipFacts(members []siteapi.SiteMembershipResource) []memberFacts {
+	return lo.Map(members, func(m siteapi.SiteMembershipResource, _ int) memberFacts {
+		return memberFacts{Email: string(m.Email), Role: m.Role, Source: m.Source}
+	})
+}
+
+// domainJoiner is the Membership a person who joined through the address domain holds.
+func domainJoiner(email string) memberFacts {
+	return memberFacts{Email: email, Role: siteapi.SiteMembershipRoleMember, Source: siteapi.SiteMembershipSourceDomain}
+}
+
 func TestTheVerifyLinkJoinsTheWorkspaceOfTheAddressDomainAndLandsThere(t *testing.T) {
 	env := testhelper.Setup(t)
 	enableAcmeJoin(t, env)
 
 	joiner := signUp(t, env, "newbie@acme.com")
 
-	assert.Equal(t, siteapi.WorkspaceId(fixtures.AcmePublicID), joiner.landing)
-	joined := acmeMembersNamed(acmeMembers(t, env.SiteActor(t, fixtures.OwnerJohnEmail)), "newbie@acme.com")
-	require.Len(t, joined, 1)
-	assert.Equal(t, siteapi.SiteMembershipRoleMember, joined[0].Role)
-	assert.Equal(t, siteapi.SiteMembershipSourceDomain, joined[0].Source)
+	assert.EqualValues(t, fixtures.AcmeID, joiner.landing)
+	members := acmeMembers(t, env.SiteActor(t, fixtures.OwnerJohnEmail))
+	joined := membershipFacts(acmeMembersNamed(members, "newbie@acme.com"))
+	assert.Equal(t, []memberFacts{domainJoiner("newbie@acme.com")}, joined)
 }
 
 func TestAJoinerStillGetsAPersonalWorkspaceOfTheirOwn(t *testing.T) {
@@ -101,7 +118,8 @@ func TestAJoinerStillGetsAPersonalWorkspaceOfTheirOwn(t *testing.T) {
 
 	joiner := signUp(t, env, "newbie@acme.com")
 
-	assert.ElementsMatch(t, []string{fixtures.AcmeName, "Personal"}, joiner.workspaceNames(t))
+	names := joiner.workspaceNames(t)
+	assert.ElementsMatch(t, []string{fixtures.AcmeName, "Personal"}, names)
 }
 
 func TestTheAddressDomainIsMatchedInAnyCase(t *testing.T) {
@@ -110,7 +128,7 @@ func TestTheAddressDomainIsMatchedInAnyCase(t *testing.T) {
 
 	joiner := signUp(t, env, "Newbie@ACME.com")
 
-	assert.Equal(t, siteapi.WorkspaceId(fixtures.AcmePublicID), joiner.landing)
+	assert.EqualValues(t, fixtures.AcmeID, joiner.landing)
 }
 
 func TestWithoutAJoinAThePersonalWorkspaceIsTheLanding(t *testing.T) {
@@ -119,8 +137,8 @@ func TestWithoutAJoinAThePersonalWorkspaceIsTheLanding(t *testing.T) {
 	outsider := signUp(t, env, "someone@elsewhere.example")
 
 	spaces := outsider.workspaces(t)
-	require.Len(t, spaces, 1)
-	assert.Equal(t, spaces[0].ID, outsider.landing)
+	ids := lo.Map(spaces, func(w siteapi.SiteWorkspaceResource, _ int) siteapi.EntityId { return w.ID })
+	assert.Equal(t, []siteapi.EntityId{outsider.landing}, ids)
 }
 
 func TestDomainJoinIsOffByDefaultSoAVerifiedDomainAdmitsNobody(t *testing.T) {
@@ -128,8 +146,10 @@ func TestDomainJoinIsOffByDefaultSoAVerifiedDomainAdmitsNobody(t *testing.T) {
 
 	joiner := signUp(t, env, "newbie@acme.com")
 
-	assert.Equal(t, []string{"Personal"}, joiner.workspaceNames(t))
-	assert.Empty(t, acmeMembersNamed(acmeMembers(t, env.SiteActor(t, fixtures.OwnerJohnEmail)), "newbie@acme.com"))
+	names := joiner.workspaceNames(t)
+	assert.Equal(t, []string{"Personal"}, names)
+	members := acmeMembers(t, env.SiteActor(t, fixtures.OwnerJohnEmail))
+	assert.Empty(t, acmeMembersNamed(members, "newbie@acme.com"))
 }
 
 func TestSwitchingJoinOffStopsNewJoinsAndRemovesNobody(t *testing.T) {
@@ -142,10 +162,11 @@ func TestSwitchingJoinOffStopsNewJoinsAndRemovesNobody(t *testing.T) {
 	require.NoError(t, err)
 	late := signUp(t, env, "late@acme.com")
 
-	assert.Equal(t, siteapi.WorkspaceId(fixtures.AcmePublicID), early.landing)
-	assert.Equal(t, []string{"Personal"}, late.workspaceNames(t))
+	assert.EqualValues(t, fixtures.AcmeID, early.landing)
+	lateNames := late.workspaceNames(t)
+	assert.Equal(t, []string{"Personal"}, lateNames)
 	members := acmeMembers(t, owner)
-	assert.Len(t, acmeMembersNamed(members, "early@acme.com"), 1)
+	assert.Equal(t, []memberFacts{domainJoiner("early@acme.com")}, membershipFacts(acmeMembersNamed(members, "early@acme.com")))
 	assert.Empty(t, acmeMembersNamed(members, "late@acme.com"))
 }
 
@@ -157,8 +178,10 @@ func TestAnAddressProvenBeforeTheSwitchWasTurnedOnIsNotAdded(t *testing.T) {
 
 	enableAcmeJoin(t, env)
 
-	assert.Equal(t, []string{"Personal"}, earlier.workspaceNames(t))
-	assert.Empty(t, acmeMembersNamed(acmeMembers(t, env.SiteActor(t, fixtures.OwnerJohnEmail)), "earlier@acme.com"))
+	names := earlier.workspaceNames(t)
+	assert.Equal(t, []string{"Personal"}, names)
+	members := acmeMembers(t, env.SiteActor(t, fixtures.OwnerJohnEmail))
+	assert.Empty(t, acmeMembersNamed(members, "earlier@acme.com"))
 }
 
 func TestAPendingJoinDomainAdmitsNobody(t *testing.T) {
@@ -167,7 +190,8 @@ func TestAPendingJoinDomainAdmitsNobody(t *testing.T) {
 
 	joiner := signUp(t, env, "newbie@"+fixtures.JoinDomainPendingDomain)
 
-	assert.Equal(t, []string{"Personal"}, joiner.workspaceNames(t))
+	names := joiner.workspaceNames(t)
+	assert.Equal(t, []string{"Personal"}, names)
 }
 
 // A verified domain does not cover its subdomains, nor does a verified subdomain cover its parent.
@@ -177,7 +201,8 @@ func TestASubdomainOfAVerifiedJoinDomainDoesNotJoin(t *testing.T) {
 
 	joiner := signUp(t, env, "newbie@mail.acme.com")
 
-	assert.Equal(t, []string{"Personal"}, joiner.workspaceNames(t))
+	names := joiner.workspaceNames(t)
+	assert.Equal(t, []string{"Personal"}, names)
 }
 
 func TestARemovedJoinDomainAdmitsNobodyAndKeepsItsMembers(t *testing.T) {
@@ -187,12 +212,14 @@ func TestARemovedJoinDomainAdmitsNobodyAndKeepsItsMembers(t *testing.T) {
 	early := signUp(t, env, "early@acme.com")
 
 	err := owner.SiteJoinDomainsRemove(t.Context(),
-		siteapi.SiteJoinDomainsRemoveParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(fixtures.JoinDomainVerifiedID)})
+		siteapi.SiteJoinDomainsRemoveParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.JoinDomainVerifiedID)})
 	require.NoError(t, err)
 	late := signUp(t, env, "late@acme.com")
 
-	assert.Contains(t, early.workspaceNames(t), fixtures.AcmeName)
-	assert.Equal(t, []string{"Personal"}, late.workspaceNames(t))
+	earlyNames := early.workspaceNames(t)
+	assert.Contains(t, earlyNames, fixtures.AcmeName)
+	lateNames := late.workspaceNames(t)
+	assert.Equal(t, []string{"Personal"}, lateNames)
 }
 
 // A domain that moved to another Workspace is no longer the old one's: its record was gone,
@@ -206,16 +233,17 @@ func TestADomainHandedOverJoinsItsNewHolderOnly(t *testing.T) {
 
 	joiner := signUp(t, env, address)
 
-	assert.Equal(t, siteapi.WorkspaceId(fixtures.GlobexPublicID), joiner.landing)
-	assert.Empty(t, acmeMembersNamed(acmeMembers(t, env.SiteActor(t, fixtures.OwnerJohnEmail)), address))
+	assert.EqualValues(t, fixtures.GlobexID, joiner.landing)
+	members := acmeMembers(t, env.SiteActor(t, fixtures.OwnerJohnEmail))
+	assert.Empty(t, acmeMembersNamed(members, address))
 }
 
 func setGlobexJoin(t *testing.T, c *siteapi.Client) *siteapi.SiteDomainJoinResource {
 	t.Helper()
-	read, err := c.SiteDomainJoinGet(t.Context(), siteapi.SiteDomainJoinGetParams{WorkspaceId: fixtures.GlobexPublicID})
+	read, err := c.SiteDomainJoinGet(t.Context(), siteapi.SiteDomainJoinGetParams{WorkspaceId: fixtures.GlobexID})
 	require.NoError(t, err)
 	res, err := c.SiteDomainJoinSet(t.Context(), &siteapi.SiteSetDomainJoinInput{Revision: read.Revision, Enabled: true},
-		siteapi.SiteDomainJoinSetParams{WorkspaceId: fixtures.GlobexPublicID})
+		siteapi.SiteDomainJoinSetParams{WorkspaceId: fixtures.GlobexID})
 	require.NoError(t, err)
 	return res
 }
@@ -225,7 +253,8 @@ func TestASuspendedWorkspaceAdmitsNobodyEvenWithTheSwitchOnAndTheDomainVerified(
 
 	joiner := signUp(t, env, "newbie@"+fixtures.JoinDomainHooliDomain)
 
-	assert.Equal(t, []string{"Personal"}, joiner.workspaceNames(t))
+	names := joiner.workspaceNames(t)
+	assert.Equal(t, []string{"Personal"}, names)
 }
 
 func TestAWorkspaceInItsDeletionWindowAdmitsNobody(t *testing.T) {
@@ -233,26 +262,27 @@ func TestAWorkspaceInItsDeletionWindowAdmitsNobody(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	enableAcmeJoin(t, env)
 	_, err := owner.SiteWorkspacesDelete(t.Context(), &siteapi.SiteDeleteWorkspaceInput{Name: fixtures.AcmeName},
-		siteapi.SiteWorkspacesDeleteParams{WorkspaceId: fixtures.AcmePublicID})
+		siteapi.SiteWorkspacesDeleteParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 
 	joiner := signUp(t, env, "newbie@acme.com")
 
-	assert.Equal(t, []string{"Personal"}, joiner.workspaceNames(t))
+	names := joiner.workspaceNames(t)
+	assert.Equal(t, []string{"Personal"}, names)
 }
 
 func TestTheWorkspacesTwoFactorRequirementAppliesToAJoinerWithTheUsualGrace(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	enableAcmeJoin(t, env)
-	requireSecondFactor(t, owner, fixtures.AcmePublicID)
+	requireSecondFactor(t, owner, fixtures.AcmeID)
 
 	joiner := signUp(t, env, "newbie@acme.com")
 
-	acme := lo.Filter(joiner.workspaces(t), func(w siteapi.SiteWorkspaceResource, _ int) bool { return w.ID == fixtures.AcmePublicID })
-	require.Len(t, acme, 1)
-	require.False(t, acme[0].SecondFactorGraceEndsAt.Null)
-	assert.WithinDuration(t, time.Now().Add(7*24*time.Hour), time.Time(acme[0].SecondFactorGraceEndsAt.Value), time.Minute)
+	acme, found := lo.Find(joiner.workspaces(t), func(w siteapi.SiteWorkspaceResource) bool { return w.ID == fixtures.AcmeID })
+	require.True(t, found, "the joiner is in Acme")
+	require.False(t, acme.SecondFactorGraceEndsAt.Null)
+	assert.WithinDuration(t, time.Now().Add(7*24*time.Hour), time.Time(acme.SecondFactorGraceEndsAt.Value), time.Minute)
 }
 
 func TestAJoinSendsNoMailToTheJoinerOrTheOwnerBeyondTheSignUpAndWelcome(t *testing.T) {
@@ -265,7 +295,7 @@ func TestAJoinSendsNoMailToTheJoinerOrTheOwnerBeyondTheSignUpAndWelcome(t *testi
 	sent := env.SystemMail.Messages()[before:]
 	recipients := lo.Map(sent, func(m messaging.EmailMessage, _ int) string { return m.To })
 	assert.NotContains(t, recipients, fixtures.OwnerJohnEmail)
-	assert.Len(t, sent, 2, "the verification email and the welcome email, nothing about the join")
+	assert.Equal(t, []string{"newbie@acme.com", "newbie@acme.com"}, recipients, "the verification email and the welcome email, nothing about the join")
 }
 
 func TestAJoinIsAuditedWithTheSystemAsActorTheJoinerAsTargetAndTheDomain(t *testing.T) {
@@ -274,11 +304,11 @@ func TestAJoinIsAuditedWithTheSystemAsActorTheJoinerAsTargetAndTheDomain(t *test
 
 	signUp(t, env, "newbie@acme.com")
 
-	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID, events.ActionMembershipDomainJoin)
-	require.Len(t, got, 1)
+	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmeID, events.ActionMembershipDomainJoin)
+	targetNames := lo.Map(got, func(e siteapi.AuditEntryResource, _ int) string { return e.Target.Name.Value })
+	require.Equal(t, []string{"New Colleague"}, targetNames)
 	assert.Equal(t, "system", string(got[0].Actor.Kind))
 	assert.Equal(t, "user", got[0].Target.Type)
-	assert.Equal(t, "New Colleague", got[0].Target.Name.Value)
 	diff, err := json.Marshal(got[0].Diff.Value)
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"domain": {"to": "acme.com"}, "role": {"to": "member"}}`, string(diff))
@@ -289,8 +319,9 @@ func TestSwitchingDomainJoinIsAuditedAsAWorkspaceUpdate(t *testing.T) {
 
 	enableAcmeJoin(t, env)
 
-	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID, events.ActionWorkspaceUpdate)
-	require.Len(t, got, 1)
+	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmeID, events.ActionWorkspaceUpdate)
+	targets := auditTargetIDs(got)
+	require.Equal(t, []string{testhelper.ID(fixtures.AcmeID)}, targets)
 	diff, err := json.Marshal(got[0].Diff.Value)
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"domain_join_enabled": {"from": false, "to": true}}`, string(diff))
@@ -303,7 +334,7 @@ func TestAnAdminReadsAndSwitchesDomainJoin(t *testing.T) {
 	set, err := setDomainJoin(admin, true)
 	require.NoError(t, err)
 	assert.True(t, set.Enabled)
-	read, err := admin.SiteDomainJoinGet(t.Context(), siteapi.SiteDomainJoinGetParams{WorkspaceId: fixtures.AcmePublicID})
+	read, err := admin.SiteDomainJoinGet(t.Context(), siteapi.SiteDomainJoinGetParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	assert.True(t, read.Enabled)
 }
@@ -312,7 +343,7 @@ func TestAMemberCannotReadOrSwitchDomainJoin(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.MemberMaryEmail)
 
-	_, err := c.SiteDomainJoinGet(t.Context(), siteapi.SiteDomainJoinGetParams{WorkspaceId: fixtures.AcmePublicID})
+	_, err := c.SiteDomainJoinGet(t.Context(), siteapi.SiteDomainJoinGetParams{WorkspaceId: fixtures.AcmeID})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	_, err = setDomainJoin(c, true)
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
@@ -321,7 +352,7 @@ func TestAMemberCannotReadOrSwitchDomainJoin(t *testing.T) {
 func TestAnOwnerReadsDomainJoin(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	read, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteDomainJoinGet(t.Context(), siteapi.SiteDomainJoinGetParams{WorkspaceId: fixtures.AcmePublicID})
+	read, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteDomainJoinGet(t.Context(), siteapi.SiteDomainJoinGetParams{WorkspaceId: fixtures.AcmeID})
 
 	require.NoError(t, err)
 	assert.False(t, read.Enabled)
@@ -332,7 +363,7 @@ func TestTheSwitchIsReadBackAsSet(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	enableAcmeJoin(t, env)
 
-	read, err := owner.SiteDomainJoinGet(t.Context(), siteapi.SiteDomainJoinGetParams{WorkspaceId: fixtures.AcmePublicID})
+	read, err := owner.SiteDomainJoinGet(t.Context(), siteapi.SiteDomainJoinGetParams{WorkspaceId: fixtures.AcmeID})
 
 	require.NoError(t, err)
 	assert.True(t, read.Enabled)

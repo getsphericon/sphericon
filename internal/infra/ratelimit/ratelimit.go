@@ -126,12 +126,7 @@ func (p *Policy) Blocked(w http.ResponseWriter, r *http.Request, key string) err
 	if err == nil && ok && rate < float64(p.limit) {
 		return nil
 	}
-	w.Header().Set("X-Ratelimit-Limit", strconv.Itoa(p.limit))
-	w.Header().Set("X-Ratelimit-Remaining", "0")
-	w.Header().Set("X-Ratelimit-Reset", strconv.FormatInt(time.Now().Add(p.window).Unix(), 10))
-	w.Header().Set("Retry-After", strconv.Itoa(int(p.window.Seconds())))
-	Rejected(r.Context(), p.name)
-	return &LimitedError{Policy: p.name}
+	return refuse(r.Context(), w.Header(), p.name, p.limit, p.window, time.Now())
 }
 
 // recordingPolicy is a limiter for a recording guard: the caller keeps serving the response and
@@ -254,7 +249,7 @@ func FromContext(ctx context.Context) *Exchange {
 // each. Its X-RateLimit-* headers land on the shared writer and so on the
 // successful response.
 func (e *Exchange) ChargeWorkspace(workspaceID int64) error {
-	if e == nil || !e.charged.CompareAndSwap(false, true) {
+	if !e.chargeOnce() {
 		return nil
 	}
 	key := strconv.FormatInt(workspaceID, 10)
@@ -268,7 +263,7 @@ func (e *Exchange) ChargeWorkspace(workspaceID int64) error {
 // budget of its own apart from /api and /mcp. Like ChargeWorkspace it charges at
 // most once per HTTP request.
 func (e *Exchange) ChargeCollect(workspaceID int64) error {
-	if e == nil || !e.charged.CompareAndSwap(false, true) {
+	if !e.chargeOnce() {
 		return nil
 	}
 	return e.limiter.collect.Reject(e.w, e.r, strconv.FormatInt(workspaceID, 10))
@@ -277,10 +272,16 @@ func (e *Exchange) ChargeCollect(workspaceID int64) error {
 // ChargeService counts the request against the Service credential's budget. Like the
 // other charges it counts at most once per HTTP request.
 func (e *Exchange) ChargeService(credentialID int64) error {
-	if e == nil || !e.charged.CompareAndSwap(false, true) {
+	if !e.chargeOnce() {
 		return nil
 	}
 	return e.limiter.service.Reject(e.w, e.r, strconv.FormatInt(credentialID, 10))
+}
+
+// chargeOnce reports whether this is the request's first charge: an Exchange charges at most once
+// per HTTP request, and a nil one never.
+func (e *Exchange) chargeOnce() bool {
+	return e != nil && e.charged.CompareAndSwap(false, true)
 }
 
 // AuthBlocked refuses before a credential is even checked when the client address
@@ -331,13 +332,21 @@ func (e *WaitError) Error() string {
 // the rejection under policy, and returns the *LimitedError the error handler
 // renders.
 func (e *Exchange) Delay(ctx context.Context, policy string, limit int, wait time.Duration, now time.Time) error {
+	h := http.Header{}
 	if e != nil {
-		h := e.w.Header()
-		h.Set("Retry-After", strconv.Itoa(int(math.Ceil(wait.Seconds()))))
-		h.Set("X-Ratelimit-Limit", strconv.Itoa(limit))
-		h.Set("X-Ratelimit-Remaining", "0")
-		h.Set("X-Ratelimit-Reset", strconv.FormatInt(now.Add(wait).Unix(), 10))
+		h = e.w.Header()
 	}
+	return refuse(ctx, h, policy, limit, wait, now)
+}
+
+// refuse answers a request refused under policy: the 429 headers on h (the client may retry wait
+// from now, of a budget of limit), the rejection counted and logged, and the *LimitedError the
+// error handler renders.
+func refuse(ctx context.Context, h http.Header, policy string, limit int, wait time.Duration, now time.Time) error {
+	h.Set("Retry-After", strconv.Itoa(int(math.Ceil(wait.Seconds()))))
+	h.Set("X-Ratelimit-Limit", strconv.Itoa(limit))
+	h.Set("X-Ratelimit-Remaining", "0")
+	h.Set("X-Ratelimit-Reset", strconv.FormatInt(now.Add(wait).Unix(), 10))
 	Rejected(ctx, policy)
 	return &LimitedError{Policy: policy}
 }
@@ -350,17 +359,17 @@ func ipOf(ctx context.Context) string {
 // false once the client IP spent the tracking guard. The caller must still serve the
 // pixel or the redirect; only the recording is skipped.
 func (l *Limiter) RecordsTracking(r *http.Request) bool {
-	return !l.tracking.Exceeded(r, httprate.CanonicalizeIP(clientip.FromContext(r.Context())))
+	return !l.tracking.Exceeded(r, ipOf(r.Context()))
 }
 
 // Middleware applies the policy of the request's route. It sits after the client
 // address middleware (the key is clientip, never a raw header) and before timeout.
-// Operational endpoints are never limited, whatever policies exist.
+// No policy matches the operational endpoints (probes, metrics, provider hooks).
 func (l *Limiter) Middleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		ctx := context.WithValue(r.Context(), exchangeKey{}, &Exchange{w: w, r: r, limiter: l})
 		r = r.WithContext(ctx)
-		ip := httprate.CanonicalizeIP(clientip.FromContext(ctx))
+		ip := ipOf(ctx)
 		limit, route := limitedRoute(r)
 		switch limit {
 		case RouteLimitForgotPassword:
@@ -382,7 +391,7 @@ func (l *Limiter) Middleware(next http.Handler) http.Handler {
 		// The per-IP /collect budget needs no credential, so it is applied up front (CORS has
 		// already answered preflights); the Workspace budget follows the collect key in the
 		// security handler.
-		if !exempt(r.URL.Path) && strings.HasPrefix(r.URL.Path, paths.Collect+"/") && !l.collectIP.Allow(w, r, ip) {
+		if strings.HasPrefix(r.URL.Path, paths.Collect+"/") && !l.collectIP.Allow(w, r, ip) {
 			return
 		}
 		next.ServeHTTP(w, r)
@@ -424,10 +433,4 @@ func limitedRoute(r *http.Request) (limit RouteLimit, pattern string) {
 		limit = staffLimits[pattern]
 	}
 	return limit, pattern
-}
-
-// exempt lists what is never limited: probes, metrics and the provider hooks
-// (authenticated by their ingest key).
-func exempt(path string) bool {
-	return path == paths.Healthz || path == paths.Readyz || path == paths.Metrics || strings.HasPrefix(path, paths.Hooks)
 }

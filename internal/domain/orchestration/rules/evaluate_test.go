@@ -6,11 +6,13 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -23,7 +25,7 @@ import (
 // jobs it writes sit in the test's queue.
 func evaluate(t *testing.T, env *testhelper.TestEnv, contactID int64, action, sourceID string) []int64 {
 	t.Helper()
-	m := rules.New(env.Cipher, env.Bus, nil, time.Now)
+	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now)
 	fired, err := m.Evaluate(t.Context(), env.DB.Scoped(fixtures.AcmeID), rules.Event{
 		ContactID:  contactID,
 		Action:     action,
@@ -60,14 +62,24 @@ func TestEvaluateFiresTheActiveRuleOfTheTriggerEvent(t *testing.T) {
 	assert.Nil(t, firing.CompletedAt, "the Actions run on a job of their own")
 }
 
+// queuedFirings is the Firing each queued Actions job runs, in the order queued.
+func queuedFirings(t *testing.T, env *testhelper.TestEnv) []any {
+	t.Helper()
+	return lo.Map(env.JobsOf(t, rules.ActionsKind), func(args map[string]any, _ int) any { return args["firing_id"] })
+}
+
 func TestEvaluateQueuesTheActionsJobOfEachFiring(t *testing.T) {
 	env := testhelper.Setup(t)
-	before := len(env.JobsOf(t, rules.ActionsKind))
 
-	evaluate(t, env, fixtures.ContactAliceID, "rule_click", "evt-queue")
+	fired := evaluate(t, env, fixtures.ContactAliceID, "rule_click", "evt-queue")
 
-	queued := env.JobsOf(t, rules.ActionsKind)
-	assert.Len(t, queued, before+1)
+	require.Equal(t, []int64{fixtures.RuleTagClickedID}, fired)
+	firing, err := env.DB.RuleFiring.Query().
+		Where(rulefiring.RuleID(fixtures.RuleTagClickedID), rulefiring.SourceID("evt-queue")).
+		Only(t.Context())
+	require.NoError(t, err)
+	queued := queuedFirings(t, env)
+	assert.Equal(t, []any{float64(firing.ID)}, queued)
 }
 
 func TestEvaluateFiresAnyOneOfSeveralTriggerEvents(t *testing.T) {
@@ -88,12 +100,12 @@ func TestEvaluateFiresAnEventDeliveredTwiceOnce(t *testing.T) {
 
 	assert.Equal(t, []int64{fixtures.RuleTagClickedID}, first)
 	assert.Empty(t, again)
-	firings := env.DB.RuleFiring.Query().
+	firing, err := env.DB.RuleFiring.Query().
 		Where(rulefiring.RuleID(fixtures.RuleTagClickedID), rulefiring.SourceID("evt-twice")).
-		AllX(t.Context())
-	assert.Len(t, firings, 1)
-	queued := env.JobsOf(t, rules.ActionsKind)
-	assert.Len(t, queued, 1, "the second delivery queued nothing")
+		Only(t.Context())
+	require.NoError(t, err, "one Firing of the Event")
+	queued := queuedFirings(t, env)
+	assert.Equal(t, []any{float64(firing.ID)}, queued, "the second delivery queued nothing")
 }
 
 func TestEvaluateFiresEveryDistinctEvent(t *testing.T) {
@@ -135,7 +147,7 @@ func TestEvaluateNeverReplaysAnEventRecordedBeforeActivation(t *testing.T) {
 	// RuleActivatedLater was published an hour from now: an Event recorded now predates it.
 	before := evaluate(t, env, fixtures.ContactAliceID, "rule_later", "evt-before")
 
-	m := rules.New(env.Cipher, env.Bus, nil, time.Now)
+	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now)
 	after, err := m.Evaluate(t.Context(), env.DB.Scoped(fixtures.AcmeID), rules.Event{
 		ContactID: fixtures.ContactAliceID, Action: "rule_later", SourceID: "evt-after", RecordedAt: time.Now().Add(2 * time.Hour),
 	})
@@ -149,7 +161,7 @@ func TestEvaluateNeverReplaysAnEventRecordedBeforeActivation(t *testing.T) {
 
 func TestEvaluateFiresNothingForAnotherWorkspacesContact(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := rules.New(env.Cipher, env.Bus, nil, time.Now)
+	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now)
 
 	// The Contact belongs to Globex; the scope is Acme's.
 	fired, err := m.Evaluate(t.Context(), env.DB.Scoped(fixtures.AcmeID), rules.Event{
@@ -167,7 +179,7 @@ func TestEvaluateTestsTheEventsProperties(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
-	m := rules.New(env.Cipher, env.Bus, nil, time.Now)
+	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now)
 
 	fire := func(sourceID string, props map[string]any) int {
 		fired, err := m.Evaluate(ctx, s, rules.Event{
@@ -192,7 +204,7 @@ func TestEvaluateComparesANumberProperty(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
-	m := rules.New(env.Cipher, env.Bus, nil, time.Now)
+	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now)
 	fire := func(sourceID string, score any) int {
 		fired, err := m.Evaluate(ctx, s, rules.Event{
 			ContactID: fixtures.ContactAliceID, Action: "nps_submitted", SourceID: sourceID,
@@ -253,7 +265,7 @@ func TestEvaluateCountsTheEventThatFiredTheRule(t *testing.T) {
 
 	record(t, env, "revisit-liam", fixtures.ContactLiamID, "rule_revisit")
 	record(t, env, "revisit-alice", fixtures.ContactAliceID, "rule_revisit")
-	evaluateQueued(t, env, rules.New(env.Cipher, env.Bus, nil, time.Now))
+	evaluateQueued(t, env, rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now))
 	liam := firedFor(fixtures.ContactLiamID)
 	alice := firedFor(fixtures.ContactAliceID)
 
@@ -265,7 +277,7 @@ func TestEvaluateCountsTheEventThatFiredTheRule(t *testing.T) {
 // Firing alike: the Condition does not see the url the Actions could never have templated.
 func TestEvaluateSeesAnOversizedEventsPropertiesAsAbsent(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := rules.New(env.Cipher, env.Bus, nil, time.Now)
+	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now)
 
 	fired, err := m.Evaluate(t.Context(), env.DB.Scoped(fixtures.AcmeID), rules.Event{
 		ContactID: fixtures.ContactAliceID, Action: "rule_url", SourceID: "evt-oversized",

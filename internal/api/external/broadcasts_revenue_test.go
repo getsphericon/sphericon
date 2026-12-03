@@ -8,6 +8,7 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -18,7 +19,8 @@ import (
 func TestTheBroadcastReportCarriesItsOrdersRevenueAndRevenuePerRecipient(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.LacunaTwilio(t)
-	require.NoError(t, env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaSmsOfferID))
+	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaSmsOfferID)
+	require.NoError(t, err)
 	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed",
 		map[string]string{"order_id": `"B-1"`, "total": "20.00", "currency": `"USD"`})
@@ -44,11 +46,12 @@ func TestADefaultsWithdrawalTakesACreditedTextOutOfTheReportsRevenuePerRecipient
 	env := testhelper.Setup(t)
 	env.LacunaTwilio(t)
 	env.GrantTextTracking(t, fixtures.LacunaID, fixtures.ContactLacunaAdaPhone, fixtures.ContactLacunaCydPhone, fixtures.ContactLacunaDotPhone)
-	require.NoError(t, env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaSmsOfferID))
+	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaSmsOfferID)
+	require.NoError(t, err)
 	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed",
 		map[string]string{"order_id": `"B-1"`, "total": "20.00", "currency": `"USD"`})
-	env.TurnTrackingDefaultOff(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaPublicID)
+	env.TurnTrackingDefaultOff(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaID)
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeBroadcastsRead))
 
 	report, err := c.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{ID: externalapi.EntityId(fixtures.BroadcastLacunaSmsOfferID)})

@@ -23,7 +23,7 @@ import type { Flow } from './definition.ts'
 import { automationAdapter, editorSession } from './editorSession.ts'
 import type { AutomationContent, AutomationOperation } from './editorSession.ts'
 
-const PATH = { workspaceId: 'TestWs01', id: testId(5) }
+const PATH = { workspaceId: '101', id: testId(5) }
 const DRAFT = {
   number: 2,
   trigger: {

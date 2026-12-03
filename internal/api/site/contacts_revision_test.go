@@ -21,7 +21,7 @@ func TestSiteContactSaveAfterATagWasAppliedIsRefusedAndTheTagStays(t *testing.T)
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteContactsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(fixtures.ContactAliceID)}
+	params := siteapi.SiteContactsGetParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.ContactAliceID)}
 	form, err := c.SiteContactsGet(ctx, params)
 	require.NoError(t, err)
 	before := env.DB.Contact.GetX(ctx, fixtures.ContactAliceID)

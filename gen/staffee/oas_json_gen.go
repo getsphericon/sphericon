@@ -7,7 +7,6 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 	"github.com/go-faster/errors"
 	"github.com/go-faster/jx"
 	"github.com/ogen-go/ogen/json"
@@ -728,9 +727,9 @@ func (s *AuditTarget) UnmarshalJSON(data []byte) error {
 
 // Encode encodes EntityId as json.
 func (s EntityId) Encode(e *jx.Encoder) {
-	unwrapped := publicid.ID(s)
+	unwrapped := int64(s)
 
-	json.EncodeStringText(e, unwrapped)
+	json.EncodeStringInt64(e, unwrapped)
 }
 
 // Decode decodes EntityId from json.
@@ -738,9 +737,9 @@ func (s *EntityId) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode EntityId to nil")
 	}
-	var unwrapped publicid.ID
+	var unwrapped int64
 	if err := func() error {
-		v, err := json.DecodeStringText[publicid.ID](d)
+		v, err := json.DecodeStringInt64(d)
 		unwrapped = v
 		if err != nil {
 			return err
@@ -1526,8 +1525,6 @@ func (s *ProblemCode) Decode(d *jx.Decoder) error {
 		*s = ProblemCodePermissionRequired
 	case ProblemCodeMigrationsPending:
 		*s = ProblemCodeMigrationsPending
-	case ProblemCodeAcceptancePending:
-		*s = ProblemCodeAcceptancePending
 	case ProblemCodeRevisionChanged:
 		*s = ProblemCodeRevisionChanged
 	case ProblemCodePostalAddressRequired:
@@ -3125,6 +3122,10 @@ func (s *StaffDeliverability) encodeFields(e *jx.Encoder) {
 		e.Int32(s.VolumeFloor)
 	}
 	{
+		e.FieldStart("complaintFloor")
+		e.Int32(s.ComplaintFloor)
+	}
+	{
 		e.FieldStart("sendVolume")
 		e.Int32(s.SendVolume)
 	}
@@ -3138,11 +3139,12 @@ func (s *StaffDeliverability) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfStaffDeliverability = [4]string{
+var jsonFieldsNameOfStaffDeliverability = [5]string{
 	0: "windowHours",
 	1: "volumeFloor",
-	2: "sendVolume",
-	3: "domains",
+	2: "complaintFloor",
+	3: "sendVolume",
+	4: "domains",
 }
 
 // Decode decodes StaffDeliverability from json.
@@ -3178,8 +3180,20 @@ func (s *StaffDeliverability) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"volumeFloor\"")
 			}
-		case "sendVolume":
+		case "complaintFloor":
 			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Int32()
+				s.ComplaintFloor = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"complaintFloor\"")
+			}
+		case "sendVolume":
+			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
 				v, err := d.Int32()
 				s.SendVolume = int32(v)
@@ -3191,7 +3205,7 @@ func (s *StaffDeliverability) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"sendVolume\"")
 			}
 		case "domains":
-			requiredBitSet[0] |= 1 << 3
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				s.Domains = make([]StaffDomainRates, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -3218,7 +3232,7 @@ func (s *StaffDeliverability) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00001111,
+		0b00011111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -3286,16 +3300,21 @@ func (s *StaffDomainRates) encodeFields(e *jx.Encoder) {
 		s.ComplaintRate.Encode(e)
 	}
 	{
+		e.FieldStart("complaintCoverage")
+		s.ComplaintCoverage.Encode(e)
+	}
+	{
 		e.FieldStart("bounceRate")
 		s.BounceRate.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfStaffDomainRates = [4]string{
+var jsonFieldsNameOfStaffDomainRates = [5]string{
 	0: "sendingDomainId",
 	1: "domain",
 	2: "complaintRate",
-	3: "bounceRate",
+	3: "complaintCoverage",
+	4: "bounceRate",
 }
 
 // Decode decodes StaffDomainRates from json.
@@ -3339,8 +3358,18 @@ func (s *StaffDomainRates) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"complaintRate\"")
 			}
-		case "bounceRate":
+		case "complaintCoverage":
 			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.ComplaintCoverage.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"complaintCoverage\"")
+			}
+		case "bounceRate":
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				if err := s.BounceRate.Decode(d); err != nil {
 					return err
@@ -3359,7 +3388,7 @@ func (s *StaffDomainRates) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00001111,
+		0b00011111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -6507,46 +6536,6 @@ func (s UsedByKind) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *UsedByKind) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes WorkspaceId as json.
-func (s WorkspaceId) Encode(e *jx.Encoder) {
-	unwrapped := string(s)
-
-	e.Str(unwrapped)
-}
-
-// Decode decodes WorkspaceId from json.
-func (s *WorkspaceId) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode WorkspaceId to nil")
-	}
-	var unwrapped string
-	if err := func() error {
-		v, err := d.Str()
-		unwrapped = string(v)
-		if err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return errors.Wrap(err, "alias")
-	}
-	*s = WorkspaceId(unwrapped)
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s WorkspaceId) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *WorkspaceId) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

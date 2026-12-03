@@ -3,6 +3,7 @@ package external_test
 import (
 	"errors"
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -23,16 +24,13 @@ func TestExternalBroadcastsRefuseABlankName(t *testing.T) {
 			env := testhelper.Setup(t)
 			ctx := t.Context()
 			c := env.ExternalScoped(t, authorScopes...)
-			before, err := env.DB.Broadcast.Query().Where(broadcast.WorkspaceID(fixtures.AcmeID)).Count(ctx)
-			require.NoError(t, err)
-
-			_, err = c.BroadcastsCreate(ctx, &externalapi.CreateBroadcastInput{Name: externalapi.Name(name), Content: testhelper.ExternalEmail(externalapi.EmailBroadcastContentInput{}), SegmentId: externalapi.NilEntityId{Null: true}})
+			_, err := c.BroadcastsCreate(ctx, &externalapi.CreateBroadcastInput{Name: externalapi.Name(name), Content: testhelper.ExternalEmail(externalapi.EmailBroadcastContentInput{}), SegmentId: externalapi.NilEntityId{Null: true}})
 			refused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
 			assert.Equal(t, "name must not be empty", refused.Detail.Value)
 
-			after, err := env.DB.Broadcast.Query().Where(broadcast.WorkspaceID(fixtures.AcmeID)).Count(ctx)
+			stored, err := env.DB.Broadcast.Query().Where(broadcast.WorkspaceID(fixtures.AcmeID), broadcast.NameIn(name, strings.TrimSpace(name))).IDs(ctx)
 			require.NoError(t, err)
-			assert.Equal(t, before, after, "nothing is stored")
+			assert.Empty(t, stored, "nothing is stored")
 		})
 		t.Run("update "+name, func(t *testing.T) {
 			env := testhelper.Setup(t)

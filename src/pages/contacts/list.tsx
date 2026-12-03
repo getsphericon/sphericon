@@ -1,7 +1,7 @@
-import { Button, CloseButton, Group, Menu, Stack, Text } from '@mantine/core'
-import { useDebouncedCallback, useDisclosure } from '@mantine/hooks'
-import { IconDownload, IconSearch } from '@tabler/icons-react'
-import { useQuery } from '@tanstack/react-query'
+import { Button, CloseButton, Group, Menu, Modal, Stack, Text } from '@mantine/core'
+import { useDisclosure } from '@mantine/hooks'
+import { IconDownload, IconEye, IconPencil, IconSearch, IconUpload } from '@tabler/icons-react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -11,27 +11,34 @@ import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { CountryFlag } from '../../components/CountryFlag.tsx'
 import { FilterTextInput, FilterSelect } from '../../components/FilterInputs.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
+import { AddSplitButton } from '../../components/PageHeader.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { RemoteAvatar } from '../../components/RemoteAvatar.tsx'
-import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
+import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { ActiveTableFilters } from '../../components/TableFilters.tsx'
+import { TableToolbarAction } from '../../components/TableRefresh.tsx'
+import { useTableSearch } from '../../components/useTableSearch.tsx'
 import {
-  siteContactsListOptions,
+  siteContactsListQueryKey,
   siteTagsListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { zSiteTagsListQuery } from '../../generated/site/zod.gen.ts'
 import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/edit.tsx'
 import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
-import { Route as importRoute } from '../../routes/workspaces/$workspaceId/contacts/import.tsx'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { maxPageSize } from '../../utils/bounds.ts'
 import { contactFullName, contactIdentifier, contactName } from '../../utils/contactName.ts'
 import { countryOptions } from '../../utils/countries.ts'
+import { contactsListQuery } from '../../utils/listQueries.ts'
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
+import { ContactActionItems } from './ContactActionItems.tsx'
+import { ContactImportDetails } from './importPage.tsx'
+import { ContactImportUpload } from './importUpload.tsx'
 import { ContactCreateModal } from './resource.tsx'
+import { useContactActions } from './useContactActions.ts'
 
 // The Workspace's Tags to filter by (the first hundred). The Tag in the URL is always an option, so a link to a Tag
 // the first page of Tags misses still shows what it filters by.
@@ -95,46 +102,57 @@ function CountryFilter({
 }
 
 export function ContactsListPage() {
+  const queryClient = useQueryClient()
   const pageNavigate = contactsRoute.useNavigate()
   const { t } = useTranslation()
   const { workspaceId } = contactsRoute.useParams()
-  const { email, tag, country, page } = contactsRoute.useSearch()
+  const search = contactsRoute.useSearch()
+  const { email, tag, country, importId } = search
   const navigate = useNavigate({ from: contactsRoute.fullPath })
   const [createOpened, { open: openCreate, close: closeCreate }] = useDisclosure(false)
   const [exportOpened, { open: openExport, close: closeExport }] = useDisclosure(false)
   // Importing a file is offered only with contacts:import (the API refuses everyone else).
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
-  const [search, setSearch] = useState(email ?? '')
-  // Back/forward or a link changes the URL search: the field follows it, unless it already
-  // shows that search (typing trims before it navigates).
-  const [seenEmail, setSeenEmail] = useState(email)
-  if (email !== seenEmail) {
-    setSeenEmail(email)
-    if (search.trim() !== (email ?? '')) {
-      setSearch(email ?? '')
-    }
-  }
+  const contactActions = useContactActions(workspaceId)
   // A filter changes only its own key of the search and starts again from the first page.
   const setFilter = (patch: {
     email?: string | undefined
     tag?: string | undefined
     country?: string | undefined
-  }) => void navigate({ search: (prev) => ({ ...prev, ...patch, page: undefined }), replace: true })
-  const applySearch = useDebouncedCallback((value: string) => {
-    setFilter({ email: value.trim() || undefined })
-  }, 300)
-  const filtered = Boolean(email || tag || country)
-  const clearDraft = () => {
-    applySearch.cancel()
-    setSearch('')
-  }
+  }) => void navigate({ search: (prev) => ({ ...prev, ...patch, page: 1 }), replace: true })
+  const searchPlaceholder = t(($) => $.contacts.searchPlaceholder)
+  const textFilter = useTableSearch(email, searchPlaceholder, (value) =>
+    setFilter({ email: value }),
+  )
+  const showImport = (next: string | undefined) =>
+    void pageNavigate({ search: (prev) => ({ ...prev, importId: next }), replace: true })
   const clearFilters = () => {
-    clearDraft()
-    void pageNavigate({ search: {}, replace: true, viewTransition: false })
+    textFilter.header.onClearDraft()
+    void pageNavigate({ search: {}, replace: true })
   }
 
   return (
     <Stack flex={1}>
+      <Modal
+        opened={Boolean(importId)}
+        onClose={() => {
+          showImport(undefined)
+          if (importId && importId !== 'new') {
+            void queryClient.invalidateQueries({
+              queryKey: siteContactsListQueryKey({ path: { workspaceId } }),
+            })
+          }
+        }}
+        size={importId === 'new' ? 'md' : 'xl'}
+        title={t(($) => $.contactImports.uploadTitle)}
+      >
+        {importId &&
+          (importId === 'new' ? (
+            <ContactImportUpload workspaceId={workspaceId} onUploaded={showImport} />
+          ) : (
+            <ContactImportDetails workspaceId={workspaceId} importId={importId} />
+          ))}
+      </Modal>
       <ContactCreateModal opened={createOpened} onClose={closeCreate} />
       <ContactCsvExportModal
         workspaceId={workspaceId}
@@ -142,59 +160,43 @@ export function ContactsListPage() {
         onClose={closeExport}
       />
       <PagedTable
-        page={page}
-        onPageChange={(next) =>
-          void pageNavigate({ search: withPage(next), viewTransition: false })
-        }
-        options={(query) =>
-          siteContactsListOptions({
-            path: { workspaceId },
-            query: {
-              ...query,
-              ...(email ? { email } : {}),
-              ...(tag ? { tag } : {}),
-              ...(country ? { country } : {}),
-            },
-          })
-        }
+        onPageChange={(next) => void pageNavigate({ search: withPage(next) })}
+        options={contactsListQuery(workspaceId, search)}
         loadErrorTitle={t(($) => $.alerts.loadErrorTitle)}
         collection={t(($) => $.nav.contacts)}
         pageHeader={{
-          actions: (
-            <Group gap="xs">
-              {can(workspace, 'contacts:import') ? (
-                <ButtonLink variant="default" to={importRoute.to} params={{ workspaceId }}>
-                  {t(($) => $.contacts.importContacts)}
-                </ButtonLink>
-              ) : null}
-              <Button onClick={openCreate}>{t(($) => $.contacts.addContact)}</Button>
-            </Group>
+          add: (
+            <AddSplitButton
+              label={t(($) => $.contacts.addContact)}
+              onClick={openCreate}
+              moreLabel={t(($) => $.contacts.moreWaysToAdd)}
+            >
+              {can(workspace, 'contacts:import') && (
+                <Menu.Item leftSection={<IconUpload size={16} />} onClick={() => showImport('new')}>
+                  {t(($) => $.contacts.importCsv)}
+                </Menu.Item>
+              )}
+            </AddSplitButton>
           ),
           tableActions: can(workspace, 'contacts:export') && (
-            <Menu.Item leftSection={<IconDownload size={16} />} onClick={openExport}>
-              {t(($) => $.contactCsvExport.action)}
-            </Menu.Item>
+            <TableToolbarAction
+              label={t(($) => $.contactCsvExport.action)}
+              icon={<IconDownload size={16} />}
+              onClick={openExport}
+            />
           ),
           search: (
             <Group gap="xs" wrap="nowrap">
               <FilterTextInput
-                value={search}
-                onChange={(event) => {
-                  setSearch(event.currentTarget.value)
-                  applySearch(event.currentTarget.value)
-                }}
-                placeholder={t(($) => $.contacts.searchPlaceholder)}
+                {...textFilter.field}
+                placeholder={searchPlaceholder}
                 leftSection={<IconSearch size={14} />}
                 rightSection={
-                  search && (
+                  textFilter.field.value && (
                     <CloseButton
                       size="sm"
                       aria-label={t(($) => $.contacts.clearEmailSearch)}
-                      onClick={() => {
-                        applySearch.cancel()
-                        setSearch('')
-                        setFilter({ email: undefined })
-                      }}
+                      onClick={textFilter.clear}
                     />
                   )
                 }
@@ -206,8 +208,8 @@ export function ContactsListPage() {
               />
             </Group>
           ),
-          draft: search,
-          onClearDraft: clearDraft,
+          draft: textFilter.header.draft,
+          onClearDraft: textFilter.header.onClearDraft,
           toolbar: country && (
             <ActiveTableFilters
               filters={[
@@ -227,7 +229,7 @@ export function ContactsListPage() {
         // A search or filter that matches nothing is not an empty Workspace: it offers to clear the
         // filter, not to create the first contact.
         empty={
-          filtered
+          email || tag || country
             ? {
                 title: t(($) => $.contacts.noMatches),
                 action: (
@@ -301,17 +303,25 @@ export function ContactsListPage() {
               <Group justify="flex-end">
                 <RowActionsMenu>
                   <MenuItemLink
+                    leftSection={<IconEye size={16} />}
                     to={contactsDetailRoute.to}
                     params={{ workspaceId, contactId: record.id }}
                   >
                     {t(($) => $.actions.view)}
                   </MenuItemLink>
                   <MenuItemLink
+                    leftSection={<IconPencil size={16} />}
                     to={contactsEditRoute.to}
                     params={{ workspaceId, contactId: record.id }}
                   >
                     {t(($) => $.actions.edit)}
                   </MenuItemLink>
+                  <ContactActionItems
+                    actions={contactActions}
+                    contactId={record.id}
+                    name={contactIdentifier(record) ?? record.id}
+                    afterOthers
+                  />
                 </RowActionsMenu>
               </Group>
             ),

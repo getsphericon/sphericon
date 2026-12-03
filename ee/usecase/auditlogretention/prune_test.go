@@ -40,11 +40,12 @@ func pruneEach(t *testing.T, u *auditlogretention.UseCase) int {
 	return total
 }
 
-func countEntries(t *testing.T, env *testhelper.TestEnv, ws int64) int {
+// entryIDs are the ids of the Workspace's Audit entries, in id order.
+func entryIDs(t *testing.T, env *testhelper.TestEnv, ws int64) []int64 {
 	t.Helper()
-	n, err := env.DB.Scoped(ws).AuditEntry().Query().Count(t.Context())
+	ids, err := env.DB.Scoped(ws).AuditEntry().Query().Order(auditentry.ByID()).IDs(t.Context())
 	require.NoError(t, err)
-	return n
+	return ids
 }
 
 func TestPruneRemovesEntriesOlderThanTheWorkspaceRetention(t *testing.T) {
@@ -60,9 +61,11 @@ func TestPruneRemovesEntriesOlderThanTheWorkspaceRetention(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.Equal(t, 1, acme)
-	assert.Zero(t, countEntries(t, env, fixtures.AcmeID))
+	acmeLeft := entryIDs(t, env, fixtures.AcmeID)
+	assert.Empty(t, acmeLeft)
 	assert.Zero(t, globex)
-	assert.Equal(t, 5, countEntries(t, env, fixtures.GlobexID), "a Workspace with no retention keeps its log")
+	globexLeft := entryIDs(t, env, fixtures.GlobexID)
+	assert.Equal(t, []int64{fixtures.GlobexAuditEntryID, fixtures.GlobexAuditIntegrationUpdateID, fixtures.GlobexAuditWebhookCreateID, fixtures.GlobexAuditIntegrationDeleteID, fixtures.GlobexAuditFormulaEntryID}, globexLeft, "a Workspace with no retention keeps its log")
 }
 
 func TestPruneKeepsEntriesInsideTheWindow(t *testing.T) {
@@ -73,7 +76,8 @@ func TestPruneKeepsEntriesInsideTheWindow(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Zero(t, n)
-	assert.Equal(t, 1, countEntries(t, env, fixtures.AcmeID))
+	left := entryIDs(t, env, fixtures.AcmeID)
+	assert.Equal(t, []int64{fixtures.AcmeAuditEntryID}, left)
 }
 
 func TestPrunesNothingWithoutTheRetentionLicense(t *testing.T) {
@@ -81,22 +85,23 @@ func TestPrunesNothingWithoutTheRetentionLicense(t *testing.T) {
 	env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetRetentionDays(7).ExecX(t.Context())
 
 	for _, lic := range []*licensekey.License{nil, testhelper.License(t), testhelper.License(t, licensekey.FeatureAudit)} {
-		assert.Zero(t, pruneEach(t, retention(env, lic, func() time.Time { return febFirst })))
+		removed := pruneEach(t, retention(env, lic, func() time.Time { return febFirst }))
+		assert.Zero(t, removed)
 	}
-	assert.Equal(t, 1, countEntries(t, env, fixtures.AcmeID))
+	left := entryIDs(t, env, fixtures.AcmeID)
+	assert.Equal(t, []int64{fixtures.AcmeAuditEntryID}, left)
 }
 
 func TestPruneSkipsAWorkspaceInItsDeletionWindow(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.DB.Workspace.UpdateOneID(fixtures.BluthID).SetRetentionDays(7).ExecX(t.Context())
-	before := countEntries(t, env, fixtures.BluthID)
-	require.Positive(t, before, "BluthAuditEntry is older than the window")
 
 	n, err := retention(env, testhelper.License(t, licensekey.FeatureRetention), func() time.Time { return febFirst }).Prune(t.Context(), fixtures.BluthID)
 
 	require.NoError(t, err)
 	assert.Zero(t, n)
-	assert.Equal(t, before, countEntries(t, env, fixtures.BluthID))
+	left := entryIDs(t, env, fixtures.BluthID)
+	assert.Equal(t, []int64{fixtures.BluthAuditEntryID}, left, "BluthAuditEntry is older than the window and stays")
 }
 
 // An entry older than the client window loses the client's address and user agent and keeps the
@@ -156,7 +161,8 @@ func TestASweepWhoseForgetClientsFailsStillPrunes(t *testing.T) {
 	err := retention(env, testhelper.License(t, licensekey.FeatureRetention), func() time.Time { return febFirst }).Sweep(t.Context(), fixtures.AcmeID)
 
 	require.ErrorIs(t, err, boom)
-	assert.Zero(t, countEntries(t, env, fixtures.AcmeID))
+	left := entryIDs(t, env, fixtures.AcmeID)
+	assert.Empty(t, left)
 }
 
 // failing is an ent hook that fails every mutation of the ops with err.

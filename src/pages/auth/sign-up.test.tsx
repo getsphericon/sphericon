@@ -7,12 +7,14 @@ import {
   handleSiteLegalDocumentsSignupItems,
 } from '../../generated/site/msw.gen.ts'
 import { SignupItemKind } from '../../generated/site/types.gen.ts'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { problem } from '../../test/problem.ts'
+import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
 import { SignUpPage } from './sign-up.tsx'
 
-async function fillAndSubmit(screen: Awaited<ReturnType<typeof renderWithRouter>>['screen']) {
+async function fillAndSubmit(screen: Screen) {
   await screen.getByLabelText(/^Name/).fill('  Ada Lovelace ')
   await screen.getByLabelText(/^Email/).fill(' ada@example.com ')
   await screen.getByLabelText(/^Password/).fill('correct horse battery')
@@ -30,6 +32,8 @@ test('signs up with trimmed name and email and the password, then asks to check 
   )
   const { screen } = await renderWithRouter(<SignUpPage />)
 
+  await expect.element(screen.getByLabelText(/^Confirm password/)).toBeVisible()
+  await expectAccessible()
   await fillAndSubmit(screen)
 
   await expect.element(screen.getByText('Check your email')).toBeInTheDocument()

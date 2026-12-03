@@ -3,13 +3,14 @@ import { expect, test } from 'vitest'
 import { handleSiteAnalyticsRecentActivity } from '../../../generated/site/msw.gen.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/analytics/recent-activity.tsx'
 import { Route as history } from '../../../routes/workspaces/$workspaceId/contacts/$contactId/events.tsx'
+import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { testId } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { RecentActivityPage } from './recentActivity.tsx'
 
-const workspaceId = 'TestWs01'
+const workspaceId = '101'
 test('the selected day shows the Contact and links to their history', async () => {
   const contactId = testId(2)
   worker.use(
@@ -32,6 +33,7 @@ test('the selected day shows the Contact and links to their history', async () =
     routeMount(Route, { workspaceId }),
   )
   await expect.element(screen.getByLabelText('Report day')).toHaveValue('2026-01-02')
+  await expectAccessible()
   await expect
     .element(screen.getByRole('link', { name: 'shop-customer' }))
     .toHaveAttribute('href', routeMount(history, { workspaceId, contactId }).initialPath)

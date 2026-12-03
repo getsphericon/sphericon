@@ -1,9 +1,9 @@
 import { omit } from 'es-toolkit'
 import { assign, enqueueActions, fromPromise, setup } from 'xstate'
 
-import { draftState } from '../components/draftState.ts'
-import type { DraftStatus } from '../components/draftState.ts'
 import { isRevisionChangedError } from '../utils/apiErrors.ts'
+import { draftState } from './draftState.ts'
+import type { DraftStatus } from './draftState.ts'
 
 // The editor session of a saved resource; its rules are docs/standards/ui.md, "Editor sessions".
 // The session keeps the acknowledged content's fingerprint as `saved`, and the content it placed

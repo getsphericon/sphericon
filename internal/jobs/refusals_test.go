@@ -19,8 +19,8 @@ import (
 
 var errRefused = validation.Refuse("test: refused", i18n.ErrorsNameEmpty)
 
-// A refusal, a module's or a provider's, ends the job for good, whatever the job; any other error
-// is left to river's retry (ADR 0107).
+// A module's refusal ends the job for good, whatever the job; any other error is left to river's
+// retry (ADR 0107), a provider's refusal too: its adapter sorts it (ADR 0079).
 func TestARefusalEndsTheJobAndAnyOtherErrorRetriesIt(t *testing.T) {
 	m := &jobs.RefusalsEnd{}
 	work := func(err error) error {
@@ -30,9 +30,10 @@ func TestARefusalEndsTheJobAndAnyOtherErrorRetriesIt(t *testing.T) {
 	var cancel *river.JobCancelError
 	require.ErrorAs(t, work(fmt.Errorf("wrapped: %w", errRefused)), &cancel)
 	require.ErrorAs(t, work(validation.Fields(errRefused.On("name"))), &cancel)
-	require.ErrorAs(t, work(fmt.Errorf("send: %w", messaging.ErrRefused)), &cancel)
 
 	broken := errors.New("db down")
 	assert.Equal(t, broken, work(broken), "a fault is left to river's retry")
+	provider := fmt.Errorf("send: %w", messaging.ErrRefused)
+	assert.Equal(t, provider, work(provider), "a provider's refusal is its adapter's to sort")
 	assert.NoError(t, work(nil))
 }

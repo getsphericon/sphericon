@@ -7,14 +7,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/login"
-	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
@@ -92,7 +90,8 @@ func TestAProfileNameIsStoredTrimmed(t *testing.T) {
 	changed, err := r.acc.ChangeProfile(t.Context(), r.john, users.ProfileChange{Name: new("  Johnny  ")})
 
 	require.NoError(t, err)
-	assert.Equal(t, "Johnny", r.stored(t).Name)
+	stored := r.stored(t)
+	assert.Equal(t, "Johnny", stored.Name)
 	assert.False(t, changed.PasswordChanged, "a name change keeps every session")
 }
 
@@ -101,8 +100,10 @@ func TestABlankProfileNameIsRefused(t *testing.T) {
 
 	_, err := r.acc.ChangeProfile(t.Context(), r.john, users.ProfileChange{Name: new("   ")})
 
-	assert.Equal(t, map[string][]string{"name": {i18n.T(i18n.ErrorsNameRequired, nil)}}, refusedFields(t, err))
-	assert.Equal(t, r.john.Name, r.stored(t).Name)
+	fields := refusedFields(t, err)
+	assert.Equal(t, map[string][]string{"name": {i18n.T(i18n.ErrorsNameRequired, nil)}}, fields)
+	stored := r.stored(t)
+	assert.Equal(t, r.john.Name, stored.Name)
 }
 
 // The password rule is checked before the current password is proven: a refused one costs no
@@ -115,7 +116,8 @@ func TestANewPasswordOutsideTheRuleIsRefusedBeforeAnyProof(t *testing.T) {
 
 	refused := slices.Sorted(maps.Keys(refusedFields(t, err)))
 	assert.Equal(t, []string{"newPassword"}, refused)
-	assert.Equal(t, r.john.PasswordHash, r.stored(t).PasswordHash)
+	stored := r.stored(t)
+	assert.Equal(t, r.john.PasswordHash, stored.PasswordHash)
 }
 
 func TestANewPasswordNeedsTheCurrentOne(t *testing.T) {
@@ -123,8 +125,10 @@ func TestANewPasswordNeedsTheCurrentOne(t *testing.T) {
 
 	_, err := r.acc.ChangeProfile(t.Context(), r.john, users.ProfileChange{NewPassword: "newsecret123"})
 
-	assert.Equal(t, map[string][]string{"currentPassword": {i18n.T(i18n.ErrorsCurrentPasswordRequired, nil)}}, refusedFields(t, err))
-	assert.Equal(t, r.john.PasswordHash, r.stored(t).PasswordHash)
+	fields := refusedFields(t, err)
+	assert.Equal(t, map[string][]string{"currentPassword": {i18n.T(i18n.ErrorsCurrentPasswordRequired, nil)}}, fields)
+	stored := r.stored(t)
+	assert.Equal(t, r.john.PasswordHash, stored.PasswordHash)
 }
 
 func TestAWrongCurrentPasswordRefusesTheChangeAndKeepsTheName(t *testing.T) {
@@ -148,7 +152,8 @@ func TestAThrottledProofRefusesEvenTheRightPassword(t *testing.T) {
 		users.ProfileChange{NewPassword: "newsecret123", CurrentPassword: fixtures.OwnerJohnPassword})
 
 	throttled(t, err)
-	assert.Equal(t, r.john.PasswordHash, r.stored(t).PasswordHash)
+	stored := r.stored(t)
+	assert.Equal(t, r.john.PasswordHash, stored.PasswordHash)
 }
 
 // ADR 0020: a new password ends every session, so the acting one must be issued again.
@@ -173,20 +178,8 @@ func TestAProfileChangeAskingForNothingWritesNothing(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.False(t, changed.PasswordChanged)
-	assert.Equal(t, r.john.UpdatedAt, r.stored(t).UpdatedAt)
-}
-
-// A profile change answers with the required acceptances pending for the User (ADR 0062), which
-// their profile shows.
-func TestAProfileChangeAnswersWithTheAcceptancesPending(t *testing.T) {
-	r := newProfileRig(t)
-	r.env.PutSignupItemsInEffect(t.Context(), fixtures.ServiceTermsID)
-
-	changed, err := r.acc.ChangeProfile(t.Context(), r.john, users.ProfileChange{Name: new("Johnny")})
-
-	require.NoError(t, err)
-	keys := lo.Map(changed.Pending, func(d signupitems.Document, _ int) string { return d.Key })
-	assert.Equal(t, []string{fixtures.ServiceTermsKey}, keys)
+	stored := r.stored(t)
+	assert.Equal(t, r.john.UpdatedAt, stored.UpdatedAt)
 }
 
 func TestAUserWithAPasswordProvesTheirIdentityWithIt(t *testing.T) {

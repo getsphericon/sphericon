@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -88,7 +89,7 @@ func TestInviteOwnsTokenHashAndExpiry(t *testing.T) {
 
 		assert.Regexp(t, `^[A-Za-z0-9_-]+$`, token, "it travels in a link as it is")
 		assert.Equal(t, credentials.HashSecret(token), inv.TokenHash)
-		assert.Len(t, inv.TokenHash, 64, "sha-256 hex")
+		assert.Regexp(t, `^[0-9a-f]{64}$`, inv.TokenHash, "sha-256 hex")
 		assert.NotContains(t, inv.TokenHash, token)
 		assert.WithinDuration(t, before.Add(invitations.InviteTokenTTL), inv.ExpiresAt, 5*time.Second)
 		assert.Equal(t, 7*24*time.Hour, invitations.InviteTokenTTL)
@@ -126,6 +127,6 @@ func TestInviteOwnsTokenHashAndExpiry(t *testing.T) {
 
 	t.Run("a blank email is refused", func(t *testing.T) {
 		_, err := invites.Invite(ctx, s, actor, invitations.InviteInput{Email: "   ", Role: invitation.RoleMember, InvitedBy: fixtures.OwnerJohnID})
-		require.ErrorIs(t, err, invitations.ErrEmailEmpty)
+		require.ErrorIs(t, err, validation.ErrEmailRequired)
 	})
 }

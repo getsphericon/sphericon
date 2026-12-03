@@ -2,6 +2,7 @@ package webhookendpoints_test
 
 import (
 	"net/http"
+	"strconv"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -13,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -57,7 +57,7 @@ func (r *recording) startAttention() {
 	})
 	require.NoError(r.t, err)
 	r.observeAttention(webhookendpoints.BlockedItem{
-		Kind: events.AttentionSendingDomainVerificationLost, ObjectType: events.AttentionObjectSendingDomain, ObjectID: publicid.Encode(fixtures.SendingDomainLostID),
+		Kind: events.AttentionSendingDomainVerificationLost, ObjectType: events.AttentionObjectSendingDomain, ObjectID: strconv.FormatInt(fixtures.SendingDomainLostID, 10),
 	})
 }
 
@@ -113,7 +113,8 @@ func TestAttentionObservationAfterLosingAnEndpoint(t *testing.T) {
 			require.NoError(t, tc.lose(r))
 			r.subscribeToAttention()
 			r.observeAttention()
-			assert.Empty(t, testhelper.Queued[*events.AttentionChange](t, r.env, events.NameAttentionResolved))
+			resolutions := testhelper.Queued[*events.AttentionChange](t, r.env, events.NameAttentionResolved)
+			assert.Empty(t, resolutions)
 		})
 	}
 }
@@ -125,8 +126,11 @@ func TestAnotherSubscriberKeepsTheObservedAttentionItems(t *testing.T) {
 	require.NoError(t, r.mod.Delete(t.Context(), r.scope(), r.endpoint().ID))
 	r.observeAttention()
 	changes := testhelper.Queued[*events.AttentionChange](t, r.env, events.NameAttentionResolved)
-	require.Len(t, changes, 1)
-	assert.Equal(t, publicid.Encode(fixtures.SendingDomainLostID), changes[0].ObjectID)
+	resolvedIDs := make([]string, 0, len(changes))
+	for _, change := range changes {
+		resolvedIDs = append(resolvedIDs, change.ObjectID)
+	}
+	assert.Equal(t, []string{strconv.FormatInt(fixtures.SendingDomainLostID, 10)}, resolvedIDs)
 }
 
 func TestSuccessfulDeliveryCanFinishDuringAttentionObservation(t *testing.T) {
@@ -139,7 +143,8 @@ func TestSuccessfulDeliveryCanFinishDuringAttentionObservation(t *testing.T) {
 		Revision: e.WebhookEndpoint.Revision, EventTypes: patch.Set([]string{"needs_attention.opened"}),
 	})
 	require.NoError(t, err)
-	require.NoError(t, env.RunBesideKey(t, postgres.WorkspaceKey("workspace", fixtures.AcmeID), func() error {
+	err = env.RunBesideKey(t, postgres.WorkspaceKey("workspace", fixtures.AcmeID), func() error {
 		return mod.RecordDelivery(t.Context(), s, e.WebhookEndpoint, nil)
-	}))
+	})
+	require.NoError(t, err)
 }

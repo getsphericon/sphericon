@@ -32,5 +32,5 @@ test('a report that cannot be built says so', async () => {
 
   await screen.getByRole('button', { name: 'Preview the report' }).click()
 
-  await expect.element(screen.getByText('Could not build the report.')).toBeInTheDocument()
+  await expect.element(screen.getByText('Could not build the report')).toBeInTheDocument()
 })

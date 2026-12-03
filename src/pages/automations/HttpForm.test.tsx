@@ -5,21 +5,16 @@ import {
   handleSiteAutomationsDryRunHttpStep,
   handleSiteContactsList,
 } from '../../generated/site/msw.gen.ts'
-import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
+import { AUTOMATION_EDIT } from '../../test/automationEditor.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { stepId, testId, TIMESTAMPS, NO_CONTACT_FIELDS } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { automationTags } from '../../utils/mergeTags.ts'
 import type { StepDrafts } from './definition.ts'
 import { HttpForm } from './StepForms.tsx'
-
-const EDIT_ROUTE = routeMount(automationsEditRoute, {
-  workspaceId: 'TestWs01',
-  automationId: testId(5),
-})
 
 type StepData = StepDrafts['http']
 
@@ -79,7 +74,7 @@ test('headers are rows: added, edited and removed, at most five', async () => {
         latest = next
       }}
     />,
-    EDIT_ROUTE,
+    AUTOMATION_EDIT,
   )
 
   await screen.getByRole('button', { name: 'Add header' }).click()
@@ -88,22 +83,28 @@ test('headers are rows: added, edited and removed, at most five', async () => {
   await expect.poll(() => latest.headers).toEqual([{ name: 'Authorization', value: 'Bearer x' }])
 
   const addHeader = screen.getByRole('button', { name: 'Add header' })
-  await addHeader.click()
-  await addHeader.click()
-  await addHeader.click()
-  await addHeader.click()
+  const names = ['X-Region', 'X-Contact', 'X-Campaign', 'X-Source']
+  const addNamedHeader = async (name: string) => {
+    await addHeader.click()
+    await screen.getByLabelText('Header name').last().fill(name)
+  }
+  await addNamedHeader('X-Region')
+  await addNamedHeader('X-Contact')
+  await addNamedHeader('X-Campaign')
+  await addNamedHeader('X-Source')
   await expect.element(screen.getByRole('button', { name: 'Add header' })).not.toBeInTheDocument()
   await screen.getByRole('button', { name: 'Remove header' }).first().click()
-  await expect.poll(() => latest.headers).toHaveLength(4)
+  await expect.poll(() => latest.headers).toEqual(names.map((name) => ({ name })))
 })
 
 test('a header of a stored step shows its name and keeps its value when left empty', async () => {
   const { screen } = await renderWithRouter(
     <StepField data={{ ...NEW, stored: true, headers: [{ name: 'X-Key' }] }} />,
-    EDIT_ROUTE,
+    AUTOMATION_EDIT,
   )
 
   await expect.element(screen.getByLabelText('Header name')).toHaveValue('X-Key')
+  await expectAccessible()
   await expect.element(screen.getByText('Stored. Leave empty to keep it.')).toBeInTheDocument()
 })
 
@@ -117,7 +118,7 @@ test('a dry run renders the body being edited for a contact, sending nothing', a
   )
   const { screen } = await renderWithRouter(
     <StepField data={{ ...NEW, body: '{"email":"{{ email }}"}' }} />,
-    EDIT_ROUTE,
+    AUTOMATION_EDIT,
   )
 
   await screen.getByRole('combobox', { name: 'Render for contact' }).click()
@@ -143,7 +144,10 @@ test('a contact without an email is offered by its id, and a dry run says why it
       body: { errorKind: 'invalid_body', detail: 'the body is not valid JSON' },
     }),
   )
-  const { screen } = await renderWithRouter(<StepField data={{ ...NEW, body: '{' }} />, EDIT_ROUTE)
+  const { screen } = await renderWithRouter(
+    <StepField data={{ ...NEW, body: '{' }} />,
+    AUTOMATION_EDIT,
+  )
 
   await screen.getByRole('combobox', { name: 'Render for contact' }).click()
   await screen.getByRole('option', { name: testId(12) }).click()

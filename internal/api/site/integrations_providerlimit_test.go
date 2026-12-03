@@ -20,12 +20,12 @@ func TestSiteIntegrationsProviderLimitRoundTrips(t *testing.T) {
 	ctx := t.Context()
 
 	// Unlimited by default: both limits read back as null.
-	def, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: 1})
+	def, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: fixtures.AcmeID, ID: 1})
 	require.NoError(t, err)
 	assert.True(t, def.MaxPerSecond.Null)
 	assert.True(t, def.MaxPerDay.Null)
 
-	upd := siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: def.ID}
+	upd := siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: def.ID}
 	updated, err := c.SiteIntegrationsUpdate(ctx, &siteapi.UpdateIntegrationInput{Revision: siteapi.Revision(env.IntegrationRevision(ctx, t, int64(upd.ID))),
 		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(14),
 		MaxPerDay:    siteapi.NewOptNilMaxPerDay(50000),
@@ -48,7 +48,7 @@ func TestSiteIntegrationsProviderLimitRoundTrips(t *testing.T) {
 	created, err := c.SiteIntegrationsCreate(ctx, &siteapi.CreateIntegrationInput{
 		Name: "Limited SMTP", Config: smtpInput("smtp.example.com", "pw"),
 		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(2),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	assert.Equal(t, int32(2), created.MaxPerSecond.Or(0))
 }
@@ -59,7 +59,7 @@ func TestSiteIntegrationsProviderLimitIsBounded(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	upd := siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: 1}
+	upd := siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: 1}
 
 	for name, in := range map[string]*siteapi.UpdateIntegrationInput{
 		"zero per second":   {MaxPerSecond: siteapi.NewOptNilMaxPerSecond(0)},
@@ -73,7 +73,7 @@ func TestSiteIntegrationsProviderLimitIsBounded(t *testing.T) {
 		})
 	}
 
-	got, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: 1})
+	got, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: fixtures.AcmeID, ID: 1})
 	require.NoError(t, err)
 	assert.True(t, got.MaxPerSecond.Null, "a rejected update changed nothing")
 
@@ -88,7 +88,7 @@ func TestSiteIntegrationsReportEffectiveLimitAndUsage(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteIntegrationsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: 1}
+	params := siteapi.SiteIntegrationsGetParams{WorkspaceId: fixtures.AcmeID, ID: 1}
 
 	// No limit: nothing effective, no source, an "unlimited" warning, and the two
 	// fixture sends of the last 24 hours (a third is older, SES's is another row).
@@ -104,7 +104,7 @@ func TestSiteIntegrationsReportEffectiveLimitAndUsage(t *testing.T) {
 	// A manual limit is the effective one, sourced "manual", and the warning goes.
 	upd, err := c.SiteIntegrationsUpdate(ctx, &siteapi.UpdateIntegrationInput{Revision: siteapi.Revision(env.IntegrationRevision(ctx, t, int64(1))),
 		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(14),
-	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: 1})
+	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: 1})
 	require.NoError(t, err)
 	status = upd.ProviderLimit
 	assert.Equal(t, int32(14), status.PerSecond.Limit.Or(0))
@@ -113,7 +113,7 @@ func TestSiteIntegrationsReportEffectiveLimitAndUsage(t *testing.T) {
 	assert.Empty(t, status.Warnings, "one ceiling is enough: nothing to warn about")
 
 	// The list carries the same status and each row's own usage.
-	list, err := c.SiteIntegrationsList(ctx, siteapi.SiteIntegrationsListParams{WorkspaceId: fixtures.AcmePublicID})
+	list, err := c.SiteIntegrationsList(ctx, siteapi.SiteIntegrationsListParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	usage := map[siteapi.EntityId]int32{}
 	for _, row := range list {
@@ -148,7 +148,7 @@ func TestSiteIntegrationsSesCompatibleRequiresTheProviderLimit(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmePublicID}
+	params := siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID}
 
 	for name, tc := range map[string]struct {
 		in      siteapi.CreateIntegrationInput
@@ -167,7 +167,8 @@ func TestSiteIntegrationsSesCompatibleRequiresTheProviderLimit(t *testing.T) {
 			in := tc.in
 			in.Name, in.Params, in.Config = "Postbox", sesTopicParams, postboxInput()
 			_, err := c.SiteIntegrationsCreate(ctx, &in, params)
-			assert.Equal(t, tc.missing, refusedFields(t, err))
+			fields := refusedFields(t, err)
+			assert.Equal(t, tc.missing, fields)
 		})
 	}
 
@@ -186,12 +187,13 @@ func TestSiteIntegrationsSesCompatibleKeepsTheProviderLimit(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	// The fixture's AWS SES Integration has no endpoint and no limit.
-	params := siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: fixtures.IntegrationAcmeSesID}
+	params := siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: fixtures.IntegrationAcmeSesID}
 
 	_, err := c.SiteIntegrationsUpdate(ctx, &siteapi.UpdateIntegrationInput{Revision: siteapi.Revision(env.IntegrationRevision(ctx, t, int64(params.ID))),
 		Config: siteapi.NewOptIntegrationConfigInput(postboxInput()),
 	}, params)
-	assert.Equal(t, []string{"maxPerDay", "maxPerSecond"}, refusedFields(t, err))
+	bothMissing := refusedFields(t, err)
+	assert.Equal(t, []string{"maxPerDay", "maxPerSecond"}, bothMissing)
 
 	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.UpdateIntegrationInput{Revision: siteapi.Revision(env.IntegrationRevision(ctx, t, int64(params.ID))),
 		Config:       siteapi.NewOptIntegrationConfigInput(postboxInput()),
@@ -203,7 +205,8 @@ func TestSiteIntegrationsSesCompatibleKeepsTheProviderLimit(t *testing.T) {
 	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.UpdateIntegrationInput{Revision: siteapi.Revision(env.IntegrationRevision(ctx, t, int64(params.ID))),
 		MaxPerDay: siteapi.OptNilMaxPerDay{Set: true, Null: true},
 	}, params)
-	assert.Equal(t, []string{"maxPerDay"}, refusedFields(t, err))
+	dayMissing := refusedFields(t, err)
+	assert.Equal(t, []string{"maxPerDay"}, dayMissing)
 
 	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.UpdateIntegrationInput{Revision: siteapi.Revision(env.IntegrationRevision(ctx, t, int64(params.ID))),
 		Name: siteapi.NewOptName("Postbox (prod)"),

@@ -18,8 +18,8 @@ and Admins. Not unique: two Workspaces, even of one User, may share a name.
 _Avoid_: slug, handle (a Workspace has no human-readable address)
 
 **Workspace id**:
-The short opaque identifier of a Workspace that appears in its URLs and in the API. Assigned
-once at creation and never changed; it is the only address a Workspace has.
+The number that identifies a Workspace in its URLs and in the API. Assigned once at creation
+and never changed; it is the only address a Workspace has.
 _Avoid_: slug
 
 **Revision**:
@@ -1399,8 +1399,9 @@ where connected, Gmail's own spam rate beside it. A **flow rate**: each event co
 send. Derived from the `email.complained` / `email.delivered` Events (source of truth), **not** a
 stored status — a core, user-facing number computed live; the automated-suspension _thresholds_ that
 read it are EE (ADR 0007). Always exposed as the triple `(numerator, denominator, rate)`; the rate is
-**undefined** below a volume floor, never a scary ratio off a handful of sends, and so for a Preset
-that reports no delivery.
+**undefined** below a volume floor of counted deliveries, never a scary ratio off a handful of sends,
+and so for a Preset that reports no delivery; mail through a Preset that declares no complaint is not
+counted.
 _Avoid_: Spam score, sender score, reputation score (we expose honest ratios, not a black-box score)
 
 **Bounce rate**:
@@ -1512,8 +1513,7 @@ _Avoid_: Allowlist, trusted domain
 The access a User gave an application (an MCP client such as Claude) to one Workspace by
 consenting to it. It belongs to that User's Membership, can do no more than the User's Role
 allows at the moment of each request, and ends with the Membership. Like the User's own session,
-it is refused while the User has a required acceptance pending or the Workspace's Two-factor
-requirement withholds them. It is **issued** when the application exchanges the code the consent
+it is refused while the Workspace's Two-factor requirement withholds them. It is **issued** when the application exchanges the code the consent
 gave it, and its secret rotates each time the application refreshes it.
 _Avoid_: OAuth grant, authorized application, API token (that is the Workspace's)
 
@@ -1579,11 +1579,12 @@ _Avoid_: Admin panel, impersonation
 
 **Abuse detector**:
 The automated actor (`system`) whose hourly **detection** watches each Workspace's **Complaint rate** and **Bounce
-rate** and freezes sending through **Workspace suspension** when they cross a limit, above a
-minimum send volume. A lower limit only **warns** the owner and freezes nothing: the warning is
-computed from the rates, never stored, and the owners get one email per tier per episode (an
-episode ends when the Workspace leaves the tier). It counts only
-events after the last time a suspension was cleared, never reverses a suspension itself (only an
+rate** and freezes sending through **Workspace suspension** when they cross a limit, each above its
+own floor: the Bounce rate's a minimum send volume, the Complaint rate's a minimum of counted
+deliveries (below it the rate is undefined and not judged). A lower limit only **warns** the
+owner and freezes nothing: the warning is computed from the rates, never stored, and the owners
+get one email per tier per episode (an episode ends when the Workspace leaves the tier). It counts
+only events after the last time a suspension was cleared, never reverses a suspension itself (only an
 Staff member does), and skips a Workspace a Staff member has exempted. A SaaS/platform concept.
 _Avoid_: Spam filter, auto-ban
 
@@ -1984,10 +1985,8 @@ _Avoid_: Consent (for the item), checkbox, terms (as the general name), retire
 
 **Legal document**:
 The text of a Sign-up item, kept in the Instance's database in the Instance's one language and shown
-on a fixed public page of the app. Publishing makes an immutable version that takes effect at once; a
-new version of a required acceptance stops every User who has not accepted it at an
-accept-or-sign-out screen and refuses their Connections until they accept; the Workspace's API
-tokens keep working.
+on a fixed public page of the app. Publishing makes an immutable version that sign-up asks for at
+once; it asks nothing of the Users who signed up before, whom the operator tells themselves.
 _Avoid_: Policy page, terms URL
 
 **Consent history**:
@@ -2000,7 +1999,7 @@ _Avoid_: Consent log, consent ledger, Consent record (that is a User's legal acc
 **Consent record**:
 One decision of a User on one version of a Sign-up item's Legal document (accepted, declined or
 withdrawn, or shown for a notice), with when and where it was made (the sign-up form, the provider
-screen, an Invitation, a re-acceptance or account settings) and the IP address and user agent it
+screen, an Invitation or account settings) and the IP address and user agent it
 came from. Records
 are only added, never changed; the latest per item is the User's current answer. It belongs to the
 User, not a Workspace, and is unrelated to a Contact's consent proof.

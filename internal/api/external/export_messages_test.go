@@ -218,9 +218,9 @@ func TestExportMessagesDeliversAMessageWithdrawnByTheDefaultAgain(t *testing.T) 
 
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	_, err := jane.SiteWorkspacesSetEngagementTrackingDefault(ctx, &siteapi.SiteSetEngagementTrackingDefaultInput{
-		Revision:                  siteapi.Revision(env.WorkspaceRevision(ctx, t, fixtures.GlobexPublicID)),
+		Revision:                  siteapi.Revision(env.WorkspaceRevision(ctx, t, fixtures.GlobexID)),
 		EngagementTrackingDefault: siteapi.EngagementTrackingDecisionDontTrack,
-	}, siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceId: fixtures.GlobexPublicID})
+	}, siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceId: fixtures.GlobexID})
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, outboundmessages.WithdrawUngrantedArgs{})
 

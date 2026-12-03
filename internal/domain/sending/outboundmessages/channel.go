@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/contenthosts"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 )
@@ -18,6 +19,17 @@ import (
 // cannot name one Channel and carry another's content.
 type Content interface {
 	Channel() channels.Channel
+	// Check refuses the parts of the content that cannot go out whatever is done to the rest, each
+	// a *PartError (Parts), joined; linkLength is the length of the Workspace's short tracked
+	// links, what an SMS text's links count as. A draft passes it with nothing to send yet.
+	Check(linkLength int) error
+	// CheckWritten refuses content armed to go out (a Broadcast's Schedule, an Automation's
+	// Publish) that, as written, has nothing to send (ErrNothingToSend) or breaks its Channel's
+	// written-length rule.
+	CheckWritten() error
+	// Hosts is the content as the host extraction of its Channel reads it (contenthosts.Of, ADR
+	// 0132), its merge tags unrendered.
+	Hosts() contenthosts.Message
 }
 
 // A channel is one Channel's part of the Outbound send (ADR 0079): its renderer and its provider
@@ -44,12 +56,12 @@ type channel interface {
 	// A contentError is the message's own and ends the send as Failed; any other error is retried.
 	render(ctx context.Context, s *ent.Scoped, req Request, messageID int64, dest string, ws *ent.Workspace, tracked bool) (any, error)
 	// unreachable drops a target the provider said no longer reaches anyone (an unreachableError
-	// of send): a Channel of Bindings removes the Binding and records that it is gone, SMS
+	// its adapter's classify made of a refusal): a Channel of Bindings removes the Binding and records that it is gone, SMS
 	// suppresses the number. skip is the Skipped reason Send-eligibility now gives the target
 	// (no_destination, suppressed). It runs in a transaction of its own, outside the send's claim.
 	unreachable(ctx context.Context, s *ent.Scoped, pub events.Publisher, integ *ent.Integration, req Request, to target, messageID int64) (skip skipreason.Reason, err error)
 	// optedOut records the Channel-wide opt-out of a target whose provider refused the message
-	// because the person stopped at the provider (an optedOutError of send: a blocked bot, a number
+	// because the person stopped at the provider (an optedOutError of classify: a blocked bot, a number
 	// that texted STOP to the sender), attributed to msg, the message that found out (ADR 0077). It
 	// runs in a transaction of its own, outside the send's claim.
 	optedOut(ctx context.Context, s *ent.Scoped, pub events.Publisher, integ *ent.Integration, msg *ent.OutboundMessage, to target, now time.Time) error
@@ -72,9 +84,16 @@ type Adapter interface {
 	// prepare runs the Channel's own checks of a send of content through the adapter, before
 	// anything is claimed: hold says why it cannot go now, else as is who it goes out as.
 	prepare(ctx context.Context, s *ent.Scoped, content Content) (as sendAs, hold holdreason.Reason, err error)
-	// send hands one message its Channel's renderer made to the provider, for one target. An error
-	// wrapping a holdError holds the send.
+	// send hands one message its Channel's renderer made to the provider, for one target. Its error
+	// is the provider's as it came: the Outbound send reads it through classify, a Test send, which
+	// holds, defers and drops nothing, reads it as it is. An origin of a Test send
+	// (messaging.SurfaceTest) has no Outbound message for a provider's report to land on.
 	send(ctx context.Context, as sendAs, msg any, to target, origin messaging.Origin) (messaging.Receipt, error)
+	// classify takes the course a refusal of the provider calls for, by whom it concerns (ADR
+	// 0079): an error wrapping a holdError holds the send, a deferError defers it, an
+	// unreachableError, an optedOutError and a chatRefusedError are one target's, and a
+	// contentError is the message's own. Any other error, and nil, is left as it came.
+	classify(err error) error
 	// publishSent publishes the Channel's Events of a message recorded sent, in the transaction that
 	// records it: its sent Event and, when the provider confirmed delivery on acceptance, its
 	// delivered Event.

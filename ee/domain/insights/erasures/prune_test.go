@@ -51,8 +51,10 @@ func TestPruneRemovesErasuresOlderThanTheEventRetentionWindow(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, 1, removed)
-	assert.False(t, acmeHas(t, env, fixtures.AcmeOldErasureID), "past the window")
-	assert.True(t, acmeHas(t, env, fixtures.AcmeRecentErasureID), "inside the window")
+	oldKept := acmeHas(t, env, fixtures.AcmeOldErasureID)
+	assert.False(t, oldKept, "past the window")
+	recentKept := acmeHas(t, env, fixtures.AcmeRecentErasureID)
+	assert.True(t, recentKept, "inside the window")
 }
 
 func TestPruneKeepsEveryErasureWhenRetentionIsOff(t *testing.T) {
@@ -65,7 +67,8 @@ func TestPruneKeepsEveryErasureWhenRetentionIsOff(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Zero(t, removed)
-	assert.True(t, acmeHas(t, env, fixtures.AcmeOldErasureID))
+	oldKept := acmeHas(t, env, fixtures.AcmeOldErasureID)
+	assert.True(t, oldKept)
 }
 
 func TestPruneWithoutTheExportLicenseRemovesNothing(t *testing.T) {
@@ -77,5 +80,6 @@ func TestPruneWithoutTheExportLicenseRemovesNothing(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Zero(t, removed)
-	assert.True(t, acmeHas(t, env, fixtures.AcmeOldErasureID))
+	oldKept := acmeHas(t, env, fixtures.AcmeOldErasureID)
+	assert.True(t, oldKept)
 }

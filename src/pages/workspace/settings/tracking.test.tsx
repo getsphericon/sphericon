@@ -19,6 +19,7 @@ import type {
   SiteWorkspaceResource,
 } from '../../../generated/site/types.gen.ts'
 import { Route as trackingRoute } from '../../../routes/workspaces/$workspaceId/settings/tracking.tsx'
+import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { page, testId, TIMESTAMPS, workspace as workspacePayload } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
 import { recording } from '../../../test/recording.ts'
@@ -27,7 +28,7 @@ import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { TrackingPage } from './tracking.tsx'
 
-const TRACKING_ROUTE = routeMount(trackingRoute, { workspaceId: 'TestWs01' })
+const TRACKING_ROUTE = routeMount(trackingRoute, { workspaceId: '101' })
 
 const workspace: SiteWorkspaceResource = workspacePayload({
   postalAddress: null,
@@ -88,6 +89,7 @@ test('shows the tracking snippet and the test command with the collect key', asy
   const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
 
   await expect.element(screen.getByText(/omck_test_key/).first()).toBeInTheDocument()
+  await expectAccessible()
   // The snippet is a queue stub that loads t.js asynchronously, not a bare script tag.
   await expect
     .element(screen.getByText(/_omq\.push\(\['init', \{ collectKey: "omck_test_key"/))
@@ -234,7 +236,7 @@ test('shows the CNAME, a pending replacement and the retired hosts', async () =>
   await expect
     .element(
       screen.getByText(
-        't.acme.test keeps serving until links.acme.test serves; then links.acme.test takes over and t.acme.test is retired.',
+        't.acme.test keeps serving until links.acme.test serves; then links.acme.test takes over and t.acme.test is retired',
       ),
     )
     .toBeInTheDocument()
@@ -262,6 +264,7 @@ test('removing a host that served retires it after saying sent links keep workin
   await expect
     .element(screen.getByRole('dialog').getByText(/t\.acme\.test is retired/))
     .toBeInTheDocument()
+  await expectAccessible()
   expect(removed).toEqual([])
   await screen.getByRole('dialog').getByRole('button', { name: 'Remove' }).click()
 
@@ -286,6 +289,7 @@ test('forgetting a retired host warns that its links stop working', async () => 
   await expect
     .element(screen.getByRole('dialog').getByText(/sent on old\.acme\.test .* will stop working/))
     .toBeInTheDocument()
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Forget' }).click()
 
   await expect.poll(() => removed).toEqual([testId(3)])
@@ -353,19 +357,18 @@ test('an owner turns link identity tokens on for their sites', async () => {
   serveWorkspace(0, owner)
   const bodies: unknown[] = []
   worker.use(
-    handleSiteWorkspacesSetLinkIdentity(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({
+    handleSiteWorkspacesSetLinkIdentity(
+      recording(bodies, {
         ...owner,
         linkIdentityEnabled: true,
         linkIdentityHosts: ['shop.acme.test'],
-      })
-    }),
+      }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
   await expect
-    .element(screen.getByText('Off: tracked links carry no link identity token.'))
+    .element(screen.getByText('Off: tracked links carry no link identity token'))
     .toBeInTheDocument()
   await screen.getByRole('button', { name: 'Change' }).click()
   await screen.getByRole('switch', { name: 'Add link identity tokens to tracked links' }).click()
@@ -389,6 +392,6 @@ test('a member sees the link identity tokens and cannot change them', async () =
 
   const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
 
-  await expect.element(screen.getByText('On for acme.test.')).toBeInTheDocument()
+  await expect.element(screen.getByText('On for acme.test')).toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Change' })).not.toBeInTheDocument()
 })

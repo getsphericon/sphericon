@@ -1,4 +1,5 @@
 import "../../common/rates.tsp";
+import "../../common/mailbox-providers.tsp";
 import "../../common/abuse.tsp";
 
 using TypeSpec.Http;
@@ -72,7 +73,13 @@ model SiteAnalyticsEmail {
   sentCount: int32;
 
   /** Tracked messages sent in the range that were opened */
-  openedCount: int32;
+  openedCount: OpenCount;
+
+  /** Tracked messages sent in the range with a machine open, or null when the first Report day predates Event retention. Machine opens enter no rate. */
+  machineOpenedCount: OpenCount | null;
+
+  /** Event retention in whole days, 0 when Events are kept forever */
+  eventsRetentionDays: int32;
 
   /** Tracked messages sent in the range that were clicked */
   clickedCount: int32;
@@ -81,13 +88,13 @@ model SiteAnalyticsEmail {
   untrackedCount: int32;
 
   /** Opened ÷ sent (0–1) */
-  openRate: float32;
+  openRate: OpenRate;
 
   /** Clicked ÷ sent (0–1) */
   clickRate: float32;
 
   /** Clicked ÷ opened (0–1) */
-  clickToOpenRate: float32;
+  clickToOpenRate: OpenRate;
 }
 
 /** Automation counts (point-in-time snapshot) */
@@ -117,7 +124,7 @@ model SiteAnalyticsPoint {
   sent: int32;
 
   /** Tracked messages sent that day that were opened */
-  opened: int32;
+  opened: OpenCount;
 
   /** Tracked messages sent that day that were clicked */
   clicked: int32;
@@ -134,8 +141,13 @@ model SiteSendingDomainRates {
   /** The domain the rates are for */
   domain: string;
 
-  /** Complaints over delivered mail; the rate is null when nothing was delivered in the window */
+  /** Complaints over deliveries, both to the mailbox providers that report complaints; the rate
+   * is null while those deliveries are under the volume floor */
   complaintRate: RateTriple;
+
+  /** The share of the window's deliveries the Complaint rate counts: its deliveries over every
+   * delivery; the rate is null when nothing was delivered */
+  complaintCoverage: RateTriple;
 
   /** Hard bounces over sent */
   bounceRate: RateTriple;
@@ -143,13 +155,22 @@ model SiteSendingDomainRates {
 
 /** The Sending domains' deliverability over a window: one entry per domain that had sends or
  * deliveries in it, archived ones included (ADR 0049), oldest first. Numbers only: the core
- * sets no limit on them. */
+ * sets no limit on them, and holds back only a Complaint rate under its volume floor. */
 model SiteAnalyticsDeliverability {
   /** Length of the window, in hours */
   windowHours: int32;
 
   /** The domains with traffic in the window */
   domains: SiteSendingDomainRates[];
+}
+
+/** The Deliverability report: the Sending domains' rates over the range, and beside them the email
+ * messages sent in it split by Mailbox provider (ADR 0185), which the overview does not show */
+model SiteAnalyticsDeliverabilityReport {
+  ...SiteAnalyticsDeliverability;
+
+  /** The email messages sent in the window, split by the Mailbox provider of their recipient domain (ADR 0185): one row per provider in the table's order, other last, then the row of the domains not yet looked up */
+  mailboxProviders: MailboxProviderFigures[];
 }
 
 /** The figures of one period of Report days */
@@ -289,7 +310,7 @@ model SiteAnalyticsOpensCell {
   hour: int32;
 
   /** Human opens in that hour of that weekday within the range */
-  opens: int32;
+  opens: OpenCount;
 }
 
 /** Opens by hour report: a cell for every weekday and hour, Monday 00:00 first; machine opens are left out */
@@ -297,7 +318,7 @@ model SiteAnalyticsOpensByHour {
   cells: SiteAnalyticsOpensCell[];
 
   /** Human opens in the range */
-  total: int32;
+  opens: OpenCount;
 }
 
 /** One action of the Events report */
@@ -401,7 +422,7 @@ namespace SiteAnalytics {
   @route("/overview")
   @requiresPermissions(#[])
   op overview(
-    @path workspaceId: WorkspaceId,
+    @path workspaceId: EntityId,
 
     /** Window to aggregate over (defaults to 7d) */
     @query range?: SiteAnalyticsRange,
@@ -413,7 +434,7 @@ namespace SiteAnalytics {
   @route("/revenue")
   @requiresPermissions(#[])
   op revenue(
-    @path workspaceId: WorkspaceId,
+    @path workspaceId: EntityId,
 
     /** Window to sum over (defaults to 30d) */
     @query range?: SiteAnalyticsRange = SiteAnalyticsRange.`30d`,
@@ -424,7 +445,7 @@ namespace SiteAnalytics {
   @route("/new-people")
   @requiresPermissions(#[])
   op newPeople(
-    @path workspaceId: WorkspaceId,
+    @path workspaceId: EntityId,
 
     /** Window to aggregate over (defaults to 7d) */
     @query range?: SiteAnalyticsRange,
@@ -435,7 +456,7 @@ namespace SiteAnalytics {
   @route("/subscribed-people")
   @requiresPermissions(#[])
   op subscribedPeople(
-    @path workspaceId: WorkspaceId,
+    @path workspaceId: EntityId,
 
     /** Window to report over (defaults to 7d) */
     @query range?: SiteAnalyticsRange,
@@ -446,7 +467,7 @@ namespace SiteAnalytics {
   @route("/clicks-by-link")
   @requiresPermissions(#[])
   op clicksByLink(
-    @path workspaceId: WorkspaceId,
+    @path workspaceId: EntityId,
 
     /** Window to aggregate over (defaults to 7d) */
     @query range?: SiteAnalyticsRange,
@@ -457,7 +478,7 @@ namespace SiteAnalytics {
   @route("/opens-by-hour")
   @requiresPermissions(#[])
   op opensByHour(
-    @path workspaceId: WorkspaceId,
+    @path workspaceId: EntityId,
 
     /** Window to aggregate over (defaults to 7d) */
     @query range?: SiteAnalyticsRange,
@@ -468,18 +489,18 @@ namespace SiteAnalytics {
   @route("/deliverability")
   @requiresPermissions(#[])
   op deliverability(
-    @path workspaceId: WorkspaceId,
+    @path workspaceId: EntityId,
 
     /** Window to report over (defaults to 7d) */
     @query range?: SiteAnalyticsRange,
-  ): SiteAnalyticsDeliverability | Problem;
+  ): SiteAnalyticsDeliverabilityReport | Problem;
 
   /** Events in the range, grouped by action */
   @get
   @route("/events")
   @requiresPermissions(#[])
   op events(
-    @path workspaceId: WorkspaceId,
+    @path workspaceId: EntityId,
 
     /** Window to report over (defaults to 7d) */
     @query range?: SiteAnalyticsRange,
@@ -504,7 +525,7 @@ namespace SiteAnalytics {
   @get
   @route("/recent-activity")
   @requiresPermissions(#[])
-  op recentActivity(@path workspaceId: WorkspaceId, @query day?: string):
+  op recentActivity(@path workspaceId: EntityId, @query day?: string):
     | SiteRecentActivity
     | Problem;
 }

@@ -4,10 +4,13 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
+	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
+	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
@@ -15,7 +18,7 @@ import (
 
 func newPeopleAt(t *testing.T, env *testhelper.TestEnv, ws int64, w analyticsreport.Window, now time.Time) *analyticsreport.NewPeople {
 	t.Helper()
-	m := analyticsreport.New(linkclick.New(), func() time.Time { return now }, 0)
+	m := analyticsreport.New(linkclick.New(), testhelper.Module[*reputation.Module](env), testhelper.Module[*mailboxproviders.Split](env), func() time.Time { return now }, 0)
 	report, err := m.NewPeople(t.Context(), env.DB.Scoped(ws), w)
 	require.NoError(t, err)
 	return report
@@ -36,7 +39,9 @@ func TestNewPeopleAreCountedPerReportDayAndSplitBySource(t *testing.T) {
 	env := testhelper.Setup(t)
 	report := newPeopleAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, time.Date(2026, 3, 10, 12, 0, 0, 0, time.UTC))
 
-	require.Len(t, report.Series, 7, "one point per day, the 23-hour day included once")
+	dates := lo.Map(report.Series, func(p analyticsreport.NewPeoplePoint, _ int) string { return p.Date })
+	wantDays := reportDays(t, "2026-03-10", 7)
+	require.Equal(t, wantDays, dates, "one point per day, the 23-hour day included once")
 	days := byDay(report)
 	assert.Equal(t, analyticsreport.NewPeoplePoint{Date: "2026-03-07", Manual: 1}, days["2026-03-07"])
 	assert.Equal(t, analyticsreport.NewPeoplePoint{Date: "2026-03-08", API: 2, Tracker: 1, Import: 1}, days["2026-03-08"])
@@ -71,5 +76,8 @@ func TestAWorkspaceWithoutNewPeopleHasAZeroFilledSeries(t *testing.T) {
 	report := newPeopleAt(t, env, fixtures.GlobexID, analyticsreport.Window30Days, time.Date(2026, 3, 10, 12, 0, 0, 0, time.UTC))
 
 	assert.Zero(t, report.Total)
-	assert.Len(t, report.Series, 30)
+	zeros := lo.Map(reportDays(t, "2026-03-10", 30), func(day string, _ int) analyticsreport.NewPeoplePoint {
+		return analyticsreport.NewPeoplePoint{Date: day}
+	})
+	assert.Equal(t, zeros, report.Series)
 }

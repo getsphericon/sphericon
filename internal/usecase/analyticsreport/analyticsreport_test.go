@@ -5,12 +5,16 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
+	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
@@ -18,10 +22,28 @@ import (
 
 func overviewAt(t *testing.T, env *testhelper.TestEnv, ws int64, w analyticsreport.Window, now time.Time) *analyticsreport.Overview {
 	t.Helper()
-	m := analyticsreport.New(linkclick.New(), func() time.Time { return now }, 0)
+	m := analyticsreport.New(linkclick.New(), testhelper.Module[*reputation.Module](env), testhelper.Module[*mailboxproviders.Split](env), func() time.Time { return now }, 0)
 	ov, err := m.Overview(t.Context(), env.DB.Scoped(ws), w)
 	require.NoError(t, err)
 	return ov
+}
+
+// reportDays are the n Report days that end on last ("2006-01-02"), oldest first, counted in
+// calendar days.
+func reportDays(t *testing.T, last string, n int) []string {
+	t.Helper()
+	end, err := time.Parse(time.DateOnly, last)
+	require.NoError(t, err)
+	days := make([]string, 0, n)
+	for i := n - 1; i >= 0; i-- {
+		days = append(days, end.AddDate(0, 0, -i).Format(time.DateOnly))
+	}
+	return days
+}
+
+// pointDates is the Date of each point of an Overview series, in order.
+func pointDates(series []analyticsreport.Point) []string {
+	return lo.Map(series, func(p analyticsreport.Point, _ int) string { return p.Date })
 }
 
 func sentPerDay(ov *analyticsreport.Overview) map[string]int {
@@ -35,7 +57,7 @@ func sentPerDay(ov *analyticsreport.Overview) map[string]int {
 func overview(t *testing.T, ws int64, w analyticsreport.Window) *analyticsreport.Overview {
 	t.Helper()
 	env := testhelper.Setup(t)
-	ov, err := analyticsreport.New(linkclick.New(), time.Now, 0).Overview(t.Context(), env.DB.Scoped(ws), w)
+	ov, err := analyticsreport.New(linkclick.New(), testhelper.Module[*reputation.Module](env), testhelper.Module[*mailboxproviders.Split](env), time.Now, 0).Overview(t.Context(), env.DB.Scoped(ws), w)
 	require.NoError(t, err)
 	return ov
 }
@@ -86,12 +108,12 @@ func TestTimeSeriesIsOneZeroFilledUTCDayPerDayEndingToday(t *testing.T) {
 	env := testhelper.Setup(t)
 	now := env.FixturesNow()
 	ov := overviewAt(t, env, fixtures.AcmeID, analyticsreport.Window7Days, now)
-	require.Len(t, ov.Series, 7)
 
-	today := now.UTC().Truncate(24 * time.Hour)
+	days := reportDays(t, now.UTC().Format(time.DateOnly), 7)
+	dates := pointDates(ov.Series)
+	require.Equal(t, days, dates)
 	sent := 0
-	for i, p := range ov.Series {
-		assert.Equal(t, today.AddDate(0, 0, i-6).Format("2006-01-02"), p.Date)
+	for _, p := range ov.Series {
 		sent += p.Sent
 	}
 	assert.Equal(t, ov.Current.Email.Sent, sent, "the series reconciles with the cards")
@@ -111,13 +133,13 @@ func TestAnAutomationMessageIsCountedAndATransactionalOneIsNot(t *testing.T) {
 	ctx := t.Context()
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	read := func() *analyticsreport.Overview {
-		ov, err := analyticsreport.New(linkclick.New(), time.Now, 0).Overview(ctx, acme, analyticsreport.Window7Days)
+		ov, err := analyticsreport.New(linkclick.New(), testhelper.Module[*reputation.Module](env), testhelper.Module[*mailboxproviders.Split](env), time.Now, 0).Overview(ctx, acme, analyticsreport.Window7Days)
 		require.NoError(t, err)
 		return ov
 	}
 	before := read()
 
-	out := env.OutboundModule()
+	out := testhelper.Module[*outboundmessages.Module](env)
 	for _, id := range []int64{fixtures.OutboundMessageAutomationSentRecentlyID, fixtures.OutboundMessageWelcomeID} {
 		for _, record := range []func(context.Context, *ent.Scoped, int64, time.Time) (bool, error){out.StampOpened, out.StampClicked} {
 			set, err := record(ctx, acme, id, time.Now())
@@ -142,8 +164,18 @@ func TestAnAutomationMessageIsCountedAndATransactionalOneIsNot(t *testing.T) {
 }
 
 func TestSeriesLengthFollowsTheWindow(t *testing.T) {
-	assert.Len(t, overview(t, fixtures.AcmeID, analyticsreport.Window30Days).Series, 30)
-	assert.Len(t, overview(t, fixtures.AcmeID, analyticsreport.Window90Days).Series, 90)
+	env := testhelper.Setup(t)
+	now := env.FixturesNow()
+	today := now.UTC().Format(time.DateOnly)
+
+	month := overviewAt(t, env, fixtures.AcmeID, analyticsreport.Window30Days, now)
+	monthDates := pointDates(month.Series)
+	wantMonth := reportDays(t, today, 30)
+	assert.Equal(t, wantMonth, monthDates)
+	quarter := overviewAt(t, env, fixtures.AcmeID, analyticsreport.Window90Days, now)
+	quarterDates := pointDates(quarter.Series)
+	wantQuarter := reportDays(t, today, 90)
+	assert.Equal(t, wantQuarter, quarterDates)
 }
 
 func TestContactsSplitByTheGlobalOptOutPredicate(t *testing.T) {
@@ -178,11 +210,11 @@ func TestArchivedAutomationsAreNotCounted(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	acme := env.DB.Scoped(fixtures.AcmeID)
-	before, err := analyticsreport.New(linkclick.New(), time.Now, 0).Overview(ctx, acme, analyticsreport.Window30Days)
+	before, err := analyticsreport.New(linkclick.New(), testhelper.Module[*reputation.Module](env), testhelper.Module[*mailboxproviders.Split](env), time.Now, 0).Overview(ctx, acme, analyticsreport.Window30Days)
 	require.NoError(t, err)
 	require.NoError(t, acme.Automation().Archive(ctx, fixtures.AutomationWelcomeSeriesID, time.Now()))
 
-	after, err := analyticsreport.New(linkclick.New(), time.Now, 0).Overview(ctx, acme, analyticsreport.Window30Days)
+	after, err := analyticsreport.New(linkclick.New(), testhelper.Module[*reputation.Module](env), testhelper.Module[*mailboxproviders.Split](env), time.Now, 0).Overview(ctx, acme, analyticsreport.Window30Days)
 	require.NoError(t, err)
 	assert.Equal(t, before.Automations.Total-1, after.Automations.Total)
 	assert.Equal(t, before.Automations.Active-1, after.Automations.Active)
@@ -201,7 +233,9 @@ func TestTheSpringForwardDayIsOneTwentyThreeHourBucket(t *testing.T) {
 		"2026-03-08": 2, "2026-03-09": 1, "2026-03-10": 0,
 	}
 	assert.Equal(t, want, sentPerDay(ov))
-	assert.Len(t, ov.Series, 7, "no day is skipped or doubled")
+	dates := pointDates(ov.Series)
+	wantDays := reportDays(t, "2026-03-10", 7)
+	assert.Equal(t, wantDays, dates, "no day is skipped or doubled")
 	assert.Equal(t, 4, ov.Current.Email.Sent, "the cards and the series agree on the window")
 }
 
@@ -214,7 +248,9 @@ func TestTheFallBackDayIsOneTwentyFiveHourBucket(t *testing.T) {
 		"2026-11-01": 2, "2026-11-02": 1, "2026-11-03": 0,
 	}
 	assert.Equal(t, want, sentPerDay(ov))
-	assert.Len(t, ov.Series, 7, "no day is skipped or doubled")
+	dates := pointDates(ov.Series)
+	wantDays := reportDays(t, "2026-11-03", 7)
+	assert.Equal(t, wantDays, dates, "no day is skipped or doubled")
 	assert.Equal(t, 2, ov.Series[4].Opened)
 	assert.Equal(t, 1, ov.Series[4].Clicked)
 }
@@ -254,16 +290,18 @@ func TestEachPeriodFigureIsReadForThePeriodJustBeforeTheWindowToo(t *testing.T) 
 	assert.Equal(t, analyticsreport.Period{
 		From: "2026-03-08", To: "2026-03-14",
 		Sending:     analyticsreport.Sending{Broadcast: 3},
-		Email:       analyticsreport.Email{Sent: 3, Opened: 1, Clicked: 1, OpenRate: 1.0 / 3, ClickRate: 1.0 / 3, ClickToOpenRate: 1},
+		Email:       analyticsreport.Email{MachineOpened: new(int), Sent: 3, Opened: 1, Clicked: 1, OpenRate: 1.0 / 3, ClickRate: 1.0 / 3, ClickToOpenRate: 1},
 		NewContacts: 5,
 	}, ov.Current)
 	assert.Equal(t, analyticsreport.Period{
 		From: "2026-03-01", To: "2026-03-07",
 		Sending:     analyticsreport.Sending{Broadcast: 1},
-		Email:       analyticsreport.Email{Sent: 1},
+		Email:       analyticsreport.Email{MachineOpened: new(int), Sent: 1},
 		NewContacts: 1,
 	}, ov.Previous)
-	assert.Len(t, ov.Series, 7, "the series is the current period's")
+	dates := pointDates(ov.Series)
+	wantDays := reportDays(t, "2026-03-14", 7)
+	assert.Equal(t, wantDays, dates, "the series is the current period's")
 }
 
 // Read on 14 March over 7 days (Gotham, USD): the current period has the USD Order completed on 12
@@ -272,7 +310,7 @@ func TestEachPeriodFigureIsReadForThePeriodJustBeforeTheWindowToo(t *testing.T) 
 // them is credited to Gotham results.
 func TestRevenueIsReadForThePeriodJustBeforeTheWindowToo(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := analyticsreport.New(linkclick.New(), func() time.Time { return time.Date(2026, 3, 14, 12, 0, 0, 0, time.UTC) }, 0)
+	m := analyticsreport.New(linkclick.New(), testhelper.Module[*reputation.Module](env), testhelper.Module[*mailboxproviders.Split](env), func() time.Time { return time.Date(2026, 3, 14, 12, 0, 0, 0, time.UTC) }, 0)
 
 	report, err := m.Revenue(t.Context(), env.DB.Scoped(fixtures.GothamID), analyticsreport.Window7Days)
 	require.NoError(t, err)
@@ -286,18 +324,22 @@ func TestRevenueIsReadForThePeriodJustBeforeTheWindowToo(t *testing.T) {
 		From: "2026-03-01", To: "2026-03-07",
 		Total: 2500, Credited: 2500, Orders: 1, CreditedOrders: 1, OtherCurrencyOrders: []orders.CurrencyOrders{},
 	}, report.Previous)
-	assert.Len(t, report.Series, 7, "the series is the current period's")
+	dates := lo.Map(report.Series, func(day orders.RevenueDay, _ int) string { return day.Date })
+	wantDays := reportDays(t, "2026-03-14", 7)
+	assert.Equal(t, wantDays, dates, "the series is the current period's")
 }
 
 // Fixtures (outbound_messages.yml), Umbrella's tracking mix Broadcast three hours ago: one tracked
 // message, opened and clicked; one opened and clicked before its tracking was withdrawn; one sent
 // untracked. The rates are over the tracked one (ADR 0120), and the two others are counted beside
-// them, for the window and on the Report day they were sent; Sending still counts all three.
+// them, for the window and on the Report day they were sent; Sending still counts all three. A
+// privacy proxy opened the tracked message and the withdrawn one (events.yml): the machine count is
+// over the tracked one too (ADR 0189).
 func TestEngagementRatesCountTrackedMessagesAndTheUntrackedOnesBeside(t *testing.T) {
 	ov := overview(t, fixtures.UmbrellaID, analyticsreport.Window7Days)
 
 	assert.Equal(t, analyticsreport.Email{
-		Sent: 1, Opened: 1, Clicked: 1, Untracked: 2,
+		Sent: 1, Opened: 1, Clicked: 1, Untracked: 2, MachineOpened: new(1),
 		OpenRate: 1, ClickRate: 1, ClickToOpenRate: 1,
 	}, ov.Current.Email)
 	assert.Equal(t, 3, ov.Current.Sending.Broadcast, "every message sent counts as a send")

@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -53,7 +54,7 @@ func (env *TestEnv) followLinkOf(t *testing.T, text twiliotest.Message) {
 	t.Helper()
 	phone := text.To
 	link := shortLink.FindStringSubmatch(text.Body)
-	require.Len(t, link, 2, "the text to %s has no Short tracked link", phone)
+	require.NotNil(t, link, "the text to %s has no Short tracked link", phone)
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, link[1], nil)
 	req.Header.Set("User-Agent", personBrowser)
 	req.Header.Set("X-Forwarded-For", "192.0.2.10")
@@ -78,13 +79,14 @@ func (env *TestEnv) ShopEvent(t *testing.T, workspaceID int64, phone, action str
 	env.RunQueuedSteps(t, env.unfencedSteps())
 }
 
-// unfencedSteps is the Step execution over the Instance's Outbound send, without the fence a send
-// takes on a pool connection of its own: the test's database is one transaction on one connection.
+// unfencedSteps is the step execution on the env's clock without the run fence: the fence takes the
+// run's row on a transaction of its own, which waits on the test's transaction for ever.
 func (env *TestEnv) unfencedSteps() *automations.StepExecution {
 	unfenced := func(ctx context.Context, _ *ent.Scoped, _ int64, effect func(context.Context) error) error {
 		return effect(ctx)
 	}
-	return automations.NewStepExecution(env.Bus, env.OutboundModule(), Module[*contacts.Module](env), unfenced, env.Cipher, nil, env.now)
+	return automations.NewStepExecution(env.Bus, Module[*outboundmessages.Module](env), Module[*contacts.Module](env),
+		unfenced, env.Cipher, nil, Module[app.Clock](env))
 }
 
 // shopEvent sends an Event of the person at phone to the Workspace through /api, with its properties
@@ -121,13 +123,13 @@ func (env *TestEnv) GrantTextTracking(t *testing.T, workspaceID int64, phones ..
 // TurnTrackingDefaultOff has the Owner at ownerEmail turn the Workspace's Engagement tracking default
 // to dont_track on /site, and works the withdrawal it queues: the messages already sent to a
 // Destination without a granted lose their tracking (ADR 0120).
-func (env *TestEnv) TurnTrackingDefaultOff(t *testing.T, ownerEmail, workspacePublicID string) {
+func (env *TestEnv) TurnTrackingDefaultOff(t *testing.T, ownerEmail string, workspaceID int64) {
 	t.Helper()
 	owner := env.SiteActor(t, ownerEmail)
 	_, err := owner.SiteWorkspacesSetEngagementTrackingDefault(t.Context(), &siteapi.SiteSetEngagementTrackingDefaultInput{
-		Revision:                  siteapi.Revision(env.WorkspaceRevision(t.Context(), t, workspacePublicID)),
+		Revision:                  siteapi.Revision(env.WorkspaceRevision(t.Context(), t, workspaceID)),
 		EngagementTrackingDefault: siteapi.EngagementTrackingDecisionDontTrack,
-	}, siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceId: siteapi.WorkspaceId(workspacePublicID)})
+	}, siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceId: siteapi.EntityId(workspaceID)})
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, outboundmessages.WithdrawUngrantedArgs{})
 }

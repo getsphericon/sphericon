@@ -25,6 +25,7 @@ import type {
 import { zUpdateRuleInput } from '../../generated/site/zod.gen.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
 import { Route as rulesCreateRoute } from '../../routes/workspaces/$workspaceId/rules/new.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   EMPTY_CONDITION,
   eventActions,
@@ -92,8 +93,8 @@ const EDITED: SiteRuleResource = {
   },
 }
 
-const CREATE_ROUTE = routeMount(rulesCreateRoute, { workspaceId: 'TestWs01' })
-const EDIT_ROUTE = routeMount(rulesEditRoute, { workspaceId: 'TestWs01', ruleId: testId(7) })
+const CREATE_ROUTE = routeMount(rulesCreateRoute, { workspaceId: '101' })
+const EDIT_ROUTE = routeMount(rulesEditRoute, { workspaceId: '101', ruleId: testId(7) })
 
 // Everything the rule form reads besides the rule itself: the known events (trigger picker and
 // condition builder) and the custom fields (condition builder).
@@ -102,13 +103,13 @@ function serveCatalogue() {
     handleSiteEventsActions({
       body: eventActions(['signed_up', 'purchased']),
     }),
-    handleSiteCustomFieldsList({ body: page([], 0) }),
-    handleSiteEventsList({ body: page([], 0) }),
+    handleSiteCustomFieldsList({ body: page([]) }),
+    handleSiteEventsList({ body: page([]) }),
   )
 }
 
 function RefetchRule() {
-  const query = useQuery(siteRulesGetOptions({ path: { workspaceId: 'TestWs01', id: testId(7) } }))
+  const query = useQuery(siteRulesGetOptions({ path: { workspaceId: '101', id: testId(7) } }))
   return (
     <>
       <button
@@ -149,9 +150,10 @@ test('creating a rule sends its name, trigger events, empty condition and action
       },
     ])
   await expect.element(screen.getByText('Rule created')).toBeInTheDocument()
+  await expectAccessible()
   await expect
     .poll(() => router.state.location.pathname)
-    .toBe(routeMount(rulesEditRoute, { workspaceId: 'TestWs01', ruleId: testId(42) }).initialPath)
+    .toBe(routeMount(rulesEditRoute, { workspaceId: '101', ruleId: testId(42) }).initialPath)
 })
 
 test('a rule without trigger events is rejected before anything is sent', async () => {
@@ -173,14 +175,13 @@ test('editing shows the stored rule and saves a change, a removed action include
   serveCatalogue()
   worker.use(
     handleSiteRulesGet({ body: STORED }),
-    handleSiteRulesUpdate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({
+    handleSiteRulesUpdate(
+      recording(bodies, {
         ...STORED,
         name: 'Renamed',
         draft: { number: 1, triggerEvents: ['signed_up'], condition: CONDITION, actions: [] },
-      })
-    }),
+      }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
@@ -231,6 +232,7 @@ test('Publish from the editor confirms with the draft review', async () => {
         .getByText('Ada Lovelace in the app'),
     )
     .toBeVisible()
+  await expectAccessible()
   expect(published).toEqual([])
   await confirmPublish(screen, 'Publish this rule?')
 
@@ -260,7 +262,7 @@ test('an enroll action picks one of the automations and saves it', async () => {
   serveCatalogue()
   worker.use(
     handleSiteAutomationsList({
-      body: page([automation(testId(5), 'Welcome flow'), automation(testId(6), 'Nurture flow')], 2),
+      body: page([automation(testId(5), 'Welcome flow'), automation(testId(6), 'Nurture flow')]),
     }),
     handleSiteRulesGet({
       body: {
@@ -304,30 +306,30 @@ test('trying the rule on a recorded event shows whether it would fire and which 
   worker.use(
     handleSiteRulesGet({ body: STORED }),
     handleSiteEventsList({
-      body: page(
-        [
-          {
-            id: testId(55),
-            subjectId: 's',
-            email: null,
-            properties: null,
-            contactId: null,
-            emailSubject: null,
-            action: 'signed_up',
-            occurredAt: '2026-01-02T00:00:00Z',
-            createdAt: '2026-01-02T00:00:00Z',
-          },
-        ],
-        1,
-      ),
+      body: page([
+        {
+          id: testId(55),
+          subjectId: 's',
+          email: null,
+          properties: null,
+          contactId: null,
+          emailSubject: null,
+          tag: null,
+          customField: null,
+          automation: null,
+          broadcast: null,
+          action: 'signed_up',
+          occurredAt: '2026-01-02T00:00:00Z',
+          createdAt: '2026-01-02T00:00:00Z',
+        },
+      ]),
     }),
-    handleSiteRulesDryRun(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({
+    handleSiteRulesDryRun(
+      recording(bodies, {
         outcome: 'would_fire',
         actions: [{ type: 'apply_tag', summary: 'Apply tag "new"' }],
-      })
-    }),
+      }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
@@ -477,6 +479,8 @@ test('Revert clears the field errors of the content it replaces', async () => {
   await screen.getByLabelText('Tag').click()
   await expect.element(screen.getByText('This field is required')).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Revert' }).click()
+  await expect.element(screen.getByRole('dialog', { name: 'Revert without saving?' })).toBeVisible()
+  await expectAccessible()
   await screen
     .getByRole('dialog', { name: 'Revert without saving?' })
     .getByRole('button', { name: 'Revert' })
@@ -502,7 +506,7 @@ test('Revert over unsaved edits asks first, and keeps them when the person stays
   await screen.getByLabelText('Tag').fill('edited')
   await screen.getByRole('button', { name: 'Revert' }).click()
   const dialog = screen.getByRole('dialog', { name: 'Revert without saving?' })
-  await expect.element(dialog.getByText('Your changes are not saved.')).toBeInTheDocument()
+  await expect.element(dialog.getByText('Your changes are not saved')).toBeInTheDocument()
   await dialog.getByRole('button', { name: 'Keep editing' }).click()
 
   await expect.element(screen.getByLabelText('Tag')).toHaveValue('edited')
@@ -652,4 +656,35 @@ test("a Rule's Condition with a property's key cleared is refused, then saves on
         actions: [],
       },
     ])
+})
+
+// The Condition builder's caveat on a test of an open (ADR 0189).
+const WEAK_OPEN_WARNING =
+  'Email opens are a weak signal because mail apps can open messages automatically or block tracking images. Clicks are a stronger signal.'
+
+test.each([
+  ['email.opened', [WEAK_OPEN_WARNING]],
+  ['email.clicked', []],
+] as const)('saving a Rule that counts %s explains weak opens', async (action, warnings) => {
+  const condition: RuleCondition = {
+    ...EMPTY_CONDITION,
+    entries: [{ kind: 'event', action, operator: 'atLeast', times: 1 }],
+  }
+  const stored = {
+    ...STORED,
+    draft: { number: 1, triggerEvents: ['signed_up'], condition, actions: [] },
+  }
+  const bodies: unknown[] = []
+  serveCatalogue()
+  worker.use(
+    handleSiteEventsActions({ body: eventActions([action, 'signed_up']) }),
+    handleSiteRulesGet({ body: stored }),
+    handleSiteRulesUpdate(recording(bodies, stored)),
+  )
+  const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
+  await screen.getByLabelText('Name', { exact: false }).fill('Engaged')
+  const warning = screen.getByText(/clicks are a stronger signal/i)
+  await expect.poll(() => warning.elements().map((el) => el.textContent)).toEqual(warnings)
+  await screen.getByRole('button', { name: 'Save' }).click()
+  await expect.poll(() => bodies).toMatchObject([{ name: 'Engaged', condition }])
 })

@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -14,14 +15,19 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func listTrackingDomains(t *testing.T, c *siteapi.Client, ws siteapi.WorkspaceId) []siteapi.TrackingDomainResource {
+func listTrackingDomains(t *testing.T, c *siteapi.Client, ws siteapi.EntityId) []siteapi.TrackingDomainResource {
 	t.Helper()
 	list, err := c.SiteTrackingDomainsList(t.Context(), siteapi.SiteTrackingDomainsListParams{WorkspaceId: ws})
 	require.NoError(t, err)
 	return list
 }
 
-func setTrackingDomain(t *testing.T, c *siteapi.Client, ws siteapi.WorkspaceId, host string) (*siteapi.TrackingDomainResource, error) {
+// trackingHosts are the hosts of a Tracking domain list, in its order.
+func trackingHosts(list []siteapi.TrackingDomainResource) []string {
+	return lo.Map(list, func(d siteapi.TrackingDomainResource, _ int) string { return d.Host })
+}
+
+func setTrackingDomain(t *testing.T, c *siteapi.Client, ws siteapi.EntityId, host string) (*siteapi.TrackingDomainResource, error) {
 	t.Helper()
 	return c.SiteTrackingDomainsSet(t.Context(), &siteapi.SetTrackingDomainInput{Host: host},
 		siteapi.SiteTrackingDomainsSetParams{WorkspaceId: ws})
@@ -32,9 +38,9 @@ func setTrackingDomain(t *testing.T, c *siteapi.Client, ws siteapi.WorkspaceId, 
 func TestSiteTrackingDomainsListsThemCurrentFirstWithTheRecordToPublish(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	list := listTrackingDomains(t, env.SiteActor(t, fixtures.OwnerJaneEmail), fixtures.GlobexPublicID)
-	require.Len(t, list, 2)
-	assert.Equal(t, fixtures.TrackingDomainGlobexHost, list[0].Host)
+	list := listTrackingDomains(t, env.SiteActor(t, fixtures.OwnerJaneEmail), fixtures.GlobexID)
+	hosts := trackingHosts(list)
+	require.Equal(t, []string{fixtures.TrackingDomainGlobexHost, fixtures.TrackingDomainGlobexReplacementHost}, hosts)
 	assert.Equal(t, siteapi.TrackingDomainRoleCurrent, list[0].Role)
 	assert.Equal(t, siteapi.TrackingStateDNSVerified, list[0].State)
 	assert.True(t, list[0].ServedAt.IsNull())
@@ -49,8 +55,9 @@ func TestSiteTrackingDomainsListsThemCurrentFirstWithTheRecordToPublish(t *testi
 	assert.Equal(t, "_sphericon-tracking."+fixtures.TrackingDomainGlobexHost, own.Host)
 	assert.Equal(t, "sphericon-tracking=fixture-"+fixtures.TrackingDomainGlobexHost, own.Value, "the row's own token (ADR 0173)")
 
-	member := listTrackingDomains(t, env.SiteActor(t, fixtures.MemberMaryEmail), fixtures.AcmePublicID)
-	require.Len(t, member, 1, "a member reads them too")
+	member := listTrackingDomains(t, env.SiteActor(t, fixtures.MemberMaryEmail), fixtures.AcmeID)
+	memberHosts := trackingHosts(member)
+	require.Equal(t, []string{fixtures.TrackingDomainAcmeHost}, memberHosts, "a member reads them too")
 }
 
 // The current host does not serve, so a new one replaces it at once and starts pending.
@@ -58,26 +65,26 @@ func TestSiteTrackingDomainsSetReplacesAHostThatDoesNotServe(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	got, err := setTrackingDomain(t, c, fixtures.AcmePublicID, "Links.Acme.com")
+	got, err := setTrackingDomain(t, c, fixtures.AcmeID, "Links.Acme.com")
 	require.NoError(t, err)
 	assert.Equal(t, "links.acme.com", got.Host)
 	assert.Equal(t, siteapi.TrackingDomainRoleCurrent, got.Role)
 	assert.Equal(t, siteapi.TrackingStatePending, got.State)
 
-	list := listTrackingDomains(t, c, fixtures.AcmePublicID)
-	require.Len(t, list, 1)
-	assert.Equal(t, "links.acme.com", list[0].Host)
+	list := listTrackingDomains(t, c, fixtures.AcmeID)
+	hosts := trackingHosts(list)
+	assert.Equal(t, []string{"links.acme.com"}, hosts)
 }
 
 // A host at the DNS limit of 253 characters is taken with its root dot and the spaces around it:
 // the contract bounds the host as typed from below only, the length that counts is the one stored.
 func TestSiteTrackingDomainsSetTakesAHostAtTheDNSLimitAsTyped(t *testing.T) {
 	env := testhelper.Setup(t)
+	// Three labels of 63, one of 57 and "com", joined by four dots: 253 characters.
 	host := strings.Repeat("a", 63) + "." + strings.Repeat("b", 63) + "." + strings.Repeat("c", 63) + "." +
 		strings.Repeat("d", 57) + ".com"
-	require.Len(t, host, 253)
 
-	got, err := setTrackingDomain(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmePublicID, "  "+host+".  ")
+	got, err := setTrackingDomain(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmeID, "  "+host+".  ")
 	require.NoError(t, err)
 	assert.Equal(t, host, got.Host)
 }
@@ -85,7 +92,7 @@ func TestSiteTrackingDomainsSetTakesAHostAtTheDNSLimitAsTyped(t *testing.T) {
 func TestSiteTrackingDomainsSetRefusesAnApexHost(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	_, err := setTrackingDomain(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmePublicID, "acme.com")
+	_, err := setTrackingDomain(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmeID, "acme.com")
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 }
 
@@ -96,17 +103,20 @@ func TestSiteTrackingDomainsRemovePromotesTheReplacementThenCancelsIt(t *testing
 	c := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	ctx := t.Context()
 	remove := func(id int64) error {
-		return c.SiteTrackingDomainsRemove(ctx, siteapi.SiteTrackingDomainsRemoveParams{WorkspaceId: fixtures.GlobexPublicID, ID: siteapi.EntityId(id)})
+		return c.SiteTrackingDomainsRemove(ctx, siteapi.SiteTrackingDomainsRemoveParams{WorkspaceId: fixtures.GlobexID, ID: siteapi.EntityId(id)})
 	}
 
-	require.NoError(t, remove(fixtures.TrackingDomainGlobexID))
-	list := listTrackingDomains(t, c, fixtures.GlobexPublicID)
-	require.Len(t, list, 1)
-	assert.Equal(t, fixtures.TrackingDomainGlobexReplacementHost, list[0].Host)
+	err := remove(fixtures.TrackingDomainGlobexID)
+	require.NoError(t, err)
+	list := listTrackingDomains(t, c, fixtures.GlobexID)
+	hosts := trackingHosts(list)
+	require.Equal(t, []string{fixtures.TrackingDomainGlobexReplacementHost}, hosts)
 	assert.Equal(t, siteapi.TrackingDomainRoleCurrent, list[0].Role)
 
-	require.NoError(t, remove(fixtures.TrackingDomainGlobexReplacementID))
-	assert.Empty(t, listTrackingDomains(t, c, fixtures.GlobexPublicID))
+	err = remove(fixtures.TrackingDomainGlobexReplacementID)
+	require.NoError(t, err)
+	remaining := listTrackingDomains(t, c, fixtures.GlobexID)
+	assert.Empty(t, remaining)
 }
 
 // Setting, verifying and removing need tracking_domains:manage, which a member lacks.
@@ -114,7 +124,7 @@ func TestSiteTrackingDomainsWritesAreForOwnersAndAdmins(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.MemberMaryEmail)
 	ctx := t.Context()
-	ws := siteapi.WorkspaceId(fixtures.AcmePublicID)
+	ws := siteapi.EntityId(fixtures.AcmeID)
 
 	_, err := setTrackingDomain(t, c, ws, "links.acme.com")
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
@@ -132,9 +142,10 @@ func TestSiteTrackingDomainsAreOffWithoutATarget(t *testing.T) {
 
 	workspaces, err := c.SiteWorkspacesList(t.Context())
 	require.NoError(t, err)
-	require.Len(t, workspaces, 1)
+	ids := listedWorkspaceIDs(workspaces)
+	require.Equal(t, []siteapi.EntityId{fixtures.AcmeID}, ids)
 	assert.False(t, workspaces[0].TrackingTarget.IsSet())
-	_, err = setTrackingDomain(t, c, fixtures.AcmePublicID, "links.acme.com")
+	_, err = setTrackingDomain(t, c, fixtures.AcmeID, "links.acme.com")
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
 	on := testhelper.Setup(t)

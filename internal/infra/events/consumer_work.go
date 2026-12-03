@@ -1,14 +1,10 @@
 package events
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
-	"strings"
 	"time"
-
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 
 	"github.com/getsphericon/sphericon/ent"
 )
@@ -25,9 +21,9 @@ type webhookPayload struct {
 	ID          string          `json:"id"`
 	Type        string          `json:"type"`
 	OccurredAt  time.Time       `json:"occurredAt"`
-	WorkspaceID string          `json:"workspaceId"`
+	WorkspaceID int64           `json:"workspaceId"`
 	Subject     string          `json:"subject"`
-	ContactID   publicid.ID     `json:"contactId,omitempty"`
+	ContactID   int64           `json:"contactId,omitempty"`
 	Data        json.RawMessage `json:"data,omitempty"`
 }
 
@@ -43,9 +39,8 @@ type WebhookDelivery struct {
 
 // WebhookDeliveryOf is the webhook delivery of the event of env. Endpoints select it by its
 // semantic action (a customer's "purchase", "email.opened"), or by the envelope name for an
-// event with no projection (an Audit entry). Its body carries the Workspace's public id, which
-// publicID reads when the body is built.
-func WebhookDeliveryOf(env Envelope, publicID func(context.Context) (string, error)) (WebhookDelivery, error) {
+// event with no projection (an Audit entry).
+func WebhookDeliveryOf(env Envelope) (WebhookDelivery, error) {
 	ev, err := Decode(env)
 	if err != nil {
 		return WebhookDelivery{}, err
@@ -58,13 +53,7 @@ func WebhookDeliveryOf(env Envelope, publicID func(context.Context) (string, err
 	// An event with a natural upstream id (a provider notification) is delivered under it, so
 	// a receiver that sees it twice can drop the second delivery.
 	id := env.SourceID()
-	body := func(ctx context.Context) ([]byte, error) {
-		workspacePublicID, err := publicID(ctx)
-		if err != nil {
-			return nil, err
-		}
-		return webhookBody(env, ev, p, name, id, workspacePublicID)
-	}
+	body := func(context.Context) ([]byte, error) { return webhookBody(env, ev, p, name, id) }
 	return WebhookDelivery{Name: name, ID: id, Body: body}, nil
 }
 
@@ -75,20 +64,19 @@ type optInWebhook interface {
 	webhookData() (json.RawMessage, error)
 }
 
-// ReachesWebhooks reports whether ev, published as env, may leave the platform through a Webhook
+// ReachesWebhooks reports whether the published event may leave the platform through a Webhook
 // endpoint: a live Event (history is recorded, never delivered: IsHistory), or an event an
 // endpoint opts into (optInWebhook). An event of the Instance and a change told only to a
 // Workspace's people leave through none.
-func ReachesWebhooks(env Envelope, ev DomainEvent) bool {
-	if _, optIn := ev.(optInWebhook); optIn {
+func ReachesWebhooks(p Published) bool {
+	if _, optIn := p.Event.(optInWebhook); optIn {
 		return true
 	}
-	_, projected := ev.(Projected)
-	return projected && !IsHistory(env)
+	return p.Projected && !IsHistory(p.Envelope)
 }
 
 // webhookBody is the public body of a webhook delivery (webhookPayload).
-func webhookBody(env Envelope, ev DomainEvent, p Projection, name, id, workspacePublicID string) ([]byte, error) {
+func webhookBody(env Envelope, ev DomainEvent, p Projection, name, id string) ([]byte, error) {
 	data := env.Data
 	if optIn, ok := ev.(optInWebhook); ok {
 		var err error
@@ -96,17 +84,13 @@ func webhookBody(env Envelope, ev DomainEvent, p Projection, name, id, workspace
 			return nil, err
 		}
 	}
-	data, err := publicData(data, workspacePublicID)
-	if err != nil {
-		return nil, err
-	}
 	body, err := json.Marshal(webhookPayload{
 		ID:          id,
 		Type:        name,
 		OccurredAt:  env.OccurredAt,
-		WorkspaceID: workspacePublicID,
+		WorkspaceID: env.WorkspaceID,
 		Subject:     p.Subject,
-		ContactID:   publicid.ID(p.ContactID),
+		ContactID:   p.ContactID,
 		Data:        data,
 	})
 	if err != nil {
@@ -135,53 +119,4 @@ func BoundedProperties(props map[string]any) map[string]any {
 		return nil
 	}
 	return props
-}
-
-// publicData is an event's data as a receiver sees it, with every key the APIs show by its public
-// form (ADR 0142): workspaceId is the Workspace's public id, and a top-level key named …Id or …Ids
-// whose value is a number (a primary key; an id a customer or a provider gave is a string) is
-// sealed (publicid). Nested objects are the customer's own, a collected event's properties, and
-// stay as they are.
-func publicData(data json.RawMessage, workspacePublicID string) (json.RawMessage, error) {
-	if len(data) == 0 {
-		return data, nil
-	}
-	dec := json.NewDecoder(bytes.NewReader(data))
-	dec.UseNumber()
-	var fields map[string]any
-	if err := dec.Decode(&fields); err != nil {
-		return nil, fmt.Errorf("read event data: %w", err)
-	}
-	for key, value := range fields {
-		switch {
-		case key == "workspaceId":
-			fields[key] = workspacePublicID
-		case strings.HasSuffix(key, "Id"):
-			if n, ok := value.(json.Number); ok {
-				if fields[key], ok = sealed(n); !ok {
-					return nil, fmt.Errorf("event data %s is no key: %s", key, n)
-				}
-			}
-		case strings.HasSuffix(key, "Ids"):
-			if list, ok := value.([]any); ok {
-				for i, item := range list {
-					if n, ok := item.(json.Number); ok {
-						if list[i], ok = sealed(n); !ok {
-							return nil, fmt.Errorf("event data %s holds no key: %s", key, n)
-						}
-					}
-				}
-			}
-		}
-	}
-	return json.Marshal(fields)
-}
-
-// sealed is the public form of a key read as a JSON number.
-func sealed(n json.Number) (string, bool) {
-	key, err := n.Int64()
-	if err != nil {
-		return "", false
-	}
-	return publicid.Encode(key), true
 }

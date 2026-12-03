@@ -160,11 +160,8 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped) ([]*ent.ApiToken, erro
 // has none with that id.
 func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.ApiToken, error) {
 	token, err := s.ApiToken().Get(ctx, id)
-	if ent.IsNotFound(err) {
-		return nil, ErrNotFound
-	}
 	if err != nil {
-		return nil, err
+		return nil, db.NotFoundAs(err, ErrNotFound)
 	}
 	return token, nil
 }

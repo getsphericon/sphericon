@@ -24,14 +24,13 @@ var (
 )
 
 // E164Pattern is the form Normalize returns: a plus, a country code that does not start with zero
-// and at most fifteen digits in all (ITU-T E.164). The database checks a stored phone against it
-// (ent/schema/contact.go), so a write that skipped Normalize fails.
+// and at most fifteen digits in all (ITU-T E.164).
 const E164Pattern = `^\+[1-9]\d{1,14}$`
 
 var e164 = regexp.MustCompile(E164Pattern)
 
 // IsE164 reports whether s has the form E164Pattern states: the one test of a number already in
-// E.164, such as a stored Destination or a sender number, beside the one the database runs.
+// E.164, such as a stored Destination or a sender number.
 func IsE164(s string) bool { return e164.MatchString(s) }
 
 // internationalPrefix is the ITU's international call prefix, used in most countries; a number
@@ -102,9 +101,30 @@ func KeyedBy(column func() string, number func(*sql.Builder)) *sql.Predicate {
 	return sql.P(func(b *sql.Builder) {
 		b.WriteString(column()).WriteString(" IN (")
 		number(b)
-		b.WriteString(", encode(sha256(convert_to(")
+		b.WriteString(", ")
+		b.Join(HashSQL(number))
+		b.WriteString(")")
+	})
+}
+
+// HashedIn is whether the column hashed holds the Hash of the number in the column number, both
+// columns of the statement: a row kept by the hash of another row's number, its twin.
+func HashedIn(hashed, number string) *sql.Predicate {
+	// raw sql: SQL has no form of Hash an ent predicate states; both sides are columns.
+	return sql.P(func(b *sql.Builder) {
+		b.Ident(hashed).WriteString(" = ")
+		b.Join(HashSQL(func(b *sql.Builder) { b.Ident(number) }))
+	})
+}
+
+// HashSQL is Hash in SQL of the number that number renders (a column, or a bound value): what an
+// Erasure rekeys a row kept by the number to, and what KeyedBy matches a refusal kept by it.
+func HashSQL(number func(*sql.Builder)) sql.Querier {
+	// raw sql: SQL has no form of Hash an ent predicate states.
+	return sql.ExprFunc(func(b *sql.Builder) {
+		b.WriteString("encode(sha256(convert_to(")
 		number(b)
-		b.WriteString(", 'UTF8')), 'hex'))")
+		b.WriteString(", 'UTF8')), 'hex')")
 	})
 }
 

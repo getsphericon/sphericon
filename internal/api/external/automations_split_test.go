@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -52,30 +53,28 @@ func TestExternalAutomationKeepsASplitsTree(t *testing.T) {
 	require.NoError(t, err)
 
 	steps := got.Draft.Value.Steps.Steps
-	require.Len(t, steps, 2)
-	require.Equal(t, externalapi.SplitStepAutomationStepSum, steps[0].OneOf.Type)
+	types := stepTypes(steps)
+	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.SplitStepAutomationStepSum, externalapi.WaitStepAutomationStepSum}, types)
 	s := steps[0].OneOf.SplitStep
 	assert.EqualValues(t, splitID, s.ID)
-	require.Len(t, s.Paths, 2)
-	assert.EqualValues(t, variantID, s.Paths[0].ID)
+	pathIDs := lo.Map(s.Paths, func(p externalapi.SplitPath, _ int) string { return string(p.ID) })
+	require.Equal(t, []string{variantID, holdoutID}, pathIDs)
 	assert.EqualValues(t, 40, s.Paths[0].Weight)
-	assert.EqualValues(t, holdoutID, s.Paths[1].ID)
 	assert.EqualValues(t, 60, s.Paths[1].Weight)
 	assert.Empty(t, s.Paths[1].Steps, "the holdout holds no Step")
 	variant := s.Paths[0].Steps
-	require.Len(t, variant, 3)
+	variantTypes := splitPathStepTypes(variant)
+	require.Equal(t, []externalapi.SplitPathStepSumType{externalapi.ApplyTagStepSplitPathStepSum, externalapi.BranchStepSplitPathStepSum, externalapi.SplitStepSplitPathStepSum}, variantTypes)
 	assert.EqualValues(t, variantStep, variant[0].OneOf.ApplyTagStep.ID)
-	require.Equal(t, externalapi.BranchStepSplitPathStepSum, variant[1].OneOf.Type)
 	inBranch := variant[1].OneOf.BranchStep.Paths[0].Steps
-	require.Len(t, inBranch, 1)
-	require.Equal(t, externalapi.SplitStepPathStepSum, inBranch[0].OneOf.Type, "a Split nested in a Branch's path")
+	inBranchTypes := pathStepTypes(inBranch)
+	require.Equal(t, []externalapi.PathStepSumType{externalapi.SplitStepPathStepSum}, inBranchTypes, "a Split nested in a Branch's path")
 	assert.EqualValues(t, 99, inBranch[0].OneOf.SplitStep.Paths[1].Weight)
-	require.Equal(t, externalapi.SplitStepSplitPathStepSum, variant[2].OneOf.Type, "a Split nested in a Split's path")
 	nested := variant[2].OneOf.SplitStep
 	assert.NotEmpty(t, nested.ID, "a nested Split is given an id")
 	assert.NotEmpty(t, nested.Paths[0].ID, "a nested path is given an id")
-	assert.Len(t, nested.Paths[0].Steps, 1)
-	assert.Equal(t, externalapi.WaitStepAutomationStepSum, steps[1].OneOf.Type)
+	nestedTypes := splitPathStepTypes(nested.Paths[0].Steps)
+	assert.Equal(t, []externalapi.SplitPathStepSumType{externalapi.WaitStepSplitPathStepSum}, nestedTypes)
 }
 
 // splitPath is a path of a Split of weight, with no Steps.

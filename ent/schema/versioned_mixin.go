@@ -23,9 +23,7 @@ type VersionedMixin struct {
 	Version any
 }
 
-// Annotations declare the kind the mixin gives: Versioned. The owner checks the mixin's enum,
-// status, with its own: its TableWithEnumChecks takes the mixin's Fields() too, and
-// internal/entgen refuses an enum without its CHECK constraint.
+// Annotations declare the kind the mixin gives: Versioned.
 func (VersionedMixin) Annotations() []schema.Annotation {
 	return []schema.Annotation{Versioned{}}
 }

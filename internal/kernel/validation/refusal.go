@@ -24,8 +24,7 @@ const (
 	// KindDenied is a caller with a valid credential that does not get the step: a Role without the
 	// Permission it needs (CodePermissionRequired, ADR 0061), a proof not given (the current password,
 	// a fresh identity proof, a Passkey of their own), an address not proven yet
-	// (CodeEmailVerificationRequired, ADR 0030), a required acceptance pending
-	// (CodeAcceptancePending, ADR 0062), a User the Two-factor requirement withholds
+	// (CodeEmailVerificationRequired, ADR 0030), a User the Two-factor requirement withholds
 	// (CodeSecondFactorRequired, ADR 0020), or not the one the subject is for.
 	KindDenied
 	// KindUnauthorized is a sign-in that does not hold: a wrong address or password, a
@@ -183,6 +182,17 @@ func (e *detailedError) Unwrap() error   { return e.base }
 type messaged interface {
 	error
 	Message() string
+}
+
+// IsRefusal reports whether err is a refusal of a domain module: a RefusalError or a FieldsError in
+// its chain. A refusal is the same answer to the same input every time, so a job that gets one
+// ends with it instead of retrying (ADR 0107).
+func IsRefusal(err error) bool {
+	if _, ok := errors.AsType[*RefusalError](err); ok {
+		return true
+	}
+	_, ok := errors.AsType[*FieldsError](err)
+	return ok
 }
 
 // Shown is the text a user is shown for err when it is a refusal of a domain module (a

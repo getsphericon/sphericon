@@ -18,7 +18,7 @@ import (
 func prunePasskeyChallenges(t *testing.T, env *testhelper.TestEnv, now time.Time) {
 	t.Helper()
 	keys := passkeys.New(env.DB, env.Bus, testhelper.Module[*users.Module](env), passkeys.RelyingParty{}, func() time.Time { return now })
-	w := jobs.NewPrunePasskeyChallengesWorker(keys)
+	w := jobs.NewPruneWorker[jobs.PrunePasskeyChallengesArgs](jobs.Deps{Passkeys: keys})
 	require.NoError(t, w.Work(t.Context(), job(jobs.PrunePasskeyChallengesArgs{})))
 }
 
@@ -34,7 +34,8 @@ func TestPruneDeletesSpentPasskeyChallengesOlderThanTheRetention(t *testing.T) {
 
 	prunePasskeyChallenges(t, env, time.Now())
 
-	assert.False(t, challengeKept(t, env, fixtures.SpentPasskeyChallengeOldID))
+	kept := challengeKept(t, env, fixtures.SpentPasskeyChallengeOldID)
+	assert.False(t, kept)
 }
 
 func TestPruneKeepsSpentPasskeyChallengesInsideTheRetention(t *testing.T) {
@@ -42,5 +43,6 @@ func TestPruneKeepsSpentPasskeyChallengesInsideTheRetention(t *testing.T) {
 
 	prunePasskeyChallenges(t, env, time.Now())
 
-	assert.True(t, challengeKept(t, env, fixtures.SpentPasskeyChallengeYoungID), "a challenge a cookie could still carry is kept")
+	kept := challengeKept(t, env, fixtures.SpentPasskeyChallengeYoungID)
+	assert.True(t, kept, "a challenge a cookie could still carry is kept")
 }

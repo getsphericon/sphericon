@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -31,7 +32,7 @@ const day = 24 * time.Hour
 func pruneAt(t *testing.T, env *testhelper.TestEnv, now time.Time, window time.Duration) eventretention.Pruned {
 	t.Helper()
 	at := func() time.Time { return now }
-	u := eventretention.New(env.DB, rules.New(env.Cipher, env.Bus, nil, at), window, eventretention.Batch, at)
+	u := eventretention.New(env.DB, rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, at), window, at)
 	p, err := u.Prune(t.Context())
 	require.NoError(t, err)
 	return p

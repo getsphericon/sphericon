@@ -1,9 +1,10 @@
-import { Alert, Button, Code, Group, Select, Stack, Text } from '@mantine/core'
+import { Alert, Button, Group, Select, Stack, Text } from '@mantine/core'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
+import { CodeBlock } from '../../components/CodeBlock.tsx'
 import {
   siteAutomationsDryRunHttpStepMutation,
   siteContactsListOptions,
@@ -11,6 +12,7 @@ import {
 import { zSiteContactsListQuery } from '../../generated/site/zod.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { maxPageSize } from '../../utils/bounds.ts'
+import { contactIdentifier } from '../../utils/contactName.ts'
 
 // The dry run of an HTTP step's body: the server renders the body being edited for a chosen
 // Contact and checks it is valid JSON, calling nothing, so the body is checked before it is saved.
@@ -24,7 +26,10 @@ export function HttpDryRun({ body }: { body: string }) {
       query: { page: 1, pageSize: maxPageSize(zSiteContactsListQuery) },
     }),
   )
-  const dryRun = useMutation(siteAutomationsDryRunHttpStepMutation())
+  const dryRun = useMutation({
+    ...siteAutomationsDryRunHttpStepMutation(),
+    meta: { invalidates: false },
+  })
   const result = dryRun.data
 
   return (
@@ -36,7 +41,7 @@ export function HttpDryRun({ body }: { body: string }) {
           searchable
           data={(contacts.data?.items ?? []).map((contact) => ({
             value: contact.id,
-            label: contact.email ?? contact.id,
+            label: contactIdentifier(contact) ?? contact.id,
           }))}
           value={contactId}
           onChange={setContactId}
@@ -65,7 +70,7 @@ export function HttpDryRun({ body }: { body: string }) {
       {result?.body === undefined ? null : (
         <Stack gap={4}>
           <Text size="sm">{t(($) => $.automations.httpDryRunRendered)}</Text>
-          <Code block>{result.body}</Code>
+          <CodeBlock>{result.body}</CodeBlock>
         </Stack>
       )}
     </Stack>

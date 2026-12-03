@@ -9,6 +9,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import type { SiteRuleResource } from '../../generated/site/types.gen.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { EMPTY_CONDITION, eventActions, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -42,7 +43,7 @@ const STORED: SiteRuleResource = {
   ...TIMESTAMPS,
 }
 
-const EDIT_ROUTE = routeMount(rulesEditRoute, { workspaceId: 'TestWs01', ruleId: testId(7) })
+const EDIT_ROUTE = routeMount(rulesEditRoute, { workspaceId: '101', ruleId: testId(7) })
 
 test('editing an http action keeps its id and sends no URL or header value it was not given', async () => {
   const bodies: unknown[] = []
@@ -50,8 +51,8 @@ test('editing an http action keeps its id and sends no URL or header value it wa
     handleSiteEventsActions({
       body: eventActions(['signed_up']),
     }),
-    handleSiteCustomFieldsList({ body: page([], 0) }),
-    handleSiteEventsList({ body: page([], 0) }),
+    handleSiteCustomFieldsList({ body: page([]) }),
+    handleSiteEventsList({ body: page([]) }),
     handleSiteRulesGet({ body: STORED }),
     handleSiteRulesUpdate(recording(bodies, STORED)),
   )
@@ -59,20 +60,24 @@ test('editing an http action keeps its id and sends no URL or header value it wa
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
 
   await expect.element(screen.getByLabelText('Request body')).toHaveValue('{"text":"hi"}')
+  await expectAccessible()
   await expect.element(screen.getByLabelText('URL', { exact: true })).toHaveValue('')
   await screen.getByLabelText('Request body').fill('{"text":"edited"}')
   await screen.getByRole('button', { name: 'Save' }).click()
 
-  await expect.poll(() => bodies).toHaveLength(1)
-  expect(bodies[0]).toMatchObject({
-    actions: [
+  await expect
+    .poll(() => bodies)
+    .toMatchObject([
       {
-        type: 'http',
-        id: '01J00000000000000000000001',
-        body: '{"text":"edited"}',
-        headers: [{ name: 'Authorization' }],
+        actions: [
+          {
+            type: 'http',
+            id: '01J00000000000000000000001',
+            body: '{"text":"edited"}',
+            headers: [{ name: 'Authorization' }],
+          },
+        ],
       },
-    ],
-  })
+    ])
   expect(JSON.stringify(bodies[0])).not.toMatch(/"(url|secret)":"[^"]/)
 })

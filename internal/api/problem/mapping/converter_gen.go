@@ -21,8 +21,6 @@ type ConverterImpl struct{}
 func (c *ConverterImpl) Code(source validation.Code) site.ProblemCode {
 	var siteapiProblemCode site.ProblemCode
 	switch source {
-	case validation.CodeAcceptancePending:
-		siteapiProblemCode = site.ProblemCodeAcceptancePending
 	case validation.CodeConfirmationEmailRequired:
 		siteapiProblemCode = site.ProblemCodeConfirmationEmailRequired
 	case validation.CodeEmailVerificationRequired:
@@ -74,8 +72,6 @@ func (c *ConverterImpl) Collect(source *site.ProblemDetails) collect.ProblemDeta
 func (c *ConverterImpl) CollectCode(source site.ProblemCode) collect.ProblemCode {
 	var collectapiProblemCode collect.ProblemCode
 	switch source {
-	case site.ProblemCodeAcceptancePending:
-		collectapiProblemCode = collect.ProblemCodeAcceptancePending
 	case site.ProblemCodeConfirmationEmailRequired:
 		collectapiProblemCode = collect.ProblemCodeConfirmationEmailRequired
 	case site.ProblemCodeEmailVerificationRequired:
@@ -145,8 +141,6 @@ func (c *ConverterImpl) External(source *site.ProblemDetails) external.ProblemDe
 func (c *ConverterImpl) ExternalCode(source site.ProblemCode) external.ProblemCode {
 	var externalapiProblemCode external.ProblemCode
 	switch source {
-	case site.ProblemCodeAcceptancePending:
-		externalapiProblemCode = external.ProblemCodeAcceptancePending
 	case site.ProblemCodeConfirmationEmailRequired:
 		externalapiProblemCode = external.ProblemCodeConfirmationEmailRequired
 	case site.ProblemCodeEmailVerificationRequired:
@@ -216,8 +210,6 @@ func (c *ConverterImpl) Service(source *site.ProblemDetails) service.ProblemDeta
 func (c *ConverterImpl) ServiceCode(source site.ProblemCode) service.ProblemCode {
 	var serviceapiProblemCode service.ProblemCode
 	switch source {
-	case site.ProblemCodeAcceptancePending:
-		serviceapiProblemCode = service.ProblemCodeAcceptancePending
 	case site.ProblemCodeConfirmationEmailRequired:
 		serviceapiProblemCode = service.ProblemCodeConfirmationEmailRequired
 	case site.ProblemCodeEmailVerificationRequired:
@@ -258,7 +250,7 @@ func (c *ConverterImpl) ServiceUsedByKind(source site.UsedByKind) service.UsedBy
 func (c *ConverterImpl) SoleOwnedWorkspace(source *ent.Workspace) site.SoleOwnedWorkspace {
 	var siteapiSoleOwnedWorkspace site.SoleOwnedWorkspace
 	if source != nil {
-		siteapiSoleOwnedWorkspace.ID = site.WorkspaceId((*source).PublicID)
+		siteapiSoleOwnedWorkspace.ID = site.EntityId((*source).ID)
 		siteapiSoleOwnedWorkspace.Name = (*source).Name
 	}
 	return siteapiSoleOwnedWorkspace
@@ -303,8 +295,6 @@ func (c *ConverterImpl) Staff(source *site.ProblemDetails) staff.ProblemDetails 
 func (c *ConverterImpl) StaffCode(source site.ProblemCode) staff.ProblemCode {
 	var staffapiProblemCode staff.ProblemCode
 	switch source {
-	case site.ProblemCodeAcceptancePending:
-		staffapiProblemCode = staff.ProblemCodeAcceptancePending
 	case site.ProblemCodeConfirmationEmailRequired:
 		staffapiProblemCode = staff.ProblemCodeConfirmationEmailRequired
 	case site.ProblemCodeEmailVerificationRequired:
@@ -374,8 +364,6 @@ func (c *ConverterImpl) Staffee(source *site.ProblemDetails) staffee.ProblemDeta
 func (c *ConverterImpl) StaffeeCode(source site.ProblemCode) staffee.ProblemCode {
 	var staffeeapiProblemCode staffee.ProblemCode
 	switch source {
-	case site.ProblemCodeAcceptancePending:
-		staffeeapiProblemCode = staffee.ProblemCodeAcceptancePending
 	case site.ProblemCodeConfirmationEmailRequired:
 		staffeeapiProblemCode = staffee.ProblemCodeConfirmationEmailRequired
 	case site.ProblemCodeEmailVerificationRequired:
@@ -763,31 +751,31 @@ func (c *ConverterImpl) siteapiProblemDetailsFieldsToStaffeeapiProblemDetailsFie
 }
 func (c *ConverterImpl) siteapiSoleOwnedWorkspaceToCollectapiSoleOwnedWorkspace(source site.SoleOwnedWorkspace) collect.SoleOwnedWorkspace {
 	var collectapiSoleOwnedWorkspace collect.SoleOwnedWorkspace
-	collectapiSoleOwnedWorkspace.ID = collect.WorkspaceId(source.ID)
+	collectapiSoleOwnedWorkspace.ID = collect.EntityId(source.ID)
 	collectapiSoleOwnedWorkspace.Name = source.Name
 	return collectapiSoleOwnedWorkspace
 }
 func (c *ConverterImpl) siteapiSoleOwnedWorkspaceToExternalapiSoleOwnedWorkspace(source site.SoleOwnedWorkspace) external.SoleOwnedWorkspace {
 	var externalapiSoleOwnedWorkspace external.SoleOwnedWorkspace
-	externalapiSoleOwnedWorkspace.ID = external.WorkspaceId(source.ID)
+	externalapiSoleOwnedWorkspace.ID = external.EntityId(source.ID)
 	externalapiSoleOwnedWorkspace.Name = source.Name
 	return externalapiSoleOwnedWorkspace
 }
 func (c *ConverterImpl) siteapiSoleOwnedWorkspaceToServiceapiSoleOwnedWorkspace(source site.SoleOwnedWorkspace) service.SoleOwnedWorkspace {
 	var serviceapiSoleOwnedWorkspace service.SoleOwnedWorkspace
-	serviceapiSoleOwnedWorkspace.ID = service.WorkspaceId(source.ID)
+	serviceapiSoleOwnedWorkspace.ID = service.EntityId(source.ID)
 	serviceapiSoleOwnedWorkspace.Name = source.Name
 	return serviceapiSoleOwnedWorkspace
 }
 func (c *ConverterImpl) siteapiSoleOwnedWorkspaceToStaffapiSoleOwnedWorkspace(source site.SoleOwnedWorkspace) staff.SoleOwnedWorkspace {
 	var staffapiSoleOwnedWorkspace staff.SoleOwnedWorkspace
-	staffapiSoleOwnedWorkspace.ID = staff.WorkspaceId(source.ID)
+	staffapiSoleOwnedWorkspace.ID = staff.EntityId(source.ID)
 	staffapiSoleOwnedWorkspace.Name = source.Name
 	return staffapiSoleOwnedWorkspace
 }
 func (c *ConverterImpl) siteapiSoleOwnedWorkspaceToStaffeeapiSoleOwnedWorkspace(source site.SoleOwnedWorkspace) staffee.SoleOwnedWorkspace {
 	var staffeeapiSoleOwnedWorkspace staffee.SoleOwnedWorkspace
-	staffeeapiSoleOwnedWorkspace.ID = staffee.WorkspaceId(source.ID)
+	staffeeapiSoleOwnedWorkspace.ID = staffee.EntityId(source.ID)
 	staffeeapiSoleOwnedWorkspace.Name = source.Name
 	return staffeeapiSoleOwnedWorkspace
 }

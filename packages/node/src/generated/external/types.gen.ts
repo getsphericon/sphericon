@@ -832,9 +832,17 @@ export type AutomationPeriodResults = {
  */
 export type AutomationReport = {
   /**
-   * Opens recorded on the automation's emails, every open counted; bounded by Event retention
+   * Human opens recorded on the automation's emails, every open counted; bounded by Event retention
    */
-  opens: number;
+  opens: OpenCount;
+  /**
+   * Machine opens recorded on the automation's emails, every open counted; bounded by Event retention
+   */
+  machineOpens: OpenCount;
+  /**
+   * Event retention in whole days; zero when Events are kept forever
+   */
+  eventsRetentionDays: number;
   /**
    * Clicks recorded on the automation's emails, every click counted; bounded by Event retention
    */
@@ -1873,7 +1881,15 @@ export type BroadcastReport = {
   /**
    * Tracked messages that were opened; null on a Channel that cannot tell
    */
-  openedCount: number | null;
+  openedCount: OpenCount | null;
+  /**
+   * Distinct tracked messages opened by a machine. Null when the Channel does not report opens, or when Events from the start of sending may have expired.
+   */
+  machineOpenedCount: OpenCount | null;
+  /**
+   * How long Events are kept, in whole days. Zero means they are kept forever.
+   */
+  eventsRetentionDays: number;
   /**
    * Tracked messages that were clicked
    */
@@ -1909,7 +1925,7 @@ export type BroadcastReport = {
   /**
    * Unique opens ÷ tracked messages sent (0-1); null on a Channel that reports no opens
    */
-  openRate: number | null;
+  openRate: OpenRate | null;
   /**
    * Unique clicks ÷ tracked messages sent (0-1)
    */
@@ -1922,6 +1938,10 @@ export type BroadcastReport = {
    * The broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact
    */
   revenuePerRecipient: RevenuePerRecipient;
+  /**
+   * The email messages sent, split by the Mailbox provider of their recipient domain (ADR 0185): one row per provider in the table's order, other last, then the row of the domains not yet looked up; the rows add up to the sent, delivered, bounced, complained and clicked counts. Null off email, and once message retention has frozen the figures (ADR 0143): the messages the rows are read from are gone.
+   */
+  mailboxProviders: Array<MailboxProviderFigures> | null;
 };
 
 /**
@@ -4390,11 +4410,12 @@ export const EnrollmentStatus = {
 export type EnrollmentStatus = typeof EnrollmentStatus[keyof typeof EnrollmentStatus];
 
 /**
- * A primary key as a client sees it (ADR 0142): the key sealed under the Instance's id key and
- * written as 22 base62 characters, which say nothing about how many rows a table holds or when
- * one was made. The servers open it back into the key: a malformed id is refused as a 400 before
- * a handler runs. The pattern says the same in the contract, so a client (or a fuzzer) can tell a
- * malformed id from a valid one without trying it.
+ * A primary key, written as a decimal string so JavaScript never rounds it. The format
+ * makes the Go servers parse it into an int64: a malformed id is refused as a 400 before
+ * a handler runs. The pattern says the same in the contract, so a client (or a fuzzer) can
+ * tell a malformed id from a valid one without trying it: a key is positive and written
+ * without leading zeros, and eighteen digits is the most it reaches, so every id the schema
+ * admits fits an int64.
  */
 export type EntityId = string;
 
@@ -5155,6 +5176,16 @@ export type ExportMessageRow = {
 };
 
 /**
+ * How reliably a reported figure describes a recipient's engagement
+ */
+export const FigureConfidence = { LOW: 'low' } as const;
+
+/**
+ * How reliably a reported figure describes a recipient's engagement
+ */
+export type FigureConfidence = typeof FigureConfidence[keyof typeof FigureConfidence];
+
+/**
  * A test of one property of the Event or line a filter is about, its key in a field of its own,
  * so a key holding a dot is one key. It names no subject: a filter tests the one object it is
  * about.
@@ -5820,6 +5851,59 @@ export const MailFromStatus = {
 export type MailFromStatus = typeof MailFromStatus[keyof typeof MailFromStatus];
 
 /**
+ * Who runs a recipient domain's mail, read from where its mail goes (its MX hosts), whatever the
+ * domain's name (ADR 0185)
+ */
+export const MailboxProvider = {
+  GMAIL: 'gmail',
+  MICROSOFT_CONSUMER: 'microsoft_consumer',
+  MICROSOFT_365: 'microsoft_365',
+  YAHOO: 'yahoo',
+  ICLOUD: 'icloud',
+  OTHER: 'other'
+} as const;
+
+/**
+ * Who runs a recipient domain's mail, read from where its mail goes (its MX hosts), whatever the
+ * domain's name (ADR 0185)
+ */
+export type MailboxProvider = typeof MailboxProvider[keyof typeof MailboxProvider];
+
+/**
+ * The figures of the email messages sent to one Mailbox provider's domains (ADR 0185), each rate
+ * beside its denominator as a (numerator, denominator, rate) triple, with no volume floor: a small
+ * row reads as small. Display only: no limit reads a row. The provider is read when the figures
+ * are read, from where the recipient domain's mail goes, so a domain not yet looked up is in the
+ * row of its own until it is.
+ */
+export type MailboxProviderFigures = {
+  /**
+   * The Mailbox provider; null on the row of the domains not yet looked up (and of the messages whose address an Erasure cleared)
+   */
+  provider: MailboxProvider | null;
+  /**
+   * Messages the provider reported delivered over the messages sent
+   */
+  delivered: RateTriple;
+  /**
+   * Messages the provider reported bounced, soft or hard, over the messages sent
+   */
+  bounced: RateTriple;
+  /**
+   * Tracked messages a person clicked, over the tracked messages sent (ADR 0120), as the click rate counts them
+   */
+  clicked: RateTriple;
+  /**
+   * Messages a recipient complained about, whatever the provider
+   */
+  complainedCount: number;
+  /**
+   * Complaints over delivered messages; null on the row of a provider that reports no complaints (only Microsoft's consumer mail and the Yahoo family do), and on the row of the domains not yet looked up, never 0
+   */
+  complaintRate: RateTriple | null;
+};
+
+/**
  * A rolling 24-hour limit the caller may set: a Provider limit's daily value or a Send cap
  */
 export type MaxPerDay = number;
@@ -5993,6 +6077,22 @@ export type NumberTestInput = {
  */
 export type OnceEnrollmentOccurrence = {
   recurrence: 'once';
+};
+
+/**
+ * An open count and the confidence in its signal
+ */
+export type OpenCount = {
+  value: number;
+  confidence: FigureConfidence;
+};
+
+/**
+ * An open rate and the confidence in its signal
+ */
+export type OpenRate = {
+  value: number;
+  confidence: FigureConfidence;
 };
 
 /**
@@ -6255,7 +6355,6 @@ export const ProblemCode = {
   EMAIL_VERIFICATION_REQUIRED: 'email_verification_required',
   PERMISSION_REQUIRED: 'permission_required',
   MIGRATIONS_PENDING: 'migrations_pending',
-  ACCEPTANCE_PENDING: 'acceptance_pending',
   REVISION_CHANGED: 'revision_changed',
   POSTAL_ADDRESS_REQUIRED: 'postal_address_required',
   CONFIRMATION_EMAIL_REQUIRED: 'confirmation_email_required'
@@ -6446,9 +6545,10 @@ export const ProviderLimitWarning = {
 export type ProviderLimitWarning = typeof ProviderLimitWarning[keyof typeof ProviderLimitWarning];
 
 /**
- * A rate as the (numerator, denominator, rate) triple (ADR 0011), shown as it is, with no
- * display floor: the rate is null only when the denominator is zero, an undefined rate never
- * being reported as 0.
+ * A rate as the (numerator, denominator, rate) triple (ADR 0011). The rate is null when it is
+ * undefined: when the denominator is zero, and for the Complaint rate while its denominator is
+ * under the volume floor (ADR 0185). An undefined rate is never reported as 0; the counts always
+ * show.
  */
 export type RateTriple = {
   /**
@@ -6460,7 +6560,7 @@ export type RateTriple = {
    */
   denominator: number;
   /**
-   * numerator / denominator, null when the denominator is zero, never reported as 0
+   * numerator / denominator, null when the rate is undefined, never reported as 0
    */
   rate: number | null;
 };
@@ -7391,8 +7491,9 @@ export type SendingDomainMailFrom = {
 
 /**
  * Complaint and bounce rates of one Sending domain over a trailing window (ADR 0011).
- * Complaint rate is complaints / delivered (ADR 0053), undefined with no delivery notice in the
- * window; bounce rate is hard bounces / sent.
+ * Complaint rate is complaints / deliveries, both to the mailbox providers that report complaints
+ * (Outlook.com and the Yahoo family, ADR 0185), undefined while those deliveries are under the
+ * volume floor; bounce rate is hard bounces / sent.
  */
 export type SendingDomainRatesResource = {
   /**
@@ -7408,9 +7509,15 @@ export type SendingDomainRatesResource = {
    */
   windowDays: number;
   /**
-   * Complaints over delivered mail; the rate is null when nothing was delivered in the window
+   * Complaints over deliveries, both to the mailbox providers that report complaints; the rate
+   * is null while those deliveries are under the Instance's floor of reporting deliveries
    */
   complaintRate: RateTriple;
+  /**
+   * The share of the window's deliveries the Complaint rate counts: its deliveries over every
+   * delivery; the rate is null when nothing was delivered
+   */
+  complaintCoverage: RateTriple;
   /**
    * Hard bounces over sent
    */
@@ -7550,11 +7657,11 @@ export type SendingWindowHours = {
   /**
    * The minute of the day it opens
    */
-  opensAt: MinuteOfDay;
+  startMinute: MinuteOfDay;
   /**
    * The minute of the day it closes, after it opens
    */
-  closesAt: MinuteOfDay;
+  endMinute: MinuteOfDay;
 };
 
 /**
@@ -8032,7 +8139,7 @@ export type SoleOwnedWorkspace = {
   /**
    * The Workspace id
    */
-  id: WorkspaceId;
+  id: EntityId;
   /**
    * Display name
    */
@@ -9121,7 +9228,7 @@ export type UpdateIntegrationInput = {
   maxPerDay?: MaxPerDay | null;
   config?: IntegrationConfigInput;
   /**
-   * Name of a Preset from `presets_list`; null removes it. Changing it requires `params` in full: no secret carries over. A Telegram or Twilio integration's Preset is fixed
+   * Name of a Preset from `presets_list`; null removes it. Changing it requires `params` in full: no secret carries over. A Telegram or Twilio integration's Preset is fixed, and no other integration takes the `telegram` or the `twilio` Preset
    */
   preset?: string | null;
   /**
@@ -9986,19 +10093,13 @@ export type WithinLastTestInput = {
 };
 
 /**
- * A Workspace id (ADR 0043): 8 random base62 characters, assigned once at creation and the
- * Workspace's one public address.
- */
-export type WorkspaceId = string;
-
-/**
  * The Workspace the token acts in
  */
 export type WorkspaceResource = {
   /**
    * The Workspace id: its short opaque public address
    */
-  id: WorkspaceId;
+  id: EntityId;
   /**
    * Display name
    */

@@ -3,6 +3,7 @@ package contactimports
 import (
 	"context"
 	"iter"
+	"strconv"
 	"strings"
 	"time"
 
@@ -16,7 +17,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/csvfile"
 	"github.com/getsphericon/sphericon/internal/kernel/csvimport"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -35,13 +35,13 @@ const reportPage = 1000
 // IssuesHeader is the header of the report's column that says why each row is in it.
 const IssuesHeader = "Issues"
 
-// ReportLink is the one-time link to an import's report: its Workspace's public id and the
-// import, which the download's path names, the link's token and when it lapses.
+// ReportLink is the one-time link to an import's report: its Workspace and the import, which the
+// download's path names, the link's token and when it lapses.
 type ReportLink struct {
-	Workspace string
-	ImportID  int64
-	Token     string
-	ExpiresAt time.Time
+	WorkspaceID int64
+	ImportID    int64
+	Token       string
+	ExpiresAt   time.Time
 }
 
 // ReportLink issues the link to the refused rows' report of the import id, in the session the
@@ -58,15 +58,11 @@ func (m *Module) ReportLink(ctx context.Context, s *ent.Scoped, id int64, sessio
 	if v.ReportRows == 0 {
 		return ReportLink{}, ErrNoReport
 	}
-	ws, err := s.Workspace(ctx)
-	if err != nil {
-		return ReportLink{}, err
-	}
 	link, err := m.links.Issue(ctx, s, downloadlinks.IssueInput{Purpose: downloadlinks.PurposeImportReport, Session: session, Payload: reportPayload{ImportID: id}})
 	if err != nil {
 		return ReportLink{}, err
 	}
-	return ReportLink{Workspace: ws.PublicID, ImportID: id, Token: link.Token, ExpiresAt: link.ExpiresAt}, nil
+	return ReportLink{WorkspaceID: s.WorkspaceID(), ImportID: id, Token: link.Token, ExpiresAt: link.ExpiresAt}, nil
 }
 
 // reportPayload is what a report's link names: its import.
@@ -118,7 +114,7 @@ func (m *Module) Report(ctx context.Context, s *ent.Scoped, in ReportInput) (Dow
 		return Download{}, ErrReportLinkInvalid
 	}
 	return Download{
-		Filename:  "contact-import-" + publicid.Encode(imp.ID) + "-report.csv",
+		Filename:  "contact-import-" + strconv.FormatInt(imp.ID, 10) + "-report.csv",
 		Chunks:    csvfile.Chunks(m.reportPages(ctx, s, imp)),
 		Delivered: func(ctx context.Context) error { return m.dropReport(ctx, s, imp.ID) },
 	}, nil

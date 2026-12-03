@@ -3,6 +3,7 @@ package server_test
 import (
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -37,11 +38,13 @@ func TestForgotPasswordSendsNoMoreThanTheLimitPerAddressAndStaysSilent(t *testin
 		rec := forgot(t, env, fixtures.OwnerJohnEmail)
 		require.Equal(t, http.StatusAccepted, rec.Code, "request %d", i+1)
 	}
-	require.Len(t, env.SystemMail.Messages(), forgotAddress)
+	sent := testhelper.MailRecipients(env.SystemMail.Messages())
+	require.Equal(t, slices.Repeat([]string{fixtures.OwnerJohnEmail}, forgotAddress), sent)
 
 	rec := forgot(t, env, fixtures.OwnerJohnEmail)
 	assert.Equal(t, http.StatusAccepted, rec.Code, "over the limit is still a silent 202")
-	assert.Len(t, env.SystemMail.Messages(), forgotAddress, "nothing is sent over the limit")
+	sent = testhelper.MailRecipients(env.SystemMail.Messages())
+	assert.Equal(t, slices.Repeat([]string{fixtures.OwnerJohnEmail}, forgotAddress), sent, "nothing is sent over the limit")
 }
 
 // Parallel requests for one address must not slip a further mail past the budget.
@@ -56,14 +59,18 @@ func TestForgotPasswordSendsNoMoreThanTheLimitUnderConcurrency(t *testing.T) {
 		})
 	}
 	wg.Wait()
-	assert.Len(t, env.SystemMail.Messages(), forgotAddress)
+	sent := testhelper.MailRecipients(env.SystemMail.Messages())
+	assert.Equal(t, slices.Repeat([]string{fixtures.OwnerJohnEmail}, forgotAddress), sent)
 }
 
 func TestForgotPasswordAddressLimitIsCaseInsensitive(t *testing.T) {
 	env := forgotEnv(t, 1, 0)
-	require.Equal(t, http.StatusAccepted, forgot(t, env, fixtures.OwnerJohnEmail).Code)
-	require.Equal(t, http.StatusAccepted, forgot(t, env, strings.ToUpper(fixtures.OwnerJohnEmail)).Code)
-	assert.Len(t, env.SystemMail.Messages(), 1, "the same address in another case shares the budget")
+	lower := forgot(t, env, fixtures.OwnerJohnEmail)
+	require.Equal(t, http.StatusAccepted, lower.Code)
+	upper := forgot(t, env, strings.ToUpper(fixtures.OwnerJohnEmail))
+	require.Equal(t, http.StatusAccepted, upper.Code)
+	sent := testhelper.MailRecipients(env.SystemMail.Messages())
+	assert.Equal(t, []string{fixtures.OwnerJohnEmail}, sent, "the same address in another case shares the budget")
 }
 
 func TestForgotPasswordKnownAndUnknownEmailAnswerIdentically(t *testing.T) {
@@ -72,7 +79,8 @@ func TestForgotPasswordKnownAndUnknownEmailAnswerIdentically(t *testing.T) {
 	unknown := forgot(t, env, unknownEmail)
 	assert.Equal(t, known.Code, unknown.Code)
 	assert.Equal(t, known.Body.String(), unknown.Body.String())
-	assert.Len(t, env.SystemMail.Messages(), 1, "only the known address gets mail")
+	sent := testhelper.MailRecipients(env.SystemMail.Messages())
+	assert.Equal(t, []string{fixtures.OwnerJohnEmail}, sent, "only the known address gets mail")
 
 	// An unknown address spends its budget exactly like a known one, so the
 	// over-limit answer cannot tell them apart either.
@@ -101,7 +109,9 @@ func TestForgotPasswordAnswers429OverTheLimitPerIP(t *testing.T) {
 func TestForgotPasswordIsNotLimitedWhenDisabled(t *testing.T) {
 	env := forgotEnv(t, 0, 0)
 	for range 12 {
-		require.Equal(t, http.StatusAccepted, forgot(t, env, fixtures.OwnerJohnEmail).Code)
+		rec := forgot(t, env, fixtures.OwnerJohnEmail)
+		require.Equal(t, http.StatusAccepted, rec.Code)
 	}
-	assert.Len(t, env.SystemMail.Messages(), 12)
+	sent := testhelper.MailRecipients(env.SystemMail.Messages())
+	assert.Equal(t, slices.Repeat([]string{fixtures.OwnerJohnEmail}, 12), sent)
 }

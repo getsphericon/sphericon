@@ -36,6 +36,12 @@ preserve: no backward compatibility, no compat shims, deprecation paths or fallb
 Rewrite whatever the cleanest design needs: the TypeSpec contract, ent schema, tests and
 every caller (regenerate afterwards), rather than layering the new design over the old.
 
+**Default behavior first.** Take the default behavior and the documented patterns of the framework
+and the libraries (React, TanStack Router and Query, Mantine, Go's standard library) over a custom
+one: less custom, fewer problems. A screen that behaves a little differently from the ideal by
+default beats a tuned one that has to be kept working; a custom behavior needs a reason the
+defaults cannot meet, written next to it.
+
 ## Codegen pipeline (read this first)
 
 API contracts are **one-directional**: TypeSpec → OpenAPI → generated Go + TS. A generated file

@@ -6,7 +6,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/login"
-	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -120,9 +119,6 @@ func NewEmailFor(u *ent.User, typed string) (string, error) {
 // ProfileChanged is what a profile change left.
 type ProfileChanged struct {
 	User *ent.User
-	// Pending is the required acceptances pending for the User after the change (ADR 0062), which
-	// their profile shows.
-	Pending []signupitems.Document
 	// PasswordChanged reports that the change ended every session of the User (ADR 0020): the
 	// acting session continues only under a fresh one, stamped with the new epoch.
 	PasswordChanged bool
@@ -135,20 +131,8 @@ type ProfileChanged struct {
 // refused one costs no hash, and it needs the current password, proven the way a login does. A
 // refused field is a *validation.FieldsError, and the proof's refusal (a wrong current password,
 // a running throttle delay) comes back as it is. Nothing is written unless every rule holds; a
-// change that asks for nothing writes nothing and returns u. Either way it returns the required
-// acceptances pending for the User, which their profile shows.
+// change that asks for nothing writes nothing and returns u.
 func (a *Module) ChangeProfile(ctx context.Context, u *ent.User, c ProfileChange) (ProfileChanged, error) {
-	changed, err := a.changeProfile(ctx, u, c)
-	if err != nil {
-		return ProfileChanged{}, err
-	}
-	if changed.Pending, err = a.consents.Pending(ctx, u.ID); err != nil {
-		return ProfileChanged{}, err
-	}
-	return changed, nil
-}
-
-func (a *Module) changeProfile(ctx context.Context, u *ent.User, c ProfileChange) (ProfileChanged, error) {
 	w := profileWrite{
 		Timezone:            c.Timezone,
 		ClearTimezone:       c.ClearTimezone && c.Timezone == nil,

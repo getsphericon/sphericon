@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -15,10 +16,10 @@ import (
 )
 
 // usageOf is the figure of a metric of a Workspace in a page of the usage read.
-func usageOf(t *testing.T, page *serviceapi.ServiceUsageListOK, workspaceID string, metric serviceapi.UsageMetric) serviceapi.UsageFigure {
+func usageOf(t *testing.T, page *serviceapi.ServiceUsageListOK, workspaceID int64, metric serviceapi.UsageMetric) serviceapi.UsageFigure {
 	t.Helper()
 	for _, w := range page.Items {
-		if w.WorkspaceId != serviceapi.WorkspaceId(workspaceID) {
+		if w.WorkspaceId != serviceapi.EntityId(workspaceID) {
 			continue
 		}
 		for _, f := range w.Figures {
@@ -29,6 +30,11 @@ func usageOf(t *testing.T, page *serviceapi.ServiceUsageListOK, workspaceID stri
 	}
 	require.Failf(t, "no figure", "workspace %s has no %s figure", workspaceID, metric)
 	return serviceapi.UsageFigure{}
+}
+
+// usageWorkspaceIDs is the Workspace of each item of a usage page, in the page's order.
+func usageWorkspaceIDs(items []serviceapi.WorkspaceUsageResource) []serviceapi.EntityId {
+	return lo.Map(items, func(w serviceapi.WorkspaceUsageResource, _ int) serviceapi.EntityId { return w.WorkspaceId })
 }
 
 func readUsage(t *testing.T, c *serviceapi.Client, params serviceapi.ServiceUsageListParams) *serviceapi.ServiceUsageListOK {
@@ -47,10 +53,11 @@ func TestAServiceReadsLiveUsageOfTheCurrentPeriodByDefault(t *testing.T) {
 
 	page := readUsage(t, h.env.ServiceClient(t, primary), serviceapi.ServiceUsageListParams{})
 
-	acme := usageOf(t, page, fixtures.AcmePublicID, serviceapi.UsageMetricEmailsSent)
+	acme := usageOf(t, page, fixtures.AcmeID, serviceapi.UsageMetricEmailsSent)
 	assert.False(t, acme.Final)
 	assert.WithinDuration(t, now, time.Time(acme.ComputedAt), time.Minute)
-	assert.Positive(t, usageOf(t, page, fixtures.AcmePublicID, serviceapi.UsageMetricInFlightSends).Value, "the in-flight send is its own figure")
+	inFlight := usageOf(t, page, fixtures.AcmeID, serviceapi.UsageMetricInFlightSends)
+	assert.Positive(t, inFlight.Value, "the in-flight send is its own figure")
 	assert.Equal(t, usages.PeriodOf(now).Format("2006-01"), page.Items[0].Period)
 }
 
@@ -62,7 +69,7 @@ func TestAServiceReadsAClosedPeriodAsFinalSnapshots(t *testing.T) {
 	})
 
 	require.NotEmpty(t, page.Items)
-	sent := usageOf(t, page, fixtures.AcmePublicID, serviceapi.UsageMetricEmailsSent)
+	sent := usageOf(t, page, fixtures.AcmeID, serviceapi.UsageMetricEmailsSent)
 	assert.True(t, sent.Final)
 	assert.EqualValues(t, 7, sent.Value)
 	assert.Equal(t, "2025-12", page.Items[0].Period)
@@ -75,10 +82,10 @@ func TestTheUsageReadIsPageable(t *testing.T) {
 	first := readUsage(t, h.env.ServiceClient(t, primary), serviceapi.ServiceUsageListParams{PageSize: serviceapi.NewOptInt32(1)})
 	second := readUsage(t, h.env.ServiceClient(t, primary), serviceapi.ServiceUsageListParams{PageSize: serviceapi.NewOptInt32(1), Page: serviceapi.NewOptInt32(2)})
 
-	require.Len(t, first.Items, 1)
-	require.Len(t, second.Items, 1)
-	assert.NotEqual(t, first.Items[0].WorkspaceId, second.Items[0].WorkspaceId)
-	assert.Greater(t, first.TotalPages, int32(1))
+	require.Greater(t, first.TotalPages, int32(1))
+	// The Workspaces are listed by id.
+	assert.Equal(t, []serviceapi.EntityId{fixtures.AcmeID}, usageWorkspaceIDs(first.Items))
+	assert.Equal(t, []serviceapi.EntityId{fixtures.GlobexID}, usageWorkspaceIDs(second.Items))
 }
 
 func TestTheUsageReadNeedsTheReadUsageScope(t *testing.T) {
@@ -95,7 +102,8 @@ func TestTheUsageReadNeedsTheReadUsageScope(t *testing.T) {
 	h.env.Internal.ServeHTTP(rec, req)
 	assert.Equal(t, http.StatusUnauthorized, rec.Code)
 
-	assert.NotNil(t, readUsage(t, h.env.ServiceClient(t, readOnly), serviceapi.ServiceUsageListParams{}), "a read-only credential carries the scope")
+	page := readUsage(t, h.env.ServiceClient(t, readOnly), serviceapi.ServiceUsageListParams{})
+	assert.NotNil(t, page, "a read-only credential carries the scope")
 }
 
 func TestAMalformedPeriodIsRefusedAndThePublicPortHasNoUsageRoute(t *testing.T) {

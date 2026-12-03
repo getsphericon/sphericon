@@ -13,24 +13,21 @@ import {
 } from '../generated/staffee/msw.gen.ts'
 import type { StaffWorkspaceDetailResource } from '../generated/staffee/types.gen.ts'
 import { Route as consoleWorkspaceRoute } from '../routes/console/_authed/_enterprise/workspaces.$workspaceId.tsx'
+import { expectAccessible } from '../test/expectAccessible.ts'
 import { testId } from '../test/payloads.ts'
 import { problem } from '../test/problem.ts'
 import { recording } from '../test/recording.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
+import { routeMount } from '../test/routeMount.ts'
 import { worker } from '../test/worker.ts'
 import { ConsoleWorkspacePage } from './workspace.tsx'
 
-// Mounted at the route's id, not its fullPath: the console's guard route is pathless, so the
-// two differ and `consoleWorkspaceRoute.useParams()` looks the match up by id.
-const MOUNT = {
-  path: consoleWorkspaceRoute.id,
-  initialPath: consoleWorkspaceRoute.id.replace('$workspaceId', 'HooliWs5'),
-}
+const MOUNT = routeMount(consoleWorkspaceRoute, { workspaceId: '5' })
 
 const HOOLI: StaffWorkspaceDetailResource = {
   discardedAt: null,
   erasedAt: null,
-  id: 'HooliWs5',
+  id: '5',
   name: 'Hooli',
   createdAt: '2026-01-01T00:00:00Z',
   suspension: {
@@ -38,7 +35,13 @@ const HOOLI: StaffWorkspaceDetailResource = {
     actor: { kind: 'staff', id: 'op-fixture' },
     reason: 'abuse report',
   },
-  deliverability: { windowHours: 24, volumeFloor: 1000, sendVolume: 0, domains: [] },
+  deliverability: {
+    windowHours: 24,
+    volumeFloor: 1000,
+    complaintFloor: 1000,
+    sendVolume: 0,
+    domains: [],
+  },
   holds: [],
   exempt: false,
   warned: false,
@@ -55,6 +58,7 @@ const ABOVE_FLOOR = {
   sendingDomainId: testId(400),
   domain: 'mail.soylent.test',
   complaintRate: { numerator: 3, denominator: 1200, rate: 0.0025 },
+  complaintCoverage: { numerator: 1200, denominator: 1250, rate: 0.96 },
   bounceRate: { numerator: 60, denominator: 1300, rate: 0.046 },
 }
 
@@ -62,6 +66,7 @@ const BELOW_FLOOR = {
   sendingDomainId: testId(401),
   domain: 'promo.soylent.test',
   complaintRate: { numerator: 1, denominator: 7, rate: null },
+  complaintCoverage: { numerator: 7, denominator: 7, rate: 1 },
   bounceRate: { numerator: 1, denominator: 8, rate: null },
 }
 
@@ -103,6 +108,7 @@ test('lists the audit log with a staff member shown as Sphericon staff, and load
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
 
   await expect.element(screen.getByText('Sphericon staff')).toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByText('Suspended the workspace')).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Load more' }).click()
   await expect.element(screen.getByText('Created a tag')).toBeInTheDocument()
@@ -260,7 +266,7 @@ test('shows the metadata and who suspended the workspace, and why', async () => 
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
 
   await expect.element(screen.getByRole('heading', { name: 'Hooli' })).toBeInTheDocument()
-  await expect.element(screen.getByText('HooliWs5', { exact: true })).toBeInTheDocument()
+  await expect.element(screen.getByText('5', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Staff member op-fixture')).toBeInTheDocument()
   await expect.element(screen.getByText('abuse report')).toBeInTheDocument()
 })
@@ -269,7 +275,7 @@ test('a workspace that is not suspended says so', async () => {
   worker.use(handleStaffWorkspacesGet({ body: { ...HOOLI, suspension: null } }))
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
 
-  await expect.element(screen.getByText('Sending is not suspended.')).toBeInTheDocument()
+  await expect.element(screen.getByText('Sending is not suspended')).toBeInTheDocument()
 })
 
 test('a non-staff actor shows its kind, not an id', async () => {
@@ -302,6 +308,7 @@ test('shows the send volume and the rates with their counts per sending domain',
         deliverability: {
           windowHours: 24,
           volumeFloor: 1000,
+          complaintFloor: 1000,
           sendVolume: 1308,
           domains: [ABOVE_FLOOR],
         },
@@ -312,13 +319,14 @@ test('shows the send volume and the rates with their counts per sending domain',
 
   await expect.element(screen.getByText('mail.soylent.test')).toBeInTheDocument()
   await expect.element(screen.getByText('0.25%')).toBeInTheDocument()
-  await expect.element(screen.getByText('3 / 1200')).toBeInTheDocument()
+  await expect.element(screen.getByText('3 / 1,200')).toBeInTheDocument()
+  await expect.element(screen.getByText('Covers 96% of deliveries')).toBeInTheDocument()
   await expect.element(screen.getByText('4.6%')).toBeInTheDocument()
   await expect.element(screen.getByText('1,308')).toBeInTheDocument()
   await expect.element(screen.getByText('Last 24 hours')).toBeInTheDocument()
 })
 
-test('a rate below the volume floor shows the notice and its counts, never a percentage', async () => {
+test('a rate below its floor shows the notice and its counts, never a percentage', async () => {
   worker.use(
     handleStaffWorkspacesGet({
       body: {
@@ -326,6 +334,7 @@ test('a rate below the volume floor shows the notice and its counts, never a per
         deliverability: {
           windowHours: 24,
           volumeFloor: 1000,
+          complaintFloor: 1000,
           sendVolume: 8,
           domains: [BELOW_FLOOR],
         },
@@ -336,7 +345,14 @@ test('a rate below the volume floor shows the notice and its counts, never a per
 
   await expect.element(screen.getByText('promo.soylent.test')).toBeInTheDocument()
   await expect
-    .element(screen.getByText('Not enough data (fewer than 1,000 sent)').first())
+    .element(screen.getByText('Not enough data (fewer than 1,000 sent)'))
+    .toBeInTheDocument()
+  await expect
+    .element(
+      screen.getByText(
+        'Not enough data (fewer than 1,000 deliveries to providers that report complaints)',
+      ),
+    )
     .toBeInTheDocument()
   await expect.element(screen.getByText('1 / 8')).toBeInTheDocument()
   await expect.element(screen.getByText('1 / 7')).toBeInTheDocument()
@@ -346,7 +362,7 @@ test('a workspace with no sending domains says so', async () => {
   worker.use(handleStaffWorkspacesGet({ body: HOOLI }))
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
 
-  await expect.element(screen.getByText('No sending domains.')).toBeInTheDocument()
+  await expect.element(screen.getByText('No sending domains')).toBeInTheDocument()
 })
 
 test('suspending needs a reason, and sends it only after the confirm button', async () => {
@@ -364,12 +380,13 @@ test('suspending needs a reason, and sends it only after the confirm button', as
   const dialog = screen.getByRole('dialog')
   await dialog.getByRole('button', { name: 'Suspend sending' }).click()
   await expect.element(dialog.getByText('This field is required')).toBeInTheDocument()
+  await expectAccessible()
   expect(suspended).toEqual([])
 
   await dialog.getByRole('textbox', { name: /Reason/ }).fill('  abuse report ')
   await dialog.getByRole('button', { name: 'Suspend sending' }).click()
 
-  await expect.poll(() => suspended).toEqual([{ id: 'HooliWs5', body: { reason: 'abuse report' } }])
+  await expect.poll(() => suspended).toEqual([{ id: '5', body: { reason: 'abuse report' } }])
 })
 
 test('lifting a suspension asks for confirmation first', async () => {
@@ -387,11 +404,12 @@ test('lifting a suspension asks for confirmation first', async () => {
   await expect
     .element(screen.getByRole('dialog').getByText('Lift the suspension?'))
     .toBeInTheDocument()
+  await expectAccessible()
   expect(lifted).toEqual([])
 
   await screen.getByRole('dialog').getByRole('button', { name: 'Lift suspension' }).click()
 
-  await expect.poll(() => lifted).toEqual(['HooliWs5'])
+  await expect.poll(() => lifted).toEqual(['5'])
 })
 
 test('a no-op says nothing changed', async () => {
@@ -405,7 +423,7 @@ test('a no-op says nothing changed', async () => {
   await screen.getByRole('dialog').getByRole('button', { name: 'Lift suspension' }).click()
 
   await expect
-    .element(screen.getByText('Nothing changed: sending was not suspended.'))
+    .element(screen.getByText('Nothing changed: sending was not suspended'))
     .toBeInTheDocument()
 })
 
@@ -421,15 +439,16 @@ test('shows that a workspace has no Send cap and sets one', async () => {
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
 
   await expect
-    .element(screen.getByText('No Send cap: only its Provider limits bound its sending.'))
+    .element(screen.getByText('No Send cap: only its Provider limits bound its sending'))
     .toBeInTheDocument()
   await expect.element(screen.getByText('Sent in the last 24 hours: 3')).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Set Send cap' }).click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByRole('textbox', { name: /Messages per 24 hours/ }).fill('5000')
+  await expectAccessible()
   await dialog.getByRole('button', { name: 'Save' }).click()
 
-  await expect.poll(() => set).toEqual([{ id: 'HooliWs5', body: { perDay: 5000 } }])
+  await expect.poll(() => set).toEqual([{ id: '5', body: { perDay: 5000 } }])
   await expect.element(screen.getByText('Send cap saved')).toBeInTheDocument()
 })
 
@@ -447,12 +466,13 @@ test('a Send cap outside the bounds is refused before anything is sent', async (
   const dialog = screen.getByRole('dialog')
   await dialog.getByRole('button', { name: 'Save' }).click()
   await expect
-    .element(dialog.getByText('Enter a whole number from 1 to 100,000,000.'))
+    .element(dialog.getByText('Enter a whole number from 1 to 100,000,000'))
     .toBeInTheDocument()
+  await expectAccessible()
   await dialog.getByRole('textbox', { name: /Messages per 24 hours/ }).fill('0')
   await dialog.getByRole('button', { name: 'Save' }).click()
   await expect
-    .element(dialog.getByText('Enter a whole number from 1 to 100,000,000.'))
+    .element(dialog.getByText('Enter a whole number from 1 to 100,000,000'))
     .toBeInTheDocument()
   expect(set).toEqual([])
 })
@@ -478,9 +498,10 @@ test('shows a workspace Send cap and removes it only after the confirm button', 
     .toBeInTheDocument()
   expect(cleared).toEqual([])
 
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Remove Send cap' }).click()
 
-  await expect.poll(() => cleared).toEqual(['HooliWs5'])
+  await expect.poll(() => cleared).toEqual(['5'])
 })
 
 test('an instance without Send caps shows no Send cap', async () => {
@@ -534,7 +555,7 @@ test('a workspace without holds says so', async () => {
   worker.use(handleStaffWorkspacesGet({ body: HOOLI }))
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
 
-  await expect.element(screen.getByText('No active holds.')).toBeInTheDocument()
+  await expect.element(screen.getByText('No active holds')).toBeInTheDocument()
 })
 
 test('shows the warning the detector computes now and when the owners were last told', async () => {
@@ -581,9 +602,10 @@ test('exempting asks for confirmation first, then calls the API', async () => {
     .toBeInTheDocument()
   expect(exempted).toEqual([])
 
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Exempt from detector' }).click()
 
-  await expect.poll(() => exempted).toEqual(['HooliWs5'])
+  await expect.poll(() => exempted).toEqual(['5'])
 })
 
 test('an exempt workspace offers to police it again', async () => {
@@ -611,7 +633,9 @@ test('an exempt workspace offers to police it again', async () => {
 
   await expect.element(screen.getByText('Exempt', { exact: true })).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Police again' }).click()
+  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Police again' }).click()
 
-  await expect.poll(() => policed).toEqual(['HooliWs5'])
+  await expect.poll(() => policed).toEqual(['5'])
 })

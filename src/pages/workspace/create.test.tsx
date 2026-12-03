@@ -7,6 +7,7 @@ import {
 import type { SiteWorkspaceResource } from '../../generated/site/types.gen.ts'
 import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/index.tsx'
 import { Route as newWorkspaceRoute } from '../../routes/workspaces/new.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
@@ -31,7 +32,10 @@ test('a User with no workspace creates one by name and lands in it', async () =>
   )
   const { screen, router } = await renderWithRouter(<CreateWorkspacePage />, MOUNT)
 
-  await expect.element(screen.getByText(/You are not in a workspace yet/)).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('heading', { name: 'Create a workspace' }))
+    .toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByRole('link', { name: 'Cancel' })).not.toBeInTheDocument()
   await screen.getByLabelText(/^Workspace name/).fill('  Brand  ')
   await screen.getByRole('button', { name: 'Create workspace' }).click()
@@ -46,7 +50,6 @@ test('a User with workspaces can cancel back to the app', async () => {
   worker.use(handleSiteWorkspacesList({ body: [existing] }))
   const { screen } = await renderWithRouter(<CreateWorkspacePage />, MOUNT)
 
-  await expect.element(screen.getByText(/Create another workspace/)).toBeInTheDocument()
   await expect.element(screen.getByRole('link', { name: 'Cancel' })).toBeInTheDocument()
 })
 
@@ -61,6 +64,6 @@ test('an unverified User is told to verify the email first', async () => {
   await screen.getByRole('button', { name: 'Create workspace' }).click()
 
   await expect
-    .element(screen.getByText('Verify your email address before creating a workspace.'))
+    .element(screen.getByText('Verify your email address before creating a workspace'))
     .toBeInTheDocument()
 })

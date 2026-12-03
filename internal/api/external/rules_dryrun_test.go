@@ -4,9 +4,11 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/rulefiring"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -18,7 +20,6 @@ func TestExternalRulesDryRunNeedsOnlyTheReadScopeAndWritesNothing(t *testing.T) 
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	reader := env.ExternalScoped(t, apitokens.ScopeAutomationsRead)
-	firings := env.DB.RuleFiring.Query().CountX(ctx)
 	params := externalapi.RulesDryRunParams{ID: entityIDString(fixtures.RuleTagClickedID)}
 	body := &externalapi.DryRunRuleInput{EventId: entityIDString(fixtures.EventRuleClickLiamID)}
 
@@ -26,9 +27,11 @@ func TestExternalRulesDryRunNeedsOnlyTheReadScopeAndWritesNothing(t *testing.T) 
 
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.RuleDryRunOutcomeWouldFire, res.Outcome)
-	require.Len(t, res.Actions, 1)
-	assert.Equal(t, "apply_tag", res.Actions[0].Type)
-	assert.Equal(t, firings, env.DB.RuleFiring.Query().CountX(ctx))
+	actions := lo.Map(res.Actions, func(a externalapi.RuleDryRunAction, _ int) string { return a.Type })
+	assert.Equal(t, []string{"apply_tag"}, actions)
+	firings, err := env.DB.RuleFiring.Query().Where(rulefiring.RuleID(fixtures.RuleTagClickedID)).IDs(ctx)
+	require.NoError(t, err)
+	assert.ElementsMatch(t, []int64{fixtures.RuleFiringDoneID, fixtures.RuleFiringPendingID}, firings, "the Rule's fixture Firings only")
 
 	_, err = env.ExternalScoped(t, apitokens.ScopeContactsRead).RulesDryRun(ctx, body, params)
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)

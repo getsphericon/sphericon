@@ -2,6 +2,7 @@ package schema
 
 import (
 	"entgo.io/ent"
+	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
 )
@@ -15,7 +16,7 @@ type BroadcastAuthor struct {
 }
 
 func (BroadcastAuthor) Annotations() []schema.Annotation {
-	return []schema.Annotation{AuthorTable("broadcast_authors")}
+	return []schema.Annotation{entsql.Annotation{Table: "broadcast_authors"}}
 }
 
 func (BroadcastAuthor) Mixin() []ent.Mixin {

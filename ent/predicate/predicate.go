@@ -30,6 +30,9 @@ type AutomationAuthor func(*sql.Selector)
 // AutomationFigure is the predicate function for automationfigure builders.
 type AutomationFigure func(*sql.Selector)
 
+// AutomationFigureSkip is the predicate function for automationfigureskip builders.
+type AutomationFigureSkip func(*sql.Selector)
+
 // AutomationOccurrenceCursor is the predicate function for automationoccurrencecursor builders.
 type AutomationOccurrenceCursor func(*sql.Selector)
 
@@ -59,6 +62,9 @@ type BroadcastAuthor func(*sql.Selector)
 
 // BroadcastFigure is the predicate function for broadcastfigure builders.
 type BroadcastFigure func(*sql.Selector)
+
+// BroadcastFigureSkip is the predicate function for broadcastfigureskip builders.
+type BroadcastFigureSkip func(*sql.Selector)
 
 // BroadcastRecipient is the predicate function for broadcastrecipient builders.
 type BroadcastRecipient func(*sql.Selector)
@@ -209,6 +215,9 @@ type PrivateRelayRange func(*sql.Selector)
 
 // ProviderLimiter is the predicate function for providerlimiter builders.
 type ProviderLimiter func(*sql.Selector)
+
+// RecipientDomain is the predicate function for recipientdomain builders.
+type RecipientDomain func(*sql.Selector)
 
 // RecoveryCode is the predicate function for recoverycode builders.
 type RecoveryCode func(*sql.Selector)

@@ -6,7 +6,7 @@ namespace Sphericon;
 /** The Workspace the token acts in */
 model WorkspaceResource {
   /** The Workspace id: its short opaque public address */
-  id: WorkspaceId;
+  id: EntityId;
 
   /** Display name */
   @untrusted

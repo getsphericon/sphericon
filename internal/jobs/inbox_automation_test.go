@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -26,18 +27,18 @@ func TestAnAutomationStepThroughTheTestInboxIsSentAndCapturedWithoutAVerifiedDom
 		Config: siteapi.IntegrationConfigInput{
 			OneOf: siteapi.NewInboxConfigInputIntegrationConfigInputSum(siteapi.InboxConfigInput{Kind: siteapi.InboxConfigInputKindInbox}),
 		},
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	inbox := created
 	_, err = owner.SiteIntegrationsUpdate(ctx, &siteapi.UpdateIntegrationInput{Revision: siteapi.Revision(env.IntegrationRevision(ctx, t, int64(inbox.ID))), IsDefault: siteapi.NewOptBool(true)},
-		siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: inbox.ID})
+		siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: inbox.ID})
 	require.NoError(t, err)
 
 	liam := env.DB.Contact.GetX(ctx, fixtures.ContactLiamID)
 	runID := int64(fixtures.AutomationRunJobsSingleEmailLiamID)
 	queueStep(t, env, runID)
 
-	env.RunQueuedSteps(t, stepperWith(env, env.OutboundModule()))
+	env.RunQueuedSteps(t, stepperWith(env, testhelper.Module[*outboundmessages.Module](env)))
 
 	assert.Equal(t, automationrun.StatusCompleted, env.DB.AutomationRun.GetX(ctx, runID).Status)
 	kept := env.DB.CapturedMessage.Query().

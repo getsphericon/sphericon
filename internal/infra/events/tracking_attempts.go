@@ -6,8 +6,8 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
@@ -35,7 +35,7 @@ func ListAttempts(ctx context.Context, s *ent.Scoped, now time.Time, f AttemptFi
 }
 
 func PruneAttempts(ctx context.Context, client *ent.Client, now time.Time, batchSize int) error {
-	batch := predicate.TrackingAttempt(oldest(trackingattempt.Table, batchSize, trackingattempt.CreatedAtLT(now.Add(-attemptRetention))))
+	batch := db.BatchBy(batchSize, trackingattempt.FieldCreatedAt, trackingattempt.CreatedAtLT(now.Add(-attemptRetention)))
 	_, err := pruneBatches(ctx, "tracking attempts", batchSize, func(ctx context.Context) (int, error) { return client.TrackingAttempt.Delete().Where(batch).Exec(ctx) })
 	return err
 }

@@ -218,7 +218,6 @@ var operationRolesApiKeyAuth = map[string][]string{
 	SiteTrackingDomainsSetOperation:                     []string{},
 	SiteTrackingDomainsVerifyOperation:                  []string{},
 	SiteTransactionalEmailsListOperation:                []string{},
-	SiteUserAcceptPendingOperation:                      []string{},
 	SiteUserDeleteUserOperation:                         []string{},
 	SiteUserDeleteUserLinkOperation:                     []string{},
 	SiteUserEmailChangeOperation:                        []string{},

@@ -35,19 +35,22 @@ func TestSiteTriggerIsReadBackAsAnEventMatcher(t *testing.T) {
 	filter := testhelper.ConditionInput[siteapi.EventFilterInput](t, eventFilterOfEveryTest)
 
 	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{Name: "Paid orders", Trigger: testhelper.SiteTrigger("order.completed", filter)},
-		siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+		siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
-	read, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: created.ID})
+	read, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
 	require.NoError(t, err)
 	unfiltered, err := c.SiteAutomationsUpdate(ctx, &siteapi.UpdateAutomationInput{Revision: read.Revision,
 		Trigger: siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger("order.refunded"))},
-		siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: created.ID})
+		siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
 	require.NoError(t, err)
 
 	want := `{"kind":"event","action":"order.completed","filter":` + eventFilterOfEveryTest + `,"entryPolicy":"once","cooldown":3600}`
-	assert.JSONEq(t, want, testhelper.JSONOf(t, &created.Draft.Value.Trigger))
-	assert.JSONEq(t, want, testhelper.JSONOf(t, &read.Draft.Value.Trigger))
-	assert.JSONEq(t, `{"kind":"event","action":"order.refunded","entryPolicy":"once","cooldown":3600}`, testhelper.JSONOf(t, &unfiltered.Draft.Value.Trigger))
+	createdTrigger := testhelper.JSONOf(t, &created.Draft.Value.Trigger)
+	assert.JSONEq(t, want, createdTrigger)
+	readTrigger := testhelper.JSONOf(t, &read.Draft.Value.Trigger)
+	assert.JSONEq(t, want, readTrigger)
+	unfilteredTrigger := testhelper.JSONOf(t, &unfiltered.Draft.Value.Trigger)
+	assert.JSONEq(t, `{"kind":"event","action":"order.refunded","entryPolicy":"once","cooldown":3600}`, unfilteredTrigger)
 }
 
 // A filter says which Event, never which Contact: a test of the Contact has no value in the
@@ -68,7 +71,7 @@ func TestSiteTriggerFilterRefusesWhatAFilterDoesNotHoldByItsPath(t *testing.T) {
 			}))
 
 			_, err := edited.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{Name: "Misplaced", Trigger: testhelper.SiteTrigger("order.completed")},
-				siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+				siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
 
 			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			assert.Equal(t, []string{tc.path}, slices.Collect(maps.Keys(refused.Errors.Or(nil))))
@@ -82,7 +85,7 @@ func TestSiteTriggerFilterRefusesWhatAFilterDoesNotHoldByItsPath(t *testing.T) {
 		}))
 
 		_, err := edited.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{Name: "Typo", Trigger: testhelper.SiteTrigger("order.completed")},
-			siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+			siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
 
 		refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 		assert.Equal(t, []string{unknownProperty}, refused.Errors.Or(nil)["trigger.event"])
@@ -101,7 +104,7 @@ func TestSiteTriggerFilterRefusesAnUnknownTagOrCustomField(t *testing.T) {
 	}
 	create := func(trigger siteapi.AutomationTriggerInput) error {
 		_, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{Name: "Named", Trigger: trigger},
-			siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+			siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
 		return err
 	}
 
@@ -110,8 +113,10 @@ func TestSiteTriggerFilterRefusesAnUnknownTagOrCustomField(t *testing.T) {
 	knownTag := create(on(systemevent.ContactUntagged, "tag", "vip"))
 	knownField := create(on(systemevent.ContactFieldChanged, "key", "plan"))
 
-	assert.Contains(t, testhelper.SiteRefusal(t, unknownTag, http.StatusUnprocessableEntity).Detail.Or(""), `"no-such-tag"`)
-	assert.Contains(t, testhelper.SiteRefusal(t, unknownField, http.StatusUnprocessableEntity).Detail.Or(""), `"no_such_field"`)
+	tagRefusal := testhelper.SiteRefusal(t, unknownTag, http.StatusUnprocessableEntity)
+	assert.Contains(t, tagRefusal.Detail.Or(""), `"no-such-tag"`)
+	fieldRefusal := testhelper.SiteRefusal(t, unknownField, http.StatusUnprocessableEntity)
+	assert.Contains(t, fieldRefusal.Detail.Or(""), `"no_such_field"`)
 	assert.NoError(t, knownTag)
 	assert.NoError(t, knownField)
 }

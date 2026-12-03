@@ -31,11 +31,11 @@ import (
 func EventConsumers() []events.Consumer {
 	return []events.Consumer{
 		{
-			Wants: func(env events.Envelope, _ events.DomainEvent) bool { return env.Name == events.NameAuditEntry },
+			Wants: func(p events.Published) bool { return p.Envelope.Name == events.NameAuditEntry },
 			Job:   events.EnvelopeJob[EntryEventArgs],
 		},
 		{
-			Wants: func(env events.Envelope, _ events.DomainEvent) bool { return env.Name == systemevent.ContactErased },
+			Wants: func(p events.Published) bool { return p.Envelope.Name == systemevent.ContactErased },
 			Job:   events.EnvelopeJob[ErasureEventArgs],
 		},
 	}
@@ -280,13 +280,6 @@ func (w *exportPruneWorker) Work(ctx context.Context, _ *river.Job[ExportPruneAr
 	return err
 }
 
-// every is the periodic schedule of args every interval, which also runs at start.
-func every(interval time.Duration, args river.JobArgs) *river.PeriodicJob {
-	return river.NewPeriodicJob(river.PeriodicInterval(interval),
-		func() (river.JobArgs, *river.InsertOpts) { return args, nil },
-		&river.PeriodicJobOpts{RunOnStart: true})
-}
-
 // Deps are what the Enterprise jobs call, each built by the wiring for the rest of the instance.
 type Deps struct {
 	// Retention is the advanced-retention prune (ADR 0014).
@@ -325,11 +318,11 @@ func Extension(deps Deps) jobextension.Extension {
 			river.AddWorker(w, NewEntryEventWorker(deps.Audit))
 			river.AddWorker(w, NewErasureEventWorker(deps.Erasures))
 		},
-		PeriodicJobs: []*river.PeriodicJob{
-			every(auditlogretention.Interval, RetentionPruneArgs{}),
-			every(usages.Interval, UsageRefreshArgs{}),
-			every(abusedetector.Interval, AbuseDetectionArgs{}),
-			every(erasures.Interval, ExportPruneArgs{}),
+		Every: []jobextension.Every{
+			{Interval: auditlogretention.Interval, Args: RetentionPruneArgs{}},
+			{Interval: usages.Interval, Args: UsageRefreshArgs{}},
+			{Interval: abusedetector.Interval, Args: AbuseDetectionArgs{}},
+			{Interval: erasures.Interval, Args: ExportPruneArgs{}},
 		},
 	}
 }

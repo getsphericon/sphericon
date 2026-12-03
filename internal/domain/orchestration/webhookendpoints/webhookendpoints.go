@@ -18,11 +18,12 @@ import (
 	"net/http"
 	"net/url"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
+	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
@@ -92,13 +93,11 @@ type Module struct {
 }
 
 // New builds the module. lic may be nil (unlicensed). client is the one hardened
-// outbound client, used by TestSend. now is the Instance clock.
+// outbound client, which a queued delivery (Deliver) and a test delivery (TestSend) both send
+// through. now is the Instance clock.
 func New(bus *events.Bus, cipher *secrets.Cipher, lic Licensing, client webhook.Doer, now func() time.Time) *Module {
 	return &Module{bus: bus, cipher: cipher, lic: lic, client: client, now: now}
 }
-
-// TestSendTimeout bounds a test delivery, the same budget as a real one.
-const TestSendTimeout = 15 * time.Second
 
 // TestResult is the outcome of one test delivery: Delivered with the receiver's Status
 // on a 2xx, otherwise the closed error Kind (and the Status of an http_status failure).
@@ -204,7 +203,7 @@ func (m *Module) recordTest(ctx context.Context, s *ent.Scoped, pub events.Publi
 		Actor:       s.Actor(),
 		Action:      events.ActionWebhookEndpointTest,
 		TargetType:  webhookendpoint.Label,
-		TargetID:    publicid.Encode(e.WebhookEndpoint.ID),
+		TargetID:    strconv.FormatInt(e.WebhookEndpoint.ID, 10),
 		TargetName:  urlName(e.WebhookEndpoint.URL),
 		Diff:        diff,
 	})
@@ -266,7 +265,7 @@ var _ = db.Declare(
 // Create validates the URL and the event filter, generates the signing secret and
 // stores it sealed, with the endpoint's health beside it (ADR 0168).
 func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (Endpoint, error) {
-	if !validURL(in.URL) {
+	if !httpcall.ValidURL(in.URL) {
 		return Endpoint{}, ErrInvalidURL
 	}
 	if err := m.checkTypes(in.EventTypes); err != nil {
@@ -299,35 +298,40 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (End
 }
 
 // Update applies the set fields, conditional on the revision the edit was made on (ADR 0119): an
-// endpoint that moved past it is ErrRevisionChanged. An unknown id is ErrNotFound.
+// endpoint that moved past it is ErrRevisionChanged. An unknown id is ErrNotFound. A set Enabled
+// adds the owner's move of the endpoint's health to the edit (toggle).
 func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateInput) (Endpoint, error) {
-	if u, ok := in.URL.Get(); ok && !validURL(u) {
+	if u, ok := in.URL.Get(); ok && !httpcall.ValidURL(u) {
 		return Endpoint{}, ErrInvalidURL
 	}
-	types, _ := in.EventTypes.Get()
+	types, retypes := in.EventTypes.Get()
 	if err := m.checkTypes(types); err != nil {
 		return Endpoint{}, err
 	}
-	if enabled, toggles := in.Enabled.Get(); toggles {
-		return m.updateHealth(ctx, s, id, in, enabled)
-	}
+	enabled, toggles := in.Enabled.Get()
 	var e *ent.WebhookEndpoint
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
-		upd := l.WebhookEndpoint().EditAt(id, in.Revision).Refusing(ErrNotFound, ErrRevisionChanged)
-		in.URL.ApplySet(upd.SetURL)
-		in.EventTypes.ApplySet(upd.SetEventTypes)
-		var err error
-		e, err = upd.Save(ctx)
-		if err != nil {
-			return err
-		}
-		if _, changed := in.EventTypes.Get(); changed {
-			return m.forgetUnsubscribed(ctx, l)
-		}
-		return nil
+	err := retryHealth(ctx, func() error {
+		return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+			edit := l.WebhookEndpoint().EditAt(id, in.Revision)
+			in.URL.ApplySet(edit.SetURL)
+			in.EventTypes.ApplySet(edit.SetEventTypes)
+			var err error
+			if toggles {
+				e, err = m.toggle(ctx, l.Scope(), edit, id, in.Revision, enabled)
+			} else {
+				e, err = edit.Refusing(ErrNotFound, ErrRevisionChanged).Save(ctx)
+			}
+			if err != nil {
+				return err
+			}
+			if toggles || retypes {
+				return m.forgetUnsubscribed(ctx, l)
+			}
+			return nil
+		})
 	})
 	if err != nil {
-		return Endpoint{}, err
+		return Endpoint{}, db.NotFoundAs(err, ErrNotFound)
 	}
 	return m.open(ctx, s, e)
 }
@@ -367,13 +371,6 @@ func generateSecret() string {
 	b := make([]byte, 24)
 	_, _ = rand.Read(b)
 	return "whsec_" + base64.StdEncoding.EncodeToString(b)
-}
-
-// validURL accepts only absolute http(s) URLs. (Network-level SSRF defenses live
-// in the delivery worker, which dials the resolved IP.)
-func validURL(raw string) bool {
-	u, err := url.Parse(raw)
-	return err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Host != ""
 }
 
 // GetWithRecentAttempts opens one endpoint with its latest requests in reverse insertion order.

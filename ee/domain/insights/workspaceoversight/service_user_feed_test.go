@@ -73,7 +73,7 @@ func userEntry(t *testing.T, entries []serviceapi.ServiceUserResource, id int64)
 func markMailings(t *testing.T, h *harness) {
 	t.Helper()
 	h.env.PutSignupItemsInEffect(t.Context(), fixtures.OperatorNewsID)
-	_, err := testhelper.SignupItems(h.env.DB, h.env.Bus).Update(t.Context(), fixtures.StaffEnrolledID, signupitems.UpdateInput{ID: fixtures.OperatorNewsID, MailingsConsent: new(true)})
+	_, err := testhelper.Module[*signupitems.Module](h.env).Update(t.Context(), fixtures.StaffEnrolledID, signupitems.UpdateInput{ID: fixtures.OperatorNewsID, MailingsConsent: new(true)})
 	require.NoError(t, err)
 }
 
@@ -109,7 +109,8 @@ func TestReplayingAUserFeedCursorReturnsTheSamePage(t *testing.T) {
 	h := newHarness(t)
 	c := controlPlane(t, h)
 	first := userPage(t, c, "", 2)
-	require.Len(t, first.Items, 2)
+	// No fixture User has changed yet, so the feed starts with the lowest ids.
+	require.Equal(t, []int64{fixtures.OwnerJohnID, fixtures.OwnerJaneID}, userIDs(first.Items))
 	require.True(t, first.HasMore)
 
 	again := userPage(t, c, "", 2)
@@ -209,7 +210,7 @@ func TestADecisionOnAnotherItemIsNotAnEntry(t *testing.T) {
 
 	err := h.env.Bus.WithinTx(t.Context(), func(tx *ent.Client, _ events.Publisher) error {
 		return testhelper.Module[*consentrecords.Module](h.env).Write(t.Context(), tx, fixtures.OwnerJohnID, consentrecords.Consents{
-			Source:  consentrecord.SourceReAcceptance,
+			Source:  consentrecord.SourceAccountSettings,
 			Entries: []consentrecords.Entry{{VersionID: fixtures.ServiceTermsCurrentID, Decision: consentrecord.DecisionAccepted}},
 		})
 	})
@@ -223,7 +224,7 @@ func TestMarkingOrUnmarkingTheMailingsItemPutsItsAnswerersBackInTheFeed(t *testi
 	h := newHarness(t)
 	c := controlPlane(t, h)
 	h.env.PutSignupItemsInEffect(t.Context(), fixtures.OperatorNewsID)
-	items := testhelper.SignupItems(h.env.DB, h.env.Bus)
+	items := testhelper.Module[*signupitems.Module](h.env)
 	_, saved := usersFrom(t, c, "")
 
 	// MemberMary declined OperatorNews at sign-up: once it stands for the mailings consent, that
@@ -299,7 +300,8 @@ func TestAPrunedUnverifiedUserIsATombstone(t *testing.T) {
 
 	got, _ := usersFrom(t, c, saved)
 	assert.Contains(t, userIDs(got), int64(fixtures.StaleUnverifiedUserID))
-	assert.False(t, userEntry(t, got, fixtures.StaleUnverifiedUserID).DeletedAt.IsNull())
+	tombstone := userEntry(t, got, fixtures.StaleUnverifiedUserID)
+	assert.False(t, tombstone.DeletedAt.IsNull())
 }
 
 func TestTheUserFeedNeedsTheReadUsersScope(t *testing.T) {

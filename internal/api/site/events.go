@@ -12,32 +12,15 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 )
 
-// SiteEventsList returns the workspace's events, most recent first.
+// SiteEventsList returns the workspace's events, most recent first, each with what its row names.
 func (h *Handlers) SiteEventsList(ctx context.Context, params siteapi.SiteEventsListParams) (*siteapi.SiteEventsListOK, error) {
-	scoped := workspaceScope(ctx)
-
 	f := events.LogFilter{Action: params.Action.Or(""), Email: params.Email.Or(""), IncludeMachine: params.IncludeMachine.Or(false)}
 	f.ContactID = convert.Int64Ptr(params.ContactId)
-	page, err := events.ListLog(ctx, scoped, f, pagination.ParamsOf(params.Page, params.PageSize))
+	page, err := h.eventLog.List(ctx, workspaceScope(ctx), f, pagination.ParamsOf(params.Page, params.PageSize))
 	if err != nil {
 		return nil, err
 	}
-
-	subjects, err := h.outbound.SubjectsOf(ctx, scoped, page.Items)
-	if err != nil {
-		return nil, err
-	}
-	res := mapper.EventsListPage(page)
-	// The page and its items are in the same order.
-	for i, e := range page.Items {
-		res.Items[i].EmailSubject = siteapi.NilString{Null: true}
-		if id, ok := events.OutboundMessageID(e); ok {
-			if subject, kept := subjects[id]; kept {
-				res.Items[i].EmailSubject = siteapi.NewNilString(subject)
-			}
-		}
-	}
-	return res, nil
+	return mapper.EventsListPage(page), nil
 }
 
 // SiteEventsActions returns the distinct event actions in the workspace, sorted, with how many days

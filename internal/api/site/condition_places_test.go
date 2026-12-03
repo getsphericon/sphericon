@@ -54,34 +54,40 @@ func TestSiteConditionOfEachPlaceIsReadBackAsSent(t *testing.T) {
 	rule := testhelper.ConditionInput[siteapi.RuleConditionInput](t, ruleConditionOfEveryLeaf)
 
 	created, err := c.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{Name: "Every leaf", Condition: segment},
-		siteapi.SiteSegmentsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+		siteapi.SiteSegmentsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	updated, err := c.SiteSegmentsUpdate(ctx, &siteapi.UpdateSegmentInput{Revision: created.Revision, Condition: siteapi.NewOptSegmentConditionInput(segment)},
-		siteapi.SiteSegmentsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: created.ID})
+		siteapi.SiteSegmentsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
 	require.NoError(t, err)
-	readSegment, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: created.ID})
+	readSegment, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
 	require.NoError(t, err)
 	ruled, err := c.SiteRulesCreate(ctx, &siteapi.CreateRuleInput{
 		Name: "Every leaf", TriggerEvents: []string{"checkout"},
 		Actions:   []siteapi.RuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "x")},
 		Condition: siteapi.NewOptRuleConditionInput(rule),
-	}, siteapi.SiteRulesCreateParams{WorkspaceId: fixtures.AcmePublicID})
+	}, siteapi.SiteRulesCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	updatedRule, err := c.SiteRulesUpdate(ctx, &siteapi.UpdateRuleInput{Revision: ruled.Revision, Condition: siteapi.NewOptRuleConditionInput(rule)},
-		siteapi.SiteRulesUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: ruled.ID})
+		siteapi.SiteRulesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: ruled.ID})
 	require.NoError(t, err)
-	readRule, err := c.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceId: fixtures.AcmePublicID, ID: ruled.ID})
+	readRule, err := c.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceId: fixtures.AcmeID, ID: ruled.ID})
 	require.NoError(t, err)
 	createdDraft, _ := ruled.Draft.Get()
 	updatedDraft, _ := updatedRule.Draft.Get()
 	readDraft, _ := readRule.Draft.Get()
 
-	assert.JSONEq(t, segmentConditionOfEveryLeaf, testhelper.JSONOf(t, &created.Condition))
-	assert.JSONEq(t, segmentConditionOfEveryLeaf, testhelper.JSONOf(t, &updated.Condition))
-	assert.JSONEq(t, segmentConditionOfEveryLeaf, testhelper.JSONOf(t, &readSegment.Condition))
-	assert.JSONEq(t, ruleConditionOfEveryLeaf, testhelper.JSONOf(t, &createdDraft.Condition))
-	assert.JSONEq(t, ruleConditionOfEveryLeaf, testhelper.JSONOf(t, &updatedDraft.Condition))
-	assert.JSONEq(t, ruleConditionOfEveryLeaf, testhelper.JSONOf(t, &readDraft.Condition))
+	createdSegmentCondition := testhelper.JSONOf(t, &created.Condition)
+	assert.JSONEq(t, segmentConditionOfEveryLeaf, createdSegmentCondition)
+	updatedSegmentCondition := testhelper.JSONOf(t, &updated.Condition)
+	assert.JSONEq(t, segmentConditionOfEveryLeaf, updatedSegmentCondition)
+	readSegmentCondition := testhelper.JSONOf(t, &readSegment.Condition)
+	assert.JSONEq(t, segmentConditionOfEveryLeaf, readSegmentCondition)
+	createdRuleCondition := testhelper.JSONOf(t, &createdDraft.Condition)
+	assert.JSONEq(t, ruleConditionOfEveryLeaf, createdRuleCondition)
+	updatedRuleCondition := testhelper.JSONOf(t, &updatedDraft.Condition)
+	assert.JSONEq(t, ruleConditionOfEveryLeaf, updatedRuleCondition)
+	readRuleCondition := testhelper.JSONOf(t, &readDraft.Condition)
+	assert.JSONEq(t, ruleConditionOfEveryLeaf, readRuleCondition)
 }
 
 // A leaf a place does not admit, or a test a leaf does not take, has no value in the place's type:
@@ -145,7 +151,7 @@ func TestSiteConditionRefusesWhatItsPlaceDoesNotAdmitByItsPath(t *testing.T) {
 
 			_, err := edited.SiteSegmentsCreate(t.Context(), &siteapi.CreateSegmentInput{
 				Name: "Misplaced", Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[]}`),
-			}, siteapi.SiteSegmentsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+			}, siteapi.SiteSegmentsCreateParams{WorkspaceId: fixtures.AcmeID})
 
 			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			assert.Equal(t, []string{tc.path}, slices.Collect(maps.Keys(refused.Errors.Or(nil))))
@@ -181,7 +187,7 @@ func TestSiteRuleConditionRefusesWhatOnlyAnAutomationAdmitsByItsPath(t *testing.
 				Name: "Misplaced", TriggerEvents: []string{"checkout"},
 				Actions:   []siteapi.RuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "x")},
 				Condition: siteapi.NewOptRuleConditionInput(testhelper.ConditionInput[siteapi.RuleConditionInput](t, `{"kind":"group","combinator":"and","entries":[]}`)),
-			}, siteapi.SiteRulesCreateParams{WorkspaceId: fixtures.AcmePublicID})
+			}, siteapi.SiteRulesCreateParams{WorkspaceId: fixtures.AcmeID})
 
 			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			assert.Equal(t, []string{tc.path}, slices.Collect(maps.Keys(refused.Errors.Or(nil))))
@@ -198,7 +204,7 @@ func TestSiteConditionTestsEveryContactAttribute(t *testing.T) {
 		_, err := c.SiteSegmentsPreview(t.Context(), &siteapi.SitePreviewSegmentInput{
 			Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t,
 				`{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"`+string(attribute)+`","test":{"kind":"presence","operator":"set"}}]}`)),
-		}, siteapi.SiteSegmentsPreviewParams{WorkspaceId: fixtures.AcmePublicID})
+		}, siteapi.SiteSegmentsPreviewParams{WorkspaceId: fixtures.AcmeID})
 
 		require.NoError(t, err, attribute)
 	}

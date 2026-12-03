@@ -33,9 +33,7 @@ type InstanceState struct {
 	LatestRelease *string `json:"latest_release,omitempty"`
 	// LatestReleaseCheckedAt holds the value of the "latest_release_checked_at" field.
 	LatestReleaseCheckedAt *time.Time `json:"latest_release_checked_at,omitempty"`
-	// IDKey holds the value of the "id_key" field.
-	IDKey        []byte `json:"-"`
-	selectValues sql.SelectValues
+	selectValues           sql.SelectValues
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -43,8 +41,6 @@ func (*InstanceState) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case instancestate.FieldIDKey:
-			values[i] = new([]byte)
 		case instancestate.FieldTelemetryEnabled:
 			values[i] = new(sql.NullBool)
 		case instancestate.FieldID:
@@ -126,12 +122,6 @@ func (_m *InstanceState) assignValues(columns []string, values []any) error {
 				_m.LatestReleaseCheckedAt = new(time.Time)
 				*_m.LatestReleaseCheckedAt = value.Time
 			}
-		case instancestate.FieldIDKey:
-			if value, ok := values[i].(*[]byte); !ok {
-				return fmt.Errorf("unexpected type %T for field id_key", values[i])
-			} else if value != nil {
-				_m.IDKey = *value
-			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -199,8 +189,6 @@ func (_m *InstanceState) String() string {
 		builder.WriteString("latest_release_checked_at=")
 		builder.WriteString(v.Format(time.ANSIC))
 	}
-	builder.WriteString(", ")
-	builder.WriteString("id_key=<sensitive>")
 	builder.WriteByte(')')
 	return builder.String()
 }

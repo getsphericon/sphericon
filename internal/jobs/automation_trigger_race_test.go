@@ -58,7 +58,8 @@ func raceThePick(t *testing.T, meanwhile func(ctx context.Context, mod *automati
 	require.True(t, stillWaiting, "the Event's handler is held in the window")
 	require.NoError(t, meanwhile(ctx, mod, e.scoped))
 	release()
-	require.NoError(t, testhelper.Receive(t, handled, "the trigger is handled"))
+	handledErr := testhelper.Receive(t, handled, "the trigger is handled")
+	require.NoError(t, handledErr)
 
 	runs, err := e.client.AutomationRun.Query().
 		Where(automationrun.AutomationID(fixtures.AutomationHoldDemoID), automationrun.ContactID(fixtures.ContactAliceID)).

@@ -1,3 +1,4 @@
+import { sumBy } from 'es-toolkit'
 import * as z from 'zod'
 
 import { zBranchStepInput, zSplitPathInput, zSplitStepInput } from '../../generated/site/zod.gen.ts'
@@ -52,7 +53,7 @@ export const forkSchemas = {
 
 // The sum of a Split's weights, a blank one counting nothing.
 export function weightSum(paths: SplitPathDraft[]): number {
-  return paths.reduce((sum, path) => sum + (path.weight === '' ? 0 : path.weight), 0)
+  return sumBy(paths, (path) => (path.weight === '' ? 0 : path.weight))
 }
 
 // What is wrong with a fork, the first thing found: a path forkSchemas refuses (a Branch path

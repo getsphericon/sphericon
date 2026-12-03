@@ -25,12 +25,6 @@ type access struct {
 	// whileWithheld lets a caller the Two-factor requirement withholds through (ADR 0020): only
 	// switching the requirement off.
 	whileWithheld bool
-	// whileAcceptancePending lets a signed-in User with a required acceptance pending through
-	// (ADR 0062): the operation is marked x-allowed-while-acceptance-pending in TypeSpec, which
-	// is where the operations are listed. Every other operation that carries a session refuses
-	// them; an anonymous one carries none and is never refused for it. It lifts only the gate: an
-	// operation of a Workspace still applies the Two-factor requirement and its Permissions.
-	whileAcceptancePending bool
 }
 
 // errUndeclared refuses an operation the generated table has no entry for: refused to everyone.
@@ -39,14 +33,13 @@ var errUndeclared = validation.Denied("site: the operation declares no access", 
 // Access is the ogen middleware of /site (ADR 0061), and the site's construction point of the
 // scoped client (ADR 0017). It admits the signed-in User to the operation (admission.Module.Admit:
 // for an operation of a Workspace, the caller's Membership of the Workspace its workspaceId names,
-// then a required acceptance pending and the Workspace's Two-factor requirement, each unless the
-// operation lets it through), checks the Permissions the operation declares and puts the
-// Workspace's *ent.Scoped (acting as the caller, ADR 0022) and the Membership in the context,
-// where the handler reads them with workspaceScope and callerMembership. A request without a
-// session passes to an operation of no Workspace (an anonymous operation, or an optional session
-// not given). A Workspace that does not exist or of which the caller is not a member is
-// workspaces.ErrNotFound (404); a Role without a Permission is its refusal (403
-// permission_required). Every refusal is rendered by the server's error handler.
+// then the Workspace's Two-factor requirement, unless the operation lets it through), checks the
+// Permissions the operation declares and puts the Workspace's *ent.Scoped (acting as the caller,
+// ADR 0022) and the Membership in the context, where the handler reads them with workspaceScope
+// and callerMembership. A request without a session passes to an operation of no Workspace (an
+// anonymous operation, or an optional session not given). A Workspace that does not exist or of
+// which the caller is not a member is workspaces.ErrNotFound (404); a Role without a Permission is
+// its refusal (403 permission_required). Every refusal is rendered by the server's error handler.
 func (h *Handlers) Access(req middleware.Request, next middleware.Next) (middleware.Response, error) {
 	a, ok := operationAccess[req.OperationName]
 	if !ok {
@@ -60,20 +53,19 @@ func (h *Handlers) Access(req middleware.Request, next middleware.Next) (middlew
 		return next(req)
 	}
 	r := admission.Request{
-		UserID:                 session.User.ID,
-		StrongSession:          currentSession(req.Context).Method.Strong(),
-		WhileAcceptancePending: a.whileAcceptancePending,
-		WhileWithheld:          a.whileWithheld,
-		At:                     h.now(),
+		User:          session.User,
+		StrongSession: currentSession(req.Context).Method.Strong(),
+		WhileWithheld: a.whileWithheld,
+		At:            h.now(),
 	}
 	if a.workspace {
 		id, _ := req.Params.Path("workspaceId")
-		publicID, _ := id.(siteapi.WorkspaceId)
-		if publicID == "" {
-			// No Workspace is named by an empty id: never the operation of no Workspace.
+		workspaceID, _ := id.(siteapi.EntityId)
+		if workspaceID == 0 {
+			// No Workspace is named by id 0: never the operation of no Workspace.
 			return middleware.Response{}, workspaces.ErrNotFound
 		}
-		r.Workspace = string(publicID)
+		r.WorkspaceID = int64(workspaceID)
 	}
 	admitted, err := h.admission.Admit(req.Context, r)
 	if err != nil {

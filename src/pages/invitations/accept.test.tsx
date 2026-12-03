@@ -9,9 +9,9 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import { SignupItemKind } from '../../generated/site/types.gen.ts'
 import type { SiteInvitationLookupResult } from '../../generated/site/types.gen.ts'
-import { Route as acceptanceRoute } from '../../routes/acceptance.tsx'
 import { Route as acceptInvitationRoute } from '../../routes/invitations/$token.tsx'
 import { Route as loginRoute } from '../../routes/login.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -33,8 +33,9 @@ test('a signed-out invitee supplies a name and password to accept', async () => 
   const { screen, router } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
 
   await expect
-    .element(screen.getByText("You've been invited to join Acme on Sphericon."))
+    .element(screen.getByText("You've been invited to join Acme on Sphericon"))
     .toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByText('ada@example.com')).toBeInTheDocument()
   await screen.getByLabelText(/^Your name/).fill('  Ada  ')
   await screen.getByLabelText(/^Password/).fill('s3cret')
@@ -89,7 +90,8 @@ test('an accept failure shows the API error and stays on the page', async () => 
 
   await expect.element(screen.getByText('Invitation revoked')).toBeInTheDocument()
   expect(router.state.location.pathname).toBe(MOUNT.initialPath)
-  expect(router.history.length).toBe(1)
+  const canReturnToPreviousPage = router.history.canGoBack()
+  expect(canReturnToPreviousPage).toBe(false)
 })
 
 test('shows a refused password under it, with no toast, and focuses it', async () => {
@@ -127,7 +129,7 @@ test('an unknown invitation shows the invalid alert', async () => {
   const { screen } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
 
   await expect
-    .element(screen.getByText('This invitation is invalid or has expired.'))
+    .element(screen.getByText('This invitation is invalid or has expired'))
     .toBeInTheDocument()
 })
 
@@ -253,15 +255,4 @@ test('a provider sign-in refused for the invited address says so on the invitati
   await expect
     .element(screen.getByText(/This invitation is for a different email address/))
     .toBeInTheDocument()
-})
-
-test('a signed-in invitee with an acceptance pending is sent to the acceptance screen, to come back', async () => {
-  worker.use(
-    handleSiteWorkspacesList(() => problem(403, { code: 'acceptance_pending' })),
-    handleSitePublicInvitationsLookup({ body: invite }),
-  )
-  const { router } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
-
-  await expect.poll(() => router.state.location.pathname).toBe(acceptanceRoute.to)
-  expect(router.state.location.search).toEqual({ redirect: MOUNT.initialPath })
 })

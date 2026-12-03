@@ -2,8 +2,7 @@ import { expect, test } from 'vitest'
 
 import { SignupItemKind } from '../generated/site/types.gen.ts'
 import type { SiteSignupItem } from '../generated/site/types.gen.ts'
-import { SignupItemKind as StaffSignupItemKind } from '../generated/staff/types.gen.ts'
-import { publishStopsUsers, signupItemAnswers } from './signupItems.ts'
+import { signupItemAnswers } from './signupItems.ts'
 
 const terms: SiteSignupItem = {
   key: 'terms',
@@ -36,10 +35,4 @@ test('answers every item shown at its version, a box unticked unless the person 
 
 test('sends nothing when the Instance has no Sign-up items', () => {
   expect(signupItemAnswers([], {})).toBeUndefined()
-})
-
-test('publishing stops Users only for a required acceptance', () => {
-  expect(publishStopsUsers({ kind: StaffSignupItemKind.REQUIRED_ACCEPTANCE })).toBe(true)
-  expect(publishStopsUsers({ kind: StaffSignupItemKind.OPTIONAL_CONSENT })).toBe(false)
-  expect(publishStopsUsers({ kind: StaffSignupItemKind.NOTICE })).toBe(false)
 })

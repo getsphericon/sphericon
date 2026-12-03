@@ -44,7 +44,7 @@ test('a missing timeout is required, and one under a second refused', async () =
     { path: ['timeoutSeconds'], message: 'This field is required' },
   ])
   expect(refusals(schema.safeParse({ ...PURCHASE, timeoutSeconds: 0 }))).toEqual([
-    { path: ['timeoutSeconds'], message: 'The timeout must be at least 1 second.' },
+    { path: ['timeoutSeconds'], message: 'The timeout must be at least 1 second' },
   ])
 })
 
@@ -57,7 +57,7 @@ test('a missing name is required, and one out of format refused', async () => {
   expect(refusals(schema.safeParse({ ...PURCHASE, name: 'Purchase' }))).toEqual([
     {
       path: ['name'],
-      message: 'Use lower-case letters, digits and underscores, starting with a letter.',
+      message: 'Use lower-case letters, digits and underscores, starting with a letter',
     },
   ])
 })
@@ -67,7 +67,7 @@ test('a wait for an Event names one', async () => {
 
   expect(
     refusals(schema.safeParse({ ...PURCHASE, matchers: [{ action: '', filterText: '' }] })),
-  ).toEqual([{ path: ['matchers'], message: 'Name an event to wait for.' }])
+  ).toEqual([{ path: ['matchers'], message: 'Name an event to wait for' }])
 })
 
 // Only the form it awaits is checked: the Events left on the other form are never saved.
@@ -80,7 +80,7 @@ test('a wait for a message names a send Step before it, and an open only of an e
     { path: ['messageStep'], message: 'This field is required' },
   ])
   expect(refusals(schema.safeParse({ ...message, messageStep: stepId(99) }))).toEqual([
-    { path: ['messageStep'], message: 'Choose a send step that comes before this wait.' },
+    { path: ['messageStep'], message: 'Choose a send step that comes before this wait' },
   ])
   expect(refusals(schema.safeParse({ ...message, messageStep: NUDGE.id }))).toEqual([
     {

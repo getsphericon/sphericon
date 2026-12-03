@@ -24,7 +24,8 @@ interface WorkspaceCrudKept<
   UpdateInput,
   ReadPermissions extends valueof Permission[],
   WritePermissions extends valueof Permission[],
-  ListFilter extends {} = {}
+  ListFilter extends {} = {},
+  Detail extends {} = Resource
 > {
   /** List resources for the site UI */
   @listsResource(Resource)
@@ -52,7 +53,7 @@ interface WorkspaceCrudKept<
   @get
   @autoRoute
   @requiresPermissions(ReadPermissions)
-  get(...ResourceParameters<Resource>): Resource | Problem;
+  get(...ResourceParameters<Resource>): Detail | Problem;
 
   /** Update a resource from the site UI */
   @updatesResource(Resource)
@@ -78,7 +79,8 @@ interface WorkspaceCrudArchivable<
   UpdateInput,
   ReadPermissions extends valueof Permission[],
   WritePermissions extends valueof Permission[],
-  ListFilter extends ArchivedFilter = ArchivedFilter
+  ListFilter extends ArchivedFilter = ArchivedFilter,
+  Detail extends {} = Resource
 >
   extends WorkspaceCrudKept<
       Resource,
@@ -86,7 +88,8 @@ interface WorkspaceCrudArchivable<
       UpdateInput,
       ReadPermissions,
       WritePermissions,
-      ListFilter
+      ListFilter,
+      Detail
     > {
   /** Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it. */
   @action("archive")

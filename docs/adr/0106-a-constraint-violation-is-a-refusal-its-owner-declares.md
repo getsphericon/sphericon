@@ -16,9 +16,9 @@ to the refusal a caller sees is written again in each module, and the copies dis
   name (`integrations`), and a re-read after the miss (`signupitems`).
 - **No shared answer.** `internal/api/problem` has no case for a violation, so one a module does not
   catch answers 500.
-- **A violation taken for success.** `settled` is copied three times (`confirmations`, `channelstop`,
-  `unsubscriberecording`) and returns nil for any constraint error, a CHECK included. The CHECK
-  constraints of the Email case exist to fail loudly when a write goes around the rule.
+- **A violation taken for success.** `settled` is copied three times (`confirmations`,
+  `channelstop`, `unsubscriberecording`) and returns nil for any constraint error, not only the
+  unique one it means.
 - **A rule mapped outside its owner.** The unique email of a User is refused by the use cases `signup`
   and `workspacecreation`, not by `users`.
 - **The same rule, two answers.** A taken key is 422 in `signupitems` and 409 in `contacts`,
@@ -39,8 +39,6 @@ removed. Its deletion cycle ends in a tombstone (`workspaces.TombstoneIn`, ADR 0
     or a fault.
   - A **foreign key** violation is always a fault. A write that can race the removal of a row it
     references locks that row first (ADR 0099), and does not catch the violation.
-  - A **CHECK** violation is always a fault. A CHECK backs a rule the owner already applies, so
-    reaching it means a write went around the rule.
 - **The owner declares each unique constraint of its tables**, by its exact name, beside the functions
   that write them:
   - as a refusal: the module's exported sentinel, a `Conflict` with the field it concerns (a taken key

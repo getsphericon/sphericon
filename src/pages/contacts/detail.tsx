@@ -1,44 +1,32 @@
-import {
-  EmptyState,
-  Button,
-  Badge,
-  Group,
-  Flex,
-  Menu,
-  Stack,
-  Switch,
-  Table,
-  Tabs,
-  Text,
-  Title,
-} from '@mantine/core'
-import { IconChevronDown, IconChevronLeft } from '@tabler/icons-react'
+import { EmptyState, Button, Badge, Group, Stack, Switch, Tabs, Title } from '@mantine/core'
+import { IconSend } from '@tabler/icons-react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { DataTable } from 'mantine-datatable'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
 import { CountryFlag } from '../../components/CountryFlag.tsx'
-import { ContactEventRowDetails } from '../../components/EventRowDetails.tsx'
+import { DataTable } from '../../components/DataTable.tsx'
+import { EventRowDetails } from '../../components/EventRowDetails.tsx'
 import { EventSummary } from '../../components/EventSummary.tsx'
+import { headerControl } from '../../components/headerControl.ts'
+import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { RemoteAvatar } from '../../components/RemoteAvatar.tsx'
-import { AnchorLink, ButtonLink } from '../../components/RouterLink.tsx'
+import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
+import { EditLink } from '../../components/ResourceLinks.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
-import { TableActions } from '../../components/TableActions.tsx'
 import { RouteFilterReset } from '../../components/TableFilters.tsx'
+import { TableRefresh } from '../../components/TableRefresh.tsx'
 import {
-  siteContactsDeleteMutation,
   siteContactsGetOptions,
   siteEventsListOptions,
   siteConfirmationRequestsCreateMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteContactResource } from '../../generated/site/types.gen.ts'
+import type { SiteContactResource, SiteEventResource } from '../../generated/site/types.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
-import { useContactExport } from '../../hooks/useContactExport.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { usePaginationText } from '../../hooks/usePaginationText.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
@@ -48,48 +36,19 @@ import { Route as eventsRoute } from '../../routes/workspaces/$workspaceId/conta
 import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
-import { contactFullName, contactIdentifier, contactName } from '../../utils/contactName.ts'
+import { contactIdentifier, contactName } from '../../utils/contactName.ts'
 import { countryName } from '../../utils/countries.ts'
 import { displayValue } from '../../utils/displayValue.ts'
-import { can } from '../../utils/permissions.ts'
 import { formatPhone } from '../../utils/phone.ts'
-import { workspaceOptions } from '../../utils/workspace.ts'
+import { AttributeTable } from './AttributeTable.tsx'
+import { ContactActionItems } from './ContactActionItems.tsx'
 import { ContactTimeline } from './ContactTimeline.tsx'
 import { SmsSection } from './SmsSection.tsx'
 import { TelegramSection } from './TelegramSection.tsx'
 import { TrackingSection } from './TrackingSection.tsx'
+import { useContactActions } from './useContactActions.ts'
 
 const EVENTS_PAGE_SIZE = 10
-
-interface Attribute {
-  label: string
-  value: string
-  action?: ReactNode
-  icon?: ReactNode
-}
-
-// A label beside its value, one row per attribute; an attribute the Contact has none of shows a
-// dash.
-function AttributeTable({ rows }: { rows: Attribute[] }) {
-  return (
-    <Table variant="vertical" layout="fixed" withTableBorder>
-      <Table.Tbody>
-        {rows.map(({ label, value, icon, action }) => (
-          <Table.Tr key={label}>
-            <Table.Th w={{ base: 80, sm: 160 }}>{label}</Table.Th>
-            <Table.Td>
-              <Group gap="xs">
-                {icon}
-                <Text size="sm">{value || '—'}</Text>
-                {action}
-              </Group>
-            </Table.Td>
-          </Table.Tr>
-        ))}
-      </Table.Tbody>
-    </Table>
-  )
-}
 
 interface ContactParams {
   workspaceId: string
@@ -113,7 +72,8 @@ function ConfirmationRequestButton({ workspaceId, contactId }: ContactParams) {
 
   return (
     <Button
-      variant="default"
+      {...headerControl}
+      leftSection={<IconSend size={14} aria-hidden />}
       loading={confirmationRequest.isPending}
       onClick={() =>
         confirm({
@@ -129,90 +89,35 @@ function ConfirmationRequestButton({ workspaceId, contactId }: ContactParams) {
   )
 }
 
-function ContactActions({ workspaceId, contactId }: ContactParams) {
+// Edit and the Actions menu as one button group, the same at every width: a contact has no state
+// action, so the page has no filled button (docs/standards/ui.md, "Page header").
+function ContactActions({ workspaceId, contactId, name }: ContactParams & { name: string }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const confirm = useConfirmation()
-  const { data: workspace } = useQuery(workspaceOptions(workspaceId))
-  // Erasure is irreversible, so it is offered only with contacts:erase, and exporting only
-  // with contacts:export (the API refuses everyone else with 403).
-  const canErase = can(workspace, 'contacts:erase')
-  const canExport = can(workspace, 'contacts:export')
-
-  const eraseMutation = useResourceMutation({
-    mutation: siteContactsDeleteMutation(),
-    successMessage: t(($) => $.notifications.contactErased),
-    errorTitle: t(($) => $.alerts.eraseErrorTitle),
-    forbiddenMessage: t(($) => $.contacts.eraseForbidden),
-    onDone: async () => navigate({ to: contactsRoute.to, params: { workspaceId } }),
-  })
-
-  const exportMutation = useContactExport(workspaceId)
-
-  const exportData = () => exportMutation.mutate({ id: contactId })
-  const erase = () =>
-    confirm({
-      title: t(($) => $.contacts.eraseConfirmTitle),
-      description: t(($) => $.contacts.eraseConfirmDescription),
-      confirmLabel: t(($) => $.contacts.erase),
-      onConfirm: () => eraseMutation.mutate({ path: { workspaceId, id: contactId } }),
-    })
+  const actions = useContactActions(workspaceId, async () =>
+    navigate({ to: contactsRoute.to, params: { workspaceId } }),
+  )
 
   return (
-    <Group gap="xs">
-      <ButtonLink to={contactsEditRoute.to} params={{ workspaceId, contactId }}>
-        {t(($) => $.actions.edit)}
-      </ButtonLink>
-      {canExport && (
-        <Button
-          visibleFrom="sm"
-          variant="default"
-          loading={exportMutation.isPending}
-          onClick={exportData}
-        >
-          {t(($) => $.contacts.export)}
-        </Button>
+    <Button.Group>
+      <EditLink target={{ to: contactsEditRoute.to, params: { workspaceId, contactId } }} />
+      {(actions.canExport || actions.canErase) && (
+        <ResourceActionsMenu label={t(($) => $.contacts.actions)}>
+          <ContactActionItems actions={actions} contactId={contactId} name={name} />
+        </ResourceActionsMenu>
       )}
-      {canErase && (
-        <Button visibleFrom="sm" color="red" variant="light" onClick={erase}>
-          {t(($) => $.contacts.erase)}
-        </Button>
-      )}
-      {(canExport || canErase) && (
-        <Menu position="bottom-end">
-          <Menu.Target>
-            <Button hiddenFrom="sm" variant="default" rightSection={<IconChevronDown size={14} />}>
-              {t(($) => $.table.actions)}
-            </Button>
-          </Menu.Target>
-          <Menu.Dropdown>
-            {canExport && (
-              <Menu.Item disabled={exportMutation.isPending} onClick={exportData}>
-                {t(($) => $.contacts.export)}
-              </Menu.Item>
-            )}
-            {canExport && canErase && <Menu.Divider />}
-            {canErase && (
-              <Menu.Item color="red" onClick={erase}>
-                {t(($) => $.contacts.erase)}
-              </Menu.Item>
-            )}
-          </Menu.Dropdown>
-        </Menu>
-      )}
-    </Group>
+    </Button.Group>
   )
 }
 
 function ContactEvents({ workspaceId, contactId }: { workspaceId: string; contactId: string }) {
   const { t } = useTranslation()
   const paginationText = usePaginationText()
-  const { page = 1, machine: showMachine = false } = eventsRoute.useSearch()
+  const { page, machine: showMachine } = eventsRoute.useSearch()
   const navigate = eventsRoute.useNavigate()
   const setPage = (next: number) =>
     void navigate({
       search: withPage(next),
-      viewTransition: false,
     })
 
   // Activity is keyed by the stable contact_id (ADR 0002): this also surfaces
@@ -230,64 +135,65 @@ function ContactEvents({ workspaceId, contactId }: { workspaceId: string; contac
   const eventsTotal = eventsQuery.data?.totalItems ?? 0
 
   return (
-    <>
-      <Group justify="space-between">
-        <Title order={5}>{t(($) => $.contacts.eventsTitle)}</Title>
-        <Group gap="xs">
-          <Switch
-            label={t(($) => $.contacts.showMachineEvents)}
-            checked={showMachine}
-            onChange={(e) =>
-              // Another set of events: back to its first page.
-              void navigate({
-                search: { machine: e.currentTarget.checked || undefined },
-                replace: true,
-                viewTransition: false,
-              })
-            }
-          />
-          <RouteFilterReset />
-          <TableActions queryKey={listOptions.queryKey} />
-        </Group>
-      </Group>
-
+    <Stack gap="xl">
       <ContactTimeline
         workspaceId={workspaceId}
         contactId={contactId}
         includeMachine={showMachine}
       />
-      {eventsQuery.isError ? (
-        <ApiErrorAlert error={eventsQuery.error} title={t(($) => $.activity.loadErrorTitle)} />
-      ) : null}
+      <Stack>
+        <Group justify="space-between">
+          <Title order={5}>{t(($) => $.contacts.eventsTitle)}</Title>
+          <Group gap="xs">
+            <Switch
+              label={t(($) => $.contacts.showMachineEvents)}
+              checked={showMachine}
+              onChange={(e) =>
+                // Another set of events: back to its first page.
+                void navigate({
+                  search: { machine: e.currentTarget.checked },
+                  replace: true,
+                })
+              }
+            />
+            <RouteFilterReset />
+            <TableRefresh queryKey={listOptions.queryKey} />
+          </Group>
+        </Group>
 
-      <DataTable
-        minHeight={eventRecords.length === 0 ? 200 : 0}
-        withTableBorder
-        highlightOnHover
-        records={eventRecords}
-        idAccessor="id"
-        columns={[
-          {
-            accessor: 'createdAt',
-            title: t(($) => $.activity.time),
-            render: (record) => <RelativeTime value={record.createdAt} />,
-          },
-          {
-            accessor: 'action',
-            title: t(($) => $.activity.action),
-            render: (record) => <EventSummary workspaceId={workspaceId} event={record} />,
-          },
-        ]}
-        rowExpansion={{ content: ContactEventRowDetails }}
-        totalRecords={eventsTotal}
-        paginationText={paginationText}
-        recordsPerPage={EVENTS_PAGE_SIZE}
-        page={page}
-        onPageChange={setPage}
-        fetching={eventsQuery.isFetching}
-        emptyState={<EmptyState title={t(($) => $.activity.noRecords)} />}
-      />
-    </>
+        {eventsQuery.isError ? (
+          <ApiErrorAlert error={eventsQuery.error} title={t(($) => $.activity.loadErrorTitle)} />
+        ) : null}
+
+        <DataTable
+          minHeight={eventRecords.length === 0 ? 200 : 0}
+          withTableBorder
+          highlightOnHover
+          records={eventRecords}
+          idAccessor="id"
+          columns={[
+            {
+              accessor: 'createdAt',
+              title: t(($) => $.activity.time),
+              render: (record) => <RelativeTime value={record.createdAt} />,
+            },
+            {
+              accessor: 'action',
+              title: t(($) => $.activity.action),
+              render: (record) => <EventSummary workspaceId={workspaceId} event={record} />,
+            },
+          ]}
+          rowExpansion={{ content: renderEventDetails }}
+          totalRecords={eventsTotal}
+          paginationText={paginationText}
+          recordsPerPage={EVENTS_PAGE_SIZE}
+          page={page}
+          onPageChange={setPage}
+          fetching={eventsQuery.isFetching}
+          emptyState={<EmptyState title={t(($) => $.activity.noRecords)} />}
+        />
+      </Stack>
+    </Stack>
   )
 }
 
@@ -360,11 +266,7 @@ export function ContactEventsPage() {
   const params = eventsRoute.useParams()
   return (
     <ContactFrame {...params} activeTab={eventsRoute.to}>
-      {() => (
-        <Stack>
-          <ContactEvents workspaceId={params.workspaceId} contactId={params.contactId} />
-        </Stack>
-      )}
+      {() => <ContactEvents workspaceId={params.workspaceId} contactId={params.contactId} />}
     </ContactFrame>
   )
 }
@@ -424,31 +326,18 @@ function ContactDetail({ workspaceId, contactId, activeTab, children }: ContactF
     siteContactsGetOptions({ path: { workspaceId, id: contactId } }),
   )
 
-  const fullName = contactFullName(contact)
   return (
     <Stack>
-      <AnchorLink w="fit-content" size="sm" to={contactsRoute.to} params={{ workspaceId }}>
-        <Group gap={2}>
-          <IconChevronLeft size={16} aria-hidden />
-          {t(($) => $.nav.contacts)}
-        </Group>
-      </AnchorLink>
-      <Flex
-        direction={{ base: 'column', sm: 'row' }}
-        gap="md"
-        justify="space-between"
-        align="flex-start"
-        wrap="wrap"
+      <PageHeader
+        title={contactIdentifier(contact) ?? '—'}
+        leftSection={<RemoteAvatar size="md" name={contactName(contact)} url={contact.avatar} />}
       >
-        <Group gap="md" wrap="nowrap">
-          <RemoteAvatar size="lg" name={contactName(contact)} url={contact.avatar} />
-          <Stack gap={4}>
-            <Title order={1}>{contactIdentifier(contact) ?? '—'}</Title>
-            {fullName ? <Text c="dimmed">{fullName}</Text> : null}
-          </Stack>
-        </Group>
-        <ContactActions workspaceId={workspaceId} contactId={contactId} />
-      </Flex>
+        <ContactActions
+          workspaceId={workspaceId}
+          contactId={contactId}
+          name={contactIdentifier(contact) ?? contactId}
+        />
+      </PageHeader>
 
       <Tabs value={activeTab}>
         <Tabs.List aria-label={contactName(contact)}>
@@ -482,4 +371,9 @@ function ContactDetail({ workspaceId, contactId, activeTab, children }: ContactF
       </Tabs>
     </Stack>
   )
+}
+
+// The expanded row of an Event: DataTable calls it as a function, so it mounts the component.
+function renderEventDetails({ record }: { record: SiteEventResource }) {
+  return <EventRowDetails record={record} />
 }

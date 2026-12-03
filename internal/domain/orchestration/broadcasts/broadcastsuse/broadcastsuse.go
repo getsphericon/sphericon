@@ -82,7 +82,7 @@ func (m *Module) LiveSends(ctx context.Context, l *ent.WorkspaceLocked) ([]liveu
 			return nil, err
 		}
 		sends = append(sends, liveuse.Send{
-			User:        liveuse.User{Kind: liveuse.Broadcast, ID: b.ID, Name: b.Name},
+			User:        liveuse.BroadcastUser(b),
 			Channel:     b.Channel,
 			Integration: integ,
 			From:        lo.FromPtr(b.FromEmail),

@@ -3,7 +3,6 @@ package testhelper
 import (
 	"context"
 	"net/http"
-	"net/http/httptest"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -11,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ee/domain/insights/abusedetector"
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
+	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 )
 
 const staffBase = "http://local/staff"
@@ -49,11 +49,10 @@ func (env *TestEnv) StaffSignIn(t *testing.T, email, password string, code func(
 	require.NoError(t, err)
 	session, err := c.StaffAuthSecondFactor(t.Context(), &staffapi.StaffSecondFactorInput{Challenge: challenge.Challenge, Code: code()})
 	require.NoError(t, err)
-	rec := httptest.NewRecorder()
-	rec.Header().Add("Set-Cookie", session.SetCookie)
-	cookies := rec.Result().Cookies()
-	require.Len(t, cookies, 1)
-	return cookies[0]
+	cookie, err := http.ParseSetCookie(session.SetCookie)
+	require.NoError(t, err)
+	require.Equal(t, staffmembers.SessionCookie, cookie.Name)
+	return cookie
 }
 
 type staffCookieSource struct{ token string }
@@ -77,5 +76,5 @@ var JobsUIStub = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 // Abuse is the abuse detector as the composition root builds it (ADR 0026), over the
 // env's bus and platform sender, on the env's clock; a pass is Run(ctx).
 func (env *TestEnv) Abuse() *abusedetector.Detector {
-	return env.edition.Abuse()
+	return Module[*abusedetector.Detector](env)
 }

@@ -19,8 +19,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
-
 	"entgo.io/ent/dialect/sql"
 
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -80,7 +78,7 @@ func (c Cursor) String() string {
 		return ""
 	}
 	// The id is sealed as the APIs show one (publicid), so a token says nothing a row's id does not.
-	raw := strconv.FormatInt(c.At.UnixMicro(), 10) + ":" + publicid.Encode(c.ID)
+	raw := strconv.FormatInt(c.At.UnixMicro(), 10) + ":" + strconv.FormatInt(c.ID, 10)
 	return base64.RawURLEncoding.EncodeToString([]byte(raw))
 }
 
@@ -102,7 +100,7 @@ func ParseCursor(token string) (Cursor, error) {
 	if err != nil {
 		return Cursor{}, ErrBadCursor
 	}
-	n, err := publicid.Decode(id)
+	n, err := strconv.ParseInt(id, 10, 64)
 	if err != nil || n < 1 {
 		return Cursor{}, ErrBadCursor
 	}

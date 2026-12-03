@@ -4,7 +4,6 @@ import (
 	"context"
 	"database/sql"
 	"errors"
-	"fmt"
 	"slices"
 	"sync"
 	"testing"
@@ -18,7 +17,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/infra/postgres"
 )
 
 // A race is run on a committed env (Setup with Committed): the Instance as the container builds it,
@@ -67,7 +65,10 @@ func (env *TestEnv) QueueBehindWorkspaceLock(tb testing.TB, s *ent.Scoped, write
 func (env *TestEnv) QueueBehindKey(tb testing.TB, key int64, writers ...Writer) map[string]error {
 	tb.Helper()
 	env.requireCommitted(tb, "QueueBehindKey")
-	holders, release := env.holding(tb, func() func() { return env.holdKey(tb, key) })
+	holders, release := env.holding(tb, func() func() {
+		_, release := HoldAdvisoryLock(tb, env.SQLDB, key)
+		return release
+	})
 	return env.queueBehind(tb, holders, release, writers)
 }
 
@@ -78,8 +79,7 @@ func (env *TestEnv) QueueBehindKey(tb testing.TB, key int64, writers ...Writer) 
 func (env *TestEnv) RunBesideKey(tb testing.TB, key int64, run func() error) error {
 	tb.Helper()
 	env.requireCommitted(tb, "RunBesideKey")
-	release := sync.OnceFunc(env.holdKey(tb, key))
-	tb.Cleanup(release) // a writer stuck behind the key must not outlive the test
+	_, release := HoldAdvisoryLock(tb, env.SQLDB, key) // released at cleanup too: a writer stuck behind the key must not outlive the test
 	defer release()
 	result := make(chan error, 1)
 	go func() { result <- run() }()
@@ -164,25 +164,6 @@ func (env *TestEnv) HoldOpen(tb testing.TB, s *ent.Scoped, write func(ts *ent.Sc
 			}
 			return held()
 		})
-	})
-}
-
-// holdKey takes the advisory lock key in a transaction of its own and holds it until the returned
-// release is called.
-func (env *TestEnv) holdKey(tb testing.TB, key int64) (release func()) {
-	tb.Helper()
-	return holdTx(tb, "take the advisory lock", func(held func() error) error {
-		tx, err := env.SQLDB.BeginTx(context.WithoutCancel(tb.Context()), nil)
-		if err != nil {
-			return err
-		}
-		if err := postgres.LockTx(context.WithoutCancel(tb.Context()), tx, key); err != nil {
-			return fmt.Errorf("%w (rollback: %w)", err, tx.Rollback())
-		}
-		if err := held(); err != nil {
-			return err
-		}
-		return tx.Commit()
 	})
 }
 

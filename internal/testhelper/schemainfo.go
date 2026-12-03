@@ -3,7 +3,6 @@ package testhelper
 import (
 	"context"
 	"database/sql"
-	"fmt"
 	"sync"
 	"testing"
 
@@ -12,15 +11,22 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 )
 
-// ColumnsOf counts how many of the named columns the table has.
-func ColumnsOf(t *testing.T, sqlDB *sql.DB, table string, columns ...string) int {
+// ColumnsOf is the names of the table's columns, in their order in the table.
+func ColumnsOf(t *testing.T, sqlDB *sql.DB, table string) []string {
 	t.Helper()
-	var n int
 	// raw sql: reads information_schema, which is not an ent entity.
-	require.NoError(t, sqlDB.QueryRowContext(t.Context(),
-		`SELECT count(*) FROM information_schema.columns WHERE table_name = $1 AND column_name::text = ANY($2::text[])`,
-		table, columns).Scan(&n))
-	return n
+	rows, err := sqlDB.QueryContext(t.Context(),
+		`SELECT column_name FROM information_schema.columns WHERE table_name = $1 ORDER BY ordinal_position`, table)
+	require.NoError(t, err)
+	defer func() { _ = rows.Close() }()
+	var names []string
+	for rows.Next() {
+		var name string
+		require.NoError(t, rows.Scan(&name))
+		names = append(names, name)
+	}
+	require.NoError(t, rows.Err())
+	return names
 }
 
 // ConstraintTables maps each declared foreign key and each unique index of the public schema that is no primary key, and holds no
@@ -85,17 +91,17 @@ func HoldInTransaction(t *testing.T, sqlDB *sql.DB, statement string) (release f
 // HoldAdvisoryLock takes the advisory lock key in a transaction of its own on sqlDB and holds it
 // until the returned release is called (or the test ends). It returns the pid of the session that
 // holds it, which a report of the lock's holder names.
-func HoldAdvisoryLock(t *testing.T, sqlDB *sql.DB, key int64) (pid int, release func()) {
-	t.Helper()
-	ctx := context.WithoutCancel(t.Context()) // the release may run in the cleanup, after the test's context ends
+func HoldAdvisoryLock(tb testing.TB, sqlDB *sql.DB, key int64) (pid int, release func()) {
+	tb.Helper()
+	ctx := context.WithoutCancel(tb.Context()) // the release may run in the cleanup, after the test's context ends
 	tx, err := sqlDB.BeginTx(ctx, nil)
-	require.NoError(t, err)
+	require.NoError(tb, err)
 	err = postgres.LockTx(ctx, tx, key)
-	require.NoError(t, err)
+	require.NoError(tb, err)
 	pid, err = postgres.BackendPID(ctx, tx)
-	require.NoError(t, err)
-	release = sync.OnceFunc(func() { require.NoError(t, tx.Commit()) })
-	t.Cleanup(release)
+	require.NoError(tb, err)
+	release = sync.OnceFunc(func() { require.NoError(tb, tx.Commit()) })
+	tb.Cleanup(release)
 	return pid, release
 }
 
@@ -106,13 +112,4 @@ func CountRows(ctx context.Context, sqlDB *sql.DB, table string) (int, error) {
 	// raw sql: the table is one a test of the schema's runner creates, which ent does not know.
 	err := sqlDB.QueryRowContext(ctx, "SELECT count(*) FROM "+table).Scan(&n)
 	return n, err
-}
-
-// RestartIDs makes the next row of table take id start, for a test that marks a table's keys with
-// a number it then looks for (the public ids, internal/kernel/publicid).
-func RestartIDs(t *testing.T, sqlDB *sql.DB, table string, start int64) {
-	t.Helper()
-	// raw sql: an identity column's sequence is server DDL, which ent does not model.
-	_, err := sqlDB.ExecContext(t.Context(), fmt.Sprintf(`ALTER TABLE %q ALTER COLUMN "id" RESTART WITH %d`, table, start))
-	require.NoError(t, err)
 }

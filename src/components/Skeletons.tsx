@@ -12,21 +12,21 @@ export function PageSkeleton() {
 }
 
 // The loading state of a section or card: a few text lines.
-export function BlockSkeleton({ lines = 3 }: { lines?: number }) {
+export function BlockSkeleton() {
   return (
     <Stack gap="xs">
-      {Array.from({ length: lines }, (_, i) => (
-        <Skeleton key={i} height={16} width={i === lines - 1 ? '60%' : '100%'} />
-      ))}
+      <Skeleton height={16} />
+      <Skeleton height={16} />
+      <Skeleton height={16} width="60%" />
     </Stack>
   )
 }
 
 // The loading state of a table: one bar per row, under the header the table draws itself.
-export function TableSkeleton({ rows = 5 }: { rows?: number }) {
+export function TableSkeleton() {
   return (
     <Stack gap="xs">
-      {Array.from({ length: rows }, (_, i) => (
+      {Array.from({ length: 5 }, (_, i) => (
         <Skeleton key={i} height={36} />
       ))}
     </Stack>

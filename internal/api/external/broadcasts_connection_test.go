@@ -5,12 +5,14 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -45,8 +47,8 @@ func TestExternalTestSendGoesToTheAddressAskedFor(t *testing.T) {
 
 			require.NoError(t, err)
 			messages := env.CustomerMail.Messages()
-			require.Len(t, messages, 1)
-			assert.Equal(t, strings.ToLower(tc.to), messages[0].To)
+			recipients := lo.Map(messages, func(m messaging.EmailMessage, _ int) string { return m.To })
+			assert.Equal(t, []string{strings.ToLower(tc.to)}, recipients)
 		})
 	}
 }

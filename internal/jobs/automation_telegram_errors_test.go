@@ -1,10 +1,13 @@
 package jobs_test
 
 import (
+	"fmt"
 	"net/http"
+	"strconv"
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -15,6 +18,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram/telegramtest"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
@@ -26,6 +30,18 @@ import (
 // What Telegram answers at send time is sorted by whom it concerns (ADR 0079): the bot, the rate,
 // the message or the chat. The bot is the fake Bot API, scripted to refuse.
 
+// queuedField is the value of key in the payload of each queued event, printed, in the order they
+// were published.
+func queuedField(msgs []testhelper.QueuedMessage, key string) []string {
+	return lo.Map(msgs, func(m testhelper.QueuedMessage, _ int) string { return fmt.Sprint(m.Data[key]) })
+}
+
+// bobsBindings is the destination of each Binding of Bob, in no particular order.
+func bobsBindings(t *testing.T, env *testhelper.TestEnv) []string {
+	t.Helper()
+	return env.DB.Binding.Query().Where(binding.ContactID(fixtures.ContactBobID)).Select(binding.FieldDestination).StringsX(t.Context())
+}
+
 // A 401 holds the bot: the Enrollment waits at its step with the Hold, nothing is recorded as sent,
 // and saving the Integration with a token Telegram accepts lets the same step send.
 func TestATelegramUnauthorizedHoldsTheBotUntilItsTokenIsSavedAgain(t *testing.T) {
@@ -35,23 +51,29 @@ func TestATelegramUnauthorizedHoldsTheBotUntilItsTokenIsSavedAgain(t *testing.T)
 	env.BindTelegram(t, bot, fixtures.ContactBobID, 555101, 555101)
 	runID := int64(fixtures.AutomationRunJobsTelegramHelloBobID)
 	queueStep(t, env, runID)
-	mod := stepperAt(env, env.OutboundModule(), passingClock())
+	mod := stepperAt(env, testhelper.Module[*outboundmessages.Module](env), passingClock())
 	rotated := env.Telegram.Rotate(bot.ID) // the owner revoked the token in @BotFather
 
-	require.True(t, env.RunNextStep(t, mod))
+	stepped := env.RunNextStep(t, mod)
+	require.True(t, stepped)
 
 	run := env.DB.AutomationRun.GetX(ctx, runID)
 	assert.Equal(t, automationrun.StatusActive, run.Status)
-	assert.Equal(t, []map[string]any{stepJob(t, env, runID, 0)}, queuedSteps(t, env), "the held step is asked again later")
-	route, err := env.OutboundModule().Route(ctx, env.DB.Scoped(fixtures.AcmeID), "telegram", new(int64(bot.Integration.ID)))
+	heldJob := stepJob(t, env, runID, 0)
+	queued := queuedSteps(t, env)
+	assert.Equal(t, []map[string]any{heldJob}, queued, "the held step is asked again later")
+	route, err := testhelper.Module[*outboundmessages.Module](env).Route(ctx, env.DB.Scoped(fixtures.AcmeID), "telegram", new(int64(bot.Integration.ID)))
 	require.NoError(t, err)
 	assert.Equal(t, holdreason.ProviderRefused, route.Hold, "the Send route reports the Hold")
-	assert.Zero(t, env.QueuedCount(t, systemevent.TelegramSent, nil))
+	sentWhileHeld := env.QueuedMatching(t, systemevent.TelegramSent, nil)
+	assert.Empty(t, sentWhileHeld)
 
 	// While held, the step does not even ask Telegram.
-	asked := len(env.Telegram.RequestsOf(telegramtest.SendMessage))
-	require.True(t, env.RunNextStep(t, mod))
-	assert.Len(t, env.Telegram.RequestsOf(telegramtest.SendMessage), asked)
+	asked := chatsSentTo(env)
+	stepped = env.RunNextStep(t, mod)
+	require.True(t, stepped)
+	askedAfter := chatsSentTo(env)
+	assert.Equal(t, asked, askedAfter)
 
 	_, err = env.SiteActor(t, fixtures.OwnerJohnEmail).SiteIntegrationsUpdate(ctx, &siteapi.UpdateIntegrationInput{Revision: siteapi.Revision(env.IntegrationRevision(ctx, t, int64(bot.Integration.ID))),
 		Config: siteapi.NewOptIntegrationConfigInput(siteapi.IntegrationConfigInput{
@@ -59,13 +81,14 @@ func TestATelegramUnauthorizedHoldsTheBotUntilItsTokenIsSavedAgain(t *testing.T)
 				Kind: siteapi.TelegramConfigInputKindTelegram, Token: rotated,
 			}),
 		}),
-	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: bot.Integration.ID})
+	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: bot.Integration.ID})
 	require.NoError(t, err)
 
 	env.RunQueuedSteps(t, mod)
 
 	assert.Equal(t, automationrun.StatusCompleted, env.DB.AutomationRun.GetX(ctx, runID).Status)
-	assert.Equal(t, 1, env.QueuedCount(t, systemevent.TelegramSent, nil))
+	sent := env.QueuedMatching(t, systemevent.TelegramSent, nil)
+	assert.Equal(t, []string{"555101"}, queuedField(sent, "destination"))
 }
 
 // A bot Telegram refused at a send and accepts again (the Owner unblocked it on Telegram's side) is
@@ -100,8 +123,8 @@ func TestAHeldTelegramIntegrationSavedWithTheSameTokenSendsAgain(t *testing.T) {
 			env.RunQueuedSteps(t, mod)
 			done := env.DB.AutomationRun.GetX(t.Context(), runID)
 			assert.Equal(t, automationrun.StatusCompleted, done.Status)
-			sent := env.QueuedCount(t, systemevent.TelegramSent, nil)
-			assert.Equal(t, 1, sent)
+			sent := env.QueuedMatching(t, systemevent.TelegramSent, nil)
+			assert.Equal(t, []string{"555101"}, queuedField(sent, "destination"))
 		})
 	}
 }
@@ -120,11 +143,12 @@ func TestAHeldTelegramIntegrationSavedWithATokenTelegramStillRefusesStaysHeld(t 
 	assert.Contains(t, refused.Errors.Value, "config.token")
 	hold := holdOf(t, env, bot)
 	assert.Equal(t, holdreason.ProviderRefused, hold)
-	require.True(t, env.RunNextStep(t, mod))
+	stepped := env.RunNextStep(t, mod)
+	require.True(t, stepped)
 	waiting := env.DB.AutomationRun.GetX(t.Context(), runID)
 	assert.Equal(t, automationrun.StatusActive, waiting.Status)
-	sent := env.QueuedCount(t, systemevent.TelegramSent, nil)
-	assert.Zero(t, sent)
+	sent := env.QueuedMatching(t, systemevent.TelegramSent, nil)
+	assert.Empty(t, sent)
 }
 
 // Saving an Integration that is not held with its same token changes nothing and does not ask
@@ -150,9 +174,10 @@ func heldTelegram(t *testing.T, env *testhelper.TestEnv) (testhelper.TelegramBot
 	env.BindTelegram(t, bot, fixtures.ContactBobID, 555101, 555101)
 	runID := int64(fixtures.AutomationRunJobsTelegramHelloBobID)
 	queueStep(t, env, runID)
-	mod := stepperAt(env, env.OutboundModule(), passingClock())
+	mod := stepperAt(env, testhelper.Module[*outboundmessages.Module](env), passingClock())
 	env.Telegram.Fail(telegramtest.SendMessage, telegramtest.Unauthorized)
-	require.True(t, env.RunNextStep(t, mod))
+	stepped := env.RunNextStep(t, mod)
+	require.True(t, stepped)
 	hold := holdOf(t, env, bot)
 	require.Equal(t, holdreason.ProviderRefused, hold)
 	return bot, runID, mod
@@ -161,7 +186,7 @@ func heldTelegram(t *testing.T, env *testhelper.TestEnv) (testhelper.TelegramBot
 // holdOf is the Hold the Send route reports for the bot's Integration, empty when it sends.
 func holdOf(t *testing.T, env *testhelper.TestEnv, bot testhelper.TelegramBot) holdreason.Reason {
 	t.Helper()
-	route, err := env.OutboundModule().Route(t.Context(), env.DB.Scoped(fixtures.AcmeID), "telegram", new(int64(bot.Integration.ID)))
+	route, err := testhelper.Module[*outboundmessages.Module](env).Route(t.Context(), env.DB.Scoped(fixtures.AcmeID), "telegram", new(int64(bot.Integration.ID)))
 	require.NoError(t, err)
 	return route.Hold
 }
@@ -176,7 +201,7 @@ func saveTelegramToken(t *testing.T, env *testhelper.TestEnv, bot testhelper.Tel
 				Kind: siteapi.TelegramConfigInputKindTelegram, Token: bot.Token,
 			}),
 		}),
-	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: bot.Integration.ID})
+	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: bot.Integration.ID})
 }
 
 // saveTelegramTokenExternal is saveTelegramToken through the External API.
@@ -200,22 +225,27 @@ func TestATelegramTooManyRequestsDefersTheStepAndItSendsLater(t *testing.T) {
 	env.BindTelegram(t, bot, fixtures.ContactBobID, 555111, 555111)
 	runID := int64(fixtures.AutomationRunJobsTelegramHelloBobID)
 	queueStep(t, env, runID)
-	mod := stepperWith(env, env.OutboundModule())
+	mod := stepperWith(env, testhelper.Module[*outboundmessages.Module](env))
 	env.Telegram.FailOnce(telegramtest.SendMessage, telegramtest.TooManyRequests(120))
 	before := time.Now()
 
-	require.True(t, env.RunNextStep(t, mod))
+	stepped := env.RunNextStep(t, mod)
+	require.True(t, stepped)
 
 	assert.Equal(t, automationrun.StatusActive, env.DB.AutomationRun.GetX(ctx, runID).Status)
+	deferredJob := stepJob(t, env, runID, 0)
+	queued := queuedSteps(t, env)
+	require.Equal(t, []map[string]any{deferredJob}, queued)
 	jobs := env.JobRowsOf(t, automations.RunStepArgs{}.Kind())
-	require.Len(t, jobs, 1)
 	assert.GreaterOrEqual(t, jobs[0].ScheduledAt.Sub(before), 120*time.Second, "not before retry_after")
 
 	env.RunQueuedSteps(t, mod)
 
 	assert.Equal(t, automationrun.StatusCompleted, env.DB.AutomationRun.GetX(ctx, runID).Status)
-	assert.Len(t, env.Telegram.RequestsOf(telegramtest.SendMessage), 2)
-	assert.Equal(t, 1, env.QueuedCount(t, systemevent.TelegramSent, nil))
+	chats := chatsSentTo(env)
+	assert.Equal(t, []string{"555111", "555111"}, chats)
+	sent := env.QueuedMatching(t, systemevent.TelegramSent, nil)
+	assert.Equal(t, []string{"555111"}, queuedField(sent, "destination"))
 }
 
 // A 400 about the content fails that Contact's message with Telegram's description, and no other.
@@ -228,14 +258,16 @@ func TestATelegramContentRefusalFailsThatMessageWithTelegramsReason(t *testing.T
 	queueStep(t, env, runID)
 	env.Telegram.Fail(telegramtest.SendMessage, telegramtest.BadEntities)
 
-	err := stepOnce(t, env, stepperWith(env, env.OutboundModule()), runID)
+	err := stepOnce(t, env, stepperWith(env, testhelper.Module[*outboundmessages.Module](env)), runID)
 
 	require.ErrorContains(t, err, "can't parse entities")
 	msg := env.DB.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
 	assert.Equal(t, outboundmessage.StatusFailed, msg.Status)
 	assert.Contains(t, *msg.Failure, "can't parse entities")
 	assert.Equal(t, automationrun.StatusFailed, env.DB.AutomationRun.GetX(ctx, runID).Status)
-	assert.Equal(t, 1, env.DB.Binding.Query().Where(binding.Destination("555121")).CountX(ctx), "the Binding stays")
+	stays, err := env.DB.Binding.Query().Where(binding.Destination("555121")).Only(ctx)
+	require.NoError(t, err, "the Binding stays")
+	assert.Equal(t, int64(fixtures.ContactBobID), lo.FromPtr(stays.ContactID))
 }
 
 // Any other 403 (the bot may not start the conversation) will recur on every attempt: it fails that
@@ -249,13 +281,15 @@ func TestATelegramForbiddenThatIsNeitherBlockNorDeactivationFailsTheMessage(t *t
 	queueStep(t, env, runID)
 	env.Telegram.Fail(telegramtest.SendMessage, telegramtest.CantInitiate)
 
-	err := stepOnce(t, env, stepperWith(env, env.OutboundModule()), runID)
+	err := stepOnce(t, env, stepperWith(env, testhelper.Module[*outboundmessages.Module](env)), runID)
 
 	require.ErrorContains(t, err, "can't initiate conversation")
 	msg := env.DB.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
 	assert.Equal(t, outboundmessage.StatusFailed, msg.Status)
 	assert.Contains(t, *msg.Failure, "can't initiate conversation")
-	assert.Equal(t, 1, env.DB.Binding.Query().Where(binding.Destination("555141")).CountX(ctx), "the Binding stays")
+	stays, err := env.DB.Binding.Query().Where(binding.Destination("555141")).Only(ctx)
+	require.NoError(t, err, "the Binding stays")
+	assert.Equal(t, int64(fixtures.ContactBobID), lo.FromPtr(stays.ContactID))
 }
 
 // A 403 that is neither block nor deactivation concerns that chat only: the Contact's other chat
@@ -271,12 +305,15 @@ func TestATelegramForbiddenChatDoesNotKeepTheContactsOtherChatFromTheMessage(t *
 	queueStep(t, env, runID)
 	env.Telegram.FailChat(telegramtest.SendMessage, 555151, telegramtest.CantInitiate)
 
-	require.NoError(t, stepOnce(t, env, stepperWith(env, env.OutboundModule()), runID))
+	err := stepOnce(t, env, stepperWith(env, testhelper.Module[*outboundmessages.Module](env)), runID)
 
+	require.NoError(t, err)
 	msg := env.DB.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
 	assert.Equal(t, outboundmessage.StatusSent, msg.Status)
-	assert.Equal(t, 1, env.QueuedCount(t, systemevent.TelegramSent, map[string]any{"destination": "555152"}))
-	assert.Equal(t, 2, env.DB.Binding.Query().Where(binding.ContactID(fixtures.ContactBobID)).CountX(ctx), "no Binding goes")
+	sent := env.QueuedMatching(t, systemevent.TelegramSent, nil)
+	assert.Equal(t, []string{"555152"}, queuedField(sent, "destination"))
+	bindings := bobsBindings(t, env)
+	assert.ElementsMatch(t, []string{"555151", "555152"}, bindings, "no Binding goes")
 }
 
 func TestATelegramMessageFailsWhenEveryChatForbidsIt(t *testing.T) {
@@ -289,13 +326,14 @@ func TestATelegramMessageFailsWhenEveryChatForbidsIt(t *testing.T) {
 	queueStep(t, env, runID)
 	env.Telegram.Fail(telegramtest.SendMessage, telegramtest.CantInitiate)
 
-	err := stepOnce(t, env, stepperWith(env, env.OutboundModule()), runID)
+	err := stepOnce(t, env, stepperWith(env, testhelper.Module[*outboundmessages.Module](env)), runID)
 
 	require.ErrorContains(t, err, "can't initiate conversation")
 	msg := env.DB.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
 	assert.Equal(t, outboundmessage.StatusFailed, msg.Status)
 	assert.Contains(t, *msg.Failure, "can't initiate conversation")
-	assert.Len(t, env.Telegram.RequestsOf(telegramtest.SendMessage), 2, "each chat was tried")
+	chats := chatsSentTo(env)
+	assert.ElementsMatch(t, []string{"555161", "555162"}, chats, "each chat was tried")
 }
 
 // A deactivated user and a missing chat remove the Binding and record telegram.unbound; the other
@@ -313,22 +351,26 @@ func TestATelegramDeadChatLosesItsBinding(t *testing.T) {
 			env.BindTelegram(t, bot, fixtures.ContactBobID, 555132, 555132)
 			runID := int64(fixtures.AutomationRunJobsTelegramHelloAgainBobID)
 			queueStep(t, env, runID)
-			mod := stepperAt(env, env.OutboundModule(), passingClock())
+			mod := stepperAt(env, testhelper.Module[*outboundmessages.Module](env), passingClock())
 			env.Telegram.FailChat(telegramtest.SendMessage, 555131, gone)
 
-			require.True(t, env.RunNextStep(t, mod))
+			stepped := env.RunNextStep(t, mod)
+			require.True(t, stepped)
 
-			left := env.DB.Binding.Query().Where(binding.ContactID(fixtures.ContactBobID)).AllX(ctx)
-			require.Len(t, left, 1)
-			assert.Equal(t, "555132", left[0].Destination)
-			assert.Equal(t, 1, env.QueuedCount(t, systemevent.TelegramUnbound, map[string]any{"contactId": fixtures.ContactBobID}))
-			assert.Equal(t, 1, env.QueuedCount(t, systemevent.TelegramSent, map[string]any{"destination": "555132"}), "the other chat got it")
+			left := bobsBindings(t, env)
+			assert.Equal(t, []string{"555132"}, left)
+			unbound := env.QueuedMatching(t, systemevent.TelegramUnbound, nil)
+			assert.Equal(t, []string{strconv.Itoa(fixtures.ContactBobID)}, queuedField(unbound, "contactId"))
+			sent := env.QueuedMatching(t, systemevent.TelegramSent, nil)
+			assert.Equal(t, []string{"555132"}, queuedField(sent, "destination"), "the other chat got it")
 
 			env.Telegram.FailChat(telegramtest.SendMessage, 555132, gone)
 			env.RunQueuedSteps(t, mod)
 
-			assert.Zero(t, env.DB.Binding.Query().Where(binding.ContactID(fixtures.ContactBobID)).CountX(ctx))
-			assert.Equal(t, 2, env.QueuedCount(t, systemevent.TelegramUnbound, nil))
+			left = bobsBindings(t, env)
+			assert.Empty(t, left)
+			unbound = env.QueuedMatching(t, systemevent.TelegramUnbound, nil)
+			assert.Equal(t, []string{strconv.Itoa(fixtures.ContactBobID), strconv.Itoa(fixtures.ContactBobID)}, queuedField(unbound, "contactId"))
 			skipped := env.DB.OutboundMessage.Query().
 				Where(outboundmessage.AutomationRunID(runID), outboundmessage.StatusEQ(outboundmessage.StatusSkipped)).OnlyX(ctx)
 			assert.Equal(t, skipreason.NoDestination, *skipped.SkippedReason)

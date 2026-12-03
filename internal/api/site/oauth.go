@@ -9,7 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/domain/identity/admission"
 	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
-	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/kernel/convert"
 )
 
 // SiteOAuthDescribe validates an OAuth authorization request for the consent
@@ -29,9 +29,7 @@ func (h *Handlers) SiteOAuthDescribe(ctx context.Context, params siteapi.SiteOAu
 		SendScopes:          lo.Map(req.SendScopes, func(s string, _ int) siteapi.SendScope { return siteapi.SendScope(s) }),
 		SetupScopes:         lo.Map(req.SetupScopes, func(s string, _ int) siteapi.SetupScope { return siteapi.SetupScope(s) }),
 		RequiredPermissions: mapper.RequiredPermissionsToResource(req.RequiredPermissions),
-	}
-	if req.ClientHost != "" {
-		out.ClientHost = siteapi.NewOptString(req.ClientHost)
+		ClientHost:          convert.OptNonZero[siteapi.OptString](req.ClientHost),
 	}
 	return out, nil
 }
@@ -44,9 +42,6 @@ func (h *Handlers) SiteOAuthDescribe(ctx context.Context, params siteapi.SiteOAu
 // operation of a Workspace.
 func (h *Handlers) SiteOAuthDecide(ctx context.Context, req *siteapi.SiteOAuthDecisionInput) (*siteapi.SiteOAuthDecisionResult, error) {
 	session := auth.GetSiteAuth(ctx)
-	if session == nil {
-		return nil, workspaces.ErrNotFound
-	}
 	target, err := h.oauth.Decide(ctx, oauthclients.Decision{
 		ClientID:      req.ClientId,
 		RedirectURI:   req.RedirectUri,
@@ -54,8 +49,8 @@ func (h *Handlers) SiteOAuthDecide(ctx context.Context, req *siteapi.SiteOAuthDe
 		CodeChallenge: req.CodeChallenge,
 		Scope:         req.Scope.Or(""),
 		Admission: admission.Request{
-			UserID:        session.User.ID,
-			Workspace:     string(req.WorkspaceId),
+			User:          session.User,
+			WorkspaceID:   int64(req.WorkspaceId),
 			StrongSession: currentSession(ctx).Method.Strong(),
 			At:            h.now(),
 		},

@@ -1,7 +1,8 @@
-import { Card, Stack, Text, Title } from '@mantine/core'
+import { Card, Stack, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import { CenteredLayout } from '../components/CenteredLayout.tsx'
+import { PageHeader } from '../components/PageHeader.tsx'
 
 // Public page a short tracked link (/c/{token}) redirects to when it leads nowhere: its message was
 // deleted by message retention with the link (ADR 0143), or it never existed. It names neither the
@@ -13,7 +14,7 @@ export function LinkExpiredPage() {
     <CenteredLayout maw={460} align="center">
       <Card withBorder w="100%" padding="xl">
         <Stack align="center" gap="sm">
-          <Title order={1}>{t(($) => $.linkExpired.title)}</Title>
+          <PageHeader title={t(($) => $.linkExpired.title)} />
           <Text c="dimmed" ta="center">
             {t(($) => $.linkExpired.body)}
           </Text>

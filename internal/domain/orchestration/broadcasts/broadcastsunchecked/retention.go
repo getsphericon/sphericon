@@ -7,6 +7,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcastfigure"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 )
 
@@ -16,9 +17,10 @@ import (
 // its last message is gone. Freezing a Broadcast that still sends would stop its figures, and
 // deleting recipients before their messages would make them read as pending, so none runs alone.
 
-// Freeze writes the Broadcast's figures, as its rows count them, to its BroadcastFigure, unless
-// one is there already: a figures row is written once and never recomputed, so a prune cut short
-// and run again keeps the figures it froze before it deleted anything.
+// Freeze writes the Broadcast's figures, as its rows count them, to its BroadcastFigure and its
+// skips by reason, unless one is there already: a figures row is written once and never
+// recomputed, so a prune cut short and run again keeps the figures it froze before it deleted
+// anything.
 func (m *Module) Freeze(ctx context.Context, s *ent.Scoped, id int64) error {
 	frozen, err := s.BroadcastFigure().Query().Where(broadcastfigure.BroadcastID(id)).Exist(ctx)
 	if err != nil || frozen {
@@ -28,10 +30,14 @@ func (m *Module) Freeze(ctx context.Context, s *ent.Scoped, id int64) error {
 	if err != nil {
 		return err
 	}
-	return stats[id].Frozen(s.BroadcastFigure().Create().SetBroadcastID(id)).
+	figure, err := stats[id].Frozen(s.BroadcastFigure().Create().SetBroadcastID(id)).
 		OnConflictColumns(broadcastfigure.FieldWorkspaceID, broadcastfigure.FieldBroadcastID).
 		DoNothing().
-		Exec(ctx)
+		ID(ctx)
+	if inserted, err := db.Inserted(err); err != nil || !inserted {
+		return err
+	}
+	return stats[id].Skips(s, figure).Exec(ctx)
 }
 
 // RecipientsOf lists up to limit of the Broadcast's recipients.

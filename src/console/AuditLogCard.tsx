@@ -7,11 +7,8 @@ import { CredentialNote } from '../components/CredentialNote.tsx'
 import { LoadMore } from '../components/LoadMore.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../components/Skeletons.tsx'
-import { TableActions } from '../components/TableActions.tsx'
-import {
-  staffWorkspaceAuditListInfiniteOptions,
-  staffWorkspaceAuditListQueryKey,
-} from '../generated/staffee/@tanstack/react-query.gen.ts'
+import { TableRefresh } from '../components/TableRefresh.tsx'
+import { staffWorkspaceAuditListInfiniteOptions } from '../generated/staffee/@tanstack/react-query.gen.ts'
 import type { StaffAuditEntryResource } from '../generated/staffee/types.gen.ts'
 import { suspenseInfinite } from '../utils/suspenseInfinite.ts'
 import { formatDateTime } from './format.ts'
@@ -41,10 +38,7 @@ function targetLabel({ target }: StaffAuditEntryResource) {
 function AuditRows({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   const options = { path: { workspaceId }, query: { limit: PAGE_SIZE } }
-  const listOptions = suspenseInfinite(
-    staffWorkspaceAuditListInfiniteOptions(options),
-    staffWorkspaceAuditListQueryKey(options),
-  )
+  const listOptions = suspenseInfinite(staffWorkspaceAuditListInfiniteOptions(options))
   const query = useSuspenseInfiniteQuery({
     ...listOptions,
     // The empty cursor is the log's start.
@@ -53,7 +47,7 @@ function AuditRows({ workspaceId }: { workspaceId: string }) {
   })
   const items = query.data.pages.flatMap((page) => page.items)
 
-  const actions = <TableActions queryKey={listOptions.queryKey} />
+  const actions = <TableRefresh queryKey={listOptions.queryKey} />
   if (items.length === 0) {
     return (
       <>

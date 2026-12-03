@@ -17,13 +17,14 @@ export const zEditorDocument = z.record(z.string(), z.unknown());
 export const zEmailAddress = z.email().max(320);
 
 /**
- * A primary key as a client sees it (ADR 0142): the key sealed under the Instance's id key and
- * written as 22 base62 characters, which say nothing about how many rows a table holds or when
- * one was made. The servers open it back into the key: a malformed id is refused as a 400 before
- * a handler runs. The pattern says the same in the contract, so a client (or a fuzzer) can tell a
- * malformed id from a valid one without trying it.
+ * A primary key, written as a decimal string so JavaScript never rounds it. The format
+ * makes the Go servers parse it into an int64: a malformed id is refused as a 400 before
+ * a handler runs. The pattern says the same in the contract, so a client (or a fuzzer) can
+ * tell a malformed id from a valid one without trying it: a key is positive and written
+ * without leading zeros, and eighteen digits is the most it reaches, so every id the schema
+ * admits fits an int64.
  */
-export const zEntityId = z.string().regex(/^[0-9A-Za-z]{22}$/);
+export const zEntityId = z.string().regex(/^[0-9]+$/);
 
 /**
  * The https URL of an image
@@ -84,7 +85,6 @@ export const zProblemCode = z.enum([
   'email_verification_required',
   'permission_required',
   'migrations_pending',
-  'acceptance_pending',
   'revision_changed',
   'postal_address_required',
   'confirmation_email_required'
@@ -143,6 +143,14 @@ export const zSignupItemKind = z.enum([
  * A Sign-up item's title: what the sign-up form shows
  */
 export const zSignupItemTitle = z.string().min(1).max(200);
+
+/**
+ * A Workspace the User is the only Owner of, which blocks User deletion
+ */
+export const zSoleOwnedWorkspace = z.object({
+  id: zEntityId,
+  name: z.string()
+});
 
 /**
  * The default Send cap (ADR 0067): copied onto every Workspace created from now on. Changing it
@@ -375,20 +383,6 @@ export const zUsedBy = z.object({
   id: zEntityId,
   name: z.string(),
   count: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional()
-});
-
-/**
- * A Workspace id (ADR 0043): 8 random base62 characters, assigned once at creation and the
- * Workspace's one public address.
- */
-export const zWorkspaceId = z.string().regex(/^[0-9A-Za-z]{8}$/);
-
-/**
- * A Workspace the User is the only Owner of, which blocks User deletion
- */
-export const zSoleOwnedWorkspace = z.object({
-  id: zWorkspaceId,
-  name: z.string()
 });
 
 /**

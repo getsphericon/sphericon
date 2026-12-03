@@ -67,7 +67,7 @@ func TestExternalAutomationReportCountsEachStepsSkippedByReasonAndItsWaitingByCa
 	ctx := t.Context()
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	env.DB.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerDay(1).ExecX(ctx)
-	receipt, err := env.OutboundModule().Send(ctx, acme, outboundmessages.Request{
+	receipt, err := testhelper.Module[*outboundmessages.Module](env).Send(ctx, acme, outboundmessages.Request{
 		Ref: outboundmessages.TransactionalRef{}, Key: "tx:receipt", Destination: "a@example.com",
 		Content: outboundmessages.EmailContent{Subject: "Receipt", Body: "<p>Hi</p>"},
 	})
@@ -78,8 +78,10 @@ func TestExternalAutomationReportCountsEachStepsSkippedByReasonAndItsWaitingByCa
 	for _, contactID := range []int64{fixtures.ContactAliceID, fixtures.ContactHoldDemoID} {
 		require.NoError(t, stepper.OnEvent(ctx, acme, automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: "hold_demo", OccurredAt: time.Now()}}))
 	}
-	require.True(t, env.RunNextStep(t, stepper))
-	require.True(t, env.RunNextStep(t, stepper))
+	ranFirst := env.RunNextStep(t, stepper)
+	require.True(t, ranFirst)
+	ranSecond := env.RunNextStep(t, stepper)
+	require.True(t, ranSecond)
 	waiting := env.DB.AutomationRun.Query().Where(automationrun.AutomationID(fixtures.AutomationHoldDemoID), automationrun.ContactID(fixtures.ContactHoldDemoID)).OnlyX(ctx)
 	step := env.StepIDAt(t, waiting.ID, 0)
 
@@ -102,7 +104,7 @@ func unfencedStepper(env *testhelper.TestEnv) *automations.StepExecution {
 	unfenced := func(ctx context.Context, _ *ent.Scoped, _ int64, effect func(context.Context) error) error {
 		return effect(ctx)
 	}
-	return automations.NewStepExecution(env.Bus, env.OutboundModule(), testhelper.Module[*contacts.Module](env), unfenced, env.Cipher, nil, time.Now)
+	return automations.NewStepExecution(env.Bus, testhelper.Module[*outboundmessages.Module](env), testhelper.Module[*contacts.Module](env), unfenced, env.Cipher, nil, time.Now)
 }
 
 // An SMS Broadcast's report counts the sends a Sending window judged by a single zone (ADR 0134):

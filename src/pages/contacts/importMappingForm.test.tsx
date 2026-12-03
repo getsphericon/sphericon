@@ -14,6 +14,7 @@ import type {
   SiteContactImportPreview,
 } from '../../generated/site/types.gen.ts'
 import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/$importId.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { contactImport, page, testId, workspace } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -80,7 +81,7 @@ async function renderMapping(sent: ContactImportMappingInput[], refuse?: Record<
       ],
     }),
     handleSiteContactImportsGet({ body: UPLOADED }),
-    handleSiteCustomFieldsList({ body: page([], 0) }),
+    handleSiteCustomFieldsList({ body: page([]) }),
     handleSiteContactImportsSaveMapping(async ({ request }) => {
       sent.push(await request.json())
       return refuse === undefined
@@ -91,7 +92,7 @@ async function renderMapping(sent: ContactImportMappingInput[], refuse?: Record<
   )
   return renderWithRouter(
     <ContactImportPage />,
-    routeMount(importPageRoute, { workspaceId: 'TestWs01', importId: testId(7) }),
+    routeMount(importPageRoute, { workspaceId: '101', importId: testId(7) }),
   )
 }
 
@@ -102,9 +103,10 @@ test('a date column without a format is pointed out under it before anything is 
   const { screen } = await renderMapping(sent)
 
   await expect.element(screen.getByRole('button', { name: 'Run import' })).toBeDisabled()
+  await expectAccessible()
   await screen.getByRole('button', { name: 'Save and preview' }).click()
 
-  await expect.element(screen.getByText('Choose the date format.')).toBeVisible()
+  await expect.element(screen.getByText('Choose the date format')).toBeVisible()
   expect(sent).toEqual([])
   await screen.getByRole('combobox', { name: 'Date format of born' }).click()
   await screen.getByRole('option', { name: 'dd/mm/yyyy' }).click()
@@ -115,7 +117,7 @@ test('a date column without a format is pointed out under it before anything is 
     .toEqual({ kind: 'attribute', attribute: 'birthday', dateFormat: 'dd/mm/yyyy' })
   await expect.element(screen.getByText('ann@example.com')).toBeVisible()
   await expect
-    .element(screen.getByText('The address looks like a disposable or a role address.'))
+    .element(screen.getByText('The address looks like a disposable or a role address'))
     .toBeVisible()
   await expect.element(screen.getByText('born: not a date in dd/mm/yyyy')).toBeVisible()
   await expect.element(screen.getByText('no subject ID, email or phone')).toBeVisible()
@@ -160,7 +162,7 @@ test('a consent column left on Telegram asks for its channel and saves nothing',
   await screen.getByRole('button', { name: 'Save and preview' }).click()
 
   await expect
-    .element(screen.getByText('Consent and tracking are on email or SMS: choose the channel.'))
+    .element(screen.getByText('Consent and tracking are on email or SMS: choose the channel'))
     .toBeVisible()
   expect(sent).toEqual([])
 })

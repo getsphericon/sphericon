@@ -217,7 +217,6 @@ const (
 	SiteTrackingDomainsSetOperation                     OperationName = "SiteTrackingDomainsSet"
 	SiteTrackingDomainsVerifyOperation                  OperationName = "SiteTrackingDomainsVerify"
 	SiteTransactionalEmailsListOperation                OperationName = "SiteTransactionalEmailsList"
-	SiteUserAcceptPendingOperation                      OperationName = "SiteUserAcceptPending"
 	SiteUserDeleteUserOperation                         OperationName = "SiteUserDeleteUser"
 	SiteUserDeleteUserLinkOperation                     OperationName = "SiteUserDeleteUserLink"
 	SiteUserEmailChangeOperation                        OperationName = "SiteUserEmailChange"

@@ -11,8 +11,9 @@ type VersionStep struct {
 // Sender is the send Step of an Automation's version that sent a message: what the message names,
 // and the credit of an Order its click earned (ADR 0191).
 type Sender struct {
-	AutomationID int64
 	VersionStep
+
+	AutomationID int64
 }
 
 // Sent is the send Step of a version that sent a message, with the version's number, which the

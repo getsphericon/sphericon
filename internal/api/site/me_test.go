@@ -147,7 +147,8 @@ func TestSiteUserUpdateMePasswordWrongCurrent(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 
 	// Original password still works.
-	assert.Equal(t, http.StatusOK, loginStatus(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword))
+	status := loginStatus(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword)
+	assert.Equal(t, http.StatusOK, status)
 }
 
 func TestSiteUserUpdateMePasswordChange(t *testing.T) {
@@ -161,8 +162,10 @@ func TestSiteUserUpdateMePasswordChange(t *testing.T) {
 	require.NoError(t, err)
 
 	// The new password works; the old one no longer does.
-	assert.Equal(t, http.StatusOK, loginStatus(t, env, fixtures.OwnerJohnEmail, "newsecret123"))
-	assert.Equal(t, http.StatusUnauthorized, loginStatus(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword))
+	newStatus := loginStatus(t, env, fixtures.OwnerJohnEmail, "newsecret123")
+	assert.Equal(t, http.StatusOK, newStatus)
+	oldStatus := loginStatus(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword)
+	assert.Equal(t, http.StatusUnauthorized, oldStatus)
 }
 
 func TestSiteUserUpdateMeWrongCurrentPasswordsAreThrottled(t *testing.T) {
@@ -212,5 +215,6 @@ func TestAWrongCurrentPasswordOnTheProfileCountsAgainstTheLoginBudget(t *testing
 		testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	}
 
-	assert.Equal(t, http.StatusTooManyRequests, loginStatus(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword))
+	status := loginStatus(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword)
+	assert.Equal(t, http.StatusTooManyRequests, status)
 }

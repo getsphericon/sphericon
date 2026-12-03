@@ -20,10 +20,10 @@ func TestSiteBroadcastCancelEndsASendingBroadcast(t *testing.T) {
 	env.PlaceRecipient(ctx, fixtures.BroadcastSendingID, fixtures.ContactAliceID)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	b, err := c.SiteBroadcastsCancel(ctx, siteapi.SiteBroadcastsCancelParams{WorkspaceId: fixtures.AcmePublicID, ID: fixtures.BroadcastSendingID})
+	b, err := c.SiteBroadcastsCancel(ctx, siteapi.SiteBroadcastsCancelParams{WorkspaceId: fixtures.AcmeID, ID: fixtures.BroadcastSendingID})
 	require.NoError(t, err)
 	listed, err := c.SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{
-		WorkspaceId: fixtures.AcmePublicID,
+		WorkspaceId: fixtures.AcmeID,
 		Status:      []siteapi.BroadcastStatus{siteapi.BroadcastStatusCancelled},
 	})
 	require.NoError(t, err)

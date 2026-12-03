@@ -45,7 +45,7 @@ const (
 // connects one of its own through the API.
 func (env *TestEnv) AcmeTelegram(t *testing.T) TelegramBot {
 	t.Helper()
-	return env.fixtureTelegram(t, fixtures.IntegrationAcmeTelegramID, TelegramBot{
+	return env.fixtureTelegram(t, fixtures.OwnerJohnEmail, fixtures.AcmeID, fixtures.IntegrationAcmeTelegramID, TelegramBot{
 		ID: AcmeTelegramBotID, Username: AcmeTelegramUsername, Token: AcmeTelegramToken,
 		HookPath: paths.Hooks + fixtures.IntegrationAcmeTelegramIngestKey, Secret: AcmeTelegramSecret,
 	})
@@ -65,7 +65,7 @@ const (
 // that needs two bots. It is not the default of its Channel and holds no Binding.
 func (env *TestEnv) AcmeSecondTelegram(t *testing.T) TelegramBot {
 	t.Helper()
-	return env.fixtureTelegram(t, fixtures.IntegrationAcmeSecondTelegramID, TelegramBot{
+	return env.fixtureTelegram(t, fixtures.OwnerJohnEmail, fixtures.AcmeID, fixtures.IntegrationAcmeSecondTelegramID, TelegramBot{
 		ID: AcmeSecondTelegramBotID, Username: AcmeSecondTelegramUsername, Token: AcmeSecondTelegramToken,
 		HookPath: paths.Hooks + fixtures.IntegrationAcmeSecondTelegramIngestKey, Secret: AcmeSecondTelegramSecret,
 	})
@@ -84,34 +84,26 @@ const (
 // Bindings on it.
 func (env *TestEnv) LacunaTelegram(t *testing.T) TelegramBot {
 	t.Helper()
-	env.Telegram.AddBotToken(LacunaTelegramBotID, LacunaTelegramUsername, LacunaTelegramToken)
-	return TelegramBot{
-		Integration: env.fixtureIntegration(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaPublicID, fixtures.IntegrationLacunaTelegramID),
-		ID:          LacunaTelegramBotID, Username: LacunaTelegramUsername, Token: LacunaTelegramToken,
+	return env.fixtureTelegram(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaID, fixtures.IntegrationLacunaTelegramID, TelegramBot{
+		ID: LacunaTelegramBotID, Username: LacunaTelegramUsername, Token: LacunaTelegramToken,
 		HookPath: paths.Hooks + fixtures.IntegrationLacunaTelegramIngestKey, Secret: LacunaTelegramSecret,
-	}
+	})
 }
 
-// fixtureTelegram adds the bot of a fixture Telegram Integration of Acme to the fake Bot API and
-// returns it with the Integration as the Site API reads it.
-func (env *TestEnv) fixtureTelegram(t *testing.T, integrationID int64, bot TelegramBot) TelegramBot {
+// fixtureTelegram adds the bot of a fixture Telegram Integration of the Workspace to the fake Bot
+// API and returns it with the Integration as the Site API reads it to owner.
+func (env *TestEnv) fixtureTelegram(t *testing.T, owner string, workspace, integrationID int64, bot TelegramBot) TelegramBot {
 	t.Helper()
 	env.Telegram.AddBotToken(bot.ID, bot.Username, bot.Token)
-	bot.Integration = env.acmeIntegration(t, integrationID)
+	bot.Integration = env.fixtureIntegration(t, owner, workspace, integrationID)
 	return bot
 }
 
-// acmeIntegration is a fixture Integration of Acme as the Site API reads it to its owner.
-func (env *TestEnv) acmeIntegration(t *testing.T, id int64) *siteapi.SiteIntegrationResource {
-	t.Helper()
-	return env.fixtureIntegration(t, fixtures.OwnerJohnEmail, fixtures.AcmePublicID, id)
-}
-
 // fixtureIntegration is a fixture Integration of the Workspace as the Site API reads it to owner.
-func (env *TestEnv) fixtureIntegration(t *testing.T, owner, workspace string, id int64) *siteapi.SiteIntegrationResource {
+func (env *TestEnv) fixtureIntegration(t *testing.T, owner string, workspace, id int64) *siteapi.SiteIntegrationResource {
 	t.Helper()
 	row, err := env.SiteActor(t, owner).SiteIntegrationsGet(t.Context(),
-		siteapi.SiteIntegrationsGetParams{WorkspaceId: siteapi.WorkspaceId(workspace), ID: siteapi.EntityId(id)})
+		siteapi.SiteIntegrationsGetParams{WorkspaceId: siteapi.EntityId(workspace), ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 	return row
 }
@@ -136,9 +128,7 @@ func (env *TestEnv) BindTelegram(t *testing.T, bot TelegramBot, contactID, userI
 		&externalapi.IssueTelegramStartLinkInput{IntegrationId: externalapi.NewOptNilEntityId(botID)},
 		externalapi.TelegramStartLinksIssueParams{ContactId: externalapi.EntityId(contactID)})
 	require.NoError(t, err)
-	u, err := url.Parse(link.URL)
-	require.NoError(t, err)
-	env.PostTelegramUpdate(t, bot, TelegramMessage(updateID, userID, "/start "+u.Query().Get("start")))
+	env.StartTelegram(t, bot, updateID, userID, link.URL)
 }
 
 // MakeDefaultTelegram makes the bot the default Telegram Integration of Acme: the one a merge tag
@@ -154,7 +144,8 @@ func (env *TestEnv) StartTelegram(t *testing.T, bot TelegramBot, updateID, from 
 	u, err := url.Parse(link)
 	require.NoError(t, err)
 	update := TelegramMessage(updateID, from, "/start "+u.Query().Get("start"))
-	require.Equal(t, http.StatusOK, env.PostTelegramUpdate(t, bot, update).Code)
+	rec := env.PostTelegramUpdate(t, bot, update)
+	require.Equal(t, http.StatusOK, rec.Code)
 }
 
 // TelegramMessage is the update Telegram posts when person `from` writes text to the bot in their

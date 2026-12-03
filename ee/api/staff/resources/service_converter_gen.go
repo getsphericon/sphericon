@@ -83,7 +83,7 @@ func (c *ServiceConverterImpl) TrackingHostChangeToResource(source *ent.Tracking
 	var serviceapiServiceTrackingHostChange service.ServiceTrackingHostChange
 	if source != nil {
 		serviceapiServiceTrackingHostChange.Host = (*source).Host
-		// serviceapiServiceTrackingHostChange.WorkspaceId: ignore
+		serviceapiServiceTrackingHostChange.WorkspaceId = service.EntityId((*source).WorkspaceID)
 		serviceapiServiceTrackingHostChange.State = c.TrackingHostStateToResource((*source).State)
 		serviceapiServiceTrackingHostChange.ChangedAt = serviceTimestamp((*source).CreatedAt)
 	}
@@ -143,7 +143,7 @@ func (c *ServiceConverterImpl) UsageMetricToResource(source usages.Metric) servi
 }
 func (c *ServiceConverterImpl) UsageToResource(source usages.WorkspaceUsage) service.WorkspaceUsageResource {
 	var serviceapiWorkspaceUsageResource service.WorkspaceUsageResource
-	// serviceapiWorkspaceUsageResource.WorkspaceId: ignore
+	serviceapiWorkspaceUsageResource.WorkspaceId = service.EntityId(source.WorkspaceID)
 	serviceapiWorkspaceUsageResource.Period = periodString(source.Period)
 	if source.Figures != nil {
 		serviceapiWorkspaceUsageResource.Figures = make([]service.UsageFigure, len(source.Figures))
@@ -184,7 +184,7 @@ func (c *ServiceConverterImpl) WorkspaceFeedPage(source pagination.CursorPage[se
 func (c *ServiceConverterImpl) WorkspaceToResource(source *ent.Workspace) service.ServiceWorkspaceResource {
 	var serviceapiServiceWorkspaceResource service.ServiceWorkspaceResource
 	if source != nil {
-		serviceapiServiceWorkspaceResource.ID = service.WorkspaceId((*source).PublicID)
+		serviceapiServiceWorkspaceResource.ID = service.EntityId((*source).ID)
 		serviceapiServiceWorkspaceResource.Name = (*source).Name
 		serviceapiServiceWorkspaceResource.CreatedAt = serviceTimestamp((*source).CreatedAt)
 		serviceapiServiceWorkspaceResource.DiscardedAt = serviceNilTimestamp((*source).DiscardedAt)

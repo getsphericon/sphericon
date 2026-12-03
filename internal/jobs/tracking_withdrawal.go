@@ -36,15 +36,15 @@ func (TrackingWithdrawalArgs) InsertOpts() river.InsertOpts {
 }
 
 // withdrawsTracking wants a refusal of tracking, on any Channel and from any provenance.
-func withdrawsTracking(_ events.Envelope, ev events.DomainEvent) bool {
-	_, ok := ev.(*events.EngagementTrackingDenied)
+func withdrawsTracking(p events.Published) bool {
+	_, ok := p.Event.(*events.EngagementTrackingDenied)
 	return ok
 }
 
 // withdrawTracking is the reach-back the refusal calls for.
-func withdrawTracking(env events.Envelope, ev events.DomainEvent) river.JobArgs {
-	e, _ := ev.(*events.EngagementTrackingDenied) // withdrawsTracking established the type.
-	return TrackingWithdrawalArgs{WorkspaceID: env.WorkspaceID, Channel: e.Channel, Destination: e.Destination}
+func withdrawTracking(p events.Published) river.JobArgs {
+	e, _ := p.Event.(*events.EngagementTrackingDenied) // withdrawsTracking established the type.
+	return TrackingWithdrawalArgs{WorkspaceID: p.Envelope.WorkspaceID, Channel: e.Channel, Destination: e.Destination}
 }
 
 // trackingWithdrawalTimeout bounds one run of the reach-back: a Destination with a long history is

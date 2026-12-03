@@ -167,7 +167,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -206,7 +206,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -269,7 +269,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -308,7 +308,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -355,7 +355,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -394,7 +394,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -443,7 +443,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -482,7 +482,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -775,9 +775,9 @@
       },
       "EntityId": {
         "type": "string",
-        "pattern": "^[0-9A-Za-z]{22}$",
-        "description": "A primary key as a client sees it (ADR 0142): the key sealed under the Instance's id key and\nwritten as 22 base62 characters, which say nothing about how many rows a table holds or when\none was made. The servers open it back into the key: a malformed id is refused as a 400 before\na handler runs. The pattern says the same in the contract, so a client (or a fuzzer) can tell a\nmalformed id from a valid one without trying it.",
-        "x-ogen-type": "github.com/getsphericon/sphericon/internal/kernel/publicid.ID"
+        "pattern": "^[1-9][0-9]{0,17}$",
+        "format": "int64",
+        "description": "A primary key, written as a decimal string so JavaScript never rounds it. The format\nmakes the Go servers parse it into an int64: a malformed id is refused as a 400 before\na handler runs. The pattern says the same in the contract, so a client (or a fuzzer) can\ntell a malformed id from a valid one without trying it: a key is positive and written\nwithout leading zeros, and eighteen digits is the most it reaches, so every id the schema\nadmits fits an int64."
       },
       "ImageUrl": {
         "type": "string",
@@ -815,7 +815,6 @@
           "email_verification_required",
           "permission_required",
           "migrations_pending",
-          "acceptance_pending",
           "revision_changed",
           "postal_address_required",
           "confirmation_email_required"
@@ -984,7 +983,7 @@
           "id": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/WorkspaceId"
+                "$ref": "#/components/schemas/EntityId"
               }
             ],
             "description": "The Workspace id"
@@ -1190,7 +1189,7 @@
       },
       "StaffDeliverability": {
         "type": "object",
-        "required": ["windowHours", "volumeFloor", "sendVolume", "domains"],
+        "required": ["windowHours", "volumeFloor", "complaintFloor", "sendVolume", "domains"],
         "properties": {
           "windowHours": {
             "type": "integer",
@@ -1200,7 +1199,12 @@
           "volumeFloor": {
             "type": "integer",
             "format": "int32",
-            "description": "Fewest sends in the window (per Sending domain) for a rate to be defined"
+            "description": "Fewest sends in the window (per Sending domain) for the Bounce rate to be defined"
+          },
+          "complaintFloor": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Fewest deliveries to the mailbox providers that report complaints in the window (per\nSending domain) for the Complaint rate to be defined"
           },
           "sendVolume": {
             "type": "integer",
@@ -1219,7 +1223,13 @@
       },
       "StaffDomainRates": {
         "type": "object",
-        "required": ["sendingDomainId", "domain", "complaintRate", "bounceRate"],
+        "required": [
+          "sendingDomainId",
+          "domain",
+          "complaintRate",
+          "complaintCoverage",
+          "bounceRate"
+        ],
         "properties": {
           "sendingDomainId": {
             "allOf": [
@@ -1239,7 +1249,15 @@
                 "$ref": "#/components/schemas/StaffRate"
               }
             ],
-            "description": "Complaints over delivered mail; the rate is null when nothing was delivered in the window"
+            "description": "Complaints over deliveries, both to the mailbox providers that report complaints"
+          },
+          "complaintCoverage": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StaffRate"
+              }
+            ],
+            "description": "The share of the window's deliveries the Complaint rate counts: its deliveries over every\ndelivery; the rate is null when nothing was delivered"
           },
           "bounceRate": {
             "allOf": [
@@ -1322,7 +1340,7 @@
             "type": "number",
             "format": "double",
             "nullable": true,
-            "description": "numerator / denominator; null (undefined) when fewer sends than the volume floor\nwere made in the window, never reported as 0"
+            "description": "numerator / denominator; null (undefined) under the rate's floor: for the Bounce rate\nfewer sends than the volume floor in the window, for the Complaint rate fewer deliveries to\nthe mailbox providers that report complaints than the complaint floor; never reported as 0"
           }
         },
         "description": "A rate as the (numerator, denominator, rate) triple (ADR 0011)"
@@ -1699,7 +1717,7 @@
           "id": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/WorkspaceId"
+                "$ref": "#/components/schemas/EntityId"
               }
             ],
             "description": "The Workspace id: its short opaque public address (ADR 0043)"
@@ -1793,7 +1811,7 @@
           "id": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/WorkspaceId"
+                "$ref": "#/components/schemas/EntityId"
               }
             ],
             "description": "The Workspace id: its short opaque public address (ADR 0043)"
@@ -1898,11 +1916,6 @@
         "type": "string",
         "enum": ["broadcast", "automation", "segment", "rule", "enrollment"],
         "description": "What kind of row a refused removal names as a user of the row (ADR 0049). One value per kind\nof live user a removal can find, so a client branches on it without parsing text."
-      },
-      "WorkspaceId": {
-        "type": "string",
-        "pattern": "^[0-9A-Za-z]{8}$",
-        "description": "A Workspace id (ADR 0043): 8 random base62 characters, assigned once at creation and the\nWorkspace's one public address."
       }
     },
     "securitySchemes": {

@@ -1,45 +1,74 @@
 import { Button } from '@mantine/core'
+import type { QueryClient } from '@tanstack/react-query'
+import {
+  createMemoryHistory,
+  createRootRouteWithContext,
+  createRoute,
+  createRouter,
+  RouterProvider,
+  useRouter,
+} from '@tanstack/react-router'
 import type { ComponentProps } from 'react'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
+import { z } from 'zod'
 
+import { makeQueryClient, renderWithProviders } from '../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
+import { preload } from '../utils/preload.ts'
 import type { FieldColumn } from '../utils/tableColumns.ts'
 import { PagedTable } from './PagedTable.tsx'
+import { AddButton } from './PageHeader.tsx'
 
 interface Row {
   id: string
 }
 
+interface RowsPage {
+  items: Row[]
+  page: number
+  pageSize: number
+  totalItems: number
+}
+
+const rowsPage = (items: Row[], totalItems = items.length): RowsPage => ({
+  items,
+  page: 1,
+  pageSize: 10,
+  totalItems,
+})
+
 interface Source {
-  calls: () => number
+  // What each load answered, in order: the row it named, or `boom` for a failure.
+  answers: string[]
   fail: (value: boolean) => void
-  options: (paging: { page: number; pageSize: number }) => {
+  options: {
     queryKey: string[]
-    queryFn: () => Promise<{ items: Row[]; totalItems: number }>
+    queryFn: () => Promise<RowsPage>
   }
 }
 
-// A list that answers with a row naming the call, and fails on demand.
+// A list that answers with a row naming the load, and fails on demand.
 function source(rows = 1): Source {
-  let calls = 0
+  const answers: string[] = []
   let failing = false
   return {
-    calls: () => calls,
+    answers,
     fail: (value) => {
       failing = value
     },
-    options: () => ({
+    options: {
       queryKey: ['paged-table-test'],
       queryFn: async () => {
-        calls += 1
+        const id = `row-${answers.length + 1}`
+        answers.push(failing ? 'boom' : id)
         // Settled a tick later, as a request is.
         await Promise.resolve()
         if (failing) {
           throw new Error('boom')
         }
-        return { items: rows ? [{ id: `row-${calls}` }] : [], totalItems: rows }
+        return rowsPage(rows ? [{ id }] : [], rows)
       },
-    }),
+    },
   }
 }
 
@@ -49,7 +78,6 @@ async function renderTable(
 ) {
   const { screen } = await renderWithRouter(
     <PagedTable
-      page={1}
       onPageChange={() => undefined}
       options={list.options}
       columns={[{ accessor: 'id', title: 'Id' } satisfies FieldColumn<Row>]}
@@ -67,11 +95,11 @@ test('the refresh button fetches the current page again and the rows stay on scr
   await expect.element(screen.getByText('row-1')).toBeInTheDocument()
   const before = screen.getByRole('time').element().getAttribute('datetime')
 
-  await screen.getByRole('button', { name: 'Actions', exact: true }).click()
-  await screen.getByRole('menuitem', { name: 'Refresh' }).click()
+  await screen.getByRole('button', { name: 'Refresh' }).click()
 
   await expect.element(screen.getByText('row-2')).toBeInTheDocument()
-  expect(list.calls()).toBe(2)
+  const answers = list.answers
+  expect(answers).toEqual(['row-1', 'row-2'])
   // The time moves on after a success, where a failure leaves it (the test below).
   expect(screen.getByRole('time').element().getAttribute('datetime')).not.toBe(before)
 })
@@ -102,35 +130,27 @@ test('a failed refresh leaves the previous time in place', async () => {
   const before = screen.getByRole('time').element().getAttribute('datetime')
 
   list.fail(true)
-  await screen.getByRole('button', { name: 'Actions', exact: true }).click()
-  await screen.getByRole('menuitem', { name: 'Refresh' }).click()
+  await screen.getByRole('button', { name: 'Refresh' }).click()
   await expect.element(screen.getByText('Failed to load').first()).toBeInTheDocument()
 
   expect(screen.getByRole('time').element().getAttribute('datetime')).toBe(before)
 })
 
 test('an empty list shows its heading, the description and the one action', async () => {
-  let clicked = 0
+  const onAdd = vi.fn<() => void>()
   const label = ['Add', 'row'].join(' ')
   const screen = await renderTable(source(0), {
     title: 'No rows yet',
     description: 'Rows appear once something happens.',
-    action: (
-      <Button
-        onClick={() => {
-          clicked += 1
-        }}
-      >
-        {label}
-      </Button>
-    ),
+    action: <Button onClick={() => onAdd()}>{label}</Button>,
   })
 
   await expect.element(screen.getByText('Rows', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('No rows yet')).toBeInTheDocument()
   await expect.element(screen.getByText('Rows appear once something happens.')).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Add row' }).click()
-  expect(clicked).toBe(1)
+  const calls = onAdd.mock.calls
+  expect(calls).toEqual([[]])
 })
 
 test('the count follows the total of the collection', async () => {
@@ -139,13 +159,12 @@ test('the count follows the total of the collection', async () => {
   await expect.element(screen.getByText('1-1/1')).toBeInTheDocument()
 })
 
-test('a full-page list is its page header: the title, the actions, the toolbar and pagination', async () => {
-  const createLabel = ['Create', 'row'].join(' ')
+test('a full-page list is its page header: the title, the add control, the toolbar and pagination', async () => {
+  const addLabel = ['Add', 'row'].join(' ')
   const toolbarLabel = ['Tool', 'bar'].join('')
   const list = source(3)
   const { screen } = await renderWithRouter(
     <PagedTable
-      page={1}
       onPageChange={() => undefined}
       options={list.options}
       columns={[{ accessor: 'id', title: 'Id' } satisfies FieldColumn<Row>]}
@@ -153,7 +172,7 @@ test('a full-page list is its page header: the title, the actions, the toolbar a
       collection="Rows"
       empty={{ title: 'No rows' }}
       pageHeader={{
-        actions: <Button>{createLabel}</Button>,
+        add: <AddButton label={addLabel} onClick={() => undefined} />,
         toolbar: <span>{toolbarLabel}</span>,
       }}
     />,
@@ -161,19 +180,19 @@ test('a full-page list is its page header: the title, the actions, the toolbar a
 
   await expect.element(screen.getByRole('heading', { name: 'Rows' })).toBeInTheDocument()
   await expect.element(screen.getByText('1-1/3')).toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Create row' })).toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Add row' })).toBeInTheDocument()
   await expect.element(screen.getByText('Toolbar')).toBeInTheDocument()
   // The table does not repeat the title above itself.
   await expect.element(screen.getByText('Rows (3)')).not.toBeInTheDocument()
 })
 
-// Whether an empty state is on screen: mantine-datatable keeps its own in the DOM and marks it
+// Whether a text is on screen: mantine-datatable keeps its own in the DOM and marks it
 // data-active only while it shows.
-function emptyStateShown() {
+function shown(text: string) {
   return [...document.body.querySelectorAll('*')].some(
     (element) =>
       element.childElementCount === 0 &&
-      element.textContent === 'No rows' &&
+      element.textContent === text &&
       element.closest('.mantine-datatable-empty-state:not([data-active])') === null,
   )
 }
@@ -181,7 +200,7 @@ function emptyStateShown() {
 test('a list with rows never shows its empty state while the first page loads', async () => {
   let flashed = false
   const observer = new MutationObserver(() => {
-    flashed ||= emptyStateShown()
+    flashed ||= shown('No rows')
   })
   observer.observe(document.body, { childList: true, subtree: true, attributes: true })
 
@@ -190,4 +209,77 @@ test('a list with rows never shows its empty state while the first page loads', 
   observer.disconnect()
 
   expect(flashed).toBe(false)
+})
+
+// A list route on a real router, as the app's are: the loader loads the list of the search and the
+// page reads the same query. The archived view is empty; the live list answers when the test lets
+// it.
+async function renderArchivableList(live: Promise<RowsPage>) {
+  const queryClient = makeQueryClient()
+  const listQuery = (archived: boolean) => ({
+    queryKey: ['paged-table-archivable', String(archived)],
+    queryFn: async () => (archived ? rowsPage([]) : live),
+  })
+  const currentLabel = ['Cur', 'rent'].join('')
+  const addLabel = ['Add', 'row'].join(' ')
+  const archivedSearch = z.object({ archived: z.boolean().optional() })
+  const root = createRootRouteWithContext<{ queryClient: QueryClient }>()()
+  const list = createRoute({
+    getParentRoute: () => root,
+    path: '/list',
+    validateSearch: archivedSearch,
+    loaderDeps: ({ search }) => search,
+    loader: async ({ context, deps }) => {
+      await preload(context.queryClient, listQuery(deps.archived ?? false))
+    },
+    component: function List() {
+      // The app's router is the registered one, so this route's search is read through its schema.
+      const { archived = false } = archivedSearch.parse(list.useSearch())
+      const { history } = useRouter()
+      return (
+        <>
+          <Button onClick={() => history.push('/list')}>{currentLabel}</Button>
+          <PagedTable
+            onPageChange={() => undefined}
+            options={listQuery(archived)}
+            columns={[{ accessor: 'id', title: 'Id' } satisfies FieldColumn<Row>]}
+            loadErrorTitle="Failed to load"
+            collection="Rows"
+            empty={
+              archived
+                ? { title: 'No archived rows' }
+                : { title: 'No rows', action: <Button>{addLabel}</Button> }
+            }
+          />
+        </>
+      )
+    },
+  })
+  const router = createRouter({
+    routeTree: root.addChildren([list]),
+    history: createMemoryHistory({ initialEntries: ['/list?archived=true'] }),
+    context: { queryClient },
+  })
+  return renderWithProviders(<RouterProvider router={router} />, queryClient)
+}
+
+test('a list switching views keeps its own empty state until the next one loads', async () => {
+  const { promise: live, resolve } = Promise.withResolvers<RowsPage>()
+  const screen = await renderArchivableList(live)
+  await expect.element(screen.getByText('No archived rows')).toBeInTheDocument()
+
+  let flashed = false
+  const observer = new MutationObserver(() => {
+    flashed ||= shown('No rows') || shown('Add row')
+  })
+  observer.observe(document.body, { childList: true, subtree: true, attributes: true })
+
+  await screen.getByRole('button', { name: 'Current' }).click()
+  await expect.element(screen.getByText('No archived rows')).toBeInTheDocument()
+  resolve(rowsPage([{ id: 'row-1' }]))
+  await expect.element(screen.getByText('row-1')).toBeInTheDocument()
+  observer.disconnect()
+
+  expect(flashed).toBe(false)
+  await expect.element(screen.getByText('No archived rows')).not.toBeInTheDocument()
 })

@@ -17,7 +17,7 @@ func TestSiteRuleReadsItsLiveVersionAndItsDraft(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	got, err := c.SiteRulesGet(t.Context(), siteapi.SiteRulesGetParams{
-		WorkspaceId: siteapi.WorkspaceId(fixtures.AcmePublicID), ID: siteapi.EntityId(fixtures.RuleTagClickedID),
+		WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.RuleTagClickedID),
 	})
 
 	require.NoError(t, err)
@@ -47,7 +47,7 @@ func TestSiteSavingALiveRuleUnchangedMakesNoDraft(t *testing.T) {
 			tagAction(siteapi.RuleActionTypeApplyTag, "rule-multi"),
 			tagAction(siteapi.RuleActionTypeRemoveTag, "vip"),
 		},
-	}, siteapi.SiteRulesUpdateParams{WorkspaceId: siteapi.WorkspaceId(fixtures.AcmePublicID), ID: siteapi.EntityId(fixtures.RuleMultiTriggerID)})
+	}, siteapi.SiteRulesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.RuleMultiTriggerID)})
 
 	require.NoError(t, err)
 	res := updated
@@ -59,7 +59,7 @@ func TestSiteRevertRefusesARuleNeverPublished(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	_, err := c.SiteRulesRevert(t.Context(), &siteapi.RevisionInput{Revision: siteapi.Revision(env.RuleRevision(t.Context(), t, int64(siteapi.EntityId(fixtures.RuleInactiveID))))}, siteapi.SiteRulesRevertParams{
-		WorkspaceId: siteapi.WorkspaceId(fixtures.AcmePublicID), ID: siteapi.EntityId(fixtures.RuleInactiveID),
+		WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.RuleInactiveID),
 	})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)

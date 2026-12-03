@@ -50,7 +50,8 @@ func TestReplayQueueFailureRollsBackEvenAnInsertedPrefix(t *testing.T) {
 	result, err := env.Bus.Replay(t.Context(), fixtures.AcmeID, events.ReplayRequest{Consumer: jobs.MessageObservationArgs{}.Kind(), From: at, Before: at.Add(time.Minute)})
 	require.ErrorIs(t, err, boom)
 	assert.Zero(t, result.Enqueued)
-	assert.Empty(t, env.JobsOf(t, jobs.MessageObservationArgs{}.Kind()))
+	observations := env.JobsOf(t, jobs.MessageObservationArgs{}.Kind())
+	assert.Empty(t, observations)
 }
 
 // Removing the original jobs simulates River's cleanup, through River's actual delete seam.
@@ -84,12 +85,13 @@ func TestReplayReappliesOnlyTheSelectedReportWithItsOriginalObservation(t *testi
 	require.NoError(t, env.Bus.Publish(t.Context(), &events.EmailEngagement{Action: systemevent.EmailClicked, WorkspaceID: fixtures.AcmeID, OutboundMessageID: fixtures.OutboundMessageTrackingSampleID}))
 	removeReportJobs(t, env.Bus, s, jobs.MessageObservationArgs{})
 	beforeJournal := env.DB.EventJournalEntry.Query().Where(eventjournalentry.WorkspaceID(fixtures.AcmeID)).Order(eventjournalentry.ByID()).IDsX(t.Context())
-	beforeWebhooks := len(env.JobsOf(t, jobs.WebhookEventArgs{}.Kind()))
+	beforeWebhooks := env.JobsOf(t, jobs.WebhookEventArgs{}.Kind())
 	in := events.ReplayRequest{Consumer: jobs.MessageObservationArgs{}.Kind(), From: at, Before: at.Add(time.Hour), DryRun: true}
 	preview, err := env.Bus.Replay(t.Context(), fixtures.AcmeID, in)
 	require.NoError(t, err)
 	assert.Equal(t, events.ReplayResult{Matched: 2}, preview)
-	assert.Equal(t, []int64{fixtures.InitechID}, workspacesOfJobs(t, env, jobs.MessageObservationArgs{}.Kind()), "another Workspace's original job stays")
+	workspaces := workspacesOfJobs(t, env, jobs.MessageObservationArgs{}.Kind())
+	assert.Equal(t, []int64{fixtures.InitechID}, workspaces, "another Workspace's original job stays")
 	in.DryRun = false
 	for range 2 {
 		result, err := env.Bus.Replay(t.Context(), fixtures.AcmeID, in)
@@ -102,7 +104,8 @@ func TestReplayReappliesOnlyTheSelectedReportWithItsOriginalObservation(t *testi
 	assert.True(t, at.Add(-2*time.Minute).Equal(*msg.OpenedAt))
 	assert.Nil(t, msg.ClickedAt, "the later recording was not replayed")
 	assert.Equal(t, beforeJournal, env.DB.EventJournalEntry.Query().Where(eventjournalentry.WorkspaceID(fixtures.AcmeID)).Order(eventjournalentry.ByID()).IDsX(t.Context()), "replay does not republish")
-	assert.Len(t, env.JobsOf(t, jobs.WebhookEventArgs{}.Kind()), beforeWebhooks, "no general fan-out")
+	afterWebhooks := env.JobsOf(t, jobs.WebhookEventArgs{}.Kind())
+	assert.Equal(t, beforeWebhooks, afterWebhooks, "no general fan-out")
 	assert.NotContains(t, string(env.DB.EventJournalEntry.Query().Where(eventjournalentry.Name(systemevent.EmailOpened)).FirstX(t.Context()).Inputs), fixtures.ContactAliceEmail)
 }
 
@@ -117,7 +120,8 @@ func TestReplayRefusesUnsupportedConsumersVersionsAndOversizedRangesWithoutParti
 	in := events.ReplayRequest{Consumer: jobs.MessageObservationArgs{}.Kind(), From: at, Before: at.Add(time.Minute), Limit: 1}
 	_, err := env.Bus.Replay(t.Context(), fixtures.AcmeID, in)
 	require.ErrorIs(t, err, events.ErrReplayRangeTooLarge)
-	assert.Empty(t, env.JobsOf(t, in.Consumer))
+	consumerJobs := env.JobsOf(t, in.Consumer)
+	assert.Empty(t, consumerJobs)
 	in.Limit = 2
 	in.Consumer = jobs.NoticeEventArgs{}.Kind()
 	_, err = env.Bus.Replay(t.Context(), fixtures.AcmeID, in)
@@ -133,7 +137,8 @@ func TestReplayRefusesUnsupportedConsumersVersionsAndOversizedRangesWithoutParti
 	in.DryRun = true
 	_, err = bus.Replay(t.Context(), fixtures.AcmeID, in)
 	require.ErrorContains(t, err, "unsupported input version 1")
-	assert.Empty(t, env.JobsOf(t, in.Consumer))
+	consumerJobs = env.JobsOf(t, in.Consumer)
+	assert.Empty(t, consumerJobs)
 
 	in.From = in.Before
 	_, err = env.Bus.Replay(t.Context(), fixtures.AcmeID, in)
@@ -194,10 +199,13 @@ func TestReplayAndJournalRespectWorkspacePurge(t *testing.T) {
 	require.NoError(t, env.Bus.WithinWorkspacePurgeTx(t.Context(), func(_ *ent.Client, purger events.WorkspacePurger) error {
 		return purger.PurgeWorkspaceJobs(t.Context(), fixtures.InitechID)
 	}))
-	assert.Zero(t, env.DB.EventJournalEntry.Query().Where(eventjournalentry.WorkspaceID(fixtures.InitechID)).CountX(t.Context()))
-	assert.Equal(t, 1, env.DB.EventJournalEntry.Query().Where(eventjournalentry.WorkspaceID(fixtures.AcmeID)).CountX(t.Context()))
-	instanceCount := env.DB.EventJournalEntry.Query().Where(eventjournalentry.WorkspaceIDIsNil(), eventjournalentry.Name(events.NameUserPasskeyAdded)).CountX(t.Context())
-	assert.Equal(t, 1, instanceCount)
+	erased := env.DB.EventJournalEntry.Query().Where(eventjournalentry.WorkspaceID(fixtures.InitechID)).IDsX(t.Context())
+	assert.Empty(t, erased)
+	acme := env.DB.EventJournalEntry.Query().Where(eventjournalentry.WorkspaceID(fixtures.AcmeID)).OnlyX(t.Context())
+	assert.Equal(t, events.NameMessageUnsubscribed, acme.Name)
+	instance, err := env.DB.EventJournalEntry.Query().Where(eventjournalentry.WorkspaceIDIsNil(), eventjournalentry.Name(events.NameUserPasskeyAdded)).Only(t.Context())
+	require.NoError(t, err)
+	assert.Nil(t, instance.WorkspaceID)
 	result, err := env.Bus.Replay(t.Context(), fixtures.InitechID, events.ReplayRequest{Consumer: jobs.BroadcastUnsubscribeEventArgs{}.Kind(), From: at, Before: at.Add(time.Minute)})
 	require.NoError(t, err)
 	assert.Zero(t, result.Matched)

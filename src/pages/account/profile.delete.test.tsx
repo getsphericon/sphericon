@@ -14,6 +14,7 @@ import type {
   SiteUserResource,
 } from '../../generated/site/types.gen.ts'
 import { Route as loginRoute } from '../../routes/login.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -28,7 +29,6 @@ const user: SiteUserResource = {
   timezone: null,
   regionalFormat: null,
   signupSurveyDue: false,
-  acceptancesPending: [],
   createdAt: '2026-01-01T00:00:00Z',
 }
 
@@ -42,7 +42,7 @@ const status = (over: Partial<SiteSecondFactorStatus> = {}): SiteSecondFactorSta
 })
 
 const waiting: SiteDeletedWorkspaceResource = {
-  id: 'BluthW12',
+  id: '12',
   name: 'Bluth',
   discardedAt: '2026-01-01T00:00:00Z',
   eraseAt: '2026-01-31T00:00:00Z',
@@ -51,7 +51,7 @@ const waiting: SiteDeletedWorkspaceResource = {
 
 const shared: SiteDeletedWorkspaceResource = {
   ...waiting,
-  id: 'DundrW13',
+  id: '13',
   name: 'Dunder',
   onlyOwner: false,
 }
@@ -86,6 +86,7 @@ test('deleting the user sends the typed email and password, then lands on the lo
   await screen.getByRole('button', { name: 'Delete my user' }).click()
   await screen.getByLabelText(/^Type your email/).fill('info@getsphericon.com')
   await screen.getByLabelText(/^Password to confirm/).fill('secret-pass')
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Delete my user' }).click()
 
   await expect
@@ -121,6 +122,7 @@ test('a workspace waiting for erasure is named with the no-restore warning', asy
   await expect
     .element(screen.getByText(/can no longer be restored once you are gone: Bluth/))
     .toBeInTheDocument()
+  await expectAccessible()
 })
 
 test('a waiting workspace with another owner is not named in the warning', async () => {
@@ -128,7 +130,7 @@ test('a waiting workspace with another owner is not named in the warning', async
   const { screen } = await renderWithRouter(<ProfilePage />)
 
   await screen.getByRole('button', { name: 'Delete my user' }).click()
-  await expect.element(screen.getByText(/once you are gone: Bluth\./)).toBeInTheDocument()
+  await expect.element(screen.getByText(/once you are gone: Bluth$/)).toBeInTheDocument()
   await expect.element(screen.getByText(/Dunder/)).not.toBeInTheDocument()
 })
 
@@ -146,7 +148,7 @@ test('a refusal for a sole owned workspace names the workspaces and stays put', 
   serve([])(() =>
     problem(422, {
       detail: 'only owner',
-      workspaces: [{ id: 'PiperW10', name: 'Pied Piper' }],
+      workspaces: [{ id: '10', name: 'Pied Piper' }],
     }),
   )
   const { screen, router } = await renderWithRouter(<ProfilePage />)
@@ -157,7 +159,7 @@ test('a refusal for a sole owned workspace names the workspaces and stays put', 
   await screen.getByRole('dialog').getByRole('button', { name: 'Delete my user' }).click()
 
   await expect.element(screen.getByText(/only owner of: Pied Piper/)).toBeInTheDocument()
-  expect(router.state.location.pathname).toBe('/workspaces/TestWs01')
+  expect(router.state.location.pathname).toBe('/workspaces/101')
 })
 
 test('a user with no password asks for the mailed link with their typed email', async () => {
@@ -174,6 +176,7 @@ test('a user with no password asks for the mailed link with their typed email', 
   await screen.getByRole('button', { name: 'Delete my user' }).click()
   await expect.element(screen.getByLabelText(/^Password to confirm/)).not.toBeInTheDocument()
   await screen.getByLabelText(/^Type your email/).fill('info@getsphericon.com')
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Email me a link' }).click()
 
   await expect.poll(() => bodies).toEqual([{ email: 'info@getsphericon.com' }])

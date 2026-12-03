@@ -1,6 +1,7 @@
 package messagetoken_test
 
 import (
+	"strconv"
 	"testing"
 	"time"
 
@@ -11,7 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 )
 
 // recipient is the Contact the tests' Link identity tokens name.
@@ -60,7 +60,7 @@ func TestNoOtherLinkTokenOfTheContactIsALinkIdentityToken(t *testing.T) {
 // when v is nil.
 func linkIdentityClaims(k string, v any) jwt.MapClaims {
 	c := jwt.MapClaims{
-		"aud": "link-identity", "ws": publicid.Encode(1), "cid": publicid.Encode(2),
+		"aud": "link-identity", "ws": strconv.FormatInt(1, 10), "cid": strconv.FormatInt(2, 10),
 		"exp": time.Now().Add(time.Hour).Unix(),
 	}
 	if v == nil {

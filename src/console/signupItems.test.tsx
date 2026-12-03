@@ -22,8 +22,10 @@ import type {
 } from '../generated/staff/types.gen.ts'
 import { Route as consoleSignupItemRoute } from '../routes/console/_authed/signup-items.$itemId.tsx'
 import { Route as consoleSignupItemsRoute } from '../routes/console/_authed/signup-items.index.tsx'
+import { expectAccessible } from '../test/expectAccessible.ts'
 import { testId } from '../test/payloads.ts'
 import { problem } from '../test/problem.ts'
+import { recording, requestTarget } from '../test/recording.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount } from '../test/routeMount.ts'
 import { worker } from '../test/worker.ts'
@@ -79,6 +81,7 @@ test('lists the items with their current version, or that none is published', as
   const { screen } = await renderWithRouter(<ConsoleSignupItemsPage />, LIST)
 
   await expect.element(screen.getByText('Terms of service', { exact: true })).toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByText('2026-10', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Not published', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Mailings consent', { exact: true })).toBeInTheDocument()
@@ -115,25 +118,24 @@ test('adding an item sends it and opens it', async () => {
   const sent: StaffSignupItemInput[] = []
   worker.use(
     handleStaffSignupItemsList({ body: { items: [] } }),
-    handleStaffSignupItemsCreate(async ({ request }) => {
-      sent.push(await request.json())
-      return HttpResponse.json(
+    handleStaffSignupItemsCreate(
+      recording(
+        sent,
         item({ id: testId(9), key: 'news', title: 'News', kind: SignupItemKind.OPTIONAL_CONSENT }),
-        {
-          status: 201,
-        },
-      )
-    }),
+        201,
+      ),
+    ),
   )
   const { screen, router } = await renderWithRouter(<ConsoleSignupItemsPage />, LIST)
 
-  await screen.getByRole('button', { name: 'Add item' }).click()
+  await screen.getByRole('button', { name: 'Add sign-up item' }).click()
   await screen.getByLabelText('Key').fill('news')
   await screen.getByLabelText('Title').fill('News')
   await screen.getByRole('combobox', { name: 'Kind' }).click()
   await screen.getByRole('option', { name: 'Optional consent' }).click()
   await screen.getByLabelText('Consent to the mailings').click()
-  await screen.getByRole('dialog').getByRole('button', { name: 'Add item' }).click()
+  await expectAccessible()
+  await screen.getByRole('dialog').getByRole('button', { name: 'Add sign-up item' }).click()
 
   await expect
     .poll(() => sent)
@@ -146,26 +148,31 @@ test('adding an item sends it and opens it', async () => {
 })
 
 test('an item is checked against the contract before it is sent', async () => {
-  let sent = 0
+  const sent: unknown[] = []
   worker.use(
     handleStaffSignupItemsList({ body: { items: [] } }),
-    handleStaffSignupItemsCreate(() => {
-      sent++
-      return HttpResponse.json(item(), { status: 201 })
-    }),
+    handleStaffSignupItemsCreate(recording(sent, item(), 201)),
   )
   const { screen } = await renderWithRouter(<ConsoleSignupItemsPage />, LIST)
 
-  await screen.getByRole('button', { name: 'Add item' }).click()
+  await screen.getByRole('button', { name: 'Add sign-up item' }).click()
   // Enter submits from the field: the error a blur shows moves the button away from a click.
   await screen.getByLabelText('Title').fill('   ')
   await userEvent.keyboard('{Enter}')
 
-  await expect.poll(() => screen.getByText('This field is required').elements().length).toBe(3)
+  await Promise.all(
+    [
+      screen.getByRole('textbox', { name: 'Key' }),
+      screen.getByRole('textbox', { name: 'Title' }),
+      screen.getByRole('combobox', { name: 'Kind' }),
+    ].map(async (field) => {
+      await expect.element(field).toHaveAccessibleDescription(/This field is required/)
+    }),
+  )
   await screen.getByLabelText('Key').fill('Not A Key')
   await userEvent.keyboard('{Enter}')
   await expect.element(screen.getByText(/match pattern/)).toBeInTheDocument()
-  expect(sent).toBe(0)
+  expect(sent).toEqual([])
 })
 
 test('saving the draft sends its Markdown, and the preview renders it', async () => {
@@ -190,11 +197,10 @@ test('saving the draft sends its Markdown, and the preview renders it', async ()
     .toBeInTheDocument()
 })
 
-// A new version of an item that stops no one (ADR 0062; which kinds, utils/signupItems.test.ts) is
-// published without a warning, and the history shows it.
-test('publishing a version of a notice sends the label at once and lists it', async () => {
+// A new version is published at once, and the history shows it.
+test('publishing a version sends the label at once and lists it', async () => {
   const labels: string[] = []
-  let stored = item({ kind: SignupItemKind.NOTICE, draft: '# Terms' })
+  let stored = item({ draft: '# Terms' })
   let versions: StaffLegalDocumentVersion[] = []
   worker.use(
     handleStaffSignupItemsGet(() => HttpResponse.json(stored)),
@@ -219,50 +225,6 @@ test('publishing a version of a notice sends the label at once and lists it', as
   await expect.element(screen.getByRole('cell', { name: '2026-10' })).toBeInTheDocument()
 })
 
-test('publishing a required acceptance warns that it stops every User who has not accepted it', async () => {
-  const labels: string[] = []
-  serveItem(item({ draft: '# Terms', currentVersion: version('v1') }), [version('v1')])
-  worker.use(
-    handleStaffSignupItemsPublish(async ({ request }) => {
-      const { label } = await request.json()
-      labels.push(label)
-      return HttpResponse.json(item({ currentVersion: version(label) }), { status: 201 })
-    }),
-  )
-  const { screen } = await renderWithRouter(<ConsoleSignupItemPage />, ITEM)
-
-  await screen.getByLabelText('Version label').fill('v2')
-  await screen.getByRole('button', { name: 'Publish' }).click()
-
-  const dialog = screen.getByRole('dialog')
-  await expect
-    .element(dialog.getByText('every User who has not accepted it', { exact: false }))
-    .toBeInTheDocument()
-  expect(labels).toEqual([])
-  await dialog.getByRole('button', { name: 'Publish' }).click()
-  await expect.poll(() => labels).toEqual(['v2'])
-})
-
-test('a warning cancelled publishes nothing', async () => {
-  const labels: string[] = []
-  serveItem(item({ draft: '# Terms' }))
-  worker.use(
-    handleStaffSignupItemsPublish(async ({ request }) => {
-      const { label } = await request.json()
-      labels.push(label)
-      return HttpResponse.json(item({ currentVersion: version(label) }), { status: 201 })
-    }),
-  )
-  const { screen } = await renderWithRouter(<ConsoleSignupItemPage />, ITEM)
-
-  await screen.getByLabelText('Version label').fill('v1')
-  await screen.getByRole('button', { name: 'Publish' }).click()
-  await screen.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click()
-
-  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
-  expect(labels).toEqual([])
-})
-
 test('a draft with unsaved edits cannot be published until it is saved', async () => {
   serveItem(item({ draft: '# Terms' }))
   const { screen } = await renderWithRouter(<ConsoleSignupItemPage />, ITEM)
@@ -272,7 +234,7 @@ test('a draft with unsaved edits cannot be published until it is saved', async (
 
   await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeDisabled()
   await expect
-    .element(screen.getByText('Save the draft first: publishing takes the saved text.'))
+    .element(screen.getByText('Save the draft first: publishing takes the saved text'))
     .toBeInTheDocument()
 })
 
@@ -333,27 +295,28 @@ test('retitling sends the new title', async () => {
 // A delete cannot be undone, so it takes the additional confirmation (docs/standards/ui.md,
 // "Deleting"): the item's key is typed before the button enables.
 test('deleting asks for the key first, then goes back to the list', async () => {
-  let deleted = 0
+  const deleteRequests: string[] = []
   serveItem(item())
   worker.use(
-    handleStaffSignupItemsDelete(() => {
-      deleted += 1
+    handleStaffSignupItemsDelete(({ request }) => {
+      deleteRequests.push(requestTarget(request))
       return new HttpResponse(null, { status: 204 })
     }),
   )
   const { screen, router } = await renderWithRouter(<ConsoleSignupItemPage />, ITEM)
 
-  await screen.getByRole('button', { name: 'Delete' }).click()
+  await screen.getByRole('button', { name: 'Sign-up item actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Delete' }).click()
   const dialog = screen.getByRole('dialog')
   await expect
     .element(dialog.getByText('leaves the sign-up form, its public page', { exact: false }))
     .toBeInTheDocument()
   await expect.element(dialog.getByRole('button', { name: 'Delete' })).toBeDisabled()
-  expect(deleted).toBe(0)
+  expect(deleteRequests).toEqual([])
   await dialog.getByLabelText('Type terms to confirm').fill('terms')
   await dialog.getByRole('button', { name: 'Delete' }).click()
 
-  await expect.poll(() => deleted).toBe(1)
+  await expect.poll(() => deleteRequests).toEqual([`DELETE /staff/signup-items/${testId(7)}`])
   await expect.poll(() => router.state.location.pathname).toBe(LIST.initialPath)
 })
 

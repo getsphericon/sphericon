@@ -19,8 +19,8 @@ func TestSiteBroadcastsFromEmailMustBeAVerifiedSendingDomain(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	createParams := siteapi.SiteBroadcastsCreateParams{WorkspaceId: fixtures.AcmePublicID}
-	updateParams := siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: fixtures.BroadcastDraftID}
+	createParams := siteapi.SiteBroadcastsCreateParams{WorkspaceId: fixtures.AcmeID}
+	updateParams := siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: fixtures.BroadcastDraftID}
 
 	create := func(from string) error {
 		_, err := c.SiteBroadcastsCreate(ctx, &siteapi.CreateBroadcastInput{
@@ -57,7 +57,7 @@ func TestSiteBroadcastsFromEmailMustBeAVerifiedSendingDomain(t *testing.T) {
 
 	// The draft's From lost its verification: the subject is still editable, with or without
 	// the unchanged From in the request.
-	lost := siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: fixtures.BroadcastDraftFromLostDomainID}
+	lost := siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: fixtures.BroadcastDraftFromLostDomainID}
 	for _, in := range []*siteapi.UpdateBroadcastInput{
 		{Content: testhelper.SiteEmailEdit(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("New subject")})},
 		{Content: testhelper.SiteEmailEdit(siteapi.EmailBroadcastContentInput{

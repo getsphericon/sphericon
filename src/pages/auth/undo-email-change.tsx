@@ -9,7 +9,7 @@ import { Route as undoEmailChangeRoute } from '../../routes/undo-email-change.ts
 // Opening the link is the recovery of the former login address.
 export function UndoEmailChangePage() {
   const { t } = useTranslation()
-  const { token } = undoEmailChangeRoute.useSearch()
+  const { token = '' } = undoEmailChangeRoute.useSearch()
 
   return (
     <OneShotLinkPage

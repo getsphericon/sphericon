@@ -38,7 +38,7 @@ func moduleThrough(env *testhelper.TestEnv, sender messaging.EmailSender) *outbo
 		env.Bus,
 		testhelper.Module[*holds.Holds](env),
 		senders{sender: sender},
-		messagetoken.New("test-secret", "http://local", time.Now), env.OutboundModules(env.Bus, time.Now),
+		messagetoken.New("test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env),
 		outboundmessages.Deps{},
 		outboundmessages.Config{},
 		time.Now,
@@ -55,7 +55,7 @@ func TestSenderThatDeliversNowhereIsSentThroughWithoutAVerifiedSendingDomain(t *
 	require.NoError(t, err)
 
 	assert.Equal(t, outboundmessages.Sent, res.Outcome)
-	require.Len(t, kept.sent, 1)
+	require.Equal(t, []string{"a@example.com"}, testhelper.MailRecipients(kept.sent))
 	assert.Equal(t, "noreply@news.acme.com", kept.sent[0].From, "the From is carried through as given")
 }
 
@@ -75,7 +75,7 @@ func TestSenderThatConfirmsOnAcceptanceIsStampedDeliveredOnce(t *testing.T) {
 	assert.NotNil(t, row.DeliveredAt)
 	assert.Nil(t, row.BouncedAt)
 	assert.Nil(t, row.ComplainedAt)
-	assert.Equal(t, 1, env.QueuedCount(t, systemevent.EmailDelivered, map[string]any{"outboundMessageId": res.MessageID}))
+	env.QueuedOne(t, systemevent.EmailDelivered, map[string]any{"outboundMessageId": res.MessageID})
 }
 
 func TestSenderThatDoesNotConfirmIsNotStampedDelivered(t *testing.T) {
@@ -87,5 +87,6 @@ func TestSenderThatDoesNotConfirmIsNotStampedDelivered(t *testing.T) {
 
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	assert.Nil(t, env.DB.OutboundMessage.GetX(ctx, res.MessageID).DeliveredAt)
-	assert.Zero(t, env.QueuedCount(t, systemevent.EmailDelivered, map[string]any{"outboundMessageId": res.MessageID}))
+	delivered := env.QueuedMatching(t, systemevent.EmailDelivered, map[string]any{"outboundMessageId": res.MessageID})
+	assert.Empty(t, delivered)
 }

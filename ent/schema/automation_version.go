@@ -1,14 +1,13 @@
 package schema
 
 import (
-	"fmt"
-
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
@@ -26,28 +25,13 @@ type AutomationVersion struct {
 	ent.Schema
 }
 
-// Annotations adds to the enum checks the shape of the steps, of the Trigger's filter and of the exit
-// and goal matchers, the cooldown's floor (ADR 0127) and that an Enrollment key is no empty name
-// (ADR 0165).
 func (AutomationVersion) Annotations() []schema.Annotation {
-	a := TableWithEnumChecks("automation_versions", AutomationVersion{}.Fields())
-	a.Checks["automation_versions_steps_check"] = stepsCheck("steps")
-	a.Checks["automation_versions_trigger_filter_check"] = conditionCheck("trigger_filter")
-	a.Checks["automation_versions_trigger_filter_entries_check"] = conditionEntriesCheck("trigger_filter")
-	a.Checks["automation_versions_exits_check"] = jsonCheck("exits", "array")
-	a.Checks["automation_versions_goal_check"] = jsonCheck("goal", "object")
-	a.Checks["automation_versions_cooldown_check"] = fmt.Sprintf("cooldown_seconds >= %d", bounds.EntryCooldownMin)
-	a.Checks["automation_versions_enrollment_key_check"] = "enrollment_key IS NULL OR enrollment_key <> ''"
-	a.Checks["automation_versions_trigger_date_check"] = "trigger_date IS NULL OR " + jsonCheck("trigger_date", "object")
-	// A Trigger is an Event matcher or a date (ADR 0126): a date Trigger has no action, filter or
-	// Enrollment key, and keeps the default Entry policy and cooldown, which it does not take.
-	a.Checks["automation_versions_trigger_kind_check"] = fmt.Sprintf(
-		"(trigger_date IS NULL AND trigger_action <> '') OR (trigger_date IS NOT NULL AND trigger_action = '' AND "+
-			"trigger_filter IS NULL AND enrollment_key IS NULL AND entry_policy = 'once' AND cooldown_seconds = %d)",
-		bounds.TriggerCooldownDefault)
-	// Its definition is the Automation's content (ADR 0132): an edit of the draft records its author
-	// on the Automation.
-	return []schema.Annotation{a, AuthoredThrough{Edge: "automation"}}
+	return []schema.Annotation{
+		entsql.Annotation{Table: "automation_versions"},
+		// Its definition is the Automation's content (ADR 0132): an edit of the draft records its author
+		// on the Automation.
+		AuthoredThrough{Edge: "automation"},
+	}
 }
 
 func (AutomationVersion) Mixin() []ent.Mixin {

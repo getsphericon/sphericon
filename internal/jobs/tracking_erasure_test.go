@@ -11,9 +11,11 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -52,7 +54,7 @@ func loggedDestinations(t *testing.T, env *testhelper.TestEnv, action string) []
 	t.Helper()
 	lena := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
 	res, err := lena.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceId: fixtures.LacunaPublicID, Action: siteapi.NewOptString(action),
+		WorkspaceId: fixtures.LacunaID, Action: siteapi.NewOptString(action),
 		IncludeMachine: siteapi.NewOptBool(true), PageSize: siteapi.NewOptInt32(100),
 	})
 	require.NoError(t, err)
@@ -81,18 +83,24 @@ func clickPhones(t *testing.T, env *testhelper.TestEnv) []*string {
 func TestAnErasureLeavesNoSMSClickThatNamesTheNumber(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.LacunaTwilio(t)
-	require.NoError(t, env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaSmsLinksID))
+	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaSmsLinksID)
+	require.NoError(t, sendErr)
 	paths := smsShortPaths(t, env)
-	require.Len(t, paths, 2)
+	tracked := lacunaTrackedLinks(t, env, fixtures.BroadcastLacunaSmsLinksID, outboundmessage.Destination(fixtures.ContactLacunaBeaPhone))
+	requireTrackedAs(t, tracked, paths, []string{smsOffer, smsCart})
 	follow(t, env, paths[1], browserUA)
 	number := fixtures.ContactLacunaBeaPhone
-	require.Equal(t, []string{number}, loggedDestinations(t, env, systemevent.SmsClicked), "the click names the number")
-	require.Equal(t, []*string{&number}, clickPhones(t, env), "the click's phone is the number")
+	logged := loggedDestinations(t, env, systemevent.SmsClicked)
+	require.Equal(t, []string{number}, logged, "the click names the number")
+	phones := clickPhones(t, env)
+	require.Equal(t, []*string{&number}, phones, "the click's phone is the number")
 
 	eraseInLacuna(t, env, fixtures.ContactLacunaBeaID)
 
-	assert.Equal(t, []string{""}, loggedDestinations(t, env, systemevent.SmsClicked), "the click keeps no number")
-	assert.Equal(t, []*string{nil}, clickPhones(t, env), "nor a phone")
+	logged = loggedDestinations(t, env, systemevent.SmsClicked)
+	assert.Equal(t, []string{""}, logged, "the click keeps no number")
+	phones = clickPhones(t, env)
+	assert.Equal(t, []*string{nil}, phones, "nor a phone")
 }
 
 // A click of a Telegram message names the user the message went to; once its Contact is erased the
@@ -100,16 +108,20 @@ func TestAnErasureLeavesNoSMSClickThatNamesTheNumber(t *testing.T) {
 func TestAnErasureLeavesNoTelegramClickThatNamesTheUser(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.LacunaTelegram(t)
-	require.NoError(t, env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaTelegramClicksID))
-	tias, _ := shortPaths(t, env, tiaOtherChat)
-	require.Len(t, tias, 1)
+	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaTelegramClicksID)
+	require.NoError(t, sendErr)
+	tias, tiaButtons := shortPaths(t, env, tiaOtherChat)
+	// The message to Tia's two chats is one, stored under the chat it reached first.
+	tiaTracked := lacunaTrackedLinks(t, env, fixtures.BroadcastLacunaTelegramClicksID, outboundmessage.ContactID(fixtures.ContactLacunaTwoChatsID))
+	requireTrackedAs(t, tiaTracked, append(tias, tiaButtons...), []string{textLink, buttonLink})
 	follow(t, env, tias[0], browserUA)
-	require.Equal(t, []string{tiaChat}, loggedDestinations(t, env, systemevent.TelegramClicked),
-		"the click names the user the message went to")
+	logged := loggedDestinations(t, env, systemevent.TelegramClicked)
+	require.Equal(t, []string{tiaChat}, logged, "the click names the user the message went to")
 
 	eraseInLacuna(t, env, fixtures.ContactLacunaTwoChatsID)
 
-	assert.Equal(t, []string{""}, loggedDestinations(t, env, systemevent.TelegramClicked), "the click keeps no user id")
+	logged = loggedDestinations(t, env, systemevent.TelegramClicked)
+	assert.Equal(t, []string{""}, logged, "the click keeps no user id")
 }
 
 // A refusal of a number queues its reach-back, which names the number; an Erasure of its Contact
@@ -118,11 +130,13 @@ func TestAnErasureBeforeTheReachBackLeavesNoQueuedJobNamingTheNumber(t *testing.
 	env := testhelper.Setup(t)
 	number := fixtures.ContactLacunaBeaPhone
 	lacunaTracking(t, env, externalapi.EngagementTrackingChannelSMS, number, externalapi.EngagementTrackingStateDenied)
-	require.Contains(t, queuedNaming(t, env, number), "reach-back", "the reach-back waits, naming the number")
+	naming := queuedNaming(t, env, number)
+	require.Contains(t, naming, "reach-back", "the reach-back waits, naming the number")
 
 	eraseInLacuna(t, env, fixtures.ContactLacunaBeaID)
 
-	assert.Empty(t, queuedNaming(t, env, number), "no queued job names the number")
+	naming = queuedNaming(t, env, number)
+	assert.Empty(t, naming, "no queued job names the number")
 }
 
 // The same of a refusal of an address, given in another case than the Contact's: the reach-back
@@ -133,22 +147,26 @@ func TestAnErasureBeforeTheReachBackLeavesNoQueuedJobNamingTheAddress(t *testing
 	created, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress("Rae@Lacuna.example")})
 	require.NoError(t, err)
 	lacunaTracking(t, env, externalapi.EngagementTrackingChannelEmail, "RAE@lacuna.example", externalapi.EngagementTrackingStateDenied)
-	require.Contains(t, queuedNaming(t, env, "rae@lacuna.example"), "reach-back", "the reach-back waits, naming the address")
+	naming := queuedNaming(t, env, "rae@lacuna.example")
+	require.Contains(t, naming, "reach-back", "the reach-back waits, naming the address")
 
 	eraseInLacuna(t, env, int64(created.ID))
 
-	assert.Empty(t, queuedNaming(t, env, "rae@lacuna.example"), "no queued job names the address")
+	naming = queuedNaming(t, env, "rae@lacuna.example")
+	assert.Empty(t, naming, "no queued job names the address")
 }
 
 // The same of a refusal of one of a Contact's Telegram chats: the reach-back names the user id.
 func TestAnErasureBeforeTheReachBackLeavesNoQueuedJobNamingTheTelegramUser(t *testing.T) {
 	env := testhelper.Setup(t)
 	lacunaTracking(t, env, externalapi.EngagementTrackingChannelTelegram, tiaOtherChat, externalapi.EngagementTrackingStateDenied)
-	require.Contains(t, queuedNaming(t, env, tiaOtherChat), "reach-back", "the reach-back waits, naming the user")
+	naming := queuedNaming(t, env, tiaOtherChat)
+	require.Contains(t, naming, "reach-back", "the reach-back waits, naming the user")
 
 	eraseInLacuna(t, env, fixtures.ContactLacunaTwoChatsID)
 
-	assert.Empty(t, queuedNaming(t, env, tiaOtherChat), "no queued job names the user")
+	naming = queuedNaming(t, env, tiaOtherChat)
+	assert.Empty(t, naming, "no queued job names the user")
 }
 
 // Consent a number gave before any Contact had it names the number alone; once a Contact that took
@@ -157,12 +175,14 @@ func TestAnErasureLeavesNoQueuedJobOfTheConsentItsNumberGaveBeforeItWasAContact(
 	env := testhelper.Setup(t)
 	const number = "+16175557790"
 	lacunaTracking(t, env, externalapi.EngagementTrackingChannelSMS, number, externalapi.EngagementTrackingStateGranted)
-	require.Contains(t, queuedNaming(t, env, number), systemevent.SmsEngagementTrackingGranted, "the consent's Event names the number")
+	naming := queuedNaming(t, env, number)
+	require.Contains(t, naming, systemevent.SmsEngagementTrackingGranted, "the consent's Event names the number")
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeContactsWrite))
 	created, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Phone: externalapi.NewOptNilString(number)})
 	require.NoError(t, err)
 
 	eraseInLacuna(t, env, int64(created.ID))
 
-	assert.Empty(t, queuedNaming(t, env, number), "no queued job names the number")
+	naming = queuedNaming(t, env, number)
+	assert.Empty(t, naming, "no queued job names the number")
 }

@@ -1,3 +1,9 @@
+# The database carries no CHECK constraints (ent/schema/AGENTS.md): an enum's set of values is
+# checked in Go, by the ent enum and the domain module that writes the row, so the rule that asks
+# the database for it is off.
+rules:
+  enum-not-enforced:
+    enabled: false
 exclusions:
   - rule: narrow-key
     object: public.goose_db_version.column:id

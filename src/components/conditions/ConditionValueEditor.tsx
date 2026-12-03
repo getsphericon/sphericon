@@ -1,30 +1,41 @@
 import { Autocomplete, Group, TextInput } from '@mantine/core'
 import { MantineValueEditor } from '@react-querybuilder/mantine'
 import type { MantineValueEditorProps } from '@react-querybuilder/mantine'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import {
-  eventFieldPrefix,
-  isPropertyField,
-  namedOperator,
-  propertyValue,
-  propertyValueOf,
-} from './condition.ts'
+import { leafKindOf, namedOperator, propertyValue, propertyValueOf } from './condition.ts'
 import { EventCountEditor } from './EventCountEditor.tsx'
 import { isPresence } from './fieldOperators.ts'
 import type { ValueEditorContext } from './valueEditorContext.ts'
 
-// ConditionValueEditor is the builder's value editor: an event field edits its count and window, a
-// property of the triggering or an awaited Event its key and the value its test compares with, and every other field keeps the
-// Mantine editor.
+// ConditionValueEditor is the builder's value editor, by the kind of leaf its field edits: an event
+// test edits its count and window, a property test (of the triggering Event, an awaited one or an
+// HTTP step's response) its key and the value its test compares with, and every other leaf keeps
+// the Mantine editor.
 export function ConditionValueEditor(props: MantineValueEditorProps) {
-  if (props.field.startsWith(eventFieldPrefix)) {
-    return <EventCountEditor {...props} />
+  let editor: ReactNode
+  switch (leafKindOf(props.field)) {
+    case 'event':
+      editor = <EventCountEditor {...props} />
+      break
+    case 'property':
+      editor = <PropertyEditor {...props} />
+      break
+    case 'attribute':
+    case 'birthday':
+    case 'customField':
+    case 'engagementTracking':
+    case 'sentBy':
+    case 'sms':
+    case 'stepMessage':
+    case 'tag':
+    case 'telegram':
+    case undefined:
+      editor = <MantineValueEditor {...props} />
+      break
   }
-  if (isPropertyField(props.field)) {
-    return <PropertyEditor {...props} />
-  }
-  return <MantineValueEditor {...props} />
+  return editor
 }
 
 // PropertyEditor edits the key of the Event's property in an input of its own, with the keys the

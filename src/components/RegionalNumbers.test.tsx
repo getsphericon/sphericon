@@ -18,7 +18,6 @@ const me: SiteUserResource = {
   timezone: null,
   regionalFormat: 'de-DE',
   signupSurveyDue: false,
-  acceptancesPending: [],
   createdAt: '2026-01-01T00:00:00Z',
 }
 

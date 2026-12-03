@@ -4,10 +4,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strconv"
 	"strings"
 	"time"
-
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/consentrecord"
@@ -147,7 +146,7 @@ func (a *Module) acceptInvitationIn(ctx context.Context, tx *ent.Client, inv *en
 		Actor:       actor,
 		Action:      events.ActionInvitationAccept,
 		TargetType:  invitation.Label,
-		TargetID:    publicid.Encode(inv.ID),
+		TargetID:    strconv.FormatInt(inv.ID, 10),
 		TargetName:  u.Name,
 		Diff:        map[string]any{invitation.FieldRole: events.Became(string(inv.Role))},
 	})
@@ -172,7 +171,7 @@ func (a *Module) invitee(ctx context.Context, tx *ent.Client, inv *ent.Invitatio
 		return nil, false, lifecycle.ErrInvalidTransition
 	}
 	email := *inv.Email
-	u, err = tx.User.Query().Where(user.EmailEqualFold(email)).Only(ctx)
+	u, err = tx.User.Query().Where(user.Email(email)).Only(ctx)
 	if err != nil && !ent.IsNotFound(err) {
 		return nil, false, err
 	}
@@ -227,7 +226,8 @@ func ownSession(invitedEmail, sessionEmail string) error {
 	if sessionEmail == "" {
 		return ErrSignInRequired
 	}
-	if !strings.EqualFold(sessionEmail, invitedEmail) {
+	// Both are stored addresses, in Email case.
+	if sessionEmail != invitedEmail {
 		return ErrWrongAccount
 	}
 	return nil
@@ -265,7 +265,7 @@ func (a *Module) raiseToAdmin(ctx context.Context, ts *ent.Scoped, inv *ent.Invi
 		Actor:       actor,
 		Action:      events.ActionMembershipUpdate,
 		TargetType:  membership.Label,
-		TargetID:    publicid.Encode(existing.ID),
+		TargetID:    strconv.FormatInt(existing.ID, 10),
 		TargetName:  u.Name,
 		Diff:        map[string]any{membership.FieldRole: events.Change(string(existing.Role), string(membership.RoleAdmin))},
 	})

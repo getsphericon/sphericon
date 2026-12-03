@@ -1,12 +1,13 @@
-import { EmptyState, Group, Menu, Select } from '@mantine/core'
+import { EmptyState, Group, Menu, Select, Stack } from '@mantine/core'
+import { IconShieldOff, IconUserMinus } from '@tabler/icons-react'
 import { useSuspenseQueries } from '@tanstack/react-query'
-import { DataTable } from 'mantine-datatable'
 import { useTranslation } from 'react-i18next'
 
+import { DataTable } from '../../components/DataTable.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
-import { TableActions } from '../../components/TableActions.tsx'
+import { TableRefresh } from '../../components/TableRefresh.tsx'
 import {
   siteMembershipsDeleteMutation,
   siteMembershipsListOptions,
@@ -60,8 +61,8 @@ export function MembersSection({ workspace }: { workspace: SiteWorkspaceResource
     })
 
   return (
-    <>
-      <TableActions queryKey={siteMembershipsListOptions({ path: { workspaceId } }).queryKey} />
+    <Stack>
+      <TableRefresh queryKey={siteMembershipsListOptions({ path: { workspaceId } }).queryKey} />
       <QueryBoundary
         fallback={<TableSkeleton />}
         errorTitle={t(($) => $.settings.members.loadError)}
@@ -82,7 +83,7 @@ export function MembersSection({ workspace }: { workspace: SiteWorkspaceResource
           onRemove={onRemove}
         />
       </QueryBoundary>
-    </>
+    </Stack>
   )
 }
 function MembersTable({
@@ -136,6 +137,7 @@ function MembersTable({
               <Select
                 size="xs"
                 w={130}
+                aria-label={t(($) => $.settings.members.roleLabel)}
                 allowDeselect={false}
                 data={MEMBER_ROLES}
                 value={changing ? roleChange.role : record.role}
@@ -164,12 +166,20 @@ function MembersTable({
               <Group justify="flex-end">
                 <RowActionsMenu>
                   {canReset ? (
-                    <Menu.Item color="orange" onClick={() => onResetSecondFactor(record.id)}>
+                    <Menu.Item
+                      leftSection={<IconShieldOff size={16} />}
+                      color="orange"
+                      onClick={() => onResetSecondFactor(record.id)}
+                    >
                       {t(($) => $.settings.members.resetSecondFactor)}
                     </Menu.Item>
                   ) : null}
                   {canManage ? (
-                    <Menu.Item color="red" onClick={() => onRemove(record.id)}>
+                    <Menu.Item
+                      leftSection={<IconUserMinus size={16} />}
+                      color="red"
+                      onClick={() => onRemove(record.id)}
+                    >
                       {t(($) => $.settings.members.remove)}
                     </Menu.Item>
                   ) : null}

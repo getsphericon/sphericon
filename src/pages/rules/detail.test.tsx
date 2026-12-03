@@ -11,6 +11,7 @@ import {
 import { HostUse } from '../../generated/site/types.gen.ts'
 import type { RuleFiringResource, SiteRuleResource } from '../../generated/site/types.gen.ts'
 import { Route as rulesDetailRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/index.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   connectionAuthor,
   EMPTY_CONDITION,
@@ -27,7 +28,7 @@ import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { RuleDetailPage } from './detail.tsx'
 
-const DETAIL_ROUTE = routeMount(rulesDetailRoute, { workspaceId: 'TestWs01', ruleId: testId(7) })
+const DETAIL_ROUTE = routeMount(rulesDetailRoute, { workspaceId: '101', ruleId: testId(7) })
 
 const PUBLISH_DIALOG = 'Publish this rule?'
 
@@ -84,16 +85,17 @@ const FIRING: RuleFiringResource = { ...RUNNING, completedAt: '2026-01-02T00:00:
 test('shows the rule and each Firing with its Event, Contact and every Action result', async () => {
   worker.use(
     handleSiteRulesGet({ body: RULE }),
-    handleSiteRuleFiringsList({ body: page([FIRING], 1) }),
+    handleSiteRuleFiringsList({ body: page([FIRING]) }),
   )
 
   const { screen } = await renderWithRouter(<RuleDetailPage />, DETAIL_ROUTE)
 
   await expect.element(screen.getByRole('heading', { name: 'Tag signups' })).toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByRole('cell', { name: 'signed_up' })).toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: testId(33) }))
-    .toHaveAttribute('href', `/workspaces/TestWs01/contacts/${testId(33)}`)
+    .toHaveAttribute('href', `/workspaces/101/contacts/${testId(33)}`)
   await expect.element(screen.getByText('Succeeded')).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Skipped' }).click()
   await expect.element(screen.getByText('the contact has no such tag')).toBeInTheDocument()
@@ -103,7 +105,7 @@ test('a Firing whose Actions are still running is marked in progress', async () 
   worker.use(
     handleSiteRulesGet({ body: RULE }),
     handleSiteRuleFiringsList({
-      body: page([{ ...RUNNING, results: [] }], 1),
+      body: page([{ ...RUNNING, results: [] }]),
     }),
   )
 
@@ -118,7 +120,7 @@ test('publishing the rule calls publish and shows it active', async () => {
     handleSiteRulesGet(() =>
       HttpResponse.json(published.length > 0 ? { ...RULE, status: 'active' } : RULE),
     ),
-    handleSiteRuleFiringsList({ body: page([], 0) }),
+    handleSiteRuleFiringsList({ body: page([]) }),
     handleSiteRulesReview({ body: NO_DRAFT_REVIEW }),
     handleSiteRulesPublish(({ params }) => {
       published.push(params.id)
@@ -142,7 +144,7 @@ test('Publish confirms with the draft review and publishes only once confirmed',
   const afterPublish = { ...EDITED, live: EDITED.draft, draft: null }
   worker.use(
     handleSiteRulesGet(() => HttpResponse.json(published.length > 0 ? afterPublish : EDITED)),
-    handleSiteRuleFiringsList({ body: page([], 0) }),
+    handleSiteRuleFiringsList({ body: page([]) }),
     handleSiteRulesReview({
       body: {
         revision: 1,
@@ -162,6 +164,7 @@ test('Publish confirms with the draft review and publishes only once confirmed',
   const dialog = screen.getByRole('dialog', { name: PUBLISH_DIALOG })
   const authors = dialog.getByRole('list', { name: 'Authors' })
   await expect.element(authors.getByText('Connection acting for Lena Park')).toBeVisible()
+  await expectAccessible()
   await expect.element(authors.getByText('agent.example', { exact: true })).toBeVisible()
   await expect.element(authors.getByText('Ada Lovelace in the app')).toBeVisible()
   const host = dialog.getByRole('list', { name: 'Hosts' }).getByRole('listitem')
@@ -184,7 +187,7 @@ test('a deleted rule is shown as deleted with its firings and offers no change',
     handleSiteRulesGet({
       body: { ...EDITED, status: 'inactive', discardedAt: TIMESTAMPS.updatedAt },
     }),
-    handleSiteRuleFiringsList({ body: page([FIRING], 1) }),
+    handleSiteRuleFiringsList({ body: page([FIRING]) }),
   )
 
   const { screen } = await renderWithRouter(<RuleDetailPage />, DETAIL_ROUTE)
@@ -201,7 +204,7 @@ test('a live rule with a draft shows the live version and the pending changes, a
   const afterPublish = { ...EDITED, live: EDITED.draft, draft: null }
   worker.use(
     handleSiteRulesGet(() => HttpResponse.json(published.length > 0 ? afterPublish : EDITED)),
-    handleSiteRuleFiringsList({ body: page([], 0) }),
+    handleSiteRuleFiringsList({ body: page([]) }),
     handleSiteRulesReview({ body: NO_DRAFT_REVIEW }),
     handleSiteRulesPublish(({ params }) => {
       published.push(params.id)
@@ -227,7 +230,7 @@ test('reverting drops the draft', async () => {
   const afterRevert = { ...EDITED, draft: null }
   worker.use(
     handleSiteRulesGet(() => HttpResponse.json(reverted.length > 0 ? afterRevert : EDITED)),
-    handleSiteRuleFiringsList({ body: page([], 0) }),
+    handleSiteRuleFiringsList({ body: page([]) }),
     handleSiteRulesRevert(({ params }) => {
       reverted.push(params.id)
       return HttpResponse.json(afterRevert)
@@ -245,7 +248,7 @@ test('reverting drops the draft', async () => {
 test('a refused revert shows the reason', async () => {
   worker.use(
     handleSiteRulesGet({ body: EDITED }),
-    handleSiteRuleFiringsList({ body: page([], 0) }),
+    handleSiteRuleFiringsList({ body: page([]) }),
     handleSiteRulesRevert(() => problem(422, { detail: 'no unpublished changes to revert' })),
   )
 

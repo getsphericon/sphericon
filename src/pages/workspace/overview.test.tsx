@@ -19,7 +19,8 @@ import type {
   SiteBroadcastResource,
 } from '../../generated/site/types.gen.ts'
 import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/index.tsx'
-import { page, testId } from '../../test/payloads.ts'
+import { expectAccessible } from '../../test/expectAccessible.ts'
+import { openFigure, page, testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -64,7 +65,7 @@ const withRevenue = (
 })
 
 // The test router does not run the route's search validation, so the period is spelled out.
-const base = routeMount(overviewRoute, { workspaceId: 'TestWs01' })
+const base = routeMount(overviewRoute, { workspaceId: '101' })
 const noSends: SiteAnalyticsSending = {
   broadcast: 0,
   automation: 0,
@@ -79,12 +80,14 @@ const period: SiteAnalyticsPeriod = {
   sending: noSends,
   email: {
     sentCount: 0,
-    openedCount: 0,
+    openedCount: openFigure(0),
+    machineOpenedCount: openFigure(3),
+    eventsRetentionDays: 15,
     clickedCount: 0,
     untrackedCount: 0,
-    openRate: 0,
+    openRate: openFigure(0),
     clickRate: 0,
-    clickToOpenRate: 0,
+    clickToOpenRate: openFigure(0),
   },
   newContacts: 0,
 }
@@ -106,7 +109,7 @@ const broadcast = (b: Pick<SiteBroadcastResource, 'status'> & Partial<SiteBroadc
   stats: {
     recipientsTotal: 100,
     sentCount: 100,
-    openedCount: 38,
+    openedCount: openFigure(38),
     clickedCount: 0,
     unsubscribedCount: 0,
     failedCount: 0,
@@ -115,12 +118,11 @@ const broadcast = (b: Pick<SiteBroadcastResource, 'status'> & Partial<SiteBroadc
     complainedCount: 0,
     capturedCount: 0,
     deliveryRate: 1,
-    openRate: 0.38,
+    openRate: openFigure(0.38),
     clickRate: 0,
-    clickToOpenRate: 0,
+    clickToOpenRate: openFigure(0),
     unsubscribeRate: 0,
     failureRate: 0,
-    revenue: { reportingCurrency: null, orders: 0, amount: 0 },
   },
   ...b,
 })
@@ -128,7 +130,8 @@ const broadcast = (b: Pick<SiteBroadcastResource, 'status'> & Partial<SiteBroadc
 // about is an item's object, for an item that stands for one failure.
 const about = (id: string, name: string) => ({ subject: { id, name }, count: 1 })
 
-const mount = withSearch(base, { range: '30d' })
+// The overview as its link opens it: no period in the URL, so the default one.
+const mount = base
 
 beforeEach(() => {
   worker.use(
@@ -144,6 +147,7 @@ test('nothing that needs attention shows no block', async () => {
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
   await expect.element(screen.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible()
+  await expectAccessible()
 
   await expect.element(screen.getByText('Sends', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Needs attention')).not.toBeInTheDocument()
@@ -224,13 +228,13 @@ test('each item says what is wrong and links to where it is fixed', async () => 
     .toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Open email settings' }))
-    .toHaveAttribute('href', '/workspaces/TestWs01/settings/channels/email')
+    .toHaveAttribute('href', '/workspaces/101/settings/channels/email')
   await expect
-    .element(screen.getByText('2 runs of Welcome series failed this week.'))
+    .element(screen.getByText('2 runs of Welcome series failed this week'))
     .toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Open the automation' }))
-    .toHaveAttribute('href', `/workspaces/TestWs01/automations/${testId(100)}`)
+    .toHaveAttribute('href', `/workspaces/101/automations/${testId(100)}`)
   await expect.element(screen.getByText(/sent its daily sending limit/)).toBeInTheDocument()
 })
 
@@ -260,7 +264,7 @@ test('a refused integration links to the form that saves its credentials', async
     .toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Save its credentials' }))
-    .toHaveAttribute('href', `/workspaces/TestWs01/settings/integrations/${testId(8)}/credentials`)
+    .toHaveAttribute('href', `/workspaces/101/settings/integrations/${testId(8)}/credentials`)
 })
 
 test('refused integrations in one row each link to their own credentials', async () => {
@@ -298,10 +302,10 @@ test('refused integrations in one row each link to their own credentials', async
     .toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'News bot' }))
-    .toHaveAttribute('href', `/workspaces/TestWs01/settings/integrations/${testId(9)}/credentials`)
+    .toHaveAttribute('href', `/workspaces/101/settings/integrations/${testId(9)}/credentials`)
   await expect
     .element(screen.getByRole('link', { name: 'Twilio' }))
-    .toHaveAttribute('href', `/workspaces/TestWs01/settings/integrations/${testId(8)}/credentials`)
+    .toHaveAttribute('href', `/workspaces/101/settings/integrations/${testId(8)}/credentials`)
 })
 
 test('items of one kind are one sentence that names them all, with one link', async () => {
@@ -371,7 +375,7 @@ test('items of one kind are one sentence that names them all, with one link', as
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
   await expect
-    .element(screen.getByText('2 webhooks disabled themselves after failing deliveries.'))
+    .element(screen.getByText('2 webhooks disabled themselves after failing deliveries'))
     .toBeInTheDocument()
   await expect.element(screen.getByText('https://a.test/x, https://b.test/y')).toBeInTheDocument()
   await expect
@@ -466,14 +470,14 @@ test('grouped broadcasts link each by its name, and differ by what holds them', 
     .toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Spring launch' }))
-    .toHaveAttribute('href', `/workspaces/TestWs01/broadcasts/${testId(12)}/report`)
+    .toHaveAttribute('href', `/workspaces/101/broadcasts/${testId(12)}/report`)
   await expect
     .element(screen.getByRole('link', { name: 'Summer launch' }))
-    .toHaveAttribute('href', `/workspaces/TestWs01/broadcasts/${testId(13)}/report`)
+    .toHaveAttribute('href', `/workspaces/101/broadcasts/${testId(13)}/report`)
   await expect.element(screen.getByText(/Autumn launch is on hold/)).toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Open the broadcast' }))
-    .toHaveAttribute('href', `/workspaces/TestWs01/broadcasts/${testId(14)}/report`)
+    .toHaveAttribute('href', `/workspaces/101/broadcasts/${testId(14)}/report`)
 })
 
 test('an automation that cannot send says why and links to it', async () => {
@@ -507,7 +511,7 @@ test('an automation that cannot send says why and links to it', async () => {
     .toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Open the automation' }))
-    .toHaveAttribute('href', `/workspaces/TestWs01/automations/${testId(31)}`)
+    .toHaveAttribute('href', `/workspaces/101/automations/${testId(31)}`)
 })
 
 test('an unfinished checklist is shown with its steps', async () => {
@@ -534,7 +538,7 @@ test('an unfinished checklist is shown with its steps', async () => {
   await expect.element(screen.getByText('Waiting for DNS')).toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Connect Twilio' }))
-    .toHaveAttribute('href', '/workspaces/TestWs01/settings/channels/sms')
+    .toHaveAttribute('href', '/workspaces/101/settings/channels/sms')
 })
 
 test('a finished checklist is not shown', async () => {
@@ -575,7 +579,7 @@ test('what is going out comes soonest first and what went out last with its open
   await expect.element(screen.getByText(/^Scheduled for/)).toBeInTheDocument()
   await expect.element(screen.getByText('Sending: 100 of 100')).toBeInTheDocument()
   await expect.element(screen.getByText('Spring launch')).toBeInTheDocument()
-  await expect.element(screen.getByText(/38% opened/)).toBeInTheDocument()
+  await expect.element(screen.getByText('38%', { exact: true }).first()).toBeInTheDocument()
   expect(asked.toSorted()).toEqual(['sending+scheduled by scheduledSoonest', 'sent by sentLatest'])
 })
 
@@ -583,13 +587,13 @@ test('a new Workspace sees what to do and no wall of zeros', async () => {
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
   await expect.element(screen.getByText(/Nothing has gone out yet/)).toBeInTheDocument()
-  await expect.element(screen.getByText('Nothing is sending or scheduled.')).not.toBeInTheDocument()
+  await expect.element(screen.getByText('Nothing is sending or scheduled')).not.toBeInTheDocument()
   await expect
-    .element(screen.getByRole('link', { name: 'New broadcast' }))
-    .toHaveAttribute('href', '/workspaces/TestWs01/broadcasts/new')
+    .element(screen.getByRole('link', { name: 'Add broadcast' }))
+    .toHaveAttribute('href', '/workspaces/101/broadcasts')
   await expect
-    .element(screen.getByRole('link', { name: 'Create automation' }))
-    .toHaveAttribute('href', '/workspaces/TestWs01/automations')
+    .element(screen.getByRole('link', { name: 'Add automation' }))
+    .toHaveAttribute('href', '/workspaces/101/automations')
   await expect.element(screen.getByText('Last 30 days')).not.toBeInTheDocument()
   await expect.element(screen.getByText('Sending', { exact: true })).not.toBeInTheDocument()
   await expect.element(screen.getByText('Audience', { exact: true })).not.toBeInTheDocument()
@@ -626,7 +630,7 @@ test('the period shows what was sent through every surface and the audience', as
   await expect.element(screen.getByText('110', { exact: true })).toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Email metrics' }))
-    .toHaveAttribute('href', '/workspaces/TestWs01/analytics/email-metrics?range=30d')
+    .toHaveAttribute('href', '/workspaces/101/analytics/email-metrics?range=30d')
 })
 
 test('the Sending card shows each domain with its rates over their denominators and links to the report', async () => {
@@ -642,12 +646,14 @@ test('the Sending card shows each domain with its rates over their denominators 
               sendingDomainId: testId(1),
               domain: 'mail.acme.com',
               complaintRate: { numerator: 1, denominator: 2, rate: 0.5 },
+              complaintCoverage: { numerator: 2, denominator: 2, rate: 1 },
               bounceRate: { numerator: 0, denominator: 2, rate: 0 },
             },
             {
               sendingDomainId: testId(2),
               domain: 'news.acme.com',
               complaintRate: { numerator: 0, denominator: 0, rate: null },
+              complaintCoverage: { numerator: 0, denominator: 0, rate: null },
               bounceRate: { numerator: 1, denominator: 1, rate: 1 },
             },
           ],
@@ -661,20 +667,20 @@ test('the Sending card shows each domain with its rates over their denominators 
   await expect
     .element(
       screen.getByText(
-        'mail.acme.com: Complaint rate 50% of 2 delivered · Bounce rate 0% of 2 sent',
+        'mail.acme.com: Complaint rate 50% of 2 counted deliveries · Bounce rate 0% of 2 sent',
       ),
     )
     .toBeInTheDocument()
   await expect
     .element(
       screen.getByText(
-        'news.acme.com: Complaint rate – of 0 delivered · Bounce rate 100% of 1 sent',
+        'news.acme.com: Complaint rate – of 0 counted deliveries · Bounce rate 100% of 1 sent',
       ),
     )
     .toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Deliverability' }))
-    .toHaveAttribute('href', '/workspaces/TestWs01/analytics/deliverability?range=30d')
+    .toHaveAttribute('href', '/workspaces/101/analytics/deliverability?range=30d')
 })
 
 test('the Sending card shows the rates of the last 24 hours even when the period sent nothing', async () => {
@@ -689,6 +695,7 @@ test('the Sending card shows the rates of the last 24 hours even when the period
               sendingDomainId: testId(1),
               domain: 'mail.acme.com',
               complaintRate: { numerator: 0, denominator: 3, rate: 0 },
+              complaintCoverage: { numerator: 3, denominator: 3, rate: 1 },
               bounceRate: { numerator: 0, denominator: 3, rate: 0 },
             },
           ],
@@ -702,7 +709,7 @@ test('the Sending card shows the rates of the last 24 hours even when the period
   await expect
     .element(
       screen.getByText(
-        'mail.acme.com: Complaint rate 0% of 3 delivered · Bounce rate 0% of 3 sent',
+        'mail.acme.com: Complaint rate 0% of 3 counted deliveries · Bounce rate 0% of 3 sent',
       ),
     )
     .toBeInTheDocument()
@@ -740,13 +747,13 @@ test('the contact step offers every way to add one and no single page', async ()
   await expect.element(screen.getByText('Add your first Contact')).toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Install the tracker' }))
-    .toHaveAttribute('href', '/workspaces/TestWs01/settings/tracking')
+    .toHaveAttribute('href', '/workspaces/101/settings/tracking')
   await expect
     .element(screen.getByRole('link', { name: 'Use the API' }))
-    .toHaveAttribute('href', '/workspaces/TestWs01/settings/api-keys')
+    .toHaveAttribute('href', '/workspaces/101/settings/api-keys')
   await expect
     .element(screen.getByRole('link', { name: 'Add one by hand' }))
-    .toHaveAttribute('href', '/workspaces/TestWs01/contacts')
+    .toHaveAttribute('href', '/workspaces/101/contacts')
 })
 
 test('a done contact step offers no action', async () => {
@@ -781,13 +788,25 @@ test('each period figure shows the previous period and the change since', async 
         current: {
           ...period,
           sending: { ...noSends, broadcast: 10, delivered: 9, bounced: 3, complained: 1 },
-          email: { ...period.email, sentCount: 10, openRate: 0.5, clickRate: 0.2 },
+          email: {
+            ...period.email,
+            sentCount: 10,
+            openedCount: openFigure(5),
+            openRate: openFigure(0.5),
+            clickRate: 0.2,
+          },
           newContacts: 6,
         },
         previous: {
           ...overview.previous,
           sending: { ...noSends, broadcast: 5, delivered: 4, bounced: 2, complained: 2 },
-          email: { ...period.email, sentCount: 8, openRate: 0.25, clickRate: 0.1 },
+          email: {
+            ...period.email,
+            sentCount: 8,
+            openedCount: openFigure(2),
+            openRate: openFigure(0.25),
+            clickRate: 0.1,
+          },
           newContacts: 4,
         },
       },
@@ -797,15 +816,28 @@ test('each period figure shows the previous period and the change since', async 
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
-  await expect.element(screen.getByText('Previous 30 days: 5 (+100%)')).toBeInTheDocument()
-  await expect.element(screen.getByText('Previous 30 days: 4 (+125%)')).toBeInTheDocument()
-  await expect.element(screen.getByText('Previous 30 days: 2 (+50%)')).toBeInTheDocument()
-  await expect.element(screen.getByText('Previous 30 days: 2 (-50%)')).toBeInTheDocument()
-  await expect.element(screen.getByText('Previous 30 days: 4 (+50%)')).toBeInTheDocument()
-  await expect.element(screen.getByText('Previous 30 days: 25% (+25 pp)')).toBeInTheDocument()
-  await expect.element(screen.getByText('Previous 30 days: 10% (+10 pp)')).toBeInTheDocument()
-  // Eight cards, seven of them period figures: the snapshot of the subscribed has no previous period.
-  expect(screen.getByText(/^Previous 30 days/).elements()).toHaveLength(7)
+  const previousFigures = screen.getByText(/^Previous 30 days/)
+  await expect
+    .poll(() =>
+      previousFigures
+        .elements()
+        .map((el) => el.textContent)
+        .toSorted(),
+    )
+    .toEqual(
+      [
+        'Previous 30 days: 5 (+100%)',
+        'Previous 30 days: 4 (+125%)',
+        'Previous 30 days: 2 (+50%)',
+        'Previous 30 days: 2 (-50%)',
+        'Previous 30 days: 4 (+50%)',
+        'Previous 30 days: 25% (+25 pp) Low confidence',
+        'Previous 30 days: 10% (+10 pp)',
+        'Previous 30 days: 2 (+150%) Low confidence',
+      ].toSorted(),
+    )
+  await expect.element(screen.getByText('Low confidence', { exact: true }).first()).toBeVisible()
+  await expect.element(screen.getByText('Machine opens', { exact: true })).toBeVisible()
 })
 
 test('a figure the previous period had nothing of shows no change', async () => {
@@ -817,7 +849,7 @@ test('a figure the previous period had nothing of shows no change', async () => 
         current: {
           ...period,
           sending: { ...noSends, broadcast: 10 },
-          email: { ...period.email, sentCount: 10, openRate: 0.5 },
+          email: { ...period.email, sentCount: 10, openRate: openFigure(0.5) },
         },
       },
     }),
@@ -840,7 +872,7 @@ test('the audience says how many messages the rates leave out as untracked', asy
         current: {
           ...period,
           sending: { ...noSends, broadcast: 10 },
-          email: { ...period.email, sentCount: 7, untrackedCount: 3, openRate: 0.5 },
+          email: { ...period.email, sentCount: 7, untrackedCount: 3, openRate: openFigure(0.5) },
         },
       },
     }),
@@ -921,6 +953,29 @@ test('picking a period puts it in the URL', async () => {
   expect(router.state.location.pathname).toBe(base.initialPath)
 })
 
+test('the default period is the absent param: opened bare, the URL stays bare, and picking it back clears it', async () => {
+  const ranges: (string | null)[] = []
+  worker.use(
+    handleSiteAnalyticsOverview({
+      body: { ...overview, contacts: { total: 3, active: 3, unsubscribed: 0 } },
+    }),
+    handleSiteAnalyticsRevenue(({ request }) => {
+      ranges.push(new URL(request.url).searchParams.get('range'))
+      return HttpResponse.json(revenue)
+    }),
+  )
+  const { screen, router } = await renderWithRouter(<OverviewPage />, base)
+
+  await expect.poll(() => ranges).toEqual([SiteAnalyticsRange['30D']])
+  expect(router.state.location.searchStr).toBe('')
+
+  await screen.getByText('Last 90 days').click()
+  await expect.poll(() => router.state.location.searchStr).toBe('?range=90d')
+  await screen.getByText('Last 30 days').click()
+
+  await expect.poll(() => router.state.location.searchStr).toBe('')
+})
+
 test('a Workspace that never sent an Order has no revenue block, whatever its currency', async () => {
   worker.use(handleSiteAnalyticsRevenue({ body: { ...revenue, firstOrderAt: null } }))
 
@@ -945,7 +1000,7 @@ test('orders in another currency are named with the way to change the currency',
     .toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Change the reporting currency' }))
-    .toHaveAttribute('href', '/workspaces/TestWs01/settings')
+    .toHaveAttribute('href', '/workspaces/101/settings')
 })
 
 test('revenue is shown beside an unfinished checklist too', async () => {

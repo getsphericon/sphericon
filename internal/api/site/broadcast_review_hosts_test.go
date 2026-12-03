@@ -41,7 +41,7 @@ func writeBody(t *testing.T, env *testhelper.TestEnv, id int64, html string) {
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsUpdate(t.Context(), &siteapi.UpdateBroadcastInput{
 		Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, id)),
 		Content:  testhelper.SiteEmailEdit(siteapi.EmailBroadcastContentInput{Body: siteapi.NewOptString(html)}),
-	}, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+	}, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 }
 
@@ -101,7 +101,7 @@ func scheduleIn(t *testing.T, env *testhelper.TestEnv, email string, id int64) {
 	t.Helper()
 	_, err := env.SiteActor(t, email).SiteBroadcastsSchedule(t.Context(),
 		&siteapi.ScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, id)), ScheduledAt: siteapi.Timestamp(time.Now().Add(time.Hour))},
-		siteapi.SiteBroadcastsScheduleParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+		siteapi.SiteBroadcastsScheduleParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 }
 
@@ -121,17 +121,20 @@ func TestAScheduleInTheAppMakesItsHostsKnown(t *testing.T) {
 	id := int64(fixtures.BroadcastDraftID)
 	writeBody(t, env, id, `<p><a href="https://news.shopfront.io/">read</a><img src="https://cdn.shopfront.io/i.png">`+
 		`<a href="https://acme.com/">home</a><a href="https://{{ shop_host }}/">yours</a></p>`)
-	require.Equal(t, []string{"cdn.shopfront.io", "news.shopfront.io"}, newHosts(reviewOf(t, env, id)))
+	before := reviewOf(t, env, id)
+	require.Equal(t, []string{"cdn.shopfront.io", "news.shopfront.io"}, newHosts(before))
 
 	scheduleIn(t, env, fixtures.OwnerJohnEmail, id)
 	unschedule(t, env, id)
 
 	after := reviewOf(t, env, id)
 	assert.Empty(t, newHosts(after))
-	assert.Len(t, after.Hosts, 4)
+	listed := lo.Map(reviewedHosts(after), func(h reviewedHost, _ int) string { return h.Host + h.URL })
+	assert.Equal(t, []string{"acme.com", "cdn.shopfront.io", "news.shopfront.io", "https://{{ shop_host }}/"}, listed)
 
 	scheduleIn(t, env, fixtures.AdminAliceEmail, id)
-	assert.Empty(t, newHosts(reviewOf(t, env, id)))
+	again := reviewOf(t, env, id)
+	assert.Empty(t, newHosts(again))
 }
 
 // The same Schedule through a Connection with mcp:send, a Personal token or the Workspace's API
@@ -164,7 +167,8 @@ func TestAScheduleByATokenOrAConnectionMakesNoHostKnown(t *testing.T) {
 				externalapi.BroadcastsScheduleParams{ID: externalapi.EntityId(id)})
 			require.NoError(t, err)
 
-			assert.Equal(t, []string{"news.shopfront.io"}, newHosts(reviewOf(t, env, id)))
+			review := reviewOf(t, env, id)
+			assert.Equal(t, []string{"news.shopfront.io"}, newHosts(review))
 		})
 	}
 }
@@ -177,11 +181,14 @@ func TestATestSendMakesNoHostKnown(t *testing.T) {
 
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsTestSend(t.Context(),
 		&siteapi.TestSendBroadcastInput{Email: siteapi.NewOptEmailAddress(fixtures.OwnerJohnEmail)},
-		siteapi.SiteBroadcastsTestSendParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+		siteapi.SiteBroadcastsTestSendParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
-	require.Len(t, env.CustomerMail.Messages(), 1)
+	sent := env.CustomerMail.Messages()
+	recipients := testhelper.MailRecipients(sent)
+	require.Equal(t, []string{fixtures.OwnerJohnEmail}, recipients)
 
-	assert.Equal(t, []string{"news.shopfront.io"}, newHosts(reviewOf(t, env, id)))
+	review := reviewOf(t, env, id)
+	assert.Equal(t, []string{"news.shopfront.io"}, newHosts(review))
 }
 
 // A Transactional send of a Template that links to a host makes the host known to no review.
@@ -192,7 +199,7 @@ func TestATransactionalSendMakesNoHostKnown(t *testing.T) {
 	body := `<p><a href="https://news.shopfront.io/">read</a></p>`
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteTemplatesUpdate(ctx,
 		&siteapi.UpdateTemplateInput{Revision: 1, Body: siteapi.NewOptString(body)},
-		siteapi.SiteTemplatesUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(fixtures.TemplateWithVariablesID)})
+		siteapi.SiteTemplatesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.TemplateWithVariablesID)})
 	require.NoError(t, err)
 	_, err = env.ExternalScoped(t, apitokens.ScopeEmailsSend).EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
 		TemplateId:  externalapi.EntityId(fixtures.TemplateWithVariablesID),
@@ -200,11 +207,14 @@ func TestATransactionalSendMakesNoHostKnown(t *testing.T) {
 		Variables:   externalapi.NewOptJsonObject(externalapi.JsonObject{"name": jx.Raw(`"Ada"`), "code": jx.Raw(`1`)}),
 	}, externalapi.EmailsSendParams{})
 	require.NoError(t, err)
-	require.Len(t, env.CustomerMail.Messages(), 1)
+	sent := env.CustomerMail.Messages()
+	recipients := testhelper.MailRecipients(sent)
+	require.Equal(t, []string{"customer@shop.test"}, recipients)
 	id := int64(fixtures.BroadcastDraftID)
 	writeBody(t, env, id, body)
 
-	assert.Equal(t, []string{"news.shopfront.io"}, newHosts(reviewOf(t, env, id)))
+	review := reviewOf(t, env, id)
+	assert.Equal(t, []string{"news.shopfront.io"}, newHosts(review))
 }
 
 // writeContent sets the content of the Acme Broadcast id in the app, as its Owner.
@@ -213,7 +223,7 @@ func writeContent(t *testing.T, env *testhelper.TestEnv, id int64, content sitea
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsUpdate(t.Context(), &siteapi.UpdateBroadcastInput{
 		Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, id)),
 		Content:  content,
-	}, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+	}, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 }
 

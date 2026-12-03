@@ -44,7 +44,7 @@ func editSlackSteps(t *testing.T, env *testhelper.TestEnv, steps ...any) {
 	id := int64(fixtures.AutomationNotifySlackID)
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAutomationsUpdate(ctx, &siteapi.UpdateAutomationInput{
 		Revision: siteapi.Revision(env.AutomationRevision(ctx, t, id)), Steps: testhelper.SitePathEdit(steps...),
-	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 }
 
@@ -94,7 +94,7 @@ func editRuleActions(t *testing.T, env *testhelper.TestEnv, id int64, actions ..
 	ctx := t.Context()
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteRulesUpdate(ctx, &siteapi.UpdateRuleInput{
 		Revision: siteapi.Revision(env.RuleRevision(ctx, t, id)), Actions: actions,
-	}, siteapi.SiteRulesUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+	}, siteapi.SiteRulesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 }
 
@@ -127,7 +127,7 @@ func editWelcomeSteps(t *testing.T, env *testhelper.TestEnv, steps ...any) {
 	id := int64(fixtures.AutomationWelcomeSeriesID)
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAutomationsUpdate(ctx, &siteapi.UpdateAutomationInput{
 		Revision: siteapi.Revision(env.AutomationRevision(ctx, t, id)), Steps: testhelper.SitePathEdit(steps...),
-	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 }
 
@@ -199,10 +199,11 @@ func TestPublishInTheAppMakesTheDraftsHostsKnown(t *testing.T) {
 
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAutomationsPublish(ctx,
 		&siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, id))},
-		siteapi.SiteAutomationsPublishParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+		siteapi.SiteAutomationsPublishParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 
-	assert.Empty(t, knownToABroadcast(t, env, "news.shopfront.io", "api.shopfront.io"))
+	known := knownToABroadcast(t, env, "news.shopfront.io", "api.shopfront.io")
+	assert.Empty(t, known)
 }
 
 // Publish confirms only the hosts the review listed: the host of the HTTP step the draft adds
@@ -218,10 +219,11 @@ func TestPublishConfirmsOnlyTheHostsTheReviewListed(t *testing.T) {
 
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAutomationsPublish(ctx,
 		&siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, id))},
-		siteapi.SiteAutomationsPublishParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+		siteapi.SiteAutomationsPublishParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 
-	assert.Equal(t, []string{"hooks.slack.com"}, knownToABroadcast(t, env, "hooks.slack.com", "api.shopfront.io"))
+	known := knownToABroadcast(t, env, "hooks.slack.com", "api.shopfront.io")
+	assert.Equal(t, []string{"hooks.slack.com"}, known)
 }
 
 // The same Publish through a Connection with mcp:send, a Personal token or the Workspace's API
@@ -254,7 +256,8 @@ func TestPublishByATokenOrAConnectionMakesNoHostKnown(t *testing.T) {
 				externalapi.AutomationsPublishParams{ID: externalapi.EntityId(id)})
 			require.NoError(t, err)
 
-			assert.Equal(t, []string{"api.shopfront.io", "news.shopfront.io"}, knownToABroadcast(t, env, "news.shopfront.io", "api.shopfront.io"))
+			known := knownToABroadcast(t, env, "news.shopfront.io", "api.shopfront.io")
+			assert.Equal(t, []string{"api.shopfront.io", "news.shopfront.io"}, known)
 		})
 	}
 }
@@ -270,8 +273,9 @@ func TestPublishOfARuleInTheAppMakesItsHTTPHostKnown(t *testing.T) {
 
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteRulesPublish(ctx,
 		&siteapi.RevisionInput{Revision: siteapi.Revision(env.RuleRevision(ctx, t, id))},
-		siteapi.SiteRulesPublishParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+		siteapi.SiteRulesPublishParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 
-	assert.Equal(t, []string{"shop.shopfront.io"}, knownToABroadcast(t, env, "crm.shopfront.io", "shop.shopfront.io"))
+	known := knownToABroadcast(t, env, "crm.shopfront.io", "shop.shopfront.io")
+	assert.Equal(t, []string{"shop.shopfront.io"}, known)
 }

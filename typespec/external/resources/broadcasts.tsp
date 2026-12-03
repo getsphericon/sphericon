@@ -1,3 +1,5 @@
+import "../../common/mailbox-providers.tsp";
+
 using TypeSpec.Http;
 using TypeSpec.OpenAPI;
 using TypeSpec.Rest;
@@ -106,7 +108,13 @@ model BroadcastReport {
   cancelledCount: int32;
 
   /** Tracked messages that were opened; null on a Channel that cannot tell */
-  openedCount: int32 | null;
+  openedCount: OpenCount | null;
+
+  /** Distinct tracked messages opened by a machine. Null when the Channel does not report opens, or when Events from the start of sending may have expired. */
+  machineOpenedCount: OpenCount | null;
+
+  /** How long Events are kept, in whole days. Zero means they are kept forever. */
+  eventsRetentionDays: int32;
 
   /** Tracked messages that were clicked */
   clickedCount: int32;
@@ -133,7 +141,7 @@ model BroadcastReport {
   capturedCount: int32 | null;
 
   /** Unique opens ÷ tracked messages sent (0-1); null on a Channel that reports no opens */
-  openRate: float32 | null;
+  openRate: OpenRate | null;
 
   /** Unique clicks ÷ tracked messages sent (0-1) */
   clickRate: float32;
@@ -143,6 +151,9 @@ model BroadcastReport {
 
   /** The broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact */
   revenuePerRecipient: RevenuePerRecipient;
+
+  /** The email messages sent, split by the Mailbox provider of their recipient domain (ADR 0185): one row per provider in the table's order, other last, then the row of the domains not yet looked up; the rows add up to the sent, delivered, bounced, complained and clicked counts. Null off email, and once message retention has frozen the figures (ADR 0143): the messages the rows are read from are gone. */
+  mailboxProviders: MailboxProviderFigures[] | null;
 }
 
 /** Filter of the broadcast list */

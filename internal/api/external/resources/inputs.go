@@ -1,7 +1,6 @@
 package resources
 
 import (
-	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -138,8 +137,8 @@ type Inputs interface {
 	TelegramBroadcastContentPatch(source externalapi.TelegramBroadcastContentInput) broadcasts.TelegramContentPatch
 	SmsBroadcastContentIn(source externalapi.SmsBroadcastContentInput) broadcasts.SMSContentInput
 	SmsBroadcastContentPatch(source externalapi.SmsBroadcastContentInput) broadcasts.SMSContentPatch
-	// The list's filter: the API lists every status, the newest first (the zero Order).
-	// goverter:ignore Statuses Order
+	// The list's filter: the API lists every status and name, the newest first (the zero Order).
+	// goverter:ignore Name Statuses Order
 	BroadcastsListFilter(source externalapi.BroadcastsListParams) broadcasts.ListFilter
 	BroadcastSchedule(source *externalapi.ScheduleBroadcastInput) broadcasts.ScheduleInput
 	BroadcastSetSegment(source *externalapi.SetBroadcastSegmentInput) broadcasts.SetSegmentInput
@@ -418,12 +417,7 @@ func buttonsPatch(c Inputs, list []externalapi.TelegramButtonInput) patch.Field[
 }
 
 func timestampPtrIn(o externalapi.OptNilTimestamp) *time.Time {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	t := time.Time(v)
-	return &t
+	return convert.PtrVia(o, timeIn)
 }
 
 // automationPathPtrIn is the root path a write replaces the steps with: omitted (nil) keeps the
@@ -792,24 +786,9 @@ func ruleConditionIn(o externalapi.OptRuleConditionInput) (*conditiontree.Rule, 
 	return condition.FromOptionalDTO[conditiontree.Rule](o)
 }
 
-// eventPropertiesIn decodes each property keeping numbers as the text that was sent: an amount of
-// an order Event is checked for its decimal places (ADR 0064), which a float64 would blur.
-func eventPropertiesIn(o externalapi.OptNilJsonObject) (map[string]any, error) {
-	props, ok := o.Get()
-	if !ok {
-		return nil, nil
-	}
-	out := make(map[string]any, len(props))
-	for key, raw := range props {
-		dec := json.NewDecoder(bytes.NewReader(raw))
-		dec.UseNumber()
-		var value any
-		if err := dec.Decode(&value); err != nil {
-			return nil, err
-		}
-		out[key] = value
-	}
-	return out, nil
+// eventPropertiesIn is an Event's properties with their numbers as sent (convert.NumberMap).
+func eventPropertiesIn(o externalapi.OptNilJsonObject) map[string]any {
+	return convert.NumberMap(o.Or(nil))
 }
 
 // documentIn is the editor document of a write as the JSON the modules render; nil when the
@@ -835,12 +814,7 @@ func nilObjectPatch(o externalapi.OptNilJsonObject) patch.Field[map[string]any] 
 }
 
 func intPtr[T ~int32](o interface{ Get() (T, bool) }) *int {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	n := int(v)
-	return &n
+	return convert.PtrVia(o, func(v T) int { return int(v) })
 }
 
 // errUnknownChannel: content whose channel the contract does not know, which the decoder never

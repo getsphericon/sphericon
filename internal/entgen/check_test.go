@@ -42,7 +42,6 @@ func TestCheckFindsEveryProblem(t *testing.T) {
 		{"versionededges", []string{"Thing versioned-live-edge", "Thing versioned-owner"}},
 		{"versionedowner", []string{"Definition versioned-owner"}},
 		{"versionedfields", []string{"Definition versioned-fields"}},
-		{"enumwithoutcheck", []string{"Unchecked.color enum-without-check", "Misnamed.shade enum-without-check"}},
 		{"givenupnotbool", []string{"Thing.label given-up-not-bool"}},
 		{"givenupwithoutdiscard", []string{"Thing.is_default given-up-without-discard"}},
 		{"uncheckedrefreason", []string{"Thing.gone_id unchecked-ref-reason"}},
@@ -172,8 +171,9 @@ func TestEveryEntityTakesTimeMixin(t *testing.T) {
 	graph, err := entc.LoadGraph(filepath.Join("..", "..", "ent", "schema"), entgen.Config())
 	require.NoError(t, err)
 
+	edgeTables := lo.FilterMap(graph.Nodes, func(n *gen.Type, _ int) (string, bool) { return n.Name, n.IsEdgeSchema() })
+	require.Equal(t, []string{"ContactTag"}, edgeTables, "contact_tags is the one edge table")
 	entities := lo.Reject(graph.Nodes, func(n *gen.Type, _ int) bool { return n.IsEdgeSchema() })
-	require.Len(t, entities, len(graph.Nodes)-1, "contact_tags is the one edge table")
 	for _, n := range entities {
 		mixedIn := lo.FilterMap(n.Fields, func(f *gen.Field, _ int) (string, bool) {
 			return f.Name, f.Position != nil && f.Position.MixedIn

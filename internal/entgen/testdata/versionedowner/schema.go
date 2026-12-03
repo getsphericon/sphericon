@@ -3,7 +3,6 @@ package versionedowner
 
 import (
 	"entgo.io/ent"
-	entschema "entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 
@@ -30,10 +29,6 @@ func (Definition) Fields() []ent.Field {
 	return []ent.Field{
 		field.String("name"),
 	}
-}
-
-func (Definition) Annotations() []entschema.Annotation {
-	return []entschema.Annotation{schema.TableWithEnumChecks("definitions", schema.VersionedMixin{}.Fields())}
 }
 
 type DefinitionVersion struct{ ent.Schema }

@@ -34,16 +34,18 @@ func TestExternalAutomationsArchiveAndUnarchive(t *testing.T) {
 
 	_, err := c.AutomationsArchive(ctx, externalapi.AutomationsArchiveParams{ID: entityIDString(fixtures.AutomationWelcomeSeriesID)})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusConflict)
-	require.Len(t, refused.UsedBy, 1)
-	assert.Equal(t, externalapi.UsedByKindEnrollment, refused.UsedBy[0].Kind)
+	kinds := lo.Map(refused.UsedBy, func(u externalapi.UsedBy, _ int) externalapi.UsedByKind { return u.Kind })
+	require.Equal(t, []externalapi.UsedByKind{externalapi.UsedByKindEnrollment}, kinds)
 	assert.EqualValues(t, 2, refused.UsedBy[0].Count.Or(0))
 
 	id := entityIDString(fixtures.AutomationNotifySlackID)
 	archived, err := c.AutomationsArchive(ctx, externalapi.AutomationsArchiveParams{ID: id})
 	require.NoError(t, err)
 	assert.False(t, archived.ArchivedAt.IsNull())
-	assert.NotContains(t, listedAutomationIDs(t, c, false), id)
-	assert.Contains(t, listedAutomationIDs(t, c, true), id)
+	live := listedAutomationIDs(t, c, false)
+	assert.NotContains(t, live, id)
+	archivedIDs := listedAutomationIDs(t, c, true)
+	assert.Contains(t, archivedIDs, id)
 
 	_, err = c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Revision: externalapi.Revision(env.AutomationRevision(ctx, t, int64(id))), Name: externalapi.NewOptName("Renamed")}, externalapi.AutomationsUpdateParams{ID: id})
 	testhelper.ExternalRefusal(t, err, http.StatusConflict, "an archived automation is read-only")
@@ -51,7 +53,8 @@ func TestExternalAutomationsArchiveAndUnarchive(t *testing.T) {
 	restored, err := c.AutomationsUnarchive(ctx, externalapi.AutomationsUnarchiveParams{ID: id})
 	require.NoError(t, err)
 	assert.True(t, restored.ArchivedAt.IsNull())
-	assert.Contains(t, listedAutomationIDs(t, c, false), id)
+	relisted := listedAutomationIDs(t, c, false)
+	assert.Contains(t, relisted, id)
 }
 
 // An Automation that has sent mail is archived like any other, never deleted (ADR 0100): it leaves
@@ -67,8 +70,10 @@ func TestExternalAutomationsArchiveKeepsOneThatSentMail(t *testing.T) {
 	_, err = c.AutomationsGet(ctx, externalapi.AutomationsGetParams{ID: id})
 	require.NoError(t, err, "an archived automation is still read by id")
 
-	assert.NotContains(t, listedAutomationIDs(t, c, false), id)
-	assert.Contains(t, listedAutomationIDs(t, c, true), id)
+	live := listedAutomationIDs(t, c, false)
+	assert.NotContains(t, live, id)
+	archivedIDs := listedAutomationIDs(t, c, true)
+	assert.Contains(t, archivedIDs, id)
 }
 
 // Contact erasure reaches the Enrollments of an archived Automation.

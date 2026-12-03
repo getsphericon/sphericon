@@ -10,13 +10,14 @@ import {
   handleSiteJoinDomainsVerify,
 } from '../../generated/site/msw.gen.ts'
 import type { SiteJoinDomainResource } from '../../generated/site/types.gen.ts'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
 import { JoinDomainsSection } from './JoinDomainsSection.tsx'
 
-const WORKSPACE_ID = 'TestWs01'
+const WORKSPACE_ID = '101'
 
 // Every test starts with the switch off; the ones about it override this.
 beforeEach(() => {
@@ -45,6 +46,7 @@ test('shows a pending domain with the record to publish and a verified one witho
   const { screen } = await renderWithRouter(<JoinDomainsSection workspaceId={WORKSPACE_ID} />)
 
   await expect.element(screen.getByText('_sphericon-join.acme.com')).toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByText('sphericon-join=abc')).toBeInTheDocument()
   await expect.element(screen.getByText('Pending', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Verified', { exact: true })).toBeInTheDocument()
@@ -60,6 +62,7 @@ test('adds a domain', async () => {
 
   await screen.getByRole('button', { name: 'Add domain' }).click()
   await screen.getByLabelText(/^Domain/).fill(' acme.com ')
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Add domain' }).click()
 
   await expect.poll(() => bodies).toEqual([{ domain: 'acme.com' }])
@@ -94,6 +97,8 @@ test('removes a domain after confirmation', async () => {
 
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Remove' }).click()
+  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Remove' }).click()
 
   await expect.poll(() => removed).toBe(true)

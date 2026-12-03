@@ -169,18 +169,15 @@ func (m *Module) EndSessions(ctx context.Context, id int64) error {
 // login confirmed or a reset changed the enrolment between the read and the write.
 func (m *Module) ResetTOTP(ctx context.Context, email string) error {
 	op, err := m.ent.StaffMember.Query().Where(entstaffmember.Email(emailcase.Of(email))).Only(ctx)
-	if ent.IsNotFound(err) {
-		return ErrNotFound
-	}
 	if err != nil {
-		return err
+		return db.NotFoundAs(err, ErrNotFound)
 	}
 	machine := enrolmentMachine(lifecycle.Storage[enrolment]{
 		Read: func(context.Context) (enrolment, error) { return enrolmentOf(op), nil },
 		Write: func(ctx context.Context, from, _ enrolment) (bool, error) {
 			n, err := m.ent.StaffMember.Update().
 				Where(entstaffmember.ID(op.ID), enrolledAs(from)).
-				SetTotpSecretEncrypted("").
+				ClearTotpSecretEncrypted().
 				ClearTotpConfirmedAt().
 				SetTotpLastStep(0).
 				AddSessionEpoch(1).

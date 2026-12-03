@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -43,8 +44,8 @@ func setGlobexDefault(t *testing.T, env *testhelper.TestEnv, d siteapi.Engagemen
 	t.Helper()
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	_, err := jane.SiteWorkspacesSetEngagementTrackingDefault(t.Context(), &siteapi.SiteSetEngagementTrackingDefaultInput{
-		Revision: siteapi.Revision(env.WorkspaceRevision(t.Context(), t, string(fixtures.GlobexPublicID))), EngagementTrackingDefault: d,
-	}, siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceId: fixtures.GlobexPublicID})
+		Revision: siteapi.Revision(env.WorkspaceRevision(t.Context(), t, fixtures.GlobexID)), EngagementTrackingDefault: d,
+	}, siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceId: fixtures.GlobexID})
 	require.NoError(t, err)
 }
 
@@ -55,14 +56,14 @@ func sendToReader(t *testing.T, env *testhelper.TestEnv) string {
 	ctx := t.Context()
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	_, err := jane.SiteIntegrationsUpdate(ctx, &siteapi.UpdateIntegrationInput{Revision: siteapi.Revision(env.IntegrationRevision(ctx, t, int64(siteapi.EntityId(fixtures.IntegrationGlobexInboxID)))), IsDefault: siteapi.NewOptBool(true)},
-		siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.GlobexPublicID, ID: siteapi.EntityId(fixtures.IntegrationGlobexInboxID)})
+		siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.GlobexID, ID: siteapi.EntityId(fixtures.IntegrationGlobexInboxID)})
 	require.NoError(t, err)
 	_, err = jane.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(siteapi.EntityId(fixtures.BroadcastGlobexID)))),
 		Content: testhelper.SiteEmailEdit(siteapi.EmailBroadcastContentInput{Body: siteapi.NewOptString(`<p>Read <a href="` + readerLink + `">this</a>.</p>`)}),
-	}, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.GlobexPublicID, ID: siteapi.EntityId(fixtures.BroadcastGlobexID)})
+	}, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.GlobexID, ID: siteapi.EntityId(fixtures.BroadcastGlobexID)})
 	require.NoError(t, err)
 	_, err = jane.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(siteapi.EntityId(fixtures.BroadcastGlobexID))))}, siteapi.SiteBroadcastsSendParams{
-		WorkspaceId: fixtures.GlobexPublicID, ID: siteapi.EntityId(fixtures.BroadcastGlobexID),
+		WorkspaceId: fixtures.GlobexID, ID: siteapi.EntityId(fixtures.BroadcastGlobexID),
 	})
 	require.NoError(t, err)
 	env.DeliverQueuedBroadcasts(t)
@@ -111,8 +112,10 @@ func TestARefusalRecordedAfterASendRecordsNothingOfThatMessage(t *testing.T) {
 	assert.Equal(t, http.StatusOK, opened.Code, "the pixel is served")
 	assert.Equal(t, http.StatusFound, followed.Code, "the link redirects")
 	assert.Equal(t, readerLink, followed.Header().Get("Location"))
-	assert.Empty(t, env.QueuedEvents(t, systemevent.EmailOpened), "no open is recorded")
-	assert.Empty(t, env.QueuedEvents(t, systemevent.EmailClicked), "no click is recorded")
+	opens := env.QueuedEvents(t, systemevent.EmailOpened)
+	assert.Empty(t, opens, "no open is recorded")
+	clicks := env.QueuedEvents(t, systemevent.EmailClicked)
+	assert.Empty(t, clicks, "no click is recorded")
 	openedCount, clickedCount := globexFigures(t, env)
 	assert.Zero(t, openedCount)
 	assert.Zero(t, clickedCount)
@@ -160,7 +163,8 @@ func TestAMessageSentUnderTrackRecordsNothingOnceTheDefaultIsDontTrack(t *testin
 	opened := trackingGet(t, env, pixel)
 
 	assert.Equal(t, http.StatusOK, opened.Code)
-	assert.Empty(t, env.QueuedEvents(t, systemevent.EmailOpened))
+	opens := env.QueuedEvents(t, systemevent.EmailOpened)
+	assert.Empty(t, opens)
 }
 
 // The open's Event names the address the message went to, not the one its Contact has since.
@@ -173,13 +177,14 @@ func TestAnOpenNamesTheAddressTheMessageWentToAfterItsContactChangedEmail(t *tes
 	_, err := jane.SiteContactsUpdate(ctx, &siteapi.SiteUpdateContactInput{
 		Revision: siteapi.Revision(env.ContactRevision(ctx, t, fixtures.ContactGlobexReaderID)),
 		Email:    siteapi.NewOptNilEmailAddress(siteapi.EmailAddress("moved@globex.test")),
-	}, siteapi.SiteContactsUpdateParams{WorkspaceId: fixtures.GlobexPublicID, ID: siteapi.EntityId(fixtures.ContactGlobexReaderID)})
+	}, siteapi.SiteContactsUpdateParams{WorkspaceId: fixtures.GlobexID, ID: siteapi.EntityId(fixtures.ContactGlobexReaderID)})
 	require.NoError(t, err)
 
 	trackingGet(t, env, pixel)
 
 	opens := testhelper.Queued[*events.EmailEngagement](t, env, systemevent.EmailOpened)
-	require.Len(t, opens, 1)
+	openedBy := lo.Map(opens, func(e *events.EmailEngagement, _ int) int64 { return e.ContactID })
+	require.Equal(t, []int64{fixtures.ContactGlobexReaderID}, openedBy)
 	assert.Equal(t, fixtures.ContactGlobexReaderEmail, opens[0].Email, "the address the message went to")
 	assert.EqualValues(t, fixtures.ContactGlobexReaderID, opens[0].ContactID)
 }
@@ -193,6 +198,8 @@ func TestAMessageWhoseTrackingWasWithdrawnRecordsNothing(t *testing.T) {
 
 	assert.Equal(t, http.StatusOK, opened.Code)
 	assert.Equal(t, http.StatusFound, followed.Code)
-	assert.Empty(t, env.QueuedEvents(t, systemevent.EmailOpened))
-	assert.Empty(t, env.QueuedEvents(t, systemevent.EmailClicked))
+	opens := env.QueuedEvents(t, systemevent.EmailOpened)
+	assert.Empty(t, opens)
+	clicks := env.QueuedEvents(t, systemevent.EmailClicked)
+	assert.Empty(t, clicks)
 }

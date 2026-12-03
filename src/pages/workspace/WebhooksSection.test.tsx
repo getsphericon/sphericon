@@ -13,6 +13,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import type { SiteWebhookEndpointResource } from '../../generated/site/types.gen.ts'
 import { Route as webhooksRoute } from '../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId, TIMESTAMPS, workspace } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
@@ -21,7 +22,7 @@ import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { WebhooksPage } from './settings/webhooks.tsx'
 
-const WORKSPACE_ID = 'TestWs01'
+const WORKSPACE_ID = '101'
 const mount = routeMount(webhooksRoute, { workspaceId: WORKSPACE_ID })
 
 function endpoint(over: Partial<SiteWebhookEndpointResource> = {}): SiteWebhookEndpointResource {
@@ -65,6 +66,7 @@ test('lists endpoints, showing all events and the enabled state', async () => {
   const { screen } = await renderWithRouter(<WebhooksPage />, mount)
 
   await expect.element(screen.getByText('https://example.com/hook')).toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByText('All events', { exact: true })).toBeInTheDocument()
   await expect
     .element(screen.getByRole('cell', { name: 'Opened an email', exact: true }))
@@ -139,6 +141,7 @@ test('creates an endpoint from the form', async () => {
   await screen.getByRole('button', { name: 'Add endpoint' }).click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Endpoint URL/).fill('  https://example.com/new  ')
+  await expectAccessible()
   await dialog.getByRole('button', { name: 'Add endpoint' }).click()
 
   await expect.poll(() => bodies).toEqual([{ url: 'https://example.com/new', eventTypes: [] }])
@@ -171,6 +174,8 @@ test('regenerates the secret after confirmation', async () => {
 
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Regenerate secret' }).click()
+  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Regenerate secret' }).click()
 
   await expect.poll(() => regenerated).toBe(true)
@@ -192,6 +197,7 @@ test('sends a test event and shows what the receiver answered', async () => {
 
   await expect.poll(() => bodies).toEqual([{ eventType: 'contact.created' }])
   await expect.element(screen.getByText('Not delivered: HTTP 410')).toBeInTheDocument()
+  await expectAccessible()
 })
 
 test('says a delivered test event was delivered, with what the receiver answered', async () => {
@@ -227,6 +233,7 @@ test('deletes an endpoint after confirmation', async () => {
   await dialog
     .getByLabelText('Type https://example.com/hook to confirm')
     .fill('https://example.com/hook')
+  await expectAccessible()
   await dialog.getByRole('button', { name: 'Delete' }).click()
 
   await expect.poll(() => deleted).toBe(true)

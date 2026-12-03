@@ -26,7 +26,7 @@ enum SystemEventAction {
   /** The provider dropped an email without sending it */
   emailDropped: "email.dropped",
 
-  /** The Contact opened an email */
+  /** An email open is a weak signal. A machine open is flagged and kept, and contributes only to the machine open count. */
   emailOpened: "email.opened",
 
   /** The Contact clicked a link of an email */

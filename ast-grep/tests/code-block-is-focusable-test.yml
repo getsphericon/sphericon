@@ -1,0 +1,17 @@
+id: code-block-is-focusable
+valid:
+  - |
+    <CodeBlock>{snippet}</CodeBlock>
+  - |
+    <Text>
+      Send <Code>{secret}</Code> with each request.
+    </Text>
+invalid:
+  - |
+    <Code block>{snippet}</Code>
+  - |
+    <Code c="red" block tabIndex={0}>
+      {detail}
+    </Code>
+  - |
+    <Code block />

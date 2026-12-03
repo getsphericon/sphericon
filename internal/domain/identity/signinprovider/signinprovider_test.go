@@ -239,5 +239,6 @@ func TestReasonsAreTheContractsErrorCodes(t *testing.T) {
 		got = append(got, string(r))
 	}
 
-	assert.ElementsMatch(t, contractSigninErrors(t), got)
+	want := contractSigninErrors(t)
+	assert.ElementsMatch(t, want, got)
 }

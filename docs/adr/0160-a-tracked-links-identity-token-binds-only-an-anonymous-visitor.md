@@ -29,7 +29,7 @@ only with Tracker consent.
   When the click of a tracked link (an email's rewritten link, a Short tracked link on SMS or Telegram)
   redirects to its destination, a token naming the Contact is added to that URL. It is a signed link
   token of its own kind, as the click links' own tokens are, naming the Workspace and the Contact by
-  their public ids (ADR 0142) and no message, so it carries no personal data. No other link token is
+  their ids and no message, so it carries no personal data. No other link token is
   read as one: an unsubscribe link, which names a Contact too and never expires, binds nothing.
 - **Only on a click that is recorded.** The token is added exactly when the click is recorded
   (ADR 0120): the message is tracked and its Destination's consent is to track now. A click that
@@ -72,9 +72,6 @@ only with Tracker consent.
 - **Moving a Visitor that belongs to another Contact**: a forwarded message would move a known person's
   browsing to a stranger.
 - **A token without expiry**: a message read months later, or forwarded around, keeps binding strangers.
-- **Sealing the whole token under the Instance's id key**: that key seals one primary key per block
-  and never rotates; a token naming a Contact until a date is a signed link token, whose secret
-  rotates, with its ids in their public form.
 - **A later claim moving a Visitor a token bound**: the Visitor would have to remember how it was
   bound, and a claim typed on the recipient's own browser (another person's email on a shared
   computer) would move them to a stranger, which ADR 0171 closes.

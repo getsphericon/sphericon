@@ -14,13 +14,17 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
+	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/httpcall"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram/telegramtest"
+	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -87,9 +91,8 @@ func awaitThenOn(t *testing.T, env *testhelper.TestEnv, clock *testhelper.Clock,
 func (f awaitedFlow) enroll(t *testing.T, c *ent.Contact) int64 {
 	t.Helper()
 	handStored(t, f.env, c.ID, awaitedTrigger, collected(c.ID, awaitedTrigger, f.clock.Now(), map[string]any{"plan": "pro"}))
-	runs := runsOf(t, f.env, f.automationID, c.ID)
-	require.Len(t, runs, 1)
-	return runs[0].ID
+	run := onlyRun(t, f.env, f.automationID, c.ID)
+	return run.ID
 }
 
 // order records the Contact's order of product, occurred now.
@@ -102,7 +105,7 @@ func (f awaitedFlow) order(t *testing.T, c *ent.Contact, product string) {
 // connection holds the test's transaction.
 func (f awaitedFlow) run(t *testing.T) {
 	t.Helper()
-	f.env.RunQueuedSteps(t, automations.NewStepExecution(f.env.Bus, f.env.OutboundModule(), testhelper.Module[*contacts.Module](f.env), noFence, f.env.Cipher, nil, f.clock.Now))
+	f.env.RunQueuedSteps(t, automations.NewStepExecution(f.env.Bus, testhelper.Module[*outboundmessages.Module](f.env), testhelper.Module[*contacts.Module](f.env), noFence, f.env.Cipher, nil, f.clock.Now))
 }
 
 // thanks is an email that names the awaited order's product and action and the triggering Event.
@@ -138,7 +141,8 @@ func TestAnEmailAfterTheWaitPrintsTheAwaitedEvent(t *testing.T) {
 			f.run(t)
 
 			sent := f.env.CustomerMail.To(lo.FromPtr(contact.Email))
-			require.Len(t, sent, 1)
+			subjects := lo.Map(sent, func(m messaging.EmailMessage, _ int) string { return m.Subject })
+			require.Equal(t, []string{"Thanks"}, subjects)
 			assert.Contains(t, sent[0].Text, c.prints)
 		})
 	}
@@ -162,8 +166,8 @@ func TestATextAndATelegramMessageAfterTheWaitPrintTheAwaitedEvent(t *testing.T) 
 		f.run(t)
 
 		sent := env.Twilio.Messages()
-		require.Len(t, sent, 1)
-		assert.Equal(t, "Thanks for Lamp, since trial.started", sent[0].Body)
+		bodies := lo.Map(sent, func(m twiliotest.Message, _ int) string { return m.Body })
+		assert.Equal(t, []string{"Thanks for Lamp, since trial.started"}, bodies)
 	})
 	t.Run("telegram", func(t *testing.T) {
 		env, clock := awaitedEnv(t)
@@ -180,8 +184,8 @@ func TestATextAndATelegramMessageAfterTheWaitPrintTheAwaitedEvent(t *testing.T) 
 		f.run(t)
 
 		sends := env.Telegram.RequestsOf(telegramtest.SendMessage)
-		require.Len(t, sends, 1)
-		assert.Equal(t, "Thanks for Lamp, since trial.started", sends[0].String("text"))
+		texts := lo.Map(sends, func(r telegramtest.Request, _ int) string { return r.String("text") })
+		assert.Equal(t, []string{"Thanks for Lamp, since trial.started"}, texts)
 	})
 }
 
@@ -223,10 +227,10 @@ func TestAnHTTPStepAfterTheWaitSendsTheAwaitedEvent(t *testing.T) {
 			c.order(t, f, contact)
 			f.run(t)
 			var body string
-			stepper := automations.NewStepExecution(f.env.Bus, f.env.OutboundModule(), testhelper.Module[*contacts.Module](f.env), noFence, f.env.Cipher, capturedCall{body: &body}, f.clock.Now)
+			stepper := automations.NewStepExecution(f.env.Bus, testhelper.Module[*outboundmessages.Module](f.env), testhelper.Module[*contacts.Module](f.env), noFence, f.env.Cipher, capturedCall{body: &body}, f.clock.Now)
 
 			_, err := stepper.ExecuteHTTP(t.Context(), f.env.DB.Scoped(fixtures.AcmeID), automations.ExecuteHTTPInput{
-				RunID: runID, StepID: f.env.CurrentStepID(t, runID), Attempt: httpcall.Attempt{Number: 1, Limit: 3, CreatedAt: f.clock.Now()},
+				RunID: runID, StepID: f.env.CurrentStepID(t, runID), Attempt: jobrun.Attempt{Number: 1, Limit: 3, CreatedAt: f.clock.Now()},
 			})
 
 			require.NoError(t, err)
@@ -254,7 +258,8 @@ func TestTheTimeoutKeepsTheFirstEventToOccur(t *testing.T) {
 	f.run(t)
 
 	sent := f.env.CustomerMail.To(lo.FromPtr(contact.Email))
-	require.Len(t, sent, 1)
+	subjects := lo.Map(sent, func(m messaging.EmailMessage, _ int) string { return m.Subject })
+	require.Equal(t, []string{"Thanks"}, subjects)
 	assert.Contains(t, sent[0].Text, "Thanks for [First] of [order.created]")
 }
 
@@ -262,11 +267,11 @@ func TestTheTimeoutKeepsTheFirstEventToOccur(t *testing.T) {
 // keeps none, and the path the record says it took.
 func (f awaitedFlow) keptOf(t *testing.T, runID int64) (action *string, path automationstep.ID) {
 	t.Helper()
-	records, err := testhelper.Module[*automations.Module](f.env).StepRecords(t.Context(), f.env.DB.Scoped(fixtures.AcmeID), f.automationID, runID)
-	require.NoError(t, err)
-	waits := lo.Filter(records, func(r *ent.AutomationStepRecord, _ int) bool { return r.StepID == f.wait })
-	require.Len(t, waits, 1)
-	return waits[0].AwaitedAction, lo.FromPtr(waits[0].PathID)
+	wait, err := f.env.DB.AutomationStepRecord.Query().
+		Where(automationsteprecord.RunID(runID), automationsteprecord.StepID(f.wait)).
+		Only(t.Context())
+	require.NoError(t, err, "one record of the Wait for event")
+	return wait.AwaitedAction, lo.FromPtr(wait.PathID)
 }
 
 // arrivedPath is the id of the Wait for event's `arrived` path.
@@ -281,9 +286,9 @@ func (f awaitedFlow) arrivedPath(t *testing.T) automationstep.ID {
 // callHook makes the call of the HTTP step the Enrollment stands on, the hook answering status.
 func (f awaitedFlow) callHook(t *testing.T, runID int64, status int) {
 	t.Helper()
-	stepper := automations.NewStepExecution(f.env.Bus, f.env.OutboundModule(), testhelper.Module[*contacts.Module](f.env), noFence, f.env.Cipher, httpResponse{status: status}, f.clock.Now)
+	stepper := automations.NewStepExecution(f.env.Bus, testhelper.Module[*outboundmessages.Module](f.env), testhelper.Module[*contacts.Module](f.env), noFence, f.env.Cipher, httpResponse{status: status}, f.clock.Now)
 	_, err := stepper.ExecuteHTTP(t.Context(), f.env.DB.Scoped(fixtures.AcmeID), automations.ExecuteHTTPInput{
-		RunID: runID, StepID: f.env.CurrentStepID(t, runID), Attempt: httpcall.Attempt{Number: 1, Limit: 3, CreatedAt: f.clock.Now()},
+		RunID: runID, StepID: f.env.CurrentStepID(t, runID), Attempt: jobrun.Attempt{Number: 1, Limit: 3, CreatedAt: f.clock.Now()},
 	})
 	require.NoError(t, err)
 }
@@ -329,11 +334,13 @@ func TestTheKeptEventIsClearedWhenTheEnrollmentEnds(t *testing.T) {
 
 			c.end(t, f, contact, runID)
 
-			assert.Equal(t, c.ends, statusOf(t, env, runID))
+			status := statusOf(t, env, runID)
+			assert.Equal(t, c.ends, status)
 			afterTheEnd, path := f.keptOf(t, runID)
 			assert.Equal(t, awaitedAction, lo.FromPtr(whileRunning), "kept while it runs")
 			assert.Nil(t, afterTheEnd, "cleared when it ends")
-			assert.Equal(t, f.arrivedPath(t), path, "the path taken stays")
+			arrivedPath := f.arrivedPath(t)
+			assert.Equal(t, arrivedPath, path, "the path taken stays")
 		})
 	}
 }
@@ -348,10 +355,12 @@ func TestAWaitForEventThatCompletesTheEnrollmentKeepsNoCopy(t *testing.T) {
 	f.clock.Advance(time.Minute)
 	f.order(t, contact, "Lamp")
 
-	assert.Equal(t, automationrun.StatusCompleted, statusOf(t, f.env, runID))
+	status := statusOf(t, f.env, runID)
+	assert.Equal(t, automationrun.StatusCompleted, status)
 	kept, path := f.keptOf(t, runID)
 	assert.Nil(t, kept)
-	assert.Equal(t, f.arrivedPath(t), path)
+	arrivedPath := f.arrivedPath(t)
+	assert.Equal(t, arrivedPath, path)
 }
 
 // A refusal of tracking may delete the Event a Wait for event arrives on between the read that
@@ -366,7 +375,8 @@ func TestAnArrivalWhoseEventIsDeletedBeforeTheMoveKeepsNoCopy(t *testing.T) {
 			f.clock.Advance(time.Minute)
 			require.NoError(t, f.env.Publisher().Publish(t.Context(), collected(c.ID, awaitedAction, f.clock.Now(), map[string]any{"product": "Lamp"})))
 			stored := f.env.StoredEvents(t, awaitedAction)
-			require.Len(t, stored, 1)
+			storedFor := lo.Map(stored, func(e *ent.Event, _ int) int64 { return lo.FromPtr(e.ContactID) })
+			require.Equal(t, []int64{c.ID}, storedFor)
 			deleteOnceRead(f.env, awaitedAction)
 			in := automations.OnEventInput{ContactID: c.ID, Event: automations.Event{Action: awaitedAction, SourceID: *stored[0].SourceID, OccurredAt: stored[0].OccurredAt}}
 			require.NoError(t, testhelper.Module[*automations.StepExecution](f.env).OnEvent(t.Context(), f.env.DB.Scoped(fixtures.AcmeID), in))
@@ -389,8 +399,10 @@ func TestAnArrivalWhoseEventIsDeletedBeforeTheMoveKeepsNoCopy(t *testing.T) {
 
 			kept, path := f.keptOf(t, runID)
 			assert.Nil(t, kept, "no copy of an Event that is gone")
-			assert.Equal(t, f.arrivedPath(t), path, "the path taken stays")
-			assert.Empty(t, f.env.StoredEvents(t, awaitedAction), "the refusal deleted the Event")
+			arrivedPath := f.arrivedPath(t)
+			assert.Equal(t, arrivedPath, path, "the path taken stays")
+			stored := f.env.StoredEvents(t, awaitedAction)
+			assert.Empty(t, stored, "the refusal deleted the Event")
 		})
 	}
 }

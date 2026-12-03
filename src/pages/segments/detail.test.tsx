@@ -8,6 +8,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import type { SiteContactResource } from '../../generated/site/types.gen.ts'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   EMPTY_CONDITION,
   testId,
@@ -21,7 +22,7 @@ import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { SegmentDetailPage } from './detail.tsx'
 
-const MOUNT = routeMount(segmentsDetailRoute, { workspaceId: 'TestWs01', segmentId: testId(1) })
+const MOUNT = routeMount(segmentsDetailRoute, { workspaceId: '101', segmentId: testId(1) })
 
 // The Workspace as its Owner sees it, who may export the Segment's contacts.
 beforeEach(() => {
@@ -55,6 +56,7 @@ test('shows the segment name and the contacts it matches', async () => {
   const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
 
   await expect.element(screen.getByText('VIP customers')).toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByText('vip@example.com')).toBeInTheDocument()
   await expect
     .element(screen.getByRole('button', { name: 'Load more contacts' }))
@@ -119,7 +121,7 @@ test('says so when no contact matches', async () => {
   await expect.element(screen.getByText('No contacts match this segment')).toBeInTheDocument()
 })
 
-test('the grid menu refreshes the matching contacts and opens the segment export', async () => {
+test('the table refreshes the matching contacts and opens the segment export', async () => {
   let reads = 0
   worker.use(
     SEGMENT,
@@ -129,11 +131,9 @@ test('the grid menu refreshes the matching contacts and opens the segment export
   )
   const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
   await expect.element(screen.getByText('vip-1@example.com')).toBeVisible()
-  const actions = screen.getByRole('button', { name: 'Actions', exact: true })
-  await actions.click()
-  await screen.getByRole('menuitem', { name: 'Refresh' }).click()
+  await screen.getByRole('button', { name: 'Refresh' }).click()
   await expect.element(screen.getByText('vip-2@example.com')).toBeVisible()
-  await actions.click()
-  await screen.getByRole('menuitem', { name: 'Export CSV' }).click()
+  await screen.getByRole('button', { name: 'Export CSV' }).click()
   await expect.element(screen.getByRole('dialog')).toBeVisible()
+  await expectAccessible()
 })

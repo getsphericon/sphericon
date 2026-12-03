@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/csvimport"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
+	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -177,23 +178,23 @@ func (m *Module) Cancel(ctx context.Context, s *ent.Scoped, id int64) (View, err
 	return m.Get(ctx, s, id)
 }
 
-// WorkInput is one try of an import's job: the import, whether it is the job's last try (its
-// failure fails the import) and when the try yields (zero: never), so that no try outlives its
-// job's timeout.
+// WorkInput is one try of an import's job: the import, the job's attempt (the failure of its last
+// fails the import) and when the try yields (zero: never), so that no try outlives its job's
+// timeout.
 type WorkInput struct {
-	ImportID    int64
-	LastAttempt bool
-	Until       time.Time
+	ImportID int64
+	Attempt  jobrun.Attempt
+	Until    time.Time
 }
 
-// Outcome is how a try of an import's job left it.
-type Outcome int
+// tryEnd is how a try of an import's job left it.
+type tryEnd int
 
 const (
-	// Ended: the import is no longer running (or never was): there is nothing left to try.
-	Ended Outcome = iota
-	// Paused: the try reached its Until with rows left; the next try resumes from the checkpoint.
-	Paused
+	// tryEnded: the import is no longer running (or never was): there is nothing left to try.
+	tryEnded tryEnd = iota
+	// tryPaused: the try reached its Until with rows left; the next try resumes from the checkpoint.
+	tryPaused
 )
 
 // Work is a try of the run of the import, its job: it reads the file from its checkpoint, a row
@@ -208,28 +209,36 @@ const (
 // left as it is. A row the intake refuses is reported; any other error of a row ends the try with
 // it, and on the last try, or at once for a refusal, which no try passes, the import ends `failed`
 // with what it wrote kept; a try interrupted (its
-// context cancelled, as a shutdown does) is no failure: the next resumes it.
-func (m *Module) Work(ctx context.Context, s *ent.Scoped, in WorkInput) (Outcome, error) {
-	out, err := m.work(ctx, s, in)
+// context cancelled, as a shutdown does) is no failure: the next resumes it. A try that paused, or
+// was interrupted, yields: its job runs again at once, spending no attempt.
+func (m *Module) Work(ctx context.Context, s *ent.Scoped, in WorkInput) jobrun.Outcome {
+	end, err := m.work(ctx, s, in)
+	if err != nil && errors.Is(ctx.Err(), context.Canceled) {
+		return jobrun.Outcome{Err: err, Yield: true}
+	}
+	if err == nil {
+		return jobrun.Outcome{Yield: end == tryPaused}
+	}
 	// A refusal is not tried again (the job runner ends a refused job), so it is as final as the
 	// last try's failure.
-	_, refused := validation.Shown(err)
-	if err == nil || (!in.LastAttempt && !refused) || errors.Is(ctx.Err(), context.Canceled) {
-		return out, err
+	if !in.Attempt.Final(err) {
+		return jobrun.Outcome{Err: err}
 	}
-	// A try that ran out of time fails the import as any other error does.
-	return Ended, errors.Join(err, m.fail(context.WithoutCancel(ctx), s, in.ImportID))
+	// A try that ran out of time fails the import as any other error does. A shutdown that lands
+	// while it fails still yields, so the next run finds the import ended.
+	err = errors.Join(err, m.fail(context.WithoutCancel(ctx), s, in.ImportID))
+	return jobrun.Outcome{Err: err, Yield: errors.Is(ctx.Err(), context.Canceled)}
 }
 
 // work is Work's try, without the failure of the last.
-func (m *Module) work(ctx context.Context, s *ent.Scoped, in WorkInput) (Outcome, error) {
+func (m *Module) work(ctx context.Context, s *ent.Scoped, in WorkInput) (tryEnd, error) {
 	imp, err := load(ctx, s, in.ImportID)
 	if err != nil || imp.State != contactimport.StateRunning {
-		return Ended, err
+		return tryEnded, err
 	}
 	rd, err := readingOf(ctx, s, imp.Header, imp.Mapping)
 	if err != nil {
-		return Ended, err
+		return tryEnded, err
 	}
 	rd.now = m.now()
 	cause := events.Import(imp.ID)
@@ -248,30 +257,30 @@ func (m *Module) work(ctx context.Context, s *ent.Scoped, in WorkInput) (Outcome
 	}
 	for rec, err := range recordsFrom(ctx, s, imp, imp.CheckpointRow, imp.CheckpointOffset) {
 		if err != nil {
-			return Ended, fmt.Errorf("read the file of import %d: %w", imp.ID, err)
+			return tryEnded, fmt.Errorf("read the file of import %d: %w", imp.ID, err)
 		}
 		pending = append(pending, rec)
 		if len(pending) < bounds.ContactBatchMaxItems {
 			continue
 		}
 		if stop, err := flush(); err != nil || stop {
-			return Ended, err
+			return tryEnded, err
 		}
 		pending = pending[:0]
 		if !in.Until.IsZero() && !m.now().Before(in.Until) {
-			return Paused, nil
+			return tryPaused, nil
 		}
 	}
 	if len(pending) > 0 {
 		if stop, err := flush(); err != nil || stop {
-			return Ended, err
+			return tryEnded, err
 		}
 	}
 	run, stop, err := m.gate(ctx, s, imp.ID)
 	if err != nil || stop {
-		return Ended, err
+		return tryEnded, err
 	}
-	return Ended, m.end(ctx, s, run.imp, triggerFinish, run.member)
+	return tryEnded, m.end(ctx, s, run.imp, triggerFinish, run.member)
 }
 
 // gate reads the running import id again before a batch: the batch's run, as its Member, from the
@@ -283,13 +292,9 @@ func (m *Module) gate(ctx context.Context, s *ent.Scoped, id int64) (batchRun, b
 	if err != nil || imp.State != contactimport.StateRunning {
 		return batchRun{}, true, err
 	}
-	ms, err := m.membership(ctx, s, imp)
+	ms, member, err := m.membership(ctx, s, imp)
 	if err != nil {
 		return batchRun{}, true, err
-	}
-	var member *ent.Scoped
-	if ms != nil {
-		member = m.members.ScopeOf(ms)
 	}
 	if ms == nil || imp.CancelRequestedAt != nil || !memberships.Allows(ms.Role, memberships.PermContactsImport) {
 		return batchRun{}, true, m.end(ctx, s, imp, triggerCancel, member)
@@ -304,28 +309,27 @@ func (m *Module) fail(ctx context.Context, s *ent.Scoped, id int64) error {
 	if err != nil || imp.State != contactimport.StateRunning {
 		return err
 	}
-	ms, err := m.membership(ctx, s, imp)
+	_, member, err := m.membership(ctx, s, imp)
 	if err != nil {
 		return err
-	}
-	var member *ent.Scoped
-	if ms != nil {
-		member = m.members.ScopeOf(ms)
 	}
 	return m.end(ctx, s, imp, triggerFail, member)
 }
 
-// membership is the Membership of the Member who runs imp, with its User; nil once the Member left
-// the Workspace.
-func (m *Module) membership(ctx context.Context, s *ent.Scoped, imp *ent.ContactImport) (*ent.Membership, error) {
+// membership is the Membership of the Member who runs imp, with its User, and the Member's scope;
+// both nil once the Member left the Workspace.
+func (m *Module) membership(ctx context.Context, s *ent.Scoped, imp *ent.ContactImport) (*ent.Membership, *ent.Scoped, error) {
 	if imp.MembershipID == nil {
-		return nil, nil
+		return nil, nil, nil
 	}
 	ms, err := s.Membership().Query().Where(membership.ID(*imp.MembershipID)).WithUser().Only(ctx)
 	if ent.IsNotFound(err) {
-		return nil, nil
+		return nil, nil, nil
 	}
-	return ms, err
+	if err != nil {
+		return nil, nil, err
+	}
+	return ms, m.members.ScopeOf(ms), nil
 }
 
 // end moves the running imp by t, stamping its end and its report's expiry, and deletes its
@@ -451,8 +455,12 @@ func (b batchRun) write(ctx context.Context, recs []record) error {
 		if err != nil {
 			return err
 		}
+		users, err := b.telegramUsers(ctx, written, out.Items)
+		if err != nil {
+			return err
+		}
 		for i, item := range out.Items {
-			notRecorded, err := b.refuse(ctx, &t, written[i], item)
+			notRecorded, err := b.refuse(ctx, &t, written[i], item, users)
 			if err != nil {
 				return err
 			}

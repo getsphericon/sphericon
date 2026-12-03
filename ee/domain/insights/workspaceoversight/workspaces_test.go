@@ -14,7 +14,11 @@ import (
 
 	"github.com/getsphericon/sphericon/ee/domain/insights/abusedetector"
 	"github.com/getsphericon/sphericon/ent/event"
+	externalapi "github.com/getsphericon/sphericon/gen/external"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -50,9 +54,9 @@ func (h *harness) listWorkspaces(t *testing.T, c *staffeeapi.Client, params staf
 	return page
 }
 
-func (h *harness) getWorkspace(t *testing.T, c *staffeeapi.Client, id string) (*staffeeapi.StaffWorkspaceDetailResource, error) {
+func (h *harness) getWorkspace(t *testing.T, c *staffeeapi.Client, id int64) (*staffeeapi.StaffWorkspaceDetailResource, error) {
 	t.Helper()
-	return c.StaffWorkspacesGet(t.Context(), staffeeapi.StaffWorkspacesGetParams{WorkspaceId: staffeeapi.WorkspaceId(id)})
+	return c.StaffWorkspacesGet(t.Context(), staffeeapi.StaffWorkspacesGetParams{WorkspaceId: staffeeapi.EntityId(id)})
 }
 
 func names(items []staffeeapi.StaffWorkspaceResource) []string {
@@ -72,7 +76,10 @@ func TestTheWorkspaceListShowsEveryWorkspaceNewestFirst(t *testing.T) {
 	anchors := []string{"Brightpath", "Cyberdyne", "Aviato", "Pied Piper", "Wayne", "Kramerica", "Vandelay", "Soylent", "Hooli", "Umbrella", "Initech", "Globex", "Acme"}
 	listed := lo.Filter(names(page.Items), func(name string, _ int) bool { return slices.Contains(anchors, name) })
 	assert.Equal(t, anchors, listed, "the anchor Workspaces, newest first")
-	assert.EqualValues(t, len(page.Items), page.TotalItems, "one page holds every Workspace")
+	every, err := h.env.DB.Workspace.Query().Where(workspaces.Live()).IDs(t.Context())
+	require.NoError(t, err)
+	listedIDs := lo.Map(page.Items, func(w staffeeapi.StaffWorkspaceResource, _ int) int64 { return int64(w.ID) })
+	assert.ElementsMatch(t, every, listedIDs, "one page holds every Workspace")
 	assert.EqualValues(t, 1, page.TotalPages)
 	assert.EqualValues(t, 1, page.Page)
 }
@@ -100,16 +107,12 @@ func TestTheWorkspaceListSearchesByIdOrName(t *testing.T) {
 		return h.listWorkspaces(t, c, staffeeapi.StaffWorkspacesListParams{Search: staffeeapi.NewOptString(q)})
 	}
 	partial := search("OOL")
-	byID := search(fixtures.WaynePublicID)
-	byIDPart := search("Ws5")
-	wrongCaseID := search("hooliws5")
+	byID := search(testhelper.ID(fixtures.WayneID))
 	none := search("nothing-like-this")
 	wildcard := search("%")
 
 	assert.Equal(t, []string{"Hooli"}, names(partial.Items), "the name matches case-insensitively")
 	assert.Equal(t, []string{"Wayne"}, names(byID.Items))
-	assert.Equal(t, []string{"Hooli"}, names(byIDPart.Items), "part of an id matches")
-	assert.Empty(t, wrongCaseID.Items, "an id is case-sensitive")
 	assert.EqualValues(t, 1, partial.TotalItems)
 	assert.Empty(t, none.Items)
 	assert.EqualValues(t, 0, none.TotalItems)
@@ -122,9 +125,9 @@ func TestASuspendedWorkspaceShowsItsActorReasonAndTime(t *testing.T) {
 
 	page := h.listWorkspaces(t, c, staffeeapi.StaffWorkspacesListParams{Search: staffeeapi.NewOptString("hooli")})
 
-	require.Len(t, page.Items, 1)
+	ids := lo.Map(page.Items, func(w staffeeapi.StaffWorkspaceResource, _ int) staffeeapi.EntityId { return w.ID })
+	require.Equal(t, []staffeeapi.EntityId{fixtures.HooliID}, ids)
 	hooli := page.Items[0]
-	assert.EqualValues(t, fixtures.HooliPublicID, hooli.ID)
 	assert.Equal(t, fixtures.HooliName, hooli.Name)
 	require.False(t, hooli.Suspension.Null)
 	s := hooli.Suspension.Value
@@ -139,13 +142,13 @@ func TestTheDetailShowsMetadataAndTheSuspensionState(t *testing.T) {
 	h := newHarness(t)
 	c, _ := h.staffSession(t)
 
-	acme, err := h.getWorkspace(t, c, fixtures.AcmePublicID)
+	acme, err := h.getWorkspace(t, c, fixtures.AcmeID)
 	require.NoError(t, err)
-	assert.EqualValues(t, fixtures.AcmePublicID, acme.ID)
+	assert.EqualValues(t, fixtures.AcmeID, acme.ID)
 	assert.Equal(t, fixtures.AcmeName, acme.Name)
 	assert.True(t, acme.Suspension.Null, "an active Workspace has no suspension")
 
-	hooli, err := h.getWorkspace(t, c, fixtures.HooliPublicID)
+	hooli, err := h.getWorkspace(t, c, fixtures.HooliID)
 	require.NoError(t, err)
 	require.False(t, hooli.Suspension.Null)
 	assert.Equal(t, staffeeapi.StaffSuspensionActorKindStaff, hooli.Suspension.Value.Actor.Kind)
@@ -157,7 +160,7 @@ func TestAnUnknownWorkspaceIsNotFound(t *testing.T) {
 	h := newHarness(t)
 	c, _ := h.staffSession(t)
 
-	_, err := h.getWorkspace(t, c, "NoSuchId")
+	_, err := h.getWorkspace(t, c, 999999)
 	testhelper.StaffeeRefusal(t, err, http.StatusNotFound)
 }
 
@@ -177,7 +180,7 @@ func TestWorkspaceResponsesCarryMetadataOnly(t *testing.T) {
 	h := newHarness(t)
 	_, cookie := h.staffSession(t)
 
-	rec := get(t, h.env.Server, "/staff/workspaces/"+fixtures.AcmePublicID, cookie)
+	rec := get(t, h.env.Server, "/staff/workspaces/"+testhelper.ID(fixtures.AcmeID), cookie)
 	require.Equal(t, http.StatusOK, rec.Code)
 	var detail map[string]any
 	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &detail))
@@ -201,17 +204,20 @@ func TestTheWorkspaceEndpointsRequireAnStaffSession(t *testing.T) {
 	h := newHarness(t)
 	userToken := h.env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
 
-	for _, path := range []string{"/staff/workspaces", "/staff/workspaces/" + fixtures.AcmePublicID} {
-		assert.Equal(t, http.StatusUnauthorized, get(t, h.env.Server, path).Code, path)
-		assert.Equal(t, http.StatusUnauthorized, get(t, h.env.Server, path, testhelper.RequestCookie("JWT", userToken)).Code, path)
+	for _, path := range []string{"/staff/workspaces", "/staff/workspaces/" + testhelper.ID(fixtures.AcmeID)} {
+		anonymous := get(t, h.env.Server, path)
+		assert.Equal(t, http.StatusUnauthorized, anonymous.Code, path)
+		asUser := get(t, h.env.Server, path, testhelper.RequestCookie("JWT", userToken))
+		assert.Equal(t, http.StatusUnauthorized, asUser.Code, path)
 	}
 }
 
 func TestTheWorkspaceEndpointsAnswer404WithoutTheLicense(t *testing.T) {
 	h := newHarness(t, testhelper.WithoutLicense())
 
-	for _, path := range []string{"/staff/workspaces", "/staff/workspaces/" + fixtures.AcmePublicID} {
-		assert.Equal(t, http.StatusNotFound, get(t, h.env.Server, path).Code, path)
+	for _, path := range []string{"/staff/workspaces", "/staff/workspaces/" + testhelper.ID(fixtures.AcmeID)} {
+		rec := get(t, h.env.Server, path)
+		assert.Equal(t, http.StatusNotFound, rec.Code, path)
 	}
 }
 
@@ -226,7 +232,7 @@ func soylentDeliverability(t *testing.T, h *harness) staffeeapi.StaffDeliverabil
 
 func soylentDeliverabilityAs(t *testing.T, h *harness, c *staffeeapi.Client) staffeeapi.StaffDeliverability {
 	t.Helper()
-	soylent, err := h.getWorkspace(t, c, fixtures.SoylentPublicID)
+	soylent, err := h.getWorkspace(t, c, fixtures.SoylentID)
 	require.NoError(t, err)
 	return soylent.Deliverability
 }
@@ -247,13 +253,17 @@ func TestBelowTheVolumeFloorTheRatesAreUndefinedButTheCountsShow(t *testing.T) {
 
 	assert.EqualValues(t, 24, d.WindowHours)
 	assert.EqualValues(t, 1000, d.VolumeFloor)
+	assert.EqualValues(t, 1000, d.ComplaintFloor)
 	assert.EqualValues(t, 8, d.SendVolume, "the send 48 hours ago is outside the window")
-	require.Len(t, d.Domains, 2)
+	domains := lo.Map(d.Domains, func(r staffeeapi.StaffDomainRates, _ int) string { return r.Domain })
+	require.ElementsMatch(t, []string{fixtures.SendingDomainSoylentDomain, fixtures.SendingDomainSoylentIdleDomain}, domains)
 
 	mail := domainRates(t, d, fixtures.SendingDomainSoylentDomain)
 	assert.EqualValues(t, 1, mail.ComplaintRate.Numerator)
-	assert.EqualValues(t, 6, mail.ComplaintRate.Denominator, "complaints are over delivered")
-	assert.True(t, mail.ComplaintRate.Rate.Null, "8 sent is below the floor")
+	assert.EqualValues(t, 6, mail.ComplaintRate.Denominator, "complaints are over the counted deliveries")
+	assert.True(t, mail.ComplaintRate.Rate.Null, "6 counted deliveries are below the complaint floor")
+	assert.EqualValues(t, 6, mail.ComplaintCoverage.Numerator)
+	assert.EqualValues(t, 6, mail.ComplaintCoverage.Denominator)
 	assert.EqualValues(t, 1, mail.BounceRate.Numerator, "a soft bounce is not counted")
 	assert.EqualValues(t, 8, mail.BounceRate.Denominator)
 	assert.True(t, mail.BounceRate.Rate.Null)
@@ -272,16 +282,26 @@ func TestTheSendVolumeIsTheCountOfSentEventsInTheWindow(t *testing.T) {
 	ctx := t.Context()
 	s := h.env.DB.Scoped(fixtures.SoylentID)
 	sent := s.Event().Query().Where(event.Action(systemevent.EmailSent))
-	inWindow := sent.Clone().Where(event.OccurredAtGTE(time.Now().Add(-abusedetector.Window))).CountX(ctx)
-	require.Greater(t, sent.CountX(ctx), inWindow, "the fixtures hold a send older than the window")
+	windowStart := time.Now().Add(-abusedetector.Window)
+	older, err := sent.Clone().Where(event.OccurredAtLT(windowStart)).Select(event.FieldEmail).Strings(ctx)
+	require.NoError(t, err)
+	require.Equal(t, []string{"soylent411@example.com"}, older, "the fixtures hold a send older than the window")
+	inWindow, err := sent.Clone().Where(event.OccurredAtGTE(windowStart)).Select(event.FieldEmail).Strings(ctx)
+	require.NoError(t, err)
+	require.ElementsMatch(t, []string{
+		"soylent400@example.com", "soylent401@example.com", "soylent402@example.com", "soylent403@example.com",
+		"soylent404@example.com", "soylent405@example.com", "soylent406@example.com", "soylent407@example.com",
+	}, inWindow)
 
-	assert.EqualValues(t, inWindow, soylentDeliverabilityAs(t, h, c).SendVolume, "a send past the window does not count")
+	d := soylentDeliverabilityAs(t, h, c)
+	assert.EqualValues(t, 8, d.SendVolume, "a send past the window does not count")
 }
 
 func TestAtOrAboveTheVolumeFloorTheRatesAreDefined(t *testing.T) {
-	d := soylentDeliverability(t, newHarness(t, testhelper.WithStaffVolumeFloor(8)))
+	d := soylentDeliverability(t, newHarness(t, testhelper.WithStaffVolumeFloor(8), testhelper.WithComplaintRateFloor(6)))
 
 	assert.EqualValues(t, 8, d.VolumeFloor)
+	assert.EqualValues(t, 6, d.ComplaintFloor)
 	mail := domainRates(t, d, fixtures.SendingDomainSoylentDomain)
 	require.False(t, mail.ComplaintRate.Rate.Null)
 	assert.InDelta(t, 1.0/6.0, mail.ComplaintRate.Rate.Value, 1e-9)
@@ -292,11 +312,64 @@ func TestAtOrAboveTheVolumeFloorTheRatesAreDefined(t *testing.T) {
 	assert.True(t, idle.BounceRate.Rate.Null, "no traffic is below any floor")
 }
 
+// Each rate has its own floor (ADR 0185): Soylent's 6 counted deliveries reach a complaint floor of
+// 6 while its 8 sends are under a volume floor of 9, so its Complaint rate is defined and its
+// Bounce rate is not.
+func TestTheComplaintRateIsJudgedAgainstItsOwnFloor(t *testing.T) {
+	d := soylentDeliverability(t, newHarness(t, testhelper.WithStaffVolumeFloor(9), testhelper.WithComplaintRateFloor(6)))
+
+	mail := domainRates(t, d, fixtures.SendingDomainSoylentDomain)
+	require.False(t, mail.ComplaintRate.Rate.Null)
+	assert.InDelta(t, 1.0/6.0, mail.ComplaintRate.Rate.Value, 1e-9)
+	assert.True(t, mail.BounceRate.Rate.Null)
+}
+
+// The Staff console shows the Complaint rate and its share as /api and /site do: launch.acme.com's
+// last 24 hours (fixtures/events.yml) read the same on all three.
+func TestTheStaffConsoleShowsTheComplaintRateAndShareOfAPIAndSite(t *testing.T) {
+	h := newHarness(t, testhelper.WithComplaintRateFloor(1))
+	c, _ := h.staffSession(t)
+	acme, err := h.getWorkspace(t, c, fixtures.AcmeID)
+	require.NoError(t, err)
+	api, err := h.env.ExternalScoped(t, apitokens.ScopeSendingDomainsRead).SendingDomainRatesList(t.Context(),
+		externalapi.SendingDomainRatesListParams{WindowDays: externalapi.NewOptInt32(1)})
+	require.NoError(t, err)
+	site, err := h.env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAnalyticsOverview(t.Context(),
+		siteapi.SiteAnalyticsOverviewParams{WorkspaceId: fixtures.AcmeID})
+	require.NoError(t, err)
+
+	staff := domainRates(t, acme.Deliverability, fixtures.SendingDomainLaunchDomain)
+	apiLaunch, _ := lo.Find(api.Items, func(r externalapi.SendingDomainRatesResource) bool {
+		return r.Domain == fixtures.SendingDomainLaunchDomain
+	})
+	siteLaunch, _ := lo.Find(site.Deliverability.Domains, func(r siteapi.SiteSendingDomainRates) bool { return r.Domain == fixtures.SendingDomainLaunchDomain })
+
+	want := complaintFigures{Complaints: 1, Counted: 5, Rate: 0.2, Delivered: 6, Share: 5.0 / 6.0}
+	assert.Equal(t, want, complaintFigures{
+		Complaints: staff.ComplaintRate.Numerator, Counted: staff.ComplaintRate.Denominator, Rate: staff.ComplaintRate.Rate.Value,
+		Delivered: staff.ComplaintCoverage.Denominator, Share: staff.ComplaintCoverage.Rate.Value,
+	}, "Staff")
+	assert.Equal(t, want, complaintFigures{
+		Complaints: apiLaunch.ComplaintRate.Numerator, Counted: apiLaunch.ComplaintRate.Denominator, Rate: apiLaunch.ComplaintRate.Rate.Value,
+		Delivered: apiLaunch.ComplaintCoverage.Denominator, Share: apiLaunch.ComplaintCoverage.Rate.Value,
+	}, "/api")
+	assert.Equal(t, want, complaintFigures{
+		Complaints: siteLaunch.ComplaintRate.Numerator, Counted: siteLaunch.ComplaintRate.Denominator, Rate: siteLaunch.ComplaintRate.Rate.Value,
+		Delivered: siteLaunch.ComplaintCoverage.Denominator, Share: siteLaunch.ComplaintCoverage.Rate.Value,
+	}, "/site")
+}
+
+// complaintFigures are a Complaint rate and its share as every surface shows them.
+type complaintFigures struct {
+	Complaints, Counted, Delivered int32
+	Rate, Share                    float64
+}
+
 func TestAWorkspaceWithoutSendingDomainsHasNoRatesAndNoVolume(t *testing.T) {
 	h := newHarness(t)
 	c, _ := h.staffSession(t)
 
-	hooli, err := h.getWorkspace(t, c, fixtures.HooliPublicID)
+	hooli, err := h.getWorkspace(t, c, fixtures.HooliID)
 	require.NoError(t, err)
 	assert.Empty(t, hooli.Deliverability.Domains)
 	assert.EqualValues(t, 0, hooli.Deliverability.SendVolume)
@@ -304,7 +377,7 @@ func TestAWorkspaceWithoutSendingDomainsHasNoRatesAndNoVolume(t *testing.T) {
 
 func (h *harness) acmeHolds(t *testing.T, c *staffeeapi.Client) []staffeeapi.StaffHold {
 	t.Helper()
-	detail, err := h.getWorkspace(t, c, fixtures.AcmePublicID)
+	detail, err := h.getWorkspace(t, c, fixtures.AcmeID)
 	require.NoError(t, err)
 	return detail.Holds
 }
@@ -316,8 +389,8 @@ func TestTheWorkspaceDetailListsItsActiveHolds(t *testing.T) {
 
 	holds := h.acmeHolds(t, c)
 
-	require.Len(t, holds, 1)
-	assert.Equal(t, fixtures.HoldAcmeLapsedKey, holds[0].Key)
+	keys := lo.Map(holds, func(hold staffeeapi.StaffHold, _ int) string { return hold.Key })
+	require.Equal(t, []string{fixtures.HoldAcmeLapsedKey}, keys)
 	assert.Equal(t, "review", holds[0].ReasonCode)
 	assert.Equal(t, "Sending is paused for now.", holds[0].Message)
 	assert.Equal(t, fixtures.ServiceCredentialPrimaryName, holds[0].SetBy)
@@ -332,8 +405,9 @@ func TestAnExpiredHoldIsNotListedAndAnUnaffectedWorkspaceShowsNone(t *testing.T)
 	h.env.ExtendHold(t.Context(), fixtures.AcmeID, fixtures.HoldAcmeLapsedID, h.clock.Now().Add(time.Hour))
 	h.clock.Advance(2 * time.Hour)
 
-	assert.Empty(t, h.acmeHolds(t, c), "the fixture's lapsed holds and the expired one are not active")
-	globex, err := h.getWorkspace(t, c, fixtures.GlobexPublicID)
+	active := h.acmeHolds(t, c)
+	assert.Empty(t, active, "the fixture's lapsed holds and the expired one are not active")
+	globex, err := h.getWorkspace(t, c, fixtures.GlobexID)
 	require.NoError(t, err)
 	assert.Empty(t, globex.Holds)
 }
@@ -344,7 +418,7 @@ func TestTheWorkspaceListHidesADeletedWorkspaceUnlessFilteredToDeleted(t *testin
 	discardedAt := h.env.DB.Workspace.GetX(t.Context(), fixtures.BluthID).DiscardedAt
 	require.NotNil(t, discardedAt)
 
-	searched := h.listWorkspaces(t, c, staffeeapi.StaffWorkspacesListParams{Search: staffeeapi.NewOptString(fixtures.BluthPublicID)})
+	searched := h.listWorkspaces(t, c, staffeeapi.StaffWorkspacesListParams{Search: staffeeapi.NewOptString(testhelper.ID(fixtures.BluthID))})
 	deleted := h.listWorkspaces(t, c, staffeeapi.StaffWorkspacesListParams{Review: staffeeapi.NewOptStaffWorkspaceReview(staffeeapi.StaffWorkspaceReviewDeleted)})
 
 	assert.Empty(t, searched.Items, "the default list hides Bluth even when searched for")

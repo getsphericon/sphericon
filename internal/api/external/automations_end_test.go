@@ -30,8 +30,8 @@ func TestExternalAutomationKeepsAnEndThatFinishesItsPath(t *testing.T) {
 	require.NoError(t, err)
 
 	steps := got.Draft.Value.Steps.Steps
-	require.Len(t, steps, 2)
-	assert.Equal(t, externalapi.EndStepAutomationStepSum, steps[1].OneOf.Type)
+	types := stepTypes(steps)
+	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.WaitStepAutomationStepSum, externalapi.EndStepAutomationStepSum}, types)
 	assert.EqualValues(t, keptStepID, steps[1].OneOf.EndStep.ID)
 }
 

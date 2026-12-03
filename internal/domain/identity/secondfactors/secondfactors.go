@@ -115,6 +115,23 @@ func snapshotIn(ctx context.Context, tx *ent.Client, userID int64) (snapshot, er
 	return snapshot{User: u, Factor: f}, err
 }
 
+// lockedActiveIn locks the User row, then reads its factor (the lock order every change keeps):
+// ErrNotActive without an active one.
+func (m *Module) lockedActiveIn(ctx context.Context, tx *ent.Client, userID int64) (snapshot, error) {
+	u, err := m.users.LockIn(ctx, tx, userID)
+	if err != nil {
+		return snapshot{}, err
+	}
+	f, err := factorOf(ctx, tx, userID)
+	if err != nil {
+		return snapshot{}, err
+	}
+	if !active(f) {
+		return snapshot{}, ErrNotActive
+	}
+	return snapshot{User: u, Factor: f}, nil
+}
+
 // Active reports whether the User has a confirmed Second factor. A pending enrollment is not one.
 func (m *Module) Active(ctx context.Context, userID int64) (bool, error) {
 	f, err := factorOf(ctx, m.ent, userID)
@@ -298,18 +315,11 @@ func (m *Module) Disable(ctx context.Context, u *ent.User, in DisableInput) (*en
 	userID := u.ID
 	var saved *ent.User
 	err := m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
-		locked, err := m.users.LockIn(ctx, tx, userID)
+		before, err := m.lockedActiveIn(ctx, tx, userID)
 		if err != nil {
 			return err
 		}
-		f, err := factorOf(ctx, tx, userID)
-		if err != nil {
-			return err
-		}
-		if !active(f) {
-			return ErrNotActive
-		}
-		_, verified, err := m.verify(ctx, tx, snapshot{User: locked, Factor: f}, in.Code)
+		_, verified, err := m.verify(ctx, tx, before, in.Code)
 		if err != nil {
 			return err
 		}
@@ -338,25 +348,18 @@ func (m *Module) Verify(ctx context.Context, pending login.Pending[*ent.User], c
 	binding := pending.Binding
 	var method Method
 	err := m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
-		u, err := m.users.LockIn(ctx, tx, pending.Principal.ID)
+		before, err := m.lockedActiveIn(ctx, tx, pending.Principal.ID)
 		if err != nil {
 			return err
 		}
-		f, err := factorOf(ctx, tx, u.ID)
-		if err != nil {
-			return err
-		}
-		if !active(f) {
-			return ErrNotActive
-		}
-		current, err := challengeBinding(ctx, tx, u, f)
+		current, err := challengeBinding(ctx, tx, before.User, before.Factor)
 		if err != nil {
 			return err
 		}
 		if subtle.ConstantTimeCompare([]byte(current), []byte(binding)) != 1 {
 			return ErrBindingMoved
 		}
-		method, _, err = m.verify(ctx, tx, snapshot{User: u, Factor: f}, code)
+		method, _, err = m.verify(ctx, tx, before, code)
 		return err
 	})
 	return method, err
@@ -419,11 +422,10 @@ func (m *Module) verify(ctx context.Context, tx *ent.Client, before snapshot, co
 			return "", snapshot{}, err
 		}
 	}
-	moved, err := m.move(ctx, tx, before, change{trigger: factorVerify, step: step, at: m.now()})
+	verified, err := m.move(ctx, tx, before, change{trigger: factorVerify, step: step, at: m.now()})
 	if err != nil {
 		return "", snapshot{}, err
 	}
-	verified := snapshot(moved)
 	if step > 0 {
 		return MethodTOTP, verified, nil
 	}
@@ -457,13 +459,13 @@ func (m *Module) totpStep(f *ent.SecondFactor, code string) (int64, error) {
 
 // remove clears the factor by t (disabling it, or a Second factor reset) before its Recovery codes
 // go, and bumps the epoch in the same transaction.
-func (m *Module) remove(ctx context.Context, tx *ent.Client, before snapshot, t trigger) (outcome, error) {
+func (m *Module) remove(ctx context.Context, tx *ent.Client, before snapshot, t trigger) (snapshot, error) {
 	moved, err := m.move(ctx, tx, before, change{trigger: t})
 	if err != nil {
-		return outcome{}, err
+		return snapshot{}, err
 	}
 	if err := deleteCodesIn(ctx, tx, before.User.ID); err != nil {
-		return outcome{}, err
+		return snapshot{}, err
 	}
 	return moved, nil
 }

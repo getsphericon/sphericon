@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -25,8 +26,8 @@ func TestExternalRulesReadAnEnrollAction(t *testing.T) {
 	require.NoError(t, err)
 	live, published := rule.Live.Get()
 	require.True(t, published)
-	require.Len(t, live.Actions, 1)
-	assert.Equal(t, externalapi.RuleActionTypeEnrollAutomation, live.Actions[0].Type)
+	actionTypes := lo.Map(live.Actions, func(a externalapi.RuleAction, _ int) externalapi.RuleActionType { return a.Type })
+	require.Equal(t, []externalapi.RuleActionType{externalapi.RuleActionTypeEnrollAutomation}, actionTypes)
 	assert.Equal(t, entityIDString(fixtures.AutomationJobsGreetingID), live.Actions[0].AutomationId.Or(0))
 }
 
@@ -44,8 +45,10 @@ func TestExternalRulesReadNeedsTheAutomationsReadScope(t *testing.T) {
 	assert.True(t, rule.Draft.Null, "no unpublished changes")
 	assert.EqualValues(t, 1, live.Number)
 	assert.Equal(t, []string{"rule_vip"}, live.TriggerEvents)
-	assert.Len(t, live.Condition.Entries, 1)
-	require.Len(t, live.Actions, 1)
+	condition := testhelper.JSONOf(t, &live.Condition)
+	assert.JSONEq(t, `{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"vip","operator":"has"}]}`, condition)
+	actionTypes := lo.Map(live.Actions, func(a externalapi.RuleAction, _ int) externalapi.RuleActionType { return a.Type })
+	require.Equal(t, []externalapi.RuleActionType{externalapi.RuleActionTypeApplyTag}, actionTypes)
 	assert.Equal(t, "rule-vip-seen", live.Actions[0].Tag.Or(""))
 
 	listed, err := reader.RuleFiringsList(ctx, externalapi.RuleFiringsListParams{RuleId: entityIDString(fixtures.RuleTagClickedID)})

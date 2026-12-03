@@ -20,7 +20,7 @@ func TestSiteAutomationKeepsAnEndThatFinishesItsPath(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.WorkspaceId(fixtures.AcmePublicID)
+	workspaceID := siteapi.EntityId(fixtures.AcmeID)
 	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
 		Name: "Ends", Trigger: testhelper.SiteTrigger("signup"),
 		Steps: testhelper.SitePathEdit(
@@ -43,8 +43,8 @@ func TestSiteAutomationKeepsAnEndThatFinishesItsPath(t *testing.T) {
 	require.NoError(t, err)
 
 	steps := got.Draft.Value.Steps.Steps
-	require.Len(t, steps, 2)
-	assert.Equal(t, siteapi.EndStepAutomationStepSum, steps[1].OneOf.Type)
+	types := stepTypes(steps)
+	require.Equal(t, []siteapi.AutomationStepSumType{siteapi.ApplyTagStepAutomationStepSum, siteapi.EndStepAutomationStepSum}, types)
 	assert.Equal(t, []string{siteStepIDs(got.Draft.Value.Steps)[0], endStepID}, siteStepIDs(got.Draft.Value.Steps))
 }
 
@@ -61,7 +61,7 @@ func TestSiteAutomationRefusesAStepAfterAnEnd(t *testing.T) {
 			siteapi.EndStepInput{},
 			siteapi.ApplyTagStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(after)), Tag: "never"},
 		),
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: siteapi.WorkspaceId(fixtures.AcmePublicID)})
+	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	detail := refused.Detail.Or("")

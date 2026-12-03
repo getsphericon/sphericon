@@ -1,6 +1,7 @@
 package condition
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -11,6 +12,7 @@ import (
 
 	"github.com/samber/lo"
 
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
@@ -47,8 +49,11 @@ type group struct {
 	entries    []node
 }
 
-// node is an entry of a group: a nested group or one of the leaves below.
-type node interface{ isNode() }
+// node is an entry of a group: a nested group or one of the leaves below. Each compiles itself to a
+// Contact predicate with what the compiler of the call holds (compile.go).
+type node interface {
+	compile(ctx context.Context, c *compiler) (predicate.Contact, error)
+}
 
 // attributeLeaf tests a text attribute of the Contact, read by field, by a text or presence test.
 type attributeLeaf struct {
@@ -66,11 +71,12 @@ type tagLeaf struct {
 	test presenceTest
 }
 
-// telegramLeaf tests whether the Contact can be reached on Telegram.
-type telegramLeaf struct{ test presenceTest }
-
-// smsLeaf tests whether the Contact can be texted.
-type smsLeaf struct{ test presenceTest }
+// reachLeaf tests whether the Contact can be reached on a Channel it is reached on by more than an
+// attribute: reach is that predicate (telegramReach, textable).
+type reachLeaf struct {
+	reach func() predicate.Contact
+	test  presenceTest
+}
 
 // customFieldLeaf tests the Custom field key by a text, presence, number, moment or withinLast
 // test. Whether the test fits the field's type is data, checked when the leaf compiles (fits).
@@ -108,17 +114,6 @@ type propertyLeaf struct {
 	key  string
 	test propertyTest
 }
-
-func (group) isNode()           {}
-func (attributeLeaf) isNode()   {}
-func (birthdayLeaf) isNode()    {}
-func (tagLeaf) isNode()         {}
-func (telegramLeaf) isNode()    {}
-func (smsLeaf) isNode()         {}
-func (customFieldLeaf) isNode() {}
-func (eventCountLeaf) isNode()  {}
-func (propertyLeaf) isNode()    {}
-func (stepMessageLeaf) isNode() {}
 
 // test is what a leaf asks of the value it reads, typed by that value: text, presence, number,
 // moment or the last days.
@@ -316,13 +311,13 @@ func decodeEntry(raw json.RawMessage, p place, sub func(conditiontree.Group) (no
 		if err != nil {
 			return nil, err
 		}
-		return telegramLeaf{test: has}, nil
+		return reachLeaf{reach: telegramReach, test: has}, nil
 	case conditiontree.KindSms:
 		has, err := hasOrNot(e.Operator)
 		if err != nil {
 			return nil, err
 		}
-		return smsLeaf{test: has}, nil
+		return reachLeaf{reach: textable, test: has}, nil
 	case conditiontree.KindEngagementTracking:
 		return decodeEngagementTracking(e)
 	case conditiontree.KindCustomField:

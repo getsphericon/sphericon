@@ -31,10 +31,12 @@ func TestExternalDeletesRefusedWhileLiveWorkUsesTheRow(t *testing.T) {
 	}, names)
 
 	err = c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{ID: externalapi.EntityId(fixtures.IntegrationAcmeDefaultID)})
-	assert.NotEmpty(t, testhelper.ExternalRefusal(t, err, http.StatusConflict).UsedBy)
+	integrationRefused := testhelper.ExternalRefusal(t, err, http.StatusConflict)
+	assert.NotEmpty(t, integrationRefused.UsedBy)
 
 	err = c.SendingDomainsDelete(ctx, externalapi.SendingDomainsDeleteParams{ID: externalapi.EntityId(fixtures.SendingDomainCodebasicsID)})
-	assert.NotEmpty(t, testhelper.ExternalRefusal(t, err, http.StatusConflict).UsedBy)
+	domainRefused := testhelper.ExternalRefusal(t, err, http.StatusConflict)
+	assert.NotEmpty(t, domainRefused.UsedBy)
 
 	err = c.TagsDelete(ctx, externalapi.TagsDeleteParams{ID: externalapi.EntityId(fixtures.TagUnusedID)})
 	require.NoError(t, err)

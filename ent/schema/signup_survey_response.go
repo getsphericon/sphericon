@@ -2,6 +2,7 @@ package schema
 
 import (
 	"entgo.io/ent"
+	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
@@ -20,7 +21,7 @@ type SignupSurveyResponse struct {
 
 func (SignupSurveyResponse) Annotations() []schema.Annotation {
 	return []schema.Annotation{
-		TableWithEnumChecks("signup_survey_responses", SignupSurveyResponse{}.Fields()),
+		entsql.Annotation{Table: "signup_survey_responses"},
 	}
 }
 

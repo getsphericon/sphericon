@@ -3,13 +3,16 @@ package jobs_test
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
+	"fmt"
 	"sync"
 	"testing"
 
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/riverdriver/riverdatabasesql"
 	"github.com/riverqueue/river/rivertest"
+	"github.com/riverqueue/river/rivertype"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -66,6 +69,23 @@ func TestEmailSuppressionCommitsWithTheNotice(t *testing.T) {
 	assert.Equal(t, entsuppression.ReasonBounce, entry.Reason)
 }
 
+// jobEnvelopes are the envelopes the event jobs carry, in the order of the jobs.
+func jobEnvelopes(t *testing.T, rows []*rivertype.JobRow) []events.Envelope {
+	t.Helper()
+	return lo.Map(rows, func(row *rivertype.JobRow, _ int) events.Envelope {
+		var job events.EventJob
+		require.NoError(t, json.Unmarshal(row.EncodedArgs, &job))
+		return job.Envelope
+	})
+}
+
+// createdEmails are the addresses of the queued contact.created events, in the order they were
+// published.
+func createdEmails(t *testing.T, env *testhelper.TestEnv) []string {
+	t.Helper()
+	return lo.Map(env.QueuedMessages(t, systemevent.ContactCreated), func(m testhelper.QueuedMessage, _ int) string { return fmt.Sprint(m.Data["email"]) })
+}
+
 // chainArgs is an event consumer's job of a test: its worker publishes an event.
 type chainArgs struct {
 	events.EventJob
@@ -81,7 +101,7 @@ func TestAnEventPublishedByAnEventJobIsCausedByTheHandledEvent(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 	sqlDB, bus := env.SQLDB, env.Bus
 	bus.UseConsumers(events.Consumer{
-		Wants: func(env events.Envelope, _ events.DomainEvent) bool { return env.Name == systemevent.ContactCreated },
+		Wants: func(p events.Published) bool { return p.Envelope.Name == systemevent.ContactCreated },
 		Job:   events.EnvelopeJob[chainArgs],
 	})
 	// The handled event is published while handling another, the chain's root.
@@ -92,9 +112,11 @@ func TestAnEventPublishedByAnEventJobIsCausedByTheHandledEvent(t *testing.T) {
 	require.NoError(t, err)
 	queued, err := testhelper.RiverClientOn(t, sqlDB).JobList(ctx, river.NewJobListParams().Kinds(chainArgs{}.Kind()))
 	require.NoError(t, err)
-	require.Len(t, queued.Jobs, 1)
+	handledEmails := createdEmails(t, env)
+	require.Equal(t, []string{"handled@example.com"}, handledEmails)
 	handled := env.QueuedEnvelopes(t, systemevent.ContactCreated)
-	require.Len(t, handled, 1)
+	chained := lo.Map(jobEnvelopes(t, queued.Jobs), func(e events.Envelope, _ int) string { return e.ID })
+	require.Equal(t, []string{handled[0].ID}, chained)
 	tx, err := sqlDB.BeginTx(ctx, nil)
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = tx.Rollback() })
@@ -107,8 +129,9 @@ func TestAnEventPublishedByAnEventJobIsCausedByTheHandledEvent(t *testing.T) {
 	_, err = w.WorkJob(ctx, t, tx, queued.Jobs[0])
 
 	require.NoError(t, err)
+	publishedEmails := createdEmails(t, env)
+	require.Equal(t, []string{"handled@example.com", "caused@example.com"}, publishedEmails)
 	published := env.QueuedEnvelopes(t, systemevent.ContactCreated)
-	require.Len(t, published, 2)
 	caused := published[1]
 	assert.Equal(t, "01JROOT", caused.CorrelationID)
 	assert.Equal(t, handled[0].ID, caused.CausationID)
@@ -168,7 +191,8 @@ func TestOrderJobsWorkedConcurrentlyLeaveTheOrderAsWorkedInTurn(t *testing.T) {
 	}
 	listed, err := inserter.JobList(ctx, river.NewJobListParams().Kinds(jobs.OrderEventArgs{}.Kind()))
 	require.NoError(t, err)
-	require.Len(t, listed.Jobs, 2)
+	listedActions := collectedActions(t, jobEnvelopes(t, listed.Jobs))
+	require.ElementsMatch(t, []string{orders.ActionCompleted, orders.ActionRefunded}, listedActions)
 	w := rivertest.NewWorker(t, riverdatabasesql.New(sqlDB), jobs.BaseConfig(),
 		river.Worker[jobs.OrderEventArgs](jobs.NewOrderEventWorker(client, testhelper.Module[*orderrecording.UseCase](env))))
 
@@ -194,10 +218,10 @@ func TestOrderJobsWorkedConcurrentlyLeaveTheOrderAsWorkedInTurn(t *testing.T) {
 	require.NoError(t, err)
 	movements, err := client.OrderMovement.Query().Where(ordermovement.OrderID(o.ID)).All(ctx)
 	require.NoError(t, err)
-	held, err := client.HeldOrderEvent.Query().Where(heldorderevent.OrderID("C-1")).Count(ctx)
+	held, err := client.HeldOrderEvent.Query().Where(heldorderevent.OrderID("C-1")).IDs(ctx)
 	require.NoError(t, err)
 	assert.ElementsMatch(t, []int64{10000, -1000}, lo.Map(movements, func(m *ent.OrderMovement, _ int) int64 { return m.Amount }))
-	assert.Zero(t, held, "nothing waits for an Order that exists")
+	assert.Empty(t, held, "nothing waits for an Order that exists")
 	acme, err := client.Workspace.Get(ctx, fixtures.AcmeID)
 	require.NoError(t, err)
 	assert.Equal(t, new("USD"), acme.ReportingCurrency, "the Workspace adopted the Order's currency")

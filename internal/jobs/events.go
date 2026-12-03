@@ -8,7 +8,6 @@ import (
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -16,7 +15,7 @@ import (
 )
 
 // The consumers of the domain events that core owns (ADR 0101). Each is an entry of EventConsumers,
-// whose filter reads only the envelope, and the job the publish queues for it: a job kind of its
+// whose filter reads only the published event, and the job the publish queues for it: a job kind of its
 // own whose args embed events.EventJob, with a worker, or the evaluation the event asks for
 // (against the Automations, against the Rules), queued at once. The application registers the entries on the bus when it is wired, and the
 // Enterprise Edition registers its own beside them; the events module knows none of them.
@@ -28,10 +27,10 @@ func EventConsumers() []events.Consumer {
 		{Wants: isOrder, Job: events.EnvelopeJob[OrderEventArgs]},
 		{Wants: triggers, Job: evaluateTrigger},
 		{Wants: firesRules, Job: evaluateRules},
-		{Wants: reachesWebhooks, Job: events.EnvelopeJob[WebhookEventArgs]},
-		{Wants: countsOnBroadcast, Job: func(env events.Envelope, ev events.DomainEvent) river.JobArgs {
-			e, _ := ev.(*events.MessageUnsubscribed) // countsOnBroadcast established the type.
-			return BroadcastUnsubscribeEventArgs{WorkspaceID: env.WorkspaceID, MessageID: e.OutboundMessageID, ObservedAt: e.ObservedAt}
+		{Wants: events.ReachesWebhooks, Job: events.EnvelopeJob[WebhookEventArgs]},
+		{Wants: countsOnBroadcast, Job: func(p events.Published) river.JobArgs {
+			e, _ := p.Event.(*events.MessageUnsubscribed) // countsOnBroadcast established the type.
+			return BroadcastUnsubscribeEventArgs{WorkspaceID: p.Envelope.WorkspaceID, MessageID: e.OutboundMessageID, ObservedAt: e.ObservedAt}
 		}, Replay: events.RetainForReplay[BroadcastUnsubscribeEventArgs](1)},
 		{Wants: callsForNotices, Job: events.EnvelopeJob[NoticeEventArgs]},
 		{Wants: withdrawsTracking, Job: withdrawTracking},
@@ -45,12 +44,6 @@ type WebhookEventArgs struct {
 }
 
 func (WebhookEventArgs) Kind() string { return "event_webhook" }
-
-// reachesWebhooks wants every event a Workspace's endpoints may receive (events.ReachesWebhooks).
-// Which endpoints receive one is the job's to find.
-func reachesWebhooks(env events.Envelope, ev events.DomainEvent) bool {
-	return events.ReachesWebhooks(env, ev)
-}
 
 // WebhookEventWorker serializes an event into its public webhook body (events.WebhookDeliveryOf)
 // and hands it to the dispatcher, which queues one delivery job per enabled endpoint whose filter
@@ -70,12 +63,7 @@ func NewWebhookEventWorker(client *ent.Client, dispatcher events.WebhookDispatch
 
 func (w *WebhookEventWorker) Work(ctx context.Context, job *river.Job[WebhookEventArgs]) error {
 	env := job.Args.Envelope
-	// A receiver knows the Workspace by the public id the APIs show it by (ADR 0043), read only
-	// when an endpoint receives the event.
-	publicID := func(ctx context.Context) (string, error) {
-		return w.ent.Workspace.Query().Where(workspace.ID(env.WorkspaceID)).Select(workspace.FieldPublicID).String(ctx)
-	}
-	d, err := events.WebhookDeliveryOf(env, publicID)
+	d, err := events.WebhookDeliveryOf(env)
 	if err != nil {
 		return err
 	}
@@ -86,17 +74,19 @@ func (w *WebhookEventWorker) Work(ctx context.Context, job *river.Job[WebhookEve
 // a Backfill or an import's, enrolls nobody, ends no Enrollment and wakes no Wait for event:
 // events.IsHistory) and made by a person (a scanner's open or click neither enrolls nor ends an
 // Enrollment, ADR 0053). An administrative action (an Audit entry) is never one.
-func triggers(env events.Envelope, ev events.DomainEvent) bool {
-	p, projected := events.ProjectionOf(ev)
-	return projected && !events.IsHistory(env) && p.ContactID != 0 && !p.Machine
+func triggers(p events.Published) bool {
+	if events.IsHistory(p.Envelope) {
+		return false
+	}
+	return p.Projected && p.Projection.ContactID != 0 && !p.Projection.Machine
 }
 
 // firesRules wants what triggers wants, except an event a Rule's Action published (its envelope
 // carries CausedBy): Rules never chain (ADR 0054); and an event a write through a Connection
 // without mcp:send published (its envelope carries SendLocked), which starts nothing that sends
 // (ADR 0132).
-func firesRules(env events.Envelope, ev events.DomainEvent) bool {
-	return env.CausedBy == "" && !env.SendLocked && triggers(env, ev)
+func firesRules(p events.Published) bool {
+	return p.Envelope.CausedBy == "" && !p.Envelope.SendLocked && triggers(p)
 }
 
 // evaluateTrigger is the automations consumer's job: the evaluation of the Event against the
@@ -105,12 +95,12 @@ func firesRules(env events.Envelope, ev events.DomainEvent) bool {
 // evaluation finds it among the Contact's.
 // A marked Event (Envelope.SendLocked) is evaluated too: it enrolls no one, but it still ends an
 // Enrollment as an exit or goal event.
-func evaluateTrigger(env events.Envelope, ev events.DomainEvent) river.JobArgs {
-	p, _ := events.ProjectionOf(ev)
+func evaluateTrigger(p events.Published) river.JobArgs {
+	env := p.Envelope
 	return EvaluateTriggerArgs{
 		WorkspaceID: env.WorkspaceID,
-		ContactID:   p.ContactID,
-		Action:      p.Action,
+		ContactID:   p.Projection.ContactID,
+		Action:      p.Projection.Action,
 		OccurredAt:  env.OccurredAt,
 		SourceID:    env.SourceID(),
 		SendLocked:  env.SendLocked,
@@ -121,16 +111,16 @@ func evaluateTrigger(env events.Envelope, ev events.DomainEvent) river.JobArgs {
 // Workspace's Rules (EvaluateRulesArgs). The Event's row is stored by the publish that queues it, so
 // a Condition that counts the Contact's Events counts the one that fired the Rule. A Firing is
 // unique on the Event's source id, so a retried job fires a Rule once.
-func evaluateRules(env events.Envelope, ev events.DomainEvent) river.JobArgs {
-	p, _ := events.ProjectionOf(ev)
+func evaluateRules(p events.Published) river.JobArgs {
+	env := p.Envelope
 	return EvaluateRulesArgs{
 		WorkspaceID: env.WorkspaceID,
-		ContactID:   p.ContactID,
-		Action:      p.Action,
+		ContactID:   p.Projection.ContactID,
+		Action:      p.Projection.Action,
 		SourceID:    env.SourceID(),
 		// Rules act only on events recorded after they were activated (ADR 0054).
 		RecordedAt: env.RecordedAt,
-		Properties: events.BoundedProperties(p.Properties),
+		Properties: events.BoundedProperties(p.Projection.Properties),
 	}
 }
 
@@ -144,8 +134,8 @@ func (OrderEventArgs) Kind() string { return "event_order" }
 
 // isOrder wants a collected order Event, loaded history included: a Backfill triggers no
 // Automation and no Rule, but its Orders are revenue all the same.
-func isOrder(_ events.Envelope, ev events.DomainEvent) bool {
-	collected, ok := ev.(*events.CollectedEvent)
+func isOrder(p events.Published) bool {
+	collected, ok := p.Event.(*events.CollectedEvent)
 	return ok && orders.IsOrderAction(collected.Action)
 }
 
@@ -184,8 +174,8 @@ func (BroadcastUnsubscribeEventArgs) InsertOpts() river.InsertOpts {
 }
 
 // countsOnBroadcast selects the internal, anonymous attribution fact.
-func countsOnBroadcast(_ events.Envelope, ev events.DomainEvent) bool {
-	e, ok := ev.(*events.MessageUnsubscribed)
+func countsOnBroadcast(p events.Published) bool {
+	e, ok := p.Event.(*events.MessageUnsubscribed)
 	return ok && e.OutboundMessageID != 0
 }
 

@@ -10,23 +10,24 @@ import {
   Switch,
   Text,
   TextInput,
-  Title,
 } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useDisclosure } from '@mantine/hooks'
+import { IconLockOpen } from '@tabler/icons-react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import type { TFunction } from 'i18next'
-import { DataTable } from 'mantine-datatable'
 import { useDeferredValue } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CenteredEmptyState } from '../../components/CenteredEmptyState.tsx'
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
+import { DataTable } from '../../components/DataTable.tsx'
+import { AddButton, PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
-import { TableActions } from '../../components/TableActions.tsx'
 import { RouteFilterReset } from '../../components/TableFilters.tsx'
+import { TableRefresh } from '../../components/TableRefresh.tsx'
 import { useTableSearch } from '../../components/useTableSearch.tsx'
 import {
   siteSuppressionsCreateMutation,
@@ -144,7 +145,7 @@ function SuppressionsTable({
                 variant="default"
                 onClick={() =>
                   void navigate({
-                    search: (prev) => ({ ...prev, search: undefined, page: undefined }),
+                    search: (prev) => ({ ...prev, search: undefined, page: 1 }),
                   })
                 }
               >
@@ -155,7 +156,7 @@ function SuppressionsTable({
           {!search && canManage ? (
             <EmptyState.Actions>
               <Button variant="default" onClick={onCreate}>
-                {t(($) => $.suppressions.create)}
+                {t(($) => $.suppressions.addSuppression)}
               </Button>
             </EmptyState.Actions>
           ) : null}
@@ -218,7 +219,10 @@ function SuppressionsTable({
                 return (
                   <Group justify="flex-end">
                     <RowActionsMenu>
-                      <Menu.Item onClick={() => onLift(record.id)}>
+                      <Menu.Item
+                        leftSection={<IconLockOpen size={16} />}
+                        onClick={() => onLift(record.id)}
+                      >
                         {t(($) => $.suppressions.lift)}
                       </Menu.Item>
                     </RowActionsMenu>
@@ -247,9 +251,9 @@ function SuppressionsTable({
 export function SuppressionsListPage() {
   const { t } = useTranslation()
   const { workspaceId } = suppressionsRoute.useParams()
-  const { page = 1, lifted = false, search } = suppressionsRoute.useSearch()
+  const { page, lifted, search } = suppressionsRoute.useSearch()
   const navigate = suppressionsRoute.useNavigate()
-  const setPage = (next: number) => void navigate({ search: withPage(next), viewTransition: false })
+  const setPage = (next: number) => void navigate({ search: withPage(next) })
   // The table reads deferred copies, so while another page or the lifted list loads the table
   // it replaces stays up under its loader instead of falling back to the skeleton, and the
   // pager and the switch answer at once.
@@ -259,9 +263,8 @@ export function SuppressionsListPage() {
     t(($) => $.table.searchDestination),
     (value) =>
       void navigate({
-        search: (prev) => ({ ...prev, search: value, page: undefined }),
+        search: (prev) => ({ ...prev, search: value, page: 1 }),
         replace: true,
-        viewTransition: false,
       }),
   )
   const shownPage = useDeferredValue(page)
@@ -301,15 +304,12 @@ export function SuppressionsListPage() {
   }
 
   return (
-    <Stack gap={0} flex={1}>
-      <Group justify="space-between" mb="sm">
-        <Title order={1}>{t(($) => $.suppressions.title)}</Title>
+    <Stack flex={1}>
+      <PageHeader title={t(($) => $.suppressions.title)}>
         {canManage ? (
-          <Button size="xs" onClick={openCreate}>
-            {t(($) => $.suppressions.create)}
-          </Button>
+          <AddButton label={t(($) => $.suppressions.addSuppression)} onClick={openCreate} />
         ) : null}
-      </Group>
+      </PageHeader>
 
       <Group justify="space-between">
         <Group gap="xs">
@@ -320,7 +320,7 @@ export function SuppressionsListPage() {
             onChange={(event) => {
               const next = event.currentTarget.checked
               void navigate({
-                search: (prev) => ({ ...prev, lifted: next || undefined, page: undefined }),
+                search: (prev) => ({ ...prev, lifted: next, page: 1 }),
                 replace: true,
               })
             }}
@@ -332,7 +332,7 @@ export function SuppressionsListPage() {
             draft={textFilter.header.draft}
             onClearDraft={textFilter.header.onClearDraft}
           />
-          <TableActions
+          <TableRefresh
             queryKey={
               listOptions(workspaceId, {
                 page: shownPage,

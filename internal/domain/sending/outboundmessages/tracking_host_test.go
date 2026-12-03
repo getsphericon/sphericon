@@ -48,12 +48,12 @@ func tracked(env *testhelper.TestEnv, mods outboundmessages.Modules) *outboundme
 // trackingDomains is the send's modules over the Instance's Tracking domains, which the test
 // profile offers.
 func trackingDomains(env *testhelper.TestEnv) outboundmessages.Modules {
-	return env.OutboundModules(env.Bus, time.Now)
+	return testhelper.Module[outboundmessages.Modules](env)
 }
 
 // noTrackingDomains is the send's modules over Tracking domains of an Instance that offers none.
 func noTrackingDomains(env *testhelper.TestEnv) outboundmessages.Modules {
-	mods := env.OutboundModules(env.Bus, time.Now)
+	mods := testhelper.Module[outboundmessages.Modules](env)
 	mods.TrackingDomains = trackingdomains.New(env.DB, env.Bus, trackingdomains.Config{Now: time.Now})
 	return mods
 }
@@ -139,5 +139,6 @@ func TestTrackingHostLookupErrorIsRetriedNotFailed(t *testing.T) {
 	retried, err := send("th:lookup")
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Sent, retried.Outcome)
-	assert.Len(t, env.CustomerMail.Messages(), 2)
+	sent := env.CustomerMail.Messages()
+	assert.Equal(t, []int64{first.MessageID, retried.MessageID}, outboundIDs(sent))
 }

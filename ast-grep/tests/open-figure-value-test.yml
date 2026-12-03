@@ -1,0 +1,20 @@
+id: open-figure-value
+valid:
+  - <OpenFigure figure={stats.openRate} percent />
+  - stats.openLimit.value
+  - stats.reopened.value
+  - chart.clicked.value
+invalid:
+  - stats.openRate.value
+  - openRate.value
+  - report.machineOpenedCount?.value
+  - record.stats.clickToOpenRate.value
+  - report.opens.value
+  - report['machineOpenedCount']?.value
+  - report.opens['value']
+  - report['openRate']['value']
+  - const { value } = report.opens
+  - 'const { value: count } = report.opens'
+  - 'const { opens: { value: count } } = report'
+  - 'function read() { const { opens: metric } = report; return metric.value }'
+  - 'function read() { const metric = report.opens; return metric["value"] }'

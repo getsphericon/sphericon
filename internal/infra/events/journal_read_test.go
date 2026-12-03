@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -14,6 +15,14 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
+
+func journalIDs(page events.JournalPage) []string {
+	return lo.Map(page.Entries, func(entry events.JournalEntry, _ int) string { return entry.EventID })
+}
+
+func journalNames(page events.JournalPage) []string {
+	return lo.Map(page.Entries, func(entry events.JournalEntry, _ int) string { return entry.Name })
+}
 
 func TestPublicationCanBeInspectedWithoutPayloadOrNewWork(t *testing.T) {
 	at := time.Date(2026, 11, 8, 4, 0, 0, 0, time.UTC)
@@ -29,7 +38,8 @@ func TestPublicationCanBeInspectedWithoutPayloadOrNewWork(t *testing.T) {
 	before := env.JobsOf(t, kind)
 	page, err := env.Bus.WorkspaceJournal(t.Context(), fixtures.AcmeID, events.JournalQuery{Name: systemevent.EmailOpened})
 	require.NoError(t, err)
-	require.Len(t, page.Entries, 1)
+	names := journalNames(page)
+	require.Equal(t, []string{systemevent.EmailOpened}, names)
 	entry := page.Entries[0]
 	assert.NotEmpty(t, entry.EventID)
 	assert.Equal(t, systemevent.EmailOpened, entry.Name)
@@ -58,12 +68,12 @@ func TestJournalInspectionKeepsWorkspaceAndInstanceHistorySeparate(t *testing.T)
 	require.NoError(t, err)
 	instance, err := env.Bus.InstanceJournal(t.Context(), events.JournalQuery{})
 	require.NoError(t, err)
-	require.Len(t, globex.Entries, 4)
-	require.Len(t, other.Entries, 1)
-	require.Len(t, instance.Entries, 1)
-	assert.Equal(t, fixtures.JournalLatestTieEventID, globex.Entries[0].EventID)
-	assert.Equal(t, fixtures.JournalOtherWorkspaceEventID, other.Entries[0].EventID)
-	assert.Equal(t, fixtures.JournalInstanceEventID, instance.Entries[0].EventID)
+	globexIDs := journalIDs(globex)
+	otherIDs := journalIDs(other)
+	instanceIDs := journalIDs(instance)
+	assert.Equal(t, []string{fixtures.JournalLatestTieEventID, fixtures.JournalEarlierTieEventID, fixtures.JournalMiddleEventID, fixtures.JournalOldestEventID}, globexIDs)
+	assert.Equal(t, []string{fixtures.JournalOtherWorkspaceEventID}, otherIDs)
+	require.Equal(t, []string{fixtures.JournalInstanceEventID}, instanceIDs)
 	assert.Empty(t, instance.Entries[0].RetainedConsumers)
 	missing, err := env.Bus.WorkspaceJournal(t.Context(), fixtures.KramericaID, events.JournalQuery{EventID: fixtures.JournalOldestEventID})
 	require.NoError(t, err)
@@ -77,9 +87,8 @@ func TestJournalInspectionCombinesExactFiltersWithRecordedTimeBounds(t *testing.
 	before := from.Add(2 * time.Minute)
 	page, err := env.Bus.WorkspaceJournal(t.Context(), globex, events.JournalQuery{Name: fixtures.JournalOldestName, From: from, Before: before})
 	require.NoError(t, err)
-	require.Len(t, page.Entries, 2)
-	assert.Equal(t, fixtures.JournalMiddleEventID, page.Entries[0].EventID)
-	assert.Equal(t, fixtures.JournalOldestEventID, page.Entries[1].EventID)
+	pageIDs := journalIDs(page)
+	require.Equal(t, []string{fixtures.JournalMiddleEventID, fixtures.JournalOldestEventID}, pageIDs)
 	exact, err := env.Bus.WorkspaceJournal(t.Context(), globex, events.JournalQuery{EventID: fixtures.JournalMiddleEventID})
 	require.NoError(t, err)
 	assert.Equal(t, page.Entries[:1], exact.Entries)
@@ -96,9 +105,8 @@ func TestJournalInspectionCombinesExactFiltersWithRecordedTimeBounds(t *testing.
 	}
 	later, err := env.Bus.WorkspaceJournal(t.Context(), globex, events.JournalQuery{Name: fixtures.JournalOldestName, From: before})
 	require.NoError(t, err)
-	require.Len(t, later.Entries, 2)
-	assert.Equal(t, fixtures.JournalLatestTieEventID, later.Entries[0].EventID)
-	assert.Equal(t, fixtures.JournalEarlierTieEventID, later.Entries[1].EventID)
+	laterIDs := journalIDs(later)
+	require.Equal(t, []string{fixtures.JournalLatestTieEventID, fixtures.JournalEarlierTieEventID}, laterIDs)
 }
 
 func TestJournalInspectionBoundsOutputAndSortsRetainedConsumerNames(t *testing.T) {
@@ -106,7 +114,8 @@ func TestJournalInspectionBoundsOutputAndSortsRetainedConsumerNames(t *testing.T
 	globex := int64(fixtures.GlobexID)
 	bounded, err := env.Bus.WorkspaceJournal(t.Context(), globex, events.JournalQuery{Name: fixtures.JournalOldestName, Limit: 1})
 	require.NoError(t, err)
-	require.Len(t, bounded.Entries, 1)
+	boundedIDs := journalIDs(bounded)
+	require.Equal(t, []string{fixtures.JournalLatestTieEventID}, boundedIDs)
 	assert.True(t, bounded.Truncated)
 	entry := bounded.Entries[0]
 	assert.Equal(t, fixtures.JournalLatestTieEventID, entry.EventID)
@@ -115,10 +124,10 @@ func TestJournalInspectionBoundsOutputAndSortsRetainedConsumerNames(t *testing.T
 	for _, limit := range []int{0, 4, events.MaxJournalLimit} {
 		full, err := env.Bus.WorkspaceJournal(t.Context(), globex, events.JournalQuery{Name: fixtures.JournalOldestName, Limit: limit})
 		require.NoError(t, err)
-		require.Len(t, full.Entries, 4)
+		fullIDs := journalIDs(full)
+		require.Equal(t, []string{fixtures.JournalLatestTieEventID, fixtures.JournalEarlierTieEventID, fixtures.JournalMiddleEventID, fixtures.JournalOldestEventID}, fullIDs)
 		assert.False(t, full.Truncated)
 		assert.Equal(t, entry, full.Entries[0])
-		assert.Equal(t, fixtures.JournalEarlierTieEventID, full.Entries[1].EventID)
 	}
 }
 
@@ -147,7 +156,8 @@ func TestAnUnsubscribeIsJournaledAtItsObservation(t *testing.T) {
 
 	page, err := env.Bus.WorkspaceJournal(t.Context(), fixtures.AcmeID, events.JournalQuery{Name: events.NameMessageUnsubscribed})
 	require.NoError(t, err)
-	require.Len(t, page.Entries, 1)
+	names := journalNames(page)
+	require.Equal(t, []string{events.NameMessageUnsubscribed}, names)
 	assert.WithinDuration(t, observed, page.Entries[0].OccurredAt, 0)
 	assert.WithinDuration(t, at, page.Entries[0].RecordedAt, 0)
 }

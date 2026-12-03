@@ -1,27 +1,12 @@
-import {
-  Alert,
-  Badge,
-  Button,
-  Code,
-  Group,
-  Image,
-  SimpleGrid,
-  Stack,
-  Text,
-  Title,
-} from '@mantine/core'
-import type { PasswordInputProps } from '@mantine/core'
+import { Alert, Badge, Button, Code, Group, Image, SimpleGrid, Stack, Text } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CopyTextButton } from '../../components/CopyTextButton.tsx'
-import { IdentityProof } from '../../components/IdentityProof.tsx'
-import { LinkedIdentities } from '../../components/LinkedIdentities.tsx'
 import { OneTimeCodeInput } from '../../components/OneTimeCodeInput.tsx'
-import { Passkeys } from '../../components/Passkeys.tsx'
-import { PasswordField } from '../../components/PasswordField.tsx'
+import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import {
@@ -30,34 +15,20 @@ import {
   siteSecondFactorGetStatusOptions,
   siteSecondFactorRegenerateRecoveryCodesMutation,
   siteSecondFactorStartEnrollmentMutation,
-  siteWorkspacesListQueryKey,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   SiteSecondFactorEnrollment,
-  SiteSecondFactorStartInput,
   SiteSecondFactorStatus,
 } from '../../generated/site/types.gen.ts'
 import { useActionModal } from '../../hooks/useActionModal.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as securityRoute } from '../../routes/account/security.tsx'
-
-// The proof a step carries: the password, or nothing for a User who has none (the server then
-// reads the fresh provider login from the session, ADR 0048).
-type Proof = SiteSecondFactorStartInput
-
-// The form field of a password, shown only to a User who has one.
-function ProofPasswordField({
-  passwordless,
-  ...props
-}: { passwordless: boolean } & PasswordInputProps) {
-  const { t } = useTranslation()
-  return passwordless ? null : (
-    <PasswordField label={t(($) => $.security.passwordLabel)} required {...props} />
-  )
-}
-
-const proofOf = (passwordless: boolean, currentPassword: string): Proof =>
-  passwordless ? {} : { currentPassword }
+import { FormActions } from './FormActions.tsx'
+import { LinkedIdentities } from './LinkedIdentities.tsx'
+import { Passkeys } from './Passkeys.tsx'
+import { proofOf } from './proof.ts'
+import type { Proof } from './proof.ts'
+import { ProofGate, ProofPasswordField } from './ProofGate.tsx'
 
 // RecoveryCodes shows a fresh set once: the server never returns them again.
 function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void }) {
@@ -97,7 +68,6 @@ function useRecoveryCodes() {
     mutation: siteSecondFactorConfirmEnrollmentMutation(),
     // The Workspaces carry the grace deadline of a Two-factor requirement, which
     // a confirmed Second factor lifts.
-    invalidate: [siteWorkspacesListQueryKey()],
     successMessage: t(($) => $.security.enabledMessage),
     errorTitle: t(($) => $.security.confirmErrorTitle),
     onDone: (data) => setCodes(data.codes),
@@ -210,14 +180,11 @@ function SetUp({
           data-autofocus
           {...form.getInputProps('currentPassword')}
         />
-        <Group justify="flex-end">
-          <Button variant="default" onClick={onCancel}>
-            {t(($) => $.actions.cancel)}
-          </Button>
-          <Button type="submit" loading={start.isPending}>
-            {t(($) => $.actions.continue)}
-          </Button>
-        </Group>
+        <FormActions
+          submitLabel={t(($) => $.actions.continue)}
+          loading={start.isPending}
+          onCancel={onCancel}
+        />
       </Stack>
     </form>
   )
@@ -277,14 +244,11 @@ function Regenerate({
           data-autofocus
           {...form.getInputProps('currentPassword')}
         />
-        <Group justify="flex-end">
-          <Button variant="default" onClick={onCancel}>
-            {t(($) => $.actions.cancel)}
-          </Button>
-          <Button type="submit" loading={regenerate.isPending}>
-            {t(($) => $.security.regenerateButton)}
-          </Button>
-        </Group>
+        <FormActions
+          submitLabel={t(($) => $.security.regenerateButton)}
+          loading={regenerate.isPending}
+          onCancel={onCancel}
+        />
       </Stack>
     </form>
   )
@@ -296,7 +260,6 @@ function Disable({ passwordless, onClose }: { passwordless: boolean; onClose: ()
   const form = useForm({ initialValues: { currentPassword: '', code: '' } })
   const disable = useResourceMutation({
     mutation: siteSecondFactorDisableMutation(),
-    invalidate: [siteWorkspacesListQueryKey()],
     successMessage: t(($) => $.security.disabledMessage),
     errorTitle: t(($) => $.security.disableErrorTitle),
     onDone: onClose,
@@ -321,14 +284,12 @@ function Disable({ passwordless, onClose }: { passwordless: boolean; onClose: ()
           recovery
           {...form.getInputProps('code')}
         />
-        <Group justify="flex-end">
-          <Button variant="default" onClick={onClose}>
-            {t(($) => $.actions.cancel)}
-          </Button>
-          <Button type="submit" color="red" loading={disable.isPending}>
-            {t(($) => $.security.disableButton)}
-          </Button>
-        </Group>
+        <FormActions
+          submitLabel={t(($) => $.security.disableButton)}
+          destructive
+          loading={disable.isPending}
+          onCancel={onClose}
+        />
       </Stack>
     </form>
   )
@@ -380,26 +341,22 @@ function Enabled({
   )
 }
 
-// SecurityBody is the state of the Second factor, or, for a User with no password whose provider
-// proof is too old to count, the way to a fresh one: a Passkey check or a provider login (ADR 0048, ADR 0052): the steps need that proof.
-function SecurityBody({
-  status,
-  codeMutations,
-}: {
-  status: SiteSecondFactorStatus
-  codeMutations: CodeMutations
-}) {
+// SecurityBody reads the Second factor's status and shows it behind the proof its steps need
+// (ProofGate): for a User with no password whose proof is too old to count, the way to a fresh one
+// comes first. The page's boundary shows the load and its failure.
+function SecurityBody({ codeMutations }: { codeMutations: CodeMutations }) {
   const { t } = useTranslation()
-  const passwordless = !status.passwordSet
-  if (passwordless && !status.identityProofFresh) {
-    return (
-      <IdentityProof hint={t(($) => $.security.providerLoginHint)} returnTo={securityRoute.to} />
-    )
-  }
-  return status.enabled ? (
-    <Enabled status={status} passwordless={passwordless} codeMutations={codeMutations} />
-  ) : (
-    <Disabled passwordless={passwordless} codeMutations={codeMutations} />
+  const status = useSuspenseQuery(siteSecondFactorGetStatusOptions()).data
+  return (
+    <ProofGate standing={status} hint={t(($) => $.security.providerLoginHint)}>
+      {(passwordless) =>
+        status.enabled ? (
+          <Enabled status={status} passwordless={passwordless} codeMutations={codeMutations} />
+        ) : (
+          <Disabled passwordless={passwordless} codeMutations={codeMutations} />
+        )
+      }
+    </ProofGate>
   )
 }
 
@@ -414,13 +371,6 @@ function StatusBadge() {
   )
 }
 
-// SecurityStatus reads the Second factor's status for the body; the page's boundary shows the
-// load and its failure.
-function SecurityStatus({ codeMutations }: { codeMutations: CodeMutations }) {
-  const status = useSuspenseQuery(siteSecondFactorGetStatusOptions()).data
-  return <SecurityBody status={status} codeMutations={codeMutations} />
-}
-
 // SecurityPage is the User's Second factor (ADR 0020): enroll an authenticator
 // app, see the Recovery codes once, regenerate them, or disable the factor.
 export function SecurityPage() {
@@ -431,33 +381,36 @@ export function SecurityPage() {
 
   return (
     <Stack maw={420}>
-      <Title order={1}>{t(($) => $.security.title)}</Title>
-      <Group justify="space-between">
-        <Title order={4}>{t(($) => $.security.twoFactorTitle)}</Title>
-        {/* The body's boundary below reports the load and its failure once. */}
-        <QueryBoundary
-          fallback={null}
-          errorTitle={t(($) => $.security.loadErrorTitle)}
-          renderError={() => null}
-        >
-          <StatusBadge />
-        </QueryBoundary>
-      </Group>
+      <PageHeader title={t(($) => $.security.title)} />
+      <PageHeader
+        order={4}
+        title={t(($) => $.security.twoFactorTitle)}
+        rightSection={
+          // The body's boundary below reports the load and its failure once.
+          <QueryBoundary
+            fallback={null}
+            errorTitle={t(($) => $.security.loadErrorTitle)}
+            renderError={() => null}
+          >
+            <StatusBadge />
+          </QueryBoundary>
+        }
+      />
 
-      {codes ? <RecoveryCodes codes={codes} onDone={dismiss} /> : null}
-
-      {codes ? null : (
+      {codes ? (
+        <RecoveryCodes codes={codes} onDone={dismiss} />
+      ) : (
         <QueryBoundary
           fallback={<BlockSkeleton />}
           errorTitle={t(($) => $.security.loadErrorTitle)}
         >
-          <SecurityStatus codeMutations={codeMutations} />
+          <SecurityBody codeMutations={codeMutations} />
         </QueryBoundary>
       )}
 
-      <Passkeys returnTo={securityRoute.to} />
+      <Passkeys />
 
-      <LinkedIdentities returnTo={securityRoute.to} linkError={linkError} />
+      <LinkedIdentities linkError={linkError} />
     </Stack>
   )
 }

@@ -113,6 +113,12 @@ func New(now func() time.Time) *Module { return &Module{now: now} }
 // Condition is never a silent "nobody". A relative date (in the last N days) counts back from the
 // Instance clock's time.
 func (m *Module) Compile(ctx context.Context, s *ent.Scoped, g conditiontree.Segment) (predicate.Contact, error) {
+	v, err := m.compileSegment(ctx, s, g)
+	return v, invalid(err)
+}
+
+// compileSegment is Compile, its refusals not yet marked ErrInvalid.
+func (m *Module) compileSegment(ctx context.Context, s *ent.Scoped, g conditiontree.Segment) (predicate.Contact, error) {
 	tree, err := decode(g.Group, segmentPlace)
 	if err != nil {
 		return nil, err
@@ -127,18 +133,17 @@ func (m *Module) Compile(ctx context.Context, s *ent.Scoped, g conditiontree.Seg
 // value of another type, makes the leaf false. Any key is valid, so props may be nil to only
 // validate.
 func (m *Module) RulePredicate(ctx context.Context, s *ent.Scoped, g conditiontree.Rule, props map[string]any) (predicate.Contact, error) {
-	tree, err := decode(g.Group, rulePlace)
-	if err != nil {
-		return nil, err
-	}
-	if props == nil {
-		props = map[string]any{}
-	}
-	trigger, err := json.Marshal(props)
+	v, err := m.rulePredicate(ctx, s, g, props)
+	return v, invalid(err)
+}
+
+// rulePredicate is RulePredicate, its refusals not yet marked ErrInvalid.
+func (m *Module) rulePredicate(ctx context.Context, s *ent.Scoped, g conditiontree.Rule, props map[string]any) (predicate.Contact, error) {
+	trigger, err := propertiesDocument(props)
 	if err != nil {
 		return nil, fmt.Errorf("encode the triggering Event's properties: %w", err)
 	}
-	return (&compiler{s: s, now: m.now(), trigger: trigger}).group(ctx, tree)
+	return ruleGroup(ctx, &compiler{s: s, now: m.now(), trigger: trigger}, g)
 }
 
 // LeftOut narrows a Contact query to the Contacts a Segment's Condition leaves out because an
@@ -147,6 +152,12 @@ func (m *Module) RulePredicate(ctx context.Context, s *ent.Scoped, g conditiontr
 // only a test of another kind reads no value (a field it does not have) is not among them. A
 // Condition that counts no engagement (CanBeUnknown) leaves nobody out.
 func (m *Module) LeftOut(ctx context.Context, s *ent.Scoped, g conditiontree.Segment) (predicate.Contact, error) {
+	v, err := m.leftOut(ctx, s, g)
+	return v, invalid(err)
+}
+
+// leftOut is LeftOut, its refusals not yet marked ErrInvalid.
+func (m *Module) leftOut(ctx context.Context, s *ent.Scoped, g conditiontree.Segment) (predicate.Contact, error) {
 	tree, err := decode(g.Group, segmentPlace)
 	if err != nil {
 		return nil, err
@@ -155,11 +166,12 @@ func (m *Module) LeftOut(ctx context.Context, s *ent.Scoped, g conditiontree.Seg
 		return predicate.Contact(func(s *sql.Selector) { s.Where(sql.False()) }), nil
 	}
 	now := m.now()
-	unknown, err := (&compiler{s: s, now: now}).group(ctx, tree)
+	read := &compiler{s: s, now: now}
+	unknown, err := read.group(ctx, tree)
 	if err != nil {
 		return nil, err
 	}
-	asCounted, err := (&compiler{s: s, now: now, counted: true}).group(ctx, tree)
+	asCounted, err := read.counting().group(ctx, tree)
 	if err != nil {
 		return nil, err
 	}
@@ -170,25 +182,20 @@ func (m *Module) LeftOut(ctx context.Context, s *ent.Scoped, g conditiontree.Seg
 
 // isNull is the predicate p is unknown (SQL NULL) for the row of s.
 func isNull(s *sql.Selector, p predicate.Contact) *sql.Predicate {
-	inner := s.Clone().SetP(nil)
-	p(inner)
-	held := inner.P()
+	held := predicateOf(s, p)
 	// raw sql: ent tests a column for NULL (sql.IsNull), not the value of a predicate.
 	return sql.P(func(b *sql.Builder) {
-		b.Wrap(func(b *sql.Builder) { b.Join(held) })
-		b.WriteString(" IS NULL")
+		b.Join(held).WriteString(" IS NULL")
 	})
 }
 
 // compiler holds what one compilation needs: the Workspace's Custom field keys are
 // loaded the first time a leaf names one.
 type compiler struct {
-	s    *ent.Scoped
-	now  time.Time
-	keys map[string]customfield.Type
-	// ws is the Workspace row, loaded by the first leaf that needs one of its settings: its time
-	// zone, or its Engagement tracking default.
-	ws *ent.Workspace
+	s   *ent.Scoped
+	now time.Time
+	// cat is what the compilers of one call read of the Workspace, shared by them (counting).
+	cat *catalog
 	// counted reads every engagement count as it stands, two-valued, as if every Destination
 	// were tracked: what LeftOut compares the Condition with.
 	counted bool
@@ -208,10 +215,33 @@ type compiler struct {
 	messages map[automationstep.ID]SentMessage
 }
 
+// catalog is what compiling reads of the Workspace, each the first time a leaf needs it: the types
+// of its Custom fields by key, and its row (its time zone, its Engagement tracking default).
+type catalog struct {
+	keys map[string]customfield.Type
+	ws   *ent.Workspace
+}
+
+// catalog is c's catalog, made on first use.
+func (c *compiler) catalog() *catalog {
+	if c.cat == nil {
+		c.cat = &catalog{}
+	}
+	return c.cat
+}
+
+// counting is c reading every engagement count as it stands (compiler.counted), sharing what c
+// read of the Workspace.
+func (c *compiler) counting() *compiler {
+	cc := *c
+	cc.cat, cc.counted = c.catalog(), true
+	return &cc
+}
+
 func (c *compiler) group(ctx context.Context, g group) (predicate.Contact, error) {
 	preds := make([]predicate.Contact, 0, len(g.entries))
 	for i, n := range g.entries {
-		p, err := c.node(ctx, n)
+		p, err := n.compile(ctx, c)
 		if err != nil {
 			return nil, fmt.Errorf("entry %d: %w", i, err)
 		}
@@ -233,39 +263,6 @@ func (c *compiler) group(ctx context.Context, g group) (predicate.Contact, error
 		p = contact.Not(p)
 	}
 	return p, nil
-}
-
-// node compiles one entry of a group: a nested group or a leaf.
-func (c *compiler) node(ctx context.Context, n node) (predicate.Contact, error) {
-	switch l := n.(type) {
-	case group:
-		return c.group(ctx, l)
-	case attributeLeaf:
-		return c.attribute(l)
-	case birthdayLeaf:
-		return c.birthday(l)
-	case tagLeaf:
-		return tagRule(l), nil
-	case telegramLeaf:
-		// The subject has a Binding on a Telegram Integration of the Workspace. A Visitor's
-		// Binding is no Contact's (ADR 0171). Evaluated live; a Binding exists only for a Telegram
-		// Integration and goes with it, so the existence of one is the test.
-		return present(contact.HasBindings(), l.test), nil
-	case smsLeaf:
-		return present(textable(), l.test), nil
-	case engagementTrackingLeaf:
-		return l.contact(), nil
-	case customFieldLeaf:
-		return c.custom(ctx, l)
-	case eventCountLeaf:
-		return c.event(ctx, l)
-	case propertyLeaf:
-		return c.property(l)
-	case stepMessageLeaf:
-		return c.stepMessage(l), nil
-	default:
-		return nil, fmt.Errorf("unknown leaf %T", n)
-	}
 }
 
 // attribute tests a text attribute of the Contact by a text or presence test, the ones decode
@@ -356,14 +353,15 @@ func (c *compiler) location(ctx context.Context) (*time.Location, error) {
 
 // workspace is the Workspace row, loaded the first time a leaf needs one of its settings.
 func (c *compiler) workspace(ctx context.Context) (*ent.Workspace, error) {
-	if c.ws != nil {
-		return c.ws, nil
+	cat := c.catalog()
+	if cat.ws != nil {
+		return cat.ws, nil
 	}
 	ws, err := c.s.Workspace(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("%w: load workspace: %w", ErrStorage, err)
+		return nil, fmt.Errorf("%w: load workspace: %w", errStorage, err)
 	}
-	c.ws = ws
+	cat.ws = ws
 	return ws, nil
 }
 
@@ -392,20 +390,14 @@ func jsonPath(key string, at target, filter string, vars map[string]any) (predic
 	if err != nil {
 		return nil, fmt.Errorf("encode operands: %w", err)
 	}
-	path := "strict $ ? (" + filter + ")"
+	// ent's JSON comparisons (sqljson.ValueGT …) cast the value, which fails the whole query on one
+	// Contact's value of another type; a path in silent mode is false there instead (Path.On). A
+	// missing key or column reads as the empty object, on which the filter is false, not NULL, so a
+	// negated group holds for it as for a Rule's property test.
+	path := Path{Text: "strict $ ? (" + filter + ")", Vars: operands}
 	return predicate.Contact(func(s *sql.Selector) {
 		column := s.C(contact.FieldCustomFields)
-		// raw sql: ent has no jsonpath predicate, and its JSON comparisons (sqljson.ValueGT …) cast
-		// the value, which fails the whole query on one Contact's value of another type. A jsonpath
-		// filter in silent mode is false there instead; COALESCE makes a missing key or column false,
-		// not NULL, so a negated group holds for it as for a Rule's property test. The key, the filter
-		// and the operands are bound arguments.
-		s.Where(sql.P(func(b *sql.Builder) {
-			b.WriteString("COALESCE(jsonb_path_exists(")
-			at(b, column, key)
-			b.WriteString(", ").Arg(path).WriteString("::jsonpath, ").Arg(string(operands)).
-				WriteString("::jsonb, true), false)")
-		}))
+		s.Where(path.On(func(b *sql.Builder) { at(b, column, key) }))
 	}), nil
 }
 
@@ -672,23 +664,50 @@ func isIndexKey(key string) bool {
 	return len(key) > 2 && key[0] == '[' && key[len(key)-1] == ']'
 }
 
-// ErrStorage marks a failure to read what compiling needs from the database, as opposed to a
-// condition that does not compile.
-var ErrStorage = errors.New("condition: storage")
+// ErrInvalid marks a Condition that does not compile (one that does not decode, or names what the
+// Workspace has not, by a test its type does not take): its caller refuses it or fails what reads
+// it, and a retry changes nothing. Any other error of the module is a failure to read, which a retry
+// may fix. Its message is the refusal's, safe to show to the Condition's author.
+var ErrInvalid = errors.New("condition: invalid")
+
+// errStorage marks, inside the module, a failure to read what compiling needs, which invalid leaves
+// unmarked.
+var errStorage = errors.New("condition: storage")
+
+// invalid marks err with ErrInvalid, its message kept, unless it is a failure to read (errStorage).
+func invalid(err error) error {
+	if err == nil || errors.Is(err, errStorage) {
+		return err
+	}
+	return invalidError{err: err}
+}
+
+// invalidError is an error of a Condition that does not compile: it is ErrInvalid and reads as the
+// error it wraps.
+type invalidError struct{ err error }
+
+func (e invalidError) Error() string      { return e.err.Error() }
+func (e invalidError) Unwrap() error      { return e.err }
+func (invalidError) Is(target error) bool { return target == ErrInvalid }
 
 // customFieldType checks key against the Workspace's Custom field catalogue and returns its type.
 func (c *compiler) customFieldType(ctx context.Context, key string) (customfield.Type, error) {
-	if c.keys == nil {
-		fields, err := c.s.CustomField().Query().All(ctx)
-		if err != nil {
-			return "", fmt.Errorf("%w: load custom fields: %w", ErrStorage, err)
+	cat := c.catalog()
+	if cat.keys == nil {
+		var fields []struct {
+			Key  string           `sql:"key"`
+			Type customfield.Type `sql:"type"`
 		}
-		c.keys = make(map[string]customfield.Type, len(fields))
+		err := c.s.CustomField().Query().Select(customfield.FieldKey, customfield.FieldType).Scan(ctx, &fields)
+		if err != nil {
+			return "", fmt.Errorf("%w: load custom fields: %w", errStorage, err)
+		}
+		cat.keys = make(map[string]customfield.Type, len(fields))
 		for _, f := range fields {
-			c.keys[f.Key] = f.Type
+			cat.keys[f.Key] = f.Type
 		}
 	}
-	t, ok := c.keys[key]
+	t, ok := cat.keys[key]
 	if !ok {
 		return "", fmt.Errorf("unknown custom field %q", key)
 	}

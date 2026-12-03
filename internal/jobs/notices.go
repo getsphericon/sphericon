@@ -28,21 +28,10 @@ type NoticeEventArgs struct {
 
 func (NoticeEventArgs) Kind() string { return "event_notice" }
 
-// callsForNotices wants an event that calls for Notices (noticedelivery.Module.Issue), reading the
-// event alone, as a consumer's filter must: an account's event, a change of a Workspace its people
-// are told of, and a Tracking host that fell back.
-func callsForNotices(_ events.Envelope, ev events.DomainEvent) bool {
-	switch e := ev.(type) {
-	case *events.LinkRequested, *events.AddressClaimed, *events.UserSignedUp, *events.IdentityLinked,
-		*events.EmailChanged, *events.PasswordChanged, *events.UserDeleted, *events.PasskeyChange, *events.InvitationCreated, *events.SecondFactorRequired,
-		*events.SecondFactorReminderDue, *events.WorkspaceSuspended, *events.AbuseWarned, *events.JoinDomainLost,
-		*events.SendingDomainVerificationLost, *events.TrackingDomainReplaced, *events.TrackingDomainRemoved,
-		*events.WebhookEndpointDisabled, *events.SecondFactorReset:
-		return true
-	case *events.TrackingDomainChanged:
-		return e.Regressed
-	}
-	return false
+// callsForNotices wants an event that calls for Notices, as Notice delivery decides it
+// (noticedelivery.CallsForNotices), reading the event alone, as a consumer's filter must.
+func callsForNotices(p events.Published) bool {
+	return noticedelivery.CallsForNotices(p.Event)
 }
 
 // NoticeEventWorker turns an event into its Notices' send jobs. On an Instance with no System
@@ -100,7 +89,9 @@ func (SendNoticeArgs) InsertOpts() river.InsertOpts {
 
 // SendNoticeWorker sends a Notice through the System sender: sphericon's own provider, never a
 // Workspace's Integration, so the mail bypasses the Workspace's suppression and eligibility
-// (ADR 0015).
+// (ADR 0015). A send the provider refuses for good (messaging.ErrRefused or ErrMessageRefused) ends
+// the job: there is no Integration to hold, a retry is the same refusal, and the Instance's operator
+// must look into it, so it is logged as an error.
 type SendNoticeWorker struct {
 	river.WorkerDefaults[SendNoticeArgs]
 
@@ -117,5 +108,14 @@ func (w *SendNoticeWorker) Work(ctx context.Context, job *river.Job[SendNoticeAr
 		return errors.New("send notice: no system email sender configured")
 	}
 	_, err := w.sender.Send(ctx, messaging.EmailMessage{Unsigned: true, To: job.Args.To, Subject: job.Args.Subject, Text: job.Args.Text})
+	if errors.Is(err, messaging.ErrRefused) || errors.Is(err, messaging.ErrMessageRefused) {
+		// river logs a cancel only at debug level.
+		slog.ErrorContext(ctx, "notice refused by the system sender's provider, cancelled",
+			slog.Int64("job_id", job.ID),
+			slog.Int("attempt", job.Attempt),
+			slog.Any("error", err),
+		)
+		return river.JobCancel(err)
+	}
 	return err
 }

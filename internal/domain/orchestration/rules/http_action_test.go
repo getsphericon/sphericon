@@ -4,10 +4,12 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/httpspec"
@@ -32,22 +34,24 @@ func newHTTPRule(t *testing.T, env *testhelper.TestEnv, m *rules.Module) (id int
 	})
 	require.NoError(t, err)
 	stored := draftOf(t, r).Actions
-	require.Len(t, stored, 1)
+	types := lo.Map(stored, func(a ruleaction.Action, _ int) ruleaction.Type { return a.Type })
+	require.Equal(t, []ruleaction.Type{ruleaction.HTTP}, types)
 	return r.ID, stored[0].ID
 }
 
 func TestAnHTTPActionIsStoredSealed(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := rules.New(env.Cipher, env.Bus, nil, time.Now)
+	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now)
 
 	id, _ := newHTTPRule(t, env, m)
 
 	r, err := m.Get(t.Context(), env.DB.Scoped(fixtures.AcmeID), id)
 	require.NoError(t, err)
-	for _, secret := range []string{hookURL, "hooks.example.com", "hunter2", testSigner} {
-		assert.NotContains(t, testhelper.Document(t, draftOf(t, r).Actions), secret, "the stored Actions hold only ciphertext")
-	}
 	stored := draftOf(t, r).Actions
+	document := testhelper.Document(t, stored)
+	for _, secret := range []string{hookURL, "hooks.example.com", "hunter2", testSigner} {
+		assert.NotContains(t, document, secret, "the stored Actions hold only ciphertext")
+	}
 	opened, err := m.OpenHTTP(stored[0])
 	require.NoError(t, err)
 	assert.Equal(t, hookURL, opened.URL)
@@ -67,7 +71,7 @@ func draftOf(t *testing.T, r *ent.Rule) *ent.RuleVersion {
 // version holds.
 func TestEditingAnHTTPActionKeepsWhatIsNotResent(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := rules.New(env.Cipher, env.Bus, nil, time.Now)
+	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now)
 	s := env.DB.Scoped(fixtures.AcmeID)
 	id, actionID := newHTTPRule(t, env, m)
 	_, err := m.Publish(t.Context(), s, id, testhelper.RuleRevisionIn(t.Context(), t, s, id))
@@ -80,8 +84,8 @@ func TestEditingAnHTTPActionKeepsWhatIsNotResent(t *testing.T) {
 
 	require.NoError(t, err)
 	stored := draftOf(t, r).Actions
-	require.Len(t, stored, 1)
-	assert.Equal(t, actionID, stored[0].ID)
+	ids := lo.Map(stored, func(a ruleaction.Action, _ int) string { return a.ID })
+	require.Equal(t, []string{actionID}, ids)
 	opened, err := m.OpenHTTP(stored[0])
 	require.NoError(t, err)
 	assert.Equal(t, hookURL, opened.URL)
@@ -92,7 +96,7 @@ func TestEditingAnHTTPActionKeepsWhatIsNotResent(t *testing.T) {
 
 func TestAnInvalidHTTPActionIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := rules.New(env.Cipher, env.Bus, nil, time.Now)
+	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now)
 	cases := map[string]ruleaction.Action{
 		"no url":                  {Type: ruleaction.HTTP, Body: `{}`},
 		"not http":                {Type: ruleaction.HTTP, URL: "ftp://example.com", Body: `{}`},

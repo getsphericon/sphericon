@@ -9,12 +9,13 @@ import {
   handleSiteWorkspacesList,
   handleSiteWorkspacesLiftSecondFactorRequirement,
 } from '../generated/site/msw.gen.ts'
-import type { SiteWorkspaceResource } from '../generated/site/types.gen.ts'
+import type { SiteWorkspaceHold, SiteWorkspaceResource } from '../generated/site/types.gen.ts'
 import { Route as securityRoute } from '../routes/account/security.tsx'
 import { Route as overviewRoute } from '../routes/workspaces/$workspaceId/index.tsx'
 import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route.tsx'
 import { Route as teamRoute } from '../routes/workspaces/$workspaceId/settings/team.tsx'
 import { Route as newWorkspaceRoute } from '../routes/workspaces/new.tsx'
+import { expectAccessible } from '../test/expectAccessible.ts'
 import { page, workspace as workspacePayload } from '../test/payloads.ts'
 import { problem } from '../test/problem.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
@@ -22,7 +23,7 @@ import { routeMount } from '../test/routeMount.ts'
 import { worker } from '../test/worker.ts'
 import { WorkspaceLayout } from './WorkspaceLayout.tsx'
 
-const MOUNT = routeMount(workspaceRoute, { workspaceId: 'AcmeWs01' })
+const MOUNT = routeMount(workspaceRoute, { workspaceId: '1' })
 
 // Most users own no Workspace: the release banner is refused to them.
 beforeEach(() => {
@@ -31,7 +32,7 @@ beforeEach(() => {
 
 const workspace = (over: Partial<SiteWorkspaceResource>): SiteWorkspaceResource =>
   workspacePayload({
-    id: 'AcmeWs01',
+    id: '1',
     collectKey: 'ck',
     postalAddress: null,
     role: 'member',
@@ -45,6 +46,7 @@ test('an active workspace renders its sidebar and neither a suspension nor a hol
   const { screen } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
 
   await expect.element(screen.getByText('Overview', { exact: true })).toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByText('Sending is suspended')).not.toBeInTheDocument()
   await expect.element(screen.getByText('Sending is on hold')).not.toBeInTheDocument()
 })
@@ -65,7 +67,7 @@ test('the settings pages replace the workspace sidebar with the settings one', a
   worker.use(list([workspace({})]))
   const { screen } = await renderWithRouter(
     <WorkspaceLayout />,
-    routeMount(teamRoute, { workspaceId: 'AcmeWs01' }),
+    routeMount(teamRoute, { workspaceId: '1' }),
   )
 
   await expect
@@ -107,12 +109,12 @@ test('a suspension with no reason and no support contact omits the reason, sends
   await expect.element(screen.getByText('Sending is on hold')).not.toBeInTheDocument()
 })
 
-const HOLD = {
+const HOLD: SiteWorkspaceHold = {
   key: 'k1',
   reasonCode: 'review',
   message: 'Please wait a day.',
   since: '2026-02-01T00:00:00Z',
-  actionUrl: null as string | null,
+  actionUrl: null,
 }
 
 const ACTION_URL = 'https://account.sphericon.test/acme/resolve'
@@ -120,7 +122,7 @@ const HOLD_WITH_ACTION = { ...HOLD, key: 'k-action', actionUrl: ACTION_URL }
 
 test('a held workspace shows a member the hold banner with every setter message as given', async () => {
   const other = { ...HOLD, key: 'k2', message: 'Second message.' }
-  worker.use(list([workspace({ role: 'member', holds: [HOLD, other] })]))
+  worker.use(list([workspace({ holds: [HOLD, other] })]))
   const { screen } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
 
   await expect.element(screen.getByText('Sending is on hold')).toBeInTheDocument()
@@ -151,7 +153,7 @@ test('a hold with an action URL links a holder of holds:resolve to it', async ()
 })
 
 test('a hold with an action URL tells a plain member to contact an Owner or Admin, without a link', async () => {
-  worker.use(list([workspace({ role: 'member', holds: [HOLD_WITH_ACTION] })]))
+  worker.use(list([workspace({ holds: [HOLD_WITH_ACTION] })]))
   const { screen } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
 
   await expect.element(screen.getByText(/contact an Owner or Admin/)).toBeInTheDocument()
@@ -168,24 +170,33 @@ test('a hold without an action URL shows no link and no contact line, even to a 
 })
 
 test('the switcher navigates to the chosen workspace overview', async () => {
-  worker.use(list([workspace({}), workspace({ name: 'Beta', id: 'BetaWs02' })]))
+  worker.use(list([workspace({}), workspace({ name: 'Beta', id: '102' })]))
   const { screen, router } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
 
   await screen.getByRole('combobox').click()
-  await screen.getByRole('option', { name: 'Beta BetaWs02' }).click()
+  await screen.getByRole('option', { name: 'Beta 102' }).click()
 
   await expect
     .poll(() => router.state.location.pathname)
-    .toBe(routeMount(overviewRoute, { workspaceId: 'BetaWs02' }).initialPath)
+    .toBe(routeMount(overviewRoute, { workspaceId: '102' }).initialPath)
 })
 
 // TagsProbe stands in for a workspace page whose query the server refuses.
 function TagsProbe() {
-  useQuery({ ...siteTagsListOptions({ path: { workspaceId: 'AcmeWs01' } }), retry: false })
+  useQuery({ ...siteTagsListOptions({ path: { workspaceId: '1' } }), retry: false })
   return null
 }
 
 const DAY = 24 * 60 * 60 * 1000
+
+// A Workspace whose Two-factor requirement's grace is over.
+const GRACE_OVER = {
+  secondFactorRequiredAt: '2026-03-01T00:00:00Z',
+  secondFactorGraceEndsAt: new Date(Date.now() - DAY).toISOString(),
+}
+
+const SECOND_FACTOR_REFUSED = () =>
+  problem(403, { title: 'Forbidden', code: 'second_factor_required' })
 
 test('during the grace of a Two-factor requirement a banner leads to enrollment', async () => {
   const endsAt = new Date(Date.now() + 3 * DAY).toISOString()
@@ -204,8 +215,7 @@ test('during the grace of a Two-factor requirement a banner leads to enrollment'
 })
 
 test('after the grace the workspace is replaced by the screen that leads to enrollment', async () => {
-  const endsAt = new Date(Date.now() - DAY).toISOString()
-  worker.use(list([workspace({ secondFactorGraceEndsAt: endsAt })]))
+  worker.use(list([workspace(GRACE_OVER)]))
   const { screen } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
 
   await expect.element(screen.getByText('Two-factor authentication required')).toBeInTheDocument()
@@ -218,10 +228,7 @@ test('after the grace the workspace is replaced by the screen that leads to enro
 })
 
 test('a 403 second_factor_required from the workspace shows the blocked screen', async () => {
-  worker.use(
-    list([workspace({})]),
-    handleSiteTagsList(() => problem(403, { title: 'Forbidden', code: 'second_factor_required' })),
-  )
+  worker.use(list([workspace({})]), handleSiteTagsList(SECOND_FACTOR_REFUSED))
   const { screen } = await renderWithRouter(
     <>
       <WorkspaceLayout />
@@ -236,12 +243,7 @@ test('a 403 second_factor_required from the workspace shows the blocked screen',
 // Story 35: a member holding second_factor:manage, withheld by the requirement, can still lift it.
 test('a withheld second_factor:manage holder can turn the requirement off from the blocked screen', async () => {
   const lifted: string[] = []
-  let current = workspace({
-    role: 'owner',
-    permissions: ['second_factor:manage'],
-    secondFactorRequiredAt: '2026-03-01T00:00:00Z',
-    secondFactorGraceEndsAt: new Date(Date.now() - DAY).toISOString(),
-  })
+  let current = workspace({ role: 'owner', permissions: ['second_factor:manage'], ...GRACE_OVER })
   worker.use(
     handleSiteWorkspacesList(() => HttpResponse.json([current])),
     handleSiteWorkspacesLiftSecondFactorRequirement(({ params }) => {
@@ -250,9 +252,7 @@ test('a withheld second_factor:manage holder can turn the requirement off from t
       return HttpResponse.json(current)
     }),
     handleSiteTagsList(() =>
-      lifted.length > 0
-        ? HttpResponse.json(page([]))
-        : problem(403, { title: 'Forbidden', code: 'second_factor_required' }),
+      lifted.length > 0 ? HttpResponse.json(page([])) : SECOND_FACTOR_REFUSED(),
     ),
   )
   const { screen } = await renderWithRouter(
@@ -273,18 +273,11 @@ test('a withheld second_factor:manage holder can turn the requirement off from t
 })
 
 test('a withheld member is not offered to turn the requirement off', async () => {
-  worker.use(
-    list([
-      workspace({
-        secondFactorRequiredAt: '2026-03-01T00:00:00Z',
-        secondFactorGraceEndsAt: new Date(Date.now() - DAY).toISOString(),
-      }),
-    ]),
-  )
+  worker.use(list([workspace(GRACE_OVER)]))
   const { screen } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
 
   await expect.element(screen.getByText('Two-factor authentication required')).toBeInTheDocument()
-  expect(screen.getByRole('button', { name: 'Turn off the requirement' }).elements()).toHaveLength(
-    0,
-  )
+  await expect
+    .element(screen.getByRole('button', { name: 'Turn off the requirement' }))
+    .not.toBeInTheDocument()
 })

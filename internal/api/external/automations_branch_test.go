@@ -3,16 +3,17 @@ package external_test
 import (
 	"fmt"
 	"net/http"
+	"strconv"
 	"strings"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -57,25 +58,25 @@ func TestExternalAutomationKeepsABranchesTree(t *testing.T) {
 	require.NoError(t, err)
 
 	steps := got.Draft.Value.Steps.Steps
-	require.Len(t, steps, 2)
-	require.Equal(t, externalapi.BranchStepAutomationStepSum, steps[0].OneOf.Type)
+	types := stepTypes(steps)
+	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.BranchStepAutomationStepSum, externalapi.WaitStepAutomationStepSum}, types)
 	b := steps[0].OneOf.BranchStep
 	assert.EqualValues(t, branchID, b.ID)
-	require.Len(t, b.Paths, 1)
-	assert.EqualValues(t, vipPathID, b.Paths[0].ID)
+	pathIDs := lo.Map(b.Paths, func(p externalapi.BranchPath, _ int) string { return string(p.ID) })
+	require.Equal(t, []string{vipPathID}, pathIDs)
 	cond, err := b.Paths[0].Condition.MarshalJSON()
 	require.NoError(t, err)
 	assert.JSONEq(t, vipCondition, string(cond))
-	require.Len(t, b.Paths[0].Steps, 2)
+	vipTypes := pathStepTypes(b.Paths[0].Steps)
+	require.Equal(t, []externalapi.PathStepSumType{externalapi.ApplyTagStepPathStepSum, externalapi.BranchStepPathStepSum}, vipTypes)
 	assert.EqualValues(t, vipStepID, b.Paths[0].Steps[0].OneOf.ApplyTagStep.ID)
 	nested := b.Paths[0].Steps[1].OneOf
-	require.Equal(t, externalapi.BranchStepPathStepSum, nested.Type)
 	assert.NotEmpty(t, nested.BranchStep.Paths[0].ID, "a nested path is given an id")
 	assert.NotEmpty(t, nested.BranchStep.Otherwise.ID)
 	assert.EqualValues(t, otherwiseID, b.Otherwise.ID)
-	assert.Len(t, b.Otherwise.Steps, 1)
+	otherwiseTypes := stepTypes(b.Otherwise.Steps)
+	assert.Equal(t, []externalapi.AutomationStepSumType{externalapi.WaitStepAutomationStepSum}, otherwiseTypes)
 	assert.False(t, b.Unknown.Set, "a Branch saved without an unknown path has none")
-	assert.Equal(t, externalapi.WaitStepAutomationStepSum, steps[1].OneOf.Type)
 }
 
 // refusedNaming asserts err is the refusal of a save that names the Step by its id and kind.
@@ -133,7 +134,7 @@ func branchOnSender(action string, id int64) string {
 	return `{"id":"` + branchID + `","type":"branch","paths":[
 		{"condition":{"kind":"group","combinator":"and","entries":[
 			{"kind":"event","action":"` + action + `","operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[
-				{"kind":"sentBy","sender":"broadcast","id":"` + publicid.Encode(id) + `"}]}}]},"steps":[]}],
+				{"kind":"sentBy","sender":"broadcast","id":"` + strconv.FormatInt(id, 10) + `"}]}}]},"steps":[]}],
 		"otherwise":{"steps":[]}}`
 }
 

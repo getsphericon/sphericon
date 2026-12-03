@@ -69,15 +69,26 @@ func TestATelegramStepNeedsATextThatRenders(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
-	for name, text := range map[string]string{"blank": "  ", "bad Liquid": "{% if %}"} {
-		t.Run(name, func(t *testing.T) {
-			_, err := m.Update(t.Context(), s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID),
-				Steps: steps(telegramVia(nil, text)),
-			})
+	_, err := m.Update(t.Context(), s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID),
+		Steps: steps(telegramVia(nil, "{% if %}")),
+	})
 
-			require.ErrorIs(t, err, automations.ErrInvalidStep)
-		})
-	}
+	require.ErrorIs(t, err, automations.ErrInvalidStep)
+}
+
+// A blank Telegram step is a draft in progress: it saves, and Publish refuses it.
+func TestABlankTelegramStepIsRefusedAtPublish(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.DB.Scoped(fixtures.AcmeID)
+	m := testhelper.Module[*automations.Module](env)
+	_, err := m.Update(t.Context(), s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID),
+		Steps: steps(telegramVia(nil, "  ")),
+	})
+	require.NoError(t, err, "saving a blank text does not refuse")
+
+	_, err = m.Publish(t.Context(), s, fixtures.AutomationHoldDemoID, testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID))
+
+	require.ErrorIs(t, err, automations.ErrInvalidStep)
 }
 
 func TestTelegramBoundTriggersExitsAndCompletesButTelegramSentDoesNot(t *testing.T) {

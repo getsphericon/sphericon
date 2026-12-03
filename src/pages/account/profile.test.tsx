@@ -7,6 +7,7 @@ import {
   handleSiteUserUpdateMe,
   handleSiteWorkspacesListDeleted,
 } from '../../generated/site/msw.gen.ts'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
@@ -20,7 +21,6 @@ const user = {
   timezone: null,
   regionalFormat: null,
   signupSurveyDue: false,
-  acceptancesPending: [],
   createdAt: '2026-01-01T00:00:00Z',
 }
 
@@ -53,6 +53,7 @@ test('loads the profile and submits a name change', async () => {
 
   const nameInput = screen.getByLabelText(/^Name/)
   await expect.element(nameInput).toHaveValue('John')
+  await expectAccessible()
 
   await nameInput.fill('Renamed')
   await screen.getByRole('button', { name: 'Save' }).click()

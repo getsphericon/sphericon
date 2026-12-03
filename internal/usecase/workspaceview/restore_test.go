@@ -47,7 +47,7 @@ func initech(t *testing.T, env *testhelper.TestEnv) *ent.Workspace {
 func restore(t *testing.T, env *testhelper.TestEnv) (workspaceview.View, error) {
 	t.Helper()
 	return testhelper.Module[*workspaceview.UseCase](env).Restore(t.Context(), workspaceview.RestoreInput{
-		UserID: fixtures.InitechOwnerOlgaID, PublicID: fixtures.InitechPublicID, Actor: events.Actor{Kind: events.ActorUser},
+		UserID: fixtures.InitechOwnerOlgaID, WorkspaceID: fixtures.InitechID, Actor: events.Actor{Kind: events.ActorUser},
 	})
 }
 
@@ -58,7 +58,8 @@ func TestRestoreInsideTheWindowBringsTheWorkspaceBack(t *testing.T) {
 	v, err := restore(t, env)
 
 	require.NoError(t, err)
-	assert.Nil(t, initech(t, env).DiscardedAt)
+	stored := initech(t, env)
+	assert.Nil(t, stored.DiscardedAt)
 	assert.Equal(t, int64(fixtures.InitechID), v.Summary.Workspace.ID, "the View is of the restored Workspace")
 	assert.Nil(t, v.Summary.Workspace.DiscardedAt)
 	assert.Equal(t, membership.RoleOwner, v.Membership.Role, "as its Owner reads it")
@@ -72,7 +73,8 @@ func TestRestoreAfterTheWindowIsRefused(t *testing.T) {
 
 	require.ErrorIs(t, err, workspaceview.ErrNotRestorable)
 	require.ErrorIs(t, err, lifecycle.ErrInvalidTransition)
-	assert.NotNil(t, initech(t, env).DiscardedAt, "a Workspace past its window stays deleted")
+	stored := initech(t, env)
+	assert.NotNil(t, stored.DiscardedAt, "a Workspace past its window stays deleted")
 }
 
 // An erased Workspace has no Memberships left, so the real Restore finds no Owner: the API
@@ -86,7 +88,8 @@ func TestRestoreAfterErasureFindsNoOwner(t *testing.T) {
 	_, err = restore(t, env)
 
 	require.ErrorIs(t, err, workspaces.ErrNotFound)
-	assert.NotNil(t, initech(t, env).ErasedAt)
+	stored := initech(t, env)
+	assert.NotNil(t, stored.ErasedAt)
 }
 
 // erasedJustBefore is an ent hook on the Workspace's compare-and-swap write: an erase that read
@@ -115,5 +118,6 @@ func TestARestoreThatLosesToAnEraseIsRefused(t *testing.T) {
 	_, err := restore(t, env)
 
 	require.ErrorIs(t, err, lifecycle.ErrInvalidTransition)
-	assert.NotNil(t, initech(t, env).DiscardedAt, "the Workspace stays deleted")
+	stored := initech(t, env)
+	assert.NotNil(t, stored.DiscardedAt, "the Workspace stays deleted")
 }

@@ -21,17 +21,36 @@ import (
 // QueueEvents is the queue every event consumer's job runs in.
 const QueueEvents = "events"
 
+// Published is one event as Publish hands it to the consumers: the envelope it was stamped with,
+// the event, and its projection onto its Event row, which Publish computes once for the row and
+// every consumer.
+type Published struct {
+	Envelope Envelope
+	Event    DomainEvent
+	// Projection is the event's projection (ProjectionOf), the zero Projection when Projected is
+	// false: an event with no Event row (an Audit entry, an account's event).
+	Projection Projection
+	Projected  bool
+}
+
+// PublishedOf is ev, published as env, as Publish hands it to the consumers.
+func PublishedOf(env Envelope, ev DomainEvent) Published {
+	projection, projected := ProjectionOf(ev)
+	return Published{Envelope: env, Event: ev, Projection: projection, Projected: projected}
+}
+
 // Consumer is one consumer of the domain events: which events it wants and the job it is handed
 // for each. Producers never learn about it: the consumers are registered on the Bus when the
 // application is wired (UseConsumers), core's and the Enterprise Edition's alike.
 type Consumer struct {
-	// Wants reports whether the consumer handles the event. It reads only the envelope and the
-	// event decoded from it, never the database, so deciding who gets an event costs no query.
-	Wants func(env Envelope, ev DomainEvent) bool
+	// Wants reports whether the consumer handles the event. It reads only the published event
+	// (its envelope, the event and its projection), never the database, so deciding who gets an
+	// event costs no query.
+	Wants func(p Published) bool
 	// Job is the args of the consumer's job for the event: an args type of the consumer's own that
 	// embeds EventJob when the job reads the whole envelope, or the args of the work the event
 	// asks for when the event is all it needs (an evaluation against the Automations).
-	Job func(env Envelope, ev DomainEvent) river.JobArgs
+	Job func(p Published) river.JobArgs
 	// Replay opts this consumer's anonymous input into the permanent journal. Its normal
 	// Job must return the declared kind; full-envelope and external-action jobs have none.
 	Replay *ReplayPolicy
@@ -55,8 +74,8 @@ func (EventJob) InsertOpts() river.InsertOpts { return river.InsertOpts{Queue: Q
 func EnvelopeJob[A interface {
 	~struct{ EventJob }
 	river.JobArgs
-}](env Envelope, _ DomainEvent) river.JobArgs {
-	return A{EventJob{Envelope: env}}
+}](p Published) river.JobArgs {
+	return A{EventJob{Envelope: p.Envelope}}
 }
 
 // UseConsumers registers the consumers every later Publish inserts jobs for. Register them at
@@ -75,14 +94,15 @@ func (b *Bus) UseConsumers(cs ...Consumer) {
 
 // journalAndQueueConsumers retains accepted publication metadata and explicitly replayable
 // inputs, then inserts the selected consumers' jobs on the same transaction.
-func (p *txPublisher) journalAndQueueConsumers(ctx context.Context, env Envelope, ev DomainEvent) error {
+func (p *txPublisher) journalAndQueueConsumers(ctx context.Context, published Published) error {
+	env := published.Envelope
 	var params []river.InsertManyParams
 	inputs := map[string]retainedInput{}
 	for _, c := range p.bus.consumers {
-		if !c.Wants(env, ev) {
+		if !c.Wants(published) {
 			continue
 		}
-		args := c.Job(env, ev)
+		args := c.Job(published)
 		params = append(params, river.InsertManyParams{Args: args})
 		policy := c.Replay
 		if policy == nil {

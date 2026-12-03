@@ -8,6 +8,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import { SetupScope } from '../../generated/site/types.gen.ts'
 import type { GrantableScope, Permission, SendScope } from '../../generated/site/types.gen.ts'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -23,7 +24,7 @@ const request = {
 }
 
 const workspace = workspacePayload({
-  id: 'AcmeWs01',
+  id: '1',
   postalAddress: null,
 })
 
@@ -69,6 +70,7 @@ test('shows the client and its permissions, with sending off by default', async 
   await expect
     .element(screen.getByText('Connect Fixture Connector to Sphericon'))
     .toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByText('contacts:read', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByLabelText(/Also allow sending/)).not.toBeChecked()
 })
@@ -93,8 +95,12 @@ test('shows no host and no localhost warning for an ordinary registered client',
   await expect
     .element(screen.getByText('Connect Fixture Connector to Sphericon'))
     .toBeInTheDocument()
-  expect(screen.getByText(/Requested by the app at/).elements()).toHaveLength(0)
-  expect(screen.getByText('This app connects through localhost').elements()).toHaveLength(0)
+  const requestedByTheAppAtMessage = screen.getByText(/Requested by the app at/).elements()
+  expect(requestedByTheAppAtMessage).toEqual([])
+  const thisAppConnectsThroughLocalhostMessage = screen
+    .getByText('This app connects through localhost')
+    .elements()
+  expect(thisAppConnectsThroughLocalhostMessage).toEqual([])
 })
 
 test('approving without the send opt-in does not allow sending', async () => {
@@ -106,14 +112,17 @@ test('approving without the send opt-in does not allow sending', async () => {
 
   await screen.getByRole('button', { name: 'Allow access' }).click()
 
-  await expect.poll(() => decisions).toHaveLength(1)
-  expect(decisions[0]).toMatchObject({
-    clientId: 'fixture-client',
-    workspaceId: 'AcmeWs01',
-    approve: true,
-    allowSend: false,
-    state: 'xyz',
-  })
+  await expect
+    .poll(() => decisions)
+    .toMatchObject([
+      {
+        clientId: 'fixture-client',
+        workspaceId: '1',
+        approve: true,
+        allowSend: false,
+        state: 'xyz',
+      },
+    ])
 })
 
 test('ticking the send opt-in is carried to the decision', async () => {
@@ -126,8 +135,7 @@ test('ticking the send opt-in is carried to the decision', async () => {
   await screen.getByLabelText(/Also allow sending/).click()
   await screen.getByRole('button', { name: 'Allow access' }).click()
 
-  await expect.poll(() => decisions).toHaveLength(1)
-  expect(decisions[0]).toMatchObject({ approve: true, allowSend: true })
+  await expect.poll(() => decisions).toMatchObject([{ approve: true, allowSend: true }])
 })
 
 test('denying sends approve=false', async () => {
@@ -139,8 +147,7 @@ test('denying sends approve=false', async () => {
 
   await screen.getByRole('button', { name: 'Deny' }).click()
 
-  await expect.poll(() => decisions).toHaveLength(1)
-  expect(decisions[0]).toMatchObject({ approve: false, allowSend: false })
+  await expect.poll(() => decisions).toMatchObject([{ approve: false, allowSend: false }])
 })
 
 test('an invalid request shows an error instead of the form', async () => {
@@ -190,12 +197,15 @@ test('offers and sends only the scopes the role in the chosen workspace may gran
   const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
 
   await expect.element(screen.getByText('contacts:read', { exact: true })).toBeInTheDocument()
-  expect(screen.getByText('webhooks:read', { exact: true }).elements()).toHaveLength(0)
-  expect(screen.getByLabelText(/Also allow changing sending setup/).elements()).toHaveLength(0)
+  const webhooksReadMessage = screen.getByText('webhooks:read', { exact: true }).elements()
+  expect(webhooksReadMessage).toEqual([])
+  const alsoAllowChangingSendingSetupControl = screen
+    .getByLabelText(/Also allow changing sending setup/)
+    .elements()
+  expect(alsoAllowChangingSendingSetupControl).toEqual([])
   await screen.getByRole('button', { name: 'Allow access' }).click()
 
-  await expect.poll(() => decisions).toHaveLength(1)
-  expect(decisions[0]).toMatchObject({ scope: 'contacts:read' })
+  await expect.poll(() => decisions).toMatchObject([{ scope: 'contacts:read' }])
 })
 
 test('a workspace where the role may grant none of the scopes cannot be approved', async () => {
@@ -220,9 +230,11 @@ test('offers the setup opt-in only when the app asked for setup scopes, off by d
   await expect
     .element(screen.getByText('Connect Fixture Connector to Sphericon'))
     .toBeInTheDocument()
-  expect(screen.getByLabelText(/Also allow changing sending setup/).elements()).toHaveLength(0)
+  const alsoAllowChangingSendingSetupControl = screen
+    .getByLabelText(/Also allow changing sending setup/)
+    .elements()
+  expect(alsoAllowChangingSendingSetupControl).toEqual([])
 
-  worker.resetHandlers()
   mockConsentApi(vi.fn<() => void>(), ['sending_domains:write'])
   const asked = await renderWithRouter(<OAuthConsent request={request} />)
   await expect
@@ -240,8 +252,9 @@ test('the setup opt-in is carried to the decision apart from the send opt-in', a
   await screen.getByLabelText(/Also allow changing sending setup/).click()
   await screen.getByRole('button', { name: 'Allow access' }).click()
 
-  await expect.poll(() => decisions).toHaveLength(1)
-  expect(decisions[0]).toMatchObject({ approve: true, allowSetup: true, allowSend: false })
+  await expect
+    .poll(() => decisions)
+    .toMatchObject([{ approve: true, allowSetup: true, allowSend: false }])
 })
 
 test('denying never carries the setup opt-in', async () => {
@@ -257,8 +270,7 @@ test('denying never carries the setup opt-in', async () => {
   await screen.getByLabelText(/Also allow changing sending setup/).click()
   await screen.getByRole('button', { name: 'Deny' }).click()
 
-  await expect.poll(() => decisions).toHaveLength(1)
-  expect(decisions[0]).toMatchObject({ approve: false, allowSetup: false })
+  await expect.poll(() => decisions).toMatchObject([{ approve: false, allowSetup: false }])
 })
 
 test("warns beside contacts:read that Contacts' personal data reaches the agent", async () => {
@@ -279,5 +291,8 @@ test('shows no Contacts warning when the app does not ask for contacts:read', as
   const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
 
   await expect.element(screen.getByText('webhooks:read', { exact: true })).toBeInTheDocument()
-  expect(screen.getByText(/personal data into the agent's context/).elements()).toHaveLength(0)
+  const personalDataIntoTheAgentMessage = screen
+    .getByText(/personal data into the agent's context/)
+    .elements()
+  expect(personalDataIntoTheAgentMessage).toEqual([])
 })

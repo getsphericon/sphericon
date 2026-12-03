@@ -18,7 +18,7 @@
   `WorkspaceMixin` says why it does not make its entity Workspace-owned (`NotWorkspaceOwned{Reason}`).
 - **A content field that a person approves is `Authored`** (ADR 0132): an entity with `Authored`
   fields has an author table, an entity with `AuthorMixin{Of: <Entity>.Type}`, `TimeMixin` and
-  `WorkspaceMixin` (`broadcast_author.go`), its checks `AuthorTable`, its unique index of unapproved
+  `WorkspaceMixin` (`broadcast_author.go`), its unique index of unapproved
   rows listed in `nullsNotDistinct`; the generation refuses one without the other. The scoped client
   records the scope's Author there in the transaction of a write that creates the row or changes an
   `Authored` field (`ent/template/scoped_author.tmpl`); a lifecycle field is never `Authored`. A
@@ -46,17 +46,19 @@
 - **Migrations are immutable.** `tools/upgradecheck immutable` (in `check:upgrade`) fails a PR that
   modifies or deletes a goose `.sql` or Go migration already on `main`, naming each file; only a PR
   whose body has a line `History-Collapse: <reason>` may rewrite history.
-- **Migration rules (ADR 0033).** Between two Majors a migration only adds (a table, a nullable
-  column, an index built `CONCURRENTLY`, a new payload field); a removal or a rename waits for a
-  Major (before 1.0 every `0.MINOR` is one). Heavy data work is a river job that runs after the
-  Upgrade, never a migration: a migration is fast DDL. A long DDL is built concurrently without a
-  transaction (`CREATE INDEX CONCURRENTLY` under `-- +goose NO TRANSACTION`). A destructive
-  migration starts with a check that the data it strands has moved (a `DO` block that raises), so
-  an Upgrade that skipped a release fails instead of losing data. A column of derived state that
-  is rebuilt on use (the limiter buckets) is dropped without the check. CI (`mise run check:upgrade`,
+- **Migration rules (ADR 0033, amended until 1.0 by ADR 0200).** Until 1.0 a migration keeps no
+  data of earlier releases: it drops, renames, retypes or tightens directly, in the release that
+  stops using the old shape, with no `DO` block that checks for stranded data, no backfill river
+  job and no guard over rows an earlier release wrote; a review asks for none of them, nor for a
+  backfill of those rows in the migration. A migration may still change rows, and one that does is
+  tested over rows (ADR 0047). From 1.0 ADR 0033 applies in full again: between two Majors a migration
+  only adds, a removal waits for a Major, a destructive migration first checks that its stranded
+  data has moved, and heavy data work is a river job after the Upgrade. A long DDL is built
+  concurrently without a transaction (`CREATE INDEX CONCURRENTLY` under
+  `-- +goose NO TRANSACTION`). CI (`mise run check:upgrade`,
   `tools/upgradecheck`) lints the migrations a PR adds, skipping the generated river ones, and fails
   a destructive finding unless the PR title is breaking (`!`), and a blocking one (an index without
-  `CONCURRENTLY`, a constraint without `NOT VALID`, `SET NOT NULL`) under any title unless the
+  `CONCURRENTLY`, a foreign key without `NOT VALID`, `SET NOT NULL`) under any title unless the
   statement has `-- squawk-ignore <rule>` on the line before it; a breaking PR title or commit needs
   an `Upgrade:` line inside its `BREAKING CHANGE:` footer, in a commit message or the PR body,
   saying what a Self-hoster does (`BREAKING CHANGE: <what broke>` then a line `Upgrade: <what to do>`;
@@ -76,15 +78,15 @@
   An edge table (`Through`) between two Workspace-owned entities carries `WorkspaceMixin` too
   (`contact_tag.go`; the generation refuses a many-to-many edge without one, `m2m-through-owned`), and its rows are written through its scoped client: the many-to-many
   setters (`AddTagIDs`) cannot fill `workspace_id`.
-- **A rule a schema comment states about its columns is a CHECK.** A table that keeps several kinds
-  of row (a Broadcast per channel, an Outbound message per kind) lists which columns each kind owns
-  with `variantCheck` (`variant_check.go`), so the database refuses a row that mixes them; a column
-  derived from another (an Integration's channel from its provider) is checked against its source;
-  a closed set of values is an enum, which `TableWithEnumChecks` checks (given a mixin's enum fields
-  too, `VersionedMixin`'s status; the generation refuses an enum without its check); a value the owner
-  normalises (an address, a phone, a domain, a currency) has its form checked with the normaliser's own pattern (`WithLowerCheck`, `WithFormatCheck`). The Go
-  type that writes the row says the same thing, so a mismatch does not compile
-  (`outboundmessages.Ref`, `providers.Provider.Channel`).
+- **The database carries no CHECK constraints, only keys and indexes**: the primary key, unique
+  indexes, foreign keys and `NOT NULL`. A rule about a column's values is Go's: a closed set is an
+  ent enum, and which columns each kind of row owns (a Broadcast per channel, an Outbound message
+  per kind), a column derived from another (an Integration's channel from its provider), a
+  normalised form (an address, a phone, a domain, a currency), a range or a JSON document's shape
+  is kept by the domain module that writes the row (ADR 0107), with the Go type that writes it
+  saying the same thing, so a mismatch does not compile (`outboundmessages.Ref`,
+  `providers.Provider.Channel`). A schema declares no `entsql.Check` or `Checks`, and a migration
+  adds no CHECK; river's tables keep their own.
 - `mise run db:reset` / `db:reset-test` to rebuild local DBs. A database made before the history
   collapse (`20261122015507_init.sql` holds the whole app schema, river's tables stay their own
   migrations) needs a `db:reset`: the guard refuses it, since its Major is older than the first of
@@ -102,6 +104,6 @@ Schema consistency: `mise run check:schema` runs [schemalens](https://github.com
 against the migrated dev database and compares it with the ent schema. Each finding carries a `fix`
 for the ent schema: apply it, `mise run db:generate`, re-run. An exclusion needs a `reason` and the
 user's say-so (`schemalens.yml`). CI runs it in the `test` job, not in `check`, because it needs the
-migrated database. An enum field gets its CHECK from `TableWithEnumChecks` in its schema's
-`Annotations()`; a new migration that adds a constraint or an index follows the Squawk rules above
+migrated database. Its `enum-not-enforced` rule is off: an enum's values are checked in Go, never by
+a CHECK. A new migration that adds a foreign key or an index follows the Squawk rules above
 (`NOT VALID` then `VALIDATE`, `CONCURRENTLY`, both under `-- +goose NO TRANSACTION`).

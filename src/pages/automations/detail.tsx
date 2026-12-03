@@ -7,22 +7,22 @@ import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { DraftControls } from '../../components/DraftControls.tsx'
 import { EventActionBadge } from '../../components/EventActionName.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
+import { PageHeader } from '../../components/PageHeader.tsx'
 import { PostalAddressNotice } from '../../components/PostalAddressNotice.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
-import { ButtonLink } from '../../components/RouterLink.tsx'
+import { EditLink } from '../../components/ResourceLinks.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import {
   siteAutomationsGetOptions,
-  siteEnrollmentsListOptions,
   siteIntegrationsGetOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { AutomationVersion } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
 import { Route as automationsDetailRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/index.tsx'
-import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
 import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
+import { enrollmentsListQuery } from '../../utils/listQueries.ts'
 import { AutomationReport } from './AutomationReport.tsx'
 import { AutomationStatusBadge } from './AutomationStatusBadge.tsx'
 import { automationDraftActions } from './draftActions.ts'
@@ -140,7 +140,7 @@ export function AutomationDetailPage() {
 
 function AutomationDetail() {
   const { formatDateTime } = useFormat()
-  const { page } = automationsDetailRoute.useSearch()
+  const search = automationsDetailRoute.useSearch()
   const pageNavigate = automationsDetailRoute.useNavigate()
   const { t } = useTranslation()
   const { workspaceId, automationId } = automationsDetailRoute.useParams()
@@ -159,41 +159,30 @@ function AutomationDetail() {
   return (
     <Stack>
       {publishReview.modal}
-      <Group justify="space-between" align="flex-start" wrap="wrap">
-        <Group gap="sm">
-          <Title order={1}>{automation.name}</Title>
-          <AutomationStatusBadge automation={automation} />
-        </Group>
-        <Group gap="xs">
-          {/* An archived automation is read-only until it is unarchived (ADR 0100). */}
-          {automation.archivedAt ? null : (
-            <>
-              <DraftControls
-                workspaceId={workspaceId}
-                resource={automation}
-                {...automationDraftActions(t)}
-                beforePublish={(publish) =>
-                  publishReview.review({
-                    automationId,
-                    checks: { flow, warnings: automation.warnings ?? [] },
-                    publish,
-                  })
-                }
-              />
-              <ButtonLink
-                variant="default"
-                to={automationsEditRoute.to}
-                params={{ workspaceId, automationId }}
-              >
-                {t(($) => $.actions.edit)}
-              </ButtonLink>
-            </>
-          )}
-          <ButtonLink variant="subtle" to={automationsRoute.to} params={{ workspaceId }}>
-            {t(($) => $.actions.back)}
-          </ButtonLink>
-        </Group>
-      </Group>
+      <PageHeader
+        title={automation.name}
+        rightSection={<AutomationStatusBadge automation={automation} />}
+      >
+        {/* An archived automation is read-only until it is unarchived (ADR 0100). */}
+        {automation.archivedAt ? null : (
+          <DraftControls
+            workspaceId={workspaceId}
+            resource={automation}
+            {...automationDraftActions(t)}
+            beforePublish={(publish) =>
+              publishReview.review({
+                automationId,
+                checks: { flow, warnings: automation.warnings ?? [] },
+                publish,
+              })
+            }
+          >
+            <EditLink
+              target={{ to: automationsEditRoute.to, params: { workspaceId, automationId } }}
+            />
+          </DraftControls>
+        )}
+      </PageHeader>
 
       {sendsEmail && !automation.archivedAt ? (
         <PostalAddressNotice workspaceId={workspaceId} />
@@ -210,13 +199,8 @@ function AutomationDetail() {
       />
 
       <PagedTable
-        page={page}
-        onPageChange={(next) =>
-          void pageNavigate({ search: withPage(next), viewTransition: false })
-        }
-        options={(query) =>
-          siteEnrollmentsListOptions({ path: { workspaceId, automationId }, query })
-        }
+        onPageChange={(next) => void pageNavigate({ search: withPage(next) })}
+        options={enrollmentsListQuery(workspaceId, automationId, search)}
         loadErrorTitle={t(($) => $.alerts.loadErrorTitle)}
         collection={t(($) => $.automations.enrollmentsTitle)}
         empty={{ title: t(($) => $.automations.noEnrollments) }}

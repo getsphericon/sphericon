@@ -1,5 +1,4 @@
 import {
-  Box,
   EmptyState,
   Alert,
   Badge,
@@ -14,21 +13,21 @@ import {
   TextInput,
 } from '@mantine/core'
 import { useForm } from '@mantine/form'
-import { modals } from '@mantine/modals'
+import { IconKey, IconPower, IconSend, IconTrash } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { DataTable } from 'mantine-datatable'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CopyTextButton } from '../../components/CopyTextButton.tsx'
+import { DataTable } from '../../components/DataTable.tsx'
 import { DetailsBadge } from '../../components/DetailsBadge.tsx'
 import { EventActionNames, EventActionOption } from '../../components/EventActionName.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
-import { TableActions } from '../../components/TableActions.tsx'
+import { TableRefresh } from '../../components/TableRefresh.tsx'
 import {
   siteWebhooksCreateMutation,
   siteWebhooksDeleteMutation,
@@ -41,10 +40,12 @@ import { SystemEventAction } from '../../generated/site/types.gen.ts'
 import type {
   CreateWebhookInput,
   SiteWebhookEndpointResource,
+  WebhookErrorKind,
   WebhookFailure,
   WebhookTestResult,
 } from '../../generated/site/types.gen.ts'
 import { useAuditLogOffered } from '../../hooks/useAuditLogOffered.ts'
+import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
@@ -74,20 +75,27 @@ const EVENT_OPTIONS = [
   AUDIT_ENTRY_EVENT,
 ] as const
 
+// useDeliveryErrorText says why a delivery failed, from its kind and the status the receiver
+// answered.
+function useDeliveryErrorText() {
+  const { t } = useTranslation()
+  return (kind: WebhookErrorKind, status: number | undefined) =>
+    ({
+      timeout: t(($) => $.settings.webhooks.errorTimeout),
+      blocked_address: t(($) => $.settings.webhooks.errorBlockedAddress),
+      http_status: t(($) => $.settings.webhooks.errorHttpStatus, { status: status ?? 0 }),
+      network: t(($) => $.settings.webhooks.errorNetwork),
+    })[kind]
+}
+
 // useFailureSummary says why an endpoint's deliveries fail, how many in a row and since when.
 function useFailureSummary() {
   const { t } = useTranslation()
   const { formatDateTime } = useFormat()
+  const errorText = useDeliveryErrorText()
   return (failure: WebhookFailure) =>
     t(($) => $.settings.webhooks.failureSummary, {
-      reason: {
-        timeout: t(($) => $.settings.webhooks.errorTimeout),
-        blocked_address: t(($) => $.settings.webhooks.errorBlockedAddress),
-        http_status: t(($) => $.settings.webhooks.errorHttpStatus, {
-          status: failure.status ?? 0,
-        }),
-        network: t(($) => $.settings.webhooks.errorNetwork),
-      }[failure.kind],
+      reason: errorText(failure.kind, failure.status),
       count: failure.consecutiveFailures,
       since: formatDateTime(failure.since),
     })
@@ -141,6 +149,7 @@ const TEST_EVENT_OPTIONS = EVENT_OPTIONS.filter((name) => name !== AUDIT_ENTRY_E
 
 function TestResultAlert({ result }: { result: WebhookTestResult }) {
   const { t } = useTranslation()
+  const errorText = useDeliveryErrorText()
   if (result.delivered) {
     return (
       <Alert color="teal" mt="md">
@@ -148,12 +157,7 @@ function TestResultAlert({ result }: { result: WebhookTestResult }) {
       </Alert>
     )
   }
-  const reason = {
-    timeout: t(($) => $.settings.webhooks.errorTimeout),
-    blocked_address: t(($) => $.settings.webhooks.errorBlockedAddress),
-    http_status: t(($) => $.settings.webhooks.errorHttpStatus, { status: result.status ?? 0 }),
-    network: t(($) => $.settings.webhooks.errorNetwork),
-  }[result.kind ?? 'network']
+  const reason = errorText(result.kind ?? 'network', result.status)
   return (
     <Alert color="red" mt="md">
       {t(($) => $.settings.webhooks.testFailed, { reason })}
@@ -243,17 +247,9 @@ function WebhooksTable({
       minHeight={records.length === 0 ? 200 : 0}
       withTableBorder
       highlightOnHover
-      onRowClick={({ record, event }) => {
-        const target = event.target
-        if (
-          !(target instanceof Element) ||
-          !event.currentTarget.contains(target) ||
-          target.closest('a,button,[role="menuitem"],[role="dialog"]')
-        ) {
-          return
-        }
+      onRowClick={({ record }) =>
         void navigate({ to: webhookRoute.to, params: { workspaceId, webhookId: record.id } })
-      }}
+      }
       records={records}
       idAccessor="id"
       columns={[
@@ -305,18 +301,25 @@ function WebhooksTable({
                     targetId={record.id}
                   />
                 ) : null}
-                <Menu.Item onClick={() => onTest(record.id)}>
+                <Menu.Item leftSection={<IconSend size={16} />} onClick={() => onTest(record.id)}>
                   {t(($) => $.settings.webhooks.sendTest)}
                 </Menu.Item>
-                <Menu.Item onClick={() => onRegenerate(record.id)}>
+                <Menu.Item
+                  leftSection={<IconKey size={16} />}
+                  onClick={() => onRegenerate(record.id)}
+                >
                   {t(($) => $.settings.webhooks.regenerate)}
                 </Menu.Item>
-                <Menu.Item onClick={() => onToggle(record)}>
+                <Menu.Item leftSection={<IconPower size={16} />} onClick={() => onToggle(record)}>
                   {record.enabled
                     ? t(($) => $.settings.webhooks.disable)
                     : t(($) => $.settings.webhooks.enable)}
                 </Menu.Item>
-                <Menu.Item color="red" onClick={() => onDelete(record)}>
+                <Menu.Item
+                  leftSection={<IconTrash size={16} />}
+                  color="red"
+                  onClick={() => onDelete(record)}
+                >
                   {t(($) => $.settings.webhooks.delete)}
                 </Menu.Item>
               </RowActionsMenu>
@@ -341,6 +344,7 @@ export function WebhooksSection({
   const { t } = useTranslation()
   const labelOf = useEventActionLabel()
   const [testingId, setTestingId] = useState<string | null>(null)
+  const confirm = useConfirmation()
 
   const form = useForm<Required<Pick<CreateWebhookInput, 'url' | 'eventTypes'>>>({
     initialValues: { url: '', eventTypes: [] },
@@ -378,14 +382,10 @@ export function WebhooksSection({
   })
 
   const onRegenerate = (id: string) => {
-    modals.openConfirmModal({
+    confirm({
       title: t(($) => $.settings.webhooks.regenerateConfirmTitle),
-      children: <Text>{t(($) => $.settings.webhooks.regenerateConfirmBody)}</Text>,
-      labels: {
-        cancel: t(($) => $.actions.cancel),
-        confirm: t(($) => $.settings.webhooks.regenerate),
-      },
-      confirmProps: { color: 'red' },
+      description: t(($) => $.settings.webhooks.regenerateConfirmBody),
+      confirmLabel: t(($) => $.settings.webhooks.regenerate),
       onConfirm: () => regenerateMutation.mutate({ path: { workspaceId, id } }),
     })
   }
@@ -401,8 +401,8 @@ export function WebhooksSection({
   const onDelete = ({ id, url }: { id: string; url: string }) => deleteEndpoint(id, url)
 
   return (
-    <Box>
-      <TableActions queryKey={siteWebhooksListOptions({ path: { workspaceId } }).queryKey} />
+    <Stack>
+      <TableRefresh queryKey={siteWebhooksListOptions({ path: { workspaceId } }).queryKey} />
       <QueryBoundary
         fallback={<TableSkeleton />}
         errorTitle={t(($) => $.settings.webhooks.loadError)}
@@ -451,6 +451,6 @@ export function WebhooksSection({
         </form>
       </Modal>
       <TestEventModal workspaceId={workspaceId} id={testingId} onClose={() => setTestingId(null)} />
-    </Box>
+    </Stack>
   )
 }

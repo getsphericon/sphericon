@@ -15,7 +15,6 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/admission"
 	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
-	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
@@ -68,7 +67,7 @@ func TestDecideRecordsOnlyWellFormedApprovals(t *testing.T) {
 	s := newModule(env, env.DB)
 	good := oauthclients.Decision{
 		ClientID: fixtureClientID, RedirectURI: fixtureRedirectURI, State: "st",
-		CodeChallenge: oauth2.S256ChallengeFromVerifier(verifier), Scope: "contacts:read", Admission: johnInAcme, Approve: true,
+		CodeChallenge: oauth2.S256ChallengeFromVerifier(verifier), Scope: "contacts:read", Admission: johnInAcme(t, env), Approve: true,
 	}
 	// The codes minted for this test's request: the fixtures hold codes of their own.
 	codes := func() int {
@@ -128,32 +127,29 @@ func TestDecideRecordsOnlyWellFormedApprovals(t *testing.T) {
 }
 
 // The User is admitted to the Workspace the decision names before anything else, as every
-// operation of a Workspace is (ADR 0061): a Workspace they are no member of, or none, refuses even
-// a denial, and a required acceptance pending refuses an approval; no code is left behind.
+// operation of a Workspace is (ADR 0061): a Workspace they are no member of, or none, refuses
+// even a denial, and no code is left behind.
 func TestDecideAdmitsTheUserToTheWorkspaceFirst(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := newModule(env, env.DB)
 	approval := oauthclients.Decision{
 		ClientID: fixtureClientID, RedirectURI: fixtureRedirectURI,
-		CodeChallenge: oauth2.S256ChallengeFromVerifier(verifier), Scope: "contacts:read", Admission: johnInAcme, Approve: true,
+		CodeChallenge: oauth2.S256ChallengeFromVerifier(verifier), Scope: "contacts:read", Admission: johnInAcme(t, env), Approve: true,
 	}
 	denial := approval
 	denial.Approve = false
-	denial.Admission.Workspace = fixtures.UmbrellaPublicID
+	denial.Admission.WorkspaceID = fixtures.UmbrellaID
 	unnamed := approval
-	unnamed.Admission.Workspace = ""
+	unnamed.Admission.WorkspaceID = 0
 
 	_, notMember := s.Decide(t.Context(), denial)
 	_, none := s.Decide(t.Context(), unnamed)
-	env.PutSignupItemsInEffect(t.Context(), fixtures.ServiceTermsID)
-	_, pending := s.Decide(t.Context(), approval)
 
 	require.ErrorIs(t, notMember, workspaces.ErrNotFound)
 	require.ErrorIs(t, none, workspaces.ErrNotFound)
-	require.ErrorIs(t, pending, users.ErrAcceptancePending)
-	minted, err := env.DB.OAuthCode.Query().Where(oauthcode.CodeChallenge(approval.CodeChallenge)).Count(t.Context())
+	minted, err := env.DB.OAuthCode.Query().Where(oauthcode.CodeChallenge(approval.CodeChallenge)).IDs(t.Context())
 	require.NoError(t, err)
-	assert.Zero(t, minted)
+	assert.Empty(t, minted)
 }
 
 // A code is spent only by the request it was issued for: a refused claim (another client, another
@@ -164,7 +160,7 @@ func TestClaimCodeChecksTheRequestBeforeItSpendsTheCode(t *testing.T) {
 	clients := newModule(env, env.DB)
 	target, err := clients.Decide(t.Context(), oauthclients.Decision{
 		ClientID: fixtureClientID, RedirectURI: fixtureRedirectURI,
-		CodeChallenge: oauth2.S256ChallengeFromVerifier(verifier), Scope: "contacts:read", Admission: johnInAcme, Approve: true,
+		CodeChallenge: oauth2.S256ChallengeFromVerifier(verifier), Scope: "contacts:read", Admission: johnInAcme(t, env), Approve: true,
 	})
 	require.NoError(t, err)
 	u, err := url.Parse(target)
@@ -197,7 +193,10 @@ func TestClaimCodeChecksTheRequestBeforeItSpendsTheCode(t *testing.T) {
 }
 
 // johnInAcme is a request of John, the Owner of Acme, on his session, deciding for Acme.
-var johnInAcme = admission.Request{UserID: fixtures.OwnerJohnID, Workspace: fixtures.AcmePublicID}
+func johnInAcme(t *testing.T, env *testhelper.TestEnv) admission.Request {
+	t.Helper()
+	return admission.Request{User: env.User(t, fixtures.OwnerJohnID), WorkspaceID: fixtures.AcmeID}
+}
 
 // newModule is the OAuth clients module over client with the production metadata fetcher, which
 // admits the User over the test's database.

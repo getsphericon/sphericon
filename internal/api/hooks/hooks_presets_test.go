@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -68,6 +69,10 @@ func failuresFor(t *testing.T, env *testhelper.TestEnv, email string) []events.E
 	return out
 }
 
+func deliveryActions(deliveries []events.EmailDelivery) []string {
+	return lo.Map(deliveries, func(event events.EmailDelivery, _ int) string { return event.Action })
+}
+
 func postmarkBody(recordType, id, typeName, email string) string {
 	return `{"RecordType":"` + recordType + `","ID":` + id + `,"Type":"` + typeName + `","Email":"` + email + `","From":"News <hello@Codebasics.dev>"}`
 }
@@ -113,13 +118,18 @@ func TestPostmarkIntegrationSuppressesHardBouncesAndComplaintsOnly(t *testing.T)
 	key := fixtures.IntegrationAcmePostmarkIngestKey
 	alice := strings.ToUpper(fixtures.ContactAliceEmail)
 
-	require.Equal(t, http.StatusOK, postmarkPost(t, env, key, postmarkUser, postmarkToken, postmarkBody("Bounce", "101", "HardBounce", alice)).Code)
-	require.Equal(t, http.StatusOK, postmarkPost(t, env, key, postmarkUser, postmarkToken, postmarkBody("Bounce", "102", "SoftBounce", "soft@example.com")).Code)
-	require.Equal(t, http.StatusOK, postmarkPost(t, env, key, postmarkUser, postmarkToken, postmarkBody("SpamComplaint", "103", "SpamComplaint", "angry@example.com")).Code)
-	require.Equal(t, http.StatusOK, postmarkPost(t, env, key, postmarkUser, postmarkToken, postmarkBody("Bounce", "104", "Unsubscribe", "gone@example.com")).Code)
+	hardBounce := postmarkPost(t, env, key, postmarkUser, postmarkToken, postmarkBody("Bounce", "101", "HardBounce", alice))
+	require.Equal(t, http.StatusOK, hardBounce.Code)
+	softBounce := postmarkPost(t, env, key, postmarkUser, postmarkToken, postmarkBody("Bounce", "102", "SoftBounce", "soft@example.com"))
+	require.Equal(t, http.StatusOK, softBounce.Code)
+	complaintResponse := postmarkPost(t, env, key, postmarkUser, postmarkToken, postmarkBody("SpamComplaint", "103", "SpamComplaint", "angry@example.com"))
+	require.Equal(t, http.StatusOK, complaintResponse.Code)
+	unsubscribe := postmarkPost(t, env, key, postmarkUser, postmarkToken, postmarkBody("Bounce", "104", "Unsubscribe", "gone@example.com"))
+	require.Equal(t, http.StatusOK, unsubscribe.Code)
 
 	hard := failuresFor(t, env, fixtures.ContactAliceEmail)
-	require.Len(t, hard, 1)
+	hardActions := deliveryActions(hard)
+	require.Equal(t, []string{systemevent.EmailBounced}, hardActions)
 	assert.Equal(t, systemevent.EmailBounced, hard[0].Action)
 	assert.Equal(t, systemevent.BounceKindHard, hard[0].BounceKind)
 	assert.EqualValues(t, fixtures.ContactAliceID, hard[0].ContactID)
@@ -128,17 +138,24 @@ func TestPostmarkIntegrationSuppressesHardBouncesAndComplaintsOnly(t *testing.T)
 	assert.Equal(t, "email:20:101/"+fixtures.ContactAliceEmail, hard[0].DedupID)
 
 	soft := failuresFor(t, env, "soft@example.com")
-	require.Len(t, soft, 1, "a soft bounce is published: the deliverability rates read it")
+	softActions := deliveryActions(soft)
+	require.Equal(t, []string{systemevent.EmailBounced}, softActions)
 	assert.Equal(t, systemevent.BounceKindSoft, soft[0].BounceKind)
 	complaint := failuresFor(t, env, "angry@example.com")
-	require.Len(t, complaint, 1)
+	complaintActions := deliveryActions(complaint)
+	require.Equal(t, []string{systemevent.EmailComplained}, complaintActions)
 	assert.Equal(t, systemevent.EmailComplained, complaint[0].Action)
-	assert.Empty(t, failuresFor(t, env, "gone@example.com"), "an unsubscribe request is not a delivery failure")
+	unsubscribedFailures := failuresFor(t, env, "gone@example.com")
+	assert.Empty(t, unsubscribedFailures, "an unsubscribe request is not a delivery failure")
 
-	assert.True(t, suppressed(t, env, fixtures.ContactAliceEmail))
-	assert.True(t, suppressed(t, env, "angry@example.com"))
-	assert.False(t, suppressed(t, env, "soft@example.com"))
-	assert.False(t, suppressed(t, env, "gone@example.com"))
+	aliceSuppressed := suppressed(t, env, fixtures.ContactAliceEmail)
+	assert.True(t, aliceSuppressed)
+	complainantSuppressed := suppressed(t, env, "angry@example.com")
+	assert.True(t, complainantSuppressed)
+	softBounceSuppressed := suppressed(t, env, "soft@example.com")
+	assert.False(t, softBounceSuppressed)
+	unsubscribedSuppressed := suppressed(t, env, "gone@example.com")
+	assert.False(t, unsubscribedSuppressed)
 }
 
 func TestPostmarkIntegrationRefusesWrongCredentialsAndChangesNothing(t *testing.T) {
@@ -146,12 +163,17 @@ func TestPostmarkIntegrationRefusesWrongCredentialsAndChangesNothing(t *testing.
 	key := fixtures.IntegrationAcmePostmarkIngestKey
 	body := postmarkBody("Bounce", "201", "HardBounce", fixtures.ContactAliceEmail)
 
-	assert.Equal(t, http.StatusForbidden, postmarkPost(t, env, key, postmarkUser, wrongCredValue, body).Code)
-	assert.Equal(t, http.StatusForbidden, postmarkPost(t, env, key, wrongCredValue, postmarkToken, body).Code)
-	assert.Equal(t, http.StatusForbidden, postmarkPost(t, env, key, "", "", body).Code)
+	badPassword := postmarkPost(t, env, key, postmarkUser, wrongCredValue, body)
+	assert.Equal(t, http.StatusForbidden, badPassword.Code)
+	badUser := postmarkPost(t, env, key, wrongCredValue, postmarkToken, body)
+	assert.Equal(t, http.StatusForbidden, badUser.Code)
+	anonymous := postmarkPost(t, env, key, "", "", body)
+	assert.Equal(t, http.StatusForbidden, anonymous.Code)
 
-	assert.Empty(t, failuresFor(t, env, fixtures.ContactAliceEmail))
-	assert.False(t, suppressed(t, env, fixtures.ContactAliceEmail))
+	failures := failuresFor(t, env, fixtures.ContactAliceEmail)
+	assert.Empty(t, failures)
+	aliceSuppressed := suppressed(t, env, fixtures.ContactAliceEmail)
+	assert.False(t, aliceSuppressed)
 }
 
 // A verified request our Preset cannot read is our failure, not the provider's: 5xx, so the
@@ -163,7 +185,8 @@ func TestAVerifiedRequestTheTransformCannotReadAnswers5xxAndChangesNothing(t *te
 	rec := postmarkPost(t, env, fixtures.IntegrationAcmePostmarkIngestKey, postmarkUser, postmarkToken, body)
 
 	assert.GreaterOrEqual(t, rec.Code, http.StatusInternalServerError)
-	assert.Empty(t, env.QueuedEvents(t, deliveryNames...))
+	queued := env.QueuedEvents(t, deliveryNames...)
+	assert.Empty(t, queued)
 }
 
 func TestMailgunIntegrationSuppressesPermanentFailuresAndComplaintsOnly(t *testing.T) {
@@ -171,13 +194,18 @@ func TestMailgunIntegrationSuppressesPermanentFailuresAndComplaintsOnly(t *testi
 	key := fixtures.IntegrationAcmeMailgunIngestKey
 	alice := strings.ToUpper(fixtures.ContactAliceEmail)
 
-	require.Equal(t, http.StatusOK, mailgunPost(t, env, key, mailgunKey, mailgunEvent("failed", "evt-hard", "permanent", alice)).Code)
-	require.Equal(t, http.StatusOK, mailgunPost(t, env, key, mailgunKey, mailgunEvent("failed", "evt-soft", "temporary", "soft@example.com")).Code)
-	require.Equal(t, http.StatusOK, mailgunPost(t, env, key, mailgunKey, mailgunEvent("complained", "evt-spam", "", "angry@example.com")).Code)
-	require.Equal(t, http.StatusOK, mailgunPost(t, env, key, mailgunKey, mailgunEvent("delivered", "evt-ok", "", "fine@example.com")).Code)
+	permanent := mailgunPost(t, env, key, mailgunKey, mailgunEvent("failed", "evt-hard", "permanent", alice))
+	require.Equal(t, http.StatusOK, permanent.Code)
+	temporary := mailgunPost(t, env, key, mailgunKey, mailgunEvent("failed", "evt-soft", "temporary", "soft@example.com"))
+	require.Equal(t, http.StatusOK, temporary.Code)
+	complaintResponse := mailgunPost(t, env, key, mailgunKey, mailgunEvent("complained", "evt-spam", "", "angry@example.com"))
+	require.Equal(t, http.StatusOK, complaintResponse.Code)
+	delivered := mailgunPost(t, env, key, mailgunKey, mailgunEvent("delivered", "evt-ok", "", "fine@example.com"))
+	require.Equal(t, http.StatusOK, delivered.Code)
 
 	hard := failuresFor(t, env, fixtures.ContactAliceEmail)
-	require.Len(t, hard, 1)
+	hardActions := deliveryActions(hard)
+	require.Equal(t, []string{systemevent.EmailBounced}, hardActions)
 	assert.Equal(t, systemevent.BounceKindHard, hard[0].BounceKind)
 	assert.EqualValues(t, fixtures.ContactAliceID, hard[0].ContactID)
 	assert.Equal(t, "mailgun", hard[0].Provider)
@@ -185,18 +213,24 @@ func TestMailgunIntegrationSuppressesPermanentFailuresAndComplaintsOnly(t *testi
 	assert.Equal(t, "email:21:evt-hard/"+fixtures.ContactAliceEmail, hard[0].DedupID)
 
 	soft := failuresFor(t, env, "soft@example.com")
-	require.Len(t, soft, 1, "a temporary failure is Mailgun retrying: a delay")
+	softActions := deliveryActions(soft)
+	require.Equal(t, []string{systemevent.EmailDelayed}, softActions)
 	assert.Equal(t, systemevent.EmailDelayed, soft[0].Action)
 	complaint := failuresFor(t, env, "angry@example.com")
-	require.Len(t, complaint, 1)
+	complaintActions := deliveryActions(complaint)
+	require.Equal(t, []string{systemevent.EmailComplained}, complaintActions)
 	assert.Equal(t, systemevent.EmailComplained, complaint[0].Action)
 	fine := failuresFor(t, env, "fine@example.com")
-	require.Len(t, fine, 1, "a delivered event is a delivery notice")
+	fineActions := deliveryActions(fine)
+	require.Equal(t, []string{systemevent.EmailDelivered}, fineActions)
 	assert.Equal(t, systemevent.EmailDelivered, fine[0].Action)
 
-	assert.True(t, suppressed(t, env, fixtures.ContactAliceEmail))
-	assert.True(t, suppressed(t, env, "angry@example.com"))
-	assert.False(t, suppressed(t, env, "soft@example.com"))
+	aliceSuppressed := suppressed(t, env, fixtures.ContactAliceEmail)
+	assert.True(t, aliceSuppressed)
+	complainantSuppressed := suppressed(t, env, "angry@example.com")
+	assert.True(t, complainantSuppressed)
+	softBounceSuppressed := suppressed(t, env, "soft@example.com")
+	assert.False(t, softBounceSuppressed)
 }
 
 func TestMailgunIntegrationRefusesAWrongSigningKeyAndChangesNothing(t *testing.T) {
@@ -206,8 +240,10 @@ func TestMailgunIntegrationRefusesAWrongSigningKeyAndChangesNothing(t *testing.T
 	rec := mailgunPost(t, env, key, wrongCredValue, mailgunEvent("failed", "evt-1", "permanent", fixtures.ContactAliceEmail))
 
 	assert.Equal(t, http.StatusForbidden, rec.Code)
-	assert.Empty(t, failuresFor(t, env, fixtures.ContactAliceEmail))
-	assert.False(t, suppressed(t, env, fixtures.ContactAliceEmail))
+	failures := failuresFor(t, env, fixtures.ContactAliceEmail)
+	assert.Empty(t, failures)
+	aliceSuppressed := suppressed(t, env, fixtures.ContactAliceEmail)
+	assert.False(t, aliceSuppressed)
 }
 
 // A request authentic for one Integration is refused at another's URL, whatever the Preset.
@@ -216,11 +252,15 @@ func TestACallbackAuthenticForOneIntegrationIsRefusedAtAnother(t *testing.T) {
 	body := postmarkBody("Bounce", "301", "HardBounce", fixtures.ContactAliceEmail)
 	event := mailgunEvent("failed", "evt-301", "permanent", fixtures.ContactAliceEmail)
 
-	assert.Equal(t, http.StatusForbidden, postmarkPost(t, env, fixtures.IntegrationAcmeMailgunIngestKey, postmarkUser, postmarkToken, body).Code)
-	assert.Equal(t, http.StatusForbidden, mailgunPost(t, env, fixtures.IntegrationAcmePostmarkIngestKey, mailgunKey, event).Code)
-	assert.Equal(t, http.StatusForbidden, mailgunPost(t, env, fixtures.IntegrationAcmeGenericAIngestKey, mailgunKey, event).Code)
+	postmarkAtMailgun := postmarkPost(t, env, fixtures.IntegrationAcmeMailgunIngestKey, postmarkUser, postmarkToken, body)
+	assert.Equal(t, http.StatusForbidden, postmarkAtMailgun.Code)
+	mailgunAtPostmark := mailgunPost(t, env, fixtures.IntegrationAcmePostmarkIngestKey, mailgunKey, event)
+	assert.Equal(t, http.StatusForbidden, mailgunAtPostmark.Code)
+	mailgunAtGeneric := mailgunPost(t, env, fixtures.IntegrationAcmeGenericAIngestKey, mailgunKey, event)
+	assert.Equal(t, http.StatusForbidden, mailgunAtGeneric.Code)
 
-	assert.Empty(t, failuresFor(t, env, fixtures.ContactAliceEmail))
+	failures := failuresFor(t, env, fixtures.ContactAliceEmail)
+	assert.Empty(t, failures)
 }
 
 // Postmark and Mailgun produce the same Events and stamps as SES (hooks_delivery_test.go): a
@@ -230,10 +270,12 @@ func TestPostmarkDeliveryNoticeLinksAndStampsTheMessage(t *testing.T) {
 	env := setupHooks(t)
 	key := fixtures.IntegrationAcmePostmarkIngestKey
 
-	require.Equal(t, http.StatusOK, postmarkPost(t, env, key, postmarkUser, postmarkToken, postmarkDelivery(fixtures.ContactAliceEmail, "pm-msg-alice-1")).Code)
+	delivered := postmarkPost(t, env, key, postmarkUser, postmarkToken, postmarkDelivery(fixtures.ContactAliceEmail, "pm-msg-alice-1"))
+	require.Equal(t, http.StatusOK, delivered.Code)
 
 	got := failuresFor(t, env, fixtures.ContactAliceEmail)
-	require.Len(t, got, 1)
+	gotActions := deliveryActions(got)
+	require.Equal(t, []string{systemevent.EmailDelivered}, gotActions)
 	assert.Equal(t, systemevent.EmailDelivered, got[0].Action)
 	assert.Equal(t, "postmark", got[0].Provider)
 	assert.Equal(t, "pm-msg-alice-1", got[0].ProviderMessageID)
@@ -251,9 +293,11 @@ func TestPostmarkTransientIsADelayAndBounceAndComplaintStamp(t *testing.T) {
 	env := setupHooks(t)
 	key := fixtures.IntegrationAcmePostmarkIngestKey
 
-	require.Equal(t, http.StatusOK, postmarkPost(t, env, key, postmarkUser, postmarkToken, postmarkBodyFor("Bounce", "401", "Transient", fixtures.ContactAliceEmail, "pm-msg-alice-1")).Code)
+	delayed := postmarkPost(t, env, key, postmarkUser, postmarkToken, postmarkBodyFor("Bounce", "401", "Transient", fixtures.ContactAliceEmail, "pm-msg-alice-1"))
+	require.Equal(t, http.StatusOK, delayed.Code)
 	got := failuresFor(t, env, fixtures.ContactAliceEmail)
-	require.Len(t, got, 1)
+	gotActions := deliveryActions(got)
+	require.Equal(t, []string{systemevent.EmailDelayed}, gotActions)
 	assert.Equal(t, systemevent.EmailDelayed, got[0].Action)
 	assert.EqualValues(t, fixtures.OutboundMessagePostmarkAliceID, got[0].OutboundMessageID)
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
@@ -261,24 +305,30 @@ func TestPostmarkTransientIsADelayAndBounceAndComplaintStamp(t *testing.T) {
 	assert.Nil(t, m.DeliveredAt)
 	assert.Nil(t, m.BouncedAt)
 
-	require.Equal(t, http.StatusOK, postmarkPost(t, env, key, postmarkUser, postmarkToken, postmarkBodyFor("Bounce", "402", "HardBounce", fixtures.ContactAliceEmail, "pm-msg-alice-1")).Code)
-	require.Equal(t, http.StatusOK, postmarkPost(t, env, key, postmarkUser, postmarkToken, postmarkBodyFor("SpamComplaint", "403", "SpamComplaint", fixtures.ContactAliceEmail, "pm-msg-alice-1")).Code)
+	bounced := postmarkPost(t, env, key, postmarkUser, postmarkToken, postmarkBodyFor("Bounce", "402", "HardBounce", fixtures.ContactAliceEmail, "pm-msg-alice-1"))
+	require.Equal(t, http.StatusOK, bounced.Code)
+	complained := postmarkPost(t, env, key, postmarkUser, postmarkToken, postmarkBodyFor("SpamComplaint", "403", "SpamComplaint", fixtures.ContactAliceEmail, "pm-msg-alice-1"))
+	require.Equal(t, http.StatusOK, complained.Code)
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	m = messageOf(t, env, fixtures.OutboundMessagePostmarkAliceID)
 	assert.NotNil(t, m.BouncedAt)
 	assert.NotNil(t, m.ComplainedAt)
-	assert.True(t, suppressed(t, env, fixtures.ContactAliceEmail))
+	aliceSuppressed := suppressed(t, env, fixtures.ContactAliceEmail)
+	assert.True(t, aliceSuppressed)
 }
 
 func TestPostmarkDeliveryWithoutAMatchingMessageStaysAtTheAddress(t *testing.T) {
 	env := setupHooks(t)
 
-	require.Equal(t, http.StatusOK, postmarkPost(t, env, fixtures.IntegrationAcmePostmarkIngestKey, postmarkUser, postmarkToken, postmarkDelivery(fixtures.ContactAliceEmail, "pm-msg-unknown")).Code)
+	unknown := postmarkPost(t, env, fixtures.IntegrationAcmePostmarkIngestKey, postmarkUser, postmarkToken, postmarkDelivery(fixtures.ContactAliceEmail, "pm-msg-unknown"))
+	require.Equal(t, http.StatusOK, unknown.Code)
 
 	got := failuresFor(t, env, fixtures.ContactAliceEmail)
-	require.Len(t, got, 1)
+	gotActions := deliveryActions(got)
+	require.Equal(t, []string{systemevent.EmailDelivered}, gotActions)
 	assert.Zero(t, got[0].OutboundMessageID)
-	assert.Nil(t, messageOf(t, env, fixtures.OutboundMessagePostmarkAliceID).DeliveredAt)
+	message := messageOf(t, env, fixtures.OutboundMessagePostmarkAliceID)
+	assert.Nil(t, message.DeliveredAt)
 }
 
 func TestMailgunNoticesLinkToTheMessageByItsMessageIDAndStampIt(t *testing.T) {
@@ -286,9 +336,11 @@ func TestMailgunNoticesLinkToTheMessageByItsMessageIDAndStampIt(t *testing.T) {
 	key := fixtures.IntegrationAcmeMailgunIngestKey
 	const mid = "mg-msg-alice-1@codebasics.dev"
 
-	require.Equal(t, http.StatusOK, mailgunPost(t, env, key, mailgunKey, mailgunEventFor("delivered", "evt-d", "", fixtures.ContactAliceEmail, mid)).Code)
+	delivered := mailgunPost(t, env, key, mailgunKey, mailgunEventFor("delivered", "evt-d", "", fixtures.ContactAliceEmail, mid))
+	require.Equal(t, http.StatusOK, delivered.Code)
 	got := failuresFor(t, env, fixtures.ContactAliceEmail)
-	require.Len(t, got, 1)
+	gotActions := deliveryActions(got)
+	require.Equal(t, []string{systemevent.EmailDelivered}, gotActions)
 	assert.Equal(t, systemevent.EmailDelivered, got[0].Action)
 	assert.Equal(t, "mailgun", got[0].Provider)
 	assert.Equal(t, "<"+mid+">", got[0].ProviderMessageID)
@@ -298,8 +350,10 @@ func TestMailgunNoticesLinkToTheMessageByItsMessageIDAndStampIt(t *testing.T) {
 	require.NotNil(t, m.DeliveredAt)
 	assert.True(t, hookClock.Equal(*m.DeliveredAt))
 
-	require.Equal(t, http.StatusOK, mailgunPost(t, env, key, mailgunKey, mailgunEventFor("failed", "evt-b", "permanent", fixtures.ContactAliceEmail, mid)).Code)
-	require.Equal(t, http.StatusOK, mailgunPost(t, env, key, mailgunKey, mailgunEventFor("complained", "evt-c", "", fixtures.ContactAliceEmail, mid)).Code)
+	bounced := mailgunPost(t, env, key, mailgunKey, mailgunEventFor("failed", "evt-b", "permanent", fixtures.ContactAliceEmail, mid))
+	require.Equal(t, http.StatusOK, bounced.Code)
+	complained := mailgunPost(t, env, key, mailgunKey, mailgunEventFor("complained", "evt-c", "", fixtures.ContactAliceEmail, mid))
+	require.Equal(t, http.StatusOK, complained.Code)
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	m = messageOf(t, env, fixtures.OutboundMessageMailgunAliceID)
 	assert.NotNil(t, m.BouncedAt)
@@ -311,17 +365,15 @@ func TestMailgunDelayAndDropAreEventsAndStampNothing(t *testing.T) {
 	key := fixtures.IntegrationAcmeMailgunIngestKey
 	const mid = "mg-msg-alice-1@codebasics.dev"
 
-	require.Equal(t, http.StatusOK, mailgunPost(t, env, key, mailgunKey, mailgunEventFor("failed", "evt-t", "temporary", fixtures.ContactAliceEmail, mid)).Code)
-	require.Equal(t, http.StatusOK, mailgunPost(t, env, key, mailgunKey, mailgunEventFor("rejected", "evt-r", "", fixtures.ContactAliceEmail, mid)).Code)
+	temporary := mailgunPost(t, env, key, mailgunKey, mailgunEventFor("failed", "evt-t", "temporary", fixtures.ContactAliceEmail, mid))
+	require.Equal(t, http.StatusOK, temporary.Code)
+	rejected := mailgunPost(t, env, key, mailgunKey, mailgunEventFor("rejected", "evt-r", "", fixtures.ContactAliceEmail, mid))
+	require.Equal(t, http.StatusOK, rejected.Code)
 
-	byAction := map[string]events.EmailDelivery{}
-	for _, ev := range failuresFor(t, env, fixtures.ContactAliceEmail) {
-		byAction[ev.Action] = ev
-	}
-	require.Len(t, byAction, 2)
-	assert.Contains(t, byAction, systemevent.EmailDelayed)
-	assert.Contains(t, byAction, systemevent.EmailDropped)
-	for _, ev := range byAction {
+	deliveries := failuresFor(t, env, fixtures.ContactAliceEmail)
+	actions := deliveryActions(deliveries)
+	require.ElementsMatch(t, []string{systemevent.EmailDelayed, systemevent.EmailDropped}, actions)
+	for _, ev := range deliveries {
 		assert.EqualValues(t, fixtures.OutboundMessageMailgunAliceID, ev.OutboundMessageID)
 	}
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
@@ -329,7 +381,8 @@ func TestMailgunDelayAndDropAreEventsAndStampNothing(t *testing.T) {
 	assert.Nil(t, m.DeliveredAt)
 	assert.Nil(t, m.BouncedAt)
 	assert.Nil(t, m.ComplainedAt)
-	assert.False(t, suppressed(t, env, fixtures.ContactAliceEmail))
+	aliceSuppressed := suppressed(t, env, fixtures.ContactAliceEmail)
+	assert.False(t, aliceSuppressed)
 }
 
 func TestPostmarkRecognizesTheMetadataOfATestSend(t *testing.T) {
@@ -337,10 +390,11 @@ func TestPostmarkRecognizesTheMetadataOfATestSend(t *testing.T) {
 	env.DB.Broadcast.UpdateOneID(fixtures.BroadcastDraftID).SetIntegrationID(fixtures.IntegrationAcmePostmarkID).ExecX(t.Context())
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsTestSend(t.Context(),
 		&siteapi.TestSendBroadcastInput{Email: siteapi.NewOptEmailAddress("preview@example.com")},
-		siteapi.SiteBroadcastsTestSendParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(fixtures.BroadcastDraftID)})
+		siteapi.SiteBroadcastsTestSendParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.BroadcastDraftID)})
 	require.NoError(t, err)
 	sent := env.CustomerMail.Messages()
-	require.Len(t, sent, 1)
+	recipients := lo.Map(sent, func(mail messaging.EmailMessage, _ int) string { return mail.To })
+	require.Equal(t, []string{"preview@example.com"}, recipients)
 	wire, err := messaging.BuildMIME(sent[0])
 	require.NoError(t, err)
 	metadata := wire.GetGenHeader("X-PM-Metadata-Sphericon-Origin")
@@ -349,6 +403,7 @@ func TestPostmarkRecognizesTheMetadataOfATestSend(t *testing.T) {
 	rec := postmarkPost(t, env, fixtures.IntegrationAcmePostmarkIngestKey, postmarkUser, postmarkToken, body)
 	require.Equal(t, http.StatusOK, rec.Code)
 	got := failuresFor(t, env, "preview@example.com")
-	require.Len(t, got, 1)
+	gotActions := deliveryActions(got)
+	require.Equal(t, []string{systemevent.EmailBounced}, gotActions)
 	assert.Equal(t, "test", got[0].Surface)
 }

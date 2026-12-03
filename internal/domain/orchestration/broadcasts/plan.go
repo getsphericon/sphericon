@@ -19,10 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
-	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
-	"github.com/getsphericon/sphericon/internal/kernel/smsrender"
-	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 )
 
 // recipientInsertChunk bounds a single CreateBulk so a very large audience is planned in
@@ -141,7 +138,7 @@ func (d *Delivery) plan(ctx context.Context, s *ent.Scoped, id int64, t trigger)
 
 	// The move wins the compare-and-swap before the hold is cleared, so a stale plan never
 	// touches a Broadcast it lost.
-	if err := begin(ctx, s, b.ID, t); err != nil {
+	if err := begin(ctx, s, b.ID, t, d.out.Now()); err != nil {
 		return nil, err
 	}
 	if err := clearHold(ctx, s, b.ID); err != nil {
@@ -150,7 +147,12 @@ func (d *Delivery) plan(ctx context.Context, s *ent.Scoped, id int64, t trigger)
 
 	// Content that cannot render would fail every recipient: fail the broadcast once, here,
 	// before any recipient row exists (ADR 0015).
-	if verr := renderable(content); verr != nil {
+	linkLength, err := d.out.ShortLinkLength(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	// The content's own check on what is written, the one its save made (Content.Check).
+	if verr := content.Check(linkLength); verr != nil {
 		return nil, failPlan(ctx, s, b.ID, fmt.Errorf("broadcast %d: content does not render: %w", b.ID, verr), d.out.Now())
 	}
 
@@ -215,21 +217,6 @@ func (d *Delivery) plan(ctx context.Context, s *ent.Scoped, id int64, t trigger)
 	return ids, nil
 }
 
-// renderable is the Channel's own check that content renders at all, before anything is sent: on
-// email a subject and body that Liquid and the HTML parser take.
-func renderable(content outboundmessages.Content) error {
-	switch c := content.(type) {
-	case outboundmessages.EmailContent:
-		return emailrender.Check(c.Subject, c.Body)
-	case outboundmessages.TelegramContent:
-		return telegramrender.Check(c.Text)
-	case outboundmessages.SMSContent:
-		return smsrender.Check(c.Text)
-	default:
-		return fmt.Errorf("broadcasts: no render check for %T", content)
-	}
-}
-
 // ErrNoAudience marks a Broadcast whose audience cannot be resolved: a Segment Broadcast without
 // the copy of its Condition, or a copy that no longer compiles. Its plan fails it.
 var ErrNoAudience = errors.New("broadcasts: the audience of the broadcast cannot be resolved")
@@ -286,8 +273,11 @@ func (a audiences) matching(ctx context.Context, s *ent.Scoped, ch channels.Chan
 		return audience, nil
 	}
 	pred, err := a.conditions.Compile(ctx, s, *cond)
-	if err != nil {
+	if errors.Is(err, condition.ErrInvalid) {
 		return nil, fmt.Errorf("%w: condition: %w", ErrNoAudience, err)
+	}
+	if err != nil {
+		return nil, err
 	}
 	return audience.Where(pred), nil
 }
@@ -337,8 +327,10 @@ func callsPerRecipient(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, rou
 }
 
 func telegramCallsPerRecipient(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, route outboundmessages.Route, recipientIDs []int64, calls []int) ([]int, error) {
+	// Read by the Broadcast, not by an IN list of the ids: one bind parameter per recipient would not
+	// fit a large audience in a statement.
 	contacts, err := s.BroadcastRecipient().Query().
-		Where(broadcastrecipient.IDIn(recipientIDs...)).
+		Where(broadcastrecipient.BroadcastID(b.ID)).
 		Select(broadcastrecipient.FieldContactID).
 		All(ctx)
 	if err != nil {
@@ -352,17 +344,23 @@ func telegramCallsPerRecipient(ctx context.Context, s *ent.Scoped, b *ent.Broadc
 	}
 	bound := make(map[int64]int, len(owned))
 	for chunk := range slices.Chunk(owned, recipientInsertChunk) {
-		rows, err := s.Binding().Query().
+		var rows []struct {
+			ContactID int64 `json:"contact_id"`
+			Count     int   `json:"count"`
+		}
+		err := s.Binding().Query().
 			Where(
 				entbinding.IntegrationID(route.Integration.ID),
 				entbinding.ContactIDIn(chunk...),
 			).
-			All(ctx)
+			GroupBy(entbinding.FieldContactID).
+			Aggregate(ent.Count()).
+			Scan(ctx, &rows)
 		if err != nil {
 			return nil, fmt.Errorf("broadcasts: bindings of broadcast %d: %w", b.ID, err)
 		}
 		for _, row := range rows {
-			bound[*row.ContactID]++
+			bound[row.ContactID] = row.Count
 		}
 	}
 	for i, id := range recipientIDs {

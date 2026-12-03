@@ -1,6 +1,6 @@
 // Package login is the Login, the first step of signing in (GLOSSARY "Login", ADR 0020), shared
-// by every surface that signs a person in with an address and a password: it normalizes the address
-// once, consults the throttle (ADR 0025), looks the account up and checks the password
+// by every surface that signs a person in with an address and a password: it consults the
+// throttle (ADR 0025), looks the account up and checks the password
 // against a decoy hash when there is none, applies the verification gate (ADR 0030),
 // counts a failure and mints the second-factor challenge. It returns one Result, or the
 // refusal as its error (a validation sentinel every surface answers alike, review rule 15, and
@@ -33,7 +33,6 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
-	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -101,7 +100,7 @@ type PasskeyResult[P any] struct {
 // that counts the second step's failures and what the session needs to know.
 type Pending[P any] struct {
 	Principal P
-	// Address is the account's throttle key (normalized again by the module).
+	// Address is the account's throttle key.
 	Address string
 	// Method names how the first step proved the person; ProviderLoginAt is the time of
 	// a provider login the challenge follows (zero for a password login).
@@ -129,7 +128,7 @@ type SecondResult[P any] struct {
 }
 
 // Throttle is the failure counter of one login surface (a User's, or a Staff member's:
-// each has its own, so one cannot lock the other). Addresses reach it normalized.
+// each has its own, so one cannot lock the other). It puts an address in Email case itself.
 type Throttle interface {
 	Delay(ctx context.Context, address string) (time.Duration, error)
 	RecordFailure(ctx context.Context, address string) error
@@ -147,7 +146,8 @@ type Account[P any] struct {
 	SecondFactor bool
 }
 
-// Store looks an account up by its normalized address; ok is false when there is none.
+// Store looks an account up by its address, in whatever case it was typed (the owner of the
+// account puts it in Email case, ADR 0107); ok is false when there is none.
 type Store[P any] interface {
 	Lookup(ctx context.Context, address string) (acc Account[P], ok bool, err error)
 }
@@ -217,7 +217,15 @@ func New[P any](cfg Config[P]) *Module[P] {
 	})}
 }
 
-// throttle consults the throttle for a normalized address: while the address must wait,
+// resetCounter clears the address's failure counter after a proven sign-in. It is best-effort:
+// a counter that did not reset must not cost the sign-in.
+func (m *Module[P]) resetCounter(ctx context.Context, address string) {
+	if err := m.cfg.Throttle.RecordSuccess(ctx, address); err != nil {
+		slog.ErrorContext(ctx, "login: counter not reset", "error", err)
+	}
+}
+
+// throttle consults the throttle for an address: while the address must wait,
 // whatever the password or code, it is refused with a *ratelimit.WaitError of the per-account
 // login policy, which says how long, the failure threshold and the throttle's clock.
 func (m *Module[P]) throttle(ctx context.Context, address string) error {
@@ -232,8 +240,6 @@ func (m *Module[P]) throttle(ctx context.Context, address string) error {
 // error: the running delay (*ratelimit.WaitError), users.ErrEmailNotVerified for a gated
 // account, ErrInvalidCredentials otherwise.
 func (m *Module[P]) Password(ctx context.Context, address, password string) (Result[P], error) {
-	address = emailcase.Of(address)
-
 	if err := m.throttle(ctx, address); err != nil {
 		return Result[P]{}, err
 	}
@@ -262,10 +268,8 @@ func (m *Module[P]) Password(ctx context.Context, address, password string) (Res
 		}
 		return Result[P]{Outcome: SecondFactor, Principal: acc.Principal, Challenge: challenge}, nil
 	}
-	if err := m.cfg.Throttle.RecordSuccess(ctx, address); err != nil {
-		// The password is proven; a counter that did not reset must not cost the sign-in.
-		slog.ErrorContext(ctx, "login: counter not reset", "error", err)
-	}
+	// The password is proven.
+	m.resetCounter(ctx, address)
 	return Result[P]{Outcome: Authenticated, Principal: acc.Principal}, nil
 }
 
@@ -282,9 +286,7 @@ func (m *Module[P]) SecondFactor(ctx context.Context, challenge, code string) (S
 	if err != nil {
 		return SecondResult[P]{}, err
 	}
-	address := emailcase.Of(p.Address)
-
-	if err := m.throttle(ctx, address); err != nil {
+	if err := m.throttle(ctx, p.Address); err != nil {
 		return SecondResult[P]{}, err
 	}
 
@@ -292,18 +294,15 @@ func (m *Module[P]) SecondFactor(ctx context.Context, challenge, code string) (S
 	case err != nil:
 		return SecondResult[P]{}, err
 	case verdict == CodeWrong:
-		if err := m.cfg.Throttle.RecordFailure(ctx, address); err != nil {
+		if err := m.cfg.Throttle.RecordFailure(ctx, p.Address); err != nil {
 			return SecondResult[P]{}, err
 		}
 		return SecondResult[P]{}, ErrInvalidCode
 	case verdict == ChallengeGone:
 		return SecondResult[P]{}, ErrChallengeInvalid
 	}
-	if err := m.cfg.Throttle.RecordSuccess(ctx, address); err != nil {
-		// The second factor is committed (a code is spent); a counter that did not reset
-		// must not cost the sign-in.
-		slog.ErrorContext(ctx, "login: counter not reset", "error", err)
-	}
+	// The second factor is committed (a code is spent).
+	m.resetCounter(ctx, p.Address)
 	return SecondResult[P]{Principal: p.Principal, Method: p.Method, ProviderLoginAt: p.ProviderLoginAt}, nil
 }
 
@@ -325,9 +324,7 @@ func (m *Module[P]) Passkey(ctx context.Context, a PasskeyAssertion) (PasskeyRes
 	if err != nil {
 		return PasskeyResult[P]{}, err
 	}
-	address := emailcase.Of(p.Address)
-
-	if err := m.throttle(ctx, address); err != nil {
+	if err := m.throttle(ctx, p.Address); err != nil {
 		return PasskeyResult[P]{}, err
 	}
 	if m.cfg.Gate != nil && m.cfg.Gate(p.Principal) != nil {
@@ -342,9 +339,7 @@ func (m *Module[P]) Passkey(ctx context.Context, a PasskeyAssertion) (PasskeyRes
 	if err != nil {
 		return PasskeyResult[P]{}, err
 	}
-	if err := m.cfg.Throttle.RecordSuccess(ctx, address); err != nil {
-		slog.ErrorContext(ctx, "login: counter not reset", "error", err)
-	}
+	m.resetCounter(ctx, p.Address)
 	return PasskeyResult[P]{Principal: p.Principal}, nil
 }
 

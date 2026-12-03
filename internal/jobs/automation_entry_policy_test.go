@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
@@ -83,25 +84,27 @@ func TestAContactUnsubscribedFromAnAutomationReentersItUnderAgain(t *testing.T) 
 
 	orderAt(t, env, fixtures.ContactTexterID, time.Now())
 	// Its steps hold no wait: they run on the wall clock, so the Enrollment ends now.
-	env.RunQueuedSteps(t, stepperAt(env, env.OutboundModule(), time.Now))
+	env.RunQueuedSteps(t, stepperAt(env, testhelper.Module[*outboundmessages.Module](env), time.Now))
 	orderAt(t, env, fixtures.ContactTexterID, time.Now().Add(time.Minute))
 
 	runs := byOrdinalOf(t, env, created.ID, fixtures.ContactTexterID)
-	require.Len(t, runs, 2)
+	ordinals := lo.Map(runs, func(r *ent.AutomationRun, _ int) int { return r.Ordinal })
+	require.Equal(t, []int{1, 2}, ordinals)
 	assert.Equal(t, automationrun.StatusExited, runs[0].Status, "the unsubscribe exited the Enrollment active when it arrived")
 	second := runs[1]
-	assert.Equal(t, 2, second.Ordinal)
 	assert.Equal(t, automationrun.StatusCompleted, second.Status, "the opt-out does not exit an Enrollment that began after it")
 	sends := env.DB.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(second.ID)).AllX(ctx)
-	byChannel := lo.SliceToMap(sends, func(msg *ent.OutboundMessage) (channels.Channel, *ent.OutboundMessage) { return msg.Channel, msg })
-	require.Len(t, byChannel, 2)
+	sentOn := lo.Map(sends, func(msg *ent.OutboundMessage, _ int) channels.Channel { return msg.Channel })
+	require.ElementsMatch(t, []channels.Channel{channels.Email, channels.SMS}, sentOn)
+	byChannel := lo.KeyBy(sends, func(msg *ent.OutboundMessage) channels.Channel { return msg.Channel })
 	assert.Equal(t, outboundmessage.StatusSkipped, byChannel[channels.Email].Status)
 	assert.Equal(t, skipreason.UnsubscribedSource, lo.FromPtr(byChannel[channels.Email].SkippedReason))
 	assert.Equal(t, outboundmessage.StatusSent, byChannel[channels.SMS].Status)
 	texts := env.Twilio.Messages()
-	require.Len(t, texts, 1)
-	assert.Equal(t, fixtures.ContactTexterPhone, texts[0].To)
-	assert.Contains(t, tagNames(t, env, fixtures.ContactTexterID), "repeat-buyer")
+	textedTo := recipientsOf(texts)
+	assert.Equal(t, []string{fixtures.ContactTexterPhone}, textedTo)
+	tags := tagNames(t, env, fixtures.ContactTexterID)
+	assert.Contains(t, tags, "repeat-buyer")
 	page, err := m.SkippedEntries(ctx, s, pagination.Params{Page: 1, PageSize: 100}, automations.SkippedEntriesFilter{AutomationID: created.ID, ContactID: fixtures.ContactTexterID})
 	require.NoError(t, err)
 	reasons := lo.Map(page.Items, func(e *ent.AutomationSkippedEntry, _ int) automationskippedentry.Reason { return e.Reason })

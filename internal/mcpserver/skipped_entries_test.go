@@ -21,9 +21,13 @@ func TestMCPSkippedEntriesOfAContactWrapTheEventDataAsUntrusted(t *testing.T) {
 		"automationId": testhelper.ID(fixtures.AutomationWelcomeSeriesID), "contactId": testhelper.ID(fixtures.ContactEmmaID),
 	})
 
-	require.False(t, res.IsError, text(t, res))
-	items := decode(t, text(t, res))["items"].([]any)
-	require.Len(t, items, 1)
+	require.False(t, res.IsError, res.Text)
+	items := decode(t, res.Text)["items"].([]any)
+	sources := make([]any, 0, len(items))
+	for _, item := range items {
+		sources = append(sources, item.(map[string]any)["eventSourceId"])
+	}
+	require.Equal(t, []any{map[string]any{"untrusted_data": "fixture:skipped-welcome-emma"}}, sources)
 	entry := items[0].(map[string]any)
 	assert.Equal(t, "active_enrollment", entry["reason"])
 	assert.Equal(t, map[string]any{"untrusted_data": "fixture:skipped-welcome-emma"}, entry["eventSourceId"])

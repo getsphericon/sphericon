@@ -90,17 +90,18 @@ or `AGENTS.md`.
       edits, the latest observation). A state with another name declares it too. A change to an
       archived row is an update conditioned on its not being archived, and a miss is the module's
       "archived" refusal; a lock is taken only where Live use needs it.
-8. **The database holds declarative invariants and no logic.** Constraints, keys, checks and indexes
-   yes; functions, triggers and views no. Logic that runs on every write lives in Go. Every reference
-   to a row is a foreign key with an explicit `ON DELETE` (`SET NULL` for a fact that outlives its
-   target, `CASCADE` for a row that dies with it). A reference without a key is allowed only for a
-   tombstone or a snapshot, with the reason written at the field.
+8. **The database holds keys and indexes, and no logic.** Primary, unique and foreign keys, `NOT NULL`
+   and indexes yes; CHECK constraints, functions, triggers and views no. A rule about a column's
+   values and logic that runs on every write live in Go. Every reference to a row is a foreign key
+   with an explicit `ON DELETE` (`SET NULL` for a fact that outlives its target, `CASCADE` for a row
+   that dies with it). A reference without a key is allowed only for a tombstone or a snapshot, with
+   the reason written at the field.
    A violation is read by its class (ADR 0106). The owner of a table declares each of its unique
    constraints, by exact name, beside the writes: a refusal (its exported `Conflict` sentinel) or a
    fault with the reason no client can break it (`db.Declare`, `db.Refusal`, `db.Fault`). A write
    that may be refused runs through `Constraints.Write`, which reads the violation and holds a
    savepoint so the caller's transaction stays usable; no module inspects `pgconn` or
-   `ent.IsConstraintError`. A foreign key or CHECK violation is a fault, never caught. A write that is
+   `ent.IsConstraintError`. A foreign key violation is a fault, never caught. A write that is
    done when the row is already there says so in SQL (`ON CONFLICT ... DO NOTHING`), and no read
    before an insert looks for a duplicate: the constraint is the one check. A test in `internal/app`
    holds the declarations to the schema and to the owners of the tables.
@@ -168,8 +169,8 @@ or `AGENTS.md`.
     draft, the last Owner of a Workspace), its key is taken, or it lost a race. A taken key is the
     refusal its owner declares for the unique constraint (ADR 0106); an undeclared violation stays a
     500, with no fallback in `problem`. 401: no credential, or an invalid one (a sign-in that does not hold). 403: a
-    valid credential without the scope or Permission, a step the caller did not prove, an address
-    not proven yet, or a required acceptance pending (`acceptance_pending`). 428: an input only this
+    valid credential without the scope or Permission, a step the caller did not prove, or an address
+    not proven yet. 428: an input only this
     case needs is missing. 402: a capability the Instance's License does not include. 404: not found, or a Workspace the caller is not a member of. A
     refusal's kind is its status and nothing else; what a client tells apart within a status is the
     code the refusal is marked with (`Coded`, from the contract's `ProblemCode`). A handler

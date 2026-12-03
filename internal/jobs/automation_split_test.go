@@ -78,9 +78,7 @@ func enterSplitAt(t *testing.T, env *testhelper.TestEnv, contactID int64, at tim
 // onlyEnrollment is the one Enrollment of the Contact in the Automation.
 func onlyEnrollment(t *testing.T, env *testhelper.TestEnv, automationID, contactID int64) int64 {
 	t.Helper()
-	runIDs := enrollmentsOf(t, env, automationID, contactID)
-	require.Len(t, runIDs, 1)
-	return runIDs[0]
+	return enrollmentOf(t, env, automationID, contactID)
 }
 
 // sentBy is the subjects of the email the Enrollment sent.
@@ -110,10 +108,14 @@ func TestASplitSendsNothingToItsHoldout(t *testing.T) {
 	assert.Equal(t, variantPathID, tookPath(aliceSplit))
 	assert.Equal(t, holdoutPathID, tookPath(bobSplit))
 	assert.Nil(t, bobSplit.PathOutcomes, "a Split tests no Condition")
-	assert.Equal(t, []string{"Try this"}, sentBy(t, env, alice))
-	assert.Empty(t, sentBy(t, env, bob), "the holdout is sent nothing")
-	assert.NotNil(t, recordOf(t, env, alice, after.ID).LeftAt)
-	assert.NotNil(t, recordOf(t, env, bob, after.ID).LeftAt, "the holdout goes on to the Step after the Split")
+	aliceSent := sentBy(t, env, alice)
+	assert.Equal(t, []string{"Try this"}, aliceSent)
+	bobSent := sentBy(t, env, bob)
+	assert.Empty(t, bobSent, "the holdout is sent nothing")
+	aliceAfter := recordOf(t, env, alice, after.ID)
+	assert.NotNil(t, aliceAfter.LeftAt)
+	bobAfter := recordOf(t, env, bob, after.ID)
+	assert.NotNil(t, bobAfter.LeftAt, "the holdout goes on to the Step after the Split")
 	bobRun := env.DB.AutomationRun.GetX(t.Context(), bob)
 	assert.Equal(t, automationrun.StatusCompleted, bobRun.Status)
 }
@@ -128,7 +130,7 @@ func TestASplitDrawsOncePerEnrollmentAndAgainForANewOne(t *testing.T) {
 	twin := publishedSplitting(t, env, fiftyFifty())
 	// Its Steps hold no wait: they run on the wall clock, so the first Enrollment ends before the
 	// second begins.
-	stepper := stepperAt(env, newMod(env, resolvingTo(&fakeSender{}), time.Now), time.Now)
+	stepper := stepperAt(env, newMod(env, resolvingTo(&fakeSender{})), time.Now)
 	enterSplitAt(t, env, fixtures.ContactAliceID, time.Now().Add(-2*time.Hour))
 	env.RunQueuedSteps(t, stepper)
 
@@ -137,16 +139,21 @@ func TestASplitDrawsOncePerEnrollmentAndAgainForANewOne(t *testing.T) {
 
 	runs := byOrdinalOf(t, env, auto.ID, fixtures.ContactAliceID)
 	twinRuns := byOrdinalOf(t, env, twin.ID, fixtures.ContactAliceID)
-	require.Len(t, runs, 2)
-	require.Len(t, twinRuns, 2)
+	ordinalsOf := func(rs []*ent.AutomationRun) []int {
+		return lo.Map(rs, func(r *ent.AutomationRun, _ int) int { return r.Ordinal })
+	}
+	require.Equal(t, []int{1, 2}, ordinalsOf(runs))
+	require.Equal(t, []int{1, 2}, ordinalsOf(twinRuns))
 	first := tookPath(recordOf(t, env, runs[0].ID, pinnedSplitID))
 	twinFirst := tookPath(recordOf(t, env, twinRuns[0].ID, pinnedSplitID))
 	second := tookPath(recordOf(t, env, runs[1].ID, pinnedSplitID))
 	assert.Equal(t, variantPathID, first)
 	assert.Equal(t, first, twinFirst, "the same Enrollment's draw lands on the same path")
 	assert.Equal(t, holdoutPathID, second, "a new Enrollment draws again")
-	assert.Equal(t, []string{"Try this"}, sentBy(t, env, runs[0].ID))
-	assert.Empty(t, sentBy(t, env, runs[1].ID))
+	firstSent := sentBy(t, env, runs[0].ID)
+	assert.Equal(t, []string{"Try this"}, firstSent)
+	secondSent := sentBy(t, env, runs[1].ID)
+	assert.Empty(t, secondSent)
 }
 
 // A date-triggered Split case (ADR 0126): an Instance whose clock the test moves, Alice born on 14
@@ -170,7 +177,7 @@ func newDatedSplit(t *testing.T, at time.Time) *datedSplit {
 		Revision: alice.Revision, Birthday: patch.Set(time.Date(1990, time.March, 14, 0, 0, 0, 0, time.UTC)),
 	})
 	require.NoError(t, err)
-	stepper := stepperAt(env, newMod(env, resolvingTo(&fakeSender{}), clock.Now), clock.Now)
+	stepper := stepperAt(env, newMod(env, resolvingTo(&fakeSender{})), clock.Now)
 	return &datedSplit{t: t, env: env, clock: clock, stepper: stepper}
 }
 

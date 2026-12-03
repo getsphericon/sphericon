@@ -34,15 +34,11 @@ func TestEmailEngagementDedupIDBecomesDedupKey(t *testing.T) {
 		})
 	}))
 
-	dedupOf := func(name string) string {
-		t.Helper()
-		msgs := env.QueuedEnvelopes(t, name)
-		require.Len(t, msgs, 1)
-		return msgs[0].DedupKey
+	envelopes := env.QueuedEnvelopes(t, systemevent.EmailSent, systemevent.EmailOpened)
+	type identity struct{ name, dedup string }
+	actual := make([]identity, 0, len(envelopes))
+	for _, envelope := range envelopes {
+		actual = append(actual, identity{envelope.Name, envelope.DedupKey})
 	}
-
-	assert.Equal(t, "email.sent:42", dedupOf(systemevent.EmailSent),
-		"email.sent carries its DedupID as the envelope DedupKey so a retry persists once")
-	assert.Empty(t, dedupOf(systemevent.EmailOpened),
-		"open carries no DedupID → DedupKey stays empty (ULID fallback, unchanged)")
+	assert.Equal(t, []identity{{systemevent.EmailSent, "email.sent:42"}, {systemevent.EmailOpened, ""}}, actual)
 }

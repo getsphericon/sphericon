@@ -40,7 +40,7 @@ model SiteWorkspaceResource {
   /** The Workspace id: its short opaque public address and the route key for nested
    * workspace resources (ADR 0043) */
   @key("workspaceId")
-  id: WorkspaceId;
+  id: EntityId;
 
   /** Display name */
   name: string;
@@ -298,7 +298,7 @@ model SiteDeleteWorkspaceInput {
  * hidden, restorable until its data is erased. */
 model SiteDeletedWorkspaceResource {
   /** The Workspace id */
-  id: WorkspaceId;
+  id: EntityId;
 
   /** Display name */
   name: string;
@@ -457,11 +457,9 @@ namespace SiteWorkspaces {
     | Problem;
 
   /** List the Workspaces in their deletion window that the authenticated User owns, with
-   * the date their data will be erased. Answered while an acceptance is pending, for the
-   * account deletion form (ADR 0062). */
+   * the date their data will be erased. */
   @get
   @route("/deleted")
-  @allowedWhileAcceptancePending
   op listDeleted():
     | {
         @statusCode statusCode: 200;
@@ -472,17 +470,13 @@ namespace SiteWorkspaces {
   /** Delete a Workspace (Owner only). The typed name must equal the Workspace's name,
    * else 422. The Workspace is frozen at once and hidden: it answers 404 on its paths
    * and leaves every Member's list; an Owner restores it within 30 days. Recorded as an
-   * Audit entry. Answered while an acceptance is pending (ADR 0062), so a User who solely owns
-   * a Workspace can delete it and then their account; the Two-factor requirement still
-   * applies. */
+   * Audit entry. */
   @post
   @route("/{workspaceId}/delete")
   @requiresPermissions(#[Permission.workspaceDelete])
-  @allowedWhileAcceptancePending
-  op delete(
-    @path workspaceId: WorkspaceId,
-    @body body: SiteDeleteWorkspaceInput,
-  ): SiteDeletedWorkspaceResource | Problem;
+  op delete(@path workspaceId: EntityId, @body body: SiteDeleteWorkspaceInput):
+    | SiteDeletedWorkspaceResource
+    | Problem;
 
   /** Restore a Workspace in its deletion window (Owner only). It removes only the
    * pending-deletion freeze: a Workspace suspension or Staff hold stays. A deleted
@@ -492,7 +486,7 @@ namespace SiteWorkspaces {
    * Recorded as an Audit entry. */
   @post
   @route("/deleted/{id}/restore")
-  op restore(@path id: WorkspaceId): SiteWorkspaceResource | Problem;
+  op restore(@path id: EntityId): SiteWorkspaceResource | Problem;
 
   /** Leave a Workspace (any Role): the caller's own Membership is removed at once, with no
    * Owner involved (Leaving, ADR 0050). 409 when the caller is the only Owner: another
@@ -501,24 +495,23 @@ namespace SiteWorkspaces {
   @post
   @route("/{workspaceId}/leave")
   @requiresPermissions(#[])
-  op leave(@path workspaceId: WorkspaceId): NoContentResponse | Problem;
+  op leave(@path workspaceId: EntityId): NoContentResponse | Problem;
 
   /** Read one Workspace the caller is a member of, as the list shows it: what its settings pages
    * edit, with its revision (ADR 0119). */
   @get
   @route("/{workspaceId}")
   @requiresPermissions(#[])
-  op get(@path workspaceId: WorkspaceId): SiteWorkspaceResource | Problem;
+  op get(@path workspaceId: EntityId): SiteWorkspaceResource | Problem;
 
   /** Rename a workspace or change its postal address (Owner and Admin only). The id
    * never changes. */
   @put
   @route("/{workspaceId}")
   @requiresPermissions(#[Permission.workspaceUpdate])
-  op update(
-    @path workspaceId: WorkspaceId,
-    @body body: SiteUpdateWorkspaceInput,
-  ): SiteWorkspaceUpdateResult | Problem;
+  op update(@path workspaceId: EntityId, @body body: SiteUpdateWorkspaceInput):
+    | SiteWorkspaceUpdateResult
+    | Problem;
 
   /** Turn confirmed opt-in on or off (Owner and Admin, ADR 0013); only a person does it, here:
    * neither `/api` nor MCP changes it. Turning it on records a `grandfathered` Confirmation for
@@ -532,7 +525,7 @@ namespace SiteWorkspaces {
   @route("/{workspaceId}/confirmed-opt-in")
   @requiresPermissions(#[Permission.workspaceUpdate])
   op setConfirmedOptIn(
-    @path workspaceId: WorkspaceId,
+    @path workspaceId: EntityId,
     @body body: SiteSetConfirmedOptInInput,
   ): SiteWorkspaceResource | Problem;
 
@@ -544,7 +537,7 @@ namespace SiteWorkspaces {
   @route("/{workspaceId}/engagement-tracking-default")
   @requiresPermissions(#[Permission.workspaceUpdate])
   op setEngagementTrackingDefault(
-    @path workspaceId: WorkspaceId,
+    @path workspaceId: EntityId,
     @body body: SiteSetEngagementTrackingDefaultInput,
   ): SiteWorkspaceResource | Problem;
 
@@ -555,7 +548,7 @@ namespace SiteWorkspaces {
   @route("/{workspaceId}/link-identity")
   @requiresPermissions(#[Permission.workspaceUpdate])
   op setLinkIdentity(
-    @path workspaceId: WorkspaceId,
+    @path workspaceId: EntityId,
     @body body: SiteSetLinkIdentityInput,
   ): SiteWorkspaceResource | Problem;
 
@@ -563,7 +556,7 @@ namespace SiteWorkspaces {
   @get
   @route("/{workspaceId}/confirmation-email")
   @requiresPermissions(#[Permission.workspaceUpdate])
-  op getConfirmationEmail(@path workspaceId: WorkspaceId):
+  op getConfirmationEmail(@path workspaceId: EntityId):
     | SiteConfirmationEmailResource
     | Problem;
 
@@ -574,7 +567,7 @@ namespace SiteWorkspaces {
   @route("/{workspaceId}/confirmation-email")
   @requiresPermissions(#[Permission.workspaceUpdate])
   op updateConfirmationEmail(
-    @path workspaceId: WorkspaceId,
+    @path workspaceId: EntityId,
     @body body: SiteUpdateConfirmationEmailInput,
   ): SiteConfirmationEmailResource | Problem;
 
@@ -585,7 +578,7 @@ namespace SiteWorkspaces {
   @route("/{workspaceId}/second-factor-requirement")
   @requiresPermissions(#[Permission.secondFactorManage])
   op requireSecondFactor(
-    @path workspaceId: WorkspaceId,
+    @path workspaceId: EntityId,
     @body body: RevisionInput,
   ): SiteWorkspaceResource | Problem;
 
@@ -597,7 +590,7 @@ namespace SiteWorkspaces {
   @route("/{workspaceId}/second-factor-requirement")
   @allowedWhileWithheld
   @requiresPermissions(#[Permission.secondFactorManage])
-  op liftSecondFactorRequirement(@path workspaceId: WorkspaceId):
+  op liftSecondFactorRequirement(@path workspaceId: EntityId):
     | SiteWorkspaceResource
     | Problem;
 
@@ -608,7 +601,7 @@ namespace SiteWorkspaces {
   @route("/{workspaceId}/timezone")
   @requiresPermissions(#[Permission.workspaceTimezone])
   op setTimezone(
-    @path workspaceId: WorkspaceId,
+    @path workspaceId: EntityId,
     @body body: SiteWorkspaceTimezoneInput,
   ): SiteWorkspaceResource | Problem;
 
@@ -617,7 +610,7 @@ namespace SiteWorkspaces {
   @post
   @route("/{workspaceId}/account-link")
   @requiresPermissions(#[Permission.accountLinkOpen])
-  op accountLink(@path workspaceId: WorkspaceId):
+  op accountLink(@path workspaceId: EntityId):
     | SiteAccountLinkResource
     | Problem;
 
@@ -626,7 +619,7 @@ namespace SiteWorkspaces {
   @get
   @route("/{workspaceId}/revenue-settings")
   @requiresPermissions(#[])
-  op getRevenueSettings(@path workspaceId: WorkspaceId):
+  op getRevenueSettings(@path workspaceId: EntityId):
     | SiteRevenueSettingsResource
     | Problem;
 
@@ -637,7 +630,7 @@ namespace SiteWorkspaces {
   @route("/{workspaceId}/revenue-settings")
   @requiresPermissions(#[Permission.revenueConfigure])
   op updateRevenueSettings(
-    @path workspaceId: WorkspaceId,
+    @path workspaceId: EntityId,
     @body body: SiteUpdateRevenueSettingsInput,
   ): SiteRevenueSettingsResource | Problem;
 
@@ -646,7 +639,7 @@ namespace SiteWorkspaces {
   @get
   @route("/{workspaceId}/control-group")
   @requiresPermissions(#[])
-  op getControlGroup(@path workspaceId: WorkspaceId):
+  op getControlGroup(@path workspaceId: EntityId):
     | SiteControlGroupResource
     | Problem;
 
@@ -660,7 +653,7 @@ namespace SiteWorkspaces {
   @route("/{workspaceId}/control-group")
   @requiresPermissions(#[Permission.revenueConfigure])
   op updateControlGroup(
-    @path workspaceId: WorkspaceId,
+    @path workspaceId: EntityId,
     @body body: SiteUpdateControlGroupInput,
   ): SiteControlGroupResource | Problem;
 
@@ -670,7 +663,7 @@ namespace SiteWorkspaces {
   @get
   @route("/{workspaceId}/control-group/report")
   @requiresPermissions(#[])
-  op getControlGroupReport(@path workspaceId: WorkspaceId):
+  op getControlGroupReport(@path workspaceId: EntityId):
     | ControlGroupReport
     | Problem;
 
@@ -679,7 +672,7 @@ namespace SiteWorkspaces {
   @get
   @route("/{workspaceId}/sending-rules")
   @requiresPermissions(#[])
-  op getSendingRules(@path workspaceId: WorkspaceId):
+  op getSendingRules(@path workspaceId: EntityId):
     | SiteSendingRulesResource
     | Problem;
 
@@ -693,7 +686,7 @@ namespace SiteWorkspaces {
   @route("/{workspaceId}/sending-rules")
   @requiresPermissions(#[Permission.workspaceUpdate])
   op replaceSendingRules(
-    @path workspaceId: WorkspaceId,
+    @path workspaceId: EntityId,
     @body body: SiteReplaceSendingRulesInput,
   ): SiteSendingRulesResource | Problem;
 }

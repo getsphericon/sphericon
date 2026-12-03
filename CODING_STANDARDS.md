@@ -6,11 +6,21 @@ built, run and generated is in `AGENTS.md`; the vocabulary is in `GLOSSARY.md`.
 
 ## Code shape
 
-- **Getting data is separate from using it.** A value is read into a named variable on its own
-  line, then used: `after := q.Count(ctx)` then `assert.Equal(t, before, after)`, never an
-  assertion, argument or condition that holds a query, a call chain or a computation inside it.
-  The same goes for production code: `rows, err := ...` first, then the `if` or the `return` that
-  uses them. A test that fails then shows which step produced the wrong value.
+- **Getting data is separate from using it.** Read the value into a named variable on its own
+  line, then use it: never an assertion, argument or condition that holds a query, a call chain or
+  a computation. In production code, read the rows before the condition or return that uses them.
+  A test that fails then shows which step produced the wrong value. In Go tests,
+  `read-before-go-assertion` flags a helper that takes `t` inside an assertion.
+- **Tests select the entities they expect.** Across Go, frontend, SDK and end-to-end tests, select
+  a record by its identity and check its fields. For a list, compare the returned records or IDs
+  with the expected collection, preserving order when significant. For deletion, look up the
+  deleted identity and check the missing result. For calls to an external dependency, compare
+  the calls and their arguments. A row count, collection length, call count or before/after delta
+  cannot establish which entity changed. The same rule applies to a quantity saved in a variable
+  or returned by a helper. A count returned as the operation's public result, such as a Segment's
+  audience size, may itself be asserted, against the figure the fixtures give. A fuzz target has no
+  expected entity, so a bound on the size of what the input produced is a property it may assert.
+  The `no-go-quantity-assertions` and `no-ts-quantity-assertions` rules enforce these checks.
 - **No error is dropped silently, and `_ =` is not a way to drop one** (`errcheck` runs with
   `check-blank`). Handle it; for the step after the work is done (closing a connection, shutting
   a server down, removing a temporary file) call `internal/kernel/cleanup`, which logs it. The functions
@@ -238,8 +248,8 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   the composition moves into the domain module that owns its rule, or into a use case when it spans
   several, and the driver makes that one call.
 - **Rule 19, `closedenum`.** The closed enums are the list in `tools/analyzers/closedenum`, which holds
-  `authorkind.Kind`, `channels.Channel`, `deferralcause.Cause`, `holdreason.Reason`, `providers.Provider` and
-  `skipreason.Reason`. A `switch` whose tag is of such a type has no `default` clause and names
+  `authorkind.Kind`, `channels.Channel`, `deferralcause.Cause`, `holdreason.Reason`,
+  `mailboxprovider.Provider`, `providers.Provider` and `skipreason.Reason`. A `switch` whose tag is of such a type has no `default` clause and names
   every member (a constant of the type its package declares) in its cases; a map literal keyed by it
   lists every member (an empty literal is a map to fill, not a table), a literal of a named map type
   keyed by it too. Such an enum keeps its members in one `closedset.Order` (`internal/kernel/closedset`),
@@ -301,6 +311,18 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   (`internal/contractcopy`, `CheckImages`): every field the site, staff or staffee contract marks
   `x-untrusted` that is an `ImageUrl` or named as an image is in the rule's names, or in its
   `metadata.memberWritten` when only a Member writes it (a Telegram image, the Brand kit's logo).
+- **Rule 17, `page-test-checks-accessibility` (ast-grep).** A frontend test file that mounts a route
+  (`routeMount`, or `renderEditor` for the automation editor) or finds a dialog by its role, and never
+  calls `expectAccessible()` (`src/test/expectAccessible.ts`), is a finding. The helper runs axe-core
+  over the document against WCAG 2.x A and AA in the light scheme, then its color rules again in the
+  dark one, and fails the test with each violation's scheme, rule, impact and element. A violation is fixed in the component through Mantine props, markup or the theme's
+  colors; a rule the check leaves out is listed in the helper with its reason, and a test has no
+  opt-out of its own.
+- **Rule 17, `code-block-is-focusable` (ast-grep) and the `DataTable` import (oxlint).** A region
+  that scrolls takes keyboard focus once, in its component: a block of code is `CodeBlock` and a
+  table is `DataTable`, both in `src/components`. A bare Mantine `Code block` is an ast-grep finding,
+  and importing `DataTable` from `mantine-datatable` anywhere but its wrapper is refused by oxlint's
+  `no-restricted-imports`. Mantine's own `Table.ScrollContainer` takes the focus from the theme.
 - **Adding an analyzer.** (1) Create `tools/analyzers/<name>/` with `Analyzer` (see `noprint`) and report
   through `rule.Message`. (2) Write `<name>_test.go` with `analysistest.Run` and a test data package per
   case under `testdata/src/` (a `bad` package whose violating lines carry `// want` with the message
@@ -319,9 +341,12 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   or trailing. The advisory lock and the Postgres version are written once, in
   `internal/infra/postgres` (`LockTx`, `ServerMajor`); call those. A filtered count is
   `aggregates.CountTrue` or `CountEQ`.
-- **Plain tables only: no database functions, triggers, stored procedures or views.** The schema is
-  tables, columns, constraints and indexes. Logic that must run on every write (a change log, a
-  counter, a derived row) lives in Go: an ent hook (like `internal/domain/identity/workspacefeed` or
+- **Plain tables only: no database functions, triggers, stored procedures, views or CHECK
+  constraints.** The schema is tables, columns, keys (primary, unique, foreign), `NOT NULL` and
+  indexes. A rule about a column's values (an enum's set, a normalised form, which columns a kind
+  of row owns, a range) is checked in Go, by the ent enum or the domain module that writes the row
+  (ADR 0107). Logic that must run on every write (a change log, a counter, a derived row) lives in
+  Go: an ent hook (like `internal/domain/identity/workspacefeed` or
   `internal/domain/sending/trackinghostchanges`) or the domain module, inside the same transaction.
 
 ## Go tests
@@ -390,11 +415,18 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
 
 - **Never disable a lint rule** (no `off`, no `oxlint-disable`/ignore comments): fix the code;
   configure a rule's own options only when it has them.
-- **No custom CSS anywhere in the repo.** Style the frontend exclusively through Mantine — components, style
-  props (`p`, `c`, `w`, responsive object syntax), the color system, the theme, and the
-  configured breakpoints. Do not add custom `.css`/CSS-module files, inline `style={{…}}`,
-  hardcoded colors, or CSS-in-JS (styled-components/emotion). The only CSS imports are the
-  library stylesheets in `src/main.tsx`.
+- **No custom CSS, but for a third-party component Mantine cannot style.** Style the frontend
+  through Mantine — components, style props (`p`, `c`, `w`, responsive object syntax), the color
+  system, the theme, and the configured breakpoints. Do not add `.css` files, inline
+  `style={{…}}`, hardcoded colors, or CSS-in-JS (styled-components/emotion). The library
+  stylesheets are imported in `src/main.tsx`.
+  The one exception is a third-party component that takes no Mantine props and whose documentation
+  styles it with a class (the message editor and its Inspector, ADR 0201): it gets a CSS module next
+  to the one component that renders it, `src/components/<Component>.module.css`, the way Mantine
+  documents CSS modules, imported by name and typed by a sibling `<Component>.module.d.css.ts`. The module holds only what no Mantine prop and no variable of the library
+  can set, with Mantine's CSS variables for colors and spacing, and the component is added to
+  `allowedFor` of `react/forbid-component-props` in `oxlint.config.ts`; `check:css` refuses a
+  stylesheet anywhere else.
 - **A pull request runs the whole frontend suite (rule 12).** `*.test.ts` files are logic and run
   in Node (the `logic` project of `vite.config.ts`); `*.test.tsx` files render pages in Chromium
   and are written only for a critical path. A logic test that needs a page (the MSW worker, the DOM,
@@ -402,6 +434,9 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   request, sharded over three runners, with the coverage floor (`test:frontend:shard`, then
   `test:frontend:merge`). `mise run test:frontend` runs both locally, and
   `mise run test:frontend:logic` only the Node ones, in about a second.
+- **A page or modal test checks accessibility (rule 17).** The test of each page and each modal calls
+  `expectAccessible()` once the page or the dialog shows its data; the check and its rule are under
+  "Project checks".
 - **A setting shows its value; its form opens on demand.** A value people set once and rarely
   change (a retention window, a cap, a default) shows on the page as text with a Change action that
   opens its form in a `Modal` (`src/console/SendCapCard.tsx`, the Audit log retention), never as an

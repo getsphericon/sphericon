@@ -3,6 +3,7 @@ package site_test
 import (
 	"io"
 	"net/http"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -33,7 +34,7 @@ func TestSiteSegmentsScopedToWorkspace(t *testing.T) {
 	ctx := t.Context()
 
 	// A seeded segment of the owned workspace is fetchable by id (selection by key).
-	seededRes, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(fixtures.SegmentActiveID)})
+	seededRes, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.SegmentActiveID)})
 	require.NoError(t, err)
 	assert.Equal(t, "Active subscribers", seededRes.Name)
 
@@ -41,12 +42,12 @@ func TestSiteSegmentsScopedToWorkspace(t *testing.T) {
 	res, err := c.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{
 		Name:      "VIP customers",
 		Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"vip"}}]}`),
-	}, siteapi.SiteSegmentsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+	}, siteapi.SiteSegmentsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	assert.Equal(t, "VIP customers", res.Name)
 
 	// The new segment is readable by id.
-	gotRes, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: res.ID})
+	gotRes, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: fixtures.AcmeID, ID: res.ID})
 	require.NoError(t, err)
 	assert.Equal(t, res.ID, gotRes.ID)
 
@@ -54,21 +55,23 @@ func TestSiteSegmentsScopedToWorkspace(t *testing.T) {
 	updRes, err := c.SiteSegmentsUpdate(ctx, &siteapi.UpdateSegmentInput{
 		Revision: res.Revision,
 		Name:     siteapi.NewOptName("VIP renamed"),
-	}, siteapi.SiteSegmentsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: res.ID})
+	}, siteapi.SiteSegmentsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: res.ID})
 	require.NoError(t, err)
 	assert.Equal(t, "VIP renamed", updRes.Name)
 
 	// An unknown / non-owned workspace workspaceID resolves to 404, not a data leak.
-	_, err = c.SiteSegmentsList(ctx, siteapi.SiteSegmentsListParams{WorkspaceId: "NoSuchWs"})
+	_, err = c.SiteSegmentsList(ctx, siteapi.SiteSegmentsListParams{WorkspaceId: 999999})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
 // bodyCapture records the raw response bodies so tests can assert on the wire
-// format, which the typed client cannot show (it drops unknown fields).
+// format, which the typed client cannot show (it drops unknown fields), and the path of the
+// request each answers.
 type bodyCapture struct {
 	inner interface {
 		Do(req *http.Request) (*http.Response, error)
 	}
+	paths  []string
 	bodies []string
 }
 
@@ -81,6 +84,7 @@ func (b *bodyCapture) Do(r *http.Request) (*http.Response, error) {
 	if err != nil {
 		return nil, err
 	}
+	b.paths = append(b.paths, r.URL.Path)
 	b.bodies = append(b.bodies, string(raw))
 	resp.Body = io.NopCloser(strings.NewReader(string(raw)))
 	return resp, nil
@@ -96,12 +100,15 @@ func TestSiteSegmentResponsesHaveNoType(t *testing.T) {
 	})
 	ctx := t.Context()
 
-	_, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: 1})
+	_, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: fixtures.AcmeID, ID: 1})
 	require.NoError(t, err)
-	_, err = c.SiteSegmentsList(ctx, siteapi.SiteSegmentsListParams{WorkspaceId: fixtures.AcmePublicID})
+	_, err = c.SiteSegmentsList(ctx, siteapi.SiteSegmentsListParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 
-	require.Len(t, capture.bodies, 2)
+	require.Equal(t, []string{
+		"/site/workspaces/" + testhelper.ID(fixtures.AcmeID) + "/segments/" + strconv.FormatInt(1, 10),
+		"/site/workspaces/" + testhelper.ID(fixtures.AcmeID) + "/segments",
+	}, capture.paths)
 	for _, body := range capture.bodies {
 		assert.Contains(t, body, `"name"`)
 		assert.NotContains(t, body, `"type"`)

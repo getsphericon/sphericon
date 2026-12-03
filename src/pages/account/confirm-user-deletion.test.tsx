@@ -9,6 +9,7 @@ import {
 import type { SiteDeletedWorkspaceResource } from '../../generated/site/types.gen.ts'
 import { Route as deleteRoute } from '../../routes/delete-account.tsx'
 import { Route as loginRoute } from '../../routes/login.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -18,7 +19,7 @@ const mount = routeMount(deleteRoute)
 const linked = withSearch(mount, { token: 'link-token' })
 
 const waiting: SiteDeletedWorkspaceResource = {
-  id: 'BluthW12',
+  id: '12',
   name: 'Bluth',
   discardedAt: '2026-01-01T00:00:00Z',
   eraseAt: '2026-01-31T00:00:00Z',
@@ -74,9 +75,10 @@ test('a user with a second factor also sends a code', async () => {
 })
 
 test('only a workspace the user solely owns is named in the no-restore warning', async () => {
-  serve([], false, [waiting, { ...waiting, id: 'DundrW13', name: 'Dunder', onlyOwner: false }])
+  serve([], false, [waiting, { ...waiting, id: '13', name: 'Dunder', onlyOwner: false }])
   const { screen } = await renderWithRouter(<ConfirmUserDeletionPage />, linked)
 
-  await expect.element(screen.getByText(/once you are gone: Bluth\./)).toBeInTheDocument()
+  await expect.element(screen.getByText(/once you are gone: Bluth$/)).toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByText(/Dunder/)).not.toBeInTheDocument()
 })

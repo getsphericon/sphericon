@@ -58,12 +58,12 @@ func TestDryRunNamesTheErrorKindOfAnInvalidBody(t *testing.T) {
 
 	res, err := m.DryRun(t.Context(), acme, fixtures.ContactAliceID, `{"n": {{ missing }}}`)
 	require.NoError(t, err)
-	assert.Equal(t, automations.ErrorKindInvalidBody, res.ErrorKind)
+	assert.Equal(t, httpcall.KindInvalidBody, res.ErrorKind)
 	assert.Empty(t, res.Body)
 
 	res, err = m.DryRun(t.Context(), acme, fixtures.ContactAliceID, `{"a": {% if %}}`)
 	require.NoError(t, err)
-	assert.Equal(t, automations.ErrorKindInvalidBody, res.ErrorKind)
+	assert.Equal(t, httpcall.KindInvalidBody, res.ErrorKind)
 }
 
 func TestDryRunOfAContactOfAnotherWorkspaceIsNotFound(t *testing.T) {
@@ -169,8 +169,9 @@ func TestStoredHTTPStepHoldsNoPlaintextAndAnEditKeepsTheSecrets(t *testing.T) {
 		Name: "Notify", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "signup"}}, Steps: steps(automationstep.Wait{Seconds: 1}, step),
 	})
 	require.NoError(t, err)
+	document := testhelper.Document(t, created.Edges.DraftVersion.Steps)
 	for _, secret := range []string{"SECRETPATH", "hunter2", stepSecret} {
-		assert.NotContains(t, testhelper.Document(t, created.Edges.DraftVersion.Steps), secret)
+		assert.NotContains(t, document, secret)
 	}
 
 	_, draft := automations.LiveAndDraft(created)

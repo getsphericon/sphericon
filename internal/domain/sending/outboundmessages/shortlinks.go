@@ -114,16 +114,20 @@ func (l *shortLinks) short(ctx context.Context, url string) (string, error) {
 	if l == nil || url == l.keep || !messagetoken.Trackable(url) {
 		return url, nil
 	}
+	var token string
 	row, err := l.s.TrackedLink().Query().
 		Where(l.ofMessage(), trackedlink.URL(url)).
 		First(ctx)
-	if ent.IsNotFound(err) {
-		row, err = l.create(ctx, url)
+	switch {
+	case err == nil:
+		token = row.Token
+	case ent.IsNotFound(err):
+		token, err = l.create(ctx, url)
 	}
 	if err != nil {
 		return "", fmt.Errorf("outbound: short link: %w", err)
 	}
-	return l.tracker.ShortURL(row.Token), nil
+	return l.tracker.ShortURL(token), nil
 }
 
 // ofMessage narrows the links to this message's, or to the Test send links with none.
@@ -134,24 +138,25 @@ func (l *shortLinks) ofMessage() predicate.TrackedLink {
 	return trackedlink.OutboundMessageID(l.messageID)
 }
 
-func (l *shortLinks) create(ctx context.Context, url string) (*ent.TrackedLink, error) {
+// create stores a new short link of url and returns its token.
+func (l *shortLinks) create(ctx context.Context, url string) (string, error) {
 	for range tokenAttempts {
-		create := l.s.TrackedLink().Create().SetToken(newShortToken()).SetURL(url)
+		token := newShortToken()
+		create := l.s.TrackedLink().Create().SetToken(token).SetURL(url)
 		if l.messageID != 0 {
 			create.SetOutboundMessageID(l.messageID)
 		}
 		// A token drawn twice inserts nothing, and the next attempt draws another.
-		id, err := create.OnConflictColumns(trackedlink.FieldToken).DoNothing().ID(ctx)
+		_, err := create.OnConflictColumns(trackedlink.FieldToken).DoNothing().ID(ctx)
 		inserted, err := db.Inserted(err)
 		if err != nil {
-			return nil, err
+			return "", err
 		}
-		if !inserted {
-			continue
+		if inserted {
+			return token, nil
 		}
-		return l.s.TrackedLink().Get(ctx, id)
 	}
-	return nil, errTokensTaken
+	return "", errTokensTaken
 }
 
 // newShortToken is 8 random bytes in URL-safe base64 without padding: 11 characters. It returns

@@ -28,7 +28,7 @@ func encodeSiteAnalyticsClicksByLinkResponse(response *SiteAnalyticsClicksByLink
 	return nil
 }
 
-func encodeSiteAnalyticsDeliverabilityResponse(response *SiteAnalyticsDeliverability, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteAnalyticsDeliverabilityResponse(response *SiteAnalyticsDeliverabilityReport, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -822,7 +822,7 @@ func encodeSiteBroadcastsCreateResponse(response *SiteBroadcastResource, w http.
 	return nil
 }
 
-func encodeSiteBroadcastsGetResponse(response *SiteBroadcastResource, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteBroadcastsGetResponse(response *SiteBroadcastDetail, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3025,19 +3025,6 @@ func encodeSiteTrackingDomainsVerifyResponse(response *TrackingDomainResource, w
 }
 
 func encodeSiteTransactionalEmailsListResponse(response *SiteTransactionalEmailsListOK, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
-func encodeSiteUserAcceptPendingResponse(response *SiteUserResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 

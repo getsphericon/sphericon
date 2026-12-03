@@ -2,6 +2,7 @@ package condition_test
 
 import (
 	"encoding/json"
+	"strconv"
 	"testing"
 
 	"entgo.io/ent/dialect/sql"
@@ -13,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -349,7 +349,7 @@ func TestAnEventFilterRefusesWhatItCannotRead(t *testing.T) {
 
 // sentBy is a sent-by test of the sender with the key id.
 func sentBy(sender string, id int64) leaf {
-	return leaf{"kind": "sentBy", "sender": sender, "id": publicid.Encode(id)}
+	return leaf{"kind": "sentBy", "sender": sender, "id": strconv.FormatInt(id, 10)}
 }
 
 // A sent-by test holds for the message's System event that carries the sender's key as a number:
@@ -367,8 +367,10 @@ func TestASentByTestMatchesTheSenderAMessagesEventCarries(t *testing.T) {
 		`{"url":"x"}`:                  {want: false},
 	}
 	for doc, tc := range cases {
-		assert.Equal(t, tc.want, filterHolds(t, env, byBroadcast, doc), doc)
-		assert.Equal(t, !tc.want, filterHolds(t, env, notByBroadcast, doc), "not: "+doc)
+		holds := filterHolds(t, env, byBroadcast, doc)
+		assert.Equal(t, tc.want, holds, doc)
+		negatedHolds := filterHolds(t, env, notByBroadcast, doc)
+		assert.Equal(t, !tc.want, negatedHolds, "not: "+doc)
 	}
 	byAnAutomation := filterHolds(t, env, byAutomation, `{"automationId":7}`)
 
@@ -376,11 +378,11 @@ func TestASentByTestMatchesTheSenderAMessagesEventCarries(t *testing.T) {
 }
 
 // No Event but a message's System event carries what sent the message: a sent-by test of another
-// action is refused with the path of the test, and so is an id that is no public id.
+// action is refused with the path of the test, and so is an id that is no key.
 func TestASentByTestIsRefusedOutsideAMessagesEvent(t *testing.T) {
 	_, ofAnOrder := condition.CompileEventFilter("order.completed", filterOf(prop("ok", presence("set")), opsGroup(sentBy("broadcast", 7))))
-	_, malformed := condition.CompileEventFilter(filteredAction, filterOf(leaf{"kind": "sentBy", "sender": "broadcast", "id": "7"}))
+	_, malformed := condition.CompileEventFilter(filteredAction, filterOf(leaf{"kind": "sentBy", "sender": "broadcast", "id": "x7"}))
 
 	require.ErrorContains(t, ofAnOrder, "entry 1: entry 0: order.completed is no message's Event")
-	require.ErrorContains(t, malformed, `entry 0: sent-by id "7" is no id`)
+	require.ErrorContains(t, malformed, `entry 0: sent-by id "x7" is no id`)
 }

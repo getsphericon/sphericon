@@ -11,7 +11,7 @@ import (
 func (h *Handlers) SiteAutomationsList(ctx context.Context, params siteapi.SiteAutomationsListParams) (*siteapi.SiteAutomationsListOK, error) {
 	ws := workspaceScope(ctx)
 
-	page, err := h.automations.ListWithRevenue(ctx, ws, pagination.ParamsOf(params.Page, params.PageSize), inputs.AutomationsListFilter(params))
+	page, err := h.automations.List(ctx, ws, pagination.ParamsOf(params.Page, params.PageSize), inputs.AutomationsListFilter(params))
 	if err != nil {
 		return nil, err
 	}
@@ -29,7 +29,7 @@ func (h *Handlers) SiteAutomationsCreate(ctx context.Context, req *siteapi.Creat
 	if err != nil {
 		return nil, err
 	}
-	return savedAutomation(view)
+	return editedAutomation(view)
 }
 
 func (h *Handlers) SiteAutomationsGet(ctx context.Context, params siteapi.SiteAutomationsGetParams) (*siteapi.SiteAutomationResource, error) {
@@ -39,12 +39,7 @@ func (h *Handlers) SiteAutomationsGet(ctx context.Context, params siteapi.SiteAu
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.AutomationWithRevenueToResource(view.WithRevenue)
-	if err != nil {
-		return nil, err
-	}
-	res.Warnings = mapper.AutomationStepsWarningsToResource(view.Warnings)
-	return &res, nil
+	return editedAutomation(view)
 }
 
 func (h *Handlers) SiteAutomationsUpdate(ctx context.Context, req *siteapi.UpdateAutomationInput, params siteapi.SiteAutomationsUpdateParams) (*siteapi.SiteAutomationResource, error) {
@@ -59,12 +54,12 @@ func (h *Handlers) SiteAutomationsUpdate(ctx context.Context, req *siteapi.Updat
 	if err != nil {
 		return nil, err
 	}
-	return savedAutomation(view)
+	return editedAutomation(view)
 }
 
-// savedAutomation maps a saved Automation, which a change answers without its revenue, and attaches
-// the lint warnings of its email steps (ADR 0040).
-func savedAutomation(view automations.EditorView) (*siteapi.SiteAutomationResource, error) {
+// editedAutomation maps an Automation as its editor reads or saves it and attaches the lint warnings
+// of its email steps (ADR 0040).
+func editedAutomation(view automations.EditorView) (*siteapi.SiteAutomationResource, error) {
 	res, err := mapper.AutomationToResource(view.Automation)
 	if err != nil {
 		return nil, err

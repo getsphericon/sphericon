@@ -2,10 +2,12 @@ package events_test
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"sync"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -31,8 +33,9 @@ func TestExternalSourceIdentityIsScopedToItsWorkspace(t *testing.T) {
 		fact := &events.CollectedEvent{WorkspaceID: workspaceID, Action: "receipt.scoped", DedupID: "same-upstream-id"}
 		require.NoError(t, env.Bus.Publish(t.Context(), fact))
 	}
-	n := env.DB.Event.Query().Where(event.Action("receipt.scoped")).CountX(t.Context())
-	assert.Equal(t, 2, n, "one Workspace must not consume another Workspace's upstream identity")
+	rows := env.DB.Event.Query().Where(event.Action("receipt.scoped")).AllX(t.Context())
+	workspaces := lo.Map(rows, func(row *ent.Event, _ int) int64 { return row.WorkspaceID })
+	assert.ElementsMatch(t, []int64{fixtures.AcmeID, fixtures.InitechID}, workspaces)
 }
 
 func (*internalObservation) EventName() string  { return "test.internal_observation" }
@@ -74,7 +77,8 @@ func TestInternalFactRunsItsSubscriberOnceAndRollsBackFailedConsumption(t *testi
 	after = env.DB.Contact.GetX(t.Context(), fixtures.ContactAliceID)
 	assert.Equal(t, "Observed", *after.FirstName)
 	require.NoError(t, env.Bus.Publish(t.Context(), fact))
-	assert.Equal(t, 1, env.DB.Event.Query().Where(event.Action("receipt.handled")).CountX(t.Context()), "only the successful reaction commits its derived fact")
+	receipt := env.DB.Event.Query().Where(event.Action("receipt.handled")).OnlyX(t.Context())
+	assert.EqualValues(t, fixtures.AcmeID, receipt.WorkspaceID)
 }
 
 func TestSimultaneousDuplicateSTOPRunsItsReactionOnce(t *testing.T) {
@@ -96,9 +100,11 @@ func TestSimultaneousDuplicateSTOPRunsItsReactionOnce(t *testing.T) {
 	go func() { first <- env.Bus.Publish(t.Context(), fact) }()
 	testhelper.Receive(t, entered, "the first STOP enters its reaction")
 	results := env.QueueBehind(t, unblock, testhelper.Writer{Name: "duplicate", Run: func() error { return env.Bus.Publish(t.Context(), fact) }})
-	require.NoError(t, testhelper.Receive(t, first, "first publication commits"))
+	firstErr := testhelper.Receive(t, first, "first publication commits")
+	require.NoError(t, firstErr)
 	require.NoError(t, results["duplicate"])
-	assert.Equal(t, 1, scope.Event().Query().Where(event.Action("stop.handled")).CountX(t.Context()))
+	stop := scope.Event().Query().Where(event.Action("stop.handled")).OnlyX(t.Context())
+	assert.EqualValues(t, fixtures.AcmeID, stop.WorkspaceID)
 	row, err := unsubscribes.New().SMSOptOut(t.Context(), scope, fixtures.ContactTexterPhone)
 	require.NoError(t, err)
 	require.NotNil(t, row, "consent is already stopped without asynchronous work")
@@ -129,14 +135,17 @@ func TestFailedSMSReactionRollsBackConsentReceiptAndJobsEvenIfCallerIgnoresTheEr
 	require.NoError(t, err)
 	require.NotNil(t, consent.Confirmation)
 	assert.Nil(t, consent.OptOut)
-	assert.Zero(t, env.QueuedCount(t, events.NameSmsOptOutRecorded, nil))
+	before := env.QueuedMessages(t, events.NameSmsOptOutRecorded)
+	assert.Empty(t, before)
 	fail = false
 	require.NoError(t, env.Bus.Publish(t.Context(), fact))
 	consent, err = testhelper.Module[*confirmations.Module](env).ReadContactSMS(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.ContactTexterID)
 	require.NoError(t, err)
 	assert.Nil(t, consent.Confirmation)
 	require.NotNil(t, consent.OptOut)
-	assert.Equal(t, 1, env.QueuedCount(t, events.NameSmsOptOutRecorded, nil))
+	recorded := testhelper.Queued[*events.SmsOptOutRecorded](t, env, events.NameSmsOptOutRecorded)
+	phones := lo.Map(recorded, func(e *events.SmsOptOutRecorded, _ int) string { return e.Phone })
+	assert.Equal(t, []string{number}, phones)
 }
 
 func TestDistinctSemanticFactsMayShareAnExternalSource(t *testing.T) {
@@ -157,6 +166,18 @@ func TestDistinctProjectedFactsMayShareAnExternalSource(t *testing.T) {
 		require.NoError(t, env.Bus.Publish(t.Context(), fact))
 		require.NoError(t, env.Bus.Publish(t.Context(), fact))
 	}
-	assert.Equal(t, 2, env.DB.Event.Query().Where(event.ActionIn(systemevent.EmailDelivered, systemevent.EmailBounced), event.SourceIDContains("shared-notification")).CountX(t.Context()))
-	assert.Len(t, env.JobsOf(t, jobs.MessageObservationArgs{}.Kind()), 2)
+	actions := env.DB.Scoped(fixtures.AcmeID).Event().Query().Where(event.SourceIDContains("shared-notification")).Select(event.FieldAction).StringsX(t.Context())
+	expected := []string{systemevent.EmailBounced, systemevent.EmailDelivered}
+	assert.ElementsMatch(t, expected, actions)
+	queued := env.JobsOf(t, jobs.MessageObservationArgs{}.Kind())
+	observed := make([]string, 0, len(queued))
+	for _, args := range queued {
+		encoded, err := json.Marshal(args)
+		require.NoError(t, err)
+		var job jobs.MessageObservationArgs
+		require.NoError(t, json.Unmarshal(encoded, &job))
+		assert.EqualValues(t, fixtures.OutboundMessageTrackingSampleID, job.Observation.MessageID)
+		observed = append(observed, job.Observation.Action)
+	}
+	assert.ElementsMatch(t, expected, observed)
 }

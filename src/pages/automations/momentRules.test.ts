@@ -64,7 +64,7 @@ test('a birthday repeats only every year', async () => {
   expect(refusals(schema.safeParse(birthday))).toEqual([
     {
       path: ['recurrence'],
-      message: 'A birthday comes every year, so it can only repeat every year.',
+      message: 'A birthday comes every year, so it can only repeat every year',
     },
   ])
   expect(refusals(schema.safeParse({ ...birthday, recurrence: 'yearly' }))).toEqual([])
@@ -76,7 +76,7 @@ test('an offset holds within the bound on its side of the date', async () => {
 
   expect(refusals(schema.safeParse({ ...TRIAL, sign: -1, days: bound }))).toEqual([])
   expect(refusals(schema.safeParse({ ...TRIAL, sign: -1, days: bound + 1 }))).toEqual([
-    { path: ['days'], message: `Enter at most ${bound} days.` },
+    { path: ['days'], message: `Enter at most ${bound} days` },
   ])
 })
 
@@ -86,7 +86,7 @@ test("a Custom field must be one of the catalogue's datetime fields, once the ca
   const plan: DateDraft = { ...TRIAL, field: { kind: 'customField', key: 'plan' } }
 
   expect(refusals(read.safeParse(plan))).toEqual([
-    { path: ['field'], message: 'plan is not a datetime custom field.' },
+    { path: ['field'], message: 'plan is not a datetime custom field' },
   ])
   expect(refusals(unread.safeParse(plan))).toEqual([])
 })

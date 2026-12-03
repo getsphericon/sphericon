@@ -1,17 +1,7 @@
-import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
-import {
-  handleSiteAutomationsGet,
-  handleSiteAutomationsPublish,
-  handleSiteAutomationsUpdate,
-} from '../../generated/site/msw.gen.ts'
-import type {
-  AutomationPath,
-  AutomationStep,
-  UpdateAutomationInput,
-  WaitForEventCondition,
-} from '../../generated/site/types.gen.ts'
+import { handleSiteAutomationsPublish } from '../../generated/site/msw.gen.ts'
+import type { AutomationStep, WaitForEventCondition } from '../../generated/site/types.gen.ts'
 import {
   draftAutomation,
   nodeButton,
@@ -19,6 +9,7 @@ import {
   renderEditor,
   save,
 } from '../../test/automationEditor.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { stepId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { confirmPublish } from '../../test/publishConfirmation.ts'
@@ -62,33 +53,9 @@ function purchase(arrived: AutomationStep[] = []): AutomationStep {
   }
 }
 
-// Renders the editor over the stored steps, recording the body of every save. The server stores
-// what a save sends, as a stored version reads it back; `hold` keeps a save's answer back until it
-// resolves.
-async function editing(steps: AutomationStep[], hold?: Promise<unknown>) {
-  const bodies: UpdateAutomationInput[] = []
-  const received = Promise.withResolvers<undefined>()
-  let stored = draftAutomation(steps)
-  const { screen } = await renderEditor(
-    stored,
-    handleSiteAutomationsGet(() => HttpResponse.json(stored)),
-    handleSiteAutomationsUpdate(async ({ request }) => {
-      const body = await request.json()
-      bodies.push(body)
-      received.resolve(undefined)
-      await hold
-      // Every Step and path is sent with its id, so the stored version reads as it was sent.
-      const saved: AutomationPath = JSON.parse(JSON.stringify(body.steps))
-      stored = {
-        ...stored,
-        revision: stored.revision + 1,
-        ...(stored.draft === null ? {} : { draft: { ...stored.draft, steps: saved } }),
-      }
-      return HttpResponse.json(stored)
-    }),
-  )
-  const saved = () => bodies.map((body) => body.steps?.steps)
-  return { screen, saved, received: received.promise }
+// Renders the editor over the stored steps.
+async function editing(steps: AutomationStep[]) {
+  return renderEditor(draftAutomation(steps))
 }
 
 test('a Wait for event inserted on the canvas, its Event, timeout and Condition set, saves the Step', async () => {
@@ -97,9 +64,11 @@ test('a Wait for event inserted on the canvas, its Event, timeout and Condition 
   await screen.getByRole('button', { name: 'Add a step here' }).first().click()
   await screen.getByRole('menuitem', { name: 'Wait for event' }).click()
   const panel = panelOf(screen, 'Wait for event')
-  await panel.getByRole('textbox', { name: 'Name' }).fill('purchase')
+  await panel.getByRole('textbox', { name: 'Name' }).fill('opened')
   await panel.getByRole('textbox', { name: 'Timeout (seconds)' }).fill('259200')
-  await panel.getByRole('combobox', { name: 'Event' }).fill('order.created')
+  await panel.getByRole('combobox', { name: 'Event' }).fill('email.opened')
+  await expect.element(panel.getByText(/clicks are a stronger signal/i)).toBeVisible()
+  await expectAccessible()
   await panel.getByRole('button', { name: /Rule/ }).last().click()
   await panel.getByRole('combobox', { name: 'Field' }).last().click()
   await screen.getByRole('option', { name: 'Event property' }).click()
@@ -112,9 +81,9 @@ test('a Wait for event inserted on the canvas, its Event, timeout and Condition 
       {
         id: anyId,
         type: 'wait_for_event',
-        name: 'purchase',
+        name: 'opened',
         timeoutSeconds: 259_200,
-        awaits: { kind: 'event', matchers: [{ action: 'order.created' }], condition: PRO },
+        awaits: { kind: 'event', matchers: [{ action: 'email.opened' }], condition: PRO },
         arrived: { id: anyId, steps: [] },
         timedOut: { id: anyId, steps: [] },
       },
@@ -133,7 +102,15 @@ test('the name is locked once the Wait for event is first saved, with the reason
   await panel.getByRole('textbox', { name: 'Name' }).fill('purchase')
   await panel.getByRole('combobox', { name: 'Event' }).fill('order.created')
   await save(screen)
-  await expect.poll(saved).toHaveLength(1)
+  await expect.poll(saved).toEqual([
+    [
+      expect.objectContaining({
+        type: 'wait_for_event',
+        name: 'purchase',
+        awaits: { kind: 'event', matchers: [{ action: 'order.created' }] },
+      }),
+    ],
+  ])
 
   await expect.element(panel.getByRole('textbox', { name: 'Name' })).toBeDisabled()
   await expect
@@ -144,8 +121,8 @@ test('the name is locked once the Wait for event is first saved, with the reason
 // A name typed while the first Save is pending is no name the server stored: it stays editable, so
 // it can be put back, and locks once it is the stored one again.
 test('a name changed while the first save is pending stays editable until it is the stored one', async () => {
-  const release = Promise.withResolvers<undefined>()
-  const { screen, received } = await editing([], release.promise)
+  const { screen, holdSaves } = await editing([])
+  const gate = holdSaves()
 
   await screen.getByRole('button', { name: 'Add a step here' }).first().click()
   await screen.getByRole('menuitem', { name: 'Wait for event' }).click()
@@ -154,9 +131,9 @@ test('a name changed while the first save is pending stays editable until it is 
   await name.fill('purchase')
   await panel.getByRole('combobox', { name: 'Event' }).fill('order.created')
   await save(screen)
-  await received
+  await gate.received
   await name.fill('order')
-  release.resolve(undefined)
+  gate.release()
 
   await expect.element(screen.getByText('Automation updated')).toBeInTheDocument()
   await expect.element(name).toBeEnabled()
@@ -169,7 +146,7 @@ test('removing a Wait for event whose paths hold Steps asks first, naming how ma
 
   await screen.getByRole('button', { name: 'Remove step' }).first().click()
   await expect
-    .element(screen.getByText('Removing this Wait for event also removes the 2 steps it holds.'))
+    .element(screen.getByText('Removing this Wait for event also removes the 2 steps it holds'))
     .toBeVisible()
   await screen.getByRole('button', { name: 'Remove', exact: true }).click()
   await save(screen)
@@ -214,7 +191,10 @@ test('switching to an open or click adds the unknown path and picks a send Step 
   await expect.element(screen.getByRole('option', { name: /SMS/ })).not.toBeInTheDocument()
   await expect.element(screen.getByRole('option', { name: /Later/ })).not.toBeInTheDocument()
   await screen.getByRole('option', { name: '1. Send email: Welcome' }).click()
+  const warning = panel.getByText(/clicks are a stronger signal/i)
+  await expect.element(warning).toBeVisible()
   await panel.getByText('Clicked').click()
+  await expect.element(warning).not.toBeInTheDocument()
   await save(screen)
 
   const stored = purchase([NUDGE])

@@ -8,27 +8,16 @@ import '@mantine/notifications/styles.css'
 import '@xyflow/react/dist/style.css'
 import '../i18n.ts'
 import { QueryClient } from '@tanstack/react-query'
+import { createMemoryHistory } from '@tanstack/react-router'
 import { http, HttpResponse } from 'msw'
-import { afterEach, beforeAll, beforeEach } from 'vitest'
+import { afterEach, beforeAll } from 'vitest'
 import { cleanup } from 'vitest-browser-react'
-import { userEvent } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 
 import { client } from '../generated/site/client.gen.ts'
-import {
-  handleSiteAuthSigninProviders,
-  handleSiteBrandKitGet,
-  handleSiteIdentitiesList,
-  handleSiteLegalDocumentsSignupItems,
-  handleSiteOptionalConsentsList,
-  handleSitePasskeyLoginBegin,
-  handleSitePasskeysList,
-  handleSiteUserGetMe,
-} from '../generated/site/msw.gen.ts'
 import { client as staffClient } from '../generated/staff/client.gen.ts'
 import { client as staffeeClient } from '../generated/staffee/client.gen.ts'
 import { createAppRouter } from '../router.ts'
-import { UNSAVED_BRAND_KIT } from './payloads.ts'
-import { problem } from './problem.ts'
 import { settled } from './queryClients.ts'
 import { worker } from './worker.ts'
 
@@ -39,7 +28,7 @@ staffeeClient.setConfig({ baseUrl: '/staff' })
 
 // A route object gets its `to`, `fullPath` and parent when a router is built over the generated
 // tree (the app builds one in src/main.tsx); tests read them off the routes they import.
-createAppRouter(new QueryClient())
+createAppRouter(new QueryClient(), createMemoryHistory())
 
 // A native dialog blocks the page, so Vitest answers it with a default (confirm is false) and only
 // warns. The app asks through Mantine modals; one that does not fails the test that opened it.
@@ -84,49 +73,6 @@ beforeAll(async () =>
     },
   }),
 )
-// Every page with a message editor reads the Workspace's Brand kit; a test that is about the kit
-// installs its own handler over this one.
-beforeEach(() => {
-  worker.use(handleSiteBrandKitGet({ body: UNSAVED_BRAND_KIT }))
-  // The login and sign-up pages ask which Sign-in providers are enabled; by default none are.
-  worker.use(handleSiteAuthSigninProviders({ body: { items: [] } }))
-  // The sign-up form asks the Sign-up items in effect; by default the Instance has none.
-  worker.use(handleSiteLegalDocumentsSignupItems({ body: { items: [] } }))
-  // Account settings list the optional consents in effect; by default the Instance has none.
-  worker.use(handleSiteOptionalConsentsList({ body: { items: [] } }))
-  // The account security page lists the User's Linked identities; by default there are none,
-  // and a password to prove a link with.
-  worker.use(
-    handleSiteIdentitiesList({
-      body: { items: [], passwordSet: true, identityProofFresh: false },
-    }),
-  )
-  // ...and their Passkeys; by default none, and a password to prove with.
-  worker.use(
-    handleSitePasskeysList({
-      body: { items: [], available: true, passwordSet: true, identityProofFresh: false },
-    }),
-  )
-  // The header's user menu shows the signed-in User; a test about the User installs its own.
-  worker.use(
-    handleSiteUserGetMe({
-      body: {
-        id: 'UserDefault01',
-        name: 'Test User',
-        email: 'user@example.test',
-        emailVerified: true,
-        timezone: null,
-        regionalFormat: null,
-        signupSurveyDue: false,
-        acceptancesPending: [],
-        createdAt: '2026-01-01T00:00:00Z',
-      },
-    }),
-  )
-  // The login page starts a Passkey ceremony in the background when the browser can autofill
-  // one; by default the Instance offers none, so that begin is refused and the page stays quiet.
-  worker.use(handleSitePasskeyLoginBegin(() => problem(404)))
-})
 // A test may end before its own requests have reached the worker. The worker takes requests in
 // the order the page made them, so a request answered by a handler of its own has passed every
 // earlier one: wait for that, then for the unmocked ones to be recorded, while the test's handlers
@@ -135,12 +81,18 @@ beforeEach(() => {
 // still mounted makes new requests on its own (a cleared query cache reads everything again),
 // which would reach the worker after its handlers are reset.
 const FLUSH_PATH = '/__flush'
+// The viewport the file starts at. A test that needs another width sets it; it is put back after
+// the test, so no later test runs at the size an earlier one left.
+const VIEWPORT = { width: window.innerWidth, height: window.innerHeight }
 afterEach(async () => {
   await cleanup()
   // Playwright's pointer stays where the last test left it. A hover (a tooltip's) would then
   // open on whatever the next test renders under it, so the pointer goes back to the corner.
   // Forced: the body needs no actionability checks, which cost a round trip each.
   await userEvent.unhover(document.body, { force: true })
+  if (window.innerWidth !== VIEWPORT.width || window.innerHeight !== VIEWPORT.height) {
+    await page.viewport(VIEWPORT.width, VIEWPORT.height)
+  }
   await settled()
   worker.use(http.get(FLUSH_PATH, () => new HttpResponse(null)))
   await fetch(FLUSH_PATH)

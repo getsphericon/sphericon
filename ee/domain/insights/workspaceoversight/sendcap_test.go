@@ -19,19 +19,19 @@ import (
 // The Send cap (ADR 0067) a Staff member sets on a Workspace from the console, on an Instance that
 // has Send caps (the harness's default Mode), and its absence on a self-hosted one.
 
-func (h *harness) trySetSendCap(t *testing.T, c *staffeeapi.Client, id string, perDay int32) (*staffeeapi.StaffSendCapChange, error) {
+func (h *harness) trySetSendCap(t *testing.T, c *staffeeapi.Client, id int64, perDay int32) (*staffeeapi.StaffSendCapChange, error) {
 	t.Helper()
 	return c.StaffWorkspacesSetSendCap(t.Context(), &staffeeapi.StaffSendCapInput{PerDay: staffeeapi.MaxPerDay(perDay)},
-		staffeeapi.StaffWorkspacesSetSendCapParams{WorkspaceId: staffeeapi.WorkspaceId(id)})
+		staffeeapi.StaffWorkspacesSetSendCapParams{WorkspaceId: staffeeapi.EntityId(id)})
 }
 
-func (h *harness) tryClearSendCap(t *testing.T, c *staffeeapi.Client, id string) (*staffeeapi.StaffSendCapChange, error) {
+func (h *harness) tryClearSendCap(t *testing.T, c *staffeeapi.Client, id int64) (*staffeeapi.StaffSendCapChange, error) {
 	t.Helper()
-	return c.StaffWorkspacesClearSendCap(t.Context(), staffeeapi.StaffWorkspacesClearSendCapParams{WorkspaceId: staffeeapi.WorkspaceId(id)})
+	return c.StaffWorkspacesClearSendCap(t.Context(), staffeeapi.StaffWorkspacesClearSendCapParams{WorkspaceId: staffeeapi.EntityId(id)})
 }
 
 // setSendCap is trySetSendCap for a call that is expected to succeed.
-func (h *harness) setSendCap(t *testing.T, c *staffeeapi.Client, id string, perDay int32) *staffeeapi.StaffSendCapChange {
+func (h *harness) setSendCap(t *testing.T, c *staffeeapi.Client, id int64, perDay int32) *staffeeapi.StaffSendCapChange {
 	t.Helper()
 	res, err := h.trySetSendCap(t, c, id, perDay)
 	require.NoError(t, err)
@@ -39,16 +39,16 @@ func (h *harness) setSendCap(t *testing.T, c *staffeeapi.Client, id string, perD
 }
 
 // clearSendCap is tryClearSendCap for a call that is expected to succeed.
-func (h *harness) clearSendCap(t *testing.T, c *staffeeapi.Client, id string) *staffeeapi.StaffSendCapChange {
+func (h *harness) clearSendCap(t *testing.T, c *staffeeapi.Client, id int64) *staffeeapi.StaffSendCapChange {
 	t.Helper()
 	res, err := h.tryClearSendCap(t, c, id)
 	require.NoError(t, err)
 	return res
 }
 
-func (h *harness) workspaceDetail(t *testing.T, c *staffeeapi.Client, id string) *staffeeapi.StaffWorkspaceDetailResource {
+func (h *harness) workspaceDetail(t *testing.T, c *staffeeapi.Client, id int64) *staffeeapi.StaffWorkspaceDetailResource {
 	t.Helper()
-	w, err := c.StaffWorkspacesGet(t.Context(), staffeeapi.StaffWorkspacesGetParams{WorkspaceId: staffeeapi.WorkspaceId(id)})
+	w, err := c.StaffWorkspacesGet(t.Context(), staffeeapi.StaffWorkspacesGetParams{WorkspaceId: staffeeapi.EntityId(id)})
 	require.NoError(t, err)
 	return w
 }
@@ -71,21 +71,21 @@ func TestAStaffMemberSetsChangesAndClearsAWorkspacesSendCap(t *testing.T) {
 	h := newHarness(t)
 	c, _ := h.staffSession(t)
 
-	before := h.workspaceDetail(t, c, fixtures.AcmePublicID)
+	before := h.workspaceDetail(t, c, fixtures.AcmeID)
 	require.True(t, before.SendCap.IsSet(), "an Instance with Send caps shows the Send cap")
 	assert.True(t, before.SendCap.Value.PerDay.IsNull(), "a Workspace starts with none")
 
-	set := h.setSendCap(t, c, fixtures.AcmePublicID, 500)
+	set := h.setSendCap(t, c, fixtures.AcmeID, 500)
 	assert.True(t, set.Changed)
 	assert.Equal(t, staffeeapi.NewNilMaxPerDay(500), set.SendCap.PerDay)
 
-	changed := h.setSendCap(t, c, fixtures.AcmePublicID, 2000)
-	afterChange := h.workspaceDetail(t, c, fixtures.AcmePublicID)
+	changed := h.setSendCap(t, c, fixtures.AcmeID, 2000)
+	afterChange := h.workspaceDetail(t, c, fixtures.AcmeID)
 	assert.True(t, changed.Changed)
 	assert.Equal(t, staffeeapi.NewNilMaxPerDay(2000), afterChange.SendCap.Value.PerDay)
 
-	cleared := h.clearSendCap(t, c, fixtures.AcmePublicID)
-	afterClear := h.workspaceDetail(t, c, fixtures.AcmePublicID)
+	cleared := h.clearSendCap(t, c, fixtures.AcmeID)
+	afterClear := h.workspaceDetail(t, c, fixtures.AcmeID)
 	assert.True(t, cleared.Changed)
 	assert.True(t, cleared.SendCap.PerDay.IsNull())
 	assert.True(t, afterClear.SendCap.Value.PerDay.IsNull())
@@ -107,11 +107,11 @@ func TestSettingTheSameSendCapAndClearingNoneChangeNothing(t *testing.T) {
 	h := newHarness(t)
 	c, _ := h.staffSession(t)
 
-	none := h.clearSendCap(t, c, fixtures.AcmePublicID)
+	none := h.clearSendCap(t, c, fixtures.AcmeID)
 	assert.False(t, none.Changed, "a Workspace with no Send cap stays as it was")
 
-	h.setSendCap(t, c, fixtures.AcmePublicID, 500)
-	same := h.setSendCap(t, c, fixtures.AcmePublicID, 500)
+	h.setSendCap(t, c, fixtures.AcmeID, 500)
+	same := h.setSendCap(t, c, fixtures.AcmeID, 500)
 	assert.False(t, same.Changed)
 	assert.Equal(t, staffeeapi.NewNilMaxPerDay(500), same.SendCap.PerDay)
 
@@ -129,18 +129,18 @@ func TestTheSendCapShowsTheWorkspacesSendsOfTheLast24Hours(t *testing.T) {
 	// Three sends inside the window: two through the default Integration and one through the SES
 	// one; the older ones are outside it.
 	const sent = 3
-	uncapped := h.workspaceDetail(t, c, fixtures.AcmePublicID)
+	uncapped := h.workspaceDetail(t, c, fixtures.AcmeID)
 	assert.Equal(t, int32(sent), uncapped.SendCap.Value.SentLast24h, "without a Send cap too")
 
-	set := h.setSendCap(t, c, fixtures.AcmePublicID, 500)
-	capped := h.workspaceDetail(t, c, fixtures.AcmePublicID)
+	set := h.setSendCap(t, c, fixtures.AcmeID, 500)
+	capped := h.workspaceDetail(t, c, fixtures.AcmeID)
 	assert.Equal(t, staffeeapi.StaffSendCap{PerDay: staffeeapi.NewNilMaxPerDay(500), SentLast24h: sent}, set.SendCap)
 	assert.Equal(t, set.SendCap, capped.SendCap.Value)
 
-	cleared := h.clearSendCap(t, c, fixtures.AcmePublicID)
+	cleared := h.clearSendCap(t, c, fixtures.AcmeID)
 	assert.Equal(t, int32(sent), cleared.SendCap.SentLast24h)
 
-	globex := h.workspaceDetail(t, c, fixtures.GlobexPublicID).SendCap.Value
+	globex := h.workspaceDetail(t, c, fixtures.GlobexID).SendCap.Value
 	assert.Equal(t, int32(1), globex.SentLast24h, "each Workspace counts only its own sends")
 }
 
@@ -148,9 +148,9 @@ func TestTheSendCapOfAnUnknownWorkspaceIsNotFound(t *testing.T) {
 	h := newHarness(t)
 	c, _ := h.staffSession(t)
 
-	_, err := h.trySetSendCap(t, c, "Zz9Zz9Zz", 500)
+	_, err := h.trySetSendCap(t, c, 999999, 500)
 	testhelper.StaffeeRefusal(t, err, http.StatusNotFound)
-	_, err = h.tryClearSendCap(t, c, "Zz9Zz9Zz")
+	_, err = h.tryClearSendCap(t, c, 999999)
 	testhelper.StaffeeRefusal(t, err, http.StatusNotFound)
 }
 
@@ -161,9 +161,9 @@ func TestASelfHostedInstanceHasNoSendCapInTheConsole(t *testing.T) {
 	c, _ := h.staffSession(t)
 	h.env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetSendCap(500).ExecX(t.Context())
 
-	_, setErr := h.trySetSendCap(t, c, fixtures.AcmePublicID, 1000)
-	_, clearErr := h.tryClearSendCap(t, c, fixtures.AcmePublicID)
-	detail := h.workspaceDetail(t, c, fixtures.AcmePublicID)
+	_, setErr := h.trySetSendCap(t, c, fixtures.AcmeID, 1000)
+	_, clearErr := h.tryClearSendCap(t, c, fixtures.AcmeID)
+	detail := h.workspaceDetail(t, c, fixtures.AcmeID)
 	entries, _ := sendCapChanges(t, h.env)
 	testhelper.StaffeeRefusal(t, setErr, http.StatusNotFound)
 	testhelper.StaffeeRefusal(t, clearErr, http.StatusNotFound)

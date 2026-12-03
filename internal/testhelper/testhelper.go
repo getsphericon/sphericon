@@ -14,24 +14,21 @@ import (
 	"net/netip"
 	"os"
 	"path/filepath"
+	"strconv"
 	"sync"
 	"testing"
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
 
+	"github.com/riverqueue/river"
 	"github.com/samber/do/v2"
-
-	"net/http/httptest"
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ee"
-	"github.com/getsphericon/sphericon/ee/domain/identity/servicecredentials"
 	"github.com/getsphericon/sphericon/ee/domain/insights/abusedetector"
-	"github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
 	eejobs "github.com/getsphericon/sphericon/ee/jobs"
 	"github.com/getsphericon/sphericon/ee/licensekey"
 	"github.com/getsphericon/sphericon/ee/usecase/auditlogretention"
@@ -39,7 +36,6 @@ import (
 	apisite "github.com/getsphericon/sphericon/internal/api/site"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/identity/noticedelivery"
 	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -47,8 +43,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
-	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
@@ -93,22 +89,8 @@ type testProcess struct {
 	cleaner *dbcleaner.Cleaner // the leased database, kept for as long as the process runs
 }
 
-// FixtureIDKey is the id key of the fixtures' Instance row (fixtures/instance_state.yml), which a
-// test process seals and opens the public ids with (internal/kernel/publicid), as the server does
-// with its database's key.
-var FixtureIDKey = []byte{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15}
-
-// The blank variable sets the fixtures' id key while the package is initialized, before any test
-// package's variables are built, so one may hold a public id (ID).
-var _ = func() bool {
-	if err := publicid.Use(FixtureIDKey); err != nil {
-		panic(err)
-	}
-	return true
-}()
-
-// ID is the public form of a key, as the APIs show it and a raw request's path names it.
-func ID[N ~int64 | ~int](key N) string { return publicid.Encode(int64(key)) }
+// ID is a key as the APIs show it, a decimal string, and as a raw request's path names it.
+func ID[N ~int64 | ~int](key N) string { return strconv.FormatInt(int64(key), 10) }
 
 // process leases this process's database, on the first call of the process, and points
 // SPHERICON_DATABASE_URL at it.
@@ -166,21 +148,17 @@ type TestEnv struct {
 	// ceremony (ADR 0051).
 	AppURL string
 
-	edition *ee.Edition // the EE parts, built like the composition root builds them
-	// license is the Instance's License, which the Edition's consumers check (EditionJobs).
-	license *licensekey.License
+	buildWorkers func(testing.TB) performers // builds the workers of PerformEnqueuedJobs (workers)
+	workers      performers                  // built once per env, at the first job worked, as the job client registers each once
+	tb           testing.TB                  // the test, for the Notices' jobs SystemMail works before a read
+	// riverClient is river's insert-only client over SQLDB (RiverClientOn), which the job helpers
+	// queue and read through.
+	riverClient *river.Client[*sql.Tx]
 
-	performers func(testing.TB) performers // the workers of PerformEnqueuedJobs
-	tb         testing.TB                  // the test, for the Notices' jobs SystemMail works before a read
-
-	injector  do.Injector // the Instance's container, which Module reads
-	jwtSecret string      // for tokens a test needs in a state the Tracker never mints
+	injector do.Injector // the Instance's container, which Module reads
 	// committed is whether the env rides a database of its own whose writes commit (Committed)
 	// rather than the test's rolled-back transaction.
 	committed bool
-
-	now        func() time.Time // the clock the server checks site session expiry against
-	sessionTTL time.Duration    // SPHERICON_SESSION_TTL, the lifetime of the site tokens tests mint
 
 	// Captured sends of the jobs tests work at once, for assertions.
 	SystemMail   *CapturingSender // the Notices (welcome, …), sent through the System sender
@@ -201,13 +179,6 @@ type TestEnv struct {
 
 	// Confirmations records the subscription URLs a Preset's confirm action fetched.
 	Confirmations *Confirmations
-
-	// StaffEnterprise is the module of the Staff console's Enterprise sections and of the
-	// service endpoints; it refuses every call on an unlicensed env.
-	StaffEnterprise *workspaceoversight.Module
-	// ServiceCredentials is the module of the service endpoints' Service credentials (ADR
-	// 0026); it refuses every call on an unlicensed env.
-	ServiceCredentials *servicecredentials.Module
 }
 
 // TrackingCNAMETarget is the edge host the test instance names for Tracking domain CNAMEs
@@ -347,6 +318,10 @@ func WithoutStaffSecret() Option { return func(s *setup) { s.cfg.StaffJWTSecret 
 // WithStaffVolumeFloor sets the fewest sends in the Staff console's window for a
 // rate to be defined, so a test crosses the floor with a handful of fixture Events.
 func WithStaffVolumeFloor(n int) Option { return func(s *setup) { s.cfg.AbuseVolumeFloor = n } }
+
+// WithComplaintRateFloor sets the fewest counted deliveries in a window for the Complaint rate
+// to be defined (ADR 0185), so a test crosses the floor with a handful of Events.
+func WithComplaintRateFloor(n int) Option { return func(s *setup) { s.cfg.ComplaintRateFloor = n } }
 
 // WithMode runs the test Instance in a Mode, with every setting the Mode decides.
 func WithMode(m config.Mode) Option { return func(s *setup) { s.cfg.ApplyMode(m) } }
@@ -548,39 +523,32 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		add(tb, p, txDB, ws, jobs.NewEvaluateRulesWorker(client, do.MustInvoke[*rules.Module](injector)))
 		// The Actions of the Firings the evaluation makes, so a chain runs through a Rule too.
 		add(tb, p, txDB, ws, jobs.NewRunRuleActionsWorker(client, do.MustInvoke[*rules.Module](injector),
-			jobs.RuleActionRunners(do.MustInvoke[*outboundmessages.Module](injector), do.MustInvoke[*contacts.Module](injector), do.MustInvoke[*automations.StepExecution](injector))))
+			do.MustInvoke[*automations.StepExecution](injector)))
 		add(tb, p, txDB, ws, eejobs.NewEntryEventWorker(edition.Audit))
 		add(tb, p, txDB, ws, eejobs.NewErasureEventWorker(edition.Erasures))
 		return p
 	}
 
 	env := &TestEnv{
-		AppURL:          cfg.AppURL.String(),
-		DB:              do.MustInvoke[*ent.Client](injector),
-		SQLDB:           txDB,
-		Bus:             do.MustInvoke[*events.Bus](injector),
-		Server:          handler.Handler,
-		Internal:        internal.Handler,
-		Tracker:         do.MustInvoke[*messagetoken.Tracker](injector),
-		Cipher:          do.MustInvoke[*secrets.Cipher](injector),
-		edition:         edition,
-		license:         lic,
-		performers:      workers,
-		injector:        injector,
-		committed:       st.database != nil,
-		jwtSecret:       cfg.JWTSecret,
-		now:             st.now,
-		sessionTTL:      cfg.SessionTTL,
-		SystemMail:      systemMail,
-		CustomerMail:    customerMail,
-		SES:             fakeSES,
-		Telegram:        botAPI,
-		Twilio:          twilioAPI,
-		PrivateRelay:    relay,
-		Confirmations:   confirmations,
-		StaffEnterprise: edition.Staff,
-
-		ServiceCredentials: edition.ServiceCredentials,
+		AppURL:        cfg.AppURL.String(),
+		DB:            do.MustInvoke[*ent.Client](injector),
+		SQLDB:         txDB,
+		Bus:           do.MustInvoke[*events.Bus](injector),
+		Server:        handler.Handler,
+		Internal:      internal.Handler,
+		Tracker:       do.MustInvoke[*messagetoken.Tracker](injector),
+		Cipher:        do.MustInvoke[*secrets.Cipher](injector),
+		buildWorkers:  workers,
+		riverClient:   RiverClientOn(t, txDB),
+		injector:      injector,
+		committed:     st.database != nil,
+		SystemMail:    systemMail,
+		CustomerMail:  customerMail,
+		SES:           fakeSES,
+		Telegram:      botAPI,
+		Twilio:        twilioAPI,
+		PrivateRelay:  relay,
+		Confirmations: confirmations,
 	}
 	// The Notices a request's events call for are sent by the time a test reads them.
 	env.tb = t
@@ -588,21 +556,14 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 	return env
 }
 
-// CoreHolds is the holds module of an instance that ignores Staff holds (no `staff` license),
-// for a test under testing/synctest: fake time starts in 2000, before the real-clock expiry
-// of the fixture holds, which would read active there.
-func (env *TestEnv) CoreHolds() *holds.Holds {
-	return holds.New(func() bool { return false }, 0, time.Now)
-}
-
 // CapturingSender is a messaging.EmailSender that records sends for assertions.
-// Set Err to make Send fail with it — used to drive the send-path error branches
+// SetErr makes Send fail — used to drive the send-path error branches
 // (e.g. the verified-domain gate) that the real providers are stubbed out of.
 type CapturingSender struct {
 	duringSend func()
 	mu         sync.Mutex
 	sent       []messaging.EmailMessage
-	Err        error
+	err        error
 
 	// pending works the Notices' jobs waiting in the queue before a read, so a test reads the mail
 	// its request queued as sent (SystemMail); nil for a sender no job sends through.
@@ -613,7 +574,7 @@ type CapturingSender struct {
 func (s *CapturingSender) SetErr(err error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.Err = err
+	s.err = err
 }
 
 // DefaultFrom is the integration-configured sender the fixtures' default
@@ -629,8 +590,8 @@ func (s *CapturingSender) Send(_ context.Context, msg messaging.EmailMessage) (m
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if s.Err != nil {
-		return messaging.Receipt{}, s.Err
+	if s.err != nil {
+		return messaging.Receipt{}, s.err
 	}
 	s.sent = append(s.sent, msg)
 	return messaging.Receipt{MessageID: fmt.Sprintf("<test-%d@sphericon.test>", len(s.sent))}, nil
@@ -692,19 +653,22 @@ func (env *TestEnv) Transport(extraHeaders map[string]string) ht.Client {
 	return injectClient{handler: env.Server, headers: extraHeaders}
 }
 
+// injectClient serves each request straight from handler with headers set, as an ogen client
+// (Do) and as an http.RoundTripper (the MCP client's).
 type injectClient struct {
 	handler http.Handler
 	headers map[string]string
 }
 
 func (c injectClient) Do(r *http.Request) (*http.Response, error) {
+	r = r.Clone(r.Context())
 	for k, v := range c.headers {
 		r.Header.Set(k, v)
 	}
-	rec := httptest.NewRecorder()
-	c.handler.ServeHTTP(rec, r)
-	return rec.Result(), nil
+	return ServeHandler(c.handler, r).Result(), nil
 }
+
+func (c injectClient) RoundTrip(r *http.Request) (*http.Response, error) { return c.Do(r) }
 
 // newCleaner is a Cleaner of a database of the process's own, leased next to the one at url and
 // cloned from a schema-only template (postgres.WithTemplate of dbcleaner), so packages run in
@@ -793,7 +757,8 @@ var testPresets = sync.OnceValues(func() (*preset.Registry, error) {
 // addScheduled registers the workers of the scheduled work a test runs: the Integration quota
 // refresh, the release of a deleted Telegram bot's webhook, the Sending domain check, message
 // retention's daily tick with the prune of one Workspace it queues (ADR 0143), and the CSV
-// import's run with its hourly sweep and the check of a run's job it queues (ADR 0138).
+// import's run with its hourly sweep and the check of a run's job it queues (ADR 0138), and the
+// Mailbox providers' sweep and lookup (ADR 0185).
 func addScheduled(tb testing.TB, p performers, sqlDB *sql.DB, client *ent.Client, injector do.Injector) {
 	tb.Helper()
 	ws := do.MustInvoke[*workspaces.Module](injector)
@@ -806,9 +771,13 @@ func addScheduled(tb testing.TB, p performers, sqlDB *sql.DB, client *ent.Client
 	add(tb, p, sqlDB, ws, jobs.NewAttentionTickWorker(client, do.MustInvoke[*webhookendpoints.Module](injector)))
 	add(tb, p, sqlDB, ws, jobs.NewObserveAttentionWorker(client, do.MustInvoke[*needsattentionreport.UseCase](injector)))
 	retention := do.MustInvoke[*messageretention.UseCase](injector)
-	add(tb, p, sqlDB, ws, jobs.NewPruneTrackingAttemptsWorker(client, do.MustInvoke[app.Clock](injector)))
+	add(tb, p, sqlDB, ws, jobs.NewPruneWorker[jobs.PruneTrackingAttemptsArgs](jobs.Deps{Ent: client, Clock: do.MustInvoke[app.Clock](injector)}))
 	add(tb, p, sqlDB, ws, jobs.NewPruneMessagesWorker(retention))
 	add(tb, p, sqlDB, ws, jobs.NewPruneWorkspaceMessagesWorker(retention))
+	// The Mailbox providers' sweep and lookup (ADR 0185), which LookUpMailboxProviders runs.
+	mailbox := do.MustInvoke[*mailboxproviders.Module](injector)
+	add(tb, p, sqlDB, ws, jobs.NewSweepRecipientDomainsWorker(mailbox))
+	add(tb, p, sqlDB, ws, jobs.NewLookUpRecipientDomainsWorker(mailbox))
 	// The Edition's ticks over every Workspace and the job each fans out into (ADR 0144).
 	edition := do.MustInvoke[*ee.Edition](injector)
 	auditRetention := do.MustInvoke[*auditlogretention.UseCase](injector)
@@ -819,4 +788,9 @@ func addScheduled(tb testing.TB, p performers, sqlDB *sql.DB, client *ent.Client
 	add(tb, p, sqlDB, ws, eejobs.NewWorkspaceUsageRefreshWorker(edition.Usage))
 	add(tb, p, sqlDB, ws, eejobs.NewAbuseDetectionWorker(detector))
 	add(tb, p, sqlDB, ws, eejobs.NewWorkspaceAbuseDetectionWorker(detector))
+}
+
+// MailRecipients is the To address of each sent message, in the order they were sent.
+func MailRecipients(msgs []messaging.EmailMessage) []string {
+	return lo.Map(msgs, func(m messaging.EmailMessage, _ int) string { return m.To })
 }

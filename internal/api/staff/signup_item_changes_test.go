@@ -35,7 +35,8 @@ func deleteItem(t *testing.T, c *staffapi.Client, id staffapi.EntityId) error {
 // deleted deletes the item, which must succeed.
 func deleted(t *testing.T, c *staffapi.Client, id staffapi.EntityId) {
 	t.Helper()
-	require.NoError(t, deleteItem(t, c, id), "the item is deleted")
+	err := deleteItem(t, c, id)
+	require.NoError(t, err, "the item is deleted")
 }
 
 // listedKeys is the keys of the items the console lists, in their order.
@@ -118,7 +119,8 @@ func TestADeletedItemIsNotPartOfTheOrder(t *testing.T) {
 	_, withDeleted := reorder(t, c, fixtures.OperatorNewsID, fixtures.DataNoticeID, fixtures.ServiceTermsID)
 	list, err := reorder(t, c, fixtures.OperatorNewsID, fixtures.ServiceTermsID)
 
-	assert.Equal(t, []string{"ids"}, refusedFields(t, withDeleted), "a deleted item is not in the order")
+	refused := refusedFields(t, withDeleted)
+	assert.Equal(t, []string{"ids"}, refused, "a deleted item is not in the order")
 	require.NoError(t, err)
 	listed := lo.Map(list.Items, func(it staffapi.StaffSignupItemResource, _ int) staffapi.SignupItemKey { return it.Key })
 	assert.Equal(t, []staffapi.SignupItemKey{fixtures.OperatorNewsKey, fixtures.ServiceTermsKey}, listed)
@@ -142,7 +144,8 @@ func TestAnOrderThatIsNotEveryItemOnceIsRefused(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			_, err := reorder(t, c, ids...)
 
-			assert.Equal(t, []string{"ids"}, refusedFields(t, err))
+			refused := refusedFields(t, err)
+			assert.Equal(t, []string{"ids"}, refused)
 			asked := h.askedKeys(t)
 			assert.Equal(t, []siteapi.SignupItemKey{fixtures.ServiceTermsKey, fixtures.OperatorNewsKey, fixtures.DataNoticeKey}, asked, "the order is unchanged")
 		})
@@ -173,7 +176,8 @@ func TestABlankTitleIsRefused(t *testing.T) {
 
 	_, err := tryUpdate(t, c, fixtures.ServiceTermsID, staffapi.StaffSignupItemUpdate{Title: staffapi.NewOptSignupItemTitle("   ")})
 
-	assert.Equal(t, []string{"title"}, refusedFields(t, err))
+	refused := refusedFields(t, err)
+	assert.Equal(t, []string{"title"}, refused)
 	after := h.visibleItems(t)
 	assert.Equal(t, before, after, "the title is unchanged")
 }
@@ -188,7 +192,8 @@ func TestADeletedItemLeavesTheFormItsPageAndTheListButKeepsItsVersionsAndAnswers
 	asked := h.askedKeys(t)
 	assert.Equal(t, []siteapi.SignupItemKey{fixtures.DataNoticeKey}, asked)
 	testhelper.SiteRefusal(t, errOf(h.publicDocument(t, fixtures.ServiceTermsKey)), http.StatusNotFound, "a deleted item has no public page")
-	assert.Equal(t, []staffapi.SignupItemKey{fixtures.DataNoticeKey}, listedKeys(t, c), "the console no longer lists it")
+	consoleKeys := listedKeys(t, c)
+	assert.Equal(t, []staffapi.SignupItemKey{fixtures.DataNoticeKey}, consoleKeys, "the console no longer lists it")
 	item := getItem(t, c, fixtures.ServiceTermsID)
 	assert.True(t, item.DiscardedAt.Set, "it is still read by id, deleted")
 	listed := versions(t, c, fixtures.ServiceTermsID)
@@ -222,7 +227,8 @@ func TestTheMailingsConsentIsNotDeletedWhileItIsMarked(t *testing.T) {
 	update(t, c, fixtures.OperatorNewsID, staffapi.StaffSignupItemUpdate{MailingsConsent: staffapi.NewOptBool(false)})
 	deleted(t, c, fixtures.OperatorNewsID)
 
-	assert.Equal(t, []string{"mailingsConsent"}, refusedFields(t, refused))
+	refusedOn := refusedFields(t, refused)
+	assert.Equal(t, []string{"mailingsConsent"}, refusedOn)
 	assert.False(t, kept.DiscardedAt.Set, "the marked item is kept")
 	unmarked := getItem(t, c, fixtures.OperatorNewsID)
 	assert.True(t, unmarked.DiscardedAt.Set, "once unmarked it is deleted")

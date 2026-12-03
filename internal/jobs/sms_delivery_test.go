@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -46,7 +47,8 @@ func TestAnSMSBroadcastsDeliveredAndUndeliveredFiguresMatchTheReports(t *testing
 	ctx := t.Context()
 	account := env.LacunaTwilio(t)
 	id := int64(fixtures.BroadcastLacunaSmsHelloID)
-	require.NoError(t, env.SendBroadcastThrough(t, env.OutboundModule(), id))
+	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
+	require.NoError(t, sendErr)
 
 	adaText := textOf(t, env, fixtures.ContactLacunaAdaPhone)
 	beaText := textOf(t, env, fixtures.ContactLacunaBeaPhone)
@@ -77,13 +79,15 @@ func TestAnAutomationTriggeredByAnUndeliveredTextEnrollsItsContact(t *testing.T)
 	ctx := t.Context()
 	account := env.LacunaTwilio(t)
 	id := int64(fixtures.BroadcastLacunaSmsHelloID)
-	require.NoError(t, env.SendBroadcastThrough(t, env.OutboundModule(), id))
+	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
+	require.NoError(t, sendErr)
 
 	text := textOf(t, env, fixtures.ContactLacunaAdaPhone)
 	reportStatus(t, env, account, text, "undelivered", "30007")
 	onlyEnvelope(t, env, systemevent.SmsUndelivered)
 	triggers := triggersOn(t, env, systemevent.SmsUndelivered)
-	require.Len(t, triggers, 1)
+	triggered := triggerContacts(triggers)
+	require.Equal(t, []int64{fixtures.ContactLacunaAdaID}, triggered)
 	require.NoError(t, jobs.NewEvaluateTriggerWorker(env.DB, testhelper.Module[*automations.StepExecution](env)).Work(ctx, job(triggers[0])))
 
 	run, err := env.DB.AutomationRun.Query().

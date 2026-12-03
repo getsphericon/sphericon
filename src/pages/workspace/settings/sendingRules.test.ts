@@ -27,8 +27,8 @@ const defaults: SiteSendingRulesResource = {
       channel: 'sms',
       country: null,
       hours: [
-        { day: 'monday', opensAt: 480, closesAt: 1200 },
-        { day: 'saturday', opensAt: 600, closesAt: 1440 },
+        { day: 'monday', startMinute: 480, endMinute: 1200 },
+        { day: 'saturday', startMinute: 600, endMinute: 1440 },
       ],
     },
   ],
@@ -49,8 +49,8 @@ test('a window that closes at 00:00 closes at midnight at the end of the day', (
 
   expect(values.sendingWindows[0]?.days.saturday).toEqual({
     open: true,
-    opensAt: '10:00',
-    closesAt: '00:00',
+    startMinute: '10:00',
+    endMinute: '00:00',
   })
   expect(values.sendingWindows[0]?.days.sunday.open).toBe(false)
 })
@@ -91,13 +91,13 @@ test('a window that never opens, or closes before it opens, is refused', () => {
     day.open = false
   }
   const backwards = { ...newWindow(), country: 'FR' }
-  backwards.days.monday = { open: true, opensAt: '20:00', closesAt: '08:00' }
+  backwards.days.monday = { open: true, startMinute: '20:00', endMinute: '08:00' }
 
   const result = schema.safeParse({ frequencyCaps: [], sendingWindows: [closed, backwards] })
 
   expect(result.error?.issues.map((issue) => [issue.path.join('.'), issue.message])).toEqual([
     ['sendingWindows.0.country', 'never opens'],
-    ['sendingWindows.1.days.monday.closesAt', 'closes after opens'],
+    ['sendingWindows.1.days.monday.endMinute', 'closes after opens'],
   ])
 })
 
@@ -145,8 +145,8 @@ test('a refusal the server reports is placed on the field the form shows for it'
 
   expect(
     [
-      'sendingWindows.1.hours.0.closesAt',
-      'sendingWindows.1.hours.1.opensAt',
+      'sendingWindows.1.hours.0.endMinute',
+      'sendingWindows.1.hours.1.startMinute',
       'sendingWindows.1.hours.2.day',
       'sendingWindows.0.hours',
       'sendingWindows.1.channel',
@@ -154,8 +154,8 @@ test('a refusal the server reports is placed on the field the form shows for it'
       'frequencyCaps.0.periodMinutes',
     ].map((path) => formPathOf(path, values)),
   ).toEqual([
-    'sendingWindows.1.days.tuesday.closesAt',
-    'sendingWindows.1.days.thursday.opensAt',
+    'sendingWindows.1.days.tuesday.endMinute',
+    'sendingWindows.1.days.thursday.startMinute',
     'sendingWindows.1.days.friday.open',
     'sendingWindows.0.country',
     'sendingWindows.1.country',

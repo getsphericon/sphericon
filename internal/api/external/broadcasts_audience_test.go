@@ -228,7 +228,9 @@ func TestExternalScheduleRefusesAnAudienceItCannotCount(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, audienceScopes...)
 	broken := `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"nope","test":{"kind":"text","operator":"eq","value":"x"}}]}`
-	require.NoError(t, env.DB.Segment.UpdateOneID(fixtures.SegmentProPlanID).SetCondition(testhelper.SegmentCondition(t, broken)).Exec(t.Context()))
+	brokenCondition := testhelper.SegmentCondition(t, broken)
+	err := env.DB.Segment.UpdateOneID(fixtures.SegmentProPlanID).SetCondition(brokenCondition).Exec(t.Context())
+	require.NoError(t, err)
 	id := entityIDString(fixtures.BroadcastProSegmentID)
 	read, err := c.BroadcastsGet(t.Context(), externalapi.BroadcastsGetParams{ID: id})
 	require.NoError(t, err)

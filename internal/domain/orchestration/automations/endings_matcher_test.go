@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/automationrun"
+	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -51,9 +52,8 @@ func collected(contactID int64, action string, at time.Time, properties map[stri
 // onlyRunOf is the status of the Contact's one Enrollment in the Automation.
 func onlyRunOf(t *testing.T, env *testhelper.TestEnv, automationID, contactID int64) automationrun.Status {
 	t.Helper()
-	runs := runsOf(t, env, automationID, contactID)
-	require.Len(t, runs, 1)
-	return runs[0].Status
+	run := onlyRun(t, env, automationID, contactID)
+	return run.Status
 }
 
 // handLast hands the last stored Event of the action to the Automations again, as a redelivered
@@ -209,8 +209,10 @@ func firedOn(
 	sourceID = *stored[len(stored)-1].SourceID
 	fired, err := m.Evaluate(ctx, s, rules.Event{ContactID: contactID, Action: action, SourceID: sourceID, RecordedAt: time.Now()})
 	require.NoError(t, err)
-	require.Len(t, fired, 1)
-	return fired[0], sourceID
+	firing, err := s.RuleFiring().Query().Where(rulefiring.RuleID(r.ID)).Only(ctx)
+	require.NoError(t, err)
+	require.Equal(t, []int64{firing.ID}, fired)
+	return firing.ID, sourceID
 }
 
 // A Rule's Enroll Action that fired on an Event is begun by that Event as a Trigger's Enrollment is

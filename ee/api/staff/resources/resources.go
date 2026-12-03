@@ -51,7 +51,6 @@ const PeriodLayout = "2006-01"
 type StaffConverter interface {
 	// The console's view of a Workspace: metadata and suspension state only. The Staff
 	// member sees the real actor id, which a customer never does.
-	// goverter:map PublicID ID
 	// goverter:map AbuseExempt Exempt
 	// goverter:map . Warned | abuseWarned
 	// goverter:map . Suspension | workspaceSuspension
@@ -60,7 +59,6 @@ type StaffConverter interface {
 	// The detail page is the metadata of WorkspaceToResource plus figures read through other
 	// modules (the active holds, the abuse state, the deliverability counts): the handler
 	// attaches them, each through its own converter method.
-	// goverter:map PublicID ID
 	// goverter:map AbuseExempt Exempt
 	// goverter:map . Warned | abuseWarned
 	// goverter:map . Suspension | workspaceSuspension
@@ -177,7 +175,6 @@ type ServiceConverter interface {
 	HoldsToResources(source []*ent.Hold) []serviceapi.HoldResource
 
 	// The owners are the feed entry's, which the mapper cannot see: the handler attaches them.
-	// goverter:map PublicID ID
 	// goverter:ignore Owners
 	WorkspaceToResource(source *ent.Workspace) serviceapi.ServiceWorkspaceResource
 	// goverter:map ID UserId
@@ -202,16 +199,12 @@ type ServiceConverter interface {
 	// goverter:ignore MailingsConsentChangedAt
 	TombstoneToResource(source *ent.UserTombstone) serviceapi.ServiceUserResource
 
-	// The change names the Workspace by its internal id; the module reads its public id for the
-	// whole page at once (workspaceoversight.TrackingHostFeedEntry), and the handler attaches it.
 	// goverter:map CreatedAt ChangedAt
-	// goverter:ignore WorkspaceId
+	// goverter:map WorkspaceID WorkspaceId
 	TrackingHostChangeToResource(source *ent.TrackingHostChange) serviceapi.ServiceTrackingHostChange
 
 	UsageFigureToResource(source usages.Figure) serviceapi.UsageFigure
-	// The public id is the Workspace's, which the usage row does not carry: the handler
-	// attaches it.
-	// goverter:ignore WorkspaceId
+	// goverter:map WorkspaceID WorkspaceId
 	// goverter:map Period Period | periodString
 	UsageToResource(source usages.WorkspaceUsage) serviceapi.WorkspaceUsageResource
 

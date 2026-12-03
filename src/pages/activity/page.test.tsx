@@ -2,13 +2,14 @@ import { expect, test } from 'vitest'
 
 import { handleSiteEventsActions, handleSiteEventsList } from '../../generated/site/msw.gen.ts'
 import { Route as activityRoute } from '../../routes/workspaces/$workspaceId/activity.tsx'
-import { eventActions, testId } from '../../test/payloads.ts'
+import { expectAccessible } from '../../test/expectAccessible.ts'
+import { eventActions, page, testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { ActivityPage } from './page.tsx'
 
-const mount = routeMount(activityRoute, { workspaceId: 'TestWs01' })
+const mount = routeMount(activityRoute, { workspaceId: '101' })
 
 const noActions = () =>
   handleSiteEventsActions({
@@ -17,25 +18,23 @@ const noActions = () =>
 
 const eventsPage = () =>
   handleSiteEventsList({
-    body: {
-      items: [
-        {
-          contactId: testId(8),
-          emailSubject: null,
-          id: testId(2),
-          subjectId: 'user:bob@example.com',
-          email: 'bob@example.com',
-          action: 'purchase',
-          properties: { plan: 'pro', amount: 42 },
-          occurredAt: '2026-01-02T00:00:00Z',
-          createdAt: '2026-01-02T00:00:00Z',
-        },
-      ],
-      page: 1,
-      pageSize: 25,
-      totalItems: 1,
-      totalPages: 1,
-    },
+    body: page([
+      {
+        contactId: testId(8),
+        emailSubject: null,
+        tag: null,
+        customField: null,
+        automation: null,
+        broadcast: null,
+        id: testId(2),
+        subjectId: 'user:bob@example.com',
+        email: 'bob@example.com',
+        action: 'purchase',
+        properties: { plan: 'pro', amount: 42 },
+        occurredAt: '2026-01-02T00:00:00Z',
+        createdAt: '2026-01-02T00:00:00Z',
+      },
+    ]),
   })
 
 test('renders the event feed with a live toggle and action filter', async () => {
@@ -44,10 +43,11 @@ test('renders the event feed with a live toggle and action filter', async () => 
   const { screen } = await renderWithRouter(<ActivityPage />, mount)
 
   await expect.element(screen.getByText('purchase')).toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByText('bob@example.com')).toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Open contact profile' }))
-    .toHaveAttribute('href', `/workspaces/TestWs01/contacts/${testId(8)}/events`)
+    .toHaveAttribute('href', `/workspaces/101/contacts/${testId(8)}/events`)
   await expect
     .element(screen.getByRole('link', { name: 'Open contact profile' }))
     .toHaveStyle({ cursor: 'pointer' })
@@ -72,25 +72,23 @@ test('says an email event of a send through a Test inbox was captured, not deliv
   worker.use(
     noActions(),
     handleSiteEventsList({
-      body: {
-        items: [
-          {
-            contactId: null,
-            emailSubject: null,
-            id: testId(3),
-            subjectId: 'user:cy@example.com',
-            email: 'cy@example.com',
-            action: 'email.delivered',
-            properties: { captured: true },
-            occurredAt: '2026-01-03T00:00:00Z',
-            createdAt: '2026-01-03T00:00:00Z',
-          },
-        ],
-        page: 1,
-        pageSize: 25,
-        totalItems: 1,
-        totalPages: 1,
-      },
+      body: page([
+        {
+          contactId: null,
+          emailSubject: null,
+          tag: null,
+          customField: null,
+          automation: null,
+          broadcast: null,
+          id: testId(3),
+          subjectId: 'user:cy@example.com',
+          email: 'cy@example.com',
+          action: 'email.delivered',
+          properties: { captured: true },
+          occurredAt: '2026-01-03T00:00:00Z',
+          createdAt: '2026-01-03T00:00:00Z',
+        },
+      ]),
     }),
   )
 

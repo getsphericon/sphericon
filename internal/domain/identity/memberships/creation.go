@@ -34,14 +34,14 @@ type CreateWorkspaceInput struct {
 // to, with a fresh Workspace id and the Send cap in.SendCap, its creator as its Owner (source
 // creator, ADR 0043), and records `workspace.create` in its Audit log, the creator its actor: a
 // Workspace is reached through its Memberships, so it is never created without its Owner. The name
-// and the Send cap are held to the Workspace's rules (workspaces.Creation.CreateIn). An Unverified
+// and the Send cap are held to the Workspace's rules (workspaces.Module.CreateIn). An Unverified
 // creator is ErrCreatorUnverified (ADR 0030) and nothing is written.
 func (ms *Module) CreateWorkspaceIn(ctx context.Context, tx *ent.Client, in CreateWorkspaceInput) (*ent.Workspace, error) {
 	creator := in.Creator
 	if creator.EmailVerifiedAt == nil {
 		return nil, ErrCreatorUnverified
 	}
-	ws, err := ms.creation.CreateIn(ctx, tx, in.Name, in.SendCap)
+	ws, err := ms.workspaces.CreateIn(ctx, tx, in.Name, in.SendCap)
 	if err != nil {
 		return nil, err
 	}

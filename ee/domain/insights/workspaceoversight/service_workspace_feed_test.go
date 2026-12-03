@@ -49,10 +49,10 @@ func feedFrom(t *testing.T, c *serviceapi.Client, cursor string) (items []servic
 	}
 }
 
-func feedIDs(entries []serviceapi.ServiceWorkspaceResource) []string {
-	out := make([]string, len(entries))
+func feedIDs(entries []serviceapi.ServiceWorkspaceResource) []int64 {
+	out := make([]int64, len(entries))
 	for i := range entries {
-		out[i] = string(entries[i].ID)
+		out[i] = int64(entries[i].ID)
 	}
 	return out
 }
@@ -65,10 +65,10 @@ func ownerIDs(w serviceapi.ServiceWorkspaceResource) []int64 {
 	return out
 }
 
-func entry(t *testing.T, entries []serviceapi.ServiceWorkspaceResource, id string) serviceapi.ServiceWorkspaceResource {
+func entry(t *testing.T, entries []serviceapi.ServiceWorkspaceResource, id int64) serviceapi.ServiceWorkspaceResource {
 	t.Helper()
 	for i := range entries {
-		if string(entries[i].ID) == id {
+		if int64(entries[i].ID) == id {
 			return entries[i]
 		}
 	}
@@ -84,26 +84,28 @@ func TestTheFeedFromAnEmptyCursorListsEveryWorkspaceWithAllOfItsOwners(t *testin
 
 	all, err := h.env.DB.Workspace.Query().All(t.Context())
 	require.NoError(t, err)
-	require.Greater(t, len(all), 3)
-	want := make([]string, len(all))
+	want := make([]int64, len(all))
 	for i, w := range all {
-		want[i] = w.PublicID
+		want[i] = w.ID
 	}
+	require.Subset(t, want, []int64{fixtures.AcmeID, fixtures.GlobexID, fixtures.InitechID, fixtures.KramericaID})
 	assert.ElementsMatch(t, want, feedIDs(entries), "every Workspace is in the feed at least once")
-	initech := entry(t, entries, fixtures.InitechPublicID)
-	assert.ElementsMatch(t, []int64{5, 6}, ownerIDs(initech), "a co-owned Workspace carries both owners")
-	emails := map[int64]string{5: fixtures.InitechOwnerOlgaEmail, 6: fixtures.InitechCoOwnerOwenEmail}
+	initech := entry(t, entries, fixtures.InitechID)
+	assert.ElementsMatch(t, []int64{fixtures.InitechOwnerOlgaID, fixtures.InitechCoOwnerOwenID}, ownerIDs(initech), "a co-owned Workspace carries both owners")
+	emails := map[int64]string{fixtures.InitechOwnerOlgaID: fixtures.InitechOwnerOlgaEmail, fixtures.InitechCoOwnerOwenID: fixtures.InitechCoOwnerOwenEmail}
 	for _, o := range initech.Owners {
 		assert.Equal(t, emails[int64(o.UserId)], string(o.Email))
 	}
-	assert.Equal(t, []int64{1}, ownerIDs(entry(t, entries, fixtures.AcmePublicID)), "only owners, never members")
+	acme := entry(t, entries, fixtures.AcmeID)
+	assert.Equal(t, []int64{fixtures.OwnerJohnID}, ownerIDs(acme), "only owners, never members")
 }
 
 func TestReplayingACursorReturnsTheSameEntriesAndTheCursorOnlyMovesWhenSaved(t *testing.T) {
 	h := newHarness(t)
 	c := h.env.ServiceClient(t, primary)
 	first := feedPage(t, c, "", 2)
-	require.Len(t, first.Items, 2)
+	// No fixture Workspace has changed yet, so the feed starts with the lowest ids.
+	require.Equal(t, []int64{fixtures.AcmeID, fixtures.GlobexID}, feedIDs(first.Items))
 	require.True(t, first.HasMore)
 
 	again := feedPage(t, c, "", 2)
@@ -112,7 +114,8 @@ func TestReplayingACursorReturnsTheSameEntriesAndTheCursorOnlyMovesWhenSaved(t *
 	rest := feedPage(t, c, first.NextCursor, 50)
 	assert.False(t, rest.HasMore)
 	assert.NotEmpty(t, rest.Items)
-	assert.Equal(t, rest, feedPage(t, c, first.NextCursor, 50), "and so is the page after a saved cursor")
+	restAgain := feedPage(t, c, first.NextCursor, 50)
+	assert.Equal(t, rest, restAgain, "and so is the page after a saved cursor")
 
 	end := rest.NextCursor
 	empty := feedPage(t, c, end, 50)
@@ -130,7 +133,7 @@ func TestANewWorkspaceEntersTheFeedWithItsOwner(t *testing.T) {
 	ws := created.Summary.Workspace
 
 	got, _ := feedFrom(t, c, saved)
-	require.Equal(t, []string{ws.PublicID}, feedIDs(got))
+	require.Equal(t, []int64{ws.ID}, feedIDs(got))
 	assert.Equal(t, []int64{3}, ownerIDs(got[0]))
 	assert.Equal(t, fixtures.MemberMaryEmail, string(got[0].Owners[0].Email))
 }
@@ -151,7 +154,7 @@ func TestAnOwnerAddedRemovedOrTransferredPutsTheWorkspaceBackInTheFeed(t *testin
 		return err
 	})
 	got, saved := feedFrom(t, c, saved)
-	require.Equal(t, []string{fixtures.InitechPublicID}, feedIDs(got))
+	require.Equal(t, []int64{fixtures.InitechID}, feedIDs(got))
 	assert.ElementsMatch(t, []int64{3, 5, 6}, ownerIDs(got[0]))
 
 	// Transferred: the co-owner steps down.
@@ -159,13 +162,13 @@ func TestAnOwnerAddedRemovedOrTransferredPutsTheWorkspaceBackInTheFeed(t *testin
 		return s.Membership().UpdateOneID(fixtures.InitechCoOwnerMembershipID).SetRole(entmembership.RoleAdmin).Exec(t.Context())
 	})
 	got, saved = feedFrom(t, c, saved)
-	require.Equal(t, []string{fixtures.InitechPublicID}, feedIDs(got))
+	require.Equal(t, []int64{fixtures.InitechID}, feedIDs(got))
 	assert.ElementsMatch(t, []int64{3, 5}, ownerIDs(got[0]))
 
 	// Removed.
 	initech(func(s *ent.Scoped) error { return s.Membership().DeleteOneID(added.ID).Exec(t.Context()) })
 	got, _ = feedFrom(t, c, saved)
-	require.Equal(t, []string{fixtures.InitechPublicID}, feedIDs(got))
+	require.Equal(t, []int64{fixtures.InitechID}, feedIDs(got))
 	assert.Equal(t, []int64{5}, ownerIDs(got[0]))
 }
 
@@ -178,7 +181,7 @@ func TestADeletedOwnerLeavesTheFeedAndTheirWorkspaceComesBackWithoutThem(t *test
 	require.NoError(t, err)
 
 	got, _ := feedFrom(t, c, saved)
-	require.Equal(t, []string{fixtures.InitechPublicID}, feedIDs(got))
+	require.Equal(t, []int64{fixtures.InitechID}, feedIDs(got))
 	assert.Equal(t, []int64{fixtures.InitechOwnerOlgaID}, ownerIDs(got[0]))
 }
 
@@ -212,7 +215,7 @@ func TestAnOwnersEmailOrVerificationChangingPutsEveryTheirWorkspaceBackInTheFeed
 		return tx.User.UpdateOneID(fixtures.VirtuconOwnerVeraID).SetEmailVerifiedAt(verifiedAt).Exec(t.Context())
 	})
 	got, saved := feedFrom(t, c, saved)
-	require.Equal(t, []string{fixtures.VirtuconPublicID}, feedIDs(got))
+	require.Equal(t, []int64{fixtures.VirtuconID}, feedIDs(got))
 	vera, foundVera := lo.Find(got[0].Owners, func(o serviceapi.ServiceWorkspaceOwner) bool { return o.UserId == fixtures.VirtuconOwnerVeraID })
 	vic, foundVic := lo.Find(got[0].Owners, func(o serviceapi.ServiceWorkspaceOwner) bool { return o.UserId == fixtures.VirtuconCoOwnerVicID })
 	require.True(t, foundVera)
@@ -226,7 +229,7 @@ func TestAnOwnersEmailOrVerificationChangingPutsEveryTheirWorkspaceBackInTheFeed
 		return tx.User.UpdateOneID(fixtures.OwnerJohnID).SetEmail("john@acme.test").Exec(t.Context())
 	})
 	got, saved = feedFrom(t, c, saved)
-	require.Equal(t, []string{fixtures.AcmePublicID}, feedIDs(got))
+	require.Equal(t, []int64{fixtures.AcmeID}, feedIDs(got))
 	assert.Equal(t, "john@acme.test", string(got[0].Owners[0].Email))
 
 	// A User who owns nothing is nobody's change.
@@ -263,14 +266,14 @@ func TestDeletingAndRestoringAWorkspaceEachPutItBackInTheFeedInOrder(t *testing.
 	ws, err := initech.Workspace(t.Context())
 	require.NoError(t, err)
 	got, saved := feedFrom(t, c, "")
-	live := entry(t, got, fixtures.InitechPublicID)
+	live := entry(t, got, fixtures.InitechID)
 	assert.True(t, live.DiscardedAt.IsNull())
 	assert.True(t, live.ErasedAt.IsNull())
 
 	_, err = workspaces.New(h.env.DB, h.env.Bus, func() time.Time { return now }).Delete(t.Context(), initech, actor, ws.Name)
 	require.NoError(t, err)
 	got, afterDelete := feedFrom(t, c, saved)
-	require.Equal(t, []string{fixtures.InitechPublicID}, feedIDs(got))
+	require.Equal(t, []int64{fixtures.InitechID}, feedIDs(got))
 	discardedAt, ok := got[0].DiscardedAt.Get()
 	require.True(t, ok)
 	assert.WithinDuration(t, now, time.Time(discardedAt), time.Second)
@@ -282,9 +285,9 @@ func TestDeletingAndRestoringAWorkspaceEachPutItBackInTheFeedInOrder(t *testing.
 	assert.Equal(t, got, again)
 	assert.Equal(t, afterDelete, replayed)
 
-	_, err = testhelper.Module[*workspaceview.UseCase](h.env).Restore(t.Context(), workspaceview.RestoreInput{UserID: 5, PublicID: fixtures.InitechPublicID, Actor: actor})
+	_, err = testhelper.Module[*workspaceview.UseCase](h.env).Restore(t.Context(), workspaceview.RestoreInput{UserID: 5, WorkspaceID: fixtures.InitechID, Actor: actor})
 	require.NoError(t, err)
 	got, _ = feedFrom(t, c, afterDelete)
-	require.Equal(t, []string{fixtures.InitechPublicID}, feedIDs(got))
+	require.Equal(t, []int64{fixtures.InitechID}, feedIDs(got))
 	assert.True(t, got[0].DiscardedAt.IsNull())
 }

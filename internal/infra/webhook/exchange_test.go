@@ -50,7 +50,7 @@ func TestExchangeTellsABodyCutByTheLimitFromOneThatEndsThere(t *testing.T) {
 
 			require.NoError(t, err)
 			assert.Equal(t, tc.cut, answer.Cut)
-			assert.Len(t, answer.Body, answerLimit)
+			assert.Equal(t, bytes.Repeat([]byte("a"), answerLimit), answer.Body)
 		})
 	}
 }

@@ -103,7 +103,7 @@ func (e *realEnv) queueThrough(t *testing.T, wrap func(events.JobQueue) events.J
 func (e *realEnv) stepper(t *testing.T, sender messaging.EmailSender) *automations.StepExecution {
 	t.Helper()
 	bus := e.bus(t)
-	mod := outboundmessages.New(bus, holds.New(func() bool { return true }, 0, time.Now), resolvingTo(sender), messagetoken.New("test-secret", "http://local", time.Now), e.env.OutboundModules(bus, time.Now), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
+	mod := outboundmessages.New(bus, holds.New(func() bool { return true }, 0, time.Now), resolvingTo(sender), messagetoken.New("test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](e.env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
 	return automations.NewStepExecution(bus, mod, testhelper.Module[*contacts.Module](e.env), e.fence, nil, nil, time.Now)
 }
 
@@ -165,7 +165,8 @@ func TestExitDuringAnEmailStepWaitsForTheSendAndNothingFollows(t *testing.T) {
 		stepDone <- stepper.Step(ctx, e.scoped, runID, first)
 	}()
 	testhelper.Receive(t, bs.started, "the send starts")
-	require.True(t, e.runRowIsLocked(t, runID), "an in-flight send holds the Enrollment")
+	locked := e.runRowIsLocked(t, runID)
+	require.True(t, locked, "an in-flight send holds the Enrollment")
 
 	exited := make(chan exitResult, 1)
 	go func() {
@@ -174,16 +175,19 @@ func TestExitDuringAnEmailStepWaitsForTheSendAndNothingFollows(t *testing.T) {
 	}()
 	bs.release()
 
-	require.NoError(t, testhelper.Receive(t, stepDone, "the step finishes"))
+	stepErr := testhelper.Receive(t, stepDone, "the step finishes")
+	require.NoError(t, stepErr)
 	got := testhelper.Receive(t, exited, "the exit finishes")
 	require.NoError(t, got.err)
 	assert.True(t, got.afterTheSend, "the exit returned only after the send had finished")
 	assert.True(t, got.ended)
 	assert.Equal(t, automationrun.StatusExited, e.client.AutomationRun.GetX(ctx, runID).Status)
-	assert.Len(t, bs.sent, 1, "exactly one mail for the step")
+	recipients := bs.recipients()
+	assert.Equal(t, []string{fixtures.ContactAliceEmail}, recipients, "exactly one mail for the step")
 
 	require.NoError(t, stepper.Step(ctx, e.scoped, runID, first))
-	assert.Len(t, bs.sent, 1, "no later step sends")
+	recipients = bs.recipients()
+	assert.Equal(t, []string{fixtures.ContactAliceEmail}, recipients, "no later step sends")
 }
 
 // The same order holds for an HTTP step: the call is in flight under the Enrollment's lock.
@@ -227,7 +231,8 @@ func TestExitDuringAnHTTPStepWaitsForTheCall(t *testing.T) {
 		})
 	}()
 	testhelper.Receive(t, started, "the work starts")
-	require.True(t, e.runRowIsLocked(t, runID), "an in-flight call holds the Enrollment")
+	locked := e.runRowIsLocked(t, runID)
+	require.True(t, locked, "an in-flight call holds the Enrollment")
 
 	exited := make(chan error, 1)
 	go func() {
@@ -236,8 +241,11 @@ func TestExitDuringAnHTTPStepWaitsForTheCall(t *testing.T) {
 	}()
 	release()
 
-	require.NoError(t, testhelper.Receive(t, workDone, "the work finishes"))
-	require.NoError(t, testhelper.Receive(t, exited, "the exit finishes"))
+	workErr := testhelper.Receive(t, workDone, "the work finishes")
+	require.NoError(t, workErr)
+	exitErr := testhelper.Receive(t, exited, "the exit finishes")
+	require.NoError(t, exitErr)
 	assert.Equal(t, automationrun.StatusExited, e.client.AutomationRun.GetX(ctx, runID).Status)
-	assert.Len(t, rcv.received(), 1, "exactly one call for the step")
+	bodies := callBodies(rcv.received())
+	assert.Equal(t, []string{`{"ok":true}`}, bodies, "exactly one call for the step")
 }

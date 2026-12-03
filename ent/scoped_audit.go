@@ -8,9 +8,9 @@ import (
 	"fmt"
 	"net/url"
 	"reflect"
+	"strconv"
 
 	"github.com/getsphericon/sphericon/ent/auditentry"
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 )
 
 // Actor kinds of an Audit entry: the values of its actor_kind enum, which the database checks. A
@@ -59,20 +59,18 @@ type ActorCredential struct {
 	ClientHost string                    `json:"clientHost,omitempty"`
 }
 
-// RowID is the row id of what the actor is, a User or the Workspace's API token: its ID is that
-// row's public id (internal/kernel/publicid).
+// RowID is the row id of what the actor is, a User or the Workspace's API token.
 func (a Actor) RowID() (int64, error) {
-	id, err := publicid.Decode(a.ID)
+	id, err := strconv.ParseInt(a.ID, 10, 64)
 	if err != nil {
 		return 0, fmt.Errorf("actor %s %q: %w", a.Kind, a.ID, err)
 	}
 	return id, nil
 }
 
-// TokenRowID is the row id of the token the credential carries (api_tokens.id): its TokenID is
-// that row's public id (internal/kernel/publicid).
+// TokenRowID is the row id of the token the credential carries (api_tokens.id).
 func (c ActorCredential) TokenRowID() (int64, error) {
-	id, err := publicid.Decode(c.TokenID)
+	id, err := strconv.ParseInt(c.TokenID, 10, 64)
 	if err != nil {
 		return 0, fmt.Errorf("credential %s token %q: %w", c.Kind, c.TokenID, err)
 	}
@@ -213,15 +211,6 @@ func AuditDiff(before, after map[string]any, sensitive map[string]bool) map[stri
 	return diff
 }
 
-// auditKeyPtr is an optional reference as the log records it: by its public form (ADR 0142), nil
-// for none.
-func auditKeyPtr(id *int64) any {
-	if id == nil {
-		return nil
-	}
-	return publicid.ID(*id)
-}
-
 // auditSensitiveApiToken lists the ApiToken fields whose values never reach the Audit log.
 var auditSensitiveApiToken = map[string]bool{
 	"secret_hash": true,
@@ -237,8 +226,8 @@ func (e *ApiToken) auditFields() map[string]any {
 		"expires_at":      derefAudit(e.ExpiresAt),
 		"revoked_at":      derefAudit(e.RevokedAt),
 		"last_used_at":    derefAudit(e.LastUsedAt),
-		"membership_id":   auditKeyPtr(e.MembershipID),
-		"oauth_client_id": auditKeyPtr(e.OauthClientID),
+		"membership_id":   derefAudit(e.MembershipID),
+		"oauth_client_id": derefAudit(e.OauthClientID),
 	}
 }
 
@@ -258,7 +247,7 @@ func auditChangeApiToken(verb string, before, after *ApiToken) (change AuditChan
 	change = AuditChange{
 		Action:     "api_token." + verb,
 		TargetType: "api_token",
-		TargetID:   publicid.Encode(target.ID),
+		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveApiToken),
 	}
 	changed = len(change.Diff) > 0
@@ -275,8 +264,8 @@ func (e *Automation) auditFields() map[string]any {
 		"archived_at":      derefAudit(e.ArchivedAt),
 		"status":           e.Status,
 		"activated_at":     derefAudit(e.ActivatedAt),
-		"live_version_id":  auditKeyPtr(e.LiveVersionID),
-		"draft_version_id": auditKeyPtr(e.DraftVersionID),
+		"live_version_id":  derefAudit(e.LiveVersionID),
+		"draft_version_id": derefAudit(e.DraftVersionID),
 		"name":             e.Name,
 	}
 }
@@ -297,7 +286,7 @@ func auditChangeAutomation(verb string, before, after *Automation) (change Audit
 	change = AuditChange{
 		Action:     "automation." + verb,
 		TargetType: "automation",
-		TargetID:   publicid.Encode(target.ID),
+		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveAutomation),
 	}
 	changed = len(change.Diff) > 0
@@ -340,7 +329,7 @@ func auditChangeBrandKit(verb string, before, after *BrandKit) (change AuditChan
 	change = AuditChange{
 		Action:     "brand_kit." + verb,
 		TargetType: "brand_kit",
-		TargetID:   publicid.Encode(target.ID),
+		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveBrandKit),
 	}
 	changed = len(change.Diff) > 0
@@ -368,11 +357,12 @@ func (e *Broadcast) auditFields() map[string]any {
 		"body":               derefAudit(e.Body),
 		"doc":                e.Doc,
 		"editor_version":     derefAudit(e.EditorVersion),
-		"segment_id":         auditKeyPtr(e.SegmentID),
+		"segment_id":         derefAudit(e.SegmentID),
 		"condition":          e.Condition,
-		"integration_id":     auditKeyPtr(e.IntegrationID),
+		"integration_id":     derefAudit(e.IntegrationID),
 		"status":             e.Status,
 		"scheduled_at":       derefAudit(e.ScheduledAt),
+		"sending_started_at": derefAudit(e.SendingStartedAt),
 		"sent_at":            derefAudit(e.SentAt),
 		"failed_at":          derefAudit(e.FailedAt),
 		"cancelled_at":       derefAudit(e.CancelledAt),
@@ -397,7 +387,7 @@ func auditChangeBroadcast(verb string, before, after *Broadcast) (change AuditCh
 	change = AuditChange{
 		Action:     "broadcast." + verb,
 		TargetType: "broadcast",
-		TargetID:   publicid.Encode(target.ID),
+		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveBroadcast),
 	}
 	changed = len(change.Diff) > 0
@@ -457,7 +447,7 @@ func auditChangeContact(verb string, before, after *Contact) (change AuditChange
 	change = AuditChange{
 		Action:     "contact." + verb,
 		TargetType: "contact",
-		TargetID:   publicid.Encode(target.ID),
+		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveContact),
 	}
 	changed = len(change.Diff) > 0
@@ -492,7 +482,7 @@ func auditChangeCustomField(verb string, before, after *CustomField) (change Aud
 	change = AuditChange{
 		Action:     "custom_field." + verb,
 		TargetType: "custom_field",
-		TargetID:   publicid.Encode(target.ID),
+		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveCustomField),
 	}
 	changed = len(change.Diff) > 0
@@ -530,7 +520,7 @@ func auditChangeEmailTemplate(verb string, before, after *EmailTemplate) (change
 	change = AuditChange{
 		Action:     "template." + verb,
 		TargetType: "template",
-		TargetID:   publicid.Encode(target.ID),
+		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveEmailTemplate),
 	}
 	changed = len(change.Diff) > 0
@@ -570,7 +560,7 @@ func auditChangeHold(verb string, before, after *Hold) (change AuditChange, chan
 	change = AuditChange{
 		Action:     "hold." + verb,
 		TargetType: "hold",
-		TargetID:   publicid.Encode(target.ID),
+		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveHold),
 	}
 	changed = len(change.Diff) > 0
@@ -606,7 +596,7 @@ func auditChangeIdentitySecret(verb string, before, after *IdentitySecret) (chan
 	change = AuditChange{
 		Action:     "identity_secret." + verb,
 		TargetType: "identity_secret",
-		TargetID:   publicid.Encode(target.ID),
+		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveIdentitySecret),
 	}
 	changed = len(change.Diff) > 0
@@ -654,7 +644,7 @@ func auditChangeIntegration(verb string, before, after *Integration) (change Aud
 	change = AuditChange{
 		Action:     "integration." + verb,
 		TargetType: "integration",
-		TargetID:   publicid.Encode(target.ID),
+		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveIntegration),
 	}
 	changed = len(change.Diff) > 0
@@ -693,7 +683,7 @@ func auditChangeJoinDomain(verb string, before, after *JoinDomain) (change Audit
 	change = AuditChange{
 		Action:     "join_domain." + verb,
 		TargetType: "join_domain",
-		TargetID:   publicid.Encode(target.ID),
+		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveJoinDomain),
 	}
 	changed = len(change.Diff) > 0
@@ -710,8 +700,8 @@ func (e *Rule) auditFields() map[string]any {
 		"discarded_at":     derefAudit(e.DiscardedAt),
 		"status":           e.Status,
 		"activated_at":     derefAudit(e.ActivatedAt),
-		"live_version_id":  auditKeyPtr(e.LiveVersionID),
-		"draft_version_id": auditKeyPtr(e.DraftVersionID),
+		"live_version_id":  derefAudit(e.LiveVersionID),
+		"draft_version_id": derefAudit(e.DraftVersionID),
 		"name":             e.Name,
 	}
 }
@@ -732,7 +722,7 @@ func auditChangeRule(verb string, before, after *Rule) (change AuditChange, chan
 	change = AuditChange{
 		Action:     "rule." + verb,
 		TargetType: "rule",
-		TargetID:   publicid.Encode(target.ID),
+		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveRule),
 	}
 	changed = len(change.Diff) > 0
@@ -768,7 +758,7 @@ func auditChangeSegment(verb string, before, after *Segment) (change AuditChange
 	change = AuditChange{
 		Action:     "segment." + verb,
 		TargetType: "segment",
-		TargetID:   publicid.Encode(target.ID),
+		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveSegment),
 	}
 	changed = len(change.Diff) > 0
@@ -813,7 +803,7 @@ func auditChangeSendingDomain(verb string, before, after *SendingDomain) (change
 	change = AuditChange{
 		Action:     "sending_domain." + verb,
 		TargetType: "sending_domain",
-		TargetID:   publicid.Encode(target.ID),
+		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveSendingDomain),
 	}
 	changed = len(change.Diff) > 0
@@ -847,7 +837,7 @@ func auditChangeTag(verb string, before, after *Tag) (change AuditChange, change
 	change = AuditChange{
 		Action:     "tag." + verb,
 		TargetType: "tag",
-		TargetID:   publicid.Encode(target.ID),
+		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveTag),
 	}
 	changed = len(change.Diff) > 0
@@ -888,7 +878,7 @@ func auditChangeTrackingDomain(verb string, before, after *TrackingDomain) (chan
 	change = AuditChange{
 		Action:     "tracking_domain." + verb,
 		TargetType: "tracking_domain",
-		TargetID:   publicid.Encode(target.ID),
+		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveTrackingDomain),
 	}
 	changed = len(change.Diff) > 0
@@ -929,7 +919,7 @@ func auditChangeWebhookEndpoint(verb string, before, after *WebhookEndpoint) (ch
 	change = AuditChange{
 		Action:     "webhook_endpoint." + verb,
 		TargetType: "webhook_endpoint",
-		TargetID:   publicid.Encode(target.ID),
+		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveWebhookEndpoint),
 	}
 	changed = len(change.Diff) > 0
@@ -947,7 +937,6 @@ func (e *Workspace) auditFields() map[string]any {
 	return map[string]any{
 		"discarded_at":                derefAudit(e.DiscardedAt),
 		"name":                        e.Name,
-		"public_id":                   e.PublicID,
 		"collect_key":                 e.CollectKey,
 		"require_confirmed_opt_in":    e.RequireConfirmedOptIn,
 		"confirmation_from_email":     derefAudit(e.ConfirmationFromEmail),
@@ -998,7 +987,7 @@ func auditChangeWorkspace(verb string, before, after *Workspace) (change AuditCh
 	change = AuditChange{
 		Action:     "workspace." + verb,
 		TargetType: "workspace",
-		TargetID:   publicid.Encode(target.ID),
+		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveWorkspace),
 	}
 	changed = len(change.Diff) > 0

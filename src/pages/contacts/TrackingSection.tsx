@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { DetailsBadge } from '../../components/DetailsBadge.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
-import { TableActions } from '../../components/TableActions.tsx'
+import { TableRefresh } from '../../components/TableRefresh.tsx'
 import {
   siteEngagementTrackingCreateMutation,
   siteEngagementTrackingGetOptions,
@@ -55,7 +55,7 @@ function TrackingTable({ workspaceId, contactId }: Props) {
       <Text c="dimmed" size="sm">
         {t(($) => $.contacts.trackingHint)}
       </Text>
-      <TableActions queryKey={siteEngagementTrackingGetOptions({ path }).queryKey} />
+      <TableRefresh queryKey={siteEngagementTrackingGetOptions({ path }).queryKey} />
       <Table.ScrollContainer minWidth={480}>
         <Table withTableBorder>
           <Table.Thead>

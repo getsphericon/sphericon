@@ -9,6 +9,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import type { ContactImportMappingInput, Permission } from '../../generated/site/types.gen.ts'
 import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/$importId.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { contactImport, page, testId, workspace } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -27,11 +28,11 @@ async function renderImport(permissions: Permission[]) {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace({ permissions })] }),
     handleSiteContactImportsGet({ body: UPLOADED }),
-    handleSiteCustomFieldsList({ body: page([], 0) }),
+    handleSiteCustomFieldsList({ body: page([]) }),
   )
   return renderWithRouter(
     <ContactImportPage />,
-    routeMount(importPageRoute, { workspaceId: 'TestWs01', importId: testId(7) }),
+    routeMount(importPageRoute, { workspaceId: '101', importId: testId(7) }),
   )
 }
 
@@ -67,8 +68,9 @@ test('maps a status column as refusals, and the preview counts them with the war
       values: [{ value: 'unsubscribed', refusal: 'unsubscribeEverything' }],
     })
   await expect
-    .element(screen.getByText('The file would record up to 1 opt-outs and 0 suppressions.'))
+    .element(screen.getByText('The file would record up to 1 opt-outs and 0 suppressions'))
     .toBeVisible()
+  await expectAccessible()
   await expect.element(screen.getByText(/cannot be undone/)).toBeVisible()
 })
 
@@ -85,7 +87,7 @@ test('offers no suppression to a Member who cannot manage suppressions', async (
   await expect
     .element(
       screen.getByText(
-        'Recording a suppression needs a role that manages suppressions: a column of them is left out.',
+        'Recording a suppression needs a role that manages suppressions: a column of them is left out',
       ),
     )
     .toBeVisible()

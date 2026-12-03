@@ -90,9 +90,7 @@ function StaffMenu() {
       <Menu.Target>
         <UnstyledButton>
           <Group gap="xs" wrap="nowrap">
-            <Avatar radius="xl" size={32} color="blue">
-              {staff.email.charAt(0).toUpperCase()}
-            </Avatar>
+            <Avatar radius="xl" size={32} color="initials" name={staff.email} />
             <Text size="sm" visibleFrom="sm">
               {staff.email}
             </Text>

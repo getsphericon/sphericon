@@ -4,6 +4,10 @@ status: accepted
 
 # Email content is authored in an embedded editor; the server builds the HTML
 
+> **Amended by [[0201-a-third-party-component-mantine-cannot-style-gets-a-css-module]]:** the editor
+> shows its Inspector beside the text, laid out with a CSS module, and its menus stay light in both
+> app schemes.
+
 > **Amended by [[0188-content-checks-flag-placeholders-hidden-text-and-no-reply-senders]]:** weight is not among the lint's warnings; the Brand kit has the business's website, and the starter Templates link to it.
 
 > **Amended by [[0118-email-html-is-stored-and-sent-as-written]]:** point 8 is replaced. A body is

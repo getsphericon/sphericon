@@ -11,6 +11,7 @@ import {
 import { HostUse } from '../../generated/site/types.gen.ts'
 import type { SiteRuleResource } from '../../generated/site/types.gen.ts'
 import { Route as rulesRoute } from '../../routes/workspaces/$workspaceId/rules/index.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   connectionAuthor,
   EMPTY_CONDITION,
@@ -21,12 +22,14 @@ import {
 } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { confirmPublish } from '../../test/publishConfirmation.ts'
+import { requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { RulesListPage } from './list.tsx'
 
-const LIST_ROUTE = routeMount(rulesRoute, { workspaceId: 'TestWs01' })
+const LIST_ROUTE = routeMount(rulesRoute, { workspaceId: '101' })
+const LIST_REQUEST = 'GET /site/workspaces/101/rules?page=1&pageSize=10'
 
 const PUBLISH_DIALOG = 'Publish this rule?'
 
@@ -56,11 +59,12 @@ const LIVE: SiteRuleResource = {
 }
 
 test('lists the workspace rules with their trigger events and status', async () => {
-  worker.use(handleSiteRulesList({ body: page([WELCOME, LIVE], 2) }))
+  worker.use(handleSiteRulesList({ body: page([WELCOME, LIVE]) }))
 
   const { screen } = await renderWithRouter(<RulesListPage />, LIST_ROUTE)
 
   await expect.element(screen.getByText('Tag signups')).toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByText('Untag churned')).toBeInTheDocument()
   await expect.element(screen.getByText('signed_up, trial_started').first()).toBeInTheDocument()
   await expect.element(screen.getByText('Inactive')).toBeInTheDocument()
@@ -69,10 +73,10 @@ test('lists the workspace rules with their trigger events and status', async () 
 
 test('publishing an inactive rule calls publish and refreshes the list', async () => {
   const published: string[] = []
-  let listFetches = 0
+  const listRequests: string[] = []
   worker.use(
-    handleSiteRulesList(() => {
-      listFetches++
+    handleSiteRulesList(({ request }) => {
+      listRequests.push(requestTarget(request))
       return HttpResponse.json(
         page(published.length > 0 ? [{ ...WELCOME, status: 'active' }] : [WELCOME]),
       )
@@ -93,7 +97,7 @@ test('publishing an inactive rule calls publish and refreshes the list', async (
 
   await expect.poll(() => published).toEqual([testId(1)])
   await expect.element(screen.getByText('Rule published')).toBeInTheDocument()
-  await expect.poll(() => listFetches).toBe(2)
+  await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
   await expect.element(screen.getByText('Active')).toBeInTheDocument()
 })
 
@@ -102,7 +106,7 @@ test('Publish from the row menu confirms with the draft review and publishes onl
   const published: string[] = []
   const reviewed: string[] = []
   worker.use(
-    handleSiteRulesList({ body: page([WELCOME], 1) }),
+    handleSiteRulesList({ body: page([WELCOME]) }),
     handleSiteRulesReview(({ params }) => {
       reviewed.push(params.id)
       return HttpResponse.json({
@@ -127,6 +131,7 @@ test('Publish from the row menu confirms with the draft review and publishes onl
       dialog.getByRole('list', { name: 'Authors' }).getByText('Connection acting for Lena Park'),
     )
     .toBeVisible()
+  await expectAccessible()
   const host = dialog.getByRole('list', { name: 'Hosts' }).getByRole('listitem')
   await expect.element(host.getByText('hooks.example.net', { exact: true })).toBeVisible()
   await expect.element(host.getByText('HTTP', { exact: true })).toBeVisible()
@@ -148,7 +153,7 @@ test('Publish from the row menu confirms with the draft review and publishes onl
 test('deactivating an active rule calls deactivate', async () => {
   const deactivated: string[] = []
   worker.use(
-    handleSiteRulesList({ body: page([LIVE], 1) }),
+    handleSiteRulesList({ body: page([LIVE]) }),
     handleSiteRulesDeactivate(({ params }) => {
       deactivated.push(params.id)
       return HttpResponse.json({ ...LIVE, status: 'inactive' })
@@ -167,7 +172,7 @@ test('deactivating an active rule calls deactivate', async () => {
 
 test('a failed publish shows the problem', async () => {
   worker.use(
-    handleSiteRulesList({ body: page([WELCOME], 1) }),
+    handleSiteRulesList({ body: page([WELCOME]) }),
     handleSiteRulesReview({ body: NO_DRAFT_REVIEW }),
     handleSiteRulesPublish(() => problem(422, { detail: 'a Rule needs an Action' })),
   )
@@ -186,7 +191,7 @@ test('a failed publish shows the problem', async () => {
 test('a rule is deleted, never archived, after a confirmation', async () => {
   const deleted: string[] = []
   worker.use(
-    handleSiteRulesList({ body: page([WELCOME], 1) }),
+    handleSiteRulesList({ body: page([WELCOME]) }),
     handleSiteRulesDelete(({ params }) => {
       deleted.push(params.id)
       return new HttpResponse(null, { status: 204 })
@@ -199,6 +204,8 @@ test('a rule is deleted, never archived, after a confirmation', async () => {
   await expect.element(screen.getByRole('menuitem', { name: 'Archive' })).not.toBeInTheDocument()
   await screen.getByRole('menuitem', { name: 'Delete' }).click()
   expect(deleted).toEqual([])
+  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Delete' }).click()
 
   await expect.poll(() => deleted).toEqual([testId(1)])

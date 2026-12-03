@@ -53,10 +53,7 @@ func (c smsChannel) adapter(ctx context.Context, s *ent.Scoped, integ *ent.Integ
 
 // targets is the Contact's phone: one number, which the Request carries as its Destination.
 func (smsChannel) targets(_ context.Context, _ *ent.Scoped, _ Request, _ Route, dest string) ([]target, error) {
-	if dest == "" {
-		return nil, nil
-	}
-	return []target{{dest: dest}}, nil
+	return destinationTarget(dest), nil
 }
 
 // unreachable suppresses a number the provider reports reaches no handset, like a hard bounce: no
@@ -78,25 +75,25 @@ func (smsChannel) optedOut(ctx context.Context, s *ent.Scoped, pub events.Publis
 // smsMessage is a rendered text, as the provider takes it.
 type smsMessage struct{ body string }
 
-// render renders the text for one recipient: Liquid with the Contact's and the Enrollment's merge
-// tags, and `unsubscribe_url` when the text uses it. Then every link but the unsubscribe link
-// becomes a short tracked link of the message (ADR 0083), unless the content keeps its links; a Test
-// send (messageID 0) gets the Workspace's message-less short links, so it shows the same form. A
-// text that does not render, or renders to nothing, is the message's own failure, the same on every
-// attempt.
 // tracks is the request's Track, unless the content keeps its links as written.
 func (smsChannel) tracks(req Request) bool {
 	content, ok := req.Content.(SMSContent)
 	return ok && req.Track && !content.NoLinkTracking
 }
 
+// render renders the text for one recipient: Liquid with the Contact's and the Enrollment's merge
+// tags, and `unsubscribe_url` when the text uses it. Then every link but the unsubscribe link
+// becomes a short tracked link of the message (ADR 0083), unless the content keeps its links; a Test
+// send (messageID 0) gets the Workspace's message-less short links, so it shows the same form. A
+// text that does not render, or renders to nothing, is the message's own failure, the same on every
+// attempt.
 func (c smsChannel) render(ctx context.Context, s *ent.Scoped, req Request, messageID int64, dest string, ws *ent.Workspace, tracked bool) (any, error) {
 	content, ok := req.Content.(SMSContent)
 	if !ok {
 		return nil, fmt.Errorf("outbound: %T is no SMS content", req.Content)
 	}
 	vars := Bindings(req.Contact, req.Variables)
-	if err := c.m.bindUnsubscribeURL(ctx, s, req, messageID, dest, ws, channels.SMS, content.Text, vars); err != nil {
+	if err := c.m.bindUnsubscribeURL(ctx, s, req, messageID, dest, ws, content.Text, vars); err != nil {
 		return nil, err
 	}
 	body, err := smsrender.Render(content.Text, vars)
@@ -138,18 +135,26 @@ func (smsAdapter) prepare(_ context.Context, _ *ent.Scoped, content Content) (se
 }
 
 // send hands the text to the provider for the number. The receipt carries the provider's id of the
-// message (Twilio's SID), which a delivery report names it by.
-func (a smsAdapter) send(ctx context.Context, _ sendAs, msg any, to target, _ messaging.Origin) (messaging.Receipt, error) {
+// message (Twilio's SID), which a delivery report names it by. A Test send asks for no delivery
+// report: there is no message for it to land on.
+func (a smsAdapter) send(ctx context.Context, _ sendAs, msg any, to target, origin messaging.Origin) (messaging.Receipt, error) {
 	m, ok := msg.(smsMessage)
 	if !ok {
 		return messaging.Receipt{}, fmt.Errorf("outbound: %T is no SMS message", msg)
 	}
-	sent, err := a.sender.Send(ctx, messaging.SMSMessage{To: to.dest, Body: m.body, StatusCallback: a.statusCallback})
+	callback := a.statusCallback
+	if origin.Surface == messaging.SurfaceTest {
+		callback = ""
+	}
+	sent, err := a.sender.Send(ctx, messaging.SMSMessage{To: to.dest, Body: m.body, StatusCallback: callback})
 	if err != nil {
-		return messaging.Receipt{}, classifySMS(err)
+		return messaging.Receipt{}, err
 	}
 	return messaging.Receipt{MessageID: sent.ID}, nil
 }
+
+// classify is classifySMS.
+func (smsAdapter) classify(err error) error { return classifySMS(err) }
 
 // classifySMS takes the course a refusal of the provider calls for, by whom the provider's adapter
 // says it concerns (ADR 0079): the account holds the Integration (holdreason.ProviderRefused), a rate signal
@@ -184,6 +189,7 @@ func (smsAdapter) publishSent(ctx context.Context, pub events.Publisher, f sentF
 		WorkspaceID:       f.workspaceID,
 		ContactID:         f.contactID,
 		Destination:       f.dest,
+		Email:             f.req.contactEmail(),
 		IntegrationID:     f.integrationID,
 		BroadcastID:       f.req.broadcastID(),
 		AutomationID:      f.req.automationID(),
@@ -191,9 +197,6 @@ func (smsAdapter) publishSent(ctx context.Context, pub events.Publisher, f sentF
 		Surface:           string(f.req.Kind()),
 		SendingSource:     f.req.source(),
 		DedupID:           fmt.Sprintf("%s:%d", systemevent.SmsSent, f.messageID),
-	}
-	if f.req.Contact != nil && f.req.Contact.Email != nil {
-		e.Email = *f.req.Contact.Email
 	}
 	return pub.Publish(ctx, e)
 }
@@ -204,29 +207,25 @@ func (smsAdapter) publishSent(ctx context.Context, pub events.Publisher, f sentF
 // holding it as ErrHeld, and skips Send-eligibility: the author names the number. It is rendered
 // with sample merge data and no unsubscribe link, takes no Provider limit or Send cap, records no
 // Outbound message and no sms.sent, and asks for no delivery report, which would find no message to
-// land on. The text goes to the account's sender itself, past the adapter's reading of a refusal: a
-// refusal of a Test send holds nothing, defers nothing and suppresses no number (a typed number that
-// reaches no handset stays as it is), it is the author's ErrTestRefused with the provider's words. A
-// text that does not render is emailrender.ErrInvalidContent.
+// land on. The text goes through the route's adapter, whose refusal is read as it came, never
+// classified: a refusal of a Test send holds nothing, defers nothing and suppresses no number (a typed
+// number that reaches no handset stays as it is), it is the author's ErrTestRefused with the
+// provider's words. A text that does not render is emailrender.ErrInvalidContent.
 func (m *Module) sendSMSTest(ctx context.Context, s *ent.Scoped, content SMSContent, raw string, integrationID *int64) (Result, error) {
 	to, err := phone.Normalize(raw, "")
 	if err != nil {
 		return Result{}, ErrTestPhoneInvalid
 	}
-	g, err := m.gate(ctx, s, content, integrationID)
+	ws, err := m.workspace(ctx, s)
+	if err != nil {
+		return Result{}, err
+	}
+	g, err := m.gate(ctx, s, ws, content, integrationID)
 	if err != nil {
 		return Result{}, err
 	}
 	if g.hold != "" {
 		return Result{}, ErrHeld.With(HoldDetail(g.hold))
-	}
-	adapter, ok := g.route.Sender.(smsAdapter)
-	if !ok {
-		return Result{}, fmt.Errorf("outbound: %T is no SMS adapter", g.route.Sender)
-	}
-	ws, err := m.workspace(ctx, s)
-	if err != nil {
-		return Result{}, err
 	}
 	// Rendered as a Transactional message is: no unsubscribe link, since a Test send has no Sending source.
 	rendered, err := smsChannel{m}.render(ctx, s, Request{Content: content, Variables: testVariables(testSampleEmail), Ref: TransactionalRef{}}, 0, to, ws, !content.NoLinkTracking)
@@ -236,11 +235,7 @@ func (m *Module) sendSMSTest(ctx context.Context, s *ent.Scoped, content SMSCont
 		}
 		return Result{}, err
 	}
-	text, ok := rendered.(smsMessage)
-	if !ok {
-		return Result{}, fmt.Errorf("outbound: %T is no SMS message", rendered)
-	}
-	if _, err := adapter.sender.Send(ctx, messaging.SMSMessage{To: to, Body: text.body}); err != nil {
+	if _, err := g.route.Sender.send(ctx, g.as, rendered, target{dest: to}, messaging.Origin{Surface: messaging.SurfaceTest}); err != nil {
 		if refused, ok := errors.AsType[*messaging.SMSError](err); ok {
 			return Result{}, ErrTestRefused.With(refused.Reason())
 		}

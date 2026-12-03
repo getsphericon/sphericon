@@ -1,7 +1,8 @@
-import { Button, Stack, Tabs } from '@mantine/core'
+import { Stack, Tabs } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useTranslation } from 'react-i18next'
 
+import { AddButton } from '../../../components/PageHeader.tsx'
 import { Route as teamRoute } from '../../../routes/workspaces/$workspaceId/settings/team.tsx'
 import { can } from '../../../utils/permissions.ts'
 import { InviteMemberModal, InvitationsSection } from '../InvitationsSection.tsx'
@@ -19,9 +20,9 @@ export function TeamPage() {
     <SettingsFrame
       workspaceId={workspaceId}
       title={t(($) => $.settings.nav.team)}
-      renderActions={(workspace) =>
+      renderAdd={(workspace) =>
         can(workspace, 'members:manage') ? (
-          <Button onClick={open}>{t(($) => $.settings.members.invite)}</Button>
+          <AddButton label={t(($) => $.settings.members.add)} onClick={open} />
         ) : null
       }
     >

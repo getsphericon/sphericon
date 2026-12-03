@@ -5,10 +5,11 @@ import type { AutomationStep, AutomationStepInput } from '../../generated/site/t
 import {
   draftAutomation,
   eventTrigger,
-  openNode,
+  nodeButton,
   renderEditor,
   save,
 } from '../../test/automationEditor.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { emailIntegration, stepId, testId } from '../../test/payloads.ts'
 
 const STEP: AutomationStep = {
@@ -48,7 +49,7 @@ async function editing(steps: AutomationStep[]) {
 test('a Telegram step round-trips: its bot and text load, an edit saves them back', async () => {
   const { screen, saved } = await editing([STEP])
 
-  await openNode(screen, 'Send Telegram message')
+  await nodeButton(screen, 'Send Telegram message').click()
   const picker = screen.getByRole('combobox', { name: 'Integration' })
   await expect.element(picker).toHaveValue('Acme bot')
   await picker.click()
@@ -57,6 +58,7 @@ test('a Telegram step round-trips: its bot and text load, an edit saves them bac
   const text = screen.getByRole('textbox', { name: 'Message' })
   await expect.element(text).toHaveValue('Hi <b>there</b>')
   await expect.element(screen.getByText('15 / 4,096')).toBeVisible()
+  await expectAccessible()
   await text.fill('Welcome')
   await expect.element(screen.getByText('7 / 4,096')).toBeVisible()
   await save(screen)
@@ -75,7 +77,7 @@ test('a Telegram text over the limit is flagged by the counter', async () => {
     },
   ])
 
-  await openNode(screen, 'Send Telegram message')
+  await nodeButton(screen, 'Send Telegram message').click()
   await expect.element(screen.getByText('4,100 / 4,096')).toBeVisible()
   await expect.element(screen.getByText(/it cannot go out until it is shorter/)).toBeVisible()
 })
@@ -83,7 +85,7 @@ test('a Telegram text over the limit is flagged by the counter', async () => {
 test('an image, buttons and the preview switch round-trip', async () => {
   const { screen, saved } = await editing([{ ...STEP, text: 'Hello {{ first_name }}' }])
 
-  await openNode(screen, 'Send Telegram message')
+  await nodeButton(screen, 'Send Telegram message').click()
   await screen.getByRole('textbox', { name: 'Image URL' }).fill('https://cdn.example.com/a.png')
   const previewSwitch = screen.getByRole('switch', { name: 'Show a preview of links in the text' })
   await previewSwitch.click()
@@ -110,14 +112,14 @@ test('an image, buttons and the preview switch round-trip', async () => {
 
   // Back from the server, the saved content loads into the editor again.
   await screen.getByRole('button', { name: 'Close panel' }).click()
-  await openNode(screen, 'Send Telegram message')
+  await nodeButton(screen, 'Send Telegram message').click()
   await expect.element(screen.getByRole('textbox', { name: 'Button 1 label' })).toHaveValue('Open')
 })
 
 test('the unsubscribe button of a Telegram step is switched on with a label and saved', async () => {
   const { screen, saved } = await editing([STEP])
 
-  await openNode(screen, 'Send Telegram message')
+  await nodeButton(screen, 'Send Telegram message').click()
   await screen.getByRole('switch', { name: /^Unsubscribe button/ }).click()
   const label = screen.getByRole('textbox', { name: 'Button label' })
   await expect.element(label).toHaveValue('Unsubscribe')
@@ -130,7 +132,7 @@ test('the unsubscribe button of a Telegram step is switched on with a label and 
 test('a Telegram step with an unsubscribe button loads its label, and switching it off drops it', async () => {
   const { screen, saved } = await editing([{ ...STEP, unsubscribeButton: 'Stop' }])
 
-  await openNode(screen, 'Send Telegram message')
+  await nodeButton(screen, 'Send Telegram message').click()
   await expect.element(screen.getByRole('textbox', { name: 'Button label' })).toHaveValue('Stop')
   await screen.getByRole('switch', { name: /^Unsubscribe button/ }).click()
   await save(screen)

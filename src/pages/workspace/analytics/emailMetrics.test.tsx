@@ -7,13 +7,15 @@ import type {
   SiteAnalyticsPeriod,
 } from '../../../generated/site/types.gen.ts'
 import { Route as emailMetricsRoute } from '../../../routes/workspaces/$workspaceId/analytics/email-metrics.tsx'
+import { expectAccessible } from '../../../test/expectAccessible.ts'
+import { openFigure } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { EmailMetricsPage } from './emailMetrics.tsx'
 
 // The test router does not run the section's search validation, so the window is spelled out.
-const base = routeMount(emailMetricsRoute, { workspaceId: 'TestWs01' })
+const base = routeMount(emailMetricsRoute, { workspaceId: '101' })
 const mount = withSearch(base, { range: '30d' })
 
 const period: SiteAnalyticsPeriod = {
@@ -29,12 +31,14 @@ const period: SiteAnalyticsPeriod = {
   },
   email: {
     sentCount: 100,
-    openedCount: 60,
+    openedCount: openFigure(60),
+    machineOpenedCount: openFigure(13),
+    eventsRetentionDays: 15,
     clickedCount: 20,
     untrackedCount: 7,
-    openRate: 0.6,
+    openRate: openFigure(0.6),
     clickRate: 0.2,
-    clickToOpenRate: 0.33,
+    clickToOpenRate: openFigure(0.33),
   },
   newContacts: 5,
 }
@@ -48,11 +52,34 @@ const overview: SiteAnalyticsOverview = {
   deliverability: { windowHours: 24, domains: [] },
 }
 
+test('shows the number of machine-opened messages beside human opens', async () => {
+  worker.use(handleSiteAnalyticsOverview({ body: overview }))
+  const { screen } = await renderWithRouter(<EmailMetricsPage />, mount)
+  await expect.element(screen.getByText('Machine opens', { exact: true })).toBeVisible()
+  await expectAccessible()
+  await expect.element(screen.getByText('13', { exact: true })).toBeVisible()
+})
+
+test('explains unavailable machine opens with the retention of the period', async () => {
+  worker.use(
+    handleSiteAnalyticsOverview({
+      body: {
+        ...overview,
+        current: { ...period, email: { ...period.email, machineOpenedCount: null } },
+      },
+    }),
+  )
+  const { screen } = await renderWithRouter(<EmailMetricsPage />, mount)
+  await expect.element(screen.getByText(/Unavailable\./)).toBeVisible()
+  await expect.element(screen.getByText('Events retained for 15 days.')).toBeVisible()
+})
+
 test('shows the contacts count', async () => {
   worker.use(handleSiteAnalyticsOverview({ body: overview }))
 
   const { screen } = await renderWithRouter(<EmailMetricsPage />, mount)
 
+  await expect.element(screen.getByText('Low confidence', { exact: true }).first()).toBeVisible()
   await expect.element(screen.getByText('42', { exact: true })).toBeInTheDocument()
 })
 
@@ -105,4 +132,21 @@ test('a workspace without contacts shows the empty hint instead of the chart', a
   const { screen } = await renderWithRouter(<EmailMetricsPage />, mount)
 
   await expect.element(screen.getByText('No contacts yet')).toBeInTheDocument()
+})
+
+test('the send cohort chart labels the opened series with its confidence', async () => {
+  worker.use(
+    handleSiteAnalyticsOverview({
+      body: {
+        ...overview,
+        timeseries: [
+          { date: period.from, sent: 100, opened: openFigure(60), clicked: 20, untracked: 7 },
+        ],
+      },
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<EmailMetricsPage />, mount)
+
+  await expect.element(screen.getByText('Opened (Low confidence)', { exact: true })).toBeVisible()
 })

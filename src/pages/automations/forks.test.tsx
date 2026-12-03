@@ -15,10 +15,11 @@ import type {
   UpdateAutomationInput,
 } from '../../generated/site/types.gen.ts'
 import { draftAutomation, nodeButton, renderEditor, save } from '../../test/automationEditor.tsx'
-import type { EditorScreen } from '../../test/automationEditor.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { eventActions, NO_AUTOMATION_REPORT, stepId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { confirmPublish } from '../../test/publishConfirmation.ts'
+import type { Screen } from '../../test/renderWithProviders.tsx'
 import { worker } from '../../test/worker.ts'
 
 // The canvas edits forks (ADR 0124): Branches and their paths, Splits and their weights, End.
@@ -74,7 +75,7 @@ async function editing(steps: AutomationStep[], report: AutomationReport = NO_AU
 }
 
 // Gives the nth path's Condition (0 first) the property test plan = value, in the builder.
-async function setPlan(screen: EditorScreen, nth: number, value: string) {
+async function setPlan(screen: Screen, nth: number, value: string) {
   const panel = screen.getByRole('region', { name: 'Branch' })
   await panel.getByRole('button', { name: /Rule/ }).nth(nth).click()
   await panel.getByRole('combobox', { name: 'Field' }).nth(nth).click()
@@ -143,8 +144,9 @@ test('removing a Branch whose paths hold Steps asks first, naming how many go wi
 
   await screen.getByRole('button', { name: 'Remove step' }).first().click()
   await expect
-    .element(screen.getByText('Removing this Branch also removes the 2 steps it holds.'))
+    .element(screen.getByText('Removing this Branch also removes the 2 steps it holds'))
     .toBeVisible()
+  await expectAccessible()
   await screen.getByRole('button', { name: 'Remove', exact: true }).click()
   await save(screen)
 
@@ -187,9 +189,15 @@ test('a Split whose weights do not sum to 100 shows the sum, on its node too, an
   await expect.element(screen.getByText('Total: 80%')).toBeVisible()
   await save(screen)
 
-  await expect.element(screen.getByText('The weights sum to 80%, not 100%').first()).toBeVisible()
   // On the Split's node, and in its panel.
-  expect(screen.getByText('The weights sum to 80%, not 100%').elements()).toHaveLength(2)
+  await expect
+    .element(nodeButton(screen, 'Split').getByText('The weights sum to 80%, not 100%'))
+    .toBeVisible()
+  await expect
+    .element(
+      screen.getByRole('region', { name: 'Split' }).getByText('The weights sum to 80%, not 100%'),
+    )
+    .toBeVisible()
   await screen.getByRole('textbox', { name: 'Path 2 weight' }).fill('70')
   await save(screen)
   await expect.poll(saved).toEqual([
@@ -290,8 +298,26 @@ test('"Save mine over it" does not send a Split whose weights miss 100, opening 
   await screen.getByRole('button', { name: 'Save mine over it' }).click()
 
   await expect.element(screen.getByRole('region', { name: 'Split' })).toBeVisible()
-  expect(screen.getByText('The weights sum to 90%, not 100%').elements()).toHaveLength(2)
-  expect(sent()).toHaveLength(1)
+  await expect
+    .element(nodeButton(screen, 'Split').getByText('The weights sum to 90%, not 100%'))
+    .toBeVisible()
+  await expect
+    .element(
+      screen.getByRole('region', { name: 'Split' }).getByText('The weights sum to 90%, not 100%'),
+    )
+    .toBeVisible()
+  const requests = sent()
+  expect(requests).toEqual([
+    [
+      {
+        ...split,
+        paths: [
+          { id: stepId(21), weight: 40, steps: [] },
+          { id: stepId(22), weight: 60, steps: [] },
+        ],
+      },
+    ],
+  ])
 })
 
 test('an open test added to a Condition adds the unknown path', async () => {
@@ -354,6 +380,7 @@ test("a Branch path's Condition tests whether the message of a send Step before 
     .element(screen.getByRole('option', { name: /^Message of .*SMS/ }))
     .not.toBeInTheDocument()
   await screen.getByRole('option', { name: 'Message of 1. Send email: Welcome' }).click()
+  await expect.element(panel.getByText(/clicks are a stronger signal/i)).toBeVisible()
   await expect.element(screen.getByRole('button', { name: /^Unknown/ })).toBeVisible()
   await save(screen)
 

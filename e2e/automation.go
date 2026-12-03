@@ -303,18 +303,19 @@ func (w *Workspace) PublishWaitForEventAutomation(a WaitForEventAutomation) exte
 	})
 }
 
-// WaitingEnrollments is how many active Enrollments of the Automation stand on a Step that holds
-// them until a moment (a wait, or a Wait for event until its timeout), read through the public API.
-func (w *Workspace) WaitingEnrollments(automationID externalapi.EntityId) int {
+// WaitingContacts are the Contacts whose active Enrollment in the Automation stands on a Step that
+// holds it until a moment (a wait, or a Wait for event until its timeout), read through the public
+// API in the order it lists them.
+func (w *Workspace) WaitingContacts(automationID externalapi.EntityId) []externalapi.EntityId {
 	w.t.Helper()
 	listed, err := w.api.EnrollmentsList(w.t.Context(), externalapi.EnrollmentsListParams{
 		AutomationId: automationID, Status: externalapi.NewOptEnrollmentStatus(externalapi.EnrollmentStatusActive),
 	})
 	require.NoError(w.t, err, "list enrollments")
-	waiting := 0
+	var waiting []externalapi.EntityId
 	for i := range listed.Items {
 		if listed.Items[i].ResumeAt.Set {
-			waiting++
+			waiting = append(waiting, listed.Items[i].ContactId)
 		}
 	}
 	return waiting

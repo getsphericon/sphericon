@@ -320,6 +320,20 @@ func (_c *BroadcastCreate) SetNillableScheduledAt(v *time.Time) *BroadcastCreate
 	return _c
 }
 
+// SetSendingStartedAt sets the "sending_started_at" field.
+func (_c *BroadcastCreate) SetSendingStartedAt(v time.Time) *BroadcastCreate {
+	_c.mutation.SetSendingStartedAt(v)
+	return _c
+}
+
+// SetNillableSendingStartedAt sets the "sending_started_at" field if the given value is not nil.
+func (_c *BroadcastCreate) SetNillableSendingStartedAt(v *time.Time) *BroadcastCreate {
+	if v != nil {
+		_c.SetSendingStartedAt(*v)
+	}
+	return _c
+}
+
 // SetSentAt sets the "sent_at" field.
 func (_c *BroadcastCreate) SetSentAt(v time.Time) *BroadcastCreate {
 	_c.mutation.SetSentAt(v)
@@ -675,6 +689,10 @@ func (_c *BroadcastCreate) createSpec() (*Broadcast, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.ScheduledAt(); ok {
 		_spec.SetField(broadcast.FieldScheduledAt, field.TypeTime, value)
 		_node.ScheduledAt = &value
+	}
+	if value, ok := _c.mutation.SendingStartedAt(); ok {
+		_spec.SetField(broadcast.FieldSendingStartedAt, field.TypeTime, value)
+		_node.SendingStartedAt = &value
 	}
 	if value, ok := _c.mutation.SentAt(); ok {
 		_spec.SetField(broadcast.FieldSentAt, field.TypeTime, value)
@@ -1188,6 +1206,24 @@ func (u *BroadcastUpsert) UpdateScheduledAt() *BroadcastUpsert {
 // ClearScheduledAt clears the value of the "scheduled_at" field.
 func (u *BroadcastUpsert) ClearScheduledAt() *BroadcastUpsert {
 	u.SetNull(broadcast.FieldScheduledAt)
+	return u
+}
+
+// SetSendingStartedAt sets the "sending_started_at" field.
+func (u *BroadcastUpsert) SetSendingStartedAt(v time.Time) *BroadcastUpsert {
+	u.Set(broadcast.FieldSendingStartedAt, v)
+	return u
+}
+
+// UpdateSendingStartedAt sets the "sending_started_at" field to the value that was provided on create.
+func (u *BroadcastUpsert) UpdateSendingStartedAt() *BroadcastUpsert {
+	u.SetExcluded(broadcast.FieldSendingStartedAt)
+	return u
+}
+
+// ClearSendingStartedAt clears the value of the "sending_started_at" field.
+func (u *BroadcastUpsert) ClearSendingStartedAt() *BroadcastUpsert {
+	u.SetNull(broadcast.FieldSendingStartedAt)
 	return u
 }
 
@@ -1752,6 +1788,27 @@ func (u *BroadcastUpsertOne) UpdateScheduledAt() *BroadcastUpsertOne {
 func (u *BroadcastUpsertOne) ClearScheduledAt() *BroadcastUpsertOne {
 	return u.Update(func(s *BroadcastUpsert) {
 		s.ClearScheduledAt()
+	})
+}
+
+// SetSendingStartedAt sets the "sending_started_at" field.
+func (u *BroadcastUpsertOne) SetSendingStartedAt(v time.Time) *BroadcastUpsertOne {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.SetSendingStartedAt(v)
+	})
+}
+
+// UpdateSendingStartedAt sets the "sending_started_at" field to the value that was provided on create.
+func (u *BroadcastUpsertOne) UpdateSendingStartedAt() *BroadcastUpsertOne {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.UpdateSendingStartedAt()
+	})
+}
+
+// ClearSendingStartedAt clears the value of the "sending_started_at" field.
+func (u *BroadcastUpsertOne) ClearSendingStartedAt() *BroadcastUpsertOne {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.ClearSendingStartedAt()
 	})
 }
 
@@ -2497,6 +2554,27 @@ func (u *BroadcastUpsertBulk) UpdateScheduledAt() *BroadcastUpsertBulk {
 func (u *BroadcastUpsertBulk) ClearScheduledAt() *BroadcastUpsertBulk {
 	return u.Update(func(s *BroadcastUpsert) {
 		s.ClearScheduledAt()
+	})
+}
+
+// SetSendingStartedAt sets the "sending_started_at" field.
+func (u *BroadcastUpsertBulk) SetSendingStartedAt(v time.Time) *BroadcastUpsertBulk {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.SetSendingStartedAt(v)
+	})
+}
+
+// UpdateSendingStartedAt sets the "sending_started_at" field to the value that was provided on create.
+func (u *BroadcastUpsertBulk) UpdateSendingStartedAt() *BroadcastUpsertBulk {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.UpdateSendingStartedAt()
+	})
+}
+
+// ClearSendingStartedAt clears the value of the "sending_started_at" field.
+func (u *BroadcastUpsertBulk) ClearSendingStartedAt() *BroadcastUpsertBulk {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.ClearSendingStartedAt()
 	})
 }
 

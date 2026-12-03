@@ -53,7 +53,7 @@ func (d EmailStopped) ContactID() int64 { return d.stop.ContactID }
 // then records email.unsubscribed with how and when it was made, after the caller's own effects.
 // An address opted out of the source already changes nothing, so a repeated click records nothing
 // twice. An opt-out older than the address's opt-out state (a later return stands, ADR 0154)
-// changes nothing and is recorded as contact.consent_superseded for the Contact st names. Run it
+// changes nothing and is recorded as contact.consent_superseded for the Contact holding the address. Run it
 // inside the bus transaction s is bound to.
 func (m *Module) StopEmail(ctx context.Context, s *ent.Scoped, st EmailStop) (EmailStopped, error) {
 	change, err := m.unsubs.Add(ctx, s, unsubscribes.OptOut{
@@ -64,11 +64,8 @@ func (m *Module) StopEmail(ctx context.Context, s *ent.Scoped, st EmailStop) (Em
 		return EmailStopped{}, err
 	}
 	if change.Superseded {
-		if st.ContactID == 0 {
-			return EmailStopped{}, nil
-		}
-		return EmailStopped{}, m.publishSuperseded(ctx, s, []int64{st.ContactID}, &events.ConsentSuperseded{
-			Channel: string(channels.Email), Observation: events.ObservationStop, Via: st.Via, ObservedAt: st.At,
+		return EmailStopped{}, m.superseded.Publish(ctx, s, consentstamps.Everything(channels.Email, st.Destination), events.ConsentSuperseded{
+			Observation: events.ObservationStop, Via: st.Via, ObservedAt: st.At,
 		})
 	}
 	if change.ID == 0 {
@@ -130,7 +127,7 @@ func (m *Module) EmailUnsubscribe(ctx context.Context, s *ent.Scoped, in HandSto
 	if err != nil {
 		return nil, err
 	}
-	if in.Source != eligibility.SourceEverything && in.Source != eligibility.SourceBroadcasts {
+	if !AcceptsHand(channels.Email, in.Source, in.Via) {
 		return nil, fmt.Errorf("channelstop: an email opt-out by another route is of everything or broadcasts, not %q", in.Source)
 	}
 	err = m.bus.WithinScopedTx(ctx, events.Ingest(s), func(ts *ent.Scoped, _ events.Publisher) error {

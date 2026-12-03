@@ -3,11 +3,14 @@ package orders_test
 import (
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -18,7 +21,8 @@ import (
 func TestEveryMessageHasItsRevenueAndOneThatEarnedNothingHasZero(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.LacunaTwilio(t)
-	require.NoError(t, env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaSmsOfferID))
+	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaSmsOfferID)
+	require.NoError(t, err)
 	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed",
 		map[string]string{"order_id": `"B-1"`, "total": "20.00", "currency": `"USD"`})
@@ -30,7 +34,9 @@ func TestEveryMessageHasItsRevenueAndOneThatEarnedNothingHasZero(t *testing.T) {
 	s := env.DB.Scoped(fixtures.LacunaID)
 	texts := s.OutboundMessage().Query().Where(outboundmessage.BroadcastID(fixtures.BroadcastLacunaSmsOfferID)).
 		Order(outboundmessage.ByID()).AllX(t.Context())
-	require.Len(t, texts, 4)
+	texted := lo.Map(texts, func(m *ent.OutboundMessage, _ int) string { return m.Destination })
+	require.ElementsMatch(t, []string{fixtures.ContactLacunaAdaPhone, fixtures.ContactLacunaBeaPhone,
+		fixtures.ContactLacunaCydPhone, fixtures.ContactLacunaDotPhone}, texted)
 	ids := make([]int64, 0, len(texts))
 	want := make([]orders.MessageAmount, 0, len(texts))
 	for _, m := range texts {

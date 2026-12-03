@@ -11,7 +11,7 @@ import type { SiteBroadcastResource } from '../../generated/site/types.gen.ts'
 import { zUpdateBroadcastInput } from '../../generated/site/zod.gen.ts'
 import { resourceEditorAdapter, withRevision } from '../../resources/resourceEditor.ts'
 import { editorSessionRaces, resourceSessionRig } from '../../test/editorSessionRaces.ts'
-import { NO_REVENUE_PER_RECIPIENT, TIMESTAMPS, testId } from '../../test/payloads.ts'
+import { openFigure, TIMESTAMPS, testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { requestGate } from '../../test/requestGate.ts'
 import { worker } from '../../test/worker.ts'
@@ -24,7 +24,7 @@ const adapter = resourceEditorAdapter({
   update: withRevision(siteBroadcastsUpdate),
   operations: broadcastOperations,
 })
-const PATH = { workspaceId: 'TestWs01', id: testId(7) }
+const PATH = { workspaceId: '101', id: testId(7) }
 // A draft email Broadcast, its delivery not started.
 const RESOURCE: SiteBroadcastResource = {
   id: testId(7),
@@ -58,7 +58,7 @@ const RESOURCE: SiteBroadcastResource = {
     failedCount: 0,
     pendingCount: 0,
     cancelledCount: 0,
-    openedCount: 0,
+    openedCount: openFigure(0),
     clickedCount: 0,
     untrackedCount: 0,
     unsubscribedCount: 0,
@@ -68,13 +68,11 @@ const RESOURCE: SiteBroadcastResource = {
     complainedCount: 0,
     capturedCount: null,
     deliveryRate: 0,
-    openRate: 0,
+    openRate: openFigure(0),
     clickRate: 0,
-    clickToOpenRate: 0,
+    clickToOpenRate: openFigure(0),
     unsubscribeRate: 0,
     failureRate: 0,
-    revenue: { reportingCurrency: null, orders: 0, amount: 0 },
-    revenuePerRecipient: NO_REVENUE_PER_RECIPIENT,
   },
   revision: 1,
   ...TIMESTAMPS,

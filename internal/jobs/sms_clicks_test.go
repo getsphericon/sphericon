@@ -9,14 +9,17 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -41,13 +44,36 @@ var smsShortLink = regexp.MustCompile(`https?://[^/\s]+(/c/[A-Za-z0-9_-]{11})\b`
 func smsShortPaths(t *testing.T, env *testhelper.TestEnv) []string {
 	t.Helper()
 	sent := env.Twilio.Messages()
-	require.Len(t, sent, 1)
+	require.NotEmpty(t, sent, "Twilio got a text")
+	sids := lo.Map(sent, func(m twiliotest.Message, _ int) string { return m.SID })
+	require.Equal(t, []string{sent[0].SID}, sids, "Twilio got only one text")
 	links := smsShortLink.FindAllStringSubmatch(sent[0].Body, -1)
 	paths := make([]string, 0, len(links))
 	for _, m := range links {
 		paths = append(paths, m[1])
 	}
 	return paths
+}
+
+// trackedLinksOf are the tracked links of the Outbound messages the predicate selects, oldest first.
+func trackedLinksOf(t *testing.T, env *testhelper.TestEnv, messages predicate.OutboundMessage) []*ent.TrackedLink {
+	t.Helper()
+	return env.DB.TrackedLink.Query().Where(trackedlink.HasOutboundMessageWith(messages)).Order(trackedlink.ByID()).AllX(t.Context())
+}
+
+// shortPathsOf are the `/c/<token>` paths of the links, in their order.
+func shortPathsOf(links []*ent.TrackedLink) []string {
+	return lo.Map(links, func(link *ent.TrackedLink, _ int) string { return "/c/" + link.Token })
+}
+
+// destinationsOf are the URLs the links stand for, in their order.
+func destinationsOf(links []*ent.TrackedLink) []string {
+	return lo.Map(links, func(link *ent.TrackedLink, _ int) string { return link.URL })
+}
+
+// textRecipients are the numbers of the texts Twilio got, in their order.
+func textRecipients(env *testhelper.TestEnv) []string {
+	return lo.Map(env.Twilio.Messages(), func(m twiliotest.Message, _ int) string { return m.To })
 }
 
 // Lacuna's draft "Sale: <offer> or your cart <cart>. Stop: <unsubscribe link>" goes to Textham, whose
@@ -58,16 +84,21 @@ func TestAnSMSBroadcastsLinksGoOutAsShortTrackedLinksAndAPersonsClickIsRecorded(
 	env.LacunaTwilio(t)
 	id := int64(fixtures.BroadcastLacunaSmsLinksID)
 
-	require.NoError(t, env.SendBroadcastThrough(t, env.OutboundModule(), id))
+	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
 
+	require.NoError(t, sendErr)
 	sent := env.Twilio.Messages()
 	body := sent[0].Body
 	assert.NotContains(t, body, "shop.test", "no link goes out as written")
 	assert.Contains(t, body, "/e/u/", "the opt-out link goes straight to the unsubscribe page")
 	paths := smsShortPaths(t, env)
-	require.Len(t, paths, 2)
+	tracked := trackedLinksOf(t, env, outboundmessage.BroadcastID(id))
+	trackedPaths := shortPathsOf(tracked)
+	require.Equal(t, trackedPaths, paths)
+	trackedURLs := destinationsOf(tracked)
+	require.Equal(t, []string{smsOffer, smsCart}, trackedURLs)
 	assert.NotEqual(t, paths[0], paths[1])
-	linkLength, err := env.OutboundModule().ShortLinkLength(ctx, env.DB.Scoped(fixtures.LacunaID))
+	linkLength, err := testhelper.Module[*outboundmessages.Module](env).ShortLinkLength(ctx, env.DB.Scoped(fixtures.LacunaID))
 	require.NoError(t, err)
 	links := smsShortLink.FindAllString(body, -1)
 	lengths := lo.Map(links, func(link string, _ int) int { return len(link) })
@@ -97,7 +128,8 @@ func TestAnSMSBroadcastsLinksGoOutAsShortTrackedLinksAndAPersonsClickIsRecorded(
 	require.NoError(t, err)
 	assert.Equal(t, 1, report.Clicked, "the SMS report shows clicked")
 	clicks := testhelper.Queued[*events.SmsClicked](t, env, systemevent.SmsClicked)
-	require.Len(t, clicks, 3)
+	clickedURLs := lo.Map(clicks, func(c *events.SmsClicked, _ int) string { return c.URL })
+	require.Equal(t, []string{smsOffer, smsOffer, smsCart}, clickedURLs)
 	assert.True(t, clicks[0].Machine)
 	assert.True(t, clicks[1].Machine)
 	human := clicks[2]
@@ -112,17 +144,18 @@ func TestAnSMSBroadcastsLinksGoOutAsShortTrackedLinksAndAPersonsClickIsRecorded(
 // texted is Bea's.
 func TestAnSMSBroadcastWithLinkTrackingOffGoesOutAsWritten(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
 	env.LacunaTwilio(t)
 	id := int64(fixtures.BroadcastLacunaSmsUntrackedID)
 
-	require.NoError(t, env.SendBroadcastThrough(t, env.OutboundModule(), id))
+	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
 
+	require.NoError(t, sendErr)
+	recipients := textRecipients(env)
+	require.Equal(t, []string{fixtures.ContactLacunaBeaPhone}, recipients)
 	sent := env.Twilio.Messages()
-	require.Len(t, sent, 1)
 	assert.Equal(t, "Sale: "+smsOffer+" or "+smsCart, sent[0].Body)
-	tracked := env.DB.TrackedLink.Query().Where(trackedlink.HasOutboundMessageWith(outboundmessage.BroadcastID(id))).CountX(ctx)
-	assert.Zero(t, tracked, "no short link was made")
+	tracked := trackedLinksOf(t, env, outboundmessage.BroadcastID(id))
+	assert.Empty(t, tracked, "no short link was made")
 }
 
 // Lacuna's draft "Hi {{ first_name }}, see <offer>".
@@ -133,27 +166,29 @@ func TestATestSendOfAnSMSBroadcastShowsTheShortLinksAndTheirClicksRecordNothing(
 	s := env.DB.Scoped(fixtures.LacunaID)
 	id := int64(fixtures.BroadcastLacunaSmsOfferID)
 	b := env.DB.Broadcast.GetX(ctx, id)
-	mod := env.OutboundModule()
+	mod := testhelper.Module[*outboundmessages.Module](env)
 
 	_, err := mod.SendBroadcastTest(ctx, s, b, outboundmessages.TestAddress{Phone: "+14155550199"})
 	require.NoError(t, err)
 	_, err = mod.SendBroadcastTest(ctx, s, b, outboundmessages.TestAddress{Phone: "+14155550199"})
 	require.NoError(t, err)
 
+	recipients := textRecipients(env)
+	require.Equal(t, []string{"+14155550199", "+14155550199"}, recipients)
 	sent := env.Twilio.Messages()
-	require.Len(t, sent, 2)
 	assert.Regexp(t, `^Hi Alex, see https?://\S+/c/\S{11}$`, sent[0].Body, "the same form a real send has")
 	assert.Equal(t, sent[0].Body, sent[1].Body, "a later Test send reuses the link")
 	path := smsShortLink.FindStringSubmatch(sent[0].Body)[1]
 	resp := follow(t, env, path, browserUA)
 	assert.Equal(t, http.StatusFound, resp.Code)
 	assert.Equal(t, smsOffer, resp.Header().Get("Location"))
-	smsClicked := env.QueuedCount(t, systemevent.SmsClicked, nil)
-	assert.Zero(t, smsClicked, "a Test send's click records nothing")
-	messages := env.DB.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id)).CountX(ctx)
-	assert.Zero(t, messages, "a Test send records no message")
-	unattached := env.DB.TrackedLink.Query().Where(trackedlink.OutboundMessageIDIsNil()).CountX(ctx)
-	assert.Equal(t, 1, unattached)
+	smsClicked := env.QueuedMatching(t, systemevent.SmsClicked, nil)
+	assert.Empty(t, smsClicked, "a Test send's click records nothing")
+	messages := env.DB.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id)).IDsX(ctx)
+	assert.Empty(t, messages, "a Test send records no message")
+	unattached := env.DB.TrackedLink.Query().Where(trackedlink.OutboundMessageIDIsNil()).AllX(ctx)
+	unattachedPaths := shortPathsOf(unattached)
+	assert.Equal(t, []string{path}, unattachedPaths)
 }
 
 // sms.clicked is a Trigger like email.clicked: a person's click on an SMS step's link enrolls the
@@ -167,7 +202,11 @@ func TestAnSMSStepsLinkClickRecordsTheAutomationAndTriggersAnother(t *testing.T)
 	queueStep(t, env, fixtures.AutomationRunJobsSMSCartConfirmedID)
 	runSteps(t, env)
 	paths := smsShortPaths(t, env)
-	require.Len(t, paths, 1)
+	tracked := trackedLinksOf(t, env, outboundmessage.AutomationRunID(fixtures.AutomationRunJobsSMSCartConfirmedID))
+	trackedPaths := shortPathsOf(tracked)
+	require.Equal(t, trackedPaths, paths)
+	trackedURLs := destinationsOf(tracked)
+	require.Equal(t, []string{smsCart}, trackedURLs)
 	consume := func() []jobs.EvaluateTriggerArgs {
 		return triggersOn(t, env, systemevent.SmsClicked)
 	}
@@ -178,7 +217,8 @@ func TestAnSMSStepsLinkClickRecordsTheAutomationAndTriggersAnother(t *testing.T)
 
 	follow(t, env, paths[0], browserUA)
 	triggers := consume()
-	require.Len(t, triggers, 1)
+	triggered := triggerContacts(triggers)
+	require.Equal(t, []int64{fixtures.ContactTexterConfirmedID}, triggered)
 	require.NoError(t, jobs.NewEvaluateTriggerWorker(env.DB, testhelper.Module[*automations.StepExecution](env)).Work(ctx, job(triggers[0])))
 	run, err := env.DB.AutomationRun.Query().
 		Where(automationrun.AutomationID(fixtures.AutomationOnSmsClickedID), automationrun.ContactID(fixtures.ContactTexterConfirmedID)).Only(ctx)
@@ -197,7 +237,8 @@ func TestAnSMSStepWithLinkTrackingOffSendsItsLinksAsWritten(t *testing.T) {
 
 	runSteps(t, env)
 
+	recipients := textRecipients(env)
+	require.Equal(t, []string{fixtures.ContactTexterConfirmedPhone}, recipients)
 	sent := env.Twilio.Messages()
-	require.Len(t, sent, 1)
 	assert.Equal(t, "Your cart: "+smsCart, sent[0].Body)
 }

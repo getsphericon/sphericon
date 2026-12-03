@@ -91,7 +91,8 @@ func TestARaceRefusesARolledBackEnv(t *testing.T) {
 	}
 	for name, race := range races {
 		t.Run(name, func(t *testing.T) {
-			assert.Contains(t, failing(t, race), "testhelper.Committed()")
+			failure := failing(t, race)
+			assert.Contains(t, failure, "testhelper.Committed()")
 		})
 	}
 }

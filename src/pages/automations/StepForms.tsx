@@ -1,5 +1,4 @@
 import {
-  Group,
   Input,
   NumberInput,
   SegmentedControl,
@@ -10,18 +9,17 @@ import {
 } from '@mantine/core'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import type * as z from 'zod'
 
 import { HttpHeaderRows } from '../../components/HttpHeaderRows.tsx'
 import { MergeTagMenu } from '../../components/MergeTagMenu.tsx'
-import { PropertyTagInsert } from '../../components/PropertyTagInsert.tsx'
 import { SmsContentEditor } from '../../components/sms/SmsContentEditor.tsx'
 import { TelegramContentEditor } from '../../components/telegram/TelegramContentEditor.tsx'
-import { TelegramUnsubscribeControl } from '../../components/telegram/TelegramUnsubscribeControl.tsx'
 import type { WaitUntilMomentInput } from '../../generated/site/types.gen.ts'
 import { zWaitUntilMomentInput } from '../../generated/site/zod.gen.ts'
 import { useSchemaForm } from '../../resources/schemaForm.ts'
-import { CONTACT_TAGS } from '../../utils/mergeTags.ts'
-import type { automationTags } from '../../utils/mergeTags.ts'
+import { CONTACT_TAGS, insertTag } from '../../utils/mergeTags.ts'
+import type { BoundTags } from '../../utils/mergeTags.ts'
 import type { EditedKind, EditedStep } from './definition.ts'
 import { HttpDryRun } from './HttpStepControls.tsx'
 import { IntegrationControl } from './IntegrationControl.tsx'
@@ -33,17 +31,27 @@ import type { StepValidator } from './stepValidator.ts'
 
 type StepOf<K extends EditedKind> = Extract<EditedStep, { kind: K }>
 
-// What a Step's content binds beyond the Contact's (automationTags): the merge tags of the Event its
-// Enrollment began on and of the Events the Wait for events before it arrived on, and those Events,
-// whose properties it reads by name.
-export type BoundTags = ReturnType<typeof automationTags>
-
 interface StepFormProps<K extends EditedKind> {
   step: StepOf<K>
   // Every edit of the form, as the Step with its new draft: the flow holds what is saved.
   onEdit: (step: StepOf<K>) => void
   validatorRef: StepValidator
   bound: BoundTags
+}
+
+// useStepForm is a Step's form over its draft: each edit goes back to the flow as the Step with its
+// new draft, and the editor's Save checks the form while it is open.
+function useStepForm<TStep extends { draft: TValues }, TValues extends object, TOutput>(
+  schema: z.ZodType<TOutput, TValues>,
+  {
+    step,
+    onEdit,
+    validatorRef,
+  }: { step: TStep; onEdit: (step: TStep) => void; validatorRef: StepValidator },
+) {
+  const form = useSchemaForm(schema, step.draft, (draft) => onEdit({ ...step, draft }))
+  useValidator(form, validatorRef)
+  return form
 }
 
 // What a Step whose node shows its errors is also given: whether it was checked (on blur or on
@@ -55,8 +63,7 @@ interface CheckedProps {
 
 function EmailForm({ step, onEdit, validatorRef, bound }: StepFormProps<'email'>) {
   const { t } = useTranslation()
-  const form = useSchemaForm(stepSchemas.email, step.draft, (draft) => onEdit({ ...step, draft }))
-  useValidator(form, validatorRef)
+  const form = useStepForm(stepSchemas.email, { step, onEdit, validatorRef })
   const { values } = form
 
   return (
@@ -81,10 +88,7 @@ function EmailForm({ step, onEdit, validatorRef, bound }: StepFormProps<'email'>
 }
 
 function TelegramForm({ step, onEdit, validatorRef, bound }: StepFormProps<'telegram'>) {
-  const form = useSchemaForm(stepSchemas.telegram, step.draft, (draft) =>
-    onEdit({ ...step, draft }),
-  )
-  useValidator(form, validatorRef)
+  const form = useStepForm(stepSchemas.telegram, { step, onEdit, validatorRef })
   const { values } = form
 
   return (
@@ -96,25 +100,16 @@ function TelegramForm({ step, onEdit, validatorRef, bound }: StepFormProps<'tele
       />
       {/* An Automation's message also binds the Events its Enrollment began on and awaited. */}
       <TelegramContentEditor
-        extraTags={bound.tags}
-        propertySources={bound.sources}
+        bound={bound}
         value={values}
-        onChange={({ text, imageUrl, buttons, linkPreview }) =>
-          form.setValues({ text, imageUrl, buttons, linkPreview })
-        }
-      >
-        <TelegramUnsubscribeControl
-          label={values.unsubscribeButton}
-          onChange={(label) => form.setFieldValue('unsubscribeButton', label)}
-        />
-      </TelegramContentEditor>
+        onChange={(content) => form.setValues(content)}
+      />
     </Stack>
   )
 }
 
 function SmsForm({ step, onEdit, validatorRef, bound }: StepFormProps<'sms'>) {
-  const form = useSchemaForm(stepSchemas.sms, step.draft, (draft) => onEdit({ ...step, draft }))
-  useValidator(form, validatorRef)
+  const form = useStepForm(stepSchemas.sms, { step, onEdit, validatorRef })
   const { values } = form
 
   return (
@@ -126,8 +121,7 @@ function SmsForm({ step, onEdit, validatorRef, bound }: StepFormProps<'sms'>) {
       />
       {/* An Automation's message also binds the Events its Enrollment began on and awaited. */}
       <SmsContentEditor
-        extraTags={bound.tags}
-        propertySources={bound.sources}
+        bound={bound}
         value={values}
         onChange={({ text, linkTracking }) => form.setValues({ text, linkTracking })}
       />
@@ -147,16 +141,13 @@ export function HttpForm({
   storedName,
 }: StepFormProps<'http'> & { storedName: string | undefined }) {
   const { t } = useTranslation()
-  const form = useSchemaForm(stepSchemas.http, step.draft, (draft) => onEdit({ ...step, draft }))
-  useValidator(form, validatorRef)
+  const form = useStepForm(stepSchemas.http, { step, onEdit, validatorRef })
   const { values } = form
   // A name typed while the first Save was pending is no stored one: it stays editable.
   const locked = storedName !== undefined && values.name === storedName
   const body = useRef<HTMLTextAreaElement>(null)
   const insert = (tag: string) => {
-    const at = body.current?.selectionStart ?? values.body.length
-    const end = body.current?.selectionEnd ?? at
-    form.setFieldValue('body', `${values.body.slice(0, at)}{{ ${tag} }}${values.body.slice(end)}`)
+    form.setFieldValue('body', insertTag(values.body, body.current, tag))
   }
 
   return (
@@ -182,6 +173,7 @@ export function HttpForm({
           headers={values.headers}
           saved={values.stored}
           onChange={(headers) => form.setFieldValue('headers', headers)}
+          inputProps={(field) => form.getInputProps(`headers.${field}`)}
         />
       </Stack>
       <Stack gap="xs">
@@ -193,14 +185,11 @@ export function HttpForm({
           minRows={6}
           {...form.getInputProps('body')}
         />
-        <Group gap="xs">
-          <MergeTagMenu
-            label={t(($) => $.automations.httpInsertMergeTag)}
-            tags={[...CONTACT_TAGS, ...bound.tags]}
-            onInsert={insert}
-          />
-          <PropertyTagInsert sources={bound.sources} onInsert={insert} />
-        </Group>
+        <MergeTagMenu
+          tags={[...CONTACT_TAGS, ...bound.tags]}
+          sources={bound.sources}
+          onInsert={insert}
+        />
       </Stack>
       <HttpDryRun body={values.body} />
       <TextInput
@@ -214,8 +203,7 @@ export function HttpForm({
 
 function WaitForm({ step, onEdit, validatorRef }: StepFormProps<'wait'>) {
   const { t } = useTranslation()
-  const form = useSchemaForm(stepSchemas.wait, step.draft, (draft) => onEdit({ ...step, draft }))
-  useValidator(form, validatorRef)
+  const form = useStepForm(stepSchemas.wait, { step, onEdit, validatorRef })
 
   return (
     <NumberInput
@@ -230,10 +218,7 @@ function WaitForm({ step, onEdit, validatorRef }: StepFormProps<'wait'>) {
 
 function TagForm({ step, onEdit, validatorRef }: StepFormProps<'apply_tag' | 'remove_tag'>) {
   const { t } = useTranslation()
-  const form = useSchemaForm(stepSchemas.apply_tag, step.draft, (draft) =>
-    onEdit({ ...step, draft }),
-  )
-  useValidator(form, validatorRef)
+  const form = useStepForm(stepSchemas.apply_tag, { step, onEdit, validatorRef })
 
   return <TextInput label={t(($) => $.automations.tagNameLabel)} {...form.getInputProps('tag')} />
 }

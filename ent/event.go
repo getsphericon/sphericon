@@ -52,6 +52,8 @@ type Event struct {
 	EmailRunAt *time.Time `json:"email_run_at,omitempty"`
 	// Machine holds the value of the "machine" field.
 	Machine bool `json:"machine,omitempty"`
+	// PrunedMessageTracking holds the value of the "pruned_message_tracking" field.
+	PrunedMessageTracking *event.PrunedMessageTracking `json:"pruned_message_tracking,omitempty"`
 	// Captured holds the value of the "captured" field.
 	Captured bool `json:"captured,omitempty"`
 	// BroadcastID holds the value of the "broadcast_id" field.
@@ -157,7 +159,7 @@ func (*Event) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case event.FieldID, event.FieldWorkspaceID, event.FieldContactID, event.FieldBroadcastID, event.FieldAutomationID, event.FieldAutomationVersionID:
 			values[i] = new(sql.NullInt64)
-		case event.FieldSourceID, event.FieldVisitorID, event.FieldSubjectID, event.FieldEmail, event.FieldPhone, event.FieldAction, event.FieldAutomationStepID, event.FieldURL:
+		case event.FieldSourceID, event.FieldVisitorID, event.FieldSubjectID, event.FieldEmail, event.FieldPhone, event.FieldAction, event.FieldPrunedMessageTracking, event.FieldAutomationStepID, event.FieldURL:
 			values[i] = new(sql.NullString)
 		case event.FieldCreatedAt, event.FieldUpdatedAt, event.FieldOccurredAt, event.FieldEmailRunAt:
 			values[i] = new(sql.NullTime)
@@ -273,6 +275,13 @@ func (_m *Event) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field machine", values[i])
 			} else if value.Valid {
 				_m.Machine = value.Bool
+			}
+		case event.FieldPrunedMessageTracking:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field pruned_message_tracking", values[i])
+			} else if value.Valid {
+				_m.PrunedMessageTracking = new(event.PrunedMessageTracking)
+				*_m.PrunedMessageTracking = event.PrunedMessageTracking(value.String)
 			}
 		case event.FieldCaptured:
 			if value, ok := values[i].(*sql.NullBool); !ok {
@@ -441,6 +450,11 @@ func (_m *Event) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("machine=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Machine))
+	builder.WriteString(", ")
+	if v := _m.PrunedMessageTracking; v != nil {
+		builder.WriteString("pruned_message_tracking=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteString(", ")
 	builder.WriteString("captured=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Captured))

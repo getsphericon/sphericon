@@ -39,7 +39,8 @@ func TestContactChangeEventsExpireByAge(t *testing.T) {
 		actions = append(actions, ev.EventName())
 	}
 	stored := func() []string {
-		names, err := env.DB.Event.Query().Where(event.ActionIn(actions...)).Select(event.FieldAction).Strings(ctx)
+		names, err := env.DB.Event.Query().Where(event.ActionIn(actions...), event.ContactID(fixtures.ContactAliceID)).
+			Select(event.FieldAction).Strings(ctx)
 		require.NoError(t, err)
 		return names
 	}

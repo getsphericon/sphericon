@@ -19,7 +19,7 @@ import (
 func TestThePurgeRemovesLapsedAndUsedStartTokensAndKeepsOpenOnes(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	w := jobs.NewPruneStartTokensWorker(env.DB, bindings.NewChats(env.Bus, time.Now))
+	w := jobs.NewPruneWorker[jobs.PruneStartTokensArgs](jobs.Deps{Ent: env.DB, Chats: bindings.NewChats(env.Bus, time.Now)})
 
 	require.NoError(t, w.Work(ctx, job(jobs.PruneStartTokensArgs{})))
 

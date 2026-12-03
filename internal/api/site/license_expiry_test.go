@@ -7,11 +7,14 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ee/domain/insights/auditentries"
 	"github.com/getsphericon/sphericon/ee/licensekey"
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/auditentry"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	telemetryapi "github.com/getsphericon/sphericon/gen/telemetry"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
@@ -57,7 +60,7 @@ func TestAnExpiredLicenseKeyBootsAsTheCore(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithLicenseKey(l.pub, l.expired), testhelper.WithClock(lapseClock))
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	_, err := john.SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceId: fixtures.AcmePublicID})
+	_, err := john.SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceId: fixtures.AcmeID})
 	testhelper.SiteRefusal(t, err, http.StatusPaymentRequired, "the Audit log is dark without its feature")
 	report, err := testhelper.Module[*instancestates.Module](env).TelemetryReport(t.Context())
 	require.NoError(t, err)
@@ -77,9 +80,9 @@ func TestRenewingTheKeyRestoresTheAuditLogWithItsData(t *testing.T) {
 	l := newLapse(t)
 	env := testhelper.Setup(t, testhelper.WithLicenseKey(l.pub, l.expired), testhelper.WithClock(lapseClock))
 	acme := env.DB.Scoped(fixtures.AcmeID)
-	rows := acme.AuditEntry().Query().CountX(t.Context())
-	require.Positive(t, rows, "the fixtures carry an Audit entry")
-	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceId: fixtures.AcmePublicID})
+	stored := acme.AuditEntry().Query().Order(ent.Desc(auditentry.FieldID)).IDsX(t.Context())
+	require.NotEmpty(t, stored, "the fixtures carry an Audit entry")
+	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceId: fixtures.AcmeID})
 	testhelper.SiteRefusal(t, err, http.StatusPaymentRequired, "dark while the key is lapsed")
 
 	// Renewal: the same database read under the renewed key, as after a restart.
@@ -87,7 +90,8 @@ func TestRenewingTheKeyRestoresTheAuditLogWithItsData(t *testing.T) {
 	require.NoError(t, err)
 	log := auditentries.NewLog(env.DB, renewed, env.Bus)
 	require.True(t, log.Licensed())
-	page, err := log.Entries(t.Context(), acme, auditlog.EntriesInput{Limit: rows + 1})
+	page, err := log.Entries(t.Context(), acme, auditlog.EntriesInput{Limit: len(stored) + 1})
 	require.NoError(t, err)
-	assert.Len(t, page.Items, rows, "nothing was deleted or altered while lapsed")
+	listed := lo.Map(page.Items, func(e *ent.AuditEntry, _ int) int64 { return e.ID })
+	assert.Equal(t, stored, listed, "nothing was deleted or altered while lapsed")
 }

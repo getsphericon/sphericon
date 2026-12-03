@@ -3,6 +3,7 @@ package engagement_test
 import (
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -33,6 +34,11 @@ func clickToken(t *testing.T, env *testhelper.TestEnv, messageID int64, dest str
 	return link[len(env.Tracker.Origin()+"/e/c/"):]
 }
 
+// engagedMessages are the Outbound messages of the engagements, in the order they were published.
+func engagedMessages(got []*events.EmailEngagement) []int64 {
+	return lo.Map(got, func(e *events.EmailEngagement, _ int) int64 { return e.OutboundMessageID })
+}
+
 func person(host int64) engagement.Hit {
 	return engagement.Hit{UserAgent: personUA, Address: personAddr, Host: host, MayRecord: func() bool { return true }}
 }
@@ -44,9 +50,8 @@ func TestAnOpenPublishesTheOpenOfItsMessage(t *testing.T) {
 
 	require.NoError(t, err)
 	got := testhelper.Queued[*events.EmailEngagement](t, env, systemevent.EmailOpened)
-	require.Len(t, got, 1)
+	require.Equal(t, []int64{fixtures.OutboundMessageTrackingSampleID}, engagedMessages(got))
 	e := got[0]
-	assert.Equal(t, int64(fixtures.OutboundMessageTrackingSampleID), e.OutboundMessageID)
 	assert.Equal(t, int64(fixtures.AcmeID), e.WorkspaceID)
 	assert.False(t, e.Machine)
 }
@@ -56,10 +61,12 @@ func TestAnOpenByAScannerIsAMachineOpen(t *testing.T) {
 	hit := person(0)
 	hit.UserAgent = scannerUA
 
-	require.NoError(t, testhelper.Module[*engagement.Recorder](env).Open(t.Context(), openToken(t, env, fixtures.OutboundMessageTrackingSampleID), hit))
+	token := openToken(t, env, fixtures.OutboundMessageTrackingSampleID)
+	err := testhelper.Module[*engagement.Recorder](env).Open(t.Context(), token, hit)
+	require.NoError(t, err)
 
 	got := testhelper.Queued[*events.EmailEngagement](t, env, systemevent.EmailOpened)
-	require.Len(t, got, 1)
+	require.Equal(t, []int64{fixtures.OutboundMessageTrackingSampleID}, engagedMessages(got))
 	e := got[0]
 	assert.True(t, e.Machine)
 }
@@ -71,7 +78,8 @@ func TestAnOpenOnAnotherWorkspacesTrackingHostIsNotFoundAndRecordsNothing(t *tes
 	err := testhelper.Module[*engagement.Recorder](env).Open(t.Context(), openToken(t, env, fixtures.OutboundMessageTrackingSampleID), person(fixtures.GlobexID))
 
 	require.ErrorIs(t, err, engagement.ErrNotFound)
-	assert.Empty(t, env.QueuedEvents(t, systemevent.EmailOpened))
+	opened := env.QueuedEvents(t, systemevent.EmailOpened)
+	assert.Empty(t, opened)
 }
 
 func TestAnOpenOnItsOwnWorkspacesTrackingHostIsRecorded(t *testing.T) {
@@ -80,7 +88,8 @@ func TestAnOpenOnItsOwnWorkspacesTrackingHostIsRecorded(t *testing.T) {
 	err := testhelper.Module[*engagement.Recorder](env).Open(t.Context(), openToken(t, env, fixtures.OutboundMessageTrackingSampleID), person(fixtures.AcmeID))
 
 	require.NoError(t, err)
-	assert.Len(t, env.QueuedEvents(t, systemevent.EmailOpened), 1)
+	got := testhelper.Queued[*events.EmailEngagement](t, env, systemevent.EmailOpened)
+	assert.Equal(t, []int64{fixtures.OutboundMessageTrackingSampleID}, engagedMessages(got))
 }
 
 // Over the per-IP tracking guard a hit is answered all the same and recorded nowhere (ADR 0025),
@@ -93,16 +102,21 @@ func TestAHitOverTheTrackingBudgetRecordsNothing(t *testing.T) {
 	off.MayRecord = hit.MayRecord
 	token := openToken(t, env, fixtures.OutboundMessageTrackingSampleID)
 
-	require.NoError(t, testhelper.Module[*engagement.Recorder](env).Open(t.Context(), token, hit))
-	require.ErrorIs(t, testhelper.Module[*engagement.Recorder](env).Open(t.Context(), token, off), engagement.ErrNotFound)
-	assert.Empty(t, env.QueuedEvents(t, systemevent.EmailOpened))
+	err := testhelper.Module[*engagement.Recorder](env).Open(t.Context(), token, hit)
+	require.NoError(t, err)
+	err = testhelper.Module[*engagement.Recorder](env).Open(t.Context(), token, off)
+	require.ErrorIs(t, err, engagement.ErrNotFound)
+	opened := env.QueuedEvents(t, systemevent.EmailOpened)
+	assert.Empty(t, opened)
 }
 
 func TestAnOpenWithATokenThatDoesNotDecodeIsInvalid(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	require.ErrorIs(t, testhelper.Module[*engagement.Recorder](env).Open(t.Context(), "not-a-token", person(0)), engagement.ErrInvalidToken)
-	assert.Empty(t, env.QueuedEvents(t, systemevent.EmailOpened))
+	err := testhelper.Module[*engagement.Recorder](env).Open(t.Context(), "not-a-token", person(0))
+	require.ErrorIs(t, err, engagement.ErrInvalidToken)
+	opened := env.QueuedEvents(t, systemevent.EmailOpened)
+	assert.Empty(t, opened)
 }
 
 func TestAClickPublishesTheClickAndReturnsTheLinkItSigns(t *testing.T) {
@@ -114,9 +128,9 @@ func TestAClickPublishesTheClickAndReturnsTheLinkItSigns(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "https://dest.test/a", dest)
 	got := testhelper.Queued[*events.EmailEngagement](t, env, systemevent.EmailClicked)
-	require.Len(t, got, 1)
-	e := got[0]
-	assert.Equal(t, "https://dest.test/a", e.URL)
+	clicked := lo.Map(got, func(e *events.EmailEngagement, _ int) string { return e.URL })
+	require.Equal(t, []string{"https://dest.test/a"}, clicked)
+	assert.Equal(t, int64(fixtures.OutboundMessageTrackingSampleID), got[0].OutboundMessageID)
 }
 
 func TestAClickWithATokenThatDoesNotDecodeIsInvalid(t *testing.T) {
@@ -136,9 +150,8 @@ func TestAShortLinkPublishesTheClickOfItsMessageAndReturnsItsURL(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.TrackedLinkAcmeURL, dest)
 	got := testhelper.Queued[*events.EmailEngagement](t, env, systemevent.EmailClicked)
-	require.Len(t, got, 1, "the click of the link's email is published")
+	require.Equal(t, []int64{fixtures.OutboundMessageWelcomeID}, engagedMessages(got), "the click of the link's email is published")
 	e := got[0]
-	assert.Equal(t, int64(fixtures.OutboundMessageWelcomeID), e.OutboundMessageID)
 	assert.Equal(t, fixtures.TrackedLinkAcmeURL, e.URL)
 }
 

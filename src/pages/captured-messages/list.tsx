@@ -1,12 +1,11 @@
-import { Badge, Menu, Group, Stack, Text } from '@mantine/core'
+import { Badge, Group, Stack, Text } from '@mantine/core'
+import { IconTrash } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
 import { PagedTable } from '../../components/PagedTable.tsx'
+import { TableToolbarAction } from '../../components/TableRefresh.tsx'
 import { useTableSearch } from '../../components/useTableSearch.tsx'
-import {
-  siteCapturedMessagesDeleteAllMutation,
-  siteCapturedMessagesListOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+import { siteCapturedMessagesDeleteAllMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteCapturedMessageSummary } from '../../generated/site/types.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
@@ -14,11 +13,13 @@ import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as capturedMessageRoute } from '../../routes/workspaces/$workspaceId/captured-messages/$messageId/index.tsx'
 import { Route as capturedMessagesRoute } from '../../routes/workspaces/$workspaceId/captured-messages/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
+import { capturedMessagesListQuery } from '../../utils/listQueries.ts'
 import type { FieldColumn } from '../../utils/tableColumns.ts'
 
 export function CapturedMessagesListPage() {
   const { formatDateTime } = useFormat()
-  const { page, search } = capturedMessagesRoute.useSearch()
+  const listSearch = capturedMessagesRoute.useSearch()
+  const { search } = listSearch
   const { t } = useTranslation()
   const { workspaceId } = capturedMessagesRoute.useParams()
   const navigate = capturedMessagesRoute.useNavigate()
@@ -27,9 +28,8 @@ export function CapturedMessagesListPage() {
     t(($) => $.table.searchRecipientSubject),
     (value) =>
       void navigate({
-        search: (prev) => ({ ...prev, search: value, page: undefined }),
+        search: (prev) => ({ ...prev, search: value, page: 1 }),
         replace: true,
-        viewTransition: false,
       }),
   )
   const confirm = useConfirmation()
@@ -43,22 +43,19 @@ export function CapturedMessagesListPage() {
   return (
     <Stack flex={1}>
       <PagedTable
-        page={page}
-        onPageChange={(next) => void navigate({ search: withPage(next), viewTransition: false })}
-        pageSize={20}
-        options={(query) =>
-          siteCapturedMessagesListOptions({
-            path: { workspaceId },
-            query: { ...query, ...(search && { search }) },
-          })
-        }
+        onPageChange={(next) => void navigate({ search: withPage(next) })}
+        options={capturedMessagesListQuery(workspaceId, listSearch)}
         loadErrorTitle={t(($) => $.capturedMessages.loadError)}
         collection={t(($) => $.capturedMessages.title)}
         pageHeader={{
           ...textFilter.header,
+          // Deleting every message acts on the table, so it is an icon in its toolbar, not red:
+          // a destructive action does not catch the eye. It asks first.
           tableActions: (
-            <Menu.Item
-              color="red"
+            <TableToolbarAction
+              label={t(($) => $.capturedMessages.deleteAll)}
+              icon={<IconTrash size={16} />}
+              loading={deleteAll.isPending}
               onClick={() => {
                 confirm({
                   title: t(($) => $.capturedMessages.deleteAllTitle),
@@ -67,9 +64,7 @@ export function CapturedMessagesListPage() {
                   onConfirm: () => deleteAll.mutate({ path: { workspaceId } }),
                 })
               }}
-            >
-              {t(($) => $.capturedMessages.deleteAll)}
-            </Menu.Item>
+            />
           ),
           toolbar: (
             <Text c="dimmed" size="sm">

@@ -14,9 +14,11 @@ the ticket the marker names. A screen that departs from a rule says so in its pu
 Give each distinct settings screen a static route and its own page component, such as
 `settings/channels/email`, `settings/channels/sms` and `settings/channels/telegram`.
 Use a path parameter when the same page displays different records, as in `contacts/$contactId`.
-Use search parameters for filters and pagination within a page. When reviewing a new destination,
-check that opening its URL directly renders the intended screen. Cover each channel settings URL
-with a router test that starts at that path.
+Use search parameters for filters and pagination within a page. A search parameter at its default
+stays out of the URL: a page opened from a link or by hand keeps a bare URL, a URL that names the
+default drops it, and a parameter in the URL is always something the person picked. When reviewing
+a new destination, check that opening its URL directly renders the intended screen. Cover each
+channel settings URL with a router test that starts at that path.
 
 ## Accessibility
 
@@ -30,6 +32,92 @@ restored position. Keep focus in place on initial load and when only a filter or
 
 Honor the system's reduced-motion preference in component and route transitions. Keep an action's
 error toast available until dismissed. A success toast closes after the usual delay.
+
+Every control has a name, every input a label and all text its contrast in the light and the dark
+scheme, through Mantine props, markup and the theme's colors, never custom CSS. A link is
+underlined. A region that scrolls is reachable by keyboard: a block of code is a `CodeBlock`, a
+table a `DataTable` (`src/components`), and each takes the focus. The test of a page or a modal
+calls `expectAccessible()` once it shows its data: axe-core checks it against the WCAG 2.x A and AA
+rules it automates in the light scheme, and its color rules again in the dark one (rule 17,
+`page-test-checks-accessibility` in `CODING_STANDARDS.md`).
+
+## Page header
+
+[Header](https://cloudscape.design/components/header/),
+[creation](https://cloudscape.design/patterns/resource-management/create/) and
+[button dropdown](https://cloudscape.design/components/button-dropdown/).
+
+- Every page opens with `PageHeader` (`src/components/PageHeader.tsx`), never a bare `Title`: its
+  name at the theme's `order={1}` size at the left, and its controls at the right of the same
+  row, at every width a row fits. What sits beside the name (an avatar, a status) goes in its
+  `leftSection` or `rightSection`, the controls in its children; then a gap of `md` before the
+  toolbar or content. A section of a page that holds a collection of its own (API tokens, Sending
+  domains) or carries a mark beside its name takes the same header at `order={4}`, with a gap of
+  `sm`. No line under the name says what the page or section is for.
+- A page that is one collection and nothing else (a Channel's providers, Webhooks) puts the
+  collection's Add in the page's own header (`SettingsFrame`'s `renderAdd`); the collection draws
+  no section header under it, so its name does not repeat under the page's.
+- Several header controls beside one name are one `Button.Group`, never loose buttons with a gap
+  between them.
+- A header control is the theme's `quiet` button (`headerControl`,
+  `src/components/headerControl.ts`): no fill, the text color and the light border of an input,
+  size `sm`, with the action's icon at the left of its label. The right side is kept for a
+  chevron that opens a menu, so an icon there always means "more choices". The variant is defined once in the theme
+  (`src/theme.tsx`), so it reads the same in light and dark; a screen never restyles it.
+- A control's label says what its click does, in words a reader needs no context for: "Add
+  contact", not "Add"; "Invite member" where the click sends an invitation, not "Add member".
+- **A collection** has one header control, the one that adds to it: a plus and "Add <what>". One way of
+  adding is an `AddButton` (a modal) or an `AddButtonLink` (the create page). Other ways besides
+  it (from a file) make it an `AddSplitButton`: its main part adds one record like every other
+  Add, and a chevron beside it opens the other ways ("Import CSV"), named "More ways to add
+  contacts". Add never opens a menu itself, so its click does not change when a collection gains
+  a way of adding. The empty state's button carries the same label ("Add automation"). What acts on the table (Refresh, an export, a delete of
+  every row) is not in the header but at the table ("Lists and tables").
+- A resource that is authored after it exists (an Automation, a Broadcast) is created from a modal
+  that asks only what it cannot be without, or cannot change later: its name, a Broadcast's
+  Channel (a `SegmentedControl` of the choices, those without a provider disabled with the way to
+  set one up). Create makes the draft and opens its editor, where everything else is set; there is
+  no create page that repeats the editor.
+- A text about the whole page or form (what it is for, what can't be changed once it is created)
+  is a description under the title (Cloudscape's form header), not an info alert: Cloudscape keeps
+  the info alert from replacing regular content. A text about one field is that field's
+  `description`. An alert is for a state the person has to know about now (an error, a missing
+  prerequisite).
+- **A page of one resource** has, at the right of its title: Publish, the filled action of its
+  state, then one `Button.Group` of the other state actions (Revert, Deactivate), Edit
+  (`EditLink`, a pencil) and its menu (`ResourceActionsMenu`): a chevron down, the same one an
+  `AddSplitButton` opens its menu with, named for the
+  resource ("Contact actions") in its tooltip and for a screen reader. `DraftControls` draws
+  Publish and Revert and takes the rest of the group as its children.
+  The menu holds what is rare (an export of the resource's data) and every destructive action
+  (Delete, Erase, Cancel of a send), the destructive ones last and red behind a divider. A
+  destructive action never stands in view as a button, even when it is the page's only action:
+  the menu then holds it alone.
+- **A page of one resource**, and its edit page, say what the resource is after its name, on the
+  title's line: a vertical `Divider` from the top of the title's capitals to its baseline, then the
+  type's icon and its name ("Email broadcast") in `sm` dimmed text, the icon centered on the text
+  and the text on the title's baseline (`PageHeader`'s `kind`, which places the bar and the icon in
+  boxes one capital high, `1cap`, so no pixel offset). The title stays where a list's title is, so
+  it does not move from a list to one of its rows, as a line over or under it would make it. Its
+  status is not beside the name: it leads the line under the header, with what else describes it
+  (the report's subject, sent time and audience). A list page has none: its title names the
+  section.
+- **An edit page**, and a create page, keep the header for navigation: the resource's own page at
+  the right of its title (`ViewLink`, an eye) when the resource has one (`viewTarget` in
+  `defineResource`), and no action. Every action of the editor is in one row at the end of the
+  page, under the form, where the person arrives once the form is read: what tries the content out
+  (a test send) at the left; Cancel, Save and the operation that delivers the saved content
+  (Schedule, Send now) at the right, the last one filled. A header control moves the person
+  elsewhere; what changes or delivers the resource is done where its form ends.
+- A page has at most one filled button, the action of its state: Publish on a resource's page; at
+  the end of an editor the operation that delivers the content, or Save when it has none. Every
+  other header control is `quiet`. A list page has none.
+- No Back button or link in a page header: the navigation shows where the page belongs, and the
+  browser's Back returns. A full-screen editor that covers the navigation (the Automation builder)
+  keeps its way out.
+- A departure from Cloudscape, which shows a resource's actions as buttons up to four and Delete
+  among them: a destructive action is always in the menu, and an export of one resource's data is
+  too, so the header holds what is done often and nothing that can do harm by a slip.
 
 ## Deleting
 
@@ -66,12 +154,29 @@ a Webhook endpoint) takes the typed one.
 - An error about one field, from the browser or from the server (a name already taken), shows under
   that field. An error with no field (a Permission) is an `ApiErrorAlert` above the submit button.
   No "fix all errors" banner.
-- On submit the page scrolls to the first error and focuses its field.
+- On submit the page scrolls to the first error and focuses its field. A field inside a closed
+  section (an accordion row) opens it first.
 - The submit button stays enabled: it is how the person finds what is missing. It is disabled only
   when a prerequisite is missing, or in a confirmation modal.
 - Put the format in the field's constraint text, not in the error, and not as a placeholder
   (Mantine `description`); the error says which requirement failed.
 - Messages: "Name is required." / "Enter a valid email address." / "Name is too long."
+
+An editor whose content is delivered (a Broadcast) shows its settings above the content as a
+checklist: a Mantine `Accordion` with one row per setting (Name, To, From, Subject, Send), one row
+open at a time. A closed row shows the setting's value as its summary, or what is missing in dimmed
+text, and its state as a `light` `ThemeIcon`: a check when it is set, a warning when it is set but
+weak (a From without a verified domain), empty when nothing is set. Only an error is `filled` and
+red, and the row shows the error in place of its summary: a checklist that is filled in does not
+draw the eye from the content. Each refused submit opens the row of the first error and focuses
+its field once the row has opened (`Accordion.Panel`'s `onTransitionEnd`). Its form is
+`noValidate`: the browser's own check of a required field in a closed row would stop the submit
+without a word.
+
+A message is written in the editor of `@react-email/editor` with the editor's own controls: its
+menu over the selected text formats it and inserts links, and `/` adds a block. The app adds beside
+it only what the editor lacks (merge tags, a template to start from), in one row over the sheet; it
+draws no toolbar of its own over the editor's.
 
 A form built by `useSchemaForm` (`src/resources/schemaForm.ts`, the one place a schema form is
 made) gets the blur and keystroke validation and the focus on the first invalid field from the hook;
@@ -83,9 +188,10 @@ returns what no field of the form could show, for the page to show as an `ApiErr
 
 ## Disabled actions
 
-When someone can enable an action, explain the next step beside the control. In
-`src/pages/broadcasts/DeliveryBlock.tsx`, a message beside the delivery buttons tells the user to
-save the draft before sending or scheduling it.
+When someone can enable an action, explain the next step beside the control. An action whose
+prerequisite the person can meet on the same page stays enabled and meets it or shows it: in
+`src/pages/broadcasts/DeliveryBlock.tsx`, Send now and Schedule save unsaved edits first, and a
+form that does not save, or a Schedule with no time, opens the checklist row that says why.
 [Disabled and read-only states](https://cloudscape.design/patterns/general/disabled-and-read-only-states/).
 
 ## Scheduling
@@ -104,15 +210,23 @@ falling back to the browser's zone (ADR 0068).
 - A list of resources is a `PagedTable` (`mantine-datatable`) on a route with a `page` search
   param. Columns run left to right by importance; a header does not change when a filter applies.
 - A list that is the whole page is its page header (`pageHeader`): the collection's name is the
-  title and the create button is at its right. The row under it holds view controls, search and the Actions menu. The grid pagination shows the range and total.
+  title, with the add control at its right ("Page header"). The row under it, the table's toolbar,
+  holds view controls, search and filters at the left and the table's actions at the right. The
+  grid pagination shows the range and total.
 - When a click on the row opens the resource, the first column names it and is a link to it
   (`AnchorLink`), so it is reachable by keyboard and opens in a new tab. The link looks like the
   row's text (its color, weight 500, no underline): the whole row is the target, the name
   is not singled out. Numbers are right-aligned. Rows are striped.
-- Page and section headers hold creation, import and navigation actions; a row's actions are in its
-  `RowActionsMenu`. One primary button per page. Order: view, edit, other, delete, create. A row
-  offers the same state actions as the resource's page (Publish where that page enables it). Only
-  an action that cannot be undone is red: Delete is, Archive (undone by Restore) is not.
+- A collection's header holds its add control, which covers creation and import ("Page header");
+  a row's actions are in its `RowActionsMenu`, the last column, right-aligned. Order: view, edit,
+  other, delete, create. A row offers the same state actions as the resource's page (Publish where
+  that page enables it). Only an action that cannot be undone is red: Delete is, Archive (undone by
+  Restore) is not.
+- Every item of a menu of actions (a row's, a resource page's, an `AddSplitButton`'s) has its icon at the
+  left of its label, and an action has the same icon wherever it appears: View an eye, Edit a
+  pencil, an export a download, Delete and Erase a trash can, Archive and Restore an archive box,
+  Publish an upload, Deactivate a pause, Revoke a ban sign, Cancel a cross. A menu that inserts a
+  value (merge tags, variables) is a list of values, not actions, and has none.
 - An archived view is a place of its own, not a filter: its empty state names it ("No archived
   automations") and offers no create action.
 - Filters search the whole collection, not the loaded page. A text filter for a known value; a
@@ -127,10 +241,22 @@ falling back to the browser's zone (ADR 0068).
   applies to those rows. A bulk delete confirms with the number of resources (rule above).
 - Errors of an action are a toast (`useNotify`); an error loading the list is the `ApiErrorAlert`
   `PagedTable` shows above the table.
-- Show active column filters as removable pills in a Mantine `Scroller` in the toolbar. Search inputs and view selectors already show their values. Keep the clear-all icon beside Actions and outside the scroller. It restores the current route without query parameters and clears pending input. On a clean list it stays visible with a disabled state and an explanatory tooltip. Compact search inputs move above the toolbar on narrow screens.
-- Server-backed grids use the shared `TableActions` menu in their toolbar, including embedded settings lists, reports and console grids. Refresh reloads the displayed query with its current filters and page. Export CSV and bulk deletion belong in this menu where available. Creation and import belong at the right of the page title. A visually hidden polite live region announces the last successful refresh. Keep freshness visible on screens where a decision depends on it. Rows stay visible during refresh.
+- Show active column filters as removable pills in a Mantine `Scroller` in the toolbar. Search inputs and view selectors already show their values. Keep the clear-all icon at the right of the toolbar, first of the table's actions and outside the scroller. It restores the current route without query parameters and clears pending input. On a clean list it stays visible, faded rather than filled as disabled, with an explanatory tooltip. Compact search inputs move above the toolbar on narrow screens.
+- An analytics report has no filter reset: its window is its one filter and shows its own value.
+  Only a report that is a table (Events, Deliverability, Clicks by link) has Refresh; a chart is
+  read, not managed (`ReportBoundary`).
+- A table's actions are icons with their name in a tooltip at the right of its toolbar
+  (`TableToolbarAction`, `src/components/TableRefresh.tsx`), never a menu: the filter reset, then
+  what acts on the rows (Export CSV, Delete all, a destructive one not red, behind its
+  confirmation), then `TableRefresh` last. Every server-backed grid has Refresh, including embedded
+  settings lists and console grids; it reloads the displayed query with its current filters and
+  page. Creation and import belong to the add control of the page header. A visually hidden polite
+  live region announces the last successful refresh. Keep freshness visible on screens where a
+  decision depends on it. Rows stay visible during refresh.
 
-`automations/list.tsx` is the reference list: a new list, or one brought in line, follows it.
+`contacts/list.tsx` is the reference list (its header, toolbar, filters and rows), and
+`automations/list.tsx` the reference for sorting and an archived view: a new list, or one brought in
+line, follows them.
 
 ## Status and its details
 
@@ -166,10 +292,10 @@ unpublished changes above a live version are a detail of that status, not a seco
   are two states. Zero results never invites the person to create something: `contacts/list.tsx`
   passes no empty-state text while a filter is on.
 - A heading that names the state ("No contacts", "No matches"), bold, no end punctuation. A
-  description only when it says why it is empty or what to do, below a heading, with end
-  punctuation, never repeating the heading or the button.
-- One action, a default-variant button: for empty, the same label as the list's create button; for
-  zero results, "Clear filter".
+  description only when it says why it is empty or what to do, below a heading, punctuated as
+  "Writing" says, never repeating the heading or the button.
+- One action, a default-variant button: for empty, the accessible name of the list's add control
+  ("Add automation"); for zero results, "Clear filter".
 - In Mantine: `EmptyState` (`@mantine/core`) with its `title` and `description`, and the action as
   a `Button variant="default"` inside `EmptyState.Actions`.
 - A list with nothing in it (its total is 0, from either state) shows the empty state in place of
@@ -199,6 +325,9 @@ empty. A list that is not a `PagedTable` renders the same by hand (`suppressions
   loading more rows or a row's children.
 - A query under `QueryBoundary` shows the skeleton, the error and the retry; a refresh keeps the
   current data on screen.
+- Another view, page, filter or period keeps the screen as it is, rows or empty state, until the
+  next has loaded, then shows it whole: the router's and React's default. The screen never mixes
+  two: no rows or empty state of one view under the empty state or figures of another.
 - Loading text has no article and no end punctuation ("Loading contacts").
 
 ## Errors
@@ -274,19 +403,22 @@ reads the list again.
   content and asks first over unsaved edits in the leave dialog's words, and **Save mine over it**,
   which sends the same content on the newer revision. Nothing is merged.
 - **The acknowledgement is the write's success.** The cache write and the toast follow it; the
-  invalidation of related lists starts after it and is not part of the operation, so a failed
+  invalidation of every other query starts after it and is not part of the operation, so a failed
   refetch never reads as a failed Save.
 - **A write outlives its editor.** Leaving does not cancel a pending Save or operation: its
-  request is never aborted, and its acknowledgement still writes the cache and refreshes the
-  related lists. Nothing else happens once the editor closed: no toast, no change of content.
+  request is never aborted, and its acknowledgement still writes the cache and invalidates the
+  other queries. Nothing else happens once the editor closed: no toast, no change of content.
 
 ## Writing
 
 Every string in the app, a message, a button, a hint:
 
-- Sentence case; proper nouns keep their capitals. End punctuation on sentences, none on headings,
-  buttons and labels. No exclamation points.
-- Present tense, active voice, an action verb on a button ("Create contact", not "Contact creation").
+- Sentence case; proper nouns keep their capitals. No exclamation points.
+- A string of one sentence has no end period: a description, a hint, a toast, an alert, an error.
+  A string of two or more sentences ends each with one. Headings, buttons and labels have no end
+  punctuation. A string shown in one paragraph with another sentence keeps its period;
+  `src/locales.test.ts` checks the catalog and lists those keys.
+- Present tense, active voice, an action verb on a button ("Add contact", not "Contact creation").
 - No "please", "thank you", ellipses, ampersands, "e.g.", "i.e." or "etc.".
 - "Select" or "choose", not "click". "Previous" and "following", not "above" and "below".
 - English only, a string in the `en` catalog (`src/AGENTS.md`).

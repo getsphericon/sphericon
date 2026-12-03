@@ -1,26 +1,15 @@
-import {
-  EmptyState,
-  Alert,
-  Button,
-  Code,
-  Group,
-  Menu,
-  Modal,
-  Select,
-  Stack,
-  TextInput,
-} from '@mantine/core'
+import { EmptyState, Button, Group, Menu, Modal, Select, Stack, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
+import { IconBan } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { DataTable } from 'mantine-datatable'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { CopyTextButton } from '../../components/CopyTextButton.tsx'
+import { DataTable } from '../../components/DataTable.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
-import { TableActions } from '../../components/TableActions.tsx'
+import { TableRefresh } from '../../components/TableRefresh.tsx'
 import {
   siteInvitationsCreateMutation,
   siteInvitationsDeleteMutation,
@@ -36,6 +25,7 @@ import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { can } from '../../utils/permissions.ts'
 import type { FieldColumn } from '../../utils/tableColumns.ts'
+import { OneTimeSecret } from './OneTimeSecret.tsx'
 
 const INVITABLE_ROLES = zSiteInvitableRole.options
 
@@ -64,12 +54,11 @@ export function InviteMemberModal({
   return (
     <Modal opened onClose={onClose} title={t(($) => $.settings.members.invite)}>
       {inviteUrl ? (
-        <Alert color="yellow" title={t(($) => $.settings.members.inviteUrlNotice)}>
-          <Group align="center" gap="sm" wrap="nowrap">
-            <Code>{inviteUrl}</Code>
-            <CopyTextButton value={inviteUrl} size="compact-sm" />
-          </Group>
-        </Alert>
+        <OneTimeSecret
+          title={t(($) => $.settings.members.inviteUrlNotice)}
+          value={inviteUrl}
+          copySize="compact-sm"
+        />
       ) : (
         <form
           onSubmit={form.onSubmit((values) =>
@@ -118,15 +107,15 @@ export function InvitationsSection({ workspace }: { workspace: SiteWorkspaceReso
   })
 
   return (
-    <>
-      <TableActions queryKey={siteInvitationsListOptions({ path: { workspaceId } }).queryKey} />
+    <Stack>
+      <TableRefresh queryKey={siteInvitationsListOptions({ path: { workspaceId } }).queryKey} />
       <QueryBoundary
         fallback={<TableSkeleton />}
         errorTitle={t(($) => $.settings.members.loadError)}
       >
         <InvitationsTable workspaceId={workspaceId} canManage={canManage} onRevoke={onRevoke} />
       </QueryBoundary>
-    </>
+    </Stack>
   )
 }
 
@@ -169,7 +158,11 @@ function InvitationsTable({
             canManage ? (
               <Group justify="flex-end">
                 <RowActionsMenu>
-                  <Menu.Item color="red" onClick={() => onRevoke(record.id)}>
+                  <Menu.Item
+                    leftSection={<IconBan size={16} />}
+                    color="red"
+                    onClick={() => onRevoke(record.id)}
+                  >
                     {t(($) => $.settings.members.revoke)}
                   </Menu.Item>
                 </RowActionsMenu>

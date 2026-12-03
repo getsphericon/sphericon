@@ -4,9 +4,11 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
-	entbinding "github.com/getsphericon/sphericon/ent/binding"
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
@@ -26,7 +28,7 @@ import (
 // and nothing of its effects. A Telegram refusal is recorded at the Bindings of the Contact the
 // row wrote, and reported as having no Destination when it has none or the intake refused it. A refusal a writer refuses is reported; any other
 // error ends the job.
-func (b batchRun) refuse(ctx context.Context, t *tally, r readRecord, item batch.Item[contacts.Result]) ([]csvimport.Issue, error) {
+func (b batchRun) refuse(ctx context.Context, t *tally, r readRecord, item batch.Item[contacts.Result], users map[int64][]string) ([]csvimport.Issue, error) {
 	if len(r.read.refusals) == 0 {
 		return nil, nil
 	}
@@ -41,12 +43,8 @@ func (b batchRun) refuse(ctx context.Context, t *tally, r readRecord, item batch
 		}
 		switch f.channel {
 		case channels.Telegram:
-			users, err := telegramUsersOf(ctx, s, contactID)
-			if err != nil {
-				return nil, err
-			}
-			destinations = users
-			if len(users) == 0 {
+			destinations = users[contactID]
+			if len(destinations) == 0 {
 				at := f.column
 				notRecorded = append(notRecorded, issue(&at, csvimport.ReasonNoDestination, b.rd.header))
 			}
@@ -92,32 +90,24 @@ func (b batchRun) record(ctx context.Context, s *ent.Scoped, f refusalFact, dest
 	if f.refusal == csvimport.RefusalBroadcasts {
 		in.Source = eligibility.SourceBroadcasts
 	}
-	var optOut *ent.Unsubscribe
-	var err error
-	switch f.channel {
-	case channels.Email:
-		optOut, err = b.m.stops.EmailUnsubscribe(ctx, s, in)
-	case channels.Telegram:
-		optOut, err = b.m.stops.TelegramUnsubscribe(ctx, s, in)
-	case channels.SMS:
-		optOut, err = b.m.stops.SMSUnsubscribe(ctx, s, in)
-	}
+	optOut, err := b.m.stops.Unsubscribe(ctx, s, f.channel, in)
 	if ent.IsNotFound(err) {
 		return false, nil
 	}
 	return optOut != nil, err
 }
 
-// telegramUsersOf are the Telegram users of the Contact's own Bindings, its Destinations on
-// Telegram; none for no Contact.
-func telegramUsersOf(ctx context.Context, s *ent.Scoped, contactID int64) ([]string, error) {
-	if contactID == 0 {
-		return nil, nil
+// telegramUsers are the Telegram users of the own Bindings of each Contact a row of the batch wrote
+// that carries a Telegram refusal, by Contact, in one read: its Destinations on Telegram.
+func (b batchRun) telegramUsers(ctx context.Context, written []readRecord, items []batch.Item[contacts.Result]) (map[int64][]string, error) {
+	var ids []int64
+	for i, item := range items {
+		if item.Err != nil || item.Value.Contact == nil {
+			continue
+		}
+		if lo.ContainsBy(written[i].read.refusals, func(f refusalFact) bool { return f.channel == channels.Telegram }) {
+			ids = append(ids, item.Value.Contact.ID)
+		}
 	}
-	return s.Binding().Query().
-		Where(entbinding.ChannelEQ(entbinding.ChannelTelegram), entbinding.ContactID(contactID)).
-		Unique(true).
-		Order(entbinding.ByDestination()).
-		Select(entbinding.FieldDestination).
-		Strings(ctx)
+	return bindings.NewReads().OwnTelegramUsersOf(ctx, b.member, ids)
 }

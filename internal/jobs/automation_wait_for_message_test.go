@@ -48,7 +48,7 @@ func waitForMessage(sent automationstep.ID, e conditiontree.Engagement) messageW
 // its open or click, run on a clock the test moves.
 type waitingOnMessage struct {
 	env     *testhelper.TestEnv
-	clock   *harnessClock
+	clock   *testhelper.Clock
 	stepper *automations.StepExecution
 	email   automationstep.Step
 	wait    messageWait
@@ -64,8 +64,8 @@ func sentAndWaiting(t *testing.T, e conditiontree.Engagement) waitingOnMessage {
 	wait := waitForMessage(email.ID, e)
 	auto := publishedBranching(t, env, fixtures.AcmeID, email, wait.step)
 	runID := enrollIn(t, env, fixtures.AcmeID, auto.ID, fixtures.ContactAliceID)
-	clock := &harnessClock{now: time.Now()}
-	stepper := stepperAt(env, newMod(env, resolvingTo(&fakeSender{}), time.Now), clock.read)
+	clock := testhelper.NewClock(time.Now())
+	stepper := stepperAt(env, newMod(env, resolvingTo(&fakeSender{})), clock.Now)
 	ran := env.RunNextStep(t, stepper)
 	require.True(t, ran, "the email Step ran")
 	return waitingOnMessage{env: env, clock: clock, stepper: stepper, email: email, wait: wait, runID: runID}
@@ -85,7 +85,7 @@ func (w waitingOnMessage) runWait(t *testing.T) {
 }
 
 // atDeadline moves the clock to the wait's deadline, its timeout after the email was sent.
-func (w waitingOnMessage) atDeadline() { w.clock.now = w.clock.now.Add(messageTimeout) }
+func (w waitingOnMessage) atDeadline() { w.clock.Advance(messageTimeout) }
 
 // standsOn is the Step the Enrollment stands on.
 func (w waitingOnMessage) standsOn(t *testing.T) automationstep.ID {
@@ -130,9 +130,10 @@ func openedBeforeTheWait(t *testing.T) waitingOnMessage {
 	wait := waitForMessage(email.ID, conditiontree.MessageOpened)
 	auto := publishedBranching(t, env, fixtures.AcmeID, email, tagStep("welcomed"), wait.step)
 	runID := enrollIn(t, env, fixtures.AcmeID, auto.ID, fixtures.ContactAliceID)
-	clock := &harnessClock{now: time.Now()}
-	stepper := stepperAt(env, newMod(env, resolvingTo(&fakeSender{}), time.Now), clock.read)
-	require.True(t, env.RunNextStep(t, stepper), "the email Step ran")
+	clock := testhelper.NewClock(time.Now())
+	stepper := stepperAt(env, newMod(env, resolvingTo(&fakeSender{})), clock.Now)
+	ran := env.RunNextStep(t, stepper)
+	require.True(t, ran, "the email Step ran")
 	w := waitingOnMessage{env: env, clock: clock, stepper: stepper, email: email, wait: wait, runID: runID}
 	recordOpen(t, env, w.messageID(t), browserUA)
 	return w
@@ -165,7 +166,8 @@ func TestTheWaitTakesThePathItDecidedOnReachingItWhateverHappenedSince(t *testin
 	refuseTracking(t, w.env)
 	w.runWait(t)
 
-	assert.Equal(t, w.wait.arrived, w.took(t))
+	took := w.took(t)
+	assert.Equal(t, w.wait.arrived, took)
 }
 
 // An open or a click recorded during the wait wakes the Enrollment down arrived when its Event is
@@ -190,7 +192,8 @@ func TestAnEngagementDuringTheWaitTakesArrivedWhenRecorded(t *testing.T) {
 			w.env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
 
 			assert.Equal(t, w.wait.step.ID, waiting, "it waited until the engagement")
-			assert.Equal(t, w.wait.arrived, w.took(t))
+			took := w.took(t)
+			assert.Equal(t, w.wait.arrived, took)
 		})
 	}
 }
@@ -209,7 +212,8 @@ func TestAMachineOpenLeavesTheWaitForAnOpenWaiting(t *testing.T) {
 	w.runWait(t)
 
 	assert.Equal(t, w.wait.step.ID, beforeTheDeadline, "still waiting")
-	assert.Equal(t, w.wait.timedOut, w.took(t))
+	took := w.took(t)
+	assert.Equal(t, w.wait.timedOut, took)
 }
 
 // The wait takes unknown at once when the app cannot know whether the message was opened: it went
@@ -251,15 +255,15 @@ func TestAWaitForAnOpenItCannotKnowOfTakesUnknownAtOnce(t *testing.T) {
 			auto := publishedBranching(t, env, fixtures.AcmeID, tc.steps(email, wait)...)
 			tc.before(t, env)
 			runID := enrollIn(t, env, fixtures.AcmeID, auto.ID, fixtures.ContactAliceID)
-			clock := &harnessClock{now: time.Now()}
+			clock := testhelper.NewClock(time.Now())
 
-			env.RunQueuedSteps(t, stepperAt(env, newMod(env, resolvingTo(&fakeSender{}), time.Now), clock.read))
+			env.RunQueuedSteps(t, stepperAt(env, newMod(env, resolvingTo(&fakeSender{})), clock.Now))
 
 			rec := recordOf(t, env, runID, wait.step.ID)
 			require.NotNil(t, rec.DueAt, "the record keeps the deadline")
 			assert.Equal(t, wait.unknown, tookPath(rec))
 			assert.WithinDuration(t, rec.ReachedAt.Add(messageTimeout), *rec.DueAt, 0, "the deadline is reached plus the timeout")
-			assert.WithinDuration(t, clock.now, lo.FromPtr(rec.LeftAt), time.Second, "it left at once")
+			assert.WithinDuration(t, clock.Now(), lo.FromPtr(rec.LeftAt), time.Second, "it left at once")
 		})
 	}
 }
@@ -277,7 +281,8 @@ func TestARefusalDuringTheWaitTakesUnknownAtTheDeadline(t *testing.T) {
 	w.runWait(t)
 
 	assert.Equal(t, w.wait.step.ID, beforeTheDeadline, "still waiting")
-	assert.Equal(t, w.wait.unknown, w.took(t))
+	took := w.took(t)
+	assert.Equal(t, w.wait.unknown, took)
 }
 
 // The report counts the Enrollments of each path of the wait, unknown included: Alice is sent the

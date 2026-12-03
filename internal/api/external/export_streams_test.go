@@ -6,10 +6,9 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"strconv"
 	"testing"
 	"time"
-
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -46,7 +45,7 @@ func pageThrough(read func(cursor string, limit int32) exportPage, limit int32, 
 
 func (p exportPage) ids() []int64 {
 	return lo.Map(p.rows, func(r map[string]any, _ int) int64 {
-		id, err := publicid.Decode(r["id"].(string))
+		id, err := strconv.ParseInt(r["id"].(string), 10, 64)
 		if err != nil {
 			panic(err)
 		}
@@ -56,7 +55,7 @@ func (p exportPage) ids() []int64 {
 
 func (p exportPage) row(id int64) map[string]any {
 	for _, r := range p.rows {
-		if r["id"] == publicid.Encode(id) {
+		if r["id"] == strconv.FormatInt(id, 10) {
 			return r
 		}
 	}
@@ -192,7 +191,8 @@ func TestExportEventsPagingLosesNothingAcrossEqualUpdatedAt(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := exportClient(t, env, fixtures.InitechID)
 	whole := readExportEvents(t, c, "", 0)
-	require.Greater(t, len(whole.rows), 3, "the fixture Workspace has several Events")
+	require.Subset(t, whole.ids(), []int64{fixtures.EventErasableCustomID, fixtures.EventErasableSentID, fixtures.EventErasableOpenedID, fixtures.EventErasableClickedID},
+		"the fixture Workspace has several Events, more than one page of three")
 	first, last := whole.rows[0]["updated_at"], whole.rows[len(whole.rows)-1]["updated_at"]
 	require.Equal(t, first, last, "the fixture rows share one updated_at, so every page edge is a tie")
 

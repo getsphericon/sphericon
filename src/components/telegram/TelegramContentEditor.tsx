@@ -1,52 +1,36 @@
 import { ActionIcon, Button, Group, Stack, Switch, Text, Textarea, TextInput } from '@mantine/core'
 import { IconTrash } from '@tabler/icons-react'
-import type { ReactNode } from 'react'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { CONTACT_TAGS, TELEGRAM_START_TAG, UNSUBSCRIBE_URL_TAG } from '../../utils/mergeTags.ts'
+import { channelTags, insertTag, NOTHING_BOUND } from '../../utils/mergeTags.ts'
+import type { BoundTags } from '../../utils/mergeTags.ts'
 import type { TelegramContentValue } from '../../utils/telegramContent.ts'
 import { TELEGRAM_MAX_BUTTONS, telegramLimit } from '../../utils/telegramContent.ts'
 import { MergeTagMenu } from '../MergeTagMenu.tsx'
-import { PropertyTagInsert } from '../PropertyTagInsert.tsx'
 import { TelegramPreview } from './TelegramPreview.tsx'
+import { TelegramUnsubscribeControl } from './TelegramUnsubscribeControl.tsx'
 
 interface Props {
   value: TelegramContentValue
   onChange: (next: TelegramContentValue) => void
-  // Merge tags of the surface beyond the Contact's, and the Events whose property it offers by name
-  // (an Automation's: the Event its Enrollment began on and those Wait for events arrived on).
-  extraTags?: readonly string[]
-  propertySources?: readonly string[]
-  // Controls of the content that other tickets own (the unsubscribe button), shown after the
-  // link-preview toggle.
-  children?: ReactNode
+  // What the surface binds beyond the Channel's tags (an Automation's: automationTags).
+  bound?: BoundTags
 }
 
 // TelegramContentEditor edits a Telegram message (ADR 0078): the text with a merge-tag picker, an
-// image URL, the link buttons, the link-preview toggle, a counter that knows which limit applies
-// and a preview for a sample Contact. The Automation step and the Broadcast use it; it holds no
+// image URL, the link buttons, the link-preview toggle, the unsubscribe button, a counter that knows
+// which limit applies and a preview for a sample Contact. The Automation step and the Broadcast use it; it holds no
 // state of its own.
-const NO_TAGS: readonly string[] = []
-
-export function TelegramContentEditor({
-  value,
-  onChange,
-  extraTags = NO_TAGS,
-  propertySources = NO_TAGS,
-  children,
-}: Props) {
+export function TelegramContentEditor({ value, onChange, bound = NOTHING_BOUND }: Props) {
   const { t } = useTranslation()
   const field = useRef<HTMLTextAreaElement>(null)
   const limit = telegramLimit(value.imageUrl)
   const over = value.text.length > limit
-  const tags = [...CONTACT_TAGS, TELEGRAM_START_TAG, ...extraTags, UNSUBSCRIBE_URL_TAG]
   const patch = (next: Partial<TelegramContentValue>) => onChange({ ...value, ...next })
 
   const insert = (tag: string) => {
-    const at = field.current?.selectionStart ?? value.text.length
-    const end = field.current?.selectionEnd ?? at
-    patch({ text: `${value.text.slice(0, at)}{{ ${tag} }}${value.text.slice(end)}` })
+    patch({ text: insertTag(value.text, field.current, tag) })
   }
   const setButton = (index: number, next: Partial<TelegramContentValue['buttons'][number]>) =>
     patch({ buttons: value.buttons.map((b, i) => (i === index ? { ...b, ...next } : b)) })
@@ -77,14 +61,11 @@ export function TelegramContentEditor({
           onChange={(e) => patch({ text: e.currentTarget.value })}
         />
         <Group justify="space-between">
-          <Group gap="xs">
-            <MergeTagMenu
-              label={t(($) => $.telegramEditor.insertMergeTag)}
-              tags={tags}
-              onInsert={insert}
-            />
-            <PropertyTagInsert sources={propertySources} onInsert={insert} />
-          </Group>
+          <MergeTagMenu
+            tags={channelTags('telegram', bound)}
+            sources={bound.sources}
+            onInsert={insert}
+          />
           <Text size="sm" c={over ? 'red' : 'dimmed'}>
             {t(($) => $.telegramEditor.counter, { length: value.text.length, limit })}
           </Text>
@@ -142,7 +123,10 @@ export function TelegramContentEditor({
         checked={value.linkPreview}
         onChange={(e) => patch({ linkPreview: e.currentTarget.checked })}
       />
-      {children}
+      <TelegramUnsubscribeControl
+        label={value.unsubscribeButton}
+        onChange={(unsubscribeButton) => patch({ unsubscribeButton })}
+      />
 
       <Stack gap="xs">
         <Text size="sm" fw={500}>

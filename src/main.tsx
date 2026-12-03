@@ -1,4 +1,4 @@
-import { QueryClient } from '@tanstack/react-query'
+import { createBrowserHistory } from '@tanstack/react-router'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { RootOptions } from 'react-dom/client'
@@ -8,6 +8,7 @@ import { client } from './generated/site/client.gen.ts'
 import { client as staffClient } from './generated/staff/client.gen.ts'
 import { client as staffeeClient } from './generated/staffee/client.gen.ts'
 import { sentryDsn } from './instance.ts'
+import { createQueryClient } from './queryClient.ts'
 import { createAppRouter } from './router.ts'
 
 client.setConfig({ baseUrl: '/site' })
@@ -26,8 +27,8 @@ import 'react-querybuilder/dist/query-builder-layout.css'
 // The Automation editor's canvas: its viewport, nodes and edges are placed by these rules.
 import '@xyflow/react/dist/style.css'
 
-const queryClient = new QueryClient()
-const router = createAppRouter(queryClient)
+const queryClient = createQueryClient()
+const router = createAppRouter(queryClient, createBrowserHistory())
 
 const container = document.querySelector('#root')
 if (!container) {

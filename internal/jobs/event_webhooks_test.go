@@ -24,7 +24,7 @@ import (
 // endpoint may receive.
 func TestOnlyLiveEventsAndOptInChangesAreHandedToTheWebhooksConsumer(t *testing.T) {
 	webhooks, ok := lo.Find(jobs.EventConsumers(), func(c events.Consumer) bool {
-		return c.Job(events.Envelope{}, &events.CollectedEvent{}).Kind() == jobs.WebhookEventArgs{}.Kind()
+		return c.Job(events.PublishedOf(events.Envelope{}, &events.CollectedEvent{})).Kind() == jobs.WebhookEventArgs{}.Kind()
 	})
 	require.True(t, ok, "the webhooks consumer is registered")
 
@@ -33,11 +33,11 @@ func TestOnlyLiveEventsAndOptInChangesAreHandedToTheWebhooksConsumer(t *testing.
 		ev, err := events.Decode(env)
 		require.NoError(t, err, name)
 		reachesEndpoints := !events.IsUnprojected(name) || slices.Contains([]string{events.NameAuditEntry, events.NameAttentionOpened, events.NameAttentionResolved}, name)
-		handed := webhooks.Wants(env, ev)
+		handed := webhooks.Wants(events.PublishedOf(env, ev))
 		assert.Equal(t, reachesEndpoints, handed, "%s: only live Events and opt-in changes leave through an endpoint", name)
 	}
 	history := &events.CollectedEvent{WorkspaceID: fixtures.AcmeID, Action: "purchase"}
-	historyWanted := webhooks.Wants(events.Envelope{Name: events.NameCollected, Cause: events.Backfill()}, history)
+	historyWanted := webhooks.Wants(events.PublishedOf(events.Envelope{Name: events.NameCollected, Cause: events.Backfill()}, history))
 	assert.False(t, historyWanted, "loaded history is never delivered")
 }
 
@@ -57,6 +57,11 @@ func bodyOf(t *testing.T, d jobs.DeliverWebhookArgs) map[string]any {
 	return body
 }
 
+// deliveryEndpoints are the endpoint of each delivery, in order.
+func deliveryEndpoints(queued []jobs.DeliverWebhookArgs) []int64 {
+	return lo.Map(queued, func(d jobs.DeliverWebhookArgs, _ int) int64 { return d.EndpointID })
+}
+
 // A customer-facing event inserts one webhooks job; working it queues a delivery to every enabled
 // endpoint that selects it, under the semantic action, with the public body: id, type, occurredAt,
 // workspaceId, subject, contactId and data, nothing else.
@@ -64,22 +69,22 @@ func TestAnEventIsDeliveredToTheEndpointsThatSelectIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	publishEvent(t, env, &events.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: fixtures.ContactAliceEmail})
 	published := env.EventJobs(t, jobs.WebhookEventArgs{}.Kind())
-	require.Len(t, published, 1)
+	publishedNames := lo.Map(published, func(e events.Envelope, _ int) string { return e.Name })
+	require.Equal(t, []string{systemevent.ContactCreated}, publishedNames)
 
 	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{})
 
 	queued := env.QueuedDeliveries(t)
-	require.Len(t, queued, 1)
+	require.Equal(t, []int64{fixtures.WebhookCodebasicsID}, deliveryEndpoints(queued))
 	d := queued[0]
-	assert.EqualValues(t, fixtures.WebhookCodebasicsID, d.EndpointID)
 	assert.Equal(t, systemevent.ContactCreated, d.EventName)
 	body := bodyOf(t, d)
 	assert.ElementsMatch(t, []string{"id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"}, lo.Keys(body))
 	assert.Equal(t, published[0].ID, body["id"])
 	assert.Equal(t, systemevent.ContactCreated, body["type"])
-	assert.Equal(t, string(fixtures.AcmePublicID), body["workspaceId"], "the Workspace by the public id the APIs show")
+	assert.EqualValues(t, fixtures.AcmeID, body["workspaceId"])
 	assert.Equal(t, fixtures.ContactAliceEmail, body["subject"])
-	assert.Equal(t, testhelper.ID(fixtures.ContactAliceID), body["contactId"])
+	assert.EqualValues(t, fixtures.ContactAliceID, body["contactId"])
 }
 
 // A provider notification keeps its semantic source identity across redelivery, so a receiver
@@ -94,9 +99,10 @@ func TestAProviderNotificationKeepsItsSemanticIdentityAcrossRedelivery(t *testin
 	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{})
 
 	queued := env.QueuedDeliveries(t)
-	require.Len(t, queued, 1)
-	assert.Equal(t, systemevent.EmailBounced+":"+bounce.DedupID, queued[0].DeliveryID)
-	assert.Equal(t, systemevent.EmailBounced+":"+bounce.DedupID, bodyOf(t, queued[0])["id"])
+	deliveryIDs := lo.Map(queued, func(d jobs.DeliverWebhookArgs, _ int) string { return d.DeliveryID })
+	require.Equal(t, []string{systemevent.EmailBounced + ":" + bounce.DedupID}, deliveryIDs)
+	body := bodyOf(t, queued[0])
+	assert.Equal(t, systemevent.EmailBounced+":"+bounce.DedupID, body["id"])
 }
 
 // The contact.erased webhook payload carries the customer's subject_id; nothing else
@@ -129,7 +135,8 @@ func TestABackfilledEventReachesNoWebhook(t *testing.T) {
 	publishEvent(t, env, live)
 	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{})
 
-	assert.Equal(t, "purchase", deliveryTo(t, env, fixtures.WebhookInitechID).EventName)
+	delivered := deliveryTo(t, env, fixtures.WebhookInitechID)
+	assert.Equal(t, "purchase", delivered.EventName)
 }
 
 // An Audit entry is delivered under its bus type, so an endpoint selects it as "audit.entry", and
@@ -145,11 +152,11 @@ func TestAnAuditEntryReachesOnlyTheEndpointThatSelectsItWithTheStaffMasked(t *te
 	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{})
 
 	queued := env.QueuedDeliveries(t)
-	require.Len(t, queued, 1, "only the endpoint that selects audit.entry receives it")
+	require.Equal(t, []int64{fixtures.WebhookInitechAuditID}, deliveryEndpoints(queued), "only the endpoint that selects audit.entry receives it")
 	d := queued[0]
-	assert.EqualValues(t, fixtures.WebhookInitechAuditID, d.EndpointID)
 	assert.Equal(t, events.NameAuditEntry, d.EventName)
-	assert.Equal(t, events.NameAuditEntry, bodyOf(t, d)["type"])
+	delivered := bodyOf(t, d)
+	assert.Equal(t, events.NameAuditEntry, delivered["type"])
 	var entry struct {
 		Data struct {
 			Actor events.Actor `json:"actor"`
@@ -172,7 +179,7 @@ func TestAttentionChangesDeliverPublicDetailsAndStableIDs(t *testing.T) {
 	resolved := start.Add(time.Minute)
 	change := events.AttentionChange{
 		WorkspaceID: fixtures.InitechID, Kind: "workspaceSuspended", ObjectType: "workspace",
-		ObjectID: string(fixtures.InitechPublicID), StartedAt: start,
+		ObjectID: testhelper.ID(fixtures.InitechID), StartedAt: start,
 	}
 	publishEvent(t, env, &change)
 	publishEvent(t, env, &change)
@@ -184,16 +191,18 @@ func TestAttentionChangesDeliverPublicDetailsAndStableIDs(t *testing.T) {
 	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{})
 
 	queued := env.QueuedDeliveries(t)
-	require.Len(t, queued, 3)
-	assert.Len(t, lo.UniqBy(queued, func(d jobs.DeliverWebhookArgs) string { return d.DeliveryID }), 3)
+	names := lo.Map(queued, func(d jobs.DeliverWebhookArgs, _ int) string { return d.EventName })
+	require.ElementsMatch(t, []string{"needs_attention.opened", "needs_attention.resolved", "needs_attention.opened"}, names)
+	deliveryIDs := lo.Map(queued, func(d jobs.DeliverWebhookArgs, _ int) string { return d.DeliveryID })
+	assert.Equal(t, lo.Uniq(deliveryIDs), deliveryIDs, "each change has an id of its own")
 	byName := make(map[string][]any)
-	object := map[string]any{"type": "workspace", "id": string(fixtures.InitechPublicID)}
+	object := map[string]any{"type": "workspace", "id": testhelper.ID(fixtures.InitechID)}
 	for _, d := range queued {
 		assert.EqualValues(t, fixtures.WebhookInitechAuditID, d.EndpointID)
 		body := bodyOf(t, d)
 		assert.Equal(t, d.DeliveryID, body["id"])
 		assert.Equal(t, d.EventName, body["type"])
-		assert.Equal(t, string(fixtures.InitechPublicID), body["workspaceId"])
+		assert.EqualValues(t, fixtures.InitechID, body["workspaceId"])
 		byName[d.EventName] = append(byName[d.EventName], body["data"])
 	}
 	assert.Equal(t, []any{map[string]any{

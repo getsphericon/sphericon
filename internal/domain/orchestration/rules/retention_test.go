@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/rulefiring"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -24,9 +25,10 @@ func firingPresent(t *testing.T, env *testhelper.TestEnv, id int64) bool {
 func TestPruneRuleFiringsDeletesInBoundedBatches(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	deleted, err := rules.New(env.Cipher, env.Bus, nil, time.Now).PruneFirings(t.Context(), env.DB, eventsRetention, 1)
+	deleted, err := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now).PruneFirings(t.Context(), env.DB, eventsRetention, 1)
 
 	require.NoError(t, err)
 	assert.Equal(t, int64(1), deleted)
-	assert.False(t, firingPresent(t, env, fixtures.RuleFiringExpiredID))
+	present := firingPresent(t, env, fixtures.RuleFiringExpiredID)
+	assert.False(t, present)
 }

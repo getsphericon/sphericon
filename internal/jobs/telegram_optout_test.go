@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -77,6 +78,18 @@ func optedOut(t *testing.T, env *testhelper.TestEnv, user int64) bool {
 	).ExistX(t.Context())
 }
 
+// unsubscribedContacts are the Contacts of the telegram.unsubscribed Events queued, in their order.
+func unsubscribedContacts(t *testing.T, env *testhelper.TestEnv) []int64 {
+	t.Helper()
+	unsubscribed := testhelper.Queued[*events.TelegramUnsubscribed](t, env, systemevent.TelegramUnsubscribed)
+	return lo.Map(unsubscribed, func(e *events.TelegramUnsubscribed, _ int) int64 { return e.ContactID })
+}
+
+// requestParams are the values of the parameter name of the requests, in their order.
+func requestParams(reqs []telegramtest.Request, name string) []string {
+	return lo.Map(reqs, func(r telegramtest.Request, _ int) string { return r.String(name) })
+}
+
 func TestEachWayToStopIsTheChannelWideOptOutAndTelegramUnsubscribed(t *testing.T) {
 	ways := []struct {
 		name string
@@ -107,16 +120,18 @@ func TestEachWayToStopIsTheChannelWideOptOutAndTelegramUnsubscribed(t *testing.T
 
 			w.post(t, env, bot)
 
-			assert.True(t, optedOut(t, env, optOutUser))
+			stopped := optedOut(t, env, optOutUser)
+			assert.True(t, stopped)
 			row := env.DB.Unsubscribe.Query().Where(
 				unsubscribe.ChannelEQ(channels.Telegram), unsubscribe.Destination(strconv.FormatInt(optOutUser, 10)),
 			).OnlyX(t.Context())
 			assert.Equal(t, w.via, string(lo.FromPtr(row.Via)), "the opt-out keeps how the person stopped")
 			recorded := env.QueuedMessages(t, systemevent.TelegramUnsubscribed)
-			require.Len(t, recorded, 1)
-			assert.Equal(t, strconv.Itoa(fixtures.ContactBobID), fmt.Sprint(recorded[0].Data["contactId"]))
+			recordedContacts := lo.Map(recorded, func(m testhelper.QueuedMessage, _ int) string { return fmt.Sprint(m.Data["contactId"]) })
+			require.Equal(t, []string{strconv.Itoa(fixtures.ContactBobID)}, recordedContacts)
 			assert.Equal(t, w.via, recorded[0].Data["via"])
-			assert.Zero(t, env.QueuedCount(t, systemevent.TelegramReceived, nil), "a stop is not a message")
+			received := env.QueuedMatching(t, systemevent.TelegramReceived, nil)
+			assert.Empty(t, received, "a stop is not a message")
 		})
 	}
 }
@@ -128,8 +143,12 @@ func TestStoppingTwiceRecordsOneOptOut(t *testing.T) {
 	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(1001, optOutUser, "STOP"))
 	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(1002, optOutUser, "/stop"))
 
-	assert.Equal(t, 1, env.DB.Unsubscribe.Query().Where(unsubscribe.WorkspaceID(fixtures.AcmeID), unsubscribe.ChannelEQ(channels.Telegram)).CountX(t.Context()))
-	assert.Equal(t, 1, env.QueuedCount(t, systemevent.TelegramUnsubscribed, nil))
+	optedOutUsers := env.DB.Unsubscribe.Query().
+		Where(unsubscribe.WorkspaceID(fixtures.AcmeID), unsubscribe.ChannelEQ(channels.Telegram)).
+		Select(unsubscribe.FieldDestination).StringsX(t.Context())
+	assert.Equal(t, []string{strconv.Itoa(optOutUser)}, optedOutUsers)
+	unsubscribed := unsubscribedContacts(t, env)
+	assert.Equal(t, []int64{fixtures.ContactBobID}, unsubscribed)
 }
 
 func TestAStopFromAnUnknownDestinationIsKeptAndNothingElseIsRecorded(t *testing.T) {
@@ -138,9 +157,12 @@ func TestAStopFromAnUnknownDestinationIsKeptAndNothingElseIsRecorded(t *testing.
 
 	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(1001, 9191, "STOP"))
 
-	assert.True(t, optedOut(t, env, 9191))
-	assert.Zero(t, env.QueuedCount(t, systemevent.TelegramUnsubscribed, nil))
-	assert.Zero(t, env.QueuedCount(t, systemevent.TelegramReceived, nil))
+	stopped := optedOut(t, env, 9191)
+	assert.True(t, stopped)
+	unsubscribed := env.QueuedMatching(t, systemevent.TelegramUnsubscribed, nil)
+	assert.Empty(t, unsubscribed)
+	received := env.QueuedMatching(t, systemevent.TelegramReceived, nil)
+	assert.Empty(t, received)
 }
 
 func TestAStopSkipsTheNextTelegramStepAndTheEmailStepsStillSend(t *testing.T) {
@@ -174,7 +196,8 @@ func TestAStopGivenToOneBotSilencesTheWorkspacesOtherBots(t *testing.T) {
 	runSteps(t, env)
 
 	assert.Empty(t, env.Telegram.RequestsOf(telegramtest.SendMessage))
-	assert.Equal(t, 1, env.DB.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID), outboundmessage.StatusEQ(outboundmessage.StatusSkipped)).CountX(t.Context()))
+	skipped := env.DB.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID), outboundmessage.StatusEQ(outboundmessage.StatusSkipped)).OnlyX(t.Context())
+	assert.Equal(t, skipreason.UnsubscribedEverything, *skipped.SkippedReason)
 }
 
 func TestUnblockingTheBotAndAnyLaterStartLiftTheOptOut(t *testing.T) {
@@ -197,11 +220,13 @@ func TestUnblockingTheBotAndAnyLaterStartLiftTheOptOut(t *testing.T) {
 			env := testhelper.Setup(t)
 			bot := boundBob(t, env)
 			env.PostTelegramUpdate(t, bot, memberStatus(1001, optOutUser, "kicked"))
-			require.True(t, optedOut(t, env, optOutUser))
+			stopped := optedOut(t, env, optOutUser)
+			require.True(t, stopped)
 
 			lift(t, env, bot)
 
-			assert.False(t, optedOut(t, env, optOutUser))
+			stillStopped := optedOut(t, env, optOutUser)
+			assert.False(t, stillStopped)
 			d, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{Channel: channels.Telegram, Destination: strconv.Itoa(optOutUser), Mode: eligibility.Marketing(eligibility.SourceBroadcasts)})
 			require.NoError(t, err)
 			assert.True(t, d.Eligible)
@@ -219,13 +244,16 @@ func TestADeactivatedUserLosesTheBindingAndHasNoOptOut(t *testing.T) {
 		{ID: "1", Destination: strconv.Itoa(optOutUser), Reachable: false, Reason: preset.Deactivated},
 	}}
 
-	err := callbackinterpretation.New(env.DB, env.Bus, testhelper.Module[*integrations.Module](env), env.OutboundModule(), preset.New(preset.NewTestCertificates(), time.Now), bindings.NewChats(env.Bus, time.Now), time.Now).Interpret(t.Context(), events.Ingest(env.DB.Scoped(fixtures.AcmeID)), callbackinterpretation.InterpretInput{Integration: row, Preset: "telegram", Result: res})
+	err := callbackinterpretation.New(env.DB, env.Bus, testhelper.Module[*integrations.Module](env), testhelper.Module[*outboundmessages.Module](env), preset.New(preset.NewTestCertificates(), time.Now), bindings.NewChats(env.Bus, time.Now), time.Now).Interpret(t.Context(), events.Ingest(env.DB.Scoped(fixtures.AcmeID)), callbackinterpretation.InterpretInput{Integration: row, Preset: "telegram", Result: res})
 
 	require.NoError(t, err)
-	assert.Zero(t, env.DB.Binding.Query().Where(binding.Destination(strconv.Itoa(optOutUser))).CountX(t.Context()))
-	assert.Equal(t, 1, env.QueuedCount(t, systemevent.TelegramUnbound, map[string]any{"contactId": fixtures.ContactBobID}))
-	assert.False(t, optedOut(t, env, optOutUser))
-	assert.Zero(t, env.QueuedCount(t, systemevent.TelegramUnsubscribed, nil))
+	bound := env.DB.Binding.Query().Where(binding.Destination(strconv.Itoa(optOutUser))).AllX(t.Context())
+	assert.Empty(t, bound)
+	env.QueuedOne(t, systemevent.TelegramUnbound, map[string]any{"contactId": fixtures.ContactBobID})
+	stopped := optedOut(t, env, optOutUser)
+	assert.False(t, stopped)
+	unsubscribed := env.QueuedMatching(t, systemevent.TelegramUnsubscribed, nil)
+	assert.Empty(t, unsubscribed)
 }
 
 func TestAPressOnTheUnsubscribeButtonIsAttributedAndAnswered(t *testing.T) {
@@ -237,7 +265,8 @@ func TestAPressOnTheUnsubscribeButtonIsAttributedAndAnswered(t *testing.T) {
 	runID := enrollVia(t, env, automationID, fixtures.ContactBobID)
 	runSteps(t, env)
 	sends := env.Telegram.RequestsOf(telegramtest.SendMessage)
-	require.Len(t, sends, 1)
+	sentChats := requestParams(sends, "chat_id")
+	require.Equal(t, []string{strconv.Itoa(optOutUser)}, sentChats)
 	assert.JSONEq(t, `{"inline_keyboard":[[{"text":"Stop messages","callback_data":"unsubscribe"}]]}`, sends[0].String("reply_markup"))
 	sent := env.DB.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(t.Context())
 	require.NotNil(t, sent.ProviderMessageID, "the id Telegram gave the message is kept to resolve a press")
@@ -246,13 +275,15 @@ func TestAPressOnTheUnsubscribeButtonIsAttributedAndAnswered(t *testing.T) {
 	posted := env.PostTelegramUpdate(t, bot, pressed(1005, optOutUser, mustInt(t, *messageID), "cb-77", "unsubscribe"))
 
 	assert.Equal(t, 200, posted.Code)
-	assert.True(t, optedOut(t, env, optOutUser))
-	assert.Equal(t, 1, env.QueuedCount(t, systemevent.TelegramUnsubscribed, map[string]any{
-		"contactId": fixtures.ContactBobID, "automationId": automationID, "via": events.UnsubscribedByButton,
-	}), "attributed to the Automation the message came from")
+	stopped := optedOut(t, env, optOutUser)
+	assert.True(t, stopped)
+	unsubscribed := env.QueuedOne(t, systemevent.TelegramUnsubscribed, map[string]any{
+		"contactId": fixtures.ContactBobID, "via": events.UnsubscribedByButton,
+	})
+	assert.Equal(t, strconv.FormatInt(automationID, 10), fmt.Sprint(unsubscribed.Data["automationId"]), "attributed to the Automation the message came from")
 	answers := env.Telegram.RequestsOf(telegramtest.AnswerCallbackQuery)
-	require.Len(t, answers, 1)
-	assert.Equal(t, "cb-77", answers[0].String("callback_query_id"))
+	answered := requestParams(answers, "callback_query_id")
+	require.Equal(t, []string{"cb-77"}, answered)
 	assert.Equal(t, bot.Token, answers[0].Token)
 }
 
@@ -262,8 +293,11 @@ func TestAPressOnAnotherButtonIsAnsweredAndChangesNothing(t *testing.T) {
 
 	env.PostTelegramUpdate(t, bot, pressed(1005, optOutUser, 9, "cb-9", "something-else"))
 
-	assert.False(t, optedOut(t, env, optOutUser))
-	assert.Len(t, env.Telegram.RequestsOf(telegramtest.AnswerCallbackQuery), 1)
+	stopped := optedOut(t, env, optOutUser)
+	assert.False(t, stopped)
+	answers := env.Telegram.RequestsOf(telegramtest.AnswerCallbackQuery)
+	answered := requestParams(answers, "callback_query_id")
+	assert.Equal(t, []string{"cb-9"}, answered)
 }
 
 func TestAnAnswerThatFailsDoesNotFailTheRecordedPress(t *testing.T) {
@@ -274,7 +308,8 @@ func TestAnAnswerThatFailsDoesNotFailTheRecordedPress(t *testing.T) {
 	posted := env.PostTelegramUpdate(t, bot, pressed(1005, optOutUser, 9, "cb-old", "unsubscribe"))
 
 	assert.Equal(t, 200, posted.Code)
-	assert.True(t, optedOut(t, env, optOutUser))
+	stopped := optedOut(t, env, optOutUser)
+	assert.True(t, stopped)
 }
 
 func TestABlockedSendIsTheOptOutAndTheBindingIsNotAccepted(t *testing.T) {
@@ -287,9 +322,12 @@ func TestABlockedSendIsTheOptOutAndTheBindingIsNotAccepted(t *testing.T) {
 
 	runSteps(t, env)
 
-	assert.True(t, optedOut(t, env, optOutUser))
-	assert.False(t, optedOut(t, env, 4102))
-	assert.Equal(t, 1, env.QueuedCount(t, systemevent.TelegramUnsubscribed, map[string]any{"via": events.UnsubscribedByBlock, "automationId": automationID}))
+	blocked := optedOut(t, env, optOutUser)
+	assert.True(t, blocked)
+	accepted := optedOut(t, env, 4102)
+	assert.False(t, accepted)
+	unsubscribed := env.QueuedOne(t, systemevent.TelegramUnsubscribed, map[string]any{"via": events.UnsubscribedByBlock, "automationId": automationID})
+	assert.Equal(t, strconv.Itoa(fixtures.ContactBobID), fmt.Sprint(unsubscribed.Data["contactId"]))
 	msg := env.DB.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(t.Context())
 	assert.Equal(t, outboundmessage.StatusSent, msg.Status)
 	assert.Equal(t, "4102", msg.Destination, "the first Binding that accepted it, not the blocked one")
@@ -304,7 +342,8 @@ func TestASendToOnlyABlockedChatIsSkippedAsUnsubscribed(t *testing.T) {
 
 	runSteps(t, env)
 
-	assert.True(t, optedOut(t, env, optOutUser))
+	stopped := optedOut(t, env, optOutUser)
+	assert.True(t, stopped)
 	msg := env.DB.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(t.Context())
 	assert.Equal(t, outboundmessage.StatusSkipped, msg.Status)
 	assert.Equal(t, skipreason.UnsubscribedEverything, *msg.SkippedReason)
@@ -323,8 +362,10 @@ func TestARecordedOptOutByHandOnTelegramCoversTheUser(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.ConsentChannelTelegram, created.Channel)
 	assert.Equal(t, eligibility.SourceEverything, created.SendingSource)
-	assert.True(t, optedOut(t, env, optOutUser))
-	assert.Equal(t, 1, env.QueuedCount(t, systemevent.TelegramUnsubscribed, map[string]any{"via": events.UnsubscribedByManual}))
+	stopped := optedOut(t, env, optOutUser)
+	assert.True(t, stopped)
+	unsubscribed := env.QueuedOne(t, systemevent.TelegramUnsubscribed, map[string]any{"via": events.UnsubscribedByManual})
+	assert.Equal(t, strconv.Itoa(fixtures.ContactBobID), fmt.Sprint(unsubscribed.Data["contactId"]))
 }
 
 func TestAManualTelegramSuppressionStopsEverySendToTheUser(t *testing.T) {
@@ -406,7 +447,8 @@ func TestATelegramStopOfAMessageWithoutABroadcastCountsNothing(t *testing.T) {
 	stopFrom(t, env, 0, fixtures.AutomationArchivedID)
 	env.PerformEnqueuedJobs(t, jobs.BroadcastUnsubscribeEventArgs{})
 
-	assert.Empty(t, env.JobsOf(t, jobs.BroadcastUnsubscribeEventArgs{}.Kind()))
+	attributed := env.JobsOf(t, jobs.BroadcastUnsubscribeEventArgs{}.Kind())
+	assert.Empty(t, attributed)
 	assert.Nil(t, env.DB.BroadcastRecipient.GetX(t.Context(), fixtures.BroadcastRecipientParkedBobID).UnsubscribedAt)
 }
 
@@ -426,22 +468,34 @@ func TestATelegramLinkClickedAgainAfterAStartIsANewOptOut(t *testing.T) {
 		OutboundMessageID: fixtures.OutboundMessageParkedClaimID,
 	}
 	clock := testhelper.NewClock(time.Now())
-	u := unsubscriberecording.New(env.Bus, env.OutboundModule(), testhelper.Module[*automations.Module](env), testhelper.Module[*unsubscribes.Module](env),
+	u := unsubscriberecording.New(env.Bus, testhelper.Module[*outboundmessages.Module](env), testhelper.Module[*automations.Module](env), testhelper.Module[*unsubscribes.Module](env),
 		testhelper.Module[*channelstop.Module](env), clock.Now)
 	scope := env.DB.Scoped(fixtures.AcmeID)
 	require.NoError(t, u.RecordLink(t.Context(), scope, link))
+	firstOptOut := env.DB.Unsubscribe.Query().Where(
+		unsubscribe.ChannelEQ(channels.Telegram), unsubscribe.Destination(strconv.Itoa(optOutUser)),
+	).OnlyX(t.Context())
 	// The start is sent after the click (Telegram dates it, to the second), the second click after it.
 	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessageAt(1002, optOutUser, clock.Now().Unix()+1, "/start"))
-	require.False(t, optedOut(t, env, optOutUser))
+	stoppedAfterStart := optedOut(t, env, optOutUser)
+	require.False(t, stoppedAfterStart)
 	clock.Advance(2 * time.Second)
 
 	require.NoError(t, u.RecordLink(t.Context(), scope, link))
 
-	assert.True(t, optedOut(t, env, optOutUser))
-	recorded := env.QueuedCount(t, systemevent.TelegramUnsubscribed, map[string]any{
+	stopped := optedOut(t, env, optOutUser)
+	assert.True(t, stopped)
+	secondOptOut := env.DB.Unsubscribe.Query().Where(
+		unsubscribe.ChannelEQ(channels.Telegram), unsubscribe.Destination(strconv.Itoa(optOutUser)),
+	).OnlyX(t.Context())
+	recorded := env.QueuedMatching(t, systemevent.TelegramUnsubscribed, map[string]any{
 		"contactId": fixtures.ContactBobID, "broadcastId": fixtures.BroadcastArchivedID, "via": events.UnsubscribedByLink,
 	})
-	assert.Equal(t, 2, recorded, "each opt-out records its own Event")
-	attributed := env.JobsOf(t, jobs.BroadcastUnsubscribeEventArgs{}.Kind())
-	assert.Len(t, attributed, 2, "and its own attribution fact")
+	recordedKeys := lo.Map(recorded, func(m testhelper.QueuedMessage, _ int) any { return m.Data["dedupId"] })
+	assert.Equal(t, []any{fmt.Sprintf("opt-out:%d", firstOptOut.ID), fmt.Sprintf("opt-out:%d", secondOptOut.ID)}, recordedKeys,
+		"each opt-out records its own Event")
+	attributed := queuedArgs[jobs.BroadcastUnsubscribeEventArgs](t, env, jobs.BroadcastUnsubscribeEventArgs{}.Kind())
+	attributedMessages := lo.Map(attributed, func(args jobs.BroadcastUnsubscribeEventArgs, _ int) int64 { return args.MessageID })
+	assert.Equal(t, []int64{fixtures.OutboundMessageParkedClaimID, fixtures.OutboundMessageParkedClaimID}, attributedMessages,
+		"and its own attribution fact")
 }

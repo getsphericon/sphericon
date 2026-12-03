@@ -21,8 +21,6 @@ type engagementTrackingLeaf struct {
 	negated bool
 }
 
-func (engagementTrackingLeaf) isNode() {}
-
 // decodeEngagementTracking reads an `engagementTracking` leaf: the Channel, and a text test that
 // compares the consent with granted or denied by one of the contract's StateOperators, or a
 // presence test.

@@ -7097,6 +7097,8 @@
         "type": "object",
         "required": [
           "opens",
+          "machineOpens",
+          "eventsRetentionDays",
           "clicks",
           "delivered",
           "bounced",
@@ -7113,9 +7115,25 @@
         ],
         "properties": {
           "opens": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenCount"
+              }
+            ],
+            "description": "Human opens recorded on the automation's emails, every open counted; bounded by Event retention"
+          },
+          "machineOpens": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenCount"
+              }
+            ],
+            "description": "Machine opens recorded on the automation's emails, every open counted; bounded by Event retention"
+          },
+          "eventsRetentionDays": {
             "type": "integer",
             "format": "int32",
-            "description": "Opens recorded on the automation's emails, every open counted; bounded by Event retention"
+            "description": "Event retention in whole days; zero when Events are kept forever"
           },
           "clicks": {
             "type": "integer",
@@ -8655,6 +8673,8 @@
           "pendingCount",
           "cancelledCount",
           "openedCount",
+          "machineOpenedCount",
+          "eventsRetentionDays",
           "clickedCount",
           "untrackedCount",
           "unsubscribedCount",
@@ -8666,7 +8686,8 @@
           "openRate",
           "clickRate",
           "revenue",
-          "revenuePerRecipient"
+          "revenuePerRecipient",
+          "mailboxProviders"
         ],
         "properties": {
           "status": {
@@ -8737,10 +8758,29 @@
             "description": "Recipients a Cancel left unsent: no message was created for them (ADR 0150). Zero unless the broadcast is cancelled."
           },
           "openedCount": {
-            "type": "integer",
-            "format": "int32",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenCount"
+              }
+            ],
             "nullable": true,
             "description": "Tracked messages that were opened; null on a Channel that cannot tell"
+          },
+          "machineOpenedCount": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenCount"
+              }
+            ],
+            "nullable": true,
+            "description": "Distinct tracked messages opened by a machine. Null when the Channel does not report opens, or when Events from the start of sending may have expired."
+          },
+          "eventsRetentionDays": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How long Events are kept, in whole days. Zero means they are kept forever."
           },
           "clickedCount": {
             "type": "integer",
@@ -8788,8 +8828,12 @@
             "description": "Messages that went through a Test inbox: captured, not delivered; they count as delivered too. Null off email."
           },
           "openRate": {
-            "type": "number",
-            "format": "float",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenRate"
+              }
+            ],
             "nullable": true,
             "description": "Unique opens ÷ tracked messages sent (0-1); null on a Channel that reports no opens"
           },
@@ -8813,6 +8857,14 @@
               }
             ],
             "description": "The broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact"
+          },
+          "mailboxProviders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailboxProviderFigures"
+            },
+            "nullable": true,
+            "description": "The email messages sent, split by the Mailbox provider of their recipient domain (ADR 0185): one row per provider in the table's order, other last, then the row of the domains not yet looked up; the rows add up to the sent, delivered, bounced, complained and clicked counts. Null off email, and once message retention has frozen the figures (ADR 0143): the messages the rows are read from are gone."
           }
         },
         "description": "Delivery report of a broadcast, per Channel (ADR 0080). A figure the broadcast's Channel does\nnot report is null, never zero: Telegram reports no delivered, opened, bounced or complained\ncount and so no open rate; SMS reports delivered and undelivered, and no opened, bounced or\ncomplained count or open rate; only SMS reports undelivered."
@@ -12556,9 +12608,9 @@
       },
       "EntityId": {
         "type": "string",
-        "pattern": "^[0-9A-Za-z]{22}$",
-        "description": "A primary key as a client sees it (ADR 0142): the key sealed under the Instance's id key and\nwritten as 22 base62 characters, which say nothing about how many rows a table holds or when\none was made. The servers open it back into the key: a malformed id is refused as a 400 before\na handler runs. The pattern says the same in the contract, so a client (or a fuzzer) can tell a\nmalformed id from a valid one without trying it.",
-        "x-ogen-type": "github.com/getsphericon/sphericon/internal/kernel/publicid.ID"
+        "pattern": "^[1-9][0-9]{0,17}$",
+        "format": "int64",
+        "description": "A primary key, written as a decimal string so JavaScript never rounds it. The format\nmakes the Go servers parse it into an int64: a malformed id is refused as a 400 before\na handler runs. The pattern says the same in the contract, so a client (or a fuzzer) can\ntell a malformed id from a valid one without trying it: a key is positive and written\nwithout leading zeros, and eighteen digits is the most it reaches, so every id the schema\nadmits fits an int64."
       },
       "EntryCooldown": {
         "type": "integer",
@@ -13732,6 +13784,11 @@
         },
         "description": "One row of the Outbound messages stream: the delivery record of one send, whichever\nsurface asked for it. It carries provenance and outcome only, never a subject or a body.\nA row is delivered again whenever it changes (a status change, an Erasure clearing the\ndestination and the Contact, a withdrawal of its tracking)."
       },
+      "FigureConfidence": {
+        "type": "string",
+        "enum": ["low"],
+        "description": "How reliably a reported figure describes a recipient's engagement"
+      },
       "FilterPropertyLeaf": {
         "type": "object",
         "required": ["kind", "key", "test"],
@@ -14640,6 +14697,73 @@
         "enum": ["pending", "success", "failed", "temporary_failure"],
         "description": "SES's status of a custom MAIL FROM domain: whether it found the domain's MX record"
       },
+      "MailboxProvider": {
+        "type": "string",
+        "enum": ["gmail", "microsoft_consumer", "microsoft_365", "yahoo", "icloud", "other"],
+        "description": "Who runs a recipient domain's mail, read from where its mail goes (its MX hosts), whatever the\ndomain's name (ADR 0185)"
+      },
+      "MailboxProviderFigures": {
+        "type": "object",
+        "required": [
+          "provider",
+          "delivered",
+          "bounced",
+          "clicked",
+          "complainedCount",
+          "complaintRate"
+        ],
+        "properties": {
+          "provider": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MailboxProvider"
+              }
+            ],
+            "nullable": true,
+            "description": "The Mailbox provider; null on the row of the domains not yet looked up (and of the messages whose address an Erasure cleared)"
+          },
+          "delivered": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RateTriple"
+              }
+            ],
+            "description": "Messages the provider reported delivered over the messages sent"
+          },
+          "bounced": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RateTriple"
+              }
+            ],
+            "description": "Messages the provider reported bounced, soft or hard, over the messages sent"
+          },
+          "clicked": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RateTriple"
+              }
+            ],
+            "description": "Tracked messages a person clicked, over the tracked messages sent (ADR 0120), as the click rate counts them"
+          },
+          "complainedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages a recipient complained about, whatever the provider"
+          },
+          "complaintRate": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RateTriple"
+              }
+            ],
+            "nullable": true,
+            "description": "Complaints over delivered messages; null on the row of a provider that reports no complaints (only Microsoft's consumer mail and the Yahoo family do), and on the row of the domains not yet looked up, never 0"
+          }
+        },
+        "description": "The figures of the email messages sent to one Mailbox provider's domains (ADR 0185), each rate\nbeside its denominator as a (numerator, denominator, rate) triple, with no volume floor: a small\nrow reads as small. Display only: no limit reads a row. The provider is read when the figures\nare read, from where the recipient domain's mail goes, so a domain not yet looked up is in the\nrow of its own until it is."
+      },
       "MaxPerDay": {
         "type": "integer",
         "format": "int32",
@@ -14832,6 +14956,34 @@
           }
         },
         "description": "The occurrence of a once date Trigger an Enrollment was made for: the one it has"
+      },
+      "OpenCount": {
+        "type": "object",
+        "required": ["value", "confidence"],
+        "properties": {
+          "value": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "confidence": {
+            "$ref": "#/components/schemas/FigureConfidence"
+          }
+        },
+        "description": "An open count and the confidence in its signal"
+      },
+      "OpenRate": {
+        "type": "object",
+        "required": ["value", "confidence"],
+        "properties": {
+          "value": {
+            "type": "number",
+            "format": "float"
+          },
+          "confidence": {
+            "$ref": "#/components/schemas/FigureConfidence"
+          }
+        },
+        "description": "An open rate and the confidence in its signal"
       },
       "OptOutVia": {
         "type": "string",
@@ -15159,7 +15311,6 @@
           "email_verification_required",
           "permission_required",
           "migrations_pending",
-          "acceptance_pending",
           "revision_changed",
           "postal_address_required",
           "confirmation_email_required"
@@ -15413,10 +15564,10 @@
             "type": "number",
             "format": "double",
             "nullable": true,
-            "description": "numerator / denominator, null when the denominator is zero, never reported as 0"
+            "description": "numerator / denominator, null when the rate is undefined, never reported as 0"
           }
         },
-        "description": "A rate as the (numerator, denominator, rate) triple (ADR 0011), shown as it is, with no\ndisplay floor: the rate is null only when the denominator is zero, an undefined rate never\nbeing reported as 0."
+        "description": "A rate as the (numerator, denominator, rate) triple (ADR 0011). The rate is null when it is\nundefined: when the denominator is zero, and for the Complaint rate while its denominator is\nunder the volume floor (ADR 0185). An undefined rate is never reported as 0; the counts always\nshow."
       },
       "RecordEngagementTrackingInput": {
         "type": "object",
@@ -16841,7 +16992,14 @@
       },
       "SendingDomainRatesResource": {
         "type": "object",
-        "required": ["sendingDomainId", "domain", "windowDays", "complaintRate", "bounceRate"],
+        "required": [
+          "sendingDomainId",
+          "domain",
+          "windowDays",
+          "complaintRate",
+          "complaintCoverage",
+          "bounceRate"
+        ],
         "properties": {
           "sendingDomainId": {
             "allOf": [
@@ -16866,7 +17024,15 @@
                 "$ref": "#/components/schemas/RateTriple"
               }
             ],
-            "description": "Complaints over delivered mail; the rate is null when nothing was delivered in the window"
+            "description": "Complaints over deliveries, both to the mailbox providers that report complaints; the rate\nis null while those deliveries are under the Instance's floor of reporting deliveries"
+          },
+          "complaintCoverage": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RateTriple"
+              }
+            ],
+            "description": "The share of the window's deliveries the Complaint rate counts: its deliveries over every\ndelivery; the rate is null when nothing was delivered"
           },
           "bounceRate": {
             "allOf": [
@@ -16877,7 +17043,7 @@
             "description": "Hard bounces over sent"
           }
         },
-        "description": "Complaint and bounce rates of one Sending domain over a trailing window (ADR 0011).\nComplaint rate is complaints / delivered (ADR 0053), undefined with no delivery notice in the\nwindow; bounce rate is hard bounces / sent."
+        "description": "Complaint and bounce rates of one Sending domain over a trailing window (ADR 0011).\nComplaint rate is complaints / deliveries, both to the mailbox providers that report complaints\n(Outlook.com and the Yahoo family, ADR 0185), undefined while those deliveries are under the\nvolume floor; bounce rate is hard bounces / sent."
       },
       "SendingDomainResource": {
         "type": "object",
@@ -17081,7 +17247,7 @@
       },
       "SendingWindowHours": {
         "type": "object",
-        "required": ["day", "opensAt", "closesAt"],
+        "required": ["day", "startMinute", "endMinute"],
         "properties": {
           "day": {
             "allOf": [
@@ -17091,7 +17257,7 @@
             ],
             "description": "The day, in the recipient's local time"
           },
-          "opensAt": {
+          "startMinute": {
             "allOf": [
               {
                 "$ref": "#/components/schemas/MinuteOfDay"
@@ -17099,7 +17265,7 @@
             ],
             "description": "The minute of the day it opens"
           },
-          "closesAt": {
+          "endMinute": {
             "allOf": [
               {
                 "$ref": "#/components/schemas/MinuteOfDay"
@@ -17781,7 +17947,7 @@
           "id": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/WorkspaceId"
+                "$ref": "#/components/schemas/EntityId"
               }
             ],
             "description": "The Workspace id"
@@ -19326,7 +19492,7 @@
           "preset": {
             "type": "string",
             "nullable": true,
-            "description": "Name of a Preset from `presets_list`; null removes it. Changing it requires `params` in full: no secret carries over. A Telegram or Twilio integration's Preset is fixed"
+            "description": "Name of a Preset from `presets_list`; null removes it. Changing it requires `params` in full: no secret carries over. A Telegram or Twilio integration's Preset is fixed, and no other integration takes the `telegram` or the `twilio` Preset"
           },
           "params": {
             "allOf": [
@@ -20605,11 +20771,6 @@
         "description": "A test of a moment: within the last `days` days up to now, so a moment still to come is not\nwithin. A moment is read as for the moment test.",
         "additionalProperties": false
       },
-      "WorkspaceId": {
-        "type": "string",
-        "pattern": "^[0-9A-Za-z]{8}$",
-        "description": "A Workspace id (ADR 0043): 8 random base62 characters, assigned once at creation and the\nWorkspace's one public address."
-      },
       "WorkspaceResource": {
         "type": "object",
         "required": [
@@ -20629,7 +20790,7 @@
           "id": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/WorkspaceId"
+                "$ref": "#/components/schemas/EntityId"
               }
             ],
             "description": "The Workspace id: its short opaque public address"

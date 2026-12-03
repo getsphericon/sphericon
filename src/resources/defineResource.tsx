@@ -1,4 +1,4 @@
-import { Fieldset, Modal, Stack, Title } from '@mantine/core'
+import { Fieldset, Modal, Stack } from '@mantine/core'
 import type { MantineSize } from '@mantine/core'
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import type {
@@ -15,7 +15,9 @@ import type { ComponentType, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { LeaveDialog } from '../components/LeaveDialog.tsx'
+import { PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
+import { ViewLink } from '../components/ResourceLinks.tsx'
 import { PageSkeleton } from '../components/Skeletons.tsx'
 import { ChangedNotice } from '../editing/ChangedNotice.tsx'
 import { defineEditorSession } from '../editing/editorSession.ts'
@@ -87,6 +89,8 @@ export interface ResourceEditor<TOperation extends string> {
   can: (operation: TOperation) => boolean
   // Starts the operation and resolves with its outcome (`busy` when it may not start now).
   run: (operation: TOperation, input?: unknown) => Promise<EditorOutcome>
+  // Saves the form as its own Save does: an invalid form shows its errors and resolves `error`.
+  save: () => Promise<EditorOutcome>
 }
 
 // The whole interface of the resource form lifecycle module: describe a resource once and
@@ -112,7 +116,7 @@ export interface ResourceDescription<
   // { path: { workspaceId } } (create) or { path: { workspaceId, id } } (get, update).
   getOptions: (options: {
     path: { workspaceId: string; id: string }
-  }) => UseSuspenseQueryOptions<TResource, TError, TResource, TGetKey>
+  }) => Pick<UseSuspenseQueryOptions<TResource, TError, TResource, TGetKey>, 'queryKey' | 'queryFn'>
   createMutation: () => UseMutationOptions<
     TCreated,
     TError,
@@ -130,6 +134,9 @@ export interface ResourceDescription<
   texts: (t: TFunction) => ResourceTexts
   // Where to go after creating: the edit route, expressed with route references.
   editTarget: (created: TCreated, params: { workspaceId: string }) => NavigateOptions
+  // The resource's own page, which the edit page links to from its header (View); undefined for a
+  // resource whose edit page is its only page.
+  viewTarget?: (params: { workspaceId: string; id: string }) => NavigateOptions
   // The edited values of a loaded resource whose fields are not at its top level (a Rule keeps
   // its definition in its draft or live version). Without it the resource is edited as it is.
   editedValues?: (loaded: TResource) => ResourceValues<TPayload>
@@ -145,6 +152,9 @@ export interface ResourceEditPageProps<TResource, TOperation extends string> {
   // Extra content rendered under the form (e.g. delivery actions), given the stored resource and
   // the editor session.
   children?: (loaded: TResource, editor: ResourceEditor<TOperation>) => ReactNode
+  // The page's header in place of the edit title, given the resource as the session shows it (a
+  // Broadcast's name and what it is).
+  header?: ComponentType<{ resource: TResource }>
 }
 
 export function defineResource<
@@ -187,7 +197,7 @@ export function defineResource<
 
     return (
       <Stack>
-        <Title order={1}>{texts.createTitle}</Title>
+        <PageHeader title={texts.createTitle} />
         <resource.Form
           form={form}
           isPending={mutation.isPending}
@@ -238,7 +248,7 @@ export function defineResource<
   }
 
   // The loaded resource; the edit page's boundary shows its load and a failed load.
-  function LoadedEditForm({ children }: ResourceEditPageProps<TResource, TOperation>) {
+  function LoadedEditForm({ children, header }: ResourceEditPageProps<TResource, TOperation>) {
     const { workspaceId } = workspaceRoute.useParams()
     const id = resource.editRoute.useParams()[resource.idParam]
     const { data } = useSuspenseQuery(resource.getOptions({ path: { workspaceId, id } }))
@@ -248,22 +258,25 @@ export function defineResource<
       return <Navigate {...readOnly} replace />
     }
 
+    const view = resource.viewTarget?.({ workspaceId, id })
     return (
       <EditForm
         key={id}
         workspaceId={workspaceId}
         id={id}
         loaded={data}
+        {...(view && { headerActions: <ViewLink target={view} /> })}
         {...(children && { children })}
+        {...(header && { header })}
       />
     )
   }
 
-  function EditPage({ children }: ResourceEditPageProps<TResource, TOperation>) {
+  function EditPage({ children, header }: ResourceEditPageProps<TResource, TOperation>) {
     const { t } = useTranslation()
     return (
       <QueryBoundary fallback={<PageSkeleton />} errorTitle={resource.texts(t).loadErrorTitle}>
-        <LoadedEditForm {...(children && { children })} />
+        <LoadedEditForm {...(children && { children })} {...(header && { header })} />
       </QueryBoundary>
     )
   }
@@ -345,7 +358,9 @@ export function defineEditForm<
     id,
     loaded,
     children,
+    header: Header,
     titled = true,
+    headerActions,
     onSaved,
     onCancel,
     onFailed,
@@ -355,6 +370,8 @@ export function defineEditForm<
     loaded: TResource
     // False in a modal, which carries the title itself.
     titled?: boolean
+    // At the right of the title (the resource page's View link).
+    headerActions?: ReactNode
     // Called once a Save is acknowledged: a modal closes.
     onSaved?: () => void
     // Given to the form as its Cancel: a modal closes.
@@ -438,10 +455,24 @@ export function defineEditForm<
 
     // A Save the session acknowledges closes a modal (onSaved).
     const submit = async () => {
-      if ((await save((submission) => submission !== null)) === 'success') {
+      const outcome = await save((submission) => submission !== null)
+      if (outcome === 'success') {
         onSaved?.()
       }
+      return outcome
     }
+    // The form's own submit, for a Save started outside it: it validates first, showing the errors.
+    const validatedSave = async () =>
+      new Promise<EditorOutcome>((resolve) => {
+        form.onSubmit(
+          () => {
+            void submit().then(resolve)
+          },
+          () => {
+            resolve('error')
+          },
+        )()
+      })
 
     // Subscribed: the page re-renders on every edit.
     const current = form.values
@@ -449,13 +480,19 @@ export function defineEditForm<
       dirty: dirty(current),
       busy: !session.matches('idle'),
       operation: session.context.operation,
-      can,
+      can: (type) => can(type, current),
       run,
+      save: validatedSave,
     }
 
     return (
       <Stack>
-        {titled && <Title order={1}>{texts.editTitle}</Title>}
+        {titled &&
+          (Header ? (
+            <Header resource={session.context.resource} />
+          ) : (
+            <PageHeader title={texts.editTitle}>{headerActions}</PageHeader>
+          ))}
         {session.context.changed && (
           <ChangedNotice
             isDirty={() => dirty(form.getValues())}

@@ -29,7 +29,8 @@ func TestScheduleOfAnEmailBroadcastIsRefusedWithoutAPostalAddress(t *testing.T) 
 	got := env.DB.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID)
 	assert.Equal(t, broadcast.StatusDraft, got.Status)
 	assert.Nil(t, got.ScheduledAt)
-	assert.Empty(t, env.JobsOf(t, sendKind), "no send job is queued")
+	queued := env.JobsOf(t, sendKind)
+	assert.Empty(t, queued, "no send job is queued")
 }
 
 // Send arms the email Broadcast at once, so it is refused the same way and nothing is queued.
@@ -45,7 +46,8 @@ func TestSendOfAnEmailBroadcastIsRefusedWithoutAPostalAddress(t *testing.T) {
 	require.ErrorIs(t, err, outboundmessages.ErrPostalAddressRequired)
 	status := env.DB.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID).Status
 	assert.Equal(t, broadcast.StatusDraft, status)
-	assert.Empty(t, env.JobsOf(t, sendKind), "no send job is queued")
+	queued := env.JobsOf(t, sendKind)
+	assert.Empty(t, queued, "no send job is queued")
 }
 
 // The address is the marketing email footer's: an SMS Broadcast carries none and is scheduled

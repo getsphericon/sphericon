@@ -59,7 +59,7 @@ func connectConfirmedTexter(t *testing.T, env *testhelper.TestEnv) testhelper.Tw
 
 func sendText(t *testing.T, env *testhelper.TestEnv, req outboundmessages.Request) outboundmessages.Result {
 	t.Helper()
-	res, err := env.OutboundModule().Send(t.Context(), acme(env), req)
+	res, err := testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), acme(env), req)
 	require.NoError(t, err)
 	return res
 }
@@ -76,8 +76,9 @@ func TestTheProviderLimitOfATwilioIntegrationPacesItsTexts(t *testing.T) {
 	assert.Equal(t, outboundmessages.Deferral, second.Outcome)
 	assert.Equal(t, deferralcause.ProviderLimit, second.Cause)
 	assert.Positive(t, second.Wait)
+	sentText := providerIDsOf(t, env, first.MessageID)
 	inbox := env.Twilio.Messages()
-	assert.Len(t, inbox, 1, "Twilio is not asked for the deferred text")
+	assert.Equal(t, sentText, textSIDs(inbox), "Twilio is not asked for the deferred text")
 }
 
 // Twilio refuses a text with 21610 to a number that texted STOP to the sender at Twilio: that is the
@@ -102,11 +103,10 @@ func TestATextTwilioRefusesAsOptedOutRecordsTheOptOutAndIsSkipped(t *testing.T) 
 	assert.Equal(t, int64(fixtures.ContactTexterID), lo.FromPtr(stop.ContactID))
 	consented := env.DB.Confirmation.Query().Where(confirmation.ChannelEQ(channels.SMS), confirmation.DestinationEQ(fixtures.ContactTexterPhone)).ExistX(ctx)
 	assert.False(t, consented, "the refused number's consent ends with its stop")
-	unsubscribed := env.QueuedMessages(t, systemevent.SmsUnsubscribed)
-	require.Len(t, unsubscribed, 1)
-	assert.Equal(t, strconv.Itoa(fixtures.ContactTexterID), fmt.Sprint(unsubscribed[0].Data["contactId"]))
-	assert.Equal(t, events.UnsubscribedByRefusedSend, unsubscribed[0].Data["via"])
-	assert.NotContains(t, unsubscribed[0].Data, "broadcastId", "the refused send did not cause the stop (ADR 0115)")
+	unsubscribed := env.QueuedOne(t, systemevent.SmsUnsubscribed, nil)
+	assert.Equal(t, strconv.Itoa(fixtures.ContactTexterID), fmt.Sprint(unsubscribed.Data["contactId"]))
+	assert.Equal(t, events.UnsubscribedByRefusedSend, unsubscribed.Data["via"])
+	assert.NotContains(t, unsubscribed.Data, "broadcastId", "the refused send did not cause the stop (ADR 0115)")
 
 	again := sendText(t, env, textTo(t, env, account, "sms:2"))
 
@@ -120,7 +120,7 @@ func TestTheSendCapCountsTextsWithEmail(t *testing.T) {
 	account := connectConfirmedTexter(t, env)
 	capped(t, env, fixtures.AcmeID, new(1))
 
-	email := send(t, env.OutboundModule(), env, "bc:1")
+	email := send(t, testhelper.Module[*outboundmessages.Module](env), env, "bc:1")
 	text := sendText(t, env, textTo(t, env, account, "sms:1"))
 
 	require.Equal(t, outboundmessages.Sent, email.Outcome)
@@ -136,7 +136,7 @@ func TestAnSMSSentCountsAgainstTheSendCapOfLaterEmail(t *testing.T) {
 	capped(t, env, fixtures.AcmeID, new(1))
 
 	text := sendText(t, env, textTo(t, env, account, "sms:1"))
-	email := send(t, env.OutboundModule(), env, "bc:1")
+	email := send(t, testhelper.Module[*outboundmessages.Module](env), env, "bc:1")
 
 	require.Equal(t, outboundmessages.Sent, text.Outcome)
 	assert.Equal(t, outboundmessages.Deferral, email.Outcome)

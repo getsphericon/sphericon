@@ -32,8 +32,11 @@ func TestAConfirmationThatLosesTheRaceAnswersWithTheOneThatStands(t *testing.T) 
 
 	var first *ent.Confirmation
 	release := env.HoldOpen(t, scope, func(ts *ent.Scoped, _ events.Publisher) error {
+		if err := confs.ImportIn(ctx, ts, confirmations.ConfirmInput{Channel: channels.SMS, Destination: number, Evidence: evidence}); err != nil {
+			return err
+		}
 		var err error
-		first, err = confs.ConfirmSMSIn(ctx, ts, number, evidence)
+		first, err = ts.Confirmation().Query().Where(confirmation.ChannelEQ(channels.SMS), confirmation.DestinationEQ(number)).Only(ctx)
 		return err
 	})
 
@@ -50,9 +53,9 @@ func TestAConfirmationThatLosesTheRaceAnswersWithTheOneThatStands(t *testing.T) 
 	assert.Equal(t, first.ID, second.ID, "the second request answers with the Confirmation that stands")
 	logged, err := env.DB.Event.Query().Where(
 		event.WorkspaceID(fixtures.AcmeID), event.Action(systemevent.SmsConfirmed), event.Phone(number),
-	).Count(ctx)
-	require.NoError(t, err)
-	assert.Equal(t, 1, logged, "only the request that wrote the Confirmation publishes its proof")
+	).Only(ctx)
+	require.NoError(t, err, "only the request that wrote the Confirmation publishes its proof")
+	assert.Equal(t, new(number), logged.Phone)
 }
 
 // A double opt-in link clicked after its Contact was erased records the Confirmation by its

@@ -1,9 +1,11 @@
-import { Badge, Group, Menu, Stack } from '@mantine/core'
+import { Group, Menu, Stack } from '@mantine/core'
+import { IconEye, IconPencil, IconPlayerPause, IconTrash, IconUpload } from '@tabler/icons-react'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { EventActionNames } from '../../components/EventActionName.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
+import { AddButtonLink } from '../../components/PageHeader.tsx'
 import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { useTableSearch } from '../../components/useTableSearch.tsx'
@@ -11,7 +13,6 @@ import {
   siteRulesPublishMutation,
   siteRulesDeactivateMutation,
   siteRulesDeleteMutation,
-  siteRulesListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteRuleResource } from '../../generated/site/types.gen.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
@@ -21,7 +22,9 @@ import { Route as rulesDetailRoute } from '../../routes/workspaces/$workspaceId/
 import { Route as rulesRoute } from '../../routes/workspaces/$workspaceId/rules/index.tsx'
 import { Route as rulesCreateRoute } from '../../routes/workspaces/$workspaceId/rules/new.tsx'
 import { withPage } from '../../searchSchemas.ts'
+import { rulesListQuery } from '../../utils/listQueries.ts'
 import type { FieldColumn } from '../../utils/tableColumns.ts'
+import { RuleStatusBadge } from './RuleStatusBadge.tsx'
 import { usePublishReview } from './usePublishReview.tsx'
 
 export function RulesListPage() {
@@ -48,16 +51,16 @@ export function RulesListPage() {
     errorTitle: t(($) => $.alerts.ruleDeleteErrorTitle),
     consequence: t(($) => $.confirmations.deleteRule),
   })
-  const { page, search } = rulesRoute.useSearch()
+  const listSearch = rulesRoute.useSearch()
+  const { search } = listSearch
   const routeNavigate = rulesRoute.useNavigate()
   const textFilter = useTableSearch(
     search,
     t(($) => $.table.searchName),
     (value) =>
       void routeNavigate({
-        search: (prev) => ({ ...prev, search: value, page: undefined }),
+        search: (prev) => ({ ...prev, search: value, page: 1 }),
         replace: true,
-        viewTransition: false,
       }),
   )
 
@@ -65,24 +68,18 @@ export function RulesListPage() {
     <Stack flex={1}>
       {publishReview.modal}
       <PagedTable
-        page={page}
-        onPageChange={(next) =>
-          void routeNavigate({ search: withPage(next), viewTransition: false })
-        }
-        options={(query) =>
-          siteRulesListOptions({
-            path: { workspaceId },
-            query: { ...query, ...(search && { search }) },
-          })
-        }
+        onPageChange={(next) => void routeNavigate({ search: withPage(next) })}
+        options={rulesListQuery(workspaceId, listSearch)}
         loadErrorTitle={t(($) => $.alerts.ruleLoadErrorTitle)}
         collection={t(($) => $.nav.rules)}
         pageHeader={{
           ...textFilter.header,
-          actions: (
-            <ButtonLink to={rulesCreateRoute.to} params={{ workspaceId }}>
-              {t(($) => $.rules.addRule)}
-            </ButtonLink>
+          add: (
+            <AddButtonLink
+              label={t(($) => $.rules.addRule)}
+              to={rulesCreateRoute.to}
+              params={{ workspaceId }}
+            />
           ),
         }}
         empty={
@@ -116,13 +113,7 @@ export function RulesListPage() {
           {
             accessor: 'status',
             title: t(($) => $.rules.statusLabel),
-            render: (record) => (
-              <Badge variant="light" color={record.status === 'active' ? 'teal' : 'gray'}>
-                {record.status === 'active'
-                  ? t(($) => $.rules.statusActive)
-                  : t(($) => $.rules.statusInactive)}
-              </Badge>
-            ),
+            render: (record) => <RuleStatusBadge rule={record} />,
           },
           {
             accessor: 'actions',
@@ -131,6 +122,7 @@ export function RulesListPage() {
               <Group justify="flex-end">
                 <RowActionsMenu>
                   <MenuItemLink
+                    leftSection={<IconEye size={16} />}
                     to={rulesDetailRoute.to}
                     params={{ workspaceId, ruleId: record.id }}
                   >
@@ -138,12 +130,14 @@ export function RulesListPage() {
                   </MenuItemLink>
                   {record.status === 'active' ? (
                     <Menu.Item
+                      leftSection={<IconPlayerPause size={16} />}
                       onClick={() => deactivate.mutate({ path: { workspaceId, id: record.id } })}
                     >
                       {t(($) => $.rules.deactivate)}
                     </Menu.Item>
                   ) : (
                     <Menu.Item
+                      leftSection={<IconUpload size={16} />}
                       onClick={() =>
                         publishReview.review({
                           ruleId: record.id,
@@ -158,10 +152,18 @@ export function RulesListPage() {
                       {t(($) => $.rules.publish)}
                     </Menu.Item>
                   )}
-                  <MenuItemLink to={rulesEditRoute.to} params={{ workspaceId, ruleId: record.id }}>
+                  <MenuItemLink
+                    leftSection={<IconPencil size={16} />}
+                    to={rulesEditRoute.to}
+                    params={{ workspaceId, ruleId: record.id }}
+                  >
                     {t(($) => $.actions.edit)}
                   </MenuItemLink>
-                  <Menu.Item color="red" onClick={() => deleteRule(record.id)}>
+                  <Menu.Item
+                    leftSection={<IconTrash size={16} />}
+                    color="red"
+                    onClick={() => deleteRule(record.id)}
+                  >
                     {t(($) => $.actions.delete)}
                   </Menu.Item>
                 </RowActionsMenu>

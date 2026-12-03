@@ -4,12 +4,14 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/messageretention"
 )
@@ -17,8 +19,8 @@ import (
 // Revenue per recipient of an Automation's whole history (ADR 0191): its attributed revenue over its
 // tracked messages, live and pruned. The shop reports a cart left by Lacuna's texters, Ada, Bea, Cyd
 // and Dot, and Lacuna's cart Automation texts each of them a Short tracked link to it; a texter
-// follows hers and the shop reports her Order through /api. The Automation's report and list read
-// the figure.
+// follows hers and the shop reports her Order through /api. The Automation's report reads the
+// figure; no list carries it.
 
 // textCarts has the shop report a cart left by each of the texters at phones, so the Automation
 // that starts on action texts each of them, and returns the times just before and just after.
@@ -33,7 +35,7 @@ func textCarts(t *testing.T, env *testhelper.TestEnv, action string, phones ...s
 
 // lacunaAutomationPerRecipient reads a Lacuna Automation's Revenue per recipient on its report, and
 // asserts that its amount is the report's revenue, as it is while no default withdrew a credited
-// text, and that the list shows the same figure.
+// text.
 func lacunaAutomationPerRecipient(t *testing.T, env *testhelper.TestEnv, id int64) siteapi.RevenuePerRecipient {
 	t.Helper()
 	figure, revenue := lacunaAutomationFigures(t, env, id)
@@ -42,20 +44,12 @@ func lacunaAutomationPerRecipient(t *testing.T, env *testhelper.TestEnv, id int6
 }
 
 // lacunaAutomationFigures reads a Lacuna Automation's Revenue per recipient and revenue on its
-// report, and asserts that the list and the single read show the same figure.
+// report.
 func lacunaAutomationFigures(t *testing.T, env *testhelper.TestEnv, id int64) (siteapi.RevenuePerRecipient, siteapi.MessageRevenue) {
 	t.Helper()
 	lena := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
-	report, err := lena.SiteAutomationReportsGet(t.Context(), siteapi.SiteAutomationReportsGetParams{WorkspaceId: fixtures.LacunaPublicID, AutomationId: idStr(id)})
+	report, err := lena.SiteAutomationReportsGet(t.Context(), siteapi.SiteAutomationReportsGetParams{WorkspaceId: fixtures.LacunaID, AutomationId: idStr(id)})
 	require.NoError(t, err)
-	list, err := lena.SiteAutomationsList(t.Context(), siteapi.SiteAutomationsListParams{WorkspaceId: fixtures.LacunaPublicID, PageSize: siteapi.NewOptInt32(100)})
-	require.NoError(t, err)
-	one, err := lena.SiteAutomationsGet(t.Context(), siteapi.SiteAutomationsGetParams{WorkspaceId: fixtures.LacunaPublicID, ID: idStr(id)})
-	require.NoError(t, err)
-	listed := automationListed(t, list.Items, id)
-	figure := siteapi.NewOptRevenuePerRecipient(report.RevenuePerRecipient)
-	assert.Equal(t, figure, listed.RevenuePerRecipient, "the list shows the report's figure")
-	assert.Equal(t, figure, one.RevenuePerRecipient, "the single read shows the report's figure")
 	return report.RevenuePerRecipient, report.Revenue
 }
 
@@ -68,17 +62,6 @@ func pruneLacuna(t *testing.T, env *testhelper.TestEnv, at time.Time, window tim
 	pruned, err := retention.Prune(t.Context(), fixtures.LacunaID, messageretention.Budget)
 	require.NoError(t, err)
 	return pruned.Automation
-}
-
-func automationListed(t *testing.T, items []siteapi.SiteAutomationResource, id int64) siteapi.SiteAutomationResource {
-	t.Helper()
-	for i := range items {
-		if int64(items[i].ID) == id {
-			return items[i]
-		}
-	}
-	require.FailNow(t, "automation not listed")
-	return siteapi.SiteAutomationResource{}
 }
 
 // Bea's Order of 20.00 over the four tracked texts of the cart Automation is 500 cents per
@@ -136,8 +119,8 @@ func TestAnAutomationsTextsSentWithLinkTrackingOffHaveNoRevenuePerRecipient(t *t
 
 	got := lacunaAutomationPerRecipient(t, env, fixtures.AutomationLacunaSmsCartUntrackedID)
 
-	texts := env.Twilio.Messages()
-	assert.Len(t, texts, 2, "the texts went out")
+	texted := lo.Map(env.Twilio.Messages(), func(m twiliotest.Message, _ int) string { return m.To })
+	assert.ElementsMatch(t, []string{fixtures.ContactLacunaAdaPhone, fixtures.ContactLacunaBeaPhone}, texted, "the texts went out")
 	assert.Equal(t, siteapi.NewNilCurrencyCode("USD"), got.ReportingCurrency, "the first Order set it")
 	assert.Zero(t, got.TrackedMessages)
 	assert.True(t, got.Value.Null)
@@ -202,7 +185,7 @@ func TestADefaultsWithdrawalTakesACreditedAutomationTextOutOfBothSides(t *testin
 	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed", shopOrder("B-1", "20.00", "USD"))
 
-	env.TurnTrackingDefaultOff(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaPublicID)
+	env.TurnTrackingDefaultOff(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaID)
 
 	got, revenue := lacunaAutomationFigures(t, env, fixtures.AutomationLacunaSmsCartID)
 	assert.EqualValues(t, 3000, got.Amount, "Bea's credit counts no more")
@@ -225,7 +208,7 @@ func TestAWithdrawnAutomationTextsKeptClickCreditsNoOrderOnceTheTextIsPruned(t *
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaAdaPhone, "Order Completed", shopOrder("A-1", "30.00", "USD"))
 	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed", shopOrder("B-1", "20.00", "USD"))
-	env.TurnTrackingDefaultOff(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaPublicID)
+	env.TurnTrackingDefaultOff(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaID)
 	withdrawn, _ := lacunaAutomationFigures(t, env, fixtures.AutomationLacunaSmsCartID)
 	pruned := pruneLacuna(t, env, time.Now().Add(500*24*time.Hour), 400*24*time.Hour)
 

@@ -29,7 +29,8 @@ test('shows the consequence text and runs onConfirm when confirmed', async () =>
     .element(screen.getByText('The tag is removed from the catalogue.'))
     .toBeInTheDocument()
   await screen.getByRole('button', { name: 'Delete' }).click()
-  expect(onConfirm).toHaveBeenCalledTimes(1)
+  const calls = onConfirm.mock.calls
+  expect(calls).toEqual([[]])
 })
 
 test('uses a custom title, and cancel does not confirm', async () => {
@@ -73,5 +74,6 @@ test('typed confirmation keeps the button disabled until the exact name is typed
   await input.fill('CI key')
   await expect.element(confirm).toBeEnabled()
   await confirm.click()
-  expect(onConfirm).toHaveBeenCalledTimes(1)
+  const calls = onConfirm.mock.calls
+  expect(calls).toEqual([[]])
 })

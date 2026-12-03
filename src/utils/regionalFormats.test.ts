@@ -19,9 +19,11 @@ test('a stored format outside the list is still offered, once', () => {
   const unlisted = regionalFormatOptions('en', 'sv-FI')
   const listed = regionalFormatOptions('en', 'de-DE')
 
-  expect(unlisted.filter((option) => option.value === 'sv-FI')).toHaveLength(1)
-  expect(listed.filter((option) => option.value === 'de-DE')).toHaveLength(1)
-  expect(unlisted).toHaveLength(listed.length + 1)
+  const unlistedTags = unlisted.map((option) => option.value).toSorted()
+  const listedTags = listed.map((option) => option.value).toSorted()
+
+  expect(unlistedTags).toEqual([...REGIONAL_FORMATS, 'sv-FI'].toSorted())
+  expect(listedTags).toEqual(REGIONAL_FORMATS.toSorted())
 })
 
 // The date inputs draw month names from dayjs data, loaded per format: a format added to the list

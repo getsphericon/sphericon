@@ -90,7 +90,8 @@ func TestRuntimeStartsOnFirstRender(t *testing.T) {
 	require.ErrorIs(t, err, emaildoc.ErrInvalid)
 	require.False(t, r.Started())
 
-	require.NoError(t, shared().Validate(t.Context(), readDoc(t, "newsletter.json")))
+	newsletter := readDoc(t, "newsletter.json")
+	require.NoError(t, shared().Validate(t.Context(), newsletter))
 	require.True(t, shared().Started())
 }
 
@@ -291,7 +292,8 @@ func TestTheRefusalOfAMissingLinkNamesNoExampleHost(t *testing.T) {
 
 func TestValidDocumentsPass(t *testing.T) {
 	for _, name := range []string{"newsletter.json", "layout.json"} {
-		require.NoError(t, shared().Validate(t.Context(), readDoc(t, name)), name)
+		document := readDoc(t, name)
+		require.NoError(t, shared().Validate(t.Context(), document), name)
 	}
 }
 

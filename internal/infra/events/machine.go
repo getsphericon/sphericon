@@ -36,7 +36,7 @@ func EngagementChannel(action string) (channels.Channel, bool) {
 }
 
 // HumanOnly narrows a query of Events to the ones not made by software, for every figure that
-// counts engagement: a machine Event stays in the log and in no count.
+// counts human engagement: a machine Event stays in the log and only machine open figures count it.
 func HumanOnly() predicate.Event { return event.Machine(false) }
 
 // CapturedProperty is the key of the Event property that marks an email.* Event of a send

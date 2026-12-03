@@ -11,6 +11,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -19,8 +20,8 @@ import (
 
 // Revenue per recipient of a Broadcast (ADR 0191): its attributed revenue over its tracked messages.
 // Lacuna's SMS offer goes to its four texters, Ada, Bea, Cyd and Dot, each a Short tracked link; a
-// texter follows hers, the shop reports her Order through /api, and the Broadcast's report and list
-// read the figure. The Attribution window is 5 days, as it is until a Workspace sets it.
+// texter follows hers, the shop reports her Order through /api, and the Broadcast's single read
+// shows the figure; no list carries it. The Attribution window is 5 days, as it is until a Workspace sets it.
 
 const attributionWindow = 5 * 24 * time.Hour
 
@@ -30,35 +31,20 @@ func sendLacunaOffer(t *testing.T, env *testhelper.TestEnv) (before, after time.
 	t.Helper()
 	env.LacunaTwilio(t)
 	before = time.Now()
-	require.NoError(t, env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaSmsOfferID))
+	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaSmsOfferID)
+	require.NoError(t, err)
 	after = time.Now()
 	return before, after
 }
 
-// lacunaPerRecipient reads a Lacuna Broadcast's Revenue per recipient on its report, and asserts the
-// list shows the same.
+// lacunaPerRecipient reads a Lacuna Broadcast's Revenue per recipient on its single read.
 func lacunaPerRecipient(t *testing.T, env *testhelper.TestEnv, id int64) siteapi.RevenuePerRecipient {
 	t.Helper()
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	lena := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
-	report, err := lena.SiteBroadcastsGet(t.Context(), siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.LacunaPublicID, ID: siteapi.EntityId(id)})
+	report, err := lena.SiteBroadcastsGet(t.Context(), siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.LacunaID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
-	list, err := lena.SiteBroadcastsList(t.Context(), siteapi.SiteBroadcastsListParams{WorkspaceId: fixtures.LacunaPublicID, PageSize: siteapi.NewOptInt32(100)})
-	require.NoError(t, err)
-	listed := broadcastListed(t, list.Items, id)
-	assert.Equal(t, report.Stats.RevenuePerRecipient, listed.Stats.RevenuePerRecipient, "the list shows the report's figure")
 	return report.Stats.RevenuePerRecipient
-}
-
-func broadcastListed(t *testing.T, items []siteapi.SiteBroadcastResource, id int64) siteapi.SiteBroadcastResource {
-	t.Helper()
-	for i := range items {
-		if int64(items[i].ID) == id {
-			return items[i]
-		}
-	}
-	require.FailNow(t, "broadcast not listed")
-	return siteapi.SiteBroadcastResource{}
 }
 
 // shopOrder is an order Event's properties in a currency, with its total as the shop sends it.
@@ -155,7 +141,8 @@ func TestAnSMSBroadcastSentWithLinkTrackingOffHasNoRevenuePerRecipient(t *testin
 	env := testhelper.Setup(t)
 	env.LacunaTwilio(t)
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed", shopOrder("U-1", "20.00", "USD"))
-	require.NoError(t, env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaSmsUntrackedID))
+	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaSmsUntrackedID)
+	require.NoError(t, err)
 
 	got := lacunaPerRecipient(t, env, fixtures.BroadcastLacunaSmsUntrackedID)
 
@@ -198,10 +185,10 @@ func TestADefaultsWithdrawalTakesACreditedTextOutOfBothSidesAndKeepsTheRevenue(t
 	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed", shopOrder("B-1", "20.00", "USD"))
 
-	env.TurnTrackingDefaultOff(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaPublicID)
+	env.TurnTrackingDefaultOff(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaID)
 
 	got := lacunaPerRecipient(t, env, fixtures.BroadcastLacunaSmsOfferID)
-	revenue := broadcastRevenue(t, env.SiteActor(t, fixtures.LacunaOwnerLenaEmail), fixtures.LacunaPublicID, fixtures.BroadcastLacunaSmsOfferID)
+	revenue := broadcastRevenue(t, env.SiteActor(t, fixtures.LacunaOwnerLenaEmail), fixtures.LacunaID, fixtures.BroadcastLacunaSmsOfferID)
 	assert.EqualValues(t, 3000, got.Amount, "Bea's credit counts no more")
 	assert.EqualValues(t, 2, got.TrackedMessages)
 	assert.Equal(t, siteapi.NewNilFloat64(1500), got.Value)
@@ -220,7 +207,7 @@ func TestAWithdrawnTextsKeptClickCreditsNoOrderOnceTheTextIsPruned(t *testing.T)
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaAdaPhone, "Order Completed", shopOrder("A-1", "30.00", "USD"))
 	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed", shopOrder("B-1", "20.00", "USD"))
-	env.TurnTrackingDefaultOff(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaPublicID)
+	env.TurnTrackingDefaultOff(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaID)
 	withdrawn := lacunaPerRecipient(t, env, fixtures.BroadcastLacunaSmsOfferID)
 	later := time.Now().Add(500 * 24 * time.Hour)
 	retention := messageretention.New(env.DB, env.Bus, testhelper.Module[*broadcasts.Module](env), 400*24*time.Hour,
@@ -231,7 +218,7 @@ func TestAWithdrawnTextsKeptClickCreditsNoOrderOnceTheTextIsPruned(t *testing.T)
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed", shopOrder("B-2", "15.00", "USD"))
 
 	got := lacunaPerRecipient(t, env, fixtures.BroadcastLacunaSmsOfferID)
-	revenue := broadcastRevenue(t, env.SiteActor(t, fixtures.LacunaOwnerLenaEmail), fixtures.LacunaPublicID, fixtures.BroadcastLacunaSmsOfferID)
+	revenue := broadcastRevenue(t, env.SiteActor(t, fixtures.LacunaOwnerLenaEmail), fixtures.LacunaID, fixtures.BroadcastLacunaSmsOfferID)
 	assert.Positive(t, pruned.Broadcast, "the texts are gone")
 	assert.Equal(t, withdrawn, got)
 	assert.EqualValues(t, 2, revenue.Orders, "Bea's later Order is credited to nothing")

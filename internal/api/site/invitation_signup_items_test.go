@@ -38,7 +38,8 @@ func TestAnInvitationForANewAccountWithoutARequiredAcceptanceIsRefusedWithAField
 	assert.Equal(t, siteapi.ProblemDetailsErrors{
 		"signupItems." + fixtures.ServiceTermsKey: {"accept the Terms of service to sign up"},
 	}, problem.Errors.Value)
-	assert.False(t, userExists(t, env, inviteeAddress))
+	exists := userExists(t, env, inviteeAddress)
+	assert.False(t, exists)
 	_, err = env.SiteAnonymous(t).SitePublicInvitationsLookup(t.Context(), siteapi.SitePublicInvitationsLookupParams{Token: token})
 	require.NoError(t, err, "the Invitation is still pending")
 }
@@ -51,16 +52,19 @@ func TestAnInvitationForANewAccountWithTheAnswersCreatesTheMemberAndRecordsThemA
 	err := setUpAccountAnswering(t, env, token, termsTicked, newsUnticked)
 
 	require.NoError(t, err)
-	assert.True(t, isMemberOfAcme(t, env, inviteeAddress))
+	member := isMemberOfAcme(t, env, inviteeAddress)
+	assert.True(t, member)
 	newcomer := userByEmail(t, env, inviteeAddress)
+	answers := currentAnswers(t, env, newcomer.ID)
 	assert.Equal(t, []string{
 		fixtures.ServiceTermsKey + ": accepted",
 		fixtures.OperatorNewsKey + ": declined",
 		fixtures.DataNoticeKey + ": shown",
-	}, currentAnswers(t, env, newcomer.ID))
+	}, answers)
+	sources := answerSources(t, env, newcomer.ID)
 	assert.Equal(t, []consentrecord.Source{
 		consentrecord.SourceInvitation, consentrecord.SourceInvitation, consentrecord.SourceInvitation,
-	}, answerSources(t, env, newcomer.ID))
+	}, sources)
 }
 
 func TestAnInvitationForANewAccountAnsweringAStaleVersionIsRefused(t *testing.T) {
@@ -72,7 +76,8 @@ func TestAnInvitationForANewAccountAnsweringAStaleVersionIsRefused(t *testing.T)
 
 	problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Equal(t, []string{"signupItems"}, lo.Keys(problem.Errors.Value))
-	assert.False(t, userExists(t, env, inviteeAddress))
+	exists := userExists(t, env, inviteeAddress)
+	assert.False(t, exists)
 }
 
 // The Invitation completes an Unverified User as it sets up a new one, so it asks the same.
@@ -87,27 +92,28 @@ func TestAnInvitationThatCompletesAnUnverifiedUserAsksTheSignupItems(t *testing.
 
 	testhelper.SiteRefusal(t, refused, http.StatusUnprocessableEntity)
 	require.NoError(t, accepted)
-	assert.True(t, isMemberOfAcme(t, env, inviteeAddress))
+	member := isMemberOfAcme(t, env, inviteeAddress)
+	assert.True(t, member)
+	answers := currentAnswers(t, env, userByEmail(t, env, inviteeAddress).ID)
 	assert.Equal(t, []string{
 		fixtures.ServiceTermsKey + ": accepted",
 		fixtures.DataNoticeKey + ": shown",
-	}, currentAnswers(t, env, userByEmail(t, env, inviteeAddress).ID))
+	}, answers)
 }
 
-// An existing User who holds the current versions is asked nothing; one who does not is stopped by
-// the acceptance gate first (TestAGatedUserCannotAcceptAnInvitation).
+// An existing User is asked nothing, whatever versions they accepted: consent follows the User.
 func TestAnExistingUserAcceptsAnInvitationWithoutBeingAskedTheSignupItems(t *testing.T) {
 	env := testhelper.Setup(t)
 	token := fixtures.InvitationAcmeOscarToken
 	withSignupItems(t, env)
 	oscar := env.SiteActor(t, fixtures.OutsiderOscarEmail)
-	acceptPending(t, oscar, termsAccepted)
 	before := currentAnswers(t, env, fixtures.OutsiderOscarID)
 
 	err := acceptInvitation(t, oscar, token, &siteapi.SiteAcceptInvitationInput{})
 
 	require.NoError(t, err)
-	assert.True(t, isMemberOfAcme(t, env, fixtures.OutsiderOscarEmail))
+	member := isMemberOfAcme(t, env, fixtures.OutsiderOscarEmail)
+	assert.True(t, member)
 	after := currentAnswers(t, env, fixtures.OutsiderOscarID)
 	assert.Equal(t, before, after)
 }
@@ -117,8 +123,6 @@ func TestAJoinDomainAdmissionAsksNothing(t *testing.T) {
 	person := signUp(t, env, "person@elsewhere.example")
 	enableAcmeJoin(t, env)
 	withSignupItems(t, env)
-	acceptPending(t, person.client, termsAccepted)
-	acceptTermsAs(t, env, fixtures.OwnerJohnEmail)
 	before := currentAnswers(t, env, userByEmail(t, env, "person@elsewhere.example").ID)
 
 	changeEmail(t, env, person.client, colleague.Email)

@@ -8,6 +8,7 @@ import type {
   AutomationResults,
   BrandKitResource,
   CustomFieldConditionTests,
+  MailboxProviderFigures,
   RevenuePerRecipient,
   RuleCondition,
   SegmentCondition,
@@ -19,6 +20,37 @@ import type {
 } from '../generated/site/types.gen.ts'
 
 // Typed building blocks for the contract-typed `{ body }` responses of the generated MSW handlers.
+
+export const openFigure = (value: number) => ({ value, confidence: 'low' as const })
+
+// Mail split by Mailbox provider (ADR 0185): Gmail reports no complaints, the Yahoo family does,
+// and one domain is not looked up yet.
+export const MAILBOX_PROVIDER_ROWS: MailboxProviderFigures[] = [
+  {
+    provider: 'gmail',
+    delivered: { numerator: 1, denominator: 2, rate: 0.5 },
+    bounced: { numerator: 1, denominator: 2, rate: 0.5 },
+    clicked: { numerator: 1, denominator: 1, rate: 1 },
+    complainedCount: 0,
+    complaintRate: null,
+  },
+  {
+    provider: 'yahoo',
+    delivered: { numerator: 1, denominator: 1, rate: 1 },
+    bounced: { numerator: 0, denominator: 1, rate: 0 },
+    clicked: { numerator: 0, denominator: 1, rate: 0 },
+    complainedCount: 1,
+    complaintRate: { numerator: 1, denominator: 1, rate: 1 },
+  },
+  {
+    provider: null,
+    delivered: { numerator: 0, denominator: 1, rate: 0 },
+    bounced: { numerator: 1, denominator: 1, rate: 1 },
+    clicked: { numerator: 0, denominator: 0, rate: null },
+    complainedCount: 0,
+    complaintRate: null,
+  },
+]
 
 export const TIMESTAMPS = { createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' }
 
@@ -91,11 +123,11 @@ export const UNSAVED_BRAND_KIT: BrandKitResource = {
   revision: 1,
 }
 
-// The Workspace TestWs01 as the API lists it to its Owner, with a postal address (ADR 0156)
+// The Workspace 101 as the API lists it to its Owner, with a postal address (ADR 0156)
 // unless the test says otherwise.
 export function workspace(extra: Partial<SiteWorkspaceResource> = {}): SiteWorkspaceResource {
   return {
-    id: 'TestWs01',
+    id: '101',
     name: 'Acme',
     collectKey: 'omck_test_key',
     revision: 1,
@@ -170,10 +202,8 @@ export function emailIntegration(
   }
 }
 
-// testId is an id of the contract's form (EntityId: 22 base62 characters) for test data: `test`
-// and the number padded with zeros, so a test reads which row it names, the generated schemas
-// accept it, and, never all digits like a real id, the router keeps it a string.
-export const testId = (n: number) => 'test' + String(n).padStart(18, '0')
+// testId is an id of the contract's form (EntityId: a key as a decimal string) for test data.
+export const testId = (n: number) => String(n)
 
 // A Step's or a path's id: a UUID in its lowercase text form, as the canvas and the server mint them.
 export const stepId = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
@@ -227,7 +257,9 @@ export const NO_AUTOMATION_RESULTS: AutomationResults = {
 
 // The report of an Automation nothing went through: no message, no Enrollment, no path taken.
 export const NO_AUTOMATION_REPORT: AutomationReport = {
-  opens: 0,
+  opens: openFigure(0),
+  machineOpens: openFigure(0),
+  eventsRetentionDays: 400,
   clicks: 0,
   delivered: 0,
   bounced: 0,

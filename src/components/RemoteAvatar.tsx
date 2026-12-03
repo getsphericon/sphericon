@@ -27,14 +27,7 @@ export function RemoteAvatar({
   const label = t(($) => $.remoteImages.showPhoto, { host: URL.parse(url)?.host ?? url })
   return (
     <Tooltip label={label}>
-      <UnstyledButton
-        aria-label={label}
-        onClick={(event) => {
-          // A row that opens its Contact on click stays put: the click shows the photo.
-          event.stopPropagation()
-          setShown(true)
-        }}
-      >
+      <UnstyledButton aria-label={label} onClick={() => setShown(true)}>
         <Avatar size={size} color="initials" name={name} alt={name} />
       </UnstyledButton>
     </Tooltip>

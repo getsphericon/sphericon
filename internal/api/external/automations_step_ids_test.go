@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -26,6 +27,21 @@ func stepIDs(p externalapi.AutomationPath) []string {
 		ids[i] = externalStepID(&p.Steps[i])
 	}
 	return ids
+}
+
+// stepTypes are the kinds of the Steps, in order.
+func stepTypes(steps []externalapi.AutomationStep) []externalapi.AutomationStepSumType {
+	return lo.Map(steps, func(st externalapi.AutomationStep, _ int) externalapi.AutomationStepSumType { return st.OneOf.Type })
+}
+
+// pathStepTypes are the kinds of the Steps of a Branch's path, in order.
+func pathStepTypes(steps []externalapi.PathStep) []externalapi.PathStepSumType {
+	return lo.Map(steps, func(st externalapi.PathStep, _ int) externalapi.PathStepSumType { return st.OneOf.Type })
+}
+
+// splitPathStepTypes are the kinds of the Steps of a Split's path, in order.
+func splitPathStepTypes(steps []externalapi.SplitPathStep) []externalapi.SplitPathStepSumType {
+	return lo.Map(steps, func(st externalapi.SplitPathStep, _ int) externalapi.SplitPathStepSumType { return st.OneOf.Type })
 }
 
 func externalStepID(st *externalapi.AutomationStep) string {
@@ -67,9 +83,9 @@ func TestExternalAutomationVersionIsARootPathOfTypedStepsWithIDs(t *testing.T) {
 	require.NoError(t, err)
 
 	first := created.Draft.Value.Steps
-	require.Len(t, first.Steps, 2)
+	firstTypes := stepTypes(first.Steps)
+	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.EmailStepAutomationStepSum, externalapi.WaitStepAutomationStepSum}, firstTypes)
 	assert.NotEmpty(t, first.ID, "the root path is given an id")
-	assert.Equal(t, externalapi.EmailStepAutomationStepSum, first.Steps[0].OneOf.Type)
 	assert.Equal(t, "Hi", first.Steps[0].OneOf.EmailStep.Subject)
 	assert.EqualValues(t, 60, first.Steps[1].OneOf.WaitStep.Seconds)
 	ids := stepIDs(first)
@@ -90,8 +106,11 @@ func TestExternalAutomationVersionIsARootPathOfTypedStepsWithIDs(t *testing.T) {
 
 	second := updated.Draft.Value.Steps
 	assert.Equal(t, first.ID, second.ID, "the path keeps its id")
+	secondTypes := stepTypes(second.Steps)
+	require.Equal(t, []externalapi.AutomationStepSumType{
+		externalapi.ApplyTagStepAutomationStepSum, externalapi.EmailStepAutomationStepSum, externalapi.WaitStepAutomationStepSum,
+	}, secondTypes)
 	got := stepIDs(second)
-	require.Len(t, got, 3)
 	assert.NotEmpty(t, got[0])
 	assert.NotContains(t, ids, got[0], "an added Step gets an id of its own")
 	assert.Equal(t, ids, got[1:], "each Step keeps the id it was saved with")

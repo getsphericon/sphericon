@@ -132,6 +132,7 @@ type cell struct {
 type layout struct {
 	cells  []cell
 	states bool
+	tags   bool
 }
 
 // newLayout lays out the columns chosen, in their order.
@@ -143,6 +144,7 @@ func newLayout(ctx context.Context, s *ent.Scoped, cols []Column) (layout, error
 			ColumnCountry, ColumnLocale, ColumnBirthday, ColumnCity, ColumnAvatar, ColumnSource,
 			ColumnCreatedAt, ColumnUpdatedAt, ColumnTags:
 			attr := attributes[col]
+			l.tags = l.tags || col == ColumnTags
 			l.cells = append(l.cells, cell{header: string(col), value: func(c *ent.Contact, _ eligibility.ContactStates) string { return attr(c) }})
 		case ColumnEmailChannel, ColumnSMSChannel, ColumnTelegramChannel:
 			l.states = true
@@ -172,24 +174,11 @@ func (l layout) row(c *ent.Contact, states eligibility.ContactStates) []string {
 	return lo.Map(l.cells, func(cl cell, _ int) string { return cl.value(c, states) })
 }
 
-// stateOn is a Contact's state on the Channel.
-func stateOn(states eligibility.ContactStates, ch channels.Channel) eligibility.ChannelState {
-	switch ch {
-	case channels.Email:
-		return states.Email
-	case channels.SMS:
-		return states.SMS
-	case channels.Telegram:
-		return states.Telegram
-	}
-	return eligibility.ChannelState{}
-}
-
 // channelCells are the six columns of a Channel's state.
 func channelCells(ch channels.Channel) []cell {
 	part := func(name string, value func(st eligibility.ChannelState) string) cell {
 		return cell{header: ChannelHeader(ch, name), value: func(_ *ent.Contact, states eligibility.ContactStates) string {
-			return value(stateOn(states, ch))
+			return value(states.On(ch))
 		}}
 	}
 	return []cell{

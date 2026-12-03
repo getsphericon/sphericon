@@ -28,12 +28,30 @@
   `easement.yml` refuses elsewhere; feeds show `<RelativeTime>`).
 - Load states: a component reads its data with `useSuspenseQuery` under a `QueryBoundary`
   (`src/components/QueryBoundary.tsx`), which shows the skeleton, the error and a retry. A plain
-  `useQuery` is for a query behind `enabled`, one driven by typed input (`keepPreviousData`) and a
-  permission probe. A detail route loads its record with `preload` (`src/utils/preload.ts`).
+  `useQuery` is for a query behind `enabled` and a permission probe. A detail route loads its
+  record with `preload` (`src/utils/preload.ts`).
+- Nothing tracks what a write changed: the `QueryClient` (`src/queryClient.ts`) invalidates every
+  query after each successful mutation, before the mutation's own `onSuccess`, and a read stays
+  fresh for 30 seconds otherwise, guards included. A mutation never lists keys to invalidate and
+  sets no cache by hand; one that stores nothing (a dry run, a preview, an
+  export) sets `meta: { invalidates: false }` (`invalidate: false` in `useResourceMutation`). A
+  write that bypasses `useMutation`, the editor's, invalidates every query itself.
+- A paged list loads in its route's `loader`: `loaderDeps` is the route's search and the loader
+  `preload`s the list query of it (`src/utils/listQueries.ts`), which the page hands `PagedTable`.
+  A new page, view or filter is a navigation, and the router keeps the page on screen, rows or empty
+  state, until the next list is in. A query that local state changes (a report's period) changes in
+  `startTransition`. No `keepPreviousData` and no deferred copies: the old data under the new props
+  describes another list (the archived view's empty rows under the live list's add button).
 - A paged list's page is its route's `page` search param: the route validates `pagedSearch`, or
-  `archivableSearch` for a list with an archived view (`src/searchSchemas.ts`). The page reads it and
-  hands `PagedTable` the page and a `withPage` navigation. A form a person can leave half-typed
+  `archivableSearch` for a list with an archived view (`src/searchSchemas.ts`). The page hands
+  `PagedTable` its list query and a `withPage` navigation. A form a person can leave half-typed
   renders `LeaveDialog`.
+- **A search param at its default stays out of the URL**, so a page opened plainly keeps a bare URL
+  and a param in it is always a pick. The schema carries the default (`.default(value).catch(value)`:
+  absent and unreadable alike read as it), and the route strips it from every link and navigation
+  with the router's `stripSearchParams` (`search: { middlewares: [stripSearchParams(DEFAULTS)] }`,
+  `PAGED_DEFAULTS` in `src/searchSchemas.ts`). A page reads the param as it is and a navigation sets
+  the value it means, the default included.
 - A dependency a test can reach is listed in `optimizeDeps.include` (`vite.config.ts`), a tracker
   one as `@sphericon/analytics > <pkg>`: found mid-run, Vite reloads the browser and fails tests.
 - Toasts go through `useNotify()` (`src/hooks/useNotify.ts`), never Mantine's global `notifications`

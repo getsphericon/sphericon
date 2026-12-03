@@ -12,8 +12,43 @@ import (
 	"github.com/getsphericon/sphericon/ent/eventreceipt"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/schema"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/drain"
 )
+
+// RetentionDays describes the configured Event retention for reports. A partial day rounds
+// up so zero always means that Events are kept forever. Pruning uses the exact duration.
+func RetentionDays(retention time.Duration) int {
+	if retention <= 0 {
+		return 0
+	}
+	return 1 + int((retention-1)/(24*time.Hour))
+}
+
+// Horizon is the Event retention seen at one moment: an Event created before its start may be
+// pruned already, so a figure counted from Events is complete only for what began at or after it
+// (ADR 0189). Its zero value keeps Events forever.
+type Horizon struct {
+	since time.Time // zero: Events are kept forever
+}
+
+// HorizonAt is the Horizon of retention (0 or less keeps Events forever) at now.
+func HorizonAt(retention time.Duration, now time.Time) Horizon {
+	if retention <= 0 {
+		return Horizon{}
+	}
+	return Horizon{since: now.Add(-retention)}
+}
+
+// Covers says whether every Event created at or after start is still kept.
+func (h Horizon) Covers(start time.Time) bool {
+	return !start.Before(h.since)
+}
+
+// Kept narrows a query to the Events inside the Horizon, those a prune may not have reached.
+func (h Horizon) Kept() predicate.Event {
+	return event.CreatedAtGTE(h.since)
+}
 
 // PruneEvents deletes analytical Events created more than retention ago, in
 // batches of batchSize, and returns how many it removed. Age is created_at (the
@@ -26,7 +61,7 @@ func PruneEvents(ctx context.Context, client *ent.Client, retention time.Duratio
 		return 0, nil
 	}
 	cutoff := now.Add(-retention)
-	batch := predicate.Event(oldest(event.Table, batchSize, event.CreatedAtLT(cutoff), expirable()))
+	batch := db.BatchBy(batchSize, event.FieldCreatedAt, event.CreatedAtLT(cutoff), expirable())
 	return pruneBatches(ctx, "events", batchSize, func(ctx context.Context) (int, error) {
 		return client.Event.Delete().Where(batch).Exec(ctx)
 	})
@@ -53,22 +88,10 @@ func PruneReceipts(ctx context.Context, client *ent.Client, retention time.Durat
 		return 0, nil
 	}
 	cutoff := now.Add(-retention)
-	batch := predicate.EventReceipt(oldest(eventreceipt.Table, batchSize, eventreceipt.CreatedAtLT(cutoff)))
+	batch := db.BatchBy(batchSize, eventreceipt.FieldCreatedAt, eventreceipt.CreatedAtLT(cutoff))
 	return pruneBatches(ctx, "receipts", batchSize, func(ctx context.Context) (int, error) {
 		return client.EventReceipt.Delete().Where(batch).Exec(ctx)
 	})
-}
-
-// oldest narrows a delete to the batchSize oldest rows of table, by created_at, among those where
-// selects, so one statement deletes a batch. Both tables prune by their id and created_at columns.
-func oldest[P ~func(*sql.Selector)](table string, batchSize int, where ...P) func(*sql.Selector) {
-	return func(s *sql.Selector) {
-		batch := sql.Select(event.FieldID).From(sql.Table(table))
-		for _, p := range where {
-			p(batch)
-		}
-		s.Where(sql.In(s.C(event.FieldID), batch.OrderBy(event.FieldCreatedAt).Limit(batchSize)))
-	}
 }
 
 // pruneBatches runs deleteBatch, which deletes at most batchSize rows, until a batch comes back short,

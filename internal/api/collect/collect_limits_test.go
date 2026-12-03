@@ -83,7 +83,7 @@ func TestCollectIdentifyFieldsAreBoundedInLength(t *testing.T) {
 		VisitorId: "dev-id", Email: collectapi.NewOptNilEmailAddress(collectapi.EmailAddress(strings.Repeat("a", 321-len("@example.com")+1) + "@example.com")),
 	}))
 
-	n, err := env.DB.Contact.Query().Where(contact.Phone(strings.Repeat("1", 33))).Count(ctx)
+	created, err := env.DB.Contact.Query().Where(contact.Phone(strings.Repeat("1", 33))).IDs(ctx)
 	require.NoError(t, err)
-	assert.Zero(t, n, "a rejected identify creates no contact")
+	assert.Empty(t, created, "a rejected identify creates no contact")
 }

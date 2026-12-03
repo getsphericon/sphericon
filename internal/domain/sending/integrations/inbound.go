@@ -15,11 +15,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/optional"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
-	"github.com/getsphericon/sphericon/internal/kernel/providers"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -171,7 +171,7 @@ func (m *Module) sealInbound(row *ent.Integration, in inboundChange) (inbound, e
 	}
 	p, ok := m.presets.Get(*name)
 	if !ok {
-		return inbound{}, refuse(fieldPreset, i18n.ErrorsPresetUnknown, map[string]any{"Name": *name})
+		return inbound{}, refuse(fieldname.Preset, i18n.ErrorsPresetUnknown, map[string]any{"Name": *name})
 	}
 
 	var prev map[string]any
@@ -277,33 +277,24 @@ func secretSet(p *preset.Preset) map[string]bool {
 // stops working at once. The write is audited like any other edit of the Integration; the key
 // itself never reaches the entry.
 //
-// A Telegram Integration that holds its bot's webhook points it at the new URL first; Telegram's
-// refusal refuses the regeneration and the old key stays. A deleted Integration keeps its key: it
-// is ErrNotFound, as an unknown id is.
+// A provider the app points at the hook (a Telegram bot that holds its webhook, a Twilio sender's
+// callbacks) is pointed at the new URL first; its refusal refuses the regeneration and the old key
+// stays. A deleted Integration keeps its key: it is ErrNotFound, as an unknown id is.
 func (m *Module) RegenerateKey(ctx context.Context, s *ent.Scoped, id int64) (View, error) {
 	key := credentials.GenerateIngestKey()
 	current, err := m.editable(ctx, s, id)
 	if err != nil {
 		return View{}, err
 	}
-	if HoldsWebhook(current) {
-		cfg, err := m.telegramConfigOf(current)
-		if err != nil {
-			return View{}, err
-		}
-		if err := m.reconnect(ctx, current, cfg.Token, key); err != nil {
-			return View{}, err
-		}
+	kind, err := kindOf(current.Provider)
+	if err != nil {
+		return View{}, err
 	}
-	// A Twilio Integration points its sender's callbacks at the new URL first; Twilio's refusal
-	// refuses the regeneration and the old key stays.
 	var sealed *string
-	if current.Provider == providers.Twilio {
-		enc, err := m.repointTwilio(ctx, current, key)
-		if err != nil {
+	if kind.hook != nil {
+		if sealed, err = kind.hook.repoint(m, ctx, current, key); err != nil {
 			return View{}, err
 		}
-		sealed = &enc
 	}
 	var row *ent.Integration
 	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
@@ -328,9 +319,9 @@ func paramsRefusal(err error) error {
 	var refusals []error
 	params := preset.ParamErrors(err)
 	for _, name := range slices.Sorted(maps.Keys(params)) {
-		field, id := "params", i18n.ErrorsPresetParamsInvalid
+		field, id := fieldname.Params, i18n.ErrorsPresetParamsInvalid
 		if name != "" {
-			field, id = "params."+name, i18n.ErrorsPresetParamInvalid
+			field, id = validation.Nested(fieldname.Params, name), i18n.ErrorsPresetParamInvalid
 		}
 		for _, m := range params[name] {
 			refusals = append(refusals, refuse(field, id, map[string]any{detailKey: m}))

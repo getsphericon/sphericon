@@ -10,7 +10,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
@@ -22,12 +21,15 @@ func TestRuleActionEnrollsTheContactInAnAutomation(t *testing.T) {
 
 	f := runFiring(t, env, fixtures.RuleFiringEnrollGreetingPendingID)
 
-	assert.Equal(t, []rules.Result{{Type: ruleaction.Enroll, Status: rules.Succeeded}}, resultsOf(t, f))
+	results := f.Results
+	assert.Equal(t, []ruleaction.Result{{Type: ruleaction.Enroll, Status: ruleaction.Succeeded}}, results)
 	run, err := env.DB.AutomationRun.Query().
 		Where(automationrun.AutomationID(fixtures.AutomationJobsGreetingID), automationrun.ContactID(fixtures.ContactBobID)).
 		Only(t.Context())
 	require.NoError(t, err)
-	assert.Contains(t, env.JobsOf(t, jobkind.RunStep.Kind), stepJob(t, env, run.ID, 0), "the run starts stepping")
+	steps := env.JobsOf(t, jobkind.RunStep.Kind)
+	firstStep := stepJob(t, env, run.ID, 0)
+	assert.Contains(t, steps, firstStep, "the run starts stepping")
 }
 
 func TestRuleActionSkipsAnAutomationThatIsNotActive(t *testing.T) {
@@ -38,15 +40,14 @@ func TestRuleActionSkipsAnAutomationThatIsNotActive(t *testing.T) {
 	archived := runFiring(t, env, fixtures.RuleFiringEnrollSingleEmailPendingID)
 
 	for _, f := range []*ent.RuleFiring{draft, archived} {
-		res := resultsOf(t, f)
-		require.Len(t, res, 1)
-		assert.Equal(t, rules.Skipped, res[0].Status)
+		res := f.Results
+		require.Equal(t, []ruleaction.Outcome{ruleaction.Skipped}, resultOutcomes(res))
 		assert.NotEmpty(t, res[0].Detail)
 	}
 	enrolled := env.DB.AutomationRun.Query().
 		Where(automationrun.ContactID(fixtures.ContactBobID), automationrun.AutomationIDIn(fixtures.AutomationJobsGreetingInactiveID, fixtures.AutomationJobsSingleEmailID)).
-		CountX(t.Context())
-	assert.Zero(t, enrolled)
+		IDsX(t.Context())
+	assert.Empty(t, enrolled)
 }
 
 // The Rule job reads the Automation before the Enrollment's lock: one deactivated since enrolls
@@ -72,8 +73,8 @@ func TestAnAutomationDeactivatedAfterTheRuleJobsCheckEnrollsNobody(t *testing.T)
 
 func TestRuleActionSkipsAContactAlreadyEnrolled(t *testing.T) {
 	env := testhelper.Setup(t)
-	greeting := func() int {
-		return env.DB.AutomationRun.Query().Where(automationrun.AutomationID(fixtures.AutomationJobsGreetingID)).CountX(t.Context())
+	greeting := func() []int64 {
+		return env.DB.AutomationRun.Query().Where(automationrun.AutomationID(fixtures.AutomationJobsGreetingID)).IDsX(t.Context())
 	}
 	before := greeting()
 
@@ -81,12 +82,12 @@ func TestRuleActionSkipsAContactAlreadyEnrolled(t *testing.T) {
 	// run is over, and the result names the reason the entry checks recorded.
 	f := runFiring(t, env, fixtures.RuleFiringEnrollGreetingCarolID)
 
-	res := resultsOf(t, f)
-	require.Len(t, res, 1)
-	assert.Equal(t, rules.Skipped, res[0].Status)
-	assert.Equal(t, "the entry was skipped: once", res[0].Detail)
-	assert.Equal(t, before, greeting())
-	assert.Empty(t, env.JobsOf(t, jobkind.RunStep.Kind))
+	res := f.Results
+	assert.Equal(t, []ruleaction.Result{{Type: ruleaction.Enroll, Status: ruleaction.Skipped, Detail: "the entry was skipped: once"}}, res)
+	after := greeting()
+	assert.ElementsMatch(t, before, after)
+	steps := env.JobsOf(t, jobkind.RunStep.Kind)
+	assert.Empty(t, steps)
 }
 
 // A Rule's Enrollment begins when the Event the Rule fired on occurred (#751), not when the
@@ -105,9 +106,9 @@ func TestARuleEnrollmentBeginsWhenTheEventTheRuleFiredOnOccurred(t *testing.T) {
 		Where(automationrun.AutomationID(fixtures.AutomationPaymentRecoveryID), automationrun.ContactID(fixtures.ContactPaidBeforeEnrolledID)).
 		Only(ctx)
 	require.NoError(t, err)
-	results := resultsOf(t, f)
+	results := f.Results
 	steps := env.JobsOf(t, jobkind.RunStep.Kind)
-	assert.Equal(t, []rules.Result{{Type: ruleaction.Enroll, Status: rules.Succeeded}}, results)
+	assert.Equal(t, []ruleaction.Result{{Type: ruleaction.Enroll, Status: ruleaction.Succeeded}}, results)
 	assert.Equal(t, automationrun.StatusGoalReached, run.Status)
 	assert.WithinDuration(t, fired.OccurredAt, run.BeganAt, time.Microsecond)
 	assert.Empty(t, steps, "no step runs after the goal")

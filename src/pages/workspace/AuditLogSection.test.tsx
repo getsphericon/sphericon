@@ -10,14 +10,16 @@ import {
   handleSiteAuditSetRetention,
 } from '../../generated/site/msw.gen.ts'
 import type { AuditEntryResource } from '../../generated/site/types.gen.ts'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
+import { requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
 import type { AuditFilter } from '../../utils/auditFilter.ts'
 import { AuditLogSection } from './AuditLogSection.tsx'
 
-const WORKSPACE_ID = 'TestWs01'
+const WORKSPACE_ID = '101'
 
 function entry(over: Partial<AuditEntryResource> = {}): AuditEntryResource {
   return {
@@ -63,6 +65,7 @@ test('lists who changed what, with the change', async () => {
   )
 
   await expect.element(screen.getByRole('combobox', { name: 'Action' })).toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByText('John', { exact: true })).toBeInTheDocument()
   await expect
     .element(screen.getByRole('cell', { name: "Changed a member's role" }))
@@ -241,8 +244,7 @@ test('sends the applied filter to the list and to the export', async () => {
     .element(screen.getByRole('combobox', { name: 'Target type' }))
     .toHaveValue('integration')
 
-  await screen.getByRole('button', { name: 'Actions', exact: true }).click()
-  await screen.getByRole('menuitem', { name: 'Export CSV' }).click()
+  await screen.getByRole('button', { name: 'Export CSV' }).click()
   await expect.poll(() => exported).toContain('targetType=integration')
   expect(exported).toContain(`targetId=${testId(5)}`)
 })
@@ -447,17 +449,15 @@ test.each([402, 403])('renders nothing when the API answers %i', async (status) 
   )
 
   await expect.element(screen.getByRole('combobox', { name: 'Action' })).not.toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('button', { name: 'Actions', exact: true }))
-    .not.toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Refresh' })).not.toBeInTheDocument()
 })
 
 test('exports the log as CSV through the generated client', async () => {
-  let exported = 0
+  const exportRequests: string[] = []
   worker.use(
     handleSiteAuditList({ body: { nextCursor: null, items: [entry()] } }),
-    handleSiteAuditExport(() => {
-      exported += 1
+    handleSiteAuditExport(({ request }) => {
+      exportRequests.push(requestTarget(request))
       return new HttpResponse('id,action\n2,membership.update\n', {
         headers: { 'content-type': 'text/csv' },
       })
@@ -471,9 +471,10 @@ test('exports the log as CSV through the generated client', async () => {
     />,
   )
 
-  await screen.getByRole('button', { name: 'Actions', exact: true }).click()
-  await screen.getByRole('menuitem', { name: 'Export CSV' }).click()
-  await expect.poll(() => exported).toBe(1)
+  await screen.getByRole('button', { name: 'Export CSV' }).click()
+  await expect
+    .poll(() => exportRequests)
+    .toEqual([`GET /site/workspaces/${WORKSPACE_ID}/audit-entries/export`])
 })
 
 test('shows the retention window and saves a new one', async () => {
@@ -495,12 +496,13 @@ test('shows the retention window and saves a new one', async () => {
   )
 
   await expect
-    .element(screen.getByText('Entries older than 90 days are removed automatically.'))
+    .element(screen.getByText('Entries older than 90 days are removed automatically'))
     .toBeInTheDocument()
   await screen.getByRole('button', { name: 'Change retention' }).click()
   const dialog = screen.getByRole('dialog')
   const input = dialog.getByLabelText('Keep the log for (days)')
   await expect.element(input).toHaveValue('90')
+  await expectAccessible()
   await input.fill('30')
   await userEvent.keyboard('{Enter}')
   await expect.poll(() => saved).toEqual({ retentionDays: 30, revision: 1 })
@@ -545,7 +547,7 @@ test('a failed retention save is reported', async () => {
     />,
   )
 
-  await expect.element(screen.getByText('Entries are kept forever.')).toBeInTheDocument()
+  await expect.element(screen.getByText('Entries are kept forever')).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Change retention' }).click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText('Keep the log for (days)').fill('5')
@@ -554,11 +556,11 @@ test('a failed retention save is reported', async () => {
 })
 
 test('the retention control is not offered without its license', async () => {
-  let retentionAnswered = 0
+  const retentionRequests: string[] = []
   worker.use(
     handleSiteAuditList({ body: { nextCursor: null, items: [entry()] } }),
-    handleSiteAuditGetRetention(() => {
-      retentionAnswered++
+    handleSiteAuditGetRetention(({ request }) => {
+      retentionRequests.push(requestTarget(request))
       return problem(402, { detail: 'no' })
     }),
   )
@@ -571,7 +573,9 @@ test('the retention control is not offered without its license', async () => {
   )
 
   await expect.element(screen.getByRole('combobox', { name: 'Action' })).toBeInTheDocument()
-  await expect.poll(() => retentionAnswered).toBeGreaterThan(0)
+  await expect
+    .poll(() => retentionRequests)
+    .toEqual([`GET /site/workspaces/${WORKSPACE_ID}/audit-entries/retention`])
   await expect
     .element(screen.getByRole('button', { name: 'Change retention' }))
     .not.toBeInTheDocument()

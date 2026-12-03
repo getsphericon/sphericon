@@ -15,7 +15,7 @@ the raw content of SES v2 `SendEmail`. The Instance explicitly marks its own mai
 
 **Retries of an outbound call**: whether a failed call to a third party waits, retries or gives up
 is decided once, by `httpcall.Policy.Decide` (ADR 0039), from the send error, the attempt
-(`httpcall.Attempt`) and the clock. A 429 waits for its `Retry-After` without spending an
+(`jobrun.Attempt`) and the clock. A 429 waits for its `Retry-After` without spending an
 attempt until the retry horizon has passed. An HTTP step and a Rule's HTTP Action are one-off
 calls (`httpcall.OneOff`): they retry only what another attempt can fix. A Webhook delivery is a
 subscription (`httpcall.Subscription`): it retries any failure until its attempts run out. Each
@@ -40,7 +40,7 @@ accepted before a failed advancement may be repeated.
 opens its secrets, renders its Contact and Event, executes the protected call and records the
 result. The module holds the protected HTTP adapter and the Instance clock from `rules.New`, as
 the Step execution does from `automations.NewStepExecution`; each call receives only ordinary attempt data
-(`httpcall.Attempt`) and returns a retry or wait decision without River types. The River
+(`jobrun.Attempt`) and returns a retry or wait decision without River types. The River
 worker loads the Firing to establish Workspace scope and translates that decision. A final
 failure belongs to the Action's result; it does not cancel the Firing's other Actions or adopt
 Enrollment lifecycle rules. The call retains its stable request identity and existing delivery

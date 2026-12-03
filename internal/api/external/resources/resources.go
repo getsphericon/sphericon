@@ -8,7 +8,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"log/slog"
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
@@ -23,7 +22,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
-	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 
 	"github.com/go-faster/jx"
 	"github.com/samber/lo"
@@ -57,6 +55,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
+	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
@@ -347,8 +346,10 @@ func optEditorDocument(doc json.RawMessage) externalapi.OptEditorDocument {
 // goverter:extend segmentCondition
 // goverter:extend ruleCondition
 // goverter:extend ruleActions
-// goverter:extend ruleResults
 // goverter:extend editorDocument
+// goverter:extend openCount
+// goverter:extend nilOpenCount
+// goverter:extend nilOpenRate
 // goverter:extend nilInt32
 // goverter:extend count
 // goverter:extend maxPerDay
@@ -362,6 +363,8 @@ func optEditorDocument(doc json.RawMessage) externalapi.OptEditorDocument {
 // goverter:extend optEditorDocument
 // goverter:extend optTrackingReason
 // goverter:extend nilSkippedReason
+// goverter:extend nilMailboxProvider
+// goverter:extend nilMailboxProviderRate
 // goverter:extend optDeferralCause
 // goverter:extend auditDiff
 // goverter:extend nilAuditCredential
@@ -370,7 +373,6 @@ func optEditorDocument(doc json.RawMessage) externalapi.OptEditorDocument {
 // goverter:extend durationSeconds
 // goverter:extend eventAction
 // goverter:extend broadcastContent
-// goverter:extend nilFloat32
 // goverter:extend nilFloat64
 // goverter:extend emailContentChannel
 // goverter:extend automationPath
@@ -440,6 +442,8 @@ type Converter interface {
 	// goverter:map Figures.Pending PendingCount
 	// goverter:map Figures.Failed FailedCount
 	// goverter:map Figures.Cancelled CancelledCount
+	// goverter:map MachineOpens.MachineOpenedCount MachineOpenedCount
+	// goverter:map MachineOpens.EventsRetentionDays EventsRetentionDays
 	// goverter:map Figures.Opened OpenedCount
 	// goverter:map Figures.Clicked ClickedCount
 	// goverter:map Figures.Unsubscribed UnsubscribedCount
@@ -454,8 +458,8 @@ type Converter interface {
 	// goverter:map Figures.ClickRate ClickRate
 	// goverter:map Figures.SkippedByReason SkippedByReason
 	// goverter:map Figures.WaitingByCause WaitingByCause
-	// goverter:map Figures.Revenue Revenue
-	// goverter:map Figures.RevenuePerRecipient RevenuePerRecipient
+	// goverter:map Earned.Revenue Revenue
+	// goverter:map Earned.RevenuePerRecipient RevenuePerRecipient
 	BroadcastReportToResource(source broadcasts.Report) externalapi.BroadcastReport
 
 	// The review of a Broadcast (ADR 0132): the revision it was read on, its unapproved authors, its
@@ -479,7 +483,7 @@ type Converter interface {
 	// goverter:map TokenName Name
 	AuthorTokenToResource(source ent.Author) externalapi.AuthorToken
 	// goverter:map ClientName Name
-	// goverter:map ClientHost Host | nilNonEmpty
+	// goverter:map ClientHost Host | omitEmpty
 	AuthorClientToResource(source ent.Author) externalapi.AuthorClient
 	// goverter:enum:transform value
 	AuthorKindToResource(source authorkind.Kind) externalapi.AuthorKind
@@ -506,6 +510,8 @@ type Converter interface {
 	// goverter:map Currency ReportingCurrency
 	RevenuePerRecipientToResource(source orders.PerRecipient) externalapi.RevenuePerRecipient
 	AutomationReportToResource(source automations.Report) externalapi.AutomationReport
+	// goverter:autoMap StepFigures
+	AutomationVersionStepFiguresToResource(source automations.VersionStepFigures) externalapi.AutomationVersionStepFigures
 	// goverter:autoMap ResultCounts
 	// goverter:map AverageDuration AverageDurationSeconds
 	AutomationPeriodResultsToResource(source automations.PeriodResults) externalapi.AutomationPeriodResults
@@ -682,7 +688,6 @@ type Converter interface {
 	SendCapStatusToResource(source *providerlimit.SendCapStatus) externalapi.NilSendCap
 
 	// The numeric key stays internal: the contract's id is the Workspace id.
-	// goverter:map PublicID ID
 	// The Send cap shown is the one the send path enforces (outboundmessages.Module.SendCapStatus), which
 	// the mapper cannot see: the handler attaches it through SendCapStatusToResource.
 	// goverter:ignore SendCap
@@ -714,7 +719,7 @@ type Converter interface {
 	SendingWindowHoursToResource(source workspaces.OpenHours) externalapi.SendingWindowHours
 	// goverter:enum:transform value
 	FrequencyCapChannelToResource(source channels.Channel) externalapi.FrequencyCapChannel
-	// Only SMS has a Sending window (workspaces.HasSendingWindow), as the rows' CHECK holds.
+	// Only SMS has a Sending window (workspaces.HasSendingWindow).
 	// goverter:enum:transform value
 	// goverter:enum:map Email @panic
 	// goverter:enum:map Telegram @panic
@@ -914,6 +919,13 @@ type Converter interface {
 	// goverter:map WindowDays | windowDaysOf
 	SendingDomainRatesToResource(source reputation.DomainRates, windowDays int32) externalapi.SendingDomainRatesResource
 	RateToTriple(source reputation.Rate) externalapi.RateTriple
+	// A row of the split by Mailbox provider (ADR 0185): the complaint rate is null where the
+	// provider reports none.
+	// goverter:map Complained ComplainedCount
+	MailboxProviderFiguresToResource(source mailboxproviders.Figures) externalapi.MailboxProviderFigures
+	MailboxProviderRateToResource(source mailboxproviders.Rate) externalapi.RateTriple
+	// goverter:enum:transform value
+	MailboxProviderToResource(source mailboxproviders.Provider) externalapi.MailboxProvider
 
 	// Enums: goverter checks each member, matched by value (tools/goverter); a member with no
 	// counterpart is mapped with enum:map.
@@ -962,7 +974,9 @@ type Converter interface {
 	// goverter:enum:transform value
 	ProviderLimitWarningToResource(source providerlimit.Warning) externalapi.ProviderLimitWarning
 	// goverter:enum:transform value
-	RuleActionStatusToResource(source rules.Outcome) externalapi.RuleActionStatus
+	RuleActionStatusToResource(source ruleaction.Outcome) externalapi.RuleActionStatus
+	// goverter:map Detail | optNonEmpty
+	RuleActionResultToResource(source ruleaction.Result) externalapi.RuleActionResult
 	// goverter:enum:transform value
 	RuleActionTypeToResource(source ruleaction.Type) externalapi.RuleActionType
 	// goverter:enum:transform value
@@ -1060,6 +1074,24 @@ func nilEntityID(v *int64) externalapi.NilEntityId {
 	return convert.Nil[externalapi.NilEntityId]((*externalapi.EntityId)(v))
 }
 
+const openFigureConfidence = externalapi.FigureConfidenceLow
+
+func openCount(n int) externalapi.OpenCount {
+	return externalapi.OpenCount{Value: count(n), Confidence: openFigureConfidence}
+}
+
+func openRate(v float32) externalapi.OpenRate {
+	return externalapi.OpenRate{Value: v, Confidence: openFigureConfidence}
+}
+
+func nilOpenCount(v *int) externalapi.NilOpenCount {
+	return convert.NilVia[externalapi.NilOpenCount](v, openCount)
+}
+
+func nilOpenRate(v *float32) externalapi.NilOpenRate {
+	return convert.NilVia[externalapi.NilOpenRate](v, openRate)
+}
+
 // nilInt32 renders a limit: null when there is none.
 func nilInt32(v *int) externalapi.NilInt32 {
 	return convert.Nil[externalapi.NilInt32](convert.Int32Ptr(v))
@@ -1075,11 +1107,6 @@ func providerLimitSource(c Converter, v providerlimit.Source) externalapi.NilPro
 
 // jsonObject renders a stored JSON object (custom fields, event properties): absent when it has
 // no keys.
-// nilFloat32 renders a figure a Channel may not report: null when it does not.
-func nilFloat32(v *float32) externalapi.NilFloat32 {
-	return convert.Nil[externalapi.NilFloat32](v)
-}
-
 // nilFloat64 is a ratio that is undefined (null) when its denominator is zero.
 func nilFloat64(v *float64) externalapi.NilFloat64 {
 	return convert.Nil[externalapi.NilFloat64](v)
@@ -1090,10 +1117,9 @@ func nilFloat64(v *float64) externalapi.NilFloat64 {
 // goverter:context windowDays
 func windowDaysOf(windowDays int32) int32 { return windowDays }
 
-// eventProperties is an Event's properties as a client sees them, a System event's keys by their
-// public form (systemevent.PublicProperties).
+// eventProperties is an Event's properties as a client sees them.
 func eventProperties(e *ent.Event) externalapi.NilJsonObject {
-	return jsonObject(systemevent.PublicProperties(e.Action, e.Properties))
+	return jsonObject(e.Properties)
 }
 
 func jsonObject(m map[string]any) externalapi.NilJsonObject {
@@ -1297,6 +1323,16 @@ func optTrackingReason(c Converter, v *trackingdomain.Reason) externalapi.OptTra
 	return convert.OptVia[externalapi.OptTrackingReason](v, c.TrackingReasonToResource)
 }
 
+// nilMailboxProvider is null on the row of the domains not yet looked up.
+func nilMailboxProvider(c Converter, v *mailboxproviders.Provider) externalapi.NilMailboxProvider {
+	return convert.NilVia[externalapi.NilMailboxProvider](v, c.MailboxProviderToResource)
+}
+
+// nilMailboxProviderRate is null on the row of a provider that reports no complaints.
+func nilMailboxProviderRate(c Converter, v *mailboxproviders.Rate) externalapi.NilRateTriple {
+	return convert.NilVia[externalapi.NilRateTriple](v, c.MailboxProviderRateToResource)
+}
+
 // nilSkippedReason is absent on every message but a skipped one.
 func nilSkippedReason(c Converter, v *skipreason.Reason) externalapi.NilSkippedReason {
 	return convert.NilVia[externalapi.NilSkippedReason](v, c.SkippedReasonToResource)
@@ -1496,23 +1532,6 @@ func ruleActions(c Converter, actions []ruleaction.Action) []externalapi.RuleAct
 	})
 }
 
-// ruleResults decodes a Firing's stored results into the typed DTO; stored text the module
-// cannot decode yields none and is logged, as ruleActions does.
-func ruleResults(c Converter, stored string) []externalapi.RuleActionResult {
-	results, err := rules.DecodeResults(stored)
-	if err != nil {
-		slog.Error("rule: stored results cannot be decoded", "error", err)
-		return nil
-	}
-	return lo.Map(results, func(r rules.Result, _ int) externalapi.RuleActionResult {
-		return externalapi.RuleActionResult{
-			Type:   c.RuleActionTypeToResource(r.Type),
-			Status: c.RuleActionStatusToResource(r.Status),
-			Detail: optNonEmpty(r.Detail),
-		}
-	})
-}
-
 // nilSmsConfirmation is absent exactly when the phone has no SMS Confirmation.
 func nilSmsConfirmation(c Converter, v *ent.Confirmation) externalapi.NilSmsConfirmation {
 	if v == nil {
@@ -1639,11 +1658,6 @@ func authorClient(c Converter, a ent.AuthorRecord) externalapi.OptAuthorClient {
 		return externalapi.OptAuthorClient{}
 	}
 	return externalapi.NewOptAuthorClient(c.AuthorClientToResource(a.Author))
-}
-
-// nilNonEmpty renders a text that may be empty: null for none.
-func nilNonEmpty(s string) externalapi.NilString {
-	return convert.Nil[externalapi.NilString](lo.EmptyableToPtr(s))
 }
 
 // optAuthor is an author that may be absent: the review's Segment author.

@@ -2,7 +2,6 @@ package outboundmessages_test
 
 import (
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -20,7 +19,7 @@ func TestASentEmailKeepsItsRenderedSubject(t *testing.T) {
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 
-	res, err := newModule(env, time.Now).Send(ctx, s, outboundmessages.Transactional(outboundmessages.TransactionalMessage{
+	res, err := newModule(env).Send(ctx, s, outboundmessages.Transactional(outboundmessages.TransactionalMessage{
 		Destination: "ada@example.com",
 		Variables:   map[string]any{"nick": "countess"},
 		Content:     outboundmessages.EmailContent{Subject: "Hi {{ nick }}", Body: htmlBody},
@@ -53,16 +52,15 @@ func TestBroadcastAndAutomationSendsKeepTheirRenderedSubject(t *testing.T) {
 
 	for name, req := range map[string]outboundmessages.Request{"a recipient": broadcastReq, "a step": stepReq} {
 		t.Run(name, func(t *testing.T) {
-			before := len(env.CustomerMail.Messages())
-			res, err := newModule(env, time.Now).Send(ctx, s, req)
+			res, err := newModule(env).Send(ctx, s, req)
 			require.NoError(t, err)
 			require.Equal(t, outboundmessages.Sent, res.Outcome)
 
 			msg := s.OutboundMessage().Query().Where(outboundmessage.ID(res.MessageID)).OnlyX(ctx)
-			sentMail := env.CustomerMail.Messages()
-			require.Len(t, sentMail, before+1)
+			sentMail := sentFor(env.CustomerMail.Messages(), res.MessageID)
+			require.Equal(t, []int64{res.MessageID}, outboundIDs(sentMail))
 			require.NotNil(t, msg.Subject)
-			assert.Equal(t, sentMail[before].Subject, *msg.Subject, "what the Contact received")
+			assert.Equal(t, sentMail[0].Subject, *msg.Subject, "what the Contact received")
 			assert.NotContains(t, *msg.Subject, "{{", "merge tags are filled")
 		})
 	}

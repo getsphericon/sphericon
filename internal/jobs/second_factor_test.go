@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/pquerna/otp/totp"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -13,7 +14,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/passkeys"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -30,7 +33,7 @@ var (
 func remind(t *testing.T, env *testhelper.TestEnv, now time.Time) {
 	t.Helper()
 	keys := testhelper.Module[*passkeys.Module](env)
-	factors := secondfactors.New(env.DB, env.Bus, env.Cipher, testhelper.Module[*users.Module](env), keys, memberships.New(env.DB, env.Bus, nil, func() time.Time { return now }), func() time.Time { return now })
+	factors := secondfactors.New(env.DB, env.Bus, env.Cipher, testhelper.Module[*users.Module](env), keys, memberships.New(env.DB, env.Bus, testhelper.Module[*workspaces.Module](env), func() time.Time { return now }), func() time.Time { return now })
 	sweep := jobs.NewRemindSecondFactorWorker(factors)
 	require.NoError(t, sweep.Work(t.Context(), job(jobs.RemindSecondFactorArgs{})))
 }
@@ -52,8 +55,7 @@ func TestSecondFactorReminderIsSentOnceADayBeforeTheDeadline(t *testing.T) {
 
 	remind(t, env, ritaDeadline.Add(-23*time.Hour))
 	msgs := env.SystemMail.Messages()
-	require.Len(t, msgs, 1, "only Rita's deadline is a day away")
-	assert.Equal(t, fixtures.UmbrellaOwnerRitaEmail, msgs[0].To)
+	require.Equal(t, []string{fixtures.UmbrellaOwnerRitaEmail}, recipients(env), "only Rita's deadline is a day away")
 	assert.Contains(t, msgs[0].Subject, "One day left")
 	assert.Contains(t, msgs[0].Subject, "Umbrella")
 	assert.Contains(t, msgs[0].Text, ritaDeadline.UTC().Format("2006-01-02 15:04 UTC"))
@@ -61,7 +63,7 @@ func TestSecondFactorReminderIsSentOnceADayBeforeTheDeadline(t *testing.T) {
 
 	remind(t, env, ritaDeadline.Add(-22*time.Hour))
 	remind(t, env, ritaDeadline.Add(-time.Hour))
-	assert.Len(t, env.SystemMail.Messages(), 1, "Rita is reminded once")
+	assert.Equal(t, []string{fixtures.UmbrellaOwnerRitaEmail}, recipients(env), "Rita is reminded once")
 
 	remind(t, env, ninaDeadline.Add(-12*time.Hour))
 	assert.Equal(t, []string{fixtures.UmbrellaOwnerRitaEmail, fixtures.UmbrellaMemberNinaEmail}, recipients(env),
@@ -75,7 +77,7 @@ func TestSecondFactorReminderShowsTheDeadlineInTheUserTimeZone(t *testing.T) {
 
 	remind(t, env, ritaDeadline.Add(-12*time.Hour))
 	msgs := env.SystemMail.Messages()
-	require.Len(t, msgs, 1)
+	require.Equal(t, []string{fixtures.UmbrellaOwnerRitaEmail}, recipients(env))
 	assert.Contains(t, msgs[0].Text, "2026-03-08 01:00 Europe/Berlin")
 }
 
@@ -95,7 +97,7 @@ func TestNoSecondFactorReminderForAUserWhoEnrolledOrWhoseGraceEnded(t *testing.T
 func TestSecondFactorReminderIsSentAgainForARestartedRequirement(t *testing.T) {
 	env := testhelper.Setup(t)
 	remind(t, env, ritaDeadline.Add(-12*time.Hour))
-	require.Len(t, env.SystemMail.Messages(), 1)
+	require.Equal(t, []string{fixtures.UmbrellaOwnerRitaEmail}, recipients(env))
 
 	// Switched off and on again a month later: a new grace for everyone.
 	restart := time.Date(2026, 4, 1, 0, 0, 0, 0, time.UTC)
@@ -104,7 +106,8 @@ func TestSecondFactorReminderIsSentAgainForARestartedRequirement(t *testing.T) {
 
 	remind(t, env, restart.Add(6*24*time.Hour+time.Hour))
 	to := recipients(env)
-	require.Len(t, to, 3)
+	require.ElementsMatch(t, []string{fixtures.UmbrellaOwnerRitaEmail, fixtures.UmbrellaOwnerRitaEmail, fixtures.UmbrellaMemberNinaEmail}, to)
+	assert.Equal(t, fixtures.UmbrellaOwnerRitaEmail, to[0], "the reminder of the earlier grace")
 	assert.ElementsMatch(t, []string{fixtures.UmbrellaOwnerRitaEmail, fixtures.UmbrellaMemberNinaEmail}, to[1:],
 		"Rita, already reminded in the earlier grace, is reminded again")
 }
@@ -134,7 +137,9 @@ func TestAPasskeyHolderWithoutASecondFactorIsRemindedAndToldBothWaysOut(t *testi
 	remind(t, env, started.Add(6*24*time.Hour+time.Hour))
 
 	pat := env.SystemMail.To(fixtures.PasskeyPatEmail)
-	require.Len(t, pat, 1, "Pat holds a Passkey and no Second factor: her password sessions are withheld")
+	patReminders := lo.Map(pat, func(m messaging.EmailMessage, _ int) string { return m.Subject })
+	require.Equal(t, []string{"One day left to set up two-factor authentication for " + fixtures.GlobexName}, patReminders,
+		"Pat holds a Passkey and no Second factor: her password sessions are withheld")
 	assert.Contains(t, pat[0].Text, "Passkey")
 	assert.Contains(t, pat[0].Text, env.AppURL+"/account/security")
 }

@@ -2,6 +2,7 @@ import { expect, test } from 'vitest'
 
 import { handleStaffAuthLogin, handleStaffAuthSecondFactor } from '../generated/staff/msw.gen.ts'
 import { Route as consoleHomeRoute } from '../routes/console/_authed/index.tsx'
+import { expectAccessible } from '../test/expectAccessible.ts'
 import { testId } from '../test/payloads.ts'
 import { problem } from '../test/problem.ts'
 import { recording } from '../test/recording.ts'
@@ -13,7 +14,7 @@ import { ConsoleLoginPage } from './login.tsx'
 const staff = { id: testId(1), email: 'ops@example.com' }
 
 // The entry the test router starts on, and the console home a sign-in opens.
-const START = '/workspaces/TestWs01'
+const START = '/workspaces/101'
 const CONSOLE_HOME = routeMount(consoleHomeRoute).initialPath
 
 test('a TOTP challenge asks for a code and opens the console', async () => {
@@ -57,6 +58,7 @@ test('first login shows the enrolment secret and confirms it with the first code
   await screen.getByRole('button', { name: 'Sign in' }).click()
 
   await expect.element(screen.getByText('JBSWY3DPEHPK3PXP')).toBeInTheDocument()
+  await expectAccessible()
   await screen.getByLabelText(/^Authentication code/).fill('654321')
   await screen.getByRole('button', { name: 'Confirm and sign in' }).click()
 

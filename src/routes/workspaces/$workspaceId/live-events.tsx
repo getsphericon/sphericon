@@ -1,8 +1,8 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
 import { z } from 'zod'
 
 import { zSiteTrackingSource, zSiteTrackingOutcome } from '../../../generated/site/zod.gen.ts'
-import { pageParam } from '../../../searchSchemas.ts'
+import { pageParam, PAGED_DEFAULTS } from '../../../searchSchemas.ts'
 
 export const Route = createFileRoute('/workspaces/$workspaceId/live-events')({
   validateSearch: z.object({
@@ -12,4 +12,5 @@ export const Route = createFileRoute('/workspaces/$workspaceId/live-events')({
     identifier: z.string().optional(),
     page: pageParam,
   }),
+  search: { middlewares: [stripSearchParams(PAGED_DEFAULTS)] },
 })

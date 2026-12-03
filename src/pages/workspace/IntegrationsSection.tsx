@@ -4,7 +4,6 @@ import {
   Alert,
   Button,
   Checkbox,
-  Code,
   Collapse,
   Group,
   Menu,
@@ -20,24 +19,31 @@ import {
 import { useForm } from '@mantine/form'
 import { useDisclosure } from '@mantine/hooks'
 import {
+  IconAdjustments,
   IconBrandAws,
   IconBrandTelegram,
+  IconInbox,
+  IconKey,
   IconMailOpened,
   IconMessage,
   IconPlugConnected,
   IconServer,
+  IconStar,
+  IconTrash,
 } from '@tabler/icons-react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
-import { DataTable } from 'mantine-datatable'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { CodeBlock } from '../../components/CodeBlock.tsx'
 import { CopyTextButton } from '../../components/CopyTextButton.tsx'
+import { DataTable } from '../../components/DataTable.tsx'
+import { AddButton, PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
-import { TableActions } from '../../components/TableActions.tsx'
+import { TableRefresh } from '../../components/TableRefresh.tsx'
 import {
   siteIntegrationsCreateMutation,
   siteIntegrationsDeleteMutation,
@@ -79,8 +85,6 @@ import { ProviderLimitFields } from './ProviderLimitFields.tsx'
 import { ProviderLimitModal } from './ProviderLimitModal.tsx'
 import { ProviderLimitStatus } from './ProviderLimitStatus.tsx'
 
-type ProviderKind = IntegrationProvider
-
 // What the first step offers: SES-compatible services speak the SES API at an endpoint of their own.
 type Tile = IntegrationProvider | 'sesCompatible'
 
@@ -101,13 +105,13 @@ const TILES: Tile[] = [...zIntegrationProvider.options, 'sesCompatible' as const
 )
 
 // The provider a tile connects.
-function providerOf(tile: Tile): ProviderKind {
+function providerOf(tile: Tile): IntegrationProvider {
   return tile === 'sesCompatible' ? 'ses' : tile
 }
 
 // The Channel each provider sends on (an Integration serves one Channel, ADR 0074). The API reads
 // it back on each Integration as `channel`; a form for a provider not connected yet has none to read.
-const CHANNEL_OF: Record<ProviderKind, IntegrationChannel> = {
+const CHANNEL_OF: Record<IntegrationProvider, IntegrationChannel> = {
   ses: 'email',
   smtp: 'email',
   inbox: 'email',
@@ -212,7 +216,7 @@ function IntegrationsList({
           >
             <Stack gap="xs">
               <Text size="sm">{t(($) => $.settings.integrations.twilioCallbacks.body)}</Text>
-              <Code block>{record.hookUrl}</Code>
+              <CodeBlock>{record.hookUrl}</CodeBlock>
               <Group>
                 <CopyTextButton value={record.hookUrl} size="compact-sm" />
               </Group>
@@ -288,7 +292,10 @@ function IntegrationsList({
                           />
                         ) : null}
                         {canManage && !record.isDefault ? (
-                          <Menu.Item onClick={() => onMakeDefault(record)}>
+                          <Menu.Item
+                            leftSection={<IconStar size={16} />}
+                            onClick={() => onMakeDefault(record)}
+                          >
                             {t(($) => $.settings.integrations.makeDefault)}
                           </Menu.Item>
                         ) : null}
@@ -296,19 +303,30 @@ function IntegrationsList({
                           <>
                             {hasCredentials(record) ? (
                               <MenuItemLink
+                                leftSection={<IconKey size={16} />}
                                 to={credentialsRoute.to}
                                 params={{ workspaceId, integrationId: record.id }}
                               >
                                 {t(($) => $.settings.integrations.credentials.open)}
                               </MenuItemLink>
                             ) : null}
-                            <Menu.Item onClick={() => onEditLimits(record)}>
+                            <Menu.Item
+                              leftSection={<IconAdjustments size={16} />}
+                              onClick={() => onEditLimits(record)}
+                            >
                               {t(($) => $.settings.integrations.providerLimit.edit)}
                             </Menu.Item>
-                            <Menu.Item onClick={() => onInbound(record)}>
+                            <Menu.Item
+                              leftSection={<IconInbox size={16} />}
+                              onClick={() => onInbound(record)}
+                            >
                               {t(($) => $.settings.integrations.inbound.open)}
                             </Menu.Item>
-                            <Menu.Item color="red" onClick={() => onDelete(record)}>
+                            <Menu.Item
+                              leftSection={<IconTrash size={16} />}
+                              color="red"
+                              onClick={() => onDelete(record)}
+                            >
                               {t(($) => $.actions.delete)}
                             </Menu.Item>
                           </>
@@ -348,12 +366,24 @@ function ProviderInstructions({ channel }: { channel: IntegrationChannel | undef
 interface IntegrationsSectionProps {
   workspace: SiteWorkspaceResource
   channelFilter?: IntegrationChannel | undefined
+  // On a page that is this list alone (a Channel's page), the page's own header holds Add and opens
+  // the create modal through `create`; the section then draws no header of its own, so its title
+  // does not repeat under the page's (docs/standards/ui.md, "Page header").
+  create?: { opened: boolean; close: () => void }
 }
 
-export function IntegrationsSection({ workspace, channelFilter }: IntegrationsSectionProps) {
+export function IntegrationsSection({
+  workspace,
+  channelFilter,
+  create,
+}: IntegrationsSectionProps) {
   const workspaceId = workspace.id
   const { t } = useTranslation()
-  const [createOpened, { open: openCreate, close: closeCreate }] = useDisclosure(false)
+  const [ownOpened, { open: openCreate, close: closeOwn }] = useDisclosure(false)
+  const { opened: createOpened, close: closeCreate } = create ?? {
+    opened: ownOpened,
+    close: closeOwn,
+  }
   const [advanced, { toggle: toggleAdvanced, close: closeAdvanced }] = useDisclosure(false)
   const [tile, setTile] = useState<Tile | null>(null)
   const canManageIntegrations = can(workspace, 'integrations:manage')
@@ -458,36 +488,37 @@ export function IntegrationsSection({ workspace, channelFilter }: IntegrationsSe
 
   return (
     <Box>
-      <Group justify="space-between" mb="sm">
-        <Title order={4}>{t(($) => $.settings.integrations.title)}</Title>
-        {canManageIntegrations ? (
-          <Button size="xs" onClick={openCreate}>
-            {t(($) => $.settings.integrations.create)}
-          </Button>
-        ) : null}
-      </Group>
+      {create ? null : (
+        <PageHeader order={4} title={t(($) => $.settings.integrations.title)}>
+          {canManageIntegrations ? (
+            <AddButton label={t(($) => $.settings.integrations.add)} onClick={openCreate} />
+          ) : null}
+        </PageHeader>
+      )}
       <ProviderInstructions channel={channelFilter} />
 
-      <TableActions queryKey={integrationsOptions(workspaceId).queryKey} />
-      <QueryBoundary
-        fallback={<TableSkeleton />}
-        errorTitle={t(($) => $.settings.integrations.loadError)}
-      >
-        <IntegrationsList
-          workspaceId={workspaceId}
-          channelFilter={channelFilter}
-          canManage={canManageIntegrations}
-          onMakeDefault={(record) =>
-            defaultMutation.mutate({
-              path: { workspaceId, id: record.id },
-              body: { revision: record.revision, isDefault: true },
-            })
-          }
-          onEditLimits={setEditing}
-          onInbound={setInbound}
-          onDelete={(record) => deleteIntegration(record.id, record.name)}
-        />
-      </QueryBoundary>
+      <Stack>
+        <TableRefresh queryKey={integrationsOptions(workspaceId).queryKey} />
+        <QueryBoundary
+          fallback={<TableSkeleton />}
+          errorTitle={t(($) => $.settings.integrations.loadError)}
+        >
+          <IntegrationsList
+            workspaceId={workspaceId}
+            channelFilter={channelFilter}
+            canManage={canManageIntegrations}
+            onMakeDefault={(record) =>
+              defaultMutation.mutate({
+                path: { workspaceId, id: record.id },
+                body: { revision: record.revision, isDefault: true },
+              })
+            }
+            onEditLimits={setEditing}
+            onInbound={setInbound}
+            onDelete={(record) => deleteIntegration(record.id, record.name)}
+          />
+        </QueryBoundary>
+      </Stack>
       {canManageIntegrations ? (
         <Modal
           opened={createOpened}
@@ -617,7 +648,6 @@ export function IntegrationsSection({ workspace, channelFilter }: IntegrationsSe
                 (kind) => (
                   <UnstyledButton
                     key={kind}
-                    aria-label={providerLabels[kind].title}
                     onClick={() => {
                       form.setFieldValue('provider', providerOf(kind))
                       form.setFieldValue('endpoint', '')

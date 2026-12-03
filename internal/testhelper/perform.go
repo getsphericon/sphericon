@@ -46,7 +46,7 @@ func add[T river.JobArgs](tb testing.TB, p performers, sqlDB *sql.DB, ws *worksp
 // that fails, or a waiting job with no worker in performers, fails the test.
 func (env *TestEnv) PerformEnqueuedJobs(t *testing.T, only ...river.JobArgs) {
 	t.Helper()
-	env.performEnqueuedJobs(t, true, only...)
+	env.performEnqueuedJobs(t, true, nil, river.SortOrderAsc, only...)
 }
 
 // TryPerformEnqueuedJobs is PerformEnqueuedJobs that leaves a job whose worker fails to retry, as
@@ -54,7 +54,7 @@ func (env *TestEnv) PerformEnqueuedJobs(t *testing.T, only ...river.JobArgs) {
 // jobs' states afterwards (JobRowsOf).
 func (env *TestEnv) TryPerformEnqueuedJobs(t *testing.T, only ...river.JobArgs) {
 	t.Helper()
-	env.performEnqueuedJobs(t, false, only...)
+	env.performEnqueuedJobs(t, false, nil, river.SortOrderAsc, only...)
 }
 
 // mailKinds are the jobs of the Notices (ADR 0105), which SystemMail runs before a read: the
@@ -65,42 +65,29 @@ var mailKinds = []river.JobArgs{jobs.NoticeEventArgs{}, jobs.SendNoticeArgs{}}
 // to retry.
 func (env *TestEnv) performMail() {
 	env.tb.Helper()
-	env.performEnqueuedJobs(env.tb, false, mailKinds...)
-}
-
-// performEnqueuedJobs is PerformEnqueuedJobs; without mustSucceed a job whose worker fails is left
-// to retry, as river leaves it, and the test goes on.
-func (env *TestEnv) performEnqueuedJobs(tb testing.TB, mustSucceed bool, only ...river.JobArgs) {
-	tb.Helper()
-	env.performEnqueuedJobsWhere(tb, mustSucceed, nil, only...)
+	env.performEnqueuedJobs(env.tb, false, nil, river.SortOrderAsc, mailKinds...)
 }
 
 // PerformEnqueuedJobsNewestFirst exercises consumers without a FIFO assumption, using the same
 // River executor and middleware as PerformEnqueuedJobs.
 func (env *TestEnv) PerformEnqueuedJobsNewestFirst(t *testing.T, only ...river.JobArgs) {
 	t.Helper()
-	env.performEnqueuedJobsInOrder(t, true, nil, river.SortOrderDesc, only...)
+	env.performEnqueuedJobs(t, true, nil, river.SortOrderDesc, only...)
 }
 
-// performEnqueuedJobsWhere is performEnqueuedJobs for the waiting jobs that match, or all of them
-// when match is nil.
-func (env *TestEnv) performEnqueuedJobsWhere(tb testing.TB, mustSucceed bool, match func(*rivertype.JobRow) bool, only ...river.JobArgs) {
-	tb.Helper()
-	env.performEnqueuedJobsInOrder(tb, mustSucceed, match, river.SortOrderAsc, only...)
-}
-
-func (env *TestEnv) performEnqueuedJobsInOrder(tb testing.TB, mustSucceed bool, match func(*rivertype.JobRow) bool, order river.SortOrder, only ...river.JobArgs) {
+// performEnqueuedJobs is PerformEnqueuedJobs for the waiting jobs that match (all of them when match
+// is nil), in order of their ids; without mustSucceed a job whose worker fails is left to retry, as
+// river leaves it, and the test goes on.
+func (env *TestEnv) performEnqueuedJobs(tb testing.TB, mustSucceed bool, match func(*rivertype.JobRow) bool, order river.SortOrder, only ...river.JobArgs) {
 	tb.Helper()
 	params := river.NewJobListParams().States(rivertype.JobStateAvailable).
 		OrderBy(river.JobListOrderByID, order).First(maxQueuedJobs)
 	if len(only) > 0 {
 		params = params.Kinds(kindsOf(only)...)
 	}
-	rc := env.riverClient(tb)
-	workers := env.performers(tb)
 	defer env.widenForWork()()
 	for range maxPerformRounds {
-		res, err := rc.JobList(tb.Context(), params)
+		res, err := env.riverClient.JobList(tb.Context(), params)
 		require.NoError(tb, err)
 		worked := 0
 		for _, job := range res.Jobs {
@@ -108,9 +95,12 @@ func (env *TestEnv) performEnqueuedJobsInOrder(tb testing.TB, mustSucceed bool, 
 				continue
 			}
 			worked++
-			perform, ok := workers[job.Kind]
+			perform, ok := env.workersFor(tb)[job.Kind]
 			require.Truef(tb, ok, "testhelper: no worker for the job kind %q in performers", job.Kind)
-			env.perform(tb.Context(), tb, perform, job, mustSucceed)
+			_, workErr := env.performIn(tb.Context(), tb, perform, job)
+			if mustSucceed {
+				require.NoError(tb, workErr, job.Kind)
+			}
 		}
 		if worked == 0 {
 			return
@@ -119,17 +109,17 @@ func (env *TestEnv) performEnqueuedJobsInOrder(tb testing.TB, mustSucceed bool, 
 	tb.Fatalf("testhelper: the jobs still queued jobs after %d rounds", maxPerformRounds)
 }
 
-// perform works job in a transaction of its own and keeps what it did, the job's new state
-// included, as river does when a job ends.
-func (env *TestEnv) perform(ctx context.Context, tb testing.TB, perform performFunc, job *rivertype.JobRow, mustSucceed bool) {
+// workersFor is the env's workers, built at the first job a test works: a read of SystemMail with
+// nothing queued builds none.
+func (env *TestEnv) workersFor(tb testing.TB) performers {
 	tb.Helper()
-	_, workErr := env.performIn(ctx, tb, perform, job)
-	if mustSucceed {
-		require.NoError(tb, workErr, job.Kind)
+	if env.workers == nil {
+		env.workers = env.buildWorkers(tb)
 	}
+	return env.workers
 }
 
-// performOne is perform for one job outside PerformEnqueuedJobs: it opens the second connection
+// performOne is performIn for one job outside PerformEnqueuedJobs: it opens the second connection
 // the work needs and returns what the job did and the worker's error.
 func (env *TestEnv) performOne(tb testing.TB, perform performFunc, job *rivertype.JobRow) (*rivertest.WorkResult, error) {
 	tb.Helper()
@@ -137,7 +127,8 @@ func (env *TestEnv) performOne(tb testing.TB, perform performFunc, job *rivertyp
 	return env.performIn(tb.Context(), tb, perform, job)
 }
 
-// performIn works job in a transaction of its own and commits what it did.
+// performIn works job in a transaction of its own and commits what it did, the job's new state
+// included, as river does when a job ends.
 func (env *TestEnv) performIn(ctx context.Context, tb testing.TB, perform performFunc, job *rivertype.JobRow) (*rivertest.WorkResult, error) {
 	tb.Helper()
 	tx, err := env.SQLDB.BeginTx(ctx, nil)

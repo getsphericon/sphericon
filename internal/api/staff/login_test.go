@@ -76,11 +76,9 @@ func (h *harness) session(t *testing.T, email, password, secret string) *http.Co
 
 func parseCookie(t *testing.T, setCookie string) *http.Cookie {
 	t.Helper()
-	rec := httptest.NewRecorder()
-	rec.Header().Add("Set-Cookie", setCookie)
-	cookies := rec.Result().Cookies()
-	require.Len(t, cookies, 1)
-	return cookies[0]
+	cookie, err := http.ParseSetCookie(setCookie)
+	require.NoError(t, err, "the header sets one cookie")
+	return cookie
 }
 
 func (h *harness) me(t *testing.T, token string) (*staffapi.StaffResource, error) {
@@ -143,12 +141,13 @@ func TestWithoutALicenseTheEnterpriseRoutesAnswer404AndTheCoreOnesAnswer(t *test
 	h := newHarness(t)
 	cookie := h.session(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword, fixtures.StaffEnrolledTotpSecret)
 
-	for _, path := range []string{"/staff/workspaces", "/staff/workspaces/" + fixtures.AcmePublicID, "/staff/workspaces/" + fixtures.AcmePublicID + "/audit-entries", "/staff/signup-survey", "/staff/unknown"} {
+	for _, path := range []string{"/staff/workspaces", "/staff/workspaces/" + testhelper.ID(fixtures.AcmeID), "/staff/workspaces/" + testhelper.ID(fixtures.AcmeID) + "/audit-entries", "/staff/signup-survey", "/staff/unknown"} {
 		rec := get(t, h.env.Server, path, cookie)
 		assert.Equal(t, http.StatusNotFound, rec.Code, path)
 		assert.NotContains(t, rec.Header().Get("Content-Type"), "text/html", "%s must not fall through to the SPA shell", path)
 	}
-	assert.Equal(t, http.StatusOK, get(t, h.env.Server, "/staff/me", cookie).Code)
+	me := get(t, h.env.Server, "/staff/me", cookie)
+	assert.Equal(t, http.StatusOK, me.Code)
 }
 
 func TestWithTheLicenseTheEnterpriseRoutesNeedAStaffSession(t *testing.T) {

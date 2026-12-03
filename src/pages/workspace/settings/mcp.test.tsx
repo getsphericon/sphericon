@@ -7,13 +7,14 @@ import {
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
 import { Route as mcpRoute } from '../../../routes/workspaces/$workspaceId/settings/mcp.tsx'
+import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { testId, workspace as workspacePayload } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { McpPage } from './mcp.tsx'
 
-const MCP_ROUTE = routeMount(mcpRoute, { workspaceId: 'TestWs01' })
+const MCP_ROUTE = routeMount(mcpRoute, { workspaceId: '101' })
 
 const workspace = workspacePayload({
   postalAddress: null,
@@ -41,6 +42,7 @@ test('shows the MCP endpoint of the instance', async () => {
   await expect
     .element(screen.getByRole('textbox', { name: 'Connector address' }))
     .toHaveValue('https://mcp.sphericon.test/mcp')
+  await expectAccessible()
 })
 
 test('lists the connected applications with the member each belongs to', async () => {

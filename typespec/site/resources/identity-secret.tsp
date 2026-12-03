@@ -16,14 +16,14 @@ namespace SiteIdentitySecret {
   /** The workspace's identity secret. Owners and admins only */
   @get
   @requiresPermissions(#[Permission.tokensManage])
-  op get(@path workspaceId: WorkspaceId): SiteIdentitySecretResource | Problem;
+  op get(@path workspaceId: EntityId): SiteIdentitySecretResource | Problem;
 
   /** Generate the identity secret, or replace it: the one before stops verifying at once, and the
    * new one is in the response. Owners and admins only */
   @post
   @route("/regenerate")
   @requiresPermissions(#[Permission.tokensManage])
-  op regenerate(@path workspaceId: WorkspaceId):
+  op regenerate(@path workspaceId: EntityId):
     | SiteIdentitySecretResource
     | Problem;
 }

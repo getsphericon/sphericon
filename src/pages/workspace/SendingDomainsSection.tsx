@@ -1,26 +1,17 @@
-import {
-  Box,
-  EmptyState,
-  Button,
-  Group,
-  Menu,
-  Modal,
-  Stack,
-  Text,
-  TextInput,
-  Title,
-} from '@mantine/core'
+import { Box, EmptyState, Button, Group, Menu, Modal, Stack, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useDisclosure } from '@mantine/hooks'
+import { IconListDetails, IconRefresh, IconTrash } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { DataTable } from 'mantine-datatable'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { DataTable } from '../../components/DataTable.tsx'
+import { AddButton, PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
-import { TableActions } from '../../components/TableActions.tsx'
+import { TableRefresh } from '../../components/TableRefresh.tsx'
 import {
   siteSendingDomainsCreateMutation,
   siteSendingDomainsDeleteMutation,
@@ -90,16 +81,26 @@ function SendingDomainsTable({
                 return null
               }
               return (
-                // A click in the cell must not toggle the row's expansion.
-                <Group justify="flex-end" onClick={(event) => event.stopPropagation()}>
+                <Group justify="flex-end">
                   <RowActionsMenu>
-                    <Menu.Item onClick={() => onShowRecords(record.id)}>
+                    <Menu.Item
+                      leftSection={<IconListDetails size={16} />}
+                      onClick={() => onShowRecords(record.id)}
+                    >
                       {t(($) => $.settings.sendingDomains.showRecords)}
                     </Menu.Item>
-                    <Menu.Item disabled={verifying} onClick={() => onVerify(record.id)}>
+                    <Menu.Item
+                      leftSection={<IconRefresh size={16} />}
+                      disabled={verifying}
+                      onClick={() => onVerify(record.id)}
+                    >
                       {t(($) => $.settings.sendingDomains.verify)}
                     </Menu.Item>
-                    <Menu.Item color="red" onClick={() => onDelete(record)}>
+                    <Menu.Item
+                      leftSection={<IconTrash size={16} />}
+                      color="red"
+                      onClick={() => onDelete(record)}
+                    >
                       {t(($) => $.actions.delete)}
                     </Menu.Item>
                   </RowActionsMenu>
@@ -157,34 +158,32 @@ export function SendingDomainsSection({
 
   return (
     <Box>
-      <Group justify="space-between" mb="sm">
-        <Title order={4}>{t(($) => $.settings.sendingDomains.title)}</Title>
+      <PageHeader order={4} title={t(($) => $.settings.sendingDomains.title)}>
         {canEdit ? (
-          <Button size="xs" onClick={openAdd}>
-            {t(($) => $.settings.sendingDomains.create)}
-          </Button>
+          <AddButton label={t(($) => $.settings.sendingDomains.create)} onClick={openAdd} />
         ) : null}
-      </Group>
-      <Text c="dimmed" size="sm" mb="md">
-        {t(($) => $.settings.sendingDomains.description)}
-      </Text>
+      </PageHeader>
 
-      <TableActions queryKey={siteSendingDomainsListOptions({ path: { workspaceId } }).queryKey} />
-      <QueryBoundary
-        fallback={<TableSkeleton />}
-        errorTitle={t(($) => $.settings.sendingDomains.loadError)}
-      >
-        <SendingDomainsTable
-          workspaceId={workspaceId}
-          canEdit={canEdit}
-          recordsId={recordsId}
-          onShowRecords={setRecordsId}
-          onCloseRecords={() => setRecordsId(null)}
-          verifying={verifyMutation.isPending}
-          onVerify={(id) => verifyMutation.mutate({ path: { workspaceId, id } })}
-          onDelete={(record) => deleteDomain(record.id, record.domain)}
+      <Stack>
+        <TableRefresh
+          queryKey={siteSendingDomainsListOptions({ path: { workspaceId } }).queryKey}
         />
-      </QueryBoundary>
+        <QueryBoundary
+          fallback={<TableSkeleton />}
+          errorTitle={t(($) => $.settings.sendingDomains.loadError)}
+        >
+          <SendingDomainsTable
+            workspaceId={workspaceId}
+            canEdit={canEdit}
+            recordsId={recordsId}
+            onShowRecords={setRecordsId}
+            onCloseRecords={() => setRecordsId(null)}
+            verifying={verifyMutation.isPending}
+            onVerify={(id) => verifyMutation.mutate({ path: { workspaceId, id } })}
+            onDelete={(record) => deleteDomain(record.id, record.domain)}
+          />
+        </QueryBoundary>
+      </Stack>
 
       <Modal
         opened={addOpened}

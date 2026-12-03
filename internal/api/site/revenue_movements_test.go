@@ -42,11 +42,11 @@ func orderProps(id, total string, extra ...string) map[string]string {
 // byDay reads the revenue of the last 7 days as {date: amount} for the days that moved.
 func byDay(t *testing.T, env *testhelper.TestEnv) (total int64, days map[string]int64) {
 	t.Helper()
-	return byDayOf(t, env.SiteActor(t, fixtures.MemberMaryEmail), fixtures.AcmePublicID)
+	return byDayOf(t, env.SiteActor(t, fixtures.MemberMaryEmail), fixtures.AcmeID)
 }
 
 // byDayOf is byDay of the Workspace with the public id ws, read by c.
-func byDayOf(t *testing.T, c *siteapi.Client, ws siteapi.WorkspaceId) (total int64, days map[string]int64) {
+func byDayOf(t *testing.T, c *siteapi.Client, ws siteapi.EntityId) (total int64, days map[string]int64) {
 	t.Helper()
 	got := revenueOf(t, c, ws, siteapi.NewOptSiteAnalyticsRevenueRange(siteapi.SiteAnalyticsRevenueRange7d))
 	days = map[string]int64{}
@@ -197,7 +197,7 @@ func TestARefundIdThatIsNotTextOrANumberIsRefusedAtIngest(t *testing.T) {
 
 func TestRevenueIsBucketedByTheReportDayOfTheWorkspaceTimeZone(t *testing.T) {
 	env, s := setup(t)
-	setTimezone(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmePublicID, "Asia/Tokyo")
+	setTimezone(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmeID, "Asia/Tokyo")
 	// 16:00 UTC is 01:00 of the next day in Tokyo.
 	lateUTC := noonDaysAgo(3).Add(4 * time.Hour)
 	tokyo, err := time.LoadLocation("Asia/Tokyo")

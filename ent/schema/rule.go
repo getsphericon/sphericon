@@ -1,14 +1,13 @@
 package schema
 
 import (
-	"slices"
-
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
 )
@@ -25,7 +24,7 @@ type Rule struct {
 
 func (Rule) Annotations() []schema.Annotation {
 	return []schema.Annotation{
-		TableWithEnumChecks("rules", slices.Concat(Rule{}.Fields(), VersionedMixin{}.Fields())),
+		entsql.Annotation{Table: "rules"},
 		Audited{Action: "rule", NameField: NameColumn},
 	}
 }
@@ -68,11 +67,7 @@ type RuleVersion struct {
 
 func (RuleVersion) Annotations() []schema.Annotation {
 	return []schema.Annotation{
-		entsql.Annotation{Table: "rule_versions", Checks: map[string]string{
-			"rule_versions_condition_check":         conditionCheck("condition"),
-			"rule_versions_condition_entries_check": conditionEntriesCheck("condition"),
-			"rule_versions_actions_check":           jsonCheck("actions", "array"),
-		}},
+		entsql.Annotation{Table: "rule_versions"},
 		// Its definition is the Rule's content (ADR 0132): an edit of the draft records its author on
 		// the Rule.
 		AuthoredThrough{Edge: "rule"},
@@ -198,16 +193,14 @@ func (RuleFiring) Fields() []ent.Field {
 		// index into. A version that has fired is never rewritten (ADR 0065).
 		field.Int64("version_id"),
 		// The Event's properties as JSON, for the Actions to template (an http Action's body sees
-		// them as `event.properties`). Personal data: it goes with the Contact on Erasure. Empty
+		// them as `event.properties`). Personal data: it goes with the Contact on Erasure. Absent
 		// when the Event had none or more than events.PropertiesBound, which the Rule's Condition
 		// then saw as none too.
-		field.String("properties").
-			Optional().
-			Nillable(),
-		// JSON array with one result per Action run so far, in the Rule's order:
-		// [{"type":"apply_tag","status":"succeeded"}]. The Actions job appends as it goes.
-		field.String("results").
-			Default("[]"),
+		field.JSON("properties", map[string]any{}).
+			Optional(),
+		// One result per Action run so far, in the Rule's order. The Actions job appends as it goes.
+		field.JSON("results", []ruleaction.Result{}).
+			Default([]ruleaction.Result{}),
 		// When the last Action finished. A moment, not a flag: it is set once by the Actions job.
 		field.Time("completed_at").
 			Annotations(Attribute(reasonHistory)).

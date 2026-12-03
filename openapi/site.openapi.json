@@ -286,7 +286,7 @@
     "/auth/logout": {
       "post": {
         "operationId": "SiteAuth_logout",
-        "description": "End the session on this browser: clears the session cookie. Answered while an\nacceptance is pending (ADR 0062), so a gated User can sign out.",
+        "description": "End the session on this browser: clears the session cookie.",
         "parameters": [],
         "responses": {
           "204": {
@@ -313,8 +313,7 @@
           }
         },
         "tags": ["Site Auth"],
-        "security": [{}],
-        "x-allowed-while-acceptance-pending": true
+        "security": [{}]
       }
     },
     "/auth/passkey": {
@@ -1275,7 +1274,7 @@
     "/legal-documents/{key}": {
       "get": {
         "operationId": "SiteLegalDocuments_get",
-        "description": "The current version of a Sign-up item's Legal document, for its public page. Public. 404\nfor an unknown or deleted item and for one with no published version. Answered while an\nacceptance is pending, for the screen that shows the new texts (ADR 0062).",
+        "description": "The current version of a Sign-up item's Legal document, for its public page. Public. 404\nfor an unknown or deleted item and for one with no published version.",
         "parameters": [
           {
             "name": "key",
@@ -1309,8 +1308,7 @@
           }
         },
         "tags": ["Site Legal Documents"],
-        "security": [{}],
-        "x-allowed-while-acceptance-pending": true
+        "security": [{}]
       }
     },
     "/me": {
@@ -1340,8 +1338,7 @@
             }
           }
         },
-        "tags": ["Site User"],
-        "x-allowed-while-acceptance-pending": true
+        "tags": ["Site User"]
       },
       "put": {
         "operationId": "SiteUser_updateMe",
@@ -1391,47 +1388,6 @@
         }
       }
     },
-    "/me/acceptances": {
-      "post": {
-        "operationId": "SiteUser_acceptPending",
-        "description": "Accept every required acceptance pending for the User (ADR 0062): each is recorded accepted\nwith the source re-acceptance, and the next request is no longer refused. The body names each\npending item at the version the screen showed; 422 when one is missing or its version is no\nlonger the current one (a newer version was published meanwhile), and nothing is recorded.\nWith nothing pending it records nothing.",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteUserResource"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's\n`retryAfter` is the wait for a client that reads only the body. Every operation declares it,\nas the `default` response (ADR 0103).",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site User"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SiteAcceptPendingInput"
-              }
-            }
-          }
-        },
-        "x-allowed-while-acceptance-pending": true
-      }
-    },
     "/me/delete": {
       "post": {
         "operationId": "SiteUser_deleteUser",
@@ -1471,8 +1427,7 @@
               }
             }
           }
-        },
-        "x-allowed-while-acceptance-pending": true
+        }
       }
     },
     "/me/delete/link": {
@@ -1505,8 +1460,7 @@
               }
             }
           }
-        },
-        "x-allowed-while-acceptance-pending": true
+        }
       }
     },
     "/me/email-change": {
@@ -2054,7 +2008,7 @@
     "/me/second-factor": {
       "get": {
         "operationId": "SiteSecondFactor_getStatus",
-        "description": "The authenticated User's Second factor status. Answered while an acceptance is pending, for\nthe account deletion form (ADR 0062).",
+        "description": "The authenticated User's Second factor status.",
         "parameters": [],
         "responses": {
           "200": {
@@ -2078,8 +2032,7 @@
             }
           }
         },
-        "tags": ["Site Second Factor"],
-        "x-allowed-while-acceptance-pending": true
+        "tags": ["Site Second Factor"]
       }
     },
     "/me/second-factor/disable": {
@@ -2552,7 +2505,7 @@
     "/signup-items": {
       "get": {
         "operationId": "SiteLegalDocuments_signupItems",
-        "description": "The Sign-up items in effect: those not deleted that have a published version, with that\nversion's label. Public; empty when the Instance has none. Answered while an acceptance\nis pending (ADR 0062).",
+        "description": "The Sign-up items in effect: those not deleted that have a published version, with that\nversion's label. Public; empty when the Instance has none.",
         "parameters": [],
         "responses": {
           "200": {
@@ -2577,8 +2530,7 @@
           }
         },
         "tags": ["Site Legal Documents"],
-        "security": [{}],
-        "x-allowed-while-acceptance-pending": true
+        "security": [{}]
       }
     },
     "/unsubscribes/{token}": {
@@ -2688,7 +2640,7 @@
     "/workspaces/deleted": {
       "get": {
         "operationId": "SiteWorkspaces_listDeleted",
-        "description": "List the Workspaces in their deletion window that the authenticated User owns, with\nthe date their data will be erased. Answered while an acceptance is pending, for the\naccount deletion form (ADR 0062).",
+        "description": "List the Workspaces in their deletion window that the authenticated User owns, with\nthe date their data will be erased.",
         "parameters": [],
         "responses": {
           "200": {
@@ -2715,8 +2667,7 @@
             }
           }
         },
-        "tags": ["Site Workspaces"],
-        "x-allowed-while-acceptance-pending": true
+        "tags": ["Site Workspaces"]
       }
     },
     "/workspaces/deleted/{id}/restore": {
@@ -2729,7 +2680,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -2768,7 +2719,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -2806,7 +2757,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -2856,7 +2807,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -2896,7 +2847,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -2946,7 +2897,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -2966,7 +2917,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SiteAnalyticsDeliverability"
+                  "$ref": "#/components/schemas/SiteAnalyticsDeliverabilityReport"
                 }
               }
             }
@@ -2996,7 +2947,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -3046,7 +2997,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -3096,7 +3047,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -3146,7 +3097,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -3196,7 +3147,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -3245,7 +3196,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -3300,7 +3251,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -3350,7 +3301,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -3390,7 +3341,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -3481,7 +3432,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -3556,7 +3507,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -3596,7 +3547,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -3634,7 +3585,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -3904,7 +3855,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -3999,7 +3950,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -4055,7 +4006,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -4118,7 +4069,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -4545,7 +4496,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -4583,7 +4534,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -4633,7 +4584,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -4682,6 +4633,9 @@
           },
           {
             "$ref": "#/components/parameters/SiteBroadcastsListFilter.archived"
+          },
+          {
+            "$ref": "#/components/parameters/SiteBroadcastsListFilter.name"
           },
           {
             "$ref": "#/components/parameters/SiteBroadcastsListFilter.status"
@@ -4848,7 +4802,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -4904,7 +4858,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SiteBroadcastResource"
+                  "$ref": "#/components/schemas/SiteBroadcastDetail"
                 }
               }
             }
@@ -5446,7 +5400,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -5484,7 +5438,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -5534,7 +5488,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -5653,7 +5607,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -5703,7 +5657,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -5761,7 +5715,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -5812,7 +5766,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -5860,7 +5814,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -5908,7 +5862,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -5966,7 +5920,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -6014,7 +5968,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -6062,7 +6016,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -6127,7 +6081,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -6453,7 +6407,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -6504,7 +6458,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -6562,7 +6516,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -6608,7 +6562,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -6666,7 +6620,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -6724,7 +6678,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -6772,7 +6726,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -6820,7 +6774,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -6903,7 +6857,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -6961,7 +6915,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -7010,7 +6964,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -7181,7 +7135,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -7219,7 +7173,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -7269,7 +7223,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -7452,14 +7406,14 @@
     "/workspaces/{workspaceId}/delete": {
       "post": {
         "operationId": "SiteWorkspaces_delete",
-        "description": "Delete a Workspace (Owner only). The typed name must equal the Workspace's name,\nelse 422. The Workspace is frozen at once and hidden: it answers 404 on its paths\nand leaves every Member's list; an Owner restores it within 30 days. Recorded as an\nAudit entry. Answered while an acceptance is pending (ADR 0062), so a User who solely owns\na Workspace can delete it and then their account; the Two-factor requirement still\napplies.",
+        "description": "Delete a Workspace (Owner only). The typed name must equal the Workspace's name,\nelse 422. The Workspace is frozen at once and hidden: it answers 404 on its paths\nand leaves every Member's list; an Owner restores it within 30 days. Recorded as an\nAudit entry.",
         "parameters": [
           {
             "name": "workspaceId",
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -7496,7 +7450,6 @@
             }
           }
         },
-        "x-allowed-while-acceptance-pending": true,
         "x-required-permissions": ["workspace:delete"]
       }
     },
@@ -7510,7 +7463,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -7548,7 +7501,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -7598,7 +7551,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -7893,7 +7846,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -7933,7 +7886,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -8317,7 +8270,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -8358,7 +8311,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -8408,7 +8361,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -8449,7 +8402,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -8497,7 +8450,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -8530,7 +8483,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -8580,7 +8533,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -8839,7 +8792,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -8994,7 +8947,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -9032,7 +8985,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -9533,7 +9486,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -9618,7 +9571,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -9666,7 +9619,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -10033,7 +9986,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -10325,7 +10278,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -10363,7 +10316,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -10413,7 +10366,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -10605,7 +10558,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -10685,7 +10638,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -10957,7 +10910,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -11165,7 +11118,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -11206,7 +11159,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           }
         ],
@@ -11256,7 +11209,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -11297,7 +11250,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/WorkspaceId"
+              "$ref": "#/components/schemas/EntityId"
             }
           },
           {
@@ -11891,7 +11844,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SendingDomainResourceParentKey": {
@@ -11900,7 +11853,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteApiTokenResourceKey.id": {
@@ -11918,7 +11871,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteApiTokenResourceParentKey": {
@@ -11927,7 +11880,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteAutomationResourceKey.id": {
@@ -11945,7 +11898,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteAutomationResourceParentKey": {
@@ -11954,7 +11907,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteAutomationsListFilter.archived": {
@@ -12022,7 +11975,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteBroadcastResourceParentKey": {
@@ -12031,7 +11984,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteBroadcastsListFilter.archived": {
@@ -12051,6 +12004,16 @@
         "description": "Only the broadcasts on this Channel; every Channel when absent",
         "schema": {
           "$ref": "#/components/schemas/BroadcastChannel"
+        },
+        "explode": false
+      },
+      "SiteBroadcastsListFilter.name": {
+        "name": "name",
+        "in": "query",
+        "required": false,
+        "description": "Keeps the broadcasts whose name contains this text, ignoring case",
+        "schema": {
+          "type": "string"
         },
         "explode": false
       },
@@ -12091,7 +12054,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteCapturedMessageResourceParentKey": {
@@ -12100,7 +12063,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteConnectionResourceKey.id": {
@@ -12118,7 +12081,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteConnectionResourceParentKey": {
@@ -12127,7 +12090,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteContactResourceKey.id": {
@@ -12145,7 +12108,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteContactResourceParentKey": {
@@ -12154,7 +12117,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteContactsListFilter.country": {
@@ -12202,7 +12165,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteCustomFieldResourceParentKey": {
@@ -12211,7 +12174,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteEmailTemplateResourceKey.id": {
@@ -12229,7 +12192,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteEmailTemplateResourceParentKey": {
@@ -12238,7 +12201,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteEventResourceParentKey": {
@@ -12247,7 +12210,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteIntegrationResourceKey.id": {
@@ -12265,7 +12228,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteIntegrationResourceParentKey": {
@@ -12274,7 +12237,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteInvitationResourceKey.id": {
@@ -12292,7 +12255,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteInvitationResourceParentKey": {
@@ -12301,7 +12264,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteListSearch": {
@@ -12329,7 +12292,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteMembershipResourceParentKey": {
@@ -12338,7 +12301,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SitePersonalTokenResourceKey.id": {
@@ -12356,7 +12319,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SitePersonalTokenResourceParentKey": {
@@ -12365,7 +12328,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteRuleResourceKey.id": {
@@ -12383,7 +12346,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteRuleResourceParentKey": {
@@ -12392,7 +12355,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteSegmentResourceKey.id": {
@@ -12410,7 +12373,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteSegmentResourceParentKey": {
@@ -12419,7 +12382,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteSuppressionListQuery.lifted": {
@@ -12447,7 +12410,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteSuppressionResourceParentKey": {
@@ -12456,7 +12419,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteTransactionalEmailResourceParentKey": {
@@ -12465,7 +12428,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteWebhookEndpointResourceKey.id": {
@@ -12483,7 +12446,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "SiteWebhookEndpointResourceParentKey": {
@@ -12492,7 +12455,7 @@
         "required": true,
         "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
         "schema": {
-          "$ref": "#/components/schemas/WorkspaceId"
+          "$ref": "#/components/schemas/EntityId"
         }
       }
     },
@@ -13416,6 +13379,8 @@
         "type": "object",
         "required": [
           "opens",
+          "machineOpens",
+          "eventsRetentionDays",
           "clicks",
           "delivered",
           "bounced",
@@ -13432,9 +13397,25 @@
         ],
         "properties": {
           "opens": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenCount"
+              }
+            ],
+            "description": "Human opens recorded on the automation's emails, every open counted; bounded by Event retention"
+          },
+          "machineOpens": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenCount"
+              }
+            ],
+            "description": "Machine opens recorded on the automation's emails, every open counted; bounded by Event retention"
+          },
+          "eventsRetentionDays": {
             "type": "integer",
             "format": "int32",
-            "description": "Opens recorded on the automation's emails, every open counted; bounded by Event retention"
+            "description": "Event retention in whole days; zero when Events are kept forever"
           },
           "clicks": {
             "type": "integer",
@@ -18662,9 +18643,9 @@
       },
       "EntityId": {
         "type": "string",
-        "pattern": "^[0-9A-Za-z]{22}$",
-        "description": "A primary key as a client sees it (ADR 0142): the key sealed under the Instance's id key and\nwritten as 22 base62 characters, which say nothing about how many rows a table holds or when\none was made. The servers open it back into the key: a malformed id is refused as a 400 before\na handler runs. The pattern says the same in the contract, so a client (or a fuzzer) can tell a\nmalformed id from a valid one without trying it.",
-        "x-ogen-type": "github.com/getsphericon/sphericon/internal/kernel/publicid.ID"
+        "pattern": "^[1-9][0-9]{0,17}$",
+        "format": "int64",
+        "description": "A primary key, written as a decimal string so JavaScript never rounds it. The format\nmakes the Go servers parse it into an int64: a malformed id is refused as a 400 before\na handler runs. The pattern says the same in the contract, so a client (or a fuzzer) can\ntell a malformed id from a valid one without trying it: a key is positive and written\nwithout leading zeros, and eighteen digits is the most it reaches, so every id the schema\nadmits fits an int64."
       },
       "EntryCooldown": {
         "type": "integer",
@@ -19003,6 +18984,11 @@
         },
         "description": "A Trigger that enrolls a Contact on an Event (ADR 0133), as a request writes it",
         "additionalProperties": false
+      },
+      "FigureConfidence": {
+        "type": "string",
+        "enum": ["low"],
+        "description": "How reliably a reported figure describes a recipient's engagement"
       },
       "FilterPropertyLeaf": {
         "type": "object",
@@ -19738,6 +19724,73 @@
         "enum": ["pending", "success", "failed", "temporary_failure"],
         "description": "SES's status of a custom MAIL FROM domain: whether it found the domain's MX record"
       },
+      "MailboxProvider": {
+        "type": "string",
+        "enum": ["gmail", "microsoft_consumer", "microsoft_365", "yahoo", "icloud", "other"],
+        "description": "Who runs a recipient domain's mail, read from where its mail goes (its MX hosts), whatever the\ndomain's name (ADR 0185)"
+      },
+      "MailboxProviderFigures": {
+        "type": "object",
+        "required": [
+          "provider",
+          "delivered",
+          "bounced",
+          "clicked",
+          "complainedCount",
+          "complaintRate"
+        ],
+        "properties": {
+          "provider": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MailboxProvider"
+              }
+            ],
+            "nullable": true,
+            "description": "The Mailbox provider; null on the row of the domains not yet looked up (and of the messages whose address an Erasure cleared)"
+          },
+          "delivered": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RateTriple"
+              }
+            ],
+            "description": "Messages the provider reported delivered over the messages sent"
+          },
+          "bounced": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RateTriple"
+              }
+            ],
+            "description": "Messages the provider reported bounced, soft or hard, over the messages sent"
+          },
+          "clicked": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RateTriple"
+              }
+            ],
+            "description": "Tracked messages a person clicked, over the tracked messages sent (ADR 0120), as the click rate counts them"
+          },
+          "complainedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages a recipient complained about, whatever the provider"
+          },
+          "complaintRate": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RateTriple"
+              }
+            ],
+            "nullable": true,
+            "description": "Complaints over delivered messages; null on the row of a provider that reports no complaints (only Microsoft's consumer mail and the Yahoo family do), and on the row of the domains not yet looked up, never 0"
+          }
+        },
+        "description": "The figures of the email messages sent to one Mailbox provider's domains (ADR 0185), each rate\nbeside its denominator as a (numerator, denominator, rate) triple, with no volume floor: a small\nrow reads as small. Display only: no limit reads a row. The provider is read when the figures\nare read, from where the recipient domain's mail goes, so a domain not yet looked up is in the\nrow of its own until it is."
+      },
       "MaxPerDay": {
         "type": "integer",
         "format": "int32",
@@ -19930,6 +19983,34 @@
           }
         },
         "description": "The occurrence of a once date Trigger an Enrollment was made for: the one it has"
+      },
+      "OpenCount": {
+        "type": "object",
+        "required": ["value", "confidence"],
+        "properties": {
+          "value": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "confidence": {
+            "$ref": "#/components/schemas/FigureConfidence"
+          }
+        },
+        "description": "An open count and the confidence in its signal"
+      },
+      "OpenRate": {
+        "type": "object",
+        "required": ["value", "confidence"],
+        "properties": {
+          "value": {
+            "type": "number",
+            "format": "float"
+          },
+          "confidence": {
+            "$ref": "#/components/schemas/FigureConfidence"
+          }
+        },
+        "description": "An open rate and the confidence in its signal"
       },
       "OptOutVia": {
         "type": "string",
@@ -20351,7 +20432,6 @@
           "email_verification_required",
           "permission_required",
           "migrations_pending",
-          "acceptance_pending",
           "revision_changed",
           "postal_address_required",
           "confirmation_email_required"
@@ -20605,10 +20685,10 @@
             "type": "number",
             "format": "double",
             "nullable": true,
-            "description": "numerator / denominator, null when the denominator is zero, never reported as 0"
+            "description": "numerator / denominator, null when the rate is undefined, never reported as 0"
           }
         },
-        "description": "A rate as the (numerator, denominator, rate) triple (ADR 0011), shown as it is, with no\ndisplay floor: the rate is null only when the denominator is zero, an undefined rate never\nbeing reported as 0."
+        "description": "A rate as the (numerator, denominator, rate) triple (ADR 0011). The rate is null when it is\nundefined: when the denominator is zero, and for the Complaint rate while its denominator is\nunder the volume floor (ADR 0185). An undefined rate is never reported as 0; the counts always\nshow."
       },
       "RegionalFormat": {
         "type": "string",
@@ -21908,7 +21988,7 @@
       },
       "SendingWindowHours": {
         "type": "object",
-        "required": ["day", "opensAt", "closesAt"],
+        "required": ["day", "startMinute", "endMinute"],
         "properties": {
           "day": {
             "allOf": [
@@ -21918,7 +21998,7 @@
             ],
             "description": "The day, in the recipient's local time"
           },
-          "opensAt": {
+          "startMinute": {
             "allOf": [
               {
                 "$ref": "#/components/schemas/MinuteOfDay"
@@ -21926,7 +22006,7 @@
             ],
             "description": "The minute of the day it opens"
           },
-          "closesAt": {
+          "endMinute": {
             "allOf": [
               {
                 "$ref": "#/components/schemas/MinuteOfDay"
@@ -21939,7 +22019,7 @@
       },
       "SendingWindowHoursInput": {
         "type": "object",
-        "required": ["day", "opensAt", "closesAt"],
+        "required": ["day", "startMinute", "endMinute"],
         "properties": {
           "day": {
             "allOf": [
@@ -21949,7 +22029,7 @@
             ],
             "description": "The day, in the recipient's local time"
           },
-          "opensAt": {
+          "startMinute": {
             "allOf": [
               {
                 "$ref": "#/components/schemas/MinuteOfDay"
@@ -21957,7 +22037,7 @@
             ],
             "description": "The minute of the day it opens"
           },
-          "closesAt": {
+          "endMinute": {
             "allOf": [
               {
                 "$ref": "#/components/schemas/MinuteOfDay"
@@ -22266,40 +22346,6 @@
         "description": "Accept an invite. For an address with no User or an Unverified User, name + password\nare required (422 otherwise), and the Sign-up items are answered as on the sign-up form. For a\nVerified User the body is not read: the session of that same User is the proof, and consent\nfollows the User, so nothing is asked again (ADR 0062).",
         "additionalProperties": false
       },
-      "SiteAcceptPendingInput": {
-        "type": "object",
-        "required": ["items"],
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SiteAcceptance"
-            },
-            "description": "Every pending acceptance, at the version the screen showed"
-          }
-        },
-        "description": "The required acceptances a User accepts after a new version was published (ADR 0062)",
-        "additionalProperties": false
-      },
-      "SiteAcceptance": {
-        "type": "object",
-        "required": ["key", "version"],
-        "properties": {
-          "key": {
-            "$ref": "#/components/schemas/SignupItemKey"
-          },
-          "version": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/LegalDocumentLabel"
-              }
-            ],
-            "description": "The label of the version the screen showed"
-          }
-        },
-        "description": "A required acceptance the screen showed: the item's key and the label of the version shown",
-        "additionalProperties": false
-      },
       "SiteAccountLinkResource": {
         "type": "object",
         "required": ["url", "token", "expiresAt"],
@@ -22420,13 +22466,41 @@
             "description": "The domains with traffic in the window"
           }
         },
-        "description": "The Sending domains' deliverability over a window: one entry per domain that had sends or\ndeliveries in it, archived ones included (ADR 0049), oldest first. Numbers only: the core\nsets no limit on them."
+        "description": "The Sending domains' deliverability over a window: one entry per domain that had sends or\ndeliveries in it, archived ones included (ADR 0049), oldest first. Numbers only: the core\nsets no limit on them, and holds back only a Complaint rate under its volume floor."
+      },
+      "SiteAnalyticsDeliverabilityReport": {
+        "type": "object",
+        "required": ["windowHours", "domains", "mailboxProviders"],
+        "properties": {
+          "windowHours": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Length of the window, in hours"
+          },
+          "domains": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteSendingDomainRates"
+            },
+            "description": "The domains with traffic in the window"
+          },
+          "mailboxProviders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailboxProviderFigures"
+            },
+            "description": "The email messages sent in the window, split by the Mailbox provider of their recipient domain (ADR 0185): one row per provider in the table's order, other last, then the row of the domains not yet looked up"
+          }
+        },
+        "description": "The Deliverability report: the Sending domains' rates over the range, and beside them the email\nmessages sent in it split by Mailbox provider (ADR 0185), which the overview does not show"
       },
       "SiteAnalyticsEmail": {
         "type": "object",
         "required": [
           "sentCount",
           "openedCount",
+          "machineOpenedCount",
+          "eventsRetentionDays",
           "clickedCount",
           "untrackedCount",
           "openRate",
@@ -22440,9 +22514,27 @@
             "description": "Tracked messages sent within the range: the rates' denominator"
           },
           "openedCount": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenCount"
+              }
+            ],
+            "description": "Tracked messages sent in the range that were opened"
+          },
+          "machineOpenedCount": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenCount"
+              }
+            ],
+            "nullable": true,
+            "description": "Tracked messages sent in the range with a machine open, or null when the first Report day predates Event retention. Machine opens enter no rate."
+          },
+          "eventsRetentionDays": {
             "type": "integer",
             "format": "int32",
-            "description": "Tracked messages sent in the range that were opened"
+            "description": "Event retention in whole days, 0 when Events are kept forever"
           },
           "clickedCount": {
             "type": "integer",
@@ -22455,8 +22547,11 @@
             "description": "Broadcast and Automation messages sent in the range that are not tracked: sent untracked, or whose tracking was withdrawn since. They are in no rate."
           },
           "openRate": {
-            "type": "number",
-            "format": "float",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenRate"
+              }
+            ],
             "description": "Opened ÷ sent (0–1)"
           },
           "clickRate": {
@@ -22465,8 +22560,11 @@
             "description": "Clicked ÷ sent (0–1)"
           },
           "clickToOpenRate": {
-            "type": "number",
-            "format": "float",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenRate"
+              }
+            ],
             "description": "Clicked ÷ opened (0–1)"
           }
         },
@@ -22572,7 +22670,7 @@
       },
       "SiteAnalyticsOpensByHour": {
         "type": "object",
-        "required": ["cells", "total"],
+        "required": ["cells", "opens"],
         "properties": {
           "cells": {
             "type": "array",
@@ -22580,9 +22678,12 @@
               "$ref": "#/components/schemas/SiteAnalyticsOpensCell"
             }
           },
-          "total": {
-            "type": "integer",
-            "format": "int32",
+          "opens": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenCount"
+              }
+            ],
             "description": "Human opens in the range"
           }
         },
@@ -22603,8 +22704,11 @@
             "description": "Hour of day, 0-23"
           },
           "opens": {
-            "type": "integer",
-            "format": "int32",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenCount"
+              }
+            ],
             "description": "Human opens in that hour of that weekday within the range"
           }
         },
@@ -22706,8 +22810,11 @@
             "description": "Tracked messages sent that day"
           },
           "opened": {
-            "type": "integer",
-            "format": "int32",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenCount"
+              }
+            ],
             "description": "Tracked messages sent that day that were opened"
           },
           "clicked": {
@@ -23245,22 +23352,6 @@
             "nullable": true,
             "description": "When the automation was archived; null while it is kept"
           },
-          "revenue": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/MessageRevenue"
-              }
-            ],
-            "description": "Orders credited to the automation and their net revenue (ADR 0064); set on the list and on\nthe single read, absent on the responses of a change"
-          },
-          "revenuePerRecipient": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/RevenuePerRecipient"
-              }
-            ],
-            "description": "The automation's attributed revenue over its tracked messages over its whole history (ADR\n0191), untracked messages excluded, not revenue per Contact; set on the list and on the single\nread, absent on the responses of a change"
-          },
           "warnings": {
             "type": "array",
             "items": {
@@ -23344,6 +23435,417 @@
           }
         },
         "description": "A Telegram chat a contact is reached through: its own, or that of one of its visitors. Made only by what the bot receives, so it is read here and never written."
+      },
+      "SiteBroadcastDetail": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "channel",
+          "content",
+          "segmentId",
+          "integrationId",
+          "status",
+          "holdReason",
+          "scheduledAt",
+          "sentAt",
+          "failedAt",
+          "stats",
+          "progress",
+          "archivedAt",
+          "revision",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "id": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "description": "Unique identifier"
+          },
+          "name": {
+            "type": "string",
+            "description": "Internal broadcast name"
+          },
+          "channel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BroadcastChannel"
+              }
+            ],
+            "description": "The Channel the broadcast sends on, fixed when it was created"
+          },
+          "content": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BroadcastContent"
+              }
+            ],
+            "description": "What the broadcast says, in the shape of its Channel"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LintFinding"
+            },
+            "description": "Warnings of the lint over the stored email content (ADR 0040); set on the single read of a draft and on the response of a save, never block a save or Schedule"
+          },
+          "segmentId": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "nullable": true,
+            "description": "Target segment; null means all contacts. Once the broadcast leaves draft it holds a copy of\nthe segment's condition taken then, and this names the segment only as where its audience\ncame from."
+          },
+          "integrationId": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "nullable": true,
+            "description": "Sending integration; null means the workspace default"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BroadcastStatus"
+              }
+            ],
+            "description": "Lifecycle status"
+          },
+          "holdReason": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HoldReason"
+              }
+            ],
+            "nullable": true,
+            "description": "Why sending is currently held, when it is"
+          },
+          "scheduledAt": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              }
+            ],
+            "nullable": true,
+            "description": "When the broadcast is scheduled to send"
+          },
+          "recipients": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The recipients the broadcast would take at the moment it was scheduled: its audience's contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the condition copied then (ADR 0065)."
+          },
+          "unsent": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The recipients Cancel left unsent: those with no message when it landed (ADR 0150). A message already handed to the provider goes out and is not counted. Answered by Cancel only."
+          },
+          "sentAt": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              }
+            ],
+            "nullable": true,
+            "description": "When the broadcast finished sending"
+          },
+          "failedAt": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              }
+            ],
+            "nullable": true,
+            "description": "When the broadcast failed"
+          },
+          "stats": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteBroadcastDetailStats"
+              }
+            ],
+            "description": "Delivery counters"
+          },
+          "progress": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteBroadcastProgress"
+              }
+            ],
+            "nullable": true,
+            "description": "Progress and ETA while the broadcast is sending; null otherwise. Returned by get and send only, never by the list"
+          },
+          "archivedAt": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              }
+            ],
+            "nullable": true,
+            "description": "When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived."
+          },
+          "revision": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Revision"
+              }
+            ],
+            "description": "The revision of the state this answer shows (ADR 0119): an update, Send now and Schedule name it"
+          },
+          "createdAt": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              }
+            ],
+            "description": "Creation timestamp"
+          },
+          "updatedAt": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              }
+            ],
+            "description": "Last update timestamp"
+          }
+        },
+        "description": "The Broadcast on its single read."
+      },
+      "SiteBroadcastDetailStats": {
+        "type": "object",
+        "required": [
+          "recipientsTotal",
+          "sentCount",
+          "skippedCount",
+          "skippedByReason",
+          "waitingByCause",
+          "singleZoneCount",
+          "failedCount",
+          "pendingCount",
+          "cancelledCount",
+          "openedCount",
+          "clickedCount",
+          "untrackedCount",
+          "unsubscribedCount",
+          "deliveredCount",
+          "undeliveredCount",
+          "bouncedCount",
+          "complainedCount",
+          "capturedCount",
+          "deliveryRate",
+          "openRate",
+          "clickRate",
+          "clickToOpenRate",
+          "unsubscribeRate",
+          "failureRate",
+          "revenue",
+          "revenuePerRecipient",
+          "machineOpenedCount",
+          "eventsRetentionDays",
+          "mailboxProviders"
+        ],
+        "properties": {
+          "recipientsTotal": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Number of recipients the broadcast targets"
+          },
+          "sentCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages successfully handed to the provider"
+          },
+          "skippedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Recipients skipped at send time: no destination any more, or an opt-out that landed after planning"
+          },
+          "skippedByReason": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SkippedReasonCount"
+            },
+            "description": "The skipped recipients by Skipped reason (ADR 0178): every reason of the closed list in its order, one none was skipped for at zero; they add up to `skippedCount`"
+          },
+          "waitingByCause": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeferralCauseCount"
+            },
+            "description": "The pending recipients whose send waits now, by the cause of its latest Deferral (ADR 0178): every cause of the closed list in its order, one none waits for at zero; all zero once the broadcast is no longer sending"
+          },
+          "singleZoneCount": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "description": "Messages sent whose Sending window judged them by a single time zone (ADR 0134): the recipient could be in one zone only, so the window held exactly to its hours; null on a Channel with no Sending window"
+          },
+          "failedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages that failed to send"
+          },
+          "pendingCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed over"
+          },
+          "cancelledCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Recipients a Cancel left unsent: no message was created for them (ADR 0150). Zero unless the broadcast is cancelled."
+          },
+          "openedCount": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenCount"
+              }
+            ],
+            "nullable": true,
+            "description": "Tracked messages that were opened; null on a Channel that cannot tell"
+          },
+          "clickedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Tracked messages that were clicked"
+          },
+          "untrackedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages sent that are not tracked: sent untracked, or whose tracking was withdrawn since (ADR 0120). They count in no open or click figure, and the tracked messages are the sent count less these."
+          },
+          "unsubscribedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Recipients that unsubscribed via this broadcast"
+          },
+          "deliveredCount": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "description": "Messages the provider reported delivered, read from the delivery result stamped on each message; null on a Channel whose provider reports none"
+          },
+          "undeliveredCount": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "description": "Messages the provider reported undelivered (an SMS the carrier could not deliver), read from the delivery result stamped on each message; null on a Channel whose provider reports none"
+          },
+          "bouncedCount": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "description": "Messages the provider reported bounced, read from the delivery result stamped on each message; null on a Channel whose provider reports none"
+          },
+          "complainedCount": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "description": "Messages a recipient complained about, read from the delivery result stamped on each message; null on a Channel whose provider reports none"
+          },
+          "capturedCount": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "description": "Messages that went through a Test inbox: captured, not delivered; they count as delivered too. Null off email."
+          },
+          "deliveryRate": {
+            "type": "number",
+            "format": "float",
+            "nullable": true,
+            "description": "Messages handed to the provider ÷ recipients targeted (0–1); null on a Channel that reports no delivery"
+          },
+          "openRate": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenRate"
+              }
+            ],
+            "nullable": true,
+            "description": "Unique opens ÷ tracked messages sent (0–1); null on a Channel that reports no opens"
+          },
+          "clickRate": {
+            "type": "number",
+            "format": "float",
+            "description": "Unique clicks ÷ tracked messages sent (0–1)"
+          },
+          "clickToOpenRate": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenRate"
+              }
+            ],
+            "nullable": true,
+            "description": "Unique clicks ÷ unique opens (0–1); null on a Channel that reports no opens"
+          },
+          "unsubscribeRate": {
+            "type": "number",
+            "format": "float",
+            "description": "Unsubscribes ÷ messages sent (0–1)"
+          },
+          "failureRate": {
+            "type": "number",
+            "format": "float",
+            "description": "Send failures ÷ recipients targeted (0–1)"
+          },
+          "revenue": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MessageRevenue"
+              }
+            ],
+            "description": "Orders credited to the Broadcast and their net revenue (ADR 0064)"
+          },
+          "revenuePerRecipient": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RevenuePerRecipient"
+              }
+            ],
+            "description": "The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact"
+          },
+          "machineOpenedCount": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenCount"
+              }
+            ],
+            "nullable": true,
+            "description": "Distinct tracked messages opened by a machine. Null when the Channel does not report opens, or when Events from the start of sending may have expired."
+          },
+          "eventsRetentionDays": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How long Events are kept, in whole days. Zero means they are kept forever."
+          },
+          "mailboxProviders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailboxProviderFigures"
+            },
+            "nullable": true,
+            "description": "The email messages sent, split by the Mailbox provider of their recipient domain (ADR 0185): one row per provider in the table's order, other last, then the row of the domains not yet looked up; the rows add up to the sent, delivered, bounced, complained and clicked counts. Null off email, and once message retention has frozen the figures (ADR 0143): the messages the rows are read from are gone."
+          }
+        },
+        "description": "Delivery figures on the single Broadcast read, including opens counted over retained Events and\nthe revenue credited to it, which no list reads (ADR 0191)."
       },
       "SiteBroadcastLimit": {
         "type": "string",
@@ -23677,9 +24179,7 @@
           "clickRate",
           "clickToOpenRate",
           "unsubscribeRate",
-          "failureRate",
-          "revenue",
-          "revenuePerRecipient"
+          "failureRate"
         ],
         "properties": {
           "recipientsTotal": {
@@ -23733,8 +24233,12 @@
             "description": "Recipients a Cancel left unsent: no message was created for them (ADR 0150). Zero unless the broadcast is cancelled."
           },
           "openedCount": {
-            "type": "integer",
-            "format": "int32",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenCount"
+              }
+            ],
             "nullable": true,
             "description": "Tracked messages that were opened; null on a Channel that cannot tell"
           },
@@ -23790,8 +24294,12 @@
             "description": "Messages handed to the provider ÷ recipients targeted (0–1); null on a Channel that reports no delivery"
           },
           "openRate": {
-            "type": "number",
-            "format": "float",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenRate"
+              }
+            ],
             "nullable": true,
             "description": "Unique opens ÷ tracked messages sent (0–1); null on a Channel that reports no opens"
           },
@@ -23801,8 +24309,12 @@
             "description": "Unique clicks ÷ tracked messages sent (0–1)"
           },
           "clickToOpenRate": {
-            "type": "number",
-            "format": "float",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenRate"
+              }
+            ],
             "nullable": true,
             "description": "Unique clicks ÷ unique opens (0–1); null on a Channel that reports no opens"
           },
@@ -23815,22 +24327,6 @@
             "type": "number",
             "format": "float",
             "description": "Send failures ÷ recipients targeted (0–1)"
-          },
-          "revenue": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/MessageRevenue"
-              }
-            ],
-            "description": "Orders credited to the Broadcast and their net revenue (ADR 0064)"
-          },
-          "revenuePerRecipient": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/RevenuePerRecipient"
-              }
-            ],
-            "description": "The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact"
           }
         },
         "description": "Delivery figures of a broadcast, derived from its recipients and their messages, per Channel\n(ADR 0080): every Channel reports recipients, sent, skipped, failed, pending, clicked and\nunsubscribed. A figure the broadcast's Channel does not report is null, never zero: Telegram\nreports no delivered, opened, bounced or complained count and so no delivery or open rate; SMS\nreports delivered and undelivered, and no opened, bounced or complained count, delivery or open\nrate; only SMS reports undelivered."
@@ -25159,7 +25655,7 @@
           "id": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/WorkspaceId"
+                "$ref": "#/components/schemas/EntityId"
               }
             ],
             "description": "The Workspace id"
@@ -25369,6 +25865,27 @@
         },
         "description": "The property keys seen on the most recent events of an action, sorted (for the Enrollment key\npicker): a hint, not a catalogue, since property keys have none"
       },
+      "SiteEventReference": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "nullable": true,
+            "description": "The record's id; null once the Workspace no longer has it"
+          },
+          "name": {
+            "type": "string",
+            "description": "Its name"
+          }
+        },
+        "description": "A record an event names, as the Workspace has it now"
+      },
       "SiteEventResource": {
         "type": "object",
         "required": [
@@ -25379,6 +25896,10 @@
           "action",
           "properties",
           "emailSubject",
+          "tag",
+          "customField",
+          "automation",
+          "broadcast",
           "occurredAt",
           "createdAt"
         ],
@@ -25428,6 +25949,46 @@
             "type": "string",
             "nullable": true,
             "description": "The subject the Contact received on the email the event is about, merge tags filled; null for\nan event that is about no email, or whose email kept no subject (erased with the Contact)"
+          },
+          "tag": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteEventReference"
+              }
+            ],
+            "nullable": true,
+            "description": "The Tag a Contact was tagged or untagged with, by the name the event recorded; its id is null\nonce the Workspace no longer has the Tag. Null for any other event."
+          },
+          "customField": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteEventReference"
+              }
+            ],
+            "nullable": true,
+            "description": "The Custom field whose value changed, by its name, or by the key the event recorded with a\nnull id once the field is no longer defined. Null for any other event."
+          },
+          "automation": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteEventReference"
+              }
+            ],
+            "nullable": true,
+            "description": "The Automation the event is about (an Enrollment's, or the one whose message it is about),\nwhile the Workspace has it, archived or not; null otherwise."
+          },
+          "broadcast": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteEventReference"
+              }
+            ],
+            "nullable": true,
+            "description": "The Broadcast whose message the event is about, while the Workspace has it, archived or not;\nnull otherwise."
           },
           "occurredAt": {
             "allOf": [
@@ -26140,7 +26701,7 @@
           "workspaceId": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/WorkspaceId"
+                "$ref": "#/components/schemas/EntityId"
               }
             ],
             "description": "Id of the Workspace the Connection will belong to (the signed-in User must be a member)"
@@ -27425,7 +27986,13 @@
       },
       "SiteSendingDomainRates": {
         "type": "object",
-        "required": ["sendingDomainId", "domain", "complaintRate", "bounceRate"],
+        "required": [
+          "sendingDomainId",
+          "domain",
+          "complaintRate",
+          "complaintCoverage",
+          "bounceRate"
+        ],
         "properties": {
           "sendingDomainId": {
             "allOf": [
@@ -27445,7 +28012,15 @@
                 "$ref": "#/components/schemas/RateTriple"
               }
             ],
-            "description": "Complaints over delivered mail; the rate is null when nothing was delivered in the window"
+            "description": "Complaints over deliveries, both to the mailbox providers that report complaints; the rate\nis null while those deliveries are under the volume floor"
+          },
+          "complaintCoverage": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RateTriple"
+              }
+            ],
+            "description": "The share of the window's deliveries the Complaint rate counts: its deliveries over every\ndelivery; the rate is null when nothing was delivered"
           },
           "bounceRate": {
             "allOf": [
@@ -28504,7 +29079,6 @@
           "timezone",
           "regionalFormat",
           "signupSurveyDue",
-          "acceptancesPending",
           "createdAt"
         ],
         "properties": {
@@ -28556,13 +29130,6 @@
             "type": "boolean",
             "description": "Whether the User owes the Sign-up survey: computed on the server, so the app reads this\none field and never the Instance setting. True after a public sign-up on an Instance that\nasks, until the survey is answered."
           },
-          "acceptancesPending": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SiteSignupItem"
-            },
-            "description": "The required acceptances whose current version the User has not accepted, in the order of\nthe sign-up form (ADR 0062). While any is listed, every operation that is not marked\n`x-allowed-while-acceptance-pending` refuses the User with 403 `acceptance_pending`; the app\nshows the texts and accepts them with `acceptPending` before any other page. Empty for a User\nwho holds every current version."
-          },
           "createdAt": {
             "allOf": [
               {
@@ -28596,7 +29163,7 @@
           "landingWorkspaceId": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/WorkspaceId"
+                "$ref": "#/components/schemas/EntityId"
               }
             ],
             "description": "The Workspace to open: the one the User joined by its Join domain (ADR 0051), else\nthe first Workspace made for them"
@@ -28794,7 +29361,7 @@
           "id": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/WorkspaceId"
+                "$ref": "#/components/schemas/EntityId"
               }
             ],
             "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)"
@@ -29464,7 +30031,7 @@
           "id": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/WorkspaceId"
+                "$ref": "#/components/schemas/EntityId"
               }
             ],
             "description": "The Workspace id"
@@ -30811,7 +31378,7 @@
           "preset": {
             "type": "string",
             "nullable": true,
-            "description": "Name of a Preset from `presets_list`; null removes it. Changing it requires `params` in full: no secret carries over. A Telegram or Twilio integration's Preset is fixed"
+            "description": "Name of a Preset from `presets_list`; null removes it. Changing it requires `params` in full: no secret carries over. A Telegram or Twilio integration's Preset is fixed, and no other integration takes the `telegram` or the `twilio` Preset"
           },
           "params": {
             "allOf": [
@@ -31840,11 +32407,6 @@
         },
         "description": "A test of a moment: within the last `days` days up to now, so a moment still to come is not\nwithin. A moment is read as for the moment test.",
         "additionalProperties": false
-      },
-      "WorkspaceId": {
-        "type": "string",
-        "pattern": "^[0-9A-Za-z]{8}$",
-        "description": "A Workspace id (ADR 0043): 8 random base62 characters, assigned once at creation and the\nWorkspace's one public address."
       },
       "YearlyEnrollmentOccurrence": {
         "type": "object",

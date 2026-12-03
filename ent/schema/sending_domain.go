@@ -7,8 +7,6 @@ import (
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
-
-	"github.com/getsphericon/sphericon/internal/kernel/domainname"
 )
 
 // SendingDomain is a workspace-scoped, sphericon-authenticated sending identity
@@ -29,7 +27,7 @@ type SendingDomain struct {
 
 func (SendingDomain) Annotations() []schema.Annotation {
 	return []schema.Annotation{
-		sendingDomainTable(),
+		entsql.Annotation{Table: "sending_domains"},
 		Audited{Action: "sending_domain", NameField: "domain"},
 	}
 }
@@ -105,12 +103,4 @@ func (SendingDomain) Indexes() []ent.Index {
 		// Lets the periodic re-check job find the least-recently-checked rows.
 		index.Fields("last_checked_at"),
 	}
-}
-
-// sendingDomainTable adds to the enum checks that a lost verification was a verification:
-// verified_at keeps the last time after a loss, so it is the history of verified.
-func sendingDomainTable() entsql.Annotation {
-	a := TableWithEnumChecks("sending_domains", SendingDomain{}.Fields())
-	a.Checks["sending_domains_verification_lost_check"] = "verification_lost_at IS NULL OR verified_at IS NOT NULL"
-	return WithFormatCheck(a, "domain", domainname.Pattern)
 }

@@ -10,9 +10,11 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/binding"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/starttoken"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram/telegramtest"
+	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -72,18 +74,22 @@ func TestTheStartTagInATelegramTextIsAPersonalLinkOfTheDefaultBot(t *testing.T) 
 	env.MakeDefaultTelegram(t, bot)
 	env.BindTelegram(t, bot, fixtures.ContactBobID, 555033, 555033)
 	queueStep(t, env, fixtures.AutomationRunJobsTelegramStartTagBobID)
-	before := env.DB.StartToken.Query().CountX(t.Context())
 
 	runSteps(t, env)
 
 	sends := env.Telegram.RequestsOf(telegramtest.SendMessage)
-	require.Len(t, sends, 1)
+	chats := chatsSentTo(env)
+	require.Equal(t, []string{"555033"}, chats)
 	link := telegramStartLinkIn.FindString(sends[0].String("text"))
 	require.NotEmpty(t, link, sends[0].String("text"))
-	assert.Equal(t, before+1, env.DB.StartToken.Query().CountX(t.Context()))
 	u, err := url.Parse(link)
 	require.NoError(t, err)
 	assert.Equal(t, "/"+testhelper.AcmeTelegramUsername, u.Path)
+	issued, err := env.DB.StartToken.Query().
+		Where(starttoken.ContactID(fixtures.ContactBobID), starttoken.IntegrationID(int64(bot.Integration.ID)), starttoken.UsedAtIsNil()).
+		Only(t.Context())
+	require.NoError(t, err, "one token is issued to the recipient on the default bot")
+	assert.Equal(t, credentials.HashSecret(u.Query().Get("start")), issued.TokenHash, "the link carries it")
 	env.StartTelegram(t, bot, 90, 555034, link)
 	bound := env.DB.Binding.Query().Where(binding.Destination("555034")).OnlyX(t.Context())
 	require.NotNil(t, bound.ContactID)
@@ -96,19 +102,22 @@ func TestTheStartTagInATelegramTextIsEmptyWithoutADefaultBotAndUntaggedTextIssue
 	bot := env.AcmeTelegram(t)
 	env.BindTelegram(t, bot, fixtures.ContactBobID, 555035, 555035)
 	queueStep(t, env, fixtures.AutomationRunJobsTelegramStartTagJoinBobID)
-	before := env.DB.StartToken.Query().CountX(t.Context())
+	before := env.DB.StartToken.Query().Order(starttoken.ByID()).IDsX(t.Context())
 
 	runSteps(t, env)
 
 	sends := env.Telegram.RequestsOf(telegramtest.SendMessage)
-	require.Len(t, sends, 1)
+	chats := chatsSentTo(env)
+	require.Equal(t, []string{"555035"}, chats)
 	assert.Equal(t, "Join: []", sends[0].String("text"))
-	assert.Equal(t, before, env.DB.StartToken.Query().CountX(t.Context()))
+	afterEmpty := env.DB.StartToken.Query().Order(starttoken.ByID()).IDsX(t.Context())
+	assert.Equal(t, before, afterEmpty, "an empty tag issues no token")
 
 	env.MakeDefaultTelegram(t, bot)
 	queueStep(t, env, fixtures.AutomationRunJobsTelegramNoTagBobID)
 
 	runSteps(t, env)
 
-	assert.Equal(t, before, env.DB.StartToken.Query().CountX(t.Context()))
+	afterUntagged := env.DB.StartToken.Query().Order(starttoken.ByID()).IDsX(t.Context())
+	assert.Equal(t, before, afterUntagged, "an untagged text issues no token")
 }

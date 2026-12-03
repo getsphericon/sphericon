@@ -12,7 +12,6 @@ package servicecredentials
 import (
 	"context"
 	"errors"
-	"net/http"
 	"slices"
 	"strconv"
 	"strings"
@@ -53,19 +52,7 @@ var (
 	// ErrCredentialInactive: the credential is revoked or expired, so it cannot be rotated.
 	ErrCredentialInactive = validation.Conflict("staff: service credential is revoked or expired",
 		i18n.ErrorsServiceCredentialInactive)
-	// ErrForbidden: the credential is valid but its scopes do not cover the operation.
-	ErrForbidden = forbiddenError{}
 )
-
-// forbiddenError is the 403 of a credential used outside its scopes.
-type forbiddenError struct{}
-
-func (forbiddenError) Error() string { return "staff: the credential's scopes do not allow this" }
-
-// Problem is the RFC 7807 answer the composition root renders for the error.
-func (forbiddenError) Problem() (status int, detail string) {
-	return http.StatusForbidden, "the credential's scopes do not allow this operation"
-}
 
 // Module issues, rotates, revokes, lists and checks the Service credentials.
 type Module struct {

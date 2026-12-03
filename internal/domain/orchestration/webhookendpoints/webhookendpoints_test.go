@@ -2,7 +2,7 @@ package webhookendpoints_test
 
 import (
 	"context"
-	"encoding/base64"
+
 	"errors"
 	"io"
 	"net/http"
@@ -25,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
@@ -63,10 +64,7 @@ func TestCreateReturnsTheEndpointWithItsDecryptedStandardWebhooksSecret(t *testi
 	require.NoError(t, err)
 	assert.Equal(t, "https://example.com/hook", got.WebhookEndpoint.URL)
 	assert.Nil(t, got.WebhookEndpoint.DisabledAt)
-	require.True(t, strings.HasPrefix(got.Secret, "whsec_"))
-	raw, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(got.Secret, "whsec_"))
-	require.NoError(t, err)
-	assert.Len(t, raw, 24)
+	require.Regexp(t, "^whsec_[A-Za-z0-9+/]{32}$", got.Secret)
 
 	stored, err := acme.WebhookEndpoint().Query().Where(webhookendpoint.ID(got.WebhookEndpoint.ID)).WithHealth().Only(ctx)
 	require.NoError(t, err)
@@ -174,18 +172,17 @@ func TestListPagesTheWorkspaceAscendingByID(t *testing.T) {
 
 	page, err := m.List(ctx, env.DB.Scoped(fixtures.AcmeID), pagination.Params{Page: 1, PageSize: 1})
 	require.NoError(t, err)
-	total, err := env.DB.Scoped(fixtures.AcmeID).WebhookEndpoint().Query().Count(ctx)
-	require.NoError(t, err)
-	assert.Equal(t, total, page.TotalItems)
-	assert.Equal(t, total, page.TotalPages)
-	require.Len(t, page.Items, 1)
-	assert.Equal(t, int64(fixtures.WebhookCodebasicsID), page.Items[0].WebhookEndpoint.ID)
+	assert.Equal(t, 4, page.TotalItems)
+	assert.Equal(t, 4, page.TotalPages)
+	endpointID := func(e webhookendpoints.Endpoint, _ int) int64 { return e.WebhookEndpoint.ID }
+	firstIDs := lo.Map(page.Items, endpointID)
+	require.Equal(t, []int64{fixtures.WebhookCodebasicsID}, firstIDs)
 	assert.Equal(t, "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw", page.Items[0].Secret)
 
 	second, err := m.List(ctx, env.DB.Scoped(fixtures.AcmeID), pagination.Params{Page: 2, PageSize: 1})
 	require.NoError(t, err)
-	require.Len(t, second.Items, 1)
-	assert.Equal(t, int64(fixtures.WebhookCodebasicsDisabledID), second.Items[0].WebhookEndpoint.ID)
+	secondIDs := lo.Map(second.Items, endpointID)
+	assert.Equal(t, []int64{fixtures.WebhookCodebasicsDisabledID}, secondIDs)
 }
 
 func TestDeleteAndWorkspaceIsolation(t *testing.T) {
@@ -242,6 +239,8 @@ func newReceiver(t *testing.T, secret string, status int) *receiver {
 	return r
 }
 
+func deliveryEvent(d delivery, _ int) string { return d.event }
+
 func (r *receiver) deliveries() []delivery {
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -278,10 +277,14 @@ func TestRegenerateSecretSignsWithTheNewSecretOnly(t *testing.T) {
 	_, err = moduleAllowing(t, env, oldRcv).TestSend(ctx, acme, fixtures.WebhookCodebasicsID, systemevent.ContactCreated)
 	require.NoError(t, err)
 
-	require.Len(t, rcv.deliveries(), 1)
-	require.NoError(t, rcv.deliveries()[0].verified, "the new secret verifies")
-	require.Len(t, oldRcv.deliveries(), 1)
-	assert.Error(t, oldRcv.deliveries()[0].verified, "the old secret no longer verifies")
+	current := rcv.deliveries()
+	currentEvents := lo.Map(current, deliveryEvent)
+	require.Equal(t, []string{systemevent.ContactCreated}, currentEvents)
+	require.NoError(t, current[0].verified, "the new secret verifies")
+	previous := oldRcv.deliveries()
+	previousEvents := lo.Map(previous, deliveryEvent)
+	require.Equal(t, []string{systemevent.ContactCreated}, previousEvents)
+	assert.Error(t, previous[0].verified, "the old secret no longer verifies")
 }
 
 func TestRegenerateSecretOfAnotherWorkspaceIsNotFound(t *testing.T) {
@@ -303,9 +306,9 @@ func TestTestSendDeliversASignedSampleOfTheChosenTypeAndReportsTheStatus(t *test
 	assert.Empty(t, res.Kind)
 
 	got := rcv.deliveries()
-	require.Len(t, got, 1)
+	receivedEvents := lo.Map(got, deliveryEvent)
+	require.Equal(t, []string{systemevent.EmailOpened}, receivedEvents)
 	require.NoError(t, got[0].verified)
-	assert.Equal(t, systemevent.EmailOpened, got[0].event)
 	assert.Contains(t, string(got[0].body), `"type":"email.opened"`)
 }
 
@@ -358,19 +361,24 @@ func TestTestSendWorksOnADisabledEndpointAndRefusesABlankType(t *testing.T) {
 	require.ErrorIs(t, err, webhookendpoints.ErrNotFound)
 }
 
+func auditTarget(a *events.AuditEntry, _ int) string { return a.TargetID }
+
 func TestTestSendIsAuditedAsAWebhookEndpointTest(t *testing.T) {
 	env := testhelper.Setup(t)
 	acting := env.Bus.Act(env.DB.Scoped(fixtures.AcmeID), events.Actor{Kind: events.ActorUser, ID: "7", Name: "John"})
 	rcv := newReceiver(t, "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw", http.StatusOK)
 	pointAt(t, env, fixtures.WebhookCodebasicsID, rcv.srv.URL)
-	before := len(env.QueuedEvents(t, events.NameAuditEntry))
 
 	_, err := moduleAllowing(t, env, rcv).TestSend(t.Context(), acting, fixtures.WebhookCodebasicsID, systemevent.EmailOpened)
 	require.NoError(t, err)
 
 	all := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	require.Len(t, all, before+1)
-	e := all[len(all)-1]
+	entries := lo.Filter(all, func(a *events.AuditEntry, _ int) bool {
+		return a.WorkspaceID == fixtures.AcmeID && a.Action == events.ActionWebhookEndpointTest
+	})
+	targets := lo.Map(entries, auditTarget)
+	require.Equal(t, []string{testhelper.ID(fixtures.WebhookCodebasicsID)}, targets)
+	e := entries[0]
 	assert.Equal(t, events.ActionWebhookEndpointTest, e.Action)
 	assert.Equal(t, "webhook_endpoint", e.TargetType)
 	assert.Equal(t, "John", e.Actor.Name)
@@ -521,13 +529,14 @@ func TestRecordDeliveryDisablesOnGoneAndTellsTheOwnersOnce(t *testing.T) {
 	assert.Equal(t, webhookendpoint.DisabledReasonGone, *e.DisabledReason)
 
 	published := r.disabled()
-	require.Len(t, published, 1)
+	endpointIDs := lo.Map(published, func(event *events.WebhookEndpointDisabled, _ int) int64 { return event.EndpointID })
+	require.Equal(t, []int64{fixtures.WebhookCodebasicsID}, endpointIDs)
 	assert.EqualValues(t, fixtures.AcmeID, published[0].WorkspaceID)
 	assert.Equal(t, "https://hooks.example.com", published[0].Origin, "the path and the query may carry a secret")
 	assert.Equal(t, events.WebhookDisabledGone, published[0].Reason)
 	sent := r.env.SystemMail.Messages()
-	require.Len(t, sent, 1)
-	assert.Equal(t, fixtures.OwnerJohnEmail, sent[0].To)
+	recipients := lo.Map(sent, func(mail messaging.EmailMessage, _ int) string { return mail.To })
+	require.Equal(t, []string{fixtures.OwnerJohnEmail}, recipients)
 	assert.Contains(t, sent[0].Subject, "webhook")
 	assert.Contains(t, sent[0].Text, "410")
 	assert.Contains(t, sent[0].Text, "https://hooks.example.com")
@@ -536,13 +545,15 @@ func TestRecordDeliveryDisablesOnGoneAndTellsTheOwnersOnce(t *testing.T) {
 	entries := lo.Filter(testhelper.Queued[*events.AuditEntry](t, r.env, events.NameAuditEntry), func(a *events.AuditEntry, _ int) bool {
 		return a.Action == "webhook_endpoint.update"
 	})
-	require.Len(t, entries, 1)
+	targets := lo.Map(entries, auditTarget)
+	require.Equal(t, []string{testhelper.ID(fixtures.WebhookCodebasicsID)}, targets)
 	assert.Equal(t, events.ActorSystem, entries[0].Actor.Kind)
 	assert.Contains(t, entries[0].Diff, "disabled_at")
 
 	// A second failure that lost the race finds it off and tells nobody.
 	r.record(status(http.StatusGone))
-	assert.Len(t, r.disabled(), 1)
+	after := r.disabled()
+	assert.Equal(t, published, after)
 }
 
 // A run of failures disables only when it has both reached the count and lasted the window.
@@ -558,7 +569,8 @@ func TestRecordDeliveryDisablesOnlyWhenTheRunReachedTheCountAndTheWindow(t *test
 	r.midRun(webhookendpoints.DisableFailures-2, 2*webhookendpoints.DisableWindow)
 	r.record(status(http.StatusServiceUnavailable))
 	assert.Nil(t, r.endpoint().DisabledAt, "the window without the count")
-	assert.Empty(t, r.disabled())
+	disabled := r.disabled()
+	assert.Empty(t, disabled)
 
 	r.midRun(webhookendpoints.DisableFailures-1, webhookendpoints.DisableWindow)
 	r.record(status(http.StatusServiceUnavailable))
@@ -567,7 +579,8 @@ func TestRecordDeliveryDisablesOnlyWhenTheRunReachedTheCountAndTheWindow(t *test
 	require.NotNil(t, e.DisabledReason)
 	assert.Equal(t, webhookendpoint.DisabledReasonPersistentFailure, *e.DisabledReason)
 	published := r.disabled()
-	require.Len(t, published, 1)
+	endpointIDs := lo.Map(published, func(event *events.WebhookEndpointDisabled, _ int) int64 { return event.EndpointID })
+	require.Equal(t, []int64{fixtures.WebhookCodebasicsID}, endpointIDs)
 	assert.Equal(t, events.WebhookDisabledPersistentFailure, published[0].Reason)
 	assert.Equal(t, webhookendpoints.DisableFailures, published[0].Failures, "the run that disables, as it was then")
 	assert.Equal(t, webhookendpoints.DisableWindow, published[0].Window)

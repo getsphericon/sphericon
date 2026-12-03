@@ -1,30 +1,30 @@
-import { Menu, Group, Stack, Text, Title } from '@mantine/core'
+import { Group, Stack, Text } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
+import { IconDownload } from '@tabler/icons-react'
 import { useQuery, useSuspenseInfiniteQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { DataTable } from 'mantine-datatable'
 import { useTranslation } from 'react-i18next'
 
 import { CenteredEmptyState } from '../../components/CenteredEmptyState.tsx'
 import { ContactCsvExportModal } from '../../components/ContactCsvExportModal.tsx'
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
+import { DataTable } from '../../components/DataTable.tsx'
 import { LoadMore } from '../../components/LoadMore.tsx'
+import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RemoteAvatar } from '../../components/RemoteAvatar.tsx'
-import { ButtonLink } from '../../components/RouterLink.tsx'
+import { EditLink } from '../../components/ResourceLinks.tsx'
 import { PageSkeleton, TableSkeleton } from '../../components/Skeletons.tsx'
-import { TableActions } from '../../components/TableActions.tsx'
+import { TableRefresh, TableToolbarAction } from '../../components/TableRefresh.tsx'
 import {
   siteSegmentContactsListInfiniteOptions,
-  siteSegmentContactsListQueryKey,
   siteSegmentsGetOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteContactResource } from '../../generated/site/types.gen.ts'
 import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { Route as segmentsEditRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/edit.tsx'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
-import { Route as segmentsRoute } from '../../routes/workspaces/$workspaceId/segments/index.tsx'
-import { contactName } from '../../utils/contactName.ts'
+import { contactIdentifier, contactName } from '../../utils/contactName.ts'
 import { can } from '../../utils/permissions.ts'
 import { suspenseInfinite } from '../../utils/suspenseInfinite.ts'
 import type { FieldColumn } from '../../utils/tableColumns.ts'
@@ -62,31 +62,24 @@ function SegmentDetail() {
         opened={exportOpened}
         onClose={closeExport}
       />
-      <Group justify="space-between" align="flex-start" wrap="wrap">
-        <Title order={1}>{segmentQuery.data.name}</Title>
-        <Group gap="xs">
-          {segmentQuery.data.archivedAt ? null : (
-            <ButtonLink
-              variant="default"
-              to={segmentsEditRoute.to}
-              params={{ workspaceId, segmentId }}
-            >
-              {t(($) => $.actions.edit)}
-            </ButtonLink>
-          )}
-          <ButtonLink variant="subtle" to={segmentsRoute.to} params={{ workspaceId }}>
-            {t(($) => $.actions.back)}
-          </ButtonLink>
-        </Group>
-      </Group>
+      <PageHeader title={segmentQuery.data.name}>
+        {segmentQuery.data.archivedAt ? null : (
+          <EditLink target={{ to: segmentsEditRoute.to, params: { workspaceId, segmentId } }} />
+        )}
+      </PageHeader>
 
       <Group justify="space-between">
         <Text fw={600}>{t(($) => $.segments.matchingContacts)}</Text>
-        <TableActions queryKey={contactsOptions(workspaceId, segmentId).queryKey}>
+        <Group gap="xs">
           {can(workspace, 'contacts:export') && (
-            <Menu.Item onClick={openExport}>{t(($) => $.contactCsvExport.action)}</Menu.Item>
+            <TableToolbarAction
+              label={t(($) => $.contactCsvExport.action)}
+              icon={<IconDownload size={16} />}
+              onClick={openExport}
+            />
           )}
-        </TableActions>
+          <TableRefresh queryKey={contactsOptions(workspaceId, segmentId).queryKey} />
+        </Group>
       </Group>
       <QueryBoundary fallback={<TableSkeleton />} errorTitle={t(($) => $.alerts.loadErrorTitle)}>
         <SegmentContacts workspaceId={workspaceId} segmentId={segmentId} />
@@ -97,10 +90,7 @@ function SegmentDetail() {
 
 function contactsOptions(workspaceId: string, segmentId: string) {
   const options = { path: { workspaceId, segmentId }, query: { limit: PAGE_SIZE } }
-  return suspenseInfinite(
-    siteSegmentContactsListInfiniteOptions(options),
-    siteSegmentContactsListQueryKey(options),
-  )
+  return suspenseInfinite(siteSegmentContactsListInfiniteOptions(options))
 }
 
 // The Contacts the Segment matches, read a page at a time by cursor: the first under the page's
@@ -143,7 +133,7 @@ function SegmentContacts({ workspaceId, segmentId }: { workspaceId: string; segm
                 <RemoteAvatar size="sm" name={contactName(record)} url={record.avatar} />
                 <Text size="sm">
                   <ContactProfileLink workspaceId={workspaceId} contactId={record.id}>
-                    {record.email ?? record.id}
+                    {contactIdentifier(record) ?? record.id}
                   </ContactProfileLink>
                 </Text>
               </Group>

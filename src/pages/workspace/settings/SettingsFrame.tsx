@@ -1,24 +1,25 @@
-import { Alert, Group, Stack, Title } from '@mantine/core'
+import { Alert, Stack } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { PageHeader } from '../../../components/PageHeader.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import type { SiteWorkspaceResource } from '../../../generated/site/types.gen.ts'
 import { workspaceOptions } from '../../../utils/workspace.ts'
 
-// SettingsFrame is the chrome every settings page shares: its title, with the page's actions
-// beside it, then the loaded workspace handed to `children` (or the load error / spinner while
+// SettingsFrame is the chrome every settings page shares: its title, with the page's add control
+// (an AddButton) beside it, then the loaded workspace handed to `children` (or the load error / spinner while
 // it is not there).
 export function SettingsFrame({
   workspaceId,
   title,
-  renderActions,
+  renderAdd,
   children,
 }: {
   workspaceId: string
   title: string
-  renderActions?: (workspace: SiteWorkspaceResource) => ReactNode
+  renderAdd?: (workspace: SiteWorkspaceResource) => ReactNode
   children: (workspace: SiteWorkspaceResource) => ReactNode
 }) {
   const { t } = useTranslation()
@@ -27,10 +28,7 @@ export function SettingsFrame({
 
   return (
     <Stack>
-      <Group justify="space-between">
-        <Title order={1}>{title}</Title>
-        {workspace && renderActions ? renderActions(workspace) : null}
-      </Group>
+      <PageHeader title={title}>{workspace && renderAdd ? renderAdd(workspace) : null}</PageHeader>
 
       {workspaceQuery.isError ? (
         <Alert color="red" title={t(($) => $.settings.loadErrorTitle)}>

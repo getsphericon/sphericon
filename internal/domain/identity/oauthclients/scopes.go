@@ -36,12 +36,12 @@ func SupportedScopes() []string {
 // requestedScopes splits an OAuth scope parameter into the scopes granted by default,
 // the send-class scopes and the setup scopes, each of the last two awaiting its own
 // opt-in. Unknown scopes are dropped; an empty request means the default set (neither
-// send nor setup).
-func requestedScopes(scope string) (granted, send, setup []string) {
+// send nor setup), and a request of unknown scopes only is refused.
+func requestedScopes(scope string) (granted, send, setup []string, err error) {
 	grantable, sendClass, setupClass := grantableScopes(), sendScopes(), setupScopes()
 	fields := strings.Fields(scope)
 	if len(fields) == 0 {
-		return grantable, nil, nil
+		return grantable, nil, nil, nil
 	}
 	for _, s := range fields {
 		switch {
@@ -53,10 +53,13 @@ func requestedScopes(scope string) (granted, send, setup []string) {
 			setup = append(setup, s)
 		}
 	}
+	if len(granted)+len(send)+len(setup) == 0 {
+		return nil, nil, nil, ErrInvalidRequest.With("no supported scope requested")
+	}
 	// Only the send class brings mcp:send: a setup scope is not listed behind it.
 	mcpSend := string(tokenscope.SendScopeMcpSend)
 	if len(send) > 0 && !slices.Contains(send, mcpSend) {
 		send = append(send, mcpSend)
 	}
-	return granted, send, setup
+	return granted, send, setup, nil
 }

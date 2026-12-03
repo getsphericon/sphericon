@@ -101,7 +101,11 @@ export function useEditorSession<
     }),
     [adapter, latest],
   )
-  const can = (type: TOperation) => snapshot.can(operationEvent(type))
+  // Whether an operation may start on content the page holds (a value it re-renders on), as `dirty`
+  // takes it: read through the editor handle instead, the answer would be computed from a ref
+  // during render, and React Compiler would keep it while that content changes.
+  const can = (type: TOperation, content: TContent) =>
+    snapshot.can({ type, current: adapter.fingerprint(content) })
   // Starts the operation and resolves with its outcome: `busy` when it may not start now (another
   // one is pending, or its guard refuses), else as `save` does.
   const run = useCallback(

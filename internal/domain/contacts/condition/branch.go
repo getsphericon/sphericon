@@ -23,6 +23,11 @@ import (
 // tree, and every leaf names a Contact attribute, a Tag, an Event action or a Custom field of the
 // Workspace of s, by a test its type takes. A property test may name any key.
 func (m *Module) CheckBranch(ctx context.Context, s *ent.Scoped, g conditiontree.Branch) error {
+	return invalid(m.checkBranch(ctx, s, g))
+}
+
+// checkBranch is CheckBranch, its refusals not yet marked ErrInvalid.
+func (m *Module) checkBranch(ctx context.Context, s *ent.Scoped, g conditiontree.Branch) error {
 	tree, err := decode(g.Group, branchPlace)
 	if err != nil {
 		return err
@@ -56,6 +61,12 @@ type OutcomesInput struct {
 // false, as a Segment and a Rule read it. Every Condition is read in one statement, one snapshot of
 // the Contact. A Condition that does not compile fails the read.
 func (m *Module) Outcomes(ctx context.Context, s *ent.Scoped, in OutcomesInput) ([]conditiontree.Truth, error) {
+	v, err := m.outcomes(ctx, s, in)
+	return v, invalid(err)
+}
+
+// outcomes is Outcomes, its refusals not yet marked ErrInvalid.
+func (m *Module) outcomes(ctx context.Context, s *ent.Scoped, in OutcomesInput) ([]conditiontree.Truth, error) {
 	contactID, conds, props := in.ContactID, in.Conditions, in.Properties
 	if len(conds) == 0 {
 		return []conditiontree.Truth{}, nil
@@ -66,7 +77,7 @@ func (m *Module) Outcomes(ctx context.Context, s *ent.Scoped, in OutcomesInput) 
 	}
 	now := m.now()
 	read := &compiler{s: s, now: now, trigger: trigger, awaited: in.Awaited, http: in.HTTP, messages: in.Messages}
-	counted := &compiler{s: s, now: now, trigger: trigger, awaited: in.Awaited, http: in.HTTP, messages: in.Messages, counted: true}
+	counted := read.counting()
 	type judged struct{ held, asCounted predicate.Contact }
 	preds := make([]judged, len(conds))
 	for i, g := range conds {
@@ -104,10 +115,10 @@ func (m *Module) Outcomes(ctx context.Context, s *ent.Scoped, in OutcomesInput) 
 		}).
 		Scan(ctx, &rows)
 	if err != nil {
-		return nil, fmt.Errorf("%w: read the Branch's Conditions: %w", ErrStorage, err)
+		return nil, fmt.Errorf("%w: read the Branch's Conditions: %w", errStorage, err)
 	}
 	if len(rows) == 0 {
-		return nil, fmt.Errorf("%w: contact %d is gone", ErrStorage, contactID)
+		return nil, fmt.Errorf("%w: contact %d is gone", errStorage, contactID)
 	}
 	return truthsOf(rows[0].Truths, len(conds))
 }
@@ -129,6 +140,11 @@ func predicateOf(sel *sql.Selector, p predicate.Contact) *sql.Predicate {
 	inner := sel.Clone().SetP(nil)
 	p(inner)
 	held := inner.P()
+	if held == nil {
+		// raw sql: ent has no predicate that holds for every row, which one that filters nothing
+		// (an empty Rule Condition) is.
+		return sql.P(func(b *sql.Builder) { b.WriteString("TRUE") })
+	}
 	// raw sql: ent has no expression of a predicate's value; it is the predicate in parentheses.
 	return sql.P(func(b *sql.Builder) {
 		b.Wrap(func(b *sql.Builder) { b.Join(held) })
@@ -138,7 +154,7 @@ func predicateOf(sel *sql.Selector, p predicate.Contact) *sql.Predicate {
 // truthsOf reads the letters Outcomes selected, one per Condition.
 func truthsOf(letters string, n int) ([]conditiontree.Truth, error) {
 	if len(letters) != n {
-		return nil, fmt.Errorf("%w: read %d truths for %d Conditions", ErrStorage, len(letters), n)
+		return nil, fmt.Errorf("%w: read %d truths for %d Conditions", errStorage, len(letters), n)
 	}
 	out := make([]conditiontree.Truth, n)
 	for i := range letters {

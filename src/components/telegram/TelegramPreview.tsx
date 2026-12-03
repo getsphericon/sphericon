@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import type { TelegramContentValue } from '../../utils/telegramContent.ts'
 import { completeButtons, resolveTags } from '../../utils/telegramContent.ts'
+import { CodeBlock } from '../CodeBlock.tsx'
 
 function span(key: string, children: ReactNode[], props: Record<string, unknown>) {
   return (
@@ -36,11 +37,7 @@ function element(tag: string, key: string, children: ReactNode[]): ReactNode {
     case 'code':
       return <Code key={key}>{children}</Code>
     case 'pre':
-      return (
-        <Code key={key} block>
-          {children}
-        </Code>
-      )
+      return <CodeBlock key={key}>{children}</CodeBlock>
     case 'blockquote':
       return <Blockquote key={key}>{children}</Blockquote>
     case 'tg-spoiler':
@@ -80,8 +77,8 @@ function toNodes(parent: Node, prefix: string): ReactNode[] {
 }
 
 // TelegramPreview approximates the message's bubble for a sample Contact: the merge tags resolved,
-// the allowed formatting applied, the image above and the buttons below, one per row. It is a figure
-// named as the editor heads it.
+// the allowed formatting applied, the image above and the buttons below, one per row, the unsubscribe
+// button last as the bot sends it. It is a figure named as the editor heads it.
 export function TelegramPreview({ content }: { content: TelegramContentValue }) {
   const { t } = useTranslation()
   const resolved = useMemo(() => resolveTags(content.text), [content.text])
@@ -99,19 +96,21 @@ export function TelegramPreview({ content }: { content: TelegramContentValue }) 
       maw={360}
       aria-label={t(($) => $.telegramEditor.previewTitle)}
     >
-      <Paper withBorder radius="md" p="sm" bg="blue.0">
+      <Paper withBorder radius="md" p="sm" bg="var(--mantine-color-blue-light)">
         {content.imageUrl.trim() === '' ? null : (
           <Image src={content.imageUrl} alt="" radius="sm" mb="xs" />
         )}
         <Text size="sm">{nodes}</Text>
       </Paper>
-      {buttons.map((b, i) => (
-        <Paper key={i} withBorder radius="sm" py={4} px="sm" ta="center">
-          <Text size="sm" c="blue">
-            {b.label}
-          </Text>
-        </Paper>
-      ))}
+      {[...buttons.map((b) => b.label), content.unsubscribeButton]
+        .filter((label) => label !== '')
+        .map((label, i) => (
+          <Paper key={i} withBorder radius="sm" py={4} px="sm" ta="center">
+            <Text size="sm" c="blue">
+              {label}
+            </Text>
+          </Paper>
+        ))}
     </Stack>
   )
 }

@@ -5,10 +5,13 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
+	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/sending/capturedmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
@@ -22,7 +25,7 @@ import (
 // pinewoodInboxModule sends Pinewood's marketing through its default, its Test inbox: the real
 // provider keeping Captured messages, with the 200 a day the Integration row reports, on a clock the
 // test moves, with the settings cfg.
-func pinewoodInboxModule(t *testing.T, env *testhelper.TestEnv, c *testhelper.Clock, cfg outboundmessages.Config) *outboundmessages.Module {
+func pinewoodInboxModule(t *testing.T, env *testhelper.TestEnv, cfg outboundmessages.Config) *outboundmessages.Module {
 	t.Helper()
 	s := env.DB.Scoped(fixtures.PinewoodID)
 	built, err := inbox.Descriptor().Build(nil, messaging.Deps{
@@ -35,10 +38,10 @@ func pinewoodInboxModule(t *testing.T, env *testhelper.TestEnv, c *testhelper.Cl
 		env.Bus,
 		testhelper.Module[*holds.Holds](env),
 		senders{sender: sender},
-		messagetoken.New("test-secret", "http://local", time.Now), env.OutboundModules(env.Bus, c.Now),
+		messagetoken.New("test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env),
 		outboundmessages.Deps{},
 		cfg,
-		c.Now,
+		testhelper.Module[app.Clock](env),
 	)
 }
 
@@ -53,15 +56,18 @@ func sendToReader(t *testing.T, env *testhelper.TestEnv, m *outboundmessages.Mod
 // The Test inbox accepts 200 messages in a rolling 24 hours: the 201st of a Broadcast or an
 // Automation is Deferred like any rate-limited send, and is sent once capacity returns.
 func TestTestInboxDefersTheMessageAfterItsDailyCeilingAndSendsItLater(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
 	c := startClock()
-	m := pinewoodInboxModule(t, env, c, outboundmessages.Config{})
+	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
+	ctx := t.Context()
+	m := pinewoodInboxModule(t, env, outboundmessages.Config{})
 	s := env.DB.Scoped(fixtures.PinewoodID)
 	sendTo := func(key string) outboundmessages.Result { return sendToReader(t, env, m, key) }
 
+	accepted := make([]int64, 0, inbox.PerDay+1)
 	for i := range inbox.PerDay {
-		require.Equalf(t, outboundmessages.Sent, sendTo(fmt.Sprintf("bc:%d", i)).Outcome, "message %d", i+1)
+		res := sendTo(fmt.Sprintf("bc:%d", i))
+		require.Equalf(t, outboundmessages.Sent, res.Outcome, "message %d", i+1)
+		accepted = append(accepted, res.MessageID)
 	}
 
 	res := sendTo("bc:201")
@@ -70,17 +76,23 @@ func TestTestInboxDefersTheMessageAfterItsDailyCeilingAndSendsItLater(t *testing
 	assert.Zero(t, res.MessageID, "a Deferral leaves no Outbound message")
 
 	c.Advance(res.Wait)
-	assert.Equal(t, outboundmessages.Sent, sendTo("bc:201").Outcome, "sent later with the same key")
-	kept := s.CapturedMessage().Query().Where(capturedmessage.IntegrationID(fixtures.IntegrationPinewoodInboxID)).CountX(ctx)
-	assert.GreaterOrEqual(t, kept, inbox.PerDay, "every accepted message was captured")
+	later := sendTo("bc:201")
+	assert.Equal(t, outboundmessages.Sent, later.Outcome, "sent later with the same key")
+	accepted = append(accepted, later.MessageID)
+	kept := s.CapturedMessage().Query().
+		Where(capturedmessage.IntegrationID(fixtures.IntegrationPinewoodInboxID), capturedmessage.OutboundMessageIDIn(accepted...)).
+		AllX(ctx)
+	keptIDs := lo.Map(kept, func(c *ent.CapturedMessage, _ int) int64 { return *c.OutboundMessageID })
+	// The Workspace keeps its newest inbox.PerDay Captured messages: the 201st pushed the first out.
+	assert.ElementsMatch(t, accepted[1:], keptIDs, "every accepted message was captured")
 }
 
 // A lower limit the user sets on the Test inbox applies as for any Integration.
 func TestTestInboxHonoursALowerUserLimit(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
 	c := startClock()
-	m := pinewoodInboxModule(t, env, c, outboundmessages.Config{})
+	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
+	ctx := t.Context()
+	m := pinewoodInboxModule(t, env, outboundmessages.Config{})
 	env.DB.Integration.UpdateOneID(fixtures.IntegrationPinewoodInboxID).SetMaxPerDay(2).ExecX(ctx)
 	sendTo := func(key string) outboundmessages.Result { return sendToReader(t, env, m, key) }
 

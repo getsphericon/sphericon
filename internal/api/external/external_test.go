@@ -1,12 +1,15 @@
 package external_test
 
 import (
+	"fmt"
 	"net/http"
 	"sort"
+	"strconv"
 	"testing"
 	"time"
 
 	"github.com/go-faster/jx"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -81,8 +84,9 @@ func TestExternalContactsCreatePublishesContactCreated(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	n := env.QueuedCount(t, systemevent.ContactCreated, map[string]any{"email": "published@example.com", "contactId": created.ID})
-	assert.Equal(t, 1, n, "contact.created published once")
+	published := env.QueuedMatching(t, systemevent.ContactCreated, map[string]any{"email": "published@example.com"})
+	publishedIDs := lo.Map(published, func(m testhelper.QueuedMessage, _ int) string { return fmt.Sprint(m.Data["contactId"]) })
+	assert.Equal(t, []string{strconv.FormatInt(int64(created.ID), 10)}, publishedIDs, "contact.created published once")
 }
 
 func TestExternalAuthAndScopes(t *testing.T) {
@@ -135,7 +139,8 @@ func TestExternalEventsCreate(t *testing.T) {
 	// token's workspace, with every optional field carried as-is.
 	byID := map[string]collectedRow{}
 	rows := queuedCollected(t, env)
-	require.Len(t, rows, 2)
+	subjects := lo.Map(rows, func(r collectedRow, _ int) string { return r.event.SubjectID })
+	require.ElementsMatch(t, []string{"user:dave@example.com", "user:erin@example.com"}, subjects)
 	for _, r := range rows {
 		assert.EqualValues(t, fixtures.AcmeID, r.envelope.WorkspaceID) // token belongs to Acme
 		byID[r.event.SubjectID] = r
@@ -219,8 +224,8 @@ func TestExternalEventsWorkspaceIsolation(t *testing.T) {
 	})
 	require.NoError(t, err)
 	rows := queuedCollected(t, env)
-	require.Len(t, rows, 1)
-	assert.Equal(t, "user:fred@example.com", rows[0].event.SubjectID)
+	subjects := lo.Map(rows, func(r collectedRow, _ int) string { return r.event.SubjectID })
+	require.Equal(t, []string{"user:fred@example.com"}, subjects)
 	assert.EqualValues(t, fixtures.AcmeID, rows[0].envelope.WorkspaceID)
 }
 

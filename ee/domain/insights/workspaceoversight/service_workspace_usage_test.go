@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -15,10 +16,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func readWorkspaceUsage(t *testing.T, c *serviceapi.Client, id string, period serviceapi.OptString) *serviceapi.WorkspaceUsageResource {
+func readWorkspaceUsage(t *testing.T, c *serviceapi.Client, id int64, period serviceapi.OptString) *serviceapi.WorkspaceUsageResource {
 	t.Helper()
 	got, err := c.ServiceWorkspaceUsageGet(t.Context(), serviceapi.ServiceWorkspaceUsageGetParams{
-		WorkspaceId: serviceapi.WorkspaceId(id), Period: period,
+		WorkspaceId: serviceapi.EntityId(id), Period: period,
 	})
 	require.NoError(t, err)
 	return got
@@ -42,28 +43,32 @@ func TestAServiceReadsOneWorkspacesLiveUsageWithItsInFlightSends(t *testing.T) {
 	// claim is moved out of the period.
 	h.env.ClaimOutbound(t.Context(), fixtures.AcmeID, fixtures.OutboundMessageStaleClaimID, now.AddDate(0, -2, 0))
 	h.env.RefreshUsage(t, now)
-	first := readWorkspaceUsage(t, h.env.ServiceClient(t, primary), fixtures.AcmePublicID, serviceapi.OptString{})
+	first := readWorkspaceUsage(t, h.env.ServiceClient(t, primary), fixtures.AcmeID, serviceapi.OptString{})
 	before := figureOf(t, first, serviceapi.UsageMetricEmailsSent)
 	inFlightBefore := figureOf(t, first, serviceapi.UsageMetricInFlightSends)
 
 	h.env.ClaimOutbound(t.Context(), fixtures.AcmeID, fixtures.OutboundMessageStaleClaimID, now)
 	h.env.RefreshUsage(t, now)
 
-	got := readWorkspaceUsage(t, h.env.ServiceClient(t, primary), fixtures.AcmePublicID, serviceapi.OptString{})
+	got := readWorkspaceUsage(t, h.env.ServiceClient(t, primary), fixtures.AcmeID, serviceapi.OptString{})
 	assert.Equal(t, usages.PeriodOf(now).Format("2006-01"), got.Period)
-	assert.Equal(t, serviceapi.WorkspaceId(fixtures.AcmePublicID), got.WorkspaceId)
+	assert.EqualValues(t, fixtures.AcmeID, got.WorkspaceId)
 	sent := figureOf(t, got, serviceapi.UsageMetricEmailsSent)
 	assert.False(t, sent.Final)
 	assert.WithinDuration(t, now, time.Time(sent.ComputedAt), time.Minute)
 	assert.Equal(t, before.Value, sent.Value, "the in-flight send is not counted as sent")
-	assert.Equal(t, inFlightBefore.Value+1, figureOf(t, got, serviceapi.UsageMetricInFlightSends).Value)
-	assert.Len(t, got.Figures, 3, "one figure per metric, nothing about price or plan")
+	inFlight := figureOf(t, got, serviceapi.UsageMetricInFlightSends)
+	assert.Equal(t, inFlightBefore.Value+1, inFlight.Value)
+	metrics := lo.Map(got.Figures, func(f serviceapi.UsageFigure, _ int) serviceapi.UsageMetric { return f.Metric })
+	assert.ElementsMatch(t, []serviceapi.UsageMetric{
+		serviceapi.UsageMetricEmailsSent, serviceapi.UsageMetricInFlightSends, serviceapi.UsageMetricContacts,
+	}, metrics, "one figure per metric, nothing about price or plan")
 }
 
 func TestAServiceReadsOneWorkspacesClosedPeriodAsFinalSnapshots(t *testing.T) {
 	h := newHarness(t)
 
-	got := readWorkspaceUsage(t, h.env.ServiceClient(t, primary), fixtures.AcmePublicID, serviceapi.NewOptString("2025-12")) // AcmeUsageSnapshot
+	got := readWorkspaceUsage(t, h.env.ServiceClient(t, primary), fixtures.AcmeID, serviceapi.NewOptString("2025-12")) // AcmeUsageSnapshot
 
 	assert.Equal(t, "2025-12", got.Period)
 	require.NotEmpty(t, got.Figures)
@@ -75,7 +80,7 @@ func TestAServiceReadsOneWorkspacesClosedPeriodAsFinalSnapshots(t *testing.T) {
 func TestReadingTheUsageOfAnUnknownWorkspaceIsNotFound(t *testing.T) {
 	h := newHarness(t)
 
-	_, err := h.env.ServiceClient(t, primary).ServiceWorkspaceUsageGet(t.Context(), serviceapi.ServiceWorkspaceUsageGetParams{WorkspaceId: "NoSuchId"})
+	_, err := h.env.ServiceClient(t, primary).ServiceWorkspaceUsageGet(t.Context(), serviceapi.ServiceWorkspaceUsageGetParams{WorkspaceId: 999999})
 	testhelper.ServiceRefusal(t, err, http.StatusNotFound)
 }
 
@@ -88,7 +93,8 @@ func TestReadingOneWorkspacesUsageNeedsTheReadUsageScope(t *testing.T) {
 	h.env.Internal.ServeHTTP(rec, req)
 	assert.Equal(t, http.StatusForbidden, rec.Code)
 
-	assert.NotNil(t, readWorkspaceUsage(t, h.env.ServiceClient(t, readOnly), fixtures.AcmePublicID, serviceapi.OptString{}))
+	got := readWorkspaceUsage(t, h.env.ServiceClient(t, readOnly), fixtures.AcmeID, serviceapi.OptString{})
+	assert.NotNil(t, got)
 }
 
 func TestWithoutALicenseTheWorkspaceUsageRouteIsNotServed(t *testing.T) {

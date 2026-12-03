@@ -29,8 +29,6 @@ const (
 	FieldLatestRelease = "latest_release"
 	// FieldLatestReleaseCheckedAt holds the string denoting the latest_release_checked_at field in the database.
 	FieldLatestReleaseCheckedAt = "latest_release_checked_at"
-	// FieldIDKey holds the string denoting the id_key field in the database.
-	FieldIDKey = "id_key"
 	// Table holds the table name of the instancestate in the database.
 	Table = "instance_state"
 )
@@ -46,7 +44,6 @@ var Columns = []string{
 	FieldLastReportSentAt,
 	FieldLatestRelease,
 	FieldLatestReleaseCheckedAt,
-	FieldIDKey,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -70,8 +67,6 @@ var (
 	DefaultInstanceID func() string
 	// DefaultTelemetryEnabled holds the default value on creation for the "telemetry_enabled" field.
 	DefaultTelemetryEnabled bool
-	// DefaultIDKey holds the default value on creation for the "id_key" field.
-	DefaultIDKey func() []byte
 )
 
 // OrderOption defines the ordering options for the InstanceState queries.

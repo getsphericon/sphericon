@@ -8,6 +8,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import { Route as templatesEditRoute } from '../../routes/workspaces/$workspaceId/templates/$templateId/edit.tsx'
 import { Route as templatesCreateRoute } from '../../routes/workspaces/$workspaceId/templates/new.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { hex, TIMESTAMPS, UNSAVED_BRAND_KIT, testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
@@ -17,7 +18,7 @@ import { worker } from '../../test/worker.ts'
 import { TemplateCreatePage, TemplateEditPage } from './resource.tsx'
 
 const EDIT_ROUTE = routeMount(templatesEditRoute, {
-  workspaceId: 'TestWs01',
+  workspaceId: '101',
   templateId: testId(7),
 })
 
@@ -63,7 +64,8 @@ test('saving a message written in the editor sends its document unchanged and no
   const bodies = captureUpdates(WITH_DOC)
 
   const { screen } = await renderWithRouter(<TemplateEditPage />, EDIT_ROUTE)
-  await expect.element(screen.getByRole('button', { name: 'Insert variable' })).toBeEnabled()
+  await expect.element(screen.getByRole('button', { name: 'Insert a merge tag' })).toBeEnabled()
+  await expectAccessible()
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect
@@ -79,8 +81,8 @@ test.each(['first_name', 'telegram_start_url'])(
     const bodies = captureUpdates(WITH_DOC)
 
     const { screen } = await renderWithRouter(<TemplateEditPage />, EDIT_ROUTE)
-    await expect.element(screen.getByRole('button', { name: 'Insert variable' })).toBeEnabled()
-    await screen.getByRole('button', { name: 'Insert variable' }).click()
+    await expect.element(screen.getByRole('button', { name: 'Insert a merge tag' })).toBeEnabled()
+    await screen.getByRole('button', { name: 'Insert a merge tag' }).click()
     await screen.getByRole('menuitem', { name: tag }).click()
     await screen.getByRole('button', { name: 'Save' }).click()
 
@@ -131,11 +133,11 @@ test('a new message is authored in the Brand kit and its palette is written into
 
   const { screen } = await renderWithRouter(
     <TemplateCreatePage />,
-    routeMount(templatesCreateRoute, { workspaceId: 'TestWs01' }),
+    routeMount(templatesCreateRoute, { workspaceId: '101' }),
   )
   await screen.getByLabelText('Name', { exact: false }).fill('Branded')
-  await expect.element(screen.getByRole('button', { name: 'Insert variable' })).toBeEnabled()
-  await screen.getByRole('button', { name: 'Insert variable' }).click()
+  await expect.element(screen.getByRole('button', { name: 'Insert a merge tag' })).toBeEnabled()
+  await screen.getByRole('button', { name: 'Insert a merge tag' }).click()
   await screen.getByRole('menuitem', { name: 'first_name' }).click()
   await screen.getByRole('button', { name: 'Save' }).click()
 

@@ -19,7 +19,7 @@ func TestSiteEnrollmentsShowWhyAnEnrollmentFailed(t *testing.T) {
 	ctx := t.Context()
 
 	listed, err := c.SiteEnrollmentsList(ctx, siteapi.SiteEnrollmentsListParams{
-		WorkspaceId:  fixtures.AcmePublicID,
+		WorkspaceId:  fixtures.AcmeID,
 		AutomationId: siteapi.EntityId(fixtures.AutomationNotifySlackID),
 		Status:       siteapi.NewOptEnrollmentStatus(siteapi.EnrollmentStatusFailed),
 	})
@@ -35,14 +35,14 @@ func TestSiteEnrollmentsShowWhyAnEnrollmentFailed(t *testing.T) {
 	assert.Equal(t, "upstream unavailable, try again later", f.Excerpt.Or(""))
 
 	_, err = c.SiteEnrollmentsGet(ctx, siteapi.SiteEnrollmentsGetParams{
-		WorkspaceId:  fixtures.AcmePublicID,
+		WorkspaceId:  fixtures.AcmeID,
 		AutomationId: siteapi.EntityId(fixtures.AutomationNotifySlackID),
 		EnrollmentId: siteapi.EntityId(fixtures.AutomationRunHTTPFailedID),
 	})
 	require.NoError(t, err)
 
 	_, err = c.SiteEnrollmentsList(ctx, siteapi.SiteEnrollmentsListParams{
-		WorkspaceId: fixtures.AcmePublicID, AutomationId: siteapi.EntityId(fixtures.AutomationGlobexID),
+		WorkspaceId: fixtures.AcmeID, AutomationId: siteapi.EntityId(fixtures.AutomationGlobexID),
 	})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
@@ -54,17 +54,17 @@ func TestSiteSkippedEntriesOfAContact(t *testing.T) {
 	ctx := t.Context()
 
 	listed, err := c.SiteSkippedEntriesList(ctx, siteapi.SiteSkippedEntriesListParams{
-		WorkspaceId:  fixtures.AcmePublicID,
+		WorkspaceId:  fixtures.AcmeID,
 		AutomationId: siteapi.EntityId(fixtures.AutomationWelcomeSeriesID),
 		ContactId:    siteapi.NewOptEntityId(siteapi.EntityId(fixtures.ContactEmmaID)),
 	})
 	require.NoError(t, err)
-	require.Len(t, listed.Items, 1)
-	assert.Equal(t, siteapi.EntityId(fixtures.SkippedEntryWelcomeEmmaID), listed.Items[0].ID)
+	skippedIDs := lo.Map(listed.Items, func(e siteapi.SkippedEntryResource, _ int) siteapi.EntityId { return e.ID })
+	require.Equal(t, []siteapi.EntityId{siteapi.EntityId(fixtures.SkippedEntryWelcomeEmmaID)}, skippedIDs)
 	assert.Equal(t, siteapi.SkippedEntryReasonActiveEnrollment, listed.Items[0].Reason)
 
 	_, err = c.SiteSkippedEntriesList(ctx, siteapi.SiteSkippedEntriesListParams{
-		WorkspaceId: fixtures.AcmePublicID, AutomationId: siteapi.EntityId(fixtures.AutomationGlobexID),
+		WorkspaceId: fixtures.AcmeID, AutomationId: siteapi.EntityId(fixtures.AutomationGlobexID),
 	})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
@@ -76,7 +76,7 @@ func TestSiteEnrollmentsShowTheAnniversaryYearOfADateTrigger(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	dated, err := c.SiteEnrollmentsGet(t.Context(), siteapi.SiteEnrollmentsGetParams{
-		WorkspaceId:  fixtures.AcmePublicID,
+		WorkspaceId:  fixtures.AcmeID,
 		AutomationId: siteapi.EntityId(fixtures.AutomationBirthdayGreetingID),
 		EnrollmentId: siteapi.EntityId(fixtures.AutomationRunBirthdayGreetingAliceID),
 	})
@@ -84,7 +84,8 @@ func TestSiteEnrollmentsShowTheAnniversaryYearOfADateTrigger(t *testing.T) {
 
 	occurrence, ok := dated.Occurrence.Get()
 	require.True(t, ok)
-	assert.JSONEq(t, `{"recurrence":"yearly","year":2026}`, testhelper.JSONOf(t, &occurrence))
+	occurrenceJSON := testhelper.JSONOf(t, &occurrence)
+	assert.JSONEq(t, `{"recurrence":"yearly","year":2026}`, occurrenceJSON)
 }
 
 // An Enrollment of a once date Trigger carries the once date's one occurrence, and no year
@@ -94,13 +95,14 @@ func TestSiteEnrollmentsShowTheOnceOccurrence(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	listed, err := c.SiteEnrollmentsList(t.Context(), siteapi.SiteEnrollmentsListParams{
-		WorkspaceId: fixtures.AcmePublicID, AutomationId: siteapi.EntityId(fixtures.AutomationRenewalNoticeID),
+		WorkspaceId: fixtures.AcmeID, AutomationId: siteapi.EntityId(fixtures.AutomationRenewalNoticeID),
 	})
 	require.NoError(t, err)
 
-	require.Len(t, listed.Items, 1)
-	assert.Equal(t, siteapi.EntityId(fixtures.AutomationRunRenewalNoticeAliceID), listed.Items[0].ID)
+	enrollmentIDs := lo.Map(listed.Items, func(e siteapi.EnrollmentResource, _ int) siteapi.EntityId { return e.ID })
+	require.Equal(t, []siteapi.EntityId{siteapi.EntityId(fixtures.AutomationRunRenewalNoticeAliceID)}, enrollmentIDs)
 	occurrence, ok := listed.Items[0].Occurrence.Get()
 	require.True(t, ok)
-	assert.JSONEq(t, `{"recurrence":"once"}`, testhelper.JSONOf(t, &occurrence))
+	occurrenceJSON := testhelper.JSONOf(t, &occurrence)
+	assert.JSONEq(t, `{"recurrence":"once"}`, occurrenceJSON)
 }

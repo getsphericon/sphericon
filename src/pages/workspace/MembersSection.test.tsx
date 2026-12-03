@@ -19,6 +19,7 @@ import type {
   SiteWorkspaceResource,
 } from '../../generated/site/types.gen.ts'
 import { Route as teamRoute } from '../../routes/workspaces/$workspaceId/settings/team.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId, workspace as workspacePayload } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -66,7 +67,6 @@ const ME = {
   timezone: null,
   regionalFormat: null,
   signupSurveyDue: false,
-  acceptancesPending: [],
   createdAt: '2026-01-01T00:00:00Z',
 }
 const me = () => handleSiteUserGetMe({ body: ME })
@@ -81,11 +81,12 @@ test('switches between members and pending invitations on the team page', async 
   )
 
   await expect.element(screen.getByText(member.email)).toBeVisible()
+  await expectAccessible()
   await screen.getByRole('tab', { name: 'Pending invitations' }).click()
   await expect.element(screen.getByText(invitation.email)).toBeVisible()
-  await expect.element(screen.getByRole('button', { name: 'Invite' })).toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'Invite member' })).toBeVisible()
   await expect
-    .element(screen.getByRole('tabpanel').getByRole('button', { name: 'Invite' }))
+    .element(screen.getByRole('tabpanel').getByRole('button', { name: 'Invite member' }))
     .not.toBeInTheDocument()
   await expect.element(screen.getByText(member.email)).not.toBeInTheDocument()
   await screen.getByRole('tab', { name: 'Members' }).click()
@@ -99,7 +100,9 @@ test('hides the invite action without permission to manage members', async () =>
     routeMount(teamRoute, { workspaceId: workspace.id }),
   )
   await expect.element(screen.getByText(member.email)).toBeVisible()
-  await expect.element(screen.getByRole('button', { name: 'Invite' })).not.toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('button', { name: 'Invite member' }))
+    .not.toBeInTheDocument()
 })
 
 test('labels how a member got in', async () => {
@@ -122,25 +125,22 @@ test('invites a member and reveals the invite link', async () => {
   worker.use(
     ...members(),
     handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteInvitationsCreate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json(
-        { inviteUrl: 'https://app.test/invite/abc', resource: invitation },
-        { status: 201 },
-      )
-    }),
+    handleSiteInvitationsCreate(
+      recording(bodies, { inviteUrl: 'https://app.test/invite/abc', resource: invitation }, 201),
+    ),
   )
   const { screen } = await renderWithRouter(
     <TeamPage />,
     routeMount(teamRoute, { workspaceId: workspace.id }),
   )
 
-  await screen.getByRole('button', { name: 'Invite' }).click()
+  await screen.getByRole('button', { name: 'Invite member' }).click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Email/).fill(' new@example.com ')
   await dialog.getByRole('button', { name: 'Invite' }).click()
 
   await expect.element(screen.getByText('https://app.test/invite/abc')).toBeInTheDocument()
+  await expectAccessible()
   expect(bodies).toEqual([{ email: 'new@example.com', role: 'member' }])
 
   // Closing the modal drops the link.
@@ -163,6 +163,8 @@ test('revokes an invitation after confirmation', async () => {
 
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Revoke' }).click()
+  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Delete' }).click()
 
   await expect.poll(() => revoked).toBe(true)
@@ -253,6 +255,8 @@ test('a member with second_factor:manage resets another member Second factor', a
 
   await screen.getByRole('button', { name: 'More actions' }).last().click()
   await screen.getByRole('menuitem', { name: 'Reset 2FA' }).click()
+  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Reset' }).click()
 
   await expect.poll(() => reset).toBe(true)

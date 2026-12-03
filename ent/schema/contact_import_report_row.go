@@ -2,6 +2,7 @@ package schema
 
 import (
 	"entgo.io/ent"
+	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
@@ -20,11 +21,7 @@ type ContactImportReportRow struct {
 }
 
 func (ContactImportReportRow) Annotations() []schema.Annotation {
-	a := TableWithEnumChecks("contact_import_report_rows", ContactImportReportRow{}.Fields())
-	a.Checks["contact_import_report_rows_cells_check"] = jsonCheck("cells", "array")
-	a.Checks["contact_import_report_rows_issues_check"] = jsonCheck("issues", "array")
-	a.Checks["contact_import_report_rows_row_check"] = "row >= 1"
-	return []schema.Annotation{a}
+	return []schema.Annotation{entsql.Annotation{Table: "contact_import_report_rows"}}
 }
 
 func (ContactImportReportRow) Mixin() []ent.Mixin {

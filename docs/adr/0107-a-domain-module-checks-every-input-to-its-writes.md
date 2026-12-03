@@ -44,7 +44,7 @@ caller remembered it:
   - `orders`' own `RefusalError` type;
   - a bare `errors.New` that a handler maps by hand.
 - **The Email case is kept four ways:**
-  - `emailcase.Hook` with CHECK constraints for Users, Invitations and Contacts;
+  - `emailcase.Hook` for Users, Invitations and Contacts;
   - `throttle.NormalizeEmail` for Staff members and Invitations;
   - `suppressions.NormalizeDestination`;
   - a private copy each in `contacts` and in the `contacterasure` use case.
@@ -80,13 +80,11 @@ caller remembered it:
   - A kernel function trims and lower-cases an address.
   - Every owner of an address column calls it on write and on every lookup by address, so `throttle`,
     `suppressions`, `contacts` and `contacterasure` lose their copies.
-  - Every column that stores an address has the lower-case CHECK, so a write that skips the function
-    fails.
   - `emailcase.Hook` is removed: with one writer per table, the hook only guarded the owner against
-    itself, which the CHECK does loudly.
+    itself.
 - **A schema validator is a backstop.** ent's validators (`NotEmpty`, `MaxLen`) stay. One that fires
-  means the module missed a check, so it is a fault (500), like a CHECK (ADR 0106). The
-  `ent.ValidationError` case leaves `problem`.
+  means the module missed a check, so it is a fault (500). The `ent.ValidationError` case leaves
+  `problem`.
 - **One form of refusal: the `validation` constructors.**
   - These are `Refuse`, `RefuseField`, the `Conflict` ones and `Fields` for several fields at once.
   - The `validation.Error` literal, the `validation.Form` tags, `orders`' type and refusals made with

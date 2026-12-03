@@ -35,7 +35,7 @@ type ClearHoldInput struct {
 //
 // The service endpoints scope over the one Workspace the call names, after its row is
 // loaded (docs/architecture/workspace-scoping.md, list item 7).
-func (m *Module) SetHold(ctx context.Context, workspaceID string, in SetHoldInput) (HoldChange, error) {
+func (m *Module) SetHold(ctx context.Context, workspaceID int64, in SetHoldInput) (HoldChange, error) {
 	if err := m.licensed(); err != nil {
 		return HoldChange{}, err
 	}
@@ -48,7 +48,7 @@ func (m *Module) SetHold(ctx context.Context, workspaceID string, in SetHoldInpu
 
 // ClearHold removes the hold under in.Key. Clearing a missing hold succeeds. It is recorded
 // in the Audit log under the credential's name. ErrWorkspaceNotFound for an unknown Workspace.
-func (m *Module) ClearHold(ctx context.Context, workspaceID string, in ClearHoldInput) (HoldChange, error) {
+func (m *Module) ClearHold(ctx context.Context, workspaceID int64, in ClearHoldInput) (HoldChange, error) {
 	if err := m.licensed(); err != nil {
 		return HoldChange{}, err
 	}
@@ -61,7 +61,7 @@ func (m *Module) ClearHold(ctx context.Context, workspaceID string, in ClearHold
 
 // ActiveHolds lists the holds of a Workspace that are active now, by key.
 // ErrWorkspaceNotFound for an unknown Workspace.
-func (m *Module) ActiveHolds(ctx context.Context, workspaceID string) ([]*ent.Hold, error) {
+func (m *Module) ActiveHolds(ctx context.Context, workspaceID int64) ([]*ent.Hold, error) {
 	if err := m.licensed(); err != nil {
 		return nil, err
 	}
@@ -83,7 +83,7 @@ func (m *Module) holdsOf(ctx context.Context, s *ent.Scoped) ([]*ent.Hold, error
 }
 
 // holdScope loads the Workspace row and scopes over it, acting as the credential.
-func (m *Module) holdScope(ctx context.Context, cred *ent.ServiceCredential, workspaceID string) (*ent.Scoped, error) {
+func (m *Module) holdScope(ctx context.Context, cred *ent.ServiceCredential, workspaceID int64) (*ent.Scoped, error) {
 	s, err := m.scopeOver(ctx, workspaceID)
 	if err != nil {
 		return nil, err

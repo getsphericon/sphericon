@@ -8,6 +8,7 @@ import type {
   SiteSetEngagementTrackingDefaultInput,
   SiteWorkspaceResource,
 } from '../../../generated/site/types.gen.ts'
+import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../../test/payloads.ts'
 import { recording } from '../../../test/recording.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
@@ -16,7 +17,7 @@ import { EngagementTrackingDefaultSection } from './EngagementTrackingDefaultSec
 
 const workspace = (over: Partial<SiteWorkspaceResource> = {}): SiteWorkspaceResource =>
   workspacePayload({
-    id: 'AcmeWs01',
+    id: '1',
     revision: 3,
     permissions: ['workspace:update'],
     role: 'admin',
@@ -37,8 +38,9 @@ test('turning the tracking default to dont_track says what it withdraws, then se
   )
 
   await expect
-    .element(screen.getByText('Track: every recipient is tracked unless they refused.'))
+    .element(screen.getByText('Track: every recipient is tracked unless they refused'))
     .toBeInTheDocument()
+  await expectAccessible()
   await screen.getByRole('button', { name: 'Track only those who agree' }).click()
   await expect
     .element(screen.getByText(/messages already sent to recipients who did not grant/))
@@ -46,6 +48,7 @@ test('turning the tracking default to dont_track says what it withdraws, then se
   await expect
     .element(screen.getByText(/the opens and clicks recorded of them are kept/))
     .toBeInTheDocument()
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Change' }).click()
 
   await expect.poll(() => sent).toEqual([{ revision: 3, engagementTrackingDefault: 'dont_track' }])
@@ -62,9 +65,7 @@ test('a member sees the tracking default and cannot change it', async () => {
   const { screen } = await renderWithRouter(<EngagementTrackingDefaultSection workspace={member} />)
 
   await expect
-    .element(
-      screen.getByText("Don't track: only recipients who granted their consent are tracked."),
-    )
+    .element(screen.getByText("Don't track: only recipients who granted their consent are tracked"))
     .toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: /Track/ })).not.toBeInTheDocument()
 })

@@ -24,14 +24,16 @@ func TestTheReviewsHostsAndPerRecipientURLsReachAnAgentWrapped(t *testing.T) {
 		Content: testhelper.SiteEmailEdit(siteapi.EmailBroadcastContentInput{
 			Body: siteapi.NewOptString(`<p><a href="https://news.shopfront.io/">read</a><a href="https://{{ shop_host }}/offer">yours</a></p>`),
 		}),
-	}, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(id)})
+	}, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 	s := env.MCPClient(t, env.ConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeBroadcastsRead))
 
 	res := call(t, s, "broadcasts_review", map[string]any{"id": testhelper.ID(id)})
 
-	require.False(t, res.IsError, text(t, res))
-	review := decode(t, text(t, res))
-	assert.Equal(t, map[string]any{"host": wrapped("news.shopfront.io"), "new": true, "uses": []any{"link"}}, item(t, review, "hosts", 0))
-	assert.Equal(t, map[string]any{"url": wrapped("https://{{ shop_host }}/offer"), "new": false, "uses": []any{"link"}}, item(t, review, "hosts", 1))
+	require.False(t, res.IsError, res.Text)
+	review := decode(t, res.Text)
+	firstHost := item(t, review, "hosts", 0)
+	assert.Equal(t, map[string]any{"host": wrapped("news.shopfront.io"), "new": true, "uses": []any{"link"}}, firstHost)
+	secondHost := item(t, review, "hosts", 1)
+	assert.Equal(t, map[string]any{"url": wrapped("https://{{ shop_host }}/offer"), "new": false, "uses": []any{"link"}}, secondHost)
 }

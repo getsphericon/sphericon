@@ -8,37 +8,20 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
-// UsageEntry is one Workspace's stored figures for a Usage period, under the Workspace's id.
-type UsageEntry struct {
-	// WorkspaceID is the Workspace's id (ADR 0043), the address the service responses name.
-	WorkspaceID string
-	Usage       usages.WorkspaceUsage
-}
-
 // UsageList is a page of every Workspace's stored figures for a Usage period (the current one
-// when period is zero), each under its Workspace's id. It reads tenant metadata through the raw
+// when period is zero). It reads tenant metadata through the raw
 // client and never recounts.
-func (m *Module) UsageList(ctx context.Context, period time.Time, p pagination.Params) (pagination.Page[UsageEntry], error) {
+func (m *Module) UsageList(ctx context.Context, period time.Time, p pagination.Params) (pagination.Page[usages.WorkspaceUsage], error) {
 	if err := m.licensed(); err != nil {
-		return pagination.Page[UsageEntry]{}, err
+		return pagination.Page[usages.WorkspaceUsage]{}, err
 	}
-	page, err := m.usage.List(ctx, m.usagePeriod(period), p)
-	if err != nil {
-		return pagination.Page[UsageEntry]{}, err
-	}
-	publicIDs, err := publicIDsOf(ctx, m, page.Items, func(w usages.WorkspaceUsage) int64 { return w.WorkspaceID })
-	if err != nil {
-		return pagination.Page[UsageEntry]{}, err
-	}
-	return page.Map(func(w usages.WorkspaceUsage) UsageEntry {
-		return UsageEntry{WorkspaceID: publicIDs[w.WorkspaceID], Usage: w}
-	}), nil
+	return m.usage.List(ctx, m.usagePeriod(period), p)
 }
 
 // WorkspaceUsage reads one Workspace's stored figures for a Usage period (the current one when
 // period is zero), scoped over the one Workspace the call names after its row is loaded.
 // ErrWorkspaceNotFound for an unknown Workspace.
-func (m *Module) WorkspaceUsage(ctx context.Context, workspaceID string, period time.Time) (usages.WorkspaceUsage, error) {
+func (m *Module) WorkspaceUsage(ctx context.Context, workspaceID int64, period time.Time) (usages.WorkspaceUsage, error) {
 	if err := m.licensed(); err != nil {
 		return usages.WorkspaceUsage{}, err
 	}

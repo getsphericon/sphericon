@@ -112,13 +112,15 @@ func TestCodeExchangeIssuesAnExpiringTokenAndARefreshToken(t *testing.T) {
 
 func TestAnExpiredAccessTokenIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
-	require.NotEqual(t, http.StatusUnauthorized, mcpStatus(t, env, valsConnection))
+	live := mcpStatus(t, env, valsConnection)
+	require.NotEqual(t, http.StatusUnauthorized, live)
 
 	row := connection(t, env, fixtures.VehementOwnerConnectionID)
 	_, err := env.DB.ApiToken.UpdateOneID(row.ID).SetExpiresAt(row.CreatedAt.Add(-time.Minute)).Save(t.Context())
 	require.NoError(t, err)
 
-	assert.Equal(t, http.StatusUnauthorized, mcpStatus(t, env, valsConnection))
+	expired := mcpStatus(t, env, valsConnection)
+	assert.Equal(t, http.StatusUnauthorized, expired)
 }
 
 func TestRefreshRotatesTheTokenInPlace(t *testing.T) {
@@ -139,8 +141,10 @@ func TestRefreshRotatesTheTokenInPlace(t *testing.T) {
 	after := connection(t, env, fixtures.VehementOwnerConnectionID)
 	assert.Nil(t, after.RevokedAt)
 	assert.NotEqual(t, before.SecretHash, after.SecretHash)
-	assert.Equal(t, http.StatusUnauthorized, mcpStatus(t, env, valsConnection))
-	assert.NotEqual(t, http.StatusUnauthorized, mcpStatus(t, env, second.AccessToken))
+	oldStatus := mcpStatus(t, env, valsConnection)
+	assert.Equal(t, http.StatusUnauthorized, oldStatus)
+	newStatus := mcpStatus(t, env, second.AccessToken)
+	assert.NotEqual(t, http.StatusUnauthorized, newStatus)
 
 	// The old refresh token is kept, used, so a replay is recognised.
 	spent, err := env.DB.OAuthRefreshToken.Query().
@@ -159,12 +163,15 @@ func TestRefreshNarrowsTheGrantForGood(t *testing.T) {
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 	narrowed := decodeToken(t, rec)
 	assert.Equal(t, "segments:read", narrowed.Scope)
-	assert.Equal(t, []string{"segments:read"}, connection(t, env, fixtures.VehementOwnerConnectionID).Scopes)
+	row := connection(t, env, fixtures.VehementOwnerConnectionID)
+	assert.Equal(t, []string{"segments:read"}, row.Scopes)
 
 	// It cannot be widened back to the original scopes.
 	wider := refreshForm(narrowed.RefreshToken)
 	wider.Set("scope", "contacts:read segments:read")
-	assert.Equal(t, "invalid_scope", decodeToken(t, exchange(t, env, wider)).Error)
+	widened := exchange(t, env, wider)
+	refusal := decodeToken(t, widened)
+	assert.Equal(t, "invalid_scope", refusal.Error)
 }
 
 func TestReusingARotatedRefreshTokenRevokesTheGrant(t *testing.T) {
@@ -174,25 +181,31 @@ func TestReusingARotatedRefreshTokenRevokesTheGrant(t *testing.T) {
 	replay := exchange(t, env, refreshForm(fixtures.VehementOwnerRefreshToken))
 
 	assert.Equal(t, http.StatusBadRequest, replay.Code)
-	assert.Equal(t, "invalid_grant", decodeToken(t, replay).Error)
-	assert.NotNil(t, connection(t, env, fixtures.VehementOwnerConnectionID).RevokedAt)
-	assert.Equal(t, http.StatusUnauthorized, mcpStatus(t, env, rotated.AccessToken))
-	assert.Equal(t, http.StatusBadRequest, exchange(t, env, refreshForm(rotated.RefreshToken)).Code, "the newest refresh token died with the grant")
+	refusal := decodeToken(t, replay)
+	assert.Equal(t, "invalid_grant", refusal.Error)
+	row := connection(t, env, fixtures.VehementOwnerConnectionID)
+	assert.NotNil(t, row.RevokedAt)
+	status := mcpStatus(t, env, rotated.AccessToken)
+	assert.Equal(t, http.StatusUnauthorized, status)
+	newest := exchange(t, env, refreshForm(rotated.RefreshToken))
+	assert.Equal(t, http.StatusBadRequest, newest.Code, "the newest refresh token died with the grant")
 }
 
 func TestRevokingTheConnectionKillsItsRefreshToken(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	err := env.SiteActor(t, fixtures.VehementOwnerValEmail).SiteConnectionsDelete(t.Context(), siteapi.SiteConnectionsDeleteParams{
-		WorkspaceId: fixtures.VehementPublicID,
+		WorkspaceId: fixtures.VehementID,
 		ID:          siteapi.EntityId(fixtures.VehementOwnerConnectionID),
 	})
 	require.NoError(t, err)
 
-	assert.Equal(t, http.StatusUnauthorized, mcpStatus(t, env, valsConnection))
+	status := mcpStatus(t, env, valsConnection)
+	assert.Equal(t, http.StatusUnauthorized, status)
 	rec := exchange(t, env, refreshForm(fixtures.VehementOwnerRefreshToken))
 	assert.Equal(t, http.StatusBadRequest, rec.Code)
-	assert.Equal(t, "invalid_grant", decodeToken(t, rec).Error)
+	refusal := decodeToken(t, rec)
+	assert.Equal(t, "invalid_grant", refusal.Error)
 }
 
 func TestRefreshRefusals(t *testing.T) {
@@ -222,12 +235,14 @@ func TestRefreshRefusals(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			rec := exchange(t, env, tc.form)
 			assert.Equal(t, http.StatusBadRequest, rec.Code)
-			assert.Equal(t, tc.want, decodeToken(t, rec).Error)
+			refusal := decodeToken(t, rec)
+			assert.Equal(t, tc.want, refusal.Error)
 		})
 	}
 
 	// None of the refusals spent the token.
-	assert.Equal(t, http.StatusOK, exchange(t, env, refreshForm(fixtures.VehementOwnerRefreshToken)).Code)
+	rec := exchange(t, env, refreshForm(fixtures.VehementOwnerRefreshToken))
+	assert.Equal(t, http.StatusOK, rec.Code)
 }
 
 func TestAnExpiredRefreshTokenIsRefused(t *testing.T) {
@@ -241,5 +256,6 @@ func TestAnExpiredRefreshTokenIsRefused(t *testing.T) {
 	rec := exchange(t, env, refreshForm(fixtures.VehementOwnerRefreshToken))
 
 	assert.Equal(t, http.StatusBadRequest, rec.Code)
-	assert.Equal(t, "invalid_grant", decodeToken(t, rec).Error)
+	refusal := decodeToken(t, rec)
+	assert.Equal(t, "invalid_grant", refusal.Error)
 }

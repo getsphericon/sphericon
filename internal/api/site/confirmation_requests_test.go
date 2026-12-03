@@ -5,6 +5,8 @@ import (
 	"regexp"
 	"testing"
 
+	"github.com/riverqueue/river/rivertype"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -18,6 +20,16 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
+// queuedEmails are the addresses queued events name, in the order they were published.
+func queuedEmails(messages []testhelper.QueuedMessage) []any {
+	return lo.Map(messages, func(m testhelper.QueuedMessage, _ int) any { return m.Data["email"] })
+}
+
+// jobRowIDs are the ids of queued jobs, in their order.
+func jobRowIDs(rows []*rivertype.JobRow) []int64 {
+	return lo.Map(rows, func(row *rivertype.JobRow, _ int) int64 { return row.ID })
+}
+
 // confirmLinkToken is the token of the confirmation link in a message.
 var confirmLinkToken = regexp.MustCompile(`/e/confirm/([A-Za-z0-9_\-.]+)`)
 
@@ -27,13 +39,14 @@ func TestAMemberSendsAConfirmationRequestFromTheConsole(t *testing.T) {
 	env.SetUpAcmeConfirmationEmail(t)
 
 	res, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteConfirmationRequestsCreate(t.Context(),
-		siteapi.SiteConfirmationRequestsCreateParams{WorkspaceId: fixtures.AcmePublicID, ContactId: siteapi.EntityId(fixtures.ContactAliceID)})
+		siteapi.SiteConfirmationRequestsCreateParams{WorkspaceId: fixtures.AcmeID, ContactId: siteapi.EntityId(fixtures.ContactAliceID)})
 	require.NoError(t, err)
 	assert.Equal(t, &siteapi.SiteConfirmationRequestsCreateAccepted{Status: siteapi.ConfirmationRequestStatusAccepted}, res)
 	env.PerformEnqueuedJobs(t, confirmationrequests.SendArgs{})
 
-	mail := env.CustomerMail.To(fixtures.ContactAliceEmail)
-	assert.Len(t, mail, 1)
+	mail := env.CustomerMail.Messages()
+	recipients := testhelper.MailRecipients(mail)
+	assert.Equal(t, []string{fixtures.ContactAliceEmail}, recipients)
 }
 
 // The page of an expired link offers a new one, a request the person makes: an opt-out of
@@ -59,12 +72,14 @@ func TestTheRenewalOfAnExpiredLinkReachesAnAddressThatLeftEverything(t *testing.
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.ConfirmationRequestStatusAccepted, renewed.Status)
 	env.PerformEnqueuedJobs(t, confirmationrequests.SendArgs{})
-	mail := env.CustomerMail.To(fixtures.ContactAliceEmail)
-	require.Len(t, mail, 1, "the opt-out of everything does not stop the person's request")
+	mail := env.CustomerMail.Messages()
+	recipients := testhelper.MailRecipients(mail)
+	require.Equal(t, []string{fixtures.ContactAliceEmail}, recipients, "the opt-out of everything does not stop the person's request")
 	link := confirmLinkToken.FindStringSubmatch(mail[0].HTML)
-	require.Len(t, link, 2)
+	token, err := lo.Nth(link, 1)
+	require.NoError(t, err, "the mail carries a confirmation link")
 
-	err = anon.SitePublicConfirmationsPerform(ctx, siteapi.SitePublicConfirmationsPerformParams{Token: link[1]})
+	err = anon.SitePublicConfirmationsPerform(ctx, siteapi.SitePublicConfirmationsPerformParams{Token: token})
 	require.NoError(t, err)
 	d, err := eligibility.New().Check(ctx, env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{
 		Channel: channels.Email, Destination: fixtures.ContactAliceEmail, Mode: eligibility.Marketing(eligibility.SourceBroadcasts),
@@ -73,8 +88,8 @@ func TestTheRenewalOfAnExpiredLinkReachesAnAddressThatLeftEverything(t *testing.
 	resubscribed := env.QueuedMessages(t, systemevent.EmailResubscribed)
 	confirmed := env.QueuedMessages(t, systemevent.MarketingConfirmed)
 	assert.True(t, d.Eligible, "the opt-out is lifted")
-	assert.Len(t, resubscribed, 1)
-	assert.Len(t, confirmed, 1)
+	assert.Equal(t, []any{fixtures.ContactAliceEmail}, queuedEmails(resubscribed))
+	assert.Equal(t, []any{fixtures.ContactAliceEmail}, queuedEmails(confirmed))
 }
 
 // The person's request says nothing about an address: one the link's Contact no longer has, a
@@ -95,7 +110,7 @@ func TestTheRenewalSaysNothingAboutTheAddress(t *testing.T) {
 			t.Helper()
 			for range 3 {
 				_, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteConfirmationRequestsCreate(t.Context(),
-					siteapi.SiteConfirmationRequestsCreateParams{WorkspaceId: fixtures.AcmePublicID, ContactId: siteapi.EntityId(fixtures.ContactAliceID)})
+					siteapi.SiteConfirmationRequestsCreateParams{WorkspaceId: fixtures.AcmeID, ContactId: siteapi.EntityId(fixtures.ContactAliceID)})
 				require.NoError(t, err)
 			}
 		}, linktarget.Confirmation{Destination: fixtures.ContactAliceEmail, WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID}},
@@ -113,7 +128,7 @@ func TestTheRenewalSaysNothingAboutTheAddress(t *testing.T) {
 			require.NoError(t, err)
 			after := env.JobRowsOf(t, confirmationrequests.SendArgs{}.Kind())
 			assert.Equal(t, siteapi.ConfirmationRequestStatusAccepted, renewed.Status)
-			assert.Len(t, after, len(before), "nothing more is queued")
+			assert.Equal(t, jobRowIDs(before), jobRowIDs(after), "nothing more is queued")
 		})
 	}
 }

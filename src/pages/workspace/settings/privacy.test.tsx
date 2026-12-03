@@ -12,8 +12,10 @@ import type {
   SiteWorkspaceResource,
 } from '../../../generated/site/types.gen.ts'
 import { Route as privacyRoute } from '../../../routes/workspaces/$workspaceId/settings/privacy.tsx'
+import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { testId, workspace as workspacePayload } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
+import type { Screen } from '../../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
@@ -27,7 +29,7 @@ vi.mock('file-saver', () => ({
   },
 }))
 
-const PRIVACY_ROUTE = routeMount(privacyRoute, { workspaceId: 'TestWs01' })
+const PRIVACY_ROUTE = routeMount(privacyRoute, { workspaceId: '101' })
 
 const workspace: SiteWorkspaceResource = workspacePayload({
   postalAddress: null,
@@ -44,10 +46,7 @@ const held: SiteContactHoldings = {
   capturedMessages: 4,
 }
 
-async function lookUp(
-  screen: Awaited<ReturnType<typeof renderWithRouter>>['screen'],
-  email: string,
-) {
+async function lookUp(screen: Screen, email: string) {
   await screen.getByLabelText('Email address').fill(email)
   await screen.getByRole('button', { name: 'Look up' }).click()
 }
@@ -66,6 +65,7 @@ test('contacts:erase looks up an address and sees what is held as counts', async
   await lookUp(screen, '  Alice@Example.com ')
 
   await expect.element(screen.getByText('Contact: held')).toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByText('Events: 12')).toBeInTheDocument()
   await expect.element(screen.getByText('Delivery records: 3')).toBeInTheDocument()
   await expect.element(screen.getByText('Unsubscribes: 1')).toBeInTheDocument()
@@ -92,7 +92,7 @@ test('an address nothing holds says nothing is held', async () => {
   const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
   await lookUp(screen, 'nobody@example.com')
 
-  await expect.element(screen.getByText('Nothing is held for this address.')).toBeInTheDocument()
+  await expect.element(screen.getByText('Nothing is held for this address')).toBeInTheDocument()
 })
 
 test('a rejected address shows the problem instead of a result', async () => {
@@ -104,8 +104,8 @@ test('a rejected address shows the problem instead of a result', async () => {
   const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
   await lookUp(screen, 'not an address')
 
-  await expect.element(screen.getByText('This is not a valid email address.')).toBeInTheDocument()
-  await expect.element(screen.getByText('Could not look up the address.')).not.toBeInTheDocument()
+  await expect.element(screen.getByText('This is not a valid email address')).toBeInTheDocument()
+  await expect.element(screen.getByText('Could not look up the address')).not.toBeInTheDocument()
 })
 
 test('a failed lookup other than a rejected address shows the generic error', async () => {
@@ -117,7 +117,7 @@ test('a failed lookup other than a rejected address shows the generic error', as
   const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
   await lookUp(screen, 'alice@example.com')
 
-  await expect.element(screen.getByText('Could not look up the address.')).toBeInTheDocument()
+  await expect.element(screen.getByText('Could not look up the address')).toBeInTheDocument()
 })
 
 test('a found Contact can be exported by the looked-up address', async () => {
@@ -205,6 +205,7 @@ test('Erase asks for a confirmation that says what is removed, anonymized and ke
   await expect
     .element(screen.getByText(/Unsubscribes and suppressions are kept/))
     .toBeInTheDocument()
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Erase' }).click()
 
   await expect.element(screen.getByText('Address erased')).toBeInTheDocument()

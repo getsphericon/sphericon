@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	standardwebhooks "github.com/standard-webhooks/standard-webhooks/libraries/go"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -13,8 +14,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -28,7 +31,7 @@ var secretGenericA = testhelper.SigningSecret("secret-A0123456789")
 
 func receiver(env *testhelper.TestEnv) *callbackinterpretation.Module {
 	clock := func() time.Time { return receiveClock }
-	return callbackinterpretation.New(env.DB, env.Bus, testhelper.Module[*integrations.Module](env), env.OutboundModule(), preset.New(preset.NewTestCertificates(), clock), bindings.NewChats(env.Bus, clock), clock)
+	return callbackinterpretation.New(env.DB, env.Bus, testhelper.Module[*integrations.Module](env), testhelper.Module[*outboundmessages.Module](env), preset.New(preset.NewTestCertificates(), clock), bindings.NewChats(env.Bus, clock), clock)
 }
 
 // bounce is a callback of the generic Preset reporting a hard bounce of dest, signed with secret.
@@ -53,8 +56,8 @@ func TestACallbackIsInterpretedInTheWorkspaceItsIngestKeyNames(t *testing.T) {
 
 	require.NoError(t, err)
 	got := env.QueuedEnvelopes(t, systemevent.EmailBounced)
-	require.Len(t, got, 1)
-	assert.Equal(t, int64(fixtures.AcmeID), got[0].WorkspaceID)
+	workspaces := lo.Map(got, func(e events.Envelope, _ int) int64 { return e.WorkspaceID })
+	assert.Equal(t, []int64{fixtures.AcmeID}, workspaces)
 }
 
 func TestACallbackToAnUnknownKeyHasNoHook(t *testing.T) {
@@ -73,7 +76,8 @@ func TestACallbackToADeletedWorkspacesKeyHasNoHook(t *testing.T) {
 	err := receiver(env).Receive(t.Context(), bounce(t, fixtures.IntegrationAcmeGenericAIngestKey, secretGenericA, fixtures.ContactAliceEmail))
 
 	require.ErrorIs(t, err, callbackinterpretation.ErrNoHook)
-	assert.Empty(t, env.QueuedEnvelopes(t, systemevent.EmailBounced))
+	bounces := env.QueuedEnvelopes(t, systemevent.EmailBounced)
+	assert.Empty(t, bounces)
 }
 
 // An Integration accepts only its own secret: the Preset's refusal comes back as it is.
@@ -83,5 +87,6 @@ func TestACallbackSignedForAnotherIntegrationIsNotAuthentic(t *testing.T) {
 	err := receiver(env).Receive(t.Context(), bounce(t, fixtures.IntegrationAcmeGenericBIngestKey, secretGenericA, fixtures.ContactAliceEmail))
 
 	require.ErrorIs(t, err, preset.ErrUnauthentic)
-	assert.Empty(t, env.QueuedEnvelopes(t, systemevent.EmailBounced))
+	bounces := env.QueuedEnvelopes(t, systemevent.EmailBounced)
+	assert.Empty(t, bounces)
 }

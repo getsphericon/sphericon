@@ -5,7 +5,6 @@ package auth
 import (
 	"context"
 	"errors"
-	"net/http"
 	"strings"
 	"time"
 
@@ -26,6 +25,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
 // ErrUnauthorized is returned by security handlers when a request is not authorized.
@@ -35,7 +36,6 @@ var ErrUnauthorized = errors.New("unauthorized")
 type TokenAuth struct {
 	TokenID     int64
 	WorkspaceID int64
-	Name        string
 	Scopes      []string
 	// Membership is, for a Connection or a Personal token (ADR 0061), its User's Membership as this
 	// request loaded it, with its User and Workspace: its current Role bounds what the scopes allow.
@@ -144,13 +144,15 @@ func (h *ExternalSecurityHandler) HandleBearerAuth(ctx context.Context, op exter
 // budget is refused before the token is looked at, a failure counts against it, and a success
 // charges the Workspace's shared /api and /mcp budget. Rejections surface as
 // *ratelimit.LimitedError. A User's own token (a Connection or a Personal token) is admitted as the
-// User's session is (admission.Module.AdmitMembership): refused with 403 acceptance_pending while a
-// required acceptance is pending (ADR 0062), and with 403 second_factor_required once the
-// Workspace's Two-factor requirement withholds its User (ADR 0020); the Workspace's API token meets
-// neither. /mcp
-// authenticates its requests with it; each tool call it dispatches to /api then meets the
+// User's session is (admission.Module.AdmitMembership): refused with 403 second_factor_required
+// once the Workspace's Two-factor requirement withholds its User (ADR 0020); the Workspace's API
+// token does not meet it. /mcp authenticates its requests with it; each tool call it dispatches to
+// /api carries that context, is neither authenticated nor charged again, and meets the
 // operation's scopes in HandleBearerAuth.
 func (h *ExternalSecurityHandler) Authenticate(ctx context.Context, t externalapi.BearerAuth) (context.Context, error) {
+	if GetTokenAuth(ctx) != nil {
+		return ctx, nil
+	}
 	authed, err := guardedAuth(ctx,
 		func() (context.Context, error) { return h.authenticate(ctx, t) },
 		func(limits *ratelimit.Exchange, authed context.Context) error {
@@ -170,11 +172,11 @@ func (h *ExternalSecurityHandler) Authenticate(ctx context.Context, t externalap
 func permitted(op externalapi.OperationName, auth *TokenAuth) error {
 	required, declared := ExternalOperationScopes[op]
 	if !declared {
-		return scopeRequiredError{op: op}
+		return ErrClosedToTokens.With(op)
 	}
 	missing := lo.Reject(required, func(s apitokens.Scope, _ int) bool { return HasScope(auth, s) })
 	if len(missing) > 0 {
-		return scopeRequiredError{op: op, missing: missing}
+		return ErrScopeRequired.With(strings.Join(lo.Map(missing, func(s apitokens.Scope, _ int) string { return string(s) }), ", "))
 	}
 	if auth.Membership == nil {
 		return nil
@@ -190,29 +192,13 @@ func permitted(op externalapi.OperationName, auth *TokenAuth) error {
 	return nil
 }
 
-// scopeRequiredError refuses a valid API token an operation it lacks a scope of, or one the
-// contract does not open to tokens at all. The server's error handler answers it through its
-// Problem method.
-type scopeRequiredError struct {
-	op      externalapi.OperationName
-	missing []apitokens.Scope
-}
-
-func (e scopeRequiredError) Error() string {
-	if len(e.missing) == 0 {
-		return "the operation " + e.op + " is not open to API tokens"
-	}
-	names := lo.Map(e.missing, func(s apitokens.Scope, _ int) string { return string(s) })
-	if len(names) == 1 {
-		return "the API token lacks the scope " + names[0]
-	}
-	return "the API token lacks the scopes " + strings.Join(names, ", ")
-}
-
-// Problem is the 403 a valid token without the scope is answered with.
-func (e scopeRequiredError) Problem() (status int, detail string) {
-	return http.StatusForbidden, e.Error()
-}
+// ErrScopeRequired refuses a valid API token an operation it lacks a scope of (403), with the
+// missing scopes as its detail; ErrClosedToTokens one the contract does not open to tokens at all,
+// with the operation's name.
+var (
+	ErrScopeRequired  = validation.Denied("auth: the API token lacks a scope this operation needs", i18n.ErrorsTokenScopeRequired)
+	ErrClosedToTokens = validation.Denied("auth: the operation is not open to API tokens", i18n.ErrorsOperationClosedToTokens)
+)
 
 // guardedAuth is the sequence both token surfaces share (ADR 0025): a client address
 // that spent its failed-authentication budget is refused before the credential is
@@ -288,7 +274,6 @@ func (h *ExternalSecurityHandler) authenticate(ctx context.Context, t externalap
 	auth := &TokenAuth{
 		TokenID:     token.ID,
 		WorkspaceID: token.WorkspaceID,
-		Name:        token.Name,
 		Scopes:      token.Scopes,
 		Membership:  m,
 		Connection:  token.OauthClientID != nil,

@@ -11,6 +11,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import type { SiteUserResource } from '../../generated/site/types.gen.ts'
 import { Route as loginRoute } from '../../routes/login.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -25,7 +26,6 @@ const user: SiteUserResource = {
   timezone: null,
   regionalFormat: null,
   signupSurveyDue: false,
-  acceptancesPending: [],
   createdAt: '2026-01-01T00:00:00Z',
 }
 
@@ -82,6 +82,7 @@ test('changing the password sends the current and new password', async () => {
   await screen.getByRole('button', { name: 'Change password' }).click()
   await screen.getByLabelText(/^Current password/).fill('old-pass')
   await screen.getByLabelText(/^New password/).fill('new-pass-123')
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Change password' }).click()
 
   await expect.element(screen.getByText('Password changed')).toBeInTheDocument()
@@ -130,7 +131,7 @@ test('requests an email change and closes the modal', async () => {
   await screen.getByRole('button', { name: 'Send confirmation link' }).click()
 
   await expect
-    .element(screen.getByText('Check your new inbox for a confirmation link.'))
+    .element(screen.getByText('Check your new inbox for a confirmation link'))
     .toBeInTheDocument()
   expect(calls.find((c) => c.op === 'emailChange')?.body).toEqual({
     newEmail: 'next@getsphericon.com',
@@ -161,6 +162,8 @@ test('signing out everywhere asks first, then ends the sessions and goes to logi
 
   await screen.getByRole('button', { name: 'Sign out everywhere' }).click()
   expect(calls).toEqual([])
+  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Sign out everywhere' }).click()
 
   await expect.poll(() => calls.map((c) => c.op)).toEqual(['signOutEverywhere'])
@@ -177,5 +180,5 @@ test('reports a failed sign out everywhere and stays put', async () => {
   await screen.getByRole('dialog').getByRole('button', { name: 'Sign out everywhere' }).click()
 
   await expect.element(screen.getByText('Could not sign out everywhere')).toBeInTheDocument()
-  expect(router.state.location.pathname).toBe('/workspaces/TestWs01')
+  expect(router.state.location.pathname).toBe('/workspaces/101')
 })

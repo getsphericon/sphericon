@@ -47,10 +47,9 @@ func TestTheDateTickEnrollsTheContactsWhoseOccurrenceCame(t *testing.T) {
 	env.EnqueueJob(t, jobs.DateTickArgs{})
 	env.PerformEnqueuedJobs(t, jobs.DateTickArgs{}, jobs.DecideOccurrencesArgs{})
 
-	runs, err := env.DB.AutomationRun.Query().
+	run, err := env.DB.AutomationRun.Query().
 		Where(automationrun.AutomationID(created.ID), automationrun.ContactID(fixtures.ContactAliceID)).
-		All(ctx)
-	require.NoError(t, err)
-	require.Len(t, runs, 1)
-	assert.Equal(t, time.Date(2027, time.March, 14, 10, 0, 0, 0, time.UTC), runs[0].BeganAt.UTC())
+		Only(ctx)
+	require.NoError(t, err, "Alice has one Enrollment")
+	assert.Equal(t, time.Date(2027, time.March, 14, 10, 0, 0, 0, time.UTC), run.BeganAt.UTC())
 }

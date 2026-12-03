@@ -11,14 +11,16 @@ import type {
   SendingDomainEnvelope,
   SendingDomainResource,
 } from '../../generated/site/types.gen.ts'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { page, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
+import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
 import { SendingDomainsSection } from './SendingDomainsSection.tsx'
 
-const WORKSPACE_ID = 'TestWs01'
+const WORKSPACE_ID = '101'
 
 function domain(over: Partial<SendingDomainResource> = {}): SendingDomainResource {
   return {
@@ -49,6 +51,7 @@ test('shows pending and verified domains', async () => {
   )
 
   await expect.element(screen.getByText('mail.acme.com')).toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByText('Pending', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Verified', { exact: true })).toBeInTheDocument()
 })
@@ -94,6 +97,7 @@ test('adds a domain', async () => {
   await screen.getByRole('button', { name: 'Add domain' }).click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Domain/).fill(' mail.acme.com ')
+  await expectAccessible()
   await dialog.getByRole('button', { name: 'Add domain' }).click()
 
   await expect.poll(() => bodies).toEqual([{ domain: 'mail.acme.com' }])
@@ -135,11 +139,12 @@ test('says the domain is not verified yet when the check finds no record', async
 })
 
 // Deleting is for good, so the person types the domain before the button enables.
-async function confirmDelete(screen: Awaited<ReturnType<typeof renderWithRouter>>['screen']) {
+async function confirmDelete(screen: Screen) {
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Delete' }).click()
   const dialog = screen.getByRole('dialog')
   await expect.element(dialog.getByText(/cannot be restored/)).toBeInTheDocument()
+  await expectAccessible()
   await dialog.getByLabelText('Type mail.acme.com to confirm').fill('mail.acme.com')
   await dialog.getByRole('button', { name: 'Delete' }).click()
 }
@@ -390,6 +395,6 @@ test("says no email integration sends the domain's mail when there is none", asy
   await screen.getByText('mail.acme.com').click()
 
   await expect
-    .element(screen.getByText("No email integration sends this domain's mail yet."))
+    .element(screen.getByText("No email integration sends this domain's mail yet"))
     .toBeInTheDocument()
 })

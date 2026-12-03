@@ -3,6 +3,7 @@ package external_test
 import (
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -23,7 +24,8 @@ func TestExternalTagCreateIsAuditedUnderTheToken(t *testing.T) {
 	require.NoError(t, err)
 
 	got := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	require.Len(t, got, 1)
+	actions := lo.Map(got, func(e *events.AuditEntry, _ int) string { return e.Action })
+	require.Equal(t, []string{"tag.create"}, actions)
 	e := got[0]
 	assert.Equal(t, "tag.create", e.Action)
 	assert.Equal(t, events.Actor{
@@ -34,7 +36,7 @@ func TestExternalTagCreateIsAuditedUnderTheToken(t *testing.T) {
 
 	// The owner reads it on /site, attributed to the token.
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
-	list, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceId: fixtures.AcmePublicID})
+	list, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	page := list
 	require.NotEmpty(t, page.Items)

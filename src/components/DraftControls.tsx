@@ -1,11 +1,14 @@
 import { Badge, Button, Group } from '@mantine/core'
+import { IconArrowBackUp, IconUpload } from '@tabler/icons-react'
 import type { UseMutationOptions } from '@tanstack/react-query'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { draftState } from '../editing/draftState.ts'
+import type { DraftStatus } from '../editing/draftState.ts'
 import { useConfirmation } from '../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
-import { draftState } from './draftState.ts'
-import type { DraftStatus } from './draftState.ts'
+import { headerControl } from './headerControl.ts'
 
 // Publish and Revert act on the stored content the page shows, so they name its revision (ADR 0119).
 interface RevisedPath {
@@ -13,22 +16,21 @@ interface RevisedPath {
   body: { revision: number }
 }
 
-// Publish with nothing shown first.
-const publishAtOnce = (publish: () => void) => publish()
-
 // DraftControls shows what an Automation or a Rule has beside its live version (ADR 0065): a
 // pending-draft badge, Publish and Revert, which run the generated mutations it is given (each
-// refreshes its resource's queries). `dirty` holds Publish back while the editor has unsaved
-// changes. A never-published draft is not offered Revert. `beforePublish`, given, takes Publish
-// over to show something first, and runs the publish it is handed to go ahead.
+// refreshes its resource's queries). A never-published draft is not offered Revert.
+// `beforePublish` takes Publish over to show something first, and runs the publish it is handed to
+// go ahead.
+// `children` are the page's other header controls (Deactivate, Edit): they join Revert in one
+// button group after Publish (docs/standards/ui.md, "Page header").
 export function DraftControls<TPublished, TPublishError, TReverted, TRevertError>({
   workspaceId,
   resource,
-  dirty = false,
   publishMutation,
   revertMutation,
   messages,
-  beforePublish = publishAtOnce,
+  beforePublish,
+  children,
 }: {
   workspaceId: string
   resource: {
@@ -38,11 +40,11 @@ export function DraftControls<TPublished, TPublishError, TReverted, TRevertError
     draft: object | null
     revision: number
   }
-  dirty?: boolean
   publishMutation: UseMutationOptions<TPublished, TPublishError, RevisedPath>
   revertMutation: UseMutationOptions<TReverted, TRevertError, RevisedPath>
   messages: { published: string; reverted: string; errorTitle: string }
-  beforePublish?: (publish: () => void) => void
+  beforePublish: (publish: () => void) => void
+  children?: ReactNode
 }) {
   const path = { workspaceId, id: resource.id }
   const publish = useResourceMutation({
@@ -59,7 +61,7 @@ export function DraftControls<TPublished, TPublishError, TReverted, TRevertError
     active: resource.status === 'active',
     hasLive: resource.live !== null,
     hasDraft: resource.draft !== null,
-    dirty,
+    dirty: false,
   })
 
   return (
@@ -72,7 +74,9 @@ export function DraftControls<TPublished, TPublishError, TReverted, TRevertError
         beforePublish(() => publish.mutate({ path, body: { revision: resource.revision } }))
       }
       onRevert={() => revert.mutate({ path, body: { revision: resource.revision } })}
-    />
+    >
+      {children}
+    </DraftActions>
   )
 }
 
@@ -88,6 +92,7 @@ export function DraftActions({
   unsaved,
   onPublish,
   onRevert,
+  children,
 }: {
   pending: boolean
   publishable: boolean
@@ -97,6 +102,7 @@ export function DraftActions({
   unsaved?: string
   onPublish: () => void
   onRevert: () => void
+  children?: ReactNode
 }) {
   const { t } = useTranslation()
   const confirm = useConfirmation()
@@ -120,14 +126,32 @@ export function DraftActions({
           {t(($) => $.draft.pending)}
         </Badge>
       )}
-      {pending && (
-        <Button variant="default" loading={reverting} disabled={disabled} onClick={revert}>
-          {t(($) => $.draft.revert)}
-        </Button>
-      )}
-      <Button disabled={disabled || !publishable} loading={publishing} onClick={onPublish}>
+      {/* Publish is the page's one filled button: the action of its state, first. */}
+      <Button
+        leftSection={<IconUpload size={14} aria-hidden />}
+        disabled={disabled || !publishable}
+        loading={publishing}
+        onClick={onPublish}
+      >
         {t(($) => $.draft.publish)}
       </Button>
+      {/* Revert and the page's other controls (`children`: Deactivate, Edit) are one group. */}
+      {pending || children ? (
+        <Button.Group>
+          {pending && (
+            <Button
+              {...headerControl}
+              leftSection={<IconArrowBackUp size={14} aria-hidden />}
+              loading={reverting}
+              disabled={disabled}
+              onClick={revert}
+            >
+              {t(($) => $.draft.revert)}
+            </Button>
+          )}
+          {children}
+        </Button.Group>
+      ) : null}
     </Group>
   )
 }

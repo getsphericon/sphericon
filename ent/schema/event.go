@@ -29,17 +29,10 @@ type Event struct {
 	ent.Schema
 }
 
-// Annotations adds to the address check what an Automation message's Events name of what sent it
-// (ADR 0191): a click names the version and the Step (systemevent.ClickActions), so the credit it
-// earns names them; a version names its Step; and a Step is named only beside its Automation, never
-// on a Broadcast's Event.
 func (Event) Annotations() []schema.Annotation {
-	a := WithLowerCheck(entsql.Annotation{Table: "events"}, "email")
-	a.Checks["events_automation_step_check"] = "(automation_version_id IS NULL OR automation_step_id IS NOT NULL) AND " +
-		"(automation_step_id IS NULL OR (automation_id IS NOT NULL AND broadcast_id IS NULL)) AND " +
-		"(automation_id IS NULL OR action NOT IN ('" + strings.Join(systemevent.ClickActions, "', '") + "') OR " +
-		"(automation_version_id IS NOT NULL AND automation_step_id IS NOT NULL))"
-	return []schema.Annotation{a}
+	return []schema.Annotation{
+		entsql.Annotation{Table: "events"},
+	}
 }
 
 func (Event) Mixin() []ent.Mixin {
@@ -103,11 +96,19 @@ func (Event) Fields() []ent.Field {
 			Nillable().
 			Immutable(),
 		// An open or click made by software (ADR 0053, GLOSSARY: Machine engagement): in the log,
-		// in no count.
+		// counted only in machine open figures.
 		field.Bool("machine").
 			Annotations(Attribute(reasonFact)).
 			Default(false).
 			Immutable(),
+		// The tracking of a Broadcast's machine open's message (outboundmessages.IsTracked), copied
+		// in the transaction where message retention deletes the message (ADR 0143), so the machine
+		// count keeps its tracked cohort (ADR 0189). Unset while the message exists.
+		field.Enum("pruned_message_tracking").
+			Values("tracked", "untracked").
+			Annotations(Attribute("a copy of its deleted message's tracking, written once while unset; no move depends on it")).
+			Optional().
+			Nillable(),
 		// About a send through a sender that delivers nowhere outside (a Test inbox): captured,
 		// not delivered, so it moves no deliverability rate.
 		field.Bool("captured").

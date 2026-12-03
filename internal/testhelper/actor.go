@@ -1,11 +1,7 @@
 package testhelper
 
 import (
-	"bytes"
 	"context"
-	"encoding/json"
-	"fmt"
-	"io"
 	"net/http"
 	"strings"
 	"testing"
@@ -14,6 +10,7 @@ import (
 	ht "github.com/ogen-go/ogen/http"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/broadcast"
@@ -22,11 +19,11 @@ import (
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/ent/user"
-	"github.com/getsphericon/sphericon/ent/workspace"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	apiauth "github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
@@ -41,6 +38,14 @@ const (
 	externalBase = "http://local/api"
 	collectBase  = "http://local/collect"
 )
+
+// User is the User id as stored, the way a session loads it (use the fixtures.*ID constants).
+func (env *TestEnv) User(t *testing.T, id int64) *ent.User {
+	t.Helper()
+	u, err := env.DB.User.Get(t.Context(), id)
+	require.NoError(t, err)
+	return u
+}
 
 // SiteActor returns a /site client authenticated as the fixture user with the
 // given login email (use the fixtures.*Email constants). Each request carries a
@@ -219,36 +224,7 @@ func (c rewriteClient) Do(r *http.Request) (*http.Response, error) {
 // name. A typed client cannot leave out a required field, so a test sets it and drops it on the
 // wire.
 func DropField(name string) func(inner ht.Client) ht.Client {
-	return func(inner ht.Client) ht.Client {
-		return dropClient{inner: inner, name: name}
-	}
-}
-
-type dropClient struct {
-	inner ht.Client
-	name  string
-}
-
-func (c dropClient) Do(r *http.Request) (*http.Response, error) {
-	if r.Body == nil || r.Body == http.NoBody {
-		return c.inner.Do(r)
-	}
-	raw, err := io.ReadAll(r.Body)
-	if err != nil {
-		return nil, err
-	}
-	var body map[string]json.RawMessage
-	if err := json.Unmarshal(raw, &body); err != nil {
-		return nil, fmt.Errorf("drop %q from a body that is no JSON object: %w", c.name, err)
-	}
-	delete(body, c.name)
-	if raw, err = json.Marshal(body); err != nil {
-		return nil, err
-	}
-	r = r.Clone(r.Context())
-	r.Body = io.NopCloser(bytes.NewReader(raw))
-	r.ContentLength = int64(len(raw))
-	return c.inner.Do(r)
+	return EditBody(func(body map[string]any) { delete(body, name) })
 }
 
 // CollectAcme returns a /collect client carrying the Acme collect key.
@@ -313,11 +289,12 @@ func (env *TestEnv) mintSiteToken(ctx context.Context, email string, edit func(*
 	if err != nil {
 		return "", err
 	}
-	claims := apiauth.NewSessionClaims(u, apiauth.Session{Method: apiauth.MethodPassword}, env.now(), env.sessionTTL)
+	cfg := Module[*config.Config](env)
+	claims := apiauth.NewSessionClaims(u, apiauth.Session{Method: apiauth.MethodPassword}, Module[app.Clock](env)(), cfg.SessionTTL)
 	if edit != nil {
 		edit(&claims)
 	}
-	return jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString([]byte(env.jwtSecret))
+	return jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString([]byte(cfg.JWTSecret))
 }
 
 // sessionSource signs an actor in afresh on every request, under the request's
@@ -350,17 +327,23 @@ func (s collectKeySource) ApiKeyAuth(context.Context, collectapi.OperationName) 
 	return collectapi.ApiKeyAuth{APIKey: s.key}, nil
 }
 
+// revisionOr1 is the revision rev reads off a row a read returned with err, or 1 for an id the
+// call is refused for (another Workspace's, none at all): any revision does there.
+func revisionOr1(tb testing.TB, err error, rev func() int64) int64 {
+	tb.Helper()
+	if ent.IsNotFound(err) {
+		return 1
+	}
+	require.NoError(tb, err)
+	return rev()
+}
+
 // AutomationRevision is the stored revision of the Automation id (ADR 0119): what an editor that
 // read it now names in an edit, Publish or Revert.
 func (env *TestEnv) AutomationRevision(ctx context.Context, tb testing.TB, id int64) int64 {
 	tb.Helper()
 	a, err := env.DB.Automation.Get(ctx, id)
-	if ent.IsNotFound(err) {
-		// An id the call is refused for (another Workspace's, none at all): any revision does.
-		return 1
-	}
-	require.NoError(tb, err)
-	return a.Revision
+	return revisionOr1(tb, err, func() int64 { return a.Revision })
 }
 
 // RuleRevision is the stored revision of the Rule id (ADR 0119): what an editor that read it now
@@ -368,12 +351,7 @@ func (env *TestEnv) AutomationRevision(ctx context.Context, tb testing.TB, id in
 func (env *TestEnv) RuleRevision(ctx context.Context, tb testing.TB, id int64) int64 {
 	tb.Helper()
 	r, err := env.DB.Rule.Get(ctx, id)
-	if ent.IsNotFound(err) {
-		// An id the call is refused for (another Workspace's, none at all): any revision does.
-		return 1
-	}
-	require.NoError(tb, err)
-	return r.Revision
+	return revisionOr1(tb, err, func() int64 { return r.Revision })
 }
 
 // SegmentRevision is the stored revision of the Segment id (ADR 0119): what an editor that read it
@@ -381,12 +359,7 @@ func (env *TestEnv) RuleRevision(ctx context.Context, tb testing.TB, id int64) i
 func (env *TestEnv) SegmentRevision(ctx context.Context, tb testing.TB, id int64) int64 {
 	tb.Helper()
 	sg, err := env.DB.Segment.Get(ctx, id)
-	if ent.IsNotFound(err) {
-		// An id the call is refused for (another Workspace's, none at all): any revision does.
-		return 1
-	}
-	require.NoError(tb, err)
-	return sg.Revision
+	return revisionOr1(tb, err, func() int64 { return sg.Revision })
 }
 
 // BroadcastRevision is the stored revision of the Broadcast id (ADR 0119): what an editor that read it
@@ -394,12 +367,7 @@ func (env *TestEnv) SegmentRevision(ctx context.Context, tb testing.TB, id int64
 func (env *TestEnv) BroadcastRevision(ctx context.Context, tb testing.TB, id int64) int64 {
 	tb.Helper()
 	v, err := env.DB.Broadcast.Get(ctx, id)
-	if ent.IsNotFound(err) {
-		// An id the call is refused for (another Workspace's, none at all): any revision does.
-		return 1
-	}
-	require.NoError(tb, err)
-	return v.Revision
+	return revisionOr1(tb, err, func() int64 { return v.Revision })
 }
 
 // ContactRevision is the stored revision of the Contact id (ADR 0119): what an editor that read it
@@ -407,12 +375,7 @@ func (env *TestEnv) BroadcastRevision(ctx context.Context, tb testing.TB, id int
 func (env *TestEnv) ContactRevision(ctx context.Context, tb testing.TB, id int64) int64 {
 	tb.Helper()
 	v, err := env.DB.Contact.Get(ctx, id)
-	if ent.IsNotFound(err) {
-		// An id the call is refused for (another Workspace's, none at all): any revision does.
-		return 1
-	}
-	require.NoError(tb, err)
-	return v.Revision
+	return revisionOr1(tb, err, func() int64 { return v.Revision })
 }
 
 // WebhookRevision is the stored revision of the Webhook id (ADR 0119): what an editor that read it
@@ -420,12 +383,7 @@ func (env *TestEnv) ContactRevision(ctx context.Context, tb testing.TB, id int64
 func (env *TestEnv) WebhookRevision(ctx context.Context, tb testing.TB, id int64) int64 {
 	tb.Helper()
 	v, err := env.DB.WebhookEndpoint.Get(ctx, id)
-	if ent.IsNotFound(err) {
-		// An id the call is refused for (another Workspace's, none at all): any revision does.
-		return 1
-	}
-	require.NoError(tb, err)
-	return v.Revision
+	return revisionOr1(tb, err, func() int64 { return v.Revision })
 }
 
 // IntegrationRevision is the stored revision of the Integration id (ADR 0119): what an editor that
@@ -433,30 +391,20 @@ func (env *TestEnv) WebhookRevision(ctx context.Context, tb testing.TB, id int64
 func (env *TestEnv) IntegrationRevision(ctx context.Context, tb testing.TB, id int64) int64 {
 	tb.Helper()
 	v, err := env.DB.Integration.Get(ctx, id)
-	if ent.IsNotFound(err) {
-		// An id the call is refused for (another Workspace's, none at all): any revision does.
-		return 1
-	}
-	require.NoError(tb, err)
-	return v.Revision
+	return revisionOr1(tb, err, func() int64 { return v.Revision })
 }
 
-// WorkspaceRevision is the stored revision of the Workspace of publicID (ADR 0119): what a settings
+// WorkspaceRevision is the stored revision of the Workspace workspaceID (ADR 0119): what a settings
 // form that read it now names in a change.
-func (env *TestEnv) WorkspaceRevision(ctx context.Context, tb testing.TB, publicID string) int64 {
+func (env *TestEnv) WorkspaceRevision(ctx context.Context, tb testing.TB, workspaceID int64) int64 {
 	tb.Helper()
-	w, err := env.DB.Workspace.Query().Where(workspace.PublicID(publicID)).Only(ctx)
-	if ent.IsNotFound(err) {
-		// A Workspace the call is refused for (another's, none at all): any revision does.
-		return 1
-	}
-	require.NoError(tb, err)
-	return w.Revision
+	w, err := env.DB.Workspace.Get(ctx, workspaceID)
+	return revisionOr1(tb, err, func() int64 { return w.Revision })
 }
 
 // SiteWorkspaceRevision is the revision of the Workspace as c reads it, for a test helper with no
 // TestEnv at hand: 1 when c may not read it, a call the test expects refused for its own reason.
-func SiteWorkspaceRevision(ctx context.Context, c *siteapi.Client, workspaceID siteapi.WorkspaceId) siteapi.Revision {
+func SiteWorkspaceRevision(ctx context.Context, c *siteapi.Client, workspaceID siteapi.EntityId) siteapi.Revision {
 	read, err := c.SiteWorkspacesGet(ctx, siteapi.SiteWorkspacesGetParams{WorkspaceId: workspaceID})
 	if err != nil {
 		return 1
@@ -469,33 +417,21 @@ func SiteWorkspaceRevision(ctx context.Context, c *siteapi.Client, workspaceID s
 func AutomationRevisionIn(ctx context.Context, tb testing.TB, s *ent.Scoped, id int64) int64 {
 	tb.Helper()
 	a, err := s.Automation().QueryWithArchived().Where(automation.ID(id)).Only(ctx)
-	if ent.IsNotFound(err) {
-		return 1
-	}
-	require.NoError(tb, err)
-	return a.Revision
+	return revisionOr1(tb, err, func() int64 { return a.Revision })
 }
 
 // RuleRevisionIn is RuleRevision read through the scope s, for a test with no TestEnv at hand.
 func RuleRevisionIn(ctx context.Context, tb testing.TB, s *ent.Scoped, id int64) int64 {
 	tb.Helper()
 	r, err := s.Rule().QueryWithDiscarded().Where(rule.ID(id)).Only(ctx)
-	if ent.IsNotFound(err) {
-		return 1
-	}
-	require.NoError(tb, err)
-	return r.Revision
+	return revisionOr1(tb, err, func() int64 { return r.Revision })
 }
 
 // SegmentRevisionIn is SegmentRevision read through the scope s, for a test with no TestEnv at hand.
 func SegmentRevisionIn(ctx context.Context, tb testing.TB, s *ent.Scoped, id int64) int64 {
 	tb.Helper()
 	sg, err := s.Segment().QueryWithArchived().Where(segment.ID(id)).Only(ctx)
-	if ent.IsNotFound(err) {
-		return 1
-	}
-	require.NoError(tb, err)
-	return sg.Revision
+	return revisionOr1(tb, err, func() int64 { return sg.Revision })
 }
 
 // BroadcastRevisionIn is BroadcastRevision read through the scope s, for a test with no TestEnv at
@@ -503,22 +439,14 @@ func SegmentRevisionIn(ctx context.Context, tb testing.TB, s *ent.Scoped, id int
 func BroadcastRevisionIn(ctx context.Context, tb testing.TB, s *ent.Scoped, id int64) int64 {
 	tb.Helper()
 	b, err := s.Broadcast().QueryWithArchived().Where(broadcast.ID(id)).Only(ctx)
-	if ent.IsNotFound(err) {
-		return 1
-	}
-	require.NoError(tb, err)
-	return b.Revision
+	return revisionOr1(tb, err, func() int64 { return b.Revision })
 }
 
 // ContactRevisionIn is ContactRevision read through the scope s, for a test with no TestEnv at hand.
 func ContactRevisionIn(ctx context.Context, tb testing.TB, s *ent.Scoped, id int64) int64 {
 	tb.Helper()
 	c, err := s.Contact().Get(ctx, id)
-	if ent.IsNotFound(err) {
-		return 1
-	}
-	require.NoError(tb, err)
-	return c.Revision
+	return revisionOr1(tb, err, func() int64 { return c.Revision })
 }
 
 // CustomFieldRevisionIn is CustomFieldRevision read through the scope s, for a test with no TestEnv
@@ -526,22 +454,14 @@ func ContactRevisionIn(ctx context.Context, tb testing.TB, s *ent.Scoped, id int
 func CustomFieldRevisionIn(ctx context.Context, tb testing.TB, s *ent.Scoped, id int64) int64 {
 	tb.Helper()
 	v, err := s.CustomField().Get(ctx, id)
-	if ent.IsNotFound(err) {
-		return 1
-	}
-	require.NoError(tb, err)
-	return v.Revision
+	return revisionOr1(tb, err, func() int64 { return v.Revision })
 }
 
 // WebhookRevisionIn is WebhookRevision read through the scope s, for a test with no TestEnv at hand.
 func WebhookRevisionIn(ctx context.Context, tb testing.TB, s *ent.Scoped, id int64) int64 {
 	tb.Helper()
 	v, err := s.WebhookEndpoint().Get(ctx, id)
-	if ent.IsNotFound(err) {
-		return 1
-	}
-	require.NoError(tb, err)
-	return v.Revision
+	return revisionOr1(tb, err, func() int64 { return v.Revision })
 }
 
 // IntegrationRevisionIn is IntegrationRevision read through the scope s, for a test with no TestEnv
@@ -549,11 +469,7 @@ func WebhookRevisionIn(ctx context.Context, tb testing.TB, s *ent.Scoped, id int
 func IntegrationRevisionIn(ctx context.Context, tb testing.TB, s *ent.Scoped, id int64) int64 {
 	tb.Helper()
 	v, err := s.Integration().QueryWithDiscarded().Where(integration.ID(id)).Only(ctx)
-	if ent.IsNotFound(err) {
-		return 1
-	}
-	require.NoError(tb, err)
-	return v.Revision
+	return revisionOr1(tb, err, func() int64 { return v.Revision })
 }
 
 // scopeStrings is the scopes as the token row stores them.

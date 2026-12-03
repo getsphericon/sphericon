@@ -21,7 +21,7 @@ func TestSiteBrandKitFirstSaveIsAtomicWithItsStarterTemplates(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.VandelayID)
-	before := s.EmailTemplate().Query().CountX(ctx)
+	before := s.EmailTemplate().Query().IDsX(ctx)
 	made := 0
 	env.Bus.Use(func(next entgo.Mutator) entgo.Mutator {
 		return entgo.MutateFunc(func(ctx context.Context, m entgo.Mutation) (entgo.Value, error) {
@@ -36,9 +36,11 @@ func TestSiteBrandKitFirstSaveIsAtomicWithItsStarterTemplates(t *testing.T) {
 	})
 	c := env.SiteActor(t, fixtures.VandelayOwnerArtEmail)
 
-	_, err := c.SiteBrandKitSave(ctx, brandKitInput(), siteapi.SiteBrandKitSaveParams{WorkspaceId: fixtures.VandelayPublicID})
+	_, err := c.SiteBrandKitSave(ctx, brandKitInput(), siteapi.SiteBrandKitSaveParams{WorkspaceId: fixtures.VandelayID})
 	require.Error(t, err)
 
-	assert.False(t, getBrandKit(t, c, fixtures.VandelayPublicID).Saved, "no Brand kit without its starters")
-	assert.Equal(t, before, s.EmailTemplate().Query().CountX(ctx), "no starter Template without the Brand kit")
+	kit := getBrandKit(t, c, fixtures.VandelayID)
+	assert.False(t, kit.Saved, "no Brand kit without its starters")
+	after := s.EmailTemplate().Query().IDsX(ctx)
+	assert.ElementsMatch(t, before, after, "no starter Template without the Brand kit")
 }

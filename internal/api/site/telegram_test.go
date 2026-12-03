@@ -3,6 +3,7 @@ package site_test
 import (
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -20,7 +21,7 @@ func TestContactBindingsAreItsOwn(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	list := func(contactID int64) []siteapi.SiteBindingResource {
 		bound, err := owner.SiteTelegramListBindings(t.Context(), siteapi.SiteTelegramListBindingsParams{
-			WorkspaceId: fixtures.AcmePublicID, ContactId: siteapi.EntityId(contactID),
+			WorkspaceId: fixtures.AcmeID, ContactId: siteapi.EntityId(contactID),
 		})
 		require.NoError(t, err)
 		return bound
@@ -30,7 +31,8 @@ func TestContactBindingsAreItsOwn(t *testing.T) {
 	emmas := list(101)
 	noones := list(fixtures.ContactBobID)
 
-	require.Len(t, liams, 1)
+	liamBindingIDs := lo.Map(liams, func(b siteapi.SiteBindingResource, _ int) siteapi.EntityId { return b.ID })
+	require.Equal(t, []siteapi.EntityId{fixtures.BindingLiamID}, liamBindingIDs)
 	assert.Equal(t, "acme_fixture_bot", liams[0].BotUsername.Or(""))
 	assert.Equal(t, "Acme bot", liams[0].IntegrationName)
 	assert.Empty(t, emmas)
@@ -45,7 +47,7 @@ func TestTheSiteIssuesAStartLinkForAContact(t *testing.T) {
 
 	link, err := owner.SiteTelegramIssueStartLink(t.Context(),
 		&siteapi.IssueTelegramStartLinkInput{IntegrationId: siteapi.NewOptNilEntityId(id)},
-		siteapi.SiteTelegramIssueStartLinkParams{WorkspaceId: fixtures.AcmePublicID, ContactId: siteapi.EntityId(fixtures.ContactBobID)})
+		siteapi.SiteTelegramIssueStartLinkParams{WorkspaceId: fixtures.AcmeID, ContactId: siteapi.EntityId(fixtures.ContactBobID)})
 
 	require.NoError(t, err)
 	assert.Contains(t, link.URL, "https://t.me/"+testhelper.AcmeTelegramUsername+"?start=")

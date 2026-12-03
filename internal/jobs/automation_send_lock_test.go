@@ -23,10 +23,10 @@ import (
 func TestAnEnrollmentEndedByASendLockedEventEnrollsNoOneElsewhere(t *testing.T) {
 	for name, c := range map[string]struct {
 		sendLocked bool
-		want       int
+		want       []int
 	}{
-		"send-locked": {sendLocked: true, want: 0},
-		"unmarked":    {sendLocked: false, want: 1},
+		"send-locked": {sendLocked: true, want: nil},
+		"unmarked":    {sendLocked: false, want: []int{fixtures.ContactBobID}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
@@ -52,12 +52,13 @@ func TestAnEnrollmentEndedByASendLockedEventEnrollsNoOneElsewhere(t *testing.T) 
 				Only(ctx)
 			require.NoError(t, err)
 			enrolled, err := env.DB.AutomationRun.Query().
-				Where(automationrun.AutomationID(onExit.ID), automationrun.ContactID(fixtures.ContactBobID)).
-				Count(ctx)
+				Where(automationrun.AutomationID(onExit.ID)).
+				Select(automationrun.FieldContactID).
+				Ints(ctx)
 			require.NoError(t, err)
 
 			assert.Equal(t, automationrun.StatusExited, exited.Status)
-			assert.Equal(t, c.want, enrolled)
+			assert.ElementsMatch(t, c.want, enrolled, "the Contacts enrolled after the exit")
 		})
 	}
 }

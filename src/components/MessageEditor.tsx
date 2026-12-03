@@ -1,12 +1,14 @@
-import { Input, Textarea } from '@mantine/core'
+import { Group, Input, Stack, Textarea } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { siteBrandKitGetOptions } from '../generated/site/@tanstack/react-query.gen.ts'
 import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route.tsx'
 import { brandTheme } from '../utils/brandTheme.ts'
-import { CONTACT_TAGS, TELEGRAM_START_TAG } from '../utils/mergeTags.ts'
+import { channelTags, NOTHING_BOUND } from '../utils/mergeTags.ts'
+import type { BoundTags } from '../utils/mergeTags.ts'
 import type { MessageDoc } from '../utils/messageDoc.ts'
 import { BlockSkeleton } from './Skeletons.tsx'
 
@@ -25,14 +27,13 @@ export interface MessageEditorProps {
   // The message's HTML. Shown (and edited) only for a message with no document.
   body: string
   onChange: (edit: MessageEdit) => void
-  // Merge tags of the surface beyond the Contact's, and the Events whose property it offers by name
-  // (PropertyTagInsert): an Automation's message also binds `event`, the Event its Enrollment began
-  // on (#752), and the Events earlier Wait for events arrived on (ADR 0136).
-  extraTags?: readonly string[]
-  propertySources?: readonly string[]
+  // What the surface binds beyond the Channel's tags: an Automation's message also binds `event`,
+  // the Event its Enrollment began on (#752), and the Events earlier Wait for events arrived on (ADR
+  // 0136).
+  bound?: BoundTags
+  // The surface's own controls beside the merge tags (a Broadcast's template).
+  actions?: ReactNode
 }
-
-const NONE: readonly string[] = []
 
 // The visual editor for a message (ADR 0040), shared by every place that holds one. A message
 // with no document and a body opens as editable source and is never loaded into the editor,
@@ -42,8 +43,8 @@ export function MessageEditor({
   doc,
   body,
   onChange,
-  extraTags = NONE,
-  propertySources = NONE,
+  bound = NOTHING_BOUND,
+  actions,
 }: MessageEditorProps) {
   const { t } = useTranslation()
   const [asSource] = useState(() => doc === null && body !== '')
@@ -56,23 +57,27 @@ export function MessageEditor({
     enabled: isNew,
   })
 
-  if (asSource) {
-    return (
-      <Textarea
-        label={t(($) => $.messageEditor.sourceLabel)}
-        description={t(($) => $.messageEditor.sourceHint)}
-        autosize
-        minRows={12}
-        value={body}
-        onChange={(event) => onChange({ body: event.currentTarget.value })}
-      />
-    )
-  }
-
   // The Brand kit is written into a message when the message is authored (ADR 0040): a new message
   // opens with its palette, an existing one keeps the look it was written with. The editor reads
-  // its theme once, on mount, so a new message waits for the kit.
-  const theme = brandTheme(isNew ? brandKit.data : undefined)
+  // its theme once, on mount, so a new message waits for the kit. A stable theme keeps the editor
+  // from rebuilding its extensions on every keystroke.
+  const theme = useMemo(() => brandTheme(isNew ? brandKit.data : undefined), [isNew, brandKit.data])
+
+  if (asSource) {
+    return (
+      <Stack gap="xs">
+        {actions ? <Group gap="xs">{actions}</Group> : null}
+        <Textarea
+          label={t(($) => $.messageEditor.sourceLabel)}
+          description={t(($) => $.messageEditor.sourceHint)}
+          autosize
+          minRows={12}
+          value={body}
+          onChange={(event) => onChange({ body: event.currentTarget.value })}
+        />
+      </Stack>
+    )
+  }
 
   return (
     <Input.Wrapper label={t(($) => $.messageEditor.label)}>
@@ -82,9 +87,10 @@ export function MessageEditor({
         <Suspense fallback={<BlockSkeleton />}>
           <VisualEditor
             initial={initial}
-            variables={[...CONTACT_TAGS, TELEGRAM_START_TAG, ...extraTags]}
-            propertySources={propertySources}
+            variables={channelTags('email', bound)}
+            propertySources={bound.sources}
             theme={theme}
+            actions={actions}
             onChange={(next) => onChange({ doc: next })}
           />
         </Suspense>

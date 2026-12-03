@@ -1,8 +1,6 @@
 package schema
 
 import (
-	"slices"
-
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
@@ -30,61 +28,57 @@ func (BroadcastFigure) Mixin() []ent.Mixin {
 }
 
 func (BroadcastFigure) Fields() []ent.Field {
-	return slices.Concat(
-		[]ent.Field{
-			field.Int64("id").Immutable(),
-			field.Int64("broadcast_id").
-				Immutable(),
-			// The counts of the Stats of internal/domain/orchestration/broadcasts, but its Revenue (read
-			// from the Orders, which retention keeps). Pending is the recipients a failed Broadcast never
-			// sent (ADR 0046) and the claims a cancelled one still had in flight; none on a sent one.
-			field.Int("recipients").NonNegative().Immutable(),
-			field.Int("unsubscribed").NonNegative().Immutable(),
-			field.Int("sent").NonNegative().Immutable(),
-			field.Int("skipped").NonNegative().Immutable(),
-			field.Int("failed").NonNegative().Immutable(),
-			field.Int("pending").NonNegative().Immutable(),
-			// The recipients a cancelled Broadcast left unsent (ADR 0150); none on any other.
-			field.Int("cancelled").NonNegative().Immutable(),
-			field.Int("delivered").NonNegative().Immutable(),
-			field.Int("undelivered").NonNegative().Immutable(),
-			field.Int("bounced").NonNegative().Immutable(),
-			field.Int("complained").NonNegative().Immutable(),
-			field.Int("opened").NonNegative().Immutable(),
-			field.Int("clicked").NonNegative().Immutable(),
-			field.Int("captured").NonNegative().Immutable(),
-			// The sent messages that were not tracked at freeze (ADR 0120): sent untracked, or whose
-			// tracking was withdrawn. Opened and clicked are counted over the others. 0 on a row frozen
-			// before messages could go out untracked, as every one of them went out tracked.
-			field.Int("untracked").NonNegative().Default(0).Immutable(),
-			// When the last of the tracked sent messages was sent: the Revenue per recipient tells from
-			// it when its credit closes (ADR 0191). Nil when none was tracked, and on a row frozen before
-			// it was kept.
-			field.Time("last_tracked_sent_at").
-				Annotations(Attribute(reasonHistory)).
-				Optional().
-				Nillable().
-				Immutable(),
-		},
-		// The skipped messages by Skipped reason (ADR 0178), one column per reason of the closed
-		// list skipreason holds: they add up to skipped. 0 on a row frozen before they were kept.
-		skippedByReason(true),
-		[]ent.Field{
-			// The sent messages a Sending window judged by a single zone (ADR 0134). 0 on a row frozen
-			// before they were kept.
-			field.Int("single_zone").NonNegative().Default(0).Immutable(),
-			// When the last of the Broadcast's recipients and messages was deleted; nil while the prune
-			// is still under way.
-			field.Time("pruned_at").
-				Annotations(Latch()).
-				Optional().
-				Nillable(),
-		},
-	)
+	return []ent.Field{
+		field.Int64("id").Immutable(),
+		field.Int64("broadcast_id").
+			Immutable(),
+		// The counts of the Stats of internal/domain/orchestration/broadcasts, but its Revenue (read
+		// from the Orders, which retention keeps). Pending is the recipients a failed Broadcast never
+		// sent (ADR 0046) and the claims a cancelled one still had in flight; none on a sent one.
+		field.Int("recipients").NonNegative().Immutable(),
+		field.Int("unsubscribed").NonNegative().Immutable(),
+		field.Int("sent").NonNegative().Immutable(),
+		field.Int("skipped").NonNegative().Immutable(),
+		field.Int("failed").NonNegative().Immutable(),
+		field.Int("pending").NonNegative().Immutable(),
+		// The recipients a cancelled Broadcast left unsent (ADR 0150); none on any other.
+		field.Int("cancelled").NonNegative().Immutable(),
+		field.Int("delivered").NonNegative().Immutable(),
+		field.Int("undelivered").NonNegative().Immutable(),
+		field.Int("bounced").NonNegative().Immutable(),
+		field.Int("complained").NonNegative().Immutable(),
+		field.Int("opened").NonNegative().Immutable(),
+		field.Int("clicked").NonNegative().Immutable(),
+		field.Int("captured").NonNegative().Immutable(),
+		// The sent messages that were not tracked at freeze (ADR 0120): sent untracked, or whose
+		// tracking was withdrawn. Opened and clicked are counted over the others. 0 on a row frozen
+		// before messages could go out untracked, as every one of them went out tracked.
+		field.Int("untracked").NonNegative().Default(0).Immutable(),
+		// When the last of the tracked sent messages was sent: the Revenue per recipient tells from
+		// it when its credit closes (ADR 0191). Nil when none was tracked, and on a row frozen before
+		// it was kept.
+		field.Time("last_tracked_sent_at").
+			Annotations(Attribute(reasonHistory)).
+			Optional().
+			Nillable().
+			Immutable(),
+		// The sent messages a Sending window judged by a single zone (ADR 0134). 0 on a row frozen
+		// before they were kept.
+		field.Int("single_zone").NonNegative().Default(0).Immutable(),
+		// When the last of the Broadcast's recipients and messages was deleted; nil while the prune
+		// is still under way.
+		field.Time("pruned_at").
+			Annotations(Latch()).
+			Optional().
+			Nillable(),
+	}
 }
 
 func (BroadcastFigure) Edges() []ent.Edge {
 	return []ent.Edge{
+		// The skipped by Skipped reason (ADR 0178), which go with the figure (CASCADE).
+		edge.To("skips", BroadcastFigureSkip.Type).
+			Annotations(entsql.OnDelete(entsql.Cascade)),
 		edge.From("broadcast", Broadcast.Type).Ref("figures").Field("broadcast_id").Unique().Required().Immutable(),
 	}
 }

@@ -2,7 +2,6 @@ package apitokens
 
 import (
 	"context"
-	"crypto/rand"
 	"errors"
 	"strings"
 	"time"
@@ -14,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/oauthrefreshtoken"
 	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
@@ -117,11 +117,8 @@ func (m *Module) Refresh(ctx context.Context, in RefreshInput) (*Issued, error) 
 		WithClient().
 		WithAPIToken().
 		Only(ctx)
-	if ent.IsNotFound(err) {
-		return nil, errUnknownRefreshToken
-	}
 	if err != nil {
-		return nil, err
+		return nil, db.NotFoundAs(err, errUnknownRefreshToken)
 	}
 	token := row.Edges.APIToken
 
@@ -227,7 +224,7 @@ func rotateConnection(ctx context.Context, s *ent.Scoped, token *ent.ApiToken, s
 // newRefreshToken stores a fresh refresh token of the client clientRowID for the grant of the
 // Connection apiTokenID on the transaction tx, valid from now, and returns its plaintext.
 func newRefreshToken(ctx context.Context, tx *ent.Client, clientRowID, apiTokenID int64, now time.Time) (string, error) {
-	plain := rand.Text()
+	plain := credentials.GenerateTokenSecret()
 	_, err := tx.OAuthRefreshToken.Create().
 		SetTokenHash(credentials.HashSecret(plain)).
 		SetClientID(clientRowID).

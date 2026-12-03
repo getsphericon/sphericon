@@ -20,20 +20,22 @@ func TestListPagesTheWorkspaceSegmentsAscendingByID(t *testing.T) {
 
 	all, err := m.List(t.Context(), env.DB.Scoped(fixtures.AcmeID), pagination.Params{Page: 1, PageSize: 100}, segments.ListFilter{})
 	require.NoError(t, err)
-	require.GreaterOrEqual(t, len(all.Items), 2)
-	ids := lo.Map(all.Items, func(sg *ent.Segment, _ int) int64 { return sg.ID })
+	segmentID := func(sg *ent.Segment, _ int) int64 { return sg.ID }
+	ids := lo.Map(all.Items, segmentID)
+	firstTwo := lo.Slice(ids, 0, 2)
+	require.Equal(t, []int64{fixtures.SegmentActiveID, fixtures.SegmentNewsletterID}, firstTwo)
 	assert.IsIncreasing(t, ids)
 
 	second, err := m.List(t.Context(), env.DB.Scoped(fixtures.AcmeID), pagination.Params{Page: 2, PageSize: 1}, segments.ListFilter{})
 	require.NoError(t, err)
-	require.Len(t, second.Items, 1)
-	assert.Equal(t, all.Items[1].ID, second.Items[0].ID)
+	secondIDs := lo.Map(second.Items, segmentID)
+	assert.Equal(t, []int64{fixtures.SegmentNewsletterID}, secondIDs)
 	assert.Equal(t, all.TotalItems, second.TotalPages)
 
 	other, err := m.List(t.Context(), env.DB.Scoped(fixtures.GlobexID), pagination.Params{Page: 1, PageSize: 100}, segments.ListFilter{})
 	require.NoError(t, err)
-	require.Len(t, other.Items, 1)
-	assert.Equal(t, int64(fixtures.SegmentGlobexID), other.Items[0].ID)
+	otherIDs := lo.Map(other.Items, segmentID)
+	assert.Equal(t, []int64{fixtures.SegmentGlobexID}, otherIDs)
 }
 
 func TestListSearchesWithinTheSelectedArchiveView(t *testing.T) {
@@ -44,8 +46,8 @@ func TestListSearchesWithinTheSelectedArchiveView(t *testing.T) {
 
 	archived, err := m.List(t.Context(), ws, first, segments.ListFilter{Archived: true, Search: "ARCHIVED AUDI"})
 	require.NoError(t, err)
-	require.Len(t, archived.Items, 1)
-	assert.Equal(t, fixtures.SegmentArchivedName, archived.Items[0].Name)
+	archivedNames := lo.Map(archived.Items, func(sg *ent.Segment, _ int) string { return sg.Name })
+	assert.Equal(t, []string{fixtures.SegmentArchivedName}, archivedNames)
 	assert.Equal(t, 1, archived.TotalItems)
 
 	current, err := m.List(t.Context(), ws, first, segments.ListFilter{Search: "ARCHIVED AUDI"})

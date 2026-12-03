@@ -10,10 +10,12 @@ import (
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/membership"
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsexport"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/csvimport"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -30,10 +32,8 @@ import (
 // as one of everything: a refusal comes back no narrower than it was.
 func exportedRefusals(channel channels.Channel) []csvimport.RefusalValue {
 	broadcasts := csvimport.RefusalBroadcasts
-	switch channel {
-	case channels.SMS:
+	if !channelstop.AcceptsHand(channel, eligibility.SourceBroadcasts, events.UnsubscribedByImported) {
 		broadcasts = csvimport.RefusalEverything
-	case channels.Email, channels.Telegram:
 	}
 	return []csvimport.RefusalValue{
 		{Value: eligibility.SourceEverything, Refusal: csvimport.RefusalEverything},
@@ -62,7 +62,7 @@ var channelParts = func() map[string]channelPart {
 		contactsexport.PartSuppressionReason, contactsexport.PartConfirmation, contactsexport.PartConfirmedAt,
 	}
 	out := map[string]channelPart{}
-	for _, ch := range refusalChannels {
+	for _, ch := range channels.All() {
 		for _, p := range parts {
 			out[contactsexport.ChannelHeader(ch, p)] = channelPart{channel: ch, part: p}
 		}

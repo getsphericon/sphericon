@@ -2,14 +2,19 @@ package app_test
 
 import (
 	"context"
+	"database/sql"
 	"net/http"
 	"testing"
 	"time"
 
+	"entgo.io/ent/dialect"
+	entsql "entgo.io/ent/dialect/sql"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/app"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -34,12 +39,15 @@ func TestStartServesAndCloseStopsEverything(t *testing.T) {
 		return err == nil && code == http.StatusOK
 	}, 5*time.Second, 20*time.Millisecond, "the public server answers once Start returned")
 
-	require.NoError(t, a.Close(closeCtx(t)))
-	assert.NoError(t, a.Close(closeCtx(t)), "Close is idempotent")
+	firstClose := a.Close(closeCtx(t))
+	require.NoError(t, firstClose)
+	secondClose := a.Close(closeCtx(t))
+	require.NoError(t, secondClose, "Close is idempotent")
 
 	closeErr := testhelper.Receive(t, a.Done(), "Done never reported")
 	require.NoError(t, closeErr, "a graceful close is not a server error")
-	assert.False(t, answers(t, base+"/healthz"), "the listener is closed")
+	served := answers(t, base+"/healthz")
+	assert.False(t, served, "the listener is closed")
 }
 
 func TestStartServesEveryAPISurfaceOnACallerProvidedListener(t *testing.T) {
@@ -69,8 +77,10 @@ func TestStartServesMetricsAndCloseStopsThem(t *testing.T) {
 	require.Eventually(t, func() bool { return answers(t, url) }, 5*time.Second, 20*time.Millisecond,
 		"the metrics listener accepts once Start returned")
 
-	require.NoError(t, a.Close(closeCtx(t)))
-	assert.False(t, answers(t, url), "the metrics listener stopped accepting after Close")
+	closeErr := a.Close(closeCtx(t))
+	require.NoError(t, closeErr)
+	served := answers(t, url)
+	assert.False(t, served, "the metrics listener stopped accepting after Close")
 }
 
 func TestCloseStopsAnAppWhoseStartContextWasCancelled(t *testing.T) {
@@ -78,7 +88,8 @@ func TestCloseStopsAnAppWhoseStartContextWasCancelled(t *testing.T) {
 	ctx, cancel := context.WithCancel(t.Context())
 	require.NoError(t, a.Start(ctx))
 	cancel()
-	require.NoError(t, a.Close(closeCtx(t)))
+	closeErr := a.Close(closeCtx(t))
+	require.NoError(t, closeErr)
 }
 
 func TestStartUnwindsWhenTheMetricsAddressIsTaken(t *testing.T) {
@@ -92,7 +103,61 @@ func TestStartUnwindsWhenTheMetricsAddressIsTaken(t *testing.T) {
 
 	require.Error(t, a.Start(t.Context()))
 
-	assert.False(t, answers(t, "http://"+ln.Addr().String()+"/healthz"), "nothing serves after a failed Start")
+	served := answers(t, "http://"+ln.Addr().String()+"/healthz")
+	assert.False(t, served, "nothing serves after a failed Start")
 	assert.NotNil(t, a.Shutdown(t.Context()), "the container is already shut down")
-	assert.NoError(t, a.Close(closeCtx(t)), "Close after a failed Start is harmless")
+	closeErr := a.Close(closeCtx(t))
+	assert.NoError(t, closeErr, "Close after a failed Start is harmless")
+}
+
+// unmigratedApp builds an app on an empty database of the test's own, which has run none of the
+// migrations, and returns it with the base URL it serves on and the database's URL.
+func unmigratedApp(t *testing.T) (a *app.App, base, url string) {
+	t.Helper()
+	url = testhelper.EmptyDBURL(t)
+	t.Setenv("SPHERICON_DATABASE_URL", url)
+	t.Setenv("SPHERICON_METRICS_ADDR", "")
+	ln := listen(t)
+	a, err := app.New("test", app.WithListener(ln))
+	require.NoError(t, err)
+	require.True(t, a.Config.MigratesFromThePage(), "the test env lets the error page run the migrations")
+	return a, "http://" + ln.Addr().String(), url
+}
+
+// A development build starts on a database that has not run its migrations and answers 503 until
+// they run (ADR 0033): nothing Start does may need the schema this binary expects.
+func TestStartServesOnADatabaseThatHasNotRunItsMigrations(t *testing.T) {
+	a, base, _ := unmigratedApp(t)
+	require.NoError(t, a.Start(context.WithoutCancel(t.Context())))
+
+	code, _, err := testhelper.TryHTTPGet(t.Context(), base+"/site/workspaces")
+	require.NoError(t, err)
+	assert.Equal(t, http.StatusServiceUnavailable, code, "every request waits for the migrations")
+
+	closeErr := a.Close(closeCtx(t))
+	require.NoError(t, closeErr, "an app still waiting for its migrations closes cleanly")
+}
+
+// Once the migrations ran, the app that waited for them serves, and what Start deferred runs.
+func TestStartOnAnUnmigratedDatabaseServesOnceTheMigrationsRan(t *testing.T) {
+	a, base, url := unmigratedApp(t)
+	require.NoError(t, a.Start(context.WithoutCancel(t.Context())))
+	t.Cleanup(func() { cleanup.Report("close the app", a.Close(closeCtx(t))) })
+
+	_, err := db.ApplyMigrations(t.Context(), url)
+	require.NoError(t, err)
+
+	require.Eventually(t, func() bool {
+		code, _, err := testhelper.TryHTTPGet(t.Context(), base+"/site/workspaces")
+		return err == nil && code == http.StatusUnauthorized
+	}, 10*time.Second, 50*time.Millisecond, "the API answers once the migrations ran")
+
+	sqlDB, err := sql.Open("pgx", url)
+	require.NoError(t, err)
+	t.Cleanup(func() { cleanup.Close(sqlDB, "the migrated database") })
+	client := ent.NewClient(ent.Driver(entsql.OpenDB(dialect.Postgres, sqlDB)))
+	require.Eventually(t, func() bool {
+		made, err := client.InstanceState.Query().Exist(t.Context())
+		return err == nil && made
+	}, 10*time.Second, 50*time.Millisecond, "the deferred start gave the Instance its state and id")
 }

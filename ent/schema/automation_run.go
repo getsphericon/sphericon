@@ -28,15 +28,8 @@ type AutomationRun struct {
 	ent.Schema
 }
 
-// Annotations adds to the enum checks that an Enrollment began on an Event's Trigger, on a Rule's
-// Firing or on an occurrence of a date Trigger, never two, that its chain is a list and that its ordinal counts from one.
 func (AutomationRun) Annotations() []schema.Annotation {
-	a := TableWithEnumChecks("automation_runs", AutomationRun{}.Fields())
-	a.Checks["automation_runs_entry_check"] = "num_nonnulls(trigger_source_id, firing_id, occurrence) <= 1"
-	a.Checks["automation_runs_chain_check"] = jsonCheck("chain", "array")
-	a.Checks["automation_runs_ordinal_check"] = "ordinal >= 1"
-	a.Checks["automation_runs_deferral_check"] = "(deferred_since IS NULL) = (deferral_cause IS NULL)"
-	return []schema.Annotation{a}
+	return []schema.Annotation{entsql.Annotation{Table: "automation_runs"}}
 }
 
 func (AutomationRun) Mixin() []ent.Mixin {
@@ -160,7 +153,7 @@ func (AutomationRun) Fields() []ent.Field {
 		// Since when and why the send of the Step it stands on waits (ADR 0178): the moment of the
 		// first Deferral at the Step, kept by every later one, and the cause of the latest. Both
 		// are cleared by the write that moves the Enrollment off the Step, and are null while its
-		// send is not deferred (automation_runs_deferral_check).
+		// send is not deferred.
 		field.Time("deferred_since").
 			Annotations(Attribute("records since when the send of the current Step waits; set by its Deferral, cleared by the move off the Step")).
 			Optional().

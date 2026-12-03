@@ -11,6 +11,7 @@ import (
 	entuser "github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/useridentity"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
+	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -35,18 +36,20 @@ func signInWithGitHub(t *testing.T, fake *testhelper.FakeSignin, b *testhelper.R
 func TestSigninGitHubANewPersonIsSignedUpFromTheirPrimaryVerifiedEmail(t *testing.T) {
 	env, fake := githubEnv(t)
 	b := env.NewRedirectBrowser(t)
-	before := len(env.SystemMail.Messages())
+	before := env.SystemMail.Messages()
 
 	resp := signInWithGitHub(t, fake, b, octo)
 
 	assert.Equal(t, "/", resp.Header.Get("Location"))
-	assert.Equal(t, http.StatusOK, meStatus(t, b))
+	status := meStatus(t, b)
+	assert.Equal(t, http.StatusOK, status)
 	u, err := env.DB.User.Query().Where(entuser.Email(octo.Email)).Only(t.Context())
 	require.NoError(t, err)
 	assert.NotNil(t, u.EmailVerifiedAt)
 	assert.Equal(t, "Octo Cat", u.Name)
 	assert.Empty(t, u.PasswordHash)
-	assert.Len(t, env.SystemMail.Messages(), before, "no mail is sent")
+	after := env.SystemMail.Messages()
+	assert.Equal(t, before, after, "no mail is sent")
 	identity, err := env.DB.UserIdentity.Query().Where(useridentity.Provider("github"), useridentity.Subject(octo.Subject)).Only(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, u.ID, identity.UserID)
@@ -74,7 +77,8 @@ func TestSigninGitHubTheSamePersonSignsInAgainBySubject(t *testing.T) {
 	resp := signInWithGitHub(t, fake, again, moved)
 
 	assert.Equal(t, "/", resp.Header.Get("Location"))
-	assert.Equal(t, http.StatusOK, meStatus(t, again))
+	status := meStatus(t, again)
+	assert.Equal(t, http.StatusOK, status)
 	exists, err := env.DB.User.Query().Where(entuser.Email(moved.Email)).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, exists, "no second account was made for the new address")
@@ -96,8 +100,10 @@ func TestSigninGitHubRefusesWhenThereIsNoVerifiedPrimaryEmail(t *testing.T) {
 
 			resp := signInWithGitHub(t, fake, b, who)
 
-			assert.Equal(t, signinprovider.ReasonEmailUnverified, refusalCode(t, resp, loginErrorPath))
-			assert.Equal(t, http.StatusUnauthorized, meStatus(t, b))
+			code := refusalCode(t, resp, loginErrorPath)
+			assert.Equal(t, signinprovider.ReasonEmailUnverified, code)
+			status := meStatus(t, b)
+			assert.Equal(t, http.StatusUnauthorized, status)
 		})
 	}
 }
@@ -117,7 +123,8 @@ func TestSigninGitHubADeniedConsentLandsOnLoginWithAnError(t *testing.T) {
 
 	denied := b.Get(t, fake.Deny(t, resp.Header.Get("Location")))
 
-	assert.Equal(t, signinprovider.ReasonDenied, refusalCode(t, denied, loginErrorPath))
+	code := refusalCode(t, denied, loginErrorPath)
+	assert.Equal(t, signinprovider.ReasonDenied, code)
 }
 
 func TestSigninGitHubANewPersonGetsAnAccountOnASelfHostedInstance(t *testing.T) {
@@ -128,7 +135,8 @@ func TestSigninGitHubANewPersonGetsAnAccountOnASelfHostedInstance(t *testing.T) 
 	assert.Equal(t, "/", resp.Header.Get("Location"))
 	spaces, err := env.SiteActor(t, octo.Email).SiteWorkspacesList(t.Context())
 	require.NoError(t, err)
-	assert.Len(t, spaces, 1)
+	names := workspaceNames(spaces)
+	assert.Equal(t, []string{users.FirstWorkspaceName}, names)
 }
 
 func TestSigninProvidersListsBothWhenBothAreConfigured(t *testing.T) {

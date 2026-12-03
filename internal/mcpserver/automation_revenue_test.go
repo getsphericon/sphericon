@@ -28,8 +28,8 @@ func TestAnAgentReadsAnAutomationsRevenuePerRecipientWithItsBasis(t *testing.T) 
 
 	res := call(t, s, "automations_report", map[string]any{"id": testhelper.ID(fixtures.AutomationLacunaSmsCartID)})
 
-	require.False(t, res.IsError, text(t, res))
-	report := decode(t, text(t, res))
+	require.False(t, res.IsError, res.Text)
+	report := decode(t, res.Text)
 	perRecipient := object(t, report, "revenuePerRecipient")
 	assert.Equal(t, map[string]any{"reportingCurrency": "USD", "amount": float64(2000), "trackedMessages": float64(2), "value": float64(1000)},
 		lo.OmitByKeys(perRecipient, []string{"creditClosesAt"}))
@@ -48,14 +48,15 @@ func TestAnAgentReadsAWithdrawnTextOutOfAnAutomationsRevenuePerRecipient(t *test
 	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed",
 		map[string]string{"order_id": `"B-1"`, "total": "20.00", "currency": `"USD"`})
-	env.TurnTrackingDefaultOff(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaPublicID)
+	env.TurnTrackingDefaultOff(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaID)
 	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeAutomationsRead))
 
 	res := call(t, s, "automations_report", map[string]any{"id": testhelper.ID(fixtures.AutomationLacunaSmsCartID)})
 
-	require.False(t, res.IsError, text(t, res))
-	report := decode(t, text(t, res))
-	assert.Equal(t, map[string]any{"reportingCurrency": "USD", "orders": float64(1), "amount": float64(2000)}, object(t, report, "revenue"))
+	require.False(t, res.IsError, res.Text)
+	report := decode(t, res.Text)
+	revenue := object(t, report, "revenue")
+	assert.Equal(t, map[string]any{"reportingCurrency": "USD", "orders": float64(1), "amount": float64(2000)}, revenue)
 	perRecipient := object(t, report, "revenuePerRecipient")
 	assert.Equal(t, map[string]any{"reportingCurrency": "USD", "amount": float64(0), "trackedMessages": float64(1), "value": float64(0)},
 		lo.OmitByKeys(perRecipient, []string{"creditClosesAt"}))
@@ -75,8 +76,8 @@ func TestAnAgentReadsAStepsRevenuePerRecipient(t *testing.T) {
 
 	res := call(t, s, "automations_report", map[string]any{"id": testhelper.ID(fixtures.AutomationLacunaSmsCartID)})
 
-	require.False(t, res.IsError, text(t, res))
-	report := decode(t, text(t, res))
+	require.False(t, res.IsError, res.Text)
+	report := decode(t, res.Text)
 	want := map[string]any{"reportingCurrency": "USD", "amount": float64(2000), "trackedMessages": float64(2), "value": float64(1000)}
 	step := object(t, item(t, report, "steps", 0), "revenuePerRecipient")
 	versionStep := object(t, item(t, report, "versionSteps", 0), "revenuePerRecipient")

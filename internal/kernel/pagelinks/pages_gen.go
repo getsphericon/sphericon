@@ -4,11 +4,6 @@ package pagelinks
 
 import "github.com/getsphericon/sphericon/internal/kernel/applink"
 
-// Acceptance is the link of the app's page /acceptance.
-func Acceptance() applink.Link {
-	return applink.NewEndpoint("/acceptance").Link()
-}
-
 // Account is the link of the app's page /account.
 func Account() applink.Link {
 	return applink.NewEndpoint("/account").Link()
@@ -252,11 +247,6 @@ func WorkspacesWorkspaceIdBroadcastsBroadcastIdEdit(workspaceId, broadcastId str
 // WorkspacesWorkspaceIdBroadcastsBroadcastIdReport is the link of the app's page /workspaces/$workspaceId/broadcasts/$broadcastId/report.
 func WorkspacesWorkspaceIdBroadcastsBroadcastIdReport(workspaceId, broadcastId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/broadcasts/{broadcastId}/report").Link(workspaceId, broadcastId)
-}
-
-// WorkspacesWorkspaceIdBroadcastsNew is the link of the app's page /workspaces/$workspaceId/broadcasts/new.
-func WorkspacesWorkspaceIdBroadcastsNew(workspaceId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/broadcasts/new").Link(workspaceId)
 }
 
 // WorkspacesWorkspaceIdCapturedMessages is the link of the app's page /workspaces/$workspaceId/captured-messages.

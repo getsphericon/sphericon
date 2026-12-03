@@ -46,14 +46,16 @@ func (m *Module) RecordConfirmation(ctx context.Context, s *ent.Scoped, target l
 		if err := m.liftEverything(ctx, sc, target.ContactID, dest, at); err != nil {
 			return err
 		}
-		_, _, err = m.recordIn(ctx, sc, grant{
+		_, err = m.recordIn(ctx, sc, grant{
 			channel: channels.Email, destination: dest, provenance: confirmation.ProvenanceDoubleOptIn,
 			contactID: target.ContactID, ip: ip, at: consentstamps.At(at),
 		})
 		if errors.Is(err, ErrSuperseded) {
 			// The address left after the link was followed: the click changed nothing, and is in the
 			// Contact's history as such (ADR 0154).
-			return m.publishSuperseded(ctx, sc, target.ContactID, dest, at)
+			return m.superseded.Publish(ctx, sc, consentstamps.Everything(channels.Email, dest), events.ConsentSuperseded{
+				Observation: events.ObservationStart, ObservedAt: at,
+			})
 		}
 		return err
 	})
@@ -75,19 +77,5 @@ func (m *Module) liftEverything(ctx context.Context, s *ent.Scoped, contactID in
 	return m.bus.PublishIn(ctx, s, &events.EmailResubscribed{
 		WorkspaceID: s.WorkspaceID(), ContactID: holder, Email: address,
 		Source: eligibility.SourceEverything, Via: events.ResubscribedViaConfirmation, ObservedAt: at,
-	})
-}
-
-// publishSuperseded records a double opt-in click older than the address's withdrawal as
-// contact.consent_superseded for the Contact the link was issued to; one gone by now has nobody to
-// name.
-func (m *Module) publishSuperseded(ctx context.Context, s *ent.Scoped, contactID int64, address string, at time.Time) error {
-	holder, err := m.locks.Referenced(ctx, s, contactID)
-	if err != nil || holder == 0 {
-		return err
-	}
-	return m.bus.PublishIn(ctx, s, &events.ConsentSuperseded{
-		WorkspaceID: s.WorkspaceID(), ContactID: holder, Email: address,
-		Channel: string(channels.Email), Observation: events.ObservationStart, ObservedAt: at,
 	})
 }

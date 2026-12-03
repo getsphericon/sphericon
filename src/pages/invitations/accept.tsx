@@ -1,10 +1,11 @@
-import { Alert, Button, Divider, Loader, Stack, Text, TextInput, Title } from '@mantine/core'
+import { Alert, Button, Divider, Loader, Stack, Text, TextInput } from '@mantine/core'
 import { useMutation, useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useLocation, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
 import { CenteredLayout } from '../../components/CenteredLayout.tsx'
+import { PageHeader } from '../../components/PageHeader.tsx'
 import { PasswordField } from '../../components/PasswordField.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
@@ -17,7 +18,6 @@ import {
   siteWorkspacesListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { zSiteAcceptInvitationInput, zUserName } from '../../generated/site/zod.gen.ts'
-import { useAcceptanceWatch } from '../../hooks/useAcceptanceWatch.ts'
 import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
 import { trimmed, useSchemaForm } from '../../resources/schemaForm.ts'
@@ -47,9 +47,6 @@ function InvitationLoading() {
 
 export function AcceptInvitationPage() {
   const { t } = useTranslation()
-  // A signed-in User with a required acceptance pending (ADR 0062) is refused the session probe
-  // and the accept alike: they go to the accept-or-sign-out screen first.
-  useAcceptanceWatch()
 
   return (
     <QueryBoundary
@@ -146,7 +143,7 @@ function AcceptInvitation() {
 
   return (
     <CenteredLayout maw={420}>
-      <Title order={1}>{t(($) => $.acceptInvitation.title)}</Title>
+      <PageHeader title={t(($) => $.acceptInvitation.title)} />
       <Text>{t(($) => $.acceptInvitation.intro, { workspace: invite.workspaceName })}</Text>
       <Text c="dimmed" size="sm">
         {invite.email}

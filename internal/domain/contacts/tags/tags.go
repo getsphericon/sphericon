@@ -99,6 +99,33 @@ func (m *Module) Stored(ctx context.Context, s *ent.Scoped, name string) (bool, 
 	return ok, nil
 }
 
+// ByNames returns the Workspace's Tags that the names name, whatever their case (tagname), keyed
+// by the name asked: a name no Tag has is not a key.
+func (m *Module) ByNames(ctx context.Context, s *ent.Scoped, names []string) (map[string]*ent.Tag, error) {
+	byName := map[string]*ent.Tag{}
+	if len(names) == 0 {
+		return byName, nil
+	}
+	keys := make([]string, len(names))
+	for i, name := range names {
+		keys[i] = tagname.Key(name)
+	}
+	found, err := s.Tag().Query().Where(tag.NameKeyIn(keys...)).All(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("look up tags by name: %w", err)
+	}
+	byKey := make(map[string]*ent.Tag, len(found))
+	for _, t := range found {
+		byKey[t.NameKey] = t
+	}
+	for i, name := range names {
+		if t, ok := byKey[keys[i]]; ok {
+			byName[name] = t
+		}
+	}
+	return byName, nil
+}
+
 // Named is the predicate of the Tag called name, whatever its case (tagname).
 func Named(name string) predicate.Tag {
 	return tag.NameKey(tagname.Key(name))
@@ -107,16 +134,10 @@ func Named(name string) predicate.Tag {
 // Get returns the Tag with the given id, ErrNotFound when the Workspace has none.
 func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Tag, error) {
 	t, err := s.Tag().Get(ctx, id)
-	if ent.IsNotFound(err) {
-		return nil, ErrNotFound
-	}
-	return t, err
+	return t, db.NotFoundAs(err, ErrNotFound)
 }
 
 func requireContact(ctx context.Context, s *ent.Scoped, contactID int64) error {
 	_, err := s.Contact().Get(ctx, contactID)
-	if ent.IsNotFound(err) {
-		return ErrContactNotFound
-	}
-	return err
+	return db.NotFoundAs(err, ErrContactNotFound)
 }

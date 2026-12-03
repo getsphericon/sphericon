@@ -1,6 +1,7 @@
 package site_test
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/samber/lo"
@@ -14,7 +15,7 @@ import (
 
 func listedBroadcastIDs(t *testing.T, c *siteapi.Client, params siteapi.SiteBroadcastsListParams) []siteapi.EntityId {
 	t.Helper()
-	params.WorkspaceId = fixtures.AcmePublicID
+	params.WorkspaceId = fixtures.AcmeID
 	res, err := c.SiteBroadcastsList(t.Context(), params)
 	require.NoError(t, err)
 	list := res
@@ -47,4 +48,22 @@ func TestTheListPutsTheLastSentFirst(t *testing.T) {
 	})
 
 	assert.Equal(t, []siteapi.EntityId{fixtures.BroadcastSentUntrackedID, fixtures.BroadcastSentID, fixtures.BroadcastSentNineDaysAgoID}, ids)
+}
+
+// The name search keeps the Broadcasts whose name contains the text, ignoring case: "SPRING" finds
+// Acme's "Spring promo (stopped)" and no Broadcast without "spring" in its name.
+func TestTheListNarrowsToANameIgnoringCase(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	res, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteBroadcastsList(t.Context(), siteapi.SiteBroadcastsListParams{
+		WorkspaceId: fixtures.AcmeID,
+		Name:        siteapi.NewOptString("SPRING"),
+	})
+	require.NoError(t, err)
+	names := lo.Map(res.Items, func(b siteapi.SiteBroadcastResource, _ int) string { return b.Name })
+
+	assert.Contains(t, names, fixtures.BroadcastCancelledName)
+	for _, name := range names {
+		assert.Contains(t, strings.ToLower(name), "spring")
+	}
 }

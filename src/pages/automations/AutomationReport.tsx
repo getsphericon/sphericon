@@ -1,17 +1,21 @@
 import { Group, SegmentedControl, SimpleGrid, Stack, Table, Text, Title } from '@mantine/core'
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useSuspenseQuery } from '@tanstack/react-query'
+import { sumBy } from 'es-toolkit'
+import { startTransition, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
 import { LinkClickTable } from '../../components/LinkClickTable.tsx'
+import { MachineOpensLine } from '../../components/openFigure/MachineOpensLine.tsx'
 import { OutcomeLines } from '../../components/OutcomeCounts.tsx'
+import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import {
   RevenuePerRecipientCard,
   RevenuePerRecipientFigure,
 } from '../../components/RevenuePerRecipientFigure.tsx'
+import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { StatCard } from '../../components/StatCard.tsx'
-import { TableActions } from '../../components/TableActions.tsx'
+import { TableRefresh } from '../../components/TableRefresh.tsx'
 import { siteAutomationReportsGetOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   AutomationReport,
@@ -22,7 +26,7 @@ import type {
 } from '../../generated/site/types.gen.ts'
 import { zAutomationReportPeriod } from '../../generated/site/zod.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
-import { formatMessageRevenue } from '../../utils/messageRevenue.tsx'
+import { formatMessageRevenue } from '../../utils/messageRevenue.ts'
 import { SkippedEntriesLink } from './SkippedEntries.tsx'
 import { reportedStepLabel } from './stepLabel.ts'
 
@@ -30,7 +34,7 @@ const PERIODS = zAutomationReportPeriod.options
 
 // How many Enrollments wait at a Step now, whatever the cause.
 function waitingTotal(waitingByCause: DeferralCauseCount[]): number {
-  return waitingByCause.reduce((total, { count }) => total + count, 0)
+  return sumBy(waitingByCause, ({ count }) => count)
 }
 
 // What an Automation's Enrollments did over the period, each figure with the period before it: the
@@ -336,7 +340,12 @@ function Engagement({ report }: { report: AutomationReport }) {
         {t(($) => $.automations.engagementHint)}
       </Text>
       <SimpleGrid cols={{ base: 2, sm: 3 }}>
-        <StatCard label={t(($) => $.automations.opens)} value={report.opens} />
+        <StatCard label={t(($) => $.automations.opens)} value={report.opens}>
+          <MachineOpensLine
+            figure={report.machineOpens}
+            eventsRetentionDays={report.eventsRetentionDays}
+          />
+        </StatCard>
         <StatCard label={t(($) => $.automations.clicks)} value={report.clicks} />
         <StatCard label={t(($) => $.automations.delivered)} value={report.delivered} />
         <StatCard label={t(($) => $.automations.bounced)} value={report.bounced} />
@@ -357,9 +366,9 @@ function Engagement({ report }: { report: AutomationReport }) {
 
 /**
  * The results of an Automation over the period picked, what its send Steps sent, named by the live
- * version's Steps (liveSteps), and the engagement of its emails. The
- * period stays as picked while its figures load or fail to; until one is picked, the request names
- * none and the contract's default is the one the answer reports.
+ * version's Steps (liveSteps), and the engagement of its emails. The report on screen stays while
+ * the one of another period loads; until one is picked, the request names none and the contract's
+ * default is the one the answer reports.
  */
 export function AutomationReport({
   workspaceId,
@@ -376,45 +385,77 @@ export function AutomationReport({
     path: { workspaceId, automationId },
     ...(picked === undefined ? {} : { query: { period: picked } }),
   })
-  const reportQuery = useQuery({
-    ...reportOptions,
-    placeholderData: keepPreviousData,
-  })
+
+  return (
+    <QueryBoundary
+      fallback={<BlockSkeleton />}
+      errorTitle={t(($) => $.automations.results.loadError)}
+    >
+      <ReportFigures
+        workspaceId={workspaceId}
+        automationId={automationId}
+        liveSteps={liveSteps}
+        options={reportOptions}
+        picked={picked}
+        // A transition, so the report of the period on screen stays while the next one loads.
+        onPick={(period) => startTransition(() => setPicked(period))}
+      />
+    </QueryBoundary>
+  )
+}
+
+// The report of the period picked, under its period control.
+function ReportFigures({
+  workspaceId,
+  automationId,
+  liveSteps,
+  options,
+  picked,
+  onPick,
+}: {
+  workspaceId: string
+  automationId: string
+  liveSteps: AutomationStep[]
+  options: ReturnType<typeof siteAutomationReportsGetOptions>
+  picked: AutomationReportPeriod | undefined
+  onPick: (period: AutomationReportPeriod | undefined) => void
+}) {
+  const { t } = useTranslation()
+  const reportQuery = useSuspenseQuery(options)
   const report = reportQuery.data
-  const period = picked ?? report?.results.period ?? null
 
   return (
     <Stack gap="lg">
-      <Stack gap="xs">
+      <Stack>
         <Group justify="space-between" wrap="wrap">
           <Title order={5}>{t(($) => $.automations.results.title)}</Title>
           <Group gap="xs">
             <SkippedEntriesLink workspaceId={workspaceId} automationId={automationId} />
             <SegmentedControl
               size="xs"
-              value={period ?? ''}
-              onChange={(value) => setPicked(PERIODS.find((p) => p === value))}
+              value={picked ?? report.results.period}
+              onChange={(value) => onPick(PERIODS.find((p) => p === value))}
               data={PERIODS.map((p) => ({
                 value: p,
                 label: t(($) => $.automations.results.periods[p]),
               }))}
             />
-            <TableActions queryKey={reportOptions.queryKey} />
+            <TableRefresh queryKey={options.queryKey} />
           </Group>
         </Group>
+        {/* A failed refresh keeps the figures under the alert; a failed first load is the
+            boundary's. */}
         {reportQuery.isError && (
           <ApiErrorAlert
             error={reportQuery.error}
             title={t(($) => $.automations.results.loadError)}
           />
         )}
-        {report && !reportQuery.isPlaceholderData && <ResultsFigures results={report.results} />}
+        <ResultsFigures results={report.results} />
       </Stack>
-      {report && !reportQuery.isPlaceholderData && (
-        <WaitUntilFigures report={report} liveSteps={liveSteps} />
-      )}
-      {report && <StepFigures report={report} liveSteps={liveSteps} />}
-      {report && <Engagement report={report} />}
+      <WaitUntilFigures report={report} liveSteps={liveSteps} />
+      <StepFigures report={report} liveSteps={liveSteps} />
+      <Engagement report={report} />
     </Stack>
   )
 }

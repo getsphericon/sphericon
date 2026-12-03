@@ -4,26 +4,30 @@ import {
   Button,
   Card,
   Group,
+  Menu,
   Stack,
   Switch,
   Table,
   Tabs,
   Text,
-  TextInput,
   Textarea,
+  TextInput,
   Title,
 } from '@mantine/core'
 import { useForm } from '@mantine/form'
+import { IconTrash } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
 import { LegalMarkdown } from '../components/LegalMarkdown.tsx'
+import { PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
+import { ResourceActionsMenu } from '../components/ResourceActionsMenu.tsx'
 import { AnchorLink } from '../components/RouterLink.tsx'
 import { PageSkeleton } from '../components/Skeletons.tsx'
-import { TableActions } from '../components/TableActions.tsx'
+import { TableRefresh } from '../components/TableRefresh.tsx'
 import {
   staffSignupItemsGetOptions,
   staffSignupItemsListVersionsOptions,
@@ -41,7 +45,6 @@ import { trimmed, useSchemaForm } from '../resources/schemaForm.ts'
 import { Route as consoleSignupItemRoute } from '../routes/console/_authed/signup-items.$itemId.tsx'
 import { Route as consoleSignupItemsRoute } from '../routes/console/_authed/signup-items.index.tsx'
 import { Route as legalDocumentRoute } from '../routes/legal.$key.tsx'
-import { publishStopsUsers } from '../utils/signupItems.ts'
 import { formatDateTime } from './format.ts'
 
 const titleSchema = z.object({ title: trimmed(zSignupItemTitle) })
@@ -76,8 +79,9 @@ function TitleForm({ item }: { item: StaffSignupItemResource }) {
 
 // Delete the item: it leaves the sign-up form, its public page and the list, and cannot be put
 // back, so the page goes back to the list. As it cannot be undone, the item's key is typed first
-// (docs/standards/ui.md, "Deleting").
-function DeleteButton({ item }: { item: StaffSignupItemResource }) {
+// (docs/standards/ui.md, "Deleting"). It is the last item of the page's actions menu, red: a
+// destructive action never stands in view (docs/standards/ui.md, "Page header").
+function DeleteItem({ item }: { item: StaffSignupItemResource }) {
   const { t } = useTranslation()
   const confirm = useConfirmation()
   const navigate = useNavigate()
@@ -89,10 +93,10 @@ function DeleteButton({ item }: { item: StaffSignupItemResource }) {
   })
 
   return (
-    <Button
+    <Menu.Item
       color="red"
-      variant="light"
-      loading={mutation.isPending}
+      leftSection={<IconTrash size={16} />}
+      disabled={mutation.isPending}
       onClick={() =>
         confirm({
           title: t(($) => $.console.signupItem.deleteTitle),
@@ -104,7 +108,7 @@ function DeleteButton({ item }: { item: StaffSignupItemResource }) {
       }
     >
       {t(($) => $.console.signupItem.delete)}
-    </Button>
+    </Menu.Item>
   )
 }
 
@@ -234,12 +238,10 @@ function DraftEditor({ item }: { item: StaffSignupItemResource }) {
   )
 }
 
-// Publish the saved draft under a label: an immutable version that takes effect at once. A new
-// version of a required acceptance in effect stops every User who has not accepted it (ADR 0062),
-// so it is published only once the Staff member confirms the warning.
+// Publish the saved draft under a label: an immutable version that sign-up asks for at once; Users
+// who signed up before are asked nothing (ADR 0062).
 function PublishForm({ item, unsaved }: { item: StaffSignupItemResource; unsaved: boolean }) {
   const { t } = useTranslation()
-  const confirm = useConfirmation()
   const form = useSchemaForm(publishSchema, { label: '' })
   const mutation = useResourceMutation({
     mutation: staffSignupItemsPublishMutation(),
@@ -247,22 +249,11 @@ function PublishForm({ item, unsaved }: { item: StaffSignupItemResource; unsaved
     errorTitle: t(($) => $.console.signupItem.publishError),
     onDone: () => form.reset(),
   })
-  const publish = (label: string) => mutation.mutate({ path: { id: item.id }, body: { label } })
-
   return (
     <form
-      onSubmit={form.onSubmit(({ label }) => {
-        if (!publishStopsUsers(item)) {
-          publish(label)
-          return
-        }
-        confirm({
-          title: t(($) => $.console.signupItem.publishWarningTitle),
-          description: t(($) => $.console.signupItem.publishWarning),
-          confirmLabel: t(($) => $.console.signupItem.publish),
-          onConfirm: () => publish(label),
-        })
-      })}
+      onSubmit={form.onSubmit(({ label }) =>
+        mutation.mutate({ path: { id: item.id }, body: { label } }),
+      )}
     >
       <Stack gap="xs">
         <Group align="flex-end">
@@ -312,23 +303,28 @@ function ConsoleSignupItem() {
 
   return (
     <Stack>
-      <Group justify="space-between" align="flex-start">
-        <Stack gap={4}>
-          <Title order={1}>{item.title}</Title>
-          <Group gap="xs">
+      <PageHeader
+        title={item.title}
+        rightSection={
+          <>
             <Badge variant="light">{t(($) => $.console.signupItems.kind[item.kind])}</Badge>
             {deleted ? (
               <Badge color="gray" variant="outline">
                 {t(($) => $.console.signupItem.deleted)}
               </Badge>
             ) : null}
-            <Text size="sm" c="dimmed">
-              {item.key}
-            </Text>
-          </Group>
-        </Stack>
-        {deleted ? null : <DeleteButton item={item} />}
-      </Group>
+          </>
+        }
+      >
+        {deleted ? null : (
+          <ResourceActionsMenu label={t(($) => $.console.signupItem.actions)}>
+            <DeleteItem item={item} />
+          </ResourceActionsMenu>
+        )}
+      </PageHeader>
+      <Text size="sm" c="dimmed">
+        {item.key}
+      </Text>
       {item.discardedAt ? (
         <Alert color="gray" variant="light">
           {t(($) => $.console.signupItem.deletedDescription, {
@@ -372,7 +368,7 @@ function ConsoleSignupItem() {
       <Card withBorder>
         <Stack>
           <Title order={4}>{t(($) => $.console.signupItem.versionsTitle)}</Title>
-          <TableActions
+          <TableRefresh
             queryKey={staffSignupItemsListVersionsOptions({ path: { id: item.id } }).queryKey}
           />
           <VersionHistory itemId={item.id} />

@@ -1,3 +1,20 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
 
-export const Route = createFileRoute('/console/_authed/_enterprise/workspaces/')()
+import { zStaffWorkspaceReview } from '../../../../generated/staffee/zod.gen.ts'
+import { listTextSearch, pagedSearch, PAGED_DEFAULTS } from '../../../../searchSchemas.ts'
+import { staffWorkspacesListQuery } from '../../../../utils/listQueries.ts'
+import { preload } from '../../../../utils/preload.ts'
+
+export const Route = createFileRoute('/console/_authed/_enterprise/workspaces/')({
+  // The page, the text search and the review filter of the list, so each is linkable.
+  validateSearch: pagedSearch.extend(listTextSearch.shape).extend({
+    review: zStaffWorkspaceReview.optional().catch(undefined),
+  }),
+  search: { middlewares: [stripSearchParams(PAGED_DEFAULTS)] },
+  loaderDeps: ({ search }) => search,
+  // The page's list, loaded before the page shows it: a new search keeps the page on screen until
+  // its list is in.
+  loader: async ({ context, deps }) => {
+    await preload(context.queryClient, staffWorkspacesListQuery(deps))
+  },
+})

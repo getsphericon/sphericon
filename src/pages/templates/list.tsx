@@ -1,34 +1,34 @@
 import { Group, Menu, Stack } from '@mantine/core'
+import { IconPencil, IconTrash } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
 import { PagedTable } from '../../components/PagedTable.tsx'
+import { AddButtonLink } from '../../components/PageHeader.tsx'
 import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { useTableSearch } from '../../components/useTableSearch.tsx'
-import {
-  siteTemplatesDeleteMutation,
-  siteTemplatesListOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+import { siteTemplatesDeleteMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteEmailTemplateResource } from '../../generated/site/types.gen.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { Route as templatesEditRoute } from '../../routes/workspaces/$workspaceId/templates/$templateId/edit.tsx'
 import { Route as templatesRoute } from '../../routes/workspaces/$workspaceId/templates/index.tsx'
 import { Route as templatesCreateRoute } from '../../routes/workspaces/$workspaceId/templates/new.tsx'
 import { withPage } from '../../searchSchemas.ts'
+import { templatesListQuery } from '../../utils/listQueries.ts'
 import type { FieldColumn } from '../../utils/tableColumns.ts'
 
 export function TemplatesListPage() {
   const { t } = useTranslation()
-  const { page, search } = templatesRoute.useSearch()
+  const listSearch = templatesRoute.useSearch()
+  const { search } = listSearch
   const pageNavigate = templatesRoute.useNavigate()
   const textFilter = useTableSearch(
     search,
     t(($) => $.table.searchNameSubject),
     (value) =>
       void pageNavigate({
-        search: (prev) => ({ ...prev, search: value, page: undefined }),
+        search: (prev) => ({ ...prev, search: value, page: 1 }),
         replace: true,
-        viewTransition: false,
       }),
   )
   const { workspaceId } = templatesRoute.useParams()
@@ -44,24 +44,18 @@ export function TemplatesListPage() {
   return (
     <Stack flex={1}>
       <PagedTable
-        page={page}
-        onPageChange={(next) =>
-          void pageNavigate({ search: withPage(next), viewTransition: false })
-        }
-        options={(query) =>
-          siteTemplatesListOptions({
-            path: { workspaceId },
-            query: { ...query, ...(search && { search }) },
-          })
-        }
+        onPageChange={(next) => void pageNavigate({ search: withPage(next) })}
+        options={templatesListQuery(workspaceId, listSearch)}
         loadErrorTitle={t(($) => $.alerts.templateLoadErrorTitle)}
         collection={t(($) => $.nav.templates)}
         pageHeader={{
           ...textFilter.header,
-          actions: (
-            <ButtonLink to={templatesCreateRoute.to} params={{ workspaceId }}>
-              {t(($) => $.templates.addTemplate)}
-            </ButtonLink>
+          add: (
+            <AddButtonLink
+              label={t(($) => $.templates.addTemplate)}
+              to={templatesCreateRoute.to}
+              params={{ workspaceId }}
+            />
           ),
         }}
         empty={
@@ -96,12 +90,17 @@ export function TemplatesListPage() {
               <Group justify="flex-end">
                 <RowActionsMenu>
                   <MenuItemLink
+                    leftSection={<IconPencil size={16} />}
                     to={templatesEditRoute.to}
                     params={{ workspaceId, templateId: record.id }}
                   >
                     {t(($) => $.actions.edit)}
                   </MenuItemLink>
-                  <Menu.Item color="red" onClick={() => deleteTemplate(record.id)}>
+                  <Menu.Item
+                    leftSection={<IconTrash size={16} />}
+                    color="red"
+                    onClick={() => deleteTemplate(record.id)}
+                  >
                     {t(($) => $.actions.delete)}
                   </Menu.Item>
                 </RowActionsMenu>

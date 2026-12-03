@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -86,11 +87,8 @@ func (m *Module) Update(ctx context.Context, ws *ent.Scoped, id int64, in segmen
 		seg, err = q.Save(ctx)
 		return err
 	})
-	if ent.IsNotFound(err) {
-		return nil, segments.ErrNotFound
-	}
 	if err != nil {
-		return nil, err
+		return nil, db.NotFoundAs(err, segments.ErrNotFound)
 	}
 	return m.segments.Get(ctx, ws, seg.ID)
 }

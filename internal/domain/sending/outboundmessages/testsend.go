@@ -4,10 +4,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strconv"
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/testsendreceipts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -16,6 +16,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -51,21 +53,15 @@ var (
 	// need a Binding of their own (ADR 0080).
 	ErrNoTestSend = validation.Refuse("outbound: the channel has no test send", i18n.ErrorsBroadcastNoTestSend)
 	// ErrTestEmailRequired: a Test send of an email Broadcast names no address.
-	ErrTestEmailRequired = validation.RefuseField(fieldTestEmail, "outbound: the test send names no email address", i18n.ErrorsTestSendEmailRequired)
+	ErrTestEmailRequired = validation.RefuseField(fieldname.Email, "outbound: the test send names no email address", i18n.ErrorsTestSendEmailRequired)
 	// ErrTestPhoneInvalid: a Test send of an SMS Broadcast names no phone number in international
 	// format: one with its country code, which E.164 is written from.
-	ErrTestPhoneInvalid = validation.RefuseField(fieldTestPhone, "outbound: the test number is not a phone number in international format", i18n.ErrorsPhoneInvalid)
+	ErrTestPhoneInvalid = validation.RefuseField(fieldname.Phone, "outbound: the test number is not a phone number in international format", i18n.ErrorsPhoneInvalid)
 	// ErrTestOtherEmail: a Test send limited to one address (TestAddress.OnlyTo) names another.
-	ErrTestOtherEmail = validation.RefuseField(fieldTestEmail, "outbound: the test send may go only to the asking user's address", i18n.ErrorsTestSendOwnAddressOnly)
+	ErrTestOtherEmail = validation.RefuseField(fieldname.Email, "outbound: the test send may go only to the asking user's address", i18n.ErrorsTestSendOwnAddressOnly)
 	// ErrTestOtherPhone: a Test send limited to one email address (TestAddress.OnlyTo) is of an SMS
 	// Broadcast, which no email address can receive.
-	ErrTestOtherPhone = validation.RefuseField(fieldTestPhone, "outbound: the test send may go only to the asking user's email address", i18n.ErrorsTestSendNoPhoneWithoutSend)
-)
-
-// The request fields a Test send names its address in, one per Channel that has a Test send.
-const (
-	fieldTestEmail = "email"
-	fieldTestPhone = "phone"
+	ErrTestOtherPhone = validation.RefuseField(fieldname.Phone, "outbound: the test send may go only to the asking user's email address", i18n.ErrorsTestSendNoPhoneWithoutSend)
 )
 
 // TestAddress is where the author asks a Test send of a Broadcast to go: Email on an email
@@ -169,7 +165,7 @@ func (m *Module) SendTest(ctx context.Context, s *ent.Scoped, req TestRequest) (
 		return Result{}, err
 	}
 	// The freeze holds a Test send whichever sender would make it.
-	hold, err := m.holds.Reason(ctx, s)
+	hold, err := m.holds.ReasonOf(ctx, s, ws)
 	if err != nil {
 		return Result{}, err
 	}
@@ -196,21 +192,15 @@ func (m *Module) SendTest(ctx context.Context, s *ent.Scoped, req TestRequest) (
 	if g.hold != "" {
 		return Result{Outcome: Held, Hold: g.hold}, nil
 	}
-	adapter, ok := route.Sender.(emailAdapter)
-	if !ok {
-		return Result{}, fmt.Errorf("outbound: %T is no email adapter", route.Sender)
-	}
 	to := emailcase.Of(req.To)
 	msg, err := m.renderTest(ctx, s, ws, req, to)
 	if err != nil {
 		return failedContent(err)
 	}
-	msg.DKIMKey = g.as.key
 	if route.Integration != nil && route.Integration.Preset != nil {
 		msg.TestSendPreset = *route.Integration.Preset
 	}
-	msg.From, msg.FromName, msg.To = g.as.address, g.as.name, to
-	res, err := m.sendTestMessage(ctx, s, route, adapter.sender, msg)
+	res, err := m.sendTestMessage(ctx, s, route, route.Sender, g.as, msg, to)
 	res.Captured = res.Outcome == Sent && g.captured()
 	return res, err
 }
@@ -250,32 +240,34 @@ func (m *Module) renderTest(ctx context.Context, s *ent.Scoped, ws *ent.Workspac
 	return m.renderEmail(ctx, s, Request{Content: req.Content, Variables: req.Variables, Ref: TransactionalRef{}}, 0, to, ws, false)
 }
 
-// sendTestMessage sends a rendered Test message from the address from and reports it Sent. No
-// Outbound message is recorded. Its Test origin is echoed by providers in callbacks.
-func (m *Module) sendTestMessage(ctx context.Context, s *ent.Scoped, route Route, sender messaging.EmailSender, msg messaging.EmailMessage) (Result, error) {
-	msg.Origin = &messaging.Origin{Surface: messaging.SurfaceTest}
+// sendTestMessage sends a rendered Test message through the email adapter sender, as as, to the
+// address to, and reports it Sent. No Outbound message is recorded. Its Test origin is echoed by
+// providers in callbacks. The provider's refusal is not classified: only a From whose Sending domain
+// the signer found unverified holds a Test send (a race with the gate); any other refusal is
+// returned as the error it is.
+func (m *Module) sendTestMessage(ctx context.Context, s *ent.Scoped, route Route, sender Adapter, as sendAs, msg messaging.EmailMessage, to string) (Result, error) {
 	var pending *ent.TestSendReceipt
 	if route.DeliversOutside && route.Integration != nil {
 		row, err := s.TestSendReceipt().Create().SetIntegrationID(route.Integration.ID).
-			SetDestinationDigest(testsendreceipts.Destination(s.WorkspaceID(), msg.To)).SetCreatedAt(m.now()).Save(ctx)
+			SetDestinationDigest(testsendreceipts.Destination(s.WorkspaceID(), to)).SetCreatedAt(m.now()).Save(ctx)
 		if err != nil {
 			return Result{}, err
 		}
 		pending = row
 	}
-	receipt, err := sendEmail(ctx, sender, msg)
+	receipt, err := sender.send(ctx, as, msg, target{dest: to}, messaging.Origin{Surface: messaging.SurfaceTest})
 	if pending != nil {
 		if finishErr := finishTestSend(ctx, s, pending.ID, receipt.MessageID, err == nil); finishErr != nil {
 			return Result{}, errors.Join(err, finishErr)
 		}
 	}
-	if err != nil {
-		if reason := heldBy(err); reason != "" {
-			return Result{Outcome: Held, Hold: reason}, nil
-		}
-		return Result{}, fmt.Errorf("outbound: test send to %s: %w", msg.To, err)
+	if errors.Is(err, messaging.ErrUnverifiedSendingDomain) {
+		return Result{Outcome: Held, Hold: holdreason.UnverifiedDomain}, nil
 	}
-	return Result{Outcome: Sent, From: msg.From}, nil
+	if err != nil {
+		return Result{}, fmt.Errorf("outbound: test send to %s: %w", to, err)
+	}
+	return Result{Outcome: Sent, From: as.address}, nil
 }
 
 // askingUser is the User a Test send is asked for by: the scope's actor when it is a User. Any other
@@ -285,7 +277,7 @@ func askingUser(s *ent.Scoped) (int64, bool) {
 	if actor.Kind != events.ActorUser {
 		return 0, false
 	}
-	id, err := publicid.Decode(actor.ID)
+	id, err := strconv.ParseInt(actor.ID, 10, 64)
 	return id, err == nil
 }
 
@@ -323,6 +315,5 @@ func (m *Module) sendTestFromSystem(ctx context.Context, s *ent.Scoped, ws *ent.
 		}
 	}
 	msg.Unsigned = true
-	msg.From, msg.FromName, msg.To = from, name, to
-	return m.sendTestMessage(ctx, s, Route{}, m.system, msg)
+	return m.sendTestMessage(ctx, s, Route{}, emailAdapter{sender: m.system}, sendAs{address: from, name: name}, msg, to)
 }

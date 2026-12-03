@@ -44,8 +44,8 @@ by all delivered mail tell their users that Gmail is missing from it.
   that no Workspace owns, filled by a job that looks up the domains that delivery Events name and
   refreshes them. A domain not yet looked up is not counted, and is counted once it is, so a new list
   of custom domains heals within the job's period. The record holds a domain and its provider only,
-  with no link to a person or a Workspace, and a domain no delivery named for the Event retention
-  window is deleted.
+  with no link to a person or a Workspace, and a domain that no delivery named for the Event
+  retention window and no retained sent message names is deleted.
 - **The rate shows how much mail it covers**: the share of the window's deliveries that went to
   reporting providers, beside it. Where the Workspace has connected Postmaster Tools, Gmail's own spam
   rate (ADR 0130) is shown beside too, labelled as Gmail's.

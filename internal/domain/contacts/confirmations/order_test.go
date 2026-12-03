@@ -4,9 +4,11 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
@@ -14,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
@@ -50,7 +53,7 @@ func TestALateDoubleOptInIsRecordedAsChangingNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.AcmeID)
 	left := time.Date(2026, 11, 1, 10, 0, 0, 0, time.UTC)
-	_, err := unsubscriberecording.New(env.Bus, env.OutboundModule(), testhelper.Module[*automations.Module](env), testhelper.Module[*unsubscribes.Module](env),
+	_, err := unsubscriberecording.New(env.Bus, testhelper.Module[*outboundmessages.Module](env), testhelper.Module[*automations.Module](env), testhelper.Module[*unsubscribes.Module](env),
 		testhelper.Module[*channelstop.Module](env), func() time.Time { return left }).
 		Unsubscribe(t.Context(), s, fixtures.ContactAliceEmail, eligibility.SourceEverything)
 	require.NoError(t, err)
@@ -66,7 +69,7 @@ func TestALateDoubleOptInIsRecordedAsChangingNothing(t *testing.T) {
 	).AllX(t.Context())
 	confirmed := s.Confirmation().Query().Where(confirmation.DestinationEQ(fixtures.ContactAliceEmail)).ExistX(t.Context())
 	assert.False(t, confirmed)
-	require.Len(t, history, 1)
-	assert.Equal(t, map[string]any{"channel": "email", "observation": "start"}, history[0].Properties)
+	observations := lo.Map(history, func(e *ent.Event, _ int) map[string]any { return e.Properties })
+	require.Equal(t, []map[string]any{{"channel": "email", "observation": "start"}}, observations)
 	assert.Equal(t, left.Add(-time.Minute), history[0].OccurredAt.UTC())
 }

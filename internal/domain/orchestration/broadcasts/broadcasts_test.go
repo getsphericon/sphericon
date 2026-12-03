@@ -9,6 +9,7 @@ import (
 
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/rivertype"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -54,13 +55,14 @@ func TestSendMovesDraftToSendingAndQueuesTheJobImmediately(t *testing.T) {
 
 	assert.Equal(t, broadcast.StatusSending, b.Status)
 	jobs := env.JobsOf(t, sendKind)
-	require.Len(t, jobs, 1)
-	assert.EqualValues(t, fixtures.BroadcastDraftID, jobs[0]["broadcast_id"])
+	queuedFor := lo.Map(jobs, func(args map[string]any, _ int) any { return args["broadcast_id"] })
+	require.Equal(t, []any{float64(fixtures.BroadcastDraftID)}, queuedFor)
 	assert.NotContains(t, jobs[0], "scheduled_at", "an immediate send names no time")
 }
 
 func TestSendClearsTheScheduleOfAScheduledBroadcast(t *testing.T) {
-	env := testhelper.Setup(t)
+	now := time.Date(2026, 1, 9, 10, 30, 0, 0, time.UTC)
+	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }))
 	m := testhelper.Module[*broadcasts.Module](env)
 
 	b, err := m.Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastScheduledID, testhelper.BroadcastRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastScheduledID))
@@ -68,6 +70,8 @@ func TestSendClearsTheScheduleOfAScheduledBroadcast(t *testing.T) {
 
 	assert.Equal(t, broadcast.StatusSending, b.Status)
 	assert.Nil(t, b.ScheduledAt)
+	require.NotNil(t, b.SendingStartedAt)
+	assert.True(t, now.Equal(*b.SendingStartedAt))
 }
 
 func TestSendLeavesTheBroadcastADraftWhenTheJobCannotBeQueued(t *testing.T) {
@@ -109,8 +113,8 @@ func TestScheduleSetsTimeAndQueuesTheJobForThen(t *testing.T) {
 	require.NotNil(t, b.ScheduledAt)
 	assert.True(t, when.Equal(*b.ScheduledAt))
 	jobs := env.JobsOf(t, sendKind)
-	require.Len(t, jobs, 1)
-	assert.EqualValues(t, fixtures.BroadcastDraftID, jobs[0]["broadcast_id"])
+	queuedBroadcasts := lo.Map(jobs, func(args map[string]any, _ int) any { return args["broadcast_id"] })
+	require.Equal(t, []any{float64(fixtures.BroadcastDraftID)}, queuedBroadcasts)
 	queuedFor, err := time.Parse(time.RFC3339, jobs[0]["scheduled_at"].(string))
 	require.NoError(t, err)
 	assert.True(t, when.Equal(queuedFor))
@@ -137,7 +141,8 @@ func TestTransitionsOutOfSendingAreRefused(t *testing.T) {
 	require.ErrorIs(t, err, broadcasts.ErrNotSendable)
 	_, err = m.Schedule(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastSendingID, broadcasts.ScheduleInput{Revision: testhelper.BroadcastRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastSendingID), ScheduledAt: time.Now().Add(time.Hour)})
 	require.ErrorIs(t, err, broadcasts.ErrNotSendable)
-	assert.Empty(t, env.JobsOf(t, sendKind), "a refused claim queues nothing")
+	queued := env.JobsOf(t, sendKind)
+	assert.Empty(t, queued, "a refused claim queues nothing")
 }
 
 func TestUnscheduleReturnsAScheduledBroadcastToDraft(t *testing.T) {

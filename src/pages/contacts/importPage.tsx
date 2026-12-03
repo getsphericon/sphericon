@@ -13,20 +13,19 @@ import {
   TextInput,
   Title,
 } from '@mantine/core'
-import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { Fragment, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
+import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import {
   siteContactImportsCancelMutation,
   siteContactImportsGetOptions,
-  siteContactImportsGetQueryKey,
   siteContactImportsPreviewOptions,
-  siteContactImportsPreviewQueryKey,
   siteContactImportsReportLinkMutation,
   siteContactImportsRunMutation,
   siteContactImportsSaveMappingMutation,
@@ -79,8 +78,24 @@ import type { FieldOption, NewFieldChoice } from './importMapping.ts'
 // A CSV import's page (ADR 0138): the mapping of its columns and its preview before it runs, its
 // progress while it runs, and what it wrote with its refused rows' report after.
 export function ContactImportPage() {
-  const { t } = useTranslation()
   const { workspaceId, importId } = importPageRoute.useParams()
+  const { t } = useTranslation()
+  return (
+    <Stack>
+      <PageHeader title={t(($) => $.contactImports.title)} />
+      <ContactImportDetails workspaceId={workspaceId} importId={importId} />
+    </Stack>
+  )
+}
+
+export function ContactImportDetails({
+  workspaceId,
+  importId,
+}: {
+  workspaceId: string
+  importId: string
+}) {
+  const { t } = useTranslation()
   return (
     <QueryBoundary fallback={<PageSkeleton />} errorTitle={t(($) => $.contactImports.loadError)}>
       <ImportView workspaceId={workspaceId} importId={importId} />
@@ -98,8 +113,7 @@ function ImportView({ workspaceId, importId }: { workspaceId: string; importId: 
   const editable = imp.state === 'uploaded' || imp.state === 'ready'
   return (
     <Stack flex={1}>
-      <Group justify="space-between" align="center">
-        <Title order={1}>{t(($) => $.contactImports.title)}</Title>
+      <Group>
         <StateBadge state={imp.state} />
       </Group>
       <Text c="dimmed">
@@ -160,7 +174,6 @@ function dateFormatLabel(format: ContactImportDateFormat, dateTime: string): str
 
 function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteContactImport }) {
   const { t } = useTranslation()
-  const queryClient = useQueryClient()
   const labels = useTargetLabels()
   const { data: catalogue } = useSuspenseQuery(
     siteCustomFieldsListOptions({ path: { workspaceId } }),
@@ -187,15 +200,12 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
   )
   const values = form.values
   const path = { workspaceId, importId: imp.id }
-  const refresh = () =>
-    void queryClient.invalidateQueries({ queryKey: siteContactImportsGetQueryKey({ path }) })
   const save = useMutation({
     ...siteContactImportsSaveMappingMutation(),
     onSuccess: () => {
       setPreviewed(true)
       setSaveError(null)
       form.resetDirty()
-      void queryClient.invalidateQueries({ queryKey: siteContactImportsPreviewQueryKey({ path }) })
     },
     onError: (error) => {
       // A refusal of a column shows under its control; only what no field shows is an alert.
@@ -205,7 +215,7 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
       setSaveError(unplaced === undefined ? null : error)
     },
   })
-  const run = useMutation({ ...siteContactImportsRunMutation(), onSuccess: refresh })
+  const run = useMutation(siteContactImportsRunMutation())
   const preview = useQuery({
     ...siteContactImportsPreviewOptions({ path }),
     enabled: previewed && save.isSuccess,
@@ -555,6 +565,7 @@ function RunView({ workspaceId, imp }: { workspaceId: string; imp: SiteContactIm
   const { t } = useTranslation()
   const link = useMutation({
     ...siteContactImportsReportLinkMutation(),
+    meta: { invalidates: false },
     // The browser follows the link, which streams the report to disk.
     onSuccess: (download) => window.location.assign(download.url),
   })
@@ -618,7 +629,10 @@ function RunProgress({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
   const counts = imp.counts
   return (
     <Stack gap={4}>
-      <Progress value={imp.rows === 0 ? 0 : (100 * counts.processed) / imp.rows} />
+      <Progress
+        value={imp.rows === 0 ? 0 : (100 * counts.processed) / imp.rows}
+        aria-label={t(($) => $.contactImports.progressLabel)}
+      />
       <Group justify="space-between">
         <Text size="sm" c="dimmed">
           {stopping

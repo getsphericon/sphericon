@@ -10,8 +10,10 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/eventreceipt"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/eventretention"
 )
@@ -40,20 +42,15 @@ var (
 
 func pruneEvents(t *testing.T, env *testhelper.TestEnv, retention time.Duration) {
 	t.Helper()
-	pruneInBatches(t, env, retention, eventretention.Batch)
-}
-
-func pruneInBatches(t *testing.T, env *testhelper.TestEnv, retention time.Duration, batch int) eventretention.Pruned {
-	t.Helper()
-	u := eventretention.New(env.DB, rules.New(env.Cipher, env.Bus, nil, time.Now), retention, batch, time.Now)
-	p, err := u.Prune(t.Context())
+	u := eventretention.New(env.DB, rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now), retention, time.Now)
+	_, err := u.Prune(t.Context())
 	require.NoError(t, err)
-	return p
 }
 
-func presentEvents(t *testing.T, env *testhelper.TestEnv, ids []int64) int {
+// presentEvents are the Events of ids still stored.
+func presentEvents(t *testing.T, env *testhelper.TestEnv, ids []int64) []int64 {
 	t.Helper()
-	return env.DB.Event.Query().Where(event.IDIn(ids...)).CountX(t.Context())
+	return env.DB.Event.Query().Where(event.IDIn(ids...)).IDsX(t.Context())
 }
 
 func TestPruneEventsDeletesAnalyticalPastWindowOnly(t *testing.T) {
@@ -61,8 +58,10 @@ func TestPruneEventsDeletesAnalyticalPastWindowOnly(t *testing.T) {
 
 	pruneEvents(t, env, eventsRetention)
 
-	assert.Zero(t, presentEvents(t, env, expiring), "analytical Events past the window are deleted")
-	assert.Equal(t, 1, presentEvents(t, env, []int64{fixtures.EventRecentAnalyticalID}), "younger Events are kept")
+	expired := presentEvents(t, env, expiring)
+	assert.Empty(t, expired, "analytical Events past the window are deleted")
+	recent := presentEvents(t, env, []int64{fixtures.EventRecentAnalyticalID})
+	assert.Equal(t, []int64{fixtures.EventRecentAnalyticalID}, recent, "younger Events are kept")
 }
 
 func TestPruneEventsKeepsEvidentiaryRegardlessOfAge(t *testing.T) {
@@ -70,37 +69,43 @@ func TestPruneEventsKeepsEvidentiaryRegardlessOfAge(t *testing.T) {
 
 	pruneEvents(t, env, eventsRetention)
 
-	assert.Equal(t, len(evidentiary), presentEvents(t, env, evidentiary))
+	kept := presentEvents(t, env, evidentiary)
+	assert.ElementsMatch(t, evidentiary, kept)
 }
 
 func TestPruneEventsDisabledByZeroRetention(t *testing.T) {
 	env := testhelper.Setup(t)
-	before := env.DB.Event.Query().CountX(t.Context())
+	before := env.DB.Event.Query().IDsX(t.Context())
 
 	pruneEvents(t, env, 0)
 
-	assert.Equal(t, before, env.DB.Event.Query().CountX(t.Context()))
+	after := env.DB.Event.Query().IDsX(t.Context())
+	assert.ElementsMatch(t, before, after)
 }
 
 func TestPruneEventsIsIdempotent(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	pruneEvents(t, env, eventsRetention)
-	after := env.DB.Event.Query().CountX(t.Context())
+	afterFirst := env.DB.Event.Query().IDsX(t.Context())
 	pruneEvents(t, env, eventsRetention)
 
-	assert.Equal(t, after, env.DB.Event.Query().CountX(t.Context()))
+	afterSecond := env.DB.Event.Query().IDsX(t.Context())
+	assert.ElementsMatch(t, afterFirst, afterSecond)
 }
 
 func TestPruneEventsDeletesInBoundedBatches(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	// A batch of one forces several rounds; every expired row still goes.
-	pruned := pruneInBatches(t, env, eventsRetention, 1)
+	deleted, err := events.PruneEvents(t.Context(), env.DB, eventsRetention, 1, time.Now())
 
-	assert.GreaterOrEqual(t, pruned.Events, int64(len(expiring)))
-	assert.Zero(t, presentEvents(t, env, expiring))
-	assert.Equal(t, len(evidentiary), presentEvents(t, env, evidentiary))
+	require.NoError(t, err)
+	assert.GreaterOrEqual(t, deleted, int64(len(expiring)))
+	expired := presentEvents(t, env, expiring)
+	assert.Empty(t, expired)
+	kept := presentEvents(t, env, evidentiary)
+	assert.ElementsMatch(t, evidentiary, kept)
 }
 
 func firingPresent(t *testing.T, env *testhelper.TestEnv, id int64) bool {
@@ -108,14 +113,16 @@ func firingPresent(t *testing.T, env *testhelper.TestEnv, id int64) bool {
 	return env.DB.RuleFiring.Query().Where(rulefiring.ID(id)).ExistX(t.Context())
 }
 
-// Firings expire with the analytical window (ADR 0019): the same job, the same cutoff.
+// Firings expire with the analytical window (ADR 0019): the same use case, the same cutoff.
 func TestPruneEventsDeletesRuleFiringsPastTheWindowOnly(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	pruneEvents(t, env, eventsRetention)
 
-	assert.False(t, firingPresent(t, env, fixtures.RuleFiringExpiredID), "a Firing past the window is deleted")
-	assert.True(t, firingPresent(t, env, fixtures.RuleFiringDoneID), "a younger Firing is kept")
+	expired := firingPresent(t, env, fixtures.RuleFiringExpiredID)
+	assert.False(t, expired, "a Firing past the window is deleted")
+	done := firingPresent(t, env, fixtures.RuleFiringDoneID)
+	assert.True(t, done, "a younger Firing is kept")
 }
 
 func TestPruneEventsKeepsRuleFiringsWhenRetentionIsZero(t *testing.T) {
@@ -123,7 +130,8 @@ func TestPruneEventsKeepsRuleFiringsWhenRetentionIsZero(t *testing.T) {
 
 	pruneEvents(t, env, 0)
 
-	assert.True(t, firingPresent(t, env, fixtures.RuleFiringExpiredID))
+	expired := firingPresent(t, env, fixtures.RuleFiringExpiredID)
+	assert.True(t, expired)
 }
 
 // A receipt of an external fact ends with the Event retention window (ADR 0114): the fixture one

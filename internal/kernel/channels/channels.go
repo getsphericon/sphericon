@@ -26,6 +26,9 @@ const (
 // rank is every Channel with its place in the order the columns list them.
 var rank = closedset.Order[Channel]{Email: 0, Telegram: 1, SMS: 2}
 
+// All is every Channel, in the order the columns list them.
+func All() []Channel { return rank.Members() }
+
 // Values is every Channel as a string, for the ent enum columns typed with it.
 func (Channel) Values() []string { return rank.Values() }
 

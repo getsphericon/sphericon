@@ -8,12 +8,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/ses"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
 // fieldConfigurationSet is the field a refusal of an SES configuration set's name is on.
-const fieldConfigurationSet = fieldConfig + ".configurationSet"
+var fieldConfigurationSet = validation.Nested(fieldname.Config, fieldname.ConfigurationSet)
 
 // validConfigurationSet refuses a configuration set name the contract does not allow; an empty one
 // names no set.

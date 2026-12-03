@@ -41,7 +41,7 @@ func TestConfirmationEmailCarriesItsLinkAndNothingOfMarketing(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.AcmeID)
 
-	res, err := newModule(env, time.Now).Send(t.Context(), s, confirmationTo(t, env, "confirmation:test", fixtures.ContactAliceID, outboundmessages.AskedByWorkspace))
+	res, err := newModule(env).Send(t.Context(), s, confirmationTo(t, env, "confirmation:test", fixtures.ContactAliceID, outboundmessages.AskedByWorkspace))
 	require.NoError(t, err)
 	require.Equal(t, outboundmessages.Sent, res.Outcome)
 	msgs := env.CustomerMail.Messages()
@@ -60,8 +60,8 @@ func TestConfirmationEmailCarriesItsLinkAndNothingOfMarketing(t *testing.T) {
 	for _, link := range []string{trackingBase + "/e/o/", trackingBase + "/e/c/", trackingBase + "/e/u/"} {
 		assert.NotContains(t, msg.HTML, link, "no pixel, rewritten link or unsubscribe link")
 	}
+	require.Regexp(t, confirmLink, msg.HTML, "the Confirm button carries the link")
 	found := confirmLink.FindStringSubmatch(msg.HTML)
-	require.Len(t, found, 2, "the Confirm button carries the link")
 	assert.Contains(t, msg.Text, found[0], "the text part carries the link")
 	target, err := messagetoken.New("test-secret", trackingBase, time.Now).DecodeConfirm(found[1])
 	require.NoError(t, err)
@@ -80,7 +80,7 @@ func TestConfirmationEmailCarriesItsLinkAndNothingOfMarketing(t *testing.T) {
 func TestConfirmationEmailIsCheckedInTheModeOfWhoAsked(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.AcmeID)
-	m := newModule(env, time.Now)
+	m := newModule(env)
 	env.UnsubscribeFromEverything(t.Context(), fixtures.ContactAliceEmail)
 
 	byWorkspace, err := m.Send(t.Context(), s, confirmationTo(t, env, "confirmation:ws", fixtures.ContactAliceID, outboundmessages.AskedByWorkspace))

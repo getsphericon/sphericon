@@ -92,11 +92,11 @@ func TestALinkIdentityTokenHandsTheContactNoneOfTheVisitorsChats(t *testing.T) {
 	bound := visitorContact(t, env, "dev-chat")
 	chat := env.DB.Binding.Query().Where(binding.Destination("6201")).OnlyX(t.Context())
 	bobsChats := contactChats(t, env, fixtures.ContactBobEmail)
-	boundEvents := env.QueuedCount(t, systemevent.TelegramBound, nil)
+	boundEvents := env.QueuedMatching(t, systemevent.TelegramBound, nil)
 	assert.EqualValues(t, fixtures.ContactBobID, bound)
 	assert.Nil(t, chat.ContactID, "the chat stays the Visitor's")
 	assert.Empty(t, bobsChats)
-	assert.Zero(t, boundEvents)
+	assert.Empty(t, boundEvents)
 }
 
 // A wrong binding (a forwarded message) is corrected only by a proven Identify: a claim for another
@@ -108,10 +108,12 @@ func TestOnlyAProvenIdentifyMovesAVisitorATokenBound(t *testing.T) {
 
 	env.IdentifyVisitor(t, "dev-forwarded", fixtures.ContactAliceEmail)
 	claimed := visitorContact(t, env, "dev-forwarded")
-	require.NoError(t, identifyProven(t, env, collectapi.CollectIdentifyInput{
+	token := signed(t, secret, jwt.MapClaims{"email": fixtures.ContactAliceEmail, "exp": time.Now().Add(time.Hour).Unix()})
+	err := identifyProven(t, env, collectapi.CollectIdentifyInput{
 		VisitorId:     "dev-forwarded",
-		IdentityToken: collectapi.NewOptNilString(signed(t, secret, jwt.MapClaims{"email": fixtures.ContactAliceEmail, "exp": time.Now().Add(time.Hour).Unix()})),
-	}))
+		IdentityToken: collectapi.NewOptNilString(token),
+	})
+	require.NoError(t, err)
 	proven := visitorContact(t, env, "dev-forwarded")
 
 	assert.EqualValues(t, fixtures.ContactBobID, claimed, "a claim leaves it")

@@ -54,9 +54,9 @@ func keyHolds(t *testing.T, env *testhelper.TestEnv, key string) bool {
 // Alice got three Broadcast emails an hour apart under a cap of three a day: an Automation email
 // three hours after the first waits until the first is a day old, and then goes.
 func TestAnAutomationSendOverTheCapIsDeferredUntilThePlaceFrees(t *testing.T) {
-	env := testhelper.Setup(t)
 	c := startClock()
-	m := newModule(env, c.Now)
+	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
+	m := newModule(env)
 	capEmail(t, env, 3)
 	start := c.Now()
 	for i := range 3 {
@@ -86,9 +86,9 @@ func TestAnAutomationSendOverTheCapIsDeferredUntilThePlaceFrees(t *testing.T) {
 // her send needs frees only past one day after the wait began, so it is deferred to that bound and,
 // still over the cap there, Skipped with frequency_cap, which its message records with the wait.
 func TestAnAutomationSendStillOverTheCapAtItsBoundIsSkipped(t *testing.T) {
-	env := testhelper.Setup(t)
 	c := startClock()
-	m := newModule(env, c.Now)
+	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
+	m := newModule(env)
 	capEmail(t, env, 3)
 	since := c.Now()
 	for i := range 3 {
@@ -117,9 +117,9 @@ func TestAnAutomationSendStillOverTheCapAtItsBoundIsSkipped(t *testing.T) {
 // A final Outcome outranks a temporary one (ADR 0178): a Contact who unsubscribed from the
 // Automation is Skipped for it, never deferred, though his address is at its cap.
 func TestAnUnsubscribedContactsSendOverTheCapIsSkippedNotDeferred(t *testing.T) {
-	env := testhelper.Setup(t)
 	c := startClock()
-	m := newModule(env, c.Now)
+	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
+	m := newModule(env)
 	capEmail(t, env, 1)
 	leo := env.DB.Contact.GetX(t.Context(), fixtures.ContactOptedOutOfWelcomeID)
 	seed := sendTo(t, m, env, marketing(t, env, "unsub:seed", leo.ID))
@@ -145,7 +145,7 @@ func TestAnAutomationSendThatLosesTheLastPlaceIsDeferred(t *testing.T) {
 	writer := func(name string, req outboundmessages.Request, res *outboundmessages.Result) testhelper.Writer {
 		return testhelper.Writer{Name: name, Run: func() error {
 			var err error
-			*res, err = env.OutboundModule().Send(t.Context(), acme(env), req)
+			*res, err = testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), acme(env), req)
 			return err
 		}}
 	}
@@ -173,7 +173,7 @@ func TestAnAutomationSendThatLosesTheLastPlaceIsDeferred(t *testing.T) {
 func TestAnAttemptBehindTheLockTakesTheDecisionAnotherMadeUnderItsKey(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 	capEmail(t, env, 1)
-	seed := sendTo(t, env.OutboundModule(), env, marketing(t, env, "reread:seed", fixtures.ContactAliceID))
+	seed := sendTo(t, testhelper.Module[*outboundmessages.Module](env), env, marketing(t, env, "reread:seed", fixtures.ContactAliceID))
 	require.Equal(t, outboundmessages.Sent, seed.Outcome)
 	key := postgres.DestinationKey(frequencycap.LockKind, fixtures.AcmeID, string(channels.Email), fixtures.ContactAliceEmail)
 	stepID := automationstep.ID("6e2c8a5f-3b7d-5cae-d4a6-3b5c7d9e1f26")
@@ -184,7 +184,7 @@ func TestAnAttemptBehindTheLockTakesTheDecisionAnotherMadeUnderItsKey(t *testing
 	writer := func(name string, req outboundmessages.Request, res *outboundmessages.Result) testhelper.Writer {
 		return testhelper.Writer{Name: name, Run: func() error {
 			var err error
-			*res, err = env.OutboundModule().Send(t.Context(), acme(env), req)
+			*res, err = testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), acme(env), req)
 			return err
 		}}
 	}

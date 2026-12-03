@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -20,7 +21,7 @@ func TestSiteBroadcastsErrorBranches(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	acme, foreign := siteapi.WorkspaceId(fixtures.AcmePublicID), siteapi.WorkspaceId(fixtures.GlobexPublicID)
+	acme, foreign := siteapi.EntityId(fixtures.AcmeID), siteapi.EntityId(fixtures.GlobexID)
 	draft := idStr(fixtures.BroadcastDraftID)
 	missing := idStr(99999)
 	// Every Schedule below is refused before its revision is read: foreign, missing or sending.
@@ -78,14 +79,13 @@ func TestSiteBroadcastsErrorBranches(t *testing.T) {
 		testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 		_, err = c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(draft))), IntegrationId: bad}, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: acme, ID: draft})
 		testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-		count, err := env.DB.Broadcast.Query().Count(ctx)
-		require.NoError(t, err)
 		_, err = c.SiteBroadcastsCreate(ctx, &siteapi.CreateBroadcastInput{Name: "ok", Content: testhelper.SiteEmail(siteapi.EmailBroadcastContentInput{}), SegmentId: siteapi.NilEntityId{Null: true}}, siteapi.SiteBroadcastsCreateParams{WorkspaceId: acme})
 		require.NoError(t, err)
 
-		after, err := env.DB.Broadcast.Query().Count(ctx)
+		stored, err := env.DB.Broadcast.Query().Where(broadcast.WorkspaceID(fixtures.AcmeID), broadcast.NameIn("x", "ok")).
+			Select(broadcast.FieldName).Strings(ctx)
 		require.NoError(t, err)
-		assert.Equal(t, count+1, after, "rejected creates persisted nothing")
+		assert.Equal(t, []string{"ok"}, stored, "rejected creates persisted nothing")
 	})
 
 	t.Run("state machine conflicts are 422", func(t *testing.T) {
@@ -106,19 +106,22 @@ func TestSiteBroadcastsListPaginatesAndRequiresAuth(t *testing.T) {
 	ctx := t.Context()
 
 	res, err := c.SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{
-		WorkspaceId: fixtures.AcmePublicID, Page: siteapi.NewOptInt32(2), PageSize: siteapi.NewOptInt32(2),
+		WorkspaceId: fixtures.AcmeID, Page: siteapi.NewOptInt32(2), PageSize: siteapi.NewOptInt32(2),
 	})
 	require.NoError(t, err)
 	page := res
-	assert.Len(t, page.Items, 2)
+	all, err := c.SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{WorkspaceId: fixtures.AcmeID, PageSize: siteapi.NewOptInt32(100)})
+	require.NoError(t, err)
+	pageIDs := broadcastIDs(page.Items)
+	assert.Equal(t, lo.Slice(broadcastIDs(all.Items), 2, 4), pageIDs, "the third and fourth Broadcasts")
 	assert.EqualValues(t, 2, page.Page)
 	assert.Greater(t, page.TotalItems, int32(4))
 	assert.Greater(t, page.TotalPages, int32(2))
 
-	_, err = c.SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{WorkspaceId: fixtures.GlobexPublicID})
+	_, err = c.SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{WorkspaceId: fixtures.GlobexID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
-	_, err = env.SiteAnonymous(t).SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{WorkspaceId: fixtures.AcmePublicID})
+	_, err = env.SiteAnonymous(t).SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{WorkspaceId: fixtures.AcmeID})
 	require.Error(t, err)
 }
 
@@ -128,10 +131,10 @@ func TestSiteBroadcastsTestSendDeliversPreview(t *testing.T) {
 	ctx := t.Context()
 
 	_, err := c.SiteBroadcastsTestSend(ctx, &siteapi.TestSendBroadcastInput{Email: siteapi.NewOptEmailAddress("preview@example.com")},
-		siteapi.SiteBroadcastsTestSendParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(fixtures.BroadcastDraftID)})
+		siteapi.SiteBroadcastsTestSendParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)})
 	require.NoError(t, err)
 
 	msgs := env.CustomerMail.Messages()
-	require.Len(t, msgs, 1)
-	assert.Equal(t, "preview@example.com", msgs[0].To)
+	recipients := testhelper.MailRecipients(msgs)
+	require.Equal(t, []string{"preview@example.com"}, recipients)
 }

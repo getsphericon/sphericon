@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -14,11 +15,16 @@ import (
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
+	"github.com/getsphericon/sphericon/internal/app"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
@@ -50,20 +56,34 @@ func (s senders) EmailSender(context.Context, *ent.Scoped, *ent.Integration) (me
 // startClock starts a clock at the real time, so the fixtures' times keep their meaning.
 func startClock() *testhelper.Clock { return testhelper.NewClock(time.Now()) }
 
-func newModule(env *testhelper.TestEnv, now func() time.Time) *outboundmessages.Module {
-	return configured(env, now, outboundmessages.Config{})
+// newModule is the Outbound send module over env's CustomerMail, on the Instance clock (a test that
+// moves the clock builds env WithClock).
+func newModule(env *testhelper.TestEnv) *outboundmessages.Module {
+	return configured(env, outboundmessages.Config{})
+}
+
+// moduleOn is newModule on a clock of its own, for a test of two workers whose clocks differ: the
+// modules a send reads the clock through (Chats, Limits, Standing, Caps) read now too.
+func moduleOn(env *testhelper.TestEnv, now func() time.Time) *outboundmessages.Module {
+	mods := testhelper.Module[outboundmessages.Modules](env)
+	mods.Chats = bindings.NewChats(env.Bus, now)
+	mods.Limits = providerlimit.New(now)
+	mods.Standing = integrations.NewStanding(now)
+	mods.Caps = frequencycap.New(env.Bus, now)
+	return outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: env.CustomerMail},
+		messagetoken.New("test-secret", "http://local", time.Now), mods, outboundmessages.Deps{}, outboundmessages.Config{}, now)
 }
 
 // configured is newModule with the settings cfg.
-func configured(env *testhelper.TestEnv, now func() time.Time, cfg outboundmessages.Config) *outboundmessages.Module {
+func configured(env *testhelper.TestEnv, cfg outboundmessages.Config) *outboundmessages.Module {
 	return outboundmessages.New(
 		env.Bus,
 		testhelper.Module[*holds.Holds](env),
 		senders{sender: env.CustomerMail},
-		messagetoken.New("test-secret", "http://local", time.Now), env.OutboundModules(env.Bus, now),
+		messagetoken.New("test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env),
 		outboundmessages.Deps{},
 		cfg,
-		now,
+		testhelper.Module[app.Clock](env),
 	)
 }
 
@@ -136,21 +156,30 @@ func byKey(t *testing.T, env *testhelper.TestEnv, key string) *ent.OutboundMessa
 		OnlyX(t.Context())
 }
 
-func sentEvents(t *testing.T, env *testhelper.TestEnv, messageID int64) int {
+// sentEvents are the queued email.sent events of the Outbound message messageID, in the order they
+// were published.
+func sentEvents(t *testing.T, env *testhelper.TestEnv, messageID int64) []testhelper.QueuedMessage {
 	t.Helper()
-	return env.QueuedCount(t, systemevent.EmailSent, map[string]any{"outboundMessageId": messageID})
+	return env.QueuedMatching(t, systemevent.EmailSent, map[string]any{"outboundMessageId": messageID})
+}
+
+// sentEvent is the one queued email.sent event of the Outbound message messageID: the test fails
+// when there is none or more than one.
+func sentEvent(t *testing.T, env *testhelper.TestEnv, messageID int64) testhelper.QueuedMessage {
+	t.Helper()
+	return env.QueuedOne(t, systemevent.EmailSent, map[string]any{"outboundMessageId": messageID})
 }
 
 func TestTransactionalSendRecordsMessageAndEvent(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	res, err := newModule(env, time.Now).Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:1", "Someone@Example.com"))
+	res, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:1", "Someone@Example.com"))
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Sent, res.Outcome)
 
 	msgs := env.CustomerMail.Messages()
-	require.Len(t, msgs, 1)
+	require.Equal(t, []int64{res.MessageID}, outboundIDs(msgs))
 	require.NotNil(t, msgs[0].DKIMKey)
 	assert.Equal(t, fixtures.SendingDomainCodebasicsDomain, msgs[0].DKIMKey.Domain)
 	assert.Equal(t, "someone@example.com", msgs[0].To, "destination is normalized")
@@ -167,13 +196,13 @@ func TestTransactionalSendRecordsMessageAndEvent(t *testing.T) {
 	require.NotNil(t, row.ProviderMessageID)
 	assert.NotEmpty(t, *row.ProviderMessageID)
 	assert.Nil(t, row.SendingSource)
-	assert.Equal(t, 1, sentEvents(t, env, res.MessageID), "one email.sent event, in the same transaction")
+	sentEvent(t, env, res.MessageID) // one email.sent event, in the same transaction
 }
 
 func TestSameKeyReplaysAndSendsOnce(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	m := newModule(env, time.Now)
+	m := newModule(env)
 
 	first, err := m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:replay", "a@example.com"))
 	require.NoError(t, err)
@@ -183,22 +212,24 @@ func TestSameKeyReplaysAndSendsOnce(t *testing.T) {
 	assert.Equal(t, outboundmessages.Sent, second.Outcome)
 	assert.True(t, second.Replayed)
 	assert.Equal(t, first.MessageID, second.MessageID)
-	assert.Len(t, env.CustomerMail.Messages(), 1, "the provider is called once")
-	assert.Equal(t, 1, sentEvents(t, env, first.MessageID))
+	sent := env.CustomerMail.Messages()
+	assert.Equal(t, []int64{first.MessageID}, outboundIDs(sent), "the provider is called once")
+	sentEvent(t, env, first.MessageID)
 }
 
 func TestSuppressedDestinationIsSkippedEvenForTransactional(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	res, err := newModule(env, time.Now).Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:sup", suppressd))
+	res, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:sup", suppressd))
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Skipped, res.Outcome)
 	assert.Equal(t, skipreason.Suppressed, res.SkippedReason)
 	assert.Empty(t, env.CustomerMail.Messages())
 	row := env.DB.OutboundMessage.GetX(ctx, res.MessageID)
 	assert.Equal(t, outboundmessage.StatusSkipped, row.Status, "the skip is recorded")
-	assert.Zero(t, sentEvents(t, env, res.MessageID))
+	sent := sentEvents(t, env, res.MessageID)
+	assert.Empty(t, sent)
 }
 
 // The reason Send-eligibility is checked per message: an unsubscribe that exists at
@@ -206,7 +237,7 @@ func TestSuppressedDestinationIsSkippedEvenForTransactional(t *testing.T) {
 func TestUnsubscribedContactIsSkippedForMarketingButNotTransactional(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	m := newModule(env, time.Now)
+	m := newModule(env)
 
 	res, err := m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), marketing(t, env, "bc:bob", fixtures.ContactBobID))
 	require.NoError(t, err)
@@ -223,7 +254,7 @@ func TestMarketingCarriesFooterAndOneClickHeader(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	res, err := newModule(env, time.Now).Send(ctx, env.DB.Scoped(fixtures.AcmeID), marketing(t, env, "bc:alice", fixtures.ContactAliceID))
+	res, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.AcmeID), marketing(t, env, "bc:alice", fixtures.ContactAliceID))
 	require.NoError(t, err)
 	require.Equal(t, outboundmessages.Sent, res.Outcome)
 
@@ -241,7 +272,7 @@ func TestMarketingCarriesFooterAndOneClickHeader(t *testing.T) {
 
 func TestMarketingWithoutTrackerFailsClosed(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: env.CustomerMail}, nil, env.OutboundModules(env.Bus, time.Now), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
+	m := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: env.CustomerMail}, nil, testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
 
 	_, err := m.Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), marketing(t, env, "bc:notracker", fixtures.ContactAliceID))
 	require.ErrorIs(t, err, outboundmessages.ErrNoTracker)
@@ -254,7 +285,7 @@ func TestRenderErrorIsAPermanentFailureOfThatMessage(t *testing.T) {
 
 	req := transactional("tx:badliquid", "a@example.com")
 	req = withSubject(req, "{% if %}broken")
-	res, err := newModule(env, time.Now).Send(ctx, env.DB.Scoped(fixtures.AcmeID), req)
+	res, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.AcmeID), req)
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Failed, res.Outcome)
 	assert.Empty(t, env.CustomerMail.Messages(), "the raw template is never sent")
@@ -264,7 +295,7 @@ func TestRenderErrorIsAPermanentFailureOfThatMessage(t *testing.T) {
 func TestSuspendedWorkspaceIsHeldNotConsumed(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	m := newModule(env, time.Now)
+	m := newModule(env)
 
 	env.SuspendWorkspace(ctx, fixtures.AcmeID, time.Now())
 	res, err := m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), marketing(t, env, "bc:held", fixtures.ContactAliceID))
@@ -286,7 +317,7 @@ func TestSuspendedWorkspaceIsHeldNotConsumed(t *testing.T) {
 func TestPendingDeletionWorkspaceIsHeldNotConsumed(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	m := newModule(env, time.Now)
+	m := newModule(env)
 
 	env.DeleteWorkspace(t, fixtures.AcmeID, time.Now())
 	res, err := m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), marketing(t, env, "bc:deleted", fixtures.ContactAliceID))
@@ -300,7 +331,8 @@ func TestPendingDeletionWorkspaceIsHeldNotConsumed(t *testing.T) {
 	standing, err := testhelper.Module[*holds.Holds](env).Standing(ctx, env.DB.Scoped(fixtures.AcmeID))
 	require.NoError(t, err)
 	owner := standing.Holds()
-	require.Len(t, owner, 1)
+	reasons := lo.Map(owner, func(h *ent.Hold, _ int) string { return h.ReasonCode })
+	require.Equal(t, []string{string(res.Hold)}, reasons)
 	assert.Equal(t, string(res.Hold), owner[0].ReasonCode)
 	assert.Equal(t, outboundmessages.HoldDetail(res.Hold), owner[0].Message)
 
@@ -321,7 +353,7 @@ func TestUnverifiedFromDomainIsHeld(t *testing.T) {
 
 	req := transactional("tx:unverified", "a@example.com")
 	req = sentFrom(req, "noreply@news.acme.com") // fixture domain id 2: unverified
-	res, err := newModule(env, time.Now).Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), req)
+	res, err := newModule(env).Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), req)
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Held, res.Outcome)
 	assert.Equal(t, holdreason.UnverifiedDomain, res.Hold)
@@ -331,7 +363,7 @@ func TestUnverifiedFromDomainIsHeld(t *testing.T) {
 func TestDomainLosingVerificationAtSignTimeIsHeldAndFreesTheClaim(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	m := newModule(env, time.Now)
+	m := newModule(env)
 
 	env.CustomerMail.SetErr(messaging.ErrUnverifiedSendingDomain)
 	res, err := m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:race", "a@example.com"))
@@ -346,7 +378,7 @@ func TestDomainLosingVerificationAtSignTimeIsHeldAndFreesTheClaim(t *testing.T) 
 
 func TestNoIntegrationIsHeld(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{err: messaging.ErrNoProvider}, messagetoken.New("s", "http://local", time.Now), env.OutboundModules(env.Bus, time.Now), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
+	m := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{err: messaging.ErrNoProvider}, messagetoken.New("s", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
 
 	res, err := m.Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), transactional("tx:noint", "a@example.com"))
 	require.NoError(t, err)
@@ -357,7 +389,7 @@ func TestNoIntegrationIsHeld(t *testing.T) {
 func TestStoppedProviderAccountIsHeldUntilItSendsAgain(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	m := newModule(env, time.Now)
+	m := newModule(env)
 	env.DB.IntegrationProviderState.Update().Where(integrationproviderstate.IntegrationID(fixtures.IntegrationAcmeDefaultID)).
 		SetProviderEnforcement(providers.EnforcementShutdown).ExecX(ctx)
 
@@ -382,7 +414,7 @@ func TestProviderOnProbationStillSends(t *testing.T) {
 		c.FromEmail = "hello@" + fixtures.SendingDomainMeridianDomain
 	})
 
-	res, err := newModule(env, time.Now).Send(ctx, env.DB.Scoped(fixtures.MeridianID), req)
+	res, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.MeridianID), req)
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Sent, res.Outcome, "probation and the sandbox are warnings, not holds")
 }
@@ -390,7 +422,7 @@ func TestProviderOnProbationStillSends(t *testing.T) {
 func TestProviderErrorIsRetryableAndReleasesTheClaim(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	m := newModule(env, time.Now)
+	m := newModule(env)
 
 	env.CustomerMail.SetErr(errors.New("smtp unavailable"))
 	_, err := m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:retry", "a@example.com"))
@@ -403,7 +435,8 @@ func TestProviderErrorIsRetryableAndReleasesTheClaim(t *testing.T) {
 	require.NoError(t, err, "a definite provider failure frees the claim immediately")
 	assert.Equal(t, outboundmessages.Sent, res.Outcome)
 	assert.Equal(t, row.ID, res.MessageID, "the same row is reused")
-	assert.Len(t, env.CustomerMail.Messages(), 1)
+	sent := env.CustomerMail.Messages()
+	assert.Equal(t, []int64{row.ID}, outboundIDs(sent))
 }
 
 func TestLiveClaimBlocksAndStaleClaimIsTakenOver(t *testing.T) {
@@ -415,16 +448,17 @@ func TestLiveClaimBlocksAndStaleClaimIsTakenOver(t *testing.T) {
 
 	// The same claim, just taken by another attempt (within the lease), blocks us.
 	env.ClaimOutbound(ctx, fixtures.AcmeID, fixtures.OutboundMessageStaleClaimID, time.Now())
-	_, err := newModule(env, time.Now).Send(ctx, env.DB.Scoped(fixtures.AcmeID), req)
+	_, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.AcmeID), req)
 	require.ErrorIs(t, err, outboundmessages.ErrInProgress)
 	assert.Empty(t, env.CustomerMail.Messages(), "never two concurrent sends")
 
 	// Abandoned long ago, it is adopted.
 	env.ClaimOutbound(ctx, fixtures.AcmeID, fixtures.OutboundMessageStaleClaimID, time.Now().Add(-time.Hour))
-	res, err := newModule(env, time.Now).Send(ctx, env.DB.Scoped(fixtures.AcmeID), req)
+	res, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.AcmeID), req)
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Sent, res.Outcome)
-	assert.Len(t, env.CustomerMail.Messages(), 1)
+	sent := env.CustomerMail.Messages()
+	assert.Equal(t, []int64{fixtures.OutboundMessageStaleClaimID}, outboundIDs(sent))
 }
 
 func TestConfirmedOptInIsReadInsideTheRule(t *testing.T) {
@@ -432,7 +466,7 @@ func TestConfirmedOptInIsReadInsideTheRule(t *testing.T) {
 	ctx := t.Context()
 	env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetRequireConfirmedOptIn(true).ExecX(ctx)
 
-	res, err := newModule(env, time.Now).Send(ctx, env.DB.Scoped(fixtures.AcmeID), marketing(t, env, "bc:unconfirmed", fixtures.ContactAliceID))
+	res, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.AcmeID), marketing(t, env, "bc:unconfirmed", fixtures.ContactAliceID))
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Skipped, res.Outcome)
 	assert.Equal(t, skipreason.Unconfirmed, res.SkippedReason)
@@ -441,22 +475,23 @@ func TestConfirmedOptInIsReadInsideTheRule(t *testing.T) {
 func TestPreflightReportsHoldsWithoutRecording(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	m := newModule(env, time.Now)
+	m := newModule(env)
 
-	before := env.DB.OutboundMessage.Query().CountX(ctx)
+	before := env.DB.OutboundMessage.Query().IDsX(ctx)
 	hold, err := m.Preflight(ctx, env.DB.Scoped(fixtures.AcmeID), outboundmessages.EmailContent{}, nil)
 	require.NoError(t, err)
 	assert.Empty(t, hold)
 	hold, err = m.Preflight(ctx, env.DB.Scoped(fixtures.AcmeID), outboundmessages.EmailContent{FromEmail: "x@news.acme.com"}, nil)
 	require.NoError(t, err)
 	assert.Equal(t, holdreason.UnverifiedDomain, hold)
-	assert.Equal(t, before, env.DB.OutboundMessage.Query().CountX(ctx), "a preflight records nothing")
+	after := env.DB.OutboundMessage.Query().IDsX(ctx)
+	assert.ElementsMatch(t, before, after, "a preflight records nothing")
 }
 
 func TestMarkFailedOnlyTouchesPendingClaims(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	m := newModule(env, time.Now)
+	m := newModule(env)
 
 	env.CustomerMail.SetErr(errors.New("down"))
 	_, err := m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:giveup", "a@example.com"))
@@ -471,8 +506,8 @@ func TestMarkFailedOnlyTouchesPendingClaims(t *testing.T) {
 func TestSendTestSkipsEligibilityAndRecordsNothingButHonorsTheFreeze(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	m := newModule(env, time.Now)
-	before := env.DB.OutboundMessage.Query().CountX(ctx)
+	m := newModule(env)
+	before := env.DB.OutboundMessage.Query().IDsX(ctx)
 
 	// Even a suppressed address can be the target of an explicit author preview.
 	res, err := m.SendTest(ctx, env.DB.Scoped(fixtures.AcmeID), outboundmessages.TestRequest{To: suppressd,
@@ -481,10 +516,12 @@ func TestSendTestSkipsEligibilityAndRecordsNothingButHonorsTheFreeze(t *testing.
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Sent, res.Outcome)
 	msgs := env.CustomerMail.Messages()
-	require.Len(t, msgs, 1)
+	require.Equal(t, []string{suppressd}, testhelper.MailRecipients(msgs))
 	assert.Empty(t, msgs[0].ListUnsubscribeURL, "a preview carries no unsubscribe header")
-	assert.Equal(t, before, env.DB.OutboundMessage.Query().CountX(ctx), "a test send records no Outbound message")
-	assert.Zero(t, sentEvents(t, env, 0))
+	after := env.DB.OutboundMessage.Query().IDsX(ctx)
+	assert.ElementsMatch(t, before, after, "a test send records no Outbound message")
+	sent := sentEvents(t, env, 0)
+	assert.Empty(t, sent)
 
 	// But a suspended Workspace sends nothing, test or not.
 	env.SuspendWorkspace(ctx, fixtures.AcmeID, time.Now())
@@ -493,7 +530,8 @@ func TestSendTestSkipsEligibilityAndRecordsNothingButHonorsTheFreeze(t *testing.
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Held, res.Outcome)
 	assert.Equal(t, holdreason.WorkspaceSuspended, res.Hold)
-	assert.Len(t, env.CustomerMail.Messages(), 1)
+	msgs = env.CustomerMail.Messages()
+	assert.Equal(t, []string{suppressd}, testhelper.MailRecipients(msgs))
 }
 
 // reentrantSender lets a test run code from inside the provider call, i.e. while the
@@ -535,7 +573,7 @@ func TestSlowAttemptCannotRecordOverATakeover(t *testing.T) {
 			SetClaimedAt(time.Now().Add(-time.Hour)).ExecX(ctx)
 		second, secondErr = m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:fence", "a@example.com"))
 	}
-	m = outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: s}, messagetoken.New("s", "http://local", time.Now), env.OutboundModules(env.Bus, time.Now), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
+	m = outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: s}, messagetoken.New("s", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
 
 	_, err := m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:fence", "a@example.com"))
 	require.ErrorIs(t, err, outboundmessages.ErrInProgress, "the slow attempt lost its claim and must not record")
@@ -544,7 +582,7 @@ func TestSlowAttemptCannotRecordOverATakeover(t *testing.T) {
 	assert.Equal(t, outboundmessages.Sent, second.Outcome)
 	row := byKey(t, env, "tx:fence")
 	assert.Equal(t, outboundmessage.StatusSent, row.Status)
-	assert.Equal(t, 1, sentEvents(t, env, row.ID), "one email.sent Event, not two")
+	sentEvent(t, env, row.ID) // one email.sent Event, not two
 }
 
 // The claim row is written through the scoped client, so a Contact of another
@@ -554,9 +592,10 @@ func TestSendRefusesAForeignContactReference(t *testing.T) {
 	req := transactional("tx:foreign-contact", "a@example.com")
 	req.ContactID = fixtures.ContactGlobexID
 
-	_, err := newModule(env, time.Now).Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), req)
+	_, err := newModule(env).Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), req)
 	require.ErrorIs(t, err, ent.ErrNotInWorkspace)
-	assert.Zero(t, env.DB.OutboundMessage.Query().Where(outboundmessage.IdempotencyKey("tx:foreign-contact")).CountX(t.Context()))
+	claimed := env.DB.OutboundMessage.Query().Where(outboundmessage.IdempotencyKey("tx:foreign-contact")).IDsX(t.Context())
+	assert.Empty(t, claimed)
 }
 
 func TestAnAcceptedSendStaysAnonymousAfterErasureDuringTheProviderCall(t *testing.T) {
@@ -566,7 +605,7 @@ func TestAnAcceptedSendStaysAnonymousAfterErasureDuringTheProviderCall(t *testin
 	sender := &reentrantSender{EmailSender: env.CustomerMail, onSend: func() {
 		require.NoError(t, client.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: fixtures.ContactAliceID}))
 	}}
-	m := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: sender}, messagetoken.New("s", "http://local", time.Now), env.OutboundModules(env.Bus, time.Now), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
+	m := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: sender}, messagetoken.New("s", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
 	req := transactional("tx:erased", fixtures.ContactAliceEmail)
 	req.ContactID = fixtures.ContactAliceID
 
@@ -578,10 +617,11 @@ func TestAnAcceptedSendStaysAnonymousAfterErasureDuringTheProviderCall(t *testin
 	assert.Nil(t, row.ContactID)
 	assert.Empty(t, row.Destination)
 	assert.Nil(t, row.Subject)
+	queued := sentEvent(t, env, row.ID)
 	envelopes := env.QueuedMessages(t, systemevent.EmailSent)
-	require.Len(t, envelopes, 1)
-	sent := env.DB.Event.Query().Where(event.SourceID(envelopes[0].Envelope.SourceID())).OnlyX(ctx)
+	envelopeIDs := lo.Map(envelopes, func(m testhelper.QueuedMessage, _ int) string { return m.Envelope.ID })
+	require.Equal(t, []string{queued.Envelope.ID}, envelopeIDs)
+	sent := env.DB.Event.Query().Where(event.SourceID(queued.Envelope.SourceID())).OnlyX(ctx)
 	assert.Nil(t, sent.ContactID)
 	assert.Empty(t, sent.Email)
-	assert.Equal(t, 1, sentEvents(t, env, row.ID))
 }

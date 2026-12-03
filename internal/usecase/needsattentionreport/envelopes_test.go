@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -37,6 +38,9 @@ func TestRecheckTracksBrokenEnvelopes(t *testing.T) {
 			return i.Kind == needsattentionreport.KindSendingDomainEnvelopeBroken
 		})
 	}
+	envelope := env.DB.SendingDomainEnvelope.Query().
+		Where(sendingdomainenvelope.SendingDomainID(fixtures.SendingDomainGlobexID), sendingdomainenvelope.IntegrationID(fixtures.IntegrationGlobexSesNoTopicID)).
+		OnlyX(t.Context())
 	for _, tc := range []struct {
 		name     string
 		status   providers.MailFromStatus
@@ -53,7 +57,8 @@ func TestRecheckTracksBrokenEnvelopes(t *testing.T) {
 			dns.Zones[host+"."] = tc.records
 			env.SES.SetMailFrom(fixtures.SendingDomainGlobexDomain, messaging.MailFrom{Domain: host, Status: tc.status, OnMXFailure: tc.behavior})
 			items := recheck(t)
-			require.Len(t, items, 1)
+			subjects := lo.Map(items, func(i needsattentionreport.Item, _ int) int64 { return i.Subject.ID })
+			require.Equal(t, []int64{envelope.ID}, subjects, "the envelope of the Globex SES Integration")
 			assert.Equal(t, tc.want, items[0].Severity)
 			assert.Contains(t, items[0].Subject.Name, host)
 			dns.Zones[host+"."] = healthy

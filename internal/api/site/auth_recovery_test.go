@@ -3,6 +3,7 @@ package site_test
 import (
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 	"testing"
 
@@ -53,8 +54,10 @@ func TestForgotPasswordFullResetFlow(t *testing.T) {
 	require.NoError(t, err)
 
 	// The new password logs in; the old one no longer does.
-	assert.Equal(t, http.StatusOK, loginStatus(t, env, fixtures.OwnerJohnEmail, "brandnewpass1"))
-	assert.Equal(t, http.StatusUnauthorized, loginStatus(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword))
+	newPassword := loginStatus(t, env, fixtures.OwnerJohnEmail, "brandnewpass1")
+	assert.Equal(t, http.StatusOK, newPassword)
+	oldPassword := loginStatus(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword)
+	assert.Equal(t, http.StatusUnauthorized, oldPassword)
 
 	// The token is single-use: replaying it after the reset fails (the binding —
 	// the password hash — has changed).
@@ -121,10 +124,9 @@ func TestEmailChangeToATakenAddressAnswersLikeAFreeOneAndNoticesItsOwner(t *test
 	}
 
 	msgs := env.SystemMail.Messages()
-	require.Len(t, msgs, 2, "one mail job per request")
-	assert.Equal(t, "free@example.com", msgs[0].To)
+	recipients := testhelper.MailRecipients(msgs)
+	require.Equal(t, []string{"free@example.com", fixtures.MemberMaryEmail}, recipients, "one mail job per request")
 	assert.Contains(t, msgs[0].Text, "token=")
-	assert.Equal(t, fixtures.MemberMaryEmail, msgs[1].To)
 	assert.NotContains(t, msgs[1].Text, "token=", "a notice must never carry a token")
 }
 
@@ -141,7 +143,9 @@ func TestEmailChangeStopsMailingAnAddressOnceItsBudgetIsSpent(t *testing.T) {
 		require.NoError(t, err)
 	}
 
-	assert.Len(t, env.SystemMail.Messages(), limit)
+	msgs := env.SystemMail.Messages()
+	recipients := testhelper.MailRecipients(msgs)
+	assert.Equal(t, slices.Repeat([]string{fixtures.MemberMaryEmail}, limit), recipients)
 }
 
 // A password change or signing out everywhere ends what the sessions before it asked for: an email
@@ -177,7 +181,8 @@ func TestEmailChangeLinkDiesWithTheSessionsThatAskedForIt(t *testing.T) {
 
 			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			assert.Equal(t, "invalid or expired confirmation link", refused.Detail.Value)
-			assert.Equal(t, fixtures.OwnerJohnEmail, userByEmail(t, env, fixtures.OwnerJohnEmail).Email)
+			john := userByEmail(t, env, fixtures.OwnerJohnEmail)
+			assert.Equal(t, fixtures.OwnerJohnEmail, john.Email)
 		})
 	}
 }
@@ -203,6 +208,8 @@ func TestEmailChangeConfirmSwapsEmail(t *testing.T) {
 	require.NoError(t, err)
 
 	// Login now works with the new email, not the old one.
-	assert.Equal(t, http.StatusOK, loginStatus(t, env, "moved@example.com", fixtures.OwnerJohnPassword))
-	assert.Equal(t, http.StatusUnauthorized, loginStatus(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword))
+	newEmail := loginStatus(t, env, "moved@example.com", fixtures.OwnerJohnPassword)
+	assert.Equal(t, http.StatusOK, newEmail)
+	oldEmail := loginStatus(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword)
+	assert.Equal(t, http.StatusUnauthorized, oldEmail)
 }

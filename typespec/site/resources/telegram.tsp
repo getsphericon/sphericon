@@ -29,7 +29,7 @@ namespace SiteTelegram {
   @route("/contacts/{contactId}/bindings")
   @get
   @requiresPermissions(#[])
-  op listBindings(@path workspaceId: WorkspaceId, @path contactId: EntityId):
+  op listBindings(@path workspaceId: EntityId, @path contactId: EntityId):
     | SiteBindingResource[]
     | Problem;
 
@@ -38,7 +38,7 @@ namespace SiteTelegram {
   @post
   @requiresPermissions(#[])
   op issueStartLink(
-    @path workspaceId: WorkspaceId,
+    @path workspaceId: EntityId,
     @path contactId: EntityId,
     @body body: IssueTelegramStartLinkInput,
   ): TelegramStartLinkResource | Problem;

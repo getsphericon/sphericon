@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/pquerna/otp/totp"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -103,12 +104,12 @@ func TestVerifyAcceptsEachRecoveryCodeOnceAndRecordsItsUse(t *testing.T) {
 	assert.Equal(t, 0, st.RecoveryCodesRemaining)
 
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
-	n, err := env.DB.AuditEntry.Query().Where(
+	entry, err := env.DB.AuditEntry.Query().Where(
 		auditentry.WorkspaceID(fixtures.GlobexID),
 		auditentry.Action(events.ActionUserRecoveryCodeUse),
-	).Count(ctx)
+	).Only(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, 1, n)
+	assert.Equal(t, testhelper.ID(fixtures.SecondFactorSamID), lo.FromPtr(entry.TargetID))
 }
 
 // Two second steps racing on one challenge, one with a TOTP code and one with a

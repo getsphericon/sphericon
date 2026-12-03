@@ -202,6 +202,7 @@ func (c *InputsImpl) BroadcastUpdate(source *external.UpdateBroadcastInput) (bro
 func (c *InputsImpl) BroadcastsListFilter(source external.BroadcastsListParams) broadcasts.ListFilter {
 	var broadcastsListFilter broadcasts.ListFilter
 	broadcastsListFilter.Archived = boolIn(source.Archived)
+	// broadcastsListFilter.Name: ignore
 	// broadcastsListFilter.Statuses: ignore
 	broadcastsListFilter.Channel = broadcastChannelPtrIn(c, source.Channel)
 	// broadcastsListFilter.Order: ignore
@@ -457,11 +458,7 @@ func (c *InputsImpl) Event(source external.EventInput, context bool) (eventrecor
 	eventrecordingInput.Phone = nilStringPtrIn(source.Phone)
 	eventrecordingInput.Action = source.Action
 	eventrecordingInput.OccurredAt = timestampIn(source.OccurredAt)
-	mapStringUnknown, err := eventPropertiesIn(source.Properties)
-	if err != nil {
-		return eventrecordingInput, err
-	}
-	eventrecordingInput.Properties = mapStringUnknown
+	eventrecordingInput.Properties = eventPropertiesIn(source.Properties)
 	eventrecordingInput.ClientEventID = nilStringIn(source.ClientEventId)
 	eventrecordingInput.Backfill = backfillIn(context)
 	return eventrecordingInput, nil

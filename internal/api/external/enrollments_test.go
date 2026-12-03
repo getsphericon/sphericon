@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -112,7 +113,8 @@ func TestExternalEnrollmentsShowTheAnniversaryYearOfADateTrigger(t *testing.T) {
 
 	occurrence, ok := dated.Occurrence.Get()
 	require.True(t, ok)
-	assert.JSONEq(t, `{"recurrence":"yearly","year":2026}`, testhelper.JSONOf(t, &occurrence))
+	occurrenceJSON := testhelper.JSONOf(t, &occurrence)
+	assert.JSONEq(t, `{"recurrence":"yearly","year":2026}`, occurrenceJSON)
 	assert.False(t, evented.Occurrence.IsSet())
 }
 
@@ -125,11 +127,12 @@ func TestExternalEnrollmentsShowTheOnceOccurrence(t *testing.T) {
 	listed, err := c.EnrollmentsList(t.Context(), externalapi.EnrollmentsListParams{AutomationId: entityIDString(fixtures.AutomationRenewalNoticeID)})
 	require.NoError(t, err)
 
-	require.Len(t, listed.Items, 1)
-	assert.Equal(t, entityIDString(fixtures.AutomationRunRenewalNoticeAliceID), listed.Items[0].ID)
+	listedIDs := lo.Map(listed.Items, func(e externalapi.EnrollmentResource, _ int) externalapi.EntityId { return e.ID })
+	require.Equal(t, []externalapi.EntityId{entityIDString(fixtures.AutomationRunRenewalNoticeAliceID)}, listedIDs)
 	occurrence, ok := listed.Items[0].Occurrence.Get()
 	require.True(t, ok)
-	assert.JSONEq(t, `{"recurrence":"once"}`, testhelper.JSONOf(t, &occurrence))
+	occurrenceJSON := testhelper.JSONOf(t, &occurrence)
+	assert.JSONEq(t, `{"recurrence":"once"}`, occurrenceJSON)
 }
 
 // An Enrollment whose send waits at its step reads since when, why and until when (ADR 0178); once
@@ -144,7 +147,7 @@ func TestExternalEnrollmentsReadTheWaitOfADeferredSend(t *testing.T) {
 	unfenced := func(ctx context.Context, _ *ent.Scoped, _ int64, effect func(context.Context) error) error {
 		return effect(ctx)
 	}
-	step := automations.NewStepExecution(env.Bus, env.OutboundModule(), testhelper.Module[*contacts.Module](env), unfenced, env.Cipher, nil, time.Now)
+	step := automations.NewStepExecution(env.Bus, testhelper.Module[*outboundmessages.Module](env), testhelper.Module[*contacts.Module](env), unfenced, env.Cipher, nil, time.Now)
 	c := env.ExternalScoped(t, apitokens.ScopeEnrollmentsRead)
 	env.AcmeTwilio(t)
 	runID := int64(fixtures.AutomationRunJobsSMSHelloConfirmedID)
@@ -152,7 +155,9 @@ func TestExternalEnrollmentsReadTheWaitOfADeferredSend(t *testing.T) {
 	env.Twilio.RefuseNextSend(twiliotest.TooManyRequests)
 
 	deferredAt := time.Now()
-	require.NoError(t, step.Step(ctx, s, runID, env.StepIDAt(t, runID, 0)))
+	firstStep := env.StepIDAt(t, runID, 0)
+	err := step.Step(ctx, s, runID, firstStep)
+	require.NoError(t, err)
 	retry := env.JobSchedules(t, automations.RunStepArgs{}.Kind())[0]
 	waiting, err := c.EnrollmentsGet(ctx, params)
 	require.NoError(t, err)

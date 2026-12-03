@@ -1,10 +1,11 @@
-import { Badge, Button, Divider, Group, Select, Stack, Text, TextInput, Title } from '@mantine/core'
+import { Badge, Button, Divider, Group, Select, Stack, Text, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { modals } from '@mantine/modals'
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
+import { PageHeader } from '../../components/PageHeader.tsx'
 import { PasswordField } from '../../components/PasswordField.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
@@ -26,6 +27,7 @@ import { Route as loginRoute } from '../../routes/login.tsx'
 import { browserTimeZone, TIME_ZONES } from '../../utils/datetime.ts'
 import { regionalFormatOptions } from '../../utils/regionalFormats.ts'
 import { DeleteUserSection } from './DeleteUserForm.tsx'
+import { FormActions } from './FormActions.tsx'
 import { OptionalConsentsSection } from './OptionalConsentsSection.tsx'
 
 // ProfileForm is split out so the Mantine form seeds its initial values from the
@@ -129,14 +131,11 @@ function PasswordForm({ onClose }: { onClose: () => void }) {
           required
           {...form.getInputProps('newPassword')}
         />
-        <Group justify="flex-end">
-          <Button variant="default" onClick={onClose}>
-            {t(($) => $.actions.cancel)}
-          </Button>
-          <Button type="submit" loading={updateMutation.isPending}>
-            {t(($) => $.profile.passwordSectionTitle)}
-          </Button>
-        </Group>
+        <FormActions
+          submitLabel={t(($) => $.profile.passwordSectionTitle)}
+          loading={updateMutation.isPending}
+          onCancel={onClose}
+        />
       </Stack>
     </form>
   )
@@ -175,14 +174,11 @@ function EmailForm({ onClose }: { onClose: () => void }) {
           required
           {...form.getInputProps('currentPassword')}
         />
-        <Group justify="flex-end">
-          <Button variant="default" onClick={onClose}>
-            {t(($) => $.actions.cancel)}
-          </Button>
-          <Button type="submit" loading={changeMutation.isPending}>
-            {t(($) => $.profile.changeEmailButton)}
-          </Button>
-        </Group>
+        <FormActions
+          submitLabel={t(($) => $.profile.changeEmailButton)}
+          loading={changeMutation.isPending}
+          onCancel={onClose}
+        />
       </Stack>
     </form>
   )
@@ -268,7 +264,7 @@ export function ProfilePage() {
 
   return (
     <Stack>
-      <Title order={1}>{t(($) => $.profile.title)}</Title>
+      <PageHeader title={t(($) => $.profile.title)} />
 
       <QueryBoundary fallback={<BlockSkeleton />} errorTitle={t(($) => $.profile.loadErrorTitle)}>
         <Profile />

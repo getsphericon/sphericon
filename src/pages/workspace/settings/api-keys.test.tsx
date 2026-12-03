@@ -9,6 +9,7 @@ import {
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
 import { Route as apiKeysRoute } from '../../../routes/workspaces/$workspaceId/settings/api-keys.tsx'
+import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { testId, workspace as workspacePayload } from '../../../test/payloads.ts'
 import { recording } from '../../../test/recording.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
@@ -21,7 +22,7 @@ const workspace = workspacePayload({
   permissions: ['tokens:manage' as const],
 })
 
-test('shows the API keys of the workspace and, apart, the personal tokens', async () => {
+test('shows the API tokens of the workspace and, apart, the personal tokens', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteTokensList({ body: [] }),
@@ -35,7 +36,6 @@ test('shows the API keys of the workspace and, apart, the personal tokens', asyn
         timezone: null,
         regionalFormat: null,
         signupSurveyDue: false,
-        acceptancesPending: [],
         createdAt: '2026-01-01T00:00:00Z',
       },
     }),
@@ -56,11 +56,15 @@ test('shows the API keys of the workspace and, apart, the personal tokens', asyn
 
   const { screen } = await renderWithRouter(
     <ApiKeysPage />,
-    routeMount(apiKeysRoute, { workspaceId: 'TestWs01' }),
+    routeMount(apiKeysRoute, { workspaceId: '101' }),
   )
 
   await expect
-    .element(screen.getByRole('heading', { name: 'API keys', level: 4 }))
+    .element(screen.getByRole('heading', { name: 'API access', level: 1 }))
+    .toBeInTheDocument()
+  await expectAccessible()
+  await expect
+    .element(screen.getByRole('heading', { name: 'API tokens', level: 4 }))
     .toBeInTheDocument()
   await expect
     .element(screen.getByRole('heading', { name: 'Personal tokens', level: 4 }))
@@ -88,7 +92,7 @@ test('renames an API key from its row menu', async () => {
 
   const { screen } = await renderWithRouter(
     <ApiKeysPage />,
-    routeMount(apiKeysRoute, { workspaceId: 'TestWs01' }),
+    routeMount(apiKeysRoute, { workspaceId: '101' }),
   )
 
   await screen.getByRole('button', { name: 'More actions' }).click()

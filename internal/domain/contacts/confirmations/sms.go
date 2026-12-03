@@ -16,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
@@ -48,7 +47,8 @@ var (
 	ErrContactNotFound = validation.NotFound("consent: contact not found", i18n.ErrorsContactNotFound)
 )
 
-// ConfirmInput is consent a Destination gave outside sphericon on a Channel, with its evidence.
+// ConfirmInput is consent a Destination gave outside sphericon on a Channel, with its evidence. An
+// intake row's (ImportIn) names its Contact's address or phone, "" when the Contact has none.
 type ConfirmInput struct {
 	Channel     channels.Channel
 	Destination string
@@ -67,7 +67,10 @@ func (m *Module) Confirm(ctx context.Context, s *ent.Scoped, in ConfirmInput) (*
 	}
 	var standing *ent.Confirmation
 	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		standing, err = m.confirmIn(ctx, ts, in.Channel, destination, in.Evidence)
+		if err := m.confirmIn(ctx, ts, in.Channel, destination, in.Evidence); err != nil {
+			return err
+		}
+		standing, err = standingOf(ctx, ts, in.Channel, destination)
 		return err
 	})
 	if err != nil {
@@ -92,33 +95,23 @@ func confirmable(channel channels.Channel, raw string) (string, error) {
 	return "", ErrConfirmationChannel
 }
 
-// ConfirmSMSIn records an imported SMS Confirmation of number with its evidence inside the bus
-// transaction s is bound to, and returns the Confirmation that stands (see Confirm).
-func (m *Module) ConfirmSMSIn(ctx context.Context, s *ent.Scoped, number string, ev Evidence) (*ent.Confirmation, error) {
-	number, err := unsubscribes.SMSNumber(number)
-	if err != nil {
-		return nil, err
-	}
-	return m.confirmIn(ctx, s, channels.SMS, number, ev)
-}
-
 // confirmIn records an imported Confirmation of the stored destination on channel with its
 // evidence, given when occurred says, inside the bus transaction s is bound to. The Confirmation
 // names the Contact whose address or phone the destination is, when there is one.
-func (m *Module) confirmIn(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination string, ev Evidence) (*ent.Confirmation, error) {
+func (m *Module) confirmIn(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination string, ev Evidence) error {
 	ev, err := ev.checked()
 	if err != nil {
-		return nil, err
+		return err
 	}
 	holder, err := holderOf(ctx, s, channel, destination)
 	if err != nil {
-		return nil, err
+		return err
 	}
-	standing, _, err := m.recordIn(ctx, s, grant{
+	_, err = m.recordIn(ctx, s, grant{
 		channel: channel, destination: destination, provenance: confirmation.ProvenanceImported,
-		evidence: &ev, contactID: holder, at: consentstamps.At(m.occurred(ev)),
+		evidence: &ev, contactID: holder, held: true, at: consentstamps.At(m.occurred(ev)),
 	})
-	return standing, err
+	return err
 }
 
 // occurred is when the consent of ev was given (ADR 0154): the time its evidence states, or now
@@ -131,21 +124,13 @@ func (m *Module) occurred(ev Evidence) time.Time {
 	return ev.OccurredAt
 }
 
-// ImportInput is the consent a Contact intake row carries for one Destination of its Contact: the
-// Channel, the Contact's address or phone on it ("" when it has none) and the evidence.
-type ImportInput struct {
-	Channel     channels.Channel
-	Destination string
-	Evidence    Evidence
-}
-
 // ImportIn records the consent an intake row carries (ADR 0077, ADR 0138) as an imported
 // Confirmation inside the bus transaction s is bound to. Consent for a Destination the Contact
 // lacks is refused (ErrNoEmail, ErrNoPhone), so an import row never drops it silently. It lifts no
 // opt-out, and a stronger Confirmation stands. Consent given before the Destination's consent was
 // last withdrawn changes nothing and is no refusal of the row: it joins the Contact's history as
 // contact.consent_superseded (ADR 0154).
-func (m *Module) ImportIn(ctx context.Context, s *ent.Scoped, in ImportInput) error {
+func (m *Module) ImportIn(ctx context.Context, s *ent.Scoped, in ConfirmInput) error {
 	if in.Destination == "" {
 		return missingDestination(in.Channel)
 	}
@@ -153,28 +138,13 @@ func (m *Module) ImportIn(ctx context.Context, s *ent.Scoped, in ImportInput) er
 	if err != nil {
 		return err
 	}
-	_, err = m.confirmIn(ctx, s, in.Channel, destination, in.Evidence)
+	err = m.confirmIn(ctx, s, in.Channel, destination, in.Evidence)
 	if !errors.Is(err, ErrSuperseded) {
 		return err
 	}
-	holder, err := holderOf(ctx, s, in.Channel, destination)
-	if err != nil || holder == 0 {
-		return err
-	}
-	superseded := &events.ConsentSuperseded{
-		WorkspaceID: s.WorkspaceID(), ContactID: holder, Channel: string(in.Channel),
-		Observation: events.ObservationStart, Provenance: string(confirmation.ProvenanceImported),
-		ObservedAt: m.occurred(in.Evidence),
-	}
-	switch in.Channel {
-	case channels.Email:
-		superseded.Email = destination
-	case channels.SMS:
-		superseded.Phone = destination
-	case channels.Telegram:
-		// confirmable refused it.
-	}
-	return m.bus.PublishIn(ctx, s, superseded)
+	return m.superseded.Publish(ctx, s, consentstamps.Everything(in.Channel, destination), events.ConsentSuperseded{
+		Observation: events.ObservationStart, Provenance: string(confirmation.ProvenanceImported), ObservedAt: m.occurred(in.Evidence),
+	})
 }
 
 // missingDestination is the refusal of consent for a Destination a Contact lacks on channel.
@@ -209,9 +179,9 @@ func (m *Module) StartSMSIn(ctx context.Context, s *ent.Scoped, number string, a
 	if err != nil {
 		return false, err
 	}
-	_, _, err = m.recordIn(ctx, s, grant{
+	_, err = m.recordIn(ctx, s, grant{
 		channel: channels.SMS, destination: number, provenance: confirmation.ProvenanceKeyword,
-		contactID: holder, at: at,
+		contactID: holder, held: true, at: at,
 	})
 	if errors.Is(err, ErrSuperseded) {
 		// The opt-out lifted, but a withdrawal later than the START keeps the number unconfirmed.
@@ -286,7 +256,7 @@ func (m *Module) ReadContactSMS(ctx context.Context, s *ent.Scoped, contactID in
 	}
 	// Every SMS opt-out is recorded with its way (unsubscribes' AddSMS), and when it occurred by
 	// its stamp (ADR 0154): an imported one at the time the import states, not when it was written.
-	stamped, err := m.stamps.Stamped(ctx, s, consentstamps.Key{Channel: channels.SMS, Destination: *c.Phone, Source: eligibility.SourceEverything}, consentstamps.OptOut)
+	stamped, err := m.stamps.Stamped(ctx, s, consentstamps.Everything(channels.SMS, *c.Phone), consentstamps.OptOut)
 	if err != nil {
 		return ContactSMS{}, err
 	}
@@ -313,14 +283,17 @@ func (m *Module) ConfirmContactSMS(ctx context.Context, s *ent.Scoped, contactID
 
 // ContactPhone is the phone of a Contact, ErrNoPhone when it has none.
 func (m *Module) ContactPhone(ctx context.Context, s *ent.Scoped, contactID int64) (string, error) {
-	read, err := m.ReadContactSMS(ctx, s, contactID)
-	if err != nil {
-		return "", err
+	c, err := s.Contact().Get(ctx, contactID)
+	if ent.IsNotFound(err) {
+		return "", ErrContactNotFound
 	}
-	if read.Phone == nil {
+	if err != nil {
+		return "", fmt.Errorf("read contact: %w", err)
+	}
+	if c.Phone == nil {
 		return "", ErrNoPhone
 	}
-	return *read.Phone, nil
+	return *c.Phone, nil
 }
 
 // checked is the evidence trimmed, refused when a part is empty.

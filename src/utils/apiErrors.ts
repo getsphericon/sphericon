@@ -35,12 +35,6 @@ export function isSecondFactorRequiredError(error: unknown) {
   return isProblem(error, 403, ProblemCode.SECOND_FACTOR_REQUIRED)
 }
 
-// A 403 problem with code acceptance_pending: a required Sign-up item has a version the User has
-// not accepted (ADR 0062), and every page but the accept-or-sign-out screen is refused.
-export function isAcceptancePendingError(error: unknown) {
-  return isProblem(error, 403, ProblemCode.ACCEPTANCE_PENDING)
-}
-
 // A 403 problem with code email_verification_required: login refused an Unverified
 // User until the emailed link is followed (ADR 0030).
 export function isEmailVerificationRequiredError(error: unknown) {

@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
@@ -181,7 +182,7 @@ func TestAnImportedTelegramRefusalIsRecordedAtTheContactsBindings(t *testing.T) 
 	in.Columns[2] = refusalColumn(siteapi.ContactImportRefusalChannelTelegram, siteapi.ContactImportRefusalSuppression, "yes")
 	_, err := saveMapping(t, owner, imp, in)
 	require.NoError(t, err)
-	preview, err := owner.SiteContactImportsPreview(ctx, siteapi.SiteContactImportsPreviewParams{WorkspaceId: fixtures.AcmePublicID, ImportId: imp.ID})
+	preview, err := owner.SiteContactImportsPreview(ctx, siteapi.SiteContactImportsPreviewParams{WorkspaceId: fixtures.AcmeID, ImportId: imp.ID})
 	require.NoError(t, err)
 
 	done := runImport(t, env, owner, imp, in)
@@ -256,7 +257,7 @@ func TestAnImportedUnsubscribeIsOrderedByItsTime(t *testing.T) {
 	ctx := t.Context()
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	left := time.Now().UTC().Add(-48 * time.Hour).Truncate(time.Second)
-	_, err := unsubscriberecording.New(env.Bus, env.OutboundModule(), testhelper.Module[*automations.Module](env), testhelper.Module[*unsubscribes.Module](env),
+	_, err := unsubscriberecording.New(env.Bus, testhelper.Module[*outboundmessages.Module](env), testhelper.Module[*automations.Module](env), testhelper.Module[*unsubscribes.Module](env),
 		testhelper.Module[*channelstop.Module](env), func() time.Time { return left }).
 		Unsubscribe(ctx, acme, fixtures.ContactAliceEmail, eligibility.SourceEverything)
 	require.NoError(t, err)
@@ -278,7 +279,8 @@ func TestAnImportedUnsubscribeIsOrderedByItsTime(t *testing.T) {
 	assert.NotEqual(t, eligibility.StateOptedOut, states[fixtures.ContactAliceEmail].State, "the return came after")
 	assert.Empty(t, states[fixtures.ContactAliceEmail].OptOuts)
 	assert.Equal(t, int32(2), done.Counts.OptedOut, "the opt-out the return came after is not counted")
-	require.Len(t, states["ann.moved@example.com"].OptOuts, 1)
+	annScopes := lo.Map(states["ann.moved@example.com"].OptOuts, func(o eligibility.OptOut, _ int) string { return o.Scope })
+	require.Equal(t, []string{eligibility.SourceEverything}, annScopes)
 	assert.False(t, states["ann.moved@example.com"].OptOuts[0].At.Before(before.Add(-time.Second)), "stamped now")
 	assert.Equal(t, eligibility.StateOptedOut, states["bob.moved@example.com"].State)
 	assert.Equal(t, int32(2), done.Counts.Dropped)
@@ -358,12 +360,13 @@ func TestAContactImportPreviewCountsTheRefusalsOfTheWholeFile(t *testing.T) {
 	_, err := saveMapping(t, owner, imp, in)
 	require.NoError(t, err)
 
-	preview, err := owner.SiteContactImportsPreview(t.Context(), siteapi.SiteContactImportsPreviewParams{WorkspaceId: fixtures.AcmePublicID, ImportId: imp.ID})
+	preview, err := owner.SiteContactImportsPreview(t.Context(), siteapi.SiteContactImportsPreviewParams{WorkspaceId: fixtures.AcmeID, ImportId: imp.ID})
 	require.NoError(t, err)
 
 	assert.Equal(t, int32(1), preview.OptOuts)
 	assert.Equal(t, int32(1), preview.Suppressions)
-	assert.Nil(t, contactByEmail(t, env, "ann.moved@example.com"))
+	ann := contactByEmail(t, env, "ann.moved@example.com")
+	assert.Nil(t, ann)
 }
 
 // An SMS refusal stops the row's number under the import's history mark as any STOP does.

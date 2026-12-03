@@ -1,4 +1,3 @@
-import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
@@ -14,6 +13,7 @@ import type {
   SiteUpdateControlGroupInput,
   SiteWorkspaceResource,
 } from '../../../generated/site/types.gen.ts'
+import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../../test/payloads.ts'
 import { recording } from '../../../test/recording.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
@@ -60,15 +60,9 @@ test('revenue:configure turns the control group on at the share it chooses', asy
     handleSiteWorkspacesList({ body: [workspace(['revenue:configure'])] }),
     handleSiteWorkspacesGetControlGroup({ body: off }),
     handleSiteWorkspacesGetControlGroupReport({ body: { periods: [] } }),
-    handleSiteWorkspacesUpdateControlGroup(async ({ request }) => {
-      sent.push(await request.json())
-      return HttpResponse.json({
-        ...off,
-        enabled: true,
-        startedAt: '2026-11-28T00:00:00Z',
-        revision: 5,
-      })
-    }),
+    handleSiteWorkspacesUpdateControlGroup(
+      recording(sent, { ...off, enabled: true, startedAt: '2026-11-28T00:00:00Z', revision: 5 }),
+    ),
   )
 
   const { screen } = await renderWithRouter(
@@ -77,11 +71,13 @@ test('revenue:configure turns the control group on at the share it chooses', asy
 
   await expect
     .element(
-      screen.getByText('No figures yet: the report starts when the control group is turned on.'),
+      screen.getByText('No figures yet: the report starts when the control group is turned on'),
     )
     .toBeInTheDocument()
+  await expectAccessible()
   await screen.getByRole('button', { name: 'Turn on' }).click()
   await screen.getByRole('textbox', { name: /Share held back/ }).fill('10')
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Turn on' }).click()
 
   await expect.poll(() => sent).toEqual([{ revision: 4, enabled: true, share: 10 }])
@@ -96,7 +92,7 @@ test('every member reads the report of each period, and a member changes nothing
 
   const { screen } = await renderWithRouter(<ControlGroupSection workspace={workspace([])} />)
 
-  await expect.element(screen.getByText('The control group is off.')).toBeInTheDocument()
+  await expect.element(screen.getByText('The control group is off')).toBeInTheDocument()
   await expect.element(screen.getByText(/10% held back/)).toBeInTheDocument()
   await expect.element(screen.getByRole('cell', { name: '185' })).toBeInTheDocument()
   await expect.element(screen.getByRole('cell', { name: '$7.00' })).toBeInTheDocument()
@@ -126,6 +122,7 @@ test('a reset before 30 days says the period is short, then draws a new group', 
   await screen.getByRole('button', { name: 'Reset group' }).click()
   const dialog = screen.getByRole('dialog')
   await expect.element(dialog.getByText(/began less than 30 days ago/)).toBeInTheDocument()
+  await expectAccessible()
   await dialog.getByRole('button', { name: 'Reset group' }).click()
 
   await expect.poll(() => sent).toEqual([{ revision: 6, reset: true }])

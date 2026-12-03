@@ -38,8 +38,10 @@ func (m *Module) publishFieldChanges(ctx context.Context, s *ent.Scoped, c *ent.
 // storedValue is a Custom field value as it reads back from the stored JSON, so a value given as
 // 4, 4.0 or json.Number("4") is one value: nil for a value that is absent or null.
 func storedValue(v any) any {
-	if v == nil {
-		return nil
+	switch v.(type) {
+	case nil, string, bool, float64:
+		// Already the form the stored JSON reads back as.
+		return v
 	}
 	raw, err := json.Marshal(v)
 	if err != nil {

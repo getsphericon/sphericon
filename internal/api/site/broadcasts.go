@@ -6,7 +6,6 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
-	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -17,12 +16,8 @@ func broadcastResource(v broadcasts.View) siteapi.SiteBroadcastResource {
 	res := mapper.BroadcastToResource(v.Broadcast)
 	res.Stats = mapper.BroadcastStatsToResource(v.Stats.Figures())
 	res.Progress = convert.NilVia[siteapi.NilSiteBroadcastProgress](v.Progress, mapper.BroadcastProgressToResource)
-	if v.Recipients != nil {
-		res.Recipients = siteapi.NewOptInt32(narrow.Int32(*v.Recipients))
-	}
-	if v.Unsent != nil {
-		res.Unsent = siteapi.NewOptInt32(narrow.Int32(*v.Unsent))
-	}
+	res.Recipients = convert.Opt[siteapi.OptInt32](convert.Int32Ptr(v.Recipients))
+	res.Unsent = convert.Opt[siteapi.OptInt32](convert.Int32Ptr(v.Unsent))
 	res.Warnings = mapper.LintFindingsToResource(v.Warnings)
 	return res
 }
@@ -54,7 +49,7 @@ func (h *Handlers) SiteBroadcastsCreate(ctx context.Context, req *siteapi.Create
 	return &res, nil
 }
 
-func (h *Handlers) SiteBroadcastsGet(ctx context.Context, params siteapi.SiteBroadcastsGetParams) (*siteapi.SiteBroadcastResource, error) {
+func (h *Handlers) SiteBroadcastsGet(ctx context.Context, params siteapi.SiteBroadcastsGetParams) (*siteapi.SiteBroadcastDetail, error) {
 	ws := workspaceScope(ctx)
 
 	id := int64(params.ID)
@@ -62,7 +57,10 @@ func (h *Handlers) SiteBroadcastsGet(ctx context.Context, params siteapi.SiteBro
 	if err != nil {
 		return nil, err
 	}
-	res := broadcastResource(v)
+	res := mapper.BroadcastDetailToResource(v.Broadcast)
+	res.Progress = convert.NilVia[siteapi.NilSiteBroadcastProgress](v.Progress, mapper.BroadcastProgressToResource)
+	res.Warnings = mapper.LintFindingsToResource(v.Warnings)
+	res.Stats = mapper.BroadcastDetailStatsToResource(v.DetailFigures())
 	return &res, nil
 }
 

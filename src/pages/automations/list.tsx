@@ -1,31 +1,37 @@
 import { Anchor, Button, Group, Menu, Stack } from '@mantine/core'
-import { useDebouncedCallback, useDisclosure } from '@mantine/hooks'
-import { IconSearch } from '@tabler/icons-react'
+import { useDisclosure } from '@mantine/hooks'
+import {
+  IconArchive,
+  IconArchiveOff,
+  IconEye,
+  IconPencil,
+  IconPlayerPause,
+  IconUpload,
+} from '@tabler/icons-react'
 import { useNavigate } from '@tanstack/react-router'
-import { useState } from 'react'
-import type { MouseEvent, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ArchiveViewControl } from '../../components/ArchiveViewControl.tsx'
-import { draftState } from '../../components/draftState.ts'
 import { EventActionName } from '../../components/EventActionName.tsx'
-import { FilterTextInput, FilterSelect } from '../../components/FilterInputs.tsx'
+import { FilterSelect } from '../../components/FilterInputs.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
+import { AddButton } from '../../components/PageHeader.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { AnchorLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { ActiveTableFilters } from '../../components/TableFilters.tsx'
+import { useTableSearch } from '../../components/useTableSearch.tsx'
+import { draftState } from '../../editing/draftState.ts'
 import {
   siteAutomationsPublishMutation,
   siteAutomationsArchiveMutation,
   siteAutomationsDeactivateMutation,
-  siteAutomationsListOptions,
   siteAutomationsUnarchiveMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { SiteAutomationsSort } from '../../generated/site/types.gen.ts'
 import type { SiteAutomationResource, SortDirection } from '../../generated/site/types.gen.ts'
 import { zSiteAutomationState } from '../../generated/site/zod.gen.ts'
-import { useFormat } from '../../hooks/useFormat.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
@@ -34,7 +40,7 @@ import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/
 import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { getApiErrorMessage, isPostalAddressRequiredError } from '../../utils/apiErrors.ts'
-import { messageRevenueCells } from '../../utils/messageRevenue.tsx'
+import { automationsListQuery } from '../../utils/listQueries.ts'
 import { AutomationStatusBadge } from './AutomationStatusBadge.tsx'
 import { AutomationCreateModal } from './create.tsx'
 import { usePublishReview } from './usePublishReview.tsx'
@@ -60,7 +66,6 @@ function postalAddressRefusal(props: { message: string; link: string; onOpen: ()
 
 export function AutomationsListPage() {
   const { t } = useTranslation()
-  const { locale } = useFormat()
   const { workspaceId } = automationsRoute.useParams()
   const navigate = useNavigate()
 
@@ -113,40 +118,28 @@ export function AutomationsListPage() {
     errorTitle: t(($) => $.alerts.automationRestoreErrorTitle),
   })
 
-  const { archived = false, page, name, state, sort, direction } = automationsRoute.useSearch()
+  const search = automationsRoute.useSearch()
+  const { archived, name, state, sort, direction } = search
   const routeNavigate = automationsRoute.useNavigate()
   const [createOpened, { open: openCreate, close: closeCreate }] = useDisclosure(false)
 
-  // The search field follows the URL when Back, forward or a link changes it, unless it already
-  // shows that search (typing trims before it navigates).
-  const [search, setSearch] = useState(name ?? '')
-  const [seenName, setSeenName] = useState(name)
-  if (name !== seenName) {
-    setSeenName(name)
-    if (search.trim() !== (name ?? '')) {
-      setSearch(name ?? '')
-    }
-  }
   // A change of the view, a filter or the order changes only its own keys of the search and
   // starts again from the first page.
   type ListSearch = ReturnType<typeof automationsRoute.useSearch>
   const changeSearch = (patch: Partial<ListSearch>) =>
     void routeNavigate({
-      search: (prev) => ({ ...prev, ...patch, page: undefined }),
+      search: (prev) => ({ ...prev, ...patch, page: 1 }),
       replace: true,
-      viewTransition: false,
     })
-  const applySearch = useDebouncedCallback((value: string) => {
-    changeSearch({ name: value.trim() || undefined })
-  }, 300)
+  const textFilter = useTableSearch(
+    name,
+    t(($) => $.automations.searchPlaceholder),
+    (value) => changeSearch({ name: value }),
+  )
   const filtered = Boolean(name || state)
-  const clearDraft = () => {
-    applySearch.cancel()
-    setSearch('')
-  }
   const clearFilters = () => {
-    clearDraft()
-    void routeNavigate({ search: {}, replace: true, viewTransition: false })
+    textFilter.header.onClearDraft()
+    void routeNavigate({ search: {}, replace: true })
   }
 
   // The order on screen: the newest first unless the URL says otherwise, and by name A to Z
@@ -189,14 +182,6 @@ export function AutomationsListPage() {
     empty = { title: t(($) => $.automations.noArchivedRecords) }
   }
 
-  const listQuery = {
-    archived,
-    ...(name && { name }),
-    ...(state && { state }),
-    ...(sort && { sort }),
-    ...(direction && { direction }),
-  }
-
   // A row's actions in the order of docs/standards/ui.md: view, edit, the others. Publish and
   // Deactivate follow the detail page's DraftControls (draftState), so an active automation with
   // unpublished changes offers both. An automation is archived, never deleted (ADR 0100), and
@@ -205,7 +190,10 @@ export function AutomationsListPage() {
     const path = { workspaceId, id: record.id }
     if (record.archivedAt) {
       return (
-        <Menu.Item onClick={() => unarchiveMutation.mutate({ path })}>
+        <Menu.Item
+          leftSection={<IconArchiveOff size={16} />}
+          onClick={() => unarchiveMutation.mutate({ path })}
+        >
           {t(($) => $.actions.unarchive)}
         </Menu.Item>
       )
@@ -219,14 +207,23 @@ export function AutomationsListPage() {
     const params = { workspaceId, automationId: record.id }
     return (
       <>
-        <MenuItemLink to={automationsDetailRoute.to} params={params}>
+        <MenuItemLink
+          leftSection={<IconEye size={16} />}
+          to={automationsDetailRoute.to}
+          params={params}
+        >
           {t(($) => $.actions.view)}
         </MenuItemLink>
-        <MenuItemLink to={automationsEditRoute.to} params={params}>
+        <MenuItemLink
+          leftSection={<IconPencil size={16} />}
+          to={automationsEditRoute.to}
+          params={params}
+        >
           {t(($) => $.actions.edit)}
         </MenuItemLink>
         {publishable ? (
           <Menu.Item
+            leftSection={<IconUpload size={16} />}
             onClick={() =>
               publishReview.review({
                 automationId: record.id,
@@ -239,11 +236,17 @@ export function AutomationsListPage() {
           </Menu.Item>
         ) : null}
         {record.status === 'active' ? (
-          <Menu.Item onClick={() => deactivateMutation.mutate({ path })}>
+          <Menu.Item
+            leftSection={<IconPlayerPause size={16} />}
+            onClick={() => deactivateMutation.mutate({ path })}
+          >
             {t(($) => $.automations.deactivate)}
           </Menu.Item>
         ) : null}
-        <Menu.Item onClick={() => archiveMutation.mutate({ path })}>
+        <Menu.Item
+          leftSection={<IconArchive size={16} />}
+          onClick={() => archiveMutation.mutate({ path })}
+        >
           {t(($) => $.actions.archive)}
         </Menu.Item>
       </>
@@ -255,21 +258,16 @@ export function AutomationsListPage() {
       <AutomationCreateModal opened={createOpened} onClose={closeCreate} />
       {publishReview.modal}
       <PagedTable
-        page={page}
-        onPageChange={(next) =>
-          void routeNavigate({ search: withPage(next), viewTransition: false })
-        }
-        options={(query) =>
-          siteAutomationsListOptions({ path: { workspaceId }, query: { ...query, ...listQuery } })
-        }
+        onPageChange={(next) => void routeNavigate({ search: withPage(next) })}
+        options={automationsListQuery(workspaceId, search)}
         loadErrorTitle={t(($) => $.alerts.automationLoadErrorTitle)}
         collection={t(($) => $.nav.automations)}
         pageHeader={{
-          actions: <Button onClick={openCreate}>{t(($) => $.automations.addAutomation)}</Button>,
+          add: <AddButton label={t(($) => $.automations.addAutomation)} onClick={openCreate} />,
           view: (
             <ArchiveViewControl
               archived={archived}
-              onChange={(next) => changeSearch({ archived: next || undefined })}
+              onChange={(next) => changeSearch({ archived: next })}
             />
           ),
           toolbar: state && (
@@ -286,19 +284,7 @@ export function AutomationsListPage() {
               ]}
             />
           ),
-          draft: search,
-          onClearDraft: clearDraft,
-          search: (
-            <FilterTextInput
-              value={search}
-              onChange={(event) => {
-                setSearch(event.currentTarget.value)
-                applySearch(event.currentTarget.value)
-              }}
-              placeholder={t(($) => $.automations.searchPlaceholder)}
-              leftSection={<IconSearch size={16} />}
-            />
-          ),
+          ...textFilter.header,
         }}
         sort={{
           column,
@@ -318,8 +304,7 @@ export function AutomationsListPage() {
             title: t(($) => $.automations.nameLabel),
             sortable: true,
             // The name is the link to the automation, so it is reachable by keyboard and opens in
-            // a new tab; it looks like the row's text, not underlined even on hover, since the whole row opens it. The link keeps
-            // the row's own click from navigating a second time.
+            // a new tab; it looks like the row's text, not underlined even on hover, since the whole row opens it.
             render: (record) => (
               <AnchorLink
                 inherit
@@ -328,7 +313,6 @@ export function AutomationsListPage() {
                 underline="never"
                 to={automationsDetailRoute.to}
                 params={{ workspaceId, automationId: record.id }}
-                onClick={(event: MouseEvent) => event.stopPropagation()}
               >
                 {record.name}
               </AnchorLink>
@@ -378,24 +362,6 @@ export function AutomationsListPage() {
                 t(($) => $.automations.triggerOnDate)
               )
             },
-          },
-          {
-            accessor: 'orders',
-            title: t(($) => $.messageRevenue.orders),
-            textAlign: 'right',
-            render: (record) => messageRevenueCells(record, locale).orders,
-          },
-          {
-            accessor: 'revenue',
-            title: t(($) => $.messageRevenue.revenue),
-            textAlign: 'right',
-            render: (record) => messageRevenueCells(record, locale).revenue,
-          },
-          {
-            accessor: 'revenuePerRecipient',
-            title: t(($) => $.messageRevenue.perRecipient),
-            textAlign: 'right',
-            render: (record) => messageRevenueCells(record, locale).perRecipient,
           },
           {
             accessor: SiteAutomationsSort.CREATED_AT,

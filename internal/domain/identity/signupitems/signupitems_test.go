@@ -21,22 +21,20 @@ import (
 func setup(t *testing.T) (*testhelper.TestEnv, *signupitems.Module) {
 	t.Helper()
 	env := testhelper.Setup(t)
-	return env, testhelper.SignupItems(env.DB, env.Bus)
+	return env, testhelper.Module[*signupitems.Module](env)
 }
 
 // A key another item has, a deleted one's too, is refused by signup_items_key_key, and nothing is
 // added.
 func TestAddRefusesATakenKey(t *testing.T) {
 	env, m := setup(t)
-	before, err := env.DB.SignupItem.Query().Count(t.Context())
-	require.NoError(t, err)
 
-	_, err = m.Add(t.Context(), fixtures.StaffEnrolledID, signupitems.Input{Key: fixtures.ServiceTermsKey, Title: "Other terms", Kind: signupitem.KindNotice})
+	_, err := m.Add(t.Context(), fixtures.StaffEnrolledID, signupitems.Input{Key: fixtures.ServiceTermsKey, Title: "Other terms", Kind: signupitem.KindNotice})
 
 	require.ErrorIs(t, err, signupitems.ErrKeyTaken)
-	after, err := env.DB.SignupItem.Query().Count(t.Context())
+	added, err := env.DB.SignupItem.Query().Where(signupitem.Title("Other terms")).Exist(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, before, after)
+	assert.False(t, added)
 }
 
 // One item stands for consent to the operator's mailings: signupitem_mailings_consent refuses a
@@ -106,7 +104,7 @@ func TestPositionWritesQueueBehindTheItemsLock(t *testing.T) {
 	after, err := m.List(t.Context())
 	require.NoError(t, err)
 	positions := lo.Map(after, func(i signupitems.Item, _ int) int { return i.Position })
-	assert.Len(t, lo.Uniq(positions), len(positions), "no two items share a position")
+	assert.Equal(t, lo.Uniq(positions), positions, "no two items share a position")
 }
 
 // Each change of the Sign-up items is recorded in the Instance audit log as its Staff member's,

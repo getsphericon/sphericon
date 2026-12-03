@@ -84,60 +84,156 @@ func New(client *ent.Client, links *users.Links, factors *secondfactors.Module, 
 	return &Module{client: client, links: links, factors: factors, workspaces: ws, providers: providers, owners: owners, cfg: cfg}
 }
 
-// Issue answers the Notices ev calls for (the Notices' consumer wants only an event that calls for
-// some), none when it calls for none (a request that is not
-// delivered, a User gone since, a suspension lifted since). A suspension's notice is recorded on
-// the Workspace (workspaces.Module.MarkAbuseFreezeNotified) when it is issued. An error leaves the event
-// to be handled again: Issue reads and mints nothing it cannot read and mint again.
+// Issue answers the Notices ev calls for (CallsForNotices), none when it calls for none: an event
+// of no Notice, a request that is not delivered, a User gone since, a suspension lifted since. A
+// suspension's notice is recorded on the Workspace (workspaces.Module.MarkAbuseFreezeNotified) when
+// it is issued. An error leaves the event to be handled again: Issue reads and mints nothing it
+// cannot read and mint again.
 func (u *Module) Issue(ctx context.Context, ev events.DomainEvent) ([]Notice, error) {
+	issue := issuerOf(ev)
+	if issue == nil {
+		return nil, nil
+	}
+	return issue(ctx, u)
+}
+
+// CallsForNotices reports whether ev calls for Notices, which Issue answers: an account's event, a
+// change of a Workspace its people are told of, and a Tracking host that fell back. It reads the
+// event alone, as the filter of the Notices' consumer must (ADR 0101).
+func CallsForNotices(ev events.DomainEvent) bool {
+	return issuerOf(ev) != nil
+}
+
+// issuer issues the Notices of one event, reading and minting what their copy needs.
+type issuer func(ctx context.Context, u *Module) ([]Notice, error)
+
+// issuerOf is the one place that says which events call for Notices and how each is issued: nil
+// for an event that calls for none. It reads the event alone; the issuer it returns does the reads.
+// A new Notice is added here, and both CallsForNotices and Issue follow.
+func issuerOf(ev events.DomainEvent) issuer {
 	switch e := ev.(type) {
 	case *events.LinkRequested:
-		return u.link(ctx, e)
+		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.link(ctx, e) }
 	case *events.AddressClaimed:
-		return u.addressClaimed(e), nil
+		return func(_ context.Context, u *Module) ([]Notice, error) { return u.addressClaimed(e), nil }
 	case *events.UserSignedUp:
-		return []Notice{welcome(e)}, nil
+		return func(context.Context, *Module) ([]Notice, error) { return []Notice{welcome(e)}, nil }
 	case *events.EmailChanged:
-		return u.emailChanged(ctx, e)
+		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.emailChanged(ctx, e) }
 	case *events.PasswordChanged:
-		return []Notice{{To: e.Email, Subject: i18n.T(i18n.EmailPasswordChangedSubject, nil), Text: i18n.T(i18n.EmailPasswordChangedBody, nil)}}, nil
+		return func(context.Context, *Module) ([]Notice, error) { return []Notice{passwordChanged(e)}, nil }
 	case *events.IdentityLinked:
-		return u.identityLinked(ctx, e)
+		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.identityLinked(ctx, e) }
 	case *events.UserDeleted:
-		return []Notice{userDeleted(e)}, nil
+		return func(context.Context, *Module) ([]Notice, error) { return []Notice{userDeleted(e)}, nil }
 	case *events.PasskeyChange:
-		return passkeyChanged(e)
+		return func(context.Context, *Module) ([]Notice, error) { return passkeyChanged(e) }
 	case *events.SecondFactorReset:
-		return []Notice{secondFactorReset(e)}, nil
+		return func(context.Context, *Module) ([]Notice, error) { return []Notice{secondFactorReset(e)}, nil }
 	case *events.InvitationCreated:
-		return u.invitation(ctx, e)
+		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.invitation(ctx, e) }
 	case *events.SecondFactorRequired:
-		return u.secondFactorRequired(ctx, e)
+		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.secondFactorRequired(ctx, e) }
 	case *events.SecondFactorReminderDue:
-		return u.secondFactorReminder(ctx, e)
+		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.secondFactorReminder(ctx, e) }
 	case *events.WorkspaceSuspended:
-		return u.suspended(ctx, e)
-	default:
-		return u.ownerNotice(ctx, ev)
+		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.suspended(ctx, e) }
+	case *events.AbuseWarned:
+		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.abuseWarned(ctx, e) }
+	case *events.JoinDomainLost:
+		return func(ctx context.Context, u *Module) ([]Notice, error) {
+			return u.toOwners(ctx, e.WorkspaceID, i18n.EmailJoinDomainUnverifiedSubject, i18n.EmailJoinDomainUnverifiedBody,
+				map[string]any{"Domain": e.Domain, "Record": e.Record})
+		}
+	case *events.SendingDomainVerificationLost:
+		return func(ctx context.Context, u *Module) ([]Notice, error) {
+			return u.toOwners(ctx, e.WorkspaceID, i18n.EmailSendingDomainUnverifiedSubject, i18n.EmailSendingDomainUnverifiedBody,
+				map[string]any{"Domain": e.Domain, "Record": e.Record})
+		}
+	case *events.TrackingDomainChanged:
+		// Only a current host that fell back is told of; any other move of a Tracking host is not.
+		if !e.Regressed {
+			return nil
+		}
+		return func(ctx context.Context, u *Module) ([]Notice, error) {
+			return u.toOwners(ctx, e.WorkspaceID, i18n.EmailTrackingDomainRegressedSubject, i18n.EmailTrackingDomainRegressedBody,
+				map[string]any{"Host": e.Host, "From": e.From, "To": e.To, "Target": u.cfg.TrackingTarget})
+		}
+	case *events.TrackingDomainReplaced:
+		return func(ctx context.Context, u *Module) ([]Notice, error) {
+			return u.toOwners(ctx, e.WorkspaceID, i18n.EmailTrackingDomainReplacedSubject, i18n.EmailTrackingDomainReplacedBody,
+				map[string]any{"Host": e.Host, "Old": e.Old, "Target": u.cfg.TrackingTarget})
+		}
+	case *events.TrackingDomainRemoved:
+		return func(ctx context.Context, u *Module) ([]Notice, error) {
+			return u.toOwners(ctx, e.WorkspaceID, i18n.EmailTrackingDomainRetiredGoneSubject, i18n.EmailTrackingDomainRetiredGoneBody,
+				map[string]any{"Host": e.Host, "Target": u.cfg.TrackingTarget})
+		}
+	case *events.WebhookEndpointDisabled:
+		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.webhookDisabled(ctx, e) }
 	}
+	return nil
+}
+
+// passwordChanged tells a User their password was changed.
+func passwordChanged(e *events.PasswordChanged) Notice {
+	return Notice{To: e.Email, Subject: i18n.T(i18n.EmailPasswordChangedSubject, nil), Text: i18n.T(i18n.EmailPasswordChangedBody, nil)}
 }
 
 // accountFooter ends every account mail with a link.
 func accountFooter() string { return i18n.T(i18n.EmailAuthFooter, nil) }
 
-// linkCopy is the copy of an account mail that carries a one-time link: its subject, the SPA page
-// the link opens (which posts the token back) and the line above the link.
+// linkCopy is an account mail that carries a one-time link: its subject, the SPA page the link
+// opens (which posts the token back), the line above the link, how its token is minted and when
+// a queued request no longer stands.
 type linkCopy struct {
 	subject, intro i18n.ID
 	page           func() applink.Link
+	mint           func(l *users.Links, usr *ent.User, e *events.LinkRequested) (string, error)
+	// stale reports that a queued request cannot issue a fresh credential: the mailbox or the
+	// session it was asked for lost its authority while delivery was pending.
+	stale func(usr *ent.User, e *events.LinkRequested) bool
 }
 
-// linkCopies is the copy of every link request.
+// addressMoved is the staleness of a link mailed to the User's own address: it moved since.
+func addressMoved(usr *ent.User, e *events.LinkRequested) bool { return e.Email != usr.Email }
+
+// sessionEnded is the staleness of a link mailed to an address the User asks for, not their own:
+// the session that asked has ended since.
+func sessionEnded(usr *ent.User, e *events.LinkRequested) bool {
+	return e.SessionEpoch != usr.SessionEpoch
+}
+
+// linkCopies is the mail of every link request.
 var linkCopies = map[string]linkCopy{
-	events.NameUserPasswordResetRequested: {subject: i18n.EmailPasswordResetSubject, page: pagelinks.ResetPassword, intro: i18n.EmailPasswordResetIntro},
-	events.NameUserVerificationRequested:  {subject: i18n.EmailEmailVerifySubject, page: pagelinks.VerifyEmail, intro: i18n.EmailEmailVerifyIntro},
-	events.NameUserEmailChangeRequested:   {subject: i18n.EmailEmailChangeSubject, page: pagelinks.ConfirmEmailChange, intro: i18n.EmailEmailChangeIntro},
-	events.NameUserDeletionRequested:      {subject: i18n.EmailUserDeletionSubject, page: pagelinks.DeleteAccount, intro: i18n.EmailUserDeletionIntro},
+	events.NameUserPasswordResetRequested: {
+		subject: i18n.EmailPasswordResetSubject, page: pagelinks.ResetPassword, intro: i18n.EmailPasswordResetIntro,
+		mint: func(l *users.Links, usr *ent.User, _ *events.LinkRequested) (string, error) {
+			return l.PasswordResetLink(usr)
+		},
+		stale: addressMoved,
+	},
+	events.NameUserVerificationRequested: {
+		subject: i18n.EmailEmailVerifySubject, page: pagelinks.VerifyEmail, intro: i18n.EmailEmailVerifyIntro,
+		mint: func(l *users.Links, usr *ent.User, e *events.LinkRequested) (string, error) {
+			return l.VerificationLink(usr, e.BrowserHash)
+		},
+		stale: addressMoved,
+	},
+	events.NameUserEmailChangeRequested: {
+		subject: i18n.EmailEmailChangeSubject, page: pagelinks.ConfirmEmailChange, intro: i18n.EmailEmailChangeIntro,
+		mint: func(l *users.Links, usr *ent.User, e *events.LinkRequested) (string, error) {
+			return l.EmailChangeLink(usr, e.Email)
+		},
+		stale: sessionEnded,
+	},
+	events.NameUserDeletionRequested: {
+		subject: i18n.EmailUserDeletionSubject, page: pagelinks.DeleteAccount, intro: i18n.EmailUserDeletionIntro,
+		mint: func(l *users.Links, usr *ent.User, _ *events.LinkRequested) (string, error) {
+			return l.DeletionLink(usr)
+		},
+		stale: addressMoved,
+	},
 }
 
 // link is the mail of a link request that is delivered: the link is minted now, bound to the User
@@ -154,35 +250,15 @@ func (u *Module) link(ctx context.Context, e *events.LinkRequested) ([]Notice, e
 	if err != nil || !found {
 		return nil, err
 	}
-	// A queued request cannot issue a fresh credential for a mailbox or session
-	// that lost its authority while delivery was pending.
-	if e.Action == events.NameUserEmailChangeRequested {
-		if e.SessionEpoch != usr.SessionEpoch {
-			return nil, nil
-		}
-	} else if e.Email != usr.Email {
+	if c.stale(usr, e) {
 		return nil, nil
 	}
-	token, err := u.mint(usr, e)
+	token, err := c.mint(u.links, usr, e)
 	if err != nil {
 		return nil, err
 	}
 	body := fmt.Sprintf("%s\n\n%s\n\n%s\n", i18n.T(c.intro, nil), c.page().With(url.Values{"token": {token}}).On(u.cfg.AppURL), accountFooter())
 	return []Notice{{To: e.Email, Subject: i18n.T(c.subject, nil), Text: body}}, nil
-}
-
-// mint is the token of the link e asks for, for usr.
-func (u *Module) mint(usr *ent.User, e *events.LinkRequested) (string, error) {
-	switch e.Action {
-	case events.NameUserPasswordResetRequested:
-		return u.links.PasswordResetLink(usr)
-	case events.NameUserVerificationRequested:
-		return u.links.VerificationLink(usr, e.BrowserHash)
-	case events.NameUserEmailChangeRequested:
-		return u.links.EmailChangeLink(usr, e.Email)
-	default:
-		return u.links.DeletionLink(usr)
-	}
 }
 
 // workspace is the Workspace id, which a Notice of one names.
@@ -409,52 +485,38 @@ var disabledReasons = map[events.WebhookDisabledReason]i18n.ID{
 	events.WebhookDisabledPersistentFailure: i18n.EmailWebhookDisabledReasonPersistentFailure,
 }
 
-// ownerNotice is the notice to a Workspace's Owners of a change of its configuration.
-func (u *Module) ownerNotice(ctx context.Context, ev events.DomainEvent) ([]Notice, error) {
-	switch e := ev.(type) {
-	case *events.AbuseWarned:
-		ws, err := u.workspace(ctx, e.WorkspaceID)
-		if err != nil {
-			return nil, err
-		}
-		return u.toOwners(ctx, e.WorkspaceID, i18n.EmailAbuseWarningSubject, i18n.EmailAbuseWarningBody, map[string]any{
-			"Workspace": ws.Name, "Domain": e.Domain, "Metric": e.Metric, "Rate": e.Rate,
-			"Count": e.Count, "Total": e.Total, "Limit": e.Limit, "Support": u.cfg.Support,
-		})
-	case *events.JoinDomainLost:
-		return u.toOwners(ctx, e.WorkspaceID, i18n.EmailJoinDomainUnverifiedSubject, i18n.EmailJoinDomainUnverifiedBody,
-			map[string]any{"Domain": e.Domain, "Record": e.Record})
-	case *events.SendingDomainVerificationLost:
-		return u.toOwners(ctx, e.WorkspaceID, i18n.EmailSendingDomainUnverifiedSubject, i18n.EmailSendingDomainUnverifiedBody,
-			map[string]any{"Domain": e.Domain, "Record": e.Record})
-	case *events.TrackingDomainChanged:
-		return u.toOwners(ctx, e.WorkspaceID, i18n.EmailTrackingDomainRegressedSubject, i18n.EmailTrackingDomainRegressedBody,
-			map[string]any{"Host": e.Host, "From": e.From, "To": e.To, "Target": u.cfg.TrackingTarget})
-	case *events.TrackingDomainReplaced:
-		return u.toOwners(ctx, e.WorkspaceID, i18n.EmailTrackingDomainReplacedSubject, i18n.EmailTrackingDomainReplacedBody,
-			map[string]any{"Host": e.Host, "Old": e.Old, "Target": u.cfg.TrackingTarget})
-	case *events.TrackingDomainRemoved:
-		return u.toOwners(ctx, e.WorkspaceID, i18n.EmailTrackingDomainRetiredGoneSubject, i18n.EmailTrackingDomainRetiredGoneBody,
-			map[string]any{"Host": e.Host, "Target": u.cfg.TrackingTarget})
-	case *events.WebhookEndpointDisabled:
-		ws, err := u.workspace(ctx, e.WorkspaceID)
-		if err != nil {
-			return nil, err
-		}
-		data := map[string]any{
-			"Workspace": ws.Name,
-			"URL":       e.Origin,
-			"Failures":  e.Failures,
-			"Window":    e.Window.String(),
-		}
-		reason := disabledReasons[e.Reason]
-		if e.Reason == events.WebhookDisabledPersistentFailure && !e.Measured() {
-			reason = i18n.EmailWebhookDisabledReasonPersistentFailureUnmeasured
-		}
-		data["Reason"] = i18n.T(reason, data)
-		return u.toOwners(ctx, e.WorkspaceID, i18n.EmailWebhookDisabledSubject, i18n.EmailWebhookDisabledBody, data)
+// abuseWarned passes the abuse detector's warning of a breach on a Workspace's sending domain to its
+// Owners.
+func (u *Module) abuseWarned(ctx context.Context, e *events.AbuseWarned) ([]Notice, error) {
+	ws, err := u.workspace(ctx, e.WorkspaceID)
+	if err != nil {
+		return nil, err
 	}
-	return nil, fmt.Errorf("notice: no notice for the event %q", ev.EventName())
+	return u.toOwners(ctx, e.WorkspaceID, i18n.EmailAbuseWarningSubject, i18n.EmailAbuseWarningBody, map[string]any{
+		"Workspace": ws.Name, "Domain": e.Domain, "Metric": e.Metric, "Rate": e.Rate,
+		"Count": e.Count, "Total": e.Total, "Limit": e.Limit, "Support": u.cfg.Support,
+	})
+}
+
+// webhookDisabled tells a Workspace's Owners that the delivery disabled one of its Webhook
+// endpoints, and why.
+func (u *Module) webhookDisabled(ctx context.Context, e *events.WebhookEndpointDisabled) ([]Notice, error) {
+	ws, err := u.workspace(ctx, e.WorkspaceID)
+	if err != nil {
+		return nil, err
+	}
+	data := map[string]any{
+		"Workspace": ws.Name,
+		"URL":       e.Origin,
+		"Failures":  e.Failures,
+		"Window":    e.Window.String(),
+	}
+	reason := disabledReasons[e.Reason]
+	if e.Reason == events.WebhookDisabledPersistentFailure && !e.Measured() {
+		reason = i18n.EmailWebhookDisabledReasonPersistentFailureUnmeasured
+	}
+	data["Reason"] = i18n.T(reason, data)
+	return u.toOwners(ctx, e.WorkspaceID, i18n.EmailWebhookDisabledSubject, i18n.EmailWebhookDisabledBody, data)
 }
 
 // toOwners is the notice, rendered from data, to every Owner of the Workspace with an address.

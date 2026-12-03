@@ -7,6 +7,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
 )
 
 const (
@@ -114,7 +115,7 @@ var (
 	// SourceIDValidator is a validator for the "source_id" field. It is called by the builders before save.
 	SourceIDValidator func(string) error
 	// DefaultResults holds the default value on creation for the "results" field.
-	DefaultResults string
+	DefaultResults []ruleaction.Result
 )
 
 // OrderOption defines the ordering options for the RuleFiring queries.
@@ -163,16 +164,6 @@ func BySourceID(opts ...sql.OrderTermOption) OrderOption {
 // ByVersionID orders the results by the version_id field.
 func ByVersionID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldVersionID, opts...).ToFunc()
-}
-
-// ByProperties orders the results by the properties field.
-func ByProperties(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldProperties, opts...).ToFunc()
-}
-
-// ByResults orders the results by the results field.
-func ByResults(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldResults, opts...).ToFunc()
 }
 
 // ByCompletedAt orders the results by the completed_at field.

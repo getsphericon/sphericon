@@ -5,6 +5,7 @@
 package convert
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -26,6 +27,25 @@ func RawMap[M ~map[string]jx.Raw](m M) map[string]any {
 	for k, v := range m {
 		var decoded any
 		if err := json.Unmarshal(v, &decoded); err != nil {
+			continue
+		}
+		out[k] = decoded
+	}
+	return out
+}
+
+// NumberMap is RawMap keeping each number as the text that was sent (json.Number): an amount of an
+// order Event is checked for its decimal places (ADR 0064), which a float64 would blur.
+func NumberMap[M ~map[string]jx.Raw](m M) map[string]any {
+	if m == nil {
+		return nil
+	}
+	out := make(map[string]any, len(m))
+	for k, v := range m {
+		dec := json.NewDecoder(bytes.NewReader(v))
+		dec.UseNumber()
+		var decoded any
+		if err := dec.Decode(&decoded); err != nil {
 			continue
 		}
 		out[k] = decoded

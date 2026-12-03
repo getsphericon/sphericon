@@ -43,7 +43,7 @@ type guarded struct {
 
 // acmePath is the /site path of a Workspace operation of Acme.
 func acmePath(rest string) string {
-	return "/site/workspaces/" + string(fixtures.AcmePublicID) + rest
+	return "/site/workspaces/" + testhelper.ID(fixtures.AcmeID) + rest
 }
 
 // permissionMatrix holds one operation per Permission, so every cell of the access table of
@@ -104,7 +104,8 @@ func TestEveryRoleGetsWhatThePermissionMatrixGrants(t *testing.T) {
 			t.Run(string(g.permission)+"/"+c.email, func(t *testing.T) {
 				// The Account link is configured, so its operation answers its own.
 				env := accountLinkEnv(t)
-				assert.Equal(t, c.want, send(t, env, c.email, g.method, g.path, g.body))
+				got := send(t, env, c.email, g.method, g.path, g.body)
+				assert.Equal(t, c.want, got)
 			})
 		}
 	}
@@ -115,10 +116,14 @@ func TestAnOperationWithoutAPermissionIsOpenToEveryMember(t *testing.T) {
 	env := testhelper.Setup(t)
 	path := acmePath("/tags")
 
-	assert.Equal(t, ok, send(t, env, fixtures.OwnerJohnEmail, http.MethodGet, path, ""))
-	assert.Equal(t, ok, send(t, env, fixtures.AdminAliceEmail, http.MethodGet, path, ""))
-	assert.Equal(t, ok, send(t, env, fixtures.MemberMaryEmail, http.MethodGet, path, ""))
-	assert.Equal(t, noRecord, send(t, env, fixtures.OutsiderOscarEmail, http.MethodGet, path, ""))
+	johnGot := send(t, env, fixtures.OwnerJohnEmail, http.MethodGet, path, "")
+	assert.Equal(t, ok, johnGot)
+	aliceGot := send(t, env, fixtures.AdminAliceEmail, http.MethodGet, path, "")
+	assert.Equal(t, ok, aliceGot)
+	maryGot := send(t, env, fixtures.MemberMaryEmail, http.MethodGet, path, "")
+	assert.Equal(t, ok, maryGot)
+	oscarGot := send(t, env, fixtures.OutsiderOscarEmail, http.MethodGet, path, "")
+	assert.Equal(t, noRecord, oscarGot)
 }
 
 // A Workspace that does not exist, or of which the caller is not a member, answers 404 before
@@ -126,8 +131,10 @@ func TestAnOperationWithoutAPermissionIsOpenToEveryMember(t *testing.T) {
 func TestAnUnknownOrForeignWorkspaceIsNotFoundBeforeAPermissionIsChecked(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	assert.Equal(t, noRecord, send(t, env, fixtures.OutsiderOscarEmail, http.MethodGet, acmePath("/audit-entries"), ""))
-	assert.Equal(t, noRecord, send(t, env, fixtures.MemberMaryEmail, http.MethodGet, "/site/workspaces/NoSuchWs/audit-entries", ""))
+	outsiderGot := send(t, env, fixtures.OutsiderOscarEmail, http.MethodGet, acmePath("/audit-entries"), "")
+	assert.Equal(t, noRecord, outsiderGot)
+	unknownGot := send(t, env, fixtures.MemberMaryEmail, http.MethodGet, "/site/workspaces/999999/audit-entries", "")
+	assert.Equal(t, noRecord, unknownGot)
 }
 
 // send makes the request as the fixture user with the given login email and reads the answer.

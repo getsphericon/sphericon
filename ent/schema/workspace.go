@@ -3,17 +3,11 @@
 package schema
 
 import (
-	"fmt"
-	"strings"
-
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
-
-	"github.com/getsphericon/sphericon/internal/kernel/domainname"
-	"github.com/getsphericon/sphericon/internal/kernel/workspaceid"
 )
 
 type Workspace struct {
@@ -22,7 +16,7 @@ type Workspace struct {
 
 func (Workspace) Annotations() []schema.Annotation {
 	return []schema.Annotation{
-		workspaceTable(),
+		entsql.Annotation{Table: "workspaces"},
 		// Its settings are edited through the scope's own tenant edit (Scoped.EditWorkspaceAt), which
 		// records them as workspace.update.
 		Audited{Action: "workspace", NameField: NameColumn},
@@ -39,14 +33,6 @@ func (Workspace) Fields() []ent.Field {
 		// Free text, never empty while the Workspace lives (the handlers refuse an empty name);
 		// the erasure job blanks it on the tombstone (ADR 0043), so the schema allows it.
 		field.String(NameColumn),
-		// The Workspace id (ADR 0043): 8 random base62 characters, the Workspace's one public
-		// address. Assigned at creation, never changed, unique; internal/kernel/workspaceid makes it.
-		field.String("public_id").
-			MinLen(workspaceid.Length).
-			MaxLen(workspaceid.Length).
-			Unique().
-			Immutable().
-			Annotations(UniqueOverAll{Reason: "the Workspace's one public address, which a discarded Workspace keeps to be restored"}),
 		field.String("collect_key").
 			NotEmpty().
 			Unique().
@@ -144,7 +130,7 @@ func (Workspace) Fields() []ent.Field {
 			Default(false),
 		// Link identity tokens (ADR 0160): whether the click of a tracked link adds the recipient's
 		// token to a destination on one of link_identity_hosts. Off until an Owner or Admin turns it
-		// on, which needs a host listed (workspaces_link_identity_check).
+		// on, which needs a host listed.
 		field.Bool("link_identity_enabled").
 			Annotations(Attribute(reasonSetting)).
 			Default(false),
@@ -246,6 +232,8 @@ func (Workspace) Edges() []ent.Edge {
 		edge.To("broadcast_recipients", BroadcastRecipient.Type),
 		edge.To("broadcast_figures", BroadcastFigure.Type),
 		edge.To("automation_figures", AutomationFigure.Type),
+		edge.To("broadcast_figure_skips", BroadcastFigureSkip.Type),
+		edge.To("automation_figure_skips", AutomationFigureSkip.Type),
 		edge.To("automation_skipped_entries", AutomationSkippedEntry.Type),
 		edge.To("automation_occurrence_cursors", AutomationOccurrenceCursor.Type),
 		edge.To("email_templates", EmailTemplate.Type),
@@ -284,24 +272,4 @@ func (Workspace) Edges() []ent.Edge {
 		edge.To("webhook_endpoint_healths", WebhookEndpointHealth.Type),
 		edge.To("standing", WorkspaceStanding.Type).Unique(),
 	}
-}
-
-// workspaceTable adds the length of the public id to the enum checks: ent stores it as an
-// unbounded varchar, and the suspension columns that are written and cleared together
-// (internal/suspension): who and why exist exactly while suspended_at does, and an id names
-// only a Staff member.
-func workspaceTable() entsql.Annotation {
-	a := TableWithEnumChecks("workspaces", Workspace{}.Fields())
-	a.Checks["workspaces_postal_address_check"] = "(postal_country IS NOT NULL AND postal_line1 IS NOT NULL AND postal_line1 ~ '[^[:space:]]') OR " +
-		"(postal_country IS NULL AND postal_line1 IS NULL AND postal_line2 IS NULL AND postal_line3 IS NULL AND postal_sublocality IS NULL AND postal_locality IS NULL AND postal_region IS NULL AND postal_postal_code IS NULL)"
-	a.Checks["workspaces_suspension_check"] = "(suspended_at IS NULL) = (suspended_by_kind IS NULL)" +
-		" AND (suspended_at IS NULL) = (suspension_reason IS NULL)" +
-		" AND COALESCE(suspended_by_kind = 'staff', false) = (suspended_by_id IS NOT NULL)"
-	a.Checks["workspaces_public_id_max_length_check"] = fmt.Sprintf("char_length(public_id) <= %d", workspaceid.Length)
-	a.Checks["workspaces_public_id_min_length_check"] = fmt.Sprintf("char_length(public_id) >= %d", workspaceid.Length)
-	// Each listed host is in the form domainname writes, and the switch is on only with a host listed.
-	a.Checks["workspaces_link_identity_hosts_check"] = jsonCheck("link_identity_hosts", "array") + " AND NOT (link_identity_hosts @? " +
-		"'$[*] ? (@.type() != \"string\" || !(@ like_regex \"" + strings.ReplaceAll(domainname.Pattern, `\`, `\\`) + "\"))')"
-	a.Checks["workspaces_link_identity_check"] = "NOT link_identity_enabled OR jsonb_array_length(link_identity_hosts) > 0"
-	return WithFormatCheck(a, "reporting_currency", currencyPattern)
 }

@@ -40,7 +40,7 @@ runner calls the function, and easement forbids river's `WorkerDefaults`,
 `AddWorker` and `NewPeriodicJob` below them. A new wiring package is added to the `wiring` component, never to a
 baseline. The kernel (`internal/kernel`, component `kernel`, ADR 0102) is the bottom tier: the
 packages that import none of ours, such as the vocabulary every tier shares (`channels`,
-`providers`, `holdreason`, `skipreason`, `deferralcause`, `tokenscope`, `systemevent`, `jobkind`, and the stored definition
+`providers`, `mailboxprovider`, `holdreason`, `skipreason`, `deferralcause`, `tokenscope`, `systemevent`, `jobkind`, `jobrun`, and the stored definition
 documents the ent schema types its `jsonb` columns with, ADR 0169: `conditiontree`, `automationstep`,
 `ruleaction`, `httpspec`) and the helpers that know no domain module
 (`i18n`, `validation`, `pagination`, `patch`, `secrets`, `credentials`, `timezone`, `closedset`,
@@ -133,8 +133,8 @@ definition shares. `emailtemplates` reads the brand its lint compares a message 
 so the Brand kit's save, whose first save writes the starter Templates, is the use case
 `brandkitsaving` (ADR 0195). Sending, above content, is `outboundmessages`, `holds`, `providerlimit`, `frequencycap`,
 `integrations`, `sendingdomains`, `trackingdomains`, `trackinghostchanges`, `messagetoken`,
-`linkclick`, `reputation`, `capturedmessages`, `privaterelayranges` (the spec's list) and `knownhosts` (the
-Known hosts, ADR 0132), with two packages
+`linkclick`, `reputation`, `capturedmessages`, `privaterelayranges` (the spec's list), `mailboxproviders` (the
+Mailbox providers of the recipient domains, ADR 0185) and `knownhosts` (the Known hosts, ADR 0132), with two packages
 placed by the same rule: `preset`, the engine that reads an Integration's callbacks
 (`integrations` uses it), and `callbackinterpretation` (the Callback interpretation, which has no
 table: what the facts a Preset parsed mean, ADR 0112). The DKIM and DMARC primitives of a Sending

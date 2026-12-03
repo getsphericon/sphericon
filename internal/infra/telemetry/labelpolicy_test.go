@@ -30,7 +30,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/telemetry"
-	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -62,7 +61,6 @@ func TestMetricsExpositionCarriesNoTenantLabels(t *testing.T) {
 	// tables are, and the job runtime below opens its own pool on it.
 	cfg, err := config.Load(config.EnvTest)
 	require.NoError(t, err)
-	workspace := env.DB.Workspace.GetX(ctx, fixtures.AcmeID)
 	contactEmail := fixtures.ContactAliceEmail
 
 	runJob(t, env, cfg, srv.Addr(), contactEmail)
@@ -81,7 +79,7 @@ func TestMetricsExpositionCarriesNoTenantLabels(t *testing.T) {
 		for _, m := range family.GetMetric() {
 			for _, label := range m.GetLabel() {
 				assert.NotRegexp(t, forbiddenLabel, label.GetName(), "forbidden label name on %s", name)
-				for _, secret := range []string{workspace.PublicID, contactEmail} {
+				for _, secret := range []string{contactEmail} {
 					assert.NotContains(t, label.GetValue(), secret, "tenant value in label %s of %s", label.GetName(), name)
 				}
 			}
@@ -97,14 +95,14 @@ func runJob(t *testing.T, env *testhelper.TestEnv, cfg *config.Config, srvAddr, 
 	pool, err := db.OpenRiverDB(cfg.DatabaseURL, cfg.DBPool)
 	require.NoError(t, err)
 	t.Cleanup(func() { cleanup.Close(pool, "pool") })
-	mod := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), nil, messagetoken.New("test-secret", "http://local", time.Now), env.OutboundModules(env.Bus, time.Now), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
+	mod := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), nil, messagetoken.New("test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
 	// The runtime's own mail: env.SystemMail works the test's queued Notices before a read, and
 	// this queue is the process's committed one.
 	mail := &testhelper.CapturingSender{}
 	client, err := jobs.NewClient(riverdatabasesql.New(pool), jobs.Deps{
-		Ent: env.DB, Bus: env.Bus, Outbound: mod, Cipher: env.Cipher, SystemSender: mail,
-		Delivery: webhook.NewClientAllowing(webhook.DeliveryTimeout, cfg.OutboundAllow), Clock: time.Now, Workspaces: testhelper.Module[*workspaces.Module](env),
-		Retention: jobs.Retention{Events: cfg.EventsRetention, UnverifiedUsers: cfg.UnverifiedUserRetention},
+		Ent: env.DB, Outbound: mod, SystemSender: mail,
+		Clock: time.Now, Workspaces: testhelper.Module[*workspaces.Module](env),
+		Retention: jobs.Retention{UnverifiedUsers: cfg.UnverifiedUserRetention},
 	})
 	require.NoError(t, err)
 	admin := testhelper.RiverClientOn(t, pool)

@@ -6,7 +6,6 @@ import (
 
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/ent"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/domain/identity/accountlink"
@@ -25,9 +24,6 @@ import (
 // SiteWorkspacesList returns the workspaces the authenticated user is a member of.
 func (h *Handlers) SiteWorkspacesList(ctx context.Context) ([]siteapi.SiteWorkspaceResource, error) {
 	a := auth.GetSiteAuth(ctx)
-	if a == nil {
-		return []siteapi.SiteWorkspaceResource{}, nil
-	}
 	views, err := h.workspaceView.OfMembers(ctx, a.User.ID, a.Method.Strong())
 	if err != nil {
 		return nil, err
@@ -54,9 +50,7 @@ func (h *Handlers) workspaceResource(v workspaceview.View) siteapi.SiteWorkspace
 	}
 	r.McpUrl = h.origins.MCP.String()
 	r.TrackerUrl = h.origins.Tracker.String()
-	if sum.TrackingTarget != "" {
-		r.TrackingTarget = siteapi.NewOptString(sum.TrackingTarget)
-	}
+	r.TrackingTarget = convert.OptNonZero[siteapi.OptString](sum.TrackingTarget)
 	held := memberships.Permissions(v.Membership.Role)
 	r.Permissions = mapper.PermissionsToResources(held)
 	r.AccountLinkAvailable = h.accountLink != nil && slices.Contains(held, memberships.PermAccountLinkOpen)
@@ -73,9 +67,6 @@ func (h *Handlers) workspaceResource(v workspaceview.View) siteapi.SiteWorkspace
 // Owner (ADR 0043). Only a Verified User may create one.
 func (h *Handlers) SiteWorkspacesCreate(ctx context.Context, req *siteapi.SiteCreateWorkspaceInput) (*siteapi.SiteWorkspaceResource, error) {
 	a := auth.GetSiteAuth(ctx)
-	if a == nil {
-		return nil, &ent.NotFoundError{}
-	}
 	in := inputs.WorkspaceCreate(req)
 	in.UserID, in.StrongSession = a.User.ID, a.Method.Strong()
 	v, err := h.workspaceView.Create(ctx, in)
@@ -203,9 +194,6 @@ func deletedWorkspaceResource(d workspacedeletion.DeletedWorkspace) siteapi.Site
 // holds workspace:delete.
 func (h *Handlers) SiteWorkspacesListDeleted(ctx context.Context) ([]siteapi.SiteDeletedWorkspaceResource, error) {
 	a := auth.GetSiteAuth(ctx)
-	if a == nil {
-		return []siteapi.SiteDeletedWorkspaceResource{}, nil
-	}
 	items, err := h.deletion.Deleted(ctx, a.User.ID)
 	if err != nil {
 		return nil, err
@@ -229,10 +217,7 @@ func (h *Handlers) SiteWorkspacesDelete(ctx context.Context, req *siteapi.SiteDe
 // leave; the only Owner is refused.
 func (h *Handlers) SiteWorkspacesLeave(ctx context.Context, _ siteapi.SiteWorkspacesLeaveParams) error {
 	s := workspaceScope(ctx)
-	userID, err := sessionUserID(ctx)
-	if err != nil {
-		return err
-	}
+	userID := sessionUser(ctx).ID
 	return h.memberships.Leave(ctx, s, userID)
 }
 
@@ -241,9 +226,6 @@ func (h *Handlers) SiteWorkspacesLeave(ctx context.Context, _ siteapi.SiteWorksp
 // one of its Owners, the holders of workspace:delete, and answers 404 to anyone else.
 func (h *Handlers) SiteWorkspacesRestore(ctx context.Context, params siteapi.SiteWorkspacesRestoreParams) (*siteapi.SiteWorkspaceResource, error) {
 	a := auth.GetSiteAuth(ctx)
-	if a == nil {
-		return nil, workspaces.ErrNotFound
-	}
 	in := inputs.WorkspaceRestore(params)
 	in.UserID, in.Actor, in.StrongSession = a.User.ID, h.actor(ctx), a.Method.Strong()
 	v, err := h.workspaceView.Restore(ctx, in)

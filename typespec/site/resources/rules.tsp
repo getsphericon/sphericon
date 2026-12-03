@@ -103,9 +103,7 @@ namespace SiteRuleFirings {
   /** List a Rule's Firings, newest first */
   @get
   @requiresPermissions(#[])
-  op list(
-    @path workspaceId: WorkspaceId,
-    @path ruleId: EntityId,
-    ...PageQuery,
-  ): Page<RuleFiringResource> | Problem;
+  op list(@path workspaceId: EntityId, @path ruleId: EntityId, ...PageQuery):
+    | Page<RuleFiringResource>
+    | Problem;
 }

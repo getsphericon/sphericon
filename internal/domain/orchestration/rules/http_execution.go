@@ -2,7 +2,6 @@ package rules
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 
@@ -13,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
+	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
 )
 
@@ -45,71 +45,62 @@ func (HTTPArgs) InsertOpts() river.InsertOpts {
 type ExecuteHTTPInput struct {
 	FiringID int64
 	Index    int
-	Attempt  httpcall.Attempt
+	Attempt  jobrun.Attempt
 }
 
 // ExecuteHTTP selects and executes the pending HTTP Action of a Firing through the module's
 // protected HTTP client, and records its result. The adapter supplies only the ordinary attempt
 // information. It needs no queue job, and keeps the Firing's independent Actions and completion
-// semantics. A zero httpcall.Execution means the Action is decided or no longer exists; Retry and
+// semantics. A zero jobrun.Outcome means the Action is decided or no longer exists; an Err and a
 // Wait leave it Pending, and a final failure is recorded on the Firing (it never Cancels).
-func (m *Module) ExecuteHTTP(ctx context.Context, s *ent.Scoped, in ExecuteHTTPInput) (httpcall.Execution, error) {
+func (m *Module) ExecuteHTTP(ctx context.Context, s *ent.Scoped, in ExecuteHTTPInput) (jobrun.Outcome, error) {
 	index, attempt := in.Index, in.Attempt
 	f, err := s.RuleFiring().Get(ctx, in.FiringID)
 	if ent.IsNotFound(err) {
-		return httpcall.Execution{}, nil
+		return jobrun.Outcome{}, nil
 	}
 	if err != nil {
-		return httpcall.Execution{}, err
+		return jobrun.Outcome{}, err
 	}
 	actions, pending, err := m.pendingHTTP(ctx, s, f, index)
 	if err != nil || !pending {
-		return httpcall.Execution{}, err
+		return jobrun.Outcome{}, err
 	}
 	action := actions[index]
-	record := func(res Result) (httpcall.Execution, error) {
+	record := func(res ruleaction.Result) (jobrun.Outcome, error) {
 		res.Type = ruleaction.HTTP
-		_, err := m.record(ctx, s, f.ID, index, res, len(actions))
-		return httpcall.Execution{}, err
+		_, err := m.record(ctx, s, f.ID, index, res, nil, len(actions))
+		return jobrun.Outcome{}, err
 	}
 	c, err := s.Contact().Get(ctx, f.ContactID)
 	if ent.IsNotFound(err) {
-		return record(Result{Status: Failed, Detail: "contact not found"})
+		return record(ruleaction.Result{Status: ruleaction.Failed, Detail: "contact not found"})
 	}
 	if err != nil {
-		return httpcall.Execution{}, err
+		return jobrun.Outcome{}, err
 	}
 	opened, err := m.OpenHTTP(action)
 	if err != nil {
-		return record(Result{Status: Failed, Detail: "the stored call cannot be opened"})
+		return record(ruleaction.Result{Status: ruleaction.Failed, Detail: "the stored call cannot be opened"})
 	}
-	var props map[string]any
-	if p := f.Properties; p != nil {
-		if err := json.Unmarshal([]byte(*p), &props); err != nil {
-			props = nil
-		}
-	}
-	bindings := outboundmessages.Bindings(c, outboundmessages.EventVariables(f.Action, props))
+	bindings := outboundmessages.Bindings(c, outboundmessages.EventVariables(f.Action, f.Properties))
 	body, err := httpcall.RenderBody(action.Body, bindings)
 	if err != nil {
-		return record(Result{Status: Failed, Detail: "invalid_body: " + httpcall.BodyDetail(err)})
+		return record(ruleaction.Result{Status: ruleaction.Failed, Detail: httpcall.KindInvalidBody + ": " + httpcall.BodyDetail(err)})
 	}
 	sendErr := webhook.Post(ctx, m.client, webhook.Call{
 		URL: opened.URL, Secret: opened.Secret, Headers: opened.Headers, Body: []byte(body), At: m.now(),
 		ID: fmt.Sprintf("rule_%d_%s", f.ID, action.ID),
 	})
 	if sendErr == nil {
-		return record(Result{Status: Succeeded})
+		return record(ruleaction.Result{Status: ruleaction.Succeeded})
 	}
 	decision := httpcall.OneOff.Decide(sendErr, attempt, m.now())
-	if decision.Outcome == httpcall.Wait {
-		return httpcall.Execution{Wait: decision.Wait}, nil
-	}
-	if decision.Outcome == httpcall.Retry {
-		return httpcall.Execution{Retry: sendErr}, nil
+	if decision.Outcome != httpcall.GiveUp {
+		return decision.JobOutcome(sendErr), nil
 	}
 	// Whatever the reason a call is given up for, its Action is Failed and the job ends.
-	return record(Result{Status: Failed, Detail: failureDetail(sendErr)})
+	return record(ruleaction.Result{Status: ruleaction.Failed, Detail: failureDetail(sendErr)})
 }
 
 // failureDetail is what the Firing records of a failed call: the closed kind, the status and the

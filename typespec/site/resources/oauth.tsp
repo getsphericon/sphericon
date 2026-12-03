@@ -45,7 +45,7 @@ model SiteOAuthDecisionInput {
   scope?: string;
 
   /** Id of the Workspace the Connection will belong to (the signed-in User must be a member) */
-  workspaceId: WorkspaceId;
+  workspaceId: EntityId;
 
   /** true to approve, false to deny */
   approve: boolean;

@@ -39,12 +39,15 @@ func TestCancelPendingRemovesTheContactsQueuedCallsAndKeepsOthers(t *testing.T) 
 	env.EnqueueJob(t, jobs.EvaluateTriggerArgs{WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactErasableID, Action: "x", OccurredAt: time.Now(), SourceID: "evt-1"})
 	env.EnqueueJob(t, jobs.EvaluateTriggerArgs{WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactBystanderID, Action: "x", OccurredAt: time.Now(), SourceID: "evt-2"})
 
-	require.NoError(t, cancelFor(t, env, fixtures.ContactErasableID))
+	err := cancelFor(t, env, fixtures.ContactErasableID)
+	require.NoError(t, err)
 
 	bystander := []any{float64(fixtures.AutomationRunBystanderHTTPFailedID)}
-	assert.Equal(t, bystander, runIDsOf(t, env, jobkind.RunStep.Kind))
-	assert.Equal(t, bystander, runIDsOf(t, env, jobkind.HTTPStep.Kind))
+	stepRuns := runIDsOf(t, env, jobkind.RunStep.Kind)
+	assert.Equal(t, bystander, stepRuns)
+	httpRuns := runIDsOf(t, env, jobkind.HTTPStep.Kind)
+	assert.Equal(t, bystander, httpRuns)
 	left := env.JobsOf(t, jobkind.EvaluateTrigger.Kind)
-	require.Len(t, left, 1)
-	assert.EqualValues(t, fixtures.ContactBystanderID, left[0]["contact_id"])
+	leftContacts := lo.Map(left, func(args map[string]any, _ int) any { return args["contact_id"] })
+	assert.Equal(t, []any{float64(fixtures.ContactBystanderID)}, leftContacts)
 }

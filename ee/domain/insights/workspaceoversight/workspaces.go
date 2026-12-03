@@ -4,10 +4,9 @@ import (
 	"context"
 	"strconv"
 
-	"github.com/samber/lo"
-
 	"github.com/getsphericon/sphericon/ee/domain/insights/abusedetector"
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	entworkspace "github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -47,16 +46,16 @@ type SuspendWorkspaceInput struct {
 // system sender. It reports whether anything changed: an already-suspended
 // Workspace is left as it was and its owners are not told twice. A failed notice does
 // not undo the suspension; it is logged. A blank reason is suspension.ErrReasonRequired.
-func (m *Module) SuspendWorkspace(ctx context.Context, publicID string, in SuspendWorkspaceInput) (*WorkspaceChange, error) {
+func (m *Module) SuspendWorkspace(ctx context.Context, workspaceID int64, in SuspendWorkspaceInput) (*WorkspaceChange, error) {
 	if err := m.licensed(); err != nil {
 		return nil, err
 	}
-	w, err := m.workspace(ctx, publicID)
+	w, err := m.workspace(ctx, workspaceID)
 	if err != nil {
 		return nil, err
 	}
 	id := w.ID
-	changed, err := m.suspend.Suspend(ctx, id, suspension.SuspendInput{By: suspension.StaffMember(strconv.FormatInt(in.By.ID, 10)), Reason: in.Reason})
+	changed, err := m.suspend.Suspend(ctx, id, suspension.SuspendInput{By: suspension.StaffMember(in.By.ID), Reason: in.Reason})
 	if err != nil {
 		return nil, err
 	}
@@ -65,53 +64,37 @@ func (m *Module) SuspendWorkspace(ctx context.Context, publicID string, in Suspe
 
 // UnsuspendWorkspace lifts the Workspace's suspension as the Staff member; held sends
 // resume on their own. It reports whether the Workspace was suspended.
-func (m *Module) UnsuspendWorkspace(ctx context.Context, publicID string, by *ent.StaffMember) (*WorkspaceChange, error) {
+func (m *Module) UnsuspendWorkspace(ctx context.Context, workspaceID int64, by *ent.StaffMember) (*WorkspaceChange, error) {
 	if err := m.licensed(); err != nil {
 		return nil, err
 	}
-	w, err := m.workspace(ctx, publicID)
+	w, err := m.workspace(ctx, workspaceID)
 	if err != nil {
 		return nil, err
 	}
 	id := w.ID
-	changed, err := m.suspend.Unsuspend(ctx, id, suspension.StaffMember(strconv.FormatInt(by.ID, 10)))
+	changed, err := m.suspend.Unsuspend(ctx, id, suspension.StaffMember(by.ID))
 	if err != nil {
 		return nil, err
 	}
 	return m.changeOf(ctx, id, changed)
 }
 
-// workspace loads a Workspace row by its id (ADR 0043, workspaces.Module.ByPublicIDIn), the only address
-// the console and the service endpoints take. ErrWorkspaceNotFound for an unknown id; the id is
-// case-sensitive.
-func (m *Module) workspace(ctx context.Context, publicID string) (*ent.Workspace, error) {
-	w, err := m.ws.ByPublicIDIn(ctx, m.ent, publicID)
+// workspace loads a Workspace row by its id (workspaces.Module.ByIDIn), the only address the
+// console and the service endpoints take. ErrWorkspaceNotFound for an unknown id.
+func (m *Module) workspace(ctx context.Context, workspaceID int64) (*ent.Workspace, error) {
+	w, err := m.ws.ByIDIn(ctx, m.ent, workspaceID)
 	if ent.IsNotFound(err) {
 		return nil, ErrWorkspaceNotFound
 	}
 	return w, err
 }
 
-// publicIDsOf maps the internal Workspace key of every item (key) to the Workspace's id in one
-// query, for the service responses that name Workspaces in a list.
-func publicIDsOf[T any](ctx context.Context, m *Module, items []T, key func(T) int64) (map[int64]string, error) {
-	ids := lo.Map(items, func(item T, _ int) int64 { return key(item) })
-	rows, err := m.ent.Workspace.Query().Where(entworkspace.IDIn(ids...)).Select(entworkspace.FieldID, entworkspace.FieldPublicID).All(ctx)
-	if err != nil {
-		return nil, err
-	}
-	out := make(map[int64]string, len(rows))
-	for _, w := range rows {
-		out[w.ID] = w.PublicID
-	}
-	return out, nil
-}
-
 // scopeOver loads the Workspace row and scopes over it: the one place the console and the
 // service endpoints turn a Workspace id into a scope (docs/architecture/workspace-scoping.md, scope list item 7).
 // ErrWorkspaceNotFound for an unknown Workspace.
-func (m *Module) scopeOver(ctx context.Context, publicID string) (*ent.Scoped, error) {
-	w, err := m.workspace(ctx, publicID)
+func (m *Module) scopeOver(ctx context.Context, workspaceID int64) (*ent.Scoped, error) {
+	w, err := m.workspace(ctx, workspaceID)
 	if err != nil {
 		return nil, err
 	}
@@ -119,15 +102,15 @@ func (m *Module) scopeOver(ctx context.Context, publicID string) (*ent.Scoped, e
 }
 
 // ListWorkspacesInput narrows the console's Workspace list: to a review state, and to the
-// Workspaces whose id or name contains Search. Its zero value lists every live Workspace.
+// Workspaces whose name contains Search or whose id it is. Its zero value lists every live Workspace.
 type ListWorkspacesInput struct {
 	Review abusedetector.Review
 	Search string
 }
 
 // ListWorkspaces is one page of every Workspace, newest first, optionally only those
-// in a review state and those whose id or name contains the search: the name matches
-// case-insensitively, the id as a case-sensitive substring (base62 is case-sensitive). It reads the Workspace rows themselves
+// in a review state and those whose name contains the search, case-insensitively, or whose id
+// it is. It reads the Workspace rows themselves
 // through the raw client: the Staff console shows tenant metadata only, never a
 // Workspace's Contacts, content or Events, so no Workspace-scoped query is made.
 func (m *Module) ListWorkspaces(ctx context.Context, in ListWorkspacesInput, p pagination.Params) (pagination.Page[*ent.Workspace], error) {
@@ -136,7 +119,11 @@ func (m *Module) ListWorkspaces(ctx context.Context, in ListWorkspacesInput, p p
 	}
 	q := m.ent.Workspace.Query().WithStanding()
 	if in.Search != "" {
-		q = q.Where(entworkspace.Or(entworkspace.PublicIDContains(in.Search), entworkspace.NameContainsFold(in.Search)))
+		match := []predicate.Workspace{entworkspace.NameContainsFold(in.Search)}
+		if id, err := strconv.ParseInt(in.Search, 10, 64); err == nil {
+			match = append(match, entworkspace.ID(id))
+		}
+		q = q.Where(entworkspace.Or(match...))
 	}
 	return pagination.List(ctx, p, q.Where(in.Review.Predicate()).Order(ent.Desc(entworkspace.FieldID)))
 }
@@ -156,11 +143,11 @@ type WorkspaceDetail struct {
 // GetWorkspace is one Workspace as the Staff console shows it: its metadata row, its
 // deliverability, its active Holds, its abuse warning and, with Send caps, its sends over the
 // last 24 hours. ErrWorkspaceNotFound when it does not exist.
-func (m *Module) GetWorkspace(ctx context.Context, publicID string) (WorkspaceDetail, error) {
+func (m *Module) GetWorkspace(ctx context.Context, workspaceID int64) (WorkspaceDetail, error) {
 	if err := m.licensed(); err != nil {
 		return WorkspaceDetail{}, err
 	}
-	w, err := m.workspace(ctx, publicID)
+	w, err := m.workspace(ctx, workspaceID)
 	if err != nil {
 		return WorkspaceDetail{}, err
 	}
@@ -188,8 +175,10 @@ func (m *Module) GetWorkspace(ctx context.Context, publicID string) (WorkspaceDe
 }
 
 // deliverability is the rates of one Workspace, by the existing reputation
-// computation (ADR 0011, no new one), and its send volume. A rate stays undefined
-// while its Sending domain sent fewer than the volume floor in the window. The
+// computation (ADR 0011, no new one), and its send volume. The Bounce rate stays undefined
+// while its Sending domain sent fewer than the volume floor in the window; the Complaint rate is
+// the reputation module's as it is, under that module's own floor (ADR 0185), so the console
+// shows the rate /api and /site show. The
 // reputation module reads through a Workspace scope, so one is built here over the
 // Workspace being looked at, for this read and the Audit read (AuditEntries) only.
 //
@@ -203,13 +192,13 @@ func (m *Module) deliverability(ctx context.Context, w *ent.Workspace) (abusedet
 	if err != nil {
 		return abusedetector.Deliverability{}, err
 	}
-	out := abusedetector.Deliverability{Window: abusedetector.Window, VolumeFloor: floor, Domains: make([]abusedetector.DomainRates, 0, len(rates))}
+	out := abusedetector.Deliverability{Window: abusedetector.Window, VolumeFloor: floor, ComplaintFloor: m.rates.ComplaintFloor(), Domains: make([]abusedetector.DomainRates, 0, len(rates))}
 	for _, r := range rates {
 		sent := r.Bounce.Denominator
 		out.SendVolume += sent
-		d := abusedetector.DomainRates{SendingDomainID: r.Domain.ID, Domain: r.Domain.Domain, Complaint: r.Complaint, Bounce: r.Bounce}
+		d := abusedetector.DomainRates{SendingDomainID: r.Domain.ID, Domain: r.Domain.Domain, Complaint: r.Complaint, ComplaintCoverage: r.ComplaintCoverage, Bounce: r.Bounce}
 		if sent < floor {
-			d.Complaint.Rate, d.Bounce.Rate = nil, nil
+			d.Bounce.Rate = nil
 		}
 		out.Domains = append(out.Domains, d)
 	}
@@ -227,16 +216,16 @@ type SetAbuseExemptInput struct {
 // as the Staff member in.By (ADR 0026), through the same core mechanism, audited. It reports whether
 // the flag changed. The Workspace stays listed with its rates and can still be suspended
 // by hand.
-func (m *Module) SetAbuseExempt(ctx context.Context, publicID string, in SetAbuseExemptInput) (*WorkspaceChange, error) {
+func (m *Module) SetAbuseExempt(ctx context.Context, workspaceID int64, in SetAbuseExemptInput) (*WorkspaceChange, error) {
 	if err := m.licensed(); err != nil {
 		return nil, err
 	}
-	w, err := m.workspace(ctx, publicID)
+	w, err := m.workspace(ctx, workspaceID)
 	if err != nil {
 		return nil, err
 	}
 	id := w.ID
-	changed, err := m.suspend.SetAbuseExempt(ctx, id, suspension.SetAbuseExemptInput{By: suspension.StaffMember(strconv.FormatInt(in.By.ID, 10)), Exempt: in.Exempt})
+	changed, err := m.suspend.SetAbuseExempt(ctx, id, suspension.SetAbuseExemptInput{By: suspension.StaffMember(in.By.ID), Exempt: in.Exempt})
 	if err != nil {
 		return nil, err
 	}

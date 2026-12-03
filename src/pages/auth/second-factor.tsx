@@ -1,4 +1,4 @@
-import { Anchor, Button, Group, Stack, Text, Title } from '@mantine/core'
+import { Anchor, Button, Group, Stack, Text } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useMutation } from '@tanstack/react-query'
 import { useLocation, useRouter } from '@tanstack/react-router'
@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 
 import { AuthLayout } from '../../components/AuthLayout.tsx'
 import { OneTimeCodeInput } from '../../components/OneTimeCodeInput.tsx'
+import { PageHeader } from '../../components/PageHeader.tsx'
 import { siteAuthSecondFactorMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
@@ -71,7 +72,7 @@ export function SecondFactorPage() {
   }
   return (
     <AuthLayout>
-      <Title order={1}>{t(($) => $.login.secondStepTitle)}</Title>
+      <PageHeader title={t(($) => $.login.secondStepTitle)} />
       <Text size="sm" c="dimmed">
         {t(($) => $.login.secondStepDescription)}
       </Text>

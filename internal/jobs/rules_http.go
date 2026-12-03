@@ -29,17 +29,13 @@ func NewRunRuleHTTPWorker(client *ent.Client, mod *rules.Module, jitter webhook.
 
 func (w *RunRuleHTTPWorker) Work(ctx context.Context, job *river.Job[rules.HTTPArgs]) error {
 	// Job entry point (ADR 0017): the scope is built from the Workspace of the loaded Firing.
-	f, err := w.ent.RuleFiring.Get(ctx, job.Args.FiringID)
-	if ent.IsNotFound(err) {
-		return nil // erased with its Contact after the job was queued
+	s, err := firingScope(ctx, w.ent, job.Args.FiringID)
+	if err != nil || s == nil {
+		return err
 	}
+	decision, err := w.mod.ExecuteHTTP(ctx, s, rules.ExecuteHTTPInput{FiringID: job.Args.FiringID, Index: job.Args.Index, Attempt: attemptOf(job.JobRow)})
 	if err != nil {
 		return err
 	}
-	s := w.ent.Scoped(f.WorkspaceID)
-	decision, err := w.mod.ExecuteHTTP(ctx, s, rules.ExecuteHTTPInput{FiringID: f.ID, Index: job.Args.Index, Attempt: hookAttempt(job.JobRow)})
-	if err != nil {
-		return err
-	}
-	return executionResult(decision)
+	return riverResult(decision)
 }

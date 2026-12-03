@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationauthor"
 	"github.com/getsphericon/sphericon/ent/automationfigure"
+	"github.com/getsphericon/sphericon/ent/automationfigureskip"
 	"github.com/getsphericon/sphericon/ent/automationoccurrencecursor"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
@@ -23,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastfigure"
+	"github.com/getsphericon/sphericon/ent/broadcastfigureskip"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
@@ -538,15 +540,6 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetStepID(src.StepID)
 				b.SetSent(src.Sent)
 				b.SetSkipped(src.Skipped)
-				b.SetSkippedSuppressed(src.SkippedSuppressed)
-				b.SetSkippedUnsubscribedEverything(src.SkippedUnsubscribedEverything)
-				b.SetSkippedUnsubscribedSource(src.SkippedUnsubscribedSource)
-				b.SetSkippedControlGroup(src.SkippedControlGroup)
-				b.SetSkippedUnconfirmed(src.SkippedUnconfirmed)
-				b.SetSkippedNoDestination(src.SkippedNoDestination)
-				b.SetSkippedContactErased(src.SkippedContactErased)
-				b.SetSkippedNoLocalTime(src.SkippedNoLocalTime)
-				b.SetSkippedFrequencyCap(src.SkippedFrequencyCap)
 				b.SetSingleZone(src.SingleZone)
 				b.SetDelivered(src.Delivered)
 				b.SetBounced(src.Bounced)
@@ -556,6 +549,53 @@ func ScopedEntities() []*ScopedEntity {
 				if src.LastTrackedSentAt != nil {
 					b.SetLastTrackedSentAt(*src.LastTrackedSentAt)
 				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{
+				{
+					Name: "skips", Target: "AutomationFigureSkip",
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.AutomationFigure().UpdateOneID(id).AddSkipIDs(target).Exec(ctx)
+					},
+				},
+			},
+		},
+		{
+			Kind:         Kinds["AutomationFigureSkip"],
+			Name:         "AutomationFigureSkip",
+			Wrapper:      reflect.TypeFor[*AutomationFigureSkipScoped](),
+			AuditActions: []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.AutomationFigureSkip.Query().Where(automationfigureskip.WorkspaceID(ws)).Order(Asc(automationfigureskip.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.AutomationFigureSkip().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.AutomationFigureSkip().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.AutomationFigureSkip().Update().Where(automationfigureskip.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.AutomationFigureSkip().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.AutomationFigureSkip().Delete().Where(automationfigureskip.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+				src, err := s.c.AutomationFigureSkip.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.AutomationFigureSkip().Create()
+				b.SetFigureID(remap("AutomationFigure", src.FigureID))
+				b.SetReason(src.Reason)
+				b.SetCount(src.Count)
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -1116,6 +1156,9 @@ func ScopedEntities() []*ScopedEntity {
 				if src.ScheduledAt != nil {
 					b.SetScheduledAt(*src.ScheduledAt)
 				}
+				if src.SendingStartedAt != nil {
+					b.SetSendingStartedAt(*src.SendingStartedAt)
+				}
 				if src.SentAt != nil {
 					b.SetSentAt(*src.SentAt)
 				}
@@ -1279,19 +1322,57 @@ func ScopedEntities() []*ScopedEntity {
 				if src.LastTrackedSentAt != nil {
 					b.SetLastTrackedSentAt(*src.LastTrackedSentAt)
 				}
-				b.SetSkippedSuppressed(src.SkippedSuppressed)
-				b.SetSkippedUnsubscribedEverything(src.SkippedUnsubscribedEverything)
-				b.SetSkippedUnsubscribedSource(src.SkippedUnsubscribedSource)
-				b.SetSkippedControlGroup(src.SkippedControlGroup)
-				b.SetSkippedUnconfirmed(src.SkippedUnconfirmed)
-				b.SetSkippedNoDestination(src.SkippedNoDestination)
-				b.SetSkippedContactErased(src.SkippedContactErased)
-				b.SetSkippedNoLocalTime(src.SkippedNoLocalTime)
-				b.SetSkippedFrequencyCap(src.SkippedFrequencyCap)
 				b.SetSingleZone(src.SingleZone)
 				if src.PrunedAt != nil {
 					b.SetPrunedAt(*src.PrunedAt)
 				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{
+				{
+					Name: "skips", Target: "BroadcastFigureSkip",
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.BroadcastFigure().UpdateOneID(id).AddSkipIDs(target).Exec(ctx)
+					},
+				},
+			},
+		},
+		{
+			Kind:         Kinds["BroadcastFigureSkip"],
+			Name:         "BroadcastFigureSkip",
+			Wrapper:      reflect.TypeFor[*BroadcastFigureSkipScoped](),
+			AuditActions: []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.BroadcastFigureSkip.Query().Where(broadcastfigureskip.WorkspaceID(ws)).Order(Asc(broadcastfigureskip.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.BroadcastFigureSkip().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.BroadcastFigureSkip().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.BroadcastFigureSkip().Update().Where(broadcastfigureskip.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.BroadcastFigureSkip().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.BroadcastFigureSkip().Delete().Where(broadcastfigureskip.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+				src, err := s.c.BroadcastFigureSkip.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.BroadcastFigureSkip().Create()
+				b.SetFigureID(remap("BroadcastFigure", src.FigureID))
+				b.SetReason(src.Reason)
+				b.SetCount(src.Count)
 				created, err := b.Save(ctx)
 				if err != nil {
 					return 0, err
@@ -2313,6 +2394,9 @@ func ScopedEntities() []*ScopedEntity {
 					b.SetEmailRunAt(*src.EmailRunAt)
 				}
 				b.SetMachine(src.Machine)
+				if src.PrunedMessageTracking != nil {
+					b.SetPrunedMessageTracking(*src.PrunedMessageTracking)
+				}
 				b.SetCaptured(src.Captured)
 				if src.BroadcastID != nil {
 					b.SetBroadcastID(remap("Broadcast", *src.BroadcastID))
@@ -3560,8 +3644,8 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetAction(src.Action)
 				b.SetSourceID(src.SourceID)
 				b.SetVersionID(remap("RuleVersion", src.VersionID))
-				if src.Properties != nil {
-					b.SetProperties(*src.Properties)
+				if !reflect.ValueOf(src.Properties).IsZero() {
+					b.SetProperties(src.Properties)
 				}
 				b.SetResults(src.Results)
 				if src.CompletedAt != nil {

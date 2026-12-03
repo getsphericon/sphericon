@@ -19,15 +19,16 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/localcalendar"
+	"github.com/getsphericon/sphericon/internal/kernel/optional"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
 // The unique constraints of the sending rules (ADR 0106): no client can break them.
 var _ = db.Declare(
 	db.Fault("frequency_caps_workspace_channel_country",
-		"ReplaceSendingRules refuses two caps for one Channel and country (ErrSendingRuleRepeated) and deletes the old rows first; Creation.CreateIn writes one per Channel of a new Workspace"),
+		"ReplaceSendingRules refuses two caps for one Channel and country (ErrSendingRuleRepeated) and deletes the old rows first; CreateIn writes one per Channel of a new Workspace"),
 	db.Fault("sending_windows_workspace_channel_country",
-		"ReplaceSendingRules refuses two windows for one Channel and country (ErrSendingRuleRepeated) and deletes the old rows first; Creation.CreateIn writes one per Channel of a new Workspace"),
+		"ReplaceSendingRules refuses two windows for one Channel and country (ErrSendingRuleRepeated) and deletes the old rows first; CreateIn writes one per Channel of a new Workspace"),
 )
 
 // The Diff keys of a `workspace.sending_rules_change` Audit entry: each list that changed, from
@@ -67,12 +68,12 @@ type SendingWindow struct {
 	Hours   []OpenHours      `json:"hours"`
 }
 
-// OpenHours is the stretch of one day a Sending window is open: from the minute of the day OpensAt
-// to the later ClosesAt (1440 is midnight at the day's end).
+// OpenHours is the stretch of one day a Sending window is open: from the minute of the day StartMinute
+// to the later EndMinute (1440 is midnight at the day's end).
 type OpenHours struct {
-	Day      localcalendar.Weekday `json:"day"`
-	OpensAt  int                   `json:"opensAt"`
-	ClosesAt int                   `json:"closesAt"`
+	Day         localcalendar.Weekday `json:"day"`
+	StartMinute int                   `json:"startMinute"`
+	EndMinute   int                   `json:"endMinute"`
 }
 
 // ReplaceSendingRulesInput is the whole of the Workspace's sending rules, made on Revision (ADR
@@ -85,7 +86,7 @@ type ReplaceSendingRulesInput struct {
 
 // The refusals of a replacement of the sending rules, each reported against the field of the cap or
 // window it is about, as the request names it (frequencyCaps.<i>.country,
-// sendingWindows.<i>.hours.<j>.closesAt).
+// sendingWindows.<i>.hours.<j>.endMinute).
 var (
 	// ErrSendingRuleChannel refuses a Channel that is none.
 	ErrSendingRuleChannel = validation.RefuseField(fieldname.FrequencyCaps,
@@ -154,7 +155,7 @@ func startingWindow(ch channels.Channel) *SendingWindow {
 	case channels.SMS:
 		hours := make([]OpenHours, 0, len(localcalendar.Weekdays))
 		for _, day := range localcalendar.Weekdays {
-			hours = append(hours, OpenHours{Day: day, OpensAt: 8 * 60, ClosesAt: 20 * 60})
+			hours = append(hours, OpenHours{Day: day, StartMinute: 8 * 60, EndMinute: 20 * 60})
 		}
 		return &SendingWindow{Channel: ch, Hours: hours}
 	case channels.Email, channels.Telegram:
@@ -163,20 +164,10 @@ func startingWindow(ch channels.Channel) *SendingWindow {
 	return nil
 }
 
-// everyChannel is every Channel, in the order the columns list them.
-func everyChannel() []channels.Channel {
-	values := channels.Channel("").Values()
-	out := make([]channels.Channel, len(values))
-	for i, v := range values {
-		out[i] = channels.Channel(v)
-	}
-	return out
-}
-
 // writeStartingRulesIn writes the sending rules a new Workspace starts with (startingCap,
 // startingWindow) in tx, the transaction that creates it.
 func writeStartingRulesIn(ctx context.Context, tx *ent.Client, workspaceID int64) error {
-	for _, ch := range everyChannel() {
+	for _, ch := range channels.All() {
 		if c := startingCap(ch); c != nil {
 			err := tx.FrequencyCap.Create().SetWorkspaceID(workspaceID).SetChannel(c.Channel).
 				SetNillableMaxMessages(c.MaxMessages).SetNillablePeriodMinutes(c.PeriodMinutes).Exec(ctx)
@@ -346,7 +337,7 @@ func checkFrequencyCaps(caps []FrequencyCap) ([]FrequencyCap, error) {
 				return nil, err
 			}
 		}
-		out = append(out, FrequencyCap{Channel: c.Channel, Country: c.Country, MaxMessages: c.MaxMessages, PeriodMinutes: c.PeriodMinutes})
+		out = append(out, c)
 	}
 	slices.SortFunc(out, func(a, b FrequencyCap) int { return compareRuleKeys(a.Channel, a.Country, b.Channel, b.Country) })
 	return out, nil
@@ -402,14 +393,14 @@ func checkHours(at string, hours []OpenHours) ([]OpenHours, error) {
 		for _, minute := range []struct {
 			name  string
 			value int
-		}{{fieldname.OpensAt, h.OpensAt}, {fieldname.ClosesAt, h.ClosesAt}} {
+		}{{fieldname.StartMinute, h.StartMinute}, {fieldname.EndMinute, h.EndMinute}} {
 			if err := validation.Range(validation.Nested(day, minute.name), minute.value,
 				bounds.MinuteOfDayMin, bounds.MinuteOfDayMax); err != nil {
 				return nil, err
 			}
 		}
-		if h.ClosesAt <= h.OpensAt {
-			return nil, ErrSendingWindowHours.On(validation.Nested(day, fieldname.ClosesAt))
+		if h.EndMinute <= h.StartMinute {
+			return nil, ErrSendingWindowHours.On(validation.Nested(day, fieldname.EndMinute))
 		}
 	}
 	out := slices.Clone(hours)
@@ -470,16 +461,12 @@ func compareRuleKeys(aCh channels.Channel, aCountry *string, bCh channels.Channe
 }
 
 func sameCap(a, b FrequencyCap) bool {
-	return a.Channel == b.Channel && samePtr(a.Country, b.Country) &&
-		samePtr(a.MaxMessages, b.MaxMessages) && samePtr(a.PeriodMinutes, b.PeriodMinutes)
+	return a.Channel == b.Channel && optional.Equal(a.Country, b.Country) &&
+		optional.Equal(a.MaxMessages, b.MaxMessages) && optional.Equal(a.PeriodMinutes, b.PeriodMinutes)
 }
 
 func sameWindow(a, b SendingWindow) bool {
-	return a.Channel == b.Channel && samePtr(a.Country, b.Country) && slices.Equal(a.Hours, b.Hours)
-}
-
-func samePtr[T comparable](a, b *T) bool {
-	return a == nil && b == nil || a != nil && b != nil && *a == *b
+	return a.Channel == b.Channel && optional.Equal(a.Country, b.Country) && slices.Equal(a.Hours, b.Hours)
 }
 
 // WindowHours is the hours of the days a Sending window row is open on, Monday first: the one
@@ -500,7 +487,7 @@ func WindowHours(r *ent.SendingWindow) []OpenHours {
 	hours := make([]OpenHours, 0, len(days))
 	for _, d := range days {
 		if d.opens != nil && d.closes != nil {
-			hours = append(hours, OpenHours{Day: d.day, OpensAt: *d.opens, ClosesAt: *d.closes})
+			hours = append(hours, OpenHours{Day: d.day, StartMinute: *d.opens, EndMinute: *d.closes})
 		}
 	}
 	return hours
@@ -531,19 +518,19 @@ func withHours[T windowCreate[T]](c T, hours []OpenHours) T {
 	for _, h := range hours {
 		switch h.Day {
 		case localcalendar.Monday:
-			c = c.SetMondayOpens(h.OpensAt).SetMondayCloses(h.ClosesAt)
+			c = c.SetMondayOpens(h.StartMinute).SetMondayCloses(h.EndMinute)
 		case localcalendar.Tuesday:
-			c = c.SetTuesdayOpens(h.OpensAt).SetTuesdayCloses(h.ClosesAt)
+			c = c.SetTuesdayOpens(h.StartMinute).SetTuesdayCloses(h.EndMinute)
 		case localcalendar.Wednesday:
-			c = c.SetWednesdayOpens(h.OpensAt).SetWednesdayCloses(h.ClosesAt)
+			c = c.SetWednesdayOpens(h.StartMinute).SetWednesdayCloses(h.EndMinute)
 		case localcalendar.Thursday:
-			c = c.SetThursdayOpens(h.OpensAt).SetThursdayCloses(h.ClosesAt)
+			c = c.SetThursdayOpens(h.StartMinute).SetThursdayCloses(h.EndMinute)
 		case localcalendar.Friday:
-			c = c.SetFridayOpens(h.OpensAt).SetFridayCloses(h.ClosesAt)
+			c = c.SetFridayOpens(h.StartMinute).SetFridayCloses(h.EndMinute)
 		case localcalendar.Saturday:
-			c = c.SetSaturdayOpens(h.OpensAt).SetSaturdayCloses(h.ClosesAt)
+			c = c.SetSaturdayOpens(h.StartMinute).SetSaturdayCloses(h.EndMinute)
 		case localcalendar.Sunday:
-			c = c.SetSundayOpens(h.OpensAt).SetSundayCloses(h.ClosesAt)
+			c = c.SetSundayOpens(h.StartMinute).SetSundayCloses(h.EndMinute)
 		}
 	}
 	return c

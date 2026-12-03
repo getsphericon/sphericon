@@ -3,6 +3,7 @@ package suspension_test
 import (
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -20,28 +21,32 @@ func TestSuspendAndUnsuspendAWorkspaceByItsID(t *testing.T) {
 	suspender := testhelper.Module[*suspension.Suspender](env)
 	ctx := t.Context()
 
-	changed, err := suspender.SuspendByPublicID(ctx, fixtures.KramericaPublicID, suspension.SuspendInput{By: suspension.StaffMember("op-42"), Reason: "complaint rate"})
+	changed, err := suspender.Suspend(ctx, fixtures.KramericaID, suspension.SuspendInput{By: suspension.StaffMember(4242), Reason: "complaint rate"})
 	require.NoError(t, err)
 	assert.True(t, changed)
 	ws := env.DB.Workspace.GetX(ctx, fixtures.KramericaID)
 	require.NotNil(t, ws.SuspendedAt)
 	assert.Equal(t, workspace.SuspendedByKindStaff, *ws.SuspendedByKind)
-	assert.Equal(t, "op-42", *ws.SuspendedByID)
+	assert.Equal(t, "4242", *ws.SuspendedByID)
 	assert.Equal(t, "complaint rate", *ws.SuspensionReason)
-	require.Len(t, env.QueuedEnvelopes(t, events.NameWorkspaceSuspended), 1, "the owner is told")
+	suspended := testhelper.Queued[*events.WorkspaceSuspended](t, env, events.NameWorkspaceSuspended)
+	notified := lo.Map(suspended, func(e *events.WorkspaceSuspended, _ int) int64 { return e.WorkspaceID })
+	require.Equal(t, []int64{fixtures.KramericaID}, notified, "the owner is told")
 
-	changed, err = suspender.SuspendByPublicID(ctx, fixtures.KramericaPublicID, suspension.SuspendInput{By: suspension.CLI, Reason: "again"})
+	changed, err = suspender.Suspend(ctx, fixtures.KramericaID, suspension.SuspendInput{By: suspension.CLI, Reason: "again"})
 	require.NoError(t, err)
 	assert.False(t, changed, "already suspended: nothing changes")
-	assert.Len(t, env.QueuedEnvelopes(t, events.NameWorkspaceSuspended), 1, "and the owner is not told twice")
+	suspended = testhelper.Queued[*events.WorkspaceSuspended](t, env, events.NameWorkspaceSuspended)
+	notified = lo.Map(suspended, func(e *events.WorkspaceSuspended, _ int) int64 { return e.WorkspaceID })
+	assert.Equal(t, []int64{fixtures.KramericaID}, notified, "and the owner is not told twice")
 	assert.Equal(t, "complaint rate", *env.DB.Workspace.GetX(ctx, fixtures.KramericaID).SuspensionReason)
 
-	changed, err = suspender.UnsuspendByPublicID(ctx, fixtures.KramericaPublicID, suspension.CLI)
+	changed, err = suspender.Unsuspend(ctx, fixtures.KramericaID, suspension.CLI)
 	require.NoError(t, err)
 	assert.True(t, changed)
 	assert.Nil(t, env.DB.Workspace.GetX(ctx, fixtures.KramericaID).SuspendedAt)
 
-	changed, err = suspender.UnsuspendByPublicID(ctx, fixtures.KramericaPublicID, suspension.CLI)
+	changed, err = suspender.Unsuspend(ctx, fixtures.KramericaID, suspension.CLI)
 	require.NoError(t, err)
 	assert.False(t, changed)
 }
@@ -51,12 +56,12 @@ func TestSuspendAndUnsuspendByIDRejectBadInput(t *testing.T) {
 	suspender := testhelper.Module[*suspension.Suspender](env)
 	ctx := t.Context()
 
-	_, err := suspender.SuspendByPublicID(ctx, "NoSuchId", suspension.SuspendInput{By: suspension.CLI, Reason: "why"})
-	require.ErrorContains(t, err, `workspace "NoSuchId"`)
-	_, err = suspender.UnsuspendByPublicID(ctx, "NoSuchId", suspension.CLI)
-	require.ErrorContains(t, err, `workspace "NoSuchId"`)
+	_, err := suspender.Suspend(ctx, 999999, suspension.SuspendInput{By: suspension.CLI, Reason: "why"})
+	require.ErrorContains(t, err, "workspace 999999")
+	_, err = suspender.Unsuspend(ctx, 999999, suspension.CLI)
+	require.ErrorContains(t, err, "workspace 999999")
 
-	changed, err := suspender.SuspendByPublicID(ctx, fixtures.KramericaPublicID, suspension.SuspendInput{By: suspension.Actor{}, Reason: "reason"})
+	changed, err := suspender.Suspend(ctx, fixtures.KramericaID, suspension.SuspendInput{By: suspension.Actor{}, Reason: "reason"})
 	require.ErrorContains(t, err, "an actor is required")
 	assert.False(t, changed)
 	assert.Nil(t, env.DB.Workspace.GetX(ctx, fixtures.KramericaID).SuspendedAt)

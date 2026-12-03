@@ -2,6 +2,7 @@ package site
 
 import (
 	"context"
+	"strconv"
 	"time"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -9,7 +10,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/attachment"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
-	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/seqreader"
 )
 
@@ -76,7 +76,7 @@ func (h *Handlers) SiteAuditExport(ctx context.Context, params siteapi.SiteAudit
 	// The response reads a page of rows only once it has sent the last, so a long log never
 	// sits in memory.
 	return &siteapi.SiteAuditExportOKHeaders{
-		ContentDisposition: attachment.ContentDisposition("audit-log-" + string(params.WorkspaceId) + ".csv"),
+		ContentDisposition: attachment.ContentDisposition("audit-log-" + strconv.FormatInt(int64(params.WorkspaceId), 10) + ".csv"),
 		Response:           siteapi.SiteAuditExportOK{Data: seqreader.New(rows)},
 	}, nil
 }
@@ -107,11 +107,8 @@ func (h *Handlers) SiteAuditSetRetention(ctx context.Context, req *siteapi.SiteA
 }
 
 func retentionResource(window auditlog.RetentionWindow) *siteapi.SiteAuditRetention {
-	res := &siteapi.SiteAuditRetention{Revision: siteapi.Revision(window.Revision)}
-	if window.Days == nil {
-		res.RetentionDays.Null = true
-	} else {
-		res.RetentionDays.SetTo(siteapi.RetentionDays(narrow.Int32(*window.Days)))
+	return &siteapi.SiteAuditRetention{
+		Revision:      siteapi.Revision(window.Revision),
+		RetentionDays: convert.Nil[siteapi.NilRetentionDays]((*siteapi.RetentionDays)(convert.Int32Ptr(window.Days))),
 	}
-	return res
 }

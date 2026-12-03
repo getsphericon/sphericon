@@ -9,6 +9,7 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 )
 
@@ -118,11 +119,8 @@ func (s *Sessions) Verify(ctx context.Context, raw string) (*ent.StaffMember, er
 		return nil, ErrUnauthorized
 	}
 	op, err := s.ent.StaffMember.Get(ctx, claims.StaffID)
-	if ent.IsNotFound(err) {
-		return nil, ErrUnauthorized
-	}
 	if err != nil {
-		return nil, err
+		return nil, db.NotFoundAs(err, ErrUnauthorized)
 	}
 	if op.SessionEpoch != *claims.Epoch {
 		return nil, ErrUnauthorized

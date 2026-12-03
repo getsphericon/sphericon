@@ -35,14 +35,15 @@ func TestAnSMSBroadcastTextsOnlyTheConfirmedNumbers(t *testing.T) {
 	account := env.LacunaTwilio(t)
 	id := int64(fixtures.BroadcastLacunaSmsGreetingID)
 
-	require.NoError(t, env.SendBroadcastThrough(t, env.OutboundModule(), id))
+	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
+	require.NoError(t, err)
 
 	recipients := env.DB.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(id)).AllX(ctx)
 	frozen := lo.Map(recipients, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ContactID })
 	assert.Equal(t, []int64{fixtures.ContactLacunaBeaID}, frozen, "a phone without a Confirmation, or a suppressed one, is not frozen")
 	sent := env.Twilio.Messages()
-	require.Len(t, sent, 1)
-	assert.Equal(t, fixtures.ContactLacunaBeaPhone, sent[0].To)
+	texted := lo.Map(sent, func(m twiliotest.Message, _ int) string { return m.To })
+	require.Equal(t, []string{fixtures.ContactLacunaBeaPhone}, texted)
 	assert.Equal(t, "Hi Bea & co, <sale> today", sent[0].Body)
 	assert.Equal(t, account.Integration.HookUrl, sent[0].StatusCallback)
 	b := env.DB.Broadcast.GetX(ctx, id)
@@ -50,8 +51,8 @@ func TestAnSMSBroadcastTextsOnlyTheConfirmedNumbers(t *testing.T) {
 	msg := env.DB.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id)).OnlyX(ctx)
 	assert.Equal(t, channels.SMS, msg.Channel)
 	assert.Equal(t, sent[0].SID, lo.FromPtr(msg.ProviderMessageID))
-	smsSent := env.QueuedCount(t, systemevent.SmsSent, map[string]any{"broadcastId": id, "contactId": fixtures.ContactLacunaBeaID})
-	assert.Equal(t, 1, smsSent)
+	smsSent := env.QueuedOne(t, systemevent.SmsSent, map[string]any{"broadcastId": id, "contactId": fixtures.ContactLacunaBeaID})
+	assert.Equal(t, fixtures.ContactLacunaBeaPhone, smsSent.Data["destination"])
 	figures := figuresOf(t, env, id)
 	assert.Equal(t, broadcasts.Stats{Recipients: 1, Sent: 1, SingleZone: 1}, figures, "a Boston number is judged by one zone")
 }
@@ -65,7 +66,7 @@ func TestAnSMSBroadcastSkipsARecipientThatLostItsPhoneOrOptedOutWithTheReason(t 
 	ctx := t.Context()
 	env.LacunaTwilio(t)
 	id := int64(fixtures.BroadcastLacunaSmsHelloID)
-	mod := env.OutboundModule()
+	mod := testhelper.Module[*outboundmessages.Module](env)
 
 	ids, err := planAudience(ctx, env.DB, mod, id)
 	require.NoError(t, err)
@@ -76,7 +77,9 @@ func TestAnSMSBroadcastSkipsARecipientThatLostItsPhoneOrOptedOutWithTheReason(t 
 		require.NoError(t, deliverRecipient(ctx, env.DB, mod, rid))
 	}
 
-	assert.Len(t, ids, 4)
+	frozen := env.DB.BroadcastRecipient.Query().Where(broadcastrecipient.IDIn(ids...)).AllX(ctx)
+	frozenContacts := lo.Map(frozen, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ContactID })
+	assert.ElementsMatch(t, []int64{fixtures.ContactLacunaAdaID, fixtures.ContactLacunaBeaID, fixtures.ContactLacunaCydID, fixtures.ContactLacunaDotID}, frozenContacts)
 	sent := env.Twilio.Messages()
 	texted := lo.Map(sent, func(m twiliotest.Message, _ int) string { return m.To })
 	assert.Equal(t, []string{fixtures.ContactLacunaDotPhone}, texted)
@@ -104,7 +107,7 @@ func TestAnSMSBroadcastSkipsARecipientOverItsFrequencyCap(t *testing.T) {
 	bea := env.DB.Contact.GetX(ctx, fixtures.ContactLacunaBeaID)
 	integrationID := int64(account.Integration.ID)
 	for i := range 3 {
-		res, err := env.OutboundModule().Send(ctx, env.DB.Scoped(fixtures.LacunaID), outboundmessages.Request{
+		res, err := testhelper.Module[*outboundmessages.Module](env).Send(ctx, env.DB.Scoped(fixtures.LacunaID), outboundmessages.Request{
 			Ref:     outboundmessages.BroadcastRef{BroadcastID: fixtures.BroadcastLacunaSmsHelloID},
 			Key:     fmt.Sprintf("earlier:%d", i),
 			Contact: bea, Destination: *bea.Phone, IntegrationID: &integrationID,
@@ -115,9 +118,12 @@ func TestAnSMSBroadcastSkipsARecipientOverItsFrequencyCap(t *testing.T) {
 	}
 	id := int64(fixtures.BroadcastLacunaSmsGreetingID)
 
-	require.NoError(t, env.SendBroadcastThrough(t, env.OutboundModule(), id))
+	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
+	require.NoError(t, err)
 
-	assert.Len(t, env.Twilio.Messages(), 3, "only the earlier texts went out")
+	sent := env.Twilio.Messages()
+	bodies := lo.Map(sent, func(m twiliotest.Message, _ int) string { return m.Body })
+	assert.Equal(t, []string{"Earlier news", "Earlier news", "Earlier news"}, bodies, "only the earlier texts went out")
 	msg := env.DB.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id)).OnlyX(ctx)
 	assert.Equal(t, outboundmessage.StatusSkipped, msg.Status)
 	assert.Equal(t, skipreason.FrequencyCap, lo.FromPtr(msg.SkippedReason))
@@ -140,8 +146,7 @@ func TestAnSMSBroadcastPacesAtTheProviderLimit(t *testing.T) {
 	times, err := del.Pace(ctx, s, id, ids)
 	require.NoError(t, err)
 
-	require.Len(t, times, 4)
-	assert.Equal(t, 250*time.Millisecond, times[1].Sub(times[0]), "four a second is 250ms apart")
-	assert.Equal(t, 250*time.Millisecond, times[2].Sub(times[1]))
-	assert.Equal(t, 250*time.Millisecond, times[3].Sub(times[2]))
+	require.NotEmpty(t, times)
+	offsets := lo.Map(times, func(at time.Time, _ int) time.Duration { return at.Sub(times[0]) })
+	assert.Equal(t, []time.Duration{0, 250 * time.Millisecond, 500 * time.Millisecond, 750 * time.Millisecond}, offsets, "four a second is 250ms apart")
 }

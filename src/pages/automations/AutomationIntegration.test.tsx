@@ -5,12 +5,13 @@ import type { AutomationStep, EmailStep } from '../../generated/site/types.gen.t
 import {
   draftAutomation,
   eventTrigger,
-  openNode,
+  nodeButton,
   renderEditor,
   save,
 } from '../../test/automationEditor.tsx'
-import type { EditorScreen } from '../../test/automationEditor.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { emailIntegration, stepId, testId } from '../../test/payloads.ts'
+import type { Screen } from '../../test/renderWithProviders.tsx'
 
 const FIRST: EmailStep = { id: stepId(11), type: 'email', subject: 'Hi', body: '<p>Hi</p>' }
 const SECOND: EmailStep = { id: stepId(12), type: 'email', subject: 'Bye', body: '<p>Bye</p>' }
@@ -31,8 +32,8 @@ async function editing(steps: AutomationStep[]) {
 }
 
 // Opens the email step at index (0 is the first) and returns its Integration picker.
-async function integrationPickerOf(screen: EditorScreen, index: number) {
-  await openNode(screen, 'Send email', index)
+async function integrationPickerOf(screen: Screen, index: number) {
+  await nodeButton(screen, 'Send email', index).click()
   return screen.getByRole('combobox', { name: 'Integration' })
 }
 
@@ -41,6 +42,7 @@ test('each email step picks its own Integration among the email ones, and saves 
 
   const picker = await integrationPickerOf(screen, 0)
   await expect.element(picker).toHaveValue('Workspace default')
+  await expectAccessible()
   await picker.click()
   await expect.element(screen.getByRole('option', { name: 'Text relay' })).not.toBeInTheDocument()
   await screen.getByRole('option', { name: 'Mailgun relay' }).click()

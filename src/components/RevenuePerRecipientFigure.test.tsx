@@ -16,7 +16,7 @@ const CLOSED: RevenuePerRecipient = {
 test('shows the value in the Reporting currency with its minor unit', async () => {
   const screen = await renderWithProviders(<RevenuePerRecipientFigure figure={CLOSED} />)
   await expect.element(screen.getByText('$3.75', { exact: true })).toBeVisible()
-  expect(screen.getByText(/still accruing/i).elements()).toHaveLength(0)
+  await expect.element(screen.getByText(/still accruing/i)).not.toBeInTheDocument()
 })
 
 test('shows a hyphen, not a zero, for a figure with no value', async () => {

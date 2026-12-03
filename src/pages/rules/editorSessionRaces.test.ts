@@ -26,7 +26,7 @@ const adapter = resourceEditorAdapter({
   update: withRevision(siteRulesUpdate),
   operations: ruleOperations,
 })
-const PATH = { workspaceId: 'TestWs01', id: testId(7) }
+const PATH = { workspaceId: '101', id: testId(7) }
 // Published as version 1, with a draft above it.
 const RESOURCE: SiteRuleResource = {
   activatedAt: null,
@@ -107,7 +107,7 @@ editorSessionRaces(({ refuse }) =>
 test('a Save the form still holds takes the normalized response and leaves the form clean', async () => {
   const gate = serve({ refuse: false })
   gate.release()
-  const form = startForm(RESOURCE)
+  const form = startForm()
   form.edit((content) => ({ ...content, name: '  Tag new signups  ' }))
   form.actor.send({ type: 'SAVE', submission: capture(form.read()) })
   const { context } = await idle(form)
@@ -117,7 +117,7 @@ test('a Save the form still holds takes the normalized response and leaves the f
 
 test('Revert replaces the form with the live version, which becomes the acknowledged content', async () => {
   serve({ refuse: false })
-  const form = startForm(RESOURCE)
+  const form = startForm()
   form.actor.send({ type: 'REVERT' })
   const { context } = await idle(form)
   expect(form.read().actions).toEqual([{ type: 'apply_tag', tag: 'live' }])

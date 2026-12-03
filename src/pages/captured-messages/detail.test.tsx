@@ -7,6 +7,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import type { SiteCapturedMessageResource } from '../../generated/site/types.gen.ts'
 import { Route as capturedMessageRoute } from '../../routes/workspaces/$workspaceId/captured-messages/$messageId/index.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
@@ -14,7 +15,7 @@ import { worker } from '../../test/worker.ts'
 import { CapturedMessagePage } from './detail.tsx'
 
 const MESSAGE_ROUTE = routeMount(capturedMessageRoute, {
-  workspaceId: 'TestWs01',
+  workspaceId: '101',
   messageId: testId(1),
 })
 
@@ -47,6 +48,7 @@ test('renders the message in a frame with no same-origin allowance and no script
   const { screen } = await renderWithRouter(<CapturedMessagePage />, MESSAGE_ROUTE)
 
   await expect.element(screen.getByText('Welcome aboard').first()).toBeInTheDocument()
+  await expectAccessible()
   const frame = screen.getByTitle('Rendered message')
   await expect.element(frame).toBeInTheDocument()
   expect(frame.element().getAttribute('sandbox')).toBe('')
@@ -80,7 +82,7 @@ test('keeps the images of the message from loading until they are shown', async 
   await expect.element(screen.getByRole('button', { name: 'Show images' })).not.toBeInTheDocument()
 })
 
-test('opens a link of the message in a new tab without an opener', async () => {
+test('opens a link of the message in a new tab without an opener or a referrer', async () => {
   serve()
   const { screen } = await renderWithRouter(<CapturedMessagePage />, MESSAGE_ROUTE)
 
@@ -89,13 +91,13 @@ test('opens a link of the message in a new tab without an opener', async () => {
   const link = screen.getByRole('link', { name: 'https://t.test/e/c/abc' }).element()
   expect(link.getAttribute('href')).toBe('https://t.test/e/c/abc')
   expect(link.getAttribute('target')).toBe('_blank')
-  expect(link.getAttribute('rel')).toContain('noopener')
+  expect(link.getAttribute('rel')).toContain('noreferrer')
   await expect
     .element(screen.getByRole('link', { name: 'https://t.test/e/confirm/def' }))
     .toBeInTheDocument()
 })
 
-test('deletes the message in one click', async () => {
+test('deletes the message from its menu without a confirmation', async () => {
   let deleted = false
   serve()
   worker.use(
@@ -106,7 +108,8 @@ test('deletes the message in one click', async () => {
   )
   const { screen } = await renderWithRouter(<CapturedMessagePage />, MESSAGE_ROUTE)
 
-  await screen.getByRole('button', { name: 'Delete' }).click()
+  await screen.getByRole('button', { name: 'Message actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Delete' }).click()
 
   await expect.poll(() => deleted).toBe(true)
 })

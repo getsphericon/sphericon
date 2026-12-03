@@ -1,18 +1,28 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
 
 import { siteAutomationsGetOptions } from '../../../../../generated/site/@tanstack/react-query.gen.ts'
-import { pagedSearch } from '../../../../../searchSchemas.ts'
+import { pagedSearch, PAGED_DEFAULTS } from '../../../../../searchSchemas.ts'
+import { enrollmentsListQuery } from '../../../../../utils/listQueries.ts'
 import { preload } from '../../../../../utils/preload.ts'
 
 export const Route = createFileRoute('/workspaces/$workspaceId/automations/$automationId/')({
   validateSearch: pagedSearch,
-  // Fetched while the link is hovered; a failure is left to the page, which shows it inline.
-  loader: async ({ context, params }) => {
-    await preload(
-      context.queryClient,
-      siteAutomationsGetOptions({
-        path: { workspaceId: params.workspaceId, id: params.automationId },
-      }),
-    )
+  search: { middlewares: [stripSearchParams(PAGED_DEFAULTS)] },
+  loaderDeps: ({ search }) => search,
+  // Fetched while the link is hovered, with the page of its list; a failure is left to the page,
+  // which shows it inline.
+  loader: async ({ context, params, deps }) => {
+    await Promise.all([
+      preload(
+        context.queryClient,
+        siteAutomationsGetOptions({
+          path: { workspaceId: params.workspaceId, id: params.automationId },
+        }),
+      ),
+      preload(
+        context.queryClient,
+        enrollmentsListQuery(params.workspaceId, params.automationId, deps),
+      ),
+    ])
   },
 })

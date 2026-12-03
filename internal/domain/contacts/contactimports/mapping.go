@@ -266,7 +266,7 @@ func (m *Module) propose(ctx context.Context, s *ent.Scoped, imp *ent.ContactImp
 		DecimalSeparator: lo.Ternary(imp.Delimiter == contactimport.DelimiterSemicolon, csvimport.DecimalComma, csvimport.DecimalPoint),
 		Tag:              "Imported " + m.now().In(zone).Format("2006-01-02"),
 	}
-	ms, err := m.membership(ctx, s, imp)
+	ms, _, err := m.membership(ctx, s, imp)
 	if err != nil {
 		return csvimport.Mapping{}, err
 	}

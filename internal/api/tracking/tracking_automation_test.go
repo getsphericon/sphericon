@@ -2,17 +2,20 @@ package tracking_test
 
 import (
 	"net/http"
+	"strconv"
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	"github.com/getsphericon/sphericon/config"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -24,7 +27,7 @@ func automationReport(t *testing.T, env *testhelper.TestEnv, automationID int64)
 	t.Helper()
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	res, err := c.SiteAutomationReportsGet(t.Context(), siteapi.SiteAutomationReportsGetParams{
-		WorkspaceId:  siteapi.WorkspaceId(fixtures.AcmePublicID),
+		WorkspaceId:  fixtures.AcmeID,
 		AutomationId: siteapi.EntityId(automationID),
 	})
 	require.NoError(t, err)
@@ -35,7 +38,8 @@ func automationReport(t *testing.T, env *testhelper.TestEnv, automationID int64)
 func TestAutomationOpensAndClicksAreEventsCarryingTheAutomation(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	assert.Equal(t, http.StatusOK, trackingGet(t, env, openPath(t, env, fixtures.OutboundMessageAutomationTrackedID)).Code)
+	opened := trackingGet(t, env, openPath(t, env, fixtures.OutboundMessageAutomationTrackedID))
+	assert.Equal(t, http.StatusOK, opened.Code)
 	link, err := env.Tracker.ClickURL(env.Tracked(t, fixtures.OutboundMessageAutomationTrackedID), linkA)
 	require.NoError(t, err)
 	resp := trackingGet(t, env, "/e/c/"+link[len(env.Tracker.Origin()+"/e/c/"):])
@@ -44,10 +48,10 @@ func TestAutomationOpensAndClicksAreEventsCarryingTheAutomation(t *testing.T) {
 
 	for _, name := range []string{systemevent.EmailOpened, systemevent.EmailClicked} {
 		got := testhelper.Queued[*events.EmailEngagement](t, env, name)
-		require.Len(t, got, 1, name)
+		messageIDs := lo.Map(got, func(e *events.EmailEngagement, _ int) int64 { return e.OutboundMessageID })
+		require.Equal(t, []int64{fixtures.OutboundMessageAutomationTrackedID}, messageIDs, name)
 		e := got[0]
 		assert.EqualValues(t, fixtures.AutomationWelcomeSeriesID, e.AutomationID)
-		assert.EqualValues(t, fixtures.OutboundMessageAutomationTrackedID, e.OutboundMessageID)
 		assert.Zero(t, e.BroadcastID, "an Automation email belongs to no Broadcast")
 	}
 }
@@ -60,14 +64,14 @@ func TestAClickOfAnAutomationEmailNamesItsVersionAndStep(t *testing.T) {
 
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	page, err := john.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceId: fixtures.AcmePublicID, Action: siteapi.NewOptString(systemevent.EmailClicked),
+		WorkspaceId: fixtures.AcmeID, Action: siteapi.NewOptString(systemevent.EmailClicked),
 		ContactId: siteapi.NewOptEntityId(siteapi.EntityId(fixtures.ContactAliceID)),
 	})
 	require.NoError(t, err)
 
 	require.NotEmpty(t, page.Items)
 	click := page.Items[0].Properties.Value // the newest
-	assert.JSONEq(t, `"`+publicid.Encode(fixtures.AutomationWelcomeSeriesID)+`"`, string(click[systemevent.AutomationIDProperty]))
+	assert.JSONEq(t, strconv.FormatInt(fixtures.AutomationWelcomeSeriesID, 10), string(click[systemevent.AutomationIDProperty]))
 	assert.JSONEq(t, `1`, string(click[systemevent.AutomationVersionProperty]), "the version by its number")
 	assert.JSONEq(t, `"8cdd0b49-43f8-527f-8de5-aa77c9a36138"`, string(click[systemevent.AutomationStepIDProperty]), "the welcome email's Step")
 }
@@ -121,11 +125,28 @@ func TestAutomationReportShowsOpensClicksAndTheLinkTable(t *testing.T) {
 	trackingGet(t, env, openPath(t, env, fixtures.OutboundMessageAutomationOnOpenID))
 
 	report := automationReport(t, env, fixtures.AutomationWelcomeSeriesID)
-	assert.EqualValues(t, 2, report.Opens)
+	assert.Equal(t, siteapi.FigureConfidenceLow, report.Opens.Confidence)
+	assert.EqualValues(t, 2, report.Opens.Value)
 	assert.EqualValues(t, 3, report.Clicks)
 	links := map[string]int32{}
 	for _, l := range report.Links {
 		links[l.URL] = l.Clicks
 	}
 	assert.Equal(t, map[string]int32{linkA: 2, linkB: 1}, links)
+}
+
+func TestAutomationOpenWindowAppliesBeforeEventPruning(t *testing.T) {
+	const retention = 30 * time.Minute
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now), testhelper.WithConfig(func(c *config.Config) { c.EventsRetention = retention }))
+	const id = fixtures.OutboundMessageAutomationTrackedID
+	path := openPath(t, env, id)
+	hit(t, env, path, personUA, personAddr)
+	hit(t, env, path, scannerUA, personAddr)
+	hit(t, env, clickPathTo(t, env, id, linkA), personUA, personAddr)
+	clock.Advance(retention + time.Minute)
+	report := automationReport(t, env, fixtures.AutomationWelcomeSeriesID)
+	assert.Zero(t, report.Opens.Value)
+	assert.Zero(t, report.MachineOpens.Value)
+	assert.EqualValues(t, 1, report.Clicks)
 }

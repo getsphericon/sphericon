@@ -169,6 +169,7 @@ func TestAGuardedCellReadsBackAsItWasWritten(t *testing.T) {
 		{"an at sign", "'@ada", "@ada"},
 		{"a tab", "'\tx", "\tx"},
 		{"a carriage return", "'\rx", "\rx"},
+		{"a line end a reader gave back for the guarded CRLF", "'\n;", "\n;"},
 		{"the cell's own apostrophe", "'hello", "'hello"},
 		{"a lone apostrophe", "'", "'"},
 		{"two apostrophes", "''+1", "''+1"},
@@ -184,12 +185,13 @@ func TestAGuardedCellReadsBackAsItWasWritten(t *testing.T) {
 	}
 }
 
-// Any cell the writer writes reads back as it was, but one that begins with an apostrophe before a
-// character a spreadsheet would run: the writer cannot tell it from one it guarded itself.
+// Any cell the writer writes reads back as it was, CRLF as the LF a reader gives back, but one that
+// begins with an apostrophe before a character a spreadsheet would run or a line end: the writer
+// cannot tell it from one it guarded itself.
 func TestEveryWrittenCellReadsBackUnguarded(t *testing.T) {
 	rapid.Check(t, func(t *rapid.T) {
 		cell := rapid.String().Filter(func(s string) bool {
-			return !strings.HasPrefix(s, "'") || len(s) < 2 || !strings.ContainsRune("=+-@\t\r", rune(s[1]))
+			return !strings.HasPrefix(s, "'") || len(s) < 2 || !strings.ContainsRune("=+-@\t\r\n", rune(s[1]))
 		}).Draw(t, "cell")
 		var buf bytes.Buffer
 		w := csvfile.NewWriter(&buf)

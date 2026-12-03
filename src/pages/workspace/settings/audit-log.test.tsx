@@ -7,13 +7,14 @@ import {
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
 import { Route as auditLogRoute } from '../../../routes/workspaces/$workspaceId/settings/audit-log.tsx'
+import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { testId, workspace as workspacePayload } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { AuditLogPage } from './audit-log.tsx'
 
-const AUDIT_LOG_ROUTE = routeMount(auditLogRoute, { workspaceId: 'TestWs01' })
+const AUDIT_LOG_ROUTE = routeMount(auditLogRoute, { workspaceId: '101' })
 
 const workspace = workspacePayload({
   postalAddress: null,
@@ -53,8 +54,8 @@ test('a member who reads the log sees it with its export', async () => {
   const { screen } = await renderWithRouter(<AuditLogPage />, AUDIT_LOG_ROUTE)
 
   await expect.element(screen.getByText('John')).toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Actions', exact: true }).click()
-  await expect.element(screen.getByRole('menuitem', { name: 'Export CSV' })).toBeInTheDocument()
+  await expectAccessible()
+  await expect.element(screen.getByRole('button', { name: 'Export CSV' })).toBeInTheDocument()
 })
 
 test('a member without audit:read sees the title and neither the log nor its export', async () => {
@@ -65,7 +66,5 @@ test('a member without audit:read sees the title and neither the log nor its exp
 
   await expect.element(screen.getByRole('heading', { name: 'Audit log' })).toBeInTheDocument()
   await expect.element(screen.getByText('John')).not.toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('button', { name: 'Actions', exact: true }))
-    .not.toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Export CSV' })).not.toBeInTheDocument()
 })

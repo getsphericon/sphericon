@@ -1,12 +1,14 @@
-import { Button, Code, Group, Stack, Switch, Text, Title } from '@mantine/core'
+import { Button, Group, Stack, Switch, Text } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
-import { DataTable } from 'mantine-datatable'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
 import { CenteredEmptyState } from '../../components/CenteredEmptyState.tsx'
+import { CodeBlock } from '../../components/CodeBlock.tsx'
+import { DataTable } from '../../components/DataTable.tsx'
 import { FilterTextInput, FilterSelect } from '../../components/FilterInputs.tsx'
+import { PageHeader } from '../../components/PageHeader.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { siteLiveEventsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteTrackingAttempt } from '../../generated/site/types.gen.ts'
@@ -21,7 +23,7 @@ export function LiveEventsPage() {
   const navigate = Route.useNavigate()
   const [live, setLive] = useState(true)
   const update = (values: Partial<typeof filters>) =>
-    void navigate({ search: (prev) => ({ ...prev, page: undefined, ...values }), replace: true })
+    void navigate({ search: (prev) => ({ ...prev, page: 1, ...values }), replace: true })
   const result = useQuery({
     ...listOptions(workspaceId, filters),
     refetchInterval: live ? 5000 : false,
@@ -33,7 +35,7 @@ export function LiveEventsPage() {
   )
   return (
     <Stack flex={1}>
-      <Title order={1}>{t(($) => $.liveEvents.title)}</Title>
+      <PageHeader title={t(($) => $.liveEvents.title)} />
       <Group gap="xs">
         <FilterSelect
           placeholder={t(($) => $.liveEvents.source)}
@@ -83,7 +85,7 @@ export function LiveEventsPage() {
         <DataTable
           records={items}
           fetching={result.isFetching}
-          page={filters.page ?? 1}
+          page={filters.page}
           totalRecords={totalItems ?? 0}
           recordsPerPage={pageSize}
           onPageChange={(page) => update({ page })}
@@ -136,7 +138,7 @@ function TrackingDetails({ record }: { record: SiteTrackingAttempt }) {
       {record.payload && (
         <>
           <Text>{t(($) => $.liveEvents.payload)}</Text>
-          <Code block>{JSON.stringify(record.payload, null, 2)}</Code>
+          <CodeBlock>{JSON.stringify(record.payload, null, 2)}</CodeBlock>
         </>
       )}
     </Stack>
@@ -147,7 +149,7 @@ function listOptions(workspaceId: string, filters: ReturnType<typeof Route.useSe
   return siteLiveEventsListOptions({
     path: { workspaceId },
     query: {
-      page: filters.page ?? 1,
+      page: filters.page,
       ...(filters.action && { action: filters.action }),
       ...(filters.identifier && { identifier: filters.identifier }),
       ...(filters.source && { source: filters.source }),

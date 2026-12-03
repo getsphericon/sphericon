@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -15,13 +16,14 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 // module is the Broadcasts module over the delivery's Outbound send.
 func (d *delivery) module() *broadcasts.Module {
-	return broadcasts.New(d.env.Bus, testhelper.Renderer(), d.out, linkclick.New())
+	return broadcasts.New(d.env.Bus, testhelper.Renderer(), d.out, linkclick.New(), 0)
 }
 
 // cancel cancels the Broadcast through the module.
@@ -29,12 +31,12 @@ func (d *delivery) cancel(id int64) (broadcasts.Cancelled, error) {
 	return d.module().Cancel(d.t.Context(), d.s, id)
 }
 
-// messages counts the Outbound messages of a recipient's send.
-func (d *delivery) messages(recipientID int64) int {
-	n, err := d.env.DB.OutboundMessage.Query().
-		Where(outboundmessage.BroadcastRecipientID(recipientID)).Count(d.t.Context())
+// messages are the ids of the Outbound messages of a recipient's send.
+func (d *delivery) messages(recipientID int64) []int64 {
+	ids, err := d.env.DB.OutboundMessage.Query().
+		Where(outboundmessage.BroadcastRecipientID(recipientID)).IDs(d.t.Context())
 	require.NoError(d.t, err)
-	return n
+	return ids
 }
 
 // A sending Broadcast with one Recipient sent: Cancel ends it, and the send jobs already queued for
@@ -53,10 +55,12 @@ func TestCancelStopsTheRecipientsNotSentYet(t *testing.T) {
 	assert.Equal(t, 1, cancelled.Unsent)
 	first := d.deliver(carol, firstAttempt)
 	last := d.deliver(carol, lastAttempt)
-	assert.Equal(t, broadcasts.Outcome{}, first, "a queued job of a cancelled Broadcast is done")
-	assert.Equal(t, broadcasts.Outcome{}, last, "its last attempt gives nothing up")
-	assert.Len(t, d.box.sent, 1, "only the message sent before Cancel went out")
-	assert.Zero(t, d.messages(carol))
+	assert.Equal(t, jobrun.Outcome{}, first, "a queued job of a cancelled Broadcast is done")
+	assert.Equal(t, jobrun.Outcome{}, last, "its last attempt gives nothing up")
+	sentTo := d.box.recipients()
+	assert.Equal(t, []string{fixtures.ContactAliceEmail}, sentTo, "only the message sent before Cancel went out")
+	sent := d.messages(carol)
+	assert.Empty(t, sent)
 	assert.Equal(t, broadcast.StatusCancelled, d.status(fixtures.BroadcastSendingID))
 	assert.Equal(t, broadcasts.Stats{Recipients: 2, Sent: 1, Cancelled: 1}, d.stats())
 }
@@ -69,9 +73,10 @@ func TestAPlanOfACancelledBroadcastIsDone(t *testing.T) {
 
 	out, sched := d.runQueued(fixtures.BroadcastSendingID, nil)
 
-	assert.Equal(t, broadcasts.Outcome{}, out)
+	assert.Equal(t, jobrun.Outcome{}, out)
 	assert.Empty(t, sched.sends)
-	assert.Zero(t, d.recipientCount(fixtures.BroadcastSendingID))
+	planned := d.recipientIDs(fixtures.BroadcastSendingID)
+	assert.Empty(t, planned)
 	assert.Equal(t, broadcast.StatusCancelled, d.status(fixtures.BroadcastSendingID))
 }
 
@@ -88,31 +93,13 @@ func TestAClaimRacingCancelLoses(t *testing.T) {
 	answer := testhelper.Receive(t, cancelled, "Cancel landed after the claim")
 	assert.Equal(t, broadcast.StatusCancelled, answer.Broadcast.Status)
 	assert.Empty(t, d.box.sent, "the claim lost: the Recipient was left unsent")
-	assert.Zero(t, d.messages(alice))
-	assert.Equal(t, broadcasts.Stats{Recipients: 1, Cancelled: 1}, d.stats())
-}
-
-// A failure that races Cancel loses too: a Recipient whose Contact has no address is failed by a
-// row of its own, and a Cancel that lands right after that row is written withdraws it.
-func TestAFailureRacingCancelLoses(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	d.env.Feed(t, func(tx *ent.Client) error {
-		return tx.Contact.UpdateOneID(fixtures.ContactAliceID).ClearEmail().Exec(d.t.Context())
-	})
-	alice := d.recipient(fixtures.ContactAliceID)
-	cancelled := make(chan broadcasts.Cancelled, 1)
-	d.env.DB.OutboundMessage.Use(cancelAfterTheClaim(d, cancelled))
-
-	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, alice))
-
-	answer := testhelper.Receive(t, cancelled, "Cancel landed after the failure")
-	assert.Equal(t, broadcast.StatusCancelled, answer.Broadcast.Status)
-	assert.Zero(t, d.messages(alice))
+	sent := d.messages(alice)
+	assert.Empty(t, sent)
 	assert.Equal(t, broadcasts.Stats{Recipients: 1, Cancelled: 1}, d.stats())
 }
 
 // A Skipped that races Cancel loses too: a Recipient Send-eligibility forbids (Alice opted out of
-// Broadcasts) is Skipped before any claim, and a Cancel that lands right after its row is written
+// Broadcasts) or with no address to send to is Skipped before any claim, and a Cancel that lands right after its row is written
 // withdraws it.
 func TestASkippedRacingCancelLoses(t *testing.T) {
 	d := newDelivery(t, time.Now)
@@ -125,7 +112,8 @@ func TestASkippedRacingCancelLoses(t *testing.T) {
 
 	answer := testhelper.Receive(t, cancelled, "Cancel landed after the Skipped row")
 	assert.Equal(t, broadcast.StatusCancelled, answer.Broadcast.Status)
-	assert.Zero(t, d.messages(alice))
+	sent := d.messages(alice)
+	assert.Empty(t, sent)
 	assert.Equal(t, broadcasts.Stats{Recipients: 1, Cancelled: 1}, d.stats())
 }
 
@@ -139,11 +127,20 @@ func TestAPlanRacingCancelSchedulesNothing(t *testing.T) {
 	out, sched := d.runQueued(fixtures.BroadcastSendingID, nil)
 
 	testhelper.Receive(t, cancelled, "Cancel landed after the first Recipients were written")
-	assert.Equal(t, broadcasts.Outcome{}, out, "the plan job is stale")
+	assert.Equal(t, jobrun.Outcome{}, out, "the plan job is stale")
 	assert.Empty(t, sched.sends)
-	planned := d.recipientCount(fixtures.BroadcastSendingID)
-	assert.Positive(t, planned)
-	assert.Equal(t, broadcasts.Stats{Recipients: planned, Cancelled: planned}, d.stats())
+	rows := d.env.DB.BroadcastRecipient.Query().
+		Where(broadcastrecipient.BroadcastID(fixtures.BroadcastSendingID)).Order(ent.Asc(broadcastrecipient.FieldContactID)).
+		AllX(d.t.Context())
+	planned := lo.Map(rows, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ContactID })
+	assert.Subset(t, planned, []int64{fixtures.ContactAliceID, fixtures.ContactCarolID, fixtures.ContactLiamID},
+		"the plan wrote the audience's recipients before Cancel landed")
+	recipientIDs := lo.Map(rows, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ID })
+	messages := d.env.DB.OutboundMessage.Query().Where(outboundmessage.BroadcastRecipientIDIn(recipientIDs...)).IDsX(d.t.Context())
+	assert.Empty(t, messages, "a cancelled recipient has no message")
+	stats := d.stats()
+	// The fixtures give Acme's sending Broadcast an audience of 31 eligible Contacts.
+	assert.Equal(t, broadcasts.Stats{Recipients: 31, Cancelled: 31}, stats)
 }
 
 // cancelAfterTheClaim cancels the sending Broadcast once, right after the first row the hooked
@@ -227,7 +224,8 @@ func TestAClaimLeftBehindAfterCancelIsWithdrawn(t *testing.T) {
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, bob))
 
 	assert.Empty(t, d.box.sent)
-	assert.Zero(t, d.messages(bob))
+	sent := d.messages(bob)
+	assert.Empty(t, sent)
 	assert.Equal(t, broadcasts.Stats{Recipients: 1, Cancelled: 1}, d.stats())
 }
 
@@ -246,7 +244,7 @@ func TestAHeldBroadcastIsCancelled(t *testing.T) {
 
 	assert.Equal(t, broadcast.StatusCancelled, cancelled.Broadcast.Status)
 	assert.Equal(t, 1, cancelled.Unsent)
-	assert.Equal(t, broadcasts.Outcome{}, after, "the job of a cancelled Broadcast is done, held or not")
+	assert.Equal(t, jobrun.Outcome{}, after, "the job of a cancelled Broadcast is done, held or not")
 	assert.Nil(t, d.broadcastRow().HoldReason)
 }
 
@@ -296,5 +294,6 @@ func TestCancelWritesNoRowForTheUnsent(t *testing.T) {
 		Where(broadcastrecipient.BroadcastID(fixtures.BroadcastSendingID)).IDs(d.t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, []int64{alice}, rows)
-	assert.Zero(t, d.messages(alice))
+	sent := d.messages(alice)
+	assert.Empty(t, sent)
 }

@@ -7,6 +7,9 @@ const config: KnipConfig = {
     'packages/node/src/generated/**',
     'internal/server/assets/**',
     'internal/kernel/emaildoc/assets/**',
+    // The types of a component's CSS module: TypeScript pairs `X.module.d.css.ts` with the import of
+    // `X.module.css` (allowArbitraryExtensions), which knip does not follow (CODING_STANDARDS.md).
+    'src/components/*.module.d.css.ts',
     // Violating and clean examples for tools/contractcopy's own tests.
     'internal/contractcopy/testdata/**',
   ],

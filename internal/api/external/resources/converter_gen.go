@@ -33,12 +33,14 @@ import (
 	brandkits "github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	workspaces "github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	auditlog "github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
+	approval "github.com/getsphericon/sphericon/internal/domain/orchestration/approval"
 	automations "github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	broadcasts "github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	integrations "github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	knownhosts "github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	linkclick "github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
+	mailboxproviders "github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	outboundmessages "github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	providerlimit "github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	reputation "github.com/getsphericon/sphericon/internal/domain/sending/reputation"
@@ -58,6 +60,7 @@ import (
 	emailrender "github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	holdreason "github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	localcalendar "github.com/getsphericon/sphericon/internal/kernel/localcalendar"
+	mailboxprovider "github.com/getsphericon/sphericon/internal/kernel/mailboxprovider"
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
 	postaladdress "github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	providers "github.com/getsphericon/sphericon/internal/kernel/providers"
@@ -262,7 +265,7 @@ func (c *ConverterImpl) AuditTargetToResource(source auditlog.View) external.Aud
 func (c *ConverterImpl) AuthorClientToResource(source ent.Author) external.AuthorClient {
 	var externalapiAuthorClient external.AuthorClient
 	externalapiAuthorClient.Name = source.ClientName
-	externalapiAuthorClient.Host = nilNonEmpty(source.ClientHost)
+	externalapiAuthorClient.Host = omitEmpty(source.ClientHost)
 	return externalapiAuthorClient
 }
 func (c *ConverterImpl) AuthorKindToResource(source authorkind.Kind) external.AuthorKind {
@@ -309,7 +312,7 @@ func (c *ConverterImpl) AuthorsToResources(source []ent.AuthorRecord) []external
 	}
 	return externalapiAuthorList
 }
-func (c *ConverterImpl) AutomationDraftReviewToResource(source automations.Review) external.AutomationDraftReview {
+func (c *ConverterImpl) AutomationDraftReviewToResource(source approval.Review) external.AutomationDraftReview {
 	var externalapiAutomationDraftReview external.AutomationDraftReview
 	externalapiAutomationDraftReview.Revision = revision(source.Revision)
 	externalapiAutomationDraftReview.Authors = c.AuthorsToResources(source.Authors)
@@ -369,7 +372,9 @@ func (c *ConverterImpl) AutomationReportPeriodToResource(source automations.Repo
 }
 func (c *ConverterImpl) AutomationReportToResource(source automations.Report) external.AutomationReport {
 	var externalapiAutomationReport external.AutomationReport
-	externalapiAutomationReport.Opens = count(source.Opens)
+	externalapiAutomationReport.Opens = openCount(source.Opens)
+	externalapiAutomationReport.MachineOpens = openCount(source.MachineOpens)
+	externalapiAutomationReport.EventsRetentionDays = count(source.EventsRetentionDays)
 	externalapiAutomationReport.Clicks = count(source.Clicks)
 	externalapiAutomationReport.Delivered = count(source.Delivered)
 	externalapiAutomationReport.Bounced = count(source.Bounced)
@@ -393,7 +398,7 @@ func (c *ConverterImpl) AutomationReportToResource(source automations.Report) ex
 	if source.VersionSteps != nil {
 		externalapiAutomationReport.VersionSteps = make([]external.AutomationVersionStepFigures, len(source.VersionSteps))
 		for k := 0; k < len(source.VersionSteps); k++ {
-			externalapiAutomationReport.VersionSteps[k] = c.automationsVersionStepFiguresToExternalapiAutomationVersionStepFigures(source.VersionSteps[k])
+			externalapiAutomationReport.VersionSteps[k] = c.AutomationVersionStepFiguresToResource(source.VersionSteps[k])
 		}
 	}
 	if source.Paths != nil {
@@ -468,6 +473,28 @@ func (c *ConverterImpl) AutomationToResource(source *ent.Automation) (external.A
 		externalapiAutomationResource.UpdatedAt = timestamp((*source).UpdatedAt)
 	}
 	return externalapiAutomationResource, nil
+}
+func (c *ConverterImpl) AutomationVersionStepFiguresToResource(source automations.VersionStepFigures) external.AutomationVersionStepFigures {
+	var externalapiAutomationVersionStepFigures external.AutomationVersionStepFigures
+	externalapiAutomationVersionStepFigures.Version = count(source.Version)
+	externalapiAutomationVersionStepFigures.StepId = c.automationstepIDToExternalapiStepId(source.StepFigures.StepID)
+	externalapiAutomationVersionStepFigures.Sent = count(source.StepFigures.Sent)
+	externalapiAutomationVersionStepFigures.Skipped = count(source.StepFigures.Skipped)
+	if source.StepFigures.SkippedByReason != nil {
+		externalapiAutomationVersionStepFigures.SkippedByReason = make([]external.SkippedReasonCount, len(source.StepFigures.SkippedByReason))
+		for i := 0; i < len(source.StepFigures.SkippedByReason); i++ {
+			externalapiAutomationVersionStepFigures.SkippedByReason[i] = c.SkippedReasonCountToResource(source.StepFigures.SkippedByReason[i])
+		}
+	}
+	if source.StepFigures.WaitingByCause != nil {
+		externalapiAutomationVersionStepFigures.WaitingByCause = make([]external.DeferralCauseCount, len(source.StepFigures.WaitingByCause))
+		for j := 0; j < len(source.StepFigures.WaitingByCause); j++ {
+			externalapiAutomationVersionStepFigures.WaitingByCause[j] = c.DeferralCauseCountToResource(source.StepFigures.WaitingByCause[j])
+		}
+	}
+	externalapiAutomationVersionStepFigures.SingleZone = count(source.StepFigures.SingleZone)
+	externalapiAutomationVersionStepFigures.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.StepFigures.RevenuePerRecipient)
+	return externalapiAutomationVersionStepFigures
 }
 func (c *ConverterImpl) AutomationVersionToResource(source *ent.AutomationVersion) (external.AutomationVersion, error) {
 	var externalapiAutomationVersion external.AutomationVersion
@@ -640,7 +667,9 @@ func (c *ConverterImpl) BroadcastReportToResource(source broadcasts.Report) exte
 	externalapiBroadcastReport.FailedCount = count(source.Figures.Failed)
 	externalapiBroadcastReport.PendingCount = count(source.Figures.Pending)
 	externalapiBroadcastReport.CancelledCount = count(source.Figures.Cancelled)
-	externalapiBroadcastReport.OpenedCount = nilInt32(source.Figures.Opened)
+	externalapiBroadcastReport.OpenedCount = nilOpenCount(source.Figures.Opened)
+	externalapiBroadcastReport.MachineOpenedCount = nilOpenCount(source.MachineOpens.MachineOpenedCount)
+	externalapiBroadcastReport.EventsRetentionDays = count(source.MachineOpens.EventsRetentionDays)
 	externalapiBroadcastReport.ClickedCount = count(source.Figures.Clicked)
 	externalapiBroadcastReport.UntrackedCount = count(source.Figures.Untracked)
 	externalapiBroadcastReport.UnsubscribedCount = count(source.Figures.Unsubscribed)
@@ -649,10 +678,16 @@ func (c *ConverterImpl) BroadcastReportToResource(source broadcasts.Report) exte
 	externalapiBroadcastReport.BouncedCount = nilInt32(source.Figures.Bounced)
 	externalapiBroadcastReport.ComplainedCount = nilInt32(source.Figures.Complained)
 	externalapiBroadcastReport.CapturedCount = nilInt32(source.Figures.Captured)
-	externalapiBroadcastReport.OpenRate = nilFloat32(source.Figures.OpenRate)
+	externalapiBroadcastReport.OpenRate = nilOpenRate(source.Figures.OpenRate)
 	externalapiBroadcastReport.ClickRate = source.Figures.ClickRate
-	externalapiBroadcastReport.Revenue = c.MessageRevenueToResource(source.Figures.Revenue)
-	externalapiBroadcastReport.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.Figures.RevenuePerRecipient)
+	externalapiBroadcastReport.Revenue = c.MessageRevenueToResource(source.Earned.Revenue)
+	externalapiBroadcastReport.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.Earned.RevenuePerRecipient)
+	if source.MailboxProviders != nil {
+		externalapiBroadcastReport.MailboxProviders = make([]external.MailboxProviderFigures, len(source.MailboxProviders))
+		for k := 0; k < len(source.MailboxProviders); k++ {
+			externalapiBroadcastReport.MailboxProviders[k] = c.MailboxProviderFiguresToResource(source.MailboxProviders[k])
+		}
+	}
 	return externalapiBroadcastReport
 }
 func (c *ConverterImpl) BroadcastReviewToResource(source broadcasts.Review) external.BroadcastReview {
@@ -1670,6 +1705,43 @@ func (c *ConverterImpl) MailFromStatusToResource(source providers.MailFromStatus
 	}
 	return externalapiMailFromStatus
 }
+func (c *ConverterImpl) MailboxProviderFiguresToResource(source mailboxproviders.Figures) external.MailboxProviderFigures {
+	var externalapiMailboxProviderFigures external.MailboxProviderFigures
+	externalapiMailboxProviderFigures.Provider = nilMailboxProvider(c, source.Provider)
+	externalapiMailboxProviderFigures.Delivered = c.MailboxProviderRateToResource(source.Delivered)
+	externalapiMailboxProviderFigures.Bounced = c.MailboxProviderRateToResource(source.Bounced)
+	externalapiMailboxProviderFigures.Clicked = c.MailboxProviderRateToResource(source.Clicked)
+	externalapiMailboxProviderFigures.ComplainedCount = count(source.Complained)
+	externalapiMailboxProviderFigures.ComplaintRate = nilMailboxProviderRate(c, source.ComplaintRate)
+	return externalapiMailboxProviderFigures
+}
+func (c *ConverterImpl) MailboxProviderRateToResource(source mailboxproviders.Rate) external.RateTriple {
+	var externalapiRateTriple external.RateTriple
+	externalapiRateTriple.Numerator = count(source.Numerator)
+	externalapiRateTriple.Denominator = count(source.Denominator)
+	externalapiRateTriple.Rate = nilFloat64(source.Rate)
+	return externalapiRateTriple
+}
+func (c *ConverterImpl) MailboxProviderToResource(source mailboxprovider.Provider) external.MailboxProvider {
+	var externalapiMailboxProvider external.MailboxProvider
+	switch source {
+	case mailboxprovider.Gmail:
+		externalapiMailboxProvider = external.MailboxProviderGmail
+	case mailboxprovider.ICloud:
+		externalapiMailboxProvider = external.MailboxProviderIcloud
+	case mailboxprovider.Microsoft365:
+		externalapiMailboxProvider = external.MailboxProviderMicrosoft365
+	case mailboxprovider.MicrosoftConsumer:
+		externalapiMailboxProvider = external.MailboxProviderMicrosoftConsumer
+	case mailboxprovider.Other:
+		externalapiMailboxProvider = external.MailboxProviderOther
+	case mailboxprovider.Yahoo:
+		externalapiMailboxProvider = external.MailboxProviderYahoo
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiMailboxProvider
+}
 func (c *ConverterImpl) MessageEngagementToResource(source conditiontree.Engagement) external.MessageEngagement {
 	var externalapiMessageEngagement external.MessageEngagement
 	switch source {
@@ -1947,16 +2019,23 @@ func (c *ConverterImpl) ReviewHostToResource(source knownhosts.Reviewed) externa
 	externalapiReviewHost.URL = optNonEmpty(source.Host.URL)
 	return externalapiReviewHost
 }
-func (c *ConverterImpl) RuleActionStatusToResource(source rules.Outcome) external.RuleActionStatus {
+func (c *ConverterImpl) RuleActionResultToResource(source ruleaction.Result) external.RuleActionResult {
+	var externalapiRuleActionResult external.RuleActionResult
+	externalapiRuleActionResult.Type = c.RuleActionTypeToResource(source.Type)
+	externalapiRuleActionResult.Status = c.RuleActionStatusToResource(source.Status)
+	externalapiRuleActionResult.Detail = optNonEmpty(source.Detail)
+	return externalapiRuleActionResult
+}
+func (c *ConverterImpl) RuleActionStatusToResource(source ruleaction.Outcome) external.RuleActionStatus {
 	var externalapiRuleActionStatus external.RuleActionStatus
 	switch source {
-	case rules.Failed:
+	case ruleaction.Failed:
 		externalapiRuleActionStatus = external.RuleActionStatusFailed
-	case rules.Pending:
+	case ruleaction.Pending:
 		externalapiRuleActionStatus = external.RuleActionStatusPending
-	case rules.Skipped:
+	case ruleaction.Skipped:
 		externalapiRuleActionStatus = external.RuleActionStatusSkipped
-	case rules.Succeeded:
+	case ruleaction.Succeeded:
 		externalapiRuleActionStatus = external.RuleActionStatusSucceeded
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -1979,7 +2058,7 @@ func (c *ConverterImpl) RuleActionTypeToResource(source ruleaction.Type) externa
 	}
 	return externalapiRuleActionType
 }
-func (c *ConverterImpl) RuleDraftReviewToResource(source rules.Review) external.RuleDraftReview {
+func (c *ConverterImpl) RuleDraftReviewToResource(source approval.Review) external.RuleDraftReview {
 	var externalapiRuleDraftReview external.RuleDraftReview
 	externalapiRuleDraftReview.Revision = revision(source.Revision)
 	externalapiRuleDraftReview.Authors = c.AuthorsToResources(source.Authors)
@@ -2028,7 +2107,12 @@ func (c *ConverterImpl) RuleFiringToResource(source *ent.RuleFiring) external.Ru
 		externalapiRuleFiringResource.ContactId = external.EntityId((*source).ContactID)
 		externalapiRuleFiringResource.Action = (*source).Action
 		externalapiRuleFiringResource.EventSourceId = (*source).SourceID
-		externalapiRuleFiringResource.Results = ruleResults(c, (*source).Results)
+		if (*source).Results != nil {
+			externalapiRuleFiringResource.Results = make([]external.RuleActionResult, len((*source).Results))
+			for i := 0; i < len((*source).Results); i++ {
+				externalapiRuleFiringResource.Results[i] = c.RuleActionResultToResource((*source).Results[i])
+			}
+		}
 		externalapiRuleFiringResource.CompletedAt = optTimestamp((*source).CompletedAt)
 		externalapiRuleFiringResource.CreatedAt = timestamp((*source).CreatedAt)
 	}
@@ -2252,6 +2336,7 @@ func (c *ConverterImpl) SendingDomainRatesToResource(source reputation.DomainRat
 	}
 	externalapiSendingDomainRatesResource.WindowDays = windowDaysOf(context)
 	externalapiSendingDomainRatesResource.ComplaintRate = c.RateToTriple(source.Complaint)
+	externalapiSendingDomainRatesResource.ComplaintCoverage = c.RateToTriple(source.ComplaintCoverage)
 	externalapiSendingDomainRatesResource.BounceRate = c.RateToTriple(source.Bounce)
 	return externalapiSendingDomainRatesResource
 }
@@ -2314,8 +2399,8 @@ func (c *ConverterImpl) SendingWindowChannelToResource(source channels.Channel) 
 func (c *ConverterImpl) SendingWindowHoursToResource(source workspaces.OpenHours) external.SendingWindowHours {
 	var externalapiSendingWindowHours external.SendingWindowHours
 	externalapiSendingWindowHours.Day = c.WeekdayToResource(source.Day)
-	externalapiSendingWindowHours.OpensAt = minuteOfDay(source.OpensAt)
-	externalapiSendingWindowHours.ClosesAt = minuteOfDay(source.ClosesAt)
+	externalapiSendingWindowHours.StartMinute = minuteOfDay(source.StartMinute)
+	externalapiSendingWindowHours.EndMinute = minuteOfDay(source.EndMinute)
 	return externalapiSendingWindowHours
 }
 func (c *ConverterImpl) SendingWindowToResource(source workspaces.SendingWindow) external.SendingWindow {
@@ -3006,7 +3091,7 @@ func (c *ConverterImpl) WeekdayToResource(source localcalendar.Weekday) external
 func (c *ConverterImpl) WorkspaceToResource(source *ent.Workspace) external.WorkspaceResource {
 	var externalapiWorkspaceResource external.WorkspaceResource
 	if source != nil {
-		externalapiWorkspaceResource.ID = external.WorkspaceId((*source).PublicID)
+		externalapiWorkspaceResource.ID = external.EntityId((*source).ID)
 		externalapiWorkspaceResource.Name = (*source).Name
 		externalapiWorkspaceResource.PostalAddress = workspaceAddress(c, source)
 		externalapiWorkspaceResource.RequireConfirmedOptIn = (*source).RequireConfirmedOptIn
@@ -3065,28 +3150,6 @@ func (c *ConverterImpl) automationsStepFiguresToExternalapiAutomationStepFigures
 	externalapiAutomationStepFigures.SingleZone = count(source.SingleZone)
 	externalapiAutomationStepFigures.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
 	return externalapiAutomationStepFigures
-}
-func (c *ConverterImpl) automationsVersionStepFiguresToExternalapiAutomationVersionStepFigures(source automations.VersionStepFigures) external.AutomationVersionStepFigures {
-	var externalapiAutomationVersionStepFigures external.AutomationVersionStepFigures
-	externalapiAutomationVersionStepFigures.Version = count(source.Version)
-	externalapiAutomationVersionStepFigures.StepId = external.StepId(source.StepID)
-	externalapiAutomationVersionStepFigures.Sent = count(source.Sent)
-	externalapiAutomationVersionStepFigures.Skipped = count(source.Skipped)
-	if source.SkippedByReason != nil {
-		externalapiAutomationVersionStepFigures.SkippedByReason = make([]external.SkippedReasonCount, len(source.SkippedByReason))
-		for i := 0; i < len(source.SkippedByReason); i++ {
-			externalapiAutomationVersionStepFigures.SkippedByReason[i] = c.SkippedReasonCountToResource(source.SkippedByReason[i])
-		}
-	}
-	if source.WaitingByCause != nil {
-		externalapiAutomationVersionStepFigures.WaitingByCause = make([]external.DeferralCauseCount, len(source.WaitingByCause))
-		for j := 0; j < len(source.WaitingByCause); j++ {
-			externalapiAutomationVersionStepFigures.WaitingByCause[j] = c.DeferralCauseCountToResource(source.WaitingByCause[j])
-		}
-	}
-	externalapiAutomationVersionStepFigures.SingleZone = count(source.SingleZone)
-	externalapiAutomationVersionStepFigures.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
-	return externalapiAutomationVersionStepFigures
 }
 func (c *ConverterImpl) automationsWaitUntilFiguresToExternalapiAutomationWaitUntilFigures(source automations.WaitUntilFigures) external.AutomationWaitUntilFigures {
 	var externalapiAutomationWaitUntilFigures external.AutomationWaitUntilFigures

@@ -1,22 +1,22 @@
 import {
-  Anchor,
-  Box,
-  EmptyState,
   ActionIcon,
+  Anchor,
   Badge,
+  Box,
   Button,
   Code,
+  EmptyState,
   Group,
-  Menu,
   SimpleGrid,
   Stack,
   Table,
   Text,
+  VisuallyHidden,
 } from '@mantine/core'
 import { DatePickerInput } from '@mantine/dates'
 import type { DatesRangeValue } from '@mantine/dates'
 import { useDisclosure } from '@mantine/hooks'
-import { IconChevronDown, IconChevronRight, IconDownload } from '@tabler/icons-react'
+import { IconChevronDown, IconChevronRight, IconDownload, IconHistory } from '@tabler/icons-react'
 import {
   hashKey,
   useMutation,
@@ -27,7 +27,7 @@ import {
 } from '@tanstack/react-query'
 import { useLocation } from '@tanstack/react-router'
 import { saveAs } from 'file-saver'
-import { Fragment, useState } from 'react'
+import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -39,15 +39,14 @@ import { LoadMore } from '../../components/LoadMore.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
-import { TableActions } from '../../components/TableActions.tsx'
 import { ActiveTableFilters, ResetFiltersButton } from '../../components/TableFilters.tsx'
+import { TableRefresh, TableToolbarAction } from '../../components/TableRefresh.tsx'
 import {
   siteAuditExportOptions,
   siteAuditFacetsOptions,
   siteAuditGetRetentionOptions,
   siteAuditListInfiniteOptions,
   siteAuditListOptions,
-  siteAuditListQueryKey,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   AuditActor,
@@ -240,7 +239,7 @@ function EntryRows({ entry, filter, onFilterChange }: FilterProps & { entry: Aud
   const expandable = Boolean(diff ?? entry.requestId ?? entry.ip)
 
   return (
-    <Fragment>
+    <>
       <Table.Tr>
         <Table.Td>{formatDateTime(entry.occurredAt)}</Table.Td>
         <Table.Td>
@@ -288,7 +287,7 @@ function EntryRows({ entry, filter, onFilterChange }: FilterProps & { entry: Aud
           </Table.Td>
         </Table.Tr>
       ) : null}
-    </Fragment>
+    </>
   )
 }
 
@@ -301,7 +300,7 @@ function auditEntriesOptions(
     path: { workspaceId },
     query: { ...auditQuery(filter, timeZone), limit: PAGE_SIZE },
   }
-  return suspenseInfinite(siteAuditListInfiniteOptions(options), siteAuditListQueryKey(options))
+  return suspenseInfinite(siteAuditListInfiniteOptions(options))
 }
 
 // AuditEntries is the log narrowed by the filter, read a page at a time: the first under the
@@ -368,13 +367,14 @@ function AuditEntries({
 }
 
 // Export the same filtered entries shown in the grid.
-function AuditExportItem({ workspaceId, filter }: { workspaceId: string; filter: AuditFilter }) {
+function AuditExportAction({ workspaceId, filter }: { workspaceId: string; filter: AuditFilter }) {
   const { t } = useTranslation()
   const offered = useAuditLogOffered(workspaceId)
   const notify = useNotify()
   const queryClient = useQueryClient()
   const timeZone = useTimeZone()
   const exportCsv = useMutation({
+    meta: { invalidates: false },
     mutationFn: async () =>
       queryClient.query({
         ...siteAuditExportOptions({ path: { workspaceId }, query: auditQuery(filter, timeZone) }),
@@ -394,13 +394,12 @@ function AuditExportItem({ workspaceId, filter }: { workspaceId: string; filter:
   }
 
   return (
-    <Menu.Item
-      leftSection={<IconDownload size={16} />}
-      disabled={exportCsv.isPending}
+    <TableToolbarAction
+      label={t(($) => $.settings.auditLog.exportCsv)}
+      icon={<IconDownload size={16} />}
+      loading={exportCsv.isPending}
       onClick={() => exportCsv.mutate()}
-    >
-      {t(($) => $.settings.auditLog.exportCsv)}
-    </Menu.Item>
+    />
   )
 }
 
@@ -449,7 +448,9 @@ function PeriodInput({
       type="range"
       clearable
       valueFormat="L"
-      aria-label={t(($) => $.settings.auditLog.period)}
+      // A label, not an aria-label: the button shows the period chosen (or "Any time"), and a name
+      // set with aria-label that leaves that text out would differ from what a voice user reads.
+      label={<VisuallyHidden>{t(($) => $.settings.auditLog.period)}</VisuallyHidden>}
       placeholder={t(($) => $.settings.auditLog.anyTime)}
       presets={[
         { value: [today, today], label: t(($) => $.settings.auditLog.today) },
@@ -578,9 +579,8 @@ function FilterBar({ workspaceId, filter, onFilterChange }: FilterProps & { work
             onFilterChange({})
           }}
         />
-        <TableActions queryKey={auditEntriesOptions(workspaceId, filter, timeZone).queryKey}>
-          <AuditExportItem workspaceId={workspaceId} filter={filter} />
-        </TableActions>
+        <AuditExportAction workspaceId={workspaceId} filter={filter} />
+        <TableRefresh queryKey={auditEntriesOptions(workspaceId, filter, timeZone).queryKey} />
       </Group>
     </Group>
   )
@@ -599,7 +599,12 @@ export function HistoryMenuItem({
 }) {
   const { t } = useTranslation()
   return (
-    <MenuItemLink to={auditLogRoute.to} params={{ workspaceId }} search={{ targetType, targetId }}>
+    <MenuItemLink
+      leftSection={<IconHistory size={16} />}
+      to={auditLogRoute.to}
+      params={{ workspaceId }}
+      search={{ targetType, targetId }}
+    >
       {t(($) => $.settings.auditLog.viewHistory)}
     </MenuItemLink>
   )

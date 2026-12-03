@@ -12,7 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// Fixture user info@getsphericon.com owns workspace fixtures.AcmePublicID (id 1), which owns the three
+// Fixture user info@getsphericon.com owns workspace fixtures.AcmeID (id 1), which owns the three
 // seeded contacts. The dashboard addresses contacts via /w/{workspaceID}/contacts.
 func TestSiteContactsScopedToWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -21,16 +21,16 @@ func TestSiteContactsScopedToWorkspace(t *testing.T) {
 
 	// Contacts of the owned workspace are listed (the workspace has seeded
 	// contacts; assert presence, not an exact count).
-	listed, err := c.SiteContactsList(ctx, siteapi.SiteContactsListParams{WorkspaceId: fixtures.AcmePublicID})
+	listed, err := c.SiteContactsList(ctx, siteapi.SiteContactsListParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	assert.NotEmpty(t, listed.Items, "owned workspace returns its contacts")
 
 	// Creating a contact scopes it to the workspace.
-	_, err = c.SiteContactsCreate(ctx, &siteapi.SiteCreateContactInput{Email: siteapi.NewOptNilEmailAddress("site-new@example.com")}, siteapi.SiteContactsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+	_, err = c.SiteContactsCreate(ctx, &siteapi.SiteCreateContactInput{Email: siteapi.NewOptNilEmailAddress("site-new@example.com")}, siteapi.SiteContactsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 
 	// An unknown / non-owned workspace workspaceID resolves to 404, not a data leak.
-	_, err = c.SiteContactsList(ctx, siteapi.SiteContactsListParams{WorkspaceId: "NoSuchWs"})
+	_, err = c.SiteContactsList(ctx, siteapi.SiteContactsListParams{WorkspaceId: 999999})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
@@ -40,8 +40,8 @@ func TestSiteWorkspacesList(t *testing.T) {
 
 	got, err := c.SiteWorkspacesList(t.Context())
 	require.NoError(t, err)
-	require.Len(t, got, 1)
-	assert.Equal(t, siteapi.WorkspaceId(fixtures.AcmePublicID), got[0].ID)
+	ids := listedWorkspaceIDs(got)
+	assert.Equal(t, []siteapi.EntityId{fixtures.AcmeID}, ids)
 }
 
 // Access is by Membership, not single ownership: a User with no Membership on a
@@ -59,7 +59,7 @@ func TestSiteWorkspaceRequiresMembership(t *testing.T) {
 	assert.Empty(t, got)
 
 	// And cannot reach acme's contacts — 404, not a data leak.
-	_, err = c.SiteContactsList(ctx, siteapi.SiteContactsListParams{WorkspaceId: fixtures.AcmePublicID})
+	_, err = c.SiteContactsList(ctx, siteapi.SiteContactsListParams{WorkspaceId: fixtures.AcmeID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
@@ -71,9 +71,9 @@ func TestSiteWorkspaceIsolatedBetweenTenants(t *testing.T) {
 
 	got, err := c.SiteWorkspacesList(ctx)
 	require.NoError(t, err)
-	require.Len(t, got, 1)
-	assert.Equal(t, siteapi.WorkspaceId(fixtures.GlobexPublicID), got[0].ID)
+	ids := listedWorkspaceIDs(got)
+	assert.Equal(t, []siteapi.EntityId{fixtures.GlobexID}, ids)
 
-	_, err = c.SiteContactsList(ctx, siteapi.SiteContactsListParams{WorkspaceId: fixtures.AcmePublicID})
+	_, err = c.SiteContactsList(ctx, siteapi.SiteContactsListParams{WorkspaceId: fixtures.AcmeID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }

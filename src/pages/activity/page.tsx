@@ -1,25 +1,27 @@
-import { Button, EmptyState, Badge, Group, Stack, Switch, Title, Tooltip } from '@mantine/core'
+import { Button, EmptyState, Badge, Group, Stack, Switch, Tooltip } from '@mantine/core'
 import { IconUser } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
-import { DataTable } from 'mantine-datatable'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
 import { CenteredEmptyState } from '../../components/CenteredEmptyState.tsx'
+import { DataTable } from '../../components/DataTable.tsx'
 import { EventActionOption } from '../../components/EventActionName.tsx'
-import { DetailedEventRowDetails } from '../../components/EventRowDetails.tsx'
+import { EventRowDetails } from '../../components/EventRowDetails.tsx'
 import { EventSummary } from '../../components/EventSummary.tsx'
 import { FilterSelect } from '../../components/FilterInputs.tsx'
+import { PageHeader } from '../../components/PageHeader.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
-import { TableActions } from '../../components/TableActions.tsx'
 import { ActiveTableFilters, RouteFilterReset } from '../../components/TableFilters.tsx'
+import { TableRefresh } from '../../components/TableRefresh.tsx'
 import {
   siteEventsActionsOptions,
   siteEventsListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
+import type { SiteEventResource } from '../../generated/site/types.gen.ts'
 import { useEventActionFilter, useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
 import { usePaginationText } from '../../hooks/usePaginationText.ts'
 import { Route as activityRoute } from '../../routes/workspaces/$workspaceId/activity.tsx'
@@ -41,13 +43,12 @@ export function ActivityPage() {
   const [live, setLive] = useState(true)
   const labelOf = useEventActionLabel()
   // The filter and the page are the URL's; another filter starts on its first page.
-  const { action = '', page = 1 } = activityRoute.useSearch()
+  const { action = '', page } = activityRoute.useSearch()
   const navigate = activityRoute.useNavigate()
   const applyAction = (next: string | null) =>
     void navigate({
-      search: (prev) => ({ ...prev, action: next ?? undefined, page: undefined }),
+      search: (prev) => ({ ...prev, action: next ?? undefined, page: 1 }),
       replace: true,
-      viewTransition: false,
     })
   // The actions the Workspace has recorded, a System event by its name; the URL's own stays
   // shown while the list loads or when it names an action not recorded.
@@ -59,7 +60,6 @@ export function ActivityPage() {
   const setPage = (next: number) =>
     void navigate({
       search: withPage(next),
-      viewTransition: false,
     })
 
   const listOptions = siteEventsListOptions({
@@ -79,7 +79,7 @@ export function ActivityPage() {
 
   return (
     <Stack flex={1}>
-      <Title order={1}>{t(($) => $.activity.title)}</Title>
+      <PageHeader title={t(($) => $.activity.title)} />
       <Group gap="xs" wrap="nowrap">
         <Switch
           label={t(($) => $.activity.live)}
@@ -102,7 +102,7 @@ export function ActivityPage() {
         )}
         <Group ml="auto">
           <RouteFilterReset />
-          <TableActions queryKey={listOptions.queryKey} />
+          <TableRefresh queryKey={listOptions.queryKey} />
         </Group>
       </Group>
 
@@ -184,7 +184,7 @@ export function ActivityPage() {
                 ) : null,
             },
           ]}
-          rowExpansion={{ content: DetailedEventRowDetails }}
+          rowExpansion={{ content: renderEventDetails }}
           totalRecords={totalItems}
           paginationText={paginationText}
           recordsPerPage={PAGE_SIZE}
@@ -211,4 +211,9 @@ export function ActivityPage() {
       )}
     </Stack>
   )
+}
+
+// The expanded row of an Event: DataTable calls it as a function, so it mounts the component.
+function renderEventDetails({ record }: { record: SiteEventResource }) {
+  return <EventRowDetails record={record} detailed />
 }

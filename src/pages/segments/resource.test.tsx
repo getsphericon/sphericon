@@ -12,6 +12,7 @@ import {
   handleSiteSegmentsCreate,
   handleSiteSegmentsGet,
   handleSiteSegmentsList,
+  handleSiteSegmentsPreview,
   handleSiteSegmentsUpdate,
 } from '../../generated/site/msw.gen.ts'
 import { NumberOperator, PresenceOperator, TextOperator } from '../../generated/site/types.gen.ts'
@@ -20,8 +21,10 @@ import { zSiteSegmentsUpdateBody } from '../../generated/site/zod.gen.ts'
 import { Route as segmentsEditRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/edit.tsx'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
 import { Route as segmentsCreateRoute } from '../../routes/workspaces/$workspaceId/segments/new.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { EMPTY_CONDITION, eventActions, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
-import { recording } from '../../test/recording.ts'
+import { problem } from '../../test/problem.ts'
+import { recording, requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
 import { routeMount } from '../../test/routeMount.ts'
@@ -40,19 +43,22 @@ const RULE: SegmentCondition = {
   ],
 }
 
-const CREATE_ROUTE = routeMount(segmentsCreateRoute, { workspaceId: 'TestWs01' })
+const CREATE_ROUTE = routeMount(segmentsCreateRoute, { workspaceId: '101' })
 
-const EDIT_ROUTE = routeMount(segmentsEditRoute, { workspaceId: 'TestWs01', segmentId: testId(7) })
+const EDIT_ROUTE = routeMount(segmentsEditRoute, { workspaceId: '101', segmentId: testId(7) })
+
+const LIST_REQUEST = 'GET /site/workspaces/101/segments'
+const DETAIL_REQUEST = `GET /site/workspaces/101/segments/${testId(7)}`
 
 // Stands in for the segments list screen: an active list query, so invalidation after a save
 // is observable as a refetch.
 function ListProbe() {
-  useQuery(siteSegmentsListOptions({ path: { workspaceId: 'TestWs01' } }))
+  useQuery(siteSegmentsListOptions({ path: { workspaceId: '101' } }))
   return null
 }
 
 function DetailProbe() {
-  useQuery(siteSegmentsGetOptions({ path: { workspaceId: 'TestWs01', id: testId(7) } }))
+  useQuery(siteSegmentsGetOptions({ path: { workspaceId: '101', id: testId(7) } }))
   return null
 }
 
@@ -62,18 +68,18 @@ function serveCatalogue() {
     handleSiteEventsActions({
       body: eventActions(),
     }),
-    handleSiteCustomFieldsList({ body: page([], 0) }),
+    handleSiteCustomFieldsList({ body: page([]) }),
   )
 }
 
 test('creating a segment sends name and a rule, refreshes the list and opens the edit page; there is no type selector', async () => {
   const bodies: unknown[] = []
-  let listFetches = 0
+  const listRequests: string[] = []
   serveCatalogue()
   worker.use(
     handleSiteSegmentsCreate(recording(bodies, { id: testId(42), name: 'Everyone' }, 201)),
-    handleSiteSegmentsList(() => {
-      listFetches++
+    handleSiteSegmentsList(({ request }) => {
+      listRequests.push(requestTarget(request))
       return HttpResponse.json(page([]))
     }),
   )
@@ -85,22 +91,20 @@ test('creating a segment sends name and a rule, refreshes the list and opens the
     </>,
     CREATE_ROUTE,
   )
-  await expect.poll(() => listFetches).toBe(1)
+  await expect.poll(() => listRequests).toEqual([LIST_REQUEST])
   expect(screen.getByLabelText('Type').elements()).toEqual([])
 
   await screen.getByLabelText('Name', { exact: false }).fill('Everyone')
   await screen.getByRole('button', { name: 'Save' }).click()
 
-  await expect.poll(() => bodies.length).toBe(1)
   // A new segment starts as the empty rule group, which matches every contact.
-  expect(bodies).toEqual([{ name: 'Everyone', condition: EMPTY_CONDITION }])
+  await expect.poll(() => bodies).toEqual([{ name: 'Everyone', condition: EMPTY_CONDITION }])
   await expect.element(screen.getByText('Segment created')).toBeInTheDocument()
-  await expect.poll(() => listFetches).toBe(2)
+  await expectAccessible()
+  await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
   await expect
     .poll(() => router.state.location.pathname)
-    .toBe(
-      routeMount(segmentsEditRoute, { workspaceId: 'TestWs01', segmentId: testId(42) }).initialPath,
-    )
+    .toBe(routeMount(segmentsEditRoute, { workspaceId: '101', segmentId: testId(42) }).initialPath)
 })
 
 test('a blank name is rejected before anything is sent', async () => {
@@ -120,19 +124,19 @@ test('a blank name is rejected before anything is sent', async () => {
 
 test('editing shows the stored rule untouched, saves a renamed segment and refreshes list and detail', async () => {
   const bodies: unknown[] = []
-  let detailFetches = 0
-  let listFetches = 0
+  const listRequests: string[] = []
+  const detailRequests: string[] = []
   serveCatalogue()
   worker.use(
     handleSiteSegmentsUpdate(
       recording(bodies, { id: testId(7), name: 'Renamed', condition: RULE, revision: 2 }),
     ),
-    handleSiteSegmentsList(() => {
-      listFetches++
+    handleSiteSegmentsList(({ request }) => {
+      listRequests.push(requestTarget(request))
       return HttpResponse.json(page([]))
     }),
-    handleSiteSegmentsGet(() => {
-      detailFetches++
+    handleSiteSegmentsGet(({ request }) => {
+      detailRequests.push(requestTarget(request))
       return HttpResponse.json({ id: testId(7), name: 'Mail users', condition: RULE, revision: 1 })
     }),
   )
@@ -154,8 +158,8 @@ test('editing shows the stored rule untouched, saves a renamed segment and refre
 
   await expect.poll(() => bodies).toEqual([{ revision: 1, name: 'Renamed', condition: RULE }])
   await expect.element(screen.getByText('Segment updated')).toBeInTheDocument()
-  await expect.poll(() => listFetches).toBe(2)
-  await expect.poll(() => detailFetches).toBeGreaterThan(1)
+  await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
+  await expect.poll(() => detailRequests).toEqual([DETAIL_REQUEST, DETAIL_REQUEST])
 })
 
 test('a successful save reloads the Condition editor from the saved definition', async () => {
@@ -279,8 +283,9 @@ test('an edit made while Save is pending stays after the acknowledgement, and le
 
   await expect.element(screen.getByText('Segment updated')).toBeInTheDocument()
   await expect.element(screen.getByLabelText('Name', { exact: false })).toHaveValue('Newer name')
-  router.history.push('/workspaces/TestWs01')
+  router.history.push('/workspaces/101')
   await expect.element(screen.getByRole('dialog', { name: 'Leave without saving?' })).toBeVisible()
+  await expectAccessible()
 })
 
 test('leaving while Save is pending does not ask when nothing was edited since', async () => {
@@ -307,9 +312,9 @@ test('leaving while Save is pending does not ask when nothing was edited since',
   await screen.getByLabelText('Name', { exact: false }).fill('Saved name')
   await screen.getByRole('button', { name: 'Save' }).click()
   await gate.received
-  router.history.push('/workspaces/TestWs01')
+  router.history.push('/workspaces/101')
 
-  await expect.poll(() => router.history.location.pathname).toBe('/workspaces/TestWs01')
+  await expect.poll(() => router.history.location.pathname).toBe('/workspaces/101')
   expect(screen.getByRole('dialog', { name: 'Leave without saving?' }).elements()).toEqual([])
   // Answered only now, so the write was pending through all of the above.
   gate.release()
@@ -334,11 +339,9 @@ test('an archived segment opens its page instead of the form', async () => {
 
   await expect
     .poll(() => router.state.location.pathname)
-    .toBe(
-      routeMount(segmentsDetailRoute, { workspaceId: 'TestWs01', segmentId: testId(7) })
-        .initialPath,
-    )
-  expect(router.history.length).toBe(1)
+    .toBe(routeMount(segmentsDetailRoute, { workspaceId: '101', segmentId: testId(7) }).initialPath)
+  const canReturnToPreviousPage = router.history.canGoBack()
+  expect(canReturnToPreviousPage).toBe(false)
   await expect.element(screen.getByRole('button', { name: 'Save' })).not.toBeInTheDocument()
 })
 
@@ -407,16 +410,15 @@ test("a Segment's Condition edited in the builder is saved in the typed shape it
         ...TIMESTAMPS,
       },
     }),
-    handleSiteSegmentsUpdate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({
+    handleSiteSegmentsUpdate(
+      recording(bodies, {
         id: testId(7),
         name: 'Buyers',
         condition: EVERY_LEAF,
         revision: 2,
         ...TIMESTAMPS,
-      })
-    }),
+      }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<SegmentEditPage />, EDIT_ROUTE)
@@ -439,4 +441,104 @@ test("a Segment's Condition edited in the builder is saved in the typed shape it
         },
       },
     ])
+})
+
+// A stored Segment that counts purchases over all time.
+const BOUGHT_TWICE: SegmentCondition = {
+  ...EMPTY_CONDITION,
+  entries: [{ kind: 'event', action: 'purchase', operator: 'atLeast', times: 2 }],
+}
+const BUYERS = {
+  archivedAt: null,
+  id: testId(7),
+  name: 'Buyers',
+  condition: BOUGHT_TWICE,
+  authors: [],
+  revision: 1,
+  ...TIMESTAMPS,
+}
+
+test('the preview counts the Contacts the Condition being edited matches, once it is complete', async () => {
+  const previews: unknown[] = []
+  serveCatalogue()
+  worker.use(
+    handleSiteEventsActions({ body: eventActions(['purchase']) }),
+    handleSiteSegmentsGet({ body: BUYERS }),
+    handleSiteSegmentsPreview(
+      recording(previews, { count: 3, unknownEngagement: 2, eventsKeptDays: 30 }),
+    ),
+  )
+  const { screen } = await renderWithRouter(<SegmentEditPage />, EDIT_ROUTE)
+  const preview = screen.getByRole('button', { name: 'Preview segment' })
+
+  await screen.getByLabelText('Times').clear()
+  await expect.element(preview).toBeDisabled()
+  await screen.getByLabelText('Times').fill('3')
+  await preview.click()
+
+  await expect
+    .poll(() => previews)
+    .toEqual([
+      {
+        condition: {
+          ...EMPTY_CONDITION,
+          entries: [{ kind: 'event', action: 'purchase', operator: 'atLeast', times: 3 }],
+        },
+      },
+    ])
+  await expect.element(screen.getByText('3 matching contacts')).toBeInTheDocument()
+  await expect
+    .element(screen.getByText('2 contacts left out: their opens and clicks are not tracked'))
+    .toBeInTheDocument()
+  await expect.element(screen.getByText('Events of the last 30 days are kept')).toBeInTheDocument()
+})
+
+test('a preview the server refuses says so', async () => {
+  serveCatalogue()
+  worker.use(
+    handleSiteEventsActions({ body: eventActions(['purchase']) }),
+    handleSiteSegmentsGet({ body: BUYERS }),
+    handleSiteSegmentsPreview(() => problem(500)),
+  )
+  const { screen } = await renderWithRouter(<SegmentEditPage />, EDIT_ROUTE)
+
+  await screen.getByRole('button', { name: 'Preview segment' }).click()
+
+  await expect.element(screen.getByText('Failed to preview segment')).toBeInTheDocument()
+})
+
+// The Condition builder's caveat on a test of an open (ADR 0189).
+const WEAK_OPEN_WARNING =
+  'Email opens are a weak signal because mail apps can open messages automatically or block tracking images. Clicks are a stronger signal.'
+
+test.each([
+  ['email.opened', [WEAK_OPEN_WARNING]],
+  ['email.clicked', []],
+] as const)('saving a Segment that counts %s explains weak opens', async (action, warnings) => {
+  const condition: SegmentCondition = {
+    ...EMPTY_CONDITION,
+    entries: [{ kind: 'event', action, operator: 'atLeast', times: 1 }],
+  }
+  const stored = {
+    archivedAt: null,
+    id: testId(7),
+    name: 'Openers',
+    condition,
+    authors: [],
+    revision: 1,
+    ...TIMESTAMPS,
+  }
+  const bodies: unknown[] = []
+  serveCatalogue()
+  worker.use(
+    handleSiteEventsActions({ body: eventActions([action, 'signed_up']) }),
+    handleSiteSegmentsGet({ body: stored }),
+    handleSiteSegmentsUpdate(recording(bodies, stored)),
+  )
+  const { screen } = await renderWithRouter(<SegmentEditPage />, EDIT_ROUTE)
+  await screen.getByLabelText('Name', { exact: false }).fill('Engaged')
+  const warning = screen.getByText(/clicks are a stronger signal/i)
+  await expect.poll(() => warning.elements().map((el) => el.textContent)).toEqual(warnings)
+  await screen.getByRole('button', { name: 'Save' }).click()
+  await expect.poll(() => bodies).toMatchObject([{ name: 'Engaged', condition }])
 })

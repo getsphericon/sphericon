@@ -20,12 +20,8 @@ type AutomationSkippedEntry struct {
 	ent.Schema
 }
 
-// Annotations adds to the enum checks that an entry came from an Event's Trigger, from a Rule's
-// Firing or from an occurrence of a date Trigger, never two.
 func (AutomationSkippedEntry) Annotations() []schema.Annotation {
-	a := TableWithEnumChecks("automation_skipped_entries", AutomationSkippedEntry{}.Fields())
-	a.Checks["automation_skipped_entries_entry_check"] = "num_nonnulls(source_id, firing_id, occurrence) <= 1"
-	return []schema.Annotation{a}
+	return []schema.Annotation{entsql.Annotation{Table: "automation_skipped_entries"}}
 }
 
 func (AutomationSkippedEntry) Mixin() []ent.Mixin {

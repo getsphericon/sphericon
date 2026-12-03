@@ -13,6 +13,7 @@ import {
 import type { SiteEventResource, SiteRuleResource } from '../../generated/site/types.gen.ts'
 import { useSchemaForm } from '../../resources/schemaForm.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { EMPTY_CONDITION, eventActions, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
@@ -23,7 +24,7 @@ import { RuleEditPage } from './resource.tsx'
 import { editedRule, ruleSchema } from './ruleEditor.ts'
 import { RuleForm } from './RuleForm.tsx'
 
-const EDIT_ROUTE = routeMount(rulesEditRoute, { workspaceId: 'TestWs01', ruleId: testId(7) })
+const EDIT_ROUTE = routeMount(rulesEditRoute, { workspaceId: '101', ruleId: testId(7) })
 
 const STORED: SiteRuleResource = {
   activatedAt: null,
@@ -47,6 +48,10 @@ const SIGNED_UP: SiteEventResource = {
   properties: null,
   contactId: null,
   emailSubject: null,
+  tag: null,
+  customField: null,
+  automation: null,
+  broadcast: null,
   id: testId(55),
   subjectId: 's',
   action: 'signed_up',
@@ -61,7 +66,7 @@ function serve(rule: SiteRuleResource, events: SiteEventResource[] = []) {
     handleSiteEventsActions({
       body: eventActions(['signed_up', 'purchased']),
     }),
-    handleSiteCustomFieldsList({ body: page([], 0) }),
+    handleSiteCustomFieldsList({ body: page([]) }),
     handleSiteEventsList({ body: page(events) }),
     handleSiteRulesGet({ body: rule }),
   )
@@ -79,6 +84,7 @@ test('a dry run that would not fire says why and lists no actions', async () => 
   await expect
     .element(screen.getByText('Would not fire: the event is not one of the trigger events'))
     .toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByRole('listitem')).not.toBeInTheDocument()
 })
 
@@ -133,17 +139,20 @@ test('switching an action to a URL call shows its fields and saves the headers k
   await screen.getByLabelText('Request body').fill('{"a":1}')
   await screen.getByRole('button', { name: 'Save' }).click()
 
-  await expect.poll(() => bodies).toHaveLength(1)
-  expect(bodies[0]).toMatchObject({
-    actions: [
+  await expect
+    .poll(() => bodies)
+    .toMatchObject([
       {
-        type: 'http',
-        url: 'https://hooks.example.com/a',
-        headers: [{ name: 'X-One', value: '1' }],
-        body: '{"a":1}',
+        actions: [
+          {
+            type: 'http',
+            url: 'https://hooks.example.com/a',
+            headers: [{ name: 'X-One', value: '1' }],
+            body: '{"a":1}',
+          },
+        ],
       },
-    ],
-  })
+    ])
 })
 
 test('the add header button disappears at the limit of five headers', async () => {

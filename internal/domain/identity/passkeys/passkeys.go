@@ -30,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/drain"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -204,14 +205,8 @@ func (p *Module) Rename(ctx context.Context, userID int64, in RenameInput) (*ent
 	if err != nil {
 		return nil, err
 	}
-	row, err := p.ent.Passkey.Query().Where(passkey.ID(in.ID), passkey.UserID(userID)).Only(ctx)
-	if ent.IsNotFound(err) {
-		return nil, ErrPasskeyNotFound
-	}
-	if err != nil {
-		return nil, err
-	}
-	return p.ent.Passkey.UpdateOneID(row.ID).SetName(name).Save(ctx)
+	row, err := p.ent.Passkey.UpdateOneID(in.ID).Where(passkey.UserID(userID)).SetName(name).Save(ctx)
+	return row, db.NotFoundAs(err, ErrPasskeyNotFound)
 }
 
 // Removal is what removing a Passkey left: the saved User, for reissuing the acting session, the
@@ -250,10 +245,7 @@ func (p *Module) Remove(ctx context.Context, u *ent.User, in RemoveInput) (Remov
 		}
 		row, err := tx.Passkey.Query().Where(passkey.ID(id), passkey.UserID(userID)).Only(ctx)
 		if err != nil {
-			if ent.IsNotFound(err) {
-				return ErrPasskeyNotFound
-			}
-			return err
+			return db.NotFoundAs(err, ErrPasskeyNotFound)
 		}
 		others, err := tx.Passkey.Query().Where(passkey.UserID(userID), passkey.IDNEQ(id)).Exist(ctx)
 		if err != nil {
@@ -444,10 +436,12 @@ func (p *Module) RemoveAllIn(ctx context.Context, tx *ent.Client, userID int64) 
 }
 
 // PruneSpentChallenges deletes the spent challenges recorded more than SpentChallengeRetention ago,
-// longer than a ceremony can live, and returns how many went.
+// longer than a ceremony can live, drain.Size rows per DELETE, and returns how many went.
 func (p *Module) PruneSpentChallenges(ctx context.Context) (int, error) {
-	cutoff := p.now().Add(-SpentChallengeRetention)
-	return p.ent.PasskeyChallenge.Delete().Where(passkeychallenge.CreatedAtLT(cutoff)).Exec(ctx)
+	spent := db.Batch(drain.Size, passkeychallenge.CreatedAtLT(p.now().Add(-SpentChallengeRetention)))
+	return drain.Batches(drain.Size, func() (int, error) {
+		return p.ent.PasskeyChallenge.Delete().Where(spent).Exec(ctx)
+	})
 }
 
 // ceremonyClaims is the sealed ceremony cookie: the library's session data, the User it was

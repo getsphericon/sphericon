@@ -12,9 +12,11 @@ import {
 import { Route as indexRoute } from '../../routes/index.tsx'
 import { Route as loginRoute } from '../../routes/login.tsx'
 import { Route as secondFactorRoute } from '../../routes/login_/second-factor.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { problem } from '../../test/problem.ts'
 import { idle } from '../../test/queryClients.ts'
 import { recording } from '../../test/recording.ts'
+import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -50,11 +52,7 @@ const ASSERTION: AuthenticationResponseJSON = {
 }
 
 // The password form, filled and sent.
-async function signInWithPassword(
-  screen: Awaited<ReturnType<typeof renderWithRouter>>['screen'],
-  email = 'sam@example.com',
-  password = 'secret',
-) {
+async function signInWithPassword(screen: Screen, email = 'sam@example.com', password = 'secret') {
   await screen.getByLabelText(/^Email/).fill(email)
   // Required fields render their label as "Password *", hence the anchored regex.
   await screen.getByLabelText(/^Password/).fill(password)
@@ -119,6 +117,7 @@ test('shows an error notification when login fails', async () => {
   await signInWithPassword(screen, 'user@example.com', 'wrong')
 
   await expect.element(screen.getByText('Invalid credentials')).toBeInTheDocument()
+  await expectAccessible()
   expect(router.state.location.pathname).toBe(LOGIN.initialPath)
 })
 
@@ -315,7 +314,7 @@ test('a Passkey from autofill that signs in after a password login leaves the pa
     }),
   )
   const { screen, router } = await renderLogin()
-  const entries = router.history.length
+  const loginPage = router.history.location.href
 
   await ceremony.started
   ceremony.choose()
@@ -325,7 +324,8 @@ test('a Passkey from autofill that signs in after a password login leaves the pa
   finished.resolve(HttpResponse.json({ outcome: 'session' }))
 
   await idle()
-  expect(router.history.length).toBe(entries + 1)
+  router.history.back()
+  await expect.poll(() => router.history.location.href).toBe(loginPage)
 })
 
 test('a challenge cancels the Passkey ceremony the browser offers in the email field', async () => {

@@ -12,31 +12,13 @@ import (
 
 // everythingAllows is the one set of facts that joins; each branch test breaks one fact.
 func everythingAllows() users.JoinFacts {
-	return users.JoinFacts{ProvenNow: true, DomainHeld: true, SwitchOn: true}
+	return users.JoinFacts{SwitchOn: true}
 }
 
-func TestDecideJoinAnAddressProvenNowOnAHeldDomainWithTheSwitchOnJoins(t *testing.T) {
+func TestDecideJoinAWorkspaceWithTheSwitchOnJoins(t *testing.T) {
 	got := users.DecideJoin(everythingAllows())
 
 	assert.Equal(t, users.JoinDecision{Outcome: users.JoinAsMember}, got)
-}
-
-func TestDecideJoinAnAddressNotProvenNowNeverJoins(t *testing.T) {
-	facts := everythingAllows()
-	facts.ProvenNow = false
-
-	got := users.DecideJoin(facts)
-
-	assert.Equal(t, users.JoinDecision{Reason: users.JoinReasonNotProvenNow}, got)
-}
-
-func TestDecideJoinADomainNoWorkspaceHoldsVerifiedJoinsNothing(t *testing.T) {
-	facts := everythingAllows()
-	facts.DomainHeld = false
-
-	got := users.DecideJoin(facts)
-
-	assert.Equal(t, users.JoinDecision{Reason: users.JoinReasonNoVerifiedHold}, got)
 }
 
 func TestDecideJoinASwitchedOffWorkspaceAdmitsNobody(t *testing.T) {
@@ -81,8 +63,7 @@ func TestDecideJoinJoinsExactlyWhenEveryFactAllows(t *testing.T) {
 
 		got := users.DecideJoin(facts)
 
-		allows := facts.ProvenNow && facts.DomainHeld && facts.SwitchOn && !facts.Suspended &&
-			!facts.InDeletion && !facts.HasMembership
+		allows := facts.SwitchOn && !facts.Suspended && !facts.InDeletion && !facts.HasMembership
 		require.Equal(t, allows, got.Outcome == users.JoinAsMember)
 	})
 }
@@ -95,21 +76,8 @@ func TestDecideJoinNamesAReasonExactlyWhenItJoinsNothing(t *testing.T) {
 	})
 }
 
-func TestDecideJoinAnAddressNotProvenNowNeverJoinsWhateverElseIsTrue(t *testing.T) {
-	rapid.Check(t, func(t *rapid.T) {
-		facts := drawJoinFacts(t)
-		facts.ProvenNow = false
-
-		got := users.DecideJoin(facts)
-
-		require.Equal(t, users.JoinNothing, got.Outcome)
-	})
-}
-
 func drawJoinFacts(t *rapid.T) users.JoinFacts {
 	return users.JoinFacts{
-		ProvenNow:     rapid.Bool().Draw(t, "provenNow"),
-		DomainHeld:    rapid.Bool().Draw(t, "domainHeld"),
 		SwitchOn:      rapid.Bool().Draw(t, "switchOn"),
 		Suspended:     rapid.Bool().Draw(t, "suspended"),
 		InDeletion:    rapid.Bool().Draw(t, "inDeletion"),

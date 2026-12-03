@@ -79,9 +79,9 @@ func TestAcceptInvitationToleratesAMembershipInsertedFirst(t *testing.T) {
 
 	require.NoError(t, err)
 	oscar := env.DB.User.Query().Where(user.EmailEqualFold(fixtures.OutsiderOscarEmail)).OnlyX(t.Context())
-	memberships := env.DB.Scoped(fixtures.AcmeID).Membership().Query().Where(membership.UserID(oscar.ID)).AllX(t.Context())
-	require.Len(t, memberships, 1)
-	assert.Equal(t, membership.RoleAdmin, memberships[0].Role)
+	joined, err := env.DB.Scoped(fixtures.AcmeID).Membership().Query().Where(membership.UserID(oscar.ID)).Only(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, membership.RoleAdmin, joined.Role)
 }
 
 // An Invitation's link is accepted by its token: a token that names no pending Invitation is

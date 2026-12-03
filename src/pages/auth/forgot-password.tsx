@@ -1,9 +1,10 @@
-import { Alert, Button, Card, Group, Stack, Text, TextInput, Title } from '@mantine/core'
+import { Alert, Button, Card, Group, Stack, Text, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useMutation } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { AuthLayout } from '../../components/AuthLayout.tsx'
+import { PageHeader } from '../../components/PageHeader.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { siteAuthForgotPasswordMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
@@ -29,7 +30,7 @@ export function ForgotPasswordPage() {
       <AuthLayout maw={420}>
         <Card withBorder padding="xl">
           <Stack gap="sm">
-            <Title order={1}>{t(($) => $.forgotPassword.successTitle)}</Title>
+            <PageHeader title={t(($) => $.forgotPassword.successTitle)} />
             <Text c="dimmed">{t(($) => $.forgotPassword.successBody)}</Text>
             <AnchorLink to={loginRoute.to} size="sm">
               {t(($) => $.forgotPassword.backToLogin)}
@@ -42,7 +43,7 @@ export function ForgotPasswordPage() {
 
   return (
     <AuthLayout maw={420}>
-      <Title order={1}>{t(($) => $.forgotPassword.title)}</Title>
+      <PageHeader title={t(($) => $.forgotPassword.title)} />
       <Text c="dimmed" size="sm">
         {t(($) => $.forgotPassword.description)}
       </Text>

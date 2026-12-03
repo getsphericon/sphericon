@@ -31,8 +31,8 @@ func TestAnAgentReadsAnAutomationsPeriodsBySendCohort(t *testing.T) {
 
 	res := call(t, s, "automations_report", map[string]any{"id": testhelper.ID(fixtures.AutomationLacunaSmsCartID), "period": "7d"})
 
-	require.False(t, res.IsError, text(t, res))
-	results := object(t, decode(t, text(t, res)), "results")
+	require.False(t, res.IsError, res.Text)
+	results := object(t, decode(t, res.Text), "results")
 	previous := object(t, object(t, results, "previous"), "revenuePerRecipient")
 	assert.Equal(t, map[string]any{"reportingCurrency": "USD", "amount": float64(2000), "trackedMessages": float64(2), "value": float64(1000)},
 		lo.OmitByKeys(previous, []string{"creditClosesAt"}))

@@ -99,7 +99,9 @@ func TestAuthorizeHandsOffToTheConsentScreen(t *testing.T) {
 	require.Equal(t, http.StatusFound, rec.Code)
 	loc, err := url.Parse(rec.Header().Get("Location"))
 	require.NoError(t, err)
-	assert.Equal(t, appURL(t)+"/oauth/consent", loc.Scheme+"://"+loc.Host+loc.Path)
+	base := appURL(t)
+	assert.Equal(t, base+"/oauth/consent", loc.Scheme+"://"+loc.Host+loc.Path)
+
 	assert.Equal(t, q, loc.Query(), "the SPA gets the original authorization request")
 }
 

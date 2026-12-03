@@ -32,7 +32,8 @@ import (
 // click is an Event (ADR 0053), so these are repeat counts, and they cover the Event retention
 // window; the engagement figures are not cut to the period.
 type Report struct {
-	Opens, Clicks int
+	Opens, MachineOpens, Clicks int
+	EventsRetentionDays         int
 	// Delivered, Bounced and Complained count the Automation's Outbound messages by their
 	// delivery result stamp (ADR 0053), so they do not shrink when Events expire, and add what its
 	// pruned messages counted (ADR 0143).
@@ -99,25 +100,26 @@ type StepFigures struct {
 // VersionStepFigures is StepFigures for one send Step of one version; Version is the version's
 // number.
 type VersionStepFigures struct {
-	Version             int
-	StepID              automationstep.ID
-	Sent, Skipped       int
-	SkippedByReason     []closedset.Count[skipreason.Reason]
-	WaitingByCause      []closedset.Count[deferralcause.Cause]
-	SingleZone          int
-	RevenuePerRecipient orders.PerRecipient
+	StepFigures
+
+	Version int
 }
 
-// ReportOf counts, leaving out machine engagement (ADR 0053), the `email.opened` Events and the click Events
+// ReportOf counts human and machine `email.opened` Events separately and counts the human click Events
 // (`email.clicked`, `telegram.clicked`, `sms.clicked`) that carry the Automation, and the clicks by link, and reads its Results
 // over the period p.
 func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, p ReportPeriod) (Report, error) {
 	if _, err := m.Get(ctx, s, id); err != nil {
 		return Report{}, err
 	}
-	opens, err := s.Event().Query().
-		Where(event.ActionEQ(systemevent.EmailOpened), events.HumanOnly(), event.AutomationID(id)).
-		Count(ctx)
+	var opens []struct {
+		Machine bool `json:"machine"`
+		Count   int  `json:"count"`
+	}
+	horizon := events.HorizonAt(m.eventsRetention, m.now())
+	err := s.Event().Query().
+		Where(event.ActionEQ(systemevent.EmailOpened), event.AutomationID(id), horizon.Kept()).
+		GroupBy(event.FieldMachine).Aggregate(ent.Count()).Scan(ctx, &opens)
 	if err != nil {
 		return Report{}, err
 	}
@@ -163,8 +165,16 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, p Report
 		return Report{}, err
 	}
 	report := Report{
-		Opens: opens, Clicks: linkclick.Total(links), Links: links, Results: results,
-		Revenue: revenue.Of(id), RevenuePerRecipient: revenue.PerRecipient(id, tracked.of(id)),
+		EventsRetentionDays: events.RetentionDays(m.eventsRetention),
+		Clicks:              linkclick.Total(links), Links: links, Revenue: revenue.Of(id), Results: results,
+		RevenuePerRecipient: revenue.PerRecipient(id, tracked.of(id)),
+	}
+	for _, row := range opens {
+		if row.Machine {
+			report.MachineOpens = row.Count
+		} else {
+			report.Opens = row.Count
+		}
 	}
 	if len(delivery) > 0 {
 		report.Delivered, report.Bounced, report.Complained = delivery[0].Delivered, delivery[0].Bounced, delivery[0].Complained
@@ -214,14 +224,7 @@ func wentOnByStep(ctx context.Context, s *ent.Scoped, id int64, w reportday.Wind
 			automationsteprecord.LeftAtGTE(w.Since), automationsteprecord.LeftAtLT(w.Until),
 		).
 		Modify(func(sel *sql.Selector) {
-			run := sql.Table(automationrun.Table)
-			// The run's foreign key is composite: joined on both columns, the runs stay in the
-			// scope's Workspace and the read takes the runs' Workspace and Automation index.
-			sel.Join(run).OnP(sql.And(
-				sql.ColumnsEQ(sel.C(automationsteprecord.FieldWorkspaceID), run.C(automationrun.FieldWorkspaceID)),
-				sql.ColumnsEQ(sel.C(automationsteprecord.FieldRunID), run.C(automationrun.FieldID)),
-			))
-			sel.Where(sql.EQ(run.C(automationrun.FieldAutomationID), id))
+			joinRunsOf(sel, id)
 			sel.Select(
 				sql.As(sel.C(automationsteprecord.FieldStepID), "step_id"),
 				sql.As(sel.C(automationsteprecord.FieldWentOn), "went_on"),
@@ -275,6 +278,14 @@ func (c *sentSkipped) add(o *sentSkipped) {
 	}
 }
 
+// figures is c as the figures of the send Step stepID, naming every reason and cause.
+func (c *sentSkipped) figures(stepID automationstep.ID) StepFigures {
+	return StepFigures{
+		StepID: stepID, Sent: c.sent, Skipped: c.skipped, SingleZone: c.singleZone,
+		SkippedByReason: closedset.Counts(skipreason.All(), c.skippedBy), WaitingByCause: closedset.Counts(deferralcause.All(), c.waiting),
+	}
+}
+
 // skip counts n sends Skipped for the reason r.
 func (c *sentSkipped) skip(r skipreason.Reason, n int) {
 	if c.skippedBy == nil {
@@ -294,7 +305,7 @@ func (c *sentSkipped) wait(cause deferralcause.Cause, n int) {
 // addPruned adds to the report what the Automation's pruned messages counted (ADR 0143): their
 // delivery stamps and, into sent, their sent and skipped, by reason too, by version and Step id.
 func addPruned(ctx context.Context, s *ent.Scoped, id int64, report *Report, sent map[automationstep.VersionStep]*sentSkipped) error {
-	pruned, err := s.AutomationFigure().Query().Where(automationfigure.AutomationID(id)).All(ctx)
+	pruned, err := s.AutomationFigure().Query().Where(automationfigure.AutomationID(id)).WithSkips().All(ctx)
 	if err != nil {
 		return err
 	}
@@ -304,40 +315,10 @@ func addPruned(ctx context.Context, s *ent.Scoped, id int64, report *Report, sen
 		report.Complained += f.Complained
 		report.Captured += f.Captured
 		c := countsOf(sent, automationstep.VersionStep{VersionID: f.VersionID, StepID: f.StepID})
-		skippedBy := map[skipreason.Reason]int{}
-		for _, r := range skipreason.All() {
-			skippedBy[r] = skippedOf(f, r)
-		}
+		skippedBy := lo.SliceToMap(f.Edges.Skips, func(k *ent.AutomationFigureSkip) (skipreason.Reason, int) { return k.Reason, k.Count })
 		c.add(&sentSkipped{sent: f.Sent, skipped: f.Skipped, singleZone: f.SingleZone, skippedBy: skippedBy})
 	}
 	return nil
-}
-
-// skippedOf reads a step's figures row's count of the sends Skipped for r, as the Automation's
-// retention wrote it (automationsunchecked): the switch names every reason of the closed list
-// (review rule 19), so a new reason fails the build until it is read here.
-func skippedOf(f *ent.AutomationFigure, r skipreason.Reason) int {
-	switch r {
-	case skipreason.Suppressed:
-		return f.SkippedSuppressed
-	case skipreason.UnsubscribedEverything:
-		return f.SkippedUnsubscribedEverything
-	case skipreason.UnsubscribedSource:
-		return f.SkippedUnsubscribedSource
-	case skipreason.ControlGroup:
-		return f.SkippedControlGroup
-	case skipreason.Unconfirmed:
-		return f.SkippedUnconfirmed
-	case skipreason.NoDestination:
-		return f.SkippedNoDestination
-	case skipreason.ContactErased:
-		return f.SkippedContactErased
-	case skipreason.NoLocalTime:
-		return f.SkippedNoLocalTime
-	case skipreason.FrequencyCap:
-		return f.SkippedFrequencyCap
-	}
-	return 0
 }
 
 // countsOf is the counts of the Step in sent, added at zero when it has none yet.
@@ -436,53 +417,44 @@ func stepFiguresOf(ctx context.Context, s *ent.Scoped, id int64, sent map[automa
 	if err != nil {
 		return err
 	}
-	byVersion := make([][]VersionStepFigures, 0, len(versions))
+	// Each version's send Steps, in their place in it.
+	byVersion := make([][]automationstep.VersionStep, 0, len(versions))
+	report.VersionSteps = []VersionStepFigures{}
 	for _, v := range versions {
 		place := map[automationstep.ID]int{}
 		for pos, st := range automationstep.All(v.Steps) {
 			place[st.ID] = pos
 		}
-		var figures []VersionStepFigures
-		for k, c := range sent {
-			if k.VersionID == v.ID {
-				figures = append(figures, VersionStepFigures{
-					Version: v.Version, StepID: k.StepID, Sent: c.sent, Skipped: c.skipped, SingleZone: c.singleZone,
-					SkippedByReason: closedset.Counts(skipreason.All(), c.skippedBy), WaitingByCause: closedset.Counts(deferralcause.All(), c.waiting),
-					RevenuePerRecipient: amounts.PerRecipient(tracked.ofSteps(id, k), k),
-				})
-			}
-		}
-		slices.SortFunc(figures, func(a, b VersionStepFigures) int {
+		keys := lo.Filter(lo.Keys(sent), func(k automationstep.VersionStep, _ int) bool { return k.VersionID == v.ID })
+		slices.SortFunc(keys, func(a, b automationstep.VersionStep) int {
 			return cmp.Or(cmp.Compare(placeOf(place, a.StepID), placeOf(place, b.StepID)), cmp.Compare(a.StepID, b.StepID))
 		})
-		byVersion = append(byVersion, figures)
+		byVersion = append(byVersion, keys)
+		for _, k := range keys {
+			figures := sent[k].figures(k.StepID)
+			figures.RevenuePerRecipient = amounts.PerRecipient(tracked.ofSteps(id, k), k)
+			report.VersionSteps = append(report.VersionSteps, VersionStepFigures{Version: v.Version, StepFigures: figures})
+		}
 	}
-	report.VersionSteps = append([]VersionStepFigures{}, slices.Concat(byVersion...)...)
-	versionOf := lo.SliceToMap(versions, func(v *ent.AutomationVersion) (int, int64) { return v.Version, v.ID })
 	var order []automationstep.ID
 	sums := map[automationstep.ID]*sentSkipped{}
 	versionsOf := map[automationstep.ID][]automationstep.VersionStep{}
-	for _, figures := range slices.Backward(byVersion) {
-		for i := range figures {
-			f := &figures[i]
-			sum, ok := sums[f.StepID]
+	for _, keys := range slices.Backward(byVersion) {
+		for _, k := range keys {
+			sum, ok := sums[k.StepID]
 			if !ok {
 				sum = &sentSkipped{}
-				sums[f.StepID] = sum
-				order = append(order, f.StepID)
+				sums[k.StepID] = sum
+				order = append(order, k.StepID)
 			}
-			k := automationstep.VersionStep{VersionID: versionOf[f.Version], StepID: f.StepID}
 			sum.add(sent[k])
-			versionsOf[f.StepID] = append(versionsOf[f.StepID], k)
+			versionsOf[k.StepID] = append(versionsOf[k.StepID], k)
 		}
 	}
 	report.Steps = lo.Map(order, func(stepID automationstep.ID, _ int) StepFigures {
-		sum := sums[stepID]
-		return StepFigures{
-			StepID: stepID, Sent: sum.sent, Skipped: sum.skipped, SingleZone: sum.singleZone,
-			SkippedByReason: closedset.Counts(skipreason.All(), sum.skippedBy), WaitingByCause: closedset.Counts(deferralcause.All(), sum.waiting),
-			RevenuePerRecipient: amounts.PerRecipient(tracked.ofSteps(id, versionsOf[stepID]...), versionsOf[stepID]...),
-		}
+		figures := sums[stepID].figures(stepID)
+		figures.RevenuePerRecipient = amounts.PerRecipient(tracked.ofSteps(id, versionsOf[stepID]...), versionsOf[stepID]...)
+		return figures
 	})
 	return nil
 }
@@ -496,10 +468,13 @@ func placeOf(place map[automationstep.ID]int, stepID automationstep.ID) int {
 	return len(place)
 }
 
-// The unique constraint of an Automation's pruned figures (ADR 0106): no client can break it.
+// The unique constraints of an Automation's pruned figures and their skips (ADR 0106): no client
+// can break them.
 var _ = db.Declare(
 	db.Fault("automation_figures_workspace_automation_version_step",
 		"automationsunchecked.Module.AddPruned upserts ON CONFLICT on the version and the Step, adding a batch's counts to the row"),
+	db.Fault("automation_figure_skips_workspace_figure_reason",
+		"automationsunchecked.Module.AddPruned upserts ON CONFLICT on the figure and the reason, adding a batch's count to the row"),
 )
 
 // versionPath names a path of a fork of one version: the version's row id, the fork's Step id and
@@ -526,14 +501,7 @@ func pathsTaken(ctx context.Context, s *ent.Scoped, id int64) (map[versionPath]*
 	err := s.AutomationStepRecord().Query().
 		Where(automationsteprecord.OutcomeEQ(automationsteprecord.OutcomePath)).
 		Modify(func(sel *sql.Selector) {
-			run := sql.Table(automationrun.Table)
-			// The run's foreign key is composite: joined on both columns, the runs stay in the
-			// scope's Workspace and the read takes the runs' Workspace and Automation index.
-			sel.Join(run).OnP(sql.And(
-				sql.ColumnsEQ(sel.C(automationsteprecord.FieldWorkspaceID), run.C(automationrun.FieldWorkspaceID)),
-				sql.ColumnsEQ(sel.C(automationsteprecord.FieldRunID), run.C(automationrun.FieldID)),
-			))
-			sel.Where(sql.EQ(run.C(automationrun.FieldAutomationID), id))
+			run := joinRunsOf(sel, id)
 			sel.Select(
 				sql.As(run.C(automationrun.FieldVersionID), "version_id"),
 				sql.As(sel.C(automationsteprecord.FieldStepID), "step_id"),
@@ -629,4 +597,17 @@ func placeOfPath(place map[forkPath]int, k versionPath) int {
 		return pos
 	}
 	return len(place)
+}
+
+// joinRunsOf joins the step records sel reads to their runs, keeps the records of the Automation
+// id and returns the runs' table. The run's foreign key is composite: joined on both columns, the
+// runs stay in the scope's Workspace and the read takes the runs' Workspace and Automation index.
+func joinRunsOf(sel *sql.Selector, id int64) *sql.SelectTable {
+	run := sql.Table(automationrun.Table)
+	sel.Join(run).OnP(sql.And(
+		sql.ColumnsEQ(sel.C(automationsteprecord.FieldWorkspaceID), run.C(automationrun.FieldWorkspaceID)),
+		sql.ColumnsEQ(sel.C(automationsteprecord.FieldRunID), run.C(automationrun.FieldID)),
+	))
+	sel.Where(sql.EQ(run.C(automationrun.FieldAutomationID), id))
+	return run
 }

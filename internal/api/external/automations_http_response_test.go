@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -18,10 +19,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -160,9 +162,9 @@ func couponing(t *testing.T, env *testhelper.TestEnv, body string) (automationID
 	unfenced := func(ctx context.Context, _ *ent.Scoped, _ int64, effect func(context.Context) error) error {
 		return effect(ctx)
 	}
-	stepper := automations.NewStepExecution(env.Bus, env.OutboundModule(), testhelper.Module[*contacts.Module](env), unfenced, env.Cipher, hookAnswer{status: http.StatusOK, body: body}, time.Now)
+	stepper := automations.NewStepExecution(env.Bus, testhelper.Module[*outboundmessages.Module](env), testhelper.Module[*contacts.Module](env), unfenced, env.Cipher, hookAnswer{status: http.StatusOK, body: body}, time.Now)
 	_, err = stepper.ExecuteHTTP(ctx, s, automations.ExecuteHTTPInput{
-		RunID: runID, StepID: env.CurrentStepID(t, runID), Attempt: httpcall.Attempt{Number: 1, Limit: 3, CreatedAt: time.Now()},
+		RunID: runID, StepID: env.CurrentStepID(t, runID), Attempt: jobrun.Attempt{Number: 1, Limit: 3, CreatedAt: time.Now()},
 	})
 	require.NoError(t, err)
 	return a.ID, runID
@@ -185,13 +187,15 @@ func TestExternalEnrollmentsReturnTheKeptResponseWhileTheEnrollmentRuns(t *testi
 	ended, err := c.EnrollmentsGet(ctx, get)
 	require.NoError(t, err)
 
-	require.Len(t, running.HTTP, 1)
+	names := lo.Map(running.HTTP, func(r externalapi.KeptResponse, _ int) string { return r.Name })
+	require.Equal(t, []string{"coupon"}, names)
 	kept := running.HTTP[0]
 	assert.Equal(t, "coupon", kept.Name)
 	assert.Equal(t, int32(http.StatusOK), kept.Status)
 	assert.JSONEq(t, `"X1"`, string(kept.Body.Value["code"]))
 	assert.False(t, kept.Dropped.Set)
-	require.Len(t, listed.Items, 1)
+	listedIDs := lo.Map(listed.Items, func(e externalapi.EnrollmentResource, _ int) int64 { return int64(e.ID) })
+	require.Equal(t, []int64{runID}, listedIDs)
 	assert.Equal(t, running.HTTP, listed.Items[0].HTTP, "the list returns it too")
 	assert.Equal(t, externalapi.EnrollmentStatusExited, ended.Status)
 	assert.Empty(t, ended.HTTP, "cleared when it ended")
@@ -206,7 +210,8 @@ func TestExternalEnrollmentsSayWhyAnHTTPStepDroppedTheBody(t *testing.T) {
 	running, err := c.EnrollmentsGet(t.Context(), externalapi.EnrollmentsGetParams{AutomationId: entityIDString(automationID), EnrollmentId: entityIDString(runID)})
 
 	require.NoError(t, err)
-	require.Len(t, running.HTTP, 1)
+	names := lo.Map(running.HTTP, func(r externalapi.KeptResponse, _ int) string { return r.Name })
+	require.Equal(t, []string{"coupon"}, names)
 	assert.False(t, running.HTTP[0].Body.Set)
 	assert.Equal(t, externalapi.NewOptHttpBodyDropped(externalapi.HttpBodyDroppedNotObject), running.HTTP[0].Dropped)
 }

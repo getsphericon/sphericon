@@ -79,7 +79,8 @@ func TestAPasswordLoginIsRecordedInEachOfTheUsersWorkspaces(t *testing.T) {
 	require.ErrorIs(t, refused, login.ErrInvalidCredentials)
 	require.NoError(t, err)
 	assert.Equal(t, login.Authenticated, res.Outcome)
-	assert.Equal(t, map[int64]any{fixtures.AcmeID: users.LoginPassword, fixtures.GlobexID: users.LoginPassword}, r.logins(t, fixtures.MemberMaryID))
+	logins := r.logins(t, fixtures.MemberMaryID)
+	assert.Equal(t, map[int64]any{fixtures.AcmeID: users.LoginPassword, fixtures.GlobexID: users.LoginPassword}, logins)
 }
 
 // A User with a Second factor is not signed in by the password: the challenge is no login, and the
@@ -90,13 +91,15 @@ func TestTheSecondStepRecordsTheLoginByTheMethodThatBeganIt(t *testing.T) {
 	first, err := r.module.Password(t.Context(), fixtures.SecondFactorSamEmail, fixtures.SecondFactorSamPassword)
 	require.NoError(t, err)
 	require.Equal(t, login.SecondFactor, first.Outcome)
-	assert.Empty(t, r.logins(t, fixtures.SecondFactorSamID), "the challenge alone is not a login")
+	logins := r.logins(t, fixtures.SecondFactorSamID)
+	assert.Empty(t, logins, "the challenge alone is not a login")
 
 	second, err := r.module.SecondFactor(t.Context(), first.Challenge, samsCode(t))
 
 	require.NoError(t, err)
 	assert.Equal(t, users.LoginPassword, second.Method)
-	assert.Equal(t, map[int64]any{fixtures.GlobexID: users.LoginPassword, fixtures.UmbrellaID: users.LoginPassword}, r.logins(t, fixtures.SecondFactorSamID))
+	logins = r.logins(t, fixtures.SecondFactorSamID)
+	assert.Equal(t, map[int64]any{fixtures.GlobexID: users.LoginPassword, fixtures.UmbrellaID: users.LoginPassword}, logins)
 }
 
 // ADR 0048: a provider sign-in that finds a Second factor due hands the second step a challenge
@@ -116,17 +119,19 @@ func TestAProvidersChallengeCarriesItsMethodAndTimeToTheSecondStep(t *testing.T)
 	require.NoError(t, err)
 	assert.Equal(t, "google", res.Method)
 	assert.True(t, at.Equal(res.ProviderLoginAt), "the provider login's time, %v", res.ProviderLoginAt)
-	assert.Equal(t, map[int64]any{fixtures.GlobexID: "google", fixtures.UmbrellaID: "google"}, r.logins(t, fixtures.SecondFactorSamID))
+	logins := r.logins(t, fixtures.SecondFactorSamID)
+	assert.Equal(t, map[int64]any{fixtures.GlobexID: "google", fixtures.UmbrellaID: "google"}, logins)
 }
 
 // ADR 0030: an Unverified User is refused by the gate, and nothing is recorded.
 func TestTheVerificationGateRefusesAnUnverifiedUser(t *testing.T) {
 	r := newRig(t)
-	u, err := r.users.UserByLoginAddress(t.Context(), fixtures.FreshUnverifiedUserEmail)
+	u, err := r.users.UserByEmail(t.Context(), fixtures.FreshUnverifiedUserEmail)
 	require.NoError(t, err)
 
 	_, err = r.module.Password(t.Context(), fixtures.FreshUnverifiedUserEmail, "whatever")
 
 	require.ErrorIs(t, err, users.ErrEmailNotVerified)
-	assert.Empty(t, r.logins(t, u.ID))
+	logins := r.logins(t, u.ID)
+	assert.Empty(t, logins)
 }

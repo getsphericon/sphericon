@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/auditentry"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -16,23 +17,24 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func (h *harness) trySuspend(t *testing.T, c *staffeeapi.Client, id, reason string) (*staffeeapi.StaffWorkspaceChange, error) {
+func (h *harness) trySuspend(t *testing.T, c *staffeeapi.Client, id int64, reason string) (*staffeeapi.StaffWorkspaceChange, error) {
 	t.Helper()
 	return c.StaffWorkspacesSuspend(t.Context(), &staffeeapi.StaffSuspendInput{Reason: reason},
-		staffeeapi.StaffWorkspacesSuspendParams{WorkspaceId: staffeeapi.WorkspaceId(id)})
+		staffeeapi.StaffWorkspacesSuspendParams{WorkspaceId: staffeeapi.EntityId(id)})
 }
 
-func (h *harness) tryUnsuspend(t *testing.T, c *staffeeapi.Client, id string) (*staffeeapi.StaffWorkspaceChange, error) {
+func (h *harness) tryUnsuspend(t *testing.T, c *staffeeapi.Client, id int64) (*staffeeapi.StaffWorkspaceChange, error) {
 	t.Helper()
 	return c.StaffWorkspacesUnsuspend(t.Context(),
-		staffeeapi.StaffWorkspacesUnsuspendParams{WorkspaceId: staffeeapi.WorkspaceId(id)})
+		staffeeapi.StaffWorkspacesUnsuspendParams{WorkspaceId: staffeeapi.EntityId(id)})
 }
 
 // suspend is trySuspend for a call that is expected to succeed.
-func (h *harness) suspend(t *testing.T, c *staffeeapi.Client, id, reason string) *staffeeapi.StaffWorkspaceChange {
+func (h *harness) suspend(t *testing.T, c *staffeeapi.Client, id int64, reason string) *staffeeapi.StaffWorkspaceChange {
 	t.Helper()
 	res, err := h.trySuspend(t, c, id, reason)
 	require.NoError(t, err)
@@ -40,7 +42,7 @@ func (h *harness) suspend(t *testing.T, c *staffeeapi.Client, id, reason string)
 }
 
 // unsuspend is tryUnsuspend for a call that is expected to succeed.
-func (h *harness) unsuspend(t *testing.T, c *staffeeapi.Client, id string) *staffeeapi.StaffWorkspaceChange {
+func (h *harness) unsuspend(t *testing.T, c *staffeeapi.Client, id int64) *staffeeapi.StaffWorkspaceChange {
 	t.Helper()
 	res, err := h.tryUnsuspend(t, c, id)
 	require.NoError(t, err)
@@ -74,7 +76,7 @@ func TestAnStaffSuspendsAndUnsuspendsAWorkspace(t *testing.T) {
 	h := newHarness(t)
 	c, _ := h.staffSession(t)
 
-	res := h.suspend(t, c, fixtures.AcmePublicID, "abuse report")
+	res := h.suspend(t, c, fixtures.AcmeID, "abuse report")
 	assert.True(t, res.Changed)
 	require.False(t, res.Workspace.Suspension.IsNull())
 	s := res.Workspace.Suspension.Value
@@ -82,7 +84,7 @@ func TestAnStaffSuspendsAndUnsuspendsAWorkspace(t *testing.T) {
 	assert.Equal(t, strconv.Itoa(fixtures.StaffEnrolledID), s.Actor.ID.Value, "the session's StaffMember id is the actor")
 	assert.Equal(t, "abuse report", s.Reason.Value)
 
-	res = h.unsuspend(t, c, fixtures.AcmePublicID)
+	res = h.unsuspend(t, c, fixtures.AcmeID)
 	assert.True(t, res.Changed)
 	assert.True(t, res.Workspace.Suspension.IsNull())
 	assert.Nil(t, h.env.DB.Workspace.GetX(t.Context(), fixtures.AcmeID).SuspendedAt)
@@ -92,21 +94,23 @@ func TestSuspendingTwiceAndUnsuspendingAnActiveWorkspaceChangeNothing(t *testing
 	h := newHarness(t)
 	c, _ := h.staffSession(t)
 
-	again := h.unsuspend(t, c, fixtures.AcmePublicID)
+	again := h.unsuspend(t, c, fixtures.AcmeID)
 	assert.False(t, again.Changed, "an active Workspace stays as it was")
 
-	h.suspend(t, c, fixtures.AcmePublicID, "first")
-	second := h.suspend(t, c, fixtures.AcmePublicID, "second")
+	h.suspend(t, c, fixtures.AcmeID, "first")
+	second := h.suspend(t, c, fixtures.AcmeID, "second")
 	assert.False(t, second.Changed)
 	assert.Equal(t, "first", second.Workspace.Suspension.Value.Reason.Value, "the first reason stands")
-	assert.Len(t, h.env.SystemMail.Messages(), 1, "the owner is told once")
+	notices := h.env.SystemMail.Messages()
+	recipients := lo.Map(notices, func(m messaging.EmailMessage, _ int) string { return m.To })
+	assert.Equal(t, []string{fixtures.OwnerJohnEmail}, recipients, "the owner is told once")
 }
 
 func TestSuspendRequiresAReason(t *testing.T) {
 	h := newHarness(t)
 	c, _ := h.staffSession(t)
 
-	_, err := h.trySuspend(t, c, fixtures.AcmePublicID, "   ")
+	_, err := h.trySuspend(t, c, fixtures.AcmeID, "   ")
 	testhelper.StaffeeRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Nil(t, h.env.DB.Workspace.GetX(t.Context(), fixtures.AcmeID).SuspendedAt)
 }
@@ -115,9 +119,9 @@ func TestSuspendAndUnsuspendAnUnknownWorkspaceAreNotFound(t *testing.T) {
 	h := newHarness(t)
 	c, _ := h.staffSession(t)
 
-	_, err := h.trySuspend(t, c, "NoSuchId", "abuse")
+	_, err := h.trySuspend(t, c, 999999, "abuse")
 	testhelper.StaffeeRefusal(t, err, http.StatusNotFound)
-	_, err = h.tryUnsuspend(t, c, "NoSuchId")
+	_, err = h.tryUnsuspend(t, c, 999999)
 	testhelper.StaffeeRefusal(t, err, http.StatusNotFound)
 }
 
@@ -125,7 +129,7 @@ func TestSuspensionActionsNeedAnStaffSession(t *testing.T) {
 	h := newHarness(t)
 
 	_, err := h.env.StaffEnterpriseWithToken(t, "").StaffWorkspacesSuspend(t.Context(), &staffeeapi.StaffSuspendInput{Reason: "x"},
-		staffeeapi.StaffWorkspacesSuspendParams{WorkspaceId: fixtures.AcmePublicID})
+		staffeeapi.StaffWorkspacesSuspendParams{WorkspaceId: fixtures.AcmeID})
 	testhelper.StaffeeRefusal(t, err, http.StatusUnauthorized)
 	assert.Nil(t, h.env.DB.Workspace.GetX(t.Context(), fixtures.AcmeID).SuspendedAt)
 }
@@ -134,11 +138,11 @@ func TestSuspensionTellsTheOwnerAndKeepsTheStaffOffTheNotice(t *testing.T) {
 	h := newHarness(t)
 	c, _ := h.staffSession(t)
 
-	h.suspend(t, c, fixtures.AcmePublicID, "abuse report")
+	h.suspend(t, c, fixtures.AcmeID, "abuse report")
 
 	msgs := h.env.SystemMail.Messages()
-	require.Len(t, msgs, 1)
-	assert.Equal(t, fixtures.OwnerJohnEmail, msgs[0].To)
+	recipients := lo.Map(msgs, func(m messaging.EmailMessage, _ int) string { return m.To })
+	require.Equal(t, []string{fixtures.OwnerJohnEmail}, recipients)
 	assert.Contains(t, msgs[0].Text, "abuse report")
 	assert.NotContains(t, msgs[0].Text, fixtures.StaffEnrolledEmail)
 }
@@ -148,7 +152,7 @@ func TestSuspensionTellsTheOwnerAndKeepsTheStaffOffTheNotice(t *testing.T) {
 func TestSuspendingFreezesSendsThroughOutboundAndNothingElse(t *testing.T) {
 	h := newHarness(t)
 	c, _ := h.staffSession(t)
-	h.suspend(t, c, fixtures.AcmePublicID, "abuse report")
+	h.suspend(t, c, fixtures.AcmeID, "abuse report")
 
 	held := h.refusedSendOnAPI(t, "held@example.com", "a send is refused with a 4xx")
 	assert.Equal(t, "the message was not sent: sending is suspended for this workspace", held.Detail.Value)
@@ -159,20 +163,23 @@ func TestSuspendingFreezesSendsThroughOutboundAndNothingElse(t *testing.T) {
 	_, err = h.env.ExternalAnchor(t).ContactsList(t.Context(), externalapi.ContactsListParams{})
 	require.NoError(t, err)
 
-	h.unsuspend(t, c, fixtures.AcmePublicID)
+	h.unsuspend(t, c, fixtures.AcmeID)
 	h.sendOnAPI(t, "resumed@example.com")
 }
 
 func TestTheAuditEntryShowsSphericonStaffAndNeverTheStaffMember(t *testing.T) {
 	h := newHarness(t)
 	c, _ := h.staffSession(t)
-	h.suspend(t, c, fixtures.AcmePublicID, "abuse report")
+	h.suspend(t, c, fixtures.AcmeID, "abuse report")
 	h.env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 
-	page, err := h.env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceId: fixtures.AcmePublicID})
+	page, err := h.env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
+	stored := h.env.DB.Scoped(fixtures.AcmeID).AuditEntry().Query().
+		Where(auditentry.Action(events.ActionWorkspaceSuspend)).OnlyX(t.Context())
 	got := lo.Filter(page.Items, func(e siteapi.AuditEntryResource, _ int) bool { return e.Action == events.ActionWorkspaceSuspend })
-	require.Len(t, got, 1)
+	ids := lo.Map(got, func(e siteapi.AuditEntryResource, _ int) siteapi.EntityId { return e.ID })
+	require.Equal(t, []siteapi.EntityId{siteapi.EntityId(stored.ID)}, ids)
 	assert.Equal(t, "Sphericon staff", got[0].Actor.Name.Value)
 	assert.True(t, got[0].Actor.ID.IsNull())
 }

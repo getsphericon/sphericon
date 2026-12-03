@@ -66,9 +66,9 @@ func TestIdentifyReusesAnExistingContactAndDevice(t *testing.T) {
 	v, err := env.DB.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID("dev-known")).Only(ctx)
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.ContactAliceID, lo.FromPtr(v.ContactID))
-	n, err := env.DB.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.Email(fixtures.ContactAliceEmail)).Count(ctx)
-	require.NoError(t, err)
-	assert.Equal(t, 1, n, "no duplicate contact")
+	alice, err := env.DB.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.Email(fixtures.ContactAliceEmail)).Only(ctx)
+	require.NoError(t, err, "no duplicate contact")
+	assert.EqualValues(t, fixtures.ContactAliceID, alice.ID)
 }
 
 // An Identify that changes nothing writes nothing: the Contact keeps its revision and updated_at,
@@ -132,9 +132,9 @@ func TestAClaimLeavesAVisitorOfAnotherContactWhereItIs(t *testing.T) {
 	v, err := env.DB.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID("dev-claimed")).Only(ctx)
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.ContactAliceID, lo.FromPtr(v.ContactID), "the Visitor stays Alice's")
-	n, err := env.DB.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.Email("someone.else@example.com")).Count(ctx)
-	require.NoError(t, err)
-	assert.Equal(t, 1, n, "the claimed Contact is created")
+	claimed, err := env.DB.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.Email("someone.else@example.com")).Only(ctx)
+	require.NoError(t, err, "the claimed Contact is created")
+	assert.NotEqualValues(t, fixtures.ContactAliceID, claimed.ID, "a Contact of its own")
 }
 
 // A claim gives a Contact that exists no alias key (ADR 0171): Alice has no phone, and a claim
@@ -196,9 +196,9 @@ func TestIdentifyRefusesWhatCannotBeIdentified(t *testing.T) {
 
 	err = testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, env.DB.Scoped(fixtures.AcmeID), visitoridentification.Input{VisitorID: "dev-x"})
 	require.ErrorIs(t, err, contacts.ErrIdentityRequired)
-	n, err := env.DB.Visitor.Query().Where(visitor.VisitorID("dev-x")).Count(ctx)
+	devices, err := env.DB.Visitor.Query().Where(visitor.VisitorID("dev-x")).All(ctx)
 	require.NoError(t, err)
-	assert.Zero(t, n, "a refused identify leaves no device behind")
+	assert.Empty(t, devices, "a refused identify leaves no device behind")
 }
 
 // An Identify whose keys or browser guesses are longer than the contract allows is refused, every

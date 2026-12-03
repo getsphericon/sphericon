@@ -9,7 +9,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 	"github.com/go-faster/errors"
 	"github.com/ogen-go/ogen/conv"
 	ht "github.com/ogen-go/ogen/http"
@@ -144,9 +143,9 @@ type Invoker interface {
 	StaffSignupItemsListVersions(ctx context.Context, params StaffSignupItemsListVersionsParams) (*StaffLegalDocumentVersionList, error)
 	// StaffSignupItemsPublish invokes StaffSignupItems_publish operation.
 	//
-	// Publish the draft as a new version under a label: it takes effect at once, and is never changed or
-	// removed afterwards. An item without a draft is refused (422), a label the item already has (409); a
-	// deleted item is not found.
+	// Publish the draft as a new version under a label: sign-up asks for it at once, Users who signed up
+	// before are asked nothing, and it is never changed or removed afterwards. An item without a draft is
+	// refused (422), a label the item already has (409); a deleted item is not found.
 	//
 	// POST /signup-items/{id}/versions
 	StaffSignupItemsPublish(ctx context.Context, request *StaffLegalDocumentPublishInput, params StaffSignupItemsPublishParams) (*StaffSignupItemResource, error)
@@ -1629,8 +1628,8 @@ func (c *Client) sendStaffSignupItemsDelete(ctx context.Context, params StaffSig
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := publicid.ID(params.ID); true {
-				return e.EncodeValue(conv.TextToString(unwrapped))
+			if unwrapped := int64(params.ID); true {
+				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {
@@ -1763,8 +1762,8 @@ func (c *Client) sendStaffSignupItemsGet(ctx context.Context, params StaffSignup
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := publicid.ID(params.ID); true {
-				return e.EncodeValue(conv.TextToString(unwrapped))
+			if unwrapped := int64(params.ID); true {
+				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {
@@ -2011,8 +2010,8 @@ func (c *Client) sendStaffSignupItemsListVersions(ctx context.Context, params St
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := publicid.ID(params.ID); true {
-				return e.EncodeValue(conv.TextToString(unwrapped))
+			if unwrapped := int64(params.ID); true {
+				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {
@@ -2091,9 +2090,9 @@ func (c *Client) sendStaffSignupItemsListVersions(ctx context.Context, params St
 
 // StaffSignupItemsPublish invokes StaffSignupItems_publish operation.
 //
-// Publish the draft as a new version under a label: it takes effect at once, and is never changed or
-// removed afterwards. An item without a draft is refused (422), a label the item already has (409); a
-// deleted item is not found.
+// Publish the draft as a new version under a label: sign-up asks for it at once, Users who signed up
+// before are asked nothing, and it is never changed or removed afterwards. An item without a draft is
+// refused (422), a label the item already has (409); a deleted item is not found.
 //
 // POST /signup-items/{id}/versions
 func (c *Client) StaffSignupItemsPublish(ctx context.Context, request *StaffLegalDocumentPublishInput, params StaffSignupItemsPublishParams) (*StaffSignupItemResource, error) {
@@ -2148,8 +2147,8 @@ func (c *Client) sendStaffSignupItemsPublish(ctx context.Context, request *Staff
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := publicid.ID(params.ID); true {
-				return e.EncodeValue(conv.TextToString(unwrapped))
+			if unwrapped := int64(params.ID); true {
+				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {
@@ -2404,8 +2403,8 @@ func (c *Client) sendStaffSignupItemsSaveDraft(ctx context.Context, request *Sta
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := publicid.ID(params.ID); true {
-				return e.EncodeValue(conv.TextToString(unwrapped))
+			if unwrapped := int64(params.ID); true {
+				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {
@@ -2543,8 +2542,8 @@ func (c *Client) sendStaffSignupItemsUpdate(ctx context.Context, request *StaffS
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := publicid.ID(params.ID); true {
-				return e.EncodeValue(conv.TextToString(unwrapped))
+			if unwrapped := int64(params.ID); true {
+				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {

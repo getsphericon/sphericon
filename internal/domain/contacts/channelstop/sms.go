@@ -88,6 +88,41 @@ type HandStop struct {
 	At time.Time
 }
 
+// AcceptsHand reports whether an opt-out of source on channel may reach the Workspace by another
+// route, made the way via names (HandStop): of `everything` on every Channel; of `broadcasts` on email, and
+// on Telegram from an import, which keeps the scope a link recorded in the Workspace it came from
+// (ADR 0138); never narrower on sms, where a person stops every text.
+func AcceptsHand(channel channels.Channel, source, via string) bool {
+	switch source {
+	case eligibility.SourceEverything:
+		return true
+	case eligibility.SourceBroadcasts:
+		switch channel {
+		case channels.Email:
+			return true
+		case channels.Telegram:
+			return via == events.UnsubscribedByImported
+		case channels.SMS:
+			return false
+		}
+	}
+	return false
+}
+
+// Unsubscribe records an opt-out that reached the Workspace by another route on channel
+// (EmailUnsubscribe, SMSUnsubscribe, TelegramUnsubscribe).
+func (m *Module) Unsubscribe(ctx context.Context, s *ent.Scoped, channel channels.Channel, in HandStop) (*ent.Unsubscribe, error) {
+	switch channel {
+	case channels.Email:
+		return m.EmailUnsubscribe(ctx, s, in)
+	case channels.SMS:
+		return m.SMSUnsubscribe(ctx, s, in)
+	case channels.Telegram:
+		return m.TelegramUnsubscribe(ctx, s, in)
+	}
+	return nil, fmt.Errorf("channelstop: no opt-out on channel %q", channel)
+}
+
 // SMSUnsubscribe records an SMS opt-out that reached the Workspace by another route: the number
 // gets no more texts, whichever sender. Such an opt-out is Channel-wide, so only the `everything`
 // source is accepted. Idempotent.
@@ -96,7 +131,7 @@ func (m *Module) SMSUnsubscribe(ctx context.Context, s *ent.Scoped, in HandStop)
 	if err != nil {
 		return nil, err
 	}
-	if in.Source != eligibility.SourceEverything {
+	if !AcceptsHand(channels.SMS, in.Source, in.Via) {
 		return nil, ErrSMSSource
 	}
 	stop := &events.SmsStopObserved{Phone: number, Via: in.Via, ObservedAt: in.At}

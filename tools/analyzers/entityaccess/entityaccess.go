@@ -61,6 +61,9 @@ const eventsPath = tier.Module + "internal/infra/events"
 // automationsPath is the package of the automations module, which owns several tables.
 const automationsPath = "internal/domain/orchestration/automations"
 
+// broadcastsPath is the package of the broadcasts module, which owns several tables.
+const broadcastsPath = "internal/domain/orchestration/broadcasts"
+
 // rulesPath is the package of the rules module, which owns several tables.
 const rulesPath = "internal/domain/orchestration/rules"
 
@@ -82,6 +85,7 @@ var owners = map[string]string{
 	"Automation":                    automationsPath,
 	"AutomationAuthor":              automationsPath,
 	"AutomationFigure":              automationsPath,
+	"AutomationFigureSkip":          automationsPath,
 	"AutomationRun":                 automationsPath,
 	"AutomationSkippedEntry":        automationsPath,
 	"AutomationOccurrenceCursor":    automationsPath,
@@ -89,10 +93,11 @@ var owners = map[string]string{
 	"AutomationVersion":             automationsPath,
 	"Binding":                       "internal/domain/contacts/bindings",
 	"BrandKit":                      "internal/domain/content/brandkits",
-	"Broadcast":                     "internal/domain/orchestration/broadcasts",
-	"BroadcastAuthor":               "internal/domain/orchestration/broadcasts",
-	"BroadcastFigure":               "internal/domain/orchestration/broadcasts",
-	"BroadcastRecipient":            "internal/domain/orchestration/broadcasts",
+	"Broadcast":                     broadcastsPath,
+	"BroadcastAuthor":               broadcastsPath,
+	"BroadcastFigure":               broadcastsPath,
+	"BroadcastFigureSkip":           broadcastsPath,
+	"BroadcastRecipient":            broadcastsPath,
 	"CapturedMessage":               "internal/domain/sending/capturedmessages",
 	"Confirmation":                  "internal/domain/contacts/confirmations",
 	"ConsentRecord":                 "internal/domain/identity/consentrecords",
@@ -143,6 +148,7 @@ var owners = map[string]string{
 	"PendingSignup":                 "internal/domain/identity/users",
 	"PrivateRelayRange":             "internal/domain/sending/privaterelayranges",
 	"ProviderLimiter":               "internal/domain/sending/providerlimit",
+	"RecipientDomain":               "internal/domain/sending/mailboxproviders",
 	"RecoveryCode":                  "internal/domain/identity/secondfactors",
 	"Rule":                          rulesPath,
 	"RuleAuthor":                    rulesPath,

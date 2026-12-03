@@ -8,7 +8,6 @@ import (
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -61,18 +60,11 @@ func (w *EvaluateTriggerWorker) Work(ctx context.Context, job *river.Job[Evaluat
 	if job.Args.OccurredAt.IsZero() || job.Args.SourceID == "" {
 		return errTriggerWithoutEvent
 	}
-	// Job entry point (ADR 0017): the scope is built from the loaded contact's
-	// Workspace, not from the job argument.
-	// Only its Workspace is read: the module reads the Contact again in its own scope.
-	c, err := w.ent.Contact.Query().Where(contact.ID(job.Args.ContactID)).Select(contact.FieldWorkspaceID).Only(ctx)
-	if ent.IsNotFound(err) {
-		return nil // contact deleted since enqueue; nothing to enroll
-	}
-	if err != nil {
+	// Job entry point (ADR 0017): the scope is built from the loaded Contact's Workspace, not
+	// from the job argument. A Contact deleted since the Event was recorded enrolls nobody.
+	s, err := contactScope(ctx, w.ent, job.Args.ContactID, job.Args.WorkspaceID)
+	if err != nil || s == nil {
 		return err
-	}
-	if c.WorkspaceID != job.Args.WorkspaceID {
-		return nil // stale or forged job args; never enroll across Workspaces
 	}
 	args := job.Args
 	// The Automations the Event's chain passed through ride in the job's metadata, as its
@@ -81,7 +73,7 @@ func (w *EvaluateTriggerWorker) Work(ctx context.Context, job *river.Job[Evaluat
 		Action: args.Action, SourceID: args.SourceID, OccurredAt: args.OccurredAt, SendLocked: args.SendLocked,
 		Chain: events.AutomationsOf(ctx),
 	}
-	return w.steps.OnEvent(ctx, w.ent.Scoped(c.WorkspaceID), automations.OnEventInput{ContactID: c.ID, Event: ev})
+	return w.steps.OnEvent(ctx, s, automations.OnEventInput{ContactID: args.ContactID, Event: ev})
 }
 
 // --- run a step: the adapter of the Automations module's Step execution ---
@@ -101,13 +93,9 @@ func NewRunStepWorker(client *ent.Client, mod *automations.StepExecution) *RunSt
 
 func (w *RunStepWorker) Work(ctx context.Context, job *river.Job[automations.RunStepArgs]) error {
 	// Job entry point (ADR 0017): the scope is built from the loaded Enrollment's Workspace.
-	// One erased with its Contact after the job was queued (ADR 0021) ends the job quietly.
-	run, err := w.ent.AutomationRun.Get(ctx, job.Args.RunID)
-	if ent.IsNotFound(err) {
-		return nil
-	}
-	if err != nil {
+	s, err := runScope(ctx, w.ent, job.Args.RunID)
+	if err != nil || s == nil {
 		return err
 	}
-	return w.mod.Step(ctx, w.ent.Scoped(run.WorkspaceID), run.ID, job.Args.StepID)
+	return w.mod.Step(ctx, s, job.Args.RunID, job.Args.StepID)
 }

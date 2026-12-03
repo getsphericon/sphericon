@@ -62,7 +62,8 @@ func TestGuardLetsABinaryOfTheDatabasesMajorStart(t *testing.T) {
 	sqlDB := migratedAt(t, 3, "v0.5.2")
 
 	require.NoError(t, guard("v0.6.0", false).Check(t.Context(), sqlDB))
-	assert.Equal(t, db.SchemaState{Major: 3, Floor: "v0.5.2"}, heldState(t, sqlDB))
+	held := heldState(t, sqlDB)
+	assert.Equal(t, db.SchemaState{Major: 3, Floor: "v0.5.2"}, held)
 }
 
 func TestGuardRefusesABinaryOlderThanTheFloorAndNamesTheRelease(t *testing.T) {
@@ -75,7 +76,8 @@ func TestGuardRefusesABinaryOlderThanTheFloorAndNamesTheRelease(t *testing.T) {
 	assert.Contains(t, err.Error(), "sphericon v0.5.1 (commit abc1234, built 2026-10-18T10:00:00Z)")
 	assert.Contains(t, err.Error(), "v0.5.2 or newer")
 	assert.Contains(t, err.Error(), db.UpgradeGuideURL)
-	assert.Equal(t, db.SchemaState{Major: 3, Floor: "v0.5.2"}, heldState(t, sqlDB))
+	held := heldState(t, sqlDB)
+	assert.Equal(t, db.SchemaState{Major: 3, Floor: "v0.5.2"}, held)
 }
 
 // The last release of a Major is the floor of the next one: it runs on the next schema.
@@ -83,7 +85,8 @@ func TestGuardLetsTheLastReleaseOfAMajorStartOnTheNextMajorsSchema(t *testing.T)
 	sqlDB := migratedAt(t, 3, "v0.5.2")
 
 	require.NoError(t, guard("v0.5.2", false).Check(t.Context(), sqlDB))
-	assert.Equal(t, db.SchemaState{Major: 3, Floor: "v0.5.2"}, heldState(t, sqlDB))
+	held := heldState(t, sqlDB)
+	assert.Equal(t, db.SchemaState{Major: 3, Floor: "v0.5.2"}, held)
 }
 
 func TestGuardRefusesASkippedMajorAndNamesTheReleaseToInstallFirst(t *testing.T) {
@@ -96,7 +99,8 @@ func TestGuardRefusesASkippedMajorAndNamesTheReleaseToInstallFirst(t *testing.T)
 	assert.Contains(t, err.Error(), "install v0.4.7 first")
 	assert.Contains(t, err.Error(), "sphericon v0.6.0 (commit abc1234")
 	assert.Contains(t, err.Error(), db.UpgradeGuideURL)
-	assert.Equal(t, db.SchemaState{Major: 1, Floor: "v0.0.0"}, heldState(t, sqlDB))
+	held := heldState(t, sqlDB)
+	assert.Equal(t, db.SchemaState{Major: 1, Floor: "v0.0.0"}, held)
 }
 
 func TestGuardRefusesOneMajorAheadAndNamesMigrateUnlessAutoMigrateIsOn(t *testing.T) {
@@ -110,7 +114,8 @@ func TestGuardRefusesOneMajorAheadAndNamesMigrateUnlessAutoMigrateIsOn(t *testin
 	assert.Contains(t, err.Error(), db.UpgradeGuideURL)
 
 	require.NoError(t, guard("v0.6.0", true).Check(t.Context(), sqlDB))
-	assert.Equal(t, db.SchemaState{Major: 2, Floor: "v0.4.7"}, heldState(t, sqlDB))
+	held := heldState(t, sqlDB)
+	assert.Equal(t, db.SchemaState{Major: 2, Floor: "v0.4.7"}, held)
 }
 
 func TestGuardRefusesPendingMigrationsAndNamesMigrateUnlessAutoMigrateIsOn(t *testing.T) {
@@ -166,7 +171,8 @@ func TestGuardRefusesADatabaseOfAMajorBeforeTheTableAndNamesANewDatabase(t *test
 		assert.Contains(t, err.Error(), "mise run db:reset")
 		assert.Contains(t, err.Error(), db.UpgradeGuideURL)
 	}
-	assert.Equal(t, db.SchemaState{Major: 2, Floor: "v0.4.7"}, heldState(t, sqlDB))
+	held := heldState(t, sqlDB)
+	assert.Equal(t, db.SchemaState{Major: 2, Floor: "v0.4.7"}, held)
 }
 
 // A database a release before the collapse left (Major 3, the typed Conditions on main before it)
@@ -215,5 +221,6 @@ func TestGuardLetsADevelopmentBuildStart(t *testing.T) {
 func TestReadStateOnADatabaseWithoutTheRowIsMajorOne(t *testing.T) {
 	sqlDB := openEmpty(t)
 
-	assert.Equal(t, db.SchemaState{Major: 1, Floor: "v0.0.0"}, heldState(t, sqlDB))
+	held := heldState(t, sqlDB)
+	assert.Equal(t, db.SchemaState{Major: 1, Floor: "v0.0.0"}, held)
 }

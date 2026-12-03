@@ -1,30 +1,18 @@
-import {
-  Box,
-  EmptyState,
-  Alert,
-  Badge,
-  Button,
-  Code,
-  Group,
-  Menu,
-  Modal,
-  Stack,
-  TextInput,
-  Title,
-} from '@mantine/core'
+import { Box, EmptyState, Badge, Button, Group, Menu, Modal, Stack, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useDisclosure } from '@mantine/hooks'
+import { IconBan, IconPencil } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { DataTable } from 'mantine-datatable'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { CopyTextButton } from '../../components/CopyTextButton.tsx'
+import { DataTable } from '../../components/DataTable.tsx'
+import { AddButton, PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { ScopesBadge } from '../../components/ScopesBadge.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
-import { TableActions } from '../../components/TableActions.tsx'
+import { TableRefresh } from '../../components/TableRefresh.tsx'
 import {
   siteTokensCreateMutation,
   siteTokensDeleteMutation,
@@ -37,6 +25,7 @@ import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import type { FieldColumn } from '../../utils/tableColumns.ts'
+import { OneTimeSecret } from './OneTimeSecret.tsx'
 import { ScopePicker } from './ScopePicker.tsx'
 
 // Scopes offered in the UI: the contract's ApiTokenScope vocabulary.
@@ -99,10 +88,17 @@ function ApiKeysTable({
             return (
               <Group justify="flex-end">
                 <RowActionsMenu>
-                  <Menu.Item onClick={() => onRename(record)}>
+                  <Menu.Item
+                    leftSection={<IconPencil size={16} />}
+                    onClick={() => onRename(record)}
+                  >
                     {t(($) => $.settings.tokens.rename)}
                   </Menu.Item>
-                  <Menu.Item color="red" onClick={() => onRevoke(record)}>
+                  <Menu.Item
+                    leftSection={<IconBan size={16} />}
+                    color="red"
+                    onClick={() => onRevoke(record)}
+                  >
                     {t(($) => $.settings.tokens.revoke)}
                   </Menu.Item>
                 </RowActionsMenu>
@@ -173,27 +169,26 @@ export function ApiKeysSection({
 
   return (
     <Box>
-      <Group justify="space-between" mb="sm">
-        <Title order={4}>{t(($) => $.settings.apiKeysTitle)}</Title>
+      <PageHeader order={4} title={t(($) => $.settings.tokens.title)}>
         {canManage ? (
-          <Button size="xs" onClick={openCreate}>
-            {t(($) => $.settings.tokens.create)}
-          </Button>
+          <AddButton label={t(($) => $.settings.tokens.add)} onClick={openCreate} />
         ) : null}
-      </Group>
+      </PageHeader>
 
-      <TableActions queryKey={siteTokensListOptions({ path: { workspaceId } }).queryKey} />
-      <QueryBoundary
-        fallback={<TableSkeleton />}
-        errorTitle={t(($) => $.settings.tokens.loadError)}
-      >
-        <ApiKeysTable
-          workspaceId={workspaceId}
-          canManage={canManage}
-          onRename={openRename}
-          onRevoke={onRevoke}
-        />
-      </QueryBoundary>
+      <Stack>
+        <TableRefresh queryKey={siteTokensListOptions({ path: { workspaceId } }).queryKey} />
+        <QueryBoundary
+          fallback={<TableSkeleton />}
+          errorTitle={t(($) => $.settings.tokens.loadError)}
+        >
+          <ApiKeysTable
+            workspaceId={workspaceId}
+            canManage={canManage}
+            onRename={openRename}
+            onRevoke={onRevoke}
+          />
+        </QueryBoundary>
+      </Stack>
 
       <Modal
         opened={renaming !== null}
@@ -225,12 +220,7 @@ export function ApiKeysSection({
       </Modal>
       <Modal opened={createOpened} onClose={closeCreate} title={t(($) => $.settings.tokens.create)}>
         {newSecret ? (
-          <Alert color="yellow" title={t(($) => $.settings.tokens.secretNotice)}>
-            <Group align="center" gap="sm" wrap="nowrap">
-              <Code>{newSecret}</Code>
-              <CopyTextButton value={newSecret} size="compact-xs" />
-            </Group>
-          </Alert>
+          <OneTimeSecret title={t(($) => $.settings.tokens.secretNotice)} value={newSecret} />
         ) : (
           <form
             onSubmit={form.onSubmit((values) =>

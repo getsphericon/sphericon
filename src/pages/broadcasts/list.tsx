@@ -1,37 +1,39 @@
 import { Button, Group, Menu, Stack, Text } from '@mantine/core'
+import { useDisclosure } from '@mantine/hooks'
+import { IconArchive, IconArchiveOff, IconChartBar, IconPencil, IconX } from '@tabler/icons-react'
 import { useNavigate } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ArchiveViewControl } from '../../components/ArchiveViewControl.tsx'
 import { FilterSelect } from '../../components/FilterInputs.tsx'
+import { OpenFigure } from '../../components/openFigure/OpenFigure.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
-import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
+import { AddButton } from '../../components/PageHeader.tsx'
+import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { ActiveTableFilters } from '../../components/TableFilters.tsx'
+import { useTableSearch } from '../../components/useTableSearch.tsx'
 import {
   siteBroadcastsArchiveMutation,
-  siteBroadcastsListOptions,
   siteBroadcastsUnarchiveMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteBroadcastResource } from '../../generated/site/types.gen.ts'
 import { zBroadcastChannel, zBroadcastStatus } from '../../generated/site/zod.gen.ts'
-import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as broadcastsEditRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/edit.tsx'
 import { Route as broadcastsReportRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.tsx'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
-import { Route as broadcastsCreateRoute } from '../../routes/workspaces/$workspaceId/broadcasts/new.tsx'
 import { withPage } from '../../searchSchemas.ts'
-import { messageRevenueCells } from '../../utils/messageRevenue.tsx'
+import { broadcastsListQuery } from '../../utils/listQueries.ts'
 import type { FieldColumn } from '../../utils/tableColumns.ts'
 import { BroadcastHoldBadge } from './BroadcastHold.tsx'
 import { BroadcastStatusBadge } from './BroadcastStatusBadge.tsx'
 import { useCancelBroadcast } from './cancelBroadcast.tsx'
+import { CreateBroadcastModal } from './CreateBroadcastModal.tsx'
 
 export function BroadcastsListPage() {
   const { t } = useTranslation()
-  const { locale } = useFormat()
   const { workspaceId } = broadcastsRoute.useParams()
   const navigate = useNavigate()
 
@@ -46,15 +48,21 @@ export function BroadcastsListPage() {
     errorTitle: t(($) => $.alerts.broadcastRestoreErrorTitle),
   })
   const cancelBroadcast = useCancelBroadcast(workspaceId)
-  const { archived = false, channel, status, page } = broadcastsRoute.useSearch()
+  const [createOpened, { open: openCreate, close: closeCreate }] = useDisclosure(false)
+  const search = broadcastsRoute.useSearch()
+  const { archived, name, channel, status } = search
   const routeNavigate = broadcastsRoute.useNavigate()
   // The filters a change keeps; a change starts again from the first page.
   const changeFilter = (patch: Partial<ReturnType<typeof broadcastsRoute.useSearch>>) =>
     void routeNavigate({
-      search: (prev) => ({ ...prev, ...patch, page: undefined }),
+      search: (prev) => ({ ...prev, ...patch, page: 1 }),
       replace: true,
-      viewTransition: false,
     })
+  const textFilter = useTableSearch(
+    name,
+    t(($) => $.broadcasts.searchPlaceholder),
+    (value) => changeFilter({ name: value }),
+  )
   const activeFilters = []
   if (channel) {
     activeFilters.push({
@@ -80,24 +88,24 @@ export function BroadcastsListPage() {
   let empty: { title: string; action?: ReactNode } = {
     title: t(($) => $.broadcasts.noRecords),
     action: (
-      <ButtonLink variant="default" to={broadcastsCreateRoute.to} params={{ workspaceId }}>
+      <Button variant="default" onClick={openCreate}>
         {t(($) => $.broadcasts.addBroadcast)}
-      </ButtonLink>
+      </Button>
     ),
   }
-  if (channel || status) {
+  if (name || channel || status) {
     empty = {
       title: t(($) => $.broadcasts.noMatches),
       action: (
         <Button
           variant="default"
-          onClick={() =>
+          onClick={() => {
+            textFilter.header.onClearDraft()
             void routeNavigate({
               search: {},
               replace: true,
-              viewTransition: false,
             })
-          }
+          }}
         >
           {t(($) => $.table.clearFilter)}
         </Button>
@@ -109,37 +117,22 @@ export function BroadcastsListPage() {
 
   return (
     <Stack flex={1}>
+      <CreateBroadcastModal opened={createOpened} onClose={closeCreate} />
       <PagedTable
-        page={page}
-        onPageChange={(next) =>
-          void routeNavigate({ search: withPage(next), viewTransition: false })
-        }
-        options={(query) =>
-          siteBroadcastsListOptions({
-            path: { workspaceId },
-            query: {
-              ...query,
-              archived,
-              ...(channel && { channel }),
-              ...(status && { status: [status] }),
-            },
-          })
-        }
+        onPageChange={(next) => void routeNavigate({ search: withPage(next) })}
+        options={broadcastsListQuery(workspaceId, search)}
         loadErrorTitle={t(($) => $.alerts.broadcastLoadErrorTitle)}
         collection={t(($) => $.nav.broadcasts)}
         pageHeader={{
-          actions: (
-            <ButtonLink to={broadcastsCreateRoute.to} params={{ workspaceId }}>
-              {t(($) => $.broadcasts.addBroadcast)}
-            </ButtonLink>
-          ),
+          add: <AddButton label={t(($) => $.broadcasts.addBroadcast)} onClick={openCreate} />,
           view: (
             <ArchiveViewControl
               archived={archived}
-              onChange={(next) => changeFilter({ archived: next || undefined })}
+              onChange={(next) => changeFilter({ archived: next })}
             />
           ),
           toolbar: <ActiveTableFilters filters={activeFilters} />,
+          ...textFilter.header,
         }}
         empty={empty}
         onRowClick={(record) =>
@@ -224,32 +217,13 @@ export function BroadcastsListPage() {
           {
             accessor: 'recipients',
             title: t(($) => $.broadcasts.recipientsLabel),
-            textAlign: 'right',
             render: (record) => record.stats.recipientsTotal,
           },
           {
             accessor: 'opened',
             title: t(($) => $.broadcasts.openedLabel),
-            textAlign: 'right',
-            render: (record) => record.stats.openedCount ?? '–',
-          },
-          {
-            accessor: 'orders',
-            title: t(($) => $.messageRevenue.orders),
-            textAlign: 'right',
-            render: (record) => messageRevenueCells(record.stats, locale).orders,
-          },
-          {
-            accessor: 'revenue',
-            title: t(($) => $.messageRevenue.revenue),
-            textAlign: 'right',
-            render: (record) => messageRevenueCells(record.stats, locale).revenue,
-          },
-          {
-            accessor: 'revenuePerRecipient',
-            title: t(($) => $.messageRevenue.perRecipient),
-            textAlign: 'right',
-            render: (record) => messageRevenueCells(record.stats, locale).perRecipient,
+            render: (record) =>
+              record.stats.openedCount ? <OpenFigure figure={record.stats.openedCount} /> : '–',
           },
           {
             accessor: 'actions',
@@ -258,12 +232,14 @@ export function BroadcastsListPage() {
               <Group justify="flex-end">
                 <RowActionsMenu>
                   <MenuItemLink
+                    leftSection={<IconChartBar size={16} />}
                     to={broadcastsReportRoute.to}
                     params={{ workspaceId, broadcastId: record.id }}
                   >
                     {t(($) => $.broadcasts.report)}
                   </MenuItemLink>
                   <MenuItemLink
+                    leftSection={<IconPencil size={16} />}
                     disabled={record.status !== 'draft' || Boolean(record.archivedAt)}
                     to={broadcastsEditRoute.to}
                     params={{ workspaceId, broadcastId: record.id }}
@@ -271,7 +247,11 @@ export function BroadcastsListPage() {
                     {t(($) => $.actions.edit)}
                   </MenuItemLink>
                   {record.status === 'sending' && (
-                    <Menu.Item color="red" onClick={() => cancelBroadcast(record)}>
+                    <Menu.Item
+                      leftSection={<IconX size={16} />}
+                      color="red"
+                      onClick={() => cancelBroadcast(record)}
+                    >
                       {t(($) => $.broadcasts.cancel.action)}
                     </Menu.Item>
                   )}
@@ -279,6 +259,7 @@ export function BroadcastsListPage() {
                     record.status !== 'sending' &&
                     (record.archivedAt ? (
                       <Menu.Item
+                        leftSection={<IconArchiveOff size={16} />}
                         onClick={() =>
                           restoreBroadcast.mutate({ path: { workspaceId, id: record.id } })
                         }
@@ -287,6 +268,7 @@ export function BroadcastsListPage() {
                       </Menu.Item>
                     ) : (
                       <Menu.Item
+                        leftSection={<IconArchive size={16} />}
                         onClick={() =>
                           archiveBroadcast.mutate({ path: { workspaceId, id: record.id } })
                         }

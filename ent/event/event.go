@@ -3,6 +3,7 @@
 package event
 
 import (
+	"fmt"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -42,6 +43,8 @@ const (
 	FieldEmailRunAt = "email_run_at"
 	// FieldMachine holds the string denoting the machine field in the database.
 	FieldMachine = "machine"
+	// FieldPrunedMessageTracking holds the string denoting the pruned_message_tracking field in the database.
+	FieldPrunedMessageTracking = "pruned_message_tracking"
 	// FieldCaptured holds the string denoting the captured field in the database.
 	FieldCaptured = "captured"
 	// FieldBroadcastID holds the string denoting the broadcast_id field in the database.
@@ -124,6 +127,7 @@ var Columns = []string{
 	FieldOccurredAt,
 	FieldEmailRunAt,
 	FieldMachine,
+	FieldPrunedMessageTracking,
 	FieldCaptured,
 	FieldBroadcastID,
 	FieldAutomationID,
@@ -164,6 +168,29 @@ var (
 	// DefaultSendLocked holds the default value on creation for the "send_locked" field.
 	DefaultSendLocked bool
 )
+
+// PrunedMessageTracking defines the type for the "pruned_message_tracking" enum field.
+type PrunedMessageTracking string
+
+// PrunedMessageTracking values.
+const (
+	PrunedMessageTrackingTracked   PrunedMessageTracking = "tracked"
+	PrunedMessageTrackingUntracked PrunedMessageTracking = "untracked"
+)
+
+func (pmt PrunedMessageTracking) String() string {
+	return string(pmt)
+}
+
+// PrunedMessageTrackingValidator is a validator for the "pruned_message_tracking" field enum values. It is called by the builders before save.
+func PrunedMessageTrackingValidator(pmt PrunedMessageTracking) error {
+	switch pmt {
+	case PrunedMessageTrackingTracked, PrunedMessageTrackingUntracked:
+		return nil
+	default:
+		return fmt.Errorf("event: invalid enum value for pruned_message_tracking field: %q", pmt)
+	}
+}
 
 // OrderOption defines the ordering options for the Event queries.
 type OrderOption func(*sql.Selector)
@@ -236,6 +263,11 @@ func ByEmailRunAt(opts ...sql.OrderTermOption) OrderOption {
 // ByMachine orders the results by the machine field.
 func ByMachine(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldMachine, opts...).ToFunc()
+}
+
+// ByPrunedMessageTracking orders the results by the pruned_message_tracking field.
+func ByPrunedMessageTracking(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPrunedMessageTracking, opts...).ToFunc()
 }
 
 // ByCaptured orders the results by the captured field.
@@ -367,3 +399,8 @@ const (
 	ReadsOf_HasAutomationVersionWith = "AutomationVersion"
 	ReadsOf_ByAutomationVersionField = "AutomationVersion"
 )
+
+// Values is every value of the PrunedMessageTracking enum, in the schema's order.
+func (PrunedMessageTracking) Values() []string {
+	return []string{"tracked", "untracked"}
+}

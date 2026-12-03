@@ -91,7 +91,10 @@ type Detector struct {
 	source Source
 	now    func() time.Time
 
+	// mu guards the table and its moments; reload is held by the one hit that reads the table again,
+	// so the others keep serving the last table meanwhile instead of waiting on the read.
 	mu       sync.RWMutex
+	reload   sync.Mutex
 	ranges   *bart.Lite
 	loadedAt time.Time
 	// retryAt is when a failed read may be tried again.
@@ -159,29 +162,32 @@ func crawlerVerdict(userAgent string, kind Kind) bool {
 	return false
 }
 
-// loaded is the in-memory copy of the table, read again when it is older than reloadAfter. A
-// read that fails is logged and keeps serving the last table (nil before the first good read),
-// and is tried again after reloadRetry rather than on every hit.
+// loaded is the in-memory copy of the table, read again when it is older than reloadAfter. One hit
+// reads it while the others keep serving the last table; only the first read, with no table yet,
+// is waited for. A read that fails is logged and keeps serving the last table (nil before the first
+// good read), and is tried again after reloadRetry rather than on every hit.
 func (d *Detector) loaded(ctx context.Context) *bart.Lite {
-	d.mu.RLock()
-	ranges, at := d.ranges, d.loadedAt
-	d.mu.RUnlock()
-	if ranges != nil && d.now().Sub(at) < reloadAfter {
+	ranges, current := d.current()
+	if current {
 		return ranges
 	}
-	d.mu.Lock()
-	defer d.mu.Unlock()
-	if d.ranges != nil && d.now().Sub(d.loadedAt) < reloadAfter {
-		return d.ranges
+	if ranges == nil {
+		d.reload.Lock()
+	} else if !d.reload.TryLock() {
+		return ranges
 	}
-	if d.now().Before(d.retryAt) {
-		return d.ranges
+	defer d.reload.Unlock()
+	// Another hit may have read it while this one waited.
+	if ranges, current = d.current(); current {
+		return ranges
 	}
 	rows, err := d.client.PrivateRelayRange.Query().Select(privaterelayrange.FieldCidr).Strings(ctx)
 	if err != nil {
 		slog.ErrorContext(ctx, "machine: the Private Relay ranges cannot be read, the last table keeps serving", "err", err)
+		d.mu.Lock()
 		d.retryAt = d.now().Add(reloadRetry)
-		return d.ranges
+		d.mu.Unlock()
+		return ranges
 	}
 	table := new(bart.Lite)
 	for _, cidr := range rows {
@@ -189,8 +195,19 @@ func (d *Detector) loaded(ctx context.Context) *bart.Lite {
 			table.Insert(p)
 		}
 	}
+	d.mu.Lock()
 	d.ranges, d.loadedAt = table, d.now()
+	d.mu.Unlock()
 	return table
+}
+
+// current is the table in memory and whether it serves as it is: read within reloadAfter, or a
+// failed read too recent to try again.
+func (d *Detector) current() (*bart.Lite, bool) {
+	d.mu.RLock()
+	defer d.mu.RUnlock()
+	now := d.now()
+	return d.ranges, (d.ranges != nil && now.Sub(d.loadedAt) < reloadAfter) || now.Before(d.retryAt)
 }
 
 // Refresh replaces the stored ranges with the published list. A failure of any kind, a fetch

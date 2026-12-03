@@ -110,7 +110,7 @@ namespace SitePersonalTokens {
   @get
   @route("/workspaces/{workspaceId}/personal-token-scopes")
   @requiresPermissions(#[])
-  op grantableScopes(@path workspaceId: WorkspaceId):
+  op grantableScopes(@path workspaceId: EntityId):
     | {
         @statusCode statusCode: 200;
         @body body: PersonalScope[];

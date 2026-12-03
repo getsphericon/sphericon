@@ -1,0 +1,78 @@
+id: no-go-quantity-assertions
+language: Go
+severity: error
+message: Select the expected entities and assert their identity, contents or state.
+files:
+  - '**/*_test.go'
+  - 'e2e/**/*.go'
+  - 'internal/testhelper/**/*.go'
+utils:
+  assertion:
+    kind: call_expression
+    has:
+      field: function
+      regex: '^(assert|require)\.'
+  quantity:
+    any:
+      - pattern: len($ITEMS)
+      - pattern:
+          context: 'func f() { return $ENV.QueuedCount($$$ARGS) }'
+          selector: call_expression
+      - pattern:
+          context: 'func f() { return $QUERY.CountX($CTX) }'
+          selector: call_expression
+      - pattern:
+          context: 'func f() { return $QUERY.Count($CTX) }'
+          selector: call_expression
+rule:
+  # A fuzz target states properties of whatever the input produced: a bound on the size of the
+  # result is such a property, and there is no expected entity to select.
+  not:
+    inside:
+      stopBy: end
+      kind: call_expression
+      has:
+        field: function
+        regex: '\.Fuzz$'
+  any:
+    - kind: call_expression
+      has:
+        field: function
+        regex: '^(assert|require)\.Lenf?$'
+    - matches: quantity
+      inside:
+        stopBy:
+          any:
+            - kind: index_expression
+            - kind: slice_expression
+            - kind: func_literal
+            - kind: call_expression
+        matches: assertion
+    - all:
+        - any:
+            - pattern:
+                context: 'func f() { $N, $ERR := $VALUE }'
+                selector: short_var_declaration
+            - pattern: $N := $VALUE
+            - pattern: $N = $VALUE
+        - has:
+            field: right
+            has:
+              any:
+                - matches: quantity
+                - kind: binary_expression
+                  has:
+                    matches: quantity
+        - precedes:
+            stopBy: end
+            kind: expression_statement
+            has:
+              matches: assertion
+              has:
+                field: arguments
+                has:
+                  any:
+                    - pattern: $N
+                    - kind: binary_expression
+                      has:
+                        pattern: $N

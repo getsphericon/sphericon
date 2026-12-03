@@ -56,7 +56,7 @@ func TestExternalEmailsSendIsHeldWhileTheWorkspaceIsSuspended(t *testing.T) {
 	held := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Equal(t, "the message was not sent: sending is suspended for this workspace", held.Detail.Value)
 	assert.Empty(t, env.CustomerMail.Messages())
-	n, err := env.DB.OutboundMessage.Query().Where(outboundmessage.Destination("held@example.com")).Count(ctx)
+	recorded, err := env.DB.OutboundMessage.Query().Where(outboundmessage.Destination("held@example.com")).IDs(ctx)
 	require.NoError(t, err)
-	assert.Zero(t, n, "a hold records nothing")
+	assert.Empty(t, recorded, "a hold records nothing")
 }

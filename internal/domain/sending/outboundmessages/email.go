@@ -105,10 +105,16 @@ func (c emailChannel) adapter(ctx context.Context, s *ent.Scoped, integ *ent.Int
 // targets is the Request's Destination, the one address the message goes to; none for a Contact
 // with no email.
 func (emailChannel) targets(_ context.Context, _ *ent.Scoped, _ Request, _ Route, dest string) ([]target, error) {
+	return destinationTarget(dest), nil
+}
+
+// destinationTarget is the one target of a Channel that sends to the Request's Destination, none
+// when it has no Destination.
+func destinationTarget(dest string) []target {
 	if dest == "" {
-		return nil, nil
+		return nil
 	}
-	return []target{{dest: dest}}, nil
+	return []target{{dest: dest}}
 }
 
 // unreachable: an email address is no Binding, and no email adapter reports one gone.
@@ -127,11 +133,7 @@ func (emailChannel) optedOut(context.Context, *ent.Scoped, events.Publisher, *en
 func (emailChannel) tracks(req Request) bool { return req.Track }
 
 func (c emailChannel) render(ctx context.Context, s *ent.Scoped, req Request, messageID int64, dest string, ws *ent.Workspace, tracked bool) (any, error) {
-	msg, err := c.m.renderEmail(ctx, s, req, messageID, dest, ws, tracked)
-	if err != nil {
-		return nil, err
-	}
-	return msg, nil
+	return c.m.renderEmail(ctx, s, req, messageID, dest, ws, tracked)
 }
 
 // emailContentOf is content as email's: a Request whose content is another Channel's never
@@ -287,6 +289,7 @@ func (a emailAdapter) prepare(ctx context.Context, s *ent.Scoped, content Conten
 	return as, "", nil
 }
 
+// send signs the message with as's DKIM key, when it has one, and sends it from as to the target.
 func (a emailAdapter) send(ctx context.Context, as sendAs, msg any, to target, origin messaging.Origin) (messaging.Receipt, error) {
 	email, ok := msg.(messaging.EmailMessage)
 	if !ok {
@@ -294,16 +297,28 @@ func (a emailAdapter) send(ctx context.Context, as sendAs, msg any, to target, o
 	}
 	email.DKIMKey = as.key
 	email.From, email.FromName, email.To, email.Origin = as.address, as.name, to.dest, &origin
-	return sendEmail(ctx, a.sender, email)
+	return a.sender.Send(ctx, email)
 }
 
-// sendEmail maps a provider's unverified-domain refusal to a Hold.
-func sendEmail(ctx context.Context, sender messaging.EmailSender, msg messaging.EmailMessage) (messaging.Receipt, error) {
-	receipt, err := sender.Send(ctx, msg)
-	if errors.Is(err, messaging.ErrUnverifiedSendingDomain) {
-		return messaging.Receipt{}, fmt.Errorf("%w: %w", holdError{holdreason.UnverifiedDomain}, err)
+// classify is classifyEmail.
+func (emailAdapter) classify(err error) error { return classifyEmail(err) }
+
+// classifyEmail takes the course a refusal of the provider calls for, by whom it concerns (ADR
+// 0079), as classifySMS does: a From on a Sending domain the signer found unverified holds the send
+// (holdreason.UnverifiedDomain), a refusal of the account holds the Integration
+// (holdreason.ProviderRefused) until a person saves it again, and a refusal of the message fails it
+// alone (ReasonMessageRefused), with the provider's words. Any other error is left as it came.
+func classifyEmail(err error) error {
+	switch {
+	case errors.Is(err, messaging.ErrUnverifiedSendingDomain):
+		return fmt.Errorf("%w: %w", holdError{reason: holdreason.UnverifiedDomain}, err)
+	case errors.Is(err, messaging.ErrRefused):
+		return fmt.Errorf("%w: %w", holdError{reason: holdreason.ProviderRefused}, err)
+	case errors.Is(err, messaging.ErrMessageRefused):
+		return chatRefusedError{description: ReasonMessageRefused + ": " + err.Error()}
+	default:
+		return err
 	}
-	return receipt, err
 }
 
 // publishSent publishes email.sent and, for a provider that confirmed delivery on acceptance (a

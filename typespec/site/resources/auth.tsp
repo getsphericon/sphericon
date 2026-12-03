@@ -81,7 +81,7 @@ model SiteVerifyEmailInput {
 model SiteVerifyEmailResult {
   /** The Workspace to open: the one the User joined by its Join domain (ADR 0051), else
    * the first Workspace made for them */
-  landingWorkspaceId: WorkspaceId;
+  landingWorkspaceId: EntityId;
 }
 
 /** Restore the login address using the recovery link mailed to the former address. */
@@ -366,10 +366,8 @@ namespace SiteAuth {
     | NoContentResponse
     | Problem;
 
-  /** End the session on this browser: clears the session cookie. Answered while an
-   * acceptance is pending (ADR 0062), so a gated User can sign out. */
+  /** End the session on this browser: clears the session cookie. */
   @useAuth(NoAuth)
-  @allowedWhileAcceptancePending
   @post
   @route("/logout")
   op logout():

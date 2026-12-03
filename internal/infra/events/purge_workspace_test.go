@@ -56,7 +56,7 @@ func TestPurgeWorkspaceJobsRemovesEveryJobOfTheWorkspace(t *testing.T) {
 	assert.Equal(t, []int64{fixtures.AcmeID}, deliveries, "a discarded delivery goes")
 	assert.Equal(t, []int64{fixtures.AcmeID}, sends, "a scheduled send goes")
 	assert.Equal(t, []int64{fixtures.InitechID}, steps, "a running job is left to finish")
-	assert.Len(t, prunes, 1, "a job of the Instance stays")
+	assert.Equal(t, []map[string]any{{}}, prunes, "a job of the Instance stays")
 }
 
 // A delivery the webhooks consumer queues names its Workspace, so the purge finds the body a
@@ -72,5 +72,6 @@ func TestPurgeWorkspaceJobsRemovesTheDeliveriesTheWebhooksConsumerQueued(t *test
 		return purger.PurgeWorkspaceJobs(ctx, fixtures.InitechID)
 	}))
 
-	assert.Empty(t, env.JobsOf(t, jobs.DeliverWebhookArgs{}.Kind()))
+	deliveries := env.JobsOf(t, jobs.DeliverWebhookArgs{}.Kind())
+	assert.Empty(t, deliveries)
 }

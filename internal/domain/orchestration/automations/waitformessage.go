@@ -225,7 +225,6 @@ func (m *StepExecution) wakeOnMessage(ctx context.Context, s *ent.Scoped, contac
 	}
 	run, err := s.AutomationRun().Query().
 		Where(automationrun.ID(*msg.AutomationRunID), automationrun.ContactID(contactID), automationrun.StatusEQ(automationrun.StatusActive), automationrun.CurrentStepIDNotNil()).
-		WithVersion().
 		First(ctx)
 	if ent.IsNotFound(err) {
 		return nil
@@ -233,7 +232,11 @@ func (m *StepExecution) wakeOnMessage(ctx context.Context, s *ent.Scoped, contac
 	if err != nil {
 		return err
 	}
-	index := automationstep.NewIndex(run.Edges.Version.Steps)
+	version, err := m.trees.of(ctx, s, run.VersionID)
+	if err != nil {
+		return err
+	}
+	index := version.index
 	st, ok := index.Step(*run.CurrentStepID)
 	if !ok {
 		return nil

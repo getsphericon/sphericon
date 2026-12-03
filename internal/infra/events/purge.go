@@ -6,8 +6,8 @@ import (
 
 	"github.com/samber/lo"
 
+	"github.com/getsphericon/sphericon/internal/kernel/drain"
 	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 
 	"github.com/riverqueue/river"
 
@@ -79,7 +79,7 @@ func (p *txPublisher) PurgeDestinationJobs(ctx context.Context, workspaceID int6
 func (p *txPublisher) PurgeWebhookJobs(ctx context.Context, workspaceID, contactID int64, destinations []string) error {
 	id := ""
 	if contactID != 0 {
-		id = publicid.Encode(contactID) // the body names the Contact by its public id (ADR 0142)
+		id = strconv.FormatInt(contactID, 10)
 	}
 	// DeliverWebhookArgs.Body is the JSON event payload, kept as JSON in the args, naming the
 	// Contact at contactId / data.contactId, the address at data.email, the phone number at
@@ -124,15 +124,14 @@ func (p *txPublisher) deleteJobs(ctx context.Context, params *river.JobDeleteMan
 		return ErrNoJobQueue
 	}
 	params = params.First(purgeBatch)
-	for {
+	_, err := drain.Batches(purgeBatch, func() (int, error) {
 		res, err := p.bus.jobs.JobDeleteManyTx(ctx, p.tx, params)
 		if err != nil {
-			return err
+			return 0, err
 		}
-		if len(res.Jobs) < purgeBatch {
-			return nil
-		}
-	}
+		return len(res.Jobs), nil
+	})
+	return err
 }
 
 // inEmailCase is a Destination in the Email case it is stored in (lo.Map's iteratee).

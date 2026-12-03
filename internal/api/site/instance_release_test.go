@@ -68,7 +68,8 @@ func TestReleaseCheckStoresANewerReleaseAndTheBannerShowsItToAnOwner(t *testing.
 	assert.Equal(t, "0.2.0", *row.LatestRelease)
 	require.NotNil(t, row.LatestReleaseCheckedAt)
 	assert.True(t, row.LatestReleaseCheckedAt.Equal(*now))
-	assert.Equal(t, "0.2.0", latestRelease(t, env.SiteActor(t, fixtures.OwnerJohnEmail)).Value)
+	release := latestRelease(t, env.SiteActor(t, fixtures.OwnerJohnEmail))
+	assert.Equal(t, "0.2.0", release.Value)
 	requireReleaseRefused(t, env.SiteActor(t, fixtures.MemberMaryEmail))
 }
 
@@ -84,7 +85,8 @@ func TestReleaseCheckNeverStoresAnEqualOlderOrPrerelease(t *testing.T) {
 			require.NoError(t, err)
 			assert.Nil(t, row.LatestRelease)
 			assert.Nil(t, row.LatestReleaseCheckedAt)
-			assert.False(t, latestRelease(t, env.SiteActor(t, fixtures.OwnerJohnEmail)).Set)
+			release := latestRelease(t, env.SiteActor(t, fixtures.OwnerJohnEmail))
+			assert.False(t, release.Set)
 		})
 	}
 }
@@ -104,7 +106,8 @@ func TestReleaseCheckKeepsThePreviousResultWhenTheSourceIsDown(t *testing.T) {
 	require.NotNil(t, row.LatestRelease)
 	assert.Equal(t, "0.2.0", *row.LatestRelease)
 	assert.True(t, row.LatestReleaseCheckedAt.Equal(first))
-	assert.Equal(t, "0.2.0", latestRelease(t, env.SiteActor(t, fixtures.OwnerJohnEmail)).Value)
+	release := latestRelease(t, env.SiteActor(t, fixtures.OwnerJohnEmail))
+	assert.Equal(t, "0.2.0", release.Value)
 }
 
 func TestReleaseCheckSwitchedOffAsksNobodyAndShowsNothing(t *testing.T) {
@@ -140,7 +143,8 @@ func TestReleaseCheckIgnoresTheTelemetrySwitches(t *testing.T) {
 
 	setting, err := testhelper.Module[*instancestates.Module](env).Setting(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, "0.2.0", latestRelease(t, env.SiteActor(t, fixtures.OwnerJohnEmail)).Value)
+	release := latestRelease(t, env.SiteActor(t, fixtures.OwnerJohnEmail))
+	assert.Equal(t, "0.2.0", release.Value)
 	assert.False(t, setting.Enabled)
 }
 
@@ -150,7 +154,8 @@ func TestAReleaseThatIsNoLongerNewerIsNotShownAfterAnUpgrade(t *testing.T) {
 	require.NoError(t, err)
 	require.NoError(t, env.DB.InstanceState.UpdateOneID(row.ID).SetLatestRelease("0.2.0").Exec(t.Context()))
 
-	assert.False(t, latestRelease(t, env.SiteActor(t, fixtures.OwnerJohnEmail)).Set)
+	release := latestRelease(t, env.SiteActor(t, fixtures.OwnerJohnEmail))
+	assert.False(t, release.Set)
 }
 
 func TestABuildThatIsNotAReleaseNeitherAsksNorShowsABanner(t *testing.T) {
@@ -168,7 +173,8 @@ func TestABuildThatIsNotAReleaseNeitherAsksNorShowsABanner(t *testing.T) {
 	require.NoError(t, err)
 	assert.Nil(t, row.LatestRelease)
 	assert.False(t, asked.Load())
-	assert.False(t, latestRelease(t, env.SiteActor(t, fixtures.OwnerJohnEmail)).Set)
+	release := latestRelease(t, env.SiteActor(t, fixtures.OwnerJohnEmail))
+	assert.False(t, release.Set)
 }
 
 func TestADevelopmentEnvironmentNeverAsksForANewerRelease(t *testing.T) {

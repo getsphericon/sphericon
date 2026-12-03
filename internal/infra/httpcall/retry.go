@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
+	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 )
 
 // Policy is how the owner of an outbound call retries one that failed (ADR 0039). Every outbound
@@ -52,16 +53,6 @@ const (
 	RateLimitedPastHorizon Reason = "rate_limited_past_horizon"
 )
 
-// Execution is what the owner of a call tells its job after one attempt: the zero value is done
-// (the result is recorded, or nothing is left to call); Wait asks again after it without
-// spending an attempt; Retry spends the attempt with its error; Cancel ends the job for good with
-// its reason, as a call given up whose result is already recorded.
-type Execution struct {
-	Retry  error
-	Cancel error
-	Wait   time.Duration
-}
-
 // Decision is what to do after a failed attempt. Wait is set only for the Wait outcome, Reason
 // only for GiveUp.
 type Decision struct {
@@ -76,7 +67,7 @@ type Decision struct {
 // as the receiver asked (webhook.HookSnooze), spending no attempt, until HookRetryHorizon has
 // passed since the call was queued. Any other failure gives up when the policy does not retry it
 // or when it was the last attempt, and retries otherwise.
-func (p Policy) Decide(sendErr error, attempt Attempt, now time.Time) Decision {
+func (p Policy) Decide(sendErr error, attempt jobrun.Attempt, now time.Time) Decision {
 	if limited := webhook.RateLimited(sendErr); limited != nil {
 		if now.Sub(attempt.CreatedAt) >= webhook.HookRetryHorizon {
 			return Decision{Outcome: GiveUp, Reason: RateLimitedPastHorizon}
@@ -86,8 +77,26 @@ func (p Policy) Decide(sendErr error, attempt Attempt, now time.Time) Decision {
 	if !p.retriesAny && !webhook.Retryable(sendErr) {
 		return Decision{Outcome: GiveUp, Reason: NotRetryable}
 	}
-	if attempt.Number >= attempt.Limit {
+	if attempt.Last() {
 		return Decision{Outcome: GiveUp, Reason: AttemptsExhausted}
 	}
 	return Decision{Outcome: Retry}
+}
+
+// JobOutcome is what the job of the failed call returns for the decision, sendErr being the
+// attempt's error: a Wait waits without spending an attempt, a Retry and the last attempt fail
+// as an ordinary attempt (the queue ends the last one as exhausted), and any other give-up cancels
+// the job. The owner records its own side effects of a give-up first.
+func (d Decision) JobOutcome(sendErr error) jobrun.Outcome {
+	switch d.Outcome {
+	case Wait:
+		return jobrun.Outcome{Wait: d.Wait}
+	case Retry:
+		return jobrun.Outcome{Err: sendErr}
+	case GiveUp:
+	}
+	if d.Reason == AttemptsExhausted {
+		return jobrun.Outcome{Err: sendErr}
+	}
+	return jobrun.Outcome{Cancel: sendErr}
 }

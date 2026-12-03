@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/drain"
 	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -72,10 +73,7 @@ func (a *Module) pendingSignup(ctx context.Context, id int64, now time.Time) (*e
 	p, err := a.ent.PendingSignup.Query().
 		Where(pendingsignup.ID(id), openAt(now)).
 		Only(ctx)
-	if ent.IsNotFound(err) {
-		return nil, ErrPendingSignupGone
-	}
-	return p, err
+	return p, db.NotFoundAs(err, ErrPendingSignupGone)
 }
 
 // CompletePendingSignupInput is the person's answers to the Sign-up items of the pending sign-up
@@ -104,39 +102,24 @@ type CompletedSignup struct {
 // sign-up is no longer open, its Invitation no longer pending, or its address or provider
 // account was taken meanwhile.
 func (a *Module) CompletePendingSignupIn(ctx context.Context, tx *ent.Client, in CompletePendingSignupInput) (CompletedSignup, error) {
-	u, p, err := a.completePendingSignupIn(ctx, tx, in, a.now())
-	if err != nil {
-		return CompletedSignup{}, err
-	}
-	return CompletedSignup{User: u, Pending: p}, nil
-}
-
-// completePendingSignupIn is CompletePendingSignupIn at now.
-func (a *Module) completePendingSignupIn(ctx context.Context, tx *ent.Client, in CompletePendingSignupInput, now time.Time) (*ent.User, *ent.PendingSignup, error) {
-	id, consents, surveyDue := in.ID, in.Consents, in.SurveyDue
+	id, consents, surveyDue, now := in.ID, in.Consents, in.SurveyDue, a.now()
 	p, err := tx.PendingSignup.Query().
 		Where(pendingsignup.ID(id), openAt(now)).
 		ForUpdate().
 		Only(ctx)
-	if ent.IsNotFound(err) {
-		return nil, nil, ErrPendingSignupGone
-	}
 	if err != nil {
-		return nil, nil, err
+		return CompletedSignup{}, db.NotFoundAs(err, ErrPendingSignupGone)
 	}
 	if err := tx.PendingSignup.DeleteOneID(p.ID).Exec(ctx); err != nil {
-		return nil, nil, err
+		return CompletedSignup{}, err
 	}
 	var inv *ent.Invitation
 	if p.InvitationID != nil {
 		inv, err = tx.Invitation.Query().
 			Where(invitation.ID(*p.InvitationID), invitations.PendingAt(now)).
 			Only(ctx)
-		if ent.IsNotFound(err) {
-			return nil, nil, ErrPendingSignupGone
-		}
 		if err != nil {
-			return nil, nil, err
+			return CompletedSignup{}, db.NotFoundAs(err, ErrPendingSignupGone)
 		}
 	}
 	u, err := completeProviderSignup(ctx, tx, ProviderLogin{
@@ -145,22 +128,22 @@ func (a *Module) completePendingSignupIn(ctx context.Context, tx *ent.Client, in
 	}, now)
 	if errors.Is(err, ErrEmailTaken) || errors.Is(err, ErrIdentityInUse) {
 		// Another sign-up took the address or the provider account first.
-		return nil, nil, ErrPendingSignupGone
+		return CompletedSignup{}, ErrPendingSignupGone
 	}
 	if err != nil {
-		return nil, nil, err
+		return CompletedSignup{}, err
 	}
 	if err := a.consents.Write(ctx, tx, u.ID, consents); err != nil {
-		return nil, nil, err
+		return CompletedSignup{}, err
 	}
 	if inv != nil {
 		// The provider's proof of the address is the session proof the acceptance asks of a
 		// Verified User, as on a provider sign-up without items.
 		if err := a.acceptInvitationIn(ctx, tx, inv, newAccount{}, u.Email); err != nil {
-			return nil, nil, err
+			return CompletedSignup{}, err
 		}
 	}
-	return u, p, nil
+	return CompletedSignup{User: u, Pending: p}, nil
 }
 
 // completeProviderSignup is the sign-in decision of a pending sign-up, taken again in tx on what
@@ -195,7 +178,11 @@ func (a *Module) declinePendingSignup(ctx context.Context, id int64) error {
 }
 
 // PruneExpiredPendingSignups deletes the pending sign-ups no longer open now, by the module's
-// clock, so what an abandoned provider sign-up proved is not kept, and returns how many went.
+// clock, so what an abandoned provider sign-up proved is not kept, drain.Size rows per DELETE, and
+// returns how many went.
 func (a *Module) PruneExpiredPendingSignups(ctx context.Context) (int, error) {
-	return a.ent.PendingSignup.Delete().Where(pendingsignup.ExpiresAtLTE(a.now())).Exec(ctx)
+	expired := db.Batch(drain.Size, pendingsignup.ExpiresAtLTE(a.now()))
+	return drain.Batches(drain.Size, func() (int, error) {
+		return a.ent.PendingSignup.Delete().Where(expired).Exec(ctx)
+	})
 }

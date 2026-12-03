@@ -3,6 +3,7 @@ import { beforeEach, expect, test } from 'vitest'
 
 import { handleSiteWorkspacesList } from '../../generated/site/msw.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
@@ -16,7 +17,7 @@ beforeEach(() => {
     handleSiteWorkspacesList({
       body: [
         workspacePayload({
-          id: 'AcmeWs01',
+          id: '1',
           postalAddress: null,
           mcpUrl: 'https://mcp.sphericon.test/',
           shortLinkLength: 30,
@@ -34,13 +35,14 @@ function Harness({ initial }: { initial: SmsContent }) {
 const render = async (text: string) =>
   await renderWithRouter(
     <Harness initial={{ text, linkTracking: true }} />,
-    routeMount(workspaceRoute, { workspaceId: 'AcmeWs01' }),
+    routeMount(workspaceRoute, { workspaceId: '1' }),
   )
 
 test('a tracked link counts as the short link it goes out as, and as written once tracking is off', async () => {
   const { screen } = await render(`Shop https://shop.example/${'p'.repeat(100)}`)
 
   await expect.element(screen.getByText('35 characters · GSM-7 · 1 segment')).toBeVisible()
+  await expectAccessible()
 
   await screen.getByRole('switch', { name: /^Track links/ }).click()
 

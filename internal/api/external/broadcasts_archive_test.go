@@ -35,8 +35,10 @@ func TestExternalBroadcastsArchiveAndRestore(t *testing.T) {
 	require.NoError(t, err)
 	assert.False(t, archived.ArchivedAt.IsNull())
 
-	assert.NotContains(t, listedBroadcastIDs(t, c, false), sentBroadcast)
-	assert.Contains(t, listedBroadcastIDs(t, c, true), sentBroadcast)
+	live := listedBroadcastIDs(t, c, false)
+	assert.NotContains(t, live, sentBroadcast)
+	archivedIDs := listedBroadcastIDs(t, c, true)
+	assert.Contains(t, archivedIDs, sentBroadcast)
 
 	sr, err := c.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: sentBroadcast})
 	require.NoError(t, err)
@@ -45,7 +47,8 @@ func TestExternalBroadcastsArchiveAndRestore(t *testing.T) {
 	restored, err := c.BroadcastsUnarchive(ctx, externalapi.BroadcastsUnarchiveParams{ID: sentBroadcast})
 	require.NoError(t, err)
 	assert.True(t, restored.ArchivedAt.IsNull())
-	assert.Contains(t, listedBroadcastIDs(t, c, false), sentBroadcast)
+	relisted := listedBroadcastIDs(t, c, false)
+	assert.Contains(t, relisted, sentBroadcast)
 
 	_, err = c.BroadcastsArchive(ctx, externalapi.BroadcastsArchiveParams{ID: draftBroadcast})
 	require.NoError(t, err)

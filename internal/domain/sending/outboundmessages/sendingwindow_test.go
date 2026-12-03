@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -58,7 +59,7 @@ func (wt *windowTest) text(t *testing.T, contactID int64, key string) outboundme
 	t.Helper()
 	c := wt.env.DB.Contact.GetX(t.Context(), contactID)
 	id := int64(wt.account.Integration.ID)
-	res, err := wt.env.OutboundModule().Send(t.Context(), lacuna(wt.env), outboundmessages.Request{
+	res, err := testhelper.Module[*outboundmessages.Module](wt.env).Send(t.Context(), lacuna(wt.env), outboundmessages.Request{
 		Ref: outboundmessages.BroadcastRef{BroadcastID: fixtures.BroadcastLacunaSmsHelloID}, Key: key,
 		Destination: lo.FromPtr(c.Phone), Contact: c, Content: outboundmessages.SMSContent{Text: "Sale"}, IntegrationID: &id,
 	})
@@ -91,8 +92,11 @@ func readsAt(t time.Time, loc *time.Location, hour int) bool {
 func TestATextAt22InItsZoneIsDeferredUntil8ThereAndThenSentUnderTheCap(t *testing.T) {
 	early := tomorrowAt(newYork, 7)
 	wt := newWindowTest(t, early)
+	earlier := make([]int64, 0, 3)
 	for i := range 3 {
-		require.Equal(t, outboundmessages.Sent, wt.text(t, fixtures.ContactLacunaAdaID, fmt.Sprintf("earlier:%d", i)).Outcome)
+		res := wt.text(t, fixtures.ContactLacunaAdaID, fmt.Sprintf("earlier:%d", i))
+		require.Equal(t, outboundmessages.Sent, res.Outcome)
+		earlier = append(earlier, res.MessageID)
 	}
 	wt.env.WindowSMS(t, fixtures.LacunaID, 8*time.Hour, 20*time.Hour)
 	night := sameDayAt(early, 22)
@@ -105,14 +109,19 @@ func TestATextAt22InItsZoneIsDeferredUntil8ThereAndThenSentUnderTheCap(t *testin
 	assert.True(t, readsAt(waits.Until, newYork, 8), "until 8:00 in New York: %s", waits.Until.In(newYork))
 	assert.True(t, waits.Until.After(night))
 	assert.Less(t, waits.Until.Sub(night), 12*time.Hour, "the next morning")
-	assert.Nil(t, wt.message(t, "window:night"), "a Deferral records nothing")
-	assert.Len(t, wt.env.Twilio.Messages(), 3)
+	deferred := wt.message(t, "window:night")
+	assert.Nil(t, deferred, "a Deferral records nothing")
+	earlierTexts := providerIDsOf(t, wt.env, earlier...)
+	texts := wt.env.Twilio.Messages()
+	assert.Equal(t, earlierTexts, textSIDs(texts))
 
 	wt.clock.Set(waits.Until.Add(5 * time.Minute))
 	sent := wt.text(t, fixtures.ContactLacunaAdaID, "window:night")
 
 	assert.Equal(t, outboundmessages.Sent, sent.Outcome)
-	assert.Len(t, wt.env.Twilio.Messages(), 4)
+	allTexts := providerIDsOf(t, wt.env, append(earlier, sent.MessageID)...)
+	texts = wt.env.Twilio.Messages()
+	assert.Equal(t, allTexts, textSIDs(texts))
 	msg := wt.message(t, "window:night")
 	require.NotNil(t, msg)
 	assert.Equal(t, outboundmessage.WindowZonesOneZone, msg.WindowZones, "a Boston number is judged by New York alone")
@@ -257,11 +266,13 @@ func TestATestSendAtNightGoesOut(t *testing.T) {
 	wt.env.WindowSMS(t, fixtures.LacunaID, 8*time.Hour, 20*time.Hour)
 	b := wt.env.DB.Broadcast.GetX(t.Context(), fixtures.BroadcastLacunaSmsHelloID)
 
-	res, err := wt.env.OutboundModule().SendBroadcastTest(t.Context(), lacuna(wt.env), b, outboundmessages.TestAddress{Phone: fixtures.ContactLacunaAdaPhone})
+	res, err := testhelper.Module[*outboundmessages.Module](wt.env).SendBroadcastTest(t.Context(), lacuna(wt.env), b, outboundmessages.TestAddress{Phone: fixtures.ContactLacunaAdaPhone})
 
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Sent, res.Outcome)
-	assert.Len(t, wt.env.Twilio.Messages(), 1)
+	texts := wt.env.Twilio.Messages()
+	tos := lo.Map(texts, func(m twiliotest.Message, _ int) string { return m.To })
+	assert.Equal(t, []string{fixtures.ContactLacunaAdaPhone}, tos)
 }
 
 // No law sets hours for email: a marketing email at 3:00 goes, whatever the texts' window.
@@ -269,7 +280,7 @@ func TestAMarketingEmailAtNightGoesOut(t *testing.T) {
 	wt := newWindowTest(t, tomorrowAt(newYork, 3))
 	wt.env.WindowSMS(t, fixtures.AcmeID, 8*time.Hour, 20*time.Hour)
 
-	res, err := wt.env.OutboundModule().Send(t.Context(), acme(wt.env), marketing(t, wt.env, "window:email", fixtures.ContactAliceID))
+	res, err := testhelper.Module[*outboundmessages.Module](wt.env).Send(t.Context(), acme(wt.env), marketing(t, wt.env, "window:email", fixtures.ContactAliceID))
 
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Sent, res.Outcome)

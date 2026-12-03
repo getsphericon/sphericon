@@ -19,7 +19,7 @@ func inviteToAcme(t *testing.T, env *testhelper.TestEnv, email string) string {
 	t.Helper()
 	created, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteInvitationsCreate(t.Context(),
 		&siteapi.SiteCreateInvitationInput{Email: siteapi.EmailAddress(email), Role: siteapi.SiteInvitableRoleMember},
-		siteapi.SiteInvitationsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+		siteapi.SiteInvitationsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	return created.InviteUrl[strings.LastIndex(created.InviteUrl, "/")+1:]
 }
@@ -67,30 +67,33 @@ func TestPreHijackingAnAttackerWhoSignedUpWithTheInviteesAddressGainsNothing(t *
 	require.NotNil(t, cookie)
 	spaces, err := env.SiteWithToken(t, cookie.Value).SiteWorkspacesList(t.Context())
 	require.NoError(t, err)
-	ids := make([]string, len(spaces))
+	ids := make([]siteapi.EntityId, len(spaces))
 	for i, s := range spaces {
-		ids[i] = string(s.ID)
+		ids[i] = s.ID
 	}
-	assert.Contains(t, ids, fixtures.AcmePublicID)
+	assert.Contains(t, ids, siteapi.EntityId(fixtures.AcmeID))
 }
 
 // An Invitation that proves an address is a Verified email like a Sign-up link
 // does, so the Staff member reading the Audit log sees who proved what (ADR 0030).
 func TestAcceptingAnInvitationThatVerifiesTheAddressIsAuditedAsEmailVerified(t *testing.T) {
-	for name, token := range map[string]string{
-		"new address":        fixtures.InvitationAcmeNewcomerToken,
-		"unverified address": fixtures.InvitationAcmeFreshUnverifiedToken, // to FreshUnverifiedUser
+	type invitation struct{ token, email string }
+	for name, invited := range map[string]invitation{
+		"new address":        {fixtures.InvitationAcmeNewcomerToken, fixtures.InvitationAcmeNewcomerEmail},
+		"unverified address": {fixtures.InvitationAcmeFreshUnverifiedToken, fixtures.InvitationAcmeFreshUnverifiedEmail}, // to FreshUnverifiedUser
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 
 			err := env.SiteAnonymous(t).SitePublicInvitationsAccept(t.Context(),
 				&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("Invitee"), Password: siteapi.NewOptString("invitee-password-1")},
-				siteapi.SitePublicInvitationsAcceptParams{Token: token})
+				siteapi.SitePublicInvitationsAcceptParams{Token: invited.token})
 			require.NoError(t, err)
 
-			got := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmePublicID, events.ActionUserEmailVerify)
-			require.Len(t, got, 1)
+			got := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmeID, events.ActionUserEmailVerify)
+			invitee := userByEmail(t, env, invited.email)
+			targets := auditTargetIDs(got)
+			require.Equal(t, []string{testhelper.ID(invitee.ID)}, targets)
 			assert.Equal(t, "Invitee", got[0].Actor.Name.Value)
 		})
 	}

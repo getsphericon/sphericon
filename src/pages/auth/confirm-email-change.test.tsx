@@ -4,6 +4,7 @@ import { expect, test, vi } from 'vitest'
 import { handleSiteAuthConfirmEmailChange } from '../../generated/site/msw.gen.ts'
 import { Route as confirmEmailChangeRoute } from '../../routes/confirm-email-change.tsx'
 import { Route as loginRoute } from '../../routes/login.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -25,6 +26,7 @@ test('confirms the new email once, under StrictMode too, and links to sign in', 
   )
 
   await expect.element(screen.getByText('Email updated')).toBeInTheDocument()
+  await expectAccessible()
   expect(bodies).toEqual([{ token: 'tok-c' }])
   await expect
     .element(screen.getByRole('link', { name: 'Go to sign in' }))
@@ -44,6 +46,6 @@ test('shows the failure state when the token is rejected', async () => {
 
   await expect.element(screen.getByText('Confirmation failed')).toBeInTheDocument()
   await expect
-    .element(screen.getByText('This confirmation link is invalid or has expired.'))
+    .element(screen.getByText('This confirmation link is invalid or has expired'))
     .toBeInTheDocument()
 })

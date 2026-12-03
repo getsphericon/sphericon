@@ -21,15 +21,15 @@ func sendTransactional(t *testing.T, env *testhelper.TestEnv, id int64) {
 	t.Helper()
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeMcpSend, apitokens.ScopeEmailsSend))
 	res := call(t, s, "emails_send", map[string]any{"templateId": testhelper.ID(id), "destination": fixtures.ContactAliceEmail})
-	require.False(t, res.IsError, text(t, res))
+	require.False(t, res.IsError, res.Text)
 }
 
 // renameSubject reads the Template id through s and writes a new subject on the revision it read.
-func renameSubject(t *testing.T, s *mcp.ClientSession, id int64) *mcp.CallToolResult {
+func renameSubject(t *testing.T, s *mcp.ClientSession, id int64) toolReply {
 	t.Helper()
 	read := call(t, s, "templates_get", map[string]any{"id": testhelper.ID(id)})
-	require.False(t, read.IsError, text(t, read))
-	revision := decode(t, text(t, read))["revision"]
+	require.False(t, read.IsError, read.Text)
+	revision := decode(t, read.Text)["revision"]
 	return call(t, s, "templates_update", map[string]any{"id": testhelper.ID(id), "revision": revision, "subject": "Changed by an agent"})
 }
 
@@ -44,7 +44,7 @@ func TestAConnectionWithoutMCPSendCannotEditATemplateATransactionalSendReference
 	res := renameSubject(t, s, fixtures.TemplateWithLinkID)
 
 	assert.True(t, res.IsError)
-	assert.Contains(t, text(t, res), string(apitokens.ScopeMcpSend))
+	assert.Contains(t, res.Text, string(apitokens.ScopeMcpSend))
 }
 
 // The same Connection edits a Template no Transactional send referenced, and the tool stays listed.
@@ -55,8 +55,9 @@ func TestAConnectionWithoutMCPSendEditsATemplateNoTransactionalSendReferenced(t 
 
 	res := renameSubject(t, s, fixtures.TemplateAuthoredID)
 
-	assert.False(t, res.IsError, text(t, res))
-	assert.Contains(t, listedTools(t, s), "templates_update")
+	assert.False(t, res.IsError, res.Text)
+	available := listedTools(t, s)
+	assert.Contains(t, available, "templates_update")
 }
 
 // A hand-made API token, a Personal token and a Connection with mcp:send edit both a Template a
@@ -84,8 +85,8 @@ func TestTheTransactionalTemplateLockSparesTokensAndAConnectionWithMCPSend(t *te
 			latched := renameSubject(t, s, fixtures.TemplateWithLinkID)
 			unlatched := renameSubject(t, s, fixtures.TemplateAuthoredID)
 
-			assert.False(t, latched.IsError, text(t, latched))
-			assert.False(t, unlatched.IsError, text(t, unlatched))
+			assert.False(t, latched.IsError, latched.Text)
+			assert.False(t, unlatched.IsError, unlatched.Text)
 		})
 	}
 }

@@ -1,10 +1,12 @@
-import { Card, Group, SimpleGrid, Stack, Text, Title } from '@mantine/core'
+import { Button, Card, SimpleGrid, Stack, Text } from '@mantine/core'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { OpenFigure } from '../../components/openFigure/OpenFigure.tsx'
+import { AddButtonLink, PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
-import { AnchorLink, ButtonLink } from '../../components/RouterLink.tsx'
+import { AnchorLink } from '../../components/RouterLink.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import {
   siteAnalyticsOverviewOptions,
@@ -15,7 +17,6 @@ import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
 import { Route as broadcastReportRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.tsx'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
-import { Route as broadcastsCreateRoute } from '../../routes/workspaces/$workspaceId/broadcasts/new.tsx'
 
 const LIMIT = 5
 
@@ -27,7 +28,7 @@ function BroadcastLine({
 }: {
   workspaceId: string
   broadcast: SiteBroadcastResource
-  detail: string
+  detail: ReactNode
 }) {
   return (
     <Stack gap={0}>
@@ -59,7 +60,7 @@ function BroadcastColumn({
   title: string
   empty: string
   items: SiteBroadcastResource[]
-  detail: (b: SiteBroadcastResource) => string
+  detail: (b: SiteBroadcastResource) => ReactNode
   children?: ReactNode
 }) {
   return (
@@ -84,7 +85,8 @@ function BroadcastColumn({
 // SendsLists is what is going out and what went out last: the Broadcasts sending or scheduled,
 // soonest first, the last ones sent with their open rate, and how many Automations are live. A
 // Workspace that has none of them yet gets one line instead of three empty lists. The Automations
-// snapshot does not depend on the page's period, so it is read for the default one, once.
+// snapshot does not depend on the page's period, so it is read once, for the route's default period
+// (30 days): on the default load that is the same query the figures read.
 function SendsLists({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   const { formatDateTime, formatPercent } = useFormat()
@@ -98,7 +100,7 @@ function SendsLists({ workspaceId }: { workspaceId: string }) {
         path: { workspaceId },
         query: { status: ['sent'], order: 'sentLatest', pageSize: LIMIT },
       }),
-      siteAnalyticsOverviewOptions({ path: { workspaceId } }),
+      siteAnalyticsOverviewOptions({ path: { workspaceId }, query: { range: '30d' } }),
     ],
   })
   const automations = overview.data.automations
@@ -123,13 +125,18 @@ function SendsLists({ workspaceId }: { workspaceId: string }) {
   const sentDetail = (b: SiteBroadcastResource) => {
     const date = b.sentAt ? formatDateTime(b.sentAt) : ''
     const clicked = formatPercent(b.stats.clickRate)
-    return b.stats.openRate === null
-      ? t(($) => $.overview.sends.sentDetailNoOpens, { date, clicked })
-      : t(($) => $.overview.sends.sentDetail, {
-          date,
-          opened: formatPercent(b.stats.openRate),
-          clicked,
-        })
+    return (
+      <>
+        {t(($) => $.overview.sends.sentDetail, { date, clicked })}
+        {b.stats.openRate !== null && (
+          <>
+            {' '}
+            {t(($) => $.overview.audience.openRate)}:{' '}
+            <OpenFigure figure={b.stats.openRate} percent />
+          </>
+        )}
+      </>
+    )
   }
 
   return (
@@ -178,22 +185,23 @@ export function SendsBlock({ workspaceId }: { workspaceId: string }) {
   return (
     <Card withBorder padding="lg">
       <Stack gap="md">
-        <Group justify="space-between">
-          <Title order={4}>{t(($) => $.overview.sends.title)}</Title>
-          <Group gap="xs">
-            <ButtonLink
+        <PageHeader order={4} title={t(($) => $.overview.sends.title)}>
+          <Button.Group>
+            {/* An automation and a broadcast are each created in a modal of its list, which a page
+                of another feature cannot open (easement.yml, web-pages): each Add leads to the
+                list. */}
+            <AddButtonLink
+              label={t(($) => $.automations.addAutomation)}
               to={automationsRoute.to}
               params={{ workspaceId }}
-              size="xs"
-              variant="default"
-            >
-              {t(($) => $.automations.addAutomation)}
-            </ButtonLink>
-            <ButtonLink to={broadcastsCreateRoute.to} params={{ workspaceId }} size="xs">
-              {t(($) => $.broadcasts.addBroadcast)}
-            </ButtonLink>
-          </Group>
-        </Group>
+            />
+            <AddButtonLink
+              label={t(($) => $.broadcasts.addBroadcast)}
+              to={broadcastsRoute.to}
+              params={{ workspaceId }}
+            />
+          </Button.Group>
+        </PageHeader>
         <QueryBoundary
           fallback={<BlockSkeleton />}
           errorTitle={t(($) => $.overview.sends.loadError)}

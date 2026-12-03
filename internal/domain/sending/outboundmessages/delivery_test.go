@@ -7,7 +7,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -24,7 +23,7 @@ func TestAFinalReportStampsNothingOnATextThatWasNotSent(t *testing.T) {
 			// test writes: no fixture text is pending; the sent one is put back before the provider's answer.
 			env.DB.OutboundMessage.UpdateOneID(fixtures.OutboundTexterSmsID).SetStatus(outboundmessage.StatusPending).ExecX(t.Context())
 
-			err := env.OutboundModule().StampFinal(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.OutboundTexterSmsID, outboundmessages.StampFinalInput{Result: result, Code: "30003", At: time.Now()})
+			err := testhelper.Module[*outboundmessages.Module](env).StampFinal(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.OutboundTexterSmsID, outboundmessages.StampFinalInput{Result: result, Code: "30003", At: time.Now()})
 
 			require.ErrorIs(t, err, lifecycle.ErrInvalidTransition)
 			got := env.DB.OutboundMessage.GetX(t.Context(), fixtures.OutboundTexterSmsID)
@@ -33,18 +32,4 @@ func TestAFinalReportStampsNothingOnATextThatWasNotSent(t *testing.T) {
 			assert.Nil(t, got.UndeliveredCode)
 		})
 	}
-}
-
-// A message's final report is delivered or undelivered, never both: the table refuses the second,
-// whoever writes it.
-func TestTheDatabaseRefusesAMessageBothDeliveredAndUndelivered(t *testing.T) {
-	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
-	err := env.OutboundModule().StampFinal(t.Context(), s, fixtures.OutboundTexterSmsID, outboundmessages.StampFinalInput{Result: outboundmessages.ResultDelivered, At: time.Now()})
-	require.NoError(t, err)
-
-	err = env.DB.OutboundMessage.UpdateOneID(fixtures.OutboundTexterSmsID).SetUndeliveredAt(time.Now()).Exec(t.Context())
-
-	require.Error(t, err)
-	assert.True(t, ent.IsConstraintError(err), "got %v", err)
 }

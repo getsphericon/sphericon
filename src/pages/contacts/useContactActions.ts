@@ -1,0 +1,46 @@
+import { useQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
+
+import { siteContactsDeleteMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { useConfirmation } from '../../hooks/useConfirmation.tsx'
+import { useContactExport } from '../../hooks/useContactExport.ts'
+import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { can } from '../../utils/permissions.ts'
+import { workspaceOptions } from '../../utils/workspace.ts'
+
+export type ContactActions = ReturnType<typeof useContactActions>
+
+// The actions on one Contact besides Edit, for its profile's menu and a list row's. The hook is
+// called once by a component that stays mounted (the profile, the list), never inside a menu: a
+// menu unmounts on click, and the erasure must outlive it. Erasure is irreversible, so it is
+// offered only with contacts:erase, and exporting only with contacts:export (the API refuses
+// everyone else with 403).
+export function useContactActions(workspaceId: string, onErased?: () => Promise<void>) {
+  const { t } = useTranslation()
+  const confirm = useConfirmation()
+  const { data: workspace } = useQuery(workspaceOptions(workspaceId))
+
+  const eraseMutation = useResourceMutation({
+    mutation: siteContactsDeleteMutation(),
+    successMessage: t(($) => $.notifications.contactErased),
+    errorTitle: t(($) => $.alerts.eraseErrorTitle),
+    forbiddenMessage: t(($) => $.contacts.eraseForbidden),
+    ...(onErased ? { onDone: onErased } : {}),
+  })
+  const exportMutation = useContactExport(workspaceId)
+
+  return {
+    canExport: can(workspace, 'contacts:export'),
+    canErase: can(workspace, 'contacts:erase'),
+    exporting: exportMutation.isPending,
+    exportData: (contactId: string) => exportMutation.mutate({ id: contactId }),
+    // `name` is what the confirmation calls the Contact, since a list row is not the page of it.
+    erase: (contactId: string, name: string) =>
+      confirm({
+        title: t(($) => $.contacts.eraseConfirmTitle, { name }),
+        description: t(($) => $.contacts.eraseConfirmDescription),
+        confirmLabel: t(($) => $.contacts.erase),
+        onConfirm: () => eraseMutation.mutate({ path: { workspaceId, id: contactId } }),
+      }),
+  }
+}

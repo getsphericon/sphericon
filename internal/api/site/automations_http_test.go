@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -23,7 +24,7 @@ func TestSiteHTTPStepIsMaskedOnReadKeptOnEditAndAbsentFromTheAuditLog(t *testing
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.WorkspaceId(fixtures.AcmePublicID)
+	workspaceID := siteapi.EntityId(fixtures.AcmeID)
 	body := `{"text":"{{ first_name }}"}`
 
 	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
@@ -49,8 +50,8 @@ func TestSiteHTTPStepIsMaskedOnReadKeptOnEditAndAbsentFromTheAuditLog(t *testing
 	require.NoError(t, err)
 	assert.NotContains(t, string(raw), `"url"`, "the url is never returned")
 	assert.NotContains(t, string(raw), `"secret"`)
-	require.Len(t, step.Headers, 1)
-	assert.Equal(t, "Authorization", step.Headers[0].Name)
+	headerNames := lo.Map(step.Headers, func(h siteapi.AutomationHttpHeader, _ int) string { return h.Name })
+	require.Equal(t, []string{"Authorization"}, headerNames)
 	assert.False(t, step.Headers[0].Value.Set, "header values are never returned")
 
 	// Editing the body and resending the step id and the header names keeps the stored secrets.
@@ -104,7 +105,7 @@ func TestSiteHTTPStepDryRunRendersForAContactWithoutCalling(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteAutomationsDryRunHttpStepParams{WorkspaceId: fixtures.AcmePublicID}
+	params := siteapi.SiteAutomationsDryRunHttpStepParams{WorkspaceId: fixtures.AcmeID}
 	contact := siteapi.EntityId(fixtures.ContactAliceID)
 
 	ok, err := c.SiteAutomationsDryRunHttpStep(ctx, &siteapi.DryRunHttpStepInput{Body: `{"name":"{{ first_name }}"}`, ContactId: contact}, params)
@@ -129,7 +130,7 @@ func TestSiteHTTPStepRefusedAtSaveIsUnprocessable(t *testing.T) {
 			URL:  siteapi.NewOptString("https://hooks.example.com/x"),
 			Body: `{"a": {{ nope }}}`,
 		}),
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 }
 
@@ -137,7 +138,7 @@ func TestSiteAutomationRefusesInfrastructureEventsAsTrigger(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmePublicID}
+	params := siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID}
 
 	for _, trigger := range []string{systemevent.EmailDelivered, systemevent.EmailDelayed, systemevent.EmailDropped, systemevent.EmailBounced, systemevent.EmailComplained, systemevent.EmailSent} {
 		_, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{Name: siteapi.Name("From " + trigger), Trigger: testhelper.SiteTrigger(trigger)}, params)
@@ -150,6 +151,6 @@ func TestSiteAutomationRefusesInfrastructureEventsAsTrigger(t *testing.T) {
 	}
 
 	_, err := c.SiteAutomationsUpdate(ctx, &siteapi.UpdateAutomationInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, int64(idStr(fixtures.AutomationWinBackID)))), Trigger: siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger(systemevent.EmailBounced))},
-		siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(fixtures.AutomationWinBackID)})
+		siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.AutomationWinBackID)})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 }

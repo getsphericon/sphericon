@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 	"github.com/go-faster/errors"
 	"github.com/go-faster/jx"
 )
@@ -965,7 +964,7 @@ func (s *AuditTarget) SetName(val NilString) {
 	s.Name = val
 }
 
-type EntityId publicid.ID
+type EntityId int64
 
 // A JSON object whose members the contract leaves open: custom field values, event properties,
 // integration params, an audit diff. One named model, so every surface's Go code has one type for it
@@ -1766,7 +1765,6 @@ const (
 	ProblemCodeEmailVerificationRequired ProblemCode = "email_verification_required"
 	ProblemCodePermissionRequired        ProblemCode = "permission_required"
 	ProblemCodeMigrationsPending         ProblemCode = "migrations_pending"
-	ProblemCodeAcceptancePending         ProblemCode = "acceptance_pending"
 	ProblemCodeRevisionChanged           ProblemCode = "revision_changed"
 	ProblemCodePostalAddressRequired     ProblemCode = "postal_address_required"
 	ProblemCodeConfirmationEmailRequired ProblemCode = "confirmation_email_required"
@@ -1779,7 +1777,6 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodeEmailVerificationRequired,
 		ProblemCodePermissionRequired,
 		ProblemCodeMigrationsPending,
-		ProblemCodeAcceptancePending,
 		ProblemCodeRevisionChanged,
 		ProblemCodePostalAddressRequired,
 		ProblemCodeConfirmationEmailRequired,
@@ -1796,8 +1793,6 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodePermissionRequired:
 		return []byte(s), nil
 	case ProblemCodeMigrationsPending:
-		return []byte(s), nil
-	case ProblemCodeAcceptancePending:
 		return []byte(s), nil
 	case ProblemCodeRevisionChanged:
 		return []byte(s), nil
@@ -1824,9 +1819,6 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodeMigrationsPending:
 		*s = ProblemCodeMigrationsPending
-		return nil
-	case ProblemCodeAcceptancePending:
-		*s = ProblemCodeAcceptancePending
 		return nil
 	case ProblemCodeRevisionChanged:
 		*s = ProblemCodeRevisionChanged
@@ -2395,13 +2387,13 @@ func (s *SignupSource) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/SoleOwnedWorkspace
 type SoleOwnedWorkspace struct {
 	// The Workspace id.
-	ID WorkspaceId `json:"id"`
+	ID EntityId `json:"id"`
 	// Display name.
 	Name string `json:"name"`
 }
 
 // GetID returns the value of ID.
-func (s *SoleOwnedWorkspace) GetID() WorkspaceId {
+func (s *SoleOwnedWorkspace) GetID() EntityId {
 	return s.ID
 }
 
@@ -2411,7 +2403,7 @@ func (s *SoleOwnedWorkspace) GetName() string {
 }
 
 // SetID sets the value of ID.
-func (s *SoleOwnedWorkspace) SetID(val WorkspaceId) {
+func (s *SoleOwnedWorkspace) SetID(val EntityId) {
 	s.ID = val
 }
 
@@ -2750,8 +2742,11 @@ func (s *StaffAuditEntryResource) SetUserAgent(val NilString) {
 type StaffDeliverability struct {
 	// Length of the trailing window, in hours.
 	WindowHours int32 `json:"windowHours"`
-	// Fewest sends in the window (per Sending domain) for a rate to be defined.
+	// Fewest sends in the window (per Sending domain) for the Bounce rate to be defined.
 	VolumeFloor int32 `json:"volumeFloor"`
+	// Fewest deliveries to the mailbox providers that report complaints in the window (per Sending domain)
+	// for the Complaint rate to be defined.
+	ComplaintFloor int32 `json:"complaintFloor"`
 	// Messages sent in the window across all Sending domains.
 	SendVolume int32 `json:"sendVolume"`
 	// One entry per Sending domain, oldest first.
@@ -2766,6 +2761,11 @@ func (s *StaffDeliverability) GetWindowHours() int32 {
 // GetVolumeFloor returns the value of VolumeFloor.
 func (s *StaffDeliverability) GetVolumeFloor() int32 {
 	return s.VolumeFloor
+}
+
+// GetComplaintFloor returns the value of ComplaintFloor.
+func (s *StaffDeliverability) GetComplaintFloor() int32 {
+	return s.ComplaintFloor
 }
 
 // GetSendVolume returns the value of SendVolume.
@@ -2788,6 +2788,11 @@ func (s *StaffDeliverability) SetVolumeFloor(val int32) {
 	s.VolumeFloor = val
 }
 
+// SetComplaintFloor sets the value of ComplaintFloor.
+func (s *StaffDeliverability) SetComplaintFloor(val int32) {
+	s.ComplaintFloor = val
+}
+
 // SetSendVolume sets the value of SendVolume.
 func (s *StaffDeliverability) SetSendVolume(val int32) {
 	s.SendVolume = val
@@ -2805,8 +2810,11 @@ type StaffDomainRates struct {
 	SendingDomainId EntityId `json:"sendingDomainId"`
 	// The domain the rates are for.
 	Domain string `json:"domain"`
-	// Complaints over delivered mail; the rate is null when nothing was delivered in the window.
+	// Complaints over deliveries, both to the mailbox providers that report complaints.
 	ComplaintRate StaffRate `json:"complaintRate"`
+	// The share of the window's deliveries the Complaint rate counts: its deliveries over every delivery;
+	// the rate is null when nothing was delivered.
+	ComplaintCoverage StaffRate `json:"complaintCoverage"`
 	// Hard bounces over sent.
 	BounceRate StaffRate `json:"bounceRate"`
 }
@@ -2824,6 +2832,11 @@ func (s *StaffDomainRates) GetDomain() string {
 // GetComplaintRate returns the value of ComplaintRate.
 func (s *StaffDomainRates) GetComplaintRate() StaffRate {
 	return s.ComplaintRate
+}
+
+// GetComplaintCoverage returns the value of ComplaintCoverage.
+func (s *StaffDomainRates) GetComplaintCoverage() StaffRate {
+	return s.ComplaintCoverage
 }
 
 // GetBounceRate returns the value of BounceRate.
@@ -2844,6 +2857,11 @@ func (s *StaffDomainRates) SetDomain(val string) {
 // SetComplaintRate sets the value of ComplaintRate.
 func (s *StaffDomainRates) SetComplaintRate(val StaffRate) {
 	s.ComplaintRate = val
+}
+
+// SetComplaintCoverage sets the value of ComplaintCoverage.
+func (s *StaffDomainRates) SetComplaintCoverage(val StaffRate) {
+	s.ComplaintCoverage = val
 }
 
 // SetBounceRate sets the value of BounceRate.
@@ -2947,8 +2965,9 @@ type StaffRate struct {
 	Numerator int32 `json:"numerator"`
 	// The population the rate is over.
 	Denominator int32 `json:"denominator"`
-	// Numerator / denominator; null (undefined) when fewer sends than the volume floor were made in the
-	// window, never reported as 0.
+	// Numerator / denominator; null (undefined) under the rate's floor: for the Bounce rate fewer sends
+	// than the volume floor in the window, for the Complaint rate fewer deliveries to the mailbox
+	// providers that report complaints than the complaint floor; never reported as 0.
 	Rate NilFloat64 `json:"rate"`
 }
 
@@ -3594,8 +3613,8 @@ func (s *StaffWorkspaceChange) SetWorkspace(val StaffWorkspaceResource) {
 // Ref: #/components/schemas/StaffWorkspaceDetailResource
 type StaffWorkspaceDetailResource struct {
 	// The Workspace id: its short opaque public address (ADR 0043).
-	ID   WorkspaceId `json:"id"`
-	Name string      `json:"name"`
+	ID   EntityId `json:"id"`
+	Name string   `json:"name"`
 	// When the Workspace was created.
 	CreatedAt Timestamp `json:"createdAt"`
 	// When the Workspace was deleted; present from deletion until a restore (ADR 0043).
@@ -3617,7 +3636,7 @@ type StaffWorkspaceDetailResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *StaffWorkspaceDetailResource) GetID() WorkspaceId {
+func (s *StaffWorkspaceDetailResource) GetID() EntityId {
 	return s.ID
 }
 
@@ -3677,7 +3696,7 @@ func (s *StaffWorkspaceDetailResource) GetSendCap() OptStaffSendCap {
 }
 
 // SetID sets the value of ID.
-func (s *StaffWorkspaceDetailResource) SetID(val WorkspaceId) {
+func (s *StaffWorkspaceDetailResource) SetID(val EntityId) {
 	s.ID = val
 }
 
@@ -3741,8 +3760,8 @@ func (s *StaffWorkspaceDetailResource) SetSendCap(val OptStaffSendCap) {
 // Ref: #/components/schemas/StaffWorkspaceResource
 type StaffWorkspaceResource struct {
 	// The Workspace id: its short opaque public address (ADR 0043).
-	ID   WorkspaceId `json:"id"`
-	Name string      `json:"name"`
+	ID   EntityId `json:"id"`
+	Name string   `json:"name"`
 	// When the Workspace was created.
 	CreatedAt Timestamp `json:"createdAt"`
 	// When the Workspace was deleted; present from deletion until a restore (ADR 0043).
@@ -3758,7 +3777,7 @@ type StaffWorkspaceResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *StaffWorkspaceResource) GetID() WorkspaceId {
+func (s *StaffWorkspaceResource) GetID() EntityId {
 	return s.ID
 }
 
@@ -3798,7 +3817,7 @@ func (s *StaffWorkspaceResource) GetWarned() bool {
 }
 
 // SetID sets the value of ID.
-func (s *StaffWorkspaceResource) SetID(val WorkspaceId) {
+func (s *StaffWorkspaceResource) SetID(val EntityId) {
 	s.ID = val
 }
 
@@ -4071,5 +4090,3 @@ func (s *UsedByKind) UnmarshalText(data []byte) error {
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
-
-type WorkspaceId string

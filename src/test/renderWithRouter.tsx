@@ -9,7 +9,8 @@ import {
 import type { AnyRoute } from '@tanstack/react-router'
 import type { ReactElement } from 'react'
 
-import { renderWithProviders } from './renderWithProviders.tsx'
+import { createAppRouter } from '../router.ts'
+import { makeQueryClient, renderWithProviders } from './renderWithProviders.tsx'
 
 interface PageMount {
   route: AnyRoute
@@ -22,16 +23,14 @@ interface RenderWithRouterOptions {
   // param so components calling useParams({ strict: false }) see one, matching
   // the app's workspace-scoped routes.
   initialPath?: string
-  // Route pattern the component is mounted under. Must line up with initialPath.
-  path?: string
   // The real route the component is the page of (from routeMount): the test router mirrors
   // its ancestry, so route ids, `route.useParams()` and `useParams({ from })` resolve as in
-  // the app. Without it the component is mounted flat under `path`.
+  // the app. Without it the component is mounted flat under `/workspaces/$workspaceId`.
   route?: AnyRoute
 }
 
-// Bare routes with the same ids as `route` and each of its ancestors, rendering `ui` at the
-// leaf. Guards and layouts are the app's business, not the page's.
+// Bare routes with the same ids and search schemas as `route` and each of its ancestors,
+// rendering `ui` at the leaf. Guards and layouts are the app's business, not the page's.
 function mirroredTree(pages: PageMount[]) {
   const root = createRootRoute()
   const mirrors = new Map<string, AnyRoute>()
@@ -50,10 +49,27 @@ function mirroredTree(pages: PageMount[]) {
     const getParentRoute = () => parent
     const ui = screens.get(route.id)
     const component = ui ? () => ui : Outlet
+    // The route's own search schema, its search middlewares and its static data too: the page reads
+    // its search and builds its URLs as the app does, and a layout reads what the route declares.
+    const { validateSearch, search = {}, staticData = {} } = options
     const copy =
       'path' in options
-        ? createRoute({ getParentRoute, path: options.path, component })
-        : createRoute({ getParentRoute, id: options.id, component })
+        ? createRoute({
+            getParentRoute,
+            path: options.path,
+            component,
+            validateSearch,
+            search,
+            staticData,
+          })
+        : createRoute({
+            getParentRoute,
+            id: options.id,
+            component,
+            validateSearch,
+            search,
+            staticData,
+          })
     // A file route that opts out of a parent layout has a distinct id and URL path.
     if ('path' in options && 'id' in options) {
       Object.assign(copy.options, { id: options.id })
@@ -73,9 +89,15 @@ function mirroredTree(pages: PageMount[]) {
   return root
 }
 
-function flatTree(path: string, ui: ReactElement) {
+function flatTree(ui: ReactElement) {
   const root = createRootRoute()
-  return root.addChildren([createRoute({ getParentRoute: () => root, path, component: () => ui })])
+  return root.addChildren([
+    createRoute({
+      getParentRoute: () => root,
+      path: '/workspaces/$workspaceId',
+      component: () => ui,
+    }),
+  ])
 }
 
 // renderWithRouter mounts `ui` inside a minimal in-memory TanStack router so components that call
@@ -84,19 +106,24 @@ function flatTree(path: string, ui: ReactElement) {
 // outside the mirrored tree renders nothing, and its location is still the target.
 export async function renderWithRouter(
   ui: ReactElement,
-  {
-    initialPath = '/workspaces/TestWs01',
-    path = '/workspaces/$workspaceId',
-    route,
-    destinations = [],
-  }: RenderWithRouterOptions = {},
+  { initialPath = '/workspaces/101', route, destinations = [] }: RenderWithRouterOptions = {},
 ) {
   const router = createRouter({
-    routeTree: route ? mirroredTree([{ route, ui }, ...destinations]) : flatTree(path, ui),
+    routeTree: route ? mirroredTree([{ route, ui }, ...destinations]) : flatTree(ui),
     history: createMemoryHistory({ initialEntries: [initialPath] }),
     // The page a navigation leaves for is not in the test's tree: nothing renders there.
     defaultNotFoundComponent: () => null,
   })
-  const screen = await renderWithProviders(<RouterProvider router={router} />)
+  const queryClient = makeQueryClient()
+  const screen = await renderWithProviders(<RouterProvider router={router} />, queryClient)
+  return { screen, router }
+}
+
+// renderApp mounts the whole app at `path`: the real route tree with its guards and layouts, its
+// loaders and its pages on one tracked QueryClient, as src/main.tsx does.
+export async function renderApp(path: string) {
+  const queryClient = makeQueryClient()
+  const router = createAppRouter(queryClient, createMemoryHistory({ initialEntries: [path] }))
+  const screen = await renderWithProviders(<RouterProvider router={router} />, queryClient)
   return { screen, router }
 }

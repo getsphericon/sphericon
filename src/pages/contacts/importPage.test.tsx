@@ -6,6 +6,7 @@ import {
   handleSiteContactImportsGet,
 } from '../../generated/site/msw.gen.ts'
 import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/$importId.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { contactImport, TIMESTAMPS, testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
@@ -23,7 +24,7 @@ const RUNNING = contactImport({
 async function renderImport() {
   return renderWithRouter(
     <ContactImportPage />,
-    routeMount(importPageRoute, { workspaceId: 'TestWs01', importId: testId(7) }),
+    routeMount(importPageRoute, { workspaceId: '101', importId: testId(7) }),
   )
 }
 
@@ -41,7 +42,10 @@ test('cancels a running import after a confirmation', async () => {
   const { screen } = await renderImport()
 
   await expect.element(screen.getByText('1000 of 2500 rows read')).toBeVisible()
+  await expectAccessible()
   await screen.getByRole('button', { name: 'Cancel import' }).click()
+  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Cancel import' }).click()
 
   await expect.element(screen.getByText('Stopping after the rows it is writing…')).toBeVisible()

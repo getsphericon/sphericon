@@ -15,7 +15,7 @@ import (
 
 func prunePendingSignups(t *testing.T, env *testhelper.TestEnv) {
 	t.Helper()
-	w := jobs.NewPrunePendingSignupsWorker(testhelper.Module[*users.Module](env))
+	w := jobs.NewPruneWorker[jobs.PrunePendingSignupsArgs](jobs.Deps{Users: testhelper.Module[*users.Module](env)})
 	require.NoError(t, w.Work(t.Context(), job(jobs.PrunePendingSignupsArgs{})))
 }
 
@@ -32,7 +32,8 @@ func TestPruneDeletesExpiredPendingSignups(t *testing.T) {
 
 	prunePendingSignups(t, env)
 
-	assert.False(t, pendingSignupKept(t, env, fixtures.PendingSignupExpiredID))
+	kept := pendingSignupKept(t, env, fixtures.PendingSignupExpiredID)
+	assert.False(t, kept)
 }
 
 func TestPruneKeepsPendingSignupsStillOpen(t *testing.T) {
@@ -40,5 +41,6 @@ func TestPruneKeepsPendingSignupsStillOpen(t *testing.T) {
 
 	prunePendingSignups(t, env)
 
-	assert.True(t, pendingSignupKept(t, env, fixtures.PendingSignupOpenID), "a person may still answer it")
+	kept := pendingSignupKept(t, env, fixtures.PendingSignupOpenID)
+	assert.True(t, kept, "a person may still answer it")
 }

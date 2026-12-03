@@ -9,10 +9,10 @@ package invitations
 
 import (
 	"context"
+	"strconv"
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 
 	"github.com/samber/lo"
 
@@ -25,7 +25,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
@@ -42,8 +41,6 @@ var _ = db.Declare(
 const InviteTokenTTL = 7 * 24 * time.Hour
 
 var (
-	// ErrEmailEmpty means the invited email is blank.
-	ErrEmailEmpty = validation.RefuseField(fieldname.Email, "invitations: invitation email is empty", i18n.ErrorsEmailEmpty)
 	// ErrInvitationNotFound means no pending Invitation of that id is in the Workspace.
 	ErrInvitationNotFound = validation.NotFound("invitations: invitation not found", i18n.ErrorsInvitationNotFound)
 	// ErrInvitationLinkNotFound means an Invitation link's token names no pending, unexpired
@@ -85,10 +82,7 @@ func (m *Module) PendingInvitation(ctx context.Context, token string) (*ent.Invi
 		Where(invitation.TokenHash(credentials.HashSecret(token)), PendingAt(m.now())).
 		WithWorkspace().
 		Only(ctx)
-	if ent.IsNotFound(err) {
-		return nil, ErrInvitationLinkNotFound
-	}
-	return inv, err
+	return inv, db.NotFoundAs(err, ErrInvitationLinkNotFound)
 }
 
 // PendingAt is the one definition of an Invitation still pending at now: not accepted and not
@@ -132,13 +126,11 @@ type Issued struct {
 // the same transaction. It generates the one-time token, stores only its hash, sets
 // the expiry InviteTokenTTL ahead and returns it with the raw token for the caller's link;
 // the token itself is never logged. It publishes events.InvitationCreated in the same
-// transaction, which mails the invitee their link (ADR 0105). ErrEmailEmpty for a blank email,
-// ErrAlreadyMember when the address already has a Membership in the Workspace.
+// transaction, which mails the invitee their link (ADR 0105). A bad address is refused by the
+// account email rule (validation.AccountEmail); ErrAlreadyMember when the address already has a
+// Membership in the Workspace.
 // An accepted Invitation stays accepted: inviting its address again creates a new row.
 func (m *Module) Invite(ctx context.Context, s *ent.Scoped, actor events.Actor, in InviteInput) (Issued, error) {
-	if emailcase.Of(in.Email) == "" {
-		return Issued{}, ErrEmailEmpty
-	}
 	email, err := validation.AccountEmail(fieldname.Email, in.Email)
 	if err != nil {
 		return Issued{}, err
@@ -181,7 +173,7 @@ func (m *Module) Invite(ctx context.Context, s *ent.Scoped, actor events.Actor, 
 			Actor:       actor,
 			Action:      events.ActionInvitationCreate,
 			TargetType:  invitation.Label,
-			TargetID:    publicid.Encode(inv.ID),
+			TargetID:    strconv.FormatInt(inv.ID, 10),
 			Diff:        map[string]any{invitation.FieldRole: events.Became(string(inv.Role))},
 		}); err != nil {
 			return err
@@ -201,24 +193,18 @@ func (m *Module) Invite(ctx context.Context, s *ent.Scoped, actor events.Actor, 
 func (m *Module) RevokeInvitation(ctx context.Context, s *ent.Scoped, actor events.Actor, id int64) error {
 	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
 		_, err := ts.Invitation().Query().Where(invitation.ID(id), invitation.AcceptedAtIsNil()).Only(ctx)
-		if ent.IsNotFound(err) {
-			return ErrInvitationNotFound
-		}
 		if err != nil {
-			return err
+			return db.NotFoundAs(err, ErrInvitationNotFound)
 		}
 		if err := ts.Invitation().DeleteOneID(id).Where(invitation.AcceptedAtIsNil()).Exec(ctx); err != nil {
-			if ent.IsNotFound(err) {
-				return lifecycle.ErrInvalidTransition
-			}
-			return err
+			return db.NotFoundAs(err, lifecycle.ErrInvalidTransition)
 		}
 		return events.RecordAudit(ctx, pub, &events.AuditEntry{
 			WorkspaceID: s.WorkspaceID(),
 			Actor:       actor,
 			Action:      events.ActionInvitationRevoke,
 			TargetType:  invitation.Label,
-			TargetID:    publicid.Encode(id),
+			TargetID:    strconv.FormatInt(id, 10),
 		})
 	})
 }

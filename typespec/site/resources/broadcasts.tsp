@@ -1,3 +1,5 @@
+import "../../common/mailbox-providers.tsp";
+
 using TypeSpec.Http;
 using TypeSpec.Rest;
 using TypeSpec.Rest.Resource;
@@ -42,7 +44,7 @@ model SiteBroadcastStats {
   cancelledCount: int32;
 
   /** Tracked messages that were opened; null on a Channel that cannot tell */
-  openedCount: int32 | null;
+  openedCount: OpenCount | null;
 
   /** Tracked messages that were clicked */
   clickedCount: int32;
@@ -72,25 +74,19 @@ model SiteBroadcastStats {
   deliveryRate: float32 | null;
 
   /** Unique opens ÷ tracked messages sent (0–1); null on a Channel that reports no opens */
-  openRate: float32 | null;
+  openRate: OpenRate | null;
 
   /** Unique clicks ÷ tracked messages sent (0–1) */
   clickRate: float32;
 
   /** Unique clicks ÷ unique opens (0–1); null on a Channel that reports no opens */
-  clickToOpenRate: float32 | null;
+  clickToOpenRate: OpenRate | null;
 
   /** Unsubscribes ÷ messages sent (0–1) */
   unsubscribeRate: float32;
 
   /** Send failures ÷ recipients targeted (0–1) */
   failureRate: float32;
-
-  /** Orders credited to the Broadcast and their net revenue (ADR 0064) */
-  revenue: MessageRevenue;
-
-  /** The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact */
-  revenuePerRecipient: RevenuePerRecipient;
 }
 
 /** What slows a sending broadcast */
@@ -125,11 +121,39 @@ model SiteBroadcastProgress {
   limitedBy: SiteBroadcastLimit | null;
 }
 
+/**
+ * Delivery figures on the single Broadcast read, including opens counted over retained Events and
+ * the revenue credited to it, which no list reads (ADR 0191).
+ */
+model SiteBroadcastDetailStats {
+  ...SiteBroadcastStats;
+
+  /** Orders credited to the Broadcast and their net revenue (ADR 0064) */
+  revenue: MessageRevenue;
+
+  /** The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact */
+  revenuePerRecipient: RevenuePerRecipient;
+
+  /** Distinct tracked messages opened by a machine. Null when the Channel does not report opens, or when Events from the start of sending may have expired. */
+  machineOpenedCount: OpenCount | null;
+
+  /** How long Events are kept, in whole days. Zero means they are kept forever. */
+  eventsRetentionDays: int32;
+
+  /** The email messages sent, split by the Mailbox provider of their recipient domain (ADR 0185): one row per provider in the table's order, other last, then the row of the domains not yet looked up; the rows add up to the sent, delivered, bounced, complained and clicked counts. Null off email, and once message retention has frozen the figures (ADR 0143): the messages the rows are read from are gone. */
+  mailboxProviders: MailboxProviderFigures[] | null;
+}
+
 /** Broadcast resource used by the site UI */
 @resource("broadcasts")
 @segment("broadcasts")
 @parentResource(SiteWorkspaceResource)
-model SiteBroadcastResource {
+model SiteBroadcastResource is SiteBroadcastOf<SiteBroadcastStats>;
+
+/** The Broadcast on its single read. */
+model SiteBroadcastDetail is SiteBroadcastOf<SiteBroadcastDetailStats>;
+
+model SiteBroadcastOf<Stats> {
   /** Unique identifier */
   @key
   id: EntityId;
@@ -178,7 +202,7 @@ model SiteBroadcastResource {
   failedAt: Timestamp | null;
 
   /** Delivery counters */
-  stats: SiteBroadcastStats;
+  stats: Stats;
 
   /** Progress and ETA while the broadcast is sending; null otherwise. Returned by get and send only, never by the list */
   progress: SiteBroadcastProgress | null;
@@ -257,6 +281,9 @@ model SiteBroadcastsListFilter {
   /** true lists the archived broadcasts instead of the kept ones; the default hides them */
   @query archived?: boolean;
 
+  /** Keeps the broadcasts whose name contains this text, ignoring case */
+  @query name?: string;
+
   /** Only the broadcasts in one of these statuses; every status when absent */
   @query(#{ explode: true }) status?: BroadcastStatus[];
 
@@ -279,7 +306,8 @@ interface SiteBroadcasts
       UpdateBroadcastInput,
       #[],
       #[],
-      SiteBroadcastsListFilter
+      SiteBroadcastsListFilter,
+      SiteBroadcastDetail
     > {
   /** Send a broadcast immediately. A draft copies its segment's condition, which its recipients are resolved from; an archived segment is refused. An archived broadcast is a 409, and so is one changed since the `revision` it names (revision_changed): nothing is sent. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (ADR 0156). */
   @action("send")
@@ -388,7 +416,7 @@ namespace SiteBroadcastLinks {
    */
   @get
   @requiresPermissions(#[])
-  op list(@path workspaceId: WorkspaceId, @path broadcastId: EntityId):
+  op list(@path workspaceId: EntityId, @path broadcastId: EntityId):
     | SiteBroadcastLinkClicksList
     | Problem;
 }

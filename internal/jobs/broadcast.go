@@ -9,13 +9,15 @@ import (
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/kernel/jobextension"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 )
 
-// SendRecipientArgs is one per-recipient send. BroadcastID rides along so the
-// worker can finalize without an extra lookup.
+// SendRecipientArgs is one per-recipient send. BroadcastID names the recipient's Broadcast in the
+// job's args; the delivery reads the Broadcast off the recipient row.
 type SendRecipientArgs struct {
 	jobkind.Workspace
 
@@ -66,8 +68,7 @@ func (w *SendBroadcastWorker) Work(ctx context.Context, job *river.Job[broadcast
 	if err != nil {
 		return err
 	}
-	out := w.del.RunQueued(ctx, s, job.Args)
-	return riverResult(out)
+	return riverResult(w.del.RunQueued(ctx, s, job.Args))
 }
 
 // RecipientJobs is the river adapter of the Broadcast delivery's scheduling seam
@@ -117,34 +118,24 @@ func (w *SendRecipientWorker) Work(ctx context.Context, job *river.Job[SendRecip
 	if err != nil || s == nil {
 		return err // no such recipient: erased with its Contact after the job was queued
 	}
-	attempt := broadcasts.Attempt{Number: job.Attempt, Limit: job.MaxAttempts}
-	out := w.del.DeliverRecipient(ctx, s, job.Args.RecipientID, attempt)
-	return riverResult(out)
+	return riverResult(w.del.DeliverRecipient(ctx, s, job.Args.RecipientID, attemptOf(job.JobRow)))
 }
 
-// riverResult is the module's outcome as river reads it: a wait is a snooze, which spends no
-// attempt, and any other error spends one.
-func riverResult(out broadcasts.Outcome) error {
-	if out.Wait > 0 {
-		return river.JobSnooze(out.Wait)
-	}
-	return out.Err
-}
-
-// broadcastScope loads the Broadcast row that names the Workspace and scopes to it (the job
-// entry point, ADR 0017).
+// broadcastScope reads the Workspace of the Broadcast row and scopes to it (the job entry point,
+// ADR 0017); a Broadcast that no longer exists is an error.
 func broadcastScope(ctx context.Context, client *ent.Client, broadcastID int64) (*ent.Scoped, error) {
-	b, err := client.Broadcast.Get(ctx, broadcastID)
+	b, err := client.Broadcast.Query().Where(broadcast.ID(broadcastID)).Select(broadcast.FieldWorkspaceID).Only(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("load broadcast %d: %w", broadcastID, err)
 	}
 	return client.Scoped(b.WorkspaceID), nil
 }
 
-// recipientScope loads the recipient row that names the Workspace and scopes to it (the job
-// entry point, ADR 0017). It returns nil, nil for a recipient that no longer exists.
+// recipientScope reads the Workspace of the recipient row and scopes to it (the job entry point,
+// ADR 0017); the delivery reads the row again in that scope. It returns nil, nil for a recipient
+// that no longer exists.
 func recipientScope(ctx context.Context, client *ent.Client, recipientID int64) (*ent.Scoped, error) {
-	rec, err := client.BroadcastRecipient.Get(ctx, recipientID)
+	rec, err := client.BroadcastRecipient.Query().Where(broadcastrecipient.ID(recipientID)).Select(broadcastrecipient.FieldWorkspaceID).Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, nil
 	}

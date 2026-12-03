@@ -18,20 +18,21 @@ func TestSiteTagCreateIsAuditedUnderTheUser(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	_, err := c.SiteTagsApply(t.Context(), &siteapi.ApplyTagInput{Name: "audited-tag"},
-		siteapi.SiteTagsApplyParams{WorkspaceId: fixtures.AcmePublicID, ContactId: idStr(fixtures.ContactBobID)})
+		siteapi.SiteTagsApplyParams{WorkspaceId: fixtures.AcmeID, ContactId: idStr(fixtures.ContactBobID)})
 	require.NoError(t, err)
 
 	got := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	require.Len(t, got, 1)
+	gotActions := auditActions(got)
+	require.Equal(t, []string{"tag.create"}, gotActions)
 	e := got[0]
-	assert.Equal(t, "tag.create", e.Action)
 	assert.Equal(t, events.Actor{Kind: events.ActorUser, ID: testhelper.ID(fixtures.OwnerJohnID), Name: "John", Credential: events.Credential{Kind: events.CredentialSession}}, e.Actor)
 	assert.Equal(t, "audited-tag", e.TargetName)
 	assert.Equal(t, map[string]any{"name": map[string]any{"to": "audited-tag"}}, e.Diff)
 
 	// Applying it again is idempotent and records nothing more.
 	_, err = c.SiteTagsApply(t.Context(), &siteapi.ApplyTagInput{Name: "audited-tag"},
-		siteapi.SiteTagsApplyParams{WorkspaceId: fixtures.AcmePublicID, ContactId: idStr(fixtures.ContactBobID)})
+		siteapi.SiteTagsApplyParams{WorkspaceId: fixtures.AcmeID, ContactId: idStr(fixtures.ContactBobID)})
 	require.NoError(t, err)
-	assert.Len(t, env.QueuedEvents(t, events.NameAuditEntry), 1)
+	again := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
+	assert.Equal(t, got, again)
 }

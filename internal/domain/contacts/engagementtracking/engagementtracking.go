@@ -27,21 +27,21 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/binding"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/destkey"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-	"github.com/getsphericon/sphericon/internal/kernel/phone"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -147,16 +147,17 @@ var consentChannels = map[channels.Channel]string{
 // Module records and reads the Engagement tracking consent of a Workspace's Destinations. It
 // publishes each consent's proof in the transaction of the scope it is given, through the bus.
 type Module struct {
-	bus    *events.Bus
-	stamps *consentstamps.Module
-	locks  *contactlock.Module
-	now    func() time.Time
+	bus        *events.Bus
+	stamps     *consentstamps.Module
+	superseded *consentstamps.Superseded
+	locks      *contactlock.Module
+	now        func() time.Time
 }
 
 // New builds the module over the bus whose transactions its operations join and the Instance
 // clock, which dates an observation that states no time.
 func New(bus *events.Bus, now func() time.Time) *Module {
-	return &Module{bus: bus, stamps: consentstamps.New(), locks: contactlock.New(), now: now}
+	return &Module{bus: bus, stamps: consentstamps.New(), superseded: consentstamps.NewSuperseded(bus), locks: contactlock.New(), now: now}
 }
 
 // RecordInput is one observation of a Destination's consent.
@@ -211,42 +212,7 @@ func (m *Module) Record(ctx context.Context, s *ent.Scoped, in RecordInput) (Rec
 // standing only moves its stamp. Only the Channels open today take one (ErrChannel), and a grant
 // in the future is ErrInFuture.
 func (m *Module) RecordIn(ctx context.Context, s *ent.Scoped, in RecordInput) (Recorded, error) {
-	in, err := m.checked(in)
-	if err != nil {
-		return Recorded{}, err
-	}
-	key := stampKey(in.Channel, in.Destination)
-	stamp, err := m.stamps.Hold(ctx, s, key)
-	if err != nil {
-		return Recorded{}, err
-	}
-	standing, err := standingOf(ctx, s, in.Channel, in.Destination)
-	if err != nil {
-		return Recorded{}, err
-	}
-	if in.State == Granted && standing != nil && standing.State == Denied && in.Provenance != Page {
-		return Recorded{}, ErrRefusalStands
-	}
-	admitted, err := m.stamps.Admit(ctx, s, consentstamps.Observation{
-		Key: key, Fact: consentstamps.EngagementTracking, Occurred: consentstamps.At(in.OccurredAt), Refusal: in.State == Denied,
-	})
-	if err != nil {
-		return Recorded{}, err
-	}
-	holder, err := m.holderOf(ctx, s, in.Channel, in.Destination)
-	if err != nil {
-		return Recorded{}, err
-	}
-	outcome := Applied
-	switch {
-	case !admitted && standing != nil && standing.State == in.State && setBy(stamp, in.OccurredAt):
-		// The observation that set the consent, replayed: it changes nothing and is no history.
-	case !admitted:
-		outcome = Superseded
-		err = m.publishSuperseded(ctx, s, holder, in)
-	case standing == nil || standing.State != in.State || standing.Provenance != in.Provenance:
-		standing, err = m.write(ctx, s, standing, in, holder)
-	}
+	r, err := m.record(ctx, s, in)
 	if err != nil {
 		return Recorded{}, err
 	}
@@ -254,14 +220,58 @@ func (m *Module) RecordIn(ctx context.Context, s *ent.Scoped, in RecordInput) (R
 	if err != nil {
 		return Recorded{}, err
 	}
-	return Recorded{Outcome: outcome, Consent: consentOf(in.Channel, in.Destination, standing, dflt)}, nil
+	return Recorded{Outcome: r.outcome, Consent: consentOf(r.in.Channel, r.in.Destination, r.standing, dflt)}, nil
 }
 
-// setBy reports whether the consent stamp records an observation of the moment at: the one that
-// set the consent, compared as the stamp stores it.
-func setBy(stamp *ent.ConsentStamp, at time.Time) bool {
-	set := stamp.EngagementTrackingOccurredAt
-	return set != nil && set.Equal(at.UTC().Truncate(time.Microsecond))
+// recorded is what record did: its outcome, the observation as it was checked, and the consent
+// row that stands after it (nil for none).
+type recorded struct {
+	outcome  Outcome
+	in       RecordInput
+	standing *ent.EngagementTrackingConsent
+}
+
+// record is RecordIn without reading the consent that results: an import has no use for it.
+func (m *Module) record(ctx context.Context, s *ent.Scoped, in RecordInput) (recorded, error) {
+	in, err := m.checked(in)
+	if err != nil {
+		return recorded{}, err
+	}
+	key := consentstamps.Everything(in.Channel, in.Destination)
+	stamp, err := m.stamps.Hold(ctx, s, key)
+	if err != nil {
+		return recorded{}, err
+	}
+	standing, err := standingOf(ctx, s, in.Channel, in.Destination)
+	if err != nil {
+		return recorded{}, err
+	}
+	if in.State == Granted && standing != nil && standing.State == Denied && in.Provenance != Page {
+		return recorded{}, ErrRefusalStands
+	}
+	admitted, err := m.stamps.AdmitHeld(ctx, s, stamp, consentstamps.Observation{
+		Key: key, Fact: consentstamps.EngagementTracking, Occurred: consentstamps.At(in.OccurredAt), Refusal: in.State == Denied,
+	})
+	if err != nil {
+		return recorded{}, err
+	}
+	outcome := Applied
+	switch {
+	case !admitted && standing != nil && standing.State == in.State && stamp.SetBy(consentstamps.EngagementTracking, in.OccurredAt):
+		// The observation that set the consent, replayed: it changes nothing and is no history.
+	case !admitted:
+		outcome = Superseded
+		err = m.publishSuperseded(ctx, s, in)
+	case standing == nil || standing.State != in.State || standing.Provenance != in.Provenance:
+		var holder int64
+		if holder, err = m.holderOf(ctx, s, in.Channel, in.Destination); err == nil {
+			standing, err = m.write(ctx, s, standing, in, holder)
+		}
+	}
+	if err != nil {
+		return recorded{}, err
+	}
+	return recorded{outcome: outcome, in: in, standing: standing}, nil
 }
 
 // checked is in normalized, or its refusal: an open Channel, the Destination as the Channel's
@@ -348,30 +358,15 @@ func (m *Module) write(ctx context.Context, s *ent.Scoped, standing *ent.Engagem
 }
 
 // publishSuperseded records an observation older than the consent standing as
-// contact.consent_superseded for the Contact holding its Destination (ADR 0154); a Destination no
-// Contact holds has nobody whose history it joins.
-func (m *Module) publishSuperseded(ctx context.Context, s *ent.Scoped, holder int64, in RecordInput) error {
-	if holder == 0 {
-		return nil
-	}
+// contact.consent_superseded for the Contacts holding its Destination (ADR 0154).
+func (m *Module) publishSuperseded(ctx context.Context, s *ent.Scoped, in RecordInput) error {
 	observation := events.ObservationTrackingGranted
 	if in.State == Denied {
 		observation = events.ObservationTrackingDenied
 	}
-	e := &events.ConsentSuperseded{
-		WorkspaceID: s.WorkspaceID(), ContactID: holder, Channel: string(in.Channel),
-		Observation: observation, Provenance: string(in.Provenance), ObservedAt: in.OccurredAt,
-		DedupID: supersededKey(in),
-	}
-	switch in.Channel {
-	case channels.Email:
-		e.Email = in.Destination
-	case channels.SMS:
-		e.Phone = in.Destination
-	case channels.Telegram:
-		// A Telegram user id has no column of the Event row: the Event names it by its Contact.
-	}
-	return m.bus.PublishIn(ctx, s, e)
+	return m.superseded.Publish(ctx, s, consentstamps.Everything(in.Channel, in.Destination), events.ConsentSuperseded{
+		Observation: observation, Provenance: string(in.Provenance), ObservedAt: in.OccurredAt, DedupID: supersededKey(in),
+	})
 }
 
 // supersededKey is the dedup key of an observation's contact.consent_superseded: the same
@@ -384,39 +379,28 @@ func supersededKey(in RecordInput) string {
 }
 
 // holderOf is the Contact holding destination on channel, locked against its Erasure to the end
-// of the transaction (contactlock.Referenced), 0 when none does. A Telegram user id is held by the
+// of the transaction (contactlock), 0 when none does. A Telegram user id is held by the
 // Contact of its first Binding, the one Contact the Event names; a Visitor's Binding reaches no
 // Contact (ADR 0171).
 func (m *Module) holderOf(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination string) (int64, error) {
-	var (
-		id  int64
-		err error
-	)
 	if column := consentChannels[channel]; column != "" {
-		id, err = s.Contact().Query().Where(sql.FieldEQ(column, destination)).OnlyID(ctx)
-	} else {
-		id, err = boundContactOf(ctx, s, destination)
+		c, err := m.locks.Reference(ctx, s, predicate.Contact(sql.FieldEQ(column, destination)))
+		switch {
+		case ent.IsNotFound(err):
+			return 0, nil
+		case err != nil:
+			return 0, fmt.Errorf("find the destination's contact: %w", err)
+		}
+		return c.ID, nil
 	}
-	switch {
-	case ent.IsNotFound(err), err == nil && id == 0:
-		return 0, nil
-	case err != nil:
+	ids, err := bindings.NewReads().TelegramUserContacts(ctx, s, destination)
+	if err != nil {
 		return 0, fmt.Errorf("find the destination's contact: %w", err)
 	}
-	return m.locks.Referenced(ctx, s, id)
-}
-
-// boundContactOf is the Contact of the first Binding of a Telegram user id that is a Contact's, 0
-// when none is.
-func boundContactOf(ctx context.Context, s *ent.Scoped, user string) (int64, error) {
-	b, err := s.Binding().Query().
-		Where(binding.ChannelEQ(binding.ChannelTelegram), binding.Destination(user), binding.ContactIDNotNil()).
-		Order(binding.ByBoundAt(), binding.ByID()).
-		First(ctx)
-	if err != nil {
-		return 0, err
+	if len(ids) == 0 {
+		return 0, nil
 	}
-	return lo.FromPtr(b.ContactID), nil
+	return m.locks.Referenced(ctx, s, ids[0])
 }
 
 // ContactConsents is the consent of each Destination of a Contact.
@@ -435,15 +419,46 @@ func (m *Module) ReadContact(ctx context.Context, s *ent.Scoped, contactID int64
 	if err != nil {
 		return ContactConsents{}, err
 	}
+	dflt, err := defaultOf(ctx, s)
+	if err != nil {
+		return ContactConsents{}, err
+	}
+	rows, err := standingsOf(ctx, s, held)
+	if err != nil {
+		return ContactConsents{}, err
+	}
 	out := ContactConsents{Destinations: []Consent{}}
 	for _, d := range held {
-		consent, err := m.Of(ctx, s, d.channel, d.address)
-		if err != nil {
-			return ContactConsents{}, err
+		var row *ent.EngagementTrackingConsent
+		for _, key := range destkey.Keys(d.channel, d.address) {
+			if row = rows[destination{channel: d.channel, address: key}]; row != nil {
+				break
+			}
 		}
-		out.Destinations = append(out.Destinations, consent)
+		out.Destinations = append(out.Destinations, consentOf(d.channel, d.address, row, dflt))
 	}
 	return out, nil
+}
+
+// standingsOf are the consent rows of the Destinations held, in one read, by the Channel and the
+// key each is stored by (destkey): standingOf for many.
+func standingsOf(ctx context.Context, s *ent.Scoped, held []destination) (map[destination]*ent.EngagementTrackingConsent, error) {
+	if len(held) == 0 {
+		return nil, nil
+	}
+	of := lo.Map(held, func(d destination, _ int) predicate.EngagementTrackingConsent {
+		return engagementtrackingconsent.And(
+			engagementtrackingconsent.ChannelEQ(d.channel),
+			engagementtrackingconsent.DestinationIn(destkey.Keys(d.channel, d.address)...),
+		)
+	})
+	rows, err := s.EngagementTrackingConsent().Query().Where(engagementtrackingconsent.Or(of...)).All(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("read engagement tracking consent: %w", err)
+	}
+	return lo.SliceToMap(rows, func(r *ent.EngagementTrackingConsent) (destination, *ent.EngagementTrackingConsent) {
+		return destination{channel: r.Channel, address: r.Destination}, r
+	}), nil
 }
 
 // MemberInput is a member's observation, on the Contact card, of one of the Contact's
@@ -499,15 +514,7 @@ func destinationsOf(ctx context.Context, s *ent.Scoped, c *ent.Contact) ([]desti
 	if c.Phone != nil {
 		out = append(out, destination{channel: channels.SMS, address: *c.Phone})
 	}
-	users, err := s.Binding().Query().
-		Where(
-			binding.ChannelEQ(binding.ChannelTelegram),
-			binding.ContactID(c.ID),
-		).
-		Unique(true).
-		Order(binding.ByDestination()).
-		Select(binding.FieldDestination).
-		Strings(ctx)
+	users, err := bindings.NewReads().OwnTelegramUsers(ctx, s, c.ID)
 	if err != nil {
 		return nil, fmt.Errorf("list the contact's telegram users: %w", err)
 	}
@@ -598,7 +605,7 @@ func (m *Module) importOne(ctx context.Context, s *ent.Scoped, channel channels.
 	if destination == "" {
 		return missing
 	}
-	_, err := m.RecordIn(ctx, s, RecordInput{
+	_, err := m.record(ctx, s, RecordInput{
 		Channel: channel, Destination: destination, State: o.State, Provenance: Imported, OccurredAt: o.OccurredAt,
 	})
 	return err
@@ -627,20 +634,12 @@ func defaultOf(ctx context.Context, s *ent.Scoped) (Decision, error) {
 	return ws.EngagementTrackingDefault, nil
 }
 
-// TrackedWhere is the effective consent in SQL, over many Destinations at once: it keeps the rows
+// UntrackedWhere is the effective consent in SQL, over many Destinations at once: it keeps the rows
 // of the table it is applied to whose Destination, in their column (the stored, normalized form:
-// a Contact's `email`, an Outbound message's `destination`), is tracked on channel under the
+// a Contact's `email`, an Outbound message's `destination`), is not tracked on channel under the
 // Workspace's default dflt, matched in the row's own Workspace. It is Effective as a predicate: a
 // Destination is tracked when its consent is granted, or when none is recorded and the default is
 // to track. A NULL column has no consent: it reads as the default.
-func TrackedWhere(channel channels.Channel, dflt Decision, column string) func(*sql.Selector) {
-	return func(outer *sql.Selector) {
-		outer.Where(trackedOf(outer, channel, dflt, column))
-	}
-}
-
-// UntrackedWhere is TrackedWhere's complement: the rows whose Destination is not tracked on
-// channel under dflt.
 func UntrackedWhere(channel channels.Channel, dflt Decision, column string) func(*sql.Selector) {
 	return func(outer *sql.Selector) {
 		outer.Where(Untracked(outer, channel, dflt, column))
@@ -651,7 +650,8 @@ func UntrackedWhere(channel channels.Channel, dflt Decision, column string) func
 // expression of its own: a Condition's engagement count, unknown where the Destination is not
 // tracked (ADR 0123).
 func Untracked(outer *sql.Selector, channel channels.Channel, dflt Decision, column string) *sql.Predicate {
-	return sql.Not(trackedOf(outer, channel, dflt, column))
+	// Every Workspace-owned table names its Workspace in the same column (WorkspaceMixin).
+	return sql.Not(trackedIn(outer.C(engagementtrackingconsent.FieldWorkspaceID), outer.C(column), channel, dflt))
 }
 
 // UntrackedAmongWhere keeps the rows of the table it is applied to with a Destination in their list
@@ -670,12 +670,6 @@ func UntrackedAmongWhere(channel channels.Channel, dflt Decision, column string)
 			trackedIn(outer.C(engagementtrackingconsent.FieldWorkspaceID), destination, channel, dflt)))
 		outer.Where(sql.Exists(untracked))
 	}
-}
-
-// trackedOf is TrackedWhere's predicate over outer.
-func trackedOf(outer *sql.Selector, channel channels.Channel, dflt Decision, column string) *sql.Predicate {
-	// Every Workspace-owned table names its Workspace in the same column (WorkspaceMixin).
-	return trackedIn(outer.C(engagementtrackingconsent.FieldWorkspaceID), outer.C(column), channel, dflt)
 }
 
 // trackedIn is whether the Destination in destination (a column holding its stored form) is
@@ -708,15 +702,9 @@ func consentOf(channel channels.Channel, destination string, row *ent.Engagement
 // (engagementtrackingunchecked), never both: an observation of the number writes the hash's row
 // when one stands, and an Erasure rekeys the number's only where no hash's stands.
 func standingOf(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination string) (*ent.EngagementTrackingConsent, error) {
-	same := engagementtrackingconsent.DestinationEQ(destination)
-	switch channel {
-	case channels.SMS:
-		same = engagementtrackingconsent.DestinationIn(destination, phone.Hash(destination))
-	case channels.Email, channels.Telegram: // Look up the destination itself.
-	}
 	row, err := s.EngagementTrackingConsent().Query().Where(
 		engagementtrackingconsent.ChannelEQ(channel),
-		same,
+		engagementtrackingconsent.DestinationIn(destkey.Keys(channel, destination)...),
 	).Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, nil
@@ -725,10 +713,4 @@ func standingOf(ctx context.Context, s *ent.Scoped, channel channels.Channel, de
 		return nil, fmt.Errorf("read engagement tracking consent: %w", err)
 	}
 	return row, nil
-}
-
-// stampKey is the consent stamp the consent of destination on channel is ordered by: the
-// `everything` source, as a Confirmation's, since the consent has no Sending source.
-func stampKey(channel channels.Channel, destination string) consentstamps.Key {
-	return consentstamps.Key{Channel: channel, Destination: destination, Source: eligibility.SourceEverything}
 }

@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -25,7 +26,7 @@ func TestSiteAutomationStepsNameTheirIntegration(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.WorkspaceId(fixtures.AcmePublicID)
+	workspaceID := siteapi.EntityId(fixtures.AcmeID)
 	mailgun := siteapi.NewOptNilEntityId(idStr(fixtures.IntegrationAcmeMailgunID))
 
 	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
@@ -45,12 +46,16 @@ func TestSiteAutomationStepsNameTheirIntegration(t *testing.T) {
 	back := rewritten
 
 	first, after := res.Draft.Value.Steps.Steps, back.Draft.Value.Steps.Steps
-	require.Len(t, first, 2)
-	assert.EqualValues(t, fixtures.IntegrationAcmeMailgunID, first[0].OneOf.EmailStep.IntegrationId.Or(0), "the first step through the relay")
-	assert.Empty(t, first[1].OneOf.EmailStep.IntegrationId.Or(0), "the second step through the default")
+	firstVia := lo.Map(first, func(step siteapi.AutomationStep, _ int) siteapi.EntityId {
+		return step.OneOf.EmailStep.IntegrationId.Or(0)
+	})
+	require.Equal(t, []siteapi.EntityId{idStr(fixtures.IntegrationAcmeMailgunID), 0}, firstVia,
+		"the first step through the relay, the second step through the default")
 	assert.Equal(t, res.Draft.Value.Steps, kept.Draft.Value.Steps, "an update that leaves the steps out keeps them")
-	require.Len(t, after, 1)
-	assert.Empty(t, after[0].OneOf.EmailStep.IntegrationId.Or(0), "a step written without one goes back to the default")
+	afterVia := lo.Map(after, func(step siteapi.AutomationStep, _ int) siteapi.EntityId {
+		return step.OneOf.EmailStep.IntegrationId.Or(0)
+	})
+	require.Equal(t, []siteapi.EntityId{0}, afterVia, "a step written without one goes back to the default")
 }
 
 // A step's Integration that does not exist in the Workspace is a 422 and stores nothing.
@@ -58,7 +63,7 @@ func TestSiteAutomationsRefuseAStepsUnknownIntegration(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.WorkspaceId(fixtures.AcmePublicID)
+	workspaceID := siteapi.EntityId(fixtures.AcmeID)
 	steps := testhelper.SitePathEdit(siteEmailStepVia(siteapi.NewOptNilEntityId(idStr(fixtures.IntegrationGlobexID)))) // another Workspace's
 	draftBefore := env.DB.AutomationVersion.GetX(ctx, fixtures.AutomationWelcomeSeriesDraftVersionID).Steps
 

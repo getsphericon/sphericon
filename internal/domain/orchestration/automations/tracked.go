@@ -61,7 +61,7 @@ func trackedOf(ctx context.Context, s *ent.Scoped, ids []int64) (trackedSends, e
 
 // senderOf is the send Step of the Automation's version that sent a message.
 func senderOf(automationID, versionID int64, stepID automationstep.ID) automationstep.Sender {
-	return automationstep.Sender{AutomationID: automationID, VersionStep: automationstep.VersionStep{VersionID: versionID, StepID: stepID}}
+	return automationstep.Sender{AutomationID: automationID, VersionID: versionID, StepID: stepID}
 }
 
 // liveTracked counts the given Automations' live tracked messages (outboundmessages.SentTracked), those of them that match where

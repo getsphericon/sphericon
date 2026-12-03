@@ -25,7 +25,8 @@ func TestAnAutomationTriggeredByATelegramMessageEnrollsItsSender(t *testing.T) {
 	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(1, 4101, "hi"))
 	onlyEnvelope(t, env, systemevent.TelegramReceived)
 	triggers := triggersOn(t, env, systemevent.TelegramReceived)
-	require.Len(t, triggers, 1)
+	triggered := triggerContacts(triggers)
+	require.Equal(t, []int64{fixtures.ContactLiamID}, triggered)
 	require.NoError(t, jobs.NewEvaluateTriggerWorker(env.DB, testhelper.Module[*automations.StepExecution](env)).Work(ctx, job(triggers[0])))
 
 	run, err := env.DB.AutomationRun.Query().

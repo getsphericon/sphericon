@@ -13,3 +13,10 @@ export function recording(
     return HttpResponse.json(answer, { status })
   }
 }
+
+// requestTarget is the method, path and query of a request: what a handler records so that a test
+// compares the requests a screen made with the ones it expects.
+export function requestTarget(request: Request): string {
+  const url = new URL(request.url)
+  return `${request.method} ${url.pathname}${url.search}`
+}

@@ -21,9 +21,9 @@ func sendLiamsAutomationEmail(t *testing.T, env *testhelper.TestEnv) *fakeSender
 	t.Helper()
 	queueStep(t, env, fixtures.AutomationRunJobsSingleEmailLiamID)
 	fs := &fakeSender{}
-	mod := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), resolvingTo(fs), messagetoken.New("secret", "https://app.test", time.Now), env.OutboundModules(env.Bus, time.Now), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
+	mod := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), resolvingTo(fs), messagetoken.New("secret", "https://app.test", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
 	env.RunQueuedSteps(t, stepperWith(env, mod))
-	require.Len(t, fs.sent, 1)
+	require.Equal(t, []string{fixtures.ContactLiamEmail}, fs.recipients())
 	return fs
 }
 

@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -18,8 +19,8 @@ func TestSiteCataloguesListForMembersOnly(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	acme := siteapi.WorkspaceId(fixtures.AcmePublicID)
-	foreign := siteapi.WorkspaceId(fixtures.GlobexPublicID)
+	acme := siteapi.EntityId(fixtures.AcmeID)
+	foreign := siteapi.EntityId(fixtures.GlobexID)
 
 	automations, err := c.SiteAutomationsList(ctx, siteapi.SiteAutomationsListParams{WorkspaceId: acme})
 	require.NoError(t, err)
@@ -62,10 +63,14 @@ func TestSiteListsHonorPagination(t *testing.T) {
 	ctx := t.Context()
 
 	page, err := c.SiteWebhooksList(ctx, siteapi.SiteWebhooksListParams{
-		WorkspaceId: fixtures.AcmePublicID, Page: siteapi.NewOptInt32(1), PageSize: siteapi.NewOptInt32(1),
+		WorkspaceId: fixtures.AcmeID, Page: siteapi.NewOptInt32(1), PageSize: siteapi.NewOptInt32(1),
 	})
 	require.NoError(t, err)
-	assert.Len(t, page.Items, 1)
+	all, err := c.SiteWebhooksList(ctx, siteapi.SiteWebhooksListParams{WorkspaceId: fixtures.AcmeID})
+	require.NoError(t, err)
+	require.NotEmpty(t, all.Items)
+	pageIDs := lo.Map(page.Items, func(e siteapi.SiteWebhookEndpointResource, _ int) siteapi.EntityId { return e.ID })
+	assert.Equal(t, []siteapi.EntityId{all.Items[0].ID}, pageIDs, "the first page of one holds the first endpoint")
 	assert.EqualValues(t, 1, page.PageSize)
 	assert.Greater(t, page.TotalItems, int32(1))
 }
@@ -74,16 +79,16 @@ func TestSiteContactsDelete(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	del := func(workspaceID siteapi.WorkspaceId, id siteapi.EntityId) error {
+	del := func(workspaceID siteapi.EntityId, id siteapi.EntityId) error {
 		return c.SiteContactsDelete(ctx, siteapi.SiteContactsDeleteParams{WorkspaceId: workspaceID, ID: id})
 	}
 
-	require.NoError(t, del(fixtures.AcmePublicID, idStr(fixtures.ContactBobID)))
-	_, err := c.SiteContactsGet(ctx, siteapi.SiteContactsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: idStr(fixtures.ContactBobID)})
+	require.NoError(t, del(fixtures.AcmeID, idStr(fixtures.ContactBobID)))
+	_, err := c.SiteContactsGet(ctx, siteapi.SiteContactsGetParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.ContactBobID)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
-	testhelper.SiteRefusal(t, del(fixtures.AcmePublicID, idStr(fixtures.ContactBobID)), http.StatusNotFound, "already gone")
-	testhelper.SiteRefusal(t, del(fixtures.GlobexPublicID, idStr(fixtures.ContactAliceID)), http.StatusNotFound, "foreign workspace")
+	testhelper.SiteRefusal(t, del(fixtures.AcmeID, idStr(fixtures.ContactBobID)), http.StatusNotFound, "already gone")
+	testhelper.SiteRefusal(t, del(fixtures.GlobexID, idStr(fixtures.ContactAliceID)), http.StatusNotFound, "foreign workspace")
 }
 
 func TestSiteInvitationsDelete(t *testing.T) {
@@ -92,7 +97,7 @@ func TestSiteInvitationsDelete(t *testing.T) {
 	ctx := t.Context()
 
 	id := siteapi.EntityId(fixtures.InvitationAcmePendingID)
-	params := siteapi.SiteInvitationsDeleteParams{WorkspaceId: fixtures.AcmePublicID, ID: id}
+	params := siteapi.SiteInvitationsDeleteParams{WorkspaceId: fixtures.AcmeID, ID: id}
 
 	// A plain member may not revoke.
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
@@ -105,7 +110,7 @@ func TestSiteInvitationsDelete(t *testing.T) {
 	// Revoked: deleting again and a foreign workspace are both 404.
 	for _, p := range []siteapi.SiteInvitationsDeleteParams{
 		params,
-		{WorkspaceId: fixtures.GlobexPublicID, ID: id},
+		{WorkspaceId: fixtures.GlobexID, ID: id},
 	} {
 		err = owner.SiteInvitationsDelete(ctx, p)
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)

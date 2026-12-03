@@ -1,8 +1,10 @@
-import { Card, Group, SimpleGrid, Stack, Text, Title } from '@mantine/core'
+import { Card, Group, SimpleGrid, Stack, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { MachineOpensLine } from '../../components/openFigure/MachineOpensLine.tsx'
+import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
@@ -69,8 +71,7 @@ function Figures({ workspaceId, range, periodControl }: FiguresProps) {
       {(sent > 0 || rated) && (
         <Card withBorder padding="lg">
           <Stack gap="sm">
-            <Group justify="space-between">
-              <Title order={4}>{t(($) => $.overview.sending.title)}</Title>
+            <PageHeader order={4} title={t(($) => $.overview.sending.title)}>
               <AnchorLink
                 to={emailMetricsRoute.to}
                 params={{ workspaceId }}
@@ -79,7 +80,7 @@ function Figures({ workspaceId, range, periodControl }: FiguresProps) {
               >
                 {t(($) => $.overview.sending.report)}
               </AnchorLink>
-            </Group>
+            </PageHeader>
             <SimpleGrid cols={{ base: 2, sm: 4 }}>
               <StatCard
                 label={t(($) => $.overview.sending.sent)}
@@ -139,8 +140,7 @@ function Figures({ workspaceId, range, periodControl }: FiguresProps) {
       {contacts.total > 0 && (
         <Card withBorder padding="lg">
           <Stack gap="sm">
-            <Group justify="space-between">
-              <Title order={4}>{t(($) => $.overview.audience.title)}</Title>
+            <PageHeader order={4} title={t(($) => $.overview.audience.title)}>
               <AnchorLink
                 to={subscribedPeopleRoute.to}
                 params={{ workspaceId }}
@@ -149,8 +149,8 @@ function Figures({ workspaceId, range, periodControl }: FiguresProps) {
               >
                 {t(($) => $.overview.audience.report)}
               </AnchorLink>
-            </Group>
-            <SimpleGrid cols={{ base: 2, sm: 4 }}>
+            </PageHeader>
+            <SimpleGrid cols={{ base: 2, sm: 3, lg: 5 }}>
               <StatCard label={t(($) => $.overview.audience.subscribed)} value={contacts.active} />
               <StatCard
                 label={t(($) => $.overview.audience.new)}
@@ -158,10 +158,30 @@ function Figures({ workspaceId, range, periodControl }: FiguresProps) {
                 comparison={compared(current.newContacts, previous.newContacts)}
               />
               <StatCard
+                label={t(($) => $.analytics.email.opened)}
+                value={current.email.openedCount}
+                comparison={{
+                  label,
+                  value: previous.email.openedCount,
+                  change: null,
+                  changeTo: current.email.openedCount,
+                }}
+              >
+                <MachineOpensLine
+                  figure={current.email.machineOpenedCount}
+                  eventsRetentionDays={current.email.eventsRetentionDays}
+                />
+              </StatCard>
+              <StatCard
                 label={t(($) => $.overview.audience.openRate)}
                 value={current.email.openRate}
                 percent
-                comparison={comparedRate(current.email.openRate, previous.email.openRate)}
+                comparison={{
+                  label,
+                  value: previous.email.openRate,
+                  change: null,
+                  changeTo: previous.email.sentCount ? current.email.openRate : undefined,
+                }}
               />
               <StatCard
                 label={t(($) => $.overview.audience.clickRate)}

@@ -7,10 +7,10 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/heldorderevent"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -87,12 +87,12 @@ func (m *Module) complete(ctx context.Context, s *ent.Scoped, in events.OrderEve
 	create := s.Order().Create().SetOrderID(parsed.OrderID).SetCurrency(parsed.Currency)
 	if in.ContactID != 0 {
 		// Delivery is asynchronous, so the Contact may be gone by now: the Order is kept
-		// unlinked rather than violating the contact_id foreign key.
-		linked, err := s.Contact().Query().Where(contact.ID(in.ContactID)).Exist(ctx)
+		// unlinked rather than violating the contact_id foreign key (contactlock.Referenced).
+		linked, err := contactlock.New().Referenced(ctx, s, in.ContactID)
 		if err != nil {
 			return fmt.Errorf("resolve the Contact of order %q: %w", parsed.OrderID, err)
 		}
-		if linked {
+		if linked != 0 {
 			create.SetContactID(in.ContactID)
 			credit.apply(create)
 		}

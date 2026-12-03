@@ -16,6 +16,7 @@ import {
   getSummary,
   isArrayModelType,
   isNullType,
+  isNumericType,
   navigateProgram,
   paramMessage,
   serializeValueAsJson,
@@ -45,6 +46,12 @@ export const $lib = createTypeSpecLibrary({
       severity: 'error',
       messages: {
         default: paramMessage`The per-recipient figure ${'name'} must be a RevenuePerRecipient, optionally with null (ADR 0191)`,
+      },
+    },
+    'open-figure': {
+      severity: 'error',
+      messages: {
+        default: paramMessage`The open figure ${'name'} must use OpenCount or OpenRate, optionally with null`,
       },
     },
     'raw-extension': {
@@ -188,7 +195,6 @@ const extensions = {
   requiresServiceScopes: 'x-required-scopes',
   untrusted: 'x-untrusted',
   allowedWhileWithheld: 'x-allowed-while-withheld',
-  allowedWhileAcceptancePending: 'x-allowed-while-acceptance-pending',
   grantable: 'x-grant-permissions',
   rateLimited: 'x-rate-limit',
 } as const
@@ -451,8 +457,6 @@ export const $decorators = {
     untrusted: flag('untrusted'),
     // A User withheld by the Two-factor requirement may call it (ADR 0020).
     allowedWhileWithheld: flag('allowedWhileWithheld'),
-    // A User with a required acceptance pending may call it (ADR 0062).
-    allowedWhileAcceptancePending: flag('allowedWhileAcceptancePending'),
     rateLimited: $rateLimited,
     grantable: $grantable,
     grantedWith: $grantedWith,
@@ -938,11 +942,30 @@ function checkRevenuePerRecipient(program: Program) {
   })
 }
 
+// Camel-case words, as in the console's open-figure-value rule.
+export const openFigureName =
+  /(?:^(?:opened|opens)(?:$|[A-Z])|(?:Opened|Opens)(?:$|[A-Z])|(?:^open|Open)Rate(?:$|[A-Z]))/
+
+function checkOpenFigures(program: Program) {
+  visitDeclarations(program, (property) => {
+    if (property.kind !== 'ModelProperty' || !openFigureName.test(property.name)) {
+      return
+    }
+    const type = property.type
+    const variants = type.kind === 'Union' ? [...type.variants.values()].map((v) => v.type) : [type]
+    const nonNull = variants.filter((v) => !isNullType(v))
+    if (nonNull.length > 0 && nonNull.every((v) => isNumericType(program, v))) {
+      report(program, { code: 'open-figure', target: property, format: { name: property.name } })
+    }
+  })
+}
+
 export function $onValidate(program: Program) {
   checkGrantedWith(program)
   checkRawExtensions(program)
   checkDescriptions(program)
   checkRevenuePerRecipient(program)
+  checkOpenFigures(program)
   // The rest reads the HTTP operations, which only a surface that declares a rule needs resolved.
   if (program.stateMap(rulesKey).size === 0 && program.stateSet(closedSurfacesKey).size === 0) {
     return

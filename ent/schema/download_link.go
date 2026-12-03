@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 
 	"entgo.io/ent"
+	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
@@ -21,9 +22,7 @@ type DownloadLink struct {
 }
 
 func (DownloadLink) Annotations() []schema.Annotation {
-	a := TableWithEnumChecks("download_links", DownloadLink{}.Fields())
-	a.Checks["download_links_payload_check"] = jsonCheck("payload", "object")
-	return []schema.Annotation{a}
+	return []schema.Annotation{entsql.Annotation{Table: "download_links"}}
 }
 
 func (DownloadLink) Mixin() []ent.Mixin {

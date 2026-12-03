@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 )
 
@@ -15,15 +14,17 @@ import (
 // the Send cap of the Workspace ws (ADR 0067), together or not at all, at the module's clock. It
 // returns the shortfall when a limit is spent (how long until capacity returns and whether the Send
 // cap is why), and the zero Shortfall when the message may go (also when neither applies, which
-// costs no write). Transactional is never delayed by either, but it is spent from every bucket
-// unconditionally, so they may go negative and later marketing sends wait longer. A route with no
-// Integration row (a test double) has no Provider limit; its Workspace's Send cap still applies.
+// costs no write). A message that never defers (kindPolicy.defers: Transactional) is never delayed
+// by either, but it is spent from every bucket unconditionally, so they may go negative and later
+// marketing sends wait longer. A route with no Integration row (a test double) has no Provider
+// limit; its Workspace's Send cap still applies.
 func (m *Module) reserve(ctx context.Context, s *ent.Scoped, req Request, r Route, ws *ent.Workspace) (providerlimit.Shortfall, error) {
 	res := providerlimit.Reservation{SendCap: m.sendCaps.Of(ws)}
 	if r.Integration != nil {
 		res.IntegrationID, res.Limits = r.Integration.ID, r.Limits
 	}
-	if req.Kind() == outboundmessage.KindTransactional {
+	policy := req.policy()
+	if !policy.defers {
 		if err := m.buckets.Spend(ctx, s, res); err != nil {
 			return providerlimit.Shortfall{}, fmt.Errorf("outbound: spend send capacity: %w", err)
 		}

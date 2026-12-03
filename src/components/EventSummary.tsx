@@ -1,29 +1,18 @@
 import { Text, Tooltip } from '@mantine/core'
-import { useQuery } from '@tanstack/react-query'
+import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
-import {
-  siteAutomationsGetOptions,
-  siteBroadcastsGetOptions,
-  siteCustomFieldsListOptions,
-  siteTagsListOptions,
-} from '../generated/site/@tanstack/react-query.gen.ts'
 import { SystemEventAction } from '../generated/site/types.gen.ts'
 import type { JsonObject, SiteEventResource } from '../generated/site/types.gen.ts'
-import { zSiteTagsListQuery } from '../generated/site/zod.gen.ts'
 import { Route as automationRoute } from '../routes/workspaces/$workspaceId/automations/$automationId/index.tsx'
 import { Route as broadcastReportRoute } from '../routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.tsx'
 import { Route as tagsRoute } from '../routes/workspaces/$workspaceId/tags/index.tsx'
-import { maxPageSize } from '../utils/bounds.ts'
 import { displayValue } from '../utils/displayValue.ts'
 import { shortUrl } from '../utils/shortUrl.ts'
 import { PAGE_VIEW_ACTION } from '../utils/systemEvents.ts'
+import { ActionName } from './ActionName.tsx'
 import { EventActionName } from './EventActionName.tsx'
 import { AnchorLink } from './RouterLink.tsx'
-
-// TAG_LOOKUP is how many of the Workspace's Tags a row looks its Tag up among, the most a page of
-// the contract holds: a Tag beyond them, like a deleted one, is named without a link.
-const TAG_LOOKUP = maxPageSize(zSiteTagsListQuery)
 
 interface Row {
   workspaceId: string
@@ -31,9 +20,9 @@ interface Row {
 }
 
 // EventSummary is an Event's row in a feed (a Contact's events, the Activity feed): a System event
-// about a Contact names what it is about, the Tag, the Custom field or the Automation, as a link
-// while that still exists; a page view names the page. Any other Event shows its action by its
-// words (EventActionName).
+// about a Contact names what it is about, the Tag, the Custom field or the Automation, as the
+// server resolved it, a link while that still exists; a page view names the page. Any other Event
+// shows its action by its words (EventActionName).
 export function EventSummary({ workspaceId, event }: Row) {
   const { t } = useTranslation()
   const row = { workspaceId, event }
@@ -43,7 +32,7 @@ export function EventSummary({ workspaceId, event }: Row) {
     case SystemEventAction.CONTACT_UNTAGGED:
       return <TagChange {...row} verb={t(($) => $.eventRows.untagged)} />
     case SystemEventAction.CONTACT_FIELD_CHANGED:
-      return <FieldChange {...row} />
+      return <FieldChange event={event} />
     case SystemEventAction.AUTOMATION_ENROLLED:
       return <EnrollmentChange {...row} verb={t(($) => $.eventRows.entered)} />
     case SystemEventAction.AUTOMATION_COMPLETED:
@@ -95,126 +84,92 @@ function subjectOf(event: SiteEventResource): string | undefined {
   return event.emailSubject === null || event.emailSubject === '' ? undefined : event.emailSubject
 }
 
-// Verb is the row's verb, its action's code on hover as EventActionName's.
-function Verb({ action, children }: { action: string; children: string }) {
-  return (
-    <Tooltip label={action}>
-      <Text span inherit>
-        {children}
-      </Text>
-    </Tooltip>
-  )
-}
-
 function TagChange({ workspaceId, event, verb }: Row & { verb: string }) {
   const { t } = useTranslation()
-  const name = text(event.properties, 'tag')
-  const tagsQuery = useQuery({
-    ...siteTagsListOptions({ path: { workspaceId }, query: { pageSize: TAG_LOOKUP } }),
-    enabled: name !== undefined,
-  })
-  if (name === undefined) {
+  const { tag } = event
+  if (tag === null) {
     return <EventActionName action={event.action} />
   }
-  const quoted = t(($) => $.eventRows.quoted, { name })
-  const exists = tagsQuery.data?.items.some((tag) => tag.name === name) ?? false
+  const quoted = t(($) => $.eventRows.quoted, { name: tag.name })
   return (
     <Text span inherit>
-      <Verb action={event.action}>{verb}</Verb>{' '}
-      {exists ? (
+      <ActionName action={event.action} label={verb} />{' '}
+      {tag.id === null ? (
+        quoted
+      ) : (
         <AnchorLink to={tagsRoute.to} params={{ workspaceId }}>
           {quoted}
         </AnchorLink>
-      ) : (
-        quoted
       )}
     </Text>
   )
 }
 
-function FieldChange({ workspaceId, event }: Row) {
+// FieldChange names the Custom field by its name, or by its key once it is no longer defined.
+function FieldChange({ event }: { event: SiteEventResource }) {
   const { t } = useTranslation()
-  const key = text(event.properties, 'key')
-  const fieldsQuery = useQuery({
-    ...siteCustomFieldsListOptions({ path: { workspaceId } }),
-    enabled: key !== undefined,
-  })
-  if (key === undefined) {
+  const { customField } = event
+  if (customField === null) {
     return <EventActionName action={event.action} />
   }
-  const field = fieldsQuery.data?.items.find((f) => f.key === key)?.name ?? key
+  const field = customField.name
   const value = text(event.properties, 'value')
   return (
-    <Verb action={event.action}>
-      {value === undefined
-        ? t(($) => $.eventRows.fieldCleared, { field })
-        : t(($) => $.eventRows.fieldSet, { field, value })}
-    </Verb>
+    <ActionName
+      action={event.action}
+      label={
+        value === undefined
+          ? t(($) => $.eventRows.fieldCleared, { field })
+          : t(($) => $.eventRows.fieldSet, { field, value })
+      }
+    />
   )
 }
 
 function EnrollmentChange({ workspaceId, event, verb }: Row & { verb: string }) {
   const { t } = useTranslation()
-  const id = text(event.properties, 'automationId')
-  const automationQuery = useQuery({
-    ...siteAutomationsGetOptions({ path: { workspaceId, id: id ?? '' } }),
-    enabled: id !== undefined,
-    retry: false,
-  })
-  const automation = automationQuery.data
-  if (automation === undefined) {
-    // An Automation purged since, or not loaded yet, is named by the action's words alone.
-    return <EventActionName action={event.action} />
+  const { automation } = event
+  if (automation !== null && automation.id !== null) {
+    return (
+      <Text span inherit>
+        <ActionName action={event.action} label={verb} />{' '}
+        <AnchorLink to={automationRoute.to} params={{ workspaceId, automationId: automation.id }}>
+          {t(($) => $.eventRows.quoted, { name: automation.name })}
+        </AnchorLink>
+      </Text>
+    )
   }
-  return (
-    <Text span inherit>
-      <Verb action={event.action}>{verb}</Verb>{' '}
-      <AnchorLink to={automationRoute.to} params={{ workspaceId, automationId: automation.id }}>
-        {t(($) => $.eventRows.quoted, { name: automation.name })}
-      </AnchorLink>
-    </Text>
-  )
+  // An Automation purged since is named by the action's words alone.
+  return <EventActionName action={event.action} />
+}
+
+// sentBy is the link to the Broadcast or the Automation that sent the email an Event is about,
+// while that still exists; undefined when neither does.
+function sentBy({ workspaceId, event }: Row) {
+  const { broadcast, automation } = event
+  if (broadcast !== null && broadcast.id !== null) {
+    return linkOptions({
+      to: broadcastReportRoute.to,
+      params: { workspaceId, broadcastId: broadcast.id },
+    })
+  }
+  if (automation !== null && automation.id !== null) {
+    return linkOptions({
+      to: automationRoute.to,
+      params: { workspaceId, automationId: automation.id },
+    })
+  }
+  return undefined
 }
 
 // EmailSubject is the subject of the email an Event is about, quoted, a link to the Broadcast or
-// the Automation that sent it while that still exists. A Broadcast or an Automation that is gone,
-// or not loaded yet, leaves the subject plain.
+// the Automation that sent it while that still exists. A Broadcast or an Automation that is gone
+// leaves the subject plain.
 function EmailSubject({ workspaceId, event, subject }: Row & { subject: string }) {
   const { t } = useTranslation()
-  const broadcastId = text(event.properties, 'broadcastId')
-  const automationId = text(event.properties, 'automationId')
-  const broadcastQuery = useQuery({
-    ...siteBroadcastsGetOptions({ path: { workspaceId, id: broadcastId ?? '' } }),
-    enabled: broadcastId !== undefined,
-    retry: false,
-  })
-  const automationQuery = useQuery({
-    ...siteAutomationsGetOptions({ path: { workspaceId, id: automationId ?? '' } }),
-    enabled: broadcastId === undefined && automationId !== undefined,
-    retry: false,
-  })
   const quoted = t(($) => $.eventRows.quoted, { name: subject })
-  if (broadcastQuery.data !== undefined) {
-    return (
-      <AnchorLink
-        to={broadcastReportRoute.to}
-        params={{ workspaceId, broadcastId: broadcastQuery.data.id }}
-      >
-        {quoted}
-      </AnchorLink>
-    )
-  }
-  if (automationQuery.data !== undefined) {
-    return (
-      <AnchorLink
-        to={automationRoute.to}
-        params={{ workspaceId, automationId: automationQuery.data.id }}
-      >
-        {quoted}
-      </AnchorLink>
-    )
-  }
-  return quoted
+  const link = sentBy({ workspaceId, event })
+  return link === undefined ? quoted : <AnchorLink {...link}>{quoted}</AnchorLink>
 }
 
 // EmailEvent is the row of an email System event: its verb, the subject the Contact received, and
@@ -232,7 +187,7 @@ function EmailEvent({
   }
   return (
     <Text span inherit>
-      <Verb action={event.action}>{prefix}</Verb>{' '}
+      <ActionName action={event.action} label={prefix} />{' '}
       <EmailSubject workspaceId={workspaceId} event={event} subject={subject} />
       {suffix === undefined ? null : ` ${suffix}`}
     </Text>
@@ -250,11 +205,7 @@ function ClickedLink({ workspaceId, event }: Row) {
   }
   return (
     <Text span inherit>
-      <Tooltip label={event.action}>
-        <Text span inherit>
-          {t(($) => $.eventRows.clicked)}
-        </Text>
-      </Tooltip>{' '}
+      <ActionName action={event.action} label={t(($) => $.eventRows.clicked)} />{' '}
       <Tooltip label={url}>
         <Text span inherit>
           {shortUrl(url)}
@@ -285,7 +236,7 @@ function SmsUndelivered({ event }: { event: SiteEventResource }) {
   if (code === undefined) {
     return <EventActionName action={event.action} />
   }
-  return <Verb action={event.action}>{t(($) => $.eventRows.smsUndelivered, { code })}</Verb>
+  return <ActionName action={event.action} label={t(($) => $.eventRows.smsUndelivered, { code })} />
 }
 
 function PageView({ event }: { event: SiteEventResource }) {

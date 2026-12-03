@@ -162,70 +162,66 @@ func JSONOfEach[T any, PT interface {
 	return string(out)
 }
 
+// decodeInput is a request type T of a surface read from its JSON doc, failing the test on what T
+// does not admit.
+func decodeInput[T any, PT interface {
+	*T
+	json.Unmarshaler
+}](tb testing.TB, doc string, msgAndArgs ...any) T {
+	tb.Helper()
+	var v T
+	require.NoError(tb, PT(&v).UnmarshalJSON([]byte(doc)), msgAndArgs...)
+	return v
+}
+
 // ExternalBranch is a Branch of the external API as its JSON writes it, so a test reads as the
 // tree it saves.
 func ExternalBranch(tb testing.TB, doc string) externalapi.BranchStepInput {
 	tb.Helper()
-	var b externalapi.BranchStepInput
-	require.NoError(tb, b.UnmarshalJSON([]byte(doc)))
-	return b
+	return decodeInput[externalapi.BranchStepInput](tb, doc)
 }
 
 // SiteBranch is ExternalBranch for the site API.
 func SiteBranch(tb testing.TB, doc string) siteapi.BranchStepInput {
 	tb.Helper()
-	var b siteapi.BranchStepInput
-	require.NoError(tb, b.UnmarshalJSON([]byte(doc)))
-	return b
+	return decodeInput[siteapi.BranchStepInput](tb, doc)
 }
 
 // ExternalSplit is a Split of the external API as its JSON writes it, so a test reads as the tree
 // it saves.
 func ExternalSplit(tb testing.TB, doc string) externalapi.SplitStepInput {
 	tb.Helper()
-	var sp externalapi.SplitStepInput
-	require.NoError(tb, sp.UnmarshalJSON([]byte(doc)))
-	return sp
+	return decodeInput[externalapi.SplitStepInput](tb, doc)
 }
 
 // SiteSplit is ExternalSplit for the site API.
 func SiteSplit(tb testing.TB, doc string) siteapi.SplitStepInput {
 	tb.Helper()
-	var sp siteapi.SplitStepInput
-	require.NoError(tb, sp.UnmarshalJSON([]byte(doc)))
-	return sp
+	return decodeInput[siteapi.SplitStepInput](tb, doc)
 }
 
 // ExternalWaitUntil is a Wait until of the external API as its JSON writes it, so a test reads as
 // the Step it saves.
 func ExternalWaitUntil(tb testing.TB, doc string) externalapi.WaitUntilStepInput {
 	tb.Helper()
-	var w externalapi.WaitUntilStepInput
-	require.NoError(tb, w.UnmarshalJSON([]byte(doc)))
-	return w
+	return decodeInput[externalapi.WaitUntilStepInput](tb, doc)
 }
 
 // SiteWaitUntil is ExternalWaitUntil for the site API.
 func SiteWaitUntil(tb testing.TB, doc string) siteapi.WaitUntilStepInput {
 	tb.Helper()
-	var w siteapi.WaitUntilStepInput
-	require.NoError(tb, w.UnmarshalJSON([]byte(doc)))
-	return w
+	return decodeInput[siteapi.WaitUntilStepInput](tb, doc)
 }
 
 // ExternalWaitForEvent is a Wait for event of the external API as its JSON writes it, so a test
 // reads as the Step it saves.
 func ExternalWaitForEvent(tb testing.TB, doc string) externalapi.WaitForEventStepInput {
 	tb.Helper()
-	var w externalapi.WaitForEventStepInput
-	require.NoError(tb, w.UnmarshalJSON([]byte(doc)))
-	return w
+	return decodeInput[externalapi.WaitForEventStepInput](tb, doc)
 }
 
 // SiteWaitForEvent is ExternalWaitForEvent for the site API.
 func SiteWaitForEvent(tb testing.TB, doc string) siteapi.WaitForEventStepInput {
 	tb.Helper()
-	var w siteapi.WaitForEventStepInput
-	require.NoError(tb, w.UnmarshalJSON([]byte(doc)))
-	return w
+	return decodeInput[siteapi.WaitForEventStepInput](tb, doc)
 }

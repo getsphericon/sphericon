@@ -65,6 +65,8 @@ const (
 	FieldStatus = "status"
 	// FieldScheduledAt holds the string denoting the scheduled_at field in the database.
 	FieldScheduledAt = "scheduled_at"
+	// FieldSendingStartedAt holds the string denoting the sending_started_at field in the database.
+	FieldSendingStartedAt = "sending_started_at"
 	// FieldSentAt holds the string denoting the sent_at field in the database.
 	FieldSentAt = "sent_at"
 	// FieldFailedAt holds the string denoting the failed_at field in the database.
@@ -151,6 +153,7 @@ var Columns = []string{
 	FieldIntegrationID,
 	FieldStatus,
 	FieldScheduledAt,
+	FieldSendingStartedAt,
 	FieldSentAt,
 	FieldFailedAt,
 	FieldCancelledAt,
@@ -348,6 +351,11 @@ func ByStatus(opts ...sql.OrderTermOption) OrderOption {
 // ByScheduledAt orders the results by the scheduled_at field.
 func ByScheduledAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldScheduledAt, opts...).ToFunc()
+}
+
+// BySendingStartedAt orders the results by the sending_started_at field.
+func BySendingStartedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSendingStartedAt, opts...).ToFunc()
 }
 
 // BySentAt orders the results by the sent_at field.

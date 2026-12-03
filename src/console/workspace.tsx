@@ -1,17 +1,15 @@
 import { Badge, Card, Group, Stack, Text, Title } from '@mantine/core'
-import { IconArrowLeft } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
-import { ButtonLink } from '../components/RouterLink.tsx'
 import { BlockSkeleton } from '../components/Skeletons.tsx'
-import { TableActions } from '../components/TableActions.tsx'
+import { TableRefresh } from '../components/TableRefresh.tsx'
 import { staffWorkspacesGetOptions } from '../generated/staffee/@tanstack/react-query.gen.ts'
 import type { StaffAbuse, StaffSuspension } from '../generated/staffee/types.gen.ts'
 import { Route as consoleWorkspaceRoute } from '../routes/console/_authed/_enterprise/workspaces.$workspaceId.tsx'
-import { Route as consoleWorkspacesRoute } from '../routes/console/_authed/_enterprise/workspaces.index.tsx'
 import { AuditLogCard } from './AuditLogCard.tsx'
 import { DeliverabilityCard } from './deliverability.tsx'
 import { formatDateTime, formatPercent } from './format.ts'
@@ -41,18 +39,21 @@ function SuspensionCard({
 
   return (
     <Card withBorder>
-      <Group justify="space-between" mb="sm">
-        <Title order={4}>{t(($) => $.console.workspace.suspensionTitle)}</Title>
-        {suspension ? (
-          <Badge color="red" variant="light">
-            {t(($) => $.console.workspaces.suspended)}
-          </Badge>
-        ) : (
-          <Badge color="green" variant="light">
-            {t(($) => $.console.workspaces.active)}
-          </Badge>
-        )}
-      </Group>
+      <PageHeader
+        order={4}
+        title={t(($) => $.console.workspace.suspensionTitle)}
+        rightSection={
+          suspension ? (
+            <Badge color="red" variant="light">
+              {t(($) => $.console.workspaces.suspended)}
+            </Badge>
+          ) : (
+            <Badge color="green" variant="light">
+              {t(($) => $.console.workspaces.active)}
+            </Badge>
+          )
+        }
+      />
       {suspension ? (
         <Stack gap="xs">
           <Field label={t(($) => $.console.workspace.suspendedAt)}>
@@ -88,18 +89,21 @@ function AbuseCard({ workspaceId, abuse }: { workspaceId: string; abuse: StaffAb
 
   return (
     <Card withBorder>
-      <Group justify="space-between" mb="sm">
-        <Title order={4}>{t(($) => $.console.workspace.abuse.title)}</Title>
-        {abuse.exempt ? (
-          <Badge color="grape" variant="light">
-            {t(($) => $.console.workspace.abuse.exempt)}
-          </Badge>
-        ) : (
-          <Badge color="gray" variant="light">
-            {t(($) => $.console.workspace.abuse.policed)}
-          </Badge>
-        )}
-      </Group>
+      <PageHeader
+        order={4}
+        title={t(($) => $.console.workspace.abuse.title)}
+        rightSection={
+          abuse.exempt ? (
+            <Badge color="grape" variant="light">
+              {t(($) => $.console.workspace.abuse.exempt)}
+            </Badge>
+          ) : (
+            <Badge color="gray" variant="light">
+              {t(($) => $.console.workspace.abuse.policed)}
+            </Badge>
+          )
+        }
+      />
       <Stack gap="xs">
         <Field label={t(($) => $.console.workspace.abuse.warning)}>
           {warning
@@ -134,16 +138,7 @@ function WorkspaceCards({ workspaceId }: { workspaceId: string }) {
 
   return (
     <>
-      <Group justify="space-between">
-        <Title order={1}>{workspace.name}</Title>
-        <ButtonLink
-          to={consoleWorkspacesRoute.to}
-          variant="subtle"
-          leftSection={<IconArrowLeft size={16} />}
-        >
-          {t(($) => $.console.workspace.back)}
-        </ButtonLink>
-      </Group>
+      <PageHeader title={workspace.name} />
       <Card withBorder>
         <Title order={4} mb="sm">
           {t(($) => $.console.workspace.detailsTitle)}
@@ -160,7 +155,7 @@ function WorkspaceCards({ workspaceId }: { workspaceId: string }) {
         <WorkspaceSendCapCard workspaceId={workspace.id} sendCap={workspace.sendCap} />
       ) : null}
       <AbuseCard workspaceId={workspace.id} abuse={workspace.abuse} />
-      <TableActions queryKey={staffWorkspacesGetOptions({ path: { workspaceId } }).queryKey} />
+      <TableRefresh queryKey={staffWorkspacesGetOptions({ path: { workspaceId } }).queryKey} />
       <HoldsCard holds={workspace.holds} />
       <DeliverabilityCard deliverability={workspace.deliverability} />
       <AuditLogCard workspaceId={workspace.id} />

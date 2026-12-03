@@ -30,7 +30,7 @@ namespace SiteEngagementTracking {
    */
   @get
   @requiresPermissions(#[])
-  op get(@path workspaceId: WorkspaceId, @path contactId: EntityId):
+  op get(@path workspaceId: EntityId, @path contactId: EntityId):
     | ContactEngagementTracking
     | Problem;
 
@@ -44,7 +44,7 @@ namespace SiteEngagementTracking {
   @post
   @requiresPermissions(#[])
   op create(
-    @path workspaceId: WorkspaceId,
+    @path workspaceId: EntityId,
     @path contactId: EntityId,
     @body body: SiteRecordEngagementTrackingInput,
   ): EngagementTrackingObservationResult | Problem;

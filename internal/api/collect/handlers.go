@@ -3,9 +3,7 @@
 package collect
 
 import (
-	"bytes"
 	"context"
-	"encoding/json"
 	"time"
 
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
@@ -15,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/clientip"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/usecase/visitoridentification"
-	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 )
 
@@ -31,55 +28,13 @@ func NewHandlers(visits *visitors.Module, identification *visitoridentification.
 	return &Handlers{visitors: visits, identify: identification}
 }
 
-// rawMap decodes an ogen map[string]jx.Raw into map[string]any using
-// encoding/json so that value types (float64 for numbers, nested
-// map[string]any for objects, etc.) match what the service layer expects.
-func rawMap(m map[string]jx.Raw) map[string]any {
-	if m == nil {
-		return nil
-	}
-	out := make(map[string]any, len(m))
-	for k, v := range m {
-		var decoded any
-		if err := json.Unmarshal(v, &decoded); err != nil {
-			return nil
-		}
-		out[k] = decoded
-	}
-	return out
-}
-
-// eventProperties is rawMap for an Event's properties, which keep numbers as the text that was
-// sent (json.Number): an amount of an order Event is checked for its decimal places (ADR 0064),
-// which a float64 would blur. Traits stay on rawMap, whose numbers are float64.
-func eventProperties(m map[string]jx.Raw) map[string]any {
-	if m == nil {
-		return nil
-	}
-	out := make(map[string]any, len(m))
-	for k, v := range m {
-		dec := json.NewDecoder(bytes.NewReader(v))
-		dec.UseNumber()
-		var decoded any
-		if err := dec.Decode(&decoded); err != nil {
-			return nil
-		}
-		out[k] = decoded
-	}
-	return out
-}
-
 func (h *Handlers) CollectEventsCreate(ctx context.Context, req *collectapi.CollectEventsInput) error {
 	evts := lo.Map(req.Events, func(e collectapi.CollectEventInput, _ int) visitors.CollectEventInput {
 		evt := visitors.CollectEventInput{
-			VisitorID: e.VisitorId,
-			Action:    e.Action,
-		}
-		if id, ok := e.ClientEventId.Get(); ok {
-			evt.ClientEventID = id
-		}
-		if props, ok := e.Properties.Get(); ok {
-			evt.Properties = eventProperties(props)
+			VisitorID:     e.VisitorId,
+			Action:        e.Action,
+			ClientEventID: e.ClientEventId.Or(""),
+			Properties:    convert.NumberMap(e.Properties.Or(nil)),
 		}
 		if ts, ok := e.OccurredAt.Get(); ok {
 			t := time.Time(ts)
@@ -93,24 +48,13 @@ func (h *Handlers) CollectEventsCreate(ctx context.Context, req *collectapi.Coll
 
 func (h *Handlers) CollectIdentifyCreate(ctx context.Context, req *collectapi.CollectIdentifyInput) (*collectapi.CollectOkResponse, error) {
 	input := visitoridentification.Input{
-		VisitorID: req.VisitorId,
+		VisitorID:     req.VisitorId,
+		Email:         convert.StringPtr(req.Email),
+		Phone:         convert.Ptr(req.Phone),
+		SubjectID:     convert.Ptr(req.SubjectId),
+		IdentityToken: req.IdentityToken.Or(""),
 	}
-	if v, ok := req.Email.Get(); ok {
-		s := string(v)
-		input.Email = &s
-	}
-	if v, ok := req.Phone.Get(); ok {
-		s := v
-		input.Phone = &s
-	}
-	if v, ok := req.SubjectId.Get(); ok {
-		s := v
-		input.SubjectID = &s
-	}
-	input.IdentityToken = req.IdentityToken.Or("")
-	if traits, ok := req.Traits.Get(); ok {
-		input.Traits = rawMap(traits)
-	}
+	input.Traits = convert.RawMap(req.Traits.Or(nil))
 	if browser, ok := req.Context.Get(); ok {
 		input.TimeZone = convert.Ptr(browser.TimeZone)
 		input.Locale = convert.Ptr(browser.Locale)

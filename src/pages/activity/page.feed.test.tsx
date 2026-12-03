@@ -3,6 +3,7 @@ import { expect, test } from 'vitest'
 
 import { handleSiteEventsActions, handleSiteEventsList } from '../../generated/site/msw.gen.ts'
 import { Route as activityRoute } from '../../routes/workspaces/$workspaceId/activity.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { eventActions, testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -10,7 +11,7 @@ import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { ActivityPage } from './page.tsx'
 
-const WORKSPACE_ID = 'TestWs01'
+const WORKSPACE_ID = '101'
 const mount = routeMount(activityRoute, { workspaceId: WORKSPACE_ID })
 
 const event = (n: number, over: Record<string, unknown> = {}) => ({
@@ -53,6 +54,7 @@ test('an event without an email shows its subject id', async () => {
   const { screen } = await renderWithRouter(<ActivityPage />, mount)
 
   await expect.element(screen.getByText('anon:1')).toBeInTheDocument()
+  await expectAccessible()
 })
 
 test('picking a System event by its name puts its action in the URL, on the first page, in the same window', async () => {
@@ -70,7 +72,8 @@ test('picking a System event by its name puts its action in the URL, on the firs
     .poll(() => router.state.location.search)
     .toEqual({ range: '30d', action: 'email.opened' })
   expect(router.state.location.pathname).toBe(mount.initialPath)
-  expect(router.history.length).toBe(1)
+  const canReturnToPreviousPage = router.history.canGoBack()
+  expect(canReturnToPreviousPage).toBe(false)
 })
 
 test('the page in the URL is the page of the feed requested', async () => {

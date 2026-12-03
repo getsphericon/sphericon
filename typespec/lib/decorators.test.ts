@@ -12,7 +12,7 @@ import type { Program } from '@typespec/compiler'
 import { getExtensions } from '@typespec/openapi'
 import { getOpenAPI3 } from '@typespec/openapi3'
 
-import { perRecipientName } from './decorators.ts'
+import { openFigureName, perRecipientName } from './decorators.ts'
 
 const testdata = join(import.meta.dirname, 'testdata')
 
@@ -96,7 +96,6 @@ await test('on /site an operation of a Workspace declares its Permissions, and o
   ])
   assert.deepEqual(extension(program, 'Fixture.contacts', 'x-required-permissions'), [])
   assert.equal(extension(program, 'Fixture.contacts', 'x-allowed-while-withheld'), true)
-  assert.equal(extension(program, 'Fixture.me', 'x-allowed-while-acceptance-pending'), true)
   assert.equal(extension(program, 'Fixture.login', 'x-rate-limit'), 'login')
 })
 
@@ -178,4 +177,16 @@ await test('the console and the contract read the same per-recipient names', () 
     'utf8',
   )
   assert.equal(/per-recipient-name:\s*regex: '([^']+)'/.exec(rule)?.[1], perRecipientName.source)
+})
+
+await test('numeric open figures must carry confidence', async () => {
+  await assertDiagnostics('open-figures.tsp')
+})
+
+await test('the console and contract use the same open figure names', () => {
+  const rule = readFileSync(
+    new URL('../../ast-grep/rules/open-figure-value.yml', import.meta.url),
+    'utf8',
+  )
+  assert.equal(/open-name:\s*regex: '([^']+)'/.exec(rule)?.[1], openFigureName.source)
 })

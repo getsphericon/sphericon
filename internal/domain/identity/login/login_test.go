@@ -20,14 +20,16 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
+	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// store is the adapter's side of the seam over the fixtures' Users.
+// store is the adapter's side of the seam over the fixtures' Users: like the owner of an account,
+// it puts the address in Email case.
 type store struct{ db *ent.Client }
 
 func (s store) Lookup(ctx context.Context, address string) (login.Account[*ent.User], bool, error) {
-	u, err := s.db.User.Query().Where(user.EmailEqualFold(address)).First(ctx)
+	u, err := s.db.User.Query().Where(user.Email(emailcase.Of(address))).Only(ctx)
 	if ent.IsNotFound(err) {
 		return login.Account[*ent.User]{}, false, nil
 	}
@@ -174,20 +176,24 @@ func TestAKnownAddressWithItsPasswordIsAuthenticated(t *testing.T) {
 	assert.Equal(t, int64(fixtures.OwnerJohnID), res.Principal.ID)
 }
 
-func TestTheAddressIsNormalizedOnceForTheLookupAndTheCounter(t *testing.T) {
+func TestEverySpellingOfAnAddressFindsTheAccountAndFeedsOneCounter(t *testing.T) {
 	r := newRig(t)
-	assert.Equal(t, login.Authenticated, r.password(t, "  INFO@GetSphericon.com ", fixtures.OwnerJohnPassword).Outcome)
+	res := r.password(t, "  INFO@GetSphericon.com ", fixtures.OwnerJohnPassword)
+	assert.Equal(t, login.Authenticated, res.Outcome)
 
 	// Two spellings of one address feed one counter.
-	require.ErrorIs(t, r.passwordErr(t, fixtures.OwnerJohnEmail, "wrong"), login.ErrInvalidCredentials)
-	require.ErrorIs(t, r.passwordErr(t, " INFO@getsphericon.COM", "wrong"), login.ErrInvalidCredentials)
+	err := r.passwordErr(t, fixtures.OwnerJohnEmail, "wrong")
+	require.ErrorIs(t, err, login.ErrInvalidCredentials)
+	err = r.passwordErr(t, " INFO@getsphericon.COM", "wrong")
+	require.ErrorIs(t, err, login.ErrInvalidCredentials)
 	waitOf(t, r.passwordErr(t, fixtures.OwnerJohnEmail, "wrong"))
 }
 
 func TestThrottlePrecedesThePasswordCheckEvenForACorrectPassword(t *testing.T) {
 	r := newRig(t)
 	for range 2 {
-		require.ErrorIs(t, r.passwordErr(t, fixtures.OwnerJohnEmail, "wrong"), login.ErrInvalidCredentials)
+		err := r.passwordErr(t, fixtures.OwnerJohnEmail, "wrong")
+		require.ErrorIs(t, err, login.ErrInvalidCredentials)
 	}
 	wait := waitOf(t, r.passwordErr(t, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword))
 	assert.Positive(t, wait.Wait)
@@ -198,43 +204,53 @@ func TestThrottlePrecedesThePasswordCheckEvenForACorrectPassword(t *testing.T) {
 func TestThePasswordStepWorksAgainOnceTheDelayHasPassed(t *testing.T) {
 	r := newRig(t)
 	for range 2 {
-		require.ErrorIs(t, r.passwordErr(t, fixtures.OwnerJohnEmail, "wrong"), login.ErrInvalidCredentials)
+		err := r.passwordErr(t, fixtures.OwnerJohnEmail, "wrong")
+		require.ErrorIs(t, err, login.ErrInvalidCredentials)
 	}
 	waitOf(t, r.passwordErr(t, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword))
 
 	r.clock.Advance(2 * time.Second)
 
-	assert.Equal(t, login.Authenticated, r.password(t, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword).Outcome)
+	res := r.password(t, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword)
+	assert.Equal(t, login.Authenticated, res.Outcome)
 }
 
 func TestAnUnknownAddressFollowsTheSamePathAsAKnownOne(t *testing.T) {
 	r := newRig(t)
 	const unknown = "nobody@login.test"
-	require.ErrorIs(t, r.passwordErr(t, unknown, "anything"), login.ErrInvalidCredentials)
-	require.ErrorIs(t, r.passwordErr(t, unknown, "anything"), login.ErrInvalidCredentials)
+	err := r.passwordErr(t, unknown, "anything")
+	require.ErrorIs(t, err, login.ErrInvalidCredentials)
+	err = r.passwordErr(t, unknown, "anything")
+	require.ErrorIs(t, err, login.ErrInvalidCredentials)
 	// Counted like a known address, so it is throttled like one.
 	waitOf(t, r.passwordErr(t, unknown, "anything"))
 }
 
 func TestThePasswordStepDoesNotResetTheCounterWhenASecondFactorFollows(t *testing.T) {
 	r := newRig(t)
-	require.ErrorIs(t, r.passwordErr(t, fixtures.SecondFactorSamEmail, "wrong"), login.ErrInvalidCredentials)
+	err := r.passwordErr(t, fixtures.SecondFactorSamEmail, "wrong")
+	require.ErrorIs(t, err, login.ErrInvalidCredentials)
 
 	res := r.password(t, fixtures.SecondFactorSamEmail, fixtures.SecondFactorSamPassword)
 	require.Equal(t, login.SecondFactor, res.Outcome)
 	assert.Equal(t, "challenge-"+strconv.Itoa(fixtures.SecondFactorSamID), res.Challenge)
 
 	// The earlier failure still counts: one more reaches the threshold of two.
-	require.ErrorIs(t, r.passwordErr(t, fixtures.SecondFactorSamEmail, "wrong"), login.ErrInvalidCredentials)
+	err = r.passwordErr(t, fixtures.SecondFactorSamEmail, "wrong")
+	require.ErrorIs(t, err, login.ErrInvalidCredentials)
 	waitOf(t, r.passwordErr(t, fixtures.SecondFactorSamEmail, "wrong"))
 }
 
 func TestASuccessWithoutASecondFactorResetsTheCounter(t *testing.T) {
 	r := newRig(t)
-	require.ErrorIs(t, r.passwordErr(t, fixtures.OwnerJohnEmail, "wrong"), login.ErrInvalidCredentials)
-	require.Equal(t, login.Authenticated, r.password(t, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword).Outcome)
-	require.ErrorIs(t, r.passwordErr(t, fixtures.OwnerJohnEmail, "wrong"), login.ErrInvalidCredentials)
-	require.ErrorIs(t, r.passwordErr(t, fixtures.OwnerJohnEmail, "wrong"), login.ErrInvalidCredentials, "the count restarted at the success")
+	err := r.passwordErr(t, fixtures.OwnerJohnEmail, "wrong")
+	require.ErrorIs(t, err, login.ErrInvalidCredentials)
+	res := r.password(t, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword)
+	require.Equal(t, login.Authenticated, res.Outcome)
+	err = r.passwordErr(t, fixtures.OwnerJohnEmail, "wrong")
+	require.ErrorIs(t, err, login.ErrInvalidCredentials)
+	err = r.passwordErr(t, fixtures.OwnerJohnEmail, "wrong")
+	require.ErrorIs(t, err, login.ErrInvalidCredentials, "the count restarted at the success")
 }
 
 func TestTheVerificationGatePrecedesTheChallengeAndCountsNothing(t *testing.T) {
@@ -249,10 +265,13 @@ func TestTheVerificationGatePrecedesTheChallengeAndCountsNothing(t *testing.T) {
 	r := newRig(t, gate)
 	// Whatever the password, a gated account gets neither a challenge nor a failure.
 	for range 3 {
-		require.ErrorIs(t, r.passwordErr(t, fixtures.SecondFactorSamEmail, fixtures.SecondFactorSamPassword), users.ErrEmailNotVerified)
-		require.ErrorIs(t, r.passwordErr(t, fixtures.SecondFactorSamEmail, "wrong"), users.ErrEmailNotVerified)
+		err := r.passwordErr(t, fixtures.SecondFactorSamEmail, fixtures.SecondFactorSamPassword)
+		require.ErrorIs(t, err, users.ErrEmailNotVerified)
+		err = r.passwordErr(t, fixtures.SecondFactorSamEmail, "wrong")
+		require.ErrorIs(t, err, users.ErrEmailNotVerified)
 	}
-	assert.Zero(t, delayOf(t, r.login, fixtures.SecondFactorSamEmail))
+	delay := delayOf(t, r.login, fixtures.SecondFactorSamEmail)
+	assert.Zero(t, delay)
 }
 
 func TestAnErrorFromRecordingAFailureRefusesTheAttempt(t *testing.T) {
@@ -267,7 +286,8 @@ func TestUserAndStaffCountersAreSeparate(t *testing.T) {
 	for range 2 {
 		require.NoError(t, r.staff.RecordFailure(t.Context(), fixtures.OwnerJohnEmail))
 	}
-	assert.Equal(t, login.Authenticated, r.password(t, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword).Outcome)
+	res := r.password(t, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword)
+	assert.Equal(t, login.Authenticated, res.Outcome)
 }
 
 var samChallenge = "challenge-" + strconv.Itoa(fixtures.SecondFactorSamID)
@@ -275,9 +295,11 @@ var samChallenge = "challenge-" + strconv.Itoa(fixtures.SecondFactorSamID)
 func TestABadChallengeIsRefusedWithoutCountingAFailure(t *testing.T) {
 	r := newRig(t)
 	for range 3 {
-		require.ErrorIs(t, r.secondErr(t, "forged", "123456"), login.ErrChallengeInvalid)
+		err := r.secondErr(t, "forged", "123456")
+		require.ErrorIs(t, err, login.ErrChallengeInvalid)
 	}
-	assert.Zero(t, delayOf(t, r.login, fixtures.SecondFactorSamEmail))
+	delay := delayOf(t, r.login, fixtures.SecondFactorSamEmail)
+	assert.Zero(t, delay)
 	assert.Zero(t, r.factor.verifyHit, "a bad challenge never reaches the code check")
 }
 
@@ -285,15 +307,19 @@ func TestAChallengeThatMovedIsRefusedWithoutCountingAFailure(t *testing.T) {
 	r := newRig(t)
 	r.factor.moved = true
 	for range 3 {
-		require.ErrorIs(t, r.secondErr(t, samChallenge, "123456"), login.ErrChallengeInvalid)
+		err := r.secondErr(t, samChallenge, "123456")
+		require.ErrorIs(t, err, login.ErrChallengeInvalid)
 	}
-	assert.Zero(t, delayOf(t, r.login, fixtures.SecondFactorSamEmail))
+	delay := delayOf(t, r.login, fixtures.SecondFactorSamEmail)
+	assert.Zero(t, delay)
 }
 
 func TestAWrongCodeCountsAgainstTheBudgetOfAWrongPassword(t *testing.T) {
 	r := newRig(t)
-	require.ErrorIs(t, r.passwordErr(t, fixtures.SecondFactorSamEmail, "wrong"), login.ErrInvalidCredentials)
-	require.ErrorIs(t, r.secondErr(t, samChallenge, "000000"), login.ErrInvalidCode)
+	err := r.passwordErr(t, fixtures.SecondFactorSamEmail, "wrong")
+	require.ErrorIs(t, err, login.ErrInvalidCredentials)
+	err = r.secondErr(t, samChallenge, "000000")
+	require.ErrorIs(t, err, login.ErrInvalidCode)
 	// One password failure and one code failure reach the threshold of two.
 	waitOf(t, r.secondErr(t, samChallenge, "123456")) // a correct code does not skip the delay
 	waitOf(t, r.passwordErr(t, fixtures.SecondFactorSamEmail, fixtures.SecondFactorSamPassword))
@@ -302,23 +328,28 @@ func TestAWrongCodeCountsAgainstTheBudgetOfAWrongPassword(t *testing.T) {
 func TestARecoveryCodeIsSpentOnce(t *testing.T) {
 	r := newRig(t)
 	r.second(t, samChallenge, "recovery")
-	require.ErrorIs(t, r.secondErr(t, samChallenge, "recovery"), login.ErrInvalidCode)
+	err := r.secondErr(t, samChallenge, "recovery")
+	require.ErrorIs(t, err, login.ErrInvalidCode)
 }
 
 func TestAGoodCodeAuthenticatesAndResetsTheCounter(t *testing.T) {
 	r := newRig(t)
-	require.ErrorIs(t, r.secondErr(t, samChallenge, "000000"), login.ErrInvalidCode)
+	err := r.secondErr(t, samChallenge, "000000")
+	require.ErrorIs(t, err, login.ErrInvalidCode)
 	res := r.second(t, samChallenge, "123456")
 	assert.Equal(t, int64(fixtures.SecondFactorSamID), res.Principal.ID)
 	assert.Equal(t, "password", res.Method)
 
-	require.ErrorIs(t, r.secondErr(t, samChallenge, "000000"), login.ErrInvalidCode)
-	require.ErrorIs(t, r.secondErr(t, samChallenge, "000000"), login.ErrInvalidCode, "the count restarted at the success")
+	err = r.secondErr(t, samChallenge, "000000")
+	require.ErrorIs(t, err, login.ErrInvalidCode)
+	err = r.secondErr(t, samChallenge, "000000")
+	require.ErrorIs(t, err, login.ErrInvalidCode, "the count restarted at the success")
 }
 
 func TestAFailingCounterResetAfterACommittedSecondFactorStillAuthenticates(t *testing.T) {
 	r := newRig(t, func(c *login.Config[*ent.User]) { c.Throttle = resetFailing{c.Throttle} })
-	assert.Equal(t, int64(fixtures.SecondFactorSamID), r.second(t, samChallenge, "123456").Principal.ID)
+	res := r.second(t, samChallenge, "123456")
+	assert.Equal(t, int64(fixtures.SecondFactorSamID), res.Principal.ID)
 }
 
 func TestAnErrorFromRecordingACodeFailureRefusesTheAttempt(t *testing.T) {

@@ -45,15 +45,13 @@ func trioWhere(t *testing.T, env *testhelper.TestEnv, where func(channels.Channe
 	return ids
 }
 
-// Under track, every Destination is tracked but one that refused; the complement is that one.
+// Under track, every Destination is tracked but one that refused.
 func TestTheSQLFormTracksAllButARefusalUnderTrack(t *testing.T) {
 	env := testhelper.Setup(t)
 	recordTrio(t, env)
 
-	tracked := trioWhere(t, env, engagementtracking.TrackedWhere, engagementtracking.Track)
 	untracked := trioWhere(t, env, engagementtracking.UntrackedWhere, engagementtracking.Track)
 
-	assert.ElementsMatch(t, []int64{fixtures.ContactBobID, fixtures.ContactLiamID}, tracked)
 	assert.ElementsMatch(t, []int64{fixtures.ContactAliceID}, untracked)
 }
 
@@ -62,10 +60,8 @@ func TestTheSQLFormTracksOnlyAGrantUnderDontTrack(t *testing.T) {
 	env := testhelper.Setup(t)
 	recordTrio(t, env)
 
-	tracked := trioWhere(t, env, engagementtracking.TrackedWhere, engagementtracking.DontTrack)
 	untracked := trioWhere(t, env, engagementtracking.UntrackedWhere, engagementtracking.DontTrack)
 
-	assert.ElementsMatch(t, []int64{fixtures.ContactBobID}, tracked)
 	assert.ElementsMatch(t, []int64{fixtures.ContactAliceID, fixtures.ContactLiamID}, untracked)
 }
 
@@ -77,7 +73,7 @@ func TestTheEffectiveConsentOfOneDestinationFollowsTheDefault(t *testing.T) {
 	m := testhelper.Module[*engagementtracking.Module](env)
 	s := env.DB.Scoped(fixtures.AcmeID)
 	_, err := testhelper.Module[*workspaces.Module](env).SetEngagementTrackingDefault(t.Context(), s,
-		env.WorkspaceRevision(t.Context(), t, string(fixtures.AcmePublicID)), workspace.EngagementTrackingDefaultDontTrack)
+		env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID), workspace.EngagementTrackingDefaultDontTrack)
 	require.NoError(t, err)
 
 	liam, err := m.Of(t.Context(), s, channels.Email, fixtures.ContactLiamEmail)
@@ -110,11 +106,11 @@ func TestARefusalOfAnErasedNumberHoldsInTheSQLFormAsForOneDestination(t *testing
 
 	one, err := testhelper.Module[*engagementtracking.Module](env).Of(ctx, s, channels.SMS, number)
 	require.NoError(t, err)
-	tracked, err := s.Contact().Query().
-		Where(contact.ID(int64(again.ID)), predicate.Contact(engagementtracking.TrackedWhere(channels.SMS, engagementtracking.Track, contact.FieldPhone))).
+	untracked, err := s.Contact().Query().
+		Where(contact.ID(int64(again.ID)), predicate.Contact(engagementtracking.UntrackedWhere(channels.SMS, engagementtracking.Track, contact.FieldPhone))).
 		Exist(ctx)
 	require.NoError(t, err)
 
 	assert.Equal(t, engagementtracking.DontTrack, one.Effective)
-	assert.False(t, tracked)
+	assert.True(t, untracked)
 }

@@ -741,7 +741,7 @@
       },
       "post": {
         "operationId": "StaffSignupItems_publish",
-        "description": "Publish the draft as a new version under a label: it takes effect at once, and is never\nchanged or removed afterwards. An item without a draft is refused (422), a label the item\nalready has (409); a deleted item is not found.",
+        "description": "Publish the draft as a new version under a label: sign-up asks for it at once, Users who\nsigned up before are asked nothing, and it is never changed or removed afterwards. An item without a draft is refused (422), a label the item\nalready has (409); a deleted item is not found.",
         "parameters": [
           {
             "name": "id",
@@ -812,9 +812,9 @@
       },
       "EntityId": {
         "type": "string",
-        "pattern": "^[0-9A-Za-z]{22}$",
-        "description": "A primary key as a client sees it (ADR 0142): the key sealed under the Instance's id key and\nwritten as 22 base62 characters, which say nothing about how many rows a table holds or when\none was made. The servers open it back into the key: a malformed id is refused as a 400 before\na handler runs. The pattern says the same in the contract, so a client (or a fuzzer) can tell a\nmalformed id from a valid one without trying it.",
-        "x-ogen-type": "github.com/getsphericon/sphericon/internal/kernel/publicid.ID"
+        "pattern": "^[1-9][0-9]{0,17}$",
+        "format": "int64",
+        "description": "A primary key, written as a decimal string so JavaScript never rounds it. The format\nmakes the Go servers parse it into an int64: a malformed id is refused as a 400 before\na handler runs. The pattern says the same in the contract, so a client (or a fuzzer) can\ntell a malformed id from a valid one without trying it: a key is positive and written\nwithout leading zeros, and eighteen digits is the most it reaches, so every id the schema\nadmits fits an int64."
       },
       "ImageUrl": {
         "type": "string",
@@ -875,7 +875,6 @@
           "email_verification_required",
           "permission_required",
           "migrations_pending",
-          "acceptance_pending",
           "revision_changed",
           "postal_address_required",
           "confirmation_email_required"
@@ -1042,7 +1041,7 @@
           "id": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/WorkspaceId"
+                "$ref": "#/components/schemas/EntityId"
               }
             ],
             "description": "The Workspace id"
@@ -1611,11 +1610,6 @@
         "type": "string",
         "enum": ["broadcast", "automation", "segment", "rule", "enrollment"],
         "description": "What kind of row a refused removal names as a user of the row (ADR 0049). One value per kind\nof live user a removal can find, so a client branches on it without parsing text."
-      },
-      "WorkspaceId": {
-        "type": "string",
-        "pattern": "^[0-9A-Za-z]{8}$",
-        "description": "A Workspace id (ADR 0043): 8 random base62 characters, assigned once at creation and the\nWorkspace's one public address."
       }
     },
     "securitySchemes": {

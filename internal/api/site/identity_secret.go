@@ -4,6 +4,7 @@ import (
 	"context"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/kernel/convert"
 )
 
 // SiteIdentitySecretGet returns the Workspace's Identity secret, none until one is generated
@@ -27,9 +28,5 @@ func (h *Handlers) SiteIdentitySecretRegenerate(ctx context.Context, _ siteapi.S
 }
 
 func identitySecretResource(secret string) *siteapi.SiteIdentitySecretResource {
-	res := &siteapi.SiteIdentitySecretResource{}
-	if secret != "" {
-		res.Secret = siteapi.NewOptString(secret)
-	}
-	return res
+	return &siteapi.SiteIdentitySecretResource{Secret: convert.OptNonZero[siteapi.OptString](secret)}
 }

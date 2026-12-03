@@ -17,17 +17,17 @@ import (
 // wraps the lifecycle.ErrInvalidTransition the cycle refused the move with.
 var ErrNotRestorable = validation.Conflict("workspaceview: the workspace can no longer be restored", i18n.ErrorsWorkspaceNotRestorable)
 
-// RestoreInput is a restore of a deleted Workspace: the Workspace by its public id, the User who
+// RestoreInput is a restore of a deleted Workspace: the Workspace by its id, the User who
 // restores it, the actor the Audit log records and whether the User's session meets the Two-factor
 // requirement by itself (Caller.StrongSession).
 type RestoreInput struct {
 	UserID        int64
-	PublicID      string
+	WorkspaceID   int64
 	Actor         events.Actor
 	StrongSession bool
 }
 
-// Restore ends the deletion of the Workspace in.PublicID for a User and answers its View for them:
+// Restore ends the deletion of the Workspace in.WorkspaceID for a User and answers its View for them:
 // it clears discarded_at, which lifts only the pending-deletion Hold (a suspension or Staff hold
 // stays). A Workspace whose User's Role does not hold workspace:delete (ADR 0061), or one that is
 // not deleted, is workspaces.ErrNotFound (memberships.Module.Restorable): a deleted Workspace is
@@ -40,7 +40,7 @@ func (u *UseCase) Restore(ctx context.Context, in RestoreInput) (View, error) {
 	// An erased Workspace has no Memberships left (the erase removes them), so the lookup
 	// finds nothing and the API answers 404: no one can be authorized to restore it.
 	// lifecycle.ErrInvalidTransition from an erased row is only reachable through the table.
-	workspaceID, err := u.memberships.Restorable(ctx, in.UserID, in.PublicID)
+	workspaceID, err := u.memberships.Restorable(ctx, in.UserID, in.WorkspaceID)
 	if err != nil {
 		return View{}, err
 	}
@@ -58,5 +58,9 @@ func (u *UseCase) Restore(ctx context.Context, in RestoreInput) (View, error) {
 		return View{}, err
 	}
 	// The Workspace is live again, so the User's Owner Membership resolves like any other.
-	return u.memberView(ctx, in.UserID, in.PublicID, in.Actor, in.StrongSession)
+	usr, err := u.users.User(ctx, in.UserID)
+	if err != nil {
+		return View{}, err
+	}
+	return u.memberView(ctx, usr, workspaceID, in.Actor, in.StrongSession)
 }

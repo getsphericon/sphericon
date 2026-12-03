@@ -7,8 +7,8 @@ import { zEventLeafInput } from '../../generated/site/zod.gen.ts'
 import {
   emptyGroup,
   eventCount,
+  eventActionOf,
   eventCountOf,
-  eventFieldPrefix,
   isCountOperator,
   reachesPastKept,
   toCondition,
@@ -37,11 +37,15 @@ export function EventCountEditor(props: MantineValueEditorProps) {
   const { t } = useTranslation()
   const [opened, { open, close }] = useDisclosure(false)
   const context: ValueEditorContext = props.context ?? {}
-  const action = props.field.slice(eventFieldPrefix.length)
+  const action = eventActionOf(props.field)
   const count = eventCount(props.value)
   const change = (times?: number, withinDays?: number, filter?: ConditionDraft) =>
     props.handleOnChange(eventCountOf(times, withinDays, filter))
-  const FilterEditor = context.eventFilterEditor
+  // The editor of the Events' filter and the Workspace it reads, where the builder offers one.
+  const filterEditing =
+    context.eventFilterEditor === undefined || context.workspaceId === undefined
+      ? undefined
+      : { Editor: context.eventFilterEditor, workspaceId: context.workspaceId }
   const keptDays = context.eventsKeptDays ?? 0
   const tests = count.filter?.entries.length ?? 0
   return (
@@ -68,7 +72,7 @@ export function EventCountEditor(props: MantineValueEditorProps) {
           value={count.withinDays ?? ''}
           onChange={(input) => change(count.times, typed(input), count.filter)}
         />
-        {FilterEditor !== undefined && context.workspaceId !== undefined ? (
+        {filterEditing ? (
           <Button variant="default" onClick={open}>
             {tests === 0
               ? t(($) => $.segments.eventFilterButton)
@@ -86,7 +90,7 @@ export function EventCountEditor(props: MantineValueEditorProps) {
           {t(($) => $.segments.eventsKept, { count: keptDays })}
         </Text>
       ) : null}
-      {FilterEditor !== undefined && context.workspaceId !== undefined ? (
+      {filterEditing ? (
         <Modal
           opened={opened}
           onClose={close}
@@ -94,8 +98,8 @@ export function EventCountEditor(props: MantineValueEditorProps) {
           title={t(($) => $.segments.eventFilterTitle)}
         >
           <Stack>
-            <FilterEditor
-              workspaceId={context.workspaceId}
+            <filterEditing.Editor
+              workspaceId={filterEditing.workspaceId}
               action={action}
               initialValue={toCondition(count.filter ?? emptyGroup, 'eventFilter') ?? emptyGroup}
               onChange={(filter) => change(count.times, count.withinDays, filter)}

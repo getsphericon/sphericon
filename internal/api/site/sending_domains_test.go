@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -18,7 +19,7 @@ func TestSiteSendingDomainsCRUD(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.WorkspaceId(fixtures.AcmePublicID)
+	workspaceID := siteapi.EntityId(fixtures.AcmeID)
 
 	// Invalid domain is rejected.
 	_, err := c.SiteSendingDomainsCreate(ctx, &siteapi.CreateSendingDomainInput{Domain: "not a domain"},
@@ -81,7 +82,7 @@ func TestSiteSendingDomainsShowALostVerification(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	res, err := c.SiteSendingDomainsGet(t.Context(), siteapi.SiteSendingDomainsGetParams{
-		WorkspaceId: fixtures.AcmePublicID, ID: siteapi.EntityId(fixtures.SendingDomainLostID),
+		WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.SendingDomainLostID),
 	})
 
 	require.NoError(t, err)
@@ -95,13 +96,14 @@ func TestSiteSendingDomainsListScopedToWorkspace(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 
-	page, err := c.SiteSendingDomainsList(ctx, siteapi.SiteSendingDomainsListParams{WorkspaceId: fixtures.AcmePublicID})
+	page, err := c.SiteSendingDomainsList(ctx, siteapi.SiteSendingDomainsListParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 
-	// Count matches the acme fixtures dynamically (don't hardcode dataset size).
-	want, err := env.DB.SendingDomain.Query().Where(sendingdomain.WorkspaceID(fixtures.AcmeID), sendingdomain.DiscardedAtIsNil()).Count(ctx)
+	// The list holds Acme's fixture rows, read dynamically (don't hardcode the dataset).
+	want, err := env.DB.SendingDomain.Query().Where(sendingdomain.WorkspaceID(fixtures.AcmeID), sendingdomain.DiscardedAtIsNil()).IDs(ctx)
 	require.NoError(t, err)
-	assert.Len(t, page.Items, want)
+	listed := lo.Map(page.Items, func(d siteapi.SendingDomainResource, _ int) int64 { return int64(d.ID) })
+	assert.ElementsMatch(t, want, listed)
 	for _, item := range page.Items {
 		assert.NotEmpty(t, item.Domain)
 		assert.Equal(t, "sphericon._domainkey."+item.Domain, item.DkimRecord.Host)
@@ -115,6 +117,6 @@ func TestSiteSendingDomainsRequireMembership(t *testing.T) {
 	// A real, authenticated user with no membership on acme must get 404 — never
 	// another tenant's sending domains.
 	c := env.SiteActor(t, fixtures.OutsiderOscarEmail)
-	_, err := c.SiteSendingDomainsList(ctx, siteapi.SiteSendingDomainsListParams{WorkspaceId: fixtures.AcmePublicID})
+	_, err := c.SiteSendingDomainsList(ctx, siteapi.SiteSendingDomainsListParams{WorkspaceId: fixtures.AcmeID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }

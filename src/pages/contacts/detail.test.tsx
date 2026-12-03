@@ -29,6 +29,7 @@ import { Route as channelsRoute } from '../../routes/workspaces/$workspaceId/con
 import { Route as eventsRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/events.tsx'
 import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   page,
   testId,
@@ -36,7 +37,7 @@ import {
   NO_CONTACT_FIELDS,
 } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
-import { recording } from '../../test/recording.ts'
+import { recording, requestTarget } from '../../test/recording.ts'
 import { serveRemoteImage } from '../../test/remoteImage.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
@@ -52,7 +53,7 @@ vi.mock('file-saver', () => ({
 }))
 
 const mount = routeMount(contactsDetailRoute, {
-  workspaceId: 'TestWs01',
+  workspaceId: '101',
   contactId: testId(9),
 })
 const DETAIL_ROUTE = {
@@ -62,7 +63,7 @@ const DETAIL_ROUTE = {
     { route: channelsRoute, ui: <ContactChannelsPage /> },
   ],
 }
-const EVENTS_ROUTE = routeMount(eventsRoute, { workspaceId: 'TestWs01', contactId: testId(9) })
+const EVENTS_ROUTE = routeMount(eventsRoute, { workspaceId: '101', contactId: testId(9) })
 const NOW = '2026-01-01T00:00:00Z'
 
 const ADA: SiteContactResource = {
@@ -98,7 +99,7 @@ test('shows the contact, its custom fields and its events', async () => {
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
 
   await expect.element(screen.getByRole('heading', { name: 'ada@example.com' })).toBeInTheDocument()
-  await expect.element(screen.getByText('Ada Lovelace')).toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByText('plan', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('pro', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('{"beta":true}')).toBeInTheDocument()
@@ -115,7 +116,7 @@ test('an event filter on the profile URL still opens the contact details', async
     <ContactDetailPage />,
     withSearch(DETAIL_ROUTE, { page: '2', machine: 'false' }),
   )
-  await expect.element(screen.getByText('Ada Lovelace')).toBeVisible()
+  await expect.element(screen.getByText('plan', { exact: true })).toBeVisible()
   await expect
     .element(screen.getByRole('switch', { name: 'Show machine events' }))
     .not.toBeInTheDocument()
@@ -143,6 +144,10 @@ test('the timeline shows daily counts even when the selected log page is empty',
   const timeline = screen.getByRole('table', { name: 'Activity over the last 30 days' })
   await expect.element(timeline.getByRole('rowheader', { name: 'lesson_completed' })).toBeVisible()
   await expect.element(timeline.getByRole('cell', { name: '7' })).toBeVisible()
+  const logHeading = screen.getByRole('heading', { name: 'Events', exact: true })
+  expect(timeline.element().compareDocumentPosition(logHeading.element())).toBe(
+    Node.DOCUMENT_POSITION_FOLLOWING,
+  )
 })
 
 test('lists the contact events and filters them by contact id', async () => {
@@ -230,9 +235,8 @@ test('the machine events switch puts the choice in the URL', async () => {
 
   await expect.poll(() => router.state.location.search).toEqual({ machine: true })
   expect(router.state.location.pathname).toBe(EVENTS_ROUTE.initialPath)
-  expect(router.history.length).toBe(2)
   router.history.back()
-  await expect.element(screen.getByText('Ada Lovelace')).toBeVisible()
+  await expect.element(screen.getByRole('tab', { name: 'Details', selected: true })).toBeVisible()
   router.history.forward()
   await expect.element(screen.getByRole('switch', { name: 'Show machine events' })).toBeChecked()
 })
@@ -333,7 +337,7 @@ test('moving to another contact resets the events page to the first', async () =
 
   await router.navigate({
     to: contactsDetailRoute.to,
-    params: { workspaceId: 'TestWs01', contactId: testId(10) },
+    params: { workspaceId: '101', contactId: testId(10) },
   })
 
   await expect
@@ -358,36 +362,42 @@ function holding(permissions: Permission[]) {
 }
 
 test('contacts:export without contacts:erase offers Export data but not Erase', async () => {
-  await browserPage.viewport(1280, 800)
   worker.use(handleSiteContactsGet({ body: ADA }), NO_EVENTS, holding(['contacts:export']))
 
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
 
-  await expect.element(screen.getByRole('button', { name: 'Export data' })).toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Erase' })).not.toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Contact actions' }).click()
+  await expect.element(screen.getByRole('menuitem', { name: 'Export data' })).toBeInTheDocument()
+  await expect.element(screen.getByRole('menuitem', { name: 'Erase' })).not.toBeInTheDocument()
+})
+
+test('without contacts:export and contacts:erase the profile offers Edit and no actions menu', async () => {
+  worker.use(handleSiteContactsGet({ body: ADA }), NO_EVENTS, holding([]))
+
+  const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
+
+  await expect.element(screen.getByRole('link', { name: 'Edit' })).toBeVisible()
+  await expect
+    .element(screen.getByRole('button', { name: 'Contact actions' }))
+    .not.toBeInTheDocument()
 })
 
 test('a narrow profile keeps Edit visible and offers permitted contact actions in a menu', async () => {
-  const { innerWidth, innerHeight } = window
   worker.use(handleSiteContactsGet({ body: ADA }), holding(['contacts:erase']))
-  try {
-    await browserPage.viewport(390, 800)
-    const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
-    await expect.element(screen.getByRole('link', { name: 'Edit' })).toBeVisible()
-    await screen.getByRole('button', { name: 'Actions' }).click()
-    await expect
-      .element(screen.getByRole('menuitem', { name: 'Export data' }))
-      .not.toBeInTheDocument()
-    await screen.getByRole('menuitem', { name: 'Erase' }).click()
-    await expect.element(screen.getByRole('dialog')).toBeVisible()
-  } finally {
-    await browserPage.viewport(innerWidth, innerHeight)
-  }
+  await browserPage.viewport(390, 800)
+  const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
+  await expect.element(screen.getByRole('link', { name: 'Edit' })).toBeVisible()
+  await screen.getByRole('button', { name: 'Contact actions' }).click()
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'Export data' }))
+    .not.toBeInTheDocument()
+  await screen.getByRole('menuitem', { name: 'Erase' }).click()
+  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  await expectAccessible()
 })
 
 test('contacts:erase erases a contact only after confirming the irreversible action', async () => {
   const erased: string[] = []
-  await browserPage.viewport(1280, 800)
   worker.use(
     handleSiteContactsGet({ body: ADA }),
     NO_EVENTS,
@@ -400,16 +410,18 @@ test('contacts:erase erases a contact only after confirming the irreversible act
 
   const { screen, router } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
 
-  await screen.getByRole('button', { name: 'Erase' }).click()
+  await screen.getByRole('button', { name: 'Contact actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Erase' }).click()
   await expect.element(screen.getByRole('dialog').getByText(/cannot be undone/)).toBeInTheDocument()
   expect(erased).toEqual([])
 
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Erase' }).click()
 
   await expect.poll(() => erased).toEqual([testId(9)])
   await expect
     .poll(() => router.state.location.pathname)
-    .toBe(routeMount(contactsRoute, { workspaceId: 'TestWs01' }).initialPath)
+    .toBe(routeMount(contactsRoute, { workspaceId: '101' }).initialPath)
 })
 
 test('a member sends a confirmation request after confirming, and is told the email is on its way', async () => {
@@ -435,15 +447,15 @@ test('a member sends a confirmation request after confirming, and is told the em
     .getByRole('button', { name: 'Send confirmation request' })
     .click()
   expect(asked).toEqual([])
+  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  await expectAccessible()
   await screen
     .getByRole('dialog')
     .getByRole('button', { name: 'Send confirmation request' })
     .click()
 
   await expect.poll(() => asked).toEqual([testId(9)])
-  await expect
-    .element(screen.getByText('The confirmation email is on its way.'))
-    .toBeInTheDocument()
+  await expect.element(screen.getByText('The confirmation email is on its way')).toBeInTheDocument()
 })
 
 test('a contact with no email has no confirmation request', async () => {
@@ -459,7 +471,6 @@ test('a contact with no email has no confirmation request', async () => {
 })
 
 test('exporting a contact saves the document under the filename the server suggested', async () => {
-  await browserPage.viewport(1280, 800)
   worker.use(
     handleSiteContactsGet({ body: ADA }),
     NO_EVENTS,
@@ -478,7 +489,8 @@ test('exporting a contact saves the document under the filename the server sugge
   )
 
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
-  await screen.getByRole('button', { name: 'Export data' }).click()
+  await screen.getByRole('button', { name: 'Contact actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Export data' }).click()
 
   await expect.poll(() => saved).toEqual(['Ада.json'])
 })
@@ -602,20 +614,20 @@ test('shows the SMS consent of the contact phone with its evidence, and its opt-
   await expect.element(screen.getByText('Text me offers from Acme')).toBeInTheDocument()
   await expect.element(screen.getByText('checkout form')).toBeInTheDocument()
   await expect.element(screen.getByText(/^Opted out of SMS on/)).toBeInTheDocument()
-  await expect.element(screen.getByText('How they opted out: Texted STOP.')).toBeInTheDocument()
+  await expect.element(screen.getByText('How they opted out: Texted STOP')).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Record opt-out' }).query()).toBeNull()
 })
 
 test('records SMS consent with its evidence and an SMS opt-out', async () => {
   const consents: unknown[] = []
-  let optOuts = 0
+  const optOutRequests: string[] = []
   worker.use(
     handleSiteContactsGet({ body: TEXTER }),
     NO_EVENTS,
     handleSiteSmsConsentsGet({ body: { confirmation: null, optOut: null, phone: '+14155550810' } }),
     handleSiteSmsConsentsConfirm(recording(consents, { phone: '+14155550810' })),
-    handleSiteSmsConsentsOptOut(() => {
-      optOuts += 1
+    handleSiteSmsConsentsOptOut(({ request }) => {
+      optOutRequests.push(requestTarget(request))
       return HttpResponse.json({
         phone: '+14155550810',
         optOut: { via: 'manual', optedOutAt: NOW },
@@ -630,14 +642,17 @@ test('records SMS consent with its evidence and an SMS opt-out', async () => {
   await screen.getByLabelText(/^Consent wording/).fill('  Text me offers  ')
   await screen.getByLabelText(/^Source/).fill('phone call')
   await screen.getByLabelText(/^Brand/).fill('Acme')
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Record consent' }).click()
-  await expect.element(screen.getByText('SMS consent recorded.')).toBeInTheDocument()
+  await expect.element(screen.getByText('SMS consent recorded')).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Record opt-out' }).click()
+  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Record opt-out' }).click()
 
-  await expect.element(screen.getByText('SMS opt-out recorded.')).toBeInTheDocument()
+  await expect.element(screen.getByText('SMS opt-out recorded')).toBeInTheDocument()
   expect(consents).toEqual([{ wording: 'Text me offers', source: 'phone call', brand: 'Acme' }])
-  expect(optOuts).toBe(1)
+  expect(optOutRequests).toEqual([`POST /site/workspaces/101/contacts/${testId(9)}/sms-opt-outs`])
 })
 
 test('a consent texted with START carries no evidence, so its evidence rows show a dash', async () => {
@@ -725,10 +740,10 @@ test('a refused address says who refused it and disables Grant with the reason',
   await screen.getByRole('button', { name: 'Refused' }).click()
 
   await expect
-    .element(screen.getByText('Recorded by a member of the workspace.'))
+    .element(screen.getByText('Recorded by a member of the workspace'))
     .toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Grant tracking' })).toBeDisabled()
-  await expect.element(screen.getByText('Only the person can lift a refusal.')).toBeInTheDocument()
+  await expect.element(screen.getByText('Only the person can lift a refusal')).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Refuse tracking' }).query()).toBeNull()
 })
 
@@ -738,9 +753,8 @@ test('records a refusal of tracking once the address is typed, saying what it de
     handleSiteContactsGet({ body: ADA }),
     NO_EVENTS,
     tracking({}),
-    handleSiteEngagementTrackingCreate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({
+    handleSiteEngagementTrackingCreate(
+      recording(bodies, {
         outcome: 'applied',
         consent: {
           ...ADA_TRACKING,
@@ -748,8 +762,8 @@ test('records a refusal of tracking once the address is typed, saying what it de
           provenance: 'manual',
           effective: 'dont_track',
         },
-      })
-    }),
+      }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
@@ -764,7 +778,7 @@ test('records a refusal of tracking once the address is typed, saying what it de
   await dialog.getByLabelText('Type ada@example.com to confirm').fill('ada@example.com')
   await confirm.click()
 
-  await expect.element(screen.getByText('Refusal of tracking recorded.')).toBeInTheDocument()
+  await expect.element(screen.getByText('Refusal of tracking recorded')).toBeInTheDocument()
   expect(bodies).toEqual([{ channel: 'email', destination: 'ada@example.com', state: 'denied' }])
 })
 

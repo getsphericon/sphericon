@@ -76,15 +76,16 @@ func TestAContactImportPreviewCountsTheNewCustomFields(t *testing.T) {
 	_, err := saveMapping(t, owner, imp, in)
 	require.NoError(t, err)
 
-	preview, err := owner.SiteContactImportsPreview(t.Context(), siteapi.SiteContactImportsPreviewParams{WorkspaceId: fixtures.AcmePublicID, ImportId: imp.ID})
+	preview, err := owner.SiteContactImportsPreview(t.Context(), siteapi.SiteContactImportsPreviewParams{WorkspaceId: fixtures.AcmeID, ImportId: imp.ID})
 	require.NoError(t, err)
-	created, err := env.DB.Scoped(fixtures.AcmeID).CustomField().Query().Where(customfield.KeyIn("score", "vip")).Count(t.Context())
+	created, err := env.DB.Scoped(fixtures.AcmeID).CustomField().Query().Where(customfield.KeyIn("score", "vip")).IDs(t.Context())
 	require.NoError(t, err)
 
 	assert.Equal(t, int32(2), preview.NewCustomFields)
-	require.Len(t, preview.Rows, 1)
-	require.Len(t, preview.Rows[0].Dropped, 1)
-	assert.Equal(t, siteapi.ContactImportIssueReasonNotNumber, preview.Rows[0].Dropped[0].Reason)
+	rowNumbers := previewRowNumbers(preview.Rows)
+	require.Equal(t, []int32{1}, rowNumbers)
+	dropped := issueReasons(preview.Rows[0].Dropped)
+	require.Equal(t, []siteapi.ContactImportIssueReason{siteapi.ContactImportIssueReasonNotNumber}, dropped)
 	assert.True(t, preview.Rows[0].Refusal.Null)
-	assert.Zero(t, created, "a preview writes nothing")
+	assert.Empty(t, created, "a preview writes nothing")
 }

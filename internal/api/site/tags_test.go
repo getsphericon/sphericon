@@ -21,7 +21,7 @@ func TestSiteTagsRequireAuth(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteAnonymous(t)
 
-	_, err := c.SiteTagsList(t.Context(), siteapi.SiteTagsListParams{WorkspaceId: fixtures.AcmePublicID})
+	_, err := c.SiteTagsList(t.Context(), siteapi.SiteTagsListParams{WorkspaceId: fixtures.AcmeID})
 	require.Error(t, err)
 }
 
@@ -32,34 +32,34 @@ func TestSiteTagsListApplyRemove(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 
-	listed, err := c.SiteTagsList(ctx, siteapi.SiteTagsListParams{WorkspaceId: fixtures.AcmePublicID})
+	listed, err := c.SiteTagsList(ctx, siteapi.SiteTagsListParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	assert.Equal(t, []string{"newsletter", "renewal-due", "unused", "vip"}, siteTagNames(listed.Items))
 
-	mine, err := c.SiteTagsListForContact(ctx, siteapi.SiteTagsListForContactParams{WorkspaceId: fixtures.AcmePublicID, ContactId: idStr(fixtures.ContactAliceID)})
+	mine, err := c.SiteTagsListForContact(ctx, siteapi.SiteTagsListForContactParams{WorkspaceId: fixtures.AcmeID, ContactId: idStr(fixtures.ContactAliceID)})
 	require.NoError(t, err)
 	assert.Equal(t, []string{"newsletter", "vip"}, siteTagNames(mine.Items))
 
-	tag, err := c.SiteTagsApply(ctx, &siteapi.ApplyTagInput{Name: "churn-risk"}, siteapi.SiteTagsApplyParams{WorkspaceId: fixtures.AcmePublicID, ContactId: idStr(fixtures.ContactBobID)})
+	tag, err := c.SiteTagsApply(ctx, &siteapi.ApplyTagInput{Name: "churn-risk"}, siteapi.SiteTagsApplyParams{WorkspaceId: fixtures.AcmeID, ContactId: idStr(fixtures.ContactBobID)})
 	require.NoError(t, err)
 	assert.Equal(t, "churn-risk", tag.Name)
 
-	mine, err = c.SiteTagsListForContact(ctx, siteapi.SiteTagsListForContactParams{WorkspaceId: fixtures.AcmePublicID, ContactId: idStr(fixtures.ContactBobID)})
+	mine, err = c.SiteTagsListForContact(ctx, siteapi.SiteTagsListForContactParams{WorkspaceId: fixtures.AcmeID, ContactId: idStr(fixtures.ContactBobID)})
 	require.NoError(t, err)
 	assert.Equal(t, []string{"churn-risk"}, siteTagNames(mine.Items))
 
-	err = c.SiteTagsRemove(ctx, siteapi.SiteTagsRemoveParams{WorkspaceId: fixtures.AcmePublicID, ContactId: idStr(fixtures.ContactBobID), Name: "churn-risk"})
+	err = c.SiteTagsRemove(ctx, siteapi.SiteTagsRemoveParams{WorkspaceId: fixtures.AcmeID, ContactId: idStr(fixtures.ContactBobID), Name: "churn-risk"})
 	require.NoError(t, err)
-	mine, err = c.SiteTagsListForContact(ctx, siteapi.SiteTagsListForContactParams{WorkspaceId: fixtures.AcmePublicID, ContactId: idStr(fixtures.ContactBobID)})
+	mine, err = c.SiteTagsListForContact(ctx, siteapi.SiteTagsListForContactParams{WorkspaceId: fixtures.AcmeID, ContactId: idStr(fixtures.ContactBobID)})
 	require.NoError(t, err)
 	assert.Empty(t, mine.Items)
 
 	// Errors: unknown contact, blank name, unknown workspace.
-	_, err = c.SiteTagsApply(ctx, &siteapi.ApplyTagInput{Name: "x"}, siteapi.SiteTagsApplyParams{WorkspaceId: fixtures.AcmePublicID, ContactId: 999999})
+	_, err = c.SiteTagsApply(ctx, &siteapi.ApplyTagInput{Name: "x"}, siteapi.SiteTagsApplyParams{WorkspaceId: fixtures.AcmeID, ContactId: 999999})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = c.SiteTagsApply(ctx, &siteapi.ApplyTagInput{Name: " "}, siteapi.SiteTagsApplyParams{WorkspaceId: fixtures.AcmePublicID, ContactId: idStr(fixtures.ContactBobID)})
+	_, err = c.SiteTagsApply(ctx, &siteapi.ApplyTagInput{Name: " "}, siteapi.SiteTagsApplyParams{WorkspaceId: fixtures.AcmeID, ContactId: idStr(fixtures.ContactBobID)})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	_, err = c.SiteTagsList(ctx, siteapi.SiteTagsListParams{WorkspaceId: "NoSuchWs"})
+	_, err = c.SiteTagsList(ctx, siteapi.SiteTagsListParams{WorkspaceId: 999999})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
@@ -68,10 +68,10 @@ func TestSiteTagsApplyRefusesAForeignContact(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 
-	_, err := c.SiteTagsApply(ctx, &siteapi.ApplyTagInput{Name: "brand-new"}, siteapi.SiteTagsApplyParams{WorkspaceId: fixtures.AcmePublicID, ContactId: idStr(fixtures.ContactGlobexID)})
+	_, err := c.SiteTagsApply(ctx, &siteapi.ApplyTagInput{Name: "brand-new"}, siteapi.SiteTagsApplyParams{WorkspaceId: fixtures.AcmeID, ContactId: idStr(fixtures.ContactGlobexID)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
-	all, err := c.SiteTagsList(ctx, siteapi.SiteTagsListParams{WorkspaceId: fixtures.AcmePublicID})
+	all, err := c.SiteTagsList(ctx, siteapi.SiteTagsListParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	assert.NotContains(t, siteTagNames(all.Items), "brand-new", "a refused apply creates no Tag")
 }

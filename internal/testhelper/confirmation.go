@@ -19,9 +19,9 @@ func (env *TestEnv) SetUpAcmeConfirmationEmail(t *testing.T) {
 	t.Helper()
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteWorkspacesUpdateConfirmationEmail(t.Context(),
 		&siteapi.SiteUpdateConfirmationEmailInput{
-			Revision:  siteapi.Revision(env.WorkspaceRevision(t.Context(), t, string(fixtures.AcmePublicID))),
+			Revision:  siteapi.Revision(env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID)),
 			FromEmail: AcmeConfirmationFrom,
 		},
-		siteapi.SiteWorkspacesUpdateConfirmationEmailParams{WorkspaceId: fixtures.AcmePublicID})
+		siteapi.SiteWorkspacesUpdateConfirmationEmailParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 }

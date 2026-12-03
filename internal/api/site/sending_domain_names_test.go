@@ -20,7 +20,7 @@ func TestSiteSendingDomainsCreateNormalizesAndValidatesNames(t *testing.T) {
 	ctx := t.Context()
 	create := func(domain string) (*siteapi.SendingDomainResource, error) {
 		return c.SiteSendingDomainsCreate(ctx, &siteapi.CreateSendingDomainInput{Domain: domain},
-			siteapi.SiteSendingDomainsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+			siteapi.SiteSendingDomainsCreateParams{WorkspaceId: fixtures.AcmeID})
 	}
 
 	res, err := create("Почта.Пример.рф")

@@ -13,13 +13,13 @@ import {
 } from '@mantine/core'
 import { IconCheck, IconCopy } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { DataTable } from 'mantine-datatable'
 import { useTranslation } from 'react-i18next'
 
+import { DataTable } from '../../../components/DataTable.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { ScopesBadge } from '../../../components/ScopesBadge.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
-import { TableActions } from '../../../components/TableActions.tsx'
+import { TableRefresh } from '../../../components/TableRefresh.tsx'
 import {
   siteConnectionsDeleteMutation,
   siteConnectionsListOptions,
@@ -95,15 +95,17 @@ function ConnectionsSection({ workspace }: { workspace: SiteWorkspaceResource })
           ? t(($) => $.settings.connections.descriptionManager)
           : t(($) => $.settings.connections.description)}
       </Text>
-      <TableActions
-        queryKey={siteConnectionsListOptions({ path: { workspaceId: workspace.id } }).queryKey}
-      />
-      <QueryBoundary
-        fallback={<TableSkeleton />}
-        errorTitle={t(($) => $.settings.connections.loadError)}
-      >
-        <ConnectionsTable workspaceId={workspace.id} />
-      </QueryBoundary>
+      <Stack>
+        <TableRefresh
+          queryKey={siteConnectionsListOptions({ path: { workspaceId: workspace.id } }).queryKey}
+        />
+        <QueryBoundary
+          fallback={<TableSkeleton />}
+          errorTitle={t(($) => $.settings.connections.loadError)}
+        >
+          <ConnectionsTable workspaceId={workspace.id} />
+        </QueryBoundary>
+      </Stack>
     </Box>
   )
 }

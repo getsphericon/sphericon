@@ -21,55 +21,52 @@ import (
 // the tombstone of a withdrawn message. Each message's tracked links go with it (ON DELETE
 // CASCADE).
 
-// DeleteOfRecipients deletes the messages of the Broadcast recipients, in the transaction that
-// deletes the recipients, so none of them reads as pending without its message.
-func (m *Module) DeleteOfRecipients(ctx context.Context, s *ent.Scoped, recipientIDs []int64) (int, error) {
-	msgs, err := s.OutboundMessage().Query().
-		Where(outboundmessage.BroadcastRecipientIDIn(recipientIDs...)).
-		Select(outboundmessage.FieldID, outboundmessage.FieldTrackingWithdrawnAt).
-		ForUpdate().
-		All(ctx)
-	if err != nil {
-		return 0, err
-	}
-	return prune(ctx, s, msgs)
+// TakeOfRecipients deletes the messages of the Broadcast recipients, in the transaction that
+// deletes the recipients, so none of them reads as pending without its message, and returns them as
+// they were (see take).
+func (m *Module) TakeOfRecipients(ctx context.Context, s *ent.Scoped, recipientIDs []int64) ([]*ent.OutboundMessage, error) {
+	return take(ctx, s, s.OutboundMessage().Query().Where(outboundmessage.BroadcastRecipientIDIn(recipientIDs...)))
 }
 
-// DeleteOfBroadcast deletes up to limit of the Broadcast's messages and returns how many: the ones
-// left once its recipients are gone, whose recipient an Erasure had removed.
-func (m *Module) DeleteOfBroadcast(ctx context.Context, s *ent.Scoped, broadcastID int64, limit int) (int, error) {
-	msgs, err := s.OutboundMessage().Query().
-		Where(outboundmessage.BroadcastID(broadcastID)).
-		Select(outboundmessage.FieldID, outboundmessage.FieldTrackingWithdrawnAt).
-		Limit(limit).
-		ForUpdate().
-		All(ctx)
-	if err != nil {
-		return 0, err
+// TakeOfBroadcast deletes up to limit of the Broadcast's messages, the ones left once its
+// recipients are gone, whose recipient an Erasure had removed, and returns them as they were (see
+// take).
+func (m *Module) TakeOfBroadcast(ctx context.Context, s *ent.Scoped, broadcastID int64, limit int) ([]*ent.OutboundMessage, error) {
+	return take(ctx, s, s.OutboundMessage().Query().Where(outboundmessage.BroadcastID(broadcastID)).Order(outboundmessage.ByID()).Limit(limit))
+}
+
+// take deletes the messages q selects through prune and returns their ids and tracking as they
+// were, read under a lock that serializes the delete with a withdrawal of their tracking, so the
+// caller copies a tracking no withdrawal changes before the commit.
+func take(ctx context.Context, s *ent.Scoped, q *ent.OutboundMessageQuery) ([]*ent.OutboundMessage, error) {
+	msgs, err := q.Select(outboundmessage.FieldID, outboundmessage.FieldTracked, outboundmessage.FieldTrackingWithdrawnAt).ForUpdate().All(ctx)
+	if err != nil || len(msgs) == 0 {
+		return nil, err
 	}
-	return prune(ctx, s, msgs)
+	if err := prune(ctx, s, msgs); err != nil {
+		return nil, err
+	}
+	return msgs, nil
 }
 
 // prune deletes the messages and keeps a WithdrawalTombstone of each whose tracking was withdrawn
 // (outboundmessages.TrackingWithdrawn), so a click Event that names it credits no Order once it is
 // gone (outboundmessages.LastClick, ADR 0120); the Events stay as they were (ADR 0002). The caller
 // read the messages FOR UPDATE in the transaction s is bound to, so no withdrawal commits between
-// the read and the delete. It returns how many went.
-func prune(ctx context.Context, s *ent.Scoped, msgs []*ent.OutboundMessage) (int, error) {
-	if len(msgs) == 0 {
-		return 0, nil
-	}
+// the read and the delete.
+func prune(ctx context.Context, s *ent.Scoped, msgs []*ent.OutboundMessage) error {
 	withdrawn := lo.Filter(msgs, func(m *ent.OutboundMessage, _ int) bool { return outboundmessages.TrackingWithdrawn(m) })
 	if len(withdrawn) > 0 {
 		tombstones := lo.Map(withdrawn, func(m *ent.OutboundMessage, _ int) *ent.WithdrawalTombstoneScopedCreate {
 			return s.WithdrawalTombstone().Create().SetOutboundMessageID(m.ID)
 		})
 		if err := s.WithdrawalTombstone().CreateBulk(tombstones...).Exec(ctx); err != nil {
-			return 0, fmt.Errorf("keep the tombstones of the withdrawn messages: %w", err)
+			return fmt.Errorf("keep the tombstones of the withdrawn messages: %w", err)
 		}
 	}
 	ids := lo.Map(msgs, func(m *ent.OutboundMessage, _ int) int64 { return m.ID })
-	return s.OutboundMessage().Delete().Where(outboundmessage.IDIn(ids...)).Exec(ctx)
+	_, err := s.OutboundMessage().Delete().Where(outboundmessage.IDIn(ids...)).Exec(ctx)
+	return err
 }
 
 // TakeExpiredInput names the messages TakeExpired takes: those of Kind created before Cutoff, at
@@ -98,7 +95,7 @@ func (m *Module) TakeExpired(ctx context.Context, s *ent.Scoped, in TakeExpiredI
 	if err != nil || len(msgs) == 0 {
 		return nil, err
 	}
-	if _, err := prune(ctx, s, msgs); err != nil {
+	if err := prune(ctx, s, msgs); err != nil {
 		return nil, err
 	}
 	return msgs, nil

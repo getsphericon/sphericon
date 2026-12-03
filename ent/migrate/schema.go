@@ -353,15 +353,6 @@ var (
 		{Name: "step_id", Type: field.TypeString},
 		{Name: "sent", Type: field.TypeInt, Default: 0},
 		{Name: "skipped", Type: field.TypeInt, Default: 0},
-		{Name: "skipped_suppressed", Type: field.TypeInt, Default: 0},
-		{Name: "skipped_unsubscribed_everything", Type: field.TypeInt, Default: 0},
-		{Name: "skipped_unsubscribed_source", Type: field.TypeInt, Default: 0},
-		{Name: "skipped_control_group", Type: field.TypeInt, Default: 0},
-		{Name: "skipped_unconfirmed", Type: field.TypeInt, Default: 0},
-		{Name: "skipped_no_destination", Type: field.TypeInt, Default: 0},
-		{Name: "skipped_contact_erased", Type: field.TypeInt, Default: 0},
-		{Name: "skipped_no_local_time", Type: field.TypeInt, Default: 0},
-		{Name: "skipped_frequency_cap", Type: field.TypeInt, Default: 0},
 		{Name: "single_zone", Type: field.TypeInt, Default: 0},
 		{Name: "delivered", Type: field.TypeInt, Default: 0},
 		{Name: "bounced", Type: field.TypeInt, Default: 0},
@@ -381,19 +372,19 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "automation_figures_automations_automation",
-				Columns:    []*schema.Column{AutomationFiguresColumns[22]},
+				Columns:    []*schema.Column{AutomationFiguresColumns[13]},
 				RefColumns: []*schema.Column{AutomationsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "automation_figures_automation_versions_version",
-				Columns:    []*schema.Column{AutomationFiguresColumns[23]},
+				Columns:    []*schema.Column{AutomationFiguresColumns[14]},
 				RefColumns: []*schema.Column{AutomationVersionsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "automation_figures_workspaces_automation_figures",
-				Columns:    []*schema.Column{AutomationFiguresColumns[24]},
+				Columns:    []*schema.Column{AutomationFiguresColumns[15]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -402,12 +393,49 @@ var (
 			{
 				Name:    "automation_figures_workspace_automation_version_step",
 				Unique:  true,
-				Columns: []*schema.Column{AutomationFiguresColumns[24], AutomationFiguresColumns[22], AutomationFiguresColumns[23], AutomationFiguresColumns[3]},
+				Columns: []*schema.Column{AutomationFiguresColumns[15], AutomationFiguresColumns[13], AutomationFiguresColumns[14], AutomationFiguresColumns[3]},
 			},
 			{
 				Name:    "automation_figures_workspace_id_version_id",
 				Unique:  false,
-				Columns: []*schema.Column{AutomationFiguresColumns[24], AutomationFiguresColumns[23]},
+				Columns: []*schema.Column{AutomationFiguresColumns[15], AutomationFiguresColumns[14]},
+			},
+		},
+	}
+	// AutomationFigureSkipsColumns holds the columns for the "automation_figure_skips" table.
+	AutomationFigureSkipsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "reason", Type: field.TypeEnum, Enums: []string{"suppressed", "unsubscribed_everything", "unsubscribed_source", "control_group", "unconfirmed", "no_destination", "contact_erased", "no_local_time", "frequency_cap"}},
+		{Name: "count", Type: field.TypeInt},
+		{Name: "figure_id", Type: field.TypeInt64},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// AutomationFigureSkipsTable holds the schema information for the "automation_figure_skips" table.
+	AutomationFigureSkipsTable = &schema.Table{
+		Name:       "automation_figure_skips",
+		Columns:    AutomationFigureSkipsColumns,
+		PrimaryKey: []*schema.Column{AutomationFigureSkipsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "automation_figure_skips_automation_figures_skips",
+				Columns:    []*schema.Column{AutomationFigureSkipsColumns[5]},
+				RefColumns: []*schema.Column{AutomationFiguresColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "automation_figure_skips_workspaces_automation_figure_skips",
+				Columns:    []*schema.Column{AutomationFigureSkipsColumns[6]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "automation_figure_skips_workspace_figure_reason",
+				Unique:  true,
+				Columns: []*schema.Column{AutomationFigureSkipsColumns[6], AutomationFigureSkipsColumns[5], AutomationFigureSkipsColumns[3]},
 			},
 		},
 	}
@@ -912,6 +940,7 @@ var (
 		{Name: "condition", Type: field.TypeJSON, Nullable: true},
 		{Name: "status", Type: field.TypeEnum, Enums: []string{"draft", "scheduled", "sending", "sent", "failed", "cancelled"}, Default: "draft"},
 		{Name: "scheduled_at", Type: field.TypeTime, Nullable: true},
+		{Name: "sending_started_at", Type: field.TypeTime, Nullable: true},
 		{Name: "sent_at", Type: field.TypeTime, Nullable: true},
 		{Name: "failed_at", Type: field.TypeTime, Nullable: true},
 		{Name: "cancelled_at", Type: field.TypeTime, Nullable: true},
@@ -929,19 +958,19 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "broadcasts_segments_segment",
-				Columns:    []*schema.Column{BroadcastsColumns[27]},
+				Columns:    []*schema.Column{BroadcastsColumns[28]},
 				RefColumns: []*schema.Column{SegmentsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "broadcasts_integrations_integration",
-				Columns:    []*schema.Column{BroadcastsColumns[28]},
+				Columns:    []*schema.Column{BroadcastsColumns[29]},
 				RefColumns: []*schema.Column{IntegrationsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "broadcasts_workspaces_broadcasts",
-				Columns:    []*schema.Column{BroadcastsColumns[29]},
+				Columns:    []*schema.Column{BroadcastsColumns[30]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -950,12 +979,12 @@ var (
 			{
 				Name:    "broadcast_workspace_id_segment_id",
 				Unique:  false,
-				Columns: []*schema.Column{BroadcastsColumns[29], BroadcastsColumns[27]},
+				Columns: []*schema.Column{BroadcastsColumns[30], BroadcastsColumns[28]},
 			},
 			{
 				Name:    "broadcast_workspace_id_integration_id",
 				Unique:  false,
-				Columns: []*schema.Column{BroadcastsColumns[29], BroadcastsColumns[28]},
+				Columns: []*schema.Column{BroadcastsColumns[30], BroadcastsColumns[29]},
 			},
 		},
 	}
@@ -1058,15 +1087,6 @@ var (
 		{Name: "captured", Type: field.TypeInt},
 		{Name: "untracked", Type: field.TypeInt, Default: 0},
 		{Name: "last_tracked_sent_at", Type: field.TypeTime, Nullable: true},
-		{Name: "skipped_suppressed", Type: field.TypeInt, Default: 0},
-		{Name: "skipped_unsubscribed_everything", Type: field.TypeInt, Default: 0},
-		{Name: "skipped_unsubscribed_source", Type: field.TypeInt, Default: 0},
-		{Name: "skipped_control_group", Type: field.TypeInt, Default: 0},
-		{Name: "skipped_unconfirmed", Type: field.TypeInt, Default: 0},
-		{Name: "skipped_no_destination", Type: field.TypeInt, Default: 0},
-		{Name: "skipped_contact_erased", Type: field.TypeInt, Default: 0},
-		{Name: "skipped_no_local_time", Type: field.TypeInt, Default: 0},
-		{Name: "skipped_frequency_cap", Type: field.TypeInt, Default: 0},
 		{Name: "single_zone", Type: field.TypeInt, Default: 0},
 		{Name: "pruned_at", Type: field.TypeTime, Nullable: true},
 		{Name: "broadcast_id", Type: field.TypeInt64},
@@ -1080,13 +1100,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "broadcast_figures_broadcasts_figures",
-				Columns:    []*schema.Column{BroadcastFiguresColumns[30]},
+				Columns:    []*schema.Column{BroadcastFiguresColumns[21]},
 				RefColumns: []*schema.Column{BroadcastsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "broadcast_figures_workspaces_broadcast_figures",
-				Columns:    []*schema.Column{BroadcastFiguresColumns[31]},
+				Columns:    []*schema.Column{BroadcastFiguresColumns[22]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1095,7 +1115,44 @@ var (
 			{
 				Name:    "broadcast_figures_workspace_id_broadcast_id",
 				Unique:  true,
-				Columns: []*schema.Column{BroadcastFiguresColumns[31], BroadcastFiguresColumns[30]},
+				Columns: []*schema.Column{BroadcastFiguresColumns[22], BroadcastFiguresColumns[21]},
+			},
+		},
+	}
+	// BroadcastFigureSkipsColumns holds the columns for the "broadcast_figure_skips" table.
+	BroadcastFigureSkipsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "reason", Type: field.TypeEnum, Enums: []string{"suppressed", "unsubscribed_everything", "unsubscribed_source", "control_group", "unconfirmed", "no_destination", "contact_erased", "no_local_time", "frequency_cap"}},
+		{Name: "count", Type: field.TypeInt},
+		{Name: "figure_id", Type: field.TypeInt64},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// BroadcastFigureSkipsTable holds the schema information for the "broadcast_figure_skips" table.
+	BroadcastFigureSkipsTable = &schema.Table{
+		Name:       "broadcast_figure_skips",
+		Columns:    BroadcastFigureSkipsColumns,
+		PrimaryKey: []*schema.Column{BroadcastFigureSkipsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "broadcast_figure_skips_broadcast_figures_skips",
+				Columns:    []*schema.Column{BroadcastFigureSkipsColumns[5]},
+				RefColumns: []*schema.Column{BroadcastFiguresColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "broadcast_figure_skips_workspaces_broadcast_figure_skips",
+				Columns:    []*schema.Column{BroadcastFigureSkipsColumns[6]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "broadcast_figure_skips_workspace_figure_reason",
+				Unique:  true,
+				Columns: []*schema.Column{BroadcastFigureSkipsColumns[6], BroadcastFigureSkipsColumns[5], BroadcastFigureSkipsColumns[3]},
 			},
 		},
 	}
@@ -1270,7 +1327,7 @@ var (
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "decision", Type: field.TypeEnum, Enums: []string{"accepted", "declined", "withdrawn", "shown"}},
-		{Name: "source", Type: field.TypeEnum, Enums: []string{"sign_up_form", "provider_screen", "invitation", "re_acceptance", "account_settings"}},
+		{Name: "source", Type: field.TypeEnum, Enums: []string{"sign_up_form", "provider_screen", "invitation", "account_settings"}},
 		{Name: "ip", Type: field.TypeString, Nullable: true},
 		{Name: "user_agent", Type: field.TypeString, Nullable: true},
 		{Name: "version_id", Type: field.TypeInt64},
@@ -2042,6 +2099,7 @@ var (
 		{Name: "occurred_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "email_run_at", Type: field.TypeTime, Nullable: true},
 		{Name: "machine", Type: field.TypeBool, Default: false},
+		{Name: "pruned_message_tracking", Type: field.TypeEnum, Nullable: true, Enums: []string{"tracked", "untracked"}},
 		{Name: "captured", Type: field.TypeBool, Default: false},
 		{Name: "automation_step_id", Type: field.TypeString, Nullable: true},
 		{Name: "url", Type: field.TypeString, Nullable: true},
@@ -2061,31 +2119,31 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "events_contacts_events",
-				Columns:    []*schema.Column{EventsColumns[18]},
+				Columns:    []*schema.Column{EventsColumns[19]},
 				RefColumns: []*schema.Column{ContactsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "events_broadcasts_broadcast",
-				Columns:    []*schema.Column{EventsColumns[19]},
+				Columns:    []*schema.Column{EventsColumns[20]},
 				RefColumns: []*schema.Column{BroadcastsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "events_automations_automation",
-				Columns:    []*schema.Column{EventsColumns[20]},
+				Columns:    []*schema.Column{EventsColumns[21]},
 				RefColumns: []*schema.Column{AutomationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "events_automation_versions_automation_version",
-				Columns:    []*schema.Column{EventsColumns[21]},
+				Columns:    []*schema.Column{EventsColumns[22]},
 				RefColumns: []*schema.Column{AutomationVersionsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "events_workspaces_events",
-				Columns:    []*schema.Column{EventsColumns[22]},
+				Columns:    []*schema.Column{EventsColumns[23]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -2094,22 +2152,22 @@ var (
 			{
 				Name:    "event_workspace_id_source_id",
 				Unique:  true,
-				Columns: []*schema.Column{EventsColumns[22], EventsColumns[3]},
+				Columns: []*schema.Column{EventsColumns[23], EventsColumns[3]},
 			},
 			{
 				Name:    "event_workspace_id_contact_id_action",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[22], EventsColumns[18], EventsColumns[8]},
+				Columns: []*schema.Column{EventsColumns[23], EventsColumns[19], EventsColumns[8]},
 			},
 			{
 				Name:    "event_workspace_id_action_occurred_at",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[22], EventsColumns[8], EventsColumns[10]},
+				Columns: []*schema.Column{EventsColumns[23], EventsColumns[8], EventsColumns[10]},
 			},
 			{
 				Name:    "event_workspace_id_email_action_email_run_at",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[22], EventsColumns[6], EventsColumns[8], EventsColumns[11]},
+				Columns: []*schema.Column{EventsColumns[23], EventsColumns[6], EventsColumns[8], EventsColumns[11]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "email_run_at IS NOT NULL",
 				},
@@ -2117,12 +2175,12 @@ var (
 			{
 				Name:    "event_workspace_id_visitor_id",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[22], EventsColumns[4]},
+				Columns: []*schema.Column{EventsColumns[23], EventsColumns[4]},
 			},
 			{
 				Name:    "event_workspace_id_broadcast_id",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[22], EventsColumns[19]},
+				Columns: []*schema.Column{EventsColumns[23], EventsColumns[20]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "broadcast_id IS NOT NULL",
 				},
@@ -2130,7 +2188,7 @@ var (
 			{
 				Name:    "event_workspace_id_automation_id",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[22], EventsColumns[20]},
+				Columns: []*schema.Column{EventsColumns[23], EventsColumns[21]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "automation_id IS NOT NULL",
 				},
@@ -2138,7 +2196,7 @@ var (
 			{
 				Name:    "event_workspace_id_automation_version_id_automation_step_id",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[22], EventsColumns[21], EventsColumns[14]},
+				Columns: []*schema.Column{EventsColumns[23], EventsColumns[22], EventsColumns[15]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "automation_version_id IS NOT NULL",
 				},
@@ -2146,7 +2204,7 @@ var (
 			{
 				Name:    "event_workspace_id_updated_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[22], EventsColumns[2], EventsColumns[0]},
+				Columns: []*schema.Column{EventsColumns[23], EventsColumns[2], EventsColumns[0]},
 			},
 			{
 				Name:    "events_created_at_analytical_idx",
@@ -2430,7 +2488,6 @@ var (
 		{Name: "last_report_sent_at", Type: field.TypeTime, Nullable: true},
 		{Name: "latest_release", Type: field.TypeString, Nullable: true},
 		{Name: "latest_release_checked_at", Type: field.TypeTime, Nullable: true},
-		{Name: "id_key", Type: field.TypeBytes},
 	}
 	// InstanceStateTable holds the schema information for the "instance_state" table.
 	InstanceStateTable = &schema.Table{
@@ -3383,6 +3440,21 @@ var (
 			},
 		},
 	}
+	// RecipientDomainsColumns holds the columns for the "recipient_domains" table.
+	RecipientDomainsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "domain", Type: field.TypeString, Unique: true},
+		{Name: "provider", Type: field.TypeEnum, Nullable: true, Enums: []string{"gmail", "microsoft_consumer", "microsoft_365", "yahoo", "icloud", "other"}},
+		{Name: "looked_up_at", Type: field.TypeTime, Nullable: true},
+	}
+	// RecipientDomainsTable holds the schema information for the "recipient_domains" table.
+	RecipientDomainsTable = &schema.Table{
+		Name:       "recipient_domains",
+		Columns:    RecipientDomainsColumns,
+		PrimaryKey: []*schema.Column{RecipientDomainsColumns[0]},
+	}
 	// RecoveryCodesColumns holds the columns for the "recovery_codes" table.
 	RecoveryCodesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -3550,8 +3622,8 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "action", Type: field.TypeString},
 		{Name: "source_id", Type: field.TypeString},
-		{Name: "properties", Type: field.TypeString, Nullable: true},
-		{Name: "results", Type: field.TypeString, Default: "[]"},
+		{Name: "properties", Type: field.TypeJSON, Nullable: true},
+		{Name: "results", Type: field.TypeJSON},
 		{Name: "completed_at", Type: field.TypeTime, Nullable: true},
 		{Name: "rule_id", Type: field.TypeInt64},
 		{Name: "contact_id", Type: field.TypeInt64},
@@ -4833,7 +4905,6 @@ var (
 		{Name: "discarded_at", Type: field.TypeTime, Nullable: true},
 		{Name: "revision", Type: field.TypeInt64},
 		{Name: "name", Type: field.TypeString},
-		{Name: "public_id", Type: field.TypeString, Unique: true, Size: 8},
 		{Name: "collect_key", Type: field.TypeString, Unique: true},
 		{Name: "require_confirmed_opt_in", Type: field.TypeBool, Default: false},
 		{Name: "confirmation_from_email", Type: field.TypeString, Nullable: true},
@@ -4914,6 +4985,7 @@ var (
 		AutomationsTable,
 		AutomationAuthorsTable,
 		AutomationFiguresTable,
+		AutomationFigureSkipsTable,
 		AutomationOccurrenceCursorsTable,
 		AutomationRunsTable,
 		AutomationSkippedEntriesTable,
@@ -4924,6 +4996,7 @@ var (
 		BroadcastsTable,
 		BroadcastAuthorsTable,
 		BroadcastFiguresTable,
+		BroadcastFigureSkipsTable,
 		BroadcastRecipientsTable,
 		CapturedMessagesTable,
 		ConfirmationsTable,
@@ -4974,6 +5047,7 @@ var (
 		PendingSignupsTable,
 		PrivateRelayRangesTable,
 		ProviderLimitersTable,
+		RecipientDomainsTable,
 		RecoveryCodesTable,
 		RulesTable,
 		RuleAuthorsTable,
@@ -5022,35 +5096,20 @@ func init() {
 	APITokensTable.Annotation = &entsql.Annotation{
 		Table: "api_tokens",
 	}
-	APITokensTable.Annotation.Checks = map[string]string{
-		"api_tokens_oauth_client_check": "oauth_client_id IS NULL OR membership_id IS NOT NULL",
-	}
 	AttentionBaselinesTable.ForeignKeys[0].RefTable = WorkspacesTable
 	AttentionItemsTable.ForeignKeys[0].RefTable = WorkspacesTable
 	AuditEntriesTable.ForeignKeys[0].RefTable = WorkspacesTable
 	AuditEntriesTable.Annotation = &entsql.Annotation{
 		Table: "audit_entries",
 	}
-	AuditEntriesTable.Annotation.Checks = map[string]string{
-		"audit_entries_actor_kind_check":      "actor_kind IN ('user', 'api_token', 'staff', 'service', 'system')",
-		"audit_entries_credential_check":      "(credential_kind IS NULL AND credential_token_id IS NULL AND credential_token_name IS NULL AND credential_client_name IS NULL AND credential_client_host IS NULL) OR (credential_kind IS NOT NULL AND ((credential_kind = 'session' AND credential_token_id IS NULL AND credential_token_name IS NULL AND credential_client_name IS NULL AND credential_client_host IS NULL) OR (credential_kind = 'personal_token' AND credential_token_id IS NOT NULL AND credential_token_name IS NOT NULL AND credential_client_name IS NULL AND credential_client_host IS NULL) OR (credential_kind = 'connection' AND credential_token_id IS NOT NULL AND credential_token_name IS NOT NULL AND credential_client_name IS NOT NULL) OR (credential_kind = 'api_token' AND credential_token_id IS NOT NULL AND credential_token_name IS NOT NULL AND credential_client_name IS NULL AND credential_client_host IS NULL)))",
-		"audit_entries_credential_kind_check": "credential_kind IN ('session', 'personal_token', 'connection', 'api_token')",
-	}
 	AuthAttemptsTable.Annotation = &entsql.Annotation{
 		Table: "auth_attempts",
-	}
-	AuthAttemptsTable.Annotation.Checks = map[string]string{
-		"auth_attempts_email_lower": "email = lower(email)",
-		"auth_attempts_kind_check":  "kind IN ('login', 'staff_login', 'password_reset', 'sign_up', 'email_change', 'test_send_user', 'test_send_workspace', 'confirmation')",
 	}
 	AutomationsTable.ForeignKeys[0].RefTable = AutomationVersionsTable
 	AutomationsTable.ForeignKeys[1].RefTable = AutomationVersionsTable
 	AutomationsTable.ForeignKeys[2].RefTable = WorkspacesTable
 	AutomationsTable.Annotation = &entsql.Annotation{
 		Table: "automations",
-	}
-	AutomationsTable.Annotation.Checks = map[string]string{
-		"automations_status_check": "status IN ('active', 'inactive')",
 	}
 	AutomationAuthorsTable.ForeignKeys[0].RefTable = AutomationsTable
 	AutomationAuthorsTable.ForeignKeys[1].RefTable = UsersTable
@@ -5059,15 +5118,16 @@ func init() {
 	AutomationAuthorsTable.Annotation = &entsql.Annotation{
 		Table: "automation_authors",
 	}
-	AutomationAuthorsTable.Annotation.Checks = map[string]string{
-		"automation_authors_kind_check":  "kind IN ('user', 'api_token', 'connection')",
-		"automation_authors_names_check": "(kind = 'user' AND user_name IS NOT NULL AND token_name IS NULL AND client_name IS NULL AND client_host IS NULL) OR (kind = 'api_token' AND token_name IS NOT NULL AND client_name IS NULL AND client_host IS NULL) OR (kind = 'connection' AND user_name IS NOT NULL AND token_name IS NOT NULL AND client_name IS NOT NULL)",
-	}
 	AutomationFiguresTable.ForeignKeys[0].RefTable = AutomationsTable
 	AutomationFiguresTable.ForeignKeys[1].RefTable = AutomationVersionsTable
 	AutomationFiguresTable.ForeignKeys[2].RefTable = WorkspacesTable
 	AutomationFiguresTable.Annotation = &entsql.Annotation{
 		Table: "automation_figures",
+	}
+	AutomationFigureSkipsTable.ForeignKeys[0].RefTable = AutomationFiguresTable
+	AutomationFigureSkipsTable.ForeignKeys[1].RefTable = WorkspacesTable
+	AutomationFigureSkipsTable.Annotation = &entsql.Annotation{
+		Table: "automation_figure_skips",
 	}
 	AutomationOccurrenceCursorsTable.ForeignKeys[0].RefTable = AutomationsTable
 	AutomationOccurrenceCursorsTable.ForeignKeys[1].RefTable = WorkspacesTable
@@ -5082,15 +5142,6 @@ func init() {
 	AutomationRunsTable.Annotation = &entsql.Annotation{
 		Table: "automation_runs",
 	}
-	AutomationRunsTable.Annotation.Checks = map[string]string{
-		"automation_runs_chain_check":          "jsonb_typeof(chain) = 'array'",
-		"automation_runs_deferral_cause_check": "deferral_cause IN ('provider_limit', 'send_cap', 'provider', 'sending_window', 'frequency_cap')",
-		"automation_runs_deferral_check":       "(deferred_since IS NULL) = (deferral_cause IS NULL)",
-		"automation_runs_entry_check":          "num_nonnulls(trigger_source_id, firing_id, occurrence) <= 1",
-		"automation_runs_failure_kind_check":   "failure_kind IN ('invalid_body', 'timeout', 'blocked_address', 'http_status', 'network')",
-		"automation_runs_ordinal_check":        "ordinal >= 1",
-		"automation_runs_status_check":         "status IN ('active', 'completed', 'failed', 'exited', 'goal_reached')",
-	}
 	AutomationSkippedEntriesTable.ForeignKeys[0].RefTable = AutomationsTable
 	AutomationSkippedEntriesTable.ForeignKeys[1].RefTable = ContactsTable
 	AutomationSkippedEntriesTable.ForeignKeys[2].RefTable = RuleFiringsTable
@@ -5098,43 +5149,15 @@ func init() {
 	AutomationSkippedEntriesTable.Annotation = &entsql.Annotation{
 		Table: "automation_skipped_entries",
 	}
-	AutomationSkippedEntriesTable.Annotation.Checks = map[string]string{
-		"automation_skipped_entries_entry_check":  "num_nonnulls(source_id, firing_id, occurrence) <= 1",
-		"automation_skipped_entries_reason_check": "reason IN ('no_enrollment_key', 'cycle', 'active_enrollment', 'once', 'cooldown', 'enrollment_ceiling', 'missed', 'send_locked')",
-	}
 	AutomationStepRecordsTable.ForeignKeys[0].RefTable = AutomationRunsTable
 	AutomationStepRecordsTable.ForeignKeys[1].RefTable = WorkspacesTable
 	AutomationStepRecordsTable.Annotation = &entsql.Annotation{
 		Table: "automation_step_records",
 	}
-	AutomationStepRecordsTable.Annotation.Checks = map[string]string{
-		"automation_step_records_awaited_check":      "(awaited_event_id IS NULL) = (awaited_action IS NULL)",
-		"automation_step_records_http_body_check":    "http_body IS NULL OR (http_status IS NOT NULL AND http_dropped IS NULL)",
-		"automation_step_records_http_dropped_check": "http_dropped IN ('not_json', 'not_object', 'too_large')",
-		"automation_step_records_left_check":         "outcome IS NULL OR left_at IS NOT NULL",
-		"automation_step_records_outcome_check":      "outcome IN ('done', 'skipped', 'path')",
-		"automation_step_records_reason_check":       "outcome IS NOT NULL OR skip_reason IS NULL",
-		"automation_step_records_skip_reason_check":  "skip_reason IN ('suppressed', 'unsubscribed_everything', 'unsubscribed_source', 'control_group', 'unconfirmed', 'no_destination', 'contact_erased', 'no_local_time', 'frequency_cap')",
-		"automation_step_records_skipped_check":      "(outcome = 'done' AND skip_reason IS NULL AND path_id IS NULL AND path_outcomes IS NULL AND awaited_event_id IS NULL AND awaited_action IS NULL AND awaited_properties IS NULL) OR (outcome = 'skipped' AND skip_reason IS NOT NULL AND http_status IS NULL AND http_body IS NULL AND http_dropped IS NULL AND path_id IS NULL AND path_outcomes IS NULL AND awaited_event_id IS NULL AND awaited_action IS NULL AND awaited_properties IS NULL) OR (outcome = 'path' AND path_id IS NOT NULL AND http_status IS NULL AND http_body IS NULL AND http_dropped IS NULL AND skip_reason IS NULL)",
-		"automation_step_records_wait_check":         "due_at IS NULL OR went_on IS NULL",
-		"automation_step_records_went_on_check":      "went_on IN ('past', 'no_date', 'beyond_bound')",
-	}
 	AutomationVersionsTable.ForeignKeys[0].RefTable = AutomationsTable
 	AutomationVersionsTable.ForeignKeys[1].RefTable = WorkspacesTable
 	AutomationVersionsTable.Annotation = &entsql.Annotation{
 		Table: "automation_versions",
-	}
-	AutomationVersionsTable.Annotation.Checks = map[string]string{
-		"automation_versions_cooldown_check":               "cooldown_seconds >= 3600",
-		"automation_versions_enrollment_key_check":         "enrollment_key IS NULL OR enrollment_key <> ''",
-		"automation_versions_entry_policy_check":           "entry_policy IN ('once', 'again')",
-		"automation_versions_exits_check":                  "jsonb_typeof(exits) = 'array'",
-		"automation_versions_goal_check":                   "jsonb_typeof(goal) = 'object'",
-		"automation_versions_steps_check":                  "COALESCE(jsonb_typeof(steps -> 'steps') = 'array', false)",
-		"automation_versions_trigger_date_check":           "trigger_date IS NULL OR jsonb_typeof(trigger_date) = 'object'",
-		"automation_versions_trigger_filter_check":         "jsonb_typeof(trigger_filter) = 'object'",
-		"automation_versions_trigger_filter_entries_check": "trigger_filter IS NULL OR COALESCE(jsonb_typeof(trigger_filter -> 'entries') = 'array', false)",
-		"automation_versions_trigger_kind_check":           "(trigger_date IS NULL AND trigger_action <> '') OR (trigger_date IS NOT NULL AND trigger_action = '' AND trigger_filter IS NULL AND enrollment_key IS NULL AND entry_policy = 'once' AND cooldown_seconds = 3600)",
 	}
 	BindingsTable.ForeignKeys[0].RefTable = ContactsTable
 	BindingsTable.ForeignKeys[1].RefTable = IntegrationsTable
@@ -5142,11 +5165,6 @@ func init() {
 	BindingsTable.ForeignKeys[3].RefTable = WorkspacesTable
 	BindingsTable.Annotation = &entsql.Annotation{
 		Table: "bindings",
-	}
-	BindingsTable.Annotation.Checks = map[string]string{
-		"bindings_channel_check":     "channel IN ('telegram')",
-		"bindings_destination_check": "(channel = 'telegram' AND chat_id IS NOT NULL)",
-		"bindings_owner_check":       "(contact_id IS NULL) <> (visitor_id IS NULL)",
 	}
 	BrandKitsTable.ForeignKeys[0].RefTable = WorkspacesTable
 	BrandKitsTable.Annotation = &entsql.Annotation{
@@ -5158,18 +5176,6 @@ func init() {
 	BroadcastsTable.Annotation = &entsql.Annotation{
 		Table: "broadcasts",
 	}
-	BroadcastsTable.Annotation.Checks = map[string]string{
-		"broadcasts_cancelled_at_check":      "status <> 'cancelled' OR cancelled_at IS NOT NULL",
-		"broadcasts_channel_check":           "channel IN ('email', 'telegram', 'sms')",
-		"broadcasts_condition_check":         "jsonb_typeof(condition) = 'object'",
-		"broadcasts_condition_entries_check": "condition IS NULL OR COALESCE(jsonb_typeof(condition -> 'entries') = 'array', false)",
-		"broadcasts_content_check":           "(channel = 'email' AND subject IS NOT NULL AND body IS NOT NULL AND text IS NULL AND buttons IS NULL AND image_url IS NULL AND unsubscribe_button IS NULL) OR (channel = 'telegram' AND text IS NOT NULL AND buttons IS NOT NULL AND subject IS NULL AND body IS NULL AND from_name IS NULL AND from_email IS NULL AND doc IS NULL AND editor_version IS NULL) OR (channel = 'sms' AND text IS NOT NULL AND subject IS NULL AND body IS NULL AND from_name IS NULL AND from_email IS NULL AND doc IS NULL AND editor_version IS NULL AND buttons IS NULL AND image_url IS NULL AND unsubscribe_button IS NULL)",
-		"broadcasts_failed_at_check":         "status <> 'failed' OR failed_at IS NOT NULL",
-		"broadcasts_hold_reason_check":       "hold_reason IN ('workspace_suspended', 'workspace_pending_deletion', 'staff_hold', 'no_integration', 'unverified_domain', 'provider_stopped', 'provider_refused')",
-		"broadcasts_scheduled_at_check":      "status <> 'scheduled' OR scheduled_at IS NOT NULL",
-		"broadcasts_sent_at_check":           "status <> 'sent' OR sent_at IS NOT NULL",
-		"broadcasts_status_check":            "status IN ('draft', 'scheduled', 'sending', 'sent', 'failed', 'cancelled')",
-	}
 	BroadcastAuthorsTable.ForeignKeys[0].RefTable = BroadcastsTable
 	BroadcastAuthorsTable.ForeignKeys[1].RefTable = UsersTable
 	BroadcastAuthorsTable.ForeignKeys[2].RefTable = APITokensTable
@@ -5177,14 +5183,15 @@ func init() {
 	BroadcastAuthorsTable.Annotation = &entsql.Annotation{
 		Table: "broadcast_authors",
 	}
-	BroadcastAuthorsTable.Annotation.Checks = map[string]string{
-		"broadcast_authors_kind_check":  "kind IN ('user', 'api_token', 'connection')",
-		"broadcast_authors_names_check": "(kind = 'user' AND user_name IS NOT NULL AND token_name IS NULL AND client_name IS NULL AND client_host IS NULL) OR (kind = 'api_token' AND token_name IS NOT NULL AND client_name IS NULL AND client_host IS NULL) OR (kind = 'connection' AND user_name IS NOT NULL AND token_name IS NOT NULL AND client_name IS NOT NULL)",
-	}
 	BroadcastFiguresTable.ForeignKeys[0].RefTable = BroadcastsTable
 	BroadcastFiguresTable.ForeignKeys[1].RefTable = WorkspacesTable
 	BroadcastFiguresTable.Annotation = &entsql.Annotation{
 		Table: "broadcast_figures",
+	}
+	BroadcastFigureSkipsTable.ForeignKeys[0].RefTable = BroadcastFiguresTable
+	BroadcastFigureSkipsTable.ForeignKeys[1].RefTable = WorkspacesTable
+	BroadcastFigureSkipsTable.Annotation = &entsql.Annotation{
+		Table: "broadcast_figure_skips",
 	}
 	BroadcastRecipientsTable.ForeignKeys[0].RefTable = BroadcastsTable
 	BroadcastRecipientsTable.ForeignKeys[1].RefTable = ContactsTable
@@ -5192,101 +5199,49 @@ func init() {
 	BroadcastRecipientsTable.Annotation = &entsql.Annotation{
 		Table: "broadcast_recipients",
 	}
-	BroadcastRecipientsTable.Annotation.Checks = map[string]string{
-		"broadcast_recipients_deferral_cause_check": "deferral_cause IN ('provider_limit', 'send_cap', 'provider', 'sending_window', 'frequency_cap')",
-		"broadcast_recipients_deferral_check":       "deferral_cause IS NULL OR deferred_until IS NOT NULL",
-		"broadcast_recipients_deferred_since_check": "deferred_since IS NULL OR deferral_cause IS NOT NULL",
-	}
 	CapturedMessagesTable.ForeignKeys[0].RefTable = OutboundMessagesTable
 	CapturedMessagesTable.ForeignKeys[1].RefTable = IntegrationsTable
 	CapturedMessagesTable.ForeignKeys[2].RefTable = WorkspacesTable
 	CapturedMessagesTable.Annotation = &entsql.Annotation{
 		Table: "captured_messages",
 	}
-	CapturedMessagesTable.Annotation.Checks = map[string]string{
-		"captured_messages_recipient_lower": "recipient = lower(recipient)",
-		"captured_messages_surface_check":   "surface IN ('broadcast', 'automation', 'transactional', 'confirmation', 'test')",
-	}
 	ConfirmationsTable.ForeignKeys[0].RefTable = ContactsTable
 	ConfirmationsTable.ForeignKeys[1].RefTable = WorkspacesTable
 	ConfirmationsTable.Annotation = &entsql.Annotation{
 		Table: "confirmations",
-	}
-	ConfirmationsTable.Annotation.Checks = map[string]string{
-		"confirmations_channel_check":     "channel IN ('email', 'telegram', 'sms')",
-		"confirmations_destination_lower": "destination = lower(destination)",
-		"confirmations_provenance_check":  "provenance IN ('double_opt_in', 'grandfathered', 'imported', 'keyword')",
 	}
 	ConsentRecordsTable.ForeignKeys[0].RefTable = LegalDocumentVersionsTable
 	ConsentRecordsTable.ForeignKeys[1].RefTable = UsersTable
 	ConsentRecordsTable.Annotation = &entsql.Annotation{
 		Table: "consent_records",
 	}
-	ConsentRecordsTable.Annotation.Checks = map[string]string{
-		"consent_records_decision_check": "decision IN ('accepted', 'declined', 'withdrawn', 'shown')",
-		"consent_records_source_check":   "source IN ('sign_up_form', 'provider_screen', 'invitation', 're_acceptance', 'account_settings')",
-	}
 	ConsentStampsTable.ForeignKeys[0].RefTable = WorkspacesTable
 	ConsentStampsTable.Annotation = &entsql.Annotation{
 		Table: "consent_stamps",
 	}
-	ConsentStampsTable.Annotation.Checks = map[string]string{
-		"consent_stamps_channel_check":             "channel IN ('email', 'telegram', 'sms')",
-		"consent_stamps_confirmation_check":        "sending_source = 'everything' OR confirmation_occurred_at IS NULL",
-		"consent_stamps_destination_lower":         "destination = lower(destination)",
-		"consent_stamps_engagement_tracking_check": "sending_source = 'everything' OR engagement_tracking_occurred_at IS NULL",
-		"consent_stamps_sequence_check":            "(opt_out_integration_id IS NULL) = (opt_out_sequence IS NULL) AND (opt_out_occurred_at IS NOT NULL OR opt_out_integration_id IS NULL)",
-		"consent_stamps_sms_hash_check":            "channel <> 'sms' OR destination ~ '^[0-9a-f]{64}$'",
-	}
 	ContactsTable.ForeignKeys[0].RefTable = WorkspacesTable
 	ContactsTable.Annotation = &entsql.Annotation{
 		Table: "contacts",
-	}
-	ContactsTable.Annotation.Checks = map[string]string{
-		"contacts_country_format": "country ~ '^[A-Z]{2}$'",
-		"contacts_email_lower":    "email = lower(email)",
-		"contacts_phone_format":   "phone ~ '^\\+[1-9]\\d{1,14}$'",
-		"contacts_source_check":   "source IN ('manual', 'api', 'tracker', 'import')",
 	}
 	ContactDatesTable.ForeignKeys[0].RefTable = ContactsTable
 	ContactDatesTable.ForeignKeys[1].RefTable = WorkspacesTable
 	ContactDatesTable.Annotation = &entsql.Annotation{
 		Table: "contact_dates",
 	}
-	ContactDatesTable.Annotation.Checks = map[string]string{
-		"contact_dates_key_check":       "(kind = 'birthday') = (key = '')",
-		"contact_dates_kind_check":      "kind IN ('birthday', 'customField')",
-		"contact_dates_month_day_check": "month_day = EXTRACT(MONTH FROM date) * 100 + EXTRACT(DAY FROM date)",
-	}
 	ContactImportsTable.ForeignKeys[0].RefTable = MembershipsTable
 	ContactImportsTable.ForeignKeys[1].RefTable = WorkspacesTable
 	ContactImportsTable.Annotation = &entsql.Annotation{
 		Table: "contact_imports",
-	}
-	ContactImportsTable.Annotation.Checks = map[string]string{
-		"contact_imports_counts_check":     "row_count >= 0 AND malformed_rows >= 0 AND processed >= 0 AND created >= 0 AND updated >= 0 AND refused >= 0 AND dropped >= 0 AND opted_out >= 0 AND suppressed >= 0",
-		"contact_imports_delimiter_check":  "delimiter IN ('comma', 'semicolon', 'tab')",
-		"contact_imports_header_check":     "jsonb_typeof(header) = 'array'",
-		"contact_imports_recoveries_check": "recoveries >= 0",
-		"contact_imports_state_check":      "state IN ('uploaded', 'ready', 'running', 'cancelled', 'failed', 'done')",
 	}
 	ContactImportChunksTable.ForeignKeys[0].RefTable = ContactImportsTable
 	ContactImportChunksTable.ForeignKeys[1].RefTable = WorkspacesTable
 	ContactImportChunksTable.Annotation = &entsql.Annotation{
 		Table: "contact_import_chunks",
 	}
-	ContactImportChunksTable.Annotation.Checks = map[string]string{
-		"contact_import_chunks_seq_check": "seq >= 0",
-	}
 	ContactImportReportRowsTable.ForeignKeys[0].RefTable = ContactImportsTable
 	ContactImportReportRowsTable.ForeignKeys[1].RefTable = WorkspacesTable
 	ContactImportReportRowsTable.Annotation = &entsql.Annotation{
 		Table: "contact_import_report_rows",
-	}
-	ContactImportReportRowsTable.Annotation.Checks = map[string]string{
-		"contact_import_report_rows_cells_check":  "jsonb_typeof(cells) = 'array'",
-		"contact_import_report_rows_issues_check": "jsonb_typeof(issues) = 'array'",
-		"contact_import_report_rows_row_check":    "row >= 1",
 	}
 	ContactTagsTable.ForeignKeys[0].RefTable = ContactsTable
 	ContactTagsTable.ForeignKeys[1].RefTable = TagsTable
@@ -5298,16 +5253,9 @@ func init() {
 	ControlGroupPeriodsTable.Annotation = &entsql.Annotation{
 		Table: "control_group_periods",
 	}
-	ControlGroupPeriodsTable.Annotation.Checks = map[string]string{
-		"control_group_periods_ended_at_check": "ended_at IS NULL OR ended_at >= started_at",
-		"control_group_periods_share_check":    "share BETWEEN 1 AND 20",
-	}
 	CustomFieldsTable.ForeignKeys[0].RefTable = WorkspacesTable
 	CustomFieldsTable.Annotation = &entsql.Annotation{
 		Table: "custom_fields",
-	}
-	CustomFieldsTable.Annotation.Checks = map[string]string{
-		"custom_fields_type_check": "type IN ('string', 'number', 'bool', 'datetime')",
 	}
 	DefaultSendCapTable.Annotation = &entsql.Annotation{
 		Table: "default_send_cap",
@@ -5315,10 +5263,6 @@ func init() {
 	DownloadLinksTable.ForeignKeys[0].RefTable = WorkspacesTable
 	DownloadLinksTable.Annotation = &entsql.Annotation{
 		Table: "download_links",
-	}
-	DownloadLinksTable.Annotation.Checks = map[string]string{
-		"download_links_payload_check": "jsonb_typeof(payload) = 'object'",
-		"download_links_purpose_check": "purpose IN ('contacts_export', 'import_report')",
 	}
 	EmailChangeRecoveriesTable.ForeignKeys[0].RefTable = UsersTable
 	EmailChangeRecoveriesTable.Annotation = &entsql.Annotation{
@@ -5335,10 +5279,6 @@ func init() {
 	EmailTemplateAuthorsTable.Annotation = &entsql.Annotation{
 		Table: "email_template_authors",
 	}
-	EmailTemplateAuthorsTable.Annotation.Checks = map[string]string{
-		"email_template_authors_kind_check":  "kind IN ('user', 'api_token', 'connection')",
-		"email_template_authors_names_check": "(kind = 'user' AND user_name IS NOT NULL AND token_name IS NULL AND client_name IS NULL AND client_host IS NULL) OR (kind = 'api_token' AND token_name IS NOT NULL AND client_name IS NULL AND client_host IS NULL) OR (kind = 'connection' AND user_name IS NOT NULL AND token_name IS NOT NULL AND client_name IS NOT NULL)",
-	}
 	EmailTemplateTransactionalUsesTable.ForeignKeys[0].RefTable = EmailTemplatesTable
 	EmailTemplateTransactionalUsesTable.ForeignKeys[1].RefTable = WorkspacesTable
 	EmailTemplateTransactionalUsesTable.Annotation = &entsql.Annotation{
@@ -5347,12 +5287,6 @@ func init() {
 	EngagementTrackingConsentsTable.ForeignKeys[0].RefTable = WorkspacesTable
 	EngagementTrackingConsentsTable.Annotation = &entsql.Annotation{
 		Table: "engagement_tracking_consents",
-	}
-	EngagementTrackingConsentsTable.Annotation.Checks = map[string]string{
-		"engagement_tracking_consents_channel_check":     "channel IN ('email', 'telegram', 'sms')",
-		"engagement_tracking_consents_destination_lower": "destination = lower(destination)",
-		"engagement_tracking_consents_provenance_check":  "provenance IN ('page', 'manual', 'imported', 'onsite_form')",
-		"engagement_tracking_consents_state_check":       "state IN ('granted', 'denied')",
 	}
 	ErasuresTable.ForeignKeys[0].RefTable = WorkspacesTable
 	ErasuresTable.Annotation = &entsql.Annotation{
@@ -5366,10 +5300,6 @@ func init() {
 	EventsTable.Annotation = &entsql.Annotation{
 		Table: "events",
 	}
-	EventsTable.Annotation.Checks = map[string]string{
-		"events_automation_step_check": "(automation_version_id IS NULL OR automation_step_id IS NOT NULL) AND (automation_step_id IS NULL OR (automation_id IS NOT NULL AND broadcast_id IS NULL)) AND (automation_id IS NULL OR action NOT IN ('email.clicked', 'telegram.clicked', 'sms.clicked') OR (automation_version_id IS NOT NULL AND automation_step_id IS NOT NULL))",
-		"events_email_lower":           "email = lower(email)",
-	}
 	EventJournalEntriesTable.ForeignKeys[0].RefTable = WorkspacesTable
 	EventJournalEntriesTable.Annotation = &entsql.Annotation{
 		Table: "event_journal_entries",
@@ -5381,28 +5311,14 @@ func init() {
 	FrequencyCapsTable.Annotation = &entsql.Annotation{
 		Table: "frequency_caps",
 	}
-	FrequencyCapsTable.Annotation.Checks = map[string]string{
-		"frequency_caps_cap_check":            "(max_messages IS NULL) = (period_minutes IS NULL)",
-		"frequency_caps_channel_check":        "channel IN ('email', 'telegram', 'sms')",
-		"frequency_caps_country_check":        "country IS NULL OR channel = 'sms'",
-		"frequency_caps_country_format":       "country ~ '^[A-Z]{2}$'",
-		"frequency_caps_max_messages_check":   "max_messages >= 1",
-		"frequency_caps_period_minutes_check": "period_minutes BETWEEN 1 AND 10080",
-	}
 	FrequencyCountsTable.ForeignKeys[0].RefTable = OutboundMessagesTable
 	FrequencyCountsTable.ForeignKeys[1].RefTable = WorkspacesTable
 	FrequencyCountsTable.Annotation = &entsql.Annotation{
 		Table: "frequency_counts",
 	}
-	FrequencyCountsTable.Annotation.Checks = map[string]string{
-		"frequency_counts_channel_check": "channel IN ('email', 'telegram', 'sms')",
-	}
 	HeldOrderEventsTable.ForeignKeys[0].RefTable = WorkspacesTable
 	HeldOrderEventsTable.Annotation = &entsql.Annotation{
 		Table: "held_order_events",
-	}
-	HeldOrderEventsTable.Annotation.Checks = map[string]string{
-		"held_order_events_kind_check": "kind IN ('updated', 'refunded', 'cancelled')",
 	}
 	HoldsTable.ForeignKeys[0].RefTable = WorkspacesTable
 	HoldsTable.Annotation = &entsql.Annotation{
@@ -5423,43 +5339,24 @@ func init() {
 	IntegrationsTable.Annotation = &entsql.Annotation{
 		Table: "integrations",
 	}
-	IntegrationsTable.Annotation.Checks = map[string]string{
-		"integrations_channel_check":          "channel IN ('email', 'telegram', 'sms')",
-		"integrations_provider_channel_check": "(channel = 'email' AND provider IN ('smtp', 'ses', 'inbox')) OR (channel = 'telegram' AND provider IN ('telegram')) OR (channel = 'sms' AND provider IN ('twilio'))",
-		"integrations_provider_check":         "provider IN ('smtp', 'ses', 'inbox', 'telegram', 'twilio')",
-	}
 	IntegrationProviderStateTable.ForeignKeys[0].RefTable = IntegrationsTable
 	IntegrationProviderStateTable.ForeignKeys[1].RefTable = WorkspacesTable
 	IntegrationProviderStateTable.Annotation = &entsql.Annotation{
 		Table: "integration_provider_state",
-	}
-	IntegrationProviderStateTable.Annotation.Checks = map[string]string{
-		"integration_provider_state_provider_enforcement_check": "provider_enforcement IN ('probation', 'shutdown')",
 	}
 	InvitationsTable.ForeignKeys[0].RefTable = UsersTable
 	InvitationsTable.ForeignKeys[1].RefTable = WorkspacesTable
 	InvitationsTable.Annotation = &entsql.Annotation{
 		Table: "invitations",
 	}
-	InvitationsTable.Annotation.Checks = map[string]string{
-		"invitations_email_check": "(accepted_at IS NULL) = (email IS NOT NULL)",
-		"invitations_email_lower": "email = lower(email)",
-		"invitations_role_check":  "role IN ('admin', 'member')",
-	}
 	JoinDomainsTable.ForeignKeys[0].RefTable = WorkspacesTable
 	JoinDomainsTable.Annotation = &entsql.Annotation{
 		Table: "join_domains",
-	}
-	JoinDomainsTable.Annotation.Checks = map[string]string{
-		"join_domains_domain_format": "domain ~ '^[a-z0-9-]+(\\.[a-z0-9-]+)+$'",
 	}
 	KnownHostsTable.ForeignKeys[0].RefTable = UsersTable
 	KnownHostsTable.ForeignKeys[1].RefTable = WorkspacesTable
 	KnownHostsTable.Annotation = &entsql.Annotation{
 		Table: "known_hosts",
-	}
-	KnownHostsTable.Annotation.Checks = map[string]string{
-		"known_hosts_host_lower": "host = lower(host)",
 	}
 	LegalDocumentDraftsTable.ForeignKeys[0].RefTable = SignupItemsTable
 	LegalDocumentDraftsTable.Annotation = &entsql.Annotation{
@@ -5474,10 +5371,6 @@ func init() {
 	MembershipsTable.ForeignKeys[1].RefTable = WorkspacesTable
 	MembershipsTable.Annotation = &entsql.Annotation{
 		Table: "memberships",
-	}
-	MembershipsTable.Annotation.Checks = map[string]string{
-		"memberships_role_check":   "role IN ('owner', 'admin', 'member')",
-		"memberships_source_check": "source IN ('creator', 'invitation', 'domain')",
 	}
 	OauthClientsTable.Annotation = &entsql.Annotation{
 		Table: "oauth_clients",
@@ -5501,18 +5394,10 @@ func init() {
 	OrdersTable.Annotation = &entsql.Annotation{
 		Table: "orders",
 	}
-	OrdersTable.Annotation.Checks = map[string]string{
-		"orders_credit_check":        "(broadcast_id IS NULL OR automation_id IS NULL) AND (credited_click_at IS NULL) = (broadcast_id IS NULL AND automation_id IS NULL) AND (credited_message_id IS NULL) = (broadcast_id IS NULL AND automation_id IS NULL)",
-		"orders_credited_send_check": "(credited_version_id IS NULL) = (automation_id IS NULL) AND (credited_step_id IS NULL) = (automation_id IS NULL) AND (credited_sent_at IS NULL OR credited_message_id IS NOT NULL)",
-		"orders_currency_format":     "currency ~ '^[A-Z]{3}$'",
-	}
 	OrderMovementsTable.ForeignKeys[0].RefTable = OrdersTable
 	OrderMovementsTable.ForeignKeys[1].RefTable = WorkspacesTable
 	OrderMovementsTable.Annotation = &entsql.Annotation{
 		Table: "order_movements",
-	}
-	OrderMovementsTable.Annotation.Checks = map[string]string{
-		"order_movements_kind_check": "kind IN ('completed', 'updated', 'refunded', 'cancelled')",
 	}
 	OutboundMessagesTable.ForeignKeys[0].RefTable = BroadcastsTable
 	OutboundMessagesTable.ForeignKeys[1].RefTable = AutomationsTable
@@ -5526,19 +5411,6 @@ func init() {
 	OutboundMessagesTable.Annotation = &entsql.Annotation{
 		Table: "outbound_messages",
 	}
-	OutboundMessagesTable.Annotation.Checks = map[string]string{
-		"outbound_messages_channel_check":        "channel IN ('email', 'telegram', 'sms')",
-		"outbound_messages_deferral_cause_check": "deferral_cause IN ('provider_limit', 'send_cap', 'provider', 'sending_window', 'frequency_cap')",
-		"outbound_messages_deferral_check":       "(deferred_since IS NULL) = (deferral_cause IS NULL)",
-		"outbound_messages_destination_lower":    "destination = lower(destination)",
-		"outbound_messages_final_report_check":   "delivered_at IS NULL OR undelivered_at IS NULL",
-		"outbound_messages_kind_check":           "kind IN ('broadcast', 'automation', 'transactional', 'confirmation')",
-		"outbound_messages_outcome_check":        "(status = 'pending' AND skipped_reason IS NULL AND failure IS NULL) OR (status = 'sent' AND skipped_reason IS NULL AND failure IS NULL) OR (status = 'skipped' AND skipped_reason IS NOT NULL AND failure IS NULL) OR (status = 'failed' AND skipped_reason IS NULL)",
-		"outbound_messages_provenance_check":     "(kind = 'broadcast' AND broadcast_id IS NOT NULL AND automation_id IS NULL AND automation_version_id IS NULL AND automation_version_number IS NULL AND automation_step_id IS NULL AND automation_run_id IS NULL AND template_id IS NULL) OR (kind = 'automation' AND automation_id IS NOT NULL AND automation_version_id IS NOT NULL AND automation_version_number IS NOT NULL AND automation_step_id IS NOT NULL AND broadcast_id IS NULL AND broadcast_recipient_id IS NULL AND template_id IS NULL) OR (kind = 'transactional' AND broadcast_id IS NULL AND broadcast_recipient_id IS NULL AND automation_id IS NULL AND automation_version_id IS NULL AND automation_version_number IS NULL AND automation_step_id IS NULL AND automation_run_id IS NULL) OR (kind = 'confirmation' AND broadcast_id IS NULL AND broadcast_recipient_id IS NULL AND automation_id IS NULL AND automation_version_id IS NULL AND automation_version_number IS NULL AND automation_step_id IS NULL AND automation_run_id IS NULL AND template_id IS NULL)",
-		"outbound_messages_skipped_reason_check": "skipped_reason IN ('suppressed', 'unsubscribed_everything', 'unsubscribed_source', 'control_group', 'unconfirmed', 'no_destination', 'contact_erased', 'no_local_time', 'frequency_cap')",
-		"outbound_messages_status_check":         "status IN ('pending', 'sent', 'skipped', 'failed')",
-		"outbound_messages_window_zones_check":   "window_zones IN ('unjudged', 'no_zone', 'one_zone', 'several_zones')",
-	}
 	PasskeysTable.ForeignKeys[0].RefTable = UsersTable
 	PasskeysTable.Annotation = &entsql.Annotation{
 		Table: "passkeys",
@@ -5550,9 +5422,6 @@ func init() {
 	PendingSignupsTable.Annotation = &entsql.Annotation{
 		Table: "pending_signups",
 	}
-	PendingSignupsTable.Annotation.Checks = map[string]string{
-		"pending_signups_email_lower": "email = lower(email)",
-	}
 	PrivateRelayRangesTable.Annotation = &entsql.Annotation{
 		Table: "private_relay_ranges",
 	}
@@ -5560,6 +5429,9 @@ func init() {
 	ProviderLimitersTable.ForeignKeys[1].RefTable = WorkspacesTable
 	ProviderLimitersTable.Annotation = &entsql.Annotation{
 		Table: "provider_limiters",
+	}
+	RecipientDomainsTable.Annotation = &entsql.Annotation{
+		Table: "recipient_domains",
 	}
 	RecoveryCodesTable.ForeignKeys[0].RefTable = UsersTable
 	RecoveryCodesTable.Annotation = &entsql.Annotation{
@@ -5571,19 +5443,12 @@ func init() {
 	RulesTable.Annotation = &entsql.Annotation{
 		Table: "rules",
 	}
-	RulesTable.Annotation.Checks = map[string]string{
-		"rules_status_check": "status IN ('active', 'inactive')",
-	}
 	RuleAuthorsTable.ForeignKeys[0].RefTable = RulesTable
 	RuleAuthorsTable.ForeignKeys[1].RefTable = UsersTable
 	RuleAuthorsTable.ForeignKeys[2].RefTable = APITokensTable
 	RuleAuthorsTable.ForeignKeys[3].RefTable = WorkspacesTable
 	RuleAuthorsTable.Annotation = &entsql.Annotation{
 		Table: "rule_authors",
-	}
-	RuleAuthorsTable.Annotation.Checks = map[string]string{
-		"rule_authors_kind_check":  "kind IN ('user', 'api_token', 'connection')",
-		"rule_authors_names_check": "(kind = 'user' AND user_name IS NOT NULL AND token_name IS NULL AND client_name IS NULL AND client_host IS NULL) OR (kind = 'api_token' AND token_name IS NOT NULL AND client_name IS NULL AND client_host IS NULL) OR (kind = 'connection' AND user_name IS NOT NULL AND token_name IS NOT NULL AND client_name IS NOT NULL)",
 	}
 	RuleFiringsTable.ForeignKeys[0].RefTable = RulesTable
 	RuleFiringsTable.ForeignKeys[1].RefTable = ContactsTable
@@ -5596,11 +5461,6 @@ func init() {
 	RuleVersionsTable.ForeignKeys[1].RefTable = WorkspacesTable
 	RuleVersionsTable.Annotation = &entsql.Annotation{
 		Table: "rule_versions",
-	}
-	RuleVersionsTable.Annotation.Checks = map[string]string{
-		"rule_versions_actions_check":           "jsonb_typeof(actions) = 'array'",
-		"rule_versions_condition_check":         "jsonb_typeof(condition) = 'object'",
-		"rule_versions_condition_entries_check": "condition IS NULL OR COALESCE(jsonb_typeof(condition -> 'entries') = 'array', false)",
 	}
 	RuleVersionTriggersTable.ForeignKeys[0].RefTable = RuleVersionsTable
 	RuleVersionTriggersTable.ForeignKeys[1].RefTable = WorkspacesTable
@@ -5618,20 +5478,12 @@ func init() {
 	SegmentsTable.Annotation = &entsql.Annotation{
 		Table: "segments",
 	}
-	SegmentsTable.Annotation.Checks = map[string]string{
-		"segments_condition_check":         "jsonb_typeof(condition) = 'object'",
-		"segments_condition_entries_check": "condition IS NULL OR COALESCE(jsonb_typeof(condition -> 'entries') = 'array', false)",
-	}
 	SegmentAuthorsTable.ForeignKeys[0].RefTable = SegmentsTable
 	SegmentAuthorsTable.ForeignKeys[1].RefTable = UsersTable
 	SegmentAuthorsTable.ForeignKeys[2].RefTable = APITokensTable
 	SegmentAuthorsTable.ForeignKeys[3].RefTable = WorkspacesTable
 	SegmentAuthorsTable.Annotation = &entsql.Annotation{
 		Table: "segment_authors",
-	}
-	SegmentAuthorsTable.Annotation.Checks = map[string]string{
-		"segment_authors_kind_check":  "kind IN ('user', 'api_token', 'connection')",
-		"segment_authors_names_check": "(kind = 'user' AND user_name IS NOT NULL AND token_name IS NULL AND client_name IS NULL AND client_host IS NULL) OR (kind = 'api_token' AND token_name IS NOT NULL AND client_name IS NULL AND client_host IS NULL) OR (kind = 'connection' AND user_name IS NOT NULL AND token_name IS NOT NULL AND client_name IS NOT NULL)",
 	}
 	SendCapLimitersTable.ForeignKeys[0].RefTable = WorkspacesTable
 	SendCapLimitersTable.Annotation = &entsql.Annotation{
@@ -5641,41 +5493,15 @@ func init() {
 	SendingDomainsTable.Annotation = &entsql.Annotation{
 		Table: "sending_domains",
 	}
-	SendingDomainsTable.Annotation.Checks = map[string]string{
-		"sending_domains_domain_format":           "domain ~ '^[a-z0-9-]+(\\.[a-z0-9-]+)+$'",
-		"sending_domains_verification_lost_check": "verification_lost_at IS NULL OR verified_at IS NOT NULL",
-	}
 	SendingDomainEnvelopesTable.ForeignKeys[0].RefTable = IntegrationsTable
 	SendingDomainEnvelopesTable.ForeignKeys[1].RefTable = SendingDomainsTable
 	SendingDomainEnvelopesTable.ForeignKeys[2].RefTable = WorkspacesTable
 	SendingDomainEnvelopesTable.Annotation = &entsql.Annotation{
 		Table: "sending_domain_envelopes",
 	}
-	SendingDomainEnvelopesTable.Annotation.Checks = map[string]string{
-		"sending_domain_envelopes_dns_check":                     "(record_host IS NULL AND mx_exchanger IS NULL AND mail_from_mx_status = 'unknown' AND mail_from_spf_status = 'unknown') OR (record_host IS NOT NULL AND mx_exchanger IS NOT NULL AND state <> 'unknown' AND (state <> 'custom' OR record_host = mail_from_domain))",
-		"sending_domain_envelopes_mail_from_check":               "(state = 'provider_default' AND mail_from_domain IS NULL AND mail_from_status IS NULL AND mail_from_on_mx_failure IS NULL) OR (state = 'custom' AND mail_from_domain IS NOT NULL AND mail_from_status IS NOT NULL AND mail_from_on_mx_failure IS NOT NULL) OR (state = 'unknown' AND mail_from_domain IS NULL AND mail_from_status IS NULL AND mail_from_on_mx_failure IS NULL)",
-		"sending_domain_envelopes_mail_from_mx_status_check":     "mail_from_mx_status IN ('unknown', 'found', 'missing')",
-		"sending_domain_envelopes_mail_from_on_mx_failure_check": "mail_from_on_mx_failure IN ('fall_back', 'reject')",
-		"sending_domain_envelopes_mail_from_spf_status_check":    "mail_from_spf_status IN ('unknown', 'found', 'missing')",
-		"sending_domain_envelopes_mail_from_status_check":        "mail_from_status IN ('pending', 'success', 'failed', 'temporary_failure')",
-		"sending_domain_envelopes_state_check":                   "state IN ('provider_default', 'custom', 'unknown')",
-	}
 	SendingWindowsTable.ForeignKeys[0].RefTable = WorkspacesTable
 	SendingWindowsTable.Annotation = &entsql.Annotation{
 		Table: "sending_windows",
-	}
-	SendingWindowsTable.Annotation.Checks = map[string]string{
-		"sending_windows_channel_check":       "channel IN ('email', 'telegram', 'sms')",
-		"sending_windows_country_format":      "country ~ '^[A-Z]{2}$'",
-		"sending_windows_friday_check":        "(friday_opens IS NULL) = (friday_closes IS NULL) AND friday_opens >= 0 AND friday_opens < friday_closes AND friday_closes <= 1440",
-		"sending_windows_monday_check":        "(monday_opens IS NULL) = (monday_closes IS NULL) AND monday_opens >= 0 AND monday_opens < monday_closes AND monday_closes <= 1440",
-		"sending_windows_opens_check":         "monday_opens IS NOT NULL OR tuesday_opens IS NOT NULL OR wednesday_opens IS NOT NULL OR thursday_opens IS NOT NULL OR friday_opens IS NOT NULL OR saturday_opens IS NOT NULL OR sunday_opens IS NOT NULL",
-		"sending_windows_phone_channel_check": "channel = 'sms'",
-		"sending_windows_saturday_check":      "(saturday_opens IS NULL) = (saturday_closes IS NULL) AND saturday_opens >= 0 AND saturday_opens < saturday_closes AND saturday_closes <= 1440",
-		"sending_windows_sunday_check":        "(sunday_opens IS NULL) = (sunday_closes IS NULL) AND sunday_opens >= 0 AND sunday_opens < sunday_closes AND sunday_closes <= 1440",
-		"sending_windows_thursday_check":      "(thursday_opens IS NULL) = (thursday_closes IS NULL) AND thursday_opens >= 0 AND thursday_opens < thursday_closes AND thursday_closes <= 1440",
-		"sending_windows_tuesday_check":       "(tuesday_opens IS NULL) = (tuesday_closes IS NULL) AND tuesday_opens >= 0 AND tuesday_opens < tuesday_closes AND tuesday_closes <= 1440",
-		"sending_windows_wednesday_check":     "(wednesday_opens IS NULL) = (wednesday_closes IS NULL) AND wednesday_opens >= 0 AND wednesday_opens < wednesday_closes AND wednesday_closes <= 1440",
 	}
 	ServiceCredentialsTable.Annotation = &entsql.Annotation{
 		Table: "service_credentials",
@@ -5683,25 +5509,12 @@ func init() {
 	SignupItemsTable.Annotation = &entsql.Annotation{
 		Table: "signup_items",
 	}
-	SignupItemsTable.Annotation.Checks = map[string]string{
-		"signup_items_kind_check":             "kind IN ('required_acceptance', 'optional_consent', 'notice')",
-		"signup_items_mailings_consent_check": "NOT mailings_consent OR kind = 'optional_consent'",
-	}
 	SignupSurveyResponsesTable.ForeignKeys[0].RefTable = UsersTable
 	SignupSurveyResponsesTable.Annotation = &entsql.Annotation{
 		Table: "signup_survey_responses",
 	}
-	SignupSurveyResponsesTable.Annotation.Checks = map[string]string{
-		"signup_survey_responses_company_size_check": "company_size IN ('1', '2_10', '11_50', '51_200', '201_1000', '1000_plus', 'other')",
-		"signup_survey_responses_heard_from_check":   "heard_from IN ('search', 'github', 'social', 'recommendation', 'other')",
-		"signup_survey_responses_main_goal_check":    "main_goal IN ('broadcasts', 'automations', 'tracking', 'migrating', 'other')",
-		"signup_survey_responses_role_check":         "role IN ('founder', 'marketer', 'developer', 'product', 'other')",
-	}
 	StaffMembersTable.Annotation = &entsql.Annotation{
 		Table: "staff_members",
-	}
-	StaffMembersTable.Annotation.Checks = map[string]string{
-		"staff_members_email_lower": "email = lower(email)",
 	}
 	StartTokensTable.ForeignKeys[0].RefTable = ContactsTable
 	StartTokensTable.ForeignKeys[1].RefTable = IntegrationsTable
@@ -5710,18 +5523,10 @@ func init() {
 	StartTokensTable.Annotation = &entsql.Annotation{
 		Table: "start_tokens",
 	}
-	StartTokensTable.Annotation.Checks = map[string]string{
-		"start_tokens_owner_check": "(contact_id IS NULL) <> (visitor_id IS NULL)",
-	}
 	SuppressionsTable.ForeignKeys[0].RefTable = ContactsTable
 	SuppressionsTable.ForeignKeys[1].RefTable = WorkspacesTable
 	SuppressionsTable.Annotation = &entsql.Annotation{
 		Table: "suppressions",
-	}
-	SuppressionsTable.Annotation.Checks = map[string]string{
-		"suppressions_channel_check":     "channel IN ('email', 'telegram', 'sms')",
-		"suppressions_destination_lower": "destination = lower(destination)",
-		"suppressions_reason_check":      "reason IN ('bounce', 'soft_bounce_run', 'complaint', 'manual')",
 	}
 	TagsTable.ForeignKeys[0].RefTable = WorkspacesTable
 	TagsTable.Annotation = &entsql.Annotation{
@@ -5743,28 +5548,13 @@ func init() {
 	TrackingDomainsTable.Annotation = &entsql.Annotation{
 		Table: "tracking_domains",
 	}
-	TrackingDomainsTable.Annotation.Checks = map[string]string{
-		"tracking_domains_host_format":   "host ~ '^[a-z0-9-]+(\\.[a-z0-9-]+)+$'",
-		"tracking_domains_reason_check":  "reason IN ('host_taken')",
-		"tracking_domains_retired_check": "role <> 'retired' OR state IN ('dns_verified', 'serving')",
-		"tracking_domains_role_check":    "role IN ('current', 'replacement', 'retired')",
-		"tracking_domains_state_check":   "state IN ('pending', 'dns_verified', 'serving')",
-	}
 	TrackingHostChangesTable.Annotation = &entsql.Annotation{
 		Table: "tracking_host_changes",
-	}
-	TrackingHostChangesTable.Annotation.Checks = map[string]string{
-		"tracking_host_changes_state_check": "state IN ('dns_verified', 'serving', 'removed')",
 	}
 	UnsubscribesTable.ForeignKeys[0].RefTable = ContactsTable
 	UnsubscribesTable.ForeignKeys[1].RefTable = WorkspacesTable
 	UnsubscribesTable.Annotation = &entsql.Annotation{
 		Table: "unsubscribes",
-	}
-	UnsubscribesTable.Annotation.Checks = map[string]string{
-		"unsubscribes_channel_check":     "channel IN ('email', 'telegram', 'sms')",
-		"unsubscribes_destination_lower": "destination = lower(destination)",
-		"unsubscribes_via_check":         "via IN ('keyword', 'button', 'block', 'link', 'refused_send', 'manual', 'imported')",
 	}
 	UsagesTable.ForeignKeys[0].RefTable = WorkspacesTable
 	UsagesTable.Annotation = &entsql.Annotation{
@@ -5772,9 +5562,6 @@ func init() {
 	}
 	UsersTable.Annotation = &entsql.Annotation{
 		Table: "users",
-	}
-	UsersTable.Annotation.Checks = map[string]string{
-		"users_email_lower": "email = lower(email)",
 	}
 	UserIdentitiesTable.ForeignKeys[0].RefTable = UsersTable
 	UserIdentitiesTable.Annotation = &entsql.Annotation{
@@ -5790,39 +5577,18 @@ func init() {
 	WebhookAttemptTable.Annotation = &entsql.Annotation{
 		Table: "webhook_attempt",
 	}
-	WebhookAttemptTable.Annotation.Checks = map[string]string{
-		"webhook_attempt_error_kind_check": "error_kind IN ('timeout', 'blocked_address', 'http_status', 'network')",
-	}
 	WebhookEndpointsTable.ForeignKeys[0].RefTable = WorkspacesTable
 	WebhookEndpointsTable.Annotation = &entsql.Annotation{
 		Table: "webhook_endpoints",
-	}
-	WebhookEndpointsTable.Annotation.Checks = map[string]string{
-		"webhook_endpoints_disabled_check":        "(disabled_at IS NULL) = (disabled_reason IS NULL)",
-		"webhook_endpoints_disabled_reason_check": "disabled_reason IN ('owner', 'gone', 'persistent_failure')",
 	}
 	WebhookEndpointHealthTable.ForeignKeys[0].RefTable = WebhookEndpointsTable
 	WebhookEndpointHealthTable.ForeignKeys[1].RefTable = WorkspacesTable
 	WebhookEndpointHealthTable.Annotation = &entsql.Annotation{
 		Table: "webhook_endpoint_health",
 	}
-	WebhookEndpointHealthTable.Annotation.Checks = map[string]string{
-		"webhook_endpoint_health_last_error_kind_check": "last_error_kind IN ('timeout', 'blocked_address', 'http_status', 'network')",
-	}
 	WithdrawalTombstonesTable.ForeignKeys[0].RefTable = WorkspacesTable
 	WorkspacesTable.Annotation = &entsql.Annotation{
 		Table: "workspaces",
-	}
-	WorkspacesTable.Annotation.Checks = map[string]string{
-		"workspaces_engagement_tracking_default_check": "engagement_tracking_default IN ('track', 'dont_track')",
-		"workspaces_link_identity_check":               "NOT link_identity_enabled OR jsonb_array_length(link_identity_hosts) > 0",
-		"workspaces_link_identity_hosts_check":         "jsonb_typeof(link_identity_hosts) = 'array' AND NOT (link_identity_hosts @? '$[*] ? (@.type() != \"string\" || !(@ like_regex \"^[a-z0-9-]+(\\\\.[a-z0-9-]+)+$\"))')",
-		"workspaces_postal_address_check":              "(postal_country IS NOT NULL AND postal_line1 IS NOT NULL AND postal_line1 ~ '[^[:space:]]') OR (postal_country IS NULL AND postal_line1 IS NULL AND postal_line2 IS NULL AND postal_line3 IS NULL AND postal_sublocality IS NULL AND postal_locality IS NULL AND postal_region IS NULL AND postal_postal_code IS NULL)",
-		"workspaces_public_id_max_length_check":        "char_length(public_id) <= 8",
-		"workspaces_public_id_min_length_check":        "char_length(public_id) >= 8",
-		"workspaces_reporting_currency_format":         "reporting_currency ~ '^[A-Z]{3}$'",
-		"workspaces_suspended_by_kind_check":           "suspended_by_kind IN ('system', 'cli', 'staff')",
-		"workspaces_suspension_check":                  "(suspended_at IS NULL) = (suspended_by_kind IS NULL) AND (suspended_at IS NULL) = (suspension_reason IS NULL) AND COALESCE(suspended_by_kind = 'staff', false) = (suspended_by_id IS NOT NULL)",
 	}
 	WorkspaceStandingTable.ForeignKeys[0].RefTable = WorkspacesTable
 	WorkspaceStandingTable.Annotation = &entsql.Annotation{

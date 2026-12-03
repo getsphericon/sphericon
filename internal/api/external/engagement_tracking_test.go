@@ -43,7 +43,9 @@ func trackingOn(t *testing.T, c *externalapi.Client, contactID int64, channel ex
 	read, err := c.EngagementTrackingGetForContact(t.Context(), externalapi.EngagementTrackingGetForContactParams{ContactId: externalapi.EntityId(contactID)})
 	require.NoError(t, err)
 	on := lo.Filter(read.Destinations, func(d externalapi.EngagementTrackingConsent, _ int) bool { return d.Channel == channel })
-	require.Len(t, on, 1)
+	require.NotEmptyf(t, on, "a Destination on %s", channel)
+	destinations := lo.Map(on, func(d externalapi.EngagementTrackingConsent, _ int) string { return d.Destination })
+	require.Equalf(t, []string{on[0].Destination}, destinations, "only one Destination on %s", channel)
 	return on[0]
 }
 
@@ -51,7 +53,7 @@ func trackingOn(t *testing.T, c *externalapi.Client, contactID int64, channel ex
 func activity(t *testing.T, env *testhelper.TestEnv, contactID int64, action string) []siteapi.SiteEventResource {
 	t.Helper()
 	list, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceId: fixtures.AcmePublicID, ContactId: siteapi.NewOptEntityId(siteapi.EntityId(contactID)), Action: siteapi.NewOptString(action),
+		WorkspaceId: fixtures.AcmeID, ContactId: siteapi.NewOptEntityId(siteapi.EntityId(contactID)), Action: siteapi.NewOptString(action),
 	})
 	require.NoError(t, err)
 	return list.Items
@@ -78,8 +80,8 @@ func TestARefusalOfTrackingRecordedThroughTheAPIIsTheContactsConsent(t *testing.
 	assert.Equal(t, externalapi.EngagementTrackingProvenanceImported, read.Provenance.Value)
 	assert.Equal(t, externalapi.EngagementTrackingDecisionDontTrack, read.Effective)
 	denied := activity(t, env, fixtures.ContactAliceID, systemevent.EmailEngagementTrackingDenied)
-	require.Len(t, denied, 1)
-	assert.Equal(t, fixtures.ContactAliceEmail, denied[0].Email.Value)
+	deniedEmails := lo.Map(denied, func(e siteapi.SiteEventResource, _ int) string { return e.Email.Value })
+	require.Equal(t, []string{fixtures.ContactAliceEmail}, deniedEmails)
 }
 
 // A Destination with nothing recorded reads as the default, which tracks until the Workspace
@@ -131,8 +133,8 @@ func TestAnObservationOlderThanTheStandingOneChangesNothing(t *testing.T) {
 	read := emailTracking(t, c, fixtures.ContactAliceID)
 	assert.Equal(t, externalapi.EngagementTrackingReadingGranted, read.State)
 	history := activity(t, env, fixtures.ContactAliceID, systemevent.ContactConsentSuperseded)
-	require.Len(t, history, 1)
-	assert.Equal(t, trackingAt.Add(-time.Hour), time.Time(history[0].OccurredAt).UTC())
+	observedAt := lo.Map(history, func(e siteapi.SiteEventResource, _ int) time.Time { return time.Time(e.OccurredAt).UTC() })
+	require.Equal(t, []time.Time{trackingAt.Add(-time.Hour)}, observedAt)
 	assert.JSONEq(t, `"tracking_denied"`, string(history[0].Properties.Value["observation"]))
 	denied := activity(t, env, fixtures.ContactAliceID, systemevent.EmailEngagementTrackingDenied)
 	assert.Empty(t, denied)
@@ -277,7 +279,8 @@ func TestARepeatedObservationRecordsNothing(t *testing.T) {
 	history := activity(t, env, fixtures.ContactAliceID, systemevent.ContactConsentSuperseded)
 	assert.Empty(t, history)
 	granted := activity(t, env, fixtures.ContactAliceID, systemevent.EmailEngagementTrackingGranted)
-	assert.Len(t, granted, 1)
+	grantedEmails := lo.Map(granted, func(e siteapi.SiteEventResource, _ int) string { return e.Email.Value })
+	assert.Equal(t, []string{fixtures.ContactAliceEmail}, grantedEmails)
 }
 
 // An older observation that agrees with the consent standing changes nothing either: it only joins
@@ -296,8 +299,8 @@ func TestAnOlderObservationOfTheStandingStateOnlyJoinsTheHistory(t *testing.T) {
 	assert.Equal(t, externalapi.EngagementTrackingOutcomeSuperseded, late.Outcome)
 	assert.Equal(t, externalapi.EngagementTrackingOutcomeSuperseded, replayed.Outcome)
 	history := activity(t, env, fixtures.ContactAliceID, systemevent.ContactConsentSuperseded)
-	require.Len(t, history, 1)
-	assert.Equal(t, trackingAt.Add(-time.Hour), time.Time(history[0].OccurredAt).UTC())
+	observedAt := lo.Map(history, func(e siteapi.SiteEventResource, _ int) time.Time { return time.Time(e.OccurredAt).UTC() })
+	require.Equal(t, []time.Time{trackingAt.Add(-time.Hour)}, observedAt)
 	assert.JSONEq(t, `"tracking_granted"`, string(history[0].Properties.Value["observation"]))
 }
 
@@ -305,7 +308,7 @@ func TestAnOlderObservationOfTheStandingStateOnlyJoinsTheHistory(t *testing.T) {
 func eventsOfAddress(t *testing.T, env *testhelper.TestEnv, address string) []siteapi.SiteEventResource {
 	t.Helper()
 	list, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceId: fixtures.AcmePublicID, Email: siteapi.NewOptString(address),
+		WorkspaceId: fixtures.AcmeID, Email: siteapi.NewOptString(address),
 	})
 	require.NoError(t, err)
 	return list.Items
@@ -321,7 +324,12 @@ func TestErasureReachesTheTrackingEventsOfAnAddressRecordedBeforeItsContact(t *t
 	require.NoError(t, err)
 	_, err = c.EngagementTrackingCreate(t.Context(), trackingOf(granting, externalapi.EngagementTrackingStateGranted, trackingAt))
 	require.NoError(t, err)
-	before := len(eventsOfAddress(t, env, refusing)) + len(eventsOfAddress(t, env, granting))
+	refusalEvents := eventsOfAddress(t, env, refusing)
+	refusalActions := lo.Map(refusalEvents, func(e siteapi.SiteEventResource, _ int) string { return e.Action })
+	assert.Equal(t, []string{systemevent.EmailEngagementTrackingDenied}, refusalActions)
+	grantEvents := eventsOfAddress(t, env, granting)
+	grantActions := lo.Map(grantEvents, func(e siteapi.SiteEventResource, _ int) string { return e.Action })
+	assert.Equal(t, []string{systemevent.EmailEngagementTrackingGranted}, grantActions)
 	_, err = c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(refusing))})
 	require.NoError(t, err)
 	_, err = c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(granting))})
@@ -330,9 +338,10 @@ func TestErasureReachesTheTrackingEventsOfAnAddressRecordedBeforeItsContact(t *t
 	require.NoError(t, c.ContactsEraseBy(t.Context(), externalapi.ContactsEraseByParams{Email: externalapi.NewOptEmailAddress(externalapi.EmailAddress(refusing))}))
 	require.NoError(t, c.ContactsEraseBy(t.Context(), externalapi.ContactsEraseByParams{Email: externalapi.NewOptEmailAddress(externalapi.EmailAddress(granting))}))
 
-	assert.Equal(t, 2, before)
-	assert.Empty(t, eventsOfAddress(t, env, refusing))
-	assert.Empty(t, eventsOfAddress(t, env, granting))
+	refusalEventsAfter := eventsOfAddress(t, env, refusing)
+	assert.Empty(t, refusalEventsAfter)
+	grantEventsAfter := eventsOfAddress(t, env, granting)
+	assert.Empty(t, grantEventsAfter)
 }
 
 // A refusal dated after now (a client clock ahead of ours) is not bounced: it applies as of now.
@@ -345,7 +354,8 @@ func TestARefusalDatedInTheFutureAppliesAsOfNow(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.EngagementTrackingReadingDenied, refused.Consent.State)
 	denied := activity(t, env, fixtures.ContactAliceID, systemevent.EmailEngagementTrackingDenied)
-	require.Len(t, denied, 1)
+	deniedEmails := lo.Map(denied, func(e siteapi.SiteEventResource, _ int) string { return e.Email.Value })
+	require.Equal(t, []string{fixtures.ContactAliceEmail}, deniedEmails)
 	assert.False(t, time.Time(denied[0].OccurredAt).After(time.Now()), "dated now, not in the future")
 }
 

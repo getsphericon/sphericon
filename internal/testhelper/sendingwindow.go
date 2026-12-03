@@ -22,7 +22,7 @@ func (env *TestEnv) WindowSMS(tb testing.TB, workspaceID int64, opens, closes ti
 	rules, err := m.SendingRules(tb.Context(), s)
 	require.NoError(tb, err)
 	hours := lo.Map(localcalendar.Weekdays, func(day localcalendar.Weekday, _ int) workspaces.OpenHours {
-		return workspaces.OpenHours{Day: day, OpensAt: int(opens.Minutes()), ClosesAt: int(closes.Minutes())}
+		return workspaces.OpenHours{Day: day, StartMinute: int(opens.Minutes()), EndMinute: int(closes.Minutes())}
 	})
 	_, err = m.ReplaceSendingRules(tb.Context(), s, workspaces.ReplaceSendingRulesInput{
 		Revision:       rules.Revision,

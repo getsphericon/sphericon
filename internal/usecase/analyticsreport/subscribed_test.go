@@ -4,10 +4,13 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
+	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
+	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
@@ -15,7 +18,7 @@ import (
 
 func subscribedAt(t *testing.T, env *testhelper.TestEnv, ws int64, w analyticsreport.Window, now time.Time) *analyticsreport.SubscribedPeople {
 	t.Helper()
-	m := analyticsreport.New(linkclick.New(), func() time.Time { return now }, 0)
+	m := analyticsreport.New(linkclick.New(), testhelper.Module[*reputation.Module](env), testhelper.Module[*mailboxproviders.Split](env), func() time.Time { return now }, 0)
 	report, err := m.SubscribedPeople(t.Context(), env.DB.Scoped(ws), w)
 	require.NoError(t, err)
 	return report
@@ -75,10 +78,10 @@ func TestAWorkspaceWithoutSubscriptionChangesHasAZeroFilledSeries(t *testing.T) 
 	env := testhelper.Setup(t)
 	report := subscribedAt(t, env, fixtures.GothamID, analyticsreport.Window30Days, time.Date(2026, 6, 1, 12, 0, 0, 0, time.UTC))
 
-	require.Len(t, report.Series, 30)
-	for _, p := range report.Series {
-		assert.Equal(t, analyticsreport.SubscribedPoint{Date: p.Date}, p)
-	}
+	zeros := lo.Map(reportDays(t, "2026-06-01", 30), func(day string, _ int) analyticsreport.SubscribedPoint {
+		return analyticsreport.SubscribedPoint{Date: day}
+	})
+	assert.Equal(t, zeros, report.Series)
 }
 
 // The current number is read from Contact state with the dashboard's opt-out predicate, so it is
@@ -88,9 +91,9 @@ func TestTheCurrentNumberIsTheContactsThatAreNotGloballyOptedOut(t *testing.T) {
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.TyrellID)
 
-	overview, err := analyticsreport.New(linkclick.New(), time.Now, 0).Overview(ctx, s, analyticsreport.Window7Days)
+	overview, err := analyticsreport.New(linkclick.New(), testhelper.Module[*reputation.Module](env), testhelper.Module[*mailboxproviders.Split](env), time.Now, 0).Overview(ctx, s, analyticsreport.Window7Days)
 	require.NoError(t, err)
-	report, err := analyticsreport.New(linkclick.New(), time.Now, 0).SubscribedPeople(ctx, s, analyticsreport.Window7Days)
+	report, err := analyticsreport.New(linkclick.New(), testhelper.Module[*reputation.Module](env), testhelper.Module[*mailboxproviders.Split](env), time.Now, 0).SubscribedPeople(ctx, s, analyticsreport.Window7Days)
 	require.NoError(t, err)
 
 	assert.Equal(t, overview.Contacts.Active, report.Current)

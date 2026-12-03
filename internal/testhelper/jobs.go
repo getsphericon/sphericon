@@ -11,7 +11,6 @@ import (
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/riverdriver"
 	"github.com/riverqueue/river/riverdriver/riverdatabasesql"
-	"github.com/riverqueue/river/rivertest"
 	"github.com/riverqueue/river/rivertype"
 	"github.com/stretchr/testify/require"
 
@@ -45,10 +44,8 @@ func kindsOf(args []river.JobArgs) []string {
 // A test helper read bound; not in the contract.
 const maxQueuedJobs = 1000
 
-func (env *TestEnv) riverClient(tb testing.TB) *river.Client[*sql.Tx] {
-	tb.Helper()
-	return RiverClientOn(tb, env.SQLDB)
-}
+// waitingStates are the states of a job that has not run yet or waits to run again.
+var waitingStates = []rivertype.JobState{rivertype.JobStateAvailable, rivertype.JobStateScheduled, rivertype.JobStateRetryable}
 
 // RiverClientOn is river's insert-only client over sqlDB with no middleware, for a test that
 // queues or reads jobs on a database of its own (RealDB): it queues even a job a production
@@ -63,7 +60,7 @@ func RiverClientOn(tb testing.TB, sqlDB *sql.DB) *river.Client[*sql.Tx] {
 // EnqueueJob puts one available job of args into the queue.
 func (env *TestEnv) EnqueueJob(t *testing.T, args river.JobArgs) {
 	t.Helper()
-	_, err := env.riverClient(t).Insert(t.Context(), args, nil)
+	_, err := env.riverClient.Insert(t.Context(), args, nil)
 	require.NoError(t, err)
 }
 
@@ -73,9 +70,9 @@ func (env *TestEnv) EnqueueJob(t *testing.T, args river.JobArgs) {
 func (env *TestEnv) DeleteJobs(t *testing.T, only ...river.JobArgs) {
 	t.Helper()
 	require.NotEmpty(t, only)
-	rc := env.riverClient(t)
+	rc := env.riverClient
 	res, err := rc.JobList(t.Context(), river.NewJobListParams().Kinds(kindsOf(only)...).
-		States(rivertype.JobStateAvailable, rivertype.JobStateScheduled, rivertype.JobStateRetryable).First(maxQueuedJobs))
+		States(waitingStates...).First(maxQueuedJobs))
 	require.NoError(t, err)
 	for _, job := range res.Jobs {
 		_, err := rc.JobDelete(t.Context(), job.ID)
@@ -90,7 +87,7 @@ func (env *TestEnv) EnqueueJobs(t *testing.T, args ...river.JobArgs) {
 	for i, a := range args {
 		params[i] = river.InsertManyParams{Args: a}
 	}
-	_, err := env.riverClient(t).InsertMany(t.Context(), params)
+	_, err := env.riverClient.InsertMany(t.Context(), params)
 	require.NoError(t, err)
 }
 
@@ -98,7 +95,7 @@ func (env *TestEnv) EnqueueJobs(t *testing.T, args ...river.JobArgs) {
 // later (a scheduled Broadcast, an Enrollment's wait) waits.
 func (env *TestEnv) EnqueueScheduledJob(t *testing.T, args river.JobArgs, at time.Time) {
 	t.Helper()
-	_, err := env.riverClient(t).Insert(t.Context(), args, &river.InsertOpts{ScheduledAt: at})
+	_, err := env.riverClient.Insert(t.Context(), args, &river.InsertOpts{ScheduledAt: at})
 	require.NoError(t, err)
 }
 
@@ -150,23 +147,43 @@ func (env *TestEnv) enqueueIn(t *testing.T, args river.JobArgs, state rivertype.
 // JobsOf returns the args of the queued jobs of kind, oldest first.
 func (env *TestEnv) JobsOf(t *testing.T, kind string) []map[string]any {
 	t.Helper()
-	return listArgs(t, env.riverClient(t), river.NewJobListParams().Kinds(kind))
+	return argsOf[map[string]any](t, env.JobRowsOf(t, kind))
 }
 
-// listArgs is the args of the jobs params selects, oldest first. It fails the test when the read
-// reaches its bound, so a test never asserts on part of the queue.
-func listArgs(t *testing.T, rc *river.Client[*sql.Tx], params *river.JobListParams) []map[string]any {
+// listRows is the jobs params selects, oldest first. It fails the test when a job is queued past
+// the bound of a read, so a test never asserts on part of the queue.
+func listRows(t *testing.T, rc *river.Client[*sql.Tx], params *river.JobListParams) []*rivertype.JobRow {
 	t.Helper()
-	res, err := rc.JobList(t.Context(), params.OrderBy(river.JobListOrderByID, river.SortOrderAsc).First(maxQueuedJobs))
+	res, err := rc.JobList(t.Context(), params.OrderBy(river.JobListOrderByID, river.SortOrderAsc).First(maxQueuedJobs+1))
 	require.NoError(t, err)
-	require.Less(t, len(res.Jobs), maxQueuedJobs, "the test queued more jobs than a read returns")
-	out := make([]map[string]any, 0, len(res.Jobs))
-	for _, job := range res.Jobs {
-		var args map[string]any
+	if len(res.Jobs) > maxQueuedJobs {
+		t.Fatalf("testhelper: the test queued more jobs than a read returns (%d)", maxQueuedJobs)
+	}
+	return res.Jobs
+}
+
+// argsOf is the args of each job of rows, decoded into T.
+func argsOf[T any](t *testing.T, rows []*rivertype.JobRow) []T {
+	t.Helper()
+	out := make([]T, 0, len(rows))
+	for _, job := range rows {
+		var args T
 		require.NoError(t, json.Unmarshal(job.EncodedArgs, &args))
 		out = append(out, args)
 	}
 	return out
+}
+
+// oldestWaiting is the oldest job of kinds that waits to run, whatever its schedule says, or nil.
+func (env *TestEnv) oldestWaiting(t *testing.T, kinds ...string) *rivertype.JobRow {
+	t.Helper()
+	res, err := env.riverClient.JobList(t.Context(), river.NewJobListParams().Kinds(kinds...).States(waitingStates...).
+		OrderBy(river.JobListOrderByID, river.SortOrderAsc).First(1))
+	require.NoError(t, err)
+	if len(res.Jobs) == 0 {
+		return nil
+	}
+	return res.Jobs[0]
 }
 
 // ErrBroadcastWaits is what TryDeliverQueuedBroadcasts returns when a Broadcast's job waits
@@ -182,14 +199,15 @@ const maxBroadcastJobRuns = maxQueuedJobs * broadcasts.RecipientAttempts
 // delivered calls this.
 func (env *TestEnv) DeliverQueuedBroadcasts(t *testing.T) {
 	t.Helper()
-	require.NoError(t, env.TryDeliverQueuedBroadcasts(t))
+	err := env.TryDeliverQueuedBroadcasts(t)
+	require.NoError(t, err)
 }
 
 // TryDeliverQueuedBroadcasts is DeliverQueuedBroadcasts for a test that expects the send to wait
 // (a Hold): it returns ErrBroadcastWaits, or a plan job's error, instead of failing the test.
 func (env *TestEnv) TryDeliverQueuedBroadcasts(t *testing.T) error {
 	t.Helper()
-	return env.DeliverQueuedBroadcastsThrough(t, env.OutboundModule())
+	return env.DeliverQueuedBroadcastsThrough(t, Module[*outboundmessages.Module](env))
 }
 
 // DeliverQueuedBroadcastsThrough works the queued plan jobs of the Broadcasts and the recipients'
@@ -200,20 +218,15 @@ func (env *TestEnv) TryDeliverQueuedBroadcasts(t *testing.T) error {
 func (env *TestEnv) DeliverQueuedBroadcastsThrough(t *testing.T, mod *outboundmessages.Module) error {
 	t.Helper()
 	del := broadcasts.NewDelivery(mod, jobs.RecipientJobs{})
-	plan := broadcastWorker(t, env, jobs.NewSendBroadcastWorker(env.DB, del))
-	send := broadcastWorker(t, env, jobs.NewSendRecipientWorker(env.DB, del))
-	workers := map[string]performFunc{broadcasts.SendArgs{}.Kind(): plan, jobs.SendRecipientArgs{}.Kind(): send}
-	params := river.NewJobListParams().Kinds(broadcasts.SendArgs{}.Kind(), jobs.SendRecipientArgs{}.Kind()).
-		States(rivertype.JobStateAvailable, rivertype.JobStateScheduled, rivertype.JobStateRetryable).
-		OrderBy(river.JobListOrderByID, river.SortOrderAsc).First(1)
-	rc := env.riverClient(t)
+	ws := Module[*workspaces.Module](env)
+	workers := performers{}
+	add(t, workers, env.SQLDB, ws, jobs.NewSendBroadcastWorker(env.DB, del))
+	add(t, workers, env.SQLDB, ws, jobs.NewSendRecipientWorker(env.DB, del))
 	for range maxBroadcastJobRuns {
-		res, err := rc.JobList(t.Context(), params)
-		require.NoError(t, err)
-		if len(res.Jobs) == 0 {
+		job := env.oldestWaiting(t, broadcasts.SendArgs{}.Kind(), jobs.SendRecipientArgs{}.Kind())
+		if job == nil {
 			return nil
 		}
-		job := res.Jobs[0]
 		worked, workErr := env.performOne(t, workers[job.Kind], job)
 		if worked != nil && worked.EventKind == river.EventKindJobSnoozed {
 			return ErrBroadcastWaits
@@ -224,12 +237,6 @@ func (env *TestEnv) DeliverQueuedBroadcastsThrough(t *testing.T, mod *outboundme
 	}
 	require.FailNow(t, "the Broadcast jobs did not run out")
 	return nil
-}
-
-// broadcastWorker is the performFunc of worker, run with the worker client's configuration.
-func broadcastWorker[T river.JobArgs](t *testing.T, env *TestEnv, worker river.Worker[T]) performFunc {
-	t.Helper()
-	return rivertest.NewWorker(t, riverdatabasesql.New(env.SQLDB), jobs.WorkerConfig(Module[*workspaces.Module](env)), worker).WorkJob
 }
 
 // SendBroadcastThrough sends Broadcast id as a person's Send does (broadcasts.Module.Send, which
@@ -279,27 +286,35 @@ func (env *TestEnv) ExitEnrollment(ctx context.Context, s *ent.Scoped, automatio
 	return exited, err
 }
 
-// RunNextStep takes the oldest waiting step job of an Enrollment from the queue, executes its
-// step through mod as the worker would and deletes the job, the way a finished job leaves the
-// queue. It reports whether there was a job. The job is run whatever its schedule says: a step
-// that is early for its Enrollment's resume time queues itself again, so a test that lets
-// waits pass gives the module a clock past them.
+// RunNextStep takes the oldest waiting step job of an Enrollment from the queue, works it through
+// mod by its real worker with river's test executor (the application's middleware applied, as
+// PerformEnqueuedJobs works a job) and deletes the job, the way a finished job leaves the queue. It
+// reports whether there was a job. The job is run whatever its schedule says: a step that is early
+// for its Enrollment's resume time queues itself again, so a test that lets waits pass gives the
+// module a clock past them.
 func (env *TestEnv) RunNextStep(t *testing.T, mod *automations.StepExecution) bool {
 	t.Helper()
-	rc := env.riverClient(t)
-	res, err := rc.JobList(t.Context(), river.NewJobListParams().
-		Kinds(automations.RunStepArgs{}.Kind()).
-		States(rivertype.JobStateAvailable, rivertype.JobStateScheduled, rivertype.JobStateRetryable).
-		OrderBy(river.JobListOrderByID, river.SortOrderAsc).First(1))
-	require.NoError(t, err)
-	if len(res.Jobs) == 0 {
+	return env.runNextStep(t, env.stepWorker(t, mod))
+}
+
+// stepWorker is the step jobs' worker over mod, worked as PerformEnqueuedJobs works a job.
+func (env *TestEnv) stepWorker(t *testing.T, mod *automations.StepExecution) performFunc {
+	t.Helper()
+	p := performers{}
+	add(t, p, env.SQLDB, Module[*workspaces.Module](env), jobs.NewRunStepWorker(env.DB, mod))
+	return p[automations.RunStepArgs{}.Kind()]
+}
+
+// runNextStep is RunNextStep through work.
+func (env *TestEnv) runNextStep(t *testing.T, work performFunc) bool {
+	t.Helper()
+	row := env.oldestWaiting(t, automations.RunStepArgs{}.Kind())
+	if row == nil {
 		return false
 	}
-	row := res.Jobs[0]
-	var args automations.RunStepArgs
-	require.NoError(t, json.Unmarshal(row.EncodedArgs, &args))
-	require.NoError(t, jobs.NewRunStepWorker(env.DB, mod).Work(t.Context(), &river.Job[automations.RunStepArgs]{JobRow: row, Args: args}))
-	_, err = rc.JobDelete(t.Context(), row.ID)
+	_, err := env.performOne(t, work, row)
+	require.NoError(t, err)
+	_, err = env.riverClient.JobDelete(t.Context(), row.ID)
 	require.NoError(t, err)
 	return true
 }
@@ -307,9 +322,7 @@ func (env *TestEnv) RunNextStep(t *testing.T, mod *automations.StepExecution) bo
 // JobRowsOf returns the queued jobs of kind as river holds them, oldest first.
 func (env *TestEnv) JobRowsOf(t *testing.T, kind string) []*rivertype.JobRow {
 	t.Helper()
-	res, err := env.riverClient(t).JobList(t.Context(), river.NewJobListParams().Kinds(kind).OrderBy(river.JobListOrderByID, river.SortOrderAsc).First(maxQueuedJobs))
-	require.NoError(t, err)
-	return res.Jobs
+	return listRows(t, env.riverClient, river.NewJobListParams().Kinds(kind))
 }
 
 // JobSchedules returns when the queued jobs of kind are due, oldest first.
@@ -328,8 +341,9 @@ func (env *TestEnv) JobSchedules(t *testing.T, kind string) []time.Time {
 // (or to the HTTP step job, which this does not run).
 func (env *TestEnv) RunQueuedSteps(t *testing.T, mod *automations.StepExecution) {
 	t.Helper()
+	work := env.stepWorker(t, mod)
 	for range maxQueuedJobs {
-		if !env.RunNextStep(t, mod) {
+		if !env.runNextStep(t, work) {
 			return
 		}
 	}

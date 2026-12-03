@@ -25,8 +25,6 @@ const (
 	FieldRevision = "revision"
 	// FieldName holds the string denoting the name field in the database.
 	FieldName = "name"
-	// FieldPublicID holds the string denoting the public_id field in the database.
-	FieldPublicID = "public_id"
 	// FieldCollectKey holds the string denoting the collect_key field in the database.
 	FieldCollectKey = "collect_key"
 	// FieldRequireConfirmedOptIn holds the string denoting the require_confirmed_opt_in field in the database.
@@ -173,6 +171,10 @@ const (
 	EdgeBroadcastFigures = "broadcast_figures"
 	// EdgeAutomationFigures holds the string denoting the automation_figures edge name in mutations.
 	EdgeAutomationFigures = "automation_figures"
+	// EdgeBroadcastFigureSkips holds the string denoting the broadcast_figure_skips edge name in mutations.
+	EdgeBroadcastFigureSkips = "broadcast_figure_skips"
+	// EdgeAutomationFigureSkips holds the string denoting the automation_figure_skips edge name in mutations.
+	EdgeAutomationFigureSkips = "automation_figure_skips"
 	// EdgeAutomationSkippedEntries holds the string denoting the automation_skipped_entries edge name in mutations.
 	EdgeAutomationSkippedEntries = "automation_skipped_entries"
 	// EdgeAutomationOccurrenceCursors holds the string denoting the automation_occurrence_cursors edge name in mutations.
@@ -543,6 +545,20 @@ const (
 	AutomationFiguresInverseTable = "automation_figures"
 	// AutomationFiguresColumn is the table column denoting the automation_figures relation/edge.
 	AutomationFiguresColumn = "workspace_id"
+	// BroadcastFigureSkipsTable is the table that holds the broadcast_figure_skips relation/edge.
+	BroadcastFigureSkipsTable = "broadcast_figure_skips"
+	// BroadcastFigureSkipsInverseTable is the table name for the BroadcastFigureSkip entity.
+	// It exists in this package in order to avoid circular dependency with the "broadcastfigureskip" package.
+	BroadcastFigureSkipsInverseTable = "broadcast_figure_skips"
+	// BroadcastFigureSkipsColumn is the table column denoting the broadcast_figure_skips relation/edge.
+	BroadcastFigureSkipsColumn = "workspace_id"
+	// AutomationFigureSkipsTable is the table that holds the automation_figure_skips relation/edge.
+	AutomationFigureSkipsTable = "automation_figure_skips"
+	// AutomationFigureSkipsInverseTable is the table name for the AutomationFigureSkip entity.
+	// It exists in this package in order to avoid circular dependency with the "automationfigureskip" package.
+	AutomationFigureSkipsInverseTable = "automation_figure_skips"
+	// AutomationFigureSkipsColumn is the table column denoting the automation_figure_skips relation/edge.
+	AutomationFigureSkipsColumn = "workspace_id"
 	// AutomationSkippedEntriesTable is the table that holds the automation_skipped_entries relation/edge.
 	AutomationSkippedEntriesTable = "automation_skipped_entries"
 	// AutomationSkippedEntriesInverseTable is the table name for the AutomationSkippedEntry entity.
@@ -812,7 +828,6 @@ var Columns = []string{
 	FieldDiscardedAt,
 	FieldRevision,
 	FieldName,
-	FieldPublicID,
 	FieldCollectKey,
 	FieldRequireConfirmedOptIn,
 	FieldConfirmationFromEmail,
@@ -867,8 +882,6 @@ var (
 	DefaultRevision func() int64
 	// RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
 	RevisionValidator func(int64) error
-	// PublicIDValidator is a validator for the "public_id" field. It is called by the builders before save.
-	PublicIDValidator func(string) error
 	// CollectKeyValidator is a validator for the "collect_key" field. It is called by the builders before save.
 	CollectKeyValidator func(string) error
 	// DefaultRequireConfirmedOptIn holds the default value on creation for the "require_confirmed_opt_in" field.
@@ -1000,11 +1013,6 @@ func ByRevision(opts ...sql.OrderTermOption) OrderOption {
 // ByName orders the results by the name field.
 func ByName(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldName, opts...).ToFunc()
-}
-
-// ByPublicID orders the results by the public_id field.
-func ByPublicID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldPublicID, opts...).ToFunc()
 }
 
 // ByCollectKey orders the results by the collect_key field.
@@ -1742,6 +1750,34 @@ func ByAutomationFiguresCount(opts ...sql.OrderTermOption) OrderOption {
 func ByAutomationFigures(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newAutomationFiguresStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByBroadcastFigureSkipsCount orders the results by broadcast_figure_skips count.
+func ByBroadcastFigureSkipsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newBroadcastFigureSkipsStep(), opts...)
+	}
+}
+
+// ByBroadcastFigureSkips orders the results by broadcast_figure_skips terms.
+func ByBroadcastFigureSkips(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newBroadcastFigureSkipsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByAutomationFigureSkipsCount orders the results by automation_figure_skips count.
+func ByAutomationFigureSkipsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newAutomationFigureSkipsStep(), opts...)
+	}
+}
+
+// ByAutomationFigureSkips orders the results by automation_figure_skips terms.
+func ByAutomationFigureSkips(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAutomationFigureSkipsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -2549,6 +2585,20 @@ func newAutomationFiguresStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, AutomationFiguresTable, AutomationFiguresColumn),
 	)
 }
+func newBroadcastFigureSkipsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(BroadcastFigureSkipsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, BroadcastFigureSkipsTable, BroadcastFigureSkipsColumn),
+	)
+}
+func newAutomationFigureSkipsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AutomationFigureSkipsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, AutomationFigureSkipsTable, AutomationFigureSkipsColumn),
+	)
+}
 func newAutomationSkippedEntriesStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -2980,6 +3030,14 @@ const (
 	ReadsOf_HasAutomationFiguresWith              = "AutomationFigure"
 	ReadsOf_ByAutomationFiguresCount              = "AutomationFigure"
 	ReadsOf_ByAutomationFigures                   = "AutomationFigure"
+	ReadsOf_HasBroadcastFigureSkips               = "BroadcastFigureSkip"
+	ReadsOf_HasBroadcastFigureSkipsWith           = "BroadcastFigureSkip"
+	ReadsOf_ByBroadcastFigureSkipsCount           = "BroadcastFigureSkip"
+	ReadsOf_ByBroadcastFigureSkips                = "BroadcastFigureSkip"
+	ReadsOf_HasAutomationFigureSkips              = "AutomationFigureSkip"
+	ReadsOf_HasAutomationFigureSkipsWith          = "AutomationFigureSkip"
+	ReadsOf_ByAutomationFigureSkipsCount          = "AutomationFigureSkip"
+	ReadsOf_ByAutomationFigureSkips               = "AutomationFigureSkip"
 	ReadsOf_HasAutomationSkippedEntries           = "AutomationSkippedEntry"
 	ReadsOf_HasAutomationSkippedEntriesWith       = "AutomationSkippedEntry"
 	ReadsOf_ByAutomationSkippedEntriesCount       = "AutomationSkippedEntry"

@@ -33,8 +33,7 @@ const (
 var order = closedset.Order[Provider]{SMTP: 0, SES: 1, Inbox: 2, Telegram: 3, Twilio: 4}
 
 // channelOf is the Channel each Provider sends on. A Provider belongs to exactly one Channel: an
-// Integration's channel is read from here, and the database refuses an Integration whose channel is
-// not its provider's (ent/schema/integration.go).
+// Integration's channel is read from here.
 var channelOf = map[Provider]channels.Channel{
 	SMTP:     channels.Email,
 	SES:      channels.Email,

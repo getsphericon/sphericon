@@ -5,7 +5,6 @@
 - id: 1 # fixture: Acme
   revision: 1
   name: Acme
-  public_id: AcmeWs01
   collect_key: omck_test_acme_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -22,7 +21,6 @@
 - id: 2 # fixture: Globex
   revision: 1
   name: Globex
-  public_id: GlobxWs2
   collect_key: omck_test_globex_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -37,7 +35,6 @@
 - id: 3 # fixture: Initech
   revision: 1
   name: Initech
-  public_id: InitcWs3
   collect_key: omck_test_initech_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -52,7 +49,6 @@
 - id: 4 # fixture: Umbrella
   revision: 1
   name: Umbrella
-  public_id: UmbrlWs4
   collect_key: omck_test_umbrella_collect_key
   postal_country: US
   postal_line1: 1 Umbrella Plaza
@@ -67,7 +63,6 @@
 - id: 5 # fixture: Hooli
   revision: 1
   name: Hooli
-  public_id: HooliWs5
   collect_key: omck_test_hooli_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -88,7 +83,6 @@
 - id: 6 # fixture: Soylent
   revision: 1
   name: Soylent
-  public_id: SoylnWs6
   collect_key: omck_test_soylent_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -102,7 +96,6 @@
 - id: 7 # fixture: Vandelay
   revision: 1
   name: Vandelay
-  public_id: VandlWs7
   collect_key: omck_test_vandelay_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -115,7 +108,6 @@
 - id: 8 # fixture: Kramerica
   revision: 1
   name: Kramerica
-  public_id: KramrWs8
   collect_key: omck_test_kramerica_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -130,7 +122,6 @@
 - id: 9 # fixture: Wayne
   revision: 1
   name: Wayne
-  public_id: WayneWs9
   collect_key: omck_test_wayne_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -144,7 +135,6 @@
 - id: 10 # fixture: PiedPiper
   revision: 1
   name: Pied Piper
-  public_id: PiperW10
   collect_key: omck_test_piedpiper_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -156,7 +146,6 @@
 - id: 11 # fixture: Aviato
   revision: 1
   name: Aviato
-  public_id: AviatW11
   collect_key: omck_test_aviato_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -171,7 +160,6 @@
 - id: 12 # fixture: Bluth
   revision: 1
   name: Bluth
-  public_id: BluthW12
   collect_key: omck_test_bluth_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -186,7 +174,6 @@
 - id: 13 # fixture: Cyberdyne
   revision: 1
   name: Cyberdyne
-  public_id: CyberW13
   collect_key: omck_test_cyberdyne_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -200,7 +187,6 @@
 - id: 20 # fixture: Brightpath
   revision: 1
   name: 'Brightpath'
-  public_id: 'BrghtW20'
   collect_key: 'omck_test_brightpath_collect_key'
   postal_country: US
   postal_line1: 100 Market Street
@@ -214,7 +200,6 @@
 - id: 55 # fixture: Lumon
   revision: 1
   name: Lumon
-  public_id: LumonW55
   collect_key: omck_test_lumon_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -228,7 +213,6 @@
 - id: 56 # fixture: Tyrell
   revision: 1
   name: Tyrell
-  public_id: TyrelW56
   collect_key: omck_test_tyrell_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -241,7 +225,6 @@
 - id: 57 # fixture: Oscorp
   revision: 1
   name: Oscorp
-  public_id: OscorW57
   collect_key: omck_test_oscorp_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -254,7 +237,6 @@
 - id: 58 # fixture: Massive
   revision: 1
   name: Massive
-  public_id: MassvW58
   collect_key: omck_test_massive_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -267,7 +249,6 @@
 - id: 59 # fixture: Initrode
   revision: 1
   name: Initrode
-  public_id: InitrW59
   collect_key: omck_test_initrode_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -280,7 +261,6 @@
 - id: 60 # fixture: Dunder
   revision: 1
   name: Dunder
-  public_id: DundrW60
   collect_key: omck_test_dunder_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -294,7 +274,6 @@
 - id: 5800 # fixture: Meter
   revision: 1
   name: Meter
-  public_id: MeterW80
   collect_key: omck_test_meter_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -310,7 +289,6 @@
 - id: 61 # fixture: Gotham
   revision: 1
   name: Gotham
-  public_id: GothmW61
   collect_key: omck_test_gotham_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -325,7 +303,6 @@
 - id: 62 # fixture: Wonka
   revision: 1
   name: Wonka
-  public_id: WonkaW62
   collect_key: omck_test_wonka_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -339,7 +316,6 @@
 - id: 63 # fixture: Capton
   revision: 1
   name: Capton
-  public_id: CaptnW63
   collect_key: omck_test_capton_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -353,7 +329,6 @@
 - id: 87 # fixture: Stark
   revision: 1
   name: Stark
-  public_id: StarkW87
   collect_key: omck_test_stark_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -367,7 +342,6 @@
 - id: 79 # fixture: Sabre
   revision: 1
   name: Sabre
-  public_id: SabreW79
   collect_key: omck_test_sabre_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -383,7 +357,6 @@
 - id: 83 # fixture: Meridian
   revision: 1
   name: Meridian
-  public_id: MonrcW83
   collect_key: omck_test_meridian_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -397,7 +370,6 @@
 - id: 84 # fixture: Babel
   revision: 1
   name: Babel
-  public_id: BabelW84
   collect_key: omck_test_babel_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -410,7 +382,6 @@
 - id: 85 # fixture: Pinewood
   revision: 1
   name: Pinewood
-  public_id: PinewW85
   collect_key: omck_test_pinewood_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -425,7 +396,6 @@
 - id: 75 # fixture: Bazaar
   revision: 1
   name: Bazaar
-  public_id: BazarW75
   collect_key: omck_test_bazaar_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -440,7 +410,6 @@
 - id: 76 # fixture: Emporium
   revision: 1
   name: Emporium
-  public_id: EmporW76
   collect_key: omck_test_emporium_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -454,7 +423,6 @@
 - id: 77 # fixture: Mercado
   revision: 1
   name: Mercado
-  public_id: MercdW77
   collect_key: omck_test_mercado_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -468,7 +436,6 @@
 - id: 78 # fixture: Souk
   revision: 1
   name: Souk
-  public_id: SoukWs78
   collect_key: omck_test_souk_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -484,7 +451,6 @@
 - id: 71 # fixture: Nakatomi
   revision: 1
   name: Nakatomi
-  public_id: NakatW71
   collect_key: omck_test_nakatomi_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -499,7 +465,6 @@
 - id: 72 # fixture: Sirius
   revision: 1
   name: Sirius
-  public_id: SiriuW72
   collect_key: omck_test_sirius_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -514,7 +479,6 @@
 - id: 73 # fixture: Monarch
   revision: 1
   name: Monarch
-  public_id: MonarW73
   collect_key: omck_test_monarch_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -531,7 +495,6 @@
 - id: 74 # fixture: Virtucon
   revision: 1
   name: Virtucon
-  public_id: VirtcW74
   collect_key: omck_test_virtucon_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -546,7 +509,6 @@
 - id: 94 # fixture: Duff
   revision: 1
   name: Duff
-  public_id: DuffWs94
   collect_key: omck_test_duff_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -560,7 +522,6 @@
 - id: 95 # fixture: Krusty
   revision: 1
   name: Krusty
-  public_id: KrstyW95
   collect_key: omck_test_krusty_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -574,7 +535,6 @@
 - id: 91 # fixture: Vehement
   revision: 1
   name: Vehement
-  public_id: VhmntW91
   collect_key: omck_test_vehement_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -588,7 +548,6 @@
 - id: 92 # fixture: Quahog
   revision: 1
   name: Quahog
-  public_id: QuahgW92
   collect_key: omck_test_quahog_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -604,7 +563,6 @@
 - id: 96 # fixture: Lacuna
   revision: 1
   name: Lacuna
-  public_id: LacnaW96
   collect_key: omck_test_lacuna_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -619,7 +577,6 @@
 - id: 97 # fixture: Ollivanders
   revision: 1
   name: Ollivanders
-  public_id: OllvnW97
   collect_key: omck_test_ollivanders_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -631,7 +588,6 @@
 - id: 98 # fixture: Gringotts
   revision: 1
   name: Gringotts
-  public_id: GrngtW98
   collect_key: omck_test_gringotts_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -646,7 +602,6 @@
 - id: 99 # fixture: Halcyon
   revision: 1
   name: Halcyon
-  public_id: HalcnW99
   collect_key: omck_test_halcyon_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -660,7 +615,6 @@
 - id: 1553 # fixture: Ouroboros
   revision: 1
   name: Ouroboros
-  public_id: OuroW153
   collect_key: omck_test_ouroboros_collect_key
   postal_country: US
   postal_line1: 100 Market Street
@@ -674,7 +628,6 @@
 - id: 1554 # fixture: Holdout
   revision: 1
   name: Holdout
-  public_id: HoldW154
   collect_key: omck_test_holdout_collect_key
   reporting_currency: USD
   postal_country: US

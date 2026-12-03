@@ -13,17 +13,15 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func TestIDByPublicIDIn(t *testing.T) {
+func TestByIDIn(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*workspaces.Module](env)
 
-	id, err := m.IDByPublicIDIn(t.Context(), env.DB, fixtures.AcmePublicID)
+	w, err := m.ByIDIn(t.Context(), env.DB, fixtures.AcmeID)
 	require.NoError(t, err)
-	assert.EqualValues(t, fixtures.AcmeID, id)
-	_, err = m.IDByPublicIDIn(t.Context(), env.DB, "NoSuchId")
-	require.Error(t, err)
-	_, err = m.IDByPublicIDIn(t.Context(), env.DB, "acmews01")
-	require.Error(t, err, "the id is case-sensitive")
+	assert.EqualValues(t, fixtures.AcmeID, w.ID)
+	_, err = m.ByIDIn(t.Context(), env.DB, 999999)
+	require.True(t, ent.IsNotFound(err))
 }
 
 func TestTheOldestLiveWorkspaceIsNeverADeletedOne(t *testing.T) {
@@ -38,13 +36,4 @@ func TestTheOldestLiveWorkspaceIsNeverADeletedOne(t *testing.T) {
 	next, err := a.OldestLiveID(t.Context())
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.GlobexID, next)
-}
-
-// Even a write outside the settings cannot store a country with a whitespace-only first line.
-func TestTheDatabaseRefusesABlankPostalAddressLine(t *testing.T) {
-	env := testhelper.Setup(t)
-	// test writes: the CHECK on the stored address is the operation under test.
-	err := env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetPostalLine1(" \t\n").Exec(t.Context())
-	require.Error(t, err)
-	assert.True(t, ent.IsConstraintError(err), "a constraint refuses it: %v", err)
 }

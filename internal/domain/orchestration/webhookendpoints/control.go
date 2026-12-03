@@ -5,62 +5,53 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
-	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 )
 
-// updateHealth owns an explicit enable/disable and any URL/filter edit made with it. Enable
-// increments the durable generation even when already healthy: it is an explicit reset.
-func (m *Module) updateHealth(ctx context.Context, s *ent.Scoped, id int64, in UpdateInput, enabled bool) (Endpoint, error) {
-	change := HealthChange{Trigger: Disable, At: m.now()}
-	if enabled {
-		change.Trigger = Enable
-	}
-	var saved *ent.WebhookEndpoint
-	err := retryHealth(ctx, func() error {
-		return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
-			ts := l.Scope()
-			before, err := withHealth(ctx, ts, id)
-			if err != nil {
-				return err
-			}
-			// Refused here, not retried: a stale revision stays stale (ADR 0119).
-			if before.Revision != in.Revision {
-				return ErrRevisionChanged
-			}
-			machine := HealthMachine(before, change, lifecycle.Storage[HealthState]{Write: func(ctx context.Context, _, _ HealthState) (bool, error) {
-				// The endpoint moved since it was read: read again, and a stale revision is refused.
-				u := ts.WebhookEndpoint().EditAt(id, before.Revision).Where(atHealth(before)...).Refusing(errHealthConflict, errHealthConflict)
-				in.URL.ApplySet(u.SetURL)
-				in.EventTypes.ApplySet(u.SetEventTypes)
-				if enabled {
-					u.ClearDisabledAt().ClearDisabledReason().AddHealthGeneration(1)
-				} else if before.DisabledAt == nil {
-					u.Where(webhookendpoint.DisabledAtIsNil()).
-						SetDisabledAt(change.At).SetDisabledReason(webhookendpoint.DisabledReasonOwner)
-				}
-				if saved, err = u.Save(ctx); err != nil {
-					return false, err
-				}
-				if enabled {
-					// An enable starts a new run: the failures of the one before it go.
-					h := atRun(ts, before)
-					clearFailures(h)
-					if err := swapRun(ctx, h); err != nil {
-						return false, err
-					}
-				}
-				return true, nil
-			}})
-			if err := machine.FireCtx(ctx, change.Trigger); err != nil {
-				return err
-			}
-			return m.forgetUnsubscribed(ctx, l)
-		})
-	})
+// toggle is the owner's enable or disable that an Update adds to its edit: the machine moves the
+// endpoint's health and its write saves the edit with the move's columns, conditional on the health
+// read here. Enable increments the durable generation even when already healthy: it is an explicit
+// reset.
+func (m *Module) toggle(ctx context.Context, ts *ent.Scoped, edit *ent.WebhookEndpointScopedUpdateOne, id, revision int64, enabled bool) (*ent.WebhookEndpoint, error) {
+	before, err := withHealth(ctx, ts, id)
 	if err != nil {
-		return Endpoint{}, db.NotFoundAs(err, ErrNotFound)
+		return nil, err
 	}
-	return m.open(ctx, s, saved)
+	// Refused here, not retried: a stale revision stays stale (ADR 0119).
+	if before.Revision != revision {
+		return nil, ErrRevisionChanged
+	}
+	change := HealthChange{Trigger: Disable, At: m.now(), Reason: webhookendpoint.DisabledReasonOwner}
+	if enabled {
+		change = HealthChange{Trigger: Enable, At: m.now()}
+	}
+	// The endpoint moved since it was read: read again, and a stale revision is refused.
+	edit.Where(atHealth(before)...).Refusing(errHealthConflict, errHealthConflict)
+	var saved *ent.WebhookEndpoint
+	machine := HealthMachine(before, change, HealthWrites{
+		Enable: lifecycle.Storage[HealthState]{Write: func(ctx context.Context, _, _ HealthState) (bool, error) {
+			edit.ClearDisabledAt().ClearDisabledReason().AddHealthGeneration(1)
+			var err error
+			if saved, err = edit.Save(ctx); err != nil {
+				return false, err
+			}
+			// An enable starts a new run: the failures of the one before it go.
+			run := atRun(ts, before)
+			clearFailures(run)
+			err = swapRun(ctx, run)
+			return err == nil, err
+		}},
+		Disable: lifecycle.Storage[HealthState]{Write: func(ctx context.Context, from, to HealthState) (bool, error) {
+			if from != to {
+				edit.SetDisabledAt(change.At).SetDisabledReason(change.Reason)
+			}
+			var err error
+			saved, err = edit.Save(ctx)
+			return err == nil, err
+		}},
+	})
+	if err := machine.FireCtx(ctx, change.Trigger); err != nil {
+		return nil, err
+	}
+	return saved, nil
 }

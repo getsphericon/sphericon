@@ -34,7 +34,7 @@ func utc(year int, month time.Month, day, hour, minute int) time.Time {
 // everyDay is a window open from opens to closes, in minutes of the day, every day of the week.
 func everyDay(opens, closes int) sendingwindow.Window {
 	hours := lo.Map(localcalendar.Weekdays, func(day localcalendar.Weekday, _ int) workspaces.OpenHours {
-		return workspaces.OpenHours{Day: day, OpensAt: opens, ClosesAt: closes}
+		return workspaces.OpenHours{Day: day, StartMinute: opens, EndMinute: closes}
 	})
 	return sendingwindow.NewWindow(hours)
 }
@@ -79,7 +79,7 @@ func TestAWindowNeverOpenInEveryZoneAtOnceOpensNone(t *testing.T) {
 func TestAWindowClosedOnSomeDaysOpensOnTheNextDayItHas(t *testing.T) {
 	workdays := lo.Map([]localcalendar.Weekday{localcalendar.Monday, localcalendar.Tuesday, localcalendar.Wednesday,
 		localcalendar.Thursday, localcalendar.Friday}, func(day localcalendar.Weekday, _ int) workspaces.OpenHours {
-		return workspaces.OpenHours{Day: day, OpensAt: 9 * 60, ClosesAt: 17 * 60}
+		return workspaces.OpenHours{Day: day, StartMinute: 9 * 60, EndMinute: 17 * 60}
 	})
 	window := sendingwindow.NewWindow(workdays)
 
@@ -101,7 +101,7 @@ func openInAll(hours []workspaces.OpenHours, zones []*time.Location, t time.Time
 		minute := local.Hour()*60 + local.Minute()
 		day := localcalendar.DateOf(local).Weekday()
 		if !lo.ContainsBy(hours, func(h workspaces.OpenHours) bool {
-			return h.Day == day && h.OpensAt <= minute && minute < h.ClosesAt
+			return h.Day == day && h.StartMinute <= minute && minute < h.EndMinute
 		}) {
 			return false
 		}
@@ -128,13 +128,13 @@ func drawHours(t *rapid.T) []workspaces.OpenHours {
 	return lo.Map(days, func(day localcalendar.Weekday, _ int) workspaces.OpenHours {
 		opens := rapid.IntRange(0, 1439).Draw(t, "opens")
 		closes := rapid.IntRange(opens+1, 1440).Draw(t, "closes")
-		return workspaces.OpenHours{Day: day, OpensAt: opens, ClosesAt: closes}
+		return workspaces.OpenHours{Day: day, StartMinute: opens, EndMinute: closes}
 	})
 }
 
 // The moment the window opens is the model's first minute open in every zone, and none is found
 // exactly when the model finds none within the week.
-func TestTheWindowOpensAtTheFirstMinuteOpenInEveryZone(t *testing.T) {
+func TestTheWindowStartMinuteTheFirstMinuteOpenInEveryZone(t *testing.T) {
 	rapid.Check(t, func(t *rapid.T) {
 		hours := drawHours(t)
 		names := rapid.SliceOfNDistinct(rapid.SampledFrom(zones), 1, 3, func(z string) string { return z }).Draw(t, "zones")

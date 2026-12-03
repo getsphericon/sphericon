@@ -24,10 +24,25 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 )
 
-func (d *delivery) recipientCount(id int64) int {
-	n, err := d.env.DB.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(id)).Count(d.t.Context())
+// recipientIDs are the ids of the Broadcast's recipient rows.
+func (d *delivery) recipientIDs(id int64) []int64 {
+	ids, err := d.env.DB.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(id)).IDs(d.t.Context())
 	require.NoError(d.t, err)
-	return n
+	return ids
+}
+
+// requireScheduledAudience fails the test unless the schedule holds one send for each recipient row
+// of the Broadcast, Alice's, Carol's and Liam's among them: enough sends to space apart.
+func (d *delivery) requireScheduledAudience(sched *recordingScheduler, id int64) {
+	d.t.Helper()
+	rows, err := d.env.DB.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(id)).All(d.t.Context())
+	require.NoError(d.t, err)
+	rowIDs := lo.Map(rows, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ID })
+	scheduled := sched.recipientIDs()
+	require.ElementsMatch(d.t, rowIDs, scheduled, "one send for each recipient")
+	contactIDs := lo.Map(rows, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ContactID })
+	require.Subset(d.t, contactIDs, []int64{fixtures.ContactAliceID, fixtures.ContactCarolID, fixtures.ContactLiamID},
+		"the audience holds enough Contacts to pace")
 }
 
 // fixedNow is the clock of every pacing test: Pace is handed the time, and a plan starts at Outbound
@@ -53,6 +68,10 @@ func (r *recordingScheduler) Schedule(_ context.Context, workspaceID, broadcastI
 	r.broadcastID = broadcastID
 	r.sends = append(r.sends, sends...)
 	return nil
+}
+
+func (r *recordingScheduler) recipientIDs() []int64 {
+	return lo.Map(r.sends, func(s broadcasts.Send, _ int) int64 { return s.RecipientID })
 }
 
 func (r *recordingScheduler) times() []time.Time {
@@ -94,7 +113,8 @@ func TestPlanCreatesOnePendingRecipientPerEligibleContact(t *testing.T) {
 	require.NotEmpty(t, ids)
 	b := d.env.DB.Broadcast.GetX(d.t.Context(), fixtures.BroadcastDraftID)
 	assert.Equal(t, broadcast.StatusSending, b.Status)
-	assert.Equal(t, len(ids), d.recipientCount(fixtures.BroadcastDraftID))
+	planned := d.recipientIDs(fixtures.BroadcastDraftID)
+	assert.ElementsMatch(t, ids, planned)
 
 	again, err := d.del.Plan(d.t.Context(), d.s, fixtures.BroadcastDraftID)
 	require.NoError(t, err)
@@ -133,7 +153,8 @@ func TestPlanHoldsOnUnverifiedFromDomain(t *testing.T) {
 	assert.Equal(t, broadcast.StatusDraft, got.Status, "a hold is not a failure: the status is unchanged")
 	require.NotNil(t, got.HoldReason)
 	assert.Equal(t, holdreason.UnverifiedDomain, *got.HoldReason)
-	assert.Zero(t, d.recipientCount(fixtures.BroadcastDraftID), "no recipient rows while held")
+	planned := d.recipientIDs(fixtures.BroadcastDraftID)
+	assert.Empty(t, planned, "no recipient rows while held")
 
 	// Reversible: once the From is on a verified domain the same plan goes through and the
 	// hold is cleared.
@@ -158,7 +179,8 @@ func TestPlanFailsTheWholeBroadcastOnABrokenTemplate(t *testing.T) {
 	b := d.env.DB.Broadcast.GetX(d.t.Context(), fixtures.BroadcastDraftID)
 	assert.Equal(t, broadcast.StatusFailed, b.Status)
 	assert.NotNil(t, b.FailedAt, "the move to failed stamps when it failed")
-	assert.Zero(t, d.recipientCount(fixtures.BroadcastDraftID), "no recipient rows for a Broadcast that cannot render")
+	planned := d.recipientIDs(fixtures.BroadcastDraftID)
+	assert.Empty(t, planned, "no recipient rows for a Broadcast that cannot render")
 }
 
 func TestPlanFailsOnABrokenSegment(t *testing.T) {
@@ -228,8 +250,8 @@ func TestPaceSpreadsSendsAtTheEffectiveRate(t *testing.T) {
 	sched, err := d.run(fixtures.BroadcastDraftID)
 	require.NoError(t, err)
 
+	d.requireScheduledAudience(sched, fixtures.BroadcastDraftID)
 	times := sched.times()
-	require.Greater(t, len(times), 2)
 	assert.EqualValues(t, fixtures.BroadcastDraftID, sched.broadcastID)
 	assert.EqualValues(t, fixtures.AcmeID, sched.workspaceID, "the sends are named by the Broadcast's Workspace")
 	assert.True(t, fixedNow.Equal(times[0]), "starts now")
@@ -251,8 +273,8 @@ func TestPaceUsesTheBroadcastsOwnIntegration(t *testing.T) {
 	sched, err := d.run(fixtures.BroadcastDraftID)
 	require.NoError(t, err)
 
+	d.requireScheduledAudience(sched, fixtures.BroadcastDraftID)
 	times := sched.times()
-	require.Greater(t, len(times), 2, "paced by the Broadcast's own Integration")
 	gap := times[1].Sub(times[0])
 	assert.Equal(t, 500*time.Millisecond, gap)
 }
@@ -281,8 +303,8 @@ func TestPaceByTheProviderDiscoveredRate(t *testing.T) {
 	sched, err := d.run(fixtures.BroadcastDraftID)
 	require.NoError(t, err)
 
+	d.requireScheduledAudience(sched, fixtures.BroadcastDraftID)
 	times := sched.times()
-	require.Greater(t, len(times), 2)
 	assert.Equal(t, 250*time.Millisecond, times[1].Sub(times[0]), "one over the provider's 4 per second")
 	last := d.env.DB.Broadcast.GetX(d.t.Context(), fixtures.BroadcastDraftID).LastScheduledAt
 	assert.NotNil(t, last)
@@ -298,8 +320,8 @@ func TestPaceStartsAtTheScheduledTimeWhenLater(t *testing.T) {
 	sched, err := d.run(fixtures.BroadcastDraftID)
 	require.NoError(t, err)
 
+	d.requireScheduledAudience(sched, fixtures.BroadcastDraftID)
 	times := sched.times()
-	require.Greater(t, len(times), 2)
 	assert.True(t, start.Equal(times[0]))
 	assert.Equal(t, time.Second, times[1].Sub(times[0]), "86400 a day is one a second")
 }
@@ -311,7 +333,7 @@ func TestPaceLeavesAnUnlimitedBroadcastUnpaced(t *testing.T) {
 	sched, err := d.run(fixtures.BroadcastDraftID)
 	require.NoError(t, err)
 
-	require.Greater(t, len(sched.sends), 2)
+	d.requireScheduledAudience(sched, fixtures.BroadcastDraftID)
 	for _, send := range sched.sends {
 		assert.True(t, send.At.IsZero(), "as soon as possible")
 	}
@@ -378,7 +400,8 @@ func TestPlanHoldsOnAWorkspaceFreezeAndResumes(t *testing.T) {
 	assert.Equal(t, broadcast.StatusDraft, b.Status)
 	require.NotNil(t, b.HoldReason)
 	assert.Equal(t, holdreason.WorkspaceSuspended, *b.HoldReason)
-	assert.Zero(t, d.recipientCount(fixtures.BroadcastDraftID))
+	planned := d.recipientIDs(fixtures.BroadcastDraftID)
+	assert.Empty(t, planned)
 
 	d.env.UnsuspendWorkspace(d.t.Context(), fixtures.AcmeID)
 	ids, err := d.del.Plan(d.t.Context(), d.s, fixtures.BroadcastDraftID)
@@ -401,7 +424,8 @@ func TestPlanHoldsWithNoIntegration(t *testing.T) {
 	b := d.env.DB.Broadcast.GetX(d.t.Context(), fixtures.BroadcastDraftID)
 	assert.Equal(t, broadcast.StatusDraft, b.Status)
 	require.NotNil(t, b.HoldReason)
-	assert.Zero(t, d.recipientCount(fixtures.BroadcastDraftID))
+	planned := d.recipientIDs(fixtures.BroadcastDraftID)
+	assert.Empty(t, planned)
 }
 
 // A plan that fails the Broadcast is recorded once and finishes cleanly: Run returns nil, so
@@ -416,7 +440,8 @@ func TestRunFinishesCleanlyWhenThePlanFailsTheBroadcast(t *testing.T) {
 	assert.Empty(t, sched.sends)
 	status := d.env.DB.Broadcast.GetX(d.t.Context(), fixtures.BroadcastDraftID).Status
 	assert.Equal(t, broadcast.StatusFailed, status)
-	assert.Zero(t, d.recipientCount(fixtures.BroadcastDraftID))
+	planned := d.recipientIDs(fixtures.BroadcastDraftID)
+	assert.Empty(t, planned)
 
 	again, err := d.run(fixtures.BroadcastDraftID)
 	require.ErrorIs(t, err, lifecycle.ErrInvalidTransition, "a re-run of the failed Broadcast is a stale job")
@@ -465,7 +490,7 @@ func TestLoweringTheLimitMidSendDefersTheRemainingRecipients(t *testing.T) {
 	d := newDelivery(t, atFixedNow())
 	sched, err := d.run(fixtures.BroadcastDraftID) // planned unlimited: every send due now
 	require.NoError(t, err)
-	require.Greater(t, len(sched.sends), 2)
+	d.requireScheduledAudience(sched, fixtures.BroadcastDraftID)
 	d.env.DB.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerSecond(1).ExecX(d.t.Context())
 
 	results := make([]error, len(sched.sends))
@@ -478,7 +503,9 @@ func TestLoweringTheLimitMidSendDefersTheRemainingRecipients(t *testing.T) {
 		var de *broadcasts.DeferredError
 		require.ErrorAs(t, err, &de)
 	}
-	assert.Len(t, d.box.sent, 1, "one second's worth went out")
+	first := d.env.DB.Contact.GetX(d.t.Context(), d.recipientRow(sched.sends[0].RecipientID).ContactID)
+	sentTo := d.box.recipients()
+	assert.Equal(t, []string{*first.Email}, sentTo, "one second's worth went out")
 	hold := d.env.DB.Broadcast.GetX(d.t.Context(), fixtures.BroadcastDraftID).HoldReason
 	assert.Nil(t, hold, "busy is not a hold")
 }
@@ -490,7 +517,7 @@ func TestDeferralBacklogIgnoresRecipientsAsleepOnTheirOwnDeferral(t *testing.T) 
 	d := newDelivery(t, atFixedNow())
 	sched, err := d.run(fixtures.BroadcastDraftID)
 	require.NoError(t, err)
-	require.Greater(t, len(sched.sends), 2)
+	d.requireScheduledAudience(sched, fixtures.BroadcastDraftID)
 	d.env.DB.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerSecond(1).ExecX(d.t.Context())
 	ids := make([]int64, len(sched.sends))
 	for i, send := range sched.sends {
@@ -525,8 +552,7 @@ func TestPaceSpreadsEverySendOneStepApartFromTheStart(t *testing.T) {
 		times, err := d.del.Pace(d.t.Context(), d.s, fixtures.BroadcastDraftID, make([]int64, n))
 
 		require.NoError(rt, err)
-		require.Len(rt, times, n)
-		assert.Equal(rt, lo.Times(n, func(i int) time.Duration { return time.Duration(i) * step }), sinceStart(times, start))
+		require.Equal(rt, lo.Times(n, func(i int) time.Duration { return time.Duration(i) * step }), sinceStart(times, start))
 		last := d.env.DB.Broadcast.GetX(d.t.Context(), fixtures.BroadcastDraftID).LastScheduledAt
 		require.NotNil(rt, last)
 		assert.WithinDuration(rt, times[n-1], *last, time.Microsecond)

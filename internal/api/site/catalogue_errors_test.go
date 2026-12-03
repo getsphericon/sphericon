@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -19,7 +20,7 @@ func TestSiteAutomationsErrorBranches(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	acme, foreign := siteapi.WorkspaceId(fixtures.AcmePublicID), siteapi.WorkspaceId(fixtures.GlobexPublicID)
+	acme, foreign := siteapi.EntityId(fixtures.AcmeID), siteapi.EntityId(fixtures.GlobexID)
 	known := idStr(fixtures.AutomationWelcomeSeriesID)
 	missing := idStr(99999)
 
@@ -28,14 +29,12 @@ func TestSiteAutomationsErrorBranches(t *testing.T) {
 		_, err := c.SiteAutomationsCreate(ctx, in, siteapi.SiteAutomationsCreateParams{WorkspaceId: foreign})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
-		before, err := env.DB.Automation.Query().Count(ctx)
-		require.NoError(t, err)
 		bad := &siteapi.CreateAutomationInput{Name: "x", Trigger: testhelper.SiteTrigger(systemevent.ContactCreated), Steps: testhelper.SitePathEdit(siteapi.ApplyTagStepInput{Tag: "  "})}
 		_, err = c.SiteAutomationsCreate(ctx, bad, siteapi.SiteAutomationsCreateParams{WorkspaceId: acme})
 		testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity, "a tag step without a tag is invalid")
-		after, err := env.DB.Automation.Query().Count(ctx)
+		stored, err := env.DB.Automation.Query().Where(automation.WorkspaceID(fixtures.AcmeID), automation.Name("x")).IDs(ctx)
 		require.NoError(t, err)
-		assert.Equal(t, before, after)
+		assert.Empty(t, stored, "a refused create stores nothing")
 
 		// Steps are optional: no steps creates an empty draft.
 		_, err = c.SiteAutomationsCreate(ctx, in, siteapi.SiteAutomationsCreateParams{WorkspaceId: acme})
@@ -70,7 +69,8 @@ func TestSiteAutomationsErrorBranches(t *testing.T) {
 		require.NoError(t, err)
 		upd := r5
 		assert.Equal(t, "Renamed", upd.Name)
-		require.Len(t, upd.Draft.Value.Steps.Steps, 1)
+		types := stepTypes(upd.Draft.Value.Steps.Steps)
+		require.Equal(t, []siteapi.AutomationStepSumType{siteapi.WaitStepAutomationStepSum}, types)
 		stored, err := env.DB.Automation.Get(ctx, fixtures.AutomationWelcomeSeriesID)
 		require.NoError(t, err)
 		assert.Equal(t, "Renamed", stored.Name)
@@ -100,7 +100,7 @@ func TestSiteSegmentsErrorBranches(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	acme, foreign := siteapi.WorkspaceId(fixtures.AcmePublicID), siteapi.WorkspaceId(fixtures.GlobexPublicID)
+	acme, foreign := siteapi.EntityId(fixtures.AcmeID), siteapi.EntityId(fixtures.GlobexID)
 	known := idStr(fixtures.SegmentProPlanID)
 	missing := idStr(99999)
 
@@ -148,7 +148,7 @@ func TestSiteTemplatesErrorBranches(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	acme, foreign := siteapi.WorkspaceId(fixtures.AcmePublicID), siteapi.WorkspaceId(fixtures.GlobexPublicID)
+	acme, foreign := siteapi.EntityId(fixtures.AcmeID), siteapi.EntityId(fixtures.GlobexID)
 	known := idStr(fixtures.TemplateWelcomeID)
 	missing := idStr(99999)
 
@@ -204,7 +204,7 @@ func TestSiteWebhooksErrorBranches(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	acme, foreign := siteapi.WorkspaceId(fixtures.AcmePublicID), siteapi.WorkspaceId(fixtures.GlobexPublicID)
+	acme, foreign := siteapi.EntityId(fixtures.AcmeID), siteapi.EntityId(fixtures.GlobexID)
 	known := idStr(fixtures.WebhookCodebasicsID)
 	missing := idStr(99999)
 	events := []string{systemevent.ContactCreated}

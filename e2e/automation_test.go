@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
@@ -173,7 +174,7 @@ func TestAWaitForAnOrderThanksTheBuyerRemindsTheOtherAndBothGoOn(t *testing.T) {
 	t.Parallel()
 	w := env.NewWorkspace(t).Ready()
 	buyer, idle := w.NewRecipient(), w.NewRecipient()
-	w.ImportContacts(buyer, idle)
+	contactIDs := w.ImportContacts(buyer, idle)
 	automationID := w.PublishWaitForEventAutomation(WaitForEventAutomation{
 		TriggerEvent: "e2e.trial_started", Name: "order", Awaited: "e2e.order_created", Timeout: 10 * time.Second,
 		ArrivedSubject: "Thanks for your order", ArrivedBody: "Enjoy your {{ awaited.order.properties.product }}.",
@@ -183,7 +184,10 @@ func TestAWaitForAnOrderThanksTheBuyerRemindsTheOtherAndBothGoOn(t *testing.T) {
 	w.RecordEvent(buyer, "e2e.trial_started")
 	w.RecordEvent(idle, "e2e.trial_started")
 	// Only an order made once the Enrollment reached the wait counts: both stand on it first.
-	eventually(t, func() (bool, error) { return w.WaitingEnrollments(automationID) == 2, nil }, "both Contacts never reached the wait")
+	eventually(t, func() (bool, error) {
+		waiting := w.WaitingContacts(automationID)
+		return lo.ElementsMatch(contactIDs, waiting), nil
+	}, "both Contacts never reached the wait")
 	w.RecordEventWith(buyer, "e2e.order_created", map[string]string{"product": "reading lamp"})
 
 	thanks := w.Inbox.Wait(Match{To: buyer, Subject: "Thanks for your order"})

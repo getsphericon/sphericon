@@ -148,9 +148,9 @@ func (s *Module) Describe(ctx context.Context, a Authorization) (*Request, error
 	if err != nil {
 		return nil, err
 	}
-	granted, send, setup := requestedScopes(a.Scope)
-	if strings.TrimSpace(a.Scope) != "" && len(granted)+len(send)+len(setup) == 0 {
-		return nil, ErrInvalidRequest.With("no supported scope requested")
+	granted, send, setup, err := requestedScopes(a.Scope)
+	if err != nil {
+		return nil, err
 	}
 	return &Request{
 		ClientName: client.Name, ClientHost: ClientHost(a.ClientID), LocalRedirect: IsLoopback(a.RedirectURI),
@@ -166,7 +166,7 @@ func (s *Module) Describe(ctx context.Context, a Authorization) (*Request, error
 // none named), then the refusals of the admission. Any member may approve, but only the scopes
 // their Role may grant (memberships.MayGrant).
 func (s *Module) Decide(ctx context.Context, d Decision) (string, error) {
-	if d.Admission.Workspace == "" {
+	if d.Admission.WorkspaceID == 0 {
 		return "", workspaces.ErrNotFound
 	}
 	admitted, err := s.admit.Admit(ctx, d.Admission)
@@ -184,9 +184,9 @@ func (s *Module) Decide(ctx context.Context, d Decision) (string, error) {
 	if !ValidPKCE(d.CodeChallenge) {
 		return "", ErrInvalidRequest.With("code_challenge must be a PKCE S256 challenge")
 	}
-	granted, send, setup := requestedScopes(d.Scope)
-	if strings.TrimSpace(d.Scope) != "" && len(granted)+len(send)+len(setup) == 0 {
-		return "", ErrInvalidRequest.With("no supported scope requested")
+	granted, send, setup, err := requestedScopes(d.Scope)
+	if err != nil {
+		return "", err
 	}
 	if d.AllowSend {
 		granted = append(granted, send...)
@@ -200,7 +200,7 @@ func (s *Module) Decide(ctx context.Context, d Decision) (string, error) {
 		return "", err
 	}
 
-	code := rand.Text()
+	code := credentials.GenerateTokenSecret()
 	_, err = admitted.Scoped.OAuthCode().Create().
 		SetCodeHash(credentials.HashSecret(code)).
 		SetClientID(client.ID).
@@ -228,11 +228,8 @@ func (s *Module) Client(ctx context.Context, clientID, redirectURI string) (*ent
 	} else {
 		c, err = s.ent.OAuthClient.Query().Where(oauthclient.ClientID(clientID)).Only(ctx)
 	}
-	if ent.IsNotFound(err) {
-		return nil, ErrUnknownClient
-	}
 	if err != nil {
-		return nil, err
+		return nil, db.NotFoundAs(err, ErrUnknownClient)
 	}
 	if !slices.Contains(c.RedirectUris, redirectURI) {
 		return nil, ErrInvalidRequest.With("redirect_uri is not registered for this client")
@@ -341,11 +338,8 @@ func (s *Module) ClaimCodeIn(ctx context.Context, tx *ent.Client, c CodeClaim) (
 		Where(oauthcode.CodeHash(credentials.HashSecret(c.Code))).
 		WithClient().
 		Only(ctx)
-	if ent.IsNotFound(err) {
-		return nil, errUnknownCode
-	}
 	if err != nil {
-		return nil, err
+		return nil, db.NotFoundAs(err, errUnknownCode)
 	}
 
 	switch {

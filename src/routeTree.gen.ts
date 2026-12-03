@@ -12,7 +12,6 @@ import { createFileRoute } from '@tanstack/react-router'
 
 import { Route as rootRouteImport } from './routes/__root.tsx'
 import { Route as IndexRouteImport } from './routes/index.tsx'
-import { Route as AcceptanceRouteImport } from './routes/acceptance.tsx'
 import { Route as AccountRouteRouteImport } from './routes/account/route.tsx'
 import { Route as ConfirmRouteImport } from './routes/confirm.tsx'
 import { Route as ConfirmEmailChangeRouteImport } from './routes/confirm-email-change.tsx'
@@ -61,7 +60,6 @@ import { Route as WorkspacesWorkspaceIdAnalyticsRecentActivityRouteImport } from
 import { Route as WorkspacesWorkspaceIdAnalyticsSubscribedPeopleRouteImport } from './routes/workspaces/$workspaceId/analytics/subscribed-people.tsx'
 import { Route as WorkspacesWorkspaceIdAutomationsIndexRouteImport } from './routes/workspaces/$workspaceId/automations/index.tsx'
 import { Route as WorkspacesWorkspaceIdBroadcastsIndexRouteImport } from './routes/workspaces/$workspaceId/broadcasts/index.tsx'
-import { Route as WorkspacesWorkspaceIdBroadcastsNewRouteImport } from './routes/workspaces/$workspaceId/broadcasts/new.tsx'
 import { Route as WorkspacesWorkspaceIdCapturedMessagesIndexRouteImport } from './routes/workspaces/$workspaceId/captured-messages/index.tsx'
 import { Route as WorkspacesWorkspaceIdContactsIndexRouteImport } from './routes/workspaces/$workspaceId/contacts/index.tsx'
 import { Route as WorkspacesWorkspaceIdContactsContactIdRouteRouteImport } from './routes/workspaces/$workspaceId/contacts/$contactId/route.tsx'
@@ -116,13 +114,6 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AcceptanceRoute = AcceptanceRouteImport.update({
-  id: '/acceptance',
-  path: '/acceptance',
-  getParentRoute: () => rootRouteImport,
-} as any).lazy(() =>
-  import('./routes/acceptance.lazy.tsx').then((d) => d.Route),
-)
 const AccountRouteRoute = AccountRouteRouteImport.update({
   id: '/account',
   path: '/account',
@@ -504,16 +495,6 @@ const WorkspacesWorkspaceIdBroadcastsIndexRoute =
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
     import('./routes/workspaces/$workspaceId/broadcasts/index.lazy.tsx').then(
-      (d) => d.Route,
-    ),
-  )
-const WorkspacesWorkspaceIdBroadcastsNewRoute =
-  WorkspacesWorkspaceIdBroadcastsNewRouteImport.update({
-    id: '/broadcasts/new',
-    path: '/broadcasts/new',
-    getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
-  } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/broadcasts/new.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -980,7 +961,6 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/account': typeof AccountRouteRouteWithChildren
   '/console': typeof ConsoleRouteRouteWithChildren
-  '/acceptance': typeof AcceptanceRoute
   '/confirm': typeof ConfirmRoute
   '/confirm-email-change': typeof ConfirmEmailChangeRoute
   '/delete-account': typeof DeleteAccountRoute
@@ -1023,7 +1003,6 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId/analytics/opens-by-hour': typeof WorkspacesWorkspaceIdAnalyticsOpensByHourRoute
   '/workspaces/$workspaceId/analytics/recent-activity': typeof WorkspacesWorkspaceIdAnalyticsRecentActivityRoute
   '/workspaces/$workspaceId/analytics/subscribed-people': typeof WorkspacesWorkspaceIdAnalyticsSubscribedPeopleRoute
-  '/workspaces/$workspaceId/broadcasts/new': typeof WorkspacesWorkspaceIdBroadcastsNewRoute
   '/workspaces/$workspaceId/contacts/import': typeof WorkspacesWorkspaceIdContactsImportRoute
   '/workspaces/$workspaceId/rules/new': typeof WorkspacesWorkspaceIdRulesNewRoute
   '/workspaces/$workspaceId/segments/new': typeof WorkspacesWorkspaceIdSegmentsNewRoute
@@ -1077,7 +1056,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/console': typeof ConsoleAuthedIndexRoute
-  '/acceptance': typeof AcceptanceRoute
   '/confirm': typeof ConfirmRoute
   '/confirm-email-change': typeof ConfirmEmailChangeRoute
   '/delete-account': typeof DeleteAccountRoute
@@ -1115,7 +1093,6 @@ export interface FileRoutesByTo {
   '/workspaces/$workspaceId/analytics/opens-by-hour': typeof WorkspacesWorkspaceIdAnalyticsOpensByHourRoute
   '/workspaces/$workspaceId/analytics/recent-activity': typeof WorkspacesWorkspaceIdAnalyticsRecentActivityRoute
   '/workspaces/$workspaceId/analytics/subscribed-people': typeof WorkspacesWorkspaceIdAnalyticsSubscribedPeopleRoute
-  '/workspaces/$workspaceId/broadcasts/new': typeof WorkspacesWorkspaceIdBroadcastsNewRoute
   '/workspaces/$workspaceId/contacts/import': typeof WorkspacesWorkspaceIdContactsImportRoute
   '/workspaces/$workspaceId/rules/new': typeof WorkspacesWorkspaceIdRulesNewRoute
   '/workspaces/$workspaceId/segments/new': typeof WorkspacesWorkspaceIdSegmentsNewRoute
@@ -1171,7 +1148,6 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/account': typeof AccountRouteRouteWithChildren
   '/console': typeof ConsoleRouteRouteWithChildren
-  '/acceptance': typeof AcceptanceRoute
   '/confirm': typeof ConfirmRoute
   '/confirm-email-change': typeof ConfirmEmailChangeRoute
   '/delete-account': typeof DeleteAccountRoute
@@ -1216,7 +1192,6 @@ export interface FileRoutesById {
   '/workspaces/$workspaceId/analytics/opens-by-hour': typeof WorkspacesWorkspaceIdAnalyticsOpensByHourRoute
   '/workspaces/$workspaceId/analytics/recent-activity': typeof WorkspacesWorkspaceIdAnalyticsRecentActivityRoute
   '/workspaces/$workspaceId/analytics/subscribed-people': typeof WorkspacesWorkspaceIdAnalyticsSubscribedPeopleRoute
-  '/workspaces/$workspaceId/broadcasts/new': typeof WorkspacesWorkspaceIdBroadcastsNewRoute
   '/workspaces/$workspaceId/contacts/import': typeof WorkspacesWorkspaceIdContactsImportRoute
   '/workspaces/$workspaceId/rules/new': typeof WorkspacesWorkspaceIdRulesNewRoute
   '/workspaces/$workspaceId/segments/new': typeof WorkspacesWorkspaceIdSegmentsNewRoute
@@ -1273,7 +1248,6 @@ export interface FileRouteTypes {
     | '/'
     | '/account'
     | '/console'
-    | '/acceptance'
     | '/confirm'
     | '/confirm-email-change'
     | '/delete-account'
@@ -1316,7 +1290,6 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/analytics/opens-by-hour'
     | '/workspaces/$workspaceId/analytics/recent-activity'
     | '/workspaces/$workspaceId/analytics/subscribed-people'
-    | '/workspaces/$workspaceId/broadcasts/new'
     | '/workspaces/$workspaceId/contacts/import'
     | '/workspaces/$workspaceId/rules/new'
     | '/workspaces/$workspaceId/segments/new'
@@ -1370,7 +1343,6 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/console'
-    | '/acceptance'
     | '/confirm'
     | '/confirm-email-change'
     | '/delete-account'
@@ -1408,7 +1380,6 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/analytics/opens-by-hour'
     | '/workspaces/$workspaceId/analytics/recent-activity'
     | '/workspaces/$workspaceId/analytics/subscribed-people'
-    | '/workspaces/$workspaceId/broadcasts/new'
     | '/workspaces/$workspaceId/contacts/import'
     | '/workspaces/$workspaceId/rules/new'
     | '/workspaces/$workspaceId/segments/new'
@@ -1463,7 +1434,6 @@ export interface FileRouteTypes {
     | '/'
     | '/account'
     | '/console'
-    | '/acceptance'
     | '/confirm'
     | '/confirm-email-change'
     | '/delete-account'
@@ -1508,7 +1478,6 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/analytics/opens-by-hour'
     | '/workspaces/$workspaceId/analytics/recent-activity'
     | '/workspaces/$workspaceId/analytics/subscribed-people'
-    | '/workspaces/$workspaceId/broadcasts/new'
     | '/workspaces/$workspaceId/contacts/import'
     | '/workspaces/$workspaceId/rules/new'
     | '/workspaces/$workspaceId/segments/new'
@@ -1564,7 +1533,6 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AccountRouteRoute: typeof AccountRouteRouteWithChildren
   ConsoleRouteRoute: typeof ConsoleRouteRouteWithChildren
-  AcceptanceRoute: typeof AcceptanceRoute
   ConfirmRoute: typeof ConfirmRoute
   ConfirmEmailChangeRoute: typeof ConfirmEmailChangeRoute
   DeleteAccountRoute: typeof DeleteAccountRoute
@@ -1595,13 +1563,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/acceptance': {
-      id: '/acceptance'
-      path: '/acceptance'
-      fullPath: '/acceptance'
-      preLoaderRoute: typeof AcceptanceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/account': {
@@ -1945,13 +1906,6 @@ declare module '@tanstack/react-router' {
       path: '/broadcasts'
       fullPath: '/workspaces/$workspaceId/broadcasts/'
       preLoaderRoute: typeof WorkspacesWorkspaceIdBroadcastsIndexRouteImport
-      parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
-    }
-    '/workspaces/$workspaceId/broadcasts/new': {
-      id: '/workspaces/$workspaceId/broadcasts/new'
-      path: '/broadcasts/new'
-      fullPath: '/workspaces/$workspaceId/broadcasts/new'
-      preLoaderRoute: typeof WorkspacesWorkspaceIdBroadcastsNewRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
     }
     '/workspaces/$workspaceId/captured-messages/': {
@@ -2470,7 +2424,6 @@ interface WorkspacesWorkspaceIdRouteRouteChildren {
   WorkspacesWorkspaceIdLiveEventsRoute: typeof WorkspacesWorkspaceIdLiveEventsRoute
   WorkspacesWorkspaceIdIndexRoute: typeof WorkspacesWorkspaceIdIndexRoute
   WorkspacesWorkspaceIdContactsContactIdRouteRoute: typeof WorkspacesWorkspaceIdContactsContactIdRouteRouteWithChildren
-  WorkspacesWorkspaceIdBroadcastsNewRoute: typeof WorkspacesWorkspaceIdBroadcastsNewRoute
   WorkspacesWorkspaceIdContactsImportRoute: typeof WorkspacesWorkspaceIdContactsImportRoute
   WorkspacesWorkspaceIdRulesNewRoute: typeof WorkspacesWorkspaceIdRulesNewRoute
   WorkspacesWorkspaceIdSegmentsNewRoute: typeof WorkspacesWorkspaceIdSegmentsNewRoute
@@ -2512,8 +2465,6 @@ const WorkspacesWorkspaceIdRouteRouteChildren: WorkspacesWorkspaceIdRouteRouteCh
     WorkspacesWorkspaceIdIndexRoute: WorkspacesWorkspaceIdIndexRoute,
     WorkspacesWorkspaceIdContactsContactIdRouteRoute:
       WorkspacesWorkspaceIdContactsContactIdRouteRouteWithChildren,
-    WorkspacesWorkspaceIdBroadcastsNewRoute:
-      WorkspacesWorkspaceIdBroadcastsNewRoute,
     WorkspacesWorkspaceIdContactsImportRoute:
       WorkspacesWorkspaceIdContactsImportRoute,
     WorkspacesWorkspaceIdRulesNewRoute: WorkspacesWorkspaceIdRulesNewRoute,
@@ -2576,7 +2527,6 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccountRouteRoute: AccountRouteRouteWithChildren,
   ConsoleRouteRoute: ConsoleRouteRouteWithChildren,
-  AcceptanceRoute: AcceptanceRoute,
   ConfirmRoute: ConfirmRoute,
   ConfirmEmailChangeRoute: ConfirmEmailChangeRoute,
   DeleteAccountRoute: DeleteAccountRoute,

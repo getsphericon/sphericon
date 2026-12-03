@@ -31,6 +31,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
+	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -266,43 +267,28 @@ const Attempts = 10
 // InsertOpts gives the job its attempts.
 func (SendArgs) InsertOpts() river.InsertOpts { return river.InsertOpts{MaxAttempts: Attempts} }
 
-// Outcome is what the job of a request's email does next: done (zero), wait Wait without spending
-// an attempt, or retry Err.
-type Outcome struct {
-	Wait time.Duration
-	Err  error
-}
-
 // inProgressWait is how long a job whose message another attempt holds waits before it looks again.
 const inProgressWait = 30 * time.Second
-
-// Attempt is the job's attempt at a request's email: its number and how many it has.
-type Attempt struct {
-	Number, Limit int
-}
-
-// last reports whether no attempt follows this one.
-func (a Attempt) last() bool { return a.Number >= a.Limit }
 
 // Deliver sends the email of a request, the Workspace's confirmation email as it stands now, to the
 // Contact's address. A Contact gone since the request, or a confirmation email no longer set up,
 // sends nothing. A Hold or a Deferral waits; any other failure is retried, and given up for good on
-// the last attempt.
-func (m *Module) Deliver(ctx context.Context, s *ent.Scoped, args SendArgs, attempt Attempt) Outcome {
+// the last attempt, or at once when it is a refusal.
+func (m *Module) Deliver(ctx context.Context, s *ent.Scoped, args SendArgs, attempt jobrun.Attempt) jobrun.Outcome {
 	c, err := s.Contact().Get(ctx, args.ContactID)
 	if ent.IsNotFound(err) {
-		return Outcome{}
+		return jobrun.Outcome{}
 	}
 	if err != nil {
-		return Outcome{Err: fmt.Errorf("confirmation email: read the contact: %w", err)}
+		return jobrun.Outcome{Err: fmt.Errorf("confirmation email: read the contact: %w", err)}
 	}
 	ws, err := s.Workspace(ctx)
 	if err != nil {
-		return Outcome{Err: fmt.Errorf("confirmation email: read the workspace: %w", err)}
+		return jobrun.Outcome{Err: fmt.Errorf("confirmation email: read the workspace: %w", err)}
 	}
 	if !workspaces.HasConfirmationEmail(ws) {
 		slog.InfoContext(ctx, "confirmation email: no longer set up, nothing sent", "workspace_id", ws.ID)
-		return Outcome{}
+		return jobrun.Outcome{}
 	}
 	req := outboundmessages.Confirmation(outboundmessages.ConfirmationMessage{
 		Request: args.Request, Contact: c, AskedBy: args.AskedBy, Email: workspaces.ConfirmationEmailOf(ws),
@@ -310,20 +296,20 @@ func (m *Module) Deliver(ctx context.Context, s *ent.Scoped, args SendArgs, atte
 	res, err := m.out.Send(ctx, s, req)
 	switch {
 	case errors.Is(err, outboundmessages.ErrInProgress):
-		return Outcome{Wait: inProgressWait}
+		return jobrun.Outcome{Wait: inProgressWait}
 	case err != nil:
-		if attempt.last() {
+		if attempt.Final(err) {
 			err = errors.Join(err, m.out.MarkFailed(ctx, s, req.Key, err))
 		}
-		return Outcome{Err: err}
+		return jobrun.Outcome{Err: err}
 	}
 	switch res.Outcome {
 	case outboundmessages.Held:
-		return Outcome{Wait: outboundmessages.HoldRetry().After}
+		return jobrun.Outcome{Wait: outboundmessages.HoldRetry().After}
 	case outboundmessages.Deferral:
-		return Outcome{Wait: res.Wait}
+		return jobrun.Outcome{Wait: res.Wait}
 	case outboundmessages.Sent, outboundmessages.Skipped, outboundmessages.Failed,
 		outboundmessages.Refused, outboundmessages.Withdrawn:
 	}
-	return Outcome{}
+	return jobrun.Outcome{}
 }

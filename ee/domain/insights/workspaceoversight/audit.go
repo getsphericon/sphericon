@@ -29,7 +29,7 @@ type AuditEntriesInput struct {
 // the Audit log is one of its cards (ADR 0026). The separate `audit` license decides
 // whether entries are recorded at all (the audit consumer discards them without it), so an
 // instance with `staff` but no `audit` simply shows an empty log.
-func (m *Module) AuditEntries(ctx context.Context, workspaceID string, in AuditEntriesInput) (auditlog.Page, error) {
+func (m *Module) AuditEntries(ctx context.Context, workspaceID int64, in AuditEntriesInput) (auditlog.Page, error) {
 	if err := m.licensed(); err != nil {
 		return auditlog.Page{}, err
 	}

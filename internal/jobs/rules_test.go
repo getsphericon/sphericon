@@ -4,12 +4,14 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/tag"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
@@ -21,7 +23,7 @@ import (
 func runFiring(t *testing.T, env *testhelper.TestEnv, firingID int64) *ent.RuleFiring {
 	t.Helper()
 	ctx := t.Context()
-	require.NoError(t, rules.New(env.Cipher, env.Bus, nil, time.Now).RunActions(ctx, env.DB.Scoped(fixtures.AcmeID), firingID, ruleRunners(env)))
+	require.NoError(t, rules.NewRunner(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now), ruleEnroller(env)).Run(ctx, env.DB.Scoped(fixtures.AcmeID), firingID))
 	return env.DB.RuleFiring.GetX(ctx, firingID)
 }
 
@@ -31,19 +33,19 @@ func fireAndRun(t *testing.T, env *testhelper.TestEnv, contactID int64, action, 
 	t.Helper()
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
-	m := rules.New(env.Cipher, env.Bus, nil, time.Now)
+	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now)
 	fired, err := m.Evaluate(ctx, s, rules.Event{ContactID: contactID, Action: action, SourceID: sourceID, RecordedAt: time.Now()})
 	require.NoError(t, err)
-	require.Len(t, fired, 1)
-	require.NoError(t, m.RunActions(ctx, s, fired[0], ruleRunners(env)))
+	firing, err := env.DB.RuleFiring.Query().Where(rulefiring.ContactID(contactID), rulefiring.SourceID(sourceID)).OnlyID(ctx)
+	require.NoError(t, err, "the Event fired one Rule")
+	require.Equal(t, []int64{firing}, fired)
+	require.NoError(t, rules.NewRunner(m, ruleEnroller(env)).Run(ctx, s, fired[0]))
 	return env.DB.RuleFiring.GetX(ctx, fired[0])
 }
 
-func resultsOf(t *testing.T, f *ent.RuleFiring) []rules.Result {
-	t.Helper()
-	results, err := rules.DecodeResults(f.Results)
-	require.NoError(t, err)
-	return results
+// resultOutcomes is the outcome of each Result, in the order of the Actions.
+func resultOutcomes(results []ruleaction.Result) []ruleaction.Outcome {
+	return lo.Map(results, func(r ruleaction.Result, _ int) ruleaction.Outcome { return r.Status })
 }
 
 func TestRuleActionAppliesATag(t *testing.T) {
@@ -51,8 +53,10 @@ func TestRuleActionAppliesATag(t *testing.T) {
 
 	f := runFiring(t, env, fixtures.RuleFiringPendingID)
 
-	assert.Equal(t, []string{"rule-clicked"}, tagNames(t, env, fixtures.ContactBobID))
-	assert.Equal(t, []rules.Result{{Type: ruleaction.ApplyTag, Status: rules.Succeeded}}, resultsOf(t, f))
+	tags := tagNames(t, env, fixtures.ContactBobID)
+	assert.Equal(t, []string{"rule-clicked"}, tags)
+	results := f.Results
+	assert.Equal(t, []ruleaction.Result{{Type: ruleaction.ApplyTag, Status: ruleaction.Succeeded}}, results)
 	assert.NotNil(t, f.CompletedAt)
 }
 
@@ -62,11 +66,13 @@ func TestRuleActionsRunInOrder(t *testing.T) {
 	// RuleMultiTrigger applies rule-multi, then removes vip: Alice starts with vip and newsletter.
 	f := runFiring(t, env, fixtures.RuleFiringMultiPendingID)
 
-	assert.Equal(t, []string{"newsletter", "rule-multi"}, tagNames(t, env, fixtures.ContactAliceID))
-	assert.Equal(t, []rules.Result{
-		{Type: ruleaction.ApplyTag, Status: rules.Succeeded},
-		{Type: ruleaction.RemoveTag, Status: rules.Succeeded},
-	}, resultsOf(t, f))
+	tags := tagNames(t, env, fixtures.ContactAliceID)
+	assert.Equal(t, []string{"newsletter", "rule-multi"}, tags)
+	results := f.Results
+	assert.Equal(t, []ruleaction.Result{
+		{Type: ruleaction.ApplyTag, Status: ruleaction.Succeeded},
+		{Type: ruleaction.RemoveTag, Status: ruleaction.Succeeded},
+	}, results)
 }
 
 func TestOneFailedRuleActionDoesNotStopTheNext(t *testing.T) {
@@ -74,12 +80,11 @@ func TestOneFailedRuleActionDoesNotStopTheNext(t *testing.T) {
 
 	f := runFiring(t, env, fixtures.RuleFiringFailThenTagPendingID)
 
-	assert.Equal(t, []string{"rule-after-failure"}, tagNames(t, env, fixtures.ContactBobID))
-	results := resultsOf(t, f)
-	require.Len(t, results, 2)
-	assert.Equal(t, rules.Failed, results[0].Status)
+	tags := tagNames(t, env, fixtures.ContactBobID)
+	assert.Equal(t, []string{"rule-after-failure"}, tags)
+	results := f.Results
+	require.Equal(t, []ruleaction.Outcome{ruleaction.Failed, ruleaction.Succeeded}, resultOutcomes(results))
 	assert.NotEmpty(t, results[0].Detail)
-	assert.Equal(t, rules.Succeeded, results[1].Status)
 	assert.NotNil(t, f.CompletedAt, "a failed Action still lets the Firing finish")
 }
 
@@ -90,11 +95,13 @@ func TestRunningAFinishedFiringAgainChangesNothing(t *testing.T) {
 	f := runFiring(t, env, fixtures.RuleFiringPendingID)
 	env.DB.Tag.Delete().Where(tag.Name("rule-clicked")).ExecX(ctx)
 
-	err := rules.New(env.Cipher, env.Bus, nil, time.Now).RunActions(ctx, s, f.ID, ruleRunners(env))
+	err := rules.NewRunner(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now), ruleEnroller(env)).Run(ctx, s, f.ID)
 
 	require.NoError(t, err)
-	assert.Empty(t, tagNames(t, env, fixtures.ContactBobID), "the Action did not run a second time")
-	assert.Len(t, resultsOf(t, env.DB.RuleFiring.GetX(ctx, f.ID)), 1)
+	tags := tagNames(t, env, fixtures.ContactBobID)
+	assert.Empty(t, tags, "the Action did not run a second time")
+	results := env.DB.RuleFiring.GetX(ctx, f.ID).Results
+	assert.Equal(t, []ruleaction.Result{{Type: ruleaction.ApplyTag, Status: ruleaction.Succeeded}}, results)
 }
 
 func TestRunActionsOfAFiringThatIsGoneDoesNothing(t *testing.T) {
@@ -102,7 +109,7 @@ func TestRunActionsOfAFiringThatIsGoneDoesNothing(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 	env.DB.RuleFiring.Delete().Where(rulefiring.ID(fixtures.RuleFiringPendingID)).ExecX(t.Context())
 
-	err := rules.New(env.Cipher, env.Bus, nil, time.Now).RunActions(t.Context(), s, fixtures.RuleFiringPendingID, ruleRunners(env))
+	err := rules.NewRunner(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now), ruleEnroller(env)).Run(t.Context(), s, fixtures.RuleFiringPendingID)
 
 	assert.NoError(t, err)
 }

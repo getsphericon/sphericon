@@ -15,10 +15,12 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"golang.org/x/tools/go/packages"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
@@ -55,7 +57,8 @@ func generated(t *testing.T) (*token.FileSet, *types.Package) {
 	t.Helper()
 	pkgs, err := loadGenerated()
 	require.NoError(t, err)
-	require.Len(t, pkgs, 1)
+	pkgPaths := lo.Map(pkgs, func(p *packages.Package, _ int) string { return p.PkgPath })
+	require.Equal(t, []string{"github.com/getsphericon/sphericon/ent"}, pkgPaths)
 	require.Empty(t, pkgs[0].Errors)
 	return pkgs[0].Fset, pkgs[0].Types
 }
@@ -375,7 +378,10 @@ func TestTheManifestOfRolesCoversTheGeneratedPackage(t *testing.T) {
 	unlisted := unlistedStateWrites(pkg)
 	unstarted := unstartedBuilders(pkg)
 
-	assert.Greater(t, len(roles), 1000)
+	assert.Subset(t, roles, map[string]string{
+		"Contact_QueryWorkspace": ent.RoleRead,
+		"Contact_Update":         ent.RoleStart,
+	}, "the manifest is read from the generated package")
 	assert.Empty(t, found)
 	assert.Empty(t, unlisted)
 	assert.Empty(t, unstarted)

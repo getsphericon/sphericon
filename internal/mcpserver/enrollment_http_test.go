@@ -17,10 +17,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -56,17 +57,17 @@ func TestMCPEnrollmentsMarkTheKeptResponseUntrusted(t *testing.T) {
 	unfenced := func(ctx context.Context, _ *ent.Scoped, _ int64, effect func(context.Context) error) error {
 		return effect(ctx)
 	}
-	stepper := automations.NewStepExecution(env.Bus, env.OutboundModule(), testhelper.Module[*contacts.Module](env), unfenced, env.Cipher, answering{body: string(body)}, time.Now)
+	stepper := automations.NewStepExecution(env.Bus, testhelper.Module[*outboundmessages.Module](env), testhelper.Module[*contacts.Module](env), unfenced, env.Cipher, answering{body: string(body)}, time.Now)
 	_, err = stepper.ExecuteHTTP(ctx, s, automations.ExecuteHTTPInput{
-		RunID: runID, StepID: env.CurrentStepID(t, runID), Attempt: httpcall.Attempt{Number: 1, Limit: 3, CreatedAt: time.Now()},
+		RunID: runID, StepID: env.CurrentStepID(t, runID), Attempt: jobrun.Attempt{Number: 1, Limit: 3, CreatedAt: time.Now()},
 	})
 	require.NoError(t, err)
 	session := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeEnrollmentsRead))
 
 	res := call(t, session, "enrollments_get", map[string]any{"automationId": testhelper.ID(a.ID), "enrollmentId": testhelper.ID(runID)})
 
-	require.False(t, res.IsError, text(t, res))
-	enrollment := decode(t, text(t, res))
+	require.False(t, res.IsError, res.Text)
+	enrollment := decode(t, res.Text)
 	assert.Equal(t, []any{map[string]any{
 		"name":   "coupon",
 		"status": float64(http.StatusOK),

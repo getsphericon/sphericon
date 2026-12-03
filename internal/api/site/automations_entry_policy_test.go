@@ -30,19 +30,21 @@ func TestSiteEntryPolicyAndCooldownRoundTrip(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{Name: "Post-purchase", Trigger: againTrigger("order.completed", 7200)},
-		siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+		siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
-	read, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: fixtures.AcmePublicID, ID: created.ID})
+	read, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
 	require.NoError(t, err)
 	reset, err := c.SiteAutomationsUpdate(ctx, &siteapi.UpdateAutomationInput{Revision: read.Revision,
 		Trigger: siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger("order.completed"))},
-		siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: created.ID})
+		siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
 	require.NoError(t, err)
 
 	want := `{"kind":"event","action":"order.completed","entryPolicy":"again","cooldown":7200}`
-	assert.JSONEq(t, want, testhelper.JSONOf(t, &read.Draft.Value.Trigger))
-	assert.JSONEq(t, `{"kind":"event","action":"order.completed","entryPolicy":"once","cooldown":3600}`,
-		testhelper.JSONOf(t, &reset.Draft.Value.Trigger), "a Trigger replaces its Entry policy with it")
+	stored := testhelper.JSONOf(t, &read.Draft.Value.Trigger)
+	assert.JSONEq(t, want, stored)
+	replaced := testhelper.JSONOf(t, &reset.Draft.Value.Trigger)
+	assert.JSONEq(t, `{"kind":"event","action":"order.completed","entryPolicy":"once","cooldown":3600}`, replaced,
+		"a Trigger replaces its Entry policy with it")
 }
 
 // A cooldown under an hour is refused on save: the contract bounds it, so the body is a 400 naming
@@ -52,7 +54,7 @@ func TestSiteRefusesACooldownUnderAnHour(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	_, err := c.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{Name: "Too often", Trigger: againTrigger("order.completed", 1800)},
-		siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+		siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
 
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, problem.Detail.Value, "cooldown")
@@ -65,7 +67,7 @@ func TestSiteEnrollmentsShowTheirOrdinal(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	listed, err := c.SiteEnrollmentsList(t.Context(), siteapi.SiteEnrollmentsListParams{
-		WorkspaceId: fixtures.AcmePublicID, AutomationId: siteapi.EntityId(fixtures.AutomationRepeatPurchaseID),
+		WorkspaceId: fixtures.AcmeID, AutomationId: siteapi.EntityId(fixtures.AutomationRepeatPurchaseID),
 	})
 	require.NoError(t, err)
 

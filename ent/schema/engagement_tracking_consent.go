@@ -2,6 +2,7 @@ package schema
 
 import (
 	"entgo.io/ent"
+	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
@@ -24,7 +25,7 @@ type EngagementTrackingConsent struct {
 
 func (EngagementTrackingConsent) Annotations() []schema.Annotation {
 	return []schema.Annotation{
-		WithLowerCheck(TableWithEnumChecks("engagement_tracking_consents", EngagementTrackingConsent{}.Fields()), "destination"),
+		entsql.Annotation{Table: "engagement_tracking_consents"},
 	}
 }
 

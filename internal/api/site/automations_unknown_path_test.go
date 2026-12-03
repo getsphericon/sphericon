@@ -23,7 +23,7 @@ func unknownPathOf(t *testing.T, conditions ...string) bool {
 		require.NoError(t, json.Unmarshal([]byte(doc), &in.Conditions[i]))
 	}
 	res, err := c.SiteAutomationsUnknownPath(t.Context(), &in,
-		siteapi.SiteAutomationsUnknownPathParams{WorkspaceId: fixtures.AcmePublicID})
+		siteapi.SiteAutomationsUnknownPathParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	return res.Needed
 }

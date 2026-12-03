@@ -114,6 +114,11 @@ func logged(t *testing.T, env *testhelper.TestEnv, host string) []trackinghostch
 	return out
 }
 
+// changedDomains are the Tracking domains of the published changes, in the order they were published.
+func changedDomains(changes []*events.TrackingDomainChanged) []int64 {
+	return lo.Map(changes, func(c *events.TrackingDomainChanged, _ int) int64 { return c.TrackingDomainID })
+}
+
 // --- the host a Workspace may set ---
 
 func TestCanonicalHostAcceptsASubdomainOnly(t *testing.T) {
@@ -179,7 +184,8 @@ func TestSettingAHostTheWorkspaceUsesChangesNothing(t *testing.T) {
 	row, err := module(t, env, nil, nil).Set(t.Context(), env.DB.Scoped(fixtures.UmbrellaID), fixtures.TrackingDomainServingHost)
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.TrackingDomainServingID, row.ID)
-	assert.Equal(t, trackingdomain.RoleReplacement, get(t, env, fixtures.TrackingDomainReplacementID).Role)
+	replacement := get(t, env, fixtures.TrackingDomainReplacementID)
+	assert.Equal(t, trackingdomain.RoleReplacement, replacement.Role)
 }
 
 // While the current host serves, a new one waits as the replacement and the pending one it
@@ -191,8 +197,10 @@ func TestSetWhileCurrentServesMakesTheReplacementAndDiscardsThePendingOne(t *tes
 	require.NoError(t, err)
 	assert.Equal(t, trackingdomain.RoleReplacement, row.Role)
 	assert.Equal(t, trackingdomain.StatePending, row.State)
-	assert.True(t, gone(t, env, fixtures.TrackingDomainReplacementID))
-	assert.Equal(t, trackingdomain.RoleCurrent, get(t, env, fixtures.TrackingDomainServingID).Role)
+	replacementGone := gone(t, env, fixtures.TrackingDomainReplacementID)
+	assert.True(t, replacementGone)
+	serving := get(t, env, fixtures.TrackingDomainServingID)
+	assert.Equal(t, trackingdomain.RoleCurrent, serving.Role)
 }
 
 // A current host that does not serve keeps no mail on it: the new one takes its place at once,
@@ -203,8 +211,10 @@ func TestSetWhileCurrentDoesNotServeReplacesItAtOnce(t *testing.T) {
 	row, err := module(t, env, nil, nil).Set(t.Context(), env.DB.Scoped(fixtures.InitechID), "links.initech.test")
 	require.NoError(t, err)
 	assert.Equal(t, trackingdomain.RoleCurrent, row.Role)
-	assert.True(t, gone(t, env, fixtures.TrackingDomainDNSVerifiedID))
-	assert.Equal(t, []trackinghostchange.State{trackinghostchange.StateRemoved}, logged(t, env, fixtures.TrackingDomainDNSVerifiedHost))
+	verifiedGone := gone(t, env, fixtures.TrackingDomainDNSVerifiedID)
+	assert.True(t, verifiedGone)
+	verifiedLog := logged(t, env, fixtures.TrackingDomainDNSVerifiedHost)
+	assert.Equal(t, []trackinghostchange.State{trackinghostchange.StateRemoved}, verifiedLog)
 }
 
 // A retired host set again comes back, and one that still serves takes over at once: the
@@ -216,11 +226,13 @@ func TestSettingARetiredHostThatServesBringsItBackAtOnce(t *testing.T) {
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.TrackingDomainRetiredID, row.ID)
 	assert.Equal(t, trackingdomain.RoleCurrent, row.Role)
-	assert.Equal(t, trackingdomain.RoleRetired, get(t, env, fixtures.TrackingDomainServingID).Role)
-	assert.True(t, gone(t, env, fixtures.TrackingDomainReplacementID))
+	serving := get(t, env, fixtures.TrackingDomainServingID)
+	assert.Equal(t, trackingdomain.RoleRetired, serving.Role)
+	replacementGone := gone(t, env, fixtures.TrackingDomainReplacementID)
+	assert.True(t, replacementGone)
 
 	msgs := env.SystemMail.Messages()
-	require.Len(t, msgs, 1)
+	require.Equal(t, []string{fixtures.UmbrellaOwnerRitaEmail}, testhelper.MailRecipients(msgs))
 	assert.Contains(t, msgs[0].Subject, fixtures.TrackingDomainRetiredHost)
 }
 
@@ -230,11 +242,15 @@ func TestRemovingTheServingCurrentRetiresItAndPromotesTheReplacement(t *testing.
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.UmbrellaID)
 
-	require.NoError(t, module(t, env, nil, nil).Remove(t.Context(), s, fixtures.TrackingDomainServingID))
+	err := module(t, env, nil, nil).Remove(t.Context(), s, fixtures.TrackingDomainServingID)
+	require.NoError(t, err)
 
-	assert.Equal(t, trackingdomain.RoleRetired, get(t, env, fixtures.TrackingDomainServingID).Role)
-	assert.Equal(t, trackingdomain.RoleCurrent, get(t, env, fixtures.TrackingDomainReplacementID).Role)
-	assert.Empty(t, logged(t, env, fixtures.TrackingDomainServingHost), "a retired host is still served")
+	serving := get(t, env, fixtures.TrackingDomainServingID)
+	assert.Equal(t, trackingdomain.RoleRetired, serving.Role)
+	replacement := get(t, env, fixtures.TrackingDomainReplacementID)
+	assert.Equal(t, trackingdomain.RoleCurrent, replacement.Role)
+	servingLog := logged(t, env, fixtures.TrackingDomainServingHost)
+	assert.Empty(t, servingLog, "a retired host is still served")
 	host, err := module(t, env, nil, nil).ServingHost(t.Context(), s)
 	require.NoError(t, err)
 	assert.Empty(t, host, "new mail uses the Instance's host until the replacement serves")
@@ -243,8 +259,10 @@ func TestRemovingTheServingCurrentRetiresItAndPromotesTheReplacement(t *testing.
 func TestRemovingAHostThatNeverServedDeletesIt(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	require.NoError(t, module(t, env, nil, nil).Remove(t.Context(), env.DB.Scoped(fixtures.InitechID), fixtures.TrackingDomainDNSVerifiedID))
-	assert.True(t, gone(t, env, fixtures.TrackingDomainDNSVerifiedID))
+	err := module(t, env, nil, nil).Remove(t.Context(), env.DB.Scoped(fixtures.InitechID), fixtures.TrackingDomainDNSVerifiedID)
+	require.NoError(t, err)
+	verifiedGone := gone(t, env, fixtures.TrackingDomainDNSVerifiedID)
+	assert.True(t, verifiedGone)
 }
 
 func TestRemovingAReplacementOrARetiredHostDeletesIt(t *testing.T) {
@@ -255,10 +273,14 @@ func TestRemovingAReplacementOrARetiredHostDeletesIt(t *testing.T) {
 	require.NoError(t, m.Remove(t.Context(), s, fixtures.TrackingDomainReplacementID))
 	require.NoError(t, m.Remove(t.Context(), s, fixtures.TrackingDomainRetiredID))
 
-	assert.True(t, gone(t, env, fixtures.TrackingDomainReplacementID))
-	assert.True(t, gone(t, env, fixtures.TrackingDomainRetiredID))
-	assert.Equal(t, []trackinghostchange.State{trackinghostchange.StateRemoved}, logged(t, env, fixtures.TrackingDomainRetiredHost))
-	assert.Equal(t, trackingdomain.RoleCurrent, get(t, env, fixtures.TrackingDomainServingID).Role)
+	replacementGone := gone(t, env, fixtures.TrackingDomainReplacementID)
+	assert.True(t, replacementGone)
+	retiredGone := gone(t, env, fixtures.TrackingDomainRetiredID)
+	assert.True(t, retiredGone)
+	retiredLog := logged(t, env, fixtures.TrackingDomainRetiredHost)
+	assert.Equal(t, []trackinghostchange.State{trackinghostchange.StateRemoved}, retiredLog)
+	serving := get(t, env, fixtures.TrackingDomainServingID)
+	assert.Equal(t, trackingdomain.RoleCurrent, serving.Role)
 }
 
 func TestRemovingAnotherWorkspacesHostIsNotFound(t *testing.T) {
@@ -273,9 +295,10 @@ func TestListPutsCurrentThenReplacementThenRetired(t *testing.T) {
 
 	rows, err := module(t, env, nil, nil).List(t.Context(), env.DB.Scoped(fixtures.UmbrellaID))
 	require.NoError(t, err)
-	require.Len(t, rows, 3)
-	assert.Equal(t, []trackingdomain.Role{trackingdomain.RoleCurrent, trackingdomain.RoleReplacement, trackingdomain.RoleRetired},
-		[]trackingdomain.Role{rows[0].Role, rows[1].Role, rows[2].Role})
+	ids := lo.Map(rows, func(r *ent.TrackingDomain, _ int) int64 { return r.ID })
+	require.Equal(t, []int64{fixtures.TrackingDomainServingID, fixtures.TrackingDomainReplacementID, fixtures.TrackingDomainRetiredID}, ids)
+	roles := lo.Map(rows, func(r *ent.TrackingDomain, _ int) trackingdomain.Role { return r.Role })
+	assert.Equal(t, []trackingdomain.Role{trackingdomain.RoleCurrent, trackingdomain.RoleReplacement, trackingdomain.RoleRetired}, roles)
 }
 
 func TestServingHostIsTheCurrentHostOnlyWhileItServes(t *testing.T) {
@@ -303,7 +326,8 @@ func TestVerifyFindsTheCnameAndStopsAtDNSVerifiedWithoutAProbe(t *testing.T) {
 	assert.True(t, clock.Equal(*row.CheckedAt))
 	assert.True(t, clock.Equal(*row.StateChangedAt))
 	assert.Nil(t, row.ServedAt)
-	assert.Equal(t, []trackinghostchange.State{trackinghostchange.StateDNSVerified}, logged(t, env, fixtures.TrackingDomainAcmeHost))
+	acmeLog := logged(t, env, fixtures.TrackingDomainAcmeHost)
+	assert.Equal(t, []trackinghostchange.State{trackinghostchange.StateDNSVerified}, acmeLog)
 }
 
 func TestVerifyWithoutTheCnameStaysPending(t *testing.T) {
@@ -333,7 +357,7 @@ func TestAnAnsweringProbeMakesTheHostServingAndPublishesTheChange(t *testing.T) 
 	assert.True(t, clock.Equal(*row.ServedAt))
 
 	changes := testhelper.Queued[*events.TrackingDomainChanged](t, env, events.NameTrackingDomainChanged)
-	require.Len(t, changes, 1)
+	require.Equal(t, []int64{fixtures.TrackingDomainDNSVerifiedID}, changedDomains(changes))
 	change := changes[0]
 	assert.Equal(t, fixtures.TrackingDomainDNSVerifiedHost, change.Host)
 	assert.EqualValues(t, fixtures.TrackingDomainDNSVerifiedID, change.TrackingDomainID)
@@ -357,7 +381,8 @@ func TestNoSuccessfulProbeNeverServes(t *testing.T) {
 				Verify(t.Context(), env.DB.Scoped(fixtures.InitechID), fixtures.TrackingDomainDNSVerifiedID)
 			require.NoError(t, err)
 			assert.Equal(t, trackingdomain.StateDNSVerified, row.State)
-			assert.Empty(t, env.QueuedEvents(t, events.NameTrackingDomainChanged))
+			changes := env.QueuedEvents(t, events.NameTrackingDomainChanged)
+			assert.Empty(t, changes)
 		})
 	}
 }
@@ -372,8 +397,7 @@ func TestAServingCurrentHostThatStopsAnsweringIsDemotedAndTheOwnersAreTold(t *te
 	assert.Equal(t, trackingdomain.StateDNSVerified, row.State)
 
 	msgs := env.SystemMail.Messages()
-	require.Len(t, msgs, 1)
-	assert.Equal(t, fixtures.UmbrellaOwnerRitaEmail, msgs[0].To)
+	require.Equal(t, []string{fixtures.UmbrellaOwnerRitaEmail}, testhelper.MailRecipients(msgs))
 	assert.Contains(t, msgs[0].Subject, fixtures.TrackingDomainServingHost)
 }
 
@@ -422,7 +446,8 @@ func TestASecondWorkspaceCannotVerifyAHeldHost(t *testing.T) {
 	assert.Equal(t, trackingdomain.StatePending, row.State)
 	require.NotNil(t, row.Reason)
 	assert.Equal(t, trackingdomain.ReasonHostTaken, *row.Reason)
-	assert.Nil(t, get(t, env, fixtures.TrackingDomainServingID).Reason)
+	serving := get(t, env, fixtures.TrackingDomainServingID)
+	assert.Nil(t, serving.Reason)
 
 	// The reason goes with the next check that does not lose the host.
 	row, err = module(t, env, nil, nil).Verify(t.Context(), env.DB.Scoped(fixtures.WayneID), fixtures.TrackingDomainClaimID)
@@ -441,14 +466,15 @@ func TestAReplacementThatServesTakesOverAndRetiresTheCurrentHost(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, trackingdomain.RoleCurrent, row.Role)
 	assert.Equal(t, trackingdomain.StateServing, row.State)
-	assert.Equal(t, trackingdomain.RoleRetired, get(t, env, fixtures.TrackingDomainServingID).Role)
+	serving := get(t, env, fixtures.TrackingDomainServingID)
+	assert.Equal(t, trackingdomain.RoleRetired, serving.Role)
 
 	host, err := m.ServingHost(t.Context(), s)
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.TrackingDomainReplacementHost, host)
 
 	msgs := env.SystemMail.Messages()
-	require.Len(t, msgs, 1)
+	require.Equal(t, []string{fixtures.UmbrellaOwnerRitaEmail}, testhelper.MailRecipients(msgs))
 	assert.Contains(t, msgs[0].Subject, fixtures.TrackingDomainReplacementHost)
 	assert.Contains(t, msgs[0].Text, fixtures.TrackingDomainServingHost)
 }
@@ -494,8 +520,10 @@ func TestAHostThatChangesHandsLeavesTheEarlierWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	wayneOnly := withTXT(fixtures.TrackingDomainClaimHost, mockdns.Zone{TXT: []string{"sphericon-tracking=fixture-wayne-claim"}})
 
-	require.NoError(t, module(t, env, wayneOnly, answering{}).Recheck(t.Context(), fixtures.TrackingDomainServingID))
-	assert.Equal(t, trackingdomain.StatePending, get(t, env, fixtures.TrackingDomainServingID).State)
+	err := module(t, env, wayneOnly, answering{}).Recheck(t.Context(), fixtures.TrackingDomainServingID)
+	require.NoError(t, err)
+	serving := get(t, env, fixtures.TrackingDomainServingID)
+	assert.Equal(t, trackingdomain.StatePending, serving.State)
 
 	row, err := module(t, env, wayneOnly, answering{}).Verify(t.Context(), env.DB.Scoped(fixtures.WayneID), fixtures.TrackingDomainClaimID)
 	require.NoError(t, err)
@@ -520,7 +548,8 @@ func TestATXTResolverFailureChangesNothing(t *testing.T) {
 
 	_, err := m.Verify(t.Context(), env.DB.Scoped(fixtures.UmbrellaID), fixtures.TrackingDomainServingID)
 	require.Error(t, err)
-	assert.Equal(t, trackingdomain.StateServing, get(t, env, fixtures.TrackingDomainServingID).State)
+	serving := get(t, env, fixtures.TrackingDomainServingID)
+	assert.Equal(t, trackingdomain.StateServing, serving.State)
 }
 
 // A retired host whose TXT no longer names its Workspace goes, as one whose CNAME left does.
@@ -528,16 +557,19 @@ func TestARetiredHostWhoseTXTLeftGoes(t *testing.T) {
 	env := testhelper.Setup(t)
 	elsewhere := withTXT(fixtures.TrackingDomainRetiredHost, mockdns.Zone{TXT: []string{"sphericon-tracking=someone-else"}})
 
-	require.NoError(t, module(t, env, elsewhere, down).Recheck(t.Context(), fixtures.TrackingDomainRetiredID))
+	err := module(t, env, elsewhere, down).Recheck(t.Context(), fixtures.TrackingDomainRetiredID)
+	require.NoError(t, err)
 
-	assert.True(t, gone(t, env, fixtures.TrackingDomainRetiredID))
+	retiredGone := gone(t, env, fixtures.TrackingDomainRetiredID)
+	assert.True(t, retiredGone)
 }
 
 // A retired host stays while its CNAME reaches the edge, whatever the probe says.
 func TestARetiredHostStaysWhileItsCnameReachesTheEdge(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	require.NoError(t, module(t, env, atEdge(fixtures.TrackingDomainRetiredHost), down).Recheck(t.Context(), fixtures.TrackingDomainRetiredID))
+	err := module(t, env, atEdge(fixtures.TrackingDomainRetiredHost), down).Recheck(t.Context(), fixtures.TrackingDomainRetiredID)
+	require.NoError(t, err)
 
 	row := get(t, env, fixtures.TrackingDomainRetiredID)
 	assert.Equal(t, trackingdomain.RoleRetired, row.Role)
@@ -550,19 +582,22 @@ func TestARetiredHostStaysWhileItsCnameReachesTheEdge(t *testing.T) {
 func TestARetiredHostWhoseCnameLeftGoes(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	require.NoError(t, module(t, env, nil, answering{}).Recheck(t.Context(), fixtures.TrackingDomainRetiredID))
+	err := module(t, env, nil, answering{}).Recheck(t.Context(), fixtures.TrackingDomainRetiredID)
+	require.NoError(t, err)
 
-	assert.True(t, gone(t, env, fixtures.TrackingDomainRetiredID))
-	assert.Equal(t, []trackinghostchange.State{trackinghostchange.StateRemoved}, logged(t, env, fixtures.TrackingDomainRetiredHost))
+	retiredGone := gone(t, env, fixtures.TrackingDomainRetiredID)
+	assert.True(t, retiredGone)
+	retiredLog := logged(t, env, fixtures.TrackingDomainRetiredHost)
+	assert.Equal(t, []trackinghostchange.State{trackinghostchange.StateRemoved}, retiredLog)
 	msgs := env.SystemMail.Messages()
-	require.Len(t, msgs, 1)
+	require.Equal(t, []string{fixtures.UmbrellaOwnerRitaEmail}, testhelper.MailRecipients(msgs))
 	assert.Contains(t, msgs[0].Subject, fixtures.TrackingDomainRetiredHost)
 }
 
 func TestDueIsEveryVerifiedHostInAnyRole(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	due, err := module(t, env, nil, nil).Due(t.Context())
+	due, err := module(t, env, nil, nil).Due(t.Context(), 100)
 	require.NoError(t, err)
 	ids := lo.Map(due, func(d *ent.TrackingDomain, _ int) int64 { return d.ID })
 	assert.Contains(t, ids, int64(fixtures.TrackingDomainServingID))
@@ -570,6 +605,20 @@ func TestDueIsEveryVerifiedHostInAnyRole(t *testing.T) {
 	assert.Contains(t, ids, int64(fixtures.TrackingDomainRetiredID))
 	assert.NotContains(t, ids, int64(fixtures.TrackingDomainReplacementID))
 	assert.NotContains(t, ids, int64(fixtures.TrackingDomainClaimID))
+}
+
+// A tick takes the hosts checked longest ago: of the five verified hosts, the four checked a day ago
+// come before Brightpath's, checked an hour ago.
+func TestDueTakesTheLeastRecentlyCheckedHostsFirst(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	due, err := module(t, env, nil, nil).Due(t.Context(), 4)
+	require.NoError(t, err)
+	ids := lo.Map(due, func(d *ent.TrackingDomain, _ int) int64 { return d.ID })
+	assert.ElementsMatch(t, []int64{
+		fixtures.TrackingDomainGlobexID, fixtures.TrackingDomainServingID,
+		fixtures.TrackingDomainRetiredID, fixtures.TrackingDomainDNSVerifiedID,
+	}, ids)
 }
 
 // The lifecycle lists six edges: each of the three states moves to both others, and the check
@@ -612,7 +661,7 @@ func TestEveryEdgeOfTheStateLifecycle(t *testing.T) {
 			assert.True(t, clock.Equal(*got.StateChangedAt))
 
 			changes := testhelper.Queued[*events.TrackingDomainChanged](t, env, events.NameTrackingDomainChanged)
-			require.Len(t, changes, 1)
+			require.Equal(t, []int64{c.row.id}, changedDomains(changes))
 			assert.Equal(t, string(c.from), changes[0].From)
 			assert.Equal(t, string(c.to), changes[0].To)
 		})
@@ -635,14 +684,22 @@ func TestAHostIsServedForItsWorkspaceOnceItsDNSIsVerified(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := trackingdomains.New(env.DB, env.Bus, trackingdomains.Config{Now: time.Now})
 
-	assert.Equal(t, int64(fixtures.UmbrellaID), hostWorkspace(t, m, fixtures.TrackingDomainServingHost))
-	assert.Equal(t, int64(fixtures.UmbrellaID), hostWorkspace(t, m, fixtures.TrackingDomainRetiredHost))
-	assert.NotZero(t, hostWorkspace(t, m, fixtures.TrackingDomainDNSVerifiedHost))
-	assert.Equal(t, int64(fixtures.UmbrellaID), hostWorkspace(t, m, strings.ToUpper(fixtures.TrackingDomainServingHost)+"."))
-	assert.Zero(t, hostWorkspace(t, m, fixtures.TrackingDomainReplacementHost), "a pending host is not served")
-	assert.Zero(t, hostWorkspace(t, m, "t.unknown.example"))
-	assert.Zero(t, hostWorkspace(t, m, ""))
+	serving := hostWorkspace(t, m, fixtures.TrackingDomainServingHost)
+	assert.Equal(t, int64(fixtures.UmbrellaID), serving)
+	retired := hostWorkspace(t, m, fixtures.TrackingDomainRetiredHost)
+	assert.Equal(t, int64(fixtures.UmbrellaID), retired)
+	verified := hostWorkspace(t, m, fixtures.TrackingDomainDNSVerifiedHost)
+	assert.Equal(t, int64(fixtures.InitechID), verified)
+	unnormalized := hostWorkspace(t, m, strings.ToUpper(fixtures.TrackingDomainServingHost)+".")
+	assert.Equal(t, int64(fixtures.UmbrellaID), unnormalized)
+	pending := hostWorkspace(t, m, fixtures.TrackingDomainReplacementHost)
+	assert.Zero(t, pending, "a pending host is not served")
+	unknown := hostWorkspace(t, m, "t.unknown.example")
+	assert.Zero(t, unknown)
+	empty := hostWorkspace(t, m, "")
+	assert.Zero(t, empty)
 
 	env.DeleteWorkspace(t, fixtures.UmbrellaID, time.Now())
-	assert.Zero(t, hostWorkspace(t, m, fixtures.TrackingDomainServingHost), "nor is the host of a deleted Workspace")
+	deleted := hostWorkspace(t, m, fixtures.TrackingDomainServingHost)
+	assert.Zero(t, deleted, "nor is the host of a deleted Workspace")
 }

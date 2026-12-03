@@ -6,11 +6,16 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/config"
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/sending/privaterelayranges"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -20,7 +25,7 @@ import (
 )
 
 // Machine engagement (ADR 0053): an open or click made by software is an Event flagged machine and
-// counts nowhere. The hit's user-agent and address are read for the verdict and never kept.
+// stays out of human engagement. The hit's user-agent and address are read for the verdict and never kept.
 
 const (
 	personUA  = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15"
@@ -54,12 +59,13 @@ func clickPathTo(t *testing.T, env *testhelper.TestEnv, messageID int64, dest st
 func onlyEngagement(t *testing.T, env *testhelper.TestEnv, name string) *events.EmailEngagement {
 	t.Helper()
 	got := testhelper.Queued[*events.EmailEngagement](t, env, name)
-	require.Len(t, got, 1, name)
+	messageIDs := lo.Map(got, func(e *events.EmailEngagement, _ int) int64 { return e.OutboundMessageID })
+	require.Equal(t, []int64{fixtures.OutboundMessageTrackingSampleID}, messageIDs, name)
 	e := got[0]
 	return e
 }
 
-func TestAScannerOpenIsAMachineEventAndCountsNowhere(t *testing.T) {
+func TestAScannerOpenIsAMachineEventAndLeavesHumanOpensAtZero(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
@@ -70,7 +76,8 @@ func TestAScannerOpenIsAMachineEventAndCountsNowhere(t *testing.T) {
 	assert.True(t, e.Machine)
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	assert.Nil(t, env.DB.OutboundMessage.GetX(ctx, fixtures.OutboundMessageTrackingSampleID).OpenedAt, "a machine open stamps nothing")
-	assert.Zero(t, figures(t, env, fixtures.BroadcastSentUntrackedID).Opened)
+	stats := figures(t, env, fixtures.BroadcastSentUntrackedID)
+	assert.Zero(t, stats.Opened)
 }
 
 func TestAScannerClickRedirectsAndCountsNowhere(t *testing.T) {
@@ -85,9 +92,11 @@ func TestAScannerClickRedirectsAndCountsNowhere(t *testing.T) {
 	assert.True(t, e.Machine)
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	assert.Nil(t, env.DB.OutboundMessage.GetX(ctx, fixtures.OutboundMessageTrackingSampleID).ClickedAt, "a machine click stamps nothing")
-	assert.Zero(t, figures(t, env, fixtures.BroadcastSentUntrackedID).Clicked)
+	stats := figures(t, env, fixtures.BroadcastSentUntrackedID)
+	assert.Zero(t, stats.Clicked)
 
-	assert.Empty(t, linkClicks(t, env), "a machine click is no row of the link table")
+	perLink := linkClicks(t, env)
+	assert.Empty(t, perLink, "a machine click is no row of the link table")
 }
 
 func TestAHitFromAPrivateRelayRangeIsMachine(t *testing.T) {
@@ -98,11 +107,10 @@ func TestAHitFromAPrivateRelayRangeIsMachine(t *testing.T) {
 	}
 
 	opened := testhelper.Queued[*events.EmailEngagement](t, env, systemevent.EmailOpened)
-	require.Len(t, opened, 2)
-	for _, o := range opened {
-		assert.True(t, o.Machine)
-	}
-	assert.Zero(t, figures(t, env, fixtures.BroadcastSentUntrackedID).Opened)
+	machine := lo.Map(opened, func(e *events.EmailEngagement, _ int) bool { return e.Machine })
+	require.Equal(t, []bool{true, true}, machine)
+	stats := figures(t, env, fixtures.BroadcastSentUntrackedID)
+	assert.Zero(t, stats.Opened)
 }
 
 func TestAPersonsHitIsUnaffected(t *testing.T) {
@@ -112,8 +120,10 @@ func TestAPersonsHitIsUnaffected(t *testing.T) {
 	hit(t, env, openPath(t, env, fixtures.OutboundMessageTrackingSampleID), personUA, personAddr)
 	hit(t, env, clickPathTo(t, env, fixtures.OutboundMessageTrackingSampleID, linkA), personUA, personAddr)
 
-	assert.False(t, onlyEngagement(t, env, systemevent.EmailOpened).Machine)
-	assert.False(t, onlyEngagement(t, env, systemevent.EmailClicked).Machine)
+	open := onlyEngagement(t, env, systemevent.EmailOpened)
+	assert.False(t, open.Machine)
+	click := onlyEngagement(t, env, systemevent.EmailClicked)
+	assert.False(t, click.Machine)
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	msg := env.DB.OutboundMessage.GetX(ctx, fixtures.OutboundMessageTrackingSampleID)
 	assert.NotNil(t, msg.OpenedAt)
@@ -139,8 +149,10 @@ func TestADisplayProxyOpenIsThePersonsAndItsClickIsMachine(t *testing.T) {
 			hit(t, env, openPath(t, env, fixtures.OutboundMessageTrackingSampleID), userAgent, personAddr)
 			hit(t, env, clickPathTo(t, env, fixtures.OutboundMessageTrackingSampleID, linkA), userAgent, personAddr)
 
-			assert.False(t, onlyEngagement(t, env, systemevent.EmailOpened).Machine, "the proxy loaded the images of a message being shown")
-			assert.True(t, onlyEngagement(t, env, systemevent.EmailClicked).Machine, "the proxy also fetches the URLs a message carries")
+			open := onlyEngagement(t, env, systemevent.EmailOpened)
+			assert.False(t, open.Machine, "the proxy loaded the images of a message being shown")
+			click := onlyEngagement(t, env, systemevent.EmailClicked)
+			assert.True(t, click.Machine, "the proxy also fetches the URLs a message carries")
 
 			env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 			msg := env.DB.OutboundMessage.GetX(ctx, fixtures.OutboundMessageTrackingSampleID)
@@ -153,20 +165,36 @@ func TestADisplayProxyOpenIsThePersonsAndItsClickIsMachine(t *testing.T) {
 	}
 }
 
-func TestAMachineOpenOfAnAutomationEmailIsNoFigureOfTheReport(t *testing.T) {
-	env := testhelper.Setup(t)
+func TestAutomationReportsCountRepeatedMachineAndHumanOpensSeparately(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.EventsRetention = 45*24*time.Hour + time.Hour }))
 	const id = fixtures.OutboundMessageAutomationTrackedID
-
-	hit(t, env, openPath(t, env, id), personUA, personAddr)
-	hit(t, env, openPath(t, env, id), scannerUA, personAddr)
+	const automationID = fixtures.AutomationWelcomeSeriesID
+	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead)
+	check := func(human, machine int32) {
+		t.Helper()
+		site := automationReport(t, env, automationID)
+		assert.Equal(t, siteapi.OpenCount{Value: human, Confidence: siteapi.FigureConfidenceLow}, site.Opens)
+		assert.Equal(t, siteapi.OpenCount{Value: machine, Confidence: siteapi.FigureConfidenceLow}, site.MachineOpens)
+		assert.EqualValues(t, 46, site.EventsRetentionDays)
+		external, err := c.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{ID: externalapi.EntityId(automationID)})
+		require.NoError(t, err)
+		assert.Equal(t, externalapi.OpenCount{Value: human, Confidence: externalapi.FigureConfidenceLow}, external.Opens)
+		assert.Equal(t, externalapi.OpenCount{Value: machine, Confidence: externalapi.FigureConfidenceLow}, external.MachineOpens)
+		assert.EqualValues(t, 46, external.EventsRetentionDays)
+	}
+	path := openPath(t, env, id)
+	hit(t, env, path, scannerUA, personAddr)
+	hit(t, env, path, personUA, relayAddr)
+	check(0, 2)
+	hit(t, env, path, personUA, personAddr)
+	hit(t, env, path, personUA, personAddr)
 	hit(t, env, clickPathTo(t, env, id, linkA), personUA, personAddr)
 	hit(t, env, clickPathTo(t, env, id, linkB), scannerUA, personAddr)
-
-	report := automationReport(t, env, fixtures.AutomationWelcomeSeriesID)
-	assert.EqualValues(t, 1, report.Opens)
+	check(2, 2)
+	report := automationReport(t, env, automationID)
 	assert.EqualValues(t, 1, report.Clicks)
-	require.Len(t, report.Links, 1)
-	assert.Equal(t, linkA, report.Links[0].URL)
+	linkURLs := lo.Map(report.Links, func(l siteapi.LinkClicks, _ int) string { return l.URL })
+	assert.Equal(t, []string{linkA}, linkURLs)
 }
 
 func TestAMachineOpenOrClickIsNoMatchOfASegmentCondition(t *testing.T) {
@@ -179,7 +207,7 @@ func TestAMachineOpenOrClickIsNoMatchOfASegmentCondition(t *testing.T) {
 			`,{"kind":"event","action":"` + action + `","operator":"atLeast","times":1}]}`
 		out, err := c.SiteSegmentsPreview(t.Context(), &siteapi.SitePreviewSegmentInput{
 			Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, def)),
-		}, siteapi.SiteSegmentsPreviewParams{WorkspaceId: fixtures.AcmePublicID})
+		}, siteapi.SiteSegmentsPreviewParams{WorkspaceId: fixtures.AcmeID})
 		require.NoError(t, err)
 		res := out
 		return res.Count
@@ -202,7 +230,7 @@ func TestTheEventListLeavesOutMachineEventsUnlessAskedFor(t *testing.T) {
 	list := func(includeMachine bool) *siteapi.SiteEventsListOK {
 		t.Helper()
 		out, err := c.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-			WorkspaceId:    fixtures.AcmePublicID,
+			WorkspaceId:    fixtures.AcmeID,
 			Action:         siteapi.NewOptString(systemevent.EmailOpened),
 			ContactId:      siteapi.NewOptEntityId(siteapi.EntityId(fixtures.ContactAliceID)),
 			IncludeMachine: siteapi.NewOptBool(includeMachine),
@@ -240,27 +268,30 @@ func TestNeitherTheAddressNorTheUserAgentIsStored(t *testing.T) {
 func TestRefreshReplacesTheRangesAndAFailedRefreshKeepsThem(t *testing.T) {
 	env := testhelper.Setup(t)
 	path := openPath(t, env, fixtures.OutboundMessageTrackingSampleID)
-	machineHit := func(addr string) bool {
+	// Each hit adds one open, whose Machine flag is the one expected of it; the opens before it
+	// keep theirs.
+	var want []bool
+	machineHit := func(addr string, machine bool, msg string) {
 		t.Helper()
-		before := len(env.QueuedEvents(t, systemevent.EmailOpened))
 		hit(t, env, path, personUA, addr)
+		want = append(want, machine)
 		opened := testhelper.Queued[*events.EmailEngagement](t, env, systemevent.EmailOpened)
-		require.Len(t, opened, before+1)
-		return opened[before].Machine
+		flags := lo.Map(opened, func(e *events.EmailEngagement, _ int) bool { return e.Machine })
+		require.Equal(t, want, flags, msg)
 	}
-	require.True(t, machineHit(relayAddr), "the fixture range is listed")
-	require.False(t, machineHit(publishedAddr))
+	machineHit(relayAddr, true, "the fixture range is listed")
+	machineHit(publishedAddr, false, "the published range is not listed yet")
 
 	env.PrivateRelay.Fail(errors.New("apple is down"))
 	require.Error(t, testhelper.Module[*privaterelayranges.Detector](env).Refresh(t.Context()))
-	assert.True(t, machineHit(relayAddr), "a failed fetch keeps the old ranges")
+	machineHit(relayAddr, true, "a failed fetch keeps the old ranges")
 
 	env.PrivateRelay.Publish("not a range\n\n")
 	require.Error(t, testhelper.Module[*privaterelayranges.Detector](env).Refresh(t.Context()))
-	assert.True(t, machineHit(relayAddr), "a list with no range keeps the old ranges")
+	machineHit(relayAddr, true, "a list with no range keeps the old ranges")
 
 	env.PrivateRelay.Publish(publishedRowCSV)
 	require.NoError(t, testhelper.Module[*privaterelayranges.Detector](env).Refresh(t.Context()))
-	assert.True(t, machineHit(publishedAddr), "the published range is listed")
-	assert.False(t, machineHit(relayAddr), "the list is replaced as a whole")
+	machineHit(publishedAddr, true, "the published range is listed")
+	machineHit(relayAddr, false, "the list is replaced as a whole")
 }

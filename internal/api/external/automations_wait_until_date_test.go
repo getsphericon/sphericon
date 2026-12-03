@@ -40,13 +40,15 @@ func TestExternalAutomationKeepsAWaitUntilOnADate(t *testing.T) {
 
 	require.NoError(t, err)
 	steps := got.Draft.Value.Steps.Steps
-	require.Len(t, steps, 2)
-	require.Equal(t, externalapi.WaitUntilStepAutomationStepSum, steps[0].OneOf.Type)
-	assert.JSONEq(t, threeDaysBeforeTrialEnds, testhelper.JSONOf(t, &steps[0].OneOf.WaitUntilStep))
+	types := stepTypes(steps)
+	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.WaitUntilStepAutomationStepSum, externalapi.SplitStepAutomationStepSum}, types)
+	waitUntil := testhelper.JSONOf(t, &steps[0].OneOf.WaitUntilStep)
+	assert.JSONEq(t, threeDaysBeforeTrialEnds, waitUntil)
 	nested := steps[1].OneOf.SplitStep.Paths[0].Steps
-	require.Len(t, nested, 1)
-	assert.JSONEq(t, `{"form":"date","field":{"kind":"birthday"},"recurrence":"yearly","offsetDays":0,"localTime":"10:00"}`,
-		testhelper.JSONOf(t, &nested[0].OneOf.WaitUntilStep.Until))
+	nestedTypes := splitPathStepTypes(nested)
+	require.Equal(t, []externalapi.SplitPathStepSumType{externalapi.WaitUntilStepSplitPathStepSum}, nestedTypes)
+	nestedUntil := testhelper.JSONOf(t, &nested[0].OneOf.WaitUntilStep.Until)
+	assert.JSONEq(t, `{"form":"date","field":{"kind":"birthday"},"recurrence":"yearly","offsetDays":0,"localTime":"10:00"}`, nestedUntil)
 }
 
 // The date form is refused at save as a date Trigger is (422, naming the Step): a Custom field the

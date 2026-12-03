@@ -20,6 +20,11 @@ import (
 // the place's tree, and every leaf names a Contact attribute, a Tag, an Event action or a Custom
 // field of the Workspace of s, by a test its type takes. A property test may name any key.
 func (m *Module) CheckWaitForEvent(ctx context.Context, s *ent.Scoped, g conditiontree.WaitForEvent) error {
+	return invalid(m.checkWaitForEvent(ctx, s, g))
+}
+
+// checkWaitForEvent is CheckWaitForEvent, its refusals not yet marked ErrInvalid.
+func (m *Module) checkWaitForEvent(ctx context.Context, s *ent.Scoped, g conditiontree.WaitForEvent) error {
 	tree, err := decode(g.Group, waitPlace)
 	if err != nil {
 		return err
@@ -44,8 +49,14 @@ type WaitForEventInput struct {
 // false when it fails and when it is unknown (an engagement count of a Destination that is not
 // tracked, ADR 0123), so a test the app cannot answer never moves the Enrollment on. The Event's
 // properties are a JSON object bound to the statement, which each property test reads (ADR 0180).
-// A Condition that does not compile is an error; a failure to read is ErrStorage.
+// A Condition that does not compile is ErrInvalid; any other error is a failure to read.
 func (m *Module) Holds(ctx context.Context, s *ent.Scoped, in WaitForEventInput) (bool, error) {
+	v, err := m.holds(ctx, s, in)
+	return v, invalid(err)
+}
+
+// holds is Holds, its refusals not yet marked ErrInvalid.
+func (m *Module) holds(ctx context.Context, s *ent.Scoped, in WaitForEventInput) (bool, error) {
 	tree, err := decode(in.Condition.Group, waitPlace)
 	if err != nil {
 		return false, err
@@ -60,7 +71,7 @@ func (m *Module) Holds(ctx context.Context, s *ent.Scoped, in WaitForEventInput)
 	}
 	holds, err := s.Contact().Query().Where(contact.ID(in.ContactID), held).Exist(ctx)
 	if err != nil {
-		return false, fmt.Errorf("%w: read the Wait for event's Condition: %w", ErrStorage, err)
+		return false, fmt.Errorf("%w: read the Wait for event's Condition: %w", errStorage, err)
 	}
 	return holds, nil
 }

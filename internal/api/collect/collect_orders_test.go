@@ -32,7 +32,8 @@ func TestTheTrackerRefusesAnOrderAmountWithTooManyPlaces(t *testing.T) {
 
 	refused := testhelper.CollectRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Contains(t, refused.Detail.Or(""), "total has more than 2 decimal places")
-	assert.Empty(t, env.QueuedEnvelopes(t, events.NameCollected))
+	collected := env.QueuedEnvelopes(t, events.NameCollected)
+	assert.Empty(t, collected)
 }
 
 func TestTheTrackerTakesAValidOrder(t *testing.T) {
@@ -43,7 +44,8 @@ func TestTheTrackerTakesAValidOrder(t *testing.T) {
 	})
 
 	require.NoError(t, err)
-	assert.Equal(t, 1, env.QueuedCount(t, events.NameCollected, map[string]any{"action": "Order Completed"}))
+	order := env.QueuedOne(t, events.NameCollected, map[string]any{"action": "Order Completed"})
+	assert.Equal(t, "v-1", order.Data["visitorId"])
 }
 
 func TestTheTrackerRefusesAnOrderCompletedWithoutACurrency(t *testing.T) {
@@ -57,7 +59,8 @@ func TestTheTrackerRefusesAnOrderCompletedWithoutACurrency(t *testing.T) {
 
 	refused := testhelper.CollectRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Contains(t, refused.Detail.Or(""), "currency is required")
-	assert.Empty(t, env.QueuedEnvelopes(t, events.NameCollected))
+	collected := env.QueuedEnvelopes(t, events.NameCollected)
+	assert.Empty(t, collected)
 }
 
 func TestTheTrackerRefusesAnUnknownCurrencyCode(t *testing.T) {
@@ -71,5 +74,6 @@ func TestTheTrackerRefusesAnUnknownCurrencyCode(t *testing.T) {
 
 	refused := testhelper.CollectRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Contains(t, refused.Detail.Or(""), `currency "QQQ" is not a known ISO 4217 code`)
-	assert.Empty(t, env.QueuedEnvelopes(t, events.NameCollected))
+	collected := env.QueuedEnvelopes(t, events.NameCollected)
+	assert.Empty(t, collected)
 }

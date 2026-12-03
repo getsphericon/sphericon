@@ -1,0 +1,84 @@
+import { Alert, Button, Stack } from '@mantine/core'
+import type { PasswordInputProps } from '@mantine/core'
+import { startAuthentication } from '@simplewebauthn/browser'
+import { useQuery } from '@tanstack/react-query'
+import type { ReactElement } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import { PasswordField } from '../../components/PasswordField.tsx'
+import { SigninProviders } from '../../components/SigninProviders.tsx'
+import { sitePasskeysListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { sitePasskeysBeginCheck, sitePasskeysFinishCheck } from '../../generated/site/sdk.gen.ts'
+import type { SiteSecondFactorStatus } from '../../generated/site/types.gen.ts'
+import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { Route as securityRoute } from '../../routes/account/security.tsx'
+
+// The browser's side of a fresh Passkey check (ADR 0052): the server's request options, naming
+// the User's own Passkeys, go to the authenticator and its answer goes back. The server then
+// reissues the session with the check, which counts as the proof for a few minutes.
+async function checkPasskey() {
+  const begun = await sitePasskeysBeginCheck({ throwOnError: true })
+  const credential = await startAuthentication({ optionsJSON: begun.data.options })
+  return sitePasskeysFinishCheck({ body: { credential: { ...credential } }, throwOnError: true })
+}
+
+// The proof a User with no password gives where others type the password: a fresh Passkey check
+// when they hold a Passkey, or a fresh sign-in with a provider (ADR 0048, ADR 0052). `hint` says
+// which step needs it. Either proof lands back on the security page with the proof fresh.
+function IdentityProof({ hint }: { hint: string }) {
+  const { t } = useTranslation()
+  const passkeys = useQuery(sitePasskeysListOptions())
+  const check = useResourceMutation({
+    mutation: { mutationFn: checkPasskey },
+    errorTitle: t(($) => $.security.passkeyCheck.errorTitle),
+  })
+  const canCheck = passkeys.data?.available === true && passkeys.data.items.length > 0
+
+  return (
+    <Stack>
+      <Alert color="blue" title={t(($) => $.security.proofTitle)}>
+        {hint}
+      </Alert>
+      {canCheck ? (
+        <Button onClick={() => check.mutate()} loading={check.isPending}>
+          {t(($) => $.security.passkeyCheck.button)}
+        </Button>
+      ) : null}
+      <SigninProviders returnTo={securityRoute.to} separator={false} />
+    </Stack>
+  )
+}
+
+// Where the User stands for a proof, as every list of the security page reports it.
+type ProofStanding = Pick<SiteSecondFactorStatus, 'passwordSet' | 'identityProofFresh'>
+
+// ProofGate is the one rule of what a step that adds or removes a way to sign in asks for (ADR
+// 0052, ADR 0176): a User with a password types it in the step's form, a User with none whose
+// session holds a fresh proof gives nothing more, and one whose proof is stale gives a fresh one
+// first. The step's form gets whether the User is passwordless; `hint` says why the proof is due.
+export function ProofGate({
+  standing,
+  hint,
+  children,
+}: {
+  standing: ProofStanding
+  hint: string
+  children: (passwordless: boolean) => ReactElement
+}) {
+  const passwordless = !standing.passwordSet
+  if (passwordless && !standing.identityProofFresh) {
+    return <IdentityProof hint={hint} />
+  }
+  return children(passwordless)
+}
+
+// The current password of a step's form, shown only to a User who has one.
+export function ProofPasswordField({
+  passwordless,
+  ...props
+}: { passwordless: boolean } & PasswordInputProps) {
+  const { t } = useTranslation()
+  return passwordless ? null : (
+    <PasswordField label={t(($) => $.security.passwordLabel)} required {...props} />
+  )
+}

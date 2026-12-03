@@ -29,7 +29,7 @@ func eventsCommand(env string) *cli.Command {
 			MutuallyExclusiveFlags: []cli.MutuallyExclusiveFlags{{
 				Required: true,
 				Flags: [][]cli.Flag{
-					{&cli.StringFlag{Name: flagWorkspace, Usage: "Workspace public id"}},
+					{&cli.Int64Flag{Name: flagWorkspace, Usage: "Workspace id"}},
 					{&cli.BoolFlag{Name: flagInstance, Usage: "only Instance facts, never Workspace facts"}},
 				},
 			}},
@@ -43,7 +43,7 @@ func eventsCommand(env string) *cli.Command {
 					Name: cmd.String(flagName), EventID: cmd.String(flagEventID),
 					From: cmd.Timestamp(flagFrom), Before: cmd.Timestamp(flagBefore), Limit: cmd.Int(flagLimit),
 				}
-				of := commandline.JournalOf{Instance: cmd.Bool(flagInstance), Workspace: cmd.String(flagWorkspace)}
+				of := commandline.JournalOf{Instance: cmd.Bool(flagInstance), WorkspaceID: cmd.Int64(flagWorkspace)}
 				return history.List(ctx, out(cmd), of, query)
 			}),
 		},
@@ -51,13 +51,13 @@ func eventsCommand(env string) *cli.Command {
 			Name:  "replay",
 			Usage: "queue one report consumer for a bounded recorded-time interval; no publication or external actions",
 			Flags: append(recorded(true),
-				&cli.StringFlag{Name: flagWorkspace, Required: true, Usage: "Workspace public id"},
+				&cli.Int64Flag{Name: flagWorkspace, Required: true, Usage: "Workspace id"},
 				&cli.StringFlag{Name: flagConsumer, Required: true, Usage: "event_message_observation or event_broadcast_unsubscribe"},
 				&cli.IntFlag{Name: flagLimit, Value: events.MaxReplayEntries, Usage: "refuse the whole selection when it exceeds this bound"},
 				&cli.BoolFlag{Name: flagDryRun, Usage: "validate and count without queuing jobs"},
 			),
 			Action: withModule(env, eventHistory, func(ctx context.Context, cmd *cli.Command, history commandline.EventHistory) error {
-				return history.Replay(ctx, out(cmd), cmd.String(flagWorkspace), events.ReplayRequest{
+				return history.Replay(ctx, out(cmd), cmd.Int64(flagWorkspace), events.ReplayRequest{
 					Consumer: cmd.String(flagConsumer), From: cmd.Timestamp(flagFrom), Before: cmd.Timestamp(flagBefore),
 					Limit: cmd.Int(flagLimit), DryRun: cmd.Bool(flagDryRun),
 				})

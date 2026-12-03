@@ -23,7 +23,7 @@ type KnownHost struct {
 
 func (KnownHost) Annotations() []schema.Annotation {
 	return []schema.Annotation{
-		WithLowerCheck(entsql.Annotation{Table: "known_hosts"}, "host"),
+		entsql.Annotation{Table: "known_hosts"},
 	}
 }
 

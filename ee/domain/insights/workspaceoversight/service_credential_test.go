@@ -146,10 +146,12 @@ func TestACredentialExpiresWhenTheClockPassesItsExpiry(t *testing.T) {
 	expiresAt := h.env.DB.ServiceCredential.GetX(t.Context(), fixtures.ServiceCredentialSecondID).ExpiresAt
 	require.NotNil(t, expiresAt)
 
-	assert.Equal(t, http.StatusOK, getIdentity(t, h.env.Internal, second).Code)
+	live := getIdentity(t, h.env.Internal, second)
+	assert.Equal(t, http.StatusOK, live.Code)
 
 	h.clock.Set(expiresAt.Add(time.Second))
-	assert.Equal(t, http.StatusUnauthorized, getIdentity(t, h.env.Internal, second).Code)
+	expired := getIdentity(t, h.env.Internal, second)
+	assert.Equal(t, http.StatusUnauthorized, expired.Code)
 }
 
 func TestTwoActiveCredentialsOfOneServiceWorkAtOnce(t *testing.T) {
@@ -164,22 +166,29 @@ func TestTwoActiveCredentialsOfOneServiceWorkAtOnce(t *testing.T) {
 func TestTheServiceEndpointsAreRateLimitedPerCredential(t *testing.T) {
 	h := newHarness(t, testhelper.WithRateLimits(config.RateLimits{ServicePerMinute: 2}))
 
-	assert.Equal(t, http.StatusOK, getIdentity(t, h.env.Internal, primary).Code)
-	assert.Equal(t, http.StatusOK, getIdentity(t, h.env.Internal, primary).Code)
+	firstCall := getIdentity(t, h.env.Internal, primary)
+	assert.Equal(t, http.StatusOK, firstCall.Code)
+	secondCall := getIdentity(t, h.env.Internal, primary)
+	assert.Equal(t, http.StatusOK, secondCall.Code)
 	limited := getIdentity(t, h.env.Internal, primary)
 	assert.Equal(t, http.StatusTooManyRequests, limited.Code)
 	assert.NotEmpty(t, limited.Header().Get("Retry-After"))
 
-	assert.Equal(t, http.StatusOK, getIdentity(t, h.env.Internal, readOnly).Code, "each credential draws a budget of its own")
+	other := getIdentity(t, h.env.Internal, readOnly)
+	assert.Equal(t, http.StatusOK, other.Code, "each credential draws a budget of its own")
 }
 
 func TestARunOfFailedCredentialsBlocksTheClientAddress(t *testing.T) {
 	h := newHarness(t, testhelper.WithRateLimits(config.RateLimits{FailedAuth: 2}))
 
-	assert.Equal(t, http.StatusUnauthorized, getIdentity(t, h.env.Internal, "garbage").Code)
-	assert.Equal(t, http.StatusUnauthorized, getIdentity(t, h.env.Internal, "garbage").Code)
-	assert.Equal(t, http.StatusTooManyRequests, getIdentity(t, h.env.Internal, "garbage").Code)
-	assert.Equal(t, http.StatusTooManyRequests, getIdentity(t, h.env.Internal, primary).Code, "even a good credential waits out the block")
+	firstFailure := getIdentity(t, h.env.Internal, "garbage")
+	assert.Equal(t, http.StatusUnauthorized, firstFailure.Code)
+	secondFailure := getIdentity(t, h.env.Internal, "garbage")
+	assert.Equal(t, http.StatusUnauthorized, secondFailure.Code)
+	blocked := getIdentity(t, h.env.Internal, "garbage")
+	assert.Equal(t, http.StatusTooManyRequests, blocked.Code)
+	blockedGood := getIdentity(t, h.env.Internal, primary)
+	assert.Equal(t, http.StatusTooManyRequests, blockedGood.Code, "even a good credential waits out the block")
 }
 
 // A write made under a credential is attributed to its name in the Audit log, and the
@@ -199,13 +208,13 @@ func TestAWriteUnderACredentialIsAttributedToItsNameInTheAuditLog(t *testing.T) 
 	assert.Equal(t, strconv.Itoa(fixtures.ServiceCredentialPrimaryID), *stored.ActorID, "a platform identity, masked for customers, keeps its own id")
 
 	console, _ := h.staffSession(t)
-	page := h.auditPage(t, console, fixtures.AcmePublicID, staffeeapi.StaffWorkspaceAuditListParams{})
+	page := h.auditPage(t, console, fixtures.AcmeID, staffeeapi.StaffWorkspaceAuditListParams{})
 	shown, listed := lo.Find(page.Items, func(e staffeeapi.StaffAuditEntryResource) bool { return e.Target.Name.Value == "attributed-tag" })
 	require.True(t, listed, "the StaffMember console lists the entry")
 	assert.Equal(t, staffeeapi.StaffAuditActorKindService, shown.Actor.Kind)
 	assert.Equal(t, fixtures.ServiceCredentialPrimaryName, shown.Actor.Name.Value)
 
-	res, err := h.env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceId: fixtures.AcmePublicID})
+	res, err := h.env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	customerPage := res
 	attributed := lo.Filter(customerPage.Items, func(e siteapi.AuditEntryResource, _ int) bool { return e.Target.Name.Value == "attributed-tag" })
@@ -219,19 +228,21 @@ func TestAWriteUnderACredentialIsAttributedToItsNameInTheAuditLog(t *testing.T) 
 func TestWithoutALicenseNothingIsServedAndTheModuleRefuses(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithoutLicense())
 
-	assert.Equal(t, http.StatusNotFound, getIdentity(t, env.Internal, primary).Code, "the service endpoints are not routed without the license")
-	_, err := env.ServiceCredentials.IssueServiceCredential(t.Context(), servicecredentials.IssueInput{Name: "s", Scopes: []servicecredentials.Scope{servicecredentials.ScopeUsageRead}})
+	internal := getIdentity(t, env.Internal, primary)
+	assert.Equal(t, http.StatusNotFound, internal.Code, "the service endpoints are not routed without the license")
+	_, err := testhelper.Module[*servicecredentials.Module](env).IssueServiceCredential(t.Context(), servicecredentials.IssueInput{Name: "s", Scopes: []servicecredentials.Scope{servicecredentials.ScopeUsageRead}})
 	require.ErrorIs(t, err, servicecredentials.ErrNotLicensed)
-	_, err = env.ServiceCredentials.RotateServiceCredential(t.Context(), fixtures.ServiceCredentialPrimaryID, nil)
+	_, err = testhelper.Module[*servicecredentials.Module](env).RotateServiceCredential(t.Context(), fixtures.ServiceCredentialPrimaryID, nil)
 	require.ErrorIs(t, err, servicecredentials.ErrNotLicensed)
-	require.ErrorIs(t, env.ServiceCredentials.RevokeServiceCredential(t.Context(), fixtures.ServiceCredentialPrimaryID), servicecredentials.ErrNotLicensed)
-	_, err = env.ServiceCredentials.ServiceCredentials(t.Context(), "")
+	require.ErrorIs(t, testhelper.Module[*servicecredentials.Module](env).RevokeServiceCredential(t.Context(), fixtures.ServiceCredentialPrimaryID), servicecredentials.ErrNotLicensed)
+	_, err = testhelper.Module[*servicecredentials.Module](env).ServiceCredentials(t.Context(), "")
 	require.ErrorIs(t, err, servicecredentials.ErrNotLicensed)
-	_, err = env.StaffEnterprise.UsageList(t.Context(), time.Now(), pagination.Params{})
+	_, err = testhelper.Module[*workspaceoversight.Module](env).UsageList(t.Context(), time.Now(), pagination.Params{})
 	require.ErrorIs(t, err, workspaceoversight.ErrNotLicensed)
-	_, err = env.StaffEnterprise.WorkspaceUsage(t.Context(), fixtures.AcmePublicID, time.Now())
+	_, err = testhelper.Module[*workspaceoversight.Module](env).WorkspaceUsage(t.Context(), fixtures.AcmeID, time.Now())
 	require.ErrorIs(t, err, workspaceoversight.ErrNotLicensed)
-	_, err = env.ServiceCredentials.AuthenticateService(t.Context(), primary)
+	_, err = testhelper.Module[*servicecredentials.Module](env).AuthenticateService(t.Context(), primary)
 	require.ErrorIs(t, err, servicecredentials.ErrUnauthorized, "a valid value is refused without the license")
-	assert.Equal(t, http.StatusNotFound, getIdentity(t, env.Server, primary).Code)
+	public := getIdentity(t, env.Server, primary)
+	assert.Equal(t, http.StatusNotFound, public.Code)
 }

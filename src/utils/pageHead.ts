@@ -19,7 +19,6 @@ const titles: Readonly<Record<string, string | undefined>> = {
   '/workspaces/$workspaceId/contacts/$contactId/channels': i18n.t(($) => $.contacts.channelsTitle),
   '/login/second-factor': i18n.t(($) => $.login.secondStepTitle),
   '/': i18n.t(($) => $.nav.overview),
-  '/acceptance': i18n.t(($) => $.acceptance.title),
   '/account': i18n.t(($) => $.profile.title),
   '/account/security': i18n.t(($) => $.security.title),
   '/confirm': i18n.t(($) => $.confirmSubscription.title),
@@ -77,7 +76,6 @@ const titles: Readonly<Record<string, string | undefined>> = {
   '/workspaces/$workspaceId/broadcasts/$broadcastId/report': i18n.t(
     ($) => $.pageTitles.broadcastReport,
   ),
-  '/workspaces/$workspaceId/broadcasts/new': i18n.t(($) => $.broadcasts.createTitle),
   '/workspaces/$workspaceId/captured-messages': i18n.t(($) => $.nav.capturedMessages),
   '/workspaces/$workspaceId/captured-messages/$messageId': i18n.t(
     ($) => $.pageTitles.capturedMessage,

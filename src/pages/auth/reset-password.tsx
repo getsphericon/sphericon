@@ -1,10 +1,11 @@
-import { Button, Group, Stack, Title } from '@mantine/core'
+import { Button, Group, Stack } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { AuthLayout } from '../../components/AuthLayout.tsx'
+import { PageHeader } from '../../components/PageHeader.tsx'
 import { PasswordField } from '../../components/PasswordField.tsx'
 import { siteAuthResetPasswordMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
@@ -16,7 +17,7 @@ export function ResetPasswordPage() {
   const { t } = useTranslation()
   const notify = useNotify()
   const navigate = useNavigate()
-  const { token } = resetPasswordRoute.useSearch()
+  const { token = '' } = resetPasswordRoute.useSearch()
 
   const form = useForm({
     initialValues: { password: '', confirm: '' },
@@ -55,7 +56,7 @@ export function ResetPasswordPage() {
 
   return (
     <AuthLayout maw={420}>
-      <Title order={1}>{t(($) => $.resetPassword.title)}</Title>
+      <PageHeader title={t(($) => $.resetPassword.title)} />
 
       <form onSubmit={form.onSubmit(handleSubmit)}>
         <Stack>

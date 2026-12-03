@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"github.com/itchyny/gojq"
+	"github.com/samber/lo"
 	"github.com/santhosh-tekuri/jsonschema/v6"
 
 	kernelchannels "github.com/getsphericon/sphericon/internal/kernel/channels"
@@ -387,11 +388,7 @@ func parseForm(raw []byte) (any, error) {
 			out[name] = vs[0]
 			continue
 		}
-		list := make([]any, len(vs))
-		for i, v := range vs {
-			list[i] = v
-		}
-		out[name] = list
+		out[name] = lo.ToAnySlice(vs)
 	}
 	return out, nil
 }

@@ -9,6 +9,7 @@ import {
   renderEditor,
   save,
 } from '../../test/automationEditor.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { NO_AUTOMATION_REPORT, NO_REVENUE_PER_RECIPIENT, stepId } from '../../test/payloads.ts'
 
 const UUID = /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/
@@ -31,6 +32,7 @@ test('inserting a Step on an edge puts it there, with an id of its own, edited i
   await screen.getByRole('button', { name: 'Add a step here' }).nth(1).click()
   await screen.getByRole('menuitem', { name: 'Remove tag' }).click()
   await screen.getByRole('textbox', { name: 'Tag' }).fill('lead')
+  await expectAccessible()
   await save(screen)
 
   await expect

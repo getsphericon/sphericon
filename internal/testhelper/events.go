@@ -34,15 +34,16 @@ import (
 // those).
 func (env *TestEnv) QueuedEnvelopes(t *testing.T, names ...string) []events.Envelope {
 	t.Helper()
-	return queuedEnvelopes(t, env.riverClient(t), names)
+	return queuedEnvelopes(t, env.riverClient, names)
 }
 
 func queuedEnvelopes(t *testing.T, rc *river.Client[*sql.Tx], names []string) []events.Envelope {
 	t.Helper()
 	seen := map[string]bool{}
 	var out []events.Envelope
-	for _, args := range listArgs(t, rc, river.NewJobListParams().Queues(events.QueueEvents)) {
-		e := decodeArgs[events.EventJob](t, args).Envelope
+	queued := argsOf[events.EventJob](t, listRows(t, rc, river.NewJobListParams().Queues(events.QueueEvents)))
+	for i := range queued {
+		e := queued[i].Envelope
 		if e.ID == "" || seen[e.ID] || (len(names) > 0 && !slices.Contains(names, e.Name)) {
 			continue
 		}
@@ -101,13 +102,24 @@ func (env *TestEnv) QueuedMessages(t *testing.T, names ...string) []QueuedMessag
 	return out
 }
 
-// QueuedCount counts the queued events named name whose payload has every key/value of match
-// (values compare by their printed form: 42 matches "42").
-func (env *TestEnv) QueuedCount(t *testing.T, name string, match map[string]any) int {
+// QueuedMatching are the queued events named name whose payload has every key/value of match
+// (values compare by their printed form: 42 matches "42"), in the order they were published.
+func (env *TestEnv) QueuedMatching(t *testing.T, name string, match map[string]any) []QueuedMessage {
 	t.Helper()
-	return lo.CountBy(env.QueuedMessages(t, name), func(m QueuedMessage) bool {
+	return lo.Filter(env.QueuedMessages(t, name), func(m QueuedMessage, _ int) bool {
 		return lo.EveryBy(lo.Keys(match), func(k string) bool { return fmt.Sprint(m.Data[k]) == fmt.Sprint(match[k]) })
 	})
+}
+
+// QueuedOne is the one queued event named name whose payload has every key/value of match, as
+// ent's Only is the one row of a query: the test fails when none or more than one matches.
+func (env *TestEnv) QueuedOne(t *testing.T, name string, match map[string]any) QueuedMessage {
+	t.Helper()
+	matching := env.QueuedMatching(t, name, match)
+	require.NotEmptyf(t, matching, "a queued %s matches %v", name, match)
+	ids := lo.Map(matching, func(m QueuedMessage, _ int) string { return m.Envelope.ID })
+	require.Equalf(t, []string{matching[0].Envelope.ID}, ids, "only one queued %s matches %v", name, match)
+	return matching[0]
 }
 
 // FieldChanges is the key and value of each queued contact.field_changed, in the order they were
@@ -161,20 +173,18 @@ func (recordedWorker) Work(context.Context, *river.Job[recordedArgs]) error { re
 
 // recorder is the harness's consumer of every live event (recordedArgs).
 var recorder = events.Consumer{
-	Wants: func(env events.Envelope, _ events.DomainEvent) bool { return !events.IsHistory(env) },
-	Job: func(env events.Envelope, _ events.DomainEvent) river.JobArgs {
-		return recordedArgs{events.EventJob{Envelope: env}}
-	},
+	Wants: func(p events.Published) bool { return !events.IsHistory(p.Envelope) },
+	Job:   events.EnvelopeJob[recordedArgs],
 }
 
 // EventJobs are the envelopes of the queued jobs of an event consumer's kind, oldest first: the
 // events a publish handed that consumer.
 func (env *TestEnv) EventJobs(t *testing.T, kind string) []events.Envelope {
 	t.Helper()
-	queued := env.JobsOf(t, kind)
+	queued := argsOf[events.EventJob](t, env.JobRowsOf(t, kind))
 	out := make([]events.Envelope, 0, len(queued))
-	for _, args := range queued {
-		out = append(out, decodeArgs[events.EventJob](t, args).Envelope)
+	for i := range queued {
+		out = append(out, queued[i].Envelope)
 	}
 	return out
 }
@@ -183,11 +193,11 @@ func (env *TestEnv) EventJobs(t *testing.T, kind string) []events.Envelope {
 // PerformEnqueuedJobs does, and nothing when the consumer's filter left it out.
 func (env *TestEnv) PerformEventJobOf(t *testing.T, args river.JobArgs, published events.Envelope) {
 	t.Helper()
-	env.performEnqueuedJobsWhere(t, true, func(job *rivertype.JobRow) bool {
+	env.performEnqueuedJobs(t, true, func(job *rivertype.JobRow) bool {
 		var queued events.EventJob
 		require.NoError(t, json.Unmarshal(job.EncodedArgs, &queued))
 		return queued.ID == published.ID
-	}, args)
+	}, river.SortOrderAsc, args)
 }
 
 // RetryJobs makes the completed jobs of the kinds of only, and those waiting for their next
@@ -196,7 +206,7 @@ func (env *TestEnv) PerformEventJobOf(t *testing.T, args river.JobArgs, publishe
 func (env *TestEnv) RetryJobs(t *testing.T, only ...river.JobArgs) {
 	t.Helper()
 	require.NotEmpty(t, only)
-	rc := env.riverClient(t)
+	rc := env.riverClient
 	res, err := rc.JobList(t.Context(), river.NewJobListParams().Kinds(kindsOf(only)...).
 		States(rivertype.JobStateCompleted, rivertype.JobStateRetryable).First(maxQueuedJobs))
 	require.NoError(t, err)
@@ -213,20 +223,5 @@ var EditionJobs = []river.JobArgs{eejobs.EntryEventArgs{}, eejobs.ErasureEventAr
 // QueuedDeliveries are the queued webhook deliveries, oldest first.
 func (env *TestEnv) QueuedDeliveries(t *testing.T) []jobs.DeliverWebhookArgs {
 	t.Helper()
-	queued := env.JobsOf(t, jobs.DeliverWebhookArgs{}.Kind())
-	out := make([]jobs.DeliverWebhookArgs, 0, len(queued))
-	for _, args := range queued {
-		out = append(out, decodeArgs[jobs.DeliverWebhookArgs](t, args))
-	}
-	return out
-}
-
-// decodeArgs is a queued job's args, read back as JobsOf returns them, decoded into T.
-func decodeArgs[T any](t *testing.T, args map[string]any) T {
-	t.Helper()
-	encoded, err := json.Marshal(args)
-	require.NoError(t, err)
-	var out T
-	require.NoError(t, json.Unmarshal(encoded, &out))
-	return out
+	return argsOf[jobs.DeliverWebhookArgs](t, env.JobRowsOf(t, jobs.DeliverWebhookArgs{}.Kind()))
 }

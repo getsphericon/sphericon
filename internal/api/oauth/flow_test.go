@@ -51,7 +51,7 @@ func approval(scope string, allowSend bool) siteapi.SiteOAuthDecisionInput {
 		State:         siteapi.NewOptString("xyz"),
 		CodeChallenge: oauth2.S256ChallengeFromVerifier(verifier),
 		Scope:         siteapi.NewOptString(scope),
-		WorkspaceId:   fixtures.AcmePublicID,
+		WorkspaceId:   fixtures.AcmeID,
 		Approve:       true,
 		AllowSend:     siteapi.NewOptBool(allowSend),
 	}
@@ -122,7 +122,7 @@ func TestDenyingConsentSendsAccessDeniedBack(t *testing.T) {
 func TestConsentToAWorkspaceTheUserDoesNotBelongToIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	in := approval("", false)
-	in.WorkspaceId = "Someone1"
+	in.WorkspaceId = 999999
 
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteOAuthDecide(t.Context(), &in)
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
@@ -318,10 +318,12 @@ func assertResourceIndicator(t *testing.T, env *testhelper.TestEnv, mcpResource,
 
 		good := tokenForm(consent(t, env, approval("contacts:read", false)).Query().Get("code"))
 		good.Set("resource", mcpResource)
-		assert.Equal(t, http.StatusOK, exchange(t, env, good).Code)
+		goodRec := exchange(t, env, good)
+		assert.Equal(t, http.StatusOK, goodRec.Code)
 
 		omitted := tokenForm(consent(t, env, approval("contacts:read", false)).Query().Get("code"))
-		assert.Equal(t, http.StatusOK, exchange(t, env, omitted).Code, "a missing resource stays accepted")
+		omittedRec := exchange(t, env, omitted)
+		assert.Equal(t, http.StatusOK, omittedRec.Code, "a missing resource stays accepted")
 	})
 }
 
@@ -381,7 +383,7 @@ func TestStandardMCPClientConnectsThroughOAuth(t *testing.T) {
 				State:         siteapi.NewOptString(q.Get("state")),
 				CodeChallenge: q.Get("code_challenge"),
 				Scope:         siteapi.NewOptString(q.Get("scope")),
-				WorkspaceId:   fixtures.AcmePublicID,
+				WorkspaceId:   fixtures.AcmeID,
 				Approve:       true,
 			})
 			if err != nil {

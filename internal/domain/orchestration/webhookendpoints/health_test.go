@@ -242,7 +242,8 @@ func TestADeliveryThatMeetsAnOwnerDisableLeavesTheRun(t *testing.T) {
 	require.NoError(t, err)
 	release()
 
-	require.NoError(t, testhelper.Receive(t, result, "the delivery recorded"))
+	deliveryErr := testhelper.Receive(t, result, "the delivery recorded")
+	require.NoError(t, deliveryErr)
 	stored, err := scope.WebhookEndpoint().Query().Where(webhookendpoint.ID(inFlight.ID)).WithHealth().Only(t.Context())
 	require.NoError(t, err)
 	assert.NotNil(t, stored.DisabledAt)

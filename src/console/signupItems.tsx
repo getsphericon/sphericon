@@ -10,20 +10,19 @@ import {
   Stack,
   Text,
   TextInput,
-  Title,
 } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconArrowDown, IconArrowUp } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { DataTable } from 'mantine-datatable'
-import type { MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
+import { DataTable } from '../components/DataTable.tsx'
+import { AddButton, PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { TableSkeleton } from '../components/Skeletons.tsx'
-import { TableActions } from '../components/TableActions.tsx'
+import { TableRefresh } from '../components/TableRefresh.tsx'
 import {
   staffSignupItemsCreateMutation,
   staffSignupItemsListOptions,
@@ -150,11 +149,8 @@ function MoveButtons({
 }) {
   const { t } = useTranslation()
   const title = items[index]?.title ?? ''
-  const move = (by: number) => (event: MouseEvent) => {
-    // The row opens the item; a move stays on the list.
-    event.stopPropagation()
-    onMove(swapped(items, index, index + by))
-  }
+  // The row opens the item; a move, a click on a button, stays on the list.
+  const move = (by: number) => () => onMove(swapped(items, index, index + by))
 
   return (
     <Group gap={4} wrap="nowrap">
@@ -265,12 +261,10 @@ export function ConsoleSignupItemsPage() {
   const [opened, { open, close }] = useDisclosure(false)
   return (
     <Stack>
-      <Group justify="space-between">
-        <Title order={1}>{t(($) => $.console.signupItems.title)}</Title>
-        <Button onClick={open}>{t(($) => $.console.signupItems.add.submit)}</Button>
-      </Group>
-      <Text c="dimmed">{t(($) => $.console.signupItems.description)}</Text>
-      <TableActions queryKey={staffSignupItemsListOptions().queryKey} />
+      <PageHeader title={t(($) => $.console.signupItems.title)}>
+        <AddButton label={t(($) => $.console.signupItems.add.submit)} onClick={open} />
+      </PageHeader>
+      <TableRefresh queryKey={staffSignupItemsListOptions().queryKey} />
       <QueryBoundary
         fallback={<TableSkeleton />}
         errorTitle={t(($) => $.console.signupItems.loadError)}

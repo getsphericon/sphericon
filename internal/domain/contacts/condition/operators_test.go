@@ -87,11 +87,12 @@ func TestCustomFieldMustBeInTheWorkspaceCatalogue(t *testing.T) {
 func TestEmptyGroupsMatchEveryoneUnlessNegated(t *testing.T) {
 	env := testhelper.Setup(t)
 
+	everyone := emailsIn(t, env, fixtures.InitrodeID, segmentOf())
 	assert.Equal(t, []string{
 		fixtures.InitrodeOneEmail, fixtures.InitrodeQuoteEmail, fixtures.InitrodeThreeEmail, fixtures.InitrodeTwoEmail,
-	}, emailsIn(t, env, fixtures.InitrodeID, segmentOf()))
-	assert.Empty(t, emailsIn(t, env, fixtures.InitrodeID, conditiontree.Segment{Group: groupOf(conditiontree.And, true)}),
-		"an empty negated group matches no one")
+	}, everyone)
+	noOne := emailsIn(t, env, fixtures.InitrodeID, conditiontree.Segment{Group: groupOf(conditiontree.And, true)})
+	assert.Empty(t, noOne, "an empty negated group matches no one")
 }
 
 // What the tree's type holds but its data does not: a blank Tag name, a Custom field test its type

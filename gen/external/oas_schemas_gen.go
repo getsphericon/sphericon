@@ -7,7 +7,6 @@ import (
 	"io"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 	"github.com/go-faster/errors"
 	"github.com/go-faster/jx"
 )
@@ -2997,8 +2996,12 @@ func (s *AutomationPeriodResults) SetRevenuePerRecipient(val RevenuePerRecipient
 // An automation's engagement figures over its whole history and its results over a period.
 // Ref: #/components/schemas/AutomationReport
 type AutomationReport struct {
-	// Opens recorded on the automation's emails, every open counted; bounded by Event retention.
-	Opens int32 `json:"opens"`
+	// Human opens recorded on the automation's emails, every open counted; bounded by Event retention.
+	Opens OpenCount `json:"opens"`
+	// Machine opens recorded on the automation's emails, every open counted; bounded by Event retention.
+	MachineOpens OpenCount `json:"machineOpens"`
+	// Event retention in whole days; zero when Events are kept forever.
+	EventsRetentionDays int32 `json:"eventsRetentionDays"`
 	// Clicks recorded on the automation's emails, every click counted; bounded by Event retention.
 	Clicks int32 `json:"clicks"`
 	// Messages the provider reported delivered, read from the delivery result stamped on each message; not
@@ -3043,8 +3046,18 @@ type AutomationReport struct {
 }
 
 // GetOpens returns the value of Opens.
-func (s *AutomationReport) GetOpens() int32 {
+func (s *AutomationReport) GetOpens() OpenCount {
 	return s.Opens
+}
+
+// GetMachineOpens returns the value of MachineOpens.
+func (s *AutomationReport) GetMachineOpens() OpenCount {
+	return s.MachineOpens
+}
+
+// GetEventsRetentionDays returns the value of EventsRetentionDays.
+func (s *AutomationReport) GetEventsRetentionDays() int32 {
+	return s.EventsRetentionDays
 }
 
 // GetClicks returns the value of Clicks.
@@ -3113,8 +3126,18 @@ func (s *AutomationReport) GetWaitUntilSteps() []AutomationWaitUntilFigures {
 }
 
 // SetOpens sets the value of Opens.
-func (s *AutomationReport) SetOpens(val int32) {
+func (s *AutomationReport) SetOpens(val OpenCount) {
 	s.Opens = val
+}
+
+// SetMachineOpens sets the value of MachineOpens.
+func (s *AutomationReport) SetMachineOpens(val OpenCount) {
+	s.MachineOpens = val
+}
+
+// SetEventsRetentionDays sets the value of EventsRetentionDays.
+func (s *AutomationReport) SetEventsRetentionDays(val int32) {
+	s.EventsRetentionDays = val
 }
 
 // SetClicks sets the value of Clicks.
@@ -7826,7 +7849,12 @@ type BroadcastReport struct {
 	// broadcast is cancelled.
 	CancelledCount int32 `json:"cancelledCount"`
 	// Tracked messages that were opened; null on a Channel that cannot tell.
-	OpenedCount NilInt32 `json:"openedCount"`
+	OpenedCount NilOpenCount `json:"openedCount"`
+	// Distinct tracked messages opened by a machine. Null when the Channel does not report opens, or when
+	// Events from the start of sending may have expired.
+	MachineOpenedCount NilOpenCount `json:"machineOpenedCount"`
+	// How long Events are kept, in whole days. Zero means they are kept forever.
+	EventsRetentionDays int32 `json:"eventsRetentionDays"`
 	// Tracked messages that were clicked.
 	ClickedCount int32 `json:"clickedCount"`
 	// Messages sent that are not tracked: sent untracked, or whose tracking was withdrawn since (ADR
@@ -7851,7 +7879,7 @@ type BroadcastReport struct {
 	// off email.
 	CapturedCount NilInt32 `json:"capturedCount"`
 	// Unique opens ÷ tracked messages sent (0-1); null on a Channel that reports no opens.
-	OpenRate NilFloat32 `json:"openRate"`
+	OpenRate NilOpenRate `json:"openRate"`
 	// Unique clicks ÷ tracked messages sent (0-1).
 	ClickRate float32 `json:"clickRate"`
 	// Orders credited to the broadcast and their net revenue (ADR 0064).
@@ -7859,6 +7887,11 @@ type BroadcastReport struct {
 	// The broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages
 	// excluded; not revenue per Contact.
 	RevenuePerRecipient RevenuePerRecipient `json:"revenuePerRecipient"`
+	// The email messages sent, split by the Mailbox provider of their recipient domain (ADR 0185): one row
+	// per provider in the table's order, other last, then the row of the domains not yet looked up; the
+	// rows add up to the sent, delivered, bounced, complained and clicked counts. Null off email, and once
+	// message retention has frozen the figures (ADR 0143): the messages the rows are read from are gone.
+	MailboxProviders []MailboxProviderFigures `json:"mailboxProviders"`
 }
 
 // GetStatus returns the value of Status.
@@ -7917,8 +7950,18 @@ func (s *BroadcastReport) GetCancelledCount() int32 {
 }
 
 // GetOpenedCount returns the value of OpenedCount.
-func (s *BroadcastReport) GetOpenedCount() NilInt32 {
+func (s *BroadcastReport) GetOpenedCount() NilOpenCount {
 	return s.OpenedCount
+}
+
+// GetMachineOpenedCount returns the value of MachineOpenedCount.
+func (s *BroadcastReport) GetMachineOpenedCount() NilOpenCount {
+	return s.MachineOpenedCount
+}
+
+// GetEventsRetentionDays returns the value of EventsRetentionDays.
+func (s *BroadcastReport) GetEventsRetentionDays() int32 {
+	return s.EventsRetentionDays
 }
 
 // GetClickedCount returns the value of ClickedCount.
@@ -7962,7 +8005,7 @@ func (s *BroadcastReport) GetCapturedCount() NilInt32 {
 }
 
 // GetOpenRate returns the value of OpenRate.
-func (s *BroadcastReport) GetOpenRate() NilFloat32 {
+func (s *BroadcastReport) GetOpenRate() NilOpenRate {
 	return s.OpenRate
 }
 
@@ -7979,6 +8022,11 @@ func (s *BroadcastReport) GetRevenue() MessageRevenue {
 // GetRevenuePerRecipient returns the value of RevenuePerRecipient.
 func (s *BroadcastReport) GetRevenuePerRecipient() RevenuePerRecipient {
 	return s.RevenuePerRecipient
+}
+
+// GetMailboxProviders returns the value of MailboxProviders.
+func (s *BroadcastReport) GetMailboxProviders() []MailboxProviderFigures {
+	return s.MailboxProviders
 }
 
 // SetStatus sets the value of Status.
@@ -8037,8 +8085,18 @@ func (s *BroadcastReport) SetCancelledCount(val int32) {
 }
 
 // SetOpenedCount sets the value of OpenedCount.
-func (s *BroadcastReport) SetOpenedCount(val NilInt32) {
+func (s *BroadcastReport) SetOpenedCount(val NilOpenCount) {
 	s.OpenedCount = val
+}
+
+// SetMachineOpenedCount sets the value of MachineOpenedCount.
+func (s *BroadcastReport) SetMachineOpenedCount(val NilOpenCount) {
+	s.MachineOpenedCount = val
+}
+
+// SetEventsRetentionDays sets the value of EventsRetentionDays.
+func (s *BroadcastReport) SetEventsRetentionDays(val int32) {
+	s.EventsRetentionDays = val
 }
 
 // SetClickedCount sets the value of ClickedCount.
@@ -8082,7 +8140,7 @@ func (s *BroadcastReport) SetCapturedCount(val NilInt32) {
 }
 
 // SetOpenRate sets the value of OpenRate.
-func (s *BroadcastReport) SetOpenRate(val NilFloat32) {
+func (s *BroadcastReport) SetOpenRate(val NilOpenRate) {
 	s.OpenRate = val
 }
 
@@ -8099,6 +8157,11 @@ func (s *BroadcastReport) SetRevenue(val MessageRevenue) {
 // SetRevenuePerRecipient sets the value of RevenuePerRecipient.
 func (s *BroadcastReport) SetRevenuePerRecipient(val RevenuePerRecipient) {
 	s.RevenuePerRecipient = val
+}
+
+// SetMailboxProviders sets the value of MailboxProviders.
+func (s *BroadcastReport) SetMailboxProviders(val []MailboxProviderFigures) {
+	s.MailboxProviders = val
 }
 
 // Broadcast resource.
@@ -16139,7 +16202,7 @@ func (s *EnrollmentsListOK) SetTotalPages(val int32) {
 	s.TotalPages = val
 }
 
-type EntityId publicid.ID
+type EntityId int64
 
 type EntryCooldown int32
 
@@ -17679,6 +17742,42 @@ func (s *ExportMessagesOKHeaders) SetXNextCursor(val string) {
 // SetResponse sets the value of Response.
 func (s *ExportMessagesOKHeaders) SetResponse(val ExportMessagesOK) {
 	s.Response = val
+}
+
+// How reliably a reported figure describes a recipient's engagement.
+// Ref: #/components/schemas/FigureConfidence
+type FigureConfidence string
+
+const (
+	FigureConfidenceLow FigureConfidence = "low"
+)
+
+// AllValues returns all FigureConfidence values.
+func (FigureConfidence) AllValues() []FigureConfidence {
+	return []FigureConfidence{
+		FigureConfidenceLow,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s FigureConfidence) MarshalText() ([]byte, error) {
+	switch s {
+	case FigureConfidenceLow:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *FigureConfidence) UnmarshalText(data []byte) error {
+	switch FigureConfidence(data) {
+	case FigureConfidenceLow:
+		*s = FigureConfidenceLow
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // A test of one property of the Event or line a filter is about, its key in a field of its own, so a
@@ -20015,6 +20114,163 @@ func (s *MailFromStatus) UnmarshalText(data []byte) error {
 	}
 }
 
+// Who runs a recipient domain's mail, read from where its mail goes (its MX hosts), whatever the
+// domain's name (ADR 0185).
+// Ref: #/components/schemas/MailboxProvider
+type MailboxProvider string
+
+const (
+	MailboxProviderGmail             MailboxProvider = "gmail"
+	MailboxProviderMicrosoftConsumer MailboxProvider = "microsoft_consumer"
+	MailboxProviderMicrosoft365      MailboxProvider = "microsoft_365"
+	MailboxProviderYahoo             MailboxProvider = "yahoo"
+	MailboxProviderIcloud            MailboxProvider = "icloud"
+	MailboxProviderOther             MailboxProvider = "other"
+)
+
+// AllValues returns all MailboxProvider values.
+func (MailboxProvider) AllValues() []MailboxProvider {
+	return []MailboxProvider{
+		MailboxProviderGmail,
+		MailboxProviderMicrosoftConsumer,
+		MailboxProviderMicrosoft365,
+		MailboxProviderYahoo,
+		MailboxProviderIcloud,
+		MailboxProviderOther,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s MailboxProvider) MarshalText() ([]byte, error) {
+	switch s {
+	case MailboxProviderGmail:
+		return []byte(s), nil
+	case MailboxProviderMicrosoftConsumer:
+		return []byte(s), nil
+	case MailboxProviderMicrosoft365:
+		return []byte(s), nil
+	case MailboxProviderYahoo:
+		return []byte(s), nil
+	case MailboxProviderIcloud:
+		return []byte(s), nil
+	case MailboxProviderOther:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *MailboxProvider) UnmarshalText(data []byte) error {
+	switch MailboxProvider(data) {
+	case MailboxProviderGmail:
+		*s = MailboxProviderGmail
+		return nil
+	case MailboxProviderMicrosoftConsumer:
+		*s = MailboxProviderMicrosoftConsumer
+		return nil
+	case MailboxProviderMicrosoft365:
+		*s = MailboxProviderMicrosoft365
+		return nil
+	case MailboxProviderYahoo:
+		*s = MailboxProviderYahoo
+		return nil
+	case MailboxProviderIcloud:
+		*s = MailboxProviderIcloud
+		return nil
+	case MailboxProviderOther:
+		*s = MailboxProviderOther
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The figures of the email messages sent to one Mailbox provider's domains (ADR 0185), each rate
+// beside its denominator as a (numerator, denominator, rate) triple, with no volume floor: a small row
+// reads as small. Display only: no limit reads a row. The provider is read when the figures are read,
+// from where the recipient domain's mail goes, so a domain not yet looked up is in the row of its own
+// until it is.
+// Ref: #/components/schemas/MailboxProviderFigures
+type MailboxProviderFigures struct {
+	// The Mailbox provider; null on the row of the domains not yet looked up (and of the messages whose
+	// address an Erasure cleared).
+	Provider NilMailboxProvider `json:"provider"`
+	// Messages the provider reported delivered over the messages sent.
+	Delivered RateTriple `json:"delivered"`
+	// Messages the provider reported bounced, soft or hard, over the messages sent.
+	Bounced RateTriple `json:"bounced"`
+	// Tracked messages a person clicked, over the tracked messages sent (ADR 0120), as the click rate
+	// counts them.
+	Clicked RateTriple `json:"clicked"`
+	// Messages a recipient complained about, whatever the provider.
+	ComplainedCount int32 `json:"complainedCount"`
+	// Complaints over delivered messages; null on the row of a provider that reports no complaints (only
+	// Microsoft's consumer mail and the Yahoo family do), and on the row of the domains not yet looked up,
+	// never 0.
+	ComplaintRate NilRateTriple `json:"complaintRate"`
+}
+
+// GetProvider returns the value of Provider.
+func (s *MailboxProviderFigures) GetProvider() NilMailboxProvider {
+	return s.Provider
+}
+
+// GetDelivered returns the value of Delivered.
+func (s *MailboxProviderFigures) GetDelivered() RateTriple {
+	return s.Delivered
+}
+
+// GetBounced returns the value of Bounced.
+func (s *MailboxProviderFigures) GetBounced() RateTriple {
+	return s.Bounced
+}
+
+// GetClicked returns the value of Clicked.
+func (s *MailboxProviderFigures) GetClicked() RateTriple {
+	return s.Clicked
+}
+
+// GetComplainedCount returns the value of ComplainedCount.
+func (s *MailboxProviderFigures) GetComplainedCount() int32 {
+	return s.ComplainedCount
+}
+
+// GetComplaintRate returns the value of ComplaintRate.
+func (s *MailboxProviderFigures) GetComplaintRate() NilRateTriple {
+	return s.ComplaintRate
+}
+
+// SetProvider sets the value of Provider.
+func (s *MailboxProviderFigures) SetProvider(val NilMailboxProvider) {
+	s.Provider = val
+}
+
+// SetDelivered sets the value of Delivered.
+func (s *MailboxProviderFigures) SetDelivered(val RateTriple) {
+	s.Delivered = val
+}
+
+// SetBounced sets the value of Bounced.
+func (s *MailboxProviderFigures) SetBounced(val RateTriple) {
+	s.Bounced = val
+}
+
+// SetClicked sets the value of Clicked.
+func (s *MailboxProviderFigures) SetClicked(val RateTriple) {
+	s.Clicked = val
+}
+
+// SetComplainedCount sets the value of ComplainedCount.
+func (s *MailboxProviderFigures) SetComplainedCount(val int32) {
+	s.ComplainedCount = val
+}
+
+// SetComplaintRate sets the value of ComplaintRate.
+func (s *MailboxProviderFigures) SetComplaintRate(val NilRateTriple) {
+	s.ComplaintRate = val
+}
+
 type MaxPerDay int32
 
 type MaxPerSecond int32
@@ -20933,51 +21189,6 @@ func (o NilEventMatcher) Or(d EventMatcher) EventMatcher {
 	return d
 }
 
-// NewNilFloat32 returns new NilFloat32 with value set to v.
-func NewNilFloat32(v float32) NilFloat32 {
-	return NilFloat32{
-		Value: v,
-	}
-}
-
-// NilFloat32 is nullable float32.
-type NilFloat32 struct {
-	Value float32
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilFloat32) SetTo(v float32) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilFloat32) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilFloat32) SetToNull() {
-	o.Null = true
-	var v float32
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilFloat32) Get() (v float32, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilFloat32) Or(d float32) float32 {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewNilFloat64 returns new NilFloat64 with value set to v.
 func NewNilFloat64(v float64) NilFloat64 {
 	return NilFloat64{
@@ -21383,6 +21594,141 @@ func (o NilLocaleTag) Or(d LocaleTag) LocaleTag {
 	return d
 }
 
+// NewNilMailboxProvider returns new NilMailboxProvider with value set to v.
+func NewNilMailboxProvider(v MailboxProvider) NilMailboxProvider {
+	return NilMailboxProvider{
+		Value: v,
+	}
+}
+
+// NilMailboxProvider is nullable MailboxProvider.
+type NilMailboxProvider struct {
+	Value MailboxProvider
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilMailboxProvider) SetTo(v MailboxProvider) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilMailboxProvider) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilMailboxProvider) SetToNull() {
+	o.Null = true
+	var v MailboxProvider
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilMailboxProvider) Get() (v MailboxProvider, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilMailboxProvider) Or(d MailboxProvider) MailboxProvider {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilOpenCount returns new NilOpenCount with value set to v.
+func NewNilOpenCount(v OpenCount) NilOpenCount {
+	return NilOpenCount{
+		Value: v,
+	}
+}
+
+// NilOpenCount is nullable OpenCount.
+type NilOpenCount struct {
+	Value OpenCount
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilOpenCount) SetTo(v OpenCount) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilOpenCount) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilOpenCount) SetToNull() {
+	o.Null = true
+	var v OpenCount
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilOpenCount) Get() (v OpenCount, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilOpenCount) Or(d OpenCount) OpenCount {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilOpenRate returns new NilOpenRate with value set to v.
+func NewNilOpenRate(v OpenRate) NilOpenRate {
+	return NilOpenRate{
+		Value: v,
+	}
+}
+
+// NilOpenRate is nullable OpenRate.
+type NilOpenRate struct {
+	Value OpenRate
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilOpenRate) SetTo(v OpenRate) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilOpenRate) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilOpenRate) SetToNull() {
+	o.Null = true
+	var v OpenRate
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilOpenRate) Get() (v OpenRate, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilOpenRate) Or(d OpenRate) OpenRate {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewNilOptOutVia returns new NilOptOutVia with value set to v.
 func NewNilOptOutVia(v OptOutVia) NilOptOutVia {
 	return NilOptOutVia{
@@ -21512,6 +21858,51 @@ func (o NilProviderLimitSource) Get() (v ProviderLimitSource, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o NilProviderLimitSource) Or(d ProviderLimitSource) ProviderLimitSource {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilRateTriple returns new NilRateTriple with value set to v.
+func NewNilRateTriple(v RateTriple) NilRateTriple {
+	return NilRateTriple{
+		Value: v,
+	}
+}
+
+// NilRateTriple is nullable RateTriple.
+type NilRateTriple struct {
+	Value RateTriple
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilRateTriple) SetTo(v RateTriple) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilRateTriple) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilRateTriple) SetToNull() {
+	o.Null = true
+	var v RateTriple
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilRateTriple) Get() (v RateTriple, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilRateTriple) Or(d RateTriple) RateTriple {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -22224,6 +22615,60 @@ func (s *OnceEnrollmentOccurrenceRecurrence) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// An open count and the confidence in its signal.
+// Ref: #/components/schemas/OpenCount
+type OpenCount struct {
+	Value      int32            `json:"value"`
+	Confidence FigureConfidence `json:"confidence"`
+}
+
+// GetValue returns the value of Value.
+func (s *OpenCount) GetValue() int32 {
+	return s.Value
+}
+
+// GetConfidence returns the value of Confidence.
+func (s *OpenCount) GetConfidence() FigureConfidence {
+	return s.Confidence
+}
+
+// SetValue sets the value of Value.
+func (s *OpenCount) SetValue(val int32) {
+	s.Value = val
+}
+
+// SetConfidence sets the value of Confidence.
+func (s *OpenCount) SetConfidence(val FigureConfidence) {
+	s.Confidence = val
+}
+
+// An open rate and the confidence in its signal.
+// Ref: #/components/schemas/OpenRate
+type OpenRate struct {
+	Value      float32          `json:"value"`
+	Confidence FigureConfidence `json:"confidence"`
+}
+
+// GetValue returns the value of Value.
+func (s *OpenRate) GetValue() float32 {
+	return s.Value
+}
+
+// GetConfidence returns the value of Confidence.
+func (s *OpenRate) GetConfidence() FigureConfidence {
+	return s.Confidence
+}
+
+// SetValue sets the value of Value.
+func (s *OpenRate) SetValue(val float32) {
+	s.Value = val
+}
+
+// SetConfidence sets the value of Confidence.
+func (s *OpenRate) SetConfidence(val FigureConfidence) {
+	s.Confidence = val
 }
 
 // NewOptAuditAction returns new OptAuditAction with value set to v.
@@ -26784,7 +27229,6 @@ const (
 	ProblemCodeEmailVerificationRequired ProblemCode = "email_verification_required"
 	ProblemCodePermissionRequired        ProblemCode = "permission_required"
 	ProblemCodeMigrationsPending         ProblemCode = "migrations_pending"
-	ProblemCodeAcceptancePending         ProblemCode = "acceptance_pending"
 	ProblemCodeRevisionChanged           ProblemCode = "revision_changed"
 	ProblemCodePostalAddressRequired     ProblemCode = "postal_address_required"
 	ProblemCodeConfirmationEmailRequired ProblemCode = "confirmation_email_required"
@@ -26797,7 +27241,6 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodeEmailVerificationRequired,
 		ProblemCodePermissionRequired,
 		ProblemCodeMigrationsPending,
-		ProblemCodeAcceptancePending,
 		ProblemCodeRevisionChanged,
 		ProblemCodePostalAddressRequired,
 		ProblemCodeConfirmationEmailRequired,
@@ -26814,8 +27257,6 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodePermissionRequired:
 		return []byte(s), nil
 	case ProblemCodeMigrationsPending:
-		return []byte(s), nil
-	case ProblemCodeAcceptancePending:
 		return []byte(s), nil
 	case ProblemCodeRevisionChanged:
 		return []byte(s), nil
@@ -26842,9 +27283,6 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodeMigrationsPending:
 		*s = ProblemCodeMigrationsPending
-		return nil
-	case ProblemCodeAcceptancePending:
-		*s = ProblemCodeAcceptancePending
 		return nil
 	case ProblemCodeRevisionChanged:
 		*s = ProblemCodeRevisionChanged
@@ -27552,16 +27990,16 @@ func (s *ProviderLimitWarning) UnmarshalText(data []byte) error {
 	}
 }
 
-// A rate as the (numerator, denominator, rate) triple (ADR 0011), shown as it is, with no display
-// floor: the rate is null only when the denominator is zero, an undefined rate never being reported as
-// 0.
+// A rate as the (numerator, denominator, rate) triple (ADR 0011). The rate is null when it is
+// undefined: when the denominator is zero, and for the Complaint rate while its denominator is under
+// the volume floor (ADR 0185). An undefined rate is never reported as 0; the counts always show.
 // Ref: #/components/schemas/RateTriple
 type RateTriple struct {
 	// Events counted against the rate.
 	Numerator int32 `json:"numerator"`
 	// The population the rate is over.
 	Denominator int32 `json:"denominator"`
-	// Numerator / denominator, null when the denominator is zero, never reported as 0.
+	// Numerator / denominator, null when the rate is undefined, never reported as 0.
 	Rate NilFloat64 `json:"rate"`
 }
 
@@ -31457,8 +31895,9 @@ func (s *SendingDomainRatesListOK) SetTotalPages(val int32) {
 }
 
 // Complaint and bounce rates of one Sending domain over a trailing window (ADR 0011). Complaint rate
-// is complaints / delivered (ADR 0053), undefined with no delivery notice in the window; bounce rate
-// is hard bounces / sent.
+// is complaints / deliveries, both to the mailbox providers that report complaints (Outlook.com and
+// the Yahoo family, ADR 0185), undefined while those deliveries are under the volume floor; bounce
+// rate is hard bounces / sent.
 // Ref: #/components/schemas/SendingDomainRatesResource
 type SendingDomainRatesResource struct {
 	// Sending domain id.
@@ -31467,8 +31906,12 @@ type SendingDomainRatesResource struct {
 	Domain string `json:"domain"`
 	// Trailing window the rates cover, in days.
 	WindowDays int32 `json:"windowDays"`
-	// Complaints over delivered mail; the rate is null when nothing was delivered in the window.
+	// Complaints over deliveries, both to the mailbox providers that report complaints; the rate is null
+	// while those deliveries are under the Instance's floor of reporting deliveries.
 	ComplaintRate RateTriple `json:"complaintRate"`
+	// The share of the window's deliveries the Complaint rate counts: its deliveries over every delivery;
+	// the rate is null when nothing was delivered.
+	ComplaintCoverage RateTriple `json:"complaintCoverage"`
 	// Hard bounces over sent.
 	BounceRate RateTriple `json:"bounceRate"`
 }
@@ -31491,6 +31934,11 @@ func (s *SendingDomainRatesResource) GetWindowDays() int32 {
 // GetComplaintRate returns the value of ComplaintRate.
 func (s *SendingDomainRatesResource) GetComplaintRate() RateTriple {
 	return s.ComplaintRate
+}
+
+// GetComplaintCoverage returns the value of ComplaintCoverage.
+func (s *SendingDomainRatesResource) GetComplaintCoverage() RateTriple {
+	return s.ComplaintCoverage
 }
 
 // GetBounceRate returns the value of BounceRate.
@@ -31516,6 +31964,11 @@ func (s *SendingDomainRatesResource) SetWindowDays(val int32) {
 // SetComplaintRate sets the value of ComplaintRate.
 func (s *SendingDomainRatesResource) SetComplaintRate(val RateTriple) {
 	s.ComplaintRate = val
+}
+
+// SetComplaintCoverage sets the value of ComplaintCoverage.
+func (s *SendingDomainRatesResource) SetComplaintCoverage(val RateTriple) {
+	s.ComplaintCoverage = val
 }
 
 // SetBounceRate sets the value of BounceRate.
@@ -31900,9 +32353,9 @@ type SendingWindowHours struct {
 	// The day, in the recipient's local time.
 	Day Weekday `json:"day"`
 	// The minute of the day it opens.
-	OpensAt MinuteOfDay `json:"opensAt"`
+	StartMinute MinuteOfDay `json:"startMinute"`
 	// The minute of the day it closes, after it opens.
-	ClosesAt MinuteOfDay `json:"closesAt"`
+	EndMinute MinuteOfDay `json:"endMinute"`
 }
 
 // GetDay returns the value of Day.
@@ -31910,14 +32363,14 @@ func (s *SendingWindowHours) GetDay() Weekday {
 	return s.Day
 }
 
-// GetOpensAt returns the value of OpensAt.
-func (s *SendingWindowHours) GetOpensAt() MinuteOfDay {
-	return s.OpensAt
+// GetStartMinute returns the value of StartMinute.
+func (s *SendingWindowHours) GetStartMinute() MinuteOfDay {
+	return s.StartMinute
 }
 
-// GetClosesAt returns the value of ClosesAt.
-func (s *SendingWindowHours) GetClosesAt() MinuteOfDay {
-	return s.ClosesAt
+// GetEndMinute returns the value of EndMinute.
+func (s *SendingWindowHours) GetEndMinute() MinuteOfDay {
+	return s.EndMinute
 }
 
 // SetDay sets the value of Day.
@@ -31925,14 +32378,14 @@ func (s *SendingWindowHours) SetDay(val Weekday) {
 	s.Day = val
 }
 
-// SetOpensAt sets the value of OpensAt.
-func (s *SendingWindowHours) SetOpensAt(val MinuteOfDay) {
-	s.OpensAt = val
+// SetStartMinute sets the value of StartMinute.
+func (s *SendingWindowHours) SetStartMinute(val MinuteOfDay) {
+	s.StartMinute = val
 }
 
-// SetClosesAt sets the value of ClosesAt.
-func (s *SendingWindowHours) SetClosesAt(val MinuteOfDay) {
-	s.ClosesAt = val
+// SetEndMinute sets the value of EndMinute.
+func (s *SendingWindowHours) SetEndMinute(val MinuteOfDay) {
+	s.EndMinute = val
 }
 
 // A test of what sent the message a message's sent, delivery or engagement System event is about (ADR
@@ -33688,13 +34141,13 @@ func (s *SmtpConfigKind) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/SoleOwnedWorkspace
 type SoleOwnedWorkspace struct {
 	// The Workspace id.
-	ID WorkspaceId `json:"id"`
+	ID EntityId `json:"id"`
 	// Display name.
 	Name string `json:"name"`
 }
 
 // GetID returns the value of ID.
-func (s *SoleOwnedWorkspace) GetID() WorkspaceId {
+func (s *SoleOwnedWorkspace) GetID() EntityId {
 	return s.ID
 }
 
@@ -33704,7 +34157,7 @@ func (s *SoleOwnedWorkspace) GetName() string {
 }
 
 // SetID sets the value of ID.
-func (s *SoleOwnedWorkspace) SetID(val WorkspaceId) {
+func (s *SoleOwnedWorkspace) SetID(val EntityId) {
 	s.ID = val
 }
 
@@ -37764,7 +38217,8 @@ type UpdateIntegrationInput struct {
 	MaxPerDay OptNilMaxPerDay           `json:"maxPerDay"`
 	Config    OptIntegrationConfigInput `json:"config"`
 	// Name of a Preset from `presets_list`; null removes it. Changing it requires `params` in full: no
-	// secret carries over. A Telegram or Twilio integration's Preset is fixed.
+	// secret carries over. A Telegram or Twilio integration's Preset is fixed, and no other integration
+	// takes the `telegram` or the `twilio` Preset.
 	Preset OptNilString `json:"preset"`
 	// The Preset's params. A secret that is blank, omitted or `********` stays as saved; a new value
 	// rotates it (the old one stays valid until retired): a Twilio integration's `auth_token` rotates this
@@ -41517,13 +41971,11 @@ func (s *WithinLastTestKind) UnmarshalText(data []byte) error {
 	}
 }
 
-type WorkspaceId string
-
 // The Workspace the token acts in.
 // Ref: #/components/schemas/WorkspaceResource
 type WorkspaceResource struct {
 	// The Workspace id: its short opaque public address.
-	ID WorkspaceId `json:"id"`
+	ID EntityId `json:"id"`
 	// Display name.
 	Name string `json:"name"`
 	// The physical postal address printed in the footer of every marketing email (ADR 0156); null while
@@ -41558,7 +42010,7 @@ type WorkspaceResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *WorkspaceResource) GetID() WorkspaceId {
+func (s *WorkspaceResource) GetID() EntityId {
 	return s.ID
 }
 
@@ -41613,7 +42065,7 @@ func (s *WorkspaceResource) GetRevision() Revision {
 }
 
 // SetID sets the value of ID.
-func (s *WorkspaceResource) SetID(val WorkspaceId) {
+func (s *WorkspaceResource) SetID(val EntityId) {
 	s.ID = val
 }
 

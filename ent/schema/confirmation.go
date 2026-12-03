@@ -28,7 +28,7 @@ type Confirmation struct {
 
 func (Confirmation) Annotations() []schema.Annotation {
 	return []schema.Annotation{
-		WithLowerCheck(TableWithEnumChecks("confirmations", Confirmation{}.Fields()), "destination"),
+		entsql.Annotation{Table: "confirmations"},
 	}
 }
 

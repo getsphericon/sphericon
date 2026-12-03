@@ -42,7 +42,7 @@ func newCappedTexter(t *testing.T) *cappedTexter {
 	account := env.AcmeTwilio(t)
 	confirmSMS(t, env, fixtures.ContactTexterPhone)
 	return &cappedTexter{
-		env: env, clock: c, account: account, stepper: stepperAt(env, env.OutboundModule(), c.Now), start: c.Now(),
+		env: env, clock: c, account: account, stepper: stepperAt(env, testhelper.Module[*outboundmessages.Module](env), c.Now), start: c.Now(),
 	}
 }
 
@@ -63,7 +63,7 @@ func (ct *cappedTexter) broadcastTexts(t *testing.T, n int) {
 	id := int64(ct.account.Integration.ID)
 	for range n {
 		ct.texted++
-		res, err := ct.env.OutboundModule().Send(t.Context(), ct.env.DB.Scoped(fixtures.AcmeID), outboundmessages.Request{
+		res, err := testhelper.Module[*outboundmessages.Module](ct.env).Send(t.Context(), ct.env.DB.Scoped(fixtures.AcmeID), outboundmessages.Request{
 			Ref: outboundmessages.BroadcastRef{BroadcastID: fixtures.BroadcastSmsSentID}, Key: fmt.Sprintf("cap:broadcast:%d", ct.texted),
 			Destination: *c.Phone, Contact: c, Content: outboundmessages.SMSContent{Text: "Sale"}, IntegrationID: &id,
 		})
@@ -72,11 +72,14 @@ func (ct *cappedTexter) broadcastTexts(t *testing.T, n int) {
 	}
 }
 
-// nextStepAt is when the one queued step job is due.
+// nextStepAt is when the one queued step job, that of the text of ContactTexter's Enrollment, is
+// due.
 func (ct *cappedTexter) nextStepAt(t *testing.T) time.Time {
 	t.Helper()
+	textJob := stepJob(t, ct.env, fixtures.AutomationRunJobsSMSHiThenTagTexterID, 0)
+	queued := queuedSteps(t, ct.env)
+	require.Equal(t, []map[string]any{textJob}, queued, "the text step's job is the one queued")
 	at := ct.env.JobSchedules(t, automations.RunStepArgs{}.Kind())
-	require.Len(t, at, 1)
 	return at[0]
 }
 
@@ -93,7 +96,8 @@ func TestAnAutomationTextOverTheCapWaitsAtItsStepUntilAPlaceFrees(t *testing.T) 
 	runID := ct.queueText(t)
 	waitedFrom := ct.clock.Now()
 
-	require.True(t, ct.env.RunNextStep(t, ct.stepper))
+	stepped := ct.env.RunNextStep(t, ct.stepper)
+	require.True(t, stepped)
 
 	due := ct.nextStepAt(t)
 	release := ct.start.Add(24 * time.Hour)
@@ -101,20 +105,21 @@ func TestAnAutomationTextOverTheCapWaitsAtItsStepUntilAPlaceFrees(t *testing.T) 
 	assert.Less(t, due.Sub(release), time.Minute, "with no more than a minute of jitter")
 	waiting := ct.env.DB.AutomationRun.GetX(ctx, runID)
 	assert.Equal(t, automationrun.StatusActive, waiting.Status)
-	assert.Equal(t, ct.env.StepIDAt(t, runID, 0), lo.FromPtr(waiting.CurrentStepID), "the Enrollment waits at its step")
+	textStep := ct.env.StepIDAt(t, runID, 0)
+	assert.Equal(t, textStep, lo.FromPtr(waiting.CurrentStepID), "the Enrollment waits at its step")
 	require.NotNil(t, waiting.DeferredSince)
 	assert.WithinDuration(t, waitedFrom, *waiting.DeferredSince, time.Microsecond)
 	assert.Equal(t, deferralcause.FrequencyCap, lo.FromPtr(waiting.DeferralCause))
 	require.NotNil(t, waiting.ResumeAt)
 	assert.WithinDuration(t, due, *waiting.ResumeAt, time.Microsecond, "until when it waits")
-	assert.Len(t, ct.env.Twilio.Messages(), 3, "the Automation's text is not sent yet")
+	early := textBodies(ct.env.Twilio.Messages())
+	assert.Equal(t, []string{"Sale", "Sale", "Sale"}, early, "the Automation's text is not sent yet")
 
 	ct.clock.Set(due)
 	ct.env.RunQueuedSteps(t, ct.stepper)
 
-	texts := ct.env.Twilio.Messages()
-	require.Len(t, texts, 4)
-	assert.Contains(t, texts[3].Body, "Hi")
+	texts := textBodies(ct.env.Twilio.Messages())
+	require.Equal(t, []string{"Sale", "Sale", "Sale", "Hi"}, texts)
 	done := ct.env.DB.AutomationRun.GetX(ctx, runID)
 	assert.Equal(t, automationrun.StatusCompleted, done.Status)
 	msg := ct.env.DB.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
@@ -132,11 +137,13 @@ func TestAnAutomationTextWhosePlaceNeverFreesIsSkippedAtTheBoundAndMovesOn(t *te
 	ct.clock.Advance(time.Hour)
 	runID := ct.queueText(t)
 	waitedFrom := ct.clock.Now()
-	require.True(t, ct.env.RunNextStep(t, ct.stepper))
+	stepped := ct.env.RunNextStep(t, ct.stepper)
+	require.True(t, stepped)
 	ct.clock.Set(ct.nextStepAt(t))
 	ct.broadcastTexts(t, 3)
 
-	require.True(t, ct.env.RunNextStep(t, ct.stepper))
+	stepped = ct.env.RunNextStep(t, ct.stepper)
+	require.True(t, stepped)
 
 	bound := waitedFrom.Add(24 * time.Hour)
 	due := ct.nextStepAt(t)
@@ -144,16 +151,19 @@ func TestAnAutomationTextWhosePlaceNeverFreesIsSkippedAtTheBoundAndMovesOn(t *te
 	assert.Less(t, due.Sub(bound), time.Minute)
 
 	ct.clock.Set(due)
-	require.True(t, ct.env.RunNextStep(t, ct.stepper))
+	stepped = ct.env.RunNextStep(t, ct.stepper)
+	require.True(t, stepped)
 
 	moved := ct.env.DB.AutomationRun.GetX(ctx, runID)
 	assert.Equal(t, automationrun.StatusActive, moved.Status)
-	assert.Equal(t, ct.env.StepIDAt(t, runID, 1), lo.FromPtr(moved.CurrentStepID), "the Enrollment moves to its next step")
+	tagStep := ct.env.StepIDAt(t, runID, 1)
+	assert.Equal(t, tagStep, lo.FromPtr(moved.CurrentStepID), "the Enrollment moves to its next step")
 	assert.Nil(t, moved.DeferredSince, "and no longer waits")
 	skipped := ct.env.DB.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
 	assert.Equal(t, outboundmessage.StatusSkipped, skipped.Status)
 	assert.Equal(t, skipreason.FrequencyCap, lo.FromPtr(skipped.SkippedReason))
 	require.NotNil(t, skipped.DeferredSince)
 	assert.WithinDuration(t, waitedFrom, *skipped.DeferredSince, time.Microsecond)
-	assert.Len(t, ct.env.Twilio.Messages(), 6, "only the Broadcast texts went")
+	texts := textBodies(ct.env.Twilio.Messages())
+	assert.Equal(t, []string{"Sale", "Sale", "Sale", "Sale", "Sale", "Sale"}, texts, "only the Broadcast texts went")
 }

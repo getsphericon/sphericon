@@ -4,7 +4,9 @@ import (
 	"net/http"
 	"net/url"
 	"testing"
+	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"golang.org/x/oauth2"
@@ -13,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/oauthcode"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/timezone"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -20,7 +23,7 @@ func TestSiteContactsErrorBranches(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	acme, foreign := siteapi.WorkspaceId(fixtures.AcmePublicID), siteapi.WorkspaceId(fixtures.GlobexPublicID)
+	acme, foreign := siteapi.EntityId(fixtures.AcmeID), siteapi.EntityId(fixtures.GlobexID)
 	alice := idStr(fixtures.ContactAliceID)
 	missing := idStr(99999)
 
@@ -65,8 +68,13 @@ func TestSiteContactsErrorBranches(t *testing.T) {
 }
 
 func TestSiteAnalyticsRangesAndEmptyWorkspace(t *testing.T) {
-	env := testhelper.Setup(t)
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	// The report runs on the instant the fixtures count from, so its days are known.
+	clock.Set(env.FixturesNow())
 	ctx := t.Context()
+	loc, err := timezone.Location(env.DB.Workspace.GetX(ctx, fixtures.GlobexID).Timezone)
+	require.NoError(t, err)
 
 	// Globex has no delivery rows: every rate is 0 (zero denominators), and the
 	// series is zero-filled for the whole window.
@@ -80,23 +88,25 @@ func TestSiteAnalyticsRangesAndEmptyWorkspace(t *testing.T) {
 		{siteapi.SiteAnalyticsRange90d, 90},
 	} {
 		res, err := jane.SiteAnalyticsOverview(ctx, siteapi.SiteAnalyticsOverviewParams{
-			WorkspaceId: fixtures.GlobexPublicID, Range: siteapi.NewOptSiteAnalyticsRange(tc.r),
+			WorkspaceId: fixtures.GlobexID, Range: siteapi.NewOptSiteAnalyticsRange(tc.r),
 		})
 		require.NoError(t, err)
 		ov := res
-		assert.Len(t, ov.Timeseries, tc.days, string(tc.r))
+		dates := lo.Map(ov.Timeseries, func(p siteapi.SiteAnalyticsPoint, _ int) string { return p.Date })
+		assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().In(loc), tc.days), dates, string(tc.r))
 		// Globex's one marketing message (a usage fixture, sent an hour ago) is in every cohort, unengaged.
 		assert.Equal(t, int32(1), ov.Current.Email.SentCount)
-		assert.Zero(t, ov.Current.Email.OpenedCount)
-		assert.Zero(t, ov.Current.Email.OpenRate)
+		assert.Zero(t, ov.Current.Email.OpenedCount.Value)
+		assert.Zero(t, ov.Current.Email.OpenRate.Value)
 		assert.Zero(t, ov.Current.Email.ClickRate)
-		assert.Zero(t, ov.Current.Email.ClickToOpenRate)
+		assert.Zero(t, ov.Current.Email.ClickToOpenRate.Value)
 	}
 
 	// No range given defaults to 7 days.
-	def, err := jane.SiteAnalyticsOverview(ctx, siteapi.SiteAnalyticsOverviewParams{WorkspaceId: fixtures.GlobexPublicID})
+	def, err := jane.SiteAnalyticsOverview(ctx, siteapi.SiteAnalyticsOverviewParams{WorkspaceId: fixtures.GlobexID})
 	require.NoError(t, err)
-	assert.Len(t, def.Timeseries, 7)
+	defaultDates := lo.Map(def.Timeseries, func(p siteapi.SiteAnalyticsPoint, _ int) string { return p.Date })
+	assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().In(loc), 7), defaultDates)
 }
 
 func TestSiteOAuthConsentErrorBranches(t *testing.T) {
@@ -125,14 +135,14 @@ func TestSiteOAuthConsentErrorBranches(t *testing.T) {
 
 	in := func() *siteapi.SiteOAuthDecisionInput {
 		return &siteapi.SiteOAuthDecisionInput{
-			ClientId: clientID, RedirectUri: redirect, WorkspaceId: fixtures.AcmePublicID, Approve: true,
+			ClientId: clientID, RedirectUri: redirect, WorkspaceId: fixtures.AcmeID, Approve: true,
 			CodeChallenge: oauth2.S256ChallengeFromVerifier(verifier),
 		}
 	}
 
 	// Decide: foreign workspace, unknown client, bad redirect, bad PKCE, bad scope.
 	foreignIn := in()
-	foreignIn.WorkspaceId = fixtures.GlobexPublicID
+	foreignIn.WorkspaceId = fixtures.GlobexID
 	_, err = owner.SiteOAuthDecide(ctx, foreignIn)
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	unknown := in()
@@ -151,9 +161,9 @@ func TestSiteOAuthConsentErrorBranches(t *testing.T) {
 	badScope.Scope = siteapi.NewOptString("bogus")
 	_, err = owner.SiteOAuthDecide(ctx, badScope)
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	codes, err := env.DB.OAuthCode.Query().Where(oauthcode.WorkspaceID(fixtures.AcmeID), oauthcode.IDNEQ(fixtures.OAuthCodeAcmeID)).Count(ctx)
+	codes, err := env.DB.OAuthCode.Query().Where(oauthcode.WorkspaceID(fixtures.AcmeID), oauthcode.IDNEQ(fixtures.OAuthCodeAcmeID)).IDs(ctx)
 	require.NoError(t, err)
-	assert.Zero(t, codes, "rejected decisions mint no code")
+	assert.Empty(t, codes, "rejected decisions mint no code")
 
 	// A denial redirects with access_denied and mints no code.
 	deny := in()

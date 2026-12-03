@@ -3,7 +3,6 @@ package outboundmessages_test
 import (
 	"encoding/json"
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -17,7 +16,7 @@ import (
 func TestSendTransactionalRefusesARequestThatCannotBeSent(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	m := newModule(env, time.Now)
+	m := newModule(env)
 	acme := env.DB.Scoped(fixtures.AcmeID)
 
 	_, err := m.SendTransactional(ctx, acme, outboundmessages.TransactionalRequest{TemplateID: fixtures.TemplateWithVariablesID, Destination: "  "})
@@ -34,9 +33,9 @@ func TestSendTransactionalRefusesARequestThatCannotBeSent(t *testing.T) {
 	require.ErrorIs(t, err, outboundmessages.ErrTransactionalInvalidVariables)
 	require.ErrorContains(t, err, `variable "name"`)
 
-	left, err := env.DB.OutboundMessage.Query().Where(outboundmessage.Destination("a@example.com")).Count(ctx)
+	left, err := env.DB.OutboundMessage.Query().Where(outboundmessage.Destination("a@example.com")).IDs(ctx)
 	require.NoError(t, err)
-	assert.Zero(t, left, "a refused request leaves no send record")
+	assert.Empty(t, left, "a refused request leaves no send record")
 }
 
 // A Transactional send goes to the normalized address with the Template's current content, and is
@@ -45,7 +44,7 @@ func TestSendTransactionalSendsTheTemplateToTheNormalizedAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	res, err := newModule(env, time.Now).SendTransactional(ctx, env.DB.Scoped(fixtures.AcmeID), outboundmessages.TransactionalRequest{
+	res, err := newModule(env).SendTransactional(ctx, env.DB.Scoped(fixtures.AcmeID), outboundmessages.TransactionalRequest{
 		TemplateID: fixtures.TemplateWithVariablesID, Destination: "  Receipt@Example.com ",
 	})
 	require.NoError(t, err)
@@ -64,7 +63,7 @@ func TestSendTransactionalSendsTheTemplateToTheNormalizedAddress(t *testing.T) {
 func TestSendTransactionalReplaysAKeyOnlyForTheSameRequest(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	m := newModule(env, time.Now)
+	m := newModule(env)
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	request := func(destination, vars string, track bool) outboundmessages.TransactionalRequest {
 		var variables map[string]json.RawMessage
@@ -91,7 +90,7 @@ func TestSendTransactionalReplaysAKeyOnlyForTheSameRequest(t *testing.T) {
 			require.ErrorIs(t, err, outboundmessages.ErrTransactionalKeyReused)
 		})
 	}
-	sent, err := env.DB.OutboundMessage.Query().Where(outboundmessage.IdempotencyKey("transactional:order-42")).Count(ctx)
+	sent, err := env.DB.OutboundMessage.Query().Where(outboundmessage.IdempotencyKey("transactional:order-42")).IDs(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, 1, sent)
+	assert.Equal(t, []int64{first.MessageID}, sent)
 }

@@ -1,13 +1,10 @@
 package automations
 
 import (
-	"bytes"
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"slices"
-	"strings"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -19,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
@@ -64,12 +60,9 @@ func validateWaitForEvent(st *automationstep.Step, w automationstep.WaitForEvent
 			if problem := matcherProblem(matcher); problem != "" {
 				return refuse(st, "an awaited event: "+problem)
 			}
-			same, err := sameMatcherIn(seen, matcher)
-			if err != nil {
-				return err
-			}
-			if same {
-				return refuse(st, fmt.Sprintf("it awaits %q with the same filter twice", strings.TrimSpace(matcher.Action)))
+			matcher = normalizeMatcher(matcher)
+			if slices.ContainsFunc(seen, func(o eventmatcher.Matcher) bool { return sameMatcher(o, matcher) }) {
+				return refuse(st, fmt.Sprintf("it awaits %q with the same filter twice", matcher.Action))
 			}
 			seen = append(seen, matcher)
 		}
@@ -78,28 +71,6 @@ func validateWaitForEvent(st *automationstep.Step, w automationstep.WaitForEvent
 		return refuse(st, "a wait for event needs what it waits for")
 	}
 	return nil
-}
-
-// sameMatcherIn reports whether one of seen is m: the same action, trimmed, and the same filter or
-// none. Two matchers of one action with different filters are two things to wait for.
-func sameMatcherIn(seen []eventmatcher.Matcher, m eventmatcher.Matcher) (bool, error) {
-	filter, err := json.Marshal(m.Filter)
-	if err != nil {
-		return false, err
-	}
-	for _, other := range seen {
-		if strings.TrimSpace(other.Action) != strings.TrimSpace(m.Action) {
-			continue
-		}
-		otherFilter, err := json.Marshal(other.Filter)
-		if err != nil {
-			return false, err
-		}
-		if bytes.Equal(otherFilter, filter) {
-			return true, nil
-		}
-	}
-	return false, nil
 }
 
 // checkWaits checks what each Wait for event of the tree awaits against the Workspace: a matcher's
@@ -120,22 +91,9 @@ func (m *Module) checkWaits(ctx context.Context, s *ent.Scoped, steps automation
 		if cond == nil {
 			continue
 		}
-		if size := cond.Size(); size > rules.MaxConditionNodes {
-			return refuse(st, fmt.Sprintf("a condition has at most %d groups and tests, this one has %d", rules.MaxConditionNodes, size))
-		}
-		err := m.conditions.CheckWaitForEvent(ctx, s, *cond)
-		if errors.Is(err, condition.ErrStorage) {
+		check := func() error { return m.conditions.CheckWaitForEvent(ctx, s, *cond) }
+		if err := m.checkCondition(ctx, s, st, cond.Group, check, "", "the condition: "); err != nil {
 			return err
-		}
-		if err != nil {
-			return refuse(st, "the condition: "+err.Error())
-		}
-		unknown, err := m.senders.Unknown(ctx, s, condition.NamedSenders(cond.Group))
-		if err != nil {
-			return err
-		}
-		if unknown != nil {
-			return ErrUnknownSender.With(fmt.Sprintf("step %s (%s): the condition: %s", st.ID, st.Kind(), unknown.Missing()))
 		}
 	}
 	return nil
@@ -244,9 +202,9 @@ func anyMatcher(matchers []eventmatcher.Matcher) (predicate.Event, error) {
 // conditionHolds reports whether the Wait for event's Condition, if any, holds for the
 // Enrollment's Contact now, its property tests reading the Event the Enrollment began with and the
 // copies of the Events its earlier Wait for event Steps of index arrived on (ADR 0136): false and
-// unknown are no match (ADR 0124). A failure to read is condition.ErrStorage; any other error is a
-// Condition that no longer compiles (a Custom field it tests was retyped since), which fails the
-// Enrollment, as a Branch's does.
+// unknown are no match (ADR 0124). A Condition that no longer compiles (a Custom field it tests was
+// retyped since) is condition.ErrInvalid, which fails the Enrollment, as a Branch's does; any other
+// error is a failure to read.
 func (m *StepExecution) conditionHolds(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, index *automationstep.Index, w automationstep.WaitForEvent) (bool, error) {
 	cond := w.Condition()
 	if cond == nil {
@@ -254,7 +212,7 @@ func (m *StepExecution) conditionHolds(ctx context.Context, s *ent.Scoped, run *
 	}
 	kept, err := keptFor(ctx, s, run.ID, index, cond.Group)
 	if err != nil {
-		return false, fmt.Errorf("%w: read the kept events: %w", condition.ErrStorage, err)
+		return false, fmt.Errorf("read the kept events: %w", err)
 	}
 	return m.conditions.Holds(ctx, s, condition.WaitForEventInput{ContactID: run.ContactID, Condition: *cond, Properties: run.EventProperties, Awaited: kept.awaited})
 }
@@ -371,11 +329,11 @@ func (m *StepExecution) timeout(ctx context.Context, s *ent.Scoped, run *ent.Aut
 	taken := pathTaken{id: w.TimedOut.ID}
 	if arrival != nil {
 		holds, err := m.conditionHolds(ctx, s, run, at.index, w)
-		if errors.Is(err, condition.ErrStorage) {
-			return err
+		if errors.Is(err, condition.ErrInvalid) {
+			return m.fail(ctx, s, run.ID, fmt.Errorf("wait for event step %s: %w", at.step, err))
 		}
 		if err != nil {
-			return m.fail(ctx, s, run.ID, fmt.Errorf("wait for event step %s: %w", at.step, err))
+			return err
 		}
 		if holds {
 			taken = pathTaken{id: w.Arrived.ID, kept: keptOf(arrival)}
@@ -406,13 +364,18 @@ func (m *StepExecution) wake(ctx context.Context, s *ent.Scoped, contactID int64
 	}
 	runs, err := s.AutomationRun().Query().
 		Where(automationrun.ContactID(contactID), automationrun.StatusEQ(automationrun.StatusActive), automationrun.CurrentStepIDNotNil()).
-		WithVersion().
+		WithVersion(func(q *ent.AutomationVersionQuery) { q.Select(versionHead...) }).
 		All(ctx)
 	if err != nil {
 		return err
 	}
 	for _, run := range runs {
-		index := automationstep.NewIndex(run.Edges.Version.Steps)
+		// The tree is the kept one of the version unless it was written since (versionTrees).
+		version, err := m.trees.ofHead(ctx, s, run.Edges.Version)
+		if err != nil {
+			return fmt.Errorf("wake enrollment %d: %w", run.ID, err)
+		}
+		index := version.index
 		st, ok := index.Step(*run.CurrentStepID)
 		if !ok {
 			continue
@@ -421,7 +384,7 @@ func (m *StepExecution) wake(ctx context.Context, s *ent.Scoped, contactID int64
 		if !waits || !slices.Contains(w.Actions(), ev.Action) {
 			continue
 		}
-		win, open, err := m.windowOf(ctx, s, run, run.Edges.Version.EnrollmentKey, st.ID, w)
+		win, open, err := m.windowOf(ctx, s, run, version.enrollmentKey, st.ID, w)
 		if err != nil {
 			return fmt.Errorf("wake enrollment %d: %w", run.ID, err)
 		}
@@ -436,15 +399,15 @@ func (m *StepExecution) wake(ctx context.Context, s *ent.Scoped, contactID int64
 			continue
 		}
 		holds, err := m.conditionHolds(ctx, s, run, index, w)
-		if errors.Is(err, condition.ErrStorage) {
-			return fmt.Errorf("wake enrollment %d: %w", run.ID, err)
-		}
-		if err != nil {
+		if errors.Is(err, condition.ErrInvalid) {
 			// The Enrollment fails, as at a Branch; the Event goes on to wake and enroll the others.
 			if err := quiet(m.failIn(ctx, s, run.ID, failure{})); err != nil {
 				return err
 			}
 			continue
+		}
+		if err != nil {
+			return fmt.Errorf("wake enrollment %d: %w", run.ID, err)
 		}
 		if !holds {
 			if err := decline(ctx, s, run.ID, st.ID, arrival.ID); err != nil {

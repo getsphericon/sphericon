@@ -18,15 +18,6 @@ import (
 
 // The optional consents in account settings (ADR 0062). MemberMary signed up answering the fixture
 // items: the news consent declined. OwnerJohn signed up before any item existed and has no record.
-// With the fixture terms in effect both first accept their current version, which the acceptance
-// gate asks before anything else.
-
-// withSignupItemsAccepted puts the fixture items in effect and has Mary and John accept the terms.
-func withSignupItemsAccepted(t *testing.T, env *testhelper.TestEnv) {
-	t.Helper()
-	withSignupItems(t, env)
-	acceptTermsAs(t, env, fixtures.MemberMaryEmail, fixtures.OwnerJohnEmail)
-}
 
 // optionalConsents is the User's optional consents, each as its key and current decision ("none"
 // with no answer).
@@ -48,7 +39,7 @@ func setOptionalConsent(t *testing.T, site *siteapi.Client, key, version string,
 
 func TestTheReadListsEachOptionalConsentInEffectWithTheUsersCurrentAnswer(t *testing.T) {
 	env := testhelper.Setup(t)
-	withSignupItemsAccepted(t, env)
+	withSignupItems(t, env)
 
 	mary := optionalConsents(t, env.SiteActor(t, fixtures.MemberMaryEmail))
 	john := optionalConsents(t, env.SiteActor(t, fixtures.OwnerJohnEmail))
@@ -59,12 +50,13 @@ func TestTheReadListsEachOptionalConsentInEffectWithTheUsersCurrentAnswer(t *tes
 
 func TestTheReadShowsTheCurrentVersionAndWhenTheAnswerWasGiven(t *testing.T) {
 	env := testhelper.Setup(t)
-	withSignupItemsAccepted(t, env)
+	withSignupItems(t, env)
 
 	res, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteOptionalConsentsList(t.Context())
 	require.NoError(t, err)
 
-	require.Len(t, res.Items, 1)
+	titles := lo.Map(res.Items, func(c siteapi.SiteOptionalConsent, _ int) string { return c.Title })
+	require.Equal(t, []string{"News from us"}, titles)
 	news := res.Items[0]
 	assert.Equal(t, "News from us", news.Title)
 	assert.Equal(t, siteapi.LegalDocumentLabel(fixtures.OperatorNewsCurrentLabel), news.Version)
@@ -75,7 +67,6 @@ func TestTheReadShowsTheCurrentVersionAndWhenTheAnswerWasGiven(t *testing.T) {
 func TestWithNoOptionalConsentInEffectTheReadIsEmpty(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.PutSignupItemsInEffect(t.Context(), fixtures.ServiceTermsID, fixtures.DataNoticeID)
-	acceptTermsAs(t, env, fixtures.MemberMaryEmail)
 
 	consents := optionalConsents(t, env.SiteActor(t, fixtures.MemberMaryEmail))
 
@@ -84,7 +75,7 @@ func TestWithNoOptionalConsentInEffectTheReadIsEmpty(t *testing.T) {
 
 func TestGivingAndWithdrawingAConsentEachChangeTheCurrentAnswer(t *testing.T) {
 	env := testhelper.Setup(t)
-	withSignupItemsAccepted(t, env)
+	withSignupItems(t, env)
 	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
 
 	given, err := setOptionalConsent(t, mary, fixtures.OperatorNewsKey, fixtures.OperatorNewsCurrentLabel, true)
@@ -101,7 +92,7 @@ func TestGivingAndWithdrawingAConsentEachChangeTheCurrentAnswer(t *testing.T) {
 
 func TestAChangeIsRecordedWithTheSourceAccountSettings(t *testing.T) {
 	env := testhelper.Setup(t)
-	withSignupItemsAccepted(t, env)
+	withSignupItems(t, env)
 
 	_, err := setOptionalConsent(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.OperatorNewsKey, fixtures.OperatorNewsCurrentLabel, true)
 	require.NoError(t, err)
@@ -116,7 +107,7 @@ func TestAChangeIsRecordedWithTheSourceAccountSettings(t *testing.T) {
 
 func TestARequiredAcceptanceOrANoticeCannotBeChangedInAccountSettings(t *testing.T) {
 	env := testhelper.Setup(t)
-	withSignupItemsAccepted(t, env)
+	withSignupItems(t, env)
 	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
 	before := currentAnswers(t, env, fixtures.MemberMaryID)
 	cases := map[string][2]string{
@@ -128,27 +119,28 @@ func TestARequiredAcceptanceOrANoticeCannotBeChangedInAccountSettings(t *testing
 			_, err := setOptionalConsent(t, mary, item[0], item[1], false)
 
 			testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-			assert.Equal(t, before, currentAnswers(t, env, fixtures.MemberMaryID))
+			answers := currentAnswers(t, env, fixtures.MemberMaryID)
+			assert.Equal(t, before, answers)
 		})
 	}
 }
 
 func TestAChangeOnAStaleVersionIsRefusedAndRecordsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
-	withSignupItemsAccepted(t, env)
+	withSignupItems(t, env)
 	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
 
 	_, err := setOptionalConsent(t, mary, fixtures.OperatorNewsKey, "an-older-version", true)
 
 	problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Equal(t, []string{"version"}, lo.Keys(problem.Errors.Value))
-	assert.Equal(t, []string{fixtures.OperatorNewsKey + ": declined"}, optionalConsents(t, mary))
+	consents := optionalConsents(t, mary)
+	assert.Equal(t, []string{fixtures.OperatorNewsKey + ": declined"}, consents)
 }
 
 func TestAConsentNotInEffectIsNotFound(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.PutSignupItemsInEffect(t.Context(), fixtures.ServiceTermsID)
-	acceptTermsAs(t, env, fixtures.MemberMaryEmail)
 	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
 	cases := map[string]string{
 		"deleted": fixtures.OperatorNewsKey,

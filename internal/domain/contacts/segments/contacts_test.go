@@ -38,7 +38,8 @@ func TestContactsReadsEachMemberOnceWhileMembersAreAdded(t *testing.T) {
 	before, err := m.Contacts(t.Context(), ws, segments.ContactsInput{SegmentID: &segmentID, Limit: 1000})
 	require.NoError(t, err)
 	members := idsOf(before.Items)
-	require.Greater(t, len(members), 2)
+	require.Subset(t, members, []int64{fixtures.ContactLiamID, fixtures.ContactOptedOutOfWelcomeID, fixtures.ContactExportSubjectID},
+		"the fixture's pro-plan Contacts are members")
 	all, err := ws.Contact().Query().Order(ent.Asc(contact.FieldID)).IDs(t.Context())
 	require.NoError(t, err)
 	outsiders := lo.Without(all, members...)

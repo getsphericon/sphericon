@@ -17,7 +17,7 @@ func setLinkIdentity(t *testing.T, env *testhelper.TestEnv, c *siteapi.Client, e
 	t.Helper()
 	return c.SiteWorkspacesSetLinkIdentity(t.Context(),
 		&siteapi.SiteSetLinkIdentityInput{Revision: acmeRevision(t, env), LinkIdentityEnabled: enabled, LinkIdentityHosts: toLinkIdentityHosts(hosts)},
-		siteapi.SiteWorkspacesSetLinkIdentityParams{WorkspaceId: fixtures.AcmePublicID})
+		siteapi.SiteWorkspacesSetLinkIdentityParams{WorkspaceId: fixtures.AcmeID})
 }
 
 func toLinkIdentityHosts(hosts []string) []siteapi.LinkIdentityHost {
@@ -32,7 +32,7 @@ func toLinkIdentityHosts(hosts []string) []siteapi.LinkIdentityHost {
 func TestLinkIdentityTokensAreOffUntilTurnedOn(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	got, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceId: fixtures.AcmePublicID})
+	got, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceId: fixtures.AcmeID})
 
 	require.NoError(t, err)
 	assert.False(t, got.LinkIdentityEnabled)

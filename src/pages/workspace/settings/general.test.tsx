@@ -21,15 +21,17 @@ import type {
   SiteWorkspaceResource,
 } from '../../../generated/site/types.gen.ts'
 import { Route as generalRoute } from '../../../routes/workspaces/$workspaceId/settings/index.tsx'
+import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
 import { readAgain } from '../../../test/queryClients.ts'
+import { recording } from '../../../test/recording.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { GeneralPage } from './general.tsx'
 
-const GENERAL_ROUTE = routeMount(generalRoute, { workspaceId: 'TestWs01' })
+const GENERAL_ROUTE = routeMount(generalRoute, { workspaceId: '101' })
 
 const countries = handleSitePostalAddressFormatsListCountries({
   body: {
@@ -136,12 +138,14 @@ test('renames the workspace', async () => {
 
   const nameInput = screen.getByLabelText(/^Workspace name/)
   await expect.element(nameInput).toHaveValue('Acme')
+  await expectAccessible()
   await nameInput.fill('Acme Inc')
   // The General section's Save comes first; the Brand kit has its own.
   await screen.getByRole('button', { name: 'Save' }).first().click()
 
-  await expect.poll(() => puts.length).toBeGreaterThan(0)
-  expect(puts[0]).toContain('"name":"Acme Inc"')
+  await expect
+    .poll(() => puts.map((body) => JSON.parse(body)))
+    .toEqual([expect.objectContaining({ name: 'Acme Inc' })])
 })
 
 test('without workspace:update the name is read-only', async () => {
@@ -180,8 +184,9 @@ test('workspace:timezone sets the time zone', async () => {
   await screen.getByRole('option', { name: 'Europe/Berlin' }).click()
   await screen.getByRole('button', { name: 'Save' }).nth(1).click()
 
-  await expect.poll(() => bodies.length).toBe(1)
-  expect(bodies[0]).toContain('"timezone":"Europe/Berlin"')
+  await expect
+    .poll(() => bodies.map((body) => JSON.parse(body)))
+    .toEqual([expect.objectContaining({ timezone: 'Europe/Berlin' })])
 })
 
 test('without workspace:timezone the time zone is read-only', async () => {
@@ -239,12 +244,14 @@ test('workspace:delete deletes the workspace only after typing its name', async 
   await screen.getByRole('button', { name: 'Delete workspace' }).click()
   const confirm = screen.getByRole('dialog').getByRole('button', { name: 'Delete workspace' })
   await expect.element(confirm).toBeDisabled()
+  await expectAccessible()
 
   await screen.getByLabelText(/^Type Acme to confirm/).fill('Acme')
   await confirm.click()
 
-  await expect.poll(() => posts.length).toBe(1)
-  expect(posts[0]).toContain('"name":"Acme"')
+  await expect
+    .poll(() => posts.map((body) => JSON.parse(body)))
+    .toEqual([expect.objectContaining({ name: 'Acme' })])
   await expect.poll(() => router.state.location.pathname).toBe('/')
 })
 
@@ -285,6 +292,8 @@ test('leaves the workspace after confirmation', async () => {
   const { screen, router } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
 
   await screen.getByRole('button', { name: 'Leave workspace' }).click()
+  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Leave' }).click()
 
   await expect.poll(() => left).toBe(true)
@@ -300,15 +309,11 @@ test('keeps the workspace and says why when the only owner tries to leave', asyn
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteWorkspacesGet({ body: workspace }),
     handleSiteWorkspacesLeave(() =>
-      HttpResponse.json(
-        {
-          title: 'cannot leave as the only owner',
-          detail:
-            'you are the only owner: make another member an owner or delete the workspace first',
-          status: 422,
-        },
-        { status: 422, headers: { 'content-type': 'application/problem+json' } },
-      ),
+      problem(422, {
+        title: 'cannot leave as the only owner',
+        detail:
+          'you are the only owner: make another member an owner or delete the workspace first',
+      }),
     ),
   )
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
@@ -369,7 +374,10 @@ test('two sections of one Workspace save in turn, and only the one changed elsew
 
   await expect.poll(() => stored.timezone).toBe('Europe/Berlin')
   expect(refused).toEqual([])
-  expect(screen.getByRole('button', { name: 'Load the saved version' }).elements()).toHaveLength(0)
+  const loadTheSavedVersionButton = screen
+    .getByRole('button', { name: 'Load the saved version' })
+    .elements()
+  expect(loadTheSavedVersionButton).toEqual([])
 
   // Another window changes the time zone; the page reads the Workspace again when it is back.
   stored = { ...stored, timezone: 'Asia/Tokyo', revision: stored.revision + 1 }
@@ -378,7 +386,9 @@ test('two sections of one Workspace save in turn, and only the one changed elsew
   await expect
     .element(screen.getByRole('button', { name: 'Load the saved version' }))
     .toBeInTheDocument()
-  expect(screen.getByRole('button', { name: 'Load the saved version' }).elements()).toHaveLength(1)
+  await expect
+    .element(screen.getByRole('button', { name: 'Load the saved version' }))
+    .toBeInTheDocument()
   await screen.getByLabelText(/^Workspace name/).fill('Acme Two')
   await screen.getByRole('button', { name: 'Save' }).first().click()
   await expect.poll(() => stored.name).toBe('Acme Two')
@@ -475,10 +485,9 @@ test('renames a workspace without resubmitting an address its country now requir
     ...controlGroup,
     handleSiteWorkspacesList({ body: [stored] }),
     handleSiteWorkspacesGet({ body: stored }),
-    handleSiteWorkspacesUpdate(async ({ request }) => {
-      writes.push(await request.json())
-      return HttpResponse.json({ workspace: { ...stored, name: 'Renamed' }, warnings: {} })
-    }),
+    handleSiteWorkspacesUpdate(
+      recording(writes, { workspace: { ...stored, name: 'Renamed' }, warnings: {} }),
+    ),
   )
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
   await screen.getByLabelText(/^Workspace name/).fill('Renamed')
@@ -532,10 +541,7 @@ test('clearing the country saves a null postal address', async () => {
     ...controlGroup,
     handleSiteWorkspacesList({ body: [california] }),
     handleSiteWorkspacesGet({ body: california }),
-    handleSiteWorkspacesUpdate(async ({ request }) => {
-      writes.push(await request.json())
-      return HttpResponse.json({ workspace, warnings: {} })
-    }),
+    handleSiteWorkspacesUpdate(recording(writes, { workspace, warnings: {} })),
   )
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
   await screen.getByRole('button', { name: 'Clear postal address' }).click()

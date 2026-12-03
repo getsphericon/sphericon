@@ -22,7 +22,7 @@ var badDoc = map[string]jx.Raw{"type": jx.Raw(`"nope"`)}
 
 func TestBroadcastRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 	const missing = 99999
-	ws := siteapi.WorkspaceId(fixtures.AcmePublicID)
+	ws := siteapi.EntityId(fixtures.AcmeID)
 	site := func(id int64) siteapi.EntityId { return siteapi.EntityId(id) }
 	ext := func(id int64) externalapi.EntityId { return externalapi.EntityId(id) }
 	at := time.Now().Add(time.Hour)
@@ -133,9 +133,11 @@ func TestBroadcastRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			err := tc.site(env.SiteActor(t, fixtures.OwnerJohnEmail))
-			assert.Equal(t, tc.want, problemDetail(t, err), "site")
+			siteDetail := problemDetail(t, err)
+			assert.Equal(t, tc.want, siteDetail, "site")
 			err = tc.ext(env.ExternalScoped(t, apitokens.ScopeBroadcastsRead, apitokens.ScopeBroadcastsWrite, apitokens.ScopeBroadcastsSend))
-			assert.Equal(t, tc.want, problemDetail(t, err), "external")
+			extDetail := problemDetail(t, err)
+			assert.Equal(t, tc.want, extDetail, "external")
 		})
 	}
 }
@@ -148,8 +150,9 @@ func TestBroadcastUnknownIntegrationReadsWithoutAPrefix(t *testing.T) {
 		Content:       testhelper.SiteEmail(siteapi.EmailBroadcastContentInput{}),
 		IntegrationId: siteapi.NewOptNilEntityId(99999),
 		SegmentId:     siteapi.NilEntityId{Null: true},
-	}, siteapi.SiteBroadcastsCreateParams{WorkspaceId: fixtures.AcmePublicID})
-	assert.Equal(t, "integration not found", problemDetail(t, err))
+	}, siteapi.SiteBroadcastsCreateParams{WorkspaceId: fixtures.AcmeID})
+	detail := problemDetail(t, err)
+	assert.Equal(t, "integration not found", detail)
 }
 
 // The site has no way to unschedule a Broadcast, so only the external API can refuse it.
@@ -157,24 +160,27 @@ func TestBroadcastNotScheduledReadsWithoutAPrefix(t *testing.T) {
 	env := testhelper.Setup(t)
 	_, err := env.ExternalScoped(t, apitokens.ScopeBroadcastsSend).BroadcastsUnschedule(t.Context(),
 		externalapi.BroadcastsUnscheduleParams{ID: fixtures.BroadcastDraftID})
-	assert.Equal(t, "only scheduled broadcasts can be unscheduled", problemDetail(t, err))
+	detail := problemDetail(t, err)
+	assert.Equal(t, "only scheduled broadcasts can be unscheduled", detail)
 }
 
 // A Cancel of a Broadcast that is not sending reads the same on both surfaces (ADR 0150).
 func TestBroadcastNotSendingReadsTheSameOnBothSurfaces(t *testing.T) {
 	env := testhelper.Setup(t)
 	_, siteErr := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsCancel(t.Context(),
-		siteapi.SiteBroadcastsCancelParams{WorkspaceId: fixtures.AcmePublicID, ID: fixtures.BroadcastDraftID})
+		siteapi.SiteBroadcastsCancelParams{WorkspaceId: fixtures.AcmeID, ID: fixtures.BroadcastDraftID})
 	_, apiErr := env.ExternalScoped(t, apitokens.ScopeBroadcastsWrite).BroadcastsCancel(t.Context(),
 		externalapi.BroadcastsCancelParams{ID: fixtures.BroadcastDraftID})
 
-	assert.Equal(t, "only a sending broadcast can be cancelled", problemDetail(t, siteErr))
-	assert.Equal(t, "only a sending broadcast can be cancelled", problemDetail(t, apiErr))
+	siteDetail := problemDetail(t, siteErr)
+	assert.Equal(t, "only a sending broadcast can be cancelled", siteDetail)
+	apiDetail := problemDetail(t, apiErr)
+	assert.Equal(t, "only a sending broadcast can be cancelled", apiDetail)
 }
 
 func TestTemplateRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 	const missing = 99999
-	ws := siteapi.WorkspaceId(fixtures.AcmePublicID)
+	ws := siteapi.EntityId(fixtures.AcmeID)
 
 	cases := []struct {
 		name string
@@ -225,9 +231,11 @@ func TestTemplateRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			err := tc.site(env.SiteActor(t, fixtures.OwnerJohnEmail))
-			assert.Equal(t, tc.want, problemDetail(t, err), "site")
+			siteDetail := problemDetail(t, err)
+			assert.Equal(t, tc.want, siteDetail, "site")
 			err = tc.ext(env.ExternalScoped(t, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite))
-			assert.Equal(t, tc.want, problemDetail(t, err), "external")
+			extDetail := problemDetail(t, err)
+			assert.Equal(t, tc.want, extDetail, "external")
 		})
 	}
 }
@@ -237,7 +245,7 @@ func TestInvalidContentReadsTheSameOnBothSurfaces(t *testing.T) {
 	env := testhelper.Setup(t)
 	site := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ext := env.ExternalScoped(t, apitokens.ScopeTemplatesWrite, apitokens.ScopeBroadcastsWrite)
-	ws := siteapi.WorkspaceId(fixtures.AcmePublicID)
+	ws := siteapi.EntityId(fixtures.AcmeID)
 
 	_, err1 := site.SiteBroadcastsCreate(t.Context(), &siteapi.CreateBroadcastInput{
 		Name:      "x",
@@ -258,7 +266,10 @@ func TestInvalidContentReadsTheSameOnBothSurfaces(t *testing.T) {
 
 	want := problemDetail(t, err1)
 	assert.Contains(t, want, "cannot be rendered")
-	assert.Equal(t, want, problemDetail(t, err2))
-	assert.Equal(t, want, problemDetail(t, err3))
-	assert.Equal(t, want, problemDetail(t, err4))
+	extBroadcastDetail := problemDetail(t, err2)
+	assert.Equal(t, want, extBroadcastDetail)
+	siteTemplateDetail := problemDetail(t, err3)
+	assert.Equal(t, want, siteTemplateDetail)
+	extTemplateDetail := problemDetail(t, err4)
+	assert.Equal(t, want, extTemplateDetail)
 }

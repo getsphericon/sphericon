@@ -5,6 +5,8 @@ import { handleStaffWorkspacesList } from '../generated/staffee/msw.gen.ts'
 import type { StaffWorkspaceResource } from '../generated/staffee/types.gen.ts'
 import { Route as consoleWorkspaceRoute } from '../routes/console/_authed/_enterprise/workspaces.$workspaceId.tsx'
 import { Route as consoleWorkspacesRoute } from '../routes/console/_authed/_enterprise/workspaces.index.tsx'
+import { expectAccessible } from '../test/expectAccessible.ts'
+import { page } from '../test/payloads.ts'
 import { problem } from '../test/problem.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount } from '../test/routeMount.ts'
@@ -15,7 +17,7 @@ const HOME = routeMount(consoleWorkspacesRoute)
 
 function workspace(over: Partial<StaffWorkspaceResource> = {}): StaffWorkspaceResource {
   return {
-    id: 'AcmeWs01',
+    id: '1',
     name: 'Acme',
     createdAt: '2026-01-01T00:00:00Z',
     exempt: false,
@@ -27,21 +29,13 @@ function workspace(over: Partial<StaffWorkspaceResource> = {}): StaffWorkspaceRe
   }
 }
 
-const page = (items: StaffWorkspaceResource[]) => ({
-  items,
-  page: 1,
-  pageSize: 25,
-  totalItems: items.length,
-  totalPages: 1,
-})
-
 test('lists workspaces with their suspension state', async () => {
   worker.use(
     handleStaffWorkspacesList({
       body: page([
         workspace(),
         workspace({
-          id: 'HooliWs5',
+          id: '5',
           name: 'Hooli',
           suspension: {
             at: '2026-02-01T00:00:00Z',
@@ -54,8 +48,9 @@ test('lists workspaces with their suspension state', async () => {
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacesPage />, HOME)
 
-  await expect.element(screen.getByText('AcmeWs01', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('HooliWs5', { exact: true })).toBeInTheDocument()
+  await expect.element(screen.getByRole('cell', { name: '1', exact: true })).toBeInTheDocument()
+  await expectAccessible()
+  await expect.element(screen.getByRole('cell', { name: '5', exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Suspended', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Active', { exact: true })).toBeInTheDocument()
 })
@@ -79,8 +74,8 @@ test('a warned and an exempt workspace say so next to their state', async () => 
   worker.use(
     handleStaffWorkspacesList({
       body: page([
-        workspace({ id: 'GlobxWs2', name: 'Globex', warned: true }),
-        workspace({ id: 'KramrWs8', name: 'Kramerica', exempt: true }),
+        workspace({ id: '2', name: 'Globex', warned: true }),
+        workspace({ id: '8', name: 'Kramerica', exempt: true }),
       ]),
     }),
   )

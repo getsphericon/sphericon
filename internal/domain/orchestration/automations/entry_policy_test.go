@@ -83,14 +83,16 @@ func TestAgainEnrollsOnceMoreAfterTheEnrollmentEndedAndTheCooldownPassed(t *test
 	handSourcedEvent(t, env, c.ID, repeatTrigger, "evt-second", second)
 
 	runs := byOrdinal(t, env, automationID, c.ID)
-	require.Len(t, runs, 2)
+	sources := runSources(runs)
+	require.Equal(t, []string{"evt-first", "evt-second"}, sources)
 	assert.Equal(t, 1, runs[0].Ordinal)
 	assert.Equal(t, automationrun.StatusExited, runs[0].Status)
 	assert.Equal(t, 2, runs[1].Ordinal)
 	assert.Equal(t, automationrun.StatusActive, runs[1].Status)
 	assert.Equal(t, new("evt-second"), runs[1].TriggerSourceID)
 	assert.True(t, second.Equal(runs[1].BeganAt))
-	assert.Empty(t, skippedOf(t, env, automationID, c.ID))
+	skipped := skippedOf(t, env, automationID, c.ID)
+	assert.Empty(t, skipped)
 }
 
 // Under `again`, an Event less than the cooldown after the previous Enrollment began records
@@ -111,7 +113,8 @@ func TestAgainRecordsTheCooldownAndTheActiveEnrollment(t *testing.T) {
 		"evt-within-the-cooldown": automationskippedentry.ReasonCooldown,
 	}, reasons)
 	runs := runsOf(t, env, automationID, c.ID)
-	assert.Len(t, runs, 1)
+	sources := runSources(runs)
+	assert.Equal(t, []string{"evt-first"}, sources)
 }
 
 // A Contact has one active Enrollment in an Automation: an Event that occurred before the active
@@ -128,7 +131,8 @@ func TestAnEventOlderThanTheActiveEnrollmentRecordsActiveEnrollment(t *testing.T
 	reasons := reasonsBySource(t, env, automationID, c.ID)
 	assert.Equal(t, map[string]automationskippedentry.Reason{"evt-backdated": automationskippedentry.ReasonActiveEnrollment}, reasons)
 	runs := runsOf(t, env, automationID, c.ID)
-	assert.Len(t, runs, 1)
+	sources := runSources(runs)
+	assert.Equal(t, []string{"evt-first"}, sources)
 }
 
 // enrollOnFiringResult runs a Rule Firing's Enroll Action for the Contact in the Automation, on an
@@ -157,8 +161,8 @@ func TestARulesEnrollActionEnrollsAgainUnderAgain(t *testing.T) {
 	assert.Equal(t, automations.EnrollOnRuleResult{Enrolled: true}, made)
 	assert.Equal(t, automations.EnrollOnRuleResult{Skipped: automationskippedentry.ReasonActiveEnrollment}, refused)
 	runs := byOrdinal(t, env, automationID, c.ID)
-	require.Len(t, runs, 2)
-	assert.Equal(t, new(int64(fixtures.RuleFiringDoneID)), runs[1].FiringID)
+	firings := runFirings(runs)
+	require.Equal(t, []*int64{nil, new(int64(fixtures.RuleFiringDoneID))}, firings)
 	assert.Equal(t, 2, runs[1].Ordinal)
 }
 
@@ -175,8 +179,8 @@ func TestARulesEnrollActionWithinTheCooldownRecordsCooldown(t *testing.T) {
 
 	assert.Equal(t, automations.EnrollOnRuleResult{Skipped: automationskippedentry.ReasonCooldown}, refused)
 	skipped := skippedOf(t, env, automationID, c.ID)
-	require.Len(t, skipped, 1)
-	assert.Equal(t, new(int64(fixtures.RuleFiringDoneID)), skipped[0].FiringID)
+	skippedOn := skippedFirings(skipped)
+	require.Equal(t, []*int64{new(int64(fixtures.RuleFiringDoneID))}, skippedOn)
 	assert.Equal(t, automationskippedentry.ReasonCooldown, skipped[0].Reason)
 }
 
@@ -198,7 +202,8 @@ func TestTheEndingsActOnTheActiveEnrollmentAmongSeveral(t *testing.T) {
 	require.NoError(t, err)
 	assert.True(t, exited)
 	runs := byOrdinal(t, env, automationID, c.ID)
-	require.Len(t, runs, 3)
+	sources := runSources(runs)
+	require.Equal(t, []string{"evt-first", "evt-second", "evt-third"}, sources)
 	statuses := lo.Map(runs, func(r *ent.AutomationRun, _ int) automationrun.Status { return r.Status })
 	assert.Equal(t, []automationrun.Status{automationrun.StatusExited, automationrun.StatusExited, automationrun.StatusExited}, statuses)
 	assert.True(t, firstEnd.Equal(lo.FromPtr(runs[0].EndedAt)), "the first keeps the moment its exit Event occurred")
@@ -287,9 +292,10 @@ func TestTheCooldownCountsFromTheBeginningOfThePreviousEnrollment(t *testing.T) 
 	handSourcedEvent(t, env, c.ID, repeatTrigger, "evt-second", moment(99))
 
 	runs := byOrdinal(t, env, automationID, c.ID)
-	require.Len(t, runs, 2)
-	assert.Equal(t, new("evt-second"), runs[1].TriggerSourceID)
-	assert.Empty(t, skippedOf(t, env, automationID, c.ID))
+	sources := runSources(runs)
+	require.Equal(t, []string{"evt-first", "evt-second"}, sources)
+	skipped := skippedOf(t, env, automationID, c.ID)
+	assert.Empty(t, skipped)
 }
 
 // Under `again`, an Event handled again after the Enrollment it made ended and the next began is
@@ -308,7 +314,9 @@ func TestAnEntryHandledAgainUnderAgainRecordsNothing(t *testing.T) {
 
 	assert.True(t, made.Enrolled)
 	assert.Equal(t, automations.EnrollOnRuleResult{}, again)
-	runs := runsOf(t, env, automationID, c.ID)
-	assert.Len(t, runs, 2)
-	assert.Empty(t, skippedOf(t, env, automationID, c.ID))
+	runs := byOrdinal(t, env, automationID, c.ID)
+	firings := runFirings(runs)
+	assert.Equal(t, []*int64{nil, new(int64(fixtures.RuleFiringDoneID))}, firings)
+	skipped := skippedOf(t, env, automationID, c.ID)
+	assert.Empty(t, skipped)
 }

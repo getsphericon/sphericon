@@ -5,6 +5,7 @@ import { userEvent } from 'vitest/browser'
 import { handleSiteContactImportsUpload } from '../../generated/site/msw.gen.ts'
 import { Route as importRoute } from '../../routes/workspaces/$workspaceId/contacts/import.tsx'
 import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/$importId.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { contactImport, testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -26,7 +27,7 @@ test('uploads the chosen file as text/csv and opens its import', async () => {
   )
   const { screen, router } = await renderWithRouter(
     <ContactImportUploadPage />,
-    routeMount(importRoute, { workspaceId: 'TestWs01' }),
+    routeMount(importRoute, { workspaceId: '101' }),
   )
   const file = new File(['email\nann@example.com\n'], 'contacts.csv', { type: 'text/csv' })
 
@@ -39,7 +40,7 @@ test('uploads the chosen file as text/csv and opens its import', async () => {
   await expect.poll(() => sent).toEqual([{ type: 'text/csv', body: 'email\nann@example.com\n' }])
   await expect
     .poll(() => router.state.location.pathname)
-    .toBe(routeMount(importPageRoute, { workspaceId: 'TestWs01', importId: testId(7) }).initialPath)
+    .toBe(routeMount(importPageRoute, { workspaceId: '101', importId: testId(7) }).initialPath)
 })
 
 // Nothing is sent before a file is chosen; a file the server refuses says why.
@@ -49,10 +50,11 @@ test('uploads nothing without a file, and says why a file is refused', async () 
   )
   const { screen } = await renderWithRouter(
     <ContactImportUploadPage />,
-    routeMount(importRoute, { workspaceId: 'TestWs01' }),
+    routeMount(importRoute, { workspaceId: '101' }),
   )
 
   await expect.element(screen.getByRole('button', { name: 'Upload' })).toBeDisabled()
+  await expectAccessible()
   const input = screen.container.querySelector('input[type="file"]')
   await userEvent.upload(
     input ?? document.body,

@@ -145,9 +145,9 @@ func TestCollectIdentifyStitchesAnonymousEvents(t *testing.T) {
 	// segment (which joins Contact↔Event on contact_id, per ADR 0002).
 	pred, err := condition.New(time.Now).Compile(ctx, env.DB.Scoped(fixtures.AcmeID), testhelper.SegmentCondition(t, `{"kind":"group","combinator":"and","entries":[{"kind":"event","action":"page_view","operator":"atLeast","times":1}]}`))
 	require.NoError(t, err)
-	n, err := env.DB.Contact.Query().Where(contact.IDEQ(ct.ID), pred).Count(ctx)
+	matched, err := env.DB.Contact.Query().Where(contact.IDEQ(ct.ID), pred).IDs(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, 1, n, "stitched anonymous event must make the contact match the segment")
+	assert.Equal(t, []int64{ct.ID}, matched, "stitched anonymous event must make the contact match the segment")
 }
 
 // /collect stays tolerant (ADR 0148): the tracker's code lives on a site longer than a release, so

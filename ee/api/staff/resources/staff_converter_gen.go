@@ -98,6 +98,7 @@ func (c *StaffConverterImpl) DeliverabilityToResource(source abusedetector.Deliv
 	var staffeeapiStaffDeliverability staffee.StaffDeliverability
 	staffeeapiStaffDeliverability.WindowHours = windowHours(source.Window)
 	staffeeapiStaffDeliverability.VolumeFloor = count(source.VolumeFloor)
+	staffeeapiStaffDeliverability.ComplaintFloor = count(source.ComplaintFloor)
 	staffeeapiStaffDeliverability.SendVolume = count(source.SendVolume)
 	if source.Domains != nil {
 		staffeeapiStaffDeliverability.Domains = make([]staffee.StaffDomainRates, len(source.Domains))
@@ -112,6 +113,7 @@ func (c *StaffConverterImpl) DomainRatesToResource(source abusedetector.DomainRa
 	staffeeapiStaffDomainRates.SendingDomainId = staffee.EntityId(source.SendingDomainID)
 	staffeeapiStaffDomainRates.Domain = source.Domain
 	staffeeapiStaffDomainRates.ComplaintRate = c.RateToResource(source.Complaint)
+	staffeeapiStaffDomainRates.ComplaintCoverage = c.RateToResource(source.ComplaintCoverage)
 	staffeeapiStaffDomainRates.BounceRate = c.RateToResource(source.Bounce)
 	return staffeeapiStaffDomainRates
 }
@@ -297,7 +299,7 @@ func (c *StaffConverterImpl) SuspensionActorKindToResource(source workspace.Susp
 func (c *StaffConverterImpl) WorkspaceDetailToResource(source *ent.Workspace) staffee.StaffWorkspaceDetailResource {
 	var staffeeapiStaffWorkspaceDetailResource staffee.StaffWorkspaceDetailResource
 	if source != nil {
-		staffeeapiStaffWorkspaceDetailResource.ID = staffee.WorkspaceId((*source).PublicID)
+		staffeeapiStaffWorkspaceDetailResource.ID = staffee.EntityId((*source).ID)
 		staffeeapiStaffWorkspaceDetailResource.Name = (*source).Name
 		staffeeapiStaffWorkspaceDetailResource.CreatedAt = staffTimestamp((*source).CreatedAt)
 		staffeeapiStaffWorkspaceDetailResource.DiscardedAt = nilTimestamp((*source).DiscardedAt)
@@ -315,7 +317,7 @@ func (c *StaffConverterImpl) WorkspaceDetailToResource(source *ent.Workspace) st
 func (c *StaffConverterImpl) WorkspaceToResource(source *ent.Workspace) staffee.StaffWorkspaceResource {
 	var staffeeapiStaffWorkspaceResource staffee.StaffWorkspaceResource
 	if source != nil {
-		staffeeapiStaffWorkspaceResource.ID = staffee.WorkspaceId((*source).PublicID)
+		staffeeapiStaffWorkspaceResource.ID = staffee.EntityId((*source).ID)
 		staffeeapiStaffWorkspaceResource.Name = (*source).Name
 		staffeeapiStaffWorkspaceResource.CreatedAt = staffTimestamp((*source).CreatedAt)
 		staffeeapiStaffWorkspaceResource.DiscardedAt = nilTimestamp((*source).DiscardedAt)

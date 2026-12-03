@@ -35,8 +35,10 @@ func TestExternalSegmentsArchiveAndRestore(t *testing.T) {
 	archived, err := c.SegmentsArchive(ctx, externalapi.SegmentsArchiveParams{ID: id})
 	require.NoError(t, err)
 	assert.False(t, archived.ArchivedAt.IsNull())
-	assert.NotContains(t, listedSegmentIDs(t, c, false), id)
-	assert.Contains(t, listedSegmentIDs(t, c, true), id)
+	live := listedSegmentIDs(t, c, false)
+	assert.NotContains(t, live, id)
+	archivedIDs := listedSegmentIDs(t, c, true)
+	assert.Contains(t, archivedIDs, id)
 
 	_, err = c.SegmentsGet(ctx, externalapi.SegmentsGetParams{ID: id})
 	require.NoError(t, err)
@@ -44,7 +46,8 @@ func TestExternalSegmentsArchiveAndRestore(t *testing.T) {
 	restored, err := c.SegmentsUnarchive(ctx, externalapi.SegmentsUnarchiveParams{ID: id})
 	require.NoError(t, err)
 	assert.True(t, restored.ArchivedAt.IsNull())
-	assert.Contains(t, listedSegmentIDs(t, c, false), id)
+	relisted := listedSegmentIDs(t, c, false)
+	assert.Contains(t, relisted, id)
 }
 
 // A draft is not Live use (ADR 0099): /api archives a Segment only a draft names, and scheduling

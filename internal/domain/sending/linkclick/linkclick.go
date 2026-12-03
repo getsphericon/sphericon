@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"entgo.io/ent/dialect/sql"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
@@ -102,11 +103,7 @@ func (m *Module) ByOwner(ctx context.Context, s *ent.Scoped, in Between) ([]Owne
 
 // Total is the clicks over all the links.
 func Total(links []Clicks) int {
-	total := 0
-	for _, l := range links {
-		total += l.Clicks
-	}
-	return total
+	return lo.SumBy(links, func(l Clicks) int { return l.Clicks })
 }
 
 // clicks is the human click Events inside the span that owner narrows to.

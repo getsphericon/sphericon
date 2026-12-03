@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -28,7 +29,8 @@ func TestExternalBatchUpsertRecordsOneImportEntry(t *testing.T) {
 	require.NoError(t, err)
 
 	got := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	require.Len(t, got, 1)
+	actions := lo.Map(got, func(e *events.AuditEntry, _ int) string { return e.Action })
+	require.Equal(t, []string{events.ActionContactImport}, actions)
 	e := got[0]
 	assert.Equal(t, events.ActionContactImport, e.Action)
 	assert.Equal(t, events.ActorAPIToken, e.Actor.Kind)
@@ -56,7 +58,8 @@ func TestExternalContactEditIsAuditedWithNamesOnly(t *testing.T) {
 	require.NoError(t, err)
 
 	got := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	require.Len(t, got, 2)
+	actions := lo.Map(got, func(e *events.AuditEntry, _ int) string { return e.Action })
+	require.Equal(t, []string{"contact.update", "contact.delete"}, actions)
 	for _, e := range got {
 		assert.Equal(t, events.ActorAPIToken, e.Actor.Kind)
 		assert.Equal(t, testhelper.ID(fixtures.ContactBobID), e.TargetID)

@@ -3,7 +3,8 @@ import { IconArrowDown, IconArrowUp, IconPlus, IconTrash } from '@tabler/icons-r
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { emptyGroup } from '../../components/conditions/condition.ts'
+import { messageFields, propertySourceFields } from '../../components/conditions/branchFields.ts'
+import { awaitedFieldId, emptyGroup, httpFieldId } from '../../components/conditions/condition.ts'
 import { ConditionBuilder } from '../../components/conditions/ConditionBuilder.tsx'
 import { zSplitPathInput } from '../../generated/site/zod.gen.ts'
 import { useSchemaForm } from '../../resources/schemaForm.ts'
@@ -40,27 +41,24 @@ export interface ForkFormProps<S extends ListedFork> {
 function PathActions({
   canRemove,
   onRemove,
-  onMove,
-  first,
-  last,
+  move,
 }: {
   canRemove: boolean
   onRemove: () => void
-  onMove?: (by: -1 | 1) => void
-  first: boolean
-  last: boolean
+  // A Branch's path moves: where it stands, and the move.
+  move?: { onMove: (by: -1 | 1) => void; first: boolean; last: boolean }
 }) {
   const { t } = useTranslation()
   return (
     <Group gap={4} wrap="nowrap">
-      {onMove && (
+      {move && (
         <>
           <ActionIcon
             variant="subtle"
             color="gray"
             aria-label={t(($) => $.automations.movePathUp)}
-            disabled={first}
-            onClick={() => onMove(-1)}
+            disabled={move.first}
+            onClick={() => move.onMove(-1)}
           >
             <IconArrowUp size={16} />
           </ActionIcon>
@@ -68,8 +66,8 @@ function PathActions({
             variant="subtle"
             color="gray"
             aria-label={t(($) => $.automations.movePathDown)}
-            disabled={last}
-            onClick={() => onMove(1)}
+            disabled={move.last}
+            onClick={() => move.onMove(1)}
           >
             <IconArrowDown size={16} />
           </ActionIcon>
@@ -124,9 +122,22 @@ export function BranchForm({
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
   const infoOf = useStepInfo()
-  const messageSteps = useMemo(() => messageStepsOf(infoOf, root, step.id), [infoOf, root, step.id])
-  const awaitedNames = useMemo(() => awaitedBefore(root, step.id), [root, step.id])
-  const httpNames = useMemo(() => httpBefore(root, step.id), [root, step.id])
+  // What the Enrollment met before the Branch, in this order: its messages, the Events its Wait for
+  // events arrived on and the responses its HTTP steps kept.
+  const extraFields = useMemo(
+    () => [
+      ...messageFields(t, messageStepsOf(infoOf, root, step.id)),
+      ...propertySourceFields(t, awaitedBefore(root, step.id), {
+        idOf: awaitedFieldId,
+        labelOf: (name) => t(($) => $.conditions.awaitedProperty, { name }),
+      }),
+      ...propertySourceFields(t, httpBefore(root, step.id), {
+        idOf: httpFieldId,
+        labelOf: (name) => t(($) => $.conditions.httpProperty, { name }),
+      }),
+    ],
+    [t, infoOf, root, step.id],
+  )
   const form = useSchemaForm(
     forkSchemas.branch,
     { paths: step.paths.map(({ id, conditionText }) => ({ id, conditionText })) },
@@ -148,9 +159,11 @@ export function BranchForm({
               <PathActions
                 canRemove={canRemovePath(step)}
                 onRemove={() => onRemovePath(path.id)}
-                onMove={(by) => onMovePath(path.id, by)}
-                first={i === 0}
-                last={i === step.paths.length - 1}
+                move={{
+                  onMove: (by) => onMovePath(path.id, by),
+                  first: i === 0,
+                  last: i === step.paths.length - 1,
+                }}
               />
             </Group>
             {/* The Condition is checked once focus leaves its builder, not on each of its
@@ -166,9 +179,7 @@ export function BranchForm({
               <ConditionBuilder
                 workspaceId={workspaceId}
                 place="branch"
-                messageSteps={messageSteps}
-                awaitedNames={awaitedNames}
-                httpNames={httpNames}
+                extraFields={extraFields}
                 initialValue={branchConditionOf(path.conditionText) ?? emptyGroup}
                 onChange={(draft) => form.setFieldValue(field, filterText(draft))}
               />
@@ -230,12 +241,7 @@ export function SplitForm({
             allowNegative={false}
             {...form.getInputProps(`paths.${i}.weight`)}
           />
-          <PathActions
-            canRemove={canRemovePath(step)}
-            onRemove={() => onRemovePath(path.id)}
-            first={i === 0}
-            last={i === step.paths.length - 1}
-          />
+          <PathActions canRemove={canRemovePath(step)} onRemove={() => onRemovePath(path.id)} />
         </Group>
       ))}
       <Text size="sm" {...(error?.kind === 'sum' && { c: 'red' })}>

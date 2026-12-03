@@ -1,8 +1,9 @@
-import { Alert, Button, Card, Image, Loader, Stack, Text, Title } from '@mantine/core'
+import { Alert, Button, Card, Image, Loader, Stack, Text } from '@mantine/core'
 import { useMutation, useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { CenteredLayout } from '../components/CenteredLayout.tsx'
+import { PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import {
   sitePublicConfirmationsPerformMutation,
@@ -56,7 +57,7 @@ function InvalidLink() {
   const { t } = useTranslation()
   return (
     <Stack align="center" gap="sm">
-      <Title order={1}>{t(($) => $.confirmSubscription.invalidTitle)}</Title>
+      <PageHeader title={t(($) => $.confirmSubscription.invalidTitle)} />
       <Text c="dimmed" ta="center">
         {t(($) => $.confirmSubscription.invalidBody)}
       </Text>
@@ -77,7 +78,7 @@ function ConfirmLink({ token }: { token: string }) {
   if (perform.isSuccess) {
     return (
       <Branded brand={brand}>
-        <Title order={1}>{t(($) => $.confirmSubscription.doneTitle)}</Title>
+        <PageHeader title={t(($) => $.confirmSubscription.doneTitle)} />
         <Text ta="center">
           {t(($) => $.confirmSubscription.doneBody, { workspace: workspaceName })}
         </Text>
@@ -86,7 +87,7 @@ function ConfirmLink({ token }: { token: string }) {
   }
   return (
     <Branded brand={brand}>
-      <Title order={1}>{t(($) => $.confirmSubscription.title)}</Title>
+      <PageHeader title={t(($) => $.confirmSubscription.title)} />
       <Text ta="center">{t(($) => $.confirmSubscription.body, { workspace: workspaceName })}</Text>
       {perform.isError ? (
         <Alert color="red" title={t(($) => $.confirmSubscription.errorTitle)} w="100%">
@@ -121,11 +122,13 @@ function ExpiredLink({
   if (renew.isSuccess) {
     return (
       <Branded brand={brand}>
-        <Title order={1}>
-          {renew.data.status === 'confirmed'
-            ? t(($) => $.confirmSubscription.alreadyConfirmedTitle)
-            : t(($) => $.confirmSubscription.renewedTitle)}
-        </Title>
+        <PageHeader
+          title={
+            renew.data.status === 'confirmed'
+              ? t(($) => $.confirmSubscription.alreadyConfirmedTitle)
+              : t(($) => $.confirmSubscription.renewedTitle)
+          }
+        />
         <Text ta="center">
           {renew.data.status === 'confirmed'
             ? t(($) => $.confirmSubscription.alreadyConfirmedBody, { workspace: workspaceName })
@@ -136,7 +139,7 @@ function ExpiredLink({
   }
   return (
     <Branded brand={brand}>
-      <Title order={1}>{t(($) => $.confirmSubscription.expiredTitle)}</Title>
+      <PageHeader title={t(($) => $.confirmSubscription.expiredTitle)} />
       <Text ta="center">
         {t(($) => $.confirmSubscription.expiredBody, { workspace: workspaceName })}
       </Text>
@@ -158,11 +161,20 @@ function ExpiredLink({
   )
 }
 
-// Branded is the page's content in the Workspace's Brand kit: its logo, its text color and its
-// font.
+// Branded is the page's content in the Workspace's Brand kit: its logo, its text color on its
+// background color, and its font. The kit's text and background go together, so the page reads the
+// same in the light and the dark scheme.
 function Branded({ brand, children }: { brand: SitePublicBrand; children: React.ReactNode }) {
   return (
-    <Stack align="center" gap="md" c={brand.textColor} ff={brand.bodyFont}>
+    <Stack
+      align="center"
+      gap="md"
+      p="lg"
+      bdrs="md"
+      bg={brand.backgroundColor}
+      c={brand.textColor}
+      ff={brand.bodyFont}
+    >
       {brand.logoUrl ? <Image src={brand.logoUrl} alt="" h={40} w="auto" fit="contain" /> : null}
       {children}
     </Stack>

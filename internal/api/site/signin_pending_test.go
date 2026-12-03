@@ -13,8 +13,10 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/consentrecord"
+	"github.com/getsphericon/sphericon/ent/workspace"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
+	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -77,8 +79,10 @@ func TestSigninWithSignupItemsHoldsANewPersonPendingAndCreatesNoUser(t *testing.
 	resp := signInWith(t, fake, b, newcomer, "")
 
 	token := pendingToken(t, resp)
-	assert.Equal(t, http.StatusUnauthorized, meStatus(t, b), "no session exists before the answers")
-	assert.False(t, userExists(t, env, newcomer.Email))
+	status := meStatus(t, b)
+	assert.Equal(t, http.StatusUnauthorized, status, "no session exists before the answers")
+	exists := userExists(t, env, newcomer.Email)
+	assert.False(t, exists)
 	read := readPending(t, b, token)
 	require.Equal(t, http.StatusOK, read.StatusCode, read.Body)
 	assert.JSONEq(t, `{"provider":"Google","email":"nina@gmail.com","name":"Nina"}`, read.Body)
@@ -104,21 +108,23 @@ func TestSubmittingTheAnswersSignsThePersonInWithTheirUserIdentityAndWorkspace(t
 	resp := submitPending(t, b, token, termsTicked, newsUnticked)
 
 	require.Equal(t, http.StatusNoContent, resp.StatusCode, resp.Body)
-	assert.Equal(t, http.StatusOK, meStatus(t, b), "the answers start the session")
+	status := meStatus(t, b)
+	assert.Equal(t, http.StatusOK, status, "the answers start the session")
 	nina := userByEmail(t, env, newcomer.Email)
 	assert.NotNil(t, nina.EmailVerifiedAt)
 	assert.Equal(t, "Nina", nina.Name)
-	workspaces, err := nina.QueryMemberships().Count(t.Context())
+	workspaces, err := nina.QueryMemberships().QueryWorkspace().Select(workspace.FieldName).Strings(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, 1, workspaces, "the usual first Workspace is there to start from")
+	assert.Equal(t, []string{users.FirstWorkspaceName}, workspaces, "the usual first Workspace is there to start from")
+	answers := providerScreenAnswers(t, env, newcomer.Email)
 	assert.Equal(t, []string{
 		fixtures.ServiceTermsKey + ": accepted (" + string(consentrecord.SourceProviderScreen) + ")",
 		fixtures.OperatorNewsKey + ": declined (" + string(consentrecord.SourceProviderScreen) + ")",
 		fixtures.DataNoticeKey + ": shown (" + string(consentrecord.SourceProviderScreen) + ")",
-	}, providerScreenAnswers(t, env, newcomer.Email))
+	}, answers)
 	again := env.NewRedirectBrowser(t)
-	assert.Equal(t, "/", signInWith(t, fake, again, newcomer, "").Header.Get("Location"),
-		"the Linked identity signs in next time, without the items")
+	next := signInWith(t, fake, again, newcomer, "")
+	assert.Equal(t, "/", next.Header.Get("Location"), "the Linked identity signs in next time, without the items")
 }
 
 func TestAPendingSignupIsSubmittedOnce(t *testing.T) {
@@ -149,8 +155,10 @@ func TestASubmitWithoutTheRequiredAcceptanceIsRefusedAndCanBeCorrected(t *testin
 	assert.Equal(t, map[string][]string{
 		"signupItems." + fixtures.ServiceTermsKey: {"accept the Terms of service to sign up"},
 	}, problem.Errors)
-	assert.False(t, userExists(t, env, newcomer.Email))
-	assert.Equal(t, http.StatusUnauthorized, meStatus(t, b))
+	exists := userExists(t, env, newcomer.Email)
+	assert.False(t, exists)
+	status := meStatus(t, b)
+	assert.Equal(t, http.StatusUnauthorized, status)
 
 	corrected := submitPending(t, b, token, termsTicked, newsUnticked)
 
@@ -166,10 +174,14 @@ func TestDecliningLeavesNoUserAndNoPendingSignup(t *testing.T) {
 	resp := declinePending(t, b, token)
 
 	require.Equal(t, http.StatusNoContent, resp.StatusCode, resp.Body)
-	assert.False(t, userExists(t, env, newcomer.Email))
-	assert.Equal(t, http.StatusBadRequest, readPending(t, b, token).StatusCode, "the pending sign-up is gone")
-	assert.Equal(t, http.StatusBadRequest, submitPending(t, b, token, termsTicked).StatusCode)
-	assert.Equal(t, http.StatusNoContent, declinePending(t, b, token).StatusCode, "declining again changes nothing")
+	exists := userExists(t, env, newcomer.Email)
+	assert.False(t, exists)
+	read := readPending(t, b, token)
+	assert.Equal(t, http.StatusBadRequest, read.StatusCode, "the pending sign-up is gone")
+	resubmitted := submitPending(t, b, token, termsTicked)
+	assert.Equal(t, http.StatusBadRequest, resubmitted.StatusCode)
+	declinedAgain := declinePending(t, b, token)
+	assert.Equal(t, http.StatusNoContent, declinedAgain.StatusCode, "declining again changes nothing")
 }
 
 func TestAnExpiredPendingSignupCanNoLongerBeSubmitted(t *testing.T) {
@@ -182,8 +194,10 @@ func TestAnExpiredPendingSignupCanNoLongerBeSubmitted(t *testing.T) {
 	resp := submitPending(t, b, token, termsTicked)
 
 	assert.Equal(t, http.StatusBadRequest, resp.StatusCode)
-	assert.False(t, userExists(t, env, newcomer.Email))
-	assert.Equal(t, http.StatusBadRequest, readPending(t, b, token).StatusCode)
+	exists := userExists(t, env, newcomer.Email)
+	assert.False(t, exists)
+	read := readPending(t, b, token)
+	assert.Equal(t, http.StatusBadRequest, read.StatusCode)
 }
 
 func TestAForgedPendingReferenceIsRefused(t *testing.T) {
@@ -205,7 +219,8 @@ func TestAKnownLinkedIdentitySignsInWithoutTheItems(t *testing.T) {
 	resp := signInWith(t, fake, b, maryNow, "")
 
 	assert.Equal(t, "/", resp.Header.Get("Location"))
-	assert.Equal(t, http.StatusOK, meStatus(t, b))
+	status := meStatus(t, b)
+	assert.Equal(t, http.StatusOK, status)
 }
 
 func TestAnInvitationSignupWaitsForTheItemsAndAcceptsTheInvitationOnSubmit(t *testing.T) {
@@ -214,14 +229,18 @@ func TestAnInvitationSignupWaitsForTheItemsAndAcceptsTheInvitationOnSubmit(t *te
 	withSignupItems(t, env)
 	b := env.NewRedirectBrowser(t)
 	token := pendingToken(t, signInToAccept(t, fake, b, newcomer, invite))
-	assert.Equal(t, 1, pendingInvitations(t, env, newcomer.Email), "nothing is accepted before the answers")
+	pending := pendingInvitationIDs(t, env, newcomer.Email)
+	assert.Equal(t, []int64{fixtures.InvitationAcmeNinaID}, pending, "nothing is accepted before the answers")
 
 	resp := submitPending(t, b, token, termsTicked)
 
 	require.Equal(t, http.StatusNoContent, resp.StatusCode, resp.Body)
-	assert.Equal(t, http.StatusOK, meStatus(t, b))
-	assert.Equal(t, "admin", acmeRoleOf(t, env, newcomer.Email), "the Membership has the invited Role")
-	assert.Zero(t, pendingInvitations(t, env, newcomer.Email), "the Invitation is accepted")
+	status := meStatus(t, b)
+	assert.Equal(t, http.StatusOK, status)
+	role := acmeRoleOf(t, env, newcomer.Email)
+	assert.Equal(t, "admin", role, "the Membership has the invited Role")
+	pending = pendingInvitationIDs(t, env, newcomer.Email)
+	assert.Empty(t, pending, "the Invitation is accepted")
 }
 
 // victimWithGoogle is the owner of the address VictimGmailSquatter signed up with and never
@@ -236,7 +255,8 @@ func TestATakeoverWaitsForTheItemsAndLeavesTheUnverifiedUserAsItWas(t *testing.T
 
 	pendingToken(t, signInWith(t, fake, b, victimWithGoogle, ""))
 
-	assert.Equal(t, http.StatusUnauthorized, meStatus(t, b), "no session exists before the answers")
+	status := meStatus(t, b)
+	assert.Equal(t, http.StatusUnauthorized, status, "no session exists before the answers")
 	squatter := userByEmail(t, env, victimWithGoogle.Email)
 	assert.Nil(t, squatter.EmailVerifiedAt, "the User is not taken over before the answers")
 	assert.NotEmpty(t, squatter.PasswordHash)
@@ -253,20 +273,22 @@ func TestSubmittingTheAnswersTakesTheUnverifiedUserOverWithItsConsentRecords(t *
 	resp := submitPending(t, b, token, termsTicked, newsUnticked)
 
 	require.Equal(t, http.StatusNoContent, resp.StatusCode, resp.Body)
-	assert.Equal(t, http.StatusOK, meStatus(t, b), "the answers start the session")
+	status := meStatus(t, b)
+	assert.Equal(t, http.StatusOK, status, "the answers start the session")
 	after := userByEmail(t, env, victimWithGoogle.Email)
 	assert.Equal(t, squatter.ID, after.ID, "the same row, no duplicate")
 	assert.NotNil(t, after.EmailVerifiedAt, "the provider's proof makes it Verified")
 	assert.Empty(t, after.PasswordHash, "the stranger's pending password is gone")
 	assert.Equal(t, "Victim", after.Name)
+	answers := providerScreenAnswers(t, env, victimWithGoogle.Email)
 	assert.Equal(t, []string{
 		fixtures.ServiceTermsKey + ": accepted (" + string(consentrecord.SourceProviderScreen) + ")",
 		fixtures.OperatorNewsKey + ": declined (" + string(consentrecord.SourceProviderScreen) + ")",
 		fixtures.DataNoticeKey + ": shown (" + string(consentrecord.SourceProviderScreen) + ")",
-	}, providerScreenAnswers(t, env, victimWithGoogle.Email))
+	}, answers)
 	again := env.NewRedirectBrowser(t)
-	assert.Equal(t, "/", signInWith(t, fake, again, victimWithGoogle, "").Header.Get("Location"),
-		"the Linked identity signs in next time, without the items")
+	next := signInWith(t, fake, again, victimWithGoogle, "")
+	assert.Equal(t, "/", next.Header.Get("Location"), "the Linked identity signs in next time, without the items")
 }
 
 func TestATakeoverIsGoneOnceThePersonWhoSignedUpVerifiesTheAddress(t *testing.T) {
@@ -284,5 +306,6 @@ func TestATakeoverIsGoneOnceThePersonWhoSignedUpVerifiesTheAddress(t *testing.T)
 	assert.Equal(t, http.StatusBadRequest, resp.StatusCode, resp.Body)
 	stillHers := userByEmail(t, env, victimWithGoogle.Email)
 	assert.NotEmpty(t, stillHers.PasswordHash, "the Verified User is left alone")
-	assert.Equal(t, http.StatusUnauthorized, meStatus(t, b))
+	status := meStatus(t, b)
+	assert.Equal(t, http.StatusUnauthorized, status)
 }

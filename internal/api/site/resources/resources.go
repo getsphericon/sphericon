@@ -8,7 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"log/slog"
+	"strconv"
 	"time"
 
 	"github.com/go-faster/jx"
@@ -63,6 +63,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
+	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
@@ -93,11 +94,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/sitelinks"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/kernel/smsrender"
-	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 	"github.com/getsphericon/sphericon/internal/kernel/timezone"
 	"github.com/getsphericon/sphericon/internal/kernel/tokenscope"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
+	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 )
 
@@ -170,11 +171,14 @@ import (
 // goverter:extend segmentCondition
 // goverter:extend ruleCondition
 // goverter:extend ruleActions
-// goverter:extend ruleResults
 // goverter:extend emailVerified
 // goverter:extend transactionalChannel
 // goverter:extend transactionalStatus
 // goverter:extend transactionalError
+// goverter:extend openCount
+// goverter:extend nilOpenCount
+// goverter:extend nilOpenRate
+// goverter:extend openRate
 // goverter:extend nilInt32
 // goverter:extend nilFloat32
 // goverter:extend count
@@ -182,17 +186,18 @@ import (
 // goverter:extend providerLimitSource
 // goverter:extend broadcastLimit
 // goverter:extend nilSendCap
+// goverter:extend nilEventReference
 // goverter:extend optTimestamp
 // goverter:extend optInt32
 // goverter:extend optString
 // goverter:extend optEmail
 // goverter:extend optEditorDocument
-// goverter:extend optMessageRevenue
-// goverter:extend optRevenuePerRecipient
 // goverter:extend nilAttentionSubject
 // goverter:extend nilAbuseWarning
 // goverter:extend optTrackingReason
 // goverter:extend nilSkippedReason
+// goverter:extend nilMailboxProvider
+// goverter:extend nilMailboxProviderRate
 // goverter:extend optDeferralCause
 // goverter:extend timestampOf
 // goverter:extend tagNames
@@ -245,9 +250,6 @@ type Converter interface {
 	// see: the handler sets it from the marker and the Instance switch.
 	// goverter:map EmailVerifiedAt EmailVerified | emailVerified
 	// goverter:ignore SignupSurveyDue
-	// The pending acceptances are read from the Consent records and the Sign-up items in effect,
-	// which the mapper cannot see: the handler attaches them (SignupItemsToSite).
-	// goverter:ignore AcceptancesPending
 	UserToResource(source *ent.User) *siteapi.SiteUserResource
 	// The provider is shown by its display name, which the Instance's registry holds and the
 	// mapper cannot see: the handler sets it.
@@ -280,8 +282,6 @@ type Converter interface {
 	// The SMS provider's length limit is the send path's (outboundmessages.Module.SMSLengthLimit): the
 	// handler attaches it through SmsLengthLimitToResource.
 	// goverter:ignore SmsMaxLength
-	// The numeric key stays internal: the contract's id is the Workspace id.
-	// goverter:map PublicID ID
 	// goverter:map . PostalAddress | workspaceAddress
 	WorkspaceToResource(source *ent.Workspace) siteapi.SiteWorkspaceResource
 	// goverter:map Line2 Line2 | optNonEmpty
@@ -311,7 +311,7 @@ type Converter interface {
 	SendingWindowHoursToResource(source workspaces.OpenHours) siteapi.SendingWindowHours
 	// goverter:enum:transform value
 	FrequencyCapChannelToResource(source channels.Channel) siteapi.FrequencyCapChannel
-	// Only SMS has a Sending window (workspaces.HasSendingWindow), as the rows' CHECK holds.
+	// Only SMS has a Sending window (workspaces.HasSendingWindow).
 	// goverter:enum:transform value
 	// goverter:enum:map Email @panic
 	// goverter:enum:map Telegram @panic
@@ -339,15 +339,27 @@ type Converter interface {
 	// goverter:map Window WindowHours | windowHours
 	// goverter:useEmptyOnNil:slice
 	AnalyticsDeliverabilityToResource(source analyticsreport.Deliverability) siteapi.SiteAnalyticsDeliverability
+	// goverter:map Deliverability.Window WindowHours | windowHours
+	// goverter:map Deliverability.Domains Domains
+	// goverter:useEmptyOnNil:slice
+	AnalyticsDeliverabilityReportToResource(source analyticsreport.DeliverabilityReport) siteapi.SiteAnalyticsDeliverabilityReport
 	// goverter:map SendingDomainID SendingDomainId
 	// goverter:map Complaint ComplaintRate
 	// goverter:map Bounce BounceRate
 	AnalyticsDomainRatesToResource(source analyticsreport.DomainRates) siteapi.SiteSendingDomainRates
 	AnalyticsRateToResource(source reputation.Rate) siteapi.RateTriple
+	// A row of the split by Mailbox provider (ADR 0185): the complaint rate is null where the
+	// provider reports none.
+	// goverter:map Complained ComplainedCount
+	MailboxProviderFiguresToResource(source mailboxproviders.Figures) siteapi.MailboxProviderFigures
+	MailboxProviderRateToResource(source mailboxproviders.Rate) siteapi.RateTriple
+	// goverter:enum:transform value
+	MailboxProviderToResource(source mailboxproviders.Provider) siteapi.MailboxProvider
 	AnalyticsContactsToResource(source analyticsreport.Contacts) siteapi.SiteAnalyticsContacts
 	AnalyticsPeriodToResource(source analyticsreport.Period) siteapi.SiteAnalyticsPeriod
 	// goverter:map Sent SentCount
 	// goverter:map Opened OpenedCount
+	// goverter:map MachineOpened MachineOpenedCount
 	// goverter:map Clicked ClickedCount
 	// goverter:map Untracked UntrackedCount
 	AnalyticsEmailToResource(source analyticsreport.Email) siteapi.SiteAnalyticsEmail
@@ -368,6 +380,7 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	AnalyticsLinksToResources(source []analyticsreport.LinkClicks) []siteapi.SiteAnalyticsLink
 	// goverter:useEmptyOnNil:slice
+	// goverter:map Total Opens
 	AnalyticsOpensByHourToResource(source *analyticsreport.OpensByHour) *siteapi.SiteAnalyticsOpensByHour
 	// goverter:useEmptyOnNil:slice
 	// goverter:map Series Timeseries
@@ -382,13 +395,13 @@ type Converter interface {
 
 	// goverter:useEmptyOnNil:slice
 	ContactTimelineToResource(source *analyticsreport.ContactTimeline) *siteapi.SiteContactTimeline
-	// The email's subject is not on the Event: the handler reads it from the Outbound message.
-	// goverter:map ContactID ContactId | nilEntityID
-	// goverter:ignore EmailSubject
-	// goverter:map . Properties | eventProperties
-	EventToResource(source *ent.Event) siteapi.SiteEventResource
-	// goverter:useEmptyOnNil:slice
-	EventsToResources(source []*ent.Event) []siteapi.SiteEventResource
+	// An entry of the Event log: the Event's own fields, and what its row names as the Event log
+	// resolved it.
+	// goverter:autoMap Event
+	// goverter:map Event.ContactID ContactId | nilEntityID
+	// goverter:map Event Properties | eventProperties
+	EventLogEntryToResource(source eventlog.Entry) siteapi.SiteEventResource
+	EventReferenceToResource(source eventlog.Reference) siteapi.SiteEventReference
 	LinkClicksToResource(source []linkclick.Clicks) []siteapi.LinkClicks
 	// The Reporting currency is the Workspace's, null until chosen; the sums are minor units.
 	// goverter:autoMap Credited
@@ -399,6 +412,8 @@ type Converter interface {
 	// goverter:map Currency ReportingCurrency
 	RevenuePerRecipientToResource(source orders.PerRecipient) siteapi.RevenuePerRecipient
 	AutomationReportToResource(source automations.Report) siteapi.AutomationReport
+	// goverter:autoMap StepFigures
+	AutomationVersionStepFiguresToResource(source automations.VersionStepFigures) siteapi.AutomationVersionStepFigures
 	// goverter:autoMap ResultCounts
 	// goverter:map AverageDuration AverageDurationSeconds
 	AutomationPeriodResultsToResource(source automations.PeriodResults) siteapi.AutomationPeriodResults
@@ -422,6 +437,11 @@ type Converter interface {
 	// goverter:ignore Unsent
 	// goverter:map . Content | broadcastContent
 	BroadcastToResource(source *ent.Broadcast) siteapi.SiteBroadcastResource
+	// The detail carries Get's progress and draft warnings. Only the corresponding
+	// write answers Recipients or Unsent.
+	// goverter:ignore Stats Progress Warnings Recipients Unsent
+	// goverter:map . Content | broadcastContent
+	BroadcastDetailToResource(source *ent.Broadcast) siteapi.SiteBroadcastDetail
 	// The email content of an email Broadcast, the arm of its content that broadcastContent wraps.
 	EmailBroadcastContentToResource(source *ent.Broadcast) siteapi.EmailBroadcastContent
 	// The Telegram content of a Telegram Broadcast, the arm of its content that broadcastContent wraps.
@@ -449,6 +469,32 @@ type Converter interface {
 	// goverter:map SingleZone SingleZoneCount
 	BroadcastStatsToResource(source broadcasts.Figures) siteapi.SiteBroadcastStats
 
+	// The figures of a Broadcast's own read: its stats, as BroadcastStatsToResource maps them, and
+	// the machine count and what the Broadcast earned beside them, which no list reads (ADR 0189,
+	// ADR 0191).
+	// goverter:autoMap Figures
+	// goverter:map Figures.Recipients RecipientsTotal
+	// goverter:map Figures.Sent SentCount
+	// goverter:map Figures.Skipped SkippedCount
+	// goverter:map Figures.Pending PendingCount
+	// goverter:map Figures.Opened OpenedCount
+	// goverter:map Figures.Clicked ClickedCount
+	// goverter:map Figures.Unsubscribed UnsubscribedCount
+	// goverter:map Figures.Failed FailedCount
+	// goverter:map Figures.Cancelled CancelledCount
+	// goverter:map Figures.Delivered DeliveredCount
+	// goverter:map Figures.Undelivered UndeliveredCount
+	// goverter:map Figures.Bounced BouncedCount
+	// goverter:map Figures.Complained ComplainedCount
+	// goverter:map Figures.Captured CapturedCount
+	// goverter:map Figures.Untracked UntrackedCount
+	// goverter:map Figures.SingleZone SingleZoneCount
+	// goverter:map MachineOpens.MachineOpenedCount MachineOpenedCount
+	// goverter:map MachineOpens.EventsRetentionDays EventsRetentionDays
+	// goverter:map Earned.Revenue Revenue
+	// goverter:map Earned.RevenuePerRecipient RevenuePerRecipient
+	BroadcastDetailStatsToResource(source broadcasts.DetailFigures) siteapi.SiteBroadcastDetailStats
+
 	// goverter:map Processed ProcessedCount
 	// goverter:map Remaining RemainingCount
 	// goverter:map EstimatedCompletion EstimatedCompletionAt
@@ -471,8 +517,8 @@ type Converter interface {
 	EmailTemplatesToResources(source []*ent.EmailTemplate) []siteapi.SiteEmailTemplateResource
 
 	// A lint finding (ADR 0040) names its element and detail only when the check has one.
-	// goverter:map Element Element | optNonEmpty
-	// goverter:map Detail Detail | optNonEmpty
+	// goverter:map Element | optNonEmpty
+	// goverter:map Detail | optNonEmpty
 	LintFindingToResource(source emailrender.Finding) siteapi.LintFinding
 	// goverter:useEmptyOnNil:slice
 	LintFindingsToResource(source []emailrender.Finding) []siteapi.LintFinding
@@ -480,26 +526,15 @@ type Converter interface {
 	// The live version and the draft are the edges the automations module loads (ADR 0065).
 	// goverter:map Edges.LiveVersion Live | automationVersionOrNull
 	// goverter:map Edges.DraftVersion Draft | automationVersionOrNull
-	// The revenue is summed from Order Movements, which the mapper cannot see: an Automation the
-	// automations module read with its revenue maps through AutomationWithRevenueToResource.
-	// goverter:ignore Revenue
-	// goverter:ignore RevenuePerRecipient
 	// The lint of the email steps reads the Brand kit: a handler attaches what automations.Views linted.
 	// goverter:ignore Warnings
 	AutomationToResource(source *ent.Automation) (siteapi.SiteAutomationResource, error)
-	// An Automation with the revenue and the Revenue per recipient the automations module read for it
-	// (ADR 0064, ADR 0191).
-	// goverter:autoMap Automation
-	// goverter:ignore Warnings
-	// goverter:map Automation.Edges.LiveVersion Live | automationVersionOrNull
-	// goverter:map Automation.Edges.DraftVersion Draft | automationVersionOrNull
-	AutomationWithRevenueToResource(source automations.WithRevenue) (siteapi.SiteAutomationResource, error)
 	// goverter:map Step StepId
 	AutomationStepWarningsToResource(source automations.StepWarnings) siteapi.AutomationStepWarnings
 	// goverter:useEmptyOnNil:slice
 	AutomationStepsWarningsToResource(source []automations.StepWarnings) []siteapi.AutomationStepWarnings
 	// goverter:useEmptyOnNil:slice
-	AutomationsWithRevenueToResources(source []automations.WithRevenue) ([]siteapi.SiteAutomationResource, error)
+	AutomationsToResources(source []*ent.Automation) ([]siteapi.SiteAutomationResource, error)
 	// The stored definition string (the executor's JSON format) is decoded into the typed steps
 	// DTO at this boundary. The contract names the version "number".
 	// goverter:map Version Number | count
@@ -784,7 +819,6 @@ type Converter interface {
 	EnrollmentsToResources(source []*ent.AutomationRun) []siteapi.EnrollmentResource
 
 	// The deletion window: the date the Workspace's data will be erased.
-	// goverter:map PublicID ID
 	// goverter:map DiscardedAt EraseAt | eraseAt
 	// Whether the caller is its only Owner comes from the Memberships, which the mapper
 	// cannot see: the handler attaches it.
@@ -793,7 +827,7 @@ type Converter interface {
 	// goverter:map DomainJoinEnabled Enabled
 	DomainJoinToResource(source *ent.Workspace) *siteapi.SiteDomainJoinResource
 	// The Workspace a User who just proved the address lands in.
-	// goverter:map PublicID LandingWorkspaceId
+	// goverter:map ID LandingWorkspaceId
 	VerifyEmailResultToResource(source *ent.Workspace) siteapi.SiteVerifyEmailResult
 
 	// goverter:map CreatedAt Since
@@ -864,7 +898,7 @@ type Converter interface {
 	// The review of a Broadcast (ADR 0132): the revision it was read on, its unapproved authors, its
 	// Segment's last author and the hosts its message reaches.
 	// goverter:useEmptyOnNil:slice
-	// goverter:map SegmentAuthor SegmentAuthor | optAuthor
+	// goverter:map SegmentAuthor | optAuthor
 	BroadcastReviewToResource(source broadcasts.Review) siteapi.BroadcastReview
 	// An author's User, token and client are columns of its row, nested in the contract, each only
 	// when the author has one.
@@ -882,7 +916,7 @@ type Converter interface {
 	// goverter:map TokenName Name
 	AuthorTokenToResource(source ent.Author) siteapi.AuthorToken
 	// goverter:map ClientName Name
-	// goverter:map ClientHost Host | nilNonEmpty
+	// goverter:map ClientHost Host | omitEmpty
 	AuthorClientToResource(source ent.Author) siteapi.AuthorClient
 	// goverter:enum:transform value
 	AuthorKindToResource(source authorkind.Kind) siteapi.AuthorKind
@@ -980,9 +1014,9 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	SuppressionsListPage(source pagination.Page[*ent.Suppression]) *siteapi.SiteSuppressionsListOK
 	// goverter:useEmptyOnNil:slice
-	AutomationsListPage(source pagination.Page[automations.WithRevenue]) (*siteapi.SiteAutomationsListOK, error)
+	AutomationsListPage(source pagination.Page[*ent.Automation]) (*siteapi.SiteAutomationsListOK, error)
 	// goverter:useEmptyOnNil:slice
-	EventsListPage(source pagination.Page[*ent.Event]) *siteapi.SiteEventsListOK
+	EventsListPage(source pagination.Page[eventlog.Entry]) *siteapi.SiteEventsListOK
 	// goverter:useEmptyOnNil:slice
 	TemplatesListPage(source pagination.Page[*ent.EmailTemplate]) *siteapi.SiteTemplatesListOK
 	// goverter:useEmptyOnNil:slice
@@ -1073,7 +1107,9 @@ type Converter interface {
 	// goverter:enum:transform value
 	ProviderLimitWarningToResource(source providerlimit.Warning) siteapi.ProviderLimitWarning
 	// goverter:enum:transform value
-	RuleActionStatusToResource(source rules.Outcome) siteapi.RuleActionStatus
+	RuleActionStatusToResource(source ruleaction.Outcome) siteapi.RuleActionStatus
+	// goverter:map Detail | optNonEmpty
+	RuleActionResultToResource(source ruleaction.Result) siteapi.RuleActionResult
 	// goverter:enum:transform value
 	RuleActionTypeToResource(source ruleaction.Type) siteapi.RuleActionType
 	// goverter:enum:transform value
@@ -1156,6 +1192,24 @@ func nilEntityID(v *int64) siteapi.NilEntityId {
 	return convert.Nil[siteapi.NilEntityId]((*siteapi.EntityId)(v))
 }
 
+const openFigureConfidence = siteapi.FigureConfidenceLow
+
+func openCount(n int) siteapi.OpenCount {
+	return siteapi.OpenCount{Value: count(n), Confidence: openFigureConfidence}
+}
+
+func openRate(v float32) siteapi.OpenRate {
+	return siteapi.OpenRate{Value: v, Confidence: openFigureConfidence}
+}
+
+func nilOpenCount(v *int) siteapi.NilOpenCount {
+	return convert.NilVia[siteapi.NilOpenCount](v, openCount)
+}
+
+func nilOpenRate(v *float32) siteapi.NilOpenRate {
+	return convert.NilVia[siteapi.NilOpenRate](v, openRate)
+}
+
 // nilInt32 renders a limit: null when there is none.
 func nilInt32(v *int) siteapi.NilInt32 {
 	return convert.Nil[siteapi.NilInt32](convert.Int32Ptr(v))
@@ -1167,6 +1221,11 @@ func providerLimitSource(c Converter, v providerlimit.Source) siteapi.NilProvide
 		return siteapi.NilProviderLimitSource{Null: true}
 	}
 	return siteapi.NewNilProviderLimitSource(c.ProviderLimitSourceToResource(v))
+}
+
+// nilEventReference is null on an Event that names no such record.
+func nilEventReference(c Converter, v *eventlog.Reference) siteapi.NilSiteEventReference {
+	return convert.NilVia[siteapi.NilSiteEventReference](v, c.EventReferenceToResource)
 }
 
 // nilSendCap is null exactly when no Send cap applies.
@@ -1234,10 +1293,9 @@ func emailContentChannel(channels.Channel) siteapi.EmailBroadcastContentChannel 
 
 // jsonObject renders a stored JSON object (custom fields, event properties): absent when it has
 // no keys.
-// eventProperties is an Event's properties as a client sees them, a System event's keys by their
-// public form (systemevent.PublicProperties).
+// eventProperties is an Event's properties as a client sees them.
 func eventProperties(e *ent.Event) siteapi.NilJsonObject {
-	return jsonObject(systemevent.PublicProperties(e.Action, e.Properties))
+	return jsonObject(e.Properties)
 }
 
 func jsonObject(m map[string]any) siteapi.NilJsonObject {
@@ -1725,6 +1783,16 @@ func optTrackingReason(c Converter, v *trackingdomain.Reason) siteapi.OptTrackin
 	return convert.OptVia[siteapi.OptTrackingReason](v, c.TrackingReasonToResource)
 }
 
+// nilMailboxProvider is null on the row of the domains not yet looked up.
+func nilMailboxProvider(c Converter, v *mailboxproviders.Provider) siteapi.NilMailboxProvider {
+	return convert.NilVia[siteapi.NilMailboxProvider](v, c.MailboxProviderToResource)
+}
+
+// nilMailboxProviderRate is null on the row of a provider that reports no complaints.
+func nilMailboxProviderRate(c Converter, v *mailboxproviders.Rate) siteapi.NilRateTriple {
+	return convert.NilVia[siteapi.NilRateTriple](v, c.MailboxProviderRateToResource)
+}
+
 // nilSkippedReason is absent on every message but a skipped one.
 func nilSkippedReason(c Converter, v *skipreason.Reason) siteapi.NilSkippedReason {
 	return convert.NilVia[siteapi.NilSkippedReason](v, c.SkippedReasonToResource)
@@ -1969,23 +2037,6 @@ func ruleActions(c Converter, actions []ruleaction.Action) []siteapi.RuleAction 
 	})
 }
 
-// ruleResults decodes a Firing's stored results into the typed DTO; stored text the module
-// cannot decode yields none and is logged, as ruleActions does.
-func ruleResults(c Converter, stored string) []siteapi.RuleActionResult {
-	results, err := rules.DecodeResults(stored)
-	if err != nil {
-		slog.Error("rule: stored results cannot be decoded", "error", err)
-		return nil
-	}
-	return lo.Map(results, func(r rules.Result, _ int) siteapi.RuleActionResult {
-		return siteapi.RuleActionResult{
-			Type:   c.RuleActionTypeToResource(r.Type),
-			Status: c.RuleActionStatusToResource(r.Status),
-			Detail: optNonEmpty(r.Detail),
-		}
-	})
-}
-
 func nilOptOutVia(c Converter, v *unsubscribe.Via) siteapi.NilOptOutVia {
 	return convert.NilVia[siteapi.NilOptOutVia](v, c.OptOutViaToResource)
 }
@@ -2014,17 +2065,6 @@ func nilAbuseWarning(c Converter, v *abusewarning.Warning) siteapi.NilAbuseWarni
 	return convert.NilVia[siteapi.NilAbuseWarning](v, c.AbuseWarningToResource)
 }
 
-// optMessageRevenue is the revenue of a message, present wherever the module read it.
-func optMessageRevenue(c Converter, r orders.Revenue) siteapi.OptMessageRevenue {
-	return siteapi.NewOptMessageRevenue(c.MessageRevenueToResource(r))
-}
-
-// optRevenuePerRecipient is the Revenue per recipient of a set of messages, present wherever the
-// module read it.
-func optRevenuePerRecipient(c Converter, r orders.PerRecipient) siteapi.OptRevenuePerRecipient {
-	return siteapi.NewOptRevenuePerRecipient(c.RevenuePerRecipientToResource(r))
-}
-
 func windowHours(d time.Duration) int32 { return narrow.Int32(d / time.Hour) }
 
 func nilFloat64(v *float64) siteapi.NilFloat64 {
@@ -2044,7 +2084,7 @@ func ownershipRecordType(trackingdomains.OwnershipRecord) siteapi.DnsRecordType 
 // contactCsvExportURL is the path the browser follows to download a CSV export of Contacts: the
 // contract's SiteContactCsvExports download under the /site prefix (ADR 0138).
 func contactCsvExportURL(l contactsexport.Link) string {
-	return sitelinks.ContactCsvExportsDownload(l.Workspace, l.Token).String()
+	return sitelinks.ContactCsvExportsDownload(strconv.FormatInt(l.WorkspaceID, 10), l.Token).String()
 }
 
 // envelopeRecordFound is null when DNS could not answer the lookup.
@@ -2099,11 +2139,6 @@ func authorClient(c Converter, a ent.AuthorRecord) siteapi.OptAuthorClient {
 		return siteapi.OptAuthorClient{}
 	}
 	return siteapi.NewOptAuthorClient(c.AuthorClientToResource(a.Author))
-}
-
-// nilNonEmpty renders a text that may be empty: null for none.
-func nilNonEmpty(s string) siteapi.NilString {
-	return convert.Nil[siteapi.NilString](lo.EmptyableToPtr(s))
 }
 
 // optAuthor is an author that may be absent: the review's Segment author.

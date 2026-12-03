@@ -11,6 +11,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import type { SiteLinkedIdentities } from '../../generated/site/types.gen.ts'
 import { Route as securityRoute } from '../../routes/account/security.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
@@ -55,7 +56,9 @@ test('a linked provider offers only Disconnect', async () => {
   const { screen } = await renderWithRouter(<SecurityPage />, SECURITY)
 
   await expect.element(screen.getByRole('button', { name: 'Disconnect' })).toBeVisible()
-  expect(screen.getByRole('button', { name: 'Connect' }).elements()).toHaveLength(0)
+  await expectAccessible()
+  const connectButton = screen.getByRole('button', { name: 'Connect' }).elements()
+  expect(connectButton).toEqual([])
 })
 
 test('a provider not linked yet offers only Connect', async () => {
@@ -63,7 +66,8 @@ test('a provider not linked yet offers only Connect', async () => {
   const { screen } = await renderWithRouter(<SecurityPage />, SECURITY)
 
   await expect.element(screen.getByRole('button', { name: 'Connect' })).toBeVisible()
-  expect(screen.getByRole('button', { name: 'Disconnect' }).elements()).toHaveLength(0)
+  const disconnectButton = screen.getByRole('button', { name: 'Disconnect' }).elements()
+  expect(disconnectButton).toEqual([])
 })
 
 test('connecting a provider asks for the password and starts the link with it', async () => {
@@ -113,7 +117,8 @@ test('a User with no password whose proof is stale is sent to a fresh check firs
   await expect
     .element(screen.getByText(/connecting a sign-in provider needs a fresh check/))
     .toBeVisible()
-  expect(screen.getByRole('button', { name: 'Continue' }).elements()).toHaveLength(0)
+  const continueButton = screen.getByRole('button', { name: 'Continue' }).elements()
+  expect(continueButton).toEqual([])
 })
 
 test('a link the server refuses is reported', async () => {

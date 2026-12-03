@@ -85,7 +85,7 @@ func TestASendSkippedBeforeTheClaimWritesItsDecidedMessageFirst(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			s := env.DB.Scoped(fixtures.AcmeID)
-			m := newModule(env, time.Now)
+			m := newModule(env)
 			req := toContact(t, env, "skipped-first:"+name, tc.contactID)
 			second := sendAgainAround(env, m, s, req, true)
 
@@ -116,7 +116,7 @@ func TestTwoSendsRacingToASkippedDecisionLeaveOneRow(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			s := env.DB.Scoped(fixtures.AcmeID)
-			m := newModule(env, time.Now)
+			m := newModule(env)
 			req := toContact(t, env, "skipped-race:"+name, tc.contactID)
 			second := sendAgainAround(env, m, s, req, false)
 
@@ -127,8 +127,8 @@ func TestTwoSendsRacingToASkippedDecisionLeaveOneRow(t *testing.T) {
 			require.NoError(t, won.err)
 			assert.Equal(t, []any{outboundmessages.Skipped, tc.reason}, []any{won.res.Outcome, won.res.SkippedReason})
 			assert.Equal(t, []any{outboundmessages.Skipped, tc.reason, won.res.MessageID}, []any{first.Outcome, first.SkippedReason, first.MessageID})
-			n := env.DB.OutboundMessage.Query().Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.IdempotencyKey(req.Key)).CountX(t.Context())
-			assert.Equal(t, 1, n)
+			rows := env.DB.OutboundMessage.Query().Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.IdempotencyKey(req.Key)).IDsX(t.Context())
+			assert.Equal(t, []int64{first.MessageID}, rows)
 		})
 	}
 }
@@ -144,10 +144,10 @@ func TestASkippedDecisionAdoptsAPendingClaimFirst(t *testing.T) {
 	claimedAt := time.Now().Truncate(time.Microsecond)
 	env.ClaimOutbound(ctx, fixtures.AcmeID, fixtures.OutboundMessageStaleClaimID, claimedAt)
 
-	_, err := newModule(env, time.Now).Send(ctx, s, req)
+	_, err := newModule(env).Send(ctx, s, req)
 	live := byKey(t, env, key)
 	env.ClaimOutbound(ctx, fixtures.AcmeID, fixtures.OutboundMessageStaleClaimID, time.Now().Add(-time.Hour))
-	res, rerr := newModule(env, time.Now).Send(ctx, s, req)
+	res, rerr := newModule(env).Send(ctx, s, req)
 	require.NoError(t, rerr)
 
 	require.ErrorIs(t, err, outboundmessages.ErrInProgress)
@@ -167,12 +167,12 @@ func TestASkippedDecisionOfAStoppedSourceWritesNoRow(t *testing.T) {
 	stoppedAt := time.Now().Add(-time.Minute)
 	req.Stopped = func(context.Context, *ent.Scoped) (*time.Time, error) { return &stoppedAt, nil }
 
-	res, err := newModule(env, time.Now).Send(t.Context(), s, req)
+	res, err := newModule(env).Send(t.Context(), s, req)
 	require.NoError(t, err)
 
 	assert.Equal(t, outboundmessages.Withdrawn, res.Outcome)
-	n := env.DB.OutboundMessage.Query().Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.IdempotencyKey(req.Key)).CountX(t.Context())
-	assert.Zero(t, n)
+	rows := env.DB.OutboundMessage.Query().Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.IdempotencyKey(req.Key)).IDsX(t.Context())
+	assert.Empty(t, rows)
 }
 
 // A send Skipped before the claim keeps, like any decided message, since when and why it waited at
@@ -189,7 +189,7 @@ func TestASendSkippedBeforeTheClaimKeepsItsWait(t *testing.T) {
 	req := outboundmessages.AutomationStep(automation, run, 1, outboundmessages.Kept{}, "6f0e7a52-3d0e-5c3b-9d55-0a4f2f6c1b11", nil, c,
 		outboundmessages.EmailContent{Subject: "Hi", Body: htmlBody}, outboundmessages.Waited{Since: since, Cause: deferralcause.SendCap})
 
-	res, err := newModule(env, time.Now).Send(ctx, s, req)
+	res, err := newModule(env).Send(ctx, s, req)
 
 	require.NoError(t, err)
 	assert.Equal(t, skipreason.NoDestination, res.SkippedReason)

@@ -14,7 +14,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -84,8 +83,7 @@ func TestWriteRefusesOnThePool(t *testing.T) {
 	require.NoError(t, next)
 }
 
-// What is not a declared refusal goes up as it is: a constraint declared by no one, a foreign key,
-// a CHECK.
+// What is not a declared refusal goes up as it is: a constraint declared by no one, a foreign key.
 func TestWriteReturnsAnyOtherViolationUnchanged(t *testing.T) {
 	sqlDB := testhelper.RealDB(t)
 	bus := newBus(sqlDB)
@@ -102,10 +100,6 @@ func TestWriteReturnsAnyOtherViolationUnchanged(t *testing.T) {
 		"a foreign key violation": {tags, pgerrcode.ForeignKeyViolation, func(tx *ent.Client) error {
 			// test writes: a Tag of a Workspace that does not exist, which the foreign key refuses.
 			return tx.Tag.Create().SetWorkspaceID(999999).SetName("orphan").SetNameKey("orphan").Exec(t.Context())
-		}},
-		"a check violation": {tags, pgerrcode.CheckViolation, func(tx *ent.Client) error {
-			// test writes: a Contact whose address the lowercase CHECK refuses.
-			return tx.Contact.Create().SetSource(contact.SourceManual).SetWorkspaceID(fixtures.AcmeID).SetEmail("Upper@Example.com").Exec(t.Context())
 		}},
 	}
 	for name, c := range cases {

@@ -89,7 +89,8 @@ func TestExportContactsPagingLosesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := exportContactsClient(t, env, fixtures.AcmeID)
 	whole := readExportContacts(t, c, "", 0)
-	require.Greater(t, len(whole.rows), 3)
+	// More rows than one page of three: the paging below crosses pages.
+	require.Subset(t, whole.ids(), []int64{fixtures.ContactAliceID, fixtures.ContactBobID, fixtures.ContactCarolID, fixtures.ContactLiamID})
 
 	seen, _ := pageThrough(func(cursor string, limit int32) exportPage { return readExportContacts(t, c, cursor, limit) }, 3, len(whole.rows)+1)
 

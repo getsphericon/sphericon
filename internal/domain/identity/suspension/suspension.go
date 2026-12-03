@@ -8,12 +8,11 @@ package suspension
 import (
 	"context"
 	"fmt"
+	"strconv"
 	"strings"
 	"unicode/utf8"
 
 	"github.com/samber/lo"
-
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -43,8 +42,8 @@ var (
 )
 
 // StaffMember is the platform Staff member with this id.
-func StaffMember(id string) Actor {
-	return Actor{Kind: workspace.SuspendedByKindStaff, ID: strings.TrimSpace(id)}
+func StaffMember(id int64) Actor {
+	return Actor{Kind: workspace.SuspendedByKindStaff, ID: strconv.FormatInt(id, 10)}
 }
 
 func (a Actor) validate() error {
@@ -81,8 +80,8 @@ type SuspendInput struct {
 	Reason string
 }
 
-// suspend is Suspender.Suspend of the Workspace target resolves in its transaction.
-func (s *Suspender) suspend(ctx context.Context, target workspaceTarget, in SuspendInput) (bool, error) {
+// suspend is Suspender.Suspend; an unknown Workspace is an ent NotFound error.
+func (s *Suspender) suspend(ctx context.Context, workspaceID int64, in SuspendInput) (bool, error) {
 	by := in.By
 	reason := strings.TrimSpace(in.Reason)
 	if err := by.validate(); err != nil {
@@ -93,7 +92,7 @@ func (s *Suspender) suspend(ctx context.Context, target workspaceTarget, in Susp
 	}
 	changed := false
 	err := s.bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
-		workspaceID, err := target(ctx, tx)
+		ws, err := s.workspaces.ByIDIn(ctx, tx, workspaceID)
 		if err != nil {
 			return err
 		}
@@ -102,7 +101,7 @@ func (s *Suspender) suspend(ctx context.Context, target workspaceTarget, in Susp
 			return err
 		}
 		changed = true
-		if err := recordWorkspaceAudit(ctx, tx, pub, workspaceID, by, events.ActionWorkspaceSuspend,
+		if err := recordWorkspaceAudit(ctx, pub, ws, by, events.ActionWorkspaceSuspend,
 			map[string]any{diffSuspended: events.Change(false, true), workspace.FieldSuspensionReason: events.Became(reason)}); err != nil {
 			return err
 		}
@@ -111,14 +110,14 @@ func (s *Suspender) suspend(ctx context.Context, target workspaceTarget, in Susp
 	return changed, err
 }
 
-// unsuspend is Suspender.Unsuspend of the Workspace target resolves in its transaction.
-func (s *Suspender) unsuspend(ctx context.Context, target workspaceTarget, by Actor) (bool, error) {
+// unsuspend is Suspender.Unsuspend; an unknown Workspace is an ent NotFound error.
+func (s *Suspender) unsuspend(ctx context.Context, workspaceID int64, by Actor) (bool, error) {
 	if err := by.validate(); err != nil {
 		return false, err
 	}
 	changed := false
 	err := s.bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
-		workspaceID, err := target(ctx, tx)
+		ws, err := s.workspaces.ByIDIn(ctx, tx, workspaceID)
 		if err != nil {
 			return err
 		}
@@ -127,25 +126,10 @@ func (s *Suspender) unsuspend(ctx context.Context, target workspaceTarget, by Ac
 			return err
 		}
 		changed = true
-		return recordWorkspaceAudit(ctx, tx, pub, workspaceID, by, events.ActionWorkspaceUnsuspend,
+		return recordWorkspaceAudit(ctx, pub, ws, by, events.ActionWorkspaceUnsuspend,
 			map[string]any{diffSuspended: events.Change(true, false)})
 	})
 	return changed, err
-}
-
-// workspaceTarget resolves, in a suspension's transaction, the key of the Workspace it changes.
-type workspaceTarget func(ctx context.Context, tx *ent.Client) (int64, error)
-
-// byKey is the Workspace with this internal key.
-func byKey(workspaceID int64) workspaceTarget {
-	return func(context.Context, *ent.Client) (int64, error) { return workspaceID, nil }
-}
-
-// byPublicID is the Workspace with this Workspace id (ADR 0043), the address an operator types.
-func (s *Suspender) byPublicID(publicID string) workspaceTarget {
-	return func(ctx context.Context, tx *ent.Client) (int64, error) {
-		return s.workspaces.IDByPublicIDIn(ctx, tx, publicID)
-	}
 }
 
 // SetAbuseExemptInput is who changes a Workspace's abuse exemption, and whether it is exempt.
@@ -173,7 +157,11 @@ func (s *Suspender) SetAbuseExempt(ctx context.Context, workspaceID int64, in Se
 			return err
 		}
 		changed = true
-		return recordWorkspaceAudit(ctx, tx, pub, workspaceID, by, action,
+		ws, err := tx.Workspace.Get(ctx, workspaceID)
+		if err != nil {
+			return err
+		}
+		return recordWorkspaceAudit(ctx, pub, ws, by, action,
 			map[string]any{workspace.FieldAbuseExempt: events.Change(!exempt, exempt)})
 	})
 	if err != nil {
@@ -216,7 +204,7 @@ func (s *Suspender) SetSendCap(ctx context.Context, workspaceID int64, in SetSen
 			return err
 		}
 		changed = true
-		return recordWorkspaceAudit(ctx, tx, pub, workspaceID, by, events.ActionWorkspaceSendCapChange,
+		return recordWorkspaceAudit(ctx, pub, w, by, events.ActionWorkspaceSendCapChange,
 			map[string]any{workspace.FieldSendCap: diff})
 	})
 	if err != nil {
@@ -229,18 +217,15 @@ func (s *Suspender) SetSendCap(ctx context.Context, workspaceID int64, in SetSen
 // is suspended, which no one column holds (its suspension is three).
 const diffSuspended = "suspended"
 
-// recordWorkspaceAudit publishes the Audit entry of a change to the Workspace's sending standing.
-func recordWorkspaceAudit(ctx context.Context, tx *ent.Client, pub events.Publisher, workspaceID int64, by Actor, action string, diff map[string]any) error {
-	ws, err := tx.Workspace.Get(ctx, workspaceID)
-	if err != nil {
-		return err
-	}
+// recordWorkspaceAudit publishes the Audit entry of a change to the sending standing of ws, the
+// Workspace as the change read it (its name is what the entry shows).
+func recordWorkspaceAudit(ctx context.Context, pub events.Publisher, ws *ent.Workspace, by Actor, action string, diff map[string]any) error {
 	return events.RecordAudit(ctx, pub, &events.AuditEntry{
-		WorkspaceID: workspaceID,
+		WorkspaceID: ws.ID,
 		Actor:       by.auditActor(),
 		Action:      action,
 		TargetType:  workspace.Label,
-		TargetID:    publicid.Encode(workspaceID),
+		TargetID:    strconv.FormatInt(ws.ID, 10),
 		TargetName:  ws.Name,
 		Diff:        diff,
 	})

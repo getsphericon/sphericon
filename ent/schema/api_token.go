@@ -21,10 +21,7 @@ type ApiToken struct {
 
 func (ApiToken) Annotations() []schema.Annotation {
 	return []schema.Annotation{
-		entsql.Annotation{Table: "api_tokens", Checks: map[string]string{
-			// A Connection is a User's: an OAuth client implies a Membership.
-			"api_tokens_oauth_client_check": "oauth_client_id IS NULL OR membership_id IS NOT NULL",
-		}},
+		entsql.Annotation{Table: "api_tokens"},
 		Audited{Action: "api_token", NameField: NameColumn},
 	}
 }
@@ -67,7 +64,7 @@ func (ApiToken) Fields() []ent.Field {
 			Nillable().
 			Immutable(),
 		// The OAuth client the User approved, for a Connection; null for a Personal token and for
-		// the Workspace's API token. It needs a Membership (api_tokens_oauth_client_check).
+		// the Workspace's API token. It needs a Membership: a Connection is a User's.
 		field.Int64("oauth_client_id").
 			Optional().
 			Nillable().

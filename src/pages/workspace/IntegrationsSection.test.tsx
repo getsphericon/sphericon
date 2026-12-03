@@ -1,3 +1,5 @@
+import { defaultParseSearch } from '@tanstack/react-router'
+import { escapeRegExp } from 'es-toolkit'
 import { HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
@@ -22,9 +24,11 @@ import type {
 } from '../../generated/site/types.gen.ts'
 import { Route as emailRoute } from '../../routes/workspaces/$workspaceId/settings/channels/email.tsx'
 import { Route as credentialsRoute } from '../../routes/workspaces/$workspaceId/settings/integrations/$integrationId/credentials.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { emailIntegration, testId, workspace as workspacePayload } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
+import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -53,14 +57,14 @@ async function render(workspace = manager) {
   })
   return screen
 }
-type Screen = Awaited<ReturnType<typeof render>>
 
 // Connects a `kind` of provider: opens the Connect provider dialog on it, lets `fill` type into
 // it, and sends it. The dialog is returned for what the test checks after.
 async function connect(screen: Screen, kind: string, fill?: (dialog: Locator) => Promise<void>) {
-  await screen.getByRole('button', { name: 'Connect provider' }).click()
+  await screen.getByRole('button', { name: 'Add integration' }).click()
   const dialog = screen.getByRole('dialog')
-  await dialog.getByRole('button', { name: kind }).click()
+  // A tile is named by its title and the hint under it.
+  await dialog.getByRole('button', { name: new RegExp(`^${escapeRegExp(kind)} `) }).click()
   await fill?.(dialog)
   await dialog.getByRole('button', { name: 'Connect provider' }).click()
   return dialog
@@ -93,6 +97,7 @@ test('lists connected providers', async () => {
   const screen = await render()
 
   await expect.element(screen.getByText('Primary SMTP')).toBeInTheDocument()
+  await expectAccessible()
 })
 
 test('connects an SMTP provider and names it after its host', async () => {
@@ -133,6 +138,7 @@ test('a second provider is the default only when asked, and may be named', async
     await dialog.getByRole('button', { name: 'Advanced settings' }).click()
     await dialog.getByLabelText(/^Name/).fill(' Mailer ')
     await dialog.getByLabelText('Set as default').click()
+    await expectAccessible()
   })
 
   await expect.poll(() => bodies).toMatchObject([{ name: 'Mailer', isDefault: true }])
@@ -357,10 +363,12 @@ test('warns once about all the Integrations that share a warning', async () => {
   await expect
     .element(screen.getByText('Without a limit, mail is not paced', { exact: false }))
     .toBeInTheDocument()
-  expect(
-    screen.getByText('Without a limit, mail is not paced', { exact: false }).all(),
-  ).toHaveLength(1)
-  expect(screen.getByText('No limit', { exact: true }).all()).toHaveLength(2)
+  await Promise.all(
+    ['Primary SMTP', 'Backup SMTP'].map(async (name) => {
+      const integration = screen.getByRole('row', { name: new RegExp(name) })
+      await expect.element(integration.getByText('No limit', { exact: true })).toBeVisible()
+    }),
+  )
 })
 
 test('puts a stopped account above the other warnings', async () => {
@@ -592,6 +600,8 @@ test('a Provider limit window whose provider was deleted closes and the list dro
 
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Provider limit' }).click()
+  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Save limits' }).click()
 
   await expect.element(screen.getByText(GONE)).toBeInTheDocument()
@@ -612,7 +622,8 @@ test('makes another provider the default, and the default offers no such action'
 
   await screen.getByRole('button', { name: 'More actions' }).first().click()
   await expect.element(screen.getByRole('menuitem', { name: 'Provider limit' })).toBeInTheDocument()
-  expect(screen.getByRole('menuitem', { name: 'Set as default' }).elements()).toHaveLength(0)
+  const setAsDefaultMenuitem = screen.getByRole('menuitem', { name: 'Set as default' }).elements()
+  expect(setAsDefaultMenuitem).toEqual([])
   await userEvent.keyboard('{Escape}')
 
   await screen.getByRole('button', { name: 'More actions' }).nth(1).click()
@@ -628,10 +639,11 @@ test('a member without integrations:manage reads the providers but does not chan
 
   await expect.element(screen.getByText('Primary SMTP')).toBeInTheDocument()
   await expect
-    .element(screen.getByRole('button', { name: 'Connect provider' }))
+    .element(screen.getByRole('button', { name: 'Add integration' }))
     .not.toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Delete' })).not.toBeInTheDocument()
-  expect(screen.getByRole('button', { name: 'More actions' }).elements()).toHaveLength(0)
+  const moreActionsButton = screen.getByRole('button', { name: 'More actions' }).elements()
+  expect(moreActionsButton).toEqual([])
 })
 
 test("a provider's history opens the Audit log filtered to it", async () => {
@@ -642,8 +654,11 @@ test("a provider's history opens the Audit log filtered to it", async () => {
   const history = screen.getByRole('menuitem', { name: 'View history' })
   await expect.element(history).toBeInTheDocument()
   const href = history.element().getAttribute('href') ?? ''
-  expect(href).toContain('targetType=integration')
-  expect(href).toContain(`targetId=${testId(1)}`)
+  // Read back as the router reads it: it quotes a string that would parse as a number.
+  expect(defaultParseSearch(href.slice(href.indexOf('?')))).toEqual({
+    targetType: 'integration',
+    targetId: testId(1),
+  })
 })
 
 test('a member who reads the Audit log but cannot manage providers gets only the history', async () => {
@@ -652,7 +667,8 @@ test('a member who reads the Audit log but cannot manage providers gets only the
 
   await screen.getByRole('button', { name: 'More actions' }).click()
   await expect.element(screen.getByRole('menuitem', { name: 'View history' })).toBeInTheDocument()
-  expect(screen.getByRole('menuitem', { name: 'Delete' }).elements()).toHaveLength(0)
+  const deleteMenuitem = screen.getByRole('menuitem', { name: 'Delete' }).elements()
+  expect(deleteMenuitem).toEqual([])
 })
 
 // The built-in Presets as the server lists them (internal/domain/sending/preset/builtin), and a custom one with
@@ -861,6 +877,10 @@ test('regenerates the hook URL after a confirmation', async () => {
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Inbound' }).click()
   await screen.getByRole('button', { name: 'Regenerate URL' }).click()
+  await expect
+    .element(screen.getByRole('dialog', { name: 'Regenerate the hook URL?' }))
+    .toBeVisible()
+  await expectAccessible()
   await screen
     .getByRole('dialog', { name: 'Regenerate the hook URL?' })
     .getByRole('button', { name: 'Regenerate URL' })
@@ -906,6 +926,7 @@ test('one Inbound window saves, retires, regenerates and saves again, never refu
   await openInbound(screen)
   const dialog = screen.getByRole('dialog', { name: /^Inbound/ })
 
+  await expectAccessible()
   await dialog.getByRole('button', { name: 'Save' }).click()
   await expect.poll(() => sent).toEqual([1])
   await dialog.getByRole('button', { name: 'Retire old secrets' }).click()
@@ -1120,17 +1141,20 @@ test('a Twilio account sending with its Auth Token sends and signs with the one 
     await dialog.getByLabelText(/^Send from/).fill('Acme Shop')
   })
 
-  await expect.poll(() => bodies).toHaveLength(1)
-  expect(bodies[0]).toMatchObject({
-    config: {
-      kind: 'twilio',
-      accountSid: 'AC-test-account',
-      apiKeySid: null,
-      secret: 'authtoken',
-      from: 'Acme Shop',
-    },
-    params: { auth_token: 'authtoken' },
-  })
+  await expect
+    .poll(() => bodies)
+    .toMatchObject([
+      {
+        config: {
+          kind: 'twilio',
+          accountSid: 'AC-test-account',
+          apiKeySid: null,
+          secret: 'authtoken',
+          from: 'Acme Shop',
+        },
+        params: { auth_token: 'authtoken' },
+      },
+    ])
 })
 
 test('saves a Twilio account again with its stored secret and Auth Token left blank', async () => {

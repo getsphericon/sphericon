@@ -23,18 +23,18 @@ func TestSiteContentChangesAreAudited(t *testing.T) {
 
 	created, err := c.SiteTemplatesCreate(ctx,
 		&siteapi.CreateTemplateInput{Name: "Audited template", Subject: siteapi.NewOptString("Hi")},
-		siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmePublicID})
+		siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	tmplID := created.ID
 
 	_, err = c.SiteTemplatesUpdate(ctx, &siteapi.UpdateTemplateInput{Revision: created.Revision, Subject: siteapi.NewOptString("Hello")},
-		siteapi.SiteTemplatesUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: tmplID})
+		siteapi.SiteTemplatesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: tmplID})
 	require.NoError(t, err)
-	err = c.SiteTemplatesDelete(ctx, siteapi.SiteTemplatesDeleteParams{WorkspaceId: fixtures.AcmePublicID, ID: tmplID})
+	err = c.SiteTemplatesDelete(ctx, siteapi.SiteTemplatesDeleteParams{WorkspaceId: fixtures.AcmeID, ID: tmplID})
 	require.NoError(t, err)
 
 	_, err = c.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{Name: "Audited segment", Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[]}`)},
-		siteapi.SiteSegmentsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+		siteapi.SiteSegmentsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 
 	byAction := map[string]*events.AuditEntry{}
@@ -61,25 +61,23 @@ func TestSiteContactChangesCarryNamesOnly(t *testing.T) {
 	created, err := c.SiteContactsCreate(ctx, &siteapi.SiteCreateContactInput{
 		Email:     siteapi.NewOptNilEmailAddress(email),
 		FirstName: siteapi.NewOptNilString(first),
-	}, siteapi.SiteContactsCreateParams{WorkspaceId: fixtures.AcmePublicID})
+	}, siteapi.SiteContactsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	id := created.ID
 
 	_, err = c.SiteContactsUpdate(ctx, &siteapi.SiteUpdateContactInput{Revision: siteapi.Revision(env.ContactRevision(ctx, t, int64(id))),
 		LastName:     siteapi.NewOptNilString("Lastleak"),
 		CustomFields: siteapi.NewOptNilJsonObject(siteapi.JsonObject{"plan": jx.Raw(`"` + secret + `"`)}),
-	}, siteapi.SiteContactsUpdateParams{WorkspaceId: fixtures.AcmePublicID, ID: id})
+	}, siteapi.SiteContactsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: id})
 	require.NoError(t, err)
-	err = c.SiteContactsDelete(ctx, siteapi.SiteContactsDeleteParams{WorkspaceId: fixtures.AcmePublicID, ID: id})
+	err = c.SiteContactsDelete(ctx, siteapi.SiteContactsDeleteParams{WorkspaceId: fixtures.AcmeID, ID: id})
 	require.NoError(t, err)
 
 	contactEntries := lo.Filter(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(e *events.AuditEntry, _ int) bool {
 		return e.TargetType == "contact"
 	})
-	require.Len(t, contactEntries, 3)
-	assert.Equal(t, "contact.create", contactEntries[0].Action)
-	assert.Equal(t, "contact.update", contactEntries[1].Action)
-	assert.Equal(t, "contact.delete", contactEntries[2].Action)
+	contactActions := auditActions(contactEntries)
+	require.Equal(t, []string{"contact.create", "contact.update", "contact.delete"}, contactActions)
 	assert.Equal(t, "changed", contactEntries[0].Diff["email"])
 	assert.Equal(t, "changed", contactEntries[0].Diff["first_name"])
 	assert.Equal(t, map[string]any{"last_name": "changed", "custom_fields": "changed"}, contactEntries[1].Diff)

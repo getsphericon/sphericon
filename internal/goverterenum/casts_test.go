@@ -38,7 +38,8 @@ var apiPackages = []string{
 // (response) or Inputs (request), `goverter:enum:transform value`, in a file that imports the
 // package, and call it.
 func TestAPIConvertsNoEnumByCast(t *testing.T) {
-	require.Empty(t, enumCasts(t), "enums converted by a plain conversion")
+	casts := enumCasts(t)
+	require.Empty(t, casts, "enums converted by a plain conversion")
 }
 
 // enumCasts lists every conversion between two enums in the API packages, sorted.

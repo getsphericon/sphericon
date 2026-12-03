@@ -3,9 +3,9 @@ package memberships
 import (
 	"context"
 	"errors"
+	"strconv"
 
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/membership"
@@ -65,15 +65,7 @@ func (ms *Module) ChangeRole(ctx context.Context, s *ent.Scoped, caller Caller, 
 		}
 		m.Edges.User = target.Edges.User
 		updated = m
-		return events.RecordAudit(ctx, pub, &events.AuditEntry{
-			WorkspaceID: s.WorkspaceID(),
-			Actor:       caller.Actor,
-			Action:      events.ActionMembershipUpdate,
-			TargetType:  membership.Label,
-			TargetID:    publicid.Encode(target.ID),
-			TargetName:  target.Edges.User.Name,
-			Diff:        map[string]any{membership.FieldRole: events.Change(string(target.Role), string(in.Role))},
-		})
+		return events.RecordAudit(ctx, pub, membershipAudit(s.WorkspaceID(), caller.Actor, events.ActionMembershipUpdate, target, string(in.Role)))
 	})
 	return updated, err
 }
@@ -152,11 +144,6 @@ func (ms *Module) removeLocked(ctx context.Context, ts *ent.Scoped, actor events
 	if err := checkOwnerChange(callerRole, target, owners, ""); err != nil {
 		return err
 	}
-	return ms.deleteLocked(ctx, ts, actor, target)
-}
-
-// deleteLocked deletes target and records the Audit entry, with no invariant checked.
-func (ms *Module) deleteLocked(ctx context.Context, ts *ent.Scoped, actor events.Actor, target *ent.Membership) error {
 	if err := ts.Membership().DeleteOneID(target.ID).Exec(ctx); err != nil {
 		return err
 	}
@@ -167,14 +154,20 @@ func (ms *Module) deleteLocked(ctx context.Context, ts *ent.Scoped, actor events
 // Workspace workspaceID loaded with its User, by actor. It writes nothing: each removal records it
 // in its own transaction.
 func RemovalAudit(workspaceID int64, actor events.Actor, target *ent.Membership) *events.AuditEntry {
+	return membershipAudit(workspaceID, actor, events.ActionMembershipDelete, target, nil)
+}
+
+// membershipAudit is the Audit entry of action by actor on target, a Membership loaded with its
+// User, whose Role became role (nil when it was removed).
+func membershipAudit(workspaceID int64, actor events.Actor, action string, target *ent.Membership, role any) *events.AuditEntry {
 	return &events.AuditEntry{
 		WorkspaceID: workspaceID,
 		Actor:       actor,
-		Action:      events.ActionMembershipDelete,
+		Action:      action,
 		TargetType:  membership.Label,
-		TargetID:    publicid.Encode(target.ID),
+		TargetID:    strconv.FormatInt(target.ID, 10),
 		TargetName:  target.Edges.User.Name,
-		Diff:        map[string]any{membership.FieldRole: events.Change(string(target.Role), nil)},
+		Diff:        map[string]any{membership.FieldRole: events.Change(string(target.Role), role)},
 	}
 }
 

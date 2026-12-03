@@ -7,6 +7,7 @@ import {
   handleSitePublicConfirmationsRenew,
 } from '../generated/site/msw.gen.ts'
 import type { SiteConfirmationPage } from '../generated/site/types.gen.ts'
+import { expectAccessible } from '../test/expectAccessible.ts'
 import { hex } from '../test/payloads.ts'
 import { problem } from '../test/problem.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
@@ -38,11 +39,13 @@ test('pressing Confirm performs the confirmation through the contract and thanks
   )
   const { screen } = await renderWithRouter(<ConfirmSubscription token="tok-1" />)
 
+  await expect.element(screen.getByRole('button', { name: 'Confirm subscription' })).toBeVisible()
+  await expectAccessible()
   await screen.getByRole('button', { name: 'Confirm subscription' }).click()
 
   await expect.element(screen.getByText('Subscription confirmed')).toBeInTheDocument()
   await expect
-    .element(screen.getByText('Thank you — you will receive email from Acme.'))
+    .element(screen.getByText('Thank you — you will receive email from Acme'))
     .toBeInTheDocument()
   expect(calls).toEqual(['performed'])
 })

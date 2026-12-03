@@ -52,7 +52,7 @@ read what a Broadcast earned.
   read from it. One predicate of the Orders module selects the credits a per-recipient amount
   counts, and every numerator (a Broadcast's, an Automation's, a period's, a Step's) reads only it;
   a static check refuses a per-recipient amount built otherwise.
-- **Where**: a Broadcast's report and list, an Automation's report (whole history, each period, each
+- **Where** (amended below: the reports only, no list): a Broadcast's report and list, an Automation's report (whole history, each period, each
   Step) and list. The external Broadcast report also gains its orders and revenue. The overview of a
   Workspace shows none: it sums every send, and a per-message average there would judge nothing.
 - **Only this figure.** The average order value follows from the orders and revenue already shown;
@@ -80,3 +80,14 @@ read what a Broadcast earned.
   divided by this month's.
 - **Fields on the existing revenue model**: a period's figure has its own revenue, the cohort's, which
   the model's revenue is not.
+
+## Amendment: revenue is shown in the reports, not in the lists
+
+The "Where" bullet above put the figure, with the orders and revenue beside it, in the Broadcast
+list and the Automation list too. A list shows what every Workspace has: most never send an Order,
+and two columns of dashes on every row of both lists answered nothing for them, while the reports
+already hide their revenue figures until the first Order sets the Reporting currency. The Broadcast
+list and the Automation list show no orders, no revenue and no Revenue per recipient: those are a
+Broadcast's report and an Automation's report alone (whole history, each period, each Step). On
+`/site` a Broadcast's revenue is a figure of its single read, beside its machine opens (ADR 0189),
+and the Automation resource carries none; the list no longer reads the Orders of its page.

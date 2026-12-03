@@ -3,6 +3,7 @@ package external_test
 import (
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -32,7 +33,7 @@ func TestExternalWorkspaceCarriesItsSendCapAndTheLast24HourSends(t *testing.T) {
 
 	ws := workspaceOf(t, env)
 
-	assert.Equal(t, externalapi.WorkspaceId(fixtures.AcmePublicID), ws.ID)
+	assert.EqualValues(t, fixtures.AcmeID, ws.ID)
 	assert.Equal(t, fixtures.AcmeName, ws.Name)
 	want := externalapi.NewNilSendCap(externalapi.SendCap{
 		PerDay: 5000,
@@ -68,12 +69,12 @@ func TestExternalWorkspaceCarriesConfirmedOptIn(t *testing.T) {
 	before := workspaceOf(t, env)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	_, err := owner.SiteWorkspacesUpdateConfirmationEmail(t.Context(), &siteapi.SiteUpdateConfirmationEmailInput{
-		Revision: siteapi.Revision(env.WorkspaceRevision(t.Context(), t, string(fixtures.AcmePublicID))), FromEmail: "hello@mail.acme.com",
-	}, siteapi.SiteWorkspacesUpdateConfirmationEmailParams{WorkspaceId: fixtures.AcmePublicID})
+		Revision: siteapi.Revision(env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID)), FromEmail: "hello@mail.acme.com",
+	}, siteapi.SiteWorkspacesUpdateConfirmationEmailParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	_, err = owner.SiteWorkspacesSetConfirmedOptIn(t.Context(), &siteapi.SiteSetConfirmedOptInInput{
-		Revision: siteapi.Revision(env.WorkspaceRevision(t.Context(), t, string(fixtures.AcmePublicID))), Enabled: true,
-	}, siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceId: fixtures.AcmePublicID})
+		Revision: siteapi.Revision(env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID)), Enabled: true,
+	}, siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	after := workspaceOf(t, env)
 
@@ -91,11 +92,15 @@ func TestExternalWorkspaceCarriesItsSendingRules(t *testing.T) {
 	wantCap := externalapi.FrequencyCap{Channel: externalapi.FrequencyCapChannelSMS, Country: externalapi.NilCountryCode{Null: true},
 		MaxMessages: externalapi.NewNilFrequencyCapMaxMessages(3), PeriodMinutes: externalapi.NewNilFrequencyCapPeriodMinutes(1440)}
 	assert.Equal(t, []externalapi.FrequencyCap{wantCap}, ws.SendingRules.FrequencyCaps)
-	require.Len(t, ws.SendingRules.SendingWindows, 1)
+	channels := lo.Map(ws.SendingRules.SendingWindows, func(w externalapi.SendingWindow, _ int) externalapi.SendingWindowChannel { return w.Channel })
+	require.Equal(t, []externalapi.SendingWindowChannel{externalapi.SendingWindowChannelSMS}, channels)
 	window := ws.SendingRules.SendingWindows[0]
-	assert.Equal(t, externalapi.SendingWindowChannelSMS, window.Channel)
 	assert.True(t, window.Country.Null)
-	assert.Len(t, window.Hours, 7)
-	assert.Equal(t, externalapi.SendingWindowHours{Day: externalapi.WeekdayMonday, OpensAt: 0, ClosesAt: 1440}, window.Hours[0],
-		"Acme's window in the fixtures is open all day")
+	allDay := lo.Map([]externalapi.Weekday{
+		externalapi.WeekdayMonday, externalapi.WeekdayTuesday, externalapi.WeekdayWednesday, externalapi.WeekdayThursday,
+		externalapi.WeekdayFriday, externalapi.WeekdaySaturday, externalapi.WeekdaySunday,
+	}, func(day externalapi.Weekday, _ int) externalapi.SendingWindowHours {
+		return externalapi.SendingWindowHours{Day: day, StartMinute: 0, EndMinute: 1440}
+	})
+	assert.Equal(t, allDay, window.Hours, "Acme's window in the fixtures is open all day")
 }

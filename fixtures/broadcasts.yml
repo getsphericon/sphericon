@@ -36,6 +36,7 @@
   from_email: hello@codebasics.dev
   body: '<p>Lorem ipsum learning content.</p>'
   status: sending
+  sending_started_at: '{{daysAgo 1}}'
   workspace_id: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
@@ -48,6 +49,7 @@
   from_email: hello@codebasics.dev
   body: '<p>Lorem ipsum learning content.</p>'
   status: failed
+  sending_started_at: '{{daysAgo 7}}'
   failed_at: '{{daysAgo 7}}'
   segment_id: 104
   workspace_id: 1
@@ -123,6 +125,7 @@
   from_email: hello@codebasics.dev
   body: '<p>Lorem ipsum learning content.</p>'
   status: sent
+  sending_started_at: '{{daysAgo 3}}'
   sent_at: '{{daysAgo 3}}'
   workspace_id: 1
   created_at: '{{daysAgo 4}}'
@@ -136,6 +139,7 @@
   from_email: hello@codebasics.dev
   body: '<p>Lorem ipsum learning content.</p>'
   status: sent
+  sending_started_at: '{{daysAgo 9}}'
   sent_at: '{{daysAgo 9}}'
   workspace_id: 1
   created_at: '{{daysAgo 10}}'
@@ -149,6 +153,7 @@
   from_email: hello@codebasics.dev
   body: '<p>Lorem ipsum learning content.</p>'
   status: sent
+  sending_started_at: '{{daysAgo 16}}'
   sent_at: '{{daysAgo 16}}'
   workspace_id: 1
   created_at: '{{daysAgo 17}}'
@@ -162,6 +167,7 @@
   from_email: hello@codebasics.dev
   body: '<p>Lorem ipsum learning content.</p>'
   status: sent
+  sending_started_at: '{{daysAgo 24}}'
   sent_at: '{{daysAgo 24}}'
   workspace_id: 1
   created_at: '{{daysAgo 25}}'
@@ -175,6 +181,7 @@
   from_email: hello@codebasics.dev
   body: '<p>Lorem ipsum learning content.</p>'
   status: sent
+  sending_started_at: '{{daysAgo 40}}'
   sent_at: '{{daysAgo 40}}'
   workspace_id: 1
   created_at: '{{daysAgo 41}}'
@@ -188,6 +195,7 @@
   from_email: hello@codebasics.dev
   body: '<p>Lorem ipsum learning content.</p>'
   status: sent
+  sending_started_at: '{{daysAgo 70}}'
   sent_at: '{{daysAgo 70}}'
   workspace_id: 1
   created_at: '{{daysAgo 71}}'
@@ -219,6 +227,7 @@
   from_email: hello@codebasics.dev
   body: '<p>Lorem ipsum learning content.</p>'
   status: sent
+  sending_started_at: '{{daysAgo 40}}'
   sent_at: '{{daysAgo 40}}'
   archived_at: '{{daysAgo 5}}'
   segment_id: 106
@@ -236,6 +245,7 @@
   from_email: hello@codebasics.dev
   body: '<p>Lorem ipsum learning content.</p>'
   status: sent
+  sending_started_at: '{{daysAgo 60}}'
   sent_at: '{{daysAgo 60}}'
   integration_id: 6
   workspace_id: 1
@@ -316,6 +326,7 @@
   from_email: hello@codebasics.dev
   body: '<p>Lorem ipsum learning content.</p>'
   status: cancelled
+  sending_started_at: '{{daysAgo 2}}'
   cancelled_at: '{{daysAgo 2}}'
   workspace_id: 1
   created_at: '{{daysAgo 4}}'
@@ -353,6 +364,7 @@
   text: 'Spring sale'
   integration_id: 8
   status: sent
+  sending_started_at: '2026-02-01 00:00:00'
   sent_at: '2026-02-01 00:00:00'
   workspace_id: 1
   created_at: '2026-02-01 00:00:00'
@@ -369,6 +381,7 @@
   from_name: CodeBasics
   body: '<p>This week.</p>'
   status: sent
+  sending_started_at: '{{hoursAgo 30}}'
   sent_at: '{{hoursAgo 30}}'
   archived_at: '{{hoursAgo 1}}'
   workspace_id: 1
@@ -399,6 +412,7 @@
   from_name: Globex
   body: '<p>Globex news.</p>'
   status: sent
+  sending_started_at: '{{hoursAgo 1}}'
   sent_at: '{{hoursAgo 1}}'
   archived_at: '{{hoursAgo 1}}'
   workspace_id: 2
@@ -416,6 +430,7 @@
   from_name: Umbrella
   body: '<p>News.</p>'
   status: sent
+  sending_started_at: '{{daysAgo 400}}'
   sent_at: '{{daysAgo 400}}'
   archived_at: '{{daysAgo 400}}'
   workspace_id: 4
@@ -429,6 +444,7 @@
   from_name: Pinewood
   body: '<p>News.</p>'
   status: sent
+  sending_started_at: '{{daysAgo 400}}'
   sent_at: '{{daysAgo 400}}'
   archived_at: '{{daysAgo 400}}'
   workspace_id: 85
@@ -446,6 +462,7 @@
   from_name: Umbrella
   body: '<p>News.</p>'
   status: sent
+  sending_started_at: '{{hoursAgo 3}}'
   sent_at: '{{hoursAgo 3}}'
   workspace_id: 4
   created_at: '{{hoursAgo 4}}'
@@ -476,6 +493,7 @@
   from_email: hello@mail.initech.test
   body: '<p>News.</p>'
   status: sent
+  sending_started_at: '2026-01-02 00:00:00'
   sent_at: '2026-01-02 00:00:00'
   workspace_id: 3
   created_at: '2026-01-02 00:00:00'
@@ -493,6 +511,7 @@
   from_email: hello@mail.initech.test
   body: '<p>Launch.</p>'
   status: sending
+  sending_started_at: '2026-01-03 00:00:00'
   workspace_id: 3
   created_at: '2026-01-03 00:00:00'
   updated_at: '2026-01-03 00:00:00'
@@ -505,6 +524,7 @@
   from_email: hello@mail.initech.test
   body: '<p>Reminder.</p>'
   status: sending
+  sending_started_at: '2026-01-03 00:00:00'
   workspace_id: 3
   created_at: '2026-01-03 00:00:00'
   updated_at: '2026-01-03 00:00:00'
@@ -517,8 +537,9 @@
   subject: 'Welcome to Brightpath, here is where to start'
   from_name: 'Brightpath'
   from_email: 'hello@mail.brightpath.localhost'
-  body: '<h1>Welcome to Brightpath</h1><p>Fresh lessons, new projects and one small nudge to keep going.</p><p><a href="https://brightpath.localhost/">Browse courses</a></p>'
+  body: '<h1>Welcome to Brightpath</h1><p>Fresh lessons, new projects and one small nudge to keep going.</p><ul><li><a href="https://brightpath.localhost/">Browse courses</a></li><li><a href="https://brightpath.localhost/signup">Create your account</a></li><li><a href="https://brightpath.localhost/pricing">Compare plans</a></li><li><a href="https://brightpath.localhost/?utm_content=git-in-a-day">Start with Git in a day</a></li></ul>'
   status: 'sent'
+  sending_started_at: '{{hoursAgo 1876}}'
   sent_at: '{{hoursAgo 1872}}'
   workspace_id: 20
   created_at: '{{hoursAgo 1920}}'
@@ -530,8 +551,9 @@
   subject: '5 study habits that actually stick'
   from_name: 'Brightpath'
   from_email: 'hello@mail.brightpath.localhost'
-  body: '<h1>5 study habits that stick</h1><p>Fresh lessons, new projects and one small nudge to keep going.</p><p><a href="https://brightpath.localhost/">Browse courses</a></p>'
+  body: '<h1>5 study habits that stick</h1><p>Fresh lessons, new projects and one small nudge to keep going.</p><ul><li><a href="https://brightpath.localhost/">Browse courses</a></li><li><a href="https://brightpath.localhost/?utm_content=weekly-pick">Pick a course for the week</a></li><li><a href="https://brightpath.localhost/pricing">Go Pro</a></li><li><a href="https://brightpath.localhost/signup">Finish signing up</a></li></ul>'
   status: 'sent'
+  sending_started_at: '{{hoursAgo 1252}}'
   sent_at: '{{hoursAgo 1248}}'
   workspace_id: 20
   created_at: '{{hoursAgo 1296}}'
@@ -543,8 +565,9 @@
   subject: 'SQL for analysts is live'
   from_name: 'Brightpath'
   from_email: 'hello@mail.brightpath.localhost'
-  body: '<h1>New course: SQL for analysts</h1><p>Fresh lessons, new projects and one small nudge to keep going.</p><p><a href="https://brightpath.localhost/">Browse courses</a></p>'
+  body: '<h1>New course: SQL for analysts</h1><p>Fresh lessons, new projects and one small nudge to keep going.</p><ul><li><a href="https://brightpath.localhost/?utm_content=sql-for-analysts">See SQL for analysts</a></li><li><a href="https://brightpath.localhost/pricing">Compare plans</a></li><li><a href="https://brightpath.localhost/cart">Go to your cart</a></li><li><a href="https://brightpath.localhost/">Browse courses</a></li></ul>'
   status: 'sent'
+  sending_started_at: '{{hoursAgo 796}}'
   sent_at: '{{hoursAgo 792}}'
   workspace_id: 20
   created_at: '{{hoursAgo 840}}'
@@ -556,8 +579,9 @@
   subject: 'Your autumn learning digest'
   from_name: 'Brightpath'
   from_email: 'hello@mail.brightpath.localhost'
-  body: '<h1>Autumn learning digest #12</h1><p>Fresh lessons, new projects and one small nudge to keep going.</p><p><a href="https://brightpath.localhost/">Browse courses</a></p>'
+  body: '<h1>Autumn learning digest #12</h1><p>Fresh lessons, new projects and one small nudge to keep going.</p><ul><li><a href="https://brightpath.localhost/">Browse courses</a></li><li><a href="https://brightpath.localhost/?utm_content=design-systems-101">New: Design systems 101</a></li><li><a href="https://brightpath.localhost/pricing">Compare plans</a></li><li><a href="https://brightpath.localhost/signup?utm_content=invite">Invite a friend</a></li></ul>'
   status: 'sent'
+  sending_started_at: '{{hoursAgo 460}}'
   sent_at: '{{hoursAgo 456}}'
   workspace_id: 20
   created_at: '{{hoursAgo 504}}'
@@ -569,8 +593,9 @@
   subject: 'Your October progress report'
   from_name: 'Brightpath'
   from_email: 'hello@mail.brightpath.localhost'
-  body: '<h1>October progress report</h1><p>Fresh lessons, new projects and one small nudge to keep going.</p><p><a href="https://brightpath.localhost/">Browse courses</a></p>'
+  body: '<h1>October progress report</h1><p>Fresh lessons, new projects and one small nudge to keep going.</p><ul><li><a href="https://brightpath.localhost/cart">Pick up where you left off</a></li><li><a href="https://brightpath.localhost/">Browse courses</a></li><li><a href="https://brightpath.localhost/pricing">Upgrade to Pro</a></li><li><a href="https://brightpath.localhost/?utm_content=python-for-everyone">Try Python for everyone</a></li></ul>'
   status: 'sent'
+  sending_started_at: '{{hoursAgo 220}}'
   sent_at: '{{hoursAgo 216}}'
   workspace_id: 20
   created_at: '{{hoursAgo 264}}'
@@ -582,8 +607,9 @@
   subject: 'Intro to Data Science is live: 20% off this week'
   from_name: 'Brightpath'
   from_email: 'hello@mail.brightpath.localhost'
-  body: '<h1>Intro to Data Science is live</h1><p>Fresh lessons, new projects and one small nudge to keep going.</p><p><a href="https://brightpath.localhost/">Browse courses</a></p>'
+  body: '<h1>Intro to Data Science is live</h1><p>Fresh lessons, new projects and one small nudge to keep going.</p><ul><li><a href="https://brightpath.localhost/?utm_content=intro-to-data-science">Start Intro to Data Science</a></li><li><a href="https://brightpath.localhost/pricing?promo=DS20">Get 20% off</a></li><li><a href="https://brightpath.localhost/cart">Go to your cart</a></li><li><a href="https://brightpath.localhost/">Browse courses</a></li></ul>'
   status: 'sent'
+  sending_started_at: '{{hoursAgo 76}}'
   sent_at: '{{hoursAgo 72}}'
   workspace_id: 20
   created_at: '{{hoursAgo 120}}'
@@ -628,6 +654,7 @@
   from_email: hello@codebasics.dev
   body: '<p>Tracking sample.</p>'
   status: sent
+  sending_started_at: '{{daysAgo 2}}'
   sent_at: '{{daysAgo 1}}'
   workspace_id: 1
   created_at: '{{daysAgo 2}}'
@@ -644,6 +671,7 @@
   from_email: hello@gotham.example
   body: '<p>Edges.</p>'
   status: sent
+  sending_started_at: '2026-03-08 04:59:00+00'
   sent_at: '2026-03-08 05:00:00+00'
   workspace_id: 61
   created_at: '2026-01-02 00:00:00'
@@ -659,6 +687,7 @@
   from_email: 'hello@mail.brightpath.localhost'
   body: '<h1>Spring launch</h1><p>Three new courses are live.</p><p><a href="https://brightpath.localhost/">Browse courses</a></p>'
   status: 'failed'
+  sending_started_at: '{{hoursAgo 299}}'
   failed_at: '{{hoursAgo 299}}'
   integration_id: 20001
   workspace_id: 20
@@ -702,6 +731,7 @@
   subject: Clearance
   body: '<p>Sale</p>'
   status: sending
+  sending_started_at: '{{daysAgo 1}}'
   hold_reason: workspace_suspended
   segment_id: 20010
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Capton"}}]}'
@@ -731,6 +761,7 @@
   subject: Meridian digest
   body: '<p>Meridian news.</p>'
   status: sending
+  sending_started_at: '{{daysAgo 2}}'
   hold_reason: workspace_suspended
   workspace_id: 83
   created_at: '{{daysAgo 2}}'
@@ -769,6 +800,7 @@
   subject: Meridian failed send
   body: '<p>Meridian news.</p>'
   status: failed
+  sending_started_at: '{{daysAgo 1}}'
   from_email: hello@mail.meridian.test
   failed_at: '{{daysAgo 1}}'
   integration_id: 7401
@@ -813,6 +845,7 @@
   from_email: hello@bazaar.test
   body: '<p>Sale.</p>'
   status: sent
+  sending_started_at: '{{daysAgo 6}}'
   sent_at: '{{daysAgo 6}}'
   workspace_id: 75
   created_at: '{{daysAgo 7}}'
@@ -826,6 +859,7 @@
   from_email: hello@emporium.test
   body: '<p>Sale.</p>'
   status: sent
+  sending_started_at: '{{daysAgo 40}}'
   sent_at: '{{daysAgo 40}}'
   workspace_id: 76
   created_at: '{{daysAgo 41}}'
@@ -839,6 +873,7 @@
   from_email: hello@mercado.test
   body: '<p>Sale.</p>'
   status: sent
+  sending_started_at: '{{daysAgo 6}}'
   sent_at: '{{daysAgo 6}}'
   workspace_id: 77
   created_at: '{{daysAgo 7}}'
@@ -852,6 +887,7 @@
   from_email: hello@souk.test
   body: '<p>Sale.</p>'
   status: sent
+  sending_started_at: '{{daysAgo 5}}'
   sent_at: '{{daysAgo 5}}'
   workspace_id: 78
   created_at: '{{daysAgo 6}}'
@@ -1017,6 +1053,7 @@
   from_name: Dunder
   body: '<p>News.</p>'
   status: sent
+  sending_started_at: '{{daysAgo 3}}'
   sent_at: '{{daysAgo 3}}'
   workspace_id: 60
   created_at: '{{daysAgo 4}}'
@@ -1029,6 +1066,7 @@
   from_name: Dunder
   body: '<p>Promo.</p>'
   status: sent
+  sending_started_at: '{{daysAgo 3}}'
   sent_at: '{{daysAgo 3}}'
   workspace_id: 60
   created_at: '{{daysAgo 4}}'
@@ -1041,8 +1079,29 @@
   from_name: Dunder
   body: '<p>Last month.</p>'
   status: sent
+  sending_started_at: '{{daysAgo 30}}'
   sent_at: '{{daysAgo 30}}'
   archived_at: '{{daysAgo 2}}'
   workspace_id: 60
   created_at: '{{daysAgo 31}}'
   updated_at: '{{daysAgo 2}}'
+# Gotham's Broadcast split by Mailbox provider (ADR 0185): its four messages (outbound_messages.yml
+# 18530 up) go to hosted-by-google.test and hosted-by-yahoo.test, which Wayne's Events name
+# (events.yml 60100 up), and to not-looked-up.test, which only its message names: the Mailbox
+# provider jobs record all three, and a test that wants a row not looked up fails its lookup.
+# Unlike Gotham's other sends they are dated from now: no Report-day test of Gotham's, each on its
+# fixed clock, reaches them, and they are its only email of the last 7 days.
+- id: 18520 # fixture: BroadcastGothamProviderMix
+  channel: email
+  revision: 1
+  name: Gotham provider mix
+  subject: Gotham provider mix
+  from_name: Gotham
+  from_email: hello@gotham.test
+  body: '<p>Lorem ipsum.</p>'
+  status: sent
+  sending_started_at: '{{daysAgo 1}}'
+  sent_at: '{{daysAgo 1}}'
+  workspace_id: 61
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'

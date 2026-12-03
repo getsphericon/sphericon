@@ -3,6 +3,7 @@ package collect_test
 import (
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -21,11 +22,12 @@ func clientEvent(id, action string) collectapi.CollectEventInput {
 	}
 }
 
-func countAction(t *testing.T, env *testhelper.TestEnv, action string) int {
+// actionWorkspaces is the Workspace of each stored Event of action, in the order they were stored.
+func actionWorkspaces(t *testing.T, env *testhelper.TestEnv, action string) []int {
 	t.Helper()
-	n, err := env.DB.Event.Query().Where(event.Action(action)).Count(t.Context())
+	workspaces, err := env.DB.Event.Query().Where(event.Action(action)).Order(event.ByID()).Select(event.FieldWorkspaceID).Ints(t.Context())
 	require.NoError(t, err)
-	return n
+	return workspaces
 }
 
 func TestARetriedEventIsCountedOnce(t *testing.T) {
@@ -41,8 +43,11 @@ func TestARetriedEventIsCountedOnce(t *testing.T) {
 	err = c.CollectEventsCreate(ctx, batch)
 	require.NoError(t, err, "a repeat is accepted")
 
-	assert.Equal(t, 1, countAction(t, env, "idem_after_delivery"))
-	assert.Len(t, env.QueuedEnvelopes(t, events.NameCollected), 1, "a repeat publishes nothing")
+	workspaces := actionWorkspaces(t, env, "idem_after_delivery")
+	assert.Equal(t, []int{fixtures.AcmeID}, workspaces)
+	queued := testhelper.Queued[*events.CollectedEvent](t, env, events.NameCollected)
+	queuedActions := lo.Map(queued, func(e *events.CollectedEvent, _ int) string { return e.Action })
+	assert.Equal(t, []string{"idem_after_delivery"}, queuedActions, "a repeat publishes nothing")
 }
 
 func TestARepeatSentBeforeDeliveryIsStillCountedOnce(t *testing.T) {
@@ -55,7 +60,8 @@ func TestARepeatSentBeforeDeliveryIsStillCountedOnce(t *testing.T) {
 		require.NoError(t, err)
 	}
 
-	assert.Equal(t, 1, countAction(t, env, "idem_before_delivery"))
+	workspaces := actionWorkspaces(t, env, "idem_before_delivery")
+	assert.Equal(t, []int{fixtures.AcmeID}, workspaces)
 }
 
 func TestClientEventIdsAreUniquePerWorkspace(t *testing.T) {
@@ -67,7 +73,8 @@ func TestClientEventIdsAreUniquePerWorkspace(t *testing.T) {
 		require.NoError(t, err)
 	}
 
-	assert.Equal(t, 2, countAction(t, env, "idem_two_workspaces"))
+	workspaces := actionWorkspaces(t, env, "idem_two_workspaces")
+	assert.Equal(t, []int{fixtures.AcmeID, fixtures.GlobexID}, workspaces)
 }
 
 func TestEventsWithoutAClientEventIdAreNotDeduplicated(t *testing.T) {
@@ -80,5 +87,6 @@ func TestEventsWithoutAClientEventIdAreNotDeduplicated(t *testing.T) {
 		require.NoError(t, err)
 	}
 
-	assert.Equal(t, 2, countAction(t, env, "idem_no_id"))
+	workspaces := actionWorkspaces(t, env, "idem_no_id")
+	assert.Equal(t, []int{fixtures.AcmeID, fixtures.AcmeID}, workspaces)
 }

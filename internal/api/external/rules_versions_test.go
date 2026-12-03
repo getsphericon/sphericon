@@ -8,7 +8,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/rulefiring"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -38,15 +40,16 @@ func TestAnAuthoringTokenCannotChangeWhatAnActiveRuleDoes(t *testing.T) {
 	assert.Equal(t, []string{"rule_vip", "anything"}, draft.TriggerEvents)
 	assert.Equal(t, "hijacked", draft.Actions[0].Tag.Or(""))
 
-	m := rules.New(env.Cipher, env.Bus, nil, time.Now)
+	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now)
 	s := env.DB.Scoped(fixtures.AcmeID)
 	bob, err := m.Evaluate(ctx, s, rules.Event{ContactID: fixtures.ContactBobID, Action: "rule_vip", SourceID: "evt-748-bob", RecordedAt: time.Now()})
 	require.NoError(t, err)
 	assert.Empty(t, bob, "the live Condition still needs the vip Tag")
 	alice, err := m.Evaluate(ctx, s, rules.Event{ContactID: fixtures.ContactAliceID, Action: "rule_vip", SourceID: "evt-748-alice", RecordedAt: time.Now()})
 	require.NoError(t, err)
-	require.Len(t, alice, 1)
-	firing := env.DB.RuleFiring.GetX(ctx, alice[0])
+	firing, err := env.DB.RuleFiring.Query().Where(rulefiring.SourceID("evt-748-alice")).Only(ctx)
+	require.NoError(t, err)
+	require.Equal(t, []int64{firing.ID}, alice)
 	runs, err := m.FiringActions(ctx, s, firing)
 	require.NoError(t, err)
 	assert.Equal(t, "rule-vip-seen", runs[0].Tag, "the Firing runs the live Actions")

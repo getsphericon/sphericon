@@ -50,7 +50,7 @@ func everyCount() broadcasts.Stats {
 	return st
 }
 
-// A frozen Broadcast reports every count its figures row was written with: a count Frozen or the
+// A frozen Broadcast reports every count its figures row was written with: a count Frozen, Skips or the
 // read back leaves out comes back as zero.
 func TestAFrozenFiguresRowKeepsEveryCount(t *testing.T) {
 	d := newDelivery(t, time.Now)
@@ -58,8 +58,9 @@ func TestAFrozenFiguresRowKeepsEveryCount(t *testing.T) {
 	lastTrackedSentAt := time.Date(2026, 3, 10, 9, 30, 0, 0, time.UTC)
 	want.LastTrackedSentAt = &lastTrackedSentAt
 	// test writes: the frozen row is the subject: every count of Stats goes into it and comes back.
-	create := d.s.BroadcastFigure().Create().SetBroadcastID(fixtures.BroadcastDraftID)
-	require.NoError(t, want.Frozen(create).Exec(d.t.Context()))
+	figure, err := want.Frozen(d.s.BroadcastFigure().Create().SetBroadcastID(fixtures.BroadcastDraftID)).Save(d.t.Context())
+	require.NoError(t, err)
+	require.NoError(t, want.Skips(d.s, figure.ID).Exec(d.t.Context()))
 
 	got, err := d.broadcasts().StatsOf(d.t.Context(), d.s, fixtures.BroadcastDraftID)
 	require.NoError(t, err)

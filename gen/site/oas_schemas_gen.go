@@ -7,7 +7,6 @@ import (
 	"io"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/kernel/publicid"
 	"github.com/go-faster/errors"
 	"github.com/go-faster/jx"
 )
@@ -2836,8 +2835,12 @@ func (s *AutomationPeriodResults) SetRevenuePerRecipient(val RevenuePerRecipient
 // An automation's engagement figures over its whole history and its results over a period.
 // Ref: #/components/schemas/AutomationReport
 type AutomationReport struct {
-	// Opens recorded on the automation's emails, every open counted; bounded by Event retention.
-	Opens int32 `json:"opens"`
+	// Human opens recorded on the automation's emails, every open counted; bounded by Event retention.
+	Opens OpenCount `json:"opens"`
+	// Machine opens recorded on the automation's emails, every open counted; bounded by Event retention.
+	MachineOpens OpenCount `json:"machineOpens"`
+	// Event retention in whole days; zero when Events are kept forever.
+	EventsRetentionDays int32 `json:"eventsRetentionDays"`
 	// Clicks recorded on the automation's emails, every click counted; bounded by Event retention.
 	Clicks int32 `json:"clicks"`
 	// Messages the provider reported delivered, read from the delivery result stamped on each message; not
@@ -2882,8 +2885,18 @@ type AutomationReport struct {
 }
 
 // GetOpens returns the value of Opens.
-func (s *AutomationReport) GetOpens() int32 {
+func (s *AutomationReport) GetOpens() OpenCount {
 	return s.Opens
+}
+
+// GetMachineOpens returns the value of MachineOpens.
+func (s *AutomationReport) GetMachineOpens() OpenCount {
+	return s.MachineOpens
+}
+
+// GetEventsRetentionDays returns the value of EventsRetentionDays.
+func (s *AutomationReport) GetEventsRetentionDays() int32 {
+	return s.EventsRetentionDays
 }
 
 // GetClicks returns the value of Clicks.
@@ -2952,8 +2965,18 @@ func (s *AutomationReport) GetWaitUntilSteps() []AutomationWaitUntilFigures {
 }
 
 // SetOpens sets the value of Opens.
-func (s *AutomationReport) SetOpens(val int32) {
+func (s *AutomationReport) SetOpens(val OpenCount) {
 	s.Opens = val
+}
+
+// SetMachineOpens sets the value of MachineOpens.
+func (s *AutomationReport) SetMachineOpens(val OpenCount) {
+	s.MachineOpens = val
+}
+
+// SetEventsRetentionDays sets the value of EventsRetentionDays.
+func (s *AutomationReport) SetEventsRetentionDays(val int32) {
+	s.EventsRetentionDays = val
 }
 
 // SetClicks sets the value of Clicks.
@@ -16945,7 +16968,7 @@ func (s *EnrollmentStatus) UnmarshalText(data []byte) error {
 	}
 }
 
-type EntityId publicid.ID
+type EntityId int64
 
 type EntryCooldown int32
 
@@ -18022,6 +18045,42 @@ func (s *EventTriggerKind) UnmarshalText(data []byte) error {
 	switch EventTriggerKind(data) {
 	case EventTriggerKindEvent:
 		*s = EventTriggerKindEvent
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// How reliably a reported figure describes a recipient's engagement.
+// Ref: #/components/schemas/FigureConfidence
+type FigureConfidence string
+
+const (
+	FigureConfidenceLow FigureConfidence = "low"
+)
+
+// AllValues returns all FigureConfidence values.
+func (FigureConfidence) AllValues() []FigureConfidence {
+	return []FigureConfidence{
+		FigureConfidenceLow,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s FigureConfidence) MarshalText() ([]byte, error) {
+	switch s {
+	case FigureConfidenceLow:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *FigureConfidence) UnmarshalText(data []byte) error {
+	switch FigureConfidence(data) {
+	case FigureConfidenceLow:
+		*s = FigureConfidenceLow
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -20184,6 +20243,163 @@ func (s *MailFromStatus) UnmarshalText(data []byte) error {
 	}
 }
 
+// Who runs a recipient domain's mail, read from where its mail goes (its MX hosts), whatever the
+// domain's name (ADR 0185).
+// Ref: #/components/schemas/MailboxProvider
+type MailboxProvider string
+
+const (
+	MailboxProviderGmail             MailboxProvider = "gmail"
+	MailboxProviderMicrosoftConsumer MailboxProvider = "microsoft_consumer"
+	MailboxProviderMicrosoft365      MailboxProvider = "microsoft_365"
+	MailboxProviderYahoo             MailboxProvider = "yahoo"
+	MailboxProviderIcloud            MailboxProvider = "icloud"
+	MailboxProviderOther             MailboxProvider = "other"
+)
+
+// AllValues returns all MailboxProvider values.
+func (MailboxProvider) AllValues() []MailboxProvider {
+	return []MailboxProvider{
+		MailboxProviderGmail,
+		MailboxProviderMicrosoftConsumer,
+		MailboxProviderMicrosoft365,
+		MailboxProviderYahoo,
+		MailboxProviderIcloud,
+		MailboxProviderOther,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s MailboxProvider) MarshalText() ([]byte, error) {
+	switch s {
+	case MailboxProviderGmail:
+		return []byte(s), nil
+	case MailboxProviderMicrosoftConsumer:
+		return []byte(s), nil
+	case MailboxProviderMicrosoft365:
+		return []byte(s), nil
+	case MailboxProviderYahoo:
+		return []byte(s), nil
+	case MailboxProviderIcloud:
+		return []byte(s), nil
+	case MailboxProviderOther:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *MailboxProvider) UnmarshalText(data []byte) error {
+	switch MailboxProvider(data) {
+	case MailboxProviderGmail:
+		*s = MailboxProviderGmail
+		return nil
+	case MailboxProviderMicrosoftConsumer:
+		*s = MailboxProviderMicrosoftConsumer
+		return nil
+	case MailboxProviderMicrosoft365:
+		*s = MailboxProviderMicrosoft365
+		return nil
+	case MailboxProviderYahoo:
+		*s = MailboxProviderYahoo
+		return nil
+	case MailboxProviderIcloud:
+		*s = MailboxProviderIcloud
+		return nil
+	case MailboxProviderOther:
+		*s = MailboxProviderOther
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The figures of the email messages sent to one Mailbox provider's domains (ADR 0185), each rate
+// beside its denominator as a (numerator, denominator, rate) triple, with no volume floor: a small row
+// reads as small. Display only: no limit reads a row. The provider is read when the figures are read,
+// from where the recipient domain's mail goes, so a domain not yet looked up is in the row of its own
+// until it is.
+// Ref: #/components/schemas/MailboxProviderFigures
+type MailboxProviderFigures struct {
+	// The Mailbox provider; null on the row of the domains not yet looked up (and of the messages whose
+	// address an Erasure cleared).
+	Provider NilMailboxProvider `json:"provider"`
+	// Messages the provider reported delivered over the messages sent.
+	Delivered RateTriple `json:"delivered"`
+	// Messages the provider reported bounced, soft or hard, over the messages sent.
+	Bounced RateTriple `json:"bounced"`
+	// Tracked messages a person clicked, over the tracked messages sent (ADR 0120), as the click rate
+	// counts them.
+	Clicked RateTriple `json:"clicked"`
+	// Messages a recipient complained about, whatever the provider.
+	ComplainedCount int32 `json:"complainedCount"`
+	// Complaints over delivered messages; null on the row of a provider that reports no complaints (only
+	// Microsoft's consumer mail and the Yahoo family do), and on the row of the domains not yet looked up,
+	// never 0.
+	ComplaintRate NilRateTriple `json:"complaintRate"`
+}
+
+// GetProvider returns the value of Provider.
+func (s *MailboxProviderFigures) GetProvider() NilMailboxProvider {
+	return s.Provider
+}
+
+// GetDelivered returns the value of Delivered.
+func (s *MailboxProviderFigures) GetDelivered() RateTriple {
+	return s.Delivered
+}
+
+// GetBounced returns the value of Bounced.
+func (s *MailboxProviderFigures) GetBounced() RateTriple {
+	return s.Bounced
+}
+
+// GetClicked returns the value of Clicked.
+func (s *MailboxProviderFigures) GetClicked() RateTriple {
+	return s.Clicked
+}
+
+// GetComplainedCount returns the value of ComplainedCount.
+func (s *MailboxProviderFigures) GetComplainedCount() int32 {
+	return s.ComplainedCount
+}
+
+// GetComplaintRate returns the value of ComplaintRate.
+func (s *MailboxProviderFigures) GetComplaintRate() NilRateTriple {
+	return s.ComplaintRate
+}
+
+// SetProvider sets the value of Provider.
+func (s *MailboxProviderFigures) SetProvider(val NilMailboxProvider) {
+	s.Provider = val
+}
+
+// SetDelivered sets the value of Delivered.
+func (s *MailboxProviderFigures) SetDelivered(val RateTriple) {
+	s.Delivered = val
+}
+
+// SetBounced sets the value of Bounced.
+func (s *MailboxProviderFigures) SetBounced(val RateTriple) {
+	s.Bounced = val
+}
+
+// SetClicked sets the value of Clicked.
+func (s *MailboxProviderFigures) SetClicked(val RateTriple) {
+	s.Clicked = val
+}
+
+// SetComplainedCount sets the value of ComplainedCount.
+func (s *MailboxProviderFigures) SetComplainedCount(val int32) {
+	s.ComplainedCount = val
+}
+
+// SetComplaintRate sets the value of ComplaintRate.
+func (s *MailboxProviderFigures) SetComplaintRate(val NilRateTriple) {
+	s.ComplaintRate = val
+}
+
 type MaxPerDay int32
 
 type MaxPerSecond int32
@@ -21642,6 +21858,51 @@ func (o NilLocaleTag) Or(d LocaleTag) LocaleTag {
 	return d
 }
 
+// NewNilMailboxProvider returns new NilMailboxProvider with value set to v.
+func NewNilMailboxProvider(v MailboxProvider) NilMailboxProvider {
+	return NilMailboxProvider{
+		Value: v,
+	}
+}
+
+// NilMailboxProvider is nullable MailboxProvider.
+type NilMailboxProvider struct {
+	Value MailboxProvider
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilMailboxProvider) SetTo(v MailboxProvider) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilMailboxProvider) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilMailboxProvider) SetToNull() {
+	o.Null = true
+	var v MailboxProvider
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilMailboxProvider) Get() (v MailboxProvider, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilMailboxProvider) Or(d MailboxProvider) MailboxProvider {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewNilName returns new NilName with value set to v.
 func NewNilName(v Name) NilName {
 	return NilName{
@@ -21681,6 +21942,96 @@ func (o NilName) Get() (v Name, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o NilName) Or(d Name) Name {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilOpenCount returns new NilOpenCount with value set to v.
+func NewNilOpenCount(v OpenCount) NilOpenCount {
+	return NilOpenCount{
+		Value: v,
+	}
+}
+
+// NilOpenCount is nullable OpenCount.
+type NilOpenCount struct {
+	Value OpenCount
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilOpenCount) SetTo(v OpenCount) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilOpenCount) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilOpenCount) SetToNull() {
+	o.Null = true
+	var v OpenCount
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilOpenCount) Get() (v OpenCount, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilOpenCount) Or(d OpenCount) OpenCount {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilOpenRate returns new NilOpenRate with value set to v.
+func NewNilOpenRate(v OpenRate) NilOpenRate {
+	return NilOpenRate{
+		Value: v,
+	}
+}
+
+// NilOpenRate is nullable OpenRate.
+type NilOpenRate struct {
+	Value OpenRate
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilOpenRate) SetTo(v OpenRate) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilOpenRate) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilOpenRate) SetToNull() {
+	o.Null = true
+	var v OpenRate
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilOpenRate) Get() (v OpenRate, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilOpenRate) Or(d OpenRate) OpenRate {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -21816,6 +22167,51 @@ func (o NilProviderLimitSource) Get() (v ProviderLimitSource, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o NilProviderLimitSource) Or(d ProviderLimitSource) ProviderLimitSource {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilRateTriple returns new NilRateTriple with value set to v.
+func NewNilRateTriple(v RateTriple) NilRateTriple {
+	return NilRateTriple{
+		Value: v,
+	}
+}
+
+// NilRateTriple is nullable RateTriple.
+type NilRateTriple struct {
+	Value RateTriple
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilRateTriple) SetTo(v RateTriple) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilRateTriple) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilRateTriple) SetToNull() {
+	o.Null = true
+	var v RateTriple
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilRateTriple) Get() (v RateTriple, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilRateTriple) Or(d RateTriple) RateTriple {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -22221,6 +22617,51 @@ func (o NilSiteBroadcastProgress) Get() (v SiteBroadcastProgress, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o NilSiteBroadcastProgress) Or(d SiteBroadcastProgress) SiteBroadcastProgress {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSiteEventReference returns new NilSiteEventReference with value set to v.
+func NewNilSiteEventReference(v SiteEventReference) NilSiteEventReference {
+	return NilSiteEventReference{
+		Value: v,
+	}
+}
+
+// NilSiteEventReference is nullable SiteEventReference.
+type NilSiteEventReference struct {
+	Value SiteEventReference
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSiteEventReference) SetTo(v SiteEventReference) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSiteEventReference) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSiteEventReference) SetToNull() {
+	o.Null = true
+	var v SiteEventReference
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSiteEventReference) Get() (v SiteEventReference, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSiteEventReference) Or(d SiteEventReference) SiteEventReference {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -22753,6 +23194,60 @@ func (s *OnceEnrollmentOccurrenceRecurrence) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// An open count and the confidence in its signal.
+// Ref: #/components/schemas/OpenCount
+type OpenCount struct {
+	Value      int32            `json:"value"`
+	Confidence FigureConfidence `json:"confidence"`
+}
+
+// GetValue returns the value of Value.
+func (s *OpenCount) GetValue() int32 {
+	return s.Value
+}
+
+// GetConfidence returns the value of Confidence.
+func (s *OpenCount) GetConfidence() FigureConfidence {
+	return s.Confidence
+}
+
+// SetValue sets the value of Value.
+func (s *OpenCount) SetValue(val int32) {
+	s.Value = val
+}
+
+// SetConfidence sets the value of Confidence.
+func (s *OpenCount) SetConfidence(val FigureConfidence) {
+	s.Confidence = val
+}
+
+// An open rate and the confidence in its signal.
+// Ref: #/components/schemas/OpenRate
+type OpenRate struct {
+	Value      float32          `json:"value"`
+	Confidence FigureConfidence `json:"confidence"`
+}
+
+// GetValue returns the value of Value.
+func (s *OpenRate) GetValue() float32 {
+	return s.Value
+}
+
+// GetConfidence returns the value of Confidence.
+func (s *OpenRate) GetConfidence() FigureConfidence {
+	return s.Confidence
+}
+
+// SetValue sets the value of Value.
+func (s *OpenRate) SetValue(val float32) {
+	s.Value = val
+}
+
+// SetConfidence sets the value of Confidence.
+func (s *OpenRate) SetConfidence(val FigureConfidence) {
+	s.Confidence = val
 }
 
 // NewOptAttributionWindowDays returns new OptAttributionWindowDays with value set to v.
@@ -24227,52 +24722,6 @@ func (o OptJsonObject) Or(d JsonObject) JsonObject {
 	return d
 }
 
-// NewOptMessageRevenue returns new OptMessageRevenue with value set to v.
-func NewOptMessageRevenue(v MessageRevenue) OptMessageRevenue {
-	return OptMessageRevenue{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptMessageRevenue is optional MessageRevenue.
-type OptMessageRevenue struct {
-	Value MessageRevenue
-	Set   bool
-}
-
-// IsSet returns true if OptMessageRevenue was set.
-func (o OptMessageRevenue) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptMessageRevenue) Reset() {
-	var v MessageRevenue
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptMessageRevenue) SetTo(v MessageRevenue) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptMessageRevenue) Get() (v MessageRevenue, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptMessageRevenue) Or(d MessageRevenue) MessageRevenue {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewOptName returns new OptName with value set to v.
 func NewOptName(v Name) OptName {
 	return OptName{
@@ -25667,52 +26116,6 @@ func (o OptProblemDetailsFields) Get() (v ProblemDetailsFields, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptProblemDetailsFields) Or(d ProblemDetailsFields) ProblemDetailsFields {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptRevenuePerRecipient returns new OptRevenuePerRecipient with value set to v.
-func NewOptRevenuePerRecipient(v RevenuePerRecipient) OptRevenuePerRecipient {
-	return OptRevenuePerRecipient{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptRevenuePerRecipient is optional RevenuePerRecipient.
-type OptRevenuePerRecipient struct {
-	Value RevenuePerRecipient
-	Set   bool
-}
-
-// IsSet returns true if OptRevenuePerRecipient was set.
-func (o OptRevenuePerRecipient) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptRevenuePerRecipient) Reset() {
-	var v RevenuePerRecipient
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptRevenuePerRecipient) SetTo(v RevenuePerRecipient) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptRevenuePerRecipient) Get() (v RevenuePerRecipient, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptRevenuePerRecipient) Or(d RevenuePerRecipient) RevenuePerRecipient {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -28969,7 +29372,6 @@ const (
 	ProblemCodeEmailVerificationRequired ProblemCode = "email_verification_required"
 	ProblemCodePermissionRequired        ProblemCode = "permission_required"
 	ProblemCodeMigrationsPending         ProblemCode = "migrations_pending"
-	ProblemCodeAcceptancePending         ProblemCode = "acceptance_pending"
 	ProblemCodeRevisionChanged           ProblemCode = "revision_changed"
 	ProblemCodePostalAddressRequired     ProblemCode = "postal_address_required"
 	ProblemCodeConfirmationEmailRequired ProblemCode = "confirmation_email_required"
@@ -28982,7 +29384,6 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodeEmailVerificationRequired,
 		ProblemCodePermissionRequired,
 		ProblemCodeMigrationsPending,
-		ProblemCodeAcceptancePending,
 		ProblemCodeRevisionChanged,
 		ProblemCodePostalAddressRequired,
 		ProblemCodeConfirmationEmailRequired,
@@ -28999,8 +29400,6 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodePermissionRequired:
 		return []byte(s), nil
 	case ProblemCodeMigrationsPending:
-		return []byte(s), nil
-	case ProblemCodeAcceptancePending:
 		return []byte(s), nil
 	case ProblemCodeRevisionChanged:
 		return []byte(s), nil
@@ -29027,9 +29426,6 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodeMigrationsPending:
 		*s = ProblemCodeMigrationsPending
-		return nil
-	case ProblemCodeAcceptancePending:
-		*s = ProblemCodeAcceptancePending
 		return nil
 	case ProblemCodeRevisionChanged:
 		*s = ProblemCodeRevisionChanged
@@ -29737,16 +30133,16 @@ func (s *ProviderLimitWarning) UnmarshalText(data []byte) error {
 	}
 }
 
-// A rate as the (numerator, denominator, rate) triple (ADR 0011), shown as it is, with no display
-// floor: the rate is null only when the denominator is zero, an undefined rate never being reported as
-// 0.
+// A rate as the (numerator, denominator, rate) triple (ADR 0011). The rate is null when it is
+// undefined: when the denominator is zero, and for the Complaint rate while its denominator is under
+// the volume floor (ADR 0185). An undefined rate is never reported as 0; the counts always show.
 // Ref: #/components/schemas/RateTriple
 type RateTriple struct {
 	// Events counted against the rate.
 	Numerator int32 `json:"numerator"`
 	// The population the rate is over.
 	Denominator int32 `json:"denominator"`
-	// Numerator / denominator, null when the denominator is zero, never reported as 0.
+	// Numerator / denominator, null when the rate is undefined, never reported as 0.
 	Rate NilFloat64 `json:"rate"`
 }
 
@@ -33283,9 +33679,9 @@ type SendingWindowHours struct {
 	// The day, in the recipient's local time.
 	Day Weekday `json:"day"`
 	// The minute of the day it opens.
-	OpensAt MinuteOfDay `json:"opensAt"`
+	StartMinute MinuteOfDay `json:"startMinute"`
 	// The minute of the day it closes, after it opens.
-	ClosesAt MinuteOfDay `json:"closesAt"`
+	EndMinute MinuteOfDay `json:"endMinute"`
 }
 
 // GetDay returns the value of Day.
@@ -33293,14 +33689,14 @@ func (s *SendingWindowHours) GetDay() Weekday {
 	return s.Day
 }
 
-// GetOpensAt returns the value of OpensAt.
-func (s *SendingWindowHours) GetOpensAt() MinuteOfDay {
-	return s.OpensAt
+// GetStartMinute returns the value of StartMinute.
+func (s *SendingWindowHours) GetStartMinute() MinuteOfDay {
+	return s.StartMinute
 }
 
-// GetClosesAt returns the value of ClosesAt.
-func (s *SendingWindowHours) GetClosesAt() MinuteOfDay {
-	return s.ClosesAt
+// GetEndMinute returns the value of EndMinute.
+func (s *SendingWindowHours) GetEndMinute() MinuteOfDay {
+	return s.EndMinute
 }
 
 // SetDay sets the value of Day.
@@ -33308,14 +33704,14 @@ func (s *SendingWindowHours) SetDay(val Weekday) {
 	s.Day = val
 }
 
-// SetOpensAt sets the value of OpensAt.
-func (s *SendingWindowHours) SetOpensAt(val MinuteOfDay) {
-	s.OpensAt = val
+// SetStartMinute sets the value of StartMinute.
+func (s *SendingWindowHours) SetStartMinute(val MinuteOfDay) {
+	s.StartMinute = val
 }
 
-// SetClosesAt sets the value of ClosesAt.
-func (s *SendingWindowHours) SetClosesAt(val MinuteOfDay) {
-	s.ClosesAt = val
+// SetEndMinute sets the value of EndMinute.
+func (s *SendingWindowHours) SetEndMinute(val MinuteOfDay) {
+	s.EndMinute = val
 }
 
 // A day's hours of a Sending window as a replacement of the rules names them.
@@ -33324,9 +33720,9 @@ type SendingWindowHoursInput struct {
 	// The day, in the recipient's local time.
 	Day Weekday `json:"day"`
 	// The minute of the day it opens.
-	OpensAt MinuteOfDay `json:"opensAt"`
+	StartMinute MinuteOfDay `json:"startMinute"`
 	// The minute of the day it closes, after it opens.
-	ClosesAt MinuteOfDay `json:"closesAt"`
+	EndMinute MinuteOfDay `json:"endMinute"`
 }
 
 // GetDay returns the value of Day.
@@ -33334,14 +33730,14 @@ func (s *SendingWindowHoursInput) GetDay() Weekday {
 	return s.Day
 }
 
-// GetOpensAt returns the value of OpensAt.
-func (s *SendingWindowHoursInput) GetOpensAt() MinuteOfDay {
-	return s.OpensAt
+// GetStartMinute returns the value of StartMinute.
+func (s *SendingWindowHoursInput) GetStartMinute() MinuteOfDay {
+	return s.StartMinute
 }
 
-// GetClosesAt returns the value of ClosesAt.
-func (s *SendingWindowHoursInput) GetClosesAt() MinuteOfDay {
-	return s.ClosesAt
+// GetEndMinute returns the value of EndMinute.
+func (s *SendingWindowHoursInput) GetEndMinute() MinuteOfDay {
+	return s.EndMinute
 }
 
 // SetDay sets the value of Day.
@@ -33349,14 +33745,14 @@ func (s *SendingWindowHoursInput) SetDay(val Weekday) {
 	s.Day = val
 }
 
-// SetOpensAt sets the value of OpensAt.
-func (s *SendingWindowHoursInput) SetOpensAt(val MinuteOfDay) {
-	s.OpensAt = val
+// SetStartMinute sets the value of StartMinute.
+func (s *SendingWindowHoursInput) SetStartMinute(val MinuteOfDay) {
+	s.StartMinute = val
 }
 
-// SetClosesAt sets the value of ClosesAt.
-func (s *SendingWindowHoursInput) SetClosesAt(val MinuteOfDay) {
-	s.ClosesAt = val
+// SetEndMinute sets the value of EndMinute.
+func (s *SendingWindowHoursInput) SetEndMinute(val MinuteOfDay) {
+	s.EndMinute = val
 }
 
 // A Sending window as a replacement of the rules names it.
@@ -34270,51 +34666,6 @@ func (s *SiteAcceptInvitationInput) SetSignupItems(val []SiteSignupItemAnswer) {
 	s.SignupItems = val
 }
 
-// The required acceptances a User accepts after a new version was published (ADR 0062).
-// Ref: #/components/schemas/SiteAcceptPendingInput
-type SiteAcceptPendingInput struct {
-	// Every pending acceptance, at the version the screen showed.
-	Items []SiteAcceptance `json:"items"`
-}
-
-// GetItems returns the value of Items.
-func (s *SiteAcceptPendingInput) GetItems() []SiteAcceptance {
-	return s.Items
-}
-
-// SetItems sets the value of Items.
-func (s *SiteAcceptPendingInput) SetItems(val []SiteAcceptance) {
-	s.Items = val
-}
-
-// A required acceptance the screen showed: the item's key and the label of the version shown.
-// Ref: #/components/schemas/SiteAcceptance
-type SiteAcceptance struct {
-	Key SignupItemKey `json:"key"`
-	// The label of the version the screen showed.
-	Version LegalDocumentLabel `json:"version"`
-}
-
-// GetKey returns the value of Key.
-func (s *SiteAcceptance) GetKey() SignupItemKey {
-	return s.Key
-}
-
-// GetVersion returns the value of Version.
-func (s *SiteAcceptance) GetVersion() LegalDocumentLabel {
-	return s.Version
-}
-
-// SetKey sets the value of Key.
-func (s *SiteAcceptance) SetKey(val SignupItemKey) {
-	s.Key = val
-}
-
-// SetVersion sets the value of Version.
-func (s *SiteAcceptance) SetVersion(val LegalDocumentLabel) {
-	s.Version = val
-}
-
 // A short-lived signed token that proves who the Owner is to the external account page, with the
 // address of that page.
 // Ref: #/components/schemas/SiteAccountLinkResource
@@ -34501,7 +34852,7 @@ func (s *SiteAnalyticsContacts) SetUnsubscribed(val int32) {
 
 // The Sending domains' deliverability over a window: one entry per domain that had sends or deliveries
 // in it, archived ones included (ADR 0049), oldest first. Numbers only: the core sets no limit on
-// them.
+// them, and holds back only a Complaint rate under its volume floor.
 // Ref: #/components/schemas/SiteAnalyticsDeliverability
 type SiteAnalyticsDeliverability struct {
 	// Length of the window, in hours.
@@ -34530,6 +34881,50 @@ func (s *SiteAnalyticsDeliverability) SetDomains(val []SiteSendingDomainRates) {
 	s.Domains = val
 }
 
+// The Deliverability report: the Sending domains' rates over the range, and beside them the email
+// messages sent in it split by Mailbox provider (ADR 0185), which the overview does not show.
+// Ref: #/components/schemas/SiteAnalyticsDeliverabilityReport
+type SiteAnalyticsDeliverabilityReport struct {
+	// Length of the window, in hours.
+	WindowHours int32 `json:"windowHours"`
+	// The domains with traffic in the window.
+	Domains []SiteSendingDomainRates `json:"domains"`
+	// The email messages sent in the window, split by the Mailbox provider of their recipient domain (ADR
+	// 0185): one row per provider in the table's order, other last, then the row of the domains not yet
+	// looked up.
+	MailboxProviders []MailboxProviderFigures `json:"mailboxProviders"`
+}
+
+// GetWindowHours returns the value of WindowHours.
+func (s *SiteAnalyticsDeliverabilityReport) GetWindowHours() int32 {
+	return s.WindowHours
+}
+
+// GetDomains returns the value of Domains.
+func (s *SiteAnalyticsDeliverabilityReport) GetDomains() []SiteSendingDomainRates {
+	return s.Domains
+}
+
+// GetMailboxProviders returns the value of MailboxProviders.
+func (s *SiteAnalyticsDeliverabilityReport) GetMailboxProviders() []MailboxProviderFigures {
+	return s.MailboxProviders
+}
+
+// SetWindowHours sets the value of WindowHours.
+func (s *SiteAnalyticsDeliverabilityReport) SetWindowHours(val int32) {
+	s.WindowHours = val
+}
+
+// SetDomains sets the value of Domains.
+func (s *SiteAnalyticsDeliverabilityReport) SetDomains(val []SiteSendingDomainRates) {
+	s.Domains = val
+}
+
+// SetMailboxProviders sets the value of MailboxProviders.
+func (s *SiteAnalyticsDeliverabilityReport) SetMailboxProviders(val []MailboxProviderFigures) {
+	s.MailboxProviders = val
+}
+
 // Email engagement for the tracked Broadcast and Automation messages sent in the selected range (the
 // send cohort; a Transactional message is not in it, and neither is a message sent untracked or whose
 // tracking was withdrawn since, ADR 0120), from delivery logs. Each message counts once, not each
@@ -34541,18 +34936,23 @@ type SiteAnalyticsEmail struct {
 	// Tracked messages sent within the range: the rates' denominator.
 	SentCount int32 `json:"sentCount"`
 	// Tracked messages sent in the range that were opened.
-	OpenedCount int32 `json:"openedCount"`
+	OpenedCount OpenCount `json:"openedCount"`
+	// Tracked messages sent in the range with a machine open, or null when the first Report day predates
+	// Event retention. Machine opens enter no rate.
+	MachineOpenedCount NilOpenCount `json:"machineOpenedCount"`
+	// Event retention in whole days, 0 when Events are kept forever.
+	EventsRetentionDays int32 `json:"eventsRetentionDays"`
 	// Tracked messages sent in the range that were clicked.
 	ClickedCount int32 `json:"clickedCount"`
 	// Broadcast and Automation messages sent in the range that are not tracked: sent untracked, or whose
 	// tracking was withdrawn since. They are in no rate.
 	UntrackedCount int32 `json:"untrackedCount"`
 	// Opened ÷ sent (0–1).
-	OpenRate float32 `json:"openRate"`
+	OpenRate OpenRate `json:"openRate"`
 	// Clicked ÷ sent (0–1).
 	ClickRate float32 `json:"clickRate"`
 	// Clicked ÷ opened (0–1).
-	ClickToOpenRate float32 `json:"clickToOpenRate"`
+	ClickToOpenRate OpenRate `json:"clickToOpenRate"`
 }
 
 // GetSentCount returns the value of SentCount.
@@ -34561,8 +34961,18 @@ func (s *SiteAnalyticsEmail) GetSentCount() int32 {
 }
 
 // GetOpenedCount returns the value of OpenedCount.
-func (s *SiteAnalyticsEmail) GetOpenedCount() int32 {
+func (s *SiteAnalyticsEmail) GetOpenedCount() OpenCount {
 	return s.OpenedCount
+}
+
+// GetMachineOpenedCount returns the value of MachineOpenedCount.
+func (s *SiteAnalyticsEmail) GetMachineOpenedCount() NilOpenCount {
+	return s.MachineOpenedCount
+}
+
+// GetEventsRetentionDays returns the value of EventsRetentionDays.
+func (s *SiteAnalyticsEmail) GetEventsRetentionDays() int32 {
+	return s.EventsRetentionDays
 }
 
 // GetClickedCount returns the value of ClickedCount.
@@ -34576,7 +34986,7 @@ func (s *SiteAnalyticsEmail) GetUntrackedCount() int32 {
 }
 
 // GetOpenRate returns the value of OpenRate.
-func (s *SiteAnalyticsEmail) GetOpenRate() float32 {
+func (s *SiteAnalyticsEmail) GetOpenRate() OpenRate {
 	return s.OpenRate
 }
 
@@ -34586,7 +34996,7 @@ func (s *SiteAnalyticsEmail) GetClickRate() float32 {
 }
 
 // GetClickToOpenRate returns the value of ClickToOpenRate.
-func (s *SiteAnalyticsEmail) GetClickToOpenRate() float32 {
+func (s *SiteAnalyticsEmail) GetClickToOpenRate() OpenRate {
 	return s.ClickToOpenRate
 }
 
@@ -34596,8 +35006,18 @@ func (s *SiteAnalyticsEmail) SetSentCount(val int32) {
 }
 
 // SetOpenedCount sets the value of OpenedCount.
-func (s *SiteAnalyticsEmail) SetOpenedCount(val int32) {
+func (s *SiteAnalyticsEmail) SetOpenedCount(val OpenCount) {
 	s.OpenedCount = val
+}
+
+// SetMachineOpenedCount sets the value of MachineOpenedCount.
+func (s *SiteAnalyticsEmail) SetMachineOpenedCount(val NilOpenCount) {
+	s.MachineOpenedCount = val
+}
+
+// SetEventsRetentionDays sets the value of EventsRetentionDays.
+func (s *SiteAnalyticsEmail) SetEventsRetentionDays(val int32) {
+	s.EventsRetentionDays = val
 }
 
 // SetClickedCount sets the value of ClickedCount.
@@ -34611,7 +35031,7 @@ func (s *SiteAnalyticsEmail) SetUntrackedCount(val int32) {
 }
 
 // SetOpenRate sets the value of OpenRate.
-func (s *SiteAnalyticsEmail) SetOpenRate(val float32) {
+func (s *SiteAnalyticsEmail) SetOpenRate(val OpenRate) {
 	s.OpenRate = val
 }
 
@@ -34621,7 +35041,7 @@ func (s *SiteAnalyticsEmail) SetClickRate(val float32) {
 }
 
 // SetClickToOpenRate sets the value of ClickToOpenRate.
-func (s *SiteAnalyticsEmail) SetClickToOpenRate(val float32) {
+func (s *SiteAnalyticsEmail) SetClickToOpenRate(val OpenRate) {
 	s.ClickToOpenRate = val
 }
 
@@ -34796,7 +35216,7 @@ func (s *SiteAnalyticsLinkOwner) SetClicks(val int32) {
 type SiteAnalyticsOpensByHour struct {
 	Cells []SiteAnalyticsOpensCell `json:"cells"`
 	// Human opens in the range.
-	Total int32 `json:"total"`
+	Opens OpenCount `json:"opens"`
 }
 
 // GetCells returns the value of Cells.
@@ -34804,9 +35224,9 @@ func (s *SiteAnalyticsOpensByHour) GetCells() []SiteAnalyticsOpensCell {
 	return s.Cells
 }
 
-// GetTotal returns the value of Total.
-func (s *SiteAnalyticsOpensByHour) GetTotal() int32 {
-	return s.Total
+// GetOpens returns the value of Opens.
+func (s *SiteAnalyticsOpensByHour) GetOpens() OpenCount {
+	return s.Opens
 }
 
 // SetCells sets the value of Cells.
@@ -34814,9 +35234,9 @@ func (s *SiteAnalyticsOpensByHour) SetCells(val []SiteAnalyticsOpensCell) {
 	s.Cells = val
 }
 
-// SetTotal sets the value of Total.
-func (s *SiteAnalyticsOpensByHour) SetTotal(val int32) {
-	s.Total = val
+// SetOpens sets the value of Opens.
+func (s *SiteAnalyticsOpensByHour) SetOpens(val OpenCount) {
+	s.Opens = val
 }
 
 // Human opens of one weekday and hour of day in the Workspace time zone.
@@ -34827,7 +35247,7 @@ type SiteAnalyticsOpensCell struct {
 	// Hour of day, 0-23.
 	Hour int32 `json:"hour"`
 	// Human opens in that hour of that weekday within the range.
-	Opens int32 `json:"opens"`
+	Opens OpenCount `json:"opens"`
 }
 
 // GetWeekday returns the value of Weekday.
@@ -34841,7 +35261,7 @@ func (s *SiteAnalyticsOpensCell) GetHour() int32 {
 }
 
 // GetOpens returns the value of Opens.
-func (s *SiteAnalyticsOpensCell) GetOpens() int32 {
+func (s *SiteAnalyticsOpensCell) GetOpens() OpenCount {
 	return s.Opens
 }
 
@@ -34856,7 +35276,7 @@ func (s *SiteAnalyticsOpensCell) SetHour(val int32) {
 }
 
 // SetOpens sets the value of Opens.
-func (s *SiteAnalyticsOpensCell) SetOpens(val int32) {
+func (s *SiteAnalyticsOpensCell) SetOpens(val OpenCount) {
 	s.Opens = val
 }
 
@@ -35051,7 +35471,7 @@ type SiteAnalyticsPoint struct {
 	// Tracked messages sent that day.
 	Sent int32 `json:"sent"`
 	// Tracked messages sent that day that were opened.
-	Opened int32 `json:"opened"`
+	Opened OpenCount `json:"opened"`
 	// Tracked messages sent that day that were clicked.
 	Clicked int32 `json:"clicked"`
 	// Broadcast and Automation messages sent that day that are not tracked.
@@ -35069,7 +35489,7 @@ func (s *SiteAnalyticsPoint) GetSent() int32 {
 }
 
 // GetOpened returns the value of Opened.
-func (s *SiteAnalyticsPoint) GetOpened() int32 {
+func (s *SiteAnalyticsPoint) GetOpened() OpenCount {
 	return s.Opened
 }
 
@@ -35094,7 +35514,7 @@ func (s *SiteAnalyticsPoint) SetSent(val int32) {
 }
 
 // SetOpened sets the value of Opened.
-func (s *SiteAnalyticsPoint) SetOpened(val int32) {
+func (s *SiteAnalyticsPoint) SetOpened(val OpenCount) {
 	s.Opened = val
 }
 
@@ -36127,13 +36547,6 @@ type SiteAutomationResource struct {
 	Draft NilAutomationVersion `json:"draft"`
 	// When the automation was archived; null while it is kept.
 	ArchivedAt NilTimestamp `json:"archivedAt"`
-	// Orders credited to the automation and their net revenue (ADR 0064); set on the list and on the
-	// single read, absent on the responses of a change.
-	Revenue OptMessageRevenue `json:"revenue"`
-	// The automation's attributed revenue over its tracked messages over its whole history (ADR 0191),
-	// untracked messages excluded, not revenue per Contact; set on the list and on the single read, absent
-	// on the responses of a change.
-	RevenuePerRecipient OptRevenuePerRecipient `json:"revenuePerRecipient"`
 	// Warnings of the lint over each email step of the draft, else the live version (ADR 0040): the steps
 	// that have any, in no particular order. Set on the single read and on the response of a save; they
 	// never block a save or Publish.
@@ -36174,16 +36587,6 @@ func (s *SiteAutomationResource) GetDraft() NilAutomationVersion {
 // GetArchivedAt returns the value of ArchivedAt.
 func (s *SiteAutomationResource) GetArchivedAt() NilTimestamp {
 	return s.ArchivedAt
-}
-
-// GetRevenue returns the value of Revenue.
-func (s *SiteAutomationResource) GetRevenue() OptMessageRevenue {
-	return s.Revenue
-}
-
-// GetRevenuePerRecipient returns the value of RevenuePerRecipient.
-func (s *SiteAutomationResource) GetRevenuePerRecipient() OptRevenuePerRecipient {
-	return s.RevenuePerRecipient
 }
 
 // GetWarnings returns the value of Warnings.
@@ -36234,16 +36637,6 @@ func (s *SiteAutomationResource) SetDraft(val NilAutomationVersion) {
 // SetArchivedAt sets the value of ArchivedAt.
 func (s *SiteAutomationResource) SetArchivedAt(val NilTimestamp) {
 	s.ArchivedAt = val
-}
-
-// SetRevenue sets the value of Revenue.
-func (s *SiteAutomationResource) SetRevenue(val OptMessageRevenue) {
-	s.Revenue = val
-}
-
-// SetRevenuePerRecipient sets the value of RevenuePerRecipient.
-func (s *SiteAutomationResource) SetRevenuePerRecipient(val OptRevenuePerRecipient) {
-	s.RevenuePerRecipient = val
 }
 
 // SetWarnings sets the value of Warnings.
@@ -36488,6 +36881,633 @@ func (s *SiteBindingResource) SetBotUsername(val NilString) {
 // SetBoundAt sets the value of BoundAt.
 func (s *SiteBindingResource) SetBoundAt(val Timestamp) {
 	s.BoundAt = val
+}
+
+// The Broadcast on its single read.
+// Ref: #/components/schemas/SiteBroadcastDetail
+type SiteBroadcastDetail struct {
+	// Unique identifier.
+	ID EntityId `json:"id"`
+	// Internal broadcast name.
+	Name string `json:"name"`
+	// The Channel the broadcast sends on, fixed when it was created.
+	Channel BroadcastChannel `json:"channel"`
+	// What the broadcast says, in the shape of its Channel.
+	Content BroadcastContent `json:"content"`
+	// Warnings of the lint over the stored email content (ADR 0040); set on the single read of a draft and
+	// on the response of a save, never block a save or Schedule.
+	Warnings []LintFinding `json:"warnings"`
+	// Target segment; null means all contacts. Once the broadcast leaves draft it holds a copy of the
+	// segment's condition taken then, and this names the segment only as where its audience came from.
+	SegmentId NilEntityId `json:"segmentId"`
+	// Sending integration; null means the workspace default.
+	IntegrationId NilEntityId `json:"integrationId"`
+	// Lifecycle status.
+	Status BroadcastStatus `json:"status"`
+	// Why sending is currently held, when it is.
+	HoldReason NilHoldReason `json:"holdReason"`
+	// When the broadcast is scheduled to send.
+	ScheduledAt NilTimestamp `json:"scheduledAt"`
+	// The recipients the broadcast would take at the moment it was scheduled: its audience's contacts with
+	// a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by
+	// Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from
+	// the condition copied then (ADR 0065).
+	Recipients OptInt32 `json:"recipients"`
+	// The recipients Cancel left unsent: those with no message when it landed (ADR 0150). A message
+	// already handed to the provider goes out and is not counted. Answered by Cancel only.
+	Unsent OptInt32 `json:"unsent"`
+	// When the broadcast finished sending.
+	SentAt NilTimestamp `json:"sentAt"`
+	// When the broadcast failed.
+	FailedAt NilTimestamp `json:"failedAt"`
+	// Delivery counters.
+	Stats SiteBroadcastDetailStats `json:"stats"`
+	// Progress and ETA while the broadcast is sending; null otherwise. Returned by get and send only,
+	// never by the list.
+	Progress NilSiteBroadcastProgress `json:"progress"`
+	// When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it
+	// is unarchived.
+	ArchivedAt NilTimestamp `json:"archivedAt"`
+	// The revision of the state this answer shows (ADR 0119): an update, Send now and Schedule name it.
+	Revision Revision `json:"revision"`
+	// Creation timestamp.
+	CreatedAt Timestamp `json:"createdAt"`
+	// Last update timestamp.
+	UpdatedAt Timestamp `json:"updatedAt"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteBroadcastDetail) GetID() EntityId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteBroadcastDetail) GetName() string {
+	return s.Name
+}
+
+// GetChannel returns the value of Channel.
+func (s *SiteBroadcastDetail) GetChannel() BroadcastChannel {
+	return s.Channel
+}
+
+// GetContent returns the value of Content.
+func (s *SiteBroadcastDetail) GetContent() BroadcastContent {
+	return s.Content
+}
+
+// GetWarnings returns the value of Warnings.
+func (s *SiteBroadcastDetail) GetWarnings() []LintFinding {
+	return s.Warnings
+}
+
+// GetSegmentId returns the value of SegmentId.
+func (s *SiteBroadcastDetail) GetSegmentId() NilEntityId {
+	return s.SegmentId
+}
+
+// GetIntegrationId returns the value of IntegrationId.
+func (s *SiteBroadcastDetail) GetIntegrationId() NilEntityId {
+	return s.IntegrationId
+}
+
+// GetStatus returns the value of Status.
+func (s *SiteBroadcastDetail) GetStatus() BroadcastStatus {
+	return s.Status
+}
+
+// GetHoldReason returns the value of HoldReason.
+func (s *SiteBroadcastDetail) GetHoldReason() NilHoldReason {
+	return s.HoldReason
+}
+
+// GetScheduledAt returns the value of ScheduledAt.
+func (s *SiteBroadcastDetail) GetScheduledAt() NilTimestamp {
+	return s.ScheduledAt
+}
+
+// GetRecipients returns the value of Recipients.
+func (s *SiteBroadcastDetail) GetRecipients() OptInt32 {
+	return s.Recipients
+}
+
+// GetUnsent returns the value of Unsent.
+func (s *SiteBroadcastDetail) GetUnsent() OptInt32 {
+	return s.Unsent
+}
+
+// GetSentAt returns the value of SentAt.
+func (s *SiteBroadcastDetail) GetSentAt() NilTimestamp {
+	return s.SentAt
+}
+
+// GetFailedAt returns the value of FailedAt.
+func (s *SiteBroadcastDetail) GetFailedAt() NilTimestamp {
+	return s.FailedAt
+}
+
+// GetStats returns the value of Stats.
+func (s *SiteBroadcastDetail) GetStats() SiteBroadcastDetailStats {
+	return s.Stats
+}
+
+// GetProgress returns the value of Progress.
+func (s *SiteBroadcastDetail) GetProgress() NilSiteBroadcastProgress {
+	return s.Progress
+}
+
+// GetArchivedAt returns the value of ArchivedAt.
+func (s *SiteBroadcastDetail) GetArchivedAt() NilTimestamp {
+	return s.ArchivedAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteBroadcastDetail) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteBroadcastDetail) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *SiteBroadcastDetail) GetUpdatedAt() Timestamp {
+	return s.UpdatedAt
+}
+
+// SetID sets the value of ID.
+func (s *SiteBroadcastDetail) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteBroadcastDetail) SetName(val string) {
+	s.Name = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *SiteBroadcastDetail) SetChannel(val BroadcastChannel) {
+	s.Channel = val
+}
+
+// SetContent sets the value of Content.
+func (s *SiteBroadcastDetail) SetContent(val BroadcastContent) {
+	s.Content = val
+}
+
+// SetWarnings sets the value of Warnings.
+func (s *SiteBroadcastDetail) SetWarnings(val []LintFinding) {
+	s.Warnings = val
+}
+
+// SetSegmentId sets the value of SegmentId.
+func (s *SiteBroadcastDetail) SetSegmentId(val NilEntityId) {
+	s.SegmentId = val
+}
+
+// SetIntegrationId sets the value of IntegrationId.
+func (s *SiteBroadcastDetail) SetIntegrationId(val NilEntityId) {
+	s.IntegrationId = val
+}
+
+// SetStatus sets the value of Status.
+func (s *SiteBroadcastDetail) SetStatus(val BroadcastStatus) {
+	s.Status = val
+}
+
+// SetHoldReason sets the value of HoldReason.
+func (s *SiteBroadcastDetail) SetHoldReason(val NilHoldReason) {
+	s.HoldReason = val
+}
+
+// SetScheduledAt sets the value of ScheduledAt.
+func (s *SiteBroadcastDetail) SetScheduledAt(val NilTimestamp) {
+	s.ScheduledAt = val
+}
+
+// SetRecipients sets the value of Recipients.
+func (s *SiteBroadcastDetail) SetRecipients(val OptInt32) {
+	s.Recipients = val
+}
+
+// SetUnsent sets the value of Unsent.
+func (s *SiteBroadcastDetail) SetUnsent(val OptInt32) {
+	s.Unsent = val
+}
+
+// SetSentAt sets the value of SentAt.
+func (s *SiteBroadcastDetail) SetSentAt(val NilTimestamp) {
+	s.SentAt = val
+}
+
+// SetFailedAt sets the value of FailedAt.
+func (s *SiteBroadcastDetail) SetFailedAt(val NilTimestamp) {
+	s.FailedAt = val
+}
+
+// SetStats sets the value of Stats.
+func (s *SiteBroadcastDetail) SetStats(val SiteBroadcastDetailStats) {
+	s.Stats = val
+}
+
+// SetProgress sets the value of Progress.
+func (s *SiteBroadcastDetail) SetProgress(val NilSiteBroadcastProgress) {
+	s.Progress = val
+}
+
+// SetArchivedAt sets the value of ArchivedAt.
+func (s *SiteBroadcastDetail) SetArchivedAt(val NilTimestamp) {
+	s.ArchivedAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteBroadcastDetail) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteBroadcastDetail) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *SiteBroadcastDetail) SetUpdatedAt(val Timestamp) {
+	s.UpdatedAt = val
+}
+
+// Delivery figures on the single Broadcast read, including opens counted over retained Events and the
+// revenue credited to it, which no list reads (ADR 0191).
+// Ref: #/components/schemas/SiteBroadcastDetailStats
+type SiteBroadcastDetailStats struct {
+	// Number of recipients the broadcast targets.
+	RecipientsTotal int32 `json:"recipientsTotal"`
+	// Messages successfully handed to the provider.
+	SentCount int32 `json:"sentCount"`
+	// Recipients skipped at send time: no destination any more, or an opt-out that landed after planning.
+	SkippedCount int32 `json:"skippedCount"`
+	// The skipped recipients by Skipped reason (ADR 0178): every reason of the closed list in its order,
+	// one none was skipped for at zero; they add up to `skippedCount`.
+	SkippedByReason []SkippedReasonCount `json:"skippedByReason"`
+	// The pending recipients whose send waits now, by the cause of its latest Deferral (ADR 0178): every
+	// cause of the closed list in its order, one none waits for at zero; all zero once the broadcast is no
+	// longer sending.
+	WaitingByCause []DeferralCauseCount `json:"waitingByCause"`
+	// Messages sent whose Sending window judged them by a single time zone (ADR 0134): the recipient could
+	// be in one zone only, so the window held exactly to its hours; null on a Channel with no Sending
+	// window.
+	SingleZoneCount NilInt32 `json:"singleZoneCount"`
+	// Messages that failed to send.
+	FailedCount int32 `json:"failedCount"`
+	// Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed
+	// over.
+	PendingCount int32 `json:"pendingCount"`
+	// Recipients a Cancel left unsent: no message was created for them (ADR 0150). Zero unless the
+	// broadcast is cancelled.
+	CancelledCount int32 `json:"cancelledCount"`
+	// Tracked messages that were opened; null on a Channel that cannot tell.
+	OpenedCount NilOpenCount `json:"openedCount"`
+	// Tracked messages that were clicked.
+	ClickedCount int32 `json:"clickedCount"`
+	// Messages sent that are not tracked: sent untracked, or whose tracking was withdrawn since (ADR
+	// 0120). They count in no open or click figure, and the tracked messages are the sent count less
+	// these.
+	UntrackedCount int32 `json:"untrackedCount"`
+	// Recipients that unsubscribed via this broadcast.
+	UnsubscribedCount int32 `json:"unsubscribedCount"`
+	// Messages the provider reported delivered, read from the delivery result stamped on each message;
+	// null on a Channel whose provider reports none.
+	DeliveredCount NilInt32 `json:"deliveredCount"`
+	// Messages the provider reported undelivered (an SMS the carrier could not deliver), read from the
+	// delivery result stamped on each message; null on a Channel whose provider reports none.
+	UndeliveredCount NilInt32 `json:"undeliveredCount"`
+	// Messages the provider reported bounced, read from the delivery result stamped on each message; null
+	// on a Channel whose provider reports none.
+	BouncedCount NilInt32 `json:"bouncedCount"`
+	// Messages a recipient complained about, read from the delivery result stamped on each message; null
+	// on a Channel whose provider reports none.
+	ComplainedCount NilInt32 `json:"complainedCount"`
+	// Messages that went through a Test inbox: captured, not delivered; they count as delivered too. Null
+	// off email.
+	CapturedCount NilInt32 `json:"capturedCount"`
+	// Messages handed to the provider ÷ recipients targeted (0–1); null on a Channel that reports no
+	// delivery.
+	DeliveryRate NilFloat32 `json:"deliveryRate"`
+	// Unique opens ÷ tracked messages sent (0–1); null on a Channel that reports no opens.
+	OpenRate NilOpenRate `json:"openRate"`
+	// Unique clicks ÷ tracked messages sent (0–1).
+	ClickRate float32 `json:"clickRate"`
+	// Unique clicks ÷ unique opens (0–1); null on a Channel that reports no opens.
+	ClickToOpenRate NilOpenRate `json:"clickToOpenRate"`
+	// Unsubscribes ÷ messages sent (0–1).
+	UnsubscribeRate float32 `json:"unsubscribeRate"`
+	// Send failures ÷ recipients targeted (0–1).
+	FailureRate float32 `json:"failureRate"`
+	// Orders credited to the Broadcast and their net revenue (ADR 0064).
+	Revenue MessageRevenue `json:"revenue"`
+	// The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages
+	// excluded; not revenue per Contact.
+	RevenuePerRecipient RevenuePerRecipient `json:"revenuePerRecipient"`
+	// Distinct tracked messages opened by a machine. Null when the Channel does not report opens, or when
+	// Events from the start of sending may have expired.
+	MachineOpenedCount NilOpenCount `json:"machineOpenedCount"`
+	// How long Events are kept, in whole days. Zero means they are kept forever.
+	EventsRetentionDays int32 `json:"eventsRetentionDays"`
+	// The email messages sent, split by the Mailbox provider of their recipient domain (ADR 0185): one row
+	// per provider in the table's order, other last, then the row of the domains not yet looked up; the
+	// rows add up to the sent, delivered, bounced, complained and clicked counts. Null off email, and once
+	// message retention has frozen the figures (ADR 0143): the messages the rows are read from are gone.
+	MailboxProviders []MailboxProviderFigures `json:"mailboxProviders"`
+}
+
+// GetRecipientsTotal returns the value of RecipientsTotal.
+func (s *SiteBroadcastDetailStats) GetRecipientsTotal() int32 {
+	return s.RecipientsTotal
+}
+
+// GetSentCount returns the value of SentCount.
+func (s *SiteBroadcastDetailStats) GetSentCount() int32 {
+	return s.SentCount
+}
+
+// GetSkippedCount returns the value of SkippedCount.
+func (s *SiteBroadcastDetailStats) GetSkippedCount() int32 {
+	return s.SkippedCount
+}
+
+// GetSkippedByReason returns the value of SkippedByReason.
+func (s *SiteBroadcastDetailStats) GetSkippedByReason() []SkippedReasonCount {
+	return s.SkippedByReason
+}
+
+// GetWaitingByCause returns the value of WaitingByCause.
+func (s *SiteBroadcastDetailStats) GetWaitingByCause() []DeferralCauseCount {
+	return s.WaitingByCause
+}
+
+// GetSingleZoneCount returns the value of SingleZoneCount.
+func (s *SiteBroadcastDetailStats) GetSingleZoneCount() NilInt32 {
+	return s.SingleZoneCount
+}
+
+// GetFailedCount returns the value of FailedCount.
+func (s *SiteBroadcastDetailStats) GetFailedCount() int32 {
+	return s.FailedCount
+}
+
+// GetPendingCount returns the value of PendingCount.
+func (s *SiteBroadcastDetailStats) GetPendingCount() int32 {
+	return s.PendingCount
+}
+
+// GetCancelledCount returns the value of CancelledCount.
+func (s *SiteBroadcastDetailStats) GetCancelledCount() int32 {
+	return s.CancelledCount
+}
+
+// GetOpenedCount returns the value of OpenedCount.
+func (s *SiteBroadcastDetailStats) GetOpenedCount() NilOpenCount {
+	return s.OpenedCount
+}
+
+// GetClickedCount returns the value of ClickedCount.
+func (s *SiteBroadcastDetailStats) GetClickedCount() int32 {
+	return s.ClickedCount
+}
+
+// GetUntrackedCount returns the value of UntrackedCount.
+func (s *SiteBroadcastDetailStats) GetUntrackedCount() int32 {
+	return s.UntrackedCount
+}
+
+// GetUnsubscribedCount returns the value of UnsubscribedCount.
+func (s *SiteBroadcastDetailStats) GetUnsubscribedCount() int32 {
+	return s.UnsubscribedCount
+}
+
+// GetDeliveredCount returns the value of DeliveredCount.
+func (s *SiteBroadcastDetailStats) GetDeliveredCount() NilInt32 {
+	return s.DeliveredCount
+}
+
+// GetUndeliveredCount returns the value of UndeliveredCount.
+func (s *SiteBroadcastDetailStats) GetUndeliveredCount() NilInt32 {
+	return s.UndeliveredCount
+}
+
+// GetBouncedCount returns the value of BouncedCount.
+func (s *SiteBroadcastDetailStats) GetBouncedCount() NilInt32 {
+	return s.BouncedCount
+}
+
+// GetComplainedCount returns the value of ComplainedCount.
+func (s *SiteBroadcastDetailStats) GetComplainedCount() NilInt32 {
+	return s.ComplainedCount
+}
+
+// GetCapturedCount returns the value of CapturedCount.
+func (s *SiteBroadcastDetailStats) GetCapturedCount() NilInt32 {
+	return s.CapturedCount
+}
+
+// GetDeliveryRate returns the value of DeliveryRate.
+func (s *SiteBroadcastDetailStats) GetDeliveryRate() NilFloat32 {
+	return s.DeliveryRate
+}
+
+// GetOpenRate returns the value of OpenRate.
+func (s *SiteBroadcastDetailStats) GetOpenRate() NilOpenRate {
+	return s.OpenRate
+}
+
+// GetClickRate returns the value of ClickRate.
+func (s *SiteBroadcastDetailStats) GetClickRate() float32 {
+	return s.ClickRate
+}
+
+// GetClickToOpenRate returns the value of ClickToOpenRate.
+func (s *SiteBroadcastDetailStats) GetClickToOpenRate() NilOpenRate {
+	return s.ClickToOpenRate
+}
+
+// GetUnsubscribeRate returns the value of UnsubscribeRate.
+func (s *SiteBroadcastDetailStats) GetUnsubscribeRate() float32 {
+	return s.UnsubscribeRate
+}
+
+// GetFailureRate returns the value of FailureRate.
+func (s *SiteBroadcastDetailStats) GetFailureRate() float32 {
+	return s.FailureRate
+}
+
+// GetRevenue returns the value of Revenue.
+func (s *SiteBroadcastDetailStats) GetRevenue() MessageRevenue {
+	return s.Revenue
+}
+
+// GetRevenuePerRecipient returns the value of RevenuePerRecipient.
+func (s *SiteBroadcastDetailStats) GetRevenuePerRecipient() RevenuePerRecipient {
+	return s.RevenuePerRecipient
+}
+
+// GetMachineOpenedCount returns the value of MachineOpenedCount.
+func (s *SiteBroadcastDetailStats) GetMachineOpenedCount() NilOpenCount {
+	return s.MachineOpenedCount
+}
+
+// GetEventsRetentionDays returns the value of EventsRetentionDays.
+func (s *SiteBroadcastDetailStats) GetEventsRetentionDays() int32 {
+	return s.EventsRetentionDays
+}
+
+// GetMailboxProviders returns the value of MailboxProviders.
+func (s *SiteBroadcastDetailStats) GetMailboxProviders() []MailboxProviderFigures {
+	return s.MailboxProviders
+}
+
+// SetRecipientsTotal sets the value of RecipientsTotal.
+func (s *SiteBroadcastDetailStats) SetRecipientsTotal(val int32) {
+	s.RecipientsTotal = val
+}
+
+// SetSentCount sets the value of SentCount.
+func (s *SiteBroadcastDetailStats) SetSentCount(val int32) {
+	s.SentCount = val
+}
+
+// SetSkippedCount sets the value of SkippedCount.
+func (s *SiteBroadcastDetailStats) SetSkippedCount(val int32) {
+	s.SkippedCount = val
+}
+
+// SetSkippedByReason sets the value of SkippedByReason.
+func (s *SiteBroadcastDetailStats) SetSkippedByReason(val []SkippedReasonCount) {
+	s.SkippedByReason = val
+}
+
+// SetWaitingByCause sets the value of WaitingByCause.
+func (s *SiteBroadcastDetailStats) SetWaitingByCause(val []DeferralCauseCount) {
+	s.WaitingByCause = val
+}
+
+// SetSingleZoneCount sets the value of SingleZoneCount.
+func (s *SiteBroadcastDetailStats) SetSingleZoneCount(val NilInt32) {
+	s.SingleZoneCount = val
+}
+
+// SetFailedCount sets the value of FailedCount.
+func (s *SiteBroadcastDetailStats) SetFailedCount(val int32) {
+	s.FailedCount = val
+}
+
+// SetPendingCount sets the value of PendingCount.
+func (s *SiteBroadcastDetailStats) SetPendingCount(val int32) {
+	s.PendingCount = val
+}
+
+// SetCancelledCount sets the value of CancelledCount.
+func (s *SiteBroadcastDetailStats) SetCancelledCount(val int32) {
+	s.CancelledCount = val
+}
+
+// SetOpenedCount sets the value of OpenedCount.
+func (s *SiteBroadcastDetailStats) SetOpenedCount(val NilOpenCount) {
+	s.OpenedCount = val
+}
+
+// SetClickedCount sets the value of ClickedCount.
+func (s *SiteBroadcastDetailStats) SetClickedCount(val int32) {
+	s.ClickedCount = val
+}
+
+// SetUntrackedCount sets the value of UntrackedCount.
+func (s *SiteBroadcastDetailStats) SetUntrackedCount(val int32) {
+	s.UntrackedCount = val
+}
+
+// SetUnsubscribedCount sets the value of UnsubscribedCount.
+func (s *SiteBroadcastDetailStats) SetUnsubscribedCount(val int32) {
+	s.UnsubscribedCount = val
+}
+
+// SetDeliveredCount sets the value of DeliveredCount.
+func (s *SiteBroadcastDetailStats) SetDeliveredCount(val NilInt32) {
+	s.DeliveredCount = val
+}
+
+// SetUndeliveredCount sets the value of UndeliveredCount.
+func (s *SiteBroadcastDetailStats) SetUndeliveredCount(val NilInt32) {
+	s.UndeliveredCount = val
+}
+
+// SetBouncedCount sets the value of BouncedCount.
+func (s *SiteBroadcastDetailStats) SetBouncedCount(val NilInt32) {
+	s.BouncedCount = val
+}
+
+// SetComplainedCount sets the value of ComplainedCount.
+func (s *SiteBroadcastDetailStats) SetComplainedCount(val NilInt32) {
+	s.ComplainedCount = val
+}
+
+// SetCapturedCount sets the value of CapturedCount.
+func (s *SiteBroadcastDetailStats) SetCapturedCount(val NilInt32) {
+	s.CapturedCount = val
+}
+
+// SetDeliveryRate sets the value of DeliveryRate.
+func (s *SiteBroadcastDetailStats) SetDeliveryRate(val NilFloat32) {
+	s.DeliveryRate = val
+}
+
+// SetOpenRate sets the value of OpenRate.
+func (s *SiteBroadcastDetailStats) SetOpenRate(val NilOpenRate) {
+	s.OpenRate = val
+}
+
+// SetClickRate sets the value of ClickRate.
+func (s *SiteBroadcastDetailStats) SetClickRate(val float32) {
+	s.ClickRate = val
+}
+
+// SetClickToOpenRate sets the value of ClickToOpenRate.
+func (s *SiteBroadcastDetailStats) SetClickToOpenRate(val NilOpenRate) {
+	s.ClickToOpenRate = val
+}
+
+// SetUnsubscribeRate sets the value of UnsubscribeRate.
+func (s *SiteBroadcastDetailStats) SetUnsubscribeRate(val float32) {
+	s.UnsubscribeRate = val
+}
+
+// SetFailureRate sets the value of FailureRate.
+func (s *SiteBroadcastDetailStats) SetFailureRate(val float32) {
+	s.FailureRate = val
+}
+
+// SetRevenue sets the value of Revenue.
+func (s *SiteBroadcastDetailStats) SetRevenue(val MessageRevenue) {
+	s.Revenue = val
+}
+
+// SetRevenuePerRecipient sets the value of RevenuePerRecipient.
+func (s *SiteBroadcastDetailStats) SetRevenuePerRecipient(val RevenuePerRecipient) {
+	s.RevenuePerRecipient = val
+}
+
+// SetMachineOpenedCount sets the value of MachineOpenedCount.
+func (s *SiteBroadcastDetailStats) SetMachineOpenedCount(val NilOpenCount) {
+	s.MachineOpenedCount = val
+}
+
+// SetEventsRetentionDays sets the value of EventsRetentionDays.
+func (s *SiteBroadcastDetailStats) SetEventsRetentionDays(val int32) {
+	s.EventsRetentionDays = val
+}
+
+// SetMailboxProviders sets the value of MailboxProviders.
+func (s *SiteBroadcastDetailStats) SetMailboxProviders(val []MailboxProviderFigures) {
+	s.MailboxProviders = val
 }
 
 // What slows a sending broadcast.
@@ -36979,7 +37999,7 @@ type SiteBroadcastStats struct {
 	// broadcast is cancelled.
 	CancelledCount int32 `json:"cancelledCount"`
 	// Tracked messages that were opened; null on a Channel that cannot tell.
-	OpenedCount NilInt32 `json:"openedCount"`
+	OpenedCount NilOpenCount `json:"openedCount"`
 	// Tracked messages that were clicked.
 	ClickedCount int32 `json:"clickedCount"`
 	// Messages sent that are not tracked: sent untracked, or whose tracking was withdrawn since (ADR
@@ -37007,20 +38027,15 @@ type SiteBroadcastStats struct {
 	// delivery.
 	DeliveryRate NilFloat32 `json:"deliveryRate"`
 	// Unique opens ÷ tracked messages sent (0–1); null on a Channel that reports no opens.
-	OpenRate NilFloat32 `json:"openRate"`
+	OpenRate NilOpenRate `json:"openRate"`
 	// Unique clicks ÷ tracked messages sent (0–1).
 	ClickRate float32 `json:"clickRate"`
 	// Unique clicks ÷ unique opens (0–1); null on a Channel that reports no opens.
-	ClickToOpenRate NilFloat32 `json:"clickToOpenRate"`
+	ClickToOpenRate NilOpenRate `json:"clickToOpenRate"`
 	// Unsubscribes ÷ messages sent (0–1).
 	UnsubscribeRate float32 `json:"unsubscribeRate"`
 	// Send failures ÷ recipients targeted (0–1).
 	FailureRate float32 `json:"failureRate"`
-	// Orders credited to the Broadcast and their net revenue (ADR 0064).
-	Revenue MessageRevenue `json:"revenue"`
-	// The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages
-	// excluded; not revenue per Contact.
-	RevenuePerRecipient RevenuePerRecipient `json:"revenuePerRecipient"`
 }
 
 // GetRecipientsTotal returns the value of RecipientsTotal.
@@ -37069,7 +38084,7 @@ func (s *SiteBroadcastStats) GetCancelledCount() int32 {
 }
 
 // GetOpenedCount returns the value of OpenedCount.
-func (s *SiteBroadcastStats) GetOpenedCount() NilInt32 {
+func (s *SiteBroadcastStats) GetOpenedCount() NilOpenCount {
 	return s.OpenedCount
 }
 
@@ -37119,7 +38134,7 @@ func (s *SiteBroadcastStats) GetDeliveryRate() NilFloat32 {
 }
 
 // GetOpenRate returns the value of OpenRate.
-func (s *SiteBroadcastStats) GetOpenRate() NilFloat32 {
+func (s *SiteBroadcastStats) GetOpenRate() NilOpenRate {
 	return s.OpenRate
 }
 
@@ -37129,7 +38144,7 @@ func (s *SiteBroadcastStats) GetClickRate() float32 {
 }
 
 // GetClickToOpenRate returns the value of ClickToOpenRate.
-func (s *SiteBroadcastStats) GetClickToOpenRate() NilFloat32 {
+func (s *SiteBroadcastStats) GetClickToOpenRate() NilOpenRate {
 	return s.ClickToOpenRate
 }
 
@@ -37141,16 +38156,6 @@ func (s *SiteBroadcastStats) GetUnsubscribeRate() float32 {
 // GetFailureRate returns the value of FailureRate.
 func (s *SiteBroadcastStats) GetFailureRate() float32 {
 	return s.FailureRate
-}
-
-// GetRevenue returns the value of Revenue.
-func (s *SiteBroadcastStats) GetRevenue() MessageRevenue {
-	return s.Revenue
-}
-
-// GetRevenuePerRecipient returns the value of RevenuePerRecipient.
-func (s *SiteBroadcastStats) GetRevenuePerRecipient() RevenuePerRecipient {
-	return s.RevenuePerRecipient
 }
 
 // SetRecipientsTotal sets the value of RecipientsTotal.
@@ -37199,7 +38204,7 @@ func (s *SiteBroadcastStats) SetCancelledCount(val int32) {
 }
 
 // SetOpenedCount sets the value of OpenedCount.
-func (s *SiteBroadcastStats) SetOpenedCount(val NilInt32) {
+func (s *SiteBroadcastStats) SetOpenedCount(val NilOpenCount) {
 	s.OpenedCount = val
 }
 
@@ -37249,7 +38254,7 @@ func (s *SiteBroadcastStats) SetDeliveryRate(val NilFloat32) {
 }
 
 // SetOpenRate sets the value of OpenRate.
-func (s *SiteBroadcastStats) SetOpenRate(val NilFloat32) {
+func (s *SiteBroadcastStats) SetOpenRate(val NilOpenRate) {
 	s.OpenRate = val
 }
 
@@ -37259,7 +38264,7 @@ func (s *SiteBroadcastStats) SetClickRate(val float32) {
 }
 
 // SetClickToOpenRate sets the value of ClickToOpenRate.
-func (s *SiteBroadcastStats) SetClickToOpenRate(val NilFloat32) {
+func (s *SiteBroadcastStats) SetClickToOpenRate(val NilOpenRate) {
 	s.ClickToOpenRate = val
 }
 
@@ -37271,16 +38276,6 @@ func (s *SiteBroadcastStats) SetUnsubscribeRate(val float32) {
 // SetFailureRate sets the value of FailureRate.
 func (s *SiteBroadcastStats) SetFailureRate(val float32) {
 	s.FailureRate = val
-}
-
-// SetRevenue sets the value of Revenue.
-func (s *SiteBroadcastStats) SetRevenue(val MessageRevenue) {
-	s.Revenue = val
-}
-
-// SetRevenuePerRecipient sets the value of RevenuePerRecipient.
-func (s *SiteBroadcastStats) SetRevenuePerRecipient(val RevenuePerRecipient) {
-	s.RevenuePerRecipient = val
 }
 
 // Paginated response.
@@ -39702,7 +40697,7 @@ func (s *SiteDeleteWorkspaceInput) SetName(val string) {
 // Ref: #/components/schemas/SiteDeletedWorkspaceResource
 type SiteDeletedWorkspaceResource struct {
 	// The Workspace id.
-	ID WorkspaceId `json:"id"`
+	ID EntityId `json:"id"`
 	// Display name.
 	Name string `json:"name"`
 	// When the Workspace was deleted.
@@ -39715,7 +40710,7 @@ type SiteDeletedWorkspaceResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *SiteDeletedWorkspaceResource) GetID() WorkspaceId {
+func (s *SiteDeletedWorkspaceResource) GetID() EntityId {
 	return s.ID
 }
 
@@ -39740,7 +40735,7 @@ func (s *SiteDeletedWorkspaceResource) GetOnlyOwner() bool {
 }
 
 // SetID sets the value of ID.
-func (s *SiteDeletedWorkspaceResource) SetID(val WorkspaceId) {
+func (s *SiteDeletedWorkspaceResource) SetID(val EntityId) {
 	s.ID = val
 }
 
@@ -40100,6 +41095,35 @@ func (s *SiteEventPropertyKeysResult) SetKeys(val []string) {
 	s.Keys = val
 }
 
+// A record an event names, as the Workspace has it now.
+// Ref: #/components/schemas/SiteEventReference
+type SiteEventReference struct {
+	// The record's id; null once the Workspace no longer has it.
+	ID NilEntityId `json:"id"`
+	// Its name.
+	Name string `json:"name"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteEventReference) GetID() NilEntityId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteEventReference) GetName() string {
+	return s.Name
+}
+
+// SetID sets the value of ID.
+func (s *SiteEventReference) SetID(val NilEntityId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteEventReference) SetName(val string) {
+	s.Name = val
+}
+
 // A tracked event shown in the activity feed.
 // Ref: #/components/schemas/SiteEventResource
 type SiteEventResource struct {
@@ -40118,6 +41142,18 @@ type SiteEventResource struct {
 	// The subject the Contact received on the email the event is about, merge tags filled; null for an
 	// event that is about no email, or whose email kept no subject (erased with the Contact).
 	EmailSubject NilString `json:"emailSubject"`
+	// The Tag a Contact was tagged or untagged with, by the name the event recorded; its id is null once
+	// the Workspace no longer has the Tag. Null for any other event.
+	Tag NilSiteEventReference `json:"tag"`
+	// The Custom field whose value changed, by its name, or by the key the event recorded with a null id
+	// once the field is no longer defined. Null for any other event.
+	CustomField NilSiteEventReference `json:"customField"`
+	// The Automation the event is about (an Enrollment's, or the one whose message it is about), while the
+	// Workspace has it, archived or not; null otherwise.
+	Automation NilSiteEventReference `json:"automation"`
+	// The Broadcast whose message the event is about, while the Workspace has it, archived or not; null
+	// otherwise.
+	Broadcast NilSiteEventReference `json:"broadcast"`
 	// When the event happened: the time the source gave, or when it was published if it gave none.
 	OccurredAt Timestamp `json:"occurredAt"`
 	// When the event was recorded.
@@ -40157,6 +41193,26 @@ func (s *SiteEventResource) GetProperties() NilJsonObject {
 // GetEmailSubject returns the value of EmailSubject.
 func (s *SiteEventResource) GetEmailSubject() NilString {
 	return s.EmailSubject
+}
+
+// GetTag returns the value of Tag.
+func (s *SiteEventResource) GetTag() NilSiteEventReference {
+	return s.Tag
+}
+
+// GetCustomField returns the value of CustomField.
+func (s *SiteEventResource) GetCustomField() NilSiteEventReference {
+	return s.CustomField
+}
+
+// GetAutomation returns the value of Automation.
+func (s *SiteEventResource) GetAutomation() NilSiteEventReference {
+	return s.Automation
+}
+
+// GetBroadcast returns the value of Broadcast.
+func (s *SiteEventResource) GetBroadcast() NilSiteEventReference {
+	return s.Broadcast
 }
 
 // GetOccurredAt returns the value of OccurredAt.
@@ -40202,6 +41258,26 @@ func (s *SiteEventResource) SetProperties(val NilJsonObject) {
 // SetEmailSubject sets the value of EmailSubject.
 func (s *SiteEventResource) SetEmailSubject(val NilString) {
 	s.EmailSubject = val
+}
+
+// SetTag sets the value of Tag.
+func (s *SiteEventResource) SetTag(val NilSiteEventReference) {
+	s.Tag = val
+}
+
+// SetCustomField sets the value of CustomField.
+func (s *SiteEventResource) SetCustomField(val NilSiteEventReference) {
+	s.CustomField = val
+}
+
+// SetAutomation sets the value of Automation.
+func (s *SiteEventResource) SetAutomation(val NilSiteEventReference) {
+	s.Automation = val
+}
+
+// SetBroadcast sets the value of Broadcast.
+func (s *SiteEventResource) SetBroadcast(val NilSiteEventReference) {
+	s.Broadcast = val
 }
 
 // SetOccurredAt sets the value of OccurredAt.
@@ -41707,7 +42783,7 @@ type SiteOAuthDecisionInput struct {
 	// Space-delimited scopes from the authorization request.
 	Scope OptString `json:"scope"`
 	// Id of the Workspace the Connection will belong to (the signed-in User must be a member).
-	WorkspaceId WorkspaceId `json:"workspaceId"`
+	WorkspaceId EntityId `json:"workspaceId"`
 	// True to approve, false to deny.
 	Approve bool `json:"approve"`
 	// Opt in to the requested send-class scopes (default: not granted).
@@ -41742,7 +42818,7 @@ func (s *SiteOAuthDecisionInput) GetScope() OptString {
 }
 
 // GetWorkspaceId returns the value of WorkspaceId.
-func (s *SiteOAuthDecisionInput) GetWorkspaceId() WorkspaceId {
+func (s *SiteOAuthDecisionInput) GetWorkspaceId() EntityId {
 	return s.WorkspaceId
 }
 
@@ -41787,7 +42863,7 @@ func (s *SiteOAuthDecisionInput) SetScope(val OptString) {
 }
 
 // SetWorkspaceId sets the value of WorkspaceId.
-func (s *SiteOAuthDecisionInput) SetWorkspaceId(val WorkspaceId) {
+func (s *SiteOAuthDecisionInput) SetWorkspaceId(val EntityId) {
 	s.WorkspaceId = val
 }
 
@@ -44683,8 +45759,12 @@ type SiteSendingDomainRates struct {
 	SendingDomainId EntityId `json:"sendingDomainId"`
 	// The domain the rates are for.
 	Domain string `json:"domain"`
-	// Complaints over delivered mail; the rate is null when nothing was delivered in the window.
+	// Complaints over deliveries, both to the mailbox providers that report complaints; the rate is null
+	// while those deliveries are under the volume floor.
 	ComplaintRate RateTriple `json:"complaintRate"`
+	// The share of the window's deliveries the Complaint rate counts: its deliveries over every delivery;
+	// the rate is null when nothing was delivered.
+	ComplaintCoverage RateTriple `json:"complaintCoverage"`
 	// Hard bounces over sent.
 	BounceRate RateTriple `json:"bounceRate"`
 }
@@ -44702,6 +45782,11 @@ func (s *SiteSendingDomainRates) GetDomain() string {
 // GetComplaintRate returns the value of ComplaintRate.
 func (s *SiteSendingDomainRates) GetComplaintRate() RateTriple {
 	return s.ComplaintRate
+}
+
+// GetComplaintCoverage returns the value of ComplaintCoverage.
+func (s *SiteSendingDomainRates) GetComplaintCoverage() RateTriple {
+	return s.ComplaintCoverage
 }
 
 // GetBounceRate returns the value of BounceRate.
@@ -44722,6 +45807,11 @@ func (s *SiteSendingDomainRates) SetDomain(val string) {
 // SetComplaintRate sets the value of ComplaintRate.
 func (s *SiteSendingDomainRates) SetComplaintRate(val RateTriple) {
 	s.ComplaintRate = val
+}
+
+// SetComplaintCoverage sets the value of ComplaintCoverage.
+func (s *SiteSendingDomainRates) SetComplaintCoverage(val RateTriple) {
+	s.ComplaintCoverage = val
 }
 
 // SetBounceRate sets the value of BounceRate.
@@ -47063,12 +48153,6 @@ type SiteUserResource struct {
 	// and never the Instance setting. True after a public sign-up on an Instance that asks, until the
 	// survey is answered.
 	SignupSurveyDue bool `json:"signupSurveyDue"`
-	// The required acceptances whose current version the User has not accepted, in the order of the
-	// sign-up form (ADR 0062). While any is listed, every operation that is not marked
-	// `x-allowed-while-acceptance-pending` refuses the User with 403 `acceptance_pending`; the app shows
-	// the texts and accepts them with `acceptPending` before any other page. Empty for a User who holds
-	// every current version.
-	AcceptancesPending []SiteSignupItem `json:"acceptancesPending"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
 }
@@ -47106,11 +48190,6 @@ func (s *SiteUserResource) GetRegionalFormat() NilRegionalFormat {
 // GetSignupSurveyDue returns the value of SignupSurveyDue.
 func (s *SiteUserResource) GetSignupSurveyDue() bool {
 	return s.SignupSurveyDue
-}
-
-// GetAcceptancesPending returns the value of AcceptancesPending.
-func (s *SiteUserResource) GetAcceptancesPending() []SiteSignupItem {
-	return s.AcceptancesPending
 }
 
 // GetCreatedAt returns the value of CreatedAt.
@@ -47151,11 +48230,6 @@ func (s *SiteUserResource) SetRegionalFormat(val NilRegionalFormat) {
 // SetSignupSurveyDue sets the value of SignupSurveyDue.
 func (s *SiteUserResource) SetSignupSurveyDue(val bool) {
 	s.SignupSurveyDue = val
-}
-
-// SetAcceptancesPending sets the value of AcceptancesPending.
-func (s *SiteUserResource) SetAcceptancesPending(val []SiteSignupItem) {
-	s.AcceptancesPending = val
 }
 
 // SetCreatedAt sets the value of CreatedAt.
@@ -47238,16 +48312,16 @@ func (s *SiteVerifyEmailInput) SetPassword(val OptString) {
 type SiteVerifyEmailResult struct {
 	// The Workspace to open: the one the User joined by its Join domain (ADR 0051), else the first
 	// Workspace made for them.
-	LandingWorkspaceId WorkspaceId `json:"landingWorkspaceId"`
+	LandingWorkspaceId EntityId `json:"landingWorkspaceId"`
 }
 
 // GetLandingWorkspaceId returns the value of LandingWorkspaceId.
-func (s *SiteVerifyEmailResult) GetLandingWorkspaceId() WorkspaceId {
+func (s *SiteVerifyEmailResult) GetLandingWorkspaceId() EntityId {
 	return s.LandingWorkspaceId
 }
 
 // SetLandingWorkspaceId sets the value of LandingWorkspaceId.
-func (s *SiteVerifyEmailResult) SetLandingWorkspaceId(val WorkspaceId) {
+func (s *SiteVerifyEmailResult) SetLandingWorkspaceId(val EntityId) {
 	s.LandingWorkspaceId = val
 }
 
@@ -47638,7 +48712,7 @@ func (s *SiteWorkspaceHold) SetActionUrl(val NilString) {
 type SiteWorkspaceResource struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	ID WorkspaceId `json:"id"`
+	ID EntityId `json:"id"`
 	// Display name.
 	Name string `json:"name"`
 	// Per-workspace collect write-key (x-collect-key) for the tracking snippet.
@@ -47724,7 +48798,7 @@ type SiteWorkspaceResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *SiteWorkspaceResource) GetID() WorkspaceId {
+func (s *SiteWorkspaceResource) GetID() EntityId {
 	return s.ID
 }
 
@@ -47859,7 +48933,7 @@ func (s *SiteWorkspaceResource) GetRevision() Revision {
 }
 
 // SetID sets the value of ID.
-func (s *SiteWorkspaceResource) SetID(val WorkspaceId) {
+func (s *SiteWorkspaceResource) SetID(val EntityId) {
 	s.ID = val
 }
 
@@ -49285,13 +50359,13 @@ func (s *SmtpConfigKind) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/SoleOwnedWorkspace
 type SoleOwnedWorkspace struct {
 	// The Workspace id.
-	ID WorkspaceId `json:"id"`
+	ID EntityId `json:"id"`
 	// Display name.
 	Name string `json:"name"`
 }
 
 // GetID returns the value of ID.
-func (s *SoleOwnedWorkspace) GetID() WorkspaceId {
+func (s *SoleOwnedWorkspace) GetID() EntityId {
 	return s.ID
 }
 
@@ -49301,7 +50375,7 @@ func (s *SoleOwnedWorkspace) GetName() string {
 }
 
 // SetID sets the value of ID.
-func (s *SoleOwnedWorkspace) SetID(val WorkspaceId) {
+func (s *SoleOwnedWorkspace) SetID(val EntityId) {
 	s.ID = val
 }
 
@@ -52691,7 +53765,8 @@ type UpdateIntegrationInput struct {
 	MaxPerDay OptNilMaxPerDay           `json:"maxPerDay"`
 	Config    OptIntegrationConfigInput `json:"config"`
 	// Name of a Preset from `presets_list`; null removes it. Changing it requires `params` in full: no
-	// secret carries over. A Telegram or Twilio integration's Preset is fixed.
+	// secret carries over. A Telegram or Twilio integration's Preset is fixed, and no other integration
+	// takes the `telegram` or the `twilio` Preset.
 	Preset OptNilString `json:"preset"`
 	// The Preset's params. A secret that is blank, omitted or `********` stays as saved; a new value
 	// rotates it (the old one stays valid until retired): a Twilio integration's `auth_token` rotates this
@@ -55985,8 +57060,6 @@ func (s *WithinLastTestKind) UnmarshalText(data []byte) error {
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
-
-type WorkspaceId string
 
 // The occurrence of a yearly date Trigger an Enrollment was made for: its anniversary year.
 // Ref: #/components/schemas/YearlyEnrollmentOccurrence

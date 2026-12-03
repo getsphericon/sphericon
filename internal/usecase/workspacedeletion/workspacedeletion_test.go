@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -99,11 +100,12 @@ func TestDeletedSaysWhichWorkspacesHaveOneOwner(t *testing.T) {
 	olgas, err := m.Deleted(t.Context(), fixtures.InitechOwnerOlgaID)
 	require.NoError(t, err)
 
-	require.Len(t, dans, 1)
+	dansWorkspaces := lo.Map(dans, func(d workspacedeletion.DeletedWorkspace, _ int) int64 { return d.Workspace.ID })
+	require.Equal(t, []int64{fixtures.BluthID}, dansWorkspaces)
 	assert.Equal(t, fixtures.BluthName, dans[0].Workspace.Name)
 	assert.True(t, dans[0].OnlyOwner)
-	require.Len(t, olgas, 1)
-	assert.Equal(t, int64(fixtures.InitechID), olgas[0].Workspace.ID)
+	olgasWorkspaces := lo.Map(olgas, func(d workspacedeletion.DeletedWorkspace, _ int) int64 { return d.Workspace.ID })
+	require.Equal(t, []int64{fixtures.InitechID}, olgasWorkspaces)
 	assert.False(t, olgas[0].OnlyOwner)
 }
 

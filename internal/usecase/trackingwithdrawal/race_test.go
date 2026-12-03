@@ -88,20 +88,20 @@ func requireNothingRecorded(t *testing.T, env *testhelper.TestEnv, errs map[stri
 	s := env.DB.Scoped(fixtures.EmporiumID)
 	engaged, err := s.Event().Query().Where(
 		event.ContactID(clicker), event.ActionIn(systemevent.EmailOpened, systemevent.EmailClicked), events.NamesMessageIn([]int64{message}),
-	).Count(ctx)
+	).IDs(ctx)
 	require.NoError(t, err)
 	msg, err := s.OutboundMessage().Query().Where(outboundmessage.ID(message)).Only(ctx)
 	require.NoError(t, err)
-	credited, err := s.Order().Query().Where(order.CreditedMessageID(message)).Count(ctx)
+	credited, err := s.Order().Query().Where(order.CreditedMessageID(message)).IDs(ctx)
 	require.NoError(t, err)
 	placed, err := s.Order().Query().Where(order.OrderID("RACE-1")).Only(ctx)
 	require.NoError(t, err)
 
-	assert.Zero(t, engaged, "no open or click of the message is left")
+	assert.Empty(t, engaged, "no open or click of the message is left")
 	assert.Nil(t, msg.OpenedAt, "no open stamp")
 	assert.Nil(t, msg.ClickedAt, "no click stamp")
 	assert.NotNil(t, msg.TrackingWithdrawnAt, "the message is withdrawn")
-	assert.Zero(t, credited, "no Order is credited through the message")
+	assert.Empty(t, credited, "no Order is credited through the message")
 	assert.Nil(t, placed.BroadcastID, "the Order placed in the race has no credit")
 	assert.Nil(t, placed.CreditedMessageID)
 }

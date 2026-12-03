@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"slices"
 
 	"github.com/samber/lo"
@@ -29,20 +30,43 @@ var ErrCustomFieldType = validation.RefuseField(fieldname.CustomFields, "contact
 // read it (ErrCustomFieldType, naming the first such field by key). A key the Workspace has no field
 // of is declared by its use (EnsureCustomFields), typed from its value.
 func checkFieldTypes(ctx context.Context, s *ent.Scoped, kv map[string]any) error {
-	if len(kv) == 0 {
-		return nil
-	}
-	defined, err := s.CustomField().Query().Where(customfield.KeyIn(lo.Keys(kv)...)).Order(ent.Asc(customfield.FieldKey)).All(ctx)
+	defined, err := fieldTypes(ctx, s, kv)
 	if err != nil {
-		return fmt.Errorf("read custom fields: %w", err)
+		return err
 	}
-	for _, field := range defined {
-		if TypeReads(field.Type, kv[field.Key]) {
-			continue
+	return refuseFieldTypes(kv, defined)
+}
+
+// fieldTypes are the types of the Custom fields the Workspace has of kv's keys, by key.
+func fieldTypes(ctx context.Context, s *ent.Scoped, kv map[string]any) (map[string]customfield.Type, error) {
+	if len(kv) == 0 {
+		return nil, nil
+	}
+	var rows []struct {
+		Key  string           `sql:"key"`
+		Type customfield.Type `sql:"type"`
+	}
+	err := s.CustomField().Query().Where(customfield.KeyIn(lo.Keys(kv)...)).
+		Select(customfield.FieldKey, customfield.FieldType).
+		Scan(ctx, &rows)
+	if err != nil {
+		return nil, fmt.Errorf("read custom fields: %w", err)
+	}
+	out := make(map[string]customfield.Type, len(rows))
+	for _, r := range rows {
+		out[r.Key] = r.Type
+	}
+	return out, nil
+}
+
+// refuseFieldTypes is checkFieldTypes over the types the Workspace has (fieldTypes).
+func refuseFieldTypes(kv map[string]any, defined map[string]customfield.Type) error {
+	for _, key := range slices.Sorted(maps.Keys(defined)) {
+		if t := defined[key]; !TypeReads(t, kv[key]) {
+			return ErrCustomFieldType.
+				Args(map[string]any{"Field": key, "Type": string(t)}).
+				On(validation.Nested(fieldname.CustomFields, key))
 		}
-		return ErrCustomFieldType.
-			Args(map[string]any{"Field": field.Key, "Type": string(field.Type)}).
-			On(validation.Nested(fieldname.CustomFields, field.Key))
 	}
 	return nil
 }
@@ -60,6 +84,17 @@ func checkFieldTypes(ctx context.Context, s *ent.Scoped, kv map[string]any) erro
 // internal/usecase/customfieldretyping). A key that names a core attribute or an alias key is
 // refused (ADR 0072).
 func (m *Module) EnsureCustomFields(ctx context.Context, s *ent.Scoped, kv map[string]any) (map[string]any, error) {
+	defined, err := fieldTypes(ctx, s, kv)
+	if err != nil {
+		return nil, err
+	}
+	return ensureFields(ctx, s, kv, defined)
+}
+
+// ensureFields is EnsureCustomFields over the types the Workspace has of kv's keys (fieldTypes):
+// only the keys not defined yet are inserted, so an ingest of known keys reads once and writes
+// nothing, rather than an insert per key that only conflicts.
+func ensureFields(ctx context.Context, s *ent.Scoped, kv map[string]any, defined map[string]customfield.Type) (map[string]any, error) {
 	if len(kv) == 0 {
 		return nil, nil
 	}
@@ -67,18 +102,11 @@ func (m *Module) EnsureCustomFields(ctx context.Context, s *ent.Scoped, kv map[s
 	if slices.ContainsFunc(keys, func(k string) bool { return reservedKeys[k] }) {
 		return nil, ErrReservedKey
 	}
-	// Only the keys not defined yet are inserted: an ingest of known keys reads once and writes
-	// nothing, rather than an insert per key that only conflicts.
-	var defined []string
-	if err := s.CustomField().Query().Where(customfield.KeyIn(keys...)).Select(customfield.FieldKey).Scan(ctx, &defined); err != nil {
-		return nil, err
-	}
-	known := lo.SliceToMap(defined, func(k string) (string, bool) { return k, true })
 	out := make(map[string]any, len(keys))
 	for _, key := range keys {
 		val := kv[key]
 		out[key] = val
-		if known[key] {
+		if _, known := defined[key]; known {
 			continue
 		}
 		// DO NOTHING, not Ignore: an insert is the audited create of the definition under
@@ -136,10 +164,7 @@ type CustomFieldUpdateInput struct {
 // has none.
 func (m *Module) CustomField(ctx context.Context, s *ent.Scoped, id int64) (*ent.CustomField, error) {
 	field, err := s.CustomField().Get(ctx, id)
-	if ent.IsNotFound(err) {
-		return nil, ErrCustomFieldNotFound
-	}
-	return field, err
+	return field, db.NotFoundAs(err, ErrCustomFieldNotFound)
 }
 
 // CustomFields returns the Workspace's whole Custom field catalogue, ascending by key.
@@ -168,6 +193,23 @@ func (m *Module) CustomFieldByKey(ctx context.Context, s *ent.Scoped, key string
 		return nil, fmt.Errorf("look up custom field %q: %w", key, err)
 	}
 	return field, nil
+}
+
+// CustomFieldsByKey returns the Workspace's Custom fields of the keys, keyed by key: a key the
+// catalogue has no field of is not a key.
+func (m *Module) CustomFieldsByKey(ctx context.Context, s *ent.Scoped, keys []string) (map[string]*ent.CustomField, error) {
+	byKey := map[string]*ent.CustomField{}
+	if len(keys) == 0 {
+		return byKey, nil
+	}
+	fields, err := s.CustomField().Query().Where(customfield.KeyIn(keys...)).All(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("look up custom fields by key: %w", err)
+	}
+	for _, f := range fields {
+		byKey[f.Key] = f
+	}
+	return byKey, nil
 }
 
 // inferFieldType maps a JSON-decoded value to a CustomField type. Numbers decode to

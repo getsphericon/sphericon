@@ -19,7 +19,7 @@ func TestSiteSegmentContactsListReturnsOnlyMatchingContacts(t *testing.T) {
 	ctx := t.Context()
 
 	res, err := c.SiteSegmentContactsList(ctx, siteapi.SiteSegmentContactsListParams{
-		WorkspaceId: fixtures.AcmePublicID,
+		WorkspaceId: fixtures.AcmeID,
 		SegmentId:   siteapi.EntityId(fixtures.SegmentProPlanID),
 		Limit:       siteapi.NewOptInt32(100),
 	})
@@ -38,13 +38,16 @@ func TestSiteSegmentContactsListPagesByCursor(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	params := siteapi.SiteSegmentContactsListParams{
-		WorkspaceId: fixtures.AcmePublicID,
+		WorkspaceId: fixtures.AcmeID,
 		SegmentId:   siteapi.EntityId(fixtures.SegmentProPlanID),
 		Limit:       siteapi.NewOptInt32(100),
 	}
 	all, err := c.SiteSegmentContactsList(t.Context(), params)
 	require.NoError(t, err)
-	require.Greater(t, len(all.Items), 1)
+	firstContact, err := lo.Nth(all.Items, 0)
+	require.NoError(t, err)
+	secondContact, err := lo.Nth(all.Items, 1)
+	require.NoError(t, err, "the Segment holds more than one Contact")
 	params.Limit = siteapi.NewOptInt32(1)
 
 	first, err := c.SiteSegmentContactsList(t.Context(), params)
@@ -53,8 +56,8 @@ func TestSiteSegmentContactsListPagesByCursor(t *testing.T) {
 	second, err := c.SiteSegmentContactsList(t.Context(), params)
 	require.NoError(t, err)
 
-	assert.Equal(t, []siteapi.SiteContactResource{all.Items[0]}, first.Items)
-	assert.Equal(t, []siteapi.SiteContactResource{all.Items[1]}, second.Items)
+	assert.Equal(t, []siteapi.SiteContactResource{firstContact}, first.Items)
+	assert.Equal(t, []siteapi.SiteContactResource{secondContact}, second.Items)
 }
 
 // A cursor no page handed out is refused.
@@ -63,7 +66,7 @@ func TestSiteSegmentContactsListRefusesABadCursor(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	_, err := c.SiteSegmentContactsList(t.Context(), siteapi.SiteSegmentContactsListParams{
-		WorkspaceId: fixtures.AcmePublicID,
+		WorkspaceId: fixtures.AcmeID,
 		SegmentId:   siteapi.EntityId(fixtures.SegmentProPlanID),
 		Cursor:      siteapi.NewOptString("not-a-cursor"),
 	})
@@ -76,7 +79,7 @@ func TestSiteSegmentContactsListUnknownSegmentIsNotFound(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	_, err := c.SiteSegmentContactsList(t.Context(), siteapi.SiteSegmentContactsListParams{
-		WorkspaceId: fixtures.AcmePublicID,
+		WorkspaceId: fixtures.AcmeID,
 		SegmentId:   siteapi.EntityId(999999),
 	})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)

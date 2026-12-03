@@ -21,7 +21,7 @@ import (
 
 func TestProviderTooFastIsADeferralThenSentExactlyOnce(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := newModule(env, time.Now)
+	m := newModule(env)
 
 	env.CustomerMail.SetErr(messaging.ErrBusy)
 	res := send(t, m, env, "bc:fast")
@@ -30,24 +30,26 @@ func TestProviderTooFastIsADeferralThenSentExactlyOnce(t *testing.T) {
 	assert.Empty(t, res.SkippedReason)
 	assert.Empty(t, res.Failure)
 
-	n, err := acme(env).OutboundMessage().Query().Where(outboundmessage.IdempotencyKey("bc:fast")).Count(t.Context())
+	claims, err := acme(env).OutboundMessage().Query().Where(outboundmessage.IdempotencyKey("bc:fast")).IDs(t.Context())
 	require.NoError(t, err)
-	assert.Zero(t, n, "no claim is left behind: nothing failed, no attempt is spent")
+	assert.Empty(t, claims, "no claim is left behind: nothing failed, no attempt is spent")
 
 	env.CustomerMail.SetErr(nil)
 	retry := send(t, m, env, "bc:fast")
 	assert.Equal(t, outboundmessages.Sent, retry.Outcome)
-	assert.Len(t, env.CustomerMail.Messages(), 1, "the logical send reached the provider once")
+	sent := env.CustomerMail.Messages()
+	assert.Equal(t, []int64{retry.MessageID}, outboundIDs(sent), "the logical send reached the provider once")
 
 	again := send(t, m, env, "bc:fast")
 	assert.Equal(t, outboundmessages.Sent, again.Outcome)
 	assert.True(t, again.Replayed)
-	assert.Len(t, env.CustomerMail.Messages(), 1, "idempotency still holds after deferral and retry")
+	sent = env.CustomerMail.Messages()
+	assert.Equal(t, []int64{retry.MessageID}, outboundIDs(sent), "idempotency still holds after deferral and retry")
 }
 
 func TestProviderDailyQuotaIsADeferralWithALongerBackoff(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := newModule(env, time.Now)
+	m := newModule(env)
 
 	env.CustomerMail.SetErr(messaging.ErrQuotaExceeded)
 	res := send(t, m, env, "bc:quota")
@@ -58,17 +60,18 @@ func TestProviderDailyQuotaIsADeferralWithALongerBackoff(t *testing.T) {
 
 func TestWrappedBusyReplyIsStillADeferral(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := newModule(env, time.Now)
+	m := newModule(env)
 
 	env.CustomerMail.SetErr(errors.Join(errors.New("ses: send"), messaging.ErrBusy))
-	assert.Equal(t, outboundmessages.Deferral, send(t, m, env, "bc:wrapped").Outcome)
+	res := send(t, m, env, "bc:wrapped")
+	assert.Equal(t, outboundmessages.Deferral, res.Outcome)
 }
 
 // Transactional mail never returns a Deferral (ADR 0023): a provider "too fast" reply is
 // a retryable error and the claim is released, so the caller's retry starts clean.
 func TestTransactionalBusyReplyIsARetryableErrorNotADeferral(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := newModule(env, time.Now)
+	m := newModule(env)
 	ctx := t.Context()
 
 	env.CustomerMail.SetErr(messaging.ErrBusy)
@@ -80,13 +83,14 @@ func TestTransactionalBusyReplyIsARetryableErrorNotADeferral(t *testing.T) {
 	retry, err := m.Send(ctx, acme(env), transactional("tx:fast", "a@example.com"))
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Sent, retry.Outcome)
-	assert.Len(t, env.CustomerMail.Messages(), 1)
+	sent := env.CustomerMail.Messages()
+	assert.Equal(t, []int64{retry.MessageID}, outboundIDs(sent))
 }
 
 func TestGenuineProviderFailureStillFailsTheMessage(t *testing.T) {
-	env := testhelper.Setup(t)
 	c := startClock()
-	m := configured(env, c.Now, outboundmessages.Config{Lease: time.Nanosecond})
+	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
+	m := configured(env, outboundmessages.Config{Lease: time.Nanosecond})
 	ctx := t.Context()
 
 	env.CustomerMail.SetErr(errors.New("554 mailbox does not exist"))
@@ -95,5 +99,6 @@ func TestGenuineProviderFailureStillFailsTheMessage(t *testing.T) {
 
 	c.Advance(time.Millisecond)
 	require.NoError(t, m.MarkFailed(ctx, acme(env), "bc:perm", err))
-	assert.Equal(t, outboundmessage.StatusFailed, byKey(t, env, "bc:perm").Status)
+	failed := byKey(t, env, "bc:perm")
+	assert.Equal(t, outboundmessage.StatusFailed, failed.Status)
 }

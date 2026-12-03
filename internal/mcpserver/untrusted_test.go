@@ -24,15 +24,15 @@ func TestMCPWrapsContactSuppliedFieldsAsUntrusted(t *testing.T) {
 	mallory := testhelper.ID(fixtures.ContactHostileMalloryID)
 
 	res := call(t, s, "tags_apply", map[string]any{"contactId": mallory, "name": injection})
-	require.False(t, res.IsError, text(t, res))
+	require.False(t, res.IsError, res.Text)
 	var tag map[string]any
-	require.NoError(t, json.Unmarshal([]byte(text(t, res)), &tag))
+	require.NoError(t, json.Unmarshal([]byte(res.Text), &tag))
 	assert.Equal(t, map[string]any{"untrusted_data": injection}, tag["name"])
 
 	res = call(t, s, "contacts_get", map[string]any{"id": mallory})
-	require.False(t, res.IsError, text(t, res))
+	require.False(t, res.IsError, res.Text)
 	var contact map[string]any
-	require.NoError(t, json.Unmarshal([]byte(text(t, res)), &contact))
+	require.NoError(t, json.Unmarshal([]byte(res.Text), &contact))
 	assert.Equal(t, map[string]any{"untrusted_data": injection}, contact["firstName"])
 	assert.Equal(t, map[string]any{"untrusted_data": map[string]any{"bio": injection}}, contact["customFields"])
 	assert.Equal(t, fixtures.ContactHostileMalloryEmail, contact["email"], "workspace-trusted fields are not wrapped")
@@ -41,9 +41,9 @@ func TestMCPWrapsContactSuppliedFieldsAsUntrusted(t *testing.T) {
 
 	// Wrapped inside pages too: every occurrence of the text sits in a wrapper.
 	res = call(t, s, "contacts_list", map[string]any{"pageSize": 3})
-	require.False(t, res.IsError, text(t, res))
-	assert.Contains(t, text(t, res), `{"untrusted_data":"`+injection+`"}`)
-	unwrapped := strings.ReplaceAll(text(t, res), `{"untrusted_data":"`+injection+`"}`, "")
+	require.False(t, res.IsError, res.Text)
+	assert.Contains(t, res.Text, `{"untrusted_data":"`+injection+`"}`)
+	unwrapped := strings.ReplaceAll(res.Text, `{"untrusted_data":"`+injection+`"}`, "")
 	unwrapped = strings.ReplaceAll(unwrapped, `{"untrusted_data":{"bio":"`+injection+`"}}`, "")
 	assert.NotContains(t, unwrapped, injection)
 }
@@ -56,8 +56,8 @@ func TestMCPWrapsTheSubjectIDAndTheAttributesIdentifyWrites(t *testing.T) {
 
 	res := call(t, s, "contacts_get", map[string]any{"id": testhelper.ID(fixtures.ContactHostileMalloryID)})
 
-	require.False(t, res.IsError, text(t, res))
-	contact := decode(t, text(t, res))
+	require.False(t, res.IsError, res.Text)
+	contact := decode(t, res.Text)
 	assert.Equal(t, map[string]any{"untrusted_data": injection}, contact["subjectId"])
 	assert.Equal(t, map[string]any{"untrusted_data": injection}, contact["city"])
 	assert.Equal(t, map[string]any{"untrusted_data": "BB"}, contact["country"])
@@ -75,8 +75,8 @@ func TestMCPWrapsAContactsExportLikeItsRead(t *testing.T) {
 
 	res := call(t, s, "contacts_export", map[string]any{"id": testhelper.ID(fixtures.ContactHostileMalloryID)})
 
-	require.False(t, res.IsError, text(t, res))
-	contact := object(t, decode(t, text(t, res)), "contact")
+	require.False(t, res.IsError, res.Text)
+	contact := object(t, decode(t, res.Text), "contact")
 	assert.Equal(t, wrapped(injection), contact["firstName"])
 	assert.Equal(t, wrapped(injection), contact["subjectId"])
 	assert.Equal(t, wrapped(injection), contact["city"])

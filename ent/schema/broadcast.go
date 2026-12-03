@@ -18,7 +18,7 @@ import (
 
 // Broadcast is a workspace-scoped one-off send on one Channel, fixed when it is created (ADR
 // 0080). Its lifecycle is draft -> scheduled -> sending -> sent (or failed). Its content is the
-// Channel's (ADR 0078), and the table checks that exactly that Channel's columns are set: on email
+// Channel's (ADR 0078), exactly that Channel's columns set: on email
 // a subject and a body authored as HTML, whose plain-text part is derived from the final HTML of
 // each send and never stored (ADR 0056). Its Segment is the one named by
 // segment_id, or all contacts in the workspace when it is unset; leaving draft takes a copy of the
@@ -34,7 +34,7 @@ type Broadcast struct {
 
 func (Broadcast) Annotations() []schema.Annotation {
 	return []schema.Annotation{
-		broadcastTable(),
+		entsql.Annotation{Table: "broadcasts"},
 		Audited{Action: "broadcast", NameField: NameColumn},
 	}
 }
@@ -54,7 +54,7 @@ func (Broadcast) Fields() []ent.Field {
 		field.Enum("channel").
 			GoType(channels.Channel("")).
 			Immutable(),
-		// Email's content: set on an email Broadcast, unset on any other (broadcastContents).
+		// Email's content: set on an email Broadcast, unset on any other.
 		field.String("subject").
 			Annotations(Authored{}).
 			Optional().
@@ -68,7 +68,7 @@ func (Broadcast) Fields() []ent.Field {
 			Optional().
 			Nillable(),
 		// Telegram's content, the same Message content as a Telegram step (ADR 0078), set on a
-		// Telegram Broadcast and unset on any other (broadcastContents): the text in Telegram's HTML
+		// Telegram Broadcast and unset on any other: the text in Telegram's HTML
 		// subset with Liquid merge tags, an optional image (the text is then its caption), the link
 		// buttons, whether a link unfolds a preview and the label of an optional unsubscribe button.
 		// An SMS Broadcast's content is the text alone: plain, with Liquid merge tags.
@@ -139,6 +139,12 @@ func (Broadcast) Fields() []ent.Field {
 			Annotations(Attribute("the planned send time, written with its status by its machine")).
 			Optional().
 			Nillable(),
+		// When the Broadcast began sending, set in the write that moves it to sending: the start of
+		// its Event horizon (ADR 0189), which no machine open of it can predate.
+		field.Time("sending_started_at").
+			Annotations(Attribute(reasonWithStatus)).
+			Optional().
+			Nillable(),
 		field.Time("sent_at").
 			Annotations(Attribute(reasonWithStatus)).
 			Optional().
@@ -202,29 +208,4 @@ func (Broadcast) Indexes() []ent.Index {
 		index.Fields("workspace_id", "segment_id"),
 		index.Fields("workspace_id", "integration_id"),
 	}
-}
-
-// broadcastTable adds the timestamps a status promises to the enum checks: a scheduled
-// Broadcast has its time, a sent one its sent_at, a failed one its failed_at, a cancelled one its
-// cancelled_at (each set in the write that moves the status). It also checks that the content is exactly the Channel's.
-func broadcastTable() entsql.Annotation {
-	a := TableWithEnumChecks("broadcasts", Broadcast{}.Fields())
-	a.Checks["broadcasts_content_check"] = variantCheck("channel", broadcastContents)
-	a.Checks["broadcasts_scheduled_at_check"] = "status <> 'scheduled' OR scheduled_at IS NOT NULL"
-	a.Checks["broadcasts_sent_at_check"] = "status <> 'sent' OR sent_at IS NOT NULL"
-	a.Checks["broadcasts_failed_at_check"] = "status <> 'failed' OR failed_at IS NOT NULL"
-	a.Checks["broadcasts_cancelled_at_check"] = "status <> 'cancelled' OR cancelled_at IS NOT NULL"
-	a.Checks["broadcasts_condition_check"] = conditionCheck("condition")
-	a.Checks["broadcasts_condition_entries_check"] = conditionEntriesCheck("condition")
-	return a
-}
-
-// broadcastContents is the content of each Channel a Broadcast is sent on (ADR 0078): required
-// columns are set on a Broadcast of that Channel, and none of them is set on another Channel's
-// unless that Channel's content has the column too (the text of Telegram and SMS). A Channel added
-// to the channel enum adds its entry here.
-var broadcastContents = []variant{
-	{value: "email", required: []string{"subject", "body"}, optional: []string{"from_name", "from_email", "doc", "editor_version"}},
-	{value: "telegram", required: []string{"text", "buttons"}, optional: []string{"image_url", "unsubscribe_button"}},
-	{value: "sms", required: []string{"text"}},
 }

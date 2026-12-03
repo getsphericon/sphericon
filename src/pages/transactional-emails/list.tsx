@@ -7,13 +7,13 @@ import { FilterSelect } from '../../components/FilterInputs.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { ActiveTableFilters } from '../../components/TableFilters.tsx'
 import { useTableSearch } from '../../components/useTableSearch.tsx'
-import { siteTransactionalEmailsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteTransactionalEmailStatus } from '../../generated/site/types.gen.ts'
 import { zSiteTransactionalEmailStatus } from '../../generated/site/zod.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as contactRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { Route as transactionalEmailsRoute } from '../../routes/workspaces/$workspaceId/transactional-emails/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
+import { transactionalEmailsListQuery } from '../../utils/listQueries.ts'
 
 const STATUS_COLORS: Record<SiteTransactionalEmailStatus, string> = {
   pending: 'yellow',
@@ -32,16 +32,16 @@ function StatusBadge({ t, status }: { t: TFunction; status: SiteTransactionalEma
 
 export function TransactionalEmailsListPage() {
   const { formatDateTime } = useFormat()
-  const { page, destination, status } = transactionalEmailsRoute.useSearch()
+  const search = transactionalEmailsRoute.useSearch()
+  const { destination, status } = search
   const pageNavigate = transactionalEmailsRoute.useNavigate()
   const { t } = useTranslation()
   const { workspaceId } = transactionalEmailsRoute.useParams()
 
   const changeFilter = (patch: Partial<ReturnType<typeof transactionalEmailsRoute.useSearch>>) =>
     void pageNavigate({
-      search: (prev) => ({ ...prev, ...patch, page: undefined }),
+      search: (prev) => ({ ...prev, ...patch, page: 1 }),
       replace: true,
-      viewTransition: false,
     })
   const textFilter = useTableSearch(
     destination,
@@ -50,23 +50,14 @@ export function TransactionalEmailsListPage() {
   )
   const clearFilters = () => {
     textFilter.header.onClearDraft()
-    void pageNavigate({ search: {}, replace: true, viewTransition: false })
+    void pageNavigate({ search: {}, replace: true })
   }
 
   return (
     <Stack flex={1}>
       <PagedTable
-        page={page}
-        onPageChange={(next) =>
-          void pageNavigate({ search: withPage(next), viewTransition: false })
-        }
-        pageSize={20}
-        options={(query) =>
-          siteTransactionalEmailsListOptions({
-            path: { workspaceId },
-            query: { ...query, ...(destination && { destination }), ...(status && { status }) },
-          })
-        }
+        onPageChange={(next) => void pageNavigate({ search: withPage(next) })}
+        options={transactionalEmailsListQuery(workspaceId, search)}
         onRowClick={(record) => {
           if (record.contactId) {
             void pageNavigate({

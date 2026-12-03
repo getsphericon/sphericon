@@ -4,6 +4,7 @@ import (
 	"context"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -67,6 +68,6 @@ func TestBuilderReceivesItsDependencies(t *testing.T) {
 	require.NoError(t, err)
 
 	require.NoError(t, got.Capturer.Capture(t.Context(), messaging.Captured{Message: messaging.EmailMessage{Subject: "kept"}}))
-	require.Len(t, capturer.got, 1)
-	assert.Equal(t, "kept", capturer.got[0].Subject)
+	subjects := lo.Map(capturer.got, func(m messaging.EmailMessage, _ int) string { return m.Subject })
+	assert.Equal(t, []string{"kept"}, subjects)
 }
