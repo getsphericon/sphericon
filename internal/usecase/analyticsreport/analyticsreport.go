@@ -394,10 +394,13 @@ func automationCounts(ctx context.Context, s *ent.Scoped) (Automations, error) {
 		}
 	}
 	for _, r := range runsByStatus {
-		if r.Status == automationrun.StatusActive {
+		switch r.Status {
+		case automationrun.StatusActive:
 			out.RunsActive = r.Count
-		} else if r.Status == automationrun.StatusCompleted {
+		case automationrun.StatusCompleted:
 			out.RunsCompleted = r.Count
+		default:
+			// The query reads only active and completed runs.
 		}
 	}
 	return out, nil
