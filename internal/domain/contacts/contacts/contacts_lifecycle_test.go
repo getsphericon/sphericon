@@ -176,3 +176,26 @@ func TestEnsureCustomFieldsWithoutValuesDeclaresNothing(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, before, after, "no Custom field is declared")
 }
+
+// Keys sent beside proven ones agree when each names the same key as Resolve matches it: the
+// phone as an international number, and a phone that is no number is still a key, never "not sent".
+func TestAliasKeysAgreeAsResolveMatchesThem(t *testing.T) {
+	proven := contacts.AliasKeys{SubjectID: new("u-1"), Email: new("bob@example.com"), Phone: new("+14155550810")}
+	cases := map[string]struct {
+		sent  contacts.AliasKeys
+		agree bool
+	}{
+		"nothing sent":                {contacts.AliasKeys{}, true},
+		"blank keys":                  {contacts.AliasKeys{SubjectID: new(" "), Email: new(""), Phone: new("  ")}, true},
+		"the same keys written apart": {contacts.AliasKeys{SubjectID: new(" u-1 "), Email: new("Bob@Example.com"), Phone: new("+1 (415) 555-0810")}, true},
+		"another email":               {contacts.AliasKeys{Email: new("alice@example.com")}, false},
+		"another phone":               {contacts.AliasKeys{Phone: new("+14155550811")}, false},
+		"a phone that is no number":   {contacts.AliasKeys{Phone: new("garbage")}, false},
+		"a key the proof lacks":       {contacts.AliasKeys{SubjectID: new("u-1")}, true},
+	}
+	for name, c := range cases {
+		assert.Equal(t, c.agree, c.sent.AgreeWith(proven), name)
+	}
+	withoutPhone := contacts.AliasKeys{Email: new("bob@example.com")}
+	assert.False(t, contacts.AliasKeys{Phone: new("+14155550810")}.AgreeWith(withoutPhone), "a key asserted where the proof has none")
+}

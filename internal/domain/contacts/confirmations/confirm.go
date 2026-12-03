@@ -39,8 +39,8 @@ func (m *Module) RecordConfirmation(ctx context.Context, s *ent.Scoped, target l
 	at := m.now()
 	return m.bus.WithinScopedTx(ctx, events.Ingest(s), func(sc *ent.Scoped, _ events.Publisher) error {
 		// A link of an erased Workspace has nothing left to record into.
-		ws, err := sc.Workspace(ctx)
-		if err != nil || workspaces.DeletionStateOf(ws) == workspaces.StateErased {
+		erased, err := workspaces.NewErasures().Erased(ctx, sc)
+		if err != nil || erased {
 			return err
 		}
 		if err := m.liftEverything(ctx, sc, target.ContactID, dest, at); err != nil {

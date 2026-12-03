@@ -2,15 +2,14 @@
 // glossary (ADR 0072, ADR 0102): the /collect call that binds a Visitor to a Contact, the Link
 // identity token a tracked link's click carries to the Workspace's site (ADR 0160), and the
 // tracker's Telegram start link, which an Identity token gives to the Contact it proves (ADR 0171).
-// It spans the proof (identitytokens), the Contact (contacts), the Visitor (visitors), its Bindings
-// on every Channel (bindings) and its anonymous Events (the bus), so it composes their functions in
-// one transaction.
+// It spans the proof (identitytokens), the Contact (contacts), the Visitor with its anonymous Events
+// (visitors, which binds it and stitches them) and its Bindings on every Channel (bindings), so it
+// composes their functions in one transaction.
 package visitoridentification
 
 import (
 	"context"
 	"errors"
-	"strings"
 	"time"
 
 	agents "github.com/monperrus/crawler-user-agents"
@@ -26,7 +25,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
-	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
@@ -83,13 +81,10 @@ func New(bus *events.Bus, people *contacts.Module, visits *visitors.Module, toke
 	return &UseCase{bus: bus, contacts: people, visitors: visits, tokens: tokens, integrations: bots, owners: owners, links: links, now: now}
 }
 
-var (
-	// ErrVisitorIDRequired refuses an identify that names no visitor: there is no device to bind.
-	// An identify that names no alias key of the Contact is contacts.ErrIdentityRequired.
-	ErrVisitorIDRequired = validation.RefuseField(fieldname.VisitorID, "identify: visitorId is required", i18n.ErrorsVisitorIdRequired)
-	// ErrKeyMismatch refuses a proven identify that sends a key other than the one its token proves.
-	ErrKeyMismatch = validation.Refuse("identify: a key sent with the identity token differs from the token's", i18n.ErrorsIdentityTokenKeyMismatch)
-)
+// ErrKeyMismatch refuses a proven identify that sends a key other than the one its token proves.
+// An identify that names no visitor is visitors.ErrVisitorIDRequired, one that names no alias key
+// of the Contact contacts.ErrIdentityRequired.
+var ErrKeyMismatch = validation.Refuse("identify: a key sent with the identity token differs from the token's", i18n.ErrorsIdentityTokenKeyMismatch)
 
 // Identify binds a Visitor to a Contact and asserts that Contact's alias keys (subject_id / email /
 // phone), the core attributes its traits name (ADR 0072) and the defined Custom fields the other
@@ -105,9 +100,10 @@ var (
 // Bindings on every Channel (ADR 0179).
 // A token that does not verify refuses the call. A newly created Contact emits contact.created.
 func (u *UseCase) Identify(ctx context.Context, s *ent.Scoped, input Input) error {
-	visitorID := strings.TrimSpace(input.VisitorID)
-	if visitorID == "" {
-		return ErrVisitorIDRequired
+	// The device is refused before the token is read.
+	visitorID, err := visitors.VisitorID(input.VisitorID)
+	if err != nil {
+		return err
 	}
 	proven := input.IdentityToken != ""
 	if proven {
@@ -116,8 +112,8 @@ func (u *UseCase) Identify(ctx context.Context, s *ent.Scoped, input Input) erro
 		if err != nil {
 			return err
 		}
-		if !sameKey(input.SubjectID, p.SubjectID, strings.TrimSpace) || !sameKey(input.Email, p.Email, emailcase.Of) ||
-			!sameKey(input.Phone, p.Phone, strings.TrimSpace) {
+		sent := contacts.AliasKeys{SubjectID: input.SubjectID, Email: input.Email, Phone: input.Phone}
+		if !sent.AgreeWith(contacts.AliasKeys{SubjectID: p.SubjectID, Email: p.Email, Phone: p.Phone}) {
 			return ErrKeyMismatch
 		}
 		input.SubjectID, input.Email, input.Phone = p.SubjectID, p.Email, p.Phone
@@ -149,39 +145,14 @@ func (u *UseCase) Identify(ctx context.Context, s *ent.Scoped, input Input) erro
 		c := res.Contact
 		trackingintake.Attribute(trackingintake.At(ctx, 0), c.ID)
 
-		if !proven {
-			return u.bindClaimed(ctx, ts, visitorID, c.ID)
-		}
-		vis, err := u.visitors.SeeIn(ctx, ts, visitorID)
-		if err != nil {
+		// A claim binds the Visitor and stitches its Events only while it is anonymous or already the
+		// Contact's, and hands over none of its Bindings (ADR 0171).
+		vis, err := u.visitors.BindIn(ctx, ts, visitors.BindInput{VisitorID: visitorID, ContactID: c.ID, Claimed: !proven})
+		if err != nil || !proven {
 			return err
 		}
-		if err := u.visitors.BindIn(ctx, ts, vis.ID, c.ID); err != nil {
-			return err
-		}
-		if err := u.owners.HandOver(ctx, ts, vis, c); err != nil {
-			return err
-		}
-		// Stitch: attach the device's earlier anonymous events onto the Contact.
-		return events.StitchVisitor(ctx, ts, visitorID, c.ID)
+		return u.owners.HandOver(ctx, ts, vis, c)
 	})
-}
-
-// bindClaimed binds the Visitor as a claim does (ADR 0171): only while it is anonymous or already
-// contactID's, stitching its earlier anonymous Events onto the Contact; a Visitor of another Contact
-// stays where it is. It hands the Contact none of the Visitor's Bindings.
-func (u *UseCase) bindClaimed(ctx context.Context, ts *ent.Scoped, visitorID string, contactID int64) error {
-	vis, err := u.visitors.SeeIn(ctx, ts, visitorID)
-	if err != nil {
-		return err
-	}
-	if vis.ContactID != nil && *vis.ContactID != contactID {
-		return nil
-	}
-	if err := u.visitors.BindIn(ctx, ts, vis.ID, contactID); err != nil {
-		return err
-	}
-	return events.StitchVisitor(ctx, ts, visitorID, contactID)
 }
 
 // BindLinkIdentity binds the Visitor to the Contact a Link identity token names (ADR 0160), as a
@@ -192,9 +163,10 @@ func (u *UseCase) bindClaimed(ctx context.Context, ts *ent.Scoped, visitorID str
 // User-Agent names a known crawler bind nothing and are no error: the caller answers alike whatever
 // the token binds, so a token cannot be probed.
 func (u *UseCase) BindLinkIdentity(ctx context.Context, s *ent.Scoped, in LinkIdentityInput) error {
-	visitorID := strings.TrimSpace(in.VisitorID)
-	if visitorID == "" {
-		return ErrVisitorIDRequired
+	// The device is refused before the token is read, so a refusal says nothing of the token.
+	visitorID, err := visitors.VisitorID(in.VisitorID)
+	if err != nil {
+		return err
 	}
 	if agents.IsCrawler(in.UserAgent) {
 		return nil
@@ -211,7 +183,8 @@ func (u *UseCase) BindLinkIdentity(ctx context.Context, s *ent.Scoped, in LinkId
 		if err != nil {
 			return err
 		}
-		return u.bindClaimed(ctx, ts, visitorID, c.ID)
+		_, err = u.visitors.BindIn(ctx, ts, visitors.BindInput{VisitorID: visitorID, ContactID: c.ID, Claimed: true})
+		return err
 	})
 }
 
@@ -255,13 +228,4 @@ func (u *UseCase) StartLink(ctx context.Context, s *ent.Scoped, input StartLinkI
 		return integrations.StartLink{}, err
 	}
 	return u.integrations.IssueVisitorStartLink(ctx, s, vis.ID)
-}
-
-// sameKey reports whether a key sent beside a token is the token's, both read through norm: one
-// not sent is the token's.
-func sameKey(sent, proven *string, norm func(string) string) bool {
-	if sent == nil || norm(*sent) == "" {
-		return true
-	}
-	return proven != nil && norm(*sent) == norm(*proven)
 }

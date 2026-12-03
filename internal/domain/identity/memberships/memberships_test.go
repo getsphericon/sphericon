@@ -4,6 +4,7 @@ import (
 	"errors"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -13,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -235,4 +237,51 @@ func TestTwoCoOwnersLeavingAtOnceLeaveOneOwner(t *testing.T) {
 	require.NoError(t, err)
 	ownerIDs := lo.Map(owners, func(m *ent.Membership, _ int) int64 { return m.UserID })
 	assert.Equal(t, []int64{stayed}, ownerIDs)
+}
+
+// deletionNow is the moment the deleted Workspaces are listed and deleted at.
+var deletionNow = time.Date(2026, time.October, 19, 12, 0, 0, 0, time.UTC)
+
+// atDeletionNow is the Memberships of env on a clock stopped at deletionNow.
+func atDeletionNow(env *testhelper.TestEnv) *memberships.Module {
+	clock := func() time.Time { return deletionNow }
+	return memberships.New(env.DB, env.Bus, workspaces.New(env.DB, env.Bus, clock), clock)
+}
+
+// The deleted Workspaces of an Owner say which have no other Owner to restore them: Bluth is Dan's
+// alone, Initech has two Owners.
+func TestDeletedSaysWhichWorkspacesHaveOneOwner(t *testing.T) {
+	env := testhelper.Setup(t)
+	ms := atDeletionNow(env)
+	env.DeleteWorkspace(t, fixtures.InitechID, deletionNow.Add(-time.Hour))
+
+	dans, err := ms.Deleted(t.Context(), fixtures.DeletedWorkspaceOwnerDanID)
+	require.NoError(t, err)
+	olgas, err := ms.Deleted(t.Context(), fixtures.InitechOwnerOlgaID)
+	require.NoError(t, err)
+
+	dansWorkspaces := lo.Map(dans, func(d memberships.DeletedWorkspace, _ int) int64 { return d.Workspace.ID })
+	require.Equal(t, []int64{fixtures.BluthID}, dansWorkspaces)
+	assert.Equal(t, fixtures.BluthName, dans[0].Workspace.Name)
+	assert.True(t, dans[0].OnlyOwner)
+	olgasWorkspaces := lo.Map(olgas, func(d memberships.DeletedWorkspace, _ int) int64 { return d.Workspace.ID })
+	require.Equal(t, []int64{fixtures.InitechID}, olgasWorkspaces)
+	assert.False(t, olgas[0].OnlyOwner)
+}
+
+// A deletion answers the deleted Workspace with whether its Owner is its only one.
+func TestDeleteWorkspaceAnswersWhetherTheOwnerIsTheOnlyOne(t *testing.T) {
+	env := testhelper.Setup(t)
+	ms := atDeletionNow(env)
+	actor := events.Actor{Kind: events.ActorUser}
+
+	aviato, err := ms.DeleteWorkspace(t.Context(), env.DB.Scoped(fixtures.AviatoID), actor, fixtures.AviatoName)
+	require.NoError(t, err)
+	initechName := env.DB.Workspace.GetX(t.Context(), fixtures.InitechID).Name
+	initechDeleted, err := ms.DeleteWorkspace(t.Context(), env.DB.Scoped(fixtures.InitechID), actor, initechName)
+	require.NoError(t, err)
+
+	assert.NotNil(t, aviato.Workspace.DiscardedAt)
+	assert.True(t, aviato.OnlyOwner, "Aviato is Dora's alone")
+	assert.False(t, initechDeleted.OnlyOwner, "Initech has two Owners")
 }

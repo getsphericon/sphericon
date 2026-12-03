@@ -634,6 +634,31 @@ type AliasKeys struct {
 	SubjectID, Email, Phone *string
 }
 
+// AgreeWith reports whether each key k asserts is the same key as proven's, read as Resolve matches
+// them: the subject_id trimmed, the email in its Email case and the phone as an international
+// number (E.164), so "+1 (415) 555-0810" and "+14155550810" agree. A key k does not assert (nil or
+// blank) agrees with anything; one asserted where proven has none, or a phone that is no number
+// beside one that is, does not.
+func (k AliasKeys) AgreeWith(proven AliasKeys) bool {
+	sent, have := k.keyed(), proven.keyed()
+	return agrees(sent.SubjectID, have.SubjectID) && agrees(sent.Email, have.Email) && agrees(sent.Phone, have.Phone)
+}
+
+// keyed is k as its keys are matched (Attributes.normalized), a phone in E.164 where it is a number
+// and kept as trimmed where it is none, so a phone that is no number is still a key asserted.
+func (k AliasKeys) keyed() AliasKeys {
+	a := Attributes{SubjectID: k.SubjectID, Email: k.Email, Phone: k.Phone}.normalized()
+	if p, err := e164(a.Phone, nil); err == nil && p != nil {
+		a.Phone = p
+	}
+	return AliasKeys{SubjectID: a.SubjectID, Email: a.Email, Phone: a.Phone}
+}
+
+// agrees reports whether a key sent agrees with the one held: one not sent always does.
+func agrees(sent, held *string) bool {
+	return sent == nil || held != nil && *sent == *held
+}
+
 // Resolve finds an existing Contact by any present alias key (subject_id → email →
 // phone), or returns nil. It never creates. Keys are matched as normalized by
 // Attributes, so callers may pass raw values: a phone is read as an international number, and one

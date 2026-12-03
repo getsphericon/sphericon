@@ -52,15 +52,78 @@ type TelegramStop struct {
 
 // StopTelegram records the opt-out of the user (its Source, `everything` by default, on Channel
 // `telegram` for the Destination) and telegram.unsubscribed for every Contact the Destination is
-// Bound to by its own Bindings, on any bot (ADR 0171). A Destination nobody is Bound to still gets
-// the opt-out, and nothing else. It is idempotent: a user already opted out changes nothing and
-// records no second event. A stop older than the user's opt-out state (a return of theirs
-// occurred later) changes nothing and is recorded as contact.consent_superseded (ADR 0154). Run it
-// inside the bus transaction s is bound to.
+// Bound to by its own Bindings, on any bot (ADR 0171), keyed by the fact the stop came from
+// (DedupKey). A Destination nobody is Bound to still gets the opt-out, and nothing else. It is
+// idempotent: a user already opted out changes nothing and records no second event. A stop older
+// than the user's opt-out state (a return of theirs occurred later) changes nothing and is
+// recorded as contact.consent_superseded (ADR 0154). Run it inside the bus transaction s is bound
+// to.
 func (m *Module) StopTelegram(ctx context.Context, s *ent.Scoped, st TelegramStop) error {
-	contactIDs, err := contactsOf(ctx, s, st.Destination)
+	stopped, err := m.stopTelegram(ctx, s, st, func(int64) string { return st.DedupKey })
 	if err != nil {
 		return err
+	}
+	return m.PublishTelegramStop(ctx, s, stopped)
+}
+
+// TelegramLinkStop is an opt-out of a Telegram user by the unsubscribe link of a message: of the
+// link's sending source, which may be narrower than `everything`, with the ids of the link for
+// telegram.unsubscribed to carry, the Contact, the Broadcast and the Outbound message it names.
+// The Automation the Event names is the source's.
+type TelegramLinkStop struct {
+	// Destination is the Telegram user id.
+	Destination, Source string
+	// At is when the person followed the link (ADR 0154).
+	At                                        time.Time
+	ContactID, BroadcastID, OutboundMessageID int64
+}
+
+// StopTelegramByLink records the opt-out of a Telegram link with the contacts effects StopTelegram
+// gives a stop in the chat, but telegram.unsubscribed: the opt-out, made by the link, of the link's
+// source, or contact.consent_superseded for a click older than the user's opt-out state. It
+// reports whether it wrote a new opt-out, and PublishTelegramStop then records
+// telegram.unsubscribed for every Contact the user is Bound to, after the caller's own effects.
+// The Events are keyed by the opt-out the stop wrote, not by the link: a `/start` lifts an opt-out
+// of everything, and a later click on the same link is a new opt-out with new Events. Run it
+// inside the bus transaction s is bound to.
+func (m *Module) StopTelegramByLink(ctx context.Context, s *ent.Scoped, in TelegramLinkStop) (TelegramStopped, error) {
+	automationID, _ := eligibility.ParseAutomationSource(in.Source)
+	return m.stopTelegram(ctx, s, TelegramStop{
+		Destination: in.Destination, Source: in.Source, Via: events.UnsubscribedByLink, At: in.At,
+		ContactID: in.ContactID, BroadcastID: in.BroadcastID, AutomationID: automationID, OutboundMessageID: in.OutboundMessageID,
+	}, func(optOutID int64) string { return fmt.Sprintf("opt-out:%d", optOutID) })
+}
+
+// TelegramStopped is what a Telegram stop recorded: whether it wrote a new opt-out, and the
+// telegram.unsubscribed Events that a new one owes, which PublishTelegramStop publishes once the
+// caller has added its own effects of the opt-out.
+type TelegramStopped struct {
+	stop       TelegramStop
+	contactIDs []int64
+	// contactID is the stop's own Contact as the opt-out holds it, 0 for none or one gone.
+	contactID int64
+	// dedupKey is the key the Events of each Contact derive theirs from.
+	dedupKey string
+	recorded bool
+}
+
+// Recorded reports whether the stop wrote a new opt-out. A user opted out of the source already,
+// and a stop older than the user's opt-out state, did not.
+func (d TelegramStopped) Recorded() bool { return d.recorded }
+
+// ContactID is the Contact the stop was made on behalf of (the one its message went to), 0 for
+// none or one gone since.
+func (d TelegramStopped) ContactID() int64 { return d.contactID }
+
+// stopTelegram is the one definition of a Telegram stop's contacts effects but its Events: the
+// opt-out, named for the stop's own Contact or else the first the user is Bound to, or
+// contact.consent_superseded keyed by st.DedupKey. keyed is the key the Events of a new opt-out
+// derive theirs from, given the opt-out's id: the fact's for a stop in the chat, the opt-out's own
+// for a link.
+func (m *Module) stopTelegram(ctx context.Context, s *ent.Scoped, st TelegramStop, keyed func(optOutID int64) string) (TelegramStopped, error) {
+	contactIDs, err := contactsOf(ctx, s, st.Destination)
+	if err != nil {
+		return TelegramStopped{}, err
 	}
 	if st.ContactID != 0 && !slices.Contains(contactIDs, st.ContactID) {
 		contactIDs = append([]int64{st.ContactID}, contactIDs...)
@@ -70,23 +133,42 @@ func (m *Module) StopTelegram(ctx context.Context, s *ent.Scoped, st TelegramSto
 		// The ways of stopping (events.UnsubscribedBy*) are the row's own values.
 		Via: unsubscribe.Via(st.Via),
 		At:  consentstamps.Occurrence{At: st.At, IntegrationID: st.IntegrationID, Sequence: st.Sequence},
+		// The opt-out holds the Contact the stop was made for, else the first one Bound.
+		ContactID: st.ContactID,
 	}
-	if len(contactIDs) > 0 {
+	if o.ContactID == 0 && len(contactIDs) > 0 {
 		o.ContactID = contactIDs[0]
 	}
 	change, err := m.unsubs.Add(ctx, s, o)
 	if err != nil {
-		return err
+		return TelegramStopped{}, err
 	}
 	if change.Superseded {
-		return m.superseded.Publish(ctx, s, consentstamps.Everything(channels.Telegram, st.Destination), events.ConsentSuperseded{
+		return TelegramStopped{}, m.superseded.Publish(ctx, s, consentstamps.Everything(channels.Telegram, st.Destination), events.ConsentSuperseded{
 			Observation: events.ObservationStop, Via: st.Via, IntegrationID: st.IntegrationID, DedupID: st.DedupKey, ObservedAt: st.At,
 		})
 	}
 	if change.ID == 0 {
+		return TelegramStopped{}, nil
+	}
+	stopped := TelegramStopped{stop: st, contactIDs: contactIDs, dedupKey: keyed(change.ID), recorded: true}
+	if st.ContactID != 0 {
+		stopped.contactID = change.ContactID
+	}
+	return stopped, nil
+}
+
+// PublishTelegramStop records telegram.unsubscribed for every Contact a new Telegram opt-out
+// covers, read under contactlock (one gone since has nobody to name): only the stop's own
+// Contact's Event names the Broadcast or the Automation its message came from, and a press of the
+// button on a received message is attributed to it (message.unsubscribed). A stop that wrote
+// nothing records nothing. Run it inside the bus transaction of the stop.
+func (m *Module) PublishTelegramStop(ctx context.Context, s *ent.Scoped, d TelegramStopped) error {
+	if !d.recorded {
 		return nil
 	}
-	for _, id := range contactIDs {
+	st := d.stop
+	for _, id := range d.contactIDs {
 		c, err := contactlock.New().Reference(ctx, s, contact.ID(id))
 		if ent.IsNotFound(err) {
 			continue
@@ -96,7 +178,7 @@ func (m *Module) StopTelegram(ctx context.Context, s *ent.Scoped, st TelegramSto
 		}
 		e := &events.TelegramUnsubscribed{
 			WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email),
-			IntegrationID: st.IntegrationID, Via: st.Via, DedupID: fmt.Sprintf("%s/unsubscribed/%d", st.DedupKey, c.ID),
+			IntegrationID: st.IntegrationID, Via: st.Via, DedupID: fmt.Sprintf("%s/unsubscribed/%d", d.dedupKey, c.ID),
 		}
 		if st.ContactID == c.ID {
 			// The public Contact event names the source; anonymous attribution is published below.
@@ -107,11 +189,10 @@ func (m *Module) StopTelegram(ctx context.Context, s *ent.Scoped, st TelegramSto
 		}
 	}
 	// Only an action on a received message attributes the stop; a provider refusing a new send
-	// reports an existing refusal, not a reaction to that new Broadcast.
+	// reports an existing refusal, not a reaction to that new Broadcast. A link's is its caller's.
 	if st.Via == events.UnsubscribedByButton && st.OutboundMessageID != 0 {
 		return m.bus.PublishIn(ctx, s, &events.MessageUnsubscribed{WorkspaceID: s.WorkspaceID(), OutboundMessageID: st.OutboundMessageID, ObservedAt: st.At})
 	}
-
 	return nil
 }
 

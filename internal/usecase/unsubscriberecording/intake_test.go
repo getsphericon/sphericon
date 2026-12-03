@@ -26,7 +26,7 @@ func TestUnsubscribeValidatesTheSourceAndIsIdempotent(t *testing.T) {
 	_, err := testhelper.Module[*unsubscriberecording.UseCase](env).Unsubscribe(ctx, s, "  ", eligibility.SourceBroadcasts)
 	require.ErrorIs(t, err, unsubscribes.ErrDestinationEmpty)
 	_, err = testhelper.Module[*unsubscriberecording.UseCase](env).Unsubscribe(ctx, s, fixtures.ContactAliceEmail, "newsletter")
-	require.ErrorIs(t, err, unsubscriberecording.ErrInvalidSource)
+	require.ErrorIs(t, err, eligibility.ErrInvalidSource)
 	_, err = testhelper.Module[*unsubscriberecording.UseCase](env).Unsubscribe(ctx, s, fixtures.ContactAliceEmail, "automation:999999")
 	require.ErrorIs(t, err, unsubscriberecording.ErrUnknownAutomation)
 

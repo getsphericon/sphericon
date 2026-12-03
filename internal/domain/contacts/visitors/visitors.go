@@ -1,5 +1,7 @@
 // Package visitors resolves the anonymous visitors of a customer site to Contacts: it tells which
-// Contact a tracked visitor id is, once an identify call has linked them.
+// Contact a tracked visitor id is, once an identify call has linked them (BindIn, which stitches
+// the Visitor's earlier anonymous Events onto the Contact). It owns the rule of a Visitor id
+// (VisitorID).
 package visitors
 
 import (
@@ -19,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -44,21 +47,68 @@ type CollectEventInput struct {
 	ClientEventID string
 }
 
-// SeeIn returns the Visitor visitorID, marked seen now, and creates it when it has not been seen,
-// inside the transaction s is bound to: the device Identify resolves.
-func (m *Module) SeeIn(ctx context.Context, s *ent.Scoped, visitorID string) (*ent.Visitor, error) {
-	return findOrCreateVisitor(ctx, s, visitorID, m.now())
+// ErrVisitorIDRequired refuses a Visitor id that is blank: there is no device to bind or collect
+// for.
+var ErrVisitorIDRequired = validation.RefuseField(fieldname.VisitorID, "visitors: visitorId is required", i18n.ErrorsVisitorIdRequired)
+
+// VisitorID is the Visitor id raw names, trimmed: blank is ErrVisitorIDRequired, and one outside
+// the contract's bounds (bounds.VisitorID) is refused on visitorId. Every operation of the module
+// reads a Visitor id through it; a caller that must refuse a blank one before anything else (an
+// Identify, before its token is read) asks it first.
+func VisitorID(raw string) (string, error) {
+	id := strings.TrimSpace(raw)
+	if id == "" {
+		return "", ErrVisitorIDRequired
+	}
+	if err := validation.Length(fieldname.VisitorID, id, bounds.VisitorIDMinLength, bounds.VisitorIDMaxLength); err != nil {
+		return "", err
+	}
+	return id, nil
 }
 
-// EnsureIn returns the Visitor visitorID, creating it when it has not been seen; a Visitor that
-// exists is left as it is. A chat started on its behalf binds to it
+// BindInput binds the Visitor VisitorID to the Contact ContactID.
+type BindInput struct {
+	VisitorID string
+	ContactID int64
+	// Claimed binds as a claim does (ADR 0171): only a Visitor that is anonymous or the Contact's
+	// already. A proven bind moves the Visitor from any Contact.
+	Claimed bool
+}
+
+// BindIn binds the Visitor to the Contact, inside the transaction s is bound to: the device an
+// Identify resolved. It creates the Visitor when it has not been seen, marks it seen now, binds it
+// and stitches its earlier anonymous Events onto the Contact (events.StitchVisitor), so
+// pre-identify behavior becomes visible to segmentation. A claim leaves a Visitor of another
+// Contact where it is and stitches nothing. It returns the Visitor as it was seen, before the
+// bind, whose Bindings a proven Identify hands over.
+func (m *Module) BindIn(ctx context.Context, s *ent.Scoped, in BindInput) (*ent.Visitor, error) {
+	visitorID, err := VisitorID(in.VisitorID)
+	if err != nil {
+		return nil, err
+	}
+	vis, err := findOrCreateVisitor(ctx, s, visitorID, m.now())
+	if err != nil {
+		return nil, err
+	}
+	if in.Claimed && vis.ContactID != nil && *vis.ContactID != in.ContactID {
+		return vis, nil
+	}
+	if err := s.Visitor().UpdateOneID(vis.ID).SetContactID(in.ContactID).SetLastSeenAt(m.now()).Exec(ctx); err != nil {
+		return nil, err
+	}
+	return vis, events.StitchVisitor(ctx, s, visitorID, in.ContactID)
+}
+
+// EnsureIn returns the Visitor visitorID (VisitorID), creating it when it has not been seen; a
+// Visitor that exists is left as it is. A chat started on its behalf binds to it
 // (internal/domain/contacts/bindings).
 func (m *Module) EnsureIn(ctx context.Context, s *ent.Scoped, visitorID string) (*ent.Visitor, error) {
-	if err := checkVisitorID(visitorID); err != nil {
+	visitorID, err := VisitorID(visitorID)
+	if err != nil {
 		return nil, err
 	}
 	// A Visitor already there is left as it is, and read below like a new one.
-	err := s.Visitor().Create().SetVisitorID(visitorID).SetLastSeenAt(m.now()).
+	err = s.Visitor().Create().SetVisitorID(visitorID).SetLastSeenAt(m.now()).
 		OnConflictColumns(visitor.FieldWorkspaceID, visitor.FieldVisitorID).
 		DoNothing().
 		Exec(ctx)
@@ -74,15 +124,6 @@ func (m *Module) EnsureIn(ctx context.Context, s *ent.Scoped, visitorID string) 
 var _ = db.Declare(
 	db.Fault("visitors_workspace_id_visitor_id", "a Visitor is inserted ON CONFLICT (workspace_id, visitor_id), and its Visitor id never changes"),
 )
-
-// BindIn binds the Visitor id to the Contact contactID and marks it seen now, inside the
-// transaction s is bound to: the device Identify resolved.
-func (m *Module) BindIn(ctx context.Context, s *ent.Scoped, id, contactID int64) error {
-	return s.Visitor().UpdateOneID(id).
-		SetContactID(contactID).
-		SetLastSeenAt(m.now()).
-		Exec(ctx)
-}
 
 // Collect refuses the whole batch when an event is outside the contract's bounds (its visitor id,
 // action or client event id), and with events.ErrRejected when one claims a reserved action:
@@ -214,15 +255,10 @@ func storedDedupIDs(ctx context.Context, s *ent.Scoped, evts []CollectEventInput
 	return lo.SliceToMap(stored, func(id string) (string, bool) { return id, true }), nil
 }
 
-// checkVisitorID refuses a Visitor id outside the contract's bounds (bounds.VisitorID).
-func checkVisitorID(visitorID string) error {
-	return validation.Length(fieldname.VisitorID, visitorID, bounds.VisitorIDMinLength, bounds.VisitorIDMaxLength)
-}
-
-// checkEvent refuses a collected event outside the contract's bounds: its visitor id, its action
+// checkEvent refuses a collected event outside the contract's bounds: its visitor id (VisitorID), its action
 // (bounds.CollectEventAction) and its client event id when it has one (bounds.ClientEventID).
 func checkEvent(evt CollectEventInput) error {
-	if err := checkVisitorID(strings.TrimSpace(evt.VisitorID)); err != nil {
+	if _, err := VisitorID(evt.VisitorID); err != nil {
 		return err
 	}
 	if err := validation.Length(fieldname.Action, evt.Action, bounds.CollectEventActionMinLength, bounds.CollectEventActionMaxLength); err != nil {
@@ -237,7 +273,8 @@ func checkEvent(evt CollectEventInput) error {
 // findOrCreateVisitor creates the Visitor visitorID seen now, or marks the one there seen now: one
 // statement, so two batches of a new device do not race to create it.
 func findOrCreateVisitor(ctx context.Context, s *ent.Scoped, visitorID string, now time.Time) (*ent.Visitor, error) {
-	if err := checkVisitorID(visitorID); err != nil {
+	visitorID, err := VisitorID(visitorID)
+	if err != nil {
 		return nil, err
 	}
 	id, err := s.Visitor().Create().

@@ -6,7 +6,6 @@ import (
 	"fmt"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
@@ -33,8 +32,8 @@ type RestoreInput struct {
 // not deleted, is workspaces.ErrNotFound (memberships.Module.Restorable): a deleted Workspace is
 // not exposed to anyone else. A
 // Workspace past its window or already erased is ErrNotRestorable (a
-// lifecycle.ErrInvalidTransition). Recorded as `workspace.restore` in the same transaction. The
-// restore's move is the module's unchecked operation (workspacesunchecked.Module.RestoreIn, ADR 0110): it
+// lifecycle.ErrInvalidTransition). The restore's move, which records it as `workspace.restore` in
+// the same transaction, is the module's unchecked operation (workspacesunchecked.Module.RestoreIn, ADR 0110): it
 // needs a Membership that holds the delete Permission, which the lookup here checks.
 func (u *UseCase) Restore(ctx context.Context, in RestoreInput) (View, error) {
 	// An erased Workspace has no Memberships left (the erase removes them), so the lookup
@@ -44,15 +43,12 @@ func (u *UseCase) Restore(ctx context.Context, in RestoreInput) (View, error) {
 	if err != nil {
 		return View{}, err
 	}
-	err = u.bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
-		ws, err := u.unchecked.RestoreIn(ctx, tx, workspaceID)
+	err = u.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+		_, err := u.unchecked.RestoreIn(ctx, tx, workspaceID, in.Actor)
 		if errors.Is(err, lifecycle.ErrInvalidTransition) {
 			return fmt.Errorf("%w: %w", ErrNotRestorable, err)
 		}
-		if err != nil {
-			return err
-		}
-		return events.RecordAudit(ctx, pub, events.WorkspaceAudit(ws, in.Actor, events.ActionWorkspaceRestore, map[string]any{workspaces.DiffDeleted: events.Change(true, false)}))
+		return err
 	})
 	if err != nil {
 		return View{}, err

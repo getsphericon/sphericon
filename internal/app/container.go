@@ -1134,11 +1134,12 @@ var usecasePackage = do.Package(
 		return eventretention.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*rules.Module](i),
 			do.MustInvoke[*config.Config](i).EventsRetention, do.MustInvoke[Clock](i)), nil
 	}),
-	// The use case of the Workspace deletion cycle (ADR 0043, ADR 0102), over the raw client; its
-	// erase removes every Workspace-owned table's rows itself, the Enterprise Edition's too (ADR 0110).
+	// The use case of the Workspace deletion cycle's erase (ADR 0043, ADR 0102), over the raw
+	// client; it removes every Workspace-owned table's rows itself, the Enterprise Edition's too
+	// (ADR 0110).
 	do.Lazy(func(i do.Injector) (*workspacedeletion.UseCase, error) {
 		return workspacedeletion.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*workspaces.Module](i),
-			do.MustInvoke[*memberships.Module](i), do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[Clock](i)), nil
 	}),
 	// User deletion (a use case, ADR 0050, ADR 0111): the proof feeds the Users' Login throttle.
 	do.Lazy(func(i do.Injector) (*userdeletion.UseCase, error) {
@@ -1156,7 +1157,7 @@ var usecasePackage = do.Package(
 		return integrationdeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*confirmationemailsaving.UseCase, error) {
-		return confirmationemailsaving.New(do.MustInvoke[Clock](i)), nil
+		return confirmationemailsaving.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*sendingdomaindeletion.UseCase, error) {
 		return sendingdomaindeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[Clock](i)), nil
@@ -1416,7 +1417,6 @@ func siteDeps(i do.Injector) (*apisite.Deps, error) {
 		SignupItems:     do.MustInvoke[*signupitems.Module](i),
 		ConsentRecords:  do.MustInvoke[*consentrecords.Module](i),
 		Instance:        do.MustInvoke[*instancestates.Module](i),
-		Deletion:        do.MustInvoke[*workspacedeletion.UseCase](i),
 		AccountLink:     accountLink,
 		SetupChecklist:  do.MustInvoke[*setupchecklist.Module](i),
 		SupportEmail:    cfg.SupportEmail,

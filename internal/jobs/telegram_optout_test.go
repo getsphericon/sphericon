@@ -492,8 +492,10 @@ func TestATelegramLinkClickedAgainAfterAStartIsANewOptOut(t *testing.T) {
 		"contactId": fixtures.ContactBobID, "broadcastId": fixtures.BroadcastArchivedID, "via": events.UnsubscribedByLink,
 	})
 	recordedKeys := lo.Map(recorded, func(m testhelper.QueuedMessage, _ int) any { return m.Data["dedupId"] })
-	assert.Equal(t, []any{fmt.Sprintf("opt-out:%d", firstOptOut.ID), fmt.Sprintf("opt-out:%d", secondOptOut.ID)}, recordedKeys,
-		"each opt-out records its own Event")
+	assert.Equal(t, []any{
+		fmt.Sprintf("opt-out:%d/unsubscribed/%d", firstOptOut.ID, fixtures.ContactBobID),
+		fmt.Sprintf("opt-out:%d/unsubscribed/%d", secondOptOut.ID, fixtures.ContactBobID),
+	}, recordedKeys, "each opt-out records its own Event")
 	attributed := queuedArgs[jobs.BroadcastUnsubscribeEventArgs](t, env, jobs.BroadcastUnsubscribeEventArgs{}.Kind())
 	attributedMessages := lo.Map(attributed, func(args jobs.BroadcastUnsubscribeEventArgs, _ int) int64 { return args.MessageID })
 	assert.Equal(t, []int64{fixtures.OutboundMessageParkedClaimID, fixtures.OutboundMessageParkedClaimID}, attributedMessages,

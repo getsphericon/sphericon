@@ -183,7 +183,9 @@ owns holds the raw client: the Workspace view's `Module[*workspaceview.UseCase](
 creation is `workspaces.Creation.CreateIn`'s, tested with an id generator that collides), User deletion's `Module[*userdeletion.UseCase](env)`
 (`internal/usecase/userdeletion`, with a proof that no longer fits the User and two co-Owners
 deleting themselves at once, raced on a committed env), the Workspace deletion cycle's
-restore and erase (`internal/usecase/workspacedeletion`) is built with `New(env.DB, env.Bus, clock)`. The exchange
+erase (`internal/usecase/workspacedeletion`) is built with `New(env.DB, env.Bus, workspaces.New(env.DB, env.Bus, clock), clock)`,
+while the deleted Workspaces an Owner may restore and a deletion with whether its Owner is the only one are
+`memberships.Module`'s (`Deleted`, `DeleteWorkspace`), tested over `memberships.New` on a clock of the test's. The exchange
 of an OAuth grant (`apitokens.Module`, which holds the raw client too) is driven through the
 server's `/oauth` routes, which its driver `internal/api/oauth` serves and tests.
 The Sign-up (`internal/domain/identity/signup`, a domain module of identity without a table that

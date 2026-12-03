@@ -172,7 +172,7 @@ func New(bus *events.Bus, mods Modules, now func() time.Time) *UseCase {
 		bus: bus, users: mods.Users, workspaces: mods.Workspaces, memberships: mods.Memberships,
 		defaultSendCap: mods.DefaultSendCap, secondFactors: mods.SecondFactors,
 		holds: mods.Holds, outbound: mods.Outbound, trackingDomains: mods.TrackingDomains,
-		removalCheck: mods.RemovalCheck, confirmations: mods.Confirmations, unchecked: workspacesunchecked.New(now), now: now,
+		removalCheck: mods.RemovalCheck, confirmations: mods.Confirmations, unchecked: workspacesunchecked.New(bus, now), now: now,
 	}
 }
 

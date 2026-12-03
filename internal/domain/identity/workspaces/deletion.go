@@ -94,6 +94,26 @@ func DeletionStateOf(ws *ent.Workspace) DeletionState {
 	}
 }
 
+// Erasures reads whether a Workspace is erased, the one rule of a write on its behalf that arrives
+// late (a signed unsubscribe or confirmation link followed long after, workspaces.Module.LinkScope):
+// an erased Workspace's row is a tombstone with nothing to record into or show, while one in its
+// deletion window still records (a restore brings it back with what was recorded).
+type Erasures struct{}
+
+// NewErasures builds the read; it holds nothing.
+func NewErasures() *Erasures { return &Erasures{} }
+
+// Erased reports whether the Workspace of s is erased, read through s: inside the transaction s
+// is bound to, so the answer holds for what the caller records in it. A Workspace that does not
+// exist is the read's not-found error.
+func (*Erasures) Erased(ctx context.Context, s *ent.Scoped) (bool, error) {
+	ws, err := s.Workspace(ctx)
+	if err != nil {
+		return false, err
+	}
+	return DeletionStateOf(ws) == StateErased, nil
+}
+
 // InDeletionState is the condition a row is in the state: the WHERE of a move's compare-and-swap.
 func InDeletionState(state DeletionState) predicate.Workspace {
 	switch state {
