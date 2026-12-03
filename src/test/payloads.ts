@@ -54,20 +54,20 @@ export const MAILBOX_PROVIDER_ROWS: MailboxProviderFigures[] = [
 
 export const TIMESTAMPS = { createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' }
 
-// The properties of a Contact that may have no value, each null as the API returns it (ADR 0197):
-// a contact payload spreads it first and states the ones the test is about.
+// The properties of a Contact that may have no value, as /site returns them (ADR 0203): a text is
+// '', the rest null. A contact payload spreads it first and states the ones the test is about.
 export const NO_CONTACT_FIELDS = {
   subjectId: null,
-  email: null,
-  phone: null,
-  firstName: null,
-  lastName: null,
+  email: '',
+  phone: '',
+  firstName: '',
+  lastName: '',
   timeZone: null,
   country: null,
-  locale: null,
+  locale: '',
   birthday: null,
-  city: null,
-  avatar: null,
+  city: '',
+  avatar: '',
   customFields: null,
 } satisfies Partial<SiteContactResource>
 

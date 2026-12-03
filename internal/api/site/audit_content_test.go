@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -58,17 +59,19 @@ func TestSiteContactChangesCarryNamesOnly(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	const email, first, secret = "leak.check@example.org", "Leakyname", "custom-secret-value"
-	created, err := c.SiteContactsCreate(ctx, &siteapi.SiteCreateContactInput{
-		Email:     siteapi.NewOptNilEmailAddress(email),
-		FirstName: siteapi.NewOptNilString(first),
-	}, siteapi.SiteContactsCreateParams{WorkspaceId: fixtures.AcmeID})
+	created, err := c.SiteContactsCreate(ctx, &siteapi.SiteCreateContactInput{Email: siteapi.NewOptString(email), FirstName: siteapi.NewOptString(first)}, siteapi.SiteContactsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	id := created.ID
 
-	_, err = c.SiteContactsUpdate(ctx, &siteapi.SiteUpdateContactInput{Revision: siteapi.Revision(env.ContactRevision(ctx, t, int64(id))),
-		LastName:     siteapi.NewOptNilString("Lastleak"),
-		CustomFields: siteapi.NewOptNilJsonObject(siteapi.JsonObject{"plan": jx.Raw(`"` + secret + `"`)}),
-	}, siteapi.SiteContactsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: id})
+	_, err = c.SiteContactsUpdate(ctx, testhelper.SiteContactEdit(ctx, t, c, fixtures.AcmeID, int64(id), func(in *siteapi.SiteUpdateContactInput) {
+		in.LastName = "Lastleak"
+	}), siteapi.SiteContactsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: id})
+	require.NoError(t, err)
+	// The site API writes no custom fields (ADR 0203): the external API does.
+	_, err = env.ExternalAnchor(t).ContactsUpdate(ctx, &externalapi.UpdateContactInput{
+		Revision:     externalapi.Revision(env.ContactRevision(ctx, t, int64(id))),
+		CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{"plan": jx.Raw(`"` + secret + `"`)}),
+	}, externalapi.ContactsUpdateParams{ID: externalapi.EntityId(id)})
 	require.NoError(t, err)
 	err = c.SiteContactsDelete(ctx, siteapi.SiteContactsDeleteParams{WorkspaceId: fixtures.AcmeID, ID: id})
 	require.NoError(t, err)
@@ -77,10 +80,11 @@ func TestSiteContactChangesCarryNamesOnly(t *testing.T) {
 		return e.TargetType == "contact"
 	})
 	contactActions := auditActions(contactEntries)
-	require.Equal(t, []string{"contact.create", "contact.update", "contact.delete"}, contactActions)
+	require.Equal(t, []string{"contact.create", "contact.update", "contact.update", "contact.delete"}, contactActions)
 	assert.Equal(t, "changed", contactEntries[0].Diff["email"])
 	assert.Equal(t, "changed", contactEntries[0].Diff["first_name"])
-	assert.Equal(t, map[string]any{"last_name": "changed", "custom_fields": "changed"}, contactEntries[1].Diff)
+	assert.Equal(t, map[string]any{"last_name": "changed"}, contactEntries[1].Diff)
+	assert.Equal(t, map[string]any{"custom_fields": "changed"}, contactEntries[2].Diff)
 
 	for _, e := range contactEntries {
 		assert.Equal(t, testhelper.ID(id), e.TargetID)

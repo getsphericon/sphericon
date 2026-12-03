@@ -217,9 +217,7 @@ func TestAContactCreatedAfterConfirmedOptInIsUnconfirmed(t *testing.T) {
 	_, err = setConfirmedOptIn(t, env, owner, true)
 	require.NoError(t, err)
 
-	created, err := owner.SiteContactsCreate(t.Context(), &siteapi.SiteCreateContactInput{
-		Email: siteapi.NewOptNilEmailAddress("late.comer@example.org"),
-	}, siteapi.SiteContactsCreateParams{WorkspaceId: fixtures.AcmeID})
+	created, err := owner.SiteContactsCreate(t.Context(), &siteapi.SiteCreateContactInput{Email: siteapi.NewOptString("late.comer@example.org")}, siteapi.SiteContactsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 
 	decision, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.AcmeID),
@@ -245,9 +243,7 @@ func TestASwitchToTheStateTheWorkspaceIsInChangesNothingAndOffKeepsTheConfirmati
 		return ids
 	}
 	confirmed := confirmationIDs()
-	_, err = owner.SiteContactsCreate(t.Context(), &siteapi.SiteCreateContactInput{
-		Email: siteapi.NewOptNilEmailAddress("late.comer@example.org"),
-	}, siteapi.SiteContactsCreateParams{WorkspaceId: fixtures.AcmeID})
+	_, err = owner.SiteContactsCreate(t.Context(), &siteapi.SiteCreateContactInput{Email: siteapi.NewOptString("late.comer@example.org")}, siteapi.SiteContactsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 
 	again, err := setConfirmedOptIn(t, env, owner, true)

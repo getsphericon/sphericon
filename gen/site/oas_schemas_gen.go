@@ -18972,8 +18972,6 @@ func (s *HttpStepType) UnmarshalText(data []byte) error {
 	}
 }
 
-type ImageUrl string
-
 // The Test inbox has no settings.
 // Ref: #/components/schemas/InboxConfig
 type InboxConfig struct {
@@ -19853,8 +19851,6 @@ func (s *LintFinding) SetDetail(val OptString) {
 }
 
 type LocalTime string
-
-type LocaleTag string
 
 // A DNS record to publish for a custom MAIL FROM, and the result of its last lookup.
 // Ref: #/components/schemas/MailFromRecord
@@ -21398,51 +21394,6 @@ func (o NilHoldReason) Or(d HoldReason) HoldReason {
 	return d
 }
 
-// NewNilImageUrl returns new NilImageUrl with value set to v.
-func NewNilImageUrl(v ImageUrl) NilImageUrl {
-	return NilImageUrl{
-		Value: v,
-	}
-}
-
-// NilImageUrl is nullable ImageUrl.
-type NilImageUrl struct {
-	Value ImageUrl
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilImageUrl) SetTo(v ImageUrl) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilImageUrl) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilImageUrl) SetToNull() {
-	o.Null = true
-	var v ImageUrl
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilImageUrl) Get() (v ImageUrl, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilImageUrl) Or(d ImageUrl) ImageUrl {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewNilInt32 returns new NilInt32 with value set to v.
 func NewNilInt32(v int32) NilInt32 {
 	return NilInt32{
@@ -21572,51 +21523,6 @@ func (o NilJsonObject) Get() (v JsonObject, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o NilJsonObject) Or(d JsonObject) JsonObject {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilLocaleTag returns new NilLocaleTag with value set to v.
-func NewNilLocaleTag(v LocaleTag) NilLocaleTag {
-	return NilLocaleTag{
-		Value: v,
-	}
-}
-
-// NilLocaleTag is nullable LocaleTag.
-type NilLocaleTag struct {
-	Value LocaleTag
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilLocaleTag) SetTo(v LocaleTag) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilLocaleTag) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilLocaleTag) SetToNull() {
-	o.Null = true
-	var v LocaleTag
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilLocaleTag) Get() (v LocaleTag, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilLocaleTag) Or(d LocaleTag) LocaleTag {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -24487,74 +24393,6 @@ func (o OptName) Or(d Name) Name {
 	return d
 }
 
-// NewOptNilCountryCode returns new OptNilCountryCode with value set to v.
-func NewOptNilCountryCode(v CountryCode) OptNilCountryCode {
-	return OptNilCountryCode{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNilCountryCode is optional nullable CountryCode.
-type OptNilCountryCode struct {
-	Value CountryCode
-	Set   bool
-	Null  bool
-}
-
-// IsSet returns true if OptNilCountryCode was set.
-func (o OptNilCountryCode) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNilCountryCode) Reset() {
-	var v CountryCode
-	o.Value = v
-	o.Set = false
-	o.Null = false
-}
-
-// SetTo sets value to v.
-func (o *OptNilCountryCode) SetTo(v CountryCode) {
-	o.Set = true
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o OptNilCountryCode) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *OptNilCountryCode) SetToNull() {
-	o.Set = true
-	o.Null = true
-	var v CountryCode
-	o.Value = v
-}
-
-// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilCountryCode) IsEmpty() bool {
-	return !o.Set && !o.Null
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNilCountryCode) Get() (v CountryCode, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNilCountryCode) Or(d CountryCode) CountryCode {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewOptNilDate returns new OptNilDate with value set to v.
 func NewOptNilDate(v time.Time) OptNilDate {
 	return OptNilDate{
@@ -24821,210 +24659,6 @@ func (o OptNilEventMatcherInput) Get() (v EventMatcherInput, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptNilEventMatcherInput) Or(d EventMatcherInput) EventMatcherInput {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptNilImageUrl returns new OptNilImageUrl with value set to v.
-func NewOptNilImageUrl(v ImageUrl) OptNilImageUrl {
-	return OptNilImageUrl{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNilImageUrl is optional nullable ImageUrl.
-type OptNilImageUrl struct {
-	Value ImageUrl
-	Set   bool
-	Null  bool
-}
-
-// IsSet returns true if OptNilImageUrl was set.
-func (o OptNilImageUrl) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNilImageUrl) Reset() {
-	var v ImageUrl
-	o.Value = v
-	o.Set = false
-	o.Null = false
-}
-
-// SetTo sets value to v.
-func (o *OptNilImageUrl) SetTo(v ImageUrl) {
-	o.Set = true
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o OptNilImageUrl) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *OptNilImageUrl) SetToNull() {
-	o.Set = true
-	o.Null = true
-	var v ImageUrl
-	o.Value = v
-}
-
-// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilImageUrl) IsEmpty() bool {
-	return !o.Set && !o.Null
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNilImageUrl) Get() (v ImageUrl, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNilImageUrl) Or(d ImageUrl) ImageUrl {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptNilJsonObject returns new OptNilJsonObject with value set to v.
-func NewOptNilJsonObject(v JsonObject) OptNilJsonObject {
-	return OptNilJsonObject{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNilJsonObject is optional nullable JsonObject.
-type OptNilJsonObject struct {
-	Value JsonObject
-	Set   bool
-	Null  bool
-}
-
-// IsSet returns true if OptNilJsonObject was set.
-func (o OptNilJsonObject) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNilJsonObject) Reset() {
-	var v JsonObject
-	o.Value = v
-	o.Set = false
-	o.Null = false
-}
-
-// SetTo sets value to v.
-func (o *OptNilJsonObject) SetTo(v JsonObject) {
-	o.Set = true
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o OptNilJsonObject) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *OptNilJsonObject) SetToNull() {
-	o.Set = true
-	o.Null = true
-	var v JsonObject
-	o.Value = v
-}
-
-// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilJsonObject) IsEmpty() bool {
-	return !o.Set && !o.Null
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNilJsonObject) Get() (v JsonObject, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNilJsonObject) Or(d JsonObject) JsonObject {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptNilLocaleTag returns new OptNilLocaleTag with value set to v.
-func NewOptNilLocaleTag(v LocaleTag) OptNilLocaleTag {
-	return OptNilLocaleTag{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNilLocaleTag is optional nullable LocaleTag.
-type OptNilLocaleTag struct {
-	Value LocaleTag
-	Set   bool
-	Null  bool
-}
-
-// IsSet returns true if OptNilLocaleTag was set.
-func (o OptNilLocaleTag) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNilLocaleTag) Reset() {
-	var v LocaleTag
-	o.Value = v
-	o.Set = false
-	o.Null = false
-}
-
-// SetTo sets value to v.
-func (o *OptNilLocaleTag) SetTo(v LocaleTag) {
-	o.Set = true
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o OptNilLocaleTag) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *OptNilLocaleTag) SetToNull() {
-	o.Set = true
-	o.Null = true
-	var v LocaleTag
-	o.Value = v
-}
-
-// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilLocaleTag) IsEmpty() bool {
-	return !o.Set && !o.Null
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNilLocaleTag) Get() (v LocaleTag, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNilLocaleTag) Or(d LocaleTag) LocaleTag {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -39576,32 +39210,34 @@ func (s SiteContactImportsUploadReq) Read(p []byte) (n int, err error) {
 type SiteContactResource struct {
 	// Unique identifier.
 	ID EntityId `json:"id"`
-	// The customer's own user id — an alias key. May be null.
+	// The customer's own user id — an alias key. May be null. The tracker and /api write it.
 	SubjectId NilString `json:"subjectId"`
-	// Email address — an alias key. May be null for anonymous contacts.
-	Email NilEmailAddress `json:"email"`
-	// Phone number in E.164 (`+14155550100`) — an alias key. May be null.
-	Phone NilString `json:"phone"`
+	// Email address, an alias key.
+	Email string `json:"email"`
+	// Phone number, an alias key, stored in E.164 (`+14155550100`). A number without a country code is
+	// read with the contact's `country`; one that does not parse is refused on `phone`.
+	Phone string `json:"phone"`
 	// First name.
-	FirstName NilString `json:"firstName"`
+	FirstName string `json:"firstName"`
 	// Last name.
-	LastName NilString `json:"lastName"`
+	LastName string `json:"lastName"`
 	// IANA time zone identifier.
 	TimeZone NilTimeZoneName `json:"timeZone"`
 	// ISO 3166-1 alpha-2 country code.
 	Country NilCountryCode `json:"country"`
-	// BCP 47 language tag of the language the contact reads in.
-	Locale NilLocaleTag `json:"locale"`
+	// BCP 47 language tag of the language the contact reads in (`de`, `pt-BR`).
+	Locale string `json:"locale"`
 	// Date of birth.
 	Birthday NilDate `json:"birthday"`
 	// City.
-	City NilString `json:"city"`
+	City string `json:"city"`
 	// Https URL of the contact's photo.
-	Avatar NilImageUrl `json:"avatar"`
-	// Typed custom field values keyed by the field's machine key.
-	CustomFields NilJsonObject `json:"customFields"`
-	// The labels the contact carries, ordered by name.
+	Avatar string `json:"avatar"`
+	// The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on
+	// first use.
 	Tags []string `json:"tags"`
+	// Typed custom field values keyed by the field's machine key. The tracker and /api write them.
+	CustomFields NilJsonObject `json:"customFields"`
 	// The revision of the state this answer shows (ADR 0119): an update names it. Every write of the
 	// contact moves it: an update, an Identify or import that changes it, a tag applied or removed.
 	Revision Revision `json:"revision"`
@@ -39622,22 +39258,22 @@ func (s *SiteContactResource) GetSubjectId() NilString {
 }
 
 // GetEmail returns the value of Email.
-func (s *SiteContactResource) GetEmail() NilEmailAddress {
+func (s *SiteContactResource) GetEmail() string {
 	return s.Email
 }
 
 // GetPhone returns the value of Phone.
-func (s *SiteContactResource) GetPhone() NilString {
+func (s *SiteContactResource) GetPhone() string {
 	return s.Phone
 }
 
 // GetFirstName returns the value of FirstName.
-func (s *SiteContactResource) GetFirstName() NilString {
+func (s *SiteContactResource) GetFirstName() string {
 	return s.FirstName
 }
 
 // GetLastName returns the value of LastName.
-func (s *SiteContactResource) GetLastName() NilString {
+func (s *SiteContactResource) GetLastName() string {
 	return s.LastName
 }
 
@@ -39652,7 +39288,7 @@ func (s *SiteContactResource) GetCountry() NilCountryCode {
 }
 
 // GetLocale returns the value of Locale.
-func (s *SiteContactResource) GetLocale() NilLocaleTag {
+func (s *SiteContactResource) GetLocale() string {
 	return s.Locale
 }
 
@@ -39662,23 +39298,23 @@ func (s *SiteContactResource) GetBirthday() NilDate {
 }
 
 // GetCity returns the value of City.
-func (s *SiteContactResource) GetCity() NilString {
+func (s *SiteContactResource) GetCity() string {
 	return s.City
 }
 
 // GetAvatar returns the value of Avatar.
-func (s *SiteContactResource) GetAvatar() NilImageUrl {
+func (s *SiteContactResource) GetAvatar() string {
 	return s.Avatar
-}
-
-// GetCustomFields returns the value of CustomFields.
-func (s *SiteContactResource) GetCustomFields() NilJsonObject {
-	return s.CustomFields
 }
 
 // GetTags returns the value of Tags.
 func (s *SiteContactResource) GetTags() []string {
 	return s.Tags
+}
+
+// GetCustomFields returns the value of CustomFields.
+func (s *SiteContactResource) GetCustomFields() NilJsonObject {
+	return s.CustomFields
 }
 
 // GetRevision returns the value of Revision.
@@ -39707,22 +39343,22 @@ func (s *SiteContactResource) SetSubjectId(val NilString) {
 }
 
 // SetEmail sets the value of Email.
-func (s *SiteContactResource) SetEmail(val NilEmailAddress) {
+func (s *SiteContactResource) SetEmail(val string) {
 	s.Email = val
 }
 
 // SetPhone sets the value of Phone.
-func (s *SiteContactResource) SetPhone(val NilString) {
+func (s *SiteContactResource) SetPhone(val string) {
 	s.Phone = val
 }
 
 // SetFirstName sets the value of FirstName.
-func (s *SiteContactResource) SetFirstName(val NilString) {
+func (s *SiteContactResource) SetFirstName(val string) {
 	s.FirstName = val
 }
 
 // SetLastName sets the value of LastName.
-func (s *SiteContactResource) SetLastName(val NilString) {
+func (s *SiteContactResource) SetLastName(val string) {
 	s.LastName = val
 }
 
@@ -39737,7 +39373,7 @@ func (s *SiteContactResource) SetCountry(val NilCountryCode) {
 }
 
 // SetLocale sets the value of Locale.
-func (s *SiteContactResource) SetLocale(val NilLocaleTag) {
+func (s *SiteContactResource) SetLocale(val string) {
 	s.Locale = val
 }
 
@@ -39747,23 +39383,23 @@ func (s *SiteContactResource) SetBirthday(val NilDate) {
 }
 
 // SetCity sets the value of City.
-func (s *SiteContactResource) SetCity(val NilString) {
+func (s *SiteContactResource) SetCity(val string) {
 	s.City = val
 }
 
 // SetAvatar sets the value of Avatar.
-func (s *SiteContactResource) SetAvatar(val NilImageUrl) {
+func (s *SiteContactResource) SetAvatar(val string) {
 	s.Avatar = val
-}
-
-// SetCustomFields sets the value of CustomFields.
-func (s *SiteContactResource) SetCustomFields(val NilJsonObject) {
-	s.CustomFields = val
 }
 
 // SetTags sets the value of Tags.
 func (s *SiteContactResource) SetTags(val []string) {
 	s.Tags = val
+}
+
+// SetCustomFields sets the value of CustomFields.
+func (s *SiteContactResource) SetCustomFields(val NilJsonObject) {
+	s.CustomFields = val
 }
 
 // SetRevision sets the value of Revision.
@@ -40013,81 +39649,69 @@ func (s *SiteControlGroupResource) SetRevision(val Revision) {
 	s.Revision = val
 }
 
-// Site request body for creating a contact: the attributes /api takes, and its tags. The app's contact
-// form sets the tags in the same save; /api tags a contact through its own operations (`tags_apply`,
-// `tags_remove`), which is why its body has no tags.
+// Site request body for creating a contact: the fields the console edits, each from its default (ADR
+// 0203). /api creates a contact with its subject id and custom fields, and tags it through its own
+// operations. A field left out takes its default.
 // Ref: #/components/schemas/SiteCreateContactInput
 type SiteCreateContactInput struct {
-	// The customer's own user id — an alias key.
-	SubjectId OptNilString `json:"subjectId"`
-	// Email address — optional; any alias key may be absent.
-	Email OptNilEmailAddress `json:"email"`
-	// Phone number — an alias key, stored in E.164 (`+14155550100`). A number without a country code is
+	// Email address, an alias key.
+	Email OptString `json:"email"`
+	// Phone number, an alias key, stored in E.164 (`+14155550100`). A number without a country code is
 	// read with the contact's `country`; one that does not parse is refused on `phone`.
-	Phone OptNilString `json:"phone"`
+	Phone OptString `json:"phone"`
 	// First name.
-	FirstName OptNilString `json:"firstName"`
+	FirstName OptString `json:"firstName"`
 	// Last name.
-	LastName OptNilString `json:"lastName"`
+	LastName OptString `json:"lastName"`
 	// IANA time zone identifier.
-	TimeZone OptNilTimeZoneName `json:"timeZone"`
+	TimeZone OptNilString `json:"timeZone"`
 	// ISO 3166-1 alpha-2 country code.
-	Country OptNilCountryCode `json:"country"`
-	// BCP 47 language tag of the language the contact reads in.
-	Locale OptNilLocaleTag `json:"locale"`
+	Country OptNilString `json:"country"`
+	// BCP 47 language tag of the language the contact reads in (`de`, `pt-BR`).
+	Locale OptString `json:"locale"`
 	// Date of birth.
 	Birthday OptNilDate `json:"birthday"`
 	// City.
-	City OptNilString `json:"city"`
+	City OptString `json:"city"`
 	// Https URL of the contact's photo.
-	Avatar OptNilImageUrl `json:"avatar"`
-	// Typed custom field values keyed by the field's machine key. A new key's first value sets the field's
-	// type: a boolean, a number, a date (an ISO string: `2026-01-15T10:00:00Z`, `2026-01-15T10:00:00` or
-	// `2026-01-15`, the last two read in the Workspace time zone) or text. Send a date without time as a
-	// `YYYY-MM-DD` string, not a JavaScript `Date`: that serializes as UTC and lands on the previous day
-	// east of UTC.
-	CustomFields OptNilJsonObject `json:"customFields"`
-	// Tags to give the contact, created on first use.
+	Avatar OptString `json:"avatar"`
+	// The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on
+	// first use.
 	Tags []string `json:"tags"`
 }
 
-// GetSubjectId returns the value of SubjectId.
-func (s *SiteCreateContactInput) GetSubjectId() OptNilString {
-	return s.SubjectId
-}
-
 // GetEmail returns the value of Email.
-func (s *SiteCreateContactInput) GetEmail() OptNilEmailAddress {
+func (s *SiteCreateContactInput) GetEmail() OptString {
 	return s.Email
 }
 
 // GetPhone returns the value of Phone.
-func (s *SiteCreateContactInput) GetPhone() OptNilString {
+func (s *SiteCreateContactInput) GetPhone() OptString {
 	return s.Phone
 }
 
 // GetFirstName returns the value of FirstName.
-func (s *SiteCreateContactInput) GetFirstName() OptNilString {
+func (s *SiteCreateContactInput) GetFirstName() OptString {
 	return s.FirstName
 }
 
 // GetLastName returns the value of LastName.
-func (s *SiteCreateContactInput) GetLastName() OptNilString {
+func (s *SiteCreateContactInput) GetLastName() OptString {
 	return s.LastName
 }
 
 // GetTimeZone returns the value of TimeZone.
-func (s *SiteCreateContactInput) GetTimeZone() OptNilTimeZoneName {
+func (s *SiteCreateContactInput) GetTimeZone() OptNilString {
 	return s.TimeZone
 }
 
 // GetCountry returns the value of Country.
-func (s *SiteCreateContactInput) GetCountry() OptNilCountryCode {
+func (s *SiteCreateContactInput) GetCountry() OptNilString {
 	return s.Country
 }
 
 // GetLocale returns the value of Locale.
-func (s *SiteCreateContactInput) GetLocale() OptNilLocaleTag {
+func (s *SiteCreateContactInput) GetLocale() OptString {
 	return s.Locale
 }
 
@@ -40097,18 +39721,13 @@ func (s *SiteCreateContactInput) GetBirthday() OptNilDate {
 }
 
 // GetCity returns the value of City.
-func (s *SiteCreateContactInput) GetCity() OptNilString {
+func (s *SiteCreateContactInput) GetCity() OptString {
 	return s.City
 }
 
 // GetAvatar returns the value of Avatar.
-func (s *SiteCreateContactInput) GetAvatar() OptNilImageUrl {
+func (s *SiteCreateContactInput) GetAvatar() OptString {
 	return s.Avatar
-}
-
-// GetCustomFields returns the value of CustomFields.
-func (s *SiteCreateContactInput) GetCustomFields() OptNilJsonObject {
-	return s.CustomFields
 }
 
 // GetTags returns the value of Tags.
@@ -40116,43 +39735,38 @@ func (s *SiteCreateContactInput) GetTags() []string {
 	return s.Tags
 }
 
-// SetSubjectId sets the value of SubjectId.
-func (s *SiteCreateContactInput) SetSubjectId(val OptNilString) {
-	s.SubjectId = val
-}
-
 // SetEmail sets the value of Email.
-func (s *SiteCreateContactInput) SetEmail(val OptNilEmailAddress) {
+func (s *SiteCreateContactInput) SetEmail(val OptString) {
 	s.Email = val
 }
 
 // SetPhone sets the value of Phone.
-func (s *SiteCreateContactInput) SetPhone(val OptNilString) {
+func (s *SiteCreateContactInput) SetPhone(val OptString) {
 	s.Phone = val
 }
 
 // SetFirstName sets the value of FirstName.
-func (s *SiteCreateContactInput) SetFirstName(val OptNilString) {
+func (s *SiteCreateContactInput) SetFirstName(val OptString) {
 	s.FirstName = val
 }
 
 // SetLastName sets the value of LastName.
-func (s *SiteCreateContactInput) SetLastName(val OptNilString) {
+func (s *SiteCreateContactInput) SetLastName(val OptString) {
 	s.LastName = val
 }
 
 // SetTimeZone sets the value of TimeZone.
-func (s *SiteCreateContactInput) SetTimeZone(val OptNilTimeZoneName) {
+func (s *SiteCreateContactInput) SetTimeZone(val OptNilString) {
 	s.TimeZone = val
 }
 
 // SetCountry sets the value of Country.
-func (s *SiteCreateContactInput) SetCountry(val OptNilCountryCode) {
+func (s *SiteCreateContactInput) SetCountry(val OptNilString) {
 	s.Country = val
 }
 
 // SetLocale sets the value of Locale.
-func (s *SiteCreateContactInput) SetLocale(val OptNilLocaleTag) {
+func (s *SiteCreateContactInput) SetLocale(val OptString) {
 	s.Locale = val
 }
 
@@ -40162,18 +39776,13 @@ func (s *SiteCreateContactInput) SetBirthday(val OptNilDate) {
 }
 
 // SetCity sets the value of City.
-func (s *SiteCreateContactInput) SetCity(val OptNilString) {
+func (s *SiteCreateContactInput) SetCity(val OptString) {
 	s.City = val
 }
 
 // SetAvatar sets the value of Avatar.
-func (s *SiteCreateContactInput) SetAvatar(val OptNilImageUrl) {
+func (s *SiteCreateContactInput) SetAvatar(val OptString) {
 	s.Avatar = val
-}
-
-// SetCustomFields sets the value of CustomFields.
-func (s *SiteCreateContactInput) SetCustomFields(val OptNilJsonObject) {
-	s.CustomFields = val
 }
 
 // SetTags sets the value of Tags.
@@ -48358,44 +47967,37 @@ func (s *SiteUpdateConfirmationEmailInput) SetIntro(val OptString) {
 	s.Intro = val
 }
 
-// Site request body for updating a contact: the attributes /api takes, and its tag set. The app's
-// contact form sets the tags in the same save; /api tags a contact through its own operations
-// (`tags_apply`, `tags_remove`), which is why its body has no tags.
+// Site request body for updating a contact: the fields the console edits, written whole (ADR 0203). A
+// `”` text clears it, a `null` time zone, country or birthday clears it, and the tags are the
+// complete set. The subject id and the custom fields are the tracker's and /api's: an update keeps
+// them.
 // Ref: #/components/schemas/SiteUpdateContactInput
 type SiteUpdateContactInput struct {
 	// The contact's `revision` the edit was made on (ADR 0119): the one it was read with.
 	Revision Revision `json:"revision"`
-	// The customer's own user id — an alias key.
-	SubjectId OptNilString `json:"subjectId"`
-	// Email address — an alias key.
-	Email OptNilEmailAddress `json:"email"`
-	// Phone number — an alias key, stored in E.164 (`+14155550100`). A number without a country code is
+	// Email address, an alias key.
+	Email string `json:"email"`
+	// Phone number, an alias key, stored in E.164 (`+14155550100`). A number without a country code is
 	// read with the contact's `country`; one that does not parse is refused on `phone`.
-	Phone OptNilString `json:"phone"`
+	Phone string `json:"phone"`
 	// First name.
-	FirstName OptNilString `json:"firstName"`
+	FirstName string `json:"firstName"`
 	// Last name.
-	LastName OptNilString `json:"lastName"`
+	LastName string `json:"lastName"`
 	// IANA time zone identifier.
-	TimeZone OptNilTimeZoneName `json:"timeZone"`
+	TimeZone NilTimeZoneName `json:"timeZone"`
 	// ISO 3166-1 alpha-2 country code.
-	Country OptNilCountryCode `json:"country"`
-	// BCP 47 language tag of the language the contact reads in.
-	Locale OptNilLocaleTag `json:"locale"`
+	Country NilCountryCode `json:"country"`
+	// BCP 47 language tag of the language the contact reads in (`de`, `pt-BR`).
+	Locale string `json:"locale"`
 	// Date of birth.
-	Birthday OptNilDate `json:"birthday"`
+	Birthday NilDate `json:"birthday"`
 	// City.
-	City OptNilString `json:"city"`
+	City string `json:"city"`
 	// Https URL of the contact's photo.
-	Avatar OptNilImageUrl `json:"avatar"`
-	// Typed custom field values keyed by the field's machine key. A new key's first value sets the field's
-	// type: a boolean, a number, a date (an ISO string: `2026-01-15T10:00:00Z`, `2026-01-15T10:00:00` or
-	// `2026-01-15`, the last two read in the Workspace time zone) or text. Send a date without time as a
-	// `YYYY-MM-DD` string, not a JavaScript `Date`: that serializes as UTC and lands on the previous day
-	// east of UTC.
-	CustomFields OptNilJsonObject `json:"customFields"`
-	// The contact's complete tag set when given: tags not listed are removed from it, an absent key keeps
-	// them.
+	Avatar string `json:"avatar"`
+	// The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on
+	// first use.
 	Tags []string `json:"tags"`
 }
 
@@ -48404,64 +48006,54 @@ func (s *SiteUpdateContactInput) GetRevision() Revision {
 	return s.Revision
 }
 
-// GetSubjectId returns the value of SubjectId.
-func (s *SiteUpdateContactInput) GetSubjectId() OptNilString {
-	return s.SubjectId
-}
-
 // GetEmail returns the value of Email.
-func (s *SiteUpdateContactInput) GetEmail() OptNilEmailAddress {
+func (s *SiteUpdateContactInput) GetEmail() string {
 	return s.Email
 }
 
 // GetPhone returns the value of Phone.
-func (s *SiteUpdateContactInput) GetPhone() OptNilString {
+func (s *SiteUpdateContactInput) GetPhone() string {
 	return s.Phone
 }
 
 // GetFirstName returns the value of FirstName.
-func (s *SiteUpdateContactInput) GetFirstName() OptNilString {
+func (s *SiteUpdateContactInput) GetFirstName() string {
 	return s.FirstName
 }
 
 // GetLastName returns the value of LastName.
-func (s *SiteUpdateContactInput) GetLastName() OptNilString {
+func (s *SiteUpdateContactInput) GetLastName() string {
 	return s.LastName
 }
 
 // GetTimeZone returns the value of TimeZone.
-func (s *SiteUpdateContactInput) GetTimeZone() OptNilTimeZoneName {
+func (s *SiteUpdateContactInput) GetTimeZone() NilTimeZoneName {
 	return s.TimeZone
 }
 
 // GetCountry returns the value of Country.
-func (s *SiteUpdateContactInput) GetCountry() OptNilCountryCode {
+func (s *SiteUpdateContactInput) GetCountry() NilCountryCode {
 	return s.Country
 }
 
 // GetLocale returns the value of Locale.
-func (s *SiteUpdateContactInput) GetLocale() OptNilLocaleTag {
+func (s *SiteUpdateContactInput) GetLocale() string {
 	return s.Locale
 }
 
 // GetBirthday returns the value of Birthday.
-func (s *SiteUpdateContactInput) GetBirthday() OptNilDate {
+func (s *SiteUpdateContactInput) GetBirthday() NilDate {
 	return s.Birthday
 }
 
 // GetCity returns the value of City.
-func (s *SiteUpdateContactInput) GetCity() OptNilString {
+func (s *SiteUpdateContactInput) GetCity() string {
 	return s.City
 }
 
 // GetAvatar returns the value of Avatar.
-func (s *SiteUpdateContactInput) GetAvatar() OptNilImageUrl {
+func (s *SiteUpdateContactInput) GetAvatar() string {
 	return s.Avatar
-}
-
-// GetCustomFields returns the value of CustomFields.
-func (s *SiteUpdateContactInput) GetCustomFields() OptNilJsonObject {
-	return s.CustomFields
 }
 
 // GetTags returns the value of Tags.
@@ -48474,64 +48066,54 @@ func (s *SiteUpdateContactInput) SetRevision(val Revision) {
 	s.Revision = val
 }
 
-// SetSubjectId sets the value of SubjectId.
-func (s *SiteUpdateContactInput) SetSubjectId(val OptNilString) {
-	s.SubjectId = val
-}
-
 // SetEmail sets the value of Email.
-func (s *SiteUpdateContactInput) SetEmail(val OptNilEmailAddress) {
+func (s *SiteUpdateContactInput) SetEmail(val string) {
 	s.Email = val
 }
 
 // SetPhone sets the value of Phone.
-func (s *SiteUpdateContactInput) SetPhone(val OptNilString) {
+func (s *SiteUpdateContactInput) SetPhone(val string) {
 	s.Phone = val
 }
 
 // SetFirstName sets the value of FirstName.
-func (s *SiteUpdateContactInput) SetFirstName(val OptNilString) {
+func (s *SiteUpdateContactInput) SetFirstName(val string) {
 	s.FirstName = val
 }
 
 // SetLastName sets the value of LastName.
-func (s *SiteUpdateContactInput) SetLastName(val OptNilString) {
+func (s *SiteUpdateContactInput) SetLastName(val string) {
 	s.LastName = val
 }
 
 // SetTimeZone sets the value of TimeZone.
-func (s *SiteUpdateContactInput) SetTimeZone(val OptNilTimeZoneName) {
+func (s *SiteUpdateContactInput) SetTimeZone(val NilTimeZoneName) {
 	s.TimeZone = val
 }
 
 // SetCountry sets the value of Country.
-func (s *SiteUpdateContactInput) SetCountry(val OptNilCountryCode) {
+func (s *SiteUpdateContactInput) SetCountry(val NilCountryCode) {
 	s.Country = val
 }
 
 // SetLocale sets the value of Locale.
-func (s *SiteUpdateContactInput) SetLocale(val OptNilLocaleTag) {
+func (s *SiteUpdateContactInput) SetLocale(val string) {
 	s.Locale = val
 }
 
 // SetBirthday sets the value of Birthday.
-func (s *SiteUpdateContactInput) SetBirthday(val OptNilDate) {
+func (s *SiteUpdateContactInput) SetBirthday(val NilDate) {
 	s.Birthday = val
 }
 
 // SetCity sets the value of City.
-func (s *SiteUpdateContactInput) SetCity(val OptNilString) {
+func (s *SiteUpdateContactInput) SetCity(val string) {
 	s.City = val
 }
 
 // SetAvatar sets the value of Avatar.
-func (s *SiteUpdateContactInput) SetAvatar(val OptNilImageUrl) {
+func (s *SiteUpdateContactInput) SetAvatar(val string) {
 	s.Avatar = val
-}
-
-// SetCustomFields sets the value of CustomFields.
-func (s *SiteUpdateContactInput) SetCustomFields(val OptNilJsonObject) {
-	s.CustomFields = val
 }
 
 // SetTags sets the value of Tags.

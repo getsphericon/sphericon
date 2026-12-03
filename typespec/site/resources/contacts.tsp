@@ -5,6 +5,64 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
+/**
+ * The fields of a Contact the console edits, each as its input holds it (ADR 0203): a text the
+ * contact has none of is `''`, an unchosen time zone, country or birthday is `null`. They are a new
+ * contact's defaults. The server checks the address, the locale and the photo URL, and refuses one
+ * at its path.
+ */
+model SiteContactFields {
+  /** Email address, an alias key */
+  @maxLength(320)
+  email: string = "";
+
+  /** Phone number, an alias key, stored in E.164 (`+14155550100`). A number without a country code
+   * is read with the contact's `country`; one that does not parse is refused on `phone` */
+  phone: string = "";
+
+  /** First name */
+  firstName: string = "";
+
+  /** Last name */
+  lastName: string = "";
+
+  /** IANA time zone identifier */
+  @untrusted
+  timeZone: TimeZoneName | null = null;
+
+  /** ISO 3166-1 alpha-2 country code */
+  @untrusted
+  country: CountryCode | null = null;
+
+  /** BCP 47 language tag of the language the contact reads in (`de`, `pt-BR`) */
+  @maxLength(35)
+  @untrusted
+  locale: string = "";
+
+  /** Date of birth */
+  @untrusted
+  birthday: plainDate | null = null;
+
+  /** City */
+  @maxLength(255)
+  @untrusted
+  city: string = "";
+
+  /** https URL of the contact's photo */
+  @maxLength(2048)
+  @untrusted
+  avatar: string = "";
+
+  /** The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use */
+  tags: string[] = #[];
+}
+
+/** The fields of a Contact the console edits, as a response and an update carry them: every one given */
+@withoutDefaultValues
+model SiteContactFieldsAsIs {
+  ...SiteContactFields;
+}
+
 /** Contact resource used by the site UI */
 @resource("contacts")
 @segment("contacts")
@@ -14,52 +72,14 @@ model SiteContactResource {
   @key
   id: EntityId;
 
-  /** The customer's own user id — an alias key. May be null. */
+  /** The customer's own user id — an alias key. May be null. The tracker and /api write it */
   @untrusted
   subjectId: string | null;
 
-  /** Email address — an alias key. May be null for anonymous contacts. */
-  email: EmailAddress | null;
+  ...SiteContactFieldsAsIs;
 
-  /** Phone number in E.164 (`+14155550100`) — an alias key. May be null. */
-  phone: string | null;
-
-  /** First name */
-  firstName: string | null;
-
-  /** Last name */
-  lastName: string | null;
-
-  /** IANA time zone identifier */
-  @untrusted
-  timeZone: TimeZoneName | null;
-
-  /** ISO 3166-1 alpha-2 country code */
-  @untrusted
-  country: CountryCode | null;
-
-  /** BCP 47 language tag of the language the contact reads in */
-  @untrusted
-  locale: LocaleTag | null;
-
-  /** Date of birth */
-  @untrusted
-  birthday: plainDate | null;
-
-  /** City */
-  @maxLength(255)
-  @untrusted
-  city: string | null;
-
-  /** https URL of the contact's photo */
-  @untrusted
-  avatar: ImageUrl | null;
-
-  /** Typed custom field values keyed by the field's machine key */
+  /** Typed custom field values keyed by the field's machine key. The tracker and /api write them */
   customFields: JsonObject | null;
-
-  /** The labels the contact carries, ordered by name */
-  tags: string[];
 
   /** The revision of the state this answer shows (ADR 0119): an update names it. Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed */
   revision: Revision;
@@ -72,27 +92,25 @@ model SiteContactResource {
 }
 
 /**
- * Site request body for creating a contact: the attributes /api takes, and its tags. The app's
- * contact form sets the tags in the same save; /api tags a contact through its own operations
- * (`tags_apply`, `tags_remove`), which is why its body has no tags.
+ * Site request body for creating a contact: the fields the console edits, each from its default
+ * (ADR 0203). /api creates a contact with its subject id and custom fields, and tags it through its
+ * own operations. A field left out takes its default.
  */
 model SiteCreateContactInput {
-  ...CreateContactInput;
-
-  /** Tags to give the contact, created on first use */
-  tags?: string[];
+  ...OptionalProperties<SiteContactFields>;
 }
 
 /**
- * Site request body for updating a contact: the attributes /api takes, and its tag set. The
- * app's contact form sets the tags in the same save; /api tags a contact through its own
- * operations (`tags_apply`, `tags_remove`), which is why its body has no tags.
+ * Site request body for updating a contact: the fields the console edits, written whole (ADR 0203).
+ * A `''` text clears it, a `null` time zone, country or birthday clears it, and the tags are the
+ * complete set. The subject id and the custom fields are the tracker's and /api's: an update keeps
+ * them.
  */
 model SiteUpdateContactInput {
-  ...UpdateContactInput;
+  /** The contact's `revision` the edit was made on (ADR 0119): the one it was read with */
+  revision: Revision;
 
-  /** The contact's complete tag set when given: tags not listed are removed from it, an absent key keeps them */
-  tags?: string[];
+  ...SiteContactFieldsAsIs;
 }
 
 /** What a Workspace holds for one email address, as counts only (a Privacy request lookup). Nothing held is all zeros and `contactHeld: false`. */

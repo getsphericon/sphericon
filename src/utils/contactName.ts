@@ -11,10 +11,10 @@ export function contactFullName(contact: Named): string {
 }
 
 // The first identifier a Contact has (email, subject id, phone), the phone in its readable
-// international format; undefined when it has none.
+// international format; undefined when it has none. An address or a phone it has none of is ''.
 export function contactIdentifier(contact: Identified): string | undefined {
   return (
-    contact.email ?? contact.subjectId ?? (contact.phone ? formatPhone(contact.phone) : undefined)
+    contact.email || contact.subjectId || (contact.phone ? formatPhone(contact.phone) : undefined)
   )
 }
 

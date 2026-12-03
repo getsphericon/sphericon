@@ -13,3 +13,48 @@ func (s *EventTriggerInput) setDefaults() {
 		s.Cooldown.SetTo(val)
 	}
 }
+
+// setDefaults set default value of fields.
+func (s *SiteCreateContactInput) setDefaults() {
+	{
+		val := string("")
+		s.Email.SetTo(val)
+	}
+	{
+		val := string("")
+		s.Phone.SetTo(val)
+	}
+	{
+		val := string("")
+		s.FirstName.SetTo(val)
+	}
+	{
+		val := string("")
+		s.LastName.SetTo(val)
+	}
+	{
+		s.TimeZone.Null = true
+	}
+	{
+		s.Country.Null = true
+	}
+	{
+		val := string("")
+		s.Locale.SetTo(val)
+	}
+	{
+		s.Birthday.Null = true
+	}
+	{
+		val := string("")
+		s.City.SetTo(val)
+	}
+	{
+		val := string("")
+		s.Avatar.SetTo(val)
+	}
+	{
+		var defaultVal0 []string
+		s.Tags = defaultVal0
+	}
+}

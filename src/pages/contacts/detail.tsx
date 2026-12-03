@@ -210,11 +210,11 @@ function ContactDetails({ contact }: { contact: SiteContactResource }) {
   return (
     <AttributeTable
       rows={[
-        { label: t(($) => $.table.email), value: contact.email ?? '' },
+        { label: t(($) => $.table.email), value: contact.email },
         { label: t(($) => $.table.subjectId), value: contact.subjectId ?? '' },
         { label: t(($) => $.table.phone), value: contact.phone ? formatPhone(contact.phone) : '' },
-        { label: t(($) => $.table.firstName), value: contact.firstName ?? '' },
-        { label: t(($) => $.table.lastName), value: contact.lastName ?? '' },
+        { label: t(($) => $.table.firstName), value: contact.firstName },
+        { label: t(($) => $.table.lastName), value: contact.lastName },
         {
           label: t(($) => $.table.birthday),
           value: contact.birthday ? formatLongDate(contact.birthday) : '',
@@ -224,9 +224,9 @@ function ContactDetails({ contact }: { contact: SiteContactResource }) {
           value: contact.country ? countryName(contact.country) : '',
           icon: contact.country ? <CountryFlag code={contact.country} /> : null,
         },
-        { label: t(($) => $.table.city), value: contact.city ?? '' },
+        { label: t(($) => $.table.city), value: contact.city },
         { label: t(($) => $.table.timeZone), value: contact.timeZone ?? '' },
-        { label: t(($) => $.table.locale), value: contact.locale ?? '' },
+        { label: t(($) => $.table.locale), value: contact.locale },
         ...customFields,
         { label: t(($) => $.activity.createdAt), value: formatDateTime(contact.createdAt) },
         { label: t(($) => $.contacts.updatedAt), value: formatDateTime(contact.updatedAt) },
@@ -282,7 +282,7 @@ export function ContactChannelsPage() {
             rows={[
               {
                 label: t(($) => $.table.email),
-                value: contact.email ?? '',
+                value: contact.email,
                 action: contact.email && <ConfirmationRequestButton {...params} />,
               },
               {

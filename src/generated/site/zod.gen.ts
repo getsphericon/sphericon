@@ -4593,46 +4593,80 @@ export const zCreateContactInput = z.object({
 });
 
 /**
- * Site request body for creating a contact: the attributes /api takes, and its tags. The app's
- * contact form sets the tags in the same save; /api tags a contact through its own operations
- * (`tags_apply`, `tags_remove`), which is why its body has no tags.
+ * The fields of a Contact the console edits, each as its input holds it (ADR 0203): a text the
+ * contact has none of is `''`, an unchosen time zone, country or birthday is `null`. They are a new
+ * contact's defaults. The server checks the address, the locale and the photo URL, and refuses one
+ * at its path.
  */
-export const zSiteCreateContactInput = z.strictObject({
-  subjectId: z.string().nullable().exactOptional(),
-  email: zEmailAddress.nullable().exactOptional(),
-  phone: z.string().nullable().exactOptional(),
-  firstName: z.string().nullable().exactOptional(),
-  lastName: z.string().nullable().exactOptional(),
-  timeZone: zTimeZoneName.nullable().exactOptional(),
-  country: zCountryCode.nullable().exactOptional(),
-  locale: zLocaleTag.nullable().exactOptional(),
-  birthday: z.iso.date().nullable().exactOptional(),
-  city: z.string().max(255).nullable().exactOptional(),
-  avatar: zImageUrl.nullable().exactOptional(),
-  customFields: zJsonObject.nullable().exactOptional(),
-  tags: z.array(z.string()).exactOptional()
+export const zSiteContactFields = z.object({
+  email: z.string().max(320).default(''),
+  phone: z.string().default(''),
+  firstName: z.string().default(''),
+  lastName: z.string().default(''),
+  timeZone: zTimeZoneName.nullable(),
+  country: zCountryCode.nullable(),
+  locale: z.string().max(35).default(''),
+  birthday: z.iso.date().nullable().default(null),
+  city: z.string().max(255).default(''),
+  avatar: z.string().max(2048).default(''),
+  tags: z.array(z.string()).default([])
 });
 
 /**
- * Site request body for updating a contact: the attributes /api takes, and its tag set. The
- * app's contact form sets the tags in the same save; /api tags a contact through its own
- * operations (`tags_apply`, `tags_remove`), which is why its body has no tags.
+ * The fields of a Contact the console edits, as a response and an update carry them: every one given
+ */
+export const zSiteContactFieldsAsIs = z.object({
+  email: z.string().max(320),
+  phone: z.string(),
+  firstName: z.string(),
+  lastName: z.string(),
+  timeZone: zTimeZoneName.nullable(),
+  country: zCountryCode.nullable(),
+  locale: z.string().max(35),
+  birthday: z.iso.date().nullable(),
+  city: z.string().max(255),
+  avatar: z.string().max(2048),
+  tags: z.array(z.string())
+});
+
+/**
+ * Site request body for creating a contact: the fields the console edits, each from its default
+ * (ADR 0203). /api creates a contact with its subject id and custom fields, and tags it through its
+ * own operations. A field left out takes its default.
+ */
+export const zSiteCreateContactInput = z.strictObject({
+  email: z.string().max(320).optional().default(''),
+  phone: z.string().optional().default(''),
+  firstName: z.string().optional().default(''),
+  lastName: z.string().optional().default(''),
+  timeZone: zTimeZoneName.nullable().exactOptional(),
+  country: zCountryCode.nullable().exactOptional(),
+  locale: z.string().max(35).optional().default(''),
+  birthday: z.iso.date().nullish().default(null),
+  city: z.string().max(255).optional().default(''),
+  avatar: z.string().max(2048).optional().default(''),
+  tags: z.array(z.string()).optional().default([])
+});
+
+/**
+ * Site request body for updating a contact: the fields the console edits, written whole (ADR 0203).
+ * A `''` text clears it, a `null` time zone, country or birthday clears it, and the tags are the
+ * complete set. The subject id and the custom fields are the tracker's and /api's: an update keeps
+ * them.
  */
 export const zSiteUpdateContactInput = z.strictObject({
   revision: zRevision,
-  subjectId: z.string().nullable().exactOptional(),
-  email: zEmailAddress.nullable().exactOptional(),
-  phone: z.string().nullable().exactOptional(),
-  firstName: z.string().nullable().exactOptional(),
-  lastName: z.string().nullable().exactOptional(),
-  timeZone: zTimeZoneName.nullable().exactOptional(),
-  country: zCountryCode.nullable().exactOptional(),
-  locale: zLocaleTag.nullable().exactOptional(),
-  birthday: z.iso.date().nullable().exactOptional(),
-  city: z.string().max(255).nullable().exactOptional(),
-  avatar: zImageUrl.nullable().exactOptional(),
-  customFields: zJsonObject.nullable().exactOptional(),
-  tags: z.array(z.string()).exactOptional()
+  email: z.string().max(320),
+  phone: z.string(),
+  firstName: z.string(),
+  lastName: z.string(),
+  timeZone: zTimeZoneName.nullable(),
+  country: zCountryCode.nullable(),
+  locale: z.string().max(35),
+  birthday: z.iso.date().nullable(),
+  city: z.string().max(255),
+  avatar: z.string().max(2048),
+  tags: z.array(z.string())
 });
 
 /**
@@ -5436,18 +5470,18 @@ export const zSiteContactImport = z.object({
 export const zSiteContactResource = z.object({
   id: zEntityId,
   subjectId: z.string().nullable(),
-  email: zEmailAddress.nullable(),
-  phone: z.string().nullable(),
-  firstName: z.string().nullable(),
-  lastName: z.string().nullable(),
+  email: z.string().max(320),
+  phone: z.string(),
+  firstName: z.string(),
+  lastName: z.string(),
   timeZone: zTimeZoneName.nullable(),
   country: zCountryCode.nullable(),
-  locale: zLocaleTag.nullable(),
+  locale: z.string().max(35),
   birthday: z.iso.date().nullable(),
-  city: z.string().max(255).nullable(),
-  avatar: zImageUrl.nullable(),
-  customFields: zJsonObject.nullable(),
+  city: z.string().max(255),
+  avatar: z.string().max(2048),
   tags: z.array(z.string()),
+  customFields: zJsonObject.nullable(),
   revision: zRevision,
   createdAt: zTimestamp,
   updatedAt: zTimestamp

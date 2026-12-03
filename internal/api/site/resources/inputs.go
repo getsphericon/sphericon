@@ -82,12 +82,6 @@ import (
 // goverter:extend nameIn
 // goverter:extend namePtrIn
 // goverter:extend nilStringPatch
-// goverter:extend nilEmailPatch
-// goverter:extend nilTimeZonePatch
-// goverter:extend nilCountryPatch
-// goverter:extend nilLocalePatch
-// goverter:extend nilImageURLPatch
-// goverter:extend nilDatePatch
 // goverter:extend boolPatch
 // goverter:extend maxPerSecondPatch
 // goverter:extend maxPerDayPatch
@@ -101,11 +95,6 @@ import (
 // goverter:extend entityIDPtrIn
 // goverter:extend nilStringPtrIn
 // goverter:extend nilEmailPtrIn
-// goverter:extend nilTimeZonePtrIn
-// goverter:extend nilCountryPtrIn
-// goverter:extend nilLocalePtrIn
-// goverter:extend nilImageURLPtrIn
-// goverter:extend nilDatePtrIn
 // goverter:extend nilEntityIDPtrIn
 // goverter:extend boolIn
 // goverter:extend boolPtrIn
@@ -132,8 +121,6 @@ import (
 // goverter:extend documentPatch
 // goverter:extend objectIn
 // goverter:extend objectPatch
-// goverter:extend nilObjectIn
-// goverter:extend nilObjectPatch
 // goverter:extend signupSourcePtrIn
 // goverter:extend customFieldTypePatch
 // goverter:extend broadcastContentIn
@@ -309,9 +296,36 @@ type Inputs interface {
 
 	// goverter:map . Attributes
 	ContactCreate(source *siteapi.SiteCreateContactInput) contacts.CreateInput
+	// A new Contact of the fields the console edits (ADR 0203): an empty text or a null is not given.
+	// goverter:ignore SubjectID CustomFields
+	// goverter:map Email | emptyNil
+	// goverter:map Phone | emptyNil
+	// goverter:map FirstName | emptyNil
+	// goverter:map LastName | emptyNil
+	// goverter:map TimeZone | nilStringIn
+	// goverter:map Country | nilStringIn
+	// goverter:map Locale | emptyNil
+	// goverter:map City | emptyNil
+	// goverter:map Avatar | emptyNil
+	// goverter:map Birthday | nilDateIn
 	ContactAttributes(source siteapi.SiteCreateContactInput) contacts.Attributes
+	// An update writes the fields the console edits whole (ADR 0203): an empty text or a null clears
+	// one, and the tags are the complete set. The subject id and the custom fields are kept.
 	// goverter:map . Core
+	// goverter:ignore SubjectID CustomFields
+	// goverter:map Email | emptyClears
+	// goverter:map Phone | emptyClears
+	// goverter:map Tags | listSet
 	ContactUpdate(source *siteapi.SiteUpdateContactInput) contacts.UpdateInput
+	// goverter:map FirstName | emptyClears
+	// goverter:map LastName | emptyClears
+	// goverter:map TimeZone | nilTimeZoneSet
+	// goverter:map Country | nilCountrySet
+	// goverter:map Locale | emptyClears
+	// goverter:map City | emptyClears
+	// goverter:map Avatar | emptyClears
+	// goverter:map Birthday | nilDateSet
+	ContactCore(source siteapi.SiteUpdateContactInput) contacts.Core
 
 	CustomFieldUpdate(source *siteapi.UpdateCustomFieldInput) contacts.CustomFieldUpdateInput
 
@@ -491,21 +505,7 @@ func namePtrIn(o siteapi.OptName) *string                 { return convert.Strin
 func customFieldTypePatch(o siteapi.OptCustomFieldType) patch.Field[string] {
 	return convert.StringPatch(o)
 }
-func nilStringPatch(o siteapi.OptNilString) patch.Field[string]      { return convert.Patch(o) }
-func nilEmailPatch(o siteapi.OptNilEmailAddress) patch.Field[string] { return convert.StringPatch(o) }
-func nilTimeZonePatch(o siteapi.OptNilTimeZoneName) patch.Field[string] {
-	return convert.StringPatch(o)
-}
-func nilCountryPatch(o siteapi.OptNilCountryCode) patch.Field[string] {
-	return convert.StringPatch(o)
-}
-func nilLocalePatch(o siteapi.OptNilLocaleTag) patch.Field[string] {
-	return convert.StringPatch(o)
-}
-func nilImageURLPatch(o siteapi.OptNilImageUrl) patch.Field[string] {
-	return convert.StringPatch(o)
-}
-func nilDatePatch(o siteapi.OptNilDate) patch.Field[time.Time]        { return convert.Patch(o) }
+func nilStringPatch(o siteapi.OptNilString) patch.Field[string]       { return convert.Patch(o) }
 func boolPatch(o siteapi.OptBool) patch.Field[bool]                   { return convert.Patch(o) }
 func maxPerSecondPatch(o siteapi.OptNilMaxPerSecond) patch.Field[int] { return convert.IntPatch(o) }
 func maxPerDayPatch(o siteapi.OptNilMaxPerDay) patch.Field[int]       { return convert.IntPatch(o) }
@@ -518,8 +518,6 @@ func emailPtrIn(o siteapi.OptEmailAddress) *string                    { return c
 func entityIDPtrIn(o siteapi.OptEntityId) *int64                      { return convert.Int64Ptr(o) }
 func nilStringPtrIn(o siteapi.OptNilString) *string                   { return convert.Ptr(o) }
 func nilEmailPtrIn(o siteapi.OptNilEmailAddress) *string              { return convert.StringPtr(o) }
-func nilTimeZonePtrIn(o siteapi.OptNilTimeZoneName) *string           { return convert.StringPtr(o) }
-func nilCountryPtrIn(o siteapi.OptNilCountryCode) *string             { return convert.StringPtr(o) }
 func nilCountryIn(o siteapi.NilCountryCode) *string                   { return convert.StringPtr(o) }
 func frequencyCapMaxMessagesIn(o siteapi.NilFrequencyCapMaxMessages) *int {
 	return intPtr(o)
@@ -527,11 +525,8 @@ func frequencyCapMaxMessagesIn(o siteapi.NilFrequencyCapMaxMessages) *int {
 func frequencyCapPeriodMinutesIn(o siteapi.NilFrequencyCapPeriodMinutes) *int {
 	return intPtr(o)
 }
-func minuteOfDayIn(v siteapi.MinuteOfDay) int           { return int(v) }
-func nilLocalePtrIn(o siteapi.OptNilLocaleTag) *string  { return convert.StringPtr(o) }
-func nilImageURLPtrIn(o siteapi.OptNilImageUrl) *string { return convert.StringPtr(o) }
-func nilDatePtrIn(o siteapi.OptNilDate) *time.Time      { return convert.Ptr(o) }
-func nilEntityIDPtrIn(o siteapi.OptNilEntityId) *int64  { return convert.Int64Ptr(o) }
+func minuteOfDayIn(v siteapi.MinuteOfDay) int          { return int(v) }
+func nilEntityIDPtrIn(o siteapi.OptNilEntityId) *int64 { return convert.Int64Ptr(o) }
 
 func boolIn(o siteapi.OptBool) bool                                      { return o.Or(false) }
 func boolPtrIn(o siteapi.OptBool) *bool                                  { return convert.Ptr(o) }
@@ -962,16 +957,11 @@ func documentPatch(o siteapi.OptEditorDocument) patch.Field[json.RawMessage] {
 	return convert.DocPatch(o)
 }
 
-// objectIn and nilObjectIn are an opaque object of a write as plain values; nil when absent or null.
-func objectIn(o siteapi.OptJsonObject) map[string]any       { return convert.RawMap(o.Or(nil)) }
-func nilObjectIn(o siteapi.OptNilJsonObject) map[string]any { return convert.RawMap(o.Or(nil)) }
+// objectIn is an opaque object of a write as plain values; nil when absent.
+func objectIn(o siteapi.OptJsonObject) map[string]any { return convert.RawMap(o.Or(nil)) }
 
-// objectPatch and nilObjectPatch are an opaque object of an update: an absent key keeps, an
-// explicit null clears.
+// objectPatch is an opaque object of an update: an absent key keeps it.
 func objectPatch(o siteapi.OptJsonObject) patch.Field[map[string]any] { return convert.MapPatch(o) }
-func nilObjectPatch(o siteapi.OptNilJsonObject) patch.Field[map[string]any] {
-	return convert.MapPatch(o)
-}
 
 func intPtr[T ~int32](o interface{ Get() (T, bool) }) *int {
 	return convert.PtrVia(o, func(v T) int { return int(v) })
@@ -1062,6 +1052,28 @@ func boolSet(v bool) patch.Field[bool]       { return patch.Set(v) }
 
 // emptyClears is an optional text of a write that takes it whole: empty clears it.
 func emptyClears(v string) patch.Field[string] { return patch.Of(v, true, v == "") }
+
+// emptyNil is an optional text of a new resource: left out or empty is not given.
+func emptyNil(o siteapi.OptString) *string { return lo.EmptyableToPtr(o.Or("")) }
+
+// nilStringIn and nilDateIn are an optional value of a new resource: left out or null is not given.
+func nilStringIn(o siteapi.OptNilString) *string { return convert.Ptr(o) }
+func nilDateIn(o siteapi.OptNilDate) *time.Time  { return convert.Ptr(o) }
+
+// nilTimeZoneSet, nilCountrySet and nilDateSet are an optional value of a write that takes it whole:
+// null clears it.
+func nilTimeZoneSet(o siteapi.NilTimeZoneName) patch.Field[string] {
+	return patch.Of(string(o.Value), true, o.Null)
+}
+func nilCountrySet(o siteapi.NilCountryCode) patch.Field[string] {
+	return patch.Of(string(o.Value), true, o.Null)
+}
+func nilDateSet(o siteapi.NilDate) patch.Field[time.Time] { return patch.Of(o.Value, true, o.Null) }
+
+// listSet is a list of a write that takes it whole: empty sets none.
+func listSet(list []string) patch.Field[[]string] {
+	return patch.Set(lo.Ternary(list == nil, []string{}, list))
+}
 
 // buttonsSet is a Telegram message's buttons, written whole.
 func buttonsSet(c Inputs, list []siteapi.TelegramButtonInput) patch.Field[[]telegramrender.Button] {

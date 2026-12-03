@@ -10,23 +10,25 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// writeFields writes one Contact whose custom fields are the raw JSON values by key.
-func writeFields(t *testing.T, c *siteapi.Client, email string, values map[string]string) {
+// writeFields writes one Contact of Acme whose custom fields are the raw JSON values by key, through
+// the external API: the site API writes no custom fields (ADR 0203).
+func writeFields(t *testing.T, api *externalapi.Client, email string, values map[string]string) {
 	t.Helper()
-	fields := siteapi.JsonObject{}
+	fields := externalapi.JsonObject{}
 	for key, raw := range values {
 		fields[key] = jx.Raw(raw)
 	}
-	_, err := c.SiteContactsCreate(t.Context(), &siteapi.SiteCreateContactInput{
-		Email:        siteapi.NewOptNilEmailAddress(siteapi.EmailAddress(email)),
-		CustomFields: siteapi.NewOptNilJsonObject(fields),
-	}, siteapi.SiteContactsCreateParams{WorkspaceId: fixtures.AcmeID})
+	_, err := api.ContactsCreate(t.Context(), &externalapi.CreateContactInput{
+		Email:        externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)),
+		CustomFields: externalapi.NewOptNilJsonObject(fields),
+	})
 	require.NoError(t, err)
 }
 
@@ -61,7 +63,7 @@ func TestAContactWriteMakesADatetimeFieldFromAnISODate(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	writeFields(t, c, "iso@example.com", map[string]string{
+	writeFields(t, env.ExternalAnchor(t), "iso@example.com", map[string]string{
 		"d_zulu": `"2026-01-15T10:00:00Z"`, "d_offset": `"2026-01-15T10:00:00.5+03:00"`,
 		"d_local": `"2026-01-15T10:00:00"`, "d_bare": `"2026-01-15"`,
 		"d_slash": `"01/15/2026"`, "d_text": `"soon"`, "d_number": `1768435200`,

@@ -55,7 +55,7 @@ func segmentMembers(t *testing.T, env *testhelper.TestEnv, c *externalapi.Client
 		WorkspaceId: fixtures.AcmeID, SegmentId: siteapi.EntityId(segment.ID), Limit: siteapi.NewOptInt32(100),
 	})
 	require.NoError(t, err)
-	return lo.Map(members.Items, func(item siteapi.SiteContactResource, _ int) string { return string(item.Email.Value) })
+	return lo.Map(members.Items, func(item siteapi.SiteContactResource, _ int) string { return item.Email })
 }
 
 // A Rule triggered by email.engagement_tracking_denied fires when a refusal of a Contact's email is

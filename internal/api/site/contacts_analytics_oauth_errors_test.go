@@ -28,9 +28,9 @@ func TestSiteContactsErrorBranches(t *testing.T) {
 	missing := idStr(99999)
 
 	// Create: foreign workspace, then a duplicate alias key is a field-level 409.
-	_, err := c.SiteContactsCreate(ctx, &siteapi.SiteCreateContactInput{Email: siteapi.NewOptNilEmailAddress("new@example.com")}, siteapi.SiteContactsCreateParams{WorkspaceId: foreign})
+	_, err := c.SiteContactsCreate(ctx, &siteapi.SiteCreateContactInput{Email: siteapi.NewOptString("new@example.com")}, siteapi.SiteContactsCreateParams{WorkspaceId: foreign})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = c.SiteContactsCreate(ctx, &siteapi.SiteCreateContactInput{Email: siteapi.NewOptNilEmailAddress(fixtures.ContactAliceEmail)}, siteapi.SiteContactsCreateParams{WorkspaceId: acme})
+	_, err = c.SiteContactsCreate(ctx, &siteapi.SiteCreateContactInput{Email: siteapi.NewOptString(fixtures.ContactAliceEmail)}, siteapi.SiteContactsCreateParams{WorkspaceId: acme})
 	conflict := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Contains(t, conflict.Errors.Value, "email")
 
@@ -41,17 +41,20 @@ func TestSiteContactsErrorBranches(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	g4, err := c.SiteContactsGet(ctx, siteapi.SiteContactsGetParams{WorkspaceId: acme, ID: alice})
 	require.NoError(t, err)
-	got := g4
-	assert.Equal(t, fixtures.ContactAliceEmail, string(got.Email.Or("")))
+	assert.Equal(t, fixtures.ContactAliceEmail, g4.Email)
 
 	// Update.
-	rename := &siteapi.SiteUpdateContactInput{Revision: g4.Revision, FirstName: siteapi.NewOptNilString("Renamed")}
+	// Alice's form, renamed, sent where no such Contact is.
+	rename := testhelper.SiteContactEdit(ctx, t, c, fixtures.AcmeID, fixtures.ContactAliceID, func(in *siteapi.SiteUpdateContactInput) {
+		in.FirstName = "Renamed"
+	})
 	_, err = c.SiteContactsUpdate(ctx, rename, siteapi.SiteContactsUpdateParams{WorkspaceId: foreign, ID: alice})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	_, err = c.SiteContactsUpdate(ctx, rename, siteapi.SiteContactsUpdateParams{WorkspaceId: acme, ID: missing})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = c.SiteContactsUpdate(ctx, &siteapi.SiteUpdateContactInput{Revision: siteapi.Revision(env.ContactRevision(ctx, t, int64(idStr(fixtures.ContactBobID)))), Email: siteapi.NewOptNilEmailAddress(fixtures.ContactAliceEmail)},
-		siteapi.SiteContactsUpdateParams{WorkspaceId: acme, ID: idStr(fixtures.ContactBobID)})
+	_, err = c.SiteContactsUpdate(ctx, testhelper.SiteContactEdit(ctx, t, c, fixtures.AcmeID, fixtures.ContactBobID, func(in *siteapi.SiteUpdateContactInput) {
+		in.Email = fixtures.ContactAliceEmail
+	}), siteapi.SiteContactsUpdateParams{WorkspaceId: acme, ID: idStr(fixtures.ContactBobID)})
 	testhelper.SiteRefusal(t, err, http.StatusConflict, "bob cannot take alice's email")
 	bob, err := env.DB.Contact.Get(ctx, fixtures.ContactBobID)
 	require.NoError(t, err)

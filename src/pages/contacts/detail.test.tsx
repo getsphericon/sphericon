@@ -85,7 +85,7 @@ beforeEach(() => {
     holding([]),
     handleSiteEventsContactTimeline({ body: { days: [], points: [] } }),
     handleSiteTelegramListBindings({ body: [] }),
-    handleSiteSmsConsentsGet({ body: { phone: null, confirmation: null, optOut: null } }),
+    handleSiteSmsConsentsGet({ body: { phone: '', confirmation: null, optOut: null } }),
     handleSiteEngagementTrackingGet({ body: { destinations: [] } }),
     handleSiteIntegrationsList({ body: [] }),
   )
@@ -459,7 +459,7 @@ test('a member sends a confirmation request after confirming, and is told the em
 })
 
 test('a contact with no email has no confirmation request', async () => {
-  worker.use(handleSiteContactsGet({ body: { ...ADA, email: null } }), NO_EVENTS, holding([]))
+  worker.use(handleSiteContactsGet({ body: { ...ADA, email: '' } }), NO_EVENTS, holding([]))
 
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
 
@@ -502,7 +502,7 @@ async function heading(contact: SiteContactResource) {
 }
 
 test('falls back from the email to the subject id, the phone and a dash in the heading', async () => {
-  const base = { ...ADA, email: null, firstName: null, lastName: null, customFields: null }
+  const base = { ...ADA, email: '', firstName: '', lastName: '', customFields: null }
 
   const bySubject = await heading({ ...base, subjectId: 'user-77' })
   await expect.element(bySubject.getByRole('heading', { name: 'user-77' })).toBeInTheDocument()

@@ -44,7 +44,7 @@ func dunderMembers(t *testing.T, c *siteapi.Client, seg *siteapi.SiteSegmentReso
 		WorkspaceId: fixtures.DunderID, SegmentId: seg.ID,
 	})
 	require.NoError(t, err)
-	return lo.Map(page.Items, func(ct siteapi.SiteContactResource, _ int) string { return string(ct.Email.Or("")) })
+	return lo.Map(page.Items, func(ct siteapi.SiteContactResource, _ int) string { return ct.Email })
 }
 
 func TestSiteSegmentCountsTheClicksOfOneLinkOfOneBroadcast(t *testing.T) {

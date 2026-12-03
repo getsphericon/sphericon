@@ -25,7 +25,7 @@ func TestSiteSegmentContactsListReturnsOnlyMatchingContacts(t *testing.T) {
 	})
 	require.NoError(t, err)
 	emails := lo.Map(res.Items, func(item siteapi.SiteContactResource, _ int) string {
-		return string(item.Email.Value)
+		return item.Email
 	})
 	assert.Contains(t, emails, fixtures.ContactLiamEmail)
 	assert.NotContains(t, emails, fixtures.ContactNoahEmail, "a contact on another plan is outside the segment")

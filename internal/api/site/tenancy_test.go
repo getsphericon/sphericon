@@ -26,7 +26,7 @@ func TestSiteContactsScopedToWorkspace(t *testing.T) {
 	assert.NotEmpty(t, listed.Items, "owned workspace returns its contacts")
 
 	// Creating a contact scopes it to the workspace.
-	_, err = c.SiteContactsCreate(ctx, &siteapi.SiteCreateContactInput{Email: siteapi.NewOptNilEmailAddress("site-new@example.com")}, siteapi.SiteContactsCreateParams{WorkspaceId: fixtures.AcmeID})
+	_, err = c.SiteContactsCreate(ctx, &siteapi.SiteCreateContactInput{Email: siteapi.NewOptString("site-new@example.com")}, siteapi.SiteContactsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 
 	// An unknown / non-owned workspace workspaceID resolves to 404, not a data leak.

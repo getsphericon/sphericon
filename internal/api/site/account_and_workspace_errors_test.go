@@ -8,29 +8,35 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/event"
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func TestSiteContactsCustomFieldsRoundTrip(t *testing.T) {
+// The site API reads the custom fields the external API writes; it writes none itself (ADR 0203).
+func TestSiteContactsReadTheCustomFieldsTheAPIWrites(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	api := env.ExternalAnchor(t)
 	ctx := t.Context()
 
-	created, err := c.SiteContactsCreate(ctx, &siteapi.SiteCreateContactInput{
-		Email:        siteapi.NewOptNilEmailAddress("cf@example.com"),
-		CustomFields: siteapi.NewOptNilJsonObject(siteapi.JsonObject{"plan": []byte(`"gold"`)}),
-	}, siteapi.SiteContactsCreateParams{WorkspaceId: fixtures.AcmeID})
+	created, err := api.ContactsCreate(ctx, &externalapi.CreateContactInput{
+		Email:        externalapi.NewOptNilEmailAddress("cf@example.com"),
+		CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{"plan": []byte(`"gold"`)}),
+	})
 	require.NoError(t, err)
-	res := created
+	params := siteapi.SiteContactsGetParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(created.ID)}
+	res, err := c.SiteContactsGet(ctx, params)
+	require.NoError(t, err)
 	assert.JSONEq(t, `"gold"`, string(res.CustomFields.Value["plan"]))
 
-	updated, err := c.SiteContactsUpdate(ctx, &siteapi.SiteUpdateContactInput{Revision: siteapi.Revision(env.ContactRevision(ctx, t, int64(res.ID))),
-		CustomFields: siteapi.NewOptNilJsonObject(siteapi.JsonObject{"plan": []byte(`"platinum"`)}),
-	}, siteapi.SiteContactsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: res.ID})
+	_, err = api.ContactsUpdate(ctx, &externalapi.UpdateContactInput{Revision: externalapi.Revision(res.Revision),
+		CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{"plan": []byte(`"platinum"`)}),
+	}, externalapi.ContactsUpdateParams{ID: created.ID})
 	require.NoError(t, err)
-	upd := updated
+	upd, err := c.SiteContactsGet(ctx, params)
+	require.NoError(t, err)
 	assert.JSONEq(t, `"platinum"`, string(upd.CustomFields.Value["plan"]))
 }
 

@@ -391,19 +391,31 @@ func (c *InputsImpl) ConsentEvidence(source *site.ConsentEvidence) confirmations
 }
 func (c *InputsImpl) ContactAttributes(source site.SiteCreateContactInput) contacts.Attributes {
 	var contactsAttributes contacts.Attributes
-	contactsAttributes.SubjectID = nilStringPtrIn(source.SubjectId)
-	contactsAttributes.Email = nilEmailPtrIn(source.Email)
-	contactsAttributes.Phone = nilStringPtrIn(source.Phone)
-	contactsAttributes.FirstName = nilStringPtrIn(source.FirstName)
-	contactsAttributes.LastName = nilStringPtrIn(source.LastName)
-	contactsAttributes.TimeZone = nilTimeZonePtrIn(source.TimeZone)
-	contactsAttributes.Country = nilCountryPtrIn(source.Country)
-	contactsAttributes.Locale = nilLocalePtrIn(source.Locale)
-	contactsAttributes.City = nilStringPtrIn(source.City)
-	contactsAttributes.Avatar = nilImageURLPtrIn(source.Avatar)
-	contactsAttributes.Birthday = nilDatePtrIn(source.Birthday)
-	contactsAttributes.CustomFields = nilObjectIn(source.CustomFields)
+	// contactsAttributes.SubjectID: ignore
+	contactsAttributes.Email = emptyNil(source.Email)
+	contactsAttributes.Phone = emptyNil(source.Phone)
+	contactsAttributes.FirstName = emptyNil(source.FirstName)
+	contactsAttributes.LastName = emptyNil(source.LastName)
+	contactsAttributes.TimeZone = nilStringIn(source.TimeZone)
+	contactsAttributes.Country = nilStringIn(source.Country)
+	contactsAttributes.Locale = emptyNil(source.Locale)
+	contactsAttributes.City = emptyNil(source.City)
+	contactsAttributes.Avatar = emptyNil(source.Avatar)
+	contactsAttributes.Birthday = nilDateIn(source.Birthday)
+	// contactsAttributes.CustomFields: ignore
 	return contactsAttributes
+}
+func (c *InputsImpl) ContactCore(source site.SiteUpdateContactInput) contacts.Core {
+	var contactsCore contacts.Core
+	contactsCore.FirstName = emptyClears(source.FirstName)
+	contactsCore.LastName = emptyClears(source.LastName)
+	contactsCore.TimeZone = nilTimeZoneSet(source.TimeZone)
+	contactsCore.Country = nilCountrySet(source.Country)
+	contactsCore.Locale = emptyClears(source.Locale)
+	contactsCore.City = emptyClears(source.City)
+	contactsCore.Avatar = emptyClears(source.Avatar)
+	contactsCore.Birthday = nilDateSet(source.Birthday)
+	return contactsCore
 }
 func (c *InputsImpl) ContactCreate(source *site.SiteCreateContactInput) contacts.CreateInput {
 	var contactsCreateInput contacts.CreateInput
@@ -580,13 +592,13 @@ func (c *InputsImpl) ContactImportUpload(source site.SiteContactImportsUploadReq
 func (c *InputsImpl) ContactUpdate(source *site.SiteUpdateContactInput) contacts.UpdateInput {
 	var contactsUpdateInput contacts.UpdateInput
 	if source != nil {
-		contactsUpdateInput.Core = c.siteapiSiteUpdateContactInputToContactsCore((*source))
+		contactsUpdateInput.Core = c.ContactCore((*source))
 		contactsUpdateInput.Revision = revisionIn((*source).Revision)
-		contactsUpdateInput.SubjectID = nilStringPatch((*source).SubjectId)
-		contactsUpdateInput.Email = nilEmailPatch((*source).Email)
-		contactsUpdateInput.Phone = nilStringPatch((*source).Phone)
-		contactsUpdateInput.CustomFields = nilObjectPatch((*source).CustomFields)
-		contactsUpdateInput.Tags = listPatch((*source).Tags)
+		// contactsUpdateInput.SubjectID: ignore
+		contactsUpdateInput.Email = emptyClears((*source).Email)
+		contactsUpdateInput.Phone = emptyClears((*source).Phone)
+		// contactsUpdateInput.CustomFields: ignore
+		contactsUpdateInput.Tags = listSet((*source).Tags)
 	}
 	return contactsUpdateInput
 }
@@ -1739,16 +1751,4 @@ func (c *InputsImpl) siteapiSiteSignupItemAnswerToConsentrecordsAnswer(source si
 	consentrecordsAnswer.Version = string(source.Version)
 	consentrecordsAnswer.Accepted = boolIn(source.Accepted)
 	return consentrecordsAnswer
-}
-func (c *InputsImpl) siteapiSiteUpdateContactInputToContactsCore(source site.SiteUpdateContactInput) contacts.Core {
-	var contactsCore contacts.Core
-	contactsCore.FirstName = nilStringPatch(source.FirstName)
-	contactsCore.LastName = nilStringPatch(source.LastName)
-	contactsCore.TimeZone = nilTimeZonePatch(source.TimeZone)
-	contactsCore.Country = nilCountryPatch(source.Country)
-	contactsCore.Locale = nilLocalePatch(source.Locale)
-	contactsCore.City = nilStringPatch(source.City)
-	contactsCore.Avatar = nilImageURLPatch(source.Avatar)
-	contactsCore.Birthday = nilDatePatch(source.Birthday)
-	return contactsCore
 }
