@@ -52,9 +52,10 @@ func TestSiteContactsErrorBranches(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	_, err = c.SiteContactsUpdate(ctx, rename, siteapi.SiteContactsUpdateParams{WorkspaceId: acme, ID: missing})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = c.SiteContactsUpdate(ctx, testhelper.SiteContactEdit(ctx, t, c, fixtures.AcmeID, fixtures.ContactBobID, func(in *siteapi.SiteUpdateContactInput) {
+	taken := testhelper.SiteContactEdit(ctx, t, c, fixtures.AcmeID, fixtures.ContactBobID, func(in *siteapi.SiteUpdateContactInput) {
 		in.Email = fixtures.ContactAliceEmail
-	}), siteapi.SiteContactsUpdateParams{WorkspaceId: acme, ID: idStr(fixtures.ContactBobID)})
+	})
+	_, err = c.SiteContactsUpdate(ctx, taken, siteapi.SiteContactsUpdateParams{WorkspaceId: acme, ID: idStr(fixtures.ContactBobID)})
 	testhelper.SiteRefusal(t, err, http.StatusConflict, "bob cannot take alice's email")
 	bob, err := env.DB.Contact.Get(ctx, fixtures.ContactBobID)
 	require.NoError(t, err)

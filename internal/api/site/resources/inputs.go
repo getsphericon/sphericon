@@ -302,8 +302,8 @@ type Inputs interface {
 	// goverter:map Phone | emptyNil
 	// goverter:map FirstName | emptyNil
 	// goverter:map LastName | emptyNil
-	// goverter:map TimeZone | nilStringIn
-	// goverter:map Country | nilStringIn
+	// goverter:map TimeZone | nilStringPtrIn
+	// goverter:map Country | nilStringPtrIn
 	// goverter:map Locale | emptyNil
 	// goverter:map City | emptyNil
 	// goverter:map Avatar | emptyNil
@@ -1056,9 +1056,8 @@ func emptyClears(v string) patch.Field[string] { return patch.Of(v, true, v == "
 // emptyNil is an optional text of a new resource: left out or empty is not given.
 func emptyNil(o siteapi.OptString) *string { return lo.EmptyableToPtr(o.Or("")) }
 
-// nilStringIn and nilDateIn are an optional value of a new resource: left out or null is not given.
-func nilStringIn(o siteapi.OptNilString) *string { return convert.Ptr(o) }
-func nilDateIn(o siteapi.OptNilDate) *time.Time  { return convert.Ptr(o) }
+// nilDateIn is an optional date of a new resource: left out or null is not given.
+func nilDateIn(o siteapi.OptNilDate) *time.Time { return convert.Ptr(o) }
 
 // nilTimeZoneSet, nilCountrySet and nilDateSet are an optional value of a write that takes it whole:
 // null clears it.

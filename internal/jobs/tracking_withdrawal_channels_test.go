@@ -92,9 +92,10 @@ func TestARefusalDeletesTheClicksAndCreditOfTheChatsEarlierTelegramMessage(t *te
 	ctx := t.Context()
 	env.LacunaTelegram(t)
 	lena := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
-	_, err := lena.SiteContactsUpdate(ctx, testhelper.SiteContactEdit(ctx, t, lena, fixtures.LacunaID, fixtures.ContactLacunaBenID, func(in *siteapi.SiteUpdateContactInput) {
+	body := testhelper.SiteContactEdit(ctx, t, lena, fixtures.LacunaID, fixtures.ContactLacunaBenID, func(in *siteapi.SiteUpdateContactInput) {
 		in.Phone = benPhone
-	}), siteapi.SiteContactsUpdateParams{WorkspaceId: fixtures.LacunaID, ID: siteapi.EntityId(fixtures.ContactLacunaBenID)})
+	})
+	_, err := lena.SiteContactsUpdate(ctx, body, siteapi.SiteContactsUpdateParams{WorkspaceId: fixtures.LacunaID, ID: siteapi.EntityId(fixtures.ContactLacunaBenID)})
 	require.NoError(t, err)
 	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaTelegramClicksID)
 	require.NoError(t, sendErr)

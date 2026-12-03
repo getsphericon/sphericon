@@ -176,9 +176,10 @@ func moveAddress(t *testing.T, env *testhelper.TestEnv, contactID int64, address
 	t.Helper()
 	ctx := t.Context()
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	_, err := john.SiteContactsUpdate(ctx, testhelper.SiteContactEdit(ctx, t, john, fixtures.AcmeID, contactID, func(in *siteapi.SiteUpdateContactInput) {
+	body := testhelper.SiteContactEdit(ctx, t, john, fixtures.AcmeID, contactID, func(in *siteapi.SiteUpdateContactInput) {
 		in.Email = address
-	}), siteapi.SiteContactsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(contactID)})
+	})
+	_, err := john.SiteContactsUpdate(ctx, body, siteapi.SiteContactsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(contactID)})
 	require.NoError(t, err)
 }
 

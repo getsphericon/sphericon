@@ -20,9 +20,10 @@ func TestSiteContactsUpdateEmptyClearsUnchangedKeeps(t *testing.T) {
 	ctx := t.Context()
 	params := siteapi.SiteContactsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.ContactAliceID)}
 
-	got, err := c.SiteContactsUpdate(ctx, testhelper.SiteContactEdit(ctx, t, c, fixtures.AcmeID, fixtures.ContactAliceID, func(in *siteapi.SiteUpdateContactInput) {
+	body := testhelper.SiteContactEdit(ctx, t, c, fixtures.AcmeID, fixtures.ContactAliceID, func(in *siteapi.SiteUpdateContactInput) {
 		in.FirstName = ""
-	}), params)
+	})
+	got, err := c.SiteContactsUpdate(ctx, body, params)
 	require.NoError(t, err)
 	assert.Empty(t, got.FirstName, "first name cleared by an empty text")
 	assert.Equal(t, "Smith", got.LastName, "unchanged last name kept")
@@ -47,9 +48,10 @@ func TestSiteContactsUpdateKeepsCustomFields(t *testing.T) {
 	require.NoError(t, err)
 	require.NotEmpty(t, before.CustomFields.Value)
 
-	got, err := c.SiteContactsUpdate(ctx, testhelper.SiteContactEdit(ctx, t, c, fixtures.AcmeID, int64(params.ID), func(in *siteapi.SiteUpdateContactInput) {
+	body := testhelper.SiteContactEdit(ctx, t, c, fixtures.AcmeID, int64(params.ID), func(in *siteapi.SiteUpdateContactInput) {
 		in.City = "Lisbon"
-	}), params)
+	})
+	got, err := c.SiteContactsUpdate(ctx, body, params)
 	require.NoError(t, err)
 	assert.Equal(t, before.CustomFields, got.CustomFields)
 	assert.Equal(t, "Lisbon", got.City)
@@ -137,21 +139,24 @@ func TestSiteContactsCarryTheirTags(t *testing.T) {
 	assert.Equal(t, []string{"alpha", "zeta"}, created.Tags)
 
 	params := siteapi.SiteContactsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: created.ID}
-	kept, err := c.SiteContactsUpdate(ctx, testhelper.SiteContactEdit(ctx, t, c, fixtures.AcmeID, int64(created.ID), func(in *siteapi.SiteUpdateContactInput) {
+	writeBack := testhelper.SiteContactEdit(ctx, t, c, fixtures.AcmeID, int64(created.ID), func(in *siteapi.SiteUpdateContactInput) {
 		in.FirstName = "Tagged"
-	}), params)
+	})
+	kept, err := c.SiteContactsUpdate(ctx, writeBack, params)
 	require.NoError(t, err)
 	assert.Equal(t, []string{"alpha", "zeta"}, kept.Tags, "the set written back as read is kept")
 
-	replaced, err := c.SiteContactsUpdate(ctx, testhelper.SiteContactEdit(ctx, t, c, fixtures.AcmeID, int64(created.ID), func(in *siteapi.SiteUpdateContactInput) {
+	replace := testhelper.SiteContactEdit(ctx, t, c, fixtures.AcmeID, int64(created.ID), func(in *siteapi.SiteUpdateContactInput) {
 		in.Tags = []string{"beta"}
-	}), params)
+	})
+	replaced, err := c.SiteContactsUpdate(ctx, replace, params)
 	require.NoError(t, err)
 	assert.Equal(t, []string{"beta"}, replaced.Tags)
 
-	cleared, err := c.SiteContactsUpdate(ctx, testhelper.SiteContactEdit(ctx, t, c, fixtures.AcmeID, int64(created.ID), func(in *siteapi.SiteUpdateContactInput) {
+	clear := testhelper.SiteContactEdit(ctx, t, c, fixtures.AcmeID, int64(created.ID), func(in *siteapi.SiteUpdateContactInput) {
 		in.Tags = nil
-	}), params)
+	})
+	cleared, err := c.SiteContactsUpdate(ctx, clear, params)
 	require.NoError(t, err)
 	assert.Empty(t, cleared.Tags, "an empty set clears the tags")
 

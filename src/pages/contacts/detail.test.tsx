@@ -85,7 +85,7 @@ beforeEach(() => {
     holding([]),
     handleSiteEventsContactTimeline({ body: { days: [], points: [] } }),
     handleSiteTelegramListBindings({ body: [] }),
-    handleSiteSmsConsentsGet({ body: { phone: '', confirmation: null, optOut: null } }),
+    handleSiteSmsConsentsGet({ body: { phone: null, confirmation: null, optOut: null } }),
     handleSiteEngagementTrackingGet({ body: { destinations: [] } }),
     handleSiteIntegrationsList({ body: [] }),
   )

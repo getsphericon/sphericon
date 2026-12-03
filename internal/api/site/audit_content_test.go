@@ -63,9 +63,10 @@ func TestSiteContactChangesCarryNamesOnly(t *testing.T) {
 	require.NoError(t, err)
 	id := created.ID
 
-	_, err = c.SiteContactsUpdate(ctx, testhelper.SiteContactEdit(ctx, t, c, fixtures.AcmeID, int64(id), func(in *siteapi.SiteUpdateContactInput) {
+	body := testhelper.SiteContactEdit(ctx, t, c, fixtures.AcmeID, int64(id), func(in *siteapi.SiteUpdateContactInput) {
 		in.LastName = "Lastleak"
-	}), siteapi.SiteContactsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: id})
+	})
+	_, err = c.SiteContactsUpdate(ctx, body, siteapi.SiteContactsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: id})
 	require.NoError(t, err)
 	// The site API writes no custom fields (ADR 0203): the external API does.
 	_, err = env.ExternalAnchor(t).ContactsUpdate(ctx, &externalapi.UpdateContactInput{

@@ -98,7 +98,7 @@ var Bounds = []Bound{
 		Spec: site, Schema: "LocaleTag", Owners: []string{contactOwner},
 	},
 	{
-		Name: "ContactLocale", Doc: "is a Contact's locale as the console writes it, '' for none (ADR 0203); its form is LocaleTagPattern.",
+		Name: "ContactLocale", Doc: "is a Contact's locale as the console writes it, empty for none (ADR 0203); its form is LocaleTagPattern.",
 		Spec: site, Schema: "SiteCreateContactInput", Property: "locale", Owners: []string{contactOwner},
 	},
 	{Name: "ContactLocale", Spec: site, Schema: "SiteUpdateContactInput", Property: "locale"},
@@ -135,7 +135,7 @@ var Bounds = []Bound{
 		Spec: site, Schema: "ImageUrl", Owners: []string{contactOwner},
 	},
 	{
-		Name: "ContactAvatar", Doc: "is a Contact's avatar URL as the console writes it, '' for none (ADR 0203); its form is ImageURLPattern.",
+		Name: "ContactAvatar", Doc: "is a Contact's avatar URL as the console writes it, empty for none (ADR 0203); its form is ImageURLPattern.",
 		Spec: site, Schema: "SiteCreateContactInput", Property: "avatar", Owners: []string{contactOwner},
 	},
 	{Name: "ContactAvatar", Spec: site, Schema: "SiteUpdateContactInput", Property: "avatar"},

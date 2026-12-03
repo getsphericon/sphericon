@@ -21,8 +21,6 @@ func SiteContactEdit(ctx context.Context, tb testing.TB, c *siteapi.Client, work
 		TimeZone: r.TimeZone, Country: r.Country, Locale: r.Locale, Birthday: r.Birthday, City: r.City,
 		Avatar: r.Avatar, Tags: r.Tags,
 	}
-	if edit != nil {
-		edit(in)
-	}
+	edit(in)
 	return in
 }
