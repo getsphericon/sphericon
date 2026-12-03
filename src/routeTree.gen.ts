@@ -12,7 +12,6 @@ import { createFileRoute } from '@tanstack/react-router'
 
 import { Route as rootRouteImport } from './routes/__root.tsx'
 import { Route as IndexRouteImport } from './routes/index.tsx'
-import { Route as AcceptanceRouteImport } from './routes/acceptance.tsx'
 import { Route as AccountRouteRouteImport } from './routes/account/route.tsx'
 import { Route as ConfirmRouteImport } from './routes/confirm.tsx'
 import { Route as ConfirmEmailChangeRouteImport } from './routes/confirm-email-change.tsx'
@@ -115,13 +114,6 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AcceptanceRoute = AcceptanceRouteImport.update({
-  id: '/acceptance',
-  path: '/acceptance',
-  getParentRoute: () => rootRouteImport,
-} as any).lazy(() =>
-  import('./routes/acceptance.lazy.tsx').then((d) => d.Route),
-)
 const AccountRouteRoute = AccountRouteRouteImport.update({
   id: '/account',
   path: '/account',
@@ -969,7 +961,6 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/account': typeof AccountRouteRouteWithChildren
   '/console': typeof ConsoleRouteRouteWithChildren
-  '/acceptance': typeof AcceptanceRoute
   '/confirm': typeof ConfirmRoute
   '/confirm-email-change': typeof ConfirmEmailChangeRoute
   '/delete-account': typeof DeleteAccountRoute
@@ -1065,7 +1056,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/console': typeof ConsoleAuthedIndexRoute
-  '/acceptance': typeof AcceptanceRoute
   '/confirm': typeof ConfirmRoute
   '/confirm-email-change': typeof ConfirmEmailChangeRoute
   '/delete-account': typeof DeleteAccountRoute
@@ -1158,7 +1148,6 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/account': typeof AccountRouteRouteWithChildren
   '/console': typeof ConsoleRouteRouteWithChildren
-  '/acceptance': typeof AcceptanceRoute
   '/confirm': typeof ConfirmRoute
   '/confirm-email-change': typeof ConfirmEmailChangeRoute
   '/delete-account': typeof DeleteAccountRoute
@@ -1259,7 +1248,6 @@ export interface FileRouteTypes {
     | '/'
     | '/account'
     | '/console'
-    | '/acceptance'
     | '/confirm'
     | '/confirm-email-change'
     | '/delete-account'
@@ -1355,7 +1343,6 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/console'
-    | '/acceptance'
     | '/confirm'
     | '/confirm-email-change'
     | '/delete-account'
@@ -1447,7 +1434,6 @@ export interface FileRouteTypes {
     | '/'
     | '/account'
     | '/console'
-    | '/acceptance'
     | '/confirm'
     | '/confirm-email-change'
     | '/delete-account'
@@ -1547,7 +1533,6 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AccountRouteRoute: typeof AccountRouteRouteWithChildren
   ConsoleRouteRoute: typeof ConsoleRouteRouteWithChildren
-  AcceptanceRoute: typeof AcceptanceRoute
   ConfirmRoute: typeof ConfirmRoute
   ConfirmEmailChangeRoute: typeof ConfirmEmailChangeRoute
   DeleteAccountRoute: typeof DeleteAccountRoute
@@ -1578,13 +1563,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/acceptance': {
-      id: '/acceptance'
-      path: '/acceptance'
-      fullPath: '/acceptance'
-      preLoaderRoute: typeof AcceptanceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/account': {
@@ -2549,7 +2527,6 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccountRouteRoute: AccountRouteRouteWithChildren,
   ConsoleRouteRoute: ConsoleRouteRouteWithChildren,
-  AcceptanceRoute: AcceptanceRoute,
   ConfirmRoute: ConfirmRoute,
   ConfirmEmailChangeRoute: ConfirmEmailChangeRoute,
   DeleteAccountRoute: DeleteAccountRoute,

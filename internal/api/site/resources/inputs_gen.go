@@ -1052,16 +1052,6 @@ func (c *InputsImpl) PostalAddress(source site.PostalAddressInput) postaladdress
 	postaladdressAddress.PostalCode = stringIn(source.PostalCode)
 	return postaladdressAddress
 }
-func (c *InputsImpl) ReAcceptances(source []site.SiteAcceptance) []consentrecords.ReAcceptance {
-	var consentrecordsReAcceptanceList []consentrecords.ReAcceptance
-	if source != nil {
-		consentrecordsReAcceptanceList = make([]consentrecords.ReAcceptance, len(source))
-		for i := 0; i < len(source); i++ {
-			consentrecordsReAcceptanceList[i] = c.siteapiSiteAcceptanceToConsentrecordsReAcceptance(source[i])
-		}
-	}
-	return consentrecordsReAcceptanceList
-}
 func (c *InputsImpl) RemoveTagStepIn(source site.RemoveTagStepInput) automationstep.RemoveTag {
 	var automationstepRemoveTag automationstep.RemoveTag
 	automationstepRemoveTag.Tag = source.Tag
@@ -1742,12 +1732,6 @@ func (c *InputsImpl) siteapiRuleActionInputToHttpspecCall(source site.RuleAction
 	httpspecCall.Secret = signingSecretIn(source.Secret)
 	httpspecCall.ClearSecret = boolIn(source.ClearSecret)
 	return httpspecCall
-}
-func (c *InputsImpl) siteapiSiteAcceptanceToConsentrecordsReAcceptance(source site.SiteAcceptance) consentrecords.ReAcceptance {
-	var consentrecordsReAcceptance consentrecords.ReAcceptance
-	consentrecordsReAcceptance.Key = string(source.Key)
-	consentrecordsReAcceptance.Version = string(source.Version)
-	return consentrecordsReAcceptance
 }
 func (c *InputsImpl) siteapiSiteSignupItemAnswerToConsentrecordsAnswer(source site.SiteSignupItemAnswer) consentrecords.Answer {
 	var consentrecordsAnswer consentrecords.Answer

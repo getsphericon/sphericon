@@ -29315,7 +29315,6 @@ const (
 	ProblemCodeEmailVerificationRequired ProblemCode = "email_verification_required"
 	ProblemCodePermissionRequired        ProblemCode = "permission_required"
 	ProblemCodeMigrationsPending         ProblemCode = "migrations_pending"
-	ProblemCodeAcceptancePending         ProblemCode = "acceptance_pending"
 	ProblemCodeRevisionChanged           ProblemCode = "revision_changed"
 	ProblemCodePostalAddressRequired     ProblemCode = "postal_address_required"
 	ProblemCodeConfirmationEmailRequired ProblemCode = "confirmation_email_required"
@@ -29328,7 +29327,6 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodeEmailVerificationRequired,
 		ProblemCodePermissionRequired,
 		ProblemCodeMigrationsPending,
-		ProblemCodeAcceptancePending,
 		ProblemCodeRevisionChanged,
 		ProblemCodePostalAddressRequired,
 		ProblemCodeConfirmationEmailRequired,
@@ -29345,8 +29343,6 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodePermissionRequired:
 		return []byte(s), nil
 	case ProblemCodeMigrationsPending:
-		return []byte(s), nil
-	case ProblemCodeAcceptancePending:
 		return []byte(s), nil
 	case ProblemCodeRevisionChanged:
 		return []byte(s), nil
@@ -29373,9 +29369,6 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodeMigrationsPending:
 		*s = ProblemCodeMigrationsPending
-		return nil
-	case ProblemCodeAcceptancePending:
-		*s = ProblemCodeAcceptancePending
 		return nil
 	case ProblemCodeRevisionChanged:
 		*s = ProblemCodeRevisionChanged
@@ -34540,51 +34533,6 @@ func (s *SiteAcceptInvitationInput) SetPassword(val OptString) {
 // SetSignupItems sets the value of SignupItems.
 func (s *SiteAcceptInvitationInput) SetSignupItems(val []SiteSignupItemAnswer) {
 	s.SignupItems = val
-}
-
-// The required acceptances a User accepts after a new version was published (ADR 0062).
-// Ref: #/components/schemas/SiteAcceptPendingInput
-type SiteAcceptPendingInput struct {
-	// Every pending acceptance, at the version the screen showed.
-	Items []SiteAcceptance `json:"items"`
-}
-
-// GetItems returns the value of Items.
-func (s *SiteAcceptPendingInput) GetItems() []SiteAcceptance {
-	return s.Items
-}
-
-// SetItems sets the value of Items.
-func (s *SiteAcceptPendingInput) SetItems(val []SiteAcceptance) {
-	s.Items = val
-}
-
-// A required acceptance the screen showed: the item's key and the label of the version shown.
-// Ref: #/components/schemas/SiteAcceptance
-type SiteAcceptance struct {
-	Key SignupItemKey `json:"key"`
-	// The label of the version the screen showed.
-	Version LegalDocumentLabel `json:"version"`
-}
-
-// GetKey returns the value of Key.
-func (s *SiteAcceptance) GetKey() SignupItemKey {
-	return s.Key
-}
-
-// GetVersion returns the value of Version.
-func (s *SiteAcceptance) GetVersion() LegalDocumentLabel {
-	return s.Version
-}
-
-// SetKey sets the value of Key.
-func (s *SiteAcceptance) SetKey(val SignupItemKey) {
-	s.Key = val
-}
-
-// SetVersion sets the value of Version.
-func (s *SiteAcceptance) SetVersion(val LegalDocumentLabel) {
-	s.Version = val
 }
 
 // A short-lived signed token that proves who the Owner is to the external account page, with the
@@ -48061,12 +48009,6 @@ type SiteUserResource struct {
 	// and never the Instance setting. True after a public sign-up on an Instance that asks, until the
 	// survey is answered.
 	SignupSurveyDue bool `json:"signupSurveyDue"`
-	// The required acceptances whose current version the User has not accepted, in the order of the
-	// sign-up form (ADR 0062). While any is listed, every operation that is not marked
-	// `x-allowed-while-acceptance-pending` refuses the User with 403 `acceptance_pending`; the app shows
-	// the texts and accepts them with `acceptPending` before any other page. Empty for a User who holds
-	// every current version.
-	AcceptancesPending []SiteSignupItem `json:"acceptancesPending"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
 }
@@ -48104,11 +48046,6 @@ func (s *SiteUserResource) GetRegionalFormat() NilRegionalFormat {
 // GetSignupSurveyDue returns the value of SignupSurveyDue.
 func (s *SiteUserResource) GetSignupSurveyDue() bool {
 	return s.SignupSurveyDue
-}
-
-// GetAcceptancesPending returns the value of AcceptancesPending.
-func (s *SiteUserResource) GetAcceptancesPending() []SiteSignupItem {
-	return s.AcceptancesPending
 }
 
 // GetCreatedAt returns the value of CreatedAt.
@@ -48149,11 +48086,6 @@ func (s *SiteUserResource) SetRegionalFormat(val NilRegionalFormat) {
 // SetSignupSurveyDue sets the value of SignupSurveyDue.
 func (s *SiteUserResource) SetSignupSurveyDue(val bool) {
 	s.SignupSurveyDue = val
-}
-
-// SetAcceptancesPending sets the value of AcceptancesPending.
-func (s *SiteUserResource) SetAcceptancesPending(val []SiteSignupItem) {
-	s.AcceptancesPending = val
 }
 
 // SetCreatedAt sets the value of CreatedAt.

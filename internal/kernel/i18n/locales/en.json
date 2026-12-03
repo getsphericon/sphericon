@@ -407,8 +407,6 @@
   "errors.optional_consent_not_found": "no such optional consent",
   "errors.optional_consent_not_optional": "only an optional consent can be changed in account settings",
   "errors.optional_consent_stale": "this consent has a new version: reload the page and answer it again",
-  "errors.acceptance_pending": "a document you must accept has a new version: accept it to go on",
-  "errors.acceptance_stale": "a document has a newer version: reload the page and accept it again",
   "errors.contact_identity_required": "subject_id, email or phone is required",
   "errors.custom_field_key_reserved": "a custom field cannot take the name of a contact attribute",
   "errors.custom_field_key_blank": "a custom field needs a key",

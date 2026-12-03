@@ -272,18 +272,6 @@ func TestPersonalTokensAreTheirUsersOrAManagersToRevoke(t *testing.T) {
 	assert.Empty(t, melsViewAfter, "a revoked Personal token is no longer listed")
 }
 
-// A Personal token of a User with a required acceptance pending is refused like a Connection
-// (ADR 0062): Mel has accepted none of the fixture terms.
-func TestAPersonalTokenOfAGatedUserIsRefused(t *testing.T) {
-	env := testhelper.Setup(t)
-	env.PutSignupItemsInEffect(t.Context(), fixtures.ServiceTermsID)
-
-	res := env.ListContactsWith(t, melsToken)
-
-	refused := testhelper.ExternalRefusal(t, res, http.StatusForbidden)
-	assert.Equal(t, externalapi.ProblemCodeAcceptancePending, refused.Code.Value)
-}
-
 // The Workspace's Two-factor requirement applies to a Personal token as to its User's session:
 // once the User's grace has ended without a Second factor, the token is refused (ADR 0020).
 func TestTheTwoFactorRequirementWithholdsAPersonalToken(t *testing.T) {

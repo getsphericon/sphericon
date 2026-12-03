@@ -15,7 +15,6 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/admission"
 	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
-	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
@@ -128,8 +127,8 @@ func TestDecideRecordsOnlyWellFormedApprovals(t *testing.T) {
 }
 
 // The User is admitted to the Workspace the decision names before anything else, as every
-// operation of a Workspace is (ADR 0061): a Workspace they are no member of, or none, refuses even
-// a denial, and a required acceptance pending refuses an approval; no code is left behind.
+// operation of a Workspace is (ADR 0061): a Workspace they are no member of, or none, refuses
+// even a denial, and no code is left behind.
 func TestDecideAdmitsTheUserToTheWorkspaceFirst(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := newModule(env, env.DB)
@@ -145,12 +144,9 @@ func TestDecideAdmitsTheUserToTheWorkspaceFirst(t *testing.T) {
 
 	_, notMember := s.Decide(t.Context(), denial)
 	_, none := s.Decide(t.Context(), unnamed)
-	env.PutSignupItemsInEffect(t.Context(), fixtures.ServiceTermsID)
-	_, pending := s.Decide(t.Context(), approval)
 
 	require.ErrorIs(t, notMember, workspaces.ErrNotFound)
 	require.ErrorIs(t, none, workspaces.ErrNotFound)
-	require.ErrorIs(t, pending, users.ErrAcceptancePending)
 	minted, err := env.DB.OAuthCode.Query().Where(oauthcode.CodeChallenge(approval.CodeChallenge)).IDs(t.Context())
 	require.NoError(t, err)
 	assert.Empty(t, minted)

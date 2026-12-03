@@ -122,9 +122,9 @@ type Handler interface {
 	StaffSignupItemsListVersions(ctx context.Context, params StaffSignupItemsListVersionsParams) (*StaffLegalDocumentVersionList, error)
 	// StaffSignupItemsPublish implements StaffSignupItems_publish operation.
 	//
-	// Publish the draft as a new version under a label: it takes effect at once, and is never changed or
-	// removed afterwards. An item without a draft is refused (422), a label the item already has (409); a
-	// deleted item is not found.
+	// Publish the draft as a new version under a label: sign-up asks for it at once, Users who signed up
+	// before are asked nothing, and it is never changed or removed afterwards. An item without a draft is
+	// refused (422), a label the item already has (409); a deleted item is not found.
 	//
 	// POST /signup-items/{id}/versions
 	StaffSignupItemsPublish(ctx context.Context, req *StaffLegalDocumentPublishInput, params StaffSignupItemsPublishParams) (*StaffSignupItemResource, error)

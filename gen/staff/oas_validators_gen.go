@@ -116,8 +116,6 @@ func (s ProblemCode) Validate() error {
 		return nil
 	case "migrations_pending":
 		return nil
-	case "acceptance_pending":
-		return nil
 	case "revision_changed":
 		return nil
 	case "postal_address_required":

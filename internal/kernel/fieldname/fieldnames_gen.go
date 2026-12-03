@@ -121,7 +121,6 @@ const (
 	Intro                     = "intro"
 	Invitation                = "invitation"
 	IsDefault                 = "isDefault"
-	Items                     = "items"
 	JWT                       = "JWT"
 	Key                       = "key"
 	Kind                      = "kind"

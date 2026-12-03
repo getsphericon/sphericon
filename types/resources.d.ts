@@ -18,15 +18,6 @@ export default interface Resources {
       "successTitle": "Invitation accepted",
       "title": "Accept invitation"
     },
-    "acceptance": {
-      "accept": "Accept and continue",
-      "acceptErrorTitle": "Could not record your acceptance",
-      "deleteWorkspace": "Delete {{name}}",
-      "intro": "A document you must accept to use this app has a new version. Read it and accept it to go on, or sign out. You can also delete your account here.",
-      "signOut": "Sign out",
-      "soleOwned": "You are the only owner of these workspaces. Delete them first, then delete your account.",
-      "title": "Before you go on"
-    },
     "accessibility": {
       "eyeDropper": "Pick a color from the screen",
       "skipToMain": "Skip to main content",
@@ -1182,8 +1173,6 @@ export default interface Resources {
         "publicPage": "Open the public page",
         "publish": "Publish",
         "publishError": "Could not publish the version",
-        "publishWarning": "It takes effect at once and stops every User who has not accepted it: until they accept it, they can only read it, sign out or delete their account",
-        "publishWarningTitle": "Publish a new version of a required item?",
         "published": "Version published",
         "saveBeforePublishing": "Save the draft first: publishing takes the saved text",
         "saveDraft": "Save draft",

@@ -134,8 +134,7 @@ type Handler interface {
 	SiteAuthLogin(ctx context.Context, req *SiteLoginInput) (*SiteLoginResultHeaders, error)
 	// SiteAuthLogout implements SiteAuth_logout operation.
 	//
-	// End the session on this browser: clears the session cookie. Answered while an acceptance is pending
-	// (ADR 0062), so a gated User can sign out.
+	// End the session on this browser: clears the session cookie.
 	//
 	// POST /auth/logout
 	SiteAuthLogout(ctx context.Context) (*SiteAuthLogoutNoContent, error)
@@ -888,15 +887,14 @@ type Handler interface {
 	// SiteLegalDocumentsGet implements SiteLegalDocuments_get operation.
 	//
 	// The current version of a Sign-up item's Legal document, for its public page. Public. 404 for an
-	// unknown or deleted item and for one with no published version. Answered while an acceptance is
-	// pending, for the screen that shows the new texts (ADR 0062).
+	// unknown or deleted item and for one with no published version.
 	//
 	// GET /legal-documents/{key}
 	SiteLegalDocumentsGet(ctx context.Context, params SiteLegalDocumentsGetParams) (*SiteLegalDocument, error)
 	// SiteLegalDocumentsSignupItems implements SiteLegalDocuments_signupItems operation.
 	//
 	// The Sign-up items in effect: those not deleted that have a published version, with that version's
-	// label. Public; empty when the Instance has none. Answered while an acceptance is pending (ADR 0062).
+	// label. Public; empty when the Instance has none.
 	//
 	// GET /signup-items
 	SiteLegalDocumentsSignupItems(ctx context.Context) (*SiteSignupItemList, error)
@@ -1238,8 +1236,7 @@ type Handler interface {
 	SiteSecondFactorDisable(ctx context.Context, req *SiteSecondFactorDisableInput) (*SiteSecondFactorDisableNoContent, error)
 	// SiteSecondFactorGetStatus implements SiteSecondFactor_getStatus operation.
 	//
-	// The authenticated User's Second factor status. Answered while an acceptance is pending, for the
-	// account deletion form (ADR 0062).
+	// The authenticated User's Second factor status.
 	//
 	// GET /me/second-factor
 	SiteSecondFactorGetStatus(ctx context.Context) (*SiteSecondFactorStatus, error)
@@ -1547,16 +1544,6 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/transactional-emails
 	SiteTransactionalEmailsList(ctx context.Context, params SiteTransactionalEmailsListParams) (*SiteTransactionalEmailsListOK, error)
-	// SiteUserAcceptPending implements SiteUser_acceptPending operation.
-	//
-	// Accept every required acceptance pending for the User (ADR 0062): each is recorded accepted with the
-	// source re-acceptance, and the next request is no longer refused. The body names each pending item at
-	// the version the screen showed; 422 when one is missing or its version is no longer the current one
-	// (a newer version was published meanwhile), and nothing is recorded. With nothing pending it records
-	// nothing.
-	//
-	// POST /me/acceptances
-	SiteUserAcceptPending(ctx context.Context, req *SiteAcceptPendingInput) (*SiteUserResource, error)
 	// SiteUserDeleteUser implements SiteUser_deleteUser operation.
 	//
 	// Delete the User, immediately and irreversibly (User deletion, ADR 0050): every Membership, Linked
@@ -1673,9 +1660,7 @@ type Handler interface {
 	//
 	// Delete a Workspace (Owner only). The typed name must equal the Workspace's name, else 422. The
 	// Workspace is frozen at once and hidden: it answers 404 on its paths and leaves every Member's list;
-	// an Owner restores it within 30 days. Recorded as an Audit entry. Answered while an acceptance is
-	// pending (ADR 0062), so a User who solely owns a Workspace can delete it and then their account; the
-	// Two-factor requirement still applies.
+	// an Owner restores it within 30 days. Recorded as an Audit entry.
 	//
 	// POST /workspaces/{workspaceId}/delete
 	SiteWorkspacesDelete(ctx context.Context, req *SiteDeleteWorkspaceInput, params SiteWorkspacesDeleteParams) (*SiteDeletedWorkspaceResource, error)
@@ -1746,8 +1731,7 @@ type Handler interface {
 	// SiteWorkspacesListDeleted implements SiteWorkspaces_listDeleted operation.
 	//
 	// List the Workspaces in their deletion window that the authenticated User owns, with the date their
-	// data will be erased. Answered while an acceptance is pending, for the account deletion form (ADR
-	// 0062).
+	// data will be erased.
 	//
 	// GET /workspaces/deleted
 	SiteWorkspacesListDeleted(ctx context.Context) ([]SiteDeletedWorkspaceResource, error)

@@ -5804,7 +5804,6 @@ export const ProblemCode = {
   EMAIL_VERIFICATION_REQUIRED: 'email_verification_required',
   PERMISSION_REQUIRED: 'permission_required',
   MIGRATIONS_PENDING: 'migrations_pending',
-  ACCEPTANCE_PENDING: 'acceptance_pending',
   REVISION_CHANGED: 'revision_changed',
   POSTAL_ADDRESS_REQUIRED: 'postal_address_required',
   CONFIRMATION_EMAIL_REQUIRED: 'confirmation_email_required'
@@ -7136,27 +7135,6 @@ export type SiteAcceptInvitationInput = {
    * the source Invitation. Absent with no items in effect.
    */
   signupItems?: Array<SiteSignupItemAnswer>;
-};
-
-/**
- * The required acceptances a User accepts after a new version was published (ADR 0062)
- */
-export type SiteAcceptPendingInput = {
-  /**
-   * Every pending acceptance, at the version the screen showed
-   */
-  items: Array<SiteAcceptance>;
-};
-
-/**
- * A required acceptance the screen showed: the item's key and the label of the version shown
- */
-export type SiteAcceptance = {
-  key: SignupItemKey;
-  /**
-   * The label of the version the screen showed
-   */
-  version: LegalDocumentLabel;
 };
 
 /**
@@ -11543,14 +11521,6 @@ export type SiteUserResource = {
    */
   signupSurveyDue: boolean;
   /**
-   * The required acceptances whose current version the User has not accepted, in the order of
-   * the sign-up form (ADR 0062). While any is listed, every operation that is not marked
-   * `x-allowed-while-acceptance-pending` refuses the User with 403 `acceptance_pending`; the app
-   * shows the texts and accepts them with `acceptPending` before any other page. Empty for a User
-   * who holds every current version.
-   */
-  acceptancesPending: Array<SiteSignupItem>;
-  /**
    * Creation timestamp
    */
   createdAt: Timestamp;
@@ -15179,36 +15149,6 @@ export type SiteUserUpdateMeResponses = {
 };
 
 export type SiteUserUpdateMeResponse = SiteUserUpdateMeResponses[keyof SiteUserUpdateMeResponses];
-
-export type SiteUserAcceptPendingData = {
-  body: SiteAcceptPendingInput;
-  path?: never;
-  query?: never;
-  url: '/me/acceptances';
-};
-
-export type SiteUserAcceptPendingErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
-   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
-   * as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteUserAcceptPendingError = SiteUserAcceptPendingErrors[keyof SiteUserAcceptPendingErrors];
-
-export type SiteUserAcceptPendingResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteUserResource;
-};
-
-export type SiteUserAcceptPendingResponse = SiteUserAcceptPendingResponses[keyof SiteUserAcceptPendingResponses];
 
 export type SiteUserDeleteUserData = {
   body: SiteDeleteUserInput;

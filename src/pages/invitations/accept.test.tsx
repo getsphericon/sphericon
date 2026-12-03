@@ -9,7 +9,6 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import { SignupItemKind } from '../../generated/site/types.gen.ts'
 import type { SiteInvitationLookupResult } from '../../generated/site/types.gen.ts'
-import { Route as acceptanceRoute } from '../../routes/acceptance.tsx'
 import { Route as acceptInvitationRoute } from '../../routes/invitations/$token.tsx'
 import { Route as loginRoute } from '../../routes/login.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -256,15 +255,4 @@ test('a provider sign-in refused for the invited address says so on the invitati
   await expect
     .element(screen.getByText(/This invitation is for a different email address/))
     .toBeInTheDocument()
-})
-
-test('a signed-in invitee with an acceptance pending is sent to the acceptance screen, to come back', async () => {
-  worker.use(
-    handleSiteWorkspacesList(() => problem(403, { code: 'acceptance_pending' })),
-    handleSitePublicInvitationsLookup({ body: invite }),
-  )
-  const { router } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
-
-  await expect.poll(() => router.state.location.pathname).toBe(acceptanceRoute.to)
-  expect(router.state.location.search).toEqual({ redirect: MOUNT.initialPath })
 })

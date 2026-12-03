@@ -155,8 +155,7 @@ type Invoker interface {
 	SiteAuthLogin(ctx context.Context, request *SiteLoginInput) (*SiteLoginResultHeaders, error)
 	// SiteAuthLogout invokes SiteAuth_logout operation.
 	//
-	// End the session on this browser: clears the session cookie. Answered while an acceptance is pending
-	// (ADR 0062), so a gated User can sign out.
+	// End the session on this browser: clears the session cookie.
 	//
 	// POST /auth/logout
 	SiteAuthLogout(ctx context.Context) (*SiteAuthLogoutNoContent, error)
@@ -909,15 +908,14 @@ type Invoker interface {
 	// SiteLegalDocumentsGet invokes SiteLegalDocuments_get operation.
 	//
 	// The current version of a Sign-up item's Legal document, for its public page. Public. 404 for an
-	// unknown or deleted item and for one with no published version. Answered while an acceptance is
-	// pending, for the screen that shows the new texts (ADR 0062).
+	// unknown or deleted item and for one with no published version.
 	//
 	// GET /legal-documents/{key}
 	SiteLegalDocumentsGet(ctx context.Context, params SiteLegalDocumentsGetParams) (*SiteLegalDocument, error)
 	// SiteLegalDocumentsSignupItems invokes SiteLegalDocuments_signupItems operation.
 	//
 	// The Sign-up items in effect: those not deleted that have a published version, with that version's
-	// label. Public; empty when the Instance has none. Answered while an acceptance is pending (ADR 0062).
+	// label. Public; empty when the Instance has none.
 	//
 	// GET /signup-items
 	SiteLegalDocumentsSignupItems(ctx context.Context) (*SiteSignupItemList, error)
@@ -1259,8 +1257,7 @@ type Invoker interface {
 	SiteSecondFactorDisable(ctx context.Context, request *SiteSecondFactorDisableInput) (*SiteSecondFactorDisableNoContent, error)
 	// SiteSecondFactorGetStatus invokes SiteSecondFactor_getStatus operation.
 	//
-	// The authenticated User's Second factor status. Answered while an acceptance is pending, for the
-	// account deletion form (ADR 0062).
+	// The authenticated User's Second factor status.
 	//
 	// GET /me/second-factor
 	SiteSecondFactorGetStatus(ctx context.Context) (*SiteSecondFactorStatus, error)
@@ -1568,16 +1565,6 @@ type Invoker interface {
 	//
 	// GET /workspaces/{workspaceId}/transactional-emails
 	SiteTransactionalEmailsList(ctx context.Context, params SiteTransactionalEmailsListParams) (*SiteTransactionalEmailsListOK, error)
-	// SiteUserAcceptPending invokes SiteUser_acceptPending operation.
-	//
-	// Accept every required acceptance pending for the User (ADR 0062): each is recorded accepted with the
-	// source re-acceptance, and the next request is no longer refused. The body names each pending item at
-	// the version the screen showed; 422 when one is missing or its version is no longer the current one
-	// (a newer version was published meanwhile), and nothing is recorded. With nothing pending it records
-	// nothing.
-	//
-	// POST /me/acceptances
-	SiteUserAcceptPending(ctx context.Context, request *SiteAcceptPendingInput) (*SiteUserResource, error)
 	// SiteUserDeleteUser invokes SiteUser_deleteUser operation.
 	//
 	// Delete the User, immediately and irreversibly (User deletion, ADR 0050): every Membership, Linked
@@ -1694,9 +1681,7 @@ type Invoker interface {
 	//
 	// Delete a Workspace (Owner only). The typed name must equal the Workspace's name, else 422. The
 	// Workspace is frozen at once and hidden: it answers 404 on its paths and leaves every Member's list;
-	// an Owner restores it within 30 days. Recorded as an Audit entry. Answered while an acceptance is
-	// pending (ADR 0062), so a User who solely owns a Workspace can delete it and then their account; the
-	// Two-factor requirement still applies.
+	// an Owner restores it within 30 days. Recorded as an Audit entry.
 	//
 	// POST /workspaces/{workspaceId}/delete
 	SiteWorkspacesDelete(ctx context.Context, request *SiteDeleteWorkspaceInput, params SiteWorkspacesDeleteParams) (*SiteDeletedWorkspaceResource, error)
@@ -1767,8 +1752,7 @@ type Invoker interface {
 	// SiteWorkspacesListDeleted invokes SiteWorkspaces_listDeleted operation.
 	//
 	// List the Workspaces in their deletion window that the authenticated User owns, with the date their
-	// data will be erased. Answered while an acceptance is pending, for the account deletion form (ADR
-	// 0062).
+	// data will be erased.
 	//
 	// GET /workspaces/deleted
 	SiteWorkspacesListDeleted(ctx context.Context) ([]SiteDeletedWorkspaceResource, error)
@@ -4777,8 +4761,7 @@ func (c *Client) sendSiteAuthLogin(ctx context.Context, request *SiteLoginInput)
 
 // SiteAuthLogout invokes SiteAuth_logout operation.
 //
-// End the session on this browser: clears the session cookie. Answered while an acceptance is pending
-// (ADR 0062), so a gated User can sign out.
+// End the session on this browser: clears the session cookie.
 //
 // POST /auth/logout
 func (c *Client) SiteAuthLogout(ctx context.Context) (*SiteAuthLogoutNoContent, error) {
@@ -19695,8 +19678,7 @@ func (c *Client) sendSiteJoinDomainsVerify(ctx context.Context, params SiteJoinD
 // SiteLegalDocumentsGet invokes SiteLegalDocuments_get operation.
 //
 // The current version of a Sign-up item's Legal document, for its public page. Public. 404 for an
-// unknown or deleted item and for one with no published version. Answered while an acceptance is
-// pending, for the screen that shows the new texts (ADR 0062).
+// unknown or deleted item and for one with no published version.
 //
 // GET /legal-documents/{key}
 func (c *Client) SiteLegalDocumentsGet(ctx context.Context, params SiteLegalDocumentsGetParams) (*SiteLegalDocument, error) {
@@ -19798,7 +19780,7 @@ func (c *Client) sendSiteLegalDocumentsGet(ctx context.Context, params SiteLegal
 // SiteLegalDocumentsSignupItems invokes SiteLegalDocuments_signupItems operation.
 //
 // The Sign-up items in effect: those not deleted that have a published version, with that version's
-// label. Public; empty when the Instance has none. Answered while an acceptance is pending (ADR 0062).
+// label. Public; empty when the Instance has none.
 //
 // GET /signup-items
 func (c *Client) SiteLegalDocumentsSignupItems(ctx context.Context) (*SiteSignupItemList, error) {
@@ -26036,8 +26018,7 @@ func (c *Client) sendSiteSecondFactorDisable(ctx context.Context, request *SiteS
 
 // SiteSecondFactorGetStatus invokes SiteSecondFactor_getStatus operation.
 //
-// The authenticated User's Second factor status. Answered while an acceptance is pending, for the
-// account deletion form (ADR 0062).
+// The authenticated User's Second factor status.
 //
 // GET /me/second-factor
 func (c *Client) SiteSecondFactorGetStatus(ctx context.Context) (*SiteSecondFactorStatus, error) {
@@ -33315,126 +33296,6 @@ func (c *Client) sendSiteTransactionalEmailsList(ctx context.Context, params Sit
 	return result, nil
 }
 
-// SiteUserAcceptPending invokes SiteUser_acceptPending operation.
-//
-// Accept every required acceptance pending for the User (ADR 0062): each is recorded accepted with the
-// source re-acceptance, and the next request is no longer refused. The body names each pending item at
-// the version the screen showed; 422 when one is missing or its version is no longer the current one
-// (a newer version was published meanwhile), and nothing is recorded. With nothing pending it records
-// nothing.
-//
-// POST /me/acceptances
-func (c *Client) SiteUserAcceptPending(ctx context.Context, request *SiteAcceptPendingInput) (*SiteUserResource, error) {
-	res, err := c.sendSiteUserAcceptPending(ctx, request)
-	return res, err
-}
-
-func (c *Client) sendSiteUserAcceptPending(ctx context.Context, request *SiteAcceptPendingInput) (res *SiteUserResource, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteUser_acceptPending"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/me/acceptances"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteUserAcceptPendingOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [1]string
-	pathParts[0] = "/me/acceptances"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeSiteUserAcceptPendingRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, SiteUserAcceptPendingOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeSiteUserAcceptPendingResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
 // SiteUserDeleteUser invokes SiteUser_deleteUser operation.
 //
 // Delete the User, immediately and irreversibly (User deletion, ADR 0050): every Membership, Linked
@@ -35501,9 +35362,7 @@ func (c *Client) sendSiteWorkspacesCreate(ctx context.Context, request *SiteCrea
 //
 // Delete a Workspace (Owner only). The typed name must equal the Workspace's name, else 422. The
 // Workspace is frozen at once and hidden: it answers 404 on its paths and leaves every Member's list;
-// an Owner restores it within 30 days. Recorded as an Audit entry. Answered while an acceptance is
-// pending (ADR 0062), so a User who solely owns a Workspace can delete it and then their account; the
-// Two-factor requirement still applies.
+// an Owner restores it within 30 days. Recorded as an Audit entry.
 //
 // POST /workspaces/{workspaceId}/delete
 func (c *Client) SiteWorkspacesDelete(ctx context.Context, request *SiteDeleteWorkspaceInput, params SiteWorkspacesDeleteParams) (*SiteDeletedWorkspaceResource, error) {
@@ -36844,8 +36703,7 @@ func (c *Client) sendSiteWorkspacesList(ctx context.Context) (res []SiteWorkspac
 // SiteWorkspacesListDeleted invokes SiteWorkspaces_listDeleted operation.
 //
 // List the Workspaces in their deletion window that the authenticated User owns, with the date their
-// data will be erased. Answered while an acceptance is pending, for the account deletion form (ADR
-// 0062).
+// data will be erased.
 //
 // GET /workspaces/deleted
 func (c *Client) SiteWorkspacesListDeleted(ctx context.Context) ([]SiteDeletedWorkspaceResource, error) {

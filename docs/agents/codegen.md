@@ -24,7 +24,7 @@ packages/emaildoc (pinned @react-email/editor) ──esbuild──▶ internal/k
 openapi/service (`x-required-scopes` per operation, from `@requiresServiceScopes`) ──tools/scopegen──▶ ee/api/staff/service_scopes_gen.go (`ServiceOperationScopes`)
 openapi/external (`x-required-scopes` per operation, from `@requiresScopes`) ──tools/scopegen──▶ internal/api/auth/external_scopes_gen.go (`ExternalOperationScopes`)
 openapi/external (`x-required-permissions` from `@requiresPermissions`, optional per operation: what a Connection's User must hold) ──tools/scopegen──▶ internal/api/auth/external_permissions_gen.go (`ExternalOperationPermissions`)
-openapi/site (`x-required-permissions`, `x-allowed-while-withheld`, `x-allowed-while-acceptance-pending` per operation, from `@requiresPermissions`, `@allowedWhileWithheld`, `@allowedWhileAcceptancePending`) ──tools/scopegen──▶ internal/api/site/access_gen.go (`operationAccess`)
+openapi/site (`x-required-permissions`, `x-allowed-while-withheld` per operation, from `@requiresPermissions`, `@allowedWhileWithheld`) ──tools/scopegen──▶ internal/api/site/access_gen.go (`operationAccess`)
 openapi/site (`x-grant-permissions` on each grantable scope enum, from `@grantable` and `@grantedWith`) ──tools/scopegen──▶ internal/domain/identity/memberships/grant_permissions_gen.go (`GrantPermissions`)
 openapi/site (`Permission` enum) ──tools/scopegen──▶ internal/domain/identity/memberships/permissions_gen.go (`Permission` and its `Perm…` constants)
 openapi/external (`Effect` enum) ──tools/scopegen──▶ internal/mcpserver/effect_gen.go (the effect of each MCP tool)
@@ -162,18 +162,18 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
 - **Contract decorators** (ADR 0069): every `x-*` extension a Go reader depends on is written by
   a typed decorator, never by a raw `@extension`, which `tsp compile` refuses for these keys.
 
-  | Decorator                                                                                              | Extension                | Declared in                      |
-  | ------------------------------------------------------------------------------------------------------ | ------------------------ | -------------------------------- |
-  | `@requiresPermissions(#[Permission.…])`                                                                | `x-required-permissions` | `common/permissions.tsp`         |
-  | `@requiresScopes(#[ApiTokenScope.…])`                                                                  | `x-required-scopes`      | `common/scopes.tsp`              |
-  | `@requiresServiceScopes(#[ServiceScope.…])`                                                            | `x-required-scopes`      | `service/resources/identity.tsp` |
-  | `@grantable` on an enum, `@grantedWith(Permission.…)` on a member                                      | `x-grant-permissions`    | `common/scopes.tsp`              |
-  | `@allowedWhileWithheld`, `@allowedWhileAcceptancePending`                                              | `x-allowed-while-…`      | `lib/main.tsp`                   |
-  | `@rateLimited("login" \| "forgot_password" \| "human")` on an operation                                | `x-rate-limit`           | `lib/main.tsp`                   |
-  | `@untrusted`                                                                                           | `x-untrusted`            | `lib/main.tsp`                   |
-  | `@effect(Effect.…)`                                                                                    | `x-effect`               | `lib/effect.tsp`                 |
-  | `@mcp(#{ hidden?, name? })`                                                                            | `x-mcp`                  | `lib/main.tsp`                   |
-  | `@everyOperationDeclares("scopes" \| "workspacePermissions" \| "problem" \| "effect", …)` on a surface | (a check)                | `lib/main.tsp`                   |
+  | Decorator                                                                                              | Extension                  | Declared in                      |
+  | ------------------------------------------------------------------------------------------------------ | -------------------------- | -------------------------------- |
+  | `@requiresPermissions(#[Permission.…])`                                                                | `x-required-permissions`   | `common/permissions.tsp`         |
+  | `@requiresScopes(#[ApiTokenScope.…])`                                                                  | `x-required-scopes`        | `common/scopes.tsp`              |
+  | `@requiresServiceScopes(#[ServiceScope.…])`                                                            | `x-required-scopes`        | `service/resources/identity.tsp` |
+  | `@grantable` on an enum, `@grantedWith(Permission.…)` on a member                                      | `x-grant-permissions`      | `common/scopes.tsp`              |
+  | `@allowedWhileWithheld`                                                                                | `x-allowed-while-withheld` | `lib/main.tsp`                   |
+  | `@rateLimited("login" \| "forgot_password" \| "human")` on an operation                                | `x-rate-limit`             | `lib/main.tsp`                   |
+  | `@untrusted`                                                                                           | `x-untrusted`              | `lib/main.tsp`                   |
+  | `@effect(Effect.…)`                                                                                    | `x-effect`                 | `lib/effect.tsp`                 |
+  | `@mcp(#{ hidden?, name? })`                                                                            | `x-mcp`                    | `lib/main.tsp`                   |
+  | `@everyOperationDeclares("scopes" \| "workspacePermissions" \| "problem" \| "effect", …)` on a surface | (a check)                  | `lib/main.tsp`                   |
 
   A decorator typed by a contract enum is declared beside it; `lib/decorators.ts` implements them
   all and checks, in `$onValidate`, what each surface's operations must declare. `tools/scopegen`

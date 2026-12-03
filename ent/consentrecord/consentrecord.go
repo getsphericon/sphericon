@@ -118,7 +118,6 @@ const (
 	SourceSignUpForm      Source = "sign_up_form"
 	SourceProviderScreen  Source = "provider_screen"
 	SourceInvitation      Source = "invitation"
-	SourceReAcceptance    Source = "re_acceptance"
 	SourceAccountSettings Source = "account_settings"
 )
 
@@ -129,7 +128,7 @@ func (s Source) String() string {
 // SourceValidator is a validator for the "source" field enum values. It is called by the builders before save.
 func SourceValidator(s Source) error {
 	switch s {
-	case SourceSignUpForm, SourceProviderScreen, SourceInvitation, SourceReAcceptance, SourceAccountSettings:
+	case SourceSignUpForm, SourceProviderScreen, SourceInvitation, SourceAccountSettings:
 		return nil
 	default:
 		return fmt.Errorf("consentrecord: invalid enum value for source field: %q", s)
@@ -230,5 +229,5 @@ func (Decision) Values() []string {
 
 // Values is every value of the Source enum, in the schema's order.
 func (Source) Values() []string {
-	return []string{"sign_up_form", "provider_screen", "invitation", "re_acceptance", "account_settings"}
+	return []string{"sign_up_form", "provider_screen", "invitation", "account_settings"}
 }

@@ -8,9 +8,9 @@ import (
 )
 
 // operationAccess is what each operation of /site declares in the contract: whether it
-// addresses a Workspace, the Permissions its caller's Role must hold there, whether the
-// Two-factor requirement lets a withheld caller through, and whether a User with a required
-// acceptance pending may call it. An operation with no entry is refused to everyone.
+// addresses a Workspace, the Permissions its caller's Role must hold there and whether the
+// Two-factor requirement lets a withheld caller through. An operation with no entry is
+// refused to everyone.
 var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteAnalyticsClicksByLinkOperation:                  {workspace: true},
 	siteapi.SiteAnalyticsDeliverabilityOperation:                {workspace: true},
@@ -30,7 +30,7 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteAuthConfirmEmailChangeOperation:                 {},
 	siteapi.SiteAuthForgotPasswordOperation:                     {},
 	siteapi.SiteAuthLoginOperation:                              {},
-	siteapi.SiteAuthLogoutOperation:                             {whileAcceptancePending: true},
+	siteapi.SiteAuthLogoutOperation:                             {},
 	siteapi.SiteAuthResendVerificationOperation:                 {},
 	siteapi.SiteAuthResetPasswordOperation:                      {},
 	siteapi.SiteAuthSecondFactorOperation:                       {},
@@ -130,8 +130,8 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteJoinDomainsListOperation:                        {workspace: true, permissions: []memberships.Permission{memberships.PermJoinDomainsManage}},
 	siteapi.SiteJoinDomainsRemoveOperation:                      {workspace: true, permissions: []memberships.Permission{memberships.PermJoinDomainsManage}},
 	siteapi.SiteJoinDomainsVerifyOperation:                      {workspace: true, permissions: []memberships.Permission{memberships.PermJoinDomainsManage}},
-	siteapi.SiteLegalDocumentsGetOperation:                      {whileAcceptancePending: true},
-	siteapi.SiteLegalDocumentsSignupItemsOperation:              {whileAcceptancePending: true},
+	siteapi.SiteLegalDocumentsGetOperation:                      {},
+	siteapi.SiteLegalDocumentsSignupItemsOperation:              {},
 	siteapi.SiteLiveEventsListOperation:                         {workspace: true},
 	siteapi.SiteMembershipsDeleteOperation:                      {workspace: true, permissions: []memberships.Permission{memberships.PermMembersManage}},
 	siteapi.SiteMembershipsListOperation:                        {workspace: true},
@@ -177,7 +177,7 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteSchemaApplyMigrationsOperation:                  {},
 	siteapi.SiteSecondFactorConfirmEnrollmentOperation:          {},
 	siteapi.SiteSecondFactorDisableOperation:                    {},
-	siteapi.SiteSecondFactorGetStatusOperation:                  {whileAcceptancePending: true},
+	siteapi.SiteSecondFactorGetStatusOperation:                  {},
 	siteapi.SiteSecondFactorRegenerateRecoveryCodesOperation:    {},
 	siteapi.SiteSecondFactorStartEnrollmentOperation:            {},
 	siteapi.SiteSegmentContactsListOperation:                    {workspace: true},
@@ -223,11 +223,10 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteTrackingDomainsSetOperation:                     {workspace: true, permissions: []memberships.Permission{memberships.PermTrackingDomainsManage}},
 	siteapi.SiteTrackingDomainsVerifyOperation:                  {workspace: true, permissions: []memberships.Permission{memberships.PermTrackingDomainsManage}},
 	siteapi.SiteTransactionalEmailsListOperation:                {workspace: true},
-	siteapi.SiteUserAcceptPendingOperation:                      {whileAcceptancePending: true},
-	siteapi.SiteUserDeleteUserLinkOperation:                     {whileAcceptancePending: true},
-	siteapi.SiteUserDeleteUserOperation:                         {whileAcceptancePending: true},
+	siteapi.SiteUserDeleteUserLinkOperation:                     {},
+	siteapi.SiteUserDeleteUserOperation:                         {},
 	siteapi.SiteUserEmailChangeOperation:                        {},
-	siteapi.SiteUserGetMeOperation:                              {whileAcceptancePending: true},
+	siteapi.SiteUserGetMeOperation:                              {},
 	siteapi.SiteUserSignOutEverywhereOperation:                  {},
 	siteapi.SiteUserUpdateMeOperation:                           {},
 	siteapi.SiteWebhooksCreateOperation:                         {workspace: true, permissions: []memberships.Permission{memberships.PermWebhooksManage}},
@@ -239,7 +238,7 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteWebhooksUpdateOperation:                         {workspace: true, permissions: []memberships.Permission{memberships.PermWebhooksManage}},
 	siteapi.SiteWorkspacesAccountLinkOperation:                  {workspace: true, permissions: []memberships.Permission{memberships.PermAccountLinkOpen}},
 	siteapi.SiteWorkspacesCreateOperation:                       {},
-	siteapi.SiteWorkspacesDeleteOperation:                       {workspace: true, permissions: []memberships.Permission{memberships.PermWorkspaceDelete}, whileAcceptancePending: true},
+	siteapi.SiteWorkspacesDeleteOperation:                       {workspace: true, permissions: []memberships.Permission{memberships.PermWorkspaceDelete}},
 	siteapi.SiteWorkspacesGetConfirmationEmailOperation:         {workspace: true, permissions: []memberships.Permission{memberships.PermWorkspaceUpdate}},
 	siteapi.SiteWorkspacesGetControlGroupOperation:              {workspace: true},
 	siteapi.SiteWorkspacesGetControlGroupReportOperation:        {workspace: true},
@@ -248,7 +247,7 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteWorkspacesGetSendingRulesOperation:              {workspace: true},
 	siteapi.SiteWorkspacesLeaveOperation:                        {workspace: true},
 	siteapi.SiteWorkspacesLiftSecondFactorRequirementOperation:  {workspace: true, permissions: []memberships.Permission{memberships.PermSecondFactorManage}, whileWithheld: true},
-	siteapi.SiteWorkspacesListDeletedOperation:                  {whileAcceptancePending: true},
+	siteapi.SiteWorkspacesListDeletedOperation:                  {},
 	siteapi.SiteWorkspacesListOperation:                         {},
 	siteapi.SiteWorkspacesReplaceSendingRulesOperation:          {workspace: true, permissions: []memberships.Permission{memberships.PermWorkspaceUpdate}},
 	siteapi.SiteWorkspacesRequireSecondFactorOperation:          {workspace: true, permissions: []memberships.Permission{memberships.PermSecondFactorManage}},

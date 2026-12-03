@@ -44,7 +44,6 @@ export const worker = setupWorker(
       timezone: null,
       regionalFormat: null,
       signupSurveyDue: false,
-      acceptancesPending: [],
       createdAt: TIMESTAMPS.createdAt,
     },
   }),

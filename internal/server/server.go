@@ -175,7 +175,7 @@ func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, client *ent.C
 
 // ExternalSecurity is the Bearer-token handler of /api and of /mcp, which rides the same token
 // auth: built from the external API's Deps and the admission of a User's own token, so both meet
-// the same acceptance gate and the same clock.
+// the same Two-factor requirement and the same clock.
 func ExternalSecurity(client *ent.Client, admit *admission.Module, deps apiexternal.Deps) *apiauth.ExternalSecurityHandler {
 	return apiauth.NewExternalSecurityHandler(apiauth.ExternalSecurityDeps{
 		Ent: client, Bus: deps.Bus, Admission: admit, Clock: deps.Clock,

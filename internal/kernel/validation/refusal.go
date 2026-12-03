@@ -24,8 +24,7 @@ const (
 	// KindDenied is a caller with a valid credential that does not get the step: a Role without the
 	// Permission it needs (CodePermissionRequired, ADR 0061), a proof not given (the current password,
 	// a fresh identity proof, a Passkey of their own), an address not proven yet
-	// (CodeEmailVerificationRequired, ADR 0030), a required acceptance pending
-	// (CodeAcceptancePending, ADR 0062), a User the Two-factor requirement withholds
+	// (CodeEmailVerificationRequired, ADR 0030), a User the Two-factor requirement withholds
 	// (CodeSecondFactorRequired, ADR 0020), or not the one the subject is for.
 	KindDenied
 	// KindUnauthorized is a sign-in that does not hold: a wrong address or password, a

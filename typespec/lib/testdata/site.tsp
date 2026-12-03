@@ -22,7 +22,6 @@ op contacts(@path workspaceId: int64): void;
 
 @route("/me")
 @get
-@allowedWhileAcceptancePending
 op me(): void;
 
 // expect-next-line: sphericon/permissions-missing

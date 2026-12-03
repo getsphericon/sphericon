@@ -45,7 +45,6 @@ import { trimmed, useSchemaForm } from '../resources/schemaForm.ts'
 import { Route as consoleSignupItemRoute } from '../routes/console/_authed/signup-items.$itemId.tsx'
 import { Route as consoleSignupItemsRoute } from '../routes/console/_authed/signup-items.index.tsx'
 import { Route as legalDocumentRoute } from '../routes/legal.$key.tsx'
-import { publishStopsUsers } from '../utils/signupItems.ts'
 import { formatDateTime } from './format.ts'
 
 const titleSchema = z.object({ title: trimmed(zSignupItemTitle) })
@@ -239,12 +238,10 @@ function DraftEditor({ item }: { item: StaffSignupItemResource }) {
   )
 }
 
-// Publish the saved draft under a label: an immutable version that takes effect at once. A new
-// version of a required acceptance in effect stops every User who has not accepted it (ADR 0062),
-// so it is published only once the Staff member confirms the warning.
+// Publish the saved draft under a label: an immutable version that sign-up asks for at once; Users
+// who signed up before are asked nothing (ADR 0062).
 function PublishForm({ item, unsaved }: { item: StaffSignupItemResource; unsaved: boolean }) {
   const { t } = useTranslation()
-  const confirm = useConfirmation()
   const form = useSchemaForm(publishSchema, { label: '' })
   const mutation = useResourceMutation({
     mutation: staffSignupItemsPublishMutation(),
@@ -252,22 +249,11 @@ function PublishForm({ item, unsaved }: { item: StaffSignupItemResource; unsaved
     errorTitle: t(($) => $.console.signupItem.publishError),
     onDone: () => form.reset(),
   })
-  const publish = (label: string) => mutation.mutate({ path: { id: item.id }, body: { label } })
-
   return (
     <form
-      onSubmit={form.onSubmit(({ label }) => {
-        if (!publishStopsUsers(item)) {
-          publish(label)
-          return
-        }
-        confirm({
-          title: t(($) => $.console.signupItem.publishWarningTitle),
-          description: t(($) => $.console.signupItem.publishWarning),
-          confirmLabel: t(($) => $.console.signupItem.publish),
-          onConfirm: () => publish(label),
-        })
-      })}
+      onSubmit={form.onSubmit(({ label }) =>
+        mutation.mutate({ path: { id: item.id }, body: { label } }),
+      )}
     >
       <Stack gap="xs">
         <Group align="flex-end">

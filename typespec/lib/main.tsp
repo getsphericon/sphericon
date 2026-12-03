@@ -25,9 +25,6 @@ extern dec untrusted(target: Reflection.ModelProperty);
 /** A User withheld by the Two-factor requirement may still call the operation in the Workspace (ADR 0020), as `x-allowed-while-withheld` */
 extern dec allowedWhileWithheld(target: Reflection.Operation);
 
-/** A User with a required acceptance pending may still call the operation (ADR 0062), as `x-allowed-while-acceptance-pending` */
-extern dec allowedWhileAcceptancePending(target: Reflection.Operation);
-
 /**
  * The server limits the operation per client address under the policy, as `x-rate-limit`: `login`,
  * one budget every step of a login shares; `forgot_password`, the reset requests'; `human`, a budget

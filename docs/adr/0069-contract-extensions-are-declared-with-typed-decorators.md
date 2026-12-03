@@ -6,8 +6,7 @@ status: accepted
 
 The contract carries what an operation needs beyond its HTTP shape as OpenAPI extensions that Go
 reads: the scopes and Permissions of [[0061-access-to-an-operation-is-declared-in-the-contract]],
-the marks of [[0020-session-expiry-epoch-and-two-step-login]] and
-[[0062-sign-up-items-the-operator-sets-and-every-decision-is-recorded]],
+the mark of [[0020-session-expiry-epoch-and-two-step-login]],
 the MCP projection and the untrusted fields of [[0016-mcp-surface-projection-of-external-api]].
 Each was written as a raw `@extension("x-…", value)`, which takes any key and any value: a
 misspelled key or a wrong value compiled, and was caught, if at all, by `tools/scopegen` or a Go test
@@ -18,7 +17,7 @@ operation would have exposed it as an MCP tool.
 
 - **Every extension a Go reader depends on is written by a decorator** (`@requiresPermissions`,
   `@requiresScopes`, `@requiresServiceScopes`, `@grantable` and `@grantedWith`,
-  `@allowedWhileWithheld`, `@allowedWhileAcceptancePending`, `@untrusted`, `@mcp`), typed by the
+  `@allowedWhileWithheld`, `@untrusted`, `@mcp`), typed by the
   contract's own enums where it names their members. The compiler refuses an unknown key, a value
   of the wrong type and a member of another enum; the decorator refuses what a type cannot say,
   such as an empty `@mcp` or a second declaration on the same target.

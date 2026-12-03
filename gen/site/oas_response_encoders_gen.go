@@ -3037,19 +3037,6 @@ func encodeSiteTransactionalEmailsListResponse(response *SiteTransactionalEmails
 	return nil
 }
 
-func encodeSiteUserAcceptPendingResponse(response *SiteUserResource, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
 func encodeSiteUserDeleteUserResponse(response *SiteUserDeleteUserNoContent, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Access-Control-Expose-Headers", "Set-Cookie")
 	// Encoding response headers.

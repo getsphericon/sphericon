@@ -168,8 +168,8 @@ or `AGENTS.md`.
     draft, the last Owner of a Workspace), its key is taken, or it lost a race. A taken key is the
     refusal its owner declares for the unique constraint (ADR 0106); an undeclared violation stays a
     500, with no fallback in `problem`. 401: no credential, or an invalid one (a sign-in that does not hold). 403: a
-    valid credential without the scope or Permission, a step the caller did not prove, an address
-    not proven yet, or a required acceptance pending (`acceptance_pending`). 428: an input only this
+    valid credential without the scope or Permission, a step the caller did not prove, or an address
+    not proven yet. 428: an input only this
     case needs is missing. 402: a capability the Instance's License does not include. 404: not found, or a Workspace the caller is not a member of. A
     refusal's kind is its status and nothing else; what a client tells apart within a status is the
     code the refusal is marked with (`Coded`, from the contract's `ProblemCode`). A handler

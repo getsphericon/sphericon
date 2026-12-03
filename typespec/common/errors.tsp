@@ -24,10 +24,6 @@ enum ProblemCode {
    * sends it: its start guard refuses to start instead */
   migrationsPending: "migrations_pending",
 
-  /** A required Sign-up item has a version the User has not accepted (ADR 0062): until they
-   * accept it, only the few operations marked `x-allowed-while-acceptance-pending` answer them */
-  acceptancePending: "acceptance_pending",
-
   /** The edit names a `revision` of the resource that is no longer the stored one (ADR 0119):
    * someone changed the resource since it was read. Nothing was written; the client reads the
    * resource again and decides */
