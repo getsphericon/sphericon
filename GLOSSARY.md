@@ -644,6 +644,14 @@ an open is measured. Turning it to `dont_track` withdraws the tracking of the me
 to every Destination with no `granted`, and keeps what was recorded of them.
 _Avoid_: Tracking mode, privacy mode
 
+**Withdrawal tombstone**:
+The id of an Outbound message whose tracking was withdrawn, which message retention keeps when it
+deletes the message, in the same transaction: the message's click Events stay as they were recorded,
+and the tombstone says a click of it credits no Order once the message is gone. Event retention
+deletes it with the Events by the same cutoff, as every click that names its message is older.
+_Avoid_: Withdrawn message (the message itself), tombstone alone (a **User tombstone** and the row an
+erased Workspace leaves are tombstones too)
+
 ### Sending
 
 **Broadcast**:
@@ -1209,7 +1217,8 @@ refer to (a Template, a Brand kit, a Webhook endpoint, a Membership, an Invitati
 outright, and so is a Tag unless it is in **Definition use**. Fact rows (Events, Outbound
 messages, Audit entries, Suppressions) are neither discarded nor deleted: only Retention and erasure
 remove them.
-_Avoid_: Archive, soft delete, trash, tombstone (a tombstone is the row an erased Workspace leaves)
+_Avoid_: Archive, soft delete, trash, tombstone (a tombstone is what a removed row leaves: the row an
+erased Workspace leaves, a **User tombstone**, a **Withdrawal tombstone**)
 
 **Unchecked operation**:
 A write of a domain module whose check needs what the module may not call (a module of a higher

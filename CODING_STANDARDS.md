@@ -146,6 +146,14 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   `perRecipientAmounts`, the one sum, grouped by the key its caller chooses (an id column, or the
   credit's version and Step); the third refuses a sum in that file whose
   `ordermovement.HasOrderWith` leaves `countsPerRecipient()` out.
+- **Rule 6, `checkRevenuePerRecipient` (TypeSpec) and `revenue-per-recipient-value` (ast-grep).** A
+  Revenue per recipient is one model in the contract and has one reader on screen (ADR 0191). The
+  contract check (`typespec/lib/decorators.ts`, run by `tsp compile`) refuses a property named for a
+  per-recipient figure (`perRecipientName`) whose type is not the `RevenuePerRecipient` model, or
+  the model or null, so no surface ships a bare number; the ast-grep rule refuses a read of such a
+  figure's `value` in `src/` outside `RevenuePerRecipientFigure`, which formats it in the Reporting
+  currency, shows a dash for null and says while the figure still accrues. Both read the same
+  words, which a test of `typespec/lib` keeps in step.
 - **Rule 7, a state is moved by a conditional write.** Each state-shaped field in `ent/schema` carries `schema.Machine()`, `schema.Latch()` or `schema.Attribute(reason)`, a `schema.State` (`ent/schema/state.go`, ADR 0109); the generation (`internal/entgen`) fails on a `_at` field, a `status` or `state` enum or a bool without one. It generates the machine and latch fields into `ent/stateform.go`, with the methods of the update and upsert builders that set or clear each (`SetsState_<Type>_<Method>`, `ClearsState_<Type>_<Method>`, the manifest of roles), and the analyzer `statemoment` reads them, never a method's name: a machine field is set or cleared only inside the `Write` of a `lifecycle.Storage{...}` literal, with a `.Where(...)` on the state it leaves (a machine constructor takes the `lifecycle.Storage` from its caller, as `newMachine` of `secondfactors` does), and a latch only inside the closure passed to `lifecycle.Latch`, conditioned on `<Field>IsNil()`, and never cleared. A lost race is `lifecycle.ErrInvalidTransition`, which the caller handles. Creation, the generated `ent` package and test code (the harness included) are not checked.
 - **Rule 10, `testwrites`.** A call that starts a create through ent (`Create`, `CreateBulk`, `MapCreateBulk` of the
   raw client, a transaction's client or a scoped wrapper: a method the manifest of roles gives the role Start

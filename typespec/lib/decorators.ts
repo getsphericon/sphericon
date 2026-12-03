@@ -942,19 +942,22 @@ function checkRevenuePerRecipient(program: Program) {
   })
 }
 
-// Camel-case words, as in the console's open-figure-value rule.
-export const openFigureName =
-  /(?:^(?:opened|opens)(?:$|[A-Z])|(?:Opened|Opens)(?:$|[A-Z])|(?:^open|Open)Rate(?:$|[A-Z]))/
+/** A name any of the given ones matches. */
+function anyName(...names: RegExp[]): RegExp {
+  return new RegExp(names.map((name) => name.source).join('|'))
+}
 
+// The words of an open figure, as in the console's open-figure-value rule.
+export const openFigureName = anyName(
+  camelWords('opened'),
+  camelWords('opens'),
+  camelWords('open', 'rate'),
+)
+
+/** Refuses a bare number for an open figure: it carries its confidence (ADR 0189). */
 function checkOpenFigures(program: Program) {
-  visitDeclarations(program, (property) => {
-    if (property.kind !== 'ModelProperty' || !openFigureName.test(property.name)) {
-      return
-    }
-    const type = property.type
-    const variants = type.kind === 'Union' ? [...type.variants.values()].map((v) => v.type) : [type]
-    const nonNull = variants.filter((v) => !isNullType(v))
-    if (nonNull.length > 0 && nonNull.every((v) => isNumericType(program, v))) {
+  visitNamedProperties(program, openFigureName, (property, types) => {
+    if (types.length > 0 && types.every((type) => isNumericType(program, type))) {
       report(program, { code: 'open-figure', target: property, format: { name: property.name } })
     }
   })

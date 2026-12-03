@@ -1,12 +1,12 @@
 id: revenue-per-recipient-value
 language: Tsx
 severity: error
-message: >-
-  Display a Revenue per recipient through RevenuePerRecipientFigure (ADR 0191): it formats the
-  value in the Reporting currency, shows a dash for null and says while the figure still accrues.
+message: "rule 6: a Revenue per recipient's value is read outside RevenuePerRecipientFigure; fix: render the figure with <RevenuePerRecipientFigure figure={...} /> (src/components/RevenuePerRecipientFigure.tsx), the one reader of its value"
 note: >-
-  A per-recipient figure is the RevenuePerRecipient model; its words are the ones the contract
-  check refuses on any other type (typespec/lib/decorators.ts, perRecipientName).
+  RevenuePerRecipientFigure shows every Revenue per recipient (ADR 0191): it formats the value in
+  the Reporting currency, shows a dash for null and says while the figure still accrues. A
+  per-recipient figure is the RevenuePerRecipient model; its words are the ones the contract check
+  refuses on any other type (typespec/lib/decorators.ts, perRecipientName).
 utils:
   per-recipient-name:
     regex: '(?:^per|Per)Recipient(?:$|[A-Z])'
