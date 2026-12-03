@@ -1,0 +1,36 @@
+id: per-recipient-from-counted-credits
+language: Go
+severity: error
+message: "rule 6: a per-recipient amount (orders.Counted, orders.PerRecipient or orders.MessageAmount) is built outside the Orders module's sum of the credits it counts; fix: read it from orders.HistoryFigures.PerRecipient, orders.Amounts.PerRecipient or orders.Revenues.ByMessage, or add the read to internal/domain/contacts/orders/perrecipient.go over perRecipientAmounts"
+note: >-
+  Every per-recipient amount is summed from the credits countsPerRecipient selects
+  (internal/domain/contacts/orders/perrecipient.go, ADR 0191): a credit whose message's tracking a
+  default withdrew counts in none, though the attributed revenue keeps it. A value built from any
+  other amount (the attributed revenue of figures.Of, a sum of its own) would count that credit, so
+  only that file builds one, and no package outside the Orders module names an orders.Counted. The
+  Orders module's own tests build one to check the arithmetic, and the zero value is no amount.
+rule:
+  any:
+    - kind: composite_literal
+      all:
+        - has:
+            field: type
+            regex: ^(orders\.)?(Counted|PerRecipient|MessageAmount)$
+        - has:
+            field: body
+            has:
+              any:
+                - kind: keyed_element
+                - kind: literal_element
+    # The numerator itself is named nowhere outside the Orders module: a zero value filled field by
+    # field is a literal by other means.
+    - kind: qualified_type
+      regex: ^orders\.Counted$
+files:
+  - '**/*.go'
+ignores:
+  - ent/**
+  - gen/**
+  - '**/*_gen.go'
+  - internal/domain/contacts/orders/perrecipient.go
+  - internal/domain/contacts/orders/*_test.go

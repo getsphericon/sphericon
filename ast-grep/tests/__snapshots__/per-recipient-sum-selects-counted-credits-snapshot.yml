@@ -1,0 +1,22 @@
+id: per-recipient-sum-selects-counted-credits
+snapshots:
+  "func sum(s *ent.Scoped, cur string, of predicate.Order) *ent.OrderMovementQuery {\n\treturn s.OrderMovement().Query().Where(ordermovement.HasOrderWith(of, order.Currency(cur)))\n}\n":
+    labels:
+      - source: ordermovement.HasOrderWith(of, order.Currency(cur))
+        style: primary
+        start: 122
+        end: 173
+      - source: ordermovement.HasOrderWith
+        style: secondary
+        start: 122
+        end: 148
+  "func sum(s *ent.Scoped, cur string, of predicate.Order) *ent.OrderMovementQuery {\n\treturn s.OrderMovement().Query().Where(ordermovement.HasOrderWith(of, order.Currency(cur), creditedToMessages()))\n}\n":
+    labels:
+      - source: ordermovement.HasOrderWith(of, order.Currency(cur), creditedToMessages())
+        style: primary
+        start: 122
+        end: 195
+      - source: ordermovement.HasOrderWith
+        style: secondary
+        start: 122
+        end: 148

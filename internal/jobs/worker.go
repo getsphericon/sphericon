@@ -112,15 +112,15 @@ type Deps struct {
 	Workspaces *workspaces.Module
 	// MessageRetention deletes old Outbound messages, keeping their figures (ADR 0143).
 	MessageRetention *messageretention.UseCase
-	// EventRetention deletes the analytical Events, their receipts and the Rule Firings past the
-	// window (ADR 0019).
+	// EventRetention deletes the analytical Events, their receipts, the Rule Firings and the
+	// withdrawal tombstones past the window (ADR 0019).
 	EventRetention *eventretention.UseCase
 	Attention      *needsattentionreport.UseCase
 	// Endpoints delivers the queued webhook deliveries (the one module the test sends use too) and
 	// lists the Workspaces whose endpoints ask for a Needs attention transition.
 	Endpoints *webhookendpoints.Module
 	// TrackingWithdrawal reaches back from a refusal of tracking to its Destination's earlier
-	// messages (ADR 0120).
+	// messages, and withdraws the tracking a default turned to dont_track takes (ADR 0120).
 	TrackingWithdrawal *trackingwithdrawal.UseCase
 	// SendingDomains, JoinDomains and TrackingDomains re-check the published DNS of the domains
 	// (ADR 0010, ADR 0071); verified is a live property.
@@ -191,7 +191,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewObserveAttentionWorker(entClient, deps.Attention))
 	river.AddWorker(workers, NewPruneWorkspaceMessagesWorker(deps.MessageRetention))
 	// The withdrawal of tracking a default turned to dont_track queues (ADR 0120).
-	river.AddWorker(workers, NewWithdrawUngrantedWorker(entClient, mod))
+	river.AddWorker(workers, NewWithdrawUngrantedWorker(entClient, deps.TrackingWithdrawal))
 	// The consumers of the domain events (EventConsumers). Those that queue the work an event
 	// calls for queue it through the client itself, which exists once the workers are registered.
 	river.AddWorker(workers, NewBroadcastUnsubscribeEventWorker(entClient, deps.Broadcasts))

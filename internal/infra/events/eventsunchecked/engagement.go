@@ -15,7 +15,7 @@ import (
 
 // engagementActions are the opens and clicks the recorder publishes of an Outbound message: an email
 // open and click, a click of an SMS's or a Telegram message's Short tracked link.
-var engagementActions = slices.Concat([]string{systemevent.EmailOpened}, events.ClickActions)
+var engagementActions = slices.Concat([]string{systemevent.EmailOpened}, systemevent.ClickActions)
 
 // DeleteEngagementOf deletes the opens and clicks recorded of the Outbound messages, human and
 // machine, every repeat included: each Event of engagementActions that names one of them as its

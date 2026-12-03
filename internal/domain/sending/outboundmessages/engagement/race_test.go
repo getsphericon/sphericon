@@ -51,7 +51,7 @@ func TestAnOpenThatMeetsTheWithdrawalByTheDefaultWaitsAndRecordsNothing(t *testi
 	out := testhelper.Module[*outboundmessages.Module](env)
 
 	release := env.HoldOpen(t, env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped, _ events.Publisher) error {
-		_, err := out.WithdrawUngrantedIn(ctx, ts, outboundmessages.UngrantedWithdrawal{Before: time.Now(), Limit: outboundmessages.UngrantedBatch})
+		_, err := out.WithdrawUngrantedIn(ctx, ts, outboundmessages.UngrantedPage{Before: time.Now(), Limit: outboundmessages.UngrantedBatch})
 		return err
 	})
 	errs := env.QueueBehind(t, release, testhelper.Writer{Name: "open", Run: func() error {

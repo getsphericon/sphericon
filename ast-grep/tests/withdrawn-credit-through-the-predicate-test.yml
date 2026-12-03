@@ -1,0 +1,23 @@
+id: withdrawn-credit-through-the-predicate
+valid:
+  - |
+    func history(ctx context.Context, s *ent.Scoped, ids []int64) (HistoryFigures, error) {
+    	return history(ctx, s, ids, order.FieldBroadcastID, order.BroadcastIDIn(ids...))
+    }
+  - |
+    func withdrawn(m *ent.OutboundMessage) bool { return m.TrackingWithdrawnAt != nil }
+  - |
+    func mark(ctx context.Context, ts *ent.Scoped, ids []int64) error {
+    	return u.orders.MarkCreditsWithdrawn(ctx, ts, ids)
+    }
+invalid:
+  - |
+    func counted(s *ent.Scoped) *ent.OrderQuery {
+    	return s.Order().Query().Where(order.CreditedTrackingWithdrawnAtIsNil())
+    }
+  - |
+    func kept(o *ent.Order) bool { return o.CreditedTrackingWithdrawnAt == nil }
+  - |
+    func columns() []string { return []string{order.FieldCreditedTrackingWithdrawnAt} }
+  - |
+    func mark(u *ent.OrderUpdate, at time.Time) *ent.OrderUpdate { return u.SetCreditedTrackingWithdrawnAt(at) }

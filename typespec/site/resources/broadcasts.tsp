@@ -131,6 +131,9 @@ model SiteBroadcastDetailStats {
   /** Orders credited to the Broadcast and their net revenue (ADR 0064) */
   revenue: MessageRevenue;
 
+  /** The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact */
+  revenuePerRecipient: RevenuePerRecipient;
+
   /** Distinct tracked messages opened by a machine. Null when the Channel does not report opens, or when Events from the start of sending may have expired. */
   machineOpenedCount: OpenCount | null;
 

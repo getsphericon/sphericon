@@ -163,6 +163,20 @@ func (_c *BroadcastFigureCreate) SetNillableUntracked(v *int) *BroadcastFigureCr
 	return _c
 }
 
+// SetLastTrackedSentAt sets the "last_tracked_sent_at" field.
+func (_c *BroadcastFigureCreate) SetLastTrackedSentAt(v time.Time) *BroadcastFigureCreate {
+	_c.mutation.SetLastTrackedSentAt(v)
+	return _c
+}
+
+// SetNillableLastTrackedSentAt sets the "last_tracked_sent_at" field if the given value is not nil.
+func (_c *BroadcastFigureCreate) SetNillableLastTrackedSentAt(v *time.Time) *BroadcastFigureCreate {
+	if v != nil {
+		_c.SetLastTrackedSentAt(*v)
+	}
+	return _c
+}
+
 // SetSingleZone sets the "single_zone" field.
 func (_c *BroadcastFigureCreate) SetSingleZone(v int) *BroadcastFigureCreate {
 	_c.mutation.SetSingleZone(v)
@@ -524,6 +538,10 @@ func (_c *BroadcastFigureCreate) createSpec() (*BroadcastFigure, *sqlgraph.Creat
 		_spec.SetField(broadcastfigure.FieldUntracked, field.TypeInt, value)
 		_node.Untracked = value
 	}
+	if value, ok := _c.mutation.LastTrackedSentAt(); ok {
+		_spec.SetField(broadcastfigure.FieldLastTrackedSentAt, field.TypeTime, value)
+		_node.LastTrackedSentAt = &value
+	}
 	if value, ok := _c.mutation.SingleZone(); ok {
 		_spec.SetField(broadcastfigure.FieldSingleZone, field.TypeInt, value)
 		_node.SingleZone = value
@@ -743,6 +761,9 @@ func (u *BroadcastFigureUpsertOne) UpdateNewValues() *BroadcastFigureUpsertOne {
 		}
 		if _, exists := u.create.mutation.Untracked(); exists {
 			s.SetIgnore(broadcastfigure.FieldUntracked)
+		}
+		if _, exists := u.create.mutation.LastTrackedSentAt(); exists {
+			s.SetIgnore(broadcastfigure.FieldLastTrackedSentAt)
 		}
 		if _, exists := u.create.mutation.SingleZone(); exists {
 			s.SetIgnore(broadcastfigure.FieldSingleZone)
@@ -1059,6 +1080,9 @@ func (u *BroadcastFigureUpsertBulk) UpdateNewValues() *BroadcastFigureUpsertBulk
 			}
 			if _, exists := b.mutation.Untracked(); exists {
 				s.SetIgnore(broadcastfigure.FieldUntracked)
+			}
+			if _, exists := b.mutation.LastTrackedSentAt(); exists {
+				s.SetIgnore(broadcastfigure.FieldLastTrackedSentAt)
 			}
 			if _, exists := b.mutation.SingleZone(); exists {
 				s.SetIgnore(broadcastfigure.FieldSingleZone)

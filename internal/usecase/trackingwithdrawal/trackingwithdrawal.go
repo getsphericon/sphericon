@@ -1,4 +1,7 @@
-// Package trackingwithdrawal is the use case of a refusal's reach-back (ADR 0120): once a
+// Package trackingwithdrawal is the use case of the withdrawals of tracking (ADR 0120): a refusal's
+// reach-back (Withdraw) and the withdrawal by the default (WithdrawUngranted).
+//
+// A refusal reaches back: once a
 // Destination refuses tracking, what was collected of its earlier Outbound messages goes. Each
 // message records the withdrawal of its tracking, and the opens and clicks recorded of it (their
 // Events, human and machine), its opened and clicked stamps and the credit of every Order credited
@@ -7,17 +10,25 @@
 // path a Wait for event took on one, a send, a Rule's action, a picked Winner, a Broadcast's frozen
 // figures.
 //
+// A default turned to `dont_track` withdraws, but deletes nothing, and leaves the Events as they
+// are (they are immutable, ADR 0002): each message of a Destination without a granted records the
+// withdrawal of its tracking, so its clicks credit no Order from then on (outboundmessages.LastClick
+// reads the message, and message retention keeps the withdrawal of a message it deletes), and so
+// does the credit of every Order credited through one of its clicks (orders.MarkCreditsWithdrawn),
+// so the attributed revenue keeps the Order and no Revenue per recipient counts it (ADR 0191).
+//
 // It writes the rows of four owners, each through the owner's function: the Outbound messages
 // (outboundmessages), the Events (eventsunchecked, which only a use case imports), the Orders
 // (orders) and the Step records that keep a copy (automations). The messages' rows are taken for
 // their update first, in each batch's transaction, so a hit, a stamp's projection or an Order's
-// credit of one of them either commits before the batch (and the batch deletes it) or waits and
-// finds the message withdrawn (and records nothing).
+// credit of one of them either commits before the batch (and the batch deletes or marks it) or
+// waits and finds the message withdrawn (and records nothing).
 package trackingwithdrawal
 
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/samber/lo"
 
@@ -45,8 +56,8 @@ type UseCase struct {
 	batch       int
 }
 
-// New returns the reach-back, batch messages to a transaction (Batch; a test passes 1 to turn
-// every loop).
+// New returns the withdrawals, a reach-back taking batch messages to a transaction (Batch; a test
+// passes 1 to turn every loop).
 func New(bus *events.Bus, messages *outboundmessages.Module, credits *orders.Module, automationsModule *automations.Module, batch int) *UseCase {
 	return &UseCase{bus: bus, messages: messages, orders: credits, automations: automationsModule, events: eventsunchecked.New(), batch: batch}
 }
@@ -102,4 +113,54 @@ func (u *UseCase) forget(ctx context.Context, ts *ent.Scoped, msgs []*ent.Outbou
 		return fmt.Errorf("clear the kept copies of the opens and clicks: %w", err)
 	}
 	return u.orders.ClearCredits(ctx, ts, ids)
+}
+
+// Ungranted is a run of the withdrawal by the default: the messages created up to Before, after the
+// message id After, in up to Batches transactions of Limit messages each
+// (outboundmessages.WithdrawUngrantedIn).
+type Ungranted struct {
+	Before  time.Time
+	After   int64
+	Limit   int
+	Batches int
+}
+
+// Progress is how far a withdrawal by the default got: the last message id it reached, and whether
+// messages may be left after it.
+type Progress struct {
+	Last int64
+	More bool
+}
+
+// WithdrawUngranted withdraws the tracking of the tracked messages of the Workspace of s created up
+// to in.Before whose Destination has no granted Engagement tracking consent on their Channel (ADR
+// 0120), in up to in.Batches batches of in.Limit messages after the message id in.After, each in a
+// transaction of its own that persists at once. Each batch marks the credits the withdrawn
+// messages' clicks earned in the transaction that withdraws them, and deletes nothing. It is
+// idempotent: a message withdrawn stays so, a mark keeps its first moment, and a run over them
+// again changes nothing more.
+func (u *UseCase) WithdrawUngranted(ctx context.Context, s *ent.Scoped, in Ungranted) (Progress, error) {
+	out := Progress{Last: in.After, More: true}
+	for range in.Batches {
+		err := u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+			taken, err := u.messages.WithdrawUngrantedIn(ctx, ts, outboundmessages.UngrantedPage{Before: in.Before, After: out.Last, Limit: in.Limit})
+			if err != nil {
+				return err
+			}
+			out.More = len(taken) == in.Limit
+			if len(taken) == 0 {
+				return nil
+			}
+			out.Last = taken[len(taken)-1].ID
+			ids := lo.Map(taken, func(m *ent.OutboundMessage, _ int) int64 { return m.ID })
+			return u.orders.MarkCreditsWithdrawn(ctx, ts, ids)
+		})
+		if err != nil {
+			return out, fmt.Errorf("withdraw the tracking of the messages without a grant: %w", err)
+		}
+		if !out.More {
+			return out, nil
+		}
+	}
+	return out, nil
 }

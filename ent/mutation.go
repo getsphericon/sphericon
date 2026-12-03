@@ -120,6 +120,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
+	"github.com/getsphericon/sphericon/ent/withdrawaltombstone"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
@@ -255,6 +256,7 @@ const (
 	TypeWebhookAttempt                = "WebhookAttempt"
 	TypeWebhookEndpoint               = "WebhookEndpoint"
 	TypeWebhookEndpointHealth         = "WebhookEndpointHealth"
+	TypeWithdrawalTombstone           = "WithdrawalTombstone"
 	TypeWorkspace                     = "Workspace"
 	TypeWorkspaceStanding             = "WorkspaceStanding"
 )
@@ -7581,39 +7583,42 @@ func (m *AutomationAuthorMutation) ResetEdge(name string) error {
 // AutomationFigureMutation represents an operation that mutates the AutomationFigure nodes in the graph.
 type AutomationFigureMutation struct {
 	config
-	op                Op
-	typ               string
-	id                *int64
-	created_at        *time.Time
-	updated_at        *time.Time
-	step_id           *automationstep.ID
-	sent              *int
-	addsent           *int
-	skipped           *int
-	addskipped        *int
-	single_zone       *int
-	addsingle_zone    *int
-	delivered         *int
-	adddelivered      *int
-	bounced           *int
-	addbounced        *int
-	complained        *int
-	addcomplained     *int
-	captured          *int
-	addcaptured       *int
-	clearedFields     map[string]struct{}
-	workspace         *int64
-	clearedworkspace  bool
-	skips             map[int64]struct{}
-	removedskips      map[int64]struct{}
-	clearedskips      bool
-	automation        *int64
-	clearedautomation bool
-	version           *int64
-	clearedversion    bool
-	done              bool
-	oldValue          func(context.Context) (*AutomationFigure, error)
-	predicates        []predicate.AutomationFigure
+	op                   Op
+	typ                  string
+	id                   *int64
+	created_at           *time.Time
+	updated_at           *time.Time
+	step_id              *automationstep.ID
+	sent                 *int
+	addsent              *int
+	skipped              *int
+	addskipped           *int
+	single_zone          *int
+	addsingle_zone       *int
+	delivered            *int
+	adddelivered         *int
+	bounced              *int
+	addbounced           *int
+	complained           *int
+	addcomplained        *int
+	captured             *int
+	addcaptured          *int
+	untracked            *int
+	adduntracked         *int
+	last_tracked_sent_at *time.Time
+	clearedFields        map[string]struct{}
+	workspace            *int64
+	clearedworkspace     bool
+	skips                map[int64]struct{}
+	removedskips         map[int64]struct{}
+	clearedskips         bool
+	automation           *int64
+	clearedautomation    bool
+	version              *int64
+	clearedversion       bool
+	done                 bool
+	oldValue             func(context.Context) (*AutomationFigure, error)
+	predicates           []predicate.AutomationFigure
 }
 
 var _ ent.Mutation = (*AutomationFigureMutation)(nil)
@@ -8328,6 +8333,111 @@ func (m *AutomationFigureMutation) ResetCaptured() {
 	m.addcaptured = nil
 }
 
+// SetUntracked sets the "untracked" field.
+func (m *AutomationFigureMutation) SetUntracked(i int) {
+	m.untracked = &i
+	m.adduntracked = nil
+}
+
+// Untracked returns the value of the "untracked" field in the mutation.
+func (m *AutomationFigureMutation) Untracked() (r int, exists bool) {
+	v := m.untracked
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUntracked returns the old "untracked" field's value of the AutomationFigure entity.
+// If the AutomationFigure object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationFigureMutation) OldUntracked(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUntracked is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUntracked requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUntracked: %w", err)
+	}
+	return oldValue.Untracked, nil
+}
+
+// AddUntracked adds i to the "untracked" field.
+func (m *AutomationFigureMutation) AddUntracked(i int) {
+	if m.adduntracked != nil {
+		*m.adduntracked += i
+	} else {
+		m.adduntracked = &i
+	}
+}
+
+// AddedUntracked returns the value that was added to the "untracked" field in this mutation.
+func (m *AutomationFigureMutation) AddedUntracked() (r int, exists bool) {
+	v := m.adduntracked
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUntracked resets all changes to the "untracked" field.
+func (m *AutomationFigureMutation) ResetUntracked() {
+	m.untracked = nil
+	m.adduntracked = nil
+}
+
+// SetLastTrackedSentAt sets the "last_tracked_sent_at" field.
+func (m *AutomationFigureMutation) SetLastTrackedSentAt(t time.Time) {
+	m.last_tracked_sent_at = &t
+}
+
+// LastTrackedSentAt returns the value of the "last_tracked_sent_at" field in the mutation.
+func (m *AutomationFigureMutation) LastTrackedSentAt() (r time.Time, exists bool) {
+	v := m.last_tracked_sent_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastTrackedSentAt returns the old "last_tracked_sent_at" field's value of the AutomationFigure entity.
+// If the AutomationFigure object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationFigureMutation) OldLastTrackedSentAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastTrackedSentAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastTrackedSentAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastTrackedSentAt: %w", err)
+	}
+	return oldValue.LastTrackedSentAt, nil
+}
+
+// ClearLastTrackedSentAt clears the value of the "last_tracked_sent_at" field.
+func (m *AutomationFigureMutation) ClearLastTrackedSentAt() {
+	m.last_tracked_sent_at = nil
+	m.clearedFields[automationfigure.FieldLastTrackedSentAt] = struct{}{}
+}
+
+// LastTrackedSentAtCleared returns if the "last_tracked_sent_at" field was cleared in this mutation.
+func (m *AutomationFigureMutation) LastTrackedSentAtCleared() bool {
+	_, ok := m.clearedFields[automationfigure.FieldLastTrackedSentAt]
+	return ok
+}
+
+// ResetLastTrackedSentAt resets all changes to the "last_tracked_sent_at" field.
+func (m *AutomationFigureMutation) ResetLastTrackedSentAt() {
+	m.last_tracked_sent_at = nil
+	delete(m.clearedFields, automationfigure.FieldLastTrackedSentAt)
+}
+
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
 func (m *AutomationFigureMutation) ClearWorkspace() {
 	m.clearedworkspace = true
@@ -8497,7 +8607,7 @@ func (m *AutomationFigureMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *AutomationFigureMutation) Fields() []string {
-	fields := make([]string, 0, 13)
+	fields := make([]string, 0, 15)
 	if m.created_at != nil {
 		fields = append(fields, automationfigure.FieldCreatedAt)
 	}
@@ -8537,6 +8647,12 @@ func (m *AutomationFigureMutation) Fields() []string {
 	if m.captured != nil {
 		fields = append(fields, automationfigure.FieldCaptured)
 	}
+	if m.untracked != nil {
+		fields = append(fields, automationfigure.FieldUntracked)
+	}
+	if m.last_tracked_sent_at != nil {
+		fields = append(fields, automationfigure.FieldLastTrackedSentAt)
+	}
 	return fields
 }
 
@@ -8571,6 +8687,10 @@ func (m *AutomationFigureMutation) Field(name string) (ent.Value, bool) {
 		return m.Complained()
 	case automationfigure.FieldCaptured:
 		return m.Captured()
+	case automationfigure.FieldUntracked:
+		return m.Untracked()
+	case automationfigure.FieldLastTrackedSentAt:
+		return m.LastTrackedSentAt()
 	}
 	return nil, false
 }
@@ -8606,6 +8726,10 @@ func (m *AutomationFigureMutation) OldField(ctx context.Context, name string) (e
 		return m.OldComplained(ctx)
 	case automationfigure.FieldCaptured:
 		return m.OldCaptured(ctx)
+	case automationfigure.FieldUntracked:
+		return m.OldUntracked(ctx)
+	case automationfigure.FieldLastTrackedSentAt:
+		return m.OldLastTrackedSentAt(ctx)
 	}
 	return nil, fmt.Errorf("unknown AutomationFigure field %s", name)
 }
@@ -8706,6 +8830,20 @@ func (m *AutomationFigureMutation) SetField(name string, value ent.Value) error 
 		}
 		m.SetCaptured(v)
 		return nil
+	case automationfigure.FieldUntracked:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUntracked(v)
+		return nil
+	case automationfigure.FieldLastTrackedSentAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastTrackedSentAt(v)
+		return nil
 	}
 	return fmt.Errorf("unknown AutomationFigure field %s", name)
 }
@@ -8735,6 +8873,9 @@ func (m *AutomationFigureMutation) AddedFields() []string {
 	if m.addcaptured != nil {
 		fields = append(fields, automationfigure.FieldCaptured)
 	}
+	if m.adduntracked != nil {
+		fields = append(fields, automationfigure.FieldUntracked)
+	}
 	return fields
 }
 
@@ -8757,6 +8898,8 @@ func (m *AutomationFigureMutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedComplained()
 	case automationfigure.FieldCaptured:
 		return m.AddedCaptured()
+	case automationfigure.FieldUntracked:
+		return m.AddedUntracked()
 	}
 	return nil, false
 }
@@ -8815,6 +8958,13 @@ func (m *AutomationFigureMutation) AddField(name string, value ent.Value) error 
 		}
 		m.AddCaptured(v)
 		return nil
+	case automationfigure.FieldUntracked:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUntracked(v)
+		return nil
 	}
 	return fmt.Errorf("unknown AutomationFigure numeric field %s", name)
 }
@@ -8822,7 +8972,11 @@ func (m *AutomationFigureMutation) AddField(name string, value ent.Value) error 
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *AutomationFigureMutation) ClearedFields() []string {
-	return nil
+	var fields []string
+	if m.FieldCleared(automationfigure.FieldLastTrackedSentAt) {
+		fields = append(fields, automationfigure.FieldLastTrackedSentAt)
+	}
+	return fields
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -8835,6 +8989,11 @@ func (m *AutomationFigureMutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *AutomationFigureMutation) ClearField(name string) error {
+	switch name {
+	case automationfigure.FieldLastTrackedSentAt:
+		m.ClearLastTrackedSentAt()
+		return nil
+	}
 	return fmt.Errorf("unknown AutomationFigure nullable field %s", name)
 }
 
@@ -8880,6 +9039,12 @@ func (m *AutomationFigureMutation) ResetField(name string) error {
 		return nil
 	case automationfigure.FieldCaptured:
 		m.ResetCaptured()
+		return nil
+	case automationfigure.FieldUntracked:
+		m.ResetUntracked()
+		return nil
+	case automationfigure.FieldLastTrackedSentAt:
+		m.ResetLastTrackedSentAt()
 		return nil
 	}
 	return fmt.Errorf("unknown AutomationFigure field %s", name)
@@ -23453,55 +23618,56 @@ func (m *BroadcastAuthorMutation) ResetEdge(name string) error {
 // BroadcastFigureMutation represents an operation that mutates the BroadcastFigure nodes in the graph.
 type BroadcastFigureMutation struct {
 	config
-	op               Op
-	typ              string
-	id               *int64
-	created_at       *time.Time
-	updated_at       *time.Time
-	recipients       *int
-	addrecipients    *int
-	unsubscribed     *int
-	addunsubscribed  *int
-	sent             *int
-	addsent          *int
-	skipped          *int
-	addskipped       *int
-	failed           *int
-	addfailed        *int
-	pending          *int
-	addpending       *int
-	cancelled        *int
-	addcancelled     *int
-	delivered        *int
-	adddelivered     *int
-	undelivered      *int
-	addundelivered   *int
-	bounced          *int
-	addbounced       *int
-	complained       *int
-	addcomplained    *int
-	opened           *int
-	addopened        *int
-	clicked          *int
-	addclicked       *int
-	captured         *int
-	addcaptured      *int
-	untracked        *int
-	adduntracked     *int
-	single_zone      *int
-	addsingle_zone   *int
-	pruned_at        *time.Time
-	clearedFields    map[string]struct{}
-	workspace        *int64
-	clearedworkspace bool
-	skips            map[int64]struct{}
-	removedskips     map[int64]struct{}
-	clearedskips     bool
-	broadcast        *int64
-	clearedbroadcast bool
-	done             bool
-	oldValue         func(context.Context) (*BroadcastFigure, error)
-	predicates       []predicate.BroadcastFigure
+	op                   Op
+	typ                  string
+	id                   *int64
+	created_at           *time.Time
+	updated_at           *time.Time
+	recipients           *int
+	addrecipients        *int
+	unsubscribed         *int
+	addunsubscribed      *int
+	sent                 *int
+	addsent              *int
+	skipped              *int
+	addskipped           *int
+	failed               *int
+	addfailed            *int
+	pending              *int
+	addpending           *int
+	cancelled            *int
+	addcancelled         *int
+	delivered            *int
+	adddelivered         *int
+	undelivered          *int
+	addundelivered       *int
+	bounced              *int
+	addbounced           *int
+	complained           *int
+	addcomplained        *int
+	opened               *int
+	addopened            *int
+	clicked              *int
+	addclicked           *int
+	captured             *int
+	addcaptured          *int
+	untracked            *int
+	adduntracked         *int
+	last_tracked_sent_at *time.Time
+	single_zone          *int
+	addsingle_zone       *int
+	pruned_at            *time.Time
+	clearedFields        map[string]struct{}
+	workspace            *int64
+	clearedworkspace     bool
+	skips                map[int64]struct{}
+	removedskips         map[int64]struct{}
+	clearedskips         bool
+	broadcast            *int64
+	clearedbroadcast     bool
+	done                 bool
+	oldValue             func(context.Context) (*BroadcastFigure, error)
+	predicates           []predicate.BroadcastFigure
 }
 
 var _ ent.Mutation = (*BroadcastFigureMutation)(nil)
@@ -24592,6 +24758,55 @@ func (m *BroadcastFigureMutation) ResetUntracked() {
 	m.adduntracked = nil
 }
 
+// SetLastTrackedSentAt sets the "last_tracked_sent_at" field.
+func (m *BroadcastFigureMutation) SetLastTrackedSentAt(t time.Time) {
+	m.last_tracked_sent_at = &t
+}
+
+// LastTrackedSentAt returns the value of the "last_tracked_sent_at" field in the mutation.
+func (m *BroadcastFigureMutation) LastTrackedSentAt() (r time.Time, exists bool) {
+	v := m.last_tracked_sent_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastTrackedSentAt returns the old "last_tracked_sent_at" field's value of the BroadcastFigure entity.
+// If the BroadcastFigure object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastFigureMutation) OldLastTrackedSentAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastTrackedSentAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastTrackedSentAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastTrackedSentAt: %w", err)
+	}
+	return oldValue.LastTrackedSentAt, nil
+}
+
+// ClearLastTrackedSentAt clears the value of the "last_tracked_sent_at" field.
+func (m *BroadcastFigureMutation) ClearLastTrackedSentAt() {
+	m.last_tracked_sent_at = nil
+	m.clearedFields[broadcastfigure.FieldLastTrackedSentAt] = struct{}{}
+}
+
+// LastTrackedSentAtCleared returns if the "last_tracked_sent_at" field was cleared in this mutation.
+func (m *BroadcastFigureMutation) LastTrackedSentAtCleared() bool {
+	_, ok := m.clearedFields[broadcastfigure.FieldLastTrackedSentAt]
+	return ok
+}
+
+// ResetLastTrackedSentAt resets all changes to the "last_tracked_sent_at" field.
+func (m *BroadcastFigureMutation) ResetLastTrackedSentAt() {
+	m.last_tracked_sent_at = nil
+	delete(m.clearedFields, broadcastfigure.FieldLastTrackedSentAt)
+}
+
 // SetSingleZone sets the "single_zone" field.
 func (m *BroadcastFigureMutation) SetSingleZone(i int) {
 	m.single_zone = &i
@@ -24839,7 +25054,7 @@ func (m *BroadcastFigureMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *BroadcastFigureMutation) Fields() []string {
-	fields := make([]string, 0, 21)
+	fields := make([]string, 0, 22)
 	if m.created_at != nil {
 		fields = append(fields, broadcastfigure.FieldCreatedAt)
 	}
@@ -24897,6 +25112,9 @@ func (m *BroadcastFigureMutation) Fields() []string {
 	if m.untracked != nil {
 		fields = append(fields, broadcastfigure.FieldUntracked)
 	}
+	if m.last_tracked_sent_at != nil {
+		fields = append(fields, broadcastfigure.FieldLastTrackedSentAt)
+	}
 	if m.single_zone != nil {
 		fields = append(fields, broadcastfigure.FieldSingleZone)
 	}
@@ -24949,6 +25167,8 @@ func (m *BroadcastFigureMutation) Field(name string) (ent.Value, bool) {
 		return m.Captured()
 	case broadcastfigure.FieldUntracked:
 		return m.Untracked()
+	case broadcastfigure.FieldLastTrackedSentAt:
+		return m.LastTrackedSentAt()
 	case broadcastfigure.FieldSingleZone:
 		return m.SingleZone()
 	case broadcastfigure.FieldPrunedAt:
@@ -25000,6 +25220,8 @@ func (m *BroadcastFigureMutation) OldField(ctx context.Context, name string) (en
 		return m.OldCaptured(ctx)
 	case broadcastfigure.FieldUntracked:
 		return m.OldUntracked(ctx)
+	case broadcastfigure.FieldLastTrackedSentAt:
+		return m.OldLastTrackedSentAt(ctx)
 	case broadcastfigure.FieldSingleZone:
 		return m.OldSingleZone(ctx)
 	case broadcastfigure.FieldPrunedAt:
@@ -25145,6 +25367,13 @@ func (m *BroadcastFigureMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetUntracked(v)
+		return nil
+	case broadcastfigure.FieldLastTrackedSentAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastTrackedSentAt(v)
 		return nil
 	case broadcastfigure.FieldSingleZone:
 		v, ok := value.(int)
@@ -25385,6 +25614,9 @@ func (m *BroadcastFigureMutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *BroadcastFigureMutation) ClearedFields() []string {
 	var fields []string
+	if m.FieldCleared(broadcastfigure.FieldLastTrackedSentAt) {
+		fields = append(fields, broadcastfigure.FieldLastTrackedSentAt)
+	}
 	if m.FieldCleared(broadcastfigure.FieldPrunedAt) {
 		fields = append(fields, broadcastfigure.FieldPrunedAt)
 	}
@@ -25402,6 +25634,9 @@ func (m *BroadcastFigureMutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *BroadcastFigureMutation) ClearField(name string) error {
 	switch name {
+	case broadcastfigure.FieldLastTrackedSentAt:
+		m.ClearLastTrackedSentAt()
+		return nil
 	case broadcastfigure.FieldPrunedAt:
 		m.ClearPrunedAt()
 		return nil
@@ -25469,6 +25704,9 @@ func (m *BroadcastFigureMutation) ResetField(name string) error {
 		return nil
 	case broadcastfigure.FieldUntracked:
 		m.ResetUntracked()
+		return nil
+	case broadcastfigure.FieldLastTrackedSentAt:
+		m.ResetLastTrackedSentAt()
 		return nil
 	case broadcastfigure.FieldSingleZone:
 		m.ResetSingleZone()
@@ -47537,38 +47775,41 @@ func (m *ErasureMutation) ResetEdge(name string) error {
 // EventMutation represents an operation that mutates the Event nodes in the graph.
 type EventMutation struct {
 	config
-	op                      Op
-	typ                     string
-	id                      *int64
-	created_at              *time.Time
-	updated_at              *time.Time
-	source_id               *string
-	visitor_id              *string
-	subject_id              *string
-	email                   *string
-	phone                   *string
-	action                  *string
-	properties              *map[string]interface{}
-	occurred_at             *time.Time
-	email_run_at            *time.Time
-	machine                 *bool
-	pruned_message_tracking *event.PrunedMessageTracking
-	captured                *bool
-	url                     *string
-	backfill                *bool
-	send_locked             *bool
-	clearedFields           map[string]struct{}
-	workspace               *int64
-	clearedworkspace        bool
-	contact                 *int64
-	clearedcontact          bool
-	broadcast               *int64
-	clearedbroadcast        bool
-	automation              *int64
-	clearedautomation       bool
-	done                    bool
-	oldValue                func(context.Context) (*Event, error)
-	predicates              []predicate.Event
+	op                        Op
+	typ                       string
+	id                        *int64
+	created_at                *time.Time
+	updated_at                *time.Time
+	source_id                 *string
+	visitor_id                *string
+	subject_id                *string
+	email                     *string
+	phone                     *string
+	action                    *string
+	properties                *map[string]interface{}
+	occurred_at               *time.Time
+	email_run_at              *time.Time
+	machine                   *bool
+	pruned_message_tracking   *event.PrunedMessageTracking
+	captured                  *bool
+	automation_step_id        *automationstep.ID
+	url                       *string
+	backfill                  *bool
+	send_locked               *bool
+	clearedFields             map[string]struct{}
+	workspace                 *int64
+	clearedworkspace          bool
+	contact                   *int64
+	clearedcontact            bool
+	broadcast                 *int64
+	clearedbroadcast          bool
+	automation                *int64
+	clearedautomation         bool
+	automation_version        *int64
+	clearedautomation_version bool
+	done                      bool
+	oldValue                  func(context.Context) (*Event, error)
+	predicates                []predicate.Event
 }
 
 var _ ent.Mutation = (*EventMutation)(nil)
@@ -48466,6 +48707,104 @@ func (m *EventMutation) ResetAutomationID() {
 	delete(m.clearedFields, event.FieldAutomationID)
 }
 
+// SetAutomationVersionID sets the "automation_version_id" field.
+func (m *EventMutation) SetAutomationVersionID(i int64) {
+	m.automation_version = &i
+}
+
+// AutomationVersionID returns the value of the "automation_version_id" field in the mutation.
+func (m *EventMutation) AutomationVersionID() (r int64, exists bool) {
+	v := m.automation_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAutomationVersionID returns the old "automation_version_id" field's value of the Event entity.
+// If the Event object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventMutation) OldAutomationVersionID(ctx context.Context) (v *int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAutomationVersionID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAutomationVersionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAutomationVersionID: %w", err)
+	}
+	return oldValue.AutomationVersionID, nil
+}
+
+// ClearAutomationVersionID clears the value of the "automation_version_id" field.
+func (m *EventMutation) ClearAutomationVersionID() {
+	m.automation_version = nil
+	m.clearedFields[event.FieldAutomationVersionID] = struct{}{}
+}
+
+// AutomationVersionIDCleared returns if the "automation_version_id" field was cleared in this mutation.
+func (m *EventMutation) AutomationVersionIDCleared() bool {
+	_, ok := m.clearedFields[event.FieldAutomationVersionID]
+	return ok
+}
+
+// ResetAutomationVersionID resets all changes to the "automation_version_id" field.
+func (m *EventMutation) ResetAutomationVersionID() {
+	m.automation_version = nil
+	delete(m.clearedFields, event.FieldAutomationVersionID)
+}
+
+// SetAutomationStepID sets the "automation_step_id" field.
+func (m *EventMutation) SetAutomationStepID(a automationstep.ID) {
+	m.automation_step_id = &a
+}
+
+// AutomationStepID returns the value of the "automation_step_id" field in the mutation.
+func (m *EventMutation) AutomationStepID() (r automationstep.ID, exists bool) {
+	v := m.automation_step_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAutomationStepID returns the old "automation_step_id" field's value of the Event entity.
+// If the Event object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventMutation) OldAutomationStepID(ctx context.Context) (v *automationstep.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAutomationStepID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAutomationStepID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAutomationStepID: %w", err)
+	}
+	return oldValue.AutomationStepID, nil
+}
+
+// ClearAutomationStepID clears the value of the "automation_step_id" field.
+func (m *EventMutation) ClearAutomationStepID() {
+	m.automation_step_id = nil
+	m.clearedFields[event.FieldAutomationStepID] = struct{}{}
+}
+
+// AutomationStepIDCleared returns if the "automation_step_id" field was cleared in this mutation.
+func (m *EventMutation) AutomationStepIDCleared() bool {
+	_, ok := m.clearedFields[event.FieldAutomationStepID]
+	return ok
+}
+
+// ResetAutomationStepID resets all changes to the "automation_step_id" field.
+func (m *EventMutation) ResetAutomationStepID() {
+	m.automation_step_id = nil
+	delete(m.clearedFields, event.FieldAutomationStepID)
+}
+
 // SetURL sets the "url" field.
 func (m *EventMutation) SetURL(s string) {
 	m.url = &s
@@ -48695,6 +49034,33 @@ func (m *EventMutation) ResetAutomation() {
 	m.clearedautomation = false
 }
 
+// ClearAutomationVersion clears the "automation_version" edge to the AutomationVersion entity.
+func (m *EventMutation) ClearAutomationVersion() {
+	m.clearedautomation_version = true
+	m.clearedFields[event.FieldAutomationVersionID] = struct{}{}
+}
+
+// AutomationVersionCleared reports if the "automation_version" edge to the AutomationVersion entity was cleared.
+func (m *EventMutation) AutomationVersionCleared() bool {
+	return m.AutomationVersionIDCleared() || m.clearedautomation_version
+}
+
+// AutomationVersionIDs returns the "automation_version" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// AutomationVersionID instead. It exists only for internal usage by the builders.
+func (m *EventMutation) AutomationVersionIDs() (ids []int64) {
+	if id := m.automation_version; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetAutomationVersion resets all changes to the "automation_version" edge.
+func (m *EventMutation) ResetAutomationVersion() {
+	m.automation_version = nil
+	m.clearedautomation_version = false
+}
+
 // Where appends a list predicates to the EventMutation builder.
 func (m *EventMutation) Where(ps ...predicate.Event) {
 	m.predicates = append(m.predicates, ps...)
@@ -48729,7 +49095,7 @@ func (m *EventMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *EventMutation) Fields() []string {
-	fields := make([]string, 0, 21)
+	fields := make([]string, 0, 23)
 	if m.created_at != nil {
 		fields = append(fields, event.FieldCreatedAt)
 	}
@@ -48784,6 +49150,12 @@ func (m *EventMutation) Fields() []string {
 	if m.automation != nil {
 		fields = append(fields, event.FieldAutomationID)
 	}
+	if m.automation_version != nil {
+		fields = append(fields, event.FieldAutomationVersionID)
+	}
+	if m.automation_step_id != nil {
+		fields = append(fields, event.FieldAutomationStepID)
+	}
 	if m.url != nil {
 		fields = append(fields, event.FieldURL)
 	}
@@ -48837,6 +49209,10 @@ func (m *EventMutation) Field(name string) (ent.Value, bool) {
 		return m.BroadcastID()
 	case event.FieldAutomationID:
 		return m.AutomationID()
+	case event.FieldAutomationVersionID:
+		return m.AutomationVersionID()
+	case event.FieldAutomationStepID:
+		return m.AutomationStepID()
 	case event.FieldURL:
 		return m.URL()
 	case event.FieldBackfill:
@@ -48888,6 +49264,10 @@ func (m *EventMutation) OldField(ctx context.Context, name string) (ent.Value, e
 		return m.OldBroadcastID(ctx)
 	case event.FieldAutomationID:
 		return m.OldAutomationID(ctx)
+	case event.FieldAutomationVersionID:
+		return m.OldAutomationVersionID(ctx)
+	case event.FieldAutomationStepID:
+		return m.OldAutomationStepID(ctx)
 	case event.FieldURL:
 		return m.OldURL(ctx)
 	case event.FieldBackfill:
@@ -49029,6 +49409,20 @@ func (m *EventMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetAutomationID(v)
 		return nil
+	case event.FieldAutomationVersionID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAutomationVersionID(v)
+		return nil
+	case event.FieldAutomationStepID:
+		v, ok := value.(automationstep.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAutomationStepID(v)
+		return nil
 	case event.FieldURL:
 		v, ok := value.(string)
 		if !ok {
@@ -49116,6 +49510,12 @@ func (m *EventMutation) ClearedFields() []string {
 	if m.FieldCleared(event.FieldAutomationID) {
 		fields = append(fields, event.FieldAutomationID)
 	}
+	if m.FieldCleared(event.FieldAutomationVersionID) {
+		fields = append(fields, event.FieldAutomationVersionID)
+	}
+	if m.FieldCleared(event.FieldAutomationStepID) {
+		fields = append(fields, event.FieldAutomationStepID)
+	}
 	if m.FieldCleared(event.FieldURL) {
 		fields = append(fields, event.FieldURL)
 	}
@@ -49165,6 +49565,12 @@ func (m *EventMutation) ClearField(name string) error {
 		return nil
 	case event.FieldAutomationID:
 		m.ClearAutomationID()
+		return nil
+	case event.FieldAutomationVersionID:
+		m.ClearAutomationVersionID()
+		return nil
+	case event.FieldAutomationStepID:
+		m.ClearAutomationStepID()
 		return nil
 	case event.FieldURL:
 		m.ClearURL()
@@ -49231,6 +49637,12 @@ func (m *EventMutation) ResetField(name string) error {
 	case event.FieldAutomationID:
 		m.ResetAutomationID()
 		return nil
+	case event.FieldAutomationVersionID:
+		m.ResetAutomationVersionID()
+		return nil
+	case event.FieldAutomationStepID:
+		m.ResetAutomationStepID()
+		return nil
 	case event.FieldURL:
 		m.ResetURL()
 		return nil
@@ -49246,7 +49658,7 @@ func (m *EventMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *EventMutation) AddedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	if m.workspace != nil {
 		edges = append(edges, event.EdgeWorkspace)
 	}
@@ -49258,6 +49670,9 @@ func (m *EventMutation) AddedEdges() []string {
 	}
 	if m.automation != nil {
 		edges = append(edges, event.EdgeAutomation)
+	}
+	if m.automation_version != nil {
+		edges = append(edges, event.EdgeAutomationVersion)
 	}
 	return edges
 }
@@ -49282,13 +49697,17 @@ func (m *EventMutation) AddedIDs(name string) []ent.Value {
 		if id := m.automation; id != nil {
 			return []ent.Value{*id}
 		}
+	case event.EdgeAutomationVersion:
+		if id := m.automation_version; id != nil {
+			return []ent.Value{*id}
+		}
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *EventMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	return edges
 }
 
@@ -49300,7 +49719,7 @@ func (m *EventMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *EventMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	if m.clearedworkspace {
 		edges = append(edges, event.EdgeWorkspace)
 	}
@@ -49312,6 +49731,9 @@ func (m *EventMutation) ClearedEdges() []string {
 	}
 	if m.clearedautomation {
 		edges = append(edges, event.EdgeAutomation)
+	}
+	if m.clearedautomation_version {
+		edges = append(edges, event.EdgeAutomationVersion)
 	}
 	return edges
 }
@@ -49328,6 +49750,8 @@ func (m *EventMutation) EdgeCleared(name string) bool {
 		return m.clearedbroadcast
 	case event.EdgeAutomation:
 		return m.clearedautomation
+	case event.EdgeAutomationVersion:
+		return m.clearedautomation_version
 	}
 	return false
 }
@@ -49348,6 +49772,9 @@ func (m *EventMutation) ClearEdge(name string) error {
 	case event.EdgeAutomation:
 		m.ClearAutomation()
 		return nil
+	case event.EdgeAutomationVersion:
+		m.ClearAutomationVersion()
+		return nil
 	}
 	return fmt.Errorf("unknown Event unique edge %s", name)
 }
@@ -49367,6 +49794,9 @@ func (m *EventMutation) ResetEdge(name string) error {
 		return nil
 	case event.EdgeAutomation:
 		m.ResetAutomation()
+		return nil
+	case event.EdgeAutomationVersion:
+		m.ResetAutomationVersion()
 		return nil
 	}
 	return fmt.Errorf("unknown Event edge %s", name)
@@ -66666,31 +67096,35 @@ func (m *OAuthRefreshTokenMutation) ResetEdge(name string) error {
 // OrderMutation represents an operation that mutates the Order nodes in the graph.
 type OrderMutation struct {
 	config
-	op                     Op
-	typ                    string
-	id                     *int64
-	created_at             *time.Time
-	updated_at             *time.Time
-	order_id               *string
-	currency               *string
-	credited_click_at      *time.Time
-	credited_message_id    *int64
-	addcredited_message_id *int64
-	clearedFields          map[string]struct{}
-	workspace              *int64
-	clearedworkspace       bool
-	contact                *int64
-	clearedcontact         bool
-	broadcast              *int64
-	clearedbroadcast       bool
-	automation             *int64
-	clearedautomation      bool
-	movements              map[int64]struct{}
-	removedmovements       map[int64]struct{}
-	clearedmovements       bool
-	done                   bool
-	oldValue               func(context.Context) (*Order, error)
-	predicates             []predicate.Order
+	op                             Op
+	typ                            string
+	id                             *int64
+	created_at                     *time.Time
+	updated_at                     *time.Time
+	order_id                       *string
+	currency                       *string
+	credited_click_at              *time.Time
+	credited_message_id            *int64
+	addcredited_message_id         *int64
+	credited_step_id               *automationstep.ID
+	credited_tracking_withdrawn_at *time.Time
+	clearedFields                  map[string]struct{}
+	workspace                      *int64
+	clearedworkspace               bool
+	contact                        *int64
+	clearedcontact                 bool
+	broadcast                      *int64
+	clearedbroadcast               bool
+	automation                     *int64
+	clearedautomation              bool
+	credited_version               *int64
+	clearedcredited_version        bool
+	movements                      map[int64]struct{}
+	removedmovements               map[int64]struct{}
+	clearedmovements               bool
+	done                           bool
+	oldValue                       func(context.Context) (*Order, error)
+	predicates                     []predicate.Order
 }
 
 var _ ent.Mutation = (*OrderMutation)(nil)
@@ -67243,6 +67677,153 @@ func (m *OrderMutation) ResetCreditedMessageID() {
 	delete(m.clearedFields, order.FieldCreditedMessageID)
 }
 
+// SetCreditedVersionID sets the "credited_version_id" field.
+func (m *OrderMutation) SetCreditedVersionID(i int64) {
+	m.credited_version = &i
+}
+
+// CreditedVersionID returns the value of the "credited_version_id" field in the mutation.
+func (m *OrderMutation) CreditedVersionID() (r int64, exists bool) {
+	v := m.credited_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreditedVersionID returns the old "credited_version_id" field's value of the Order entity.
+// If the Order object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderMutation) OldCreditedVersionID(ctx context.Context) (v *int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreditedVersionID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreditedVersionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreditedVersionID: %w", err)
+	}
+	return oldValue.CreditedVersionID, nil
+}
+
+// ClearCreditedVersionID clears the value of the "credited_version_id" field.
+func (m *OrderMutation) ClearCreditedVersionID() {
+	m.credited_version = nil
+	m.clearedFields[order.FieldCreditedVersionID] = struct{}{}
+}
+
+// CreditedVersionIDCleared returns if the "credited_version_id" field was cleared in this mutation.
+func (m *OrderMutation) CreditedVersionIDCleared() bool {
+	_, ok := m.clearedFields[order.FieldCreditedVersionID]
+	return ok
+}
+
+// ResetCreditedVersionID resets all changes to the "credited_version_id" field.
+func (m *OrderMutation) ResetCreditedVersionID() {
+	m.credited_version = nil
+	delete(m.clearedFields, order.FieldCreditedVersionID)
+}
+
+// SetCreditedStepID sets the "credited_step_id" field.
+func (m *OrderMutation) SetCreditedStepID(a automationstep.ID) {
+	m.credited_step_id = &a
+}
+
+// CreditedStepID returns the value of the "credited_step_id" field in the mutation.
+func (m *OrderMutation) CreditedStepID() (r automationstep.ID, exists bool) {
+	v := m.credited_step_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreditedStepID returns the old "credited_step_id" field's value of the Order entity.
+// If the Order object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderMutation) OldCreditedStepID(ctx context.Context) (v *automationstep.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreditedStepID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreditedStepID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreditedStepID: %w", err)
+	}
+	return oldValue.CreditedStepID, nil
+}
+
+// ClearCreditedStepID clears the value of the "credited_step_id" field.
+func (m *OrderMutation) ClearCreditedStepID() {
+	m.credited_step_id = nil
+	m.clearedFields[order.FieldCreditedStepID] = struct{}{}
+}
+
+// CreditedStepIDCleared returns if the "credited_step_id" field was cleared in this mutation.
+func (m *OrderMutation) CreditedStepIDCleared() bool {
+	_, ok := m.clearedFields[order.FieldCreditedStepID]
+	return ok
+}
+
+// ResetCreditedStepID resets all changes to the "credited_step_id" field.
+func (m *OrderMutation) ResetCreditedStepID() {
+	m.credited_step_id = nil
+	delete(m.clearedFields, order.FieldCreditedStepID)
+}
+
+// SetCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field.
+func (m *OrderMutation) SetCreditedTrackingWithdrawnAt(t time.Time) {
+	m.credited_tracking_withdrawn_at = &t
+}
+
+// CreditedTrackingWithdrawnAt returns the value of the "credited_tracking_withdrawn_at" field in the mutation.
+func (m *OrderMutation) CreditedTrackingWithdrawnAt() (r time.Time, exists bool) {
+	v := m.credited_tracking_withdrawn_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreditedTrackingWithdrawnAt returns the old "credited_tracking_withdrawn_at" field's value of the Order entity.
+// If the Order object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderMutation) OldCreditedTrackingWithdrawnAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreditedTrackingWithdrawnAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreditedTrackingWithdrawnAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreditedTrackingWithdrawnAt: %w", err)
+	}
+	return oldValue.CreditedTrackingWithdrawnAt, nil
+}
+
+// ClearCreditedTrackingWithdrawnAt clears the value of the "credited_tracking_withdrawn_at" field.
+func (m *OrderMutation) ClearCreditedTrackingWithdrawnAt() {
+	m.credited_tracking_withdrawn_at = nil
+	m.clearedFields[order.FieldCreditedTrackingWithdrawnAt] = struct{}{}
+}
+
+// CreditedTrackingWithdrawnAtCleared returns if the "credited_tracking_withdrawn_at" field was cleared in this mutation.
+func (m *OrderMutation) CreditedTrackingWithdrawnAtCleared() bool {
+	_, ok := m.clearedFields[order.FieldCreditedTrackingWithdrawnAt]
+	return ok
+}
+
+// ResetCreditedTrackingWithdrawnAt resets all changes to the "credited_tracking_withdrawn_at" field.
+func (m *OrderMutation) ResetCreditedTrackingWithdrawnAt() {
+	m.credited_tracking_withdrawn_at = nil
+	delete(m.clearedFields, order.FieldCreditedTrackingWithdrawnAt)
+}
+
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
 func (m *OrderMutation) ClearWorkspace() {
 	m.clearedworkspace = true
@@ -67351,6 +67932,33 @@ func (m *OrderMutation) ResetAutomation() {
 	m.clearedautomation = false
 }
 
+// ClearCreditedVersion clears the "credited_version" edge to the AutomationVersion entity.
+func (m *OrderMutation) ClearCreditedVersion() {
+	m.clearedcredited_version = true
+	m.clearedFields[order.FieldCreditedVersionID] = struct{}{}
+}
+
+// CreditedVersionCleared reports if the "credited_version" edge to the AutomationVersion entity was cleared.
+func (m *OrderMutation) CreditedVersionCleared() bool {
+	return m.CreditedVersionIDCleared() || m.clearedcredited_version
+}
+
+// CreditedVersionIDs returns the "credited_version" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// CreditedVersionID instead. It exists only for internal usage by the builders.
+func (m *OrderMutation) CreditedVersionIDs() (ids []int64) {
+	if id := m.credited_version; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetCreditedVersion resets all changes to the "credited_version" edge.
+func (m *OrderMutation) ResetCreditedVersion() {
+	m.credited_version = nil
+	m.clearedcredited_version = false
+}
+
 // AddMovementIDs adds the "movements" edge to the OrderMovement entity by ids.
 func (m *OrderMutation) AddMovementIDs(ids ...int64) {
 	if m.movements == nil {
@@ -67439,7 +68047,7 @@ func (m *OrderMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *OrderMutation) Fields() []string {
-	fields := make([]string, 0, 10)
+	fields := make([]string, 0, 13)
 	if m.created_at != nil {
 		fields = append(fields, order.FieldCreatedAt)
 	}
@@ -67470,6 +68078,15 @@ func (m *OrderMutation) Fields() []string {
 	if m.credited_message_id != nil {
 		fields = append(fields, order.FieldCreditedMessageID)
 	}
+	if m.credited_version != nil {
+		fields = append(fields, order.FieldCreditedVersionID)
+	}
+	if m.credited_step_id != nil {
+		fields = append(fields, order.FieldCreditedStepID)
+	}
+	if m.credited_tracking_withdrawn_at != nil {
+		fields = append(fields, order.FieldCreditedTrackingWithdrawnAt)
+	}
 	return fields
 }
 
@@ -67498,6 +68115,12 @@ func (m *OrderMutation) Field(name string) (ent.Value, bool) {
 		return m.CreditedClickAt()
 	case order.FieldCreditedMessageID:
 		return m.CreditedMessageID()
+	case order.FieldCreditedVersionID:
+		return m.CreditedVersionID()
+	case order.FieldCreditedStepID:
+		return m.CreditedStepID()
+	case order.FieldCreditedTrackingWithdrawnAt:
+		return m.CreditedTrackingWithdrawnAt()
 	}
 	return nil, false
 }
@@ -67527,6 +68150,12 @@ func (m *OrderMutation) OldField(ctx context.Context, name string) (ent.Value, e
 		return m.OldCreditedClickAt(ctx)
 	case order.FieldCreditedMessageID:
 		return m.OldCreditedMessageID(ctx)
+	case order.FieldCreditedVersionID:
+		return m.OldCreditedVersionID(ctx)
+	case order.FieldCreditedStepID:
+		return m.OldCreditedStepID(ctx)
+	case order.FieldCreditedTrackingWithdrawnAt:
+		return m.OldCreditedTrackingWithdrawnAt(ctx)
 	}
 	return nil, fmt.Errorf("unknown Order field %s", name)
 }
@@ -67606,6 +68235,27 @@ func (m *OrderMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetCreditedMessageID(v)
 		return nil
+	case order.FieldCreditedVersionID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreditedVersionID(v)
+		return nil
+	case order.FieldCreditedStepID:
+		v, ok := value.(automationstep.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreditedStepID(v)
+		return nil
+	case order.FieldCreditedTrackingWithdrawnAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreditedTrackingWithdrawnAt(v)
+		return nil
 	}
 	return fmt.Errorf("unknown Order field %s", name)
 }
@@ -67666,6 +68316,15 @@ func (m *OrderMutation) ClearedFields() []string {
 	if m.FieldCleared(order.FieldCreditedMessageID) {
 		fields = append(fields, order.FieldCreditedMessageID)
 	}
+	if m.FieldCleared(order.FieldCreditedVersionID) {
+		fields = append(fields, order.FieldCreditedVersionID)
+	}
+	if m.FieldCleared(order.FieldCreditedStepID) {
+		fields = append(fields, order.FieldCreditedStepID)
+	}
+	if m.FieldCleared(order.FieldCreditedTrackingWithdrawnAt) {
+		fields = append(fields, order.FieldCreditedTrackingWithdrawnAt)
+	}
 	return fields
 }
 
@@ -67694,6 +68353,15 @@ func (m *OrderMutation) ClearField(name string) error {
 		return nil
 	case order.FieldCreditedMessageID:
 		m.ClearCreditedMessageID()
+		return nil
+	case order.FieldCreditedVersionID:
+		m.ClearCreditedVersionID()
+		return nil
+	case order.FieldCreditedStepID:
+		m.ClearCreditedStepID()
+		return nil
+	case order.FieldCreditedTrackingWithdrawnAt:
+		m.ClearCreditedTrackingWithdrawnAt()
 		return nil
 	}
 	return fmt.Errorf("unknown Order nullable field %s", name)
@@ -67733,13 +68401,22 @@ func (m *OrderMutation) ResetField(name string) error {
 	case order.FieldCreditedMessageID:
 		m.ResetCreditedMessageID()
 		return nil
+	case order.FieldCreditedVersionID:
+		m.ResetCreditedVersionID()
+		return nil
+	case order.FieldCreditedStepID:
+		m.ResetCreditedStepID()
+		return nil
+	case order.FieldCreditedTrackingWithdrawnAt:
+		m.ResetCreditedTrackingWithdrawnAt()
+		return nil
 	}
 	return fmt.Errorf("unknown Order field %s", name)
 }
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *OrderMutation) AddedEdges() []string {
-	edges := make([]string, 0, 5)
+	edges := make([]string, 0, 6)
 	if m.workspace != nil {
 		edges = append(edges, order.EdgeWorkspace)
 	}
@@ -67751,6 +68428,9 @@ func (m *OrderMutation) AddedEdges() []string {
 	}
 	if m.automation != nil {
 		edges = append(edges, order.EdgeAutomation)
+	}
+	if m.credited_version != nil {
+		edges = append(edges, order.EdgeCreditedVersion)
 	}
 	if m.movements != nil {
 		edges = append(edges, order.EdgeMovements)
@@ -67778,6 +68458,10 @@ func (m *OrderMutation) AddedIDs(name string) []ent.Value {
 		if id := m.automation; id != nil {
 			return []ent.Value{*id}
 		}
+	case order.EdgeCreditedVersion:
+		if id := m.credited_version; id != nil {
+			return []ent.Value{*id}
+		}
 	case order.EdgeMovements:
 		ids := make([]ent.Value, 0, len(m.movements))
 		for id := range m.movements {
@@ -67790,7 +68474,7 @@ func (m *OrderMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *OrderMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 5)
+	edges := make([]string, 0, 6)
 	if m.removedmovements != nil {
 		edges = append(edges, order.EdgeMovements)
 	}
@@ -67813,7 +68497,7 @@ func (m *OrderMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *OrderMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 5)
+	edges := make([]string, 0, 6)
 	if m.clearedworkspace {
 		edges = append(edges, order.EdgeWorkspace)
 	}
@@ -67825,6 +68509,9 @@ func (m *OrderMutation) ClearedEdges() []string {
 	}
 	if m.clearedautomation {
 		edges = append(edges, order.EdgeAutomation)
+	}
+	if m.clearedcredited_version {
+		edges = append(edges, order.EdgeCreditedVersion)
 	}
 	if m.clearedmovements {
 		edges = append(edges, order.EdgeMovements)
@@ -67844,6 +68531,8 @@ func (m *OrderMutation) EdgeCleared(name string) bool {
 		return m.clearedbroadcast
 	case order.EdgeAutomation:
 		return m.clearedautomation
+	case order.EdgeCreditedVersion:
+		return m.clearedcredited_version
 	case order.EdgeMovements:
 		return m.clearedmovements
 	}
@@ -67866,6 +68555,9 @@ func (m *OrderMutation) ClearEdge(name string) error {
 	case order.EdgeAutomation:
 		m.ClearAutomation()
 		return nil
+	case order.EdgeCreditedVersion:
+		m.ClearCreditedVersion()
+		return nil
 	}
 	return fmt.Errorf("unknown Order unique edge %s", name)
 }
@@ -67885,6 +68577,9 @@ func (m *OrderMutation) ResetEdge(name string) error {
 		return nil
 	case order.EdgeAutomation:
 		m.ResetAutomation()
+		return nil
+	case order.EdgeCreditedVersion:
+		m.ResetCreditedVersion()
 		return nil
 	case order.EdgeMovements:
 		m.ResetMovements()
@@ -68837,71 +69532,73 @@ func (m *OrderMovementMutation) ResetEdge(name string) error {
 // OutboundMessageMutation represents an operation that mutates the OutboundMessage nodes in the graph.
 type OutboundMessageMutation struct {
 	config
-	op                         Op
-	typ                        string
-	id                         *int64
-	created_at                 *time.Time
-	updated_at                 *time.Time
-	kind                       *outboundmessage.Kind
-	idempotency_key            *string
-	channel                    *channels.Channel
-	destination                *string
-	destinations               *[]string
-	appenddestinations         []string
-	sending_source             *string
-	sending_domain             *string
-	provider_message_id        *string
-	status                     *outboundmessage.Status
-	skipped_reason             *skipreason.Reason
-	failure                    *string
-	deferred_since             *time.Time
-	deferral_cause             *deferralcause.Cause
-	window_zones               *outboundmessage.WindowZones
-	claimed_at                 *time.Time
-	sent_at                    *time.Time
-	delivered_at               *time.Time
-	bounced_at                 *time.Time
-	complained_at              *time.Time
-	undelivered_at             *time.Time
-	undelivered_code           *string
-	opened_at                  *time.Time
-	clicked_at                 *time.Time
-	captured                   *bool
-	tracked                    *bool
-	tracking_decided_at        *time.Time
-	tracking_withdrawn_at      *time.Time
-	automation_step_id         *automationstep.ID
-	request_digest             *string
-	subject                    *string
-	app_origin                 *string
-	clearedFields              map[string]struct{}
-	workspace                  *int64
-	clearedworkspace           bool
-	tracked_links              map[int64]struct{}
-	removedtracked_links       map[int64]struct{}
-	clearedtracked_links       bool
-	frequency_counts           map[int64]struct{}
-	removedfrequency_counts    map[int64]struct{}
-	clearedfrequency_counts    bool
-	broadcast                  *int64
-	clearedbroadcast           bool
-	automation                 *int64
-	clearedautomation          bool
-	automation_version         *int64
-	clearedautomation_version  bool
-	integration                *int64
-	clearedintegration         bool
-	broadcast_recipient        *int64
-	clearedbroadcast_recipient bool
-	automation_run             *int64
-	clearedautomation_run      bool
-	contact                    *int64
-	clearedcontact             bool
-	template                   *int64
-	clearedtemplate            bool
-	done                       bool
-	oldValue                   func(context.Context) (*OutboundMessage, error)
-	predicates                 []predicate.OutboundMessage
+	op                           Op
+	typ                          string
+	id                           *int64
+	created_at                   *time.Time
+	updated_at                   *time.Time
+	kind                         *outboundmessage.Kind
+	idempotency_key              *string
+	channel                      *channels.Channel
+	destination                  *string
+	destinations                 *[]string
+	appenddestinations           []string
+	sending_source               *string
+	sending_domain               *string
+	provider_message_id          *string
+	status                       *outboundmessage.Status
+	skipped_reason               *skipreason.Reason
+	failure                      *string
+	deferred_since               *time.Time
+	deferral_cause               *deferralcause.Cause
+	window_zones                 *outboundmessage.WindowZones
+	claimed_at                   *time.Time
+	sent_at                      *time.Time
+	delivered_at                 *time.Time
+	bounced_at                   *time.Time
+	complained_at                *time.Time
+	undelivered_at               *time.Time
+	undelivered_code             *string
+	opened_at                    *time.Time
+	clicked_at                   *time.Time
+	captured                     *bool
+	tracked                      *bool
+	tracking_decided_at          *time.Time
+	tracking_withdrawn_at        *time.Time
+	automation_version_number    *int
+	addautomation_version_number *int
+	automation_step_id           *automationstep.ID
+	request_digest               *string
+	subject                      *string
+	app_origin                   *string
+	clearedFields                map[string]struct{}
+	workspace                    *int64
+	clearedworkspace             bool
+	tracked_links                map[int64]struct{}
+	removedtracked_links         map[int64]struct{}
+	clearedtracked_links         bool
+	frequency_counts             map[int64]struct{}
+	removedfrequency_counts      map[int64]struct{}
+	clearedfrequency_counts      bool
+	broadcast                    *int64
+	clearedbroadcast             bool
+	automation                   *int64
+	clearedautomation            bool
+	automation_version           *int64
+	clearedautomation_version    bool
+	integration                  *int64
+	clearedintegration           bool
+	broadcast_recipient          *int64
+	clearedbroadcast_recipient   bool
+	automation_run               *int64
+	clearedautomation_run        bool
+	contact                      *int64
+	clearedcontact               bool
+	template                     *int64
+	clearedtemplate              bool
+	done                         bool
+	oldValue                     func(context.Context) (*OutboundMessage, error)
+	predicates                   []predicate.OutboundMessage
 }
 
 var _ ent.Mutation = (*OutboundMessageMutation)(nil)
@@ -70645,6 +71342,76 @@ func (m *OutboundMessageMutation) ResetAutomationVersionID() {
 	delete(m.clearedFields, outboundmessage.FieldAutomationVersionID)
 }
 
+// SetAutomationVersionNumber sets the "automation_version_number" field.
+func (m *OutboundMessageMutation) SetAutomationVersionNumber(i int) {
+	m.automation_version_number = &i
+	m.addautomation_version_number = nil
+}
+
+// AutomationVersionNumber returns the value of the "automation_version_number" field in the mutation.
+func (m *OutboundMessageMutation) AutomationVersionNumber() (r int, exists bool) {
+	v := m.automation_version_number
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAutomationVersionNumber returns the old "automation_version_number" field's value of the OutboundMessage entity.
+// If the OutboundMessage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OutboundMessageMutation) OldAutomationVersionNumber(ctx context.Context) (v *int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAutomationVersionNumber is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAutomationVersionNumber requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAutomationVersionNumber: %w", err)
+	}
+	return oldValue.AutomationVersionNumber, nil
+}
+
+// AddAutomationVersionNumber adds i to the "automation_version_number" field.
+func (m *OutboundMessageMutation) AddAutomationVersionNumber(i int) {
+	if m.addautomation_version_number != nil {
+		*m.addautomation_version_number += i
+	} else {
+		m.addautomation_version_number = &i
+	}
+}
+
+// AddedAutomationVersionNumber returns the value that was added to the "automation_version_number" field in this mutation.
+func (m *OutboundMessageMutation) AddedAutomationVersionNumber() (r int, exists bool) {
+	v := m.addautomation_version_number
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearAutomationVersionNumber clears the value of the "automation_version_number" field.
+func (m *OutboundMessageMutation) ClearAutomationVersionNumber() {
+	m.automation_version_number = nil
+	m.addautomation_version_number = nil
+	m.clearedFields[outboundmessage.FieldAutomationVersionNumber] = struct{}{}
+}
+
+// AutomationVersionNumberCleared returns if the "automation_version_number" field was cleared in this mutation.
+func (m *OutboundMessageMutation) AutomationVersionNumberCleared() bool {
+	_, ok := m.clearedFields[outboundmessage.FieldAutomationVersionNumber]
+	return ok
+}
+
+// ResetAutomationVersionNumber resets all changes to the "automation_version_number" field.
+func (m *OutboundMessageMutation) ResetAutomationVersionNumber() {
+	m.automation_version_number = nil
+	m.addautomation_version_number = nil
+	delete(m.clearedFields, outboundmessage.FieldAutomationVersionNumber)
+}
+
 // SetAutomationStepID sets the "automation_step_id" field.
 func (m *OutboundMessageMutation) SetAutomationStepID(a automationstep.ID) {
 	m.automation_step_id = &a
@@ -71324,7 +72091,7 @@ func (m *OutboundMessageMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *OutboundMessageMutation) Fields() []string {
-	fields := make([]string, 0, 42)
+	fields := make([]string, 0, 43)
 	if m.created_at != nil {
 		fields = append(fields, outboundmessage.FieldCreatedAt)
 	}
@@ -71433,6 +72200,9 @@ func (m *OutboundMessageMutation) Fields() []string {
 	if m.automation_version != nil {
 		fields = append(fields, outboundmessage.FieldAutomationVersionID)
 	}
+	if m.automation_version_number != nil {
+		fields = append(fields, outboundmessage.FieldAutomationVersionNumber)
+	}
 	if m.automation_step_id != nil {
 		fields = append(fields, outboundmessage.FieldAutomationStepID)
 	}
@@ -71531,6 +72301,8 @@ func (m *OutboundMessageMutation) Field(name string) (ent.Value, bool) {
 		return m.AutomationRunID()
 	case outboundmessage.FieldAutomationVersionID:
 		return m.AutomationVersionID()
+	case outboundmessage.FieldAutomationVersionNumber:
+		return m.AutomationVersionNumber()
 	case outboundmessage.FieldAutomationStepID:
 		return m.AutomationStepID()
 	case outboundmessage.FieldIntegrationID:
@@ -71624,6 +72396,8 @@ func (m *OutboundMessageMutation) OldField(ctx context.Context, name string) (en
 		return m.OldAutomationRunID(ctx)
 	case outboundmessage.FieldAutomationVersionID:
 		return m.OldAutomationVersionID(ctx)
+	case outboundmessage.FieldAutomationVersionNumber:
+		return m.OldAutomationVersionNumber(ctx)
 	case outboundmessage.FieldAutomationStepID:
 		return m.OldAutomationStepID(ctx)
 	case outboundmessage.FieldIntegrationID:
@@ -71897,6 +72671,13 @@ func (m *OutboundMessageMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetAutomationVersionID(v)
 		return nil
+	case outboundmessage.FieldAutomationVersionNumber:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAutomationVersionNumber(v)
+		return nil
 	case outboundmessage.FieldAutomationStepID:
 		v, ok := value.(automationstep.ID)
 		if !ok {
@@ -71947,6 +72728,9 @@ func (m *OutboundMessageMutation) SetField(name string, value ent.Value) error {
 // this mutation.
 func (m *OutboundMessageMutation) AddedFields() []string {
 	var fields []string
+	if m.addautomation_version_number != nil {
+		fields = append(fields, outboundmessage.FieldAutomationVersionNumber)
+	}
 	return fields
 }
 
@@ -71955,6 +72739,8 @@ func (m *OutboundMessageMutation) AddedFields() []string {
 // was not set, or was not defined in the schema.
 func (m *OutboundMessageMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
+	case outboundmessage.FieldAutomationVersionNumber:
+		return m.AddedAutomationVersionNumber()
 	}
 	return nil, false
 }
@@ -71964,6 +72750,13 @@ func (m *OutboundMessageMutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *OutboundMessageMutation) AddField(name string, value ent.Value) error {
 	switch name {
+	case outboundmessage.FieldAutomationVersionNumber:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAutomationVersionNumber(v)
+		return nil
 	}
 	return fmt.Errorf("unknown OutboundMessage numeric field %s", name)
 }
@@ -72046,6 +72839,9 @@ func (m *OutboundMessageMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(outboundmessage.FieldAutomationVersionID) {
 		fields = append(fields, outboundmessage.FieldAutomationVersionID)
+	}
+	if m.FieldCleared(outboundmessage.FieldAutomationVersionNumber) {
+		fields = append(fields, outboundmessage.FieldAutomationVersionNumber)
 	}
 	if m.FieldCleared(outboundmessage.FieldAutomationStepID) {
 		fields = append(fields, outboundmessage.FieldAutomationStepID)
@@ -72153,6 +72949,9 @@ func (m *OutboundMessageMutation) ClearField(name string) error {
 		return nil
 	case outboundmessage.FieldAutomationVersionID:
 		m.ClearAutomationVersionID()
+		return nil
+	case outboundmessage.FieldAutomationVersionNumber:
+		m.ClearAutomationVersionNumber()
 		return nil
 	case outboundmessage.FieldAutomationStepID:
 		m.ClearAutomationStepID()
@@ -72287,6 +73086,9 @@ func (m *OutboundMessageMutation) ResetField(name string) error {
 		return nil
 	case outboundmessage.FieldAutomationVersionID:
 		m.ResetAutomationVersionID()
+		return nil
+	case outboundmessage.FieldAutomationVersionNumber:
+		m.ResetAutomationVersionNumber()
 		return nil
 	case outboundmessage.FieldAutomationStepID:
 		m.ResetAutomationStepID()
@@ -110893,6 +111695,590 @@ func (m *WebhookEndpointHealthMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown WebhookEndpointHealth edge %s", name)
 }
 
+// WithdrawalTombstoneMutation represents an operation that mutates the WithdrawalTombstone nodes in the graph.
+type WithdrawalTombstoneMutation struct {
+	config
+	op                     Op
+	typ                    string
+	id                     *int64
+	created_at             *time.Time
+	updated_at             *time.Time
+	outbound_message_id    *int64
+	addoutbound_message_id *int64
+	clearedFields          map[string]struct{}
+	workspace              *int64
+	clearedworkspace       bool
+	done                   bool
+	oldValue               func(context.Context) (*WithdrawalTombstone, error)
+	predicates             []predicate.WithdrawalTombstone
+}
+
+var _ ent.Mutation = (*WithdrawalTombstoneMutation)(nil)
+
+// withdrawaltombstoneOption allows management of the mutation configuration using functional options.
+type withdrawaltombstoneOption func(*WithdrawalTombstoneMutation)
+
+// newWithdrawalTombstoneMutation creates new mutation for the WithdrawalTombstone entity.
+func newWithdrawalTombstoneMutation(c config, op Op, opts ...withdrawaltombstoneOption) *WithdrawalTombstoneMutation {
+	m := &WithdrawalTombstoneMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeWithdrawalTombstone,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withWithdrawalTombstoneID sets the ID field of the mutation.
+func withWithdrawalTombstoneID(id int64) withdrawaltombstoneOption {
+	return func(m *WithdrawalTombstoneMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *WithdrawalTombstone
+		)
+		m.oldValue = func(ctx context.Context) (*WithdrawalTombstone, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().WithdrawalTombstone.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withWithdrawalTombstone sets the old WithdrawalTombstone of the mutation.
+func withWithdrawalTombstone(node *WithdrawalTombstone) withdrawaltombstoneOption {
+	return func(m *WithdrawalTombstoneMutation) {
+		m.oldValue = func(context.Context) (*WithdrawalTombstone, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m WithdrawalTombstoneMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m WithdrawalTombstoneMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of WithdrawalTombstone entities.
+func (m *WithdrawalTombstoneMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *WithdrawalTombstoneMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *WithdrawalTombstoneMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().WithdrawalTombstone.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *WithdrawalTombstoneMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *WithdrawalTombstoneMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the WithdrawalTombstone entity.
+// If the WithdrawalTombstone object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WithdrawalTombstoneMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *WithdrawalTombstoneMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *WithdrawalTombstoneMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *WithdrawalTombstoneMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the WithdrawalTombstone entity.
+// If the WithdrawalTombstone object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WithdrawalTombstoneMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *WithdrawalTombstoneMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetWorkspaceID sets the "workspace_id" field.
+func (m *WithdrawalTombstoneMutation) SetWorkspaceID(i int64) {
+	m.workspace = &i
+}
+
+// WorkspaceID returns the value of the "workspace_id" field in the mutation.
+func (m *WithdrawalTombstoneMutation) WorkspaceID() (r int64, exists bool) {
+	v := m.workspace
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the WithdrawalTombstone entity.
+// If the WithdrawalTombstone object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WithdrawalTombstoneMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// ResetWorkspaceID resets all changes to the "workspace_id" field.
+func (m *WithdrawalTombstoneMutation) ResetWorkspaceID() {
+	m.workspace = nil
+}
+
+// SetOutboundMessageID sets the "outbound_message_id" field.
+func (m *WithdrawalTombstoneMutation) SetOutboundMessageID(i int64) {
+	m.outbound_message_id = &i
+	m.addoutbound_message_id = nil
+}
+
+// OutboundMessageID returns the value of the "outbound_message_id" field in the mutation.
+func (m *WithdrawalTombstoneMutation) OutboundMessageID() (r int64, exists bool) {
+	v := m.outbound_message_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOutboundMessageID returns the old "outbound_message_id" field's value of the WithdrawalTombstone entity.
+// If the WithdrawalTombstone object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WithdrawalTombstoneMutation) OldOutboundMessageID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOutboundMessageID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOutboundMessageID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOutboundMessageID: %w", err)
+	}
+	return oldValue.OutboundMessageID, nil
+}
+
+// AddOutboundMessageID adds i to the "outbound_message_id" field.
+func (m *WithdrawalTombstoneMutation) AddOutboundMessageID(i int64) {
+	if m.addoutbound_message_id != nil {
+		*m.addoutbound_message_id += i
+	} else {
+		m.addoutbound_message_id = &i
+	}
+}
+
+// AddedOutboundMessageID returns the value that was added to the "outbound_message_id" field in this mutation.
+func (m *WithdrawalTombstoneMutation) AddedOutboundMessageID() (r int64, exists bool) {
+	v := m.addoutbound_message_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetOutboundMessageID resets all changes to the "outbound_message_id" field.
+func (m *WithdrawalTombstoneMutation) ResetOutboundMessageID() {
+	m.outbound_message_id = nil
+	m.addoutbound_message_id = nil
+}
+
+// ClearWorkspace clears the "workspace" edge to the Workspace entity.
+func (m *WithdrawalTombstoneMutation) ClearWorkspace() {
+	m.clearedworkspace = true
+	m.clearedFields[withdrawaltombstone.FieldWorkspaceID] = struct{}{}
+}
+
+// WorkspaceCleared reports if the "workspace" edge to the Workspace entity was cleared.
+func (m *WithdrawalTombstoneMutation) WorkspaceCleared() bool {
+	return m.clearedworkspace
+}
+
+// WorkspaceIDs returns the "workspace" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// WorkspaceID instead. It exists only for internal usage by the builders.
+func (m *WithdrawalTombstoneMutation) WorkspaceIDs() (ids []int64) {
+	if id := m.workspace; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetWorkspace resets all changes to the "workspace" edge.
+func (m *WithdrawalTombstoneMutation) ResetWorkspace() {
+	m.workspace = nil
+	m.clearedworkspace = false
+}
+
+// Where appends a list predicates to the WithdrawalTombstoneMutation builder.
+func (m *WithdrawalTombstoneMutation) Where(ps ...predicate.WithdrawalTombstone) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the WithdrawalTombstoneMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *WithdrawalTombstoneMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.WithdrawalTombstone, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *WithdrawalTombstoneMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *WithdrawalTombstoneMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (WithdrawalTombstone).
+func (m *WithdrawalTombstoneMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *WithdrawalTombstoneMutation) Fields() []string {
+	fields := make([]string, 0, 4)
+	if m.created_at != nil {
+		fields = append(fields, withdrawaltombstone.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, withdrawaltombstone.FieldUpdatedAt)
+	}
+	if m.workspace != nil {
+		fields = append(fields, withdrawaltombstone.FieldWorkspaceID)
+	}
+	if m.outbound_message_id != nil {
+		fields = append(fields, withdrawaltombstone.FieldOutboundMessageID)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *WithdrawalTombstoneMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case withdrawaltombstone.FieldCreatedAt:
+		return m.CreatedAt()
+	case withdrawaltombstone.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case withdrawaltombstone.FieldWorkspaceID:
+		return m.WorkspaceID()
+	case withdrawaltombstone.FieldOutboundMessageID:
+		return m.OutboundMessageID()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *WithdrawalTombstoneMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case withdrawaltombstone.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case withdrawaltombstone.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case withdrawaltombstone.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case withdrawaltombstone.FieldOutboundMessageID:
+		return m.OldOutboundMessageID(ctx)
+	}
+	return nil, fmt.Errorf("unknown WithdrawalTombstone field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *WithdrawalTombstoneMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case withdrawaltombstone.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case withdrawaltombstone.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case withdrawaltombstone.FieldWorkspaceID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWorkspaceID(v)
+		return nil
+	case withdrawaltombstone.FieldOutboundMessageID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOutboundMessageID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown WithdrawalTombstone field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *WithdrawalTombstoneMutation) AddedFields() []string {
+	var fields []string
+	if m.addoutbound_message_id != nil {
+		fields = append(fields, withdrawaltombstone.FieldOutboundMessageID)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *WithdrawalTombstoneMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case withdrawaltombstone.FieldOutboundMessageID:
+		return m.AddedOutboundMessageID()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *WithdrawalTombstoneMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case withdrawaltombstone.FieldOutboundMessageID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddOutboundMessageID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown WithdrawalTombstone numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *WithdrawalTombstoneMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *WithdrawalTombstoneMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *WithdrawalTombstoneMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown WithdrawalTombstone nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *WithdrawalTombstoneMutation) ResetField(name string) error {
+	switch name {
+	case withdrawaltombstone.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case withdrawaltombstone.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case withdrawaltombstone.FieldWorkspaceID:
+		m.ResetWorkspaceID()
+		return nil
+	case withdrawaltombstone.FieldOutboundMessageID:
+		m.ResetOutboundMessageID()
+		return nil
+	}
+	return fmt.Errorf("unknown WithdrawalTombstone field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *WithdrawalTombstoneMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.workspace != nil {
+		edges = append(edges, withdrawaltombstone.EdgeWorkspace)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *WithdrawalTombstoneMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case withdrawaltombstone.EdgeWorkspace:
+		if id := m.workspace; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *WithdrawalTombstoneMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *WithdrawalTombstoneMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *WithdrawalTombstoneMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedworkspace {
+		edges = append(edges, withdrawaltombstone.EdgeWorkspace)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *WithdrawalTombstoneMutation) EdgeCleared(name string) bool {
+	switch name {
+	case withdrawaltombstone.EdgeWorkspace:
+		return m.clearedworkspace
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *WithdrawalTombstoneMutation) ClearEdge(name string) error {
+	switch name {
+	case withdrawaltombstone.EdgeWorkspace:
+		m.ClearWorkspace()
+		return nil
+	}
+	return fmt.Errorf("unknown WithdrawalTombstone unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *WithdrawalTombstoneMutation) ResetEdge(name string) error {
+	switch name {
+	case withdrawaltombstone.EdgeWorkspace:
+		m.ResetWorkspace()
+		return nil
+	}
+	return fmt.Errorf("unknown WithdrawalTombstone edge %s", name)
+}
+
 // WorkspaceMutation represents an operation that mutates the Workspace nodes in the graph.
 type WorkspaceMutation struct {
 	config
@@ -111145,6 +112531,9 @@ type WorkspaceMutation struct {
 	tracked_links                            map[int64]struct{}
 	removedtracked_links                     map[int64]struct{}
 	clearedtracked_links                     bool
+	withdrawal_tombstones                    map[int64]struct{}
+	removedwithdrawal_tombstones             map[int64]struct{}
+	clearedwithdrawal_tombstones             bool
 	captured_messages                        map[int64]struct{}
 	removedcaptured_messages                 map[int64]struct{}
 	clearedcaptured_messages                 bool
@@ -116663,6 +118052,60 @@ func (m *WorkspaceMutation) ResetTrackedLinks() {
 	m.removedtracked_links = nil
 }
 
+// AddWithdrawalTombstoneIDs adds the "withdrawal_tombstones" edge to the WithdrawalTombstone entity by ids.
+func (m *WorkspaceMutation) AddWithdrawalTombstoneIDs(ids ...int64) {
+	if m.withdrawal_tombstones == nil {
+		m.withdrawal_tombstones = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.withdrawal_tombstones[ids[i]] = struct{}{}
+	}
+}
+
+// ClearWithdrawalTombstones clears the "withdrawal_tombstones" edge to the WithdrawalTombstone entity.
+func (m *WorkspaceMutation) ClearWithdrawalTombstones() {
+	m.clearedwithdrawal_tombstones = true
+}
+
+// WithdrawalTombstonesCleared reports if the "withdrawal_tombstones" edge to the WithdrawalTombstone entity was cleared.
+func (m *WorkspaceMutation) WithdrawalTombstonesCleared() bool {
+	return m.clearedwithdrawal_tombstones
+}
+
+// RemoveWithdrawalTombstoneIDs removes the "withdrawal_tombstones" edge to the WithdrawalTombstone entity by IDs.
+func (m *WorkspaceMutation) RemoveWithdrawalTombstoneIDs(ids ...int64) {
+	if m.removedwithdrawal_tombstones == nil {
+		m.removedwithdrawal_tombstones = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.withdrawal_tombstones, ids[i])
+		m.removedwithdrawal_tombstones[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedWithdrawalTombstones returns the removed IDs of the "withdrawal_tombstones" edge to the WithdrawalTombstone entity.
+func (m *WorkspaceMutation) RemovedWithdrawalTombstonesIDs() (ids []int64) {
+	for id := range m.removedwithdrawal_tombstones {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// WithdrawalTombstonesIDs returns the "withdrawal_tombstones" edge IDs in the mutation.
+func (m *WorkspaceMutation) WithdrawalTombstonesIDs() (ids []int64) {
+	for id := range m.withdrawal_tombstones {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetWithdrawalTombstones resets all changes to the "withdrawal_tombstones" edge.
+func (m *WorkspaceMutation) ResetWithdrawalTombstones() {
+	m.withdrawal_tombstones = nil
+	m.clearedwithdrawal_tombstones = false
+	m.removedwithdrawal_tombstones = nil
+}
+
 // AddCapturedMessageIDs adds the "captured_messages" edge to the CapturedMessage entity by ids.
 func (m *WorkspaceMutation) AddCapturedMessageIDs(ids ...int64) {
 	if m.captured_messages == nil {
@@ -118168,7 +119611,7 @@ func (m *WorkspaceMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *WorkspaceMutation) AddedEdges() []string {
-	edges := make([]string, 0, 79)
+	edges := make([]string, 0, 80)
 	if m.contacts != nil {
 		edges = append(edges, workspace.EdgeContacts)
 	}
@@ -118372,6 +119815,9 @@ func (m *WorkspaceMutation) AddedEdges() []string {
 	}
 	if m.tracked_links != nil {
 		edges = append(edges, workspace.EdgeTrackedLinks)
+	}
+	if m.withdrawal_tombstones != nil {
+		edges = append(edges, workspace.EdgeWithdrawalTombstones)
 	}
 	if m.captured_messages != nil {
 		edges = append(edges, workspace.EdgeCapturedMessages)
@@ -118821,6 +120267,12 @@ func (m *WorkspaceMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case workspace.EdgeWithdrawalTombstones:
+		ids := make([]ent.Value, 0, len(m.withdrawal_tombstones))
+		for id := range m.withdrawal_tombstones {
+			ids = append(ids, id)
+		}
+		return ids
 	case workspace.EdgeCapturedMessages:
 		ids := make([]ent.Value, 0, len(m.captured_messages))
 		for id := range m.captured_messages {
@@ -118891,7 +120343,7 @@ func (m *WorkspaceMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *WorkspaceMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 79)
+	edges := make([]string, 0, 80)
 	if m.removedcontacts != nil {
 		edges = append(edges, workspace.EdgeContacts)
 	}
@@ -119095,6 +120547,9 @@ func (m *WorkspaceMutation) RemovedEdges() []string {
 	}
 	if m.removedtracked_links != nil {
 		edges = append(edges, workspace.EdgeTrackedLinks)
+	}
+	if m.removedwithdrawal_tombstones != nil {
+		edges = append(edges, workspace.EdgeWithdrawalTombstones)
 	}
 	if m.removedcaptured_messages != nil {
 		edges = append(edges, workspace.EdgeCapturedMessages)
@@ -119541,6 +120996,12 @@ func (m *WorkspaceMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case workspace.EdgeWithdrawalTombstones:
+		ids := make([]ent.Value, 0, len(m.removedwithdrawal_tombstones))
+		for id := range m.removedwithdrawal_tombstones {
+			ids = append(ids, id)
+		}
+		return ids
 	case workspace.EdgeCapturedMessages:
 		ids := make([]ent.Value, 0, len(m.removedcaptured_messages))
 		for id := range m.removedcaptured_messages {
@@ -119607,7 +121068,7 @@ func (m *WorkspaceMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *WorkspaceMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 79)
+	edges := make([]string, 0, 80)
 	if m.clearedcontacts {
 		edges = append(edges, workspace.EdgeContacts)
 	}
@@ -119812,6 +121273,9 @@ func (m *WorkspaceMutation) ClearedEdges() []string {
 	if m.clearedtracked_links {
 		edges = append(edges, workspace.EdgeTrackedLinks)
 	}
+	if m.clearedwithdrawal_tombstones {
+		edges = append(edges, workspace.EdgeWithdrawalTombstones)
+	}
 	if m.clearedcaptured_messages {
 		edges = append(edges, workspace.EdgeCapturedMessages)
 	}
@@ -119988,6 +121452,8 @@ func (m *WorkspaceMutation) EdgeCleared(name string) bool {
 		return m.clearedoutbound_messages
 	case workspace.EdgeTrackedLinks:
 		return m.clearedtracked_links
+	case workspace.EdgeWithdrawalTombstones:
+		return m.clearedwithdrawal_tombstones
 	case workspace.EdgeCapturedMessages:
 		return m.clearedcaptured_messages
 	case workspace.EdgeMemberships:
@@ -120232,6 +121698,9 @@ func (m *WorkspaceMutation) ResetEdge(name string) error {
 		return nil
 	case workspace.EdgeTrackedLinks:
 		m.ResetTrackedLinks()
+		return nil
+	case workspace.EdgeWithdrawalTombstones:
+		m.ResetWithdrawalTombstones()
 		return nil
 	case workspace.EdgeCapturedMessages:
 		m.ResetCapturedMessages()

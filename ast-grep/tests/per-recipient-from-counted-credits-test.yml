@@ -1,0 +1,38 @@
+id: per-recipient-from-counted-credits
+valid:
+  - |
+    func statsOf(revenue orders.HistoryFigures, id int64, t orders.Tracked) orders.PerRecipient {
+    	return revenue.PerRecipient(t, id)
+    }
+  - |
+    func stepOf(revenue orders.Amounts[automationstep.VersionStep], t orders.Tracked, k automationstep.VersionStep) orders.PerRecipient {
+    	return revenue.PerRecipient(t, k)
+    }
+  - |
+    func counts(st Stats) Stats {
+    	st.RevenuePerRecipient = orders.PerRecipient{}
+    	return st
+    }
+  - |
+    func resource(p orders.PerRecipient) siteapi.RevenuePerRecipient {
+    	return siteapi.RevenuePerRecipient{Amount: p.Amount}
+    }
+invalid:
+  - |
+    func perRecipient(figures orders.Figures, id int64, t orders.Tracked) orders.PerRecipient {
+    	return orders.Counted{Currency: figures.Currency, Amount: figures.Of(id).Amount}.PerRecipient(t, figures.AttributionWindowDays)
+    }
+  - |
+    func perRecipient(r orders.Revenue, t orders.Tracked) orders.PerRecipient {
+    	return orders.PerRecipient{Currency: r.Currency, Amount: r.Amount, TrackedMessages: t.Messages}
+    }
+  - |
+    func earned(id, amount int64) orders.MessageAmount { return orders.MessageAmount{MessageID: id, Amount: amount} }
+  - |
+    func counted(cur *string, amount int64) Counted { return Counted{cur, amount} }
+  - |
+    func counted(figures orders.Figures, id int64) orders.Counted {
+    	var c orders.Counted
+    	c.Amount = figures.Of(id).Amount
+    	return c
+    }

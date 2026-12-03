@@ -126,6 +126,7 @@ var Kinds = map[string]Kind{
 	"WebhookAttempt":                {Table: "webhook_attempt", Kind: schema.Kind{WorkspaceOwned: true}},
 	"WebhookEndpoint":               {Table: "webhook_endpoints", Kind: schema.Kind{WorkspaceOwned: true, Revised: true}},
 	"WebhookEndpointHealth":         {Table: "webhook_endpoint_health", Kind: schema.Kind{WorkspaceOwned: true}},
+	"WithdrawalTombstone":           {Table: "withdrawal_tombstones", Kind: schema.Kind{WorkspaceOwned: true}},
 	"Workspace":                     {Table: "workspaces", Kind: schema.Kind{Discardable: true, Revised: true}},
 	"WorkspaceStanding":             {Table: "workspace_standing", Kind: schema.Kind{}},
 }

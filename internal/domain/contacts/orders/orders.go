@@ -21,11 +21,15 @@ import (
 // place that scopes it is the event subscriber (docs/architecture/events-and-jobs.md).
 type Module struct {
 	workspaces *workspaces.Module
+	now        func() time.Time
 }
 
 // New is the Orders module; the Workspaces module adopts the currency of the first Order
-// Completed it reads as the Workspace's Reporting currency.
-func New(ws *workspaces.Module) *Module { return &Module{workspaces: ws} }
+// Completed it reads as the Workspace's Reporting currency, and now dates a credit's withdrawal
+// (MarkCreditsWithdrawn).
+func New(ws *workspaces.Module, now func() time.Time) *Module {
+	return &Module{workspaces: ws, now: now}
+}
 
 // The unique constraints of the Order's tables (ADR 0106). An Order and a held Event are inserted
 // ON CONFLICT DO NOTHING; a Movement is written by apply, which looks for the Movement of its Event

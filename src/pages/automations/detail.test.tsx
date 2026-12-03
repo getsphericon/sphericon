@@ -27,6 +27,7 @@ import {
   NO_AUTOMATION_REPORT,
   NO_DRAFT_REVIEW,
   NO_AUTOMATION_RESULTS,
+  NO_REVENUE_PER_RECIPIENT,
   page,
   stepId,
   testId,
@@ -157,6 +158,7 @@ test('shows the opens, the clicks and the clicked links of the automation', asyn
         complained: 5,
         captured: 8,
         revenue: { reportingCurrency: 'USD', orders: 0, amount: 0 },
+        revenuePerRecipient: NO_REVENUE_PER_RECIPIENT,
         links: [
           { url: 'https://dest.test/a', clicks: 7 },
           { url: 'https://dest.test/b', clicks: 2 },
@@ -191,7 +193,7 @@ test('shows the opens, the clicks and the clicked links of the automation', asyn
   await expect.element(screen.getByText('https://dest.test/b')).toBeInTheDocument()
 })
 
-test('shows the orders and the net revenue credited to the automation', async () => {
+test('shows the orders, the net revenue and the revenue per recipient credited to the automation', async () => {
   worker.use(
     handleSiteAutomationsGet({
       body: {
@@ -220,6 +222,13 @@ test('shows the orders and the net revenue credited to the automation', async ()
       body: {
         ...NO_AUTOMATION_REPORT,
         revenue: { reportingCurrency: 'USD', orders: 4, amount: 12000 },
+        revenuePerRecipient: {
+          reportingCurrency: 'USD',
+          amount: 12000,
+          trackedMessages: 32,
+          value: 375,
+          creditClosesAt: '2026-01-06T00:00:00Z',
+        },
       },
     }),
     handleSiteEnrollmentsList({ body: page([]) }),
@@ -230,6 +239,65 @@ test('shows the orders and the net revenue credited to the automation', async ()
   await expect.element(screen.getByText('Orders', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('4', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('$120.00')).toBeInTheDocument()
+  await expect
+    .element(screen.getByText('Revenue per recipient', { exact: true }))
+    .toBeInTheDocument()
+  await expect.element(screen.getByText('$3.75')).toBeInTheDocument()
+})
+
+// Before the first Order sets the Reporting currency, the report hides its revenue figures, the
+// Revenue per recipient among them: neither the whole history's nor the period's (ADR 0191).
+const NO_CURRENCY = { reportingCurrency: null, orders: 0, amount: 0 }
+
+test('hides the revenue per recipient with the revenue until the reporting currency is set', async () => {
+  worker.use(
+    handleSiteAutomationsGet({
+      body: {
+        archivedAt: null,
+        id: testId(1),
+        name: 'Welcome series',
+        status: 'active',
+        live: {
+          number: 1,
+          trigger: {
+            kind: 'event' as const,
+            action: 'contact.created',
+            entryPolicy: 'once' as const,
+            cooldown: 3600,
+          },
+          exitEvents: [],
+          goalEvent: null,
+          steps: { id: stepId(1), steps: [] },
+        },
+        draft: null,
+        revision: 1,
+        ...TIMESTAMPS,
+      },
+    }),
+    handleSiteAutomationReportsGet({
+      body: {
+        ...NO_AUTOMATION_REPORT,
+        revenue: NO_CURRENCY,
+        results: {
+          ...NO_AUTOMATION_RESULTS,
+          current: { ...NO_AUTOMATION_RESULTS.current, revenue: NO_CURRENCY },
+          previous: { ...NO_AUTOMATION_RESULTS.previous, revenue: NO_CURRENCY },
+        },
+      },
+    }),
+    handleSiteEnrollmentsList({ body: page([]) }),
+  )
+
+  const { screen } = await renderWithRouter(<AutomationDetailPage />, MOUNT)
+
+  await expect.element(screen.getByText('Clicks', { exact: true })).toBeInTheDocument()
+  await expect.element(screen.getByText('Orders', { exact: true })).not.toBeInTheDocument()
+  await expect
+    .element(screen.getByText('Revenue per recipient', { exact: true }))
+    .not.toBeInTheDocument()
+  await expect
+    .element(screen.getByText('Revenue per recipient by messages sent in the period'))
+    .not.toBeInTheDocument()
 })
 
 // An active Automation with a draft above its live version (ADR 0065).
@@ -529,6 +597,14 @@ const MONTH: AutomationResults = {
     },
     averageDurationSeconds: 85_050,
     revenue: { reportingCurrency: 'USD', orders: 1, amount: 3500 },
+    // The period's texts are still in their Attribution window.
+    revenuePerRecipient: {
+      reportingCurrency: 'USD',
+      amount: 3500,
+      trackedMessages: 7,
+      value: 500,
+      creditClosesAt: '2999-03-22T10:00:00Z',
+    },
   },
   previous: {
     entered: 3,
@@ -551,6 +627,14 @@ const MONTH: AutomationResults = {
     },
     averageDurationSeconds: 57_600,
     revenue: { reportingCurrency: 'USD', orders: 1, amount: 2500 },
+    revenuePerRecipient: {
+      reportingCurrency: 'USD',
+      amount: 2400,
+      trackedMessages: 6,
+      value: 400,
+      // The previous period ended less than the Attribution window ago.
+      creditClosesAt: '2999-02-20T10:00:00Z',
+    },
   },
   series: [],
 }
@@ -585,6 +669,15 @@ test('shows what the enrollments did in the period against the period before', a
   await expect.element(screen.getByText('Previous 30 days: 16h (+47.66%)')).toBeInTheDocument()
   await expect.element(screen.getByText('$35.00')).toBeInTheDocument()
   await expect.element(screen.getByText('Previous 30 days: $25.00 (+40%)')).toBeInTheDocument()
+  await expect
+    .element(screen.getByText('Revenue per recipient by messages sent in the period'))
+    .toBeInTheDocument()
+  await expect.element(screen.getByText('$5.00', { exact: true })).toBeInTheDocument()
+  await expect.element(screen.getByText('$4.00', { exact: true })).toBeInTheDocument()
+  // Both periods are still accruing: the current one and the one before, under it.
+  const accruing = screen.getByText(/^Still accruing until .*2999$/)
+  await expect.element(accruing.nth(0)).toBeInTheDocument()
+  await expect.element(accruing.nth(1)).toBeInTheDocument()
   await expect.element(screen.getByText('Contacts', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Previous 30 days: 2 (+100%)')).toBeInTheDocument()
   await expect.element(screen.getByText('Skipped: a cycle')).toBeInTheDocument()
@@ -632,7 +725,7 @@ test('the period picked shows the results of that period', async () => {
   await expect.element(screen.getByText('Previous 30 days: 3 (+33.33%)')).not.toBeInTheDocument()
 })
 
-test('shows what each send step sent, skipped by reason and has waiting by cause, by its id across versions, named by the live version', async () => {
+test('shows what each send step sent, skipped by reason, has waiting by cause and earned per recipient, by its id across versions, named by the live version', async () => {
   const live = {
     number: 2,
     trigger: {
@@ -664,6 +757,13 @@ test('shows what each send step sent, skipped by reason and has waiting by cause
             skippedByReason: [{ reason: 'suppressed', count: 3 }],
             waitingByCause: [{ cause: 'provider_limit', count: 2 }],
             singleZone: 0,
+            revenuePerRecipient: {
+              reportingCurrency: 'USD',
+              amount: 3100,
+              trackedMessages: 41,
+              value: 3100 / 41,
+              creditClosesAt: null,
+            },
           },
           {
             stepId: stepId(13),
@@ -672,6 +772,7 @@ test('shows what each send step sent, skipped by reason and has waiting by cause
             skippedByReason: [],
             waitingByCause: [],
             singleZone: 0,
+            revenuePerRecipient: NO_REVENUE_PER_RECIPIENT,
           },
         ],
         versionSteps: [
@@ -683,6 +784,7 @@ test('shows what each send step sent, skipped by reason and has waiting by cause
             skippedByReason: [],
             waitingByCause: [],
             singleZone: 0,
+            revenuePerRecipient: NO_REVENUE_PER_RECIPIENT,
           },
           {
             version: 1,
@@ -692,6 +794,13 @@ test('shows what each send step sent, skipped by reason and has waiting by cause
             skippedByReason: [],
             waitingByCause: [],
             singleZone: 0,
+            revenuePerRecipient: {
+              reportingCurrency: 'USD',
+              amount: 1000,
+              trackedMessages: 20,
+              value: 50,
+              creditClosesAt: null,
+            },
           },
           {
             version: 2,
@@ -701,6 +810,13 @@ test('shows what each send step sent, skipped by reason and has waiting by cause
             skippedByReason: [],
             waitingByCause: [],
             singleZone: 0,
+            revenuePerRecipient: {
+              reportingCurrency: 'USD',
+              amount: 2100,
+              trackedMessages: 21,
+              value: 100,
+              creditClosesAt: null,
+            },
           },
         ],
       },
@@ -714,15 +830,15 @@ test('shows what each send step sent, skipped by reason and has waiting by cause
 
   await expect.element(screen.getByText('Send steps')).toBeInTheDocument()
   await expect
-    .element(screen.getByRole('row', { name: /^1\. Send email: Welcome aboard 41 3/ }))
+    .element(screen.getByRole('row', { name: /^1\. Send email: Welcome aboard 41 3.* \$0\.76$/ }))
     .toBeInTheDocument()
   await expect.element(screen.getByText('Suppressed: 3')).toBeInTheDocument()
   await expect.element(screen.getByText('Provider limit: 2')).toBeInTheDocument()
   await expect
-    .element(screen.getByRole('row', { name: 'Not in the live version 17 29 0' }))
+    .element(screen.getByRole('row', { name: 'Not in the live version 17 29 0 -' }))
     .toBeInTheDocument()
   await expect
-    .element(screen.getByRole('row', { name: '2 1. Send email: Welcome aboard 21 0 0' }))
+    .element(screen.getByRole('row', { name: '2 1. Send email: Welcome aboard 21 0 0 $1.00' }))
     .toBeInTheDocument()
 })
 

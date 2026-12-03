@@ -131,7 +131,8 @@ func TestExternalContactsExportMembersCoverEveryStoredColumn(t *testing.T) {
 	// PrunedMessageTracking preserves a machine open's eligibility for Broadcast statistics
 	// after message retention. It controls how the report aggregates a retained Event.
 	covered(reflect.TypeFor[externalapi.ContactExportEvent](), event.Columns, "workspace_id", "contact_id", "updated_at",
-		event.FieldMachine, event.FieldPrunedMessageTracking, event.FieldCaptured, event.FieldBroadcastID, event.FieldAutomationID, event.FieldURL, event.FieldSendLocked, event.FieldEmailRunAt)
+		event.FieldMachine, event.FieldPrunedMessageTracking, event.FieldCaptured, event.FieldBroadcastID, event.FieldAutomationID,
+		event.FieldAutomationVersionID, event.FieldAutomationStepID, event.FieldURL, event.FieldSendLocked, event.FieldEmailRunAt)
 	covered(reflect.TypeFor[externalapi.ContactExportUnsubscribe](), unsubscribe.Columns, "workspace_id", "contact_id", "updated_at")
 	covered(reflect.TypeFor[externalapi.ContactExportSuppression](), suppression.Columns, "workspace_id", "contact_id", "updated_at")
 	covered(reflect.TypeFor[externalapi.ContactExportConfirmation](), confirmation.Columns, "workspace_id", "contact_id", "updated_at")
@@ -142,7 +143,10 @@ func TestExternalContactsExportMembersCoverEveryStoredColumn(t *testing.T) {
 		// Since when and why a send waited (ADR 0178) is the pace of the Workspace's sending, nothing
 		// about the person, as a recipient's deferral is; so is how the Sending window judged it (ADR
 		// 0134), which the number already exported decides.
-		outboundmessage.FieldDeferredSince, outboundmessage.FieldDeferralCause, outboundmessage.FieldWindowZones)
+		outboundmessage.FieldDeferredSince, outboundmessage.FieldDeferralCause, outboundmessage.FieldWindowZones,
+		// The number of the Automation version that sent the message (ADR 0191) keys its Step's
+		// figures, as the version's id does: the Workspace's own Automation, nothing about the person.
+		outboundmessage.FieldAutomationVersionNumber)
 	covered(reflect.TypeFor[externalapi.ContactExportBroadcastRecipient](), broadcastrecipient.Columns,
 		"workspace_id", "contact_id", "updated_at", "outbound_message_id", "deferred_until", broadcastrecipient.FieldDeferralCause,
 		broadcastrecipient.FieldDeferredSince)

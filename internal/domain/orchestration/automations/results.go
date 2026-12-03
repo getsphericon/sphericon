@@ -62,6 +62,10 @@ type PeriodResults struct {
 	// Revenue is what the Automation earned in the period (ADR 0064): the Orders credited to it
 	// that were completed then, and the net revenue of the Movements of its Orders then.
 	Revenue orders.Revenue
+	// RevenuePerRecipient is the period's send cohort's (ADR 0191): the revenue credited to clicks
+	// of the messages the Automation sent in the period, whenever its Movements are dated, over the
+	// tracked messages sent in it (cohortPerRecipient). It differs from Revenue, dated by Movements.
+	RevenuePerRecipient orders.PerRecipient
 }
 
 // SkippedCounts is how many entries were skipped for each reason. Missed and SendLocked are the
@@ -209,7 +213,8 @@ func countsByDay(ctx context.Context, s *ent.Scoped, id int64, w reportday.Windo
 	return byDay, nil
 }
 
-// periodResultsOf sums the days of w and reads its average duration and revenue.
+// periodResultsOf sums the days of w and reads its average duration, its revenue and its send
+// cohort's Revenue per recipient.
 func (m *Module) periodResultsOf(ctx context.Context, s *ent.Scoped, id int64, w reportday.Window, byDay map[string]ResultCounts) (PeriodResults, error) {
 	out := PeriodResults{From: w.First(), To: w.Last()}
 	for _, day := range w.Dates {
@@ -236,17 +241,23 @@ func (m *Module) periodResultsOf(ctx context.Context, s *ent.Scoped, id int64, w
 		d := time.Duration(math.Round(*avg[0].Seconds)) * time.Second
 		out.AverageDuration = &d
 	}
-	if out.Contacts, err = contactsBegun(ctx, s, id, w); err != nil {
+	contacts, err := contactsBegun(ctx, s, id, w)
+	if err != nil {
 		return PeriodResults{}, err
 	}
-	if out.Skipped, err = skippedIn(ctx, s, id, w); err != nil {
+	skipped, err := skippedIn(ctx, s, id, w)
+	if err != nil {
 		return PeriodResults{}, err
 	}
 	revenue, err := m.revenues.CreditedToAutomationsOver(ctx, s, w, id)
 	if err != nil {
 		return PeriodResults{}, err
 	}
-	out.Revenue = revenue.Of(id)
+	perRecipient, err := m.cohortPerRecipient(ctx, s, id, w)
+	if err != nil {
+		return PeriodResults{}, err
+	}
+	out.Contacts, out.Skipped, out.Revenue, out.RevenuePerRecipient = contacts, skipped, revenue.Of(id), perRecipient
 	return out, nil
 }
 

@@ -28,6 +28,7 @@ import type {
   EnumMember,
   EnumValue,
   Model,
+  ModelProperty,
   Namespace,
   Operation,
   Program,
@@ -41,6 +42,12 @@ import { $extension, getExtensions, setExtension } from '@typespec/openapi'
 export const $lib = createTypeSpecLibrary({
   name: 'sphericon',
   diagnostics: {
+    'revenue-per-recipient': {
+      severity: 'error',
+      messages: {
+        default: paramMessage`The per-recipient figure ${'name'} must be a RevenuePerRecipient, optionally with null (ADR 0191)`,
+      },
+    },
     'open-figure': {
       severity: 'error',
       messages: {
@@ -875,19 +882,82 @@ function closeModel(program: Program, model: Model) {
   writeClosed(program, model)
 }
 
-// Camel-case words, as in the console's open-figure-value rule.
-export const openFigureName =
-  /(?:^(?:opened|opens)(?:$|[A-Z])|(?:Opened|Opens)(?:$|[A-Z])|(?:^open|Open)Rate(?:$|[A-Z]))/
+/**
+ * A property name holding the given lower-case camel-case words in order, among others:
+ * `camelWords('per', 'recipient')` matches `revenuePerRecipient` and `perRecipient`, not
+ * `hyperRecipient` or `perRecipients`.
+ */
+function camelWords(first: string, ...rest: string[]): RegExp {
+  const following = rest.map((word) => capital(word)).join('')
+  return new RegExp(`(?:^${first}|${capital(first)})${following}(?:$|[A-Z])`)
+}
 
-function checkOpenFigures(program: Program) {
-  visitDeclarations(program, (property) => {
-    if (property.kind !== 'ModelProperty' || !openFigureName.test(property.name)) {
+/** The word as it stands inside a camel-case name: `recipient` is `Recipient`. */
+function capital(word: string): string {
+  return word.charAt(0).toUpperCase() + word.slice(1)
+}
+
+/**
+ * Calls `check` on every model property whose name matches `name`, with the variants of its type,
+ * null left out: the walker of the contract's figures that are named by their words.
+ */
+function visitNamedProperties(
+  program: Program,
+  name: RegExp,
+  check: (property: ModelProperty, types: Type[]) => void,
+) {
+  visitDeclarations(program, (type) => {
+    if (type.kind !== 'ModelProperty' || !name.test(type.name)) {
       return
     }
-    const type = property.type
-    const variants = type.kind === 'Union' ? [...type.variants.values()].map((v) => v.type) : [type]
-    const nonNull = variants.filter((v) => !isNullType(v))
-    if (nonNull.length > 0 && nonNull.every((v) => isNumericType(program, v))) {
+    const variants =
+      type.type.kind === 'Union'
+        ? [...type.type.variants.values()].map((variant) => variant.type)
+        : [type.type]
+    check(
+      type,
+      variants.filter((variant) => !isNullType(variant)),
+    )
+  })
+}
+
+// The words of a per-recipient figure, as in the console's revenue-per-recipient-value rule.
+export const perRecipientName = camelWords('per', 'recipient')
+
+/**
+ * Refuses a per-recipient figure that is not the RevenuePerRecipient model (ADR 0191): it carries
+ * its revenue and its tracked messages beside its value, so no surface ships a bare number.
+ */
+function checkRevenuePerRecipient(program: Program) {
+  const [model] = program.resolveTypeReference('Sphericon.RevenuePerRecipient')
+  visitNamedProperties(program, perRecipientName, (property, types) => {
+    if (model !== undefined && types.length === 1 && types[0] === model) {
+      return
+    }
+    report(program, {
+      code: 'revenue-per-recipient',
+      target: property,
+      format: { name: property.name },
+    })
+  })
+}
+
+/** A name any of the given ones matches. */
+function anyName(...names: RegExp[]): RegExp {
+  return new RegExp(names.map((name) => name.source).join('|'))
+}
+
+// The words of an open figure, as in the console's open-figure-value rule.
+export const openFigureName = anyName(
+  camelWords('opened'),
+  camelWords('opens'),
+  camelWords('open', 'rate'),
+)
+
+/** Refuses a bare number for an open figure: it carries its confidence (ADR 0189). */
+function checkOpenFigures(program: Program) {
+  visitNamedProperties(program, openFigureName, (property, types) => {
+    if (types.length > 0 && types.every((type) => isNumericType(program, type))) {
       report(program, { code: 'open-figure', target: property, format: { name: property.name } })
     }
   })
@@ -897,6 +967,7 @@ export function $onValidate(program: Program) {
   checkGrantedWith(program)
   checkRawExtensions(program)
   checkDescriptions(program)
+  checkRevenuePerRecipient(program)
   checkOpenFigures(program)
   // The rest reads the HTTP operations, which only a surface that declares a rule needs resolved.
   if (program.stateMap(rulesKey).size === 0 && program.stateSet(closedSurfacesKey).size === 0) {

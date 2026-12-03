@@ -92,6 +92,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
+	"github.com/getsphericon/sphericon/ent/withdrawaltombstone"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/authorkind"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
@@ -7360,6 +7361,42 @@ func (x *AutomationFigureScopedCreate) SetNillableCaptured(v *int) *AutomationFi
 
 const RoleOf_AutomationFigureScopedCreate_SetNillableCaptured = RoleStep
 
+// SetUntracked sets the "untracked" field.
+func (x *AutomationFigureScopedCreate) SetUntracked(v int) *AutomationFigureScopedCreate {
+	x.set = append(x.set, func(b *AutomationFigureCreate) { b.SetUntracked(v) })
+	return x
+}
+
+const RoleOf_AutomationFigureScopedCreate_SetUntracked = RoleStep
+
+// SetNillableUntracked sets the "untracked" field if the given value is not nil.
+func (x *AutomationFigureScopedCreate) SetNillableUntracked(v *int) *AutomationFigureScopedCreate {
+	if v != nil {
+		x.SetUntracked(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationFigureScopedCreate_SetNillableUntracked = RoleStep
+
+// SetLastTrackedSentAt sets the "last_tracked_sent_at" field.
+func (x *AutomationFigureScopedCreate) SetLastTrackedSentAt(v time.Time) *AutomationFigureScopedCreate {
+	x.set = append(x.set, func(b *AutomationFigureCreate) { b.SetLastTrackedSentAt(v) })
+	return x
+}
+
+const RoleOf_AutomationFigureScopedCreate_SetLastTrackedSentAt = RoleStep
+
+// SetNillableLastTrackedSentAt sets the "last_tracked_sent_at" field if the given value is not nil.
+func (x *AutomationFigureScopedCreate) SetNillableLastTrackedSentAt(v *time.Time) *AutomationFigureScopedCreate {
+	if v != nil {
+		x.SetLastTrackedSentAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationFigureScopedCreate_SetNillableLastTrackedSentAt = RoleStep
+
 // AddSkipIDs adds the "skips" edge to the AutomationFigureSkip entity by IDs.
 func (x *AutomationFigureScopedCreate) AddSkipIDs(ids ...int64) *AutomationFigureScopedCreate {
 	x.set = append(x.set, func(b *AutomationFigureCreate) { b.AddSkipIDs(ids...) })
@@ -7688,6 +7725,54 @@ func (u *AutomationFigureScopedUpsert) UpdateCaptured() *AutomationFigureScopedU
 }
 
 const RoleOf_AutomationFigureScopedUpsert_UpdateCaptured = RoleStep
+
+// SetUntracked sets the "untracked" field.
+func (u *AutomationFigureScopedUpsert) SetUntracked(v int) *AutomationFigureScopedUpsert {
+	u.u.Set(automationfigure.FieldUntracked, v)
+	return u
+}
+
+const RoleOf_AutomationFigureScopedUpsert_SetUntracked = RoleStep
+
+// AddUntracked adds v to the "untracked" field.
+func (u *AutomationFigureScopedUpsert) AddUntracked(v int) *AutomationFigureScopedUpsert {
+	u.u.Add(automationfigure.FieldUntracked, v)
+	return u
+}
+
+const RoleOf_AutomationFigureScopedUpsert_AddUntracked = RoleStep
+
+// UpdateUntracked sets the "untracked" field to the value that was provided on create.
+func (u *AutomationFigureScopedUpsert) UpdateUntracked() *AutomationFigureScopedUpsert {
+	u.u.SetExcluded(automationfigure.FieldUntracked)
+	return u
+}
+
+const RoleOf_AutomationFigureScopedUpsert_UpdateUntracked = RoleStep
+
+// SetLastTrackedSentAt sets the "last_tracked_sent_at" field.
+func (u *AutomationFigureScopedUpsert) SetLastTrackedSentAt(v time.Time) *AutomationFigureScopedUpsert {
+	u.u.Set(automationfigure.FieldLastTrackedSentAt, v)
+	return u
+}
+
+const RoleOf_AutomationFigureScopedUpsert_SetLastTrackedSentAt = RoleStep
+
+// UpdateLastTrackedSentAt sets the "last_tracked_sent_at" field to the value that was provided on create.
+func (u *AutomationFigureScopedUpsert) UpdateLastTrackedSentAt() *AutomationFigureScopedUpsert {
+	u.u.SetExcluded(automationfigure.FieldLastTrackedSentAt)
+	return u
+}
+
+const RoleOf_AutomationFigureScopedUpsert_UpdateLastTrackedSentAt = RoleStep
+
+// ClearLastTrackedSentAt clears the value of the "last_tracked_sent_at" field.
+func (u *AutomationFigureScopedUpsert) ClearLastTrackedSentAt() *AutomationFigureScopedUpsert {
+	u.u.SetNull(automationfigure.FieldLastTrackedSentAt)
+	return u
+}
+
+const RoleOf_AutomationFigureScopedUpsert_ClearLastTrackedSentAt = RoleStep
 
 // AutomationFigureScopedUpsertOne is the "upsert" of one AutomationFigure: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
@@ -8061,6 +8146,58 @@ func (x *AutomationFigureScopedUpdateOne) AddCaptured(v int) *AutomationFigureSc
 
 const RoleOf_AutomationFigureScopedUpdateOne_AddCaptured = RoleStep
 
+// SetUntracked sets the "untracked" field.
+func (x *AutomationFigureScopedUpdateOne) SetUntracked(v int) *AutomationFigureScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationFigureUpdateOne) { b.SetUntracked(v) })
+	return x
+}
+
+const RoleOf_AutomationFigureScopedUpdateOne_SetUntracked = RoleStep
+
+// SetNillableUntracked sets the "untracked" field if the given value is not nil.
+func (x *AutomationFigureScopedUpdateOne) SetNillableUntracked(v *int) *AutomationFigureScopedUpdateOne {
+	if v != nil {
+		x.SetUntracked(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationFigureScopedUpdateOne_SetNillableUntracked = RoleStep
+
+// AddUntracked adds value to the "untracked" field.
+func (x *AutomationFigureScopedUpdateOne) AddUntracked(v int) *AutomationFigureScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationFigureUpdateOne) { b.AddUntracked(v) })
+	return x
+}
+
+const RoleOf_AutomationFigureScopedUpdateOne_AddUntracked = RoleStep
+
+// SetLastTrackedSentAt sets the "last_tracked_sent_at" field.
+func (x *AutomationFigureScopedUpdateOne) SetLastTrackedSentAt(v time.Time) *AutomationFigureScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationFigureUpdateOne) { b.SetLastTrackedSentAt(v) })
+	return x
+}
+
+const RoleOf_AutomationFigureScopedUpdateOne_SetLastTrackedSentAt = RoleStep
+
+// SetNillableLastTrackedSentAt sets the "last_tracked_sent_at" field if the given value is not nil.
+func (x *AutomationFigureScopedUpdateOne) SetNillableLastTrackedSentAt(v *time.Time) *AutomationFigureScopedUpdateOne {
+	if v != nil {
+		x.SetLastTrackedSentAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationFigureScopedUpdateOne_SetNillableLastTrackedSentAt = RoleStep
+
+// ClearLastTrackedSentAt clears the value of the "last_tracked_sent_at" field.
+func (x *AutomationFigureScopedUpdateOne) ClearLastTrackedSentAt() *AutomationFigureScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationFigureUpdateOne) { b.ClearLastTrackedSentAt() })
+	return x
+}
+
+const RoleOf_AutomationFigureScopedUpdateOne_ClearLastTrackedSentAt = RoleStep
+
 // AddSkipIDs adds the "skips" edge to the AutomationFigureSkip entity by IDs.
 func (x *AutomationFigureScopedUpdateOne) AddSkipIDs(ids ...int64) *AutomationFigureScopedUpdateOne {
 	x.set = append(x.set, func(b *AutomationFigureUpdateOne) { b.AddSkipIDs(ids...) })
@@ -8373,6 +8510,58 @@ func (x *AutomationFigureScopedUpdate) AddCaptured(v int) *AutomationFigureScope
 }
 
 const RoleOf_AutomationFigureScopedUpdate_AddCaptured = RoleStep
+
+// SetUntracked sets the "untracked" field.
+func (x *AutomationFigureScopedUpdate) SetUntracked(v int) *AutomationFigureScopedUpdate {
+	x.set = append(x.set, func(b *AutomationFigureUpdate) { b.SetUntracked(v) })
+	return x
+}
+
+const RoleOf_AutomationFigureScopedUpdate_SetUntracked = RoleStep
+
+// SetNillableUntracked sets the "untracked" field if the given value is not nil.
+func (x *AutomationFigureScopedUpdate) SetNillableUntracked(v *int) *AutomationFigureScopedUpdate {
+	if v != nil {
+		x.SetUntracked(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationFigureScopedUpdate_SetNillableUntracked = RoleStep
+
+// AddUntracked adds value to the "untracked" field.
+func (x *AutomationFigureScopedUpdate) AddUntracked(v int) *AutomationFigureScopedUpdate {
+	x.set = append(x.set, func(b *AutomationFigureUpdate) { b.AddUntracked(v) })
+	return x
+}
+
+const RoleOf_AutomationFigureScopedUpdate_AddUntracked = RoleStep
+
+// SetLastTrackedSentAt sets the "last_tracked_sent_at" field.
+func (x *AutomationFigureScopedUpdate) SetLastTrackedSentAt(v time.Time) *AutomationFigureScopedUpdate {
+	x.set = append(x.set, func(b *AutomationFigureUpdate) { b.SetLastTrackedSentAt(v) })
+	return x
+}
+
+const RoleOf_AutomationFigureScopedUpdate_SetLastTrackedSentAt = RoleStep
+
+// SetNillableLastTrackedSentAt sets the "last_tracked_sent_at" field if the given value is not nil.
+func (x *AutomationFigureScopedUpdate) SetNillableLastTrackedSentAt(v *time.Time) *AutomationFigureScopedUpdate {
+	if v != nil {
+		x.SetLastTrackedSentAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationFigureScopedUpdate_SetNillableLastTrackedSentAt = RoleStep
+
+// ClearLastTrackedSentAt clears the value of the "last_tracked_sent_at" field.
+func (x *AutomationFigureScopedUpdate) ClearLastTrackedSentAt() *AutomationFigureScopedUpdate {
+	x.set = append(x.set, func(b *AutomationFigureUpdate) { b.ClearLastTrackedSentAt() })
+	return x
+}
+
+const RoleOf_AutomationFigureScopedUpdate_ClearLastTrackedSentAt = RoleStep
 
 // AddSkipIDs adds the "skips" edge to the AutomationFigureSkip entity by IDs.
 func (x *AutomationFigureScopedUpdate) AddSkipIDs(ids ...int64) *AutomationFigureScopedUpdate {
@@ -24095,6 +24284,24 @@ func (x *BroadcastFigureScopedCreate) SetNillableUntracked(v *int) *BroadcastFig
 }
 
 const RoleOf_BroadcastFigureScopedCreate_SetNillableUntracked = RoleStep
+
+// SetLastTrackedSentAt sets the "last_tracked_sent_at" field.
+func (x *BroadcastFigureScopedCreate) SetLastTrackedSentAt(v time.Time) *BroadcastFigureScopedCreate {
+	x.set = append(x.set, func(b *BroadcastFigureCreate) { b.SetLastTrackedSentAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastFigureScopedCreate_SetLastTrackedSentAt = RoleStep
+
+// SetNillableLastTrackedSentAt sets the "last_tracked_sent_at" field if the given value is not nil.
+func (x *BroadcastFigureScopedCreate) SetNillableLastTrackedSentAt(v *time.Time) *BroadcastFigureScopedCreate {
+	if v != nil {
+		x.SetLastTrackedSentAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastFigureScopedCreate_SetNillableLastTrackedSentAt = RoleStep
 
 // SetSingleZone sets the "single_zone" field.
 func (x *BroadcastFigureScopedCreate) SetSingleZone(v int) *BroadcastFigureScopedCreate {
@@ -45866,6 +46073,7 @@ func (s *Scoped) checkEvent(ctx context.Context, ms ...*EventMutation) error {
 		scopedRef{name: "contact", entity: "Contact", table: "contacts", ids: refIDs(ms, (*EventMutation).ContactIDs)},
 		scopedRef{name: "broadcast", entity: "Broadcast", table: "broadcasts", ids: refIDs(ms, (*EventMutation).BroadcastIDs)},
 		scopedRef{name: "automation", entity: "Automation", table: "automations", ids: refIDs(ms, (*EventMutation).AutomationIDs)},
+		scopedRef{name: "automation_version", entity: "AutomationVersion", table: "automation_versions", ids: refIDs(ms, (*EventMutation).AutomationVersionIDs)},
 	)
 }
 
@@ -46257,6 +46465,42 @@ func (x *EventScopedCreate) SetNillableAutomationID(v *int64) *EventScopedCreate
 
 const RoleOf_EventScopedCreate_SetNillableAutomationID = RoleStep
 
+// SetAutomationVersionID sets the "automation_version_id" field.
+func (x *EventScopedCreate) SetAutomationVersionID(v int64) *EventScopedCreate {
+	x.set = append(x.set, func(b *EventCreate) { b.SetAutomationVersionID(v) })
+	return x
+}
+
+const RoleOf_EventScopedCreate_SetAutomationVersionID = RoleStep
+
+// SetNillableAutomationVersionID sets the "automation_version_id" field if the given value is not nil.
+func (x *EventScopedCreate) SetNillableAutomationVersionID(v *int64) *EventScopedCreate {
+	if v != nil {
+		x.SetAutomationVersionID(*v)
+	}
+	return x
+}
+
+const RoleOf_EventScopedCreate_SetNillableAutomationVersionID = RoleStep
+
+// SetAutomationStepID sets the "automation_step_id" field.
+func (x *EventScopedCreate) SetAutomationStepID(v automationstep.ID) *EventScopedCreate {
+	x.set = append(x.set, func(b *EventCreate) { b.SetAutomationStepID(v) })
+	return x
+}
+
+const RoleOf_EventScopedCreate_SetAutomationStepID = RoleStep
+
+// SetNillableAutomationStepID sets the "automation_step_id" field if the given value is not nil.
+func (x *EventScopedCreate) SetNillableAutomationStepID(v *automationstep.ID) *EventScopedCreate {
+	if v != nil {
+		x.SetAutomationStepID(*v)
+	}
+	return x
+}
+
+const RoleOf_EventScopedCreate_SetNillableAutomationStepID = RoleStep
+
 // SetURL sets the "url" field.
 func (x *EventScopedCreate) SetURL(v string) *EventScopedCreate {
 	x.set = append(x.set, func(b *EventCreate) { b.SetURL(v) })
@@ -46334,6 +46578,14 @@ func (x *EventScopedCreate) SetAutomation(v *Automation) *EventScopedCreate {
 }
 
 const RoleOf_EventScopedCreate_SetAutomation = RoleStep
+
+// SetAutomationVersion sets the "automation_version" edge to the AutomationVersion entity.
+func (x *EventScopedCreate) SetAutomationVersion(v *AutomationVersion) *EventScopedCreate {
+	x.set = append(x.set, func(b *EventCreate) { b.SetAutomationVersion(v) })
+	return x
+}
+
+const RoleOf_EventScopedCreate_SetAutomationVersion = RoleStep
 
 const (
 	TypeOf_EventScopedCreate                        = TypeScopedCreate
@@ -46679,6 +46931,46 @@ func (u *EventScopedUpsert) ClearAutomationID() *EventScopedUpsert {
 }
 
 const RoleOf_EventScopedUpsert_ClearAutomationID = RoleStep
+
+// UpdateAutomationVersionID sets the "automation_version_id" field to the value that was provided on create.
+func (u *EventScopedUpsert) UpdateAutomationVersionID() *EventScopedUpsert {
+	u.u.SetExcluded(event.FieldAutomationVersionID)
+	return u
+}
+
+const RoleOf_EventScopedUpsert_UpdateAutomationVersionID = RoleStep
+
+// ClearAutomationVersionID clears the value of the "automation_version_id" field.
+func (u *EventScopedUpsert) ClearAutomationVersionID() *EventScopedUpsert {
+	u.u.SetNull(event.FieldAutomationVersionID)
+	return u
+}
+
+const RoleOf_EventScopedUpsert_ClearAutomationVersionID = RoleStep
+
+// SetAutomationStepID sets the "automation_step_id" field.
+func (u *EventScopedUpsert) SetAutomationStepID(v automationstep.ID) *EventScopedUpsert {
+	u.u.Set(event.FieldAutomationStepID, v)
+	return u
+}
+
+const RoleOf_EventScopedUpsert_SetAutomationStepID = RoleStep
+
+// UpdateAutomationStepID sets the "automation_step_id" field to the value that was provided on create.
+func (u *EventScopedUpsert) UpdateAutomationStepID() *EventScopedUpsert {
+	u.u.SetExcluded(event.FieldAutomationStepID)
+	return u
+}
+
+const RoleOf_EventScopedUpsert_UpdateAutomationStepID = RoleStep
+
+// ClearAutomationStepID clears the value of the "automation_step_id" field.
+func (u *EventScopedUpsert) ClearAutomationStepID() *EventScopedUpsert {
+	u.u.SetNull(event.FieldAutomationStepID)
+	return u
+}
+
+const RoleOf_EventScopedUpsert_ClearAutomationStepID = RoleStep
 
 // SetURL sets the "url" field.
 func (u *EventScopedUpsert) SetURL(v string) *EventScopedUpsert {
@@ -47144,6 +47436,58 @@ func (x *EventScopedUpdateOne) ClearAutomationID() *EventScopedUpdateOne {
 
 const RoleOf_EventScopedUpdateOne_ClearAutomationID = RoleStep
 
+// SetAutomationVersionID sets the "automation_version_id" field.
+func (x *EventScopedUpdateOne) SetAutomationVersionID(v int64) *EventScopedUpdateOne {
+	x.set = append(x.set, func(b *EventUpdateOne) { b.SetAutomationVersionID(v) })
+	return x
+}
+
+const RoleOf_EventScopedUpdateOne_SetAutomationVersionID = RoleStep
+
+// SetNillableAutomationVersionID sets the "automation_version_id" field if the given value is not nil.
+func (x *EventScopedUpdateOne) SetNillableAutomationVersionID(v *int64) *EventScopedUpdateOne {
+	if v != nil {
+		x.SetAutomationVersionID(*v)
+	}
+	return x
+}
+
+const RoleOf_EventScopedUpdateOne_SetNillableAutomationVersionID = RoleStep
+
+// ClearAutomationVersionID clears the value of the "automation_version_id" field.
+func (x *EventScopedUpdateOne) ClearAutomationVersionID() *EventScopedUpdateOne {
+	x.set = append(x.set, func(b *EventUpdateOne) { b.ClearAutomationVersionID() })
+	return x
+}
+
+const RoleOf_EventScopedUpdateOne_ClearAutomationVersionID = RoleStep
+
+// SetAutomationStepID sets the "automation_step_id" field.
+func (x *EventScopedUpdateOne) SetAutomationStepID(v automationstep.ID) *EventScopedUpdateOne {
+	x.set = append(x.set, func(b *EventUpdateOne) { b.SetAutomationStepID(v) })
+	return x
+}
+
+const RoleOf_EventScopedUpdateOne_SetAutomationStepID = RoleStep
+
+// SetNillableAutomationStepID sets the "automation_step_id" field if the given value is not nil.
+func (x *EventScopedUpdateOne) SetNillableAutomationStepID(v *automationstep.ID) *EventScopedUpdateOne {
+	if v != nil {
+		x.SetAutomationStepID(*v)
+	}
+	return x
+}
+
+const RoleOf_EventScopedUpdateOne_SetNillableAutomationStepID = RoleStep
+
+// ClearAutomationStepID clears the value of the "automation_step_id" field.
+func (x *EventScopedUpdateOne) ClearAutomationStepID() *EventScopedUpdateOne {
+	x.set = append(x.set, func(b *EventUpdateOne) { b.ClearAutomationStepID() })
+	return x
+}
+
+const RoleOf_EventScopedUpdateOne_ClearAutomationStepID = RoleStep
+
 // SetURL sets the "url" field.
 func (x *EventScopedUpdateOne) SetURL(v string) *EventScopedUpdateOne {
 	x.set = append(x.set, func(b *EventUpdateOne) { b.SetURL(v) })
@@ -47217,6 +47561,22 @@ func (x *EventScopedUpdateOne) ClearAutomation() *EventScopedUpdateOne {
 }
 
 const RoleOf_EventScopedUpdateOne_ClearAutomation = RoleStep
+
+// SetAutomationVersion sets the "automation_version" edge to the AutomationVersion entity.
+func (x *EventScopedUpdateOne) SetAutomationVersion(v *AutomationVersion) *EventScopedUpdateOne {
+	x.set = append(x.set, func(b *EventUpdateOne) { b.SetAutomationVersion(v) })
+	return x
+}
+
+const RoleOf_EventScopedUpdateOne_SetAutomationVersion = RoleStep
+
+// ClearAutomationVersion clears the "automation_version" edge to the AutomationVersion entity.
+func (x *EventScopedUpdateOne) ClearAutomationVersion() *EventScopedUpdateOne {
+	x.set = append(x.set, func(b *EventUpdateOne) { b.ClearAutomationVersion() })
+	return x
+}
+
+const RoleOf_EventScopedUpdateOne_ClearAutomationVersion = RoleStep
 
 // Save verifies the references against the Workspace, then updates the Event.
 func (x *EventScopedUpdateOne) Save(ctx context.Context) (*Event, error) {
@@ -47559,6 +47919,58 @@ func (x *EventScopedUpdate) ClearAutomationID() *EventScopedUpdate {
 
 const RoleOf_EventScopedUpdate_ClearAutomationID = RoleStep
 
+// SetAutomationVersionID sets the "automation_version_id" field.
+func (x *EventScopedUpdate) SetAutomationVersionID(v int64) *EventScopedUpdate {
+	x.set = append(x.set, func(b *EventUpdate) { b.SetAutomationVersionID(v) })
+	return x
+}
+
+const RoleOf_EventScopedUpdate_SetAutomationVersionID = RoleStep
+
+// SetNillableAutomationVersionID sets the "automation_version_id" field if the given value is not nil.
+func (x *EventScopedUpdate) SetNillableAutomationVersionID(v *int64) *EventScopedUpdate {
+	if v != nil {
+		x.SetAutomationVersionID(*v)
+	}
+	return x
+}
+
+const RoleOf_EventScopedUpdate_SetNillableAutomationVersionID = RoleStep
+
+// ClearAutomationVersionID clears the value of the "automation_version_id" field.
+func (x *EventScopedUpdate) ClearAutomationVersionID() *EventScopedUpdate {
+	x.set = append(x.set, func(b *EventUpdate) { b.ClearAutomationVersionID() })
+	return x
+}
+
+const RoleOf_EventScopedUpdate_ClearAutomationVersionID = RoleStep
+
+// SetAutomationStepID sets the "automation_step_id" field.
+func (x *EventScopedUpdate) SetAutomationStepID(v automationstep.ID) *EventScopedUpdate {
+	x.set = append(x.set, func(b *EventUpdate) { b.SetAutomationStepID(v) })
+	return x
+}
+
+const RoleOf_EventScopedUpdate_SetAutomationStepID = RoleStep
+
+// SetNillableAutomationStepID sets the "automation_step_id" field if the given value is not nil.
+func (x *EventScopedUpdate) SetNillableAutomationStepID(v *automationstep.ID) *EventScopedUpdate {
+	if v != nil {
+		x.SetAutomationStepID(*v)
+	}
+	return x
+}
+
+const RoleOf_EventScopedUpdate_SetNillableAutomationStepID = RoleStep
+
+// ClearAutomationStepID clears the value of the "automation_step_id" field.
+func (x *EventScopedUpdate) ClearAutomationStepID() *EventScopedUpdate {
+	x.set = append(x.set, func(b *EventUpdate) { b.ClearAutomationStepID() })
+	return x
+}
+
+const RoleOf_EventScopedUpdate_ClearAutomationStepID = RoleStep
+
 // SetURL sets the "url" field.
 func (x *EventScopedUpdate) SetURL(v string) *EventScopedUpdate {
 	x.set = append(x.set, func(b *EventUpdate) { b.SetURL(v) })
@@ -47632,6 +48044,22 @@ func (x *EventScopedUpdate) ClearAutomation() *EventScopedUpdate {
 }
 
 const RoleOf_EventScopedUpdate_ClearAutomation = RoleStep
+
+// SetAutomationVersion sets the "automation_version" edge to the AutomationVersion entity.
+func (x *EventScopedUpdate) SetAutomationVersion(v *AutomationVersion) *EventScopedUpdate {
+	x.set = append(x.set, func(b *EventUpdate) { b.SetAutomationVersion(v) })
+	return x
+}
+
+const RoleOf_EventScopedUpdate_SetAutomationVersion = RoleStep
+
+// ClearAutomationVersion clears the "automation_version" edge to the AutomationVersion entity.
+func (x *EventScopedUpdate) ClearAutomationVersion() *EventScopedUpdate {
+	x.set = append(x.set, func(b *EventUpdate) { b.ClearAutomationVersion() })
+	return x
+}
+
+const RoleOf_EventScopedUpdate_ClearAutomationVersion = RoleStep
 
 // build makes the ent update on the client of s and verifies the references it sets.
 func (x *EventScopedUpdate) build(ctx context.Context, s *Scoped) (*EventUpdate, error) {
@@ -61165,6 +61593,7 @@ func (s *Scoped) checkOrder(ctx context.Context, ms ...*OrderMutation) error {
 		scopedRef{name: "contact", entity: "Contact", table: "contacts", ids: refIDs(ms, (*OrderMutation).ContactIDs)},
 		scopedRef{name: "broadcast", entity: "Broadcast", table: "broadcasts", ids: refIDs(ms, (*OrderMutation).BroadcastIDs)},
 		scopedRef{name: "automation", entity: "Automation", table: "automations", ids: refIDs(ms, (*OrderMutation).AutomationIDs)},
+		scopedRef{name: "credited_version", entity: "AutomationVersion", table: "automation_versions", ids: refIDs(ms, (*OrderMutation).CreditedVersionIDs)},
 		scopedRef{name: "movements", entity: "OrderMovement", table: "order_movements", ids: refIDs(ms, (*OrderMutation).MovementsIDs)},
 	)
 }
@@ -61413,6 +61842,60 @@ func (x *OrderScopedCreate) SetNillableCreditedMessageID(v *int64) *OrderScopedC
 
 const RoleOf_OrderScopedCreate_SetNillableCreditedMessageID = RoleStep
 
+// SetCreditedVersionID sets the "credited_version_id" field.
+func (x *OrderScopedCreate) SetCreditedVersionID(v int64) *OrderScopedCreate {
+	x.set = append(x.set, func(b *OrderCreate) { b.SetCreditedVersionID(v) })
+	return x
+}
+
+const RoleOf_OrderScopedCreate_SetCreditedVersionID = RoleStep
+
+// SetNillableCreditedVersionID sets the "credited_version_id" field if the given value is not nil.
+func (x *OrderScopedCreate) SetNillableCreditedVersionID(v *int64) *OrderScopedCreate {
+	if v != nil {
+		x.SetCreditedVersionID(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderScopedCreate_SetNillableCreditedVersionID = RoleStep
+
+// SetCreditedStepID sets the "credited_step_id" field.
+func (x *OrderScopedCreate) SetCreditedStepID(v automationstep.ID) *OrderScopedCreate {
+	x.set = append(x.set, func(b *OrderCreate) { b.SetCreditedStepID(v) })
+	return x
+}
+
+const RoleOf_OrderScopedCreate_SetCreditedStepID = RoleStep
+
+// SetNillableCreditedStepID sets the "credited_step_id" field if the given value is not nil.
+func (x *OrderScopedCreate) SetNillableCreditedStepID(v *automationstep.ID) *OrderScopedCreate {
+	if v != nil {
+		x.SetCreditedStepID(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderScopedCreate_SetNillableCreditedStepID = RoleStep
+
+// SetCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field.
+func (x *OrderScopedCreate) SetCreditedTrackingWithdrawnAt(v time.Time) *OrderScopedCreate {
+	x.set = append(x.set, func(b *OrderCreate) { b.SetCreditedTrackingWithdrawnAt(v) })
+	return x
+}
+
+const RoleOf_OrderScopedCreate_SetCreditedTrackingWithdrawnAt = RoleStep
+
+// SetNillableCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field if the given value is not nil.
+func (x *OrderScopedCreate) SetNillableCreditedTrackingWithdrawnAt(v *time.Time) *OrderScopedCreate {
+	if v != nil {
+		x.SetCreditedTrackingWithdrawnAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderScopedCreate_SetNillableCreditedTrackingWithdrawnAt = RoleStep
+
 // SetContact sets the "contact" edge to the Contact entity.
 func (x *OrderScopedCreate) SetContact(v *Contact) *OrderScopedCreate {
 	x.set = append(x.set, func(b *OrderCreate) { b.SetContact(v) })
@@ -61436,6 +61919,14 @@ func (x *OrderScopedCreate) SetAutomation(v *Automation) *OrderScopedCreate {
 }
 
 const RoleOf_OrderScopedCreate_SetAutomation = RoleStep
+
+// SetCreditedVersion sets the "credited_version" edge to the AutomationVersion entity.
+func (x *OrderScopedCreate) SetCreditedVersion(v *AutomationVersion) *OrderScopedCreate {
+	x.set = append(x.set, func(b *OrderCreate) { b.SetCreditedVersion(v) })
+	return x
+}
+
+const RoleOf_OrderScopedCreate_SetCreditedVersion = RoleStep
 
 // AddMovementIDs adds the "movements" edge to the OrderMovement entity by IDs.
 func (x *OrderScopedCreate) AddMovementIDs(ids ...int64) *OrderScopedCreate {
@@ -61685,6 +62176,76 @@ func (u *OrderScopedUpsert) ClearCreditedMessageID() *OrderScopedUpsert {
 }
 
 const RoleOf_OrderScopedUpsert_ClearCreditedMessageID = RoleStep
+
+// UpdateCreditedVersionID sets the "credited_version_id" field to the value that was provided on create.
+func (u *OrderScopedUpsert) UpdateCreditedVersionID() *OrderScopedUpsert {
+	u.u.SetExcluded(order.FieldCreditedVersionID)
+	return u
+}
+
+const RoleOf_OrderScopedUpsert_UpdateCreditedVersionID = RoleStep
+
+// ClearCreditedVersionID clears the value of the "credited_version_id" field.
+func (u *OrderScopedUpsert) ClearCreditedVersionID() *OrderScopedUpsert {
+	u.u.SetNull(order.FieldCreditedVersionID)
+	return u
+}
+
+const RoleOf_OrderScopedUpsert_ClearCreditedVersionID = RoleStep
+
+// SetCreditedStepID sets the "credited_step_id" field.
+func (u *OrderScopedUpsert) SetCreditedStepID(v automationstep.ID) *OrderScopedUpsert {
+	u.u.Set(order.FieldCreditedStepID, v)
+	return u
+}
+
+const RoleOf_OrderScopedUpsert_SetCreditedStepID = RoleStep
+
+// UpdateCreditedStepID sets the "credited_step_id" field to the value that was provided on create.
+func (u *OrderScopedUpsert) UpdateCreditedStepID() *OrderScopedUpsert {
+	u.u.SetExcluded(order.FieldCreditedStepID)
+	return u
+}
+
+const RoleOf_OrderScopedUpsert_UpdateCreditedStepID = RoleStep
+
+// ClearCreditedStepID clears the value of the "credited_step_id" field.
+func (u *OrderScopedUpsert) ClearCreditedStepID() *OrderScopedUpsert {
+	u.u.SetNull(order.FieldCreditedStepID)
+	return u
+}
+
+const RoleOf_OrderScopedUpsert_ClearCreditedStepID = RoleStep
+
+// SetCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field.
+func (u *OrderScopedUpsert) SetCreditedTrackingWithdrawnAt(v time.Time) *OrderScopedUpsert {
+	u.u.Set(order.FieldCreditedTrackingWithdrawnAt, v)
+	return u
+}
+
+const RoleOf_OrderScopedUpsert_SetCreditedTrackingWithdrawnAt = RoleStep
+
+const SetsState_OrderScopedUpsert_SetCreditedTrackingWithdrawnAt = "CreditedTrackingWithdrawnAt"
+
+// UpdateCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field to the value that was provided on create.
+func (u *OrderScopedUpsert) UpdateCreditedTrackingWithdrawnAt() *OrderScopedUpsert {
+	u.u.SetExcluded(order.FieldCreditedTrackingWithdrawnAt)
+	return u
+}
+
+const RoleOf_OrderScopedUpsert_UpdateCreditedTrackingWithdrawnAt = RoleStep
+
+const SetsState_OrderScopedUpsert_UpdateCreditedTrackingWithdrawnAt = "CreditedTrackingWithdrawnAt"
+
+// ClearCreditedTrackingWithdrawnAt clears the value of the "credited_tracking_withdrawn_at" field.
+func (u *OrderScopedUpsert) ClearCreditedTrackingWithdrawnAt() *OrderScopedUpsert {
+	u.u.SetNull(order.FieldCreditedTrackingWithdrawnAt)
+	return u
+}
+
+const RoleOf_OrderScopedUpsert_ClearCreditedTrackingWithdrawnAt = RoleStep
+
+const ClearsState_OrderScopedUpsert_ClearCreditedTrackingWithdrawnAt = "CreditedTrackingWithdrawnAt"
 
 // OrderScopedUpsertOne is the "upsert" of one Order: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
@@ -62014,6 +62575,90 @@ func (x *OrderScopedUpdateOne) ClearCreditedMessageID() *OrderScopedUpdateOne {
 
 const RoleOf_OrderScopedUpdateOne_ClearCreditedMessageID = RoleStep
 
+// SetCreditedVersionID sets the "credited_version_id" field.
+func (x *OrderScopedUpdateOne) SetCreditedVersionID(v int64) *OrderScopedUpdateOne {
+	x.set = append(x.set, func(b *OrderUpdateOne) { b.SetCreditedVersionID(v) })
+	return x
+}
+
+const RoleOf_OrderScopedUpdateOne_SetCreditedVersionID = RoleStep
+
+// SetNillableCreditedVersionID sets the "credited_version_id" field if the given value is not nil.
+func (x *OrderScopedUpdateOne) SetNillableCreditedVersionID(v *int64) *OrderScopedUpdateOne {
+	if v != nil {
+		x.SetCreditedVersionID(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderScopedUpdateOne_SetNillableCreditedVersionID = RoleStep
+
+// ClearCreditedVersionID clears the value of the "credited_version_id" field.
+func (x *OrderScopedUpdateOne) ClearCreditedVersionID() *OrderScopedUpdateOne {
+	x.set = append(x.set, func(b *OrderUpdateOne) { b.ClearCreditedVersionID() })
+	return x
+}
+
+const RoleOf_OrderScopedUpdateOne_ClearCreditedVersionID = RoleStep
+
+// SetCreditedStepID sets the "credited_step_id" field.
+func (x *OrderScopedUpdateOne) SetCreditedStepID(v automationstep.ID) *OrderScopedUpdateOne {
+	x.set = append(x.set, func(b *OrderUpdateOne) { b.SetCreditedStepID(v) })
+	return x
+}
+
+const RoleOf_OrderScopedUpdateOne_SetCreditedStepID = RoleStep
+
+// SetNillableCreditedStepID sets the "credited_step_id" field if the given value is not nil.
+func (x *OrderScopedUpdateOne) SetNillableCreditedStepID(v *automationstep.ID) *OrderScopedUpdateOne {
+	if v != nil {
+		x.SetCreditedStepID(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderScopedUpdateOne_SetNillableCreditedStepID = RoleStep
+
+// ClearCreditedStepID clears the value of the "credited_step_id" field.
+func (x *OrderScopedUpdateOne) ClearCreditedStepID() *OrderScopedUpdateOne {
+	x.set = append(x.set, func(b *OrderUpdateOne) { b.ClearCreditedStepID() })
+	return x
+}
+
+const RoleOf_OrderScopedUpdateOne_ClearCreditedStepID = RoleStep
+
+// SetCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field.
+func (x *OrderScopedUpdateOne) SetCreditedTrackingWithdrawnAt(v time.Time) *OrderScopedUpdateOne {
+	x.set = append(x.set, func(b *OrderUpdateOne) { b.SetCreditedTrackingWithdrawnAt(v) })
+	return x
+}
+
+const RoleOf_OrderScopedUpdateOne_SetCreditedTrackingWithdrawnAt = RoleStep
+
+const SetsState_OrderScopedUpdateOne_SetCreditedTrackingWithdrawnAt = "CreditedTrackingWithdrawnAt"
+
+// SetNillableCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field if the given value is not nil.
+func (x *OrderScopedUpdateOne) SetNillableCreditedTrackingWithdrawnAt(v *time.Time) *OrderScopedUpdateOne {
+	if v != nil {
+		x.SetCreditedTrackingWithdrawnAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderScopedUpdateOne_SetNillableCreditedTrackingWithdrawnAt = RoleStep
+
+const SetsState_OrderScopedUpdateOne_SetNillableCreditedTrackingWithdrawnAt = "CreditedTrackingWithdrawnAt"
+
+// ClearCreditedTrackingWithdrawnAt clears the value of the "credited_tracking_withdrawn_at" field.
+func (x *OrderScopedUpdateOne) ClearCreditedTrackingWithdrawnAt() *OrderScopedUpdateOne {
+	x.set = append(x.set, func(b *OrderUpdateOne) { b.ClearCreditedTrackingWithdrawnAt() })
+	return x
+}
+
+const RoleOf_OrderScopedUpdateOne_ClearCreditedTrackingWithdrawnAt = RoleStep
+
+const ClearsState_OrderScopedUpdateOne_ClearCreditedTrackingWithdrawnAt = "CreditedTrackingWithdrawnAt"
+
 // SetContact sets the "contact" edge to the Contact entity.
 func (x *OrderScopedUpdateOne) SetContact(v *Contact) *OrderScopedUpdateOne {
 	x.set = append(x.set, func(b *OrderUpdateOne) { b.SetContact(v) })
@@ -62061,6 +62706,22 @@ func (x *OrderScopedUpdateOne) ClearAutomation() *OrderScopedUpdateOne {
 }
 
 const RoleOf_OrderScopedUpdateOne_ClearAutomation = RoleStep
+
+// SetCreditedVersion sets the "credited_version" edge to the AutomationVersion entity.
+func (x *OrderScopedUpdateOne) SetCreditedVersion(v *AutomationVersion) *OrderScopedUpdateOne {
+	x.set = append(x.set, func(b *OrderUpdateOne) { b.SetCreditedVersion(v) })
+	return x
+}
+
+const RoleOf_OrderScopedUpdateOne_SetCreditedVersion = RoleStep
+
+// ClearCreditedVersion clears the "credited_version" edge to the AutomationVersion entity.
+func (x *OrderScopedUpdateOne) ClearCreditedVersion() *OrderScopedUpdateOne {
+	x.set = append(x.set, func(b *OrderUpdateOne) { b.ClearCreditedVersion() })
+	return x
+}
+
+const RoleOf_OrderScopedUpdateOne_ClearCreditedVersion = RoleStep
 
 // AddMovementIDs adds the "movements" edge to the OrderMovement entity by IDs.
 func (x *OrderScopedUpdateOne) AddMovementIDs(ids ...int64) *OrderScopedUpdateOne {
@@ -62331,6 +62992,90 @@ func (x *OrderScopedUpdate) ClearCreditedMessageID() *OrderScopedUpdate {
 
 const RoleOf_OrderScopedUpdate_ClearCreditedMessageID = RoleStep
 
+// SetCreditedVersionID sets the "credited_version_id" field.
+func (x *OrderScopedUpdate) SetCreditedVersionID(v int64) *OrderScopedUpdate {
+	x.set = append(x.set, func(b *OrderUpdate) { b.SetCreditedVersionID(v) })
+	return x
+}
+
+const RoleOf_OrderScopedUpdate_SetCreditedVersionID = RoleStep
+
+// SetNillableCreditedVersionID sets the "credited_version_id" field if the given value is not nil.
+func (x *OrderScopedUpdate) SetNillableCreditedVersionID(v *int64) *OrderScopedUpdate {
+	if v != nil {
+		x.SetCreditedVersionID(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderScopedUpdate_SetNillableCreditedVersionID = RoleStep
+
+// ClearCreditedVersionID clears the value of the "credited_version_id" field.
+func (x *OrderScopedUpdate) ClearCreditedVersionID() *OrderScopedUpdate {
+	x.set = append(x.set, func(b *OrderUpdate) { b.ClearCreditedVersionID() })
+	return x
+}
+
+const RoleOf_OrderScopedUpdate_ClearCreditedVersionID = RoleStep
+
+// SetCreditedStepID sets the "credited_step_id" field.
+func (x *OrderScopedUpdate) SetCreditedStepID(v automationstep.ID) *OrderScopedUpdate {
+	x.set = append(x.set, func(b *OrderUpdate) { b.SetCreditedStepID(v) })
+	return x
+}
+
+const RoleOf_OrderScopedUpdate_SetCreditedStepID = RoleStep
+
+// SetNillableCreditedStepID sets the "credited_step_id" field if the given value is not nil.
+func (x *OrderScopedUpdate) SetNillableCreditedStepID(v *automationstep.ID) *OrderScopedUpdate {
+	if v != nil {
+		x.SetCreditedStepID(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderScopedUpdate_SetNillableCreditedStepID = RoleStep
+
+// ClearCreditedStepID clears the value of the "credited_step_id" field.
+func (x *OrderScopedUpdate) ClearCreditedStepID() *OrderScopedUpdate {
+	x.set = append(x.set, func(b *OrderUpdate) { b.ClearCreditedStepID() })
+	return x
+}
+
+const RoleOf_OrderScopedUpdate_ClearCreditedStepID = RoleStep
+
+// SetCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field.
+func (x *OrderScopedUpdate) SetCreditedTrackingWithdrawnAt(v time.Time) *OrderScopedUpdate {
+	x.set = append(x.set, func(b *OrderUpdate) { b.SetCreditedTrackingWithdrawnAt(v) })
+	return x
+}
+
+const RoleOf_OrderScopedUpdate_SetCreditedTrackingWithdrawnAt = RoleStep
+
+const SetsState_OrderScopedUpdate_SetCreditedTrackingWithdrawnAt = "CreditedTrackingWithdrawnAt"
+
+// SetNillableCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field if the given value is not nil.
+func (x *OrderScopedUpdate) SetNillableCreditedTrackingWithdrawnAt(v *time.Time) *OrderScopedUpdate {
+	if v != nil {
+		x.SetCreditedTrackingWithdrawnAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderScopedUpdate_SetNillableCreditedTrackingWithdrawnAt = RoleStep
+
+const SetsState_OrderScopedUpdate_SetNillableCreditedTrackingWithdrawnAt = "CreditedTrackingWithdrawnAt"
+
+// ClearCreditedTrackingWithdrawnAt clears the value of the "credited_tracking_withdrawn_at" field.
+func (x *OrderScopedUpdate) ClearCreditedTrackingWithdrawnAt() *OrderScopedUpdate {
+	x.set = append(x.set, func(b *OrderUpdate) { b.ClearCreditedTrackingWithdrawnAt() })
+	return x
+}
+
+const RoleOf_OrderScopedUpdate_ClearCreditedTrackingWithdrawnAt = RoleStep
+
+const ClearsState_OrderScopedUpdate_ClearCreditedTrackingWithdrawnAt = "CreditedTrackingWithdrawnAt"
+
 // SetContact sets the "contact" edge to the Contact entity.
 func (x *OrderScopedUpdate) SetContact(v *Contact) *OrderScopedUpdate {
 	x.set = append(x.set, func(b *OrderUpdate) { b.SetContact(v) })
@@ -62378,6 +63123,22 @@ func (x *OrderScopedUpdate) ClearAutomation() *OrderScopedUpdate {
 }
 
 const RoleOf_OrderScopedUpdate_ClearAutomation = RoleStep
+
+// SetCreditedVersion sets the "credited_version" edge to the AutomationVersion entity.
+func (x *OrderScopedUpdate) SetCreditedVersion(v *AutomationVersion) *OrderScopedUpdate {
+	x.set = append(x.set, func(b *OrderUpdate) { b.SetCreditedVersion(v) })
+	return x
+}
+
+const RoleOf_OrderScopedUpdate_SetCreditedVersion = RoleStep
+
+// ClearCreditedVersion clears the "credited_version" edge to the AutomationVersion entity.
+func (x *OrderScopedUpdate) ClearCreditedVersion() *OrderScopedUpdate {
+	x.set = append(x.set, func(b *OrderUpdate) { b.ClearCreditedVersion() })
+	return x
+}
+
+const RoleOf_OrderScopedUpdate_ClearCreditedVersion = RoleStep
 
 // AddMovementIDs adds the "movements" edge to the OrderMovement entity by IDs.
 func (x *OrderScopedUpdate) AddMovementIDs(ids ...int64) *OrderScopedUpdate {
@@ -63943,6 +64704,24 @@ func (x *OutboundMessageScopedCreate) SetNillableAutomationVersionID(v *int64) *
 }
 
 const RoleOf_OutboundMessageScopedCreate_SetNillableAutomationVersionID = RoleStep
+
+// SetAutomationVersionNumber sets the "automation_version_number" field.
+func (x *OutboundMessageScopedCreate) SetAutomationVersionNumber(v int) *OutboundMessageScopedCreate {
+	x.set = append(x.set, func(b *OutboundMessageCreate) { b.SetAutomationVersionNumber(v) })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedCreate_SetAutomationVersionNumber = RoleStep
+
+// SetNillableAutomationVersionNumber sets the "automation_version_number" field if the given value is not nil.
+func (x *OutboundMessageScopedCreate) SetNillableAutomationVersionNumber(v *int) *OutboundMessageScopedCreate {
+	if v != nil {
+		x.SetAutomationVersionNumber(*v)
+	}
+	return x
+}
+
+const RoleOf_OutboundMessageScopedCreate_SetNillableAutomationVersionNumber = RoleStep
 
 // SetAutomationStepID sets the "automation_step_id" field.
 func (x *OutboundMessageScopedCreate) SetAutomationStepID(v automationstep.ID) *OutboundMessageScopedCreate {
@@ -97386,4 +98165,655 @@ const (
 	RoleOf_WebhookEndpointHealthScopedUpdate_Modify = RoleStep
 	RoleOf_WebhookEndpointHealthScopedUpdate_Save   = RoleStep
 	RoleOf_WebhookEndpointHealthScopedUpdate_Exec   = RoleStep
+)
+
+// WithdrawalTombstoneScoped reaches WithdrawalTombstone entities of one Workspace.
+type WithdrawalTombstoneScoped struct{ s *Scoped }
+
+// WithdrawalTombstone returns the WithdrawalTombstone entities of the Workspace.
+func (s *Scoped) WithdrawalTombstone() *WithdrawalTombstoneScoped {
+	return &WithdrawalTombstoneScoped{s: s}
+}
+
+const (
+	TypeOf_WithdrawalTombstoneScoped             = TypeWrapper
+	EntityOf_WithdrawalTombstoneScoped           = "WithdrawalTombstone"
+	RoleOf_Scoped_WithdrawalTombstone            = RoleNone
+	RoleOf_WithdrawalTombstoneScoped_Query       = RoleRead
+	RoleOf_WithdrawalTombstoneScoped_Get         = RoleRead
+	RoleOf_WithdrawalTombstoneScoped_DeleteOneID = RoleStart
+	RoleOf_WithdrawalTombstoneScoped_UpdateOneID = RoleStart
+	RoleOf_WithdrawalTombstoneScoped_Delete      = RoleStart
+	RoleOf_WithdrawalTombstoneScoped_Create      = RoleStart
+	RoleOf_WithdrawalTombstoneScoped_CreateBulk  = RoleStart
+	RoleOf_WithdrawalTombstoneScoped_Update      = RoleStart
+)
+
+// inWithdrawalTombstone confines predicates of WithdrawalTombstone rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inWithdrawalTombstone(ps ...predicate.WithdrawalTombstone) []predicate.WithdrawalTombstone {
+	return append([]predicate.WithdrawalTombstone{withdrawaltombstone.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a WithdrawalTombstone query already confined to the Workspace.
+func (t *WithdrawalTombstoneScoped) Query() *WithdrawalTombstoneQuery {
+	return t.s.c.WithdrawalTombstone.Query().Where(t.s.inWithdrawalTombstone()...)
+}
+
+// Get returns the WithdrawalTombstone with the id; a row of another Workspace is not found.
+func (t *WithdrawalTombstoneScoped) Get(ctx context.Context, id int64) (*WithdrawalTombstone, error) {
+	return t.Query().Where(withdrawaltombstone.ID(id)).Only(ctx)
+}
+
+// writeWithdrawalTombstone runs a write of WithdrawalTombstone rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeWithdrawalTombstone(ctx context.Context, verb string, where []predicate.WithdrawalTombstone, unchanged unchangedRows, run func(s *Scoped) (wrote[WithdrawalTombstone], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// checkWithdrawalTombstone verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
+func (s *Scoped) checkWithdrawalTombstone(ctx context.Context, ms ...*WithdrawalTombstoneMutation) error {
+	return nil
+}
+
+// WithdrawalTombstoneScopedDeleteOne deletes one WithdrawalTombstone: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type WithdrawalTombstoneScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.WithdrawalTombstone
+}
+
+// DeleteOneID deletes the WithdrawalTombstone with the id; a row of another Workspace is not found.
+func (t *WithdrawalTombstoneScoped) DeleteOneID(id int64) *WithdrawalTombstoneScopedDeleteOne {
+	return &WithdrawalTombstoneScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *WithdrawalTombstoneScopedDeleteOne) Where(ps ...predicate.WithdrawalTombstone) *WithdrawalTombstoneScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_WithdrawalTombstoneScopedDeleteOne       = TypeScopedDelete
+	EntityOf_WithdrawalTombstoneScopedDeleteOne     = "WithdrawalTombstone"
+	RoleOf_WithdrawalTombstoneScopedDeleteOne_Where = RoleStep
+	RoleOf_WithdrawalTombstoneScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *WithdrawalTombstoneScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inWithdrawalTombstone(x.where...)
+	return x.s.writeWithdrawalTombstone(ctx, "delete", append([]predicate.WithdrawalTombstone{withdrawaltombstone.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[WithdrawalTombstone], error) {
+		return wrote[WithdrawalTombstone]{gone: true}, s.c.WithdrawalTombstone.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// WithdrawalTombstoneScopedDelete deletes the WithdrawalTombstone rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type WithdrawalTombstoneScopedDelete struct {
+	s     *Scoped
+	where []predicate.WithdrawalTombstone
+}
+
+// Delete deletes the WithdrawalTombstone entities of the Workspace that match the predicates.
+func (t *WithdrawalTombstoneScoped) Delete() *WithdrawalTombstoneScopedDelete {
+	return &WithdrawalTombstoneScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *WithdrawalTombstoneScopedDelete) Where(ps ...predicate.WithdrawalTombstone) *WithdrawalTombstoneScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_WithdrawalTombstoneScopedDelete       = TypeScopedDelete
+	EntityOf_WithdrawalTombstoneScopedDelete     = "WithdrawalTombstone"
+	RoleOf_WithdrawalTombstoneScopedDelete_Where = RoleStep
+	RoleOf_WithdrawalTombstoneScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *WithdrawalTombstoneScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inWithdrawalTombstone(x.where...)
+	var n int
+	err := x.s.writeWithdrawalTombstone(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[WithdrawalTombstone], error) {
+		var err error
+		n, err = s.c.WithdrawalTombstone.Delete().Where(where...).Exec(ctx)
+		return wrote[WithdrawalTombstone]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// WithdrawalTombstoneScopedCreate creates a WithdrawalTombstone of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type WithdrawalTombstoneScopedCreate struct {
+	s   *Scoped
+	set []func(*WithdrawalTombstoneCreate)
+}
+
+// Create starts a WithdrawalTombstone in the Workspace.
+func (t *WithdrawalTombstoneScoped) Create() *WithdrawalTombstoneScopedCreate {
+	return &WithdrawalTombstoneScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace, its references not yet verified
+// (a bulk create verifies all of its creates' at once).
+func (x *WithdrawalTombstoneScopedCreate) raw(s *Scoped) *WithdrawalTombstoneCreate {
+	b := s.c.WithdrawalTombstone.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s and verifies its references.
+func (x *WithdrawalTombstoneScopedCreate) build(ctx context.Context, s *Scoped) (*WithdrawalTombstoneCreate, error) {
+	b := x.raw(s)
+	return written(b, s.checkWithdrawalTombstone(ctx, b.Mutation()))
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *WithdrawalTombstoneScopedCreate) SetCreatedAt(v time.Time) *WithdrawalTombstoneScopedCreate {
+	x.set = append(x.set, func(b *WithdrawalTombstoneCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_WithdrawalTombstoneScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *WithdrawalTombstoneScopedCreate) SetNillableCreatedAt(v *time.Time) *WithdrawalTombstoneScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WithdrawalTombstoneScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *WithdrawalTombstoneScopedCreate) SetUpdatedAt(v time.Time) *WithdrawalTombstoneScopedCreate {
+	x.set = append(x.set, func(b *WithdrawalTombstoneCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_WithdrawalTombstoneScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *WithdrawalTombstoneScopedCreate) SetNillableUpdatedAt(v *time.Time) *WithdrawalTombstoneScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WithdrawalTombstoneScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetOutboundMessageID sets the "outbound_message_id" field.
+func (x *WithdrawalTombstoneScopedCreate) SetOutboundMessageID(v int64) *WithdrawalTombstoneScopedCreate {
+	x.set = append(x.set, func(b *WithdrawalTombstoneCreate) { b.SetOutboundMessageID(v) })
+	return x
+}
+
+const RoleOf_WithdrawalTombstoneScopedCreate_SetOutboundMessageID = RoleStep
+
+const (
+	TypeOf_WithdrawalTombstoneScopedCreate                        = TypeScopedCreate
+	EntityOf_WithdrawalTombstoneScopedCreate                      = "WithdrawalTombstone"
+	RoleOf_WithdrawalTombstoneScopedCreate_Save                   = RoleStep
+	RoleOf_WithdrawalTombstoneScopedCreate_Exec                   = RoleStep
+	RoleOf_WithdrawalTombstoneScopedCreate_OnConflictColumns      = RoleStart
+	RoleOf_WithdrawalTombstoneScopedCreate_OnConflictColumnsWhere = RoleStart
+)
+
+// Save verifies the references against the Workspace, then creates the WithdrawalTombstone.
+func (x *WithdrawalTombstoneScopedCreate) Save(ctx context.Context) (*WithdrawalTombstone, error) {
+	var created *WithdrawalTombstone
+	err := x.s.writeWithdrawalTombstone(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WithdrawalTombstone], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[WithdrawalTombstone]{}, err
+		}
+		if created, err = b.Save(ctx); err != nil {
+			return wrote[WithdrawalTombstone]{}, err
+		}
+		return wrote[WithdrawalTombstone]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *WithdrawalTombstoneScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// WithdrawalTombstoneScopedCreateBulk creates several WithdrawalTombstone entities of one Workspace at once.
+type WithdrawalTombstoneScopedCreateBulk struct {
+	s  *Scoped
+	xs []*WithdrawalTombstoneScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *WithdrawalTombstoneScoped) CreateBulk(xs ...*WithdrawalTombstoneScopedCreate) *WithdrawalTombstoneScopedCreateBulk {
+	return &WithdrawalTombstoneScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *WithdrawalTombstoneScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("WithdrawalTombstone: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace, and
+// verifies the references of all of them, one query per reference rather than one per row.
+func (b *WithdrawalTombstoneScopedCreateBulk) build(ctx context.Context, s *Scoped) (*WithdrawalTombstoneCreateBulk, error) {
+	builders := make([]*WithdrawalTombstoneCreate, len(b.xs))
+	ms := make([]*WithdrawalTombstoneMutation, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+		ms[i] = builders[i].Mutation()
+	}
+	if err := s.checkWithdrawalTombstone(ctx, ms...); err != nil {
+		return nil, err
+	}
+	return s.c.WithdrawalTombstone.CreateBulk(builders...), nil
+}
+
+// Save verifies every builder's references, then creates the WithdrawalTombstone entities.
+func (b *WithdrawalTombstoneScopedCreateBulk) Save(ctx context.Context) ([]*WithdrawalTombstone, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*WithdrawalTombstone
+	err := b.s.writeWithdrawalTombstone(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WithdrawalTombstone], error) {
+		raw, err := b.build(ctx, s)
+		if err != nil {
+			return wrote[WithdrawalTombstone]{}, err
+		}
+		if created, err = raw.Save(ctx); err != nil {
+			return wrote[WithdrawalTombstone]{}, err
+		}
+		return wrote[WithdrawalTombstone]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *WithdrawalTombstoneScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_WithdrawalTombstoneScopedCreateBulk                   = TypeScopedCreate
+	EntityOf_WithdrawalTombstoneScopedCreateBulk                 = "WithdrawalTombstone"
+	RoleOf_WithdrawalTombstoneScopedCreateBulk_Save              = RoleStep
+	RoleOf_WithdrawalTombstoneScopedCreateBulk_Exec              = RoleStep
+	RoleOf_WithdrawalTombstoneScopedCreateBulk_OnConflictColumns = RoleStart
+)
+
+// ---------------------------------------------------------------- upsert
+
+// WithdrawalTombstoneScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at a value that was not verified on create.
+type WithdrawalTombstoneScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_WithdrawalTombstoneScopedUpsert   = TypeScopedUpsert
+	EntityOf_WithdrawalTombstoneScopedUpsert = "WithdrawalTombstone"
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *WithdrawalTombstoneScopedUpsert) SetUpdatedAt(v time.Time) *WithdrawalTombstoneScopedUpsert {
+	u.u.Set(withdrawaltombstone.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_WithdrawalTombstoneScopedUpsert_SetUpdatedAt = RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *WithdrawalTombstoneScopedUpsert) UpdateUpdatedAt() *WithdrawalTombstoneScopedUpsert {
+	u.u.SetExcluded(withdrawaltombstone.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_WithdrawalTombstoneScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// WithdrawalTombstoneScopedUpsertOne is the "upsert" of one WithdrawalTombstone: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type WithdrawalTombstoneScopedUpsertOne struct {
+	x        *WithdrawalTombstoneScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*WithdrawalTombstoneUpsertOne)
+}
+
+const (
+	TypeOf_WithdrawalTombstoneScopedUpsertOne                 = TypeScopedUpsert
+	EntityOf_WithdrawalTombstoneScopedUpsertOne               = "WithdrawalTombstone"
+	RoleOf_WithdrawalTombstoneScopedUpsertOne_UpdateNewValues = RoleStep
+	RoleOf_WithdrawalTombstoneScopedUpsertOne_Ignore          = RoleStep
+	RoleOf_WithdrawalTombstoneScopedUpsertOne_DoNothing       = RoleStep
+	RoleOf_WithdrawalTombstoneScopedUpsertOne_Update          = RoleStep
+	RoleOf_WithdrawalTombstoneScopedUpsertOne_Exec            = RoleStep
+	RoleOf_WithdrawalTombstoneScopedUpsertOne_ID              = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *WithdrawalTombstoneScopedCreate) OnConflictColumns(columns ...string) *WithdrawalTombstoneScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *WithdrawalTombstoneScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *WithdrawalTombstoneScopedUpsertOne {
+	return &WithdrawalTombstoneScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *WithdrawalTombstoneScopedUpsertOne) UpdateNewValues() *WithdrawalTombstoneScopedUpsertOne {
+	u.set = append(u.set, func(r *WithdrawalTombstoneUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *WithdrawalTombstoneScopedUpsertOne) Ignore() *WithdrawalTombstoneScopedUpsertOne {
+	u.set = append(u.set, func(r *WithdrawalTombstoneUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *WithdrawalTombstoneScopedUpsertOne) DoNothing() *WithdrawalTombstoneScopedUpsertOne {
+	u.set = append(u.set, func(r *WithdrawalTombstoneUpsertOne) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *WithdrawalTombstoneScopedUpsertOne) Update(set func(*WithdrawalTombstoneScopedUpsert)) *WithdrawalTombstoneScopedUpsertOne {
+	u.set = append(u.set, func(r *WithdrawalTombstoneUpsertOne) {
+		r.Update(func(s *WithdrawalTombstoneUpsert) { set(&WithdrawalTombstoneScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s and verifies the create's references.
+func (u *WithdrawalTombstoneScopedUpsertOne) build(ctx context.Context, s *Scoped) (*WithdrawalTombstoneUpsertOne, error) {
+	b, err := u.x.build(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, nil
+}
+
+// Exec verifies the references, then executes the upsert.
+func (u *WithdrawalTombstoneScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id.
+func (u *WithdrawalTombstoneScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	var id int64
+	err := u.x.s.writeWithdrawalTombstone(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WithdrawalTombstone], error) {
+		r, err := u.build(ctx, s)
+		if err != nil {
+			return wrote[WithdrawalTombstone]{}, err
+		}
+		if id, err = r.ID(ctx); err != nil {
+			return wrote[WithdrawalTombstone]{}, err
+		}
+		return wrote[WithdrawalTombstone]{created: []int64{id}}, nil
+	})
+	return written(id, err)
+}
+
+// WithdrawalTombstoneScopedUpsertBulk is the "upsert" of several WithdrawalTombstone entities.
+type WithdrawalTombstoneScopedUpsertBulk struct {
+	b        *WithdrawalTombstoneScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*WithdrawalTombstoneUpsertBulk)
+}
+
+const (
+	TypeOf_WithdrawalTombstoneScopedUpsertBulk                 = TypeScopedUpsert
+	EntityOf_WithdrawalTombstoneScopedUpsertBulk               = "WithdrawalTombstone"
+	RoleOf_WithdrawalTombstoneScopedUpsertBulk_UpdateNewValues = RoleStep
+	RoleOf_WithdrawalTombstoneScopedUpsertBulk_Ignore          = RoleStep
+	RoleOf_WithdrawalTombstoneScopedUpsertBulk_DoNothing       = RoleStep
+	RoleOf_WithdrawalTombstoneScopedUpsertBulk_Update          = RoleStep
+	RoleOf_WithdrawalTombstoneScopedUpsertBulk_Exec            = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *WithdrawalTombstoneScopedCreateBulk) OnConflictColumns(columns ...string) *WithdrawalTombstoneScopedUpsertBulk {
+	return &WithdrawalTombstoneScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *WithdrawalTombstoneScopedUpsertBulk) UpdateNewValues() *WithdrawalTombstoneScopedUpsertBulk {
+	u.set = append(u.set, func(r *WithdrawalTombstoneUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *WithdrawalTombstoneScopedUpsertBulk) Ignore() *WithdrawalTombstoneScopedUpsertBulk {
+	u.set = append(u.set, func(r *WithdrawalTombstoneUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *WithdrawalTombstoneScopedUpsertBulk) DoNothing() *WithdrawalTombstoneScopedUpsertBulk {
+	u.set = append(u.set, func(r *WithdrawalTombstoneUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *WithdrawalTombstoneScopedUpsertBulk) Update(set func(*WithdrawalTombstoneScopedUpsert)) *WithdrawalTombstoneScopedUpsertBulk {
+	u.set = append(u.set, func(r *WithdrawalTombstoneUpsertBulk) {
+		r.Update(func(s *WithdrawalTombstoneUpsert) { set(&WithdrawalTombstoneScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// Exec verifies every builder's references, then executes the upsert.
+func (u *WithdrawalTombstoneScopedUpsertBulk) Exec(ctx context.Context) error {
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeWithdrawalTombstone(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WithdrawalTombstone], error) {
+		raw, err := u.b.build(ctx, s)
+		if err != nil {
+			return wrote[WithdrawalTombstone]{}, err
+		}
+		r := raw.OnConflict(u.conflict...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return wrote[WithdrawalTombstone]{}, r.Exec(ctx)
+	})
+}
+
+// ---------------------------------------------------------------- update
+
+// WithdrawalTombstoneScopedUpdateOne updates one WithdrawalTombstone. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type WithdrawalTombstoneScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.WithdrawalTombstone
+	set   []func(*WithdrawalTombstoneUpdateOne)
+}
+
+// UpdateOneID updates the WithdrawalTombstone with the id; a row of another Workspace is not found.
+func (t *WithdrawalTombstoneScoped) UpdateOneID(id int64) *WithdrawalTombstoneScopedUpdateOne {
+	return &WithdrawalTombstoneScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *WithdrawalTombstoneScopedUpdateOne) Where(ps ...predicate.WithdrawalTombstone) *WithdrawalTombstoneScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *WithdrawalTombstoneScopedUpdateOne) SetUpdatedAt(v time.Time) *WithdrawalTombstoneScopedUpdateOne {
+	x.set = append(x.set, func(b *WithdrawalTombstoneUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_WithdrawalTombstoneScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// Save verifies the references against the Workspace, then updates the WithdrawalTombstone.
+func (x *WithdrawalTombstoneScopedUpdateOne) Save(ctx context.Context) (*WithdrawalTombstone, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *WithdrawalTombstoneScopedUpdateOne) build(ctx context.Context, s *Scoped) (*WithdrawalTombstoneUpdateOne, error) {
+	b := s.c.WithdrawalTombstone.UpdateOneID(x.id).Where(s.inWithdrawalTombstone(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkWithdrawalTombstone(ctx, b.Mutation()))
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *WithdrawalTombstoneScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*WithdrawalTombstone, error) {
+	where := x.s.inWithdrawalTombstone(x.where...)
+	var updated *WithdrawalTombstone
+	err := x.s.writeWithdrawalTombstone(ctx, verb, append([]predicate.WithdrawalTombstone{withdrawaltombstone.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[WithdrawalTombstone], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[WithdrawalTombstone]{}, err
+		}
+		updated, err = b.Save(ctx)
+		return wrote[WithdrawalTombstone]{rows: []*WithdrawalTombstone{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *WithdrawalTombstoneScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_WithdrawalTombstoneScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_WithdrawalTombstoneScopedUpdateOne     = "WithdrawalTombstone"
+	RoleOf_WithdrawalTombstoneScopedUpdateOne_Where = RoleStep
+	RoleOf_WithdrawalTombstoneScopedUpdateOne_Save  = RoleStep
+	RoleOf_WithdrawalTombstoneScopedUpdateOne_Exec  = RoleStep
+)
+
+// WithdrawalTombstoneScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type WithdrawalTombstoneScopedUpdate struct {
+	s     *Scoped
+	where []predicate.WithdrawalTombstone
+	set   []func(*WithdrawalTombstoneUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the WithdrawalTombstone entities of the Workspace that match the predicates.
+func (t *WithdrawalTombstoneScoped) Update() *WithdrawalTombstoneScopedUpdate {
+	return &WithdrawalTombstoneScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *WithdrawalTombstoneScopedUpdate) Where(ps ...predicate.WithdrawalTombstone) *WithdrawalTombstoneScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *WithdrawalTombstoneScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *WithdrawalTombstoneScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(withdrawaltombstone.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *WithdrawalTombstoneUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *WithdrawalTombstoneScopedUpdate) SetUpdatedAt(v time.Time) *WithdrawalTombstoneScopedUpdate {
+	x.set = append(x.set, func(b *WithdrawalTombstoneUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_WithdrawalTombstoneScopedUpdate_SetUpdatedAt = RoleStep
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *WithdrawalTombstoneScopedUpdate) build(ctx context.Context, s *Scoped) (*WithdrawalTombstoneUpdate, error) {
+	b := s.c.WithdrawalTombstone.Update().Where(s.inWithdrawalTombstone(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkWithdrawalTombstone(ctx, b.Mutation()))
+}
+
+// Save verifies the references against the Workspace, then updates the rows and
+// returns how many changed.
+func (x *WithdrawalTombstoneScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inWithdrawalTombstone(x.where...)
+	var n int
+	err := x.s.writeWithdrawalTombstone(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[WithdrawalTombstone], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[WithdrawalTombstone]{}, err
+		}
+		n, err = b.Save(ctx)
+		return wrote[WithdrawalTombstone]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *WithdrawalTombstoneScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_WithdrawalTombstoneScopedUpdate        = TypeScopedUpdate
+	EntityOf_WithdrawalTombstoneScopedUpdate      = "WithdrawalTombstone"
+	RoleOf_WithdrawalTombstoneScopedUpdate_Where  = RoleStep
+	RoleOf_WithdrawalTombstoneScopedUpdate_Modify = RoleStep
+	RoleOf_WithdrawalTombstoneScopedUpdate_Save   = RoleStep
+	RoleOf_WithdrawalTombstoneScopedUpdate_Exec   = RoleStep
 )

@@ -1150,6 +1150,9 @@ func (_u *OutboundMessageUpdate) sqlSave(ctx context.Context) (_node int, err er
 	if _u.mutation.TrackingWithdrawnAtCleared() {
 		_spec.ClearField(outboundmessage.FieldTrackingWithdrawnAt, field.TypeTime)
 	}
+	if _u.mutation.AutomationVersionNumberCleared() {
+		_spec.ClearField(outboundmessage.FieldAutomationVersionNumber, field.TypeInt)
+	}
 	if value, ok := _u.mutation.AutomationStepID(); ok {
 		_spec.SetField(outboundmessage.FieldAutomationStepID, field.TypeString, value)
 	}
@@ -2678,6 +2681,9 @@ func (_u *OutboundMessageUpdateOne) sqlSave(ctx context.Context) (_node *Outboun
 	}
 	if _u.mutation.TrackingWithdrawnAtCleared() {
 		_spec.ClearField(outboundmessage.FieldTrackingWithdrawnAt, field.TypeTime)
+	}
+	if _u.mutation.AutomationVersionNumberCleared() {
+		_spec.ClearField(outboundmessage.FieldAutomationVersionNumber, field.TypeInt)
 	}
 	if value, ok := _u.mutation.AutomationStepID(); ok {
 		_spec.SetField(outboundmessage.FieldAutomationStepID, field.TypeString, value)

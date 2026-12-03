@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 
+	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 )
 
@@ -123,6 +124,17 @@ func (Event) Fields() []ent.Field {
 		field.Int64("automation_id").
 			Optional().
 			Nillable(),
+		// The version and the Step id of the Automation message the Event is about (ADR 0122), as
+		// the message holds them, so a click names its Step after message retention deleted the
+		// message (ADR 0143) and the credit it earns carries it (ADR 0191). Cleared with the
+		// Automation when an Erasure anonymizes the Event.
+		field.Int64("automation_version_id").
+			Optional().
+			Nillable(),
+		field.String("automation_step_id").
+			GoType(automationstep.ID("")).
+			Optional().
+			Nillable(),
 		// The link of a click.
 		field.String("url").
 			Optional().
@@ -163,6 +175,12 @@ func (Event) Edges() []ent.Edge {
 			Field("automation_id").
 			Unique().
 			Annotations(entsql.OnDelete(entsql.SetNull)),
+		// The version goes with its Automation, so the same holds for it: a version that sent a
+		// message is never deleted (only a draft is), and the Workspace erase deletes the Events first.
+		edge.To("automation_version", AutomationVersion.Type).
+			Field("automation_version_id").
+			Unique().
+			Annotations(entsql.OnDelete(entsql.SetNull)),
 	}
 }
 
@@ -190,6 +208,10 @@ func (Event) Indexes() []ent.Index {
 			Annotations(entsql.IndexWhere("broadcast_id IS NOT NULL")),
 		index.Fields("workspace_id", "automation_id").
 			Annotations(entsql.IndexWhere("automation_id IS NOT NULL")),
+		// The version's foreign key's check when it is deleted, and the Events of one Step of a
+		// version. Partial, as the Automation's.
+		index.Fields("workspace_id", "automation_version_id", "automation_step_id").
+			Annotations(entsql.IndexWhere("automation_version_id IS NOT NULL")),
 		// Backs the Events Export stream (ADR 0045): the keyset page over
 		// (updated_at, id) inside one Workspace, so a deep back-fill never scans.
 		index.Fields("workspace_id", "updated_at", "id"),

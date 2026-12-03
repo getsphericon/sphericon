@@ -9,6 +9,7 @@ import type {
   BrandKitResource,
   CustomFieldConditionTests,
   MailboxProviderFigures,
+  RevenuePerRecipient,
   RuleCondition,
   SegmentCondition,
   SiteContactImport,
@@ -209,6 +210,15 @@ export const stepId = (n: number) => `00000000-0000-4000-8000-${String(n).padSta
 
 const NO_REVENUE = { reportingCurrency: 'USD', orders: 0, amount: 0 }
 
+// The Revenue per recipient of a set of messages none of which is tracked.
+export const NO_REVENUE_PER_RECIPIENT: RevenuePerRecipient = {
+  reportingCurrency: null,
+  amount: 0,
+  trackedMessages: 0,
+  value: null,
+  creditClosesAt: null,
+}
+
 // What an Automation's Enrollments did from `from` to `to`, days of a period in which nothing
 // happened.
 function nothingDone(from: string, to: string): AutomationPeriodResults {
@@ -233,6 +243,7 @@ function nothingDone(from: string, to: string): AutomationPeriodResults {
     },
     averageDurationSeconds: null,
     revenue: NO_REVENUE,
+    revenuePerRecipient: NO_REVENUE_PER_RECIPIENT,
   }
 }
 
@@ -255,6 +266,7 @@ export const NO_AUTOMATION_REPORT: AutomationReport = {
   complained: 0,
   captured: 0,
   revenue: NO_REVENUE,
+  revenuePerRecipient: NO_REVENUE_PER_RECIPIENT,
   links: [],
   steps: [],
   versionSteps: [],

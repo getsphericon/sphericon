@@ -52,6 +52,8 @@ const (
 	FieldCaptured = "captured"
 	// FieldUntracked holds the string denoting the untracked field in the database.
 	FieldUntracked = "untracked"
+	// FieldLastTrackedSentAt holds the string denoting the last_tracked_sent_at field in the database.
+	FieldLastTrackedSentAt = "last_tracked_sent_at"
 	// FieldSingleZone holds the string denoting the single_zone field in the database.
 	FieldSingleZone = "single_zone"
 	// FieldPrunedAt holds the string denoting the pruned_at field in the database.
@@ -109,6 +111,7 @@ var Columns = []string{
 	FieldClicked,
 	FieldCaptured,
 	FieldUntracked,
+	FieldLastTrackedSentAt,
 	FieldSingleZone,
 	FieldPrunedAt,
 }
@@ -269,6 +272,11 @@ func ByCaptured(opts ...sql.OrderTermOption) OrderOption {
 // ByUntracked orders the results by the untracked field.
 func ByUntracked(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldUntracked, opts...).ToFunc()
+}
+
+// ByLastTrackedSentAt orders the results by the last_tracked_sent_at field.
+func ByLastTrackedSentAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLastTrackedSentAt, opts...).ToFunc()
 }
 
 // BySingleZone orders the results by the single_zone field.

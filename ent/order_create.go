@@ -12,11 +12,13 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/automation"
+	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 )
 
 // OrderCreate is the builder for creating a Order entity.
@@ -143,6 +145,48 @@ func (_c *OrderCreate) SetNillableCreditedMessageID(v *int64) *OrderCreate {
 	return _c
 }
 
+// SetCreditedVersionID sets the "credited_version_id" field.
+func (_c *OrderCreate) SetCreditedVersionID(v int64) *OrderCreate {
+	_c.mutation.SetCreditedVersionID(v)
+	return _c
+}
+
+// SetNillableCreditedVersionID sets the "credited_version_id" field if the given value is not nil.
+func (_c *OrderCreate) SetNillableCreditedVersionID(v *int64) *OrderCreate {
+	if v != nil {
+		_c.SetCreditedVersionID(*v)
+	}
+	return _c
+}
+
+// SetCreditedStepID sets the "credited_step_id" field.
+func (_c *OrderCreate) SetCreditedStepID(v automationstep.ID) *OrderCreate {
+	_c.mutation.SetCreditedStepID(v)
+	return _c
+}
+
+// SetNillableCreditedStepID sets the "credited_step_id" field if the given value is not nil.
+func (_c *OrderCreate) SetNillableCreditedStepID(v *automationstep.ID) *OrderCreate {
+	if v != nil {
+		_c.SetCreditedStepID(*v)
+	}
+	return _c
+}
+
+// SetCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field.
+func (_c *OrderCreate) SetCreditedTrackingWithdrawnAt(v time.Time) *OrderCreate {
+	_c.mutation.SetCreditedTrackingWithdrawnAt(v)
+	return _c
+}
+
+// SetNillableCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field if the given value is not nil.
+func (_c *OrderCreate) SetNillableCreditedTrackingWithdrawnAt(v *time.Time) *OrderCreate {
+	if v != nil {
+		_c.SetCreditedTrackingWithdrawnAt(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *OrderCreate) SetID(v int64) *OrderCreate {
 	_c.mutation.SetID(v)
@@ -167,6 +211,11 @@ func (_c *OrderCreate) SetBroadcast(v *Broadcast) *OrderCreate {
 // SetAutomation sets the "automation" edge to the Automation entity.
 func (_c *OrderCreate) SetAutomation(v *Automation) *OrderCreate {
 	return _c.SetAutomationID(v.ID)
+}
+
+// SetCreditedVersion sets the "credited_version" edge to the AutomationVersion entity.
+func (_c *OrderCreate) SetCreditedVersion(v *AutomationVersion) *OrderCreate {
+	return _c.SetCreditedVersionID(v.ID)
 }
 
 // AddMovementIDs adds the "movements" edge to the OrderMovement entity by IDs.
@@ -316,6 +365,14 @@ func (_c *OrderCreate) createSpec() (*Order, *sqlgraph.CreateSpec) {
 		_spec.SetField(order.FieldCreditedMessageID, field.TypeInt64, value)
 		_node.CreditedMessageID = &value
 	}
+	if value, ok := _c.mutation.CreditedStepID(); ok {
+		_spec.SetField(order.FieldCreditedStepID, field.TypeString, value)
+		_node.CreditedStepID = &value
+	}
+	if value, ok := _c.mutation.CreditedTrackingWithdrawnAt(); ok {
+		_spec.SetField(order.FieldCreditedTrackingWithdrawnAt, field.TypeTime, value)
+		_node.CreditedTrackingWithdrawnAt = &value
+	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -382,6 +439,23 @@ func (_c *OrderCreate) createSpec() (*Order, *sqlgraph.CreateSpec) {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.AutomationID = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.CreditedVersionIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   order.CreditedVersionTable,
+			Columns: []string{order.CreditedVersionColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(automationversion.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.CreditedVersionID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.MovementsIDs(); len(nodes) > 0 {
@@ -569,6 +643,60 @@ func (u *OrderUpsert) AddCreditedMessageID(v int64) *OrderUpsert {
 // ClearCreditedMessageID clears the value of the "credited_message_id" field.
 func (u *OrderUpsert) ClearCreditedMessageID() *OrderUpsert {
 	u.SetNull(order.FieldCreditedMessageID)
+	return u
+}
+
+// SetCreditedVersionID sets the "credited_version_id" field.
+func (u *OrderUpsert) SetCreditedVersionID(v int64) *OrderUpsert {
+	u.Set(order.FieldCreditedVersionID, v)
+	return u
+}
+
+// UpdateCreditedVersionID sets the "credited_version_id" field to the value that was provided on create.
+func (u *OrderUpsert) UpdateCreditedVersionID() *OrderUpsert {
+	u.SetExcluded(order.FieldCreditedVersionID)
+	return u
+}
+
+// ClearCreditedVersionID clears the value of the "credited_version_id" field.
+func (u *OrderUpsert) ClearCreditedVersionID() *OrderUpsert {
+	u.SetNull(order.FieldCreditedVersionID)
+	return u
+}
+
+// SetCreditedStepID sets the "credited_step_id" field.
+func (u *OrderUpsert) SetCreditedStepID(v automationstep.ID) *OrderUpsert {
+	u.Set(order.FieldCreditedStepID, v)
+	return u
+}
+
+// UpdateCreditedStepID sets the "credited_step_id" field to the value that was provided on create.
+func (u *OrderUpsert) UpdateCreditedStepID() *OrderUpsert {
+	u.SetExcluded(order.FieldCreditedStepID)
+	return u
+}
+
+// ClearCreditedStepID clears the value of the "credited_step_id" field.
+func (u *OrderUpsert) ClearCreditedStepID() *OrderUpsert {
+	u.SetNull(order.FieldCreditedStepID)
+	return u
+}
+
+// SetCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field.
+func (u *OrderUpsert) SetCreditedTrackingWithdrawnAt(v time.Time) *OrderUpsert {
+	u.Set(order.FieldCreditedTrackingWithdrawnAt, v)
+	return u
+}
+
+// UpdateCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field to the value that was provided on create.
+func (u *OrderUpsert) UpdateCreditedTrackingWithdrawnAt() *OrderUpsert {
+	u.SetExcluded(order.FieldCreditedTrackingWithdrawnAt)
+	return u
+}
+
+// ClearCreditedTrackingWithdrawnAt clears the value of the "credited_tracking_withdrawn_at" field.
+func (u *OrderUpsert) ClearCreditedTrackingWithdrawnAt() *OrderUpsert {
+	u.SetNull(order.FieldCreditedTrackingWithdrawnAt)
 	return u
 }
 
@@ -766,6 +894,69 @@ func (u *OrderUpsertOne) UpdateCreditedMessageID() *OrderUpsertOne {
 func (u *OrderUpsertOne) ClearCreditedMessageID() *OrderUpsertOne {
 	return u.Update(func(s *OrderUpsert) {
 		s.ClearCreditedMessageID()
+	})
+}
+
+// SetCreditedVersionID sets the "credited_version_id" field.
+func (u *OrderUpsertOne) SetCreditedVersionID(v int64) *OrderUpsertOne {
+	return u.Update(func(s *OrderUpsert) {
+		s.SetCreditedVersionID(v)
+	})
+}
+
+// UpdateCreditedVersionID sets the "credited_version_id" field to the value that was provided on create.
+func (u *OrderUpsertOne) UpdateCreditedVersionID() *OrderUpsertOne {
+	return u.Update(func(s *OrderUpsert) {
+		s.UpdateCreditedVersionID()
+	})
+}
+
+// ClearCreditedVersionID clears the value of the "credited_version_id" field.
+func (u *OrderUpsertOne) ClearCreditedVersionID() *OrderUpsertOne {
+	return u.Update(func(s *OrderUpsert) {
+		s.ClearCreditedVersionID()
+	})
+}
+
+// SetCreditedStepID sets the "credited_step_id" field.
+func (u *OrderUpsertOne) SetCreditedStepID(v automationstep.ID) *OrderUpsertOne {
+	return u.Update(func(s *OrderUpsert) {
+		s.SetCreditedStepID(v)
+	})
+}
+
+// UpdateCreditedStepID sets the "credited_step_id" field to the value that was provided on create.
+func (u *OrderUpsertOne) UpdateCreditedStepID() *OrderUpsertOne {
+	return u.Update(func(s *OrderUpsert) {
+		s.UpdateCreditedStepID()
+	})
+}
+
+// ClearCreditedStepID clears the value of the "credited_step_id" field.
+func (u *OrderUpsertOne) ClearCreditedStepID() *OrderUpsertOne {
+	return u.Update(func(s *OrderUpsert) {
+		s.ClearCreditedStepID()
+	})
+}
+
+// SetCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field.
+func (u *OrderUpsertOne) SetCreditedTrackingWithdrawnAt(v time.Time) *OrderUpsertOne {
+	return u.Update(func(s *OrderUpsert) {
+		s.SetCreditedTrackingWithdrawnAt(v)
+	})
+}
+
+// UpdateCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field to the value that was provided on create.
+func (u *OrderUpsertOne) UpdateCreditedTrackingWithdrawnAt() *OrderUpsertOne {
+	return u.Update(func(s *OrderUpsert) {
+		s.UpdateCreditedTrackingWithdrawnAt()
+	})
+}
+
+// ClearCreditedTrackingWithdrawnAt clears the value of the "credited_tracking_withdrawn_at" field.
+func (u *OrderUpsertOne) ClearCreditedTrackingWithdrawnAt() *OrderUpsertOne {
+	return u.Update(func(s *OrderUpsert) {
+		s.ClearCreditedTrackingWithdrawnAt()
 	})
 }
 
@@ -1129,6 +1320,69 @@ func (u *OrderUpsertBulk) UpdateCreditedMessageID() *OrderUpsertBulk {
 func (u *OrderUpsertBulk) ClearCreditedMessageID() *OrderUpsertBulk {
 	return u.Update(func(s *OrderUpsert) {
 		s.ClearCreditedMessageID()
+	})
+}
+
+// SetCreditedVersionID sets the "credited_version_id" field.
+func (u *OrderUpsertBulk) SetCreditedVersionID(v int64) *OrderUpsertBulk {
+	return u.Update(func(s *OrderUpsert) {
+		s.SetCreditedVersionID(v)
+	})
+}
+
+// UpdateCreditedVersionID sets the "credited_version_id" field to the value that was provided on create.
+func (u *OrderUpsertBulk) UpdateCreditedVersionID() *OrderUpsertBulk {
+	return u.Update(func(s *OrderUpsert) {
+		s.UpdateCreditedVersionID()
+	})
+}
+
+// ClearCreditedVersionID clears the value of the "credited_version_id" field.
+func (u *OrderUpsertBulk) ClearCreditedVersionID() *OrderUpsertBulk {
+	return u.Update(func(s *OrderUpsert) {
+		s.ClearCreditedVersionID()
+	})
+}
+
+// SetCreditedStepID sets the "credited_step_id" field.
+func (u *OrderUpsertBulk) SetCreditedStepID(v automationstep.ID) *OrderUpsertBulk {
+	return u.Update(func(s *OrderUpsert) {
+		s.SetCreditedStepID(v)
+	})
+}
+
+// UpdateCreditedStepID sets the "credited_step_id" field to the value that was provided on create.
+func (u *OrderUpsertBulk) UpdateCreditedStepID() *OrderUpsertBulk {
+	return u.Update(func(s *OrderUpsert) {
+		s.UpdateCreditedStepID()
+	})
+}
+
+// ClearCreditedStepID clears the value of the "credited_step_id" field.
+func (u *OrderUpsertBulk) ClearCreditedStepID() *OrderUpsertBulk {
+	return u.Update(func(s *OrderUpsert) {
+		s.ClearCreditedStepID()
+	})
+}
+
+// SetCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field.
+func (u *OrderUpsertBulk) SetCreditedTrackingWithdrawnAt(v time.Time) *OrderUpsertBulk {
+	return u.Update(func(s *OrderUpsert) {
+		s.SetCreditedTrackingWithdrawnAt(v)
+	})
+}
+
+// UpdateCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field to the value that was provided on create.
+func (u *OrderUpsertBulk) UpdateCreditedTrackingWithdrawnAt() *OrderUpsertBulk {
+	return u.Update(func(s *OrderUpsert) {
+		s.UpdateCreditedTrackingWithdrawnAt()
+	})
+}
+
+// ClearCreditedTrackingWithdrawnAt clears the value of the "credited_tracking_withdrawn_at" field.
+func (u *OrderUpsertBulk) ClearCreditedTrackingWithdrawnAt() *OrderUpsertBulk {
+	return u.Update(func(s *OrderUpsert) {
+		s.ClearCreditedTrackingWithdrawnAt()
 	})
 }
 

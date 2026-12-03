@@ -73,6 +73,8 @@ const (
 	AutomationEmporiumClicksID = 7201
 	// AutomationEmporiumClicksName is from fixtures/automations.
 	AutomationEmporiumClicksName = "Emporium clicks"
+	// AutomationEmporiumClicksVersionID is from fixtures/automation_versions.
+	AutomationEmporiumClicksVersionID = 7201
 	// AutomationEmporiumRevenueID is from fixtures/automations.
 	AutomationEmporiumRevenueID = 7200
 	// AutomationEmporiumRevenueName is from fixtures/automations.
@@ -397,6 +399,26 @@ const (
 	AutomationLacunaOnSmsUndeliveredName = "On text undelivered"
 	// AutomationLacunaOnSmsUndeliveredVersionID is from fixtures/automation_versions.
 	AutomationLacunaOnSmsUndeliveredVersionID = 7740
+	// AutomationLacunaSmsCartID is from fixtures/automations.
+	AutomationLacunaSmsCartID = 7742
+	// AutomationLacunaSmsCartName is from fixtures/automations.
+	AutomationLacunaSmsCartName = "Text the cart"
+	// AutomationLacunaSmsCartRevisedDraftVersionID is from fixtures/automation_versions.
+	AutomationLacunaSmsCartRevisedDraftVersionID = 7745
+	// AutomationLacunaSmsCartRevisedID is from fixtures/automations.
+	AutomationLacunaSmsCartRevisedID = 7744
+	// AutomationLacunaSmsCartRevisedName is from fixtures/automations.
+	AutomationLacunaSmsCartRevisedName = "Text the cart, revised"
+	// AutomationLacunaSmsCartRevisedVersionID is from fixtures/automation_versions.
+	AutomationLacunaSmsCartRevisedVersionID = 7744
+	// AutomationLacunaSmsCartUntrackedID is from fixtures/automations.
+	AutomationLacunaSmsCartUntrackedID = 7743
+	// AutomationLacunaSmsCartUntrackedName is from fixtures/automations.
+	AutomationLacunaSmsCartUntrackedName = "Text the cart untracked"
+	// AutomationLacunaSmsCartUntrackedVersionID is from fixtures/automation_versions.
+	AutomationLacunaSmsCartUntrackedVersionID = 7743
+	// AutomationLacunaSmsCartVersionID is from fixtures/automation_versions.
+	AutomationLacunaSmsCartVersionID = 7742
 	// AutomationMeridianArchivedDraftVersionID is from fixtures/automation_versions.
 	AutomationMeridianArchivedDraftVersionID = 7409
 	// AutomationMeridianArchivedID is from fixtures/automations.

@@ -177,6 +177,34 @@ func (_c *AutomationFigureCreate) SetNillableCaptured(v *int) *AutomationFigureC
 	return _c
 }
 
+// SetUntracked sets the "untracked" field.
+func (_c *AutomationFigureCreate) SetUntracked(v int) *AutomationFigureCreate {
+	_c.mutation.SetUntracked(v)
+	return _c
+}
+
+// SetNillableUntracked sets the "untracked" field if the given value is not nil.
+func (_c *AutomationFigureCreate) SetNillableUntracked(v *int) *AutomationFigureCreate {
+	if v != nil {
+		_c.SetUntracked(*v)
+	}
+	return _c
+}
+
+// SetLastTrackedSentAt sets the "last_tracked_sent_at" field.
+func (_c *AutomationFigureCreate) SetLastTrackedSentAt(v time.Time) *AutomationFigureCreate {
+	_c.mutation.SetLastTrackedSentAt(v)
+	return _c
+}
+
+// SetNillableLastTrackedSentAt sets the "last_tracked_sent_at" field if the given value is not nil.
+func (_c *AutomationFigureCreate) SetNillableLastTrackedSentAt(v *time.Time) *AutomationFigureCreate {
+	if v != nil {
+		_c.SetLastTrackedSentAt(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *AutomationFigureCreate) SetID(v int64) *AutomationFigureCreate {
 	_c.mutation.SetID(v)
@@ -284,6 +312,10 @@ func (_c *AutomationFigureCreate) defaults() {
 		v := automationfigure.DefaultCaptured
 		_c.mutation.SetCaptured(v)
 	}
+	if _, ok := _c.mutation.Untracked(); !ok {
+		v := automationfigure.DefaultUntracked
+		_c.mutation.SetUntracked(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -360,6 +392,14 @@ func (_c *AutomationFigureCreate) check() error {
 	if v, ok := _c.mutation.Captured(); ok {
 		if err := automationfigure.CapturedValidator(v); err != nil {
 			return &ValidationError{Name: "captured", err: fmt.Errorf(`ent: validator failed for field "AutomationFigure.captured": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.Untracked(); !ok {
+		return &ValidationError{Name: "untracked", err: errors.New(`ent: missing required field "AutomationFigure.untracked"`)}
+	}
+	if v, ok := _c.mutation.Untracked(); ok {
+		if err := automationfigure.UntrackedValidator(v); err != nil {
+			return &ValidationError{Name: "untracked", err: fmt.Errorf(`ent: validator failed for field "AutomationFigure.untracked": %w`, err)}
 		}
 	}
 	if len(_c.mutation.WorkspaceIDs()) == 0 {
@@ -443,6 +483,14 @@ func (_c *AutomationFigureCreate) createSpec() (*AutomationFigure, *sqlgraph.Cre
 	if value, ok := _c.mutation.Captured(); ok {
 		_spec.SetField(automationfigure.FieldCaptured, field.TypeInt, value)
 		_node.Captured = value
+	}
+	if value, ok := _c.mutation.Untracked(); ok {
+		_spec.SetField(automationfigure.FieldUntracked, field.TypeInt, value)
+		_node.Untracked = value
+	}
+	if value, ok := _c.mutation.LastTrackedSentAt(); ok {
+		_spec.SetField(automationfigure.FieldLastTrackedSentAt, field.TypeTime, value)
+		_node.LastTrackedSentAt = &value
 	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -713,6 +761,42 @@ func (u *AutomationFigureUpsert) AddCaptured(v int) *AutomationFigureUpsert {
 	return u
 }
 
+// SetUntracked sets the "untracked" field.
+func (u *AutomationFigureUpsert) SetUntracked(v int) *AutomationFigureUpsert {
+	u.Set(automationfigure.FieldUntracked, v)
+	return u
+}
+
+// UpdateUntracked sets the "untracked" field to the value that was provided on create.
+func (u *AutomationFigureUpsert) UpdateUntracked() *AutomationFigureUpsert {
+	u.SetExcluded(automationfigure.FieldUntracked)
+	return u
+}
+
+// AddUntracked adds v to the "untracked" field.
+func (u *AutomationFigureUpsert) AddUntracked(v int) *AutomationFigureUpsert {
+	u.Add(automationfigure.FieldUntracked, v)
+	return u
+}
+
+// SetLastTrackedSentAt sets the "last_tracked_sent_at" field.
+func (u *AutomationFigureUpsert) SetLastTrackedSentAt(v time.Time) *AutomationFigureUpsert {
+	u.Set(automationfigure.FieldLastTrackedSentAt, v)
+	return u
+}
+
+// UpdateLastTrackedSentAt sets the "last_tracked_sent_at" field to the value that was provided on create.
+func (u *AutomationFigureUpsert) UpdateLastTrackedSentAt() *AutomationFigureUpsert {
+	u.SetExcluded(automationfigure.FieldLastTrackedSentAt)
+	return u
+}
+
+// ClearLastTrackedSentAt clears the value of the "last_tracked_sent_at" field.
+func (u *AutomationFigureUpsert) ClearLastTrackedSentAt() *AutomationFigureUpsert {
+	u.SetNull(automationfigure.FieldLastTrackedSentAt)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -945,6 +1029,48 @@ func (u *AutomationFigureUpsertOne) AddCaptured(v int) *AutomationFigureUpsertOn
 func (u *AutomationFigureUpsertOne) UpdateCaptured() *AutomationFigureUpsertOne {
 	return u.Update(func(s *AutomationFigureUpsert) {
 		s.UpdateCaptured()
+	})
+}
+
+// SetUntracked sets the "untracked" field.
+func (u *AutomationFigureUpsertOne) SetUntracked(v int) *AutomationFigureUpsertOne {
+	return u.Update(func(s *AutomationFigureUpsert) {
+		s.SetUntracked(v)
+	})
+}
+
+// AddUntracked adds v to the "untracked" field.
+func (u *AutomationFigureUpsertOne) AddUntracked(v int) *AutomationFigureUpsertOne {
+	return u.Update(func(s *AutomationFigureUpsert) {
+		s.AddUntracked(v)
+	})
+}
+
+// UpdateUntracked sets the "untracked" field to the value that was provided on create.
+func (u *AutomationFigureUpsertOne) UpdateUntracked() *AutomationFigureUpsertOne {
+	return u.Update(func(s *AutomationFigureUpsert) {
+		s.UpdateUntracked()
+	})
+}
+
+// SetLastTrackedSentAt sets the "last_tracked_sent_at" field.
+func (u *AutomationFigureUpsertOne) SetLastTrackedSentAt(v time.Time) *AutomationFigureUpsertOne {
+	return u.Update(func(s *AutomationFigureUpsert) {
+		s.SetLastTrackedSentAt(v)
+	})
+}
+
+// UpdateLastTrackedSentAt sets the "last_tracked_sent_at" field to the value that was provided on create.
+func (u *AutomationFigureUpsertOne) UpdateLastTrackedSentAt() *AutomationFigureUpsertOne {
+	return u.Update(func(s *AutomationFigureUpsert) {
+		s.UpdateLastTrackedSentAt()
+	})
+}
+
+// ClearLastTrackedSentAt clears the value of the "last_tracked_sent_at" field.
+func (u *AutomationFigureUpsertOne) ClearLastTrackedSentAt() *AutomationFigureUpsertOne {
+	return u.Update(func(s *AutomationFigureUpsert) {
+		s.ClearLastTrackedSentAt()
 	})
 }
 
@@ -1346,6 +1472,48 @@ func (u *AutomationFigureUpsertBulk) AddCaptured(v int) *AutomationFigureUpsertB
 func (u *AutomationFigureUpsertBulk) UpdateCaptured() *AutomationFigureUpsertBulk {
 	return u.Update(func(s *AutomationFigureUpsert) {
 		s.UpdateCaptured()
+	})
+}
+
+// SetUntracked sets the "untracked" field.
+func (u *AutomationFigureUpsertBulk) SetUntracked(v int) *AutomationFigureUpsertBulk {
+	return u.Update(func(s *AutomationFigureUpsert) {
+		s.SetUntracked(v)
+	})
+}
+
+// AddUntracked adds v to the "untracked" field.
+func (u *AutomationFigureUpsertBulk) AddUntracked(v int) *AutomationFigureUpsertBulk {
+	return u.Update(func(s *AutomationFigureUpsert) {
+		s.AddUntracked(v)
+	})
+}
+
+// UpdateUntracked sets the "untracked" field to the value that was provided on create.
+func (u *AutomationFigureUpsertBulk) UpdateUntracked() *AutomationFigureUpsertBulk {
+	return u.Update(func(s *AutomationFigureUpsert) {
+		s.UpdateUntracked()
+	})
+}
+
+// SetLastTrackedSentAt sets the "last_tracked_sent_at" field.
+func (u *AutomationFigureUpsertBulk) SetLastTrackedSentAt(v time.Time) *AutomationFigureUpsertBulk {
+	return u.Update(func(s *AutomationFigureUpsert) {
+		s.SetLastTrackedSentAt(v)
+	})
+}
+
+// UpdateLastTrackedSentAt sets the "last_tracked_sent_at" field to the value that was provided on create.
+func (u *AutomationFigureUpsertBulk) UpdateLastTrackedSentAt() *AutomationFigureUpsertBulk {
+	return u.Update(func(s *AutomationFigureUpsert) {
+		s.UpdateLastTrackedSentAt()
+	})
+}
+
+// ClearLastTrackedSentAt clears the value of the "last_tracked_sent_at" field.
+func (u *AutomationFigureUpsertBulk) ClearLastTrackedSentAt() *AutomationFigureUpsertBulk {
+	return u.Update(func(s *AutomationFigureUpsert) {
+		s.ClearLastTrackedSentAt()
 	})
 }
 

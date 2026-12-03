@@ -54,6 +54,14 @@ func (BroadcastFigure) Fields() []ent.Field {
 		// tracking was withdrawn. Opened and clicked are counted over the others. 0 on a row frozen
 		// before messages could go out untracked, as every one of them went out tracked.
 		field.Int("untracked").NonNegative().Default(0).Immutable(),
+		// When the last of the tracked sent messages was sent: the Revenue per recipient tells from
+		// it when its credit closes (ADR 0191). Nil when none was tracked, and on a row frozen before
+		// it was kept.
+		field.Time("last_tracked_sent_at").
+			Annotations(Attribute(reasonHistory)).
+			Optional().
+			Nillable().
+			Immutable(),
 		// The sent messages a Sending window judged by a single zone (ADR 0134). 0 on a row frozen
 		// before they were kept.
 		field.Int("single_zone").NonNegative().Default(0).Immutable(),

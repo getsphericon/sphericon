@@ -14,28 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// The withdrawal by a default turned to dont_track (ADR 0120) goes in batches: a run that stops at
-// its budget says so and where, and the next run continues after the last message it reached.
-func TestTheWithdrawalByTheDefaultContinuesAfterTheLastMessageItReached(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	m := testhelper.Module[*outboundmessages.Module](env)
-	s := env.DB.Scoped(fixtures.GlobexID)
-	now := time.Now()
-
-	first, err := m.WithdrawUngranted(ctx, s, outboundmessages.UngrantedWithdrawal{Before: now, Limit: 1, Batches: 1})
-	require.NoError(t, err)
-	rest, err := m.WithdrawUngranted(ctx, s, outboundmessages.UngrantedWithdrawal{Before: now, After: first.Last, Limit: 1, Batches: 100})
-	require.NoError(t, err)
-
-	assert.True(t, first.More, "one batch of one message leaves Globex's other messages")
-	assert.False(t, rest.More)
-	msg, err := s.OutboundMessage().Get(ctx, fixtures.OutboundMessageGlobexUsageID)
-	require.NoError(t, err)
-	assert.False(t, outboundmessages.IsTracked(msg))
-}
-
-// The withdrawal reaches only the messages created up to the moment the default was turned.
+// The withdrawal by a default turned to dont_track (ADR 0120) reaches only the messages created up to the moment the default was turned.
 func TestTheWithdrawalByTheDefaultLeavesTheMessagesCreatedAfterTheTurn(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
@@ -43,7 +22,7 @@ func TestTheWithdrawalByTheDefaultLeavesTheMessagesCreatedAfterTheTurn(t *testin
 	s := env.DB.Scoped(fixtures.GlobexID)
 	turned := time.Now().Add(-2 * time.Hour) // before the usage message was created (outbound_messages.yml)
 
-	_, err := m.WithdrawUngranted(ctx, s, outboundmessages.UngrantedWithdrawal{Before: turned, Limit: 100, Batches: 1})
+	_, err := m.WithdrawUngrantedIn(ctx, s, outboundmessages.UngrantedPage{Before: turned, Limit: 100})
 	require.NoError(t, err)
 
 	msg, err := s.OutboundMessage().Get(ctx, fixtures.OutboundMessageGlobexUsageID)
@@ -59,7 +38,7 @@ func TestTheWithdrawalByTheDefaultLeavesAMessageNotRenderedYet(t *testing.T) {
 	m := testhelper.Module[*outboundmessages.Module](env)
 	s := env.DB.Scoped(fixtures.GlobexID)
 
-	_, err := m.WithdrawUngranted(ctx, s, outboundmessages.UngrantedWithdrawal{Before: time.Now(), Limit: 100, Batches: 1})
+	_, err := m.WithdrawUngrantedIn(ctx, s, outboundmessages.UngrantedPage{Before: time.Now(), Limit: 100})
 	require.NoError(t, err)
 
 	pending, err := s.OutboundMessage().Get(ctx, fixtures.OutboundMessageGlobexID)
@@ -82,7 +61,7 @@ func TestTheWithdrawalByTheDefaultReachesAMessageRenderedTrackedNotSentYet(t *te
 	env.CustomerMail.SetErr(nil)
 
 	setAcmeDefault(t, env, workspace.EngagementTrackingDefaultDontTrack)
-	_, err = mod.WithdrawUngranted(ctx, s, outboundmessages.UngrantedWithdrawal{Before: time.Now(), Limit: 1000, Batches: 10})
+	_, err = mod.WithdrawUngrantedIn(ctx, s, outboundmessages.UngrantedPage{Before: time.Now(), Limit: 1000})
 	require.NoError(t, err)
 	res, err := mod.Send(ctx, s, req)
 	require.NoError(t, err)

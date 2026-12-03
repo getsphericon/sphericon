@@ -509,6 +509,20 @@ func (_c *OutboundMessageCreate) SetNillableAutomationVersionID(v *int64) *Outbo
 	return _c
 }
 
+// SetAutomationVersionNumber sets the "automation_version_number" field.
+func (_c *OutboundMessageCreate) SetAutomationVersionNumber(v int) *OutboundMessageCreate {
+	_c.mutation.SetAutomationVersionNumber(v)
+	return _c
+}
+
+// SetNillableAutomationVersionNumber sets the "automation_version_number" field if the given value is not nil.
+func (_c *OutboundMessageCreate) SetNillableAutomationVersionNumber(v *int) *OutboundMessageCreate {
+	if v != nil {
+		_c.SetAutomationVersionNumber(*v)
+	}
+	return _c
+}
+
 // SetAutomationStepID sets the "automation_step_id" field.
 func (_c *OutboundMessageCreate) SetAutomationStepID(v automationstep.ID) *OutboundMessageCreate {
 	_c.mutation.SetAutomationStepID(v)
@@ -964,6 +978,10 @@ func (_c *OutboundMessageCreate) createSpec() (*OutboundMessage, *sqlgraph.Creat
 	if value, ok := _c.mutation.TrackingWithdrawnAt(); ok {
 		_spec.SetField(outboundmessage.FieldTrackingWithdrawnAt, field.TypeTime, value)
 		_node.TrackingWithdrawnAt = &value
+	}
+	if value, ok := _c.mutation.AutomationVersionNumber(); ok {
+		_spec.SetField(outboundmessage.FieldAutomationVersionNumber, field.TypeInt, value)
+		_node.AutomationVersionNumber = &value
 	}
 	if value, ok := _c.mutation.AutomationStepID(); ok {
 		_spec.SetField(outboundmessage.FieldAutomationStepID, field.TypeString, value)
@@ -1879,6 +1897,9 @@ func (u *OutboundMessageUpsertOne) UpdateNewValues() *OutboundMessageUpsertOne {
 		}
 		if _, exists := u.create.mutation.IdempotencyKey(); exists {
 			s.SetIgnore(outboundmessage.FieldIdempotencyKey)
+		}
+		if _, exists := u.create.mutation.AutomationVersionNumber(); exists {
+			s.SetIgnore(outboundmessage.FieldAutomationVersionNumber)
 		}
 		if _, exists := u.create.mutation.AppOrigin(); exists {
 			s.SetIgnore(outboundmessage.FieldAppOrigin)
@@ -2846,6 +2867,9 @@ func (u *OutboundMessageUpsertBulk) UpdateNewValues() *OutboundMessageUpsertBulk
 			}
 			if _, exists := b.mutation.IdempotencyKey(); exists {
 				s.SetIgnore(outboundmessage.FieldIdempotencyKey)
+			}
+			if _, exists := b.mutation.AutomationVersionNumber(); exists {
+				s.SetIgnore(outboundmessage.FieldAutomationVersionNumber)
 			}
 			if _, exists := b.mutation.AppOrigin(); exists {
 				s.SetIgnore(outboundmessage.FieldAppOrigin)

@@ -191,8 +191,8 @@ export const automationsPublish = <ThrowOnError extends boolean = false>(options
 });
 
 /**
- * Read the report: the engagement of the automation's emails over its whole history, and its
- * results over a period of Report days in the Workspace time zone (entered, completed,
+ * Read the report: the engagement of the automation's emails over its whole history, the orders
+ * and revenue credited to it and its Revenue per recipient, and its results over a period of Report days in the Workspace time zone (entered, completed,
  * goal_reached, exited and failed enrollments, their average duration and the revenue credited),
  * each with the period just before it. Needs the automations:read scope.
  */
@@ -308,7 +308,7 @@ export const broadcastsCancel = <ThrowOnError extends boolean = false>(options: 
 });
 
 /**
- * Read the delivery report: sent, skipped, failed, opened and clicked counts
+ * Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue credited to the broadcast and its Revenue per recipient
  */
 export const broadcastsReport = <ThrowOnError extends boolean = false>(options: Options<BroadcastsReportData, ThrowOnError>): RequestResult<BroadcastsReportResponses, BroadcastsReportErrors, ThrowOnError> => (options.client ?? client).get<BroadcastsReportResponses, BroadcastsReportErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],

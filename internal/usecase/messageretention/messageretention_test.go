@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastfigure"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -69,6 +70,7 @@ type automationFigures struct {
 	Delivered, Bounced, Complained, Captured int
 	Steps                                    []automations.StepFigures
 	VersionSteps                             []automations.VersionStepFigures
+	RevenuePerRecipient                      orders.PerRecipient
 }
 
 // reports reads every finished Broadcast's Stats and every Automation's message figures.
@@ -91,7 +93,7 @@ func reports(t *testing.T, env *testhelper.TestEnv) (stats map[int64]broadcasts.
 		if err != nil {
 			continue // archived: no report
 		}
-		figures[a.ID] = automationFigures{r.Delivered, r.Bounced, r.Complained, r.Captured, r.Steps, r.VersionSteps}
+		figures[a.ID] = automationFigures{r.Delivered, r.Bounced, r.Complained, r.Captured, r.Steps, r.VersionSteps, r.RevenuePerRecipient}
 	}
 	return stats, figures
 }
@@ -109,6 +111,8 @@ func TestPruneMessagesKeepsEveryReportsFigures(t *testing.T) {
 	require.True(t, lo.SomeBy(lo.Values(beforeFigures), func(f automationFigures) bool {
 		return lo.SomeBy(f.Steps, func(st automations.StepFigures) bool { return st.SingleZone > 0 })
 	}), "an Automation has sends a Sending window judged by a single zone, which its pruned figures keep")
+	require.True(t, lo.SomeBy(lo.Values(beforeFigures), func(f automationFigures) bool { return f.RevenuePerRecipient.CreditClosesAt != nil }),
+		"an Automation has tracked messages, whose count and last send its pruned figures keep (ADR 0191)")
 	finished := env.DB.Broadcast.Query().
 		Where(broadcast.StatusIn(broadcast.StatusSent, broadcast.StatusFailed, broadcast.StatusCancelled)).
 		IDsX(ctx)
@@ -162,12 +166,20 @@ func TestPrunedMessagesStayUnderTheirVersionAndStep(t *testing.T) {
 	// Version 1's skip was pruned before, version 2's now: each keeps its reason (ADR 0178).
 	suppressed := closedset.Counts(skipreason.All(), map[skipreason.Reason]int{skipreason.Suppressed: 1})
 	noDestination := closedset.Counts(skipreason.All(), map[skipreason.Reason]int{skipreason.NoDestination: 1})
+	versionSteps := lo.Map(drip.VersionSteps, func(f automations.VersionStepFigures, _ int) automations.VersionStepFigures {
+		f.RevenuePerRecipient = orders.PerRecipient{}
+		return f
+	})
+	steps := lo.Map(drip.Steps, func(f automations.StepFigures, _ int) automations.StepFigures {
+		f.RevenuePerRecipient = orders.PerRecipient{}
+		return f
+	})
 	assert.Equal(t, []automations.VersionStepFigures{
 		{Version: 1, StepID: firstEmail, Sent: 4, Skipped: 1, SkippedByReason: suppressed, WaitingByCause: none},
 		{Version: 2, StepID: firstEmail, Skipped: 1, SkippedByReason: noDestination, WaitingByCause: none},
-	}, drip.VersionSteps)
+	}, versionSteps, "what they sent and skipped; TestPruneMessagesKeepsEveryReportsFigures holds their revenue")
 	both := closedset.Counts(skipreason.All(), map[skipreason.Reason]int{skipreason.Suppressed: 1, skipreason.NoDestination: 1})
-	assert.Equal(t, []automations.StepFigures{{StepID: firstEmail, Sent: 4, Skipped: 2, SkippedByReason: both, WaitingByCause: none}}, drip.Steps)
+	assert.Equal(t, []automations.StepFigures{{StepID: firstEmail, Sent: 4, Skipped: 2, SkippedByReason: both, WaitingByCause: none}}, steps)
 }
 
 func TestPruneMessagesIsIdempotent(t *testing.T) {

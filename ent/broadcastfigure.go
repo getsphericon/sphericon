@@ -57,6 +57,8 @@ type BroadcastFigure struct {
 	Captured int `json:"captured,omitempty"`
 	// Untracked holds the value of the "untracked" field.
 	Untracked int `json:"untracked,omitempty"`
+	// LastTrackedSentAt holds the value of the "last_tracked_sent_at" field.
+	LastTrackedSentAt *time.Time `json:"last_tracked_sent_at,omitempty"`
 	// SingleZone holds the value of the "single_zone" field.
 	SingleZone int `json:"single_zone,omitempty"`
 	// PrunedAt holds the value of the "pruned_at" field.
@@ -118,7 +120,7 @@ func (*BroadcastFigure) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case broadcastfigure.FieldID, broadcastfigure.FieldWorkspaceID, broadcastfigure.FieldBroadcastID, broadcastfigure.FieldRecipients, broadcastfigure.FieldUnsubscribed, broadcastfigure.FieldSent, broadcastfigure.FieldSkipped, broadcastfigure.FieldFailed, broadcastfigure.FieldPending, broadcastfigure.FieldCancelled, broadcastfigure.FieldDelivered, broadcastfigure.FieldUndelivered, broadcastfigure.FieldBounced, broadcastfigure.FieldComplained, broadcastfigure.FieldOpened, broadcastfigure.FieldClicked, broadcastfigure.FieldCaptured, broadcastfigure.FieldUntracked, broadcastfigure.FieldSingleZone:
 			values[i] = new(sql.NullInt64)
-		case broadcastfigure.FieldCreatedAt, broadcastfigure.FieldUpdatedAt, broadcastfigure.FieldPrunedAt:
+		case broadcastfigure.FieldCreatedAt, broadcastfigure.FieldUpdatedAt, broadcastfigure.FieldLastTrackedSentAt, broadcastfigure.FieldPrunedAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -255,6 +257,13 @@ func (_m *BroadcastFigure) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Untracked = int(value.Int64)
 			}
+		case broadcastfigure.FieldLastTrackedSentAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field last_tracked_sent_at", values[i])
+			} else if value.Valid {
+				_m.LastTrackedSentAt = new(time.Time)
+				*_m.LastTrackedSentAt = value.Time
+			}
 		case broadcastfigure.FieldSingleZone:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field single_zone", values[i])
@@ -375,6 +384,11 @@ func (_m *BroadcastFigure) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("untracked=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Untracked))
+	builder.WriteString(", ")
+	if v := _m.LastTrackedSentAt; v != nil {
+		builder.WriteString("last_tracked_sent_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
 	builder.WriteString(", ")
 	builder.WriteString("single_zone=")
 	builder.WriteString(fmt.Sprintf("%v", _m.SingleZone))

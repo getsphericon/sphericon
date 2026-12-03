@@ -22,10 +22,15 @@ const (
 const ProviderProperty = "provider"
 
 // The properties a message's System event carries for what sent the message (MessageActions): the
-// Broadcast, or the Automation, by its key. A message sent by neither carries none.
+// Broadcast, or the Automation, by its key. A message sent by neither carries none. An open and a
+// click of an Automation's message also name the version, by its number as the contract names a
+// version, and the Step id that sent it (ADR 0122), so a reader tells which Step earned them (ADR
+// 0191).
 const (
-	BroadcastIDProperty  = "broadcastId"
-	AutomationIDProperty = "automationId"
+	BroadcastIDProperty       = "broadcastId"
+	AutomationIDProperty      = "automationId"
+	AutomationVersionProperty = "automationVersion"
+	AutomationStepIDProperty  = "automationStepId"
 )
 
 // MessageActions are the System events about one message the Workspace sent (ADR 0153): its send,
@@ -44,6 +49,11 @@ var MessageActions = slices.Concat(EmailDeliveryActions, []string{
 var EmailDeliveryActions = []string{
 	EmailSent, EmailDelivered, EmailDelayed, EmailDropped, EmailBounced, EmailComplained,
 }
+
+// ClickActions are the Events of a click on a link of a message, one per Channel that tracks them
+// (ADR 0083): what a link report counts and what Attribution credits. A click of an Automation's
+// message names the version and the Step that sent it (ADR 0191).
+var ClickActions = []string{EmailClicked, TelegramClicked, SmsClicked}
 
 // KeptActions are the evidentiary System events Event retention never deletes by age (ADR 0019):
 // consent proof, Engagement tracking consent, complaints, unsubscribes and the returns that lift them. A hard bounce is kept

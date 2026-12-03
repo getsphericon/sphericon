@@ -111,6 +111,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
+	"github.com/getsphericon/sphericon/ent/withdrawaltombstone"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
@@ -346,6 +347,12 @@ func init() {
 	automationfigure.DefaultCaptured = automationfigureDescCaptured.Default.(int)
 	// automationfigure.CapturedValidator is a validator for the "captured" field. It is called by the builders before save.
 	automationfigure.CapturedValidator = automationfigureDescCaptured.Validators[0].(func(int) error)
+	// automationfigureDescUntracked is the schema descriptor for untracked field.
+	automationfigureDescUntracked := automationfigureFields[11].Descriptor()
+	// automationfigure.DefaultUntracked holds the default value on creation for the untracked field.
+	automationfigure.DefaultUntracked = automationfigureDescUntracked.Default.(int)
+	// automationfigure.UntrackedValidator is a validator for the "untracked" field. It is called by the builders before save.
+	automationfigure.UntrackedValidator = automationfigureDescUntracked.Validators[0].(func(int) error)
 	automationfigureskipMixin := schema.AutomationFigureSkip{}.Mixin()
 	automationfigureskipMixinFields0 := automationfigureskipMixin[0].Fields()
 	_ = automationfigureskipMixinFields0
@@ -648,7 +655,7 @@ func init() {
 	// broadcastfigure.UntrackedValidator is a validator for the "untracked" field. It is called by the builders before save.
 	broadcastfigure.UntrackedValidator = broadcastfigureDescUntracked.Validators[0].(func(int) error)
 	// broadcastfigureDescSingleZone is the schema descriptor for single_zone field.
-	broadcastfigureDescSingleZone := broadcastfigureFields[17].Descriptor()
+	broadcastfigureDescSingleZone := broadcastfigureFields[18].Descriptor()
 	// broadcastfigure.DefaultSingleZone holds the default value on creation for the single_zone field.
 	broadcastfigure.DefaultSingleZone = broadcastfigureDescSingleZone.Default.(int)
 	// broadcastfigure.SingleZoneValidator is a validator for the "single_zone" field. It is called by the builders before save.
@@ -1156,11 +1163,11 @@ func init() {
 	// event.DefaultCaptured holds the default value on creation for the captured field.
 	event.DefaultCaptured = eventDescCaptured.Default.(bool)
 	// eventDescBackfill is the schema descriptor for backfill field.
-	eventDescBackfill := eventFields[17].Descriptor()
+	eventDescBackfill := eventFields[19].Descriptor()
 	// event.DefaultBackfill holds the default value on creation for the backfill field.
 	event.DefaultBackfill = eventDescBackfill.Default.(bool)
 	// eventDescSendLocked is the schema descriptor for send_locked field.
-	eventDescSendLocked := eventFields[18].Descriptor()
+	eventDescSendLocked := eventFields[20].Descriptor()
 	// event.DefaultSendLocked holds the default value on creation for the send_locked field.
 	event.DefaultSendLocked = eventDescSendLocked.Default.(bool)
 	eventjournalentryMixin := schema.EventJournalEntry{}.Mixin()
@@ -2655,6 +2662,21 @@ func init() {
 	webhookendpointhealth.DefaultUpdatedAt = webhookendpointhealthDescUpdatedAt.Default.(func() time.Time)
 	// webhookendpointhealth.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	webhookendpointhealth.UpdateDefaultUpdatedAt = webhookendpointhealthDescUpdatedAt.UpdateDefault.(func() time.Time)
+	withdrawaltombstoneMixin := schema.WithdrawalTombstone{}.Mixin()
+	withdrawaltombstoneMixinFields0 := withdrawaltombstoneMixin[0].Fields()
+	_ = withdrawaltombstoneMixinFields0
+	withdrawaltombstoneFields := schema.WithdrawalTombstone{}.Fields()
+	_ = withdrawaltombstoneFields
+	// withdrawaltombstoneDescCreatedAt is the schema descriptor for created_at field.
+	withdrawaltombstoneDescCreatedAt := withdrawaltombstoneMixinFields0[0].Descriptor()
+	// withdrawaltombstone.DefaultCreatedAt holds the default value on creation for the created_at field.
+	withdrawaltombstone.DefaultCreatedAt = withdrawaltombstoneDescCreatedAt.Default.(func() time.Time)
+	// withdrawaltombstoneDescUpdatedAt is the schema descriptor for updated_at field.
+	withdrawaltombstoneDescUpdatedAt := withdrawaltombstoneMixinFields0[1].Descriptor()
+	// withdrawaltombstone.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	withdrawaltombstone.DefaultUpdatedAt = withdrawaltombstoneDescUpdatedAt.Default.(func() time.Time)
+	// withdrawaltombstone.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	withdrawaltombstone.UpdateDefaultUpdatedAt = withdrawaltombstoneDescUpdatedAt.UpdateDefault.(func() time.Time)
 	workspaceMixin := schema.Workspace{}.Mixin()
 	workspaceMixinFields0 := workspaceMixin[0].Fields()
 	_ = workspaceMixinFields0

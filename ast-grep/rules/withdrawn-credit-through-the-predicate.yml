@@ -1,0 +1,25 @@
+id: withdrawn-credit-through-the-predicate
+language: Go
+severity: error
+message: "rule 6: a credit's withdrawal mark (orders.credited_tracking_withdrawn_at) is read or written outside the Orders module's one predicate; fix: sum a per-recipient amount through perRecipientAmounts, which selects the credits by countsPerRecipient, and mark a credit only through orders.Module.MarkCreditsWithdrawn"
+note: >-
+  A credit whose message's tracking a default withdrew counts on neither side of a Revenue per
+  recipient, and stays in the attributed revenue (ADR 0191, ADR 0120). Which credits a per-recipient
+  amount counts is one predicate, countsPerRecipient, which perRecipientAmounts applies to every
+  per-recipient numerator (a Broadcast's, an Automation's, a message's, a send cohort's, a Step's)
+  in internal/domain/contacts/orders/perrecipient.go; the mark is written in one place,
+  MarkCreditsWithdrawn (internal/domain/contacts/orders/attribution.go), in the transaction that
+  withdraws the messages. A sum that reads the mark itself would be a second definition of it.
+rule:
+  kind: selector_expression
+  has:
+    field: field
+    regex: ^(Field|Set|SetNillable|Clear)?CreditedTrackingWithdrawnAt
+files:
+  - '**/*.go'
+ignores:
+  - ent/**
+  - gen/**
+  - '**/*_gen.go'
+  - internal/domain/contacts/orders/perrecipient.go
+  - internal/domain/contacts/orders/attribution.go

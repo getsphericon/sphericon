@@ -351,6 +351,7 @@ func (c *ConverterImpl) AutomationPeriodResultsToResource(source automations.Per
 	externalapiAutomationPeriodResults.Skipped = c.automationsSkippedCountsToExternalapiAutomationSkippedCounts(source.Skipped)
 	externalapiAutomationPeriodResults.AverageDurationSeconds = durationSeconds(source.AverageDuration)
 	externalapiAutomationPeriodResults.Revenue = c.MessageRevenueToResource(source.Revenue)
+	externalapiAutomationPeriodResults.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
 	return externalapiAutomationPeriodResults
 }
 func (c *ConverterImpl) AutomationReportPeriodToResource(source automations.ReportPeriod) external.AutomationReportPeriod {
@@ -380,6 +381,7 @@ func (c *ConverterImpl) AutomationReportToResource(source automations.Report) ex
 	externalapiAutomationReport.Complained = count(source.Complained)
 	externalapiAutomationReport.Captured = count(source.Captured)
 	externalapiAutomationReport.Revenue = c.MessageRevenueToResource(source.Revenue)
+	externalapiAutomationReport.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
 	if source.Links != nil {
 		externalapiAutomationReport.Links = make([]external.LinkClicks, len(source.Links))
 		for i := 0; i < len(source.Links); i++ {
@@ -491,6 +493,7 @@ func (c *ConverterImpl) AutomationVersionStepFiguresToResource(source automation
 		}
 	}
 	externalapiAutomationVersionStepFigures.SingleZone = count(source.StepFigures.SingleZone)
+	externalapiAutomationVersionStepFigures.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.StepFigures.RevenuePerRecipient)
 	return externalapiAutomationVersionStepFigures
 }
 func (c *ConverterImpl) AutomationVersionToResource(source *ent.AutomationVersion) (external.AutomationVersion, error) {
@@ -677,6 +680,8 @@ func (c *ConverterImpl) BroadcastReportToResource(source broadcasts.Report) exte
 	externalapiBroadcastReport.CapturedCount = nilInt32(source.Figures.Captured)
 	externalapiBroadcastReport.OpenRate = nilOpenRate(source.Figures.OpenRate)
 	externalapiBroadcastReport.ClickRate = source.Figures.ClickRate
+	externalapiBroadcastReport.Revenue = c.MessageRevenueToResource(source.Earned.Revenue)
+	externalapiBroadcastReport.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.Earned.RevenuePerRecipient)
 	if source.MailboxProviders != nil {
 		externalapiBroadcastReport.MailboxProviders = make([]external.MailboxProviderFigures, len(source.MailboxProviders))
 		for k := 0; k < len(source.MailboxProviders); k++ {
@@ -1992,6 +1997,15 @@ func (c *ConverterImpl) RemoveTagStepToResource(source automations.TagView) exte
 	externalapiRemoveTagStep.Tag = source.Tag
 	return externalapiRemoveTagStep
 }
+func (c *ConverterImpl) RevenuePerRecipientToResource(source orders.PerRecipient) external.RevenuePerRecipient {
+	var externalapiRevenuePerRecipient external.RevenuePerRecipient
+	externalapiRevenuePerRecipient.ReportingCurrency = nilCurrencyCode(source.Currency)
+	externalapiRevenuePerRecipient.Amount = source.Amount
+	externalapiRevenuePerRecipient.TrackedMessages = count(source.TrackedMessages)
+	externalapiRevenuePerRecipient.Value = nilFloat64(source.Value)
+	externalapiRevenuePerRecipient.CreditClosesAt = nilTimestamp(source.CreditClosesAt)
+	return externalapiRevenuePerRecipient
+}
 func (c *ConverterImpl) ReviewHostToResource(source knownhosts.Reviewed) external.ReviewHost {
 	var externalapiReviewHost external.ReviewHost
 	externalapiReviewHost.Host = optNonEmpty(source.Host.Host)
@@ -3134,6 +3148,7 @@ func (c *ConverterImpl) automationsStepFiguresToExternalapiAutomationStepFigures
 		}
 	}
 	externalapiAutomationStepFigures.SingleZone = count(source.SingleZone)
+	externalapiAutomationStepFigures.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
 	return externalapiAutomationStepFigures
 }
 func (c *ConverterImpl) automationsWaitUntilFiguresToExternalapiAutomationWaitUntilFigures(source automations.WaitUntilFigures) external.AutomationWaitUntilFigures {

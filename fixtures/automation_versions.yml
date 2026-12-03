@@ -823,7 +823,7 @@
   workspace_id: 76
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-- id: 7201
+- id: 7201 # fixture: AutomationEmporiumClicksVersion
   automation_id: 7201
   trigger_action: emporium_clicks_trigger
   version: 1
@@ -902,6 +902,38 @@
   trigger_action: sms.undelivered
   version: 1
   steps: '{"id":"0f100a00-206e-5c41-81a9-94595c36d25b","steps":[{"id":"722d5797-daf9-5206-824d-5f335d5603fe","type":"wait","seconds":3600}]}'
+  workspace_id: 96
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 7742 # fixture: AutomationLacunaSmsCartVersion
+  automation_id: 7742
+  trigger_action: cart_abandoned
+  version: 1
+  steps: '{"id":"7742a000-0000-4000-8000-000000000000","steps":[{"id":"7742a000-0000-4000-8000-000000000001","type":"sms","integrationId":7740,"text":"Your cart: https://shop.test/cart"}]}'
+  workspace_id: 96
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 7743 # fixture: AutomationLacunaSmsCartUntrackedVersion
+  automation_id: 7743
+  trigger_action: cart_abandoned_untracked
+  version: 1
+  steps: '{"id":"7743a000-0000-4000-8000-000000000000","steps":[{"id":"7743a000-0000-4000-8000-000000000001","type":"sms","integrationId":7740,"text":"Your cart: https://shop.test/cart","linkTracking":false}]}'
+  workspace_id: 96
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 7744 # fixture: AutomationLacunaSmsCartRevisedVersion
+  automation_id: 7744
+  trigger_action: cart_abandoned_revised
+  version: 1
+  steps: '{"id":"7744a000-0000-4000-8000-000000000000","steps":[{"id":"7744a000-0000-4000-8000-000000000001","type":"sms","integrationId":7740,"text":"Your cart: https://shop.test/cart"}]}'
+  workspace_id: 96
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 7745 # fixture: AutomationLacunaSmsCartRevisedDraftVersion
+  automation_id: 7744
+  trigger_action: cart_abandoned_revised
+  version: 2
+  steps: '{"id":"7744a000-0000-4000-8000-000000000000","steps":[{"id":"7744a000-0000-4000-8000-000000000001","type":"sms","integrationId":7740,"text":"Your cart: https://shop.test/cart"},{"id":"7744a000-0000-4000-8000-000000000002","type":"sms","integrationId":7740,"text":"Still in your cart: https://shop.test/cart?again"}]}'
   workspace_id: 96
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'

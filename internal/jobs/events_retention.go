@@ -13,13 +13,14 @@ type PruneEventsArgs struct{}
 
 func (PruneEventsArgs) Kind() string { return "events_retention" }
 
-// prune runs Event retention: the analytical Events, their receipts and the Rule Firings past the
-// window (eventretention.UseCase.Prune).
+// prune runs Event retention: the analytical Events, their receipts, the Rule Firings and the
+// withdrawal tombstones past the window (eventretention.UseCase.Prune).
 func (PruneEventsArgs) prune(ctx context.Context, d Deps) error {
 	pruned, err := d.EventRetention.Prune(ctx)
 	logDeleted(ctx, "expired events pruned", pruned.Events)
 	logDeleted(ctx, "expired event receipts pruned", pruned.Receipts)
 	logDeleted(ctx, "expired rule firings pruned", pruned.Firings)
+	logDeleted(ctx, "expired withdrawal tombstones pruned", pruned.Tombstones)
 	return err
 }
 

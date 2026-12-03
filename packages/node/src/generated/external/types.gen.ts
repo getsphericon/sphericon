@@ -817,6 +817,14 @@ export type AutomationPeriodResults = {
    * of its revenue in the period: every Movement of a credited Order counts on its own day (ADR 0064)
    */
   revenue: MessageRevenue;
+  /**
+   * The period's send cohort (ADR 0191): the revenue credited to clicks of the automation's
+   * messages sent in the period, whenever its Movements are dated, refunds included, over the
+   * tracked messages sent in it; untracked messages excluded, not revenue per Contact. It differs
+   * from `revenue`, which is dated by Movements. Both sides read the messages message retention
+   * still keeps.
+   */
+  revenuePerRecipient: RevenuePerRecipient;
 };
 
 /**
@@ -859,6 +867,10 @@ export type AutomationReport = {
    * Orders credited to the automation and their net revenue, over its whole history (ADR 0064)
    */
   revenue: MessageRevenue;
+  /**
+   * The automation's attributed revenue over its tracked messages on every channel, over its whole history and its pruned messages included (ADR 0191); untracked messages excluded, not revenue per Contact
+   */
+  revenuePerRecipient: RevenuePerRecipient;
   /**
    * One entry per clicked link, most clicked first
    */
@@ -1149,6 +1161,13 @@ export type AutomationStepFigures = {
    * recipient could be in one zone only. Zero on a Channel with no Sending window.
    */
   singleZone: number;
+  /**
+   * The revenue of the Orders credited to clicks of the Step's messages over its tracked messages,
+   * over every version that had the Step, its pruned messages included (ADR 0191): every
+   * Automation credit names its Step, so the Steps' amounts and tracked messages add up to the
+   * automation's `revenuePerRecipient`
+   */
+  revenuePerRecipient: RevenuePerRecipient;
 };
 
 /**
@@ -1260,6 +1279,11 @@ export type AutomationVersionStepFigures = {
    * AutomationStepFigures
    */
   singleZone: number;
+  /**
+   * The revenue of the Orders credited to clicks of the version's Step's messages over its
+   * tracked messages, as in AutomationStepFigures
+   */
+  revenuePerRecipient: RevenuePerRecipient;
 };
 
 /**
@@ -1906,6 +1930,14 @@ export type BroadcastReport = {
    * Unique clicks ÷ tracked messages sent (0-1)
    */
   clickRate: number;
+  /**
+   * Orders credited to the broadcast and their net revenue (ADR 0064)
+   */
+  revenue: MessageRevenue;
+  /**
+   * The broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact
+   */
+  revenuePerRecipient: RevenuePerRecipient;
   /**
    * The email messages sent, split by the Mailbox provider of their recipient domain (ADR 0185): one row per provider in the table's order, other last, then the row of the domains not yet looked up; the rows add up to the sent, delivered, bounced, complained and clicked counts. Null off email, and once message retention has frozen the figures (ADR 0143): the messages the rows are read from are gone.
    */
@@ -6625,6 +6657,38 @@ export type RemoveTagStepInput = {
    * The Tag's name; a blank one is refused
    */
   tag: string;
+};
+
+/**
+ * Revenue per recipient (ADR 0191): the attributed revenue of a set of messages over its tracked
+ * messages, in the Reporting currency. A message sent untracked, or whose tracking was withdrawn
+ * since, counts on neither side, and an Order in another currency in no sum. A credit of a message
+ * whose tracking the Workspace's default withdrew stays in the attributed revenue
+ * (`MessageRevenue`) but not in `amount`, so `amount` equals the attributed revenue only while no
+ * withdrawn message holds a credit, and is never above it. It is revenue per tracked message, not
+ * per Contact: a Contact who received two messages counts twice.
+ */
+export type RevenuePerRecipient = {
+  /**
+   * The Reporting currency, null until the first order or an owner or admin sets it
+   */
+  reportingCurrency: CurrencyCode | null;
+  /**
+   * Net revenue of the Orders credited to clicks of the tracked messages, refunds included, in the minor unit of the Reporting currency
+   */
+  amount: number;
+  /**
+   * The messages that went out tracked and whose tracking was not withdrawn since, the denominator
+   */
+  trackedMessages: number;
+  /**
+   * `amount` over `trackedMessages`, in the minor unit of the Reporting currency, unrounded; null with no Reporting currency or no tracked message
+   */
+  value: number | null;
+  /**
+   * When the Attribution window of the last tracked message closes, with the window in force now: until then an Order can still be credited and the figure still accrues. Null when no message is tracked.
+   */
+  creditClosesAt: Timestamp | null;
 };
 
 /**

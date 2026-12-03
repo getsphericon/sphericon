@@ -334,7 +334,7 @@ func TestClaimRecordsTheRefOfItsKindOnTheMessage(t *testing.T) {
 			},
 		},
 		{
-			outboundmessages.AutomationRef{AutomationID: fixtures.AutomationWelcomeSeriesID, VersionID: fixtures.AutomationWelcomeSeriesVersionID, RunID: fixtures.AutomationRunWelcomeCompletedID, StepID: "9c2251c9-031a-5e1e-b3a5-d4d37085ffe8"},
+			outboundmessages.AutomationRef{AutomationID: fixtures.AutomationWelcomeSeriesID, RunID: fixtures.AutomationRunWelcomeCompletedID, Step: automationstep.Sent{VersionStep: automationstep.VersionStep{VersionID: fixtures.AutomationWelcomeSeriesVersionID, StepID: "9c2251c9-031a-5e1e-b3a5-d4d37085ffe8"}, Version: 1}},
 			func(t *testing.T, row *ent.OutboundMessage) {
 				t.Helper()
 				assert.Equal(t, int64(fixtures.AutomationWelcomeSeriesID), *row.AutomationID)

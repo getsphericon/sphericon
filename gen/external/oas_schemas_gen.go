@@ -2866,6 +2866,11 @@ type AutomationPeriodResults struct {
 	// The orders credited to the automation that were completed in the period, and the net change of its
 	// revenue in the period: every Movement of a credited Order counts on its own day (ADR 0064).
 	Revenue MessageRevenue `json:"revenue"`
+	// The period's send cohort (ADR 0191): the revenue credited to clicks of the automation's messages
+	// sent in the period, whenever its Movements are dated, refunds included, over the tracked messages
+	// sent in it; untracked messages excluded, not revenue per Contact. It differs from `revenue`, which
+	// is dated by Movements. Both sides read the messages message retention still keeps.
+	RevenuePerRecipient RevenuePerRecipient `json:"revenuePerRecipient"`
 }
 
 // GetEntered returns the value of Entered.
@@ -2923,6 +2928,11 @@ func (s *AutomationPeriodResults) GetRevenue() MessageRevenue {
 	return s.Revenue
 }
 
+// GetRevenuePerRecipient returns the value of RevenuePerRecipient.
+func (s *AutomationPeriodResults) GetRevenuePerRecipient() RevenuePerRecipient {
+	return s.RevenuePerRecipient
+}
+
 // SetEntered sets the value of Entered.
 func (s *AutomationPeriodResults) SetEntered(val int32) {
 	s.Entered = val
@@ -2978,6 +2988,11 @@ func (s *AutomationPeriodResults) SetRevenue(val MessageRevenue) {
 	s.Revenue = val
 }
 
+// SetRevenuePerRecipient sets the value of RevenuePerRecipient.
+func (s *AutomationPeriodResults) SetRevenuePerRecipient(val RevenuePerRecipient) {
+	s.RevenuePerRecipient = val
+}
+
 // An automation's engagement figures over its whole history and its results over a period.
 // Ref: #/components/schemas/AutomationReport
 type AutomationReport struct {
@@ -3002,6 +3017,10 @@ type AutomationReport struct {
 	Captured int32 `json:"captured"`
 	// Orders credited to the automation and their net revenue, over its whole history (ADR 0064).
 	Revenue MessageRevenue `json:"revenue"`
+	// The automation's attributed revenue over its tracked messages on every channel, over its whole
+	// history and its pruned messages included (ADR 0191); untracked messages excluded, not revenue per
+	// Contact.
+	RevenuePerRecipient RevenuePerRecipient `json:"revenuePerRecipient"`
 	// One entry per clicked link, most clicked first.
 	Links []LinkClicks `json:"links"`
 	// What the automation's enrollments did over the chosen period and the period before it.
@@ -3069,6 +3088,11 @@ func (s *AutomationReport) GetCaptured() int32 {
 // GetRevenue returns the value of Revenue.
 func (s *AutomationReport) GetRevenue() MessageRevenue {
 	return s.Revenue
+}
+
+// GetRevenuePerRecipient returns the value of RevenuePerRecipient.
+func (s *AutomationReport) GetRevenuePerRecipient() RevenuePerRecipient {
+	return s.RevenuePerRecipient
 }
 
 // GetLinks returns the value of Links.
@@ -3144,6 +3168,11 @@ func (s *AutomationReport) SetCaptured(val int32) {
 // SetRevenue sets the value of Revenue.
 func (s *AutomationReport) SetRevenue(val MessageRevenue) {
 	s.Revenue = val
+}
+
+// SetRevenuePerRecipient sets the value of RevenuePerRecipient.
+func (s *AutomationReport) SetRevenuePerRecipient(val RevenuePerRecipient) {
+	s.RevenuePerRecipient = val
 }
 
 // SetLinks sets the value of Links.
@@ -3664,6 +3693,11 @@ type AutomationStepFigures struct {
 	// Messages sent whose Sending window judged them by a single time zone (ADR 0134): the recipient could
 	// be in one zone only. Zero on a Channel with no Sending window.
 	SingleZone int32 `json:"singleZone"`
+	// The revenue of the Orders credited to clicks of the Step's messages over its tracked messages, over
+	// every version that had the Step, its pruned messages included (ADR 0191): every Automation credit
+	// names its Step, so the Steps' amounts and tracked messages add up to the automation's
+	// `revenuePerRecipient`.
+	RevenuePerRecipient RevenuePerRecipient `json:"revenuePerRecipient"`
 }
 
 // GetStepId returns the value of StepId.
@@ -3696,6 +3730,11 @@ func (s *AutomationStepFigures) GetSingleZone() int32 {
 	return s.SingleZone
 }
 
+// GetRevenuePerRecipient returns the value of RevenuePerRecipient.
+func (s *AutomationStepFigures) GetRevenuePerRecipient() RevenuePerRecipient {
+	return s.RevenuePerRecipient
+}
+
 // SetStepId sets the value of StepId.
 func (s *AutomationStepFigures) SetStepId(val StepId) {
 	s.StepId = val
@@ -3724,6 +3763,11 @@ func (s *AutomationStepFigures) SetWaitingByCause(val []DeferralCauseCount) {
 // SetSingleZone sets the value of SingleZone.
 func (s *AutomationStepFigures) SetSingleZone(val int32) {
 	s.SingleZone = val
+}
+
+// SetRevenuePerRecipient sets the value of RevenuePerRecipient.
+func (s *AutomationStepFigures) SetRevenuePerRecipient(val RevenuePerRecipient) {
+	s.RevenuePerRecipient = val
 }
 
 // One Step of an automation, by `type`, as a request writes it. A field of another kind is refused.
@@ -4671,6 +4715,9 @@ type AutomationVersionStepFigures struct {
 	WaitingByCause []DeferralCauseCount `json:"waitingByCause"`
 	// Messages sent whose Sending window judged them by a single time zone, as in AutomationStepFigures.
 	SingleZone int32 `json:"singleZone"`
+	// The revenue of the Orders credited to clicks of the version's Step's messages over its tracked
+	// messages, as in AutomationStepFigures.
+	RevenuePerRecipient RevenuePerRecipient `json:"revenuePerRecipient"`
 }
 
 // GetVersion returns the value of Version.
@@ -4708,6 +4755,11 @@ func (s *AutomationVersionStepFigures) GetSingleZone() int32 {
 	return s.SingleZone
 }
 
+// GetRevenuePerRecipient returns the value of RevenuePerRecipient.
+func (s *AutomationVersionStepFigures) GetRevenuePerRecipient() RevenuePerRecipient {
+	return s.RevenuePerRecipient
+}
+
 // SetVersion sets the value of Version.
 func (s *AutomationVersionStepFigures) SetVersion(val int32) {
 	s.Version = val
@@ -4741,6 +4793,11 @@ func (s *AutomationVersionStepFigures) SetWaitingByCause(val []DeferralCauseCoun
 // SetSingleZone sets the value of SingleZone.
 func (s *AutomationVersionStepFigures) SetSingleZone(val int32) {
 	s.SingleZone = val
+}
+
+// SetRevenuePerRecipient sets the value of RevenuePerRecipient.
+func (s *AutomationVersionStepFigures) SetRevenuePerRecipient(val RevenuePerRecipient) {
+	s.RevenuePerRecipient = val
 }
 
 // The enrollments that went on at once from one Wait until on a date instead of waiting, by why: read
@@ -7825,6 +7882,11 @@ type BroadcastReport struct {
 	OpenRate NilOpenRate `json:"openRate"`
 	// Unique clicks ÷ tracked messages sent (0-1).
 	ClickRate float32 `json:"clickRate"`
+	// Orders credited to the broadcast and their net revenue (ADR 0064).
+	Revenue MessageRevenue `json:"revenue"`
+	// The broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages
+	// excluded; not revenue per Contact.
+	RevenuePerRecipient RevenuePerRecipient `json:"revenuePerRecipient"`
 	// The email messages sent, split by the Mailbox provider of their recipient domain (ADR 0185): one row
 	// per provider in the table's order, other last, then the row of the domains not yet looked up; the
 	// rows add up to the sent, delivered, bounced, complained and clicked counts. Null off email, and once
@@ -7952,6 +8014,16 @@ func (s *BroadcastReport) GetClickRate() float32 {
 	return s.ClickRate
 }
 
+// GetRevenue returns the value of Revenue.
+func (s *BroadcastReport) GetRevenue() MessageRevenue {
+	return s.Revenue
+}
+
+// GetRevenuePerRecipient returns the value of RevenuePerRecipient.
+func (s *BroadcastReport) GetRevenuePerRecipient() RevenuePerRecipient {
+	return s.RevenuePerRecipient
+}
+
 // GetMailboxProviders returns the value of MailboxProviders.
 func (s *BroadcastReport) GetMailboxProviders() []MailboxProviderFigures {
 	return s.MailboxProviders
@@ -8075,6 +8147,16 @@ func (s *BroadcastReport) SetOpenRate(val NilOpenRate) {
 // SetClickRate sets the value of ClickRate.
 func (s *BroadcastReport) SetClickRate(val float32) {
 	s.ClickRate = val
+}
+
+// SetRevenue sets the value of Revenue.
+func (s *BroadcastReport) SetRevenue(val MessageRevenue) {
+	s.Revenue = val
+}
+
+// SetRevenuePerRecipient sets the value of RevenuePerRecipient.
+func (s *BroadcastReport) SetRevenuePerRecipient(val RevenuePerRecipient) {
+	s.RevenuePerRecipient = val
 }
 
 // SetMailboxProviders sets the value of MailboxProviders.
@@ -28218,6 +28300,80 @@ func (s *RemoveTagStepType) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// Revenue per recipient (ADR 0191): the attributed revenue of a set of messages over its tracked
+// messages, in the Reporting currency. A message sent untracked, or whose tracking was withdrawn
+// since, counts on neither side, and an Order in another currency in no sum. A credit of a message
+// whose tracking the Workspace's default withdrew stays in the attributed revenue (`MessageRevenue`)
+// but not in `amount`, so `amount` equals the attributed revenue only while no withdrawn message holds
+// a credit, and is never above it. It is revenue per tracked message, not per Contact: a Contact who
+// received two messages counts twice.
+// Ref: #/components/schemas/RevenuePerRecipient
+type RevenuePerRecipient struct {
+	// The Reporting currency, null until the first order or an owner or admin sets it.
+	ReportingCurrency NilCurrencyCode `json:"reportingCurrency"`
+	// Net revenue of the Orders credited to clicks of the tracked messages, refunds included, in the minor
+	// unit of the Reporting currency.
+	Amount int64 `json:"amount"`
+	// The messages that went out tracked and whose tracking was not withdrawn since, the denominator.
+	TrackedMessages int32 `json:"trackedMessages"`
+	// `amount` over `trackedMessages`, in the minor unit of the Reporting currency, unrounded; null with
+	// no Reporting currency or no tracked message.
+	Value NilFloat64 `json:"value"`
+	// When the Attribution window of the last tracked message closes, with the window in force now: until
+	// then an Order can still be credited and the figure still accrues. Null when no message is tracked.
+	CreditClosesAt NilTimestamp `json:"creditClosesAt"`
+}
+
+// GetReportingCurrency returns the value of ReportingCurrency.
+func (s *RevenuePerRecipient) GetReportingCurrency() NilCurrencyCode {
+	return s.ReportingCurrency
+}
+
+// GetAmount returns the value of Amount.
+func (s *RevenuePerRecipient) GetAmount() int64 {
+	return s.Amount
+}
+
+// GetTrackedMessages returns the value of TrackedMessages.
+func (s *RevenuePerRecipient) GetTrackedMessages() int32 {
+	return s.TrackedMessages
+}
+
+// GetValue returns the value of Value.
+func (s *RevenuePerRecipient) GetValue() NilFloat64 {
+	return s.Value
+}
+
+// GetCreditClosesAt returns the value of CreditClosesAt.
+func (s *RevenuePerRecipient) GetCreditClosesAt() NilTimestamp {
+	return s.CreditClosesAt
+}
+
+// SetReportingCurrency sets the value of ReportingCurrency.
+func (s *RevenuePerRecipient) SetReportingCurrency(val NilCurrencyCode) {
+	s.ReportingCurrency = val
+}
+
+// SetAmount sets the value of Amount.
+func (s *RevenuePerRecipient) SetAmount(val int64) {
+	s.Amount = val
+}
+
+// SetTrackedMessages sets the value of TrackedMessages.
+func (s *RevenuePerRecipient) SetTrackedMessages(val int32) {
+	s.TrackedMessages = val
+}
+
+// SetValue sets the value of Value.
+func (s *RevenuePerRecipient) SetValue(val NilFloat64) {
+	s.Value = val
+}
+
+// SetCreditClosesAt sets the value of CreditClosesAt.
+func (s *RevenuePerRecipient) SetCreditClosesAt(val NilTimestamp) {
+	s.CreditClosesAt = val
 }
 
 // A host a message reaches or an HTTP call is made to, or a link whose host is decided per recipient

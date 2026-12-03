@@ -186,6 +186,9 @@ func (OutboundMessage) Fields() []ent.Field {
 		// its id in every version, so a Step inserted above it in a later version moves neither its
 		// report nor its key.
 		field.Int64("automation_version_id").Optional().Nillable(),
+		// The number of that version, as the contract names a version: the message's Events record
+		// it, and an Event is final once it is recorded (ADR 0002), so it is copied at the send.
+		field.Int("automation_version_number").Optional().Nillable().Immutable(),
 		field.String("automation_step_id").GoType(automationstep.ID("")).Optional().Nillable(),
 		// The Integration the message went out through (ADR 0023), its sent count over 24 hours is the
 		// Integration's usage. Nil when the sender had no Integration row.

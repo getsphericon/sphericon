@@ -47,6 +47,10 @@ type AutomationFigure struct {
 	Complained int `json:"complained,omitempty"`
 	// Captured holds the value of the "captured" field.
 	Captured int `json:"captured,omitempty"`
+	// Untracked holds the value of the "untracked" field.
+	Untracked int `json:"untracked,omitempty"`
+	// LastTrackedSentAt holds the value of the "last_tracked_sent_at" field.
+	LastTrackedSentAt *time.Time `json:"last_tracked_sent_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the AutomationFigureQuery when eager-loading is set.
 	Edges        AutomationFigureEdges `json:"edges"`
@@ -115,11 +119,11 @@ func (*AutomationFigure) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case automationfigure.FieldID, automationfigure.FieldWorkspaceID, automationfigure.FieldAutomationID, automationfigure.FieldVersionID, automationfigure.FieldSent, automationfigure.FieldSkipped, automationfigure.FieldSingleZone, automationfigure.FieldDelivered, automationfigure.FieldBounced, automationfigure.FieldComplained, automationfigure.FieldCaptured:
+		case automationfigure.FieldID, automationfigure.FieldWorkspaceID, automationfigure.FieldAutomationID, automationfigure.FieldVersionID, automationfigure.FieldSent, automationfigure.FieldSkipped, automationfigure.FieldSingleZone, automationfigure.FieldDelivered, automationfigure.FieldBounced, automationfigure.FieldComplained, automationfigure.FieldCaptured, automationfigure.FieldUntracked:
 			values[i] = new(sql.NullInt64)
 		case automationfigure.FieldStepID:
 			values[i] = new(sql.NullString)
-		case automationfigure.FieldCreatedAt, automationfigure.FieldUpdatedAt:
+		case automationfigure.FieldCreatedAt, automationfigure.FieldUpdatedAt, automationfigure.FieldLastTrackedSentAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -220,6 +224,19 @@ func (_m *AutomationFigure) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Captured = int(value.Int64)
 			}
+		case automationfigure.FieldUntracked:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field untracked", values[i])
+			} else if value.Valid {
+				_m.Untracked = int(value.Int64)
+			}
+		case automationfigure.FieldLastTrackedSentAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field last_tracked_sent_at", values[i])
+			} else if value.Valid {
+				_m.LastTrackedSentAt = new(time.Time)
+				*_m.LastTrackedSentAt = value.Time
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -314,6 +331,14 @@ func (_m *AutomationFigure) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("captured=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Captured))
+	builder.WriteString(", ")
+	builder.WriteString("untracked=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Untracked))
+	builder.WriteString(", ")
+	if v := _m.LastTrackedSentAt; v != nil {
+		builder.WriteString("last_tracked_sent_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
 	builder.WriteByte(')')
 	return builder.String()
 }

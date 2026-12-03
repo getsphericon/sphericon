@@ -237,6 +237,8 @@ type WorkspaceEdges struct {
 	OutboundMessages []*OutboundMessage `json:"outbound_messages,omitempty"`
 	// TrackedLinks holds the value of the tracked_links edge.
 	TrackedLinks []*TrackedLink `json:"tracked_links,omitempty"`
+	// WithdrawalTombstones holds the value of the withdrawal_tombstones edge.
+	WithdrawalTombstones []*WithdrawalTombstone `json:"withdrawal_tombstones,omitempty"`
 	// CapturedMessages holds the value of the captured_messages edge.
 	CapturedMessages []*CapturedMessage `json:"captured_messages,omitempty"`
 	// Memberships holds the value of the memberships edge.
@@ -261,7 +263,7 @@ type WorkspaceEdges struct {
 	Standing *WorkspaceStanding `json:"standing,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [80]bool
+	loadedTypes [81]bool
 }
 
 // ContactsOrErr returns the Contacts value or an error if the edge
@@ -885,10 +887,19 @@ func (e WorkspaceEdges) TrackedLinksOrErr() ([]*TrackedLink, error) {
 	return nil, &NotLoadedError{edge: "tracked_links"}
 }
 
+// WithdrawalTombstonesOrErr returns the WithdrawalTombstones value or an error if the edge
+// was not loaded in eager-loading.
+func (e WorkspaceEdges) WithdrawalTombstonesOrErr() ([]*WithdrawalTombstone, error) {
+	if e.loadedTypes[69] {
+		return e.WithdrawalTombstones, nil
+	}
+	return nil, &NotLoadedError{edge: "withdrawal_tombstones"}
+}
+
 // CapturedMessagesOrErr returns the CapturedMessages value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) CapturedMessagesOrErr() ([]*CapturedMessage, error) {
-	if e.loadedTypes[69] {
+	if e.loadedTypes[70] {
 		return e.CapturedMessages, nil
 	}
 	return nil, &NotLoadedError{edge: "captured_messages"}
@@ -897,7 +908,7 @@ func (e WorkspaceEdges) CapturedMessagesOrErr() ([]*CapturedMessage, error) {
 // MembershipsOrErr returns the Memberships value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) MembershipsOrErr() ([]*Membership, error) {
-	if e.loadedTypes[70] {
+	if e.loadedTypes[71] {
 		return e.Memberships, nil
 	}
 	return nil, &NotLoadedError{edge: "memberships"}
@@ -906,7 +917,7 @@ func (e WorkspaceEdges) MembershipsOrErr() ([]*Membership, error) {
 // InvitationsOrErr returns the Invitations value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) InvitationsOrErr() ([]*Invitation, error) {
-	if e.loadedTypes[71] {
+	if e.loadedTypes[72] {
 		return e.Invitations, nil
 	}
 	return nil, &NotLoadedError{edge: "invitations"}
@@ -915,7 +926,7 @@ func (e WorkspaceEdges) InvitationsOrErr() ([]*Invitation, error) {
 // AuditEntriesOrErr returns the AuditEntries value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) AuditEntriesOrErr() ([]*AuditEntry, error) {
-	if e.loadedTypes[72] {
+	if e.loadedTypes[73] {
 		return e.AuditEntries, nil
 	}
 	return nil, &NotLoadedError{edge: "audit_entries"}
@@ -924,7 +935,7 @@ func (e WorkspaceEdges) AuditEntriesOrErr() ([]*AuditEntry, error) {
 // ErasuresOrErr returns the Erasures value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) ErasuresOrErr() ([]*Erasure, error) {
-	if e.loadedTypes[73] {
+	if e.loadedTypes[74] {
 		return e.Erasures, nil
 	}
 	return nil, &NotLoadedError{edge: "erasures"}
@@ -933,7 +944,7 @@ func (e WorkspaceEdges) ErasuresOrErr() ([]*Erasure, error) {
 // UsagesOrErr returns the Usages value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) UsagesOrErr() ([]*Usage, error) {
-	if e.loadedTypes[74] {
+	if e.loadedTypes[75] {
 		return e.Usages, nil
 	}
 	return nil, &NotLoadedError{edge: "usages"}
@@ -942,7 +953,7 @@ func (e WorkspaceEdges) UsagesOrErr() ([]*Usage, error) {
 // IntegrationProviderStatesOrErr returns the IntegrationProviderStates value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) IntegrationProviderStatesOrErr() ([]*IntegrationProviderState, error) {
-	if e.loadedTypes[75] {
+	if e.loadedTypes[76] {
 		return e.IntegrationProviderStates, nil
 	}
 	return nil, &NotLoadedError{edge: "integration_provider_states"}
@@ -951,7 +962,7 @@ func (e WorkspaceEdges) IntegrationProviderStatesOrErr() ([]*IntegrationProvider
 // SendingDomainEnvelopesOrErr returns the SendingDomainEnvelopes value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) SendingDomainEnvelopesOrErr() ([]*SendingDomainEnvelope, error) {
-	if e.loadedTypes[76] {
+	if e.loadedTypes[77] {
 		return e.SendingDomainEnvelopes, nil
 	}
 	return nil, &NotLoadedError{edge: "sending_domain_envelopes"}
@@ -960,7 +971,7 @@ func (e WorkspaceEdges) SendingDomainEnvelopesOrErr() ([]*SendingDomainEnvelope,
 // WebhookAttemptsOrErr returns the WebhookAttempts value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) WebhookAttemptsOrErr() ([]*WebhookAttempt, error) {
-	if e.loadedTypes[77] {
+	if e.loadedTypes[78] {
 		return e.WebhookAttempts, nil
 	}
 	return nil, &NotLoadedError{edge: "webhook_attempts"}
@@ -969,7 +980,7 @@ func (e WorkspaceEdges) WebhookAttemptsOrErr() ([]*WebhookAttempt, error) {
 // WebhookEndpointHealthsOrErr returns the WebhookEndpointHealths value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) WebhookEndpointHealthsOrErr() ([]*WebhookEndpointHealth, error) {
-	if e.loadedTypes[78] {
+	if e.loadedTypes[79] {
 		return e.WebhookEndpointHealths, nil
 	}
 	return nil, &NotLoadedError{edge: "webhook_endpoint_healths"}
@@ -980,7 +991,7 @@ func (e WorkspaceEdges) WebhookEndpointHealthsOrErr() ([]*WebhookEndpointHealth,
 func (e WorkspaceEdges) StandingOrErr() (*WorkspaceStanding, error) {
 	if e.Standing != nil {
 		return e.Standing, nil
-	} else if e.loadedTypes[79] {
+	} else if e.loadedTypes[80] {
 		return nil, &NotFoundError{label: workspacestanding.Label}
 	}
 	return nil, &NotLoadedError{edge: "standing"}
@@ -1620,6 +1631,11 @@ func (_m *Workspace) QueryOutboundMessages() *OutboundMessageQuery {
 // QueryTrackedLinks queries the "tracked_links" edge of the Workspace entity.
 func (_m *Workspace) QueryTrackedLinks() *TrackedLinkQuery {
 	return NewWorkspaceClient(_m.config).QueryTrackedLinks(_m)
+}
+
+// QueryWithdrawalTombstones queries the "withdrawal_tombstones" edge of the Workspace entity.
+func (_m *Workspace) QueryWithdrawalTombstones() *WithdrawalTombstoneQuery {
+	return NewWorkspaceClient(_m.config).QueryWithdrawalTombstones(_m)
 }
 
 // QueryCapturedMessages queries the "captured_messages" edge of the Workspace entity.

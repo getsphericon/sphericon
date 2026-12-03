@@ -226,6 +226,8 @@ type Tx struct {
 	WebhookEndpoint *WebhookEndpointClient
 	// WebhookEndpointHealth is the client for interacting with the WebhookEndpointHealth builders.
 	WebhookEndpointHealth *WebhookEndpointHealthClient
+	// WithdrawalTombstone is the client for interacting with the WithdrawalTombstone builders.
+	WithdrawalTombstone *WithdrawalTombstoneClient
 	// Workspace is the client for interacting with the Workspace builders.
 	Workspace *WorkspaceClient
 	// WorkspaceStanding is the client for interacting with the WorkspaceStanding builders.
@@ -467,6 +469,7 @@ func (tx *Tx) init() {
 	tx.WebhookAttempt = NewWebhookAttemptClient(tx.config)
 	tx.WebhookEndpoint = NewWebhookEndpointClient(tx.config)
 	tx.WebhookEndpointHealth = NewWebhookEndpointHealthClient(tx.config)
+	tx.WithdrawalTombstone = NewWithdrawalTombstoneClient(tx.config)
 	tx.Workspace = NewWorkspaceClient(tx.config)
 	tx.WorkspaceStanding = NewWorkspaceStandingClient(tx.config)
 }

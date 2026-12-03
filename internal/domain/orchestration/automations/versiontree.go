@@ -65,10 +65,11 @@ func newVersionTrees() *versionTrees {
 	})}
 }
 
-// runVersion is what a step reads of the version its Enrollment began on: the version's id, its
-// Enrollment key and its tree.
+// runVersion is what a step reads of the version its Enrollment began on: the version's id and
+// number, its Enrollment key and its tree.
 type runVersion struct {
 	id            int64
+	number        int
 	enrollmentKey *string
 	index         *automationstep.Index
 }
@@ -88,18 +89,18 @@ func (t *versionTrees) of(ctx context.Context, s *ent.Scoped, id int64) (runVers
 }
 
 // versionHead is the columns ofHead reads of a version, besides its id.
-var versionHead = []string{automationversion.FieldUpdatedAt, automationversion.FieldEnrollmentKey}
+var versionHead = []string{automationversion.FieldVersion, automationversion.FieldUpdatedAt, automationversion.FieldEnrollmentKey}
 
 // ofHead is of for a version whose head (versionHead) is read already, as an eager load of the runs
 // standing on it reads it.
 func (t *versionTrees) ofHead(ctx context.Context, s *ent.Scoped, head *ent.AutomationVersion) (runVersion, error) {
 	id := head.ID
 	if tree, ok := t.cache.GetIfPresent(treeKey{id: id, updated: head.UpdatedAt.UnixMicro()}); ok {
-		return runVersion{id: id, enrollmentKey: head.EnrollmentKey, index: tree.index}, nil
+		return runVersion{id: id, number: head.Version, enrollmentKey: head.EnrollmentKey, index: tree.index}, nil
 	}
 	v, err := s.AutomationVersion().Query().
 		Where(automationversion.ID(id)).
-		Select(automationversion.FieldSteps, automationversion.FieldUpdatedAt, automationversion.FieldEnrollmentKey).
+		Select(automationversion.FieldSteps, automationversion.FieldVersion, automationversion.FieldUpdatedAt, automationversion.FieldEnrollmentKey).
 		Only(ctx)
 	if err != nil {
 		return runVersion{}, err
@@ -112,5 +113,5 @@ func (t *versionTrees) ofHead(ctx context.Context, s *ent.Scoped, head *ent.Auto
 	if len(encoded) <= maxTreeSize {
 		t.cache.Set(treeKey{id: id, updated: v.UpdatedAt.UnixMicro()}, versionTree{index: index, size: len(encoded)})
 	}
-	return runVersion{id: id, enrollmentKey: v.EnrollmentKey, index: index}, nil
+	return runVersion{id: id, number: v.Version, enrollmentKey: v.EnrollmentKey, index: index}, nil
 }

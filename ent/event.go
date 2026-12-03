@@ -11,10 +11,12 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/automation"
+	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 )
 
 // Event is the model entity for the Event schema.
@@ -58,6 +60,10 @@ type Event struct {
 	BroadcastID *int64 `json:"broadcast_id,omitempty"`
 	// AutomationID holds the value of the "automation_id" field.
 	AutomationID *int64 `json:"automation_id,omitempty"`
+	// AutomationVersionID holds the value of the "automation_version_id" field.
+	AutomationVersionID *int64 `json:"automation_version_id,omitempty"`
+	// AutomationStepID holds the value of the "automation_step_id" field.
+	AutomationStepID *automationstep.ID `json:"automation_step_id,omitempty"`
 	// URL holds the value of the "url" field.
 	URL *string `json:"url,omitempty"`
 	// Backfill holds the value of the "backfill" field.
@@ -80,9 +86,11 @@ type EventEdges struct {
 	Broadcast *Broadcast `json:"broadcast,omitempty"`
 	// Automation holds the value of the automation edge.
 	Automation *Automation `json:"automation,omitempty"`
+	// AutomationVersion holds the value of the automation_version edge.
+	AutomationVersion *AutomationVersion `json:"automation_version,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [4]bool
+	loadedTypes [5]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -129,6 +137,17 @@ func (e EventEdges) AutomationOrErr() (*Automation, error) {
 	return nil, &NotLoadedError{edge: "automation"}
 }
 
+// AutomationVersionOrErr returns the AutomationVersion value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e EventEdges) AutomationVersionOrErr() (*AutomationVersion, error) {
+	if e.AutomationVersion != nil {
+		return e.AutomationVersion, nil
+	} else if e.loadedTypes[4] {
+		return nil, &NotFoundError{label: automationversion.Label}
+	}
+	return nil, &NotLoadedError{edge: "automation_version"}
+}
+
 // scanValues returns the types for scanning values from sql.Rows.
 func (*Event) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
@@ -138,9 +157,9 @@ func (*Event) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case event.FieldMachine, event.FieldCaptured, event.FieldBackfill, event.FieldSendLocked:
 			values[i] = new(sql.NullBool)
-		case event.FieldID, event.FieldWorkspaceID, event.FieldContactID, event.FieldBroadcastID, event.FieldAutomationID:
+		case event.FieldID, event.FieldWorkspaceID, event.FieldContactID, event.FieldBroadcastID, event.FieldAutomationID, event.FieldAutomationVersionID:
 			values[i] = new(sql.NullInt64)
-		case event.FieldSourceID, event.FieldVisitorID, event.FieldSubjectID, event.FieldEmail, event.FieldPhone, event.FieldAction, event.FieldPrunedMessageTracking, event.FieldURL:
+		case event.FieldSourceID, event.FieldVisitorID, event.FieldSubjectID, event.FieldEmail, event.FieldPhone, event.FieldAction, event.FieldPrunedMessageTracking, event.FieldAutomationStepID, event.FieldURL:
 			values[i] = new(sql.NullString)
 		case event.FieldCreatedAt, event.FieldUpdatedAt, event.FieldOccurredAt, event.FieldEmailRunAt:
 			values[i] = new(sql.NullTime)
@@ -284,6 +303,20 @@ func (_m *Event) assignValues(columns []string, values []any) error {
 				_m.AutomationID = new(int64)
 				*_m.AutomationID = value.Int64
 			}
+		case event.FieldAutomationVersionID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field automation_version_id", values[i])
+			} else if value.Valid {
+				_m.AutomationVersionID = new(int64)
+				*_m.AutomationVersionID = value.Int64
+			}
+		case event.FieldAutomationStepID:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field automation_step_id", values[i])
+			} else if value.Valid {
+				_m.AutomationStepID = new(automationstep.ID)
+				*_m.AutomationStepID = automationstep.ID(value.String)
+			}
 		case event.FieldURL:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field url", values[i])
@@ -334,6 +367,11 @@ func (_m *Event) QueryBroadcast() *BroadcastQuery {
 // QueryAutomation queries the "automation" edge of the Event entity.
 func (_m *Event) QueryAutomation() *AutomationQuery {
 	return NewEventClient(_m.config).QueryAutomation(_m)
+}
+
+// QueryAutomationVersion queries the "automation_version" edge of the Event entity.
+func (_m *Event) QueryAutomationVersion() *AutomationVersionQuery {
+	return NewEventClient(_m.config).QueryAutomationVersion(_m)
 }
 
 // Update returns a builder for updating this Event.
@@ -428,6 +466,16 @@ func (_m *Event) String() string {
 	builder.WriteString(", ")
 	if v := _m.AutomationID; v != nil {
 		builder.WriteString("automation_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.AutomationVersionID; v != nil {
+		builder.WriteString("automation_version_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.AutomationStepID; v != nil {
+		builder.WriteString("automation_step_id=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")

@@ -1,0 +1,80 @@
+id: per-recipient-from-counted-credits
+snapshots:
+  "func counted(cur *string, amount int64) Counted { return Counted{cur, amount} }\n":
+    labels:
+      - source: Counted{cur, amount}
+        style: primary
+        start: 57
+        end: 77
+      - source: Counted
+        style: secondary
+        start: 57
+        end: 64
+      - source: cur
+        style: secondary
+        start: 65
+        end: 68
+      - source: cur
+        style: secondary
+        start: 65
+        end: 68
+  "func counted(figures orders.Figures, id int64) orders.Counted {\n\tvar c orders.Counted\n\tc.Amount = figures.Of(id).Amount\n\treturn c\n}\n":
+    labels:
+      - source: orders.Counted
+        style: primary
+        start: 47
+        end: 61
+  "func earned(id, amount int64) orders.MessageAmount { return orders.MessageAmount{MessageID: id, Amount: amount} }\n":
+    labels:
+      - source: 'orders.MessageAmount{MessageID: id, Amount: amount}'
+        style: primary
+        start: 60
+        end: 111
+      - source: orders.MessageAmount
+        style: secondary
+        start: 60
+        end: 80
+      - source: 'MessageID: id'
+        style: secondary
+        start: 81
+        end: 94
+      - source: 'MessageID: id'
+        style: secondary
+        start: 81
+        end: 94
+  "func perRecipient(figures orders.Figures, id int64, t orders.Tracked) orders.PerRecipient {\n\treturn orders.Counted{Currency: figures.Currency, Amount: figures.Of(id).Amount}.PerRecipient(t, figures.AttributionWindowDays)\n}\n":
+    labels:
+      - source: 'orders.Counted{Currency: figures.Currency, Amount: figures.Of(id).Amount}'
+        style: primary
+        start: 100
+        end: 173
+      - source: orders.Counted
+        style: secondary
+        start: 100
+        end: 114
+      - source: 'Currency: figures.Currency'
+        style: secondary
+        start: 115
+        end: 141
+      - source: 'Currency: figures.Currency'
+        style: secondary
+        start: 115
+        end: 141
+  "func perRecipient(r orders.Revenue, t orders.Tracked) orders.PerRecipient {\n\treturn orders.PerRecipient{Currency: r.Currency, Amount: r.Amount, TrackedMessages: t.Messages}\n}\n":
+    labels:
+      - source: 'orders.PerRecipient{Currency: r.Currency, Amount: r.Amount, TrackedMessages: t.Messages}'
+        style: primary
+        start: 84
+        end: 172
+      - source: orders.PerRecipient
+        style: secondary
+        start: 84
+        end: 103
+      - source: 'Currency: r.Currency'
+        style: secondary
+        start: 104
+        end: 124
+      - source: 'Currency: r.Currency'
+        style: secondary
+        start: 104
+        end: 124

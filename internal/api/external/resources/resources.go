@@ -458,6 +458,8 @@ type Converter interface {
 	// goverter:map Figures.ClickRate ClickRate
 	// goverter:map Figures.SkippedByReason SkippedByReason
 	// goverter:map Figures.WaitingByCause WaitingByCause
+	// goverter:map Earned.Revenue Revenue
+	// goverter:map Earned.RevenuePerRecipient RevenuePerRecipient
 	BroadcastReportToResource(source broadcasts.Report) externalapi.BroadcastReport
 
 	// The review of a Broadcast (ADR 0132): the revision it was read on, its unapproved authors, its
@@ -503,6 +505,10 @@ type Converter interface {
 	// goverter:autoMap Credited
 	// goverter:map Currency ReportingCurrency
 	MessageRevenueToResource(source orders.Revenue) externalapi.MessageRevenue
+	// Revenue per recipient (ADR 0191) with the figures it is computed from: the value is in minor
+	// units, unrounded, and null with no Reporting currency or no tracked message.
+	// goverter:map Currency ReportingCurrency
+	RevenuePerRecipientToResource(source orders.PerRecipient) externalapi.RevenuePerRecipient
 	AutomationReportToResource(source automations.Report) externalapi.AutomationReport
 	// goverter:autoMap StepFigures
 	AutomationVersionStepFiguresToResource(source automations.VersionStepFigures) externalapi.AutomationVersionStepFigures

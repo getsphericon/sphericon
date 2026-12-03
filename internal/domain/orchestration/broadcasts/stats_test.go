@@ -27,11 +27,11 @@ func TestStatsOfReadsEachBroadcastsRows(t *testing.T) {
 
 	// Fixtures: 11 recipients, all sent, 5 opened and 2 clicked; the delivery result is stamped
 	// on three messages (3 delivered, 1 bounced, 1 complained).
-	assert.Equal(t, broadcasts.Stats{Recipients: 11, Sent: 11, Opened: 5, Clicked: 2, Delivered: 3, Bounced: 1, Complained: 1}, got[fixtures.BroadcastSentID])
-	assert.Equal(t, broadcasts.Stats{Recipients: 5, Failed: 3, Skipped: 2, SkippedBy: map[skipreason.Reason]int{skipreason.Suppressed: 1, skipreason.UnsubscribedSource: 1}}, got[fixtures.BroadcastFailedID])
+	assert.Equal(t, broadcasts.Stats{Recipients: 11, Sent: 11, Opened: 5, Clicked: 2, Delivered: 3, Bounced: 1, Complained: 1}, counts(got[fixtures.BroadcastSentID]))
+	assert.Equal(t, broadcasts.Stats{Recipients: 5, Failed: 3, Skipped: 2, SkippedBy: map[skipreason.Reason]int{skipreason.Suppressed: 1, skipreason.UnsubscribedSource: 1}}, counts(got[fixtures.BroadcastFailedID]))
 	// The cancelled one left both its recipients unsent.
-	assert.Equal(t, broadcasts.Stats{Recipients: 2, Cancelled: 2}, got[fixtures.BroadcastCancelledID])
-	assert.Zero(t, got[fixtures.BroadcastDraftID])
+	assert.Equal(t, broadcasts.Stats{Recipients: 2, Cancelled: 2}, counts(got[fixtures.BroadcastCancelledID]))
+	assert.Zero(t, counts(got[fixtures.BroadcastDraftID]))
 }
 
 // everyCount is Stats with every count set, each to a value of its own, Skipped for every reason
@@ -55,6 +55,8 @@ func everyCount() broadcasts.Stats {
 func TestAFrozenFiguresRowKeepsEveryCount(t *testing.T) {
 	d := newDelivery(t, time.Now)
 	want := everyCount()
+	lastTrackedSentAt := time.Date(2026, 3, 10, 9, 30, 0, 0, time.UTC)
+	want.LastTrackedSentAt = &lastTrackedSentAt
 	// test writes: the frozen row is the subject: every count of Stats goes into it and comes back.
 	figure, err := want.Frozen(d.s.BroadcastFigure().Create().SetBroadcastID(fixtures.BroadcastDraftID)).Save(d.t.Context())
 	require.NoError(t, err)
@@ -63,7 +65,10 @@ func TestAFrozenFiguresRowKeepsEveryCount(t *testing.T) {
 	got, err := d.broadcasts().StatsOf(d.t.Context(), d.s, fixtures.BroadcastDraftID)
 	require.NoError(t, err)
 
-	assert.Equal(t, want, got[fixtures.BroadcastDraftID])
+	frozen := got[fixtures.BroadcastDraftID]
+	assert.Equal(t, counts(want), counts(frozen))
+	require.NotNil(t, frozen.LastTrackedSentAt)
+	assert.WithinDuration(t, lastTrackedSentAt, *frozen.LastTrackedSentAt, time.Microsecond, "the moment comes back too")
 }
 
 func TestStatsOfNoBroadcastsIsEmpty(t *testing.T) {

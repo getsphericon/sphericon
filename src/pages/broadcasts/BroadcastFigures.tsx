@@ -1,12 +1,14 @@
 import { Card, Group, Progress, SimpleGrid, Table, Text, VisuallyHidden } from '@mantine/core'
 import type { TFunction } from 'i18next'
-import type { ReactNode } from 'react'
+import { isValidElement } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { MachineOpensLine } from '../../components/openFigure/MachineOpensLine.tsx'
 import { OpenFigure } from '../../components/openFigure/OpenFigure.tsx'
 import { OpenFigureBar } from '../../components/openFigure/OpenFigureBar.tsx'
 import { OutcomeLines } from '../../components/OutcomeCounts.tsx'
+import { RevenuePerRecipientFigure } from '../../components/RevenuePerRecipientFigure.tsx'
 import type {
   OpenCount,
   OpenRate,
@@ -21,9 +23,10 @@ type Base = 'recipients' | 'sent' | 'delivered' | 'tracked' | 'opened'
 
 interface Row {
   label: string
-  // An amount is a string formatted in its currency; undefined is a figure with no count of its
-  // own (click-to-open), shown as a hyphen.
-  count: number | string | OpenCount | undefined
+  // An amount is a string formatted in its currency, or the element of a figure drawn by its own
+  // component (Revenue per recipient); undefined is a figure with no count of its own
+  // (click-to-open), shown as a hyphen.
+  count: number | string | OpenCount | ReactElement | undefined
   // A rate of the contract, or a share of the count over its base the page works out (null where
   // the base is zero).
   rate?: number | OpenRate | null
@@ -196,7 +199,8 @@ function rowGroups(t: TFunction, broadcast: SiteBroadcastDetail, locale: string)
     { title: t(($) => $.broadcastReport.groups.delivery), rows: deliveryRows(t, stats) },
     { title: t(($) => $.broadcastReport.groups.engagement), rows: engagementRows(t, stats) },
   ]
-  // Orders and Revenue are left out while the Reporting currency is unset: no figure, not a zero.
+  // Orders, Revenue and Revenue per recipient are left out while the Reporting currency is unset:
+  // no figure, not a zero.
   const revenue = formatMessageRevenue(stats.revenue, locale)
   if (revenue !== null) {
     groups.push({
@@ -204,6 +208,10 @@ function rowGroups(t: TFunction, broadcast: SiteBroadcastDetail, locale: string)
       rows: [
         { label: t(($) => $.messageRevenue.orders), count: stats.revenue.orders },
         { label: t(($) => $.messageRevenue.revenue), count: revenue },
+        {
+          label: t(($) => $.messageRevenue.perRecipient),
+          count: <RevenuePerRecipientFigure figure={stats.revenuePerRecipient} />,
+        },
       ],
     })
   }
@@ -214,6 +222,9 @@ function CountCell({ count }: { count: Row['count'] }) {
   const { formatNumber } = useFormat()
   if (count === undefined) {
     return '–'
+  }
+  if (isValidElement(count)) {
+    return count
   }
   if (typeof count === 'object') {
     return <OpenFigure figure={count} compact />

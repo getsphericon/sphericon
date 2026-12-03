@@ -5989,8 +5989,10 @@
 - id: 9324
   contact_id: 101
   action: email.clicked
-  properties: '{"automationId":102,"url":"https://codebasics.dev/pricing"}'
+  properties: '{"automationId":102,"automationVersion":1,"automationStepId":"e8082001-6b87-5552-8370-aae0ae62559a","url":"https://codebasics.dev/pricing"}'
   automation_id: 102
+  automation_version_id: 102
+  automation_step_id: 'e8082001-6b87-5552-8370-aae0ae62559a'
   url: 'https://codebasics.dev/pricing'
   workspace_id: 1
   occurred_at: '{{daysAgo 1}}'
@@ -6330,8 +6332,10 @@
   contact_id: 7211
   email: automation@emporium.test
   action: email.clicked
-  properties: '{"outboundMessageId":7241,"automationId":7201,"url":"https://shop.test/"}'
+  properties: '{"outboundMessageId":7241,"automationId":7201,"automationVersion":1,"automationStepId":"0245f8a8-d748-5892-a036-75c8761fefa4","url":"https://shop.test/"}'
   automation_id: 7201
+  automation_version_id: 7201
+  automation_step_id: '0245f8a8-d748-5892-a036-75c8761fefa4'
   url: 'https://shop.test/'
   workspace_id: 76
   occurred_at: '{{daysAgo 1}}'
@@ -6340,8 +6344,10 @@
   contact_id: 7212
   email: later@emporium.test
   action: email.clicked
-  properties: '{"outboundMessageId":7242,"automationId":7201,"url":"https://shop.test/"}'
+  properties: '{"outboundMessageId":7242,"automationId":7201,"automationVersion":1,"automationStepId":"0245f8a8-d748-5892-a036-75c8761fefa4","url":"https://shop.test/"}'
   automation_id: 7201
+  automation_version_id: 7201
+  automation_step_id: '0245f8a8-d748-5892-a036-75c8761fefa4'
   url: 'https://shop.test/'
   workspace_id: 76
   occurred_at: '{{daysAgo 3}}'
@@ -6360,8 +6366,10 @@
   contact_id: 7212
   email: later@emporium.test
   action: email.clicked
-  properties: '{"outboundMessageId":7242,"automationId":7201,"url":"https://shop.test/"}'
+  properties: '{"outboundMessageId":7242,"automationId":7201,"automationVersion":1,"automationStepId":"0245f8a8-d748-5892-a036-75c8761fefa4","url":"https://shop.test/"}'
   automation_id: 7201
+  automation_version_id: 7201
+  automation_step_id: '0245f8a8-d748-5892-a036-75c8761fefa4'
   url: 'https://shop.test/'
   workspace_id: 76
   occurred_at: '{{daysAgo 4}}'
@@ -6380,8 +6388,10 @@
   contact_id: 7213
   email: sametime@emporium.test
   action: email.clicked
-  properties: '{"outboundMessageId":7243,"automationId":7201,"url":"https://shop.test/"}'
+  properties: '{"outboundMessageId":7243,"automationId":7201,"automationVersion":1,"automationStepId":"0245f8a8-d748-5892-a036-75c8761fefa4","url":"https://shop.test/"}'
   automation_id: 7201
+  automation_version_id: 7201
+  automation_step_id: '0245f8a8-d748-5892-a036-75c8761fefa4'
   url: 'https://shop.test/'
   workspace_id: 76
   occurred_at: '{{daysAgo 1}}'
@@ -6390,8 +6400,10 @@
   contact_id: 7214
   email: software@emporium.test
   action: email.clicked
-  properties: '{"outboundMessageId":7244,"automationId":7201,"url":"https://shop.test/"}'
+  properties: '{"outboundMessageId":7244,"automationId":7201,"automationVersion":1,"automationStepId":"0245f8a8-d748-5892-a036-75c8761fefa4","url":"https://shop.test/"}'
   automation_id: 7201
+  automation_version_id: 7201
+  automation_step_id: '0245f8a8-d748-5892-a036-75c8761fefa4'
   url: 'https://shop.test/'
   workspace_id: 76
   occurred_at: '{{daysAgo 3}}'
@@ -6470,8 +6482,10 @@
   contact_id: 7219
   email: tg-after-email@emporium.test
   action: telegram.clicked
-  properties: '{"outboundMessageId":7249,"automationId":7201,"url":"https://shop.test/"}'
+  properties: '{"outboundMessageId":7249,"automationId":7201,"automationVersion":1,"automationStepId":"0245f8a8-d748-5892-a036-75c8761fefa4","url":"https://shop.test/"}'
   automation_id: 7201
+  automation_version_id: 7201
+  automation_step_id: '0245f8a8-d748-5892-a036-75c8761fefa4'
   url: 'https://shop.test/'
   workspace_id: 76
   occurred_at: '{{daysAgo 1}}'
@@ -6480,8 +6494,10 @@
   contact_id: 7220
   email: email-after-tg@emporium.test
   action: telegram.clicked
-  properties: '{"outboundMessageId":7250,"automationId":7201,"url":"https://shop.test/"}'
+  properties: '{"outboundMessageId":7250,"automationId":7201,"automationVersion":1,"automationStepId":"0245f8a8-d748-5892-a036-75c8761fefa4","url":"https://shop.test/"}'
   automation_id: 7201
+  automation_version_id: 7201
+  automation_step_id: '0245f8a8-d748-5892-a036-75c8761fefa4'
   url: 'https://shop.test/'
   workspace_id: 76
   occurred_at: '{{daysAgo 3}}'
@@ -6510,9 +6526,11 @@
   contact_id: 7221
   email: tg-machine@emporium.test
   action: telegram.clicked
-  properties: '{"outboundMessageId":7251,"automationId":7201,"url":"https://shop.test/","machine":true}'
+  properties: '{"outboundMessageId":7251,"automationId":7201,"automationVersion":1,"automationStepId":"0245f8a8-d748-5892-a036-75c8761fefa4","url":"https://shop.test/","machine":true}'
   machine: true
   automation_id: 7201
+  automation_version_id: 7201
+  automation_step_id: '0245f8a8-d748-5892-a036-75c8761fefa4'
   url: 'https://shop.test/'
   workspace_id: 76
   occurred_at: '{{daysAgo 1}}'
@@ -6531,8 +6549,10 @@
   contact_id: 7222
   email: sms-after-email@emporium.test
   action: sms.clicked
-  properties: '{"outboundMessageId":7252,"automationId":7201,"url":"https://shop.test/"}'
+  properties: '{"outboundMessageId":7252,"automationId":7201,"automationVersion":1,"automationStepId":"0245f8a8-d748-5892-a036-75c8761fefa4","url":"https://shop.test/"}'
   automation_id: 7201
+  automation_version_id: 7201
+  automation_step_id: '0245f8a8-d748-5892-a036-75c8761fefa4'
   url: 'https://shop.test/'
   workspace_id: 76
   occurred_at: '{{daysAgo 1}}'
@@ -6541,8 +6561,10 @@
   contact_id: 7223
   email: email-after-sms@emporium.test
   action: sms.clicked
-  properties: '{"outboundMessageId":7253,"automationId":7201,"url":"https://shop.test/"}'
+  properties: '{"outboundMessageId":7253,"automationId":7201,"automationVersion":1,"automationStepId":"0245f8a8-d748-5892-a036-75c8761fefa4","url":"https://shop.test/"}'
   automation_id: 7201
+  automation_version_id: 7201
+  automation_step_id: '0245f8a8-d748-5892-a036-75c8761fefa4'
   url: 'https://shop.test/'
   workspace_id: 76
   occurred_at: '{{daysAgo 3}}'
@@ -6571,9 +6593,11 @@
   contact_id: 7224
   email: sms-machine@emporium.test
   action: sms.clicked
-  properties: '{"outboundMessageId":7254,"automationId":7201,"url":"https://shop.test/","machine":true}'
+  properties: '{"outboundMessageId":7254,"automationId":7201,"automationVersion":1,"automationStepId":"0245f8a8-d748-5892-a036-75c8761fefa4","url":"https://shop.test/","machine":true}'
   machine: true
   automation_id: 7201
+  automation_version_id: 7201
+  automation_step_id: '0245f8a8-d748-5892-a036-75c8761fefa4'
   url: 'https://shop.test/'
   workspace_id: 76
   occurred_at: '{{daysAgo 1}}'

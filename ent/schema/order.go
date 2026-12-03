@@ -7,6 +7,8 @@ import (
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+
+	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 )
 
 // Order is the read model of a shop's order Events (ADR 0064): one per (Workspace, order_id).
@@ -46,10 +48,11 @@ func (Order) Fields() []ent.Field {
 			Immutable(),
 		// The credit (ADR 0064, ADR 0083): the Broadcast or Automation whose message the Contact
 		// last clicked inside the Attribution window, the time of that click and the Outbound
-		// message it was on. Found once when the Order is created and never looked for again; all
-		// four are null for an unattributed Order, and at most one of the two references is set.
-		// A refusal of tracking by the message's Destination clears all four together (ADR 0120),
-		// the one change the credit takes.
+		// message it was on, and for an Automation message the version and the Step that sent it.
+		// Found once when the Order is created and never looked for again; all of it is null for an
+		// unattributed Order, and at most one of the two references is set. A refusal of tracking by
+		// the message's Destination clears all of it together (ADR 0120), and a withdrawal by the
+		// default marks it (credited_tracking_withdrawn_at): the two changes the credit takes.
 		field.Int64("broadcast_id").
 			Optional().
 			Nillable(),
@@ -72,6 +75,28 @@ func (Order) Fields() []ent.Field {
 					"the message while the credit stays (ADR 0143), and a Backfilled Order is credited by a click " +
 					"still kept whose message may already be gone (ADR 0064)",
 			}),
+		// The version and the Step id of the clicked Automation message (ADR 0122), copied from the
+		// click Event when the credit is set, so a Step's revenue outlives the message's retention
+		// (ADR 0191), a Backfilled Order credited by a kept click of a pruned message included. Set
+		// on every Automation's credit, null on a Broadcast's.
+		field.Int64("credited_version_id").
+			Optional().
+			Nillable(),
+		field.String("credited_step_id").
+			GoType(automationstep.ID("")).
+			Optional().
+			Nillable(),
+		// When the Workspace's default turned to `dont_track` withdrew the tracking of the clicked
+		// message (ADR 0120): the credit stays, so the attributed revenue keeps the Order, but a
+		// Revenue per recipient counts it no more, as its message counts in no rate (ADR 0191).
+		// Recorded once in the transaction that withdraws the message, and never cleared, so it
+		// outlives the message's retention; a refusal that clears the credit afterwards leaves it on an
+		// Order that is credited no more, where nothing reads it. Read only through the Orders
+		// module's predicate of the credits a per-recipient amount counts.
+		field.Time("credited_tracking_withdrawn_at").
+			Optional().
+			Nillable().
+			Annotations(Latch()),
 	}
 }
 
@@ -91,6 +116,12 @@ func (Order) Edges() []ent.Edge {
 			Field("automation_id").
 			Unique().
 			Annotations(entsql.OnDelete(entsql.Restrict)),
+		// A version that sent a message is never deleted (only a draft is), so the credit's version
+		// always resolves; RESTRICT, like an Automation figure's.
+		edge.To("credited_version", AutomationVersion.Type).
+			Field("credited_version_id").
+			Unique().
+			Annotations(entsql.OnDelete(entsql.Restrict)),
 		edge.To("movements", OrderMovement.Type).
 			Annotations(entsql.OnDelete(entsql.Cascade)),
 	}
@@ -108,6 +139,8 @@ func (Order) Indexes() []ent.Index {
 		index.Fields("workspace_id", "automation_id"),
 		// The Orders a message's click credited, which a refusal of tracking clears (ADR 0120).
 		index.Fields("workspace_id", "credited_message_id"),
+		// The credited version's foreign key's index, and the revenue of one Step of a version.
+		index.Fields("workspace_id", "credited_version_id", "credited_step_id"),
 	}
 }
 

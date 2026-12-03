@@ -2,6 +2,7 @@ package tracking_test
 
 import (
 	"net/http"
+	"strconv"
 	"testing"
 	"time"
 
@@ -53,6 +54,26 @@ func TestAutomationOpensAndClicksAreEventsCarryingTheAutomation(t *testing.T) {
 		assert.EqualValues(t, fixtures.AutomationWelcomeSeriesID, e.AutomationID)
 		assert.Zero(t, e.BroadcastID, "an Automation email belongs to no Broadcast")
 	}
+}
+
+// The click Event of an Automation email names the version and the Step id that sent it (ADR 0191),
+// as the Event resource shows them beside the Automation.
+func TestAClickOfAnAutomationEmailNamesItsVersionAndStep(t *testing.T) {
+	env := testhelper.Setup(t)
+	hit(t, env, clickPathTo(t, env, fixtures.OutboundMessageAutomationTrackedID, linkA), personUA, personAddr)
+
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	page, err := john.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
+		WorkspaceId: fixtures.AcmeID, Action: siteapi.NewOptString(systemevent.EmailClicked),
+		ContactId: siteapi.NewOptEntityId(siteapi.EntityId(fixtures.ContactAliceID)),
+	})
+	require.NoError(t, err)
+
+	require.NotEmpty(t, page.Items)
+	click := page.Items[0].Properties.Value // the newest
+	assert.JSONEq(t, strconv.FormatInt(fixtures.AutomationWelcomeSeriesID, 10), string(click[systemevent.AutomationIDProperty]))
+	assert.JSONEq(t, `1`, string(click[systemevent.AutomationVersionProperty]), "the version by its number")
+	assert.JSONEq(t, `"8cdd0b49-43f8-527f-8de5-aa77c9a36138"`, string(click[systemevent.AutomationStepIDProperty]), "the welcome email's Step")
 }
 
 // The first human open and click are stamped on the Automation's message (ADR 0053), once: a repeat

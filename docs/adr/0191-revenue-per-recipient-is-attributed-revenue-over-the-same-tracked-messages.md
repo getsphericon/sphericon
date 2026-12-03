@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: [1824, 1825, 1826, 1827, 1828]
+build: [1824, 1825, 1826, 1827, 1828, 2013, 2014]
 terms: [Revenue per recipient]
 ---
 
@@ -25,11 +25,19 @@ read what a Broadcast earned.
 
 - **Revenue per recipient is a Broadcast's or an Automation's attributed revenue in the Reporting
   currency over its tracked messages**: a message sent untracked, or whose tracking was withdrawn
-  since (ADR 0120), counts in neither, since its links were never rewritten and no click of it can
-  take a credit. An Order in another currency counts in no sum, as everywhere. Delivered is not the
-  denominator: Telegram reports no delivery, and a message that bounced takes no credit either way.
+  since (ADR 0120), counts in neither. A message sent untracked takes no credit, since its links
+  were never rewritten. A refusal deletes the credits of a withdrawn message's clicks. A default
+  turned to `dont_track` deletes nothing: the credit stays in the attributed revenue, but it counts
+  on neither side of this figure, as the message's click counts in no rate. The credit records
+  that withdrawal. The click stays as it was recorded (Events are immutable, ADR 0002) and credits
+  no later Order: the message says its tracking was withdrawn, and once message retention deletes
+  it, a tombstone of its id says so until Event retention ends the click (ADR 0143). An Order in
+  another currency counts in no sum, as everywhere. Delivered is not the denominator: Telegram
+  reports no delivery, and a message that bounced takes no credit either way.
 - **The numerator and the denominator are always the same messages.** For a Broadcast and for an
-  Automation's whole history, the revenue is all of its attributed revenue. For a period of an
+  Automation's whole history, the revenue is its attributed revenue less the credits of the
+  messages a default withdrew. It equals the attributed revenue only while no withdrawn message
+  holds a credit, and is never above it. For a period of an
   Automation's report it is the revenue credited to clicks of the messages sent in that period (the
   send cohort), not the revenue whose movements fall in the period, which the period's revenue keeps
   showing beside it; a ratio of two different sets of messages means nothing.
@@ -41,7 +49,9 @@ read what a Broadcast earned.
   Reporting currency or no tracked message. A check over the contract refuses a property named for a
   per-recipient figure that is not of that model.
 - **One computation**: the Orders module gives the figure, and the revenue Winner of a Split test is
-  read from it.
+  read from it. One predicate of the Orders module selects the credits a per-recipient amount
+  counts, and every numerator (a Broadcast's, an Automation's, a period's, a Step's) reads only it;
+  a static check refuses a per-recipient amount built otherwise.
 - **Where** (amended below: the reports only, no list): a Broadcast's report and list, an Automation's report (whole history, each period, each
   Step) and list. The external Broadcast report also gains its orders and revenue. The overview of a
   Workspace shows none: it sums every send, and a per-message average there would judge nothing.
@@ -54,7 +64,8 @@ read what a Broadcast earned.
   their untracked count from the freeze (ADR 0143), as they keep what they sent.
 - A period's and a Step's figures need an Order to name the message whose click it took; until it
   does, only a Broadcast's and an Automation's whole-history figures can be given.
-- Until Engagement tracking consent is built, every Broadcast and Automation message is tracked.
+- The denominator reads the tracked stamp of ADR 0120: an SMS sent with link tracking off is
+  untracked already, as is a message to a Destination that refused tracking.
 - The console draws the model through one component, formatted in the Reporting currency, and shows
   a dash for null.
 

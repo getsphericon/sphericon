@@ -787,7 +787,7 @@ var contactsPackage = do.Package(
 		return bindings.NewOwners(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*orders.Module, error) {
-		return orders.New(do.MustInvoke[*workspaces.Module](i)), nil
+		return orders.New(do.MustInvoke[*workspaces.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(do.Injector) (*orders.Revenues, error) { return orders.NewRevenues(), nil }),
 	do.Lazy(func(i do.Injector) (*segments.Module, error) {
@@ -1127,8 +1127,8 @@ var usecasePackage = do.Package(
 		return messageretention.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*broadcasts.Module](i),
 			do.MustInvoke[*config.Config](i).MessagesRetention, messageretention.Batch, do.MustInvoke[Clock](i)), nil
 	}),
-	// The use case of Event retention (ADR 0019), over the raw client: the Events, their receipts
-	// and the Rule Firings past the window.
+	// The use case of Event retention (ADR 0019), over the raw client: the Events, their receipts,
+	// the Rule Firings and the withdrawal tombstones past the window.
 	do.Lazy(func(i do.Injector) (*eventretention.UseCase, error) {
 		return eventretention.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*rules.Module](i),
 			do.MustInvoke[*config.Config](i).EventsRetention, do.MustInvoke[Clock](i)), nil

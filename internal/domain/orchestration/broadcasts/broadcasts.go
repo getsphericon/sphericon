@@ -719,6 +719,7 @@ func (m *Module) Unarchive(ctx context.Context, s *ent.Scoped, id int64) (*ent.B
 type Report struct {
 	MachineOpens
 	Figures
+	Earned
 
 	Status     broadcast.Status
 	HoldReason *holdreason.Reason
@@ -745,7 +746,14 @@ func (m *Module) Report(ctx context.Context, s *ent.Scoped, id int64) (Report, e
 	if err != nil {
 		return Report{}, err
 	}
-	return Report{MachineOpens: machine, Status: b.Status, HoldReason: b.HoldReason, Figures: figures[id].Figures(), MailboxProviders: providers}, nil
+	earned, err := m.earned(ctx, s, id, figures[id])
+	if err != nil {
+		return Report{}, err
+	}
+	return Report{
+		MachineOpens: machine, Status: b.Status, HoldReason: b.HoldReason, Figures: figures[id].Figures(), Earned: earned,
+		MailboxProviders: providers,
+	}, nil
 }
 
 // editOfDraft is the edit of the Broadcast made on revision (ADR 0119), which writes only while it is

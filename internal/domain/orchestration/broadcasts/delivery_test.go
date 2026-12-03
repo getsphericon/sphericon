@@ -114,7 +114,15 @@ func (d *delivery) broadcastRow() *ent.Broadcast {
 func (d *delivery) stats() broadcasts.Stats {
 	figures, err := d.broadcasts().StatsOf(d.t.Context(), d.s, fixtures.BroadcastSendingID)
 	require.NoError(d.t, err)
-	return figures[fixtures.BroadcastSendingID]
+	return counts(figures[fixtures.BroadcastSendingID])
+}
+
+// counts is the Stats without when the last tracked message went out, which depends on the clock
+// of the send: the tests of the Revenue per recipient read it through the reports
+// (internal/api/site).
+func counts(st broadcasts.Stats) broadcasts.Stats {
+	st.LastTrackedSentAt = nil
+	return st
 }
 
 // pending reports whether the recipient's send has not ended.

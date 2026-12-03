@@ -4,7 +4,7 @@ severity: error
 message: "rule 6: an open figure's value is read outside src/components/openFigure/, the one place that shows its confidence (ADR 0189); fix: render the figure through a component of that folder"
 utils:
   open-name:
-    regex: '(?:^(?:opened|opens)(?:$|[A-Z])|(?:Opened|Opens)(?:$|[A-Z])|(?:^open|Open)Rate(?:$|[A-Z]))'
+    regex: '(?:^opened|Opened)(?:$|[A-Z])|(?:^opens|Opens)(?:$|[A-Z])|(?:^open|Open)Rate(?:$|[A-Z])'
   figure:
     any:
       - kind: identifier

@@ -180,6 +180,7 @@ var owners = map[string]string{
 	"UserIdentity":                  "internal/domain/identity/users",
 	"UserTombstone":                 "internal/domain/identity/usertombstones",
 	"Visitor":                       "internal/domain/contacts/visitors",
+	"WithdrawalTombstone":           "internal/domain/sending/outboundmessages",
 	"AttentionBaseline":             webhookEndpointsPath,
 	"AttentionItem":                 webhookEndpointsPath,
 	"WebhookEndpoint":               webhookEndpointsPath,

@@ -2,6 +2,7 @@ package broadcasts
 
 import (
 	"context"
+	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
@@ -12,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
@@ -60,6 +62,9 @@ type Stats struct {
 	// Untracked counts the sent messages that are not tracked: sent untracked, or whose tracking
 	// was withdrawn since. Sent less Untracked is the tracked messages, the rates' denominator.
 	Untracked int
+	// LastTrackedSentAt is when the last of the tracked messages was sent, nil while none is: the
+	// Revenue per recipient's credit closes an Attribution window after it (ADR 0191).
+	LastTrackedSentAt *time.Time
 	// Delivered, Undelivered, Bounced and Complained count the messages whose delivery result is
 	// stamped (ADR 0053, ADR 0079). They are read from the stamps, never from Events, so they
 	// outlive retention.
@@ -206,7 +211,7 @@ func (m *Module) StatsFor(ctx context.Context, s *ent.Scoped, bs ...*ent.Broadca
 // StatsOf reads the figures of the given Broadcasts, whatever their number: a frozen Broadcast's
 // from its BroadcastFigure and nothing live, the others' in two grouped queries over their rows.
 // A Broadcast with no rows yet has zero figures. Its revenue is not a figure of these: only its own
-// read shows it (View.Revenue, ADR 0191).
+// reads show it (Earned, ADR 0191).
 func (m *Module) StatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (map[int64]Stats, error) {
 	if len(ids) == 0 {
 		return map[int64]Stats{}, nil
@@ -227,6 +232,24 @@ func (m *Module) StatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (map[
 	return out, nil
 }
 
+// Earned is what a Broadcast earned: the Orders credited to it and their net revenue in the
+// Reporting currency (ADR 0064), and that revenue over its tracked messages (ADR 0191), live or
+// frozen alike. Only a Broadcast's own reads show it (View, Report): no list reads its Orders.
+type Earned struct {
+	Revenue             orders.Revenue
+	RevenuePerRecipient orders.PerRecipient
+}
+
+// earned reads what the Broadcast id earned, over the tracked messages its Stats st count.
+func (m *Module) earned(ctx context.Context, s *ent.Scoped, id int64, st Stats) (Earned, error) {
+	revenue, err := m.revenues.CreditedToBroadcasts(ctx, s, id)
+	if err != nil {
+		return Earned{}, err
+	}
+	tracked := orders.Tracked{Messages: st.Tracked(), LastSentAt: st.LastTrackedSentAt}
+	return Earned{Revenue: revenue.Of(id), RevenuePerRecipient: revenue.PerRecipient(tracked, id)}, nil
+}
+
 // Frozen sets every count of the Stats on the create of a Broadcast's frozen figures row (ADR
 // 0143), and Skips makes the rows of its skips by reason, for the figures row written: Channel is
 // not stored. frozenStats reads them back; the three are the one mapping between Stats and
@@ -238,7 +261,7 @@ func (st Stats) Frozen(c *ent.BroadcastFigureScopedCreate) *ent.BroadcastFigureS
 		SetDelivered(st.Delivered).SetUndelivered(st.Undelivered).
 		SetBounced(st.Bounced).SetComplained(st.Complained).
 		SetOpened(st.Opened).SetClicked(st.Clicked).SetUntracked(st.Untracked).SetCaptured(st.Captured).
-		SetSingleZone(st.SingleZone)
+		SetSingleZone(st.SingleZone).SetNillableLastTrackedSentAt(st.LastTrackedSentAt)
 }
 
 // Skips is the create of a row per reason the Stats skipped any for, of the figures row figureID.
@@ -256,8 +279,8 @@ func frozenStats(f *ent.BroadcastFigure) Stats {
 		Sent: f.Sent, Skipped: f.Skipped, Failed: f.Failed, Cancelled: f.Cancelled, Pending: f.Pending,
 		Delivered: f.Delivered, Undelivered: f.Undelivered, Bounced: f.Bounced, Complained: f.Complained,
 		Opened: f.Opened, Clicked: f.Clicked, Untracked: f.Untracked, Captured: f.Captured,
-		SingleZone: f.SingleZone,
-		SkippedBy:  counted(skippedBy),
+		SingleZone: f.SingleZone, LastTrackedSentAt: f.LastTrackedSentAt,
+		SkippedBy: counted(skippedBy),
 	}
 }
 
@@ -439,8 +462,8 @@ func waitingOf(ctx context.Context, s *ent.Scoped, ids []int64, out map[int64]*S
 }
 
 // engagementOf counts into out the given Broadcasts' opened and clicked over their tracked
-// messages, and their sent messages that are not tracked (ADR 0120). "Tracked" is the Outbound
-// message's one definition (outboundmessages.TrackedMessages).
+// messages, their sent messages that are not tracked (ADR 0120) and when the last tracked one was
+// sent. "Tracked" is the Outbound message's one definition (outboundmessages.TrackedMessages).
 func engagementOf(ctx context.Context, s *ent.Scoped, ids []int64, out map[int64]*Stats) error {
 	var engaged []struct {
 		BroadcastID int64 `json:"broadcast_id"`
@@ -479,6 +502,25 @@ func engagementOf(ctx context.Context, s *ent.Scoped, ids []int64, out map[int64
 	for _, row := range untracked {
 		st := out[row.BroadcastID]
 		st.Untracked = row.Count
+	}
+	var last []struct {
+		BroadcastID int64     `json:"broadcast_id"`
+		SentAt      time.Time `json:"sent_at"`
+	}
+	err := s.OutboundMessage().Query().
+		Where(
+			outboundmessage.BroadcastIDIn(ids...),
+			outboundmessage.SentAtNotNil(),
+			outboundmessages.SentTracked(),
+		).
+		GroupBy(outboundmessage.FieldBroadcastID).
+		Aggregate(ent.As(ent.Max(outboundmessage.FieldSentAt), "sent_at")).
+		Scan(ctx, &last)
+	if err != nil {
+		return err
+	}
+	for _, row := range last {
+		out[row.BroadcastID].LastTrackedSentAt = &row.SentAt
 	}
 	return nil
 }

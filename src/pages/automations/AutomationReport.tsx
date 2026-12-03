@@ -9,6 +9,10 @@ import { LinkClickTable } from '../../components/LinkClickTable.tsx'
 import { MachineOpensLine } from '../../components/openFigure/MachineOpensLine.tsx'
 import { OutcomeLines } from '../../components/OutcomeCounts.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import {
+  RevenuePerRecipientCard,
+  RevenuePerRecipientFigure,
+} from '../../components/RevenuePerRecipientFigure.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { StatCard } from '../../components/StatCard.tsx'
 import { TableRefresh } from '../../components/TableRefresh.tsx'
@@ -162,6 +166,11 @@ function ResultsFigures({ results }: { results: AutomationResults }) {
                 change: formatChange(current.revenue.amount, previous.revenue.amount),
               }}
             />
+            <RevenuePerRecipientCard
+              label={t(($) => $.automations.results.perRecipient)}
+              figure={current.revenuePerRecipient}
+              comparison={{ label, figure: previous.revenuePerRecipient }}
+            />
           </>
         )}
       </SimpleGrid>
@@ -203,6 +212,7 @@ function StepFigures({
               <Table.Th>{t(($) => $.automations.stepFigures.sent)}</Table.Th>
               <Table.Th>{t(($) => $.automations.stepFigures.skipped)}</Table.Th>
               <Table.Th>{t(($) => $.automations.stepFigures.waiting)}</Table.Th>
+              <Table.Th>{t(($) => $.messageRevenue.perRecipient)}</Table.Th>
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
@@ -227,6 +237,9 @@ function StepFigures({
                   {formatNumber(waitingTotal(figures.waitingByCause))}
                   <OutcomeLines waitingByCause={figures.waitingByCause} />
                 </Table.Td>
+                <Table.Td>
+                  <RevenuePerRecipientFigure figure={figures.revenuePerRecipient} />
+                </Table.Td>
               </Table.Tr>
             ))}
           </Table.Tbody>
@@ -242,6 +255,7 @@ function StepFigures({
                 <Table.Th>{t(($) => $.automations.stepFigures.sent)}</Table.Th>
                 <Table.Th>{t(($) => $.automations.stepFigures.skipped)}</Table.Th>
                 <Table.Th>{t(($) => $.automations.stepFigures.waiting)}</Table.Th>
+                <Table.Th>{t(($) => $.messageRevenue.perRecipient)}</Table.Th>
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
@@ -252,6 +266,9 @@ function StepFigures({
                   <Table.Td>{formatNumber(figures.sent)}</Table.Td>
                   <Table.Td>{formatNumber(figures.skipped)}</Table.Td>
                   <Table.Td>{formatNumber(waitingTotal(figures.waitingByCause))}</Table.Td>
+                  <Table.Td>
+                    <RevenuePerRecipientFigure figure={figures.revenuePerRecipient} />
+                  </Table.Td>
                 </Table.Tr>
               ))}
             </Table.Tbody>
@@ -338,6 +355,7 @@ function Engagement({ report }: { report: AutomationReport }) {
           <>
             <StatCard label={t(($) => $.messageRevenue.orders)} value={report.revenue.orders} />
             <StatCard label={t(($) => $.messageRevenue.revenue)} value={revenue} />
+            <RevenuePerRecipientCard figure={report.revenuePerRecipient} />
           </>
         )}
       </SimpleGrid>

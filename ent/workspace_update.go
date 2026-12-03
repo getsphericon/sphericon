@@ -91,6 +91,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
+	"github.com/getsphericon/sphericon/ent/withdrawaltombstone"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 )
@@ -1781,6 +1782,21 @@ func (_u *WorkspaceUpdate) AddTrackedLinks(v ...*TrackedLink) *WorkspaceUpdate {
 	return _u.AddTrackedLinkIDs(ids...)
 }
 
+// AddWithdrawalTombstoneIDs adds the "withdrawal_tombstones" edge to the WithdrawalTombstone entity by IDs.
+func (_u *WorkspaceUpdate) AddWithdrawalTombstoneIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddWithdrawalTombstoneIDs(ids...)
+	return _u
+}
+
+// AddWithdrawalTombstones adds the "withdrawal_tombstones" edges to the WithdrawalTombstone entity.
+func (_u *WorkspaceUpdate) AddWithdrawalTombstones(v ...*WithdrawalTombstone) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddWithdrawalTombstoneIDs(ids...)
+}
+
 // AddCapturedMessageIDs adds the "captured_messages" edge to the CapturedMessage entity by IDs.
 func (_u *WorkspaceUpdate) AddCapturedMessageIDs(ids ...int64) *WorkspaceUpdate {
 	_u.mutation.AddCapturedMessageIDs(ids...)
@@ -3381,6 +3397,27 @@ func (_u *WorkspaceUpdate) RemoveTrackedLinks(v ...*TrackedLink) *WorkspaceUpdat
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveTrackedLinkIDs(ids...)
+}
+
+// ClearWithdrawalTombstones clears all "withdrawal_tombstones" edges to the WithdrawalTombstone entity.
+func (_u *WorkspaceUpdate) ClearWithdrawalTombstones() *WorkspaceUpdate {
+	_u.mutation.ClearWithdrawalTombstones()
+	return _u
+}
+
+// RemoveWithdrawalTombstoneIDs removes the "withdrawal_tombstones" edge to WithdrawalTombstone entities by IDs.
+func (_u *WorkspaceUpdate) RemoveWithdrawalTombstoneIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveWithdrawalTombstoneIDs(ids...)
+	return _u
+}
+
+// RemoveWithdrawalTombstones removes "withdrawal_tombstones" edges to WithdrawalTombstone entities.
+func (_u *WorkspaceUpdate) RemoveWithdrawalTombstones(v ...*WithdrawalTombstone) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveWithdrawalTombstoneIDs(ids...)
 }
 
 // ClearCapturedMessages clears all "captured_messages" edges to the CapturedMessage entity.
@@ -7017,6 +7054,51 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.WithdrawalTombstonesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.WithdrawalTombstonesTable,
+			Columns: []string{workspace.WithdrawalTombstonesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(withdrawaltombstone.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedWithdrawalTombstonesIDs(); len(nodes) > 0 && !_u.mutation.WithdrawalTombstonesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.WithdrawalTombstonesTable,
+			Columns: []string{workspace.WithdrawalTombstonesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(withdrawaltombstone.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.WithdrawalTombstonesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.WithdrawalTombstonesTable,
+			Columns: []string{workspace.WithdrawalTombstonesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(withdrawaltombstone.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.CapturedMessagesCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -9190,6 +9272,21 @@ func (_u *WorkspaceUpdateOne) AddTrackedLinks(v ...*TrackedLink) *WorkspaceUpdat
 	return _u.AddTrackedLinkIDs(ids...)
 }
 
+// AddWithdrawalTombstoneIDs adds the "withdrawal_tombstones" edge to the WithdrawalTombstone entity by IDs.
+func (_u *WorkspaceUpdateOne) AddWithdrawalTombstoneIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddWithdrawalTombstoneIDs(ids...)
+	return _u
+}
+
+// AddWithdrawalTombstones adds the "withdrawal_tombstones" edges to the WithdrawalTombstone entity.
+func (_u *WorkspaceUpdateOne) AddWithdrawalTombstones(v ...*WithdrawalTombstone) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddWithdrawalTombstoneIDs(ids...)
+}
+
 // AddCapturedMessageIDs adds the "captured_messages" edge to the CapturedMessage entity by IDs.
 func (_u *WorkspaceUpdateOne) AddCapturedMessageIDs(ids ...int64) *WorkspaceUpdateOne {
 	_u.mutation.AddCapturedMessageIDs(ids...)
@@ -10790,6 +10887,27 @@ func (_u *WorkspaceUpdateOne) RemoveTrackedLinks(v ...*TrackedLink) *WorkspaceUp
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveTrackedLinkIDs(ids...)
+}
+
+// ClearWithdrawalTombstones clears all "withdrawal_tombstones" edges to the WithdrawalTombstone entity.
+func (_u *WorkspaceUpdateOne) ClearWithdrawalTombstones() *WorkspaceUpdateOne {
+	_u.mutation.ClearWithdrawalTombstones()
+	return _u
+}
+
+// RemoveWithdrawalTombstoneIDs removes the "withdrawal_tombstones" edge to WithdrawalTombstone entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveWithdrawalTombstoneIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveWithdrawalTombstoneIDs(ids...)
+	return _u
+}
+
+// RemoveWithdrawalTombstones removes "withdrawal_tombstones" edges to WithdrawalTombstone entities.
+func (_u *WorkspaceUpdateOne) RemoveWithdrawalTombstones(v ...*WithdrawalTombstone) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveWithdrawalTombstoneIDs(ids...)
 }
 
 // ClearCapturedMessages clears all "captured_messages" edges to the CapturedMessage entity.
@@ -14449,6 +14567,51 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(trackedlink.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.WithdrawalTombstonesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.WithdrawalTombstonesTable,
+			Columns: []string{workspace.WithdrawalTombstonesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(withdrawaltombstone.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedWithdrawalTombstonesIDs(); len(nodes) > 0 && !_u.mutation.WithdrawalTombstonesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.WithdrawalTombstonesTable,
+			Columns: []string{workspace.WithdrawalTombstonesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(withdrawaltombstone.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.WithdrawalTombstonesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.WithdrawalTombstonesTable,
+			Columns: []string{workspace.WithdrawalTombstonesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(withdrawaltombstone.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

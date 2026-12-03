@@ -7,7 +7,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
@@ -22,15 +21,15 @@ import (
 // view a save returns (Create, Update) adds the lint warnings of its email content (ADR 0040),
 // advice for the author that never blocks the save. The view Schedule returns adds the Recipients
 // the Broadcast would take at that moment (ADR 0149), and the one Cancel returns the Recipients it
-// left unsent (ADR 0150). Get alone adds the machine opens (ADR 0189), the revenue credited to the
-// Broadcast (ADR 0191) and the split of its messages by Mailbox provider (ADR 0185), which no list
-// reads.
+// left unsent (ADR 0150). Get alone adds the machine opens (ADR 0189), what the Broadcast earned
+// (Earned: its revenue and its Revenue per recipient, ADR 0191) and the split of its messages by
+// Mailbox provider (ADR 0185), which no list reads.
 type View struct {
 	MachineOpens MachineOpens
 	// MailboxProviders is the split of the messages by Mailbox provider (Report.MailboxProviders),
 	// which Get alone reads.
 	MailboxProviders []mailboxproviders.Figures
-	Revenue          orders.Revenue
+	Earned           Earned
 	Broadcast        *ent.Broadcast
 	Stats            Stats
 	Progress         *Progress
@@ -40,20 +39,20 @@ type View struct {
 }
 
 // DetailFigures are the figures of a Broadcast's own read: its Figures, and beside them the machine
-// count (ADR 0189) and the Orders credited to it with their net revenue in the Reporting currency
-// (ADR 0064), which no list reads (ADR 0191).
+// count (ADR 0189), the Orders credited to it with their net revenue in the Reporting currency (ADR
+// 0064) and its Revenue per recipient, which no list reads (ADR 0191).
 type DetailFigures struct {
 	Figures
 	MachineOpens
+	Earned
 
-	Revenue orders.Revenue
 	// MailboxProviders is the split of the messages by Mailbox provider (ADR 0185).
 	MailboxProviders []mailboxproviders.Figures
 }
 
 // DetailFigures are the View's figures as its Get answers them.
 func (v View) DetailFigures() DetailFigures {
-	return DetailFigures{Figures: v.Stats.Figures(), MachineOpens: v.MachineOpens, Revenue: v.Revenue, MailboxProviders: v.MailboxProviders}
+	return DetailFigures{Figures: v.Stats.Figures(), MachineOpens: v.MachineOpens, Earned: v.Earned, MailboxProviders: v.MailboxProviders}
 }
 
 // Views are the Module's operations answered with the View: the figures, the Progress and the lint
@@ -83,11 +82,10 @@ func (v *Views) Get(ctx context.Context, s *ent.Scoped, id int64) (View, error) 
 	if err != nil {
 		return View{}, err
 	}
-	revenue, err := v.m.revenues.CreditedToBroadcasts(ctx, s, b.ID)
+	view.Earned, err = v.m.earned(ctx, s, b.ID, view.Stats)
 	if err != nil {
 		return View{}, err
 	}
-	view.Revenue = revenue.Of(b.ID)
 	view.MailboxProviders, err = v.m.mailboxProviders(ctx, s, b)
 	if err != nil {
 		return View{}, err

@@ -51,6 +51,10 @@ const (
 	FieldBroadcastID = "broadcast_id"
 	// FieldAutomationID holds the string denoting the automation_id field in the database.
 	FieldAutomationID = "automation_id"
+	// FieldAutomationVersionID holds the string denoting the automation_version_id field in the database.
+	FieldAutomationVersionID = "automation_version_id"
+	// FieldAutomationStepID holds the string denoting the automation_step_id field in the database.
+	FieldAutomationStepID = "automation_step_id"
 	// FieldURL holds the string denoting the url field in the database.
 	FieldURL = "url"
 	// FieldBackfill holds the string denoting the backfill field in the database.
@@ -65,6 +69,8 @@ const (
 	EdgeBroadcast = "broadcast"
 	// EdgeAutomation holds the string denoting the automation edge name in mutations.
 	EdgeAutomation = "automation"
+	// EdgeAutomationVersion holds the string denoting the automation_version edge name in mutations.
+	EdgeAutomationVersion = "automation_version"
 	// Table holds the table name of the event in the database.
 	Table = "events"
 	// WorkspaceTable is the table that holds the workspace relation/edge.
@@ -95,6 +101,13 @@ const (
 	AutomationInverseTable = "automations"
 	// AutomationColumn is the table column denoting the automation relation/edge.
 	AutomationColumn = "automation_id"
+	// AutomationVersionTable is the table that holds the automation_version relation/edge.
+	AutomationVersionTable = "events"
+	// AutomationVersionInverseTable is the table name for the AutomationVersion entity.
+	// It exists in this package in order to avoid circular dependency with the "automationversion" package.
+	AutomationVersionInverseTable = "automation_versions"
+	// AutomationVersionColumn is the table column denoting the automation_version relation/edge.
+	AutomationVersionColumn = "automation_version_id"
 )
 
 // Columns holds all SQL columns for event fields.
@@ -118,6 +131,8 @@ var Columns = []string{
 	FieldCaptured,
 	FieldBroadcastID,
 	FieldAutomationID,
+	FieldAutomationVersionID,
+	FieldAutomationStepID,
 	FieldURL,
 	FieldBackfill,
 	FieldSendLocked,
@@ -270,6 +285,16 @@ func ByAutomationID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAutomationID, opts...).ToFunc()
 }
 
+// ByAutomationVersionID orders the results by the automation_version_id field.
+func ByAutomationVersionID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAutomationVersionID, opts...).ToFunc()
+}
+
+// ByAutomationStepID orders the results by the automation_step_id field.
+func ByAutomationStepID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAutomationStepID, opts...).ToFunc()
+}
+
 // ByURL orders the results by the url field.
 func ByURL(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldURL, opts...).ToFunc()
@@ -312,6 +337,13 @@ func ByAutomationField(field string, opts ...sql.OrderTermOption) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newAutomationStep(), sql.OrderByField(field, opts...))
 	}
 }
+
+// ByAutomationVersionField orders the results by automation_version field.
+func ByAutomationVersionField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAutomationVersionStep(), sql.OrderByField(field, opts...))
+	}
+}
 func newWorkspaceStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -340,22 +372,32 @@ func newAutomationStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, false, AutomationTable, AutomationColumn),
 	)
 }
+func newAutomationVersionStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AutomationVersionInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, false, AutomationVersionTable, AutomationVersionColumn),
+	)
+}
 
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
 const (
-	ReadsOf_HasWorkspace      = ""
-	ReadsOf_HasWorkspaceWith  = "Workspace"
-	ReadsOf_ByWorkspaceField  = "Workspace"
-	ReadsOf_HasContact        = ""
-	ReadsOf_HasContactWith    = "Contact"
-	ReadsOf_ByContactField    = "Contact"
-	ReadsOf_HasBroadcast      = ""
-	ReadsOf_HasBroadcastWith  = "Broadcast"
-	ReadsOf_ByBroadcastField  = "Broadcast"
-	ReadsOf_HasAutomation     = ""
-	ReadsOf_HasAutomationWith = "Automation"
-	ReadsOf_ByAutomationField = "Automation"
+	ReadsOf_HasWorkspace             = ""
+	ReadsOf_HasWorkspaceWith         = "Workspace"
+	ReadsOf_ByWorkspaceField         = "Workspace"
+	ReadsOf_HasContact               = ""
+	ReadsOf_HasContactWith           = "Contact"
+	ReadsOf_ByContactField           = "Contact"
+	ReadsOf_HasBroadcast             = ""
+	ReadsOf_HasBroadcastWith         = "Broadcast"
+	ReadsOf_ByBroadcastField         = "Broadcast"
+	ReadsOf_HasAutomation            = ""
+	ReadsOf_HasAutomationWith        = "Automation"
+	ReadsOf_ByAutomationField        = "Automation"
+	ReadsOf_HasAutomationVersion     = ""
+	ReadsOf_HasAutomationVersionWith = "AutomationVersion"
+	ReadsOf_ByAutomationVersionField = "AutomationVersion"
 )
 
 // Values is every value of the PrunedMessageTracking enum, in the schema's order.

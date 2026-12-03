@@ -4491,9 +4491,13 @@ func (s *AutomationPeriodResults) encodeFields(e *jx.Encoder) {
 		e.FieldStart("revenue")
 		s.Revenue.Encode(e)
 	}
+	{
+		e.FieldStart("revenuePerRecipient")
+		s.RevenuePerRecipient.Encode(e)
+	}
 }
 
-var jsonFieldsNameOfAutomationPeriodResults = [11]string{
+var jsonFieldsNameOfAutomationPeriodResults = [12]string{
 	0:  "entered",
 	1:  "completed",
 	2:  "goalReached",
@@ -4505,6 +4509,7 @@ var jsonFieldsNameOfAutomationPeriodResults = [11]string{
 	8:  "skipped",
 	9:  "averageDurationSeconds",
 	10: "revenue",
+	11: "revenuePerRecipient",
 }
 
 // Decode decodes AutomationPeriodResults from json.
@@ -4642,6 +4647,16 @@ func (s *AutomationPeriodResults) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"revenue\"")
 			}
+		case "revenuePerRecipient":
+			requiredBitSet[1] |= 1 << 3
+			if err := func() error {
+				if err := s.RevenuePerRecipient.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"revenuePerRecipient\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -4653,7 +4668,7 @@ func (s *AutomationPeriodResults) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b00000111,
+		0b00001111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -4745,6 +4760,10 @@ func (s *AutomationReport) encodeFields(e *jx.Encoder) {
 		s.Revenue.Encode(e)
 	}
 	{
+		e.FieldStart("revenuePerRecipient")
+		s.RevenuePerRecipient.Encode(e)
+	}
+	{
 		e.FieldStart("links")
 		e.ArrStart()
 		for _, elem := range s.Links {
@@ -4790,7 +4809,7 @@ func (s *AutomationReport) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfAutomationReport = [15]string{
+var jsonFieldsNameOfAutomationReport = [16]string{
 	0:  "opens",
 	1:  "machineOpens",
 	2:  "eventsRetentionDays",
@@ -4800,12 +4819,13 @@ var jsonFieldsNameOfAutomationReport = [15]string{
 	6:  "complained",
 	7:  "captured",
 	8:  "revenue",
-	9:  "links",
-	10: "results",
-	11: "steps",
-	12: "versionSteps",
-	13: "paths",
-	14: "waitUntilSteps",
+	9:  "revenuePerRecipient",
+	10: "links",
+	11: "results",
+	12: "steps",
+	13: "versionSteps",
+	14: "paths",
+	15: "waitUntilSteps",
 }
 
 // Decode decodes AutomationReport from json.
@@ -4919,8 +4939,18 @@ func (s *AutomationReport) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"revenue\"")
 			}
-		case "links":
+		case "revenuePerRecipient":
 			requiredBitSet[1] |= 1 << 1
+			if err := func() error {
+				if err := s.RevenuePerRecipient.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"revenuePerRecipient\"")
+			}
+		case "links":
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				s.Links = make([]LinkClicks, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -4938,7 +4968,7 @@ func (s *AutomationReport) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"links\"")
 			}
 		case "results":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				if err := s.Results.Decode(d); err != nil {
 					return err
@@ -4948,7 +4978,7 @@ func (s *AutomationReport) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"results\"")
 			}
 		case "steps":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				s.Steps = make([]AutomationStepFigures, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -4966,7 +4996,7 @@ func (s *AutomationReport) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"steps\"")
 			}
 		case "versionSteps":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				s.VersionSteps = make([]AutomationVersionStepFigures, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -4984,7 +5014,7 @@ func (s *AutomationReport) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"versionSteps\"")
 			}
 		case "paths":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				s.Paths = make([]AutomationPathFigures, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -5002,7 +5032,7 @@ func (s *AutomationReport) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"paths\"")
 			}
 		case "waitUntilSteps":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				s.WaitUntilSteps = make([]AutomationWaitUntilFigures, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -5030,7 +5060,7 @@ func (s *AutomationReport) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -6015,15 +6045,20 @@ func (s *AutomationStepFigures) encodeFields(e *jx.Encoder) {
 		e.FieldStart("singleZone")
 		e.Int32(s.SingleZone)
 	}
+	{
+		e.FieldStart("revenuePerRecipient")
+		s.RevenuePerRecipient.Encode(e)
+	}
 }
 
-var jsonFieldsNameOfAutomationStepFigures = [6]string{
+var jsonFieldsNameOfAutomationStepFigures = [7]string{
 	0: "stepId",
 	1: "sent",
 	2: "skipped",
 	3: "skippedByReason",
 	4: "waitingByCause",
 	5: "singleZone",
+	6: "revenuePerRecipient",
 }
 
 // Decode decodes AutomationStepFigures from json.
@@ -6117,6 +6152,16 @@ func (s *AutomationStepFigures) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"singleZone\"")
 			}
+		case "revenuePerRecipient":
+			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.RevenuePerRecipient.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"revenuePerRecipient\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -6127,7 +6172,7 @@ func (s *AutomationStepFigures) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00111111,
+		0b01111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -7718,9 +7763,13 @@ func (s *AutomationVersionStepFigures) encodeFields(e *jx.Encoder) {
 		e.FieldStart("singleZone")
 		e.Int32(s.SingleZone)
 	}
+	{
+		e.FieldStart("revenuePerRecipient")
+		s.RevenuePerRecipient.Encode(e)
+	}
 }
 
-var jsonFieldsNameOfAutomationVersionStepFigures = [7]string{
+var jsonFieldsNameOfAutomationVersionStepFigures = [8]string{
 	0: "version",
 	1: "stepId",
 	2: "sent",
@@ -7728,6 +7777,7 @@ var jsonFieldsNameOfAutomationVersionStepFigures = [7]string{
 	4: "skippedByReason",
 	5: "waitingByCause",
 	6: "singleZone",
+	7: "revenuePerRecipient",
 }
 
 // Decode decodes AutomationVersionStepFigures from json.
@@ -7833,6 +7883,16 @@ func (s *AutomationVersionStepFigures) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"singleZone\"")
 			}
+		case "revenuePerRecipient":
+			requiredBitSet[0] |= 1 << 7
+			if err := func() error {
+				if err := s.RevenuePerRecipient.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"revenuePerRecipient\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -7843,7 +7903,7 @@ func (s *AutomationVersionStepFigures) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -13433,6 +13493,14 @@ func (s *BroadcastReport) encodeFields(e *jx.Encoder) {
 		e.Float32(s.ClickRate)
 	}
 	{
+		e.FieldStart("revenue")
+		s.Revenue.Encode(e)
+	}
+	{
+		e.FieldStart("revenuePerRecipient")
+		s.RevenuePerRecipient.Encode(e)
+	}
+	{
 		e.FieldStart("mailboxProviders")
 		if s.MailboxProviders == nil {
 			e.Null()
@@ -13446,7 +13514,7 @@ func (s *BroadcastReport) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfBroadcastReport = [25]string{
+var jsonFieldsNameOfBroadcastReport = [27]string{
 	0:  "status",
 	1:  "holdReason",
 	2:  "recipientsTotal",
@@ -13471,7 +13539,9 @@ var jsonFieldsNameOfBroadcastReport = [25]string{
 	21: "capturedCount",
 	22: "openRate",
 	23: "clickRate",
-	24: "mailboxProviders",
+	24: "revenue",
+	25: "revenuePerRecipient",
+	26: "mailboxProviders",
 }
 
 // Decode decodes BroadcastReport from json.
@@ -13761,8 +13831,28 @@ func (s *BroadcastReport) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"clickRate\"")
 			}
-		case "mailboxProviders":
+		case "revenue":
 			requiredBitSet[3] |= 1 << 0
+			if err := func() error {
+				if err := s.Revenue.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"revenue\"")
+			}
+		case "revenuePerRecipient":
+			requiredBitSet[3] |= 1 << 1
+			if err := func() error {
+				if err := s.RevenuePerRecipient.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"revenuePerRecipient\"")
+			}
+		case "mailboxProviders":
+			requiredBitSet[3] |= 1 << 2
 			if err := func() error {
 				switch tt := d.Next(); tt {
 				case jx.Null:
@@ -13800,7 +13890,7 @@ func (s *BroadcastReport) Decode(d *jx.Decoder) error {
 		0b11111111,
 		0b11111111,
 		0b11111111,
-		0b00000001,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -47013,6 +47103,164 @@ func (s RemoveTagStepType) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *RemoveTagStepType) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *RevenuePerRecipient) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *RevenuePerRecipient) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("reportingCurrency")
+		s.ReportingCurrency.Encode(e)
+	}
+	{
+		e.FieldStart("amount")
+		e.Int64(s.Amount)
+	}
+	{
+		e.FieldStart("trackedMessages")
+		e.Int32(s.TrackedMessages)
+	}
+	{
+		e.FieldStart("value")
+		s.Value.Encode(e)
+	}
+	{
+		e.FieldStart("creditClosesAt")
+		s.CreditClosesAt.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfRevenuePerRecipient = [5]string{
+	0: "reportingCurrency",
+	1: "amount",
+	2: "trackedMessages",
+	3: "value",
+	4: "creditClosesAt",
+}
+
+// Decode decodes RevenuePerRecipient from json.
+func (s *RevenuePerRecipient) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode RevenuePerRecipient to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "reportingCurrency":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.ReportingCurrency.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"reportingCurrency\"")
+			}
+		case "amount":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Int64()
+				s.Amount = int64(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"amount\"")
+			}
+		case "trackedMessages":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Int32()
+				s.TrackedMessages = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"trackedMessages\"")
+			}
+		case "value":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.Value.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"value\"")
+			}
+		case "creditClosesAt":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				if err := s.CreditClosesAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"creditClosesAt\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode RevenuePerRecipient")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00011111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfRevenuePerRecipient) {
+					name = jsonFieldsNameOfRevenuePerRecipient[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *RevenuePerRecipient) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *RevenuePerRecipient) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

@@ -506,6 +506,7 @@ func (c *ConverterImpl) AutomationPeriodResultsToResource(source automations.Per
 	siteapiAutomationPeriodResults.Skipped = c.automationsSkippedCountsToSiteapiAutomationSkippedCounts(source.Skipped)
 	siteapiAutomationPeriodResults.AverageDurationSeconds = durationSeconds(source.AverageDuration)
 	siteapiAutomationPeriodResults.Revenue = c.MessageRevenueToResource(source.Revenue)
+	siteapiAutomationPeriodResults.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
 	return siteapiAutomationPeriodResults
 }
 func (c *ConverterImpl) AutomationReportPeriodToResource(source automations.ReportPeriod) site.AutomationReportPeriod {
@@ -535,6 +536,7 @@ func (c *ConverterImpl) AutomationReportToResource(source automations.Report) si
 	siteapiAutomationReport.Complained = count(source.Complained)
 	siteapiAutomationReport.Captured = count(source.Captured)
 	siteapiAutomationReport.Revenue = c.MessageRevenueToResource(source.Revenue)
+	siteapiAutomationReport.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
 	siteapiAutomationReport.Links = c.LinkClicksToResource(source.Links)
 	siteapiAutomationReport.Results = c.AutomationResultsToResource(source.Results)
 	if source.Steps != nil {
@@ -656,6 +658,7 @@ func (c *ConverterImpl) AutomationVersionStepFiguresToResource(source automation
 		}
 	}
 	siteapiAutomationVersionStepFigures.SingleZone = count(source.StepFigures.SingleZone)
+	siteapiAutomationVersionStepFigures.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.StepFigures.RevenuePerRecipient)
 	return siteapiAutomationVersionStepFigures
 }
 func (c *ConverterImpl) AutomationVersionToResource(source *ent.AutomationVersion) (site.AutomationVersion, error) {
@@ -849,7 +852,8 @@ func (c *ConverterImpl) BroadcastDetailStatsToResource(source broadcasts.DetailF
 	siteapiSiteBroadcastDetailStats.ClickToOpenRate = nilOpenRate(source.Figures.ClickToOpenRate)
 	siteapiSiteBroadcastDetailStats.UnsubscribeRate = source.Figures.UnsubscribeRate
 	siteapiSiteBroadcastDetailStats.FailureRate = source.Figures.FailureRate
-	siteapiSiteBroadcastDetailStats.Revenue = c.MessageRevenueToResource(source.Revenue)
+	siteapiSiteBroadcastDetailStats.Revenue = c.MessageRevenueToResource(source.Earned.Revenue)
+	siteapiSiteBroadcastDetailStats.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.Earned.RevenuePerRecipient)
 	siteapiSiteBroadcastDetailStats.MachineOpenedCount = nilOpenCount(source.MachineOpens.MachineOpenedCount)
 	siteapiSiteBroadcastDetailStats.EventsRetentionDays = count(source.MachineOpens.EventsRetentionDays)
 	if source.MailboxProviders != nil {
@@ -3157,6 +3161,15 @@ func (c *ConverterImpl) RequiredPermissionsToResource(source map[string]membersh
 	}
 	return siteapiSiteOAuthAuthorizationRequestRequiredPermissions
 }
+func (c *ConverterImpl) RevenuePerRecipientToResource(source orders.PerRecipient) site.RevenuePerRecipient {
+	var siteapiRevenuePerRecipient site.RevenuePerRecipient
+	siteapiRevenuePerRecipient.ReportingCurrency = nilCurrencyCode(source.Currency)
+	siteapiRevenuePerRecipient.Amount = source.Amount
+	siteapiRevenuePerRecipient.TrackedMessages = count(source.TrackedMessages)
+	siteapiRevenuePerRecipient.Value = nilFloat64(source.Value)
+	siteapiRevenuePerRecipient.CreditClosesAt = nilTimestamp(source.CreditClosesAt)
+	return siteapiRevenuePerRecipient
+}
 func (c *ConverterImpl) RevenuePeriodToResource(source orders.RevenuePeriod) site.SiteAnalyticsRevenuePeriod {
 	var siteapiSiteAnalyticsRevenuePeriod site.SiteAnalyticsRevenuePeriod
 	siteapiSiteAnalyticsRevenuePeriod.From = source.From
@@ -4596,6 +4609,7 @@ func (c *ConverterImpl) automationsStepFiguresToSiteapiAutomationStepFigures(sou
 		}
 	}
 	siteapiAutomationStepFigures.SingleZone = count(source.SingleZone)
+	siteapiAutomationStepFigures.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
 	return siteapiAutomationStepFigures
 }
 func (c *ConverterImpl) automationsWaitUntilFiguresToSiteapiAutomationWaitUntilFigures(source automations.WaitUntilFigures) site.AutomationWaitUntilFigures {

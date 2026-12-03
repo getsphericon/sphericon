@@ -28,6 +28,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/privaterelayranges"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 )
@@ -253,11 +254,27 @@ func (e engaged) contactID() int64 {
 	return e.contact.ID
 }
 
+// source is what sent the message, as its Events name it: the Broadcast, or the Automation with the
+// version and the Step id that sent it (ADR 0122); zero for neither. Every Channel's Event of a hit
+// takes it from here.
+type source struct {
+	broadcastID, automationID int64
+	step                      *automationstep.Sent
+}
+
+func (e engaged) source() source {
+	return source{
+		broadcastID: lo.FromPtr(e.msg.BroadcastID), automationID: lo.FromPtr(e.msg.AutomationID),
+		step: outboundmessages.SentStep(e.msg),
+	}
+}
+
 func (e engaged) engagement(action, dest string, machine bool, at time.Time) *events.EmailEngagement {
+	from := e.source()
 	return &events.EmailEngagement{
 		ObservedAt: at, Action: action, WorkspaceID: e.msg.WorkspaceID, ContactID: e.contactID(),
-		Email: e.email, BroadcastID: lo.FromPtr(e.msg.BroadcastID), URL: dest,
-		AutomationID:      lo.FromPtr(e.msg.AutomationID),
+		Email: e.email, BroadcastID: from.broadcastID, URL: dest,
+		AutomationID: from.automationID, AutomationStep: from.step,
 		OutboundMessageID: e.msg.ID,
 		Machine:           machine,
 	}
@@ -266,11 +283,12 @@ func (e engaged) engagement(action, dest string, machine bool, at time.Time) *ev
 // clickOn builds the Event of a click on dest: the Channel's own, with the same facts.
 func clickOn(dest string) func(e engaged, machine bool, at time.Time) events.DomainEvent {
 	return func(e engaged, machine bool, at time.Time) events.DomainEvent {
+		from := e.source()
 		click := events.LinkClick{
 			ObservedAt:  at,
 			WorkspaceID: e.msg.WorkspaceID, ContactID: e.contactID(), Destination: e.msg.Destination,
 			IntegrationID: lo.FromPtr(e.msg.IntegrationID), URL: dest,
-			BroadcastID: lo.FromPtr(e.msg.BroadcastID), AutomationID: lo.FromPtr(e.msg.AutomationID),
+			BroadcastID: from.broadcastID, AutomationID: from.automationID, AutomationStep: from.step,
 			OutboundMessageID: e.msg.ID, Machine: machine,
 		}
 		switch e.msg.Channel {

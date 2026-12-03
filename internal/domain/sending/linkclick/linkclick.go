@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 )
 
 // Clicks is how often one link was clicked.
@@ -107,7 +108,7 @@ func Total(links []Clicks) int {
 
 // clicks is the human click Events inside the span that owner narrows to.
 func clicks(s *ent.Scoped, in Between, owner predicate.Event) *ent.EventQuery {
-	q := s.Event().Query().Where(event.ActionIn(events.ClickActions...), events.HumanOnly(), owner)
+	q := s.Event().Query().Where(event.ActionIn(systemevent.ClickActions...), events.HumanOnly(), owner)
 	if in != (Between{}) {
 		q.Where(event.OccurredAtGTE(in.Since), event.OccurredAtLT(in.Until))
 	}

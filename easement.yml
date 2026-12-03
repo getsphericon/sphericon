@@ -75,6 +75,7 @@ forbid_symbol:
       - internal/domain/sending/integrations/*.go
       - internal/domain/sending/mailboxproviders/*.go
       - internal/domain/sending/outboundmessages/engagement/*.go
+      - internal/domain/sending/outboundmessages/outboundmessagesunchecked/*.go
       - internal/domain/sending/privaterelayranges/*.go
       - internal/domain/sending/sendingdomains/*.go
       - internal/domain/sending/trackingdomains/*.go

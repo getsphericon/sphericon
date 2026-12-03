@@ -37,10 +37,28 @@ func automationReport(t *testing.T, env *testhelper.TestEnv, automationID int64)
 	return report
 }
 
-// stepFigures is the Automation's report of its send steps by Step id, read through /api.
+// stepFigures is the Automation's report of its send steps by Step id, read through /api, as
+// stepCounts.
 func stepFigures(t *testing.T, env *testhelper.TestEnv, automationID int64) []externalapi.AutomationStepFigures {
 	t.Helper()
-	return automationReport(t, env, automationID).Steps
+	return stepCounts(automationReport(t, env, automationID).Steps)
+}
+
+// stepCounts is the Step figures without their Revenue per recipient, which these tests do not drive
+// and whose credit closes after the send times: what the Steps sent, skipped and wait on.
+func stepCounts(figures []externalapi.AutomationStepFigures) []externalapi.AutomationStepFigures {
+	return lo.Map(figures, func(f externalapi.AutomationStepFigures, _ int) externalapi.AutomationStepFigures {
+		f.RevenuePerRecipient = externalapi.RevenuePerRecipient{}
+		return f
+	})
+}
+
+// versionStepCounts is stepCounts for the Step figures by version.
+func versionStepCounts(figures []externalapi.AutomationVersionStepFigures) []externalapi.AutomationVersionStepFigures {
+	return lo.Map(figures, func(f externalapi.AutomationVersionStepFigures, _ int) externalapi.AutomationVersionStepFigures {
+		f.RevenuePerRecipient = externalapi.RevenuePerRecipient{}
+		return f
+	})
 }
 
 // sendStep is a send Step's figures as the report gives them: none waiting, and every Skipped
@@ -256,11 +274,11 @@ func TestASendStepKeepsItsFiguresAndKeysWhenAStepIsInsertedAboveIt(t *testing.T)
 	env.RunQueuedSteps(t, stepper)
 
 	report := automationReport(t, env, fixtures.AutomationJobsEditableID)
-	assert.Equal(t, []externalapi.AutomationStepFigures{sendStep(editableEmailStepID, 2, nil)}, report.Steps)
+	assert.Equal(t, []externalapi.AutomationStepFigures{sendStep(editableEmailStepID, 2, nil)}, stepCounts(report.Steps))
 	assert.Equal(t, []externalapi.AutomationVersionStepFigures{
 		versionSendStep(1, editableEmailStepID, 1, nil),
 		versionSendStep(2, editableEmailStepID, 1, nil),
-	}, report.VersionSteps)
+	}, versionStepCounts(report.VersionSteps))
 	keys := env.DB.OutboundMessage.Query().
 		Where(outboundmessage.AutomationRunIDIn(early, late)).
 		Order(ent.Asc(outboundmessage.FieldID)).

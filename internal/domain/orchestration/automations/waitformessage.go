@@ -50,7 +50,7 @@ func engagementActions(e conditiontree.Engagement) []string {
 	case conditiontree.MessageOpened:
 		return []string{systemevent.EmailOpened}
 	case conditiontree.MessageClicked:
-		return events.ClickActions
+		return systemevent.ClickActions
 	}
 	return nil
 }

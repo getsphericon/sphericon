@@ -140,10 +140,11 @@ func (UnimplementedHandler) AutomationsPublish(ctx context.Context, req *Revisio
 
 // AutomationsReport implements Automations_report operation.
 //
-// Read the report: the engagement of the automation's emails over its whole history, and its results
-// over a period of Report days in the Workspace time zone (entered, completed, goal_reached, exited
-// and failed enrollments, their average duration and the revenue credited), each with the period just
-// before it. Needs the automations:read scope.
+// Read the report: the engagement of the automation's emails over its whole history, the orders and
+// revenue credited to it and its Revenue per recipient, and its results over a period of Report days
+// in the Workspace time zone (entered, completed, goal_reached, exited and failed enrollments, their
+// average duration and the revenue credited), each with the period just before it. Needs the
+// automations:read scope.
 //
 // GET /automations/{id}/report
 func (UnimplementedHandler) AutomationsReport(ctx context.Context, params AutomationsReportParams) (r *AutomationReport, _ error) {
@@ -257,7 +258,8 @@ func (UnimplementedHandler) BroadcastsList(ctx context.Context, params Broadcast
 
 // BroadcastsReport implements Broadcasts_report operation.
 //
-// Read the delivery report: sent, skipped, failed, opened and clicked counts.
+// Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue
+// credited to the broadcast and its Revenue per recipient.
 //
 // GET /broadcasts/{id}/report
 func (UnimplementedHandler) BroadcastsReport(ctx context.Context, params BroadcastsReportParams) (r *BroadcastReport, _ error) {

@@ -44,6 +44,9 @@ type Report struct {
 	// Revenue is the Orders credited to the Automation and their net revenue in the Reporting
 	// currency (ADR 0064), nil Currency until it is chosen.
 	Revenue orders.Revenue
+	// RevenuePerRecipient is Revenue over the Automation's tracked messages on every Channel, live
+	// and pruned (ADR 0191).
+	RevenuePerRecipient orders.PerRecipient
 	// Links counts the clicks by link, most clicked first.
 	Links []linkclick.Clicks
 	// Results is what the Enrollments did over the period and the period before it.
@@ -82,13 +85,16 @@ type PathFigures struct {
 // it: a skip moves the Enrollment on (ADR 0081), so the report shows each Step's skips, by their
 // Skipped reason, and the active Enrollments whose send there waits now, by the cause of its latest
 // Deferral (ADR 0178). Both name every reason and cause of the closed lists. SingleZone counts the
-// sent messages a Sending window judged by a single zone (ADR 0134).
+// sent messages a Sending window judged by a single zone (ADR 0134). RevenuePerRecipient is the
+// revenue credited to clicks of the Step's messages over its tracked messages, live and pruned (ADR
+// 0191).
 type StepFigures struct {
-	StepID          automationstep.ID
-	Sent, Skipped   int
-	SkippedByReason []closedset.Count[skipreason.Reason]
-	WaitingByCause  []closedset.Count[deferralcause.Cause]
-	SingleZone      int
+	StepID              automationstep.ID
+	Sent, Skipped       int
+	SkippedByReason     []closedset.Count[skipreason.Reason]
+	WaitingByCause      []closedset.Count[deferralcause.Cause]
+	SingleZone          int
+	RevenuePerRecipient orders.PerRecipient
 }
 
 // VersionStepFigures is StepFigures for one send Step of one version; Version is the version's
@@ -143,6 +149,10 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, p Report
 	if err != nil {
 		return Report{}, err
 	}
+	tracked, err := trackedOf(ctx, s, []int64{id})
+	if err != nil {
+		return Report{}, err
+	}
 	results, err := m.resultsOf(ctx, s, id, p)
 	if err != nil {
 		return Report{}, err
@@ -157,6 +167,7 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, p Report
 	report := Report{
 		EventsRetentionDays: events.RetentionDays(m.eventsRetention),
 		Clicks:              linkclick.Total(links), Links: links, Revenue: revenue.Of(id), Results: results,
+		RevenuePerRecipient: revenue.PerRecipient(tracked.Where(sentBy(id)), id),
 	}
 	for _, row := range opens {
 		if row.Machine {
@@ -172,7 +183,11 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, p Report
 	if err := addPruned(ctx, s, id, &report, sent); err != nil {
 		return Report{}, err
 	}
-	if err := stepFiguresOf(ctx, s, id, sent, &report); err != nil {
+	stepAmounts, err := m.revenues.CreditedToAutomationSteps(ctx, s, id)
+	if err != nil {
+		return Report{}, err
+	}
+	if err := stepFiguresOf(ctx, s, id, sent, tracked, stepAmounts, &report); err != nil {
 		return Report{}, err
 	}
 	taken, err := pathsTaken(ctx, s, id)
@@ -241,12 +256,6 @@ func wentOnByStep(ctx context.Context, s *ent.Scoped, id int64, w reportday.Wind
 	return figures, nil
 }
 
-// versionStep names a send Step of one version: the version's row id and the Step's id.
-type versionStep struct {
-	versionID int64
-	stepID    automationstep.ID
-}
-
 // sentSkipped is what a send Step sent and skipped, its skips by reason, the active Enrollments
 // whose send waits there now by cause, and the sent messages a Sending window judged by a single
 // zone.
@@ -295,7 +304,7 @@ func (c *sentSkipped) wait(cause deferralcause.Cause, n int) {
 
 // addPruned adds to the report what the Automation's pruned messages counted (ADR 0143): their
 // delivery stamps and, into sent, their sent and skipped, by reason too, by version and Step id.
-func addPruned(ctx context.Context, s *ent.Scoped, id int64, report *Report, sent map[versionStep]*sentSkipped) error {
+func addPruned(ctx context.Context, s *ent.Scoped, id int64, report *Report, sent map[automationstep.VersionStep]*sentSkipped) error {
 	pruned, err := s.AutomationFigure().Query().Where(automationfigure.AutomationID(id)).WithSkips().All(ctx)
 	if err != nil {
 		return err
@@ -305,7 +314,7 @@ func addPruned(ctx context.Context, s *ent.Scoped, id int64, report *Report, sen
 		report.Bounced += f.Bounced
 		report.Complained += f.Complained
 		report.Captured += f.Captured
-		c := countsOf(sent, versionStep{versionID: f.VersionID, stepID: f.StepID})
+		c := countsOf(sent, automationstep.VersionStep{VersionID: f.VersionID, StepID: f.StepID})
 		skippedBy := lo.SliceToMap(f.Edges.Skips, func(k *ent.AutomationFigureSkip) (skipreason.Reason, int) { return k.Reason, k.Count })
 		c.add(&sentSkipped{sent: f.Sent, skipped: f.Skipped, singleZone: f.SingleZone, skippedBy: skippedBy})
 	}
@@ -313,7 +322,7 @@ func addPruned(ctx context.Context, s *ent.Scoped, id int64, report *Report, sen
 }
 
 // countsOf is the counts of the Step in sent, added at zero when it has none yet.
-func countsOf(sent map[versionStep]*sentSkipped, k versionStep) *sentSkipped {
+func countsOf(sent map[automationstep.VersionStep]*sentSkipped, k automationstep.VersionStep) *sentSkipped {
 	c := sent[k]
 	if c == nil {
 		c = &sentSkipped{}
@@ -324,7 +333,7 @@ func countsOf(sent map[versionStep]*sentSkipped, k versionStep) *sentSkipped {
 
 // sentByStep counts the Automation's sent and skipped Outbound messages by the version and the
 // Step id that sent them, on every Channel, the skipped ones by their Skipped reason too.
-func sentByStep(ctx context.Context, s *ent.Scoped, id int64) (map[versionStep]*sentSkipped, error) {
+func sentByStep(ctx context.Context, s *ent.Scoped, id int64) (map[automationstep.VersionStep]*sentSkipped, error) {
 	var rows []struct {
 		VersionID int64                  `json:"automation_version_id"`
 		StepID    automationstep.ID      `json:"automation_step_id"`
@@ -344,9 +353,9 @@ func sentByStep(ctx context.Context, s *ent.Scoped, id int64) (map[versionStep]*
 	if err != nil {
 		return nil, err
 	}
-	sent := map[versionStep]*sentSkipped{}
+	sent := map[automationstep.VersionStep]*sentSkipped{}
 	for _, r := range rows {
-		c := countsOf(sent, versionStep{versionID: r.VersionID, stepID: r.StepID})
+		c := countsOf(sent, automationstep.VersionStep{VersionID: r.VersionID, StepID: r.StepID})
 		if r.Status == outboundmessage.StatusSent {
 			c.sent += r.Count
 			c.singleZone += r.Single
@@ -362,7 +371,7 @@ func sentByStep(ctx context.Context, s *ent.Scoped, id int64) (map[versionStep]*
 // waitingByStep counts into sent the Automation's active Enrollments whose send waits now (ADR
 // 0178), by the version and the Step id they stand on and the cause of the latest Deferral there:
 // the move off the Step and the end of the Enrollment clear it.
-func waitingByStep(ctx context.Context, s *ent.Scoped, id int64, sent map[versionStep]*sentSkipped) error {
+func waitingByStep(ctx context.Context, s *ent.Scoped, id int64, sent map[automationstep.VersionStep]*sentSkipped) error {
 	var rows []struct {
 		VersionID int64               `json:"version_id"`
 		StepID    automationstep.ID   `json:"current_step_id"`
@@ -383,17 +392,24 @@ func waitingByStep(ctx context.Context, s *ent.Scoped, id int64, sent map[versio
 		return err
 	}
 	for _, r := range rows {
-		countsOf(sent, versionStep{versionID: r.VersionID, stepID: r.StepID}).wait(r.Cause, r.Count)
+		countsOf(sent, automationstep.VersionStep{VersionID: r.VersionID, StepID: r.StepID}).wait(r.Cause, r.Count)
 	}
 	return nil
 }
 
 // stepFiguresOf sets the report's Steps and VersionSteps from what each version's send Steps
-// sent: per version in version order, then each Step's place in its version, a Step the version
-// no longer holds after the ones it does; and summed by Step id, in the order of the newest version
-// that had each Step.
-func stepFiguresOf(ctx context.Context, s *ent.Scoped, id int64, sent map[versionStep]*sentSkipped, report *Report) error {
-	versionIDs := lo.Uniq(lo.Map(lo.Keys(sent), func(k versionStep, _ int) int64 { return k.versionID }))
+// sent and earned: per version in version order, then each Step's place in its version, a Step the
+// version no longer holds after the ones it does; and summed by Step id, in the order of the newest
+// version that had each Step.
+//
+// A Step's Revenue per recipient (ADR 0191) is keyed as its figures are (ADR 0122): what the Orders
+// module counts of the credits that name the Step's version and id (amounts), over the tracked
+// messages the Step sent in that version, live and pruned (tracked). A Step's figure by its id is
+// that of every version that had it together.
+func stepFiguresOf(ctx context.Context, s *ent.Scoped, id int64, sent map[automationstep.VersionStep]*sentSkipped,
+	tracked trackedSends, amounts orders.Amounts[automationstep.VersionStep], report *Report,
+) error {
+	versionIDs := lo.Uniq(lo.Map(lo.Keys(sent), func(k automationstep.VersionStep, _ int) int64 { return k.VersionID }))
 	versions, err := s.AutomationVersion().Query().
 		Where(automationversion.AutomationID(id), automationversion.IDIn(versionIDs...)).
 		Order(ent.Asc(automationversion.FieldVersion)).
@@ -402,36 +418,44 @@ func stepFiguresOf(ctx context.Context, s *ent.Scoped, id int64, sent map[versio
 		return err
 	}
 	// Each version's send Steps, in their place in it.
-	byVersion := make([][]versionStep, 0, len(versions))
+	byVersion := make([][]automationstep.VersionStep, 0, len(versions))
 	report.VersionSteps = []VersionStepFigures{}
 	for _, v := range versions {
 		place := map[automationstep.ID]int{}
 		for pos, st := range automationstep.All(v.Steps) {
 			place[st.ID] = pos
 		}
-		keys := lo.Filter(lo.Keys(sent), func(k versionStep, _ int) bool { return k.versionID == v.ID })
-		slices.SortFunc(keys, func(a, b versionStep) int {
-			return cmp.Or(cmp.Compare(placeOf(place, a.stepID), placeOf(place, b.stepID)), cmp.Compare(a.stepID, b.stepID))
+		keys := lo.Filter(lo.Keys(sent), func(k automationstep.VersionStep, _ int) bool { return k.VersionID == v.ID })
+		slices.SortFunc(keys, func(a, b automationstep.VersionStep) int {
+			return cmp.Or(cmp.Compare(placeOf(place, a.StepID), placeOf(place, b.StepID)), cmp.Compare(a.StepID, b.StepID))
 		})
 		byVersion = append(byVersion, keys)
 		for _, k := range keys {
-			report.VersionSteps = append(report.VersionSteps, VersionStepFigures{Version: v.Version, StepFigures: sent[k].figures(k.stepID)})
+			figures := sent[k].figures(k.StepID)
+			figures.RevenuePerRecipient = amounts.PerRecipient(tracked.Of(sendersOf(id, k)...), k)
+			report.VersionSteps = append(report.VersionSteps, VersionStepFigures{Version: v.Version, StepFigures: figures})
 		}
 	}
 	var order []automationstep.ID
 	sums := map[automationstep.ID]*sentSkipped{}
+	versionsOf := map[automationstep.ID][]automationstep.VersionStep{}
 	for _, keys := range slices.Backward(byVersion) {
 		for _, k := range keys {
-			sum, ok := sums[k.stepID]
+			sum, ok := sums[k.StepID]
 			if !ok {
 				sum = &sentSkipped{}
-				sums[k.stepID] = sum
-				order = append(order, k.stepID)
+				sums[k.StepID] = sum
+				order = append(order, k.StepID)
 			}
 			sum.add(sent[k])
+			versionsOf[k.StepID] = append(versionsOf[k.StepID], k)
 		}
 	}
-	report.Steps = lo.Map(order, func(stepID automationstep.ID, _ int) StepFigures { return sums[stepID].figures(stepID) })
+	report.Steps = lo.Map(order, func(stepID automationstep.ID, _ int) StepFigures {
+		figures := sums[stepID].figures(stepID)
+		figures.RevenuePerRecipient = amounts.PerRecipient(tracked.Of(sendersOf(id, versionsOf[stepID]...)...), versionsOf[stepID]...)
+		return figures
+	})
 	return nil
 }
 

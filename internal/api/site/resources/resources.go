@@ -407,6 +407,10 @@ type Converter interface {
 	// goverter:autoMap Credited
 	// goverter:map Currency ReportingCurrency
 	MessageRevenueToResource(source orders.Revenue) siteapi.MessageRevenue
+	// Revenue per recipient (ADR 0191) with the figures it is computed from: the value is in minor
+	// units, unrounded, and null with no Reporting currency or no tracked message.
+	// goverter:map Currency ReportingCurrency
+	RevenuePerRecipientToResource(source orders.PerRecipient) siteapi.RevenuePerRecipient
 	AutomationReportToResource(source automations.Report) siteapi.AutomationReport
 	// goverter:autoMap StepFigures
 	AutomationVersionStepFiguresToResource(source automations.VersionStepFigures) siteapi.AutomationVersionStepFigures
@@ -466,7 +470,8 @@ type Converter interface {
 	BroadcastStatsToResource(source broadcasts.Figures) siteapi.SiteBroadcastStats
 
 	// The figures of a Broadcast's own read: its stats, as BroadcastStatsToResource maps them, and
-	// the machine count beside them, which no list reads (ADR 0189).
+	// the machine count and what the Broadcast earned beside them, which no list reads (ADR 0189,
+	// ADR 0191).
 	// goverter:autoMap Figures
 	// goverter:map Figures.Recipients RecipientsTotal
 	// goverter:map Figures.Sent SentCount
@@ -486,6 +491,8 @@ type Converter interface {
 	// goverter:map Figures.SingleZone SingleZoneCount
 	// goverter:map MachineOpens.MachineOpenedCount MachineOpenedCount
 	// goverter:map MachineOpens.EventsRetentionDays EventsRetentionDays
+	// goverter:map Earned.Revenue Revenue
+	// goverter:map Earned.RevenuePerRecipient RevenuePerRecipient
 	BroadcastDetailStatsToResource(source broadcasts.DetailFigures) siteapi.SiteBroadcastDetailStats
 
 	// goverter:map Processed ProcessedCount

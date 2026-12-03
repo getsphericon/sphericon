@@ -1060,6 +1060,13 @@ model AutomationPeriodResults {
   /** The orders credited to the automation that were completed in the period, and the net change
    * of its revenue in the period: every Movement of a credited Order counts on its own day (ADR 0064) */
   revenue: MessageRevenue;
+
+  /** The period's send cohort (ADR 0191): the revenue credited to clicks of the automation's
+   * messages sent in the period, whenever its Movements are dated, refunds included, over the
+   * tracked messages sent in it; untracked messages excluded, not revenue per Contact. It differs
+   * from `revenue`, which is dated by Movements. Both sides read the messages message retention
+   * still keeps. */
+  revenuePerRecipient: RevenuePerRecipient;
 }
 
 /** How many entries into an automation were skipped, by reason */
@@ -1147,6 +1154,9 @@ model AutomationReport {
   /** Orders credited to the automation and their net revenue, over its whole history (ADR 0064) */
   revenue: MessageRevenue;
 
+  /** The automation's attributed revenue over its tracked messages on every channel, over its whole history and its pruned messages included (ADR 0191); untracked messages excluded, not revenue per Contact */
+  revenuePerRecipient: RevenuePerRecipient;
+
   /** One entry per clicked link, most clicked first */
   links: LinkClicks[];
 
@@ -1231,6 +1241,12 @@ model AutomationStepFigures {
   /** Messages sent whose Sending window judged them by a single time zone (ADR 0134): the
    * recipient could be in one zone only. Zero on a Channel with no Sending window. */
   singleZone: int32;
+
+  /** The revenue of the Orders credited to clicks of the Step's messages over its tracked messages,
+   * over every version that had the Step, its pruned messages included (ADR 0191): every
+   * Automation credit names its Step, so the Steps' amounts and tracked messages add up to the
+   * automation's `revenuePerRecipient` */
+  revenuePerRecipient: RevenuePerRecipient;
 }
 
 /** The messages one version's send Step sent */
@@ -1257,4 +1273,8 @@ model AutomationVersionStepFigures {
   /** Messages sent whose Sending window judged them by a single time zone, as in
    * AutomationStepFigures */
   singleZone: int32;
+
+  /** The revenue of the Orders credited to clicks of the version's Step's messages over its
+   * tracked messages, as in AutomationStepFigures */
+  revenuePerRecipient: RevenuePerRecipient;
 }

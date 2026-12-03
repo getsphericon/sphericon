@@ -12,10 +12,6 @@ import (
 // queries; the property is there for segment conditions.
 const MachineProperty = "machine"
 
-// ClickActions are the Events of a click on a link of a message, one per Channel that tracks them
-// (ADR 0083): what a link report counts and what Attribution credits.
-var ClickActions = []string{systemevent.EmailClicked, systemevent.TelegramClicked, systemevent.SmsClicked}
-
 // engagementChannels are the opens and the clicks, the Events a machine can make, each with the
 // Channel of the message it was made on: whose Destination's Engagement tracking consent decides
 // whether it is recorded (ADR 0120).

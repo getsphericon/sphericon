@@ -52,6 +52,18 @@ func (AutomationFigure) Fields() []ent.Field {
 		field.Int("bounced").NonNegative().Default(0),
 		field.Int("complained").NonNegative().Default(0),
 		field.Int("captured").NonNegative().Default(0),
+		// The sent messages that are not tracked: sent untracked, or whose tracking was withdrawn
+		// before the prune (ADR 0120). Sent less untracked is the Revenue per recipient's
+		// denominator (ADR 0191). 0 in what was added before they were kept, as every one of them
+		// counted as tracked.
+		field.Int("untracked").NonNegative().Default(0),
+		// When the last of the tracked sent messages was sent: the Revenue per recipient tells from
+		// it when its credit closes (ADR 0191). Each batch keeps the later of its own and the one
+		// stored. Nil while none was tracked, and in what was added before it was kept.
+		field.Time("last_tracked_sent_at").
+			Annotations(Attribute(reasonHistory)).
+			Optional().
+			Nillable(),
 	}
 }
 

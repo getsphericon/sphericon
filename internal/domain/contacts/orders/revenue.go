@@ -34,7 +34,10 @@ type Credited struct {
 // chooses it; every figure is then zero.
 type Figures struct {
 	Currency *string
-	ByID     map[int64]Credited
+	// AttributionWindowDays is the Workspace's Attribution window in force now, which tells how long
+	// a message can still earn a credit (HistoryFigures.PerRecipient).
+	AttributionWindowDays int
+	ByID                  map[int64]Credited
 }
 
 // Revenue is what one Broadcast or Automation earned, with the Reporting currency it is in: nil,
@@ -57,14 +60,16 @@ type Revenues struct{}
 // NewRevenues builds the reads of revenue.
 func NewRevenues() *Revenues { return &Revenues{} }
 
-// CreditedToBroadcasts reads the figures of the given Broadcasts in one grouped query.
-func (r *Revenues) CreditedToBroadcasts(ctx context.Context, s *ent.Scoped, ids ...int64) (Figures, error) {
-	return credited(ctx, s, ids, order.FieldBroadcastID, order.BroadcastIDIn(ids...))
+// CreditedToBroadcasts reads the figures of the given Broadcasts over their whole history, with
+// what a Revenue per recipient counts of each.
+func (r *Revenues) CreditedToBroadcasts(ctx context.Context, s *ent.Scoped, ids ...int64) (HistoryFigures, error) {
+	return history(ctx, s, ids, order.FieldBroadcastID, order.BroadcastIDIn(ids...))
 }
 
-// CreditedToAutomations reads the figures of the given Automations in one grouped query.
-func (r *Revenues) CreditedToAutomations(ctx context.Context, s *ent.Scoped, ids ...int64) (Figures, error) {
-	return credited(ctx, s, ids, order.FieldAutomationID, order.AutomationIDIn(ids...))
+// CreditedToAutomations reads the figures of the given Automations over their whole history, with
+// what a Revenue per recipient counts of each.
+func (r *Revenues) CreditedToAutomations(ctx context.Context, s *ent.Scoped, ids ...int64) (HistoryFigures, error) {
+	return history(ctx, s, ids, order.FieldAutomationID, order.AutomationIDIn(ids...))
 }
 
 // CreditedToAutomationsOver reads the figures of the given Automations from the Movements that
@@ -80,7 +85,7 @@ func credited(ctx context.Context, s *ent.Scoped, ids []int64, column string, of
 	if err != nil {
 		return Figures{}, err
 	}
-	out := Figures{Currency: ws.ReportingCurrency, ByID: make(map[int64]Credited, len(ids))}
+	out := Figures{Currency: ws.ReportingCurrency, AttributionWindowDays: ws.AttributionWindowDays, ByID: make(map[int64]Credited, len(ids))}
 	for _, id := range ids {
 		out.ByID[id] = Credited{}
 	}
