@@ -18,13 +18,8 @@ type BroadcastRecipient struct {
 	ent.Schema
 }
 
-// Annotations adds to the enum checks that a recipient's Deferral cause stands beside its release
-// moment, and since when it waits beside its cause.
 func (BroadcastRecipient) Annotations() []schema.Annotation {
-	a := TableWithEnumChecks("broadcast_recipients", BroadcastRecipient{}.Fields())
-	a.Checks["broadcast_recipients_deferral_check"] = "deferral_cause IS NULL OR deferred_until IS NOT NULL"
-	a.Checks["broadcast_recipients_deferred_since_check"] = "deferred_since IS NULL OR deferral_cause IS NOT NULL"
-	return []schema.Annotation{a}
+	return []schema.Annotation{entsql.Annotation{Table: "broadcast_recipients"}}
 }
 
 func (BroadcastRecipient) Mixin() []ent.Mixin {

@@ -123,8 +123,7 @@ func (m *Module) FindOrigin(ctx context.Context, s *ent.Scoped, id int64) (Origi
 // stamp keeps the provider's error code, nil when it gave none.
 //
 // The final report is one latch over the pair (ADR 0109): the write that sets either moment
-// matches only while both are null, and the table refuses a row with both
-// (outbound_messages_final_report_check).
+// matches only while both are null.
 func (m *Module) StampFinal(ctx context.Context, s *ent.Scoped, id int64, in StampFinalInput) error {
 	result, code, at := in.Result, in.Code, in.At
 	switch result {

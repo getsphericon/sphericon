@@ -34,12 +34,3 @@ func TestABroadcastHoldReasonOutsideTheDeclaredOnesIsRefused(t *testing.T) {
 	require.Error(t, err)
 	assert.True(t, ent.IsValidationError(err), "got %v", err)
 }
-
-func TestTheDatabaseRefusesAFailedBroadcastWithoutWhenItFailed(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	err := env.DB.Broadcast.UpdateOneID(fixtures.BroadcastSendingID).SetStatus(broadcast.StatusFailed).Exec(t.Context())
-
-	require.Error(t, err)
-	assert.True(t, ent.IsConstraintError(err), "got %v", err)
-}

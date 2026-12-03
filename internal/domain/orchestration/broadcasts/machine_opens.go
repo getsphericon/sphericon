@@ -31,8 +31,7 @@ func (m *Module) machineOpens(ctx context.Context, s *ent.Scoped, b *ent.Broadca
 	case channels.Email:
 		// The email report has a pixel to count.
 	}
-	// A Broadcast that has not begun sending has no start (broadcasts_sending_started_at_check)
-	// and no open yet.
+	// A Broadcast that has not begun sending has no start and no open yet.
 	if b.SendingStartedAt == nil {
 		out.MachineOpenedCount = new(0)
 		return out, nil

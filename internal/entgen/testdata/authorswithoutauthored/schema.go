@@ -4,7 +4,6 @@ package authorswithoutauthored
 
 import (
 	"entgo.io/ent"
-	entschema "entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 
@@ -48,8 +47,4 @@ type ThingAuthor struct{ ent.Schema }
 
 func (ThingAuthor) Mixin() []ent.Mixin {
 	return []ent.Mixin{schema.TimeMixin{}, schema.WorkspaceMixin{Ref: "thing_authors"}, schema.AuthorMixin{Of: Thing.Type}}
-}
-
-func (ThingAuthor) Annotations() []entschema.Annotation {
-	return []entschema.Annotation{schema.AuthorTable("thing_authors")}
 }

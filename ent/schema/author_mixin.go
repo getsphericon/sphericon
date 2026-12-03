@@ -67,7 +67,7 @@ const (
 // A User and a token are referenced while they exist and set null when they go; their names, and a
 // Connection's client's self-declared name and host, are snapshots taken at the write, so a review
 // still names an author whose User was deleted or whose token was revoked. The entity takes
-// TimeMixin and WorkspaceMixin beside it, and its table's checks are AuthorTable's.
+// TimeMixin and WorkspaceMixin beside it.
 type AuthorMixin struct {
 	mixin.Schema
 
@@ -178,22 +178,6 @@ func (m AuthorMixin) Indexes() []ent.Index {
 // Annotations declare the marker of an author table: the object whose authors it keeps.
 func (m AuthorMixin) Annotations() []schema.Annotation {
 	return []schema.Annotation{AuthorsOf{Entity: m.object()}}
-}
-
-// AuthorTable is the checks of an author table: its kind's enum, and the names each kind carries,
-// keyed on the snapshots and never on the references, which a deletion sets null.
-func AuthorTable(table string) entsql.Annotation {
-	a := TableWithEnumChecks(table, []ent.Field{field.Enum(AuthorKindColumn).GoType(authorkind.Kind(""))})
-	a.Checks[table+"_names_check"] = variantCheck(AuthorKindColumn, authorNames)
-	return a
-}
-
-// authorNames is what each kind of author names (ADR 0132): a User; a token, with its User for a
-// Personal token; a Connection with its User, its token and its client.
-var authorNames = []variant{
-	{value: string(authorkind.User), required: []string{AuthorUserNameColumn}},
-	{value: string(authorkind.APIToken), required: []string{AuthorTokenNameColumn}, optional: []string{AuthorUserNameColumn}},
-	{value: string(authorkind.Connection), required: []string{AuthorUserNameColumn, AuthorTokenNameColumn, "client_name"}, optional: []string{"client_host"}},
 }
 
 var camelBoundary = regexp.MustCompile(`([a-z0-9])([A-Z])`)

@@ -375,24 +375,6 @@ func TestClaimRecordsTheRefOfItsKindOnTheMessage(t *testing.T) {
 	}
 }
 
-// The database refuses a message that claims one surface and points at another's record, whatever
-// code writes it (outbound_messages_provenance_check).
-func TestTheDatabaseRefusesAMessageOfOneKindWithAnotherKindsRecord(t *testing.T) {
-	env := testhelper.Setup(t)
-	// test writes: the refused insert is the operation under test.
-	err := env.DB.Scoped(fixtures.AcmeID).OutboundMessage().Create().
-		SetKind(outboundmessage.KindAutomation).
-		SetIdempotencyKey("mixed").
-		SetChannel(channels.Email).
-		SetAutomationID(fixtures.AutomationWelcomeSeriesID).
-		SetAutomationVersionID(fixtures.AutomationWelcomeSeriesVersionID).
-		SetAutomationStepID("8cdd0b49-43f8-527f-8de5-aa77c9a36138").
-		SetBroadcastID(fixtures.BroadcastSentID).
-		Exec(t.Context())
-	require.Error(t, err)
-	assert.True(t, ent.IsConstraintError(err), "a constraint refuses it: %v", err)
-}
-
 func TestClaimErrors(t *testing.T) {
 	ctx := t.Context()
 

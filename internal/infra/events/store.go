@@ -46,8 +46,8 @@ func storeEvent(ctx context.Context, client *ent.Client, env Envelope, p Project
 		SetNillableAutomationID(lo.EmptyableToPtr(p.AutomationID)).
 		SetNillableURL(lo.EmptyableToPtr(p.URL)).
 		SetNillableVisitorID(lo.EmptyableToPtr(p.VisitorID)).
-		// The address is in its Email case, as every stored address is (the CHECK refuses one
-		// that is not), so a lookup by address (an erasure) finds it whatever case it came in.
+		// The address is in its Email case, as every stored address is, so a lookup by address (an
+		// erasure) finds it whatever case it came in.
 		SetNillableEmail(lo.EmptyableToPtr(emailcase.Of(p.Email))).
 		SetNillablePhone(lo.EmptyableToPtr(p.Phone)).
 		// Envelope.SourceID is never empty: the DedupKey, else the envelope's own id.

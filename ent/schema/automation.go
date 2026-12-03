@@ -1,8 +1,6 @@
 package schema
 
 import (
-	"slices"
-
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
@@ -22,7 +20,7 @@ type Automation struct {
 
 func (Automation) Annotations() []schema.Annotation {
 	return []schema.Annotation{
-		TableWithEnumChecks("automations", slices.Concat(Automation{}.Fields(), VersionedMixin{}.Fields())),
+		entsql.Annotation{Table: "automations"},
 		Audited{Action: "automation", NameField: NameColumn},
 	}
 }

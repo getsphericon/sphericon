@@ -65,8 +65,6 @@ type entity struct {
 	version      *gen.Type
 	versionOwner *gen.Field
 	refs         []ScopedRef
-	// checks are the CHECK constraints of its table, by name.
-	checks map[string]string
 }
 
 // fieldAnnotations are the annotations of one field, decoded into their ent/schema types.
@@ -125,9 +123,6 @@ func (c *checker) add(p Problem) { c.problems = append(c.problems, p) }
 // classify reads the kind of n from its markers and its structure.
 func (c *checker) classify(n *gen.Type) *entity {
 	e := &entity{node: n}
-	if table, ok := decode[entsql.Annotation](c, n.Name, n.Annotations); ok {
-		e.checks = table.Checks
-	}
 	e.kind.WorkspaceOwned = marked(n, schema.WorkspaceOwned{})
 	e.kind.Archivable = marked(n, schema.Archivable{})
 	e.kind.Discardable = marked(n, schema.Discardable{})

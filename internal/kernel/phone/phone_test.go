@@ -69,7 +69,7 @@ func TestNormalizeOfANormalizedNumberIsItself(t *testing.T) {
 	}
 }
 
-// Every number Normalize returns is in E164Pattern, the form the database checks: the example number
+// Every number Normalize returns is in E164Pattern: the example number
 // of every region the library knows, read as given and read nationally with its region.
 func TestNormalizeReturnsTheE164Pattern(t *testing.T) {
 	got := normalizedExamples()

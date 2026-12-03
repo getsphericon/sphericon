@@ -4,7 +4,6 @@ package kinds
 import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/entsql"
-	entschema "entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
@@ -86,10 +85,6 @@ func (Definition) Fields() []ent.Field {
 	return []ent.Field{
 		field.String("name"),
 	}
-}
-
-func (Definition) Annotations() []entschema.Annotation {
-	return []entschema.Annotation{schema.TableWithEnumChecks("definitions", schema.VersionedMixin{}.Fields())}
 }
 
 type DefinitionVersion struct{ ent.Schema }

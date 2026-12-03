@@ -1,15 +1,11 @@
 package schema
 
 import (
-	"fmt"
-
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
-
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 )
 
 // ControlGroupPeriod is one period of a Workspace's Control group (ADR 0163): while it is open
@@ -24,12 +20,7 @@ type ControlGroupPeriod struct {
 }
 
 func (ControlGroupPeriod) Annotations() []schema.Annotation {
-	a := TableWithEnumChecks("control_group_periods", ControlGroupPeriod{}.Fields())
-	// A share of 1 to 20% of the Contacts (ADR 0163).
-	a.Checks["control_group_periods_share_check"] = fmt.Sprintf("share BETWEEN %d AND %d", bounds.ControlGroupShareMin, bounds.ControlGroupShareMax)
-	// A period ends after it starts.
-	a.Checks["control_group_periods_ended_at_check"] = "ended_at IS NULL OR ended_at >= started_at"
-	return []schema.Annotation{a}
+	return []schema.Annotation{entsql.Annotation{Table: "control_group_periods"}}
 }
 
 func (ControlGroupPeriod) Mixin() []ent.Mixin {

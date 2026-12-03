@@ -2,6 +2,7 @@ package schema
 
 import (
 	"entgo.io/ent"
+	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
@@ -23,17 +24,8 @@ type ConsentStamp struct {
 	ent.Schema
 }
 
-// Annotations checks what the comments of the columns say: a bot's number comes with the bot and
-// only on a stamped opt-out, and a Confirmation's and an Engagement tracking consent's time only on
-// the `everything` source.
 func (ConsentStamp) Annotations() []schema.Annotation {
-	a := WithLowerCheck(TableWithEnumChecks("consent_stamps", ConsentStamp{}.Fields()), "destination")
-	a.Checks["consent_stamps_sequence_check"] = "(opt_out_integration_id IS NULL) = (opt_out_sequence IS NULL) AND " +
-		"(opt_out_occurred_at IS NOT NULL OR opt_out_integration_id IS NULL)"
-	a.Checks["consent_stamps_confirmation_check"] = "sending_source = 'everything' OR confirmation_occurred_at IS NULL"
-	a.Checks["consent_stamps_engagement_tracking_check"] = "sending_source = 'everything' OR engagement_tracking_occurred_at IS NULL"
-	a.Checks["consent_stamps_sms_hash_check"] = "channel <> 'sms' OR destination ~ '^[0-9a-f]{64}$'"
-	return []schema.Annotation{a}
+	return []schema.Annotation{entsql.Annotation{Table: "consent_stamps"}}
 }
 
 func (ConsentStamp) Mixin() []ent.Mixin {

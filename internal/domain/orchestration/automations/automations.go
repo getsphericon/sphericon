@@ -808,7 +808,7 @@ func sameTrigger(a, b Trigger) bool {
 }
 
 // triggerColumns are the columns of a version that hold the Trigger: an Event Trigger's action and
-// filter, and a date Trigger's date with an empty action (automation_versions_trigger_kind_check).
+// filter, and a date Trigger's date with an empty action.
 func triggerColumns(t Trigger) (action string, filter *conditiontree.EventFilter, date *datetrigger.Date) {
 	switch t := t.(type) {
 	case EventTrigger:

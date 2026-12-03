@@ -58,10 +58,6 @@ func (ThingAuthor) Mixin() []ent.Mixin {
 	return []ent.Mixin{schema.TimeMixin{}, schema.WorkspaceMixin{Ref: "thing_authors"}, schema.AuthorMixin{Of: Thing.Type}}
 }
 
-func (ThingAuthor) Annotations() []entschema.Annotation {
-	return []entschema.Annotation{schema.AuthorTable("thing_authors")}
-}
-
 // Part names an edge it does not have.
 type Part struct{ ent.Schema }
 

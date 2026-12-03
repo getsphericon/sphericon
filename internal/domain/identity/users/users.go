@@ -138,7 +138,7 @@ func (a *Module) User(ctx context.Context, id int64) (*ent.User, error) {
 }
 
 // UserByEmail loads a User by login email, whatever its case (an ent NotFound error when none):
-// the address is put in Email case, the case a CHECK keeps every stored email in (ADR 0107).
+// the address is put in Email case, the case every stored email is in (ADR 0107).
 func (a *Module) UserByEmail(ctx context.Context, email string) (*ent.User, error) {
 	return a.UserByEmailIn(ctx, a.ent, email)
 }

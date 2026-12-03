@@ -17,8 +17,7 @@ type StartToken struct {
 }
 
 func (StartToken) Annotations() []schema.Annotation {
-	a := entsql.Annotation{Table: "start_tokens", Checks: map[string]string{"start_tokens_owner_check": ownerCheck}}
-	return []schema.Annotation{a}
+	return []schema.Annotation{entsql.Annotation{Table: "start_tokens"}}
 }
 
 func (StartToken) Mixin() []ent.Mixin {
@@ -30,7 +29,7 @@ func (StartToken) Fields() []ent.Field {
 		field.Int64("id").Immutable(),
 		field.Int64("integration_id").
 			Immutable(),
-		// Exactly one of the two owners (start_tokens_owner_check).
+		// Exactly one of the two owners.
 		field.Int64("contact_id").
 			Optional().
 			Nillable().

@@ -1,15 +1,12 @@
 package schema
 
 import (
-	"fmt"
-	"strings"
-
 	"entgo.io/ent"
+	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/localcalendar"
 )
@@ -37,22 +34,7 @@ var SendingWindowDays = func() []string {
 }()
 
 func (SendingWindow) Annotations() []schema.Annotation {
-	a := WithFormatCheck(TableWithEnumChecks("sending_windows", SendingWindow{}.Fields()), "country", bounds.CountryCodePattern)
-	// Email and Telegram are outside the Sending window (ADR 0134): only a phone Channel has one,
-	// and a country's rows are a phone Channel's anyway.
-	a.Checks["sending_windows_phone_channel_check"] = "channel = 'sms'"
-	open := make([]string, 0, len(SendingWindowDays))
-	for _, day := range SendingWindowDays {
-		opens, closes := day+"_opens", day+"_closes"
-		// A day is closed (both null) or open from a minute of the day to a later one, midnight
-		// at its end at most.
-		a.Checks["sending_windows_"+day+"_check"] = "(" + opens + " IS NULL) = (" + closes + " IS NULL) AND " +
-			fmt.Sprintf("%s >= %d AND %s < %s AND %s <= %d", opens, bounds.MinuteOfDayMin, opens, closes, closes, bounds.MinuteOfDayMax)
-		open = append(open, opens+" IS NOT NULL")
-	}
-	// A window that never opens in a week would hold its messages for ever.
-	a.Checks["sending_windows_opens_check"] = strings.Join(open, " OR ")
-	return []schema.Annotation{a}
+	return []schema.Annotation{entsql.Annotation{Table: "sending_windows"}}
 }
 
 func (SendingWindow) Mixin() []ent.Mixin {

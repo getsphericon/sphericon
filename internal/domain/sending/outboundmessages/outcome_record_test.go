@@ -62,33 +62,3 @@ func TestASkippedReasonOutsideTheListIsRefused(t *testing.T) {
 	require.Error(t, err)
 	assert.True(t, ent.IsValidationError(err), "got %v", err)
 }
-
-func TestTheDatabaseRefusesASkippedMessageWithoutItsReason(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	err := env.DB.OutboundMessage.UpdateOneID(fixtures.OutboundMessageStaleClaimID).
-		SetStatus(outboundmessage.StatusSkipped).Exec(t.Context())
-
-	require.Error(t, err)
-	assert.True(t, ent.IsConstraintError(err), "got %v", err)
-}
-
-func TestTheDatabaseRefusesAFailureOnAMessageThatDidNotFail(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	err := env.DB.OutboundMessage.UpdateOneID(fixtures.OutboundMessageWelcomeID).
-		SetFailure("550 mailbox unavailable").Exec(t.Context())
-
-	require.Error(t, err)
-	assert.True(t, ent.IsConstraintError(err), "got %v", err)
-}
-
-func TestTheDatabaseRefusesASkippedReasonOnAMessageThatWasNotSkipped(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	err := env.DB.OutboundMessage.UpdateOneID(fixtures.OutboundMessageWelcomeID).
-		SetSkippedReason(skipreason.Suppressed).Exec(t.Context())
-
-	require.Error(t, err)
-	assert.True(t, ent.IsConstraintError(err), "got %v", err)
-}

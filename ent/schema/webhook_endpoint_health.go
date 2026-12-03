@@ -2,6 +2,7 @@ package schema
 
 import (
 	"entgo.io/ent"
+	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
@@ -20,7 +21,7 @@ type WebhookEndpointHealth struct {
 
 func (WebhookEndpointHealth) Annotations() []schema.Annotation {
 	return []schema.Annotation{
-		TableWithEnumChecks("webhook_endpoint_health", WebhookEndpointHealth{}.Fields()),
+		entsql.Annotation{Table: "webhook_endpoint_health"},
 	}
 }
 

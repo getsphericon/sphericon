@@ -2,6 +2,7 @@ package schema
 
 import (
 	"entgo.io/ent"
+	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
 )
@@ -15,7 +16,7 @@ type EmailTemplateAuthor struct {
 }
 
 func (EmailTemplateAuthor) Annotations() []schema.Annotation {
-	return []schema.Annotation{AuthorTable("email_template_authors")}
+	return []schema.Annotation{entsql.Annotation{Table: "email_template_authors"}}
 }
 
 func (EmailTemplateAuthor) Mixin() []ent.Mixin {

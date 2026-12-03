@@ -2,6 +2,7 @@ package schema
 
 import (
 	"entgo.io/ent"
+	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
@@ -17,7 +18,7 @@ type WebhookAttempt struct {
 
 func (WebhookAttempt) Annotations() []schema.Annotation {
 	return []schema.Annotation{
-		TableWithEnumChecks("webhook_attempt", WebhookAttempt{}.Fields()),
+		entsql.Annotation{Table: "webhook_attempt"},
 	}
 }
 

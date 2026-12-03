@@ -30,7 +30,7 @@ type Event struct {
 
 func (Event) Annotations() []schema.Annotation {
 	return []schema.Annotation{
-		WithLowerCheck(TableWithEnumChecks("events", Event{}.Fields()), "email"),
+		entsql.Annotation{Table: "events"},
 	}
 }
 

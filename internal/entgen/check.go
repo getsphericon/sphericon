@@ -31,9 +31,6 @@ const (
 	// RuleVersionedFields: a Versioned definition has a name and a revision, which its
 	// VersionState carries.
 	RuleVersionedFields Rule = "versioned-fields"
-	// RuleEnumWithoutCheck: every enum field has the CHECK constraint named after its table and
-	// column (schema.EnumCheckName), which lists its values.
-	RuleEnumWithoutCheck Rule = "enum-without-check"
 	// RuleGivenUpNotBool: a field a Discard gives up (schema.GivenUpOnDiscard) is a bool.
 	RuleGivenUpNotBool Rule = "given-up-not-bool"
 	// RuleGivenUpWithoutDiscard: schema.GivenUpOnDiscard is on a Workspace-owned discardable entity,
@@ -184,10 +181,6 @@ func (c *checker) checkField(n *gen.Type, e *entity, f *gen.Field) {
 		c.add(Problem{Entity: n.Name, Field: f.Name, Rule: rule, Message: message})
 	}
 	c.checkForm(f, a, problem)
-	if _, checked := e.checks[schema.EnumCheckName(n.Table(), f.StorageKey())]; f.IsEnum() && !checked {
-		problem(RuleEnumWithoutCheck, fmt.Sprintf("an enum field is checked by the CHECK constraint %s: annotate the entity with "+
-			"schema.TableWithEnumChecks(%q, ...) over its fields and its mixins' enums", schema.EnumCheckName(n.Table(), f.StorageKey()), n.Table()))
-	}
 	if a.givenUp && !f.IsBool() {
 		problem(RuleGivenUpNotBool, "a field a Discard gives up (schema.GivenUpOnDiscard) is a bool, which the Discard sets to false")
 	}

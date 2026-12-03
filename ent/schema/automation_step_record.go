@@ -26,28 +26,8 @@ type AutomationStepRecord struct {
 	ent.Schema
 }
 
-// Annotations adds to the enum checks that only a left Step record has an outcome (one the
-// Enrollment ended on through an exit, a goal, a failure or an unsubscribe is left with none),
-// that only a skipped Step says why, and that a Wait until either waits or went on at once.
 func (AutomationStepRecord) Annotations() []schema.Annotation {
-	a := TableWithEnumChecks("automation_step_records", AutomationStepRecord{}.Fields())
-	a.Checks["automation_step_records_left_check"] = "outcome IS NULL OR left_at IS NOT NULL"
-	a.Checks["automation_step_records_reason_check"] = "outcome IS NOT NULL OR skip_reason IS NULL"
-	a.Checks["automation_step_records_skipped_check"] = variantCheck("outcome", stepOutcome)
-	a.Checks["automation_step_records_wait_check"] = "due_at IS NULL OR went_on IS NULL"
-	a.Checks["automation_step_records_awaited_check"] = "(awaited_event_id IS NULL) = (awaited_action IS NULL)"
-	a.Checks["automation_step_records_http_body_check"] = "http_body IS NULL OR (http_status IS NOT NULL AND http_dropped IS NULL)"
-	return []schema.Annotation{a}
-}
-
-// stepOutcome is the column that explains each outcome: a skipped Step its reason, a fork the
-// path it sent the Enrollment down and, at a Branch, each path's outcome and, at a Wait for event
-// that arrived on an Event, the copy of that Event; an HTTP step that is done, the response it kept
-// and why it dropped the body.
-var stepOutcome = []variant{
-	{value: "done", optional: []string{"http_status", "http_body", "http_dropped"}},
-	{value: "skipped", required: []string{"skip_reason"}},
-	{value: "path", required: []string{"path_id"}, optional: []string{"path_outcomes", "awaited_event_id", "awaited_action", "awaited_properties"}},
+	return []schema.Annotation{entsql.Annotation{Table: "automation_step_records"}}
 }
 
 func (AutomationStepRecord) Mixin() []ent.Mixin {

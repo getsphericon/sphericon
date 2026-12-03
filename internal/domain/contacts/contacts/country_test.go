@@ -6,11 +6,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -44,28 +42,6 @@ func TestEveryWriteReadsTheCountryAsAnISOCode(t *testing.T) {
 			var refusal *validation.RefusalError
 			require.ErrorAs(t, err, &refusal)
 			assert.Equal(t, "country", refusal.Field())
-		})
-	}
-}
-
-// The database refuses a phone or a country a write did not normalise, whatever code writes it
-// (contacts_phone_format, contacts_country_format).
-func TestTheDatabaseRefusesAnUnnormalisedPhoneOrCountry(t *testing.T) {
-	for name, change := range map[string]func(c *ent.ContactScopedCreate){
-		"a phone with punctuation": func(c *ent.ContactScopedCreate) { c.SetPhone("+1 (415) 555-0100") },
-		"a local phone":            func(c *ent.ContactScopedCreate) { c.SetPhone("4155550100") },
-		"a lower-case country":     func(c *ent.ContactScopedCreate) { c.SetCountry("de") },
-	} {
-		t.Run(name, func(t *testing.T) {
-			env := testhelper.Setup(t)
-			err := env.Bus.WithinTx(t.Context(), func(tx *ent.Client, _ events.Publisher) error {
-				// test writes: the refused insert is the operation under test.
-				create := tx.Scoped(fixtures.AcmeID).Contact().Create().SetEmail("raw@example.com").SetSource(contact.SourceManual)
-				change(create)
-				return create.Exec(t.Context())
-			})
-			require.Error(t, err)
-			assert.True(t, ent.IsConstraintError(err), "a constraint refuses it: %v", err)
 		})
 	}
 }

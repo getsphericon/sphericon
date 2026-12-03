@@ -713,7 +713,7 @@ type Converter interface {
 	SendingWindowHoursToResource(source workspaces.OpenHours) externalapi.SendingWindowHours
 	// goverter:enum:transform value
 	FrequencyCapChannelToResource(source channels.Channel) externalapi.FrequencyCapChannel
-	// Only SMS has a Sending window (workspaces.HasSendingWindow), as the rows' CHECK holds.
+	// Only SMS has a Sending window (workspaces.HasSendingWindow).
 	// goverter:enum:transform value
 	// goverter:enum:map Email @panic
 	// goverter:enum:map Telegram @panic

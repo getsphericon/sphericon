@@ -74,10 +74,9 @@ to parse.
 - The runtime refusals of a misplaced leaf are deleted, and their tests become tests that the
   schema refuses the leaf.
 - There is no migration of stored Conditions: the history collapse resets every database, which
-  starts with the typed tree, and the guard of ADR 0033 refuses a database from before it instead
-  of reading its Conditions. A CHECK on each Condition column requires the group's `entries` as a
-  list, as the decoder does, so a tree without them is refused at the save, never stored to read as
-  the empty group that matches every Contact.
+  starts with the typed tree, and the guard of ADR 0033 refuses a database from before it instead of
+  reading its Conditions. The decoder requires the group's `entries` as a list, so a tree without
+  them is refused at the save, never stored to read as the empty group that matches every Contact.
 
 ## Considered options
 

@@ -145,7 +145,7 @@ func decide(ctx context.Context, ex *exchange, err error) (int, *siteapi.Problem
 		code = http.StatusUnprocessableEntity
 	}
 	// A value ent's validators refuse is not here: they are a backstop behind the module's own
-	// checks (ADR 0107), so one that fires is a missed check, a fault like a CHECK constraint.
+	// checks (ADR 0107), so one that fires is a missed check, a fault.
 	p := &siteapi.ProblemDetails{
 		Status: siteapi.NewOptInt32(narrow.Int32(code)),
 		Title:  siteapi.NewOptString(http.StatusText(code)),

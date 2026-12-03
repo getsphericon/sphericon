@@ -20,13 +20,8 @@ type ContactImport struct {
 	ent.Schema
 }
 
-// Annotations adds to the enum checks that the counts are never negative and the header a list.
 func (ContactImport) Annotations() []schema.Annotation {
-	a := TableWithEnumChecks("contact_imports", ContactImport{}.Fields())
-	a.Checks["contact_imports_header_check"] = jsonCheck("header", "array")
-	a.Checks["contact_imports_recoveries_check"] = "recoveries >= 0"
-	a.Checks["contact_imports_counts_check"] = "row_count >= 0 AND malformed_rows >= 0 AND processed >= 0 AND created >= 0 AND updated >= 0 AND refused >= 0 AND dropped >= 0 AND opted_out >= 0 AND suppressed >= 0"
-	return []schema.Annotation{a}
+	return []schema.Annotation{entsql.Annotation{Table: "contact_imports"}}
 }
 
 func (ContactImport) Mixin() []ent.Mixin {

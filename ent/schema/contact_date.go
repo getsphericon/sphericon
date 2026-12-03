@@ -3,6 +3,7 @@ package schema
 import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect"
+	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
@@ -25,12 +26,7 @@ type ContactDate struct {
 }
 
 func (ContactDate) Annotations() []schema.Annotation {
-	table := TableWithEnumChecks("contact_dates", ContactDate{}.Fields())
-	// The birthday has no key; a Custom field is named by its own.
-	table.Checks["contact_dates_key_check"] = "(kind = 'birthday') = (key = '')"
-	// The month and day are the date's (localcalendar.Date.MonthDay).
-	table.Checks["contact_dates_month_day_check"] = "month_day = EXTRACT(MONTH FROM date) * 100 + EXTRACT(DAY FROM date)"
-	return []schema.Annotation{table}
+	return []schema.Annotation{entsql.Annotation{Table: "contact_dates"}}
 }
 
 func (ContactDate) Mixin() []ent.Mixin {
@@ -46,7 +42,7 @@ func (ContactDate) Fields() []ent.Field {
 		field.Enum("kind").
 			GoType(datetrigger.FieldKind("")).
 			Immutable(),
-		// The Custom field's key; empty for the birthday (contact_dates_key_check).
+		// The Custom field's key; empty for the birthday.
 		field.String("key").
 			Immutable(),
 		// The key: the birthday, or the value's date read in UTC (datetrigger.Field.KeyOf). A once
@@ -54,7 +50,7 @@ func (ContactDate) Fields() []ent.Field {
 		field.Time("date").
 			SchemaType(map[string]string{dialect.Postgres: "date"}).
 			Immutable(),
-		// The key's month and day, month × 100 + day (contact_dates_month_day_check): a yearly date's
+		// The key's month and day, month × 100 + day: a yearly date's
 		// band is a set of them.
 		field.Int("month_day").
 			Immutable(),

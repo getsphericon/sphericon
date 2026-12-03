@@ -2,6 +2,7 @@ package schema
 
 import (
 	"entgo.io/ent"
+	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
@@ -21,7 +22,7 @@ type ConsentRecord struct {
 
 func (ConsentRecord) Annotations() []schema.Annotation {
 	return []schema.Annotation{
-		TableWithEnumChecks("consent_records", ConsentRecord{}.Fields()),
+		entsql.Annotation{Table: "consent_records"},
 	}
 }
 

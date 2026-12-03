@@ -14,7 +14,7 @@ type User struct {
 }
 
 func (User) Annotations() []schema.Annotation {
-	return []schema.Annotation{WithLowerCheck(entsql.Annotation{Table: "users"}, "email")}
+	return []schema.Annotation{entsql.Annotation{Table: "users"}}
 }
 
 func (User) Mixin() []ent.Mixin {

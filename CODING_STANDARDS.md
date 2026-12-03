@@ -328,9 +328,12 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   or trailing. The advisory lock and the Postgres version are written once, in
   `internal/infra/postgres` (`LockTx`, `ServerMajor`); call those. A filtered count is
   `aggregates.CountTrue` or `CountEQ`.
-- **Plain tables only: no database functions, triggers, stored procedures or views.** The schema is
-  tables, columns, constraints and indexes. Logic that must run on every write (a change log, a
-  counter, a derived row) lives in Go: an ent hook (like `internal/domain/identity/workspacefeed` or
+- **Plain tables only: no database functions, triggers, stored procedures, views or CHECK
+  constraints.** The schema is tables, columns, keys (primary, unique, foreign), `NOT NULL` and
+  indexes. A rule about a column's values (an enum's set, a normalised form, which columns a kind
+  of row owns, a range) is checked in Go, by the ent enum or the domain module that writes the row
+  (ADR 0107). Logic that must run on every write (a change log, a counter, a derived row) lives in
+  Go: an ent hook (like `internal/domain/identity/workspacefeed` or
   `internal/domain/sending/trackinghostchanges`) or the domain module, inside the same transaction.
 
 ## Go tests

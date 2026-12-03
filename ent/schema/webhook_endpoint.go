@@ -18,7 +18,7 @@ type WebhookEndpoint struct {
 
 func (WebhookEndpoint) Annotations() []schema.Annotation {
 	return []schema.Annotation{
-		webhookEndpointTable(),
+		entsql.Annotation{Table: "webhook_endpoints"},
 		Audited{Action: "webhook_endpoint", NameField: "url", NameIsURL: true},
 	}
 }
@@ -81,12 +81,4 @@ func (WebhookEndpoint) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("workspace_id", "disabled_at"),
 	}
-}
-
-// webhookEndpointTable adds to the enum checks that an endpoint is disabled with a reason and
-// enabled without one.
-func webhookEndpointTable() entsql.Annotation {
-	a := TableWithEnumChecks("webhook_endpoints", WebhookEndpoint{}.Fields())
-	a.Checks["webhook_endpoints_disabled_check"] = "(disabled_at IS NULL) = (disabled_reason IS NULL)"
-	return a
 }
