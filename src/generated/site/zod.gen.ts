@@ -4714,7 +4714,7 @@ export const zBrandKitResource = z.object({
 });
 
 /**
- * What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was last scheduled or sent, and who last changed its segment. It warns and never blocks.
+ * What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was last scheduled or sent, and who last changed its segment. It warns and never blocks; a draft whose audience is not chosen has none.
  */
 export const zBroadcastReview = z.object({
   revision: zRevision,

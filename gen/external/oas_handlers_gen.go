@@ -5274,7 +5274,8 @@ func (s *Server) handleBroadcastsReportRequest(args [1]string, argsEscaped bool,
 //
 // Read what scheduling the broadcast would approve (ADR 0132): every author of a change to it since it
 // was last scheduled or sent, and the revision that was read on. It warns and never blocks: Schedule
-// does not need it read. Not send-class: over MCP no mcp:send.
+// does not need it read. A draft whose audience is not chosen has no review: it is a 422 naming
+// `segmentId`, as Schedule would be. Not send-class: over MCP no mcp:send.
 //
 // GET /broadcasts/{id}/review
 func (s *Server) handleBroadcastsReviewRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

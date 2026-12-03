@@ -208,7 +208,8 @@ type Invoker interface {
 	//
 	// Read what scheduling the broadcast would approve (ADR 0132): every author of a change to it since it
 	// was last scheduled or sent, and the revision that was read on. It warns and never blocks: Schedule
-	// does not need it read. Not send-class: over MCP no mcp:send.
+	// does not need it read. A draft whose audience is not chosen has no review: it is a 422 naming
+	// `segmentId`, as Schedule would be. Not send-class: over MCP no mcp:send.
 	//
 	// GET /broadcasts/{id}/review
 	BroadcastsReview(ctx context.Context, params BroadcastsReviewParams) (*BroadcastReview, error)
@@ -4578,7 +4579,8 @@ func (c *Client) sendBroadcastsReport(ctx context.Context, params BroadcastsRepo
 //
 // Read what scheduling the broadcast would approve (ADR 0132): every author of a change to it since it
 // was last scheduled or sent, and the revision that was read on. It warns and never blocks: Schedule
-// does not need it read. Not send-class: over MCP no mcp:send.
+// does not need it read. A draft whose audience is not chosen has no review: it is a 422 naming
+// `segmentId`, as Schedule would be. Not send-class: over MCP no mcp:send.
 //
 // GET /broadcasts/{id}/review
 func (c *Client) BroadcastsReview(ctx context.Context, params BroadcastsReviewParams) (*BroadcastReview, error) {

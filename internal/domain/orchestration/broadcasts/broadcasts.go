@@ -370,8 +370,9 @@ var (
 	// Segment, which takes no part in new work (ADR 0100); the refusal names it, under segmentId as
 	// ErrAudienceNotChosen.
 	ErrSegmentArchived = validation.RefuseField(fieldname.SegmentID, "broadcasts: segment archived", i18n.ErrorsBroadcastSegmentArchived)
-	// ErrIntegrationNotFound: the Integration does not exist in this Workspace or is archived.
-	ErrIntegrationNotFound = validation.Refuse("broadcasts: integration not found", i18n.ErrorsBroadcastIntegrationNotFound)
+	// ErrIntegrationNotFound: the Integration does not exist in this Workspace or is archived; the
+	// refusal names it, under integrationId.
+	ErrIntegrationNotFound = validation.RefuseField(fieldname.IntegrationID, "broadcasts: integration not found", i18n.ErrorsBroadcastIntegrationNotFound)
 	// ErrBodyAndDoc: a write carries both a body and a document. A client writes one of them: the
 	// document (the server builds the body from it) or the body (which clears the document).
 	ErrBodyAndDoc = validation.Refuse("broadcasts: write a body or a doc, not both", i18n.ErrorsBodyAndDoc)
