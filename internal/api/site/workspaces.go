@@ -34,7 +34,7 @@ func (h *Handlers) SiteWorkspacesList(ctx context.Context) ([]siteapi.SiteWorksp
 // viewCaller is the caller of an operation on the Workspace it addresses, as the Workspace
 // view takes them: their Membership, the actor and whether their session is strong.
 func (h *Handlers) viewCaller(ctx context.Context) workspaceview.Caller {
-	return workspaceview.Caller{Membership: callerMembership(ctx), Actor: h.actor(ctx), StrongSession: currentSession(ctx).Method.Strong()}
+	return workspaceview.Caller{Membership: callerMembership(ctx), StrongSession: currentSession(ctx).Method.Strong()}
 }
 
 // workspaceResource maps the Workspace summary as the member of the View sees it, with their Role

@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
+	"github.com/getsphericon/sphericon/internal/kernel/drain"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/messageretention"
 )
@@ -58,7 +59,7 @@ func lacunaAutomationFigures(t *testing.T, env *testhelper.TestEnv, id int64) (s
 func pruneLacuna(t *testing.T, env *testhelper.TestEnv, at time.Time, window time.Duration) int {
 	t.Helper()
 	retention := messageretention.New(env.DB, env.Bus, testhelper.Module[*broadcasts.Module](env), window,
-		messageretention.Batch, func() time.Time { return at })
+		drain.Size, func() time.Time { return at })
 	pruned, err := retention.Prune(t.Context(), fixtures.LacunaID, messageretention.Budget)
 	require.NoError(t, err)
 	return pruned.Automation

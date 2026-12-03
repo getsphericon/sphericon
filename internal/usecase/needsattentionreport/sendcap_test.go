@@ -4,12 +4,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 )
@@ -53,79 +51,8 @@ func TestAScheduledBroadcastLargerThanTheSendCapIsAnItemWithItsFinish(t *testing
 	assert.True(t, finish.Equal(*item.EstimatedCompletionAt), "expected to finish at %v, got %v", finish, *item.EstimatedCompletionAt)
 }
 
-// subjectIDs is the id of each item's subject, in the report's order.
-func subjectIDs(items []needsattentionreport.Item) []int64 {
-	return lo.Map(items, func(i needsattentionreport.Item, _ int) int64 { return i.Subject.ID })
-}
-
-// Under a Send cap of 6 both Broadcasts, 6 Contacts in all, go out from the full bucket.
-func TestScheduledBroadcastsTheSendCapLetsOutAreNoItem(t *testing.T) {
-	env := withSendCap(t, 6)
-
-	items := itemsOf(t, env, fixtures.CaptonID)
-
-	assert.Empty(t, items)
-}
-
-// Under a Send cap of 4 each Broadcast fits alone, but they draw from the same bucket: the later one
-// waits for the earlier one's audience too, 2 of 6 beyond the bucket, 12 hours at 4 per 24 hours.
-func TestScheduledBroadcastsAreJudgedTogetherInTheOrderTheyStart(t *testing.T) {
-	env := withSendCap(t, 4)
-	finish := startOf(t, env, fixtures.BroadcastCaptonLaterID).Add(12 * time.Hour)
-
-	items := itemsOf(t, env, fixtures.CaptonID)
-
-	subjects := subjectIDs(items)
-	require.Equal(t, []int64{fixtures.BroadcastCaptonLaterID}, subjects)
-	later := items[0]
-	assert.Equal(t, needsattentionreport.KindScheduledBroadcastOverSendCap, later.Kind)
-	assert.Equal(t, 3, later.Count, "its own audience, not the sum")
-	require.NotNil(t, later.EstimatedCompletionAt)
-	assert.True(t, finish.Equal(*later.EstimatedCompletionAt), "expected to finish at %v, got %v", finish, *later.EstimatedCompletionAt)
-}
-
-// A Broadcast already sending draws its remaining recipients from the bucket before any that has yet
-// to start: under a Send cap of 6, its 3 and the sooner one's 3 fill the bucket, and the later one's 3
-// wait for half of it to refill, 12 hours at 6 per 24 hours.
-func TestTheRecipientsLeftToASendingBroadcastComeBeforeTheScheduledOnes(t *testing.T) {
-	env := withSendCap(t, 6)
-	lift := env.DB.Scoped(fixtures.CaptonID).Broadcast().UpdateOneID(fixtures.BroadcastCaptonSendingID).ClearHoldReason()
-	require.NoError(t, lift.Exec(t.Context()))
-	finish := startOf(t, env, fixtures.BroadcastCaptonLaterID).Add(12 * time.Hour)
-
-	items := itemsOf(t, env, fixtures.CaptonID)
-
-	subjects := subjectIDs(items)
-	require.Equal(t, []int64{fixtures.BroadcastCaptonLaterID}, subjects)
-	later := items[0]
-	require.NotNil(t, later.EstimatedCompletionAt)
-	assert.True(t, finish.Equal(*later.EstimatedCompletionAt), "expected to finish at %v, got %v", finish, *later.EstimatedCompletionAt)
-}
-
-func TestABroadcastScheduledAfterTheNext24HoursIsNoItem(t *testing.T) {
-	env := withSendCap(t, 2)
-	capton := env.DB.Scoped(fixtures.CaptonID)
-	later := time.Now().Add(30 * time.Hour)
-	require.NoError(t, capton.Broadcast().UpdateOneID(fixtures.BroadcastCaptonSoonerID).SetScheduledAt(later).Exec(t.Context()))
-	require.NoError(t, capton.Broadcast().UpdateOneID(fixtures.BroadcastCaptonLaterID).SetScheduledAt(later).Exec(t.Context()))
-
-	items := itemsOf(t, env, fixtures.CaptonID)
-
-	assert.Empty(t, items)
-}
-
-// A held Broadcast is a blocked item of its own and takes nothing from the bucket while it is held:
-// the later one, alone, fits a Send cap of 4.
-func TestAHeldScheduledBroadcastIsNoSendCapItemAndTakesNothingFromTheOthers(t *testing.T) {
-	env := withSendCap(t, 4)
-	hold := env.DB.Scoped(fixtures.CaptonID).Broadcast().UpdateOneID(fixtures.BroadcastCaptonSoonerID).SetHoldReason(holdreason.NoIntegration)
-	require.NoError(t, hold.Exec(t.Context()))
-
-	items := itemsOf(t, env, fixtures.CaptonID)
-
-	assert.Equal(t, []needsattentionreport.Kind{needsattentionreport.KindBroadcastHeld}, kinds(items))
-}
-
+// How the Broadcasts are paced against the Send cap is the broadcasts module's to test
+// (ScheduledOverSendCap); without a Send cap none is judged at all.
 func TestWithoutASendCapNoScheduledBroadcastIsAnItem(t *testing.T) {
 	env := testhelper.Setup(t)
 

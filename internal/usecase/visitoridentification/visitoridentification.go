@@ -116,7 +116,7 @@ func (u *UseCase) Identify(ctx context.Context, s *ent.Scoped, input Input) erro
 		if err != nil {
 			return err
 		}
-		if !sameKey(input.SubjectID, p.SubjectID, strings.TrimSpace) || !sameKey(input.Email, p.Email, normalEmail) ||
+		if !sameKey(input.SubjectID, p.SubjectID, strings.TrimSpace) || !sameKey(input.Email, p.Email, emailcase.Of) ||
 			!sameKey(input.Phone, p.Phone, strings.TrimSpace) {
 			return ErrKeyMismatch
 		}
@@ -265,5 +265,3 @@ func sameKey(sent, proven *string, norm func(string) string) bool {
 	}
 	return proven != nil && norm(*sent) == norm(*proven)
 }
-
-func normalEmail(v string) string { return emailcase.Of(strings.TrimSpace(v)) }

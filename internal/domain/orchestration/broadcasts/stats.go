@@ -185,9 +185,9 @@ func Pending() predicate.BroadcastRecipient {
 	}
 }
 
-// PendingOfSending counts the recipients the Workspace's sending Broadcasts, held ones aside, still
+// pendingOfSending counts the recipients the Workspace's sending Broadcasts, held ones aside, still
 // have to send: what they draw from the Send cap bucket before a Broadcast that has yet to start.
-func (m *Module) PendingOfSending(ctx context.Context, s *ent.Scoped) (int, error) {
+func (m *Module) pendingOfSending(ctx context.Context, s *ent.Scoped) (int, error) {
 	return s.BroadcastRecipient().Query().
 		Where(Pending(), broadcastrecipient.HasBroadcastWith(broadcast.StatusEQ(broadcast.StatusSending), broadcast.HoldReasonIsNil())).
 		Count(ctx)

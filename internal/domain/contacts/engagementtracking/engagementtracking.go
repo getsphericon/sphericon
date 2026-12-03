@@ -551,6 +551,17 @@ func (m *Module) Of(ctx context.Context, s *ent.Scoped, channel channels.Channel
 	return consentOf(channel, destination, row, dflt), nil
 }
 
+// Refused reports whether a refusal of destination's tracking on channel stands, as Of reads its
+// consent: the state recorded alone, which the Workspace's default has no part in, so the default
+// is not read.
+func (m *Module) Refused(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination string) (bool, error) {
+	row, err := standingOf(ctx, s, channel, destination)
+	if err != nil {
+		return false, err
+	}
+	return row != nil && row.State == Denied, nil
+}
+
 // Observation is an observation of one Destination of a Contact, as a Contact intake row carries
 // it: the state, and when it occurred (the zero time is now).
 type Observation struct {

@@ -16,7 +16,7 @@ func (m *Module) hostsOf(live, version *ent.AutomationVersion) ([]contenthosts.H
 		return nil, nil
 	}
 	var refs []contenthosts.Ref
-	for _, st := range SendSteps(version) {
+	for _, st := range sendSteps(version) {
 		content, err := st.Content()
 		if err != nil {
 			return nil, err

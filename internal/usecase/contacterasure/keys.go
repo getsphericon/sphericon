@@ -3,8 +3,6 @@ package contacterasure
 import (
 	"crypto/sha256"
 	"encoding/hex"
-
-	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 )
 
 // hash is how Erasure names an address or a phone number to a consumer of the Erasures
@@ -17,12 +15,4 @@ func hash(value string) string {
 	}
 	sum := sha256.Sum256([]byte(value))
 	return hex.EncodeToString(sum[:])
-}
-
-// firstDestination is the Target's address, lowercased; empty when it has none.
-func firstDestination(t *Target) string {
-	if len(t.Destinations) == 0 {
-		return ""
-	}
-	return emailcase.Of(t.Destinations[0])
 }

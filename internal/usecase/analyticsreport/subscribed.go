@@ -73,7 +73,10 @@ func subscriptionSeries(ctx context.Context, s *ent.Scoped, days reportday.Windo
 	}
 	byDay := make(map[string]SubscribedPoint, len(rows))
 	for _, r := range rows {
-		byDay[r.Day] = SubscribedPoint{Date: r.Day, Subscribed: r.Subscribed, Unsubscribed: r.Unsubscribed, Net: r.Subscribed - r.Unsubscribed}
+		byDay[r.Day] = SubscribedPoint{Subscribed: r.Subscribed, Unsubscribed: r.Unsubscribed, Net: r.Subscribed - r.Unsubscribed}
 	}
-	return zeroFilled(days, byDay, func(p *SubscribedPoint, day string) { p.Date = day }), nil
+	return reportday.Fill(days, byDay, func(day string, p SubscribedPoint) SubscribedPoint {
+		p.Date = day
+		return p
+	}), nil
 }

@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
@@ -88,7 +89,7 @@ func newDelivery(t *testing.T, now func() time.Time) *delivery {
 
 // broadcasts is the Broadcasts module over the delivery's Outbound send, whose clock it reads.
 func (d *delivery) broadcasts() *broadcasts.Module {
-	return broadcasts.New(d.env.Bus, testhelper.Renderer(), d.out, linkclick.New(), 0)
+	return broadcasts.New(d.env.Bus, testhelper.Renderer(), d.out, linkclick.New(), testhelper.Module[*providerlimit.Module](d.env), 0)
 }
 
 // detail is the sending Broadcast's figures and progress at now on the clock of the delivery's

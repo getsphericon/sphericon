@@ -108,3 +108,52 @@ func TestThePreviousWindowOverADaylightSavingChangeHoldsItsShortDay(t *testing.T
 	assert.Equal(t, []string{"2026-03-04", "2026-03-05", "2026-03-06", "2026-03-07", "2026-03-08", "2026-03-09", "2026-03-10"}, prev.Dates)
 	assert.Equal(t, 7*24*time.Hour-time.Hour, prev.Until.Sub(prev.Since), "the window holds the 23-hour day")
 }
+
+func TestAWorkspaceWindowIsTheTrailingWindowOfTheZoneItNames(t *testing.T) {
+	rapid.Check(t, func(t *rapid.T) {
+		zone := rapid.SampledFrom(zones).Draw(t, "zone")
+		loc, err := timezone.Load(zone)
+		require.NoError(t, err)
+		now := time.Unix(rapid.Int64Range(1_600_000_000, 1_900_000_000).Draw(t, "now"), 0)
+		days := rapid.SampledFrom([]int{7, 14, 30, 90}).Draw(t, "days")
+
+		named, err := reportday.TrailingIn(now, &zone, days)
+		require.NoError(t, err)
+		unset, err := reportday.TrailingIn(now, nil, days)
+		require.NoError(t, err)
+
+		assert.Equal(t, reportday.Trailing(now, loc, days), named)
+		assert.Equal(t, reportday.Trailing(now, time.UTC, days), unset, "an unset zone is UTC")
+	})
+}
+
+func TestAnUnknownZoneHasNoWindow(t *testing.T) {
+	zone := "Mars/Olympus_Mons"
+
+	_, err := reportday.TrailingIn(time.Now(), &zone, 7)
+
+	require.ErrorIs(t, err, timezone.ErrUnknown)
+}
+
+func TestAFilledSeriesHasEveryDayOfItsWindowWithItsValueOrZero(t *testing.T) {
+	rapid.Check(t, func(t *rapid.T) {
+		now := time.Unix(rapid.Int64Range(1_600_000_000, 1_900_000_000).Draw(t, "now"), 0)
+		w := reportday.Trailing(now, time.UTC, rapid.SampledFrom([]int{7, 14, 30, 90}).Draw(t, "days"))
+		byDay := map[string]int{}
+		for _, day := range rapid.SliceOfDistinct(rapid.SampledFrom(w.Dates), rapid.ID).Draw(t, "counted") {
+			byDay[day] = rapid.IntRange(1, 1000).Draw(t, "count of "+day)
+		}
+		type point struct {
+			Day   string
+			Count int
+		}
+		expected := make([]point, 0, len(w.Dates))
+		for _, day := range w.Dates {
+			expected = append(expected, point{Day: day, Count: byDay[day]})
+		}
+
+		filled := reportday.Fill(w, byDay, func(day string, n int) point { return point{Day: day, Count: n} })
+
+		assert.Equal(t, expected, filled)
+	})
+}

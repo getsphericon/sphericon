@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/closedset"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
+	"github.com/getsphericon/sphericon/internal/kernel/drain"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/messageretention"
@@ -62,7 +63,7 @@ func pruneAll(t *testing.T, u *messageretention.UseCase, budget int) messagerete
 
 func pruneMessages(t *testing.T, env *testhelper.TestEnv, retention time.Duration, now time.Time) messageretention.Pruned {
 	t.Helper()
-	return pruneAll(t, retentionAt(env, retention, messageretention.Batch, now), messageretention.Budget)
+	return pruneAll(t, retentionAt(env, retention, drain.Size, now), messageretention.Budget)
 }
 
 // automationFigures is what the Automation report reads from its messages.

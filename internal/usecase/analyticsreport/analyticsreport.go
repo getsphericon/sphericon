@@ -31,16 +31,17 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
+	"github.com/getsphericon/sphericon/internal/infra/aggregates"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
-	"github.com/getsphericon/sphericon/internal/kernel/timezone"
 )
 
 // Window is the selectable trailing window in Report days, today included.
@@ -115,17 +116,32 @@ type UseCase struct {
 	clicks          *linkclick.Module
 	rates           *reputation.Module
 	split           *mailboxproviders.Split
+	broadcasts      *broadcasts.Module
+	automations     *automations.Module
 	now             func() time.Time
 	eventsRetention time.Duration
 	revenues        *orders.Revenues
 }
 
-// New builds the use case over the count of the Link clicks, the Sending domains' rates, the split
-// of the messages by Mailbox provider and the Instance clock, with eventsRetention the Event
-// retention it reports (config.EventsRetention): the age past which Events are deleted, 0 when they
-// are kept forever.
-func New(clicks *linkclick.Module, rates *reputation.Module, split *mailboxproviders.Split, now func() time.Time, eventsRetention time.Duration) *UseCase {
-	return &UseCase{clicks: clicks, rates: rates, split: split, now: now, eventsRetention: eventsRetention, revenues: orders.NewRevenues()}
+// Modules are the modules the reports read: the count of the Link clicks, the Sending domains'
+// rates, the split of the messages by Mailbox provider, and the Broadcasts and Automations whose
+// names a report shows.
+type Modules struct {
+	Clicks      *linkclick.Module
+	Rates       *reputation.Module
+	Split       *mailboxproviders.Split
+	Broadcasts  *broadcasts.Module
+	Automations *automations.Module
+}
+
+// New builds the use case over the modules it reads and the Instance clock, with eventsRetention
+// the Event retention it reports (config.EventsRetention): the age past which Events are deleted, 0
+// when they are kept forever.
+func New(m Modules, now func() time.Time, eventsRetention time.Duration) *UseCase {
+	return &UseCase{
+		clicks: m.Clicks, rates: m.Rates, split: m.Split, broadcasts: m.Broadcasts, automations: m.Automations,
+		now: now, eventsRetention: eventsRetention, revenues: orders.NewRevenues(),
+	}
 }
 
 // RetentionDays is the Event retention in whole days, which a report over history states next
@@ -143,11 +159,7 @@ func daysAt(ctx context.Context, s *ent.Scoped, w Window, now time.Time) (report
 	if err != nil {
 		return reportday.Window{}, err
 	}
-	loc, err := timezone.Location(ws.Timezone)
-	if err != nil {
-		return reportday.Window{}, err
-	}
-	return reportday.Trailing(now, loc, int(w)), nil
+	return reportday.TrailingIn(now, ws.Timezone, int(w))
 }
 
 // Overview computes the dashboard for the Workspace behind s over the window.
@@ -161,7 +173,7 @@ func (m *UseCase) Overview(ctx context.Context, s *ent.Scoped, w Window) (*Overv
 	if err != nil {
 		return nil, err
 	}
-	automations, err := automationCounts(ctx, s)
+	automationsNow, err := automationCounts(ctx, s)
 	if err != nil {
 		return nil, err
 	}
@@ -182,7 +194,7 @@ func (m *UseCase) Overview(ctx context.Context, s *ent.Scoped, w Window) (*Overv
 	if err != nil {
 		return nil, err
 	}
-	return &Overview{Contacts: contacts, Automations: automations, Current: current, Previous: previous, Series: series, Deliverability: deliverability}, nil
+	return &Overview{Contacts: contacts, Automations: automationsNow, Current: current, Previous: previous, Series: series, Deliverability: deliverability}, nil
 }
 
 // periodOf reads the figures of the period of Report days w.
@@ -275,8 +287,8 @@ func sendCounts(ctx context.Context, s *ent.Scoped, since, until time.Time) (Sen
 		Modify(func(sel *sql.Selector) {
 			sel.Select(
 				sql.As(sql.Count("*"), "sent"),
-				sql.As(sql.Count(sel.C(outboundmessage.FieldOpenedAt)), "opened"),
-				sql.As(sql.Count(sel.C(outboundmessage.FieldClickedAt)), "clicked"),
+				aggregates.CountSet(outboundmessage.FieldOpenedAt, "opened")(sel),
+				aggregates.CountSet(outboundmessage.FieldClickedAt, "clicked")(sel),
 			)
 		}).
 		Scan(ctx, &cohort)
@@ -318,9 +330,9 @@ func sendingCounts(ctx context.Context, s *ent.Scoped, since, until time.Time) (
 			sel.Select(
 				sel.C(outboundmessage.FieldKind),
 				sql.As(sql.Count("*"), "sent"),
-				sql.As(sql.Count(sel.C(outboundmessage.FieldDeliveredAt)), "delivered"),
-				sql.As(sql.Count(sel.C(outboundmessage.FieldBouncedAt)), "bounced"),
-				sql.As(sql.Count(sel.C(outboundmessage.FieldComplainedAt)), "complained"),
+				aggregates.CountSet(outboundmessage.FieldDeliveredAt, "delivered")(sel),
+				aggregates.CountSet(outboundmessage.FieldBouncedAt, "bounced")(sel),
+				aggregates.CountSet(outboundmessage.FieldComplainedAt, "complained")(sel),
 			).GroupBy(sel.C(outboundmessage.FieldKind))
 		}).
 		Scan(ctx, &rows)
@@ -382,8 +394,8 @@ func timeSeries(ctx context.Context, s *ent.Scoped, days reportday.Window) ([]Po
 		Modify(func(sel *sql.Selector) {
 			sel.Select(
 				sql.As(sql.Count("*"), "sent"),
-				sql.As(sql.Count(sel.C(outboundmessage.FieldOpenedAt)), "opened"),
-				sql.As(sql.Count(sel.C(outboundmessage.FieldClickedAt)), "clicked"),
+				aggregates.CountSet(outboundmessage.FieldOpenedAt, "opened")(sel),
+				aggregates.CountSet(outboundmessage.FieldClickedAt, "clicked")(sel),
 			)
 			sel.AppendSelectExprAs(reportday.Label(sel.C(outboundmessage.FieldSentAt), days.Loc), "day").
 				GroupBy("day")
@@ -409,24 +421,15 @@ func timeSeries(ctx context.Context, s *ent.Scoped, days reportday.Window) ([]Po
 	}
 	byDay := make(map[string]Point, len(rows))
 	for _, r := range rows {
-		byDay[r.Day] = Point{Date: r.Day, Sent: r.Sent, Opened: r.Opened, Clicked: r.Clicked}
+		byDay[r.Day] = Point{Sent: r.Sent, Opened: r.Opened, Clicked: r.Clicked}
 	}
 	for _, r := range untracked {
 		p := byDay[r.Day]
 		p.Untracked = r.Count
 		byDay[r.Day] = p
 	}
-	return zeroFilled(days, byDay, func(p *Point, day string) { p.Date = day }), nil
-}
-
-// zeroFilled lists one point per Report day of the window, in order: the day's point of byDay,
-// or the zero point on a day with none, each dated by date.
-func zeroFilled[P any](days reportday.Window, byDay map[string]P, date func(*P, string)) []P {
-	points := make([]P, 0, len(days.Dates))
-	for _, day := range days.Dates {
-		p := byDay[day]
-		date(&p, day)
-		points = append(points, p)
-	}
-	return points
+	return reportday.Fill(days, byDay, func(day string, p Point) Point {
+		p.Date = day
+		return p
+	}), nil
 }

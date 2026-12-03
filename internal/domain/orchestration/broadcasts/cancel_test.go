@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
@@ -23,7 +24,7 @@ import (
 
 // module is the Broadcasts module over the delivery's Outbound send.
 func (d *delivery) module() *broadcasts.Module {
-	return broadcasts.New(d.env.Bus, testhelper.Renderer(), d.out, linkclick.New(), 0)
+	return broadcasts.New(d.env.Bus, testhelper.Renderer(), d.out, linkclick.New(), testhelper.Module[*providerlimit.Module](d.env), 0)
 }
 
 // cancel cancels the Broadcast through the module.

@@ -207,22 +207,43 @@ type DrainInput struct {
 }
 
 // SendCapDrain is how long the Workspace's Send cap of in.SendCap messages per 24 hours takes,
-// from in.At, to let in.N more messages out: zero when its bucket then holds that many tokens,
-// otherwise the messages beyond the bucket's tokens at in.SendCap per 24 hours (a bucket in debt
-// from Transactional sends takes longer). A Workspace that has not sent under its Send cap yet has
-// a full bucket.
+// from in.At, to let in.N more messages out (SendCapBucket.Drain), its bucket read now.
 func (m *Module) SendCapDrain(ctx context.Context, s *ent.Scoped, in DrainInput) (time.Duration, error) {
-	b, now := workspaceBucket(in.SendCap), in.At
-	var tokens *float64 // full
-	refilledAt := now
-	row, err := s.SendCapLimiter().Query().Only(ctx)
-	if err != nil && !ent.IsNotFound(err) {
+	bucket, err := m.SendCapBucket(ctx, s)
+	if err != nil {
 		return 0, err
 	}
-	if row != nil {
-		tokens, refilledAt = row.DayTokens, row.RefilledAt
+	return bucket.Drain(in), nil
+}
+
+// SendCapBucket is the Workspace's Send cap bucket as it was last stored: its tokens as of the
+// moment it was last refilled. The zero value is the bucket of a Workspace that has not sent
+// under its Send cap yet, which is full.
+type SendCapBucket struct {
+	// tokens is nil while the bucket is full.
+	tokens     *float64
+	refilledAt time.Time
+}
+
+// SendCapBucket reads the Workspace's Send cap bucket, once for as many drains as a caller judges
+// against it (SendCapBucket.Drain).
+func (m *Module) SendCapBucket(ctx context.Context, s *ent.Scoped) (SendCapBucket, error) {
+	row, err := s.SendCapLimiter().Query().Only(ctx)
+	if ent.IsNotFound(err) {
+		return SendCapBucket{}, nil
 	}
-	return time.Duration(math.Ceil(b.secondsUntil(in.N, tokens, refilledAt, now))) * time.Second, nil
+	if err != nil {
+		return SendCapBucket{}, err
+	}
+	return SendCapBucket{tokens: row.DayTokens, refilledAt: row.RefilledAt}, nil
+}
+
+// Drain is how long the bucket under a Send cap of in.SendCap messages per 24 hours takes, from
+// in.At, to let in.N more messages out: zero when it then holds that many tokens, otherwise the
+// messages beyond its tokens at in.SendCap per 24 hours (a bucket in debt from Transactional sends
+// takes longer).
+func (b SendCapBucket) Drain(in DrainInput) time.Duration {
+	return time.Duration(math.Ceil(workspaceBucket(in.SendCap).secondsUntil(in.N, b.tokens, b.refilledAt, in.At))) * time.Second
 }
 
 // Status is an Integration's Provider limit as shown to a user: the ceilings as

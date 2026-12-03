@@ -191,6 +191,12 @@ func (m *Module) SendingRules(ctx context.Context, s *ent.Scoped) (SendingRules,
 	if err != nil {
 		return SendingRules{}, err
 	}
+	return m.SendingRulesWith(ctx, s, ws)
+}
+
+// SendingRulesWith is SendingRules for a caller that already holds the scope's Workspace row ws,
+// whose revision the rules carry.
+func (m *Module) SendingRulesWith(ctx context.Context, s *ent.Scoped, ws *ent.Workspace) (SendingRules, error) {
 	rules, err := sendingRulesOf(ctx, s)
 	if err != nil {
 		return SendingRules{}, err

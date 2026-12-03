@@ -141,8 +141,15 @@ identification (`internal/usecase/visitoridentification`, built in the container
 use case and handed to the collect surface) upserts the Contact through `contacts`, binds the
 Visitor through `visitors`, hands over its Bindings through `bindings`
 and stitches its Events through the bus, in one transaction. The Analytics reports (`analyticsreport`) and what Needs
-attention (`needsattentionreport`) serve live reads. Needs attention also compares blocked items for subscribed Webhook
-endpoints (ADR 0187). The Event log (`eventlog`) serves a page of the feed with what each row names (the
+attention (`needsattentionreport`) serve live reads. Needs attention asks each owner what of its own needs attention,
+in the owner's terms: `sendingdomains` the domains that lost their verification, the broken SES envelopes and the domains
+not bulk-ready, `integrations` each enabled Integration's provider standing and spent Provider limit, `broadcasts` the
+held and failed Broadcasts and the scheduled ones the Send cap will not let out in full (`ScheduledOverSendCap`, which
+paces them against the bucket the send path drains), `automations` the active Automations that cannot send and their
+failed runs, `webhookendpoints` the disabled endpoints and `outboundmessages` the Send cap that applies and a missing
+postal address. The use case keeps only what is the report's: the Kinds, their severity, the merge and the order. It
+also compares blocked items for subscribed Webhook endpoints (ADR 0187), running only the reads whose Kinds can be
+blocked. The Event log (`eventlog`) serves a page of the feed with what each row names (the
 subject of its email, its Tag, Custom field, Automation and Broadcast), read once per page from their owners.
 The Workspace view (`workspaceview`) reads the Workspace summary, and
 makes the changes of a Workspace a member answers with it, its creation and its restore included:

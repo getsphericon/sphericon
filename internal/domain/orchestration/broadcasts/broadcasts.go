@@ -33,6 +33,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -103,6 +104,8 @@ type Module struct {
 	renderer        *emaildoc.Renderer
 	out             *outboundmessages.Module
 	clicks          *linkclick.Module
+	// limits reads the Send cap bucket the scheduled Broadcasts draw from (ScheduledOverSendCap).
+	limits *providerlimit.Module
 	// audiences resolves the Contacts a plan takes; revenues reads what a Broadcast earned.
 	audiences audiences
 	revenues  *orders.Revenues
@@ -116,9 +119,10 @@ type Module struct {
 
 // New builds the module. The bus runs a claim and its send job in one transaction; the renderer
 // builds a body from its document; out is Outbound send, whose Send route Schedule asks whether the
-// Broadcast can send and the progress estimate paces by; clicks counts its Link clicks.
-func New(bus *events.Bus, renderer *emaildoc.Renderer, out *outboundmessages.Module, clicks *linkclick.Module, eventsRetention time.Duration) *Module {
-	return &Module{eventsRetention: eventsRetention, bus: bus, renderer: renderer, out: out, clicks: clicks, audiences: newAudiences(out), revenues: orders.NewRevenues(), windows: sendingwindow.New(), hosts: knownhosts.New(), split: mailboxproviders.NewSplit()}
+// Broadcast can send and the progress estimate paces by; clicks counts its Link clicks; limits
+// reads the Send cap bucket the scheduled Broadcasts are judged against.
+func New(bus *events.Bus, renderer *emaildoc.Renderer, out *outboundmessages.Module, clicks *linkclick.Module, limits *providerlimit.Module, eventsRetention time.Duration) *Module {
+	return &Module{eventsRetention: eventsRetention, bus: bus, renderer: renderer, out: out, clicks: clicks, limits: limits, audiences: newAudiences(out), revenues: orders.NewRevenues(), windows: sendingwindow.New(), hosts: knownhosts.New(), split: mailboxproviders.NewSplit()}
 }
 
 // Send moves a draft or scheduled Broadcast to sending (dropping any schedule) and queues

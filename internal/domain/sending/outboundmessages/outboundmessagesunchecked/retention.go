@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/withdrawaltombstone"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -69,7 +70,17 @@ func prune(ctx context.Context, s *ent.Scoped, msgs []*ent.OutboundMessage) erro
 	return err
 }
 
-// TakeExpiredInput names the messages TakeExpired takes: those of Kind created before Cutoff, at
+// Expired selects the messages of the kinds created before cutoff that have left pending: what
+// message retention deletes of a kind no Broadcast frees once the window is past.
+func Expired(cutoff time.Time, kinds ...outboundmessage.Kind) predicate.OutboundMessage {
+	return outboundmessage.And(
+		outboundmessage.KindIn(kinds...),
+		outboundmessage.CreatedAtLT(cutoff),
+		outboundmessage.StatusNEQ(outboundmessage.StatusPending),
+	)
+}
+
+// TakeExpiredInput names the messages TakeExpired takes: those of Kind Expired before Cutoff, at
 // most Limit of them.
 type TakeExpiredInput struct {
 	Kind   outboundmessage.Kind
@@ -77,17 +88,13 @@ type TakeExpiredInput struct {
 	Limit  int
 }
 
-// TakeExpired deletes up to in.Limit of the Workspace's messages of in.Kind created before
-// in.Cutoff that have left pending, oldest first, and returns them as they were, so the caller
-// counts in the same transaction what they made. The rows are locked until the commit, so a late
-// stamp waits and finds its message gone rather than slipping past the count.
+// TakeExpired deletes up to in.Limit of the Workspace's messages of in.Kind Expired before
+// in.Cutoff, oldest first, and returns them as they were, so the caller counts in the same
+// transaction what they made. The rows are locked until the commit, so a late stamp waits and finds
+// its message gone rather than slipping past the count.
 func (m *Module) TakeExpired(ctx context.Context, s *ent.Scoped, in TakeExpiredInput) ([]*ent.OutboundMessage, error) {
 	msgs, err := s.OutboundMessage().Query().
-		Where(
-			outboundmessage.KindEQ(in.Kind),
-			outboundmessage.CreatedAtLT(in.Cutoff),
-			outboundmessage.StatusNEQ(outboundmessage.StatusPending),
-		).
+		Where(Expired(in.Cutoff, in.Kind)).
 		Order(outboundmessage.ByCreatedAt()).
 		Limit(in.Limit).
 		ForUpdate().
@@ -99,6 +106,19 @@ func (m *Module) TakeExpired(ctx context.Context, s *ent.Scoped, in TakeExpiredI
 		return nil, err
 	}
 	return msgs, nil
+}
+
+// TestReceiptExpired selects the Test send references left before cutoff: what message retention
+// deletes once the window is past.
+func TestReceiptExpired(cutoff time.Time) predicate.TestSendReceipt {
+	return testsendreceipt.CreatedAtLT(cutoff)
+}
+
+// ExpiredTestReceipts lists up to limit of the Workspace's Test send references TestReceiptExpired
+// before cutoff, oldest first, for DeleteTestReceipts.
+func (m *Module) ExpiredTestReceipts(ctx context.Context, s *ent.Scoped, cutoff time.Time, limit int) ([]int64, error) {
+	return s.TestSendReceipt().Query().Where(TestReceiptExpired(cutoff)).
+		Order(testsendreceipt.ByCreatedAt()).Limit(limit).IDs(ctx)
 }
 
 // DeleteTestReceipts removes a batch of Test send references past the retention window.

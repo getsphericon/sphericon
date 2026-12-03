@@ -85,6 +85,28 @@ func TestTheEffectiveConsentOfOneDestinationFollowsTheDefault(t *testing.T) {
 	assert.Equal(t, engagementtracking.Track, bob.Effective, "granted")
 }
 
+// A refusal stands whatever the Workspace's default; a grant, and nothing recorded, are no refusal.
+func TestOnlyARecordedRefusalIsRefusedWhateverTheDefault(t *testing.T) {
+	env := testhelper.Setup(t)
+	recordTrio(t, env)
+	m := testhelper.Module[*engagementtracking.Module](env)
+	s := env.DB.Scoped(fixtures.AcmeID)
+	_, err := testhelper.Module[*workspaces.Module](env).SetEngagementTrackingDefault(t.Context(), s,
+		env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID), workspace.EngagementTrackingDefaultDontTrack)
+	require.NoError(t, err)
+
+	alice, err := m.Refused(t.Context(), s, channels.Email, fixtures.ContactAliceEmail)
+	require.NoError(t, err)
+	bob, err := m.Refused(t.Context(), s, channels.Email, fixtures.ContactBobEmail)
+	require.NoError(t, err)
+	liam, err := m.Refused(t.Context(), s, channels.Email, fixtures.ContactLiamEmail)
+	require.NoError(t, err)
+
+	assert.True(t, alice, "denied")
+	assert.False(t, bob, "granted")
+	assert.False(t, liam, "nothing recorded, under a default that does not track")
+}
+
 // A number's refusal outlives the Erasure of the Contact whose phone it was, kept by the number's
 // hash: for a Contact made again with the number, one Destination's answer and the SQL form agree
 // that it is not tracked.

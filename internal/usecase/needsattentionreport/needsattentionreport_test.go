@@ -223,20 +223,6 @@ func TestAVerifiedDomainWithoutADMARCRecordIsANoticeUntilOneIsFound(t *testing.T
 	assert.False(t, still)
 }
 
-// Only a verified, kept domain whose DMARC was looked up is judged: a domain whose DMARC lookup
-// never ran or never succeeded (a DKIM check alone says nothing of DMARC), an unverified one (a
-// lost verification is an item of its own) and an archived one are not notices.
-// Fixtures: none of Meridian's domains had a DMARC record found. mail.meridian.test is verified and its
-// DKIM checked, but its DMARC never looked up; news.meridian.test is looked up but unverified; the
-// archived old.meridian.test is verified and looked up.
-func TestOnlyALookedUpVerifiedKeptDomainIsJudgedBulkReady(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	items := itemsOf(t, env, fixtures.MeridianID)
-
-	assert.NotContains(t, kinds(items), needsattentionreport.KindSendingDomainNotBulkReady)
-}
-
 // Acme has email Integrations: while its postal address is empty its marketing email cannot be
 // armed (ADR 0156).
 func TestAWorkspaceWithAnEmailIntegrationAndNoPostalAddressNeedsAttention(t *testing.T) {

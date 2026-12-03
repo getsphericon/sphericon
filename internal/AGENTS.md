@@ -146,8 +146,11 @@ tested in `internal/domain/orchestration/removalcheck` against `Module[*removalc
 `internal/usecase/unsubscriberecording` the refusals of an opt-out the API records,
 `internal/usecase/visitoridentification` what Identify binds and stitches,
 `internal/usecase/contacterasure` what an Erasure leaves behind, the work it cancels and that it is
-all or nothing, and `internal/usecase/needsattentionreport` every Kind of the report, while the
-surfaces keep who may call them and how a refusal or an item reads). An operation that is
+all or nothing, and `internal/usecase/needsattentionreport` every Kind of the report as an item,
+while each owner tests the rule of its own attention read (`broadcasts` the pacing of the
+scheduled Broadcasts against the Send cap, `automations` which Automations cannot send and their
+failed runs, `sendingdomains` which domains are not bulk-ready), and the surfaces keep who may
+call them and how a refusal or an item reads). An operation that is
 only a driver's work leaves the tier with its tests (#1361): `internal/commandline` holds the tests of
 a re-encryption run of every stored secret and its report, and the Event history's reads and
 replays of a Workspace an operator names by its id. An operation that moves

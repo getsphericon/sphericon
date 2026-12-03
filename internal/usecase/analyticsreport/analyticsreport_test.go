@@ -11,6 +11,8 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -20,9 +22,18 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 )
 
+// newReport is the use case over the Instance's modules on the clock now, with Events kept
+// forever.
+func newReport(env *testhelper.TestEnv, now func() time.Time) *analyticsreport.UseCase {
+	return analyticsreport.New(analyticsreport.Modules{
+		Clicks: linkclick.New(), Rates: testhelper.Module[*reputation.Module](env), Split: testhelper.Module[*mailboxproviders.Split](env),
+		Broadcasts: testhelper.Module[*broadcasts.Module](env), Automations: testhelper.Module[*automations.Module](env),
+	}, now, 0)
+}
+
 func overviewAt(t *testing.T, env *testhelper.TestEnv, ws int64, w analyticsreport.Window, now time.Time) *analyticsreport.Overview {
 	t.Helper()
-	m := analyticsreport.New(linkclick.New(), testhelper.Module[*reputation.Module](env), testhelper.Module[*mailboxproviders.Split](env), func() time.Time { return now }, 0)
+	m := newReport(env, func() time.Time { return now })
 	ov, err := m.Overview(t.Context(), env.DB.Scoped(ws), w)
 	require.NoError(t, err)
 	return ov
@@ -57,7 +68,7 @@ func sentPerDay(ov *analyticsreport.Overview) map[string]int {
 func overview(t *testing.T, ws int64, w analyticsreport.Window) *analyticsreport.Overview {
 	t.Helper()
 	env := testhelper.Setup(t)
-	ov, err := analyticsreport.New(linkclick.New(), testhelper.Module[*reputation.Module](env), testhelper.Module[*mailboxproviders.Split](env), time.Now, 0).Overview(t.Context(), env.DB.Scoped(ws), w)
+	ov, err := newReport(env, time.Now).Overview(t.Context(), env.DB.Scoped(ws), w)
 	require.NoError(t, err)
 	return ov
 }
@@ -133,7 +144,7 @@ func TestAnAutomationMessageIsCountedAndATransactionalOneIsNot(t *testing.T) {
 	ctx := t.Context()
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	read := func() *analyticsreport.Overview {
-		ov, err := analyticsreport.New(linkclick.New(), testhelper.Module[*reputation.Module](env), testhelper.Module[*mailboxproviders.Split](env), time.Now, 0).Overview(ctx, acme, analyticsreport.Window7Days)
+		ov, err := newReport(env, time.Now).Overview(ctx, acme, analyticsreport.Window7Days)
 		require.NoError(t, err)
 		return ov
 	}
@@ -210,11 +221,11 @@ func TestArchivedAutomationsAreNotCounted(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	acme := env.DB.Scoped(fixtures.AcmeID)
-	before, err := analyticsreport.New(linkclick.New(), testhelper.Module[*reputation.Module](env), testhelper.Module[*mailboxproviders.Split](env), time.Now, 0).Overview(ctx, acme, analyticsreport.Window30Days)
+	before, err := newReport(env, time.Now).Overview(ctx, acme, analyticsreport.Window30Days)
 	require.NoError(t, err)
 	require.NoError(t, acme.Automation().Archive(ctx, fixtures.AutomationWelcomeSeriesID, time.Now()))
 
-	after, err := analyticsreport.New(linkclick.New(), testhelper.Module[*reputation.Module](env), testhelper.Module[*mailboxproviders.Split](env), time.Now, 0).Overview(ctx, acme, analyticsreport.Window30Days)
+	after, err := newReport(env, time.Now).Overview(ctx, acme, analyticsreport.Window30Days)
 	require.NoError(t, err)
 	assert.Equal(t, before.Automations.Total-1, after.Automations.Total)
 	assert.Equal(t, before.Automations.Active-1, after.Automations.Active)
@@ -310,7 +321,7 @@ func TestEachPeriodFigureIsReadForThePeriodJustBeforeTheWindowToo(t *testing.T) 
 // them is credited to Gotham results.
 func TestRevenueIsReadForThePeriodJustBeforeTheWindowToo(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := analyticsreport.New(linkclick.New(), testhelper.Module[*reputation.Module](env), testhelper.Module[*mailboxproviders.Split](env), func() time.Time { return time.Date(2026, 3, 14, 12, 0, 0, 0, time.UTC) }, 0)
+	m := newReport(env, func() time.Time { return time.Date(2026, 3, 14, 12, 0, 0, 0, time.UTC) })
 
 	report, err := m.Revenue(t.Context(), env.DB.Scoped(fixtures.GothamID), analyticsreport.Window7Days)
 	require.NoError(t, err)

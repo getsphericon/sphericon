@@ -25,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/drain"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
@@ -369,7 +370,7 @@ func TestMessageRetentionExpiresTestSendReceipts(t *testing.T) {
 		want outboundmessages.TestSendMatch
 	}{{window - time.Hour, outboundmessages.ConfirmedTestSend}, {window + time.Hour, outboundmessages.NoTestSend}} {
 		now := env.FixturesNow().Add(tc.age)
-		u := messageretention.New(env.DB, env.Bus, testhelper.Module[*broadcasts.Module](env), window, messageretention.Batch, func() time.Time { return now })
+		u := messageretention.New(env.DB, env.Bus, testhelper.Module[*broadcasts.Module](env), window, drain.Size, func() time.Time { return now })
 		_, err := u.Prune(t.Context(), fixtures.AcmeID, messageretention.Budget)
 		require.NoError(t, err)
 		match, err := testhelper.Module[*outboundmessages.Module](env).MatchTestSend(t.Context(), env.DB.Scoped(fixtures.AcmeID), ref)

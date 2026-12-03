@@ -899,14 +899,27 @@ func (m *Module) contactErased(ctx context.Context, s *ent.Scoped, req Request) 
 // anything. Planning code (Broadcast) calls it to fail or pause fast instead of finding out per
 // recipient; the answer is the same Send route and gate Send applies.
 func (m *Module) Preflight(ctx context.Context, s *ent.Scoped, content Content, integrationID *int64) (holdreason.Reason, error) {
-	if content == nil {
-		return "", errors.New("outbound: content required")
-	}
 	ws, err := m.workspace(ctx, s)
 	if err != nil {
 		return "", err
 	}
-	g, err := m.gate(ctx, s, ws, content, integrationID)
+	return m.PreflightWith(ctx, s, ws, PreflightInput{Content: content, IntegrationID: integrationID})
+}
+
+// PreflightInput is the send Preflight is asked about: its content, and the Integration of its
+// Channel it goes through (nil is that Channel's default).
+type PreflightInput struct {
+	Content       Content
+	IntegrationID *int64
+}
+
+// PreflightWith is Preflight for a caller that already holds the scope's Workspace row ws, as a
+// report that asks about many sends at once does.
+func (m *Module) PreflightWith(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, in PreflightInput) (holdreason.Reason, error) {
+	if in.Content == nil {
+		return "", errors.New("outbound: content required")
+	}
+	g, err := m.gate(ctx, s, ws, in.Content, in.IntegrationID)
 	if err != nil {
 		return "", err
 	}

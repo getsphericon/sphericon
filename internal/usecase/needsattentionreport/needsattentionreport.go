@@ -1,10 +1,11 @@
 // Package needsattentionreport is the use case of the Needs attention report (GLOSSARY, ADR 0102),
 // which reads what in a Workspace Needs attention: what needs a member's action now, what has stopped its mail, what slows it or puts it at risk,
 // and what failed without a retry. It is the overview's first block, shown only while it holds
-// an item. The report reads current facts from their owners. Those facts
-// live on the Sending domains, Integrations, Broadcasts, Automation runs and Webhook endpoints,
-// and Observe remembers the blocked items for subscribed Webhook endpoints (ADR 0187). The
-// send path's Preflight determines whether each Automation can send.
+// an item. The report asks each owner what of its own needs attention: the Sending domains, the
+// Integrations, the Broadcasts, the Automations (whose send steps the send path's Preflight
+// judges), the Webhook endpoints, the send path's Send cap and postal address, and the abuse
+// warning. It merges their answers into items, orders them by severity, and Observe remembers the
+// blocked items for subscribed Webhook endpoints (ADR 0187).
 //
 // A Workspace suspension and a Staff hold are not items: the layout shows them on every page.
 package needsattentionreport
@@ -12,32 +13,22 @@ package needsattentionreport
 import (
 	"cmp"
 	"context"
-	"errors"
+	"fmt"
 	"slices"
 	"time"
 
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automation"
-	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/ent/broadcast"
-	"github.com/getsphericon/sphericon/ent/integration"
-	"github.com/getsphericon/sphericon/ent/sendingdomain"
-	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
-	"github.com/getsphericon/sphericon/ent/webhookendpoint"
-	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/insights/abusewarning"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
-	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/channels"
-	"github.com/getsphericon/sphericon/internal/kernel/domainname"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
 )
@@ -98,70 +89,128 @@ type Item struct {
 	EstimatedCompletionAt *time.Time
 }
 
-// severity orders an item by its kind, except for a broken envelope whose urgency comes from SES's MX failure policy.
-func (i Item) severity() Severity {
-	switch i.Kind {
+// severityOnMXFailure is the severity of a broken envelope, by what SES does with mail while its
+// MAIL FROM domain fails: falling back to SES's own domain slows it, rejecting it stops it.
+var severityOnMXFailure = map[providers.MXFailureBehavior]Severity{
+	providers.MXFailureFallBack: SeverityDegraded,
+	providers.MXFailureReject:   SeverityBlocked,
+}
+
+// severitiesOf is the severities an item of the kind may have: one for every kind but a broken
+// envelope, whose urgency comes from SES's MX failure policy (severityOnMXFailure).
+func severitiesOf(kind Kind) []Severity {
+	switch kind {
 	case KindSendingDomainEnvelopeBroken:
-		return i.Severity
+		return lo.Uniq(lo.Values(severityOnMXFailure))
 	case KindSendingDomainVerificationLost, KindIntegrationProviderStopped, KindIntegrationProviderRefused,
 		KindBroadcastHeld, KindAutomationCannotSend:
-		return SeverityBlocked
+		return []Severity{SeverityBlocked}
 	case KindDeliverabilityWarning, KindSendCapSpent, KindScheduledBroadcastOverSendCap, KindProviderLimitSpent,
 		KindIntegrationProviderProbation, KindIntegrationProviderSandbox:
-		return SeverityDegraded
+		return []Severity{SeverityDegraded}
 	case KindEnrollmentsFailed, KindBroadcastFailed, KindWebhookDisabled, KindSendingDomainNotBulkReady,
 		KindPostalAddressMissing:
-		return SeverityNotice
+		return []Severity{SeverityNotice}
 	}
-	panic("needsattentionreport: no severity for kind " + string(i.Kind))
+	panic("needsattentionreport: no severity for kind " + string(kind))
+}
+
+// severity is the item's severity: its kind's, or the one its reader gave it where the kind may
+// have several.
+func (i Item) severity() Severity {
+	if of := severitiesOf(i.Kind); len(of) == 1 {
+		return of[0]
+	}
+	return i.Severity
 }
 
 // UseCase reads the items and observes changes for subscribed Webhook endpoints.
 type UseCase struct {
-	holds       *holds.Holds
-	endpoints   *webhookendpoints.Module
-	bus         *events.Bus
-	now         func() time.Time
-	watch       abusewarning.Watch
-	out         *outboundmessages.Module
-	broadcasts  *broadcasts.Module
-	automations *automations.Module
-	limits      *providerlimit.Module
+	holds        *holds.Holds
+	endpoints    *webhookendpoints.Module
+	bus          *events.Bus
+	now          func() time.Time
+	watch        abusewarning.Watch
+	out          *outboundmessages.Module
+	broadcasts   *broadcasts.Module
+	automations  *automations.Module
+	domains      *sendingdomains.Module
+	integrations *integrations.Module
 }
 
 // New is the use case: watch is the abuse detector's warning tier, nil where the detector does not
-// run, out is the send path, whose Preflight says whether an Automation's email step could send
-// now and whose SendCapStatus says which Send cap applies (ADR 0067), catalogue counts what the
-// Broadcasts draw from the Send cap, senders reads the active Automations that send, limits reads
-// the Provider limit's 24-hour usage, and now is the Instance clock. The observer reads Workspace standing from holds and records observations
+// run; out is the send path, which says which Send cap applies (ADR 0067) and whether marketing
+// email lacks its postal address (ADR 0156); catalogue, senders, domains and integs answer what of
+// the Broadcasts, the Automations, the Sending domains and the Integrations needs attention; and now
+// is the Instance clock. The observer reads Workspace standing from holds and records observations
 // with endpoints in a transaction of the bus.
-func New(watch abusewarning.Watch, out *outboundmessages.Module, catalogue *broadcasts.Module, senders *automations.Module, limits *providerlimit.Module, standing *holds.Holds, endpoints *webhookendpoints.Module, bus *events.Bus, now func() time.Time) *UseCase {
-	return &UseCase{holds: standing, endpoints: endpoints, bus: bus, now: now, watch: watch, out: out, broadcasts: catalogue, automations: senders, limits: limits}
+func New(watch abusewarning.Watch, out *outboundmessages.Module, catalogue *broadcasts.Module, senders *automations.Module, domains *sendingdomains.Module, integs *integrations.Module, standing *holds.Holds, endpoints *webhookendpoints.Module, bus *events.Bus, now func() time.Time) *UseCase {
+	return &UseCase{holds: standing, endpoints: endpoints, bus: bus, now: now, watch: watch, out: out, broadcasts: catalogue, automations: senders, domains: domains, integrations: integs}
 }
 
 // Items is what needs attention in the Workspace behind s, most urgent first and, within a
 // severity, the oldest first.
 func (m *UseCase) Items(ctx context.Context, s *ent.Scoped) ([]Item, error) {
-	now := m.now()
-	readers := []func(context.Context, *ent.Scoped, time.Time) ([]Item, error){
-		domainsLost,
-		brokenEnvelopes,
-		m.integrations,
-		heldBroadcasts,
-		m.automationsCannotSend,
-		m.deliverability,
-		m.sendCap,
-		failedRuns,
-		failedBroadcasts,
-		disabledWebhooks,
-		domainsNotBulkReady,
-		postalAddressMissing,
+	ws, err := s.Workspace(ctx)
+	if err != nil {
+		return nil, err
 	}
+	return m.items(ctx, s, ws, m.readers())
+}
+
+// at is what the readers of one report read against: the scope's Workspace row, read once for all
+// of them, and the moment of the report, which dates the recent failures. The pacing against the
+// Send cap reads Outbound send's clock itself (broadcasts.Module.ScheduledOverSendCap).
+type at struct {
+	ws  *ent.Workspace
+	now time.Time
+}
+
+// reader reads the items of its kinds, and of no other.
+type reader struct {
+	read  func(context.Context, *ent.Scoped, at) ([]Item, error)
+	kinds []Kind
+}
+
+// mayBlock reports whether the reader can yield a blocked item: whether one of its kinds may be
+// blocked.
+func (r reader) mayBlock() bool {
+	return slices.ContainsFunc(r.kinds, func(k Kind) bool { return slices.Contains(severitiesOf(k), SeverityBlocked) })
+}
+
+// readers is every reader of the report, each with the kinds it yields.
+func (m *UseCase) readers() []reader {
+	return []reader{
+		{m.domainsLost, []Kind{KindSendingDomainVerificationLost}},
+		{m.brokenEnvelopes, []Kind{KindSendingDomainEnvelopeBroken}},
+		{m.integrationStandings, []Kind{KindIntegrationProviderRefused, KindIntegrationProviderStopped,
+			KindIntegrationProviderProbation, KindIntegrationProviderSandbox, KindProviderLimitSpent}},
+		{m.heldBroadcasts, []Kind{KindBroadcastHeld}},
+		{m.automationsCannotSend, []Kind{KindAutomationCannotSend}},
+		{m.deliverability, []Kind{KindDeliverabilityWarning}},
+		{m.sendCap, []Kind{KindSendCapSpent, KindScheduledBroadcastOverSendCap}},
+		{m.failedRuns, []Kind{KindEnrollmentsFailed}},
+		{m.failedBroadcasts, []Kind{KindBroadcastFailed}},
+		{m.disabledWebhooks, []Kind{KindWebhookDisabled}},
+		{m.domainsNotBulkReady, []Kind{KindSendingDomainNotBulkReady}},
+		{m.postalAddressMissing, []Kind{KindPostalAddressMissing}},
+	}
+}
+
+// items is the items the readers find in the Workspace behind s, whose row is ws, in the report's
+// order.
+func (m *UseCase) items(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, readers []reader) ([]Item, error) {
+	report := at{ws: ws, now: m.now()}
 	var items []Item
-	for _, read := range readers {
-		got, err := read(ctx, s, now)
+	for _, r := range readers {
+		got, err := r.read(ctx, s, report)
 		if err != nil {
 			return nil, err
+		}
+		for _, item := range got {
+			if !slices.Contains(r.kinds, item.Kind) {
+				return nil, fmt.Errorf("needsattentionreport: a reader of %v yielded an item of kind %s", r.kinds, item.Kind)
+			}
 		}
 		items = append(items, got...)
 	}
@@ -190,169 +239,98 @@ func compareSince(a, b *time.Time) int {
 	return a.Compare(*b)
 }
 
-func domainsLost(ctx context.Context, s *ent.Scoped, _ time.Time) ([]Item, error) {
-	domains, err := s.SendingDomain().Query().
-		Where(sendingdomain.VerificationLostAtNotNil()).
-		All(ctx)
+// domainsLost reads the Sending domains that lost their verification.
+func (m *UseCase) domainsLost(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
+	domains, err := m.domains.VerificationLost(ctx, s)
 	if err != nil {
 		return nil, err
 	}
-	items := make([]Item, 0, len(domains))
-	for _, d := range domains {
-		items = append(items, Item{
+	return lo.Map(domains, func(d *ent.SendingDomain, _ int) Item {
+		return Item{
 			Kind: KindSendingDomainVerificationLost, Count: 1,
 			Subject: &Subject{Type: ObjectSendingDomain, ID: d.ID, Name: d.Domain}, Since: d.VerificationLostAt,
-		})
-	}
-	return items, nil
+		}
+	}), nil
 }
 
-var severityOnMXFailure = map[providers.MXFailureBehavior]Severity{
-	providers.MXFailureFallBack: SeverityDegraded,
-	providers.MXFailureReject:   SeverityBlocked,
-}
-
-// brokenEnvelopes reads the last check of each kept SES envelope. A timeout reading a record
-// leaves its presence unknown, so only a confirmed absence or a provider failure makes an item.
-func brokenEnvelopes(ctx context.Context, s *ent.Scoped, _ time.Time) ([]Item, error) {
-	envelopes, err := s.SendingDomainEnvelope().Query().
-		Where(sendingdomainenvelope.StateEQ(sendingdomainenvelope.StateCustom),
-			sendingdomainenvelope.HasSendingDomainWith(sendingdomain.DiscardedAtIsNil()),
-			sendingdomainenvelope.HasIntegrationWith(integration.ProviderEQ(providers.SES), integration.DiscardedAtIsNil()),
-			sendingdomainenvelope.Or(
-				sendingdomainenvelope.MailFromStatusIn(providers.MailFromFailed, providers.MailFromTemporaryFailure),
-				sendingdomainenvelope.MailFromMxStatusEQ(domainname.RecordMissing),
-				sendingdomainenvelope.MailFromSpfStatusEQ(domainname.RecordMissing),
-			)).
-		WithIntegration().Order(ent.Asc(sendingdomainenvelope.FieldID)).All(ctx)
+// brokenEnvelopes reads the kept SES envelopes whose MAIL FROM is broken, each as urgent as what
+// SES does with the mail meanwhile.
+func (m *UseCase) brokenEnvelopes(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
+	envelopes, err := m.domains.BrokenEnvelopes(ctx, s)
 	if err != nil {
 		return nil, err
 	}
-	items := make([]Item, 0, len(envelopes))
-	for _, envelope := range envelopes {
-		severity := severityOnMXFailure[*envelope.MailFromOnMxFailure]
-		items = append(items, Item{Kind: KindSendingDomainEnvelopeBroken, Severity: severity, Count: 1,
-			Subject: &Subject{Type: ObjectSendingDomainEnvelope, ID: envelope.ID, Name: *envelope.MailFromDomain + " (" + envelope.Edges.Integration.Name + ")"},
-		})
-	}
-	return items, nil
+	return lo.Map(envelopes, func(e sendingdomains.BrokenEnvelope, _ int) Item {
+		return Item{
+			Kind: KindSendingDomainEnvelopeBroken, Severity: severityOnMXFailure[e.OnMXFailure], Count: 1,
+			Subject: &Subject{Type: ObjectSendingDomainEnvelope, ID: e.ID, Name: e.MailFromDomain + " (" + e.IntegrationName + ")"},
+		}
+	}), nil
 }
 
-// integrations reads the standing of every enabled Integration as the provider last reported
-// it, and whether it sent its Provider limit over the last 24 hours.
-func (m *UseCase) integrations(ctx context.Context, s *ent.Scoped, _ time.Time) ([]Item, error) {
-	integs, err := s.Integration().Query().Where(integration.Enabled(true)).WithProviderState().All(ctx)
-	if err != nil {
-		return nil, err
-	}
-	usage, err := m.limits.Usage(ctx, s)
+// integrationStandings reads the standing of every enabled Integration as the provider last
+// reported it, and whether it sent its Provider limit over the last 24 hours.
+func (m *UseCase) integrationStandings(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
+	standings, err := m.integrations.ProviderStandings(ctx, s)
 	if err != nil {
 		return nil, err
 	}
 	var items []Item
-	for _, integ := range integs {
-		subject := &Subject{Type: ObjectIntegration, ID: integ.ID, Name: integ.Name}
-		eff := providerlimit.EffectiveOf(integ)
-		if refused := providerlimit.Refused(integ); refused != nil {
-			items = append(items, Item{Kind: KindIntegrationProviderRefused, Count: 1, Subject: subject, Since: refused})
+	for _, st := range standings {
+		subject := &Subject{Type: ObjectIntegration, ID: st.Integration.ID, Name: st.Integration.Name}
+		if st.RefusedAt != nil {
+			items = append(items, Item{Kind: KindIntegrationProviderRefused, Count: 1, Subject: subject, Since: st.RefusedAt})
 		}
-		switch eff.Enforcement {
+		switch st.Effective.Enforcement {
 		case providers.EnforcementShutdown:
 			items = append(items, Item{Kind: KindIntegrationProviderStopped, Count: 1, Subject: subject})
 		case providers.EnforcementProbation:
 			items = append(items, Item{Kind: KindIntegrationProviderProbation, Count: 1, Subject: subject})
 		case providers.EnforcementNone:
 		}
-		if eff.Sandbox {
+		if st.Effective.Sandbox {
 			items = append(items, Item{Kind: KindIntegrationProviderSandbox, Count: 1, Subject: subject})
 		}
-		if limit := eff.PerDay.Limit; limit != nil && usage[integ.ID] >= *limit {
+		if st.LimitSpent {
 			items = append(items, Item{Kind: KindProviderLimitSpent, Count: 1, Subject: subject})
 		}
 	}
 	return items, nil
 }
 
-// heldBroadcasts reads the Broadcasts still to send whose sending is held by a check of their own
-// source; a failed Broadcast keeps the reason it was held for, and is a failure, not a hold. A
-// Workspace-level hold (a suspension, a Staff hold, a pending deletion) is left out: the layout
-// shows it on every page.
-func heldBroadcasts(ctx context.Context, s *ent.Scoped, _ time.Time) ([]Item, error) {
-	held, err := s.Broadcast().Query().
-		Where(
-			broadcast.StatusIn(broadcast.StatusScheduled, broadcast.StatusSending),
-			broadcast.HoldReasonIn(sourceHolds...),
-		).
-		Order(ent.Asc(broadcast.FieldID)).
-		Select(broadcast.FieldID, broadcast.FieldName, broadcast.FieldHoldReason).
-		All(ctx)
+// heldBroadcasts reads the Broadcasts held by a check of their own source. A Workspace-level hold
+// (a suspension, a Staff hold, a pending deletion) is left out: the layout shows it on every page.
+func (m *UseCase) heldBroadcasts(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
+	held, err := m.broadcasts.Held(ctx, s)
 	if err != nil {
 		return nil, err
 	}
-	items := make([]Item, 0, len(held))
-	for _, b := range held {
-		items = append(items, Item{
+	return lo.Map(held, func(b *ent.Broadcast, _ int) Item {
+		return Item{
 			Kind: KindBroadcastHeld, Count: 1,
 			Subject: &Subject{Type: ObjectBroadcast, ID: b.ID, Name: b.Name}, HoldReason: b.HoldReason,
-		})
-	}
-	return items, nil
+		}
+	}), nil
 }
 
-// sourceHolds are the holds of an object's own source that make an item; a Workspace-level hold
-// (a suspension, a Staff hold, a pending deletion) is left out: the layout shows it on every page.
-var sourceHolds = holdreason.Source()
-
-// automationsCannotSend reads the active Automations whose live version has a send step that a
-// send would hold now for a reason of its own source: whatever Send would hold, the item shows,
-// once per Automation, with the reason of its first such step. A send step has no From of its own,
-// so the answer depends only on the step's Channel and the Integration it names (or that Channel's
-// default), and the send path is asked once per such pair, not once per step. Nothing stores when
-// a route began to hold, so the item has no since.
-func (m *UseCase) automationsCannotSend(ctx context.Context, s *ent.Scoped, _ time.Time) ([]Item, error) {
-	senders, err := m.automations.Senders(ctx, s)
+// automationsCannotSend reads the active Automations a send step of which would be held now for a
+// reason of its own source. Nothing stores when a route began to hold, so the item has no since.
+func (m *UseCase) automationsCannotSend(ctx context.Context, s *ent.Scoped, report at) ([]Item, error) {
+	unsendable, err := m.automations.CannotSend(ctx, s, report.ws)
 	if err != nil {
 		return nil, err
 	}
-	// The answer of each Channel and Integration choice; the default is under 0, which no row has.
-	type choice struct {
-		ch          channels.Channel
-		integration int64
-	}
-	holdOf := map[choice]holdreason.Reason{}
-	var items []Item
-	for _, a := range senders {
-		steps := automations.SendSteps(a.Edges.LiveVersion)
-		for i := range steps {
-			st := &steps[i]
-			key := choice{st.Channel(), lo.FromPtr(st.Step.Integration())}
-			hold, asked := holdOf[key]
-			if !asked {
-				content, err := st.Content()
-				if err != nil {
-					return nil, err
-				}
-				if hold, err = m.out.Preflight(ctx, s, content, st.Step.Integration()); err != nil {
-					return nil, err
-				}
-				holdOf[key] = hold
-			}
-			if !slices.Contains(sourceHolds, hold) {
-				continue
-			}
-			items = append(items, Item{
-				Kind: KindAutomationCannotSend, Count: 1,
-				Subject: &Subject{Type: ObjectAutomation, ID: a.ID, Name: a.Name}, HoldReason: &hold,
-			})
-			break
+	return lo.Map(unsendable, func(u automations.Unsendable, _ int) Item {
+		return Item{
+			Kind: KindAutomationCannotSend, Count: 1,
+			Subject: &Subject{Type: ObjectAutomation, ID: u.Automation.ID, Name: u.Automation.Name}, HoldReason: &u.Hold,
 		}
-	}
-	return items, nil
+	}), nil
 }
 
 // deliverability is the Workspace's abuse warning, which the watch judges at the Instance clock it
 // reads itself.
-func (m *UseCase) deliverability(ctx context.Context, s *ent.Scoped, _ time.Time) ([]Item, error) {
+func (m *UseCase) deliverability(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
 	if m.watch == nil {
 		return nil, nil
 	}
@@ -366,206 +344,91 @@ func (m *UseCase) deliverability(ctx context.Context, s *ent.Scoped, _ time.Time
 // sendCap reads the Send cap that applies to the Workspace, as the send path enforces it: spent
 // over the last 24 hours, and the scheduled Broadcasts it will not let out in full. Nothing
 // applies where no Send cap does.
-func (m *UseCase) sendCap(ctx context.Context, s *ent.Scoped, now time.Time) ([]Item, error) {
-	ws, err := s.Workspace(ctx)
-	if err != nil {
-		return nil, err
-	}
-	st, err := m.out.SendCapStatus(ctx, s, ws)
+func (m *UseCase) sendCap(ctx context.Context, s *ent.Scoped, report at) ([]Item, error) {
+	st, err := m.out.SendCapStatus(ctx, s, report.ws)
 	if err != nil || st == nil {
 		return nil, err
 	}
 	var items []Item
-	if st.Sent24h >= st.PerDay {
+	if st.Spent() {
 		items = append(items, Item{Kind: KindSendCapSpent, Count: 1})
 	}
-	over, err := m.scheduledOverSendCap(ctx, s, st.PerDay, now)
+	over, err := m.broadcasts.ScheduledOverSendCap(ctx, s, st.PerDay)
 	if err != nil {
 		return nil, err
 	}
-	return append(items, over...), nil
+	for _, o := range over {
+		items = append(items, Item{
+			Kind: KindScheduledBroadcastOverSendCap, Count: o.Audience,
+			Subject: &Subject{Type: ObjectBroadcast, ID: o.Broadcast.ID, Name: o.Broadcast.Name}, EstimatedCompletionAt: &o.FinishAt,
+		})
+	}
+	return items, nil
 }
 
-// postalAddressMissing reads whether the Workspace has an email Integration and no postal address:
-// its marketing email cannot be scheduled, sent or published until a person sets one (ADR 0156). A
-// Workspace that sends no email needs none. Nothing stores when the address went missing, so the
-// item has no since.
-func postalAddressMissing(ctx context.Context, s *ent.Scoped, _ time.Time) ([]Item, error) {
-	ws, err := s.Workspace(ctx)
-	if err != nil {
-		return nil, err
-	}
-	has := workspaces.HasPostalAddress(ws)
-	if has {
-		return nil, nil
-	}
-	emails, err := s.Integration().Query().Where(integration.ChannelEQ(channels.Email)).Exist(ctx)
-	if err != nil || !emails {
+// postalAddressMissing reads whether the Workspace's marketing email lacks the postal address it
+// needs (ADR 0156). Nothing stores when the address went missing, so the item has no since.
+func (m *UseCase) postalAddressMissing(ctx context.Context, s *ent.Scoped, report at) ([]Item, error) {
+	missing, err := m.out.PostalAddressMissing(ctx, s, report.ws)
+	if err != nil || !missing {
 		return nil, err
 	}
 	return []Item{{Kind: KindPostalAddressMissing, Count: 1}}, nil
 }
 
-// overCapWindow is how far ahead a scheduled Broadcast is judged against the Send cap; one further
-// ahead is judged by a later read.
-const overCapWindow = 24 * time.Hour
-
-// scheduledOverSendCap reads the scheduled Broadcasts, held ones aside, that start within the next
-// 24 hours and that the Workspace's Send cap will not let out in full when they start. Each is
-// judged by the bucket as it will be at its start (now, for one past due that has not started
-// yet), the bucket the send path paces by: the wait is how long it then takes to let out the
-// Broadcast's estimated audience, those of every one starting before it and the recipients the
-// sending Broadcasts have left, since they all draw from the same bucket, and the Broadcast is an
-// item when there is a wait, finishing at its start plus the wait. Taking the earlier audiences at
-// its start leaves out what the bucket refills between their starts, so the read errs towards an
-// item. perDay is the Send cap that applies.
-func (m *UseCase) scheduledOverSendCap(ctx context.Context, s *ent.Scoped, perDay int, now time.Time) ([]Item, error) {
-	scheduled, err := s.Broadcast().Query().
-		Where(
-			broadcast.StatusEQ(broadcast.StatusScheduled),
-			broadcast.HoldReasonIsNil(),
-			broadcast.ScheduledAtLTE(now.Add(overCapWindow)),
-		).
-		Order(ent.Asc(broadcast.FieldScheduledAt), ent.Asc(broadcast.FieldID)).
-		All(ctx)
+// failedRuns reads, per kept Automation, the runs that failed recently, counted and dated by the
+// first of them.
+func (m *UseCase) failedRuns(ctx context.Context, s *ent.Scoped, report at) ([]Item, error) {
+	failed, err := m.automations.FailedRunsSince(ctx, s, report.now.Add(-recent))
 	if err != nil {
 		return nil, err
 	}
-	// What the sending Broadcasts still have to send goes out of the bucket before any of these.
-	accumulated, err := m.broadcasts.PendingOfSending(ctx, s)
-	if err != nil {
-		return nil, err
-	}
-	var items []Item
-	for _, b := range scheduled {
-		audience, err := m.broadcasts.AudienceSize(ctx, s, b)
-		if errors.Is(err, broadcasts.ErrNoAudience) {
-			// Its plan fails it instead, a failure of its own: it draws nothing from the bucket.
-			continue
+	return lo.Map(failed, func(f automations.FailedRuns, _ int) Item {
+		return Item{
+			Kind: KindEnrollmentsFailed, Count: f.Count,
+			Subject: &Subject{Type: ObjectAutomation, ID: f.Automation.ID, Name: f.Automation.Name}, Since: &f.Since,
 		}
-		if err != nil {
-			return nil, err
-		}
-		accumulated += audience
-		start := *b.ScheduledAt
-		if start.Before(now) {
-			start = now
-		}
-		wait, err := m.limits.SendCapDrain(ctx, s, providerlimit.DrainInput{SendCap: perDay, N: accumulated, At: start})
-		if err != nil {
-			return nil, err
-		}
-		if wait == 0 {
-			continue
-		}
-		finish := start.Add(wait)
-		items = append(items, Item{
-			Kind: KindScheduledBroadcastOverSendCap, Count: audience,
-			Subject: &Subject{Type: ObjectBroadcast, ID: b.ID, Name: b.Name}, EstimatedCompletionAt: &finish,
-		})
-	}
-	return items, nil
+	}), nil
 }
 
-// failedRuns reads, per kept Automation, the runs that failed in the last week, counted and dated
-// by the first of them; an archived Automation asks for no attention (ADR 0099), as an archived
-// Broadcast does not.
-func failedRuns(ctx context.Context, s *ent.Scoped, now time.Time) ([]Item, error) {
-	type failedGroup struct {
-		AutomationID int64     `json:"automation_id"`
-		Count        int       `json:"count"`
-		Since        time.Time `json:"min"`
-	}
-	var groups []failedGroup
-	err := s.AutomationRun().Query().
-		Where(
-			automationrun.StatusEQ(automationrun.StatusFailed),
-			automationrun.EndedAtGTE(now.Add(-recent)),
-			automationrun.HasAutomationWith(automation.ArchivedAtIsNil()),
-		).
-		GroupBy(automationrun.FieldAutomationID).
-		Aggregate(ent.Count(), ent.Min(automationrun.FieldEndedAt)).
-		Scan(ctx, &groups)
-	if err != nil || len(groups) == 0 {
-		return nil, err
-	}
-	ids := lo.Map(groups, func(g failedGroup, _ int) int64 { return g.AutomationID })
-	kept, err := s.Automation().Query().
-		Where(automation.IDIn(ids...)).
-		Select(automation.FieldID, automation.FieldName).
-		All(ctx)
+// failedBroadcasts reads the Broadcasts that failed recently, each since it failed.
+func (m *UseCase) failedBroadcasts(ctx context.Context, s *ent.Scoped, report at) ([]Item, error) {
+	failed, err := m.broadcasts.FailedSince(ctx, s, report.now.Add(-recent))
 	if err != nil {
 		return nil, err
 	}
-	nameOf := make(map[int64]string, len(kept))
-	for _, a := range kept {
-		nameOf[a.ID] = a.Name
-	}
-	items := make([]Item, 0, len(groups))
-	for _, g := range groups {
-		name, ok := nameOf[g.AutomationID]
-		if !ok {
-			continue
-		}
-		since := g.Since
-		items = append(items, Item{
-			Kind: KindEnrollmentsFailed, Count: g.Count,
-			Subject: &Subject{Type: ObjectAutomation, ID: g.AutomationID, Name: name}, Since: &since,
-		})
-	}
-	return items, nil
-}
-
-func failedBroadcasts(ctx context.Context, s *ent.Scoped, now time.Time) ([]Item, error) {
-	failed, err := s.Broadcast().Query().
-		Where(broadcast.StatusEQ(broadcast.StatusFailed), broadcast.FailedAtGTE(now.Add(-recent))).
-		Select(broadcast.FieldID, broadcast.FieldName, broadcast.FieldFailedAt).
-		All(ctx)
-	if err != nil {
-		return nil, err
-	}
-	items := make([]Item, 0, len(failed))
-	for _, b := range failed {
-		items = append(items, Item{
+	return lo.Map(failed, func(b *ent.Broadcast, _ int) Item {
+		return Item{
 			Kind: KindBroadcastFailed, Count: 1,
 			Subject: &Subject{Type: ObjectBroadcast, ID: b.ID, Name: b.Name}, Since: b.FailedAt,
-		})
-	}
-	return items, nil
+		}
+	}), nil
 }
 
-// domainsNotBulkReady reads the verified, kept Sending domains whose last DMARC lookup that
-// answered found no record. A domain no DMARC lookup has answered for is not judged (its DKIM
-// check says nothing of DMARC), and an unverified one is the loss item's or not yet sending.
-func domainsNotBulkReady(ctx context.Context, s *ent.Scoped, _ time.Time) ([]Item, error) {
-	domains, err := s.SendingDomain().Query().
-		Where(sendingdomains.Verified(), sendingdomain.DmarcCheckedAtNotNil(), sendingdomain.DmarcFoundAtIsNil()).
-		Order(ent.Asc(sendingdomain.FieldID)).
-		All(ctx)
+// domainsNotBulkReady reads the verified Sending domains with no DMARC record.
+func (m *UseCase) domainsNotBulkReady(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
+	domains, err := m.domains.NotBulkReady(ctx, s)
 	if err != nil {
 		return nil, err
 	}
-	items := make([]Item, 0, len(domains))
-	for _, d := range domains {
-		items = append(items, Item{
+	return lo.Map(domains, func(d *ent.SendingDomain, _ int) Item {
+		return Item{
 			Kind: KindSendingDomainNotBulkReady, Count: 1,
 			Subject: &Subject{Type: ObjectSendingDomain, ID: d.ID, Name: d.Domain},
-		})
-	}
-	return items, nil
+		}
+	}), nil
 }
 
-func disabledWebhooks(ctx context.Context, s *ent.Scoped, _ time.Time) ([]Item, error) {
-	hooks, err := s.WebhookEndpoint().Query().Where(webhookendpoint.DisabledAtNotNil()).All(ctx)
+// disabledWebhooks reads the Webhook endpoints that are turned off, each since it was.
+func (m *UseCase) disabledWebhooks(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
+	hooks, err := m.endpoints.Disabled(ctx, s)
 	if err != nil {
 		return nil, err
 	}
-	items := make([]Item, 0, len(hooks))
-	for _, h := range hooks {
-		items = append(items, Item{
+	return lo.Map(hooks, func(h *ent.WebhookEndpoint, _ int) Item {
+		return Item{
 			Kind: KindWebhookDisabled, Count: 1,
 			Subject: &Subject{Type: ObjectWebhookEndpoint, ID: h.ID, Name: h.URL}, Since: h.DisabledAt,
-		})
-	}
-	return items, nil
+		}
+	}), nil
 }

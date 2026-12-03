@@ -1,0 +1,120 @@
+package automations
+
+import (
+	"context"
+	"slices"
+	"time"
+
+	"github.com/samber/lo"
+
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/automation"
+	"github.com/getsphericon/sphericon/ent/automationrun"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
+)
+
+// The reads of what in the Automations Needs attention (ADR 0102): an active Automation that
+// cannot send, and the runs that failed.
+
+// Unsendable is an active Automation whose live version has a send step that a send would hold
+// now for a reason of its own source.
+type Unsendable struct {
+	Automation *ent.Automation
+	// Hold is what a send of its first such step would be held for now.
+	Hold holdreason.Reason
+}
+
+// CannotSend reads the active Automations whose live version has a send step that a send would
+// hold now for a reason of its own source (holdreason.Source), in id order: whatever Send would
+// hold, once per Automation, with the reason of its first such step. ws is the scope's Workspace
+// row, which the send path's Preflight reads. A send step has no From of its own, so the answer
+// depends only on the step's Channel and the Integration it names (or that Channel's default), and
+// the send path is asked once per such pair, not once per step. Nothing stores when a route began
+// to hold.
+func (m *Module) CannotSend(ctx context.Context, s *ent.Scoped, ws *ent.Workspace) ([]Unsendable, error) {
+	senders, err := m.activeSenders(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	// The answer of each Channel and Integration choice; the default is under 0, which no row has.
+	type choice struct {
+		ch          channels.Channel
+		integration int64
+	}
+	holdOf := map[choice]holdreason.Reason{}
+	sourceHolds := holdreason.Source()
+	var cannot []Unsendable
+	for _, a := range senders {
+		steps := sendSteps(a.Edges.LiveVersion)
+		for i := range steps {
+			st := &steps[i]
+			key := choice{st.Channel(), lo.FromPtr(st.Step.Integration())}
+			hold, asked := holdOf[key]
+			if !asked {
+				content, err := st.Content()
+				if err != nil {
+					return nil, err
+				}
+				if hold, err = m.out.PreflightWith(ctx, s, ws, outboundmessages.PreflightInput{Content: content, IntegrationID: st.Step.Integration()}); err != nil {
+					return nil, err
+				}
+				holdOf[key] = hold
+			}
+			if !slices.Contains(sourceHolds, hold) {
+				continue
+			}
+			cannot = append(cannot, Unsendable{Automation: a, Hold: hold})
+			break
+		}
+	}
+	return cannot, nil
+}
+
+// FailedRuns is the runs of one kept Automation that failed.
+type FailedRuns struct {
+	// Automation is the Automation with its id and name only.
+	Automation *ent.Automation
+	Count      int
+	// Since is when the first of them ended.
+	Since time.Time
+}
+
+// FailedRunsSince reads, per kept Automation, the runs that failed at or after since, counted and
+// dated by the first of them. An archived Automation's failed runs are left out (ADR 0099), as an
+// archived Broadcast's failure asks for no attention.
+func (m *Module) FailedRunsSince(ctx context.Context, s *ent.Scoped, since time.Time) ([]FailedRuns, error) {
+	type failedGroup struct {
+		AutomationID int64     `json:"automation_id"`
+		Count        int       `json:"count"`
+		Since        time.Time `json:"min"`
+	}
+	var groups []failedGroup
+	err := s.AutomationRun().Query().
+		Where(
+			automationrun.StatusEQ(automationrun.StatusFailed),
+			automationrun.EndedAtGTE(since),
+			automationrun.HasAutomationWith(automation.ArchivedAtIsNil()),
+		).
+		GroupBy(automationrun.FieldAutomationID).
+		Aggregate(ent.Count(), ent.Min(automationrun.FieldEndedAt)).
+		Scan(ctx, &groups)
+	if err != nil || len(groups) == 0 {
+		return nil, err
+	}
+	ids := lo.Map(groups, func(g failedGroup, _ int) int64 { return g.AutomationID })
+	kept, err := m.ByIDs(ctx, s, ids)
+	if err != nil {
+		return nil, err
+	}
+	failed := make([]FailedRuns, 0, len(groups))
+	for _, g := range groups {
+		a, ok := kept[g.AutomationID]
+		if !ok {
+			continue
+		}
+		failed = append(failed, FailedRuns{Automation: a, Count: g.Count, Since: g.Since})
+	}
+	return failed, nil
+}

@@ -44,16 +44,16 @@ func (u *UseCase) Create(ctx context.Context, in CreateInput) (View, error) {
 	if err != nil {
 		return View{}, err
 	}
-	return u.memberView(ctx, usr, ws.ID, events.Actor{}, in.StrongSession)
+	return u.memberView(ctx, usr, ws.ID, in.StrongSession)
 }
 
 // memberView is the View of the live Workspace workspaceID for its member usr, whose Membership
 // the use case resolves as the scope middleware would (memberships.Module.Scope).
-func (u *UseCase) memberView(ctx context.Context, usr *ent.User, workspaceID int64, actor events.Actor, strongSession bool) (View, error) {
+func (u *UseCase) memberView(ctx context.Context, usr *ent.User, workspaceID int64, strongSession bool) (View, error) {
 	member, err := u.memberships.Scope(ctx, usr, workspaceID)
 	if err != nil {
 		return View{}, err
 	}
 	m := member.Membership
-	return u.view(ctx, member.Scope, Caller{Membership: m, Actor: actor, StrongSession: strongSession}, m.Edges.Workspace)
+	return u.view(ctx, member.Scope, Caller{Membership: m, StrongSession: strongSession}, m.Edges.Workspace)
 }

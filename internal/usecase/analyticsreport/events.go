@@ -14,10 +14,10 @@ import (
 // many distinct Contacts (an anonymous Event counts as an occurrence, not as a Contact) and when
 // it last happened.
 type EventAction struct {
-	Action   string
-	Count    int
-	Contacts int
-	LastAt   time.Time
+	Action   string    `sql:"action"`
+	Count    int       `sql:"count"`
+	Contacts int       `sql:"contacts"`
+	LastAt   time.Time `sql:"last_at"`
 }
 
 // Events groups the Events of the window by action, most frequent first. Reserved `email.*`
@@ -29,12 +29,7 @@ func (m *UseCase) Events(ctx context.Context, s *ent.Scoped, w Window) ([]EventA
 	if err != nil {
 		return nil, err
 	}
-	var rows []struct {
-		Action   string    `sql:"action"`
-		Count    int       `sql:"count"`
-		Contacts int       `sql:"contacts"`
-		LastAt   time.Time `sql:"last_at"`
-	}
+	var out []EventAction
 	err = s.Event().Query().
 		Where(events.HumanOnly(), event.OccurredAtGTE(days.Since), event.OccurredAtLT(days.Until)).
 		Modify(func(sel *sql.Selector) {
@@ -47,13 +42,6 @@ func (m *UseCase) Events(ctx context.Context, s *ent.Scoped, w Window) ([]EventA
 			).GroupBy(action).
 				OrderBy(sql.Desc("count"), action)
 		}).
-		Scan(ctx, &rows)
-	if err != nil {
-		return nil, err
-	}
-	out := make([]EventAction, len(rows))
-	for i, r := range rows {
-		out[i] = EventAction{Action: r.Action, Count: r.Count, Contacts: r.Contacts, LastAt: r.LastAt}
-	}
-	return out, nil
+		Scan(ctx, &out)
+	return out, err
 }

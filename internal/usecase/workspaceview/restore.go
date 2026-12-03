@@ -62,5 +62,5 @@ func (u *UseCase) Restore(ctx context.Context, in RestoreInput) (View, error) {
 	if err != nil {
 		return View{}, err
 	}
-	return u.memberView(ctx, usr, workspaceID, in.Actor, in.StrongSession)
+	return u.memberView(ctx, usr, workspaceID, in.StrongSession)
 }

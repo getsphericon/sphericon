@@ -12,7 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
-	"github.com/getsphericon/sphericon/internal/kernel/timezone"
 )
 
 // ReportPeriod is the length of the period an Automation's results are read over, in Report days
@@ -147,10 +146,9 @@ func (m *Module) resultsOf(ctx context.Context, s *ent.Scoped, id int64, p Repor
 	if err != nil {
 		return Results{}, err
 	}
-	series := make([]ResultsPoint, 0, len(cur.Dates))
-	for _, day := range cur.Dates {
-		series = append(series, ResultsPoint{Date: day, ResultCounts: byDay[day]})
-	}
+	series := reportday.Fill(cur, byDay, func(day string, c ResultCounts) ResultsPoint {
+		return ResultsPoint{Date: day, ResultCounts: c}
+	})
 	return Results{Period: p, Current: current, Previous: previous, Series: series}, nil
 }
 
@@ -160,11 +158,7 @@ func (m *Module) periodOf(ctx context.Context, s *ent.Scoped, p ReportPeriod) (r
 	if err != nil {
 		return reportday.Window{}, err
 	}
-	loc, err := timezone.Location(ws.Timezone)
-	if err != nil {
-		return reportday.Window{}, err
-	}
-	return reportday.Trailing(m.now(), loc, int(p)), nil
+	return reportday.TrailingIn(m.now(), ws.Timezone, int(p))
 }
 
 // countsByDay counts the Automation's Enrollments that began, and those that ended by outcome, in
