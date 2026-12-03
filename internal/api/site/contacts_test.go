@@ -153,10 +153,10 @@ func TestSiteContactsCarryTheirTags(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, []string{"beta"}, replaced.Tags)
 
-	clear := testhelper.SiteContactEdit(ctx, t, c, fixtures.AcmeID, int64(created.ID), func(in *siteapi.SiteUpdateContactInput) {
+	emptied := testhelper.SiteContactEdit(ctx, t, c, fixtures.AcmeID, int64(created.ID), func(in *siteapi.SiteUpdateContactInput) {
 		in.Tags = nil
 	})
-	cleared, err := c.SiteContactsUpdate(ctx, clear, params)
+	cleared, err := c.SiteContactsUpdate(ctx, emptied, params)
 	require.NoError(t, err)
 	assert.Empty(t, cleared.Tags, "an empty set clears the tags")
 

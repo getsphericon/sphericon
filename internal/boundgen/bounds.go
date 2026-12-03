@@ -23,6 +23,7 @@ const (
 	automationVersion  = "AutomationVersion"
 	workspaceOwner     = "Workspace"
 	contactImportOwner = "ContactImport"
+	emailAddress       = "EmailAddress"
 )
 
 // Bounds are the contract's bounds on the input of a domain write, in the order they are written.
@@ -38,12 +39,12 @@ var Bounds = []Bound{
 		Spec: site, Schema: "UserName", Owners: []string{"internal/kernel/validation"},
 	},
 	{
-		Name: "EmailAddress", Doc: "is a stored email address.",
-		Spec: site, Schema: "EmailAddress", Owners: []string{"internal/kernel/validation"},
+		Name: emailAddress, Doc: "is a stored email address.",
+		Spec: site, Schema: emailAddress, Owners: []string{"internal/kernel/validation"},
 	},
-	{Name: "EmailAddress", Spec: site, Schema: "SiteEmailBroadcastContentInput", Property: "fromEmail"},
-	{Name: "EmailAddress", Spec: site, Schema: "SiteCreateContactInput", Property: "email"},
-	{Name: "EmailAddress", Spec: site, Schema: "SiteUpdateContactInput", Property: "email"},
+	{Name: emailAddress, Spec: site, Schema: "SiteEmailBroadcastContentInput", Property: "fromEmail"},
+	{Name: emailAddress, Spec: site, Schema: "SiteCreateContactInput", Property: "email"},
+	{Name: emailAddress, Spec: site, Schema: "SiteUpdateContactInput", Property: "email"},
 	{
 		Name: "HoldReasonCode", Doc: "is the machine code of a Hold's reason.",
 		Spec: service, Schema: "HoldInput", Property: "reasonCode", Owners: []string{"Hold"},
