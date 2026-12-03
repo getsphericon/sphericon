@@ -20,14 +20,14 @@ var engagementActions = slices.Concat([]string{systemevent.EmailOpened}, systeme
 // DeleteEngagementOf deletes the opens and clicks recorded of the Outbound messages, human and
 // machine, every repeat included: each Event of engagementActions that names one of them as its
 // Outbound message. It is what a refusal of tracking deletes of its Destination's earlier messages
-// (ADR 0120), run by the use case internal/usecase/trackingwithdrawal in the transaction that holds
-// the messages' rows. An Event names its message's Contact, or none for a message kept by address,
-// which narrows the search to those Contacts' Events (the Contact's index) before the property is
-// read. What the Events triggered stays: an Enrollment, a send, a Rule's action. An Erasure that
-// comes before the reach-back runs it too (internal/usecase/contacterasure). It returns the ids of
-// the Events it deleted, so that the reach-back deletes what was copied of them (a Wait for event's
-// kept Event, ADR 0136): the messages' rows are taken for their update, so no open or click of them
-// is recorded between the read of the ids and their deletion.
+// (ADR 0120), run by the reach-back (internal/domain/orchestration/reachbackunchecked) in the
+// transaction that withdrew the messages and holds their rows: that withdrawal is the check it
+// leaves to its caller. An Event names its message's Contact, or none for a message kept by
+// address, which narrows the search to those Contacts' Events (the Contact's index) before the
+// property is read. What the Events triggered stays: an Enrollment, a send, a Rule's action. It
+// returns the ids of the Events it deleted, so that the reach-back deletes what was copied of them
+// (a Wait for event's kept Event, ADR 0136): the messages' rows are taken for their update, so no
+// open or click of them is recorded between the read of the ids and their deletion.
 func (m *Module) DeleteEngagementOf(ctx context.Context, s *ent.Scoped, msgs []*ent.OutboundMessage) ([]int64, error) {
 	if len(msgs) == 0 {
 		return nil, nil

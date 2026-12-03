@@ -98,20 +98,16 @@ func (u *UseCase) eraseStampsOf(ctx context.Context, s *ent.Scoped, channel chan
 	})
 }
 
-// refusedBatch is how many messages withdrawRefused takes at a time, all in the Erasure's
-// transaction.
-const refusedBatch = 500
-
 // withdrawRefused is a refusal's reach-back (ADR 0120) for each Destination of the subject whose
 // tracking refusal stands: the tracking of its messages is withdrawn, and the opens and clicks
-// recorded of them, their stamps and the credits their clicks earned are deleted, as the reach-back
-// job does. That job finds the messages by their Destination, which anonymizeDelivery blanks, and
-// the Events by the message ids EraseSubject strips: an Erasure that comes first does the job's
-// work itself, so the outcome does not depend on which runs first (ADR 0113). A run after the job
-// finds the messages withdrawn and nothing left to delete. The job, which names the Destination
-// (ADR 0021), is deleted while it waits: its refusal stands, since nothing lifts a refusal yet, so
-// the work it was queued for is done here. It reads the refusals before eraseTracking rekeys a
-// number's to its hash.
+// recorded of them, their stamps and the credits their clicks earned are deleted, by the same
+// reach-back the job runs (reachbackunchecked). That job finds the messages by their Destination,
+// which anonymizeDelivery blanks, and the Events by the message ids EraseSubject strips: an Erasure
+// that comes first does the job's work itself, so the outcome does not depend on which runs first
+// (ADR 0113). A run after the job finds the messages withdrawn and nothing left to delete. The job,
+// which names the Destination (ADR 0021), is deleted while it waits: its refusal stands, since
+// nothing lifts a refusal yet, so the work it was queued for is done here. It reads the refusals
+// before eraseTracking rekeys a number's to its hash.
 func (u *UseCase) withdrawRefused(ctx context.Context, s *ent.Scoped, t *Target, pub events.PurgingPublisher) error {
 	held := t.held()
 	if err := pub.PurgeDestinationJobs(ctx, s.WorkspaceID(), jobkind.TrackingWithdrawal, addressesOf(held)); err != nil {
@@ -132,36 +128,17 @@ func (u *UseCase) withdrawRefused(ctx context.Context, s *ent.Scoped, t *Target,
 	return nil
 }
 
-// withdrawFrom withdraws the tracking of the messages to d, a batch at a time, and deletes what
-// was recorded of them.
+// withdrawFrom runs the reach-back of d a batch at a time, every batch in the Erasure's
+// transaction.
 func (u *UseCase) withdrawFrom(ctx context.Context, s *ent.Scoped, d heldDestination) error {
 	which := outboundmessages.OfDestination(d.channel, d.address)
 	var after int64
 	for {
-		taken, err := u.messages.WithdrawTracking(ctx, s, outboundmessages.WithdrawalBatch{Messages: which, After: after, Limit: refusedBatch})
-		if err != nil || len(taken) == 0 {
+		got, err := u.reachBack.Withdraw(ctx, s, which, after)
+		if err != nil || !got.More {
 			return err
 		}
-		ids := lo.Map(taken, func(m *ent.OutboundMessage, _ int) int64 { return m.ID })
-		if err := u.messages.ForgetEngagement(ctx, s, ids); err != nil {
-			return err
-		}
-		deleted, err := u.events.DeleteEngagementOf(ctx, s, taken)
-		if err != nil {
-			return err
-		}
-		// A message of the Destination may have gone to another Contact that held it before, whose
-		// Enrollment kept one of these Events as `awaited.<name>` (ADR 0136): its copy goes too.
-		if err := u.automationsModule.ForgetKept(ctx, s, deleted); err != nil {
-			return err
-		}
-		if err := u.credits.ClearCredits(ctx, s, ids); err != nil {
-			return err
-		}
-		if len(taken) < refusedBatch {
-			return nil
-		}
-		after = taken[len(taken)-1].ID
+		after = got.Last
 	}
 }
 

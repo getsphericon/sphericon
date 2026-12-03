@@ -1118,10 +1118,11 @@ var usecasePackage = do.Package(
 	do.Lazy(func(i do.Injector) (*orderrecording.UseCase, error) {
 		return orderrecording.New(do.MustInvoke[*orders.Module](i), do.MustInvoke[*outboundmessages.Module](i)), nil
 	}),
-	// The reach-back of a refusal of tracking (ADR 0120).
+	// The withdrawals of tracking (ADR 0120): a refusal's reach-back and the withdrawal by the
+	// default.
 	do.Lazy(func(i do.Injector) (*trackingwithdrawal.UseCase, error) {
 		return trackingwithdrawal.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i),
-			do.MustInvoke[*orders.Module](i), do.MustInvoke[*automations.Module](i), trackingwithdrawal.Batch), nil
+			do.MustInvoke[*orders.Module](i), do.MustInvoke[*automations.Module](i)), nil
 	}),
 	// The use case of message retention (ADR 0143), over the raw client.
 	do.Lazy(func(i do.Injector) (*messageretention.UseCase, error) {

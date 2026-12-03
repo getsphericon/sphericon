@@ -468,7 +468,11 @@ components:
   # subpackage reaches no more than its owner's context may. The contexts with none today have
   # theirs too (optional), so a first one is fenced. Those of identity take a transaction's raw
   # client (ent.Client's `allow`). The priority puts a subpackage here rather than in its owner's
-  # component.
+  # component. An unchecked operation that composes the writes of owners in several contexts, and
+  # that more than one use case runs, is a package of the highest context it touches with no owner
+  # of its own (orchestration's reachbackunchecked, a refusal's reach-back); one that composes
+  # another unchecked operation is named in that one's `allow_importers`, which still lets no caller
+  # but a use case reach it, since it is fenced the same way (ADR 0110, amended).
   domain-identity-unchecked:
     in: ['internal/domain/identity/**/*unchecked']
     priority: 1
@@ -510,8 +514,8 @@ components:
   infra-unchecked:
     in: ['internal/infra/**/*unchecked']
     priority: 1
-    allow_importers: *unchecked-importers
-    because: *unchecked-because
+    allow_importers: [usecase, domain-orchestration-unchecked]
+    because: an unchecked operation leaves its check to the use case that calls it (ADR 0110), so only a use case of the core imports it, after the check, or an unchecked operation of orchestration that only a use case imports in turn (a refusal's reach-back deletes the opens and clicks of the messages it withdrew, reachbackunchecked); call the use case
 
   # The infrastructure tier (ADR 0102): the bus (docs/design/domain-events.md), which stores an Event
   # and queues the jobs of the consumers the wiring registers on it, the database connection,
@@ -689,7 +693,7 @@ rules:
         because: a command calls the program the wiring builds (the command app of internal/app, ADR 0111), so the command line is the one driver that imports the wiring above it
     because: a command receives its arguments, calls one operation of a domain module or a use case and prints the result (review rule 5, ADR 0111); it takes them from the command app the wiring builds, never the raw client or the container, and of the Enterprise Edition it reaches only the Service credentials
   usecase:
-    because: a use case composes the domain modules (ADR 0102); a piece two use cases share moves down into the domain module that owns it, and the kernel, the infrastructure and ent are open to it (common)
+    because: a use case composes the domain modules (ADR 0102); a piece two use cases share moves down into the domain module that owns it, or, when it composes unchecked operations, into an unchecked package of the highest context it touches (ADR 0110), and the kernel, the infrastructure and ent are open to it (common)
   domain-instance:
     may_depend_on:
       - name: gen-telemetry
@@ -821,6 +825,14 @@ examples:
     to: internal/domain/contacts/contacts/contactsunchecked/contactsunchecked.go
     expect: allowed
     because: the use case that checks first calls the unchecked operation
+  - from: internal/domain/orchestration/reachbackunchecked/reachbackunchecked.go
+    to: internal/infra/events/eventsunchecked/engagement.go
+    expect: allowed
+    because: an unchecked operation that only a use case imports composes the bus's, which keeps its check to the end of the chain
+  - from: internal/domain/orchestration/automations/kept.go
+    to: internal/infra/events/eventsunchecked/engagement.go
+    expect: rejected
+    because: a domain module that a driver may call never reaches an unchecked operation, not even through orchestration
   # Use cases and domain modules (ADR 0102).
   - from: internal/domain/contacts/contacts/bounds.go
     to: internal/usecase/contacterasure/contacterasure.go

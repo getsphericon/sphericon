@@ -54,7 +54,8 @@ Work that starts before any scope exists, such as a job given only a row's id, h
 the row's Workspace and build the scope the use case takes (a signed unsubscribe link's comes from
 `workspaces.Module.LinkScope`). easement
 isolates the use cases (`isolated`: none imports another; a piece two of them need moves down into
-the domain module that owns it), lets only the drivers and the wiring import one (`allow_importers`)
+the domain module that owns it, or into an unchecked package when it composes unchecked operations,
+below), lets only the drivers and the wiring import one (`allow_importers`)
 and forbids it the raw client. The exception is a use case whose rows belong to no Workspace
 when it starts, so there is no `*ent.Scoped` to take. Such a use case holds the
 raw client, opens the raw transaction its modules' `...In(ctx, tx, ...)` functions join and is
@@ -104,7 +105,20 @@ handler, job, MCP tool, command, other domain module, Enterprise package nor the
 check. Each sits in `layers` right above its context, so a subpackage reaches its owner and what
 its owner's context may, never a context above. The Enterprise Edition's are
 `ee-domain-<context>-unchecked` (`ee/domain/<context>/**/*unchecked`), imported only by its own use
-cases; none exists today. No `forbid_symbol`
+cases; none exists today. An unchecked operation that composes the writes of owners in several contexts, none of which
+may call the others, and that more than one use case runs, is one package of the highest context it
+touches, named for the operation with no owner of its own: a refusal's reach-back (ADR 0120) is
+`internal/domain/orchestration/reachbackunchecked`, which withdraws a batch of a Destination's
+messages through `outboundmessages`, deletes their opens and clicks through the bus's
+`eventsunchecked`, the kept copies of those through `automations` and their credits through
+`orders`, and which the refusal's use case (`trackingwithdrawal`, a transaction per batch) and an
+Erasure that comes first (`contacterasure`, in its one transaction) both run, so their outcome is
+one definition's (ADR 0113). Its run alone deletes what was lawfully recorded, so it is fenced like
+the others; whether the refusal stands is the use case's to know. One unchecked operation that
+calls another is named in that one's component's `allow_importers` (`infra-unchecked` names
+`domain-orchestration-unchecked`): a use case is still the only caller that reaches either, so the
+fence holds, and the first does the check the second leaves to its caller (the reach-back deletes
+only the Events of the messages it withdrew in the same transaction). No `forbid_symbol`
 names an unchecked operation: that list holds only what the program's builders use (the raw
 client, the ent hooks and guards, the upgrade boundaries, river's workers). They are the Live
 use writes behind the Removal check (`tagsunchecked.Deletion`, the edit
@@ -118,11 +132,11 @@ Removal writes), the restore and the tombstone of a Workspace's deletion cycle
 0110, so no owner's removal of them has a name) and each owner's step of a Contact's Erasure (`visitorsunchecked.Module.EraseSubject`, `eventsunchecked.Module.EraseSubject` of
 the bus, `suppressionsunchecked.Module.EraseContact` and the others
 `internal/usecase/contacterasure`
-sequences, with the Contact row last, `contactsunchecked.Module.DeleteIn`; the purge of its queued jobs runs in the Erasure's transaction: an owner's step purges through `Bus.PurgeJobsIn`, and the use case purges the Events' and Webhooks' jobs through the `events.PurgingPublisher` that `WithinScopedPurgeTx` hands it). A new fence for any other caller has the same form: a
+sequences, with the Contact row last, `contactsunchecked.Module.DeleteIn`; the purge of its queued jobs runs in the Erasure's transaction: an owner's step purges through `Bus.PurgeJobsIn`, and the use case purges the Events' and Webhooks' jobs through the `events.PurgingPublisher` that `WithinScopedPurgeTx` hands it), and a refusal's reach-back (`reachbackunchecked.Module.Withdraw`, with the bus's `eventsunchecked.Module.DeleteEngagementOf` it calls). A new fence for any other caller has the same form: a
 subpackage and one component whose `allow_importers` names who may import it, as the readers of
 the Removal check are (`<module>use`). The tests of the operation live in the use case's own `_test` package
 (`internal/usecase/tagdeletion`, `internal/usecase/customfieldretyping`, `internal/usecase/unsubscriberecording`; a retype's refusal is also tested through the API's Custom field update, an Erasure through the APIs' Contact deletion and Privacy request), through its exports; the domain module keeps the tests of its own
-rows, and an unchecked operation's own tests of its rows are its subpackage's (`broadcastsunchecked`, `suppressionsunchecked`). What the Removal check finds is tested in its own package
+rows, and an unchecked operation's own tests of its rows are its subpackage's (`broadcastsunchecked`, `suppressionsunchecked`, and the reach-back's batch in `reachbackunchecked`). What the Removal check finds is tested in its own package
 (`internal/domain/orchestration/removalcheck`, with the writes that create a use waiting for the
 Workspace lock), and each removal that runs it races those writes in its use case's own
 `workspace_lock_test.go`. The Secret re-encryption (`sphericon encryption-key reencrypt`) spans

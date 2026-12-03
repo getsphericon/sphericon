@@ -16,10 +16,10 @@
 // adding one step, or a foreign key that does the work, not a second code path. The Contact row
 // goes last, through the contacts module's unchecked removal contactsunchecked.Module.DeleteIn. Each step is
 // an unchecked operation of its owner's subpackage (`<module>unchecked`), which only a use case may
-// import (ADR 0110), but one: a refusal's reach-back for the subject's refused Destinations, which
-// the Erasure runs itself before it blanks what the reach-back finds the messages by (ADR 0113), and
-// which calls the checked operations of its owners (outboundmessages, orders) as the reach-back's
-// own use case does, with eventsunchecked for the Events. The record of an Erasure (the Erasures stream, ADR 0045)
+// import (ADR 0110), and so is the one that spans several owners: a refusal's reach-back for the
+// subject's refused Destinations (reachbackunchecked), which the Erasure runs itself before it
+// blanks what the reach-back finds the messages by (ADR 0113), as the refusal's own use case
+// (internal/usecase/trackingwithdrawal) runs it. The record of an Erasure (the Erasures stream, ADR 0045)
 // is written from the contact.erased Event by its own consumer, not here.
 package contacterasure
 
@@ -55,6 +55,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations/automationsunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts/broadcastsunchecked"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/reachbackunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules/rulesunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/sending/capturedmessages/capturedmessagesunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap/frequencycapunchecked"
@@ -207,42 +208,36 @@ type UseCase struct {
 	// trackingSteps deletes its grants.
 	tracking      *engagementtracking.Module
 	trackingSteps *engagementtrackingunchecked.Module
-	// messages and credits take what a refusal of the subject's Destinations deletes, should the
-	// Erasure come before the refusal's reach-back.
-	messages *outboundmessages.Module
-	credits  *orders.Module
-	// automationsModule clears the copies Enrollments kept of the opens and clicks that refusal
-	// deletes.
-	automationsModule *automations.Module
+	// reachBack takes what a refusal of the subject's Destinations deletes, should the Erasure come
+	// before the refusal's own use case.
+	reachBack *reachbackunchecked.Module
 }
 
 // New builds the Contact erasure use case over the bus whose transaction every erasure runs in,
 // the Broadcasts whose pending work it cancels, the contacts module whose unchecked removal of the
 // Contact row it builds, the opt-outs whose standing stops it keeps, the chats whose Bindings
-// to the Contact it reads, the Engagement tracking consent whose refusals it keeps, the Outbound
-// messages and Orders whose tracked engagement a refusal deletes, and the Automations whose kept
-// copies of it go too; now is the Instance clock the Broadcasts' unchecked operations read.
+// to the Contact it reads, the Engagement tracking consent whose refusals it keeps, and the
+// Outbound messages, Automations and Orders a refusal's reach-back deletes from, which it builds
+// (reachbackunchecked); now is the Instance clock the Broadcasts' unchecked operations read.
 func New(bus *events.Bus, catalogue *broadcasts.Module, people *contacts.Module, unsubs *unsubscribes.Module, chats *bindings.Chats, tracking *engagementtracking.Module, messages *outboundmessages.Module, credits *orders.Module, automationsModule *automations.Module, now func() time.Time) *UseCase {
 	return &UseCase{
 		bus: bus, broadcasts: broadcastsunchecked.New(catalogue, bus, now), unsubs: unsubs,
 		automations: automationsunchecked.New(bus), rules: rulesunchecked.New(bus),
-		locks:             contactlock.New(),
-		contacts:          contactsunchecked.New(people),
-		visitors:          visitorsunchecked.New(),
-		stamps:            consentstampsunchecked.New(),
-		outbound:          outboundmessagesunchecked.New(),
-		counts:            frequencycapunchecked.New(),
-		captured:          capturedmessagesunchecked.New(),
-		optOuts:           unsubscribesunchecked.New(),
-		suppressions:      suppressionsunchecked.New(),
-		confirmations:     confirmationsunchecked.New(),
-		events:            eventsunchecked.New(),
-		chats:             chats,
-		tracking:          tracking,
-		trackingSteps:     engagementtrackingunchecked.New(),
-		messages:          messages,
-		credits:           credits,
-		automationsModule: automationsModule,
+		locks:         contactlock.New(),
+		contacts:      contactsunchecked.New(people),
+		visitors:      visitorsunchecked.New(),
+		stamps:        consentstampsunchecked.New(),
+		outbound:      outboundmessagesunchecked.New(),
+		counts:        frequencycapunchecked.New(),
+		captured:      capturedmessagesunchecked.New(),
+		optOuts:       unsubscribesunchecked.New(),
+		suppressions:  suppressionsunchecked.New(),
+		confirmations: confirmationsunchecked.New(),
+		events:        eventsunchecked.New(),
+		chats:         chats,
+		tracking:      tracking,
+		trackingSteps: engagementtrackingunchecked.New(),
+		reachBack:     reachbackunchecked.New(messages, automationsModule, credits),
 	}
 }
 
