@@ -231,7 +231,7 @@ func setAutomationStep(props map[string]any, sent *automationstep.Sent) *automat
 		return nil
 	}
 	props[systemevent.AutomationVersionProperty] = sent.Version
-	props[systemevent.AutomationStepIDProperty] = string(sent.StepID)
+	props[systemevent.AutomationStepIDProperty] = sent.StepID.String()
 	return &sent.VersionStep
 }
 

@@ -48,6 +48,6 @@ func TestMCPReportGivesEachForkPath(t *testing.T) {
 	require.False(t, res.IsError, res.Text)
 	paths := decode(t, res.Text)["paths"]
 	assert.Equal(t, []any{map[string]any{
-		"stepId": string(branch.ID), "pathId": string(otherwise), "enrollments": float64(1), "goalReached": float64(0),
+		"stepId": branch.ID.String(), "pathId": otherwise.String(), "enrollments": float64(1), "goalReached": float64(0),
 	}}, paths)
 }

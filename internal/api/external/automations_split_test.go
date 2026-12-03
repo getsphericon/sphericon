@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"uuid"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -56,8 +57,8 @@ func TestExternalAutomationKeepsASplitsTree(t *testing.T) {
 	types := stepTypes(steps)
 	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.SplitStepAutomationStepSum, externalapi.WaitStepAutomationStepSum}, types)
 	s := steps[0].OneOf.SplitStep
-	assert.EqualValues(t, splitID, s.ID)
-	pathIDs := lo.Map(s.Paths, func(p externalapi.SplitPath, _ int) string { return string(p.ID) })
+	assert.Equal(t, splitID, uuid.UUID(s.ID).String())
+	pathIDs := lo.Map(s.Paths, func(p externalapi.SplitPath, _ int) string { return uuid.UUID(p.ID).String() })
 	require.Equal(t, []string{variantID, holdoutID}, pathIDs)
 	assert.EqualValues(t, 40, s.Paths[0].Weight)
 	assert.EqualValues(t, 60, s.Paths[1].Weight)
@@ -65,7 +66,7 @@ func TestExternalAutomationKeepsASplitsTree(t *testing.T) {
 	variant := s.Paths[0].Steps
 	variantTypes := splitPathStepTypes(variant)
 	require.Equal(t, []externalapi.SplitPathStepSumType{externalapi.ApplyTagStepSplitPathStepSum, externalapi.BranchStepSplitPathStepSum, externalapi.SplitStepSplitPathStepSum}, variantTypes)
-	assert.EqualValues(t, variantStep, variant[0].OneOf.ApplyTagStep.ID)
+	assert.Equal(t, variantStep, uuid.UUID(variant[0].OneOf.ApplyTagStep.ID).String())
 	inBranch := variant[1].OneOf.BranchStep.Paths[0].Steps
 	inBranchTypes := pathStepTypes(inBranch)
 	require.Equal(t, []externalapi.PathStepSumType{externalapi.SplitStepPathStepSum}, inBranchTypes, "a Split nested in a Branch's path")

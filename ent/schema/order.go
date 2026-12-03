@@ -82,8 +82,7 @@ func (Order) Fields() []ent.Field {
 		field.Int64("credited_version_id").
 			Optional().
 			Nillable(),
-		field.String("credited_step_id").
-			GoType(automationstep.ID("")).
+		field.UUID("credited_step_id", automationstep.ID{}).
 			Optional().
 			Nillable(),
 		// When the Workspace's default turned to `dont_track` withdrew the tracking of the clicked

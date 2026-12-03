@@ -56,8 +56,9 @@ func (k Kind) Channel() (channels.Channel, bool) {
 }
 
 // ID is the id of a Step or a path, which every version keeps (ADR 0122): an Enrollment, a job, a
-// Step record and an Automation message name a Step by it. It is a UUID in its lowercase text form.
-type ID string
+// Step record and an Automation message name a Step by it. It is a UUID, the zero one no id; a type
+// of its own over uuid.UUID, because a column needs Value and Scan, which uuid.UUID has not (id.go).
+type ID uuid.UUID //nolint:recvcheck // Scan and UnmarshalText fill the pointer, the rest read the value, as on uuid.UUID
 
 // Path is a path of Steps, in the order an Enrollment walks them, with the id every version keeps
 // (ADR 0122, ADR 0124). A version's Steps are its root path: the type of the document the
@@ -334,7 +335,7 @@ func (s Split) At(draw int) ID {
 		}
 	}
 	if len(s.Paths) == 0 {
-		return ""
+		return ID{}
 	}
 	return s.Paths[len(s.Paths)-1].ID
 }
@@ -452,8 +453,7 @@ func (s *Step) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
-// ErrBadID is a Step's or a path's id that is not a UUID in its lowercase text form, or that
-// another Step or path of the version holds too. Identify returns it as a *BadIDError.
+// ErrBadID is a Step's or a path's id that another Step or path of the version holds too. Identify returns it as a *BadIDError.
 var ErrBadID = errors.New("automationstep: bad id")
 
 // BadIDError is a refused id: Detail names the Step by its id and kind, or the path, and says
@@ -467,16 +467,16 @@ func (e *BadIDError) Error() string { return ErrBadID.Error() + ": " + e.Detail 
 func (e *BadIDError) Unwrap() error { return ErrBadID }
 
 // NewID mints the id of a Step or a path.
-func NewID() ID { return ID(uuid.New().String()) }
+func NewID() ID { return ID(uuid.New()) }
 
 // Identify gives the root path, each Step of the tree and each path of its forks that has no id
-// one from mint, and keeps an id it holds. An id that is not a UUID in its lowercase text form, or that two of them share, is a
-// *BadIDError naming the Step by its id and kind, or the path. The path given is left as it was.
+// one from mint, and keeps an id it holds. An id two of them share is a *BadIDError naming the Step
+// by its id and kind, or the path. The path given is left as it was.
 func Identify(p Path, mint func() ID) (Path, error) {
 	seen := map[ID]bool{}
 	// claim keeps or mints the id of the Step st, or of the path for nil.
 	claim := func(id ID, st *Step) (ID, error) {
-		if id == "" {
+		if id.IsZero() {
 			id = mint()
 		}
 		name := func(id string) string {
@@ -485,11 +485,8 @@ func Identify(p Path, mint func() ID) (Path, error) {
 			}
 			return fmt.Sprintf("step %s (%s)", id, st.Kind())
 		}
-		if parsed, err := uuid.Parse(string(id)); err != nil || parsed.String() != string(id) {
-			return "", &BadIDError{Detail: name(strconv.Quote(string(id))) + ": the id is not a lowercase UUID"}
-		}
 		if seen[id] {
-			return "", &BadIDError{Detail: name(string(id)) + ": the id is used twice in the version"}
+			return ID{}, &BadIDError{Detail: name(id.String()) + ": the id is used twice in the version"}
 		}
 		seen[id] = true
 		return id, nil

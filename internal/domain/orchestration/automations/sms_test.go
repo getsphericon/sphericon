@@ -164,7 +164,7 @@ func TestSavingAnSMSStepOverTwiliosLengthLimitIsRefused(t *testing.T) {
 		Steps: steps(smsVia(nil, atLimit)),
 	})
 	require.NoError(t, err)
-	over := automationstep.Root(automationstep.Step{ID: "5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1b01", Payload: smsVia(nil, atLimit+"я")})
+	over := automationstep.Root(automationstep.Step{ID: automationstep.MustParseID("5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1b01"), Payload: smsVia(nil, atLimit+"я")})
 	_, err = m.Update(t.Context(), s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID),
 		Steps: &over,
 	})

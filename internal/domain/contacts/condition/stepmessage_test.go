@@ -15,9 +15,9 @@ import (
 )
 
 // The send Steps the tests of an Enrollment's own message name.
-const (
-	welcome  automationstep.ID = "0b7e3c6a-35a4-4c1e-9a52-9d1f1a7e0001"
-	reminder automationstep.ID = "0b7e3c6a-35a4-4c1e-9a52-9d1f1a7e0002"
+var (
+	welcome  = automationstep.MustParseID("0b7e3c6a-35a4-4c1e-9a52-9d1f1a7e0001")
+	reminder = automationstep.MustParseID("0b7e3c6a-35a4-4c1e-9a52-9d1f1a7e0002")
 )
 
 // stepMessage is the test of the message the send Step sent to the Enrollment: opened or clicked.
@@ -44,7 +44,7 @@ func TestAStepMessageTestIsKnownOnlyForATrackedMessage(t *testing.T) {
 		branchOf(stepMessage(welcome, "clicked")),
 		branchOf(stepMessage(reminder, "opened")),
 		branchOf(stepMessage(reminder, "clicked")),
-		branchOf(stepMessage("0b7e3c6a-35a4-4c1e-9a52-9d1f1a7e0003", "opened")),
+		branchOf(stepMessage(automationstep.MustParseID("0b7e3c6a-35a4-4c1e-9a52-9d1f1a7e0003"), "opened")),
 	}
 	messages := map[automationstep.ID]condition.SentMessage{
 		welcome:  {Tracked: true, Opened: true},

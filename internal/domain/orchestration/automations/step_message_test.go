@@ -16,16 +16,16 @@ import (
 
 // The Steps of the versions these tests save: the Branch that tests a message, and the Steps it
 // may name.
-const (
-	testerID  automationstep.ID = "5a0f6d2e-8b1c-4e3a-9f7d-000000000001"
-	emailID   automationstep.ID = "5a0f6d2e-8b1c-4e3a-9f7d-000000000002"
-	smsID     automationstep.ID = "5a0f6d2e-8b1c-4e3a-9f7d-000000000003"
-	tagID     automationstep.ID = "5a0f6d2e-8b1c-4e3a-9f7d-000000000004"
-	forkOneID automationstep.ID = "5a0f6d2e-8b1c-4e3a-9f7d-000000000005"
-	siblingID automationstep.ID = "5a0f6d2e-8b1c-4e3a-9f7d-000000000006"
-	ownID     automationstep.ID = "5a0f6d2e-8b1c-4e3a-9f7d-000000000007"
-	laterID   automationstep.ID = "5a0f6d2e-8b1c-4e3a-9f7d-000000000008"
-	goneID    automationstep.ID = "5a0f6d2e-8b1c-4e3a-9f7d-000000000009"
+var (
+	testerID  = automationstep.MustParseID("5a0f6d2e-8b1c-4e3a-9f7d-000000000001")
+	emailID   = automationstep.MustParseID("5a0f6d2e-8b1c-4e3a-9f7d-000000000002")
+	smsID     = automationstep.MustParseID("5a0f6d2e-8b1c-4e3a-9f7d-000000000003")
+	tagID     = automationstep.MustParseID("5a0f6d2e-8b1c-4e3a-9f7d-000000000004")
+	forkOneID = automationstep.MustParseID("5a0f6d2e-8b1c-4e3a-9f7d-000000000005")
+	siblingID = automationstep.MustParseID("5a0f6d2e-8b1c-4e3a-9f7d-000000000006")
+	ownID     = automationstep.MustParseID("5a0f6d2e-8b1c-4e3a-9f7d-000000000007")
+	laterID   = automationstep.MustParseID("5a0f6d2e-8b1c-4e3a-9f7d-000000000008")
+	goneID    = automationstep.MustParseID("5a0f6d2e-8b1c-4e3a-9f7d-000000000009")
 )
 
 func emailStep(id automationstep.ID) automationstep.Step {
@@ -99,21 +99,21 @@ func TestABranchTestsTheMessageOfASendStepBeforeIt(t *testing.T) {
 // whether a message that is no email was opened.
 func TestABranchsMessageTestNamesASendStepThatCanComeBeforeIt(t *testing.T) {
 	env := testhelper.Setup(t)
-	refusal := "step " + string(testerID) + " (branch): path 1: "
+	refusal := "step " + testerID.String() + " (branch): path 1: "
 	for name, c := range map[string]struct {
 		steps automationstep.Path
 		names string
 	}{
 		"a Step after it": {version(t, testingBranch(messageTest(t, laterID, conditiontree.MessageOpened)), emailStep(laterID)),
-			refusal + "the message test names step " + string(laterID) + ", which is no send step before the branch"},
+			refusal + "the message test names step " + laterID.String() + ", which is no send step before the branch"},
 		"a Step of its own path": {version(t, testingBranch(messageTest(t, ownID, conditiontree.MessageOpened), emailStep(ownID))),
-			refusal + "the message test names step " + string(ownID) + ", which is no send step before the branch"},
+			refusal + "the message test names step " + ownID.String() + ", which is no send step before the branch"},
 		"a Step the version does not hold": {version(t, testingBranch(messageTest(t, goneID, conditiontree.MessageClicked))),
-			refusal + "the message test names step " + string(goneID) + ", which is no send step before the branch"},
+			refusal + "the message test names step " + goneID.String() + ", which is no send step before the branch"},
 		"a Step that sends nothing": {version(t, testingBranch(messageTest(t, tagID, conditiontree.MessageClicked))),
-			refusal + "the message test names step " + string(tagID) + " (apply_tag), which sends no message"},
+			refusal + "the message test names step " + tagID.String() + " (apply_tag), which sends no message"},
 		"the open of a text": {version(t, testingBranch(messageTest(t, smsID, conditiontree.MessageOpened))),
-			refusal + "only an email step's message is opened, step " + string(smsID) + " sends sms"},
+			refusal + "only an email step's message is opened, step " + smsID.String() + " sends sms"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			err := saveVersion(t, env, c.steps)
@@ -142,5 +142,5 @@ func TestABranchTestingAMessageIsPublishedOnlyWithItsUnknownPath(t *testing.T) {
 	_, err = m.Publish(ctx, s, a.ID, testhelper.AutomationRevisionIn(ctx, t, s, a.ID))
 
 	require.ErrorIs(t, err, automations.ErrInvalidStep)
-	require.ErrorContains(t, err, "step "+string(testerID)+" (branch): a branch whose conditions count an open or a click, or test a message of the enrollment, needs an unknown path")
+	require.ErrorContains(t, err, "step "+testerID.String()+" (branch): a branch whose conditions count an open or a click, or test a message of the enrollment, needs an unknown path")
 }

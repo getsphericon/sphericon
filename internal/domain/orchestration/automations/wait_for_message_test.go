@@ -14,7 +14,7 @@ import (
 )
 
 // waiterID is the Wait for event these tests save.
-const waiterID automationstep.ID = "5a0f6d2e-8b1c-4e3a-9f7d-00000000000a"
+var waiterID = automationstep.MustParseID("5a0f6d2e-8b1c-4e3a-9f7d-00000000000a")
 
 // waitingFor is the Wait for event waiterID on the open or click of the send Step's message, its
 // arrived path holding the Steps given, with an unknown path.
@@ -60,21 +60,21 @@ func TestAWaitForEventWaitsForTheMessageOfASendStepBeforeIt(t *testing.T) {
 // hold, or a Step that sends nothing; and when it waits for the open of a message that is no email.
 func TestAWaitForEventsMessageIsOfASendStepThatCanComeBeforeIt(t *testing.T) {
 	env := testhelper.Setup(t)
-	refusal := "step " + string(waiterID) + " (wait_for_event): "
+	refusal := "step " + waiterID.String() + " (wait_for_event): "
 	for name, c := range map[string]struct {
 		steps automationstep.Path
 		names string
 	}{
 		"a Step after it": {version(t, waitingFor(laterID, conditiontree.MessageOpened), emailStep(laterID)),
-			refusal + "it waits for the message of step " + string(laterID) + ", which is no send step before it"},
+			refusal + "it waits for the message of step " + laterID.String() + ", which is no send step before it"},
 		"a Step of its own path": {version(t, waitingFor(ownID, conditiontree.MessageOpened, emailStep(ownID))),
-			refusal + "it waits for the message of step " + string(ownID) + ", which is no send step before it"},
+			refusal + "it waits for the message of step " + ownID.String() + ", which is no send step before it"},
 		"a Step the version does not hold": {version(t, waitingFor(goneID, conditiontree.MessageClicked)),
-			refusal + "it waits for the message of step " + string(goneID) + ", which is no send step before it"},
+			refusal + "it waits for the message of step " + goneID.String() + ", which is no send step before it"},
 		"a Step that sends nothing": {version(t, waitingFor(tagID, conditiontree.MessageClicked)),
-			refusal + "it waits for the message of step " + string(tagID) + " (apply_tag), which sends no message"},
+			refusal + "it waits for the message of step " + tagID.String() + " (apply_tag), which sends no message"},
 		"the open of a text": {version(t, waitingFor(smsID, conditiontree.MessageOpened)),
-			refusal + "only an email step's message is opened, step " + string(smsID) + " sends sms"},
+			refusal + "only an email step's message is opened, step " + smsID.String() + " sends sms"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			err := saveVersion(t, env, c.steps)
@@ -104,7 +104,7 @@ func TestAnEditCannotTakeTheSendStepAWaitForEventWaitsOnFromBeforeIt(t *testing.
 			_, err = m.Update(ctx, s, a.ID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(ctx, t, s, a.ID), Steps: &edited})
 
 			require.ErrorIs(t, err, automations.ErrInvalidStep)
-			require.ErrorContains(t, err, "step "+string(waiterID)+" (wait_for_event): it waits for the message of step "+string(emailID)+", which is no send step before it")
+			require.ErrorContains(t, err, "step "+waiterID.String()+" (wait_for_event): it waits for the message of step "+emailID.String()+", which is no send step before it")
 		})
 	}
 }
@@ -120,7 +120,7 @@ func TestAWaitForAnEventTakesNoUnknownPath(t *testing.T) {
 	err := saveVersion(t, env, automationstep.Root(wait))
 
 	require.ErrorIs(t, err, automations.ErrInvalidStep)
-	require.ErrorContains(t, err, "step "+string(waiterID)+" (wait_for_event): a wait for an event is never unknown, so it takes no unknown path")
+	require.ErrorContains(t, err, "step "+waiterID.String()+" (wait_for_event): a wait for an event is never unknown, so it takes no unknown path")
 }
 
 // A Wait for event on an open or click is published only with its unknown path (ADR 0124); a draft
@@ -137,5 +137,5 @@ func TestAWaitForAMessageIsPublishedOnlyWithItsUnknownPath(t *testing.T) {
 	_, err = m.Publish(ctx, s, a.ID, testhelper.AutomationRevisionIn(ctx, t, s, a.ID))
 
 	require.ErrorIs(t, err, automations.ErrInvalidStep)
-	require.ErrorContains(t, err, "step "+string(waiterID)+" (wait_for_event): a wait for an open or a click needs an unknown path, taken when the app cannot know whether one happened")
+	require.ErrorContains(t, err, "step "+waiterID.String()+" (wait_for_event): a wait for an open or a click needs an unknown path, taken when the app cannot know whether one happened")
 }

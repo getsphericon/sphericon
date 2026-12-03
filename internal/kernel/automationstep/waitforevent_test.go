@@ -51,8 +51,8 @@ func TestAWaitForEventRoundTripsAndItsPathsAreWalked(t *testing.T) {
 	assert.NotNil(t, awaited.Matchers[0].Filter, "the first matcher keeps its filter")
 	assert.Nil(t, awaited.Matchers[1].Filter)
 	assert.NotNil(t, awaited.Condition)
-	assert.Equal(t, "steps.1.arrived.steps.0", locations["6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1a05"])
-	assert.Equal(t, "steps.1.timedOut.steps.0", locations["6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1a07"])
+	assert.Equal(t, "steps.1.arrived.steps.0", locations[automationstep.MustParseID("6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1a05")])
+	assert.Equal(t, "steps.1.timedOut.steps.0", locations[automationstep.MustParseID("6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1a07")])
 	assert.JSONEq(t, storedWait, string(written))
 }
 
@@ -63,13 +63,13 @@ func TestBothPathsOfAWaitForEventRejoinAfterIt(t *testing.T) {
 	require.NoError(t, json.Unmarshal([]byte(storedWait), &p))
 	x := automationstep.NewIndex(p)
 
-	afterSend, _ := x.Next("6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1a05")
-	afterTag, _ := x.Next("6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1a07")
-	entered, _ := x.Enter("6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1a04")
+	afterSend, _ := x.Next(automationstep.MustParseID("6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1a05"))
+	afterTag, _ := x.Next(automationstep.MustParseID("6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1a07"))
+	entered, _ := x.Enter(automationstep.MustParseID("6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1a04"))
 
-	assert.Equal(t, automationstep.ID("6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1a08"), afterSend.ID)
-	assert.Equal(t, automationstep.ID("6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1a08"), afterTag.ID)
-	assert.Equal(t, automationstep.ID("6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1a05"), entered.ID)
+	assert.Equal(t, automationstep.MustParseID("6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1a08"), afterSend.ID)
+	assert.Equal(t, automationstep.MustParseID("6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1a08"), afterTag.ID)
+	assert.Equal(t, automationstep.MustParseID("6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1a05"), entered.ID)
 }
 
 // A stored Wait for event is closed: a field it does not hold, a field its kind of awaiting does not
@@ -111,7 +111,7 @@ func TestAWaitForAMessageRoundTripsWithItsUnknownPath(t *testing.T) {
 	require.NoError(t, err)
 	w := p.Steps[1].Payload.(automationstep.WaitForEvent)
 
-	assert.Equal(t, automationstep.AwaitedMessage{Step: "6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1b02", Engagement: conditiontree.MessageOpened}, w.Awaits)
-	assert.Equal(t, "steps.1.unknown.steps.0", locations["6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1b07"])
+	assert.Equal(t, automationstep.AwaitedMessage{Step: automationstep.MustParseID("6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1b02"), Engagement: conditiontree.MessageOpened}, w.Awaits)
+	assert.Equal(t, "steps.1.unknown.steps.0", locations[automationstep.MustParseID("6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1b07")])
 	assert.JSONEq(t, storedMessageWait, string(written))
 }

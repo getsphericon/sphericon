@@ -6,6 +6,8 @@ import (
 	"strconv"
 	"testing"
 
+	"github.com/getsphericon/sphericon/internal/kernel/automationstep/steptest"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"pgregory.net/rapid"
@@ -72,7 +74,7 @@ func TestFirstIsTheFirstStepOfThePath(t *testing.T) {
 	steps := withIDs(automationstep.Root(automationstep.New(automationstep.Wait{Seconds: 60}), automationstep.New(automationstep.ApplyTag{Tag: "vip"})))
 	st, ok := automationstep.First(steps)
 	require.True(t, ok)
-	assert.Equal(t, automationstep.ID("step-0"), st.ID)
+	assert.Equal(t, steptest.ID("step-0"), st.ID)
 	_, ok = automationstep.First(automationstep.Root())
 	assert.False(t, ok, "a path of no Steps has no first Step")
 }
@@ -81,12 +83,12 @@ func TestFindFindsTheStepOfAnID(t *testing.T) {
 	tag := automationstep.New(automationstep.ApplyTag{Tag: "vip"})
 	steps := withIDs(automationstep.Root(automationstep.New(automationstep.Wait{Seconds: 60}), tag))
 	index := automationstep.NewIndex(steps)
-	st, ok := index.Step("step-1")
+	st, ok := index.Step(steptest.ID("step-1"))
 	require.True(t, ok)
-	assert.Equal(t, automationstep.Step{ID: "step-1", Payload: tag.Payload}, *st)
-	_, ok = index.Step("step-9")
+	assert.Equal(t, automationstep.Step{ID: steptest.ID("step-1"), Payload: tag.Payload}, *st)
+	_, ok = index.Step(steptest.ID("step-9"))
 	assert.False(t, ok, "an id the version does not hold names no Step")
-	_, ok = index.Step("")
+	_, ok = index.Step(automationstep.ID{})
 	assert.False(t, ok)
 }
 
@@ -107,9 +109,9 @@ func TestNextIsTheFollowingStepOfThePath(t *testing.T) {
 	})
 	single := withIDs(automationstep.Root(automationstep.New(automationstep.Wait{Seconds: 60})))
 	index := automationstep.NewIndex(single)
-	_, ok := index.Next("step-0")
+	_, ok := index.Next(steptest.ID("step-0"))
 	assert.False(t, ok, "the only Step is the last")
-	_, ok = index.Next("elsewhere")
+	_, ok = index.Next(steptest.ID("elsewhere"))
 	assert.False(t, ok)
 }
 
@@ -158,14 +160,14 @@ func TestMapStopsAtTheFirstError(t *testing.T) {
 }
 
 func TestRewriteRewritesEachStepInPlace(t *testing.T) {
-	steps := automationstep.Path{ID: "root", Steps: []automationstep.Step{
+	steps := automationstep.Path{ID: steptest.ID("root"), Steps: []automationstep.Step{
 		automationstep.New(automationstep.Wait{Seconds: 60}),
 		automationstep.New(automationstep.Wait{Seconds: 120}),
 	}}
 	out := automationstep.Rewrite(steps, func(pos int, st *automationstep.Step) automationstep.Step {
 		return automationstep.New(automationstep.ApplyTag{Tag: strconv.Itoa(pos) + "/" + strconv.Itoa(seconds(st))})
 	})
-	assert.Equal(t, automationstep.Path{ID: "root", Steps: []automationstep.Step{
+	assert.Equal(t, automationstep.Path{ID: steptest.ID("root"), Steps: []automationstep.Step{
 		automationstep.New(automationstep.ApplyTag{Tag: "0/60"}),
 		automationstep.New(automationstep.ApplyTag{Tag: "1/120"}),
 	}}, out)
@@ -206,57 +208,57 @@ func mapFailingAt(steps automationstep.Path, failAt int) (automationstep.Path, i
 // An End finishes its path (ADR 0124): the first Step after one is found, and a path whose End is
 // its last Step, or that holds none, has none.
 func TestAfterEndFindsTheFirstStepThatFollowsAnEnd(t *testing.T) {
-	end := automationstep.Step{ID: "e", Payload: automationstep.End{}}
-	wait := automationstep.Step{ID: "w", Payload: automationstep.Wait{Seconds: 60}}
-	tag := automationstep.Step{ID: "t", Payload: automationstep.ApplyTag{Tag: "vip"}}
+	end := automationstep.Step{ID: steptest.ID("e"), Payload: automationstep.End{}}
+	wait := automationstep.Step{ID: steptest.ID("w"), Payload: automationstep.Wait{Seconds: 60}}
+	tag := automationstep.Step{ID: steptest.ID("t"), Payload: automationstep.ApplyTag{Tag: "vip"}}
 
 	after, found := automationstep.AfterEnd(automationstep.Root(wait, end, tag, end))
 	_, endLast := automationstep.AfterEnd(automationstep.Root(wait, tag, end))
 	_, noEnd := automationstep.AfterEnd(automationstep.Root(wait, tag))
 
 	require.True(t, found)
-	assert.Equal(t, automationstep.ID("t"), after.ID)
+	assert.Equal(t, steptest.ID("t"), after.ID)
 	assert.False(t, endLast)
 	assert.False(t, noEnd)
 }
 
 // stepID is the id withIDs gives the Step at pos.
-func stepID(pos int) automationstep.ID { return automationstep.ID("step-" + strconv.Itoa(pos)) }
+func stepID(pos int) automationstep.ID { return steptest.ID("step-" + strconv.Itoa(pos)) }
 
 // Locations names each Step by where it lies in the path's document, as a request writes it: a
 // refusal of the Step is placed there.
 func TestLocationsNameEachStepByItsPlaceInTheDocument(t *testing.T) {
 	step := func(id string, p automationstep.Payload) automationstep.Step {
-		return automationstep.Step{ID: automationstep.ID(id), Payload: p}
+		return automationstep.Step{ID: steptest.ID(id), Payload: p}
 	}
 	wait := automationstep.Wait{Seconds: 60}
 	branch := automationstep.Branch{
 		Paths: []automationstep.BranchPath{
-			{ID: "p1", Steps: []automationstep.Step{step("a", wait)}},
-			{ID: "p2", Steps: []automationstep.Step{step("b", wait), step("c", wait)}},
+			{ID: steptest.ID("p1"), Steps: []automationstep.Step{step("a", wait)}},
+			{ID: steptest.ID("p2"), Steps: []automationstep.Step{step("b", wait), step("c", wait)}},
 		},
-		Otherwise: automationstep.Path{ID: "o", Steps: []automationstep.Step{step("d", wait)}},
-		Unknown:   &automationstep.Path{ID: "u", Steps: []automationstep.Step{step("e", wait)}},
+		Otherwise: automationstep.Path{ID: steptest.ID("o"), Steps: []automationstep.Step{step("d", wait)}},
+		Unknown:   &automationstep.Path{ID: steptest.ID("u"), Steps: []automationstep.Step{step("e", wait)}},
 	}
 	split := automationstep.Split{Paths: []automationstep.SplitPath{
-		{ID: "s1", Weight: 50, Steps: []automationstep.Step{}},
-		{ID: "s2", Weight: 50, Steps: []automationstep.Step{step("f", automationstep.End{})}},
+		{ID: steptest.ID("s1"), Weight: 50, Steps: []automationstep.Step{}},
+		{ID: steptest.ID("s2"), Weight: 50, Steps: []automationstep.Step{step("f", automationstep.End{})}},
 	}}
-	steps := automationstep.Path{ID: "root", Steps: []automationstep.Step{
+	steps := automationstep.Path{ID: steptest.ID("root"), Steps: []automationstep.Step{
 		step("first", wait), step("branch", branch), step("split", split),
 	}}
 
 	locations := automationstep.Locations(steps)
 
 	assert.Equal(t, map[automationstep.ID]string{
-		"first":  "steps.0",
-		"branch": "steps.1",
-		"a":      "steps.1.paths.0.steps.0",
-		"b":      "steps.1.paths.1.steps.0",
-		"c":      "steps.1.paths.1.steps.1",
-		"d":      "steps.1.otherwise.steps.0",
-		"e":      "steps.1.unknown.steps.0",
-		"split":  "steps.2",
-		"f":      "steps.2.paths.1.steps.0",
+		steptest.ID("first"):  "steps.0",
+		steptest.ID("branch"): "steps.1",
+		steptest.ID("a"):      "steps.1.paths.0.steps.0",
+		steptest.ID("b"):      "steps.1.paths.1.steps.0",
+		steptest.ID("c"):      "steps.1.paths.1.steps.1",
+		steptest.ID("d"):      "steps.1.otherwise.steps.0",
+		steptest.ID("e"):      "steps.1.unknown.steps.0",
+		steptest.ID("split"):  "steps.2",
+		steptest.ID("f"):      "steps.2.paths.1.steps.0",
 	}, locations)
 }

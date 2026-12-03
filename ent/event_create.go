@@ -554,7 +554,7 @@ func (_c *EventCreate) createSpec() (*Event, *sqlgraph.CreateSpec) {
 		_node.Captured = value
 	}
 	if value, ok := _c.mutation.AutomationStepID(); ok {
-		_spec.SetField(event.FieldAutomationStepID, field.TypeString, value)
+		_spec.SetField(event.FieldAutomationStepID, field.TypeUUID, value)
 		_node.AutomationStepID = &value
 	}
 	if value, ok := _c.mutation.URL(); ok {

@@ -270,7 +270,7 @@ func (m *StepExecution) enroll(ctx context.Context, s *ent.Scoped, pub events.Pu
 	}
 	if !stepping {
 		// A version of no Steps has nothing to run: the Enrollment completes as it begins.
-		if err := completeRun(ctx, s, pub, runID, "", now); err != nil {
+		if err := completeRun(ctx, s, pub, runID, automationstep.ID{}, now); err != nil {
 			return entered{}, err
 		}
 		return entered{runID: runID}, nil

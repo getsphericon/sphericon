@@ -2,6 +2,7 @@ package site_test
 
 import (
 	"testing"
+	"uuid"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
@@ -36,29 +37,29 @@ func siteStepIDs(p siteapi.AutomationPath) []string {
 	for i := range p.Steps {
 		switch s := &p.Steps[i].OneOf; s.Type {
 		case siteapi.EmailStepAutomationStepSum:
-			ids[i] = string(s.EmailStep.ID)
+			ids[i] = uuid.UUID(s.EmailStep.ID).String()
 		case siteapi.TelegramStepAutomationStepSum:
-			ids[i] = string(s.TelegramStep.ID)
+			ids[i] = uuid.UUID(s.TelegramStep.ID).String()
 		case siteapi.SmsStepAutomationStepSum:
-			ids[i] = string(s.SmsStep.ID)
+			ids[i] = uuid.UUID(s.SmsStep.ID).String()
 		case siteapi.WaitStepAutomationStepSum:
-			ids[i] = string(s.WaitStep.ID)
+			ids[i] = uuid.UUID(s.WaitStep.ID).String()
 		case siteapi.WaitUntilStepAutomationStepSum:
-			ids[i] = string(s.WaitUntilStep.ID)
+			ids[i] = uuid.UUID(s.WaitUntilStep.ID).String()
 		case siteapi.ApplyTagStepAutomationStepSum:
-			ids[i] = string(s.ApplyTagStep.ID)
+			ids[i] = uuid.UUID(s.ApplyTagStep.ID).String()
 		case siteapi.RemoveTagStepAutomationStepSum:
-			ids[i] = string(s.RemoveTagStep.ID)
+			ids[i] = uuid.UUID(s.RemoveTagStep.ID).String()
 		case siteapi.HttpStepAutomationStepSum:
-			ids[i] = string(s.HttpStep.ID)
+			ids[i] = uuid.UUID(s.HttpStep.ID).String()
 		case siteapi.EndStepAutomationStepSum:
-			ids[i] = string(s.EndStep.ID)
+			ids[i] = uuid.UUID(s.EndStep.ID).String()
 		case siteapi.BranchStepAutomationStepSum:
-			ids[i] = string(s.BranchStep.ID)
+			ids[i] = uuid.UUID(s.BranchStep.ID).String()
 		case siteapi.SplitStepAutomationStepSum:
-			ids[i] = string(s.SplitStep.ID)
+			ids[i] = uuid.UUID(s.SplitStep.ID).String()
 		case siteapi.WaitForEventStepAutomationStepSum:
-			ids[i] = string(s.WaitForEventStep.ID)
+			ids[i] = uuid.UUID(s.WaitForEventStep.ID).String()
 		}
 	}
 	return ids

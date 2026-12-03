@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"uuid"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -61,19 +62,19 @@ func TestExternalAutomationKeepsABranchesTree(t *testing.T) {
 	types := stepTypes(steps)
 	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.BranchStepAutomationStepSum, externalapi.WaitStepAutomationStepSum}, types)
 	b := steps[0].OneOf.BranchStep
-	assert.EqualValues(t, branchID, b.ID)
-	pathIDs := lo.Map(b.Paths, func(p externalapi.BranchPath, _ int) string { return string(p.ID) })
+	assert.Equal(t, branchID, uuid.UUID(b.ID).String())
+	pathIDs := lo.Map(b.Paths, func(p externalapi.BranchPath, _ int) string { return uuid.UUID(p.ID).String() })
 	require.Equal(t, []string{vipPathID}, pathIDs)
 	cond, err := b.Paths[0].Condition.MarshalJSON()
 	require.NoError(t, err)
 	assert.JSONEq(t, vipCondition, string(cond))
 	vipTypes := pathStepTypes(b.Paths[0].Steps)
 	require.Equal(t, []externalapi.PathStepSumType{externalapi.ApplyTagStepPathStepSum, externalapi.BranchStepPathStepSum}, vipTypes)
-	assert.EqualValues(t, vipStepID, b.Paths[0].Steps[0].OneOf.ApplyTagStep.ID)
+	assert.Equal(t, vipStepID, uuid.UUID(b.Paths[0].Steps[0].OneOf.ApplyTagStep.ID).String())
 	nested := b.Paths[0].Steps[1].OneOf
 	assert.NotEmpty(t, nested.BranchStep.Paths[0].ID, "a nested path is given an id")
 	assert.NotEmpty(t, nested.BranchStep.Otherwise.ID)
-	assert.EqualValues(t, otherwiseID, b.Otherwise.ID)
+	assert.Equal(t, otherwiseID, uuid.UUID(b.Otherwise.ID).String())
 	otherwiseTypes := stepTypes(b.Otherwise.Steps)
 	assert.Equal(t, []externalapi.AutomationStepSumType{externalapi.WaitStepAutomationStepSum}, otherwiseTypes)
 	assert.False(t, b.Unknown.Set, "a Branch saved without an unknown path has none")

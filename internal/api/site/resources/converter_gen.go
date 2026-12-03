@@ -274,7 +274,7 @@ func (c *ConverterImpl) AnalyticsSubscribedPeopleToResource(source *analyticsrep
 }
 func (c *ConverterImpl) ApplyTagStepToResource(source automations.TagView) site.ApplyTagStep {
 	var siteapiApplyTagStep site.ApplyTagStep
-	siteapiApplyTagStep.ID = site.StepId(source.ID)
+	siteapiApplyTagStep.ID = c.automationstepIDToSiteapiStepId(source.ID)
 	siteapiApplyTagStep.Type = applyTagStepType(source.Type)
 	siteapiApplyTagStep.Tag = source.Tag
 	return siteapiApplyTagStep
@@ -485,7 +485,7 @@ func (c *ConverterImpl) AutomationHttpHeaderToResource(source automations.Header
 }
 func (c *ConverterImpl) AutomationPathToResource(source automations.PathView) (site.AutomationPath, error) {
 	var siteapiAutomationPath site.AutomationPath
-	siteapiAutomationPath.ID = site.StepId(source.ID)
+	siteapiAutomationPath.ID = c.automationstepIDToSiteapiStepId(source.ID)
 	siteapiAutomationStepList, err := automationStepViews(c, source.Steps)
 	if err != nil {
 		return siteapiAutomationPath, err
@@ -4617,7 +4617,7 @@ func (c *ConverterImpl) automationsSkippedCountsToSiteapiAutomationSkippedCounts
 }
 func (c *ConverterImpl) automationsStepFiguresToSiteapiAutomationStepFigures(source automations.StepFigures) site.AutomationStepFigures {
 	var siteapiAutomationStepFigures site.AutomationStepFigures
-	siteapiAutomationStepFigures.StepId = site.StepId(source.StepID)
+	siteapiAutomationStepFigures.StepId = c.automationstepIDToSiteapiStepId(source.StepID)
 	siteapiAutomationStepFigures.Sent = count(source.Sent)
 	siteapiAutomationStepFigures.Skipped = count(source.Skipped)
 	if source.SkippedByReason != nil {
@@ -4645,7 +4645,11 @@ func (c *ConverterImpl) automationsWaitUntilFiguresToSiteapiAutomationWaitUntilF
 	return siteapiAutomationWaitUntilFigures
 }
 func (c *ConverterImpl) automationstepIDToSiteapiStepId(source automationstep.ID) site.StepId {
-	return site.StepId(source)
+	var siteapiStepId site.StepId
+	for i := 0; i < len(source); i++ {
+		siteapiStepId[i] = source[i]
+	}
+	return siteapiStepId
 }
 func (c *ConverterImpl) linkclickClicksToSiteapiLinkClicks(source linkclick.Clicks) site.LinkClicks {
 	var siteapiLinkClicks site.LinkClicks

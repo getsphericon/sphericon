@@ -406,7 +406,7 @@ func (_c *AutomationStepRecordCreate) createSpec() (*AutomationStepRecord, *sqlg
 		_node.UpdatedAt = value
 	}
 	if value, ok := _c.mutation.StepID(); ok {
-		_spec.SetField(automationsteprecord.FieldStepID, field.TypeString, value)
+		_spec.SetField(automationsteprecord.FieldStepID, field.TypeUUID, value)
 		_node.StepID = value
 	}
 	if value, ok := _c.mutation.ReachedAt(); ok {
@@ -426,7 +426,7 @@ func (_c *AutomationStepRecordCreate) createSpec() (*AutomationStepRecord, *sqlg
 		_node.SkipReason = &value
 	}
 	if value, ok := _c.mutation.PathID(); ok {
-		_spec.SetField(automationsteprecord.FieldPathID, field.TypeString, value)
+		_spec.SetField(automationsteprecord.FieldPathID, field.TypeUUID, value)
 		_node.PathID = &value
 	}
 	if value, ok := _c.mutation.PathOutcomes(); ok {
@@ -442,7 +442,7 @@ func (_c *AutomationStepRecordCreate) createSpec() (*AutomationStepRecord, *sqlg
 		_node.WentOn = &value
 	}
 	if value, ok := _c.mutation.DecidedPathID(); ok {
-		_spec.SetField(automationsteprecord.FieldDecidedPathID, field.TypeString, value)
+		_spec.SetField(automationsteprecord.FieldDecidedPathID, field.TypeUUID, value)
 		_node.DecidedPathID = &value
 	}
 	if value, ok := _c.mutation.AwaitedEventID(); ok {

@@ -114,7 +114,7 @@ func (c *ConverterImpl) ApiTokensToInfos(source []*ent.ApiToken) []external.ApiT
 }
 func (c *ConverterImpl) ApplyTagStepToResource(source automations.TagView) external.ApplyTagStep {
 	var externalapiApplyTagStep external.ApplyTagStep
-	externalapiApplyTagStep.ID = external.StepId(source.ID)
+	externalapiApplyTagStep.ID = c.automationstepIDToExternalapiStepId(source.ID)
 	externalapiApplyTagStep.Type = applyTagStepType(source.Type)
 	externalapiApplyTagStep.Tag = source.Tag
 	return externalapiApplyTagStep
@@ -330,7 +330,7 @@ func (c *ConverterImpl) AutomationHttpHeaderToResource(source automations.Header
 }
 func (c *ConverterImpl) AutomationPathToResource(source automations.PathView) (external.AutomationPath, error) {
 	var externalapiAutomationPath external.AutomationPath
-	externalapiAutomationPath.ID = external.StepId(source.ID)
+	externalapiAutomationPath.ID = c.automationstepIDToExternalapiStepId(source.ID)
 	externalapiAutomationStepList, err := automationStepViews(c, source.Steps)
 	if err != nil {
 		return externalapiAutomationPath, err
@@ -3132,7 +3132,7 @@ func (c *ConverterImpl) automationsSkippedCountsToExternalapiAutomationSkippedCo
 }
 func (c *ConverterImpl) automationsStepFiguresToExternalapiAutomationStepFigures(source automations.StepFigures) external.AutomationStepFigures {
 	var externalapiAutomationStepFigures external.AutomationStepFigures
-	externalapiAutomationStepFigures.StepId = external.StepId(source.StepID)
+	externalapiAutomationStepFigures.StepId = c.automationstepIDToExternalapiStepId(source.StepID)
 	externalapiAutomationStepFigures.Sent = count(source.Sent)
 	externalapiAutomationStepFigures.Skipped = count(source.Skipped)
 	if source.SkippedByReason != nil {
@@ -3160,7 +3160,11 @@ func (c *ConverterImpl) automationsWaitUntilFiguresToExternalapiAutomationWaitUn
 	return externalapiAutomationWaitUntilFigures
 }
 func (c *ConverterImpl) automationstepIDToExternalapiStepId(source automationstep.ID) external.StepId {
-	return external.StepId(source)
+	var externalapiStepId external.StepId
+	for i := 0; i < len(source); i++ {
+		externalapiStepId[i] = source[i]
+	}
+	return externalapiStepId
 }
 func (c *ConverterImpl) emaildocAgentAttrToExternalapiEmailSchemaAttribute(source emaildoc.AgentAttr) external.EmailSchemaAttribute {
 	var externalapiEmailSchemaAttribute external.EmailSchemaAttribute

@@ -131,8 +131,7 @@ func (Event) Fields() []ent.Field {
 		field.Int64("automation_version_id").
 			Optional().
 			Nillable(),
-		field.String("automation_step_id").
-			GoType(automationstep.ID("")).
+		field.UUID("automation_step_id", automationstep.ID{}).
 			Optional().
 			Nillable(),
 		// The link of a click.

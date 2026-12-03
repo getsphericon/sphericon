@@ -26,7 +26,7 @@ import (
 func TestAClaimTakenOverKeepsTheWaitOfTheAttemptThatTookIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	stepID := automationstep.ID("5d1b7f4e-2a6c-5b9d-c3f5-2a4b6c8d0e15")
+	stepID := automationstep.MustParseID("5d1b7f4e-2a6c-5b9d-c3f5-2a4b6c8d0e15")
 	since := time.Now().Add(-2 * time.Hour).Truncate(time.Microsecond)
 	retry := automationEmailTo(t, env, fixtures.ContactAliceID, stepID, outboundmessages.Waited{Since: since, Cause: deferralcause.SendCap})
 	var taken outboundmessages.Result

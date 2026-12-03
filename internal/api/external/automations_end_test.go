@@ -22,7 +22,7 @@ func TestExternalAutomationKeepsAnEndThatFinishesItsPath(t *testing.T) {
 		Name: "Ends", Trigger: testhelper.ExternalTrigger("signup"),
 		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(
 			externalapi.WaitStepInput{Seconds: 60},
-			externalapi.EndStepInput{ID: externalapi.NewOptStepId(keptStepID)},
+			externalapi.EndStepInput{ID: externalapi.NewOptStepId(externalapi.StepId(keptStepID))},
 		)),
 	})
 	require.NoError(t, err)
@@ -45,12 +45,12 @@ func TestExternalAutomationRefusesAStepAfterAnEnd(t *testing.T) {
 		Name: "After the end", Trigger: testhelper.ExternalTrigger("signup"),
 		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(
 			externalapi.EndStepInput{},
-			externalapi.WaitStepInput{ID: externalapi.NewOptStepId(keptStepID), Seconds: 60},
+			externalapi.WaitStepInput{ID: externalapi.NewOptStepId(externalapi.StepId(keptStepID)), Seconds: 60},
 		)),
 	})
 
 	refused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
 	detail := refused.Detail.Or("")
-	assert.Contains(t, detail, keptStepID)
+	assert.Contains(t, detail, keptStepID.String())
 	assert.Contains(t, detail, "wait")
 }

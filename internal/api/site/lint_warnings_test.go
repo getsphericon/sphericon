@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 	"time"
+	"uuid"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -211,9 +212,9 @@ func TestSiteAutomationSaveReturnsTheWarningsOfEachEmailStep(t *testing.T) {
 		Name:    "Warned",
 		Trigger: testhelper.SiteTrigger(systemevent.ContactCreated),
 		Steps: testhelper.SitePathEdit(
-			siteapi.EmailStepInput{ID: siteapi.NewOptStepId(warned), Subject: "Hi", Body: siteapi.NewOptString(lintBody)},
+			siteapi.EmailStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(uuid.MustParse(warned))), Subject: "Hi", Body: siteapi.NewOptString(lintBody)},
 			siteapi.WaitStepInput{Seconds: 3600},
-			siteapi.EmailStepInput{ID: siteapi.NewOptStepId(clean), Subject: "Again", Body: siteapi.NewOptString(
+			siteapi.EmailStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(uuid.MustParse(clean))), Subject: "Again", Body: siteapi.NewOptString(
 				`<p style="color:#202124;font-family:Arial, sans-serif">Hi</p>`)},
 			testhelper.SiteSplit(t, `{"type":"split","paths":[`+
 				`{"weight":50,"steps":[{"type":"email","id":"`+nested+`","subject":"A","body":"<img src=\"https://cdn.example.com/a.png\">"}]},`+
@@ -267,7 +268,7 @@ func TestSiteAutomationSaveRefusesAnEmailStepThatCannotRender(t *testing.T) {
 func stepFindings(list []siteapi.AutomationStepWarnings) map[string]map[siteapi.LintCode][]string {
 	got := map[string]map[siteapi.LintCode][]string{}
 	for _, s := range list {
-		got[string(s.StepId)] = findings(s.Warnings)
+		got[uuid.UUID(s.StepId).String()] = findings(s.Warnings)
 	}
 	return got
 }

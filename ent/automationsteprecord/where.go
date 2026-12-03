@@ -79,8 +79,7 @@ func RunID(v int64) predicate.AutomationStepRecord {
 
 // StepID applies equality check predicate on the "step_id" field. It's identical to StepIDEQ.
 func StepID(v automationstep.ID) predicate.AutomationStepRecord {
-	vc := string(v)
-	return predicate.AutomationStepRecord(sql.FieldEQ(FieldStepID, vc))
+	return predicate.AutomationStepRecord(sql.FieldEQ(FieldStepID, v))
 }
 
 // ReachedAt applies equality check predicate on the "reached_at" field. It's identical to ReachedAtEQ.
@@ -95,8 +94,7 @@ func LeftAt(v time.Time) predicate.AutomationStepRecord {
 
 // PathID applies equality check predicate on the "path_id" field. It's identical to PathIDEQ.
 func PathID(v automationstep.ID) predicate.AutomationStepRecord {
-	vc := string(v)
-	return predicate.AutomationStepRecord(sql.FieldEQ(FieldPathID, vc))
+	return predicate.AutomationStepRecord(sql.FieldEQ(FieldPathID, v))
 }
 
 // DueAt applies equality check predicate on the "due_at" field. It's identical to DueAtEQ.
@@ -106,8 +104,7 @@ func DueAt(v time.Time) predicate.AutomationStepRecord {
 
 // DecidedPathID applies equality check predicate on the "decided_path_id" field. It's identical to DecidedPathIDEQ.
 func DecidedPathID(v automationstep.ID) predicate.AutomationStepRecord {
-	vc := string(v)
-	return predicate.AutomationStepRecord(sql.FieldEQ(FieldDecidedPathID, vc))
+	return predicate.AutomationStepRecord(sql.FieldEQ(FieldDecidedPathID, v))
 }
 
 // AwaitedEventID applies equality check predicate on the "awaited_event_id" field. It's identical to AwaitedEventIDEQ.
@@ -247,86 +244,42 @@ func RunIDNotIn(vs ...int64) predicate.AutomationStepRecord {
 
 // StepIDEQ applies the EQ predicate on the "step_id" field.
 func StepIDEQ(v automationstep.ID) predicate.AutomationStepRecord {
-	vc := string(v)
-	return predicate.AutomationStepRecord(sql.FieldEQ(FieldStepID, vc))
+	return predicate.AutomationStepRecord(sql.FieldEQ(FieldStepID, v))
 }
 
 // StepIDNEQ applies the NEQ predicate on the "step_id" field.
 func StepIDNEQ(v automationstep.ID) predicate.AutomationStepRecord {
-	vc := string(v)
-	return predicate.AutomationStepRecord(sql.FieldNEQ(FieldStepID, vc))
+	return predicate.AutomationStepRecord(sql.FieldNEQ(FieldStepID, v))
 }
 
 // StepIDIn applies the In predicate on the "step_id" field.
 func StepIDIn(vs ...automationstep.ID) predicate.AutomationStepRecord {
-	v := make([]any, len(vs))
-	for i := range v {
-		v[i] = string(vs[i])
-	}
-	return predicate.AutomationStepRecord(sql.FieldIn(FieldStepID, v...))
+	return predicate.AutomationStepRecord(sql.FieldIn(FieldStepID, vs...))
 }
 
 // StepIDNotIn applies the NotIn predicate on the "step_id" field.
 func StepIDNotIn(vs ...automationstep.ID) predicate.AutomationStepRecord {
-	v := make([]any, len(vs))
-	for i := range v {
-		v[i] = string(vs[i])
-	}
-	return predicate.AutomationStepRecord(sql.FieldNotIn(FieldStepID, v...))
+	return predicate.AutomationStepRecord(sql.FieldNotIn(FieldStepID, vs...))
 }
 
 // StepIDGT applies the GT predicate on the "step_id" field.
 func StepIDGT(v automationstep.ID) predicate.AutomationStepRecord {
-	vc := string(v)
-	return predicate.AutomationStepRecord(sql.FieldGT(FieldStepID, vc))
+	return predicate.AutomationStepRecord(sql.FieldGT(FieldStepID, v))
 }
 
 // StepIDGTE applies the GTE predicate on the "step_id" field.
 func StepIDGTE(v automationstep.ID) predicate.AutomationStepRecord {
-	vc := string(v)
-	return predicate.AutomationStepRecord(sql.FieldGTE(FieldStepID, vc))
+	return predicate.AutomationStepRecord(sql.FieldGTE(FieldStepID, v))
 }
 
 // StepIDLT applies the LT predicate on the "step_id" field.
 func StepIDLT(v automationstep.ID) predicate.AutomationStepRecord {
-	vc := string(v)
-	return predicate.AutomationStepRecord(sql.FieldLT(FieldStepID, vc))
+	return predicate.AutomationStepRecord(sql.FieldLT(FieldStepID, v))
 }
 
 // StepIDLTE applies the LTE predicate on the "step_id" field.
 func StepIDLTE(v automationstep.ID) predicate.AutomationStepRecord {
-	vc := string(v)
-	return predicate.AutomationStepRecord(sql.FieldLTE(FieldStepID, vc))
-}
-
-// StepIDContains applies the Contains predicate on the "step_id" field.
-func StepIDContains(v automationstep.ID) predicate.AutomationStepRecord {
-	vc := string(v)
-	return predicate.AutomationStepRecord(sql.FieldContains(FieldStepID, vc))
-}
-
-// StepIDHasPrefix applies the HasPrefix predicate on the "step_id" field.
-func StepIDHasPrefix(v automationstep.ID) predicate.AutomationStepRecord {
-	vc := string(v)
-	return predicate.AutomationStepRecord(sql.FieldHasPrefix(FieldStepID, vc))
-}
-
-// StepIDHasSuffix applies the HasSuffix predicate on the "step_id" field.
-func StepIDHasSuffix(v automationstep.ID) predicate.AutomationStepRecord {
-	vc := string(v)
-	return predicate.AutomationStepRecord(sql.FieldHasSuffix(FieldStepID, vc))
-}
-
-// StepIDEqualFold applies the EqualFold predicate on the "step_id" field.
-func StepIDEqualFold(v automationstep.ID) predicate.AutomationStepRecord {
-	vc := string(v)
-	return predicate.AutomationStepRecord(sql.FieldEqualFold(FieldStepID, vc))
-}
-
-// StepIDContainsFold applies the ContainsFold predicate on the "step_id" field.
-func StepIDContainsFold(v automationstep.ID) predicate.AutomationStepRecord {
-	vc := string(v)
-	return predicate.AutomationStepRecord(sql.FieldContainsFold(FieldStepID, vc))
+	return predicate.AutomationStepRecord(sql.FieldLTE(FieldStepID, v))
 }
 
 // ReachedAtEQ applies the EQ predicate on the "reached_at" field.
@@ -491,74 +444,42 @@ func SkipReasonNotNil() predicate.AutomationStepRecord {
 
 // PathIDEQ applies the EQ predicate on the "path_id" field.
 func PathIDEQ(v automationstep.ID) predicate.AutomationStepRecord {
-	vc := string(v)
-	return predicate.AutomationStepRecord(sql.FieldEQ(FieldPathID, vc))
+	return predicate.AutomationStepRecord(sql.FieldEQ(FieldPathID, v))
 }
 
 // PathIDNEQ applies the NEQ predicate on the "path_id" field.
 func PathIDNEQ(v automationstep.ID) predicate.AutomationStepRecord {
-	vc := string(v)
-	return predicate.AutomationStepRecord(sql.FieldNEQ(FieldPathID, vc))
+	return predicate.AutomationStepRecord(sql.FieldNEQ(FieldPathID, v))
 }
 
 // PathIDIn applies the In predicate on the "path_id" field.
 func PathIDIn(vs ...automationstep.ID) predicate.AutomationStepRecord {
-	v := make([]any, len(vs))
-	for i := range v {
-		v[i] = string(vs[i])
-	}
-	return predicate.AutomationStepRecord(sql.FieldIn(FieldPathID, v...))
+	return predicate.AutomationStepRecord(sql.FieldIn(FieldPathID, vs...))
 }
 
 // PathIDNotIn applies the NotIn predicate on the "path_id" field.
 func PathIDNotIn(vs ...automationstep.ID) predicate.AutomationStepRecord {
-	v := make([]any, len(vs))
-	for i := range v {
-		v[i] = string(vs[i])
-	}
-	return predicate.AutomationStepRecord(sql.FieldNotIn(FieldPathID, v...))
+	return predicate.AutomationStepRecord(sql.FieldNotIn(FieldPathID, vs...))
 }
 
 // PathIDGT applies the GT predicate on the "path_id" field.
 func PathIDGT(v automationstep.ID) predicate.AutomationStepRecord {
-	vc := string(v)
-	return predicate.AutomationStepRecord(sql.FieldGT(FieldPathID, vc))
+	return predicate.AutomationStepRecord(sql.FieldGT(FieldPathID, v))
 }
 
 // PathIDGTE applies the GTE predicate on the "path_id" field.
 func PathIDGTE(v automationstep.ID) predicate.AutomationStepRecord {
-	vc := string(v)
-	return predicate.AutomationStepRecord(sql.FieldGTE(FieldPathID, vc))
+	return predicate.AutomationStepRecord(sql.FieldGTE(FieldPathID, v))
 }
 
 // PathIDLT applies the LT predicate on the "path_id" field.
 func PathIDLT(v automationstep.ID) predicate.AutomationStepRecord {
-	vc := string(v)
-	return predicate.AutomationStepRecord(sql.FieldLT(FieldPathID, vc))
+	return predicate.AutomationStepRecord(sql.FieldLT(FieldPathID, v))
 }
 
 // PathIDLTE applies the LTE predicate on the "path_id" field.
 func PathIDLTE(v automationstep.ID) predicate.AutomationStepRecord {
-	vc := string(v)
-	return predicate.AutomationStepRecord(sql.FieldLTE(FieldPathID, vc))
-}
-
-// PathIDContains applies the Contains predicate on the "path_id" field.
-func PathIDContains(v automationstep.ID) predicate.AutomationStepRecord {
-	vc := string(v)
-	return predicate.AutomationStepRecord(sql.FieldContains(FieldPathID, vc))
-}
-
-// PathIDHasPrefix applies the HasPrefix predicate on the "path_id" field.
-func PathIDHasPrefix(v automationstep.ID) predicate.AutomationStepRecord {
-	vc := string(v)
-	return predicate.AutomationStepRecord(sql.FieldHasPrefix(FieldPathID, vc))
-}
-
-// PathIDHasSuffix applies the HasSuffix predicate on the "path_id" field.
-func PathIDHasSuffix(v automationstep.ID) predicate.AutomationStepRecord {
-	vc := string(v)
-	return predicate.AutomationStepRecord(sql.FieldHasSuffix(FieldPathID, vc))
+	return predicate.AutomationStepRecord(sql.FieldLTE(FieldPathID, v))
 }
 
 // PathIDIsNil applies the IsNil predicate on the "path_id" field.
@@ -569,18 +490,6 @@ func PathIDIsNil() predicate.AutomationStepRecord {
 // PathIDNotNil applies the NotNil predicate on the "path_id" field.
 func PathIDNotNil() predicate.AutomationStepRecord {
 	return predicate.AutomationStepRecord(sql.FieldNotNull(FieldPathID))
-}
-
-// PathIDEqualFold applies the EqualFold predicate on the "path_id" field.
-func PathIDEqualFold(v automationstep.ID) predicate.AutomationStepRecord {
-	vc := string(v)
-	return predicate.AutomationStepRecord(sql.FieldEqualFold(FieldPathID, vc))
-}
-
-// PathIDContainsFold applies the ContainsFold predicate on the "path_id" field.
-func PathIDContainsFold(v automationstep.ID) predicate.AutomationStepRecord {
-	vc := string(v)
-	return predicate.AutomationStepRecord(sql.FieldContainsFold(FieldPathID, vc))
 }
 
 // PathOutcomesIsNil applies the IsNil predicate on the "path_outcomes" field.
@@ -685,74 +594,42 @@ func WentOnNotNil() predicate.AutomationStepRecord {
 
 // DecidedPathIDEQ applies the EQ predicate on the "decided_path_id" field.
 func DecidedPathIDEQ(v automationstep.ID) predicate.AutomationStepRecord {
-	vc := string(v)
-	return predicate.AutomationStepRecord(sql.FieldEQ(FieldDecidedPathID, vc))
+	return predicate.AutomationStepRecord(sql.FieldEQ(FieldDecidedPathID, v))
 }
 
 // DecidedPathIDNEQ applies the NEQ predicate on the "decided_path_id" field.
 func DecidedPathIDNEQ(v automationstep.ID) predicate.AutomationStepRecord {
-	vc := string(v)
-	return predicate.AutomationStepRecord(sql.FieldNEQ(FieldDecidedPathID, vc))
+	return predicate.AutomationStepRecord(sql.FieldNEQ(FieldDecidedPathID, v))
 }
 
 // DecidedPathIDIn applies the In predicate on the "decided_path_id" field.
 func DecidedPathIDIn(vs ...automationstep.ID) predicate.AutomationStepRecord {
-	v := make([]any, len(vs))
-	for i := range v {
-		v[i] = string(vs[i])
-	}
-	return predicate.AutomationStepRecord(sql.FieldIn(FieldDecidedPathID, v...))
+	return predicate.AutomationStepRecord(sql.FieldIn(FieldDecidedPathID, vs...))
 }
 
 // DecidedPathIDNotIn applies the NotIn predicate on the "decided_path_id" field.
 func DecidedPathIDNotIn(vs ...automationstep.ID) predicate.AutomationStepRecord {
-	v := make([]any, len(vs))
-	for i := range v {
-		v[i] = string(vs[i])
-	}
-	return predicate.AutomationStepRecord(sql.FieldNotIn(FieldDecidedPathID, v...))
+	return predicate.AutomationStepRecord(sql.FieldNotIn(FieldDecidedPathID, vs...))
 }
 
 // DecidedPathIDGT applies the GT predicate on the "decided_path_id" field.
 func DecidedPathIDGT(v automationstep.ID) predicate.AutomationStepRecord {
-	vc := string(v)
-	return predicate.AutomationStepRecord(sql.FieldGT(FieldDecidedPathID, vc))
+	return predicate.AutomationStepRecord(sql.FieldGT(FieldDecidedPathID, v))
 }
 
 // DecidedPathIDGTE applies the GTE predicate on the "decided_path_id" field.
 func DecidedPathIDGTE(v automationstep.ID) predicate.AutomationStepRecord {
-	vc := string(v)
-	return predicate.AutomationStepRecord(sql.FieldGTE(FieldDecidedPathID, vc))
+	return predicate.AutomationStepRecord(sql.FieldGTE(FieldDecidedPathID, v))
 }
 
 // DecidedPathIDLT applies the LT predicate on the "decided_path_id" field.
 func DecidedPathIDLT(v automationstep.ID) predicate.AutomationStepRecord {
-	vc := string(v)
-	return predicate.AutomationStepRecord(sql.FieldLT(FieldDecidedPathID, vc))
+	return predicate.AutomationStepRecord(sql.FieldLT(FieldDecidedPathID, v))
 }
 
 // DecidedPathIDLTE applies the LTE predicate on the "decided_path_id" field.
 func DecidedPathIDLTE(v automationstep.ID) predicate.AutomationStepRecord {
-	vc := string(v)
-	return predicate.AutomationStepRecord(sql.FieldLTE(FieldDecidedPathID, vc))
-}
-
-// DecidedPathIDContains applies the Contains predicate on the "decided_path_id" field.
-func DecidedPathIDContains(v automationstep.ID) predicate.AutomationStepRecord {
-	vc := string(v)
-	return predicate.AutomationStepRecord(sql.FieldContains(FieldDecidedPathID, vc))
-}
-
-// DecidedPathIDHasPrefix applies the HasPrefix predicate on the "decided_path_id" field.
-func DecidedPathIDHasPrefix(v automationstep.ID) predicate.AutomationStepRecord {
-	vc := string(v)
-	return predicate.AutomationStepRecord(sql.FieldHasPrefix(FieldDecidedPathID, vc))
-}
-
-// DecidedPathIDHasSuffix applies the HasSuffix predicate on the "decided_path_id" field.
-func DecidedPathIDHasSuffix(v automationstep.ID) predicate.AutomationStepRecord {
-	vc := string(v)
-	return predicate.AutomationStepRecord(sql.FieldHasSuffix(FieldDecidedPathID, vc))
+	return predicate.AutomationStepRecord(sql.FieldLTE(FieldDecidedPathID, v))
 }
 
 // DecidedPathIDIsNil applies the IsNil predicate on the "decided_path_id" field.
@@ -763,18 +640,6 @@ func DecidedPathIDIsNil() predicate.AutomationStepRecord {
 // DecidedPathIDNotNil applies the NotNil predicate on the "decided_path_id" field.
 func DecidedPathIDNotNil() predicate.AutomationStepRecord {
 	return predicate.AutomationStepRecord(sql.FieldNotNull(FieldDecidedPathID))
-}
-
-// DecidedPathIDEqualFold applies the EqualFold predicate on the "decided_path_id" field.
-func DecidedPathIDEqualFold(v automationstep.ID) predicate.AutomationStepRecord {
-	vc := string(v)
-	return predicate.AutomationStepRecord(sql.FieldEqualFold(FieldDecidedPathID, vc))
-}
-
-// DecidedPathIDContainsFold applies the ContainsFold predicate on the "decided_path_id" field.
-func DecidedPathIDContainsFold(v automationstep.ID) predicate.AutomationStepRecord {
-	vc := string(v)
-	return predicate.AutomationStepRecord(sql.FieldContainsFold(FieldDecidedPathID, vc))
 }
 
 // AwaitedEventIDEQ applies the EQ predicate on the "awaited_event_id" field.

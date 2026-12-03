@@ -3,6 +3,7 @@ package orderrecording_test
 import (
 	"testing"
 	"time"
+	"uuid"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -109,7 +110,7 @@ func TestAnOrderIsCreditedToTheAutomationTheContactClicked(t *testing.T) {
 
 // emporiumClicksStep is the Step of the Emporium clicks version that sent the clicked Automation
 // email (fixtures/outbound_messages.yml, OutboundEmporiumAutomationClick).
-const emporiumClicksStep = externalapi.StepId("0245f8a8-d748-5892-a036-75c8761fefa4")
+var emporiumClicksStep = externalapi.StepId(uuid.MustParse("0245f8a8-d748-5892-a036-75c8761fefa4"))
 
 // clicksStepRevenue is what the Emporium clicks Automation's report on /api shows its Step earned
 // (ADR 0191): the amount of its version 1's Step figure, and of the Step by its id over every

@@ -1154,10 +1154,10 @@ func (_u *OutboundMessageUpdate) sqlSave(ctx context.Context) (_node int, err er
 		_spec.ClearField(outboundmessage.FieldAutomationVersionNumber, field.TypeInt)
 	}
 	if value, ok := _u.mutation.AutomationStepID(); ok {
-		_spec.SetField(outboundmessage.FieldAutomationStepID, field.TypeString, value)
+		_spec.SetField(outboundmessage.FieldAutomationStepID, field.TypeUUID, value)
 	}
 	if _u.mutation.AutomationStepIDCleared() {
-		_spec.ClearField(outboundmessage.FieldAutomationStepID, field.TypeString)
+		_spec.ClearField(outboundmessage.FieldAutomationStepID, field.TypeUUID)
 	}
 	if value, ok := _u.mutation.RequestDigest(); ok {
 		_spec.SetField(outboundmessage.FieldRequestDigest, field.TypeString, value)
@@ -2686,10 +2686,10 @@ func (_u *OutboundMessageUpdateOne) sqlSave(ctx context.Context) (_node *Outboun
 		_spec.ClearField(outboundmessage.FieldAutomationVersionNumber, field.TypeInt)
 	}
 	if value, ok := _u.mutation.AutomationStepID(); ok {
-		_spec.SetField(outboundmessage.FieldAutomationStepID, field.TypeString, value)
+		_spec.SetField(outboundmessage.FieldAutomationStepID, field.TypeUUID, value)
 	}
 	if _u.mutation.AutomationStepIDCleared() {
-		_spec.ClearField(outboundmessage.FieldAutomationStepID, field.TypeString)
+		_spec.ClearField(outboundmessage.FieldAutomationStepID, field.TypeUUID)
 	}
 	if value, ok := _u.mutation.RequestDigest(); ok {
 		_spec.SetField(outboundmessage.FieldRequestDigest, field.TypeString, value)

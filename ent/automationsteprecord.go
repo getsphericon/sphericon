@@ -109,11 +109,15 @@ func (*AutomationStepRecord) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case automationsteprecord.FieldPathID, automationsteprecord.FieldDecidedPathID:
+			values[i] = &sql.NullScanner{S: new(automationstep.ID)}
 		case automationsteprecord.FieldPathOutcomes, automationsteprecord.FieldAwaitedProperties, automationsteprecord.FieldDeclinedEventIds, automationsteprecord.FieldHTTPBody:
 			values[i] = new([]byte)
+		case automationsteprecord.FieldStepID:
+			values[i] = new(automationstep.ID)
 		case automationsteprecord.FieldID, automationsteprecord.FieldWorkspaceID, automationsteprecord.FieldRunID, automationsteprecord.FieldAwaitedEventID, automationsteprecord.FieldHTTPStatus:
 			values[i] = new(sql.NullInt64)
-		case automationsteprecord.FieldStepID, automationsteprecord.FieldOutcome, automationsteprecord.FieldSkipReason, automationsteprecord.FieldPathID, automationsteprecord.FieldWentOn, automationsteprecord.FieldDecidedPathID, automationsteprecord.FieldAwaitedAction, automationsteprecord.FieldHTTPDropped:
+		case automationsteprecord.FieldOutcome, automationsteprecord.FieldSkipReason, automationsteprecord.FieldWentOn, automationsteprecord.FieldAwaitedAction, automationsteprecord.FieldHTTPDropped:
 			values[i] = new(sql.NullString)
 		case automationsteprecord.FieldCreatedAt, automationsteprecord.FieldUpdatedAt, automationsteprecord.FieldReachedAt, automationsteprecord.FieldLeftAt, automationsteprecord.FieldDueAt:
 			values[i] = new(sql.NullTime)
@@ -163,10 +167,10 @@ func (_m *AutomationStepRecord) assignValues(columns []string, values []any) err
 				_m.RunID = value.Int64
 			}
 		case automationsteprecord.FieldStepID:
-			if value, ok := values[i].(*sql.NullString); !ok {
+			if value, ok := values[i].(*automationstep.ID); !ok {
 				return fmt.Errorf("unexpected type %T for field step_id", values[i])
-			} else if value.Valid {
-				_m.StepID = automationstep.ID(value.String)
+			} else if value != nil {
+				_m.StepID = *value
 			}
 		case automationsteprecord.FieldReachedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -196,11 +200,11 @@ func (_m *AutomationStepRecord) assignValues(columns []string, values []any) err
 				*_m.SkipReason = skipreason.Reason(value.String)
 			}
 		case automationsteprecord.FieldPathID:
-			if value, ok := values[i].(*sql.NullString); !ok {
+			if value, ok := values[i].(*sql.NullScanner); !ok {
 				return fmt.Errorf("unexpected type %T for field path_id", values[i])
 			} else if value.Valid {
 				_m.PathID = new(automationstep.ID)
-				*_m.PathID = automationstep.ID(value.String)
+				*_m.PathID = *value.S.(*automationstep.ID)
 			}
 		case automationsteprecord.FieldPathOutcomes:
 			if value, ok := values[i].(*[]byte); !ok {
@@ -225,11 +229,11 @@ func (_m *AutomationStepRecord) assignValues(columns []string, values []any) err
 				*_m.WentOn = automationstep.WentOn(value.String)
 			}
 		case automationsteprecord.FieldDecidedPathID:
-			if value, ok := values[i].(*sql.NullString); !ok {
+			if value, ok := values[i].(*sql.NullScanner); !ok {
 				return fmt.Errorf("unexpected type %T for field decided_path_id", values[i])
 			} else if value.Valid {
 				_m.DecidedPathID = new(automationstep.ID)
-				*_m.DecidedPathID = automationstep.ID(value.String)
+				*_m.DecidedPathID = *value.S.(*automationstep.ID)
 			}
 		case automationsteprecord.FieldAwaitedEventID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {

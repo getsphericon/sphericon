@@ -126,7 +126,7 @@ func reachedPath(w automationstep.WaitForEvent, h heard) (automationstep.ID, boo
 	case h.engaged:
 		return w.Arrived.ID, true
 	default:
-		return "", false
+		return automationstep.ID{}, false
 	}
 }
 

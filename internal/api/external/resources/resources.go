@@ -1163,8 +1163,8 @@ func optStepID(v *automationstep.ID) externalapi.OptStepId {
 }
 
 // nilStepID is the Step id an Automation message names, null for another kind of message.
-func nilStepID(v *automationstep.ID) externalapi.NilString {
-	return externalapi.NewNilStringFromPtr((*string)(v))
+func nilStepID(v *automationstep.ID) externalapi.NilStepId {
+	return externalapi.NewNilStepIdFromPtr((*externalapi.StepId)(v))
 }
 
 // optEntityID is an id absent when there is none.

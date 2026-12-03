@@ -140,8 +140,7 @@ func (AutomationRun) Fields() []ent.Field {
 		// version moves nothing. A wait holds the Enrollment on itself until it is due (resume_at,
 		// ADR 0124), and the move that leaves the last Step completes the Enrollment there, so a
 		// terminal Enrollment keeps the Step it ended on. Null only for a version of no Steps.
-		field.String("current_step_id").
-			GoType(automationstep.ID("")).
+		field.UUID("current_step_id", automationstep.ID{}).
 			Optional().
 			Nillable(),
 		// When the wait the Enrollment stands on is due: a wait Step's due moment, or, while its send

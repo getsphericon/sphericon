@@ -113,8 +113,7 @@ func CreditedVersionID(v int64) predicate.Order {
 
 // CreditedStepID applies equality check predicate on the "credited_step_id" field. It's identical to CreditedStepIDEQ.
 func CreditedStepID(v automationstep.ID) predicate.Order {
-	vc := string(v)
-	return predicate.Order(sql.FieldEQ(FieldCreditedStepID, vc))
+	return predicate.Order(sql.FieldEQ(FieldCreditedStepID, v))
 }
 
 // CreditedTrackingWithdrawnAt applies equality check predicate on the "credited_tracking_withdrawn_at" field. It's identical to CreditedTrackingWithdrawnAtEQ.
@@ -574,74 +573,42 @@ func CreditedVersionIDNotNil() predicate.Order {
 
 // CreditedStepIDEQ applies the EQ predicate on the "credited_step_id" field.
 func CreditedStepIDEQ(v automationstep.ID) predicate.Order {
-	vc := string(v)
-	return predicate.Order(sql.FieldEQ(FieldCreditedStepID, vc))
+	return predicate.Order(sql.FieldEQ(FieldCreditedStepID, v))
 }
 
 // CreditedStepIDNEQ applies the NEQ predicate on the "credited_step_id" field.
 func CreditedStepIDNEQ(v automationstep.ID) predicate.Order {
-	vc := string(v)
-	return predicate.Order(sql.FieldNEQ(FieldCreditedStepID, vc))
+	return predicate.Order(sql.FieldNEQ(FieldCreditedStepID, v))
 }
 
 // CreditedStepIDIn applies the In predicate on the "credited_step_id" field.
 func CreditedStepIDIn(vs ...automationstep.ID) predicate.Order {
-	v := make([]any, len(vs))
-	for i := range v {
-		v[i] = string(vs[i])
-	}
-	return predicate.Order(sql.FieldIn(FieldCreditedStepID, v...))
+	return predicate.Order(sql.FieldIn(FieldCreditedStepID, vs...))
 }
 
 // CreditedStepIDNotIn applies the NotIn predicate on the "credited_step_id" field.
 func CreditedStepIDNotIn(vs ...automationstep.ID) predicate.Order {
-	v := make([]any, len(vs))
-	for i := range v {
-		v[i] = string(vs[i])
-	}
-	return predicate.Order(sql.FieldNotIn(FieldCreditedStepID, v...))
+	return predicate.Order(sql.FieldNotIn(FieldCreditedStepID, vs...))
 }
 
 // CreditedStepIDGT applies the GT predicate on the "credited_step_id" field.
 func CreditedStepIDGT(v automationstep.ID) predicate.Order {
-	vc := string(v)
-	return predicate.Order(sql.FieldGT(FieldCreditedStepID, vc))
+	return predicate.Order(sql.FieldGT(FieldCreditedStepID, v))
 }
 
 // CreditedStepIDGTE applies the GTE predicate on the "credited_step_id" field.
 func CreditedStepIDGTE(v automationstep.ID) predicate.Order {
-	vc := string(v)
-	return predicate.Order(sql.FieldGTE(FieldCreditedStepID, vc))
+	return predicate.Order(sql.FieldGTE(FieldCreditedStepID, v))
 }
 
 // CreditedStepIDLT applies the LT predicate on the "credited_step_id" field.
 func CreditedStepIDLT(v automationstep.ID) predicate.Order {
-	vc := string(v)
-	return predicate.Order(sql.FieldLT(FieldCreditedStepID, vc))
+	return predicate.Order(sql.FieldLT(FieldCreditedStepID, v))
 }
 
 // CreditedStepIDLTE applies the LTE predicate on the "credited_step_id" field.
 func CreditedStepIDLTE(v automationstep.ID) predicate.Order {
-	vc := string(v)
-	return predicate.Order(sql.FieldLTE(FieldCreditedStepID, vc))
-}
-
-// CreditedStepIDContains applies the Contains predicate on the "credited_step_id" field.
-func CreditedStepIDContains(v automationstep.ID) predicate.Order {
-	vc := string(v)
-	return predicate.Order(sql.FieldContains(FieldCreditedStepID, vc))
-}
-
-// CreditedStepIDHasPrefix applies the HasPrefix predicate on the "credited_step_id" field.
-func CreditedStepIDHasPrefix(v automationstep.ID) predicate.Order {
-	vc := string(v)
-	return predicate.Order(sql.FieldHasPrefix(FieldCreditedStepID, vc))
-}
-
-// CreditedStepIDHasSuffix applies the HasSuffix predicate on the "credited_step_id" field.
-func CreditedStepIDHasSuffix(v automationstep.ID) predicate.Order {
-	vc := string(v)
-	return predicate.Order(sql.FieldHasSuffix(FieldCreditedStepID, vc))
+	return predicate.Order(sql.FieldLTE(FieldCreditedStepID, v))
 }
 
 // CreditedStepIDIsNil applies the IsNil predicate on the "credited_step_id" field.
@@ -652,18 +619,6 @@ func CreditedStepIDIsNil() predicate.Order {
 // CreditedStepIDNotNil applies the NotNil predicate on the "credited_step_id" field.
 func CreditedStepIDNotNil() predicate.Order {
 	return predicate.Order(sql.FieldNotNull(FieldCreditedStepID))
-}
-
-// CreditedStepIDEqualFold applies the EqualFold predicate on the "credited_step_id" field.
-func CreditedStepIDEqualFold(v automationstep.ID) predicate.Order {
-	vc := string(v)
-	return predicate.Order(sql.FieldEqualFold(FieldCreditedStepID, vc))
-}
-
-// CreditedStepIDContainsFold applies the ContainsFold predicate on the "credited_step_id" field.
-func CreditedStepIDContainsFold(v automationstep.ID) predicate.Order {
-	vc := string(v)
-	return predicate.Order(sql.FieldContainsFold(FieldCreditedStepID, vc))
 }
 
 // CreditedTrackingWithdrawnAtEQ applies the EQ predicate on the "credited_tracking_withdrawn_at" field.

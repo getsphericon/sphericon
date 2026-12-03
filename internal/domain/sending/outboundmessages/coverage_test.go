@@ -334,13 +334,13 @@ func TestClaimRecordsTheRefOfItsKindOnTheMessage(t *testing.T) {
 			},
 		},
 		{
-			outboundmessages.AutomationRef{AutomationID: fixtures.AutomationWelcomeSeriesID, RunID: fixtures.AutomationRunWelcomeCompletedID, Step: automationstep.Sent{VersionStep: automationstep.VersionStep{VersionID: fixtures.AutomationWelcomeSeriesVersionID, StepID: "9c2251c9-031a-5e1e-b3a5-d4d37085ffe8"}, Version: 1}},
+			outboundmessages.AutomationRef{AutomationID: fixtures.AutomationWelcomeSeriesID, RunID: fixtures.AutomationRunWelcomeCompletedID, Step: automationstep.Sent{VersionStep: automationstep.VersionStep{VersionID: fixtures.AutomationWelcomeSeriesVersionID, StepID: automationstep.MustParseID("9c2251c9-031a-5e1e-b3a5-d4d37085ffe8")}, Version: 1}},
 			func(t *testing.T, row *ent.OutboundMessage) {
 				t.Helper()
 				assert.Equal(t, int64(fixtures.AutomationWelcomeSeriesID), *row.AutomationID)
 				assert.Equal(t, int64(fixtures.AutomationRunWelcomeCompletedID), *row.AutomationRunID)
 				assert.Equal(t, int64(fixtures.AutomationWelcomeSeriesVersionID), *row.AutomationVersionID)
-				assert.Equal(t, automationstep.ID("9c2251c9-031a-5e1e-b3a5-d4d37085ffe8"), *row.AutomationStepID)
+				assert.Equal(t, automationstep.MustParseID("9c2251c9-031a-5e1e-b3a5-d4d37085ffe8"), *row.AutomationStepID)
 				assert.Nil(t, row.BroadcastID)
 				assert.Nil(t, row.TemplateID)
 			},

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"time"
+	"uuid"
 
 	"github.com/go-faster/errors"
 	"github.com/go-faster/jx"
@@ -10438,7 +10439,7 @@ type ContactExportOutboundMessage struct {
 	// Automation that produced the message.
 	AutomationId NilEntityId `json:"automationId"`
 	// Id of the automation Step that produced the message, the same in every version.
-	AutomationStepId NilString `json:"automationStepId"`
+	AutomationStepId NilStepId `json:"automationStepId"`
 	// Template the message was rendered from.
 	TemplateId NilEntityId `json:"templateId"`
 	// Creation timestamp.
@@ -10576,7 +10577,7 @@ func (s *ContactExportOutboundMessage) GetAutomationId() NilEntityId {
 }
 
 // GetAutomationStepId returns the value of AutomationStepId.
-func (s *ContactExportOutboundMessage) GetAutomationStepId() NilString {
+func (s *ContactExportOutboundMessage) GetAutomationStepId() NilStepId {
 	return s.AutomationStepId
 }
 
@@ -10721,7 +10722,7 @@ func (s *ContactExportOutboundMessage) SetAutomationId(val NilEntityId) {
 }
 
 // SetAutomationStepId sets the value of AutomationStepId.
-func (s *ContactExportOutboundMessage) SetAutomationStepId(val NilString) {
+func (s *ContactExportOutboundMessage) SetAutomationStepId(val NilStepId) {
 	s.AutomationStepId = val
 }
 
@@ -22955,6 +22956,72 @@ func NewNilSmsOptOutFromPtr(v *SmsOptOut) NilSmsOptOut {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilSmsOptOut) Ptr() *SmsOptOut {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilStepId returns new NilStepId with value set to v.
+func NewNilStepId(v StepId) NilStepId {
+	return NilStepId{
+		Value: v,
+	}
+}
+
+// NilStepId is nullable StepId.
+type NilStepId struct {
+	Value StepId
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilStepId) SetTo(v StepId) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilStepId) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilStepId) SetToNull() {
+	o.Null = true
+	var v StepId
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilStepId) Get() (v StepId, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilStepId) Or(d StepId) StepId {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilStepIdFromPtr returns new NilStepId with value set to *v.
+//
+// A nil v is null.
+func NewNilStepIdFromPtr(v *StepId) NilStepId {
+	if v == nil {
+		return NilStepId{
+			Null: true,
+		}
+	}
+	return NewNilStepId(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilStepId) Ptr() *StepId {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -37247,7 +37314,7 @@ func (s *StateOperator) UnmarshalText(data []byte) error {
 	}
 }
 
-type StepId string
+type StepId uuid.UUID
 
 // A test of the message a send Step of the Automation sent to this Enrollment (ADR 0122): whether it
 // was opened or clicked, by the first human open or click stamped on it, so an open or click by a

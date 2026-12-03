@@ -2810,7 +2810,7 @@ export type ContactExportOutboundMessage = {
   /**
    * Id of the automation Step that produced the message, the same in every version
    */
-  automationStepId: string | null;
+  automationStepId: StepId | null;
   /**
    * Template the message was rendered from
    */
@@ -5092,7 +5092,7 @@ export type ExportMessageRow = {
   /**
    * The id of the Automation Step that sent the message, the same in every version
    */
-  automation_step_id: string | null;
+  automation_step_id: StepId | null;
   /**
    * The Integration the message went out through
    */
@@ -8290,9 +8290,9 @@ export const StateOperator = { EQ: 'eq', NEQ: 'neq' } as const;
 export type StateOperator = typeof StateOperator[keyof typeof StateOperator];
 
 /**
- * The id of a Step or a path: a UUID in its lowercase text form, kept by every version of the
- * automation. A client mints it when it creates the Step or path and sends it back on every save;
- * one sent without an id is given one. Unique within a version, Steps and paths together.
+ * The id of a Step or a path: a UUID, kept by every version of the automation. A client mints it
+ * when it creates the Step or path and sends it back on every save; one sent without an id is given
+ * one. Unique within a version, Steps and paths together.
  */
 export type StepId = string;
 

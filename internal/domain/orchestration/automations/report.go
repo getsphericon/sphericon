@@ -252,7 +252,7 @@ func wentOnByStep(ctx context.Context, s *ent.Scoped, id int64, w reportday.Wind
 			figures[i].BeyondBound += r.N
 		}
 	}
-	slices.SortFunc(figures, func(a, b WaitUntilFigures) int { return cmp.Compare(a.StepID, b.StepID) })
+	slices.SortFunc(figures, func(a, b WaitUntilFigures) int { return a.StepID.Compare(b.StepID) })
 	return figures, nil
 }
 
@@ -427,7 +427,7 @@ func stepFiguresOf(ctx context.Context, s *ent.Scoped, id int64, sent map[automa
 		}
 		keys := lo.Filter(lo.Keys(sent), func(k automationstep.VersionStep, _ int) bool { return k.VersionID == v.ID })
 		slices.SortFunc(keys, func(a, b automationstep.VersionStep) int {
-			return cmp.Or(cmp.Compare(placeOf(place, a.StepID), placeOf(place, b.StepID)), cmp.Compare(a.StepID, b.StepID))
+			return cmp.Or(cmp.Compare(placeOf(place, a.StepID), placeOf(place, b.StepID)), a.StepID.Compare(b.StepID))
 		})
 		byVersion = append(byVersion, keys)
 		for _, k := range keys {
@@ -557,7 +557,7 @@ func pathFiguresOf(ctx context.Context, s *ent.Scoped, id int64, taken map[versi
 		slices.SortFunc(own, func(a, b versionPath) int {
 			return cmp.Or(
 				cmp.Compare(placeOfPath(place, a), placeOfPath(place, b)),
-				cmp.Compare(a.stepID, b.stepID), cmp.Compare(a.pathID, b.pathID),
+				a.stepID.Compare(b.stepID), a.pathID.Compare(b.pathID),
 			)
 		})
 		for _, k := range own {

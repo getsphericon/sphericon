@@ -470,5 +470,5 @@ func TestAWaitForEventWithoutATimeoutIsRefused(t *testing.T) {
 	err := saveVersion(t, env, steps)
 
 	require.ErrorIs(t, err, automations.ErrInvalidStep)
-	require.ErrorContains(t, err, "step "+string(purchaseID)+" (wait_for_event): the timeout is 0 seconds, and a wait for event waits at least 1")
+	require.ErrorContains(t, err, "step "+purchaseID.String()+" (wait_for_event): the timeout is 0 seconds, and a wait for event waits at least 1")
 }

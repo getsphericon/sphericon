@@ -64,7 +64,7 @@ func TestAnAutomationSendOverTheCapIsDeferredUntilThePlaceFrees(t *testing.T) {
 		require.Equal(t, outboundmessages.Sent, seed.Outcome)
 		c.Advance(time.Hour)
 	}
-	req := automationEmailTo(t, env, fixtures.ContactAliceID, "1f0c3a9e-6f4b-5d2a-9c1e-7b8d0e2f4a61", outboundmessages.Waited{})
+	req := automationEmailTo(t, env, fixtures.ContactAliceID, automationstep.MustParseID("1f0c3a9e-6f4b-5d2a-9c1e-7b8d0e2f4a61"), outboundmessages.Waited{})
 
 	deferred := sendTo(t, m, env, req)
 
@@ -97,7 +97,7 @@ func TestAnAutomationSendStillOverTheCapAtItsBoundIsSkipped(t *testing.T) {
 		require.Equal(t, outboundmessages.Sent, seed.Outcome)
 	}
 	c.Advance(time.Hour)
-	req := automationEmailTo(t, env, fixtures.ContactAliceID, "2a7e4c1b-8d3f-5e6a-b0c2-9f1d3e5a7b82", outboundmessages.Waited{Since: since, Cause: deferralcause.FrequencyCap})
+	req := automationEmailTo(t, env, fixtures.ContactAliceID, automationstep.MustParseID("2a7e4c1b-8d3f-5e6a-b0c2-9f1d3e5a7b82"), outboundmessages.Waited{Since: since, Cause: deferralcause.FrequencyCap})
 
 	deferred := sendTo(t, m, env, req)
 	c.Set(deferred.Until)
@@ -124,7 +124,7 @@ func TestAnUnsubscribedContactsSendOverTheCapIsSkippedNotDeferred(t *testing.T) 
 	leo := env.DB.Contact.GetX(t.Context(), fixtures.ContactOptedOutOfWelcomeID)
 	seed := sendTo(t, m, env, marketing(t, env, "unsub:seed", leo.ID))
 	require.Equal(t, outboundmessages.Sent, seed.Outcome)
-	req := automationEmailTo(t, env, leo.ID, "3b8f5d2c-9e4a-5f7b-a1d3-0e2f4a6b8c93", outboundmessages.Waited{})
+	req := automationEmailTo(t, env, leo.ID, automationstep.MustParseID("3b8f5d2c-9e4a-5f7b-a1d3-0e2f4a6b8c93"), outboundmessages.Waited{})
 
 	res := sendTo(t, m, env, req)
 
@@ -140,7 +140,7 @@ func TestAnAutomationSendThatLosesTheLastPlaceIsDeferred(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 	capEmail(t, env, 1)
 	key := postgres.DestinationKey(frequencycap.LockKind, fixtures.AcmeID, string(channels.Email), fixtures.ContactAliceEmail)
-	automation := automationEmailTo(t, env, fixtures.ContactAliceID, "4c9a6e3d-0f5b-5a8c-b2e4-1f3a5b7c9d04", outboundmessages.Waited{})
+	automation := automationEmailTo(t, env, fixtures.ContactAliceID, automationstep.MustParseID("4c9a6e3d-0f5b-5a8c-b2e4-1f3a5b7c9d04"), outboundmessages.Waited{})
 	var broadcast, automated outboundmessages.Result
 	writer := func(name string, req outboundmessages.Request, res *outboundmessages.Result) testhelper.Writer {
 		return testhelper.Writer{Name: name, Run: func() error {
@@ -176,7 +176,7 @@ func TestAnAttemptBehindTheLockTakesTheDecisionAnotherMadeUnderItsKey(t *testing
 	seed := sendTo(t, testhelper.Module[*outboundmessages.Module](env), env, marketing(t, env, "reread:seed", fixtures.ContactAliceID))
 	require.Equal(t, outboundmessages.Sent, seed.Outcome)
 	key := postgres.DestinationKey(frequencycap.LockKind, fixtures.AcmeID, string(channels.Email), fixtures.ContactAliceEmail)
-	stepID := automationstep.ID("6e2c8a5f-3b7d-5cae-d4a6-3b5c7d9e1f26")
+	stepID := automationstep.MustParseID("6e2c8a5f-3b7d-5cae-d4a6-3b5c7d9e1f26")
 	pastItsBound := outboundmessages.Waited{Since: time.Now().Add(-48 * time.Hour), Cause: deferralcause.FrequencyCap}
 	bounded := automationEmailTo(t, env, fixtures.ContactAliceID, stepID, pastItsBound)
 	fresh := automationEmailTo(t, env, fixtures.ContactAliceID, stepID, outboundmessages.Waited{})

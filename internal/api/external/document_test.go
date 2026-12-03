@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"testing"
+	"uuid"
 
 	"github.com/go-faster/jx"
 	"github.com/samber/lo"
@@ -202,7 +203,7 @@ func TestExternalAutomationEmailStepsCarryTheDocument(t *testing.T) {
 	_, err = c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Revision: externalapi.Revision(env.AutomationRevision(ctx, t, int64(res.ID))), Steps: testhelper.ExternalPathEdit(resendEmailStep(t, second))},
 		externalapi.AutomationsUpdateParams{ID: res.ID})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Contains(t, refused.Detail.Or(""), fmt.Sprintf("step %s (email)", second.ID))
+	assert.Contains(t, refused.Detail.Or(""), fmt.Sprintf("step %s (email)", uuid.UUID(second.ID)))
 
 	// An invalid document refuses the save; the stored step is unchanged.
 	bad := resendEmailStep(t, second)

@@ -3,6 +3,7 @@ package external_test
 import (
 	"net/http"
 	"testing"
+	"uuid"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -10,14 +11,15 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 var stepAuthorScopes = []apitokens.Scope{apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite}
 
-const (
-	keptPathID = "0f6b8d1e-6c2a-4a55-8f7e-3c1d2b4a5e60"
-	keptStepID = "0f6b8d1e-6c2a-4a55-8f7e-3c1d2b4a5e61"
+var (
+	keptPathID = automationstep.MustParseID("0f6b8d1e-6c2a-4a55-8f7e-3c1d2b4a5e60")
+	keptStepID = automationstep.MustParseID("0f6b8d1e-6c2a-4a55-8f7e-3c1d2b4a5e61")
 )
 
 // stepIDs are the ids of a version's Steps, in order.
@@ -47,21 +49,21 @@ func splitPathStepTypes(steps []externalapi.SplitPathStep) []externalapi.SplitPa
 func externalStepID(st *externalapi.AutomationStep) string {
 	switch s := &st.OneOf; s.Type {
 	case externalapi.EmailStepAutomationStepSum:
-		return string(s.EmailStep.ID)
+		return uuid.UUID(s.EmailStep.ID).String()
 	case externalapi.WaitStepAutomationStepSum:
-		return string(s.WaitStep.ID)
+		return uuid.UUID(s.WaitStep.ID).String()
 	case externalapi.ApplyTagStepAutomationStepSum:
-		return string(s.ApplyTagStep.ID)
+		return uuid.UUID(s.ApplyTagStep.ID).String()
 	case externalapi.RemoveTagStepAutomationStepSum:
-		return string(s.RemoveTagStep.ID)
+		return uuid.UUID(s.RemoveTagStep.ID).String()
 	case externalapi.HttpStepAutomationStepSum:
-		return string(s.HttpStep.ID)
+		return uuid.UUID(s.HttpStep.ID).String()
 	case externalapi.TelegramStepAutomationStepSum:
-		return string(s.TelegramStep.ID)
+		return uuid.UUID(s.TelegramStep.ID).String()
 	case externalapi.EndStepAutomationStepSum:
-		return string(s.EndStep.ID)
+		return uuid.UUID(s.EndStep.ID).String()
 	default:
-		return string(s.SmsStep.ID)
+		return uuid.UUID(s.SmsStep.ID).String()
 	}
 }
 
@@ -95,8 +97,8 @@ func TestExternalAutomationVersionIsARootPathOfTypedStepsWithIDs(t *testing.T) {
 
 	resent := testhelper.ExternalPath(
 		externalapi.ApplyTagStepInput{Tag: "new"},
-		externalapi.EmailStepInput{ID: externalapi.NewOptStepId(externalapi.StepId(ids[0])), Subject: "Hi again", Body: externalapi.NewOptString("<p>Hi</p>")},
-		externalapi.WaitStepInput{ID: externalapi.NewOptStepId(externalapi.StepId(ids[1])), Seconds: 120},
+		externalapi.EmailStepInput{ID: externalapi.NewOptStepId(externalapi.StepId(uuid.MustParse(ids[0]))), Subject: "Hi again", Body: externalapi.NewOptString("<p>Hi</p>")},
+		externalapi.WaitStepInput{ID: externalapi.NewOptStepId(externalapi.StepId(uuid.MustParse(ids[1]))), Seconds: 120},
 	)
 	resent.ID = externalapi.NewOptStepId(first.ID)
 	updated, err := c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{
@@ -121,8 +123,8 @@ func TestExternalAutomationKeepsTheIDsAClientMints(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.ExternalScoped(t, stepAuthorScopes...)
-	path := testhelper.ExternalPath(externalapi.WaitStepInput{ID: externalapi.NewOptStepId(keptStepID), Seconds: 60})
-	path.ID = externalapi.NewOptStepId(keptPathID)
+	path := testhelper.ExternalPath(externalapi.WaitStepInput{ID: externalapi.NewOptStepId(externalapi.StepId(keptStepID)), Seconds: 60})
+	path.ID = externalapi.NewOptStepId(externalapi.StepId(keptPathID))
 
 	created, err := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{
 		Name: "Minted", Trigger: testhelper.ExternalTrigger("signup"), Steps: externalapi.NewOptAutomationPathInput(path),
@@ -131,20 +133,20 @@ func TestExternalAutomationKeepsTheIDsAClientMints(t *testing.T) {
 
 	steps := created.Draft.Value.Steps
 	assert.EqualValues(t, keptPathID, steps.ID)
-	assert.Equal(t, []string{keptStepID}, stepIDs(steps))
+	assert.Equal(t, []string{keptStepID.String()}, stepIDs(steps))
 }
 
-// A malformed id, and one two Steps (or a Step and the path) share, refuse the save.
-func TestExternalAutomationRefusesAMalformedOrDuplicateStepID(t *testing.T) {
+// An id two Steps (or a Step and the path) share refuses the save. A malformed id is no StepId:
+// ogen refuses it before the save (format uuid).
+func TestExternalAutomationRefusesADuplicateStepID(t *testing.T) {
 	cases := map[string]externalapi.AutomationPathInput{
-		"malformed": testhelper.ExternalPath(externalapi.WaitStepInput{ID: externalapi.NewOptStepId("step-1"), Seconds: 60}),
 		"duplicate": testhelper.ExternalPath(
-			externalapi.WaitStepInput{ID: externalapi.NewOptStepId(keptStepID), Seconds: 60},
-			externalapi.ApplyTagStepInput{ID: externalapi.NewOptStepId(keptStepID), Tag: "vip"},
+			externalapi.WaitStepInput{ID: externalapi.NewOptStepId(externalapi.StepId(keptStepID)), Seconds: 60},
+			externalapi.ApplyTagStepInput{ID: externalapi.NewOptStepId(externalapi.StepId(keptStepID)), Tag: "vip"},
 		),
 		"shared with the path": {
-			ID:    externalapi.NewOptStepId(keptStepID),
-			Steps: []externalapi.AutomationStepInput{testhelper.ExternalStep(externalapi.WaitStepInput{ID: externalapi.NewOptStepId(keptStepID), Seconds: 60})},
+			ID:    externalapi.NewOptStepId(externalapi.StepId(keptStepID)),
+			Steps: []externalapi.AutomationStepInput{testhelper.ExternalStep(externalapi.WaitStepInput{ID: externalapi.NewOptStepId(externalapi.StepId(keptStepID)), Seconds: 60})},
 		},
 	}
 	for name, path := range cases {
