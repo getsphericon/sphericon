@@ -2,7 +2,6 @@ package testhelper
 
 import (
 	"net/http"
-	"net/http/httptest"
 	"testing"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -26,7 +25,7 @@ func (env *TestEnv) MCPClient(t *testing.T, token string) *mcp.ClientSession {
 	}
 	transport := &mcp.StreamableClientTransport{
 		Endpoint:             MCPEndpoint,
-		HTTPClient:           &http.Client{Transport: handlerTripper{handler: env.Server, headers: headers}},
+		HTTPClient:           &http.Client{Transport: injectClient{handler: env.Server, headers: headers}},
 		DisableStandaloneSSE: true,
 		MaxRetries:           -1,
 	}
@@ -35,21 +34,4 @@ func (env *TestEnv) MCPClient(t *testing.T, token string) *mcp.ClientSession {
 	require.NoError(t, err, "connect MCP client")
 	t.Cleanup(func() { cleanup.Report("close the MCP session", session.Close()) })
 	return session
-}
-
-// handlerTripper is an http.RoundTripper that serves requests straight from an
-// http.Handler.
-type handlerTripper struct {
-	handler http.Handler
-	headers map[string]string
-}
-
-func (h handlerTripper) RoundTrip(r *http.Request) (*http.Response, error) {
-	r = r.Clone(r.Context())
-	for k, v := range h.headers {
-		r.Header.Set(k, v)
-	}
-	rec := httptest.NewRecorder()
-	h.handler.ServeHTTP(rec, r)
-	return rec.Result(), nil
 }

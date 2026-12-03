@@ -91,7 +91,7 @@ func HoldInTransaction(t *testing.T, sqlDB *sql.DB, statement string) (release f
 // HoldAdvisoryLock takes the advisory lock key in a transaction of its own on sqlDB and holds it
 // until the returned release is called (or the test ends). It returns the pid of the session that
 // holds it, which a report of the lock's holder names.
-func HoldAdvisoryLock(t *testing.T, sqlDB *sql.DB, key int64) (pid int, release func()) {
+func HoldAdvisoryLock(t testing.TB, sqlDB *sql.DB, key int64) (pid int, release func()) {
 	t.Helper()
 	ctx := context.WithoutCancel(t.Context()) // the release may run in the cleanup, after the test's context ends
 	tx, err := sqlDB.BeginTx(ctx, nil)

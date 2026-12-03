@@ -7,6 +7,7 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 )
 
@@ -20,7 +21,7 @@ func (env *TestEnv) ExpiredConfirmToken(t *testing.T, target linktarget.Confirma
 		"ws":   ID(target.WorkspaceID),
 		"cid":  ID(target.ContactID),
 		"exp":  time.Now().Add(-time.Hour).Unix(),
-	}).SignedString([]byte(env.jwtSecret))
+	}).SignedString([]byte(Module[*config.Config](env).JWTSecret))
 	require.NoError(t, err)
 	return signed
 }

@@ -19,9 +19,7 @@ func ConditionInput[C any, PC interface {
 	json.Unmarshaler
 }](tb testing.TB, def string) C {
 	tb.Helper()
-	var tree C
-	require.NoError(tb, PC(&tree).UnmarshalJSON([]byte(def)), "the Condition is a tree of its place")
-	return tree
+	return decodeInput[C, PC](tb, def, "the Condition is a tree of its place")
 }
 
 // SegmentCondition is a Segment's Condition a test writes as JSON, the value the modules take and

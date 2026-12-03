@@ -23,7 +23,7 @@ type bodyEditor struct {
 }
 
 func (c bodyEditor) Do(r *http.Request) (*http.Response, error) {
-	if r.Body == nil {
+	if r.Body == nil || r.Body == http.NoBody {
 		return c.inner.Do(r)
 	}
 	raw, err := io.ReadAll(r.Body)

@@ -23,9 +23,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
 
+	"github.com/riverqueue/river"
 	"github.com/samber/do/v2"
-
-	"net/http/httptest"
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ee"
@@ -152,21 +151,16 @@ type TestEnv struct {
 	// ceremony (ADR 0051).
 	AppURL string
 
-	edition *ee.Edition // the EE parts, built like the composition root builds them
-	// license is the Instance's License, which the Edition's consumers check (EditionJobs).
-	license *licensekey.License
-
 	performers func(testing.TB) performers // the workers of PerformEnqueuedJobs
 	tb         testing.TB                  // the test, for the Notices' jobs SystemMail works before a read
+	// riverClient is river's insert-only client over SQLDB (RiverClientOn), which the job helpers
+	// queue and read through.
+	riverClient *river.Client[*sql.Tx]
 
-	injector  do.Injector // the Instance's container, which Module reads
-	jwtSecret string      // for tokens a test needs in a state the Tracker never mints
+	injector do.Injector // the Instance's container, which Module reads
 	// committed is whether the env rides a database of its own whose writes commit (Committed)
 	// rather than the test's rolled-back transaction.
 	committed bool
-
-	now        func() time.Time // the clock the server checks site session expiry against
-	sessionTTL time.Duration    // SPHERICON_SESSION_TTL, the lifetime of the site tokens tests mint
 
 	// Captured sends of the jobs tests work at once, for assertions.
 	SystemMail   *CapturingSender // the Notices (welcome, …), sent through the System sender
@@ -553,14 +547,10 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		Internal:        internal.Handler,
 		Tracker:         do.MustInvoke[*messagetoken.Tracker](injector),
 		Cipher:          do.MustInvoke[*secrets.Cipher](injector),
-		edition:         edition,
-		license:         lic,
 		performers:      workers,
+		riverClient:     RiverClientOn(t, txDB),
 		injector:        injector,
 		committed:       st.database != nil,
-		jwtSecret:       cfg.JWTSecret,
-		now:             st.now,
-		sessionTTL:      cfg.SessionTTL,
 		SystemMail:      systemMail,
 		CustomerMail:    customerMail,
 		SES:             fakeSES,
@@ -586,13 +576,13 @@ func (env *TestEnv) CoreHolds() *holds.Holds {
 }
 
 // CapturingSender is a messaging.EmailSender that records sends for assertions.
-// Set Err to make Send fail with it — used to drive the send-path error branches
+// SetErr makes Send fail — used to drive the send-path error branches
 // (e.g. the verified-domain gate) that the real providers are stubbed out of.
 type CapturingSender struct {
 	duringSend func()
 	mu         sync.Mutex
 	sent       []messaging.EmailMessage
-	Err        error
+	err        error
 
 	// pending works the Notices' jobs waiting in the queue before a read, so a test reads the mail
 	// its request queued as sent (SystemMail); nil for a sender no job sends through.
@@ -603,7 +593,7 @@ type CapturingSender struct {
 func (s *CapturingSender) SetErr(err error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.Err = err
+	s.err = err
 }
 
 // DefaultFrom is the integration-configured sender the fixtures' default
@@ -619,8 +609,8 @@ func (s *CapturingSender) Send(_ context.Context, msg messaging.EmailMessage) (m
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if s.Err != nil {
-		return messaging.Receipt{}, s.Err
+	if s.err != nil {
+		return messaging.Receipt{}, s.err
 	}
 	s.sent = append(s.sent, msg)
 	return messaging.Receipt{MessageID: fmt.Sprintf("<test-%d@sphericon.test>", len(s.sent))}, nil
@@ -682,19 +672,22 @@ func (env *TestEnv) Transport(extraHeaders map[string]string) ht.Client {
 	return injectClient{handler: env.Server, headers: extraHeaders}
 }
 
+// injectClient serves each request straight from handler with headers set, as an ogen client
+// (Do) and as an http.RoundTripper (the MCP client's).
 type injectClient struct {
 	handler http.Handler
 	headers map[string]string
 }
 
 func (c injectClient) Do(r *http.Request) (*http.Response, error) {
+	r = r.Clone(r.Context())
 	for k, v := range c.headers {
 		r.Header.Set(k, v)
 	}
-	rec := httptest.NewRecorder()
-	c.handler.ServeHTTP(rec, r)
-	return rec.Result(), nil
+	return ServeHandler(c.handler, r).Result(), nil
 }
+
+func (c injectClient) RoundTrip(r *http.Request) (*http.Response, error) { return c.Do(r) }
 
 // newCleaner is a Cleaner of a database of the process's own, leased next to the one at url and
 // cloned from a schema-only template (postgres.WithTemplate of dbcleaner), so packages run in

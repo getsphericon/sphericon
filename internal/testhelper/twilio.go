@@ -57,9 +57,7 @@ const (
 // (ConnectTwilio).
 func (env *TestEnv) AcmeTwilio(t *testing.T) TwilioAccount {
 	t.Helper()
-	account := env.Twilio.AddAccountOf(AcmeTwilioAccountSID, AcmeTwilioAuthToken)
-	number := env.Twilio.AddNumber(account, TwilioNumber)
-	return TwilioAccount{Integration: env.acmeIntegration(t, fixtures.IntegrationAcmeSmsID), Account: account, NumberSID: number}
+	return env.fixtureTwilio(t, fixtures.OwnerJohnEmail, fixtures.AcmeID, fixtures.IntegrationAcmeSmsID, AcmeTwilioAccountSID, AcmeTwilioAuthToken)
 }
 
 // The account of the fixture Integration IntegrationKrustySms, as fixtures/integrations.yml stores
@@ -73,12 +71,7 @@ const (
 // Integration of a Workspace whose audiences are no other test's.
 func (env *TestEnv) KrustyTwilio(t *testing.T) TwilioAccount {
 	t.Helper()
-	account := env.Twilio.AddAccountOf(KrustyTwilioAccountSID, KrustyTwilioAuthToken)
-	number := env.Twilio.AddNumber(account, TwilioNumber)
-	return TwilioAccount{
-		Integration: env.fixtureIntegration(t, fixtures.KrustyOwnerKentEmail, fixtures.KrustyID, fixtures.IntegrationKrustySmsID),
-		Account:     account, NumberSID: number,
-	}
+	return env.fixtureTwilio(t, fixtures.KrustyOwnerKentEmail, fixtures.KrustyID, fixtures.IntegrationKrustySmsID, KrustyTwilioAccountSID, KrustyTwilioAuthToken)
 }
 
 // The account of the fixture Integration IntegrationLacunaSms, as fixtures/integrations.yml stores
@@ -92,12 +85,16 @@ const (
 // Integration of the Workspace whose SMS Broadcasts go to every Contact it holds.
 func (env *TestEnv) LacunaTwilio(t *testing.T) TwilioAccount {
 	t.Helper()
-	account := env.Twilio.AddAccountOf(LacunaTwilioAccountSID, LacunaTwilioAuthToken)
+	return env.fixtureTwilio(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaID, fixtures.IntegrationLacunaSmsID, LacunaTwilioAccountSID, LacunaTwilioAuthToken)
+}
+
+// fixtureTwilio adds the account of a fixture SMS Integration of the Workspace and its TwilioNumber
+// to the fake REST API and returns it with the Integration as the Site API reads it to owner.
+func (env *TestEnv) fixtureTwilio(t *testing.T, owner string, workspace, integrationID int64, accountSID, authToken string) TwilioAccount {
+	t.Helper()
+	account := env.Twilio.AddAccountOf(accountSID, authToken)
 	number := env.Twilio.AddNumber(account, TwilioNumber)
-	return TwilioAccount{
-		Integration: env.fixtureIntegration(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaID, fixtures.IntegrationLacunaSmsID),
-		Account:     account, NumberSID: number,
-	}
+	return TwilioAccount{Integration: env.fixtureIntegration(t, owner, workspace, integrationID), Account: account, NumberSID: number}
 }
 
 // ConnectTwilio adds an account with an API key and TwilioNumber to the fake REST API and connects
