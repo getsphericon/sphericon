@@ -2,6 +2,7 @@ package testhelper
 
 import (
 	"context"
+	"testing"
 	"time"
 
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
@@ -18,11 +19,6 @@ func SiteEmail(c siteapi.EmailBroadcastContentInput) siteapi.BroadcastContentInp
 	return siteapi.BroadcastContentInput{OneOf: siteapi.NewEmailBroadcastContentInputBroadcastContentInputSum(c)}
 }
 
-// SiteEmailEdit is SiteEmail as the content of a site API update.
-func SiteEmailEdit(c siteapi.EmailBroadcastContentInput) siteapi.OptBroadcastContentInput {
-	return siteapi.NewOptBroadcastContentInput(SiteEmail(c))
-}
-
 // ExternalEmail is SiteEmail for the external API.
 func ExternalEmail(c externalapi.EmailBroadcastContentInput) externalapi.BroadcastContentInput {
 	c.Channel = externalapi.EmailBroadcastContentInputChannelEmail
@@ -37,9 +33,9 @@ func ExternalEmailEdit(c externalapi.EmailBroadcastContentInput) externalapi.Opt
 // SiteEmailOf is the email content of a site API Broadcast resource; the zero value when the
 // Broadcast is on another Channel.
 func SiteEmailOf(b interface {
-	GetContent() siteapi.BroadcastContent
-}) siteapi.EmailBroadcastContent {
-	return b.GetContent().OneOf.EmailBroadcastContent
+	GetContent() siteapi.SiteBroadcastContent
+}) siteapi.SiteEmailBroadcastContent {
+	return b.GetContent().OneOf.SiteEmailBroadcastContent
 }
 
 // ExternalEmailOf is SiteEmailOf for the external API.
@@ -60,22 +56,12 @@ func SiteTelegramContent(c siteapi.TelegramBroadcastContentInput) siteapi.Broadc
 	return siteapi.BroadcastContentInput{OneOf: siteapi.NewTelegramBroadcastContentInputBroadcastContentInputSum(c)}
 }
 
-// SiteTelegramContentEdit is SiteTelegramContent as the content of a site API update.
-func SiteTelegramContentEdit(c siteapi.TelegramBroadcastContentInput) siteapi.OptBroadcastContentInput {
-	return siteapi.NewOptBroadcastContentInput(SiteTelegramContent(c))
-}
-
-// SiteTelegramEdit is SiteTelegram as the content of a site API update.
-func SiteTelegramEdit(text string) siteapi.OptBroadcastContentInput {
-	return siteapi.NewOptBroadcastContentInput(SiteTelegram(text))
-}
-
 // SiteTelegramOf is the Telegram content of a site API Broadcast resource; the zero value when the
 // Broadcast is on another Channel.
 func SiteTelegramOf(b interface {
-	GetContent() siteapi.BroadcastContent
-}) siteapi.TelegramBroadcastContent {
-	return b.GetContent().OneOf.TelegramBroadcastContent
+	GetContent() siteapi.SiteBroadcastContent
+}) siteapi.SiteTelegramBroadcastContent {
+	return b.GetContent().OneOf.SiteTelegramBroadcastContent
 }
 
 // ExternalTelegram is SiteTelegram for the external API.
@@ -100,17 +86,12 @@ func SiteSMS(text string) siteapi.BroadcastContentInput {
 	return siteapi.BroadcastContentInput{OneOf: siteapi.NewSmsBroadcastContentInputBroadcastContentInputSum(c)}
 }
 
-// SiteSMSEdit is SiteSMS as the content of a site API update.
-func SiteSMSEdit(text string) siteapi.OptBroadcastContentInput {
-	return siteapi.NewOptBroadcastContentInput(SiteSMS(text))
-}
-
 // SiteSMSOf is the SMS content of a site API Broadcast resource; the zero value when the Broadcast
 // is on another Channel.
 func SiteSMSOf(b interface {
-	GetContent() siteapi.BroadcastContent
-}) siteapi.SmsBroadcastContent {
-	return b.GetContent().OneOf.SmsBroadcastContent
+	GetContent() siteapi.SiteBroadcastContent
+}) siteapi.SiteSmsBroadcastContent {
+	return b.GetContent().OneOf.SiteSmsBroadcastContent
 }
 
 // ExternalSMS is SiteSMS for the external API.
@@ -122,6 +103,67 @@ func ExternalSMS(text string) externalapi.BroadcastContentInput {
 // ExternalSMSOf is SiteSMSOf for the external API.
 func ExternalSMSOf(b *externalapi.BroadcastResource) externalapi.SmsBroadcastContent {
 	return b.Content.OneOf.SmsBroadcastContent
+}
+
+// SiteEdit is the update body of a site API Broadcast as its editor writes it (ADR 0203): the
+// Broadcast as the API reads it, at the revision read, changed by edit. A test changes only the
+// fields it is about; SiteEmailIn, SiteTelegramIn and SiteSMSIn reach the content of a Channel.
+func SiteEdit(ctx context.Context, tb testing.TB, c *siteapi.Client, workspaceID, id int64, edit func(*siteapi.SiteUpdateBroadcastInput)) *siteapi.SiteUpdateBroadcastInput {
+	tb.Helper()
+	b, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: siteapi.EntityId(workspaceID), ID: siteapi.EntityId(id)})
+	if err != nil {
+		tb.Fatalf("read broadcast %d: %v", id, err)
+	}
+	in := &siteapi.SiteUpdateBroadcastInput{
+		Revision: b.Revision, Name: b.Name, Content: siteContentIn(b.Content),
+		SegmentId: b.SegmentId, IntegrationId: b.IntegrationId,
+	}
+	if edit != nil {
+		edit(in)
+	}
+	return in
+}
+
+// siteContentIn is a Broadcast's content as read, as an update writes it.
+func siteContentIn(c siteapi.SiteBroadcastContent) siteapi.SiteBroadcastContentInput {
+	switch c.OneOf.Type {
+	case siteapi.SiteEmailBroadcastContentSiteBroadcastContentSum:
+		e := c.OneOf.SiteEmailBroadcastContent
+		return siteapi.SiteBroadcastContentInput{OneOf: siteapi.NewSiteEmailBroadcastContentInputSiteBroadcastContentInputSum(siteapi.SiteEmailBroadcastContentInput{
+			Channel: siteapi.SiteEmailBroadcastContentInputChannelEmail, Subject: e.Subject, FromName: e.FromName,
+			FromEmail: e.FromEmail, Body: e.Body, Doc: e.Doc,
+		})}
+	case siteapi.SiteTelegramBroadcastContentSiteBroadcastContentSum:
+		g := c.OneOf.SiteTelegramBroadcastContent
+		buttons := make([]siteapi.TelegramButtonInput, len(g.Buttons))
+		for i, b := range g.Buttons {
+			buttons[i] = siteapi.TelegramButtonInput(b)
+		}
+		return siteapi.SiteBroadcastContentInput{OneOf: siteapi.NewSiteTelegramBroadcastContentInputSiteBroadcastContentInputSum(siteapi.SiteTelegramBroadcastContentInput{
+			Channel: siteapi.SiteTelegramBroadcastContentInputChannelTelegram, Text: g.Text, ImageUrl: g.ImageUrl,
+			Buttons: buttons, LinkPreview: g.LinkPreview, UnsubscribeButton: g.UnsubscribeButton,
+		})}
+	default:
+		m := c.OneOf.SiteSmsBroadcastContent
+		return siteapi.SiteBroadcastContentInput{OneOf: siteapi.NewSiteSmsBroadcastContentInputSiteBroadcastContentInputSum(siteapi.SiteSmsBroadcastContentInput{
+			Channel: siteapi.SiteSmsBroadcastContentInputChannelSMS, Text: m.Text, LinkTracking: m.LinkTracking,
+		})}
+	}
+}
+
+// SiteEmailIn is the email content of a site API update body, for an edit to change.
+func SiteEmailIn(in *siteapi.SiteUpdateBroadcastInput) *siteapi.SiteEmailBroadcastContentInput {
+	return &in.Content.OneOf.SiteEmailBroadcastContentInput
+}
+
+// SiteTelegramIn is SiteEmailIn for Telegram.
+func SiteTelegramIn(in *siteapi.SiteUpdateBroadcastInput) *siteapi.SiteTelegramBroadcastContentInput {
+	return &in.Content.OneOf.SiteTelegramBroadcastContentInput
+}
+
+// SiteSMSIn is SiteEmailIn for SMS.
+func SiteSMSIn(in *siteapi.SiteUpdateBroadcastInput) *siteapi.SiteSmsBroadcastContentInput {
+	return &in.Content.OneOf.SiteSmsBroadcastContentInput
 }
 
 // PlaceRecipient moves the parked recipient of a Contact (Alice, Bob or Carol, parked on the archived

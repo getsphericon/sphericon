@@ -47,8 +47,10 @@ func TestBroadcastRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 		{
 			name: "not a draft", want: "only draft broadcasts can be changed",
 			site: func(c *siteapi.Client) error {
-				_, err := c.SiteBroadcastsUpdate(t.Context(), &siteapi.UpdateBroadcastInput{Revision: 1, Name: siteapi.NewOptName("x")},
-					siteapi.SiteBroadcastsUpdateParams{WorkspaceId: ws, ID: site(fixtures.BroadcastSentID)})
+				in := testhelper.SiteEdit(t.Context(), t, c, fixtures.AcmeID, fixtures.BroadcastSentID, func(in *siteapi.SiteUpdateBroadcastInput) {
+					in.Revision, in.Name = 1, "x"
+				})
+				_, err := c.SiteBroadcastsUpdate(t.Context(), in, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: ws, ID: site(fixtures.BroadcastSentID)})
 				return err
 			},
 			ext: func(c *externalapi.Client) error {

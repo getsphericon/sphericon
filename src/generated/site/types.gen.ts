@@ -7942,6 +7942,28 @@ export type SiteBindingResource = {
 };
 
 /**
+ * What a broadcast says, in the shape of its Channel, discriminated by `channel` (ADR 0078)
+ */
+export type SiteBroadcastContent = ({
+  channel: 'email';
+} & SiteEmailBroadcastContent) | ({
+  channel: 'telegram';
+} & SiteTelegramBroadcastContent) | ({
+  channel: 'sms';
+} & SiteSmsBroadcastContent);
+
+/**
+ * What a broadcast says, in the shape of its Channel, discriminated by `channel` (ADR 0078)
+ */
+export type SiteBroadcastContentInput = ({
+  channel: 'email';
+} & SiteEmailBroadcastContentInput) | ({
+  channel: 'telegram';
+} & SiteTelegramBroadcastContentInput) | ({
+  channel: 'sms';
+} & SiteSmsBroadcastContentInput);
+
+/**
  * The Broadcast on its single read.
  */
 export type SiteBroadcastDetail = {
@@ -7952,30 +7974,35 @@ export type SiteBroadcastDetail = {
   /**
    * Internal broadcast name
    */
-  name: string;
+  name: Name;
+  /**
+   * What the broadcast says, in the shape of its Channel
+   */
+  content: SiteBroadcastContent;
+  /**
+   * The segment the broadcast goes to; null while its audience is not chosen, which Send,
+   * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of
+   * the segment's condition taken then, and this names the segment only as where its audience
+   * came from. A change to an archived segment is refused with 422; the stored one written again
+   * is kept, archived or not.
+   */
+  segmentId: EntityId | null;
+  /**
+   * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
+   */
+  integrationId: EntityId | null;
   /**
    * The Channel the broadcast sends on, fixed when it was created
    */
   channel: BroadcastChannel;
   /**
-   * What the broadcast says, in the shape of its Channel
+   * Version of the editor that rendered the email document; null without one
    */
-  content: BroadcastContent;
+  editorVersion: string | null;
   /**
    * Warnings of the lint over the stored email content (ADR 0040); set on the single read of a draft and on the response of a save, never block a save or Schedule
    */
   warnings?: Array<LintFinding>;
-  /**
-   * The segment the broadcast goes to; null while its audience is not chosen, which Send and
-   * Schedule refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of
-   * the segment's condition taken then, and this names the segment only as where its audience
-   * came from.
-   */
-  segmentId: EntityId | null;
-  /**
-   * Sending integration; null means the workspace default
-   */
-  integrationId: EntityId | null;
   /**
    * Lifecycle status
    */
@@ -8248,30 +8275,35 @@ export type SiteBroadcastResource = {
   /**
    * Internal broadcast name
    */
-  name: string;
+  name: Name;
+  /**
+   * What the broadcast says, in the shape of its Channel
+   */
+  content: SiteBroadcastContent;
+  /**
+   * The segment the broadcast goes to; null while its audience is not chosen, which Send,
+   * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of
+   * the segment's condition taken then, and this names the segment only as where its audience
+   * came from. A change to an archived segment is refused with 422; the stored one written again
+   * is kept, archived or not.
+   */
+  segmentId: EntityId | null;
+  /**
+   * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
+   */
+  integrationId: EntityId | null;
   /**
    * The Channel the broadcast sends on, fixed when it was created
    */
   channel: BroadcastChannel;
   /**
-   * What the broadcast says, in the shape of its Channel
+   * Version of the editor that rendered the email document; null without one
    */
-  content: BroadcastContent;
+  editorVersion: string | null;
   /**
    * Warnings of the lint over the stored email content (ADR 0040); set on the single read of a draft and on the response of a save, never block a save or Schedule
    */
   warnings?: Array<LintFinding>;
-  /**
-   * The segment the broadcast goes to; null while its audience is not chosen, which Send and
-   * Schedule refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of
-   * the segment's condition taken then, and this names the segment only as where its audience
-   * came from.
-   */
-  segmentId: EntityId | null;
-  /**
-   * Sending integration; null means the workspace default
-   */
-  integrationId: EntityId | null;
   /**
    * Lifecycle status
    */
@@ -9260,6 +9292,68 @@ export type SiteDomainJoinResource = {
    * The Workspace's revision this answer shows (ADR 0119): a change of the switch names it
    */
   revision: Revision;
+};
+
+/**
+ * Email's content of a broadcast as its editor holds it (ADR 0203): read with the broadcast and
+ * written whole by an update. A text with no value is an empty string.
+ */
+export type SiteEmailBroadcastContent = {
+  /**
+   * The Channel the content is for: the broadcast's own, which an update cannot change
+   */
+  channel: 'email';
+  /**
+   * Email subject line
+   */
+  subject: string;
+  /**
+   * Sender display name; empty for the integration's default
+   */
+  fromName: string;
+  /**
+   * Sender email address; empty for the integration's default. A new value must be an address on a verified Sending domain of the workspace, or the write is a 422; an unchanged one is not checked again, so a draft whose domain lost verification stays editable.
+   */
+  fromEmail: string;
+  /**
+   * HTML body with Liquid merge tags. While `doc` is set the server renders the body from it and does not read this one.
+   */
+  body: string;
+  /**
+   * The editor's JSON document the body is built from, an opaque object checked by the server against the schema `email_schema` returns; null when the body is written as HTML. A document that cannot be rendered is a 422 with the reason, and nothing is stored.
+   */
+  doc: EditorDocument | null;
+};
+
+/**
+ * Email's content of a broadcast as its editor holds it (ADR 0203): read with the broadcast and
+ * written whole by an update. A text with no value is an empty string.
+ */
+export type SiteEmailBroadcastContentInput = {
+  /**
+   * The Channel the content is for: the broadcast's own, which an update cannot change
+   */
+  channel: 'email';
+  /**
+   * Email subject line
+   */
+  subject: string;
+  /**
+   * Sender display name; empty for the integration's default
+   */
+  fromName: string;
+  /**
+   * Sender email address; empty for the integration's default. A new value must be an address on a verified Sending domain of the workspace, or the write is a 422; an unchanged one is not checked again, so a draft whose domain lost verification stays editable.
+   */
+  fromEmail: string;
+  /**
+   * HTML body with Liquid merge tags. While `doc` is set the server renders the body from it and does not read this one.
+   */
+  body: string;
+  /**
+   * The editor's JSON document the body is built from, an opaque object checked by the server against the schema `email_schema` returns; null when the body is written as HTML. A document that cannot be rendered is a 422 with the reason, and nothing is stored.
+   */
+  doc: EditorDocument | null;
 };
 
 /**
@@ -11151,6 +11245,42 @@ export type SiteSignupSurveyInput = {
 };
 
 /**
+ * SMS's content of a broadcast as its editor holds it (ADR 0203)
+ */
+export type SiteSmsBroadcastContent = {
+  /**
+   * The Channel the content is for: the broadcast's own, which an update cannot change
+   */
+  channel: 'sms';
+  /**
+   * The text, plain, with Liquid merge tags; nothing is appended to it. Schedule refuses a blank one, and a save one over the part limit, its links counted as short links while `linkTracking` is on.
+   */
+  text: string;
+  /**
+   * Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `sms.clicked` (ADR 0083)
+   */
+  linkTracking: boolean;
+};
+
+/**
+ * SMS's content of a broadcast as its editor holds it (ADR 0203)
+ */
+export type SiteSmsBroadcastContentInput = {
+  /**
+   * The Channel the content is for: the broadcast's own, which an update cannot change
+   */
+  channel: 'sms';
+  /**
+   * The text, plain, with Liquid merge tags; nothing is appended to it. Schedule refuses a blank one, and a save one over the part limit, its links counted as short links while `linkTracking` is on.
+   */
+  text: string;
+  /**
+   * Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `sms.clicked` (ADR 0083)
+   */
+  linkTracking: boolean;
+};
+
+/**
  * The longest text the SMS provider sends (Twilio: 1,600 characters in GSM-7, 700 in UCS-2)
  */
 export type SiteSmsLengthLimit = {
@@ -11218,6 +11348,66 @@ export type SiteTagResource = {
    * Creation timestamp
    */
   createdAt: Timestamp;
+};
+
+/**
+ * Telegram's content of a broadcast as its editor holds it (ADR 0203)
+ */
+export type SiteTelegramBroadcastContent = {
+  /**
+   * The Channel the content is for: the broadcast's own, which an update cannot change
+   */
+  channel: 'telegram';
+  /**
+   * The message text in Telegram's HTML subset (b, i, u, s, a, code, pre, tg-spoiler, blockquote) with Liquid merge tags, at most 4096 characters as written (Schedule refuses a longer one)
+   */
+  text: string;
+  /**
+   * An https image sent with the message, the text being its caption of at most 1024 characters; empty for a text message
+   */
+  imageUrl: string;
+  /**
+   * Up to 8 link buttons under the message, one per row, in order
+   */
+  buttons: Array<TelegramButton>;
+  /**
+   * Whether a link in the text unfolds a preview; no effect with an image
+   */
+  linkPreview: boolean;
+  /**
+   * The label of an unsubscribe button under the message, up to 64 characters; empty for none. Pressing it is the person's Channel-wide Telegram opt-out.
+   */
+  unsubscribeButton: string;
+};
+
+/**
+ * Telegram's content of a broadcast as its editor holds it (ADR 0203)
+ */
+export type SiteTelegramBroadcastContentInput = {
+  /**
+   * The Channel the content is for: the broadcast's own, which an update cannot change
+   */
+  channel: 'telegram';
+  /**
+   * The message text in Telegram's HTML subset (b, i, u, s, a, code, pre, tg-spoiler, blockquote) with Liquid merge tags, at most 4096 characters as written (Schedule refuses a longer one)
+   */
+  text: string;
+  /**
+   * An https image sent with the message, the text being its caption of at most 1024 characters; empty for a text message
+   */
+  imageUrl: string;
+  /**
+   * Up to 8 link buttons under the message, one per row, in order
+   */
+  buttons: Array<TelegramButtonInput>;
+  /**
+   * Whether a link in the text unfolds a preview; no effect with an image
+   */
+  linkPreview: boolean;
+  /**
+   * The label of an unsubscribe button under the message, up to 64 characters; empty for none. Pressing it is the person's Channel-wide Telegram opt-out.
+   */
+  unsubscribeButton: string;
 };
 
 /**
@@ -11342,6 +11532,36 @@ export type SiteTransactionalEmailStatus = typeof SiteTransactionalEmailStatus[k
  */
 export type SiteUndoEmailChangeInput = {
   token: string;
+};
+
+/**
+ * Request body for updating a draft broadcast: every field its editor writes, as the editor holds them (ADR 0203)
+ */
+export type SiteUpdateBroadcastInput = {
+  /**
+   * The broadcast's `revision` the edit was made on (ADR 0119): the one it was read with
+   */
+  revision: Revision;
+  /**
+   * Internal broadcast name
+   */
+  name: Name;
+  /**
+   * What the broadcast says, in the shape of its Channel
+   */
+  content: SiteBroadcastContentInput;
+  /**
+   * The segment the broadcast goes to; null while its audience is not chosen, which Send,
+   * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of
+   * the segment's condition taken then, and this names the segment only as where its audience
+   * came from. A change to an archived segment is refused with 422; the stored one written again
+   * is kept, archived or not.
+   */
+  segmentId: EntityId | null;
+  /**
+   * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
+   */
+  integrationId: EntityId | null;
 };
 
 /**
@@ -13085,11 +13305,11 @@ export type UpdateBroadcastInput = {
    */
   content?: BroadcastContentInput;
   /**
-   * The segment the broadcast goes to. An archived segment is refused with 422.
+   * The segment the broadcast goes to. A change to an archived segment is refused with 422; the stored one written again is kept, archived or not.
    */
   segmentId?: EntityId;
   /**
-   * Sending integration, of the broadcast's Channel; null means the Channel's default. An archived integration, or one of another Channel, is refused with 422.
+   * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
    */
   integrationId?: EntityId | null;
 };
@@ -18001,7 +18221,7 @@ export type SiteBroadcastsGetResponses = {
 export type SiteBroadcastsGetResponse = SiteBroadcastsGetResponses[keyof SiteBroadcastsGetResponses];
 
 export type SiteBroadcastsUpdateData = {
-  body: UpdateBroadcastInput;
+  body: SiteUpdateBroadcastInput;
   path: {
     /**
      * The Workspace id: its short opaque public address and the route key for nested

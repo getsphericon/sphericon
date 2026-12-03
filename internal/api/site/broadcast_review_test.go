@@ -39,9 +39,10 @@ func renameOverAPI(t *testing.T, env *testhelper.TestEnv, bearer string, id int6
 // renameInApp renames the Acme Broadcast id in the app, as the User with email.
 func renameInApp(t *testing.T, env *testhelper.TestEnv, email string, id int64, name string) {
 	t.Helper()
-	_, err := env.SiteActor(t, email).SiteBroadcastsUpdate(t.Context(),
-		&siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, id)), Name: siteapi.NewOptName(siteapi.Name(name))},
-		siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
+	c := env.SiteActor(t, email)
+	_, err := c.SiteBroadcastsUpdate(t.Context(), testhelper.SiteEdit(t.Context(), t, c, fixtures.AcmeID, id, func(in *siteapi.SiteUpdateBroadcastInput) {
+		in.Name = siteapi.Name(name)
+	}), siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 }
 
@@ -77,10 +78,10 @@ func TestTheReviewListsTheConnectionThatDraftedAndTheUserWhoEdited(t *testing.T)
 	require.NoError(t, err)
 	id := int64(created.ID)
 
-	_, err = env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsUpdate(t.Context(), &siteapi.UpdateBroadcastInput{
-		Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, id)),
-		Content:  testhelper.SiteEmailEdit(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Bigger news")}),
-	}, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	_, err = john.SiteBroadcastsUpdate(t.Context(), testhelper.SiteEdit(t.Context(), t, john, fixtures.AcmeID, id, func(in *siteapi.SiteUpdateBroadcastInput) {
+		testhelper.SiteEmailIn(in).Subject = "Bigger news"
+	}), siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 
 	got := shownAuthors(reviewOf(t, env, id))

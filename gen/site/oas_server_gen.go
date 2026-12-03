@@ -435,7 +435,8 @@ type Handler interface {
 	//
 	// What sending or scheduling the broadcast would approve (ADR 0132): every author of a change to it
 	// since it was last scheduled or sent, and the revision that was read on. It warns and never blocks:
-	// Send and Schedule do not need it read.
+	// Send and Schedule do not need it read. A draft whose audience is not chosen has no review: it is a
+	// 422 naming `segmentId`, as Send and Schedule would be (ADR 0203).
 	//
 	// GET /workspaces/{workspaceId}/broadcasts/{id}/review
 	SiteBroadcastsReview(ctx context.Context, params SiteBroadcastsReviewParams) (*BroadcastReview, error)
@@ -482,7 +483,7 @@ type Handler interface {
 	// Update a resource from the site UI.
 	//
 	// PUT /workspaces/{workspaceId}/broadcasts/{id}
-	SiteBroadcastsUpdate(ctx context.Context, req *UpdateBroadcastInput, params SiteBroadcastsUpdateParams) (*SiteBroadcastResource, error)
+	SiteBroadcastsUpdate(ctx context.Context, req *SiteUpdateBroadcastInput, params SiteBroadcastsUpdateParams) (*SiteBroadcastResource, error)
 	// SiteCapturedMessagesDelete implements SiteCapturedMessages_delete operation.
 	//
 	// Delete one Captured message. Every member may delete.

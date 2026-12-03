@@ -8,6 +8,10 @@ build: done
 > Amends [[0149-a-broadcasts-audience-is-chosen-explicitly-and-counted-before-it-is-armed]] (when
 > the audience is named, and what `null` means) and
 > [[0135-a-broadcast-series-makes-an-ordinary-broadcast-at-each-occurrence]] (a series' audience).
+>
+> **Amended by [[0203-a-console-form-edits-the-site-resource-as-it-is]]:** a `/site` update writes
+> the whole Broadcast, so its `null` Segment on a draft unchooses the audience again; `/api` keeps a
+> chosen Segment that an update leaves out.
 
 ## Context
 

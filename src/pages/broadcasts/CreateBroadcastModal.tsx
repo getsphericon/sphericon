@@ -20,14 +20,13 @@ import {
   siteIntegrationsListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { BroadcastChannel } from '../../generated/site/types.gen.ts'
-import { zBroadcastChannel } from '../../generated/site/zod.gen.ts'
+import { zBroadcastChannel, zCreateBroadcastInput } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { useSchemaForm } from '../../resources/schemaForm.ts'
 import { Route as broadcastsEditRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/edit.tsx'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { Route as channelsRoute } from '../../routes/workspaces/$workspaceId/settings/channels/index.tsx'
 import { channelIcons } from '../../utils/channelIcons.ts'
-import { broadcastSchema } from './broadcastEditor.ts'
 
 // A new Broadcast is made from what it cannot be without (docs/standards/ui.md, "Page header"):
 // its name and its Channel, which it keeps from then on (ADR 0080). Create makes the draft and opens
@@ -53,7 +52,8 @@ export function CreateBroadcastModal({
 }
 
 // Mounted with the modal, so each opening starts blank, once the Integrations are read: the form
-// opens on the first Channel the Workspace can send on.
+// opens on the first Channel the Workspace can send on. Its values are the create's body as it is
+// (ADR 0203): a name and the content of the Channel, whose other fields take their defaults.
 function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -66,17 +66,18 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
     integrations.some((i) => i.enabled && i.channel === channel)
   const unavailable = zBroadcastChannel.options.filter((channel) => !sendable(channel))
 
-  const form = useSchemaForm(broadcastSchema.create, {
-    ...broadcastSchema.blank,
-    channel: zBroadcastChannel.options.find((c) => sendable(c)) ?? '',
+  const form = useSchemaForm(zCreateBroadcastInput, {
+    name: '',
+    content: { channel: zBroadcastChannel.options.find((c) => sendable(c)) ?? 'email' },
   })
-  const { channel } = form.values
+  const { channel } = form.values.content
   const channelName = (c: BroadcastChannel) => t(($) => $.broadcasts.channels[c])
 
   const mutation = useResourceMutation({
     mutation: siteBroadcastsCreateMutation(),
     successMessage: t(($) => $.notifications.broadcastCreated),
     errorTitle: t(($) => $.alerts.broadcastSaveErrorTitle),
+    handleError: (error) => form.showFieldErrors(error) === undefined,
     onDone: async (created) =>
       navigate({ to: broadcastsEditRoute.to, params: { workspaceId, broadcastId: created.id } }),
   })
@@ -95,13 +96,15 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
           label={t(($) => $.broadcasts.channelLabel)}
           description={t(($) => $.broadcasts.createDescription)}
           required
-          error={form.errors.channel}
+          error={form.errors['content.channel']}
         >
           <Stack gap={4} mt={4}>
             <SegmentedControl
               fullWidth
               value={channel}
-              onChange={(next) => form.setFieldValue('channel', next)}
+              onChange={(next) =>
+                form.setFieldValue('content', { channel: zBroadcastChannel.parse(next) })
+              }
               data={zBroadcastChannel.options.map((c) => {
                 const Icon = channelIcons[c]
                 return {
@@ -116,7 +119,7 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
                 }
               })}
             />
-            {channel ? <ChannelDescription channel={zBroadcastChannel.parse(channel)} /> : null}
+            <ChannelDescription channel={channel} />
             {unavailable.length > 0 ? (
               <Text size="xs" c="dimmed">
                 {t(($) => $.broadcasts.channelsNeedProvider, {

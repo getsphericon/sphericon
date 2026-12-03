@@ -322,18 +322,18 @@ func (c *InputsImpl) BroadcastStatuses(source []site.BroadcastStatus) []broadcas
 	}
 	return broadcastStatusList
 }
-func (c *InputsImpl) BroadcastUpdate(source *site.UpdateBroadcastInput) (broadcasts.UpdateInput, error) {
+func (c *InputsImpl) BroadcastUpdate(source *site.SiteUpdateBroadcastInput) (broadcasts.UpdateInput, error) {
 	var broadcastsUpdateInput broadcasts.UpdateInput
 	if source != nil {
 		broadcastsUpdateInput.Revision = revisionIn((*source).Revision)
-		broadcastsUpdateInput.Name = namePatch((*source).Name)
-		broadcastsContentPatch, err := broadcastContentPatch(c, (*source).Content)
+		broadcastsUpdateInput.Name = nameSet((*source).Name)
+		broadcastsContentPatch, err := siteBroadcastContentPatch(c, (*source).Content)
 		if err != nil {
 			return broadcastsUpdateInput, err
 		}
 		broadcastsUpdateInput.Content = broadcastsContentPatch
-		broadcastsUpdateInput.SegmentID = entityIDPtrIn((*source).SegmentId)
-		broadcastsUpdateInput.IntegrationID = nilEntityIDPatch((*source).IntegrationId)
+		broadcastsUpdateInput.SegmentID = nilEntityIDSet((*source).SegmentId)
+		broadcastsUpdateInput.IntegrationID = nilEntityIDSet((*source).IntegrationId)
 	}
 	return broadcastsUpdateInput, nil
 }
@@ -637,15 +637,6 @@ func (c *InputsImpl) EmailBroadcastContentIn(source site.EmailBroadcastContentIn
 	broadcastsEmailContentInput.Body = stringPtrIn(source.Body)
 	broadcastsEmailContentInput.Doc = documentIn(source.Doc)
 	return broadcastsEmailContentInput
-}
-func (c *InputsImpl) EmailBroadcastContentPatch(source site.EmailBroadcastContentInput) broadcasts.EmailContentPatch {
-	var broadcastsEmailContentPatch broadcasts.EmailContentPatch
-	broadcastsEmailContentPatch.Subject = stringPatch(source.Subject)
-	broadcastsEmailContentPatch.FromName = nilStringPatch(source.FromName)
-	broadcastsEmailContentPatch.FromEmail = nilEmailPatch(source.FromEmail)
-	broadcastsEmailContentPatch.Body = stringPatch(source.Body)
-	broadcastsEmailContentPatch.Doc = documentPatch(source.Doc)
-	return broadcastsEmailContentPatch
 }
 func (c *InputsImpl) EmailChange(source *site.SiteEmailChangeInput) users.EmailChangeInput {
 	var usersEmailChangeInput users.EmailChangeInput
@@ -1378,6 +1369,30 @@ func (c *InputsImpl) SignupSurvey(source *site.SiteSignupSurveyInput) signupsurv
 	}
 	return signupsurveyresponsesAnswers
 }
+func (c *InputsImpl) SiteEmailBroadcastContentPatch(source site.SiteEmailBroadcastContentInput) broadcasts.EmailContentPatch {
+	var broadcastsEmailContentPatch broadcasts.EmailContentPatch
+	broadcastsEmailContentPatch.Subject = stringSet(source.Subject)
+	broadcastsEmailContentPatch.FromName = emptyClears(source.FromName)
+	broadcastsEmailContentPatch.FromEmail = emptyClears(source.FromEmail)
+	broadcastsEmailContentPatch.Body = siteBodyPatch(source)
+	broadcastsEmailContentPatch.Doc = siteDocPatch(source)
+	return broadcastsEmailContentPatch
+}
+func (c *InputsImpl) SiteSmsBroadcastContentPatch(source site.SiteSmsBroadcastContentInput) broadcasts.SMSContentPatch {
+	var broadcastsSMSContentPatch broadcasts.SMSContentPatch
+	broadcastsSMSContentPatch.Text = stringSet(source.Text)
+	broadcastsSMSContentPatch.LinkTracking = boolSet(source.LinkTracking)
+	return broadcastsSMSContentPatch
+}
+func (c *InputsImpl) SiteTelegramBroadcastContentPatch(source site.SiteTelegramBroadcastContentInput) broadcasts.TelegramContentPatch {
+	var broadcastsTelegramContentPatch broadcasts.TelegramContentPatch
+	broadcastsTelegramContentPatch.Text = stringSet(source.Text)
+	broadcastsTelegramContentPatch.ImageURL = stringSet(source.ImageUrl)
+	broadcastsTelegramContentPatch.Buttons = buttonsSet(c, source.Buttons)
+	broadcastsTelegramContentPatch.LinkPreview = boolSet(source.LinkPreview)
+	broadcastsTelegramContentPatch.UnsubscribeButton = stringSet(source.UnsubscribeButton)
+	return broadcastsTelegramContentPatch
+}
 func (c *InputsImpl) SkippedEntriesFilter(source site.SiteSkippedEntriesListParams) automations.SkippedEntriesFilter {
 	var automationsSkippedEntriesFilter automations.SkippedEntriesFilter
 	automationsSkippedEntriesFilter.AutomationID = int64(source.AutomationId)
@@ -1389,12 +1404,6 @@ func (c *InputsImpl) SmsBroadcastContentIn(source site.SmsBroadcastContentInput)
 	broadcastsSMSContentInput.Text = stringPtrIn(source.Text)
 	broadcastsSMSContentInput.LinkTracking = boolPtrIn(source.LinkTracking)
 	return broadcastsSMSContentInput
-}
-func (c *InputsImpl) SmsBroadcastContentPatch(source site.SmsBroadcastContentInput) broadcasts.SMSContentPatch {
-	var broadcastsSMSContentPatch broadcasts.SMSContentPatch
-	broadcastsSMSContentPatch.Text = stringPatch(source.Text)
-	broadcastsSMSContentPatch.LinkTracking = boolPatch(source.LinkTracking)
-	return broadcastsSMSContentPatch
 }
 func (c *InputsImpl) SmsStepIn(source site.SmsStepInput) automationstep.SMS {
 	var automationstepSMS automationstep.SMS
@@ -1486,15 +1495,6 @@ func (c *InputsImpl) TelegramBroadcastContentIn(source site.TelegramBroadcastCon
 	broadcastsTelegramContentInput.LinkPreview = boolPtrIn(source.LinkPreview)
 	broadcastsTelegramContentInput.UnsubscribeButton = stringPtrIn(source.UnsubscribeButton)
 	return broadcastsTelegramContentInput
-}
-func (c *InputsImpl) TelegramBroadcastContentPatch(source site.TelegramBroadcastContentInput) broadcasts.TelegramContentPatch {
-	var broadcastsTelegramContentPatch broadcasts.TelegramContentPatch
-	broadcastsTelegramContentPatch.Text = stringPatch(source.Text)
-	broadcastsTelegramContentPatch.ImageURL = stringPatch(source.ImageUrl)
-	broadcastsTelegramContentPatch.Buttons = buttonsPatch(c, source.Buttons)
-	broadcastsTelegramContentPatch.LinkPreview = boolPatch(source.LinkPreview)
-	broadcastsTelegramContentPatch.UnsubscribeButton = stringPatch(source.UnsubscribeButton)
-	return broadcastsTelegramContentPatch
 }
 func (c *InputsImpl) TelegramButton(source site.TelegramButtonInput) telegramrender.Button {
 	var telegramrenderButton telegramrender.Button

@@ -32,13 +32,10 @@ import {
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   BroadcastChannel,
-  CreateBroadcastInput,
   SiteBroadcastResource,
   SiteSegmentResource,
-  TelegramButton,
 } from '../../generated/site/types.gen.ts'
 import {
-  zBroadcastChannel,
   zSiteSegmentsListQuery,
   zSiteSendingDomainsListQuery,
   zSiteTemplatesListQuery,
@@ -51,60 +48,39 @@ import { Route as newSegmentRoute } from '../../routes/workspaces/$workspaceId/s
 import { Route as emailRoute } from '../../routes/workspaces/$workspaceId/settings/channels/email.tsx'
 import { maxPageSize } from '../../utils/bounds.ts'
 import { joinEmail, splitEmail } from '../../utils/emailAddress.ts'
-import type { MessageDoc } from '../../utils/messageDoc.ts'
 import { BROADCAST_FORM_ID, useBroadcastChecklist } from './broadcastChecklist.ts'
+import type { ScheduleForm } from './broadcastChecklist.ts'
+import type { BroadcastBody, BroadcastValues } from './broadcastEditor.ts'
 import { SendCapWarning } from './SendCapWarning.tsx'
 
-export interface BroadcastValues {
-  name: string
-  // Fixed when the Broadcast is created (ADR 0080).
-  channel: string
-  subject: string
-  fromName: string
-  fromEmail: string
-  // Who it goes to: a Segment's id, blank until it is chosen (ADR 0202), which a Save leaves out.
-  // All contacts is a Segment like any other, with no conditions.
-  segmentId: string
-  integrationId: string
-  body: string
-  doc: MessageDoc | null
-  text: string
-  imageUrl: string
-  buttons: TelegramButton[]
-  linkPreview: boolean
-  unsubscribeButton: string
-  linkTracking: boolean
-}
+type BroadcastFormProps = ResourceFormProps<BroadcastBody, BroadcastValues, SiteBroadcastResource>
 
-type BroadcastFormProps = ResourceFormProps<
-  CreateBroadcastInput,
-  BroadcastValues,
-  SiteBroadcastResource
+// The content of the Broadcast's Channel, which it keeps from its creation (ADR 0080).
+type ContentOf<TChannel extends BroadcastChannel> = Extract<
+  BroadcastValues['content'],
+  { channel: TChannel }
 >
 
-// The editor of the Broadcast's Channel (ADR 0080), which it keeps from its creation.
+// The editor of the Broadcast's Channel.
 export function BroadcastForm(props: BroadcastFormProps) {
-  const channel = zBroadcastChannel.parse(props.form.values.channel)
-  if (channel === 'telegram') {
-    return <TelegramBroadcastForm {...props} />
+  const { content } = props.form.values
+  if (content.channel === 'telegram') {
+    return <TelegramBroadcastForm {...props} content={content} />
   }
-  if (channel === 'sms') {
-    return <SmsBroadcastForm {...props} />
+  if (content.channel === 'sms') {
+    return <SmsBroadcastForm {...props} content={content} />
   }
-  return <EmailBroadcastForm {...props} />
+  return <EmailBroadcastForm {...props} content={content} />
 }
 
 // The Segment a Broadcast goes to. It has no default: a draft is made before its audience is
-// chosen (ADR 0202), and Send and Schedule refuse it until it is, which `missing` shows under the
-// field.
+// chosen (ADR 0202), and Send and Schedule refuse it at this field until it is.
 function AudienceSelect({
   form,
   segments,
-  missing,
 }: {
   form: BroadcastFormProps['form']
   segments: SiteSegmentResource[] | undefined
-  missing: boolean
 }) {
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
@@ -122,20 +98,14 @@ function AudienceSelect({
       }
       data={(segments ?? []).map((s) => ({ value: s.id, label: s.name }))}
       allowDeselect={false}
-      // The form's props (blur validation, the error, the path Save focuses on an error), with the
-      // blank value mapped to and from the picker's null below.
       {...form.getInputProps('segmentId')}
-      {...(missing ? { error: t(($) => $.broadcasts.audience.missing) } : {})}
-      value={form.values.segmentId || null}
-      onChange={(next) => {
-        form.setFieldValue('segmentId', next ?? '')
-      }}
     />
   )
 }
 
 // A row of the checklist: what it is, what it holds now, and the fields it opens to. `fields` are
-// the form's paths in it: an error on one marks the row and opens it.
+// the paths in it of the form it holds (the Broadcast's own unless given): an error on one marks
+// the row and opens it.
 interface ChecklistRow {
   value: string
   label: string
@@ -143,6 +113,7 @@ interface ChecklistRow {
   done: boolean
   warn?: boolean
   fields: string[]
+  form?: Pick<ScheduleForm, 'errors' | 'getInputNode'>
   panel: ReactNode
 }
 
@@ -204,7 +175,7 @@ function BroadcastShell({
   const { formatDateTime } = useFormat()
   const { workspaceId } = workspaceRoute.useParams()
   const checklist = useBroadcastChecklist()
-  const { time, setTime, timeMissing, setTimeMissing, audienceMissing } = checklist
+  const { mode, setMode, schedule } = checklist
   const { name, segmentId, integrationId } = form.values
 
   const segments = useQuery(
@@ -214,46 +185,41 @@ function BroadcastShell({
     }),
   ).data?.items
 
-  // Send found no audience, and none is chosen since.
-  const audienceUnchosen = audienceMissing && segmentId === ''
   const audience = segments?.find((s) => s.id === segmentId)?.name
+  const { scheduledAt } = schedule.values
 
   const sendSummary = () => {
-    if (time.mode === 'now') {
+    if (mode === 'now') {
       return t(($) => $.broadcasts.checklist.sendNow)
     }
-    return time.at ? formatDateTime(new Date(time.at)) : t(($) => $.broadcasts.checklist.sendAtNone)
+    return scheduledAt
+      ? formatDateTime(new Date(scheduledAt))
+      : t(($) => $.broadcasts.checklist.sendAtNone)
   }
 
+  // The time is Schedule's own form (ADR 0203), whose errors the row shows.
   const sendRow: ChecklistRow = {
     value: 'send',
     label: t(($) => $.broadcasts.checklist.send),
     summary: sendSummary(),
-    done: time.mode === 'now' || time.at !== '',
-    fields: [],
+    done: mode === 'now' || scheduledAt !== '',
+    fields: mode === 'at' ? ['scheduledAt'] : [],
+    form: schedule,
     panel: (
       <Stack gap="xs">
         <SegmentedControl
-          value={time.mode}
-          onChange={(mode) => {
-            setTimeMissing(false)
-            setTime({ ...time, mode: mode === 'at' ? 'at' : 'now' })
-          }}
+          value={mode}
+          onChange={(next) => setMode(next === 'at' ? 'at' : 'now')}
           data={[
             { value: 'now', label: t(($) => $.broadcasts.checklist.modeNow) },
             { value: 'at', label: t(($) => $.broadcasts.checklist.modeAt) },
           ]}
         />
-        {time.mode === 'at' ? (
+        {mode === 'at' ? (
           <TextInput
             type="datetime-local"
             label={t(($) => $.broadcasts.scheduleLabel)}
-            value={time.at}
-            {...(timeMissing ? { error: t(($) => $.broadcasts.checklist.sendAtMissing) } : {})}
-            onChange={(e) => {
-              setTimeMissing(false)
-              setTime({ ...time, at: e.currentTarget.value })
-            }}
+            {...schedule.getInputProps('scheduledAt')}
           />
         ) : null}
       </Stack>
@@ -284,7 +250,7 @@ function BroadcastShell({
       fields: ['segmentId'],
       panel: (
         <Stack gap="sm">
-          <AudienceSelect form={form} segments={segments} missing={audienceUnchosen} />
+          <AudienceSelect form={form} segments={segments} />
           <Alert color="blue" variant="light">
             {note}
           </Alert>
@@ -303,42 +269,31 @@ function BroadcastShell({
     ...(stored?.status === 'draft' ? [sendRow] : []),
   ]
 
-  // The row's first error, null for a row without one: a field's, or what Send found missing.
+  // The path of the row's first error, undefined for a row without one.
+  const errorFieldOf = (row: ChecklistRow) =>
+    row.fields.find((path) => (row.form ?? form).errors[path] !== undefined)
   const errorOf = (row: ChecklistRow): ReactNode => {
-    const field = row.fields.find((path) => form.errors[path] !== undefined)
-    if (field) {
-      return form.errors[field]
-    }
-    if (row.value === 'to' && audienceUnchosen) {
-      return t(($) => $.broadcasts.audience.missing)
-    }
-    if (row.value === 'send' && timeMissing) {
-      return t(($) => $.broadcasts.checklist.sendAtMissing)
-    }
-    return null
+    const field = errorFieldOf(row)
+    return field === undefined ? null : (row.form ?? form).errors[field]
   }
-  const errorIn = (row: ChecklistRow) => errorOf(row) !== null
+  const focus = (row: ChecklistRow, field: string) =>
+    (row.form ?? form).getInputNode(field)?.focus()
 
-  // A field in a closed row is out of sight, so the row of the first error opens when an error
-  // appears and on every refused submit, and its field takes the focus the form gave to a hidden
-  // one (docs/standards/ui.md, "Forms and validation").
-  const firstError = checklistRows.find((row) => errorIn(row))
-  // The field to focus once its row has opened: a closed row's field cannot take the focus.
+  // A field in a closed row is out of sight, so the row of the first error opens when that error
+  // appears and on every refused submit, and its field takes the focus once the row has opened
+  // (docs/standards/ui.md, "Forms and validation"): a closed row's field cannot take it.
+  const firstError = checklistRows.find((row) => errorFieldOf(row) !== undefined)
   const [focusNext, setFocusNext] = useState<string | null>(null)
   useDidUpdate(() => {
-    if (!firstError) {
+    const field = firstError && errorFieldOf(firstError)
+    if (!firstError || field === undefined) {
       return
     }
-    // What Send found missing is no field's error: its row's first field takes the focus.
-    const field =
-      firstError.fields.find((path) => form.errors[path] !== undefined) ?? firstError.fields[0]
     if (checklist.open === firstError.value) {
-      if (field) {
-        form.getInputNode(field)?.focus()
-      }
+      focus(firstError, field)
       return
     }
-    setFocusNext(field ?? null)
+    setFocusNext(field)
     checklist.setOpen(firstError.value)
   }, [firstError?.value, checklist.refused])
 
@@ -358,7 +313,7 @@ function BroadcastShell({
               <Accordion.Panel
                 onTransitionEnd={() => {
                   if (focusNext !== null && row.fields.includes(focusNext)) {
-                    form.getInputNode(focusNext)?.focus()
+                    focus(row, focusNext)
                     setFocusNext(null)
                   }
                 }}
@@ -374,7 +329,7 @@ function BroadcastShell({
   )
 }
 
-// The Integration a Broadcast sends and paces through: blank is the Channel's default.
+// The Integration a Broadcast sends and paces through: none chosen is the Channel's default.
 function useIntegration(channel: BroadcastChannel, form: BroadcastFormProps['form']) {
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
@@ -388,14 +343,12 @@ function useIntegration(channel: BroadcastChannel, form: BroadcastFormProps['for
     select: (
       <Select
         label={t(($) => $.broadcasts.integrationLabel)}
-        data={[
-          { value: '', label: t(($) => $.broadcasts.integrationDefault) },
-          ...integrations.map((integration) => ({
-            value: integration.id,
-            label: integration.name,
-          })),
-        ]}
-        allowDeselect={false}
+        placeholder={t(($) => $.broadcasts.integrationDefault)}
+        data={integrations.map((integration) => ({
+          value: integration.id,
+          label: integration.name,
+        }))}
+        clearable
         {...form.getInputProps('integrationId')}
       />
     ),
@@ -403,7 +356,10 @@ function useIntegration(channel: BroadcastChannel, form: BroadcastFormProps['for
 }
 
 // A Telegram Broadcast reaches the Segment's Contacts who have a Binding on the bot.
-function TelegramBroadcastForm(props: BroadcastFormProps) {
+function TelegramBroadcastForm({
+  content: { channel, ...content },
+  ...props
+}: BroadcastFormProps & { content: ContentOf<'telegram'> }) {
   const { t } = useTranslation()
   const { form } = props
   const integration = useIntegration('telegram', form)
@@ -415,20 +371,8 @@ function TelegramBroadcastForm(props: BroadcastFormProps) {
       from={{ summary: integration.name, fields: ['integrationId'], panel: integration.select }}
     >
       <TelegramContentEditor
-        value={{
-          text: form.values.text,
-          imageUrl: form.values.imageUrl,
-          buttons: form.values.buttons,
-          linkPreview: form.values.linkPreview,
-          unsubscribeButton: form.values.unsubscribeButton,
-        }}
-        onChange={(next) => {
-          form.setFieldValue('text', next.text)
-          form.setFieldValue('imageUrl', next.imageUrl)
-          form.setFieldValue('buttons', next.buttons)
-          form.setFieldValue('linkPreview', next.linkPreview)
-          form.setFieldValue('unsubscribeButton', next.unsubscribeButton)
-        }}
+        value={content}
+        onChange={(next) => form.setFieldValue('content', { channel, ...next })}
       />
     </BroadcastShell>
   )
@@ -436,7 +380,10 @@ function TelegramBroadcastForm(props: BroadcastFormProps) {
 
 // An SMS Broadcast reaches the Segment's Contacts whose phone has an SMS Confirmation and no
 // opt-out.
-function SmsBroadcastForm(props: BroadcastFormProps) {
+function SmsBroadcastForm({
+  content: { channel, ...content },
+  ...props
+}: BroadcastFormProps & { content: ContentOf<'sms'> }) {
   const { t } = useTranslation()
   const { form } = props
   const integration = useIntegration('sms', form)
@@ -448,11 +395,8 @@ function SmsBroadcastForm(props: BroadcastFormProps) {
       from={{ summary: integration.name, fields: ['integrationId'], panel: integration.select }}
     >
       <SmsContentEditor
-        value={{ text: form.values.text, linkTracking: form.values.linkTracking }}
-        onChange={(next) => {
-          form.setFieldValue('text', next.text)
-          form.setFieldValue('linkTracking', next.linkTracking)
-        }}
+        value={content}
+        onChange={(next) => form.setFieldValue('content', { channel, ...next })}
       />
     </BroadcastShell>
   )
@@ -460,7 +404,10 @@ function SmsBroadcastForm(props: BroadcastFormProps) {
 
 // The editor of an email Broadcast: its From, subject and message. In an edit it shows the lint's
 // warnings of what is stored, which its last save answered.
-function EmailBroadcastForm(props: BroadcastFormProps) {
+function EmailBroadcastForm({
+  content,
+  ...props
+}: BroadcastFormProps & { content: ContentOf<'email'> }) {
   const { form, stored } = props
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
@@ -479,7 +426,7 @@ function EmailBroadcastForm(props: BroadcastFormProps) {
   const verifiedDomains = (domainsQuery.data?.items ?? [])
     .filter((d) => d.verified)
     .map((d) => d.domain)
-  const { local: fromLocal, domain: savedDomain } = splitEmail(form.values.fromEmail)
+  const { local: fromLocal, domain: savedDomain } = splitEmail(content.fromEmail)
   const [chosenDomain, setChosenDomain] = useState('')
   const fromDomain = savedDomain || chosenDomain || (verifiedDomains[0] ?? '')
   const unverified = savedDomain !== '' && !verifiedDomains.includes(savedDomain)
@@ -497,9 +444,9 @@ function EmailBroadcastForm(props: BroadcastFormProps) {
   // An empty local part is an empty From: the Integration's default.
   const setFrom = (local: string, domain: string) => {
     setChosenDomain(domain)
-    form.setFieldValue('fromEmail', joinEmail(local, domain))
+    form.setFieldValue('content.fromEmail', joinEmail(local, domain))
   }
-  const { fromName, fromEmail, subject } = form.values
+  const { fromName, fromEmail, subject } = content
   // Who it is from, as an inbox shows it; without a From, whose default it takes.
   const fromSummary = () => {
     if (fromEmail) {
@@ -531,14 +478,15 @@ function EmailBroadcastForm(props: BroadcastFormProps) {
       return
     }
     const apply = () => {
-      if (tpl.subject) {
-        form.setFieldValue('subject', tpl.subject)
-      }
-      form.setFieldValue('body', tpl.body)
-      form.setFieldValue('doc', tpl.doc ?? null)
+      form.setFieldValue('content', {
+        ...content,
+        ...(tpl.subject && { subject: tpl.subject }),
+        body: tpl.body,
+        doc: tpl.doc,
+      })
       setEditorKey((key) => key + 1)
     }
-    if (form.values.body === '' && form.values.doc === null) {
+    if (content.body === '' && content.doc === null) {
       apply()
       return
     }
@@ -577,20 +525,22 @@ function EmailBroadcastForm(props: BroadcastFormProps) {
       from={{
         summary: fromSummary(),
         warn: unverified || (domainsQuery.isSuccess && verifiedDomains.length === 0),
-        fields: ['fromName', 'fromEmail', 'integrationId'],
+        fields: ['content.fromName', 'content.fromEmail', 'integrationId'],
         panel: (
           <Stack gap="sm">
             <Group grow align="flex-start">
               <TextInput
                 label={t(($) => $.broadcasts.fromNameLabel)}
-                {...form.getInputProps('fromName')}
+                {...form.getInputProps('content.fromName')}
               />
+              {/* The field of the From's address (its blur, error and path), which it shows as the
+                  local part beside the domain picked next to it. */}
               <TextInput
                 label={t(($) => $.broadcasts.fromEmailLabel)}
-                value={fromLocal}
                 disabled={domainOptions.length === 0}
+                {...form.getInputProps('content.fromEmail')}
+                value={fromLocal}
                 onChange={(e) => setFrom(e.currentTarget.value.trim(), fromDomain)}
-                error={form.errors.fromEmail}
               />
               <Select
                 label={t(($) => $.broadcasts.fromDomainLabel)}
@@ -619,11 +569,11 @@ function EmailBroadcastForm(props: BroadcastFormProps) {
           label: t(($) => $.broadcasts.checklist.subject),
           summary: subject || t(($) => $.broadcasts.checklist.subjectEmpty),
           done: subject.trim() !== '',
-          fields: ['subject'],
+          fields: ['content.subject'],
           panel: (
             <TextInput
               label={t(($) => $.broadcasts.subjectLabel)}
-              {...form.getInputProps('subject')}
+              {...form.getInputProps('content.subject')}
             />
           ),
         },
@@ -632,16 +582,16 @@ function EmailBroadcastForm(props: BroadcastFormProps) {
       <MessageEditor
         key={editorKey}
         actions={templateMenu}
-        doc={form.values.doc}
-        body={form.values.body}
-        onChange={(edit) => {
-          if ('doc' in edit) {
-            form.setFieldValue('doc', edit.doc)
-          } else {
-            form.setFieldValue('doc', null)
-            form.setFieldValue('body', edit.body)
-          }
-        }}
+        doc={content.doc}
+        body={content.body}
+        // A message written in the email editor is its document, from which the server renders the
+        // body; one written as HTML is its body, with no document.
+        onChange={(edit) =>
+          form.setFieldValue('content', {
+            ...content,
+            ...('doc' in edit ? { doc: edit.doc } : { doc: null, body: edit.body }),
+          })
+        }
       />
       <LintWarnings warnings={stored?.warnings} />
     </BroadcastShell>

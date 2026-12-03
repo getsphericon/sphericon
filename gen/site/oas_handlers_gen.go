@@ -10761,7 +10761,8 @@ func (s *Server) handleSiteBroadcastsOutsideWindowRequest(args [1]string, argsEs
 //
 // What sending or scheduling the broadcast would approve (ADR 0132): every author of a change to it
 // since it was last scheduled or sent, and the revision that was read on. It warns and never blocks:
-// Send and Schedule do not need it read.
+// Send and Schedule do not need it read. A draft whose audience is not chosen has no review: it is a
+// 422 naming `segmentId`, as Send and Schedule would be (ADR 0203).
 //
 // GET /workspaces/{workspaceId}/broadcasts/{id}/review
 func (s *Server) handleSiteBroadcastsReviewRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -12011,7 +12012,7 @@ func (s *Server) handleSiteBroadcastsUpdateRequest(args [2]string, argsEscaped b
 		}
 
 		type (
-			Request  = *UpdateBroadcastInput
+			Request  = *SiteUpdateBroadcastInput
 			Params   = SiteBroadcastsUpdateParams
 			Response = *SiteBroadcastResource
 		)

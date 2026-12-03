@@ -29,7 +29,7 @@ func TestSiteBroadcastsCRUD(t *testing.T) {
 	}, siteapi.SiteBroadcastsCreateParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
 	res := created
-	assert.Equal(t, "Spring sale", res.Name)
+	assert.EqualValues(t, "Spring sale", res.Name)
 	assert.Equal(t, "Big news", testhelper.SiteEmailOf(res).Subject)
 	assert.Equal(t, siteapi.BroadcastStatusDraft, res.Status)
 	assert.Equal(t, int32(0), res.Stats.RecipientsTotal)
@@ -41,12 +41,12 @@ func TestSiteBroadcastsCRUD(t *testing.T) {
 	assert.Equal(t, res.ID, gotRes.ID)
 
 	// Update renames a draft.
-	updated, err := c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(res.ID))),
-		Name: siteapi.NewOptName("Spring sale (v2)"),
-	}, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: workspaceID, ID: res.ID})
+	updated, err := c.SiteBroadcastsUpdate(ctx, testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, int64(res.ID), func(in *siteapi.SiteUpdateBroadcastInput) {
+		in.Name = "Spring sale (v2)"
+	}), siteapi.SiteBroadcastsUpdateParams{WorkspaceId: workspaceID, ID: res.ID})
 	require.NoError(t, err)
 	updRes := updated
-	assert.Equal(t, "Spring sale (v2)", updRes.Name)
+	assert.EqualValues(t, "Spring sale (v2)", updRes.Name)
 
 	// Schedule moves it to scheduled with a future time.
 	when := time.Now().Add(24 * time.Hour)
@@ -69,9 +69,9 @@ func TestSiteBroadcastsCRUD(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 
 	// Editing a non-draft broadcast is rejected with 422.
-	_, err = c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(res.ID))),
-		Name: siteapi.NewOptName("nope"),
-	}, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: workspaceID, ID: res.ID})
+	_, err = c.SiteBroadcastsUpdate(ctx, testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, int64(res.ID), func(in *siteapi.SiteUpdateBroadcastInput) {
+		in.Name = "nope"
+	}), siteapi.SiteBroadcastsUpdateParams{WorkspaceId: workspaceID, ID: res.ID})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 
 	// A sent broadcast is history: Archive keeps it (it stays addressable).
@@ -93,42 +93,40 @@ func TestSiteBroadcastsRequireOwnedWorkspace(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
-// JSON Merge Patch on update: explicit null clears sender name, sender email and the integration;
-// absent keys keep their values, the segment among them, which an update changes but never clears
-// (ADR 0202). Fixture draft broadcast
-// 100 has a sender; segment 1 is an anchor segment.
-func TestSiteBroadcastsUpdateNullClearsAbsentKeeps(t *testing.T) {
+// An update writes the Broadcast whole (ADR 0203): the fields as read are written back unchanged,
+// an empty sender name or email is the Integration's default, and a null integration is the
+// Channel's default. Fixture draft broadcast 100 has a sender; segment 1 is an anchor segment.
+func TestSiteBroadcastsUpdateWritesTheBroadcastWhole(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	params := siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: 100}
 
-	// Absent keys keep values: set the segment, the sender stays.
-	res, err := c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(params.ID))),
-		SegmentId:     siteapi.NewOptEntityId(1),
-		IntegrationId: siteapi.NewOptNilEntityId(1),
-	}, params)
+	// The fields as read are written back: set the segment, the sender stays.
+	res, err := c.SiteBroadcastsUpdate(ctx, testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, int64(params.ID), func(in *siteapi.SiteUpdateBroadcastInput) {
+		in.SegmentId = siteapi.NewNilEntityId(1)
+		in.IntegrationId = siteapi.NewNilEntityId(1)
+	}), params)
 	require.NoError(t, err)
 	got := res
 	assert.EqualValues(t, 1, got.SegmentId.Or(0))
 	assert.EqualValues(t, 1, got.IntegrationId.Or(0))
-	assert.Equal(t, "CodeBasics", testhelper.SiteEmailOf(got).FromName.Or(""))
-	assert.Equal(t, "hello@codebasics.dev", string(testhelper.SiteEmailOf(got).FromEmail.Or("")))
+	assert.Equal(t, "CodeBasics", testhelper.SiteEmailOf(got).FromName)
+	assert.Equal(t, "hello@codebasics.dev", testhelper.SiteEmailOf(got).FromEmail)
 
-	// Explicit nulls clear the sender and the integration.
-	var nullIntegration siteapi.OptNilEntityId
-	nullIntegration.SetToNull()
-	res, err = c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(params.ID))),
-		Content:       testhelper.SiteEmailEdit(siteapi.EmailBroadcastContentInput{FromName: nullString(), FromEmail: nullEmail()}),
-		IntegrationId: nullIntegration,
-	}, params)
+	// An empty sender and a null integration clear them.
+	res, err = c.SiteBroadcastsUpdate(ctx, testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, int64(params.ID), func(in *siteapi.SiteUpdateBroadcastInput) {
+		testhelper.SiteEmailIn(in).FromName = ""
+		testhelper.SiteEmailIn(in).FromEmail = ""
+		in.IntegrationId = siteapi.NilEntityId{Null: true}
+	}), params)
 	require.NoError(t, err)
 	got = res
-	assert.Empty(t, testhelper.SiteEmailOf(got).FromName.Or(""))
-	assert.Empty(t, testhelper.SiteEmailOf(got).FromEmail.Or(""))
-	assert.EqualValues(t, 1, got.SegmentId.Or(0), "the segment is kept")
-	assert.Empty(t, got.IntegrationId.Or(0))
-	assert.Equal(t, "Summer sale teaser", got.Name, "absent name kept")
+	assert.Empty(t, testhelper.SiteEmailOf(got).FromName)
+	assert.Empty(t, testhelper.SiteEmailOf(got).FromEmail)
+	assert.EqualValues(t, 1, got.SegmentId.Or(0), "the segment written back is kept")
+	assert.True(t, got.IntegrationId.Null)
+	assert.EqualValues(t, "Summer sale teaser", got.Name, "the name written back is kept")
 }
 
 // A segment or integration id of another Workspace is refused with a client error,
@@ -165,14 +163,14 @@ func TestSiteBroadcastsUpdateRefusesAForeignSegmentOrIntegration(t *testing.T) {
 	params := siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)}
 	before := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 
-	_, err := c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(params.ID))),
-		SegmentId: siteapi.NewOptEntityId(idStr(fixtures.SegmentGlobexID)),
-	}, params)
+	_, err := c.SiteBroadcastsUpdate(ctx, testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, int64(params.ID), func(in *siteapi.SiteUpdateBroadcastInput) {
+		in.SegmentId = siteapi.NewNilEntityId(idStr(fixtures.SegmentGlobexID))
+	}), params)
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 
-	_, err = c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(params.ID))),
-		IntegrationId: siteapi.NewOptNilEntityId(idStr(fixtures.IntegrationGlobexID)),
-	}, params)
+	_, err = c.SiteBroadcastsUpdate(ctx, testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, int64(params.ID), func(in *siteapi.SiteUpdateBroadcastInput) {
+		in.IntegrationId = siteapi.NewNilEntityId(idStr(fixtures.IntegrationGlobexID))
+	}), params)
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 
 	after := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)

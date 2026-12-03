@@ -181,8 +181,10 @@ func TestAModuleRefusalAnswersByItsKindAlikeOnBothSurfaces(t *testing.T) {
 		{
 			name: "in conflict with its state",
 			site: func(ctx context.Context, c *siteapi.Client) error {
-				_, err := c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: 1, Name: siteapi.NewOptName("x")},
-					siteapi.SiteBroadcastsUpdateParams{WorkspaceId: ws, ID: fixtures.BroadcastSentID})
+				in := testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastSentID, func(in *siteapi.SiteUpdateBroadcastInput) {
+					in.Revision, in.Name = 1, "x"
+				})
+				_, err := c.SiteBroadcastsUpdate(ctx, in, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: ws, ID: fixtures.BroadcastSentID})
 				return err
 			},
 			ext: func(ctx context.Context, c *externalapi.Client) error {

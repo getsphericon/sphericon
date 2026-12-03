@@ -27,13 +27,15 @@ func TestSiteBroadcastsErrorBranches(t *testing.T) {
 	// Every Schedule below is refused before its revision is read: foreign, missing or sending.
 	when := siteapi.ScheduleBroadcastInput{Revision: 1, ScheduledAt: siteapi.Timestamp(time.Now().Add(time.Hour))}
 	testSend := siteapi.TestSendBroadcastInput{Email: siteapi.NewOptEmailAddress("preview@example.com")}
+	// A whole update body, the draft's as read, for the updates below that name another broadcast.
+	edit := testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, nil)
 
 	t.Run("foreign workspace", func(t *testing.T) {
 		_, err := c.SiteBroadcastsCreate(ctx, &siteapi.CreateBroadcastInput{Name: "x", Content: testhelper.SiteEmail(siteapi.EmailBroadcastContentInput{}), SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID)}, siteapi.SiteBroadcastsCreateParams{WorkspaceId: foreign})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
 		_, err = c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: foreign, ID: draft})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
-		_, err = c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(draft)))}, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: foreign, ID: draft})
+		_, err = c.SiteBroadcastsUpdate(ctx, edit, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: foreign, ID: draft})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
 		_, err = c.SiteBroadcastsArchive(ctx, siteapi.SiteBroadcastsArchiveParams{WorkspaceId: foreign, ID: draft})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
@@ -48,7 +50,7 @@ func TestSiteBroadcastsErrorBranches(t *testing.T) {
 	t.Run("unknown id", func(t *testing.T) {
 		_, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: acme, ID: missing})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
-		_, err = c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(missing)))}, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: acme, ID: missing})
+		_, err = c.SiteBroadcastsUpdate(ctx, edit, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: acme, ID: missing})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
 		_, err = c.SiteBroadcastsArchive(ctx, siteapi.SiteBroadcastsArchiveParams{WorkspaceId: acme, ID: missing})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
@@ -75,9 +77,13 @@ func TestSiteBroadcastsErrorBranches(t *testing.T) {
 		testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 		_, err = c.SiteBroadcastsCreate(ctx, &siteapi.CreateBroadcastInput{Name: "x", Content: testhelper.SiteEmail(siteapi.EmailBroadcastContentInput{}), IntegrationId: bad, SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID)}, siteapi.SiteBroadcastsCreateParams{WorkspaceId: acme})
 		testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-		_, err = c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(draft))), SegmentId: siteapi.NewOptEntityId(bad.Value)}, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: acme, ID: draft})
+		_, err = c.SiteBroadcastsUpdate(ctx, testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, int64(draft), func(in *siteapi.SiteUpdateBroadcastInput) {
+			in.SegmentId = siteapi.NewNilEntityId(bad.Value)
+		}), siteapi.SiteBroadcastsUpdateParams{WorkspaceId: acme, ID: draft})
 		testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-		_, err = c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(draft))), IntegrationId: bad}, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: acme, ID: draft})
+		_, err = c.SiteBroadcastsUpdate(ctx, testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, int64(draft), func(in *siteapi.SiteUpdateBroadcastInput) {
+			in.IntegrationId = siteapi.NewNilEntityId(bad.Value)
+		}), siteapi.SiteBroadcastsUpdateParams{WorkspaceId: acme, ID: draft})
 		testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 		_, err = c.SiteBroadcastsCreate(ctx, &siteapi.CreateBroadcastInput{Name: "ok", Content: testhelper.SiteEmail(siteapi.EmailBroadcastContentInput{}), SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID)}, siteapi.SiteBroadcastsCreateParams{WorkspaceId: acme})
 		require.NoError(t, err)

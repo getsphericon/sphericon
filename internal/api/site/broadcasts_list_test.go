@@ -60,7 +60,7 @@ func TestTheListNarrowsToANameIgnoringCase(t *testing.T) {
 		Name:        siteapi.NewOptString("SPRING"),
 	})
 	require.NoError(t, err)
-	names := lo.Map(res.Items, func(b siteapi.SiteBroadcastResource, _ int) string { return b.Name })
+	names := lo.Map(res.Items, func(b siteapi.SiteBroadcastResource, _ int) string { return string(b.Name) })
 
 	assert.Contains(t, names, fixtures.BroadcastCancelledName)
 	for _, name := range names {

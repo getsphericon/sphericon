@@ -7232,22 +7232,6 @@ func (s *BroadcastChannel) UnmarshalText(data []byte) error {
 }
 
 // What a Broadcast says, in the shape of its Channel, discriminated by `channel` (ADR 0078).
-// Ref: #/components/schemas/BroadcastContent
-type BroadcastContent struct {
-	OneOf BroadcastContentSum
-}
-
-// GetOneOf returns the value of OneOf.
-func (s *BroadcastContent) GetOneOf() BroadcastContentSum {
-	return s.OneOf
-}
-
-// SetOneOf sets the value of OneOf.
-func (s *BroadcastContent) SetOneOf(val BroadcastContentSum) {
-	s.OneOf = val
-}
-
-// What a Broadcast says, in the shape of its Channel, discriminated by `channel` (ADR 0078).
 // Ref: #/components/schemas/BroadcastContentInput
 type BroadcastContentInput struct {
 	OneOf BroadcastContentInputSum
@@ -7357,103 +7341,6 @@ func (s BroadcastContentInputSum) GetSmsBroadcastContentInput() (v SmsBroadcastC
 func NewSmsBroadcastContentInputBroadcastContentInputSum(v SmsBroadcastContentInput) BroadcastContentInputSum {
 	var s BroadcastContentInputSum
 	s.SetSmsBroadcastContentInput(v)
-	return s
-}
-
-// BroadcastContentSum represents sum type.
-type BroadcastContentSum struct {
-	// Type selects the active sum variant, switch on this field.
-	Type                     BroadcastContentSumType
-	EmailBroadcastContent    EmailBroadcastContent
-	TelegramBroadcastContent TelegramBroadcastContent
-	SmsBroadcastContent      SmsBroadcastContent
-}
-
-// BroadcastContentSumType is oneOf type of BroadcastContentSum.
-type BroadcastContentSumType string
-
-// Possible values for BroadcastContentSumType.
-const (
-	EmailBroadcastContentBroadcastContentSum    BroadcastContentSumType = "email"
-	TelegramBroadcastContentBroadcastContentSum BroadcastContentSumType = "telegram"
-	SmsBroadcastContentBroadcastContentSum      BroadcastContentSumType = "sms"
-)
-
-// IsEmailBroadcastContent reports whether BroadcastContentSum is EmailBroadcastContent.
-func (s BroadcastContentSum) IsEmailBroadcastContent() bool {
-	return s.Type == EmailBroadcastContentBroadcastContentSum
-}
-
-// IsTelegramBroadcastContent reports whether BroadcastContentSum is TelegramBroadcastContent.
-func (s BroadcastContentSum) IsTelegramBroadcastContent() bool {
-	return s.Type == TelegramBroadcastContentBroadcastContentSum
-}
-
-// IsSmsBroadcastContent reports whether BroadcastContentSum is SmsBroadcastContent.
-func (s BroadcastContentSum) IsSmsBroadcastContent() bool {
-	return s.Type == SmsBroadcastContentBroadcastContentSum
-}
-
-// SetEmailBroadcastContent sets BroadcastContentSum to EmailBroadcastContent.
-func (s *BroadcastContentSum) SetEmailBroadcastContent(v EmailBroadcastContent) {
-	s.Type = EmailBroadcastContentBroadcastContentSum
-	s.EmailBroadcastContent = v
-}
-
-// GetEmailBroadcastContent returns EmailBroadcastContent and true boolean if BroadcastContentSum is EmailBroadcastContent.
-func (s BroadcastContentSum) GetEmailBroadcastContent() (v EmailBroadcastContent, ok bool) {
-	if !s.IsEmailBroadcastContent() {
-		return v, false
-	}
-	return s.EmailBroadcastContent, true
-}
-
-// NewEmailBroadcastContentBroadcastContentSum returns new BroadcastContentSum from EmailBroadcastContent.
-func NewEmailBroadcastContentBroadcastContentSum(v EmailBroadcastContent) BroadcastContentSum {
-	var s BroadcastContentSum
-	s.SetEmailBroadcastContent(v)
-	return s
-}
-
-// SetTelegramBroadcastContent sets BroadcastContentSum to TelegramBroadcastContent.
-func (s *BroadcastContentSum) SetTelegramBroadcastContent(v TelegramBroadcastContent) {
-	s.Type = TelegramBroadcastContentBroadcastContentSum
-	s.TelegramBroadcastContent = v
-}
-
-// GetTelegramBroadcastContent returns TelegramBroadcastContent and true boolean if BroadcastContentSum is TelegramBroadcastContent.
-func (s BroadcastContentSum) GetTelegramBroadcastContent() (v TelegramBroadcastContent, ok bool) {
-	if !s.IsTelegramBroadcastContent() {
-		return v, false
-	}
-	return s.TelegramBroadcastContent, true
-}
-
-// NewTelegramBroadcastContentBroadcastContentSum returns new BroadcastContentSum from TelegramBroadcastContent.
-func NewTelegramBroadcastContentBroadcastContentSum(v TelegramBroadcastContent) BroadcastContentSum {
-	var s BroadcastContentSum
-	s.SetTelegramBroadcastContent(v)
-	return s
-}
-
-// SetSmsBroadcastContent sets BroadcastContentSum to SmsBroadcastContent.
-func (s *BroadcastContentSum) SetSmsBroadcastContent(v SmsBroadcastContent) {
-	s.Type = SmsBroadcastContentBroadcastContentSum
-	s.SmsBroadcastContent = v
-}
-
-// GetSmsBroadcastContent returns SmsBroadcastContent and true boolean if BroadcastContentSum is SmsBroadcastContent.
-func (s BroadcastContentSum) GetSmsBroadcastContent() (v SmsBroadcastContent, ok bool) {
-	if !s.IsSmsBroadcastContent() {
-		return v, false
-	}
-	return s.SmsBroadcastContent, true
-}
-
-// NewSmsBroadcastContentBroadcastContentSum returns new BroadcastContentSum from SmsBroadcastContent.
-func NewSmsBroadcastContentBroadcastContentSum(v SmsBroadcastContent) BroadcastContentSum {
-	var s BroadcastContentSum
-	s.SetSmsBroadcastContent(v)
 	return s
 }
 
@@ -15012,130 +14899,6 @@ func (s *EditorDocument) init() EditorDocument {
 }
 
 type EmailAddress string
-
-// Email's content of a Broadcast as stored.
-// Ref: #/components/schemas/EmailBroadcastContent
-type EmailBroadcastContent struct {
-	// The Channel the content is for.
-	Channel EmailBroadcastContentChannel `json:"channel"`
-	// Email subject line.
-	Subject string `json:"subject"`
-	// Sender display name (defaults to the integration's).
-	FromName NilString `json:"fromName"`
-	// Sender email address (defaults to the integration's).
-	FromEmail NilEmailAddress `json:"fromEmail"`
-	// HTML body with Liquid merge tags.
-	Body string `json:"body"`
-	// The editor's JSON document the body was built from; null when the body was written as HTML.
-	Doc NilEditorDocument `json:"doc"`
-	// Version of the editor that rendered the document; null with it.
-	EditorVersion NilString `json:"editorVersion"`
-}
-
-// GetChannel returns the value of Channel.
-func (s *EmailBroadcastContent) GetChannel() EmailBroadcastContentChannel {
-	return s.Channel
-}
-
-// GetSubject returns the value of Subject.
-func (s *EmailBroadcastContent) GetSubject() string {
-	return s.Subject
-}
-
-// GetFromName returns the value of FromName.
-func (s *EmailBroadcastContent) GetFromName() NilString {
-	return s.FromName
-}
-
-// GetFromEmail returns the value of FromEmail.
-func (s *EmailBroadcastContent) GetFromEmail() NilEmailAddress {
-	return s.FromEmail
-}
-
-// GetBody returns the value of Body.
-func (s *EmailBroadcastContent) GetBody() string {
-	return s.Body
-}
-
-// GetDoc returns the value of Doc.
-func (s *EmailBroadcastContent) GetDoc() NilEditorDocument {
-	return s.Doc
-}
-
-// GetEditorVersion returns the value of EditorVersion.
-func (s *EmailBroadcastContent) GetEditorVersion() NilString {
-	return s.EditorVersion
-}
-
-// SetChannel sets the value of Channel.
-func (s *EmailBroadcastContent) SetChannel(val EmailBroadcastContentChannel) {
-	s.Channel = val
-}
-
-// SetSubject sets the value of Subject.
-func (s *EmailBroadcastContent) SetSubject(val string) {
-	s.Subject = val
-}
-
-// SetFromName sets the value of FromName.
-func (s *EmailBroadcastContent) SetFromName(val NilString) {
-	s.FromName = val
-}
-
-// SetFromEmail sets the value of FromEmail.
-func (s *EmailBroadcastContent) SetFromEmail(val NilEmailAddress) {
-	s.FromEmail = val
-}
-
-// SetBody sets the value of Body.
-func (s *EmailBroadcastContent) SetBody(val string) {
-	s.Body = val
-}
-
-// SetDoc sets the value of Doc.
-func (s *EmailBroadcastContent) SetDoc(val NilEditorDocument) {
-	s.Doc = val
-}
-
-// SetEditorVersion sets the value of EditorVersion.
-func (s *EmailBroadcastContent) SetEditorVersion(val NilString) {
-	s.EditorVersion = val
-}
-
-// The Channel the content is for.
-type EmailBroadcastContentChannel string
-
-const (
-	EmailBroadcastContentChannelEmail EmailBroadcastContentChannel = "email"
-)
-
-// AllValues returns all EmailBroadcastContentChannel values.
-func (EmailBroadcastContentChannel) AllValues() []EmailBroadcastContentChannel {
-	return []EmailBroadcastContentChannel{
-		EmailBroadcastContentChannelEmail,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s EmailBroadcastContentChannel) MarshalText() ([]byte, error) {
-	switch s {
-	case EmailBroadcastContentChannelEmail:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *EmailBroadcastContentChannel) UnmarshalText(data []byte) error {
-	switch EmailBroadcastContentChannel(data) {
-	case EmailBroadcastContentChannelEmail:
-		*s = EmailBroadcastContentChannelEmail
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
 
 // Email's content of a Broadcast (ADR 0078). On create an omitted field takes its default; on update
 // an omitted field keeps its value and null clears it.
@@ -23843,52 +23606,6 @@ func (o OptBroadcastChannel) Get() (v BroadcastChannel, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptBroadcastChannel) Or(d BroadcastChannel) BroadcastChannel {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptBroadcastContentInput returns new OptBroadcastContentInput with value set to v.
-func NewOptBroadcastContentInput(v BroadcastContentInput) OptBroadcastContentInput {
-	return OptBroadcastContentInput{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptBroadcastContentInput is optional BroadcastContentInput.
-type OptBroadcastContentInput struct {
-	Value BroadcastContentInput
-	Set   bool
-}
-
-// IsSet returns true if OptBroadcastContentInput was set.
-func (o OptBroadcastContentInput) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptBroadcastContentInput) Reset() {
-	var v BroadcastContentInput
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptBroadcastContentInput) SetTo(v BroadcastContentInput) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptBroadcastContentInput) Get() (v BroadcastContentInput, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptBroadcastContentInput) Or(d BroadcastContentInput) BroadcastContentInput {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -36884,26 +36601,257 @@ func (s *SiteBindingResource) SetBoundAt(val Timestamp) {
 	s.BoundAt = val
 }
 
+// What a broadcast says, in the shape of its Channel, discriminated by `channel` (ADR 0078).
+// Ref: #/components/schemas/SiteBroadcastContent
+type SiteBroadcastContent struct {
+	OneOf SiteBroadcastContentSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *SiteBroadcastContent) GetOneOf() SiteBroadcastContentSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *SiteBroadcastContent) SetOneOf(val SiteBroadcastContentSum) {
+	s.OneOf = val
+}
+
+// What a broadcast says, in the shape of its Channel, discriminated by `channel` (ADR 0078).
+// Ref: #/components/schemas/SiteBroadcastContentInput
+type SiteBroadcastContentInput struct {
+	OneOf SiteBroadcastContentInputSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *SiteBroadcastContentInput) GetOneOf() SiteBroadcastContentInputSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *SiteBroadcastContentInput) SetOneOf(val SiteBroadcastContentInputSum) {
+	s.OneOf = val
+}
+
+// SiteBroadcastContentInputSum represents sum type.
+type SiteBroadcastContentInputSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                              SiteBroadcastContentInputSumType
+	SiteEmailBroadcastContentInput    SiteEmailBroadcastContentInput
+	SiteTelegramBroadcastContentInput SiteTelegramBroadcastContentInput
+	SiteSmsBroadcastContentInput      SiteSmsBroadcastContentInput
+}
+
+// SiteBroadcastContentInputSumType is oneOf type of SiteBroadcastContentInputSum.
+type SiteBroadcastContentInputSumType string
+
+// Possible values for SiteBroadcastContentInputSumType.
+const (
+	SiteEmailBroadcastContentInputSiteBroadcastContentInputSum    SiteBroadcastContentInputSumType = "email"
+	SiteTelegramBroadcastContentInputSiteBroadcastContentInputSum SiteBroadcastContentInputSumType = "telegram"
+	SiteSmsBroadcastContentInputSiteBroadcastContentInputSum      SiteBroadcastContentInputSumType = "sms"
+)
+
+// IsSiteEmailBroadcastContentInput reports whether SiteBroadcastContentInputSum is SiteEmailBroadcastContentInput.
+func (s SiteBroadcastContentInputSum) IsSiteEmailBroadcastContentInput() bool {
+	return s.Type == SiteEmailBroadcastContentInputSiteBroadcastContentInputSum
+}
+
+// IsSiteTelegramBroadcastContentInput reports whether SiteBroadcastContentInputSum is SiteTelegramBroadcastContentInput.
+func (s SiteBroadcastContentInputSum) IsSiteTelegramBroadcastContentInput() bool {
+	return s.Type == SiteTelegramBroadcastContentInputSiteBroadcastContentInputSum
+}
+
+// IsSiteSmsBroadcastContentInput reports whether SiteBroadcastContentInputSum is SiteSmsBroadcastContentInput.
+func (s SiteBroadcastContentInputSum) IsSiteSmsBroadcastContentInput() bool {
+	return s.Type == SiteSmsBroadcastContentInputSiteBroadcastContentInputSum
+}
+
+// SetSiteEmailBroadcastContentInput sets SiteBroadcastContentInputSum to SiteEmailBroadcastContentInput.
+func (s *SiteBroadcastContentInputSum) SetSiteEmailBroadcastContentInput(v SiteEmailBroadcastContentInput) {
+	s.Type = SiteEmailBroadcastContentInputSiteBroadcastContentInputSum
+	s.SiteEmailBroadcastContentInput = v
+}
+
+// GetSiteEmailBroadcastContentInput returns SiteEmailBroadcastContentInput and true boolean if SiteBroadcastContentInputSum is SiteEmailBroadcastContentInput.
+func (s SiteBroadcastContentInputSum) GetSiteEmailBroadcastContentInput() (v SiteEmailBroadcastContentInput, ok bool) {
+	if !s.IsSiteEmailBroadcastContentInput() {
+		return v, false
+	}
+	return s.SiteEmailBroadcastContentInput, true
+}
+
+// NewSiteEmailBroadcastContentInputSiteBroadcastContentInputSum returns new SiteBroadcastContentInputSum from SiteEmailBroadcastContentInput.
+func NewSiteEmailBroadcastContentInputSiteBroadcastContentInputSum(v SiteEmailBroadcastContentInput) SiteBroadcastContentInputSum {
+	var s SiteBroadcastContentInputSum
+	s.SetSiteEmailBroadcastContentInput(v)
+	return s
+}
+
+// SetSiteTelegramBroadcastContentInput sets SiteBroadcastContentInputSum to SiteTelegramBroadcastContentInput.
+func (s *SiteBroadcastContentInputSum) SetSiteTelegramBroadcastContentInput(v SiteTelegramBroadcastContentInput) {
+	s.Type = SiteTelegramBroadcastContentInputSiteBroadcastContentInputSum
+	s.SiteTelegramBroadcastContentInput = v
+}
+
+// GetSiteTelegramBroadcastContentInput returns SiteTelegramBroadcastContentInput and true boolean if SiteBroadcastContentInputSum is SiteTelegramBroadcastContentInput.
+func (s SiteBroadcastContentInputSum) GetSiteTelegramBroadcastContentInput() (v SiteTelegramBroadcastContentInput, ok bool) {
+	if !s.IsSiteTelegramBroadcastContentInput() {
+		return v, false
+	}
+	return s.SiteTelegramBroadcastContentInput, true
+}
+
+// NewSiteTelegramBroadcastContentInputSiteBroadcastContentInputSum returns new SiteBroadcastContentInputSum from SiteTelegramBroadcastContentInput.
+func NewSiteTelegramBroadcastContentInputSiteBroadcastContentInputSum(v SiteTelegramBroadcastContentInput) SiteBroadcastContentInputSum {
+	var s SiteBroadcastContentInputSum
+	s.SetSiteTelegramBroadcastContentInput(v)
+	return s
+}
+
+// SetSiteSmsBroadcastContentInput sets SiteBroadcastContentInputSum to SiteSmsBroadcastContentInput.
+func (s *SiteBroadcastContentInputSum) SetSiteSmsBroadcastContentInput(v SiteSmsBroadcastContentInput) {
+	s.Type = SiteSmsBroadcastContentInputSiteBroadcastContentInputSum
+	s.SiteSmsBroadcastContentInput = v
+}
+
+// GetSiteSmsBroadcastContentInput returns SiteSmsBroadcastContentInput and true boolean if SiteBroadcastContentInputSum is SiteSmsBroadcastContentInput.
+func (s SiteBroadcastContentInputSum) GetSiteSmsBroadcastContentInput() (v SiteSmsBroadcastContentInput, ok bool) {
+	if !s.IsSiteSmsBroadcastContentInput() {
+		return v, false
+	}
+	return s.SiteSmsBroadcastContentInput, true
+}
+
+// NewSiteSmsBroadcastContentInputSiteBroadcastContentInputSum returns new SiteBroadcastContentInputSum from SiteSmsBroadcastContentInput.
+func NewSiteSmsBroadcastContentInputSiteBroadcastContentInputSum(v SiteSmsBroadcastContentInput) SiteBroadcastContentInputSum {
+	var s SiteBroadcastContentInputSum
+	s.SetSiteSmsBroadcastContentInput(v)
+	return s
+}
+
+// SiteBroadcastContentSum represents sum type.
+type SiteBroadcastContentSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                         SiteBroadcastContentSumType
+	SiteEmailBroadcastContent    SiteEmailBroadcastContent
+	SiteTelegramBroadcastContent SiteTelegramBroadcastContent
+	SiteSmsBroadcastContent      SiteSmsBroadcastContent
+}
+
+// SiteBroadcastContentSumType is oneOf type of SiteBroadcastContentSum.
+type SiteBroadcastContentSumType string
+
+// Possible values for SiteBroadcastContentSumType.
+const (
+	SiteEmailBroadcastContentSiteBroadcastContentSum    SiteBroadcastContentSumType = "email"
+	SiteTelegramBroadcastContentSiteBroadcastContentSum SiteBroadcastContentSumType = "telegram"
+	SiteSmsBroadcastContentSiteBroadcastContentSum      SiteBroadcastContentSumType = "sms"
+)
+
+// IsSiteEmailBroadcastContent reports whether SiteBroadcastContentSum is SiteEmailBroadcastContent.
+func (s SiteBroadcastContentSum) IsSiteEmailBroadcastContent() bool {
+	return s.Type == SiteEmailBroadcastContentSiteBroadcastContentSum
+}
+
+// IsSiteTelegramBroadcastContent reports whether SiteBroadcastContentSum is SiteTelegramBroadcastContent.
+func (s SiteBroadcastContentSum) IsSiteTelegramBroadcastContent() bool {
+	return s.Type == SiteTelegramBroadcastContentSiteBroadcastContentSum
+}
+
+// IsSiteSmsBroadcastContent reports whether SiteBroadcastContentSum is SiteSmsBroadcastContent.
+func (s SiteBroadcastContentSum) IsSiteSmsBroadcastContent() bool {
+	return s.Type == SiteSmsBroadcastContentSiteBroadcastContentSum
+}
+
+// SetSiteEmailBroadcastContent sets SiteBroadcastContentSum to SiteEmailBroadcastContent.
+func (s *SiteBroadcastContentSum) SetSiteEmailBroadcastContent(v SiteEmailBroadcastContent) {
+	s.Type = SiteEmailBroadcastContentSiteBroadcastContentSum
+	s.SiteEmailBroadcastContent = v
+}
+
+// GetSiteEmailBroadcastContent returns SiteEmailBroadcastContent and true boolean if SiteBroadcastContentSum is SiteEmailBroadcastContent.
+func (s SiteBroadcastContentSum) GetSiteEmailBroadcastContent() (v SiteEmailBroadcastContent, ok bool) {
+	if !s.IsSiteEmailBroadcastContent() {
+		return v, false
+	}
+	return s.SiteEmailBroadcastContent, true
+}
+
+// NewSiteEmailBroadcastContentSiteBroadcastContentSum returns new SiteBroadcastContentSum from SiteEmailBroadcastContent.
+func NewSiteEmailBroadcastContentSiteBroadcastContentSum(v SiteEmailBroadcastContent) SiteBroadcastContentSum {
+	var s SiteBroadcastContentSum
+	s.SetSiteEmailBroadcastContent(v)
+	return s
+}
+
+// SetSiteTelegramBroadcastContent sets SiteBroadcastContentSum to SiteTelegramBroadcastContent.
+func (s *SiteBroadcastContentSum) SetSiteTelegramBroadcastContent(v SiteTelegramBroadcastContent) {
+	s.Type = SiteTelegramBroadcastContentSiteBroadcastContentSum
+	s.SiteTelegramBroadcastContent = v
+}
+
+// GetSiteTelegramBroadcastContent returns SiteTelegramBroadcastContent and true boolean if SiteBroadcastContentSum is SiteTelegramBroadcastContent.
+func (s SiteBroadcastContentSum) GetSiteTelegramBroadcastContent() (v SiteTelegramBroadcastContent, ok bool) {
+	if !s.IsSiteTelegramBroadcastContent() {
+		return v, false
+	}
+	return s.SiteTelegramBroadcastContent, true
+}
+
+// NewSiteTelegramBroadcastContentSiteBroadcastContentSum returns new SiteBroadcastContentSum from SiteTelegramBroadcastContent.
+func NewSiteTelegramBroadcastContentSiteBroadcastContentSum(v SiteTelegramBroadcastContent) SiteBroadcastContentSum {
+	var s SiteBroadcastContentSum
+	s.SetSiteTelegramBroadcastContent(v)
+	return s
+}
+
+// SetSiteSmsBroadcastContent sets SiteBroadcastContentSum to SiteSmsBroadcastContent.
+func (s *SiteBroadcastContentSum) SetSiteSmsBroadcastContent(v SiteSmsBroadcastContent) {
+	s.Type = SiteSmsBroadcastContentSiteBroadcastContentSum
+	s.SiteSmsBroadcastContent = v
+}
+
+// GetSiteSmsBroadcastContent returns SiteSmsBroadcastContent and true boolean if SiteBroadcastContentSum is SiteSmsBroadcastContent.
+func (s SiteBroadcastContentSum) GetSiteSmsBroadcastContent() (v SiteSmsBroadcastContent, ok bool) {
+	if !s.IsSiteSmsBroadcastContent() {
+		return v, false
+	}
+	return s.SiteSmsBroadcastContent, true
+}
+
+// NewSiteSmsBroadcastContentSiteBroadcastContentSum returns new SiteBroadcastContentSum from SiteSmsBroadcastContent.
+func NewSiteSmsBroadcastContentSiteBroadcastContentSum(v SiteSmsBroadcastContent) SiteBroadcastContentSum {
+	var s SiteBroadcastContentSum
+	s.SetSiteSmsBroadcastContent(v)
+	return s
+}
+
 // The Broadcast on its single read.
 // Ref: #/components/schemas/SiteBroadcastDetail
 type SiteBroadcastDetail struct {
 	// Unique identifier.
 	ID EntityId `json:"id"`
 	// Internal broadcast name.
-	Name string `json:"name"`
+	Name Name `json:"name"`
+	// What the broadcast says, in the shape of its Channel.
+	Content SiteBroadcastContent `json:"content"`
+	// The segment the broadcast goes to; null while its audience is not chosen, which Send, Schedule and
+	// the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's
+	// condition taken then, and this names the segment only as where its audience came from. A change to
+	// an archived segment is refused with 422; the stored one written again is kept, archived or not.
+	SegmentId NilEntityId `json:"segmentId"`
+	// Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an
+	// archived integration, or to one of another Channel, is refused with 422; the stored one written
+	// again is kept.
+	IntegrationId NilEntityId `json:"integrationId"`
 	// The Channel the broadcast sends on, fixed when it was created.
 	Channel BroadcastChannel `json:"channel"`
-	// What the broadcast says, in the shape of its Channel.
-	Content BroadcastContent `json:"content"`
+	// Version of the editor that rendered the email document; null without one.
+	EditorVersion NilString `json:"editorVersion"`
 	// Warnings of the lint over the stored email content (ADR 0040); set on the single read of a draft and
 	// on the response of a save, never block a save or Schedule.
 	Warnings []LintFinding `json:"warnings"`
-	// The segment the broadcast goes to; null while its audience is not chosen, which Send and Schedule
-	// refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's condition taken
-	// then, and this names the segment only as where its audience came from.
-	SegmentId NilEntityId `json:"segmentId"`
-	// Sending integration; null means the workspace default.
-	IntegrationId NilEntityId `json:"integrationId"`
 	// Lifecycle status.
 	Status BroadcastStatus `json:"status"`
 	// Why sending is currently held, when it is.
@@ -36944,23 +36892,13 @@ func (s *SiteBroadcastDetail) GetID() EntityId {
 }
 
 // GetName returns the value of Name.
-func (s *SiteBroadcastDetail) GetName() string {
+func (s *SiteBroadcastDetail) GetName() Name {
 	return s.Name
 }
 
-// GetChannel returns the value of Channel.
-func (s *SiteBroadcastDetail) GetChannel() BroadcastChannel {
-	return s.Channel
-}
-
 // GetContent returns the value of Content.
-func (s *SiteBroadcastDetail) GetContent() BroadcastContent {
+func (s *SiteBroadcastDetail) GetContent() SiteBroadcastContent {
 	return s.Content
-}
-
-// GetWarnings returns the value of Warnings.
-func (s *SiteBroadcastDetail) GetWarnings() []LintFinding {
-	return s.Warnings
 }
 
 // GetSegmentId returns the value of SegmentId.
@@ -36971,6 +36909,21 @@ func (s *SiteBroadcastDetail) GetSegmentId() NilEntityId {
 // GetIntegrationId returns the value of IntegrationId.
 func (s *SiteBroadcastDetail) GetIntegrationId() NilEntityId {
 	return s.IntegrationId
+}
+
+// GetChannel returns the value of Channel.
+func (s *SiteBroadcastDetail) GetChannel() BroadcastChannel {
+	return s.Channel
+}
+
+// GetEditorVersion returns the value of EditorVersion.
+func (s *SiteBroadcastDetail) GetEditorVersion() NilString {
+	return s.EditorVersion
+}
+
+// GetWarnings returns the value of Warnings.
+func (s *SiteBroadcastDetail) GetWarnings() []LintFinding {
+	return s.Warnings
 }
 
 // GetStatus returns the value of Status.
@@ -37044,23 +36997,13 @@ func (s *SiteBroadcastDetail) SetID(val EntityId) {
 }
 
 // SetName sets the value of Name.
-func (s *SiteBroadcastDetail) SetName(val string) {
+func (s *SiteBroadcastDetail) SetName(val Name) {
 	s.Name = val
 }
 
-// SetChannel sets the value of Channel.
-func (s *SiteBroadcastDetail) SetChannel(val BroadcastChannel) {
-	s.Channel = val
-}
-
 // SetContent sets the value of Content.
-func (s *SiteBroadcastDetail) SetContent(val BroadcastContent) {
+func (s *SiteBroadcastDetail) SetContent(val SiteBroadcastContent) {
 	s.Content = val
-}
-
-// SetWarnings sets the value of Warnings.
-func (s *SiteBroadcastDetail) SetWarnings(val []LintFinding) {
-	s.Warnings = val
 }
 
 // SetSegmentId sets the value of SegmentId.
@@ -37071,6 +37014,21 @@ func (s *SiteBroadcastDetail) SetSegmentId(val NilEntityId) {
 // SetIntegrationId sets the value of IntegrationId.
 func (s *SiteBroadcastDetail) SetIntegrationId(val NilEntityId) {
 	s.IntegrationId = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *SiteBroadcastDetail) SetChannel(val BroadcastChannel) {
+	s.Channel = val
+}
+
+// SetEditorVersion sets the value of EditorVersion.
+func (s *SiteBroadcastDetail) SetEditorVersion(val NilString) {
+	s.EditorVersion = val
+}
+
+// SetWarnings sets the value of Warnings.
+func (s *SiteBroadcastDetail) SetWarnings(val []LintFinding) {
+	s.Warnings = val
 }
 
 // SetStatus sets the value of Status.
@@ -37720,20 +37678,25 @@ type SiteBroadcastResource struct {
 	// Unique identifier.
 	ID EntityId `json:"id"`
 	// Internal broadcast name.
-	Name string `json:"name"`
+	Name Name `json:"name"`
+	// What the broadcast says, in the shape of its Channel.
+	Content SiteBroadcastContent `json:"content"`
+	// The segment the broadcast goes to; null while its audience is not chosen, which Send, Schedule and
+	// the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's
+	// condition taken then, and this names the segment only as where its audience came from. A change to
+	// an archived segment is refused with 422; the stored one written again is kept, archived or not.
+	SegmentId NilEntityId `json:"segmentId"`
+	// Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an
+	// archived integration, or to one of another Channel, is refused with 422; the stored one written
+	// again is kept.
+	IntegrationId NilEntityId `json:"integrationId"`
 	// The Channel the broadcast sends on, fixed when it was created.
 	Channel BroadcastChannel `json:"channel"`
-	// What the broadcast says, in the shape of its Channel.
-	Content BroadcastContent `json:"content"`
+	// Version of the editor that rendered the email document; null without one.
+	EditorVersion NilString `json:"editorVersion"`
 	// Warnings of the lint over the stored email content (ADR 0040); set on the single read of a draft and
 	// on the response of a save, never block a save or Schedule.
 	Warnings []LintFinding `json:"warnings"`
-	// The segment the broadcast goes to; null while its audience is not chosen, which Send and Schedule
-	// refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's condition taken
-	// then, and this names the segment only as where its audience came from.
-	SegmentId NilEntityId `json:"segmentId"`
-	// Sending integration; null means the workspace default.
-	IntegrationId NilEntityId `json:"integrationId"`
 	// Lifecycle status.
 	Status BroadcastStatus `json:"status"`
 	// Why sending is currently held, when it is.
@@ -37774,23 +37737,13 @@ func (s *SiteBroadcastResource) GetID() EntityId {
 }
 
 // GetName returns the value of Name.
-func (s *SiteBroadcastResource) GetName() string {
+func (s *SiteBroadcastResource) GetName() Name {
 	return s.Name
 }
 
-// GetChannel returns the value of Channel.
-func (s *SiteBroadcastResource) GetChannel() BroadcastChannel {
-	return s.Channel
-}
-
 // GetContent returns the value of Content.
-func (s *SiteBroadcastResource) GetContent() BroadcastContent {
+func (s *SiteBroadcastResource) GetContent() SiteBroadcastContent {
 	return s.Content
-}
-
-// GetWarnings returns the value of Warnings.
-func (s *SiteBroadcastResource) GetWarnings() []LintFinding {
-	return s.Warnings
 }
 
 // GetSegmentId returns the value of SegmentId.
@@ -37801,6 +37754,21 @@ func (s *SiteBroadcastResource) GetSegmentId() NilEntityId {
 // GetIntegrationId returns the value of IntegrationId.
 func (s *SiteBroadcastResource) GetIntegrationId() NilEntityId {
 	return s.IntegrationId
+}
+
+// GetChannel returns the value of Channel.
+func (s *SiteBroadcastResource) GetChannel() BroadcastChannel {
+	return s.Channel
+}
+
+// GetEditorVersion returns the value of EditorVersion.
+func (s *SiteBroadcastResource) GetEditorVersion() NilString {
+	return s.EditorVersion
+}
+
+// GetWarnings returns the value of Warnings.
+func (s *SiteBroadcastResource) GetWarnings() []LintFinding {
+	return s.Warnings
 }
 
 // GetStatus returns the value of Status.
@@ -37874,23 +37842,13 @@ func (s *SiteBroadcastResource) SetID(val EntityId) {
 }
 
 // SetName sets the value of Name.
-func (s *SiteBroadcastResource) SetName(val string) {
+func (s *SiteBroadcastResource) SetName(val Name) {
 	s.Name = val
 }
 
-// SetChannel sets the value of Channel.
-func (s *SiteBroadcastResource) SetChannel(val BroadcastChannel) {
-	s.Channel = val
-}
-
 // SetContent sets the value of Content.
-func (s *SiteBroadcastResource) SetContent(val BroadcastContent) {
+func (s *SiteBroadcastResource) SetContent(val SiteBroadcastContent) {
 	s.Content = val
-}
-
-// SetWarnings sets the value of Warnings.
-func (s *SiteBroadcastResource) SetWarnings(val []LintFinding) {
-	s.Warnings = val
 }
 
 // SetSegmentId sets the value of SegmentId.
@@ -37901,6 +37859,21 @@ func (s *SiteBroadcastResource) SetSegmentId(val NilEntityId) {
 // SetIntegrationId sets the value of IntegrationId.
 func (s *SiteBroadcastResource) SetIntegrationId(val NilEntityId) {
 	s.IntegrationId = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *SiteBroadcastResource) SetChannel(val BroadcastChannel) {
+	s.Channel = val
+}
+
+// SetEditorVersion sets the value of EditorVersion.
+func (s *SiteBroadcastResource) SetEditorVersion(val NilString) {
+	s.EditorVersion = val
+}
+
+// SetWarnings sets the value of Warnings.
+func (s *SiteBroadcastResource) SetWarnings(val []LintFinding) {
+	s.Warnings = val
 }
 
 // SetStatus sets the value of Status.
@@ -40790,6 +40763,242 @@ func (s *SiteDomainJoinResource) SetEnabled(val bool) {
 // SetRevision sets the value of Revision.
 func (s *SiteDomainJoinResource) SetRevision(val Revision) {
 	s.Revision = val
+}
+
+// Email's content of a broadcast as its editor holds it (ADR 0203): read with the broadcast and
+// written whole by an update. A text with no value is an empty string.
+// Ref: #/components/schemas/SiteEmailBroadcastContent
+type SiteEmailBroadcastContent struct {
+	// The Channel the content is for: the broadcast's own, which an update cannot change.
+	Channel SiteEmailBroadcastContentChannel `json:"channel"`
+	// Email subject line.
+	Subject string `json:"subject"`
+	// Sender display name; empty for the integration's default.
+	FromName string `json:"fromName"`
+	// Sender email address; empty for the integration's default. A new value must be an address on a
+	// verified Sending domain of the workspace, or the write is a 422; an unchanged one is not checked
+	// again, so a draft whose domain lost verification stays editable.
+	FromEmail string `json:"fromEmail"`
+	// HTML body with Liquid merge tags. While `doc` is set the server renders the body from it and does
+	// not read this one.
+	Body string `json:"body"`
+	// The editor's JSON document the body is built from, an opaque object checked by the server against
+	// the schema `email_schema` returns; null when the body is written as HTML. A document that cannot be
+	// rendered is a 422 with the reason, and nothing is stored.
+	Doc NilEditorDocument `json:"doc"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *SiteEmailBroadcastContent) GetChannel() SiteEmailBroadcastContentChannel {
+	return s.Channel
+}
+
+// GetSubject returns the value of Subject.
+func (s *SiteEmailBroadcastContent) GetSubject() string {
+	return s.Subject
+}
+
+// GetFromName returns the value of FromName.
+func (s *SiteEmailBroadcastContent) GetFromName() string {
+	return s.FromName
+}
+
+// GetFromEmail returns the value of FromEmail.
+func (s *SiteEmailBroadcastContent) GetFromEmail() string {
+	return s.FromEmail
+}
+
+// GetBody returns the value of Body.
+func (s *SiteEmailBroadcastContent) GetBody() string {
+	return s.Body
+}
+
+// GetDoc returns the value of Doc.
+func (s *SiteEmailBroadcastContent) GetDoc() NilEditorDocument {
+	return s.Doc
+}
+
+// SetChannel sets the value of Channel.
+func (s *SiteEmailBroadcastContent) SetChannel(val SiteEmailBroadcastContentChannel) {
+	s.Channel = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *SiteEmailBroadcastContent) SetSubject(val string) {
+	s.Subject = val
+}
+
+// SetFromName sets the value of FromName.
+func (s *SiteEmailBroadcastContent) SetFromName(val string) {
+	s.FromName = val
+}
+
+// SetFromEmail sets the value of FromEmail.
+func (s *SiteEmailBroadcastContent) SetFromEmail(val string) {
+	s.FromEmail = val
+}
+
+// SetBody sets the value of Body.
+func (s *SiteEmailBroadcastContent) SetBody(val string) {
+	s.Body = val
+}
+
+// SetDoc sets the value of Doc.
+func (s *SiteEmailBroadcastContent) SetDoc(val NilEditorDocument) {
+	s.Doc = val
+}
+
+// The Channel the content is for: the broadcast's own, which an update cannot change.
+type SiteEmailBroadcastContentChannel string
+
+const (
+	SiteEmailBroadcastContentChannelEmail SiteEmailBroadcastContentChannel = "email"
+)
+
+// AllValues returns all SiteEmailBroadcastContentChannel values.
+func (SiteEmailBroadcastContentChannel) AllValues() []SiteEmailBroadcastContentChannel {
+	return []SiteEmailBroadcastContentChannel{
+		SiteEmailBroadcastContentChannelEmail,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteEmailBroadcastContentChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteEmailBroadcastContentChannelEmail:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteEmailBroadcastContentChannel) UnmarshalText(data []byte) error {
+	switch SiteEmailBroadcastContentChannel(data) {
+	case SiteEmailBroadcastContentChannelEmail:
+		*s = SiteEmailBroadcastContentChannelEmail
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Email's content of a broadcast as its editor holds it (ADR 0203): read with the broadcast and
+// written whole by an update. A text with no value is an empty string.
+// Ref: #/components/schemas/SiteEmailBroadcastContentInput
+type SiteEmailBroadcastContentInput struct {
+	// The Channel the content is for: the broadcast's own, which an update cannot change.
+	Channel SiteEmailBroadcastContentInputChannel `json:"channel"`
+	// Email subject line.
+	Subject string `json:"subject"`
+	// Sender display name; empty for the integration's default.
+	FromName string `json:"fromName"`
+	// Sender email address; empty for the integration's default. A new value must be an address on a
+	// verified Sending domain of the workspace, or the write is a 422; an unchanged one is not checked
+	// again, so a draft whose domain lost verification stays editable.
+	FromEmail string `json:"fromEmail"`
+	// HTML body with Liquid merge tags. While `doc` is set the server renders the body from it and does
+	// not read this one.
+	Body string `json:"body"`
+	// The editor's JSON document the body is built from, an opaque object checked by the server against
+	// the schema `email_schema` returns; null when the body is written as HTML. A document that cannot be
+	// rendered is a 422 with the reason, and nothing is stored.
+	Doc NilEditorDocument `json:"doc"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *SiteEmailBroadcastContentInput) GetChannel() SiteEmailBroadcastContentInputChannel {
+	return s.Channel
+}
+
+// GetSubject returns the value of Subject.
+func (s *SiteEmailBroadcastContentInput) GetSubject() string {
+	return s.Subject
+}
+
+// GetFromName returns the value of FromName.
+func (s *SiteEmailBroadcastContentInput) GetFromName() string {
+	return s.FromName
+}
+
+// GetFromEmail returns the value of FromEmail.
+func (s *SiteEmailBroadcastContentInput) GetFromEmail() string {
+	return s.FromEmail
+}
+
+// GetBody returns the value of Body.
+func (s *SiteEmailBroadcastContentInput) GetBody() string {
+	return s.Body
+}
+
+// GetDoc returns the value of Doc.
+func (s *SiteEmailBroadcastContentInput) GetDoc() NilEditorDocument {
+	return s.Doc
+}
+
+// SetChannel sets the value of Channel.
+func (s *SiteEmailBroadcastContentInput) SetChannel(val SiteEmailBroadcastContentInputChannel) {
+	s.Channel = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *SiteEmailBroadcastContentInput) SetSubject(val string) {
+	s.Subject = val
+}
+
+// SetFromName sets the value of FromName.
+func (s *SiteEmailBroadcastContentInput) SetFromName(val string) {
+	s.FromName = val
+}
+
+// SetFromEmail sets the value of FromEmail.
+func (s *SiteEmailBroadcastContentInput) SetFromEmail(val string) {
+	s.FromEmail = val
+}
+
+// SetBody sets the value of Body.
+func (s *SiteEmailBroadcastContentInput) SetBody(val string) {
+	s.Body = val
+}
+
+// SetDoc sets the value of Doc.
+func (s *SiteEmailBroadcastContentInput) SetDoc(val NilEditorDocument) {
+	s.Doc = val
+}
+
+// The Channel the content is for: the broadcast's own, which an update cannot change.
+type SiteEmailBroadcastContentInputChannel string
+
+const (
+	SiteEmailBroadcastContentInputChannelEmail SiteEmailBroadcastContentInputChannel = "email"
+)
+
+// AllValues returns all SiteEmailBroadcastContentInputChannel values.
+func (SiteEmailBroadcastContentInputChannel) AllValues() []SiteEmailBroadcastContentInputChannel {
+	return []SiteEmailBroadcastContentInputChannel{
+		SiteEmailBroadcastContentInputChannelEmail,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteEmailBroadcastContentInputChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteEmailBroadcastContentInputChannelEmail:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteEmailBroadcastContentInputChannel) UnmarshalText(data []byte) error {
+	switch SiteEmailBroadcastContentInputChannel(data) {
+	case SiteEmailBroadcastContentInputChannelEmail:
+		*s = SiteEmailBroadcastContentInputChannelEmail
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // Request a change of the login email. The new address must be confirmed via a link sent to it before
@@ -46643,6 +46852,162 @@ func (s *SiteSkippedEntriesListOK) SetTotalPages(val int32) {
 	s.TotalPages = val
 }
 
+// SMS's content of a broadcast as its editor holds it (ADR 0203).
+// Ref: #/components/schemas/SiteSmsBroadcastContent
+type SiteSmsBroadcastContent struct {
+	// The Channel the content is for: the broadcast's own, which an update cannot change.
+	Channel SiteSmsBroadcastContentChannel `json:"channel"`
+	// The text, plain, with Liquid merge tags; nothing is appended to it. Schedule refuses a blank one,
+	// and a save one over the part limit, its links counted as short links while `linkTracking` is on.
+	Text string `json:"text"`
+	// Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose
+	// clicks record `sms.clicked` (ADR 0083).
+	LinkTracking bool `json:"linkTracking"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *SiteSmsBroadcastContent) GetChannel() SiteSmsBroadcastContentChannel {
+	return s.Channel
+}
+
+// GetText returns the value of Text.
+func (s *SiteSmsBroadcastContent) GetText() string {
+	return s.Text
+}
+
+// GetLinkTracking returns the value of LinkTracking.
+func (s *SiteSmsBroadcastContent) GetLinkTracking() bool {
+	return s.LinkTracking
+}
+
+// SetChannel sets the value of Channel.
+func (s *SiteSmsBroadcastContent) SetChannel(val SiteSmsBroadcastContentChannel) {
+	s.Channel = val
+}
+
+// SetText sets the value of Text.
+func (s *SiteSmsBroadcastContent) SetText(val string) {
+	s.Text = val
+}
+
+// SetLinkTracking sets the value of LinkTracking.
+func (s *SiteSmsBroadcastContent) SetLinkTracking(val bool) {
+	s.LinkTracking = val
+}
+
+// The Channel the content is for: the broadcast's own, which an update cannot change.
+type SiteSmsBroadcastContentChannel string
+
+const (
+	SiteSmsBroadcastContentChannelSMS SiteSmsBroadcastContentChannel = "sms"
+)
+
+// AllValues returns all SiteSmsBroadcastContentChannel values.
+func (SiteSmsBroadcastContentChannel) AllValues() []SiteSmsBroadcastContentChannel {
+	return []SiteSmsBroadcastContentChannel{
+		SiteSmsBroadcastContentChannelSMS,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteSmsBroadcastContentChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteSmsBroadcastContentChannelSMS:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteSmsBroadcastContentChannel) UnmarshalText(data []byte) error {
+	switch SiteSmsBroadcastContentChannel(data) {
+	case SiteSmsBroadcastContentChannelSMS:
+		*s = SiteSmsBroadcastContentChannelSMS
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// SMS's content of a broadcast as its editor holds it (ADR 0203).
+// Ref: #/components/schemas/SiteSmsBroadcastContentInput
+type SiteSmsBroadcastContentInput struct {
+	// The Channel the content is for: the broadcast's own, which an update cannot change.
+	Channel SiteSmsBroadcastContentInputChannel `json:"channel"`
+	// The text, plain, with Liquid merge tags; nothing is appended to it. Schedule refuses a blank one,
+	// and a save one over the part limit, its links counted as short links while `linkTracking` is on.
+	Text string `json:"text"`
+	// Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose
+	// clicks record `sms.clicked` (ADR 0083).
+	LinkTracking bool `json:"linkTracking"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *SiteSmsBroadcastContentInput) GetChannel() SiteSmsBroadcastContentInputChannel {
+	return s.Channel
+}
+
+// GetText returns the value of Text.
+func (s *SiteSmsBroadcastContentInput) GetText() string {
+	return s.Text
+}
+
+// GetLinkTracking returns the value of LinkTracking.
+func (s *SiteSmsBroadcastContentInput) GetLinkTracking() bool {
+	return s.LinkTracking
+}
+
+// SetChannel sets the value of Channel.
+func (s *SiteSmsBroadcastContentInput) SetChannel(val SiteSmsBroadcastContentInputChannel) {
+	s.Channel = val
+}
+
+// SetText sets the value of Text.
+func (s *SiteSmsBroadcastContentInput) SetText(val string) {
+	s.Text = val
+}
+
+// SetLinkTracking sets the value of LinkTracking.
+func (s *SiteSmsBroadcastContentInput) SetLinkTracking(val bool) {
+	s.LinkTracking = val
+}
+
+// The Channel the content is for: the broadcast's own, which an update cannot change.
+type SiteSmsBroadcastContentInputChannel string
+
+const (
+	SiteSmsBroadcastContentInputChannelSMS SiteSmsBroadcastContentInputChannel = "sms"
+)
+
+// AllValues returns all SiteSmsBroadcastContentInputChannel values.
+func (SiteSmsBroadcastContentInputChannel) AllValues() []SiteSmsBroadcastContentInputChannel {
+	return []SiteSmsBroadcastContentInputChannel{
+		SiteSmsBroadcastContentInputChannelSMS,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteSmsBroadcastContentInputChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteSmsBroadcastContentInputChannelSMS:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteSmsBroadcastContentInputChannel) UnmarshalText(data []byte) error {
+	switch SiteSmsBroadcastContentInputChannel(data) {
+	case SiteSmsBroadcastContentInputChannelSMS:
+		*s = SiteSmsBroadcastContentInputChannelSMS
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // The longest text the SMS provider sends (Twilio: 1,600 characters in GSM-7, 700 in UCS-2).
 // Ref: #/components/schemas/SiteSmsLengthLimit
 type SiteSmsLengthLimit struct {
@@ -47014,6 +47379,236 @@ func (s *SiteTagsListOK) SetTotalPages(val int32) {
 
 // SiteTagsRemoveNoContent is response for SiteTagsRemove operation.
 type SiteTagsRemoveNoContent struct{}
+
+// Telegram's content of a broadcast as its editor holds it (ADR 0203).
+// Ref: #/components/schemas/SiteTelegramBroadcastContent
+type SiteTelegramBroadcastContent struct {
+	// The Channel the content is for: the broadcast's own, which an update cannot change.
+	Channel SiteTelegramBroadcastContentChannel `json:"channel"`
+	// The message text in Telegram's HTML subset (b, i, u, s, a, code, pre, tg-spoiler, blockquote) with
+	// Liquid merge tags, at most 4096 characters as written (Schedule refuses a longer one).
+	Text string `json:"text"`
+	// An https image sent with the message, the text being its caption of at most 1024 characters; empty
+	// for a text message.
+	ImageUrl string `json:"imageUrl"`
+	// Up to 8 link buttons under the message, one per row, in order.
+	Buttons []TelegramButton `json:"buttons"`
+	// Whether a link in the text unfolds a preview; no effect with an image.
+	LinkPreview bool `json:"linkPreview"`
+	// The label of an unsubscribe button under the message, up to 64 characters; empty for none. Pressing
+	// it is the person's Channel-wide Telegram opt-out.
+	UnsubscribeButton string `json:"unsubscribeButton"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *SiteTelegramBroadcastContent) GetChannel() SiteTelegramBroadcastContentChannel {
+	return s.Channel
+}
+
+// GetText returns the value of Text.
+func (s *SiteTelegramBroadcastContent) GetText() string {
+	return s.Text
+}
+
+// GetImageUrl returns the value of ImageUrl.
+func (s *SiteTelegramBroadcastContent) GetImageUrl() string {
+	return s.ImageUrl
+}
+
+// GetButtons returns the value of Buttons.
+func (s *SiteTelegramBroadcastContent) GetButtons() []TelegramButton {
+	return s.Buttons
+}
+
+// GetLinkPreview returns the value of LinkPreview.
+func (s *SiteTelegramBroadcastContent) GetLinkPreview() bool {
+	return s.LinkPreview
+}
+
+// GetUnsubscribeButton returns the value of UnsubscribeButton.
+func (s *SiteTelegramBroadcastContent) GetUnsubscribeButton() string {
+	return s.UnsubscribeButton
+}
+
+// SetChannel sets the value of Channel.
+func (s *SiteTelegramBroadcastContent) SetChannel(val SiteTelegramBroadcastContentChannel) {
+	s.Channel = val
+}
+
+// SetText sets the value of Text.
+func (s *SiteTelegramBroadcastContent) SetText(val string) {
+	s.Text = val
+}
+
+// SetImageUrl sets the value of ImageUrl.
+func (s *SiteTelegramBroadcastContent) SetImageUrl(val string) {
+	s.ImageUrl = val
+}
+
+// SetButtons sets the value of Buttons.
+func (s *SiteTelegramBroadcastContent) SetButtons(val []TelegramButton) {
+	s.Buttons = val
+}
+
+// SetLinkPreview sets the value of LinkPreview.
+func (s *SiteTelegramBroadcastContent) SetLinkPreview(val bool) {
+	s.LinkPreview = val
+}
+
+// SetUnsubscribeButton sets the value of UnsubscribeButton.
+func (s *SiteTelegramBroadcastContent) SetUnsubscribeButton(val string) {
+	s.UnsubscribeButton = val
+}
+
+// The Channel the content is for: the broadcast's own, which an update cannot change.
+type SiteTelegramBroadcastContentChannel string
+
+const (
+	SiteTelegramBroadcastContentChannelTelegram SiteTelegramBroadcastContentChannel = "telegram"
+)
+
+// AllValues returns all SiteTelegramBroadcastContentChannel values.
+func (SiteTelegramBroadcastContentChannel) AllValues() []SiteTelegramBroadcastContentChannel {
+	return []SiteTelegramBroadcastContentChannel{
+		SiteTelegramBroadcastContentChannelTelegram,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteTelegramBroadcastContentChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteTelegramBroadcastContentChannelTelegram:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteTelegramBroadcastContentChannel) UnmarshalText(data []byte) error {
+	switch SiteTelegramBroadcastContentChannel(data) {
+	case SiteTelegramBroadcastContentChannelTelegram:
+		*s = SiteTelegramBroadcastContentChannelTelegram
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Telegram's content of a broadcast as its editor holds it (ADR 0203).
+// Ref: #/components/schemas/SiteTelegramBroadcastContentInput
+type SiteTelegramBroadcastContentInput struct {
+	// The Channel the content is for: the broadcast's own, which an update cannot change.
+	Channel SiteTelegramBroadcastContentInputChannel `json:"channel"`
+	// The message text in Telegram's HTML subset (b, i, u, s, a, code, pre, tg-spoiler, blockquote) with
+	// Liquid merge tags, at most 4096 characters as written (Schedule refuses a longer one).
+	Text string `json:"text"`
+	// An https image sent with the message, the text being its caption of at most 1024 characters; empty
+	// for a text message.
+	ImageUrl string `json:"imageUrl"`
+	// Up to 8 link buttons under the message, one per row, in order.
+	Buttons []TelegramButtonInput `json:"buttons"`
+	// Whether a link in the text unfolds a preview; no effect with an image.
+	LinkPreview bool `json:"linkPreview"`
+	// The label of an unsubscribe button under the message, up to 64 characters; empty for none. Pressing
+	// it is the person's Channel-wide Telegram opt-out.
+	UnsubscribeButton string `json:"unsubscribeButton"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *SiteTelegramBroadcastContentInput) GetChannel() SiteTelegramBroadcastContentInputChannel {
+	return s.Channel
+}
+
+// GetText returns the value of Text.
+func (s *SiteTelegramBroadcastContentInput) GetText() string {
+	return s.Text
+}
+
+// GetImageUrl returns the value of ImageUrl.
+func (s *SiteTelegramBroadcastContentInput) GetImageUrl() string {
+	return s.ImageUrl
+}
+
+// GetButtons returns the value of Buttons.
+func (s *SiteTelegramBroadcastContentInput) GetButtons() []TelegramButtonInput {
+	return s.Buttons
+}
+
+// GetLinkPreview returns the value of LinkPreview.
+func (s *SiteTelegramBroadcastContentInput) GetLinkPreview() bool {
+	return s.LinkPreview
+}
+
+// GetUnsubscribeButton returns the value of UnsubscribeButton.
+func (s *SiteTelegramBroadcastContentInput) GetUnsubscribeButton() string {
+	return s.UnsubscribeButton
+}
+
+// SetChannel sets the value of Channel.
+func (s *SiteTelegramBroadcastContentInput) SetChannel(val SiteTelegramBroadcastContentInputChannel) {
+	s.Channel = val
+}
+
+// SetText sets the value of Text.
+func (s *SiteTelegramBroadcastContentInput) SetText(val string) {
+	s.Text = val
+}
+
+// SetImageUrl sets the value of ImageUrl.
+func (s *SiteTelegramBroadcastContentInput) SetImageUrl(val string) {
+	s.ImageUrl = val
+}
+
+// SetButtons sets the value of Buttons.
+func (s *SiteTelegramBroadcastContentInput) SetButtons(val []TelegramButtonInput) {
+	s.Buttons = val
+}
+
+// SetLinkPreview sets the value of LinkPreview.
+func (s *SiteTelegramBroadcastContentInput) SetLinkPreview(val bool) {
+	s.LinkPreview = val
+}
+
+// SetUnsubscribeButton sets the value of UnsubscribeButton.
+func (s *SiteTelegramBroadcastContentInput) SetUnsubscribeButton(val string) {
+	s.UnsubscribeButton = val
+}
+
+// The Channel the content is for: the broadcast's own, which an update cannot change.
+type SiteTelegramBroadcastContentInputChannel string
+
+const (
+	SiteTelegramBroadcastContentInputChannelTelegram SiteTelegramBroadcastContentInputChannel = "telegram"
+)
+
+// AllValues returns all SiteTelegramBroadcastContentInputChannel values.
+func (SiteTelegramBroadcastContentInputChannel) AllValues() []SiteTelegramBroadcastContentInputChannel {
+	return []SiteTelegramBroadcastContentInputChannel{
+		SiteTelegramBroadcastContentInputChannelTelegram,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteTelegramBroadcastContentInputChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteTelegramBroadcastContentInputChannelTelegram:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteTelegramBroadcastContentInputChannel) UnmarshalText(data []byte) error {
+	switch SiteTelegramBroadcastContentInputChannel(data) {
+	case SiteTelegramBroadcastContentInputChannelTelegram:
+		*s = SiteTelegramBroadcastContentInputChannelTelegram
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
 
 // SiteTemplatesDeleteNoContent is response for SiteTemplatesDelete operation.
 type SiteTemplatesDeleteNoContent struct{}
@@ -47624,6 +48219,77 @@ func (s *SiteUndoEmailChangeInput) GetToken() string {
 // SetToken sets the value of Token.
 func (s *SiteUndoEmailChangeInput) SetToken(val string) {
 	s.Token = val
+}
+
+// Request body for updating a draft broadcast: every field its editor writes, as the editor holds them
+// (ADR 0203).
+// Ref: #/components/schemas/SiteUpdateBroadcastInput
+type SiteUpdateBroadcastInput struct {
+	// The broadcast's `revision` the edit was made on (ADR 0119): the one it was read with.
+	Revision Revision `json:"revision"`
+	// Internal broadcast name.
+	Name Name `json:"name"`
+	// What the broadcast says, in the shape of its Channel.
+	Content SiteBroadcastContentInput `json:"content"`
+	// The segment the broadcast goes to; null while its audience is not chosen, which Send, Schedule and
+	// the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's
+	// condition taken then, and this names the segment only as where its audience came from. A change to
+	// an archived segment is refused with 422; the stored one written again is kept, archived or not.
+	SegmentId NilEntityId `json:"segmentId"`
+	// Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an
+	// archived integration, or to one of another Channel, is refused with 422; the stored one written
+	// again is kept.
+	IntegrationId NilEntityId `json:"integrationId"`
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteUpdateBroadcastInput) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetName returns the value of Name.
+func (s *SiteUpdateBroadcastInput) GetName() Name {
+	return s.Name
+}
+
+// GetContent returns the value of Content.
+func (s *SiteUpdateBroadcastInput) GetContent() SiteBroadcastContentInput {
+	return s.Content
+}
+
+// GetSegmentId returns the value of SegmentId.
+func (s *SiteUpdateBroadcastInput) GetSegmentId() NilEntityId {
+	return s.SegmentId
+}
+
+// GetIntegrationId returns the value of IntegrationId.
+func (s *SiteUpdateBroadcastInput) GetIntegrationId() NilEntityId {
+	return s.IntegrationId
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteUpdateBroadcastInput) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteUpdateBroadcastInput) SetName(val Name) {
+	s.Name = val
+}
+
+// SetContent sets the value of Content.
+func (s *SiteUpdateBroadcastInput) SetContent(val SiteBroadcastContentInput) {
+	s.Content = val
+}
+
+// SetSegmentId sets the value of SegmentId.
+func (s *SiteUpdateBroadcastInput) SetSegmentId(val NilEntityId) {
+	s.SegmentId = val
+}
+
+// SetIntegrationId sets the value of IntegrationId.
+func (s *SiteUpdateBroadcastInput) SetIntegrationId(val NilEntityId) {
+	s.IntegrationId = val
 }
 
 // Set up the confirmation email.
@@ -49477,82 +50143,6 @@ func (s *SkippedReasonCount) SetReason(val SkippedReason) {
 // SetCount sets the value of Count.
 func (s *SkippedReasonCount) SetCount(val int32) {
 	s.Count = val
-}
-
-// SMS's content of a Broadcast as stored.
-// Ref: #/components/schemas/SmsBroadcastContent
-type SmsBroadcastContent struct {
-	// The Channel the content is for.
-	Channel SmsBroadcastContentChannel `json:"channel"`
-	// The text, plain, with Liquid merge tags.
-	Text string `json:"text"`
-	// Whether each link of the text goes out as a short tracked link.
-	LinkTracking bool `json:"linkTracking"`
-}
-
-// GetChannel returns the value of Channel.
-func (s *SmsBroadcastContent) GetChannel() SmsBroadcastContentChannel {
-	return s.Channel
-}
-
-// GetText returns the value of Text.
-func (s *SmsBroadcastContent) GetText() string {
-	return s.Text
-}
-
-// GetLinkTracking returns the value of LinkTracking.
-func (s *SmsBroadcastContent) GetLinkTracking() bool {
-	return s.LinkTracking
-}
-
-// SetChannel sets the value of Channel.
-func (s *SmsBroadcastContent) SetChannel(val SmsBroadcastContentChannel) {
-	s.Channel = val
-}
-
-// SetText sets the value of Text.
-func (s *SmsBroadcastContent) SetText(val string) {
-	s.Text = val
-}
-
-// SetLinkTracking sets the value of LinkTracking.
-func (s *SmsBroadcastContent) SetLinkTracking(val bool) {
-	s.LinkTracking = val
-}
-
-// The Channel the content is for.
-type SmsBroadcastContentChannel string
-
-const (
-	SmsBroadcastContentChannelSMS SmsBroadcastContentChannel = "sms"
-)
-
-// AllValues returns all SmsBroadcastContentChannel values.
-func (SmsBroadcastContentChannel) AllValues() []SmsBroadcastContentChannel {
-	return []SmsBroadcastContentChannel{
-		SmsBroadcastContentChannelSMS,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SmsBroadcastContentChannel) MarshalText() ([]byte, error) {
-	switch s {
-	case SmsBroadcastContentChannelSMS:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SmsBroadcastContentChannel) UnmarshalText(data []byte) error {
-	switch SmsBroadcastContentChannel(data) {
-	case SmsBroadcastContentChannelSMS:
-		*s = SmsBroadcastContentChannelSMS
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 // SMS's content of a Broadcast (ADR 0078), the same Message content as an SMS step. On create an
@@ -51854,118 +52444,6 @@ func (s *TagLeafKind) UnmarshalText(data []byte) error {
 	}
 }
 
-// Telegram's content of a Broadcast as stored.
-// Ref: #/components/schemas/TelegramBroadcastContent
-type TelegramBroadcastContent struct {
-	// The Channel the content is for.
-	Channel TelegramBroadcastContentChannel `json:"channel"`
-	// The message text in Telegram's HTML subset, with Liquid merge tags.
-	Text string `json:"text"`
-	// The https image sent with the message, its caption being the text; null for a text message.
-	ImageUrl NilString `json:"imageUrl"`
-	// The link buttons under the message, one per row, in order.
-	Buttons []TelegramButton `json:"buttons"`
-	// Whether a link in the text unfolds a preview.
-	LinkPreview bool `json:"linkPreview"`
-	// The label of the unsubscribe button under the message; null for none.
-	UnsubscribeButton NilString `json:"unsubscribeButton"`
-}
-
-// GetChannel returns the value of Channel.
-func (s *TelegramBroadcastContent) GetChannel() TelegramBroadcastContentChannel {
-	return s.Channel
-}
-
-// GetText returns the value of Text.
-func (s *TelegramBroadcastContent) GetText() string {
-	return s.Text
-}
-
-// GetImageUrl returns the value of ImageUrl.
-func (s *TelegramBroadcastContent) GetImageUrl() NilString {
-	return s.ImageUrl
-}
-
-// GetButtons returns the value of Buttons.
-func (s *TelegramBroadcastContent) GetButtons() []TelegramButton {
-	return s.Buttons
-}
-
-// GetLinkPreview returns the value of LinkPreview.
-func (s *TelegramBroadcastContent) GetLinkPreview() bool {
-	return s.LinkPreview
-}
-
-// GetUnsubscribeButton returns the value of UnsubscribeButton.
-func (s *TelegramBroadcastContent) GetUnsubscribeButton() NilString {
-	return s.UnsubscribeButton
-}
-
-// SetChannel sets the value of Channel.
-func (s *TelegramBroadcastContent) SetChannel(val TelegramBroadcastContentChannel) {
-	s.Channel = val
-}
-
-// SetText sets the value of Text.
-func (s *TelegramBroadcastContent) SetText(val string) {
-	s.Text = val
-}
-
-// SetImageUrl sets the value of ImageUrl.
-func (s *TelegramBroadcastContent) SetImageUrl(val NilString) {
-	s.ImageUrl = val
-}
-
-// SetButtons sets the value of Buttons.
-func (s *TelegramBroadcastContent) SetButtons(val []TelegramButton) {
-	s.Buttons = val
-}
-
-// SetLinkPreview sets the value of LinkPreview.
-func (s *TelegramBroadcastContent) SetLinkPreview(val bool) {
-	s.LinkPreview = val
-}
-
-// SetUnsubscribeButton sets the value of UnsubscribeButton.
-func (s *TelegramBroadcastContent) SetUnsubscribeButton(val NilString) {
-	s.UnsubscribeButton = val
-}
-
-// The Channel the content is for.
-type TelegramBroadcastContentChannel string
-
-const (
-	TelegramBroadcastContentChannelTelegram TelegramBroadcastContentChannel = "telegram"
-)
-
-// AllValues returns all TelegramBroadcastContentChannel values.
-func (TelegramBroadcastContentChannel) AllValues() []TelegramBroadcastContentChannel {
-	return []TelegramBroadcastContentChannel{
-		TelegramBroadcastContentChannelTelegram,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s TelegramBroadcastContentChannel) MarshalText() ([]byte, error) {
-	switch s {
-	case TelegramBroadcastContentChannelTelegram:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *TelegramBroadcastContentChannel) UnmarshalText(data []byte) error {
-	switch TelegramBroadcastContentChannel(data) {
-	case TelegramBroadcastContentChannelTelegram:
-		*s = TelegramBroadcastContentChannelTelegram
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // Telegram's content of a Broadcast (ADR 0078), the same Message content as a Telegram step. On create
 // an omitted field takes its default (an empty text, no image, no buttons, the link preview on, no
 // unsubscribe button); on update an omitted field keeps its value.
@@ -53655,73 +54133,6 @@ func (s *UpdateAutomationInput) SetGoalEvent(val OptNilEventMatcherInput) {
 // SetSteps sets the value of Steps.
 func (s *UpdateAutomationInput) SetSteps(val OptAutomationPathInput) {
 	s.Steps = val
-}
-
-// Request body for updating a draft broadcast: an omitted field keeps its value, null clears it.
-// Ref: #/components/schemas/UpdateBroadcastInput
-type UpdateBroadcastInput struct {
-	// The broadcast's `revision` the edit was made on (ADR 0119): the one it was read with.
-	Revision Revision `json:"revision"`
-	// Internal broadcast name.
-	Name OptName `json:"name"`
-	// What the broadcast says; its `channel` must be the broadcast's own (422 otherwise). Omitted keeps
-	// the content.
-	Content OptBroadcastContentInput `json:"content"`
-	// The segment the broadcast goes to. An archived segment is refused with 422.
-	SegmentId OptEntityId `json:"segmentId"`
-	// Sending integration, of the broadcast's Channel; null means the Channel's default. An archived
-	// integration, or one of another Channel, is refused with 422.
-	IntegrationId OptNilEntityId `json:"integrationId"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *UpdateBroadcastInput) GetRevision() Revision {
-	return s.Revision
-}
-
-// GetName returns the value of Name.
-func (s *UpdateBroadcastInput) GetName() OptName {
-	return s.Name
-}
-
-// GetContent returns the value of Content.
-func (s *UpdateBroadcastInput) GetContent() OptBroadcastContentInput {
-	return s.Content
-}
-
-// GetSegmentId returns the value of SegmentId.
-func (s *UpdateBroadcastInput) GetSegmentId() OptEntityId {
-	return s.SegmentId
-}
-
-// GetIntegrationId returns the value of IntegrationId.
-func (s *UpdateBroadcastInput) GetIntegrationId() OptNilEntityId {
-	return s.IntegrationId
-}
-
-// SetRevision sets the value of Revision.
-func (s *UpdateBroadcastInput) SetRevision(val Revision) {
-	s.Revision = val
-}
-
-// SetName sets the value of Name.
-func (s *UpdateBroadcastInput) SetName(val OptName) {
-	s.Name = val
-}
-
-// SetContent sets the value of Content.
-func (s *UpdateBroadcastInput) SetContent(val OptBroadcastContentInput) {
-	s.Content = val
-}
-
-// SetSegmentId sets the value of SegmentId.
-func (s *UpdateBroadcastInput) SetSegmentId(val OptEntityId) {
-	s.SegmentId = val
-}
-
-// SetIntegrationId sets the value of IntegrationId.
-func (s *UpdateBroadcastInput) SetIntegrationId(val OptNilEntityId) {
-	s.IntegrationId = val
 }
 
 // Request body for updating a custom field: its key never changes.

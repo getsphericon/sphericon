@@ -1,3 +1,4 @@
+import { pickBy } from 'es-toolkit'
 import * as z from 'zod'
 
 // Loaded resources can omit edited fields or carry null for a cleared value. Fields outside
@@ -13,11 +14,34 @@ type Loaded<TValue> = TValue extends readonly unknown[]
     ? ResourceValues<TValue>
     : TValue
 
-export interface ResourceFormSchema<TPayload, TValues extends object> {
-  blank: TValues
-  create: z.ZodType<TPayload, TValues>
+// What an edit needs of a form schema: the form's values of a loaded resource, and the update
+// schema that validates them and makes the request body.
+export interface ResourceEditSchema<TPayload, TValues extends object> {
   update: z.ZodType<TPayload, TValues>
   toValues: (resource: ResourceValues<TPayload>) => TValues
+}
+
+export interface ResourceFormSchema<TPayload, TValues extends object> extends ResourceEditSchema<
+  TPayload,
+  TValues
+> {
+  blank: TValues
+  create: z.ZodType<TPayload, TValues>
+}
+
+// The edit schema of a resource the console edits as it is (ADR 0203): its `/site` update takes
+// the fields its response carries, in the same shape, so the form's values are those fields as
+// read and a Save sends them as they are. The revision is the editor session's to add.
+export function resourceAsItIs<TPayload, TValues extends object>(
+  update: z.ZodType<TPayload, TValues> & { shape: object },
+): ResourceEditSchema<TPayload, TValues> {
+  const fields = new Set(Object.keys(update.shape))
+  // A response carries every field it has (ADR 0197), so the picked fields are the values.
+  const values = z.custom<TValues>((value) => typeof value === 'object' && value !== null)
+  return {
+    update,
+    toValues: (resource) => values.parse(pickBy(resource, (_, field) => fields.has(field))),
+  }
 }
 
 // Typed editor values meet the generated request schema here. Initial values describe the

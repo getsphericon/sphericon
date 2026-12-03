@@ -1,7 +1,7 @@
 import { hashKey } from '@tanstack/react-query'
 
 import type { EditorAdapter, EditorOperation, EditorReceipt } from '../editing/editorSession.ts'
-import type { ResourceFormSchema, ResourceValues } from './resourceFormSchema.ts'
+import type { ResourceEditSchema, ResourceValues } from './resourceFormSchema.ts'
 
 interface ResourcePath {
   workspaceId: string
@@ -97,9 +97,9 @@ export function resourceEditorAdapter<
   operations,
 }: {
   id: string
-  schema: ResourceFormSchema<TPayload, TValues>
+  schema: ResourceEditSchema<TPayload, TValues>
   updateSchema?:
-    | ((stored: TResource) => ResourceFormSchema<TPayload, TValues>['update'])
+    | ((stored: TResource) => ResourceEditSchema<TPayload, TValues>['update'])
     | undefined
   // The edited values of a resource whose fields are not at its top level.
   editedValues?: ((resource: TResource) => ResourceValues<TPayload>) | undefined

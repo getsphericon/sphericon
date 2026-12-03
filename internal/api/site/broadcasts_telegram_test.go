@@ -70,9 +70,11 @@ func TestSiteTelegramBroadcastRefusesAnEmailIntegrationAndAContentOfTheOtherChan
 		SegmentId:     siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	}, params)
 	require.NoError(t, err)
-	_, asEmail := c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(b.ID))),
-		Content: testhelper.SiteEmailEdit(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Elsewhere")}),
-	}, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: b.ID})
+	_, asEmail := c.SiteBroadcastsUpdate(ctx, testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, int64(b.ID), func(in *siteapi.SiteUpdateBroadcastInput) {
+		in.Content = siteapi.SiteBroadcastContentInput{OneOf: siteapi.NewSiteEmailBroadcastContentInputSiteBroadcastContentInputSum(siteapi.SiteEmailBroadcastContentInput{
+			Channel: siteapi.SiteEmailBroadcastContentInputChannelEmail, Subject: "Elsewhere", Doc: siteapi.NilEditorDocument{Null: true},
+		})}
+	}), siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: b.ID})
 
 	testhelper.SiteRefusal(t, onEmail, http.StatusUnprocessableEntity, "an email Integration never sends a Telegram Broadcast")
 	testhelper.SiteRefusal(t, asEmail, http.StatusUnprocessableEntity, "a Broadcast is never converted to another Channel")
@@ -115,9 +117,9 @@ func TestSiteTelegramBroadcastScheduleChecksTheRouteAndTheWrittenLengthAndHasNoT
 	assert.Empty(t, env.CustomerMail.Messages(), "no Test send went out")
 }
 
-// The Message content of a step is the Broadcast's: it is stored and read back whole, an edit that
-// leaves a field out keeps it, and a blank image, an empty list of buttons and a blank unsubscribe
-// label remove theirs.
+// The Message content of a step is the Broadcast's: it is stored and read back whole, an edit
+// writes back the fields as read unchanged, and a blank image, an empty list of buttons and a blank
+// unsubscribe label remove theirs.
 func TestSiteTelegramBroadcastCarriesTheMessageContentOfAStep(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
@@ -136,42 +138,44 @@ func TestSiteTelegramBroadcastCarriesTheMessageContentOfAStep(t *testing.T) {
 		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	}, siteapi.SiteBroadcastsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
-	read := func() siteapi.TelegramBroadcastContent {
+	read := func() siteapi.SiteTelegramBroadcastContent {
 		b, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.AcmeID, ID: made.ID})
 		require.NoError(t, err)
 		return testhelper.SiteTelegramOf(b)
 	}
-	edit := func(in siteapi.TelegramBroadcastContentInput) error {
-		_, err := c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(made.ID))), Content: testhelper.SiteTelegramContentEdit(in)},
-			siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: made.ID})
+	edit := func(change func(*siteapi.SiteTelegramBroadcastContentInput)) error {
+		_, err := c.SiteBroadcastsUpdate(ctx, testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, int64(made.ID), func(in *siteapi.SiteUpdateBroadcastInput) {
+			change(testhelper.SiteTelegramIn(in))
+		}), siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: made.ID})
 		return err
 	}
 
 	stored := read()
-	assert.Equal(t, "https://cdn.example.com/a.png", stored.ImageUrl.Value)
+	assert.Equal(t, "https://cdn.example.com/a.png", stored.ImageUrl)
 	assert.Equal(t, []siteapi.TelegramButton{{Label: "Open", URL: "https://example.com/a"}}, stored.Buttons)
 	assert.False(t, stored.LinkPreview)
-	assert.Equal(t, "Stop", stored.UnsubscribeButton.Value)
+	assert.Equal(t, "Stop", stored.UnsubscribeButton)
 
-	require.NoError(t, edit(siteapi.TelegramBroadcastContentInput{Text: siteapi.NewOptString("Hello")}))
+	require.NoError(t, edit(func(in *siteapi.SiteTelegramBroadcastContentInput) { in.Text = "Hello" }))
 	kept := read()
 	assert.Equal(t, "Hello", kept.Text)
-	assert.Equal(t, stored.ImageUrl, kept.ImageUrl, "a field left out keeps its value")
+	assert.Equal(t, stored.ImageUrl, kept.ImageUrl, "a field written back as read keeps its value")
 	assert.Equal(t, stored.Buttons, kept.Buttons)
 	assert.False(t, kept.LinkPreview)
 
-	require.NoError(t, edit(siteapi.TelegramBroadcastContentInput{
-		ImageUrl: siteapi.NewOptString(""), Buttons: []siteapi.TelegramButtonInput{}, LinkPreview: siteapi.NewOptBool(true),
-		UnsubscribeButton: siteapi.NewOptString(" "),
+	require.NoError(t, edit(func(in *siteapi.SiteTelegramBroadcastContentInput) {
+		in.ImageUrl, in.Buttons, in.LinkPreview, in.UnsubscribeButton = "", []siteapi.TelegramButtonInput{}, true, " "
 	}))
 	cleared := read()
-	assert.Empty(t, cleared.ImageUrl.Value, "a blank image removes it")
+	assert.Empty(t, cleared.ImageUrl, "a blank image removes it")
 	assert.Empty(t, cleared.Buttons)
 	assert.True(t, cleared.LinkPreview)
-	assert.Empty(t, cleared.UnsubscribeButton.Value, "a blank label removes the button")
+	assert.Empty(t, cleared.UnsubscribeButton, "a blank label removes the button")
 
-	badImage := edit(siteapi.TelegramBroadcastContentInput{ImageUrl: siteapi.NewOptString("http://example.com/a.png")})
-	badButton := edit(siteapi.TelegramBroadcastContentInput{Buttons: buttonsOf(siteapi.TelegramButtonInput{Label: "x", URL: "javascript:1"})})
+	badImage := edit(func(in *siteapi.SiteTelegramBroadcastContentInput) { in.ImageUrl = "http://example.com/a.png" })
+	badButton := edit(func(in *siteapi.SiteTelegramBroadcastContentInput) {
+		in.Buttons = []siteapi.TelegramButtonInput{{Label: "x", URL: "javascript:1"}}
+	})
 	testhelper.SiteRefusal(t, badImage, http.StatusUnprocessableEntity, "an image is an https URL")
 	testhelper.SiteRefusal(t, badButton, http.StatusUnprocessableEntity, "a button URL is http or https")
 }

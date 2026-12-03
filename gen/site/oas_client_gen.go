@@ -456,7 +456,8 @@ type Invoker interface {
 	//
 	// What sending or scheduling the broadcast would approve (ADR 0132): every author of a change to it
 	// since it was last scheduled or sent, and the revision that was read on. It warns and never blocks:
-	// Send and Schedule do not need it read.
+	// Send and Schedule do not need it read. A draft whose audience is not chosen has no review: it is a
+	// 422 naming `segmentId`, as Send and Schedule would be (ADR 0203).
 	//
 	// GET /workspaces/{workspaceId}/broadcasts/{id}/review
 	SiteBroadcastsReview(ctx context.Context, params SiteBroadcastsReviewParams) (*BroadcastReview, error)
@@ -503,7 +504,7 @@ type Invoker interface {
 	// Update a resource from the site UI.
 	//
 	// PUT /workspaces/{workspaceId}/broadcasts/{id}
-	SiteBroadcastsUpdate(ctx context.Context, request *UpdateBroadcastInput, params SiteBroadcastsUpdateParams) (*SiteBroadcastResource, error)
+	SiteBroadcastsUpdate(ctx context.Context, request *SiteUpdateBroadcastInput, params SiteBroadcastsUpdateParams) (*SiteBroadcastResource, error)
 	// SiteCapturedMessagesDelete invokes SiteCapturedMessages_delete operation.
 	//
 	// Delete one Captured message. Every member may delete.
@@ -9900,7 +9901,8 @@ func (c *Client) sendSiteBroadcastsOutsideWindow(ctx context.Context, request *S
 //
 // What sending or scheduling the broadcast would approve (ADR 0132): every author of a change to it
 // since it was last scheduled or sent, and the revision that was read on. It warns and never blocks:
-// Send and Schedule do not need it read.
+// Send and Schedule do not need it read. A draft whose audience is not chosen has no review: it is a
+// 422 naming `segmentId`, as Send and Schedule would be (ADR 0203).
 //
 // GET /workspaces/{workspaceId}/broadcasts/{id}/review
 func (c *Client) SiteBroadcastsReview(ctx context.Context, params SiteBroadcastsReviewParams) (*BroadcastReview, error) {
@@ -10711,12 +10713,12 @@ func (c *Client) sendSiteBroadcastsUnarchive(ctx context.Context, params SiteBro
 // Update a resource from the site UI.
 //
 // PUT /workspaces/{workspaceId}/broadcasts/{id}
-func (c *Client) SiteBroadcastsUpdate(ctx context.Context, request *UpdateBroadcastInput, params SiteBroadcastsUpdateParams) (*SiteBroadcastResource, error) {
+func (c *Client) SiteBroadcastsUpdate(ctx context.Context, request *SiteUpdateBroadcastInput, params SiteBroadcastsUpdateParams) (*SiteBroadcastResource, error) {
 	res, err := c.sendSiteBroadcastsUpdate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSiteBroadcastsUpdate(ctx context.Context, request *UpdateBroadcastInput, params SiteBroadcastsUpdateParams) (res *SiteBroadcastResource, err error) {
+func (c *Client) sendSiteBroadcastsUpdate(ctx context.Context, request *SiteUpdateBroadcastInput, params SiteBroadcastsUpdateParams) (res *SiteBroadcastResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteBroadcasts_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),

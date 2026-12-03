@@ -721,7 +721,6 @@ export default interface Resources {
         "create": "Create a segment",
         "description": "To send to everyone, choose a segment with no conditions",
         "label": "Audience",
-        "missing": "Choose who it goes to before it goes out",
         "placeholder": "Choose a segment",
         "segment": "Audience: segment {{name}}"
       },
@@ -757,7 +756,6 @@ export default interface Resources {
         "modeNow": "Now",
         "name": "Name",
         "send": "Send",
-        "sendAtMissing": "Pick the time it goes out",
         "sendAtNone": "Pick a time",
         "sendNow": "Right away, once you confirm",
         "subject": "Subject",

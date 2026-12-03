@@ -30,7 +30,7 @@ func TestSiteBroadcastsSaveADocumentWithItsBody(t *testing.T) {
 	res := created
 	assert.Contains(t, testhelper.SiteEmailOf(res).Body, "Hello {{ first_name }}")
 	assert.False(t, testhelper.SiteEmailOf(res).Doc.Null, "the response carries the document")
-	assert.Equal(t, emaildoc.EditorVersion(), testhelper.SiteEmailOf(res).EditorVersion.Value)
+	assert.Equal(t, emaildoc.EditorVersion(), res.EditorVersion.Value)
 
 	row := env.DB.Broadcast.GetX(ctx, int64(res.ID))
 	assert.Equal(t, testhelper.SiteEmailOf(res).Body, *row.Body)
@@ -38,26 +38,30 @@ func TestSiteBroadcastsSaveADocumentWithItsBody(t *testing.T) {
 	require.NotNil(t, row.EditorVersion)
 
 	// Saving another document rebuilds the body.
-	updated, err := c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(res.ID))),
-		Content: testhelper.SiteEmailEdit(siteapi.EmailBroadcastContentInput{Doc: siteapi.NewOptEditorDocument(testhelper.ParagraphDoc("Second"))}),
-	}, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: workspaceID, ID: res.ID})
+	updated, err := c.SiteBroadcastsUpdate(ctx, testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, int64(res.ID), func(in *siteapi.SiteUpdateBroadcastInput) {
+		testhelper.SiteEmailIn(in).Doc = siteapi.NewNilEditorDocument(testhelper.ParagraphDoc("Second"))
+	}), siteapi.SiteBroadcastsUpdateParams{WorkspaceId: workspaceID, ID: res.ID})
 	require.NoError(t, err)
 	upd := updated
 	assert.Contains(t, testhelper.SiteEmailOf(upd).Body, "Second")
 	assert.NotContains(t, testhelper.SiteEmailOf(upd).Body, "Hello")
 
-	// A name-only write leaves the document alone.
-	_, err = c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(res.ID))), Name: siteapi.NewOptName("Renamed")},
-		siteapi.SiteBroadcastsUpdateParams{WorkspaceId: workspaceID, ID: res.ID})
+	// A rename writes the document back as read: it stays.
+	_, err = c.SiteBroadcastsUpdate(ctx, testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, int64(res.ID), func(in *siteapi.SiteUpdateBroadcastInput) {
+		in.Name = "Renamed"
+	}), siteapi.SiteBroadcastsUpdateParams{WorkspaceId: workspaceID, ID: res.ID})
 	require.NoError(t, err)
 	assert.NotEmpty(t, env.DB.Broadcast.GetX(ctx, int64(res.ID)).Doc)
 
-	// A body-only write clears the document and its editor version.
-	cleared, err := c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(res.ID))), Content: testhelper.SiteEmailEdit(siteapi.EmailBroadcastContentInput{Body: siteapi.NewOptString("<p>Plain</p>")})},
-		siteapi.SiteBroadcastsUpdateParams{WorkspaceId: workspaceID, ID: res.ID})
+	// A null document writes the body as HTML and clears the document and its editor version.
+	cleared, err := c.SiteBroadcastsUpdate(ctx, testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, int64(res.ID), func(in *siteapi.SiteUpdateBroadcastInput) {
+		testhelper.SiteEmailIn(in).Body = "<p>Plain</p>"
+		testhelper.SiteEmailIn(in).Doc = siteapi.NilEditorDocument{Null: true}
+	}), siteapi.SiteBroadcastsUpdateParams{WorkspaceId: workspaceID, ID: res.ID})
 	require.NoError(t, err)
 	clr := cleared
 	assert.True(t, testhelper.SiteEmailOf(clr).Doc.Null, "the response carries no document")
+	assert.True(t, clr.EditorVersion.Null)
 	row = env.DB.Broadcast.GetX(ctx, int64(res.ID))
 	assert.Empty(t, row.Doc)
 	assert.Nil(t, row.EditorVersion)
@@ -85,17 +89,19 @@ func TestSiteBroadcastsRefuseADocumentThatCannotBeRendered(t *testing.T) {
 	stored := env.DB.Broadcast.Query().Where(broadcast.Name("Bad")).IDsX(ctx)
 	assert.Empty(t, stored, "nothing is stored")
 
-	_, err = c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(idStr(fixtures.BroadcastDraftID)))),
-		Name:    siteapi.NewOptName("Renamed"),
-		Content: testhelper.SiteEmailEdit(siteapi.EmailBroadcastContentInput{Doc: siteapi.NewOptEditorDocument(map[string]jx.Raw{"type": jx.Raw(`"nope"`)})}),
-	}, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: workspaceID, ID: idStr(fixtures.BroadcastDraftID)})
+	_, err = c.SiteBroadcastsUpdate(ctx, testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateBroadcastInput) {
+		in.Name = "Renamed"
+		testhelper.SiteEmailIn(in).Doc = siteapi.NewNilEditorDocument(map[string]jx.Raw{"type": jx.Raw(`"nope"`)})
+	}), siteapi.SiteBroadcastsUpdateParams{WorkspaceId: workspaceID, ID: idStr(fixtures.BroadcastDraftID)})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	after := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 	assert.Equal(t, draft.Name, after.Name, "nothing is stored")
 	assert.Equal(t, draft.Body, after.Body)
 }
 
-func TestSiteBroadcastsRefuseABodyAndADocumentTogether(t *testing.T) {
+// A create carries a body or a document, never both. An update writes the content whole (ADR 0203),
+// so it carries both: the document wins and the body is rendered from it.
+func TestSiteBroadcastsBodyBesideADocument(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
@@ -107,10 +113,14 @@ func TestSiteBroadcastsRefuseABodyAndADocumentTogether(t *testing.T) {
 	}, siteapi.SiteBroadcastsCreateParams{WorkspaceId: fixtures.AcmeID})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 
-	_, err = c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(idStr(fixtures.BroadcastDraftID)))),
-		Content: testhelper.SiteEmailEdit(siteapi.EmailBroadcastContentInput{Body: siteapi.NewOptString("<p>x</p>"), Doc: siteapi.NewOptEditorDocument(testhelper.ParagraphDoc("x"))}),
-	}, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	res, err := c.SiteBroadcastsUpdate(ctx, testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateBroadcastInput) {
+		testhelper.SiteEmailIn(in).Body = "<p>Stale body</p>"
+		testhelper.SiteEmailIn(in).Doc = siteapi.NewNilEditorDocument(testhelper.ParagraphDoc("From the document"))
+	}), siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)})
+	require.NoError(t, err)
+	assert.Contains(t, testhelper.SiteEmailOf(res).Body, "From the document")
+	assert.NotContains(t, testhelper.SiteEmailOf(res).Body, "Stale body")
+	assert.False(t, testhelper.SiteEmailOf(res).Doc.Null, "the document is stored")
 }
 
 func TestSiteBroadcastsWithoutADocumentStayHTMLOnly(t *testing.T) {

@@ -361,7 +361,7 @@ func encodeSiteBroadcastsTestSendRequest(
 }
 
 func encodeSiteBroadcastsUpdateRequest(
-	req *UpdateBroadcastInput,
+	req *SiteUpdateBroadcastInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

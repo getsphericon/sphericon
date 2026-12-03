@@ -37938,10 +37938,12 @@ type UpdateBroadcastInput struct {
 	// What the broadcast says; its `channel` must be the broadcast's own (422 otherwise). Omitted keeps
 	// the content.
 	Content OptBroadcastContentInput `json:"content"`
-	// The segment the broadcast goes to. An archived segment is refused with 422.
+	// The segment the broadcast goes to. A change to an archived segment is refused with 422; the stored
+	// one written again is kept, archived or not.
 	SegmentId OptEntityId `json:"segmentId"`
-	// Sending integration, of the broadcast's Channel; null means the Channel's default. An archived
-	// integration, or one of another Channel, is refused with 422.
+	// Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an
+	// archived integration, or to one of another Channel, is refused with 422; the stored one written
+	// again is kept.
 	IntegrationId OptNilEntityId `json:"integrationId"`
 }
 

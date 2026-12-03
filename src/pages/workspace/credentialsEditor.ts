@@ -14,8 +14,6 @@ function credentialsEditorOf(variant: CredentialsVariant) {
   return defineModalEditor({
     editorId: `credentialsEditor-${variant.kind}${variant.compatible ? '-compatible' : ''}`,
     schema: {
-      blank: INITIAL_VALUES,
-      create: schema,
       update: schema,
       toValues: () => INITIAL_VALUES,
     },

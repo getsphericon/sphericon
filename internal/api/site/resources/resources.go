@@ -444,11 +444,11 @@ type Converter interface {
 	// goverter:map . Content | broadcastContent
 	BroadcastDetailToResource(source *ent.Broadcast) siteapi.SiteBroadcastDetail
 	// The email content of an email Broadcast, the arm of its content that broadcastContent wraps.
-	EmailBroadcastContentToResource(source *ent.Broadcast) siteapi.EmailBroadcastContent
+	EmailBroadcastContentToResource(source *ent.Broadcast) siteapi.SiteEmailBroadcastContent
 	// The Telegram content of a Telegram Broadcast, the arm of its content that broadcastContent wraps.
-	TelegramBroadcastContentToResource(source *ent.Broadcast) siteapi.TelegramBroadcastContent
+	TelegramBroadcastContentToResource(source *ent.Broadcast) siteapi.SiteTelegramBroadcastContent
 	// The SMS content of an SMS Broadcast, the arm of its content that broadcastContent wraps.
-	SmsBroadcastContentToResource(source *ent.Broadcast) siteapi.SmsBroadcastContent
+	SmsBroadcastContentToResource(source *ent.Broadcast) siteapi.SiteSmsBroadcastContent
 
 	// A Broadcast's delivery figures as its Channel reports them: a figure it does not report is
 	// null. The rates are ratios in [0,1].
@@ -1265,31 +1265,31 @@ func nilFloat32(v *float32) siteapi.NilFloat32 {
 
 // broadcastContent is a Broadcast's content in the arm of its Channel: a oneOf is beyond
 // goverter, so only the switch is written here.
-func broadcastContent(c Converter, b *ent.Broadcast) siteapi.BroadcastContent {
+func broadcastContent(c Converter, b *ent.Broadcast) siteapi.SiteBroadcastContent {
 	switch b.Channel {
 	case channels.Email:
-		return siteapi.BroadcastContent{OneOf: siteapi.NewEmailBroadcastContentBroadcastContentSum(c.EmailBroadcastContentToResource(b))}
+		return siteapi.SiteBroadcastContent{OneOf: siteapi.NewSiteEmailBroadcastContentSiteBroadcastContentSum(c.EmailBroadcastContentToResource(b))}
 	case channels.Telegram:
-		return siteapi.BroadcastContent{OneOf: siteapi.NewTelegramBroadcastContentBroadcastContentSum(c.TelegramBroadcastContentToResource(b))}
+		return siteapi.SiteBroadcastContent{OneOf: siteapi.NewSiteTelegramBroadcastContentSiteBroadcastContentSum(c.TelegramBroadcastContentToResource(b))}
 	case channels.SMS:
-		return siteapi.BroadcastContent{OneOf: siteapi.NewSmsBroadcastContentBroadcastContentSum(c.SmsBroadcastContentToResource(b))}
+		return siteapi.SiteBroadcastContent{OneOf: siteapi.NewSiteSmsBroadcastContentSiteBroadcastContentSum(c.SmsBroadcastContentToResource(b))}
 	}
-	return siteapi.BroadcastContent{}
+	return siteapi.SiteBroadcastContent{}
 }
 
 // smsContentChannel is the discriminator of SMS's content arm.
-func smsContentChannel(channels.Channel) siteapi.SmsBroadcastContentChannel {
-	return siteapi.SmsBroadcastContentChannelSMS
+func smsContentChannel(channels.Channel) siteapi.SiteSmsBroadcastContentChannel {
+	return siteapi.SiteSmsBroadcastContentChannelSMS
 }
 
 // telegramContentChannel is the discriminator of Telegram's content arm.
-func telegramContentChannel(channels.Channel) siteapi.TelegramBroadcastContentChannel {
-	return siteapi.TelegramBroadcastContentChannelTelegram
+func telegramContentChannel(channels.Channel) siteapi.SiteTelegramBroadcastContentChannel {
+	return siteapi.SiteTelegramBroadcastContentChannelTelegram
 }
 
 // emailContentChannel is the discriminator of email's content arm.
-func emailContentChannel(channels.Channel) siteapi.EmailBroadcastContentChannel {
-	return siteapi.EmailBroadcastContentChannelEmail
+func emailContentChannel(channels.Channel) siteapi.SiteEmailBroadcastContentChannel {
+	return siteapi.SiteEmailBroadcastContentChannelEmail
 }
 
 // jsonObject renders a stored JSON object (custom fields, event properties): absent when it has

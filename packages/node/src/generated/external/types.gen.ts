@@ -9117,11 +9117,11 @@ export type UpdateBroadcastInput = {
    */
   content?: BroadcastContentInput;
   /**
-   * The segment the broadcast goes to. An archived segment is refused with 422.
+   * The segment the broadcast goes to. A change to an archived segment is refused with 422; the stored one written again is kept, archived or not.
    */
   segmentId?: EntityId;
   /**
-   * Sending integration, of the broadcast's Channel; null means the Channel's default. An archived integration, or one of another Channel, is refused with 422.
+   * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
    */
   integrationId?: EntityId | null;
 };

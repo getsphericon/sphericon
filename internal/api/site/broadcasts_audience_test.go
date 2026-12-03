@@ -14,7 +14,8 @@ import (
 )
 
 // The console creates a draft before its audience is chosen (ADR 0202): it names no Segment,
-// Schedule refuses it, and the edit that names the Segment of all contacts lets it be scheduled.
+// Schedule and the review refuse it under segmentId, and the edit that names the Segment of all
+// contacts lets it be scheduled.
 func TestSiteBroadcastCreatedWithoutAnAudienceIsScheduledOnceChosen(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
@@ -34,15 +35,42 @@ func TestSiteBroadcastCreatedWithoutAnAudienceIsScheduledOnceChosen(t *testing.T
 	}
 
 	refusedErr := schedule(created.Revision)
-	chosen, err := c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{
-		Revision:  created.Revision,
-		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
-	}, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
+	_, reviewErr := c.SiteBroadcastsReview(ctx, siteapi.SiteBroadcastsReviewParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
+	chosen, err := c.SiteBroadcastsUpdate(ctx, testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, int64(created.ID), func(in *siteapi.SiteUpdateBroadcastInput) {
+		in.SegmentId = siteapi.NewNilEntityId(fixtures.SegmentAllContactsAcmeID)
+	}), siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
 	require.NoError(t, err)
 
 	refused := testhelper.SiteRefusal(t, refusedErr, http.StatusUnprocessableEntity)
 	assert.Contains(t, refused.Detail.Or(""), "choose the segment the broadcast goes to")
+	assert.Contains(t, refused.Errors.Or(nil), "segmentId", "the refusal is placed on segmentId")
+	reviewRefused := testhelper.SiteRefusal(t, reviewErr, http.StatusUnprocessableEntity)
+	assert.Contains(t, reviewRefused.Errors.Or(nil), "segmentId")
 	require.NoError(t, schedule(chosen.Revision))
+}
+
+// A null segmentId unchooses a draft's audience (ADR 0202, ADR 0203): the editor writes the
+// Broadcast whole, so clearing the audience field clears the Segment, and Schedule then refuses it
+// under segmentId.
+func TestSiteBroadcastAudienceIsUnchosenByANullSegment(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)}
+
+	unchosen, err := c.SiteBroadcastsUpdate(ctx, testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateBroadcastInput) {
+		require.False(t, in.SegmentId.Null, "the draft has a chosen audience")
+		in.SegmentId = siteapi.NilEntityId{Null: true}
+	}), params)
+	require.NoError(t, err)
+	assert.True(t, unchosen.SegmentId.Null)
+
+	_, err = c.SiteBroadcastsSchedule(ctx, &siteapi.ScheduleBroadcastInput{
+		Revision:    unchosen.Revision,
+		ScheduledAt: siteapi.Timestamp(time.Now().Add(time.Hour)),
+	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: fixtures.AcmeID, ID: params.ID})
+	refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	assert.Contains(t, refused.Errors.Or(nil), "segmentId")
 }
 
 // Schedule answers the Recipients the Broadcast would take at that moment (ADR 0149): the figure

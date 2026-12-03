@@ -40,6 +40,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/emaildoc"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -360,12 +361,15 @@ var (
 	// the Condition it copied no longer compiles (ErrNoAudience). Its plan would fail it, so it is
 	// not scheduled; the refusal names the reason.
 	ErrAudienceUncountable = validation.Refuse("broadcasts: the audience cannot be counted", i18n.ErrorsBroadcastAudienceUncountable)
-	// ErrAudienceNotChosen: a draft leaves draft before its Segment is chosen (ADR 0202). It is not
-	// scheduled or sent: it names nobody.
-	ErrAudienceNotChosen = validation.Refuse("broadcasts: the audience is not chosen", i18n.ErrorsBroadcastAudienceNotChosen)
+	// ErrAudienceNotChosen: a draft leaves draft, or is reviewed to, before its Segment is chosen
+	// (ADR 0202). It is not scheduled or sent: it names nobody. The refusal names the Broadcast's
+	// segmentId even where the request carries none (Send, Schedule, the review), so the editor
+	// places it on its field (ADR 0203).
+	ErrAudienceNotChosen = validation.RefuseField(fieldname.SegmentID, "broadcasts: the audience is not chosen", i18n.ErrorsBroadcastAudienceNotChosen)
 	// ErrSegmentArchived: a draft leaving draft, or a write that sets the Segment, names an archived
-	// Segment, which takes no part in new work (ADR 0100); the refusal names it.
-	ErrSegmentArchived = validation.Refuse("broadcasts: segment archived", i18n.ErrorsBroadcastSegmentArchived)
+	// Segment, which takes no part in new work (ADR 0100); the refusal names it, under segmentId as
+	// ErrAudienceNotChosen.
+	ErrSegmentArchived = validation.RefuseField(fieldname.SegmentID, "broadcasts: segment archived", i18n.ErrorsBroadcastSegmentArchived)
 	// ErrIntegrationNotFound: the Integration does not exist in this Workspace or is archived.
 	ErrIntegrationNotFound = validation.Refuse("broadcasts: integration not found", i18n.ErrorsBroadcastIntegrationNotFound)
 	// ErrBodyAndDoc: a write carries both a body and a document. A client writes one of them: the
@@ -373,7 +377,7 @@ var (
 	ErrBodyAndDoc = validation.Refuse("broadcasts: write a body or a doc, not both", i18n.ErrorsBodyAndDoc)
 	// ErrFromNotVerified: the From email's domain is not a verified Sending domain of this
 	// Workspace (ADR 0010).
-	ErrFromNotVerified = validation.Refuse("broadcasts: from email must be on a verified sending domain", i18n.ErrorsBroadcastFromNotVerified)
+	ErrFromNotVerified = validation.RefuseField(fromEmailField, "broadcasts: from email must be on a verified sending domain", i18n.ErrorsBroadcastFromNotVerified)
 
 	// ErrNoChannel: a new Broadcast names no Channel: it has no content to take the shape of.
 	ErrNoChannel = validation.Refuse("broadcasts: a broadcast needs a channel", i18n.ErrorsBroadcastNoChannel)
@@ -410,23 +414,29 @@ type CreateInput struct {
 }
 
 // UpdateInput is a patch of a draft Broadcast: a field that keeps leaves the stored value, a clear
-// drops it. Name cannot be cleared, and a nil SegmentID keeps the Segment: a chosen audience is
-// changed, never unchosen (ADR 0202). A cleared IntegrationID is the Channel's default. A nil
-// Content keeps the content; one of another Channel is ErrChannelFixed.
+// drops it. Name cannot be cleared. A cleared SegmentID leaves the audience to be chosen again
+// (ADR 0202), and a cleared IntegrationID is the Channel's default. A nil Content keeps the
+// content; one of another Channel is ErrChannelFixed.
 type UpdateInput struct {
 	// Revision is the Broadcast's revision the edit was made on (ADR 0119).
 	Revision      int64
 	Name          patch.Field[string]
 	Content       ContentPatch
-	SegmentID     *int64
+	SegmentID     patch.Field[int64]
 	IntegrationID patch.Field[int64]
 }
 
-// checkFrom refuses a From email whose domain is not a verified Sending domain of the Workspace,
+// fromEmailField is the request field of a Broadcast's From email, within its content.
+var fromEmailField = validation.Nested(fieldname.Content, fieldname.FromEmail)
+
+// checkFrom refuses a From email that is no single bare address, or one whose domain is not a verified Sending domain of the Workspace,
 // by the same check the send gate uses (ADR 0010); the refusal names the domain. The caller asks
 // only when a write sets or changes the From, so a Broadcast held for a domain that lost
 // verification stays editable. The Integration plays no part: the identity is independent of it.
 func checkFrom(ctx context.Context, s *ent.Scoped, from string) error {
+	if _, err := validation.Email(fromEmailField, from); err != nil {
+		return err
+	}
 	ok, err := sendingdomains.NewVerification().HasFrom(ctx, s, from)
 	if err != nil {
 		return err
@@ -614,7 +624,9 @@ func (o Order) terms() []broadcast.OrderOption {
 
 // Update applies a patch to a draft and returns it. The UPDATE only matches a draft row, so a
 // Broadcast that was claimed for sending in the meantime is never edited. A new name is held to
-// the name rule (validation.Name); a Segment or Integration set here is checked as on Create; content of another
+// the name rule (validation.Name); a Segment or Integration changed here is checked as on Create,
+// while an unchanged one is not checked again, so a draft whose Segment was archived since stays
+// editable (as its From does); content of another
 // Channel than the Broadcast's is ErrChannelFixed, since a Broadcast is never converted (ADR 0080).
 // The UPDATE also matches only the revision the edit was made on (ADR 0119): a Broadcast that moved
 // past it is ErrRevisionChanged and nothing is written.
@@ -635,7 +647,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, f UpdateIn
 	if f.Content != nil && f.Content.Channel() != channel {
 		return nil, ErrChannelFixed
 	}
-	if err := m.checkRefs(ctx, s, channel, f.SegmentID, f.IntegrationID.Ptr()); err != nil {
+	if err := m.checkRefs(ctx, s, channel, changedRef(f.SegmentID, cur.SegmentID), changedRef(f.IntegrationID, cur.IntegrationID)); err != nil {
 		return nil, err
 	}
 	u := editOfDraft(s, id, f.Revision)
@@ -645,9 +657,19 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, f UpdateIn
 		}
 	}
 	f.Name.ApplySet(u.SetName)
-	u.SetNillableSegmentID(f.SegmentID)
+	f.SegmentID.Apply(u.SetSegmentID, u.ClearSegmentID)
 	f.IntegrationID.Apply(u.SetIntegrationID, u.ClearIntegrationID)
 	return m.editDraft(ctx, s, id, u)
+}
+
+// changedRef is the reference an edit sets in place of the stored one, for checkRefs: nil when it
+// keeps, clears or writes the stored one again.
+func changedRef(f patch.Field[int64], stored *int64) *int64 {
+	v, ok := f.Get()
+	if !ok || (stored != nil && *stored == v) {
+		return nil
+	}
+	return &v
 }
 
 // SetSegmentInput is the Segment a draft is pointed at and the revision the change was made on, as

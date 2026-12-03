@@ -19283,7 +19283,7 @@
                 "$ref": "#/components/schemas/EntityId"
               }
             ],
-            "description": "The segment the broadcast goes to. An archived segment is refused with 422."
+            "description": "The segment the broadcast goes to. A change to an archived segment is refused with 422; the stored one written again is kept, archived or not."
           },
           "integrationId": {
             "type": "string",
@@ -19293,7 +19293,7 @@
               }
             ],
             "nullable": true,
-            "description": "Sending integration, of the broadcast's Channel; null means the Channel's default. An archived integration, or one of another Channel, is refused with 422."
+            "description": "Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept."
           }
         },
         "description": "Request body for updating a draft broadcast: an omitted field keeps its value, null clears it",

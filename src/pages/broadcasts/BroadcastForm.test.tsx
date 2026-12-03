@@ -37,10 +37,17 @@ const EVERYONE = {
 }
 
 // A draft as the create modal leaves it, its audience (the Segment of all contacts) chosen since:
-// no content.
+// no content, as `/site` reads it.
 const BLANK: Record<BroadcastChannel, object> = {
-  email: { channel: 'email', subject: '', body: '' },
-  telegram: { channel: 'telegram', text: '', buttons: [], linkPreview: true },
+  email: { channel: 'email', subject: '', fromName: '', fromEmail: '', body: '', doc: null },
+  telegram: {
+    channel: 'telegram',
+    text: '',
+    imageUrl: '',
+    buttons: [],
+    linkPreview: true,
+    unsubscribeButton: '',
+  },
   sms: { channel: 'sms', text: '', linkTracking: true },
 }
 
@@ -52,6 +59,8 @@ function draft(channel: BroadcastChannel) {
     status: 'draft',
     revision: 1,
     segmentId: EVERYONE.id,
+    integrationId: null,
+    editorVersion: null,
     content: BLANK[channel],
   }
 }
@@ -139,7 +148,9 @@ function serve(
   )
 }
 
-test('picking a template copies its subject and document, and saves the document only', async () => {
+// A Save sends the content as the form holds it (ADR 0203): the server renders the body from a
+// document, and a message written as HTML has none.
+test('picking a template copies its subject, document and body, and saves them as they are', async () => {
   const bodies: unknown[] = []
   serve([template(1, 'Welcome aboard', DOC)], bodies)
   const screen = await openEditor()
@@ -155,11 +166,12 @@ test('picking a template copies its subject and document, and saves the document
 
   await expect
     .poll(() => bodies)
-    .toMatchObject([{ content: { channel: 'email', subject: 'Welcome aboard', doc: DOC } }])
-  expect(bodies[0]).not.toHaveProperty('content.body')
+    .toMatchObject([
+      { content: { channel: 'email', subject: 'Welcome aboard', doc: DOC, body: '<p>1</p>' } },
+    ])
 })
 
-test('a template written as HTML is copied as source and saves its body only', async () => {
+test('a template written as HTML is copied as source and saves its body with no document', async () => {
   const bodies: unknown[] = []
   serve([template(2, 'Plain')], bodies)
   const screen = await openEditor()
@@ -170,8 +182,9 @@ test('a template written as HTML is copied as source and saves its body only', a
 
   await expect
     .poll(() => bodies)
-    .toMatchObject([{ content: { channel: 'email', subject: 'Plain', body: '<p>2</p>' } }])
-  expect(bodies[0]).not.toHaveProperty('content.doc')
+    .toMatchObject([
+      { content: { channel: 'email', subject: 'Plain', body: '<p>2</p>', doc: null } },
+    ])
 })
 
 test('a template without a subject keeps the subject already typed', async () => {

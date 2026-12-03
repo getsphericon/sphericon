@@ -17,12 +17,6 @@ func nullString() siteapi.OptNilString {
 	return v
 }
 
-func nullEmail() siteapi.OptNilEmailAddress {
-	var v siteapi.OptNilEmailAddress
-	v.SetToNull()
-	return v
-}
-
 // JSON Merge Patch on update: an explicit null clears an optional field and an
 // absent key leaves it unchanged. Anchor contact 1 (alice@example.com) has an
 // email, a first name and a last name.

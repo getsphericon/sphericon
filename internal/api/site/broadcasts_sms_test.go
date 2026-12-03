@@ -189,8 +189,11 @@ func TestSiteSMSBroadcastSaveRefusesATextOverTheLengthLimit(t *testing.T) {
 
 	_, created := c.SiteBroadcastsCreate(ctx, &siteapi.CreateBroadcastInput{Name: "Long", Content: testhelper.SiteSMS(strings.Repeat("a", 1601)), SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID)},
 		siteapi.SiteBroadcastsCreateParams{WorkspaceId: fixtures.AcmeID})
-	_, fits := c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(draft.ID))), Content: testhelper.SiteSMSEdit(strings.Repeat("я", 700))}, draft)
-	_, edited := c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(draft.ID))), Content: testhelper.SiteSMSEdit(strings.Repeat("я", 701))}, draft)
+	text := func(text string) *siteapi.SiteUpdateBroadcastInput {
+		return testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, int64(draft.ID), func(in *siteapi.SiteUpdateBroadcastInput) { testhelper.SiteSMSIn(in).Text = text })
+	}
+	_, fits := c.SiteBroadcastsUpdate(ctx, text(strings.Repeat("я", 700)), draft)
+	_, edited := c.SiteBroadcastsUpdate(ctx, text(strings.Repeat("я", 701)), draft)
 
 	refused := testhelper.SiteRefusal(t, created, http.StatusUnprocessableEntity)
 	assert.Contains(t, refused.Detail.Value, "1601 characters in GSM-7")
@@ -214,10 +217,9 @@ func TestSiteSMSBroadcastSaveCountsTrackedLinksAsShortLinks(t *testing.T) {
 	text := strings.Repeat("a", 1400) + " https://shop.example/" + strings.Repeat("p", 200)
 
 	b := createSMSBroadcast(t, c, account, text)
-	untracked := testhelper.SiteSMS(text)
-	untracked.OneOf.SmsBroadcastContentInput.LinkTracking = siteapi.NewOptBool(false)
-	_, err = c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(b.ID))), Content: siteapi.NewOptBroadcastContentInput(untracked)},
-		siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: b.ID})
+	_, err = c.SiteBroadcastsUpdate(ctx, testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, int64(b.ID), func(in *siteapi.SiteUpdateBroadcastInput) {
+		testhelper.SiteSMSIn(in).LinkTracking = false
+	}), siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: b.ID})
 
 	acme, found := lo.Find(spaces, func(w siteapi.SiteWorkspaceResource) bool { return w.ID == fixtures.AcmeID })
 	require.True(t, found)

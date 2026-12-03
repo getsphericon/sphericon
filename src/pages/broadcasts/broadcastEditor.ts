@@ -2,121 +2,31 @@ import * as z from 'zod'
 
 import { based } from '../../editing/editorSession.ts'
 import { siteBroadcastsSchedule, siteBroadcastsSend } from '../../generated/site/sdk.gen.ts'
-import type { CreateBroadcastInput, SiteBroadcastResource } from '../../generated/site/types.gen.ts'
+import type { SiteBroadcastResource } from '../../generated/site/types.gen.ts'
 import {
-  zBroadcastChannel,
-  zCreateBroadcastInput,
-  zEmailBroadcastContentInput,
   zSiteBroadcastsScheduleBody,
-  zSmsBroadcastContentInput,
-  zTelegramBroadcastContentInput,
+  zSiteUpdateBroadcastInput,
 } from '../../generated/site/zod.gen.ts'
 import type { ResourceEditOperation } from '../../resources/defineResource.tsx'
-import type { ResourceFormSchema, ResourceValues } from '../../resources/resourceFormSchema.ts'
-import { resourceFormSchema } from '../../resources/resourceFormSchema.ts'
-import type { BroadcastValues } from './BroadcastForm.tsx'
+import { resourceAsItIs } from '../../resources/resourceFormSchema.ts'
+import { localDateTime } from '../../resources/schemaForm.ts'
 
-// A blank Integration is the Workspace default; a blank Segment is no audience chosen yet (ADR
-// 0202), which a Save leaves out of the body and Send and Schedule refuse.
-const blankBroadcast: BroadcastValues = {
-  name: '',
-  channel: '',
-  subject: '',
-  fromName: '',
-  fromEmail: '',
-  segmentId: '',
-  integrationId: '',
-  body: '',
-  doc: null,
-  text: '',
-  imageUrl: '',
-  buttons: [],
-  linkPreview: true,
-  unsubscribeButton: '',
-  linkTracking: true,
-}
+// The edit form holds the Broadcast as `/site` reads it (ADR 0203): its name, its content in the
+// shape of its Channel, its Segment (null while its audience is not chosen, ADR 0202) and its
+// Integration (null for the Channel's default). A Save sends them as they are.
+const broadcastUpdate = zSiteUpdateBroadcastInput.omit({ revision: true })
 
-// The form edits a Broadcast flat: its name, Segment and Integration beside its Channel's content
-// fields. A blank Channel is not chosen yet.
-const flatSchema = resourceFormSchema(
-  zCreateBroadcastInput.pick({ name: true, segmentId: true, integrationId: true }).extend({
-    channel: zBroadcastChannel,
-    ...zEmailBroadcastContentInput.pick({
-      subject: true,
-      fromName: true,
-      fromEmail: true,
-      body: true,
-      doc: true,
-    }).shape,
-    ...zTelegramBroadcastContentInput.pick({
-      text: true,
-      imageUrl: true,
-      buttons: true,
-      linkPreview: true,
-      unsubscribeButton: true,
-    }).shape,
-    ...zSmsBroadcastContentInput.pick({ linkTracking: true }).shape,
-  }),
-  blankBroadcast,
-)
+export type BroadcastValues = z.input<typeof broadcastUpdate>
+export type BroadcastBody = z.output<typeof broadcastUpdate>
 
-type FlatBroadcast = z.output<typeof flatSchema.create>
+export const broadcastSchema = resourceAsItIs(broadcastUpdate)
 
-// The request body nests the content under its Channel (ADR 0078).
-function toBody({ name, segmentId, integrationId, ...content }: FlatBroadcast) {
-  return {
-    name,
-    ...(segmentId !== undefined && { segmentId }),
-    ...(integrationId !== undefined && { integrationId }),
-    content: contentOf(content),
-  } satisfies CreateBroadcastInput
-}
-
-// The content fields of the form, in the shape of the Broadcast's Channel. A message written in the
-// email editor is its document and the server builds the body; sending both is a 422.
-function contentOf({
-  channel,
-  doc,
-  body,
-  text,
-  imageUrl,
-  buttons,
-  linkPreview,
-  unsubscribeButton,
-  linkTracking,
-  ...email
-}: Omit<FlatBroadcast, 'name' | 'segmentId' | 'integrationId'>): CreateBroadcastInput['content'] {
-  if (channel === 'telegram') {
-    return {
-      channel,
-      ...(text !== undefined && { text }),
-      ...(imageUrl !== undefined && { imageUrl }),
-      ...(buttons !== undefined && { buttons }),
-      ...(linkPreview !== undefined && { linkPreview }),
-      ...(unsubscribeButton !== undefined && { unsubscribeButton }),
-    }
-  }
-  if (channel === 'sms') {
-    return {
-      channel,
-      ...(text !== undefined && { text }),
-      ...(linkTracking !== undefined && { linkTracking }),
-    }
-  }
-  return { channel, ...email, ...(doc ? { doc } : body !== undefined && { body }) }
-}
-
-// A loaded Broadcast read back flat: its content's fields beside the rest.
-function flatValues({ content, ...rest }: ResourceValues<CreateBroadcastInput>) {
-  return flatSchema.toValues({ ...rest, ...(typeof content === 'object' ? content : {}) })
-}
-
-export const broadcastSchema: ResourceFormSchema<CreateBroadcastInput, BroadcastValues> = {
-  blank: flatSchema.blank,
-  create: flatSchema.create.transform(toBody),
-  update: flatSchema.update.transform(toBody),
-  toValues: flatValues,
-}
+// Schedule's own input, a small form of its own (ADR 0203): the time it sends the draft at, picked
+// in the browser's time zone.
+const scheduleBody = zSiteBroadcastsScheduleBody.omit({ revision: true })
+export const scheduleSchema = scheduleBody.extend({
+  scheduledAt: localDateTime(scheduleBody.shape.scheduledAt),
+})
 
 // Send now and Schedule deliver the saved content of a draft: the form holds no unsaved edits.
 function deliverable({ resource, dirty }: { resource: SiteBroadcastResource; dirty: boolean }) {
@@ -144,7 +54,7 @@ export const broadcastOperations = {
   SCHEDULE: {
     // Its input is the request's body: the time DeliveryBlock schedules at.
     request: async ({ subject: { path }, input, revision }) => {
-      const { scheduledAt } = zSiteBroadcastsScheduleBody.omit({ revision: true }).parse(input)
+      const { scheduledAt } = scheduleBody.parse(input)
       const { data } = await siteBroadcastsSchedule({
         path,
         body: { scheduledAt, revision: based(revision) },

@@ -33,7 +33,7 @@ func TestSiteBroadcastHasTheChannelOfItsContent(t *testing.T) {
 	read := got
 
 	assert.Equal(t, siteapi.BroadcastChannelEmail, read.Channel)
-	assert.Equal(t, siteapi.EmailBroadcastContentBroadcastContentSum, read.Content.OneOf.Type)
+	assert.Equal(t, siteapi.SiteEmailBroadcastContentSiteBroadcastContentSum, read.Content.OneOf.Type)
 	assert.Equal(t, "Hello", testhelper.SiteEmailOf(read).Subject)
 }
 
@@ -75,8 +75,9 @@ func TestSiteBroadcastRefusesAnIntegrationOfAnotherChannel(t *testing.T) {
 		IntegrationId: sms,
 		SegmentId:     siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	}, siteapi.SiteBroadcastsCreateParams{WorkspaceId: fixtures.AcmeID})
-	_, updated := c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(idStr(fixtures.BroadcastDraftID)))), IntegrationId: sms},
-		siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)})
+	_, updated := c.SiteBroadcastsUpdate(ctx, testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateBroadcastInput) {
+		in.IntegrationId = siteapi.NewNilEntityId(sms.Value)
+	}), siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)})
 	after := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 
 	refusedCreate := testhelper.SiteRefusal(t, created, http.StatusUnprocessableEntity)
@@ -93,9 +94,11 @@ func TestSiteBroadcastUpdateCannotChangeTheChannel(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	before := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 
-	_, err := c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(idStr(fixtures.BroadcastDraftID)))),
-		Content: testhelper.SiteTelegramEdit("Elsewhere"),
-	}, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)})
+	_, err := c.SiteBroadcastsUpdate(ctx, testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateBroadcastInput) {
+		in.Content = siteapi.SiteBroadcastContentInput{OneOf: siteapi.NewSiteTelegramBroadcastContentInputSiteBroadcastContentInputSum(siteapi.SiteTelegramBroadcastContentInput{
+			Channel: siteapi.SiteTelegramBroadcastContentInputChannelTelegram, Text: "Elsewhere", Buttons: []siteapi.TelegramButtonInput{},
+		})}
+	}), siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)})
 	after := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
@@ -124,8 +127,8 @@ func TestSiteBroadcastsListFiltersByChannel(t *testing.T) {
 	channels := lo.Uniq(lo.Map(emailList.Items, func(b siteapi.SiteBroadcastResource, _ int) siteapi.BroadcastChannel { return b.Channel }))
 
 	assert.Equal(t, []siteapi.BroadcastChannel{siteapi.BroadcastChannelEmail}, channels)
-	assert.Equal(t, []string{fixtures.BroadcastTelegramDraftName}, lo.Map(telegramList.Items, func(b siteapi.SiteBroadcastResource, _ int) string { return b.Name }))
+	assert.Equal(t, []string{fixtures.BroadcastTelegramDraftName}, lo.Map(telegramList.Items, func(b siteapi.SiteBroadcastResource, _ int) string { return string(b.Name) }))
 	assert.ElementsMatch(t, []string{fixtures.BroadcastSmsDraftName, fixtures.BroadcastSmsBlankDraftName, fixtures.BroadcastSmsSentName},
-		lo.Map(smsList.Items, func(b siteapi.SiteBroadcastResource, _ int) string { return b.Name }))
+		lo.Map(smsList.Items, func(b siteapi.SiteBroadcastResource, _ int) string { return string(b.Name) }))
 	assert.Equal(t, everyList.TotalItems, emailList.TotalItems+telegramList.TotalItems+smsList.TotalItems)
 }

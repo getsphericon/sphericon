@@ -1,27 +1,29 @@
 import { createContext, useContext } from 'react'
+import type * as z from 'zod'
 
-// When a draft goes out: right away, or at a time the author picks (a `datetime-local` value).
-// It is no field of the Broadcast but the input of Send now or Schedule.
-export interface SendTime {
-  mode: 'now' | 'at'
-  at: string
-}
+import type { SchemaForm } from '../../resources/schemaForm.ts'
+import type { scheduleSchema } from './broadcastEditor.ts'
+
+// When a draft goes out: right away, or at the time Schedule's form holds.
+export type SendMode = 'now' | 'at'
+
+// Schedule's own form (ADR 0203): the time it sends the draft at.
+export type ScheduleForm = SchemaForm<
+  z.input<typeof scheduleSchema>,
+  z.output<typeof scheduleSchema>
+>
 
 // What the edit page's checklist and its row of actions share. The checklist is the form's; the
-// actions are under it, outside the form, so the Send row's time and which row is open live here:
-// Send or Schedule with no audience chosen (ADR 0202) or with no time shows the error of its row,
-// and a Send whose Save the form refuses opens the row of its first error.
+// actions are under it, outside the form, so the Send row's mode and time and which row is open
+// live here.
 export interface BroadcastChecklist {
   open: string | null
   setOpen: (row: string | null) => void
-  time: SendTime
-  setTime: (time: SendTime) => void
-  timeMissing: boolean
-  setTimeMissing: (missing: boolean) => void
-  // Send or Schedule found no audience chosen: the To row shows it until one is.
-  audienceMissing: boolean
-  setAudienceMissing: (missing: boolean) => void
-  // Counts the submits the form refused, by Save or by Send: each opens the row of the first error.
+  mode: SendMode
+  setMode: (mode: SendMode) => void
+  schedule: ScheduleForm
+  // Counts the submits refused, by Save's, Schedule's or the review's errors: each opens the row of
+  // the first error and focuses its field (docs/standards/ui.md, "Forms and validation").
   refused: number
   refuse: () => void
 }

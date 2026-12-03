@@ -15,7 +15,7 @@ const (
 )
 
 // EmailAddress is a stored email address.
-// From site EmailAddress.
+// From site EmailAddress, site SiteEmailBroadcastContentInput.fromEmail.
 const (
 	EmailAddressMaxLength = 320
 )
@@ -264,13 +264,13 @@ const (
 )
 
 // TelegramButtons are the buttons of a Telegram message.
-// From site TelegramBroadcastContentInput.buttons, site TelegramStepInput.buttons.
+// From site TelegramBroadcastContentInput.buttons, site TelegramStepInput.buttons, site SiteTelegramBroadcastContentInput.buttons.
 const (
 	TelegramButtonsMaxItems = 8
 )
 
 // TelegramUnsubscribeButton is the label of a Telegram message's unsubscribe button.
-// From site TelegramBroadcastContentInput.unsubscribeButton, site TelegramStepInput.unsubscribeButton.
+// From site TelegramBroadcastContentInput.unsubscribeButton, site TelegramStepInput.unsubscribeButton, site SiteTelegramBroadcastContentInput.unsubscribeButton.
 const (
 	TelegramUnsubscribeButtonMaxLength = 64
 )
