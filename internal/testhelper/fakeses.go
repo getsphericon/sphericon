@@ -3,7 +3,6 @@ package testhelper
 import (
 	"cmp"
 	"context"
-	"errors"
 	"fmt"
 	"sync"
 
@@ -13,7 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging/smtp"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio"
-	"github.com/getsphericon/sphericon/internal/kernel/providers"
 )
 
 // FakeSES stands in for the SES account behind every "ses" Integration the server
@@ -44,11 +42,6 @@ func (f *FakeSES) SetQuotaErr(err error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.err = err
-}
-
-// Send is never reached: the fake answers quota lookups only.
-func (f *FakeSES) Send(context.Context, messaging.EmailMessage) (messaging.Receipt, error) {
-	return messaging.Receipt{}, errors.New("FakeSES does not send")
 }
 
 // SendQuota answers the scripted quota or error.
@@ -107,28 +100,6 @@ func (f *FakeSES) MailFrom(_ context.Context, domain string) (messaging.MailFrom
 	result := f.mailFrom[domain]
 	result.Region = cmp.Or(result.Region, "eu-west-1") // The fixture SES accounts are in eu-west-1.
 	return result, f.mailFromErr
-}
-
-// Catalog is a catalog whose "ses" provider builds the fake itself, so discovery
-// reaches it through the stored, encrypted Integration config exactly as it reaches
-// the real sender; "smtp" builds a sender that cannot report a quota.
-func (f *FakeSES) Catalog() *messaging.Catalog {
-	return messaging.NewCatalog(
-		messaging.ProviderDescriptor{
-			Provider: providers.SES,
-			Build:    func([]byte, messaging.Deps) (any, error) { return f, nil },
-		},
-		messaging.ProviderDescriptor{
-			Provider: providers.SMTP,
-			Build:    func([]byte, messaging.Deps) (any, error) { return plainSender{}, nil },
-		},
-	)
-}
-
-type plainSender struct{}
-
-func (plainSender) Send(context.Context, messaging.EmailMessage) (messaging.Receipt, error) {
-	return messaging.Receipt{}, nil
 }
 
 // quotaSender is the real SES sender with its quota, configuration set and MAIL FROM lookups

@@ -128,9 +128,7 @@ func (env *TestEnv) BindTelegram(t *testing.T, bot TelegramBot, contactID, userI
 		&externalapi.IssueTelegramStartLinkInput{IntegrationId: externalapi.NewOptNilEntityId(botID)},
 		externalapi.TelegramStartLinksIssueParams{ContactId: externalapi.EntityId(contactID)})
 	require.NoError(t, err)
-	u, err := url.Parse(link.URL)
-	require.NoError(t, err)
-	env.PostTelegramUpdate(t, bot, TelegramMessage(updateID, userID, "/start "+u.Query().Get("start")))
+	env.StartTelegram(t, bot, updateID, userID, link.URL)
 }
 
 // MakeDefaultTelegram makes the bot the default Telegram Integration of Acme: the one a merge tag

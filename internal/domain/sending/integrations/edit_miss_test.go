@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -48,8 +49,7 @@ func TestAnEditWhoseQuotaLookupIsNotFoundIsNotAStaleRevision(t *testing.T) {
 	require.True(t, missed)
 	bus := events.New(env.SQLDB, entclient.Core.NewTx, time.Now)
 	bus.UseJobs(failingQueue{err: notFound})
-	ses := &testhelper.FakeSES{}
-	module := integrations.New(bus, env.Cipher, ses.Catalog(), nil, "", nil, providerlimit.New(time.Now), nil, time.Now)
+	module := integrations.New(bus, env.Cipher, testhelper.Module[*messaging.Catalog](env), nil, "", nil, providerlimit.New(time.Now), nil, time.Now)
 	row := reload(t, s, fixtures.IntegrationAcmeSesID)
 
 	_, err := module.Update(ctx, s, row.ID, integrations.UpdateInput{
