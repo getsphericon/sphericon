@@ -201,6 +201,8 @@ export function defineResource<
       mutation: resource.createMutation(),
       successMessage: texts.created,
       errorTitle: texts.saveErrorTitle,
+      // A refusal shows under the fields it names; only what no field shows is the toast (ADR 0203).
+      handleError: (error) => form.showFieldErrors(error) === undefined,
       onDone: async (created) => navigate(resource.editTarget(created, { workspaceId })),
     })
 
@@ -234,6 +236,7 @@ export function defineResource<
       mutation: resource.createMutation(),
       successMessage: texts.created,
       errorTitle: texts.saveErrorTitle,
+      handleError: (error) => form.showFieldErrors(error) === undefined,
       onDone: onClose,
     })
 

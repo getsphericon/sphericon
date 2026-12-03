@@ -310,7 +310,7 @@ func TestAConflictOnAFieldAnswers409UnderTheFieldAlikeOnBothSurfaces(t *testing.
 	siteClient := env.SiteActorVia(t, fixtures.OwnerJohnEmail, capture(&site))
 	extClient := env.ExternalVia(t, env.ScopedBearer(t, apitokens.ScopeContactsWrite), capture(&ext))
 
-	_, err := siteClient.SiteContactsCreate(t.Context(), &siteapi.SiteCreateContactInput{Email: siteapi.NewOptNilEmailAddress(fixtures.ContactAliceEmail)},
+	_, err := siteClient.SiteContactsCreate(t.Context(), &siteapi.SiteCreateContactInput{Email: siteapi.NewOptString(fixtures.ContactAliceEmail)},
 		siteapi.SiteContactsCreateParams{WorkspaceId: fixtures.AcmeID})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 	_, err = extClient.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress(fixtures.ContactAliceEmail)})

@@ -23,6 +23,7 @@ const (
 	automationVersion  = "AutomationVersion"
 	workspaceOwner     = "Workspace"
 	contactImportOwner = "ContactImport"
+	emailAddress       = "EmailAddress"
 )
 
 // Bounds are the contract's bounds on the input of a domain write, in the order they are written.
@@ -38,10 +39,12 @@ var Bounds = []Bound{
 		Spec: site, Schema: "UserName", Owners: []string{"internal/kernel/validation"},
 	},
 	{
-		Name: "EmailAddress", Doc: "is a stored email address.",
-		Spec: site, Schema: "EmailAddress", Owners: []string{"internal/kernel/validation"},
+		Name: emailAddress, Doc: "is a stored email address.",
+		Spec: site, Schema: emailAddress, Owners: []string{"internal/kernel/validation"},
 	},
-	{Name: "EmailAddress", Spec: site, Schema: "SiteEmailBroadcastContentInput", Property: "fromEmail"},
+	{Name: emailAddress, Spec: site, Schema: "SiteEmailBroadcastContentInput", Property: "fromEmail"},
+	{Name: emailAddress, Spec: site, Schema: "SiteCreateContactInput", Property: "email"},
+	{Name: emailAddress, Spec: site, Schema: "SiteUpdateContactInput", Property: "email"},
 	{
 		Name: "HoldReasonCode", Doc: "is the machine code of a Hold's reason.",
 		Spec: service, Schema: "HoldInput", Property: "reasonCode", Owners: []string{"Hold"},
@@ -96,6 +99,11 @@ var Bounds = []Bound{
 		Spec: site, Schema: "LocaleTag", Owners: []string{contactOwner},
 	},
 	{
+		Name: "ContactLocale", Doc: "is a Contact's locale as the console writes it, empty for none (ADR 0203); its form is LocaleTagPattern.",
+		Spec: site, Schema: "SiteCreateContactInput", Property: "locale", Owners: []string{contactOwner},
+	},
+	{Name: "ContactLocale", Spec: site, Schema: "SiteUpdateContactInput", Property: "locale"},
+	{
 		Name: "CountryCode", Doc: "is an ISO 3166-1 alpha-2 country code, a Contact's country.",
 		Spec: site, Schema: "CountryCode", Owners: []string{contactOwner, "FrequencyCap", "SendingWindow"},
 	},
@@ -127,6 +135,11 @@ var Bounds = []Bound{
 		Name: "ImageURL", Doc: "is the https URL of an image, a Contact's avatar.",
 		Spec: site, Schema: "ImageUrl", Owners: []string{contactOwner},
 	},
+	{
+		Name: "ContactAvatar", Doc: "is a Contact's avatar URL as the console writes it, empty for none (ADR 0203); its form is ImageURLPattern.",
+		Spec: site, Schema: "SiteCreateContactInput", Property: "avatar", Owners: []string{contactOwner},
+	},
+	{Name: "ContactAvatar", Spec: site, Schema: "SiteUpdateContactInput", Property: "avatar"},
 	{
 		Name: "BrandKitLogoURL", Doc: "is the URL of a Brand kit's logo.",
 		Spec: site, Schema: "SiteSaveBrandKitInput", Property: "logoUrl", Owners: []string{"BrandKit"},

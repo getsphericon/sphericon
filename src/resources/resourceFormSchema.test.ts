@@ -1,15 +1,20 @@
 import { expect, test } from 'vitest'
+import * as z from 'zod'
 
 import { emptyGroup } from '../components/conditions/condition.ts'
 import {
   zCreateTemplateInput,
   zCreateRuleInput,
-  zSiteUpdateContactInput,
+  zUpdateContactInput,
 } from '../generated/site/zod.gen.ts'
 import { resourceFormSchema } from './resourceFormSchema.ts'
 
+// A merge-patch update with a list, as the forms not yet moved to ADR 0203 write: /api's Contact
+// update and a tag set.
+const zMergePatchContact = zUpdateContactInput.extend({ tags: z.array(z.string()).exactOptional() })
+
 test('loaded collections stay typed and clearing them supplies an empty collection', () => {
-  const form = resourceFormSchema(zSiteUpdateContactInput.pick({ firstName: true, tags: true }), {
+  const form = resourceFormSchema(zMergePatchContact.pick({ firstName: true, tags: true }), {
     firstName: '',
     tags: [] as string[],
   })
@@ -22,7 +27,7 @@ test('loaded collections stay typed and clearing them supplies an empty collecti
 
 test('an absent update preserves a field, a blank update clears it, and a blank create omits it', () => {
   const form = resourceFormSchema(
-    zSiteUpdateContactInput.pick({ email: true, firstName: true, tags: true }),
+    zMergePatchContact.pick({ email: true, firstName: true, tags: true }),
     { email: '', firstName: '', tags: [] as string[] },
   )
   const omitted = form.update.parse({ tags: [] })
@@ -109,7 +114,7 @@ test('a nullable marker cannot silently omit a nonnullable structured field', ()
 })
 
 test('invalid structured text is refused rather than normalized as a blank scalar', () => {
-  const form = resourceFormSchema(zSiteUpdateContactInput.pick({ firstName: true, tags: true }), {
+  const form = resourceFormSchema(zMergePatchContact.pick({ firstName: true, tags: true }), {
     firstName: '',
     tags: [] as string[],
   })

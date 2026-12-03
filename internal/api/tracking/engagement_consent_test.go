@@ -174,10 +174,10 @@ func TestAnOpenNamesTheAddressTheMessageWentToAfterItsContactChangedEmail(t *tes
 	pixel := capturedPixel.FindString(sendToReader(t, env))
 	require.NotEmpty(t, pixel)
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	_, err := jane.SiteContactsUpdate(ctx, &siteapi.SiteUpdateContactInput{
-		Revision: siteapi.Revision(env.ContactRevision(ctx, t, fixtures.ContactGlobexReaderID)),
-		Email:    siteapi.NewOptNilEmailAddress(siteapi.EmailAddress("moved@globex.test")),
-	}, siteapi.SiteContactsUpdateParams{WorkspaceId: fixtures.GlobexID, ID: siteapi.EntityId(fixtures.ContactGlobexReaderID)})
+	body := testhelper.SiteContactEdit(ctx, t, jane, fixtures.GlobexID, fixtures.ContactGlobexReaderID, func(in *siteapi.SiteUpdateContactInput) {
+		in.Email = "moved@globex.test"
+	})
+	_, err := jane.SiteContactsUpdate(ctx, body, siteapi.SiteContactsUpdateParams{WorkspaceId: fixtures.GlobexID, ID: siteapi.EntityId(fixtures.ContactGlobexReaderID)})
 	require.NoError(t, err)
 
 	trackingGet(t, env, pixel)

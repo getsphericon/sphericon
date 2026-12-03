@@ -33719,46 +33719,6 @@ func (s *HttpStepType) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes ImageUrl as json.
-func (s ImageUrl) Encode(e *jx.Encoder) {
-	unwrapped := string(s)
-
-	e.Str(unwrapped)
-}
-
-// Decode decodes ImageUrl from json.
-func (s *ImageUrl) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode ImageUrl to nil")
-	}
-	var unwrapped string
-	if err := func() error {
-		v, err := d.Str()
-		unwrapped = string(v)
-		if err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return errors.Wrap(err, "alias")
-	}
-	*s = ImageUrl(unwrapped)
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s ImageUrl) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *ImageUrl) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode implements json.Marshaler.
 func (s *InboxConfig) Encode(e *jx.Encoder) {
 	e.ObjStart()
@@ -35503,46 +35463,6 @@ func (s LocalTime) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *LocalTime) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes LocaleTag as json.
-func (s LocaleTag) Encode(e *jx.Encoder) {
-	unwrapped := string(s)
-
-	e.Str(unwrapped)
-}
-
-// Decode decodes LocaleTag from json.
-func (s *LocaleTag) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode LocaleTag to nil")
-	}
-	var unwrapped string
-	if err := func() error {
-		v, err := d.Str()
-		unwrapped = string(v)
-		if err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return errors.Wrap(err, "alias")
-	}
-	*s = LocaleTag(unwrapped)
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s LocaleTag) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *LocaleTag) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -37610,50 +37530,6 @@ func (s *NilHoldReason) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes ImageUrl as json.
-func (o NilImageUrl) Encode(e *jx.Encoder) {
-	if o.Null {
-		e.Null()
-		return
-	}
-	o.Value.Encode(e)
-}
-
-// Decode decodes ImageUrl from json.
-func (o *NilImageUrl) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode NilImageUrl to nil")
-	}
-	if d.Next() == jx.Null {
-		if err := d.Null(); err != nil {
-			return err
-		}
-
-		var v ImageUrl
-		o.Value = v
-		o.Null = true
-		return nil
-	}
-	o.Null = false
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s NilImageUrl) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *NilImageUrl) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode encodes int32 as json.
 func (o NilInt32) Encode(e *jx.Encoder) {
 	if o.Null {
@@ -37787,50 +37663,6 @@ func (s NilJsonObject) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *NilJsonObject) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes LocaleTag as json.
-func (o NilLocaleTag) Encode(e *jx.Encoder) {
-	if o.Null {
-		e.Null()
-		return
-	}
-	o.Value.Encode(e)
-}
-
-// Decode decodes LocaleTag from json.
-func (o *NilLocaleTag) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode NilLocaleTag to nil")
-	}
-	if d.Next() == jx.Null {
-		if err := d.Null(); err != nil {
-			return err
-		}
-
-		var v LocaleTag
-		o.Value = v
-		o.Null = true
-		return nil
-	}
-	o.Null = false
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s NilLocaleTag) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *NilLocaleTag) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -40582,55 +40414,6 @@ func (s *OptName) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes CountryCode as json.
-func (o OptNilCountryCode) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	if o.Null {
-		e.Null()
-		return
-	}
-	o.Value.Encode(e)
-}
-
-// Decode decodes CountryCode from json.
-func (o *OptNilCountryCode) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptNilCountryCode to nil")
-	}
-	if d.Next() == jx.Null {
-		if err := d.Null(); err != nil {
-			return err
-		}
-
-		var v CountryCode
-		o.Value = v
-		o.Set = true
-		o.Null = true
-		return nil
-	}
-	o.Set = true
-	o.Null = false
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptNilCountryCode) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptNilCountryCode) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode encodes time.Time as json.
 func (o OptNilDate) Encode(e *jx.Encoder, format func(*jx.Encoder, time.Time)) {
 	if !o.Set {
@@ -40825,154 +40608,6 @@ func (s OptNilEventMatcherInput) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *OptNilEventMatcherInput) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes ImageUrl as json.
-func (o OptNilImageUrl) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	if o.Null {
-		e.Null()
-		return
-	}
-	o.Value.Encode(e)
-}
-
-// Decode decodes ImageUrl from json.
-func (o *OptNilImageUrl) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptNilImageUrl to nil")
-	}
-	if d.Next() == jx.Null {
-		if err := d.Null(); err != nil {
-			return err
-		}
-
-		var v ImageUrl
-		o.Value = v
-		o.Set = true
-		o.Null = true
-		return nil
-	}
-	o.Set = true
-	o.Null = false
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptNilImageUrl) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptNilImageUrl) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes JsonObject as json.
-func (o OptNilJsonObject) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	if o.Null {
-		e.Null()
-		return
-	}
-	o.Value.Encode(e)
-}
-
-// Decode decodes JsonObject from json.
-func (o *OptNilJsonObject) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptNilJsonObject to nil")
-	}
-	if d.Next() == jx.Null {
-		if err := d.Null(); err != nil {
-			return err
-		}
-
-		var v JsonObject
-		o.Value = v
-		o.Set = true
-		o.Null = true
-		return nil
-	}
-	o.Set = true
-	o.Null = false
-	o.Value = make(JsonObject)
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptNilJsonObject) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptNilJsonObject) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes LocaleTag as json.
-func (o OptNilLocaleTag) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	if o.Null {
-		e.Null()
-		return
-	}
-	o.Value.Encode(e)
-}
-
-// Decode decodes LocaleTag from json.
-func (o *OptNilLocaleTag) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptNilLocaleTag to nil")
-	}
-	if d.Next() == jx.Null {
-		if err := d.Null(); err != nil {
-			return err
-		}
-
-		var v LocaleTag
-		o.Value = v
-		o.Set = true
-		o.Null = true
-		return nil
-	}
-	o.Set = true
-	o.Null = false
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptNilLocaleTag) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptNilLocaleTag) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -64989,19 +64624,19 @@ func (s *SiteContactResource) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("email")
-		s.Email.Encode(e)
+		e.Str(s.Email)
 	}
 	{
 		e.FieldStart("phone")
-		s.Phone.Encode(e)
+		e.Str(s.Phone)
 	}
 	{
 		e.FieldStart("firstName")
-		s.FirstName.Encode(e)
+		e.Str(s.FirstName)
 	}
 	{
 		e.FieldStart("lastName")
-		s.LastName.Encode(e)
+		e.Str(s.LastName)
 	}
 	{
 		e.FieldStart("timeZone")
@@ -65013,7 +64648,7 @@ func (s *SiteContactResource) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("locale")
-		s.Locale.Encode(e)
+		e.Str(s.Locale)
 	}
 	{
 		e.FieldStart("birthday")
@@ -65021,15 +64656,11 @@ func (s *SiteContactResource) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("city")
-		s.City.Encode(e)
+		e.Str(s.City)
 	}
 	{
 		e.FieldStart("avatar")
-		s.Avatar.Encode(e)
-	}
-	{
-		e.FieldStart("customFields")
-		s.CustomFields.Encode(e)
+		e.Str(s.Avatar)
 	}
 	{
 		e.FieldStart("tags")
@@ -65038,6 +64669,10 @@ func (s *SiteContactResource) encodeFields(e *jx.Encoder) {
 			e.Str(elem)
 		}
 		e.ArrEnd()
+	}
+	{
+		e.FieldStart("customFields")
+		s.CustomFields.Encode(e)
 	}
 	{
 		e.FieldStart("revision")
@@ -65066,8 +64701,8 @@ var jsonFieldsNameOfSiteContactResource = [17]string{
 	9:  "birthday",
 	10: "city",
 	11: "avatar",
-	12: "customFields",
-	13: "tags",
+	12: "tags",
+	13: "customFields",
 	14: "revision",
 	15: "createdAt",
 	16: "updatedAt",
@@ -65105,7 +64740,9 @@ func (s *SiteContactResource) Decode(d *jx.Decoder) error {
 		case "email":
 			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
-				if err := s.Email.Decode(d); err != nil {
+				v, err := d.Str()
+				s.Email = string(v)
+				if err != nil {
 					return err
 				}
 				return nil
@@ -65115,7 +64752,9 @@ func (s *SiteContactResource) Decode(d *jx.Decoder) error {
 		case "phone":
 			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
-				if err := s.Phone.Decode(d); err != nil {
+				v, err := d.Str()
+				s.Phone = string(v)
+				if err != nil {
 					return err
 				}
 				return nil
@@ -65125,7 +64764,9 @@ func (s *SiteContactResource) Decode(d *jx.Decoder) error {
 		case "firstName":
 			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
-				if err := s.FirstName.Decode(d); err != nil {
+				v, err := d.Str()
+				s.FirstName = string(v)
+				if err != nil {
 					return err
 				}
 				return nil
@@ -65135,7 +64776,9 @@ func (s *SiteContactResource) Decode(d *jx.Decoder) error {
 		case "lastName":
 			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
-				if err := s.LastName.Decode(d); err != nil {
+				v, err := d.Str()
+				s.LastName = string(v)
+				if err != nil {
 					return err
 				}
 				return nil
@@ -65165,7 +64808,9 @@ func (s *SiteContactResource) Decode(d *jx.Decoder) error {
 		case "locale":
 			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
-				if err := s.Locale.Decode(d); err != nil {
+				v, err := d.Str()
+				s.Locale = string(v)
+				if err != nil {
 					return err
 				}
 				return nil
@@ -65185,7 +64830,9 @@ func (s *SiteContactResource) Decode(d *jx.Decoder) error {
 		case "city":
 			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
-				if err := s.City.Decode(d); err != nil {
+				v, err := d.Str()
+				s.City = string(v)
+				if err != nil {
 					return err
 				}
 				return nil
@@ -65195,25 +64842,17 @@ func (s *SiteContactResource) Decode(d *jx.Decoder) error {
 		case "avatar":
 			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
-				if err := s.Avatar.Decode(d); err != nil {
+				v, err := d.Str()
+				s.Avatar = string(v)
+				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"avatar\"")
 			}
-		case "customFields":
-			requiredBitSet[1] |= 1 << 4
-			if err := func() error {
-				if err := s.CustomFields.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"customFields\"")
-			}
 		case "tags":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				s.Tags = make([]string, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -65231,6 +64870,16 @@ func (s *SiteContactResource) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"tags\"")
+			}
+		case "customFields":
+			requiredBitSet[1] |= 1 << 5
+			if err := func() error {
+				if err := s.CustomFields.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"customFields\"")
 			}
 		case "revision":
 			requiredBitSet[1] |= 1 << 6
@@ -65910,12 +65559,6 @@ func (s *SiteCreateContactInput) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *SiteCreateContactInput) encodeFields(e *jx.Encoder) {
 	{
-		if s.SubjectId.Set {
-			e.FieldStart("subjectId")
-			s.SubjectId.Encode(e)
-		}
-	}
-	{
 		if s.Email.Set {
 			e.FieldStart("email")
 			s.Email.Encode(e)
@@ -65976,12 +65619,6 @@ func (s *SiteCreateContactInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.CustomFields.Set {
-			e.FieldStart("customFields")
-			s.CustomFields.Encode(e)
-		}
-	}
-	{
 		if s.Tags != nil {
 			e.FieldStart("tags")
 			e.ArrStart()
@@ -65993,20 +65630,18 @@ func (s *SiteCreateContactInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteCreateContactInput = [13]string{
-	0:  "subjectId",
-	1:  "email",
-	2:  "phone",
-	3:  "firstName",
-	4:  "lastName",
-	5:  "timeZone",
-	6:  "country",
-	7:  "locale",
-	8:  "birthday",
-	9:  "city",
-	10: "avatar",
-	11: "customFields",
-	12: "tags",
+var jsonFieldsNameOfSiteCreateContactInput = [11]string{
+	0:  "email",
+	1:  "phone",
+	2:  "firstName",
+	3:  "lastName",
+	4:  "timeZone",
+	5:  "country",
+	6:  "locale",
+	7:  "birthday",
+	8:  "city",
+	9:  "avatar",
+	10: "tags",
 }
 
 // Decode decodes SiteCreateContactInput from json.
@@ -66014,19 +65649,10 @@ func (s *SiteCreateContactInput) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode SiteCreateContactInput to nil")
 	}
+	s.setDefaults()
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "subjectId":
-			if err := func() error {
-				s.SubjectId.Reset()
-				if err := s.SubjectId.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"subjectId\"")
-			}
 		case "email":
 			if err := func() error {
 				s.Email.Reset()
@@ -66126,16 +65752,6 @@ func (s *SiteCreateContactInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"avatar\"")
-			}
-		case "customFields":
-			if err := func() error {
-				s.CustomFields.Reset()
-				if err := s.CustomFields.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"customFields\"")
 			}
 		case "tags":
 			if err := func() error {
@@ -86354,104 +85970,68 @@ func (s *SiteUpdateContactInput) encodeFields(e *jx.Encoder) {
 		s.Revision.Encode(e)
 	}
 	{
-		if s.SubjectId.Set {
-			e.FieldStart("subjectId")
-			s.SubjectId.Encode(e)
-		}
+		e.FieldStart("email")
+		e.Str(s.Email)
 	}
 	{
-		if s.Email.Set {
-			e.FieldStart("email")
-			s.Email.Encode(e)
-		}
+		e.FieldStart("phone")
+		e.Str(s.Phone)
 	}
 	{
-		if s.Phone.Set {
-			e.FieldStart("phone")
-			s.Phone.Encode(e)
-		}
+		e.FieldStart("firstName")
+		e.Str(s.FirstName)
 	}
 	{
-		if s.FirstName.Set {
-			e.FieldStart("firstName")
-			s.FirstName.Encode(e)
-		}
+		e.FieldStart("lastName")
+		e.Str(s.LastName)
 	}
 	{
-		if s.LastName.Set {
-			e.FieldStart("lastName")
-			s.LastName.Encode(e)
-		}
+		e.FieldStart("timeZone")
+		s.TimeZone.Encode(e)
 	}
 	{
-		if s.TimeZone.Set {
-			e.FieldStart("timeZone")
-			s.TimeZone.Encode(e)
-		}
+		e.FieldStart("country")
+		s.Country.Encode(e)
 	}
 	{
-		if s.Country.Set {
-			e.FieldStart("country")
-			s.Country.Encode(e)
-		}
+		e.FieldStart("locale")
+		e.Str(s.Locale)
 	}
 	{
-		if s.Locale.Set {
-			e.FieldStart("locale")
-			s.Locale.Encode(e)
-		}
+		e.FieldStart("birthday")
+		s.Birthday.Encode(e, json.EncodeDate)
 	}
 	{
-		if s.Birthday.Set {
-			e.FieldStart("birthday")
-			s.Birthday.Encode(e, json.EncodeDate)
-		}
+		e.FieldStart("city")
+		e.Str(s.City)
 	}
 	{
-		if s.City.Set {
-			e.FieldStart("city")
-			s.City.Encode(e)
-		}
+		e.FieldStart("avatar")
+		e.Str(s.Avatar)
 	}
 	{
-		if s.Avatar.Set {
-			e.FieldStart("avatar")
-			s.Avatar.Encode(e)
+		e.FieldStart("tags")
+		e.ArrStart()
+		for _, elem := range s.Tags {
+			e.Str(elem)
 		}
-	}
-	{
-		if s.CustomFields.Set {
-			e.FieldStart("customFields")
-			s.CustomFields.Encode(e)
-		}
-	}
-	{
-		if s.Tags != nil {
-			e.FieldStart("tags")
-			e.ArrStart()
-			for _, elem := range s.Tags {
-				e.Str(elem)
-			}
-			e.ArrEnd()
-		}
+		e.ArrEnd()
 	}
 }
 
-var jsonFieldsNameOfSiteUpdateContactInput = [14]string{
+var jsonFieldsNameOfSiteUpdateContactInput = [12]string{
 	0:  "revision",
-	1:  "subjectId",
-	2:  "email",
-	3:  "phone",
-	4:  "firstName",
-	5:  "lastName",
-	6:  "timeZone",
-	7:  "country",
-	8:  "locale",
-	9:  "birthday",
-	10: "city",
-	11: "avatar",
-	12: "customFields",
-	13: "tags",
+	1:  "email",
+	2:  "phone",
+	3:  "firstName",
+	4:  "lastName",
+	5:  "timeZone",
+	6:  "country",
+	7:  "locale",
+	8:  "birthday",
+	9:  "city",
+	10: "avatar",
+	11: "tags",
 }
 
 // Decode decodes SiteUpdateContactInput from json.
@@ -86473,20 +86053,12 @@ func (s *SiteUpdateContactInput) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"revision\"")
 			}
-		case "subjectId":
-			if err := func() error {
-				s.SubjectId.Reset()
-				if err := s.SubjectId.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"subjectId\"")
-			}
 		case "email":
+			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				s.Email.Reset()
-				if err := s.Email.Decode(d); err != nil {
+				v, err := d.Str()
+				s.Email = string(v)
+				if err != nil {
 					return err
 				}
 				return nil
@@ -86494,9 +86066,11 @@ func (s *SiteUpdateContactInput) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"email\"")
 			}
 		case "phone":
+			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
-				s.Phone.Reset()
-				if err := s.Phone.Decode(d); err != nil {
+				v, err := d.Str()
+				s.Phone = string(v)
+				if err != nil {
 					return err
 				}
 				return nil
@@ -86504,9 +86078,11 @@ func (s *SiteUpdateContactInput) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"phone\"")
 			}
 		case "firstName":
+			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
-				s.FirstName.Reset()
-				if err := s.FirstName.Decode(d); err != nil {
+				v, err := d.Str()
+				s.FirstName = string(v)
+				if err != nil {
 					return err
 				}
 				return nil
@@ -86514,9 +86090,11 @@ func (s *SiteUpdateContactInput) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"firstName\"")
 			}
 		case "lastName":
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
-				s.LastName.Reset()
-				if err := s.LastName.Decode(d); err != nil {
+				v, err := d.Str()
+				s.LastName = string(v)
+				if err != nil {
 					return err
 				}
 				return nil
@@ -86524,8 +86102,8 @@ func (s *SiteUpdateContactInput) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"lastName\"")
 			}
 		case "timeZone":
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
-				s.TimeZone.Reset()
 				if err := s.TimeZone.Decode(d); err != nil {
 					return err
 				}
@@ -86534,8 +86112,8 @@ func (s *SiteUpdateContactInput) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"timeZone\"")
 			}
 		case "country":
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
-				s.Country.Reset()
 				if err := s.Country.Decode(d); err != nil {
 					return err
 				}
@@ -86544,9 +86122,11 @@ func (s *SiteUpdateContactInput) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"country\"")
 			}
 		case "locale":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
-				s.Locale.Reset()
-				if err := s.Locale.Decode(d); err != nil {
+				v, err := d.Str()
+				s.Locale = string(v)
+				if err != nil {
 					return err
 				}
 				return nil
@@ -86554,8 +86134,8 @@ func (s *SiteUpdateContactInput) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"locale\"")
 			}
 		case "birthday":
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
-				s.Birthday.Reset()
 				if err := s.Birthday.Decode(d, json.DecodeDate); err != nil {
 					return err
 				}
@@ -86564,9 +86144,11 @@ func (s *SiteUpdateContactInput) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"birthday\"")
 			}
 		case "city":
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
-				s.City.Reset()
-				if err := s.City.Decode(d); err != nil {
+				v, err := d.Str()
+				s.City = string(v)
+				if err != nil {
 					return err
 				}
 				return nil
@@ -86574,26 +86156,19 @@ func (s *SiteUpdateContactInput) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"city\"")
 			}
 		case "avatar":
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
-				s.Avatar.Reset()
-				if err := s.Avatar.Decode(d); err != nil {
+				v, err := d.Str()
+				s.Avatar = string(v)
+				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"avatar\"")
 			}
-		case "customFields":
-			if err := func() error {
-				s.CustomFields.Reset()
-				if err := s.CustomFields.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"customFields\"")
-			}
 		case "tags":
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				s.Tags = make([]string, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -86622,8 +86197,8 @@ func (s *SiteUpdateContactInput) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
-		0b00000001,
-		0b00000000,
+		0b11111111,
+		0b00001111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

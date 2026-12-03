@@ -8793,6 +8793,111 @@ export type SiteContactCsvExportLink = {
 };
 
 /**
+ * The fields of a Contact the console edits, each as its input holds it (ADR 0203): a text the
+ * contact has none of is `''`, an unchosen time zone, country or birthday is `null`. They are a new
+ * contact's defaults. The server checks the address, the locale and the photo URL, and refuses one
+ * at its path.
+ */
+export type SiteContactFields = {
+  /**
+   * Email address, an alias key
+   */
+  email: string;
+  /**
+   * Phone number, an alias key, stored in E.164 (`+14155550100`). A number without a country code
+   * is read with the contact's `country`; one that does not parse is refused on `phone`
+   */
+  phone: string;
+  /**
+   * First name
+   */
+  firstName: string;
+  /**
+   * Last name
+   */
+  lastName: string;
+  /**
+   * IANA time zone identifier
+   */
+  timeZone: TimeZoneName | null;
+  /**
+   * ISO 3166-1 alpha-2 country code
+   */
+  country: CountryCode | null;
+  /**
+   * BCP 47 language tag of the language the contact reads in (`de`, `pt-BR`)
+   */
+  locale: string;
+  /**
+   * Date of birth
+   */
+  birthday: string | null;
+  /**
+   * City
+   */
+  city: string;
+  /**
+   * https URL of the contact's photo
+   */
+  avatar: string;
+  /**
+   * The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use
+   */
+  tags: Array<string>;
+};
+
+/**
+ * The fields of a Contact the console edits, as a response and an update carry them: every one given
+ */
+export type SiteContactFieldsAsIs = {
+  /**
+   * Email address, an alias key
+   */
+  email: string;
+  /**
+   * Phone number, an alias key, stored in E.164 (`+14155550100`). A number without a country code
+   * is read with the contact's `country`; one that does not parse is refused on `phone`
+   */
+  phone: string;
+  /**
+   * First name
+   */
+  firstName: string;
+  /**
+   * Last name
+   */
+  lastName: string;
+  /**
+   * IANA time zone identifier
+   */
+  timeZone: TimeZoneName | null;
+  /**
+   * ISO 3166-1 alpha-2 country code
+   */
+  country: CountryCode | null;
+  /**
+   * BCP 47 language tag of the language the contact reads in (`de`, `pt-BR`)
+   */
+  locale: string;
+  /**
+   * Date of birth
+   */
+  birthday: string | null;
+  /**
+   * City
+   */
+  city: string;
+  /**
+   * https URL of the contact's photo
+   */
+  avatar: string;
+  /**
+   * The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use
+   */
+  tags: Array<string>;
+};
+
+/**
  * What a Workspace holds for one email address, as counts only (a Privacy request lookup). Nothing held is all zeros and `contactHeld: false`.
  */
 export type SiteContactHoldings = {
@@ -8921,25 +9026,26 @@ export type SiteContactResource = {
    */
   id: EntityId;
   /**
-   * The customer's own user id — an alias key. May be null.
+   * The customer's own user id — an alias key. May be null. The tracker and /api write it
    */
   subjectId: string | null;
   /**
-   * Email address — an alias key. May be null for anonymous contacts.
+   * Email address, an alias key
    */
-  email: EmailAddress | null;
+  email: string;
   /**
-   * Phone number in E.164 (`+14155550100`) — an alias key. May be null.
+   * Phone number, an alias key, stored in E.164 (`+14155550100`). A number without a country code
+   * is read with the contact's `country`; one that does not parse is refused on `phone`
    */
-  phone: string | null;
+  phone: string;
   /**
    * First name
    */
-  firstName: string | null;
+  firstName: string;
   /**
    * Last name
    */
-  lastName: string | null;
+  lastName: string;
   /**
    * IANA time zone identifier
    */
@@ -8949,9 +9055,9 @@ export type SiteContactResource = {
    */
   country: CountryCode | null;
   /**
-   * BCP 47 language tag of the language the contact reads in
+   * BCP 47 language tag of the language the contact reads in (`de`, `pt-BR`)
    */
-  locale: LocaleTag | null;
+  locale: string;
   /**
    * Date of birth
    */
@@ -8959,19 +9065,19 @@ export type SiteContactResource = {
   /**
    * City
    */
-  city: string | null;
+  city: string;
   /**
    * https URL of the contact's photo
    */
-  avatar: ImageUrl | null;
+  avatar: string;
   /**
-   * Typed custom field values keyed by the field's machine key
-   */
-  customFields: JsonObject | null;
-  /**
-   * The labels the contact carries, ordered by name
+   * The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use
    */
   tags: Array<string>;
+  /**
+   * Typed custom field values keyed by the field's machine key. The tracker and /api write them
+   */
+  customFields: JsonObject | null;
   /**
    * The revision of the state this answer shows (ADR 0119): an update names it. Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed
    */
@@ -9026,32 +9132,28 @@ export type SiteControlGroupResource = {
 };
 
 /**
- * Site request body for creating a contact: the attributes /api takes, and its tags. The app's
- * contact form sets the tags in the same save; /api tags a contact through its own operations
- * (`tags_apply`, `tags_remove`), which is why its body has no tags.
+ * Site request body for creating a contact: the fields the console edits, each from its default
+ * (ADR 0203). /api creates a contact with its subject id and custom fields, and tags it through its
+ * own operations. A field left out takes its default.
  */
 export type SiteCreateContactInput = {
   /**
-   * The customer's own user id — an alias key
+   * Email address, an alias key
    */
-  subjectId?: string | null;
+  email?: string;
   /**
-   * Email address — optional; any alias key may be absent
-   */
-  email?: EmailAddress | null;
-  /**
-   * Phone number — an alias key, stored in E.164 (`+14155550100`). A number without a country code
+   * Phone number, an alias key, stored in E.164 (`+14155550100`). A number without a country code
    * is read with the contact's `country`; one that does not parse is refused on `phone`
    */
-  phone?: string | null;
+  phone?: string;
   /**
    * First name
    */
-  firstName?: string | null;
+  firstName?: string;
   /**
    * Last name
    */
-  lastName?: string | null;
+  lastName?: string;
   /**
    * IANA time zone identifier
    */
@@ -9061,9 +9163,9 @@ export type SiteCreateContactInput = {
    */
   country?: CountryCode | null;
   /**
-   * BCP 47 language tag of the language the contact reads in
+   * BCP 47 language tag of the language the contact reads in (`de`, `pt-BR`)
    */
-  locale?: LocaleTag | null;
+  locale?: string;
   /**
    * Date of birth
    */
@@ -9071,21 +9173,13 @@ export type SiteCreateContactInput = {
   /**
    * City
    */
-  city?: string | null;
+  city?: string;
   /**
    * https URL of the contact's photo
    */
-  avatar?: ImageUrl | null;
+  avatar?: string;
   /**
-   * Typed custom field values keyed by the field's machine key. A new key's first value sets the
-   * field's type: a boolean, a number, a date (an ISO string: `2026-01-15T10:00:00Z`,
-   * `2026-01-15T10:00:00` or `2026-01-15`, the last two read in the Workspace time zone) or text.
-   * Send a date without time as a `YYYY-MM-DD` string, not a JavaScript `Date`: that serializes
-   * as UTC and lands on the previous day east of UTC
-   */
-  customFields?: JsonObject | null;
-  /**
-   * Tags to give the contact, created on first use
+   * The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use
    */
   tags?: Array<string>;
 };
@@ -11591,9 +11685,10 @@ export type SiteUpdateConfirmationEmailInput = {
 };
 
 /**
- * Site request body for updating a contact: the attributes /api takes, and its tag set. The
- * app's contact form sets the tags in the same save; /api tags a contact through its own
- * operations (`tags_apply`, `tags_remove`), which is why its body has no tags.
+ * Site request body for updating a contact: the fields the console edits, written whole (ADR 0203).
+ * A `''` text clears it, a `null` time zone, country or birthday clears it, and the tags are the
+ * complete set. The subject id and the custom fields are the tracker's and /api's: an update keeps
+ * them.
  */
 export type SiteUpdateContactInput = {
   /**
@@ -11601,62 +11696,50 @@ export type SiteUpdateContactInput = {
    */
   revision: Revision;
   /**
-   * The customer's own user id — an alias key
+   * Email address, an alias key
    */
-  subjectId?: string | null;
+  email: string;
   /**
-   * Email address — an alias key
-   */
-  email?: EmailAddress | null;
-  /**
-   * Phone number — an alias key, stored in E.164 (`+14155550100`). A number without a country code
+   * Phone number, an alias key, stored in E.164 (`+14155550100`). A number without a country code
    * is read with the contact's `country`; one that does not parse is refused on `phone`
    */
-  phone?: string | null;
+  phone: string;
   /**
    * First name
    */
-  firstName?: string | null;
+  firstName: string;
   /**
    * Last name
    */
-  lastName?: string | null;
+  lastName: string;
   /**
    * IANA time zone identifier
    */
-  timeZone?: TimeZoneName | null;
+  timeZone: TimeZoneName | null;
   /**
    * ISO 3166-1 alpha-2 country code
    */
-  country?: CountryCode | null;
+  country: CountryCode | null;
   /**
-   * BCP 47 language tag of the language the contact reads in
+   * BCP 47 language tag of the language the contact reads in (`de`, `pt-BR`)
    */
-  locale?: LocaleTag | null;
+  locale: string;
   /**
    * Date of birth
    */
-  birthday?: string | null;
+  birthday: string | null;
   /**
    * City
    */
-  city?: string | null;
+  city: string;
   /**
    * https URL of the contact's photo
    */
-  avatar?: ImageUrl | null;
+  avatar: string;
   /**
-   * Typed custom field values keyed by the field's machine key. A new key's first value sets the
-   * field's type: a boolean, a number, a date (an ISO string: `2026-01-15T10:00:00Z`,
-   * `2026-01-15T10:00:00` or `2026-01-15`, the last two read in the Workspace time zone) or text.
-   * Send a date without time as a `YYYY-MM-DD` string, not a JavaScript `Date`: that serializes
-   * as UTC and lands on the previous day east of UTC
+   * The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use
    */
-  customFields?: JsonObject | null;
-  /**
-   * The contact's complete tag set when given: tags not listed are removed from it, an absent key keeps them
-   */
-  tags?: Array<string>;
+  tags: Array<string>;
 };
 
 /**

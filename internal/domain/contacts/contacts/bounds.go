@@ -25,8 +25,8 @@ func checked(email, city, country, locale, avatar *string) (*string, error) {
 	}{
 		{"city", "", city, bounds.ContactCityMaxLength},
 		{"country", bounds.CountryCodePattern, country, len("US")},
-		{"locale", bounds.LocaleTagPattern, locale, bounds.LocaleTagMaxLength},
-		{"avatar", bounds.ImageURLPattern, avatar, bounds.ImageURLMaxLength},
+		{"locale", bounds.LocaleTagPattern, locale, bounds.ContactLocaleMaxLength},
+		{"avatar", bounds.ImageURLPattern, avatar, bounds.ContactAvatarMaxLength},
 	} {
 		if f.value == nil {
 			continue

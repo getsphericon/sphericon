@@ -21,18 +21,17 @@ func TestSiteContactSaveAfterATagWasAppliedIsRefusedAndTheTagStays(t *testing.T)
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteContactsGetParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.ContactAliceID)}
-	form, err := c.SiteContactsGet(ctx, params)
-	require.NoError(t, err)
+	params := siteapi.SiteContactsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.ContactAliceID)}
+	// The form is read before the step, and sends the Tags it shows, which lack the one the step applies.
+	form := testhelper.SiteContactEdit(ctx, t, c, fixtures.AcmeID, fixtures.ContactAliceID, func(in *siteapi.SiteUpdateContactInput) {
+		in.FirstName = "Renamed"
+	})
 	before := env.DB.Contact.GetX(ctx, fixtures.ContactAliceID)
 
-	_, err = testhelper.Module[*contacts.Module](env).ApplyTag(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID, "from-automation")
+	_, err := testhelper.Module[*contacts.Module](env).ApplyTag(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID, "from-automation")
 	require.NoError(t, err)
 
-	// The form sends the Tags it shows, which lack the one the step applied.
-	_, err = c.SiteContactsUpdate(ctx, &siteapi.SiteUpdateContactInput{
-		Revision: form.Revision, FirstName: siteapi.NewOptNilString("Renamed"), Tags: form.Tags,
-	}, siteapi.SiteContactsUpdateParams(params))
+	_, err = c.SiteContactsUpdate(ctx, form, params)
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, siteapi.ProblemCodeRevisionChanged, refused.Code.Value)

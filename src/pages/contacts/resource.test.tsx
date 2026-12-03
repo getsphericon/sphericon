@@ -19,6 +19,7 @@ import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { page, TIMESTAMPS, testId, NO_CONTACT_FIELDS } from '../../test/payloads.ts'
+import { problem } from '../../test/problem.ts'
 import { recording, requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
@@ -40,12 +41,27 @@ function ListProbe() {
   return null
 }
 
+// A new Contact's form starts from the contract's defaults, and its body is the whole form.
+const BLANK_BODY = {
+  email: '',
+  phone: '',
+  firstName: '',
+  lastName: '',
+  timeZone: null,
+  country: null,
+  locale: '',
+  birthday: null,
+  city: '',
+  avatar: '',
+  tags: [],
+}
+
 function CreateContact() {
   const [opened, setOpened] = useState(true)
   return <ContactCreateModal opened={opened} onClose={() => setOpened(false)} />
 }
 
-test('creating a contact sends the filled keys and its tags, refreshes the list and closes the modal', async () => {
+test('creating a contact sends the form with its tags, refreshes the list and closes the modal', async () => {
   const bodies: unknown[] = []
   const requests: string[] = []
   worker.use(
@@ -75,7 +91,7 @@ test('creating a contact sends the filled keys and its tags, refreshes the list 
 
   await expect
     .poll(() => bodies)
-    .toEqual([{ email: 'ada@example.com', firstName: 'Ada', tags: ['lead'] }])
+    .toEqual([{ ...BLANK_BODY, email: 'ada@example.com', firstName: 'Ada', tags: ['lead'] }])
   await expect.element(screen.getByText('Contact created')).toBeInTheDocument()
   await expect.poll(() => requests).toEqual([LIST_REQUEST, LIST_REQUEST])
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
@@ -97,7 +113,9 @@ test('picking a country sends its code', async () => {
   await screen.getByRole('option', { name: 'Germany' }).click()
   await screen.getByRole('button', { name: 'Save' }).click()
 
-  await expect.poll(() => bodies).toEqual([{ email: 'ada@example.com', country: 'DE', tags: [] }])
+  await expect
+    .poll(() => bodies)
+    .toEqual([{ ...BLANK_BODY, email: 'ada@example.com', country: 'DE' }])
 })
 
 test('the city, the locale and the photo are sent as typed', async () => {
@@ -121,18 +139,21 @@ test('the city, the locale and the photo are sent as typed', async () => {
     .poll(() => bodies)
     .toEqual([
       {
+        ...BLANK_BODY,
         email: 'ada@example.com',
         city: 'London',
         locale: 'en-GB',
         avatar: 'https://example.com/ada.png',
-        tags: [],
       },
     ])
 })
 
-test('a malformed email is rejected before anything is sent', async () => {
-  const bodies: unknown[] = []
-  worker.use(handleSiteContactsCreate(recording(bodies, { id: testId(1) }, 201)))
+test('a refused email address shows under its field and the modal stays open', async () => {
+  worker.use(
+    handleSiteContactsCreate(() =>
+      problem(422, { title: 'Unprocessable', errors: { email: ['Invalid email address'] } }),
+    ),
+  )
 
   const { screen } = await renderWithRouter(
     <ContactCreateModal opened onClose={vi.fn<() => void>()} />,
@@ -143,16 +164,18 @@ test('a malformed email is rejected before anything is sent', async () => {
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect.element(screen.getByText('Invalid email address')).toBeVisible()
-  expect(bodies).toEqual([])
+  await expect.element(screen.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'true')
+  await expect.element(screen.getByRole('dialog')).toBeInTheDocument()
 })
 
 const EDIT_ROUTE = routeMount(contactsEditRoute, { workspaceId: '101', contactId: testId(7) })
 const DETAIL_REQUEST = `GET /site/workspaces/101/contacts/${testId(7)}`
 
 const LOADED_CONTACT = {
+  ...NO_CONTACT_FIELDS,
+  ...TIMESTAMPS,
   id: testId(7),
   email: 'ada@example.com',
-  phone: null,
   firstName: 'Ada',
   customFields: { plan: 'pro' },
   tags: ['vip'],
@@ -165,14 +188,12 @@ function DetailProbe() {
   return null
 }
 
-test('editing shows existing values with nulls as blanks; a cleared field is sent as null', async () => {
+test('editing shows the loaded values; a cleared field is sent as an empty text', async () => {
   const bodies: unknown[] = []
   const listRequests: string[] = []
   const detailRequests: string[] = []
   worker.use(
-    handleSiteContactsUpdate(
-      recording(bodies, { id: testId(7), email: 'ada@example.com', revision: 2 }),
-    ),
+    handleSiteContactsUpdate(recording(bodies, { ...LOADED_CONTACT, firstName: '', revision: 2 })),
     handleSiteContactsList(({ request }) => {
       listRequests.push(requestTarget(request))
       return HttpResponse.json(page([]))
@@ -205,15 +226,15 @@ test('editing shows existing values with nulls as blanks; a cleared field is sen
       {
         revision: 1,
         email: 'ada@example.com',
-        phone: null,
-        firstName: null,
-        lastName: null,
+        phone: '',
+        firstName: '',
+        lastName: '',
         timeZone: null,
         country: null,
-        locale: null,
+        locale: '',
         birthday: null,
-        city: null,
-        avatar: null,
+        city: '',
+        avatar: '',
         tags: ['vip'],
       },
     ])
@@ -225,7 +246,7 @@ test('editing shows existing values with nulls as blanks; a cleared field is sen
 test('clearing the last Tag submits an empty collection and shows the normalized saved contact', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteContactsGet({ body: { ...NO_CONTACT_FIELDS, ...LOADED_CONTACT, ...TIMESTAMPS } }),
+    handleSiteContactsGet({ body: LOADED_CONTACT }),
     handleSiteContactsUpdate(
       recording(bodies, { ...LOADED_CONTACT, firstName: 'Grace', tags: [] }),
     ),
@@ -237,7 +258,8 @@ test('clearing the last Tag submits an empty collection and shows the normalized
   await screen.getByLabelText('First name').fill(' grace ')
   await screen.getByRole('button', { name: 'Save' }).click()
 
-  await expect.poll(() => bodies).toMatchObject([{ firstName: 'grace', tags: [] }])
+  // The text goes as typed; the server trims it.
+  await expect.poll(() => bodies).toMatchObject([{ firstName: ' grace ', tags: [] }])
   await expect.element(screen.getByLabelText('First name')).toHaveValue('Grace')
 })
 

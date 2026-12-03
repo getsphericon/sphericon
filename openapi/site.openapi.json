@@ -24888,6 +24888,197 @@
         },
         "description": "A one-time link to the file: it works once, for the session that asked for it, within a minute"
       },
+      "SiteContactFields": {
+        "type": "object",
+        "required": [
+          "email",
+          "phone",
+          "firstName",
+          "lastName",
+          "timeZone",
+          "country",
+          "locale",
+          "birthday",
+          "city",
+          "avatar",
+          "tags"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 320,
+            "description": "Email address, an alias key",
+            "default": ""
+          },
+          "phone": {
+            "type": "string",
+            "description": "Phone number, an alias key, stored in E.164 (`+14155550100`). A number without a country code\nis read with the contact's `country`; one that does not parse is refused on `phone`",
+            "default": ""
+          },
+          "firstName": {
+            "type": "string",
+            "description": "First name",
+            "default": ""
+          },
+          "lastName": {
+            "type": "string",
+            "description": "Last name",
+            "default": ""
+          },
+          "timeZone": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TimeZoneName"
+              }
+            ],
+            "nullable": true,
+            "description": "IANA time zone identifier",
+            "x-untrusted": true,
+            "default": null
+          },
+          "country": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CountryCode"
+              }
+            ],
+            "nullable": true,
+            "description": "ISO 3166-1 alpha-2 country code",
+            "x-untrusted": true,
+            "default": null
+          },
+          "locale": {
+            "type": "string",
+            "maxLength": 35,
+            "description": "BCP 47 language tag of the language the contact reads in (`de`, `pt-BR`)",
+            "x-untrusted": true,
+            "default": ""
+          },
+          "birthday": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Date of birth",
+            "x-untrusted": true,
+            "default": null
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "City",
+            "x-untrusted": true,
+            "default": ""
+          },
+          "avatar": {
+            "type": "string",
+            "maxLength": 2048,
+            "description": "https URL of the contact's photo",
+            "x-untrusted": true,
+            "default": ""
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use",
+            "default": []
+          }
+        },
+        "description": "The fields of a Contact the console edits, each as its input holds it (ADR 0203): a text the\ncontact has none of is `''`, an unchosen time zone, country or birthday is `null`. They are a new\ncontact's defaults. The server checks the address, the locale and the photo URL, and refuses one\nat its path."
+      },
+      "SiteContactFieldsAsIs": {
+        "type": "object",
+        "required": [
+          "email",
+          "phone",
+          "firstName",
+          "lastName",
+          "timeZone",
+          "country",
+          "locale",
+          "birthday",
+          "city",
+          "avatar",
+          "tags"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 320,
+            "description": "Email address, an alias key"
+          },
+          "phone": {
+            "type": "string",
+            "description": "Phone number, an alias key, stored in E.164 (`+14155550100`). A number without a country code\nis read with the contact's `country`; one that does not parse is refused on `phone`"
+          },
+          "firstName": {
+            "type": "string",
+            "description": "First name"
+          },
+          "lastName": {
+            "type": "string",
+            "description": "Last name"
+          },
+          "timeZone": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TimeZoneName"
+              }
+            ],
+            "nullable": true,
+            "description": "IANA time zone identifier",
+            "x-untrusted": true
+          },
+          "country": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CountryCode"
+              }
+            ],
+            "nullable": true,
+            "description": "ISO 3166-1 alpha-2 country code",
+            "x-untrusted": true
+          },
+          "locale": {
+            "type": "string",
+            "maxLength": 35,
+            "description": "BCP 47 language tag of the language the contact reads in (`de`, `pt-BR`)",
+            "x-untrusted": true
+          },
+          "birthday": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Date of birth",
+            "x-untrusted": true
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "City",
+            "x-untrusted": true
+          },
+          "avatar": {
+            "type": "string",
+            "maxLength": 2048,
+            "description": "https URL of the contact's photo",
+            "x-untrusted": true
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use"
+          }
+        },
+        "description": "The fields of a Contact the console edits, as a response and an update carry them: every one given"
+      },
       "SiteContactHoldings": {
         "type": "object",
         "required": [
@@ -25116,8 +25307,8 @@
           "birthday",
           "city",
           "avatar",
-          "customFields",
           "tags",
+          "customFields",
           "revision",
           "createdAt",
           "updatedAt"
@@ -25134,32 +25325,24 @@
           "subjectId": {
             "type": "string",
             "nullable": true,
-            "description": "The customer's own user id — an alias key. May be null.",
+            "description": "The customer's own user id — an alias key. May be null. The tracker and /api write it",
             "x-untrusted": true
           },
           "email": {
             "type": "string",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/EmailAddress"
-              }
-            ],
-            "nullable": true,
-            "description": "Email address — an alias key. May be null for anonymous contacts."
+            "maxLength": 320,
+            "description": "Email address, an alias key"
           },
           "phone": {
             "type": "string",
-            "nullable": true,
-            "description": "Phone number in E.164 (`+14155550100`) — an alias key. May be null."
+            "description": "Phone number, an alias key, stored in E.164 (`+14155550100`). A number without a country code\nis read with the contact's `country`; one that does not parse is refused on `phone`"
           },
           "firstName": {
             "type": "string",
-            "nullable": true,
             "description": "First name"
           },
           "lastName": {
             "type": "string",
-            "nullable": true,
             "description": "Last name"
           },
           "timeZone": {
@@ -25186,13 +25369,8 @@
           },
           "locale": {
             "type": "string",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/LocaleTag"
-              }
-            ],
-            "nullable": true,
-            "description": "BCP 47 language tag of the language the contact reads in",
+            "maxLength": 35,
+            "description": "BCP 47 language tag of the language the contact reads in (`de`, `pt-BR`)",
             "x-untrusted": true
           },
           "birthday": {
@@ -25204,21 +25382,22 @@
           },
           "city": {
             "type": "string",
-            "nullable": true,
             "maxLength": 255,
             "description": "City",
             "x-untrusted": true
           },
           "avatar": {
             "type": "string",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ImageUrl"
-              }
-            ],
-            "nullable": true,
+            "maxLength": 2048,
             "description": "https URL of the contact's photo",
             "x-untrusted": true
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use"
           },
           "customFields": {
             "type": "object",
@@ -25228,14 +25407,7 @@
               }
             ],
             "nullable": true,
-            "description": "Typed custom field values keyed by the field's machine key"
-          },
-          "tags": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "The labels the contact carries, ordered by name"
+            "description": "Typed custom field values keyed by the field's machine key. The tracker and /api write them"
           },
           "revision": {
             "allOf": [
@@ -25339,35 +25511,26 @@
       "SiteCreateContactInput": {
         "type": "object",
         "properties": {
-          "subjectId": {
-            "type": "string",
-            "nullable": true,
-            "description": "The customer's own user id — an alias key"
-          },
           "email": {
             "type": "string",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/EmailAddress"
-              }
-            ],
-            "nullable": true,
-            "description": "Email address — optional; any alias key may be absent"
+            "maxLength": 320,
+            "description": "Email address, an alias key",
+            "default": ""
           },
           "phone": {
             "type": "string",
-            "nullable": true,
-            "description": "Phone number — an alias key, stored in E.164 (`+14155550100`). A number without a country code\nis read with the contact's `country`; one that does not parse is refused on `phone`"
+            "description": "Phone number, an alias key, stored in E.164 (`+14155550100`). A number without a country code\nis read with the contact's `country`; one that does not parse is refused on `phone`",
+            "default": ""
           },
           "firstName": {
             "type": "string",
-            "nullable": true,
-            "description": "First name"
+            "description": "First name",
+            "default": ""
           },
           "lastName": {
             "type": "string",
-            "nullable": true,
-            "description": "Last name"
+            "description": "Last name",
+            "default": ""
           },
           "timeZone": {
             "type": "string",
@@ -25377,7 +25540,9 @@
               }
             ],
             "nullable": true,
-            "description": "IANA time zone identifier"
+            "description": "IANA time zone identifier",
+            "x-untrusted": true,
+            "default": null
           },
           "country": {
             "type": "string",
@@ -25387,59 +25552,49 @@
               }
             ],
             "nullable": true,
-            "description": "ISO 3166-1 alpha-2 country code"
+            "description": "ISO 3166-1 alpha-2 country code",
+            "x-untrusted": true,
+            "default": null
           },
           "locale": {
             "type": "string",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/LocaleTag"
-              }
-            ],
-            "nullable": true,
-            "description": "BCP 47 language tag of the language the contact reads in"
+            "maxLength": 35,
+            "description": "BCP 47 language tag of the language the contact reads in (`de`, `pt-BR`)",
+            "x-untrusted": true,
+            "default": ""
           },
           "birthday": {
             "type": "string",
             "format": "date",
             "nullable": true,
-            "description": "Date of birth"
+            "description": "Date of birth",
+            "x-untrusted": true,
+            "default": null
           },
           "city": {
             "type": "string",
-            "nullable": true,
             "maxLength": 255,
-            "description": "City"
+            "description": "City",
+            "x-untrusted": true,
+            "default": ""
           },
           "avatar": {
             "type": "string",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ImageUrl"
-              }
-            ],
-            "nullable": true,
-            "description": "https URL of the contact's photo"
-          },
-          "customFields": {
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/JsonObject"
-              }
-            ],
-            "nullable": true,
-            "description": "Typed custom field values keyed by the field's machine key. A new key's first value sets the\nfield's type: a boolean, a number, a date (an ISO string: `2026-01-15T10:00:00Z`,\n`2026-01-15T10:00:00` or `2026-01-15`, the last two read in the Workspace time zone) or text.\nSend a date without time as a `YYYY-MM-DD` string, not a JavaScript `Date`: that serializes\nas UTC and lands on the previous day east of UTC"
+            "maxLength": 2048,
+            "description": "https URL of the contact's photo",
+            "x-untrusted": true,
+            "default": ""
           },
           "tags": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "Tags to give the contact, created on first use"
+            "description": "The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use",
+            "default": []
           }
         },
-        "description": "Site request body for creating a contact: the attributes /api takes, and its tags. The app's\ncontact form sets the tags in the same save; /api tags a contact through its own operations\n(`tags_apply`, `tags_remove`), which is why its body has no tags.",
+        "description": "Site request body for creating a contact: the fields the console edits, each from its default\n(ADR 0203). /api creates a contact with its subject id and custom fields, and tags it through its\nown operations. A field left out takes its default.",
         "additionalProperties": false
       },
       "SiteCreateInvitationInput": {
@@ -29120,7 +29275,20 @@
       },
       "SiteUpdateContactInput": {
         "type": "object",
-        "required": ["revision"],
+        "required": [
+          "revision",
+          "email",
+          "phone",
+          "firstName",
+          "lastName",
+          "timeZone",
+          "country",
+          "locale",
+          "birthday",
+          "city",
+          "avatar",
+          "tags"
+        ],
         "properties": {
           "revision": {
             "allOf": [
@@ -29130,34 +29298,21 @@
             ],
             "description": "The contact's `revision` the edit was made on (ADR 0119): the one it was read with"
           },
-          "subjectId": {
-            "type": "string",
-            "nullable": true,
-            "description": "The customer's own user id — an alias key"
-          },
           "email": {
             "type": "string",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/EmailAddress"
-              }
-            ],
-            "nullable": true,
-            "description": "Email address — an alias key"
+            "maxLength": 320,
+            "description": "Email address, an alias key"
           },
           "phone": {
             "type": "string",
-            "nullable": true,
-            "description": "Phone number — an alias key, stored in E.164 (`+14155550100`). A number without a country code\nis read with the contact's `country`; one that does not parse is refused on `phone`"
+            "description": "Phone number, an alias key, stored in E.164 (`+14155550100`). A number without a country code\nis read with the contact's `country`; one that does not parse is refused on `phone`"
           },
           "firstName": {
             "type": "string",
-            "nullable": true,
             "description": "First name"
           },
           "lastName": {
             "type": "string",
-            "nullable": true,
             "description": "Last name"
           },
           "timeZone": {
@@ -29168,7 +29323,8 @@
               }
             ],
             "nullable": true,
-            "description": "IANA time zone identifier"
+            "description": "IANA time zone identifier",
+            "x-untrusted": true
           },
           "country": {
             "type": "string",
@@ -29178,59 +29334,43 @@
               }
             ],
             "nullable": true,
-            "description": "ISO 3166-1 alpha-2 country code"
+            "description": "ISO 3166-1 alpha-2 country code",
+            "x-untrusted": true
           },
           "locale": {
             "type": "string",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/LocaleTag"
-              }
-            ],
-            "nullable": true,
-            "description": "BCP 47 language tag of the language the contact reads in"
+            "maxLength": 35,
+            "description": "BCP 47 language tag of the language the contact reads in (`de`, `pt-BR`)",
+            "x-untrusted": true
           },
           "birthday": {
             "type": "string",
             "format": "date",
             "nullable": true,
-            "description": "Date of birth"
+            "description": "Date of birth",
+            "x-untrusted": true
           },
           "city": {
             "type": "string",
-            "nullable": true,
             "maxLength": 255,
-            "description": "City"
+            "description": "City",
+            "x-untrusted": true
           },
           "avatar": {
             "type": "string",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ImageUrl"
-              }
-            ],
-            "nullable": true,
-            "description": "https URL of the contact's photo"
-          },
-          "customFields": {
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/JsonObject"
-              }
-            ],
-            "nullable": true,
-            "description": "Typed custom field values keyed by the field's machine key. A new key's first value sets the\nfield's type: a boolean, a number, a date (an ISO string: `2026-01-15T10:00:00Z`,\n`2026-01-15T10:00:00` or `2026-01-15`, the last two read in the Workspace time zone) or text.\nSend a date without time as a `YYYY-MM-DD` string, not a JavaScript `Date`: that serializes\nas UTC and lands on the previous day east of UTC"
+            "maxLength": 2048,
+            "description": "https URL of the contact's photo",
+            "x-untrusted": true
           },
           "tags": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "The contact's complete tag set when given: tags not listed are removed from it, an absent key keeps them"
+            "description": "The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use"
           }
         },
-        "description": "Site request body for updating a contact: the attributes /api takes, and its tag set. The\napp's contact form sets the tags in the same save; /api tags a contact through its own\noperations (`tags_apply`, `tags_remove`), which is why its body has no tags.",
+        "description": "Site request body for updating a contact: the fields the console edits, written whole (ADR 0203).\nA `''` text clears it, a `null` time zone, country or birthday clears it, and the tags are the\ncomplete set. The subject id and the custom fields are the tracker's and /api's: an update keeps\nthem.",
         "additionalProperties": false
       },
       "SiteUpdateControlGroupInput": {

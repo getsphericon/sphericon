@@ -97,18 +97,3 @@ func TestSiteSegmentRefusesAnUnknownPropertyOfAnEntryOfItsCondition(t *testing.T
 	assert.Equal(t, []string{unknownProperty}, reasons)
 	assert.Equal(t, before.TotalItems, after.TotalItems, "a refused create stores nothing")
 }
-
-// A Contact's Custom field values stay open: a key the contract cannot know is taken.
-func TestSiteContactCustomFieldsTakeAnyKey(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-
-	created, err := c.SiteContactsCreate(t.Context(), &siteapi.SiteCreateContactInput{
-		Email:        siteapi.NewOptNilEmailAddress("open-map@example.com"),
-		CustomFields: siteapi.NewOptNilJsonObject(siteapi.JsonObject{"favourite_colour": []byte(`"teal"`)}),
-	}, siteapi.SiteContactsCreateParams{WorkspaceId: fixtures.AcmeID})
-	require.NoError(t, err)
-	colour := string(created.CustomFields.Value["favourite_colour"])
-
-	assert.JSONEq(t, `"teal"`, colour)
-}

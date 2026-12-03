@@ -1606,18 +1606,32 @@ func (c *ConverterImpl) ContactToResource(source *ent.Contact) site.SiteContactR
 	if source != nil {
 		siteapiSiteContactResource.ID = site.EntityId((*source).ID)
 		siteapiSiteContactResource.SubjectId = nilString((*source).SubjectID)
-		siteapiSiteContactResource.Email = nilEmailAddress((*source).Email)
-		siteapiSiteContactResource.Phone = nilString((*source).Phone)
-		siteapiSiteContactResource.FirstName = nilString((*source).FirstName)
-		siteapiSiteContactResource.LastName = nilString((*source).LastName)
+		if (*source).Email != nil {
+			siteapiSiteContactResource.Email = *(*source).Email
+		}
+		if (*source).Phone != nil {
+			siteapiSiteContactResource.Phone = *(*source).Phone
+		}
+		if (*source).FirstName != nil {
+			siteapiSiteContactResource.FirstName = *(*source).FirstName
+		}
+		if (*source).LastName != nil {
+			siteapiSiteContactResource.LastName = *(*source).LastName
+		}
 		siteapiSiteContactResource.TimeZone = nilTimeZone((*source).TimeZone)
 		siteapiSiteContactResource.Country = nilCountryCode((*source).Country)
-		siteapiSiteContactResource.Locale = nilLocale((*source).Locale)
+		if (*source).Locale != nil {
+			siteapiSiteContactResource.Locale = *(*source).Locale
+		}
 		siteapiSiteContactResource.Birthday = nilDate((*source).Birthday)
-		siteapiSiteContactResource.City = nilString((*source).City)
-		siteapiSiteContactResource.Avatar = nilImageURL((*source).Avatar)
-		siteapiSiteContactResource.CustomFields = jsonObject((*source).CustomFields)
+		if (*source).City != nil {
+			siteapiSiteContactResource.City = *(*source).City
+		}
+		if (*source).Avatar != nil {
+			siteapiSiteContactResource.Avatar = *(*source).Avatar
+		}
 		siteapiSiteContactResource.Tags = tagNames((*source).Edges.Tags)
+		siteapiSiteContactResource.CustomFields = jsonObject((*source).CustomFields)
 		siteapiSiteContactResource.Revision = revision((*source).Revision)
 		siteapiSiteContactResource.CreatedAt = timestamp((*source).CreatedAt)
 		siteapiSiteContactResource.UpdatedAt = timestamp((*source).UpdatedAt)

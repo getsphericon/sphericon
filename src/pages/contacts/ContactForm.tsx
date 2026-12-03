@@ -7,35 +7,29 @@ import { useTranslation } from 'react-i18next'
 import { CountryFlag } from '../../components/CountryFlag.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { siteTagsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteCreateContactInput } from '../../generated/site/types.gen.ts'
 import type { ResourceFormProps } from '../../resources/defineResource.tsx'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { countryOptions } from '../../utils/countries.ts'
 import { TIME_ZONES } from '../../utils/datetime.ts'
+import type { ContactBody, ContactValues } from './contactSchema.ts'
 
-// What the form submits: the create input, with the tags always given.
-export type ContactPayload = Omit<SiteCreateContactInput, 'tags'> & { tags: string[] }
-export type ContactValues = Record<
-  Exclude<keyof ContactPayload, 'tags' | 'subjectId' | 'customFields'>,
-  string
-> & { tags: string[] }
-
-// Identity is multi-key: subject_id / email / phone are alias keys, any of which may be
-// absent (ADR 0002); blank inputs are normalized away by the contact form schema. The subject
-// id comes from the tracker and the API, so it is not typed here.
+// Identity is multi-key: subject_id / email / phone are alias keys, any of which may be absent
+// (ADR 0002). The form holds the /site Contact as it is (ADR 0203): a text it has none of is '',
+// an unchosen zone, country or birthday null. The subject id and the custom fields come from the
+// tracker and the API, so they are not edited here.
 export function ContactForm({
   form,
   isPending,
   onSubmit,
   onCancel,
-}: ResourceFormProps<ContactPayload, ContactValues>) {
+}: ResourceFormProps<ContactBody, ContactValues>) {
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
   // A stored zone the list lacks (an alias) stays selectable.
   const timeZone = form.values.timeZone
   const zones =
-    timeZone === '' || TIME_ZONES.includes(timeZone) ? TIME_ZONES : [...TIME_ZONES, timeZone]
+    timeZone === null || TIME_ZONES.includes(timeZone) ? TIME_ZONES : [...TIME_ZONES, timeZone]
   const tagsQuery = useQuery(siteTagsListOptions({ path: { workspaceId } }))
   const knownTags = useMemo(
     () => tagsQuery.data?.items.map((tag) => tag.name) ?? [],
@@ -51,19 +45,15 @@ export function ContactForm({
         <TextInput label={t(($) => $.table.lastName)} {...form.getInputProps('lastName')} />
         <Select
           label={t(($) => $.table.timeZone)}
+          {...form.getInputProps('timeZone')}
           data={zones}
-          value={timeZone || null}
-          onChange={(next) => form.setFieldValue('timeZone', next ?? '')}
-          error={form.errors.timeZone}
           searchable
           clearable
         />
         <Select
           label={t(($) => $.table.country)}
+          {...form.getInputProps('country')}
           data={countryOptions}
-          value={form.values.country || null}
-          onChange={(next) => form.setFieldValue('country', next ?? '')}
-          error={form.errors.country}
           leftSection={form.values.country ? <CountryFlag code={form.values.country} /> : null}
           searchable
           clearable
@@ -76,9 +66,7 @@ export function ContactForm({
         />
         <DateInput
           label={t(($) => $.table.birthday)}
-          value={form.values.birthday || null}
-          onChange={(next) => form.setFieldValue('birthday', next ?? '')}
-          error={form.errors.birthday}
+          {...form.getInputProps('birthday')}
           valueFormat="LL"
           clearable
         />
@@ -86,9 +74,7 @@ export function ContactForm({
         <TagsInput
           label={t(($) => $.table.tags)}
           data={knownTags}
-          value={form.values.tags}
-          onChange={(next) => form.setFieldValue('tags', next)}
-          error={form.errors.tags}
+          {...form.getInputProps('tags')}
         />
 
         <Group justify="flex-end">

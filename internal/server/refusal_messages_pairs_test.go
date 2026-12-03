@@ -229,7 +229,7 @@ func TestContactAndSendingRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 		{
 			name: "contact alias key taken", want: "email already exists",
 			site: func(c *siteapi.Client) error {
-				return refusalOf(c.SiteContactsCreate(t.Context(), &siteapi.SiteCreateContactInput{Email: siteapi.NewOptNilEmailAddress(fixtures.ContactAliceEmail)},
+				return refusalOf(c.SiteContactsCreate(t.Context(), &siteapi.SiteCreateContactInput{Email: siteapi.NewOptString(fixtures.ContactAliceEmail)},
 					siteapi.SiteContactsCreateParams{WorkspaceId: ws}))
 			},
 			ext: func(c *externalapi.Client) error {
